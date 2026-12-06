@@ -166,6 +166,11 @@ class PortalManifestNormaliser {
 		// actions (inbox-reply-with-attachments REQ-IRA-001).
 		$collections = (new InboxReplyConfigNormaliser())->resolve(collections: $collections, actions: $actions);
 
+		// A message may carry the app's own form to answer it in place
+		// (a-message-carries-its-answer-form): one of this contribution's
+		// create actions.
+		$collections = (new InboxFormActionNormaliser())->resolve(collections: $collections, actions: $actions);
+
 		$contribution['collections'] = $collections;
 		$contribution['actions'] = $actions;
 		$contribution['pages'] = $this->pages->normalisePages(

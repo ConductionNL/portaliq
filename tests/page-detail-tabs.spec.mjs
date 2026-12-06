@@ -22,7 +22,7 @@ import { test } from 'node:test'
 const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8')
 const MANIFEST = JSON.parse(read('src/manifest.json'))
 const PAGE = JSON.parse(read('lib/Settings/portaliq_register.json')).components.schemas.page.properties
-const NL = JSON.parse(read('l10n/nl.json')).translations
+const NL = JSON.parse(read('l10n/source/nl.json')).translations
 const DETAIL = MANIFEST.pages.find((page) => page.id === 'PageDetail').config
 const widget = (id) => DETAIL.widgets.find((w) => w.id === id)
 const TABS = widget('page-tabs').content.tabs

@@ -163,7 +163,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-help-texts-and-form-help/specs/site-help-texts/spec.md#requirement-a-form-offers-help-without-losing-the-answers-req-htf-001
 		 */
 		say(key) {
-			return (strings[pageLocale()] || strings.nl)[key]
+			return (strings[pageLocale()] || strings.en)[key]
 		},
 	},
 }

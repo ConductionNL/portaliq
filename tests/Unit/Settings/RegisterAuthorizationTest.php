@@ -238,7 +238,7 @@ class RegisterAuthorizationTest extends TestCase {
 	public function testThePagePublicRuleAdmitsOnlyPublishedPages(): void {
 		$rules = $this->publicReadRules(authorization: (array)($this->schemas()['page']['authorization'] ?? []));
 
-		$this->assertSame(expected: [['group' => 'public', 'match' => ['status' => 'published']]], actual: $rules);
+		$this->assertSame(expected: [['group' => 'public', 'crossOrganisation' => true, 'match' => ['status' => 'published']]], actual: $rules);
 
 	}//end testThePagePublicRuleAdmitsOnlyPublishedPages()
 

@@ -265,6 +265,78 @@ class ReportThreadService implements ReportThreadServiceInterface {
 	}//end write()
 
 	/**
+	 * Record that the organisation acknowledged the report, once: its first
+	 * message the reporter may read meets the acknowledgement term (REQ-RWA-006).
+	 *
+	 * A report already acknowledged keeps its moment; the check is made again
+	 * on the row the write verified, so two handlers answering at once
+	 * record the first.
+	 *
+	 * @param array<string, mixed> $report The report as read for the handler.
+	 *
+	 * @return bool True when the report is acknowledged afterwards.
+	 *
+	 * @spec openspec/specs/report-without-an-account/spec.md#requirement-the-reporter-sees-where-the-statutory-terms-stand-req-rwa-006
+	 */
+	public function acknowledge(array $report): bool {
+		return $this->stampOnce(report: $report, field: 'acknowledgedAt');
+	}//end acknowledge()
+
+	/**
+	 * Record that the organisation gave the reporter its feedback, once: a
+	 * visible reply the handler marked as the feedback meets the feedback
+	 * term (REQ-RWA-006, Wbk art. 2a).
+	 *
+	 * @param array<string, mixed> $report The report as read for the handler.
+	 *
+	 * @return bool True when the report's feedback is recorded afterwards.
+	 *
+	 * @spec openspec/specs/report-without-an-account/spec.md#requirement-the-reporter-sees-where-the-statutory-terms-stand-req-rwa-006
+	 */
+	public function recordFeedback(array $report): bool {
+		return $this->stampOnce(report: $report, field: 'feedbackAt');
+	}//end recordFeedback()
+
+	/**
+	 * Write the current moment into one of the report's term fields, unless it
+	 * already holds one; decided again on the row the write verified.
+	 *
+	 * @param array<string, mixed> $report The report as read for the handler.
+	 * @param string               $field  `acknowledgedAt` or `feedbackAt`.
+	 *
+	 * @return bool True when the field holds a moment afterwards.
+	 */
+	private function stampOnce(array $report, string $field): bool {
+		if (trim((string)($report[$field] ?? '')) !== '') {
+			return true;
+		}
+
+		$id     = (string)($report['id'] ?? ($report['@self']['id'] ?? ''));
+		$portal = (string)($report['portal'] ?? '');
+		if ($id === '' || $portal === '') {
+			return false;
+		}
+
+		$moment = (new DateTimeImmutable())->format(DATE_ATOM);
+
+		return $this->writer->updateObject(
+			register: self::REGISTER,
+			schema: self::SCHEMA,
+			scopeField: 'portal',
+			subjectRef: $portal,
+			organisation: '',
+			id: $id,
+			data: static function (array $row) use ($field, $moment): array {
+				if (trim((string)($row[$field] ?? '')) !== '') {
+					return [];
+				}
+
+				return [$field => $moment];
+			}
+		) !== null;
+	}//end stampOnce()
+
+	/**
 	 * Register a failed attempt, and let the throttler delay the caller.
 	 *
 	 * @param string $address The caller's address.

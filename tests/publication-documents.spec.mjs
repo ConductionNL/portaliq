@@ -24,6 +24,7 @@ import {
 	visitorRows,
 } from '../src/site/lib/publicationDetail.js'
 import { loadSfc, renderComponent } from './support/render-sfc.mjs'
+import { hostProps } from './support/widget-grid-props.mjs'
 
 function bundle(locale) {
 	return JSON.parse(
@@ -423,16 +424,21 @@ test('the publication page renders the summary and the visitor rows, no internal
 	const table = html.slice(tableAt)
 	assert.doesNotMatch(worded, /Plooi|Retention|infocat014|f75bc1d0|woo-besluit/)
 	assert.match(table, /Alle gegevens/)
+	// Board Publication: a head row names the two columns.
+	assert.match(table, /<thead[^>]*>\s*<tr[^>]*>\s*<th scope="col"[^>]*>\s*Eigenschap\s*<\/th>\s*<th scope="col"[^>]*>\s*Waarde\s*<\/th>/)
+	assert.match(table, /Elke eigenschap zoals de publicatie is opgeslagen/)
 	const cell = (label) => table.match(new RegExp(`<th[^>]*>\\s*${label}\\s*</th>\\s*<td[^>]*>(.*?)</td>`))?.[1] ?? ''
-	assert.match(cell('Woo category'), /<span>infocat014<\/span>/)
-	assert.match(cell('Source URL'), /<a[^>]*href="https:\/\/example\.org\/besluit\.pdf"/)
+	assert.match(cell('Woo-informatiecategorie'), /<span>infocat014<\/span>/)
+	assert.match(cell('Bronpagina'), /<a[^>]*href="https:\/\/example\.org\/besluit\.pdf"/)
+	assert.match(cell('Titel'), /Besluit op Woo-verzoek over parkeervergunningen/, 'the labels read in the reader\'s language')
+	assert.match(cell('Thema&#39;s'), /Verkeer en parkeren/, 'a theme shows by name')
 	assert.doesNotMatch(table, /data-property="(@self|id|depublicationDate|plooiStatus)"/)
 	assert.equal(html.indexOf('data-testid="publication-documents"') < tableAt, true, 'the table comes after the documents')
 })
 
 // ALL DETAILS (publication-page-all-details): every stored property below
 // the worded part, labelled from its name, URLs as links, empties left out.
-// @spec openspec/changes/publication-page-all-details/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-end-with-an-all-details-table-of-every-stored-property
+// @spec openspec/changes/archive/2026-12-02-publication-page-all-details/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-end-with-an-all-details-table-of-every-stored-property
 
 test('the All details table lists every stored property except metadata and empty values', () => {
 	const rows = allDetailRows(PUBLICATION)
@@ -447,12 +453,75 @@ test('the All details table lists every stored property except metadata and empt
 			['sourceUrl', 'Source URL', [{ text: 'https://example.org/besluit.pdf', href: 'https://example.org/besluit.pdf' }]],
 			['status', 'Status', [{ text: 'published', href: '' }]],
 			['themes', 'Themes', [{ text: THEME, href: '' }, { text: 'unknown-theme', href: '' }]],
-			['wooCategory', 'Woo category', [{ text: 'infocat014', href: '' }]],
+			['wooCategory', 'Woo information category', [{ text: 'infocat014', href: '' }]],
 		],
 	)
 	for (const left of ['@self', 'id', 'description', 'depublicationDate', 'plooiStatus', 'retentionCategory', 'period']) {
 		assert.ok(!rows.some((row) => row.name === left), left)
 	}
+})
+
+test('the All details labels are the schema titles in the reader\'s language and related objects show their names', () => {
+	const nl = bundle('nl')
+	const rows = allDetailRows(PUBLICATION, {
+		t: (key) => nl[key] || key,
+		names: {
+			organization: { [PUBLICATION.organization]: 'Gemeente Zuiddrecht' },
+			themes: { [THEME]: 'Verkeer en parkeren' },
+		},
+	})
+	const row = (name) => rows.find((entry) => entry.name === name)
+	assert.equal(row('title').label, 'Titel')
+	assert.equal(row('summary').label, 'Samenvatting')
+	assert.equal(row('publicationDate').label, 'Publicatiedatum')
+	assert.equal(row('wooCategory').label, 'Woo-informatiecategorie')
+	assert.equal(row('organization').label, 'Organisatie')
+	assert.deepEqual(row('organization').items, [{ text: 'Gemeente Zuiddrecht', href: '' }])
+	assert.deepEqual(
+		row('themes').items,
+		[{ text: 'Verkeer en parkeren', href: '' }, { text: 'unknown-theme', href: '' }],
+		'an id the reader knows no name for stays as stored',
+	)
+	const en = bundle('en')
+	assert.equal(allDetailRows(PUBLICATION, { t: (key) => en[key] || key })[3].label, 'Publication date')
+	assert.deepEqual(
+		allDetailRows({ organization: { id: 'org-1', title: 'Gemeente Zuiddrecht' } })[0].items,
+		[{ text: 'Gemeente Zuiddrecht', href: '' }],
+		'an embedded object shows its title',
+	)
+})
+
+test('a page can place the All details card as its own block across the grid', async () => {
+	const nl = JSON.stringify(bundle('nl'))
+	const component = await loadSfc(
+		'src/site/components/PublicationDetailBlock.vue',
+		{
+			'../../shared/i18n/index.js': `const nl = ${nl}\nexport function createTranslator() { return (key) => nl[key] || key }\n`,
+		},
+	)
+	const data = component.data
+	const render = (part) =>
+		renderComponent(
+			{
+				...component,
+				mounted() {},
+				data() {
+					return { ...data.call(this), loading: false, publication: PUBLICATION, documents: [] }
+				},
+			},
+			{ subjectId: 'p-1', part },
+		)
+
+	const details = await render('details')
+	assert.match(details, /data-testid="publication-all-details-block"/)
+	assert.match(details, /data-testid="publication-all-details"/)
+	assert.doesNotMatch(details, /data-testid="publication-detail-title"/, 'the card alone, no article')
+
+	const article = await render('article')
+	assert.match(article, /data-testid="publication-detail-title"/)
+	assert.doesNotMatch(article, /data-testid="publication-all-details"/, 'the article leaves the card to its own block')
+
+	assert.match(await render(''), /data-testid="publication-all-details"/, 'by default the card ends the article')
 })
 
 test('a value is a link only when it is a web address, and nested values read as text', () => {
@@ -588,17 +657,14 @@ test('the publication tells the page its title for the breadcrumb, and nothing w
 	}
 })
 
-test('the host hands the search block its organisation by name, after the authored props', () => {
+test('the host hands the search block its organisation by name, after the authored props', async () => {
 	const read = (file) =>
 		readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
-	const grid = read('src/site/components/WidgetGrid.vue')
-	const branch = grid.slice(grid.indexOf("widget.widgetKey === 'federatedSearch'"))
-	const body = branch.slice(0, branch.indexOf('}\n\t\t\t}'))
-	assert.match(body, /\.\.\.props,[\s\S]*facetNames: this\.organisation\?\.id/)
-	assert.match(
-		body,
-		/organization:\s*\{\s*\[this\.organisation\.id\]: this\.organisation\.name,?\s*\}/,
-	)
+	const named = await hostProps('federatedSearch', { facetNames: { organization: {} } }, {
+		organisation: { id: 'org-1', name: 'Gemeente Zuiddrecht' },
+	})
+	assert.deepEqual(named.facetNames, { organization: { 'org-1': 'Gemeente Zuiddrecht' } })
+	assert.deepEqual((await hostProps('federatedSearch', {}, { organisation: null })).facetNames, {})
 	assert.match(
 		read('src/site/App.vue'),
 		/organisation: this\.site\.organisation \|\| null,/,

@@ -20,6 +20,7 @@
 			'nl-quick-tasks--overlap': overlap,
 			'nl-quick-tasks--plain-icons': iconStyle === 'plain',
 			'nl-quick-tasks--narrow-list': narrow === 'list',
+			'nl-quick-tasks--tiles': look === 'tiles',
 		}"
 		:aria-labelledby="heading ? headingId : null"
 		data-testid="nl-quick-tasks">
@@ -60,8 +61,24 @@
 								<path :d="task.icon" />
 							</svg>
 						</span>
-						<span class="nl-quick-tasks__label">{{ task.label }}</span>
+						<span v-if="look === 'tiles'" class="nl-quick-tasks__text">
+							<span class="nl-quick-tasks__name">
+								<span class="nl-quick-tasks__label">{{ task.label }}</span>
+								<svg
+									class="nl-quick-tasks__chevron"
+									viewBox="0 0 24 24"
+									aria-hidden="true"
+									focusable="false">
+									<path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" />
+								</svg>
+							</span>
+							<span v-if="task.text" class="nl-quick-tasks__line">{{
+								task.text
+							}}</span>
+						</span>
+						<span v-else class="nl-quick-tasks__label">{{ task.label }}</span>
 						<svg
+							v-if="look !== 'tiles'"
 							class="nl-quick-tasks__arrow"
 							viewBox="0 0 24 24"
 							aria-hidden="true"
@@ -118,6 +135,11 @@ export default {
 		narrowHeading: { type: String, default: '' },
 		/** How many rows a phone shows when `narrow` is `list`; all otherwise. */
 		narrowLimit: { type: [Number, String], default: 0 },
+		/**
+		 * `list` (rows in one card) or `tiles` (a square tile per task with
+		 * its name, a chevron and the task's `text` under it, board kvk/PtStart).
+		 */
+		look: { type: String, default: 'list' },
 	},
 
 	emits: ['navigate'],
@@ -126,13 +148,14 @@ export default {
 		/**
 		 * The tiles that have a label and a usable address, at most twelve.
 		 *
-		 * @return {Array<{label: string, link: object, icon: string}>} The tiles.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-task-list-shows-a-portals-most-asked-tasks-as-tiles
+		 * @return {Array<{label: string, text: string, link: object, icon: string}>} The tiles.
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-task-list-shows-a-portals-most-asked-tasks-as-tiles
 		 */
 		tasks() {
 			return (Array.isArray(this.items) ? this.items : [])
 				.map((item) => ({
 					label: String(item?.label ?? '').trim(),
+					text: String(item?.text ?? '').trim(),
 					link: authoredLink(item?.href),
 					icon: iconPathOf(item),
 				}))
@@ -142,7 +165,7 @@ export default {
 
 		/**
 		 * @return {number} The rows a phone shows as a list; every row when no limit is set.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-task-list-may-draw-bare-icons-and-a-phone-list
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-task-list-may-draw-bare-icons-and-a-phone-list
 		 */
 		narrowCount() {
 			const count = Math.trunc(Number(this.narrowLimit))
@@ -151,7 +174,7 @@ export default {
 
 		/**
 		 * @return {number} 2, 3 or 4.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-task-list-shows-a-portals-most-asked-tasks-as-tiles
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-task-list-shows-a-portals-most-asked-tasks-as-tiles
 		 */
 		columnCount() {
 			const count = Number(this.columns)
@@ -160,7 +183,7 @@ export default {
 
 		/**
 		 * @return {object|null} The link under the tiles.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-task-list-shows-a-portals-most-asked-tasks-as-tiles
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-task-list-shows-a-portals-most-asked-tasks-as-tiles
 		 */
 		more() {
 			return this.moreLabel.trim() ? authoredLink(this.moreHref) : null
@@ -168,7 +191,7 @@ export default {
 
 		/**
 		 * @return {string} An id for the heading, unique enough per page.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-task-list-shows-a-portals-most-asked-tasks-as-tiles
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-task-list-shows-a-portals-most-asked-tasks-as-tiles
 		 */
 		headingId() {
 			return `nl-quick-tasks-${this.heading.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
@@ -182,7 +205,7 @@ export default {
 		 * @param {MouseEvent} event The click.
 		 * @param {object} link The link.
 		 * @return {void}
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-task-list-shows-a-portals-most-asked-tasks-as-tiles
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-task-list-shows-a-portals-most-asked-tasks-as-tiles
 		 */
 		open(event, link) {
 			if (staysInSite(event, link)) {
@@ -385,5 +408,90 @@ export default {
 	.nl-quick-tasks--narrow-list .nl-quick-tasks__link {
 		min-block-size: 3.5rem;
 	}
+}
+
+/*
+ * THE TILES LOOK (board kvk/PtStart): no card around the list; each task is
+ * a tile of its own with its name and a chevron on one line and its line of
+ * text under it. The ground, line and corners are the set's card tokens.
+ * @spec openspec/changes/archive/2026-12-05-portal-start-page-blocks/specs/portaliq-cms/spec.md#requirement-a-task-list-may-draw-each-task-as-a-tile-with-a-line-of-text
+ */
+.nl-quick-tasks--tiles .nl-quick-tasks__card {
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+}
+
+.nl-quick-tasks--tiles .nl-quick-tasks__heading {
+	margin: 0 0 24px;
+}
+
+.nl-quick-tasks--tiles .nl-quick-tasks__list {
+	gap: var(--nldesign-website-tile-gap, 20px);
+}
+
+.nl-quick-tasks--tiles .nl-quick-tasks__item {
+	display: flex;
+	border: 0;
+}
+
+.nl-quick-tasks--tiles .nl-quick-tasks__link {
+	flex: 1 1 auto;
+	align-items: flex-start;
+	box-sizing: border-box;
+	min-block-size: 0;
+	padding: var(--nldesign-website-tile-padding, 24px);
+	border: 1px solid var(--nldesign-color-border, currentcolor);
+	border-radius: var(--nldesign-website-tile-border-radius, 0);
+	background: var(--utrecht-document-background-color, Canvas);
+	font-weight: inherit;
+}
+
+.nl-quick-tasks--tiles .nl-quick-tasks__link:hover {
+	border-color: var(--nldesign-color-primary, currentcolor);
+}
+
+.nl-quick-tasks--tiles .nl-quick-tasks__link:hover .nl-quick-tasks__label {
+	text-decoration: none;
+}
+
+.nl-quick-tasks--tiles .nl-quick-tasks__icon {
+	display: none;
+}
+
+.nl-quick-tasks__text {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 10px;
+	min-inline-size: 0;
+}
+
+.nl-quick-tasks__name {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	color: var(--nldesign-color-primary, currentcolor);
+	font-family: var(--utrecht-heading-font-family, inherit);
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.nl-quick-tasks__chevron {
+	flex: none;
+	inline-size: 20px;
+	block-size: 20px;
+	fill: var(--nldesign-color-action, var(--nldesign-color-primary, currentcolor));
+}
+
+.nl-quick-tasks__line {
+	color: var(--utrecht-document-color, CanvasText);
+	font-size: 15px;
+	font-weight: 300;
+	line-height: 1.5;
 }
 </style>

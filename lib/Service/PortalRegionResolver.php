@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-widgets-slot-must-select-one-of-five-regions-req-ptb-008
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-widgets-slot-must-select-one-of-five-regions-req-ptb-008
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ class PortalRegionResolver {
 	 *
 	 * @return string|null The region.
 	 *
-	 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-widgets-slot-must-select-one-of-five-regions-req-ptb-008
+	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-widgets-slot-must-select-one-of-five-regions-req-ptb-008
 	 */
 	public function regionFor(mixed $slot): ?string {
 		if ($slot === null || $slot === '' || $slot === 'body') {
@@ -75,7 +75,7 @@ class PortalRegionResolver {
 	 *
 	 * @return array{regions: array<string, list<array<string, mixed>>>, unknownRegions: list<string>}
 	 *
-	 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-widgets-slot-must-select-one-of-five-regions-req-ptb-008
+	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-widgets-slot-must-select-one-of-five-regions-req-ptb-008
 	 */
 	public function group(array $widgets): array {
 		$regions = [];
@@ -104,7 +104,7 @@ class PortalRegionResolver {
 	 *
 	 * @return string The slot, or '' when it is not text.
 	 *
-	 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-widgets-slot-must-select-one-of-five-regions-req-ptb-008
+	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-widgets-slot-must-select-one-of-five-regions-req-ptb-008
 	 */
 	private function slotName(mixed $slot): string {
 		if (is_scalar($slot) === false) {
@@ -121,7 +121,7 @@ class PortalRegionResolver {
 	 *
 	 * @return array<string, mixed>|stdClass The map, or `{}` when empty.
 	 *
-	 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-widgets-slot-must-select-one-of-five-regions-req-ptb-008
+	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-widgets-slot-must-select-one-of-five-regions-req-ptb-008
 	 */
 	public function forJson(array $regions): array|stdClass {
 		if ($regions === []) {
@@ -138,7 +138,7 @@ class PortalRegionResolver {
 	 *
 	 * @return list<string> Region names.
 	 *
-	 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-regions-must-resolve-page-first-then-portal-then-default-req-ptb-009
+	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-regions-must-resolve-page-first-then-portal-then-default-req-ptb-009
 	 */
 	public function cleared(mixed $cleared): array {
 		if (is_array($cleared) === false) {
@@ -156,7 +156,7 @@ class PortalRegionResolver {
 	 *
 	 * @return array<string, list<array<string, mixed>>> The known regions.
 	 *
-	 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-regions-must-resolve-page-first-then-portal-then-default-req-ptb-009
+	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-regions-must-resolve-page-first-then-portal-then-default-req-ptb-009
 	 */
 	public function ordered(array $regions): array {
 		$known = [];

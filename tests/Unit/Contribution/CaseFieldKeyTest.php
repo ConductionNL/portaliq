@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
  * collection is kept when it names a projected field and dropped when it does
  * not, through the real manifest normaliser.
  *
- * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t02
+ * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t02
  */
 class CaseFieldKeyTest extends TestCase {
 	/**

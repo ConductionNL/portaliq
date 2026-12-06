@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t04
+ * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t04
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\Portaliq\Service;
 /**
  * Reads the status label, the status button and the next status from a case type.
  *
- * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t04
+ * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t04
  */
 class CaseStatusView {
 	/**
@@ -40,7 +40,7 @@ class CaseStatusView {
 	 *
 	 * @return array<string, mixed> `value`, `label`, `description`, `action` and `next`.
 	 *
-	 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t04
 	 */
 	public function status(array $caseType, string $status): array {
 		$labels = ($caseType[CitizenWritableSetResolver::STATUS_LABELS_PROPERTY] ?? null);
@@ -79,7 +79,7 @@ class CaseStatusView {
 	 *
 	 * @return array{label: string, kind: string, target: string}|null
 	 *
-	 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t04
 	 */
 	private function statusAction(array $caseType, string $status): ?array {
 		$actions = ($caseType[CitizenWritableSetResolver::STATUS_ACTIONS_PROPERTY] ?? null);
@@ -128,7 +128,7 @@ class CaseStatusView {
 	 *
 	 * @return array{value: string, label: string}|null
 	 *
-	 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t04
 	 */
 	private function nextStatus(mixed $labels, string $status): ?array {
 		if (is_array($labels) === false) {
@@ -156,7 +156,7 @@ class CaseStatusView {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t04
 	 */
 	private function keyAfter(array $labels, string $status): string|null {
 		$keys     = array_map('strval', array_keys($labels));
@@ -175,7 +175,7 @@ class CaseStatusView {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t04
 	 */
 	private function labelOf(mixed $entry): string {
 		$label = '';

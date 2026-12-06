@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-resident-can-sign-in-with-yivi-and-share-only-what-the-form-asks-req-rif-004
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-resident-can-sign-in-with-yivi-and-share-only-what-the-form-asks-req-rif-004
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ namespace OCA\Portaliq\Service\Signin;
  *
  * Pure: no container, no config reads.
  *
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-resident-can-sign-in-with-yivi-and-share-only-what-the-form-asks-req-rif-004
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-resident-can-sign-in-with-yivi-and-share-only-what-the-form-asks-req-rif-004
  */
 class YiviAttributes {
 
@@ -67,7 +67,7 @@ class YiviAttributes {
 	 *
 	 * @return array<string, string> Valid ids with non-empty values, in claim order.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T05
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T05
 	 */
 	public function disclosed(mixed $claim): array {
 		if (is_array($claim) === false) {
@@ -106,7 +106,7 @@ class YiviAttributes {
 	 *
 	 * @return list<array{attribute: string, field: string}>
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T05
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T05
 	 */
 	public function requested(array $binding): array {
 		$declared = ($binding['yiviAttributes'] ?? null);
@@ -142,7 +142,7 @@ class YiviAttributes {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T05
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T05
 	 */
 	public function prefill(array $binding, array $disclosed, array $fields): array {
 		$names = [];

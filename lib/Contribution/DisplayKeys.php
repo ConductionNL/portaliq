@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\Portaliq\Contribution;
 /**
  * Normalises the display keys of a collection block.
  *
- * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
  */
 class DisplayKeys {
 	/**
@@ -42,7 +42,23 @@ class DisplayKeys {
 	 */
 	private const FIELDS = [
 		'cards' => ['statusField', 'noteField', 'soonField'],
-		'rows'  => ['dateField', 'subtitleField', 'quoteField', 'statusField', 'statusNoteField', 'statusNoteAtField'],
+		'rows'  => [
+			'dateField',
+			'subtitleField',
+			'quoteField',
+			'statusField',
+			'statusNoteField',
+			'statusNoteAtField',
+			'overlineDateField',
+			'amountField',
+			'titleDateField',
+			// The person a row is about, as initials where no date tile stands.
+			'avatarField',
+			// A field holding a list, its entries shown under the row's text.
+			'listField',
+			// A text that stands as a callout at the foot of the rows.
+			'calloutField',
+		],
 		'bars'  => ['labelField', 'valueField', 'noteField', 'captionField'],
 		'chips' => ['labelField', 'valuesField', 'averageField'],
 	];
@@ -80,7 +96,7 @@ class DisplayKeys {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
 	 */
 	public function keys(array $block, ?array $collection): array {
 		$display = ($block['display'] ?? null);
@@ -91,9 +107,50 @@ class DisplayKeys {
 		$out = ['display' => $display] + $this->fieldKeys(block: $block, collection: $collection) + $this->textKeys(block: $block);
 		return $out + $this->lists(display: $display, block: $block, collection: $collection)
 			+ $this->numbers(display: $display, block: $block) + $this->tones(display: $display, block: $block)
+			+ $this->statusLabels(display: $display, block: $block)
 			+ $this->statusNotes(display: $display, block: $block, collection: $collection)
-			+ (new RowTitleTemplate())->keys(display: $display, block: $block, collection: $collection);
+			+ (new RowTitleTemplate())->keys(display: $display, block: $block, collection: $collection)
+			+ (new RowSubtitleTemplate())->keys(display: $display, block: $block, collection: $collection)
+			+ (new RowSwitchValues())->keys(display: $display, block: $block)
+			+ $this->headLink(display: $display, block: $block);
 	}//end keys()
+
+	/**
+	 * The link a rows block draws beside its heading: `headLink`, with its
+	 * words, the id of the page it opens and, for a page of another app, that
+	 * app. The site draws it only when the resident is offered that page.
+	 *
+	 * @param string               $display The display.
+	 * @param array<string, mixed> $block   The declared block.
+	 *
+	 * @return array<string, array<string, string>>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-link-to-another-page-beside-its-heading
+	 */
+	private function headLink(string $display, array $block): array {
+		$link = ($block['headLink'] ?? null);
+		if ($display !== 'rows' || is_array($link) === false) {
+			return [];
+		}
+
+		$label = trim((string) ($link['label'] ?? ''));
+		$page  = ($link['page'] ?? null);
+		$app   = ($link['app'] ?? null);
+		$id    = '/^[A-Za-z][A-Za-z0-9_-]{0,63}$/';
+		if ($label === '' || mb_strlen($label) > self::MAX_TEXT
+			|| is_string($page) === false || preg_match($id, $page) !== 1
+			|| ($app !== null && (is_string($app) === false || preg_match($id, $app) !== 1))
+		) {
+			return [];
+		}
+
+		$out = ['label' => $label, 'page' => $page];
+		if ($app !== null) {
+			$out['app'] = $app;
+		}
+
+		return ['headLink' => $out];
+	}//end headLink()
 
 
 	/**
@@ -166,8 +223,42 @@ class DisplayKeys {
 	}//end tones()
 
 	/**
-	 * The field lists a display keeps: `titleFields` on rows, `subtitleFields`
-	 * on cards, and `avatar` on cards.
+	 * The words of each status value on rows and cards: `statusLabels`, a map
+	 * from a stored value to its words, for a status the collection gives no
+	 * words for (a looked-up one). The contributing app translates them; the
+	 * tone stays keyed on the stored value.
+	 *
+	 * @param string               $display The display.
+	 * @param array<string, mixed> $block   The declared block.
+	 *
+	 * @return array<string, array<string, string>>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-rows-block-may-name-the-words-of-its-status
+	 */
+	private function statusLabels(string $display, array $block): array {
+		if (in_array($display, ['rows', 'cards'], true) === false || is_array($block['statusLabels'] ?? null) === false) {
+			return [];
+		}
+
+		$labels = [];
+		foreach ($block['statusLabels'] as $value => $label) {
+			if (is_string($value) === true && $value !== '' && is_string($label) === true && trim($label) !== ''
+				&& mb_strlen($label) <= self::MAX_TEXT
+			) {
+				$labels[$value] = trim($label);
+			}
+		}
+
+		if ($labels === []) {
+			return [];
+		}
+
+		return ['statusLabels' => array_slice($labels, 0, self::MAX_TONES, true)];
+	}//end statusLabels()
+
+	/**
+	 * The field lists a display keeps: `titleFields` and `overlineFields` on
+	 * rows, `subtitleFields` on cards, and `avatar` on cards.
 	 *
 	 * @param string                    $display    The display.
 	 * @param array<string, mixed>      $block      The declared block.
@@ -177,16 +268,17 @@ class DisplayKeys {
 	 */
 	private function lists(string $display, array $block, ?array $collection): array {
 		$out = [];
-		$list = ['rows' => 'titleFields', 'cards' => 'subtitleFields'];
-		if (isset($list[$display]) === true) {
+		// A row's line above its title names its fields too (a-row-may-carry-a-line-above-its-title).
+		$lists = ['rows' => ['titleFields', 'overlineFields'], 'cards' => ['subtitleFields']];
+		foreach (($lists[$display] ?? []) as $key) {
 			$fields = array_values(
 				array_filter(
-					(array)($block[$list[$display]] ?? []),
+					(array)($block[$key] ?? []),
 					fn ($field): bool => $this->projects(collection: $collection, field: $field)
 				)
 			);
 			if ($fields !== []) {
-				$out[$list[$display]] = $fields;
+				$out[$key] = $fields;
 			}
 		}
 

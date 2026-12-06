@@ -70,7 +70,11 @@ export function withAreaName(t, name) {
 	if (own === '') {
 		return t
 	}
-	return (key, vars) => (key === 'My area' ? own : t(key, vars))
+	const translate = (key, vars) => (key === 'My area' ? own : t(key, vars))
+	if (typeof t === 'function' && t.portalWords) {
+		translate.portalWords = t.portalWords
+	}
+	return translate
 }
 
 /**
@@ -281,7 +285,7 @@ const NAMES = new WeakMap()
  * @return {Array<{key: string, title: string, items: Array<object>}>} The groups.
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-the-residents-own-items-must-sit-in-a-menu-beside-the-content-req-srm-002
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-contributed-page-may-name-the-menu-group-it-belongs-to-req-srm-005
- * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-leave-items-out-of-the-resident-menu
  */
 export function residentMenuGroups(nav, menu) {
@@ -293,6 +297,7 @@ export function residentMenuGroups(nav, menu) {
 		layout = null,
 		leaveOut = null,
 		openTasks = 0,
+		locale = '',
 	} = menu
 	const ctx = {
 		entries: Array.isArray(nav) ? nav : [],
@@ -303,10 +308,21 @@ export function residentMenuGroups(nav, menu) {
 		openTasks,
 		area: menu.area,
 		themeCases: menu.themeCases || {},
+		named: namesIn(layout),
 	}
-	const groups = defaultGroups(ctx).filter((group) => group.items.length > 0)
+	// Left-out items go first: a name is only made distinct ("Mijn afspraken
+	// (Mijn project)") against an item that is still in the menu.
+	const groups = withoutLeftOut(
+		defaultGroups(ctx).filter((group) => group.items.length > 0),
+		leaveOut,
+	)
 	withDistinctNames(groups, t)
-	return laidOut(withoutLeftOut(groups, leaveOut), { layout, t, hrefFor })
+	return laidOut(groups, {
+		layout,
+		t,
+		hrefFor,
+		locale,
+	})
 }
 
 /**
@@ -414,7 +430,7 @@ function themeGroup(ctx) {
  * @param {object} entry The theme's navigation entry.
  * @param {MenuContext} ctx What the items are built from.
  * @return {object} The item.
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t10
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t10
  */
 function withRunningCases(item, entry, ctx) {
 	const count = ctx.themeCases?.[entry.theme?.slug] || 0
@@ -428,7 +444,7 @@ function withRunningCases(item, entry, ctx) {
 /**
  * The groups of the contributed pages: a page in its declared or its app's
  * group, a `perRecord` page once per known row. A page with `menu: false`
- * is left out.
+ * is left out, unless the portal's own groups name it.
  *
  * @param {MenuContext} ctx What the items are built from.
  * @return {{appGroups: Array<object>, recordGroups: Array<object>}} The groups.
@@ -439,7 +455,7 @@ function contributedGroups(ctx) {
 	const appGroups = []
 	const recordGroups = []
 	for (const entry of ctx.entries) {
-		if (entry.special || entry.page?.menu === false) {
+		if (entry.special || hiddenFromMenu(entry, ctx)) {
 			continue
 		}
 		const rows = perRecordRows(entry, ctx.recordRows)
@@ -459,11 +475,50 @@ function contributedGroups(ctx) {
 		groupIn(appGroups, pageGroupOf(entry)).items.push(
 			named(
 				{ ...itemFor(entry, ctx), source: appNameOf(entry) },
-				`${entry.contribution?.app || ''}:${entry.page?.id || ''}`,
+				// A step-up entry (locked) has no page: it goes by `app:collection`,
+				// so a portal's layout and leaveOut reach it too.
+				entry.page ? `${ownerOf(entry).app}:${entry.page.id || ''}` : `${ownerOf(entry).app}:${entry.stepUp?.collection || ''}`,
 			),
 		)
 	}
 	return { appGroups, recordGroups }
+}
+
+/**
+ * Every item name a portal's own groups list (`residentMenu.groups`).
+ *
+ * @param {Array<{items?: Array<string>}>|null} layout The portal's groups, or none.
+ * @return {Set<string>} The names.
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-name-a-page-that-keeps-out-of-the-menu
+ */
+function namesIn(layout) {
+	const names = new Set()
+	for (const group of Array.isArray(layout) ? layout : []) {
+		for (const name of Array.isArray(group?.items) ? group.items : []) {
+			if (typeof name === 'string') {
+				names.add(name)
+			}
+		}
+	}
+	return names
+}
+
+/**
+ * Whether a page stays out of the menu: it declares `menu: false` and the
+ * portal's own groups do not name it as `app:page`. A portal that names such
+ * a page opts in to it, as Mijn Lindenmark does for dossiq's documents page
+ * (board frankendesk/PtHeader); every other portal keeps it out.
+ *
+ * @param {object} entry A navigation entry.
+ * @param {{named: Set<string>}} ctx The names the portal's groups list.
+ * @return {boolean} True when the page is left out.
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-name-a-page-that-keeps-out-of-the-menu
+ */
+function hiddenFromMenu(entry, ctx) {
+	if (entry.page?.menu !== false) {
+		return false
+	}
+	return !ctx.named?.has(`${ownerOf(entry).app}:${entry.page.id || ''}`)
 }
 
 /**
@@ -529,7 +584,8 @@ function withDistinctName(item, { counts, t }) {
 	const source = item.source
 	delete item.source
 	delete item.perRecord
-	if (source !== undefined && counts.get(item.name.toLowerCase()) > 1) {
+	// An app without a name adds nothing to tell two items apart: "()" is not a name.
+	if (source && counts.get(item.name.toLowerCase()) > 1) {
 		item.name = t('{label} ({source})', { label: item.name, source })
 	}
 }
@@ -547,7 +603,7 @@ function withDistinctName(item, { counts, t }) {
  * @param {Array<object>} [menu.nav] The signed-in navigation.
  * @param {object|null} [menu.contributions] The contributions aggregate (`{contributions: [{app, collections}]}`).
  * @return {string} The route of the item to mark, or the route itself.
- * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  */
 export function menuCurrentRoute(route, { groups, nav = [], contributions = null }) {
 	const links = menuLinks(groups)
@@ -568,7 +624,7 @@ export function menuCurrentRoute(route, { groups, nav = [], contributions = null
  * @param {Array<string>} links The menu's links.
  * @param {Array<object>} nav The signed-in navigation.
  * @return {string} The home page's link, or ''.
- * @spec openspec/changes/site-school-blocks/tasks.md#T12
+ * @spec openspec/changes/archive/2026-12-03-site-school-blocks/tasks.md#T12
  */
 function homeLinkIn(links, nav) {
 	const home = listOf(nav).find(
@@ -635,7 +691,7 @@ function listOf(value) {
  * @param {string} route The route on screen.
  * @param {{links: Array<string>, nav: Array<object>, contributions: object|null}} menu The menu's links, the navigation and the contributions aggregate.
  * @return {string} The route to mark.
- * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  */
 function casesRouteFor(route, { links, nav, contributions }) {
 	const entries = listOf(nav)
@@ -669,7 +725,7 @@ function showsRoute(candidate, route) {
  * @param {object} entry A navigation entry.
  * @param {object|null} contributions The contributions aggregate.
  * @return {boolean}
- * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  */
 function isCasesPage(entry, contributions) {
 	const app = entry.contribution?.app || ''
@@ -738,13 +794,14 @@ export function withoutLeftOut(groups, leaveOut) {
  *
  * @param {Array<{key: string, title: string, items: Array<object>}>} groups The site's own groups.
  * @param {object} portal The portal's layout.
- * @param {Array<{title: string, items: Array<string>}>|null} portal.layout The portal's groups.
+ * @param {Array<{title: string, titles?: object, items: Array<string>}>|null} portal.layout The portal's groups.
  * @param {(key: string, vars?: object) => string} portal.t The translator.
+ * @param {string} [portal.locale] The page language, for a group's `titles`.
  * @param {(route: string) => string} portal.hrefFor A real address for a route.
  * @return {Array<{key: string, title: string, items: Array<object>}>}
- * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  */
-export function laidOut(groups, { layout, t, hrefFor }) {
+export function laidOut(groups, { layout, t, hrefFor, locale = '' }) {
 	if (!Array.isArray(layout) || layout.length === 0) {
 		return groups
 	}
@@ -752,16 +809,35 @@ export function laidOut(groups, { layout, t, hrefFor }) {
 	const placed = new Set()
 	const out = []
 	layout.forEach((group, index) => {
-		const items = declaredItems(group, { byName, placed, t, hrefFor })
+		const items = declaredItems(group, { byName, placed, t, hrefFor, locale })
 		if (items.length > 0) {
 			out.push({
 				key: `layout:${index}`,
-				title: String(group?.title ?? '').trim(),
+				title: groupTitleIn(group, locale),
 				items,
 			})
 		}
 	})
 	return withRestOf(out, { groups, placed })
+}
+
+/**
+ * A portal group's title in the page language: `titles[locale]`, else
+ * `titles` of its language (`en` for `en-GB`), else `title`, the site's own
+ * language (resident-menu group titles per language).
+ *
+ * @param {{title?: string, titles?: object}} group The portal's group.
+ * @param {string} [locale] The page language.
+ * @return {string} The title.
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-group-title-may-name-itself-in-each-language-of-the-site
+ */
+export function groupTitleIn(group, locale) {
+	const titles =
+		group?.titles && typeof group.titles === 'object' ? group.titles : {}
+	const lang = String(locale || '')
+	const base = lang.split('-')[0]
+	const own = String(titles[lang] || titles[base] || '').trim()
+	return own !== '' ? own : String(group?.title ?? '').trim()
 }
 
 /**
@@ -799,9 +875,9 @@ function plainItem(item) {
  * The items a declared group names, each placed once.
  *
  * @param {{items?: Array<string>}} group The declared group.
- * @param {{byName: Map<string, Array<object>>, placed: Set<object>, t: (key: string, vars?: object) => string, hrefFor: (route: string) => string}} found The items by name, the items placed so far (changed in place), the translator and the address of a route.
+ * @param {{byName: Map<string, Array<object>>, placed: Set<object>, t: (key: string, vars?: object) => string, hrefFor: (route: string) => string, locale?: string}} found The items by name, the items placed so far (changed in place), the translator, the address of a route and the page language.
  * @return {Array<object>} The items.
- * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-place-a-per-record-page-with-all-its-rows
  */
 function declaredItems(group, found) {
@@ -817,6 +893,11 @@ function declaredItems(group, found) {
 			})
 			continue
 		}
+		const link = linkItem(name, found)
+		if (link) {
+			items.push(link)
+			continue
+		}
 		const fresh = (byName.get(String(name)) || []).filter(
 			(item) => !placed.has(item),
 		)
@@ -827,6 +908,36 @@ function declaredItems(group, found) {
 }
 
 /**
+ * A layout item that is a plain link instead of a section's name:
+ * `{name, names?, link}`, where `link` is an in-site route ("/uittreksels")
+ * and `names` holds the name per language. Anything else is no link item.
+ *
+ * @param {unknown} declared The declared item.
+ * @param {{hrefFor: (route: string) => string, locale?: string}} found The address of a route and the page language.
+ * @return {object|null} The item, or null.
+ * @spec openspec/changes/archive/2026-12-06-resident-menu-link-items/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-place-a-plain-link
+ */
+export function linkItem(declared, { hrefFor, locale = '' }) {
+	if (!declared || typeof declared !== 'object') {
+		return null
+	}
+	const route = String(declared.link ?? '').trim()
+	if (!route.startsWith('/') || route.startsWith('//')) {
+		return null
+	}
+	const name = groupTitleIn({ title: declared.name, titles: declared.names }, locale)
+	if (name === '') {
+		return null
+	}
+	return {
+		key: `link:${route}`,
+		name,
+		link: route,
+		href: hrefFor(route),
+	}
+}
+
+/**
  * The declared groups followed by every item the layout does not name, in
  * the site's own groups. The site's own group under the same heading as a
  * declared one joins it, so one heading never stands twice.
@@ -834,7 +945,7 @@ function declaredItems(group, found) {
  * @param {Array<object>} out The declared groups (changed in place).
  * @param {{groups: Array<object>, placed: Set<object>}} site The site's own groups and the items already placed.
  * @return {Array<object>} The groups.
- * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  */
 function withRestOf(out, { groups, placed }) {
 	for (const group of groups) {
@@ -1051,13 +1162,35 @@ function recordName(row, fields) {
 }
 
 /**
+ * The app an entry belongs to: a contributed page's contribution, or for a
+ * step-up entry (a page shown locked until the resident signs in more
+ * securely) the app its `stepUp` names.
+ *
+ * @param {object} entry A navigation entry.
+ * @return {{app: string, label: string}} The app's id and display name, possibly empty.
+ */
+function ownerOf(entry) {
+	if (entry.contribution) {
+		return {
+			app: entry.contribution.app || '',
+			label: entry.contribution.label || '',
+		}
+	}
+	return {
+		app: entry.stepUp?.app || '',
+		label: entry.stepUp?.appLabel || '',
+	}
+}
+
+/**
  * The name an app goes by in the menu: its display name, else its id.
  *
  * @param {object} entry A navigation entry of a contributed page.
  * @return {string} The name.
  */
 function appNameOf(entry) {
-	return entry.contribution?.label || entry.contribution?.app || ''
+	const owner = ownerOf(entry)
+	return owner.label || owner.app
 }
 
 /**
@@ -1076,7 +1209,86 @@ export function pageGroupOf(entry) {
 		return { key: `group:${title.toLowerCase()}`, title }
 	}
 	return {
-		key: `app:${entry.contribution?.app || ''}`,
+		key: `app:${ownerOf(entry).app}`,
 		title: appNameOf(entry),
 	}
+}
+
+/**
+ * The resident menu as one bar menu, for a portal that draws it in the header
+ * (`residentMenu.inHeader`, board rijkshuisstijl/PtHeader): each group one
+ * entry named by its title. A group of one item is that item under the
+ * group's name, with its count (the unread messages beside Berichtenbox); a
+ * group of more opens its items as a dropdown and leads to the first.
+ *
+ * @param {Array<{key: string, title: string, items: Array<object>}>} groups The groups.
+ * @param {string} title The menu's accessible name.
+ * @return {{title: string, items: Array<object>}|null} The menu, or null without groups.
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+ */
+export function residentBarMenu(groups, title) {
+	const items = (Array.isArray(groups) ? groups : [])
+		.filter((group) => Array.isArray(group.items) && group.items.length > 0)
+		.map((group) => {
+			const [first] = group.items
+			const entry = {
+				key: group.key,
+				name: group.title || first.name,
+				link: first.link,
+				href: first.href,
+			}
+			if (group.items.length === 1) {
+				if (first.badge) {
+					entry.badge = first.badge
+					entry.badgeLabel = first.badgeLabel
+				}
+				return entry
+			}
+			entry.items = group.items.map((item) => ({
+				key: item.key,
+				name: item.name,
+				link: item.link,
+				href: item.href,
+			}))
+			return entry
+		})
+	// An entry whose address holds a sibling's ("/mijn" above "/mijn/inbox")
+	// is that sibling's neighbour in the bar, not its section: it marks only
+	// its own page.
+	for (const entry of items) {
+		if (items.some((other) => other !== entry && String(other.link || '').startsWith(`${entry.link}/`))) {
+			entry.exact = true
+		}
+	}
+	return items.length > 0 ? { title, items } : null
+}
+
+/**
+ * The navigation with a portal's own names for contributed pages
+ * (`residentMenu.labels`): an entry the portal names in the page language,
+ * or in that language's base (`en` for `en-GB`), reads that name in the
+ * menu, the page heading and the breadcrumb; every other entry keeps the
+ * app's. Board zuidwaard/PtInvoices calls shillinq's "Mijn rekeningen"
+ * "Facturen".
+ *
+ * @param {Array<{key: string, label: string}>} nav The navigation entries.
+ * @param {Record<string, Record<string, string>>|null|undefined} labels The portal's names, by item name and language.
+ * @param {string} [locale] The page language.
+ * @return {Array<{key: string, label: string, appLabel?: string}>} The entries; a renamed one is a copy that keeps the app's own label as `appLabel`, so a block heading repeating it stays hidden.
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-name-a-contributed-page-its-own-way
+ */
+export function withPortalNames(nav, labels, locale = '') {
+	if (!labels || typeof labels !== 'object' || !Array.isArray(nav)) {
+		return nav
+	}
+	const lang = String(locale || '')
+	const base = lang.split('-')[0]
+	return nav.map((entry) => {
+		const names = entry && Object.hasOwn(labels, entry.key) ? labels[entry.key] : null
+		if (!names || typeof names !== 'object') {
+			return entry
+		}
+		const name = String(names[lang] || names[base] || '').trim()
+		return name === '' ? entry : { ...entry, label: name, appLabel: entry.label }
+	})
 }

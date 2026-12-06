@@ -77,7 +77,7 @@ class PortalRowActionController extends Controller implements PortalProtected {
 	 * @param PortalObjectReaderInterface $reader The scoped single-object read.
 	 * @param PortalActionForwarderInterface $forwarder The signed server-to-server forward.
 	 * @param AuditTrailServiceInterface $auditor Records the forward.
-	 * @param AttachedActionResolverInterface $attachedActionResolver The AttachedActionResolver helper.
+	 * @param AttachedActionResolverInterface $attachedActions The AttachedActionResolver helper.
 	 * @param RequiredFieldsGuardInterface $requiredFieldsGuard The RequiredFieldsGuard helper.
 	 * @param RowActionFilesInterface $rowActionFiles The RowActionFiles helper.
 	 * @param RowActionResolverInterface $rowActionResolver The RowActionResolver helper.
@@ -90,7 +90,7 @@ class PortalRowActionController extends Controller implements PortalProtected {
 		private readonly PortalObjectReaderInterface $reader,
 		private readonly PortalActionForwarderInterface $forwarder,
 		private readonly AuditTrailServiceInterface $auditor,
-		private readonly AttachedActionResolverInterface $attachedActionResolver,
+		private readonly AttachedActionResolverInterface $attachedActions,
 		private readonly RequiredFieldsGuardInterface $requiredFieldsGuard,
 		private readonly RowActionFilesInterface $rowActionFiles,
 		private readonly RowActionResolverInterface $rowActionResolver,
@@ -419,7 +419,7 @@ class PortalRowActionController extends Controller implements PortalProtected {
 	private function attachedMatch(array $contributions, array $subject, array $target, string $actionApp, string $actionId): ?array {
 		$collection = $target['collection'];
 		$collectionApp = $target['app'];
-		$action = $this->attachedActionResolver->attachedAction(
+		$action = $this->attachedActions->attachedAction(
 			contributions: $contributions,
 			collectionApp: $collectionApp,
 			collection: $collection,

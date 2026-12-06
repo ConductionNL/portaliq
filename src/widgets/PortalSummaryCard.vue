@@ -5,7 +5,7 @@
   (domain, house style, status). Reads the portal the page shows and says what
   stands there; the settings tab holds the controls.
 
-  @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+  @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 -->
 <template>
 	<div class="portal-summary" :data-testid="`portal-summary-${kind}`">

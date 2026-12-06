@@ -152,7 +152,7 @@ class InAppMessagingLeaf implements GuardianMessagingLeafInterface {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+	 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
 	 */
 	public function createContactThread(string $subjectRef, array $contact, string $title, string $body): ?string {
 		$staffRef = (string)($contact['staffRef'] ?? '');
@@ -188,7 +188,8 @@ class InAppMessagingLeaf implements GuardianMessagingLeafInterface {
 	}//end mayStartWith()
 
 	/**
-	 * Save the direct thread with the contact, on the record it is about.
+	 * Save the direct thread with the contact, on the record it is about,
+	 * with the link where a staff member opens that record.
 	 *
 	 * @param string                $subjectRef The resident's own subjectRef.
 	 * @param array<string, string> $contact    The proven contact.
@@ -208,8 +209,29 @@ class InAppMessagingLeaf implements GuardianMessagingLeafInterface {
 			'title' => $title,
 			'staffName' => (string)($contact['name'] ?? ''),
 			'staffRole' => (string)($contact['role'] ?? ''),
+			'recordUrl' => $this->recordUrl(contact: $contact),
 		]);
 	}//end saveContactThread()
+
+	/**
+	 * Where a staff member opens the record: the collection's `recordLink`
+	 * with `{id}` replaced by the record's id, or '' without either.
+	 *
+	 * @param array<string, string> $contact The proven contact.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-name-who-a-resident-may-write-to-about-each-row
+	 */
+	private function recordUrl(array $contact): string {
+		$link      = (string)($contact['recordLink'] ?? '');
+		$recordRef = (string)($contact['recordRef'] ?? '');
+		if ($link === '' || $recordRef === '') {
+			return '';
+		}
+
+		return str_replace('{id}', rawurlencode($recordRef), $link);
+	}//end recordUrl()
 
 	/**
 	 * Save the resident's first message, read by them.

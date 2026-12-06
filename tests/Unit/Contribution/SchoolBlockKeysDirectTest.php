@@ -51,6 +51,65 @@ class SchoolBlockKeysDirectTest extends TestCase {
 	}//end testTheHighlightDisplayKeepsTextsAndFields()
 
 	/**
+	 * Dated rows keep the highlight's keys plus their text fields, subtitle
+	 * formats, soon days and badge texts, each only when it fits (tasks-as-dated-rows).
+	 *
+	 * @return void
+	 */
+	public function testTheRowsDisplayKeepsItsDatedRowKeys(): void {
+		$keys = (new SchoolBlockKeys())->tasksKeys(
+			block: [
+				'display'          => 'rows',
+				'buttonLabel'      => 'Document toevoegen',
+				'buttonLabelField' => 'actionLabel',
+				'subtitleFields'   => ['caseIdentifier', 'caseTitle'],
+				'subtitleFormats'  => ['caseIdentifier' => 'Zaak {value}', 'caseTitle' => 'no placeholder', 'secret' => '{value}'],
+				'textFields'       => ['missingItems', 'secret', 'missingItems.item', 'secret.item'],
+				'soonDays'         => 400,
+				'badgeSoon'        => 'Wacht op jou',
+				'badgeLater'       => 'Geen haast',
+				'dueInLine'        => true,
+			],
+			collection: ['fields' => ['caseIdentifier', 'caseTitle', 'missingItems', 'actionLabel']]
+		);
+		$this->assertSame(
+			expected: [
+				'display'          => 'rows',
+				'buttonLabel'      => 'Document toevoegen',
+				'subtitleFields'   => ['caseIdentifier', 'caseTitle'],
+				'buttonLabelField' => 'actionLabel',
+				'badgeSoon'        => 'Wacht op jou',
+				'badgeLater'       => 'Geen haast',
+				'textFields'       => ['missingItems', 'missingItems.item'],
+				'subtitleFormats'  => ['caseIdentifier' => 'Zaak {value}'],
+				'dueInLine'        => true,
+			],
+			actual: $keys
+		);
+		$this->assertSame(
+			expected: 7,
+			actual: (new SchoolBlockKeys())->tasksKeys(block: ['display' => 'rows', 'soonDays' => 7], collection: [])['soonDays']
+		);
+	}//end testTheRowsDisplayKeepsItsDatedRowKeys()
+
+	/**
+	 * A button label field is kept only when the collection projects it.
+	 *
+	 * @return void
+	 */
+	public function testAButtonLabelFieldIsKeptWhenProjected(): void {
+		$keys = new SchoolBlockKeys();
+		$block = ['display' => 'highlight', 'buttonLabel' => 'Document toevoegen', 'buttonLabelField' => 'actionLabel'];
+		$kept = $keys->tasksKeys(block: $block, collection: ['fields' => ['summary', 'actionLabel']]);
+		$this->assertSame(expected: 'actionLabel', actual: ($kept['buttonLabelField'] ?? null));
+		$this->assertSame(expected: 'Document toevoegen', actual: ($kept['buttonLabel'] ?? null));
+		$dropped = $keys->tasksKeys(block: $block, collection: ['fields' => ['summary']]);
+		$this->assertArrayNotHasKey(key: 'buttonLabelField', array: $dropped);
+		$junk = $keys->tasksKeys(block: ['display' => 'highlight', 'buttonLabelField' => 7], collection: []);
+		$this->assertArrayNotHasKey(key: 'buttonLabelField', array: $junk);
+	}//end testAButtonLabelFieldIsKeptWhenProjected()
+
+	/**
 	 * Any other display yields no tasks keys at all.
 	 *
 	 * @return void

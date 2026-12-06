@@ -17,7 +17,10 @@
 		The legal band always names someone: the portal's colophon, or its
 		title when it has none.
 	-->
-	<footer class="ac-footer pq-site__footer" data-testid="site-footer">
+	<footer
+		class="ac-footer pq-site__footer"
+		:class="{ 'pq-footer--light': content.ground === 'light' }"
+		data-testid="site-footer">
 		<h2 class="sr-only">{{ landmarkLabel }}</h2>
 
 		<section
@@ -191,7 +194,7 @@ import '@utrecht/button-link-css/dist/index.css'
  * Takes its data as props and emits `navigate` for in-site links, so it
  * mounts at a public origin and in an editor canvas alike.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
  */
 export default {
 	name: 'FooterColumns',
@@ -239,7 +242,7 @@ export default {
 		 *
 		 * @return {object} `{description, colophon, socials, legalLinks, badges}`.
 		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
 		 */
 		content() {
 			return footerContentOf({ footer: this.footer })
@@ -249,22 +252,28 @@ export default {
 		 * The columns in reading order. A footer with a button or a contact
 		 * column is a designed one: the brand column first, then contact, then
 		 * the menus. Any other footer keeps the menus first and the brand last.
+		 * A footer with `brandColumn: false` has no brand column.
 		 *
 		 * @return {Array<object>} `{key, brand?, contact?, menu?}` entries.
 		 *
 		 * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-stand-its-footer-on-a-light-ground-with-only-its-menu-columns
 		 */
 		columns() {
 			const menus = this.menus.map((menu) => ({
 				key: 'menu:' + menu.title,
 				menu,
 			}))
-			const brand = { key: 'brand', brand: true }
+			// A portal may leave the brand column out: only the menu columns
+			// stand in the band, as board rijkshuisstijl/PtFooter draws them.
+			const brand = this.content.brandColumn !== false
+				? [{ key: 'brand', brand: true }]
+				: []
 			if (!this.content.cta && !this.content.contact) {
-				return [...menus, brand]
+				return [...menus, ...brand]
 			}
 			return [
-				brand,
+				...brand,
 				...(this.content.contact ? [{ key: 'contact', contact: true }] : []),
 				...menus,
 			]
@@ -301,7 +310,7 @@ export default {
 		 * @param {string} link The href.
 		 * @return {boolean} True for an absolute http(s) address.
 		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
 		 */
 		isExternal(link) {
 			return /^https?:\/\//i.test(String(link || ''))
@@ -314,7 +323,7 @@ export default {
 		 * @param {string}     link  The href.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
 		 */
 		onLink(event, link) {
 			if (String(link || '').startsWith('/') === false) {

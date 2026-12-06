@@ -7,7 +7,7 @@ A visitor searches the publications of every catalogue the portal federates and 
 
 ### Requirement: The publication page must show what a visitor needs, in words
 
-The site's publication page MUST show the title, the summary (else the description), the publication date in the site's language, the information category by its name, the themes by their names, and the documents. It MUST NOT show the archive's bookkeeping: Plooi fields, retention fields, the depublication date, the organisation id, the status, the publication kind or any other stored code. A row without a value MUST be left out. A theme whose name cannot be read MUST be left out rather than shown as its id. The search block's information category filter MUST name each category the same way. The 17 category names are the statutory list of Woo art. 3.3, in Dutch and English.
+The worded part at the top of the site's publication page MUST show the title, the summary (else the description), the publication date in the site's language, the information category by its name, the themes by their names, and the documents. That part MUST NOT show the archive's bookkeeping: Plooi fields, retention fields, the depublication date, the organisation id, the status, the publication kind or any other stored code. A row without a value MUST be left out. A theme whose name cannot be read MUST be left out rather than shown as its id. The search block's information category filter MUST name each category the same way. The 17 category names are the statutory list of Woo art. 3.3, in Dutch and English. The stored properties show only in the "All details" table below it.
 
 #### Scenario: A Woo decision reads in words
 - GIVEN a publication with `wooCategory: infocat014`, a theme "Verkeer en parkeren", Plooi and retention fields and an organisation id
@@ -21,6 +21,47 @@ The site's publication page MUST show the title, the summary (else the descripti
 - WHEN the filter column renders
 - THEN the checkboxes read "Woo-verzoeken en -besluiten" and "Beschikkingen"
 - @e2e exclude pinned by `tests/publication-documents.spec.mjs` ("the category filter shows names")
+
+### Requirement: The publication page MUST end with an "All details" table of every stored property
+
+Below the worded part, the publication page MUST show a table headed "All details" that lists
+every stored property of the publication, except the object's own metadata (`@self` and `id`).
+Each row MUST show a label and the value. The label SHALL be the schema property's title in the
+reader's language, or a readable label made from the property name when the schema gives none.
+A related object the page knows a name for (the organisation, a theme) SHALL show by that name
+instead of its id. A value shaped like a URL MUST be a link. A property without a value MUST be
+left out. A page MAY place the table as its own block across the full grid below the article and
+its aside (`part: details`, with `part: article` on the publication block), as board Publication
+draws it. The worded part above the table MUST stay as REQ "The publication page must show what
+a visitor needs, in words" describes.
+
+Rows: `srch-detail-generic-properties` (portaliq matrix).
+
+#### Scenario: A visitor reads every stored property below the page
+- GIVEN a publication with a summary, `wooCategory: infocat014` and a `sourceUrl` of `https://example.org/besluit.pdf`
+- WHEN a visitor opens its page on the site
+- THEN the worded part shows "Informatiecategorie: Woo-verzoeken en -besluiten"
+- AND below it the "All details" table lists Woo category with `infocat014` and Source URL as a link to `https://example.org/besluit.pdf`
+- @e2e exclude pinned by `tests/publication-documents.spec.mjs` ("the publication page renders the summary and the visitor rows, no internal field")
+
+#### Scenario: A Dutch reader reads Dutch labels and names, not ids
+- GIVEN a publication of opencatalogi's publication schema on the Zuiddrecht site, with the site's organisation and two themes
+- WHEN a visitor reads its page in Dutch
+- THEN the "Alle gegevens" table labels the rows "Titel", "Samenvatting" and "Publicatiedatum" instead of "Title", "Summary" and "Publication date"
+- AND the organisation row reads "Gemeente Zuiddrecht" and the themes row the themes' names instead of their ids
+- @e2e exclude pinned by `tests/publication-documents.spec.mjs` ("the All details labels are the schema titles in the reader's language and related objects show their names")
+
+#### Scenario: The table spans the full grid below the article and the aside
+- GIVEN the Zuiddrecht publication page, whose article has an aside beside it
+- WHEN a visitor opens a publication
+- THEN "Alle gegevens" is a card of its own across the full width below both
+- @e2e exclude pinned by `tests/publication-documents.spec.mjs` ("a page can place the All details card as its own block across the grid") and `tests/site-woo-pages.spec.mjs`
+
+#### Scenario: Object metadata and empty values stay out of the table
+- GIVEN a publication whose `depublicationDate` is empty
+- WHEN a visitor opens its page
+- THEN the "All details" table has no row for `@self`, `id` or the depublication date
+- @e2e exclude pinned by `tests/publication-documents.spec.mjs` ("the All details table lists every stored property except metadata and empty values")
 
 ### Requirement: The save actions MUST show only to a signed-in resident who is offered them (REQ-WJE-001)
 
@@ -723,3 +764,52 @@ its `publicationCount`. A row whose kind is unknown SHALL render as a publicatio
 - **GIVEN** a result with `resultType` `document`, id `d-42`, belonging to "Besluit Stationsweg"
 - **WHEN** it renders
 - **THEN** it SHALL link to `/document/d-42` and say it is part of "Besluit Stationsweg"
+
+### Requirement: A search from the home page opens the results (REQ-RSP-007)
+
+A search field placed on a page, such as the home page hero, SHALL open the portal's search page with the term filled in and its results shown.
+
+#### Scenario: A visitor searches from the home page
+- **WHEN** a visitor types "afvalkalender" in the home page search field and presses Enter
+- **THEN** the search page opens with "afvalkalender" in its field and the results for that term
+@e2e no browser test types in the hero yet; the route is src/site/App.vue goSearch()
+
+### Requirement: Results can be sorted by date (REQ-RSP-008)
+
+The search block SHALL let a visitor sort results by publication date, newest first, next to sorting by relevance. The chosen order SHALL travel in the page address.
+
+#### Scenario: Newest first
+- **WHEN** a visitor searching for "subsidie" chooses "Newest first"
+- **THEN** the results are ordered by publication date, newest first, and the page address carries that order
+@e2e exclude ordering is set by the test; node: tests/federated-search-sort-by-date.spec.mjs
+
+### Requirement: A fresh install creates no portal
+
+Portaliq SHALL NOT create a portal when it is installed. Its demo portal step SHALL provision only when the app setting `demo_portal` is `yes`, and only on an instance with no portals. It SHALL never remove a portal it seeded earlier.
+
+#### Scenario: A plain install
+- **GIVEN** nobody set `demo_portal`
+- **WHEN** Portaliq is installed or repaired
+- **THEN** no portal, page or menu is written
+
+#### Scenario: The evaluation stack asks for it
+- **GIVEN** `demo_portal=yes` and no portals
+- **WHEN** Portaliq is enabled
+- **THEN** the 'Open Catalogi' portal with slug `demo` is provisioned once
+
+### Requirement: A signed-in reader opens a publication for signed-in readers (REQ-PSR-003)
+
+OpenCatalogi answers a publication with `audience: signedIn` with 404 to an anonymous read (opencatalogi `publications-for-signed-in-readers`). When a resident signed in on the portal opens such a publication, the publication block SHALL read it through portaliq's route `GET /api/site/publications/{id}/signed-in` with the resident's bearer. That route SHALL send the portal's consumer key (app setting `opencatalogi_reader_key`, sensitive) to the catalogue in `opencatalogi_reader_catalog`, with the session's level in `X-Reader-Assurance`, and SHALL answer the publication with `Cache-Control: private, no-store`. A session at level `low`, a portal without a key, or any refusal SHALL answer 404; a request without a valid bearer SHALL answer 401. When the page marks the link as sign-in (`signIn` on the block) and the visitor has no session, the 404 SHALL become a prompt to log in.
+
+#### Scenario: A signed-in resident reads a sign-in publication
+- **GIVEN** a portal with a consumer key that may act for signed-in readers
+- **AND** a resident signed in at level substantial
+- **WHEN** the resident opens a publication for readers at level substantial
+- **THEN** the publication is shown, read with the portal's key and `X-Reader-Assurance: substantial`
+@e2e exclude needs an opencatalogi consumer key with actForSignedInReaders; unit: tests/Unit/Service/Publication/SignedInPublicationReadTest.php, tests/Unit/Controller/SignedInPublicationControllerTest.php
+
+#### Scenario: A visitor without a session is asked to log in
+- **GIVEN** a page whose publication block is marked `signIn`
+- **WHEN** a visitor without a session opens a link to a sign-in publication
+- **THEN** the page says "Log in to read this publication" with a link to log in, not "Publication not found"
+@e2e exclude node: tests/signed-in-publication.spec.mjs

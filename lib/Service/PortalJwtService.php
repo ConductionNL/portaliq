@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T02
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
  * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T7
  */
 
@@ -43,7 +43,7 @@ use OCA\Portaliq\Service\Signin\YiviAttributes;
 /**
  * HMAC-based JWT minting + validation for Portaliq's audience-agnostic auth edge.
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T02
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
  */
 class PortalJwtService implements PortalJwtServiceInterface {
 	/**
@@ -143,7 +143,7 @@ class PortalJwtService implements PortalJwtServiceInterface {
 	 *
 	 * @return string Compact JWT string.
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
 	 * @spec openspec/changes/archive/2026-07-24-portal-session-hardening-v2/tasks.md#T01
 	 * @spec openspec/changes/archive/2026-09-30-signin-session-idle-warning-and-sso/tasks.md#T10
 	 */
@@ -235,7 +235,7 @@ class PortalJwtService implements PortalJwtServiceInterface {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t0
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t0
 	 */
 	private function kvkClaim(array $context): array {
 		$kvk = (string)($context['kvk'] ?? '');
@@ -276,7 +276,7 @@ class PortalJwtService implements PortalJwtServiceInterface {
 	 *
 	 * @return array<string, array<string, string>>
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T05
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T05
 	 */
 	private function attributesClaim(array $context): array {
 		$attributes = (new YiviAttributes())->disclosed(claim: ($context['attributes'] ?? null));
@@ -416,7 +416,7 @@ class PortalJwtService implements PortalJwtServiceInterface {
 	 * @spec openspec/changes/archive/2026-09-28-case-actions-sign-a-document/tasks.md#T03
 	 */
 	public static function isReservedScopeClaim(mixed $scopeClaim): bool {
-		return ScopeClaims::isReserved(scopeClaim: $scopeClaim);
+		return (new ScopeClaims())->isReserved(scopeClaim: $scopeClaim);
 	}//end isReservedScopeClaim()
 
 	/**
@@ -490,7 +490,7 @@ class PortalJwtService implements PortalJwtServiceInterface {
 	 * @throws RuntimeException When the token is malformed, the signature does
 	 *                          not match, the issuer is wrong, or it is expired.
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
 	 */
 	public function validate(string $token): array {
 		$parts = explode('.', $token);
@@ -523,7 +523,7 @@ class PortalJwtService implements PortalJwtServiceInterface {
 	 *
 	 * @throws RuntimeException When the signature does not match.
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
 	 */
 	private function assertSigned(string $header, string $claims, string $signature): void {
 		$expected = $this->b64UrlEncode(bytes: $this->signRaw(input: $header . '.' . $claims));
@@ -541,7 +541,7 @@ class PortalJwtService implements PortalJwtServiceInterface {
 	 *
 	 * @throws RuntimeException When the issuer is wrong or the token expired.
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
 	 */
 	private function assertCurrent(array $claims): void {
 		if (($claims['iss'] ?? '') !== self::ISSUER) {

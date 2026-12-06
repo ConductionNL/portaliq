@@ -82,15 +82,19 @@ class PlainReadWidgets {
 	/**
 	 * The publication detail widget, for the route's trailing segment. On the
 	 * detail page itself, with no id, there is nothing to read and the widget
-	 * says it needs JavaScript.
+	 * says it needs JavaScript. A placement that shows only the "All details"
+	 * table (`part: details`) is not rendered here, so the plain page never
+	 * shows the publication twice.
 	 *
 	 * @param array<string, mixed> $props   The props.
 	 * @param PlainContext         $context The request.
 	 *
 	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-end-with-an-all-details-table-of-every-stored-property
 	 */
 	private function detailBlock(array $props, PlainContext $context): ?array {
-		if ($context->routeParam === '') {
+		if ($context->routeParam === '' || ($props['part'] ?? '') === 'details') {
 			return null;
 		}
 

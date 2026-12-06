@@ -190,8 +190,8 @@ test('every string the frame uses exists in Dutch and English, without em-dashes
 	)
 	assert.equal(
 		createEmbedTranslator('de')('Send'),
-		'Versturen',
-		'an unknown language falls back to Dutch',
+		'Send',
+		'a language the frame does not carry reads English (REQ-SFG-001)',
 	)
 })
 

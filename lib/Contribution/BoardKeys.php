@@ -38,7 +38,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ namespace OCA\Portaliq\Contribution;
 /**
  * The board keys on blocks and pages, each kept only when well formed.
  *
- * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
  */
 class BoardKeys {
 
@@ -80,18 +80,19 @@ class BoardKeys {
 
 
 	/**
-	 * A cases block's board keys: `display: compact`, `showAll` and `yourTurn`.
+	 * A cases block's board keys: `display` (`compact` or `tile`), `showAll` and `yourTurn`.
 	 *
 	 * @param array<string, mixed> $block The declared block.
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 	 */
 	public function casesKeys(array $block): array {
 		$out = [];
-		if (($block['display'] ?? null) === 'compact') {
-			$out['display'] = 'compact';
+		// `tile`: a square card with a segmented step bar (case-tile-display).
+		if (in_array(($block['display'] ?? null), ['compact', 'tile'], true) === true) {
+			$out['display'] = $block['display'];
 		}
 
 		if (($block['showAll'] ?? null) === true) {
@@ -116,7 +117,7 @@ class BoardKeys {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 	 */
 	public function tasksKeys(array $block): array {
 		if (($block['emptyNotice'] ?? null) === true) {
@@ -134,7 +135,7 @@ class BoardKeys {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 	 */
 	public function highlightKeys(array $block): array {
 		$out  = [];
@@ -152,17 +153,20 @@ class BoardKeys {
 
 
 	/**
-	 * An inbox block's board key: `display: list`.
+	 * An inbox block's board key: `display: list`, or `display: recent`, the
+	 * changes to the resident's records (board MyOverview, "Recent").
 	 *
 	 * @param array<string, mixed> $block The declared block.
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-inbox-block-may-list-recent-changes-to-the-residents-records
 	 */
 	public function inboxKeys(array $block): array {
-		if (($block['display'] ?? null) === 'list') {
-			return ['display' => 'list'];
+		$display = ($block['display'] ?? null);
+		if ($display === 'list' || $display === 'recent') {
+			return ['display' => $display];
 		}
 
 		return [];
@@ -177,7 +181,7 @@ class BoardKeys {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-1
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-documents-block-may-show-the-documents-of-every-record-it-can-read
 	 */
@@ -265,7 +269,7 @@ class BoardKeys {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 	 */
 	public function detailKeys(array $block): array {
 		$out   = [];
@@ -292,7 +296,7 @@ class BoardKeys {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md#requirement-a-case-page-may-place-the-outcome-as-its-own-block-req-coc-003
 	 */
 	public function citizenCaseKeys(array $block): array {
@@ -312,7 +316,7 @@ class BoardKeys {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 	 */
 	public function recordKeys(array $record): array {
 		$out = [];
@@ -350,4 +354,26 @@ class BoardKeys {
 
 		return array_slice(array_values(array_unique($out)), 0, $max);
 	}//end names()
+
+	/**
+	 * The board keys of a detail card and of the case screen
+	 * (zuiddrecht-resident-pages-match-the-boards); none for another block.
+	 *
+	 * @param array<string, mixed> $block The declared block.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+	 */
+	public function keysOf(array $block): array {
+		if ($block['type'] === 'detail') {
+			return $this->detailKeys(block: $block);
+		}
+
+		if ($block['type'] === 'citizenCase') {
+			return $this->citizenCaseKeys(block: $block);
+		}
+
+		return [];
+	}//end keysOf()
 }//end class

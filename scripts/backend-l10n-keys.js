@@ -55,7 +55,11 @@ const REPO_ROOT = path.resolve(__dirname, '..')
 const SERVER_DIRS = ['lib', 'templates', 'appinfo']
 
 /** The file types in those directories that can carry a translatable string. */
-const SERVER_EXTENSIONS = ['.php', '.json', '.xml']
+const SERVER_EXTENSIONS = ['.php', '.xml']
+// JSON (schemas, seeds) counts only for a file a declared site names under
+// `json`: PHP translates no other JSON string, since every t()/n() with a
+// non-literal argument is a declared site (audited 4 Dec 2026).
+// scripts/build-l10n-js.js writes l10n/<lang>.json from these keys only.
 
 /** Where the dynamic call sites are declared. */
 const SITES_FILE = path.join('scripts', 'backend-l10n-dynamic-sites.json')
@@ -336,6 +340,10 @@ function siteProblems(found, declared) {
 		} else if (entry.source !== 'tree' && entry.source !== 'external') {
 			problems.push(`site source must be "tree" or "external": ${site}`)
 		} else if (
+			(entry.json || []).some((rel) => !fs.existsSync(path.join(REPO_ROOT, rel)))
+		) {
+			problems.push(`site names a json file that does not exist: ${site}`)
+		} else if (
 			entry.source === 'external'
 			&& !(Array.isArray(entry.keys) && entry.keys.length > 0)
 		) {
@@ -352,9 +360,12 @@ function siteProblems(found, declared) {
  * @return {{keys: string[], total: number, sites: Array<{site: string, line: number}>, problems: string[]}} The result.
  */
 function scan(root = REPO_ROOT) {
-	const catalogue =
-		JSON.parse(fs.readFileSync(path.join(root, 'l10n', 'en.json'), 'utf8'))
-			.translations || {}
+	// No English catalogue yet: no keys, but the literals still count (the
+	// catalogue writer takes each locale's keys against them).
+	const enFile = path.join(root, 'l10n', 'source', 'en.json')
+	const catalogue = fs.existsSync(enFile)
+		? JSON.parse(fs.readFileSync(enFile, 'utf8')).translations || {}
+		: {}
 	const literals = new Set()
 	const sites = []
 	for (const rel of serverFiles(root)) {
@@ -365,6 +376,12 @@ function scan(root = REPO_ROOT) {
 		}
 	}
 	const declared = declaredSites(root)
+	for (const rel of [...new Set(Object.values(declared).flatMap((entry) => entry.json || []))]) {
+		const file = path.join(root, rel)
+		if (fs.existsSync(file)) {
+			literalsIn(fs.readFileSync(file, 'utf8'), '.json').forEach((l) => literals.add(l))
+		}
+	}
 	const external = Object.values(declared)
 		.filter((entry) => entry.source === 'external')
 		.flatMap((entry) => entry.keys || [])
@@ -372,6 +389,7 @@ function scan(root = REPO_ROOT) {
 	const keys = backendKeys(Object.keys(catalogue), literals)
 	return {
 		keys,
+		literals,
 		total: Object.keys(catalogue).length,
 		sites,
 		problems: siteProblems(sites, declared),

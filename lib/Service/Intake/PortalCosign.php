@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCP\Security\ISecureRandom;
 /**
  * Holds, signs, refuses and lapses co-signatures on submissions.
  *
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 class PortalCosign implements PortalCosignInterface {
 
@@ -72,7 +72,7 @@ class PortalCosign implements PortalCosignInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function required(array $binding): bool {
 		$cosign = $binding['cosign'] ?? null;
@@ -91,7 +91,7 @@ class PortalCosign implements PortalCosignInterface {
 	 *
 	 * @return array{reference: string, state: string, code: string, deadline: string}|null Null when the address is missing or nothing was recorded.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function hold(
 		QueuedSubmission $submission,
@@ -138,7 +138,7 @@ class PortalCosign implements PortalCosignInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Each with reference, route, submittedAt, state and the cosign line.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function heldBy(string $subjectRef, string $portal): array {
 		return $this->queue->heldFor(subjectRef: $subjectRef, portal: $portal);
@@ -153,7 +153,7 @@ class PortalCosign implements PortalCosignInterface {
 	 *
 	 * @return array{ok: bool, reason: string, submission: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function open(string $code, string $subjectRef, DateTimeImmutable $now): array {
 		$found = $this->admit(code: $code, subjectRef: $subjectRef, now: $now);
@@ -186,7 +186,7 @@ class PortalCosign implements PortalCosignInterface {
 	 *
 	 * @return array{ok: bool, reason: string, reference: string, portal?: string, cosign?: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function sign(string $code, string $subjectRef, string $levelOfAssurance, DateTimeImmutable $now): array {
 		return $this->answer(
@@ -211,7 +211,7 @@ class PortalCosign implements PortalCosignInterface {
 	 *
 	 * @return array{ok: bool, reason: string, reference: string, portal?: string, cosign?: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function refuse(string $code, string $subjectRef, DateTimeImmutable $now): array {
 		return $this->answer(
@@ -230,7 +230,7 @@ class PortalCosign implements PortalCosignInterface {
 	 *
 	 * @return array<int, string> The references that lapsed.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function expire(DateTimeImmutable $now, ?callable $onLapse = null): array {
 		$lapsed = [];
@@ -253,7 +253,7 @@ class PortalCosign implements PortalCosignInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public static function normalise(string $code): string {
 		return (string)preg_replace('/[^A-Z0-9]/', '', strtoupper($code));
@@ -266,7 +266,7 @@ class PortalCosign implements PortalCosignInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public static function hash(string $code): string {
 		return hash('sha256', self::normalise(code: $code));

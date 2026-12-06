@@ -15,7 +15,7 @@ use Psr\Log\LoggerInterface;
  * data-lookups-and-checks-in-forms T03: only active items, in order, cached
  * for the hour, and an unreadable list answers nothing.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t03
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t03
  */
 class PortalReferenceListsTest extends TestCase {
 

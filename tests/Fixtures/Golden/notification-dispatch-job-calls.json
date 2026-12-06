@@ -111,7 +111,8 @@
             }
         },
         {
-            "channels.kindOf": {
+            "channels.kindOfRule": {
+                "ruleKey": "message.created",
                 "record": []
             }
         },
@@ -162,7 +163,8 @@
             }
         },
         {
-            "channels.kindOf": {
+            "channels.kindOfRule": {
+                "ruleKey": "message.created",
                 "record": []
             }
         },
@@ -330,7 +332,8 @@
             }
         },
         {
-            "channels.kindOf": {
+            "channels.kindOfRule": {
+                "ruleKey": "message.created",
                 "record": []
             }
         },
@@ -494,7 +497,8 @@
             }
         },
         {
-            "channels.kindOf": {
+            "channels.kindOfRule": {
+                "ruleKey": "message.created",
                 "record": []
             }
         },
@@ -668,7 +672,8 @@
             }
         },
         {
-            "channels.kindOf": {
+            "channels.kindOfRule": {
+                "ruleKey": "message.created",
                 "record": []
             }
         },
@@ -844,7 +849,8 @@
             }
         },
         {
-            "channels.kindOf": {
+            "channels.kindOfRule": {
+                "ruleKey": "message.created",
                 "record": []
             }
         },
@@ -935,7 +941,8 @@
             }
         },
         {
-            "channels.kindOf": {
+            "channels.kindOfRule": {
+                "ruleKey": "message.created",
                 "record": []
             }
         },
@@ -1033,7 +1040,8 @@
             }
         },
         {
-            "channels.kindOf": {
+            "channels.kindOfRule": {
+                "ruleKey": "message.created",
                 "record": []
             }
         },
@@ -1222,7 +1230,8 @@
             }
         },
         {
-            "channels.kindOf": {
+            "channels.kindOfRule": {
+                "ruleKey": "message.created",
                 "record": []
             }
         },
@@ -1398,7 +1407,8 @@
             }
         },
         {
-            "channels.kindOf": {
+            "channels.kindOfRule": {
+                "ruleKey": "message.created",
                 "record": []
             }
         },
@@ -1587,7 +1597,8 @@
             }
         },
         {
-            "channels.kindOf": {
+            "channels.kindOfRule": {
+                "ruleKey": "message.created",
                 "record": []
             }
         },
@@ -1776,7 +1787,8 @@
             }
         },
         {
-            "channels.kindOf": {
+            "channels.kindOfRule": {
+                "ruleKey": "message.created",
                 "record": []
             }
         },
@@ -1959,7 +1971,8 @@
             }
         },
         {
-            "channels.kindOf": {
+            "channels.kindOfRule": {
+                "ruleKey": "message.created",
                 "record": []
             }
         },
@@ -2129,7 +2142,8 @@
             }
         },
         {
-            "channels.kindOf": {
+            "channels.kindOfRule": {
+                "ruleKey": "message.created",
                 "record": []
             }
         },
@@ -2307,7 +2321,8 @@
             }
         },
         {
-            "channels.kindOf": {
+            "channels.kindOfRule": {
+                "ruleKey": "message.created",
                 "record": []
             }
         },
@@ -2509,7 +2524,8 @@
             }
         },
         {
-            "channels.kindOf": {
+            "channels.kindOfRule": {
+                "ruleKey": "message.created",
                 "record": {
                     "id": "r1",
                     "label": "Case"
@@ -2684,7 +2700,8 @@
             }
         },
         {
-            "channels.kindOf": {
+            "channels.kindOfRule": {
+                "ruleKey": "message.created",
                 "record": []
             }
         },
@@ -2806,7 +2823,8 @@
             }
         },
         {
-            "channels.kindOf": {
+            "channels.kindOfRule": {
+                "ruleKey": "message.created",
                 "record": []
             }
         },
@@ -2911,7 +2929,8 @@
             }
         },
         {
-            "channels.kindOf": {
+            "channels.kindOfRule": {
+                "ruleKey": "message.created",
                 "record": []
             }
         },
@@ -3142,7 +3161,8 @@
             }
         },
         {
-            "channels.kindOf": {
+            "channels.kindOfRule": {
+                "ruleKey": "message.created",
                 "record": []
             }
         },

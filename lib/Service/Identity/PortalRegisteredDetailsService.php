@@ -77,7 +77,7 @@ class PortalRegisteredDetailsService implements PortalRegisteredDetailsServiceIn
 	 *
 	 * @param string $subjectRef The caller's subject, from the bearer.
 	 *
-	 * @return array<string, mixed> `{available: true, kind, person|company}` or
+	 * @return array<string, mixed> `{available: true, kind, person|company|record}` or
 	 *                              `{available: false, reason}` with reason one of
 	 *                              no_account, no_registration_identifier,
 	 *                              source_unavailable, not_found.
@@ -104,8 +104,36 @@ class PortalRegisteredDetailsService implements PortalRegisteredDetailsServiceIn
 			return $this->company(kvkNumber: $reference);
 		}
 
-		return self::refusal(reason: 'no_registration_identifier');
+		return $this->linkedRecord(account: $account);
 	}//end forSubject()
+
+	/**
+	 * The object the account is linked to, for an account without a
+	 * registration identifier (a company account a clerk created for its
+	 * register object). The portal draws it with `detailsRecord`.
+	 *
+	 * @param array<string, mixed> $account The caller's own portal account.
+	 *
+	 * @return array<string, mixed> `{available: true, kind: record, record}` or the
+	 *                              no_registration_identifier / not_found refusal.
+	 *
+	 * @spec openspec/changes/details-from-linked-record/specs/registered-details/spec.md
+	 */
+	private function linkedRecord(array $account): array {
+		$records = new LinkedRecord(container: $this->container);
+		$link    = $records->linkOf(account: $account);
+		if ($link === null) {
+			return self::refusal(reason: 'no_registration_identifier');
+		}
+
+		$record = $records->read(link: $link);
+		if ($record === null) {
+			$this->logger->info('Portaliq: the record an account is linked to cannot be read', ['schema' => $link['schema']]);
+			return self::refusal(reason: 'not_found');
+		}
+
+		return ['available' => true, 'kind' => 'record', 'record' => $record];
+	}//end linkedRecord()
 
 	/**
 	 * The person record the BRP holds for one BSN, for an employee filling a
@@ -116,7 +144,7 @@ class PortalRegisteredDetailsService implements PortalRegisteredDetailsServiceIn
 	 * @return array<string, mixed> As forSubject(): `{available: true, kind: person, person}`
 	 *                              or `{available: false, reason}`.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
 	 */
 	public function forBsn(string $bsn): array {
 		if (self::isBsn(value: $bsn) === false) {
@@ -135,7 +163,7 @@ class PortalRegisteredDetailsService implements PortalRegisteredDetailsServiceIn
 	 * @return array<string, mixed> As forSubject(): `{available: true, kind: company, company}`
 	 *                              or `{available: false, reason}`.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
 	 */
 	public function forKvkNumber(string $kvkNumber): array {
 		if (preg_match('/^\d{8}$/', $kvkNumber) !== 1) {
@@ -228,8 +256,11 @@ class PortalRegisteredDetailsService implements PortalRegisteredDetailsServiceIn
 			return self::refusal(reason: 'not_found');
 		}
 
-		$person = (new RegisteredDetailsShape())->person(raw: $first);
+		$shape  = new RegisteredDetailsShape();
+		$person = $shape->person(raw: $first);
 		$person['residentsAtAddress'] = $this->residentsAt(raw: $first);
+		// Only the last four digits, for "Uw gegevens" (Ruben, 5 Dec 2026).
+		$person['bsnMasked'] = $shape->maskedBsn(bsn: $bsn);
 
 		return ['available' => true, 'kind' => 'person', 'person' => $person];
 	}//end person()

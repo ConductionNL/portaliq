@@ -54,7 +54,7 @@ test('staff see the recipient, the read state and the read moment in the Portal 
 	assert.equal(byKey.subjectRef.label, 'Recipient')
 	assert.equal(byKey.read.label, 'Read')
 	assert.equal(byKey.readAt.label, 'Read on')
-	const nl = JSON.parse(readFileSync('l10n/nl.json', 'utf8')).translations
+	const nl = JSON.parse(readFileSync('l10n/source/nl.json', 'utf8')).translations
 	assert.equal(nl.Recipient, 'Ontvanger')
 	assert.equal(nl['Read on'], 'Gelezen op')
 	assert.ok(byKey.sendingRef, 'a sending can be found by its reference')
@@ -105,7 +105,7 @@ test('the message page shows the read moment, the receipt request and the link t
 	// false receipt, so the history leaves views out (inbox-read-receipt-on-request T08).
 	assert.deepEqual(history.content.excludeActions, ['read'])
 
-	const nl = JSON.parse(readFileSync('l10n/nl.json', 'utf8')).translations
+	const nl = JSON.parse(readFileSync('l10n/source/nl.json', 'utf8')).translations
 	assert.equal(nl['not yet'], 'nog niet')
 	assert.equal(nl['Read receipt'], 'Leesbevestiging')
 	assert.equal(nl['asked for'], 'gevraagd')
@@ -133,8 +133,8 @@ test('the Portal Messages index counts the read messages of a sending it is filt
 	assert.equal(page.config.filter, undefined)
 	assert.ok(page.config.columns.some((column) => column.key === 'sendingRef'), 'the sending stays a visible column')
 
-	for (const file of ['l10n/en.json', 'l10n/en_US.json']) {
+	for (const file of ['l10n/source/en.json', 'l10n/source/en_US.json']) {
 		assert.equal(JSON.parse(readFileSync(file, 'utf8')).translations['{read} of {total} read'], '{read} of {total} read')
 	}
-	assert.equal(JSON.parse(readFileSync('l10n/nl.json', 'utf8')).translations['{read} of {total} read'], '{read} van {total} gelezen')
+	assert.equal(JSON.parse(readFileSync('l10n/source/nl.json', 'utf8')).translations['{read} of {total} read'], '{read} van {total} gelezen')
 })

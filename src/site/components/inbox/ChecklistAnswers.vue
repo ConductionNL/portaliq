@@ -107,7 +107,7 @@ export default {
 		/**
 		 * @param {object} item The item.
 		 * @return {boolean} Whether it is asked as yes / no / not applicable radios.
-		 * @spec openspec/changes/a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
+		 * @spec openspec/changes/archive/2026-12-02-a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
 		 */
 		isRadios(item) {
 			return item.kind === 'yes_no_na'
@@ -116,7 +116,7 @@ export default {
 		/**
 		 * @param {object} item The item.
 		 * @return {object} The wrapper's NL Design classes.
-		 * @spec openspec/changes/a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
+		 * @spec openspec/changes/archive/2026-12-02-a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
 		 */
 		itemClass(item) {
 			const invalid = Boolean(this.errorOf(item))
@@ -134,7 +134,7 @@ export default {
 		/**
 		 * @param {object} item The item.
 		 * @return {string} The element id.
-		 * @spec openspec/changes/a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
+		 * @spec openspec/changes/archive/2026-12-02-a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
 		 */
 		idOf(item) {
 			return `pq-task-checklist-${item.itemId}`
@@ -145,7 +145,7 @@ export default {
 		 *
 		 * @param {object} item The item.
 		 * @return {string} The label.
-		 * @spec openspec/changes/a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
+		 * @spec openspec/changes/archive/2026-12-02-a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
 		 */
 		labelOf(item) {
 			return item.required
@@ -156,7 +156,7 @@ export default {
 		/**
 		 * @param {object} item The item.
 		 * @return {string} The item's error in words, or ''.
-		 * @spec openspec/changes/a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
+		 * @spec openspec/changes/archive/2026-12-02-a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
 		 */
 		errorOf(item) {
 			const key = this.errors[item.itemId]
@@ -166,7 +166,7 @@ export default {
 		/**
 		 * @param {object} item The item.
 		 * @return {string|null} The ids of its help and error lines.
-		 * @spec openspec/changes/a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
+		 * @spec openspec/changes/archive/2026-12-02-a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
 		 */
 		describedBy(item) {
 			const ids = []

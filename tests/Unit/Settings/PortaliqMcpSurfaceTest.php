@@ -33,7 +33,7 @@ use PHPUnit\Framework\TestCase;
  * here the same way from the register file, so adding a schema to the surface,
  * or a write verb to the inbox, fails this test until the spec says so.
  *
- * @spec openspec/changes/portaliq-mcp-adoption/specs/portaliq-mcp-surface/spec.md
+ * @spec openspec/changes/archive/2026-12-02-portaliq-mcp-adoption/specs/portaliq-mcp-surface/spec.md
  * @spec openspec/specs/portaliq-mcp-surface/spec.md
  */
 class PortaliqMcpSurfaceTest extends TestCase {
@@ -199,6 +199,40 @@ class PortaliqMcpSurfaceTest extends TestCase {
 	}//end testTheInboxIsNotOpenedUpByTheDialect()
 
 	/**
+	 * A derived inbox tool cannot cross subjects. A tool call is always a
+	 * Nextcloud user under OpenRegister RBAC (a portal bearer reaches no
+	 * tool, PortalBearerReachesNoToolTest), and `portalMessage` grants read
+	 * and export to the staff group alone: no anonymous, signed-in-anyone or
+	 * other group grant, so a Nextcloud user outside that group reads no
+	 * subject's message, and the tools add no reach the staff screens lack.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-portaliq-mcp-adoption/tasks.md#task-3-verify-the-identity-and-session-schemas-stay-off-and-that-reads-are-subject-scoped
+	 */
+	public function testTheInboxToolsReadOnlyWhatTheStaffGroupMayRead(): void {
+		$schema = $this->schemas()['portalMessage'];
+		foreach (['read', 'export'] as $action) {
+			$this->assertSame(
+				expected: ['portaliq-medewerkers'],
+				actual: ($schema['authorization'][$action] ?? null),
+				message: 'portalMessage ' . $action . ' must be granted to the staff group only'
+			);
+		}
+
+		foreach (['create', 'update', 'delete'] as $action) {
+			$this->assertNotContains(needle: 'public', haystack: ($schema['authorization'][$action] ?? []));
+			$this->assertNotContains(needle: 'authenticated', haystack: ($schema['authorization'][$action] ?? []));
+		}
+
+		$this->assertSame(
+			expected: ['portaliq.portalmessage.get', 'portaliq.portalmessage.search'],
+			actual: array_values(array_filter($this->derivedCatalog(), static fn (string $id): bool => str_starts_with($id, 'portaliq.portalmessage.'))),
+			message: 'the inbox carries exactly the two read tools the staff group may use'
+		);
+	}//end testTheInboxToolsReadOnlyWhatTheStaffGroupMayRead()
+
+	/**
 	 * No identity, session or scaffold tool exists, under any verb.
 	 *
 	 * @return void
@@ -220,7 +254,7 @@ class PortaliqMcpSurfaceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portaliq-mcp-adoption/tasks.md#task-3-verify-the-identity-and-session-schemas-stay-off-and-that-reads-are-subject-scoped
+	 * @spec openspec/changes/archive/2026-12-02-portaliq-mcp-adoption/tasks.md#task-3-verify-the-identity-and-session-schemas-stay-off-and-that-reads-are-subject-scoped
 	 */
 	public function testIdentitySessionAndTemplateSchemasDeclareNoMcpBlock(): void {
 		$schemas = $this->schemas();
@@ -237,7 +271,8 @@ class PortaliqMcpSurfaceTest extends TestCase {
 	 * The scaffold provider stays gone and exactly one governed provider
 	 * replaces it: lib/Mcp/PortaliqToolProvider.php is the only file under
 	 * lib/ that implements IMcpToolProvider, nothing carries #[McpTool], and
-	 * Application registers that one provider under the per-app key.
+	 * Application announces that one provider on OpenRegister's
+	 * RegisterMcpToolProvidersEvent through McpToolProvidersListener.
 	 *
 	 * @return void
 	 *
@@ -268,7 +303,17 @@ class PortaliqMcpSurfaceTest extends TestCase {
 		$this->assertSame(['lib/Mcp/PortaliqToolProvider.php'], $providers);
 
 		$application = (string)file_get_contents(self::ROOT . '/lib/AppInfo/Application.php');
-		$this->assertSame(1, preg_match_all('/registerServiceAlias\([^;]*IMcpToolProvider/s', $application));
-		$this->assertMatchesRegularExpression('/IMcpToolProvider::\'\s*\.\s*self::APP_ID,\s*PortaliqToolProvider::class/s', $application);
+		$this->assertSame(
+			expected: 0,
+			actual: preg_match_all('/registerServiceAlias\([^;]*IMcpToolProvider/s', $application)
+		);
+		$this->assertMatchesRegularExpression(
+			pattern: '/registerEventListener\(\s*RegisterMcpToolProvidersEvent::class,\s*McpToolProvidersListener::class\s*\)/s',
+			string: $application
+		);
+
+		$listener = (string)file_get_contents(self::ROOT . '/lib/Listener/McpToolProvidersListener.php');
+		$this->assertMatchesRegularExpression(pattern: '/private readonly PortaliqToolProvider \$provider/', string: $listener);
+		$this->assertStringContainsString(needle: '$event->registerProvider($this->provider);', haystack: $listener);
 	}//end testOnlyTheGovernedProviderIsRegistered()
 }//end class

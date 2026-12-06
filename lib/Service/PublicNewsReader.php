@@ -33,7 +33,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-item-shows-on-a-portals-public-website-only-when-staff-put-it-there
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-item-shows-on-a-portals-public-website-only-when-staff-put-it-there
  */
 
 declare(strict_types=1);
@@ -41,6 +41,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service;
 
 use OCA\Portaliq\Kernel\Contracts\PublicNewsReaderInterface;
+use OCA\Portaliq\Service\Cms\MediaReferenceCheck;
 use OCA\Portaliq\Service\Cms\MediaReferences;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -48,10 +49,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Reads the public news of one portal.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) -- MediaReferences::isReference is the one test of a media
- * reference the CMS uses; asking it statically keeps the rule in one place.
- *
- * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-item-shows-on-a-portals-public-website-only-when-staff-put-it-there
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-item-shows-on-a-portals-public-website-only-when-staff-put-it-there
  */
 class PublicNewsReader implements PublicNewsReaderInterface {
 	use PublishedMoment;
@@ -117,7 +115,7 @@ class PublicNewsReader implements PublicNewsReaderInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Each `{id, title, intro, publishedAt, audienceLabel, image}`.
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-item-shows-on-a-portals-public-website-only-when-staff-put-it-there
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-item-shows-on-a-portals-public-website-only-when-staff-put-it-there
 	 */
 	public function listFor(string $portal, int $limit): array {
 		$limit = max(1, min(self::MAX_LIMIT, $limit));
@@ -135,7 +133,7 @@ class PublicNewsReader implements PublicNewsReaderInterface {
 	 *
 	 * @return array<string, mixed>|null The summary plus `body` (markdown), or null.
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-item-shows-on-a-portals-public-website-only-when-staff-put-it-there
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-item-shows-on-a-portals-public-website-only-when-staff-put-it-there
 	 */
 	public function itemFor(string $portal, string $id): ?array {
 		if ($id === '') {
@@ -235,7 +233,7 @@ class PublicNewsReader implements PublicNewsReaderInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-item-shows-on-a-portals-public-website-only-when-staff-put-it-there
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-item-shows-on-a-portals-public-website-only-when-staff-put-it-there
 	 */
 	public static function isPublicOn(array $row, string $portal): bool {
 		if ($portal === '' || ($row['status'] ?? '') !== 'published' || ($row['public'] ?? false) !== true) {
@@ -305,7 +303,7 @@ class PublicNewsReader implements PublicNewsReaderInterface {
 	 */
 	private function imageOf(string $portal, array $row): ?array {
 		foreach ((array)($row['photoRefs'] ?? []) as $ref) {
-			if (MediaReferences::isReference(value: $ref) === false) {
+			if ((new MediaReferenceCheck())->isReference(value: $ref) === false) {
 				continue;
 			}
 
@@ -325,7 +323,7 @@ class PublicNewsReader implements PublicNewsReaderInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-item-shows-on-a-portals-public-website-only-when-staff-put-it-there
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-item-shows-on-a-portals-public-website-only-when-staff-put-it-there
 	 */
 	public static function introOf(string $body): string {
 		$paragraphs = preg_split('/\R\s*\R/', trim($body));

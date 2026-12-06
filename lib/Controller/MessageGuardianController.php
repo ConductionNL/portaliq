@@ -37,6 +37,7 @@ use OCA\Portaliq\Kernel\Contracts\PortalContactServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSelfServiceServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\BearerSessionResolverInterface;
 use OCA\Portaliq\Service\Messaging\GuardianMessagingLeafInterface;
+use OCA\Portaliq\Service\Messaging\ThreadSummary;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -51,6 +52,7 @@ use OCP\IRequest;
  * @spec openspec/changes/archive/2026-09-28-guardian-direct-messages/design.md#api-design
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The total is the sum of small private steps; each method stays under the method thresholds.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Each dependency is one optional reader of the resident's messaging.
  */
 class MessageGuardianController extends Controller implements PortalProtected {
 	/**
@@ -113,7 +115,7 @@ class MessageGuardianController extends Controller implements PortalProtected {
 	 * @return JSONResponse `{id}` on success, 400 or 403 on refusal.
 	 *
 	 * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-a-guardian-may-start-a-direct-thread-with-a-teacher-who-teaches-their-childs-group
-	 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+	 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
 	 * @spec openspec/changes/archive/2026-11-25-own-contacts-and-invitations/tasks.md#t07
 	 */
 	#[PublicPage]
@@ -201,10 +203,11 @@ class MessageGuardianController extends Controller implements PortalProtected {
 
 		$subjectRef = (string)($subject['subjectRef'] ?? '');
 		$names      = ($this->portalContacts?->contactNames(owner: $subjectRef, organisation: (string)($subject['organisation'] ?? '')) ?? []);
+		$summary    = new ThreadSummary(messaging: $this->messaging);
 		$threads    = [];
 		foreach ($this->messaging->listThreads(subjectRef: $subjectRef, isStaff: false) as $thread) {
 			$named     = $this->namedForReader(thread: $thread, subjectRef: $subjectRef, names: $names);
-			$threads[] = $named + ['summary' => $this->summaryOf(thread: $thread, subjectRef: $subjectRef)];
+			$threads[] = $named + ['summary' => $summary->summaryOf(thread: $thread, readerRef: $subjectRef, isStaff: false)];
 		}
 
 		return new JSONResponse($threads);
@@ -216,7 +219,7 @@ class MessageGuardianController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{composeLabel, composeHint, contacts}`, or 401.
 	 *
-	 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+	 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -245,7 +248,7 @@ class MessageGuardianController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{id}`, or 403.
 	 *
-	 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+	 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
 	 * @spec openspec/changes/archive/2026-11-25-own-contacts-and-invitations/tasks.md#t07
 	 */
 	private function startConversation(array $subject, ?array $contact, string $title, string $body): JSONResponse {
@@ -334,37 +337,6 @@ class MessageGuardianController extends Controller implements PortalProtected {
 
 		return $thread;
 	}//end namedForReader()
-
-	/**
-	 * A thread's newest message and how many the reader has not read yet,
-	 * so the list can say "Nieuw" and show the start of the last message.
-	 *
-	 * @param array<string, mixed> $thread     The thread.
-	 * @param string               $subjectRef The reader.
-	 *
-	 * @return array{unread: int, lastBody: string, lastSentAt: string, lastFromMe: bool}
-	 *
-	 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
-	 */
-	private function summaryOf(array $thread, string $subjectRef): array {
-		$summary = ['unread' => 0, 'lastBody' => '', 'lastSentAt' => '', 'lastFromMe' => false];
-		$id      = (string)($thread['id'] ?? ($thread['uuid'] ?? ($thread['@self']['id'] ?? '')));
-		foreach (($this->messaging->listMessages(threadId: $id, subjectRef: $subjectRef, isStaff: false) ?? []) as $message) {
-			$fromMe = ((string)($message['senderRef'] ?? '') === $subjectRef);
-			if ($fromMe === false && in_array($subjectRef, (array)($message['readBy'] ?? []), true) === false) {
-				$summary['unread']++;
-			}
-
-			$sentAt = (string)($message['sentAt'] ?? '');
-			if ($sentAt >= $summary['lastSentAt']) {
-				$summary['lastBody']   = (string)($message['body'] ?? '');
-				$summary['lastSentAt'] = $sentAt;
-				$summary['lastFromMe'] = $fromMe;
-			}
-		}
-
-		return $summary;
-	}//end summaryOf()
 
 	/**
 	 * Every message in a thread the guardian participates in.

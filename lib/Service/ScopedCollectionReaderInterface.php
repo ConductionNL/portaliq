@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T05
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T05
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\Portaliq\Service;
  * PortalObjectReader implements it; see its readCollection() for the scoping,
  * claim, join and projection rules.
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T05
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T05
  */
 interface ScopedCollectionReaderInterface {
 
@@ -51,7 +51,7 @@ interface ScopedCollectionReaderInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The subject's rows (possibly empty).
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T05
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T05
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) -- the parameters map
 	 * 1:1 onto the declarative contract-v2 collection fields.

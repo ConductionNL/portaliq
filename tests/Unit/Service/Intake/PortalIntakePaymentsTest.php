@@ -386,7 +386,7 @@ class PortalIntakePaymentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	public function testAProductVariantPaysItsCataloguePriceNotTheBrowsersAmount(): void {
 		$found = $this->variantFound(chosen: 'first-car');
@@ -411,7 +411,7 @@ class PortalIntakePaymentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	public function testAnUnpricedVariantChargesNothingAndAFormWithoutOnePaysTheFee(): void {
 		$this->lookup->expects(matcher: $this->any())->method(constraint: 'find')->willReturn(value: $this->variantFound(chosen: 'gone'));

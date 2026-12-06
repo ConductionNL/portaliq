@@ -61,6 +61,28 @@ class FormStepsShapeTest extends TestCase {
 	}//end testPlacedAndUnknownFieldsDropTheStep()
 
 	/**
+	 * A step's note keeps its title, text and the items with words (board zuidwaard/PtQuote).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-step-may-close-with-a-note
+	 */
+	public function testAStepKeepsItsNote(): void {
+		$n = new FormStepsNormaliser();
+
+		$steps = $n->steps(
+			[
+				['id' => 'a1', 'fields' => ['a'], 'note' => ['title' => 'Goed om te weten', 'items' => ['Vijf minuten.', '', 3, 'Binnen een werkdag.']]],
+				['id' => 'b1', 'fields' => ['b'], 'note' => ['items' => ['']]],
+			],
+			['a', 'b']
+		);
+
+		$this->assertSame(['title' => 'Goed om te weten', 'items' => ['Vijf minuten.', 'Binnen een werkdag.']], $steps[0]['note']);
+		$this->assertArrayNotHasKey('note', $steps[1]);
+	}//end testAStepKeepsItsNote()
+
+	/**
 	 * Ids that are not plain tokens, or the loose step's own id, become step-N.
 	 * A review step loses its decision; an empty description is left out.
 	 *

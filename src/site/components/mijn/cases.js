@@ -9,7 +9,9 @@
 
 import { dueValueOf } from '../../../shared/casePage.js'
 import { caseStatus, caseTitle } from '../../../shared/myCases.js'
+import { formatTag } from '../../../shared/readingLanguage.js'
 import { isClosedCase } from './closedCase.js'
+import { MIJN_LANGUAGES as CARRIED } from './languages.js'
 
 export { isClosedCase }
 
@@ -17,8 +19,9 @@ export { isClosedCase }
 export const DEFAULT_CASE_LIMIT = 4
 
 /**
- * The cases a `cases` block shows: open ones only when it says `open`, at
- * most its limit, and whether there are more.
+ * The cases a `cases` block shows: open ones only when it says `open`, else
+ * the open ones before the closed ones (each in the order read), at most its
+ * limit, and whether there are more.
  *
  * @param {Array<object>} rows The collection's rows.
  * @param {object} block The block (`open`, `limit`).
@@ -31,9 +34,12 @@ export function casesOnScreen(rows, block, collection) {
 		Number.isInteger(block?.limit) && block.limit >= 1
 			? block.limit
 			: DEFAULT_CASE_LIMIT
-	const wanted = (Array.isArray(rows) ? rows : [])
-		.filter(Boolean)
-		.filter((row) => block?.open !== true || !isClosedCase(row, collection))
+	const all = (Array.isArray(rows) ? rows : []).filter(Boolean)
+	const open = all.filter((row) => !isClosedCase(row, collection))
+	const wanted =
+		block?.open === true
+			? open
+			: [...open, ...all.filter((row) => isClosedCase(row, collection))]
 	return { rows: wanted.slice(0, limit), more: wanted.length > limit }
 }
 
@@ -78,7 +84,7 @@ export function dayInWords(value, today, locale, withYear = false) {
 		options.year = 'numeric'
 	}
 	return date.toLocaleDateString(
-		String(locale || 'nl').startsWith('en') ? 'en-GB' : 'nl-NL',
+		formatTag(locale, CARRIED),
 		options,
 	)
 }
@@ -127,9 +133,9 @@ function wordsFor(value, labels) {
  * @param {Date} context.today Today.
  * @param {Array<object>|null} [context.steps] The case's steps, when read.
  * @param {Array<string>} [context.yourTurn] The turn values at which the resident must act (the board card's tag).
- * @return {object} `{title, typeName, status, reference, number, numberLabel, due, dueDay, readyBy, turn, yourTurn, position, closed}`.
+ * @return {object} `{title, typeName, status, reference, number, numberLabel, due, dueDay, readyBy, turn, yourTurn, position, closed, outcome}`.
  * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
- * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
  */
 export function caseCard(
 	row,
@@ -139,6 +145,7 @@ export function caseCard(
 	const title = caseTitle(row)
 	const reference = referenceOf(row, title)
 	const position = stepPosition(steps)
+	const closed = isClosedCase(row, collection)
 	return {
 		title,
 		typeName: typeof row?._caseTypeName === 'string' ? row._caseTypeName : '',
@@ -153,8 +160,34 @@ export function caseCard(
 		position: position
 			? { ...position, text: tr('Step {current} of {total}', position) }
 			: null,
-		closed: isClosedCase(row, collection),
+		closed,
+		outcome: closed ? outcomeLine(row, { tr, locale, today }) : '',
 	}
+}
+
+/**
+ * How a closed case ended, for the line under a row's tag: its result in
+ * words on the day it closed ("Verleend op 21 november"), the result alone
+ * without a day, "Afgerond op 21 november" without a result, else ''.
+ *
+ * @param {object} row The case row.
+ * @param {{tr: (key: string, vars?: object) => string, locale: string, today: Date}} context The translator, the page language and today.
+ * @return {string} The line.
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
+ */
+export function outcomeLine(row, { tr, locale, today }) {
+	const result =
+		typeof row?.resultPublicLabel === 'string'
+			? row.resultPublicLabel.trim()
+			: ''
+	const date = dayInWords(row?.endDate, today, locale)
+	if (result !== '' && date !== '') {
+		return tr('{result} on {date}', { result, date })
+	}
+	if (result !== '') {
+		return result
+	}
+	return date !== '' ? tr('Closed on {date}', { date }) : ''
 }
 
 /**
@@ -207,4 +240,34 @@ function isYourTurn(row, { collection, yourTurn }) {
 		&& turnValue !== null
 		&& yourTurn.map(String).includes(String(turnValue))
 	)
+}
+
+/**
+ * The segments of a tile's step bar (case-tile-display): one per step, the
+ * steps before the current one done; the current one `turn` when the
+ * resident must act, else `current`; a closed case all done. None without a
+ * position.
+ *
+ * @param {{position: ({current: number, total: number}|null), closed: boolean, yourTurn: boolean}} card The case card.
+ * @return {Array<string>} The segment states (`done`, `current`, `turn`, `todo`).
+ * @spec openspec/changes/archive/2026-12-06-case-tile-display/specs/portal-contribution-contract/spec.md#requirement-a-cases-block-may-draw-its-cases-as-tiles
+ */
+export function caseSegments(card) {
+	const total = Number(card?.position?.total) || 0
+	if (total <= 0 || total > 50) {
+		return []
+	}
+	if (card.closed) {
+		return Array.from({ length: total }, () => 'done')
+	}
+	const current = Math.min(Math.max(Number(card.position.current) || 1, 1), total)
+	return Array.from({ length: total }, (unused, index) => {
+		if (index < current - 1) {
+			return 'done'
+		}
+		if (index === current - 1) {
+			return card.yourTurn ? 'turn' : 'current'
+		}
+		return 'todo'
+	})
 }

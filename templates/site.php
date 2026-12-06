@@ -54,12 +54,30 @@ $appId = 'portaliq';
 
 $portalConfig = ($_['portalConfig'] ?? []);
 $locale = (string)($_['locale'] ?? 'nl');
+// The skip link reads in the page's language; a language it does not carry
+// reads English, never Dutch (site-french-and-german REQ-SFG-001).
+$skipLinkWords = [
+    'nl' => 'Direct naar de inhoud',
+    'en' => 'Skip to the content',
+    'fr' => 'Aller au contenu',
+    'de' => 'Direkt zum Inhalt',
+];
+$skipLinkText = ($skipLinkWords[strtolower(substr($locale, 0, 2))] ?? $skipLinkWords['en']);
 
 ?><!DOCTYPE html>
 <html lang="<?php p($locale); ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <?php
+    // The account's fields in the page post to the platform's own sign-in,
+    // which refuses a post whose Origin is not one of its trusted domains.
+    // Under the platform's `Referrer-Policy: no-referrer` the browser sends
+    // `Origin: null` with a form post, so the platform's own sign-in page
+    // sets this same policy for its form; the site does too
+    // (portal-signin-session-token). Other hosts still get no referrer.
+    ?>
+    <meta name="referrer" content="same-origin">
     <?php
     // The serving portal's own name, resolved server-side by
     // PortalPageController::site(). `?? ` alone was not enough: the controller
@@ -136,7 +154,7 @@ $locale = (string)($_['locale'] ?? 'nl');
     <p>
         <a id="skip-link"
            class="utrecht-skip-link utrecht-skip-link--visible-on-focus pq-site__skip"
-           href="#pq-main">Direct naar de inhoud</a>
+           href="#pq-main"><?php p($skipLinkText); ?></a>
     </p>
 
     <!--

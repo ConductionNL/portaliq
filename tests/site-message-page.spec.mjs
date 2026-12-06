@@ -6,9 +6,9 @@
 // "Over dit bericht", the case card, the attachments, and the mark-read on
 // open, once.
 //
-// @spec openspec/changes/a-resident-opens-one-message/tasks.md#T04
-// @spec openspec/changes/a-resident-opens-one-message/tasks.md#T05
-// @spec openspec/changes/a-resident-opens-one-message/tasks.md#T07
+// @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T04
+// @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T05
+// @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T07
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -21,6 +21,8 @@ import {
 	messageOfRoute,
 	messageRoute,
 	receivedParts,
+	recordCollectionOf,
+	recordTitleOf,
 } from '../src/site/pages/inbox/message.js'
 import { instance, inState, t } from './support/page-instance.mjs'
 import { loadSfc, renderComponent } from './support/render-sfc.mjs'
@@ -234,4 +236,94 @@ test('each message title in the inbox links to its page', async () => {
 		{ api: {}, t, locale: 'nl' },
 	)
 	assert.match(html, /<a[^>]*href="[^"]*\/mijn\/inbox\/berichten\/b1"[^>]*data-testid="inbox-row-title"/)
+})
+
+test('the case card reads the case title when the record link names none (T11)', async () => {
+	const link = { app: 'dossiq', collection: 'zaken', id: 'z-82' }
+	assert.deepEqual(recordCollectionOf(CONTRIBUTIONS, link), {
+		id: 'zaken',
+		register: 'dossiq',
+		schema: 'zaak',
+	})
+	assert.equal(
+		recordCollectionOf(CONTRIBUTIONS, { ...link, app: 'pipelinq' }),
+		null,
+		"another app's collection is not read",
+	)
+	assert.equal(
+		recordCollectionOf(CONTRIBUTIONS, { ...link, collection: 'nergens' }),
+		null,
+	)
+	assert.equal(
+		recordTitleOf({ title: ' Verlichting fietspad Lindelaan ' }),
+		'Verlichting fietspad Lindelaan',
+	)
+	assert.equal(recordTitleOf(null), '')
+
+	const asked = []
+	const api = {
+		fetchObject: async (collection, id) => {
+			asked.push([collection.id, id])
+			return { title: 'Verlichting fietspad Lindelaan' }
+		},
+	}
+	const page = instance(MessagePage, {
+		api,
+		contributions: CONTRIBUTIONS,
+		opened: { source: 'berichten', id: 'b1' },
+	})
+	Object.assign(page, MessagePage.data.call(page))
+	page.message = { ...DECISION, recordLink: link }
+	assert.equal(
+		page.caseTitle,
+		'2026-0082',
+		'before the read the card names the number',
+	)
+	await page.loadRecordTitle()
+	assert.deepEqual(asked, [['zaken', 'z-82']])
+	assert.equal(page.caseTitle, 'Verlichting fietspad Lindelaan')
+
+	const labelled = instance(MessagePage, {
+		api,
+		contributions: CONTRIBUTIONS,
+		opened: { source: 'berichten', id: 'b1' },
+	})
+	Object.assign(labelled, MessagePage.data.call(labelled))
+	labelled.message = DECISION
+	await labelled.loadRecordTitle()
+	assert.equal(asked.length, 1, 'a link with its own label is not read again')
+})
+
+test('a card without a case title says the number once; the read pill stands in the "Van" line', async () => {
+	const html = await renderComponent(
+		inState(MessagePage, {
+			state: 'shown',
+			message: {
+				...DECISION,
+				read: true,
+				recordLink: { app: 'dossiq', collection: 'zaken', id: 'z-82' },
+			},
+		}),
+		{
+			opened: { source: 'berichten', id: 'b1' },
+			api: {},
+			t,
+			locale: 'nl',
+			nav: NAV,
+			contributions: CONTRIBUTIONS,
+		},
+	)
+	assert.doesNotMatch(
+		html,
+		/Zaak 2026-0082/,
+		'no "Zaak <number>" under a title that is the number',
+	)
+	assert.match(
+		html,
+		/pq-message-page__from[^>]*>[\s\S]*?data-testid="message-read-badge"[\s\S]*?<\/p>/,
+	)
+	assert.match(
+		html,
+		/pq-message-page__file-name[^>]*>Besluit Woo-verzoek 2026-0082\.pdf<[\s\S]*?PDF · 412 kB/,
+	)
 })

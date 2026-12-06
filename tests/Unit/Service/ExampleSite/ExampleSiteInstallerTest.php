@@ -92,7 +92,7 @@ class ExampleSiteInstallerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->rows = ['portal' => [], 'form' => [], 'menu' => [], 'page' => [], 'newsItem' => [], 'glossaryTerm' => []];
+		$this->rows = ['portal' => [], 'form' => [], 'sharedBlock' => [], 'menu' => [], 'page' => [], 'newsItem' => [], 'glossaryTerm' => []];
 		$this->unknownKeys = [];
 		$this->refusedRoutes = [];
 		$this->refusedDeletes = [];
@@ -113,7 +113,7 @@ class ExampleSiteInstallerTest extends TestCase {
 		$this->assertTrue($report['ok'], implode("\n", array_merge($report['missing'], $report['lost'])));
 		$this->assertSame(['declared' => 1, 'created' => 1, 'kept' => 0, 'arrived' => 1], $report['types']['portal']);
 		$this->assertSame(['declared' => 3, 'created' => 3, 'kept' => 0, 'arrived' => 3], $report['types']['menu']);
-		$this->assertSame(['declared' => 50, 'created' => 50, 'kept' => 0, 'arrived' => 50], $report['types']['page']);
+		$this->assertSame(['declared' => 53, 'created' => 53, 'kept' => 0, 'arrived' => 53], $report['types']['page']);
 		$this->assertSame(['declared' => 4, 'created' => 4, 'kept' => 0, 'arrived' => 4], $report['types']['newsItem']);
 		$this->assertSame(['declared' => 6, 'created' => 6, 'kept' => 0, 'arrived' => 6], $report['types']['glossaryTerm']);
 
@@ -126,7 +126,7 @@ class ExampleSiteInstallerTest extends TestCase {
 		}
 
 		$record = json_decode($this->config['example_site_zuiddrecht'], true);
-		$this->assertCount(50, $record['page']);
+		$this->assertCount(53, $record['page']);
 		$this->assertCount(6, $record['glossaryTerm']);
 		$this->assertCount(3, $record['menu']);
 		$this->assertCount(4, $record['newsItem']);
@@ -212,6 +212,43 @@ class ExampleSiteInstallerTest extends TestCase {
 	}//end testTheGlossaryArrivesWithAPageThatShowsIt()
 
 	/**
+	 * A site's shared block arrives before the page that places it: owned by
+	 * the portal's organisation, published, and the Home placement carries
+	 * the installed block's id instead of its title. Removing the site
+	 * deletes the block again.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-an-example-site-may-ship-a-shared-block-and-place-it-by-its-title
+	 */
+	public function testASharedBlockArrivesBeforeThePageThatPlacesIt(): void {
+		$report = $this->installer()->install(site: $this->zuiddrecht());
+
+		$this->assertTrue($report['ok'], implode("\n", array_merge($report['missing'], $report['lost'])));
+		$this->assertSame(['declared' => 1, 'created' => 1, 'kept' => 0, 'arrived' => 1], $report['types']['sharedBlock']);
+		$this->assertCount(1, $this->rows['sharedBlock']);
+		$blockId = array_key_first($this->rows['sharedBlock']);
+		$block   = $this->rows['sharedBlock'][$blockId];
+		$this->assertSame('Contact en openingstijden', $block['title']);
+		$this->assertSame('zuiddrecht', $block['organisation']);
+		$this->assertSame('published', $block['status']);
+		$this->assertArrayNotHasKey('portal', $block, 'a block belongs to no portal');
+
+		$home      = $this->rows['page'][$this->idOfPage(route: '/')];
+		$placement = array_values(array_filter($home['body']['widgets'], static fn (array $w): bool => $w['widgetKey'] === 'sharedBlock'));
+		$this->assertCount(1, $placement);
+		$this->assertSame(['block' => $blockId], $placement[0]['props']);
+
+		$second = $this->installer()->install(site: $this->zuiddrecht());
+		$this->assertSame(1, $second['types']['sharedBlock']['kept']);
+		$this->assertCount(1, $this->rows['sharedBlock']);
+
+		$removed = $this->remover->remove(site: 'zuiddrecht', slug: 'zuiddrecht');
+		$this->assertSame(1, $removed['deleted']['sharedBlock']);
+		$this->assertSame([], $this->rows['sharedBlock']);
+	}//end testASharedBlockArrivesBeforeThePageThatPlacesIt()
+
+	/**
 	 * A second run writes nothing, and what an editor changed stays.
 	 *
 	 * @return void
@@ -229,7 +266,7 @@ class ExampleSiteInstallerTest extends TestCase {
 
 		$this->assertSame($before, $this->rows);
 		$this->assertSame(0, $report['types']['page']['created']);
-		$this->assertSame(50, $report['types']['page']['kept']);
+		$this->assertSame(53, $report['types']['page']['kept']);
 		$this->assertSame(1, $report['types']['portal']['kept']);
 		// The edited page is kept and not held against the declaration.
 		$this->assertTrue($report['ok']);
@@ -264,9 +301,9 @@ class ExampleSiteInstallerTest extends TestCase {
 		$report = $this->installer()->install(site: $this->zuiddrecht());
 
 		$this->assertFalse($report['ok']);
-		$this->assertSame(50, $report['types']['page']['declared']);
-		$this->assertSame(49, $report['types']['page']['created']);
-		$this->assertSame(49, $report['types']['page']['arrived']);
+		$this->assertSame(53, $report['types']['page']['declared']);
+		$this->assertSame(52, $report['types']['page']['created']);
+		$this->assertSame(52, $report['types']['page']['arrived']);
 		$this->assertSame(['page /afval'], $report['missing']);
 	}//end testAPageThatDoesNotArriveIsNamed()
 
@@ -284,7 +321,7 @@ class ExampleSiteInstallerTest extends TestCase {
 		$this->assertFalse($report['ok']);
 		$this->assertContains('page /afval: summary', $report['lost']);
 		$this->assertContains('newsItem Nieuwe afvalkalender voor 2027: public', $report['lost']);
-		$this->assertCount(54, $report['lost']);
+		$this->assertCount(57, $report['lost']);
 	}//end testAKeyLostOnAPageIsNamed()
 
 	/**
@@ -299,7 +336,7 @@ class ExampleSiteInstallerTest extends TestCase {
 
 		$report = $this->installer()->install(site: $this->zuiddrecht());
 
-		$this->assertSame(50, $report['types']['page']['created']);
+		$this->assertSame(53, $report['types']['page']['created']);
 		$this->assertTrue($report['ok']);
 	}//end testAnotherPortalsPageIsNotThisSites()
 
@@ -328,10 +365,10 @@ class ExampleSiteInstallerTest extends TestCase {
 		$report = $this->remover->remove(site: 'zuiddrecht', slug: 'zuiddrecht');
 
 		$this->assertTrue($report['recorded']);
-		$this->assertSame(['menu' => 3, 'page' => 50, 'newsItem' => 4, 'glossaryTerm' => 6, 'form' => 0], $report['deleted']);
+		$this->assertSame(['menu' => 3, 'page' => 53, 'newsItem' => 4, 'glossaryTerm' => 6, 'form' => 0, 'sharedBlock' => 1], $report['deleted']);
 		$this->assertSame('deleted', $report['portal']);
 		$this->assertSame([], $report['failed']);
-		$this->assertSame(['portal' => [], 'form' => [], 'menu' => [], 'page' => [], 'newsItem' => [], 'glossaryTerm' => []], $this->rows);
+		$this->assertSame(['portal' => [], 'form' => [], 'sharedBlock' => [], 'menu' => [], 'page' => [], 'newsItem' => [], 'glossaryTerm' => []], $this->rows);
 		$this->assertArrayNotHasKey('example_site_zuiddrecht', $this->config);
 	}//end testRemoveDeletesWhatTheInstallCreated()
 
@@ -349,7 +386,7 @@ class ExampleSiteInstallerTest extends TestCase {
 
 		$report = $this->remover->remove(site: 'zuiddrecht', slug: 'zuiddrecht');
 
-		$this->assertSame(50, $report['deleted']['page']);
+		$this->assertSame(53, $report['deleted']['page']);
 		$this->assertSame('kept-content', $report['portal']);
 		$this->assertSame(['own-page', 'other'], array_keys($this->rows['page']));
 		$this->assertCount(1, $this->rows['portal']);
@@ -375,7 +412,7 @@ class ExampleSiteInstallerTest extends TestCase {
 
 		$report = $installer->install(site: $this->zuiddrecht());
 		$this->assertSame(['declared' => 1, 'created' => 0, 'kept' => 1, 'arrived' => 1], $report['types']['portal']);
-		$this->assertSame(49, $report['types']['page']['created']);
+		$this->assertSame(52, $report['types']['page']['created']);
 		$this->assertSame('Onze home', $this->rows['page']['mine-home']['title']);
 
 		$removed = $this->remover->remove(site: 'zuiddrecht', slug: 'zuiddrecht');
@@ -397,7 +434,7 @@ class ExampleSiteInstallerTest extends TestCase {
 
 		$report = $this->remover->remove(site: 'zuiddrecht', slug: 'zuiddrecht');
 
-		$this->assertSame(49, $report['deleted']['page']);
+		$this->assertSame(52, $report['deleted']['page']);
 		$this->assertSame(1, $report['gone']['page']);
 		$this->assertSame([], $report['failed']);
 		$this->assertSame('deleted', $report['portal']);
@@ -435,7 +472,7 @@ class ExampleSiteInstallerTest extends TestCase {
 
 		$report = $this->remover->remove(site: 'zuiddrecht', slug: 'zuiddrecht');
 
-		$this->assertSame(49, $report['deleted']['page']);
+		$this->assertSame(52, $report['deleted']['page']);
 		$this->assertSame(0, $report['gone']['page']);
 		$this->assertSame(['page ' . $stuck], $report['failed']);
 		$this->assertSame('kept-content', $report['portal']);

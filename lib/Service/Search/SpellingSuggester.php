@@ -98,7 +98,7 @@ class SpellingSuggester {
 		foreach ($tokens as $token) {
 			$word = mb_strtolower($token);
 			$best = null;
-			if (SuggestionWordList::wordsOf(text: $word) === [$word] && isset($list[$word]) === false) {
+			if ((new SuggestionWords())->wordsOf(text: $word) === [$word] && isset($list[$word]) === false) {
 				$best = $this->closest(word: $word, list: $list);
 			}
 
@@ -149,10 +149,7 @@ class SpellingSuggester {
 				continue;
 			}
 
-			$better = ($distance < $bestDistance)
-				|| ($distance === $bestDistance && $count > $bestCount)
-				|| ($distance === $bestDistance && $count === $bestCount && strcmp($candidate, (string)$best) < 0);
-			if ($better === true) {
+			if ($this->beats(candidate: [$candidate, $distance, $count], best: [(string)$best, $bestDistance, $bestCount]) === true) {
 				$best         = $candidate;
 				$bestDistance = $distance;
 				$bestCount    = $count;
@@ -161,6 +158,29 @@ class SpellingSuggester {
 
 		return $best;
 	}//end closest()
+
+	/**
+	 * Whether a candidate beats the best word so far: a smaller distance, then
+	 * a higher count, then the earlier word in alphabetical order.
+	 *
+	 * @param array{0: string, 1: int, 2: int} $candidate The candidate's word, distance and count.
+	 * @param array{0: string, 1: int, 2: int} $best      The best word so far, its distance and count.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+	 */
+	private function beats(array $candidate, array $best): bool {
+		if ($candidate[1] !== $best[1]) {
+			return $candidate[1] < $best[1];
+		}
+
+		if ($candidate[2] !== $best[2]) {
+			return $candidate[2] > $best[2];
+		}
+
+		return strcmp($candidate[0], $best[0]) < 0;
+	}//end beats()
 
 	/**
 	 * The edit distance between two words, counted in letters, not bytes.

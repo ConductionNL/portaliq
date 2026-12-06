@@ -208,7 +208,12 @@ class PortalChangeRuleIndexTest extends TestCase {
 	 * @return PortalChangeRuleIndex
 	 */
 	private function index(): PortalChangeRuleIndex {
-		return new PortalChangeRuleIndex(registry: $this->registry, container: $this->container, logger: $this->logger, notificationRuleNormaliser: new NotificationRuleNormaliser());
+		return new PortalChangeRuleIndex(
+			registry: $this->registry,
+			container: $this->container,
+			logger: $this->logger,
+			ruleNormaliser: new NotificationRuleNormaliser(),
+		);
 	}//end index()
 
 	/**

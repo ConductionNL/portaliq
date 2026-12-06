@@ -74,6 +74,43 @@ class SiteIcon {
 	}//end forPortal()
 
 	/**
+	 * The portal's own logo, or '' when it sets none that resolves.
+	 *
+	 * The site header draws it over the logo its token set draws, so a portal
+	 * on a borrowed or shared set still shows its own mark.
+	 *
+	 * @param array<string, mixed>|null $portal The serving portal, or null.
+	 *
+	 * @return string The public address, or ''.
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-site-header-draws-the-portals-own-logo
+	 */
+	public function logoForPortal(?array $portal): string {
+		if ($portal === null) {
+			return '';
+		}
+
+		return $this->address(portal: (string) ($portal['slug'] ?? ''), value: ($portal['logo'] ?? null));
+	}//end logoForPortal()
+
+	/**
+	 * The address of the portal's own light logo, for a dark footer band, or ''.
+	 *
+	 * @param array<string, mixed>|null $portal The serving portal, or null.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/mijn-kvk-footer/specs/portaliq-cms/spec.md#requirement-a-portal-may-name-its-own-light-logo-for-the-footer
+	 */
+	public function lightLogoForPortal(?array $portal): string {
+		if ($portal === null) {
+			return '';
+		}
+
+		return $this->address(portal: (string) ($portal['slug'] ?? ''), value: ($portal['logoInverse'] ?? null));
+	}//end lightLogoForPortal()
+
+	/**
 	 * The first candidate that is set: the portal's icon, the theme's icon, the own mark.
 	 *
 	 * @param string ...$candidates The addresses in order of preference.
@@ -110,7 +147,7 @@ class SiteIcon {
 		}
 
 		$value = trim($value);
-		if (MediaReferences::isReference(value: $value) === true) {
+		if ((new MediaReferenceCheck())->isReference(value: $value) === true) {
 			return $this->media->image(portal: $portal, value: $value);
 		}
 

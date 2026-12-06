@@ -51,9 +51,31 @@ function withApps(value) {
 	}
 	return value
 }
+/**
+ * The portal as ExampleSitePortalBinding installs it: `bindsDefaultOrganisation`,
+ * `logoAsset` and `logoInverseAsset` are install directives, never stored; the logo becomes the
+ * image's address under the app's `img/` when the portal names no logo.
+ *
+ * @param {object} site The declaration.
+ * @return {object} The declaration with its portal bound.
+ */
+function bound(site) {
+	if (!site.portal || typeof site.portal !== 'object') {
+		return site
+	}
+	const { bindsDefaultOrganisation, logoAsset, logoInverseAsset, ...portal } = site.portal
+	if (typeof logoAsset === 'string' && logoAsset.trim() !== '' && !String(portal.logo || '').trim()) {
+		portal.logo = `/apps/portaliq/img/${logoAsset.trim()}`
+	}
+	// The light logo for the dark footer band, the same way (mijn-kvk-footer).
+	if (typeof logoInverseAsset === 'string' && logoInverseAsset.trim() !== '' && !String(portal.logoInverse || '').trim()) {
+		portal.logoInverse = `/apps/portaliq/img/${logoInverseAsset.trim()}`
+	}
+	return { ...site, portal }
+}
 const sites = siteFiles.map((file) => ({
 	file,
-	site: withApps(JSON.parse(read(`lib/Settings/sites/${file}`))),
+	site: bound(withApps(JSON.parse(read(`lib/Settings/sites/${file}`)))),
 }))
 
 /**
@@ -161,6 +183,8 @@ const blockComponents = {
 	contactForm: 'src/site/components/ContactForm.vue',
 	publicRecords: 'src/site/components/PublicRecordsBlock.vue',
 	form: 'src/site/components/FormBlock.vue',
+	intakeForm: 'src/site/components/IntakeFormBlock.vue',
+	sharedBlock: 'src/site/components/SharedBlock.vue',
 }
 const widgetProps = {}
 for (const [key, path] of Object.entries(blockComponents)) {
@@ -174,6 +198,9 @@ for (const [key, path] of Object.entries(blockComponents)) {
 // A declared form block names its form by key; the installer writes the
 // installed form's id as `formId` (site-organisation-registration-form).
 widgetProps.form.push('formKey')
+// A declared shared block placement names its block by title; the installer
+// writes the installed block's id as `block` (site-matches-the-zuiddrecht-boards 16).
+widgetProps.sharedBlock.push('blockKey')
 // The blocks the shared library's public registry brings, which WidgetGrid
 // spreads into its own map.
 const libraryIndex = read('node_modules/@conduction/nextcloud-vue/src/public/index.js')
@@ -393,20 +420,20 @@ test('the Zuiddrecht site holds what the design shows', () => {
 		site.portal.footer.colophon,
 		/^Gemeente Zuiddrecht is een voorbeeldgemeente\./,
 	)
-	// The home page of the Home board: the eight tasks under "Direct regelen".
+	// The home page of the Home board: the nine tasks under "Direct regelen".
 	const home = site.pages.find((page) => page.route === '/')
 	const tasks = home.body.widgets.find(
 		(widget) => widget.widgetKey === 'nlQuickTasks',
 	)
 	assert.equal(tasks.props.heading, 'Direct regelen')
-	assert.equal(tasks.props.items.length, 8)
+	assert.equal(tasks.props.items.length, 9)
 	assert.equal(
 		home.body.widgets.find((widget) => widget.widgetKey === 'hero').props.title,
 		'Wat wilt u regelen?',
 	)
 	// Counts the installer's own test and the documentation name.
 	assert.equal(site.menus.length, 3)
-	assert.equal(site.pages.length, 55)
+	assert.equal(site.pages.length, 58)
 	assert.equal(site.news.length, 4)
 })
 
@@ -474,7 +501,14 @@ for (const { file, site } of sites) {
 	})
 
 	test(`${file}: what tells objects apart is unique`, () => {
-		const routes = site.pages.map((page) => page.route)
+		// A route may come back once per locale: the installer tells a page in
+		// another language than the portal's first apart by its locale.
+		const first = (site.portal.locales || [])[0] || ''
+		const routes = site.pages.map((page) =>
+			first && page.locale && page.locale !== first
+				? `${page.route} ${page.locale}`
+				: page.route,
+		)
 		assert.equal(new Set(routes).size, routes.length, 'two pages share a route')
 		const menus = site.menus.map((menu) => `${menu.position} ${menu.title}`)
 		assert.equal(
@@ -565,11 +599,22 @@ for (const { file, site } of sites) {
 		const routes = new Set(site.pages.map((page) => page.route))
 		const dead = linksOf(site)
 			.filter(({ href }) => !/^(https?:\/\/|mailto:|tel:)/.test(href))
+			// A language link (`?lang=en`) opens the same page in a language
+			// the portal offers.
+			.filter(
+				({ href }) =>
+					!(site.portal?.locales || []).some(
+						(locale) => href === `?lang=${locale}`,
+					),
+			)
 			.filter(
 				({ href }) =>
 					!routes.has(href)
 					&& href !== '/mijn'
-					&& !href.startsWith('/mijn/'),
+					&& !href.startsWith('/mijn/')
+					// Every portal serves its accessibility statement there
+					// (site-accessibility-statement REQ-SAS-002).
+					&& href !== '/toegankelijkheid',
 			)
 			.map(({ href, where }) => `${where} -> ${href}`)
 		assert.deepEqual(dead, [])
@@ -614,7 +659,11 @@ for (const { file, site } of sites) {
 			pages: site.pages,
 			news: site.news,
 		})
-		const dashes = all.filter(({ text }) => /[—–]|--/.test(text))
+		// Token values are CSS (`var(--…)`), not text a resident reads.
+		const dashes = all.filter(
+			({ path, text }) =>
+				!path.startsWith('.portal.tokens.') && /[—–]|--/.test(text),
+		)
 		assert.deepEqual(
 			dashes.map(({ path }) => path),
 			[],
@@ -630,9 +679,11 @@ for (const { file, site } of sites) {
 		// Sentence case: a heading or label has one capital to start with,
 		// and after that only names carry one.
 		const names =
-			/Zuiddrecht|DigiD|eHerkenning|Woo|ID-kaart|Lindelaan|Havenpark|Nextcloud|TenderNed|WCAG|AA|A tot Z|Mijn|PDF/g
+			/Zuiddrecht|DigiD|eHerkenning|Woo|ID-kaart|Lindelaan|Havenpark|Nextcloud|TenderNed|WCAG|AA|A tot Z|Mijn|PDF|KVK|UBO|Berichtenbox|Voorbeeldzaken|Voorbeeldregelingen|Zuidwaard|ISDE|Basis|Zeker|Lindenmark|Lindenstad|Burgerplein|Burgerzaken|Binnenland|Europese|EU ID|Frankendesk|Nederlands|English|Français|Deutsch|Ministry of Civil Affairs|Interior|Republic|WCAG/g
+		// German writes every noun with a capital, so its rows are left out.
+		const sentenceCase = (row) => row.locale !== 'de'
 		const titled = []
-		for (const page of site.pages) {
+		for (const page of site.pages.filter(sentenceCase)) {
 			titled.push(page.title)
 			for (const widget of page.body.widgets) {
 				titled.push(
@@ -645,7 +696,7 @@ for (const { file, site } of sites) {
 				}
 			}
 		}
-		for (const menu of site.menus) {
+		for (const menu of site.menus.filter(sentenceCase)) {
 			titled.push(menu.title, ...menu.items.map((item) => item.name))
 		}
 		const titleCase = titled
@@ -792,7 +843,7 @@ test('the own area carries the name the portal gives it', async () => {
 	// The site's one translator is the named one.
 	assert.match(
 		read('src/site/App.vue'),
-		/withAreaName\(\s*createTranslator\(this\.locale\),\s*this\.site\?\.accountLabel,?\s*\)/,
+		/withAreaName\(\s*withPortalTexts\(\s*createTranslator\(this\.locale\),\s*this\.site\?\.texts,\s*this\.locale,?\s*\),\s*this\.site\?\.accountLabel,?\s*\)/,
 	)
 })
 
@@ -843,7 +894,7 @@ test('the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards
 		'rows',
 		'folders',
 	])
-	assert.equal(portal.version, '0.38.0')
+	assert.equal(portal.version, '0.69.0')
 	// 0.111.0: a form binding's `availability` (form-governance-availability-retention-and-routing).
 	// 0.112.0: a portal's `adminGroups` (operate-portals-per-organisation).
 	// 0.113.0 and 0.114.0: the Yivi identity type and the portal's desk group (resident-identity-in-forms).
@@ -869,7 +920,49 @@ test('the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards
 	// 0.135.0: portalFormBinding 0.9.0 carries journeyRef (intake-conditional-questions-and-drafts T06).
 	// 0.136.0: portalCaseType 0.5.0 carries portalFee.statusAction (pay-returns-to-the-form-page T04).
 	// 0.137.0: form 0.5.0 carries destination.endpoint and bodyKey (landing-form-posts-to-an-app-endpoint T1).
-	assert.equal(register.info.version, '0.137.0')
+	// 0.138.0: messageThread 0.3.0 carries recordUrl (staff-screen-for-record-messages).
+	// 0.139.0: portalPage 0.14.0, a cta's groupHeading and groupLead (zuiddrecht-resident-pages-match-the-boards).
+	// 0.140.0: portalPage 0.15.0, a cta's icon and iconPath (zuiddrecht-resident-pages-match-the-boards).
+	// 0.141.0: portal 0.39.0, greetingActions (greeting-actions-from-the-portal).
+	// 0.142.0: portal 0.40.0, a resident-menu group's titles per language.
+	// 0.143.0: page 0.9.0, a grid body's row bands (rows-on-a-band).
+	// 0.144.0: portal 0.41.0, authentication.translations (sign-in page per language).
+	// 0.145.0: portal 0.42.0, footer.translations (footer per language).
+	// 0.146.0: portal 0.43.0, texts (a portal's own words for the site's texts).
+	// 0.147.0: portal 0.44.0, organisationCard (example-site-mijn-kvk T03).
+	// 0.148.0: portal 0.45.0, greetingLines and residentMenu.cardLabels (greeting-line-in-the-page-language).
+	// 0.149.0: portalMessage 0.9.0, senderRole (who sent a message, on the inbox block's line).
+	// 0.150.0: portal 0.46.0, footer.ground and footer.brandColumn (board rijkshuisstijl/PtFooter).
+	// 0.151.0: portal 0.47.0, header shape emblem (board rijkshuisstijl/PtHeader).
+	// 0.152.0: portal 0.48.0, residentMenu.inHeader (board rijkshuisstijl/PtHeader's signed-in bar).
+	// 0.153.0: portal 0.49.0, blockNotes (a portal's note under a contributed block).
+	// 0.154.0: portal 0.50.0, blockLayout and a note's place (board rijkshuisstijl/PtCase).
+	// 0.155.0: portal 0.51.0, a side-column note filled from the open record (term card, who sees the case).
+	// 0.156.0: portal 0.52.0, recordHeads (board rijkshuisstijl/PtCase's head card).
+	// 0.157.0: portal 0.53.0, recordHeads buttons (PtCase's 'Vraag stellen', 'Verzoek aanvullen').
+	// 0.158.0: portalFormBinding 0.10.0, translations (a form's words per language).
+	// 0.159.0: portal 0.54.0, blockLayout hidden, order, blockDisplay and cases displays; a note's terms display (board rijkshuisstijl/PtOverview).
+	// 0.160.0: portal 0.55.0, blockLayout line and lines (one line under each item, board rijkshuisstijl/PtOverview's case rows).
+	// 0.161.0: portal 0.56.0, a note's emptyText and emphasis ({mandates}, board rijkshuisstijl/PtOverview's Machtigingen).
+	// 0.162.0: portal 0.57.0, blockLayout open (a cases block lists the closed cases too, board rijkshuisstijl/PtOverview).
+	// 0.163.0: portal 0.58.0, residentMenu.actingForInHeader (the acting-for chooser beside the name, board rijkshuisstijl/PtOverview).
+	// 0.164.0: portal 0.59.0, residentMenu.labels (a contributed page under the portal's own name, board zuidwaard/PtInvoices).
+	// 0.165.0: portal 0.60.0, blockLayout drafts (a tasks block lists the unfinished forms, board frankendesk/PtOverview).
+	// 0.166.0: portalSession 0.5.0, device (the sessions on Mijn gegevens, board zuidwaard/PtAccount).
+	// 0.167.0: portalSession 0.6.0, way (how a session's login came in, board zuidwaard/PtAccount).
+	// 0.168.0: portal 0.61.0, inboxFromLine (sender and record on one line, board warmtepompacademie/Berichten).
+	// 0.169.0: portal 0.62.0, detailsIntro(s) (the sentence under My details, board zuidwaard/PtAccount).
+	// 0.170.0: portal 0.63.0, detailsCards (the portal's own cards at the end of My details, board zuidwaard/PtAccount).
+	// 0.171.0: portal 0.64.0, a block note's `place: action` (the closing line of a detailAction card, board zuidwaard/PtInvoices).
+	// 0.172.0: portal 0.65.0, a detailsCards row's action exportAll (download everything as one zip, board zuidwaard/PtAccount).
+	// 0.173.0: portal 0.66.0, blockLayout blockTogether (the paid invoices' papers aside, board zuidwaard/PtInvoices).
+	// 0.174.0: portal 0.67.0, detailsNotices (the notice choices summed up on My details, board zuidwaard/PtAccount).
+	// 0.175.0: portal 0.68.0, blockLayout opensRow (a detail opens on the open invoice, board zuidwaard/PtInvoices).
+	// 0.176.0: portal 0.69.0, blockLayout rows (a collection table drawn as a list, board zuidwaard/PtInvoices).
+	// 0.177.0: menu, glossaryTerm and a published page read across organisations (crossOrganisation).
+	// 0.178.0: portal 0.70.0, ownAreaBreadcrumb (the own area without the trail, board kvk/PtHome).
+	// 0.179.0: portal 0.71.0, factsCheck, overviewAside and organisationCard placement/intro/link (overview-facts-check-and-aside, board kvk/PtHome).
+	assert.equal(register.info.version, '0.179.0')
 })
 
 // zuiddrecht-site-details: the portal names the organisation of the example

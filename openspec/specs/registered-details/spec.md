@@ -15,13 +15,22 @@ The portal SHALL show a signed-in resident the name, date of birth and address
 the BRP holds for them, read through OpenRegister's person lookup at the moment
 they open the section. The identifier SHALL come from the caller's own
 `portalAccount` and never from the request. The portal SHALL NOT store the
-record and SHALL NOT send the BSN or the raw lookup answer to the browser.
+record and SHALL NOT send the whole BSN or the raw lookup answer to the browser. It MAY send
+the BSN masked to its last four digits (`****3021`), so the resident recognises their own
+number (Ruben, 5 Dec 2026, board rijkshuisstijl/PtOverview 'Uw gegevens'); a portal note shows
+it with `{bsn}`.
 
 #### Scenario: A resident signed in with DigiD sees their details
 @e2e exclude The CI instance configures no brp-haalcentraal source; tests/Unit/Service/Identity/PortalRegisteredDetailsServiceTest.php::testADigidAccountWithAValidBsnSeesItsPersonRecordAndNeverTheBsn maps a real HaalCentraal person through OpenRegister's real BrpPersonProvider class, and tests/registered-details.spec.mjs renders it.
 - **GIVEN** a resident signed in with DigiD whose account holds a valid BSN as identity reference
 - **WHEN** they open "My details" in the portal
 - **THEN** they see their name, date of birth and address as the BRP holds them
+
+#### Scenario: Uw gegevens shows the BSN masked
+- **GIVEN** a resident signed in with DigiD whose BSN ends in 3021, on a portal whose overview note reads `BSN | {bsn}`
+- **WHEN** they open their overview
+- **THEN** the note reads "BSN ****3021"
+- **AND** no answer the browser receives holds the whole BSN
 
 #### Scenario: A request for someone else's details is not possible
 - **GIVEN** a signed-in resident
@@ -50,12 +59,21 @@ KvK number on their account, read through OpenRegister's company lookup.
 When the lookup source is missing, unconfigured or down, the portal SHALL show
 that the details cannot be shown right now, and SHALL NOT show an empty record
 as if the registration held nothing. The log line SHALL name the cause and
-SHALL NOT contain the identifier.
+SHALL NOT contain the identifier. When the way in carries no registration
+identifier at all and other apps' sections fill the page, the page SHALL say
+nothing about registered details, since there is no record to miss; a source
+that fails SHALL still say so.
 
 #### Scenario: The BRP source is down
 - **GIVEN** the OpenConnector source `brp-haalcentraal` is not reachable
 - **WHEN** a resident opens "My details"
 - **THEN** they read "Uw gegevens uit de basisregistratie kunnen nu niet worden getoond." (board MyDetails) and the log holds the cause without the BSN
+
+#### Scenario: A customer portal's e-mail sign-in has no registration to miss
+@e2e exclude pinned by `tests/registered-details.spec.mjs`; checked live on Nextcloud 34 + PostgreSQL 16
+- **GIVEN** Mijn Zuidwaard, where Wilma Brands signs in with an e-mail link that carries no BSN or KvK number, and other apps add her installations, access notes and billing to Mijn gegevens
+- **WHEN** she opens Mijn gegevens
+- **THEN** no line says the portal cannot show registered details, as board zuidwaard/PtAccount; her sections follow the heading and its sentence
 
 ### Requirement: A resident can ask for a correction (REQ-IRD-004)
 
@@ -100,3 +118,49 @@ When the portal names a published form for address investigations, the address b
 #### Scenario: No form configured
 - **WHEN** the portal names no address investigation form
 - **THEN** the address block shows no "Something wrong at this address?" link
+
+### Requirement: My details may show the record the account is linked to
+
+When the signed-in account carries no registration identifier but its claims link it to a register
+object (`objectRegister`, `objectSchema`, `objectId`), the registered-details answer SHALL be that
+object's data with `kind: record`, read from the account and never from the request. A portal that
+sets `detailsRecord` SHALL draw it with that layout: the line above the title, the title, the
+sentence, the organisation button, the buttons, and the main and side sections, each text filled
+from the record's paths. A row, list item or section whose placeholders are all empty MUST be left
+out. A portal without `detailsRecord`, and an account with a BSN or KvK number, MUST see My details
+as before.
+
+The record's data SHALL carry `_updated`, the moment it last changed: the entity's own updated moment, else the
+`updated` (then `created`) moment of its `@self` metadata, given as a date or a parsable text. Without any, the
+record MUST carry no `_updated` and the line above the title is left out. A card made only of notes SHALL draw a
+rule under its heading, as between its notes.
+
+#### Scenario: Fenna opens Mijn gegevens
+- **WHEN** Fenna's account is linked to Bakkerij De Gouden Korst's company record and the kvk site sets `detailsRecord`
+- **THEN** the title reads "Bakkerij De Gouden Korst", the cards Onderneming, Vestiging, Activiteiten and Eigenaar en bevoegdheid fill the main column and Contactgegevens, Andere registers, Wat je hier niet wijzigt and Wie gebruikt deze gegevens the side column, and the line above the title says when the record last changed
+
+#### Scenario: A field the record does not hold
+- **WHEN** the record has no website
+- **THEN** the Contactgegevens card leaves the Website row out
+
+#### Scenario: An account with a KvK number
+- **WHEN** an eHerkenning account with a KvK number opens My details
+- **THEN** it sees the KvK record as before
+
+#### Scenario: A record from a magic table
+- **WHEN** the linked record's entity has no updated moment but its `@self` says `updated: 2026-12-06T09:14:00+00:00`
+- **THEN** the line above the title reads "Handelsregister · bijgewerkt vandaag, 09.14 uur" on that day
+
+#### Scenario: A card of notes
+- **WHEN** the side column shows "Andere registers" with three notes
+- **THEN** a rule runs under the heading and between the notes, 12px above and below each
+
+#### Scenario: The set gives badges and the organisation button their own ink
+- **WHEN** the set defines `--nldesign-website-account-task-badge-success-background`/`-color` and
+  `--nldesign-website-account-greeting-organisation-color`
+- **THEN** a done badge ("Nevenactiviteit") takes that background and ink, and the organisation button under the title
+  takes that ink; a set without them keeps today's success tint and inherited ink
+
+#### Scenario: A notice on a card takes the set's warning ground
+- **WHEN** the kvk set names the waiting badge's ground (`--nldesign-website-account-task-badge-warning-background`, #fff3e0) and no `--nldesign-website-record-notice-background`
+- **THEN** the Vestiging card's pending-change notice is drawn on #fff3e0, as board kvk/PtCompany; a set without either keeps the mixed warning tint

@@ -80,7 +80,7 @@ test('the invite, issue and media dialogs carry the boards\' context line', () =
 	assert.match(rootTag(media), /:eyebrow="eyebrow"/)
 	assert.match(media, /t\('portaliq', '\{title\}, choose media', \{ title: this\.pageTitle \}\)/)
 	assert.match(read('src/views/PageLayoutDesigner.vue'), /<MediaPickerDialog[^>]*:pageTitle="page\.title \|\| ''"/)
-	const nl = JSON.parse(read('l10n/nl.json')).translations
+	const nl = JSON.parse(read('l10n/source/nl.json')).translations
 	assert.equal(nl.Invitations, 'Uitnodigingen')
 	assert.equal(nl['{title}, choose media'], '{title}, media kiezen')
 	assert.equal(nl['Choose media'], 'Media kiezen')

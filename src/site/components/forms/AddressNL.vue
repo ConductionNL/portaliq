@@ -156,7 +156,7 @@ const WORDS = {
 }
 
 /**
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t01
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t01
  */
 export default {
 	name: 'AddressNL',
@@ -190,7 +190,7 @@ export default {
 
 	computed: {
 		/**
-		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t01
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t01
 		 */
 		block() {
 			return typeof this.modelValue === 'object' && this.modelValue
@@ -199,10 +199,10 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t01
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t01
 		 */
 		words() {
-			return WORDS[pageLocale(this.locale)] || WORDS.nl
+			return WORDS[pageLocale(this.locale)] || WORDS.en
 		},
 	},
 
@@ -211,7 +211,7 @@ export default {
 		 * @param {string} key The part of the block.
 		 * @param {string} value The typed value.
 		 * @return {void}
-		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t01
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t01
 		 */
 		change(key, value) {
 			this.$emit('update:modelValue', { ...this.block, [key]: value })
@@ -223,7 +223,7 @@ export default {
 		 * @param {string} key `street` or `town`.
 		 * @param {string} value The typed value.
 		 * @return {void}
-		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t01
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t01
 		 */
 		edit(key, value) {
 			this.touched = { ...this.touched, [key]: true }
@@ -234,7 +234,7 @@ export default {
 		 * Ask the register for the street and town. A miss changes nothing.
 		 *
 		 * @return {Promise<void>} Resolves when answered.
-		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t01
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t01
 		 */
 		async find() {
 			if (!this.lookup || !canLookUp(this.block)) {
@@ -259,15 +259,28 @@ export default {
 </script>
 
 <style scoped>
+/* Board FormFields: each row of the block fills the form's column. */
 .pq-address__row {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--utrecht-space-inline-md, 1rem);
+	display: grid;
+	gap: 1rem 1.25rem;
+	grid-template-columns: repeat(auto-fit, minmax(11.25rem, 1fr));
 	margin-block-end: var(--utrecht-space-block-sm, 0.5rem);
 }
 
 .pq-address__cell {
 	display: grid;
-	gap: 0.25rem;
+	gap: 0.5rem;
+	min-inline-size: 0;
+}
+
+.pq-address .utrecht-form-label {
+	font-size: var(--pq-form-label-font-size, 1.1875rem);
+	font-weight: var(--utrecht-typography-weight-scale-bold-font-weight, 600);
+}
+
+.pq-address__cell .utrecht-textbox {
+	box-sizing: border-box;
+	inline-size: 100%;
+	max-inline-size: none;
 }
 </style>

@@ -842,18 +842,6 @@
 	],
 	"tasks": [
 		{
-			"key": "parkeervergunning-sanne-verklaring",
-			"data": {
-				"title": "Lees en onderteken de verklaring bij uw bewonersvergunning",
-				"description": "Lees de verklaring over het gebruik van uw bewonersvergunning en onderteken die.",
-				"objectUuid": "{{object:parkeervergunning-sanne.id}}",
-				"state": "active",
-				"performerType": "external",
-				"assignee": "party:{{cast:sanne.uid}}",
-				"dueAt": "{{date:12}}"
-			}
-		},
-		{
 			"key": "dakkapel-besluit-per-post",
 			"data": {
 				"title": "Kies of u het besluit per post wilt ontvangen",

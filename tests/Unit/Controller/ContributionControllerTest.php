@@ -187,7 +187,7 @@ class ContributionControllerTest extends TestCase {
 	/**
 	 * The portal the site names in its header alone decides the themes.
 	 *
-	 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t02
 	 */
 	public function testTheSiteHeaderNamesThePortalForTheThemes(): void {
 		$aggregate = [
@@ -670,7 +670,7 @@ class ContributionControllerTest extends TestCase {
 	 * A row whose `visibleFromField` lies ahead is not in the list and its
 	 * read by id is the shared 404 (site-school-blocks).
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-keep-a-row-back-until-its-moment-has-passed
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-keep-a-row-back-until-its-moment-has-passed
 	 */
 	public function testARowBeforeItsVisibleFromMomentIsNotServed(): void {
 		$aggregate = $this->aggregate(
@@ -1161,6 +1161,57 @@ class ContributionControllerTest extends TestCase {
 
 	}//end testFailedDomainWriteNeverTriggersAuditOrReceiptRecord()
 
+	/**
+	 * A create action that declares `receipt: false` writes no receipt and no
+	 * proof-log record after a successful create; the audit entry stays.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-write-no-receipt
+	 */
+	public function testCreateThatDeclaresNoReceiptWritesNone(): void {
+		$aggregate = $this->aggregate(
+			actions: [
+				['id' => 'c1', 'type' => 'create', 'receipt' => false, 'register' => 'r1', 'schema' => 'a', 'fields' => ['title']],
+			]
+		);
+
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->method('createObject')->willReturn(['id' => 'new']);
+
+		$auditor = $this->createMock(AuditTrailService::class);
+		$auditor->expects($this->once())->method('record');
+
+		$receiptService = $this->createMock(SubmissionReceiptService::class);
+		$receiptService->expects($this->never())->method('record');
+
+		$controller = $this->controller(aggregate: $aggregate, writer: $writer, auditor: $auditor, receiptService: $receiptService);
+		$response   = $controller->create('r1', 'a');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}//end testCreateThatDeclaresNoReceiptWritesNone()
+
+	/**
+	 * Only the boolean false turns the receipt off: a string "false" keeps it.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-write-no-receipt
+	 */
+	public function testReceiptStaysUnlessTheDeclarationIsFalse(): void {
+		$aggregate = $this->aggregate(
+			actions: [
+				['id' => 'c1', 'type' => 'create', 'receipt' => 'false', 'register' => 'r1', 'schema' => 'a', 'fields' => ['title']],
+			]
+		);
+
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->method('createObject')->willReturn(['id' => 'new']);
+
+		$receiptService = $this->createMock(SubmissionReceiptService::class);
+		$receiptService->expects($this->once())->method('record');
+
+		$response = $this->controller(aggregate: $aggregate, writer: $writer, receiptService: $receiptService)->create('r1', 'a');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}//end testReceiptStaysUnlessTheDeclarationIsFalse()
+
 	public function testActionOutsideManifestIs403WithoutOutboundCall(): void {
 		$aggregate = $this->aggregate(
 			actions: [
@@ -1265,7 +1316,7 @@ class ContributionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-names-its-app-action-must-open-that-action
+	 * @spec openspec/changes/archive/2026-12-02-a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-names-its-app-action-must-open-that-action
 	 */
 	public function testActionWithDeclaredFieldsAlsoForwardsItsTaskField(): void {
 		$aggregate = $this->aggregate(
@@ -2140,7 +2191,7 @@ class ContributionControllerTest extends TestCase {
 	/**
 	 * GET one message without a portal session: 401.
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T02
 	 */
 	public function testMessageAnswers401WithoutSession(): void {
 		$controller = $this->controller(aggregate: $this->aggregate(), subject: null);
@@ -2152,7 +2203,7 @@ class ContributionControllerTest extends TestCase {
 	 * null, and the controller the same 404 as for an id that does not exist.
 	 * The read carries the subject's own scope and organisation.
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T02
 	 */
 	public function testMessageOfAnotherResidentIs404(): void {
 		$aggregate = $this->aggregate(collections: [['id' => 'inbox', 'kind' => 'inbox', 'register' => 'portaliq', 'schema' => 'portalMessage', 'scopeField' => 'subjectRef']]);
@@ -2180,7 +2231,7 @@ class ContributionControllerTest extends TestCase {
 	 * A register and schema that are no inbox collection of the subject: 404,
 	 * the same answer as a missing message, and nothing is read.
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T02
 	 */
 	public function testMessageOutsideOwnContributionsIs404(): void {
 		$aggregate = $this->aggregate(collections: [['id' => 'docs', 'register' => 'portaliq', 'schema' => 'exampleDocument', 'scopeField' => 'subjectRef']]);
@@ -2197,7 +2248,7 @@ class ContributionControllerTest extends TestCase {
 	/**
 	 * An inbox collection above the session's trust level: 403, nothing read.
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T02
 	 */
 	public function testMessageBelowMinTrustIs403(): void {
 		$aggregate = $this->aggregate(collections: [['id' => 'inbox', 'kind' => 'inbox', 'register' => 'portaliq', 'schema' => 'portalMessage', 'minTrust' => 'substantial']]);
@@ -2213,7 +2264,7 @@ class ContributionControllerTest extends TestCase {
 	 * An inbox collection that declares no scopeField, scopeClaim or via is
 	 * refused with the same 404 before any read, as the inbox list refuses it.
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T02
 	 */
 	public function testMessageOfAnUnscopedInboxIs404(): void {
 		$aggregate = $this->aggregate(collections: [['id' => 'inbox', 'kind' => 'inbox', 'register' => 'portaliq', 'schema' => 'portalMessage', 'scopeField' => '']]);
@@ -2232,7 +2283,7 @@ class ContributionControllerTest extends TestCase {
 	 * passing request reads once and answers the projected message, writing
 	 * nothing.
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T02
 	 */
 	public function testMessageReadsNothingBeforeTheChecks(): void {
 		$collection = ['id' => 'inbox', 'kind' => 'inbox', 'register' => 'portaliq', 'schema' => 'portalMessage', 'scopeField' => 'ownerRef', 'scopeClaim' => 'ownerRef'];

@@ -1,0 +1,124 @@
+{
+	"set": "zuiddrecht",
+	"$comment": "Two published forms on the Zuiddrecht portal for the whole-page form boards. \"Buurtfeest aanvragen\" (board FormMap) asks in three steps, the second one \"Waar en wie\" with the place of the party as a location field, the residents who agree as a repeating group, a floor plan and a signature; it is not public, so a resident signs in first. \"Woo-verzoek indienen\" (board FormSignIn) is public and opens with its introduction, where a visitor chooses to sign in or to go on without, and an employee may fill it in for a resident (\"Voor medewerkers\"). Each form is a buildiq registrationForm bound on the portal by a portalFormBinding; the site's pages /buurtfeest-aanvragen and /woo-verzoek-indienen place them. Both file a dossiq case of their own case type (identifiers buurtfeest and woo-verzoek-site, declared by dossiq's part of the set with the forms' fields as case properties), found by its identifier as KvK's verhuizing does, the answers gathered into the case's intakeAnswers where the case type reads them: the case type receives the submission and its procedure is configuration (Ruben, 2 Dec). Form and binding are optional, so the set still installs without dossiq or before those case types exist.",
+	"objects": [
+		{
+			"key": "formulier-buurtfeest",
+			"register": "buildiq",
+			"schema": "registrationForm",
+			"optional": true,
+			"lookups": {"zaaktype": {"register": "dossiq", "schema": "caseType", "where": {"identifier": "buurtfeest"}}},
+			"data": {
+				"name": "Buurtfeest aanvragen",
+				"targetApp": "portaliq",
+				"register": "dossiq",
+				"schema": "case",
+				"typeProperty": "caseType",
+				"typeValue": "{{lookup:zaaktype}}",
+				"audience": "client",
+				"isPublic": false,
+				"minTrust": "low",
+				"status": "published",
+				"steps": [
+					{"id": "over-het-feest", "title": "Over het feest", "fields": ["datum", "tijden", "omschrijving"]},
+					{"id": "waar-en-wie", "title": "Waar en wie", "fields": ["plek", "bewoners", "plattegrond", "handtekening"]},
+					{"id": "controleren", "title": "Controleren en versturen", "review": true}
+				],
+				"fields": [
+					{"name": "datum", "label": "Op welke dag is het feest?", "type": "date", "required": true, "order": 1},
+					{"name": "tijden", "label": "Van hoe laat tot hoe laat?", "type": "text", "description": "Bijvoorbeeld van 14:00 tot 22:00 uur.", "required": true, "order": 2},
+					{"name": "omschrijving", "label": "Wat gaat er gebeuren?", "type": "textarea", "required": true, "order": 3},
+					{"name": "plek", "label": "Waar is het buurtfeest?", "type": "location", "description": "Zoek het adres of klik op de kaart. U kunt de markering verslepen naar de juiste plek.", "required": true, "order": 4},
+					{
+						"name": "bewoners",
+						"label": "Bewoners",
+						"type": "group",
+						"description": "Welke buren in de straat zijn het eens met het feest? Voeg minstens twee bewoners toe.",
+						"required": true,
+						"order": 5,
+						"repeat": {"min": 2, "itemLabel": "Bewoner", "itemsLabel": "Bewoners", "addLabel": "Nog een bewoner toevoegen"},
+						"fields": [
+							{"name": "naam", "label": "Naam", "type": "text"},
+							{"name": "adres", "label": "Adres", "type": "text"}
+						]
+					},
+					{"name": "plattegrond", "label": "Plattegrond van het feest", "type": "file", "multiple": true, "accept": ".pdf,.jpg,.jpeg,.png", "description": "Maximaal 5 bestanden van elk 2 MB. PDF, JPG of PNG.", "required": false, "order": 6},
+					{"name": "handtekening", "label": "Uw handtekening", "type": "signature", "required": true, "order": 7}
+				]
+			}
+		},
+		{
+			"key": "koppeling-buurtfeest",
+			"register": "portaliq",
+			"schema": "portalFormBinding",
+			"optional": true,
+			"lookups": {"zaaktype": {"register": "dossiq", "schema": "caseType", "where": {"identifier": "buurtfeest"}}},
+			"data": {
+				"portal": "zuiddrecht",
+				"route": "/buurtfeest-aanvragen",
+				"typeRegister": "dossiq",
+				"typeSchema": "caseType",
+				"typeId": "{{lookup:zaaktype}}",
+				"audience": "client",
+				"formName": "Buurtfeest aanvragen",
+				"formRegister": "buildiq",
+				"formSchema": "registrationForm",
+				"intakeKind": "hosted",
+				"minTrust": "low",
+				"destination": {"register": "dossiq", "schema": "case", "subjectField": "portalSubject", "answersAt": "intakeAnswers", "fixed": {"title": "Buurtfeest aanvragen", "intakeChannel": "website"}},
+				"confirmationText": "Wij hebben uw aanvraag voor het buurtfeest ontvangen. U vindt hem onder Mijn zaken.",
+				"status": "published"
+			}
+		},
+		{
+			"key": "formulier-woo-verzoek",
+			"register": "buildiq",
+			"schema": "registrationForm",
+			"optional": true,
+			"lookups": {"zaaktype": {"register": "dossiq", "schema": "caseType", "where": {"identifier": "woo-verzoek-site"}}},
+			"data": {
+				"name": "Woo-verzoek indienen",
+				"targetApp": "portaliq",
+				"register": "dossiq",
+				"schema": "case",
+				"typeProperty": "caseType",
+				"typeValue": "{{lookup:zaaktype}}",
+				"audience": "client",
+				"isPublic": true,
+				"status": "published",
+				"fields": [
+					{"name": "onderwerp", "label": "Over welk onderwerp wilt u informatie?", "type": "textarea", "required": true, "order": 1},
+					{"name": "periode", "label": "Over welke periode?", "type": "text", "description": "Bijvoorbeeld 2025 of januari tot en met maart 2026.", "required": false, "order": 2},
+					{"name": "email", "label": "Uw e-mailadres", "type": "email", "required": true, "order": 3}
+				]
+			}
+		},
+		{
+			"key": "koppeling-woo-verzoek",
+			"register": "portaliq",
+			"schema": "portalFormBinding",
+			"optional": true,
+			"lookups": {"zaaktype": {"register": "dossiq", "schema": "caseType", "where": {"identifier": "woo-verzoek-site"}}},
+			"data": {
+				"portal": "zuiddrecht",
+				"route": "/woo-verzoek-indienen",
+				"typeRegister": "dossiq",
+				"typeSchema": "caseType",
+				"typeId": "{{lookup:zaaktype}}",
+				"audience": "client",
+				"formName": "Woo-verzoek indienen",
+				"formRegister": "buildiq",
+				"formSchema": "registrationForm",
+				"intakeKind": "hosted",
+				"staffMayFill": true,
+				"intro": {
+					"enabled": true,
+					"lead": "Kies hoe u wilt inloggen. Inloggen is niet verplicht voor dit formulier."
+				},
+				"destination": {"register": "dossiq", "schema": "case", "subjectField": "portalSubject", "answersAt": "intakeAnswers", "fixed": {"title": "Woo-verzoek", "intakeChannel": "website"}},
+				"confirmationText": "Wij hebben uw Woo-verzoek ontvangen. U krijgt binnen vier weken antwoord.",
+				"status": "published"
+			}
+		}
+	]
+}

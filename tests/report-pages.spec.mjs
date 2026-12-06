@@ -17,6 +17,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { contactOf, reportApi, reportWords, termLines } from '../src/site/lib/reportApi.js'
 import { loadSfc, renderSfc } from './support/render-sfc.mjs'
+import { hostProps } from './support/widget-grid-props.mjs'
 
 const FORM = 'src/site/components/ReportBlock.vue'
 const THREAD = 'src/site/components/ReportThreadBlock.vue'
@@ -172,11 +173,47 @@ test('the follow-up opens with the code, says the same for a wrong code, and ans
 	assert.equal(block.methods.authorOf.call(vm, { author: 'handler', authorName: 'R. Bos' }), 'R. Bos')
 })
 
-test('both blocks are public widgets the host hands the portal, and the designer names them', () => {
+test('the thread call carries the facts the app declares, and none when the answer holds none', async () => {
+	const fact = { key: 'status', label: 'Status', value: 'In behandeling', kind: 'status' }
+	const withFacts = reportApi('/portal/api', 'zuid', fetchFor({
+		'/portal/api/reports/thread': { status: 200, body: { report: { subject: 's' }, messages: [], terms: [], facts: [fact] } },
+	}, []))
+	assert.deepEqual((await withFacts.thread('GOOD')).facts, [fact])
+	const without = reportApi('/portal/api', 'zuid', fetchFor({
+		'/portal/api/reports/thread': { status: 200, body: { report: {}, messages: [], terms: [] } },
+	}, []))
+	assert.deepEqual((await without.thread('GOOD')).facts, [])
+})
+
+test('the thread draws the status the app declares as a pill, and its other facts as rows', async () => {
+	const block = await loadSfc(THREAD)
+	const vm = {
+		thread: {
+			report: { subject: 'Dienstauto' },
+			messages: [],
+			terms: [],
+			facts: [
+				{ key: 'status', label: 'Status', value: 'In behandeling', kind: 'status' },
+				{ key: 'deadline', label: 'Uiterlijk', value: '2026-12-30', kind: 'date' },
+			],
+		},
+	}
+	assert.deepEqual(block.computed.statusFact.call(vm), vm.thread.facts[0])
+	assert.deepEqual(block.computed.otherFacts.call(vm), [vm.thread.facts[1]])
+	assert.equal(block.computed.statusFact.call({ thread: { facts: [] } }), null)
+	assert.deepEqual(block.computed.otherFacts.call({ thread: null }), [])
+	const source = readFileSync(THREAD, 'utf8')
+	assert.match(source, /data-testid="report-thread-status"/)
+	assert.match(source, /class="pq-report-thread__status"\s+data-testid="report-thread-status">\{\{ statusFact\.value \}\}<\/span>/)
+})
+
+test('both blocks are public widgets the host hands the portal, and the designer names them', async () => {
 	const grid = readFileSync('src/site/components/WidgetGrid.vue', 'utf8')
 	assert.match(grid, /report: ReportBlock/)
 	assert.match(grid, /reportThread: ReportThreadBlock/)
-	assert.match(grid, /widgetKey === 'report'\s*\|\|\s*widget\.widgetKey === 'reportThread'/)
+	for (const key of ['report', 'reportThread']) {
+		assert.equal((await hostProps(key, { portal: 'elders' }, { portal: 'zuid' })).portal, 'zuid')
+	}
 	const catalogue = readFileSync('src/lib/pageWidgetCatalogue.js', 'utf8')
 	assert.match(catalogue, /report: \['portal', 'apiOverride'\]/)
 	assert.match(catalogue, /reportThread: \['portal', 'apiOverride'\]/)

@@ -147,6 +147,14 @@
       }
     },
     {
+      "id": "ConversationsMenu",
+      "label": "Conversations",
+      "icon": "ForumOutline",
+      "route": "RecordConversations",
+      "order": 31,
+      "count": 0
+    },
+    {
       "id": "InvitationsMenu",
       "label": "Invitations",
       "icon": "EmailOutline",
@@ -3167,6 +3175,12 @@
                 "type": "boolean",
                 "title": "Visible to the reporter",
                 "default": false
+              },
+              "isFeedback": {
+                "type": "boolean",
+                "title": "This is the feedback on the report",
+                "description": "Meets the feedback term. Only a message visible to the reporter can be the feedback.",
+                "default": false
               }
             },
             "successMessage": "Your message is saved."
@@ -4171,6 +4185,10 @@
                     {
                       "value": "single",
                       "label": "One line"
+                    },
+                    {
+                      "value": "emblem",
+                      "label": "Emblem on a band, menu below"
                     }
                   ],
                   "default": "double"
@@ -7024,6 +7042,14 @@
         "register": "portaliq",
         "schema": "article"
       }
+    },
+    {
+      "id": "RecordConversations",
+      "route": "/conversations",
+      "type": "custom",
+      "title": "Conversations",
+      "component": "RecordConversationsView",
+      "_note": "The staff member's conversations with residents about their records (board portaliq/PtRecordConversations): a thread list with filters, a record choice and a search next to the opened thread with its reply box. The rows come from portaliq's staff messaging endpoints, which count unread messages per staff member and check participation on every read, so no index or detail page over an OpenRegister schema can show them."
     },
     {
       "id": "ArticleDetail",

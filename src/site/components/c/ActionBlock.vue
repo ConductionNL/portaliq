@@ -31,8 +31,11 @@
 		     creates something about the open record (a bezwaar, a klacht on a
 		     case page) carries the record in its `recordField`
 		     (case-actions-on-the-case-page). -->
+		<!-- A head button of the record page may open it instead: then the
+		     block draws no button of its own, only the form once opened
+		     (a-record-head-may-carry-buttons). -->
 		<template v-else-if="isRecordForm || opensForm">
-			<div class="pq-action-button">
+			<div v-if="!block.headOpens" class="pq-action-button">
 				<button
 					ref="opener"
 					type="button"
@@ -47,16 +50,18 @@
 			<div
 				v-if="open"
 				:id="`pq-action-form-${resolved.id}`"
+				ref="form"
 				class="pq-action-block__form">
-				<h2 class="utrecht-heading-3">
+				<h2 ref="formHeading" class="utrecht-heading-3" tabindex="-1">
 					{{ formHeading }}
 				</h2>
 				<SchemaForm
+					:key="opening ? opening.n : 0"
 					:action="resolved"
 					:api="api"
 					:t="t"
 					:app="(contribution && contribution.app) || ''"
-					:preset="recordPreset"
+					:preset="formPreset"
 					:send="!isRecordForm && endpoint ? sendForward : null"
 					cancellable
 					@cancel="close"
@@ -126,9 +131,14 @@ export default {
 		navigate: { type: Function, default: goTo },
 		/** The portal's help details, offered on a form with a page of its own. */
 		portalHelp: { type: Object, default: null },
+		/**
+		 * A head button of the record page that opens this call to action:
+		 * `{label, preset, n}`; `n` grows with every press.
+		 */
+		opening: { type: Object, default: null },
 	},
 
-	emits: ['created'],
+	emits: ['created', 'closed'],
 
 	data() {
 		return { open: false }
@@ -220,10 +230,35 @@ export default {
 		 * @spec openspec/specs/site-forms/spec.md#requirement-an-action-that-needs-input-must-open-its-form-before-it-sends
 		 */
 		formHeading() {
+			if (this.opening?.label) {
+				return this.opening.label
+			}
 			const labels = this.isRecordForm
 				? [this.block.label, this.resolved.label]
 				: [this.resolved.label, this.block.label]
 			return labels.find(Boolean) || this.resolved.id
+		},
+
+		/**
+		 * The form's preset: the head button's fields the action asks, and
+		 * the open record in its field.
+		 *
+		 * @return {object|undefined} The preset, or undefined for the form's own default.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		formPreset() {
+			const own = this.opening?.preset && typeof this.opening.preset === 'object'
+				? this.opening.preset
+				: null
+			if (!own) {
+				return this.recordPreset
+			}
+			// Only fields the action asks; the record's own field stays the record.
+			const fields = this.resolved.fields || []
+			const picked = Object.fromEntries(
+				Object.entries(own).filter(([field]) => fields.includes(field)),
+			)
+			return { ...picked, ...(this.recordPreset || {}) }
 		},
 
 		/**
@@ -261,6 +296,28 @@ export default {
 		},
 	},
 
+	watch: {
+		/**
+		 * A head button pressed: open the form and bring it into view.
+		 *
+		 * @param {object|null} next The head button's opening.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		opening(next) {
+			if (!next) {
+				if (this.block.headOpens) {
+					this.open = false
+				}
+				return
+			}
+			this.open = true
+			this.$nextTick(() => {
+				this.$refs.form?.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
+				this.$refs.formHeading?.focus?.({ preventScroll: true })
+			})
+		},
+	},
+
 	methods: {
 		/**
 		 * Leave a form that has a page of its own: back to where the
@@ -288,6 +345,11 @@ export default {
 		 */
 		close() {
 			this.open = false
+			if (this.block.headOpens) {
+				// The head button that opened it takes the focus back.
+				this.$emit('closed')
+				return
+			}
 			this.$nextTick(() => this.$refs.opener?.focus?.())
 		},
 

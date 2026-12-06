@@ -13,7 +13,7 @@
 // Usage:
 //   node --test tests/site-board-columns.spec.mjs
 //
-// @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md
+// @spec openspec/specs/portaliq-cms/spec.md
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -89,6 +89,43 @@ test("without the tokens the header keeps today's 1232px column and 16px room", 
 	assert.match(css, /var\(--nldesign-website-page-max-width, 1200px\)/)
 })
 
+test('the footer and the resident area keep the page gutter beside the header column', () => {
+	// Board Footer: max-width 1280px with padding 0 24px OUTSIDE it, so a
+	// 1280px screen still shows 24px of room. A header gutter of 0 must not
+	// put the footer's logo or the resident menu on the screen's edge.
+	const rules = css.split('--pq-header-column-gutter: max(').slice(1)
+	assert.equal(rules.length, 2, 'the footer band and the resident area')
+	for (const rule of rules) {
+		const body = rule.slice(0, rule.indexOf('}'))
+		assert.match(body, /--nldesign-website-header-gutter/)
+		assert.match(body, /--nldesign-website-page-gutter/)
+		assert.match(body, /padding-inline: var\(--pq-header-column-gutter\)/)
+		// The content column stays as wide: the gutter is added to max-width.
+		assert.match(body, /\+\s*2 \* var\(--pq-header-column-gutter\)/)
+	}
+	assert.doesNotMatch(
+		css,
+		/padding-inline: var\(\s*--nldesign-website-header-gutter,\s*var\(--tilburg-space-column-rat\)\s*\);/,
+	)
+})
+
+test("the header's two rows keep the page gutter beside the header column", () => {
+	// Board zuiddrecht/Header: the logo and the language links at x 24 on a
+	// 1280px screen. A header gutter of 0 must not leave the logo row at 16px
+	// or the top row on the screen's edge.
+	const row = css.split('--pq-header-row-gutter: max(').slice(1)
+	assert.equal(row.length, 1, 'the top row')
+	const top = row[0].slice(0, row[0].indexOf('}'))
+	assert.match(top, /--nldesign-website-page-gutter, 16px/)
+	assert.match(top, /padding-inline: var\(--pq-header-row-gutter\)/)
+	assert.match(top, /\+\s*2 \* var\(--pq-header-row-gutter\)/)
+	// The logo row: at least the page gutter less the header gutter the logo already has.
+	assert.match(
+		css,
+		/calc\(\s*var\(--nldesign-website-page-gutter, 16px\) -\s*var\(--nldesign-website-header-gutter, 1rem\)\s*\)/,
+	)
+})
+
 test('the e-mail prompt has room inside it on a set that names no alert padding', () => {
 	const prompt = read('src/site/components/e/ContactPrompt.vue')
 	for (const side of ['block-start', 'block-end', 'inline-start', 'inline-end']) {
@@ -119,6 +156,23 @@ test('a link list may draw tinted, and an unknown display stays plain', async ()
 	assert.doesNotMatch(card, /nl-link-list--tinted/)
 })
 
+test('a link list may draw as a card on the primary colour', async () => {
+	const inverse = await renderSfc('src/site/widgets/nlLinkList/NlLinkList.vue', {
+		heading: 'Storing buiten kantoortijd?',
+		intro: 'Onze storingsdienst is er 7 dagen per week.',
+		display: 'inverse',
+		links: [{ label: 'Storing melden', href: '/storing-melden' }],
+	})
+	assert.match(inverse, /nl-link-list--inverse/)
+	assert.match(inverse, /Onze storingsdienst/)
+	const css = read('src/site/widgets/nlLinkList/NlLinkList.vue')
+	assert.match(
+		css,
+		/\.nl-link-list--inverse \{[^}]*background: var\(\s*--nldesign-color-primary-hover/,
+		'the card stands on the primary colour, as the inverse sign-in card',
+	)
+})
+
 test('a sign-in card may be outlined, with a primary button; the default stays inverse', async () => {
 	const outline = await renderSfc('src/site/widgets/nlSignIn/NlSignIn.vue', {
 		heading: 'Bewaren of volgen',
@@ -145,8 +199,8 @@ test('a sign-in card may be outlined, with a primary button; the default stays i
 
 test('the Zuiddrecht declaration stacks the side cards and leaves no empty rows', () => {
 	const signIn = widget('/', 'zd-home-05-nlsignin')
-	const links = widget('/', 'zd-home-06-nllinklist')
-	assert.equal(links.gridY, signIn.gridY + signIn.gridHeight)
+	const counts = widget('/', 'zd-home-12-nlportalcounts')
+	assert.equal(counts.gridY, signIn.gridY + signIn.gridHeight)
 	const content = page('/afval')
 		.body.widgets.filter((entry) => entry.gridX === 0)
 		.sort((a, b) => a.gridY - b.gridY)
@@ -243,4 +297,38 @@ test('a call to action carries the open case into a create form, and the form do
 	})
 	assert.doesNotMatch(form, /againstCaseId/)
 	assert.match(form, /subject/)
+})
+
+test('on the primary colour the links are outlined buttons side by side', () => {
+	const css = read('src/site/widgets/nlLinkList/NlLinkList.vue')
+	assert.match(css, /\.nl-link-list--inverse \.utrecht-link-list \{[^}]*display: flex;[^}]*flex-direction: row;[^}]*flex-wrap: wrap;/)
+	assert.match(
+		css,
+		/\.nl-link-list--inverse \.utrecht-link-list__link \{[^}]*border: 2px solid var\(--nldesign-color-primary-text, Canvas\);/,
+		'board zuidwaard/PtStart: "Bel 0800 000 0000" and "Storing melden" as outlined buttons',
+	)
+	// No underline, also under the designed header's rule for link-list links.
+	assert.match(css, /\.nl-link-list\.nl-link-list--inverse \.utrecht-link\.utrecht-link-list__link,\s*\.nl-link-list\.nl-link-list--tile \.utrecht-link\.utrecht-link-list__link \{\s*text-decoration-line: none;/)
+})
+
+test('a card without a heading that holds one link is a tile with an accent chevron', async () => {
+	const tile = await renderSfc('src/site/widgets/nlLinkList/NlLinkList.vue', {
+		display: 'card',
+		links: [{ label: 'Storing melden', href: '/storing-melden', description: 'Geen warm water?' }],
+	})
+	assert.match(tile, /nl-link-list--card nl-link-list--tile|nl-link-list--tile/)
+	assert.match(tile, /Storing melden<svg class="nl-link-list__chevron"/)
+	assert.match(tile, /Geen warm water\?/)
+	// A card with a heading, or with two links, stays a card of links.
+	for (const props of [
+		{ heading: 'Regelen', display: 'card', links: [{ label: 'A', href: '/a' }] },
+		{ display: 'card', links: [{ label: 'A', href: '/a' }, { label: 'B', href: '/b' }] },
+		{ display: 'inverse', links: [{ label: 'A', href: '/a' }] },
+	]) {
+		const html = await renderSfc('src/site/widgets/nlLinkList/NlLinkList.vue', props)
+		assert.doesNotMatch(html, /nl-link-list--tile|nl-link-list__chevron/, JSON.stringify(props))
+	}
+	const css = read('src/site/widgets/nlLinkList/NlLinkList.vue')
+	assert.match(css, /\.nl-link-list--tile \.utrecht-link-list__link::after \{[^}]*inset: 0;/, 'the whole tile is the link')
+	assert.match(css, /\.nl-link-list__chevron \{[^}]*fill: var\(--nldesign-color-accent/)
 })

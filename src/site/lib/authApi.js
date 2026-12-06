@@ -64,7 +64,7 @@ const TOKEN_KEY = 'portaliq.session.token'
  * ticket.
  *
  * @return {string} The adopted token, or the stored one, or ''.
- * @spec openspec/changes/signin-eherkenning-eidas-and-the-token-fragment/specs/portal-broker-envelope-login/spec.md#requirement-the-bearer-reaches-the-browser-in-the-fragment-and-leaves-the-address-req-see-003
+ * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-the-bearer-reaches-the-browser-in-the-fragment-and-leaves-the-address-req-see-003
  */
 export function adoptSessionToken() {
 	if (typeof window === 'undefined') {
@@ -572,7 +572,7 @@ function modeRoute(mode, { site, authBase, slug, query, label, t = dutchLabel })
  * @param {string} mode The mode.
  * @param {(key: string, vars?: object) => string} t The translator.
  * @return {{card?: {text: string}}} The card, or nothing.
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#T05
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T05
  */
 function defaultCard(mode, t) {
 	if (mode !== 'yivi') {

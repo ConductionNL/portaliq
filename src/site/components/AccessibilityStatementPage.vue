@@ -160,6 +160,7 @@
 </template>
 
 <script>
+import { formatTag } from '../../shared/readingLanguage.js'
 import { fetchAccessibilityStatement } from '../lib/contentApi.js'
 import { statementLines } from '../lib/statementLines.js'
 
@@ -262,7 +263,7 @@ export default {
 				return String(iso || '')
 			}
 			return date.toLocaleDateString(
-				this.locale === 'en' ? 'en-GB' : 'nl-NL',
+				formatTag(this.locale),
 				{
 					day: 'numeric',
 					month: 'long',

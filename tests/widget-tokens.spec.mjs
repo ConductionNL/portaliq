@@ -247,6 +247,21 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// numbered list beside it, which no Utrecht component draws. Layout and
 		// theme tokens only.
 		'nlLocationMap',
+		// a-visitor-follows-a-job-by-reference-and-postcode: the answer's facts
+		// grid, as nlPublicDetail's; layout only.
+		'nlLookupAnswer',
+		// board rijkshuisstijl/PtStart's contact block: the data list's rows
+		// side by side with a smaller note, which Utrecht's data list does not
+		// draw. Layout and theme tokens only.
+		'nlDescriptionList',
+		// portal-start-page-blocks (board kvk/PtStart): a note as a block on a
+		// ground with buttons under its text, which Utrecht's note does not
+		// draw; the plain note keeps the Utrecht CSS. Layout and theme tokens only.
+		'nlNote',
+		// portal-start-page-blocks 7 (board kvk/PtStart): a chevron before a
+		// link's text, which Utrecht's link does not draw; the plain link keeps
+		// the Utrecht CSS. Layout and currentcolor only.
+		'nlLink',
 	]
 
 	for (const { key, source } of components()) {

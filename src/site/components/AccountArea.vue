@@ -35,9 +35,10 @@
 			<!-- For whom the resident acts, on Mijn overzicht; Mijn zaken
 			     shows its own (site-mijn-omgeving REQ-SMO-008). First in the
 			     column, above the e-mail prompt, as board MyOverview draws it
-			     (zuiddrecht-resident-pages-match-the-boards 5.1). -->
+			     (zuiddrecht-resident-pages-match-the-boards 5.1); left out when
+			     the portal puts the chooser in the header (App.vue). -->
 			<ActingForBar
-				v-if="isHome"
+				v-if="isHome && !actingForInHeader"
 				:t="t"
 				:locale="locale"
 				:name="residentName"
@@ -150,6 +151,7 @@
 					:is="homeComponent"
 					v-if="homeComponent"
 					:session="session"
+					:portal="portal"
 					:nav="nav"
 					:contributions="contributions"
 					:api="api"
@@ -203,11 +205,7 @@ import { defineAsyncComponent, markRaw } from 'vue'
 import PlaceholderPage from '../pages/PlaceholderPage.vue'
 import ResidentMenu from './ResidentMenu.vue'
 import WaysIn from './WaysIn.vue'
-import {
-	navKeyFor,
-	OPEN_STORAGE_KEY,
-	opensAsRecordPage,
-} from '../../shared/openRecord.js'
+import { navKeyFor, OPEN_STORAGE_KEY } from '../../shared/openRecord.js'
 import {
 	ACCOUNT_ROUTE,
 	recordIdOfRoute,
@@ -215,8 +213,10 @@ import {
 } from '../../shared/portalNav.js'
 import { sectionOf } from '../lib/help.js'
 import { menuCurrentRoute } from '../lib/residentMenu.js'
+import { authenticationIn } from '../lib/signInText.js'
 import { isFormPage, pageOwnsHeading, sitePageLoader } from '../pages/registry.js'
 import { personOf } from './chrome/person.js'
+import { portalTextIn } from './mijn/greeting.js'
 
 // The sign-in links are button links. Without this stylesheet their classes
 // name nothing and the browser draws its own blue link.
@@ -332,7 +332,7 @@ export default {
 		 * deeper (a case opened from "Mijn zaken") the item it belongs to.
 		 *
 		 * @return {string} The route.
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
 		 */
 		menuRoute() {
 			return menuCurrentRoute(this.currentRoute, {
@@ -366,7 +366,8 @@ export default {
 		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-the-menu-may-open-with-whom-the-resident-acts-for
 		 */
 		menuCard() {
-			const label = this.portal?.residentMenu?.cardLabel
+			const menu = this.portal?.residentMenu
+			const label = portalTextIn(menu?.cardLabel, menu?.cardLabels, this.locale)
 			const title = this.session?.organisationName
 			return label && title ? { label, title } : null
 		},
@@ -379,7 +380,10 @@ export default {
 		 * @spec openspec/specs/site-chrome/spec.md#requirement-the-sign-in-page-must-offer-each-way-in-as-a-card-for-its-role
 		 */
 		signInPageText() {
-			return this.portal?.authentication?.signInPage || {}
+			return (
+				authenticationIn(this.portal?.authentication, this.locale)
+					.signInPage || {}
+			)
 		},
 
 		/**
@@ -427,6 +431,14 @@ export default {
 		 */
 		residentName() {
 			return personOf(this.session)?.name || ''
+		},
+
+		/**
+		 * @return {boolean} Whether the portal puts the acting-for chooser in the header instead.
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-the-resident-must-see-and-switch-for-whom-they-act-req-smo-008
+		 */
+		actingForInHeader() {
+			return this.portal?.residentMenu?.actingForInHeader === true
 		},
 
 		/**
@@ -603,12 +615,15 @@ export default {
 
 		/**
 		 * The in-site route a case opens on, so my cases can render it as a
-		 * real link (a new tab, a bookmark); '' when no page shows it.
+		 * real link (a new tab, a bookmark); '' when no page shows it. It is
+		 * the case's own route on the page that shows it, so a reload or a
+		 * shared link opens the case and not the list.
 		 *
 		 * @param {{app: string, collection: string, id: string}} target The case.
 		 * @return {string} The route, or ''.
 		 *
 		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-record-link-must-open-its-record-after-sign-in-req-srp-021
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-on-mijn-zaken-opens-on-its-own-address
 		 */
 		caseRoute(target) {
 			const key = navKeyFor(this.nav, target)
@@ -616,10 +631,7 @@ export default {
 			if (!entry) {
 				return ''
 			}
-			// A record page opens on that record's route (REQ-SMO-010).
-			return opensAsRecordPage(entry, target.collection)
-				? `${routeForNav(entry)}/${encodeURIComponent(target.id)}`
-				: routeForNav(entry)
+			return `${routeForNav(entry)}/${encodeURIComponent(target.id)}`
 		},
 	},
 }

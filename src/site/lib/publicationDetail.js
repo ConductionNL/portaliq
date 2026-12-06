@@ -12,6 +12,7 @@
  * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
  */
 
+import { formatTag, readsEnglish } from '../../shared/readingLanguage.js'
 import { valueLabel } from './facetLabels.js'
 import { formatDutchDate } from './federatedSearch.js'
 
@@ -67,7 +68,7 @@ function readableDate(value, locale) {
 	}
 
 	try {
-		return date.toLocaleDateString(locale === 'en' ? 'en-GB' : 'nl-NL', {
+		return date.toLocaleDateString(formatTag(locale), {
 			day: 'numeric',
 			month: 'long',
 			year: 'numeric',
@@ -535,7 +536,7 @@ const ACRONYMS = ['api', 'bsn', 'html', 'id', 'kvk', 'pdf', 'uri', 'url', 'uuid'
  *
  * @param {string} name The property name.
  * @return {string} The label.
- * @spec openspec/changes/publication-page-all-details/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-end-with-an-all-details-table-of-every-stored-property
+ * @spec openspec/changes/archive/2026-12-02-publication-page-all-details/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-end-with-an-all-details-table-of-every-stored-property
  */
 export function propertyLabel(name) {
 	const words = String(name)
@@ -555,29 +556,102 @@ export function propertyLabel(name) {
 }
 
 /**
+ * The titles opencatalogi's publication schema gives its properties, in
+ * sentence case: the words a reader's translation is looked up by. A property not listed here
+ * takes the label made from its name.
+ */
+const PUBLICATION_TITLES = Object.freeze({
+	title: 'Title',
+	summary: 'Summary',
+	description: 'Description',
+	organization: 'Organization',
+	themes: 'Themes',
+	wooCategory: 'Woo information category',
+	publicationDate: 'Publication date',
+	depublicationDate: 'Depublication date',
+	retentionCategory: 'Retention category',
+	retentionTermMonths: 'Retention term (months)',
+	retentionAction: 'Retention action',
+	retentionExpiresAt: 'Retention expires at',
+	retentionNote: 'Retention note',
+	status: 'Status',
+	firstReleasedAt: 'First released at',
+	approvedAt: 'Approved at',
+	unlisted: 'Unlisted',
+})
+
+/**
+ * A row's label in the reader's language: the schema property's title (or
+ * the label made from the name) through the site's translator.
+ *
+ * @param {string} name The property name.
+ * @param {(key: string) => string} [t] The translator; none keeps the English title.
+ * @return {string} The label.
+ * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-end-with-an-all-details-table-of-every-stored-property
+ */
+export function detailLabel(name, t) {
+	const title = PUBLICATION_TITLES[name] || propertyLabel(name)
+	return typeof t === 'function' ? t(title) : title
+}
+
+/**
  * One value as the table shows it: its text, and a link when it is shaped
- * like a web address.
+ * like a web address. A related object (an id the reader knows a name for)
+ * shows its name; an object with a title or name shows that.
  *
  * @param {unknown} value A scalar or a nested value.
+ * @param {Record<string, string>} [names] Id to name of the related objects of this property.
  * @return {{text: string, href: string}} The item.
  */
-function detailItem(value) {
+function detailItem(value, names = {}) {
+	const related = relatedName(value, names)
+	if (related !== '') {
+		return { text: related, href: '' }
+	}
 	const text = typeof value === 'object' ? JSON.stringify(value) : String(value)
 	const href = /^https?:\/\/\S+$/i.test(text.trim()) ? text.trim() : ''
 	return { text, href }
 }
 
 /**
+ * The name of a related object: the known name of its id, or the title or
+ * name an embedded object carries; '' when there is none.
+ *
+ * @param {unknown} value An id or an embedded object.
+ * @param {Record<string, string>} names Id to name.
+ * @return {string} The name, or ''.
+ */
+function relatedName(value, names) {
+	if (typeof value === 'string') {
+		return typeof names[value] === 'string' ? names[value] : ''
+	}
+	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+		return ''
+	}
+	const id = value.id ?? value['@self']?.id
+	if (typeof id === 'string' && typeof names[id] === 'string') {
+		return names[id]
+	}
+	const own = value.title ?? value.name
+	return typeof own === 'string' ? own.trim() : ''
+}
+
+/**
  * The rows of the "All details" table below the worded part: every stored
  * property except the object's own metadata (`@self`, `id`), in stored
- * order, with a readable label. A property without a value is left out; a
- * list shows one item per entry; a value shaped like a URL is a link.
+ * order, labelled with the schema property's title in the reader's language.
+ * A property without a value is left out; a list shows one item per entry; a
+ * related object shows its name when the reader knows it; a value shaped like
+ * a URL is a link.
  *
  * @param {object} publication One publication object.
+ * @param {object} [reader] The reader.
+ * @param {(key: string) => string} [reader.t] The translator.
+ * @param {Record<string, Record<string, string>>} [reader.names] Per property, id to name of its related objects.
  * @return {Array<{name: string, label: string, items: Array<{text: string, href: string}>}>} The rows.
- * @spec openspec/changes/publication-page-all-details/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-end-with-an-all-details-table-of-every-stored-property
+ * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-end-with-an-all-details-table-of-every-stored-property
  */
-export function allDetailRows(publication) {
+export function allDetailRows(publication, { t, names = {} } = {}) {
 	if (
 		!publication
 		|| typeof publication !== 'object'
@@ -590,10 +664,10 @@ export function allDetailRows(publication) {
 		.filter(([name, value]) => !METADATA_KEYS.includes(name) && !isEmpty(value))
 		.map(([name, value]) => ({
 			name,
-			label: propertyLabel(name),
+			label: detailLabel(name, t),
 			items: (Array.isArray(value) ? value : [value])
 				.filter((entry) => !isEmpty(entry))
-				.map(detailItem),
+				.map((entry) => detailItem(entry, names[name] || {})),
 		}))
 		.filter((row) => row.items.length > 0 && row.label !== '')
 }
@@ -635,7 +709,7 @@ export function withdrawalFrom(status, body, publications) {
  * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-withdrawn-link-says-it-was-withdrawn-and-why-req-per-004
  */
 export function withdrawalLines(withdrawal, locale) {
-	const english = locale === 'en'
+	const english = readsEnglish(locale)
 	const date = withdrawal?.withdrawnAt
 		? readableDate(withdrawal.withdrawnAt, locale)
 		: ''

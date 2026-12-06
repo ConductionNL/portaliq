@@ -74,3 +74,27 @@ test('an English or unknown locale reads the key itself', async () => {
 		'Logged in as x',
 	)
 })
+
+test('fr.json and de.json translate the same keys as en.json (REQ-SFG-002)', () => {
+	const en = JSON.parse(read('src/shared/i18n/en.json'))
+	for (const locale of ['fr', 'de']) {
+		const bundle = JSON.parse(read(`src/shared/i18n/${locale}.json`))
+		assert.deepEqual(Object.keys(bundle).sort(), Object.keys(en).sort(), locale)
+		for (const [key, value] of Object.entries(bundle)) {
+			assert.ok(typeof value === 'string' && value.trim() !== '', `${locale}: ${key}`)
+			const holes = (text) => (text.match(/\{\w+\}/g) || []).sort()
+			assert.deepEqual(holes(value), holes(key), `${locale}: ${key}`)
+			assert.equal(value.includes('—'), false, `${locale}: ${value}`)
+		}
+	}
+})
+
+test('French and German are fetched on demand, never in the entry (REQ-SFG-002)', () => {
+	const source = read('src/shared/i18n/index.js')
+	assert.doesNotMatch(source, /import\s+\w+\s+from\s+'[^']*(fr|de)\.json'/)
+	assert.match(source, /import\(\/\* webpackChunkName: "i18n-fr" \*\/ '\.\/fr\.json'\)/)
+	assert.match(source, /import\(\/\* webpackChunkName: "i18n-de" \*\/ '\.\/de\.json'\)/)
+	const app = read('src/site/App.vue')
+	assert.match(app, /loadBundle\(locale\)/)
+	assert.match(app, /void this\.bundleLoads/)
+})

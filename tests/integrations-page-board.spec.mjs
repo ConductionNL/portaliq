@@ -19,7 +19,7 @@ import { test } from 'node:test'
 
 const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8')
 const MANIFEST = JSON.parse(read('src/manifest.json'))
-const NL = JSON.parse(read('l10n/nl.json')).translations
+const NL = JSON.parse(read('l10n/source/nl.json')).translations
 const CONFIG = MANIFEST.pages.find((page) => page.id === 'Integrations').config
 
 test('the page names itself and counts the connections', () => {

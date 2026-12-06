@@ -230,7 +230,8 @@ class ActionConfigNormaliser {
 	}//end guarded()
 
 	/**
-	 * Drop a non-string `submitLabel` / `successMessage`.
+	 * Drop a non-string `submitLabel` / `successMessage`, and a
+	 * `choiceSubmitLabel` without its `{choice}` place.
 	 *
 	 * @param array<string, mixed> $action The action.
 	 *
@@ -243,7 +244,8 @@ class ActionConfigNormaliser {
 			}
 		}
 
-		return $action;
+		// The button's words once a time is chosen (the-chosen-time-names-the-button).
+		return (new ChoiceSubmitLabelKey())->apply(action: $action);
 	}//end normaliseTextKeys()
 
 	/**

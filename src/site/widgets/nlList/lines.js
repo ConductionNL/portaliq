@@ -9,7 +9,7 @@
  *
  * @param {Array<string|object>} items The authored lines.
  * @return {Array<{title: string, text: string}>} The lines.
- * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-list-may-show-numbered-steps-with-a-title-and-a-line
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-list-may-show-numbered-steps-with-a-title-and-a-line
  */
 export function listLines(items) {
 	return (Array.isArray(items) ? items : [])

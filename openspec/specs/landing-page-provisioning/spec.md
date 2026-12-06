@@ -149,6 +149,73 @@ A form field MAY declare `optionLabels`, an object from stored option to the wor
 - **WHEN** a visitor opens the form and chooses Leverancier
 - **THEN** the form sends `Supplier`
 
+### Requirement: A choice field may show its options as cards
+
+A form field with options MAY declare `display: cards`. The form block SHALL then draw each option as a radio card instead of a select, with the option's words as the card's title and its explanation as a second line. An option MAY be a stored value, with its words from `optionLabels` and its explanation from `optionDescriptions`, or an object with `value`, `label` and `description`. The form SHALL send the stored value.
+
+#### Scenario: A resident chooses the organisation a request goes to
+@e2e exclude A rendering rule; tests/choice-card-field.spec.mjs mounts the block and asserts the cards, their second lines and the sent value.
+
+- **GIVEN** a field `organisatie` with `display: cards` and the options Ministerie van Voorbeeldzaken and Dienst Voorbeeldregelingen, each with an explanation
+- **WHEN** a resident opens the form
+- **THEN** each organisation shows as a radio card with its explanation under it
+- **AND** choosing the second card sends its stored value
+
+### Requirement: A choice field may show its options as a radio list
+
+A form field with options MAY declare `display: radios`. The form block SHALL then draw the field as a fieldset whose legend is the question, with one radio button per option and the option's words (`optionLabels`, or an option object's `label`) beside it. The form SHALL send the stored value.
+
+#### Scenario: A visitor says how the home is heated now
+@e2e exclude A rendering rule; tests/quote-form-fields.spec.mjs mounts the block and asserts the fieldset, the radios and their words.
+
+- **GIVEN** the Zuidwaard quote form's field `verwarming` with `display: radios` and four options
+- **WHEN** a visitor opens the form
+- **THEN** "Hoe verwarm je nu?" is the legend of a fieldset with four radio buttons, "Cv-ketel op gas" first
+- **AND** no select and no cards are drawn for it
+
+### Requirement: A field may be one tick
+
+A form field MAY declare `type: checkbox`. The form block SHALL draw one checkbox with the field's label as the sentence beside it, without the "(niet verplicht)" suffix, and start it unticked. The answer SHALL be true or false; the server SHALL accept any value for it and store it as a boolean, the review SHALL show "Ja" (English "Yes") for a ticked box, and the confirmation mail SHALL leave an unticked box out.
+
+#### Scenario: A visitor asks for the ISDE amount too
+@e2e exclude A rendering and storing rule; tests/quote-form-fields.spec.mjs asserts the checkbox and its label, tests/Unit/Service/Intake/PortalFieldChecksTest.php the stored boolean.
+
+- **GIVEN** the Zuidwaard quote form's field `isde` of type checkbox
+- **WHEN** a visitor ticks it and sends the form
+- **THEN** the lead's intakeAnswers hold `isde: true`
+
+### Requirement: A step may close with a note
+
+A form step MAY declare `note: {title, text, items}`. While that step is open, the form block SHALL show the note under the step's questions: the title as a heading, the text as a paragraph and the items as a bulleted list (board zuidwaard/PtQuote, "Goed om te weten"). A note with no words SHALL not be shown.
+
+#### Scenario: Good to know under the first step
+@e2e exclude A rendering rule; tests/quote-form-fields.spec.mjs asserts the note's heading and lines on the first step and its absence on the review.
+
+- **GIVEN** the Zuidwaard quote form whose first step has a note "Goed om te weten" with four lines
+- **WHEN** a visitor is on that step
+- **THEN** the note shows under the questions with its four lines
+- **AND** on the review step it does not show
+
+### Requirement: A published form reads in the page's language
+
+A published form's binding MAY carry `translations`, by language code, with the form's words in that language: `formName`, `confirmationText`, `confirmation` (`title`, `body`, `next` with `title` and `text` per step), `intro`, `fields` by name (`label`, `description`, `placeholder`, `optionLabels`, `optionDescriptions`) and `steps` by id (`title`, `description`, `note`); the form MAY carry the same, and the binding's words win. The render SHALL carry them as text only. On a page whose language has a translation (its own code, else its primary subtag) the form block SHALL show those words, and words the translation leaves out SHALL stay as written; a translated `next` replaces the steps whole. The form layer's own words (step progress, buttons, review, error summary, the optional suffix, the confirmation panel) SHALL be English on an English page and Dutch otherwise; a label a host passes to the block keeps its own words.
+
+#### Scenario: The quote form on Mijn Zuidwaard in English
+@e2e exclude A rendering rule; tests/form-in-reader-language.spec.mjs asserts the overlay and the word sets, tests/Unit/Service/Intake/FormTranslationsTest.php the cleaned render.
+
+- **GIVEN** the Zuidwaard quote form's binding with `translations.en`
+- **WHEN** a visitor opens /offerte-aanvragen in English
+- **THEN** the form reads "Step 1 of 4: What you want", "Type of quote" with "Heat pump" first, and "Next step"
+- **AND** in Dutch it reads as written
+
+#### Scenario: The move form on Mijn Lindenmark confirms in English
+@e2e exclude A rendering rule; tests/form-in-reader-language.spec.mjs asserts the confirmation overlay and that the Lindenmark form keeps no Dutch word in English.
+
+- **GIVEN** Mijn Lindenmark's "Verhuizing doorgeven" binding with `translations.en.confirmation`
+- **WHEN** Noor Lindqvist sends the form from /verhuizing-doorgeven/aanvragen in English
+- **THEN** the confirmation reads "Your application has been submitted" with her case number and the three next steps in English
+- **AND** in Dutch it reads "Uw aanvraag is ingediend"
+
 ### Requirement: Campaign fields reach only a destination that declares them
 
 A landing-page form's submission SHALL send its campaign fields (`utmFirstTouch`, `utmLastTouch`, `referrer`) only to a destination schema that declares them, so a destination without them does not refuse the whole submission.
@@ -197,12 +264,11 @@ A 2xx answer of the endpoint SHALL be the success screen. A 400, 409 or 422 SHAL
 
 The binding check SHALL raise no schema finding for a destination with a valid local `endpoint`; a destination with neither a register and schema nor a valid endpoint SHALL stay the `destination-missing` finding. The landing submission drain and the intake queue drain SHALL skip a form with an endpoint destination.
 
-## Notes
-
-- This spec was created by the `contribution-landing-page-action` change
-  (delta:
-  `openspec/changes/contribution-landing-page-action/specs/landing-page-provisioning/spec.md`);
-  keep both in sync until the change archives.
+#### Scenario: An endpoint form is checked and drained as an endpoint
+- **GIVEN** a landing-page form whose destination is a valid local `endpoint`, with a waiting submission
+- **WHEN** the binding check runs and the drain runs
+- **THEN** the check raises no schema finding and the drain skips the submission and keeps it
+- @e2e exclude Covered by PHPUnit `DestinationIntakeTest::testAnEndpointDestinationIsNoFindingAndAForeignOneIsMissing`, `LandingSubmissionDrainTest::testARowOfAnEndpointFormIsSkippedAndKept` and `IntakeQueueDrainTest::testAnEntryOfAnEndpointFormIsSkipped`
 
 ### Requirement: A landing page's form sends its files with a one-time token
 
@@ -227,3 +293,10 @@ A `form` row MAY declare fields of type `file` with `accept`, `maxSizeMb` (at mo
 - **GIVEN** no token, or a token nobody minted
 - **WHEN** a file is sent to the upload route
 - **THEN** the answer is a 403 and nothing is read or written
+
+## Notes
+
+- This spec was created by the `contribution-landing-page-action` change
+  (delta:
+  `openspec/changes/contribution-landing-page-action/specs/landing-page-provisioning/spec.md`);
+  keep both in sync until the change archives.

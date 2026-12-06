@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t02
+ * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t02
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\Portaliq\Contribution;
 /**
  * Keeps `caseField` on a collection when it names a projected field.
  *
- * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t02
+ * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t02
  */
 class CaseFieldKey {
 	/**
@@ -43,7 +43,7 @@ class CaseFieldKey {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t02
 	 */
 	public function normalise(array $collection): array {
 		if (array_key_exists('caseField', $collection) === false) {

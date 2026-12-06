@@ -25,6 +25,26 @@
 const TOKEN_KEY = 'portaliq_token'
 
 /**
+ * The mandate the resident acts under, as a query part of a create, or none.
+ * The same key and `self` value as `myCases.js` (ACTING_FOR_KEY,
+ * ACTING_FOR_SELF), kept here because this module imports nothing. The
+ * server checks the mandate is held and covers the case type, and files the
+ * case for its party (a-new-case-filed-under-a-mandate).
+ *
+ * @return {string} `&mandate=<id>`, or ''.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-create-sent-under-a-mandate-files-for-the-mandates-party
+ */
+function actingForQuery() {
+	let id
+	try {
+		id = globalThis.window?.sessionStorage?.getItem('portaliq.actingFor') || ''
+	} catch {
+		id = ''
+	}
+	return id !== '' && id !== 'self' ? `&mandate=${encodeURIComponent(id)}` : ''
+}
+
+/**
  * The header that carries a send's submission key, or none. The same rule as
  * `submissionKey.js`, kept here because this module imports nothing
  * (action-forward-survives-a-slow-answer REQ-AFS-001).
@@ -372,7 +392,12 @@ export function optionOf(row, provider) {
 		label: optionLabel(row, provider),
 	}
 	const description = descriptionOf(row, provider.descriptionField)
-	return description ? { ...option, description } : option
+	const withDescription = description ? { ...option, description } : option
+	// A time picker groups the options by the moment each falls on.
+	const startsAt = provider.startsField ? row[provider.startsField] : undefined
+	return typeof startsAt === 'string' && startsAt !== ''
+		? { ...withDescription, startsAt }
+		: withDescription
 }
 
 /**
@@ -419,8 +444,41 @@ function descriptionOf(row, field) {
  * @param {() => (string|null)} [store.getToken] Read the bearer.
  * @param {(token: string|null) => void} [store.setToken] Store or forget the bearer.
  * @return {object} The bound portal API adapter.
- * @spec openspec/changes/supplier-portal/tasks.md#T02
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
  */
+/**
+ * One call to the staff messaging endpoints under `/api/staff/messages`
+ * (staff-screen-for-record-messages): the threads, one thread's messages, a
+ * reply, a read mark. The staff member is the signed-in Nextcloud user, so the
+ * call carries the session's request token instead of a portal bearer; the
+ * resident's own door is `messaging()` on the portal api.
+ *
+ * @param {string} method `GET` or `POST`.
+ * @param {string} path The path under `/api/staff/messages`, starting with a slash.
+ * @param {object|null} [body] The JSON body of a POST.
+ * @param {{appRoot?: string, requestToken?: string}} [session] The app's root url (`/index.php/apps/portaliq`) and the request token.
+ * @return {Promise<{ok: boolean, status: number, data: (object|Array<object>|null)}>} The outcome; never throws.
+ * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-the-staff-conversations-page-shows-the-staff-members-record-threads-and-lets-them-reply
+ */
+export async function staffMessaging(method, path, body = null, session = {}) {
+	try {
+		const res = await fetch(`${session.appRoot || ''}/api/staff/messages${path}`, {
+			method,
+			credentials: 'same-origin',
+			headers: {
+				Accept: 'application/json',
+				...(body ? { 'Content-Type': 'application/json' } : {}),
+				...(session.requestToken ? { requesttoken: session.requestToken } : {}),
+			},
+			...(body ? { body: JSON.stringify(body) } : {}),
+		})
+		const data = await res.json().catch(() => null)
+		return { ok: res.ok, status: res.status, data }
+	} catch {
+		return { ok: false, status: 0, data: null }
+	}
+}
+
 export function createPortalApi(config, store = {}) {
 	const base = config.apiBase
 	const readToken = store.getToken || getToken
@@ -855,7 +913,7 @@ export function createPortalApi(config, store = {}) {
 		 * @param {{register: string, schema: string, collection: string}} source The inbox collection.
 		 * @param {string} id The message id.
 		 * @return {Promise<{ok: boolean, status: number, message: object|null}>}
-		 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T05
+		 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T05
 		 */
 		async fetchMessage(source, id) {
 			if (!id || !source?.register || !source?.schema) {
@@ -1140,6 +1198,73 @@ export function createPortalApi(config, store = {}) {
 		},
 
 		/**
+		 * The devices the caller is signed in on, this one first (board
+		 * zuidwaard/PtAccount). Null when they cannot be read.
+		 *
+		 * @return {Promise<Array<object>|null>} `[{id, device, lastActive, signedIn, current}]`, or null.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-sign-out-on-a-device/specs/portal-ways-in/spec.md#requirement-a-resident-sees-where-they-are-signed-in-and-signs-a-device-out-req-iwi-015
+		 */
+		async fetchSignInDevices() {
+			try {
+				const json = await get('/session/devices')
+				return Array.isArray(json?.devices) ? json.devices : null
+			} catch {
+				return null
+			}
+		},
+
+		/**
+		 * Sign one of the caller's own devices out.
+		 *
+		 * @param {string} id The device's id from `fetchSignInDevices`.
+		 * @return {Promise<object>} `{ok, status, error, data}`.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-sign-out-on-a-device/specs/portal-ways-in/spec.md#requirement-a-resident-sees-where-they-are-signed-in-and-signs-a-device-out-req-iwi-015
+		 */
+		async signOutDevice(id) {
+			return answer('DELETE', `/session/devices/${encodeURIComponent(id)}`)
+		},
+
+		/**
+		 * Sign the caller out on every device, this one included.
+		 *
+		 * @return {Promise<object>} `{ok, status, error, data: {revoked, complete}}`.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-sign-out-on-a-device/specs/portal-ways-in/spec.md#requirement-a-resident-sees-where-they-are-signed-in-and-signs-a-device-out-req-iwi-015
+		 */
+		async signOutEverywhere() {
+			return answer('DELETE', '/session/devices')
+		},
+
+		/**
+		 * Ask for everything the portal shows the caller as one zip; the link
+		 * goes by e-mail, never in this answer.
+		 *
+		 * @return {Promise<object>} `{ok, status, error}`: 202 sent, 429 asked within the hour, 409 no address.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-download-everything-we-hold/tasks.md#3
+		 */
+		async requestExport() {
+			return answer('POST', '/account/export')
+		},
+
+		/**
+		 * Save the zip behind a mailed link, through a Blob URL.
+		 *
+		 * @param {string} token The token from the link.
+		 * @return {Promise<object>} `{ ok }`, or `{ ok: false, status }` (404: used, expired or not yours).
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-download-everything-we-hold/tasks.md#3
+		 */
+		async saveExport(token) {
+			return saveDownload(
+				`${base}/account/export/${encodeURIComponent(token)}`,
+				`export-${new Date().toISOString().slice(0, 10)}.zip`,
+			)
+		},
+
+		/**
 		 * The access requests this user made, with the answers they were
 		 * given (identity-access-requests, REQ-IAR-001). A refused answer
 		 * reads as none, never as an error.
@@ -1407,7 +1532,7 @@ export function createPortalApi(config, store = {}) {
 		 * @param {string} id The object id.
 		 * @param {string} [mandateId] The mandate a case listed under one is read under.
 		 * @return {Promise<object|null>} The messages, or null.
-		 * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+		 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
 		 */
 		async fetchCaseMessages(collection, id, mandateId = '') {
 			const body = await get(
@@ -1523,7 +1648,7 @@ export function createPortalApi(config, store = {}) {
 		 *
 		 * @return {Promise<Array<{reference: string, route: string, submittedAt: string, state: string, cosign: {state: string, name: string, deadline: string}}>>}
 		 *
-		 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+		 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 		 */
 		async listHeldRequests() {
 			try {
@@ -1572,7 +1697,8 @@ export function createPortalApi(config, store = {}) {
 		 * The action's id travels as `?actionId=`, so the server writes through
 		 * the action whose form was filled in. Two create actions on one schema
 		 * (a request and a complaint both writing `ticket`) otherwise fell to
-		 * whichever was declared first.
+		 * whichever was declared first. A resident acting under a mandate sends
+		 * it as `&mandate=`, so the case is filed for the mandate's party.
 		 *
 		 * @param {object} action Manifest action: `{ id, register, schema }`.
 		 * @param {object} data The whitelisted field values.
@@ -1582,7 +1708,7 @@ export function createPortalApi(config, store = {}) {
 		 */
 		async createObject(action, data) {
 			const id = action && typeof action.id === 'string' ? action.id : ''
-			const query = id !== '' ? `?actionId=${encodeURIComponent(id)}` : ''
+			const query = `${id !== '' ? `&actionId=${encodeURIComponent(id)}` : ''}${actingForQuery()}`.replace(/^&/, '?')
 			return send(
 				'POST',
 				`${col(action.register, action.schema)}${query}`,
@@ -2194,7 +2320,7 @@ export function createPortalApi(config, store = {}) {
  * A no-op (returns false) when there is no `#token=` fragment.
  *
  * @return {boolean} Whether a token was picked up.
- * @spec openspec/changes/signin-eherkenning-eidas-and-the-token-fragment/specs/portal-broker-envelope-login/spec.md#requirement-the-bearer-reaches-the-browser-in-the-fragment-and-leaves-the-address-req-see-003
+ * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-the-bearer-reaches-the-browser-in-the-fragment-and-leaves-the-address-req-see-003
  */
 export function consumeOidcCallbackFragment() {
 	const hash = window.location.hash || ''

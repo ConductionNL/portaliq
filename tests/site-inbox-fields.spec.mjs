@@ -5,11 +5,12 @@
 // "About" line, one action button for a page of this portal, the tabs and
 // "mark all read".
 //
-// @spec openspec/changes/a-message-names-its-record-and-links-its-action/specs/portal-notifications-and-preferences/spec.md
+// @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/specs/portal-notifications-and-preferences/spec.md
 
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { actionOf, inboxTabs, messagesOnTab } from '../src/site/pages/inbox/inbox.js'
+import { actionOf, inboxTabs, messagesOnTab, senderRecordLine } from '../src/site/pages/inbox/inbox.js'
 import { instance, inState, t } from './support/page-instance.mjs'
 import { loadSfc, renderComponent } from './support/render-sfc.mjs'
 
@@ -26,12 +27,13 @@ const PETRA = {
 	action: { label: 'Uren aanpassen', href: '/mijn/bpv-uren/2026-09-29' },
 }
 
-function render (messages, entry = null) {
+function render (messages, entry = null, portal = null) {
   return renderComponent(inState(InboxPage, { loading: false, messages }), {
 		api: {},
 		t,
 		locale: 'nl',
 		entry,
+		portal,
 	})
 }
 
@@ -80,6 +82,40 @@ test('the tab strip shows only where the page declares tabs', async () => {
 	const html = await render(messages, { tabs: true })
 	assert.match(html, /data-testid="inbox-tab-unread"[^>]*>\s*Ongelezen \(2\)/)
 	assert.match(html, /data-testid="inbox-tab-tab:BPV"[^>]*>\s*BPV/)
+})
+
+// Board zuidwaard/PtMessages: a portal switches the chips on for its messages page.
+// @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-inbox-may-be-filtered-by-tabs-and-marked-read-at-once
+test('a portal that asks for inboxTabs shows the tab strip on its messages page', async () => {
+	const messages = [PETRA, { id: 'm2', read: false }]
+	assert.doesNotMatch(await render(messages, null, { inboxTabs: false }), /inbox-tab-/)
+	assert.match(await render(messages, null, { inboxTabs: true }), /data-testid="inbox-tab-unread"/)
+	const site = JSON.parse(readFileSync(new URL('../lib/Settings/sites/mijn-zuidwaard.json', import.meta.url), 'utf8'))
+	assert.equal(site.portal.inboxTabs, true)
+	assert.equal(site.portal.texts.nl['Unread ({count})'], 'Nieuw ({count})')
+})
+
+// Board warmtepompacademie/Berichten: the portal draws sender and record as one line under the text.
+// @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-draw-a-messages-sender-and-record-on-one-line
+test('a portal that asks for inboxFromLine shows sender and record on one line under the text', async () => {
+	const ROB = { id: 'r1', subject: 'Nog één gegeven nodig', body: 'Wij missen de geboortedatum.', read: false, senderRole: 'Rob Maas, administratie', about: 'inschrijving I-2026-0412', aboutLink: '/mijn/inschrijvingen/i-0412' }
+	const html = await render([ROB], null, { inboxFromLine: true })
+	assert.match(html, /data-testid="inbox-row-from">Rob Maas, administratie · bij <a href="\/mijn\/inschrijvingen\/i-0412">inschrijving I-2026-0412<\/a><\/p>/)
+	assert.doesNotMatch(html, /inbox-row-role|inbox-row-about|Over: /)
+	assert.ok(html.indexOf('inbox-row-from') > html.indexOf('Wij missen de geboortedatum'))
+	const plain = await render([ROB], null, { inboxFromLine: 'yes' })
+	assert.match(plain, /data-testid="inbox-row-role"/)
+	assert.match(plain, /Over: inschrijving I-2026-0412/)
+	assert.doesNotMatch(plain, /inbox-row-from/)
+})
+
+test('senderRecordLine with only one of the two, and in English', () => {
+	const tr = (key, vars) => key.replace(/\{(\w+)\}/g, (_, name) => vars?.[name] ?? '')
+	assert.deepEqual(senderRecordLine({ senderRole: 'Rob Maas', about: 'I-1' }, tr), { before: 'Rob Maas · regarding ', record: 'I-1', after: '' })
+	assert.deepEqual(senderRecordLine({ senderRole: ' Rob Maas ' }, tr), { before: 'Rob Maas', record: '', after: '' })
+	assert.deepEqual(senderRecordLine({ about: 'I-1' }, tr), { before: 'About: ', record: 'I-1', after: '' })
+	assert.equal(senderRecordLine({ senderRole: '', about: 3 }, tr), null)
+	assert.equal(senderRecordLine(null, tr), null)
 })
 
 test('"mark all read" marks only the shown messages, through their own endpoint', async () => {

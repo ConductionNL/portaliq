@@ -39,7 +39,8 @@ declare(strict_types=1);
 namespace OCA\Portaliq\AppInfo;
 
 use OCA\Portaliq\Kernel\AppIdentity;
-use OCA\Portaliq\Mcp\PortaliqToolProvider;
+use OCA\OpenRegister\Mcp\RegisterMcpToolProvidersEvent;
+use OCA\Portaliq\Listener\McpToolProvidersListener;
 use OCA\Portaliq\Middleware\ApiContractMiddleware;
 use OCA\Portaliq\Middleware\PortalAuthMiddleware;
 use OCA\Portaliq\Middleware\PublicApiCorsMiddleware;
@@ -114,12 +115,9 @@ class Application extends App implements IBootstrap {
 		// AI Chat Companion (hydra ADR-034/035): reads are derived from the
 		// `x-openregister-mcp` dialect declared on the schemas in
 		// lib/Settings/portaliq_register.json. The staff write actions are the
-		// one governed hand-written provider (hermiq-ai-tooling), registered
-		// under the per-app key OpenRegister's tool discovery enumerates.
-		$context->registerServiceAlias(
-			'OCA\\OpenRegister\\Mcp\\IMcpToolProvider::' . self::APP_ID,
-			PortaliqToolProvider::class
-		);
+		// one governed hand-written provider (hermiq-ai-tooling), announced on
+		// the event OpenRegister dispatches when it builds its tool catalogue.
+		$context->registerEventListener(RegisterMcpToolProvidersEvent::class, McpToolProvidersListener::class);
 
 		// Fail-closed bearer guard for PortalProtected controllers (e.g.
 		// ContributionController). Public auth-edge routes are untouched.
@@ -178,7 +176,7 @@ class Application extends App implements IBootstrap {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-page-provisioning/spec.md#requirement-anonymous-submission-must-be-available-without-an-identity-provider
-	 * @spec openspec/changes/portal-host-root-redirect/specs/portal-settings/spec.md#requirement-the-bare-address-of-a-portal-host-must-lead-to-its-site-req-hrr-001
+	 * @spec openspec/changes/archive/2026-12-02-portal-host-root-redirect/specs/portal-settings/spec.md#requirement-the-bare-address-of-a-portal-host-must-lead-to-its-site-req-hrr-001
 	 */
 	public function boot(IBootContext $context): void {
 		$container = $context->getAppContainer();

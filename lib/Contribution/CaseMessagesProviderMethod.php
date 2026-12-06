@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+ * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\Portaliq\Contribution;
 /**
  * Normalise the `messages` declaration on one collection.
  *
- * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+ * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
  */
 class CaseMessagesProviderMethod {
 
@@ -49,7 +49,7 @@ class CaseMessagesProviderMethod {
 	 *
 	 * @return array<string, mixed> The collection, with a sound `messages` kept or the key dropped.
 	 *
-	 * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+	 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
 	 */
 	public function normalise(array $collection): array {
 		if (array_key_exists(self::KEY, $collection) === false) {

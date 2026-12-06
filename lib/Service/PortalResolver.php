@@ -316,7 +316,7 @@ class PortalResolver implements PortalResolverInterface {
 	 *
 	 * @return array<string, mixed>|null The domain entry, or null.
 	 *
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
 	 */
 	public function servingDomain(IRequest $request, ?string $portalSlug = null): ?array {
 		$sites = $this->allPublishedPortals();
@@ -392,40 +392,25 @@ class PortalResolver implements PortalResolverInterface {
 	 * only `nl` serves `nl` to a browser that asks for English: the document
 	 * language, and so every date the widgets print, follow the portal. A
 	 * portal that declares nothing, or null, serves what the visitor asked for.
+	 * A portal with `defaultLocaleWins` serves its first locale to a browser
+	 * that asks for another; only a language the visitor chose on the site
+	 * changes it (a Dutch demo with an English switch opens in Dutch).
 	 *
-	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
 	 */
 	public function localeFor(?array $portal, string $locale): string {
-		$declared = $this->declaredLocales(portal: $portal);
-		if ($declared === []) {
-			return $locale;
-		}
-
-		$base = strtolower(substr($locale, 0, 2));
-		foreach ($declared as $candidate) {
-			if ($candidate === strtolower($locale) || substr($candidate, 0, 2) === $base) {
-				return $locale;
-			}
-		}
-
-		return $declared[0];
+		return (new PortalLocales())->forBrowser(portal: $portal, locale: $locale);
 	}//end localeFor()
 
 	/**
-	 * @param array<string, mixed>|null $portal The portal.
+	 * @param array<string, mixed>|null $portal The serving portal, or null when it could not be resolved.
+	 * @param string                    $locale The language the visitor chose with the site's switch (`?lang=`).
 	 *
-	 * @return list<string> Its declared locales, lower case, blanks left out.
+	 * @return string The language to serve: the choice when the portal declares it, else its first locale.
 	 *
-	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
 	 */
-	private function declaredLocales(?array $portal): array {
-		$declared = [];
-		foreach ((array)($portal['locales'] ?? []) as $candidate) {
-			if (is_string($candidate) === true && trim($candidate) !== '') {
-				$declared[] = strtolower(trim($candidate));
-			}
-		}
-
-		return $declared;
-	}//end declaredLocales()
+	public function chosenLocaleFor(?array $portal, string $locale): string {
+		return (new PortalLocales())->forChoice(portal: $portal, locale: $locale);
+	}//end chosenLocaleFor()
 }//end class

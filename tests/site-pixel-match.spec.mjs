@@ -11,7 +11,7 @@
 // Usage:
 //   node --test tests/site-pixel-match.spec.mjs
 //
-// @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md
+// @spec openspec/specs/portaliq-cms/spec.md
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -382,18 +382,24 @@ test('the document language follows the portal', () => {
 	const controller = read('lib/Controller/PortalPageController.php')
 	assert.match(controller, /new SiteShell\(/)
 	const shell = read('lib/Service/SiteShell.php')
-	assert.match(shell, /localeThePortalServes\(string \$locale\)/)
 	assert.match(
 		shell,
-		/portalResolver->localeFor\(portal: \$portal, locale: \$locale\)/,
+		/portalResolver->localeFor\(portal: \$this->servingPortal\(\), locale: \$locale\)/,
+	)
+	// A language chosen with the switch (`?lang=`) is held to the portal too.
+	assert.match(
+		shell,
+		/portalResolver->chosenLocaleFor\(portal: \$this->servingPortal\(\), locale: \$chosen\)/,
 	)
 	const resolver = read('lib/Service/PortalResolver.php')
 	assert.match(
 		resolver,
 		/public function localeFor\(\?array \$portal, string \$locale\): string/,
 	)
-	assert.match(resolver, /\$portal\['locales'\]/)
-	assert.match(resolver, /return \$declared\[0\];/)
+	const locales = read('lib/Service/PortalLocales.php')
+	assert.match(locales, /\$portal\['locales'\]/)
+	assert.match(locales, /\$portal\['defaultLocaleWins'\]/)
+	assert.match(locales, /return \$declared\[0\];/)
 })
 
 test('the Zuiddrecht declaration follows the boards and keeps every route', () => {
@@ -403,11 +409,16 @@ test('the Zuiddrecht declaration follows the boards and keeps every route', () =
 		widgets.map((widget) => widget.widgetKey),
 		[
 			'nlBanner',
+			'nlBanner',
 			'hero',
 			'nlQuickTasks',
+			'nlAlert',
+			'nlAlert',
 			'nlNewsList',
 			'nlSignIn',
-			'nlLinkList',
+			'nlPortalCounts',
+			'sharedBlock',
+			'nlFeaturedSubjects',
 			'nlLinkColumns',
 		],
 	)
@@ -416,6 +427,11 @@ test('the Zuiddrecht declaration follows the boards and keeps every route', () =
 	assert.equal(banner.band, true)
 	assert.equal(banner.lead, 'Let op')
 	assert.equal(banner.linkLabel, 'Bekijk de openingstijden')
+	const outage = keyOf('zd-home-08-nlbanner').props
+	assert.equal(outage.kind, 'error')
+	assert.equal(outage.band, true)
+	assert.equal(outage.lead, 'Storing')
+	assert.equal(outage.linkHref, '/status')
 	const hero = keyOf('zd-home-02-hero').props
 	assert.equal(hero.variant, 'plain')
 	assert.deepEqual(
@@ -439,7 +455,23 @@ test('the Zuiddrecht declaration follows the boards and keeps every route', () =
 		keyOf('zd-home-05-nlsignin').props.buttonLabel,
 		'Inloggen met DigiD',
 	)
-	assert.equal(keyOf('zd-home-06-nllinklist').props.display, 'card')
+	assert.equal(keyOf('zd-home-12-nlportalcounts').props.display, 'card')
+	assert.deepEqual(
+		tasks.items.map((item) => item.label).slice(-1),
+		['Uittreksel aanvragen'],
+	)
+	assert.ok(
+		site.pages.some((page) => page.route === '/uittreksel'),
+		'"Uittreksel aanvragen" and "Uittreksel" open a page of the site',
+	)
+	const report = keyOf('zd-home-09-nlalert').props
+	assert.equal(report.heading, 'Online melden')
+	assert.equal(report.action.href, '/melding-openbare-ruimte')
+	const call = keyOf('zd-home-10-nlalert').props
+	assert.equal(call.heading, 'Liever bellen?')
+	assert.equal(call.action.href, '/contact')
+	assert.equal(keyOf('zd-home-11-nlfeaturedsubjects').props.count, 3)
+	assert.equal(keyOf('zd-home-12-nlportalcounts').props.by, 'category')
 	const columns = keyOf('zd-home-07-nllinkcolumns').props.columns
 	assert.deepEqual(
 		columns.map((column) => column.title),

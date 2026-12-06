@@ -151,6 +151,27 @@ test('Vera, Groep 6: the switcher subtitle from a related record', async () => {
 	)
 })
 
+test('a text filled from the record writes numbers in the page language and marks with one decimal', () => {
+	// vaartveld/Detail: "Je gemiddelde is 5,2. Met een 6,0 voor de volgende toets ...".
+	const record = { value: 5.2, markNeeded: 6, weightTotal: 5, weight: 1.25 }
+	assert.deepEqual(
+		fillTemplate('Je gemiddelde is {value}. Met een {markNeeded} sta je voldoende. Gedeeld door {weightTotal}, {weight}.', record, {
+			locale: 'nl',
+			marks: ['value', 'markNeeded'],
+		}),
+		['Je gemiddelde is 5,2.', 'Met een 6,0 sta je voldoende.', 'Gedeeld door 5, 1,25.'],
+	)
+	assert.deepEqual(
+		fillTemplate('Your average is {value}. Need {markNeeded}.', record, { locale: 'en', marks: ['markNeeded'] }),
+		['Your average is 5.2.', 'Need 6.0.'],
+	)
+	assert.deepEqual(
+		fillTemplate('Met een {markNeeded} sta je voldoende.', { markNeeded: null }, { marks: ['markNeeded'] }),
+		[],
+		'a mark without a value leaves its sentence out',
+	)
+})
+
 test('a text filled from the record: plain text, words for an empty value, no sentence for an unprojected field', () => {
 	// REQ-SMO-027 scenarios "Access without an end date" and "A value is not markup".
 	assert.deepEqual(
@@ -456,7 +477,7 @@ test('a message about a case opens the case page with that case chosen', () => {
 		'dossiq:lijst',
 		'a page with a list block keeps precedence',
 	)
-	assert.equal(recordRoute([casePage, listPage], link), '/mijn/dossiq/lijst')
+	assert.equal(recordRoute([casePage, listPage], link), '/mijn/dossiq/lijst/2026-0003')
 	assert.equal(navKeyFor([casePage], { ...link, app: 'learniq' }), null)
 })
 

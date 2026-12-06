@@ -64,7 +64,7 @@ class ScopeClaimsTest extends TestCase {
 	 */
 	#[DataProvider('claims')]
 	public function testReservedClaims(mixed $claim, bool $reserved): void {
-		$this->assertSame(expected: $reserved, actual: ScopeClaims::isReserved(scopeClaim: $claim));
+		$this->assertSame(expected: $reserved, actual: (new ScopeClaims())->isReserved(scopeClaim: $claim));
 	}//end testReservedClaims()
 
 	/**
@@ -74,8 +74,8 @@ class ScopeClaimsTest extends TestCase {
 	 */
 	public function testEveryAssertionClaimIsReserved(): void {
 		foreach (ScopeClaims::RESERVED_ASSERTION_CLAIMS as $claim) {
-			$this->assertTrue(condition: ScopeClaims::isReserved(scopeClaim: $claim), message: $claim);
-			$this->assertTrue(condition: ScopeClaims::isReserved(scopeClaim: 'app.'.$claim), message: $claim);
+			$this->assertTrue(condition: (new ScopeClaims())->isReserved(scopeClaim: $claim), message: $claim);
+			$this->assertTrue(condition: (new ScopeClaims())->isReserved(scopeClaim: 'app.'.$claim), message: $claim);
 		}
 	}//end testEveryAssertionClaimIsReserved()
 }//end class

@@ -17,8 +17,9 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-leave-items-out-of-the-resident-menu
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
  */
 
 declare(strict_types=1);
@@ -29,7 +30,7 @@ namespace OCA\Portaliq\Service\Cms;
  * Projects `residentMenu` on named keys: plain text, item names only, at
  * most 12 groups of 20 items, and at most 20 left-out items.
  *
- * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-leave-items-out-of-the-resident-menu
  */
 class PortalResidentMenu {
@@ -40,10 +41,12 @@ class PortalResidentMenu {
 	 *
 	 * @param array<string, mixed> $portal The portal record.
 	 *
-	 * @return array<string, mixed> `{cardLabel?, groups?, leaveOut?}`.
+	 * @return array<string, mixed> `{cardLabel?, cardLabels?, groups?, leaveOut?, labels?, inHeader?, actingForInHeader?}`.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-greeting-line-and-the-menu-card-follow-the-page-language-req-gl-003
 	 *
 	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-the-menu-may-open-with-whom-the-resident-acts-for
-	 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
 	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-leave-items-out-of-the-resident-menu
 	 */
 	public function project(array $portal): array {
@@ -53,14 +56,30 @@ class PortalResidentMenu {
 		}
 
 		// An empty part is left out.
-		return array_filter(
+		$projected = array_filter(
 			[
 				'cardLabel' => $this->text(value: ($menu['cardLabel'] ?? '')),
+				// The label in the site's other languages (greeting-line-in-the-page-language).
+				'cardLabels' => $this->titles(titles: ($menu['cardLabels'] ?? null)),
 				'groups'    => $this->groups(groups: ($menu['groups'] ?? [])),
 				'leaveOut'  => $this->leaveOut(declared: ($menu['leaveOut'] ?? [])),
+				// A contributed page under the portal's own name, per language.
+				'labels'    => $this->labels(declared: ($menu['labels'] ?? null)),
 			],
 			static fn ($part): bool => $part !== '' && $part !== []
 		);
+
+		// The menu in the header bar instead of beside the content, only when asked for.
+		if (($menu['inHeader'] ?? false) === true) {
+			$projected['inHeader'] = true;
+		}
+
+		// The acting-for chooser beside the name in the header, only when asked for.
+		if (($menu['actingForInHeader'] ?? false) === true) {
+			$projected['actingForInHeader'] = true;
+		}
+
+		return $projected;
 	}//end project()
 
 	/**
@@ -69,9 +88,9 @@ class PortalResidentMenu {
 	 *
 	 * @param mixed $groups The authored groups.
 	 *
-	 * @return array<int, array{title: string, items: array<int, string>}>
+	 * @return array<int, array{title: string, items: array<int, string|array<string, mixed>>, titles?: array<string, string>}>
 	 *
-	 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
 	 */
 	private function groups(mixed $groups): array {
 		$out = [];
@@ -82,31 +101,71 @@ class PortalResidentMenu {
 
 			$items = $this->items(items: ($group['items'] ?? []));
 			$title = $this->text(value: ($group['title'] ?? ''));
-			if ($items !== [] && $title !== '') {
-				$out[] = ['title' => $title, 'items' => $items];
+			if ($items === [] || $title === '') {
+				continue;
 			}
+
+			$one    = ['title' => $title, 'items' => $items];
+			$titles = $this->titles(titles: ($group['titles'] ?? null));
+			if ($titles !== []) {
+				$one['titles'] = $titles;
+			}
+
+			$out[] = $one;
 		}
 
 		return $out;
 	}//end groups()
 
 	/**
-	 * The item names of one group, at most 20; anything that is not a name
-	 * is left out. A theme's item is named by its navigation key,
+	 * A group's title in the site's other languages: keys are language tags
+	 * (`en`, `en-GB`), values plain text; anything else is left out.
+	 *
+	 * @param mixed $titles The group's `titles`.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-group-title-may-name-itself-in-each-language-of-the-site
+	 */
+	private function titles(mixed $titles): array {
+		if (is_array($titles) === false) {
+			return [];
+		}
+
+		$out = [];
+		foreach ($titles as $locale => $title) {
+			$text = $this->text(value: $title);
+			if (is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1 && $text !== '') {
+				$out[$locale] = $text;
+			}
+		}
+
+		return $out;
+	}//end titles()
+
+	/**
+	 * The item names of one group, at most 20, and its plain links
+	 * (`linkItem`); anything else is left out. A theme's item is named by its navigation key,
 	 * `__theme__:<slug>` (board MyMenu draws "Thema’s" as its own group).
 	 *
 	 * @param mixed $items The authored items.
 	 *
-	 * @return array<int, string>
+	 * @return array<int, string|array<string, mixed>>
 	 *
-	 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
-	 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+	 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 	 */
 	private function items(mixed $items): array {
 		$out = [];
 		foreach (array_slice((array)$items, 0, 20) as $item) {
 			if ($this->isName(item: $item) === true) {
 				$out[] = $item;
+				continue;
+			}
+
+			$link = $this->linkItem(item: $item);
+			if ($link !== null) {
+				$out[] = $link;
 			}
 		}
 
@@ -114,15 +173,47 @@ class PortalResidentMenu {
 	}//end items()
 
 	/**
+	 * A plain link in a group (`{name, names?, link}`): a name, its names in
+	 * the site's other languages and an in-site route. A route that does not
+	 * start with one slash, or a link without a name, is no link item.
+	 *
+	 * @param mixed $item The authored item.
+	 *
+	 * @return array{name: string, link: string, names?: array<string, string>}|null
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-resident-menu-link-items/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-place-a-plain-link
+	 */
+	private function linkItem(mixed $item): ?array {
+		if (is_array($item) === false) {
+			return null;
+		}
+
+		$name = $this->text(value: ($item['name'] ?? ''));
+		$link = $this->text(value: ($item['link'] ?? ''));
+		if ($name === '' || preg_match('#^/(?!/)[A-Za-z0-9/_.~%-]*$#', $link) !== 1) {
+			return null;
+		}
+
+		$out   = ['name' => $name, 'link' => $link];
+		$names = $this->titles(titles: ($item['names'] ?? null));
+		if ($names !== []) {
+			$out['names'] = $names;
+		}
+
+		return $out;
+	}//end linkItem()
+
+	/**
 	 * The items a portal leaves out of the menu: well-formed names, at most
-	 * 20, each once, never `overview` (resident-menu-leave-out).
+	 * 40, each once, never `overview` (resident-menu-leave-out). A portal on
+	 * an instance with many apps names more than 20 (Mijn Zuidwaard: 28).
 	 *
 	 * @param mixed $declared The declared list.
 	 *
 	 * @return array<int, string>
 	 *
 	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-leave-items-out-of-the-resident-menu
-	 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+	 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 	 */
 	private function leaveOut(mixed $declared): array {
 		if (is_array($declared) === false) {
@@ -130,7 +221,7 @@ class PortalResidentMenu {
 		}
 
 		$names = [];
-		foreach (array_slice($declared, 0, 20) as $item) {
+		foreach (array_slice($declared, 0, 40) as $item) {
 			if ($item !== 'overview' && $this->isName(item: $item) === true) {
 				$names[] = $item;
 			}
@@ -140,6 +231,37 @@ class PortalResidentMenu {
 	}//end leaveOut()
 
 	/**
+	 * The portal's own names of contributed pages: per `app:page` name, a
+	 * name per language code; at most 40 pages, a page without a usable
+	 * name is left out.
+	 *
+	 * @param mixed $declared The declared map.
+	 *
+	 * @return array<string, array<string, string>>
+	 *
+	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-name-a-contributed-page-its-own-way
+	 */
+	private function labels(mixed $declared): array {
+		if (is_array($declared) === false) {
+			return [];
+		}
+
+		$out = [];
+		foreach (array_slice($declared, 0, 40, true) as $name => $titles) {
+			if (is_string($name) === false || str_contains($name, ':') === false || $this->isName(item: $name) === false) {
+				continue;
+			}
+
+			$names = $this->titles(titles: $titles);
+			if ($names !== []) {
+				$out[$name] = $names;
+			}
+		}
+
+		return $out;
+	}//end labels()
+
+	/**
 	 * Whether a value is an item name: a section, `app:page`, or a theme's
 	 * navigation key `__theme__:<slug>`, at most 80 characters.
 	 *
@@ -147,7 +269,7 @@ class PortalResidentMenu {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+	 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 	 */
 	private function isName(mixed $item): bool {
 		return is_string($item) === true && preg_match('/^(?:__theme__:)?[a-z0-9][a-z0-9:_-]{0,79}$/i', $item) === 1 && strlen($item) <= 80;
@@ -160,7 +282,7 @@ class PortalResidentMenu {
 	 *
 	 * @return string The text.
 	 *
-	 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
 	 */
 	private function text(mixed $value): string {
 		if (is_scalar($value) === false) {

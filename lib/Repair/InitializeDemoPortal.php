@@ -3,8 +3,10 @@
 /**
  * Portaliq Demo Portal Repair Step
  *
- * Provisions a themed, searchable portal on a fresh install so that the app
- * has something to show without an operator having to author it first.
+ * Provisions a themed, searchable portal when an operator asks for one with
+ * `occ config:app:set portaliq demo_portal --value=yes`. A fresh install
+ * provisions nothing (Ruben, 4 Dec 2026: the generic 'demo' portal has no
+ * design and failed every setup's portal smoke check).
  *
  * @category Repair
  * @package  OCA\Portaliq\Repair
@@ -34,7 +36,7 @@ use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 
 /**
- * Create a themed portal with a working search page on first install.
+ * Create a themed portal with a working search page, when demo_portal=yes.
  *
  * WHY AN INSTALL STEP WRITES CONTENT AT ALL
  * -----------------------------------------
@@ -42,7 +44,10 @@ use Psr\Log\LoggerInterface;
  * correct, fully configured stack that renders NOTHING: the portal renderer
  * resolves no portal, so every request 404s. The apps are installed and the
  * product is invisible, which is indistinguishable from a broken install to
- * everyone who has not read the CMS documentation first.
+ * everyone who has not read the CMS documentation first. That is why the
+ * step exists; since 4 Dec 2026 it waits to be asked, because a generic
+ * undesigned 'demo' portal on every install did more harm than the empty
+ * state (it showed up beside each setup's own designed portal).
  *
  * THREE GUARDS, AND EACH ONE CLOSES A DIFFERENT FAILURE
  * -----------------------------------------------------
@@ -53,8 +58,9 @@ use Psr\Log\LoggerInterface;
  *    the only state in which nothing can be overwritten and nothing can be
  *    contradicted.
  *
- * 2. `demo_portal=no` switches it off entirely, before the count is even
- *    taken, so an operator provisioning by other means is never surprised.
+ * 2. It is OPT-IN: it provisions only when `demo_portal=yes`, checked before
+ *    the count is even taken. A fresh install creates no portal; an instance
+ *    that was seeded before keeps its portal, since this step never deletes.
  *
  * 3. It NEVER FAILS THE INSTALL. Every failure path warns and returns. A
  *    repair step that throws aborts `occ app:install`, so a portal that could
@@ -73,7 +79,7 @@ use Psr\Log\LoggerInterface;
  */
 class InitializeDemoPortal implements IRepairStep {
 	/**
-	 * The app-config key that switches this step off.
+	 * The app-config key that switches this step on (`yes`); anything else, unset included, is off.
 	 */
 	private const CONFIG_KEY = 'demo_portal';
 
@@ -320,7 +326,7 @@ class InitializeDemoPortal implements IRepairStep {
 	 * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
 	 */
 	public function getName(): string {
-		return 'Provision a themed portal with search on first install';
+		return 'Provision the demo portal with search when demo_portal=yes';
 	}//end getName()
 
 
@@ -361,8 +367,8 @@ class InitializeDemoPortal implements IRepairStep {
 	 * @return string|null The message to report, or null.
 	 */
 	private function refusal(): ?string {
-		if ($this->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, 'yes') === 'no') {
-			return 'Demo portal disabled by configuration — nothing provisioned.';
+		if ($this->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, '') !== 'yes') {
+			return 'Demo portal is opt-in (set demo_portal=yes) — nothing provisioned.';
 		}
 
 		if ($this->appConfig->getValueString(AppIdentity::APP_ID, self::MARKER_KEY, '') !== '') {

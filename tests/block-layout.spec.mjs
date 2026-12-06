@@ -1,0 +1,379 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+//
+// A portal lays out the blocks an app contributes (blockLayout): the steps
+// as bars across the width, the facts under the portal's own heading, a side
+// column with the portal's notes, as board rijkshuisstijl/PtCase draws the
+// ministry's case page.
+//
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { asideNotesFor, blockNoteFor } from '../src/site/components/mijn/blockNotes.js'
+import {
+	openingRow,
+	pageParts,
+	placeOf,
+	withBlockLayout,
+} from '../src/site/lib/blockLayout.js'
+
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+
+const PAGE = {
+	id: 'mijnZaken',
+	blocks: [
+		{ type: 'steps', collection: 'mijnZaken' },
+		{ type: 'detail', collection: 'mijnZaken', label: 'Gegevens' },
+		{ type: 'documents', collection: 'mijnZaken', label: 'Stukken' },
+		{ type: 'tasks', collection: 'vragenAanU', label: 'Uw taken bij deze zaak' },
+	],
+}
+
+const LAYOUT = [
+	{ type: 'steps', collection: 'mijnZaken', display: 'bars', place: 'top', label: 'Stappen', labels: { en: 'Steps' } },
+	{ type: 'detail', collection: 'mijnZaken', label: 'Uw verzoek', labels: { en: 'Your request' } },
+	{ type: 'tasks', collection: 'vragenAanU', place: 'aside' },
+]
+
+test('a block the layout names takes its display, heading and place', () => {
+	const page = withBlockLayout(PAGE, LAYOUT, 'dossiq', 'nl')
+	assert.deepEqual(page.blocks[0], { type: 'steps', collection: 'mijnZaken', display: 'bars', place: 'top', label: 'Stappen' })
+	assert.equal(page.blocks[1].label, 'Uw verzoek')
+	assert.equal(page.blocks[3].place, 'aside')
+	// A block no entry names stays as the app wrote it.
+	assert.deepEqual(page.blocks[2], PAGE.blocks[2])
+	// The app's page itself is not changed.
+	assert.equal(PAGE.blocks[0].display, undefined)
+})
+
+test('the heading follows the page language, its language for a regional code', () => {
+	const page = withBlockLayout(PAGE, LAYOUT, 'dossiq', 'en-GB')
+	assert.equal(page.blocks[0].label, 'Steps')
+	assert.equal(page.blocks[1].label, 'Your request')
+})
+
+test('an unknown display or place is ignored, and an entry for another app does nothing', () => {
+	const page = withBlockLayout(
+		PAGE,
+		[
+			{ type: 'steps', collection: 'mijnZaken', display: 'zigzag', place: 'footer' },
+			{ type: 'detail', collection: 'mijnZaken', app: 'pipelinq', place: 'aside' },
+			{ type: 'documents', collection: 'mijnZaken', display: 'bars' },
+		],
+		'dossiq',
+		'nl',
+	)
+	assert.deepEqual(page.blocks, PAGE.blocks)
+})
+
+test('an entry that names a page lays out the block on that page only', () => {
+	const entry = [{ type: 'tasks', collection: 'vragenAanU', page: 'mijnZaken', place: 'aside' }]
+	assert.equal(withBlockLayout(PAGE, entry, 'dossiq', 'nl').blocks[3].place, 'aside')
+	const overview = { ...PAGE, id: 'overzicht' }
+	assert.deepEqual(withBlockLayout(overview, entry, 'dossiq', 'nl').blocks, PAGE.blocks)
+})
+
+test('without a layout the page is the same object', () => {
+	assert.equal(withBlockLayout(PAGE, [], 'dossiq', 'nl'), PAGE)
+	assert.equal(withBlockLayout(PAGE, null, 'dossiq', 'nl'), PAGE)
+})
+
+test('a page that places nothing is one part, so it draws as before', () => {
+	const items = PAGE.blocks.map((block, index) => ({ index, block }))
+	assert.deepEqual(pageParts(items), [{ place: 'all', items }])
+})
+
+test('placed blocks stand in top, main and aside, in page order', () => {
+	const items = withBlockLayout(PAGE, LAYOUT, 'dossiq', 'nl').blocks.map((block, index) => ({ index, block }))
+	const parts = pageParts(items)
+	assert.deepEqual(parts.map((part) => part.place), ['top', 'main', 'aside'])
+	assert.deepEqual(parts[1].items.map((item) => item.index), [1, 2])
+	assert.equal(placeOf({ block: {} }), 'main')
+})
+
+test('notes for the side column alone still open the side column', () => {
+	const items = PAGE.blocks.map((block, index) => ({ index, block }))
+	assert.deepEqual(pageParts(items, true).map((part) => part.place), ['main', 'aside'])
+})
+
+const RIGHTS = {
+	collection: 'mijnZaken',
+	type: 'steps',
+	place: 'aside',
+	title: 'Uw rechten',
+	text: 'Blijft een besluit uit? Dan kunt u het ministerie in gebreke stellen.\nTegen het besluit kunt u binnen zes weken bezwaar maken.',
+	translations: { en: { title: 'Your rights', text: 'No decision in time? Give notice of default.\nYou can object within six weeks.' } },
+}
+
+test('a note placed aside is not drawn under its block', () => {
+	assert.equal(blockNoteFor([RIGHTS], { app: 'dossiq', collection: 'mijnZaken' }, 'nl'), null)
+})
+
+test('aside notes show where their block is on the page, each line a list item', () => {
+	const notes = asideNotesFor([RIGHTS], { app: 'dossiq', blocks: [{ type: 'steps', collection: 'mijnZaken' }] }, 'nl')
+	assert.equal(notes.length, 1)
+	assert.equal(notes[0].title, 'Uw rechten')
+	assert.deepEqual(notes[0].lines, [
+		'Blijft een besluit uit? Dan kunt u het ministerie in gebreke stellen.',
+		'Tegen het besluit kunt u binnen zes weken bezwaar maken.',
+	])
+	// Not on the overview, whose case list is another block of the same collection.
+	assert.equal(asideNotesFor([RIGHTS], { app: 'dossiq', blocks: [{ type: 'cases', collection: 'mijnZaken' }] }, 'nl').length, 0)
+	assert.equal(asideNotesFor([RIGHTS], { app: 'dossiq', blocks: [{ type: 'steps', collection: 'berichten' }] }, 'nl').length, 0)
+	assert.equal(asideNotesFor([RIGHTS], { app: 'dossiq', blocks: [{ type: 'steps', collection: 'mijnZaken' }] }, 'en')[0].title, 'Your rights')
+})
+
+test('the ministry portal lays out its case page as board PtCase', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
+	const layout = site.portal.blockLayout
+	const steps = layout.find((entry) => entry.type === 'steps')
+	assert.equal(steps.display, 'bars')
+	assert.equal(steps.place, 'top')
+	assert.ok(site.portal.blockNotes.some((note) => note.place === 'aside' && note.title === 'Uw rechten'))
+})
+
+test('the page draws its parts and the side column', () => {
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	assert.match(page, /v-for="part in parts"/)
+	assert.match(page, /pq-contribution-page--columns/)
+	assert.match(page, /withBlockLayout\(/)
+})
+
+test('an entry may hide a block, order blocks and tell two blocks on one collection apart by display (board rijkshuisstijl/PtOverview)', () => {
+	const overview = {
+		id: 'overzicht',
+		blocks: [
+			{ type: 'greeting' },
+			{ type: 'tasks', collection: 'vragenAanU' },
+			{ type: 'cta', page: 'startWoo' },
+			{ type: 'cta', page: 'startMelding' },
+			{ type: 'cases', collection: 'mijnZaken', display: 'compact' },
+			{ type: 'inbox', collection: 'berichten', display: 'list' },
+			{ type: 'inbox', collection: 'berichten', display: 'recent' },
+		],
+	}
+	const ov = { app: 'dossiq', page: 'overzicht' }
+	const page = withBlockLayout(
+		overview,
+		[
+			{ type: 'greeting', collection: '', ...ov, place: 'top' },
+			{ type: 'cta', collection: '', ...ov, hidden: true },
+			{ type: 'inbox', collection: 'berichten', ...ov, blockDisplay: 'list', order: 1, label: 'Berichtenbox' },
+			{ type: 'cases', collection: 'mijnZaken', ...ov, display: 'row', order: 2 },
+			{ type: 'inbox', collection: 'berichten', ...ov, blockDisplay: 'recent', hidden: true },
+		],
+		'dossiq',
+		'nl',
+	)
+	assert.deepEqual(
+		page.blocks.map((block) => `${block.type}:${block.display || ''}`),
+		['greeting:', 'tasks:', 'inbox:list', 'cases:row'],
+	)
+	assert.equal(page.blocks[0].place, 'top')
+	assert.equal(page.blocks[2].label, 'Berichtenbox')
+	// Another page keeps its blocks: the entries name the overview.
+	const other = withBlockLayout({ ...overview, id: 'elders' }, [{ type: 'cta', collection: '', ...ov, hidden: true }], 'dossiq', 'nl')
+	assert.equal(other.blocks.length, 7)
+})
+
+test('a portal tells the papers of the shown row from those gathered in one card', () => {
+	// Board zuidwaard/PtInvoices: the shown invoice's papers stay under it,
+	// the proofs of payment of the paid ones stand in the side column.
+	const invoices = {
+		id: 'salesInvoices',
+		blocks: [
+			{ type: 'collection', collection: 'salesInvoices' },
+			{ type: 'detail', collection: 'salesInvoices' },
+			{ type: 'documents', collection: 'salesInvoices', label: 'Documents' },
+			{ type: 'documents', collection: 'salesInvoices', eachRecord: true, together: true, label: 'Proofs of payment' },
+		],
+	}
+	const sq = { app: 'shillinq', page: 'salesInvoices' }
+	const page = withBlockLayout(
+		invoices,
+		[
+			{ type: 'collection', collection: 'salesInvoices', ...sq, place: 'aside', label: 'Al je facturen' },
+			{ type: 'documents', collection: 'salesInvoices', ...sq, blockTogether: true, place: 'aside', label: 'Betaalbewijzen' },
+		],
+		'shillinq',
+		'nl',
+	)
+	assert.deepEqual(
+		page.blocks.map((block) => `${block.type}:${block.place || 'main'}:${block.label || ''}`),
+		[
+			'collection:aside:Al je facturen',
+			'detail:main:',
+			'documents:main:Documents',
+			'documents:aside:Betaalbewijzen',
+		],
+	)
+	// blockTogether: false names the shown row's papers only.
+	const own = withBlockLayout(
+		invoices,
+		[{ type: 'documents', collection: 'salesInvoices', ...sq, blockTogether: false, hidden: true }],
+		'shillinq',
+		'nl',
+	)
+	assert.deepEqual(own.blocks.map((block) => block.label || block.type), ['collection', 'detail', 'Proofs of payment'])
+	// Without blockTogether the entry names both, as before.
+	const first = withBlockLayout(
+		invoices,
+		[{ type: 'documents', collection: 'salesInvoices', ...sq, place: 'aside' }],
+		'shillinq',
+		'nl',
+	)
+	assert.equal(first.blocks[2].place, 'aside')
+	assert.equal(first.blocks[3].place, 'aside')
+})
+
+test('a detail block may open on the first row meeting a condition', () => {
+	const page = withBlockLayout(
+		{
+			id: 'salesInvoices',
+			blocks: [
+				{ type: 'collection', collection: 'salesInvoices' },
+				{ type: 'detail', collection: 'salesInvoices' },
+			],
+		},
+		[
+			{ type: 'detail', collection: 'salesInvoices', opensRow: { field: 'lifecycleState', in: ['issued', 'overdue'] } },
+			{ type: 'collection', collection: 'salesInvoices', opensRow: { field: 'x', in: ['y'] }, place: 'main' },
+		],
+		'shillinq',
+		'nl',
+	)
+	const detail = page.blocks[1]
+	assert.deepEqual(detail.opensRow, { field: 'lifecycleState', in: ['issued', 'overdue'] })
+	assert.equal(page.blocks[0].opensRow, undefined)
+	const rows = [
+		{ id: 'a', lifecycleState: 'paid' },
+		{ id: 'b', lifecycleState: 'overdue' },
+		{ id: 'c', lifecycleState: 'issued' },
+	]
+	assert.equal(openingRow(detail, rows).id, 'b')
+	assert.equal(openingRow(detail, [{ id: 'a', lifecycleState: 'paid' }]), null)
+	// No opensRow, or a malformed one: the detail waits for a pick, as before.
+	assert.equal(openingRow({ type: 'detail' }, rows), null)
+	assert.equal(openingRow({ type: 'detail', opensRow: { field: 'lifecycleState', in: [] } }, rows), null)
+	assert.equal(openingRow(detail, null), null)
+})
+
+test('a portal may let an open-only cases block list the closed cases too', () => {
+	const page = withBlockLayout(
+		{
+			id: 'overzicht',
+			blocks: [
+				{ type: 'cases', collection: 'mijnZaken', open: true },
+				{ type: 'tasks', collection: 'mijnZaken', open: true },
+			],
+		},
+		[
+			{ type: 'cases', collection: 'mijnZaken', open: false },
+			{ type: 'tasks', collection: 'mijnZaken', open: false },
+		],
+		'dossiq',
+		'nl',
+	)
+	assert.equal(page.blocks[0].open, false)
+	assert.equal(page.blocks[1].open, true, 'open is a cases block setting only')
+	const kept = withBlockLayout(
+		{ id: 'overzicht', blocks: [{ type: 'cases', collection: 'mijnZaken', open: true }] },
+		[{ type: 'cases', collection: 'mijnZaken', open: 'no', display: 'row' }],
+		'dossiq',
+		'nl',
+	)
+	assert.equal(kept.blocks[0].open, true, 'a value that is not a boolean changes nothing')
+})
+
+test('a portal may let a tasks block list the unfinished forms too', () => {
+	const page = withBlockLayout(
+		{
+			id: 'overzicht',
+			blocks: [
+				{ type: 'tasks', collection: 'vragenAanU' },
+				{ type: 'cases', collection: 'mijnZaken' },
+			],
+		},
+		[
+			{ type: 'tasks', collection: 'vragenAanU', drafts: true },
+			{ type: 'cases', collection: 'mijnZaken', drafts: true },
+		],
+		'dossiq',
+		'nl',
+	)
+	assert.equal(page.blocks[0].drafts, true)
+	assert.equal(page.blocks[1].drafts, undefined, 'drafts is a tasks block setting only')
+	const kept = withBlockLayout(
+		{ id: 'overzicht', blocks: [{ type: 'tasks', collection: 'vragenAanU' }] },
+		[{ type: 'tasks', collection: 'vragenAanU', drafts: 'yes' }],
+		'dossiq',
+		'nl',
+	)
+	assert.equal(kept.blocks[0].drafts, undefined, 'only true asks for the drafts')
+})
+
+test('an unknown cases display is ignored', () => {
+	const page = withBlockLayout(
+		{ id: 'p', blocks: [{ type: 'cases', collection: 'mijnZaken' }] },
+		[{ type: 'cases', collection: 'mijnZaken', display: 'zigzag', place: 'aside' }],
+		'dossiq',
+		'nl',
+	)
+	assert.equal(page.blocks[0].display, undefined)
+})
+
+test('a cases row takes the line the layout gives it, in the page language (board rijkshuisstijl/PtOverview)', async () => {
+	const { filledLine } = await import('../src/site/lib/recordHead.js')
+	const overview = { id: 'overzicht', blocks: [{ type: 'cases', collection: 'mijnZaken' }] }
+	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
+	const layout = site.portal.blockLayout
+	const nl = withBlockLayout(overview, layout, 'dossiq', 'nl').blocks[0]
+	const en = withBlockLayout(overview, layout, 'dossiq', 'en').blocks[0]
+	assert.equal(nl.display, 'row')
+	const record = { identifier: 'MVZ-2026-1187', startDate: '2026-11-04' }
+	assert.equal(filledLine(nl.line, record, 'nl'), 'MVZ-2026-1187 · ingediend 4 november 2026')
+	assert.equal(filledLine(en.line, record, 'en'), 'MVZ-2026-1187 · submitted 4 November 2026')
+	// The organisation that handles the case leads the line, as the board draws it (dossiq organisationPublicName).
+	const atAgency = { ...record, organisationPublicName: 'Dienst Voorbeeldregelingen', identifier: 'DVR-2026-33019' }
+	assert.equal(filledLine(nl.line, atAgency, 'nl'), 'Dienst Voorbeeldregelingen · DVR-2026-33019 · ingediend 4 november 2026')
+	assert.equal(filledLine(en.line, atAgency, 'en'), 'Dienst Voorbeeldregelingen · DVR-2026-33019 · submitted 4 November 2026')
+	// The head over the open case names the same organisation, not the ministry for every case.
+	const { filledHead } = await import('../src/site/lib/recordHead.js')
+	const head = site.portal.recordHeads.find((h) => h.collection === 'mijnZaken')
+	assert.equal(filledHead(head, atAgency, 'nl').meta, 'Dienst Voorbeeldregelingen · zaaknummer DVR-2026-33019')
+	assert.equal(filledHead(head, atAgency, 'en').meta, 'Dienst Voorbeeldregelingen · case number DVR-2026-33019')
+	// A part whose field is empty is left out whole; no line without a record or a template.
+	assert.equal(filledLine(nl.line, { identifier: 'Z-2026-04412' }, 'nl'), 'Z-2026-04412')
+	assert.equal(filledLine('', record, 'nl'), '')
+	assert.equal(filledLine(nl.line, null, 'nl'), '')
+	// Without a line the block carries none, so the row draws as before.
+	assert.equal(withBlockLayout(overview, [{ type: 'cases', collection: 'mijnZaken', display: 'row' }], 'dossiq', 'nl').blocks[0].line, undefined)
+})
+
+test('the case card draws the line and the step line only on a lined row, the number without one', () => {
+	const card = read('src/site/components/mijn/CaseCard.vue')
+	const block = read('src/site/components/mijn/CasesBlock.vue')
+	assert.match(card, /v-if="card\.number && line === ''"/)
+	assert.match(card, /data-testid="mijn-case-card-line"/)
+	assert.match(card, /v-if="line !== '' && stepLine"/)
+	assert.match(card, /v-if="card\.dueDay && line === ''"/)
+	assert.match(block, /line: filledLine\(this\.block\?\.line, row, this\.locale\)/)
+	assert.match(block, /:line="entry\.line"/)
+})
+
+test('the Berichtenbox rows take the line "sender · day", a square while unread (board rijkshuisstijl/PtOverview)', async () => {
+	const { filledLine } = await import('../src/site/lib/recordHead.js')
+	const overview = { id: 'overzicht', blocks: [{ type: 'inbox', collection: 'berichten', display: 'list' }] }
+	const layout = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json')).portal.blockLayout
+	const block = withBlockLayout(overview, layout, 'dossiq', 'nl').blocks[0]
+	assert.equal(block.line, '{senderRole} · {day}')
+	assert.equal(filledLine(block.line, { senderRole: 'Ministerie van Voorbeeldzaken', day: 'vandaag' }, 'nl'), 'Ministerie van Voorbeeldzaken · vandaag')
+	// A message without a sender reads its day alone.
+	assert.equal(filledLine(block.line, { day: '4 november' }, 'nl'), '4 november')
+	const inbox = read('src/site/components/mijn/InboxBlock.vue')
+	assert.match(inbox, /v-else-if="plain && lined"/)
+	assert.match(inbox, /'pq-inbox-block__dot--unread': entry\.unread/)
+	assert.match(inbox, /<span v-if="entry\.unread" class="sr-only">/)
+})

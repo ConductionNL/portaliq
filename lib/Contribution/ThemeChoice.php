@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t02
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t02
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCA\Portaliq\Kernel\Contracts\ThemeChoiceInterface;
  * declare is dropped, and a declared theme with nothing tagged for this
  * resident is not announced, so the menu does not list it.
  *
- * @spec openspec/changes/life-domain-theme-pages/specs/life-domain-themes/spec.md
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/specs/life-domain-themes/spec.md
  */
 class ThemeChoice implements ThemeChoiceInterface {
 
@@ -49,7 +49,7 @@ class ThemeChoice implements ThemeChoiceInterface {
 	 *
 	 * @return array<int, array{slug: string, title: string, intro: string, productsLabel: string}> The themes, once each.
 	 *
-	 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t01
+	 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t01
 	 */
 	public function declared(mixed $themes): array {
 		$out  = [];
@@ -76,7 +76,7 @@ class ThemeChoice implements ThemeChoiceInterface {
 	 *
 	 * @return array{slug: string, title: string, intro: string, productsLabel: string}|null
 	 *
-	 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t01
+	 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t01
 	 */
 	private function themeEntry(mixed $theme, array $seen): array|null {
 		if (is_array($theme) === false) {
@@ -135,7 +135,7 @@ class ThemeChoice implements ThemeChoiceInterface {
 	 *
 	 * @return array<string, mixed> The aggregate; `themes` lists the declared themes that have a collection or action tagged for this resident.
 	 *
-	 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t02
 	 */
 	public function arrange(array $aggregate, mixed $themes): array {
 		$declared      = $this->declared(themes: $themes);

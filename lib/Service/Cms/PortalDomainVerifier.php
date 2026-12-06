@@ -88,7 +88,7 @@ class PortalDomainVerifier implements PortalDomainVerifierInterface {
 		?Closure $lookup = null,
 		?Closure $probe = null,
 	) {
-		$this->probe = ($probe ?? static fn (string $host): ?int => self::probeCertificate(host: $host));
+		$this->probe = ($probe ?? static fn (string $host): ?int => (new TlsCertificateProbe())->endOf(host: $host));
 		$this->lookup = ($lookup ?? static function (string $name): array {
 			// A failed lookup warns; the handler swallows it so the miss reads as no record.
 			set_error_handler(static fn (): bool => true);
@@ -119,7 +119,7 @@ class PortalDomainVerifier implements PortalDomainVerifierInterface {
 	 *                                               Null for an unknown portal.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-portal-cms-admin-ui/tasks.md#task-3
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/tasks.md#t8
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/tasks.md#t8
 	 */
 	public function records(string $slug): ?array {
 		$portal = $this->portal(slug: $slug);
@@ -262,126 +262,6 @@ class PortalDomainVerifier implements PortalDomainVerifierInterface {
 
 		return $domain;
 	}//end withCertificate()
-
-	/**
-	 * Read the end of the certificate a host presents on port 443. The chain is
-	 * not verified and no request is sent: only the end date is read. A host that
-	 * resolves to a private or reserved address is not contacted.
-	 *
-	 * @param string $host The host name.
-	 *
-	 * @return int|null The end as a timestamp, null when the host gave no certificate.
-	 *
-	 * @spec openspec/changes/archive/2026-10-12-portal-domains-and-editors/tasks.md#t03
-	 */
-	public static function probeCertificate(string $host): ?int {
-		$address = self::publicAddress(host: $host);
-		if ($address === null) {
-			return null;
-		}
-
-		$certificate = self::peerCertificate(host: $host, address: $address);
-		if ($certificate === null) {
-			return null;
-		}
-
-		$parsed = openssl_x509_parse($certificate);
-		if ($parsed === false || isset($parsed['validTo_time_t']) === false) {
-			return null;
-		}
-
-		return (int)$parsed['validTo_time_t'];
-	}//end probeCertificate()
-
-	/**
-	 * The address a host resolves to, unless it is private or reserved.
-	 *
-	 * @param string $host The host name.
-	 *
-	 * @return string|null The address, null when the host must not be contacted.
-	 */
-	private static function publicAddress(string $host): ?string {
-		$address = gethostbyname($host);
-		if ($address === $host || self::isGlobalAddress(address: $address) === false) {
-			return null;
-		}
-
-		return $address;
-	}//end publicAddress()
-
-	/**
-	 * Whether an address is globally routable: not private, reserved, shared
-	 * (CGNAT), benchmarking or documentation space.
-	 *
-	 * @param string $address The IP address.
-	 *
-	 * @return bool
-	 */
-	private static function isGlobalAddress(string $address): bool {
-		$flags = (FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE | FILTER_FLAG_GLOBAL_RANGE);
-
-		return filter_var($address, FILTER_VALIDATE_IP, $flags) !== false;
-	}//end isGlobalAddress()
-
-	/**
-	 * The certificate a host presents on port 443 of an address already checked.
-	 * The connection goes to the address, so a second lookup cannot redirect it.
-	 *
-	 * @param string $host    The host name, sent as the TLS server name.
-	 * @param string $address The checked address.
-	 *
-	 * @return mixed The certificate, null when the connection failed or gave none.
-	 */
-	private static function peerCertificate(string $host, string $address): mixed {
-		$errorCode    = 0;
-		$errorMessage = '';
-		$context      = self::tlsContext(host: $host);
-
-		set_error_handler(static fn (): bool => true);
-		try {
-			$socket = stream_socket_client(
-				address: 'ssl://' . $address . ':443',
-				error_code: $errorCode,
-				error_message: $errorMessage,
-				timeout: 5,
-				flags: STREAM_CLIENT_CONNECT,
-				context: $context
-			);
-		} finally {
-			restore_error_handler();
-		}
-
-		if ($socket === false || ($errorCode !== 0 && $errorMessage !== '')) {
-			return null;
-		}
-
-		$params = stream_context_get_params($socket);
-		fclose($socket);
-
-		return ($params['options']['ssl']['peer_certificate'] ?? null);
-	}//end peerCertificate()
-
-	/**
-	 * A TLS context that captures the peer's certificate without verifying the chain.
-	 *
-	 * @param string $host The host name, sent as the TLS server name.
-	 *
-	 * @return resource The context.
-	 */
-	private static function tlsContext(string $host) {
-		return stream_context_create(
-			[
-				'ssl' => [
-					'capture_peer_cert' => true,
-					'verify_peer'       => false,
-					'verify_peer_name'  => false,
-					'peer_name'         => $host,
-					'SNI_enabled'       => true,
-					'SNI_server_name'   => $host,
-				],
-			]
-		);
-	}//end tlsContext()
 
 	/**
 	 * Whether the domain's record is published with this portal's token.

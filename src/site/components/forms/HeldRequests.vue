@@ -53,7 +53,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Array<{reference: string, tone: string, title: string, sentence: string}>} The lines to show.
-		 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+		 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 		 */
 		lines() {
 			return this.requests

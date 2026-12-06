@@ -59,7 +59,7 @@ interface OnBehalfFillingInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	public function offered(array $binding): bool;
 
@@ -75,7 +75,7 @@ interface OnBehalfFillingInterface {
 	 *
 	 * @return array{uid: string, displayName: string}|null
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	public function employee(array $site, array $binding, string $uid): ?array;
 
@@ -88,7 +88,7 @@ interface OnBehalfFillingInterface {
 	 *
 	 * @return array{kind: string, value: string}|null
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	public function applicant(mixed $raw): ?array;
 
@@ -106,7 +106,7 @@ interface OnBehalfFillingInterface {
 	 *
 	 * @return array{available: bool, prefill: array<string, string>, reason: string}
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	public function lookUp(array $site, array $employee, array $applicant, array $fields): array;
 
@@ -119,7 +119,7 @@ interface OnBehalfFillingInterface {
 	 *
 	 * @return array{filledBy: array{uid: string, displayName: string}, applicant: array{kind: string, value: string}}
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	public function serverValues(array $employee, array $applicant): array;
 }//end interface

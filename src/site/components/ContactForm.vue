@@ -144,7 +144,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-contact-page-question-form-and-not-found/tasks.md#t01
 		 */
 		words() {
-			return STRINGS[pageLocale(this.locale)] || STRINGS.nl
+			return STRINGS[pageLocale(this.locale)] || STRINGS.en
 		},
 
 		/**
@@ -252,7 +252,7 @@ export default {
  * kept the browser's default #0000ee, the one text on the public pages that
  * read no token: with the dark layer applied it measured 1.85:1 against the
  * darkened page (nldesign-theme-integration 2.6, 30 Nov 2026).
- * @spec openspec/changes/nldesign-theme-integration/tasks.md#2-generation--dark-variants-and-fonts
+ * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md#2-generation--dark-variants-and-fonts
  */
 .pq-contact-form__sign-in {
 	display: inline-flex;

@@ -12,6 +12,7 @@ namespace OCA\Portaliq\Tests\Unit\Service\Tenancy;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteStore;
 use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
 use OCA\Portaliq\Service\Tenancy\AdministrablePortals;
+use OCA\Portaliq\Service\Tenancy\PortalAdminGroups;
 use OCA\Portaliq\Service\Tenancy\PortalAdminScope;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -27,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(AdministrablePortals::class)]
 #[UsesClass(PortalAdminScope::class)]
+#[UsesClass(PortalAdminGroups::class)]
 class AdministrablePortalsTest extends TestCase {
 
 	/**

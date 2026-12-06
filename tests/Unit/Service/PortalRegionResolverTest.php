@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
  * widget's slot selects one of five regions, `body` means `main`, a misspelt
  * slot is reported, and a present empty region survives as a key.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-widgets-slot-must-select-one-of-five-regions-req-ptb-008
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-widgets-slot-must-select-one-of-five-regions-req-ptb-008
  */
 class PortalRegionResolverTest extends TestCase {
 

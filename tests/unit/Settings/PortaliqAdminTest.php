@@ -96,8 +96,8 @@ final class PortaliqAdminTest extends TestCase {
 	 */
 	public function testMarkerImplementsDelegatedSettings(): void {
 		$this->assertTrue(
-			(new ReflectionClass(PortaliqAdmin::class))->implementsInterface(IDelegatedSettings::class),
-			'PortaliqAdmin must implement IDelegatedSettings or AuthorizedAdminSetting cannot name it.',
+			condition: (new ReflectionClass(PortaliqAdmin::class))->implementsInterface(IDelegatedSettings::class),
+			message: 'PortaliqAdmin must implement IDelegatedSettings or AuthorizedAdminSetting cannot name it.',
 		);
 	}
 
@@ -112,9 +112,9 @@ final class PortaliqAdminTest extends TestCase {
 	 */
 	public function testMarkerGrantsNothingToDelegatedAdmins(): void {
 		$this->assertSame(
-			[],
-			$this->marker()->getAuthorizedAppConfig(),
-			'A non-empty grant map opens the setup endpoints to group-restricted sub-admins.',
+			expected: [],
+			actual: $this->marker()->getAuthorizedAppConfig(),
+			message: 'A non-empty grant map opens the setup endpoints to group-restricted sub-admins.',
 		);
 	}
 
@@ -124,7 +124,7 @@ final class PortaliqAdminTest extends TestCase {
 	 * @return void
 	 */
 	public function testMarkerDefersItsName(): void {
-		$this->assertNull($this->marker()->getName());
+		$this->assertNull(actual: $this->marker()->getName());
 	}
 
 	/**
@@ -140,22 +140,22 @@ final class PortaliqAdminTest extends TestCase {
 
 		foreach (self::GUARDED_ENDPOINTS as $endpoint) {
 			$this->assertTrue(
-				$controller->hasMethod($endpoint),
-				sprintf('SetupController::%s() no longer exists — update this test with the endpoint.', $endpoint),
+				condition: $controller->hasMethod($endpoint),
+				message: sprintf('SetupController::%s() no longer exists — update this test with the endpoint.', $endpoint),
 			);
 
 			$attributes = $controller->getMethod($endpoint)->getAttributes(AuthorizedAdminSetting::class);
 
 			$this->assertCount(
-				1,
-				$attributes,
-				sprintf('SetupController::%s() must carry exactly one #[AuthorizedAdminSetting].', $endpoint),
+				expectedCount: 1,
+				haystack: $attributes,
+				message: sprintf('SetupController::%s() must carry exactly one #[AuthorizedAdminSetting].', $endpoint),
 			);
 
 			$this->assertSame(
-				[PortaliqAdmin::class],
-				$attributes[0]->getArguments(),
-				sprintf('SetupController::%s() must name PortaliqAdmin, whose grant map is empty.', $endpoint),
+				expected: [PortaliqAdmin::class],
+				actual: $attributes[0]->getArguments(),
+				message: sprintf('SetupController::%s() must name PortaliqAdmin, whose grant map is empty.', $endpoint),
 			);
 		}
 	}
@@ -170,7 +170,12 @@ final class PortaliqAdminTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-29-admin-settings-tabs/specs/admin-ui/spec.md#requirement-the-admin-page-splits-into-tabs-and-can-be-delegated-req-ui-003
 	 */
 	public function testInfoXmlRegistersTheDelegatedAdminPage(): void {
-		$info = simplexml_load_file(dirname(__DIR__, 3) . '/appinfo/info.xml');
+		// Read as a string: Nextcloud's bootstrap installs an external entity
+		// loader that refuses every URI, so simplexml_load_file() answers
+		// false under the server while the file itself is well-formed.
+		$xml  = file_get_contents(dirname(__DIR__, 3) . '/appinfo/info.xml');
+		$this->assertIsString(actual: $xml);
+		$info = simplexml_load_string(data: $xml);
 
 		$this->assertNotFalse(condition: $info);
 		$this->assertSame(expected: PortaliqAdmin::class, actual: (string) $info->settings->admin);

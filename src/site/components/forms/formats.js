@@ -8,7 +8,7 @@
  * cannot disagree. The server still checks every submission: this only spares
  * the resident a round trip.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t02
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t02
  */
 
 /** The RDW side codes 1 to 14 as letter (L) and digit (D) runs. */
@@ -164,7 +164,7 @@ const FORMAT_CHECKS = new Map([
  * @param {string} format The format name.
  * @param {string} value The typed value.
  * @return {string|null} The normalised value, or null.
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t02
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t02
  */
 export function normaliseFormat(format, value) {
 	const check = FORMAT_CHECKS.get(format)
@@ -193,7 +193,7 @@ export const FORMAT_MESSAGES = Object.freeze({
  * @param {string} format The format name.
  * @param {string} value The typed value.
  * @return {string} The message, or ''.
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t02
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t02
  */
 export function formatProblem(format, value) {
 	if (!FORMATS.includes(format) || String(value ?? '').trim() === '') {

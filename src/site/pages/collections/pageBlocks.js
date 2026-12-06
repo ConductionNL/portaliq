@@ -26,6 +26,7 @@
 //
 // @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
 
+import { asksInput } from '../../../shared/actionInput.js'
 import { withoutRemoveAction } from '../../../shared/itemList.js'
 import { isEndpointRowAction } from '../../../shared/rowAction.js'
 import { tableRowActions } from '../../../shared/signing.js'
@@ -93,7 +94,7 @@ export function rowActionsOf(contribution, collection) {
  * How each block of a page renders.
  *
  * Each entry is `{index, block, kind, collection?, action?, rowActions?,
- * tableActions?, proposeAction?, viewAction?}`, where `kind` is one of
+ * tableActions?, proposeAction?, editAction?, viewAction?}`, where `kind` is one of
  * `richText`, `table`, `timedTask`, `detail`, `citizenCase`, `action`, `cta`,
  * `kpi`, `calendar`, `news`, `tasks`, `inbox`, `cases`, `steps`,
  * `documents`, `timeline`,
@@ -114,7 +115,7 @@ export function resolveBlocks(page, contribution) {
 /**
  * The blocks of a record page without the writes on the open record: the
  * forms and buttons bound to it (`withRecord`), the documents block's add
- * button and the detail card's propose-change action. Used for a record read
+ * button and the detail card's propose-change, edit and card actions. Used for a record read
  * under a mandate, where the server accepts no write.
  *
  * @param {Array<object>} items The resolved blocks.
@@ -134,8 +135,8 @@ export function withoutRecordWrites(items) {
 			if (item.kind === 'documents' && item.block?.upload === true) {
 				return { ...item, block: { ...item.block, upload: false } }
 			}
-			if (item.kind === 'detail' && item.proposeAction) {
-				return { ...item, proposeAction: null }
+			if (item.kind === 'detail' && (item.proposeAction || item.editAction || item.cardAction)) {
+				return { ...item, proposeAction: null, editAction: null, cardAction: null }
 			}
 			return item
 		})
@@ -169,15 +170,21 @@ function foldTile(out, item) {
 	const last = out[out.length - 1]
 	if (item.kind !== 'tile') {
 		out.push(item)
-	} else if (last && last.kind === 'tiles') {
+	} else if (last && last.kind === 'tiles' && !item.block.groupHeading) {
 		last.tiles.push(item.block)
 	} else {
-		out.push({
+		// A tile with a heading of its own starts a new run under that heading.
+		const run = {
 			index: item.index,
 			block: item.block,
 			kind: 'tiles',
 			tiles: [item.block],
-		})
+		}
+		if (item.block?.groupHeading) {
+			run.heading = String(item.block.groupHeading)
+			run.lead = String(item.block.groupLead || '')
+		}
+		out.push(run)
 	}
 }
 
@@ -295,6 +302,33 @@ function tableOf(spot, found) {
 }
 
 /**
+ * The endpoint row action a collection's `detailAction` names, with the
+ * card's words, or null when it names none the collection resolves.
+ *
+ * @param {{collection: object, rowActions: Array<object>}} found The collection and its row actions.
+ * @return {object|null} `{action, label, text, buttonTemplate}`.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-offer-a-row-action-as-a-card-under-a-records-card
+ */
+export function cardActionOf(found) {
+	const card = found?.collection?.detailAction
+	if (!card || typeof card.action !== 'string' || typeof card.buttonTemplate !== 'string') {
+		return null
+	}
+	const action = (found.rowActions || []).find(
+		(a) => a && a.id === card.action && isEndpointRowAction(a),
+	)
+	if (!action) {
+		return null
+	}
+	return {
+		action,
+		label: typeof card.label === 'string' ? card.label : '',
+		text: typeof card.textTemplate === 'string' ? card.textTemplate : '',
+		buttonTemplate: card.buttonTemplate,
+	}
+}
+
+/**
  * A detail card, with the propose-change action of its collection.
  *
  * @param {{index: number, block: object}} spot The block and its place.
@@ -308,6 +342,12 @@ function detailOf(spot, found) {
 		collection: found.collection,
 		proposeAction:
 			found.rowActions.find((a) => a.type === 'propose-change') || null,
+		editAction:
+			found.rowActions.find((a) => a.type === 'update' && asksInput(a))
+			|| null,
+		// The row action the collection offers as a card under the record
+		// (`detailAction`, board zuidwaard/PtInvoices 'Betalen').
+		cardAction: cardActionOf(found),
 	}
 }
 
@@ -376,7 +416,7 @@ function resolveCollectionView(spot, contribution) {
  * @param {{index: number, block: object}} spot The block and its place.
  * @param {object} contribution The contribution it belongs to.
  * @return {object}
- * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+ * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
  */
 function resolveMessages(spot, contribution) {
 	const view = resolveCollectionView(spot, contribution)

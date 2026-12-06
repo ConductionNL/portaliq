@@ -1140,7 +1140,7 @@
 				"origin": "code",
 				"change": "integriq/portal-idp-broker-config",
 				"readOn": "2026-10-07",
-				"requirement": "openspec/changes/signin-eherkenning-eidas-and-the-token-fragment/specs/portal-broker-envelope-login/spec.md :: An eHerkenning sign-in is a business sign-in (REQ-SEE-001)",
+				"requirement": "openspec/specs/portal-broker-envelope-login/spec.md :: An eHerkenning sign-in is a business sign-in (REQ-SEE-001)",
 				"plan": [
 					"supplier-portal",
 					"the-account-names-the-audience-and-the-company"
@@ -1474,7 +1474,7 @@
 				"note": "A code comment in authApi.js records that this WAS broken once (fragment redirected but nothing read it), now fixed and covered on both frontends.",
 				"origin": "code",
 				"change": "2026-07-24-portal-oidc-broker-login",
-				"requirement": "openspec/changes/signin-eherkenning-eidas-and-the-token-fragment/specs/portal-broker-envelope-login/spec.md :: The bearer reaches the browser in the fragment and leaves the address (REQ-SEE-003)"
+				"requirement": "openspec/specs/portal-broker-envelope-login/spec.md :: The bearer reaches the browser in the fragment and leaves the address (REQ-SEE-003)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -1760,7 +1760,7 @@
 				"origin": "competitor",
 				"change": "integriq/portal-idp-broker-config",
 				"readOn": "2026-10-07",
-				"requirement": "openspec/changes/signin-eherkenning-eidas-and-the-token-fragment/specs/portal-broker-envelope-login/spec.md :: An eIDAS sign-in is a visitor from another EU country (REQ-SEE-002)"
+				"requirement": "openspec/specs/portal-broker-envelope-login/spec.md :: An eIDAS sign-in is a visitor from another EU country (REQ-SEE-002)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -2203,7 +2203,7 @@
 				"change": "2026-09-30-identity-staff-account-screens",
 				"requirement": [
 					"openspec/specs/portal-account-administration/spec.md :: Staff issue and withdraw accounts through the validated actions (REQ-ISA-003)",
-					"openspec/changes/capability-rows-said-and-planned/specs/portal-account-administration/spec.md :: Staff withdraw an account issued by mistake (REQ-RSP-001)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/portal-account-administration/spec.md :: Staff withdraw an account issued by mistake (REQ-RSP-001)"
 				]
 			},
 			"provider": "portaliq",
@@ -2244,7 +2244,7 @@
 				"change": "2026-09-30-identity-profile-page",
 				"requirement": [
 					"openspec/specs/portal-profile/spec.md :: A new e-mail address is confirmed before it is used (REQ-IPP-002)",
-					"openspec/changes/capability-rows-said-and-planned/specs/portal-profile/spec.md :: A resident changes their own name (REQ-RSP-002)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/portal-profile/spec.md :: A resident changes their own name (REQ-RSP-002)"
 				]
 			},
 			"provider": "portaliq",
@@ -6194,7 +6194,7 @@
 				"spec": "openspec/specs/portal-contribution-contract",
 				"requirement": [
 					"openspec/specs/portal-contribution-contract/spec.md :: Multi-audience provider discovery",
-					"openspec/changes/capability-rows-said-and-planned/specs/portal-contribution-contract/spec.md :: An app joins the portal by convention alone (REQ-RSP-003)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/portal-contribution-contract/spec.md :: An app joins the portal by convention alone (REQ-RSP-003)"
 				]
 			},
 			"provider": "portaliq",
@@ -6351,7 +6351,7 @@
 				"note": "Confirmed live for the generic mechanism. Whether every specific sibling's declared page renders without error was not checked page-by-page; PortalManifestNormaliser.php sanitises the shape fail-closed before it ever reaches PageView.",
 				"origin": "code",
 				"change": "2026-09-29-contribution-manifest-v3",
-				"requirement": "openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md :: A contributed page MUST be reachable at its own route (REQ-PTB-011)",
+				"requirement": "openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md :: A contributed page MUST be reachable at its own route (REQ-PTB-011)",
 				"plan": [
 					"guardian-pages-follow-the-wilgenboom-boards",
 					"resident-menu-badges-and-cards",
@@ -6399,9 +6399,9 @@
 				"change": "2026-09-29-contribution-manifest-v3",
 				"requirement": [
 					"openspec/specs/portal-contribution-contract/spec.md :: Page composition with resolvable, same-contribution blocks",
-					"openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md :: A contributed page MUST be reachable at its own route (REQ-PTB-011)",
+					"openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md :: A contributed page MUST be reachable at its own route (REQ-PTB-011)",
 					"openspec/specs/portal-contribution-contract/spec.md :: A cta block MAY open a page or a site route, for the open record, with the record in its label (REQ-SMO-024)",
-					"openspec/changes/capability-rows-said-and-planned/specs/portal-contribution-contract/spec.md :: A contributed page is built from typed blocks (REQ-RSP-004)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/portal-contribution-contract/spec.md :: A contributed page is built from typed blocks (REQ-RSP-004)"
 				],
 				"plan": [
 					"calendar-timetable-display",
@@ -6450,7 +6450,7 @@
 					"openspec/specs/portal-contribution-contract/spec.md :: A collection may say how the values of any of its fields read",
 					"openspec/specs/portal-contribution-contract/spec.md :: A column and a form field may declare how their values read",
 					"openspec/specs/portal-contribution-contract/spec.md :: Scoped option providers",
-					"openspec/changes/capability-rows-said-and-planned/specs/portal-contribution-contract/spec.md :: A contribution says how its data reads (REQ-RSP-005)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/portal-contribution-contract/spec.md :: A contribution says how its data reads (REQ-RSP-005)"
 				],
 				"plan": [
 					"collection-column-labels",
@@ -6498,7 +6498,7 @@
 				"requirement": [
 					"openspec/specs/portal-page-provisioning/spec.md :: Anonymous submission MUST be available without an identity provider",
 					"openspec/specs/portal-contribution-contract/spec.md :: An anonymous collection shows what the public may read",
-					"openspec/changes/capability-rows-said-and-planned/specs/portal-contribution-contract/spec.md :: An anonymous visitor reads public contributed content (REQ-RSP-006)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/portal-contribution-contract/spec.md :: An anonymous visitor reads public contributed content (REQ-RSP-006)"
 				]
 			},
 			"provider": "portaliq",
@@ -7075,13 +7075,13 @@
 			},
 			"built": {
 				"state": "built",
-				"evidence": "lib/Controller/BundledSiteController.php:1-20 serves the vendored tilburg-woo-ui React build; appinfo/routes.php bundledSite#serve /woo, bundledSite#servePath /woo/{path}; the committed woo/ directory (~28MB per openspec/changes/retire-the-vendored-woo-bundle/proposal.md)",
-				"reachedOn": "public route /woo",
+				"evidence": "lib/Settings/sites/open-publicaties.json authors the transparency site as portal content (home, search, publication, themes, GEMMA); lib/Controller/RetiredBundleController.php redirects the old /woo and /woo/{path} addresses to it through lib/Service/RetiredBundleAddress.php",
+				"reachedOn": "public route /site?portal=open-publicaties",
 				"owner": "ConductionNL/portaliq",
-				"note": "Relinked 2026-11-12 (verify round): the vendored bundle is served by the generic bundled-site host (portaliq-cms). openspec/changes/retire-the-vendored-woo-bundle (open) replaces the bundle with authored portal content; until that lands this is a special case, not the general CMS pattern.",
+				"note": "Relinked 2026-12-02: the vendored bundle is gone (retire-the-vendored-woo-bundle); the micro-site is authored portal content any municipality installs and themes.",
 				"origin": "code",
 				"change": "retire-the-vendored-woo-bundle",
-				"requirement": "openspec/specs/portaliq-cms/spec.md :: A bundled site is served by a generic host"
+				"requirement": "openspec/specs/portaliq-cms/spec.md :: The WOO public surface MUST be authored as portal content"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -7464,7 +7464,7 @@
 				"requirement": [
 					"openspec/specs/portaliq-cms/spec.md :: A news item carries the moment it was published",
 					"openspec/specs/portaliq-cms/spec.md :: Staff write, change and publish news on a News screen",
-					"openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md :: A news list shows the news staff put on the website"
+					"openspec/specs/portaliq-cms/spec.md :: A news list shows the news staff put on the website"
 				],
 				"plan": [
 					"site-article-page-follows-the-board",
@@ -7667,7 +7667,7 @@
 				"spec": "openspec/specs/portaliq-cms",
 				"requirement": [
 					"openspec/specs/portal-in-place-editing/spec.md :: An editor MUST be able to edit a page in place on the portal (REQ-PIE-006)",
-					"openspec/changes/retire-the-vendored-woo-bundle/specs/portaliq-cms/spec.md :: The WOO public surface MUST be authored as portal content",
+					"openspec/specs/portaliq-cms/spec.md :: The WOO public surface MUST be authored as portal content",
 					"openspec/specs/portal-in-place-editing/spec.md :: An editor MUST be able to edit the portal's menu from the portal (REQ-PIE-011)"
 				],
 				"plan": "portal-cms-admin-ui"
@@ -7713,7 +7713,7 @@
 				"change": "portal-federated-search",
 				"requirement": [
 					"openspec/specs/portal-federated-search/spec.md :: A link with q opens the search for that term (REQ-SRQ-001)",
-					"openspec/changes/capability-rows-said-and-planned/specs/portal-federated-search/spec.md :: A search from the home page opens the results (REQ-RSP-007)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/portal-federated-search/spec.md :: A search from the home page opens the results (REQ-RSP-007)"
 				]
 			},
 			"provider": "portaliq",
@@ -7956,7 +7956,7 @@
 				"change": "search-sort-by-relevance",
 				"requirement": [
 					"openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md :: A search with a term can be sorted by relevance (REQ-SSR-001)",
-					"openspec/changes/capability-rows-said-and-planned/specs/portal-federated-search/spec.md :: Results can be sorted by date (REQ-RSP-008)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/portal-federated-search/spec.md :: Results can be sorted by date (REQ-RSP-008)"
 				],
 				"plan": "capability-rows-said-and-planned"
 			},
@@ -8085,7 +8085,7 @@
 				"note": "Built in nldesign-theme-integration part 1 (tasks 1.4, 3.1, 3.2, 3.4); the change stays open for dark variants, fonts, shared sets and the rendered-surface probe.",
 				"origin": "code",
 				"change": "nldesign-theme-integration",
-				"requirement": "openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md :: The theme catalogue MUST be a choice, and never public"
+				"requirement": "openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md :: The theme catalogue MUST be a choice, and never public"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -8742,7 +8742,7 @@
 				"spec": "openspec/specs/portal-traffic-reporting",
 				"requirement": [
 					"openspec/specs/portal-traffic-reporting/spec.md :: The daily records MUST be exportable",
-					"openspec/changes/capability-rows-said-and-planned/specs/portal-traffic-reporting/spec.md :: The CSV export follows what the page shows (REQ-RSP-009)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/portal-traffic-reporting/spec.md :: The CSV export follows what the page shows (REQ-RSP-009)"
 				]
 			},
 			"provider": "portaliq",
@@ -8784,7 +8784,7 @@
 				"requirement": [
 					"openspec/specs/portal-traffic-reporting/spec.md :: A portal MUST decide what is measured, and the collector MUST enforce it",
 					"openspec/specs/portal-traffic-reporting/spec.md :: The content contract MUST carry the resolved measurement configuration",
-					"openspec/changes/capability-rows-said-and-planned/specs/portal-traffic-reporting/spec.md :: A portal switches measurement off (REQ-RSP-010)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/portal-traffic-reporting/spec.md :: A portal switches measurement off (REQ-RSP-010)"
 				]
 			},
 			"provider": "portaliq",
@@ -9449,7 +9449,7 @@
 				"requirement": [
 					"openspec/specs/portal-traffic-visitors-and-geo/spec.md :: Measurement MUST be cookieless unless the portal persists a client id",
 					"openspec/specs/portal-traffic-visitors-and-geo/spec.md :: Visitors MUST be counted honestly in each mode",
-					"openspec/changes/capability-rows-said-and-planned/specs/portal-traffic-visitors-and-geo/spec.md :: A returning visitor is known as the same visitor (REQ-RSP-011)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/portal-traffic-visitors-and-geo/spec.md :: A returning visitor is known as the same visitor (REQ-RSP-011)"
 				]
 			},
 			"provider": "portaliq",
@@ -9564,7 +9564,7 @@
 				"requirement": [
 					"openspec/specs/first-time-setup/spec.md :: Setup status reports every manifest step",
 					"openspec/specs/first-time-setup/spec.md :: Each example data card loads itself",
-					"openspec/changes/capability-rows-said-and-planned/specs/first-time-setup/spec.md :: An administrator walks through the setup wizard (REQ-RSP-012)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/first-time-setup/spec.md :: An administrator walks through the setup wizard (REQ-RSP-012)"
 				]
 			},
 			"provider": "portaliq",
@@ -9845,7 +9845,7 @@
 				"change": "2026-09-30-consume-or-audit-trail-proof-records",
 				"requirement": [
 					"openspec/specs/supplier-portal/spec.md :: Append-only portal audit trail on every mutation, download, and session event",
-					"openspec/changes/capability-rows-said-and-planned/specs/supplier-portal/spec.md :: Staff actions on portal accounts and sessions are in the trail (REQ-RSP-013)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/supplier-portal/spec.md :: Staff actions on portal accounts and sessions are in the trail (REQ-RSP-013)"
 				],
 				"plan": "submission-records-its-action-title"
 			},
@@ -10117,13 +10117,13 @@
 			},
 			"built": {
 				"state": "specified",
-				"evidence": "no lib/Mcp directory or any Mcp*/Tool* class exists in this checkout; grep for 'mcp' across appinfo/ and lib/Settings/*.json returns nothing; openspec/changes/portaliq-mcp-adoption/proposal.md itself describes the ONLY prior MCP surface, lib/Mcp/ExampleToolProvider.php, as 'unmodified app-template scaffold' exposing two teaching tools (portaliq.ping, portaliq.describeApp) and recommends DELETING it, that file no longer exists in this checkout, so even the scaffold is gone; the change's tasks.md is 0 of 8 done",
+				"evidence": "no lib/Mcp directory or any Mcp*/Tool* class exists in this checkout; grep for 'mcp' across appinfo/ and lib/Settings/*.json returns nothing; openspec/changes/archive/2026-12-02-portaliq-mcp-adoption/proposal.md itself describes the ONLY prior MCP surface, lib/Mcp/ExampleToolProvider.php, as 'unmodified app-template scaffold' exposing two teaching tools (portaliq.ping, portaliq.describeApp) and recommends DELETING it, that file no longer exists in this checkout, so even the scaffold is gone; the change's tasks.md is 0 of 8 done",
 				"reachedOn": "nothing reaches it: there is no MCP tool provider in the app at all",
 				"owner": "ConductionNL/portaliq",
 				"note": "openspec/changes/hermiq-ai-tooling (0 of 12 tasks done) is the fleet-wide AI-tooling change this would eventually plug into; neither change has landed code here. Specified in openspec/changes/portaliq-mcp-adoption (existing change, OpenSpec pass 2026-09-27).",
 				"origin": "code",
 				"change": "portaliq-mcp-adoption",
-				"requirement": "openspec/changes/portaliq-mcp-adoption/specs/portaliq-mcp-surface/spec.md :: A curated read-only dialect on the portal inbox"
+				"requirement": "openspec/changes/archive/2026-12-02-portaliq-mcp-adoption/specs/portaliq-mcp-surface/spec.md :: A curated read-only dialect on the portal inbox"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -10164,7 +10164,7 @@
 				"readOn": "2026-10-07",
 				"requirement": [
 					"openspec/specs/portal-traffic-reporting/spec.md :: Cross-origin posting MUST work without a preflight",
-					"openspec/changes/capability-rows-said-and-planned/specs/portaliq-cms/spec.md :: The public content API answers other sites (REQ-RSP-016)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/portaliq-cms/spec.md :: The public content API answers other sites (REQ-RSP-016)"
 				]
 			},
 			"provider": "portaliq",
@@ -10287,7 +10287,7 @@
 				"change": "2026-09-30-consume-or-audit-trail-proof-records",
 				"requirement": [
 					"openspec/specs/supplier-portal/spec.md :: Append-only portal audit trail on every mutation, download, and session event",
-					"openspec/changes/capability-rows-said-and-planned/specs/supplier-portal/spec.md :: Staff actions on portal accounts and sessions are in the trail (REQ-RSP-013)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/supplier-portal/spec.md :: Staff actions on portal accounts and sessions are in the trail (REQ-RSP-013)"
 				]
 			},
 			"provider": "portaliq",
@@ -10935,8 +10935,8 @@
 				"note": "Built in nldesign-theme-integration part 2 (tasks 2.3, 4.1-4.4). Colours, typography and component tokens are edited in thematiq, the one theming app; portaliq keeps no token editor of its own. Decision 391: editing the tokens is thematiq's capability (thematiq rows aut-token-editor and app-runtime-no-deploy); this row covers the portal taking that house style up.",
 				"change": "nldesign-theme-integration",
 				"requirement": [
-					"openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration :: A portal MUST adopt a token set that exists",
-					"openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration :: Portaliq MUST NOT ship design tokens or a theming mechanism",
+					"openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration :: A portal MUST adopt a token set that exists",
+					"openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration :: Portaliq MUST NOT ship design tokens or a theming mechanism",
 					"thematiq:openspec/specs/token-editor-ui :: Token Editor Panel"
 				],
 				"plan": [
@@ -10985,7 +10985,7 @@
 				"origin": "code",
 				"readOn": "2026-10-08",
 				"change": "life-domain-theme-pages",
-				"requirement": "openspec/changes/life-domain-theme-pages/specs/life-domain-themes/spec.md :: A resident sees the products they hold with their validity (REQ-LDT-004)"
+				"requirement": "openspec/changes/archive/2026-12-03-life-domain-theme-pages/specs/life-domain-themes/spec.md :: A resident sees the products they hold with their validity (REQ-LDT-004)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -12295,7 +12295,7 @@
 				"spec": "openspec/specs/site-mijn-omgeving",
 				"requirement": [
 					"openspec/specs/site-mijn-omgeving/spec.md :: Mijn MUST open on what the resident still has to do (REQ-SMO-007)",
-					"openspec/changes/capability-rows-said-and-planned/specs/site-mijn-omgeving/spec.md :: The overview shows running cases and the newest messages (REQ-RSP-014)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/site-mijn-omgeving/spec.md :: The overview shows running cases and the newest messages (REQ-RSP-014)"
 				],
 				"plan": [
 					"site-school-blocks",
@@ -12336,7 +12336,7 @@
 				"readOn": "2026-10-08",
 				"owner": "ConductionNL/portaliq",
 				"change": "case-page-tasks-decision-dates-and-next-step",
-				"requirement": "openspec/changes/case-page-tasks-decision-dates-and-next-step/specs/portal-my-cases/spec.md :: The case page shows the open tasks of that case (REQ-CPT-001)",
+				"requirement": "openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/specs/portal-my-cases/spec.md :: The case page shows the open tasks of that case (REQ-CPT-001)",
 				"plan": "woo-dossier-in-my-cases"
 			},
 			"provider": "portaliq",
@@ -12376,7 +12376,7 @@
 				"readOn": "2026-10-08",
 				"owner": "ConductionNL/portaliq",
 				"change": "case-page-tasks-decision-dates-and-next-step",
-				"requirement": "openspec/changes/case-page-tasks-decision-dates-and-next-step/specs/portal-my-cases/spec.md :: The case page tells the planned and the legal decision date apart (REQ-CPT-002)",
+				"requirement": "openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/specs/portal-my-cases/spec.md :: The case page tells the planned and the legal decision date apart (REQ-CPT-002)",
 				"plan": "woo-dossier-in-my-cases"
 			},
 			"provider": "portaliq",
@@ -12414,7 +12414,7 @@
 				"readOn": "2026-10-08",
 				"owner": "ConductionNL/portaliq",
 				"change": "case-page-tasks-decision-dates-and-next-step",
-				"requirement": "openspec/changes/case-page-tasks-decision-dates-and-next-step/specs/portal-my-cases/spec.md :: The current status step offers the next action (REQ-CPT-003)",
+				"requirement": "openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/specs/portal-my-cases/spec.md :: The current status step offers the next action (REQ-CPT-003)",
 				"plan": "steps-highlight"
 			},
 			"provider": "portaliq",
@@ -12452,8 +12452,8 @@
 				"owner": "ConductionNL/portaliq",
 				"change": "life-domain-theme-pages",
 				"requirement": [
-					"openspec/changes/life-domain-theme-pages/specs/life-domain-themes/spec.md :: A portal groups a resident's items per life domain (REQ-LDT-001)",
-					"openspec/changes/life-domain-theme-pages/specs/life-domain-themes/spec.md :: A theme page lists the resident's cases in that domain (REQ-LDT-005)"
+					"openspec/changes/archive/2026-12-03-life-domain-theme-pages/specs/life-domain-themes/spec.md :: A portal groups a resident's items per life domain (REQ-LDT-001)",
+					"openspec/changes/archive/2026-12-03-life-domain-theme-pages/specs/life-domain-themes/spec.md :: A theme page lists the resident's cases in that domain (REQ-LDT-005)"
 				]
 			},
 			"provider": "portaliq",
@@ -12490,7 +12490,7 @@
 				"readOn": "2026-10-08",
 				"owner": "ConductionNL/portaliq",
 				"change": "life-domain-theme-pages",
-				"requirement": "openspec/changes/life-domain-theme-pages/specs/life-domain-themes/spec.md :: What you can arrange follows rules on the products you hold (REQ-LDT-002)"
+				"requirement": "openspec/changes/archive/2026-12-03-life-domain-theme-pages/specs/life-domain-themes/spec.md :: What you can arrange follows rules on the products you hold (REQ-LDT-002)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -12529,7 +12529,7 @@
 				"readOn": "2026-10-08",
 				"owner": "ConductionNL/portaliq",
 				"change": "life-domain-theme-pages",
-				"requirement": "openspec/changes/life-domain-theme-pages/specs/life-domain-themes/spec.md :: A resident can change a product they hold (REQ-LDT-003)"
+				"requirement": "openspec/changes/archive/2026-12-03-life-domain-theme-pages/specs/life-domain-themes/spec.md :: A resident can change a product they hold (REQ-LDT-003)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -13068,7 +13068,7 @@
 				"spec": "openspec/specs/site-shared-dossier",
 				"requirement": [
 					"openspec/specs/site-shared-dossier/spec.md :: A shared dossier link must open a public page (REQ-SSD-001)",
-					"openspec/changes/capability-rows-said-and-planned/specs/site-shared-dossier/spec.md :: A shared dossier shows only what is public now (REQ-RSP-015)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/site-shared-dossier/spec.md :: A shared dossier shows only what is public now (REQ-RSP-015)"
 				]
 			},
 			"provider": "portaliq",
@@ -13423,7 +13423,7 @@
 				"readOn": "2026-10-08",
 				"owner": "ConductionNL/portaliq",
 				"change": "data-lookups-and-checks-in-forms",
-				"requirement": "openspec/changes/data-lookups-and-checks-in-forms/specs/portal-form-data/spec.md :: A form fills in street and town from postcode and house number (REQ-DIF-001)"
+				"requirement": "openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/specs/portal-form-data/spec.md :: A form fills in street and town from postcode and house number (REQ-DIF-001)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -13460,7 +13460,7 @@
 				"readOn": "2026-10-08",
 				"owner": "ConductionNL/portaliq",
 				"change": "data-lookups-and-checks-in-forms",
-				"requirement": "openspec/changes/data-lookups-and-checks-in-forms/specs/portal-form-data/spec.md :: Dutch formats are checked while typing and on the server (REQ-DIF-002)"
+				"requirement": "openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/specs/portal-form-data/spec.md :: Dutch formats are checked while typing and on the server (REQ-DIF-002)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -13569,7 +13569,7 @@
 				"readOn": "2026-10-08",
 				"owner": "ConductionNL/portaliq",
 				"change": "data-lookups-and-checks-in-forms",
-				"requirement": "openspec/changes/data-lookups-and-checks-in-forms/specs/portal-form-data/spec.md :: Choices can come from a central reference list (REQ-DIF-003)"
+				"requirement": "openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/specs/portal-form-data/spec.md :: Choices can come from a central reference list (REQ-DIF-003)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -13606,7 +13606,7 @@
 				"readOn": "2026-10-08",
 				"owner": "ConductionNL/portaliq",
 				"change": "data-lookups-and-checks-in-forms",
-				"requirement": "openspec/changes/data-lookups-and-checks-in-forms/specs/portal-form-data/spec.md :: A resident can choose family members from the BRP (REQ-DIF-004)"
+				"requirement": "openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/specs/portal-form-data/spec.md :: A resident can choose family members from the BRP (REQ-DIF-004)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -13642,7 +13642,7 @@
 				"readOn": "2026-10-08",
 				"owner": "ConductionNL/portaliq",
 				"change": "data-lookups-and-checks-in-forms",
-				"requirement": "openspec/changes/data-lookups-and-checks-in-forms/specs/portal-form-data/spec.md :: A step can fetch data from a connection (REQ-DIF-005)"
+				"requirement": "openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/specs/portal-form-data/spec.md :: A step can fetch data from a connection (REQ-DIF-005)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -13986,7 +13986,7 @@
 				"readOn": "2026-10-08",
 				"owner": "ConductionNL/portaliq",
 				"change": "data-lookups-and-checks-in-forms",
-				"requirement": "openspec/changes/data-lookups-and-checks-in-forms/specs/portal-form-data/spec.md :: A form can offer the variants of a product with their price (REQ-DIF-006)"
+				"requirement": "openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/specs/portal-form-data/spec.md :: A form can offer the variants of a product with their price (REQ-DIF-006)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -14006,7 +14006,7 @@
 			"built": {
 				"state": "specified",
 				"evidence": "Not built: Message detail page not built: no GET single-message route or MessagePage.vue; all 11 tasks open.",
-				"requirement": "openspec/changes/a-resident-opens-one-message/specs/portal-message-detail/spec.md :: A resident MUST be able to open one message on its own page (REQ-ROM-001)",
+				"requirement": "openspec/changes/archive/2026-12-02-a-resident-opens-one-message/specs/portal-message-detail/spec.md :: A resident MUST be able to open one message on its own page (REQ-ROM-001)",
 				"plan": "a-resident-opens-one-message",
 				"note": "Row added 2026-11-12 in the closing round: the open change a-resident-opens-one-message had no capability row (decision 395)."
 			},
@@ -14254,7 +14254,7 @@
 			"built": {
 				"state": "building",
 				"evidence": "lib/Contribution/PublicDetailShape.php; src/site/widgets/nlPublicDetail/NlPublicDetail.vue",
-				"requirement": "openspec/changes/public-detail-page-for-a-provider-item/specs/portal-contribution-contract/spec.md :: An app may declare a public detail page for an item of its public index",
+				"requirement": "openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/specs/portal-contribution-contract/spec.md :: An app may declare a public detail page for an item of its public index",
 				"plan": "public-detail-page-for-a-provider-item",
 				"note": "Row added 2026-11-12 in the closing round: the open change public-detail-page-for-a-provider-item had no capability row (decision 395)."
 			},
@@ -14394,9 +14394,9 @@
 				"state": "built",
 				"evidence": "lib/Controller/MandateController.php; appinfo/routes.php mandate#*; src/shared/areaApi.js",
 				"requirement": [
-					"openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md :: The represented party MUST see who may act for it (REQ-SMR-002)",
-					"openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md :: A party MUST invite, never look up, the person it authorises (REQ-SMR-003)",
-					"openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md :: Either side MUST be able to end a mandate (REQ-SMR-004)"
+					"openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md :: The represented party MUST see who may act for it (REQ-SMR-002)",
+					"openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md :: A party MUST invite, never look up, the person it authorises (REQ-SMR-003)",
+					"openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md :: Either side MUST be able to end a mandate (REQ-SMR-004)"
 				],
 				"plan": "site-mandates-the-represented-manage",
 				"note": "Row added 2026-11-12 in the closing round: the open change site-mandates-the-represented-manage had no capability row (decision 395)."

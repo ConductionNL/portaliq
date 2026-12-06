@@ -64,6 +64,7 @@
 						v-for="task in tasks.slice(0, 5)"
 						:key="task.key"
 						:title="task.title"
+						:meta="task.sub"
 						:badges="
 							task.due
 								? [
@@ -77,8 +78,9 @@
 								: []
 						"
 						button
+						linkTitle
 						data-testid="theme-task"
-						@open="navigate('__tasks__')" />
+						@open="openTask(task)" />
 				</ul>
 			</section>
 
@@ -96,18 +98,88 @@
 						:key="entry.action.id"
 						class="pq-theme__card pq-theme__card--action"
 						data-testid="theme-action">
-						<strong class="pq-theme__name">{{
-							entry.action.label
-							|| entry.action.title
-							|| entry.action.id
-						}}</strong>
-						<span
-							v-if="entry.action.summary || entry.action.description"
-							class="pq-theme__sub"
-							>{{
-								entry.action.summary || entry.action.description
-							}}</span
-						>
+						<!-- An action with a start page is one link to it, title,
+						     line and chevron (board ThemeOverview); an action on
+						     the one product it applies to opens that row's form;
+						     else it stays text and works on a row below. -->
+						<a
+							v-if="routeOfAction(entry)"
+							class="pq-theme__action-link"
+							:href="hrefOf(routeOfAction(entry))"
+							data-testid="theme-action-link"
+							@click="openAction($event, entry)">
+							<span class="pq-theme__action-text">
+								<span class="pq-theme__name pq-theme__action-name">{{
+									entry.action.label
+									|| entry.action.title
+									|| entry.action.id
+								}}</span>
+								<span
+									v-if="entry.action.summary || entry.action.description"
+									class="pq-theme__sub"
+									>{{
+										entry.action.summary || entry.action.description
+									}}</span
+								>
+							</span>
+							<svg
+								class="pq-theme__chevron"
+								viewBox="0 0 24 24"
+								aria-hidden="true"
+								focusable="false">
+								<path
+									d="M9 6l6 6-6 6"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2" />
+							</svg>
+						</a>
+						<button
+							v-else-if="heldOffer(entry)"
+							type="button"
+							class="pq-theme__action-link pq-theme__action-button"
+							data-testid="theme-action-link"
+							@click="editing = heldOffer(entry)">
+							<span class="pq-theme__action-text">
+								<span class="pq-theme__name pq-theme__action-name">{{
+									entry.action.label
+									|| entry.action.title
+									|| entry.action.id
+								}}</span>
+								<span
+									v-if="entry.action.summary || entry.action.description"
+									class="pq-theme__sub"
+									>{{
+										entry.action.summary || entry.action.description
+									}}</span
+								>
+							</span>
+							<svg
+								class="pq-theme__chevron"
+								viewBox="0 0 24 24"
+								aria-hidden="true"
+								focusable="false">
+								<path
+									d="M9 6l6 6-6 6"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2" />
+							</svg>
+						</button>
+						<template v-else>
+							<strong class="pq-theme__name">{{
+								entry.action.label
+								|| entry.action.title
+								|| entry.action.id
+							}}</strong>
+							<span
+								v-if="entry.action.summary || entry.action.description"
+								class="pq-theme__sub"
+								>{{
+									entry.action.summary || entry.action.description
+								}}</span
+							>
+						</template>
 					</li>
 				</ul>
 			</section>
@@ -119,14 +191,14 @@
 				data-testid="theme-cases">
 				<div class="pq-theme__head">
 					<h2 id="pq-theme-cases" class="utrecht-heading-2">
-						{{ t('My cases') }}
+						{{ casesHeading }}
 					</h2>
 					<button
 						type="button"
 						class="utrecht-link utrecht-link--button pq-theme__link"
 						data-testid="theme-all-cases"
 						@click="navigate('__cases__')">
-						{{ t('View all my cases') }}
+						{{ t('All cases') }}
 					</button>
 				</div>
 				<ul class="pq-theme__stack">
@@ -137,13 +209,22 @@
 						data-testid="theme-case">
 						<span class="pq-theme__main">
 							<span class="pq-theme__title">
-								<strong class="pq-theme__name">{{
+								<a
+									v-if="item.route"
+									class="utrecht-link pq-theme__name pq-theme__case-link"
+									:href="hrefOf(item.route)"
+									data-testid="theme-case-link"
+									@click="openRoute($event, item.route)"
+									>{{ item.title }}</a
+								>
+								<strong v-else class="pq-theme__name">{{
 									item.title
 								}}</strong>
 								<DataBadge
 									v-if="item.status"
 									:text="item.status"
-									state="info" />
+									:state="item.tone"
+									data-testid="theme-case-tag" />
 							</span>
 							<span v-if="item.line" class="pq-theme__sub">{{
 								item.line
@@ -190,7 +271,15 @@
 						data-testid="theme-product">
 						<span class="pq-theme__main">
 							<span class="pq-theme__title">
-								<strong class="pq-theme__name">{{
+								<a
+									v-if="item.route"
+									class="utrecht-link pq-theme__name pq-theme__case-link"
+									:href="hrefOf(item.route)"
+									data-testid="theme-product-link"
+									@click="openRoute($event, item.route)"
+									>{{ item.view.title }}</a
+								>
+								<strong v-else class="pq-theme__name">{{
 									item.view.title
 								}}</strong>
 								<DataBadge
@@ -288,24 +377,34 @@ import {
 	themeProductsRoute,
 } from '../../../shared/portalNav.js'
 import { isEndpointRowAction } from '../../../shared/rowAction.js'
-import { mijnTranslator } from '../../components/mijn/rows.js'
-import { longDate, readerLocale } from './format.js'
+import { mijnTranslator, siteHref } from '../../components/mijn/rows.js'
+import { keepTaskToOpen, sessionStore } from '../inbox/inbox.js'
+import { dayInYear, longDate, readerLocale } from './format.js'
 import {
+	actionRoute,
 	countLine,
 	gather,
 	offeredActions,
+	offerTarget,
 	PRODUCT_LIMIT,
 	productView,
+	recordRoute,
 	rowActions,
 	sortedProducts,
+	startsFirst,
+	taskView,
+	themeCasesHeading,
+	themeCaseSteps,
 	themeCaseViews,
+	themePortalTasks,
+	themeYourTurn,
 } from './themes.js'
 
 /** The tag tone per product state, as the board colours it: green while valid. */
 const PRODUCT_TONES = { valid: 'success', upcoming: 'info', expired: 'neutral' }
 
 /**
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t03
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t03
  */
 export default {
 	name: 'ThemePage',
@@ -344,6 +443,9 @@ export default {
 		return {
 			loading: true,
 			rows: {},
+			// Per case id the steps its collection's provider answered, or null.
+			steps: {},
+			portalTasks: [],
 			editing: null,
 			notice: '',
 		}
@@ -352,7 +454,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} The theme's own route.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05b
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05b
 		 */
 		themeRoute() {
 			return this.entry?.special ? routeForNav(this.entry) : ''
@@ -360,7 +462,7 @@ export default {
 
 		/**
 		 * @return {string} The route of the full product list of this theme.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05b
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05b
 		 */
 		productsRoute() {
 			return themeProductsRoute(this.entry)
@@ -368,7 +470,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether this is the full product list: every product, expired ones last, and nothing else.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05b
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05b
 		 */
 		allProducts() {
 			return isThemeProductsRoute(this.entry, this.currentRoute)
@@ -376,7 +478,7 @@ export default {
 
 		/**
 		 * @return {object} The theme: slug, title, intro, productsLabel.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t03
 		 */
 		theme() {
 			return (
@@ -391,7 +493,7 @@ export default {
 
 		/**
 		 * @return {{tasks: Array<object>, products: Array<object>, actions: Array<object>}} What the theme gathers.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t03
 		 */
 		gathered() {
 			return gather(this.theme.slug, this.contributions?.contributions)
@@ -399,7 +501,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The product collections with their rows.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05
 		 */
 		products() {
 			return this.gathered.products
@@ -412,27 +514,41 @@ export default {
 
 		/**
 		 * @return {Array<object>} The open tasks of the theme, as rows to list.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t03
 		 */
 		tasks() {
-			return this.gathered.tasks.flatMap((task) =>
-				(this.rows[this.keyOf(task)] || []).map((row, index) => ({
-					key: `${this.keyOf(task)}:${row.id ?? index}`,
-					title: String(
-						row[task.collection.titleFields?.[0] ?? 'title']
-							?? row.title
-							?? row.name
-							?? '',
-					),
-					due: this.dateOf(row[task.collection.dueField]),
-				})),
+			const reading = readerLocale(this.locale)
+			const today = new Date(`${this.day}T12:00:00`)
+			// The portal tasks on the theme's running cases first, then what
+			// the apps ask in their tagged collections, soonest day first.
+			const portal = themePortalTasks(this.portalTasks, this.cases, mijnTranslator(this.t, this.locale)).map((task) => ({
+				...task,
+				raw: task.due,
+				due: dayInYear(task.due, reading, today),
+			}))
+			const asked = this.gathered.tasks.flatMap((task) =>
+				(this.rows[this.keyOf(task)] || []).map((row, index) => {
+					const view = taskView(row, task.collection, reading)
+					return {
+						key: `${this.keyOf(task)}:${row.id ?? index}`,
+						title: view.title,
+						sub: view.sub,
+						raw: view.due,
+						due: dayInYear(view.due, reading, today),
+					}
+				}),
 			)
+			const time = (task) => {
+				const ms = Date.parse(task.raw || '')
+				return Number.isNaN(ms) ? Number.POSITIVE_INFINITY : ms
+			}
+			return [...portal, ...asked].sort((a, b) => time(a) - time(b))
 		},
 
 		/**
 		 * @return {Array<{key: string, id: string, title: string, status: string, line: string, dueDay: string}>} The running cases of the theme's cases collections, as the board's cards.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t10
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t10
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 		 */
 		cases() {
 			const reading = {
@@ -444,25 +560,41 @@ export default {
 				themeCaseViews(
 					this.rows[this.keyOf(entry)],
 					entry.collection,
-					reading,
+					{
+						...reading,
+						yourTurn: themeYourTurn(entry, this.contributions?.contributions),
+						steps: this.steps,
+					},
 				).map((item, index) => ({
 					...item,
 					key: `${this.keyOf(entry)}:${item.id || index}`,
+					route: recordRoute(entry, item.id, this.contributions?.contributions),
 				})),
 			)
 		},
 
 		/**
+		 * @return {string} The heading of the cases block: the label the theme's cases collections share ("Mijn zaken over parkeren", board ThemeOverview), or "My cases" when they name none or differ.
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
+		 */
+		casesHeading() {
+			return themeCasesHeading(this.gathered.cases) || this.t('My cases')
+		},
+
+		/**
 		 * @return {Array<object>} The actions to offer: a `when` must hold for a product held.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t06
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t06
 		 */
 		offered() {
-			return offeredActions(this.gathered.actions, this.products)
+			return startsFirst(
+				offeredActions(this.gathered.actions, this.products),
+				this.contributions?.contributions || this.contributions,
+			)
 		},
 
 		/**
 		 * @return {boolean} Whether there is nothing to show.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t03
 		 */
 		isEmpty() {
 			// The full product list is empty when the resident holds none.
@@ -479,7 +611,7 @@ export default {
 
 		/**
 		 * @return {string} Today as `YYYY-MM-DD`.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05
 		 */
 		day() {
 			return this.today || new Date().toISOString().slice(0, 10)
@@ -489,7 +621,7 @@ export default {
 	/**
 	 * Read the rows of every collection the theme gathers.
 	 *
-	 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t03
 	 */
 	async mounted() {
 		await this.load()
@@ -497,9 +629,24 @@ export default {
 
 	methods: {
 		/**
+		 * Open a task: a portal task on "Mijn taken" with it picked, an app's
+		 * task on "Mijn taken" itself.
+		 *
+		 * @param {{uuid?: string}} task The task row.
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
+		 */
+		openTask(task) {
+			if (task?.uuid) {
+				keepTaskToOpen(sessionStore(), task.uuid)
+			}
+			this.navigate('__tasks__')
+		},
+
+		/**
 		 * @param {string} state A product's state: valid, upcoming or expired.
 		 * @return {string} The tone of its tag.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 		 */
 		toneOf(state) {
 			return PRODUCT_TONES[state] || 'neutral'
@@ -508,7 +655,7 @@ export default {
 		/**
 		 * @param {object} action A row action.
 		 * @return {boolean} Whether it goes to its app's endpoint (its own dialog) rather than an update form.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 		 */
 		isEndpoint(action) {
 			return isEndpointRowAction(action)
@@ -517,7 +664,7 @@ export default {
 		/**
 		 * @param {{app: string, collection: object}} entry A gathered collection.
 		 * @return {string} Its key in `rows`.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t03
 		 */
 		keyOf(entry) {
 			return `${entry.app}:${entry.collection.id}`
@@ -527,7 +674,7 @@ export default {
 		 * Read the rows, each collection on its own: one that fails reads as empty.
 		 *
 		 * @return {Promise<void>} Resolves when read.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t03
 		 */
 		async load() {
 			const wanted = [
@@ -536,22 +683,95 @@ export default {
 				...this.gathered.products,
 			]
 			const rows = {}
-			await Promise.all(
-				wanted.map(async (entry) => {
+			// The resident's portal tasks, only when the theme has cases they
+			// can belong to; a failed read lists none.
+			const portalTasks = this.gathered.cases.length > 0 && typeof this.api.fetchTasks === 'function'
+				? this.api.fetchTasks().catch(() => null)
+				: Promise.resolve(null)
+			const [page] = await Promise.all([
+				portalTasks,
+				...wanted.map(async (entry) => {
 					const answer = await this.api.fetchCollection(entry.collection, {
 						orNull: true,
 					})
 					rows[this.keyOf(entry)] = Array.isArray(answer) ? answer : []
 				}),
-			)
+			])
+			this.portalTasks = Array.isArray(page?.results) && page.failed !== true ? page.results : []
 			this.rows = rows
 			this.loading = false
+			this.steps = await themeCaseSteps(
+				this.api,
+				this.gathered.cases.map((entry) => ({ collection: entry.collection, rows: rows[this.keyOf(entry)] })),
+			)
+		},
+
+		/**
+		 * @param {{app: string, action: object}} entry An offered action.
+		 * @return {string} The in-site route of its start page, or ''.
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
+		 */
+		routeOfAction(entry) {
+			return actionRoute(entry, this.contributions?.contributions || this.contributions)
+		},
+
+		/**
+		 * The form an action card opens when the action works on one product
+		 * shown on this page (its row's own button opens the same one).
+		 *
+		 * @param {{app: string, action: object}} entry An offered action.
+		 * @return {{id: string, action: object, row: object}|null} What `editing` takes, or null.
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
+		 */
+		heldOffer(entry) {
+			const target = offerTarget(entry, this.products, this.contributions?.contributions || this.contributions)
+			if (!target || !this.shownProducts(target.product).some((item) => item.view.id === target.id)) {
+				return null
+			}
+			return { id: target.id, action: entry.action, row: target.row }
+		},
+
+		/**
+		 * @param {string} route An in-site route.
+		 * @return {string} Its address, so a new tab works.
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
+		 */
+		hrefOf(route) {
+			return siteHref(route)
+		},
+
+		/**
+		 * Open an action's start page in the site, unless the reader asked for a new tab.
+		 *
+		 * @param {MouseEvent} event The click.
+		 * @param {{app: string, action: object}} entry The action.
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
+		 */
+		openAction(event, entry) {
+			this.openRoute(event, this.routeOfAction(entry))
+		},
+
+		/**
+		 * Open an in-site route, unless the reader asked for a new tab.
+		 *
+		 * @param {MouseEvent} event The click.
+		 * @param {string} route The route.
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
+		 */
+		openRoute(event, route) {
+			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
+				return
+			}
+			event?.preventDefault?.()
+			this.navigate(route)
 		},
 
 		/**
 		 * @param {string} value A date.
 		 * @return {string} It as written for the reader, or ''.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05
 		 */
 		dateOf(value) {
 			return value ? longDate(value, readerLocale(this.locale)) : ''
@@ -560,7 +780,7 @@ export default {
 		/**
 		 * @param {{collection: object, rows: Array<object>}} product A product collection with its rows.
 		 * @return {string} The count line.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05
 		 */
 		countLine(product) {
 			return countLine(product.rows.length, product.collection, this.t)
@@ -569,7 +789,7 @@ export default {
 		/**
 		 * @param {{collection: object, rows: Array<object>}} product A product collection with its rows.
 		 * @return {boolean} Whether there are more products than the page shows, or any has expired.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05
 		 */
 		hasMore(product) {
 			return (
@@ -590,22 +810,27 @@ export default {
 		 * The products to list: valid first, at most three; on the full list every one, expired last.
 		 *
 		 * @param {{app: string, collection: object, rows: Array<object>}} product A product collection with its rows.
-		 * @return {Array<{row: object, view: object, actions: Array<object>}>} The rows to show.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05
+		 * @return {Array<{row: object, view: object, actions: Array<object>, route: string}>} The rows to show; `route` opens the product's own page when its app declares one (board ThemeOverview draws the title as a link), else ''.
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 		 */
 		shownProducts(product) {
 			const sorted = sortedProducts(product.rows, product.collection, this.day)
 			const list = this.allProducts ? sorted : sorted.slice(0, PRODUCT_LIMIT)
-			return list.map((row) => ({
-				row,
-				view: productView(row, {
+			return list.map((row) => {
+				const view = productView(row, {
 					collection: product.collection,
 					today: this.day,
 					format: (date) => this.dateOf(date),
 					t: this.t,
-				}),
-				actions: rowActions(row, product, this.gathered.actions),
-			}))
+				})
+				return {
+					row,
+					view,
+					actions: rowActions(row, product, this.gathered.actions),
+					route: recordRoute(product, view.id, this.contributions?.contributions),
+				}
+			})
 		},
 
 		/**
@@ -613,7 +838,7 @@ export default {
 		 *
 		 * @param {{app: string, collection: object}} product The product collection.
 		 * @return {Promise<void>} Resolves when read.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05
 		 */
 		async saved(product) {
 			this.editing = null
@@ -657,6 +882,11 @@ export default {
 	margin: 0;
 }
 
+/* Board ThemeOverview: the block headings are a size under the page title. */
+.pq-theme h2 {
+	font-size: 1.75rem;
+}
+
 .pq-theme__rows,
 .pq-theme__stack,
 .pq-theme__cards {
@@ -689,7 +919,7 @@ export default {
 
 .pq-theme__cards {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.25rem), 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.25rem), 1fr));
 	gap: 1rem;
 }
 
@@ -710,6 +940,57 @@ export default {
 	flex-direction: column;
 	gap: 0.375rem;
 	block-size: 100%;
+}
+
+.pq-theme__action-link {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 0.75rem;
+	block-size: 100%;
+	color: inherit;
+	text-decoration: none;
+}
+
+.pq-theme__action-button {
+	inline-size: 100%;
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+
+.pq-theme__action-text {
+	display: flex;
+	flex-direction: column;
+	gap: 0.375rem;
+}
+
+.pq-theme__case-link {
+	color: var(--utrecht-link-color, LinkText);
+	text-decoration: underline;
+}
+
+.pq-theme__action-name {
+	color: var(--utrecht-link-color, LinkText);
+	text-decoration: underline;
+}
+
+.pq-theme__action-link:focus-visible {
+	outline: var(--utrecht-focus-outline-width, 2px)
+		var(--utrecht-focus-outline-style, solid)
+		var(--utrecht-focus-outline-color, currentcolor);
+	outline-offset: 2px;
+}
+
+.pq-theme__chevron {
+	flex-shrink: 0;
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+	margin-block-start: 0.125rem;
+	color: var(--utrecht-link-color, LinkText);
 }
 
 .pq-theme__card--split {

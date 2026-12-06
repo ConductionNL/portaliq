@@ -128,13 +128,37 @@ class NotificationDispatchJob extends QueuedJob {
 
 	/**
 	 * The subject-line / body translation keys (B1 language level, English key
-	 * text per convention — `l10n/nl.json` supplies the Dutch translation;
-	 * `l10n/en.json` maps it to itself). Deliberately generic: it MUST NOT name
+	 * text per convention — `l10n/source/nl.json` supplies the Dutch translation;
+	 * `l10n/source/en.json` maps it to itself). Deliberately generic: it MUST NOT name
 	 * the triggering app, rule key, or any case content.
 	 */
 	private const SUBJECT_KEY = 'You have a new message in the portal of %1$s';
 
 	private const BODY_KEY = 'You have a new message in the portal of %1$s. Log in to view it: %2$s';
+
+	/**
+	 * A news notice's subject line, `%1$s` the organisation.
+	 *
+	 * @var string
+	 */
+	private const NEWS_SUBJECT_KEY = 'News from %1$s';
+
+	/**
+	 * A news notice's body: `%1$s` the organisation, `%2$s` the link. Only
+	 * sent to a resident who switched news on.
+	 *
+	 * @var string
+	 */
+	private const NEWS_BODY_KEY = '%1$s has news for you in the portal. Read it: %2$s';
+
+	/**
+	 * The wording of a kind that has its own, over the record-based default.
+	 *
+	 * @var array<string, array{subject: string, body: string}>
+	 */
+	private const KIND_KEYS = [
+		NotificationChannels::KIND_NEWS => ['subject' => self::NEWS_SUBJECT_KEY, 'body' => self::NEWS_BODY_KEY],
+	];
 
 	/**
 	 * Constructor.
@@ -277,7 +301,8 @@ class NotificationDispatchJob extends QueuedJob {
 	 */
 	private function chooseChannels(NotificationDispatchRun $run): void {
 		$run->record = $run->channels->record(argument: $run->argument);
-		$kind        = $run->channels->kindOf(record: $run->record);
+		$kind        = $run->channels->kindOfRule(ruleKey: $run->ruleKey, record: $run->record);
+		$run->kind   = $kind;
 
 		// A channel the subject switched off is neither a missing declaration
 		// nor a delivery failure: nothing is sent and nothing is logged for it,
@@ -412,7 +437,7 @@ class NotificationDispatchJob extends QueuedJob {
 	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-receipt-a-notification-mail-and-a-task-notice-are-written-in-the-portals-language-only
 	 */
 	private function subjectLine(NotificationDispatchRun $run): string {
-		$key = [self::SUBJECT_KEY, self::CHANGE_SUBJECT_KEY][(int)($run->record !== [])];
+		$key = (self::KIND_KEYS[$run->kind]['subject'] ?? [self::SUBJECT_KEY, self::CHANGE_SUBJECT_KEY][(int)($run->record !== [])]);
 
 		return $this->language->forOrganisation(organisation: $run->organisation)->t($key, [$run->organisationName]);
 	}//end subjectLine()
@@ -431,10 +456,12 @@ class NotificationDispatchJob extends QueuedJob {
 	private function bodyText(NotificationDispatchRun $run): string {
 		$key        = self::BODY_KEY;
 		$parameters = [$run->organisationName, $run->deepLink];
-		if ($run->record !== []) {
+		if ($run->record !== [] && isset(self::KIND_KEYS[$run->kind]) === false) {
 			$key        = self::CHANGE_BODY_KEY;
 			$parameters = [(string)($run->record['label'] ?? ''), $run->organisationName, $run->deepLink];
 		}
+
+		$key = (self::KIND_KEYS[$run->kind]['body'] ?? $key);
 
 		return $this->language->forOrganisation(organisation: $run->organisation)->t($key, $parameters);
 	}//end bodyText()

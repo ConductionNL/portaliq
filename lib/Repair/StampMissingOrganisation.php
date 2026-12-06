@@ -229,9 +229,10 @@ class StampMissingOrganisation implements IRepairStep {
 	 * @return list<string>
 	 */
 	private function organisationSchemas(): array {
-		$out = [];
+		$out     = [];
+		$tenancy = new SchemaTenancy();
 		foreach (array_keys(SchemaTenancy::MAP) as $schema) {
-			if (SchemaTenancy::isOrganisationScoped(schema: $schema) === true) {
+			if ($tenancy->declaresOrganisation(schema: $schema) === true) {
 				$out[] = $schema;
 			}
 		}

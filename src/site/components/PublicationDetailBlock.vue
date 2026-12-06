@@ -4,9 +4,22 @@
   -->
 
 <template>
-	<section class="pq-detail" data-testid="publication-detail">
+	<section
+		class="pq-detail"
+		:data-testid="
+			part === 'details' ? 'publication-all-details-block' : 'publication-detail'
+		">
+		<!-- A placement of the "All details" card only (`part: details`):
+		     the card once the publication is read, nothing else. -->
+		<template v-if="part === 'details'">
+			<PublicationAllDetails
+				v-if="publication && details.length > 0"
+				:rows="details"
+				:t="t" />
+		</template>
+
 		<p
-			v-if="loading"
+			v-else-if="loading"
 			class="utrecht-paragraph"
 			role="status"
 			data-testid="publication-detail-loading">
@@ -47,6 +60,25 @@
 					<dd class="pq-detail__value">{{ withdrawn.reason }}</dd>
 				</div>
 			</dl>
+		</div>
+
+		<!-- A link the page marks as sign-in, opened without a session
+		     (opencatalogi publications-for-signed-in-readers REQ-PSR-003):
+		     ask the visitor to log in instead of saying it does not exist. -->
+		<div
+			v-else-if="signInNeeded"
+			class="pq-detail__sign-in"
+			data-testid="publication-sign-in">
+			<h1 class="utrecht-heading-1">{{ t('Log in to read this publication') }}</h1>
+			<p class="utrecht-paragraph">
+				{{ t('This publication is for readers who log in with DigiD or eHerkenning.') }}
+			</p>
+			<a
+				class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--primary-action"
+				:href="signInHref"
+				data-testid="publication-sign-in-link">
+				{{ t('Log in') }}
+			</a>
 		</div>
 
 		<div v-else-if="error" role="alert" data-testid="publication-detail-error">
@@ -391,64 +423,12 @@
 				:t="t"
 				:locale="locale" />
 
-			<!--
-				ALL DETAILS (publication-page-all-details): every stored
-				property below the worded part, with a readable label. The
-				object's own metadata and empty values are left out, and a
-				value shaped like a URL is a link. The worded part above stays
-				free of stored codes.
-			-->
-			<section
-				v-if="details.length > 0"
-				class="pq-detail__all"
-				data-testid="publication-all-details">
-				<h2 id="pq-detail-all-details" class="utrecht-heading-2">
-					{{ t('All details') }}
-				</h2>
-				<table
-					class="utrecht-table pq-detail__all-table"
-					aria-labelledby="pq-detail-all-details">
-					<tbody class="utrecht-table__body">
-						<tr
-							v-for="row in details"
-							:key="row.name"
-							class="utrecht-table__row"
-							:data-property="row.name">
-							<th scope="row" class="utrecht-table__header-cell">
-								{{ row.label }}
-							</th>
-							<td class="utrecht-table__cell">
-								<ul
-									v-if="row.items.length > 1"
-									class="pq-detail__list">
-									<li
-										v-for="(item, index) in row.items"
-										:key="index">
-										<a
-											v-if="item.href"
-											class="utrecht-link"
-											:href="item.href"
-											rel="noopener noreferrer"
-											>{{ item.text }}</a
-										>
-										<span v-else>{{ item.text }}</span>
-									</li>
-								</ul>
-								<template v-else>
-									<a
-										v-if="row.items[0].href"
-										class="utrecht-link"
-										:href="row.items[0].href"
-										rel="noopener noreferrer"
-										>{{ row.items[0].text }}</a
-									>
-									<span v-else>{{ row.items[0].text }}</span>
-								</template>
-							</td>
-						</tr>
-					</tbody>
-				</table>
-			</section>
+			<!-- ALL DETAILS (publication-page-all-details): here unless the page
+			     places them as their own block across the grid (`part`). -->
+			<PublicationAllDetails
+				v-if="part === '' && details.length > 0"
+				:rows="details"
+				:t="t" />
 			<!-- WHAT WAS HELD BACK (publication-error-reports-and-withheld-notices
 			     REQ-PER-005): only while the portal shows withheld notices, and
 			     only what the public read carries. -->
@@ -496,8 +476,11 @@
 
 <script>
 import { defineAsyncComponent } from 'vue'
+import PublicationAllDetails from './PublicationAllDetails.vue'
 import { createTranslator } from '../../shared/i18n/index.js'
-import { runtimeConfig } from '../lib/contentApi.js'
+import { readsEnglish } from '../../shared/readingLanguage.js'
+import { adoptSessionToken } from '../lib/authApi.js'
+import { resolveApiBase, runtimeConfig } from '../lib/contentApi.js'
 import { documentPageRoute } from '../lib/documentRoute.js'
 import { pageLocale } from '../lib/facetLabels.js'
 import {
@@ -512,7 +495,10 @@ import {
 	withdrawalLines,
 	withheldDocumentsOf,
 } from '../lib/publicationDetail.js'
+import { asksToSignIn, readForSignedInReader } from '../lib/signedInPublication.js'
 import { addressOfRoute } from '../lib/siteAddress.js'
+
+import '@utrecht/button-link-css/dist/index.css'
 
 /**
  * Whether the pinned `@conduction/nextcloud-vue` offers a public file preview
@@ -549,6 +535,7 @@ export default {
 	name: 'PublicationDetailBlock',
 
 	components: {
+		PublicationAllDetails,
 		SaveToDossier: defineAsyncComponent(() => import('./SaveToDossier.vue')),
 		PublicationReport: defineAsyncComponent(
 			() => import('./PublicationReport.vue'),
@@ -633,6 +620,46 @@ export default {
 			type: String,
 			default: '',
 		},
+
+		/**
+		 * Which part of the page this placement draws: '' the whole
+		 * publication, `article` all but the "All details" card, `details`
+		 * that card alone, so a page can place it across the full grid below
+		 * the article and its aside (board Publication).
+		 *
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-end-with-an-all-details-table-of-every-stored-property
+		 */
+		part: {
+			type: String,
+			default: '',
+			validator: (value) => ['', 'article', 'details'].includes(value),
+		},
+
+		/**
+		 * Organisation id to name, for the organisation's row of "All
+		 * details". Set by the host from the site's own organisation.
+		 */
+		organisationNames: {
+			type: Object,
+			default: () => ({}),
+		},
+
+		/**
+		 * The page marks this link as one for signed-in readers: a visitor
+		 * without a session who gets "not found" is asked to log in instead.
+		 *
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-a-signed-in-reader-opens-a-publication-for-signed-in-readers-req-psr-003
+		 */
+		signIn: {
+			type: Boolean,
+			default: false,
+		},
+
+		/** Where the login prompt sends the visitor. */
+		signInHref: {
+			type: String,
+			default: '/mijn',
+		},
 	},
 
 	emits: ['navigate', 'subject'],
@@ -645,6 +672,7 @@ export default {
 			loading: true,
 			error: false,
 			withdrawal: null,
+			signInNeeded: false,
 		}
 	},
 
@@ -695,7 +723,7 @@ export default {
 		 */
 		/**
 		 * @return {boolean} Whether the cards variant is drawn.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-publication-page-may-draw-the-boards-cards
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-publication-page-may-draw-the-boards-cards
 		 */
 		cards() {
 			return this.variant === 'cards'
@@ -703,7 +731,7 @@ export default {
 
 		/**
 		 * @return {string} The information category's name, for the pill.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-publication-page-may-draw-the-boards-cards
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-publication-page-may-draw-the-boards-cards
 		 */
 		categoryName() {
 			const row = this.fields.find((field) => field.name === 'wooCategory')
@@ -734,11 +762,17 @@ export default {
 		},
 
 		/**
-		 * @return {Array<object>} The rows of the "All details" table.
-		 * @spec openspec/changes/publication-page-all-details/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-end-with-an-all-details-table-of-every-stored-property
+		 * @return {Array<object>} The rows of the "All details" table, labelled in the reader's language, the organisation and themes by name.
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-end-with-an-all-details-table-of-every-stored-property
 		 */
 		details() {
-			return allDetailRows(this.publication)
+			return allDetailRows(this.publication, {
+				t: this.t,
+				names: {
+					organization: this.organisationNames,
+					themes: this.themeNames,
+				},
+			})
 		},
 
 		/**
@@ -768,7 +802,7 @@ export default {
 		withdrawnWords() {
 			return {
 				withheldHeading:
-					this.locale === 'en'
+					readsEnglish(this.locale)
 						? 'Not made public'
 						: 'Niet openbaar gemaakt',
 			}
@@ -850,6 +884,7 @@ export default {
 			this.loading = true
 			this.error = false
 			this.withdrawal = null
+			this.signInNeeded = false
 
 			try {
 				// THE BY-ID ROUTE, not `?_id=`.
@@ -887,11 +922,25 @@ export default {
 					}
 				}
 
+				let body
 				if (response.ok === false) {
-					throw new Error(`HTTP ${response.status}`)
+					// A sign-in publication answers 404 anonymously; a resident
+					// with a session is read for through portaliq's own route.
+					const token = adoptSessionToken()
+					const trusted = response.status === 404
+						? await readForSignedInReader(this.subjectId, { apiBase: resolveApiBase(), token })
+						: null
+					if (trusted === null) {
+						this.signInNeeded = asksToSignIn(response.status, {
+							signIn: this.signIn,
+							hasSession: token !== '',
+						})
+						throw new Error(`HTTP ${response.status}`)
+					}
+					body = trusted
+				} else {
+					body = await response.json()
 				}
-
-				const body = await response.json()
 				// The by-id route answers with the object itself; a list shape
 				// would mean the route fell through to the collection, which is
 				// exactly the confusion `matchesId` exists to refuse.
@@ -904,7 +953,9 @@ export default {
 					this.publication = null
 				} else {
 					this.publication = candidate
-					this.loadDocuments(url.toString())
+					if (this.part !== 'details') {
+						this.loadDocuments(url.toString())
+					}
 					this.loadThemeNames()
 				}
 			} catch {
@@ -915,7 +966,9 @@ export default {
 			} finally {
 				this.loading = false
 			}
-			this.tellSubject()
+			if (this.part !== 'details') {
+				this.tellSubject()
+			}
 		},
 
 		/**
@@ -1131,32 +1184,6 @@ export default {
 		var(--nldesign-color-text-muted, #65757b)
 	);
 	margin-inline-start: 4px;
-}
-
-/* All details: label column and value column, tokens only. */
-.pq-detail__all {
-	margin-block-start: 24px;
-}
-
-.pq-detail__all-table {
-	inline-size: 100%;
-	border-collapse: collapse;
-}
-
-.pq-detail__all-table th,
-.pq-detail__all-table td {
-	padding-block: 0.5rem;
-	padding-inline-end: 1rem;
-	border-block-end: 1px solid
-		var(--nldesign-color-border, var(--nldesign-color-border-dark, currentcolor));
-	text-align: start;
-	vertical-align: top;
-	overflow-wrap: anywhere;
-}
-
-.pq-detail__all-table th {
-	inline-size: 30%;
-	font-weight: 600;
 }
 
 /* The cards variant (board Publicatie). Tokens only. */

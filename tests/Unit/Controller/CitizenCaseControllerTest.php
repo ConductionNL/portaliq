@@ -89,6 +89,7 @@ use OCA\Portaliq\Contribution\TimelineProviderMethod;
  * @uses   \OCA\Portaliq\Service\DocumentEntryExtras
  * @uses   \OCA\Portaliq\Kernel\Support\UploadedFile
  * @uses   \OCA\Portaliq\Kernel\Support\SessionTrust
+ * @uses   \OCA\Portaliq\Service\CasePageReaders
  *
  * @spec openspec/changes/what-the-citizen-may-write-on-their-own-case/specs/citizen-writes-on-their-own-case/spec.md
  */
@@ -674,7 +675,7 @@ class CitizenCaseControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/competitor-parity-2026-09/tasks.md (17.3)
+	 * @spec openspec/changes/archive/2026-12-02-competitor-parity-2026-09/tasks.md (17.3)
 	 */
 	public function testTheCaseAnswerCarriesTheLayoutAskedAsTheVisitor(): void {
 		$layout = $this->createMock(originalClassName: CasePageLayout::class);
@@ -1236,7 +1237,11 @@ class CitizenCaseControllerTest extends TestCase {
 
 		return new CitizenCaseDocuments(
 			files: $fileReader,
-			published: new PortalCaseDocumentReader(locator: $locator, logger: $this->createMock(LoggerInterface::class), timelineProviderMethod: new TimelineProviderMethod()),
+			published: new PortalCaseDocumentReader(
+				locator: $locator,
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				timelineMethod: new TimelineProviderMethod(),
+			),
 			audit: $audit
 		);
 	}//end documents()

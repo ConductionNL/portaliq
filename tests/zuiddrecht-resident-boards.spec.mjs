@@ -350,6 +350,77 @@ test('a highlight with a tone and the due day in its line; without them, as befo
 	assert.match(plain, /Voor uw aanvraag parkeervergunning</)
 })
 
+test('a highlight row names its own button with buttonLabelField; without it, buttonLabel', async () => {
+	const casePage = {
+		id: 'zaak',
+		record: { collection: 'mijnZaken' },
+		blocks: [{ type: 'tasks', collection: 'vragenAanU', recordField: 'case' }],
+	}
+	const html = await renderComponent(TasksBlock, {
+		collection: {
+			id: 'vragenAanU',
+			fields: ['summary', 'case', 'actionLabel'],
+		},
+		rows: [
+			{
+				id: 'q1',
+				summary: 'Betaal de leges',
+				case: 'c-77',
+				actionLabel: 'Betalen',
+			},
+			{
+				id: 'q2',
+				summary: 'Stuur een kopie van uw ID-bewijs',
+				case: 'c-78',
+				actionLabel: '  ',
+			},
+		],
+		app: 'dossiq',
+		locale: 'nl',
+		today: TODAY,
+		nav: [{ key: 'dossiq:zaak', contribution: { app: 'dossiq' }, page: casePage }],
+		block: {
+			type: 'tasks',
+			collection: 'vragenAanU',
+			display: 'highlight',
+			titleFields: ['summary'],
+			buttonLabel: 'Document toevoegen',
+			buttonLabelField: 'actionLabel',
+		},
+	})
+	assert.match(html, /href="[^"]*\/c-77"[^>]*>\s*Betalen\s*</)
+	assert.match(html, /href="[^"]*\/c-78"[^>]*>\s*Document toevoegen\s*</)
+})
+
+test('a highlight without a page of its own opens its case page with the button', async () => {
+	const casePage = {
+		id: 'zaak',
+		record: { collection: 'mijnZaken' },
+		blocks: [{ type: 'tasks', collection: 'vragenAanU', recordField: 'case' }],
+	}
+	const props = {
+		collection: { id: 'vragenAanU', fields: ['summary', 'case'] },
+		rows: [{ id: 'q1', summary: 'Stuur een kopie van uw ID-bewijs', case: 'c-77' }],
+		app: 'dossiq',
+		locale: 'nl',
+		today: TODAY,
+		block: {
+			type: 'tasks',
+			collection: 'vragenAanU',
+			display: 'highlight',
+			titleFields: ['summary'],
+			buttonLabel: 'Document toevoegen',
+		},
+	}
+	const withCase = await renderComponent(TasksBlock, {
+		...props,
+		nav: [{ key: 'dossiq:zaak', contribution: { app: 'dossiq' }, page: casePage }],
+	})
+	assert.match(withCase, /href="[^"]*\/c-77"[^>]*>\s*Document toevoegen/)
+	const without = await renderComponent(TasksBlock, { ...props, nav: [] })
+	assert.doesNotMatch(without, /Document toevoegen/)
+})
+
 test('an inbox block as a plain list: a title and "vandaag", no badge, no chevron; without it, action rows', async () => {
 	const messages = [
 		{
@@ -396,6 +467,90 @@ test('an inbox block as a plain list: a title and "vandaag", no badge, no chevro
 	})
 	assert.match(rows, /denhaag-action/)
 	assert.doesNotMatch(rows, /pq-inbox-block__plain|mijn-inbox-all/)
+})
+
+test('an inbox block with display recent lists the changes to the records, with "Alles gezien"', async () => {
+	const changes = [
+		{
+			id: 'r1',
+			subject: 'Nieuw document bij zaak 2026-0082',
+			body: '<p>Raadsvoorstel fietspad Lindelaan is toegevoegd</p>\nMeer tekst',
+			receivedAt: '2026-10-02T09:00:00',
+			read: false,
+			recordLink: { app: 'dossiq', collection: 'zaken', id: 'c-82' },
+		},
+		{
+			id: 'r2',
+			subject: 'Status gewijzigd bij zaak 2026-0061',
+			body: 'Parkeervergunning binnenstad staat nu op Wacht op u',
+			receivedAt: '2026-10-01T09:00:00',
+			read: true,
+			recordLink: { app: 'dossiq', collection: 'zaken', id: 'c-61' },
+		},
+		{
+			id: 'm9',
+			subject: 'Een gewoon bericht',
+			receivedAt: '2026-10-02T08:00:00',
+			read: false,
+		},
+	]
+	const html = await renderComponent(InboxBlock, {
+		block: { type: 'inbox', display: 'recent', label: 'Recent' },
+		initialMessages: changes,
+		locale: 'nl',
+		today: TODAY,
+	})
+	assert.equal(
+		(html.match(/mijn-inbox-recent-row/g) || []).length,
+		2,
+		'only messages about a record',
+	)
+	assert.doesNotMatch(html, /Een gewoon bericht/)
+	assert.match(
+		html,
+		/Nieuw document bij zaak 2026-0082<\/a>.{0,120}pq-inbox-block__recent-line[^>]*>Raadsvoorstel fietspad Lindelaan is toegevoegd</,
+	)
+	assert.match(html, /data-testid="mijn-inbox-all-seen"[^>]*>\s*Alles gezien/)
+	assert.doesNotMatch(html, /mijn-inbox-all"/, 'no "Alle berichten" link')
+
+	const seen = await renderComponent(InboxBlock, {
+		block: { type: 'inbox', display: 'recent', label: 'Recent' },
+		initialMessages: changes.map((m) => ({ ...m, read: true })),
+		locale: 'nl',
+		today: TODAY,
+	})
+	assert.doesNotMatch(seen, /mijn-inbox-all-seen/, 'nothing unread, no button')
+
+	const none = await renderComponent(InboxBlock, {
+		block: { type: 'inbox', display: 'recent', label: 'Recent' },
+		initialMessages: [changes[2]],
+		locale: 'nl',
+		today: TODAY,
+	})
+	assert.match(none, /Er is de laatste tijd niets veranderd aan uw zaken\./)
+
+	const marked = []
+	const vm = {
+		entries: [{ unread: true, message: changes[0] }],
+		messages: changes,
+		api: { markMessageRead: async (m) => (marked.push(m.id), { ok: true }) },
+	}
+	await InboxBlock.methods.markAllSeen.call(vm)
+	assert.deepEqual(marked, ['r1'])
+	assert.equal(vm.messages[0].read, true)
+	assert.equal(vm.marking, false)
+
+	// A long first line stays inside its column: the words take a zero basis,
+	// so the mark and the day keep their row (live pass 2 Dec: an unread
+	// change with a long line wrapped the row and put the day under it).
+	const css = readFileSync(
+		new URL('../src/site/components/mijn/InboxBlock.vue', import.meta.url),
+		'utf8',
+	)
+	const words = css.match(/\.pq-inbox-block__recent-words \{([^}]*)\}/)
+	assert.ok(words, 'the recent words have a rule')
+	assert.match(words[1], /flex: 1 1 0;/)
+	assert.match(words[1], /min-inline-size: 0;/)
 })
 
 test('a documents block with upload offers "Document toevoegen" beside its heading; without it, not', async () => {
@@ -861,4 +1016,60 @@ test('with onCase declared, Bezwaar maken and Klacht indienen are in the case sc
 		initialData: { ...data, caseActions: [] },
 	})
 	assert.doesNotMatch(none, /Meer acties voor deze zaak/)
+})
+
+test('"Alle zaken" never opens the case page without a case: a record page without a list leads to Mijn zaken', async () => {
+	// dossiq's mijnZaken page is the page one case opens on (citizenCase and
+	// detail blocks, record.under 'cases'); without a case it is an empty
+	// "Uw zaak" page, as seen live on MijnOverheid (voorbeeld).
+	const recordOnly = {
+		key: 'dossiq:mijnZaken',
+		label: 'Uw zaak',
+		contribution: { app: 'dossiq' },
+		page: {
+			id: 'mijnZaken',
+			record: {
+				collection: 'mijnZaken',
+				titleFields: ['title'],
+				under: 'cases',
+			},
+			blocks: [
+				{ type: 'citizenCase', collection: 'mijnZaken', display: 'outcome' },
+				{ type: 'detail', collection: 'mijnZaken' },
+			],
+		},
+	}
+	const block = {
+		type: 'cases',
+		collection: 'mijnZaken',
+		display: 'compact',
+		showAll: true,
+		label: 'Lopende zaken',
+	}
+	const base = {
+		collection: ZAKEN,
+		rows: [WOO, PARKEREN],
+		app: 'dossiq',
+		locale: 'nl',
+		today: TODAY,
+		initialSteps: {},
+		block,
+	}
+	const withCases = await renderComponent(CasesBlock, {
+		...base,
+		nav: [{ key: 'cases', special: 'cases', label: 'Mijn zaken' }, recordOnly],
+	})
+	assert.match(
+		withCases,
+		/href="\/mijn\/cases"[^>]*data-testid="mijn-cases-all"|data-testid="mijn-cases-all"[^>]*href="\/mijn\/cases"|href="\/mijn\/cases"/,
+	)
+	assert.doesNotMatch(withCases, /href="\/mijn\/dossiq\/mijnZaken"/)
+	// Without Mijn zaken in the menu there is no list to lead to: no link.
+	const withoutCases = await renderComponent(CasesBlock, {
+		...base,
+		nav: [recordOnly],
+	})
+	assert.doesNotMatch(withoutCases, /Alle zaken/)
+	// A case still opens on its own address on the record page.
+	assert.match(withCases, /\/mijn\/dossiq\/mijnZaken\//)
 })

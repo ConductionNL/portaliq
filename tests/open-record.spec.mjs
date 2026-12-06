@@ -17,8 +17,10 @@ import { test } from 'node:test'
 import {
 	consumeOpenTarget,
 	forgetOpenTarget,
+	headLinkEntry,
 	navKeyFor,
 	OPEN_STORAGE_KEY,
+	opensAsRecordPage,
 	parseOpenFragment,
 	recordPageForRow,
 	rowFor,
@@ -283,10 +285,91 @@ test('a list row opens its collection\'s record page when that is another page o
 	assert.equal(recordPageForRow(nav, null, OVERVIEW.page, target), SHARE, 'a page handed in without its entry')
 })
 
+// board zuidwaard/PtQuoteAccept: the quote's record page draws its facts with
+// a detail block on the quote and lists its lines; the detail lists nothing.
+test('a record page that draws its record with a detail block is still the record page', () => {
+	const list = { key: 'pipelinq:quotes', contribution: { app: 'pipelinq' }, page: { id: 'quotes', blocks: [{ type: 'collection', collection: 'myQuotes' }] } }
+	const quote = {
+		key: 'pipelinq:quote',
+		contribution: { app: 'pipelinq' },
+		page: {
+			id: 'quote',
+			menu: false,
+			record: { collection: 'myQuotes' },
+			blocks: [
+				{ type: 'detail', collection: 'myQuotes' },
+				{ type: 'collection', collection: 'myQuoteLines', recordField: 'quote' },
+			],
+		},
+	}
+	assert.equal(opensAsRecordPage(quote, 'myQuotes'), true)
+	assert.equal(recordPageForRow([list, quote], list, null, { app: 'pipelinq', collection: 'myQuotes' }), quote)
+	const listing = { ...quote, page: { ...quote.page, blocks: [{ type: 'collection', collection: 'myQuotes' }] } }
+	assert.equal(opensAsRecordPage(listing, 'myQuotes'), false, 'a list block on the collection still wins')
+})
+
 test('the page opens a chosen row on the other page\'s record route', () => {
 	const source = readFileSync(new URL('../src/site/pages/collections/ContributionPage.vue', import.meta.url), 'utf8')
 	const select = source.slice(source.indexOf('\t\tselect(collection, row) {'))
 	assert.match(select, /recordPageForRow\(/)
 	assert.match(select, /\$emit\(\s*'navigate',\s*`\$\{routeForNav\(elsewhere\)\}\/\$\{encodeURIComponent\(id\)\}`/)
 	assert.ok(select.indexOf('return') < select.indexOf('this.selected = '), 'it navigates instead of marking')
+})
+
+// A block's heading may carry a link to another page (headLink), also one
+// another app contributes: "Facturen" above a project's money.
+test('headLinkEntry finds the page a heading links to, in this or another app', () => {
+	const nav = [
+		{
+			key: 'planninq:clientProject',
+			contribution: { app: 'planninq' },
+			page: { id: 'clientProject', blocks: [] },
+		},
+		{
+			key: 'shillinq:salesInvoices',
+			contribution: { app: 'shillinq' },
+			page: { id: 'salesInvoices', blocks: [] },
+		},
+	]
+	const invoices = { label: 'Facturen', app: 'shillinq', page: 'salesInvoices' }
+	const other = headLinkEntry(nav, { headLink: invoices }, 'planninq')
+	assert.equal(other.label, 'Facturen')
+	assert.equal(other.entry.key, 'shillinq:salesInvoices')
+	const project = { label: 'Mijn project', page: 'clientProject' }
+	const own = headLinkEntry(nav, { headLink: project }, 'planninq')
+	assert.equal(own.entry.key, 'planninq:clientProject')
+})
+
+test('headLinkEntry draws no link without words, or to a page the resident is not offered', () => {
+	const nav = [
+		{
+			key: 'shillinq:salesInvoices',
+			contribution: { app: 'shillinq' },
+			page: { id: 'salesInvoices' },
+		},
+	]
+	const links = [
+		undefined,
+		{ label: ' ', app: 'shillinq', page: 'salesInvoices' },
+		{ label: 'Facturen', app: 'shillinq', page: 'quotes' },
+		{ label: 'Facturen', page: 'salesInvoices' },
+	]
+	for (const headLink of links) {
+		assert.equal(headLinkEntry(nav, { headLink }, 'planninq'), null)
+	}
+})
+
+test('a rows block draws its head link beside the heading and opens it in the site', () => {
+	const rows = readFileSync(
+		new URL('../src/site/components/mijn/DateRows.vue', import.meta.url),
+		'utf8',
+	)
+	assert.match(rows, /data-testid="mijn-date-rows-head-link"/)
+	assert.match(rows, /\$emit\('navigate', this\.headLink\.route\)/)
+	const page = readFileSync(
+		new URL('../src/site/pages/collections/ContributionPage.vue', import.meta.url),
+		'utf8',
+	)
+	assert.match(page, /headLinkEntry\(/)
+	assert.match(page, /props\.onNavigate/)
 })

@@ -15,6 +15,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { loadSfc, renderSfc } from './support/render-sfc.mjs'
+import { hostProps } from './support/widget-grid-props.mjs'
 
 const FORM = 'src/site/components/ContactForm.vue'
 const ACTION = {
@@ -138,10 +139,14 @@ test('the form reads in the page language, and its optional mark is spaced', asy
 	assert.match(label, /Uw vraag<span[^>]*> \(niet verplicht\)<\/span>/)
 })
 
-test('contactForm is a registered block the host feeds portal, session and ways', () => {
+test('contactForm is a registered block the host feeds portal, session and ways', async () => {
 	const grid = readFileSync('src/site/components/WidgetGrid.vue', 'utf8')
 	assert.match(grid, /contactForm: ContactForm/)
-	assert.match(grid, /widgetKey === 'contactForm'\) \{\s*return \{\s*\.\.\.props,\s*portal: this\.portal,\s*signedIn: this\.signedIn === true/)
+	const props = await hostProps('contactForm', { action: 'vraag', portal: 'elders', signedIn: false }, { portal: 'zuid', signedIn: true, signInRoutes: [{ key: 'digid', label: 'DigiD', href: '/inloggen/digid' }] })
+	assert.equal(props.action, 'vraag')
+	assert.equal(props.portal, 'zuid', 'the host names the portal after the authored props')
+	assert.equal(props.signedIn, true)
+	assert.deepEqual(props.ways, [{ id: 'digid', label: 'DigiD', href: '/inloggen/digid' }])
 	const catalogue = readFileSync('src/lib/pageWidgetCatalogue.js', 'utf8')
 	assert.match(catalogue, /contactForm: \['portal', 'signedIn', 'ways', 'apiOverride'\]/)
 })

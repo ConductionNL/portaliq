@@ -154,7 +154,7 @@ class PortalInboxReaderTest extends TestCase {
 	 * A message whose `visibleFromField` lies ahead stays out of the inbox
 	 * until that moment has passed (site-school-blocks).
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-keep-a-row-back-until-its-moment-has-passed
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-keep-a-row-back-until-its-moment-has-passed
 	 */
 	public function testAMessageWaitsForItsVisibleFromMoment(): void {
 		$aggregate = [
@@ -763,6 +763,31 @@ class PortalInboxReaderTest extends TestCase {
 	}//end testOnlyAMessageWithAReplyDeclarationCarriesIt()
 
 	/**
+	 * A message from a collection that names a form action carries its id, so
+	 * the screen draws the app's form inside the message; others carry none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-a-message-carries-its-answer-form/tasks.md#t1
+	 */
+	public function testAMessageCarriesItsFormAction(): void {
+		$row = ['id' => 'b1', 'subject' => 'Kies een tijd', 'sentAt' => '2026-10-02T10:00:00Z'];
+		[$aggregate, $reader] = $this->dossiqInbox([$row], ['formAction' => 'bookTime']);
+
+		$byId = array_column((new PortalInboxReader($reader))->aggregateInbox(self::SUBJECT, $aggregate), null, 'id');
+
+		$this->assertSame('bookTime', $byId['b1']['_source']['formAction']);
+		$this->assertArrayNotHasKey('formFields', $byId['b1']['_source'], 'no subset declared');
+
+		[$subset, $subsetReader] = $this->dossiqInbox([$row], ['formAction' => 'bookTime', 'formFields' => ['slotId']]);
+		$this->assertSame(['slotId'], array_column((new PortalInboxReader($subsetReader))->aggregateInbox(self::SUBJECT, $subset), null, 'id')['b1']['_source']['formFields']);
+		$this->assertArrayNotHasKey('formAction', $byId['own']['_source'], 'portaliq notices carry no form');
+
+		[$plain, $plainReader] = $this->dossiqInbox([$row]);
+		$this->assertArrayNotHasKey('formAction', array_column((new PortalInboxReader($plainReader))->aggregateInbox(self::SUBJECT, $plain), null, 'id')['b1']['_source']);
+	}//end testAMessageCarriesItsFormAction()
+
+	/**
 	 * Files are listed only for a collection that declares `filesDownload`.
 	 *
 	 * @return void
@@ -796,7 +821,7 @@ class PortalInboxReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T03
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T03
 	 */
 	public function testOneMessageCarriesSourceFilesAndReply(): void {
 		$row = ['id' => 'b1', 'subject' => 'Besluit', 'content' => 'Tekst', 'sentAt' => '2026-10-07T09:12:00Z', 'readByRecipientAt' => null];
@@ -830,7 +855,7 @@ class PortalInboxReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T03
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T03
 	 */
 	public function testListAndOneMessageProjectAlike(): void {
 		$row = ['id' => 'b1', 'subject' => 'Besluit', 'content' => 'Tekst', 'sentAt' => '2026-10-02T10:00:00Z', 'readByRecipientAt' => '2026-10-03T08:00:00Z'];

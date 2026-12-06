@@ -62,6 +62,19 @@ class PortalFormBindingResolverTest extends TestCase {
 		$this->assertStringNotContainsString(needle: 'journey-1', haystack: (string)json_encode(value: $keeps));
 	}//end testTheRenderSaysWhetherTheFormKeepsDrafts()
 
+	public function testTheRenderSaysHowAFormInPartsShowsItsProgress(): void {
+		$this->seedForm(audience: 'client', fields: [['name' => 'postcode', 'order' => 1]]);
+		$resolver = $this->resolver();
+
+		$tasks = $resolver->render(binding: $this->binding(extra: ['progress' => 'tasks']));
+		$plain = $resolver->render(binding: $this->binding());
+		$odd   = $resolver->render(binding: $this->binding(extra: ['progress' => 'sidebar']));
+
+		$this->assertSame(expected: 'tasks', actual: $tasks['settings']['progress']);
+		$this->assertSame(expected: 'steps', actual: $plain['settings']['progress']);
+		$this->assertSame(expected: 'steps', actual: $odd['settings']['progress']);
+	}//end testTheRenderSaysHowAFormInPartsShowsItsProgress()
+
 	public function testTheFieldsComeInTheFormsOwnOrder(): void {
 		$this->seedForm(audience: 'client', fields: [
 			['name' => 'toelichting', 'order' => 3],
@@ -183,7 +196,7 @@ class PortalFormBindingResolverTest extends TestCase {
 	 * data-lookups-and-checks-in-forms T03: a field naming a reference list
 	 * gets the list's items as options; an empty or missing list closes it.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t03
 	 */
 	public function testAReferenceListFillsTheFieldsOptionsAndAnEmptyOneClosesIt(): void {
 		$this->seedForm(audience: 'client', fields: [
@@ -623,7 +636,7 @@ class PortalFormBindingResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	public function testAProductVariantFieldIsFilledAndPricedFromTheCatalogue(): void {
 		$this->seedForm(audience: 'client', fields: [['name' => 'soort', 'type' => 'productVariant', 'product' => 'parkeervergunning']]);

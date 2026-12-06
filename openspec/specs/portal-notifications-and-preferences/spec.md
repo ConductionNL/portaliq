@@ -388,3 +388,126 @@ The ontvangstbevestiging written after a portal submission SHALL name the moment
 - **WHEN** a resident submits at 07:41 UTC on 16 October 2026
 - **THEN** the receipt reads "ontvangen op 16 oktober 2026 09:41"
 - **AND** its `receivedAt` is "2026-10-16T07:41:00+00:00"
+
+### Requirement: A notice may name its sender's role, what it is about, and one action
+
+An inbox collection MAY name a sender role field, an about field with an optional link field, and an action field holding a label and a page address. The site MUST show the role under the sender's name, "Over:" with the about value (as a link when given), and on the opened notice one button with the action's label. A button whose address is not a page of the same portal MUST NOT be rendered.
+
+#### Scenario: Petra's question about Tuesday
+- **GIVEN** learniq projects sender role "Praktijkopleider, Bakker Techniek BV", about "Uren week 40" and action `{label: Uren aanpassen, href: /mijn/bpv-uren/2026-09-29}`
+- **WHEN** Milan opens the notice
+- **THEN** he reads the role line, "Over: Uren week 40", and the button "Uren aanpassen" that opens that day
+- @e2e exclude spec-only proposal; component asserted in `node --test`, flow in learniq's `tests/e2e/portal-design/esdoornveen.spec.ts`
+
+#### Scenario: An address outside the portal
+- **GIVEN** an action whose address is `https://example.org/pay`
+- **WHEN** the notice is opened
+- **THEN** no button is shown
+- @e2e exclude guard asserted in `node --test`
+
+### Requirement: The inbox may be filtered by tabs and marked read at once
+
+The inbox page MAY declare tabs: all, unread with its count, and one tab per declared value of a collection field. "Alles als gelezen markeren" MUST mark only the shown messages read, through each collection's own read field.
+
+#### Scenario: Unread (2)
+- **GIVEN** Milan has two unread notices of six
+- **WHEN** he opens Berichten
+- **THEN** the tab reads "Ongelezen (2)" and shows those two
+- @e2e exclude spec-only proposal
+
+### Requirement: A portal may draw a message's sender and record on one line
+
+A portal MAY ask (`inboxFromLine: true`) that each row of its messages page shows who sent the
+message and the record it is about as one line under the message text, '{sender} · bij {record}',
+the record a link to its page when the message carries one; the separate sender line and 'Over:'
+line above the text MUST then not be shown. With only a sender the line MUST be the sender; with
+only a record it MUST read as the 'Over:' line. Without the setting, or with any value other than
+true, the page MUST keep the separate lines.
+
+#### Scenario: board warmtepompacademie/Berichten
+- **GIVEN** the Warmtepompacademie portal sets `inboxFromLine: true`
+- **AND** a notice from 'Rob Maas, administratie' about 'inschrijving I-2026-0412'
+- **WHEN** the employer opens Berichten
+- **THEN** under the notice's text one line reads 'Rob Maas, administratie · bij inschrijving I-2026-0412', the enrolment a link to its page
+- **AND** no 'Over: inschrijving I-2026-0412' line is shown
+- @e2e exclude rendering asserted in `node --test` (tests/site-inbox-fields.spec.mjs); live check recorded in the change's tasks
+
+#### Scenario: a portal without the setting
+- **GIVEN** a portal without `inboxFromLine`
+- **WHEN** a resident opens Berichten
+- **THEN** the sender and the 'Over:' line stay above the text
+- @e2e exclude asserted in `node --test`
+
+### Requirement: An inbox shows a conversation once, with its earlier messages under the opened one
+
+An inbox collection MAY name a `threadField`: the field of a message holding the id of the message
+that opened its conversation. The row MUST carry that value as `thread`; a message without it opens
+its own conversation. The messages page MUST list each conversation once, by its newest message,
+and its tabs MUST count conversations, each tab naming its count ("Alle (6)", "Facturen (1)"). An opened message MUST show "Earlier in this conversation"
+with the other messages of its conversation, newest first, each with its sender, date and text. A
+collection without `threadField` MUST read as before: every message its own row.
+
+#### Scenario: board zuidwaard/PtMessages
+- **GIVEN** pipelinq declares `threadField: parentTicket` on `myMessages`
+- **AND** Wilma's question of 30 November, Kees's answer of 1 December and Kees's message of today form one conversation
+- **WHEN** Wilma opens Berichten
+- **THEN** the list shows that conversation once, by Kees's message of today
+- **AND** the tabs read "Alle (6)", "Nieuw (2)", "Over mijn project (4)" and "Facturen (1)"
+- **AND** opening it shows "Eerder in dit gesprek" with Kees on 1 December and Wilma on 30 November
+- @e2e exclude grouping asserted in `node --test` (tests/inbox-conversations.spec.mjs); live check recorded in pipelinq's client-messages-in-the-customer-portal T05
+
+#### Scenario: a collection without a thread field
+- **GIVEN** an inbox collection without `threadField`
+- **WHEN** a resident opens Berichten
+- **THEN** every message is its own row, and an opened message shows no earlier messages
+- @e2e exclude asserted in `node --test`
+
+### Requirement: News reaches a resident only after they opt in (REQ-NAP-014)
+
+A notice whose rule key is an app's key with `news` as its last part (`<app>.news`,
+`<app>.<part>.news`) SHALL be of the kind `news`. For this kind a missing choice SHALL mean off:
+the notice SHALL be sent on a channel only when the resident stored `true` for it, and the
+account-wide e-mail opt-out SHALL still win. Its e-mail SHALL say only that the organisation has news
+and link to it. The inbox's notification settings SHALL show a News row, unchecked until chosen, only
+when a contribution on the portal declares a news rule; without one the row SHALL NOT be shown.
+There SHALL be no SMS choice while no SMS transport exists.
+
+#### Scenario: News without a choice is not sent
+- **GIVEN** pipelinq declares `pipelinq.news` and Wilma made no news choice
+- **WHEN** pipelinq writes her a portal message with rule key `pipelinq.news`
+- **THEN** no e-mail is sent and no notification row is logged
+- @e2e exclude pinned by PHPUnit NotificationDispatchJobTest::testNewsIsSentOnlyAfterTheResidentOptsIn and NewsNoticeKindTest; live check recorded in the archived change (5 Dec 2026)
+
+#### Scenario: A resident who opted in gets the news e-mail
+- **GIVEN** Wilma switched News on for e-mail
+- **WHEN** pipelinq writes her a portal message with rule key `pipelinq.news`
+- **THEN** she gets an e-mail "Nieuws van Zuidwaard" with a link, and nothing of the message's text
+- @e2e exclude pinned by PHPUnit NotificationDispatchJobTest::testNewsIsSentOnlyAfterTheResidentOptsIn; live check recorded in the archived change (5 Dec 2026)
+
+#### Scenario: No row for news that nobody sends
+- **GIVEN** no contribution on the portal declares a news rule
+- **WHEN** a resident opens the notification settings
+- **THEN** the settings show "Wijzigingen in uw zaken" and "Nieuwe berichten" only
+- @e2e exclude asserted in `node --test` (tests/news-choice.spec.mjs)
+
+### Requirement: A portal may show its messages as a list beside the open message
+
+A portal that sets `inboxSplit` SHALL show its inbox as a list in a column, with tabs for all
+messages, the new (unread) ones and those with an attachment, each tab with its count, and the chosen
+message open beside the list with its sender, title, when it came in, what it is about, its text,
+its attachments and a way to mark it read. Until the resident chooses, the newest unread message
+SHALL be open, else the newest. Choosing an unread message SHALL mark it read. The line under the
+heading MAY carry `{count}` and `{unread}`. A portal without `inboxSplit` MUST keep its inbox as it
+was.
+
+#### Scenario: Fenna opens her Berichten
+- **WHEN** Fenna has six messages, two unread, and the kvk site sets `inboxSplit` with the intro "Je hebt {count} berichten, {unread} zijn nieuw."
+- **THEN** the line reads "Je hebt 6 berichten, 2 zijn nieuw.", the tabs read Alle 6 and Nieuw 2, and "Bevestiging van je inschrijving", the newest unread, is open beside the list
+
+#### Scenario: Fenna chooses another message
+- **WHEN** Fenna chooses "We hebben nog een document nodig voor Marktplein 4"
+- **THEN** that message opens beside the list and is marked read, and the Nieuw count drops by one
+
+#### Scenario: A portal without the split
+- **WHEN** the zuiddrecht site does not set `inboxSplit`
+- **THEN** its inbox shows the cards, the bulk delete and its tabs as before

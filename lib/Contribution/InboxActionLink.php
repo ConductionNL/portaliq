@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/a-message-names-its-record-and-links-its-action/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\Portaliq\Contribution;
  * Keeps an action a label and a path inside this portal, or drops it.
  * Built by InboxMessageFields.
  *
- * @spec openspec/changes/a-message-names-its-record-and-links-its-action/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
  */
 final class InboxActionLink {
 	/**
@@ -42,7 +42,7 @@ final class InboxActionLink {
 	 *
 	 * @return array{label: string, href: string}|null
 	 *
-	 * @spec openspec/changes/a-message-names-its-record-and-links-its-action/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
 	 */
 	public function sameSite(mixed $action): ?array {
 		if (is_array($action) === false || $this->isSameSiteLink(action: $action) === false) {

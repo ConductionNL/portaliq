@@ -49,7 +49,7 @@ const MANIFEST = JSON.parse(read('src/manifest.json'))
 const REGISTRY = read('src/registry.js')
 const WIDGET = read('src/widgets/PortalHomePage.vue')
 const ROUTES = read('appinfo/routes.php')
-const DUTCH = JSON.parse(read('l10n/nl.json')).translations
+const DUTCH = JSON.parse(read('l10n/source/nl.json')).translations
 
 /** The Portal detail page of the admin manifest. */
 const PORTAL_DETAIL = MANIFEST.pages.find((page) => page.id === 'PortalDetail')

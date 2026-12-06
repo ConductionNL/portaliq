@@ -110,4 +110,27 @@ class ActionOptionsNormaliserProvidersTest extends TestCase {
 			$out['optionsProviders']
 		);
 	}//end testACollectionProviderNeedsAllFourKeysAndKeepsAnOptionalDescription()
+
+	/**
+	 * A collection provider keeps a plain `startsField`, the moment a time picker groups by.
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-a-message-carries-its-answer-form/tasks.md#t2
+	 */
+	public function testACollectionProviderKeepsAPlainStartsField(): void {
+		$complete = ['type' => 'collection', 'register' => 'r', 'schema' => 's', 'labelField' => 'slotLabel', 'valueField' => 'id'];
+		$out = $this->normaliser->normaliseOptionsProviders(
+			[
+				'optionsProviders' => [
+					'a' => $complete + ['startsField' => 'startsAt'],
+					'b' => $complete + ['startsField' => 'starts at'],
+					'c' => $complete + ['startsField' => 7],
+				],
+			],
+			['a', 'b', 'c']
+		);
+
+		$this->assertSame('startsAt', $out['optionsProviders']['a']['startsField']);
+		$this->assertArrayNotHasKey('startsField', $out['optionsProviders']['b']);
+		$this->assertArrayNotHasKey('startsField', $out['optionsProviders']['c']);
+	}//end testACollectionProviderKeepsAPlainStartsField()
 }//end class

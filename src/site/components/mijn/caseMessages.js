@@ -8,7 +8,7 @@
 //
 // Imports nothing, so tests/case-messages.spec.mjs reads it as node.
 //
-// @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+// @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
 
 /**
  * The time of a message, or NaN when it has none.
@@ -25,7 +25,7 @@ function timeOf(message) {
  *
  * @param {Array<object>|unknown} messages The messages.
  * @return {Array<object>}
- * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+ * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
  */
 export function newestMessagesFirst(messages) {
 	const list = Array.isArray(messages)
@@ -54,7 +54,7 @@ export function newestMessagesFirst(messages) {
  * @param {object} message A message.
  * @param {(key: string, vars?: object) => string} tr The translator.
  * @return {string}
- * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+ * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
  */
 export function writerOf(message, tr) {
 	if (message?.fromResident === true) {
@@ -71,7 +71,7 @@ export function writerOf(message, tr) {
  * @param {object} block The messages block: `askAction?`, `askLabel?`.
  * @param {(key: string) => string} tr The translator.
  * @return {object|null}
- * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+ * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
  */
 export function askBlockOf(block, tr) {
 	if (!block || typeof block.askAction !== 'string' || !block.askAction) {

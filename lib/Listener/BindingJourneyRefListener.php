@@ -78,6 +78,9 @@ class BindingJourneyRefListener implements IEventListener {
 	 *
 	 * @return void
 	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) -- SchemaWriteGuard calls
+	 * check(event:, entity:) by name; filling the reference needs the entity only.
+	 *
 	 * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 	 */
 	protected function check(ObjectCreatingEvent|ObjectUpdatingEvent $event, object $entity): void {

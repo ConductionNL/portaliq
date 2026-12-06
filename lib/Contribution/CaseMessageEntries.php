@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+ * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\Portaliq\Contribution;
 /**
  * Shapes and orders the messages about one record.
  *
- * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+ * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
  */
 class CaseMessageEntries {
 
@@ -47,7 +47,7 @@ class CaseMessageEntries {
 	 *
 	 * @return array<int, array<string, mixed>> The messages.
 	 *
-	 * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+	 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
 	 */
 	public function entries(array $entries): array {
 		$out = [];

@@ -207,8 +207,8 @@ class AdminOnlyPostureTest extends TestCase {
 	 */
 	public function testTheCheckSeesAWideningAttributeWhenOneIsPresent(): void {
 		$names = [];
-		foreach ((new ReflectionClass(\OCA\Portaliq\Controller\BundledSiteController::class))
-			->getMethod('serve')->getAttributes() as $attribute) {
+		foreach ((new ReflectionClass(\OCA\Portaliq\Controller\RetiredBundleController::class))
+			->getMethod('redirect')->getAttributes() as $attribute) {
 			$parts = explode('\\', $attribute->getName());
 			$names[] = (string)end($parts);
 		}
@@ -216,7 +216,7 @@ class AdminOnlyPostureTest extends TestCase {
 		$this->assertContains(
 			'PublicPage',
 			$names,
-			'BundledSiteController::serve() is #[PublicPage]; if this fails the attribute reflection is broken, '
+			'RetiredBundleController::redirect() is #[PublicPage]; if this fails the attribute reflection is broken, '
 			. 'and every admin-only assertion in this file is vacuous.'
 		);
 	}//end testTheCheckSeesAWideningAttributeWhenOneIsPresent()
@@ -263,8 +263,8 @@ class AdminOnlyPostureTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCensusSeesAnUnguardedMethod(): void {
-		$this->assertTrue($this->widens(class: \OCA\Portaliq\Controller\BundledSiteController::class, method: 'serve'));
-		$this->assertFalse($this->guards(class: \OCA\Portaliq\Controller\BundledSiteController::class, method: 'serve'));
+		$this->assertTrue($this->widens(class: \OCA\Portaliq\Controller\RetiredBundleController::class, method: 'redirect'));
+		$this->assertFalse($this->guards(class: \OCA\Portaliq\Controller\RetiredBundleController::class, method: 'redirect'));
 	}//end testTheCensusSeesAnUnguardedMethod()
 
 

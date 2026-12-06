@@ -13,6 +13,8 @@
  */
 
 /** The kinds a view can be; anything else is read as a table. */
+import { formatTag } from '../../shared/readingLanguage.js'
+
 export const VIEW_KINDS = ['table', 'bar', 'line', 'map']
 
 /** The chart's drawing box, in SVG units. */
@@ -80,7 +82,7 @@ export function cellText(value, locale = 'nl') {
 		return ''
 	}
 	if (typeof value === 'number' && Number.isFinite(value)) {
-		return value.toLocaleString(locale === 'en' ? 'en-GB' : 'nl-NL', {
+		return value.toLocaleString(formatTag(locale), {
 			useGrouping: false,
 			maximumFractionDigits: 6,
 		})

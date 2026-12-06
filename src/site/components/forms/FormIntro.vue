@@ -22,7 +22,12 @@
 				{{ view.lead }}
 			</p>
 		</div>
-		<section class="pq-form-intro__before" :aria-labelledby="beforeId">
+		<!-- "Voordat u begint" only above what to know: a form without blocks
+		     has no empty heading (resident-identity-in-forms T09). -->
+		<section
+			v-if="view.blocks.length > 0"
+			class="pq-form-intro__before"
+			:aria-labelledby="beforeId">
 			<h3 :id="beforeId" class="utrecht-heading-3">
 				{{ words.before }}
 			</h3>
@@ -207,7 +212,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
 		 */
 		words() {
-			return WORDS[pageLocale(this.locale)] || WORDS.nl
+			return WORDS[pageLocale(this.locale)] || WORDS.en
 		},
 
 		/**

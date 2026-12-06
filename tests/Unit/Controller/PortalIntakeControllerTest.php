@@ -306,6 +306,26 @@ class PortalIntakeControllerTest extends TestCase {
 
 	}//end testASessionAtTheFormsLevelIsAccepted()
 
+	/**
+	 * binding-stamps-the-sessions-party: a binding that names `partyField`
+	 * gets the party the session files for; a company signed in with
+	 * eHerkenning files as its company, anyone else as themselves.
+	 *
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-binding-may-name-the-field-that-holds-the-sessions-party
+	 */
+	public function testABindingNamingAPartyFieldGetsTheSessionsParty(): void {
+		$binding = ['portal' => 'gemeente-x', 'route' => 'aanvragen/verhuizing', 'destination' => ['register' => 'dossiq', 'schema' => 'case', 'subjectField' => 'portalSubject', 'partyField' => 'portalParty']];
+		foreach ([
+			'kvk:12345678' => ['subjectRef' => 'eh-1', 'trust' => 'substantial', 'provider' => 'eherkenning', 'kvk' => '12345678'],
+			'subject:bsn:999993653' => ['subjectRef' => 'bsn:999993653', 'trust' => 'substantial', 'provider' => 'digid'],
+		] as $party => $subject) {
+			$controller = $this->controller(render: $this->hostedForm(), binding: $binding, subject: $subject);
+			$controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB']);
+
+			$this->assertSame($party, $this->submit->calls[0]['mapping']['fixed']['portalParty']);
+		}
+	}//end testABindingNamingAPartyFieldGetsTheSessionsParty()
+
 	public function testAPortalRequiringIdentifiedIntakeAcceptsNothingAnonymous(): void {
 		$controller = $this->controller(
 			render: $this->hostedForm(),
@@ -336,7 +356,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * address refuses a submit whose address has no proof, and a proof of
 	 * another address, and records the address that has one.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
 	 */
 	public function testASubmitWithoutTheProofOfAVerifiedAddressIsRefused(): void {
 		$render = $this->hostedForm();
@@ -410,6 +430,7 @@ class PortalIntakeControllerTest extends TestCase {
 		?\OCA\Portaliq\Service\Intake\OnBehalfFilling $onBehalf = null,
 		?\OCA\Portaliq\Service\Intake\PortalCosignFlow $cosign = null,
 		?\OCA\Portaliq\Service\Intake\PortalFormFetch $fetches = null,
+		?\OCA\Portaliq\Service\Intake\CaseCosign $caseCosign = null,
 	): PortalIntakeController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturn('');
@@ -443,7 +464,7 @@ class PortalIntakeControllerTest extends TestCase {
 			'objects' => [],
 		]);
 		$schemas = $this->createMock(PortalSchemaReader::class);
-		$schemas->method('readSchema')->willReturn(['properties' => array_fill_keys(['postcode', 'mail', 'startdatum', 'einddatum', 'soortVergunning', 'statements', 'decisions', 'verifiedEmails', 'fieldMeta', 'portalSubject', 'externalReference', 'filledBy', 'applicant'], ['type' => 'string'])]);
+		$schemas->method('readSchema')->willReturn(['properties' => array_fill_keys(['postcode', 'mail', 'startdatum', 'einddatum', 'soortVergunning', 'statements', 'decisions', 'verifiedEmails', 'fieldMeta', 'portalSubject', 'externalReference', 'filledBy', 'applicant', 'intakeObligations', 'portalParty'], ['type' => 'string'])]);
 		$intake = new DestinationIntake(
 			submitter: new DestinationSubmit($this->submit->container(), $this->createMock(LoggerInterface::class)),
 			mapping: new DestinationMapping(),
@@ -478,7 +499,8 @@ class PortalIntakeControllerTest extends TestCase {
 			availability: $availability,
 			onBehalf: $onBehalf,
 			cosign: $cosign,
-			fetches: $fetches
+			fetches: $fetches,
+			caseCosign: $caseCosign
 		);
 	}//end controller()
 
@@ -515,7 +537,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 */
 	private static function deskSetting(): array {
 		return [
-			'binding' => ['portal' => 'gemeente-x', 'route' => 'aanvragen/verhuizing', 'staffMayFill' => true, 'destination' => ['register' => 'dossiq', 'schema' => 'case', 'subjectField' => 'portalSubject']],
+			'binding' => ['portal' => 'gemeente-x', 'route' => 'aanvragen/verhuizing', 'staffMayFill' => true, 'destination' => ['register' => 'dossiq', 'schema' => 'case', 'subjectField' => 'portalSubject', 'partyField' => 'portalParty']],
 			'site' => ['slug' => 'gemeente-x', 'organisation' => 'gemeente-x', 'authentication' => ['deskGroup' => 'balie']],
 			'subject' => ['subjectRef' => 'balie1', 'trust' => 'low', 'provider' => 'desk'],
 		];
@@ -526,7 +548,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * submission names the resident as applicant and the employee as
 	 * filledBy, without the resident's subject, past the form's DigiD level.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	public function testAnEmployeeSendsTheFormForAResidentAndBothAreRecorded(): void {
 		$desk = self::deskSetting();
@@ -544,15 +566,16 @@ class PortalIntakeControllerTest extends TestCase {
 		$fixed = $this->submit->calls[0]['mapping']['fixed'];
 		$this->assertSame(['uid' => 'balie1', 'displayName' => 'Bart Balie'], $fixed['filledBy']);
 		$this->assertSame(['kind' => 'bsn', 'value' => '999993653'], $fixed['applicant']);
-		// The employee is not the subject of the case.
+		// The employee is not the subject of the case, nor its party.
 		$this->assertArrayNotHasKey('portalSubject', $fixed);
+		$this->assertArrayNotHasKey('portalParty', $fixed);
 	}//end testAnEmployeeSendsTheFormForAResidentAndBothAreRecorded()
 
 	/**
 	 * REQ-RIF-005 "Not in the desk group": a desk session of a user taken out
 	 * of the desk group is refused, on the form and on the submit.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	public function testADeskSessionOutsideTheDeskGroupIsRefused(): void {
 		$desk = self::deskSetting();
@@ -569,7 +592,7 @@ class PortalIntakeControllerTest extends TestCase {
 	/**
 	 * A form that does not allow staff refuses a desk session, even of a user in the desk group.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	public function testAFormThatDoesNotAllowStaffRefusesADeskSession(): void {
 		$desk = self::deskSetting();
@@ -586,7 +609,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * A resident who names an applicant is refused, not quietly treated as staff;
 	 * an employee who names no valid applicant is refused too.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	public function testOnlyAnEmployeeNamesAnApplicantAndOnlyAValidOne(): void {
 		$desk = self::deskSetting();
@@ -609,7 +632,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * their own account; the lookup route prefills from the BRP and writes
 	 * the audit line with the employee and the BSN.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	public function testTheEmployeeLooksTheResidentUpAndTheLookupIsAudited(): void {
 		$desk = self::deskSetting();
@@ -644,13 +667,13 @@ class PortalIntakeControllerTest extends TestCase {
 	/**
 	 * The lookup route answers only a desk session: a resident gets 403 and no lookup happens.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	/**
 	 * The sign-in refusal tells the page what to show beside the choice: the
 	 * Yivi attributes the form asks for and whether staff may fill it in.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-resident-can-sign-in-with-yivi-and-share-only-what-the-form-asks-req-rif-004
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-resident-can-sign-in-with-yivi-and-share-only-what-the-form-asks-req-rif-004
 	 */
 	public function testTheSignInRefusalNamesTheYiviAttributesAndTheStaffMode(): void {
 		$desk = self::deskSetting();
@@ -678,7 +701,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * data-lookups-and-checks-in-forms T01: the address route answers street
 	 * and town, or the same 404 for a miss and for a lookup that is absent.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t01
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t01
 	 */
 	public function testTheAddressRouteAnswersStreetAndTownOrNotFound(): void {
 		$lookup = $this->double(\OCA\Portaliq\Service\Intake\PortalAddressLookup::class, ['find']);
@@ -698,7 +721,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * data-lookups-and-checks-in-forms T04: the family route needs a session,
 	 * and answers 404 when nothing can be offered.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
 	 */
 	public function testTheFamilyRouteNeedsASessionAndOffersOnlyWhatTheBrpBacks(): void {
 		$family = $this->double(class: \OCA\Portaliq\Service\Intake\PortalFamilyMembers::class, methods: ['forSubject', 'homeOf']);
@@ -721,7 +744,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * address, anything the framework casts to false asks for all of them;
 	 * a BRP that cannot answer is 404.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
 	 */
 	public function testTheFamilyRouteReadsSameAddressOnlyAsABoundBool(): void {
 		$family = $this->double(class: \OCA\Portaliq\Service\Intake\PortalFamilyMembers::class, methods: ['forSubject', 'allForSubject', 'homeOf']);
@@ -752,7 +775,7 @@ class PortalIntakeControllerTest extends TestCase {
 	/**
 	 * A forged family reference stops the submission before anything is recorded.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
 	 */
 	public function testAForgedFamilyReferenceStopsTheSubmit(): void {
 		$family = $this->double(\OCA\Portaliq\Service\Intake\PortalFamilyMembers::class, ['forged']);
@@ -978,7 +1001,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
 	 */
 	public function testTheFormTheBrowserGetsNamesNoFetchSource(): void {
 		$render     = [
@@ -1377,7 +1400,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * reference and the waiting line; a missing co-signer address is the
 	 * field's error and a store that records nothing is a 503.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function testACoSignedFormIsHeldInsteadOfDelivered(): void {
 		$render = $this->hostedForm();
@@ -1418,7 +1441,7 @@ class PortalIntakeControllerTest extends TestCase {
 	/**
 	 * A held submission without a co-signer address, or one nothing recorded, is refused and not delivered.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function testAHoldThatFailsIsRefusedAndNotDelivered(): void {
 		$flow = $this->createMock(\OCA\Portaliq\Service\Intake\PortalCosignFlow::class);
@@ -1437,7 +1460,7 @@ class PortalIntakeControllerTest extends TestCase {
 	/**
 	 * A form that needs no co-signer is delivered as before.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function testAFormWithoutCoSigningIsDelivered(): void {
 		$flow = $this->createMock(\OCA\Portaliq\Service\Intake\PortalCosignFlow::class);
@@ -1449,4 +1472,51 @@ class PortalIntakeControllerTest extends TestCase {
 		$this->assertSame(['2026-0042', 'registered'], [$data['reference'], $data['state']]);
 		$this->assertCount(1, $this->submit->calls);
 	}//end testAFormWithoutCoSigningIsDelivered()
+	/**
+	 * cosign-waits-on-the-case: where the destination keeps the co-signer, the
+	 * case is created at once with the entry it waits on, the co-signer is
+	 * invited to that case, and the submitter reads the reference and the
+	 * waiting line; nothing is held in the portal.
+	 *
+	 * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+	 */
+	public function testACoSignedFormCreatesTheCaseThatWaitsOnTheCoSigner(): void {
+		$render             = $this->hostedForm();
+		$render['fields'][] = ['name' => 'partner', 'type' => 'email', 'cosigner' => true];
+		$flow               = $this->createMock(\OCA\Portaliq\Service\Intake\PortalCosignFlow::class);
+		$flow->method('required')->willReturn(true);
+		$flow->expects($this->never())->method('holdAtSubmit');
+		$entry   = ['kind' => 'cosign', 'holderName' => 'Henk', 'holderEmail' => 'henk@example.nl', 'dueAt' => '2026-10-22', 'state' => 'awaiting', 'claimDigest' => str_repeat('a', 64)];
+		$waiting = ['entry' => $entry, 'code' => '7RQ-K3M', 'invitee' => ['email' => 'henk@example.nl', 'field' => 'partner', 'name' => 'Henk'], 'server' => ['intakeObligations' => [$entry]]];
+		$cases   = $this->createMock(\OCA\Portaliq\Service\Intake\CaseCosign::class);
+		$cases->expects($this->once())->method('prepare')->willReturn($waiting);
+		$cases->expects($this->once())->method('invited')
+			->with($this->anything(), $this->anything(), $waiting, $this->callback(static fn (array $submitted): bool => ($submitted['answer']['id'] ?? '') === 'u-1'))
+			->willReturn([['postcode' => '1234 AB'], ['state' => 'awaiting-cosign', 'cosign' => ['state' => 'awaiting', 'name' => 'Henk', 'deadline' => '2026-10-22']]]);
+		$controller = $this->controller(render: $render, subject: ['subjectRef' => 'bsn-sanne', 'trust' => 'substantial'], cosign: $flow, caseCosign: $cases);
+
+		$data = $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB', 'partner' => 'henk@example.nl'])->getData();
+
+		$this->assertSame(['2026-0042', 'awaiting-cosign'], [$data['reference'], $data['state']]);
+		$this->assertSame(['state' => 'awaiting', 'name' => 'Henk', 'deadline' => '2026-10-22'], $data['cosign']);
+		$this->assertCount(1, $this->submit->calls);
+		$this->assertSame([$entry], $this->submit->calls[0]['mapping']['fixed']['intakeObligations']);
+	}//end testACoSignedFormCreatesTheCaseThatWaitsOnTheCoSigner()
+
+	/**
+	 * A destination that does not keep the co-signer leaves the portal hold in place.
+	 *
+	 * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+	 */
+	public function testADestinationWithoutTheFieldKeepsThePortalHold(): void {
+		$flow = $this->createMock(\OCA\Portaliq\Service\Intake\PortalCosignFlow::class);
+		$flow->method('required')->willReturn(true);
+		$flow->expects($this->once())->method('holdAtSubmit')->willReturn(['ok' => false]);
+		$cases = $this->createMock(\OCA\Portaliq\Service\Intake\CaseCosign::class);
+		$cases->method('prepare')->willReturn(null);
+		$controller         = $this->controller(render: $this->hostedForm(), cosign: $flow, caseCosign: $cases);
+		$this->forbidSubmit = true;
+
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB'])->getStatus());
+	}//end testADestinationWithoutTheFieldKeepsThePortalHold()
 }//end class

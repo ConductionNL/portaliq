@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
  * content API projects the portal's header shape, register destination and
  * footer onto named keys, and drops what a visitor cannot follow.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
  * @spec openspec/changes/site-chrome-follows-the-design/specs/site-chrome/spec.md
  */
 class PortalShellTest extends TestCase {
@@ -50,6 +50,42 @@ class PortalShellTest extends TestCase {
 		$this->assertTrue($projected['headerSearch']['enabled']);
 		$this->assertSame('Mijn Wilgenboom', $projected['accountLabel']);
 		$this->assertSame('', (new PortalShell())->project(portal: [])['accountLabel']);
+		// The line under the greeting (greeting-line-names-the-account).
+		$this->assertSame('Je bent ingelogd voor {organisationName}.', (new PortalShell())->project(portal: ['greetingLine' => ' Je bent ingelogd voor {organisationName}. '])['greetingLine']);
+		$this->assertSame('', (new PortalShell())->project(portal: ['greetingLine' => ['x']])['greetingLine']);
+		// That line per language (greeting-line-in-the-page-language): language tags only, empty left out.
+		$this->assertSame(
+			['en' => 'You are logged in for {organisationName}.', 'en-GB' => 'Signed in for {organisationName}.'],
+			(new PortalShell())->project(portal: ['greetingLines' => [
+				'en'    => ' You are logged in for {organisationName}. ',
+				'en-GB' => 'Signed in for {organisationName}.',
+				'fr'    => '',
+				'not a tag' => 'x',
+				'de'    => ['x'],
+			]])['greetingLines']
+		);
+		$this->assertSame([], (new PortalShell())->project(portal: ['greetingLines' => 'x'])['greetingLines']);
+		// The buttons beside the greeting (greeting-actions-from-the-portal): well formed, at most two.
+		$this->assertSame([], (new PortalShell())->project(portal: [])['greetingActions']);
+		$this->assertSame([], (new PortalShell())->project(portal: ['greetingActions' => 'x'])['greetingActions']);
+		$this->assertSame(
+			[
+				['label' => 'Iets aanvragen of melden', 'route' => '/woo-verzoek-indienen', 'labels' => ['en' => 'Request or report something']],
+				['label' => 'Uw gegevens bekijken', 'route' => '/mijn/details'],
+			],
+			(new PortalShell())->project(
+				portal: [
+					'greetingActions' => [
+						['label' => ' Iets aanvragen of melden ', 'route' => '/woo-verzoek-indienen', 'labels' => ['en' => 'Request or report something', 'x y' => 'no', 'de' => ['no']]],
+						['label' => 'Elders', 'route' => 'https://example.com/'],
+						['label' => 'Dubbel', 'route' => '//example.com/'],
+						['label' => '', 'route' => '/mijn'],
+						['label' => 'Uw gegevens bekijken', 'route' => '/mijn/details', 'labels' => 'x'],
+						['label' => 'Derde', 'route' => '/contact'],
+					],
+				]
+			)['greetingActions']
+		);
 		// The card label of the resident menu (resident-menu-badges-and-cards).
 		$this->assertSame(['cardLabel' => 'U regelt het voor'], (new PortalShell())->project(portal: ['residentMenu' => ['cardLabel' => ' U regelt het voor ', 'secret' => 'x']])['residentMenu']);
 		$this->assertSame([], (new PortalShell())->project(portal: ['residentMenu' => 'x'])['residentMenu']);
@@ -191,6 +227,152 @@ class PortalShellTest extends TestCase {
 	}//end testAnUnknownOrMissingHeaderVariantIsDouble()
 
 	/**
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-mijn-lindenmark-offers-french-and-german-req-sfg-004
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownOrMissingLanguageSwitchShowsTheNames(): void {
+		$shell = new PortalShell();
+
+		$this->assertSame(expected: 'names', actual: $shell->languageSwitch(portal: []));
+		$this->assertSame(expected: 'names', actual: $shell->languageSwitch(portal: ['languageSwitch' => 'flags']));
+		$this->assertSame(expected: 'names', actual: $shell->languageSwitch(portal: ['languageSwitch' => ['codes']]));
+		$this->assertSame(expected: 'codes', actual: $shell->languageSwitch(portal: ['languageSwitch' => 'codes']));
+		$this->assertSame(expected: 'codes', actual: $shell->project(portal: ['languageSwitch' => 'codes'])['languageSwitch']);
+	}//end testAnUnknownOrMissingLanguageSwitchShowsTheNames()
+
+	/**
+	 * A portal switches the messages page's filter chips on only with a real true.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-inbox-may-be-filtered-by-tabs-and-marked-read-at-once
+	 *
+	 * @return void
+	 */
+	public function testTheInboxTabsAreOnOnlyWhenThePortalSaysTrue(): void {
+		$shell = new PortalShell();
+
+		$this->assertFalse(condition: $shell->project(portal: [])['inboxTabs']);
+		$this->assertFalse(condition: $shell->project(portal: ['inboxTabs' => 'yes'])['inboxTabs']);
+		$this->assertTrue(condition: $shell->project(portal: ['inboxTabs' => true])['inboxTabs']);
+	}//end testTheInboxTabsAreOnOnlyWhenThePortalSaysTrue()
+
+	/**
+	 * A portal draws sender and record on one line only with a real true.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-draw-a-messages-sender-and-record-on-one-line
+	 *
+	 * @return void
+	 */
+	public function testTheInboxFromLineIsOnOnlyWhenThePortalSaysTrue(): void {
+		$shell = new PortalShell();
+
+		$this->assertFalse(condition: $shell->project(portal: [])['inboxFromLine']);
+		$this->assertFalse(condition: $shell->project(portal: ['inboxFromLine' => 1])['inboxFromLine']);
+		$this->assertTrue(condition: $shell->project(portal: ['inboxFromLine' => true])['inboxFromLine']);
+		$this->assertNull(actual: $shell->project(portal: [])['inboxSplit']);
+		$split = $shell->project(portal: ['inboxSplit' => ['intro' => ' Je hebt {count} berichten. ', 'intros' => ['en' => 'You have {count} messages.', 'x y' => 'no'], 'senderMark' => 'KVK-ORGANISATIE', 'listNote' => 7]])['inboxSplit'];
+		$this->assertSame(expected: 'Je hebt {count} berichten.', actual: $split['intro']);
+		$this->assertSame(expected: ['en' => 'You have {count} messages.'], actual: $split['intros']);
+		$this->assertSame(expected: 'KVK-ORGA', actual: $split['senderMark']);
+		$this->assertSame(expected: '7', actual: $split['listNote']);
+		$this->assertSame(expected: '', actual: $split['detailNote']);
+		$this->assertNull(actual: $shell->project(portal: [])['detailsRecord']);
+		$this->assertNull(actual: $shell->project(portal: ['detailsRecord' => ['a', 'b']])['detailsRecord']);
+		$record = $shell->project(portal: ['detailsRecord' => ['title' => ' {tradeName} ', 'organisation' => true, 'main' => [['title' => 'Onderneming', 'rows' => [['label' => 'KVK-nummer', 'value' => '{kvkNumber}']], 'labelWidth' => 220, 'odd' => 1.5]]]])['detailsRecord'];
+		$this->assertSame(expected: '{tradeName}', actual: $record['title']);
+		$this->assertTrue(condition: $record['organisation']);
+		$this->assertSame(expected: ['title' => 'Onderneming', 'rows' => [['label' => 'KVK-nummer', 'value' => '{kvkNumber}']], 'labelWidth' => 220], actual: $record['main'][0]);
+	}//end testTheInboxFromLineIsOnOnlyWhenThePortalSaysTrue()
+
+	/**
+	 * The own area keeps its trail unless the portal says false.
+	 *
+	 * @spec openspec/changes/own-area-without-trail/specs/site-navigation/spec.md#requirement-a-portal-may-show-its-own-area-without-a-breadcrumb
+	 *
+	 * @return void
+	 */
+	public function testTheOwnAreaKeepsItsTrailUnlessThePortalSaysFalse(): void {
+		$shell = new PortalShell();
+
+		$this->assertTrue(condition: $shell->project(portal: [])['ownAreaBreadcrumb']);
+		$this->assertTrue(condition: $shell->project(portal: ['ownAreaBreadcrumb' => 0])['ownAreaBreadcrumb']);
+		$this->assertFalse(condition: $shell->project(portal: ['ownAreaBreadcrumb' => false])['ownAreaBreadcrumb']);
+		// The greeting's wording reaches the site (greeting-punctuation-and-date-case).
+		$this->assertTrue(condition: $shell->project(portal: [])['greetingComma']);
+		$this->assertTrue(condition: $shell->project(portal: [])['greetingDateCapitalised']);
+		$this->assertFalse(condition: $shell->project(portal: ['greetingComma' => false])['greetingComma']);
+		$this->assertFalse(condition: $shell->project(portal: ['greetingDateCapitalised' => false])['greetingDateCapitalised']);
+	}//end testTheOwnAreaKeepsItsTrailUnlessThePortalSaysFalse()
+
+	/**
+	 * The greeting line's bold values and the organisation button reach the site, cleaned.
+	 *
+	 * @spec openspec/changes/greeting-intro-and-organisation-chooser/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-name-the-organisation-under-the-greeting
+	 *
+	 * @return void
+	 */
+	public function testTheGreetingCarriesItsBoldValuesAndOrganisationButton(): void {
+		$shell = new PortalShell();
+		$empty = $shell->project(portal: []);
+
+		$this->assertSame(expected: [], actual: $empty['greetingLineStrong']);
+		$this->assertNull(actual: $empty['greetingOrganisation']);
+
+		$out = $shell->project(portal: [
+			'greetingLineStrong'   => ['organisationName', 'organisationName', 'not a name', 7],
+			'greetingOrganisation' => [
+				'label'  => 'Organisatie: {organisationName}, eigenaar',
+				'labels' => ['en' => 'Organisation: {organisationName}, owner'],
+				'route'  => '/mijn/details',
+			],
+		]);
+		$this->assertSame(expected: ['organisationName'], actual: $out['greetingLineStrong']);
+		$this->assertSame(
+			expected: [
+				'label'  => 'Organisatie: {organisationName}, eigenaar',
+				'route'  => '/mijn/details',
+				'labels' => ['en' => 'Organisation: {organisationName}, owner'],
+			],
+			actual: $out['greetingOrganisation']
+		);
+		$this->assertNull(actual: $shell->project(portal: ['greetingOrganisation' => ['label' => 'X', 'route' => 'https://example.org']])['greetingOrganisation']);
+	}//end testTheGreetingCarriesItsBoldValuesAndOrganisationButton()
+
+	/**
+	 * The sentence under My details is trimmed text, per language only with a language code.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-sentence-under-my-details
+	 *
+	 * @return void
+	 */
+	public function testTheDetailsIntroIsTextPerLanguage(): void {
+		$shell = new PortalShell();
+		$out   = $shell->project(portal: ['detailsIntro' => '  Zo kennen wij je. ', 'detailsIntros' => ['en' => 'This is how we know you.', 'x y' => 'no', 'de' => ['x']]]);
+
+		$this->assertSame(expected: 'Zo kennen wij je.', actual: $out['detailsIntro']);
+		$this->assertSame(expected: ['en' => 'This is how we know you.'], actual: $out['detailsIntros']);
+		$this->assertSame(expected: '', actual: $shell->project(portal: [])['detailsIntro']);
+	}//end testTheDetailsIntroIsTextPerLanguage()
+
+	/**
+	 * The kinds My details sums up are known kinds only, each once, in the portal's order.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-sum-up-the-residents-notice-choices-on-my-details
+	 *
+	 * @return void
+	 */
+	public function testTheDetailsNoticesAreKnownKindsOnce(): void {
+		$shell = new PortalShell();
+
+		$out   = $shell->project(portal: ['detailsNotices' => ['message.created', 'sms', 'news', 'message.created', 3]]);
+
+		$this->assertSame(expected: ['message.created', 'news'], actual: $out['detailsNotices']);
+		$this->assertSame(expected: [], actual: $shell->project(portal: ['detailsNotices' => ['a' => 'news']])['detailsNotices']);
+		$this->assertSame(expected: [], actual: $shell->project(portal: ['detailsNotices' => 'news'])['detailsNotices']);
+		$this->assertSame(expected: [], actual: $shell->project(portal: [])['detailsNotices']);
+	}//end testTheDetailsNoticesAreKnownKindsOnce()
+
+	/**
 	 * @spec openspec/changes/archive/2026-11-29-site-breadcrumb-follows-the-school-boards/specs/site-look/spec.md#requirement-a-portal-chooses-the-words-of-the-last-crumb
 	 */
 	public function testTheBreadcrumbWordsAreThePortalsChoiceElseTheMenus(): void {
@@ -251,6 +433,26 @@ class PortalShellTest extends TestCase {
 		);
 	}//end testAPortalWithoutAFooterServesTheEmptyShape()
 
+	/**
+	 * A light footer without its brand column is served as authored; any other value is not served.
+	 *
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-stand-its-footer-on-a-light-ground-with-only-its-menu-columns
+	 */
+	public function testAFooterServesItsLightGroundAndAHiddenBrandColumn(): void {
+		$footer = (new PortalShell())->footer(portal: ['footer' => ['ground' => 'light', 'brandColumn' => false, 'translations' => ['en' => ['colophon' => 'Example.']]]]);
+		$this->assertSame(expected: 'light', actual: $footer['ground']);
+		$this->assertFalse(condition: $footer['brandColumn']);
+		$this->assertArrayNotHasKey(key: 'ground', array: $footer['translations']['en']);
+
+		$plain = (new PortalShell())->footer(portal: ['footer' => ['ground' => 'brand', 'brandColumn' => true]]);
+		$this->assertArrayNotHasKey(key: 'ground', array: $plain);
+		$this->assertArrayNotHasKey(key: 'brandColumn', array: $plain);
+
+		$odd = (new PortalShell())->footer(portal: ['footer' => ['ground' => 'purple', 'brandColumn' => 'no']]);
+		$this->assertArrayNotHasKey(key: 'ground', array: $odd);
+		$this->assertArrayNotHasKey(key: 'brandColumn', array: $odd);
+	}//end testAFooterServesItsLightGroundAndAHiddenBrandColumn()
+
 	public function testThePortalsRegionsKeepAPresentEmptyKeyAndDropStyling(): void {
 		$regions = (new PortalShell())->regions(portal: ['regions' => [
 			'footer'  => [],
@@ -264,4 +466,53 @@ class PortalShellTest extends TestCase {
 		$this->assertSame('hero', $regions['hero'][0]['slot']);
 		$this->assertSame([], (new PortalShell())->regions(portal: ['regions' => 'broken']));
 	}//end testThePortalsRegionsKeepAPresentEmptyKeyAndDropStyling()
+
+
+	/**
+	 * A footer translation is written over the site's own footer and projected the same way.
+	 *
+	 * @return void
+	 */
+	public function testAFooterTranslationIsWrittenOverTheSitesOwn(): void {
+		$footer = (new PortalShell())->footer(
+			portal: [
+				'footer' => [
+					'description'  => 'Heeft u een vraag?',
+					'colophon'     => 'Een voorbeeldgemeente.',
+					'cta'          => ['label' => 'Contact', 'href' => '/contact'],
+					'translations' => [
+						'en'    => [
+							'description' => 'Do you have a question?',
+							'cta'         => ['label' => 'Contact and opening hours', 'href' => 'javascript:x'],
+						],
+						'en-GB' => ['colophon' => 'An example municipality.'],
+						'eng'   => ['colophon' => 'x'],
+						'de'    => 'x',
+					],
+				],
+			]
+		);
+
+		$this->assertSame(expected: ['en', 'en-GB'], actual: array_keys(array: $footer['translations']));
+		$this->assertSame(expected: 'Do you have a question?', actual: $footer['translations']['en']['description']);
+		$this->assertSame(expected: 'Een voorbeeldgemeente.', actual: $footer['translations']['en']['colophon']);
+		$this->assertNull(actual: $footer['translations']['en']['cta']);
+		$this->assertSame(expected: ['label' => 'Contact', 'href' => '/contact'], actual: $footer['cta']);
+		$this->assertSame(expected: 'An example municipality.', actual: $footer['translations']['en-GB']['colophon']);
+		$this->assertArrayNotHasKey(key: 'translations', array: (new PortalShell())->footer(portal: ['footer' => ['translations' => []]]));
+	}//end testAFooterTranslationIsWrittenOverTheSitesOwn()
+
+
+	/**
+	 * A translated button label keeps the site's address.
+	 *
+	 * @return void
+	 */
+	public function testATranslatedFooterButtonKeepsTheSitesAddress(): void {
+		$footer = (new PortalShell())->footer(
+			portal: ['footer' => ['cta' => ['label' => 'Contact', 'href' => '/contact'], 'translations' => ['en' => ['cta' => ['label' => 'Contact us']]]]]
+		);
+
+		$this->assertSame(expected: ['label' => 'Contact us', 'href' => '/contact'], actual: $footer['translations']['en']['cta']);
+	}//end testATranslatedFooterButtonKeepsTheSitesAddress()
 }//end class

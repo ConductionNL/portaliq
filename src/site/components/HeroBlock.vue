@@ -13,11 +13,46 @@
 	<CnSiteSection
 		variant="hero"
 		:backgroundImage="backgroundImage"
-		:class="{ 'pq-hero--plain': plain, 'pq-hero--aside': hasAside }">
+		:class="{
+			'pq-hero--plain': plain,
+			'pq-hero--aside': hasAside,
+			'pq-hero--center': centred,
+		}">
 		<!-- THE MAIN COLUMN (hero-aside). Without an aside it lays out as no
 		     box at all (`display: contents`), so the band reads as before;
 		     with one it is the column beside it. -->
 		<div class="pq-hero__main">
+			<!-- A NOTICE ABOVE THE HEADING (board rijkshuisstijl/PtStart): a
+			     boxed line of news on the band, lead in bold, one link. -->
+			<div
+				v-if="shownNotice"
+				class="pq-hero__notice"
+				role="note"
+				data-testid="hero-notice">
+				<svg
+					class="pq-hero__notice-icon"
+					viewBox="0 0 24 24"
+					aria-hidden="true"
+					focusable="false">
+					<path
+						d="M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z"
+						fill="currentColor" />
+				</svg>
+				<p class="pq-hero__notice-text">
+					<strong v-if="shownNotice.lead" class="pq-hero__notice-lead">{{
+						shownNotice.lead
+					}}</strong>
+					<span v-if="shownNotice.text">{{ shownNotice.text }}</span>
+					<a
+						v-if="shownNotice.linkLabel"
+						class="utrecht-link pq-hero__notice-link"
+						:href="addressFor(shownNotice.linkHref)"
+						@click="onAction($event, shownNotice.linkHref)"
+						>{{ shownNotice.linkLabel }}</a
+					>
+				</p>
+			</div>
+
 			<!-- A label for the heading, not a heading: one outline entry per hero. -->
 			<p v-if="eyebrow" class="pq-hero__eyebrow" data-testid="hero-eyebrow">
 				{{ eyebrow }}
@@ -33,6 +68,21 @@
 			<p v-if="subtitle" :class="subtitleClass">
 				{{ subtitle }}
 			</p>
+
+			<!-- THE BLOCKS UNDER THE LEAD (board rijkshuisstijl/PtStart): the
+			     sign-in, a line, links, a button, stacked in the authored order.
+			     The host gave each the props it gives the same block on a page. -->
+			<div
+				v-if="innerBlocks.length"
+				class="pq-hero__blocks"
+				data-testid="hero-blocks">
+				<component
+					:is="block.component"
+					v-for="(block, index) in innerBlocks"
+					:key="`${index}-${block.widgetKey}`"
+					v-bind="block.props"
+					@navigate="$emit('navigate', $event)" />
+			</div>
 
 			<!-- The plain variant (Zuiddrecht board Home) draws the form on the
 		     band itself, input and button joined, without the card. -->
@@ -133,7 +183,12 @@ import {
 	CnSiteSection,
 } from '@conduction/nextcloud-vue/public'
 import { defineAsyncComponent } from 'vue'
-import { heroActions, heroPopularLinks } from '../lib/blockProps.js'
+import {
+	heroActions,
+	heroInnerBlocks,
+	heroNotice,
+	heroPopularLinks,
+} from '../lib/blockProps.js'
 import { runtimeConfig } from '../lib/contentApi.js'
 import { linkAddress } from '../lib/shellData.js'
 import { addressOfRoute } from '../lib/siteAddress.js'
@@ -141,15 +196,16 @@ import { loaders } from '../widgets/loaders.js'
 
 /**
  * The blocks a hero may hold beside its text (hero-aside): lists that fit a
- * card, never another band.
+ * card, never another band, and the sign-in card beside the search (board
+ * frankendesk/PtStart).
  */
-const ASIDE_WIDGETS = ['nlEventList', 'nlLinkList', 'nlNewsList']
+export const ASIDE_WIDGETS = ['nlEventList', 'nlLinkList', 'nlNewsList', 'nlSignIn']
 
 /**
  * The hero band (`hero`), registered over the library's `CnSiteHero` under
  * the same key, so `siteBlockIsBand('hero')` still answers true.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
  */
 export default {
 	name: 'HeroBlock',
@@ -208,11 +264,51 @@ export default {
 		asideImage: { type: Object, default: null },
 		/** The portal, handed in by the host, for the block beside the text. */
 		portal: { type: String, default: '' },
+		/** `center` stands the text, the notice and the blocks in one centred column. */
+		align: { type: String, default: '' },
+		/** `{lead, text, linkLabel, linkHref}`: a boxed notice above the heading. */
+		notice: { type: Object, default: null },
+		/**
+		 * `{widgetKey, props}` blocks under the lead: nlSignIn, nlParagraph,
+		 * nlLinkList or nlButtonLink, with the host's props already in.
+		 */
+		blocks: { type: Array, default: () => [] },
 	},
 
 	emits: ['search', 'navigate'],
 
 	computed: {
+		/**
+		 * @return {boolean} Whether the band stands in one centred column.
+		 * @spec openspec/specs/site-look/spec.md#requirement-a-hero-may-stand-centred-with-a-notice-and-the-sign-in
+		 */
+		centred() {
+			return this.align === 'center'
+		},
+
+		/**
+		 * @return {object|null} The notice above the heading, or null.
+		 * @spec openspec/specs/site-look/spec.md#requirement-a-hero-may-stand-centred-with-a-notice-and-the-sign-in
+		 */
+		shownNotice() {
+			return heroNotice(this.notice)
+		},
+
+		/**
+		 * The blocks under the lead, each loaded on demand.
+		 *
+		 * @return {Array<{widgetKey: string, component: object, props: object}>} The blocks.
+		 * @spec openspec/specs/site-look/spec.md#requirement-a-hero-may-stand-centred-with-a-notice-and-the-sign-in
+		 */
+		innerBlocks() {
+			return heroInnerBlocks(this.blocks)
+				.filter((block) => typeof loaders[block.widgetKey] === 'function')
+				.map((block) => ({
+					...block,
+					component: defineAsyncComponent(loaders[block.widgetKey]),
+				}))
+		},
+
 		/**
 		 * The block beside the text, loaded on demand, or null.
 		 *
@@ -281,7 +377,7 @@ export default {
 		 *
 		 * @return {Array} `{label, href}` entries.
 		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
 		 */
 		shownActions() {
 			return heroActions(this.actions)
@@ -289,7 +385,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the band draws the plain variant.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-hero-may-draw-its-search-plain-with-popular-links
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-hero-may-draw-its-search-plain-with-popular-links
 		 */
 		plain() {
 			return this.variant === 'plain'
@@ -299,7 +395,7 @@ export default {
 		 * The popular links that render: labelled, in-site or on the web, six at most.
 		 *
 		 * @return {Array<{label: string, href: string}>} The links.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-hero-may-draw-its-search-plain-with-popular-links
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-hero-may-draw-its-search-plain-with-popular-links
 		 */
 		popular() {
 			return heroPopularLinks(this.popularLinks)
@@ -315,7 +411,7 @@ export default {
 		 *
 		 * @return {boolean} True when visible.
 		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
 		 * @spec openspec/specs/site-look/spec.md#requirement-a-hero-must-show-its-heading-lead-and-search-box-together
 		 */
 		showHeading() {
@@ -359,7 +455,7 @@ export default {
 		/**
 		 * @return {Array} Classes for the heading.
 		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
 		 */
 		headingClass() {
 			return ['ac-hero__title', this.showHeading ? null : 'sr-only'].filter(
@@ -370,7 +466,7 @@ export default {
 		/**
 		 * @return {Array} Classes for the lead.
 		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
 		 */
 		subtitleClass() {
 			return ['ac-hero__subtitle', this.showHeading ? null : 'sr-only'].filter(
@@ -409,7 +505,7 @@ export default {
 		 * @param {string}     href  The action's destination.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
 		 */
 		onAction(event, href) {
 			if (/^\/(?!\/)/.test(href) === false) {

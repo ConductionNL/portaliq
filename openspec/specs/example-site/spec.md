@@ -196,3 +196,168 @@ Inloggen board, and the page's heading, introduction and notice.
 - GIVEN the installed site
 - WHEN a visitor opens `/mijn` signed out
 - THEN the page reads "Inloggen op Mijn Zuiddrecht" with the cards "Als inwoner" and "Namens een bedrijf"
+
+### Requirement: Portaliq ships a citizen portal example site for the ministry example (REQ-EXS-MO-001)
+
+Portaliq SHALL ship the example site `mijnoverheid-voorbeeld`: a published portal
+`mijnoverheid-voorbeeld` of organisation `voorbeeldzaken` with theme `rijkshuisstijl`, open to
+visitors (`public`) and offering the `digid` way in, and a start page `/` with the start board's
+copy (the notice, "MijnOverheid (voorbeeld)", two promises, a DigiD sign-in card with a demo note,
+the columns Berichtenbox, Lopende zaken and Uw gegevens, the connected organisations and contact).
+Every page SHALL say or link to the statement that the site is an example and no website of the
+Rijksoverheid, and every name, number and organisation in it SHALL be fictional.
+
+#### Scenario: Installing the site
+- **WHEN** an administrator runs `occ portaliq:example-site:install mijnoverheid-voorbeeld`
+- **THEN** the portal `mijnoverheid-voorbeeld`, its start page and its six linked pages exist, and the list of installable sites names `mijnoverheid-voorbeeld`
+
+#### Scenario: A visitor opens the start page
+- **GIVEN** the site is installed
+- **WHEN** a visitor opens `/index.php/apps/portaliq/site?portal=mijnoverheid-voorbeeld`
+- **THEN** the page shows "MijnOverheid (voorbeeld)", the button "Inloggen met DigiD" with the note that no real DigiD is used, and the footer's example statement
+
+### Requirement: Portaliq ships a customer portal example site for the business example (REQ-EXS-MZ-001)
+
+Portaliq SHALL ship the example site `mijn-zuidwaard`: a published portal `mijn-zuidwaard` of
+organisation `zuidwaard` with theme `zuidwaard`, open to visitors (`public`), with the main menu,
+footer and start page of the boards zuidwaard/PtHeader, PtFooter and PtStart, and every page the
+menus and the start page link to. Every page SHALL say or link to the statement that the company
+is fictional, and every name, number and address in it SHALL be fictional.
+
+#### Scenario: Installing the site
+- **WHEN** an administrator runs `occ portaliq:example-site:install mijn-zuidwaard`
+- **THEN** the portal `mijn-zuidwaard`, its three menus and its 17 pages exist in Dutch and in English, and the list of installable sites names `mijn-zuidwaard`
+
+#### Scenario: A visitor opens the start page
+- **GIVEN** the site is installed
+- **WHEN** a visitor opens `/index.php/apps/portaliq/site?portal=mijn-zuidwaard`
+- **THEN** the page shows "Mijn Zuidwaard", the sign-in card with the note that the demo signs in as Wilma Brands, and the footer's example statement
+
+### Requirement: The business example's client signs in with one click (REQ-EXS-MZ-002)
+
+Portaliq's fragment of the zuidwaard example set SHALL give the cast's client Wilma Brands a portal
+account on `mijn-zuidwaard`, an example-resident card, and the `nextcloud` way in on that portal.
+
+#### Scenario: The demo signs Wilma in
+- **GIVEN** the site and then the zuidwaard example set are installed, and `example_resident_demo_login` is `yes`
+- **WHEN** a visitor opens the sign-in page of `mijn-zuidwaard`
+- **THEN** it offers the card "Wilma Brands", and choosing it opens her signed-in overview
+
+### Requirement: An example site may ship a page route in more than one locale
+
+The installer SHALL tell a page apart by its route and, when the page names a locale that is not
+the first of its portal's `locales`, by that locale as well. A page without a locale or in the
+first locale SHALL be keyed by its route alone, so an example site installed before matches on a
+rerun and on remove.
+
+#### Scenario: The same route in Dutch and English
+- **GIVEN** a site whose portal names locales `nl`, `en` and pages `/contact` in `nl` and `/contact` in `en`
+- **WHEN** the administrator installs it
+- **THEN** both pages are created
+- **AND** a rerun creates neither again
+
+#### Scenario: A site installed before
+- **GIVEN** an installed site whose pages all carry the portal's first locale
+- **WHEN** the administrator reruns the install
+- **THEN** every page is kept and none is created
+
+### Requirement: An example portal may bind the instance's default organisation (REQ-EXS-BIND-001)
+
+An example site's portal declaration MAY say `bindsDefaultOrganisation: true`. The install SHALL then
+write the slug of the instance's default organisation as the new portal's `organisation`, and SHALL keep
+the declared `organisation` when no default organisation resolves. The key itself SHALL NOT be written.
+
+#### Scenario: The portal takes the default organisation
+- **GIVEN** an instance whose only organisation is `default-organisation`
+- **WHEN** an administrator installs `mijn-kvk`
+- **THEN** the portal `mijn-kvk` has organisation `default-organisation`, and a clerk's account for an organisation is made (no 503)
+
+#### Scenario: Without a default organisation the declaration stays
+- **GIVEN** OpenRegister cannot name a default organisation
+- **WHEN** the site is installed
+- **THEN** the portal keeps the declared organisation and a warning names why
+
+### Requirement: An example portal may name a logo the app ships (REQ-EXS-BIND-002)
+
+An example site's portal declaration MAY name `logoAsset`, a path under this app's `img/`. When the
+portal declares no `logo`, the install SHALL write that image's address on this instance as `logo`. A
+path with `..` or an image the app does not ship SHALL write no logo.
+
+#### Scenario: The KVK portal carries the KVK logo
+- **WHEN** `mijn-kvk` is installed
+- **THEN** its `logo` is the address of `img/example-sites/kvk-logo.svg`
+
+### Requirement: Portaliq ships a business portal example site (REQ-EXS-KVK-001)
+
+Portaliq SHALL ship the example site `mijn-kvk`: a published portal `mijn-kvk` of organisation
+`kvk` with theme `kvk`, open to visitors (`public`) and offering only the `nextcloud` way in, and a start page `/` with the start
+board's copy (heading "Inloggen bij Mijn KVK", the intro, three points, a sign-in card, six tasks
+under "Wil je iets regelen zonder in te loggen?" and "Hulp nodig?"). Every name and number in it
+SHALL be fictional.
+
+#### Scenario: Installing the site
+- **WHEN** an administrator runs `occ portaliq:example-site:install mijn-kvk`
+- **THEN** the portal `mijn-kvk` and its start page exist, and the list of installable sites names `mijn-kvk`
+
+#### Scenario: A business signs in
+- **GIVEN** the site is installed and a clerk made an account for Bakkerij De Gouden Korst
+- **WHEN** Fenna chooses "Inloggen met je account" and signs in with that account
+- **THEN** she lands on her overview of Mijn KVK
+
+#### Scenario: The overview names the organisation
+- **GIVEN** Fenna signed in with the account made for Bakkerij De Gouden Korst
+- **WHEN** her overview opens
+- **THEN** the resident menu opens with "Je bent ingelogd voor" and "Bakkerij De Gouden Korst"
+
+### Requirement: PortalIQ ships a citizen portal example site for La Frankendesk (REQ-EXS-ML-001)
+
+PortalIQ MUST ship an example site `mijn-lindenmark` whose portal is Mijn Lindenmark in the
+`frankendesk` set, open to visitors, with a start page after board frankendesk/PtStart and the
+pages its footer and start page link to, in nl and en. Every page MUST say or link to the
+statement that the Republic of Lindenmark and its ministry are fictional.
+
+#### Scenario: an administrator installs the site
+
+- GIVEN portaliq is enabled
+- WHEN the administrator runs `occ portaliq:example-site:install mijn-lindenmark`
+- THEN the portal `mijn-lindenmark` exists with its menus and pages
+- AND a visitor of `/` sees "Wat heeft u nodig?", the sign-in card and six service cards
+
+#### Scenario: a signed-in resident's overview follows board PtOverview
+
+- GIVEN the site and the frankendesk example set are installed and the example resident signs in
+- WHEN she opens Mijn Lindenmark's overview
+- THEN it greets her with a 'Nieuwe aanvraag' action to the services
+- AND lists, in this order, 'Vraagt uw actie', 'Mijn zaken' (each case with its number and the day it was submitted) and 'Nieuwe berichten' (each message with its team, case number and day)
+- AND its side column says for whom she also acts, with 'Machtigingen beheren', and how to reach a person
+- AND it shows neither the start tiles nor the list of recent changes
+
+#### Scenario: a resident's case page follows board PtCase
+
+- GIVEN the example resident opens one of her cases
+- THEN its head shows the status, 'Zaaknummer <number> · ingediend op <day>' and a 'Bericht sturen' button
+- AND its side column says what she may expect from the ministry and which team handles the case
+
+### Requirement: a link in a link list may carry facts (REQ-EXS-ML-002)
+
+A link in `nlLinkList` MAY carry `facts`, a list of short lines (at most four) shown under its
+description. Empty lines and values that are no text MUST be left out.
+
+#### Scenario: a service card shows cost, time and turnaround
+
+- GIVEN a card link with facts `Gratis`, `5 minuten`, `Verwerkt in 1 werkdag`
+- WHEN the start page renders
+- THEN the card shows the three facts under its description
+
+### Requirement: the sign-in card may stand beside the hero, and a portal may set the theme layer's knobs (REQ-EXS-ML-003)
+
+A hero's `aside` MAY be `nlSignIn`, and it MUST then list the portal's ways in as the same card
+does on the page. A portal's `tokens` MAY set the `--thematiq-*` family; other families than
+the listed ones stay dropped.
+
+#### Scenario: the start page of Mijn Lindenmark
+
+- GIVEN the site is installed
+- WHEN a visitor opens `/`
+- THEN the sign-in card with the European digital identity and the account stands beside the search
+- AND the hero band is white, as board frankendesk/PtStart draws it

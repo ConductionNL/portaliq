@@ -153,7 +153,7 @@ class InboxMessageFieldsTest extends TestCase {
 	/**
 	 * The five extra fields survive on an inbox collection through the shared normaliser.
 	 *
-	 * @spec openspec/changes/a-message-names-its-record-and-links-its-action/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
 	 *
 	 * @return void
 	 */
@@ -177,7 +177,7 @@ class InboxMessageFieldsTest extends TestCase {
 	/**
 	 * The row carries role, about, link, tab and an in-portal action.
 	 *
-	 * @spec openspec/changes/a-message-names-its-record-and-links-its-action/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
 	 *
 	 * @return void
 	 */
@@ -204,7 +204,7 @@ class InboxMessageFieldsTest extends TestCase {
 	/**
 	 * An action that leaves the portal is not served.
 	 *
-	 * @spec openspec/changes/a-message-names-its-record-and-links-its-action/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
 	 *
 	 * @return void
 	 */
@@ -306,4 +306,55 @@ class InboxMessageFieldsTest extends TestCase {
 		$this->assertSame(['read' => true, 'readAt' => 'NOW'], $fields->readPayload(['messageFields' => ['readAt' => '']], 'NOW', ['readReceiptRequested' => true, 'readAt' => '']));
 		$this->assertSame(['kind' => 'inbox', 'aboutField' => 'zaak'], $fields->normalise(collection: ['kind' => 'inbox', 'aboutField' => 'zaak', 'tabField' => 'bad-name', 'actionField' => 7]));
 	}//end testEmptyReadValuesAndAnEmptyNamedField()
+
+	/**
+	 * A message names the record it is about by a field: the collection's
+	 * `recordField` and `recordCollection` give the row a `recordLink`, so
+	 * "Naar uw zaak" and the case card open that record's page.
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/specs/portal-message-detail/spec.md#requirement-a-message-may-name-the-record-it-is-about-by-a-field
+	 *
+	 * @return void
+	 */
+	public function testAMessageLinksTheRecordItNames(): void {
+		$fields     = new InboxMessageFields();
+		$collection = $fields->normalise(collection: ['kind' => 'inbox', 'recordField' => 'caseId', 'recordCollection' => 'lopende-zaken']);
+		$this->assertSame(['kind' => 'inbox', 'recordField' => 'caseId', 'recordCollection' => 'lopende-zaken'], $collection);
+
+		$this->assertSame(
+			['app' => 'dossiq', 'collection' => 'lopende-zaken', 'id' => 'case-82'],
+			$fields->withRecordLink(row: ['caseId' => ' case-82 '], collection: $collection, app: 'dossiq')['recordLink']
+		);
+		$own = ['app' => 'dossiq', 'collection' => 'other', 'id' => 'x'];
+		$this->assertSame($own, $fields->withRecordLink(row: ['caseId' => 'case-82', 'recordLink' => $own], collection: $collection, app: 'dossiq')['recordLink'], 'the app\'s own link is kept');
+		$this->assertArrayNotHasKey('recordLink', $fields->withRecordLink(row: ['caseId' => ''], collection: $collection, app: 'dossiq'));
+		$this->assertArrayNotHasKey('recordLink', $fields->withRecordLink(row: ['caseId' => ['x']], collection: $collection, app: 'dossiq'));
+		$this->assertArrayNotHasKey('recordLink', $fields->withRecordLink(row: ['caseId' => 'case-82'], collection: ['kind' => 'inbox', 'recordField' => 'caseId'], app: 'dossiq'), 'no collection, no link');
+
+		$this->assertSame(['kind' => 'inbox'], $fields->normalise(collection: ['kind' => 'inbox', 'recordField' => 'case id', 'recordCollection' => 'a/b']));
+		$this->assertSame(['kind' => 'tasks'], $fields->normalise(collection: ['kind' => 'tasks', 'recordField' => 'caseId', 'recordCollection' => 'zaken']));
+	}//end testAMessageLinksTheRecordItNames()
+	/**
+	 * A collection may name the field that holds the id of the message that
+	 * opened the conversation; the row serves it as `thread`. A malformed name
+	 * and a collection that is not an inbox drop it.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-1
+	 *
+	 * @return void
+	 */
+	public function testAThreadFieldServesTheConversation(): void {
+		$fields = new InboxMessageFields();
+
+		$inbox = $fields->normalise(collection: ['kind' => 'inbox', 'threadField' => 'parentTicket']);
+		$this->assertSame(expected: 'parentTicket', actual: $inbox['threadField']);
+		$this->assertSame(expected: ['kind' => 'inbox'], actual: $fields->normalise(collection: ['kind' => 'inbox', 'threadField' => 'parent ticket']));
+		$this->assertSame(expected: ['kind' => 'tasks'], actual: $fields->normalise(collection: ['kind' => 'tasks', 'threadField' => 'parentTicket']));
+
+		$reply = $fields->apply(row: ['id' => 'm2', 'parentTicket' => 'm1'], collection: $inbox);
+		$this->assertSame(expected: 'm1', actual: $reply['thread']);
+
+		$opener = $fields->apply(row: ['id' => 'm1'], collection: $inbox);
+		$this->assertArrayNotHasKey(key: 'thread', array: $opener);
+	}//end testAThreadFieldServesTheConversation()
 }//end class

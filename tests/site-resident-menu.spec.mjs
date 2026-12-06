@@ -94,6 +94,9 @@ test('the blue bar holds the website menus only, never the resident items', () =
 	const headerMenus = app.slice(app.indexOf('\t\theaderMenus() {'), app.indexOf('\t\tresidentMenu() {'))
 	assert.match(headerMenus, /menusWithAddresses\(headerMenusOf\(this\.menus\), this\.hrefForRoute\)/)
 	assert.doesNotMatch(headerMenus, /this\.nav|accountMenu|residentMenu/)
+	// The one exception: a portal that draws the own menu in the bar
+	// (residentMenu.inHeader), in place of the website's pages, never beside them.
+	assert.match(headerMenus, /if \(this\.ownBarMenu\) \{\n\t+return \[this\.ownBarMenu\]/)
 	assert.doesNotMatch(read('src', 'site', 'lib', 'accountArea.js'), /export function accountMenu/)
 
 	const cms = [
@@ -460,4 +463,54 @@ test('every string the menu and header show has a Dutch and an English value', (
 		assert.ok(nlBundle[key], `nl value for ${key}`)
 		assert.doesNotMatch(nlBundle[key], /—/)
 	}
+})
+
+test('a locked page sits under its app and never reads "()" beside a same-named page', () => {
+	// A step-up entry (a page shown locked until a more secure sign-in) has
+	// no contribution of its own. It took the app's group and name from the
+	// pages of the same app, and a twin name was told apart with an empty
+	// app name: "Mijn afspraken ()" (demo-portals, Mijn Zuidwaard, 3 Dec).
+	const nav = [
+		{ key: 'planninq:clientAppointments', label: 'Mijn afspraken', page: { id: 'clientAppointments' }, contribution: { app: 'planninq', label: 'Planninq' } },
+		{ key: 'shillinq:appointments', label: 'Mijn afspraken', icon: 'Lock', stepUp: { app: 'shillinq', appLabel: '', collection: 'appointments', minTrust: 'high' } },
+	]
+	const groups = residentMenuGroups(nav, { t: nl, unread: 0, hrefFor: href })
+	const names = groups.flatMap((group) => group.items.map((item) => item.name))
+	assert.ok(names.includes('Mijn afspraken (Planninq)'), names.join(', '))
+	assert.ok(names.includes('Mijn afspraken (shillinq)'), names.join(', '))
+	assert.ok(names.every((name) => !name.includes('()')), names.join(', '))
+	const locked = groups.find((group) => group.items.some((item) => item.name === 'Mijn afspraken (shillinq)'))
+	assert.equal(locked.title, 'shillinq')
+})
+
+test('a page that keeps out of the menu joins it only where the portal names it', () => {
+	const contributions = [
+		{
+			app: 'dossiq',
+			label: 'Dossiq',
+			pages: [
+				{ id: 'mijnZaken', label: 'Mijn zaken' },
+				{ id: 'mijnDocumenten', label: 'Documenten', menu: false },
+			],
+		},
+	]
+	const nav = buildNav(contributions, nl, {
+		...shellSections({ session: SESSION, contributions: { ...CONTRIBUTIONS, contributions }, threads: [], news: [] }),
+	})
+	const all = (groups) => groups.flatMap((group) => group.items.map((item) => item.name))
+
+	// Without a layout, or with one that does not name it, the page stays out.
+	assert.equal(all(residentMenuGroups(nav, { t: nl, unread: 0, hrefFor: href })).includes('Documenten'), false)
+	const other = residentMenuGroups(nav, { t: nl, unread: 0, hrefFor: href, layout: [{ title: 'Overzicht', items: ['overview'] }] })
+	assert.equal(all(other).includes('Documenten'), false)
+
+	// A portal that names it gets it, in the group it names (board frankendesk/PtHeader).
+	const named = residentMenuGroups(nav, {
+		t: nl,
+		unread: 0,
+		hrefFor: href,
+		layout: [{ title: 'Overzicht', items: ['overview'] }, { title: 'Documenten', items: ['dossiq:mijnDocumenten'] }],
+	})
+	const group = named.find((candidate) => candidate.title === 'Documenten')
+	assert.deepEqual(group.items.map((item) => item.name), ['Documenten'])
 })

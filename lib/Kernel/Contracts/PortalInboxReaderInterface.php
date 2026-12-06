@@ -115,7 +115,7 @@ interface PortalInboxReaderInterface {
 	 *
 	 * @return array<string, mixed>|null The message, or null while it is still held back.
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T03
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T03
 	 */
 	public function oneMessage(array $subject, array $row, array $collection, array $contribution): ?array;
 }//end interface

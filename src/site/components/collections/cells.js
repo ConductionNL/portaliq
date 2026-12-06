@@ -18,6 +18,8 @@
 // @spec openspec/specs/site-portal-parity/spec.md#requirement-a-collection-table-must-follow-the-declared-columns-req-srp-015
 
 import { DAY_AND_MINUTE } from '../../lib/dayAndMinute.js'
+import { plateWithDashes } from '../../lib/licencePlate.js'
+import { addressLine } from '../../lib/postalAddress.js'
 
 /** Keys a row carries for the machine, never shown as a column. */
 const ENVELOPE = new Set(['@self', '_files', '_columns', 'id', 'uuid'])
@@ -167,7 +169,7 @@ function derivedColumn(collection, field) {
 	return {
 		field,
 		label: columnLabel({ field, label: config.label }),
-		render: 'text',
+		render: formatRender(config) || 'text',
 		...(config.valueLabels ? { valueLabels: config.valueLabels } : {}),
 	}
 }
@@ -208,7 +210,7 @@ function declaredColumn(collection, column) {
 	return {
 		...column,
 		label: columnLabel({ label: config.label, ...withLabel(column) }),
-		render: column.render || 'text',
+		render: column.render || formatRender(config) || 'text',
 		...(valueLabels ? { valueLabels } : {}),
 	}
 }
@@ -297,12 +299,86 @@ export function detailFields(collection, row) {
 		return {
 			field,
 			label: columnLabel(column),
-			render: column.render || 'text',
+			render: column.render || formatRender(config) || 'text',
 			linkLabel: column.linkLabel,
 			valueLabels: column.valueLabels || config.valueLabels,
 			declared: declared.length > 0,
+			...(typeof config.template === 'string' ? { template: config.template } : {}),
 		}
 	})
+}
+
+/**
+ * A detail field's text inside the words of its `fieldConfigs` template
+ * ("{value} dagen" reads "14 dagen"); the text as it is without a template,
+ * and '' stays '' so an empty field still leaves the card.
+ *
+ * @param {string} text The formatted value.
+ * @param {string} [template] The field's template, holding `{value}` and
+ *   optionally `{field}` places the record fills.
+ * @param {object|null} [row] The record, for the `{field}` places.
+ * @return {string} The text to show.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-say-how-the-values-of-any-of-its-fields-read
+ * @spec openspec/changes/archive/2026-12-05-a-detail-field-names-an-account-and-its-holder/tasks.md#task-2
+ */
+export function templated(text, template, row = null) {
+	if (text === '' || typeof template !== 'string' || !template.includes('{value}')) {
+		return text
+	}
+	const parts = template.split('{value}')
+	const filled = []
+	for (const part of parts) {
+		const words = placesFilled(part, row)
+		if (words === null) {
+			return text
+		}
+		filled.push(words)
+	}
+	return filled.join(text)
+}
+
+/** A `{field}` place in a template, other than `{value}`. */
+const TEMPLATE_PLACE = /\{([A-Za-z_][A-Za-z0-9_]{0,99})\}/g
+
+/**
+ * A template's words with each `{field}` place filled from the record, or
+ * null when one of them has no plain value ("{value} · {ibanHolder}" without
+ * a holder reads as the bare value).
+ *
+ * @param {string} words Template words around `{value}`.
+ * @param {object|null} row The record.
+ * @return {string|null} The words, or null.
+ * @spec openspec/changes/archive/2026-12-05-a-detail-field-names-an-account-and-its-holder/tasks.md#task-2
+ */
+function placesFilled(words, row) {
+	let missing = false
+	const out = words.replace(TEMPLATE_PLACE, (_, field) => {
+		const value = row?.[field]
+		if (value === null || value === undefined || value === '' || typeof value === 'object') {
+			missing = true
+			return ''
+		}
+		return String(value)
+	})
+	return missing ? null : out
+}
+
+/** The render kind a field config's `format` asks for, when the column names none. */
+const FORMAT_RENDERS = Object.freeze({ 'nl-licence-plate': 'nl-licence-plate', eur: 'currency', address: 'address', iban: 'iban' })
+
+/**
+ * The render kind of a field's `format` (`fieldConfigs.<field>.format`): a
+ * plate with its dashes, an amount in euros; '' for any other.
+ *
+ * @param {{format?: string}} config The field's config.
+ * @return {string} The render kind, or ''.
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
+ */
+export function formatRender(config) {
+	const format = config?.format
+	return typeof format === 'string' && Object.hasOwn(FORMAT_RENDERS, format)
+		? FORMAT_RENDERS[format]
+		: ''
 }
 
 /**
@@ -575,10 +651,25 @@ function labelled(value, valueLabels, context) {
 }
 
 /** How a cell of each render kind is written; any other kind reads as readable() writes it. */
+/**
+ * An account number in groups of four, upper case, as a bank writes it.
+ *
+ * @param {unknown} value The account number.
+ * @return {string} The grouped number.
+ * @spec openspec/changes/archive/2026-12-05-a-detail-field-names-an-account-and-its-holder/tasks.md#task-2
+ */
+export function ibanGroups(value) {
+	const compact = String(value).replace(/\s+/g, '').toUpperCase()
+	return compact.match(/.{1,4}/g)?.join(' ') ?? ''
+}
+
 const RENDERED = {
 	boolean: (value, { t }) => (value ? t('Yes') : t('No')),
 	date: (value, { locale }) => formatMoment(value, false, locale),
 	datetime: (value, { locale }) => formatMoment(value, true, locale),
+	'nl-licence-plate': (value) => plateWithDashes(String(value)),
+	address: (value) => addressLine(value),
+	iban: (value) => ibanGroups(value),
 	currency: (value, { locale }) => {
 		try {
 			return new Intl.NumberFormat(locale, {

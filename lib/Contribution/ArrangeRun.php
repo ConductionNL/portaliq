@@ -38,10 +38,12 @@ final class ArrangeRun {
 	 *
 	 * @param array<string, bool> $listed The choice as `key => hidden`, in the listed order.
 	 * @param array<string, int>  $rank   Each listed key's place in the list.
+	 * @param array<string, array<int, mixed>> $blocks The blocks the portal restates, by listed key.
 	 */
 	public function __construct(
 		public readonly array $listed,
 		public readonly array $rank,
+		public readonly array $blocks=[],
 	) {
 	}//end __construct()
 
@@ -70,10 +72,50 @@ final class ArrangeRun {
 
 		// Named pages first, in the listed order; the others after, as they came.
 		usort($pages, fn (array $a, array $b): int => $this->rankOf(app: $app, page: $a) <=> $this->rankOf(app: $app, page: $b));
-		$contribution['pages'] = $pages;
+		$contribution['pages'] = $this->withRestatedBlocks(contribution: $contribution, pages: $pages);
 
 		return $contribution;
 	}//end arranged()
+
+	/**
+	 * The pages with the blocks the portal restates for them, resolved
+	 * against this contribution; a page whose restated blocks all drop keeps
+	 * its own (a-portal-restates-a-pages-blocks).
+	 *
+	 * @param array<string, mixed> $contribution The contribution.
+	 * @param array<int, mixed>    $pages        Its arranged pages.
+	 *
+	 * @return array<int, mixed>
+	 *
+	 * @spec openspec/specs/portal-page-choice/spec.md#requirement-a-portal-may-restate-the-blocks-of-a-page-it-shows-req-pgc-005
+	 */
+	private function withRestatedBlocks(array $contribution, array $pages): array {
+		if ($this->blocks === []) {
+			return $pages;
+		}
+
+		$app      = (string)($contribution['app'] ?? '');
+		$resolver = new PortalPageResolver(new PortalBlockResolver());
+		foreach ($pages as $i => $page) {
+			$key = $this->keyOf(app: $app, pageId: (string)($page['id'] ?? ''));
+			if (isset($this->blocks[$key]) === false || is_array($page) === false) {
+				continue;
+			}
+
+			$blocks = $resolver->restatedBlocks(
+				page: $page,
+				blocks: $this->blocks[$key],
+				collections: (array)($contribution['collections'] ?? []),
+				actions: (array)($contribution['actions'] ?? []),
+				pages: (array)($contribution['pages'] ?? [])
+			);
+			if ($blocks !== []) {
+				$pages[$i]['blocks'] = $blocks;
+			}
+		}
+
+		return $pages;
+	}//end withRestatedBlocks()
 
 	/**
 	 * The best place any page of an arranged contribution has in the list.

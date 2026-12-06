@@ -20,7 +20,7 @@ import { createRevealHandlers, DECIDE_PATH } from '../src/lib/revealActions.js'
 
 const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8')
 const MANIFEST = JSON.parse(read('src/manifest.json'))
-const NL = JSON.parse(read('l10n/nl.json')).translations
+const NL = JSON.parse(read('l10n/source/nl.json')).translations
 const page = (id) => MANIFEST.pages.find((entry) => entry.id === id)
 
 /**

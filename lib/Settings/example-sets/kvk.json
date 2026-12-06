@@ -1,0 +1,86 @@
+{
+	"set": "kvk",
+	"$comment": "portaliq's part of the KVK example set: the move request on the business portal mijn-kvk (lib/Settings/sites/mijn-kvk.json, page /verhuizing-doorgeven). A buildiq registrationForm 'Verhuizing doorgeven' asks the new address and the date it applies from; the portalFormBinding sends a submit straight into a dossiq case of case type kvk-verhuizing (package handelsregister-mutaties, id ef94f3e3-e304-5b22-996f-1aba4b402f92). The answers land as entries in case.properties through the case type's extending form (OpenRegister #11606, #11607); the KVK number and trade name are stamped on the server from the signed-in business account's claims (destination.fromAccount), so a business can only move its own registration. The clerk's last step writes the address into the organisation (dossiq #7819). Every name, number and address is fictional.",
+	"after": ["dossiq"],
+	"appConfig": [
+		{
+			"key": "object_account_portal",
+			"$comment": "KVK movie step 4: the clerk's 'Create account' on an organisation page (dossiq organisation-portal-account) makes the account for Mijn KVK, so that business portal is the one the accounts are for (account-for-a-register-object, REQ-PIS-OBJ-002). The button shows only while this names a published portal: install the site with `occ portaliq:example-site:install mijn-kvk`.",
+			"value": "mijn-kvk"
+		},
+		{
+			"key": "actions",
+			"$comment": "The staff action matrix (ADR-023) as lib/actions.seed.json ships it, with team Registratie (kvk-registratie, Sanne Verhoeven's team) added to portal.provision, so the clerk may create the organisation's portal account; without it the button stays hidden for her (account-for-a-register-object, StaffAction::PROVISION). Remove puts the matrix back as long as nobody changed it since.",
+			"value": "{\"portal.provision\":[\"admin\",\"kvk-registratie\"],\"portal.ask-partner\":[\"admin\"],\"portal.review-proposal\":[\"admin\"],\"portal.answer-access-request\":[\"admin\"],\"portal.send-emergency-push\":[\"admin\"],\"portal.author-news\":[\"admin\"],\"portal.write-articles\":[\"admin\"],\"portal.send-newsletter\":[\"admin\"],\"portal.manage-activity\":[\"admin\"],\"portal.manage-event\":[\"admin\"],\"portal.create-poll\":[\"admin\"],\"portal.measure-accessibility\":[\"admin\"]}"
+		}
+	],
+	"objects": [
+		{
+			"key": "formulier-verhuizing",
+			"register": "buildiq",
+			"schema": "registrationForm",
+			"optional": true,
+			"data": {
+				"name": "Verhuizing doorgeven",
+				"targetApp": "portaliq",
+				"register": "dossiq",
+				"schema": "case",
+				"typeProperty": "caseType",
+				"typeValue": "ef94f3e3-e304-5b22-996f-1aba4b402f92",
+				"audience": "client",
+				"isPublic": false,
+				"minTrust": "low",
+				"status": "published",
+				"steps": [
+					{"id": "nieuw-adres", "title": "Het nieuwe adres", "fields": ["nieuwePostcode", "nieuwHuisnummer", "nieuweStraatnaam", "nieuwePlaats", "datumIngang"]},
+					{"id": "controleren", "title": "Controleren en versturen", "review": true}
+				],
+				"fields": [
+					{"name": "nieuwePostcode", "label": "Postcode", "type": "text", "description": "Bijvoorbeeld 3812 PL.", "required": true, "pattern": "^[1-9][0-9]{3} ?[A-Z]{2}$", "order": 1},
+					{"name": "nieuwHuisnummer", "label": "Huisnummer", "type": "number", "required": true, "minimum": 1, "order": 2},
+					{"name": "nieuweStraatnaam", "label": "Straat", "type": "text", "required": true, "order": 3},
+					{"name": "nieuwePlaats", "label": "Plaats", "type": "text", "required": true, "order": 4},
+					{"name": "datumIngang", "label": "Vanaf welke datum geldt het nieuwe adres?", "type": "date", "description": "Een datum in het verleden mag ook. Dan verwerken we de wijziging met terugwerkende kracht.", "required": true, "order": 5}
+				]
+			}
+		},
+		{
+			"key": "koppeling-verhuizing",
+			"register": "portaliq",
+			"schema": "portalFormBinding",
+			"data": {
+				"portal": "mijn-kvk",
+				"route": "/verhuizing-doorgeven",
+				"typeRegister": "dossiq",
+				"typeSchema": "caseType",
+				"typeId": "ef94f3e3-e304-5b22-996f-1aba4b402f92",
+				"audience": "client",
+				"formName": "Verhuizing doorgeven",
+				"formRegister": "buildiq",
+				"formSchema": "registrationForm",
+				"intakeKind": "hosted",
+				"minTrust": "low",
+				"destination": {
+					"register": "dossiq",
+					"schema": "case",
+					"subjectField": "portalSubject",
+					"fixed": {
+						"title": "Verhuizing doorgeven",
+						"description": "De onderneming geeft in het ondernemersportaal een nieuw bezoekadres door en vraagt de verhuizing in te schrijven in het Handelsregister.",
+						"intakeChannel": "website",
+						"initiatorType": "company"
+					},
+					"fromAccount": {
+						"kvkNummer": "claims.portaliq.kvkNumber",
+						"handelsnaam": "claims.portaliq.organisationName",
+						"requester": "claims.portaliq.objectId",
+						"initiatorSourceId": "claims.portaliq.kvkNumber",
+						"initiatorDisplayName": "claims.portaliq.organisationName"
+					}
+				},
+				"confirmationText": "We hebben je verhuizing ontvangen. Je volgt de wijziging bij Mijn zaken. KVK verwerkt hem meestal binnen vijf werkdagen.",
+				"status": "published"
+			}
+		}
+	]
+}

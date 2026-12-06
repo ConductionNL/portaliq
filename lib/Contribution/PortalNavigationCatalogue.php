@@ -139,6 +139,7 @@ class PortalNavigationCatalogue implements PortalNavigationCatalogueInterface {
 		$merged = $this->normalise(navigation: ($portal['navigation'] ?? null));
 		foreach ($this->normalise(navigation: $navigation) as $audience => $sent) {
 			$named = array_flip(array_column($sent, 'page'));
+			$sent  = $this->withStoredBlocks(sent: $sent, stored: ($merged[$audience] ?? []));
 			$kept  = array_values(
 				array_filter(
 					($merged[$audience] ?? []),
@@ -162,11 +163,36 @@ class PortalNavigationCatalogue implements PortalNavigationCatalogueInterface {
 	}//end save()
 
 	/**
+	 * The sent entries, each keeping the blocks its stored entry restates
+	 * when the request sends none, so reordering a menu never drops them.
+	 *
+	 * @param list<array<string, mixed>> $sent   The sent entries of one audience.
+	 * @param list<array<string, mixed>> $stored The stored entries of that audience.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/specs/portal-page-choice/spec.md#requirement-a-portal-may-restate-the-blocks-of-a-page-it-shows-req-pgc-005
+	 */
+	private function withStoredBlocks(array $sent, array $stored): array {
+		$blocks = [];
+		foreach ($stored as $entry) {
+			if (isset($entry['blocks']) === true) {
+				$blocks[$entry['page']] = $entry['blocks'];
+			}
+		}
+
+		return array_map(
+			static fn (array $entry): array => ($entry + (isset($blocks[$entry['page']]) === true ? ['blocks' => $blocks[$entry['page']]] : [])),
+			$sent
+		);
+	}//end withStoredBlocks()
+
+	/**
 	 * The contributed pages in the stored order, unlisted ones after, each
 	 * with `hidden`.
 	 *
 	 * @param list<array<string, mixed>>                $pages  The contributed menu pages.
-	 * @param list<array{page: string, hidden: bool}>   $listed The stored list for the audience.
+	 * @param list<array{page: string, hidden: bool, blocks?: list<mixed>}>   $listed The stored list for the audience.
 	 *
 	 * @return list<array<string, mixed>>
 	 */
@@ -212,7 +238,7 @@ class PortalNavigationCatalogue implements PortalNavigationCatalogueInterface {
 	 *
 	 * @param mixed $navigation The stored or sent navigation.
 	 *
-	 * @return array<string, list<array{page: string, hidden: bool}>>
+	 * @return array<string, list<array{page: string, hidden: bool, blocks?: list<mixed>}>>
 	 */
 	private function normalise(mixed $navigation): array {
 		if (is_object($navigation) === true) {
@@ -240,7 +266,7 @@ class PortalNavigationCatalogue implements PortalNavigationCatalogueInterface {
 	 *
 	 * @param array<mixed> $entries The entries.
 	 *
-	 * @return list<array{page: string, hidden: bool}>
+	 * @return list<array{page: string, hidden: bool, blocks?: list<mixed>}>
 	 */
 	private function entries(array $entries): array {
 		$out = [];
@@ -259,6 +285,11 @@ class PortalNavigationCatalogue implements PortalNavigationCatalogueInterface {
 			}
 
 			$out[$page] = ['page' => $page, 'hidden' => (($entry['hidden'] ?? false) === true)];
+			// The blocks a portal restates for the page travel with it
+			// (a-portal-restates-a-pages-blocks); the editor never sends them.
+			if (is_array($entry['blocks'] ?? null) === true && $entry['blocks'] !== []) {
+				$out[$page]['blocks'] = array_values($entry['blocks']);
+			}
 		}
 
 		return array_values($out);

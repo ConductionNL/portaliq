@@ -376,6 +376,8 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	private function renderSettings(array $binding): array {
 		return [
 			'addressLookup' => (($binding['addressLookup'] ?? false) === true),
+			// A form in parts shows them as a task list beside it (board frankendesk/PtForm).
+			'progress' => $this->progressOf(binding: $binding),
 			'prefillFromEarlierCases' => (($binding['prefillFromEarlierCases'] ?? false) === true),
 			'challenge' => (($binding['challenge'] ?? false) === true),
 			// The form shows "Voor medewerkers" (resident-identity-in-forms T06).
@@ -393,6 +395,23 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 			'savesDrafts' => (trim((string)($binding['journeyRef'] ?? '')) !== ''),
 		];
 	}//end renderSettings()
+
+	/**
+	 * How a form in parts shows its progress: `tasks` when the binding asks for it, else `steps`.
+	 *
+	 * @param array<string, mixed> $binding The binding.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-form-task-list/specs/portal-intake-form/spec.md#requirement-a-form-in-parts-may-show-its-parts-as-a-task-list-beside-the-form
+	 */
+	private function progressOf(array $binding): string {
+		if (($binding['progress'] ?? '') === 'tasks') {
+			return 'tasks';
+		}
+
+		return 'steps';
+	}//end progressOf()
 
 	/**
 	 * The render of a binding whose form lives elsewhere.
@@ -427,7 +446,7 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	private function hostedRender(array $binding, array $settings): array {
 		$form = $this->publishedForm(binding: $binding);
@@ -480,7 +499,7 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
-	 * @spec openspec/changes/competitor-parity-2026-09/tasks.md#17
+	 * @spec openspec/changes/archive/2026-12-02-competitor-parity-2026-09/tasks.md#17
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
 	 */
 	private function hostedPayload(array $binding, array $form, array $fields, array $settings): array {
@@ -508,6 +527,8 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 			// Whether the maker opened the form to visitors without a session
 			// (buildiq-registration-form `isPublic`); null when the form does not say.
 			'isPublic' => $this->publicFlag(form: $form),
+			// The form's words in other languages; the site shows the page's (text only).
+			'translations' => (new FormTranslations())->forForm(form: $form, binding: $binding),
 		];
 	}//end hostedPayload()
 
@@ -519,7 +540,7 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	 *
 	 * @return bool|null
 	 *
-	 * @spec openspec/changes/competitor-parity-2026-09/tasks.md#17
+	 * @spec openspec/changes/archive/2026-12-02-competitor-parity-2026-09/tasks.md#17
 	 */
 	private function publicFlag(array $form): ?bool {
 		$flag = ($form['isPublic'] ?? null);
@@ -635,7 +656,7 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	 *
 	 * @return array{applies: bool, fee: array{amount: string, currency: string, description: string}|null}
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	public function getVariantFee(array $binding, array $object): array {
 		if ($this->variants === null) {

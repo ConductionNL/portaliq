@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "Portaliq",
-        "version": "0.2.29-unstable.20261129180000",
+        "version": "0.2.43-unstable.20261205203654",
         "description": "The JSON API of Portaliq, the portal app for Nextcloud: portals and their pages, content, news, events and activities, messages and newsletters, proposals and polls, invitations and access requests, staff tools, traffic insight and the settings behind them. The records themselves are stored in OpenRegister and read and written through its API; this document covers the endpoints Portaliq adds on top.\n\nEvery path is served under `/api/v1/`, the version this document describes. The unversioned `/api/` paths keep working, are deprecated, and name their `/api/v1/` successor in a `Link` header next to a `Deprecation` header. Errors are RFC 9457 problem details (`application/problem+json`), and every response carries an `API-Version` header. Paths that implement an external standard keep the formats of that standard and are not described here.",
         "contact": {
             "name": "Conduction B.V.",
@@ -78,6 +78,10 @@
         {
             "name": "content-catalogue",
             "description": "Serves a portal's public catalogue."
+        },
+        {
+            "name": "content-lookup",
+            "description": "A reference lookup without signing in."
         },
         {
             "name": "content-media",
@@ -505,6 +509,121 @@
                                 "required": [
                                     "audience",
                                     "organisation"
+                                ],
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/accounts/for-object": {
+            "get": {
+                "operationId": "object-account-availability",
+                "summary": "Whether the signed-in clerk can create accounts for register objects",
+                "description": "Answers available true with the portal's slug only while the app setting object_account_portal names a published portal and the caller holds portal.provision. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "portal-account-admin"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "object-account-create",
+                "summary": "Create, or find, the portal account for a register object",
+                "description": "Finds or creates the Nextcloud user whose id is the e-mail address, provisions an active nextcloud-mode portal account for it and writes claims naming the object. The initial password is answered once, only for a user this call created. Needs a signed-in Nextcloud user with portal.provision.",
+                "tags": [
+                    "portal-account-admin"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "register": {
+                                        "type": "string",
+                                        "description": "The object's register."
+                                    },
+                                    "schema": {
+                                        "type": "string",
+                                        "description": "The object's schema."
+                                    },
+                                    "objectId": {
+                                        "type": "string",
+                                        "description": "The object's id."
+                                    },
+                                    "portal": {
+                                        "type": "string",
+                                        "description": "The portal's slug, or '' for the configured one."
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "description": "The person's address; becomes the login name."
+                                    },
+                                    "displayName": {
+                                        "type": "string",
+                                        "description": "The person's name, or '' for the object's name."
+                                    },
+                                    "audience": {
+                                        "type": "string",
+                                        "description": "The account's audience, or '' for supplier."
+                                    },
+                                    "nameField": {
+                                        "type": "string",
+                                        "description": "The object's name field, or '' for the defaults."
+                                    },
+                                    "claimFields": {
+                                        "type": "object",
+                                        "additionalProperties": {
+                                            "type": "string"
+                                        },
+                                        "description": "Claim name to object field path."
+                                    }
+                                },
+                                "required": [
+                                    "register",
+                                    "schema",
+                                    "objectId",
+                                    "email"
                                 ],
                                 "additionalProperties": false
                             }
@@ -1525,6 +1644,79 @@
                         "in": "query",
                         "required": false,
                         "description": "The item's slug.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/content/lookup": {
+            "get": {
+                "operationId": "content-lookup-show",
+                "summary": "What the app answers for the reference and the postcode.",
+                "description": "What one app answers for a reference and a postcode, for a visitor who is not signed in: the title, facts and sections of the record when both belong together. Every miss answers the same 404 and is throttled; nothing is cached. Public: it needs no login.",
+                "tags": [
+                    "content-lookup"
+                ],
+                "security": [],
+                "parameters": [
+                    {
+                        "name": "portal",
+                        "in": "query",
+                        "required": false,
+                        "description": "The portal slug; else resolved from the request.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "app",
+                        "in": "query",
+                        "required": false,
+                        "description": "The app asked, e.g. planninq.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "reference",
+                        "in": "query",
+                        "required": false,
+                        "description": "The reference the visitor typed.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "postcode",
+                        "in": "query",
+                        "required": false,
+                        "description": "The postcode the visitor typed.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "locale",
+                        "in": "query",
+                        "required": false,
+                        "description": "The page language.",
                         "schema": {
                             "type": "string"
                         }
@@ -8340,6 +8532,50 @@
                     },
                     "429": {
                         "description": "Too many reports."
+                    }
+                }
+            }
+        },
+        "/site/publications/{id}/signed-in": {
+            "get": {
+                "operationId": "signed-in-publication-show",
+                "summary": "Read a publication for signed-in readers",
+                "description": "Read a publication OpenCatalogi only serves to signed-in readers, for the resident whose portal bearer this is. Portaliq asks OpenCatalogi with the portal's consumer key and the session's level in X-Reader-Assurance. Answers with Cache-Control: private, no-store. A session at level low, a portal without a key, or any refusal answers 404, the same as a publication that does not exist.",
+                "tags": [
+                    "publication-report"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The publication id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The publication.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "description": "Not found, or not readable for this session."
                     }
                 }
             }

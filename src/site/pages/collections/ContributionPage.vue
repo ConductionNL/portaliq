@@ -6,6 +6,7 @@
 <template>
 	<section
 		class="pq-contribution-page"
+		:class="{ 'pq-contribution-page--columns': hasAside }"
 		:data-page="currentPage ? currentPage.id : undefined"
 		data-testid="contribution-page">
 		<p
@@ -50,7 +51,17 @@
 			<!-- The record's name as the page's h1, the page label and the
 			     record's reference as its eyebrow. -->
 			<div v-if="recordHeads" class="pq-record__titles">
-				<p class="pq-record__eyebrow" data-testid="record-eyebrow">
+				<!-- The portal's own head over the record (recordHeads): the
+				     status as a badge and a meta line in place of the eyebrow,
+				     an intro under the title (board rijkshuisstijl/PtCase). -->
+				<p
+					v-if="ownHead && (ownHead.badge || ownHead.meta)"
+					class="pq-record__meta"
+					data-testid="record-head-meta">
+					<span v-if="ownHead.badge" class="pq-record__badge" data-testid="record-head-badge">{{ ownHead.badge }}</span>
+					<span v-if="ownHead.meta">{{ ownHead.meta }}</span>
+				</p>
+				<p v-else class="pq-record__eyebrow" data-testid="record-eyebrow">
 					{{ eyebrow }}
 				</p>
 				<h1
@@ -61,9 +72,37 @@
 					data-testid="site-account-title">
 					{{ recordName }}
 				</h1>
+				<p
+					v-if="ownHead && ownHead.intro.length"
+					class="utrecht-paragraph pq-record__intro"
+					data-testid="record-head-intro">
+					{{ ownHead.intro.join(' ') }}
+				</p>
 			</div>
+			<!-- The head's buttons (recordHeads `buttons`, board
+			     rijkshuisstijl/PtCase): each opens the page's call to action
+			     for its action in place, under its own label. -->
+			<div
+				v-if="ownHeadButtons.length"
+				class="pq-record__actions"
+				data-testid="record-head-actions">
+				<button
+					v-for="button in ownHeadButtons"
+					:key="button.key"
+					:ref="`headButton-${button.key}`"
+					type="button"
+					class="utrecht-button"
+					:class="button.primary ? 'utrecht-button--primary-action' : 'utrecht-button--secondary-action'"
+					:aria-expanded="String(Boolean(headPick && headPick.key === button.key))"
+					:data-testid="`record-head-button-${button.action}`"
+					@click="openFromHead(button)">
+					{{ button.label }}
+				</button>
+			</div>
+			<!-- The record's name as an h2 only when the record is not the
+			     page's heading already: with no head buttons it read twice. -->
 			<h2
-				v-else
+				v-else-if="!recordHeads"
 				:id="recordHeadingId"
 				ref="recordHeading"
 				class="utrecht-heading-2 pq-record__title"
@@ -86,7 +125,18 @@
 			{{ tr('Open a name to see everything about it.') }}
 		</p>
 
-		<template v-for="item in visibleBlocks" :key="item.index">
+		<!-- The blocks in the parts the portal places them in (blockLayout):
+		     `top` across the width, then `main` beside an `aside` column. A
+		     page that places nothing is one part that draws as before
+		     (a-portal-lays-out-contributed-blocks). -->
+		<div
+			v-for="part in parts"
+			:key="part.place"
+			class="pq-contribution-page__part"
+			:class="`pq-contribution-page__part--${part.place}`"
+			:data-place="part.place"
+			data-testid="contribution-page-part">
+		<template v-for="item in part.items" :key="item.index">
 			<RichTextBlock
 				v-if="item.kind === 'richText'"
 				:markdown="item.block.markdown || ''" />
@@ -95,6 +145,11 @@
 			<div
 				v-else-if="item.kind === 'template'"
 				class="pq-contribution-page__template"
+				:class="
+					toneOfTemplate(item)
+						? `pq-contribution-page__template--${toneOfTemplate(item)}`
+						: ''
+				"
 				data-testid="contribution-page-template">
 				<p
 					v-for="(sentence, s) in templateOf(item)"
@@ -108,6 +163,8 @@
 			<QuickTiles
 				v-else-if="item.kind === 'tiles'"
 				:tiles="tilesOf(item)"
+				:heading="item.heading || ''"
+				:lead="item.lead || ''"
 				@open="openTile" />
 
 			<!-- The overview's opening (site-school-blocks). -->
@@ -117,6 +174,12 @@
 				:session="session"
 				:route="item.block.page ? tileTarget(item.block).route || '' : ''"
 				:pageHeading="homeHeading && item.index === firstGreetingIndex"
+				:line="greetingLine"
+				:actions="portal?.greetingActions || []"
+				:comma="portal?.greetingComma !== false"
+				:dateCapitalised="portal?.greetingDateCapitalised !== false"
+				:lineStrong="portal?.greetingLineStrong || []"
+				:organisation="greetingOrganisation"
 				:t="tr"
 				:locale="lang"
 				@navigate="$emit('navigate', $event)">
@@ -184,19 +247,37 @@
 			</section>
 
 			<!-- Dated rows, bars and mark chips (site-school-blocks). -->
-			<component
-				:is="displayComponent(item.block.display)"
+			<template
 				v-else-if="
 					item.kind === 'table' && displayComponent(item.block.display)
-				"
-				:rows="tableWindow(item).rows"
-				:block="item.block"
-				:collection="item.collection"
-				:label="item.block.label || item.collection.label || ''"
-				:level="sectionLevel"
-				:loading="loadedOf(item.collection).loading"
-				:t="tr"
-				:locale="lang" />
+				">
+				<component
+					:is="displayComponent(item.block.display)"
+					:rows="tableWindow(item).rows"
+					:block="item.block"
+					:collection="item.collection"
+					:label="item.block.label || item.collection.label || ''"
+					:level="sectionLevel"
+					:loading="loadedOf(item.collection).loading"
+					:t="tr"
+					:locale="lang"
+					v-bind="rowsProps(item)" />
+				<!-- A dated row's action takes the same step as the table's. -->
+				<SlotHost
+					v-if="pendingHere(item)"
+					:key="pendingKey"
+					name="rowAction"
+					:dialog="pending.dialog"
+					:action="pending.action"
+					:viewAction="item.viewAction"
+					:collection="item.collection"
+					:row="pending.row"
+					:api="api"
+					:t="tr"
+					:locale="lang"
+					@done="afterWrite(item.collection)"
+					@close="pending = null" />
+			</template>
 
 			<div
 				v-else-if="item.kind === 'table'"
@@ -243,13 +324,14 @@
 						:objects="group.rows"
 						:loading="loadedOf(item.collection).loading"
 						:selectable="true"
-						:selectedRow="selected[item.collection.id] || null"
+						:selectedRow="selectedOf(item.collection)"
 						:rowActions="item.tableActions"
 						:offers="offers"
 						:busyRow="busyRow"
 						:labelledby="groupHeadingId(item, group)"
 						:t="tr"
 						:locale="lang"
+						:rowsLayout="listLayoutOf(item)"
 						@select="select(item.collection, $event)"
 						@rowAction="
 							(action, row) => onRowAction(item, action, row)
@@ -261,13 +343,14 @@
 					:objects="tableWindow(item).rows"
 					:loading="loadedOf(item.collection).loading"
 					:selectable="true"
-					:selectedRow="selected[item.collection.id] || null"
+					:selectedRow="selectedOf(item.collection)"
 					:rowActions="item.tableActions"
 					:offers="offers"
 					:busyRow="busyRow"
 					:labelledby="labelOf(item)"
 					:t="tr"
 					:locale="lang"
+					:rowsLayout="listLayoutOf(item)"
 					@select="select(item.collection, $event)"
 					@rowAction="(action, row) => onRowAction(item, action, row)" />
 				<!-- A block that shows its first rows (`limit`) leads to all of
@@ -295,7 +378,7 @@
 				<!-- Sign and decline get their own step, every other endpoint
 				     row action the plain confirm step: slice c fills it. -->
 				<SlotHost
-					v-if="pending && pending.collectionId === item.collection.id"
+					v-if="pendingHere(item)"
 					:key="pendingKey"
 					name="rowAction"
 					:dialog="pending.dialog"
@@ -310,18 +393,38 @@
 					@close="pending = null" />
 			</div>
 
-			<DetailCard
-				v-else-if="item.kind === 'detail'"
-				:collection="item.collection"
-				:row="detailRow(item)"
-				:quietWhenEmpty="item.quietWhenEmpty === true"
-				:api="api"
-				:proposeAction="item.proposeAction"
-				:label="item.block.label || ''"
-				:level="sectionLevel"
-				:showTimeline="item.block.timeline !== false"
-				:t="tr"
-				:locale="lang" />
+			<template v-else-if="item.kind === 'detail'">
+				<DetailCard
+					:collection="item.collection"
+					:row="detailRow(item)"
+					:quietWhenEmpty="item.quietWhenEmpty === true"
+					:api="api"
+					:proposeAction="item.proposeAction"
+					:editAction="item.editAction || null"
+					:cardAction="item.cardAction || null"
+					:actionNote="actionNoteOf(item)"
+					:label="item.block.label || ''"
+					:level="sectionLevel"
+					:showTimeline="item.block.timeline !== false"
+					:t="tr"
+					:locale="lang"
+					@edit="(action, row) => onRowAction(item, action, row)"
+					@action="(action, row) => onRowAction(item, action, row)" />
+				<!-- The card's edit link opens the same form a table row's does. -->
+				<SlotHost
+					v-if="pendingHere(item)"
+					:key="pendingKey"
+					name="rowAction"
+					:dialog="pending.dialog"
+					:action="pending.action"
+					:collection="item.collection"
+					:row="pending.row"
+					:api="api"
+					:t="tr"
+					:locale="lang"
+					@done="afterWrite(item.collection)"
+					@close="pending = null" />
+			</template>
 
 			<!-- One figure as a segmented bar (site-school-blocks). -->
 			<SegmentedFigure
@@ -413,6 +516,7 @@
 				:t="tr"
 				:locale="lang"
 				:today="today || undefined"
+				:api="api"
 				@navigate="$emit('navigate', $event)"
 				@retry="reload(item.collection)" />
 
@@ -441,10 +545,23 @@
 				:api="api"
 				:level="sectionLevel"
 				:route="item.block.page ? tileTarget(item.block).route || '' : ''"
+				:stepAction="stepAction"
 				:t="tr"
 				:locale="lang"
 				:today="today || undefined"
 				@navigate="$emit('navigate', $event)" />
+
+			<!-- One card with the papers of every record (or of those its
+			     rowWhen names), board zuidwaard/PtInvoices 'Betaalbewijzen'. -->
+			<DocumentsBlock
+				v-else-if="item.kind === 'documents' && item.block.eachRecord && item.block.together"
+				:block="item.block"
+				:collection="item.collection"
+				:records="togetherRowsOf(item)"
+				:api="api"
+				:level="sectionLevel"
+				:t="tr"
+				:locale="lang" />
 
 			<!-- One group per record the subject may read (documents-for-each-record). -->
 			<template v-else-if="item.kind === 'documents' && item.block.eachRecord">
@@ -460,11 +577,13 @@
 					:locale="lang" />
 			</template>
 
+			<!-- The open record's papers, or on a page with a detail block
+			     the papers of the row that detail shows. -->
 			<DocumentsBlock
 				v-else-if="item.kind === 'documents'"
 				:block="item.block"
 				:collection="item.collection"
-				:record="activeRecord"
+				:record="detailRow(item)"
 				:api="api"
 				:level="sectionLevel"
 				:t="tr"
@@ -526,11 +645,13 @@
 				:quietWhenEmpty="item.quietWhenEmpty === true"
 				:row="selected[item.collection.id] || null"
 				:api="api"
-				:t="tr"
+				:t="caseTr"
 				:locale="lang"
 				:taskCollections="caseTaskCollections"
 				:nav="nav"
 				:app="currentContribution ? currentContribution.app || '' : ''"
+				:stepsOnPage="hasStepsBlock"
+				@stepAction="stepAction = $event"
 				@navigate="$emit('navigate', $event)" />
 
 			<SlotHost
@@ -555,8 +676,30 @@
 				:t="tr"
 				:locale="lang"
 				:portalHelp="(portal && portal.help) || null"
+				:opening="item.kind === 'cta' ? openingFor(item) : null"
+				@closed="headFormClosed"
 				@created="(object, written) => afterWrite(written || item.action)" />
+
+			<!-- The portal's own note under a contributed block ("Onderhoudscontract"
+			     under "Je installaties", the direct-debit line under a detail
+			     card); it shows only where its block shows. -->
+			<BlockNote
+				v-if="(item.kind === 'table' || item.kind === 'detail') && blockNoteOf(item)"
+				:note="blockNoteOf(item)"
+				@navigate="$emit('navigate', $event)" />
 		</template>
+			<!-- The portal's notes for the side column ("Uw rechten"), under
+			     the blocks it places there. -->
+			<template v-if="part.place === 'aside'">
+				<BlockNote
+					v-for="(note, n) in asideNotes"
+					:key="`aside-note-${n}`"
+					:note="note"
+					aside
+					:level="sectionLevel"
+					@navigate="$emit('navigate', $event)" />
+			</template>
+		</div>
 	</section>
 </template>
 
@@ -589,10 +732,11 @@ import {
 import {
 	consumeOpenTarget,
 	forgetOpenTarget,
+	headLinkEntry,
 	navKeyFor,
 	recordPageForRow,
 } from '../../../shared/openRecord.js'
-import { routeForNav } from '../../../shared/portalNav.js'
+import { listedCollectionOf, routeForNav } from '../../../shared/portalNav.js'
 import {
 	allGroups,
 	calendarItems,
@@ -605,11 +749,30 @@ import {
 import { isEndpointRowAction, offersRowAction } from '../../../shared/rowAction.js'
 import { dialogFor } from '../../../shared/signing.js'
 import { rowIdOf } from '../../components/collections/cells.js'
+import { actingFor } from '../../components/e/actingFor.js'
+import {
+	actionNoteFor,
+	asideNotesFor,
+	blockNoteFor,
+	noteForRecord,
+	notesAsk,
+} from '../../components/mijn/blockNotes.js'
 import { askBlockOf } from '../../components/mijn/caseMessages.js'
-import { eachRecordBlock } from '../../components/mijn/documents.js'
+import { eachRecordBlock, togetherRows } from '../../components/mijn/documents.js'
+import { greetingLineFor, greetingOrganisationFor, portalTextIn } from '../../components/mijn/greeting.js'
 import { blocks as mijnBlocks } from '../../components/mijn/index.js'
 import { mijnTranslator, siteHref } from '../../components/mijn/rows.js'
 import { fillTemplate, recordLabel } from '../../components/mijn/template.js'
+import { TODAY_FIELDS, todayValues } from '../../components/mijn/todayLine.js'
+import {
+	openingRow,
+	pageParts,
+	withBlockLayout,
+} from '../../lib/blockLayout.js'
+import { withOwnBlockWords } from '../../lib/portalTexts.js'
+import { filledHead, headButtons, recordHeadFor } from '../../lib/recordHead.js'
+import { addressLine, maskedBsn } from '../e/registeredDetails.js'
+import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
 import { keepRecordToOpen, sessionStore as tabStore } from '../inbox/inbox.js'
 import {
@@ -692,6 +855,7 @@ export default {
 		MarkChips: defineAsyncComponent(mijnBlocks.chips),
 		SegmentedFigure: defineAsyncComponent(mijnBlocks.segments),
 		GreetingBlock: defineAsyncComponent(mijnBlocks.greeting),
+		BlockNote: defineAsyncComponent(mijnBlocks.blockNote),
 		CalendarTiles: defineAsyncComponent(mijnBlocks.calendarTiles),
 		TimetableDay: defineAsyncComponent(mijnBlocks.timetable),
 	},
@@ -752,19 +916,63 @@ export default {
 			loader: null,
 			// How often the resident asked about the open record, by messages block index.
 			messagesAsked: {},
+			// The case's button at the current step, handed from the case
+			// block to the steps block (case-page-tasks-decision-dates-and-next-step T08).
+			stepAction: null,
+			// The head button that opened its call to action's form, with a
+			// count so pressing it again reopens and refocuses the form.
+			headPick: null,
+			// The registered address on one line, for a note that shows it.
+			registeredAddress: '',
+			// The BSN as the server masks it ("****3021"), for a note that shows it.
+			registeredBsn: '',
 		}
 	},
 
 	computed: {
 		/**
+		 * Whether the page draws a steps block, which then holds the case's
+		 * button at the current step instead of the case block.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t08
+		 */
+		hasStepsBlock() {
+			return this.visibleBlocks.some((item) => item.kind === 'steps')
+		},
+
+		/**
 		 * The index of the page's first greeting block, -1 without one.
 		 *
 		 * @return {number}
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		firstGreetingIndex() {
 			const first = this.blocks.find((item) => item.kind === 'greeting')
 			return first ? first.index : -1
+		},
+
+		/**
+		 * The portal's line under the greeting, filled from the session: '' without one.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
+		 */
+		greetingLine() {
+			return greetingLineFor(
+				portalTextIn(this.portal?.greetingLine, this.portal?.greetingLines, this.lang),
+				this.session,
+			)
+		},
+
+		/**
+		 * The organisation button under the greeting, filled from the session.
+		 *
+		 * @return {{label: string, route: string}|null}
+		 * @spec openspec/changes/greeting-intro-and-organisation-chooser/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-name-the-organisation-under-the-greeting
+		 */
+		greetingOrganisation() {
+			return greetingOrganisationFor(this.portal?.greetingOrganisation, this.session, this.lang)
 		},
 
 		currentPage() {
@@ -777,7 +985,7 @@ export default {
 
 		/** The collections whose rows are tasks of a case (they declare `caseField`). */
 		/**
-		 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t03
 		 */
 		caseTaskCollections() {
 			return (this.currentContribution?.collections || []).filter(
@@ -793,8 +1001,79 @@ export default {
 			return collectionsTranslator(this.t, this.lang)
 		},
 
+		/**
+		 * The case screen's translator: its own strings (slice e) where this
+		 * page's do not know the key, as on the My cases page; without it a
+		 * Dutch case page asked "Please answer before ..." (T08 live).
+		 *
+		 * @return {(key: string, vars?: object) => string}
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t08
+		 */
+		caseTr() {
+			return accountPageTranslator(this.tr, this.lang)
+		},
+
 		blocks() {
-			return resolveBlocks(this.currentPage, this.currentContribution)
+			// The portal's own words for what the app wrote on the page (a je-portal's "je").
+			// The portal's own layout of the app's blocks: display, heading and
+			// place (a-portal-lays-out-contributed-blocks).
+			return resolveBlocks(
+				withBlockLayout(
+					withOwnBlockWords(this.currentPage, this.portal?.texts, this.lang),
+					this.portal?.blockLayout,
+					this.currentContribution?.app || '',
+					this.lang,
+				),
+				this.currentContribution,
+			)
+		},
+
+		/**
+		 * The portal's notes for the side column, for the blocks on screen.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+		 */
+		asideNotes() {
+			const viewer = String(this.session?.displayName || this.session?.name || '').trim()
+			// Whom the person acts for ("Machtigingen"), from the mandates the
+			// site learned at sign-in.
+			const mandates = (actingFor.mandates || []).map((mandate) => mandate?.label || '')
+			return asideNotesFor(
+				this.portal?.blockNotes,
+				{
+					app: this.currentContribution?.app || '',
+					blocks: this.visibleBlocks.map((item) => ({
+						type: item.block?.type || '',
+						collection: item.collection?.id || item.block?.collection || '',
+					})),
+				},
+				this.lang,
+			)
+				// A note filled from the open record: the term, who sees the case.
+				.map((note) => noteForRecord(note, this.activeRecord, {
+					locale: this.lang,
+					viewer,
+					mandates,
+					address: this.registeredAddress,
+					bsn: this.registeredBsn,
+				}))
+				.filter((note) => note !== null)
+		},
+
+		/**
+		 * The visible blocks in the parts they stand in (top, main, aside).
+		 *
+		 * @return {Array<{place: string, items: Array<object>}>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+		 */
+		parts() {
+			return pageParts(this.visibleBlocks, this.asideNotes.length > 0)
+		},
+
+		/** Whether the page draws a side column. */
+		hasAside() {
+			return this.parts.some((part) => part.place === 'aside')
 		},
 
 		/**
@@ -823,7 +1102,7 @@ export default {
 		 * once per record, whose switcher is the menu.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-per-record-page-draws-no-switcher-of-its-own
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-per-record-page-draws-no-switcher-of-its-own
 		 */
 		showsSwitcher() {
 			return showsRecordSwitcher(this.currentPage, this.recordRows)
@@ -921,7 +1200,7 @@ export default {
 		 * declares `heading: record`).
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		recordHeads() {
 			return this.recordPage?.heading === 'record'
@@ -932,7 +1211,7 @@ export default {
 		 * reference ("Uw zaak · 2026-0082").
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		eyebrow() {
 			const record = this.activeRecord || {}
@@ -942,6 +1221,43 @@ export default {
 			return [this.entry?.label || this.currentPage?.label, reference]
 				.filter(Boolean)
 				.join(' · ')
+		},
+
+		/**
+		 * The portal's own head over the open record (`recordHeads`), filled
+		 * from it: badge, meta line and intro; null when the portal words none.
+		 *
+		 * @return {{badge: string, meta: string, intro: Array<string>}|null}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-the-head-of-an-open-record
+		 */
+		ownHead() {
+			const head = recordHeadFor(this.portal?.recordHeads, {
+				app: this.currentContribution?.app || '',
+				collection: this.recordPage?.collection || '',
+			})
+			return filledHead(head, this.activeRecord, this.lang)
+		},
+
+		/**
+		 * The head's buttons whose action a call to action of this page runs,
+		 * in the page language; none without a portal head or an open record.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		ownHeadButtons() {
+			if (!this.recordHeads || !this.activeRecord) {
+				return []
+			}
+			const head = recordHeadFor(this.portal?.recordHeads, {
+				app: this.currentContribution?.app || '',
+				collection: this.recordPage?.collection || '',
+			})
+			const actions = this.parts
+				.flatMap((part) => part.items)
+				.filter((item) => item.kind === 'cta' && item.action && item.block?.action)
+				.map((item) => String(item.block.action))
+			return headButtons(head, this.lang, actions)
 		},
 
 		backLabel() {
@@ -959,7 +1275,7 @@ export default {
 		 * @return {Array<object>}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-may-be-the-record-page-of-a-collection
 		 * @spec openspec/specs/portal-my-cases/spec.md#requirement-a-case-read-under-a-mandate-offers-no-writes
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-leave-the-page-while-it-is-empty
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-leave-the-page-while-it-is-empty
 		 */
 		visibleBlocks() {
 			return this.recordBlocks.filter(
@@ -1074,7 +1390,12 @@ export default {
 		currentPage() {
 			this.selected = {}
 			this.pending = null
+			this.headPick = null
 			this.loadPage()
+		},
+
+		recordId() {
+			this.headPick = null
 		},
 	},
 
@@ -1086,20 +1407,25 @@ export default {
 	 */
 	mounted() {
 		this.loader = createCollectionLoader({ api: this.api, store: this.store })
-		if (!this.target && this.routeRecordId && this.recordPage) {
-			// The route chooses the record (`/mijn/<app>/<page>/<id>`). A link
-			// kept for the same record still brings its row, so a case opened
-			// under a mandate opens on its route too.
+		const routeCollection =
+			this.recordPage?.collection || listedCollectionOf(this.currentPage)
+		if (!this.target && this.routeRecordId && routeCollection) {
+			// The route chooses the record (`/mijn/<app>/<page>/<id>`), on a
+			// record page and on a page that lists it. A link kept for the
+			// same record still brings its row and its collection, so a case
+			// opened under a mandate opens on its route too.
 			const kept = consumeOpenTarget(
 				window.location,
 				window.history,
 				sessionStore(),
 			)
+			const same = kept?.id === this.routeRecordId
+			const keptCollection = same && !this.recordPage ? kept.collection : ''
 			this.target = {
 				app: this.currentContribution?.app || '',
-				collection: this.recordPage.collection,
+				collection: keptCollection || routeCollection,
 				id: this.routeRecordId,
-				row: kept?.id === this.routeRecordId ? kept.row || null : null,
+				row: same ? kept.row || null : null,
 			}
 		}
 		if (!this.target) {
@@ -1110,16 +1436,36 @@ export default {
 			)
 		}
 		this.loadPage()
+		this.loadRegisteredAddress()
 	},
 
 	methods: {
+		/**
+		 * The person's registered address and masked BSN, asked only when one
+		 * of the portal's notes shows `{address}` or `{bsn}`; an answer
+		 * without one leaves that line of the note out.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-name-whom-the-person-acts-for
+		 * @spec openspec/specs/registered-details/spec.md#requirement-a-resident-sees-their-own-brp-record-req-ird-001
+		 */
+		async loadRegisteredAddress() {
+			const notes = this.portal?.blockNotes
+			if (!(notesAsk(notes, 'address') || notesAsk(notes, 'bsn')) || typeof this.api?.fetchRegisteredDetails !== 'function') {
+				return
+			}
+			const details = await this.api.fetchRegisteredDetails()
+			this.registeredAddress = addressLine(details)
+			this.registeredBsn = maskedBsn(details)
+		},
+
 		/**
 		 * The component a collection block's display draws with, or null for
 		 * the table (site-school-blocks).
 		 *
 		 * @param {string} display The block's display.
 		 * @return {string|null} The component name.
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
 		 */
 		displayComponent(display) {
 			return (
@@ -1182,6 +1528,7 @@ export default {
 				|| this.blocks.some(
 					(item) =>
 						groupBound(item.block)
+						|| groupBound(item.block?.next)
 						|| (item.block?.sources || []).some(groupBound),
 				)
 			if (source && wanted && !this.store[source.id]) {
@@ -1245,6 +1592,50 @@ export default {
 		},
 
 		/**
+		 * `{today}`, `{nextTime}` and `{nextTitle}` of a text block on the open record.
+		 *
+		 * @param {object} block The text block.
+		 * @return {Record<string, string>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-on-a-record-page-may-say-where-the-record-stands-today-and-what-comes-next
+		 */
+		todayOf(block) {
+			if (!block?.status && !block?.next) {
+				return {}
+			}
+			return todayValues(
+				this.activeRecord,
+				block,
+				{
+					statusRows: block.status
+						? this.loadedOf({ id: block.status.collection })
+						: null,
+					nextRows: block.next
+						? narrowToRecord(
+							this.loadedOf({ id: block.next.collection }).objects,
+							block.next,
+							this.activeRecord,
+							this.scopeGroups,
+						)
+						: [],
+				},
+				this.today || new Date(),
+				this.lang,
+			)
+		},
+
+		/**
+		 * The tone a text block with a `status` wears today (board
+		 * wilgenboom/Detail: the green line), or ''.
+		 *
+		 * @param {object} item The template block.
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-on-a-record-page-may-say-where-the-record-stands-today-and-what-comes-next
+		 */
+		toneOfTemplate(item) {
+			return item.block?.status ? this.todayOf(item.block).todayTone || '' : ''
+		},
+
+		/**
 		 * The sentences of a template block, filled from the open record.
 		 *
 		 * @param {object} item The template block.
@@ -1255,10 +1646,17 @@ export default {
 			const collection = (this.currentContribution?.collections || []).find(
 				(c) => c && c.id === this.recordPage?.collection,
 			)
-			return fillTemplate(item.block.template, this.activeRecord, {
+			const record = this.activeRecord
+				? { ...this.activeRecord, ...this.todayOf(item.block) }
+				: this.activeRecord
+			return fillTemplate(item.block.template, record, {
 				whenEmpty: item.block.whenEmpty || {},
-				fields: Array.isArray(collection?.fields) ? collection.fields : null,
+				fields: Array.isArray(collection?.fields)
+					? [...collection.fields, ...TODAY_FIELDS]
+					: null,
 				locale: this.lang,
+				marks: Array.isArray(item.block.marks) ? item.block.marks : [],
+				months: Array.isArray(item.block.months) ? item.block.months : [],
 			})
 		},
 
@@ -1285,14 +1683,73 @@ export default {
 			// A cta with `withRecord` on a record page carries the open record,
 			// for an action that creates something about it
 			// (case-actions-on-the-case-page).
-			const withRecord =
+			const recordBlock =
 				block.withRecord === true && this.recordId
 					? { ...block, record: String(this.recordId) }
 					: block
+			// A head button opens this call to action, so it draws no button
+			// of its own (board rijkshuisstijl/PtCase).
+			const withRecord = this.ownHeadButtons.some(
+				(button) => button.action === String(block.action || ''),
+			)
+				? { ...recordBlock, headOpens: true }
+				: recordBlock
 			if (!/\{\w+\}/.test(String(block.label || ''))) {
 				return withRecord
 			}
 			return { ...withRecord, label: recordLabel(block, this.labelRecord) }
+		},
+
+		/**
+		 * Open the call to action a head button names, in its place on the
+		 * page, under the button's label and with its preset.
+		 *
+		 * @param {object} button The head button.
+		 * @return {void}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		openFromHead(button) {
+			this.headPick = {
+				key: button.key,
+				action: button.action,
+				label: button.label,
+				preset: button.preset,
+				n: (this.headPick?.n || 0) + 1,
+			}
+		},
+
+		/**
+		 * What a call to action opens with: the head button that named its
+		 * action, or null.
+		 *
+		 * @param {object} item The cta item.
+		 * @return {object|null}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		openingFor(item) {
+			return this.headPick && this.headPick.action === String(item.block?.action || '')
+				? this.headPick
+				: null
+		},
+
+		/**
+		 * A form a head button opened is closed: the focus goes back to that
+		 * button.
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		headFormClosed() {
+			const key = this.headPick?.key
+			this.headPick = null
+			if (!key) {
+				return
+			}
+			this.$nextTick(() => {
+				const ref = this.$refs[`headButton-${key}`]
+				const button = Array.isArray(ref) ? ref[0] : ref
+				button?.focus?.()
+			})
 		},
 
 		/**
@@ -1303,14 +1760,22 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-cta-block-may-open-a-page-or-a-site-route-for-the-open-record-with-the-record-in-its-label-req-smo-024
 		 */
 		tilesOf(item) {
+			const inbox = routeForNav({ special: 'inbox' })
+			const unread = Array.isArray(this.contributions)
+				? 0
+				: Number(this.contributions?.unreadCount) || 0
 			return item.tiles
 				.map((block, i) => {
 					const target = this.tileTarget(block)
+					// The tile that opens the inbox carries its unread count (board kvk/PtHome).
+					const count = target.route === inbox && unread > 0 ? unread : 0
 					return {
 						key: `${item.index}:${i}`,
 						label: recordLabel(block, this.labelRecord),
 						route: target.route,
 						carriesRecord: target.carriesRecord,
+						count,
+						countLabel: count > 0 ? this.tr('{count} unread', { count }) : '',
 						block,
 					}
 				})
@@ -1506,7 +1971,34 @@ export default {
 			) {
 				return this.activeRecord
 			}
-			return this.selected[item.collection.id] || null
+			return this.selectedOf(item.collection)
+		},
+
+		/**
+		 * The row picked in a collection's table, else the row a detail block
+		 * on this page opens on (`opensRow`, blockLayout), else null.
+		 *
+		 * @param {object} collection The collection.
+		 * @return {object|null}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+		 */
+		selectedOf(collection) {
+			const id = collection?.id
+			if (this.selected[id]) {
+				return this.selected[id]
+			}
+			if (this.recordPage && this.recordPage.collection === id) {
+				return null
+			}
+			const detail = this.blocks.find(
+				(item) =>
+					item.kind === 'detail'
+					&& item.collection?.id === id
+					&& item.block?.opensRow,
+			)
+			return detail
+				? openingRow(detail.block, this.loadedOf(detail.collection).objects)
+				: null
 		},
 
 		/**
@@ -1599,6 +2091,17 @@ export default {
 		},
 
 		/**
+		 * The rows a `together` documents block lists the papers of.
+		 *
+		 * @param {object} item The page item.
+		 * @return {Array<object>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-each-record-documents-block-may-gather-the-papers-of-some-records-in-one-card
+		 */
+		togetherRowsOf(item) {
+			return togetherRows(item.block, this.loadedOf(item.collection).objects)
+		},
+
+		/**
 		 * @param {object} row A row.
 		 * @return {string} Its id.
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-documents-block-for-each-record-shows-one-group-per-record
@@ -1631,7 +2134,12 @@ export default {
 		 */
 		showsHeading(item) {
 			const label = this.headingOf(item)
-			return label !== '' && label !== (this.entry && this.entry.label)
+			// Nor when it repeats the app's own name of a page the portal renamed.
+			return (
+				label !== ''
+				&& label !== (this.entry && this.entry.label)
+				&& label !== (this.entry && this.entry.appLabel)
+			)
 		},
 
 		/**
@@ -1664,6 +2172,101 @@ export default {
 
 		offers(action, row) {
 			return offersRowAction(action, row)
+		},
+
+		/**
+		 * The row actions a dated-rows block draws on its rows, with where a
+		 * click goes, and on a record page's list the row that opens its
+		 * record; nothing for bars and chips.
+		 *
+		 * @param {object} item The page block.
+		 * @return {object} Props and the listener for the display component.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-be-titled-by-its-day-and-offer-its-row-actions
+		 */
+		/**
+		 * The portal's closing line for a detail card's action card, or ''.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-offer-a-row-action-as-a-card-under-a-records-card
+		 */
+		actionNoteOf(item) {
+			return actionNoteFor(
+				this.portal?.blockNotes,
+				{
+					app: this.currentContribution?.app || '',
+					collection: item.collection?.id || '',
+				},
+				this.lang,
+			)
+		},
+
+		/**
+		 * The portal's note under a collection block, in the page language, or null.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {object|null} `{title, text, label, route}`.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block
+		 */
+		blockNoteOf(item) {
+			return blockNoteFor(
+				this.portal?.blockNotes,
+				{
+					app: this.currentContribution?.app || '',
+					collection: item.collection?.id || '',
+					type: item.block?.type || '',
+				},
+				this.lang,
+			)
+		},
+
+		/**
+		 * How a table's rows read when the portal draws it as a list, or null
+		 * for the table (zuidwaard/PtInvoices: Al je facturen aside).
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {object|null}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-collection-table-as-a-list
+		 */
+		listLayoutOf(item) {
+			const rows = item.block?.rows
+			return item.block?.display === 'list' && rows && typeof rows === 'object' ? rows : null
+		},
+
+		rowsProps(item) {
+			if (item.block.display !== 'rows') {
+				return {}
+			}
+			const props = {}
+			// A link beside the heading to another page ("Facturen" above a
+			// project's money), when the resident is offered that page.
+			const head = headLinkEntry(
+				this.nav,
+				item.block,
+				this.currentContribution?.app || '',
+			)
+			if (head) {
+				const route = routeForNav(head.entry)
+				props.headLink = {
+					label: head.label,
+					route,
+					href: this.hrefOf(route),
+				}
+				props.onNavigate = (target) => this.$emit('navigate', target)
+			}
+			if ((item.tableActions || []).length) {
+				props.rowActions = item.tableActions
+				props.offers = this.offers
+				props.busyRow = this.busyRow
+				props.onRowAction = (action, row) => this.onRowAction(item, action, row)
+			}
+			// The list of a record page opens the record a resident picks,
+			// as the table's row does ("Wiskunde A" opens that subject).
+			if (this.recordPage && item.collection?.id === this.recordPage.collection) {
+				props.selectable = true
+				props.onSelect = (row) => this.select(item.collection, row)
+			}
+			return props
 		},
 
 		/**
@@ -1749,6 +2352,20 @@ export default {
 		},
 
 		/**
+		 * Whether the pressed row action's dialog belongs under this block:
+		 * the block it was pressed in, so a table and a detail card of one
+		 * collection do not both open it.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {boolean}
+		 */
+		pendingHere(item) {
+			return Boolean(this.pending)
+				&& this.pending.collectionId === item.collection?.id
+				&& (this.pending.index === undefined || this.pending.index === item.index)
+		},
+
+		/**
 		 * A row button: an endpoint action opens its step below the table, a
 		 * `type: update` action with fields to fill in opens its form there
 		 * (site-action-forms), and a transition without fields runs at once
@@ -1764,6 +2381,7 @@ export default {
 			if (action.type === 'update' && asksInput(action)) {
 				this.pending = {
 					collectionId: item.collection.id,
+					index: item.index,
 					action,
 					row,
 					dialog: 'form',
@@ -1773,6 +2391,7 @@ export default {
 			if (isEndpointRowAction(action)) {
 				this.pending = {
 					collectionId: item.collection.id,
+					index: item.index,
 					action,
 					row,
 					dialog: dialogFor(action),
@@ -1795,7 +2414,7 @@ export default {
 		 *
 		 * @param {object} item The messages item.
 		 * @return {object|null}
-		 * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+		 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
 		 */
 		askBlock(item) {
 			return askBlockOf(item.block, this.tr)
@@ -1808,7 +2427,7 @@ export default {
 		 * @param {object} item The messages item.
 		 * @param {object} [written] The action that wrote.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+		 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
 		 */
 		async afterAsk(item, written) {
 			await this.afterWrite(written || item.action)
@@ -1842,6 +2461,42 @@ export default {
 </script>
 
 <style scoped>
+/* A text block that says where the record stands today wears that day's tone
+   (board wilgenboom/Detail: the green line), in the set's status colours. */
+.pq-contribution-page__template--success,
+.pq-contribution-page__template--warning,
+.pq-contribution-page__template--error {
+	/* A line of its own, also in the record head's row of buttons. */
+	flex: 0 0 100%;
+	box-sizing: border-box;
+	margin-block-end: var(--utrecht-space-block-md, 1rem);
+	padding: 0.75rem 1.25rem;
+	border: 1px solid currentcolor;
+	border-radius: 0.625rem;
+}
+
+.pq-contribution-page__template--success {
+	border-color: var(--nldesign-component-status-badge-success-color, var(--nl-data-badge-success-color, currentcolor));
+	background-color: var(--nldesign-component-status-badge-success-background-color, var(--nl-data-badge-success-background-color, transparent));
+}
+
+.pq-contribution-page__template--warning {
+	border-color: var(--nldesign-component-status-badge-warning-color, var(--nl-data-badge-warning-color, currentcolor));
+	background-color: var(--nldesign-component-status-badge-warning-background-color, var(--nl-data-badge-warning-background-color, transparent));
+}
+
+.pq-contribution-page__template--error {
+	border-color: var(--nldesign-component-status-badge-error-color, var(--nl-data-badge-error-color, currentcolor));
+	background-color: var(--nldesign-component-status-badge-error-background-color, var(--nl-data-badge-error-background-color, transparent));
+}
+
+.pq-contribution-page__template--success .utrecht-paragraph,
+.pq-contribution-page__template--warning .utrecht-paragraph,
+.pq-contribution-page__template--error .utrecht-paragraph {
+	display: inline;
+	margin: 0 0.3em 0 0;
+}
+
 .pq-contribution-page__collection {
 	margin-block-end: var(--utrecht-space-block-lg, 1.5rem);
 }
@@ -1883,5 +2538,87 @@ export default {
 
 .pq-record__title--h1 {
 	line-height: 1.15;
+}
+
+/* The portal's own head (recordHeads): the status badge and the meta line
+   over the title, the intro under it (board rijkshuisstijl/PtCase). */
+.pq-record__meta {
+	margin: 0;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.375rem 0.75rem;
+	font-size: 0.875rem;
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
+	);
+}
+
+.pq-record__badge {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.1875rem 0.625rem;
+	border-radius: var(--nldesign-border-radius-small, 2px);
+	background: var(
+		--nldesign-color-background-subtle,
+		color-mix(in srgb, currentColor 8%, transparent)
+	);
+	color: var(--nldesign-color-primary, var(--utrecht-document-color, CanvasText));
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.pq-record__intro {
+	margin: 0;
+	max-inline-size: 46rem;
+}
+
+/* The head's buttons beside the titles, wrapping under them when narrow
+   (board rijkshuisstijl/PtCase). */
+.pq-record__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.625rem;
+}
+
+/* The parts of a page (a-portal-lays-out-contributed-blocks). One part
+   draws as if it were not there. */
+.pq-contribution-page__part--all {
+	display: contents;
+}
+
+/* With a side column: what stands before the parts and the top part run
+   across the width, then the main part beside the aside. Narrow screens
+   keep one column, the aside after the main part. */
+.pq-contribution-page--columns {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	column-gap: var(--utrecht-space-block-lg, 1.5rem);
+	align-items: start;
+}
+
+.pq-contribution-page__part--aside {
+	display: flex;
+	flex-direction: column;
+	gap: var(--utrecht-space-block-md, 1rem);
+}
+
+@media (min-width: 64em) {
+	.pq-contribution-page--columns {
+		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+	}
+
+	.pq-contribution-page--columns > :not(.pq-contribution-page__part--main):not(.pq-contribution-page__part--aside) {
+		grid-column: 1 / -1;
+	}
+
+	.pq-contribution-page--columns > .pq-contribution-page__part--main {
+		grid-column: 1;
+	}
+
+	.pq-contribution-page--columns > .pq-contribution-page__part--aside {
+		grid-column: 2;
+	}
 }
 </style>

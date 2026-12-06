@@ -39,7 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Portaliq\Controller\PortalCosignController
  * @uses   \OCA\Portaliq\Kernel\Support\SessionTrust
  *
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 class PortalCosignControllerTest extends TestCase {
 
@@ -198,7 +198,7 @@ class PortalCosignControllerTest extends TestCase {
 	/**
 	 * Mijn zaken: the signed-in resident gets their own held requests of this portal.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function testHeldListsTheSignedInResidentsOwnRequestsOfThisPortal(): void {
 		$requests = [['reference' => 'AANVRAAG-1', 'route' => 'woo', 'submittedAt' => '', 'state' => 'awaiting-cosign', 'cosign' => ['state' => 'awaiting', 'name' => 'Henk de Vries', 'deadline' => '2026-10-22']]];
@@ -212,7 +212,7 @@ class PortalCosignControllerTest extends TestCase {
 	/**
 	 * Without a session or a portal nothing is listed.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function testHeldNeedsASessionAndAPortal(): void {
 		$this->cosign->expects($this->never())->method('heldBy');
@@ -229,7 +229,7 @@ class PortalCosignControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function testHeldReadsThePortalTheSiteNamesInItsHeader(): void {
 		$request = $this->createMock(originalClassName: IRequest::class);
@@ -277,4 +277,54 @@ class PortalCosignControllerTest extends TestCase {
 
 		return new PortalCosignController(request: $request, portals: $portals, session: $session, cosign: $this->cosign, flow: $this->flow);
 	}//end controller()
+	/**
+	 * cosign-waits-on-the-case: a link that names a case opens, signs and
+	 * refuses there, with the signed-in subject and the code; the portal
+	 * queue is not asked.
+	 *
+	 * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+	 */
+	public function testALinkThatNamesACaseIsAnsweredOnTheCase(): void {
+		$this->cosign->expects($this->never())->method('open');
+		$claim = ['case' => 'case-1', 'kind' => 'cosign', 'code' => '7RQ-K3M'];
+		$this->flow->expects($this->exactly(3))->method('onCase')->willReturnCallback(
+			static function (array $subject, array $claim, string $answer): array {
+				if ($subject['subjectRef'] !== 'bsn-henk' || $claim !== ['case' => 'case-1', 'kind' => 'cosign', 'code' => '7RQ-K3M']) {
+					return ['ok' => false, 'reason' => 'unknown', 'reference' => '', 'submission' => []];
+				}
+
+				if ($answer === '') {
+					return ['ok' => true, 'reason' => '', 'submission' => ['reference' => 'ZAAK-1', 'answers' => ['Request' => 'Woo-verzoek']]];
+				}
+
+				return ['ok' => true, 'reason' => '', 'reference' => ''];
+			}
+		);
+		$controller = $this->controller(site: self::SITE, subject: self::HENK);
+
+		$opened  = $controller->open(code: $claim['code'], case: 'case-1', kind: 'cosign');
+		$signed  = $controller->sign(code: $claim['code'], confirmed: true, case: 'case-1', kind: 'cosign');
+		$refused = $controller->refuse(code: $claim['code'], case: 'case-1', kind: 'cosign');
+
+		$this->assertSame(['submission' => ['reference' => 'ZAAK-1', 'answers' => ['Request' => 'Woo-verzoek']]], $opened->getData());
+		$this->assertSame(['state' => 'signed', 'reference' => ''], $signed->getData());
+		$this->assertSame(['state' => 'refused', 'reference' => ''], $refused->getData());
+	}//end testALinkThatNamesACaseIsAnsweredOnTheCase()
+
+	/**
+	 * On a case too: the DigiD session comes first, confirming comes first, and the case app's reasons keep their status.
+	 *
+	 * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+	 */
+	public function testOnTheCaseTheSameChecksAndReasonsHold(): void {
+		$this->flow->method('onCase')->willReturn(['ok' => false, 'reason' => 'same-subject', 'reference' => '', 'submission' => []]);
+
+		$signIn  = $this->controller(site: self::SITE, subject: null)->open(code: '7RQ-K3M', case: 'case-1', kind: 'cosign');
+		$confirm = $this->controller(site: self::SITE, subject: self::HENK)->sign(code: '7RQ-K3M', confirmed: false, case: 'case-1', kind: 'cosign');
+		$own     = $this->controller(site: self::SITE, subject: self::HENK)->sign(code: '7RQ-K3M', confirmed: true, case: 'case-1', kind: 'cosign');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $signIn->getStatus());
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $confirm->getStatus());
+		$this->assertSame([Http::STATUS_FORBIDDEN, ['error' => 'same_subject']], [$own->getStatus(), $own->getData()]);
+	}//end testOnTheCaseTheSameChecksAndReasonsHold()
 }//end class

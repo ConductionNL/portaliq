@@ -13,8 +13,10 @@ import {
 	deriveColumns,
 	detailFields,
 	formatCell,
+	templated,
 	valueLabel,
 } from '../src/site/components/collections/cells.js'
+import { addressLine } from '../src/site/lib/postalAddress.js'
 import { renderSfc } from './support/render-sfc.mjs'
 
 const t = (key) => key
@@ -206,4 +208,39 @@ test('the detail card leaves out a declared field without a value', async () => 
 	})
 	assert.match(named, /Behandeld door/)
 	assert.match(named, /Team Woo/)
+})
+
+test('a detail field reads inside its fieldConfigs template', () => {
+	const billing = {
+		id: 'myBilling',
+		fields: ['paymentTermDays', 'iban'],
+		fieldConfigs: {
+			paymentTermDays: { label: 'Betaaltermijn', template: '{value} dagen · iDEAL of overmaken' },
+			iban: { label: 'Rekening voor terugbetalingen' },
+		},
+	}
+	const fields = detailFields(billing, { paymentTermDays: 14, iban: 'NL00DEMO0000000388' })
+	const term = fields.find((field) => field.field === 'paymentTermDays')
+	assert.equal(templated(formatCell(14, term.render, nl), term.template), '14 dagen · iDEAL of overmaken')
+	const iban = fields.find((field) => field.field === 'iban')
+	assert.equal('template' in iban, false)
+	assert.equal(templated('NL00DEMO0000000388', iban.template), 'NL00DEMO0000000388')
+	assert.equal(templated('', term.template), '')
+})
+
+test('a field with format address reads as one postal line', () => {
+	const contact = {
+		id: 'myContact',
+		fields: ['address'],
+		fieldConfigs: { address: { label: 'Adres', format: 'address' } },
+	}
+	const wilma = { street: 'Dijkweg', houseNumber: '14', postcode: '2999DA', city: 'Zuiddrecht', country: 'NL' }
+	const [field] = detailFields(contact, { address: wilma })
+	assert.equal(field.render, 'address')
+	assert.equal(formatCell(wilma, field.render, nl), 'Dijkweg 14, 2999 DA Zuiddrecht')
+	assert.equal(addressLine({ streetName: 'Rue Haute', number: 3, houseNumberAddition: 'b', postalCode: '1000', locality: 'Brussel', country: 'BE' }), 'Rue Haute 3b, 1000 Brussel, BE')
+	assert.equal(addressLine('Dijkweg 14, Zuiddrecht'), 'Dijkweg 14, Zuiddrecht')
+	assert.equal(addressLine({ city: 'Zuiddrecht' }), 'Zuiddrecht')
+	assert.equal(addressLine(null), '')
+	assert.equal(addressLine(['x']), '')
 })

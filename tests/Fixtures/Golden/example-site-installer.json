@@ -109,6 +109,16 @@
             ],
             [
                 "rows.keyed",
+                "sharedBlock",
+                "demo"
+            ],
+            [
+                "rows.keyed",
+                "sharedBlock",
+                "demo"
+            ],
+            [
+                "rows.keyed",
                 "menu",
                 "demo"
             ],
@@ -259,7 +269,8 @@
                     ],
                     "form": [
                         "form-2"
-                    ]
+                    ],
+                    "sharedBlock": []
                 }
             ],
             [
@@ -269,6 +280,11 @@
             [
                 "rows.keyed",
                 "form",
+                "demo"
+            ],
+            [
+                "rows.keyed",
+                "sharedBlock",
                 "demo"
             ],
             [
@@ -533,6 +549,12 @@
                     "created": 1,
                     "kept": 0,
                     "arrived": 1
+                },
+                "sharedBlock": {
+                    "declared": 0,
+                    "created": 0,
+                    "kept": 0,
+                    "arrived": 0
                 },
                 "menu": {
                     "declared": 2,
@@ -743,6 +765,16 @@
             ],
             [
                 "rows.keyed",
+                "sharedBlock",
+                "demo"
+            ],
+            [
+                "rows.keyed",
+                "sharedBlock",
+                "demo"
+            ],
+            [
+                "rows.keyed",
                 "menu",
                 "demo"
             ],
@@ -893,7 +925,8 @@
                     ],
                     "form": [
                         "form-2"
-                    ]
+                    ],
+                    "sharedBlock": []
                 }
             ],
             [
@@ -903,6 +936,11 @@
             [
                 "rows.keyed",
                 "form",
+                "demo"
+            ],
+            [
+                "rows.keyed",
+                "sharedBlock",
                 "demo"
             ],
             [
@@ -1164,6 +1202,12 @@
                     "kept": 0,
                     "arrived": 1
                 },
+                "sharedBlock": {
+                    "declared": 0,
+                    "created": 0,
+                    "kept": 0,
+                    "arrived": 0
+                },
                 "menu": {
                     "declared": 2,
                     "created": 2,
@@ -1371,6 +1415,16 @@
             ],
             [
                 "rows.keyed",
+                "sharedBlock",
+                "demo"
+            ],
+            [
+                "rows.keyed",
+                "sharedBlock",
+                "demo"
+            ],
+            [
+                "rows.keyed",
                 "menu",
                 "demo"
             ],
@@ -1521,7 +1575,8 @@
                     ],
                     "form": [
                         "form-2"
-                    ]
+                    ],
+                    "sharedBlock": []
                 }
             ],
             [
@@ -1531,6 +1586,11 @@
             [
                 "rows.keyed",
                 "form",
+                "demo"
+            ],
+            [
+                "rows.keyed",
+                "sharedBlock",
                 "demo"
             ],
             [
@@ -1792,6 +1852,12 @@
                     "kept": 0,
                     "arrived": 1
                 },
+                "sharedBlock": {
+                    "declared": 0,
+                    "created": 0,
+                    "kept": 0,
+                    "arrived": 0
+                },
                 "menu": {
                     "declared": 2,
                     "created": 2,
@@ -1983,6 +2049,16 @@
             ],
             [
                 "rows.keyed",
+                "sharedBlock",
+                "demo"
+            ],
+            [
+                "rows.keyed",
+                "sharedBlock",
+                "demo"
+            ],
+            [
+                "rows.keyed",
                 "menu",
                 "demo"
             ],
@@ -2115,6 +2191,11 @@
             [
                 "rows.keyed",
                 "form",
+                "demo"
+            ],
+            [
+                "rows.keyed",
+                "sharedBlock",
                 "demo"
             ],
             [
@@ -2294,6 +2375,12 @@
                     "created": 0,
                     "kept": 1,
                     "arrived": 1
+                },
+                "sharedBlock": {
+                    "declared": 0,
+                    "created": 0,
+                    "kept": 0,
+                    "arrived": 0
                 },
                 "menu": {
                     "declared": 2,
@@ -2498,6 +2585,16 @@
             ],
             [
                 "rows.keyed",
+                "sharedBlock",
+                "demo"
+            ],
+            [
+                "rows.keyed",
+                "sharedBlock",
+                "demo"
+            ],
+            [
+                "rows.keyed",
                 "menu",
                 "demo"
             ],
@@ -2648,7 +2745,8 @@
                     ],
                     "form": [
                         "form-1"
-                    ]
+                    ],
+                    "sharedBlock": []
                 }
             ],
             [
@@ -2658,6 +2756,11 @@
             [
                 "rows.keyed",
                 "form",
+                "demo"
+            ],
+            [
+                "rows.keyed",
+                "sharedBlock",
                 "demo"
             ],
             [
@@ -2907,6 +3010,12 @@
                     "kept": 0,
                     "arrived": 1
                 },
+                "sharedBlock": {
+                    "declared": 0,
+                    "created": 0,
+                    "kept": 0,
+                    "arrived": 0
+                },
                 "menu": {
                     "declared": 2,
                     "created": 2,
@@ -3117,6 +3226,16 @@
             ],
             [
                 "rows.keyed",
+                "sharedBlock",
+                "demo"
+            ],
+            [
+                "rows.keyed",
+                "sharedBlock",
+                "demo"
+            ],
+            [
+                "rows.keyed",
                 "menu",
                 "demo"
             ],
@@ -3267,7 +3386,8 @@
                     ],
                     "form": [
                         "form-2"
-                    ]
+                    ],
+                    "sharedBlock": []
                 }
             ],
             [
@@ -3277,6 +3397,11 @@
             [
                 "rows.keyed",
                 "form",
+                "demo"
+            ],
+            [
+                "rows.keyed",
+                "sharedBlock",
                 "demo"
             ],
             [
@@ -3525,6 +3650,12 @@
                     "created": 1,
                     "kept": 0,
                     "arrived": 1
+                },
+                "sharedBlock": {
+                    "declared": 0,
+                    "created": 0,
+                    "kept": 0,
+                    "arrived": 0
                 },
                 "menu": {
                     "declared": 2,
@@ -3743,6 +3874,16 @@
             ],
             [
                 "rows.keyed",
+                "sharedBlock",
+                "demo"
+            ],
+            [
+                "rows.keyed",
+                "sharedBlock",
+                "demo"
+            ],
+            [
+                "rows.keyed",
                 "menu",
                 "demo"
             ],
@@ -3890,7 +4031,8 @@
                     ],
                     "form": [
                         "form-2"
-                    ]
+                    ],
+                    "sharedBlock": []
                 }
             ],
             [
@@ -3900,6 +4042,11 @@
             [
                 "rows.keyed",
                 "form",
+                "demo"
+            ],
+            [
+                "rows.keyed",
+                "sharedBlock",
                 "demo"
             ],
             [
@@ -4139,6 +4286,12 @@
                     "kept": 0,
                     "arrived": 1
                 },
+                "sharedBlock": {
+                    "declared": 0,
+                    "created": 0,
+                    "kept": 0,
+                    "arrived": 0
+                },
                 "menu": {
                     "declared": 2,
                     "created": 2,
@@ -4345,6 +4498,16 @@
             ],
             [
                 "rows.keyed",
+                "sharedBlock",
+                "demo"
+            ],
+            [
+                "rows.keyed",
+                "sharedBlock",
+                "demo"
+            ],
+            [
+                "rows.keyed",
                 "menu",
                 "demo"
             ],
@@ -4494,7 +4657,8 @@
                     ],
                     "form": [
                         "form-2"
-                    ]
+                    ],
+                    "sharedBlock": []
                 }
             ],
             [
@@ -4504,6 +4668,11 @@
             [
                 "rows.keyed",
                 "form",
+                "demo"
+            ],
+            [
+                "rows.keyed",
+                "sharedBlock",
                 "demo"
             ],
             [
@@ -4735,6 +4904,12 @@
                     "created": 1,
                     "kept": 0,
                     "arrived": 1
+                },
+                "sharedBlock": {
+                    "declared": 0,
+                    "created": 0,
+                    "kept": 0,
+                    "arrived": 0
                 },
                 "menu": {
                     "declared": 2,
@@ -4949,6 +5124,16 @@
             ],
             [
                 "rows.keyed",
+                "sharedBlock",
+                "demo"
+            ],
+            [
+                "rows.keyed",
+                "sharedBlock",
+                "demo"
+            ],
+            [
+                "rows.keyed",
                 "menu",
                 "demo"
             ],
@@ -5096,7 +5281,8 @@
                     "glossaryTerm": [
                         "glossaryTerm-8"
                     ],
-                    "form": []
+                    "form": [],
+                    "sharedBlock": []
                 }
             ],
             [
@@ -5106,6 +5292,11 @@
             [
                 "rows.keyed",
                 "form",
+                "demo"
+            ],
+            [
+                "rows.keyed",
+                "sharedBlock",
                 "demo"
             ],
             [
@@ -5342,6 +5533,12 @@
                 },
                 "form": {
                     "declared": 1,
+                    "created": 0,
+                    "kept": 0,
+                    "arrived": 0
+                },
+                "sharedBlock": {
+                    "declared": 0,
                     "created": 0,
                     "kept": 0,
                     "arrived": 0
@@ -5551,6 +5748,16 @@
             ],
             [
                 "rows.keyed",
+                "sharedBlock",
+                "demo"
+            ],
+            [
+                "rows.keyed",
+                "sharedBlock",
+                "demo"
+            ],
+            [
+                "rows.keyed",
                 "menu",
                 "demo"
             ],
@@ -5701,7 +5908,8 @@
                     ],
                     "form": [
                         "form-2"
-                    ]
+                    ],
+                    "sharedBlock": []
                 }
             ],
             [
@@ -5711,6 +5919,11 @@
             [
                 "rows.keyed",
                 "form",
+                "demo"
+            ],
+            [
+                "rows.keyed",
+                "sharedBlock",
                 "demo"
             ],
             [
@@ -5928,6 +6141,12 @@
                     "kept": 0,
                     "arrived": 1
                 },
+                "sharedBlock": {
+                    "declared": 0,
+                    "created": 0,
+                    "kept": 0,
+                    "arrived": 0
+                },
                 "menu": {
                     "declared": 2,
                     "created": 2,
@@ -6084,6 +6303,16 @@
             ],
             [
                 "rows.keyed",
+                "sharedBlock",
+                "demo"
+            ],
+            [
+                "rows.keyed",
+                "sharedBlock",
+                "demo"
+            ],
+            [
+                "rows.keyed",
                 "menu",
                 "demo"
             ],
@@ -6209,7 +6438,8 @@
                     ],
                     "newsItem": [],
                     "glossaryTerm": [],
-                    "form": []
+                    "form": [],
+                    "sharedBlock": []
                 }
             ],
             [
@@ -6219,6 +6449,11 @@
             [
                 "rows.keyed",
                 "form",
+                "demo"
+            ],
+            [
+                "rows.keyed",
+                "sharedBlock",
                 "demo"
             ],
             [
@@ -6428,6 +6663,12 @@
                     "arrived": 1
                 },
                 "form": {
+                    "declared": 0,
+                    "created": 0,
+                    "kept": 0,
+                    "arrived": 0
+                },
+                "sharedBlock": {
                     "declared": 0,
                     "created": 0,
                     "kept": 0,
@@ -6616,6 +6857,16 @@
             ],
             [
                 "rows.keyed",
+                "sharedBlock",
+                "demo"
+            ],
+            [
+                "rows.keyed",
+                "sharedBlock",
+                "demo"
+            ],
+            [
+                "rows.keyed",
                 "menu",
                 "demo"
             ],
@@ -6716,7 +6967,8 @@
                     ],
                     "form": [
                         "form-2"
-                    ]
+                    ],
+                    "sharedBlock": []
                 }
             ],
             [
@@ -6726,6 +6978,11 @@
             [
                 "rows.keyed",
                 "form",
+                "demo"
+            ],
+            [
+                "rows.keyed",
+                "sharedBlock",
                 "demo"
             ],
             [
@@ -6898,6 +7155,12 @@
                     "kept": 0,
                     "arrived": 1
                 },
+                "sharedBlock": {
+                    "declared": 0,
+                    "created": 0,
+                    "kept": 0,
+                    "arrived": 0
+                },
                 "menu": {
                     "declared": 2,
                     "created": 2,
@@ -7069,6 +7332,16 @@
             ],
             [
                 "rows.keyed",
+                "sharedBlock",
+                "demo"
+            ],
+            [
+                "rows.keyed",
+                "sharedBlock",
+                "demo"
+            ],
+            [
+                "rows.keyed",
                 "menu",
                 "demo"
             ],
@@ -7219,7 +7492,8 @@
                     ],
                     "form": [
                         "form-2"
-                    ]
+                    ],
+                    "sharedBlock": []
                 }
             ],
             [
@@ -7229,6 +7503,11 @@
             [
                 "rows.keyed",
                 "form",
+                "demo"
+            ],
+            [
+                "rows.keyed",
+                "sharedBlock",
                 "demo"
             ],
             [
@@ -7493,6 +7772,12 @@
                     "created": 1,
                     "kept": 0,
                     "arrived": 1
+                },
+                "sharedBlock": {
+                    "declared": 0,
+                    "created": 0,
+                    "kept": 0,
+                    "arrived": 0
                 },
                 "menu": {
                     "declared": 2,
@@ -7692,6 +7977,16 @@
             ],
             [
                 "rows.keyed",
+                "sharedBlock",
+                "demo"
+            ],
+            [
+                "rows.keyed",
+                "sharedBlock",
+                "demo"
+            ],
+            [
+                "rows.keyed",
                 "menu",
                 "demo"
             ],
@@ -7809,7 +8104,8 @@
                         "newsItem-5"
                     ],
                     "glossaryTerm": [],
-                    "form": []
+                    "form": [],
+                    "sharedBlock": []
                 }
             ],
             [
@@ -7819,6 +8115,11 @@
             [
                 "rows.keyed",
                 "form",
+                "demo"
+            ],
+            [
+                "rows.keyed",
+                "sharedBlock",
                 "demo"
             ],
             [
@@ -7993,6 +8294,12 @@
                     "created": 0,
                     "kept": 1,
                     "arrived": 1
+                },
+                "sharedBlock": {
+                    "declared": 0,
+                    "created": 0,
+                    "kept": 0,
+                    "arrived": 0
                 },
                 "menu": {
                     "declared": 2,

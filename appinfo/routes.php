@@ -117,6 +117,8 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // The identity space (portal-identity-space). Staff acts, gated by
         // the ADR-023 action `portal.provision`; a citizen never reaches them.
         ['name' => 'portalAccountAdmin#provision', 'url' => '/api/accounts/provision', 'verb' => 'POST'],
+        ['name' => 'objectAccount#availability', 'url' => '/api/accounts/for-object', 'verb' => 'GET'],
+        ['name' => 'objectAccount#create', 'url' => '/api/accounts/for-object', 'verb' => 'POST'],
         ['name' => 'portalAccountAdmin#void', 'url' => '/api/accounts/void', 'verb' => 'POST'],
         ['name' => 'portalAccountAdmin#approve', 'url' => '/api/accounts/{subjectRef}/approve', 'verb' => 'POST'],
         ['name' => 'portalAccountAdmin#refuse', 'url' => '/api/accounts/{subjectRef}/refuse', 'verb' => 'POST'],
@@ -178,6 +180,9 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'contentCatalogue#kinds', 'url' => '/api/content/catalogue/kinds', 'verb' => 'GET'],
         // One item of an app's public index on a page of its own (public-detail-page-for-a-provider-item).
         ['name' => 'contentCatalogue#detail', 'url' => '/api/content/catalogue/detail', 'verb' => 'GET'],
+        // What one app answers for a reference and a postcode, without signing in
+        // (a-visitor-follows-a-job-by-reference-and-postcode).
+        ['name' => 'contentLookup#show', 'url' => '/api/content/lookup', 'verb' => 'GET'],
         [
             'name' => 'content#page',
             'url' => '/api/content/page/{route}',
@@ -363,6 +368,10 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // The branch choice of a whole-company business session (signin-eherkenning-branch T05).
         ['name' => 'sessionBranch#branches', 'url' => '/portal/api/session/branches', 'verb' => 'GET'],
         ['name' => 'sessionBranch#choose', 'url' => '/portal/api/session/branch', 'verb' => 'POST'],
+        // Where the resident is signed in, one device out, out everywhere (board zuidwaard/PtAccount).
+        ['name' => 'sessionDevices#index', 'url' => '/portal/api/session/devices', 'verb' => 'GET'],
+        ['name' => 'sessionDevices#destroyAll', 'url' => '/portal/api/session/devices', 'verb' => 'DELETE'],
+        ['name' => 'sessionDevices#destroy', 'url' => '/portal/api/session/devices/{id}', 'verb' => 'DELETE'],
         // Generic, broker-agnostic OIDC Relying Party (portal-oidc-broker-login,
         // T06/T07): start builds a state+nonce+PKCE authorization request and
         // 302s to the broker; callback validates the ID token and mints the
@@ -474,6 +483,9 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // An error report on a publication, and its owner closing it
         // (publication-error-reports-and-withheld-notices REQ-PER-002).
         ['name' => 'publicationReport#create', 'url' => '/api/site/publication-reports', 'verb' => 'POST'],
+        // A publication for signed-in readers, read with the portal's key for the signed-in resident
+        // (opencatalogi publications-for-signed-in-readers REQ-PSR-003).
+        ['name' => 'signedInPublication#show', 'url' => '/api/site/publications/{id}/signed-in', 'verb' => 'GET'],
         ['name' => 'publicationReport#close', 'url' => '/api/publication-reports/{id}/close', 'verb' => 'POST'],
         ['name' => 'guestAction#act', 'url' => '/portal/api/guest/{appId}/{actionId}', 'verb' => 'POST'],
         ['name' => 'portalAccountSelf#updateDetails', 'url' => '/portal/api/identity/details', 'verb' => 'PATCH'],
@@ -548,6 +560,9 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // makes these distinct from the collection-level routes above.
         // cases-export-own-data-pdf: a list or one record the resident can see, as a PDF.
         // The list route is registered first: its `export.pdf` would otherwise read as an {id}.
+        // download-everything-we-hold: one zip of everything the resident's screens read, by a mailed one-time link.
+        ['name' => 'contribution#exportAll', 'url' => '/portal/api/account/export', 'verb' => 'POST'],
+        ['name' => 'contribution#downloadExport', 'url' => '/portal/api/account/export/{token}', 'verb' => 'GET'],
         ['name' => 'contribution#exportCollectionPdf', 'url' => '/portal/api/collections/{register}/{schema}/export.pdf', 'verb' => 'GET'],
         ['name' => 'contribution#exportObjectPdf', 'url' => '/portal/api/collections/{register}/{schema}/{id}/export.pdf', 'verb' => 'GET'],
         ['name' => 'contribution#object', 'url' => '/portal/api/collections/{register}/{schema}/{id}', 'verb' => 'GET'],
@@ -700,12 +715,18 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
 
         ['name' => 'portalPage#catchAll', 'url' => '/portal/{path}', 'verb' => 'GET', 'requirements' => ['path' => '.+'], 'defaults' => ['path' => '']],
 
-        // A bundled site, public: /woo serves the `woo` bundle (the Open Tilburg
-        // publication site). The route names its bundle in `defaults`; the URLs
-        // are the ones residents have bookmarked and do not change. Registered
-        // BEFORE the greedy /{path} catch-all so /woo assets are not swallowed.
-        ['name' => 'bundledSite#serve', 'url' => '/woo', 'verb' => 'GET', 'defaults' => ['bundle' => 'woo']],
-        ['name' => 'bundledSite#servePath', 'url' => '/woo/{path}', 'verb' => 'GET', 'requirements' => ['path' => '.+'], 'defaults' => ['bundle' => 'woo', 'path' => '']],
+        // The retired WOO bundle's addresses, public: residents bookmarked them,
+        // so each redirects to its place on the authored site. Registered
+        // BEFORE the greedy /{path} catch-all so /woo is not swallowed.
+        ['name' => 'retiredBundle#redirect', 'url' => '/woo', 'verb' => 'GET', 'defaults' => ['path' => '']],
+        [
+            'name' => 'retiredBundle#redirect',
+            'url' => '/woo/{path}',
+            'verb' => 'GET',
+            'requirements' => ['path' => '.+'],
+            'defaults' => ['path' => ''],
+            'postfix' => 'path',
+        ],
 
         // SPA catch-all — same controller as the index route; must use a distinct route name
         // (duplicate names replace the earlier route in Symfony, which breaks GET /).

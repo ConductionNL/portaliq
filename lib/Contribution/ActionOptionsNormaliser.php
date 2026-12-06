@@ -205,8 +205,27 @@ class ActionOptionsNormaliser {
 			$out[$key] = $value;
 		}
 
-		return $out + $this->descriptionFieldOf(provider: $provider);
+		return $out + $this->descriptionFieldOf(provider: $provider) + $this->startsFieldOf(provider: $provider);
 	}//end normaliseCollectionProvider()
+
+	/**
+	 * The provider's `startsField`, the moment each option falls on, kept
+	 * when it names a plain field (a time picker groups the options by day).
+	 *
+	 * @param array<string, mixed> $provider The provider config.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-a-message-carries-its-answer-form/tasks.md#t2
+	 */
+	private function startsFieldOf(array $provider): array {
+		$field = ($provider['startsField'] ?? null);
+		if (is_string($field) === false || preg_match('/^[A-Za-z_][A-Za-z0-9_]{0,63}$/', $field) !== 1) {
+			return [];
+		}
+
+		return ['startsField' => $field];
+	}//end startsFieldOf()
 
 	/**
 	 * The provider's `descriptionField`, kept when it names a field.

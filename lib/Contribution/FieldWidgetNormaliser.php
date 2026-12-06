@@ -56,6 +56,18 @@ class FieldWidgetNormaliser {
 	public const COUNT = 'count';
 
 	/**
+	 * Times as radio cards under the day they fall on, for a field whose
+	 * options come from a collection that names their moment (`startsField`).
+	 */
+	public const TIME_CHOICES = 'timeChoices';
+
+	/**
+	 * One tick, its label the sentence beside the box, answered true or not
+	 * at all (board zuidwaard/PtQuoteAccept's three statements).
+	 */
+	public const TICK = 'tick';
+
+	/**
 	 * The highest count a stepper may offer.
 	 */
 	private const MAX_COUNT = 999;
@@ -101,6 +113,10 @@ class FieldWidgetNormaliser {
 
 		if ($widget === self::COUNT) {
 			return (new CountWidgetKeys())->apply(entry: $entry, source: $source, maxCount: self::MAX_COUNT);
+		}
+
+		if ($widget === self::TIME_CHOICES || $widget === self::TICK) {
+			$entry['widget'] = $widget;
 		}
 
 		return $entry;
@@ -169,12 +185,40 @@ class FieldWidgetNormaliser {
 			return $this->fitChoices(config: $config, provider: $provider);
 		}
 
+		if ($config['widget'] === self::TIME_CHOICES) {
+			return $this->fitTimeChoices(config: $config, provider: $provider);
+		}
+
+		// A tick fits any field: it answers true or nothing.
+		if ($config['widget'] === self::TICK) {
+			return $config;
+		}
+
 		if (($config['input'] ?? null) !== 'date') {
 			unset($config['widget'], $config['dateChoices']);
 		}
 
 		return $config;
 	}//end fitWidget()
+
+	/**
+	 * Keep `timeChoices` only on a field whose options come from a collection
+	 * that names the moment of each option (`startsField`).
+	 *
+	 * @param array<string, mixed> $config   The field config.
+	 * @param mixed                $provider The field's options provider, if any.
+	 *
+	 * @return array<string, mixed> The config.
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-a-message-carries-its-answer-form/tasks.md#t2
+	 */
+	private function fitTimeChoices(array $config, mixed $provider): array {
+		if (is_array($provider) === false || ($provider['type'] ?? null) !== 'collection' || is_string($provider['startsField'] ?? null) === false) {
+			unset($config['widget']);
+		}
+
+		return $config;
+	}//end fitTimeChoices()
 
 	/**
 	 * The `choices` widget with its subset and its "other" card label.

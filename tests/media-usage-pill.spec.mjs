@@ -17,7 +17,7 @@ import { test } from 'node:test'
 const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8')
 const MANIFEST = JSON.parse(read('src/manifest.json'))
 const MEDIA = JSON.parse(read('lib/Settings/portaliq_register.json')).components.schemas.media.properties
-const NL = JSON.parse(read('l10n/nl.json')).translations
+const NL = JSON.parse(read('l10n/source/nl.json')).translations
 const INFO = read('appinfo/info.xml')
 const CONFIG = MANIFEST.pages.find((page) => page.id === 'Media').config
 

@@ -40,7 +40,7 @@ class ExampleSiteCommandsTest extends TestCase {
 	public function testInstallReportsWhatArrived(): void {
 		$installer = $this->createMock(ExampleSiteInstaller::class);
 		$installer->expects($this->once())->method('install')
-			->with($this->callback(static fn (array $site): bool => $site['id'] === 'zuiddrecht' && count($site['pages']) === 50))
+			->with($this->callback(static fn (array $site): bool => $site['id'] === 'zuiddrecht' && count($site['pages']) === 53))
 			->willReturn($this->report());
 
 		$output = new BufferedOutput();
@@ -93,7 +93,7 @@ class ExampleSiteCommandsTest extends TestCase {
 		$output = new BufferedOutput();
 		$command = new ExampleSiteInstall(new ExampleSiteCatalogue(), $installer);
 		$this->assertSame(1, $command->run(new ArrayInput(['site' => 'nergens']), $output));
-		$this->assertStringContainsString('Sites you can install: open-publicaties, zuiddrecht', $output->fetch());
+		$this->assertStringContainsString('Sites you can install: mijn-kvk, mijn-lindenmark, mijn-zuidwaard, mijnoverheid-voorbeeld, open-publicaties, zuiddrecht', $output->fetch());
 
 		$this->assertSame(1, $command->run(new ArrayInput(['site' => 'zuiddrecht']), $output));
 		$text = $output->fetch();
@@ -112,16 +112,16 @@ class ExampleSiteCommandsTest extends TestCase {
 			[
 				'recorded' => true,
 				'available' => true,
-				'deleted' => ['menu' => 3, 'page' => 33, 'newsItem' => 4, 'glossaryTerm' => 5, 'form' => 1],
-				'gone' => ['menu' => 0, 'page' => 0, 'newsItem' => 0, 'glossaryTerm' => 0, 'form' => 0],
+				'deleted' => ['menu' => 3, 'page' => 33, 'newsItem' => 4, 'glossaryTerm' => 5, 'form' => 1, 'sharedBlock' => 0],
+				'gone' => ['menu' => 0, 'page' => 0, 'newsItem' => 0, 'glossaryTerm' => 0, 'form' => 0, 'sharedBlock' => 0],
 				'failed' => [],
 				'portal' => 'deleted',
 			],
 			[
 				'recorded' => true,
 				'available' => true,
-				'deleted' => ['menu' => 3, 'page' => 32, 'newsItem' => 4, 'glossaryTerm' => 4, 'form' => 1],
-				'gone' => ['menu' => 0, 'page' => 1, 'newsItem' => 0, 'glossaryTerm' => 1, 'form' => 0],
+				'deleted' => ['menu' => 3, 'page' => 32, 'newsItem' => 4, 'glossaryTerm' => 4, 'form' => 1, 'sharedBlock' => 0],
+				'gone' => ['menu' => 0, 'page' => 1, 'newsItem' => 0, 'glossaryTerm' => 1, 'form' => 0, 'sharedBlock' => 0],
 				'failed' => [],
 				'portal' => 'kept-content',
 			],
@@ -151,7 +151,7 @@ class ExampleSiteCommandsTest extends TestCase {
 		$this->assertStringContainsString('OpenRegister is not available, so nothing was deleted', $output->fetch());
 
 		$this->assertSame(1, $command->run(new ArrayInput(['site' => 'nergens']), $output));
-		$this->assertStringContainsString('Sites this app ships: open-publicaties, zuiddrecht', $output->fetch());
+		$this->assertStringContainsString('Sites this app ships: mijn-kvk, mijn-lindenmark, mijn-zuidwaard, mijnoverheid-voorbeeld, open-publicaties, zuiddrecht', $output->fetch());
 	}//end testRemoveReportsWhatWasDeleted()
 
 	/**
@@ -161,7 +161,7 @@ class ExampleSiteCommandsTest extends TestCase {
 	 * @return void
 	 */
 	public function testRemoveExitsTwoAndNamesWhatCouldNotBeDeleted(): void {
-		$counts  = ['menu' => 0, 'page' => 0, 'newsItem' => 0, 'glossaryTerm' => 0, 'form' => 0];
+		$counts  = ['menu' => 0, 'page' => 0, 'newsItem' => 0, 'glossaryTerm' => 0, 'form' => 0, 'sharedBlock' => 0];
 		$remover = $this->createMock(ExampleSiteRemover::class);
 		$remover->method('remove')->willReturnOnConsecutiveCalls(
 			['recorded' => true, 'available' => true, 'deleted' => $counts, 'gone' => $counts, 'failed' => ['page /home', 'menu Hoofd'], 'portal' => 'deleted'],

@@ -118,10 +118,24 @@ interface PortalResolverInterface {
 	 * only `nl` serves `nl` to a browser that asks for English: the document
 	 * language, and so every date the widgets print, follow the portal. A
 	 * portal that declares nothing, or null, serves what the visitor asked for.
+	 * A portal with `defaultLocaleWins` serves its first locale to any
+	 * browser; see chosenLocaleFor() for a language chosen on the site.
 	 *
-	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
 	 */
 	public function localeFor(?array $portal, string $locale): string;
+
+	/**
+	 * @param array<string, mixed>|null $portal The serving portal, or null when it could not be resolved.
+	 * @param string                    $locale The language the visitor chose with the site's switch (`?lang=`).
+	 *
+	 * @return string The language to serve: the choice when the portal declares it, else its first locale.
+	 *
+	 * As localeFor(), but `defaultLocaleWins` does not apply: the visitor chose.
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
+	 */
+	public function chosenLocaleFor(?array $portal, string $locale): string;
 
 	/**
 	 * The verified domain entry this request is served on, or null.
@@ -142,7 +156,7 @@ interface PortalResolverInterface {
 	 *
 	 * @return array<string, mixed>|null The domain entry, or null.
 	 *
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
 	 */
 	public function servingDomain(IRequest $request, ?string $portalSlug = null): ?array;
 }//end interface

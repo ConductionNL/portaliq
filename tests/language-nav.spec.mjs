@@ -23,6 +23,7 @@ import {
 } from '../src/site/lib/languageNav.js'
 import { addressOfRoute } from '../src/site/lib/siteAddress.js'
 import { loadSfc, renderSfc } from './support/render-sfc.mjs'
+import { hostProps } from './support/widget-grid-props.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const PAGE = 'https://loket.example.nl/?portal=demo&route=%2Fover'
@@ -68,13 +69,7 @@ test('the grid hands the switch the portal locales, after the authored props', a
 	const grid = await loadSfc('src/site/components/WidgetGrid.vue', LIBRARY_STUB)
 	const languages = { locales: languageEntries(['nl', 'en'], PAGE), current: 'nl' }
 
-	const props = grid.methods.propsFor.call(
-		{ languages },
-		{
-			widgetKey: 'nlLanguageNav',
-			props: { label: 'Kies uw taal', locales: [{ locale: 'xx' }] },
-		},
-	)
+	const props = await hostProps('nlLanguageNav', { label: 'Kies uw taal', locales: [{ locale: 'xx' }] }, { languages })
 
 	assert.equal(props.label, 'Kies uw taal', 'a placement may rename the landmark')
 	assert.deepEqual(
@@ -85,24 +80,17 @@ test('the grid hands the switch the portal locales, after the authored props', a
 	assert.equal(props.current, 'nl')
 	assert.ok(grid.props.languages, 'the grid declares the prop the shell binds')
 
-	const none = grid.methods.propsFor.call(
-		{},
-		{ widgetKey: 'nlLanguageNav', props: {} },
-	)
+	const none = await hostProps('nlLanguageNav', {}, {})
 	assert.deepEqual(none.locales, [])
 })
 
 test('with the props the grid hands it, the switch renders one link per language', async () => {
-	const grid = await loadSfc('src/site/components/WidgetGrid.vue', LIBRARY_STUB)
-	const props = grid.methods.propsFor.call(
-		{
-			languages: {
-				locales: languageEntries(['nl', 'en'], PAGE),
-				current: 'en',
-			},
+	const props = await hostProps('nlLanguageNav', {}, {
+		languages: {
+			locales: languageEntries(['nl', 'en'], PAGE),
+			current: 'en',
 		},
-		{ widgetKey: 'nlLanguageNav', props: {} },
-	)
+	})
 
 	const html = await renderSfc(
 		'src/site/widgets/nlLanguageNav/NlLanguageNav.vue',
@@ -252,4 +240,27 @@ test('languageNavProps keeps the authored label and takes the languages from the
 	)
 	assert.deepEqual(languageNavProps({}, null), { locales: [], current: '' })
 	assert.deepEqual(languageNavProps({}, { locales: 'nl' }), { locales: [], current: '' }, 'a locales value that is not a list offers none')
+})
+
+// @spec openspec/specs/portaliq-cms/spec.md#requirement-the-utility-bar-may-carry-the-tools-without-a-line
+test('with icon the switch puts a hidden globe before each language, without it none', async () => {
+	const locales = languageEntries(['nl', 'en'], PAGE)
+	const withIcon = await renderSfc('src/site/widgets/nlLanguageNav/NlLanguageNav.vue', {
+		locales,
+		current: 'nl',
+		otherOnly: true,
+		icon: true,
+	})
+	assert.match(withIcon, /<svg[^>]*class="pq-language-nav__icon"[^>]*aria-hidden="true"/)
+	assert.match(withIcon, /pq-language-nav__link--icon/)
+	const plain = await renderSfc('src/site/widgets/nlLanguageNav/NlLanguageNav.vue', {
+		locales,
+		current: 'nl',
+		otherOnly: true,
+	})
+	assert.doesNotMatch(plain, /pq-language-nav__icon/)
+	const header = readFileSync(join(ROOT, 'src/site/components/BrandHeader.vue'), 'utf8')
+	assert.match(header, /:icon="languageIcon"/)
+	const kvk = JSON.parse(readFileSync(join(ROOT, 'lib/Settings/sites/mijn-kvk.json'), 'utf8'))
+	assert.equal(kvk.portal.regions.header[0].props.languageIcon, true)
 })

@@ -28,7 +28,7 @@ namespace OCA\Portaliq\Service;
 
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\PageEditorServiceInterface;
-use OCA\Portaliq\Service\Tenancy\PortalAdminGrants;
+use OCA\Portaliq\Service\Tenancy\PortalGrantRules;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -355,7 +355,7 @@ class PageEditorService implements PageEditorServiceInterface {
 		// A portal's own administrators keep their grants on that portal's rows
 		// (operate-portals-per-organisation REQ-OPO-005).
 		foreach (self::WRITE_ACTIONS as $action) {
-			$authorization[$action] = array_merge(array_values($groups), PortalAdminGrants::grantsIn(rules: ($authorization[$action] ?? [])));
+			$authorization[$action] = array_merge(array_values($groups), (new PortalGrantRules())->grantsIn(rules: ($authorization[$action] ?? [])));
 		}
 
 		$authorization['read'] = $this->readRule(rules: (array)($authorization['read'] ?? []), groups: $groups, previous: $previous);

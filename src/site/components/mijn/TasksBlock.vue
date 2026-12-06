@@ -82,7 +82,52 @@
 					class="utrecht-button utrecht-button--primary-action pq-tasks-block__highlight-button"
 					:href="hrefOf(entry.route)"
 					@click.prevent="open(entry)">
-					{{ block.buttonLabel || tr('Open') }}
+					{{ buttonOf(entry) }}
+				</a>
+			</li>
+		</ul>
+		<!-- Dated rows (tasks-as-dated-rows, display: rows): a date tile, the
+		     title with its badge, the row's text, a meta line and the row's
+		     button; the first row's button is the primary one. -->
+		<ul
+			v-else-if="block.display === 'rows'"
+			class="pq-tasks-block__rows"
+			data-testid="mijn-task-rows">
+			<li
+				v-for="(entry, index) in entries"
+				:key="entry.id || entry.title"
+				class="pq-tasks-block__row"
+				data-testid="mijn-task-row">
+				<div
+					class="pq-tasks-block__date"
+					:class="{ 'pq-tasks-block__date--none': !entry.dated.dated }">
+					<span class="pq-tasks-block__date-day">{{ entry.dated.day }}</span>
+					<span class="pq-tasks-block__date-month">{{ entry.dated.month }}</span>
+				</div>
+				<div class="pq-tasks-block__row-text">
+					<p class="pq-tasks-block__row-title">
+						<span>{{ entry.title }}</span>
+						<span
+							v-if="entry.dated.badge"
+							class="pq-tasks-block__badge"
+							:class="`pq-tasks-block__badge--${entry.dated.badge.tone}`">
+							{{ entry.dated.badge.label }}
+						</span>
+					</p>
+					<p v-if="entry.dated.text" class="pq-tasks-block__row-body">
+						{{ entry.dated.text }}
+					</p>
+					<p v-if="entry.dated.meta" class="pq-tasks-block__row-meta">
+						{{ entry.dated.meta }}
+					</p>
+				</div>
+				<a
+					v-if="entry.route"
+					class="utrecht-button pq-tasks-block__row-button"
+					:class="index === 0 ? 'utrecht-button--primary-action' : 'utrecht-button--secondary-action'"
+					:href="hrefOf(entry.route)"
+					@click.prevent="open(entry)">
+					{{ buttonOf(entry) }}
 				</a>
 			</li>
 		</ul>
@@ -91,6 +136,7 @@
 				v-for="entry in entries"
 				:key="entry.id || entry.title"
 				:title="entry.title"
+				:meta="entry.meta || ''"
 				:route="entry.route"
 				:badges="entry.badge ? [entry.badge] : []"
 				@open="open(entry)" />
@@ -103,13 +149,16 @@ import ActionRow from './ActionRow.vue'
 import EmptyState from './EmptyState.vue'
 import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
+import { belongingRecordRoute } from '../../pages/inbox/contributedTasks.js'
 import {
 	keepRecordToOpen,
 	recordRoute,
 	sessionStore,
 } from '../../pages/inbox/inbox.js'
 import { dayInWords } from './cases.js'
+import { datedTaskParts } from './datedTaskRows.js'
 import { joined } from './displays.js'
+import { draftRows } from './draftRows.js'
 import { deadlineBadge, mijnTranslator, siteHref, taskRows } from './rows.js'
 
 /**
@@ -143,9 +192,17 @@ export default {
 		locale: { type: String, default: 'nl' },
 		/** Today; a test passes a fixed day. */
 		today: { type: Date, default: null },
+		/** The portal api; with the block's `drafts`, `listDrafts()` adds the unfinished forms. */
+		api: { type: Object, default: null },
+		/** Drafts handed in by a test; null reads them when the block asks. */
+		initialDrafts: { type: Array, default: null },
 	},
 
 	emits: ['navigate', 'retry'],
+
+	data() {
+		return { drafts: this.initialDrafts || [] }
+	},
 
 	computed: {
 		/**
@@ -197,17 +254,54 @@ export default {
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
 		 */
 		entries() {
+			return [...this.taskEntries, ...this.draftEntries]
+		},
+
+		/**
+		 * The resident's unfinished forms, when the portal's layout asks for
+		 * them on this block (`drafts: true`, board frankendesk/PtOverview).
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/site-forms/spec.md#requirement-an-unfinished-form-says-how-far-it-got-req-fsr-006
+		 */
+		draftEntries() {
+			if (this.block?.drafts !== true) {
+				return []
+			}
+			return draftRows(this.drafts, this.tr, this.locale).map((row) => ({
+				...row,
+				link: null,
+			}))
+		},
+
+		/**
+		 * The collection's rows with their badge and route.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+		 */
+		taskEntries() {
 			return taskRows(
 				this.rows,
 				this.block,
 				this.collection,
 				this.today || new Date(),
 			).map((entry) => {
-				const link = {
+				const own = {
 					app: this.app,
 					collection: this.block.collection,
 					id: entry.id,
 				}
+				const ownRoute = entry.id ? recordRoute(this.nav, own) || '' : ''
+				// Without a page of its own, the row opens the record it
+				// belongs to (dossiq's request opens its case page).
+				const record = ownRoute
+					? null
+					: belongingRecordRoute(this.nav, {
+							app: this.app,
+							collection: this.block.collection,
+							row: entry.row,
+						})
 				return {
 					...entry,
 					subtitle: joined(
@@ -216,24 +310,38 @@ export default {
 						' · ',
 						this.collection,
 					),
-					link,
-					route: entry.id ? recordRoute(this.nav, link) || '' : '',
+					link: record ? record.link : own,
+					route: record ? record.route : ownRoute,
 					badge: deadlineBadge(
 						entry.due,
 						this.today || new Date(),
 						this.tr,
 						this.locale,
 					),
+					dated: this.block.display === 'rows'
+						? datedTaskParts(entry, this.block, this.today || new Date(), this.tr, this.locale)
+						: null,
 				}
 			})
 		},
+	},
+
+	async mounted() {
+		if (
+			this.block?.drafts !== true
+			|| this.initialDrafts !== null
+			|| typeof this.api?.listDrafts !== 'function'
+		) {
+			return
+		}
+		this.drafts = await this.api.listDrafts()
 	},
 
 	methods: {
 		/**
 		 * @param {string} route An in-site route.
 		 * @return {string} Its real address.
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
 		 */
 		hrefOf(route) {
 			return siteHref(route)
@@ -246,9 +354,12 @@ export default {
 		 *
 		 * @param {object} entry The row.
 		 * @return {string}
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		lineOf(entry) {
+			if (entry.meta) {
+				return entry.meta
+			}
 			const parts = [entry.subtitle]
 			if (this.block?.dueInLine === true && entry.due) {
 				const day = dayInWords(
@@ -264,6 +375,26 @@ export default {
 		},
 
 		/**
+		 * The words on a highlight's button: the row's own (`buttonLabelField`,
+		 * a fee reads "Betalen"), else the block's `buttonLabel`, else "Open".
+		 *
+		 * @param {object} entry The row.
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 */
+		buttonOf(entry) {
+			if (entry.buttonLabel) {
+				return entry.buttonLabel
+			}
+			const field = this.block?.buttonLabelField
+			const own = field ? entry.row?.[field] : null
+			if (typeof own === 'string' && own.trim() !== '') {
+				return own.trim()
+			}
+			return this.block?.buttonLabel || this.tr('Open')
+		},
+
+		/**
 		 * Keep the row to open, so the page that shows it selects it, then go.
 		 *
 		 * @param {object} entry The row.
@@ -274,7 +405,9 @@ export default {
 			if (!entry.route) {
 				return
 			}
-			keepRecordToOpen(sessionStore(), entry.link)
+			if (entry.link) {
+				keepRecordToOpen(sessionStore(), entry.link)
+			}
 			this.$emit('navigate', entry.route)
 		},
 	},
@@ -369,6 +502,161 @@ export default {
 .pq-tasks-block__list {
 	margin: 0;
 	padding: 0;
+}
+
+/* Dated rows (tasks-as-dated-rows): one panel, the rows split by a hairline. */
+.pq-tasks-block__rows {
+	margin: 0;
+	/* task-rows-measures: a theme may give the panel its own block padding
+	   (0 by default, the rows carry it). */
+	padding: var(--nldesign-website-account-task-panel-padding-block, 0)
+		var(--nldesign-website-account-panel-padding, 1.5rem);
+	border: var(--nldesign-website-account-panel-border-width, 1px) solid
+		var(--nldesign-website-account-panel-border-color, var(--utrecht-color-grey-90, #e6e6e6));
+	border-radius: var(--nldesign-website-account-panel-radius, 0);
+	background: var(--nldesign-website-account-panel-background, var(--utrecht-document-background-color, Canvas));
+	list-style: none;
+}
+
+.pq-tasks-block__row {
+	display: flex;
+	align-items: center;
+	gap: var(--nldesign-website-account-task-row-gap, 1.5rem);
+	padding-block: var(
+		--nldesign-website-account-task-row-padding-block,
+		var(--nldesign-website-account-panel-padding, 1.5rem)
+	);
+}
+
+.pq-tasks-block__row:first-child {
+	padding-block-start: var(
+		--nldesign-website-account-task-first-row-padding-start,
+		var(
+			--nldesign-website-account-task-row-padding-block,
+			var(--nldesign-website-account-panel-padding, 1.5rem)
+		)
+	);
+}
+
+.pq-tasks-block__row + .pq-tasks-block__row {
+	border-block-start: 1px solid
+		var(
+			--nldesign-website-account-task-divider-color,
+			var(--nldesign-website-account-panel-border-color, var(--utrecht-color-grey-90, #e6e6e6))
+		);
+}
+
+.pq-tasks-block__date {
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	inline-size: var(--nldesign-website-account-task-date-size, 5.5rem);
+	block-size: var(--nldesign-website-account-task-date-height, 4rem);
+	border: 1px solid
+		var(--nldesign-website-account-panel-border-color, var(--utrecht-color-grey-90, #e6e6e6));
+	border-radius: var(--nldesign-website-account-panel-radius, 0);
+}
+
+.pq-tasks-block__date--none {
+	border-style: dashed;
+}
+
+.pq-tasks-block__date-day {
+	color: var(--nldesign-color-primary, currentcolor);
+	font-family: var(--nldesign-website-account-task-date-day-font-family, inherit);
+	font-size: var(--nldesign-website-account-task-date-day-font-size, 1.25rem);
+	font-weight: 700;
+	line-height: var(--nldesign-website-account-task-date-day-line-height, 1.2);
+}
+
+.pq-tasks-block__date-month {
+	margin-block-start: var(--nldesign-website-account-task-date-month-gap, 0);
+	color: var(--nldesign-website-account-task-date-month-color, inherit);
+	font-size: 0.75rem;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	opacity: var(--nldesign-website-account-task-date-month-opacity, 0.75);
+}
+
+.pq-tasks-block__row-text {
+	flex: 1;
+	min-inline-size: 0;
+}
+
+.pq-tasks-block__row-title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.625rem;
+	margin: 0;
+	font-size: var(--nldesign-website-account-task-title-font-size, inherit);
+	font-weight: var(--nldesign-website-account-task-title-font-weight, 700);
+}
+
+/* task-rows-measures: every badge measure is a token whose fallback is the
+   value it had before. */
+.pq-tasks-block__badge {
+	padding: var(--nldesign-website-account-task-badge-padding, 0.125rem 0.5rem);
+	color: var(--nldesign-website-account-task-badge-color, inherit);
+	font-size: var(--nldesign-website-account-task-badge-font-size, 0.8125rem);
+	font-weight: var(--nldesign-website-account-task-badge-font-weight, 700);
+	line-height: var(--nldesign-website-account-task-badge-line-height, inherit);
+	background: var(--nldesign-color-primary-light, transparent);
+}
+
+.pq-tasks-block__badge--warning {
+	color: var(
+		--nldesign-website-account-task-badge-warning-color,
+		var(--nldesign-website-account-task-badge-color, inherit)
+	);
+	background: var(
+		--nldesign-website-account-task-badge-warning-background,
+		var(
+			--nldesign-component-status-badge-warning-background-color,
+			rgba(var(--nldesign-color-warning-rgb, 225, 112, 0), 0.12)
+		)
+	);
+}
+
+.pq-tasks-block__badge--info {
+	color: var(
+		--nldesign-website-account-task-badge-info-color,
+		var(--nldesign-website-account-task-badge-color, inherit)
+	);
+	background: var(
+		--nldesign-website-account-task-badge-info-background,
+		var(
+			--nldesign-component-status-badge-info-background-color,
+			var(--nldesign-color-primary-light, transparent)
+		)
+	);
+}
+
+.pq-tasks-block__row-body {
+	margin: var(--nldesign-website-account-task-text-gap, 0.375rem) 0 0;
+	font-size: var(--nldesign-website-account-task-body-font-size, inherit);
+	font-weight: var(--nldesign-website-account-task-body-font-weight, inherit);
+	line-height: var(--nldesign-website-account-task-body-line-height, inherit);
+}
+
+.pq-tasks-block__row-meta {
+	margin: var(--nldesign-website-account-task-text-gap, 0.375rem) 0 0;
+	color: var(--nldesign-website-account-task-meta-color, inherit);
+	font-size: 0.875rem;
+	font-weight: var(--nldesign-website-account-task-meta-font-weight, inherit);
+	opacity: var(--nldesign-website-account-task-meta-opacity, 0.7);
+}
+
+.pq-tasks-block__row-button {
+	flex: none;
+}
+
+@media (max-width: 40rem) {
+	.pq-tasks-block__row {
+		flex-wrap: wrap;
+	}
 }
 
 /* Nothing to do, as a notice in the ok tone: a tick and one sentence. */

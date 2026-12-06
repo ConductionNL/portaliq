@@ -716,7 +716,18 @@ OC.L10N.register(
         "The period the count applies to: the whole time the form is open (total), a calendar month or a calendar year.": "The period the count applies to: the whole time the form is open (total), a calendar month or a calendar year.",
         "Start of the maintenance window, as a local date and time.": "Start of the maintenance window, as a local date and time.",
         "End of the maintenance window, as a local date and time.": "End of the maintenance window, as a local date and time.",
-        "What the form says during the maintenance window; empty for the standard text.": "What the form says during the maintenance window; empty for the standard text."
+        "What the form says during the maintenance window; empty for the standard text.": "What the form says during the maintenance window; empty for the standard text.",
+        "Fill in a time as hours and minutes, for example 14:30.": "Fill in a time as hours and minutes, for example 14:30.",
+        "Fill in an amount in euro, for example 125,00.": "Fill in an amount in euro, for example 125,00.",
+        "Choose the files again.": "Choose the files again.",
+        "The file %s is larger than 2 MB. Choose a smaller file.": "The file %s is larger than 2 MB. Choose a smaller file.",
+        "Search the address or describe the place.": "Search the address or describe the place.",
+        "Put the marker on the map again.": "Put the marker on the map again.",
+        "Your data from %1$s": "Your data from %1$s",
+        "Your data is ready": "Your data is ready",
+        "You asked %1$s for everything it holds about you. Open the link and sign in: your browser saves one zip file.": "You asked %1$s for everything it holds about you. Open the link and sign in: your browser saves one zip file.",
+        "The link works once, for 7 days, and only when you are signed in.": "The link works once, for 7 days, and only when you are signed in.",
+        "Download your data": "Download your data"
     },
     "nplurals=2; plural=(n != 1);"
 )

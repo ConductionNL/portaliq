@@ -226,20 +226,53 @@ class NextcloudAccountProvisioner implements NextcloudAccountProvisionerInterfac
 	/**
 	 * Why the portal cannot take this account, or null when it can.
 	 *
+	 * A refusal on the memoised portal list is checked once more against a
+	 * fresh read: in one long request (an occ example-set load) the portal may
+	 * have been created or bound after the list was first read.
+	 *
 	 * @param string $slug         The portal's slug.
 	 * @param string $organisation The account's tenant.
 	 *
 	 * @return string|null
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-portal-written-earlier-in-the-same-request-is-read-fresh-before-a-refusal
 	 */
 	private function portalRefusal(string $slug, string $organisation): ?string {
-		$portal = null;
-		foreach ($this->portals->allPublishedPortals() as $row) {
+		$refusal = self::refusalFor(portal: self::bySlug(rows: $this->portals->allPublishedPortals(), slug: $slug), organisation: $organisation);
+		if ($refusal === 'unknown_portal' || $refusal === 'portal_mismatch') {
+			$refusal = self::refusalFor(portal: self::bySlug(rows: $this->portals->freshPublishedPortals(), slug: $slug), organisation: $organisation);
+		}
+
+		return $refusal;
+	}//end portalRefusal()
+
+	/**
+	 * The portal with this slug, or null.
+	 *
+	 * @param array  $rows The published portals.
+	 * @param string $slug The portal's slug.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function bySlug(array $rows, string $slug): ?array {
+		foreach ($rows as $row) {
 			if (($row['slug'] ?? null) === $slug) {
-				$portal = $row;
-				break;
+				return $row;
 			}
 		}
 
+		return null;
+	}//end bySlug()
+
+	/**
+	 * Why this portal cannot take an account of this tenant, or null when it can.
+	 *
+	 * @param array<string, mixed>|null $portal       The portal, or null when none has the slug.
+	 * @param string                    $organisation The account's tenant.
+	 *
+	 * @return string|null
+	 */
+	private static function refusalFor(?array $portal, string $organisation): ?string {
 		if ($portal === null) {
 			return 'unknown_portal';
 		}
@@ -253,7 +286,7 @@ class NextcloudAccountProvisioner implements NextcloudAccountProvisionerInterfac
 		}
 
 		return null;
-	}//end portalRefusal()
+	}//end refusalFor()
 
 	/**
 	 * The answer for an account that already holds this subjectRef.

@@ -18,7 +18,8 @@ import { golden } from './support/golden.mjs'
 import { loadSfc } from './support/render-sfc.mjs'
 
 const PLAYER = await loadSfc('src/modals/TrafficRecordingPlayer.vue', {
-	'@nextcloud/vue': 'export const NcButton = {}, NcModal = {}',
+	'@conduction/nextcloud-vue': 'export const CnDialog = {}',
+	'@nextcloud/vue': 'export const NcButton = {}',
 })
 
 /**

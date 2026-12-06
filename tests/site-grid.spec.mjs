@@ -22,9 +22,13 @@ import { heroActions } from '../src/site/lib/blockProps.js'
 import {
 	asideCellStyle,
 	asideOf,
+	asideStacks,
 	cellStyle,
 	isAsideRun,
+	liftHalvesRows,
+	rowBandsOf,
 	runsFor,
+	toneOfRow,
 } from '../src/site/lib/gridPlacement.js'
 import { renderSfc } from './support/render-sfc.mjs'
 
@@ -187,4 +191,75 @@ test('the Zuiddrecht Home asks for the board aside of 340px', () => {
 	const home = site.pages.find((entry) => entry.route === '/')
 	assert.deepEqual(asideOf(home.body), { width: 340, gap: 56 })
 	assert.equal(isAsideRun(home.body.widgets.filter((w) => w.gridY >= 9 && w.gridY < 18)), true)
+})
+
+// @spec openspec/specs/portaliq-cms/spec.md#requirement-beside-an-aside-each-column-stacks-on-its-own
+test('beside an aside each column stacks, so a tall card opens no gap in the other', () => {
+	const run = [
+		{ id: 'top', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 1 },
+		{ id: 'news', gridX: 0, gridY: 1, gridWidth: 7, gridHeight: 2 },
+		{ id: 'signin', gridX: 8, gridY: 1, gridWidth: 4, gridHeight: 1 },
+		{ id: 'counts', gridX: 8, gridY: 2, gridWidth: 4, gridHeight: 1 },
+		{ id: 'contact', gridX: 8, gridY: 3, gridWidth: 4, gridHeight: 1 },
+		{ id: 'subjects', gridX: 0, gridY: 3, gridWidth: 7, gridHeight: 1 },
+		{ id: 'bottom', gridX: 0, gridY: 5, gridWidth: 12, gridHeight: 1 },
+	]
+	const pieces = asideStacks(run).map((piece) => [piece.gridColumn, piece.gridRow, piece.widgets.map((w) => w.id)])
+	assert.deepEqual(pieces, [
+		['1 / -1', '1 / span 1', ['top']],
+		['1', '2 / span 1', ['news', 'subjects']],
+		['2', '2 / span 1', ['signin', 'counts', 'contact']],
+		['1 / -1', '3 / span 1', ['bottom']],
+	])
+	assert.deepEqual(asideStacks([]), [])
+
+	// The Zuiddrecht Home: "Uitgelichte onderwerpen" stands under "Nieuws" (board Home).
+	const site = JSON.parse(readFileSync(new URL('../lib/Settings/sites/zuiddrecht.json', import.meta.url), 'utf8'))
+	const home = site.pages.find((entry) => entry.route === '/')
+	const main = asideStacks(home.body.widgets.filter((w) => w.gridY >= 9 && w.gridY < 18))
+		.find((piece) => piece.widgets.some((w) => w.widgetKey === 'nlNewsList'))
+	const keys = main.widgets.map((w) => w.widgetKey)
+	assert.equal(keys[keys.indexOf('nlNewsList') + 1], 'nlFeaturedSubjects')
+})
+
+// rows-on-a-band REQ-ROB-001: rows a page paints edge to edge on a tone.
+test('a page names its row bands; a band without a range or a known tone is left out', () => {
+	assert.deepEqual(rowBandsOf({ bands: [
+		{ from: 0, to: 4, tone: 'primary-light' },
+		{ from: 3, to: 3, tone: 'primary-light' },
+		{ from: 5, to: 6, tone: 'red' },
+		{ to: 2, tone: 'primary-light' },
+		'x',
+	] }), [{ from: 0, to: 4, tone: 'primary-light' }])
+	assert.deepEqual(rowBandsOf(null), [])
+	assert.deepEqual(rowBandsOf({ bands: 'x' }), [])
+	assert.equal(toneOfRow([{ from: 0, to: 4, tone: 'primary-light' }], 3), 'primary-light')
+	assert.equal(toneOfRow([{ from: 0, to: 4, tone: 'primary-light' }], 4), '')
+})
+
+test('the rows on a band form a run of their own tone; without bands the runs are as before', () => {
+	const widgets = [
+		{ widgetKey: 'nlHeading', gridX: 0, gridY: 0, gridWidth: 7, gridHeight: 1 },
+		{ widgetKey: 'nlLink', gridX: 0, gridY: 3, gridWidth: 7, gridHeight: 1 },
+		{ widgetKey: 'nlSignIn', gridX: 7, gridY: 0, gridWidth: 5, gridHeight: 4 },
+		{ widgetKey: 'nlHeading', gridX: 0, gridY: 4, gridWidth: 12, gridHeight: 1 },
+		{ widgetKey: 'nlLinkList', gridX: 0, gridY: 5, gridWidth: 4, gridHeight: 2 },
+	]
+	const bands = rowBandsOf({ bands: [{ from: 0, to: 4, tone: 'primary-light' }] })
+	const runs = runsFor(widgets, () => false, bands)
+
+	assert.deepEqual(runs.map((run) => [run.tone || '', run.rowOffset, run.widgets.length]), [['primary-light', 0, 3], ['', 4, 2]])
+	assert.deepEqual(runsFor(widgets, () => false), [{ band: false, widgets, rowOffset: 0 }])
+	// An aside page splits a run at its halves rows and keeps the tone.
+	assert.ok(liftHalvesRows(runs).every((run, index) => index > 0 || run.tone === 'primary-light'))
+})
+
+test('the grid paints a toned run edge to edge on its container and only the main region gets the bands', () => {
+	const grid = readFileSync(join(ROOT, 'src/site/components/WidgetGrid.vue'), 'utf8')
+	assert.match(grid, /runsFor\(this\.widgets, \(key, widget\) => this\.isBand\(key, widget\), this\.rowBands\)/)
+	assert.match(grid, /pq-row-band--\$\{run\.tone\}/)
+	assert.match(grid, /\.pq-row-band--primary-light \{[^}]*var\(--nldesign-color-primary-light/)
+	const app = readFileSync(join(ROOT, 'src/site/App.vue'), 'utf8')
+	assert.match(app, /:widgets="regions\.main"\s+v-bind="gridContext"\s+:rowBands="pageRowBands"/)
+	assert.equal((app.match(/:rowBands=/g) || []).length, 1)
 })

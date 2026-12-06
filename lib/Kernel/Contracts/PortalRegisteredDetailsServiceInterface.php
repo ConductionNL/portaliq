@@ -58,7 +58,7 @@ interface PortalRegisteredDetailsServiceInterface {
 	 *
 	 * @return array<string, mixed> `{available: true, kind: person, person}` or `{available: false, reason}`.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
 	 */
 	public function forBsn(string $bsn): array;
 
@@ -69,7 +69,7 @@ interface PortalRegisteredDetailsServiceInterface {
 	 *
 	 * @return array<string, mixed> `{available: true, kind: company, company}` or `{available: false, reason}`.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
 	 */
 	public function forKvkNumber(string $kvkNumber): array;
 }//end interface

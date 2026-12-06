@@ -6,7 +6,7 @@
 /**
  * What a block may be handed from page data, and what it may not.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
  */
 
 /**
@@ -28,7 +28,7 @@ export const STYLING_KEYS = ['style', 'class']
  * @param {object} props The authored props.
  * @return {object} The props without `style` and `class`.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
  */
 export function withoutStyling(props) {
 	const safe = {}
@@ -48,7 +48,7 @@ export function withoutStyling(props) {
  * @param {string} href The destination.
  * @return {boolean} True when it may be rendered as a link.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
  */
 export function followable(href) {
 	return /^(\/(?!\/)|https?:\/\/|mailto:|tel:)/i.test(String(href || ''))
@@ -61,7 +61,7 @@ export function followable(href) {
  * @param {Array} actions The authored actions.
  * @return {Array} `{label, href, style?, chevron?}` entries, two at most.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
  * @spec openspec/changes/archive/2026-11-29-site-home-follows-the-school-boards/specs/site-look/spec.md#requirement-a-hero-action-may-be-a-text-link-or-carry-a-chevron
  */
 export function heroActions(actions) {
@@ -90,7 +90,7 @@ export function heroActions(actions) {
  * @param {Array} links The authored links.
  * @return {Array} `{label, href}` entries, six at most.
  *
- * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-hero-may-draw-its-search-plain-with-popular-links
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-hero-may-draw-its-search-plain-with-popular-links
  */
 export function heroPopularLinks(links) {
 	return (Array.isArray(links) ? links : [])
@@ -102,6 +102,71 @@ export function heroPopularLinks(links) {
 		)
 		.map((link) => ({ label: String(link.label), href: String(link.href) }))
 		.slice(0, 6)
+}
+
+/**
+ * The blocks a hero may stack under its lead (board rijkshuisstijl/PtStart):
+ * the sign-in, a line of text, a link list and a button link. Never a band,
+ * never a block that reads data of its own.
+ */
+export const HERO_INNER_BLOCKS = Object.freeze([
+	'nlSignIn',
+	'nlParagraph',
+	'nlLinkList',
+	'nlButtonLink',
+])
+
+/**
+ * The blocks a hero stacks under its lead that render: an allowed key with
+ * props that are an object, six at most, in the authored order.
+ *
+ * @param {Array} blocks The authored `{widgetKey, props}` entries.
+ * @return {Array<{widgetKey: string, props: object}>} The blocks.
+ *
+ * @spec openspec/specs/site-look/spec.md#requirement-a-hero-may-stand-centred-with-a-notice-and-the-sign-in
+ */
+export function heroInnerBlocks(blocks) {
+	return (Array.isArray(blocks) ? blocks : [])
+		.filter((block) => block && HERO_INNER_BLOCKS.includes(block.widgetKey))
+		.map((block) => ({
+			widgetKey: block.widgetKey,
+			props:
+				block.props
+				&& typeof block.props === 'object'
+				&& !Array.isArray(block.props)
+					? block.props
+					: {},
+		}))
+		.slice(0, 6)
+}
+
+/**
+ * The notice a hero draws above its heading: a lead or a text, with a link
+ * only when it has a label and a followable destination; else null.
+ *
+ * @param {object} notice The authored `{lead, text, linkLabel, linkHref}`.
+ * @return {{lead: string, text: string, linkLabel: string, linkHref: string}|null} The notice.
+ *
+ * @spec openspec/specs/site-look/spec.md#requirement-a-hero-may-stand-centred-with-a-notice-and-the-sign-in
+ */
+export function heroNotice(notice) {
+	if (!notice || typeof notice !== 'object' || Array.isArray(notice)) {
+		return null
+	}
+	const lead = String(notice.lead ?? '').trim()
+	const text = String(notice.text ?? '').trim()
+	if (lead === '' && text === '') {
+		return null
+	}
+	const linkLabel = String(notice.linkLabel ?? '').trim()
+	const linkHref = String(notice.linkHref ?? '').trim()
+	const linked = linkLabel !== '' && followable(linkHref)
+	return {
+		lead,
+		text,
+		linkLabel: linked ? linkLabel : '',
+		linkHref: linked ? linkHref : '',
+	}
 }
 
 /**

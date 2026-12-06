@@ -7,7 +7,7 @@ kind: code
 ## Summary
 
 **Extends `portaliq-mcp-adoption` — it does not replace or repeat it.** That change (see
-`openspec/changes/portaliq-mcp-adoption/`) deletes the app-template scaffold and gives portaliq a
+`openspec/changes/archive/2026-12-02-portaliq-mcp-adoption/`) deletes the app-template scaffold and gives portaliq a
 two-tool read surface on the portal inbox
 (`specs/portaliq-mcp-surface/spec.md#requirement-a-curated-read-only-dialect-on-the-portal-inbox`).
 This change takes the next step the product framing asks for: **every internal staff action

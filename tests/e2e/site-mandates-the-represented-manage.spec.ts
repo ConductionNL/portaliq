@@ -12,7 +12,7 @@
  * instance sends to (e.g. http://localhost:8025). Without it those tests skip
  * with that reason; the refusals that need no mail still run.
  *
- * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md
+ * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

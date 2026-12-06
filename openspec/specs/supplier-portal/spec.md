@@ -495,6 +495,26 @@ that login option.
 - **THEN** an eHerkenning button is shown and no DigiD button is shown; the client secret is never present in any response
 - @e2e exclude the button-rendering assertion is written in `tests/e2e/portal-oidc-broker-login.spec.ts` (happy-path group) but requires a live Organisation with an OIDC broker config wired up first (see the file's header) — not run in the apply pass; the config-shape half (`resolve()`'s `oidcProviders` is secret-free and provider-gated) is covered by `PortalOrganisationConfigServiceTest`
 
+### Requirement: A broker's discovery document can be fetched from a separate address
+
+A provider's OIDC configuration MAY carry `discoveryUrl`, the absolute `http` or `https` address
+of the broker's discovery document. When it is set, portaliq MUST fetch the discovery document
+from that address instead of `<issuer>/.well-known/openid-configuration`, and MUST still require
+the ID token's `iss` to equal the configured `issuer`. A `discoveryUrl` that is not an absolute
+`http` or `https` address MUST be ignored.
+
+#### Scenario: A broker reached on another address inside the container network
+
+- **GIVEN** a `digid` provider with `issuer` `http://localhost:8180/realms/demo` and `discoveryUrl` `http://keycloak:8080/realms/demo/.well-known/openid-configuration`
+- **WHEN** a login starts
+- **THEN** portaliq fetches the discovery document from the `keycloak:8080` address, sends the browser to the authorization endpoint that document announces, and accepts only an ID token whose `iss` is `http://localhost:8180/realms/demo`
+
+#### Scenario: A malformed discovery address is ignored
+
+- **GIVEN** a provider whose `discoveryUrl` is `file:///etc/passwd`
+- **WHEN** a login starts
+- **THEN** portaliq fetches `<issuer>/.well-known/openid-configuration` as if no `discoveryUrl` were set
+
 ### Requirement: OIDC start builds a state + nonce + PKCE authorization request
 
 `GET /portal/api/session/oidc/start?org=&provider=` MUST resolve the org+provider
@@ -1084,3 +1104,49 @@ The row menu of the Submissions list SHALL list, in this order: Edit, Link a for
 - **GIVEN** any submission on the Submissions list
 - **WHEN** Pieter opens its row menu, or selects rows and opens the list's Acties menu
 - **THEN** neither menu offers Kopiëren, Verwijderen, Selectie kopiëren or Selectie verwijderen
+
+### Requirement: An app MUST be able to register a supplier portal contribution
+
+Portaliq SHALL discover, at runtime, portal contributions declared by domain apps
+(ADR-019-style) and aggregate them for the authenticated subject. A contribution
+declares its audience, identity match, readable collections (OR register+schema),
+client-facing actions, and notification rule keys. Portaliq SHALL render the
+declared collections and actions without any app-specific code.
+
+#### Scenario: procest registers its supplier contribution
+- **GIVEN** procest exposes a `PortalContributionProvider` for audience `supplier` declaring collections `supplierTender` / `supplierContract` / `supplierInvoice`, actions `requestRenewal` / `submitAccreditation`, and notifications
+- **WHEN** Portaliq resolves contributions for an authenticated supplier
+- **THEN** the supplier sees their tenders, contracts, and invoices, and the declared actions — with no procest-specific code in Portaliq
+
+### Requirement: Portal reads MUST go through OpenRegister, RBAC-scoped to the subject
+
+Portaliq SHALL list and read a contribution's collections via OpenRegister's
+objects API, scoped server-side to the subject's own reference and Organisation; it SHALL NOT call the
+domain app for *listing* data (ADR-022). Actions (writes) SHALL call the app's
+declared, bearer-guarded endpoints.
+
+#### Scenario: A supplier sees only their own records
+- **GIVEN** an authenticated supplier with `supplierRef = S1` in Organisation `O1`
+- **WHEN** Portaliq reads the `supplierContract` collection via OpenRegister
+- **THEN** only contracts where `supplierRef == S1` and `organisation == O1` are returned (subject and tenant isolation), and never another supplier's or another tenant's records
+
+### Requirement: The portal MUST be organisation-agnostic and white-label
+
+Portaliq SHALL resolve per-Organisation presentation (name, logo, theme, IdP
+config, feature flags) at runtime from the tenant's OpenRegister Organisation
+record and hand it to the shell through Nextcloud's initial state; the shell SHALL contain no
+organisation-specific literals (no "municipality"/"gemeente").
+
+#### Scenario: One build serves two organisations differently
+- **GIVEN** two Organisations `O1` and `O2` with different name/logo/theme
+- **WHEN** a supplier of each opens the same Portaliq build
+- **THEN** each sees their own Organisation's name, logo, and theme, from the runtime config, with no rebuild
+
+### Requirement: Staff actions on portal accounts and sessions are in the trail (REQ-RSP-013)
+
+The portal audit trail SHALL also record what staff did to portal subjects: withdrawing an account, moving an account to another audience, revoking sessions and sending an emergency message. Each row SHALL name the staff member and the subject.
+
+#### Scenario: An administrator revokes an organisation's sessions
+- **WHEN** an administrator revokes every session of one organisation
+- **THEN** the audit trail holds a row naming that administrator, the organisation and the revocation
+@e2e exclude Unit: tests/Unit/Service/PortalSessionRevokerTest.php (admin-revoke rows naming the admin). Not built: withdrawing an account, moving an account to another audience and an emergency message write no audit row

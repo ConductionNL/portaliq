@@ -50,8 +50,19 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 	public const KEYS = ['subject', 'body', 'receivedAt', 'readAt', 'attachments', 'readReceiptRequested'];
 
 	/**
+	 * The field of a message row that holds the id of the record it is
+	 * about (`recordField`, such as dossiq's `caseId`), and the collection of
+	 * the contribution that record lives in (`recordCollection`). Together
+	 * they give the message a `recordLink`, as a task names its case.
+	 */
+	public const RECORD = ['recordField', 'recordCollection'];
+
+	/**
 	 * The extra message fields a collection names at its top level, and the
-	 * row key each one is served under.
+	 * row key each one is served under. `threadField` names the field that
+	 * holds the id of the message that opened the conversation.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-1
 	 */
 	public const EXTRA = [
 		'senderRoleField' => 'senderRole',
@@ -59,6 +70,7 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 		'aboutLinkField'  => 'aboutLink',
 		'actionField'     => 'action',
 		'tabField'        => 'tab',
+		'threadField'     => 'thread',
 	];
 
 	/**
@@ -141,31 +153,83 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 
 	/**
 	 * Keep the plain field names of `senderRoleField`, `aboutField`,
-	 * `aboutLinkField`, `actionField` and `tabField` on an inbox collection;
-	 * drop each malformed one, and all of them anywhere else.
+	 * `aboutLinkField`, `actionField`, `tabField`, `threadField`,
+	 * `recordField` and `recordCollection` on an inbox collection; drop each malformed one, and
+	 * all of them anywhere else.
 	 *
 	 * @param array<string, mixed> $collection The collection.
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/a-message-names-its-record-and-links-its-action/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-1
 	 */
 	private function normaliseExtra(array $collection): array {
 		$isInbox = (($collection['kind'] ?? null) === 'inbox');
-		foreach (array_keys(self::EXTRA) as $key) {
+		foreach ([...array_keys(self::EXTRA), ...self::RECORD] as $key) {
 			if (array_key_exists($key, $collection) === false) {
 				continue;
 			}
 
 			$field = $collection[$key];
 			unset($collection[$key]);
-			if ($isInbox === true && $this->isFieldName(value: $field) === true) {
+			if ($isInbox === true && $this->isValidExtra(key: $key, value: $field) === true) {
 				$collection[$key] = $field;
 			}
 		}
 
 		return $collection;
 	}//end normaliseExtra()
+
+	/**
+	 * Whether a declared extra key holds a usable value: a collection id for
+	 * `recordCollection` (it may carry hyphens), a field name for the others.
+	 *
+	 * @param string $key   The key.
+	 * @param mixed  $value The declared value.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/specs/portal-message-detail/spec.md#requirement-a-message-may-name-the-record-it-is-about-by-a-field
+	 */
+	private function isValidExtra(string $key, mixed $value): bool {
+		if ($key === 'recordCollection') {
+			return is_string($value) === true && preg_match('/^[A-Za-z0-9_-]{1,64}$/', $value) === 1;
+		}
+
+		return $this->isFieldName(value: $value);
+	}//end isValidExtra()
+
+	/**
+	 * The row with a `recordLink` to the record it is about, when the
+	 * collection names `recordField` and `recordCollection` and the row holds
+	 * an id there. A link the app projected itself is kept; so "Naar uw zaak"
+	 * and the case card open the record page that lists that record.
+	 *
+	 * @param array<string, mixed> $row        The projected row.
+	 * @param array<string, mixed> $collection The inbox collection.
+	 * @param string               $app        The contributing app.
+	 *
+	 * @return array<string, mixed> The row.
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/specs/portal-message-detail/spec.md#requirement-a-message-may-name-the-record-it-is-about-by-a-field
+	 */
+	public function withRecordLink(array $row, array $collection, string $app): array {
+		$field  = ($collection['recordField'] ?? null);
+		$target = ($collection['recordCollection'] ?? null);
+		if (is_string($field) === false || is_string($target) === false || $app === '' || is_array($row['recordLink'] ?? null) === true) {
+			return $row;
+		}
+
+		$id = ($row[$field] ?? null);
+		if (is_scalar($id) === false || trim((string)$id) === '') {
+			return $row;
+		}
+
+		$row['recordLink'] = ['app' => $app, 'collection' => $target, 'id' => trim((string)$id)];
+
+		return $row;
+	}//end withRecordLink()
 
 	/**
 	 * An action as the app projected it, kept only when it is a label and a
@@ -178,7 +242,7 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 	 *
 	 * @return array{label: string, href: string}|null
 	 *
-	 * @spec openspec/changes/a-message-names-its-record-and-links-its-action/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
 	 */
 	public static function sameSiteAction(mixed $action): ?array {
 		return (new InboxActionLink())->sameSite(action: $action);
@@ -243,7 +307,8 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/a-message-names-its-record-and-links-its-action/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-1
 	 */
 	private function applyExtra(array $row, array $collection): array {
 		foreach (self::EXTRA as $key => $rowKey) {
@@ -271,7 +336,7 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/a-message-names-its-record-and-links-its-action/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
 	 */
 	private function withAction(array $row, mixed $value): array {
 		$action = self::sameSiteAction(action: $value);

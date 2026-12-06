@@ -245,7 +245,7 @@ class PortalMandateServiceTest extends TestCase {
 	 * An old untyped mandate and a typed one name the same party, and the case
 	 * providers still get the party without its type.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t1
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t1
 	 *
 	 * @return void
 	 */
@@ -265,7 +265,7 @@ class PortalMandateServiceTest extends TestCase {
 	}//end testAnUntypedKvkNumberReadsAsKvk()
 
 	/**
-	 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t2b
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t2b
 	 */
 	public function testACompanyMandateReachesEverySignInForThatKvk(): void {
 		$this->seedRow('portalMandate', ['subjectRef' => 'clerk-1', 'holder' => 'kvk:55555555', 'organisation' => 'gemeente-x', 'onBehalfOf' => 'kvk:12345678', 'status' => 'active']);
@@ -279,7 +279,7 @@ class PortalMandateServiceTest extends TestCase {
 	}//end testACompanyMandateReachesEverySignInForThatKvk()
 
 	/**
-	 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t2b
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t2b
 	 */
 	public function testAMandateWithoutHolderIsHeldByItsSubject(): void {
 		$this->seedRow('portalMandate', ['subjectRef' => 'linda', 'organisation' => 'gemeente-x', 'onBehalfOf' => '87654321', 'status' => 'active']);

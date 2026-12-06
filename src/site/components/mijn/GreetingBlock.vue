@@ -37,6 +37,45 @@
 				>
 				<template v-else>{{ words }}</template>
 			</h2>
+			<!-- The portal's own line under the greeting (greeting-line-names-the-account). -->
+			<p
+				v-if="line"
+				class="pq-greeting__line"
+				data-testid="mijn-greeting-line">
+				<template v-for="(part, index) in lineParts"
+					><strong
+						v-if="part.strong"
+						:key="index"
+						class="pq-greeting__strong"
+						translate="no"
+						>{{ part.text }}</strong
+					><template v-else>{{ part.text }}</template></template
+				>
+			</p>
+			<!-- The organisation the account acts for, as a button that opens its
+			     page (greeting-intro-and-organisation-chooser, board kvk/PtHome). -->
+			<button
+				v-if="organisation"
+				type="button"
+				class="pq-greeting__organisation"
+				data-testid="mijn-greeting-organisation"
+				@click="go($event, organisation.route)">
+				<svg
+					class="pq-greeting__organisation-icon"
+					viewBox="0 0 24 24"
+					aria-hidden="true"
+					focusable="false">
+					<path d="M12,18H6V14H12M21,14V12L20,7H4L3,12V14H4V20H14V14H18V20H20V14M20,4H4V6H20V4Z" />
+				</svg>
+				<span translate="no">{{ organisation.label }}</span>
+				<svg
+					class="pq-greeting__organisation-chevron"
+					viewBox="0 0 24 24"
+					aria-hidden="true"
+					focusable="false">
+					<path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z" />
+				</svg>
+			</button>
 		</div>
 		<!-- An action opens where the page opens actions: the host fills this. -->
 		<div v-if="$slots.action" class="pq-greeting__action">
@@ -50,17 +89,38 @@
 			@click="open">
 			{{ block.label }}
 		</a>
+		<!-- Without an action of its own, the buttons the portal places here
+		     (greeting-actions-from-the-portal): the first the main one. -->
+		<div
+			v-else-if="portalActions.length > 0"
+			class="pq-greeting__action pq-greeting__actions"
+			data-testid="mijn-greeting-actions">
+			<a
+				v-for="action in portalActions"
+				:key="action.route"
+				class="utrecht-button" :class="[
+					action.primary
+						? 'utrecht-button--primary-action'
+						: 'utrecht-button--secondary-action',
+				]"
+				:href="action.href"
+				data-testid="mijn-greeting-portal-action"
+				@click="go($event, action.route)">
+				{{ action.label }}
+			</a>
+		</div>
 	</div>
 </template>
 
 <script>
 import NoTranslate from '../NoTranslate.vue'
+import { formatTag } from '../../../shared/readingLanguage.js'
 import { markAround } from '../../lib/markAround.js'
-import { firstNameOf, greetingFor } from './greeting.js'
+import { dateLineOf, firstNameOf, greetingActionsFor, greetingFor, greetingLinePartsFor } from './greeting.js'
 import { mijnTranslator, siteHref } from './rows.js'
 
 /**
- * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
  */
 export default {
 	name: 'GreetingBlock',
@@ -76,12 +136,24 @@ export default {
 		route: { type: String, default: '' },
 		/** Whether this greeting is the page's own heading (/mijn). */
 		pageHeading: { type: Boolean, default: false },
+		/** The line under the greeting, already filled; '' draws none. */
+		line: { type: String, default: '' },
 		/** Now, for a test. */
 		now: { type: Date, default: null },
 		/** The site translator. */
 		t: { type: Function, default: null },
 		/** The page language. */
 		locale: { type: String, default: 'nl' },
+		/** The portal's `greetingActions`, drawn when the block has no action of its own. */
+		actions: { type: Array, default: () => [] },
+		/** The portal's `greetingComma`: false says "Goedemorgen Fenna". */
+		comma: { type: Boolean, default: true },
+		/** The portal's `greetingDateCapitalised`: false writes the date as the language does. */
+		dateCapitalised: { type: Boolean, default: true },
+		/** The placeholder names whose values the line sets in bold (`greetingLineStrong`). */
+		lineStrong: { type: Array, default: () => [] },
+		/** The organisation button under the line, `{label, route}`, already filled; null draws none. */
+		organisation: { type: Object, default: null },
 	},
 
 	emits: ['navigate'],
@@ -89,7 +161,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Function} The translator.
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		tr() {
 			return mijnTranslator(this.t, this.locale)
@@ -97,10 +169,10 @@ export default {
 
 		/**
 		 * @return {string} "Goedemorgen, Fatima".
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		words() {
-			return greetingFor(this.session, this.now || new Date(), this.tr)
+			return greetingFor(this.session, this.now || new Date(), this.tr, { comma: this.comma })
 		},
 
 		/**
@@ -113,19 +185,27 @@ export default {
 
 		/**
 		 * @return {string} "Maandag 5 oktober 2026".
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		today() {
 			const text = new Intl.DateTimeFormat(
-				String(this.locale).startsWith('en') ? 'en-GB' : 'nl-NL',
+				formatTag(this.locale),
 				{ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' },
 			).format(this.now || new Date())
-			return text.charAt(0).toUpperCase() + text.slice(1)
+			return dateLineOf(text, this.dateCapitalised)
+		},
+
+		/**
+		 * @return {Array<{text: string, strong: boolean}>} The line, with the portal's bold values apart.
+		 * @spec openspec/changes/greeting-intro-and-organisation-chooser/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-set-values-in-the-greeting-line-in-bold
+		 */
+		lineParts() {
+			return greetingLinePartsFor(this.line, this.session, this.lineStrong)
 		},
 
 		/**
 		 * @return {object|null} The call to action, with its address.
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		cta() {
 			if (!this.block.label) {
@@ -133,6 +213,17 @@ export default {
 			}
 			const route = this.block.route || this.route
 			return route ? { route, href: siteHref(route) } : null
+		},
+
+		/**
+		 * @return {Array<object>} The portal's buttons, in the page language, with their addresses.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
+		 */
+		portalActions() {
+			return greetingActionsFor(this.actions, this.locale).map((action) => ({
+				...action,
+				href: siteHref(action.route),
+			}))
 		},
 	},
 
@@ -142,7 +233,7 @@ export default {
 		 *
 		 * @param {MouseEvent} event The click.
 		 * @return {void}
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		open(event) {
 			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
@@ -150,6 +241,22 @@ export default {
 			}
 			event?.preventDefault?.()
 			this.$emit('navigate', this.cta.route)
+		},
+
+		/**
+		 * A plain click on one of the portal's buttons stays in the site.
+		 *
+		 * @param {MouseEvent} event The click.
+		 * @param {string} route The button's route.
+		 * @return {void}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
+		 */
+		go(event, route) {
+			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
+				return
+			}
+			event?.preventDefault?.()
+			this.$emit('navigate', route)
 		},
 	},
 }
@@ -165,8 +272,14 @@ export default {
 	margin-block-end: var(--utrecht-space-block-lg, 1.5rem);
 }
 
+/* A theme may cap the text column and set the gap between its lines
+   (board kvk/PtHome: 800 wide, gap 8). Without the tokens: today's margins. */
+.pq-greeting__text {
+	max-inline-size: var(--nldesign-website-account-greeting-text-max-width, none);
+}
+
 .pq-greeting__date {
-	margin: 0 0 0.25rem;
+	margin: 0 0 var(--nldesign-website-account-greeting-gap, 0.25rem);
 	color: var(
 		--thematiq-website-text-muted,
 		var(--nldesign-color-text-muted, var(--utrecht-document-color, CanvasText))
@@ -177,7 +290,75 @@ export default {
 	margin: 0;
 }
 
+/* A theme may set the greeting's own line box (board kvk/PtHome: 36/43.2).
+   Without the token the heading keeps Utrecht's own line height. */
+h1.pq-greeting__title {
+	line-height: var(
+		--nldesign-website-account-greeting-line-height,
+		var(--utrecht-heading-1-line-height, inherit)
+	);
+}
+
+.pq-greeting__line {
+	margin: var(--nldesign-website-account-greeting-gap, 0.375rem) 0 0;
+	font-size: var(--nldesign-website-account-greeting-line-font-size, inherit);
+	line-height: var(--nldesign-website-account-greeting-line-line-height, inherit);
+	font-weight: 300;
+}
+
+.pq-greeting__strong {
+	font-weight: var(--nldesign-website-account-greeting-strong-font-weight, 500);
+}
+
+/* The organisation button: a quiet outlined box with the shop mark and a
+   chevron (board kvk/PtHome: 36 high, 1px #bebebe, 14px, mark 18 / 16). */
+.pq-greeting__organisation {
+	display: flex;
+	inline-size: fit-content;
+	align-items: center;
+	gap: 0.5rem;
+	min-block-size: var(--nldesign-website-account-greeting-organisation-height, 36px);
+	margin-block-start: var(--nldesign-website-account-greeting-gap, 0.375rem);
+	padding: 0 0.75rem;
+	border: 1px solid var(
+		--nldesign-website-account-greeting-organisation-border-color,
+		var(--nldesign-color-border, #bebebe)
+	);
+	border-radius: var(--nldesign-website-account-greeting-organisation-radius, 0);
+	background: var(--nldesign-website-account-greeting-organisation-background, Canvas);
+	/* A set may name the label's colour (board kvk/PtHome: #343434). */
+	color: var(--nldesign-website-account-greeting-organisation-color, currentColor);
+	font: inherit;
+	font-size: var(--nldesign-website-account-greeting-organisation-font-size, 0.875rem);
+	cursor: pointer;
+}
+
+.pq-greeting__organisation-icon,
+.pq-greeting__organisation-chevron {
+	flex: none;
+	fill: var(
+		--nldesign-website-account-greeting-organisation-icon-color,
+		var(--nldesign-color-primary, currentColor)
+	);
+}
+
+.pq-greeting__organisation-icon {
+	inline-size: 18px;
+	block-size: 18px;
+}
+
+.pq-greeting__organisation-chevron {
+	inline-size: 16px;
+	block-size: 16px;
+}
+
 .pq-greeting__action {
 	flex: none;
+}
+
+.pq-greeting__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.625rem;
 }
 </style>

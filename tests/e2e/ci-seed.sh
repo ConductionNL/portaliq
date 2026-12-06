@@ -733,17 +733,51 @@ WT_CODE="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 60 \
 	"${WT_BASE}/index.php/apps/portaliq/api/preferences/walkthrough_completed_version" || echo 000)"
 echo "[ci-seed] PUT preferences/walkthrough_completed_version -> HTTP ${WT_CODE}"
 
-# The first-open support note (nextcloud-vue CnSupportDialog) covers the page
-# for the admin's first visit and records itself seen as it shows, so it
-# intercepted the first click of whichever spec ran first (live 1 Dec 2026:
-# operate-availability-report on a fresh sandbox). Mark it seen, as a real
-# operator does by closing it once. Same tolerance as above.
+# ── First-run dialogs of the other apps on the instance ──────────────────────
+# Each app's first-open dialog covers the page for the admin until it is
+# closed once, and intercepts the click of whichever spec meets it first
+# (live 2 Dec 2026: change-proposals-reach-the-case-page :356 stopped on
+# dossiq's "Welcome" setup and thematiq's "Choose a house style" wizard,
+# operate-availability-report on the support note). Close each the way an
+# operator does, through the app's own action, never by disabling the app:
+#  - the first-open support note (nextcloud-vue CnSupportDialog), stored as the
+#    portaliq preference it writes when it shows;
+#  - dossiq's setup wizard: its manifest's `dismissAction` (`dismiss-setup`);
+#  - thematiq's first-time setup: `skip`, which records the choice and changes
+#    no house style.
+# Tolerant like the walkthrough: an app that is not installed answers 404 and
+# that is not a seeding failure.
 SD_CODE="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 60 \
 	-u "${ADMIN_USER:-admin}:${ADMIN_PASSWORD:-admin}" -X PUT \
 	-H 'Content-Type: application/json' -H 'OCS-APIRequest: true' \
 	--data '{"value":"1"}' \
 	"${WT_BASE}/index.php/apps/portaliq/api/preferences/support-dialog-seen" || echo 000)"
 echo "[ci-seed] PUT preferences/support-dialog-seen -> HTTP ${SD_CODE}"
+for FIRST_RUN in dossiq/api/setup/action/dismiss-setup thematiq/api/setup/action/skip; do
+	FR_CODE="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 60 \
+		-u "${ADMIN_USER:-admin}:${ADMIN_PASSWORD:-admin}" -X POST \
+		-H 'Content-Type: application/json' -H 'OCS-APIRequest: true' \
+		"${WT_BASE}/index.php/apps/${FIRST_RUN}" || echo 000)"
+	echo "[ci-seed] POST ${FIRST_RUN} -> HTTP ${FR_CODE}"
+done
+
+# ── The example sites the specs name ─────────────────────────────────────────
+# contact-page-question-form-and-not-found, site-member-voting-record and
+# site-location-map read the Zuiddrecht example site (their default portal is
+# `zuiddrecht`), and woo-parity the open-publicaties one; neither is on a fresh
+# instance, so those 13 tests met a 404 site (live 2 Dec 2026: 0/13 without,
+# 13/13 with). Installed through the app's own command, which is idempotent
+# (a re-run reports "already there"). Best effort and reported either way, like
+# the theme app above: a runner whose install fails says so here, once.
+if [ -n "$OCC" ]; then
+	for EXAMPLE_SITE in zuiddrecht open-publicaties; do
+		if $OCC portaliq:example-site:install "$EXAMPLE_SITE" >/dev/null 2>&1; then
+			echo "[ci-seed] example site ${EXAMPLE_SITE} installed"
+		else
+			echo "[ci-seed] WARNING: example site ${EXAMPLE_SITE} could not be installed; the specs that read it will fail."
+		fi
+	done
+fi
 
 # ── One published publication for the plain pages ───────────────────────────
 # site-honest-without-javascript task 3.4 (REQ-SHJ-003, REQ-SHJ-004): the

@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use OCP\IRequest;
  * A code is sent only for a form that exists on this portal and asks for the
  * address to be verified, so the route is not a way to mail strangers.
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
  */
 class PortalFormEmailCodeController extends Controller implements PortalProtected {
 
@@ -72,7 +72,7 @@ class PortalFormEmailCodeController extends Controller implements PortalProtecte
 	 *
 	 * @return JSONResponse `{sent: true, resendAfter}`, or an error: 400, 404, 429 or 503.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -107,7 +107,7 @@ class PortalFormEmailCodeController extends Controller implements PortalProtecte
 	 *
 	 * @return JSONResponse `{verified: true, proof}`, or 400 with the reason.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

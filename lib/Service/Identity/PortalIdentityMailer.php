@@ -80,7 +80,7 @@ class PortalIdentityMailer implements PortalIdentityMailerInterface {
 
 	/**
 	 * Per template: the fragment key the portal consumes, and the English
-	 * source keys of the mail (l10n/nl.json carries the Dutch). `%1$s` is the
+	 * source keys of the mail (l10n/source/nl.json carries the Dutch). `%1$s` is the
 	 * portal's name in every line that takes one. `site` sends the link to
 	 * the Vue site, where the ways-in screens live.
 	 */

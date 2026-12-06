@@ -165,6 +165,40 @@ values are all set by the action MUST still run at once.
 - THEN a form asks for his estimate and nothing is sent yet
 - AND when he picks "Goed" and sends, the PATCH holds only `selfAssessment: "goed"`
 
+### Requirement: A detail card offers its update action in its heading
+
+A `detail` block whose collection declares a `type: update` row action that needs input MUST
+show one "Wijzigen" link beside the card's heading, only when the shown row offers that action
+(its `rowWhen` holds). The link MUST open the same form a table row's update action opens,
+starting from the row's own values, and MUST send only the answers in its PATCH. Its accessible
+name MUST name the card ("Wijzigen Contactgegevens"). A record read under a mandate MUST show no
+link. An update action whose values are all set by the action MUST NOT show the link.
+
+#### Scenario: Wilma changes when she is best reached
+@e2e exclude Node: tests/detail-card-edit.spec.mjs; checked live on the proof instance (board zuidwaard/PtAccount)
+- GIVEN shillinq's `myContact` detail on Mijn gegevens with the update action `contactEdit` on `telephone` and `contactPreference`
+- WHEN Wilma presses "Wijzigen" beside Contactgegevens and sends a new "Liefst bereikbaar"
+- THEN the PATCH holds only `telephone` and `contactPreference` and the card shows the new value
+
+### Requirement: My details offers one change details button
+
+My details MUST show one "Gegevens wijzigen" ("Change details") button beside its heading while
+at least one card on the page offers its "Wijzigen" (see the requirement above), and none
+otherwise. Pressing it MUST open the edit form of the first card in reading order that offers
+one, the same form that card's own "Wijzigen" opens. A card that stops offering its change, or
+leaves the page, MUST no longer count.
+
+#### Scenario: Wilma changes her details from the page heading
+@e2e exclude Node: tests/details-change-button.spec.mjs; checked live on the proof instance (board zuidwaard/PtAccount)
+- GIVEN Mijn gegevens with shillinq's Contact card offering `contactEdit`
+- WHEN Wilma presses "Gegevens wijzigen" beside the heading
+- THEN the Contact card's edit form opens with her telephone and "Liefst bereikbaar"
+
+#### Scenario: No card offers a change
+@e2e exclude Node: tests/details-change-button.spec.mjs
+- GIVEN My details whose cards offer no update action, or a record read under a mandate
+- THEN no "Gegevens wijzigen" button shows
+
 ### Requirement: A refused answer must say in plain words which field to change
 
 When OpenRegister refuses a value the portal wrote on a create or an update, the portal MUST
@@ -451,3 +485,56 @@ A `dateChoices` field MAY name a second date field of the same action as `rangeE
 - **WHEN** portaliq normalises the action
 - **THEN** the field keeps its named days and loses `rangeEnd` and `openEndWhen`
 - @e2e exclude normaliser, covered by PHPUnit `DateRangeKeysTest::testARangeWhoseEndDoesNotFitIsDropped`
+
+### Requirement: A form whose create has a follow-up runs it on the record it wrote
+
+The submit button of a form whose create action declares `followUp` SHALL create the record and then
+run the follow-up's row action on it. When the follow-up does not go through, the record SHALL stay
+as written and the form SHALL say "Opgeslagen, maar de volgende stap is niet gelukt. U kunt die
+vanuit de lijst nog doen."; the page's lists SHALL reload either way.
+
+#### Scenario: Fenna hands in her leesverslag
+- **WHEN** Fenna fills in the hand-in form on Mijn Zuiddrecht and presses "Inleveren"
+- **THEN** the submission is created and handed in, and "Je inleveringen" shows it as Ingeleverd
+
+#### Scenario: Handing in is refused
+- **WHEN** the follow-up answers with a refusal
+- **THEN** the draft stays and the form says the next step did not go through
+
+### Requirement: A form whose create has a follow-up offers a second button that only saves
+
+Beside its submit button the form SHALL offer a second button labelled with the follow-up's
+`skipLabel`, which creates the record without the follow-up, and SHALL show the follow-up's `note`
+under the buttons. On a form with steps both SHALL show on the review only.
+
+#### Scenario: Fenna keeps a concept
+- **WHEN** Fenna presses "Bewaren als concept"
+- **THEN** the submission is created as a draft and nothing is handed in
+
+### Requirement: An action field may be one tick
+
+An action's field config MAY declare `widget: tick`: the field MUST render as one checkbox with its label as the sentence beside the box, answered `true` when ticked and nothing otherwise, so a required tick MUST be ticked before the form sends. The normaliser MUST keep the widget on any field.
+
+#### Scenario: Ahmed ticks the three statements of his quote
+- GIVEN pipelinq's `acceptQuote` declares `statementRead`, `statementTerms` and `statementPayment` as required ticks
+- WHEN Ahmed Benali opens quote OFF-2026-0141 in Mijn Zuidwaard and chooses "Akkoord geven"
+- THEN the form shows three checkboxes with their sentences and his name as a signature, as board zuidwaard/PtQuoteAccept
+- @e2e exclude pinned by `tests/action-field-tick.spec.mjs` and `FieldWidgetNormaliserTest::testATickIsKeptOnAnyField`; checked live on Nextcloud 34 + PostgreSQL 16
+
+### Requirement: An unfinished form says how far it got (REQ-FSR-006)
+
+A live draft of a form in parts SHALL say how many of its parts ask something
+(`parts`, the steps with fields; a review step is no part) and how many of
+those hold at least one answer (`partsDone`). A form without steps SHALL say
+neither. A portal MAY lay out a `tasks` block with `drafts: true`; that block
+SHALL then list each of the resident's unfinished forms after its own rows, as
+"Maak uw aanvraag {name} af", with the day it was saved and how far it got
+("Concept, opgeslagen op 30 november · 2 van 4 onderdelen ingevuld"), tagged
+Concept, opening the form where the resident left it. A draft row SHALL count
+as something to do.
+
+#### Scenario: Noor's unsent Uittreksel under Vraagt uw actie
+- GIVEN Noor Lindqvist on Mijn Lindenmark, with a saved Uittreksel bevolkingsregister of which two of four parts are answered
+- WHEN she opens her overview
+- THEN Vraagt uw actie lists "Maak uw aanvraag Uittreksel bevolkingsregister af", "Concept, opgeslagen op ... · 2 van 4 onderdelen ingevuld" and the tag Concept, after the questions the ministry asks her (board frankendesk/PtOverview)
+- test: `tests/mijn-components.spec.mjs` ('a tasks block with drafts lists the unfinished forms after its own rows'), PHPUnit `ActionDraftLiveDraftsTest::testADraftOfAFormInPartsSaysHowFarItGot`, `PortalBlockLayoutTest::testATasksEntryMayListTheUnfinishedForms`

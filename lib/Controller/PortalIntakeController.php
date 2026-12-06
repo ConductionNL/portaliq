@@ -43,6 +43,7 @@ use OCA\Portaliq\Kernel\Contracts\PortalAddressLookupInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalApplicantPrefillInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalCatalogueReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalChallengeServiceInterface;
+use OCA\Portaliq\Contribution\SessionPartyField;
 use OCA\Portaliq\Kernel\Contracts\PortalContributionRegistryInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalDeepLinkBuilderInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalEmailVerificationInterface;
@@ -60,7 +61,9 @@ use OCA\Portaliq\Kernel\Contracts\PortalIntakeQueueInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSubmissionChecksInterface;
+use OCA\Portaliq\Service\Intake\AccountRecordChoices;
 use OCA\Portaliq\Service\Intake\FormSignInGate;
+use OCA\Portaliq\Service\Intake\CaseCosign;
 use OCA\Portaliq\Service\Intake\PortalCosignFlow;
 use OCA\Portaliq\Service\Intake\PortalIntakeConfirmation;
 use OCA\Portaliq\Service\Intake\PortalIntakePayments;
@@ -111,6 +114,13 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	private readonly PortalIntakeConfirmationInterface $confirmation;
 
 	/**
+	 * Names the case a signed-in resident's submission became, or null without a registry.
+	 *
+	 * @var SubmittedCaseLink|null
+	 */
+	private readonly ?SubmittedCaseLink $caseLinks;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
@@ -140,6 +150,8 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @param OnBehalfFillingInterface|null $onBehalf The desk employee who fills a form in for a resident (resident-identity-in-forms T06).
 	 * @param PortalCosignFlow|null $cosign Holds a submission for its co-signer (resident-identity-in-forms T04).
 	 * @param PortalFormFetchInterface|null $fetches Runs the fetches a form step declares through integriq (data-lookups-and-checks-in-forms T05).
+	 * @param CaseCosign|null $caseCosign Writes the co-signer onto the case the submit creates (cosign-waits-on-the-case).
+	 * @param AccountRecordChoices|null $accountRecords Offers the resident's own records as choices in a form.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -169,6 +181,8 @@ class PortalIntakeController extends Controller implements PortalProtected {
 		private readonly ?OnBehalfFillingInterface $onBehalf = null,
 		private readonly ?PortalCosignFlow $cosign = null,
 		?PortalFormFetchInterface $fetches = null,
+		private readonly ?CaseCosign $caseCosign = null,
+		private readonly ?AccountRecordChoices $accountRecords = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->checks       = new PortalSubmissionChecks(
@@ -190,6 +204,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 			deepLinks: $deepLinks
 		);
 		$this->confirmation = new PortalIntakeConfirmation(confirmationMail: $confirmationMail);
+		$this->caseLinks    = SubmittedCaseLink::over(registry: $registry);
 	}//end __construct()
 
 	/**
@@ -246,7 +261,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{street, town}` or 404.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t01
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t01
 	 *
 	 * @no-admin-idor-exempt Postcode and house number are public address data from the
 	 * BAG, not a tenant's object: the lookup answers street and town for any caller and
@@ -351,8 +366,8 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @spec openspec/specs/portal-intake-form/spec.md
 	 */
 	private function renderForm(array $site, array $binding): JSONResponse {
-		$render  = $this->bindings->render(binding: $binding);
 		$subject = $this->subject();
+		$render  = $this->withAccountRecords(render: $this->bindings->render(binding: $binding), subject: $subject);
 		$employee = $this->deskEmployee(site: $site, binding: $binding, subject: $subject);
 		if ($employee instanceof JSONResponse) {
 			return $employee;
@@ -382,7 +397,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	private function withCompanions(array $render, array $site, array|null $subject, array $binding, array|null $employee): array {
 		// An employee's own account never prefills the applicant: the
@@ -427,7 +442,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @return JSONResponse The reference, the per-field errors, or a refusal.
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -489,7 +504,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 *         form, the subject and the desk employee's server values, or the refusal.
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	private function admitted(array $site, array $binding, array $onBehalf = []): array|JSONResponse {
 		$unavailable = $this->availability?->unavailable(binding: $binding);
@@ -498,8 +513,8 @@ class PortalIntakeController extends Controller implements PortalProtected {
 			return new JSONResponse(['error' => 'form_unavailable', 'unavailable' => $unavailable], Http::STATUS_CONFLICT);
 		}
 
-		$render = $this->bindings->render(binding: $binding);
 		$subject = $this->subject();
+		$render = $this->withAccountRecords(render: $this->bindings->render(binding: $binding), subject: $subject);
 		$desk = $this->deskSubmission(site: $site, binding: $binding, subject: $subject, onBehalf: $onBehalf);
 		if ($desk instanceof JSONResponse) {
 			return $desk;
@@ -515,7 +530,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 			return $refusal;
 		}
 
-		return [$render, $subject, $desk];
+		return [$render, $subject, $desk + (new SessionPartyField())->serverValue(subject: $subject)];
 	}//end admitted()
 
 	/**
@@ -530,7 +545,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{applicant, filledBy, available, prefill, reason}`, or 400, 403 or 404.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -574,7 +589,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 *
 	 * @return array{uid: string, displayName: string}|JSONResponse|null
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	private function deskEmployee(array $site, array $binding, ?array $subject): array|JSONResponse|null {
 		if ($subject === null || ($subject['provider'] ?? '') !== OnBehalfFillingInterface::PROVIDER) {
@@ -682,7 +697,8 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @spec openspec/specs/portal-intake-form/spec.md
 	 */
 	private function deliver(array $binding, array $render, array $prepared, ?array $subject, array $site, array $extra = []): JSONResponse {
-		if ($this->cosign !== null && $this->cosign->required(binding: $binding) === true) {
+		$waiting = $this->caseCosign?->prepare(binding: $binding, render: $render, answers: $prepared['answers'], now: new DateTimeImmutable());
+		if ($this->cosign?->required(binding: $binding) === true && ($waiting === null || isset($waiting['errors']) === true)) {
 			return $this->heldForCosigner(binding: $binding, render: $render, prepared: $prepared, subject: $subject, site: $site);
 		}
 
@@ -691,15 +707,25 @@ class PortalIntakeController extends Controller implements PortalProtected {
 			render: $render,
 			answers: $prepared['answers'],
 			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			server: $this->serverFacts(site: $site, prepared: $prepared) + $extra,
+			server: $this->serverFacts(site: $site, prepared: $prepared) + $extra + (array)($waiting['server'] ?? []),
 			idempotencyKey: (string)$this->request->getHeader('Idempotency-Key')
 		);
 		if ($submitted === null || $submitted['ok'] === false) {
-			$refusal = DestinationRefusal::of(submitted: $submitted);
+			$refusal = (new DestinationRefusal())->forSubmission(submitted: $submitted);
 			return new JSONResponse($refusal['body'], $refusal['status']);
 		}
 
-		return $this->acknowledged(submitted: $submitted, site: $site, render: $render, prepared: $prepared);
+		$answer   = (array)($submitted['answer'] ?? []);
+		$caseLink = $this->caseLinks?->forSubmission(subject: $subject, binding: $binding, answer: $answer);
+
+		return $this->acknowledged(
+			submitted: $submitted,
+			site: $site,
+			render: $render,
+			prepared: $prepared,
+			waiting: $waiting,
+			caseLink: $caseLink
+		);
 	}//end deliver()
 
 	/**
@@ -714,7 +740,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse The held acknowledgement, the co-signer field's error, or 503.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	private function heldForCosigner(array $binding, array $render, array $prepared, ?array $subject, array $site): JSONResponse {
 		$held = $this->cosign->holdAtSubmit(
@@ -786,12 +812,24 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @param array<string, mixed> $site      The portal.
 	 * @param array<string, mixed> $render    The rendered form.
 	 * @param array<string, mixed> $prepared  The checked answers and their server-side companions.
+	 * @param array<string, mixed>|null $waiting The co-signer the case waits on (CaseCosign::prepare()), or null.
+	 * @param array<string, string>|null $caseLink The case the submission became, in the resident's own collections, or null.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md
+	 * @spec openspec/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-opens-the-case-the-submission-became-req-fci-004
 	 */
-	private function acknowledged(array $submitted, array $site, array $render, array $prepared): JSONResponse {
+	private function acknowledged(
+		array $submitted,
+		array $site,
+		array $render,
+		array $prepared,
+		?array $waiting=null,
+		?array $caseLink=null
+	): JSONResponse {
+		$invited = $this->caseCosign?->invited(site: $site, render: $render, prepared: $waiting, submitted: $submitted, answers: $prepared['answers']);
+		[$prepared['answers'], $more] = ($invited ?? [$prepared['answers'], []]);
 		$answer    = $submitted['answer'];
 		$reference = (string)($answer['reference'] ?? '');
 		$moments   = (array)($answer['confirmation'] ?? []);
@@ -800,7 +838,9 @@ class PortalIntakeController extends Controller implements PortalProtected {
 		return new JSONResponse(
 			array_merge(
 				$moments,
-				$this->acknowledgement(answer: $answer, reference: $reference, render: $render, mailedTo: $mailedTo)
+				$this->acknowledgement(answer: $answer, reference: $reference, render: $render, mailedTo: $mailedTo),
+				$more,
+				['caseLink' => $caseLink]
 			)
 		);
 	}//end acknowledged()
@@ -878,8 +918,8 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{members: [...], address?: string}`, 401 without a session, 404 when nothing can be offered.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -914,7 +954,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 *
 	 * @return array<int, array<string, mixed>>|null
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
 	 */
 	private function familyMembers(string $subjectRef): ?array {
 		if ($this->family === null) {
@@ -1056,6 +1096,26 @@ class PortalIntakeController extends Controller implements PortalProtected {
 
 		return $gate->refusal(site: $site, binding: $binding, render: $render, subject: $subject);
 	}//end signInRefusal()
+
+	/**
+	 * The rendered form with the options a field takes from the account's own
+	 * records (choices-from-the-accounts-own-records). The page and the submit
+	 * fill them the same way, so the server takes only a row the account holds.
+	 *
+	 * @param array<string, mixed>      $render  The rendered form.
+	 * @param array<string, mixed>|null $subject The signed-in subject, or null.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-form-data/spec.md#requirement-a-choice-field-may-offer-the-accounts-own-records-req-dif-007
+	 */
+	private function withAccountRecords(array $render, ?array $subject): array {
+		if ($this->accountRecords === null) {
+			return $render;
+		}
+
+		return $this->accountRecords->filled(render: $render, subject: $subject);
+	}//end withAccountRecords()
 
 	/**
 	 * The subject behind the bearer, or null.

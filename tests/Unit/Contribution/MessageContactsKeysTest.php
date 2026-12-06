@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-name-who-a-resident-may-write-to-about-each-row
+ * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-name-who-a-resident-may-write-to-about-each-row
  */
 
 declare(strict_types=1);
@@ -19,7 +19,7 @@ use OCA\Portaliq\Contribution\PortalManifestNormaliser;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-name-who-a-resident-may-write-to-about-each-row
+ * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-name-who-a-resident-may-write-to-about-each-row
  */
 class MessageContactsKeysTest extends TestCase {
 
@@ -56,6 +56,33 @@ class MessageContactsKeysTest extends TestCase {
 		}
 
 		$this->assertArrayNotHasKey('contacts', $this->collection('messageContactsFor'));
+	}
+
+	/**
+	 * A record link is kept when it is a path of this instance under `/apps/`
+	 * with `{id}` once and at most 200 characters, and dropped otherwise while
+	 * the rest of the key stays.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-name-who-a-resident-may-write-to-about-each-row
+	 */
+	public function testARecordLinkIsKeptOnlyAsAPathOfThisInstanceWithItsId(): void {
+		$this->assertSame(
+			['provider' => 'messageContactsFor', 'recordLink' => '/apps/learniq/#/enrolments/{id}'],
+			$this->collection(['provider' => 'messageContactsFor', 'recordLink' => ' /apps/learniq/#/enrolments/{id} '])['contacts']
+		);
+
+		$dropped = [
+			'https://example.org/{id}',
+			'//example.org/apps/{id}',
+			'/index.php/apps/learniq/{id}',
+			'/apps/learniq/#/enrolments',
+			'/apps/learniq/{id}/{id}',
+			'/apps/'.str_repeat('x', 200).'{id}',
+			42,
+		];
+		foreach ($dropped as $link) {
+			$this->assertSame(['provider' => 'messageContactsFor'], $this->collection(['provider' => 'messageContactsFor', 'recordLink' => $link])['contacts']);
+		}
 	}
 
 	/**

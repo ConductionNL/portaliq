@@ -28,6 +28,7 @@ namespace OCA\Portaliq\Service\Intake;
 
 use OCA\Portaliq\Kernel\LocalEndpoint;
 use OCA\Portaliq\Kernel\Contracts\DestinationIntakeInterface;
+use OCA\Portaliq\Service\Identity\PortalAccountLookup;
 use OCA\Portaliq\Service\PortalSchemaReader;
 use OCA\Portaliq\Kernel\DestinationRefusal;
 
@@ -54,12 +55,14 @@ class DestinationIntake implements DestinationIntakeInterface {
 	 * @param DestinationMapping $mapping   Builds the binding's mapping.
 	 * @param PortalSchemaReader $schemas   Reads the destination schema.
 	 * @param SubmitFailureLog|null $failures Gives a failed submit its error code and log line.
+	 * @param PortalAccountLookup|null $accounts Finds the resident's account.
 	 */
 	public function __construct(
 		private readonly DestinationSubmit $submitter,
 		private readonly DestinationMapping $mapping,
 		private readonly PortalSchemaReader $schemas,
 		private readonly ?SubmitFailureLog $failures = null,
+		private readonly ?PortalAccountLookup $accounts = null,
 	) {
 	}//end __construct()
 
@@ -92,6 +95,7 @@ class DestinationIntake implements DestinationIntakeInterface {
 	): array {
 		// A rule over the answers may send this submit elsewhere (REQ-FGV-002).
 		$binding     = (new DestinationRules())->routed(binding: $binding, answers: $answers);
+		$binding     = $this->withAccountValues(binding: $binding, subjectRef: $subjectRef);
 		$destination = $this->mapping->destinationOf(binding: $binding);
 		if ($destination === null) {
 			return $this->failed(
@@ -100,10 +104,20 @@ class DestinationIntake implements DestinationIntakeInterface {
 			);
 		}
 
-		$mapping = $this->mapping->mappingFor(
+		$schema   = $this->schemas->readSchema(slug: $destination['schema']);
+		$gathered = $this->mapping->gathered(binding: $binding, fields: (array)($render['fields'] ?? []), answers: $answers);
+		// Answers the destination has no place for become one summary (summaryAt),
+		// and a file bound for a file property travels as its data address.
+		$gathered = (new DestinationAnswerFit())->fitted(
 			binding: $binding,
-			fields: (array)($render['fields'] ?? []),
-			schema: $this->schemas->readSchema(slug: $destination['schema']),
+			fields: $gathered['fields'],
+			answers: $gathered['answers'],
+			properties: (array)($schema['properties'] ?? [])
+		);
+		$mapping  = $this->mapping->mappingFor(
+			binding: $binding,
+			fields: $gathered['fields'],
+			schema: $schema,
 			subjectRef: $subjectRef,
 			server: $server
 		);
@@ -112,7 +126,7 @@ class DestinationIntake implements DestinationIntakeInterface {
 		$result = $this->submitter->submit(
 			destination: $destination,
 			mapping: $mapping,
-			payload: $answers,
+			payload: $gathered['answers'],
 			idempotencyKey: $idempotencyKey,
 			scope: $scope
 		);
@@ -133,6 +147,24 @@ class DestinationIntake implements DestinationIntakeInterface {
 			]
 		);
 	}//end submit()
+
+	/**
+	 * The binding with the values its destination stamps from the signed-in account.
+	 *
+	 * @param array<string, mixed> $binding    The binding.
+	 * @param string               $subjectRef The signed-in subject, or '' when anonymous.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-12-03-binding-stamps-values-from-the-account/specs/portal-intake-form/spec.md
+	 */
+	private function withAccountValues(array $binding, string $subjectRef): array {
+		if ($subjectRef === '' || $this->accounts === null || is_array($binding['destination']['fromAccount'] ?? null) === false) {
+			return $binding;
+		}
+
+		return (new AccountStampedValues())->stamped(binding: $binding, account: $this->accounts->bySubjectRef(subjectRef: $subjectRef));
+	}//end withAccountValues()
 
 	/**
 	 * A submit the destination did not answer gets its error code and log
@@ -171,7 +203,7 @@ class DestinationIntake implements DestinationIntakeInterface {
 	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-submission-is-validated-against-its-destinations-schema-before-anything-is-stored-req-pifo-004
 	 */
 	public static function refusal(?array $submitted): array {
-		return DestinationRefusal::of(submitted: $submitted);
+		return (new DestinationRefusal())->forSubmission(submitted: $submitted);
 	}//end refusal()
 
 	/**
@@ -233,10 +265,17 @@ class DestinationIntake implements DestinationIntakeInterface {
 			];
 		}
 
+		$schema  = $this->schemas->readSchema(slug: $destination['schema']);
+		$fitted  = (new DestinationAnswerFit())->fitted(
+			binding: $binding,
+			fields: $this->mapping->gathered(binding: $binding, fields: (array)($render['fields'] ?? []))['fields'],
+			answers: [],
+			properties: (array)($schema['properties'] ?? [])
+		);
 		$mapping = $this->mapping->mappingFor(
 			binding: $binding,
-			fields: (array)($render['fields'] ?? []),
-			schema: $this->schemas->readSchema(slug: $destination['schema']),
+			fields: $fitted['fields'],
+			schema: $schema,
 			subjectRef: DestinationMapping::SUBJECT_PLACEHOLDER
 		);
 

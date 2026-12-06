@@ -102,3 +102,47 @@ test('the widget reads the counts of the author\'s choice when it is shown', asy
 	}
 	assert.equal(widget.methods.say.call({}, 'absent'), 'De publicatiecatalogus is niet geïnstalleerd, dus er zijn geen aantallen om te tonen.')
 })
+
+// site-matches-the-zuiddrecht-boards task 15: board Zuiddrecht Home holds the
+// counts inside the "Openbare informatie" card, with its intro, a note and a link.
+test('the counts may draw as one card with an intro, a note and a link', async () => {
+	const html = await renderSfc(WIDGET, {
+		heading: 'Openbare informatie',
+		intro: 'Besluiten, rapporten en antwoorden op Woo-verzoeken.',
+		display: 'card',
+		note: 'De aantallen zijn live.',
+		linkLabel: 'Zoeken in Woo-publicaties',
+		linkHref: '/zoeken',
+	})
+	assert.match(html, /nl-portal-counts--card/)
+	assert.match(html, /<h2 class="utrecht-heading-3">\s*Openbare informatie/, 'the card heading is a card title, as Contact en openingstijden beside it')
+	const order = ['Openbare informatie', 'Besluiten, rapporten', 'De aantallen zijn live.', 'Zoeken in Woo-publicaties']
+	const at = order.map((words) => html.indexOf(words))
+	assert.ok(at.every((index, i) => index > -1 && (i === 0 || index > at[i - 1])), 'heading, intro, note, link, in that order')
+	assert.match(html, /class="utrecht-link nl-portal-counts__more"[^>]*href="[^"]*zoeken"/)
+
+	const plain = await renderSfc(WIDGET, { heading: 'Wat we publiceren' })
+	assert.doesNotMatch(plain, /nl-portal-counts--card|nl-portal-counts__note|nl-portal-counts__more/, 'a page that names none of it looks as before')
+	assert.match(plain, /<h2 class="utrecht-heading-2">/)
+	const unsafe = await renderSfc(WIDGET, { linkLabel: 'X', linkHref: 'javascript:alert(1)' })
+	assert.doesNotMatch(unsafe, /nl-portal-counts__more/)
+
+	const widget = await loadSfc(WIDGET)
+	const counts = [1, 2, 3, 4, 5].map((n) => ({ value: `c${n}`, count: n }))
+	assert.equal(widget.computed.shown.call({ counts, limit: 4 }).length, 4)
+	assert.equal(widget.computed.shown.call({ counts, limit: 0 }).length, 5)
+
+	const source = readFileSync(new URL(`../${WIDGET}`, import.meta.url), 'utf8').replace(/\s+/g, ' ')
+	assert.match(source, /\.nl-portal-counts--card \.nl-portal-counts__list \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/, 'two tiles to a row')
+})
+
+test('the Zuiddrecht Home holds the counts inside "Openbare informatie"', () => {
+	const site = JSON.parse(readFileSync(new URL('../lib/Settings/sites/zuiddrecht.json', import.meta.url), 'utf8'))
+	const home = site.pages.find((entry) => entry.route === '/')
+	const counts = home.body.widgets.find((w) => w.id === 'zd-home-12-nlportalcounts')
+	assert.equal(counts.props.heading, 'Openbare informatie')
+	assert.equal(counts.props.display, 'card')
+	assert.equal(counts.props.limit, 4)
+	assert.equal(counts.props.linkHref, '/zoeken')
+	assert.equal(home.body.widgets.some((w) => w.props?.heading === 'Openbare informatie' && w.widgetKey !== 'nlPortalCounts'), false, 'one card, not a link card above the counts')
+})

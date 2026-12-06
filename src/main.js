@@ -33,6 +33,7 @@ __webpack_public_path__ = generateFilePath('portaliq', '', 'js/')
 
 import {
 	CnPageRenderer,
+	createLeanWebHistory,
 	defaultPageTypes,
 	installIntegrationRegistry,
 	registerBuiltinIntegrations,
@@ -41,6 +42,7 @@ import {
 	registerTranslations,
 	useObjectStore,
 } from '@conduction/nextcloud-vue'
+import { getRequestToken } from '@nextcloud/auth'
 import { loadState } from '@nextcloud/initial-state'
 import {
 	loadTranslations,
@@ -52,7 +54,8 @@ import { generateUrl } from '@nextcloud/router'
 import { createApp } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
-import enTranslations from '../l10n/en.json'
+// Only the entries that differ from their key: t() falls back to the key.
+import enTranslations from '../l10n/source/en.json?browser'
 import customComponents from './customComponents.js'
 import appIcons from './icons.js'
 import { registerProposalQueueLeaf } from './integrations/registerProposalQueueLeaf.js'
@@ -64,6 +67,10 @@ import pinia from './pinia.js'
 // Both props coexist during the v1 → v2 transition.
 // Once fully migrated to v2, remove the customComponents import and prop.
 import registry from './registry.js'
+import {
+	bindConversationsCounter,
+	refreshConversationsCounter,
+} from './views/conversations/conversationsCounter.js'
 
 // Library CSS — must be explicit import (webpack tree-shakes side-effect imports from aliased packages)
 // The library stylesheet is linked by templates/index.php (css/nextcloud-vue.css,
@@ -226,7 +233,8 @@ function routerBase() {
 }
 
 const router = createRouter({
-	history: createWebHistory(routerBase()),
+	// The lean history saves the scroll position without a forced layout when the page is left.
+	history: createLeanWebHistory(createWebHistory, routerBase()),
 	routes: routesFromManifest(bundledManifest),
 })
 
@@ -235,6 +243,8 @@ const router = createRouter({
 // guard below sends a typed address for such a page to the dashboard.
 const access = normaliseAccess(loadState('portaliq', 'access', null))
 const manifest = withAccess(bundledManifest, access)
+// The "Conversations" entry counts the staff member's unread threads.
+bindConversationsCounter(manifest)
 router.beforeEach((to) =>
 	routeAllowed(manifest, String(to.name || ''), access)
 		? true
@@ -272,3 +282,8 @@ app.use(pinia)
 recordListFetches(useObjectStore(pinia))
 app.use(router)
 app.mount('#content')
+
+refreshConversationsCounter({
+	appRoot: generateUrl('/apps/portaliq'),
+	requestToken: getRequestToken() || '',
+})

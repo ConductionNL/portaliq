@@ -39,7 +39,7 @@ class ExampleSiteCatalogue implements ExampleSiteCatalogueInterface {
 	/**
 	 * The object lists a declaration holds besides its portal, by key.
 	 */
-	public const LISTS = ['forms', 'menus', 'pages', 'news', 'glossary'];
+	public const LISTS = ['forms', 'sharedBlocks', 'menus', 'pages', 'news', 'glossary'];
 
 	/**
 	 * Constructor.

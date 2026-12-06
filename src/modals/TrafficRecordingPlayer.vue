@@ -21,12 +21,13 @@
   @spec openspec/specs/portal-traffic-experiments/spec.md#requirement-a-session-recording-must-never-hold-text-or-a-typed-value
 -->
 <template>
-	<NcModal
+	<CnDialog
 		v-if="open"
 		:name="title"
+		width="wizard"
 		size="large"
 		data-testid="traffic-recording-player"
-		@close="$emit('update:open', false)">
+		@closing="$emit('update:open', false)">
 		<div class="recording-player">
 			<div class="recording-player__toolbar">
 				<NcButton
@@ -81,11 +82,12 @@
 					aria-hidden="true" />
 			</div>
 		</div>
-	</NcModal>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcModal } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton } from '@nextcloud/vue'
 
 /**
  * Elements written without a closing tag.
@@ -166,7 +168,7 @@ export default {
 
 	components: {
 		NcButton,
-		NcModal,
+		CnDialog,
 	},
 
 	props: {

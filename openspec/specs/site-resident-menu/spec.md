@@ -26,11 +26,14 @@ The site's resident menu MUST put every contributed page that declares a `group`
 ### Requirement: The blue bar must carry the website's pages only (REQ-SRM-001)
 
 The site's header menus SHALL be the portal's CMS header menus (position 0),
-signed in or not. The signed-in navigation SHALL NOT be added to them.
+signed in or not. The signed-in navigation SHALL NOT be added to them. The one
+exception is a portal that draws the resident menu in the bar (see "A portal
+may draw the resident menu in the header bar"); its bar then holds the resident
+menu instead of the website's pages, never both.
 
 #### Scenario: A signed-in resident on a public page
 
-- **GIVEN** a resident who is signed in
+- **GIVEN** a resident who is signed in, on a portal without `residentMenu.inHeader`
 - **WHEN** they open a public page of the site
 - **THEN** the blue bar shows the website's pages and none of the resident's items
 - **AND** the page shows no resident menu and keeps its full width
@@ -105,7 +108,8 @@ A page that declares `perRecord` MUST be named `<app>:<page>` in the resident me
 
 ### Requirement: A portal may leave items out of the resident menu
 
-A portal MAY declare `residentMenu.leaveOut`, a list of item names. The site MUST leave those
+A portal MAY declare `residentMenu.leaveOut`, a list of at most 40 item names (the normaliser keeps
+the first 40, each once). The site MUST leave those
 items out of the resident menu and drop a group that is then empty. `overview` MUST always stay.
 Without the key the menu MUST be built as before.
 
@@ -114,6 +118,12 @@ Without the key the menu MUST be built as before.
 - GIVEN a portal with `residentMenu.leaveOut` `["cases", "tasks", "access"]`
 - WHEN a signed-in guardian opens the own area
 - THEN the menu has no "Mijn zaken en verzoeken" group, and every other group is as before
+
+#### Scenario: Mijn Zuidwaard keeps the board's menu
+@e2e exclude PHPUnit PortalResidentMenuTest::testTheLimitsHold; the live menu checked on Mijn Zuidwaard
+- GIVEN mijn-zuidwaard's layout Overzicht, Mijn project, Afspraken, Facturen, Berichten, Mijn gegevens and a `leaveOut` of 28 names, among them shillinq's quotes, orders, contracts and payment pages and pipelinq's customer card and bookings
+- WHEN Wilma Brands opens her own area
+- THEN the menu holds those six groups only, in that order, as board zuidwaard/PtHeader draws it
 
 #### Scenario: Nothing declared
 @e2e exclude Unit test in node: tests/site-look/resident-menu-leave-out.spec.mjs
@@ -164,3 +174,114 @@ name. Otherwise it MUST show no card.
 - GIVEN a portal with card label "U regelt het voor" and a session for Jansen Installatietechniek BV
 - WHEN the menu renders
 - THEN it opens with "U regelt het voor" and "Jansen Installatietechniek BV"
+
+### Requirement: A portal may lay out the resident menu and its cases page
+A portal MAY declare `residentMenu.groups`: an ordered list of groups, each a `title` and its
+`items` by name, where a name is a section of the own area (`overview`, `cases`, `tasks`,
+`inbox`, `messages`, `news`, `access`, `details`, `account`) or a contributed page as
+`app:page`. The menu MUST then show those groups in that order, `overview` as an item that opens
+`/mijn` itself, without icons, and MUST append every item the layout does not name in the groups
+the site builds itself, so nothing becomes unreachable. A portal MAY declare
+`myCases.display: rows`: the page that lists every case then draws one row per case with its
+number, title, tag and the day it is due by. Without either key the menu and the page MUST be as
+they were.
+
+#### Scenario: The Zuiddrecht menu
+@e2e exclude Static: tests/zuiddrecht-resident-boards.spec.mjs builds the groups from a nav
+- GIVEN the Zuiddrecht portal's groups (Mijn Zuiddrecht: overview, inbox; Mijn zaken en verzoeken: cases, tasks; Vragen en contact: portaliq:meldingen; Uw gegevens: details, account)
+- AND a nav that also holds access
+- WHEN the groups are built
+- THEN the five declared groups MUST come first, in order, Overzicht linking to /mijn
+- AND Toegang tot zaken MUST follow in the site's own Mijn zaken en verzoeken group
+
+#### Scenario: Mijn zaken as rows
+@e2e exclude Static: tests/zuiddrecht-resident-boards.spec.mjs renders the page
+- GIVEN a portal with `myCases.display: rows` and a contribution whose cases collection names a due field
+- WHEN Mijn zaken renders
+- THEN each case MUST be a row with "Uiterlijk klaar op" and the day in words
+
+### Requirement: A group title may name itself in each language of the site
+A group in `residentMenu.groups` MAY declare `titles`: its heading in another language of the
+site, by language code (`en`, `en-GB`). The projection MUST keep only codes of two letters with an
+optional region and non-empty text. The menu MUST show the title in the page language when the
+group declares one for it (else for that language without its region), and `title` otherwise.
+Without `titles` the group MUST read as before.
+
+#### Scenario: Esther's menu in English
+@e2e exclude Static: tests/resident-menu-badges.spec.mjs builds the groups; PortalResidentMenuTest pins the projection; checked live on MijnOverheid (voorbeeld) as Esther van Dam
+- GIVEN the MijnOverheid (voorbeeld) groups, each with an English title (Overview, Message box, Open cases, Your details, Settings)
+- WHEN Esther opens her own area with English chosen
+- THEN the menu's group headings MUST read in English
+- AND with Dutch chosen they MUST read Overzicht, Berichtenbox, Lopende zaken, Uw gegevens and Instellingen
+
+### Requirement: A portal may draw the resident menu in the header bar
+
+A portal MAY set `residentMenu.inHeader` to `true`. While a resident is signed in and the
+resident menu has items, the header bar MUST then hold that menu in place of the website's header
+menus: each group one entry named by its title. A group of one item MUST lead to that item and show
+its count (the unread messages beside the inbox); a group of more MUST lead to its first item and
+open its items as a dropdown. The menu beside the content on the `/mijn` pages MUST then be left
+out, so every link is on the page once. Signed out, or without the key, the site MUST behave as
+before.
+
+#### Scenario: MijnOverheid (voorbeeld) after board rijkshuisstijl/PtHeader
+@e2e exclude Unit test in node: tests/resident-menu-in-header.spec.mjs; the live bar checked on MijnOverheid (voorbeeld)
+- GIVEN the portal `mijnoverheid-voorbeeld` with `residentMenu.inHeader: true` and the groups Overzicht, Berichtenbox, Lopende zaken, Uw gegevens, Instellingen
+- WHEN Esther van Dam signs in and opens her overview
+- THEN the bar in the primary colour lists those five groups, Berichtenbox with her unread count
+- AND the overview has no menu column beside it
+
+#### Scenario: Signed out
+@e2e exclude Unit test in node: tests/resident-menu-in-header.spec.mjs
+- GIVEN the same portal
+- WHEN a visitor who is not signed in opens the start page
+- THEN the header shows no resident items
+
+#### Scenario: Nothing declared
+@e2e exclude PHPUnit PortalResidentMenuTest::testTheMenuInTheHeaderBarIsProjectedOnlyWhenTrue
+- GIVEN a portal without `residentMenu.inHeader`
+- WHEN a signed-in resident opens `/mijn`
+- THEN the bar shows the website's pages and the resident menu stands beside the content
+
+### Requirement: A portal may name a contributed page its own way
+
+A portal's `residentMenu` MAY declare `labels`: per item name of a contributed page (`app:page`), a name per language code. The server MUST keep at most 40 such pages, each with only language codes and non-empty names, and MUST drop a name that is no `app:page` name. The site MUST read the name for the page language, else for that language's base (`en` for `en-GB`), as the page's label in the menu, its heading and its breadcrumb; a page or a language without one MUST keep the app's own label.
+
+#### Scenario: Mijn Zuidwaard calls the invoices page Facturen
+- GIVEN mijn-zuidwaard's `residentMenu.labels` names `shillinq:salesInvoices` `{nl: Facturen, en: Invoices}`, and shillinq calls the page "Mijn rekeningen"
+- WHEN Wilma Brands opens her invoices
+- THEN the menu item, the page heading and the breadcrumb read "Facturen" (English: "Invoices"), as on board zuidwaard/PtInvoices
+- @e2e exclude pinned by `tests/portal-page-names.spec.mjs` and `PortalResidentMenuTest::testAPortalNamesAContributedPageItsOwnWay`; checked live on Nextcloud 34 + PostgreSQL 16
+
+### Requirement: A portal may name a page that keeps out of the menu
+
+A contributed page that declares `menu: false` MUST stay out of the resident menu, except on a portal whose `residentMenu.groups` names it as `app:page`: there it MUST stand in the group that names it, like any other named item. Every other portal MUST keep it out, so an app can offer a page that only the portals designed with it show.
+
+#### Scenario: Mijn Lindenmark shows dossiq's documents page
+- GIVEN dossiq contributes `mijnDocumenten` with `menu: false`, and mijn-lindenmark's `residentMenu.groups` has a group "Documenten" naming `dossiq:mijnDocumenten`
+- WHEN Noor Lindqvist is signed in on Mijn Lindenmark
+- THEN the menu has "Documenten", as board frankendesk/PtHeader draws it
+- AND on a portal whose groups do not name it, no "Documenten" item appears
+- @e2e exclude pinned by `tests/site-resident-menu.spec.mjs`; checked live on Nextcloud 34 + PostgreSQL 16
+
+### Requirement: A portal's layout may place a plain link
+A group in `residentMenu.groups` MAY hold, beside section and page names, a plain link
+`{name, names?, link}`: `link` an in-site route that starts with one slash, `name` its text in the
+site's language and `names` its text per other language. The menu SHALL place it where the layout
+declares it, and in the header bar a group holding only that link SHALL be one entry leading to the
+route. A link to another site, a protocol-relative link or a link without a name SHALL be left out.
+
+#### Scenario: the KVK header bar holds the change form
+- GIVEN the portal `mijn-kvk` with the group "Wijziging doorgeven" holding `{name: "Wijziging doorgeven", link: "/verhuizing-doorgeven"}` and `residentMenu.inHeader: true`
+- WHEN Fenna is signed in
+- THEN the header bar shows "Wijziging doorgeven" after "Mijn gegevens", leading to `/verhuizing-doorgeven`
+
+#### Scenario: a link elsewhere is left out
+- GIVEN a group holding `{name: "Elders", link: "https://example.com/"}`
+- WHEN the portal record is projected for the site
+- THEN the group holds no item for it
+
+#### Scenario: a link reads its name in the page language
+- GIVEN `{name: "Wijziging doorgeven", names: {en: "Report a change"}, link: "/verhuizing-doorgeven"}`
+- WHEN the page language is `en-GB`
+- THEN the item is named "Report a change"

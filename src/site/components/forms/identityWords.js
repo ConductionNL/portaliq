@@ -5,6 +5,8 @@
 // (resident-identity-in-forms), in Dutch and English. Imports nothing, so the
 // node specs run it as a plain script.
 
+import { readsEnglish } from '../../../shared/readingLanguage.js'
+
 const WORDS = {
 	nl: {
 		drawHint: 'Teken met uw muis, vinger of pen in het vak.',
@@ -14,6 +16,7 @@ const WORDS = {
 		typedLabel: 'Uw naam als handtekening',
 		boxLabel: 'Tekenvak voor uw handtekening',
 		signatureSet: 'Handtekening geplaatst',
+		ticked: 'Ja',
 		emailSend: 'Stuur een code',
 		emailSent:
 			'Wij hebben een code gestuurd naar {email}. Vul de code hieronder in. De code is 15 minuten geldig.',
@@ -63,6 +66,7 @@ const WORDS = {
 		typedLabel: 'Your name as signature',
 		boxLabel: 'Box to draw your signature in',
 		signatureSet: 'Signature added',
+		ticked: 'Yes',
 		emailSend: 'Send a code',
 		emailSent:
 			'We sent a code to {email}. Enter the code below. The code works for 15 minutes.',
@@ -111,12 +115,10 @@ const WORDS = {
  * @param {string} locale The locale; anything but English reads as Dutch.
  * @return {Record<string, string>} The words.
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#t02
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t02
  */
 export function identityWords(locale) {
-	return String(locale || '')
-		.toLowerCase()
-		.startsWith('en')
+	return readsEnglish(locale)
 		? WORDS.en
 		: WORDS.nl
 }
@@ -128,7 +130,7 @@ export function identityWords(locale) {
  * @param {string} reason The reason the server gave.
  * @return {string} The sentence.
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
  */
 export function emailCodeProblem(words, reason) {
 	const sentences = {
@@ -149,7 +151,7 @@ export function emailCodeProblem(words, reason) {
  * @param {string} reason The reason: `not_found`, `invalid_applicant`, `staff_mode_refused` or another.
  * @return {string} The sentence.
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
  */
 export function deskProblem(words, reason) {
 	const sentences = {
@@ -168,7 +170,7 @@ export function deskProblem(words, reason) {
  * @param {string} id The attribute id.
  * @return {string} The name.
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#T05
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T05
  */
 export function yiviAttributeName(id) {
 	const parts = String(id || '').split('.')
@@ -181,7 +183,7 @@ export function yiviAttributeName(id) {
  * @param {string} name What was typed.
  * @return {string} The name to draw, or '' when nothing is left.
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#t02
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t02
  */
 export function typedSignatureName(name) {
 	return String(name || '')

@@ -101,6 +101,9 @@ use OCA\Portaliq\Service\WriteRefusal;
  * @uses   \OCA\Portaliq\Service\Intake\VisibleWhenComparison
  * @uses   \OCA\Portaliq\Service\Intake\VisibleWhenLocal
  * @uses   \OCA\Portaliq\Contribution\ProfilePrefillKey
+ * @uses   \OCA\Portaliq\Kernel\LocalEndpoint
+ * @uses   \OCA\Portaliq\Contribution\DateRangeKeys
+ * @uses   \OCA\Portaliq\Service\Intake\EndpointFormSubmit
  */
 class ContributionControllerLandingDestinationTest extends TestCase {
 

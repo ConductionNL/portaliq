@@ -20,6 +20,7 @@ namespace OCA\Portaliq\Service;
 use OCA\Portaliq\Kernel\Contracts\PortalThemeResolverInterface;
 use OCA\Portaliq\Service\Theme\PortalCustomThemeSets;
 use OCP\App\IAppManager;
+use OCP\IConfig;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -50,6 +51,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portals-theme-must-change-what-a-visitor-sees
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The total is the sum of small private steps; each method stays under the method thresholds.
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods) The one place a portal resolves the theme app's files
+ *   (set, dark variant, bridge, fonts, logos); each public method is one of them.
  */
 class PortalThemeResolver implements PortalThemeResolverInterface {
 
@@ -104,6 +107,7 @@ class PortalThemeResolver implements PortalThemeResolverInterface {
 	 * @param IAppManager                $appManager Tells us whether the theme app is present.
 	 * @param PortalCustomThemeSets|null $customSets The theme app's custom sets; null offers none.
 	 * @param LoggerInterface|null       $logger     Names a theme that does not resolve; null stays silent.
+	 * @param IConfig|null               $config     Reads the theme app's dark variants switch; null reads it as on, its default.
 	 *
 	 * @return void
 	 */
@@ -111,6 +115,7 @@ class PortalThemeResolver implements PortalThemeResolverInterface {
 		private readonly IAppManager $appManager,
 		private readonly ?PortalCustomThemeSets $customSets = null,
 		private readonly ?LoggerInterface $logger = null,
+		private readonly ?IConfig $config = null,
 	) {
 	}//end __construct()
 
@@ -205,6 +210,42 @@ class PortalThemeResolver implements PortalThemeResolverInterface {
 
 		return 'tokens/' . $theme;
 	}//end resolveStylesheet()
+
+	/**
+	 * The generated dark variant of a theme, relative to the theme app's
+	 * `css/` directory, or null when the portal must not link one.
+	 *
+	 * Linked under the same switch the theme app obeys for its own pages
+	 * (`dark_variants`, on by default), so a portal never has a second one.
+	 * The file's own selectors decide when it applies: a visitor whose
+	 * browser prefers dark. Only a variant that also applies on `:root` is
+	 * linked: an older one scopes its values to `body` alone, where the
+	 * bridge's roles on `:root` never see them, and paints dark text on
+	 * light bands.
+	 *
+	 * @param string $theme The portal's theme reference.
+	 *
+	 * @return string|null The stylesheet path, or null.
+	 *
+	 * @spec openspec/specs/nldesign-theme-integration/spec.md#requirement-a-visitor-who-prefers-dark-must-get-the-sets-dark-variant
+	 */
+	public function darkStylesheetFor(string $theme): ?string {
+		if ($this->resolveStylesheet(theme: $theme) === null) {
+			return null;
+		}
+
+		$appId = $this->themeAppId();
+		if ($appId === null || ($this->config !== null && $this->config->getAppValue($appId, 'dark_variants', '1') !== '1')) {
+			return null;
+		}
+
+		$file = $this->themeAppPath() . '/css/tokens/dark/' . $theme . '.css';
+		if (is_file($file) === false || str_contains((string)file_get_contents($file), ':root:is(') === false) {
+			return null;
+		}
+
+		return 'tokens/dark/' . $theme;
+	}//end darkStylesheetFor()
 
 	/**
 	 * The theme app's own stylesheets the site links beside a set, relative
@@ -312,7 +353,7 @@ class PortalThemeResolver implements PortalThemeResolverInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Each entry has at least a string `id`.
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	public function catalogue(): array {
 		$path = $this->catalogueFile();
@@ -333,7 +374,7 @@ class PortalThemeResolver implements PortalThemeResolverInterface {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	private function catalogueFile(): string|null {
 		$root = $this->themeAppPath();
@@ -357,7 +398,7 @@ class PortalThemeResolver implements PortalThemeResolverInterface {
 	 *
 	 * @return array<int, array<string, mixed>>|null
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	private function setsIn(mixed $decoded): array|null {
 		if (is_array($decoded) === false) {
@@ -381,7 +422,7 @@ class PortalThemeResolver implements PortalThemeResolverInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	private function withCustomSets(array $sets): array {
 		// The sets an administrator made or received in the theme app
@@ -402,7 +443,7 @@ class PortalThemeResolver implements PortalThemeResolverInterface {
 	 *
 	 * @return string|null The refusal.
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/tasks.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
 	 */
 	public function refusalFor(string $theme): ?string {
 		if ($this->customSets === null || $this->customSets->isCustomId(id: $theme) === false) {
@@ -429,7 +470,7 @@ class PortalThemeResolver implements PortalThemeResolverInterface {
 	 *
 	 * @return string|null E.g. `thematiq.font.css`.
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/tasks.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
 	 */
 	public function fontStylesheetRoute(): ?string {
 		$root = $this->themeAppPath();
@@ -455,7 +496,7 @@ class PortalThemeResolver implements PortalThemeResolverInterface {
 	 *
 	 * @return array<string, string> Token name to value; empty when the set does not resolve.
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	public function tokenValuesFor(string $theme): array {
 		$sheet = $this->stylesheetFor(theme: $theme);
@@ -476,7 +517,7 @@ class PortalThemeResolver implements PortalThemeResolverInterface {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	private function declaredTokens(string $css): array {
 		preg_match_all(
@@ -501,7 +542,7 @@ class PortalThemeResolver implements PortalThemeResolverInterface {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	private function withAliasesResolved(array $values): array {
 		foreach ($values as $name => $value) {

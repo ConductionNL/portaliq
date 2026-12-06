@@ -193,9 +193,29 @@ function ownAreaEntries(enabled, t) {
  */
 export function stepUpEntries(stepUp, nav = []) {
 	const taken = new Set((nav || []).map((entry) => entry.key))
+	const appLabels = appLabelsOf(nav)
 	return (Array.isArray(stepUp) ? stepUp : [])
-		.map(stepUpEntry)
+		.map((item) => stepUpEntry(item, appLabels))
 		.filter((entry) => claimsRoute(entry, taken))
+}
+
+/**
+ * The display name of each app that contributed a page, by app id, so a
+ * step-up entry goes by the same name as its app's pages.
+ *
+ * @param {Array<object>} nav The navigation built so far.
+ * @return {Map<string, string>} The names by app id.
+ */
+function appLabelsOf(nav) {
+	const labels = new Map()
+	for (const entry of nav || []) {
+		const app = textOr(entry?.contribution?.app, '')
+		const label = textOr(entry?.contribution?.label, '')
+		if (app !== '' && label !== '' && !labels.has(app)) {
+			labels.set(app, label)
+		}
+	}
+	return labels
 }
 
 /**
@@ -219,9 +239,11 @@ function claimsRoute(entry, taken) {
  * both its app and its collection.
  *
  * @param {object|null} item `{app, collection, label, minTrust}`.
- * @return {{key: string, label: string, icon: string, stepUp: object}|null} The entry.
+ * @param {Map<string, string>} [appLabels] The display name of each app, by id.
+ * @return {{key: string, label: string, icon: string, stepUp: object}|null} The entry;
+ *   `stepUp.appLabel` is the app's display name, else its id.
  */
-function stepUpEntry(item) {
+function stepUpEntry(item, appLabels = new Map()) {
 	const app = textOr(item?.app, '')
 	const collection = textOr(item?.collection, '')
 	if (app === '' || collection === '') {
@@ -233,6 +255,7 @@ function stepUpEntry(item) {
 		icon: 'Lock',
 		stepUp: {
 			app,
+			appLabel: appLabels.get(app) || app,
 			collection,
 			minTrust: textOr(item.minTrust, ''),
 		},
@@ -253,7 +276,9 @@ function textOr(value, fallback) {
 /**
  * Which of the shell's own sections the answers announce: tasks and my cases
  * when the aggregate says so, messages when the subject takes part in a
- * thread, news when the feed holds an item, and access, details and account
+ * thread or one of their collections names whom they may write to (so a
+ * "Bericht aan ..." button has a page to open before the first message),
+ * news when the feed holds an item, and access, details and account
  * once a signed-in resident's contributions have loaded.
  *
  * @param {object} state What the shell loaded.
@@ -267,7 +292,9 @@ function textOr(value, fallback) {
 export function shellSections({ session, contributions, threads, news }) {
 	return {
 		tasks: contributions?.tasks?.enabled === true,
-		messages: Array.isArray(threads) && threads.length > 0,
+		messages:
+			(Array.isArray(threads) && threads.length > 0)
+			|| namesContacts(contributions),
 		news: Array.isArray(news) && news.length > 0,
 		access: Boolean(session && contributions),
 		cases: contributions?.cases?.enabled === true,
@@ -281,6 +308,23 @@ export function shellSections({ session, contributions, threads, news }) {
 				? contributions.stepUp
 				: [],
 	}
+}
+
+/**
+ * Whether a contributed collection names whom the resident may write to
+ * about its rows (`contacts`), so the messages page has a form to show.
+ *
+ * @param {object|null} contributions The contributions aggregate, or null.
+ * @return {boolean} True when one collection declares `contacts`.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-message-button-opens-the-form-with-its-teacher-chosen
+ */
+function namesContacts(contributions) {
+	const list = Array.isArray(contributions?.contributions) ? contributions.contributions : []
+	return list.some((contribution) =>
+		(Array.isArray(contribution?.collections) ? contribution.collections : []).some(
+			(collection) => collection?.contacts && typeof collection.contacts === 'object',
+		),
+	)
 }
 
 /**
@@ -345,7 +389,7 @@ function entryPage(entry) {
  *
  * @param {object|null} entry A navigation entry.
  * @return {string} The route, or ''.
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05b
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05b
  */
 export function themeProductsRoute(entry) {
 	return entry?.theme ? `${routeForNav(entry)}/${THEME_PRODUCTS_SEGMENT}` : ''
@@ -357,7 +401,7 @@ export function themeProductsRoute(entry) {
  * @param {object|null} entry A navigation entry.
  * @param {string} route The route on screen.
  * @return {boolean}
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05b
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05b
  */
 export function isThemeProductsRoute(entry, route) {
 	const products = themeProductsRoute(entry)
@@ -409,7 +453,7 @@ export function navEntryForRoute(nav, route) {
  * @param {Array<object>} nav The navigation.
  * @param {string} route The route.
  * @return {object|null} The inbox page's entry.
- * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T05
+ * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T05
  */
 function inboxMessageEntry(nav, route) {
 	const value = String(route || '')
@@ -448,13 +492,44 @@ function recordPageEntry(nav, route) {
 }
 
 /**
- * Whether an entry is a contribution's page that lists records.
+ * Whether an entry is a contribution's page that opens one record on its
+ * route: a record page, or a page that lists a collection, so a case opened
+ * from Mijn zaken keeps its own address (`/mijn/<app>/<page>/<id>`).
  *
  * @param {object} entry A navigation entry.
- * @return {boolean} True for a record page.
+ * @return {boolean} True for a page that opens a record.
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-on-mijn-zaken-opens-on-its-own-address
  */
 function isRecordPage(entry) {
-	return !entry.special && Boolean(entry.page?.record || entry.page?.records)
+	return (
+		!entry.special
+		&& Boolean(
+			entry.page?.record
+			|| entry.page?.records
+			|| listedCollectionOf(entry.page) !== '',
+		)
+	)
+}
+
+/**
+ * The collection a page lists that one record of the route belongs to: its
+ * case block's, else its first list or detail block's; '' for none.
+ *
+ * @param {object|null|undefined} page A contribution page.
+ * @return {string} The collection id, or ''.
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-on-mijn-zaken-opens-on-its-own-address
+ */
+export function listedCollectionOf(page) {
+	const blocks = Array.isArray(page?.blocks) ? page.blocks : []
+	const listed = (types) =>
+		blocks.find(
+			(block) =>
+				types.includes(block?.type)
+				&& typeof block.collection === 'string'
+				&& block.collection !== '',
+		)
+	const block = listed(['citizenCase']) || listed(['collection', 'detail'])
+	return block ? block.collection : ''
 }
 
 /**

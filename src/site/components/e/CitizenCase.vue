@@ -35,6 +35,21 @@
 			:failedText="t('Your tasks could not be loaded.')"
 			:hrefOf="taskHref"
 			@open="openTask" />
+		<!-- The step's button (portalStatusActions): a page split into blocks
+		     draws its steps from the steps provider, which knows no buttons,
+		     so the button stands here with what the case needs from the
+		     resident (case-page-tasks-decision-dates-and-next-step T08). -->
+		<p
+			v-if="data && !outcome && nextStep.button && !stepsOnPage"
+			class="utrecht-paragraph pq-case-next-action-row">
+			<button
+				type="button"
+				class="utrecht-button utrecht-button--primary-action pq-case-next-action"
+				data-testid="case-next-action"
+				@click="onNextAction(nextStep.button)">
+				{{ nextStep.button.label }}
+			</button>
+		</p>
 		<div
 			v-if="outcome"
 			class="pq-case-outcome pq-case-outcome--block"
@@ -87,18 +102,23 @@
 		<!-- The questions the case app asks on this case, each answered
 		     here through the row forward (woo-dossier-in-my-cases REQ-WDM-001).
 		     The portal keeps no term state and never says the term runs again. -->
+		<!-- A page split into blocks keeps them in the case screen at the
+		     bottom (`display: actions`): answering is something the resident
+		     does (case-page-tasks-decision-dates-and-next-step T08). -->
 		<p
-			v-if="!actionsOnly && questionNotice"
+			v-if="questionNotice"
 			class="utrecht-paragraph pq-case-question__notice"
 			role="status"
 			data-testid="case-question-notice">
 			{{ questionNotice }}
 		</p>
-		<template v-if="!actionsOnly">
+		<template v-if="questions.length > 0">
 			<div
 				v-for="question in questions"
 				:key="question.id"
 				class="utrecht-alert utrecht-alert--warning pq-case-question"
+				:data-question-id="question.id"
+				tabindex="-1"
 				data-testid="case-question">
 				<p class="utrecht-paragraph pq-case-question__summary">
 					{{ question.summary }}
@@ -513,7 +533,11 @@ export default {
 
 	// The portal's organisation type label, from the site shell (App.vue);
 	// none reads "de organisatie" (portal-identity-from-the-admin REQ-PIA-003).
-	inject: { siteOrganisationType: { default: () => () => '' } },
+	inject: {
+		siteOrganisationType: { default: () => () => '' },
+		// The portal's case refresh in seconds; 0 reads the case once.
+		siteCaseRefreshSeconds: { default: () => () => 0 },
+	},
 
 	props: {
 		/** The manifest collection the case lives in (`{id, register, schema, ...}`). */
@@ -524,6 +548,8 @@ export default {
 		row: { type: Object, default: null },
 		/** Say nothing until a case is chosen: a detail card on the page already asks. */
 		quietWhenEmpty: { type: Boolean, default: false },
+		/** The page draws a steps block: the step's button goes there (`stepAction`), not here. */
+		stepsOnPage: { type: Boolean, default: false },
 		/** The portal API adapter (`createPortalApi` shape). */
 		api: { type: Object, required: true },
 		/** The translator `t(key, vars)`. */
@@ -548,7 +574,7 @@ export default {
 		initialQuestionStates: { type: Object, default: null },
 	},
 
-	emits: ['navigate'],
+	emits: ['navigate', 'stepAction'],
 
 	data() {
 		return {
@@ -629,7 +655,7 @@ export default {
 
 		/**
 		 * @return {string} Why the window is shut, in the server's words.
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		windowReason() {
 			return (this.writableSet.window && this.writableSet.window.reason) || ''
@@ -640,7 +666,7 @@ export default {
 		 * documents are other blocks' on the page.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		actionsOnly() {
 			return this.block?.display === 'actions'
@@ -657,6 +683,22 @@ export default {
 			return this.block?.display === 'outcome'
 		},
 
+		/**
+		 * The button at the current step for the page's steps block, as
+		 * `{label, run}`; null when this block holds none.
+		 *
+		 * @return {{label: string, run: () => void}|null}
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t08
+		 */
+		pageStepAction() {
+			const button = this.outcomeOnly && this.data && !this.outcome ? this.nextStep.button : null
+			if (!button) {
+				return null
+			}
+
+			return { label: button.label, run: () => this.onNextAction(button) }
+		},
+
 		documentsOpen() {
 			return this.writableSet.documents?.open === true
 		},
@@ -670,7 +712,7 @@ export default {
 		 * nothing to save, so the save button stays away.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		hasWritableField() {
 			return this.fields.some(
@@ -684,7 +726,7 @@ export default {
 
 		/** The open tasks whose `caseField` names this case. */
 		/**
-		 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t03
 		 */
 		openTasks() {
 			return tasksOfCase(this.taskReads, [
@@ -695,7 +737,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t03
 		 */
 		bannerText() {
 			return bannerSentence(
@@ -707,7 +749,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t03
 		 */
 		dateRows() {
 			return decisionDateRows(this.caseRow, this.t, readerLocale(this.locale))
@@ -726,7 +768,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t03
 		 */
 		nextStep() {
 			return nextStepView(this.writableSet.status, this.openTasks, (id) =>
@@ -764,6 +806,13 @@ export default {
 			this.load()
 		},
 
+		pageStepAction: {
+			immediate: true,
+			handler(action) {
+				this.$emit('stepAction', action)
+			},
+		},
+
 		mandateId() {
 			this.load()
 		},
@@ -773,6 +822,11 @@ export default {
 		if (this.initialData === null) {
 			this.load()
 		}
+		this.startFollowing()
+	},
+
+	beforeUnmount() {
+		this.stopFollowing()
 	},
 
 	methods: {
@@ -885,6 +939,57 @@ export default {
 		},
 
 		/**
+		 * Read the case again every few seconds when the portal asks for it,
+		 * so a status the handler sets shows without a reload.
+		 *
+		 * @spec openspec/changes/archive/2026-12-03-case-page-follows-the-status/specs/site-portal-parity/spec.md
+		 */
+		startFollowing() {
+			const seconds = Number(this.siteCaseRefreshSeconds()) || 0
+			if (seconds <= 0 || this.initialData !== null) {
+				return
+			}
+			this.followTimer = setInterval(() => this.refresh(), Math.max(5, seconds) * 1000)
+		},
+
+		/** Stop reading the case again. */
+		stopFollowing() {
+			if (this.followTimer) {
+				clearInterval(this.followTimer)
+				this.followTimer = null
+			}
+		},
+
+		/**
+		 * Read the case again in place: no loading state, and skipped while the
+		 * tab is hidden or the resident is typing, sending or confirming.
+		 *
+		 * @return {Promise<void>} Resolves when read.
+		 *
+		 * @spec openspec/changes/archive/2026-12-03-case-page-follows-the-status/specs/site-portal-parity/spec.md
+		 */
+		async refresh() {
+			if (
+				!this.caseId
+				|| this.loading
+				|| this.busy
+				|| this.confirming
+				|| this.questionBusy !== ''
+				|| this.openCaseAction !== ''
+				|| Object.keys(this.draft).length > 0
+				|| (typeof document !== 'undefined' && document.hidden)
+			) {
+				return
+			}
+			const id = this.caseId
+			const data = await this.api.fetchCitizenCase(this.collection, id, this.mandateId)
+			if (id !== this.caseId || !data || this.loading || Object.keys(this.draft).length > 0) {
+				return
+			}
+			this.data = data
+		},
+
+		/**
 		 * Read the case, its writable set, documents and withdrawal.
 		 *
 		 * @return {Promise<void>} Resolves when read.
@@ -918,7 +1023,7 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when read.
 		 *
-		 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t03
 		 */
 		async loadTasks() {
 			if (this.initialTaskReads !== null) {
@@ -951,7 +1056,7 @@ export default {
 		 * @param {object} task An open task of the case.
 		 * @return {string} The route of its task page, or ''.
 		 *
-		 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t03
 		 */
 		taskRoute(task) {
 			if (!task.id) {
@@ -970,7 +1075,7 @@ export default {
 		 * @param {object} task An open task of the case.
 		 * @return {string} A real address for its link.
 		 *
-		 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t03
 		 */
 		taskHref(task) {
 			return siteHref(this.taskRoute(task)) || '#'
@@ -982,11 +1087,12 @@ export default {
 		 * @param {object} task An open task of the case.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t03
 		 */
 		openTask(task) {
 			const route = this.taskRoute(task)
 			if (!route) {
+				this.toQuestion(task)
 				return
 			}
 			keepRecordToOpen(sessionStore(), {
@@ -998,13 +1104,36 @@ export default {
 		},
 
 		/**
+		 * Without a page that shows the task, go to the question on this case
+		 * that answers it: the case screen lists each open question with its
+		 * form, also in a page split into blocks.
+		 *
+		 * @param {object} task An open task of the case.
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t08
+		 */
+		toQuestion(task) {
+			const id = String(task?.id || '')
+			const target = id
+				? globalThis.document?.querySelector?.(
+					`[data-question-id="${globalThis.CSS?.escape ? CSS.escape(id) : id}"]`,
+				)
+				: null
+			if (!target) {
+				return
+			}
+			target.scrollIntoView?.({ block: 'start' })
+			target.focus?.({ preventScroll: true })
+		},
+
+		/**
 		 * Whether this screen offers a named case action right now: the
 		 * withdraw button, or the corrections while the window is open.
 		 *
 		 * @param {string} id The action id the case type names.
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t04
 		 */
 		actionOffered(id) {
 			if (id === 'withdraw') {
@@ -1020,7 +1149,7 @@ export default {
 		 * @param {object} button The button from `nextStepView`.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t04
 		 */
 		onNextAction(button) {
 			if (button.kind === 'task') {
@@ -1212,7 +1341,18 @@ export default {
 
 <style scoped>
 .pq-case-question {
+	/* utrecht-alert lays its children out in a row; the question, its day
+	   and the answer form read top to bottom, as board Zaak draws them. */
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: var(--utrecht-space-block-sm, 0.5rem);
 	margin-block-end: var(--utrecht-space-block-md, 1rem);
+}
+
+.pq-case-question .utrecht-textarea {
+	inline-size: 100%;
+	box-sizing: border-box;
 }
 
 .pq-case-question__form {

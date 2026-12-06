@@ -25,6 +25,7 @@ import {
 	statusView,
 	submitIntake,
 } from '../src/site/lib/intakeApi.js'
+import { hostProps } from './support/widget-grid-props.mjs'
 
 const BASE = '/apps/portaliq/portal/api'
 
@@ -228,6 +229,7 @@ test('a valid submission answers with a reference, an invalid one with the field
 		confirmationText: 'Bedankt.',
 		confirmation: null,
 		mailedTo: '',
+		caseLink: null,
 		waiting: '',
 		moments: { receivedAt: '', termStartsAt: '', deadline: '', receivedOutsideWorkingHours: false },
 		errors: {},
@@ -402,14 +404,14 @@ test('the public renderer mounts the three intake blocks and hands them the port
 			`${component} must be loaded`,
 		)
 	}
-	assert.match(
-		grid,
-		/widgetKey === 'intakeForm'\) \{\s*return \{\s*\.\.\.props,\s*portal: this\.portal,\s*routeParam: this\.routeParam,\s*portalHelp: this\.portalHelp,\s*\}/,
+	const state = { portal: 'zuid', routeParam: 'parkeren', portalHelp: 'help' }
+	assert.deepEqual(
+		await hostProps('intakeForm', { title: 'Aanvraag', portal: 'elders', routeParam: 'x' }, state),
+		{ title: 'Aanvraag', portal: 'zuid', routeParam: 'parkeren', portalHelp: 'help' },
 	)
-	assert.match(
-		grid,
-		/widgetKey === 'intakeCatalogue'\s*\|\|\s*widget\.widgetKey === 'intakeStatus'\s*\)\s*\{\s*return \{ \.\.\.props, portal: this\.portal \}/,
-	)
+	for (const key of ['intakeCatalogue', 'intakeStatus']) {
+		assert.deepEqual(await hostProps(key, { portal: 'elders' }, state), { portal: 'zuid' })
+	}
 
 	const catalogue = await readFile(
 		new URL('../src/lib/pageWidgetCatalogue.js', import.meta.url),

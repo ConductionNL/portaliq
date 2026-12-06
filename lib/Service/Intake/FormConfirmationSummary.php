@@ -102,11 +102,20 @@ class FormConfirmationSummary {
 			return '';
 		}
 
+		if ($value === true) {
+			// A ticked box reads as a mark; an unticked one (false) is left out below.
+			return '✓';
+		}
+
+		if ($value === false) {
+			return '';
+		}
+
 		return $this->optionText(field: $field, text: trim((string)$value));
 	}//end text()
 
 	/**
-	 * A Dutch address answer on one line; '' for any other list answer.
+	 * A Dutch address answer on one line, a place as its address; '' for any other list answer.
 	 *
 	 * @param array<string, mixed> $field The field.
 	 * @param array<string, mixed> $value The answer.
@@ -114,6 +123,10 @@ class FormConfirmationSummary {
 	 * @return string
 	 */
 	private function addressText(array $field, array $value): string {
+		if (($field['type'] ?? '') === LocationAnswer::TYPE) {
+			return trim((string)($value['address'] ?? ''));
+		}
+
 		if (($field['type'] ?? '') !== 'addressNL') {
 			return '';
 		}
@@ -126,7 +139,8 @@ class FormConfirmationSummary {
 	}//end addressText()
 
 	/**
-	 * The label of the option the answer picks, else the answer itself.
+	 * The label of the option the answer picks, or the words `optionLabels`
+	 * declares for it, else the answer itself.
 	 *
 	 * @param array<string, mixed> $field The field.
 	 * @param string               $text  The trimmed answer.
@@ -138,6 +152,12 @@ class FormConfirmationSummary {
 			if (is_array($option) === true && (string)($option['value'] ?? '') === $text && trim((string)($option['label'] ?? '')) !== '') {
 				return trim((string)$option['label']);
 			}
+		}
+
+		// A plain option shows the words its field declares for it.
+		$words = ((array)($field['optionLabels'] ?? []))[$text] ?? null;
+		if (is_string($words) === true && trim($words) !== '') {
+			return trim($words);
 		}
 
 		return $text;

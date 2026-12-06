@@ -8,7 +8,11 @@
 //
 // @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
 
+import { formatTag, textLanguage } from '../../../shared/readingLanguage.js'
 import strings from './strings.js'
+
+/** The languages this folder's words are written in. */
+const CARRIED = Object.keys(strings)
 
 /** From this many days out a deadline counts down in days. */
 export const COUNTDOWN_DAYS = 7
@@ -39,17 +43,14 @@ export function mijnTranslator(t, locale) {
 }
 
 /**
- * The page language: `en` or `nl`.
+ * The page language: one this folder carries (`nl`, `en`, `fr`, `de`),
+ * English for any other.
  *
  * @param {string} [locale] The locale handed in.
  * @return {string}
  */
 function pageLanguage(locale) {
-	return String(locale || 'nl')
-		.toLowerCase()
-		.startsWith('en')
-		? 'en'
-		: 'nl'
+	return textLanguage(locale, CARRIED)
 }
 
 /**
@@ -80,7 +81,7 @@ function dayInWords(day, today, locale) {
 		options.year = 'numeric'
 	}
 	return day.toLocaleDateString(
-		pageLanguage(locale) === 'en' ? 'en-GB' : 'nl-NL',
+		formatTag(pageLanguage(locale), CARRIED),
 		options,
 	)
 }
@@ -434,20 +435,20 @@ export function receivedInWords(value, today, tr, locale = 'nl') {
 
 /**
  * A time of day as the page language writes it: "14.20" in Dutch, "14:20"
- * in English.
+ * in English, French and German.
  *
  * @param {Date} at The moment.
  * @param {string} locale The page language.
  * @return {string} The time.
  */
 function clockTime(at, locale) {
-	const english = pageLanguage(locale) === 'en'
+	const language = pageLanguage(locale)
 	return at
-		.toLocaleTimeString(english ? 'en-GB' : 'nl-NL', {
+		.toLocaleTimeString(formatTag(language, CARRIED), {
 			hour: '2-digit',
 			minute: '2-digit',
 		})
-		.replace(':', english ? ':' : '.')
+		.replace(':', language === 'nl' ? '.' : ':')
 }
 
 /**
@@ -506,20 +507,20 @@ export function statusNoteInWords(note, context) {
 }
 
 /**
- * A time of day without a leading zero: "8.12" in Dutch, "8:12" in English.
+ * A time of day without a leading zero: "8.12" in Dutch, "8:12" in the others.
  *
  * @param {Date} at The moment.
  * @param {string} locale The page language.
  * @return {string}
  */
 function shortClockTime(at, locale) {
-	const english = pageLanguage(locale) === 'en'
+	const language = pageLanguage(locale)
 	return at
-		.toLocaleTimeString(english ? 'en-GB' : 'nl-NL', {
+		.toLocaleTimeString(formatTag(language, CARRIED), {
 			hour: 'numeric',
 			minute: '2-digit',
 		})
-		.replace(':', english ? ':' : '.')
+		.replace(':', language === 'nl' ? '.' : ':')
 }
 
 /**
@@ -535,7 +536,7 @@ function momentInWords(value, { today, tr, locale }) {
 		return ''
 	}
 	const time = new Date(value).toLocaleTimeString(
-		pageLanguage(locale) === 'en' ? 'en-GB' : 'nl-NL',
+		formatTag(pageLanguage(locale), CARRIED),
 		{ hour: 'numeric', minute: '2-digit' },
 	)
 	const now = localDay(today || new Date())

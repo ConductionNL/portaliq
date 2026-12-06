@@ -71,6 +71,8 @@ class PortalRegisteredDetailsServiceTest extends TestCase {
 		);
 		$encoded = (string)json_encode($result);
 		$this->assertStringNotContainsString(self::BSN, $encoded);
+		// Only the last four digits reach the browser (Ruben, 5 Dec 2026).
+		$this->assertSame('****3653', $result['person']['bsnMasked']);
 		$this->assertStringNotContainsString('burgerservicenummer', $encoded);
 		$this->assertStringNotContainsString('adresseerbaarObjectIdentificatie', $encoded);
 		$this->assertArrayNotHasKey('meta', $result);
@@ -167,7 +169,7 @@ class PortalRegisteredDetailsServiceTest extends TestCase {
 	 * are read from the same providers, and a number that is not one is
 	 * refused before any provider is asked.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
 	 */
 	public function testAnEmployeeLooksUpABsnAndAKvkNumberDirectly(): void {
 		$brp = $this->provider(self::BRP, 'lookupByBsn');

@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+ * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use OCA\Portaliq\Kernel\Contracts\TimelineProviderMethodInterface;
 /**
  * Reads a resident's message contacts per record, and proves one.
  *
- * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+ * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
  */
 class MessageContactReader implements MessageContactReaderInterface {
 	/**
@@ -62,7 +62,7 @@ class MessageContactReader implements MessageContactReaderInterface {
 	 * @param PortalProviderLocatorInterface      $locator  Finds the contributing app's provider.
 	 * @param LoggerInterface            $logger   Logs a provider that failed.
 	 * @param MessageContactsKeysInterface $messageContactsKeys The MessageContactsKeys helper.
-	 * @param TimelineProviderMethodInterface $timelineProviderMethod The TimelineProviderMethod helper.
+	 * @param TimelineProviderMethodInterface $timelineMethod The TimelineProviderMethod helper.
 	 */
 	public function __construct(
 		private readonly PortalContributionRegistryInterface $registry,
@@ -70,7 +70,7 @@ class MessageContactReader implements MessageContactReaderInterface {
 		private readonly PortalProviderLocatorInterface $locator,
 		private readonly LoggerInterface $logger,
 		private readonly MessageContactsKeysInterface $messageContactsKeys,
-		private readonly TimelineProviderMethodInterface $timelineProviderMethod,
+		private readonly TimelineProviderMethodInterface $timelineMethod,
 	) {
 	}//end __construct()
 
@@ -83,7 +83,7 @@ class MessageContactReader implements MessageContactReaderInterface {
 	 *
 	 * @return array{composeLabel: string, composeHint: string, contacts: array<int, array<string, string>>}
 	 *
-	 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+	 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
 	 */
 	public function contactsFor(array $subject): array {
 		$out = ['composeLabel' => '', 'composeHint' => '', 'contacts' => []];
@@ -114,7 +114,7 @@ class MessageContactReader implements MessageContactReaderInterface {
 	 *
 	 * @return array<string, string>|null
 	 *
-	 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+	 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
 	 */
 	public function contactFor(array $subject, string $staffRef, string $recordRef): ?array {
 		if ($this->bothGiven(staffRef: $staffRef, recordRef: $recordRef) === false) {
@@ -139,7 +139,7 @@ class MessageContactReader implements MessageContactReaderInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+	 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
 	 */
 	private function bothGiven(string $staffRef, string $recordRef): bool {
 		if ($staffRef === '' || $recordRef === '') {
@@ -152,7 +152,8 @@ class MessageContactReader implements MessageContactReaderInterface {
 	/**
 	 * The contact the provider names for one record of a declaring
 	 * collection, or null when the record is not the resident's or the
-	 * provider does not name that person for it.
+	 * provider does not name that person for it. The contact carries the
+	 * collection's `recordLink`, '' when it declares none.
 	 *
 	 * @param array<string, mixed>                                 $subject   The resolved portal subject.
 	 * @param array{app: string, collection: array<string, mixed>} $declared  The collection and its app.
@@ -161,7 +162,8 @@ class MessageContactReader implements MessageContactReaderInterface {
 	 *
 	 * @return array<string, string>|null
 	 *
-	 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+	 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-name-who-a-resident-may-write-to-about-each-row
 	 */
 	private function contactInRecord(array $subject, array $declared, string $staffRef, string $recordRef): array|null {
 		$row = $this->readRecord(subject: $subject, declared: $declared, recordRef: $recordRef);
@@ -171,7 +173,7 @@ class MessageContactReader implements MessageContactReaderInterface {
 
 		foreach ($this->contactsOfRow(match: $declared, row: $row, recordRef: $recordRef) as $contact) {
 			if ($contact['staffRef'] === $staffRef) {
-				return $contact;
+				return $contact + ['recordLink' => (string)($declared['collection']['contacts']['recordLink'] ?? '')];
 			}
 		}
 
@@ -187,7 +189,7 @@ class MessageContactReader implements MessageContactReaderInterface {
 	 *
 	 * @return array<string, mixed>|null Null when the record is not the resident's.
 	 *
-	 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+	 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
 	 */
 	private function readRecord(array $subject, array $declared, string $recordRef): array|null {
 		$collection = $declared['collection'];
@@ -372,7 +374,7 @@ class MessageContactReader implements MessageContactReaderInterface {
 	 */
 	private function callableProvider(array $declared, string $method): object|null {
 		$provider = $this->locator->locate(appId: $declared['app']);
-		if ($provider === null || $this->timelineProviderMethod->callableOn(provider: $provider, method: $method) === false) {
+		if ($provider === null || $this->timelineMethod->callableOn(provider: $provider, method: $method) === false) {
 			return null;
 		}
 

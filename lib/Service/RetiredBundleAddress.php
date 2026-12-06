@@ -31,7 +31,7 @@ namespace OCA\Portaliq\Service;
 /**
  * Maps a path of a retired bundled site to a route of the authored site.
  *
- * @spec openspec/changes/retire-the-vendored-woo-bundle/specs/portaliq-cms/spec.md#requirement-the-authored-portal-must-answer-on-the-paths-the-bundle-answered-on
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-authored-portal-must-answer-on-the-paths-the-bundle-answered-on
  */
 final class RetiredBundleAddress {
 
@@ -88,7 +88,7 @@ final class RetiredBundleAddress {
 	 *
 	 * @return string The site route, always starting with a slash.
 	 *
-	 * @spec openspec/changes/retire-the-vendored-woo-bundle/specs/portaliq-cms/spec.md#requirement-the-authored-portal-must-answer-on-the-paths-the-bundle-answered-on
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-authored-portal-must-answer-on-the-paths-the-bundle-answered-on
 	 */
 	public function siteRoute(string $path): string {
 		$route = $this->normalised(path: $path);
@@ -116,7 +116,7 @@ final class RetiredBundleAddress {
 	 *
 	 * @return string The route.
 	 *
-	 * @spec openspec/changes/retire-the-vendored-woo-bundle/specs/portaliq-cms/spec.md#requirement-the-authored-portal-must-answer-on-the-paths-the-bundle-answered-on
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-authored-portal-must-answer-on-the-paths-the-bundle-answered-on
 	 */
 	private function normalised(string $path): string {
 		$segments = array_filter(
@@ -136,7 +136,7 @@ final class RetiredBundleAddress {
 	 *
 	 * @return bool Whether it is.
 	 *
-	 * @spec openspec/changes/retire-the-vendored-woo-bundle/specs/portaliq-cms/spec.md#requirement-the-authored-portal-must-answer-on-the-paths-the-bundle-answered-on
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-authored-portal-must-answer-on-the-paths-the-bundle-answered-on
 	 */
 	private function isUnder(string $route, string $base): bool {
 		return $route === $base || str_starts_with($route, $base . '/') === true;

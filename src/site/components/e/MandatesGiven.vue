@@ -168,7 +168,7 @@ export default {
 	computed: {
 		/**
 		 * @return {object} The mandate calls over the portal api.
-		 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t4
+		 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t4
 		 */
 		client() {
 			return mandatesApi(this.api)
@@ -180,7 +180,7 @@ export default {
 	 *
 	 * @return {Promise<void>} Resolves when read.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t4
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t4
 	 */
 	async mounted() {
 		await this.load()
@@ -199,7 +199,7 @@ export default {
 		 *
 		 * @param {object} item The mandate or invitation.
 		 * @return {string}
-		 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t4
+		 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t4
 		 */
 		scope(item) {
 			return item.label || scopeText(item.caseTypes, this.caseTypes, this.t)
@@ -210,7 +210,7 @@ export default {
 		 *
 		 * @param {object} item The mandate or invitation.
 		 * @return {string}
-		 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t4
+		 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t4
 		 */
 		until(item) {
 			return endText(
@@ -224,7 +224,7 @@ export default {
 		 * Read the list again.
 		 *
 		 * @return {Promise<void>} Resolves when read.
-		 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t4
+		 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t4
 		 */
 		async load() {
 			this.items = await this.client.given()
@@ -234,7 +234,7 @@ export default {
 		 * The invitation went: close the dialog, say so and read again.
 		 *
 		 * @return {Promise<void>} Resolves when read.
-		 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t4
+		 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t4
 		 */
 		async invited() {
 			this.inviting = false
@@ -247,7 +247,7 @@ export default {
 		 *
 		 * @param {object} item The mandate or invitation.
 		 * @return {Promise<void>} Resolves when done.
-		 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t4
+		 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t4
 		 */
 		async end(item) {
 			this.notice = ''

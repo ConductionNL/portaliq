@@ -165,8 +165,37 @@ class ContactAddressValues implements ContactAddressValuesInterface {
 			return false;
 		}
 
-		return (string)($account['email'] ?? '') === '' || ($account['needsAlternativeContact'] ?? false) === true;
+		if (($account['needsAlternativeContact'] ?? false) === true) {
+			return true;
+		}
+
+		return (string)($account['email'] ?? '') === '' && $this->hasConfirmedEmail(account: $account) === false;
 	}//end needsContactPrompt()
+
+	/**
+	 * Whether the account's address list holds a confirmed e-mail address.
+	 * An account written straight into the register (an example set) carries
+	 * its address there and no `email` field.
+	 *
+	 * @param array<string, mixed> $account The account row.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-09-30-identity-profile-page/specs/portal-profile/spec.md#requirement-you-are-asked-for-an-e-mail-address-when-there-is-none-req-ipp-005
+	 */
+	private function hasConfirmedEmail(array $account): bool {
+		foreach ((array)($account['contactAddresses'] ?? []) as $entry) {
+			if (is_array($entry) === true
+				&& ($entry['kind'] ?? '') === 'email'
+				&& trim((string)($entry['value'] ?? '')) !== ''
+				&& ($entry['confirmed'] ?? false) === true
+			) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end hasConfirmedEmail()
 
 	/**
 	 * An address shown without giving it away: the first letter and the

@@ -43,9 +43,17 @@ use OCA\Portaliq\Service\PortalThemeResolver;
  */
 class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	/**
-	 * The schema behind each list of a declaration.
+	 * The schema behind each list of a declaration, in install order: forms
+	 * and shared blocks before the pages that place them.
 	 */
-	private const SCHEMAS = ['forms' => 'form', 'menus' => 'menu', 'pages' => 'page', 'news' => 'newsItem', 'glossary' => 'glossaryTerm'];
+	private const SCHEMAS = [
+		'forms'        => 'form',
+		'sharedBlocks' => 'sharedBlock',
+		'menus'        => 'menu',
+		'pages'        => 'page',
+		'news'         => 'newsItem',
+		'glossary'     => 'glossaryTerm',
+	];
 
 	/**
 	 * Constructor.
@@ -56,6 +64,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	 * @param ExampleSiteProof    $proof  Compares declared with stored.
 	 * @param PortalThemeResolver $themes Says whether the theme app offers the site's set.
 	 * @param PortalNameSetting   $name   Names the portal for other apps.
+	 * @param ExampleSitePortalBinding|null $binding Binds the portal to this instance; null installs it as declared.
 	 *
 	 * @return void
 	 */
@@ -66,6 +75,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		private readonly ExampleSiteProof $proof,
 		private readonly PortalThemeResolver $themes,
 		private readonly PortalNameSetting $name,
+		private readonly ?ExampleSitePortalBinding $binding=null,
 	) {
 	}//end __construct()
 
@@ -84,6 +94,13 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		$report = $this->opening(site: $site);
 		if ($report['available'] === false) {
 			return $report;
+		}
+
+		// The organisation and the logo address only this instance can name
+		// (example-site-binds-its-organisation-and-logo), before anything is
+		// written, so shared blocks and the proof see the bound portal too.
+		if ($this->binding !== null) {
+			$site = $this->binding->bound(site: $site);
 		}
 
 		$run = new ExampleSiteInstallRun(site: $site, record: $this->record->read(site: $report['site']));
@@ -160,15 +177,16 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		$schema   = self::SCHEMAS[$list];
 		$objects  = ($run->site[$list] ?? []);
 		$counts   = ['declared' => count($objects), 'created' => 0, 'kept' => 0, 'arrived' => 0];
-		$existing = $this->rows->keyed(schema: $schema, slug: $run->slug);
+		$locale   = $this->firstLocale(site: $run->site);
+		$existing = $this->rows->keyed(schema: $schema, slug: $run->slug, defaultLocale: $locale);
 		foreach ($objects as $object) {
-			$key = $this->rows->keyOf(schema: $schema, object: $object);
+			$key = $this->rows->keyOf(schema: $schema, object: $object, defaultLocale: $locale);
 			if (isset($existing[$key]) === true) {
 				$counts['kept']++;
 				continue;
 			}
 
-			$id = $this->store->create(schema: $schema, data: ($object + ['portal' => $run->slug]));
+			$id = $this->store->create(schema: $schema, data: $this->owned(schema: $schema, object: $object, run: $run));
 			if ($id !== null) {
 				$counts['created']++;
 				$run->record[$schema][]  = $id;
@@ -178,6 +196,26 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 
 		return $counts;
 	}//end installList()
+
+	/**
+	 * An object as it is written: owned by the portal, or, for a shared block,
+	 * by the portal's organisation, since a block belongs to no portal.
+	 *
+	 * @param string                $schema The schema.
+	 * @param array<string, mixed>  $object The declared object.
+	 * @param ExampleSiteInstallRun $run    The run.
+	 *
+	 * @return array<string, mixed> The data to write.
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-an-example-site-may-ship-a-shared-block-and-place-it-by-its-title
+	 */
+	private function owned(string $schema, array $object, ExampleSiteInstallRun $run): array {
+		if ($schema === 'sharedBlock') {
+			return $object + ['organisation' => (string)($run->site['portal']['organisation'] ?? ''), 'status' => 'published'];
+		}
+
+		return $object + ['portal' => $run->slug];
+	}//end owned()
 
 	/**
 	 * Point the run's pages' form blocks at the installed forms, once the forms are installed.
@@ -193,7 +231,43 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		if ($schema === 'form') {
 			$run->site['pages'] = $this->withFormIds(pages: $run->site['pages'], forms: $this->rows->keyed(schema: 'form', slug: $run->slug));
 		}
+
+		if ($schema === 'sharedBlock') {
+			$run->site['pages'] = $this->withBlockIds(pages: $run->site['pages'], blocks: $this->rows->keyed(schema: 'sharedBlock', slug: $run->slug));
+		}
 	}//end withInstalledForms()
+
+	/**
+	 * The pages with each `sharedBlock` placement's `blockKey` (the block's
+	 * title) written as the installed block's id, which is what the content
+	 * API expands. A key that names no block leaves the placement without
+	 * one: it then draws nothing, and the install proof names the loss.
+	 *
+	 * @param array<int, array<string, mixed>>   $pages  The declared pages.
+	 * @param array<string, array<string, mixed>> $blocks The organisation's blocks, by title.
+	 *
+	 * @return array<int, array<string, mixed>> The pages to install.
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-an-example-site-may-ship-a-shared-block-and-place-it-by-its-title
+	 */
+	private function withBlockIds(array $pages, array $blocks): array {
+		foreach ($pages as $p => $page) {
+			foreach ((array)($page['body']['widgets'] ?? []) as $w => $widget) {
+				$key = $widget['props']['blockKey'] ?? null;
+				if (($widget['widgetKey'] ?? '') !== 'sharedBlock' || is_string($key) === false) {
+					continue;
+				}
+
+				unset($pages[$p]['body']['widgets'][$w]['props']['blockKey']);
+				$block = ($blocks[$key] ?? null);
+				if (is_array($block) === true) {
+					$pages[$p]['body']['widgets'][$w]['props']['block'] = $this->store->idOf(row: $block);
+				}
+			}
+		}
+
+		return $pages;
+	}//end withBlockIds()
 
 	/**
 	 * The pages with each `form` block's `formKey` written as the installed form's `formId`.
@@ -240,7 +314,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	 * @return array<string, mixed> The finished report.
 	 */
 	private function proven(array $report, ExampleSiteInstallRun $run): array {
-		$stored = $this->stored(slug: $report['portal']);
+		$stored = $this->stored(slug: $report['portal'], defaultLocale: $this->firstLocale(site: $run->site));
 		foreach ($this->declared(site: $run->site) as $schema => $objects) {
 			foreach ($objects as $key => $object) {
 				$report = $this->provenObject(
@@ -297,10 +371,11 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	 */
 	private function declared(array $site): array {
 		$declared = ['portal' => [(string)$site['portal']['slug'] => $site['portal']]];
+		$locale   = $this->firstLocale(site: $site);
 		foreach (self::SCHEMAS as $list => $schema) {
 			$declared[$schema] = [];
 			foreach (($site[$list] ?? []) as $object) {
-				$declared[$schema][$this->rows->keyOf(schema: $schema, object: $object)] = $object;
+				$declared[$schema][$this->rows->keyOf(schema: $schema, object: $object, defaultLocale: $locale)] = $object;
 			}
 		}
 
@@ -310,11 +385,12 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	/**
 	 * What the instance holds for the portal, in the same shape.
 	 *
-	 * @param string $slug The portal's slug.
+	 * @param string $slug          The portal's slug.
+	 * @param string $defaultLocale The portal's first locale ('' when it names none).
 	 *
 	 * @return array<string, array<string, array<string, mixed>>>
 	 */
-	private function stored(string $slug): array {
+	private function stored(string $slug, string $defaultLocale): array {
 		$stored = ['portal' => []];
 		$portal = $this->rows->portal(slug: $slug);
 		if ($portal !== null) {
@@ -322,9 +398,25 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		}
 
 		foreach (self::SCHEMAS as $schema) {
-			$stored[$schema] = $this->rows->keyed(schema: $schema, slug: $slug);
+			$stored[$schema] = $this->rows->keyed(schema: $schema, slug: $slug, defaultLocale: $defaultLocale);
 		}
 
 		return $stored;
 	}//end stored()
+
+	/**
+	 * The first locale the declared portal publishes in, '' when it names none.
+	 *
+	 * @param array<string, mixed> $site The declaration.
+	 *
+	 * @return string
+	 */
+	private function firstLocale(array $site): string {
+		$locales = ($site['portal']['locales'] ?? []);
+		if (is_array($locales) === false || isset($locales[0]) === false || is_string($locales[0]) === false) {
+			return '';
+		}
+
+		return $locales[0];
+	}//end firstLocale()
 }//end class

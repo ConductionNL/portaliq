@@ -530,7 +530,7 @@ class CmsReader implements CmsReaderInterface {
 	 *
 	 * @return array<string, mixed> `authentication`, `headerVariant`, `footer` and `regions`.
 	 *
-	 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
+	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
 	 */
 	public function shell(array $portal): array {
 		return $this->shell->project(portal: $portal);
@@ -603,7 +603,7 @@ class CmsReader implements CmsReaderInterface {
 	 * @param array  $row          The stored page.
 	 * @param string $organisation The serving portal's organisation, for shared blocks.
 	 *
-	 * @return array `widgets`, `aside` when asked for, `regions` and `unknownRegions`.
+	 * @return array `widgets`, `aside` and `bands` when asked for, `regions` and `unknownRegions`.
 	 */
 	private function shapeGrid(array $row, string $organisation): array {
 		$body = (array)($row['body'] ?? []);
@@ -624,7 +624,7 @@ class CmsReader implements CmsReaderInterface {
 		// is reported, not dropped silently. An empty map stays an object.
 		$grouped = $this->regions->group(widgets: $widgets);
 
-		return ['widgets' => $widgets] + $this->shapeAside(body: $body) + [
+		return ['widgets' => $widgets] + $this->shapeAside(body: $body) + $this->shapeBands(body: $body) + [
 			'regions'        => $this->regions->forJson(regions: $grouped['regions']),
 			'unknownRegions' => $grouped['unknownRegions'],
 		];
@@ -651,6 +651,36 @@ class CmsReader implements CmsReaderInterface {
 
 		return ['aside' => ['width' => (int) $aside['width'], 'gap' => $gap]];
 	}//end shapeAside()
+
+	/**
+	 * The rows the page paints on a band of the theme, when it names any
+	 * (rows-on-a-band): each `from`, `to` and `tone`, as integers and a
+	 * string; the site checks the range and the tone.
+	 *
+	 * @param array $body The stored body.
+	 *
+	 * @return array `['bands' => ...]`, or nothing.
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-paint-rows-on-a-band-of-the-theme-req-rob-001
+	 */
+	private function shapeBands(array $body): array {
+		$bands = [];
+		foreach ((array)($body['bands'] ?? []) as $band) {
+			if (is_array($band) === false || is_numeric($band['from'] ?? null) === false
+				|| is_numeric($band['to'] ?? null) === false || is_string($band['tone'] ?? null) === false
+			) {
+				continue;
+			}
+
+			$bands[] = ['from' => (int)$band['from'], 'to' => (int)$band['to'], 'tone' => $band['tone']];
+		}
+
+		if ($bands === []) {
+			return [];
+		}
+
+		return ['bands' => $bands];
+	}//end shapeBands()
 
 	/**
 	 * Hits and misses of the content cache since it was first used.

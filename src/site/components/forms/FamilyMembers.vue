@@ -125,7 +125,7 @@ const WORDS = {
 }
 
 /**
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
  */
 export default {
 	name: 'FamilyMembers',
@@ -160,14 +160,14 @@ export default {
 
 	computed: {
 		/**
-		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
 		 */
 		words() {
-			return WORDS[pageLocale(this.locale)] || WORDS.nl
+			return WORDS[pageLocale(this.locale)] || WORDS.en
 		},
 
 		/**
-		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
 		 */
 		chosen() {
 			return Array.isArray(this.modelValue) ? this.modelValue : []
@@ -177,7 +177,7 @@ export default {
 		 * The panel's bold first line: who was found, or that nobody was.
 		 *
 		 * @return {string} The title.
-		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
 		 */
 		panelTitle() {
 			if (this.people.length) {
@@ -196,7 +196,7 @@ export default {
 		 * register alone when the list is not limited to the address.
 		 *
 		 * @return {string} The line.
-		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
 		 */
 		foundLine() {
 			if (!this.sameAddressOnly) {
@@ -209,7 +209,7 @@ export default {
 	},
 
 	/**
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
 	 */
 	mounted() {
 		if (this.initialPeople === null) {
@@ -222,7 +222,7 @@ export default {
 		 * Read the people the BRP backs. Failure shows the sentence and no cards.
 		 *
 		 * @return {Promise<void>} Resolves when answered.
-		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
 		 */
 		async load() {
 			const answer = await fetchFamilyAnswer(
@@ -237,7 +237,7 @@ export default {
 		/**
 		 * @param {object} person A listed person.
 		 * @return {string} "HV" for Henk de Vries.
-		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
 		 */
 		initials(person) {
 			return initialsOf(person.name)
@@ -246,7 +246,7 @@ export default {
 		/**
 		 * @param {object} person A listed person.
 		 * @return {string} "Partner, geboren in 1983".
-		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
 		 */
 		metaOf(person) {
 			const relation = this.words[person.relation] || ''
@@ -259,7 +259,7 @@ export default {
 		/**
 		 * @param {string} ref The reference of the person ticked or unticked.
 		 * @return {void}
-		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
 		 */
 		toggle(ref) {
 			this.$emit('update:modelValue', toggleRef(this.chosen, ref))

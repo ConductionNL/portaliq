@@ -55,7 +55,7 @@ class OidcClaimMapperServiceTest extends TestCase {
 	 * An eHerkenning sign-in is a business sign-in: identity type
 	 * `eherkenning`, audience `supplier` (REQ-SEE-001).
 	 *
-	 * @spec openspec/changes/signin-eherkenning-eidas-and-the-token-fragment/specs/portal-broker-envelope-login/spec.md#requirement-an-eherkenning-sign-in-is-a-business-sign-in-req-see-001
+	 * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-an-eherkenning-sign-in-is-a-business-sign-in-req-see-001
 	 */
 	public function testTheEherkenningPresetIsABusinessSignin(): void {
 		$config = $this->mapper->applyPreset('eherkenning', ['issuer' => 'https://broker.example', 'clientId' => 'c1', 'clientSecret' => 's1']);
@@ -76,7 +76,7 @@ class OidcClaimMapperServiceTest extends TestCase {
 	 * `eidas`, audience `client`, and a subject reference portaliq derives,
 	 * never one taken from a citizen service number claim (REQ-SEE-002).
 	 *
-	 * @spec openspec/changes/signin-eherkenning-eidas-and-the-token-fragment/specs/portal-broker-envelope-login/spec.md#requirement-an-eidas-sign-in-is-a-visitor-from-another-eu-country-req-see-002
+	 * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-an-eidas-sign-in-is-a-visitor-from-another-eu-country-req-see-002
 	 */
 	public function testTheEidasPresetIsAClientWithADerivedSubject(): void {
 		$config = $this->mapper->applyPreset('eidas', ['issuer' => 'https://broker.example', 'clientId' => 'c1', 'clientSecret' => 's1']);
@@ -241,7 +241,7 @@ class OidcClaimMapperServiceTest extends TestCase {
 	/**
 	 * The Yivi preset signs in a `yivi` account for the client audience.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T05
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T05
 	 */
 	public function testTheYiviPresetIsAClientIdentityOfItsOwnType(): void {
 		$config = $this->mapper->applyPreset('yivi', []);
@@ -287,7 +287,7 @@ class OidcClaimMapperServiceTest extends TestCase {
 	 * The company's KVK number travels beside the person: `identityRef` stays
 	 * the per-person reference and `kvk` carries the company.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t0
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t0
 	 */
 	public function testTheKvkClaimTravelsBesideThePerson(): void {
 		$config = $this->mapper->applyPreset('eherkenning', ['issuer' => 'i', 'clientId' => 'c', 'clientSecret' => 's', 'claimMap' => ['identityRef' => 'sub', 'kvk' => 'urn:etoegang:kvk']]);
@@ -303,7 +303,7 @@ class OidcClaimMapperServiceTest extends TestCase {
 	 * A missing, malformed or unconfigured KVK claim gives no company, and the
 	 * login goes on as the person alone.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t0
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t0
 	 */
 	public function testAMissingKvkClaimGivesNoCompany(): void {
 		$config = $this->mapper->applyPreset('eherkenning', ['issuer' => 'i', 'clientId' => 'c', 'clientSecret' => 's', 'claimMap' => ['kvk' => 'kvkNummer']]);

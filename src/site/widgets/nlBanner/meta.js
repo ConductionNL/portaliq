@@ -28,6 +28,7 @@ export const metaOf = {
 		{ name: 'linkHref', kind: 'string', label: 'Adres van die link' },
 		{ name: 'band', kind: 'boolean', label: 'Over de hele breedte' },
 		{ name: 'closable', kind: 'boolean', label: 'Bezoeker kan sluiten' },
+		{ name: 'closeLabel', kind: 'string', label: 'Tekst van de sluitknop' },
 	],
 	defaultSize: { gridWidth: 12, gridHeight: 1 },
 	scope: 'public',

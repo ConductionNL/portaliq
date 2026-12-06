@@ -40,6 +40,21 @@ class PortalFieldChecks {
 	private readonly PortalFieldLimits $limits;
 
 	/**
+	 * The time and amount readers.
+	 *
+	 * @var TimeAndAmount
+	 */
+	private readonly TimeAndAmount $timeAndAmount;
+
+	/**
+	 * The answers checked and stored in a shape of their own, by field type:
+	 * a file list and a place.
+	 *
+	 * @var array<string, FileAnswer|LocationAnswer|TickAnswer>
+	 */
+	private readonly array $shapedAnswers;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IL10N        $l10n    The sentences a refusal is given with.
@@ -49,7 +64,13 @@ class PortalFieldChecks {
 		private readonly IL10N $l10n,
 		private readonly DutchFormats $formats,
 	) {
-		$this->limits = new PortalFieldLimits(l10n: $l10n);
+		$this->limits        = new PortalFieldLimits(l10n: $l10n);
+		$this->timeAndAmount = new TimeAndAmount();
+		$this->shapedAnswers = [
+			FileAnswer::TYPE     => new FileAnswer(l10n: $l10n),
+			LocationAnswer::TYPE => new LocationAnswer(l10n: $l10n),
+			TickAnswer::TYPE     => new TickAnswer(),
+		];
 	}//end __construct()
 
 	/**
@@ -67,6 +88,12 @@ class PortalFieldChecks {
 	 */
 	public function checkValue(array $field, mixed $value): ?string {
 		$error = $this->typeError(type: (string)($field['type'] ?? 'string'), value: $value);
+		if ($error !== null || ($this->shapedAnswers[(string)($field['type'] ?? '')] ?? null) !== null) {
+			// A file list or a place has no text rules to apply after its own check.
+			return $error;
+		}
+
+		$error = $this->timeOrAmountError(type: (string)($field['type'] ?? ''), value: $value);
 		if ($error !== null) {
 			return $error;
 		}
@@ -114,6 +141,11 @@ class PortalFieldChecks {
 			return $this->signatureError(value: $value);
 		}
 
+		$shaped = ($this->shapedAnswers[$type] ?? null);
+		if ($shaped !== null) {
+			return $shaped->error(value: $value);
+		}
+
 		if ($type === 'email' && filter_var((string)$value, FILTER_VALIDATE_EMAIL) === false) {
 			return $this->l10n->t('This does not look like an email address.');
 		}
@@ -122,13 +154,35 @@ class PortalFieldChecks {
 	}//end typeError()
 
 	/**
+	 * Whether a time is hours and minutes and an amount is one in euro.
+	 *
+	 * @param string $type The declared type.
+	 * @param mixed $value The submitted value.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
+	 */
+	private function timeOrAmountError(string $type, mixed $value): ?string {
+		if ($type === TimeAndAmount::TIME && $this->timeAndAmount->timeOf(value: $value) === null) {
+			return $this->l10n->t('Fill in a time as hours and minutes, for example 14:30.');
+		}
+
+		if ($type === TimeAndAmount::AMOUNT && $this->timeAndAmount->amountOf(value: $value) === null) {
+			return $this->l10n->t('Fill in an amount in euro, for example 125,00.');
+		}
+
+		return null;
+	}//end timeOrAmountError()
+
+	/**
 	 * Whether a signature is a PNG image of at most 200 kB, sent as a data address.
 	 *
 	 * @param mixed $value The submitted signature.
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t02
 	 */
 	private function signatureError(mixed $value): ?string {
 		$prefix = 'data:image/png;base64,';
@@ -156,7 +210,7 @@ class PortalFieldChecks {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
 	 */
 	private function familyShapeError(mixed $value): ?string {
 		if (is_array($value) === false || array_is_list($value) === false) {
@@ -179,7 +233,7 @@ class PortalFieldChecks {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t01
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t01
 	 */
 	private function addressError(mixed $value): ?string {
 		$block = [];
@@ -209,7 +263,7 @@ class PortalFieldChecks {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t02
 	 */
 	private function formatError(array $field, mixed $value): ?string {
 		$format = (string)($field['format'] ?? '');
@@ -236,7 +290,8 @@ class PortalFieldChecks {
 	}//end formatError()
 
 	/**
-	 * The value as it is stored: normalised when the field names a format.
+	 * The value as it is stored: normalised when the field names a format,
+	 * a time as HH:MM and an amount with a point and two decimals.
 	 *
 	 * @param array<string, mixed> $field The field's declaration.
 	 * @param mixed $value The accepted value.
@@ -246,6 +301,20 @@ class PortalFieldChecks {
 	 * @spec openspec/specs/portal-intake-form/spec.md
 	 */
 	public function stored(array $field, mixed $value): mixed {
+		$type = (string)($field['type'] ?? '');
+		if ($type === TimeAndAmount::TIME) {
+			return ($this->timeAndAmount->timeOf(value: $value) ?? $value);
+		}
+
+		if ($type === TimeAndAmount::AMOUNT) {
+			return ($this->timeAndAmount->amountOf(value: $value) ?? $value);
+		}
+
+		$shaped = ($this->shapedAnswers[$type] ?? null);
+		if ($shaped !== null) {
+			return $shaped->stored(value: $value);
+		}
+
 		$format = (string)($field['format'] ?? '');
 		if ($this->formats->knows(format: $format) === true && is_string($value) === true) {
 			return ($this->formats->normalise(format: $format, value: $value) ?? $value);

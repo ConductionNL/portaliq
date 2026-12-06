@@ -1,0 +1,259 @@
+<?php
+
+/**
+ * Tests for PortalBlockNotes: a portal's note under a contributed block.
+ *
+ * @category Test
+ * @package  OCA\Portaliq\Tests\Unit\Service\Cms
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Portaliq\Tests\Unit\Service\Cms;
+
+use OCA\Portaliq\Service\Cms\PortalBlockNotes;
+use OCA\Portaliq\Service\Cms\PortalShell;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block
+ */
+class PortalBlockNotesTest extends TestCase {
+
+	/**
+	 * The Zuidwaard note keeps its words, its link and its English.
+	 *
+	 * @return void
+	 */
+	public function testANoteKeepsItsWordsLinkAndLanguages(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'app'          => 'planninq',
+					'collection'   => 'clientInstallations',
+					'title'        => ' Onderhoudscontract ',
+					'text'         => 'Na de oplevering kun je kiezen voor Basis of Zeker.',
+					'link'         => ['label' => 'Vergelijk Basis en Zeker', 'route' => '/onderhoudscontract'],
+					'translations' => [
+						'en'  => ['title' => 'Maintenance contract', 'text' => 'After the handover you can choose.', 'label' => 'Compare'],
+						'x y' => ['title' => 'dropped'],
+						'de'  => 'dropped',
+					],
+				],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				[
+					'collection'   => 'clientInstallations',
+					'app'          => 'planninq',
+					'title'        => 'Onderhoudscontract',
+					'text'         => 'Na de oplevering kun je kiezen voor Basis of Zeker.',
+					'label'        => 'Vergelijk Basis en Zeker',
+					'route'        => '/onderhoudscontract',
+					'translations' => [
+						'en' => ['title' => 'Maintenance contract', 'text' => 'After the handover you can choose.', 'label' => 'Compare'],
+					],
+				],
+			],
+			actual: $notes,
+		);
+	}//end testANoteKeepsItsWordsLinkAndLanguages()
+
+	/**
+	 * A side-column note filled from the record keeps its figure, its rows
+	 * and a well formed term; a note not filled from the record keeps its
+	 * display (rows or terms) but no term.
+	 *
+	 * @return void
+	 */
+	public function testANoteFilledFromTheRecordKeepsItsTermFigureAndRows(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'collection'   => 'mijnZaken',
+					'place'        => 'aside',
+					'fromRecord'   => true,
+					'title'        => 'Termijn',
+					'figure'       => 'Dag {termDay} van {termDays}',
+					'figureNote'   => 'uiterlijk {termUntil}',
+					'text'         => '{termNote}',
+					'term'         => ['from' => ['termStartsAt', 'startDate', 'bad field'], 'until' => 'deadline', 'endedField' => 'isFinalStatus'],
+					'translations' => ['en' => ['title' => 'Term', 'figure' => 'Day {termDay} of {termDays}', 'text' => '{termNote}']],
+				],
+				[
+					'collection' => 'mijnZaken',
+					'place'      => 'aside',
+					'fromRecord' => true,
+					'display'    => 'rows',
+					'text'       => '{viewer} | verzoeker (u)',
+					'term'       => ['from' => 'startDate', 'until' => '../x'],
+				],
+				[
+					'collection' => 'mijnZaken',
+					'display'    => 'rows',
+					'term'       => ['from' => 'startDate', 'until' => 'deadline'],
+					'text'       => 'Not filled from the record: rows, but no term.',
+				],
+				[
+					'collection' => 'mijnZaken',
+					'place'      => 'aside',
+					'display'    => 'terms',
+					'text'       => "Naam | {viewer}\nUit de Basisregistratie Personen.",
+				],
+				[
+					'collection' => 'mijnZaken',
+					'display'    => 'zigzag',
+					'text'       => 'An unknown display is dropped.',
+				],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				'collection'   => 'mijnZaken',
+				'title'        => 'Termijn',
+				'text'         => '{termNote}',
+				'figure'       => 'Dag {termDay} van {termDays}',
+				'figureNote'   => 'uiterlijk {termUntil}',
+				'place'        => 'aside',
+				'fromRecord'   => true,
+				'term'         => ['from' => ['termStartsAt', 'startDate'], 'until' => 'deadline', 'endedField' => 'isFinalStatus'],
+				'translations' => ['en' => ['title' => 'Term', 'text' => '{termNote}', 'figure' => 'Day {termDay} of {termDays}']],
+			],
+			actual: $notes[0]
+		);
+		$filling = array_intersect_key($notes[1], array_flip(['fromRecord', 'display', 'term']));
+		$this->assertSame(expected: ['display' => 'rows', 'fromRecord' => true], actual: $filling);
+		// How the lines draw holds with or without a record; the term does not.
+		$this->assertSame(expected: 'rows', actual: $notes[2]['display']);
+		$this->assertArrayNotHasKey(key: 'term', array: $notes[2]);
+		$this->assertArrayNotHasKey(key: 'fromRecord', array: $notes[3]);
+		$this->assertSame(expected: 'terms', actual: $notes[3]['display']);
+		$this->assertArrayNotHasKey(key: 'display', array: $notes[4]);
+	}//end testANoteFilledFromTheRecordKeepsItsTermFigureAndRows()
+
+	/**
+	 * A note without a collection or a text is left out; a link to another site loses its link.
+	 *
+	 * @return void
+	 */
+	public function testIllFormedNotesAndLinksAreLeftOut(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				['collection' => 'clientInstallations'],
+				['text' => 'No block named.'],
+				['collection' => '../x', 'text' => 'A collection id is a name.'],
+				'not a note',
+				[
+					'collection' => 'clientInstallations',
+					'text'       => 'A note.',
+					'link'       => ['label' => 'Elsewhere', 'route' => '//example.com/x'],
+				],
+				['collection' => 'clientProjects', 'text' => 'Plain.', 'link' => 'not a link', 'app' => 'Not An App'],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				['collection' => 'clientInstallations', 'text' => 'A note.'],
+				['collection' => 'clientProjects', 'text' => 'Plain.'],
+			],
+			actual: $notes,
+		);
+	}//end testIllFormedNotesAndLinksAreLeftOut()
+
+	/**
+	 * A note that names whom the person acts for keeps its sentence for
+	 * nobody, in each language, and only the placeholders it may bolden.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-name-whom-the-person-acts-for
+	 */
+	public function testANoteNamingMandatesKeepsItsEmptyTextAndEmphasis(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'collection' => 'mijnZaken',
+					'place' => 'aside',
+					'title' => 'Machtigingen',
+					'text' => 'U handelt ook namens {mandates}.',
+					'emptyText' => 'Bepaal wie uw zaken mag inzien.',
+					'emphasis' => ['mandates', 'secret', 'mandates', 7],
+					'translations' => ['en' => ['text' => 'You also act on behalf of {mandates}.', 'emptyText' => 'Decide who may see your cases.']],
+				],
+				['collection' => 'mijnZaken', 'text' => 'Plain.', 'emphasis' => ['nothing'], 'emptyText' => ['not text']],
+			],
+		);
+
+		$this->assertSame(expected: 'Bepaal wie uw zaken mag inzien.', actual: $notes[0]['emptyText']);
+		$this->assertSame(expected: ['mandates'], actual: $notes[0]['emphasis']);
+		$this->assertSame(expected: 'Decide who may see your cases.', actual: $notes[0]['translations']['en']['emptyText']);
+		$this->assertSame(expected: ['collection' => 'mijnZaken', 'text' => 'Plain.'], actual: $notes[1]);
+	}//end testANoteNamingMandatesKeepsItsEmptyTextAndEmphasis()
+
+	/**
+	 * A note for the card a collection's detailAction draws keeps `place:
+	 * action` (board zuidwaard/PtInvoices); an unknown place is left out.
+	 *
+	 * @return void
+	 */
+	public function testANoteForTheActionCardKeepsItsPlace(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'app' => 'shillinq',
+					'collection' => 'salesInvoices',
+					'place' => 'action',
+					'text' => 'Zuidwaard rekent geen kosten voor iDEAL.',
+				],
+				['collection' => 'salesInvoices', 'place' => 'header', 'text' => 'Elsewhere.'],
+			],
+		);
+
+		$this->assertSame(
+			expected: ['collection' => 'salesInvoices', 'app' => 'shillinq', 'text' => 'Zuidwaard rekent geen kosten voor iDEAL.', 'place' => 'action'],
+			actual: $notes[0]
+		);
+		$this->assertArrayNotHasKey(key: 'place', array: $notes[1]);
+	}//end testANoteForTheActionCardKeepsItsPlace()
+
+	/**
+	 * No notes, or something else than a list, gives none; at most twelve are kept.
+	 *
+	 * @return void
+	 */
+	public function testNoneOrTooMany(): void {
+		$notes = new PortalBlockNotes();
+		$this->assertSame(expected: [], actual: $notes->project(notes: null));
+		$this->assertSame(expected: [], actual: $notes->project(notes: ['a' => ['collection' => 'x', 'text' => 'y']]));
+		$many = array_fill(start_index: 0, count: 20, value: ['collection' => 'x', 'text' => 'y']);
+		$this->assertCount(expectedCount: PortalBlockNotes::MAX, haystack: $notes->project(notes: $many));
+	}//end testNoneOrTooMany()
+
+	/**
+	 * The shell serves the portal's notes to the site.
+	 *
+	 * @return void
+	 */
+	public function testTheShellServesTheNotes(): void {
+		$shell = (new PortalShell())->project(
+			portal: ['blockNotes' => [['collection' => 'clientInstallations', 'text' => 'A note.']]],
+		);
+		$this->assertSame(expected: [['collection' => 'clientInstallations', 'text' => 'A note.']], actual: $shell['blockNotes']);
+		$this->assertSame(expected: [], actual: (new PortalShell())->project(portal: [])['blockNotes']);
+	}//end testTheShellServesTheNotes()
+}//end class

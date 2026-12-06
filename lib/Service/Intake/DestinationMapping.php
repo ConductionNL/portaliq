@@ -54,6 +54,20 @@ class DestinationMapping implements DestinationMappingInterface {
 	public const FORM_LEVEL = '_form';
 
 	/**
+	 * The destination key naming the property that holds the session's party.
+	 *
+	 * @var string
+	 */
+	public const PARTY_FIELD = 'partyField';
+
+	/**
+	 * The server value carrying the session's party (SessionPartyField::partyOf()).
+	 *
+	 * @var string
+	 */
+	public const SESSION_PARTY = 'sessionParty';
+
+	/**
 	 * The destination a binding names, or null when it names none.
 	 *
 	 * Reads `destination { register, schema }`. A binding the repair step has
@@ -157,7 +171,7 @@ class DestinationMapping implements DestinationMappingInterface {
 	private function fixedValues(array $binding, array $properties, string $subjectRef, array $server): array {
 		$destination = (array)($binding['destination'] ?? []);
 
-		$fixed = $this->declaredOnly(values: $server, properties: $properties);
+		$fixed = $this->declaredOnly(values: array_diff_key($server, [self::SESSION_PARTY => true]), properties: $properties);
 
 		$typeProperty = $this->typeProperty(binding: $binding, properties: $properties);
 		if ($typeProperty !== null) {
@@ -167,6 +181,14 @@ class DestinationMapping implements DestinationMappingInterface {
 		$subjectField = trim((string)($destination['subjectField'] ?? ''));
 		if ($subjectField !== '' && $subjectRef !== '') {
 			$fixed[$subjectField] = $subjectRef;
+		}
+
+		// The party the session files for (`kvk:<n>` or `subject:<ref>`),
+		// where the binding names a field for it (binding-stamps-the-sessions-party).
+		$partyField = trim((string)($destination[self::PARTY_FIELD] ?? ''));
+		$party      = trim((string)($server[self::SESSION_PARTY] ?? ''));
+		if ($partyField !== '' && $party !== '') {
+			$fixed[$partyField] = $party;
 		}
 
 		foreach ((array)($destination['fixed'] ?? []) as $property => $value) {
@@ -342,6 +364,52 @@ class DestinationMapping implements DestinationMappingInterface {
 
 		return $field;
 	}//end findingField()
+
+	/**
+	 * The form's fields and answers with the answers gathered into one object
+	 * at the binding's `destination.answersAt`, when it names one: the mapping
+	 * then carries that one property, and the answers become
+	 * `{<answersAt>: {<field>: <answer>, ...}}`. A destination that reads a
+	 * form's answers from one object (dossiq's `case.intakeAnswers`) keeps
+	 * them, where a flat field it does not declare would be dropped. The
+	 * tracking fields stay flat. Without `answersAt` nothing changes.
+	 *
+	 * @param array<string, mixed>             $binding The binding.
+	 * @param array<int, array<string, mixed>> $fields  The form's fields.
+	 * @param array<string, mixed>             $answers The answers, by field name.
+	 *
+	 * @return array{fields: array<int, array<string, mixed>>, answers: array<string, mixed>}
+	 *
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-public-form-takes-a-submit-without-a-session-req-pfs-001
+	 */
+	public function gathered(array $binding, array $fields, array $answers = []): array {
+		$at = trim((string)($binding['destination']['answersAt'] ?? ''));
+		if ($at === '') {
+			return ['fields' => $fields, 'answers' => $answers];
+		}
+
+		$kept  = [];
+		$names = [];
+		foreach ($fields as $field) {
+			$name = '';
+			if (is_array($field) === true) {
+				$name = trim((string)($field['name'] ?? ''));
+			}
+			if ($name === '' || in_array($name, self::TRACKING_FIELDS, true) === true) {
+				$kept[] = $field;
+				continue;
+			}
+
+			$names[$name] = true;
+		}
+
+		$kept[] = ['name' => $at, 'type' => 'object'];
+
+		return [
+			'fields' => $kept,
+			'answers' => array_diff_key($answers, $names) + [$at => array_intersect_key($answers, $names)],
+		];
+	}//end gathered()
 
 	/**
 	 * The mapping's fields.

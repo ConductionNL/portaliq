@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
+ * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
  * and from nowhere else. A host that resolves no portal gets the long
  * addressing and no landing page, whatever any portal declares.
  *
- * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
+ * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
  */
 class SiteAddressing {
 	/**
@@ -80,7 +80,7 @@ class SiteAddressing {
 	 *
 	 * @return array{root: bool, siteRoute: string, landingRoute: string}
 	 *
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
 	 */
 	public function forRequest(IRequest $request, string $portalSlug): array {
 		$domain = $this->domain(request: $request, portalSlug: $portalSlug);
@@ -104,7 +104,7 @@ class SiteAddressing {
 	 *
 	 * @return string The route, always with a leading slash.
 	 *
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-domain-may-open-on-a-page-of-its-own-req-srh-002
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-domain-may-open-on-a-page-of-its-own-req-srh-002
 	 */
 	public function route(IRequest $request, string $portalSlug, string $path = ''): string {
 		$path = trim($path, '/');
@@ -138,7 +138,7 @@ class SiteAddressing {
 	 *
 	 * @return string The absolute address.
 	 *
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
 	 */
 	public function canonical(IRequest $request, string $portalSlug, string $route): string {
 		if ($this->forRequest(request: $request, portalSlug: $portalSlug)['root'] === true) {
@@ -174,8 +174,8 @@ class SiteAddressing {
 	 *
 	 * @return string|null The address, or null for a host that resolves no portal.
 	 *
-	 * @spec openspec/changes/portal-host-root-redirect/specs/portal-settings/spec.md#requirement-the-bare-address-of-a-portal-host-must-lead-to-its-site-req-hrr-001
-	 * @spec openspec/changes/portal-host-root-redirect/specs/portal-settings/spec.md#requirement-any-other-host-must-keep-nextclouds-own-root-req-hrr-002
+	 * @spec openspec/changes/archive/2026-12-02-portal-host-root-redirect/specs/portal-settings/spec.md#requirement-the-bare-address-of-a-portal-host-must-lead-to-its-site-req-hrr-001
+	 * @spec openspec/changes/archive/2026-12-02-portal-host-root-redirect/specs/portal-settings/spec.md#requirement-any-other-host-must-keep-nextclouds-own-root-req-hrr-002
 	 */
 	public function hostRoot(IRequest $request): ?string {
 		$domain = $this->domain(request: $request, portalSlug: '');

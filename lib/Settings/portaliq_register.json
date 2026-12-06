@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.137.0"
+        "version": "0.184.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.137.0",
+                "version": "0.184.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -874,7 +874,7 @@
                     ]
                 },
                 "title": "Portal Account",
-                "description": "Links an external identity (eHerkenning / DigiD / eIDAS) to the subject reference used for RBAC scoping. Owned by Portaliq's auth edge; never publicly readable. See ADR-046 and openspec/changes/supplier-portal.",
+                "description": "Links an external identity (eHerkenning / DigiD / eIDAS) to the subject reference used for RBAC scoping. Owned by Portaliq's auth edge; never publicly readable. See ADR-046 and openspec/changes/archive/2026-12-02-supplier-portal.",
                 "type": "object",
                 "required": [
                     "audience",
@@ -1232,7 +1232,7 @@
                     ]
                 },
                 "icon": "Ticket",
-                "version": "0.4.0",
+                "version": "0.6.0",
                 "title": "Portal Session",
                 "description": "A bearer session issued by Portaliq's auth edge. Records the minted token id (jti) so sessions can be revoked. Owned by Portaliq; never publicly readable.",
                 "type": "object",
@@ -1304,6 +1304,23 @@
                         "type": "boolean",
                         "description": "Whether the session has been explicitly revoked (logout / admin).",
                         "example": false
+                    },
+                    "device": {
+                        "title": "Device",
+                        "type": "object",
+                        "description": "The device the session was signed in on, read from the User-Agent when it was minted: kind (phone, tablet, computer), system and browser. Lets the resident tell her sessions apart and sign one out (sign-out-on-a-device).",
+                        "properties": {
+                            "kind": {"type": "string"},
+                            "system": {"type": "string"},
+                            "browser": {"type": "string"}
+                        },
+                        "example": {"kind": "phone", "system": "Android", "browser": "Chrome"}
+                    },
+                    "way": {
+                        "title": "Way in",
+                        "type": "string",
+                        "description": "How the session's origin login came in: the OIDC provider, email-link or nextcloud; empty for a way that names none. Carried across rotations (sign-out-on-a-device).",
+                        "example": "email-link"
                     }
                 }
             },
@@ -1365,7 +1382,7 @@
                     ]
                 },
                 "icon": "EmailOutline",
-                "version": "0.8.0",
+                "version": "0.9.0",
                 "configuration": {
                     "linkedTypes": [
                         "talk"
@@ -1512,6 +1529,12 @@
                         "type": "string",
                         "description": "An id the sending app chooses, shared by every copy of one sending, so the readers of one letter can be listed together.",
                         "example": "brief-groep-5b-2026-10-07"
+                    },
+                    "senderRole": {
+                        "title": "Sender",
+                        "type": "string",
+                        "description": "Who sent the message, as the resident reads it: a person, a team or the organisation. The inbox shows it beside the moment it came in; absent, it names the app the message came from.",
+                        "example": "Kees Rozendaal, monteur"
                     }
                 },
                 "x-openregister-mcp": {
@@ -1919,7 +1942,7 @@
                     ]
                 },
                 "icon": "WebBox",
-                "version": "0.13.0",
+                "version": "0.15.0",
                 "title": "Portal Page",
                 "description": "A data-provisioned portal contribution (ADR-046, portal-page-provisioning). Mirrors the IPortalContributionProvider manifest shape 1:1 so Portaliq's built-in provider can read this object and hand it to the same PortalManifestNormaliser every PHP provider's output passes through. Owned by the app that provisions the page; never publicly readable — the built-in provider is the only reader, server-side.",
                 "type": "object",
@@ -2616,6 +2639,11 @@
                                                 "type": "object",
                                                 "description": "Per field: the sentence to show when the field has no value."
                                             },
+                                            "marks": {
+                                                "title": "Marks",
+                                                "type": "array",
+                                                "description": "On a text with fields: the fields written as a mark, with one decimal in the page's language (6,0)."
+                                            },
                                             "page": {
                                                 "title": "Page",
                                                 "type": "string",
@@ -2645,6 +2673,31 @@
                                                 "title": "Label when a field is empty",
                                                 "type": "string",
                                                 "description": "On a call to action: the label shown when a field the label names is empty on the open record."
+                                            },
+                                            "groupHeading": {
+                                                "title": "Group heading",
+                                                "type": "string",
+                                                "maxLength": 120,
+                                                "description": "On a call to action that opens a page or route: the heading this tile and the tiles after it stand under, such as \"Wat kan ik regelen\"."
+                                            },
+                                            "groupLead": {
+                                                "title": "Group line",
+                                                "type": "string",
+                                                "maxLength": 240,
+                                                "description": "On a call to action with a group heading: the line under that heading."
+                                            },
+                                            "icon": {
+                                                "title": "Icon",
+                                                "type": "string",
+                                                "pattern": "^[A-Za-z][A-Za-z0-9]{0,39}$",
+                                                "description": "On a call to action under a group heading: a named icon from the site's task-tile family, drawn before the label."
+                                            },
+                                            "iconPath": {
+                                                "title": "Icon path",
+                                                "type": "string",
+                                                "maxLength": 400,
+                                                "pattern": "^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$",
+                                                "description": "On a call to action under a group heading: the tile's own icon as SVG path data on a 24 by 24 grid, drawn filled; wins over icon."
                                             },
                                             "messageTo": {
                                                 "title": "Message to",
@@ -2696,6 +2749,21 @@
                                                 "title": "statusField",
                                                 "type": "string",
                                                 "description": "On rows and cards: the field shown as a status pill."
+                                            },
+                                            "statusLabels": {
+                                                "title": "statusLabels",
+                                                "type": "object",
+                                                "description": "On rows and cards: the words of each status value, for a status the collection gives no words for (a looked-up one); the tone stays keyed on the stored value."
+                                            },
+                                            "overlineDateField": {
+                                                "title": "overlineDateField",
+                                                "type": "string",
+                                                "description": "On rows: a date written as a day at the start of the line above the title (\"Vandaag\", \"Vrijdag 2 okt\")."
+                                            },
+                                            "overlineFields": {
+                                                "title": "overlineFields",
+                                                "type": "array",
+                                                "description": "On rows: the fields of the line above the title, after its day (\"Vandaag · Nederlands\")."
                                             },
                                             "statusTones": {
                                                 "title": "statusTones",
@@ -2787,6 +2855,11 @@
                                                 "type": "string",
                                                 "description": "On highlight tasks: the words on the button."
                                             },
+                                            "buttonLabelField": {
+                                                "title": "buttonLabelField",
+                                                "type": "string",
+                                                "description": "On highlight tasks: the field whose row value names the button; buttonLabel for a row without one."
+                                            },
                                             "segments": {
                                                 "title": "segments",
                                                 "type": "array",
@@ -2858,7 +2931,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.38.0",
+                "version": "0.76.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -2948,6 +3021,22 @@
                                 "type": "string",
                                 "description": "A short line under the portal name in the footer.",
                                 "example": "Eén loket voor inwoners en ondernemers"
+                            },
+                            "ground": {
+                                "title": "Footer ground",
+                                "type": "string",
+                                "description": "How the footer's link band stands on the page: `brand` (the default) on the house style's footer colour, `light` on a light ground under a rule in the primary colour, with plain link lists, as the central government's portal boards draw it.",
+                                "enum": [
+                                    "brand",
+                                    "light"
+                                ],
+                                "example": "light"
+                            },
+                            "brandColumn": {
+                                "title": "Brand column",
+                                "type": "boolean",
+                                "description": "Whether the footer shows the column with the portal's logo, name and footer text. Off leaves only the menu columns. Empty shows it.",
+                                "example": false
                             },
                             "colophon": {
                                 "title": "Colophon",
@@ -3067,6 +3156,19 @@
                                                 }
                                             }
                                         }
+                                    }
+                                }
+                            },
+                            "translations": {
+                                "title": "Footer per language",
+                                "type": "object",
+                                "description": "The footer in another language of the site, by language code, such as en: description, colophon, cta and contact in the same shape. A part it leaves out keeps the site's own; a button without an address keeps the site's address. A page in that language reads it. Empty keeps the site's own footer in every language.",
+                                "additionalProperties": {
+                                    "type": "object"
+                                },
+                                "example": {
+                                    "en": {
+                                        "description": "Do you have a question? Call or e-mail us."
                                     }
                                 }
                             }
@@ -3473,6 +3575,12 @@
                         "description": "The site logo shown in the portal header: an item of this portal's media library as media:<id>, or an address. Also the tab icon when the portal has no favicon.",
                         "example": "media:2f6c0a4e-logo"
                     },
+                    "logoInverse": {
+                        "title": "Light logo",
+                        "type": "string",
+                        "description": "The logo in light colours for the dark footer band: an item of this portal's media library as media:<id>, or an address. Empty keeps the theme's light logo.",
+                        "example": "media:2f6c0a4e-logo-light"
+                    },
                     "favicon": {
                         "title": "Favicon",
                         "type": "string",
@@ -3502,17 +3610,56 @@
                         "title": "Organisation type scheme",
                         "type": "string",
                         "format": "uuid",
+                        "x-external-register": "openregister",
                         "description": "The uuid of the TOOI organisation type scheme in the concept register, stored on every save while the scheme is installed. The details form's type picker lists the concepts of this scheme; it is the instance's own uuid, never chosen by hand."
                     },
                     "headerVariant": {
                         "title": "Header shape",
                         "type": "string",
-                        "description": "How the header is laid out. `double` puts the menu in a bar under the portal name. `single` puts the name, the menu and sign-in on one bar. Empty or unknown means `double`.",
+                        "description": "How the header is laid out. `double` puts the menu in a bar under the portal name. `single` puts the name, the menu and sign-in on one bar. `emblem` hangs the logo from the top of the page on a band in the primary colour, in the middle for a visitor and at the start beside the portal name for a signed-in resident, with the languages and the sign-out at the end and the menu in a bar in the primary colour, as the central government's portal boards draw it. Empty or unknown means `double`.",
                         "enum": [
                             "double",
-                            "single"
+                            "single",
+                            "emblem"
                         ],
                         "example": "double"
+                    },
+                    "inboxTabs": {
+                        "title": "Filter chips on the messages page",
+                        "type": "boolean",
+                        "description": "True shows chips above the messages: All, Unread with its count, and one per filter value the apps give their messages (such as Over mijn project and Facturen, board zuidwaard/PtMessages). Empty or false shows the plain list.",
+                        "example": true
+                    },
+                    "inboxSplit": {
+                        "title": "Messages as a list beside the open message",
+                        "type": "object",
+                        "description": "When set, the inbox shows its messages as a list in a column with tabs (all, new, with attachment, each with its count) and the chosen message open beside it (board kvk/PtMessages). intro is the line under the heading, with {count} and {unread}; listNote the line under the list; detailNote a note in the open message; senderMark a short mark before the sender's name. Each has a per-language map (intros, listNotes, detailNotes). Empty keeps the inbox one list of cards.",
+                        "properties": {
+                            "intro": {"type": "string", "maxLength": 300},
+                            "intros": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 300}},
+                            "listNote": {"type": "string", "maxLength": 300},
+                            "listNotes": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 300}},
+                            "detailNote": {"type": "string", "maxLength": 300},
+                            "detailNotes": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 300}},
+                            "senderMark": {"type": "string", "maxLength": 8}
+                        },
+                        "example": {"intro": "Je hebt {count} berichten, {unread} zijn nieuw.", "senderMark": "KVK"}
+                    },
+                    "inboxFromLine": {
+                        "title": "Sender and record on one line",
+                        "type": "boolean",
+                        "description": "True writes who sent a message and the record it is about as one line under the message text, such as Rob Maas, administratie · bij inschrijving I-2026-0412, the record a link to its page (board warmtepompacademie/Berichten). Empty or false shows the sender and an Over: line above the text.",
+                        "example": true
+                    },
+                    "languageSwitch": {
+                        "title": "Language switch in the header",
+                        "type": "string",
+                        "description": "How the header names the portal's languages. `names` shows each language's own name, such as Nederlands and Français. `codes` shows the short codes NL, EN, FR and DE, as the La Frankendesk header board draws them; a screen reader still hears the name. The footer always shows the names. Empty or unknown means `names`.",
+                        "enum": [
+                            "names",
+                            "codes"
+                        ],
+                        "example": "codes"
                     },
                     "headerSearch": {
                         "title": "Search in the header",
@@ -3551,6 +3698,1107 @@
                         "description": "The text of one button in the header that opens the visitor's own area, where they choose how to sign in. Empty shows a link for each way to sign in instead.",
                         "example": "Mijn Wilgenboom"
                     },
+                    "ownAreaBreadcrumb": {
+                        "title": "Breadcrumb in the own area",
+                        "type": "boolean",
+                        "description": "Whether the pages of the visitor's own area show the breadcrumb trail above their title. Off leaves the trail out there; the public pages keep theirs.",
+                        "default": true
+                    },
+                    "greetingComma": {
+                        "title": "Comma in the greeting",
+                        "type": "boolean",
+                        "description": "Whether the greeting that opens the own area puts a comma between the salutation and the first name (Goedemorgen, Fenna). Off reads Goedemorgen Fenna.",
+                        "default": true
+                    },
+                    "greetingDateCapitalised": {
+                        "title": "Capital on the greeting's date",
+                        "type": "boolean",
+                        "description": "Whether the date over the greeting starts with a capital (Donderdag 3 december 2026). Off writes it as the language does (donderdag 3 december 2026).",
+                        "default": true
+                    },
+                    "greetingLineStrong": {
+                        "title": "Bold values in the line under the greeting",
+                        "type": "array",
+                        "description": "The placeholders of the line under the greeting whose values are set in bold, such as organisationName. Empty sets nothing in bold.",
+                        "maxItems": 10,
+                        "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                        },
+                        "example": ["organisationName"]
+                    },
+                    "greetingOrganisation": {
+                        "title": "Organisation button under the greeting",
+                        "type": "object",
+                        "description": "A button under the line of the greeting that names the organisation the account acts for and opens a page of the site. The label takes the same placeholders as the line; a label with a value missing is not shown. `labels` gives it in another language of the site, by language code. Empty shows none.",
+                        "properties": {
+                            "label": {"type": "string", "maxLength": 80},
+                            "route": {"type": "string", "pattern": "^/(?!/)\\S*$"},
+                            "labels": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}}
+                        },
+                        "example": {"label": "Organisatie: {organisationName}, eigenaar", "route": "/mijn/organisatie"}
+                    },
+                    "greetingLine": {
+                        "title": "Line under the greeting",
+                        "type": "string",
+                        "description": "A sentence under the greeting that opens the own area, with what the signed-in company's account says in braces: {organisationName} and any claim the account carries, such as {kvkNumber}. A line with a value missing is not shown. Empty shows no line.",
+                        "maxLength": 300,
+                        "example": "Je bent ingelogd voor {organisationName}, KVK-nummer {kvkNumber}."
+                    },
+                    "detailsIntro": {
+                        "title": "Line under My details",
+                        "type": "string",
+                        "description": "A sentence under the heading of My details, such as Zo kennen wij je. Klopt er iets niet? Pas het hier aan, dan gebruiken we het meteen voor je afspraken, facturen en berichten. (board zuidwaard/PtAccount). Empty shows no line.",
+                        "maxLength": 300,
+                        "example": "Zo kennen wij je. Klopt er iets niet? Pas het hier aan."
+                    },
+                    "detailsIntros": {
+                        "title": "Line under My details, per language",
+                        "type": "object",
+                        "description": "The line under My details in another language of the site, by language code (en, en-GB). A language without its own line reads detailsIntro.",
+                        "additionalProperties": {
+                            "type": "string",
+                            "maxLength": 300
+                        },
+                        "example": {
+                            "en": "This is how we know you. Is something wrong? Change it here."
+                        }
+                    },
+                    "detailsNotices": {
+                        "title": "Notice choices summed up on My details",
+                        "type": "array",
+                        "description": "The notice kinds My details sums up in one card, in this order, as the resident set them (board zuidwaard/PtAccount: Berichten en meldingen, 'E-mail bij een nieuw bericht staat aan. Nieuws staat uit.'), with a link to the messages page where they change them. news is said only when an app on the portal sends news. Empty shows no card.",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "case.updated",
+                                "message.created",
+                                "news"
+                            ]
+                        },
+                        "maxItems": 3,
+                        "example": [
+                            "message.created",
+                            "news"
+                        ]
+                    },
+                    "detailsRecord": {
+                        "title": "My details from the linked record",
+                        "type": "object",
+                        "description": "When the signed-in account has no registration identifier but is linked to a register object (the objectRegister, objectSchema and objectId claims), My details draws that object with this layout (board kvk/PtCompany). meta, title and intro sit above the cards; organisation true shows the greetingOrganisation button; actions are buttons ({label, route|href, tone primary|secondary, icon download}). main and aside are lists of sections: {title, action {label, route, icon edit}, lead, leadMeta, text, rows [{label, value}], labelWidth, list {path, code, title, text, badge, badgeTone}, people {path, mark, title, text, badge, badgeTone}, notice {title, text, badge, link}, notes [{title, text, link}], note, link, tone tint}. Every text may carry {path} placeholders read from the record, with |date or |moment, and a per-language map under the same key plus s (titles, labels). A row, list item or section whose placeholders are all empty is left out. signIns true keeps the sign-in devices under the cards. Empty keeps My details as it was.",
+                        "example": {"title": "{tradeName}", "main": [{"title": "Onderneming", "rows": [{"label": "KVK-nummer", "value": "{kvkNumber}"}]}]}
+                    },
+                    "detailsCards": {
+                        "title": "Cards at the end of My details",
+                        "type": "array",
+                        "description": "Cards the portal words itself at the end of My details, such as Je gegevens en privacy (board zuidwaard/PtAccount). A card has a heading, rows of a title and a muted line, each optionally opening a page of the site by `route`, and a closing line that may carry one link inline at {link} (at its end without the placeholder). `translations` gives the words in another language of the site by language code: heading, rows by position, closing line and the link's `label`. A card without a heading, a row without a title and a route that is not an in-site path are left out. Empty shows none.",
+                        "maxItems": 3,
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "title": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "Je gegevens en privacy"
+                                },
+                                "rows": {
+                                    "type": "array",
+                                    "maxItems": 6,
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "title": {
+                                                "type": "string",
+                                                "maxLength": 80,
+                                                "example": "Wie wat ziet"
+                                            },
+                                            "meta": {
+                                                "type": "string",
+                                                "maxLength": 200,
+                                                "example": "je adviseur, de planner en de monteur van je klus zien je klus"
+                                            },
+                                            "route": {
+                                                "type": "string",
+                                                "maxLength": 200,
+                                                "description": "A path in the site, starting with one slash. Empty: the row opens nothing.",
+                                                "example": "/privacy"
+                                            },
+                                            "action": {
+                                                "type": "string",
+                                                "enum": ["exportAll"],
+                                                "description": "exportAll: the row asks for everything the portal shows the resident as one zip, mailed as a one-time link (download-everything-we-hold); My details then also offers Alles downloaden beside its heading. Any other value is left out."
+                                            }
+                                        }
+                                    }
+                                },
+                                "text": {
+                                    "type": "string",
+                                    "maxLength": 400,
+                                    "example": "Wat we bewaren en hoelang staat in de {link}."
+                                },
+                                "link": {
+                                    "type": "object",
+                                    "properties": {
+                                        "label": {
+                                            "type": "string",
+                                            "maxLength": 80,
+                                            "example": "privacyverklaring"
+                                        },
+                                        "route": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "A path in the site, starting with one slash.",
+                                            "example": "/privacy"
+                                        }
+                                    }
+                                },
+                                "translations": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "object"
+                                    },
+                                    "example": {
+                                        "en": {
+                                            "title": "Your data and privacy",
+                                            "rows": [
+                                                {
+                                                    "title": "Who sees what",
+                                                    "meta": "your adviser, the planner and the fitter of your job see your job"
+                                                }
+                                            ],
+                                            "text": "What we keep and for how long is in the {link}.",
+                                            "label": "privacy statement"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "greetingLines": {
+                        "title": "Line under the greeting, per language",
+                        "type": "object",
+                        "description": "The line under the greeting in another language of the site, by language code (en, en-GB), with the same braces. A language without its own line reads greetingLine.",
+                        "additionalProperties": {
+                            "type": "string",
+                            "maxLength": 300
+                        },
+                        "example": {
+                            "en": "You are logged in for {organisationName}, KVK number {kvkNumber}."
+                        }
+                    },
+                    "texts": {
+                        "title": "Own words for the site's texts",
+                        "type": "object",
+                        "description": "The portal's own words for texts the site shows, per language code and then by the text's English original, such as the Dutch of a portal that says je where the site says u. A text without its own words here keeps the site's. At most 200 texts per language.",
+                        "additionalProperties": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string",
+                                "maxLength": 1000
+                            }
+                        },
+                        "example": {
+                            "nl": {
+                                "Add an e-mail address so we can tell you when something changes.": "Voeg een e-mailadres toe. Dan laten we je weten als er iets verandert."
+                            }
+                        }
+                    },
+                    "greetingActions": {
+                        "title": "Buttons beside the greeting",
+                        "type": "array",
+                        "description": "At most two buttons beside the greeting that opens the own area, each a label and a page of the site. The first is the main action, a second is drawn as the secondary one. `labels` gives the label in another language of the site, by language code. A button the greeting block of an app already carries wins. Empty shows none.",
+                        "maxItems": 2,
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "label": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "Iets aanvragen of melden"
+                                },
+                                "route": {
+                                    "type": "string",
+                                    "description": "A path in the site, starting with one slash.",
+                                    "example": "/woo-verzoek-indienen"
+                                },
+                                "labels": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "string"
+                                    },
+                                    "example": {
+                                        "en": "Request or report something"
+                                    }
+                                }
+                            },
+                            "required": [
+                                "label",
+                                "route"
+                            ]
+                        }
+                    },
+                    "blockNotes": {
+                        "title": "Notes under contributed blocks",
+                        "type": "array",
+                        "description": "A short note the portal places under a block an app contributes to the own area, such as the offer of a maintenance contract under the installations a company looks after. `collection` names the block by its collection id, `app` optionally by the app that contributes it. A note has an optional heading, a text and at most one link to a page of the site. `translations` gives the words in another language of the site, by language code. The note shows only where its block shows. Empty shows none.",
+                        "maxItems": 12,
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "collection": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "clientInstallations"
+                                },
+                                "app": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "planninq"
+                                },
+                                "type": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "description": "The type of the block the note is for, when its collection has several blocks on a page (steps, detail, documents). Empty: any block of the collection.",
+                                    "example": "steps"
+                                },
+                                "title": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "Onderhoudscontract"
+                                },
+                                "text": {
+                                    "type": "string",
+                                    "maxLength": 400,
+                                    "example": "Na de oplevering kun je kiezen voor een onderhoudscontract."
+                                },
+                                "link": {
+                                    "type": "object",
+                                    "properties": {
+                                        "label": {
+                                            "type": "string",
+                                            "maxLength": 80,
+                                            "example": "Vergelijk de contracten"
+                                        },
+                                        "route": {
+                                            "type": "string",
+                                            "description": "A path in the site, starting with one slash.",
+                                            "example": "/onderhoudscontract"
+                                        }
+                                    }
+                                },
+                                "translations": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "object"
+                                    },
+                                    "example": {
+                                        "en": {
+                                            "title": "Maintenance contract",
+                                            "text": "After the handover you can choose a maintenance contract.",
+                                            "label": "Compare the contracts"
+                                        }
+                                    }
+                                },
+                                "emptyText": {
+                                    "type": "string",
+                                    "maxLength": 400,
+                                    "description": "The sentence a note reads when every line of its text is left out because its placeholder has nothing for this person, such as no mandate for `{mandates}`. Empty: the note is not drawn then. Translated in `translations` like the text.",
+                                    "example": "Bepaal wie uw zaken mag inzien of namens u mag regelen."
+                                },
+                                "emphasis": {
+                                    "type": "array",
+                                    "maxItems": 2,
+                                    "description": "The placeholders whose values read in bold in a one-sentence note without a record: `viewer` (the signed-in person) or `mandates` (whom they act for, board rijkshuisstijl/PtOverview's Machtigingen).",
+                                    "items": {
+                                        "type": "string",
+                                        "enum": [
+                                            "viewer",
+                                            "mandates"
+                                        ]
+                                    },
+                                    "example": [
+                                        "mandates"
+                                    ]
+                                },
+                                "place": {
+                                    "type": "string",
+                                    "enum": [
+                                        "below",
+                                        "aside",
+                                        "action"
+                                    ],
+                                    "description": "Where the note stands: `below` its block (the default), `aside`, in the page's side column, as a section of its own under the title (a text of several lines there reads as a short list), or `action`, as the closing line of the card the collection's `detailAction` draws under a record (board zuidwaard/PtInvoices: 'Zuidwaard rekent geen kosten voor iDEAL.').",
+                                    "example": "aside"
+                                },
+                                "fromRecord": {
+                                    "type": "boolean",
+                                    "description": "A side-column note on a record page filled from the open record: every `{field}` in its text, figure and figure note is the record's value (a date in words), `{viewer}` the signed-in person's name. A line whose value is empty is left out; a note with nothing left shows nothing.",
+                                    "example": true
+                                },
+                                "figure": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "description": "A short figure drawn large above the text of a note filled from the record, such as the day of the term.",
+                                    "example": "Dag {termDay} van {termDays}"
+                                },
+                                "figureNote": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "description": "A short line beside the figure.",
+                                    "example": "uiterlijk {termUntil}"
+                                },
+                                "term": {
+                                    "type": "object",
+                                    "description": "The term a note filled from the record counts: from the first filled field of `from` to the field `until`, both dates. It gives `{termDay}` (day 1 is the day the term starts, never past the last day), `{termDays}` and `{termUntil}`, the last day in words.",
+                                    "properties": {
+                                        "from": {
+                                            "type": "array",
+                                            "maxItems": 4,
+                                            "items": {
+                                                "type": "string",
+                                                "maxLength": 80
+                                            },
+                                            "example": [
+                                                "termStartsAt",
+                                                "startDate"
+                                            ]
+                                        },
+                                        "until": {
+                                            "type": "string",
+                                            "maxLength": 80,
+                                            "example": "deadline"
+                                        },
+                                        "endedField": {
+                                            "type": "string",
+                                            "maxLength": 80,
+                                            "description": "A field that is filled (or true) once the record has ended; the term then counts nothing.",
+                                            "example": "isFinalStatus"
+                                        }
+                                    }
+                                },
+                                "display": {
+                                    "type": "string",
+                                    "enum": [
+                                        "text",
+                                        "rows",
+                                        "terms"
+                                    ],
+                                    "description": "How a note draws its lines: as text (the default); as `rows`, each line a row whose words before ` | ` are its head and the words after it the line under it, such as who sees a case; or as `terms`, each line with ` | ` a small term over its value (Naam, then the name), the lines without one a sentence after them. `{viewer}` in a line is the signed-in person's name, with or without a record, `{address}` (without a record) their registered address from the BRP on one line, and `{bsn}` (without a record) their BSN masked to its last four digits (****3021; the whole BSN never reaches the browser); a line whose value is empty is left out.",
+                                    "example": "rows"
+                                }
+                            },
+                            "required": [
+                                "collection",
+                                "text"
+                            ]
+                        }
+                    },
+                    "recordHeads": {
+                        "title": "Heads over an open record",
+                        "type": "array",
+                        "maxItems": 12,
+                        "description": "The portal's own head over an open record of a contributed page, so a case page reads like the portal's board. `collection` names the page by its record collection, `app` optionally the app that contributes it. `badgeField` is the record field shown as a status badge; `meta` a short line over the title whose parts, separated by ` · `, may name `{field}`s of the record (a part whose field is empty is left out); `intro` sentences under the title, filled the same way (a sentence whose field is empty is left out). `translations` gives `meta` and `intro` in another language of the site, by language code. Without a head the page keeps its eyebrow.",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "collection"
+                            ],
+                            "properties": {
+                                "collection": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "mijnZaken"
+                                },
+                                "app": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "dossiq"
+                                },
+                                "badgeField": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "statusPublicLabel"
+                                },
+                                "meta": {
+                                    "type": "string",
+                                    "maxLength": 200,
+                                    "example": "Ministerie van Voorbeeldzaken · zaaknummer {identifier}"
+                                },
+                                "intro": {
+                                    "type": "string",
+                                    "maxLength": 400,
+                                    "example": "Ingediend op {startDate}. U krijgt uiterlijk {deadline} een besluit."
+                                },
+                                "buttons": {
+                                    "type": "array",
+                                    "maxItems": 3,
+                                    "description": "Buttons in the head, the first one primary. Each names the `action` of a call to action (`cta`) on the page; pressing it opens that call to action's form in its place, under the button's `label`, with its `preset` fields filled in and not asked. The call to action then draws no button of its own. A button whose action no call to action of the page runs is not drawn. `translations` gives `label` and `preset` per language code.",
+                                    "items": {
+                                        "type": "object",
+                                        "required": [
+                                            "action",
+                                            "label"
+                                        ],
+                                        "properties": {
+                                            "action": {
+                                                "type": "string",
+                                                "maxLength": 80,
+                                                "example": "replyToMessage"
+                                            },
+                                            "label": {
+                                                "type": "string",
+                                                "maxLength": 80,
+                                                "example": "Vraag stellen"
+                                            },
+                                            "preset": {
+                                                "type": "object",
+                                                "maxProperties": 5,
+                                                "additionalProperties": {
+                                                    "type": "string",
+                                                    "maxLength": 200
+                                                },
+                                                "example": {
+                                                    "subject": "Vraag over mijn zaak"
+                                                }
+                                            },
+                                            "translations": {
+                                                "type": "object",
+                                                "additionalProperties": {
+                                                    "type": "object"
+                                                },
+                                                "example": {
+                                                    "en": {
+                                                        "label": "Ask a question"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "translations": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "object"
+                                    },
+                                    "example": {
+                                        "en": {
+                                            "meta": "Ministry of Example Affairs · case number {identifier}",
+                                            "intro": "Submitted on {startDate}. You will get a decision by {deadline}."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "blockLayout": {
+                        "title": "Layout of contributed blocks",
+                        "type": "array",
+                        "maxItems": 24,
+                        "description": "How the portal draws a block an app contributes to the own area, so the app's page reads like the portal's own boards. `type` and `collection` name the block (`collection` empty for a block without one, such as a start tile; `app` optionally the app that contributes it, `page` the page it stands on, `blockDisplay` the display the app gave it and `blockTogether` whether it gathers several rows' papers in one card, to tell two blocks on one collection apart). `display` changes how a block draws where its type knows another display (steps: list, bars or highlight; cases: folder, compact or row). `label` gives the block's heading, `labels` the heading in another language of the site by language code. `line` gives each item of the block one line under its title, filled from the item's record: `{field}` names a field, and a part between ` · ` whose field is empty is left out whole (\"{identifier} · ingediend {startDate}\"; cases in the row display); `lines` gives that line in another language of the site by language code. `place` puts the block across the width at the `top`, in the `main` column, or in a side column (`aside`) beside it; a page that places a block aside draws two columns on a wide screen and one on a narrow screen, the side column after the main one. `order` puts the blocks that carry one in that order among themselves; `hidden` leaves the block out; `open` on a cases block says whether it lists open cases only (false: the closed ones too, after the open ones); `drafts` on a tasks block also lists the resident's unfinished forms; `opensRow` on a detail block names the row it shows before the resident picks one. A block no entry names stays as the app wrote it. Empty changes nothing.",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "type",
+                                "collection"
+                            ],
+                            "properties": {
+                                "type": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "steps"
+                                },
+                                "collection": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "mijnZaken"
+                                },
+                                "app": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "dossiq"
+                                },
+                                "page": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "description": "The id of the page the block stands on, when the same block type stands on several pages (a tasks list on the overview and on the case page). Empty: every page.",
+                                    "example": "mijnZaken"
+                                },
+                                "blockDisplay": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "description": "The display the app gave the block, when two blocks of one type stand on one collection (the messages as a list and as recent changes). Empty: any display.",
+                                    "example": "recent"
+                                },
+                                "rows": {
+                                    "title": "How the rows of a table drawn as a list read",
+                                    "type": "object",
+                                    "description": "On a `collection` block with `display: list`: each row reads a title (`titleTemplate`, `{field}` places; else the first column), a line under it (`subtitleTemplate`, or `subtitleTemplates` per stored status), and on the right the amount of `amountField` over a pill with the status of `statusField` in the collection's words, its tone per status in `statusTones` (neutral, success, warning, error). `translations` gives the sentences per language code. Board zuidwaard/PtInvoices: Al je facturen in the side column. A row opens its record; its actions stay on the record's card.",
+                                    "properties": {
+                                        "titleTemplate": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                        },
+                                        "subtitleTemplate": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                        },
+                                        "subtitleTemplates": {
+                                            "type": "object",
+                                            "maxProperties": 20,
+                                            "additionalProperties": {
+                                                "type": "string",
+                                                "maxLength": 200
+                                            }
+                                        },
+                                        "amountField": {
+                                            "type": "string",
+                                            "maxLength": 80
+                                        },
+                                        "statusField": {
+                                            "type": "string",
+                                            "maxLength": 80
+                                        },
+                                        "statusTones": {
+                                            "type": "object",
+                                            "maxProperties": 20,
+                                            "additionalProperties": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "neutral",
+                                                    "success",
+                                                    "warning",
+                                                    "error"
+                                                ]
+                                            }
+                                        },
+                                        "translations": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "titleTemplate": {
+                                                        "type": "string",
+                                                        "maxLength": 200
+                                                    },
+                                                    "subtitleTemplate": {
+                                                        "type": "string",
+                                                        "maxLength": 200
+                                                    },
+                                                    "subtitleTemplates": {
+                                                        "type": "object",
+                                                        "maxProperties": 20,
+                                                        "additionalProperties": {
+                                                            "type": "string",
+                                                            "maxLength": 200
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "example": {
+                                        "titleTemplate": "{invoiceLines.0.itemName}",
+                                        "subtitleTemplate": "factuur {invoiceNumber} · {invoiceDate} · betalen voor {dueDate}",
+                                        "amountField": "grossAmount",
+                                        "statusField": "lifecycleState",
+                                        "statusTones": {
+                                            "paid": "success"
+                                        }
+                                    }
+                                },
+                                "opensRow": {
+                                    "type": "object",
+                                    "description": "On a `detail` block: the row it shows before the resident picks one in the list, the first whose `field` holds one of `in` (the open invoice, board zuidwaard/PtInvoices). Left out: the detail waits for a pick.",
+                                    "required": [
+                                        "field",
+                                        "in"
+                                    ],
+                                    "properties": {
+                                        "field": {
+                                            "type": "string",
+                                            "maxLength": 80
+                                        },
+                                        "in": {
+                                            "type": "array",
+                                            "minItems": 1,
+                                            "maxItems": 20
+                                        }
+                                    },
+                                    "example": {
+                                        "field": "lifecycleState",
+                                        "in": [
+                                            "issued",
+                                            "overdue"
+                                        ]
+                                    }
+                                },
+                                "blockTogether": {
+                                    "type": "boolean",
+                                    "description": "Whether the block gathers the papers of several rows in one card (a documents block the app marks `together`), when two documents blocks stand on one collection (the shown invoice's papers and the proofs of payment of the paid ones). Left out: either.",
+                                    "example": true
+                                },
+                                "display": {
+                                    "type": "string",
+                                    "enum": [
+                                        "list",
+                                        "bars",
+                                        "highlight",
+                                        "folder",
+                                        "compact",
+                                        "row"
+                                    ],
+                                    "example": "bars"
+                                },
+                                "label": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "Stappen"
+                                },
+                                "labels": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "string",
+                                        "maxLength": 80
+                                    },
+                                    "example": {
+                                        "en": "Steps"
+                                    }
+                                },
+                                "line": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "description": "One line under each item's title, filled from the item's record; a part between ' · ' whose field is empty is left out whole.",
+                                    "example": "{identifier} · ingediend {startDate}"
+                                },
+                                "lines": {
+                                    "type": "object",
+                                    "description": "The item line in another language of the site, by language code.",
+                                    "additionalProperties": {
+                                        "type": "string",
+                                        "maxLength": 80
+                                    },
+                                    "example": {
+                                        "en": "{identifier} · submitted {startDate}"
+                                    }
+                                },
+                                "place": {
+                                    "type": "string",
+                                    "enum": [
+                                        "top",
+                                        "main",
+                                        "aside"
+                                    ],
+                                    "example": "top"
+                                },
+                                "order": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 99,
+                                    "description": "Where the block stands among the blocks whose entry gives an order; a block without one keeps its place.",
+                                    "example": 1
+                                },
+                                "hidden": {
+                                    "type": "boolean",
+                                    "description": "Leave the block out of the page.",
+                                    "example": false
+                                },
+                                "open": {
+                                    "type": "boolean",
+                                    "description": "A cases block only: true lists open cases only, false lists the closed cases too, after the open ones, each with how it ended. Empty: as the app wrote the block.",
+                                    "example": false
+                                },
+                                "drafts": {
+                                    "type": "boolean",
+                                    "description": "A tasks block only: true also lists the resident's unfinished forms as rows (\"Maak uw aanvraag ... af\", the day it was saved and how many of its parts hold an answer), after the block's own rows. Empty: the block lists its own rows only.",
+                                    "example": true
+                                }
+                            }
+                        },
+                        "default": [],
+                        "example": [
+                            {
+                                "type": "steps",
+                                "collection": "mijnZaken",
+                                "display": "bars",
+                                "place": "top",
+                                "label": "Stappen",
+                                "labels": {
+                                    "en": "Steps"
+                                }
+                            }
+                        ]
+                    },
+                    "organisationCard": {
+                        "title": "Card about the signed-in company",
+                        "type": "object",
+                        "description": "A card on the overview of the own area that shows what the signed-in company's account says: each row a label and the name of a claim of the account, such as organisationName or kvkNumber. A row whose claim has no value is not shown; a card without any value is not shown. `titles`, a row's `labels` and `notes` give the text in another language of the site, by language code. Empty shows no card.",
+                        "properties": {
+                            "title": {
+                                "type": "string",
+                                "maxLength": 80,
+                                "example": "Je organisatie"
+                            },
+                            "titles": {
+                                "type": "object",
+                                "additionalProperties": {
+                                    "type": "string"
+                                },
+                                "example": {
+                                    "en": "Your organisation"
+                                }
+                            },
+                            "placement": {
+                                "type": "string",
+                                "description": "Where the card stands on the overview. `aside` puts it in the side column beside the facts check (overview-facts-check-and-aside); empty keeps it under the overview.",
+                                "enum": [
+                                    "",
+                                    "aside"
+                                ],
+                                "example": "aside"
+                            },
+                            "intro": {
+                                "type": "string",
+                                "maxLength": 300,
+                                "example": "Wat in het Handelsregister staat, geldt."
+                            },
+                            "intros": {
+                                "type": "object",
+                                "additionalProperties": {
+                                    "type": "string"
+                                },
+                                "example": {
+                                    "en": "What the Business Register says is what counts."
+                                }
+                            },
+                            "link": {
+                                "type": "object",
+                                "description": "A link to a page of the site: a label and a route that starts with a slash.",
+                                "properties": {
+                                    "label": {
+                                        "type": "string",
+                                        "maxLength": 80,
+                                        "example": "Wijzigen"
+                                    },
+                                    "labels": {
+                                        "type": "object",
+                                        "additionalProperties": {
+                                            "type": "string"
+                                        },
+                                        "example": {
+                                            "en": "Change"
+                                        }
+                                    },
+                                    "route": {
+                                        "type": "string",
+                                        "maxLength": 200,
+                                        "pattern": "^/",
+                                        "example": "/mijn/wijzigen"
+                                    }
+                                },
+                                "required": [
+                                    "label",
+                                    "route"
+                                ]
+                            },
+                            "rows": {
+                                "type": "array",
+                                "maxItems": 12,
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "label": {
+                                            "type": "string",
+                                            "maxLength": 80,
+                                            "example": "KVK-nummer"
+                                        },
+                                        "fact": {
+                                            "type": "string",
+                                            "description": "The name of the account claim this row shows.",
+                                            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$",
+                                            "example": "kvkNumber"
+                                        },
+                                        "labels": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            },
+                                            "example": {
+                                                "en": "KVK number"
+                                            }
+                                        },
+                                        "change": {
+                                            "type": "object",
+                                            "description": "A link to a page of the site: a label and a route that starts with a slash.",
+                                            "properties": {
+                                                "label": {
+                                                    "type": "string",
+                                                    "maxLength": 80,
+                                                    "example": "Wijzigen"
+                                                },
+                                                "labels": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "string"
+                                                    },
+                                                    "example": {
+                                                        "en": "Change"
+                                                    }
+                                                },
+                                                "route": {
+                                                    "type": "string",
+                                                    "maxLength": 200,
+                                                    "pattern": "^/",
+                                                    "example": "/mijn/wijzigen"
+                                                }
+                                            },
+                                            "required": [
+                                                "label",
+                                                "route"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "label",
+                                        "fact"
+                                    ]
+                                }
+                            },
+                            "note": {
+                                "type": "string",
+                                "maxLength": 300,
+                                "example": "Gegevens uit het Handelsregister."
+                            },
+                            "notes": {
+                                "type": "object",
+                                "additionalProperties": {
+                                    "type": "string"
+                                },
+                                "example": {
+                                    "en": "Details from the Business Register."
+                                }
+                            }
+                        }
+                    },
+                    "factsCheck": {
+                        "title": "Facts the signed-in company checks",
+                        "type": "object",
+                        "description": "A card on the overview of the own area that lists account claims for the company to check, each row with an optional `change` link to the page where it is changed, under a heading, an `intro` and a `link` to all details (overview-facts-check-and-aside, board kvk/PtHome). Rows fill from the session as in organisationCard; a row without a value is not shown. Empty shows no card.",
+                        "properties": {
+                            "title": {
+                                "type": "string",
+                                "maxLength": 80,
+                                "example": "Je organisatie"
+                            },
+                            "titles": {
+                                "type": "object",
+                                "additionalProperties": {
+                                    "type": "string"
+                                },
+                                "example": {
+                                    "en": "Your organisation"
+                                }
+                            },
+                            "intro": {
+                                "type": "string",
+                                "maxLength": 300,
+                                "example": "Wat in het Handelsregister staat, geldt."
+                            },
+                            "intros": {
+                                "type": "object",
+                                "additionalProperties": {
+                                    "type": "string"
+                                },
+                                "example": {
+                                    "en": "What the Business Register says is what counts."
+                                }
+                            },
+                            "link": {
+                                "type": "object",
+                                "description": "A link to a page of the site: a label and a route that starts with a slash.",
+                                "properties": {
+                                    "label": {
+                                        "type": "string",
+                                        "maxLength": 80,
+                                        "example": "Wijzigen"
+                                    },
+                                    "labels": {
+                                        "type": "object",
+                                        "additionalProperties": {
+                                            "type": "string"
+                                        },
+                                        "example": {
+                                            "en": "Change"
+                                        }
+                                    },
+                                    "route": {
+                                        "type": "string",
+                                        "maxLength": 200,
+                                        "pattern": "^/",
+                                        "example": "/mijn/wijzigen"
+                                    }
+                                },
+                                "required": [
+                                    "label",
+                                    "route"
+                                ]
+                            },
+                            "rows": {
+                                "type": "array",
+                                "maxItems": 12,
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "label": {
+                                            "type": "string",
+                                            "maxLength": 80,
+                                            "example": "KVK-nummer"
+                                        },
+                                        "fact": {
+                                            "type": "string",
+                                            "description": "The name of the account claim this row shows.",
+                                            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$",
+                                            "example": "kvkNumber"
+                                        },
+                                        "labels": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            },
+                                            "example": {
+                                                "en": "KVK number"
+                                            }
+                                        },
+                                        "change": {
+                                            "type": "object",
+                                            "description": "A link to a page of the site: a label and a route that starts with a slash.",
+                                            "properties": {
+                                                "label": {
+                                                    "type": "string",
+                                                    "maxLength": 80,
+                                                    "example": "Wijzigen"
+                                                },
+                                                "labels": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "string"
+                                                    },
+                                                    "example": {
+                                                        "en": "Change"
+                                                    }
+                                                },
+                                                "route": {
+                                                    "type": "string",
+                                                    "maxLength": 200,
+                                                    "pattern": "^/",
+                                                    "example": "/mijn/wijzigen"
+                                                }
+                                            },
+                                            "required": [
+                                                "label",
+                                                "route"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "label",
+                                        "fact"
+                                    ]
+                                }
+                            },
+                            "note": {
+                                "type": "string",
+                                "maxLength": 300,
+                                "example": "Gegevens uit het Handelsregister."
+                            },
+                            "notes": {
+                                "type": "object",
+                                "additionalProperties": {
+                                    "type": "string"
+                                },
+                                "example": {
+                                    "en": "Details from the Business Register."
+                                }
+                            }
+                        }
+                    },
+                    "overviewAside": {
+                        "title": "The overview's side blocks",
+                        "type": "array",
+                        "description": "The portal's own short blocks in the side column of the overview, under the organisation card: a heading, a text and at most one link to a page of the site; `tone: tint` draws the block on the tinted surface, otherwise it is a plain card (overview-facts-check-and-aside). Empty shows none.",
+                        "maxItems": 4,
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "title": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "Hulp nodig?"
+                                },
+                                "titles": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "string"
+                                    }
+                                },
+                                "text": {
+                                    "type": "string",
+                                    "maxLength": 400
+                                },
+                                "texts": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "string"
+                                    }
+                                },
+                                "tone": {
+                                    "type": "string",
+                                    "enum": [
+                                        "",
+                                        "tint"
+                                    ]
+                                },
+                                "icon": {
+                                    "type": "string",
+                                    "description": "An icon before the title, by its Material Design Icons name (ShieldCheck); a name the site does not know draws none (aside-note-icon).",
+                                    "pattern": "^[A-Z][A-Za-z0-9]{1,48}$"
+                                },
+                                "link": {
+                                    "type": "object",
+                                    "description": "A link to a page of the site: a label and a route that starts with a slash.",
+                                    "properties": {
+                                        "label": {
+                                            "type": "string",
+                                            "maxLength": 80,
+                                            "example": "Wijzigen"
+                                        },
+                                        "labels": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            },
+                                            "example": {
+                                                "en": "Change"
+                                            }
+                                        },
+                                        "route": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "pattern": "^/",
+                                            "example": "/mijn/wijzigen"
+                                        }
+                                    },
+                                    "required": [
+                                        "label",
+                                        "route"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "title",
+                                "text"
+                            ]
+                        }
+                    },
                     "breadcrumb": {
                         "title": "Words of the breadcrumb",
                         "type": "string",
@@ -3572,6 +4820,17 @@
                                 "description": "The line above the organisation's name at the top of the menu, shown while the visitor acts for an organisation, such as U regelt het voor. Empty shows no card.",
                                 "example": "U regelt het voor"
                             },
+                            "cardLabels": {
+                                "title": "Card label, per language",
+                                "type": "object",
+                                "description": "The card label in another language of the site, by language code (en, en-GB). A language without its own label reads cardLabel.",
+                                "additionalProperties": {
+                                    "type": "string"
+                                },
+                                "example": {
+                                    "en": "You are logged in for"
+                                }
+                            },
                             "groups": {
                                 "title": "Groups",
                                 "type": "array",
@@ -3584,12 +4843,51 @@
                                             "type": "string",
                                             "description": "The heading over this group of the menu, such as Zaken en taken."
                                         },
+                                        "titles": {
+                                            "title": "Group title per language",
+                                            "type": "object",
+                                            "description": "The heading in another language of the site, by language code, such as en. A page in that language reads it instead of the title. Empty keeps the title in every language.",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            },
+                                            "example": {
+                                                "en": "Ongoing cases"
+                                            }
+                                        },
                                         "items": {
                                             "title": "Group items",
                                             "type": "array",
-                                            "description": "The items in this group, in order, each by name: a section of the own area or a contributed page as app:page.",
+                                            "description": "The items in this group, in order: each a name (a section of the own area or a contributed page as app:page) or a plain link to a page of the site as {name, names, link}.",
                                             "items": {
-                                                "type": "string"
+                                                "oneOf": [
+                                                    {
+                                                        "type": "string"
+                                                    },
+                                                    {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "name": {
+                                                                "type": "string",
+                                                                "description": "The link text in the site's language, such as Wijziging doorgeven."
+                                                            },
+                                                            "names": {
+                                                                "type": "object",
+                                                                "description": "The link text in another language of the site, by language code.",
+                                                                "additionalProperties": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "link": {
+                                                                "type": "string",
+                                                                "description": "A route of this site that starts with one slash, such as /verhuizing-doorgeven."
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "name",
+                                                            "link"
+                                                        ]
+                                                    }
+                                                ]
                                             }
                                         }
                                     }
@@ -3616,6 +4914,35 @@
                                     "tasks",
                                     "access"
                                 ]
+                            },
+                            "labels": {
+                                "title": "Item names",
+                                "type": "object",
+                                "description": "A contributed page under this portal's own name, by item name (app:page, such as shillinq:salesInvoices): per language code the name the menu, the page heading and the breadcrumb read, such as Facturen where the app calls the page Mijn rekeningen. A language without its own name keeps the app's. Empty keeps every app's names.",
+                                "additionalProperties": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "string"
+                                    }
+                                },
+                                "example": {
+                                    "shillinq:salesInvoices": {
+                                        "nl": "Facturen",
+                                        "en": "Invoices"
+                                    }
+                                }
+                            },
+                            "inHeader": {
+                                "title": "Menu in the header bar",
+                                "type": "boolean",
+                                "description": "Draws the menu of the own area in the header bar once the visitor is signed in, each group one entry named by its title, in place of the website's own pages, and leaves the menu beside the content out so every link is on the page once. A group of one item leads to it and shows its count, such as the unread messages; a group of more opens its items. Off keeps the menu beside the content.",
+                                "default": false
+                            },
+                            "actingForInHeader": {
+                                "title": "Acting-for chooser in the header",
+                                "type": "boolean",
+                                "description": "Puts the choice of for whom a resident who holds a mandate acts beside their name in the header, on every page once signed in, and leaves the acting-for bar above the own area's overview out. It shows nothing for a resident without a mandate. Off keeps the bar above the overview.",
+                                "default": false
                             }
                         }
                     },
@@ -3648,6 +4975,12 @@
                             "nl",
                             "en"
                         ]
+                    },
+                    "defaultLocaleWins": {
+                        "title": "Default locale wins",
+                        "type": "boolean",
+                        "default": false,
+                        "description": "When true, the site opens in its first locale whatever language the visitor's browser asks for; only the site's own language switch changes it. Off: the browser's language picks among the locales."
                     },
                     "authentication": {
                         "title": "Authentication",
@@ -3705,8 +5038,18 @@
                                 "type": "object",
                                 "description": "Provider configuration when `oidc` is enabled. `issuer` (and optionally `clientId`) names the one provider this portal accepts: a login through any other provider is refused. Absent, the organisation's provider is accepted. The client secret is held in the credential broker, never here.",
                                 "properties": {
-                                    "issuer": {"title": "Issuer", "type": "string", "description": "The issuer of the only OIDC provider this portal accepts.", "example": "https://login.example.nl"},
-                                    "clientId": {"title": "Client id", "type": "string", "description": "The client id that provider must use, when pinned.", "example": "portal-client"}
+                                    "issuer": {
+                                        "title": "Issuer",
+                                        "type": "string",
+                                        "description": "The issuer of the only OIDC provider this portal accepts.",
+                                        "example": "https://login.example.nl"
+                                    },
+                                    "clientId": {
+                                        "title": "Client id",
+                                        "type": "string",
+                                        "description": "The client id that provider must use, when pinned.",
+                                        "example": "portal-client"
+                                    }
                                 },
                                 "additionalProperties": true
                             },
@@ -3761,7 +5104,7 @@
                                     "businessAudience": {
                                         "title": "Business audience",
                                         "type": "string",
-                                        "description": "The audience a business contact's first portal account gets. Empty means supplier.",
+                                        "description": "The audience a business contact's first portal account gets, and the audience of an account a clerk creates for a register object on this portal when the clerk names none. Empty means supplier.",
                                         "maxLength": 64,
                                         "example": "supplier"
                                     }
@@ -3845,6 +5188,31 @@
                                             "title": "Icon",
                                             "type": "string",
                                             "description": "The name of an icon for the card. DigiD and eHerkenning show their own mark."
+                                        },
+                                        "form": {
+                                            "title": "Form in the page",
+                                            "type": "string",
+                                            "description": "password draws the account fields (e-mail address and password) on the card for the nextcloud way in; they go to the instance's own sign-in. Empty keeps one button."
+                                        },
+                                        "userLabel": {
+                                            "title": "Label of the user field",
+                                            "type": "string",
+                                            "description": "The label of the first field, such as E-mailadres."
+                                        },
+                                        "userPlaceholder": {
+                                            "title": "Example in the user field",
+                                            "type": "string",
+                                            "description": "The example in that field, such as naam@bedrijf.nl."
+                                        },
+                                        "passwordLabel": {
+                                            "title": "Label of the password field",
+                                            "type": "string",
+                                            "description": "The label of the password field, such as Wachtwoord."
+                                        },
+                                        "lostPasswordLabel": {
+                                            "title": "Text of the reset link",
+                                            "type": "string",
+                                            "description": "The link beside the button, such as Wachtwoord vergeten?"
                                         }
                                     }
                                 }
@@ -3878,6 +5246,51 @@
                                                 "title": "Text",
                                                 "type": "string",
                                                 "description": "The text of the box."
+                                            }
+                                        }
+                                    },
+                                    "breadcrumb": {
+                                        "title": "Breadcrumb",
+                                        "type": "boolean",
+                                        "description": "false: the sign-in page stands without a breadcrumb trail. Empty keeps the trail."
+                                    },
+                                    "ground": {
+                                        "title": "Ground",
+                                        "type": "string",
+                                        "description": "primary-light lays the page on the set's light primary band, edge to edge. Empty keeps the page ground."
+                                    },
+                                    "unavailable": {
+                                        "title": "Ways in not offered here",
+                                        "type": "object",
+                                        "description": "A card with ways in the page shows but this instance does not offer, such as DigiD on a demo: a title, a text, a note and buttons that do nothing.",
+                                        "properties": {
+                                            "title": {"type": "string"},
+                                            "text": {"type": "string"},
+                                            "note": {"type": "string"},
+                                            "buttons": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "label": {"type": "string"},
+                                                        "icon": {"type": "string"}
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "blocks": {
+                                        "title": "Blocks beside the cards",
+                                        "type": "array",
+                                        "description": "Blocks in the column beside the cards, such as help with signing in: each a tone (inverse or card), a title, a text, buttons and one link.",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "tone": {"type": "string"},
+                                                "title": {"type": "string"},
+                                                "text": {"type": "string"},
+                                                "buttons": {"type": "array", "items": {"type": "object", "properties": {"label": {"type": "string"}, "href": {"type": "string"}}}},
+                                                "link": {"type": "object", "properties": {"label": {"type": "string"}, "href": {"type": "string"}}}
                                             }
                                         }
                                     },
@@ -3938,6 +5351,33 @@
                                                     }
                                                 }
                                             }
+                                        }
+                                    }
+                                }
+                            },
+                            "translations": {
+                                "title": "Sign-in text per language",
+                                "type": "object",
+                                "description": "The sign-in cards and page text in another language of the site, by language code, such as en. Each holds modeLabels and signInPage in the same shape; a part it leaves out keeps the site's own text, and a staff line without a link keeps the site's link. A page in that language reads it. Empty keeps the site's own text in every language.",
+                                "additionalProperties": {
+                                    "type": "object",
+                                    "properties": {
+                                        "modeLabels": {
+                                            "title": "Sign-in cards in this language",
+                                            "type": "object",
+                                            "description": "The cards of modeLabels in this language, by mode."
+                                        },
+                                        "signInPage": {
+                                            "title": "Sign-in page in this language",
+                                            "type": "object",
+                                            "description": "The text of signInPage in this language."
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "en": {
+                                        "signInPage": {
+                                            "title": "Log in to Mijn Zuiddrecht"
                                         }
                                     }
                                 }
@@ -4912,6 +6352,28 @@
                         "description": "Whether signed-in residents of this portal get the page with their own contacts and can invite people. Off by default.",
                         "default": false
                     },
+                    "hiddenActions": {
+                        "title": "Hidden actions",
+                        "type": "array",
+                        "widget": "json",
+                        "description": "Actions of the installed apps this portal does not offer, as app:actionId, such as dossiq:startParkeervergunningBewoners. The apps offer their actions to every portal; a portal of another kind of organisation leaves out what it does not do. Empty offers every action. Hiding an action here is not access control.",
+                        "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_-]+:\\S+$"
+                        },
+                        "default": [],
+                        "example": [
+                            "dossiq:startParkeervergunningBewoners"
+                        ]
+                    },
+                    "caseRefreshSeconds": {
+                        "title": "Case page refresh",
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "How often, in seconds, an open case page reads the case again, so a status the handler sets shows without a reload. 0 (the default) reads it once. The page skips a read while the tab is hidden or the resident is typing or confirming something.",
+                        "default": 0,
+                        "example": 15
+                    },
                     "searchInsideDocuments": {
                         "title": "Search inside documents",
                         "type": "boolean",
@@ -4959,6 +6421,14 @@
                                         "type": "boolean",
                                         "title": "Hidden",
                                         "description": "Whether the page is left out of the navigation."
+                                    },
+                                    "blocks": {
+                                        "type": "array",
+                                        "title": "Blocks",
+                                        "description": "Blocks that replace the page's own blocks on this portal only, in the same shape an app declares them. Blocks that do not resolve against the app's collections and actions drop; when none is left the page keeps its own.",
+                                        "items": {
+                                            "type": "object"
+                                        }
                                     }
                                 }
                             }
@@ -5174,7 +6644,10 @@
                 "title": "Menu",
                 "authorization": {
                     "read": [
-                        "public"
+                        {
+                            "group": "public",
+                            "crossOrganisation": true
+                        }
                     ],
                     "export": [
                         "public"
@@ -5340,12 +6813,18 @@
             "page": {
                 "slug": "page",
                 "icon": "FileDocument",
-                "version": "0.8.0",
+                "version": "0.9.0",
                 "title": "Page",
+                "configuration": {
+                    "objectNameField": "title",
+                    "objectDescriptionField": "summary",
+                    "objectSummaryField": "body.markdown"
+                },
                 "authorization": {
                     "read": [
                         {
                             "group": "public",
+                            "crossOrganisation": true,
                             "match": {
                                 "status": "published"
                             }
@@ -5484,6 +6963,45 @@
                                     "width": 340,
                                     "gap": 56
                                 }
+                            },
+                            "bands": {
+                                "title": "Rows on a band",
+                                "type": "array",
+                                "description": "For a grid body: rows painted edge to edge on a tone of the theme, such as the light band behind a start page's welcome and sign-in card. `from` is the first row, `to` the row after the last; `primary-light` paints the set's primary-light tint. A band without a range or with another tone paints nothing.",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "from": {
+                                            "title": "First row",
+                                            "type": "integer",
+                                            "minimum": 0
+                                        },
+                                        "to": {
+                                            "title": "Row after the last",
+                                            "type": "integer",
+                                            "minimum": 1
+                                        },
+                                        "tone": {
+                                            "title": "Tone",
+                                            "type": "string",
+                                            "enum": [
+                                                "primary-light"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "from",
+                                        "to",
+                                        "tone"
+                                    ]
+                                },
+                                "example": [
+                                    {
+                                        "from": 0,
+                                        "to": 4,
+                                        "tone": "primary-light"
+                                    }
+                                ]
                             },
                             "markdown": {
                                 "title": "Markdown",
@@ -5625,6 +7143,45 @@
                                     "gap": 56
                                 }
                             },
+                            "bands": {
+                                "title": "Rows on a band",
+                                "type": "array",
+                                "description": "For a grid body: rows painted edge to edge on a tone of the theme, such as the light band behind a start page's welcome and sign-in card. `from` is the first row, `to` the row after the last; `primary-light` paints the set's primary-light tint. A band without a range or with another tone paints nothing.",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "from": {
+                                            "title": "First row",
+                                            "type": "integer",
+                                            "minimum": 0
+                                        },
+                                        "to": {
+                                            "title": "Row after the last",
+                                            "type": "integer",
+                                            "minimum": 1
+                                        },
+                                        "tone": {
+                                            "title": "Tone",
+                                            "type": "string",
+                                            "enum": [
+                                                "primary-light"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "from",
+                                        "to",
+                                        "tone"
+                                    ]
+                                },
+                                "example": [
+                                    {
+                                        "from": 0,
+                                        "to": 4,
+                                        "tone": "primary-light"
+                                    }
+                                ]
+                            },
                             "markdown": {
                                 "title": "Markdown",
                                 "type": "string",
@@ -5743,7 +7300,10 @@
                 "title": "Glossary Term",
                 "authorization": {
                     "read": [
-                        "public"
+                        {
+                            "group": "public",
+                            "crossOrganisation": true
+                        }
                     ],
                     "export": [
                         "public"
@@ -8962,7 +10522,7 @@
                     ]
                 },
                 "icon": "FormSelect",
-                "version": "0.9.0",
+                "version": "0.10.0",
                 "title": "Portal Form Binding",
                 "description": "What a portal form page is bound to (portal-intake-form-as-an-object REQ-PIFO-001): a case type tuple, an audience, an optional form name, and the intake settings. The page keeps no field list of its own; the fields, their order and their presets come from the published form at render time, so a form edited in buildiq reaches the portal with no portal change.",
                 "type": "object",
@@ -9149,6 +10709,17 @@
                                 },
                                 "description": "A form field that writes into a property with another name."
                             },
+                            "fromAccount": {
+                                "type": "object",
+                                "title": "Values from the account",
+                                "additionalProperties": {
+                                    "type": "string"
+                                },
+                                "example": {
+                                    "kvkNummer": "claims.portaliq.kvkNumber"
+                                },
+                                "description": "Values the server stamps from the signed-in account at submit: a destination property per dotted path in the account (for instance claims.portaliq.kvkNumber). Written as fixed values, so the visitor cannot change them; nothing is stamped for an anonymous visitor or a path the account does not hold."
+                            },
                             "fixed": {
                                 "type": "object",
                                 "title": "Fixed values",
@@ -9235,6 +10806,13 @@
                         "description": "The start form's address, when the intake is external.",
                         "example": "https://formulieren.gemeente-x.nl/verhuizing"
                     },
+                    "progress": {
+                        "title": "Progress",
+                        "type": "string",
+                        "enum": ["steps", "tasks"],
+                        "description": "How a form in parts shows its progress: 'steps' (default) the progress list above the form, 'tasks' a task list beside it with each part's state as a tag (Klaar, Bezig, Nog doen).",
+                        "example": "tasks"
+                    },
                     "addressLookup": {
                         "title": "Address lookup",
                         "type": "boolean",
@@ -9258,6 +10836,21 @@
                         "type": "string",
                         "description": "What the citizen is told after submitting. The form's words, not the portal's.",
                         "example": "Bedankt. U hoort binnen vijf werkdagen van ons."
+                    },
+                    "translations": {
+                        "title": "Translations",
+                        "type": "object",
+                        "description": "The form's words in other languages, by language code: formName, confirmationText, intro, fields by name (label, description, placeholder, optionLabels, optionDescriptions) and steps by id (title, description, note). A page in that language shows them; absent words stay as written.",
+                        "example": {
+                            "en": {
+                                "formName": "Request a quote",
+                                "fields": {
+                                    "soort": {
+                                        "label": "Type of quote"
+                                    }
+                                }
+                            }
+                        }
                     },
                     "intro": {
                         "title": "Introduction page",
@@ -11360,7 +12953,7 @@
             "messageThread": {
                 "slug": "messageThread",
                 "icon": "MessageText",
-                "version": "0.2.0",
+                "version": "0.3.0",
                 "title": "Message thread",
                 "authorization": {
                     "read": [
@@ -11439,6 +13032,12 @@
                         "title": "Role",
                         "type": "string",
                         "description": "The role of that staff member in words, such as Mentor."
+                    },
+                    "recordUrl": {
+                        "title": "Record link",
+                        "type": "string",
+                        "maxLength": 300,
+                        "description": "Where a staff member opens the record this conversation is about, a path of this instance copied from the collection's recordLink when the thread is started."
                     }
                 }
             },

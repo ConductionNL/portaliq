@@ -6,7 +6,7 @@
 /**
  * A page's five regions, and what fills each one.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-regions-must-resolve-page-first-then-portal-then-default-req-ptb-009
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-regions-must-resolve-page-first-then-portal-then-default-req-ptb-009
  */
 
 /**
@@ -40,7 +40,7 @@ const MAIN_SLOTS = [undefined, null, '', 'body']
  * @param {string} slot The widget's slot.
  * @return {string|null} The region.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-widgets-slot-must-select-one-of-five-regions-req-ptb-008
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-widgets-slot-must-select-one-of-five-regions-req-ptb-008
  */
 export function regionOf(slot) {
 	if (MAIN_SLOTS.includes(slot)) {
@@ -60,7 +60,7 @@ export function regionOf(slot) {
  * @param {object} body The page body.
  * @return {object} Region name to widgets, keys meaningful.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-regions-must-resolve-page-first-then-portal-then-default-req-ptb-009
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-regions-must-resolve-page-first-then-portal-then-default-req-ptb-009
  */
 export function pageRegionsOf(body) {
 	if (!body) {
@@ -135,7 +135,7 @@ function addClearedRegions(page, cleared) {
  * @param {object} portalRegions The portal's regions, keys meaningful.
  * @return {object} Every region, keyed, in render order.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-regions-must-resolve-page-first-then-portal-then-default-req-ptb-009
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-regions-must-resolve-page-first-then-portal-then-default-req-ptb-009
  */
 export function resolveRegions(pageRegions, portalRegions) {
 	const page = pageRegions || {}

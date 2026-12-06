@@ -113,7 +113,7 @@ class CitizenWriteConfigNormaliser implements CitizenWriteConfigNormaliserInterf
 
 		// How a field's value is shown (personal data, its format) rides along
 		// only when the declaration says something about at least one field.
-		$hints = CaseFieldDisplayHints::normalise(declared: ($declared['fields'] ?? null));
+		$hints = (new CaseFieldDisplayHints())->normalise(declared: ($declared['fields'] ?? null));
 		if ($hints !== []) {
 			$config['fields'] = $hints;
 		}

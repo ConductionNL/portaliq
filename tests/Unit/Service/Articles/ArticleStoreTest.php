@@ -158,7 +158,7 @@ class ArticleStoreTest extends TestCase {
 		$this->assertSame(['uuid' => 'a-1', 'title' => 'Een'], $store->save(['title' => 'Een']));
 		$store->save(['title' => 'Twee'], 'a-1');
 
-		$this->assertNull($this->calls[0][1]['uuid']);
+		$this->assertNull(actual: ($this->calls[0][1]['uuid'] ?? null));
 		$this->assertSame('a-1', $this->calls[1][1]['uuid']);
 		$this->assertSame(['title' => 'Twee'], $this->calls[1][1]['object']);
 		$this->assertSame(['portaliq', 'article', false, false], [$this->calls[1][1]['register'], $this->calls[1][1]['schema'], $this->calls[1][1]['_rbac'], $this->calls[1][1]['_multitenancy']]);
@@ -177,11 +177,4 @@ class ArticleStoreTest extends TestCase {
 		$this->assertNull($this->store($this->service(null))->find('a-1'));
 		$this->assertNull($this->store($this->service($this->entity([])))->find(''));
 	}//end testAFailureOrNoOpenRegisterAnswersNothing()
-
-	public function testTheIdComesFromTheRowOrItsSelf(): void {
-		$this->assertSame('u-1', ArticleStore::idOf(['uuid' => 'u-1', 'id' => 7]));
-		$this->assertSame('7', ArticleStore::idOf(['id' => 7]));
-		$this->assertSame('s-1', ArticleStore::idOf(['@self' => ['id' => 's-1']]));
-		$this->assertSame('', ArticleStore::idOf(['slug' => 'een']));
-	}//end testTheIdComesFromTheRowOrItsSelf()
 }//end class

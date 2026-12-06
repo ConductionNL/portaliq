@@ -105,6 +105,31 @@ class CollectionSchemaLabelsTest extends TestCase {
 	}//end testTheAppsLabelWins()
 
 	/**
+	 * An empty label from the app is a choice: the field keeps no label and
+	 * does not get the schema's title (board ThemeOverview's address).
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyLabelFromTheAppStaysEmpty(): void {
+		$out = $this->normalised(
+			collection: [
+				'id'           => 'studentGrades',
+				'schema'       => 'grade-entry',
+				'fields'       => ['courseName', 'value'],
+				'fieldConfigs' => ['courseName' => ['label' => '']],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				'courseName' => ['label' => ''],
+				'value'      => ['label' => 'Cijfer'],
+			],
+			actual: $out[0]['fieldConfigs']
+		);
+	}//end testAnEmptyLabelFromTheAppStaysEmpty()
+
+	/**
 	 * Without a reader, or for a schema that cannot be read, nothing changes.
 	 *
 	 * @return void

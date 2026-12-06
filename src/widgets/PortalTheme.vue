@@ -10,7 +10,7 @@
   nothing measured reads "Not checked", never as a pass. Saves through
   PortalThemeController, which is admin-only.
 
-  @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+  @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 -->
 <template>
 	<div class="portal-theme" data-testid="portal-theme">
@@ -182,7 +182,7 @@ export default {
 	computed: {},
 
 	/**
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	created() {
 		this.api = createPortalThemeChoice({
@@ -200,7 +200,7 @@ export default {
 		/**
 		 * @param {object} verdict The set's verdict.
 		 * @return {string}
-		 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+		 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 		 */
 		verdictText(verdict) {
 			const state = verdictState(verdict)
@@ -218,7 +218,7 @@ export default {
 		 *
 		 * @param {object} finding `{surface, token, ratio, threshold}`.
 		 * @return {string}
-		 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+		 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 		 */
 		findingText(finding) {
 			const surface =
@@ -240,7 +240,7 @@ export default {
 		/**
 		 * Read the sets and the current choice.
 		 *
-		 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+		 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 		 */
 		async load() {
 			const result = await this.api.load(this.slug)
@@ -253,7 +253,7 @@ export default {
 
 		/**
 		 * @param {string} id The set id.
-		 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+		 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 		 */
 		choose(id) {
 			this.chosen = id
@@ -265,7 +265,7 @@ export default {
 		 * Save the chosen set.
 		 *
 		 * @param {boolean} acceptFindings Whether the administrator confirmed failing contrast.
-		 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+		 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 		 */
 		async save(acceptFindings) {
 			this.saving = true

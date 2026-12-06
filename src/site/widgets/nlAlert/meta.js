@@ -20,11 +20,11 @@ export const metaOf = {
 		{
 			name: 'kind',
 			kind: 'string',
-			label: 'Soort: info, ok, warning, error of plain',
+			label: 'Soort: info, ok, warning, error, plain of notice',
 		},
 		{ name: 'heading', kind: 'string', label: 'Kop' },
 		{ name: 'text', kind: 'text', label: 'Tekst (**vet** mag)' },
-		{ name: 'action', kind: 'json', label: 'Knop: {label, href}' },
+		{ name: 'action', kind: 'json', label: 'Knop: {label, href, look}; look "link" is een tekstlink' },
 	],
 	defaultSize: { gridWidth: 12, gridHeight: 2 },
 	scope: 'public',

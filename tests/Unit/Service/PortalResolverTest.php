@@ -750,6 +750,25 @@ class PortalResolverTest extends TestCase {
 
 
 	/**
+	 * With defaultLocaleWins the first locale beats the browser; a choice on the site still wins.
+	 *
+	 * @return void
+	 */
+	public function testTheDefaultLocaleWinsOverTheBrowserNotOverAChoice(): void {
+		$portal = ['locales' => ['nl', 'en'], 'defaultLocaleWins' => true];
+		$this->assertSame(expected: 'nl', actual: $this->resolver->localeFor(portal: $portal, locale: 'en-US'));
+		$this->assertSame(expected: 'en', actual: $this->resolver->chosenLocaleFor(portal: $portal, locale: 'en'));
+		$this->assertSame(expected: 'nl', actual: $this->resolver->chosenLocaleFor(portal: $portal, locale: 'de'));
+		$this->assertSame(
+			expected: 'en-US',
+			actual: $this->resolver->localeFor(portal: ['locales' => ['nl', 'en'], 'defaultLocaleWins' => 'yes'], locale: 'en-US'),
+			message: 'only a real true switches the browser off'
+		);
+
+	}//end testTheDefaultLocaleWinsOverTheBrowserNotOverAChoice()
+
+
+	/**
 	 * A verified host is served on its own domain entry, settings included.
 	 *
 	 * The POSITIVE half of the serving-domain rule: without it every refusal
@@ -757,7 +776,7 @@ class PortalResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
 	 */
 	public function testAVerifiedHostIsServedOnItsOwnDomainEntry(): void {
 		$domain = $this->resolverReturning($this->rootSites())->servingDomain($this->requestOn('Own.Venray.example:8443'));
@@ -775,7 +794,7 @@ class PortalResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-host-that-resolves-no-portal-must-get-no-site-req-srh-003
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-host-that-resolves-no-portal-must-get-no-site-req-srh-003
 	 */
 	public function testAnUnknownOrUnverifiedHostHasNoServingDomain(): void {
 		$resolver = $this->resolverReturning($this->rootSites());
@@ -795,7 +814,7 @@ class PortalResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-host-that-resolves-no-portal-must-get-no-site-req-srh-003
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-host-that-resolves-no-portal-must-get-no-site-req-srh-003
 	 */
 	public function testANamedPortalOnAnotherPortalsHostGetsNoDomain(): void {
 		$resolver = $this->resolverReturning($this->rootSites());
@@ -813,7 +832,7 @@ class PortalResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-host-that-resolves-no-portal-must-get-no-site-req-srh-003
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-host-that-resolves-no-portal-must-get-no-site-req-srh-003
 	 */
 	public function testAForgedHostHeaderSelectsNoDomainAndNoPortal(): void {
 		$request = $this->createMock(IRequest::class);

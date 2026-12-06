@@ -48,7 +48,7 @@ use RuntimeException;
  * production it ends the process. What the send receives is the whole chain:
  * request shape, host, verified domain, landing page, address.
  *
- * @spec openspec/changes/portal-host-root-redirect/specs/portal-settings/spec.md#requirement-any-other-host-must-keep-nextclouds-own-root-req-hrr-002
+ * @spec openspec/changes/archive/2026-12-02-portal-host-root-redirect/specs/portal-settings/spec.md#requirement-any-other-host-must-keep-nextclouds-own-root-req-hrr-002
  */
 class HostRootRedirectBootTest extends TestCase {
 
@@ -67,7 +67,7 @@ class HostRootRedirectBootTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-host-root-redirect/specs/portal-settings/spec.md#requirement-the-bare-address-of-a-portal-host-must-lead-to-its-site-req-hrr-001
+	 * @spec openspec/changes/archive/2026-12-02-portal-host-root-redirect/specs/portal-settings/spec.md#requirement-the-bare-address-of-a-portal-host-must-lead-to-its-site-req-hrr-001
 	 */
 	public function testTheBareAddressOfAPortalHostLeadsToTheSite(): void {
 		$this->boot(host: 'www.gemeente.example');
@@ -93,7 +93,7 @@ class HostRootRedirectBootTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-host-root-redirect/specs/portal-settings/spec.md#requirement-the-bare-address-of-a-portal-host-must-lead-to-its-site-req-hrr-001
+	 * @spec openspec/changes/archive/2026-12-02-portal-host-root-redirect/specs/portal-settings/spec.md#requirement-the-bare-address-of-a-portal-host-must-lead-to-its-site-req-hrr-001
 	 */
 	public function testADomainWithALandingPageLeadsThere(): void {
 		$this->boot(host: 'mijn.gemeente.example');
@@ -117,7 +117,7 @@ class HostRootRedirectBootTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-host-root-redirect/specs/portal-settings/spec.md#requirement-any-other-host-must-keep-nextclouds-own-root-req-hrr-002
+	 * @spec openspec/changes/archive/2026-12-02-portal-host-root-redirect/specs/portal-settings/spec.md#requirement-any-other-host-must-keep-nextclouds-own-root-req-hrr-002
 	 */
 	public function testAnyOtherHostKeepsNextcloudsOwnRoot(): void {
 		foreach (['nobody.example', 'claimed.example', 'cloud.example', ''] as $host) {
@@ -134,7 +134,7 @@ class HostRootRedirectBootTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-host-root-redirect/specs/portal-settings/spec.md#requirement-any-other-host-must-keep-nextclouds-own-root-req-hrr-002
+	 * @spec openspec/changes/archive/2026-12-02-portal-host-root-redirect/specs/portal-settings/spec.md#requirement-any-other-host-must-keep-nextclouds-own-root-req-hrr-002
 	 */
 	public function testAForgedHostHeaderGetsNoRedirect(): void {
 		$this->boot(host: 'cloud.example', forgedHost: 'www.gemeente.example');
@@ -150,7 +150,7 @@ class HostRootRedirectBootTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-host-root-redirect/specs/portal-settings/spec.md#requirement-an-employee-must-still-reach-the-sign-in-of-nextcloud-on-a-portal-host-req-hrr-003
+	 * @spec openspec/changes/archive/2026-12-02-portal-host-root-redirect/specs/portal-settings/spec.md#requirement-an-employee-must-still-reach-the-sign-in-of-nextcloud-on-a-portal-host-req-hrr-003
 	 */
 	public function testOnlyTheBareAddressIsRedirected(): void {
 		$this->boot(host: 'www.gemeente.example', path: '/login');
@@ -174,7 +174,7 @@ class HostRootRedirectBootTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-host-root-redirect/specs/portal-settings/spec.md#requirement-any-other-host-must-keep-nextclouds-own-root-req-hrr-002
+	 * @spec openspec/changes/archive/2026-12-02-portal-host-root-redirect/specs/portal-settings/spec.md#requirement-any-other-host-must-keep-nextclouds-own-root-req-hrr-002
 	 */
 	public function testAPortalReadThatFailsGetsNoRedirect(): void {
 		$this->boot(host: 'www.gemeente.example', readFails: true);

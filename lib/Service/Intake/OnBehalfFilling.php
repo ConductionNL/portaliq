@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\IUserManager;
 /**
  * The desk employee, the applicant they fill in for, and the register lookup.
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
  */
 class OnBehalfFilling implements OnBehalfFillingInterface {
 
@@ -93,7 +93,7 @@ class OnBehalfFilling implements OnBehalfFillingInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	public function offered(array $binding): bool {
 		return ($binding['staffMayFill'] ?? false) === true;
@@ -106,7 +106,7 @@ class OnBehalfFilling implements OnBehalfFillingInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	public function deskGroup(array $site): string {
 		$group = ($site['authentication']['deskGroup'] ?? '');
@@ -129,7 +129,7 @@ class OnBehalfFilling implements OnBehalfFillingInterface {
 	 *
 	 * @return array{uid: string, displayName: string}|null
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	public function employee(array $site, array $binding, string $uid): ?array {
 		$group = $this->deskGroup(site: $site);
@@ -159,7 +159,7 @@ class OnBehalfFilling implements OnBehalfFillingInterface {
 	 *
 	 * @return array{kind: string, value: string}|null
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	public function applicant(mixed $raw): ?array {
 		if (is_array($raw) === false || is_string($raw['kind'] ?? null) === false || is_string($raw['value'] ?? null) === false) {
@@ -195,7 +195,7 @@ class OnBehalfFilling implements OnBehalfFillingInterface {
 	 *
 	 * @return array{available: bool, prefill: array<string, string>, reason: string}
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	public function lookUp(array $site, array $employee, array $applicant, array $fields): array {
 		if ($applicant['kind'] === 'named') {
@@ -218,15 +218,7 @@ class OnBehalfFilling implements OnBehalfFillingInterface {
 			detail: ['employee' => $employee['uid'], 'kind' => $applicant['kind'], 'value' => $applicant['value']]
 		);
 
-		if ($applicant['kind'] === 'bsn') {
-			$answer = $this->details->forBsn(bsn: $applicant['value']);
-			$record = (array)($answer['person'] ?? []);
-			$map    = self::PERSON_FIELDS;
-		} else {
-			$answer = $this->details->forKvkNumber(kvkNumber: $applicant['value']);
-			$record = (array)($answer['company'] ?? []);
-			$map    = self::COMPANY_FIELDS;
-		}
+		[$answer, $record, $map] = $this->source(applicant: $applicant);
 
 		if (($answer['available'] ?? false) !== true) {
 			return ['available' => false, 'prefill' => [], 'reason' => (string)($answer['reason'] ?? 'source_unavailable')];
@@ -244,7 +236,7 @@ class OnBehalfFilling implements OnBehalfFillingInterface {
 	 *
 	 * @return array{filledBy: array{uid: string, displayName: string}, applicant: array{kind: string, value: string}}
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	public function serverValues(array $employee, array $applicant): array {
 		return [
@@ -267,6 +259,26 @@ class OnBehalfFilling implements OnBehalfFillingInterface {
 
 		return $value;
 	}//end name()
+
+	/**
+	 * Ask the register that holds the applicant: the person register for a
+	 * BSN, the company register otherwise. Only that one register is asked.
+	 *
+	 * @param array{kind: string, value: string} $applicant The applicant named by the employee.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>, 2: array<string, string>} The answer, its record and the field map.
+	 *
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 */
+	private function source(array $applicant): array {
+		if ($applicant['kind'] === 'bsn') {
+			$answer = $this->details->forBsn(bsn: $applicant['value']);
+			return [$answer, (array)($answer['person'] ?? []), self::PERSON_FIELDS];
+		}
+
+		$answer = $this->details->forKvkNumber(kvkNumber: $applicant['value']);
+		return [$answer, (array)($answer['company'] ?? []), self::COMPANY_FIELDS];
+	}//end source()
 
 	/**
 	 * The prefill of the form's fields that the map names, from the record.

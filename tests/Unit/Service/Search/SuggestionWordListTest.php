@@ -173,11 +173,4 @@ class SuggestionWordListTest extends TestCase {
 
 		$this->assertSame([], $list->load(portal: 'zuiddrecht'));
 	}
-
-	public function testWordsAreLowerCaseLettersOfThreeOrMore(): void {
-		$this->assertSame(
-			['café', 'één', 'wet', 'open', 'overheid'],
-			SuggestionWordList::wordsOf(text: 'Café één, de Wet open-overheid 2026 a')
-		);
-	}
 }

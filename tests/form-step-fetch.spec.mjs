@@ -8,7 +8,7 @@
 // and the draft, and offers a retry (data-lookups-and-checks-in-forms
 // REQ-DIF-005, situation 4).
 //
-// @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+// @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
 //
 // Usage:
 //   node --test tests/form-step-fetch.spec.mjs

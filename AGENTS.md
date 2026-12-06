@@ -97,7 +97,11 @@ organisation-wide record and a README on when to write one.
   `src/manifest.json`; add a page there and run `npm run check:manifest`.
 - **Data lives in OpenRegister.** The register and its schemas ship as JSON in
   `lib/Settings/portaliq_register.json`, validated by `npm run check:register`.
-- **Every user-visible string is translated** with `t('portaliq', ...)`.
+- **Every user-visible string is translated** with `t('portaliq', ...)`. Edit the catalogues
+  in `l10n/source/<lang>.json` only, then run `npm run l10n:build`: it generates
+  `l10n/<lang>.js` (browser) and `l10n/<lang>.json` (only the strings PHP translates;
+  Nextcloud decodes that file whole per request). A PHP `t()` whose keys sit in a JSON file
+  names that file under `json` in `scripts/backend-l10n-dynamic-sites.json`.
 
 ## Commits
 

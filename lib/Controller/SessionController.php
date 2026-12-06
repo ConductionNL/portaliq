@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T02
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
  * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T1
  * @spec openspec/changes/archive/2026-07-24-portal-session-hardening-v2/tasks.md#T03
  * @spec openspec/changes/archive/2026-07-24-portal-session-hardening-v2/tasks.md#T05
@@ -72,7 +72,7 @@ use OCA\Portaliq\Kernel\Contracts\SiteReturnAddressInterface;
 /**
  * Public auth-edge endpoints for the portal SPA.
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T02
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
  * @spec openspec/changes/archive/2026-07-24-portal-oidc-broker-login/tasks.md#T06
  * @spec openspec/changes/archive/2026-07-24-portal-oidc-broker-login/tasks.md#T07
  *
@@ -307,7 +307,7 @@ class SessionController extends Controller {
 	 *                      when no credential was offered, or 401 when one was
 	 *                      offered and rejected.
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
 	 * @spec openspec/changes/archive/2026-07-24-portal-session-hardening-v2/tasks.md#T05
 	 * @spec openspec/changes/archive/2026-09-30-signin-eherkenning-branch/tasks.md#T02
 	 * @spec openspec/changes/archive/2026-09-30-signin-session-idle-warning-and-sso/tasks.md#T02
@@ -358,6 +358,8 @@ class SessionController extends Controller {
 				'contactPrompt' => $this->contactAddressValues->needsContactPrompt(account: $account),
 				// Change the-account-names-the-audience-and-the-company: the company the person acts for.
 				'organisationName' => $this->organisationNameOf(account: $account),
+				// Change greeting-line-names-the-account: what the company's claims say, for a line the portal words.
+				'organisationFacts' => $this->organisationFactsOf(account: $account),
 			] + $this->session->sessionTimes(subject: $subject)
 		);
 	}//end index()
@@ -405,24 +407,72 @@ class SessionController extends Controller {
 	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-session-names-the-company-the-person-acts-for
 	 */
 	private function organisationNameOf(?array $account): string {
+		$name = (string)($this->organisationClaimsOf(account: $account)['organisationName'] ?? '');
+
+		return mb_substr(trim($name), 0, 200);
+	}//end organisationNameOf()
+
+	/**
+	 * The claims of the app that names the company the person acts for: the
+	 * first claim namespace with a non-empty `organisationName`, or [].
+	 *
+	 * @param array<string, mixed>|null $account The person's portal account, or null.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-session-names-the-company-the-person-acts-for
+	 */
+	private function organisationClaimsOf(?array $account): array {
 		$claims = ($account['claims'] ?? null);
 		if (is_array($claims) === false) {
-			return '';
+			return [];
 		}
 
 		foreach ($claims as $appClaims) {
-			$name = '';
-			if (is_array($appClaims) === true && is_string($appClaims['organisationName'] ?? null) === true) {
-				$name = trim($appClaims['organisationName']);
-			}
-
-			if ($name !== '') {
-				return mb_substr($name, 0, 200);
+			if (is_array($appClaims) === true
+				&& is_string($appClaims['organisationName'] ?? null) === true
+				&& trim($appClaims['organisationName']) !== ''
+			) {
+				return $appClaims;
 			}
 		}
 
-		return '';
-	}//end organisationNameOf()
+		return [];
+	}//end organisationClaimsOf()
+
+	/**
+	 * What the company's claims say, by claim name: every text or number
+	 * claim of the namespace that names the company, trimmed and at most 200
+	 * characters, an empty one left out. A portal words a line from them
+	 * (`greetingLine`, "ingelogd voor {organisationName}, KVK-nummer
+	 * {kvkNumber}"). They are the signed-in person's own account claims;
+	 * nothing of another account is served.
+	 *
+	 * @param array<string, mixed>|null $account The person's portal account, or null.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-session-serves-the-companys-claims-req-pis-gl-001
+	 */
+	private function organisationFactsOf(?array $account): array {
+		$facts = [];
+		foreach ($this->organisationClaimsOf(account: $account) as $name => $value) {
+			if (is_string($name) === false || preg_match('/^[A-Za-z][A-Za-z0-9_]{0,63}$/', $name) !== 1) {
+				continue;
+			}
+
+			if (is_string($value) === false && is_int($value) === false) {
+				continue;
+			}
+
+			$text = trim((string)$value);
+			if ($text !== '') {
+				$facts[$name] = mb_substr($text, 0, 200);
+			}
+		}
+
+		return $facts;
+	}//end organisationFactsOf()
 
 	/**
 	 * Mint a dev session (no real IdP). Gated — 404 unless dev-login is enabled.
@@ -439,7 +489,7 @@ class SessionController extends Controller {
 	 * whenever the response is marked `throttle()`d below (the gate-closed
 	 * 404 path).
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
 	 * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T1
 	 * @spec openspec/changes/archive/2026-07-24-portal-session-hardening-v2/tasks.md#T05
 	 */
@@ -624,7 +674,7 @@ class SessionController extends Controller {
 			return null;
 		}
 
-		$endpoints = $this->oidc->discover(issuer: (string)$config['issuer']);
+		$endpoints = $this->oidc->discover(issuer: (string)$config['issuer'], discoveryUrl: (string)($config['discoveryUrl'] ?? ''));
 		if ($endpoints === null) {
 			return null;
 		}
@@ -1281,7 +1331,7 @@ class SessionController extends Controller {
 	 *
 	 * @return JSONResponse 200.
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
 	 * @spec openspec/changes/archive/2026-10-09-portal-auth-edge-session-hardening/tasks.md#3.1
 	 * @spec openspec/changes/archive/2026-07-24-portal-session-hardening-v2/tasks.md#T05
 	 * @spec openspec/changes/archive/2026-09-30-signin-session-idle-warning-and-sso/tasks.md#T10
@@ -1325,7 +1375,8 @@ class SessionController extends Controller {
 			return '';
 		}
 
-		$endSession = (string)($this->oidc->discover(issuer: (string)$config['issuer'])['end_session_endpoint'] ?? '');
+		$discovered = $this->oidc->discover(issuer: (string)$config['issuer'], discoveryUrl: (string)($config['discoveryUrl'] ?? ''));
+		$endSession = (string)($discovered['end_session_endpoint'] ?? '');
 		if ($endSession === '') {
 			return '';
 		}

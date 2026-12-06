@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use PHPUnit\Framework\TestCase;
  * The code lives 15 minutes and 5 tries, a new one waits 60 seconds, an
  * address and a client are throttled, and a proof fits one address on one form.
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
  */
 class PortalEmailVerificationTest extends TestCase {
 
@@ -81,7 +81,7 @@ class PortalEmailVerificationTest extends TestCase {
 		$random = $this->createMock(ISecureRandom::class);
 		$random->method('generate')->willReturnCallback(fn (): string => $this->nextCode);
 		$crypto = $this->createMock(ICrypto::class);
-		$crypto->method('calculateHMAC')->willReturnCallback(static fn (string $text): string => hash('sha256', 'secret'.$text));
+		$crypto->method('calculateHMAC')->willReturnCallback(static fn (string $text): string => hash('sha256', 'secret'.$text, true));
 		$mailer = $this->createMock(FormEmailCodeMailer::class);
 		$mailer->method('send')->willReturnCallback(function (string $email, string $code): bool {
 			$this->mails[] = ['email' => $email, 'code' => $code];
@@ -107,6 +107,9 @@ class PortalEmailVerificationTest extends TestCase {
 
 		$result = $service->check(portal: 'zuid', route: 'a', email: 'sanne@example.nl', code: ' 123456 ', now: 1100);
 		$this->assertTrue($result['ok']);
+		// The proof is answered as JSON, so it holds no raw bytes.
+		$this->assertMatchesRegularExpression('/^\d+\.[0-9a-f]+$/', $result['proof']);
+		$this->assertIsString(json_encode($result, JSON_THROW_ON_ERROR));
 		$this->assertTrue($service->isVerified(portal: 'zuid', route: 'a', email: 'Sanne@example.nl', proof: $result['proof'], now: 1200));
 		$this->assertFalse($service->check(portal: 'zuid', route: 'a', email: 'sanne@example.nl', code: '123456', now: 1101)['ok'], 'a code works once');
 	}//end testARightCodeAnswersAProofAndTheCodeIsKeptOnlyAsAHash()

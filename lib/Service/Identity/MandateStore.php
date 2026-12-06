@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md
+ * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use OCA\Portaliq\Service\PortalObjectWriter;
 /**
  * The mandate and invitation rows of one organisation.
  *
- * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md
+ * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md
  */
 class MandateStore {
 	/**
@@ -73,7 +73,7 @@ class MandateStore {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md
 	 */
 	public function rows(string $schema, string $organisation): array {
 		if ($organisation === '') {
@@ -102,7 +102,7 @@ class MandateStore {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md
 	 */
 	public function idOf(array $row): string {
 		$self = (array)($row['@self'] ?? []);
@@ -121,7 +121,7 @@ class MandateStore {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md
 	 */
 	public function mandate(string $id, string $organisation): ?array {
 		if ($id === '') {
@@ -142,7 +142,7 @@ class MandateStore {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md
 	 */
 	public function invitationByToken(string $token): ?array {
 		if ($token === '') {
@@ -175,7 +175,7 @@ class MandateStore {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md
 	 */
 	private function isInvitationFor(mixed $row, string $hash): bool {
 		return is_array($row) === true && hash_equals((string)($row['tokenHash'] ?? ''), $hash) === true && isset($row['mandate']) === true;
@@ -188,7 +188,7 @@ class MandateStore {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md
 	 */
 	public function update(string $schema, array $row, array $data): void {
 		$organisation = (string)($row['organisation'] ?? '');

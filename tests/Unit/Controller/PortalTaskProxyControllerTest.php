@@ -85,6 +85,7 @@ use OCA\Portaliq\Service\WriteRefusal;
  * @uses   \OCA\Portaliq\Contribution\ThemeChoice
  * @uses   \OCA\Portaliq\Contribution\ThemeTagRun
  * @uses   \OCA\Portaliq\Controller\TaskCompletionRun
+ * @uses   \OCA\Portaliq\Contribution\CreateBody
  *
  * @spec openspec/changes/portal-task-delivery/specs/portal-task-delivery/spec.md#requirement-the-task-proxy-is-the-only-path-and-the-assertion-never-reaches-the-browser
  * @spec openspec/changes/portal-task-delivery/specs/portal-task-delivery/spec.md#requirement-mijn-taken-lists-details-and-completes-the-partys-open-tasks

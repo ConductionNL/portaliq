@@ -1,0 +1,339 @@
+<?php
+
+/**
+ * Tests for PortalBlockLayout: a portal's layout of contributed blocks.
+ *
+ * @category Test
+ * @package  OCA\Portaliq\Tests\Unit\Service\Cms
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Portaliq\Tests\Unit\Service\Cms;
+
+use OCA\Portaliq\Service\Cms\PortalBlockLayout;
+use OCA\Portaliq\Service\Cms\PortalBlockNotes;
+use OCA\Portaliq\Service\Cms\PortalShell;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+ */
+class PortalBlockLayoutTest extends TestCase {
+
+	/**
+	 * The ministry's steps keep their display, place and headings.
+	 *
+	 * @return void
+	 */
+	public function testAnEntryKeepsItsDisplayPlaceAndHeadings(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				[
+					'type'       => 'steps',
+					'collection' => 'mijnZaken',
+					'app'        => 'dossiq',
+					'page'       => 'mijnZaken',
+					'display'    => 'bars',
+					'place'      => 'top',
+					'label'      => ' Stappen ',
+					'labels'     => ['en' => 'Steps', 'x y' => 'dropped', 'de' => ['dropped']],
+				],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				[
+					'type'       => 'steps',
+					'collection' => 'mijnZaken',
+					'app'        => 'dossiq',
+					'page'       => 'mijnZaken',
+					'display'    => 'bars',
+					'place'      => 'top',
+					'label'      => 'Stappen',
+					'labels'     => ['en' => 'Steps'],
+				],
+			],
+			actual: $layout,
+		);
+	}//end testAnEntryKeepsItsDisplayPlaceAndHeadings()
+
+	/**
+	 * An entry may give each item a line under its title, also per language (board rijkshuisstijl/PtOverview).
+	 *
+	 * @return void
+	 */
+	public function testAnEntryMayGiveEachItemALine(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				[
+					'type'       => 'cases',
+					'collection' => 'mijnZaken',
+					'display'    => 'row',
+					'line'       => ' {identifier} · ingediend {startDate} ',
+					'lines'      => ['en' => '{identifier} · submitted {startDate}', 'x y' => 'dropped', 'de' => ['dropped']],
+				],
+				['type' => 'cases', 'collection' => 'other', 'line' => ['not text']],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				[
+					'type'       => 'cases',
+					'collection' => 'mijnZaken',
+					'display'    => 'row',
+					'line'       => '{identifier} · ingediend {startDate}',
+					'lines'      => ['en' => '{identifier} · submitted {startDate}'],
+				],
+			],
+			actual: $layout,
+		);
+	}//end testAnEntryMayGiveEachItemALine()
+
+	/**
+	 * An unknown display or place is dropped; an entry that names no block or changes nothing is left out.
+	 *
+	 * @return void
+	 */
+	public function testUnknownValuesAndEmptyEntriesAreLeftOut(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'documents', 'collection' => 'mijnZaken', 'display' => 'bars', 'place' => 'aside'],
+				['type' => 'steps', 'collection' => 'mijnZaken', 'display' => 'zigzag', 'place' => 'footer'],
+				['type' => '', 'collection' => 'mijnZaken', 'place' => 'aside'],
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'app' => 'dossiq', 'page' => 'mijnZaken'],
+				['type' => 'tasks', 'collection' => '<b>', 'place' => 'aside'],
+				'not an entry',
+			],
+		);
+
+		$this->assertSame(
+			expected: [['type' => 'documents', 'collection' => 'mijnZaken', 'place' => 'aside']],
+			actual: $layout,
+		);
+		$this->assertSame(expected: [], actual: (new PortalBlockLayout())->project(layout: ['a' => ['type' => 'steps']]));
+		$this->assertSame(expected: [], actual: (new PortalBlockLayout())->project(layout: null));
+	}//end testUnknownValuesAndEmptyEntriesAreLeftOut()
+
+	/**
+	 * The ministry's overview: a start tile named without a collection is
+	 * hidden, two message blocks on one collection are told apart by the
+	 * app's display, cases draw as rows and blocks take an order.
+	 *
+	 * @return void
+	 */
+	public function testAnEntryMayHideOrderAndTellBlocksApartByDisplay(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'cta', 'collection' => '', 'page' => 'overzicht', 'hidden' => true],
+				['type' => 'inbox', 'collection' => 'berichten', 'blockDisplay' => 'recent', 'hidden' => true],
+				['type' => 'inbox', 'collection' => 'berichten', 'blockDisplay' => 'list', 'order' => 1],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'display' => 'row', 'order' => 2],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'order' => 100, 'hidden' => 'yes'],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'blockDisplay' => '../x', 'order' => -1],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'cta', 'collection' => '', 'page' => 'overzicht', 'hidden' => true],
+				['type' => 'inbox', 'collection' => 'berichten', 'blockDisplay' => 'recent', 'hidden' => true],
+				['type' => 'inbox', 'collection' => 'berichten', 'blockDisplay' => 'list', 'order' => 1],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'display' => 'row', 'order' => 2],
+			],
+			actual: $layout,
+		);
+	}//end testAnEntryMayHideOrderAndTellBlocksApartByDisplay()
+
+	/**
+	 * Two documents blocks on one collection are told apart by whether they
+	 * gather several rows in one card; only a real boolean is kept.
+	 *
+	 * @return void
+	 */
+	public function testAnEntryMayTellDocumentsApartByTogether(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'documents', 'collection' => 'salesInvoices', 'blockTogether' => true, 'place' => 'aside'],
+				['type' => 'documents', 'collection' => 'salesInvoices', 'blockTogether' => false, 'order' => 1],
+				['type' => 'documents', 'collection' => 'salesInvoices', 'blockTogether' => 'yes', 'place' => 'main'],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'documents', 'collection' => 'salesInvoices', 'blockTogether' => true, 'place' => 'aside'],
+				['type' => 'documents', 'collection' => 'salesInvoices', 'blockTogether' => false, 'order' => 1],
+				['type' => 'documents', 'collection' => 'salesInvoices', 'place' => 'main'],
+			],
+			actual: $layout,
+		);
+	}//end testAnEntryMayTellDocumentsApartByTogether()
+
+	/**
+	 * A detail block's opensRow is kept as a field name and a short list, on
+	 * detail blocks only.
+	 *
+	 * @return void
+	 */
+	public function testADetailEntryMayOpenOnARow(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'detail', 'collection' => 'salesInvoices', 'opensRow' => ['field' => 'lifecycleState', 'in' => ['issued', ['x'], 'overdue']]],
+				['type' => 'detail', 'collection' => 'salesInvoices', 'opensRow' => ['field' => '../x', 'in' => ['issued']], 'order' => 1],
+				['type' => 'detail', 'collection' => 'salesInvoices', 'opensRow' => ['field' => 'state', 'in' => []], 'order' => 2],
+				['type' => 'collection', 'collection' => 'salesInvoices', 'opensRow' => ['field' => 'state', 'in' => ['open']]],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'detail', 'collection' => 'salesInvoices', 'opensRow' => ['field' => 'lifecycleState', 'in' => ['issued', 'overdue']]],
+				['type' => 'detail', 'collection' => 'salesInvoices', 'order' => 1],
+				['type' => 'detail', 'collection' => 'salesInvoices', 'order' => 2],
+			],
+			actual: $layout,
+		);
+	}//end testADetailEntryMayOpenOnARow()
+
+	/**
+	 * A cases block's open-only filter is kept as a boolean, on cases only.
+	 *
+	 * @return void
+	 */
+	public function testACasesEntryMayListTheClosedCasesToo(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'cases', 'collection' => 'mijnZaken', 'open' => false],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'open' => 'no', 'order' => 1],
+				['type' => 'tasks', 'collection' => 'mijnZaken', 'open' => false],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'cases', 'collection' => 'mijnZaken', 'open' => false],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'order' => 1],
+			],
+			actual: $layout,
+		);
+	}//end testACasesEntryMayListTheClosedCasesToo()
+
+	/**
+	 * A tasks block may also list the unfinished forms; only true on a tasks block is kept.
+	 *
+	 * @return void
+	 */
+	public function testATasksEntryMayListTheUnfinishedForms(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'drafts' => true],
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'drafts' => 'yes', 'order' => 1],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'drafts' => true, 'order' => 2],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'drafts' => true],
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'order' => 1],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'order' => 2],
+			],
+			actual: $layout,
+		);
+	}//end testATasksEntryMayListTheUnfinishedForms()
+
+	/**
+	 * A note may stand in the side column; any other place is dropped.
+	 *
+	 * @return void
+	 */
+	public function testANoteMayStandAside(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				['collection' => 'mijnZaken', 'type' => 'steps', 'title' => 'Uw rechten', 'text' => "Een.\nTwee.", 'place' => 'aside'],
+				['collection' => 'mijnZaken', 'text' => 'Onder het blok.', 'place' => 'left'],
+			],
+		);
+
+		$this->assertSame(expected: 'aside', actual: $notes[0]['place']);
+		$this->assertSame(expected: 'steps', actual: $notes[0]['type']);
+		$this->assertSame(expected: "Een.\nTwee.", actual: $notes[0]['text']);
+		$this->assertArrayNotHasKey(key: 'place', array: $notes[1]);
+	}//end testANoteMayStandAside()
+
+	/**
+	 * The shell serves the layout.
+	 *
+	 * @return void
+	 */
+	public function testTheShellServesTheLayout(): void {
+		$shell = (new PortalShell())->project(
+			portal: ['blockLayout' => [['type' => 'tasks', 'collection' => 'vragenAanU', 'place' => 'aside']]],
+		);
+
+		$this->assertSame(
+			expected: [['type' => 'tasks', 'collection' => 'vragenAanU', 'place' => 'aside']],
+			actual: $shell['blockLayout'],
+		);
+	}//end testTheShellServesTheLayout()
+
+	/**
+	 * A collection table drawn as a list keeps its row keys to a fixed shape.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-collection-table-as-a-list
+	 *
+	 * @return void
+	 */
+	public function testACollectionTableMayBeDrawnAsAList(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				[
+					'type'       => 'collection',
+					'collection' => 'salesInvoices',
+					'display'    => 'list',
+					'rows'       => [
+						'titleTemplate'     => ' {invoiceLines.0.itemName} ',
+						'subtitleTemplate'  => 'factuur {invoiceNumber}',
+						'subtitleTemplates' => ['paid' => 'betaald', 'bad key!' => 'x', 'issued' => ['x']],
+						'amountField'       => 'grossAmount',
+						'statusField'       => 'lifecycle state',
+						'statusTones'       => ['paid' => 'success', 'issued' => 'loud'],
+						'translations'      => ['en' => ['subtitleTemplate' => 'invoice {invoiceNumber}'], 'x y' => ['titleTemplate' => 'no']],
+						'onClick'           => 'alert(1)',
+					],
+				],
+				['type' => 'collection', 'collection' => 'other', 'display' => 'cards'],
+				['type' => 'steps', 'collection' => 'mijnZaken', 'display' => 'list', 'rows' => ['amountField' => 'x']],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				'titleTemplate'     => '{invoiceLines.0.itemName}',
+				'subtitleTemplate'  => 'factuur {invoiceNumber}',
+				'subtitleTemplates' => ['paid' => 'betaald'],
+				'amountField'       => 'grossAmount',
+				'statusTones'       => ['paid' => 'success'],
+				'translations'      => ['en' => ['subtitleTemplate' => 'invoice {invoiceNumber}']],
+			],
+			actual: $layout[0]['rows'],
+		);
+		$this->assertSame(expected: 'list', actual: $layout[0]['display']);
+		$this->assertCount(expectedCount: 2, haystack: $layout, message: 'an unknown display alone changes nothing');
+		$this->assertArrayNotHasKey(key: 'rows', array: $layout[1], message: 'rows belong to a collection block only');
+	}//end testACollectionTableMayBeDrawnAsAList()
+}//end class

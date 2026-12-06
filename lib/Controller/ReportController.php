@@ -42,6 +42,7 @@ use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\ReportIntakeServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\ReportProjectionInterface;
 use OCA\Portaliq\Kernel\Contracts\ReportTermsServiceInterface;
+use OCA\Portaliq\Kernel\Contracts\ReportThreadFactsInterface;
 use OCA\Portaliq\Kernel\Contracts\ReportThreadServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\RevealServiceInterface;
 use OCP\AppFramework\Controller;
@@ -109,6 +110,7 @@ class ReportController extends Controller {
 	 * @param CaseTypeReaderInterface $caseTypes Reads the declaration.
 	 * @param IUserSession $userSession The staff user, when there is one.
 	 * @param RequestedPortalInterface $requestedPortal The RequestedPortal helper.
+	 * @param ReportThreadFactsInterface $facts What the app that took the report shows its reporter.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -123,6 +125,7 @@ class ReportController extends Controller {
 		private readonly CaseTypeReaderInterface $caseTypes,
 		private readonly IUserSession $userSession,
 		private readonly RequestedPortalInterface $requestedPortal,
+		private readonly ReportThreadFactsInterface $facts,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -278,7 +281,7 @@ class ReportController extends Controller {
 	 *
 	 * @param string $code The receipt code.
 	 *
-	 * @return JSONResponse The report, the visible messages and the terms.
+	 * @return JSONResponse The report, the visible messages, the terms and the declared facts.
 	 *
 	 * @spec openspec/specs/report-without-an-account/spec.md
 	 */
@@ -299,6 +302,9 @@ class ReportController extends Controller {
 			'report' => $view,
 			'messages' => $this->threads->messagesForReporter(reportId: (string)$view['id']),
 			'terms' => $this->terms->forReport(caseType: $this->declarationFor(report: $report), report: $report),
+			// What the app that took the report declares its reporter sees
+			// about the case, such as where it stands (REQ-RWA-003).
+			'facts' => $this->facts->forReport(report: $view),
 		]);
 	}//end thread()
 
@@ -484,24 +490,34 @@ class ReportController extends Controller {
 	 * @param string $id The report.
 	 * @param string $body What they write.
 	 * @param bool $visibleToReporter Whether the reporter may read it.
+	 * @param bool $isFeedback Whether this reply is the feedback the report's
+	 *                         feedback term asks for; only a reply the
+	 *                         reporter may read can be.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/report-without-an-account/spec.md
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) -- request-bound field, not
-	 * a mode switch: it is stored on the message as its visibility and is not
-	 * branched on here. Splitting the method would fork the route.
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) -- request-bound fields, not
+	 * mode switches: one is stored on the message as its visibility, the other
+	 * records the report's feedback moment. Splitting the method would fork the route.
 	 */
 	#[NoAdminRequired]
-	public function reply(string $id, string $body, bool $visibleToReporter = false): JSONResponse {
+	public function reply(string $id, string $body, bool $visibleToReporter = false, bool $isFeedback = false): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(['error' => 'not_authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->handledReport(id: $id, user: $user) === null) {
+		$report = $this->handledReport(id: $id, user: $user);
+		if ($report === null) {
 			return new JSONResponse(['error' => 'report_not_found'], Http::STATUS_NOT_FOUND);
+		}
+
+		// Feedback the reporter cannot read meets no term: refused before
+		// anything lands, so the handler can correct the choice.
+		if ($isFeedback === true && $visibleToReporter === false) {
+			return new JSONResponse(['error' => 'feedback_must_be_visible'], Http::STATUS_BAD_REQUEST);
 		}
 
 		$written = $this->threads->write(
@@ -516,6 +532,18 @@ class ReportController extends Controller {
 		);
 		if ($written === false) {
 			return new JSONResponse(['error' => 'not_written'], Http::STATUS_BAD_REQUEST);
+		}
+
+		// The first message the reporter may read acknowledges the report:
+		// the acknowledgement term is met (REQ-RWA-006).
+		if ($visibleToReporter === true) {
+			$this->threads->acknowledge(report: $report);
+		}
+
+		// A reply the handler marked as the feedback meets the feedback term
+		// (decision 3 Dec 2026: an explicit choice on the reply, Wbk art. 2a).
+		if ($isFeedback === true) {
+			$this->threads->recordFeedback(report: $report);
 		}
 
 		return new JSONResponse(['written' => true]);

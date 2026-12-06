@@ -174,6 +174,15 @@ const site = {
 		// at boot so it travels beside the page's content request. Measured on
 		// development af98f06e: the entry 432,093 B before, 351,640 B after; the
 		// markdown chunk 81,129 B. A lazy chunk keeps the 433 KiB asset limit.
+		//
+		// Still 400 KiB on 2026-12-01, with the first load back inside it: the
+		// markdown chunk is asked for at boot, so site-content S18 (which sums
+		// every portaliq script a first visit transfers against this number)
+		// read 437,789 B on development 62dbe727. The signed-in area
+		// (AccountArea, with ResidentMenu and WaysIn) and the article block now
+		// load on demand, as they render only on `/mijn`, where a page needs a
+		// sign-in, or on a page that names an article. Measured: entry
+		// 351,934 B -> 322,058 B; S18's first load 408,177 B.
 		hints: isDev ? false : 'error',
 		maxAssetSize: 433 * 1024,
 		maxEntrypointSize: 400 * 1024,

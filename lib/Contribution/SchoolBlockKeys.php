@@ -7,8 +7,11 @@
  * block types, and the one new block type, kept apart from the older
  * normalisers so each stays readable:
  *
+ * - `tasks` with `display: rows`: dated rows with a date tile, a badge, the
+ *   row's text and a meta line (tasks-as-dated-rows);
  * - `tasks` with `display: highlight`: the "do this first" card, with an
- *   uppercase `eyebrow`, a sub line from `subtitleFields` and a `buttonLabel`;
+ *   uppercase `eyebrow`, a sub line from `subtitleFields` and a `buttonLabel`
+ *   (or a `buttonLabelField` whose row value names the button, a fee: Betalen);
  * - `kpi` with `display: segmented`: one bar of `segments` (`field`, `label`,
  *   `tone`) against `totalField` or a fixed `target`, with a `unit`;
  * - `calendar` with `display: tiles`: date tiles instead of the month list;
@@ -29,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
  */
 
 declare(strict_types=1);
@@ -39,7 +42,7 @@ namespace OCA\Portaliq\Contribution;
 /**
  * Normalises the school displays on tasks, kpi and calendar blocks, and the greeting block.
  *
- * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
  */
 class SchoolBlockKeys {
 	/**
@@ -65,14 +68,15 @@ class SchoolBlockKeys {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
 	 */
 	public function tasksKeys(array $block, array $collection): array {
-		if (($block['display'] ?? null) !== 'highlight') {
+		$display = ($block['display'] ?? null);
+		if ($display !== 'highlight' && $display !== 'rows') {
 			return [];
 		}
 
-		$out = ['display' => 'highlight'] + $this->texts(block: $block, keys: ['eyebrow', 'buttonLabel']);
+		$out = ['display' => $display] + $this->texts(block: $block, keys: ['eyebrow', 'buttonLabel']);
 		$fields = array_values(
 			array_filter(
 				(array)($block['subtitleFields'] ?? []),
@@ -83,10 +87,73 @@ class SchoolBlockKeys {
 			$out['subtitleFields'] = $fields;
 		}
 
+		// A row that names its own button (a fee reads Betalen); buttonLabel
+		// stays the words for a row without one.
+		$labelField = ($block['buttonLabelField'] ?? null);
+		if ($this->projects(collection: $collection, field: $labelField) === true) {
+			$out['buttonLabelField'] = $labelField;
+		}
+
+		if ($display === 'rows') {
+			$out += $this->datedRowKeys(block: $block, collection: $collection, subtitleFields: $fields);
+		}
+
 		// The card's tone and the due day in its line
 		// (zuiddrecht-resident-pages-match-the-boards).
 		return $out + (new BoardKeys())->highlightKeys(block: $block);
 	}//end tasksKeys()
+
+	/**
+	 * The keys only dated task rows take (tasks-as-dated-rows): `textFields`
+	 * (projected fields read as the row's text), `subtitleFormats` (a
+	 * subtitle field's words around `{value}`, "Zaak {value}"), `soonDays`
+	 * (1 to 365) and the badge texts `badgeSoon` and `badgeLater`.
+	 *
+	 * @param array<string, mixed> $block          The declared block.
+	 * @param array<string, mixed> $collection     The collection it reads.
+	 * @param array<int, mixed>    $subtitleFields The kept subtitle fields.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-tasks-as-dated-rows/specs/portal-contribution-contract/spec.md#requirement-a-tasks-block-may-show-its-tasks-as-dated-rows
+	 */
+	private function datedRowKeys(array $block, array $collection, array $subtitleFields): array {
+		$out = $this->texts(block: $block, keys: ['badgeSoon', 'badgeLater']);
+		$text = array_values(
+			array_filter(
+				(array)($block['textFields'] ?? []),
+				// A dotted path (`missingItems.item`, task-rows-measures) is
+				// kept when the collection projects its first field.
+				fn ($field): bool => is_string($field) === true
+					&& $this->projects(collection: $collection, field: explode('.', $field)[0])
+			)
+		);
+		if ($text !== []) {
+			$out['textFields'] = $text;
+		}
+
+		$formats = [];
+		foreach ((array)($block['subtitleFormats'] ?? []) as $field => $format) {
+			if (in_array($field, $subtitleFields, true) === true
+				&& is_string($format) === true
+				&& str_contains($format, '{value}') === true
+				&& mb_strlen($format) <= self::MAX_TEXT
+			) {
+				$formats[$field] = $format;
+			}
+		}
+
+		if ($formats !== []) {
+			$out['subtitleFormats'] = $formats;
+		}
+
+		$soon = ($block['soonDays'] ?? null);
+		if (is_int($soon) === true && $soon >= 1 && $soon <= 365) {
+			$out['soonDays'] = $soon;
+		}
+
+		return $out;
+	}//end datedRowKeys()
 
 	/**
 	 * A kpi block's segmented keys, or [] when it declares no usable segment.
@@ -95,7 +162,7 @@ class SchoolBlockKeys {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
 	 */
 	public function segmentedKeys(array $block): array {
 		if (($block['display'] ?? null) !== 'segmented') {
@@ -154,7 +221,7 @@ class SchoolBlockKeys {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
 	 */
 	public function calendarKeys(array $block): array {
 		if (($block['display'] ?? null) === 'tiles') {
@@ -176,7 +243,7 @@ class SchoolBlockKeys {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 	 */
 	public function greetingBlock(array $block, array $actionIds, array $pageIds): array {
 		$out = ['type' => 'greeting', 'showDate' => (($block['showDate'] ?? true) !== false)];

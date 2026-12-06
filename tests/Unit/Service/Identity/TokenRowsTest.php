@@ -36,7 +36,7 @@ class TokenRowsTest extends TestCase {
 	public function testTheFirstRowWithTheHashIsReturned(): void {
 		$hash = hash('sha256', 'secret');
 		$rows = ['junk', ['id' => 'a', 'tokenHash' => hash('sha256', 'other')], ['id' => 'b', 'tokenHash' => $hash], ['id' => 'c', 'tokenHash' => $hash]];
-		$this->assertSame(expected: ['id' => 'b', 'tokenHash' => $hash], actual: TokenRows::matching(rows: $rows, hash: $hash));
+		$this->assertSame(expected: ['id' => 'b', 'tokenHash' => $hash], actual: (new TokenRows())->matching(rows: $rows, hash: $hash));
 	}//end testTheFirstRowWithTheHashIsReturned()
 
 	/**
@@ -46,10 +46,10 @@ class TokenRowsTest extends TestCase {
 	 */
 	public function testNothingMatchesWithoutTheExactHash(): void {
 		$hash = hash('sha256', 'secret');
-		$this->assertNull(actual: TokenRows::matching(rows: [], hash: $hash));
-		$this->assertNull(actual: TokenRows::matching(rows: [['id' => 'a']], hash: $hash));
-		$this->assertNull(actual: TokenRows::matching(rows: [['tokenHash' => strtoupper($hash)]], hash: $hash));
-		$this->assertNull(actual: TokenRows::matching(rows: [['tokenHash' => substr($hash, 0, 32)]], hash: $hash));
+		$this->assertNull(actual: (new TokenRows())->matching(rows: [], hash: $hash));
+		$this->assertNull(actual: (new TokenRows())->matching(rows: [['id' => 'a']], hash: $hash));
+		$this->assertNull(actual: (new TokenRows())->matching(rows: [['tokenHash' => strtoupper($hash)]], hash: $hash));
+		$this->assertNull(actual: (new TokenRows())->matching(rows: [['tokenHash' => substr($hash, 0, 32)]], hash: $hash));
 	}//end testNothingMatchesWithoutTheExactHash()
 
 	/**
@@ -58,11 +58,11 @@ class TokenRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheIdentifierIsReadInOrder(): void {
-		$this->assertSame(expected: 'u1', actual: TokenRows::identifierOf(row: ['uuid' => 'u1', 'id' => 'i1']));
-		$this->assertSame(expected: 'i1', actual: TokenRows::identifierOf(row: ['id' => 'i1', '@self' => ['uuid' => 's1']]));
-		$this->assertSame(expected: '42', actual: TokenRows::identifierOf(row: ['id' => 42]));
-		$this->assertSame(expected: 's1', actual: TokenRows::identifierOf(row: ['@self' => ['uuid' => 's1', 'id' => 's2']]));
-		$this->assertSame(expected: 's2', actual: TokenRows::identifierOf(row: ['uuid' => '', '@self' => ['id' => 's2']]));
-		$this->assertSame(expected: '', actual: TokenRows::identifierOf(row: ['title' => 'x']));
+		$this->assertSame(expected: 'u1', actual: (new TokenRows())->identifierOf(row: ['uuid' => 'u1', 'id' => 'i1']));
+		$this->assertSame(expected: 'i1', actual: (new TokenRows())->identifierOf(row: ['id' => 'i1', '@self' => ['uuid' => 's1']]));
+		$this->assertSame(expected: '42', actual: (new TokenRows())->identifierOf(row: ['id' => 42]));
+		$this->assertSame(expected: 's1', actual: (new TokenRows())->identifierOf(row: ['@self' => ['uuid' => 's1', 'id' => 's2']]));
+		$this->assertSame(expected: 's2', actual: (new TokenRows())->identifierOf(row: ['uuid' => '', '@self' => ['id' => 's2']]));
+		$this->assertSame(expected: '', actual: (new TokenRows())->identifierOf(row: ['title' => 'x']));
 	}//end testTheIdentifierIsReadInOrder()
 }//end class

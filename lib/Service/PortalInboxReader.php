@@ -205,7 +205,8 @@ class PortalInboxReader implements PortalInboxReaderInterface {
 	 *
 	 * @return array<string, mixed> The projected row.
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T03
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T03
+	 * @spec openspec/changes/archive/2026-12-04-a-message-carries-its-answer-form/tasks.md#t1
 	 */
 	private function projectRow(array $row, array $collection, array $contribution): array {
 		$appId = (string)($contribution['app'] ?? '');
@@ -213,7 +214,9 @@ class PortalInboxReader implements PortalInboxReaderInterface {
 
 		// The app's own field names onto the inbox's (portaliq#702),
 		// before the sort and the unread count read them.
-		$row = (new InboxMessageFields())->apply(row: $row, collection: $collection);
+		$fields = new InboxMessageFields();
+		$row    = $fields->apply(row: $row, collection: $collection);
+		$row    = $fields->withRecordLink(row: $row, collection: $collection, app: $appId);
 		$row = $this->withFiles(row: $row, collection: $collection);
 
 		// Provenance envelope: appId/label per spec, plus the
@@ -237,6 +240,17 @@ class PortalInboxReader implements PortalInboxReaderInterface {
 			$row['_source']['reply'] = $reply;
 		}
 
+		// The app's form that answers this message in place (the normaliser
+		// kept it only when it names one of the contribution's create actions).
+		if (is_string($collection['formAction'] ?? null) === true) {
+			$row['_source']['formAction'] = $collection['formAction'];
+			// Only these of its fields are drawn in the message (the rest
+			// stay on the action's own page).
+			if (is_array($collection['formFields'] ?? null) === true) {
+				$row['_source']['formFields'] = $collection['formFields'];
+			}
+		}
+
 		return $row;
 	}//end projectRow()
 
@@ -256,7 +270,7 @@ class PortalInboxReader implements PortalInboxReaderInterface {
 	 *
 	 * @return array<string, mixed>|null The message, or null while it is still held back.
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T03
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T03
 	 */
 	public function oneMessage(array $subject, array $row, array $collection, array $contribution): ?array {
 		if ((new VisibleFromGate())->rows(rows: [$row], collection: $collection) === []) {
@@ -377,7 +391,7 @@ class PortalInboxReader implements PortalInboxReaderInterface {
 	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-can-delete-their-own-inbox-messages
 	 */
 	public static function residentMayDelete(array $collection): bool {
-		return InboxDeletion::residentMayDelete(collection: $collection);
+		return (new InboxDeletion())->residentMayDelete(collection: $collection);
 	}//end residentMayDelete()
 
 	/**

@@ -268,3 +268,115 @@ An `nlTable` with `rowHeaders` MUST render the first cell of each row as a bold 
 - GIVEN the table with `rowHeaders: true`
 - WHEN it renders
 - THEN "Ziek", "Dokter of tandarts", "Te laat" are bold row headers
+
+### Requirement: A hero may stand centred with a notice and the sign-in
+
+A hero with `align: "center"` MUST stand its heading, lead and blocks in one centred column. A
+hero `notice` (`lead`, `text`, `linkLabel`, `linkHref`) MUST render as a boxed note above the
+heading when it has a lead or a text, with its link only when the link has a label and a
+followable address. A hero's `blocks` MUST render under the lead in the authored order, only for
+the keys `nlSignIn`, `nlParagraph`, `nlLinkList` and `nlButtonLink`, six at most, and each MUST get
+the props the host gives the same block on a page (the sign-in its portal's ways in). The sign-in
+with `display: "button"` MUST draw one button: the first way its `listWays` names, with a DEMO mark
+for a demo way and the placement's `buttonLabel`, else the card's button. The emblem header
+(board rijkshuisstijl/PtHeader) MUST put bulleted lists in the set's face, as a designed header
+does.
+
+#### Scenario: MijnOverheid (voorbeeld)'s start page
+@e2e exclude Config and helpers checked in node: tests/hero-centred.spec.mjs; live NC34+PG16 screenshot nl+en in the PR
+- GIVEN the ministry example site and the voorbeeldzaken set with example-resident sign-in on
+- WHEN a visitor opens the start page
+- THEN board rijkshuisstijl/PtStart's band shows: the notice "Nieuw: lopende zaken van de gemeente", "MijnOverheid", "voorbeeld", the lead, "DEMO Inloggen met DigiD", "Bekijk alle inlogmogelijkheden", "Ik ben nieuw" and the demo line
+- AND the DigiD button signs Esther van Dam in and opens her overview
+
+#### Scenario: A block a hero may not hold
+@e2e exclude Unit-tested in node: tests/hero-centred.spec.mjs
+- GIVEN a hero whose blocks name `hero` and `nlCases`
+- WHEN it renders
+- THEN neither renders inside it
+
+### Requirement: Link columns may be ruled with a text, a list and a more-link
+
+A link-columns band (`nlLinkColumns`) column MAY carry, beside its `title` and `links`, a `text`,
+bulleted `items` and one `more` link (`label`, `href`); a column MUST show when it has any of
+these, and a link without words or a followable address MUST be left out. With `look: "ruled"`
+each column MUST stand between a rule above and below, and its more-link MUST be bold and
+underlined with a chevron after it (board rijkshuisstijl/PtStart, "Wat kunt u met
+MijnOverheid?"). Any other look MUST draw as before.
+
+#### Scenario: MijnOverheid (voorbeeld)'s three columns
+@e2e exclude Unit-tested in node: tests/start-page-lower-half.spec.mjs; live NC34+PG16 screenshot nl+en in the PR
+- GIVEN the ministry example site's start page
+- WHEN a visitor opens it
+- THEN "Berichtenbox", "Lopende zaken" and "Uw gegevens" stand side by side, each between two rules, with its text, three bullets and "Lees meer over ..." with a chevron
+
+#### Scenario: A column with an unfollowable more-link
+@e2e exclude Unit-tested in node: tests/start-page-lower-half.spec.mjs
+- GIVEN a column with only a title and `more.href` `javascript:alert(1)`
+- WHEN the band renders
+- THEN the column is left out
+
+### Requirement: A link list may hold lines that are no links
+
+A link list (`nlLinkList`) MAY carry `items`: lines of text between its intro and its links, each
+marked by a small square in the primary colour (board rijkshuisstijl/PtStart, "Aangesloten
+organisaties", on the `tinted` display). Lines without text MUST be left out.
+
+#### Scenario: The connected organisations
+@e2e exclude Unit-tested in node: tests/start-page-lower-half.spec.mjs; live NC34+PG16 screenshot nl+en in the PR
+- GIVEN the ministry example site's start page
+- WHEN a visitor opens it
+- THEN a tinted panel "Aangesloten organisaties" lists the three organisations as plain lines and "Alle aangesloten organisaties" as the one link
+
+### Requirement: A description list may stand in columns with a note and a link
+
+A description list (`nlDescriptionList`) with `display: "columns"` MUST stand its rows side by side,
+the term bold. A row MAY carry a `note`, a smaller line under its description, and a `link`
+(`label`, `href`) that stands where the description says `{link}`, else after it; a link without
+words or a followable address MUST be left out together with its `{link}`. Any other display MUST
+draw as before.
+
+#### Scenario: Neem contact met ons op
+@e2e exclude Unit-tested in node: tests/start-page-lower-half.spec.mjs; live NC34+PG16 screenshot nl+en in the PR
+- GIVEN the ministry example site's start page
+- WHEN a visitor opens it
+- THEN "Telefoon" and "Contactformulier" stand side by side, the phone number with "werkdagen van 8.00 tot 18.00 uur" under it, "contactformulier" a link inside its sentence, and an outlined "Veelgestelde vragen" button under them
+
+### Requirement: A crumb above the page reads its page's title
+
+A crumb for a route above the page on screen that no header menu names SHALL read the title of the page published at that route, in the visitor's language, and fall back to the route segment only when no page is published there. The site SHALL read the page titles only on a route that has such a crumb.
+
+@e2e exclude Unit-tested in node: tests/site-look/breadcrumb-words.spec.mjs; live NC34+PG16 check in the PR
+- GIVEN Mijn Lindenmark's page /verhuizing-doorgeven/aanvragen, under the service page "Verhuizing doorgeven" that no menu names
+- WHEN a visitor opens it
+- THEN the trail reads "Home › Verhuizing doorgeven › …", not "Verhuizing-doorgeven"
+
+### Requirement: A set may give the signed-in pages a ground of their own
+
+A set that opts in with `--nldesign-website-account-ground: on` and names `--nldesign-website-account-ground-color` SHALL see the main of every signed-in
+page of the own area painted in that colour from the left to the right edge of the viewport and
+down to the footer. The sign-in page of the own area MUST keep its own ground. A set that does not
+opt in MUST see no change.
+
+#### Scenario: Mijn KVK on grey
+- **WHEN** the kvk set names `#efefef` and Fenna opens her Berichten
+- **THEN** the page between the header and the footer is #efefef from edge to edge
+
+#### Scenario: A set without the token
+- **WHEN** the zuiddrecht set names no account ground and a resident opens the own area
+- **THEN** the page keeps the ground it had
+
+### Requirement: A set may draw the footer as one block that holds its bands
+
+A set that opts in with `--nldesign-website-footer-one-ground: on` SHALL see the footer element
+painted in the footer colour with the content band transparent, so the legal band is drawn inside
+the footer block. The colours a reader sees MUST stay the same. A set that does not opt in MUST see
+no change.
+
+#### Scenario: Mijn KVK footer
+- **WHEN** the kvk set opts in and Fenna opens Mijn KVK
+- **THEN** the footer element carries the footer colour and the colophon bar sits inside it
+
+#### Scenario: A set without the opt-in
+- **WHEN** the zuiddrecht set does not opt in
+- **THEN** the content band keeps the footer colour and the footer element stays transparent

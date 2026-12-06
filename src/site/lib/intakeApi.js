@@ -204,27 +204,42 @@ export async function loadForm(conn, route) {
 	)
 	const body = await response.json().catch(() => ({}))
 
+	return refusedView(response, body) || answeredView(body)
+}
+
+/**
+ * The view for a form request the server refused, or null when it answered.
+ *
+ * @param {Response} response The form request's response.
+ * @param {object} body Its parsed body.
+ * @return {{state: string, render: object}|null} `signIn`, `notFound`, or null.
+ */
+function refusedView(response, body) {
 	if (response.status === 401 || response.status === 403) {
 		return { state: 'signIn', render: body || {} }
 	}
-
 	if (!response.ok) {
 		return { state: 'notFound', render: {} }
 	}
+	return null
+}
 
-	if (body?.kind === 'external' && body?.resolvesToNoForm !== true) {
+/**
+ * The view for an answered form request: an external form, a form that is
+ * not available, a route with no form, or the form itself.
+ *
+ * @param {object} body The answer's body.
+ * @return {{state: string, render: object}} The view.
+ */
+function answeredView(body) {
+	const noForm = body?.resolvesToNoForm === true
+	if (body?.kind === 'external' && !noForm) {
 		return { state: 'external', render: body }
 	}
-
-	if (body?.resolvesToNoForm === true && body?.unavailable) {
+	if (noForm) {
 		// Closed, replaced, in maintenance or full (REQ-FGV-001).
-		return { state: 'unavailable', render: body }
+		return { state: body?.unavailable ? 'unavailable' : 'noForm', render: body }
 	}
-
-	if (body?.resolvesToNoForm === true) {
-		return { state: 'noForm', render: body }
-	}
-
 	return { state: 'form', render: body || {} }
 }
 
@@ -258,6 +273,7 @@ export function initialValues(fields, prefill) {
  * call makes a new one, so no two fields share it.
  */
 const TYPED_START_VALUES = {
+	checkbox: () => false,
 	familyMembers: () => [],
 	group: () => [],
 	addressNL: () => ({
@@ -392,19 +408,16 @@ function submissionBody(
 ) {
 	const body = { route, answers: answers || {} }
 	// The solved challenge the form was issued with, checked by the submit route.
-	if (proof && typeof proof.nonce === 'string' && proof.nonce !== '') {
+	if (isSolvedProof(proof)) {
 		Object.assign(body, proof)
 	}
 	if (verifiedEmails && Object.keys(verifiedEmails).length > 0) {
 		body.verifiedEmails = verifiedEmails
 	}
 	// The applicant a desk employee fills the form in for (resident-identity-in-forms T06).
-	if (
-		onBehalf
-		&& typeof onBehalf.kind === 'string'
-		&& typeof onBehalf.value === 'string'
-	) {
-		body.onBehalf = { kind: onBehalf.kind, value: onBehalf.value }
+	const applicant = applicantOf(onBehalf)
+	if (applicant !== null) {
+		body.onBehalf = applicant
 	}
 	withPortal(body, portal)
 	if (Array.isArray(statements) && statements.length > 0) {
@@ -414,10 +427,56 @@ function submissionBody(
 }
 
 /**
+ * Whether a challenge proof is one the form was issued and solved.
+ *
+ * @param {object|null} proof The proof, or null.
+ * @return {boolean} True when it carries a nonce.
+ */
+function isSolvedProof(proof) {
+	return Boolean(proof) && typeof proof.nonce === 'string' && proof.nonce !== ''
+}
+
+/**
+ * The applicant a desk employee names, as the submit route reads it, or null.
+ *
+ * @param {{kind: string, value: string}|null} onBehalf What the employee entered.
+ * @return {{kind: string, value: string}|null} The applicant, or null for none.
+ */
+function applicantOf(onBehalf) {
+	if (
+		!onBehalf
+		|| typeof onBehalf.kind !== 'string'
+		|| typeof onBehalf.value !== 'string'
+	) {
+		return null
+	}
+	return { kind: onBehalf.kind, value: onBehalf.value }
+}
+
+/**
+ * The case a submission became, `{app, collection, id}`, or null when the
+ * answer names none in full.
+ *
+ * @param {object|null} link The answer's `caseLink`.
+ * @return {{app: string, collection: string, id: string}|null}
+ * @spec openspec/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-opens-the-case-the-submission-became-req-fci-004
+ */
+export function caseLinkOf(link) {
+	const parts = ['app', 'collection', 'id'].map((key) =>
+		typeof link?.[key] === 'string' ? link[key].trim() : '',
+	)
+	if (parts.includes('')) {
+		return null
+	}
+	const [app, collection, id] = parts
+	return { app, collection, id }
+}
+
+/**
  * The outcome of an accepted submission.
  *
  * @param {object} parsed The answer's body.
- * @return {{reference: string, confirmationText: string, confirmation: object|null, mailedTo: string, waiting: string, moments: object, errors: object}} The outcome.
+ * @return {{reference: string, confirmationText: string, confirmation: object|null, mailedTo: string, caseLink: object|null, waiting: string, moments: object, errors: object}} The outcome.
  */
 function submittedOutcome(parsed) {
 	return {
@@ -425,6 +484,8 @@ function submittedOutcome(parsed) {
 		confirmationText: String(parsed.confirmationText || ''),
 		confirmation: parsed.confirmation || null,
 		mailedTo: String(parsed.mailedTo || ''),
+		// The case it became, in the resident's own collections (REQ-FCI-006).
+		caseLink: caseLinkOf(parsed.caseLink),
 		// A request that waits for its co-signer (resident-identity-in-forms REQ-RIF-003).
 		waiting: cosignWaiting(parsed),
 		moments: {
@@ -588,7 +649,7 @@ export function statusView(status) {
  * @param {IntakeConnection} conn The connection (`base`, `token`, `fetchImpl`).
  * @param {object} block The address block (`postcode`, `number`, `letter`, `addition`).
  * @return {Promise<{street: string, town: string}|null>} The address, or null.
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t01
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t01
  */
 export async function lookupAddress(conn, block) {
 	try {
@@ -640,7 +701,7 @@ function foundAddress(body) {
  * @param {IntakeConnection} conn The connection (`base`, `token`, `fetchImpl`).
  * @param {boolean} sameAddressOnly Keep only people at the resident's address.
  * @return {Promise<Array<{ref: string, name: string, relation: string, birthYear: string}>|null>} The people, or null.
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
  */
 export async function fetchFamily(conn, sameAddressOnly) {
 	const answer = await fetchFamilyAnswer(conn, sameAddressOnly)
@@ -656,7 +717,7 @@ export async function fetchFamily(conn, sameAddressOnly) {
  * @param {IntakeConnection} conn The connection (`base`, `token`, `fetchImpl`).
  * @param {boolean} sameAddressOnly Keep only people at the resident's address.
  * @return {Promise<{members: Array<{ref: string, name: string, relation: string, birthYear: string}>, address: string}|null>} The answer, or null.
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
  */
 export async function fetchFamilyAnswer(conn, sameAddressOnly) {
 	try {
@@ -718,7 +779,7 @@ export async function decideStep(conn, { route, step, answers }) {
  * @param {object} ask.answers The answers so far.
  * @return {Promise<{values: object, check: string}>} What the fetch filled in.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
  */
 export async function fetchStep(conn, { route, step, fetch, answers }) {
 	const response = await postIntake(conn, {
@@ -796,7 +857,7 @@ export async function payIntake(conn, reference, returnRoute = '') {
  * @param {{route: string, email: string}} ask The binding route of the form and the address.
  * @return {Promise<{ok: boolean, error: string, resendAfter: number}>} The outcome.
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
  */
 export async function requestEmailCode(conn, { route, email }) {
 	try {
@@ -818,7 +879,7 @@ export async function requestEmailCode(conn, { route, email }) {
  * @param {{state?: string, cosign?: {name?: string, deadline?: string}}|null} answer The submit or status answer.
  * @return {string} The sentence.
  *
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 export function cosignWaiting(answer) {
 	if (answer?.state !== 'awaiting-cosign') {
@@ -856,7 +917,7 @@ function codeRequestOutcome(response, parsed) {
  * @param {{route: string, email: string, code: string}} ask The binding route of the form, the address and the code.
  * @return {Promise<{ok: boolean, error: string, proof: string}>} The outcome.
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
  */
 export async function checkEmailCode(conn, { route, email, code }) {
 	try {
@@ -909,7 +970,7 @@ function carriesProof(response, parsed) {
  * @param {{route: string, kind: string, value: string}} ask The form, the kind and the number or name.
  * @return {Promise<{ok: boolean, error: string, applicant: object|null, available: boolean, prefill: object, reason: string}>} The outcome.
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
  */
 export async function lookUpApplicant(conn, { route, kind, value }) {
 	try {
@@ -949,7 +1010,7 @@ export async function lookUpApplicant(conn, { route, kind, value }) {
  * @param {{portal: string, route: string, returnTo: string}} where The portal, the form and the page to come back to.
  * @return {string} The address.
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
  */
 export function deskSignInUrl(base, { portal, route, returnTo }) {
 	return intakeUrl(base, '/session/desk', { portal, route, returnTo })

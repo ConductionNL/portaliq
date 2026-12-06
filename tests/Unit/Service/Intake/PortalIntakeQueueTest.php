@@ -245,7 +245,7 @@ class PortalIntakeQueueTest extends TestCase {
 	 * co-signed, newest first, with the waiting line; nothing of another
 	 * resident, another portal, or a request already on its way.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function testHeldForListsOnlyTheResidentsOwnHeldRequestsOnThisPortal(): void {
 		$waiting = ['state' => 'awaiting', 'name' => 'Henk de Vries', 'deadline' => '2026-10-22T23:59:59+02:00', 'codeHash' => 'h', 'email' => 'henk@example.nl'];
@@ -281,7 +281,7 @@ class PortalIntakeQueueTest extends TestCase {
 	/**
 	 * An anonymous submitter or an unknown portal has no held requests to list.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function testHeldForWithoutASubjectOrPortalListsNothing(): void {
 		$this->seed(reference: 'AANVRAAG-ANON', subjectRef: '', portal: 'gemeente-x', state: 'awaiting-cosign', submittedAt: '2026-10-08T10:00:00+02:00', cosign: ['state' => 'awaiting']);

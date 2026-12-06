@@ -60,6 +60,7 @@
 
 <script>
 import FileItem from './FileItem.vue'
+import { readsEnglish } from '../../../shared/readingLanguage.js'
 import { paperLine } from './documents.js'
 import { mijnTranslator } from './rows.js'
 
@@ -115,7 +116,7 @@ export default {
 		bundleFailedText() {
 			const key = 'The documents could not be downloaded. Try again.'
 			const site = typeof this.t === 'function' ? this.t(key) : key
-			if (site !== key || String(this.locale).startsWith('en')) {
+			if (site !== key || readsEnglish(this.locale)) {
 				return site
 			}
 			return 'De documenten konden niet worden gedownload. Probeer het opnieuw.'

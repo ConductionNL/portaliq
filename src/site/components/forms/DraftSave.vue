@@ -12,9 +12,11 @@
 -->
 <template>
 	<div class="pq-draft-save" data-testid="intake-draft-save">
+		<!-- A link-styled button beside the step buttons, as board FormMap
+		     draws "Opslaan en later verder gaan": saving is not a step. -->
 		<button
 			type="button"
-			class="utrecht-button utrecht-button--secondary-action"
+			class="utrecht-link utrecht-link--button pq-draft-save__button"
 			:disabled="busy"
 			data-testid="intake-draft-save-button"
 			@click="save">
@@ -128,7 +130,31 @@ export default {
 </script>
 
 <style scoped>
+/* In the step navigation's row: on the buttons' line, not a line below it
+   (board FormMap). What saving reports wraps under the row. */
 .pq-draft-save {
-	margin-block-start: var(--pq-space-m, 1rem);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--pq-space-s, 0.5rem) var(--pq-space-m, 1rem);
+	min-block-size: var(--utrecht-button-min-block-size, 44px);
+}
+
+.pq-draft-save__button {
+	min-block-size: 44px;
+	padding-inline: 0.25rem;
+	background: none;
+	border: 0;
+	cursor: pointer;
+	font: inherit;
+	text-decoration: underline;
+}
+
+.pq-draft-save__button:disabled {
+	cursor: progress;
+}
+
+.pq-draft-save > [role='status']:not(:empty) {
+	flex-basis: 100%;
 }
 </style>

@@ -18,6 +18,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { blockToPage, pageToBlock } from '../src/editor/blockSaver.js'
 import { createPageSaver } from '../src/editor/pageSaver.js'
+import { hostProps } from './support/widget-grid-props.mjs'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
@@ -93,11 +94,12 @@ test('a placement draws its widgets as a nested grid, and nothing when unavailab
 	assert.match(source, /<WidgetGrid v-bind="host" :widgets="widgets" \/>/, 'same renderer, same context')
 })
 
-test('the public renderer, the catalogue and the designer all know the block', () => {
+test('the public renderer, the catalogue and the designer all know the block', async () => {
 	const grid = read('src/site/components/WidgetGrid.vue')
 	assert.match(grid, /\n\tsharedBlock: SharedBlock,/)
 	assert.match(grid, /import\('\.\/SharedBlock\.vue'\)/, 'the nested grid is loaded on demand, not in the entry')
-	assert.match(grid, /widget\.widgetKey === 'sharedBlock'\) \{\s*return \{ \.\.\.props, host:/)
+	const shared = await hostProps('sharedBlock', { block: 'b1' }, { $props: { portal: 'zuid', widgets: [{}] } })
+	assert.deepEqual(shared, { block: 'b1', host: { portal: 'zuid', widgets: undefined } })
 
 	const catalogue = read('src/lib/pageWidgetCatalogue.js')
 	assert.match(catalogue, /sharedBlock: \['widgets', 'unavailable', 'host'\]/, 'the content API fills what an author cannot')

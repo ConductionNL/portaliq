@@ -89,6 +89,7 @@ import {
 	resumeFormDraft,
 	saveDraftInto,
 } from '../shared/formDrafts.js'
+import { formatTag } from '../shared/readingLanguage.js'
 import { draftTranslator } from './draftStrings.js'
 
 /**
@@ -212,7 +213,7 @@ export function keptUntilWords(value, locale) {
 		Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])),
 	)
 	return day.toLocaleDateString(
-		String(locale || 'nl').slice(0, 2) === 'en' ? 'en-GB' : 'nl-NL',
+		formatTag(locale),
 		{
 			day: 'numeric',
 			month: 'long',

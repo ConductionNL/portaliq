@@ -6,7 +6,7 @@
 // kept inside its bounds, and the choices kept across a sign-in. No Vue, so
 // node tests it.
 //
-// @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md
+// @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md
 
 /** Where a visitor's choices wait while they sign in. */
 export const CHOICE_PREFIX = 'portaliq.detailChoice:'
@@ -17,7 +17,7 @@ export const CHOICE_PREFIX = 'portaliq.detailChoice:'
  * @param {object} entry The date: `placesLine?`, `places?`.
  * @param {(key: string, vars?: object) => string} say The widget's words.
  * @return {string} The line, '' when the app says nothing about places.
- * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-3
  */
 export function placesLine(entry, say) {
 	if (typeof entry?.placesLine === 'string' && entry.placesLine !== '') {
@@ -37,7 +37,7 @@ export function placesLine(entry, say) {
  *
  * @param {object} entry The date.
  * @return {boolean}
- * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-3
  */
 export function isChoosable(entry) {
 	return !(Number.isInteger(entry?.places) && entry.places <= 0)
@@ -49,7 +49,7 @@ export function isChoosable(entry) {
  * @param {unknown} value What was typed.
  * @param {number} max The most the action allows.
  * @return {number} The count.
- * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-4
  */
 export function clampCount(value, max = 20) {
 	const count = Math.trunc(Number(value))
@@ -66,7 +66,7 @@ export function clampCount(value, max = 20) {
  * @param {string} path The page's path.
  * @param {{date: string, count: number}} choice What was chosen.
  * @return {void}
- * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-4
  */
 export function keepChoice(storage, path, choice) {
 	try {
@@ -84,7 +84,7 @@ export function keepChoice(storage, path, choice) {
  * @param {Array<object>} dates The dates the page offers.
  * @param {number} max The most the action allows.
  * @return {{date: string, count: number}|null} The choices still valid, or null.
- * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-4
  */
 export function takeChoice(storage, path, dates, max = 20) {
 	const raw = takeKept(storage, CHOICE_PREFIX + path)
@@ -100,6 +100,29 @@ export function takeChoice(storage, path, dates, max = 20) {
 	} catch {
 		return null
 	}
+}
+
+/**
+ * Whether a signed-in visitor's audience may not perform the action. An
+ * action that names no audience is open to every session; one that names
+ * some refuses a session without an audience.
+ *
+ * @param {object|null} action The action: `audiences?`.
+ * @param {boolean} signedIn Whether the visitor holds a session.
+ * @param {string} audience The session's audience.
+ * @return {boolean} True when the action must be refused.
+ * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-4
+ */
+export function audienceRefused(action, signedIn, audience) {
+	const allowed = Array.isArray(action?.audiences) ? action.audiences : []
+	if (signedIn !== true || allowed.length === 0) {
+		return false
+	}
+	return !allowed.includes(
+		String(audience || '')
+			.trim()
+			.toLowerCase(),
+	)
 }
 
 /**

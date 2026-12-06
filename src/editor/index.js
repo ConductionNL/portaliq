@@ -93,6 +93,7 @@ export {
 } from './pageTree.js'
 export { createPortalObjects } from './portalObjects.js'
 export { recordListChoice, recordListsFrom } from './recordLists.js'
+export { reportCaseTypeChoice, reportCaseTypesFrom } from './reportCaseTypes.js'
 export { kindsFrom } from './publicSource.js'
 export {
 	holdsReportWidget,

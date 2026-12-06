@@ -19,6 +19,7 @@ import {
 	caseCard,
 	casesOnScreen,
 	isClosedCase,
+	outcomeLine,
 	stepPosition,
 	turnSentence,
 } from '../src/site/components/mijn/cases.js'
@@ -206,6 +207,58 @@ test('where a case stands, whose turn it is, and which cases are closed', () => 
 		more: true,
 	})
 	assert.equal(casesOnScreen(rows, { limit: 10 }, ZAKEN).rows.length, 6)
+	// Without `open` the closed cases come after the open ones (board
+	// rijkshuisstijl/PtOverview: the granted parking permit stands last).
+	assert.deepEqual(
+		casesOnScreen(rows, { open: false, limit: 10 }, ZAKEN).rows.map(
+			(row) => row.id,
+		),
+		[1, 3, 4, 5, 6, 2],
+	)
+})
+
+test('a closed case says how it ended, on the day it closed', async () => {
+	const en = mijnTranslator(null, 'en')
+	const permit = {
+		id: 'z-9',
+		title: 'Parkeervergunning voor bewoners',
+		statusPublicLabel: 'Afgerond',
+		resultPublicLabel: 'Verleend',
+		endDate: '2026-09-21',
+	}
+	const context = { locale: 'nl', today: TODAY }
+	assert.equal(
+		outcomeLine(permit, { tr: nl, ...context }),
+		'Verleend op 21 september',
+	)
+	assert.equal(
+		outcomeLine(permit, { tr: en, locale: 'en', today: TODAY }),
+		'Verleend on 21 September',
+	)
+	assert.equal(
+		outcomeLine({ ...permit, resultPublicLabel: '' }, { tr: nl, ...context }),
+		'Afgerond op 21 september',
+	)
+	assert.equal(
+		outcomeLine({ resultPublicLabel: 'Verleend' }, { tr: nl, ...context }),
+		'Verleend',
+	)
+	assert.equal(outcomeLine({}, { tr: nl, ...context }), '')
+	const card = caseCard(permit, ZAKEN, { tr: nl, ...context })
+	assert.equal(card.closed, true)
+	assert.equal(card.outcome, 'Verleend op 21 september')
+	assert.equal(caseCard(WOO, ZAKEN, { tr: nl, ...context }).outcome, '')
+	// The row draws the status tag over how it ended, not a step line.
+	const html = await renderComponent(CaseCard, {
+		card,
+		display: 'row',
+		line: 'Gemeente Zuiddrecht · Z-2026-04412',
+	})
+	assert.match(html, /Afgerond/)
+	assert.match(
+		html,
+		/data-testid="mijn-case-card-step-line"[^>]*>Verleend op 21 september/,
+	)
 })
 
 test('the current step names the next one, inside a sentence, and only there', async () => {
@@ -223,6 +276,26 @@ test('the current step names the next one, inside a sentence, and only there', a
 	for (const index of [0, 2, 3]) {
 		assert.doesNotMatch(items[index], /mijn-step-next/)
 	}
+})
+
+test('the current step holds the case button, before the next step, and only there', async () => {
+	// case-page-tasks-decision-dates-and-next-step T08: board Zaak draws
+	// "Stuur de ontbrekende stukken" between the step's words and the next step.
+	const html = await renderComponent(ProcessSteps, {
+		steps: STEPS,
+		tr: nl,
+		locale: 'nl',
+		today: TODAY,
+		action: { label: 'Stuur de ontbrekende stukken', run: () => {} },
+	})
+	const items = html.split('<li ').slice(1)
+	assert.match(items[1], /data-testid="mijn-step-action"[^>]*>\s*Stuur de ontbrekende stukken\s*<\/button>/)
+	assert.ok(items[1].indexOf('mijn-step-action') < items[1].indexOf('mijn-step-next'))
+	for (const index of [0, 2, 3]) {
+		assert.doesNotMatch(items[index], /mijn-step-action/)
+	}
+	const without = await renderComponent(ProcessSteps, { steps: STEPS, tr: nl, locale: 'nl', today: TODAY })
+	assert.doesNotMatch(without, /mijn-step-action/)
 })
 
 test('the last step being current names no next step', async () => {
@@ -314,7 +387,7 @@ test('a cases block shows open cases as cards and asks for steps only for the ca
 	await ctx.loadSteps()
 	assert.equal(asked.length, 4, 'a card is asked once')
 	assert.equal(ctx.entries[0].card.position.text, 'Stap 2 van 4')
-	assert.equal(ctx.entries[0].route, '/mijn/dossiq/zaken')
+	assert.equal(ctx.entries[0].route, '/mijn/dossiq/zaken/z-3')
 
 	const html = await renderComponent(
 		inState(CasesBlock, { steps: { 'z-3': { steps: STEPS } } }),

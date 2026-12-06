@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
 /**
  * Lists and re-checks the family members of the signed-in resident.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
  */
 class PortalFamilyMembers implements PortalFamilyMembersInterface {
 	/**
@@ -76,7 +76,7 @@ class PortalFamilyMembers implements PortalFamilyMembersInterface {
 	 *
 	 * @return array<int, array{ref: string, name: string, relation: string, birthYear: string}>|null
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
 	 */
 	public function forSubject(string $subjectRef): ?array {
 		return $this->membersOf(subjectRef: $subjectRef, atHomeOnly: true);
@@ -90,7 +90,7 @@ class PortalFamilyMembers implements PortalFamilyMembersInterface {
 	 *
 	 * @return array<int, array{ref: string, name: string, relation: string, birthYear: string}>|null
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
 	 */
 	public function allForSubject(string $subjectRef): ?array {
 		return $this->membersOf(subjectRef: $subjectRef, atHomeOnly: false);
@@ -139,7 +139,7 @@ class PortalFamilyMembers implements PortalFamilyMembersInterface {
 	 *
 	 * @return array<int, array{ref: string, name: string, relation: string, birthYear: string}>
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
 	 */
 	private function familyEntries(array $person, string $subjectRef, string $home, bool $atHomeOnly): array {
 		$members = [];
@@ -198,7 +198,7 @@ class PortalFamilyMembers implements PortalFamilyMembersInterface {
 	 *
 	 * @return string[] The references that do not hold.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
 	 */
 	public function forged(string $subjectRef, array $refs): array {
 		$family = $this->allForSubject(subjectRef: $subjectRef);
@@ -230,7 +230,7 @@ class PortalFamilyMembers implements PortalFamilyMembersInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
 	 */
 	public function homeOf(string $subjectRef): string {
 		$bsn = $this->bsnOf(subjectRef: $subjectRef);
@@ -293,7 +293,7 @@ class PortalFamilyMembers implements PortalFamilyMembersInterface {
 	 *
 	 * @return array<int, array{ref: string, name: string, relation: string, birthYear: string}>|null
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
 	 */
 	private function fromFamilyLookup(object $provider, string $bsn, string $subjectRef, bool $atHomeOnly): ?array {
 		try {

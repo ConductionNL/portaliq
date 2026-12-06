@@ -14,10 +14,23 @@
 		:help="help"
 		:error="error"
 		:group="group"
+		:checkbox="tick"
 		:errorTestid="`schema-field-error-${field}`"
 		:data-testid="`schema-field-${field}`">
+		<!-- One tick, its label the sentence beside the box (board zuidwaard/PtQuoteAccept). -->
+		<input
+			v-if="tick"
+			:id="id"
+			type="checkbox"
+			class="utrecht-checkbox utrecht-checkbox--html-input"
+			:checked="modelValue === 'true'"
+			:disabled="config.disabled === true"
+			:aria-required="ariaRequired"
+			:aria-invalid="error !== '' ? 'true' : undefined"
+			:aria-describedby="describedBy"
+			@change="$emit('update:modelValue', $event.target.checked ? 'true' : '')" />
 		<FileUpload
-			v-if="input === 'file'"
+			v-else-if="input === 'file'"
 			:id="id"
 			:files="files"
 			:fileKey="fileKey"
@@ -86,6 +99,17 @@
 			:disabled="config.disabled === true"
 			:fewerLabel="translate('One less')"
 			:moreLabel="translate('One more')"
+			@update:modelValue="(value) => $emit('update:modelValue', value)" />
+		<TimeChoices
+			v-else-if="input === 'select' && config.widget === 'timeChoices'"
+			:id="id"
+			:options="options"
+			:modelValue="modelValue"
+			:locale="dayLocale"
+			:noneLabel="translate('There are no free times left.')"
+			:required="required"
+			:invalid="error !== ''"
+			:disabled="config.disabled === true"
 			@update:modelValue="(value) => $emit('update:modelValue', value)" />
 		<ChoiceCards
 			v-else-if="input === 'select' && config.widget === 'choices'"
@@ -159,6 +183,7 @@ import DateChoices from '../forms/DateChoices.vue'
 import DateInputGroup from '../forms/DateInputGroup.vue'
 import FieldShell from '../forms/FieldShell.vue'
 import FileUpload from '../forms/FileUpload.vue'
+import TimeChoices from '../forms/TimeChoices.vue'
 import { DEFAULT_MAX_SIZE_MB } from '../../../shared/fileFieldSubmit.js'
 import { translatorOr } from './forms.js'
 
@@ -186,6 +211,7 @@ export default {
 		DateInputGroup,
 		FieldShell,
 		FileUpload,
+		TimeChoices,
 	},
 
 	props: {
@@ -220,6 +246,17 @@ export default {
 	emits: ['update:modelValue', 'update:endValue', 'pick'],
 
 	computed: {
+		/**
+		 * Whether the field is one tick: `widget: 'tick'`, answered true when
+		 * ticked and left empty otherwise, so a required tick must be ticked.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/site-forms/spec.md#requirement-an-action-field-may-be-one-tick
+		 */
+		tick() {
+			return this.config.widget === 'tick'
+		},
+
 		translate() {
 			return translatorOr(this.t)
 		},
@@ -342,7 +379,8 @@ export default {
 		group() {
 			return (
 				this.input === 'date'
-				|| (this.input === 'select' && this.config.widget === 'choices')
+				|| (this.input === 'select'
+					&& ['choices', 'timeChoices'].includes(this.config.widget))
 			)
 		},
 

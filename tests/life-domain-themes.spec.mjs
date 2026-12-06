@@ -10,7 +10,7 @@
 // Usage:
 //   node --test tests/life-domain-themes.spec.mjs
 //
-// @spec openspec/changes/life-domain-theme-pages/specs/life-domain-themes/spec.md
+// @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/specs/life-domain-themes/spec.md
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -23,26 +23,40 @@ import {
 } from '../src/shared/portalNav.js'
 import { accountRedirect } from '../src/site/lib/accountArea.js'
 import { loadPerRecordRows, residentMenuGroups } from '../src/site/lib/residentMenu.js'
+import { dayInYear } from '../src/site/pages/e/format.js'
 import {
+	actionRoute,
 	countLine,
 	gather,
 	offeredActions,
+	offerTarget,
+	plateWithDashes,
 	productState,
 	productView,
+	recordRoute,
 	rowActions,
 	runningCases,
+	shownValue,
 	sortedProducts,
+	startsFirst,
+	taskFields,
+	taskView,
 	themeCaseCollections,
 	themeCaseCounts,
+	themeCasesHeading,
+	themeCaseSteps,
 	themeCaseViews,
+	themePortalTasks,
 	themesToList,
+	themeYourTurn,
 	whenHolds,
 } from '../src/site/pages/e/themes.js'
 import { sitePageLoader } from '../src/site/pages/registry.js'
 import { mountSfc } from './support/mount-sfc.mjs'
 import { loadSfc, renderSfc } from './support/render-sfc.mjs'
 
-const t = (key, vars = {}) => key.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''))
+// As @nextcloud/l10n: a placeholder without a value stays as it is.
+const t = (key, vars = {}) => key.replace(/\{(\w+)\}/g, (whole, name) => (name in vars ? String(vars[name]) : whole))
 const TODAY = '2026-10-08'
 const PERMITS = {
 	id: 'permits', register: 'dossiq', schema: 'permit', kind: 'products', theme: 'parkeren',
@@ -237,6 +251,13 @@ test('the page lists its blocks and says so when a theme has nothing for the res
 	const shown = page.methods.shownProducts.call(vm, vm.products[0])
 	assert.deepEqual(shown.map((s) => s.view.id), ['p1', 'p3', 'p2'])
 	assert.deepEqual(shown[0].actions.map((a) => a.id), ['plate'])
+	assert.deepEqual(shown.map((s) => s.route), ['', '', ''], 'no page reads one permit, so the titles stay text')
+	// dossiq's mijnVergunning: a record page on the permits makes each title a link (board ThemeOverview).
+	const withPage = { ...vm, contributions: { contributions: [{ ...CONTRIBUTIONS[0], pages: [{ id: 'mijnVergunning', record: { collection: 'permits' }, blocks: [] }] }, CONTRIBUTIONS[1]] } }
+	assert.deepEqual(
+		page.methods.shownProducts.call(withPage, vm.products[0]).map((s) => s.route),
+		['/mijn/dossiq/mijnVergunning/p1', '/mijn/dossiq/mijnVergunning/p3', '/mijn/dossiq/mijnVergunning/p2'],
+	)
 	vm.allProducts = true
 	assert.deepEqual(
 		page.methods.shownProducts.call(vm, vm.products[0]).map((s) => s.view.id),
@@ -477,10 +498,53 @@ test('a running case reads as the board card: number and turn on one line, the d
 	]
 	const views = themeCaseViews(rows, collection, { tr: t, locale: 'nl', today: new Date('2026-10-08T12:00:00') })
 	assert.deepEqual(views, [
-		{ id: 'z1', title: 'Parkeervergunning binnenstad', status: 'Wacht op u', line: 'Case number 2026-0061 · wij wachten op een document', dueDay: '14 november' },
-		{ id: 'z3', title: 'Ontheffing laden en lossen', status: '', line: '', dueDay: '' },
+		{ id: 'z1', title: 'Parkeervergunning binnenstad', number: '2026-0061', status: 'Wacht op u', tone: 'info', line: 'Case number 2026-0061 · wij wachten op een document', dueDay: '14 november' },
+		{ id: 'z3', title: 'Ontheffing laden en lossen', number: '', status: '', tone: 'info', line: '', dueDay: '' },
 	], 'the closed case stays out; a case without number, turn or due day has an empty line and no day')
 	assert.deepEqual(themeCaseViews(null, collection, { tr: t, locale: 'nl', today: new Date() }), [])
+})
+
+test('a case that waits on the resident carries the turn words as its amber tag, not its status', () => {
+	const collection = {
+		...PERMIT_REQUESTS,
+		turnField: 'portalTurn',
+		fieldConfigs: { portalTurn: { valueLabels: { applicant: 'Wacht op u', us: 'In behandeling' } } },
+	}
+	const rows = [
+		{ id: 'z1', title: 'Parkeervergunning Lindelaan', reference: '2026-4885', statusLabel: 'In behandeling', portalTurn: 'applicant' },
+		{ id: 'z2', title: 'Ontheffing laden en lossen', reference: '2026-4886', statusLabel: 'In behandeling', portalTurn: 'us' },
+	]
+	const reading = { tr: t, locale: 'nl', today: new Date('2026-12-03T12:00:00'), yourTurn: ['applicant'] }
+	assert.deepEqual(themeCaseViews(rows, collection, reading).map((v) => [v.status, v.tone, v.line]), [
+		['Wacht op u', 'warning', 'Case number 2026-4885'],
+		['In behandeling', 'info', 'Case number 2026-4886 · In behandeling'],
+	], 'the turn words move from the line into the tag only when it is the resident\'s turn')
+	assert.deepEqual(
+		themeCaseViews(rows, collection, { ...reading, yourTurn: [] }).map((v) => [v.status, v.tone]),
+		[['In behandeling', 'info'], ['In behandeling', 'info']],
+		'without turn values the tag stays the status',
+	)
+})
+
+test('a theme collection takes its turn values from the app\'s cases block over the same data', () => {
+	const contributions = [
+		{
+			app: 'dossiq',
+			collections: [
+				{ id: 'mijnZaken', register: 'dossiq', schema: 'case' },
+				{ id: 'mijnVergunningen', register: 'dossiq', schema: 'permit' },
+			],
+			pages: [
+				{ id: 'overzicht', blocks: [{ type: 'cases', collection: 'mijnZaken', yourTurn: ['applicant'] }, { type: 'cases', collection: 'mijnVergunningen', yourTurn: ['other'] }] },
+				{ id: 'zaken', blocks: [{ type: 'cases', collection: 'mijnZaken' }] },
+			],
+		},
+		{ app: 'pipelinq', collections: [{ id: 'mijnZaken', register: 'dossiq', schema: 'case' }], pages: [{ id: 'x', blocks: [{ type: 'cases', collection: 'mijnZaken', yourTurn: ['elsewhere'] }] }] },
+	]
+	const entry = { app: 'dossiq', collection: { id: 'parkerenZaken', register: 'dossiq', schema: 'case' } }
+	assert.deepEqual(themeYourTurn(entry, contributions), ['applicant'])
+	assert.deepEqual(themeYourTurn({ app: 'dossiq', collection: { register: 'dossiq', schema: 'task' } }, contributions), [], 'other data names no turn')
+	assert.deepEqual(themeYourTurn(entry, null), [])
 })
 
 test('the theme page draws the board: task rows with a due tag, product cards with their last day on the right', async () => {
@@ -489,7 +553,7 @@ test('the theme page draws the board: task rows with a due tag, product cards wi
 	const task = page.find('theme-task')
 	assert.equal(task.tag, 'li', 'a task is a row of the list')
 	assert.match(page.textOf(task), /Kenteken doorgeven/)
-	assert.match(page.textOf(task), /Due 18 oktober 2026/, 'its due day as a tag')
+	assert.match(page.textOf(task), /Due 18 oktober(?! 2026)/, 'its due day as a tag, without the year in this year (board ThemeOverview: "Voor 18 oktober")')
 	const control = page.findAll((n) => n.tag === 'button' && n.parent === task)[0]
 	assert.ok(control, 'the row is one control')
 	await page.fire(control, 'click')
@@ -528,4 +592,316 @@ test('the theme page draws a running case as a card with its due day on the righ
 	assert.match(page.textOf(card), /Parkeervergunning binnenstad In behandeling/)
 	assert.match(page.textOf(card), /Zaaknummer 2026-0061/)
 	assert.equal(page.textOf(page.find('theme-case-due')), 'Due by 14 november')
+})
+
+test('a meta field the app gives an empty label stands without one, not after the schema title', () => {
+	const collection = {
+		...PERMITS,
+		columns: [{ field: 'street', label: 'Address' }, { field: 'plate', label: 'Plate' }],
+		fieldConfigs: { plate: { label: 'Kenteken' }, street: { label: '' } },
+	}
+	const view = productView(ROWS[0], { collection, today: TODAY, format: (d) => d, t })
+	assert.equal(view.meta, 'Kenteken GZ-482-K · Lindelaan 12 · in effect since 2026-01-01')
+	const undeclared = productView(ROWS[0], { collection: { ...collection, fieldConfigs: { plate: { label: 'Kenteken' } } }, today: TODAY, format: (d) => d, t })
+	assert.equal(undeclared.meta, 'Kenteken GZ-482-K · Address Lindelaan 12 · in effect since 2026-01-01', 'no declared label: the column label')
+})
+
+test('a plate reads with its dashes and a template writes the value in its own words', () => {
+	const collection = {
+		...PERMITS,
+		fields: ['name', 'plate', 'hours'],
+		metaFields: ['plate', 'hours'],
+		fieldConfigs: { plate: { label: 'Kenteken', format: 'nl-licence-plate' }, hours: { label: 'Uren', template: 'Nog {value} bezoekersuren over' } },
+	}
+	const view = productView({ ...ROWS[0], plate: 'GZ482K', hours: 26 }, { collection, today: TODAY, format: (d) => d, t })
+	assert.equal(view.meta, 'Kenteken GZ-482-K · Nog 26 bezoekersuren over · in effect since 2026-01-01')
+	const none = productView({ ...ROWS[0], plate: 'GZ482K' }, { collection, today: TODAY, format: (d) => d, t })
+	assert.equal(none.meta, 'Kenteken GZ-482-K · in effect since 2026-01-01', 'no hours: the template is left out')
+	assert.equal(plateWithDashes('GZ482K'), 'GZ-482-K', 'side code 9 splits where letters and digits meet')
+	assert.equal(plateWithDashes('AB1234'), 'AB-12-34', 'side code 1 reads in pairs')
+	assert.equal(plateWithDashes('12ABC3'), '12-ABC-3')
+	assert.equal(plateWithDashes('gz-482-k'), 'GZ-482-K')
+	assert.equal(plateWithDashes('not a plate'), 'not a plate', 'no plate: as it was')
+})
+
+test('the cases block is headed by the label its collections share', () => {
+	const entry = (label) => ({ app: 'dossiq', collection: { id: 'c', kind: 'cases', label } })
+	assert.equal(themeCasesHeading([entry('Mijn zaken over parkeren')]), 'Mijn zaken over parkeren')
+	assert.equal(themeCasesHeading([entry('Mijn zaken over parkeren'), entry('Mijn zaken over parkeren')]), 'Mijn zaken over parkeren')
+	assert.equal(themeCasesHeading([entry('A'), entry('B')]), '', 'labels differ: the page\'s own heading')
+	assert.equal(themeCasesHeading([entry('')]), '', 'no label')
+	assert.equal(themeCasesHeading([]), '')
+})
+
+// @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
+test('a task row takes its title and day from the columns when the collection names neither', () => {
+	// dossiq's parkerenTaken as the aggregate serves it: no titleFields, and
+	// no dueField (kept on cases collections only), but its columns.
+	const collection = {
+		id: 'parkerenTaken',
+		columns: [
+			{ field: 'summary', label: 'Wat wij nodig hebben', render: 'text' },
+			{ field: 'hersteltermijn', label: 'Graag voor', render: 'date' },
+			{ field: 'requestedAt', label: 'Gevraagd op', render: 'date' },
+		],
+	}
+	assert.deepEqual(taskFields(collection), { title: 'summary', due: 'hersteltermijn' })
+	assert.deepEqual(
+		taskView({ summary: 'Betaal de leges', hersteltermijn: '2026-12-10', requestedAt: '2026-11-27' }, collection),
+		{ title: 'Betaal de leges', sub: '', due: '2026-12-10' },
+	)
+	// Declared fields win over the columns.
+	assert.deepEqual(taskFields({ ...collection, titleFields: ['caseTitle'], dueField: 'requestedAt' }), { title: 'caseTitle', due: 'requestedAt' })
+	// Neither: the title or name, no day.
+	assert.deepEqual(taskView({ name: 'Vraag' }, {}), { title: 'Vraag', sub: '', due: '' })
+})
+
+// @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
+test('a task row names its case under its title when the collection says which field holds it', () => {
+	// dossiq's parkerenTaken as the aggregate served it live on 3 Dec 2026.
+	const collection = { id: 'parkerenTaken', titleFields: ['summary'], subtitleFields: ['caseTitle', 'caseNumber'], dueField: 'hersteltermijn' }
+	assert.deepEqual(
+		taskView({ summary: 'Betaal de leges', caseTitle: 'Parkeervergunning Lindelaan', caseNumber: null, hersteltermijn: '2026-12-11' }, collection),
+		{ title: 'Betaal de leges', sub: 'Parkeervergunning Lindelaan', due: '2026-12-11' },
+		'an empty field leaves no stray comma',
+	)
+	assert.equal(
+		taskView({ summary: 'x', caseTitle: 'Parkeervergunning binnenstad', caseNumber: 'zaak 2026-0061' }, collection).sub,
+		'Parkeervergunning binnenstad, zaak 2026-0061',
+	)
+})
+
+// @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
+test('a task line writes a field inside its template, as dossiq declares the case number', () => {
+	const collection = {
+		subtitleFields: ['caseTitle', 'caseIdentifier'],
+		fieldConfigs: { caseIdentifier: { label: 'Zaak', template: 'zaak {value}' } },
+	}
+	assert.equal(
+		taskView({ summary: 'Betaal de leges', caseTitle: 'Parkeervergunning Lindelaan', caseIdentifier: ' 2026-0061 ' }, collection).sub,
+		'Parkeervergunning Lindelaan, zaak 2026-0061',
+	)
+	// No number: no template words either.
+	assert.equal(taskView({ caseTitle: 'Parkeervergunning Lindelaan', caseIdentifier: '' }, collection).sub, 'Parkeervergunning Lindelaan')
+})
+
+// @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
+test('a payment task writes its amount in euros after the case, as dossiq declares it', () => {
+	// dossiq's parkerenTaken with amountDue (aanvullingsverzoek 1.7.0).
+	const collection = {
+		subtitleFields: ['caseTitle', 'caseIdentifier', 'amountDue'],
+		fieldConfigs: {
+			caseIdentifier: { label: 'Zaak', template: 'zaak {value}' },
+			amountDue: { label: 'Te betalen', format: 'eur' },
+		},
+	}
+	const row = { summary: 'Betaal de leges', caseTitle: 'Parkeervergunning binnenstad', caseIdentifier: '2026-0061', amountDue: 38.5 }
+	assert.equal(taskView(row, collection).sub.replace(/\u00a0/g, ' '), 'Parkeervergunning binnenstad, zaak 2026-0061, € 38,50')
+	assert.equal(taskView(row, collection, 'en').sub, 'Parkeervergunning binnenstad, zaak 2026-0061, €38.50')
+	// A request that asks no payment keeps its line as it was.
+	assert.equal(taskView({ ...row, amountDue: null }, collection).sub, 'Parkeervergunning binnenstad, zaak 2026-0061')
+	// Not a number: written as it is, never as "€ NaN".
+	assert.equal(shownValue('gratis', { format: 'eur' }), 'gratis')
+})
+
+// @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
+test('a running case names its step after its number when its steps were read', () => {
+	const collection = {
+		...PERMIT_REQUESTS,
+		turnField: 'portalTurn',
+		fieldConfigs: { portalTurn: { valueLabels: { applicant: 'Wacht op u' } } },
+		steps: { label: 'Waar staat uw aanvraag?', provider: 'caseSteps' },
+	}
+	const rows = [
+		{ id: 'z1', title: 'Parkeervergunning Lindelaan', reference: '2026-4885', statusLabel: 'In behandeling', portalTurn: 'applicant' },
+		{ id: 'z2', title: 'Ontheffing laden en lossen', reference: '2026-4886' },
+	]
+	const steps = {
+		z1: [
+			{ label: 'Ontvangen', state: 'done' },
+			{ label: 'In behandeling', state: 'current' },
+			{ label: 'Besluit', state: 'todo' },
+			{ label: 'Afgehandeld', state: 'todo' },
+		],
+		z2: null,
+	}
+	const reading = { tr: t, locale: 'nl', today: new Date('2026-12-03T12:00:00'), yourTurn: ['applicant'], steps }
+	assert.deepEqual(themeCaseViews(rows, collection, reading).map((view) => view.line), [
+		'Case number 2026-4885 · step 2 of 4',
+		'Case number 2026-4886',
+	], 'a case whose steps could not be read keeps its line without a step')
+	assert.deepEqual(
+		themeCaseViews(rows, collection, { ...reading, steps: undefined }).map((view) => view.line),
+		['Case number 2026-4885', 'Case number 2026-4886'],
+	)
+})
+
+// @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
+test('the theme page reads the steps of its running cases only, from the collection\'s provider', async () => {
+	const asked = []
+	const api = { fetchSteps: async (collection, id) => { asked.push([collection.id, id]); return id === 'bad' ? null : { steps: [{ label: 'A', state: 'current' }] } } }
+	const steps = await themeCaseSteps(api, [
+		{ collection: { id: 'parkerenZaken', steps: { provider: 'caseSteps' } }, rows: [{ id: 'open' }, { id: 'bad' }, { id: 'dicht', _closed: true }] },
+		{ collection: { id: 'zonderStappen' }, rows: [{ id: 'x' }] },
+	])
+	assert.deepEqual(asked, [['parkerenZaken', 'open'], ['parkerenZaken', 'bad']], 'a closed case and a collection without a provider are not asked')
+	assert.deepEqual(steps, { open: [{ label: 'A', state: 'current' }], bad: null })
+	assert.deepEqual(await themeCaseSteps({}, [{ collection: { steps: {} }, rows: [{ id: 'open' }] }]), {}, 'an api without fetchSteps reads none')
+})
+
+// @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
+test('an offered action links to the page that starts it; an endpoint action has none', () => {
+	const contributions = [
+		{ app: 'dossiq', pages: [
+			{ id: 'mijnZaken', blocks: [{ type: 'list', collection: 'mijnZaken' }] },
+			{ id: 'startParkeervergunningBewoners', blocks: [{ type: 'action', action: 'startParkeervergunningBewoners' }] },
+		] },
+		{ app: 'pipelinq', pages: [{ id: 'startKenteken', blocks: [{ type: 'action', action: 'kentekenWijzigen' }] }] },
+	]
+	assert.equal(
+		actionRoute({ app: 'dossiq', action: { id: 'startParkeervergunningBewoners' } }, contributions),
+		'/mijn/dossiq/startParkeervergunningBewoners',
+	)
+	assert.equal(actionRoute({ app: 'dossiq', action: { id: 'kentekenWijzigen' } }, contributions), '', 'another app\'s page does not count')
+	assert.equal(actionRoute({ app: 'dossiq', action: { id: '' } }, contributions), '')
+	assert.equal(actionRoute({ app: 'dossiq', action: { id: 'x' } }, null), '')
+})
+
+// @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
+test('a task day reads without the year in this year, with it otherwise', () => {
+	const today = new Date('2026-12-02T12:00:00')
+	assert.equal(dayInYear('2026-12-08', 'nl', today), '8 december')
+	assert.equal(dayInYear('2027-01-21', 'nl', today), '21 januari 2027')
+	assert.equal(dayInYear('', 'nl', today), '')
+})
+
+// @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
+test('a theme case opens on the app\'s case page for the same data', () => {
+	const contributions = [
+		{ app: 'dossiq', collections: [
+			{ id: 'mijnZaken', register: 'dossiq', schema: 'case' },
+			{ id: 'parkerenZaken', register: 'dossiq', schema: 'case', theme: 'parkeren' },
+			{ id: 'mijnVergunningen', register: 'dossiq', schema: 'permit' },
+		], pages: [
+			{ id: 'overzicht', blocks: [] },
+			{ id: 'mijnZaken', record: { collection: 'mijnZaken' } },
+		] },
+	]
+	const cases = { app: 'dossiq', collection: { id: 'parkerenZaken', register: 'dossiq', schema: 'case' } }
+	assert.equal(recordRoute(cases, 'ea97 96', contributions), '/mijn/dossiq/mijnZaken/ea97%2096')
+	assert.equal(recordRoute({ app: 'dossiq', collection: { id: 'mijnVergunningen', register: 'dossiq', schema: 'permit' } }, 'p1', contributions), '', 'no page reads permits')
+	assert.equal(recordRoute(cases, '', contributions), '')
+	assert.equal(recordRoute({ ...cases, app: 'pipelinq' }, 'x', contributions), '', 'another app has no such page')
+})
+
+// @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
+test('an action on what the resident holds opens the one product it applies to, and starts come first', () => {
+	const contributions = [
+		{ app: 'dossiq', pages: [
+			{ id: 'startParkeervergunningBewoners', blocks: [{ type: 'action', action: 'startParkeervergunningBewoners' }] },
+			{ id: 'bezoekersuren', blocks: [{ type: 'action', action: 'bezoekersurenKopen' }] },
+		] },
+	]
+	const permits = {
+		app: 'dossiq',
+		collection: { id: 'mijnVergunningen', register: 'dossiq', schema: 'permit', rowActions: ['changePermitPlate'] },
+		rows: [{ id: 'p1', soort: 'parkeren-bewoner' }, { id: 'p2', soort: 'parkeren-bezoeker' }],
+	}
+	const endpoint = { id: 'changePermitPlate', type: 'endpoint', endpoint: '/x', rowField: 'id', when: { field: 'soort', op: 'eq', value: 'parkeren-bewoner' } }
+	const kenteken = { app: 'dossiq', action: endpoint }
+	const aanvragen = { app: 'dossiq', action: { id: 'startParkeervergunningBewoners' } }
+	const uren = { app: 'dossiq', action: { id: 'bezoekersurenKopen' } }
+	const target = offerTarget(kenteken, [permits], contributions)
+	assert.equal(target?.id, 'p1', 'only the resident permit holds the when')
+	assert.equal(target.product, permits)
+	assert.equal(offerTarget(aanvragen, [permits], contributions), null, 'a start page wins')
+	const noWhen = { app: 'dossiq', action: { ...endpoint, when: undefined } }
+	assert.equal(offerTarget(noWhen, [permits], contributions), null, 'two permits: no one row to open')
+	assert.equal(offerTarget(kenteken, [], contributions), null)
+	assert.equal(offerTarget({ app: 'pipelinq', action: endpoint }, [permits], contributions), null, 'another app\'s action')
+	assert.deepEqual(
+		startsFirst([kenteken, aanvragen, uren], contributions).map((entry) => entry.action.id),
+		['startParkeervergunningBewoners', 'bezoekersurenKopen', 'changePermitPlate'],
+	)
+})
+
+test('the card of an action on one shown product opens that row\'s form', async () => {
+	const page = await loadSfc('src/site/pages/e/ThemePage.vue')
+	const action = { id: 'changePermitPlate', type: 'endpoint', endpoint: '/x', rowField: 'id', when: { field: 'soort', op: 'eq', value: 'parkeren-bewoner' } }
+	const product = { app: 'dossiq', collection: { id: 'mijnVergunningen', register: 'dossiq', schema: 'permit', rowActions: ['changePermitPlate'] }, rows: [{ id: 'p1', soort: 'parkeren-bewoner' }] }
+	const vm = { products: [product], contributions: { contributions: [] }, shownProducts: () => [{ view: { id: 'p1' } }] }
+	assert.deepEqual(page.methods.heldOffer.call(vm, { app: 'dossiq', action }), { id: 'p1', action, row: product.rows[0] })
+	vm.shownProducts = () => []
+	assert.equal(page.methods.heldOffer.call(vm, { app: 'dossiq', action }), null, 'a row not on the page: the card stays text')
+})
+
+// @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
+test('a portal task on one of the theme\'s cases is a task of the theme, under its case', () => {
+	const cases = [{ id: 'z1', title: 'Parkeervergunning Lindelaan' }]
+	const rows = themePortalTasks([
+		{ uuid: 't1', title: 'Stuur een kopie van uw ID-bewijs', objectUuid: 'z1', state: 'active', dueAt: '2026-12-13T00:00:00+00:00' },
+		{ uuid: 't2', title: 'Elders', objectUuid: 'other', state: 'active' },
+		{ uuid: 't3', title: 'Al gedaan', objectUuid: 'z1', state: 'completed' },
+		{ title: 'Geen uuid', objectUuid: 'z1' },
+	], cases)
+	assert.deepEqual(rows, [{ key: 'portal-task:t1', uuid: 't1', title: 'Stuur een kopie van uw ID-bewijs', sub: 'Parkeervergunning Lindelaan', due: '2026-12-13' }])
+	const numbered = themePortalTasks(
+		[{ uuid: 't1', title: 'Stuur een kopie van uw ID-bewijs', objectUuid: 'z1', state: 'active' }],
+		[{ id: 'z1', title: 'Parkeervergunning Lindelaan', number: '2026-0061' }],
+		(key, vars) => key.replace('case', 'zaak').replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? '')),
+	)
+	assert.equal(numbered[0].sub, 'Parkeervergunning Lindelaan, zaak 2026-0061', 'the line names the case number, as the apps\' task rows do')
+	assert.deepEqual(themePortalTasks(null, cases), [], 'a failed read lists none')
+	assert.deepEqual(themePortalTasks([{ uuid: 't1', objectUuid: 'z1' }], []), [], 'no case of the theme, no task')
+})
+
+test('the theme page lists the portal task on its case beside the app\'s tasks and opens it on my tasks', async () => {
+	const collection = { ...PERMIT_REQUESTS, dueField: 'dueDate' }
+	const tasks = { id: 'parkingTasks', kind: 'tasks', theme: 'parkeren', register: 'dossiq', schema: 'aanvullingsverzoek', titleFields: ['summary'], subtitleFields: ['caseTitle'], dueField: 'hersteltermijn' }
+	const went = []
+	const stored = {}
+	const hadWindow = 'window' in globalThis
+	const oldWindow = globalThis.window
+	globalThis.window = globalThis.window || {}
+	const oldStorage = globalThis.window.sessionStorage
+	globalThis.window.sessionStorage = { setItem: (k, v) => { stored[k] = v }, getItem: (k) => stored[k] ?? null, removeItem: (k) => { delete stored[k] } }
+	try {
+		const page = await mountSfc('src/site/pages/e/ThemePage.vue', {
+			entry: { theme: { slug: 'parkeren', title: 'Parkeren', intro: '', productsLabel: '' } },
+			contributions: { contributions: [{ app: 'dossiq', collections: [collection, tasks], actions: [] }] },
+			api: {
+				fetchCollection: async (c) => (c.id === 'parkingTasks'
+					? [{ id: 'r1', summary: 'Betaal de leges', caseTitle: 'Parkeervergunning Lindelaan', hersteltermijn: '2026-12-20' }]
+					: [{ id: 'z1', title: 'Parkeervergunning Lindelaan', reference: '2026-4885', statusLabel: 'In behandeling' }]),
+				fetchTasks: async () => ({ results: [{ uuid: 'pt1', title: 'Stuur een kopie van uw ID-bewijs', objectUuid: 'z1', state: 'active', dueAt: '2026-12-13' }], total: 1 }),
+			},
+			t,
+			locale: 'nl',
+			today: TODAY,
+			navigate: (target) => went.push(target),
+		})
+		for (let i = 0; i < 5; i++) {
+			await new Promise((resolve) => setTimeout(resolve, 10))
+			await page.flush()
+		}
+		const rows = page.findAll((n) => n.props?.['data-testid'] === 'theme-task')
+		assert.equal(rows.length, 2, 'the portal task and the app\'s task')
+		assert.match(page.textOf(rows[0]), /Stuur een kopie van uw ID-bewijs/, 'soonest first')
+		assert.match(page.textOf(rows[0]), /Parkeervergunning Lindelaan/, 'its case under it')
+		assert.match(page.textOf(rows[1]), /Betaal de leges/)
+		const control = page.findAll((n) => n.tag === 'button' && n.parent === rows[0])[0]
+		assert.ok(control, 'the row is one control')
+		await page.fire(control, 'click')
+		assert.deepEqual(went, ['__tasks__'])
+		assert.equal(Object.values(stored)[0], 'pt1', 'my tasks opens on that task')
+	} finally {
+		if (hadWindow) {
+			globalThis.window = oldWindow
+			if (oldWindow) {
+				oldWindow.sessionStorage = oldStorage
+			}
+		} else {
+			delete globalThis.window
+		}
+	}
 })

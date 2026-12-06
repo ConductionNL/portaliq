@@ -69,7 +69,7 @@ export function flowSteps(steps, titles) {
  * @param {unknown} fetches The step's declared fetches.
  * @return {object} `{fetch}` or `{}`.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
  */
 export function stepFetches(fetches) {
 	if (!Array.isArray(fetches)) {
@@ -88,7 +88,9 @@ export function stepFetches(fetches) {
 }
 
 /**
- * A step's note, `{note: {title, text}}`, when it has words; else nothing.
+ * A step's note, `{note: {title, text, items}}`, when it has words; else
+ * nothing. `items` is a list of short lines (board zuidwaard/PtQuote,
+ * "Goed om te weten").
  *
  * @param {unknown} note The step's declared note.
  * @return {object} `{note}` or `{}`.
@@ -100,7 +102,13 @@ function stepNote(note) {
 	}
 	const title = typeof note.title === 'string' ? note.title.trim() : ''
 	const text = typeof note.text === 'string' ? note.text.trim() : ''
-	return title === '' && text === '' ? {} : { note: { title, text } }
+	const items = (Array.isArray(note.items) ? note.items : [])
+		.filter((item) => typeof item === 'string' && item.trim() !== '')
+		.map((item) => item.trim())
+	if (title === '' && text === '' && items.length === 0) {
+		return {}
+	}
+	return { note: { title, text, ...(items.length > 0 ? { items } : {}) } }
 }
 
 /**

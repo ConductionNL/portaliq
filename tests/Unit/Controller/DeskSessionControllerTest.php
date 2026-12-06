@@ -44,7 +44,7 @@ use PHPUnit\Framework\TestCase;
  * "Inloggen met werkaccount": only a desk group member gets a desk session,
  * and only for a form that allows staff.
  *
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
  */
 class DeskSessionControllerTest extends TestCase {
 

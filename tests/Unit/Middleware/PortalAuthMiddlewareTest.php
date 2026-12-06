@@ -30,7 +30,7 @@ use RuntimeException;
  * (regression), while a no-bearer request matching an anonymous-declared
  * entry passes through.
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T02
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
  * @spec openspec/changes/portal-page-provisioning/tasks.md#5.1
  */
 class PortalAuthMiddlewareTest extends TestCase {
@@ -409,7 +409,7 @@ class PortalAuthMiddlewareTest extends TestCase {
 	public function testTheOtherIntakeMethodsStillNeedASession(): void {
 		$mw = $this->middleware(session: $this->session(subject: null), registry: $this->registry(aggregate: []));
 
-		foreach (['submit', 'family', 'pay', 'status', 'onBehalf'] as $method) {
+		foreach (['family', 'pay', 'status', 'onBehalf'] as $method) {
 			try {
 				$mw->beforeController($this->intakeController(), $method);
 				$this->fail(message: $method . ' answered without a session');
@@ -419,6 +419,22 @@ class PortalAuthMiddlewareTest extends TestCase {
 		}
 
 	}//end testTheOtherIntakeMethodsStillNeedASession()
+
+	/**
+	 * The submit answers without a session: the controller's per-binding
+	 * sign-in gate decides, as it does for the form render.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-public-form-takes-a-submit-without-a-session-req-pfs-001
+	 */
+	public function testTheSubmitPassesTheGateWithoutASession(): void {
+		$mw = $this->middleware(session: $this->session(subject: null), registry: $this->registry(aggregate: []));
+
+		$mw->beforeController($this->intakeController(), 'submit');
+		$this->addToAssertionCount(count: 1);
+
+	}//end testTheSubmitPassesTheGateWithoutASession()
 
 	/**
 	 * The public reads belong to the intake controller only: another guarded

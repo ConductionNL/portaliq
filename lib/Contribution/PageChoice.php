@@ -73,7 +73,7 @@ class PageChoice implements PageChoiceInterface {
 			return $aggregate;
 		}
 
-		$run  = new ArrangeRun(listed: $listed, rank: array_flip(array_keys($listed)));
+		$run  = new ArrangeRun(listed: $listed, rank: array_flip(array_keys($listed)), blocks: $this->restated(navigation: $navigation));
 		$best = [];
 		foreach ($aggregate['contributions'] as $i => $contribution) {
 			$aggregate['contributions'][$i] = $run->arranged(contribution: $contribution);
@@ -242,6 +242,36 @@ class PageChoice implements PageChoiceInterface {
 	 *
 	 * @return array<string, bool>
 	 */
+	/**
+	 * The blocks the choice restates per page, `<app>:<pageId>` => blocks: an
+	 * entry's `blocks` list replaces the page's own blocks on this portal only
+	 * (a-portal-restates-a-pages-blocks). The first entry for a page wins, as
+	 * in listed(); an entry without a list restates nothing.
+	 *
+	 * @param mixed $navigation The portal's navigation for this audience.
+	 *
+	 * @return array<string, array<int, mixed>>
+	 *
+	 * @spec openspec/specs/portal-page-choice/spec.md#requirement-a-portal-may-restate-the-blocks-of-a-page-it-shows-req-pgc-005
+	 */
+	private function restated(mixed $navigation): array {
+		$out  = [];
+		$seen = [];
+		foreach ((is_array($navigation) === true ? $navigation : []) as $entry) {
+			$page = (is_array($entry) === true ? ($entry['page'] ?? null) : null);
+			if (is_string($page) === false || isset($seen[$page]) === true) {
+				continue;
+			}
+
+			$seen[$page] = true;
+			if (is_array($entry['blocks'] ?? null) === true && array_is_list($entry['blocks']) === true && $entry['blocks'] !== []) {
+				$out[$page] = $entry['blocks'];
+			}
+		}
+
+		return $out;
+	}//end restated()
+
 	private function listed(mixed $navigation): array {
 		$out = [];
 		if (is_array($navigation) === false) {

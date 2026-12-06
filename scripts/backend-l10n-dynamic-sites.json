@@ -1,5 +1,5 @@
 {
-	"_note": "Every call of t() or n() in the server tree whose first argument is not a string literal, with where its keys come from. 'tree': the keys are string literals somewhere in lib/, templates/ or appinfo/, so scripts/backend-l10n-keys.js already counts them as backend keys. 'external': the keys are not literals in that tree and are listed under 'keys'. npm run check:backend-l10n fails on a site missing here or listed here and gone.",
+	"_note": "Every call of t() or n() in the server tree whose first argument is not a string literal, with where its keys come from. 'tree': the keys are string literals in the PHP or XML of lib/, templates/ or appinfo/, or in a JSON file the site names under 'json' (JSON is not read otherwise), so scripts/backend-l10n-keys.js already counts them as backend keys. 'external': the keys are not literals in that tree and are listed under 'keys'. npm run check:backend-l10n fails on a site missing here or listed here and gone.",
 	"_meta": {
 		"spdx-license": "EUPL-1.2",
 		"spdx-copyright": "2026 Conduction B.V."
@@ -7,11 +7,11 @@
 	"sites": {
 		"lib/BackgroundJob/NotificationDispatchJob.php::subjectLine::$key": {
 			"source": "tree",
-			"from": "the class constants SUBJECT_KEY and CHANGE_SUBJECT_KEY"
+			"from": "the class constants SUBJECT_KEY, CHANGE_SUBJECT_KEY and NEWS_SUBJECT_KEY"
 		},
 		"lib/BackgroundJob/NotificationDispatchJob.php::bodyText::$key": {
 			"source": "tree",
-			"from": "the class constants BODY_KEY and CHANGE_BODY_KEY"
+			"from": "the class constants BODY_KEY, CHANGE_BODY_KEY and NEWS_BODY_KEY"
 		},
 		"lib/BackgroundJob/PortalTaskDeliveryJob.php::writeInboxMessage::self::SUBJECT_KEYS[$delivery->kind]": {
 			"source": "tree",
@@ -43,15 +43,24 @@
 		},
 		"lib/Controller/ActionSettingsController.php::index::$entry['label']": {
 			"source": "tree",
-			"from": "the labels and descriptions in lib/actions.seed.json"
+			"from": "the labels and descriptions in lib/actions.seed.json",
+			"json": [
+				"lib/actions.seed.json"
+			]
 		},
 		"lib/Controller/ActionSettingsController.php::index::$entry['description']": {
 			"source": "tree",
-			"from": "the labels and descriptions in lib/actions.seed.json"
+			"from": "the labels and descriptions in lib/actions.seed.json",
+			"json": [
+				"lib/actions.seed.json"
+			]
 		},
 		"lib/Controller/ActionSettingsController.php::byGroup::$entry['label']": {
 			"source": "tree",
-			"from": "the labels in lib/actions.seed.json"
+			"from": "the labels in lib/actions.seed.json",
+			"json": [
+				"lib/actions.seed.json"
+			]
 		},
 		"lib/Listener/ChangeMessageWriter.php::messageWords::PortalRecordChangeListener::SUBJECT_KEY": {
 			"source": "tree",

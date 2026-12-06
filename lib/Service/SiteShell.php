@@ -27,6 +27,7 @@ namespace OCA\Portaliq\Service;
 use OCA\Portaliq\Kernel\Contracts\SiteShellInterface;
 use OCA\Portaliq\Service\Cms\SiteCreator;
 use OCA\Portaliq\Service\Cms\SiteIcon;
+use OCA\Portaliq\Service\Theme\PortalHouseStyle;
 use OCA\Portaliq\Kernel\Contracts\SiteOrganisationInterface;
 use OCP\IRequest;
 use OCP\IURLGenerator;
@@ -75,6 +76,7 @@ class SiteShell implements SiteShellInterface {
 	 * @param PortalRuntimeConfigResolverInterface $configResolver Resolves the runtime config built from the portal.
 	 * @param SiteIcon|null               $siteIcon       The portal's own tab icon; null leaves it to the theme.
 	 * @param SiteOrganisationInterface|null $siteOrganisation Names the portal's organisation in the head's creator.
+	 * @param PortalHouseStyle|null          $houseStyle       Puts the instance's house style on a portal that follows it.
 	 */
 	public function __construct(
 		private readonly IRequest $request,
@@ -86,6 +88,7 @@ class SiteShell implements SiteShellInterface {
 		private readonly PortalRuntimeConfigResolverInterface $configResolver,
 		private readonly ?SiteIcon $siteIcon=null,
 		private readonly ?SiteOrganisationInterface $siteOrganisation=null,
+		private readonly ?PortalHouseStyle $houseStyle=null,
 	) {
 		$this->addressing = new SiteAddressing(portalResolver: $portalResolver, urlGenerator: $urlGenerator);
 	}//end __construct()
@@ -98,7 +101,7 @@ class SiteShell implements SiteShellInterface {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
 	 */
 	public function templateParams(string $path = ''): array {
 		$theme = $this->theme();
@@ -145,6 +148,8 @@ class SiteShell implements SiteShellInterface {
 			'themeTokenCss' => $theme->tokenCss(),
 			'themeLogoUrl' => $theme->logoUrl(),
 			'themeAppSheets' => $theme->appSheets(),
+			// How the set draws its hero band (hero-links-read-on-every-hero).
+			'themeHeroGround' => $theme->heroGround(),
 			// The NLDS token set this app ships for the serving portal's
 			// theme, when it has one. Separate from the line above because
 			// they answer different questions: that one is "which theme
@@ -168,6 +173,11 @@ class SiteShell implements SiteShellInterface {
 			// REQ-PIA-002). The template falls back to the theme's icon, then
 			// this app's own mark.
 			'portalIcon'      => $this->sitePortalIcon(),
+			// The portal's own logo, which the header draws over its set's
+			// (example-site-binds-its-organisation-and-logo); '' leaves the set's.
+			'portalLogoUrl'   => $this->sitePortalLogo(),
+			// Its light logo for the dark footer band (mijn-kvk-footer); '' leaves the set's.
+			'portalLightLogoUrl' => $this->sitePortalLogo(light: true),
 			// Who made the pages, with the organisation's kind (REQ-PIA-003).
 			'creator'         => $this->siteCreator(),
 		];
@@ -191,7 +201,9 @@ class SiteShell implements SiteShellInterface {
 		$route = trim($path, '/');
 		if ($route !== '') {
 			$route = '/' . $route;
-		} else {
+		}
+
+		if ($route === '') {
 			$route = trim((string)$this->request->getParam('route', ''));
 		}
 
@@ -277,7 +289,7 @@ class SiteShell implements SiteShellInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-host-that-resolves-no-portal-must-get-no-site-req-srh-003
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-host-that-resolves-no-portal-must-get-no-site-req-srh-003
 	 */
 	public function servesAPortal(): bool {
 		return $this->siteResolvedSlug() !== '';
@@ -295,7 +307,8 @@ class SiteShell implements SiteShellInterface {
 				portalResolver: $this->portalResolver,
 				themeResolver: $this->themeResolver,
 				urlGenerator: $this->urlGenerator,
-				slug: $this->requestedPortalSlug()
+				slug: $this->requestedPortalSlug(),
+				houseStyle: $this->houseStyle
 			);
 		}
 
@@ -348,34 +361,57 @@ class SiteShell implements SiteShellInterface {
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-request-must-resolve-to-exactly-one-portal-or-to-none
 	 */
 	private function siteLocale(): string {
+		// A language the visitor chose with the site's switch wins over the
+		// browser's, as it does for the content the site loads.
+		$chosen = $this->chosenLocale();
+		if ($chosen !== '') {
+			return $this->portalResolver->chosenLocaleFor(portal: $this->servingPortal(), locale: $chosen);
+		}
+
 		$locale = $this->resolveLocale();
 		if ($locale === '') {
 			$locale = 'nl';
 		}
 
-		return $this->localeThePortalServes(locale: $locale);
+		return $this->portalResolver->localeFor(portal: $this->servingPortal(), locale: $locale);
 	}//end siteLocale()
 
 	/**
-	 * The visitor's language held to the portal's declared locales
-	 * (PortalResolver::localeFor). A portal that cannot be resolved serves
-	 * what the visitor asked for, as before.
+	 * The language the visitor chose with the site's switch (`?lang=`), or ''.
 	 *
-	 * @param string $locale The visitor's language, never empty.
+	 * @return string A well-formed language tag, or ''.
 	 *
-	 * @return string The language to serve.
-	 *
-	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
 	 */
-	private function localeThePortalServes(string $locale): string {
-		try {
-			$portal = $this->portalResolver->resolve(request: $this->request, portalSlug: $this->requestedPortalSlug());
-		} catch (\Throwable) {
-			$portal = null;
+	private function chosenLocale(): string {
+		$value = $this->request->getParam('lang');
+		if (is_string($value) === false) {
+			return '';
 		}
 
-		return $this->portalResolver->localeFor(portal: $portal, locale: $locale);
-	}//end localeThePortalServes()
+		$value = strtolower(trim($value));
+		if (preg_match('/^[a-z]{2,3}(-[a-z0-9]{2,8})*$/', $value) !== 1) {
+			return '';
+		}
+
+		return $value;
+	}//end chosenLocale()
+
+	/**
+	 * The portal this request is served as, for its declared locales; null
+	 * when it cannot be resolved (the visitor's language is served as asked).
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
+	 */
+	private function servingPortal(): ?array {
+		try {
+			return $this->portalResolver->resolve(request: $this->request, portalSlug: $this->requestedPortalSlug());
+		} catch (\Throwable) {
+			return null;
+		}
+	}//end servingPortal()
 
 	/**
 	 * The document head for the route this request asks for
@@ -393,7 +429,7 @@ class SiteShell implements SiteShellInterface {
 	 * @return array{title: string, description: string, robots: string, canonical: string, ogImage: string}
 	 *
 	 * @spec openspec/specs/site-page-seo-history-and-media/spec.md
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
 	 */
 	private function siteHead(string $path = ''): array {
 		$portalSlug = $this->requestedPortalSlug();
@@ -427,11 +463,41 @@ class SiteShell implements SiteShellInterface {
 
 		try {
 			$portal = $this->portalResolver->resolve(request: $this->request, portalSlug: $this->requestedPortalSlug());
+			// A portal wearing the house style shows that set's icon and logo.
+			$portal = ($this->houseStyle?->applyTo(portal: $portal) ?? $portal);
 			return $this->siteIcon->forPortal(portal: $portal);
 		} catch (\Throwable) {
 			return '';
 		}
 	}//end sitePortalIcon()
+
+	/**
+	 * The serving portal's own logo, or '' when it sets none that resolves.
+	 *
+	 * @param bool $light True for its light logo on the dark footer band.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-site-header-draws-the-portals-own-logo
+	 */
+	private function sitePortalLogo(bool $light=false): string {
+		if ($this->siteIcon === null) {
+			return '';
+		}
+
+		try {
+			$portal = $this->portalResolver->resolve(request: $this->request, portalSlug: $this->requestedPortalSlug());
+			// A portal wearing the house style shows that set's icon and logo.
+			$portal = ($this->houseStyle?->applyTo(portal: $portal) ?? $portal);
+			if ($light === true) {
+				return $this->siteIcon->lightLogoForPortal(portal: $portal);
+			}
+
+			return $this->siteIcon->logoForPortal(portal: $portal);
+		} catch (\Throwable) {
+			return '';
+		}
+	}//end sitePortalLogo()
 
 	/**
 	 * The head's `DCTERMS.creator`: the portal's organisation and its type, or ''.
@@ -447,7 +513,7 @@ class SiteShell implements SiteShellInterface {
 				return '';
 			}
 
-			return SiteCreator::content(portal: $portal, organisation: $this->siteOrganisation?->forPortal(portal: $portal));
+			return (new SiteCreator())->content(portal: $portal, organisation: $this->siteOrganisation?->forPortal(portal: $portal));
 		} catch (\Throwable) {
 			return '';
 		}

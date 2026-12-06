@@ -59,13 +59,18 @@
 		<template v-else>
 			<ul
 				class="pq-cases-block__list"
-				:class="{ 'pq-cases-block__list--compact': compact }">
+				:class="{
+					'pq-cases-block__list--compact': compact,
+					'pq-cases-block__list--row': cardDisplay === 'row',
+					'pq-cases-block__list--tile': cardDisplay === 'tile',
+				}">
 				<CaseCard
 					v-for="entry in entries"
 					:key="entry.id"
 					:card="entry.card"
 					:route="entry.route"
-					:display="compact ? 'compact' : ''"
+					:display="cardDisplay"
+					:line="entry.line"
 					@open="open(entry)" />
 			</ul>
 			<p
@@ -84,8 +89,10 @@ import CaseCard from './CaseCard.vue'
 import EmptyState from './EmptyState.vue'
 import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
+import { filledLine } from '../../lib/recordHead.js'
 import {
 	keepRecordToOpen,
+	listRoute,
 	recordRoute,
 	sessionStore,
 } from '../../pages/inbox/inbox.js'
@@ -180,10 +187,23 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the block draws the board card.
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		compact() {
 			return this.block?.display === 'compact'
+		},
+
+		/**
+		 * How each card draws: `compact` (the board card), `row` (one line per
+		 * case, as a portal's blockLayout may ask), `tile` (a square card with
+		 * a segmented step bar, case-tile-display) or '' (the folder card).
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+		 */
+		cardDisplay() {
+			const display = this.block?.display
+			return ['compact', 'row', 'tile'].includes(display) ? display : ''
 		},
 
 		/**
@@ -191,7 +211,7 @@ export default {
 		 * `showAll` and the collection has a page.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		showAllLink() {
 			return this.block?.showAll === true && this.allRoute !== ''
@@ -223,12 +243,13 @@ export default {
 		},
 
 		/**
-		 * @return {string} The route of the collection's own page, or ''.
+		 * @return {string} The route of the page that lists the collection's
+		 *   cases, or '': never the record page, which opens empty without one.
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
 		 */
 		allRoute() {
 			return (
-				recordRoute(this.nav, {
+				listRoute(this.nav, {
 					app: this.app,
 					collection: this.block.collection,
 				}) || ''
@@ -265,7 +286,7 @@ export default {
 		 *
 		 * @param {object} row The case row.
 		 * @param {number} index Its place, the key of a row without an id.
-		 * @return {object} `{id, link, route, card}`.
+		 * @return {object} `{id, link, route, card, line}`.
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
 		 */
 		entryOf(row, index) {
@@ -279,6 +300,8 @@ export default {
 					...this.cardContext,
 					steps: this.steps[id]?.steps || null,
 				}),
+
+				line: filledLine(this.block?.line, row, this.locale),
 			}
 		},
 
@@ -358,10 +381,23 @@ export default {
 	padding: 0;
 }
 
-/* The board: cards from 300px, 16px apart, and the link beside the heading. */
+/* The board: cards from 300px, 20px apart, and the link beside the heading. */
 .pq-cases-block__list--compact {
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.75rem), 1fr));
-	gap: 1rem;
+	gap: 1.25rem;
+}
+
+/* Tiles (case-tile-display): columns from 300px that stay that wide when
+   there are fewer cases than columns. */
+.pq-cases-block__list--tile {
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.75rem), 1fr));
+	gap: var(--nldesign-website-account-case-tiles-gap, 1.25rem);
+}
+
+/* Rows: one case under the other, full width (a portal's blockLayout). */
+.pq-cases-block__list--row {
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0;
 }
 
 .pq-cases-block__head {

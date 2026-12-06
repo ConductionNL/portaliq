@@ -56,6 +56,7 @@ export default {
 		'Go to My cases': 'Naar Mijn zaken',
 		'{field} is required.': '{field} is verplicht.',
 		'Choose an option': 'Kies een optie',
+		'There are no free times left.': 'Er zijn geen tijden meer vrij.',
 		'Not everything is filled in yet. Check the fields below.':
 			'Nog niet alles is ingevuld. Controleer de velden hieronder.',
 		'(optional)': '(niet verplicht)',
@@ -165,6 +166,7 @@ export default {
 		'Go to My cases': 'Go to My cases',
 		'{field} is required.': '{field} is required.',
 		'Choose an option': 'Choose an option',
+		'There are no free times left.': 'There are no free times left.',
 		'Not everything is filled in yet. Check the fields below.':
 			'Not everything is filled in yet. Check the fields below.',
 		'(optional)': '(optional)',

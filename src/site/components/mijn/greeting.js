@@ -6,7 +6,8 @@
 // number or the subject reference is no name. Imports nothing, so node tests
 // it.
 //
-// @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+import { filledFrom } from '../../pages/e/recordDetails.js'
 
 /**
  * The first name the session gives, or ''.
@@ -28,9 +29,12 @@ export function firstNameOf(session) {
  * @param {object|null} session The session.
  * @param {Date} now The moment.
  * @param {(key: string, vars?: object) => string} tr The translator.
+ * @param {object} [options] How the portal words it.
+ * @param {boolean} [options.comma] A comma between the salutation and the name (default true); false says "Goedemorgen Fenna".
  * @return {string} The greeting.
+ * @spec openspec/changes/archive/2026-12-06-greeting-punctuation-and-date-case/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-the-greeting-without-a-comma-and-the-date-in-lower-case
  */
-export function greetingFor(session, now, tr) {
+export function greetingFor(session, now, tr, options = {}) {
 	const hour = now.getHours()
 	const part = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'
 	const name = firstNameOf(session)
@@ -39,5 +43,313 @@ export function greetingFor(session, now, tr) {
 		afternoon: 'Good afternoon',
 		evening: 'Good evening',
 	}[part]
-	return name ? tr(`${key}, {name}`, { name }) : tr(key)
+	if (!name) {
+		return tr(key)
+	}
+	return options.comma === false ? `${tr(key)} ${name}` : tr(`${key}, {name}`, { name })
+}
+
+/**
+ * The date over the greeting: "Maandag 5 oktober 2026", or as the language
+ * writes it ("maandag 5 oktober 2026") when the portal turns capitals off.
+ *
+ * @param {string} text The formatted date.
+ * @param {boolean} capitalised Whether the first letter is a capital (default true).
+ * @return {string} The date line.
+ * @spec openspec/changes/archive/2026-12-06-greeting-punctuation-and-date-case/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-the-greeting-without-a-comma-and-the-date-in-lower-case
+ */
+export function dateLineOf(text, capitalised = true) {
+	const value = String(text ?? '')
+	return capitalised === false ? value : value.charAt(0).toUpperCase() + value.slice(1)
+}
+
+/**
+ * A portal text in the page language: `texts[locale]`, else `texts` of its
+ * language (`en` for `en-GB`), else `text`, the portal's own language.
+ *
+ * @param {string} text The portal's text, such as `greetingLine`.
+ * @param {object|null} texts The text per language, such as `greetingLines`.
+ * @param {string} locale The page language.
+ * @return {string} The text, or ''.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-greeting-line-and-the-menu-card-follow-the-page-language-req-gl-003
+ */
+export function portalTextIn(text, texts, locale) {
+	const map = texts && typeof texts === 'object' && !Array.isArray(texts) ? texts : {}
+	const lang = String(locale || '')
+	const base = lang.split('-')[0]
+	const own = String(map[lang] || map[base] || '').trim()
+	return own !== '' ? own : String(text ?? '').trim()
+}
+
+/**
+ * The line a portal words under the greeting, such as "Je bent ingelogd voor
+ * {organisationName}, KVK-nummer {kvkNumber}.", filled from what the session
+ * says about the company (`organisationFacts`, then `organisationName`).
+ * '' without a line, or when a placeholder has no value: a half line never
+ * shows.
+ *
+ * @param {string} template The portal's `greetingLine`.
+ * @param {object|null} session The session.
+ * @return {string} The line, or ''.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
+ */
+export function greetingLineFor(template, session) {
+	const text = typeof template === 'string' ? template.trim() : ''
+	if (text === '') {
+		return ''
+	}
+	const facts = {
+		...(session?.organisationName
+			? { organisationName: String(session.organisationName) }
+			: {}),
+		...(session?.organisationFacts
+		&& typeof session.organisationFacts === 'object'
+			? session.organisationFacts
+			: {}),
+	}
+	let missing = false
+	const line = text.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (match, name) => {
+		const value = Object.hasOwn(facts, name)
+			? String(facts[name] ?? '').trim()
+			: ''
+		if (value === '') {
+			missing = true
+		}
+		return value
+	})
+	return missing ? '' : line
+}
+
+/**
+ * The buttons a portal places beside the greeting, in the page language:
+ * `[{label, route, primary}]`, at most two, the first the primary one. A
+ * label in `labels[locale]` (or its language, `en` for `en-GB`) wins over
+ * `label`; an entry without a label or an in-site route is left out.
+ *
+ * @param {Array<object>|null} actions The portal's `greetingActions`.
+ * @param {string} locale The page language.
+ * @return {Array<{label: string, route: string, primary: boolean}>} The buttons.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
+ */
+export function greetingActionsFor(actions, locale) {
+	if (!Array.isArray(actions)) {
+		return []
+	}
+	const lang = String(locale || '')
+	const base = lang.split('-')[0]
+	return actions
+		.map((action) => {
+			const labels =
+				action?.labels && typeof action.labels === 'object'
+					? action.labels
+					: {}
+			const label = String(
+				labels[lang] || labels[base] || action?.label || '',
+			).trim()
+			const route = String(action?.route || '').trim()
+			return { label, route }
+		})
+		.filter(({ label, route }) => label !== '' && /^\/(?!\/)\S*$/.test(route))
+		.slice(0, 2)
+		.map((action, index) => ({ ...action, primary: index === 0 }))
+}
+
+/**
+ * The card about the signed-in company a portal places on the overview
+ * (`organisationCard`), in the page language and filled from what the
+ * session says about the company: `{title, rows: [{key, label, value}], note}`.
+ * A row whose claim has no value is left out; without any row the card is
+ * null, so a person who signs in for no company sees no empty card.
+ *
+ * @param {object|null} card The portal's `organisationCard`.
+ * @param {object|null} session The session.
+ * @param {string} locale The page language.
+ * @return {{title: string, rows: Array<{key: string, label: string, value: string}>, note: string}|null} The card.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-show-the-signed-in-companys-facts-on-the-overview-req-exs-kvk-002
+ */
+export function organisationCardFor(card, session, locale) {
+	if (!card || typeof card !== 'object' || !Array.isArray(card.rows)) {
+		return null
+	}
+	const lang = String(locale || '')
+	const base = lang.split('-')[0]
+	const inLanguage = (map, fallback) => {
+		const texts = map && typeof map === 'object' ? map : {}
+		return String(texts[lang] || texts[base] || fallback || '').trim()
+	}
+	const facts = {
+		...(session?.organisationName
+			? { organisationName: String(session.organisationName) }
+			: {}),
+		...(session?.organisationFacts
+		&& typeof session.organisationFacts === 'object'
+			? session.organisationFacts
+			: {}),
+	}
+	const rows = card.rows
+		.map((row) => {
+			const fact = String(row?.fact || '')
+			const change = linkIn(row?.change, inLanguage)
+			return {
+				key: fact,
+				label: inLanguage(row?.labels, row?.label),
+				value: Object.hasOwn(facts, fact)
+					? String(facts[fact] ?? '').trim()
+					: '',
+				...(change ? { change } : {}),
+			}
+		})
+		.filter(
+			({ key, label, value }) => key !== '' && label !== '' && value !== '',
+		)
+	const title = inLanguage(card.titles, card.title)
+	if (title === '' || rows.length === 0) {
+		return null
+	}
+	// overview-facts-check-and-aside: where the card stands, its line under
+	// the heading and its link; each only when the portal sets it.
+	const intro = inLanguage(card.intros, card.intro)
+	const link = linkIn(card.link, inLanguage)
+	return {
+		title,
+		rows,
+		// The note may name a fact: "Ingeschreven op {registeredOn|date}" (board kvk/PtHome).
+		note: filledFrom(inLanguage(card.notes, card.note), facts, lang || 'nl'),
+		...(card.placement === 'aside' ? { aside: true } : {}),
+		...(intro !== '' ? { intro } : {}),
+		...(link ? { link } : {}),
+	}
+}
+
+/**
+ * A link of the portal (`{label, labels?, route}`) in the page language, or
+ * null without a label or a route.
+ *
+ * @param {object} link The link.
+ * @param {(map: object, fallback: string) => string} inLanguage The text picker of the caller.
+ * @return {{label: string, route: string}|null}
+ * @spec openspec/changes/overview-facts-check-and-aside/specs/portal-contribution-contract/spec.md
+ */
+function linkIn(link, inLanguage) {
+	if (!link || typeof link !== 'object') {
+		return null
+	}
+	const label = inLanguage(link.labels, link.label)
+	const route = String(link.route || '').trim()
+	return label !== '' && route.startsWith('/') ? { label, route } : null
+}
+
+/**
+ * The portal's own blocks in the overview's side column (`overviewAside`),
+ * in the page language, as BlockNote takes them: `{title, text, label,
+ * route, tone, icon}`. `icon` is a Material Design Icons name drawn before
+ * the title, or ''. A block without a title or a text is left out.
+ *
+ * @param {Array<object>} blocks The portal's blocks.
+ * @param {string} locale The page language.
+ * @return {Array<object>}
+ * @spec openspec/changes/overview-facts-check-and-aside/specs/portal-contribution-contract/spec.md
+ */
+export function overviewAsideFor(blocks, locale) {
+	if (!Array.isArray(blocks)) {
+		return []
+	}
+	const lang = String(locale || '')
+	const base = lang.split('-')[0]
+	const inLanguage = (map, fallback) => {
+		const texts = map && typeof map === 'object' ? map : {}
+		return String(texts[lang] || texts[base] || fallback || '').trim()
+	}
+	return blocks
+		.map((block) => {
+			const link = linkIn(block?.link, inLanguage)
+			return {
+				title: inLanguage(block?.titles, block?.title),
+				text: inLanguage(block?.texts, block?.text),
+				label: link?.label || '',
+				route: link?.route || '',
+				tone: block?.tone === 'tint' ? 'tint' : '',
+				icon: /^[A-Z][A-Za-z0-9]{1,48}$/.test(String(block?.icon || '')) ? block.icon : '',
+			}
+		})
+		.filter(({ title, text }) => title !== '' && text !== '')
+}
+
+/**
+ * The greeting line cut into parts, so the values a portal names in
+ * `greetingLineStrong` (such as `organisationName`) can be set in bold. Each
+ * part is `{text, strong}`; a value that is empty or not in the line leaves
+ * the line as one plain part.
+ *
+ * @param {string} line The filled line, from {@link greetingLineFor}.
+ * @param {object|null} session The session, for the values.
+ * @param {Array<string>|null} names The placeholder names to set in bold.
+ * @return {Array<{text: string, strong: boolean}>} The parts; [] for an empty line.
+ * @spec openspec/changes/greeting-intro-and-organisation-chooser/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-set-values-in-the-greeting-line-in-bold
+ */
+export function greetingLinePartsFor(line, session, names) {
+	const text = String(line ?? '')
+	if (text === '') {
+		return []
+	}
+	const facts = {
+		...(session?.organisationName
+			? { organisationName: String(session.organisationName) }
+			: {}),
+		...(session?.organisationFacts
+		&& typeof session.organisationFacts === 'object'
+			? session.organisationFacts
+			: {}),
+	}
+	const values = (Array.isArray(names) ? names : [])
+		.map((name) => (Object.hasOwn(facts, name) ? String(facts[name] ?? '').trim() : ''))
+		.filter((value) => value !== '')
+		.sort((a, b) => b.length - a.length)
+	const parts = []
+	let rest = text
+	while (rest !== '') {
+		let at = -1
+		let hit = ''
+		for (const value of values) {
+			const index = rest.indexOf(value)
+			if (index !== -1 && (at === -1 || index < at)) {
+				at = index
+				hit = value
+			}
+		}
+		if (at === -1) {
+			parts.push({ text: rest, strong: false })
+			break
+		}
+		if (at > 0) {
+			parts.push({ text: rest.slice(0, at), strong: false })
+		}
+		parts.push({ text: hit, strong: true })
+		rest = rest.slice(at + hit.length)
+	}
+	return parts
+}
+
+/**
+ * The button under the greeting that names the organisation the account acts
+ * for (`greetingOrganisation`), in the page language and filled from the
+ * session: `{label, route}`, or null without a label, an in-site route or a
+ * value for one of its placeholders.
+ *
+ * @param {object|null} organisation The portal's `greetingOrganisation`.
+ * @param {object|null} session The session.
+ * @param {string} locale The page language.
+ * @return {{label: string, route: string}|null} The button.
+ * @spec openspec/changes/greeting-intro-and-organisation-chooser/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-name-the-organisation-under-the-greeting
+ */
+export function greetingOrganisationFor(organisation, session, locale) {
+	if (!organisation || typeof organisation !== 'object') {
+		return null
+	}
+	const [action] = greetingActionsFor([organisation], locale)
+	if (!action) {
+		return null
+	}
+	const label = greetingLineFor(action.label, session)
+	return label === '' ? null : { label, route: action.route }
 }

@@ -1,0 +1,298 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+//
+// The portal's own layout of the blocks an app contributes (`blockLayout`):
+// how a block draws (`display`), what it is called (`label`, per language in
+// `labels`) and where it stands on the page (`place`: `top` across the
+// width, `main`, or `aside` in a side column), in which order it stands
+// (`order`), whether it stands at all (`hidden`), one line under each of
+// its items (`line`, per language in `lines`) and, for a `cases` block,
+// whether it lists open cases only (`open`) and, for a `detail` block, which
+// row it shows before the resident picks one (`opensRow`), and for a
+// `collection` table drawn as a `list`, how its rows read (`rows`). The app's page stays generic;
+// the portal draws it the way its own boards do. Plain functions without
+// Vue, so node tests them.
+//
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+
+/** Where a block may stand. `main` is where every block stands by default. */
+export const PLACES = ['top', 'main', 'aside']
+
+/** The displays a portal may give a block, per block type. */
+const DISPLAYS = {
+	steps: ['list', 'bars', 'highlight'],
+	cases: ['folder', 'compact', 'row'],
+	collection: ['list'],
+}
+
+/**
+ * How a collection table's rows read as a list, in the page language: the
+ * entry's `rows` with the sentences of `rows.translations[locale]` (or its
+ * language) over them. Null without keys.
+ *
+ * @param {object} rows The entry's `rows`.
+ * @param {string} locale The page language.
+ * @return {object|null} `{titleTemplate, subtitleTemplate, subtitleTemplates, amountField, statusField, statusTones}`.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-collection-table-as-a-list
+ */
+export function rowsIn(rows, locale) {
+	if (!rows || typeof rows !== 'object' || Array.isArray(rows)) {
+		return null
+	}
+	const { translations, ...base } = rows
+	const lang = String(locale || '')
+	const all = translations && typeof translations === 'object' ? translations : {}
+	const own = all[lang] || all[lang.split('-')[0]]
+	const merged = { ...base, ...(own && typeof own === 'object' ? own : {}) }
+	return Object.keys(merged).length > 0 ? merged : null
+}
+
+/**
+ * The label of an entry in the page language: `labels[locale]` (or its
+ * language, `en` for `en-GB`), else `label`, else ''. The same for the item
+ * line with `line` and `lines`.
+ *
+ * @param {object} entry The layout entry.
+ * @param {string} locale The page language.
+ * @param {string} one The key of the text (`label`).
+ * @param {string} many The key of the text per language (`labels`).
+ * @return {string} The text, or ''.
+ */
+function labelIn(entry, locale, one = 'label', many = 'labels') {
+	const all =
+		entry[many] && typeof entry[many] === 'object' ? entry[many] : {}
+	const lang = String(locale || '')
+	const own = all[lang] || all[lang.split('-')[0]]
+	return String((typeof own === 'string' && own) || entry[one] || '').trim()
+}
+
+/**
+ * The entry that lays out one block: the first whose `type` and
+ * `collection` are the block's, whose `app` (when it names one) is the
+ * contributing app, whose `page` (when it names one) is the page, so a
+ * block type that stands on several pages (a tasks list on the overview and
+ * on the case page) is laid out on one of them only, and whose `blockDisplay`
+ * (when it names one) is the display the app gave the block, so two blocks
+ * on one collection (the messages as a list and as recent changes) are told
+ * apart, and whose `blockTogether` (when it is a boolean) says whether the
+ * block gathers the papers of several rows in one card (`together`), so the
+ * papers of the shown row and those of the paid ones are told apart too.
+ *
+ * @param {Array<object>|null} layout The portal's `blockLayout`.
+ * @param {object} block The page block.
+ * @param {string} app The contributing app.
+ * @param {string} page The page id.
+ * @return {object|null} The entry.
+ */
+function entryFor(layout, block, app, page) {
+	if (!Array.isArray(layout) || !block || typeof block !== 'object') {
+		return null
+	}
+	const collection = String(block.collection || '')
+	return (
+		layout.find(
+			(entry) =>
+				entry
+				&& typeof entry === 'object'
+				&& entry.type === block.type
+				&& String(entry.collection || '') === collection
+				&& (!entry.app || entry.app === app)
+				&& (!entry.page || entry.page === page)
+				&& (!entry.blockDisplay
+					|| entry.blockDisplay === String(block.display || ''))
+				&& (typeof entry.blockTogether !== 'boolean'
+					|| entry.blockTogether === (block.together === true)),
+		) || null
+	)
+}
+
+/**
+ * One block with the portal's entry applied: a known `display` for that
+ * block type, a non-empty `label`, a known `place`, and `hidden` or a
+ * numeric `order` kept for the page to act on.
+ *
+ * @param {object} block The page block.
+ * @param {object} entry The layout entry.
+ * @param {string} locale The page language.
+ * @return {object} The block, laid out.
+ */
+function laidOut(block, entry, locale) {
+	const changed = { ...block }
+	if ((DISPLAYS[block.type] || []).includes(entry.display)) {
+		changed.display = entry.display
+	}
+	const label = labelIn(entry, locale)
+	if (label !== '') {
+		changed.label = label
+	}
+	// One line under each item, filled from its record by the block.
+	const line = labelIn(entry, locale, 'line', 'lines')
+	if (line !== '') {
+		changed.line = line
+	}
+	if (PLACES.includes(entry.place)) {
+		changed.place = entry.place
+	}
+	if (entry.hidden === true) {
+		changed.hidden = true
+	}
+	if (Number.isFinite(entry.order)) {
+		changed.order = entry.order
+	}
+	// A cases block's open-only filter: `false` lists the closed cases too,
+	// after the open ones (rijkshuisstijl/PtOverview lists the granted parking
+	// permit under Lopende zaken as Afgerond).
+	if (block.type === 'cases' && typeof entry.open === 'boolean') {
+		changed.open = entry.open
+	}
+	// A tasks block that also lists the resident's unfinished forms
+	// (frankendesk/PtOverview: the draft Uittreksel under Vraagt uw actie).
+	if (block.type === 'tasks' && entry.drafts === true) {
+		changed.drafts = true
+	}
+	// A detail block that opens on the first row meeting a condition until
+	// the resident picks one (zuidwaard/PtInvoices opens on the open invoice).
+	// A collection table drawn as a list reads its rows this way
+	// (zuidwaard/PtInvoices: Al je facturen in the side column).
+	if (block.type === 'collection' && changed.display === 'list') {
+		changed.rows = rowsIn(entry.rows, locale) || {}
+	}
+	if (block.type === 'detail' && validRowWhen(entry.opensRow)) {
+		changed.opensRow = { field: entry.opensRow.field, in: [...entry.opensRow.in] }
+	}
+	return changed
+}
+
+/**
+ * Whether a condition is `{field, in}` with a field name and a list.
+ *
+ * @param {object|null|undefined} when The condition.
+ * @return {boolean}
+ */
+function validRowWhen(when) {
+	return (
+		!!when
+		&& typeof when === 'object'
+		&& typeof when.field === 'string'
+		&& when.field !== ''
+		&& Array.isArray(when.in)
+		&& when.in.length > 0
+	)
+}
+
+/**
+ * The row a detail block shows before the resident picks one: the first of
+ * the rows whose `opensRow.field` holds one of `opensRow.in`, else null (a
+ * block without `opensRow` waits for a pick, as before).
+ *
+ * @param {object|null} block The laid-out detail block.
+ * @param {Array<object>|null} rows The collection's rows, in list order.
+ * @return {object|null} The row.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+ */
+export function openingRow(block, rows) {
+	const when = block?.opensRow
+	if (!validRowWhen(when) || !Array.isArray(rows)) {
+		return null
+	}
+	return rows.find((row) => row && when.in.includes(row[when.field])) || null
+}
+
+/**
+ * The blocks with an `order` sorted among themselves, in the slots they
+ * held: a block without one keeps its place, so a portal reorders two
+ * blocks without having to number the rest. Equal orders keep page order.
+ *
+ * @param {Array<object>} blocks The laid-out blocks.
+ * @return {Array<object>} The blocks, ordered.
+ */
+function ordered(blocks) {
+	const slots = []
+	blocks.forEach((block, index) => {
+		if (Number.isFinite(block.order)) {
+			slots.push(index)
+		}
+	})
+	if (slots.length < 2) {
+		return blocks
+	}
+	const sorted = slots
+		.map((index) => blocks[index])
+		.sort((a, b) => a.order - b.order)
+	const out = [...blocks]
+	slots.forEach((index, n) => {
+		out[index] = sorted[n]
+	})
+	return out
+}
+
+/**
+ * A page with the portal's layout applied to each block it names: a known
+ * `display` for that block type, a non-empty `label`, a known `place`, the
+ * blocks with an `order` in that order, and a block the entry marks
+ * `hidden` left out. A block no entry names is left as the app wrote it; an
+ * unknown display or place is ignored, never guessed.
+ *
+ * @param {object|null} page The contribution page.
+ * @param {Array<object>|null} layout The portal's `blockLayout`.
+ * @param {string} app The contributing app.
+ * @param {string} locale The page language.
+ * @return {object|null} The page, laid out.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+ */
+export function withBlockLayout(page, layout, app, locale) {
+	if (
+		!page
+		|| !Array.isArray(page.blocks)
+		|| !Array.isArray(layout)
+		|| layout.length === 0
+	) {
+		return page
+	}
+	const blocks = page.blocks.map((block) => {
+		const entry = entryFor(layout, block, String(app || ''), String(page.id || ''))
+		return entry ? laidOut(block, entry, locale) : block
+	})
+	return {
+		...page,
+		blocks: ordered(blocks.filter((block) => block?.hidden !== true)),
+	}
+}
+
+/**
+ * Where a resolved block stands: its `place`, else `main`.
+ *
+ * @param {object} item The resolved block.
+ * @return {string} `top`, `main` or `aside`.
+ */
+export function placeOf(item) {
+	const place = item?.block?.place
+	return PLACES.includes(place) ? place : 'main'
+}
+
+/**
+ * The page's blocks in the parts they stand in, in page order within each
+ * part. A page that places nothing outside `main` is one part, `all`, so it
+ * draws exactly as before; otherwise `top`, `main` and `aside`, each only
+ * when it holds something (an aside also when the portal puts notes there).
+ *
+ * @param {Array<object>} items The visible resolved blocks.
+ * @param {boolean} asideNotes Whether the portal puts notes in the side column.
+ * @return {Array<{place: string, items: Array<object>}>} The parts.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+ */
+export function pageParts(items, asideNotes = false) {
+	const list = Array.isArray(items) ? items : []
+	const placed = list.some((item) => placeOf(item) !== 'main')
+	if (!placed && !asideNotes) {
+		return [{ place: 'all', items: list }]
+	}
+	const parts = PLACES.map((place) => ({
+		place,
+		items: list.filter((item) => placeOf(item) === place),
+	}))
+	return parts.filter(
+		(part) =>
+			part.items.length > 0 || (part.place === 'aside' && asideNotes),
+	)
+}

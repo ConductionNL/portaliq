@@ -17,6 +17,7 @@ use OCA\Portaliq\Kernel\Support\SessionSigningKey;
 use OCA\Portaliq\Kernel\Support\SubjectAssertionIssuer;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use OCP\IRequest;
 use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -253,7 +254,7 @@ class PortalSessionServiceTest extends TestCase {
 	 * The company's KVK number is signed on the session and survives a
 	 * refresh; a session without one, or with a malformed one, carries none.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t0
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t0
 	 */
 	public function testTheCompanyKvkRidesOnTheSessionAndItsRefresh(): void {
 		$service = $this->service();
@@ -268,6 +269,33 @@ class PortalSessionServiceTest extends TestCase {
 		$none = $service->issueSession(subjectRef: 's2', audience: 'supplier', organisation: 'org-1', kvk: '1234');
 		$this->assertSame('', $service->resolveFromBearer('Bearer ' . $none['token'])['kvk']);
 	}//end testTheCompanyKvkRidesOnTheSessionAndItsRefresh()
+
+	/**
+	 * Choosing a branch and leaving it again keeps the company's KVK number on
+	 * the session: the person still signs in for the same company.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t0
+	 */
+	public function testTheCompanyKvkSurvivesARebranch(): void {
+		$service = $this->service();
+		$issued  = $service->issueSession(
+			subjectRef: 's1',
+			audience: 'supplier',
+			organisation: 'org-1',
+			trust: 'high',
+			provider: 'eherkenning',
+			kvk: '87654321'
+		);
+
+		$narrowed = $service->rebranchSession('Bearer ' . $issued['token'], '000087654321');
+		$this->assertNotNull(actual: $narrowed);
+		$this->assertSame(expected: '87654321', actual: $service->resolveFromBearer('Bearer ' . $narrowed['token'])['kvk']);
+
+		$widened = $service->rebranchSession('Bearer ' . $narrowed['token'], '');
+		$this->assertSame(expected: '87654321', actual: $service->resolveFromBearer('Bearer ' . $widened['token'])['kvk']);
+	}//end testTheCompanyKvkSurvivesARebranch()
 
 	/**
 	 * The resolved subject has exactly these fields, in this order.
@@ -359,6 +387,28 @@ class PortalSessionServiceTest extends TestCase {
 		$this->assertNull($service->resolveFromBearer('Bearer ' . $token));
 
 	}//end testUnknownJtiFailsClosed()
+
+	public function testASessionRecordsTheDeviceItWasSignedInOn(): void {
+		$store = [];
+		$request = $this->createMock(IRequest::class);
+		$request->method('getHeader')->willReturnMap([['User-Agent', 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36']]);
+		$this->service(store: $store, request: $request)->issueSession('s1', 'client', 'org');
+
+		$row = array_values($store)[0];
+		$this->assertSame(['kind' => 'phone', 'system' => 'Android', 'browser' => 'Chrome'], $row['device']);
+		$this->assertSame('', $row['way']);
+
+	}//end testASessionRecordsTheDeviceItWasSignedInOn()
+
+	public function testASessionRecordsItsWayInAndARotationKeepsIt(): void {
+		$store = [];
+		$service = $this->service(store: $store);
+		$issued = $service->issueSession('s1', 'client', 'org', provider: 'email-link');
+		$service->refreshSession('Bearer ' . $issued['token']);
+
+		$this->assertSame(['email-link', 'email-link'], array_column(array_values($store), 'way'));
+
+	}//end testASessionRecordsItsWayInAndARotationKeepsIt()
 
 	public function testLogoutRevokesOnlyItsOwnSession(): void {
 		$store = [];
@@ -488,7 +538,7 @@ class PortalSessionServiceTest extends TestCase {
 	 * A Yivi session carries its disclosed attributes, filtered, through a
 	 * refresh and a branch change; a session without any carries none.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T05
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T05
 	 */
 	public function testDisclosedAttributesStayWithTheSessionChain(): void {
 		$service = $this->service();
@@ -1250,6 +1300,7 @@ class PortalSessionServiceTest extends TestCase {
 		bool $orDown = false,
 		?string $idlePreview = null,
 		?PortalSessionScope $scope = null,
+		?IRequest $request = null,
 	): PortalSessionService {
 		// The signing secret lives in IAppConfig, flagged sensitive (review S4);
 		// IConfig answers the other session settings only.
@@ -1347,7 +1398,8 @@ class PortalSessionServiceTest extends TestCase {
 			$reader,
 			$auditor,
 			$signingKey,
-			new BearerSessionResolver($signingKey, $records, $logger, $scope)
+			new BearerSessionResolver($signingKey, $records, $logger, $scope),
+			$request
 		);
 
 	}//end service()

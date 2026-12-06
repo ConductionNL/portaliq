@@ -34,7 +34,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T02
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
  * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T1
  * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T7
  * @spec openspec/changes/archive/2026-10-09-portal-auth-edge-session-hardening/tasks.md#1.1
@@ -56,7 +56,9 @@ use OCA\Portaliq\Kernel\Contracts\BearerSessionResolverInterface;
 use OCA\Portaliq\Kernel\Support\SessionRecords;
 use OCA\Portaliq\Kernel\Support\SessionSigningKey;
 use OCA\Portaliq\Kernel\Support\SessionTrust;
+use OCA\Portaliq\Service\Session\DeviceLabel;
 use OCP\IConfig;
+use OCP\IRequest;
 use OCP\Security\ISecureRandom;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -64,7 +66,7 @@ use Throwable;
 /**
  * Mints and resolves Portaliq bearer sessions (fail-closed).
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T02
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) -- the auth edge's session
  * lifecycle (mint/resolve/refresh/revoke), each a fail-closed guard chain
@@ -164,6 +166,7 @@ class PortalSessionService implements PortalSessionServiceInterface {
 	 *                                   (portal-session-hardening-v2).
 	 * @param SessionSigningKey $signingKey The signer built from the dedicated secret, or none.
 	 * @param BearerSessionResolverInterface $bearers Resolves incoming bearers (fail-closed).
+	 * @param IRequest|null $request The request a session is minted on, for the device it names.
 	 *
 	 * @spec openspec/changes/archive/2026-10-09-portal-auth-edge-session-hardening/tasks.md#1.1
 	 * @spec openspec/changes/archive/2026-07-24-portal-session-hardening-v2/tasks.md#T01
@@ -177,6 +180,7 @@ class PortalSessionService implements PortalSessionServiceInterface {
 		private readonly AuditTrailService $auditor,
 		SessionSigningKey $signingKey,
 		private readonly BearerSessionResolverInterface $bearers,
+		private readonly ?IRequest $request = null,
 	) {
 		$this->jwt = $signingKey->jwt();
 	}//end __construct()
@@ -246,7 +250,7 @@ class PortalSessionService implements PortalSessionServiceInterface {
 	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-session-must-be-scoped-to-the-portal-that-minted-it
 	 * @spec openspec/changes/archive/2026-09-30-signin-session-idle-warning-and-sso/tasks.md#T10
 	 * @spec openspec/changes/archive/2026-09-30-signin-eherkenning-branch/tasks.md#T02
-	 * @spec openspec/changes/supplier-portal/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
 	 * @spec openspec/changes/archive/2026-10-09-portal-auth-edge-session-hardening/tasks.md#1.3
 	 * @spec openspec/changes/archive/2026-10-09-portal-auth-edge-session-hardening/tasks.md#2.1
 	 * @spec openspec/changes/archive/2026-07-24-portal-session-hardening-v2/tasks.md#T09
@@ -388,6 +392,11 @@ class PortalSessionService implements PortalSessionServiceInterface {
 				'expiresAt' => (new DateTimeImmutable('@' . $expiresAt))->format(DATE_ATOM),
 				'revoked' => false,
 				'authTime' => (new DateTimeImmutable('@' . $originAuthTime))->format(DATE_ATOM),
+				// The device it runs on, so the resident can tell her sessions
+				// apart on Mijn gegevens (sign-out-on-a-device).
+				'device' => (new DeviceLabel())->of(userAgent: (string)($this->request?->getHeader('User-Agent') ?? '')),
+				// The way in (an OIDC provider, `email-link`, `nextcloud`, or '').
+				'way' => (string)($context['provider'] ?? ''),
 			]
 		);
 
@@ -481,7 +490,7 @@ class PortalSessionService implements PortalSessionServiceInterface {
 	 *                                   bearer is absent, malformed, forged,
 	 *                                   expired, or revoked.
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
 	 */
 	public function resolveFromBearer(?string $authorizationHeader): ?array {
 		return $this->bearers->resolveFromBearer(authorizationHeader: $authorizationHeader);

@@ -68,7 +68,7 @@ class BrokerEnvelopeCheck {
 	 * @return array{sub: string, provider: string, trust: string, attributes?: array<string, string>}|null
 	 *
 	 * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-every-claim-portaliq-acts-on-is-checked-req-bel-004
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T05
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T05
 	 */
 	public function check(string $envelope, string $consumerId, string $org, string $provider, int $now): ?array {
 		$claims = $this->matchingClaims(envelope: $envelope, consumerId: $consumerId, org: $org, provider: $provider);

@@ -115,17 +115,19 @@ class PortalCaseListReader implements PortalCaseListReaderInterface {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function ownRowsOfContribution(CaseListRun $run, array $contribution): array {
-		$rows = [];
+		$lists = [];
 		foreach (($contribution['collections'] ?? []) as $collection) {
 			if ($this->isListedCollection(run: $run, collection: $collection) === false) {
 				continue;
 			}
 
-			$source = new CaseListSource(contribution: $contribution, collection: $collection);
-			$rows   = array_merge($rows, $this->ownRowsOfCollection(run: $run, source: $source));
+			$source  = new CaseListSource(contribution: $contribution, collection: $collection);
+			$lists[] = $this->ownRowsOfCollection(run: $run, source: $source);
 		}
 
-		return $rows;
+		// A case two collections of the app hold (Mijn zaken and a theme's
+		// cases) is listed once, as the first collection stamped it.
+		return (new UniqueCaseRows())->merged(lists: $lists);
 	}//end ownRowsOfContribution()
 
 	/**
@@ -157,9 +159,16 @@ class PortalCaseListReader implements PortalCaseListReaderInterface {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function ownRowsOfCollection(CaseListRun $run, CaseListSource $source): array {
+		$read = (new UniqueCaseRows())->merged(
+			lists: [
+				$this->readCases(subject: $run->subject, collection: $source->collection, contributingApp: $source->appId),
+				$this->companyCases(subject: $run->subject, source: $source),
+			]
+		);
+
 		$rows = [];
-		foreach ($this->readCases(subject: $run->subject, collection: $source->collection, contributingApp: $source->appId) as $row) {
-			if (in_array($this->typeOf(row: $row, collection: $source->collection), $run->hidden, true) === true) {
+		foreach ($read as $row) {
+			if (in_array($source->typeOf(row: $row), $run->hidden, true) === true) {
 				continue;
 			}
 
@@ -168,6 +177,43 @@ class PortalCaseListReader implements PortalCaseListReaderInterface {
 
 		return $rows;
 	}//end ownRowsOfCollection()
+
+	/**
+	 * The cases filed for the company an eHerkenning session signs in for.
+	 *
+	 * Such a session files as its company (`kvk:<8 digits>` in the party
+	 * field, SessionPartyField), so the company's own cases are read by the
+	 * party field the collection declares (`mandateField`), whoever of the
+	 * company filed them. Any other session, an eHerkenning session without
+	 * its company's number, or a collection without a party field, reads
+	 * nothing here. A branch session still sees its branch only.
+	 *
+	 * @param array<string, mixed> $subject The resolved subject.
+	 * @param CaseListSource       $source  The case collection and its app.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/portal-my-cases/spec.md#requirement-a-company-session-lists-the-cases-filed-for-its-company
+	 */
+	private function companyCases(array $subject, CaseListSource $source): array {
+		$collection   = $source->collection;
+		$mandateField = (string)($collection['mandateField'] ?? '');
+		$party        = (new MandateParties())->partyOf(subject: $subject);
+		if ($mandateField === '' || $party === null || str_starts_with($party, 'kvk:') === false) {
+			return [];
+		}
+
+		$rows = $this->readParty(
+			collection: $collection,
+			contributingApp: $source->appId,
+			mandateField: $mandateField,
+			party: substr($party, 4),
+			organisation: (string)($subject['organisation'] ?? ''),
+			audience: (string)($subject['audience'] ?? '')
+		);
+
+		return $this->branches->rows(subject: $subject, collection: $collection, rows: $rows);
+	}//end companyCases()
 
 	/**
 	 * A case row stamped with its source, whether it is closed, its status
@@ -180,7 +226,7 @@ class PortalCaseListReader implements PortalCaseListReaderInterface {
 	 */
 	private function stampedRow(array $row, CaseListSource $source): array {
 		$collection = $source->collection;
-		$caseType   = $this->typeOf(row: $row, collection: $collection);
+		$caseType   = $source->typeOf(row: $row);
 
 		$row['_source'] = $source->stamp();
 		$row['_closed'] = (new CaseRowMarker())->isClosed(row: $row, collection: $collection);
@@ -250,30 +296,6 @@ class PortalCaseListReader implements PortalCaseListReaderInterface {
 	}//end listMandatedCases()
 
 	/**
-	 * The case type id of a row, from the collection's `caseTypeField`: a
-	 * plain id, or a reference object carrying `id` or `uuid`.
-	 *
-	 * @param array<string, mixed> $row The case row.
-	 * @param array<string, mixed> $collection The declared `cases` collection.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/portal-case-type-visibility/spec.md#requirement-a-hidden-case-type-does-not-reach-residents-req-osc-002
-	 */
-	private function typeOf(array $row, array $collection): string {
-		$value = ($row[(string)($collection['caseTypeField'] ?? 'caseType')] ?? '');
-		if (is_array($value) === true) {
-			$value = ($value['id'] ?? $value['uuid'] ?? '');
-		}
-
-		if (is_scalar($value) === false) {
-			return '';
-		}
-
-		return (string)$value;
-	}//end typeOf()
-
-	/**
 	 * The mandated rows one contributing app's case collections yield.
 	 *
 	 * A collection that declares no party field (`mandateField`) is skipped,
@@ -299,10 +321,10 @@ class PortalCaseListReader implements PortalCaseListReaderInterface {
 			}
 
 			$source = new CaseListSource(contribution: $contribution, collection: $collection);
-			$rows   = array_merge($rows, $this->mandatedRowsOfCollection(run: $run, source: $source));
+			$rows[] = $this->mandatedRowsOfCollection(run: $run, source: $source);
 		}
 
-		return $rows;
+		return (new UniqueCaseRows())->merged(lists: $rows);
 	}//end mandatedRowsOfContribution()
 
 	/**
@@ -318,7 +340,7 @@ class PortalCaseListReader implements PortalCaseListReaderInterface {
 		$rows = [];
 		foreach ($run->mandates as $mandate) {
 			foreach ($this->mandatedRowsOfMandate(run: $run, source: $source, mandate: $mandate) as $row) {
-				if (in_array($this->typeOf(row: $row, collection: $source->collection), $run->hidden, true) === false) {
+				if (in_array($source->typeOf(row: $row), $run->hidden, true) === false) {
 					$rows[] = $row;
 				}
 			}
@@ -350,13 +372,13 @@ class PortalCaseListReader implements PortalCaseListReaderInterface {
 
 		$read = new MandatedRead(source: $source, mandate: $mandate);
 		$read->described = $described;
-		$read->party     = $this->mandateParty(described: $described);
+		$read->party     = $read->heldFor();
 		if ($read->party === '') {
 			return [];
 		}
 
 		$rows = [];
-		foreach ($this->reachedEntities(mandate: $mandate, party: $read->party) as $entity) {
+		foreach ($read->reachedEntities() as $entity) {
 			if ((string)$entity === '') {
 				continue;
 			}
@@ -390,41 +412,6 @@ class PortalCaseListReader implements PortalCaseListReaderInterface {
 
 		return $this->stampMandatedRows(partyRows: $partyRows, read: $read);
 	}//end mandatedRowsOfEntity()
-
-	/**
-	 * The party a described mandate is held for: the entity it names, else
-	 * its tenant.
-	 *
-	 * @param array<string, mixed> $described The mandate, described.
-	 *
-	 * @return string
-	 */
-	private function mandateParty(array $described): string {
-		$party = $described['onBehalfOf'];
-		if ($party === '') {
-			$party = $described['organisation'];
-		}
-
-		return $party;
-	}//end mandateParty()
-
-	/**
-	 * The entities a mandate reaches, resolved by the caller from the party
-	 * tree; a flat mandate reaches the party it names and no other.
-	 *
-	 * @param array<string, mixed> $mandate The mandate being spent.
-	 * @param string               $party   The party it is held for.
-	 *
-	 * @return array<int, mixed>
-	 */
-	private function reachedEntities(array $mandate, string $party): array {
-		$entities = array_values((array)($mandate['_entities'] ?? []));
-		if ($entities === []) {
-			return [$party];
-		}
-
-		return $entities;
-	}//end reachedEntities()
 
 	/**
 	 * The rows of one party that this mandate really covers, each stamped
@@ -465,8 +452,7 @@ class PortalCaseListReader implements PortalCaseListReaderInterface {
 	 * @return bool
 	 */
 	private function isCoveredRow(MandatedRead $read, array $row): bool {
-		$collection = $read->source->collection;
-		$caseType   = $this->typeOf(row: $row, collection: $collection);
+		$caseType = $read->source->typeOf(row: $row);
 		if ($this->mandates?->covers(mandate: $read->mandate, caseType: $caseType) !== true) {
 			// A mandate narrower than the organisation lists only what it
 			// names.
@@ -475,28 +461,8 @@ class PortalCaseListReader implements PortalCaseListReaderInterface {
 
 		// REQ-PTV-002: a case type that says nothing about parent access is
 		// not reachable that way, whatever the mandate says.
-		return $read->entity === $read->party || $this->reachableThroughAParent(collection: $collection, caseType: $caseType) === true;
+		return $read->entity === $read->party || $read->source->reachableThroughAParent(caseType: $caseType) === true;
 	}//end isCoveredRow()
-
-	/**
-	 * Whether the contribution declares this case type reachable through a
-	 * parent mandate. Silence is a refusal (REQ-PTV-002).
-	 *
-	 * @param array<string, mixed> $collection The declared case collection.
-	 * @param string $caseType The case's type.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/portal-visibility-and-the-party-tree/spec.md
-	 */
-	private function reachableThroughAParent(array $collection, string $caseType): bool {
-		$declared = ($collection['parentReachableTypes'] ?? []);
-		if (is_array($declared) === false || $declared === []) {
-			return false;
-		}
-
-		return in_array($caseType, $declared, true);
-	}//end reachableThroughAParent()
 
 	/**
 	 * Read one case collection by the party a mandate names.

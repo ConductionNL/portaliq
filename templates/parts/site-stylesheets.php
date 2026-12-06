@@ -97,6 +97,15 @@ if ($themeStylesheet !== '' && $themeApp !== null) {
     }
 
     $tokenStylesheets[] = $asset($themeApp, 'css/' . $themeStylesheet . '.css');
+
+    // The set's dark variant, directly after the set (nldesign-theme-integration
+    // 2.2). Its own selectors apply it to a visitor whose browser prefers dark,
+    // on `:root`, where the bridge's roles resolve. The resolver names it only
+    // when the theme app's dark variants switch is on.
+    $themeDarkStylesheet = (string)($themeAppSheets['dark'] ?? '');
+    if ($themeDarkStylesheet !== '') {
+        $tokenStylesheets[] = $asset($themeApp, 'css/' . $themeDarkStylesheet . '.css');
+    }
 }
 
 if ($nldsStylesheet !== '') {
@@ -125,41 +134,6 @@ $themeEmblemUrl = (string)(($_['themeAppSheets'] ?? [])['emblem'] ?? '');
 // (example-site-zuiddrecht); '' when the set ships none.
 $themeEmblemGreyUrl = (string)(($_['themeAppSheets'] ?? [])['emblemGrey'] ?? '');
 
-// NO DARK LAYER IS LINKED HERE, AND THAT IS A MEASURED DECISION.
-//
-// The theme app generates `css/tokens/dark/{set}.css` and linking it is one
-// line. Both versions of that file were rendered and measured on this page:
-//
-//   the artefact as generated before  0 of 1,152,000 pixels changed. It rewrites
-//                                     `--nldesign-color-*`, and this page is
-//                                     painted from `--utrecht-*`. A dark mode
-//                                     that changes nothing reads as a working one.
-//   the artefact after the theme app  53% of pixels changed and 10 of 11 text
-//   was fixed to darken those too     nodes fell below 4.5:1 — #e5e5e5 headings
-//                                     left on the white bands, ratio 1.26.
-//
-// The reason is upstream of the theme app: this site has no token-driven
-// surface layer. Its bands paint their own backgrounds and the page itself is
-// unpainted (the white is the browser canvas — no rule sets it). Darkening the
-// text tokens while the surfaces stay light is strictly worse than having no
-// dark mode, and this is a public government portal.
-//
-// So dark mode waits for the surfaces to read their tokens. Painting `body`
-// from `--utrecht-document-*` was tried and verified harmless (0 pixels changed
-// in light mode) but insufficient on its own — the inner bands stayed white.
-//
-// MEASURED AGAIN 30 NOV 2026, AND THE CAUSE HAS MOVED (nldesign-theme-integration
-// 2.6; `npm run check:dark-surfaces`, Zuiddrecht example site, six pages):
-// the inner bands stayed white because the dark file scopes its values to
-// `body` while the theme bridge maps them onto the component roles on
-// `:root`, where an alias resolves against the LIGHT values. With the file's
-// selector moved to `:root` the page, every band and every card follow the
-// dark set; what stays light is painted from the set's primary (buttons, the
-// footer band). The site's surfaces read their tokens. It still stays
-// unlinked: 13 text nodes remain below AA, all pairs of the generated palette
-// (hero type #111 on the darkened hero, #111 on the primary hover, footer
-// text on the legal band the bridge darkens toward black). Both the scope and
-// the pairs are the theme app's to fix; rerun the check when they land.
 foreach (['nlds/nlds-components', 'nlds/nlds-vendor-a', 'nlds/nlds-vendor-b', 'nlds/nlds-app', 'nlds/nlds-controls'] as $sheet) {
     $stylesheets[] = $asset($appId, 'css/' . $sheet . '.css');
 }
@@ -183,6 +157,12 @@ $stylesheets[] = $asset($appId, 'css/site-theme.css');
 // `nlds-fonts.css` re-declares the same families and weights with urls
 // relative to itself. Same family + weight + style means the LAST declaration
 // wins, so this link must stay after the vendored ones.
+//
+// Last wins only for the glyphs the last face has. The shipped Roboto is a
+// Latin subset, so for an arrow or a check mark the browser falls back to the
+// earlier vendored face with the same descriptors. Those vendored Roboto and
+// Avenir faces therefore point at the shipped files too (no 404 for a missing
+// glyph; tests/vendored-font-urls.spec.mjs).
 $stylesheets[] = $asset($appId, 'css/nlds/nlds-fonts.css');
 
 // THE LICENSED FACES ARE LINKED ONLY WHEN THEY EXIST, AND THE CHECK IS THE FIX.
@@ -273,6 +253,19 @@ $favicon = SiteIcon::first((string)($_['portalIcon'] ?? ''), $themeIcon, $asset(
     <?php foreach ($stylesheets as $href) { ?>
     <link rel="stylesheet" href="<?php p($href); ?>">
     <?php } ?>
+    <?php if ($themeStylesheet !== '') { ?>
+    <!--
+        THE LOGO COMES FROM THE SET'S LOGO FILE, OR THERE IS NONE
+        (no-foreign-logo). The theme app's public bridge maps the header,
+        navbar and footer logo roles onto --nldesign-logo-url (and the inverse
+        logo for the dark footer), but a converted set that loads after it
+        redeclares those roles with an inline image, and in every set that
+        carries one it is the same VNG mark: a KVK or Venray portal showed
+        another organisation's logo. Restated here, after the set and before
+        the portal's own tokens and logo, which still win.
+    -->
+    <style>:root{--conduction-logo-header-background-image:var(--nldesign-logo-url,none);--conduction-logo-navbar-background-image:var(--nldesign-logo-url,none);--conduction-logo-footer-background-image:var(--nldesign-logo-inverse-url,var(--nldesign-logo-url,none))}</style>
+    <?php } ?>
     <?php $themeTokenCss = (string)($_['themeTokenCss'] ?? ''); ?>
     <?php if ($themeTokenCss !== '') { ?>
     <!-- The portal's own token overrides, after its theme (REQ-PTB-002). Already filtered by PortalTokenCss. -->
@@ -286,8 +279,47 @@ $favicon = SiteIcon::first((string)($_['portalIcon'] ?? ''), $themeIcon, $asset(
     -->
     <style>:root{--nldesign-logo-url:url("<?php p($themeLogoUrl); ?>")}</style>
     <?php } ?>
+    <?php $portalLogoUrl = (string)($_['portalLogoUrl'] ?? ''); ?>
+    <?php if ($themeLogoUrl !== '' && (string)($themeAppSheets['dark'] ?? '') !== '' && $themeLogoInverseUrl !== '' && $portalLogoUrl === '') { ?>
+    <!--
+        THE DARK LOGO HAS TO BE ABSOLUTE TOO (nldesign-theme-integration 2.2).
+        The set's dark variant redeclares --nldesign-logo-url with a relative
+        url() under selectors that outweigh the plain :root above (a
+        :root:is(:not(:has(...))) and the body), so in a browser that prefers
+        dark the relative value won and resolved against this app: the header
+        requested /apps/portaliq/img/logos/<set>-dark.svg and drew no logo.
+        Restated here with the dark file's own selectors, after it, so the
+        same weight and the later position win. A portal with its own logo
+        keeps it in both schemes.
+    -->
+    <style>@media (prefers-color-scheme: dark){body:not([data-theme-light]):not([data-theme-dark]):not([data-theme-light-highcontrast]):not([data-theme-dark-highcontrast]),:root:is(:not(:has(> body:is([data-theme-light],[data-theme-dark],[data-theme-light-highcontrast],[data-theme-dark-highcontrast])))){--nldesign-logo-url:url("<?php p($themeLogoInverseUrl); ?>")}}body[data-theme-dark],body[data-themes*=dark],:root:is(:has(> body[data-theme-dark]),:has(> body[data-themes*=dark])){--nldesign-logo-url:url("<?php p($themeLogoInverseUrl); ?>")}</style>
+    <?php } ?>
+    <?php if ($portalLogoUrl !== '') { ?>
+    <!--
+        The portal's own logo (example-site-binds-its-organisation-and-logo),
+        after the set's: a set may draw its header and navbar logo directly,
+        so all three tokens are restated. A portal without a logo emits nothing.
+    -->
+    <style>:root{--nldesign-logo-url:url("<?php p($portalLogoUrl); ?>");--conduction-logo-header-background-image:url("<?php p($portalLogoUrl); ?>");--conduction-logo-navbar-background-image:url("<?php p($portalLogoUrl); ?>")}</style>
+    <?php } ?>
+    <?php if ((string)($_['themeHeroGround'] ?? '') === 'primary') { ?>
+    <!--
+        The set draws its hero on the primary colour (it declares no hero
+        ground of its own), so the hero's popular links take the hero's own
+        type colour (hero-links-read-on-every-hero).
+    -->
+    <style>:root{--pq-hero-popular-color:var(--nldesign-hero-body-color,#fff)}</style>
+    <?php } ?>
     <?php if ($themeLogoInverseUrl !== '') { ?>
     <style>:root{--nldesign-logo-inverse-url:url("<?php p($themeLogoInverseUrl); ?>")}</style>
+    <?php } ?>
+    <?php $portalLightLogoUrl = (string)($_['portalLightLogoUrl'] ?? ''); ?>
+    <?php if ($portalLightLogoUrl !== '') { ?>
+    <!--
+        The portal's own light logo on the dark footer band (mijn-kvk-footer),
+        after the set's. A portal without one emits nothing.
+    -->
+    <style>:root{--nldesign-logo-inverse-url:url("<?php p($portalLightLogoUrl); ?>");--conduction-logo-footer-background-image:url("<?php p($portalLightLogoUrl); ?>")}</style>
     <?php } ?>
     <?php if ($themeEmblemUrl !== '') { ?>
     <style>:root{--nldesign-emblem-url:url("<?php p($themeEmblemUrl); ?>")}</style>

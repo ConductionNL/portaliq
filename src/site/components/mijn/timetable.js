@@ -8,7 +8,9 @@
 //
 // @spec openspec/changes/archive/2026-11-29-calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
 
+import { textLanguage } from '../../../shared/readingLanguage.js'
 import { dayKey } from '../../../shared/recordPage.js'
+import { MIJN_LANGUAGES } from './languages.js'
 
 /** A gap shorter than this many minutes is no break. */
 export const BREAK_FROM_MINUTES = 5
@@ -182,10 +184,8 @@ export function clockOf(date, locale = 'nl') {
 		return ''
 	}
 	const pad = (n) => String(n).padStart(2, '0')
-	const glue = String(locale || 'nl')
-		.toLowerCase()
-		.startsWith('en')
-		? ':'
-		: '.'
+	const glue = textLanguage(locale, MIJN_LANGUAGES) === 'nl'
+		? '.'
+		: ':'
 	return `${pad(date.getHours())}${glue}${pad(date.getMinutes())}`
 }

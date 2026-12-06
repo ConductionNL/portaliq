@@ -77,8 +77,8 @@ class CtaBlockNormaliser {
 	}//end normalise()
 
 	/**
-	 * A cta with its optional keys: `withRecord`, `labelWhenEmpty` and
-	 * `messageTo`.
+	 * A cta with its optional keys: `withRecord`, `labelWhenEmpty`,
+	 * `messageTo`, the group heading and line, and the icon.
 	 *
 	 * @param array<string, mixed> $entry The cta so far.
 	 * @param array<string, mixed> $block The declared block.
@@ -93,8 +93,29 @@ class CtaBlockNormaliser {
 			$entry['withRecord'] = true;
 		}
 
-		return $entry + $this->labelWhenEmptyOf(block: $block) + $this->messageToOf(block: $block);
+		return $entry + $this->labelWhenEmptyOf(block: $block) + $this->messageToOf(block: $block)
+			+ $this->groupOf(block: $block) + $this->iconOf(block: $block) + $this->textOf(block: $block);
 	}//end withOptions()
+
+	/**
+	 * `text`, the line a tile says under its label ("Een digitaal gewaarmerkt
+	 * uittreksel ..."), when it is a usable line: a string of at most four
+	 * labels long (cta-tile-text).
+	 *
+	 * @param array<string, mixed> $block The declared block.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/changes/cta-tile-text/specs/portal-contribution-contract/spec.md
+	 */
+	private function textOf(array $block): array {
+		$text = ($block['text'] ?? null);
+		if (is_string($text) === false || trim($text) === '' || mb_strlen($text) > (4 * self::MAX_LABEL_LENGTH)) {
+			return [];
+		}
+
+		return ['text' => trim($text)];
+	}//end textOf()
 
 	/**
 	 * `labelWhenEmpty`, the label shown when a field the label names is empty
@@ -134,6 +155,63 @@ class CtaBlockNormaliser {
 
 		return ['messageTo' => $field];
 	}//end messageToOf()
+
+	/**
+	 * The heading and line a run of tiles stands under, declared on its first
+	 * tile (board MyOverview, "Wat kan ik regelen" over "Dit kunt u meteen
+	 * online regelen."). A heading over 120 or a line over 240 characters is
+	 * dropped; a line without a heading is dropped too.
+	 *
+	 * @param array<string, mixed> $block The declared block.
+	 *
+	 * @return array<string, string> `groupHeading` and `groupLead`, or neither.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-run-of-tiles-may-stand-under-a-heading-and-a-line
+	 */
+	private function groupOf(array $block): array {
+		$heading = ($block['groupHeading'] ?? null);
+		if (is_string($heading) === false || trim($heading) === '' || mb_strlen($heading) > self::MAX_LABEL_LENGTH) {
+			return [];
+		}
+
+		$out  = ['groupHeading' => trim($heading)];
+		$lead = ($block['groupLead'] ?? null);
+		if (is_string($lead) === true && trim($lead) !== '' && mb_strlen($lead) <= (2 * self::MAX_LABEL_LENGTH)) {
+			$out['groupLead'] = trim($lead);
+		}
+
+		return $out;
+	}//end groupOf()
+
+	/**
+	 * The icon a tile draws before its label (board MyOverview, "Wat kan ik
+	 * regelen"): a named icon from the site's task-tile family (`icon`), or
+	 * the author's own path on the 24 grid (`iconPath`), held to SVG path
+	 * data of at most 400 characters so it can draw a shape but never carry
+	 * markup. A malformed value is dropped.
+	 *
+	 * @param array<string, mixed> $block The declared block.
+	 *
+	 * @return array<string, string> `icon`, `iconPath`, both or neither.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-tile-under-a-heading-may-draw-an-icon-before-its-label
+	 */
+	private function iconOf(array $block): array {
+		$out  = [];
+		$name = ($block['icon'] ?? null);
+		if (is_string($name) === true && preg_match('/^[A-Za-z][A-Za-z0-9]{0,39}$/', $name) === 1) {
+			$out['icon'] = $name;
+		}
+
+		$path = ($block['iconPath'] ?? null);
+		if (is_string($path) === true && trim($path) !== '' && strlen(trim($path)) <= 400
+			&& preg_match('/^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$/', trim($path)) === 1
+		) {
+			$out['iconPath'] = trim($path);
+		}
+
+		return $out;
+	}//end iconOf()
 
 	/**
 	 * Whether a declared target resolves: a known action or page, or a route

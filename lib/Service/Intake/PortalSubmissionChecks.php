@@ -337,7 +337,7 @@ class PortalSubmissionChecks implements PortalSubmissionChecksInterface {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
 	 */
 	private function familyErrors(array $fields, array $answers, ?array $subject): array {
 		$errors = [];
@@ -359,7 +359,7 @@ class PortalSubmissionChecks implements PortalSubmissionChecksInterface {
 	 *
 	 * @return string The field name, or '' when the field is not an answered family field.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
 	 */
 	private function answeredFamilyField(array $field, array $answers): string {
 		$name = (string)($field['name'] ?? '');
@@ -379,7 +379,7 @@ class PortalSubmissionChecks implements PortalSubmissionChecksInterface {
 	 *
 	 * @return array<int|string, mixed> The forged references.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
 	 */
 	private function forgedFamily(array $refs, ?array $subject): array {
 		if ($this->family === null || $subject === null) {
@@ -397,7 +397,7 @@ class PortalSubmissionChecks implements PortalSubmissionChecksInterface {
 	 *
 	 * @return array<int, array{address: string, verifiedAt: string}>
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
 	 */
 	private function verifiedRecord(array $render, array $answers): array {
 		if ($this->emailVerification === null) {
@@ -418,7 +418,7 @@ class PortalSubmissionChecks implements PortalSubmissionChecksInterface {
 	 *
 	 * @return array<string, string> The errors by field name.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
 	 */
 	private function unverifiedEmails(array $render, array $answers, array $proofs, array $site, string $route): array {
 		if ($this->emailVerification === null) {

@@ -36,7 +36,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T08
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T08
  * @spec openspec/changes/archive/2026-11-24-portal-white-label-runtime-config/tasks.md#1.1
  * @spec openspec/changes/archive/2026-11-24-portal-white-label-runtime-config/tasks.md#2.1
  * @spec openspec/changes/archive/2026-11-24-portal-white-label-runtime-config/tasks.md#3.2
@@ -58,6 +58,7 @@ use OCA\Portaliq\Service\SiteShell;
 use OCA\Portaliq\Service\Cms\PlainAddress;
 use OCA\Portaliq\Service\Cms\SiteIcon;
 use OCA\Portaliq\Service\Publication\WithdrawnPublication;
+use OCA\Portaliq\Service\Theme\PortalHouseStyle;
 use OCA\Portaliq\Kernel\Contracts\SiteOrganisationInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -72,7 +73,7 @@ use OCP\IURLGenerator;
 /**
  * Serves the public Portaliq SPA shell.
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T08
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T08
  */
 class PortalPageController extends Controller {
 	/**
@@ -121,6 +122,7 @@ class PortalPageController extends Controller {
 	 * @param PlainPageRendererInterface|null $plainPage The plain version of a page (site-honest-without-javascript).
 	 * @param SiteOrganisationInterface|null $siteOrganisation Names the portal's organisation in the head.
 	 * @param WithdrawnPublication|null $withdrawn Whether a path is a withdrawn publication's page; absent, none is.
+	 * @param PortalHouseStyle|null     $houseStyle Puts the instance's house style on a portal that follows it.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -135,6 +137,7 @@ class PortalPageController extends Controller {
 		private readonly ?PlainPageRendererInterface $plainPage=null,
 		?SiteOrganisationInterface $siteOrganisation=null,
 		private readonly ?WithdrawnPublication $withdrawn=null,
+		?PortalHouseStyle $houseStyle=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->shell = new SiteShell(
@@ -146,7 +149,8 @@ class PortalPageController extends Controller {
 			notices: $notices,
 			configResolver: $configResolver,
 			siteIcon: $siteIcon,
-			siteOrganisation: $siteOrganisation
+			siteOrganisation: $siteOrganisation,
+			houseStyle: $houseStyle
 		);
 	}//end __construct()
 
@@ -387,8 +391,8 @@ class PortalPageController extends Controller {
 	 *
 	 * @return TemplateResponse The site shell, 404 when no portal serves it.
 	 *
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-host-that-resolves-no-portal-must-get-no-site-req-srh-003
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-host-that-resolves-no-portal-must-get-no-site-req-srh-003
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

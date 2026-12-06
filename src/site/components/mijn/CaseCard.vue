@@ -16,8 +16,10 @@
 	`compact` is a white card with the number left and a tag right, the title
 	as a link, a bar and one line under it ("Stap 1 van 5 · klaar uiterlijk 1
 	november"); `row` is one line per case with its number and title, the tag
-	and the day it is due by. The tag reads the turn's words in the warning
-	tone when the resident must act, else the status in the info tone.
+	and the day it is due by, or, with a `line` from the portal, the title over
+	that line and the tag over the step line (rijkshuisstijl/PtOverview). The
+	tag reads the turn's words in the warning tone when the resident must act,
+	else the status in the info tone.
 
 	The title is the card's ONE control, so the control's name is the case
 	title. It stretches over the whole card (as Den Haag's own action link
@@ -91,15 +93,69 @@
 			</span>
 		</div>
 
-		<!-- The board row. -->
+		<!-- The tile (case-tile-display): a square card, the tag and the
+		     number on top, the title, the case type, the step and its name,
+		     one segment per step and a note under it. -->
+		<div
+			v-else-if="display === 'tile'"
+			class="pq-case-card pq-case-card--tile"
+			:class="{ 'pq-case-card--closed': card.closed }"
+			data-display="tile">
+			<span class="pq-case-card__tile-head">
+				<DataBadge
+					v-if="boardTag"
+					:text="boardTag.text"
+					:state="card.closed ? 'success' : boardTag.state" />
+				<span v-if="card.number" class="pq-case-card__tile-number" translate="no">{{
+					card.number
+				}}</span>
+			</span>
+			<p class="pq-case-card__title pq-case-card__title--tile">
+				<a
+					v-if="tag === 'a'"
+					class="pq-case-card__link"
+					:href="href"
+					@click="onClick"
+					>{{ card.title }}</a
+				><button
+					v-else-if="tag === 'button'"
+					class="pq-case-card__link"
+					type="button"
+					@click="onClick">
+					{{ card.title }}</button
+				><span v-else>{{ card.title }}</span>
+			</p>
+			<span v-if="card.typeName" class="pq-case-card__tile-meta">{{ card.typeName }}</span>
+			<span v-if="card.position || tileNote" class="pq-case-card__tile-steps">
+				<span v-if="card.position" class="pq-case-card__tile-step">
+					<span class="pq-case-card__tile-step-label">{{ card.position.text }}</span>
+					<span v-if="tileStepName" class="pq-case-card__tile-meta">{{ tileStepName }}</span>
+				</span>
+				<span
+					v-if="segments.length"
+					class="pq-case-card__segments"
+					aria-hidden="true"
+					><span
+						v-for="(state, index) in segments"
+						:key="index"
+						:class="`pq-case-card__segment pq-case-card__segment--${state}`"
+				/></span>
+				<span v-if="tileNote" class="pq-case-card__tile-note">{{ tileNote }}</span>
+			</span>
+		</div>
+
+		<!-- The board row. With a line: the title over the line, the tag over the step line (rijkshuisstijl/PtOverview). -->
 		<div
 			v-else-if="display === 'row'"
 			class="pq-case-card pq-case-card--board pq-case-card--row"
-			:class="{ 'pq-case-card--closed': card.closed }"
+			:class="{
+				'pq-case-card--closed': card.closed,
+				'pq-case-card--lined': line !== '',
+			}"
 			:data-display="display">
 			<span class="pq-case-card__ident">
 				<span
-					v-if="card.number"
+					v-if="card.number && line === ''"
 					class="pq-case-card__number"
 					translate="no"
 					>{{ card.number }}</span
@@ -119,15 +175,27 @@
 						{{ card.title }}</button
 					><span v-else>{{ card.title }}</span>
 				</p>
+				<span
+					v-if="line !== ''"
+					class="pq-case-card__row-line"
+					data-testid="mijn-case-card-line"
+					>{{ line }}</span
+				>
 			</span>
 			<span class="pq-case-card__tag">
 				<DataBadge
 					v-if="boardTag"
 					:text="boardTag.text"
 					:state="boardTag.state" />
+				<span
+					v-if="line !== '' && stepLine"
+					class="pq-case-card__row-line"
+					data-testid="mijn-case-card-step-line"
+					>{{ stepLine }}</span
+				>
 			</span>
 			<span
-				v-if="card.dueDay"
+				v-if="card.dueDay && line === ''"
 				class="pq-case-card__due"
 				data-testid="mijn-case-card-due">
 				<span class="pq-case-card__due-label">{{ dueLabel }}</span>
@@ -212,10 +280,11 @@
 
 <script>
 import DataBadge from './DataBadge.vue'
+import { caseSegments } from './cases.js'
 import { siteHref } from './rows.js'
 
 /** The displays besides the Den Haag folder card. */
-const DISPLAYS = ['', 'compact', 'folder', 'row']
+const DISPLAYS = ['', 'compact', 'folder', 'row', 'tile']
 
 /**
  * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
@@ -243,6 +312,8 @@ export default {
 			validator: (value) => DISPLAYS.includes(value),
 		},
 
+		/** The line under a row's title, filled from the case by the portal's blockLayout ("MVZ-2026-1187 · ingediend 4 november 2026"); or ''. With it the row draws the tag over the step line. */
+		line: { type: String, default: '' },
 		/** The words before the due day on a row or folder ("Uiterlijk klaar op"). */
 		dueLabel: { type: String, default: '' },
 	},
@@ -286,7 +357,7 @@ export default {
 		 * case: neutral); null without either.
 		 *
 		 * @return {{text: string, state: string}|null}
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		boardTag() {
 			if (this.card.yourTurn && this.card.turn) {
@@ -306,7 +377,7 @@ export default {
 		 * mandate; on the cases page folder, else the case type.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		via() {
 			if (this.mandate) {
@@ -316,13 +387,52 @@ export default {
 		},
 
 		/**
-		 * The one line under a compact card's bar: the step position and the
-		 * day the case is due by, joined by a middle dot.
+		 * The states of a tile's step segments.
+		 *
+		 * @return {Array<string>}
+		 * @spec openspec/changes/archive/2026-12-06-case-tile-display/specs/portal-contribution-contract/spec.md#requirement-a-cases-block-may-draw-its-cases-as-tiles
+		 */
+		segments() {
+			return caseSegments(this.card)
+		},
+
+		/**
+		 * The step's name beside its position on a tile: the status, unless
+		 * the tag already reads it.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/changes/archive/2026-12-06-case-tile-display/specs/portal-contribution-contract/spec.md#requirement-a-cases-block-may-draw-its-cases-as-tiles
+		 */
+		tileStepName() {
+			const status = this.card.status || ''
+			return status && this.boardTag?.text !== status ? status : ''
+		},
+
+		/**
+		 * The note under a tile's bar: how a closed case ended, else the day
+		 * it is ready by, its first letter capitalised.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/archive/2026-12-06-case-tile-display/specs/portal-contribution-contract/spec.md#requirement-a-cases-block-may-draw-its-cases-as-tiles
+		 */
+		tileNote() {
+			const note = this.card.closed ? this.card.outcome || '' : this.card.readyBy || ''
+			return note ? note.charAt(0).toUpperCase() + note.slice(1) : ''
+		},
+
+		/**
+		 * The one line under a compact card's bar: the step position and the
+		 * day the case is due by, joined by a middle dot; for a closed case
+		 * how it ended ("Verleend op 21 november").
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		stepLine() {
+			// A closed case has no step left: how it ended stands there.
+			if (this.card.closed && this.card.outcome) {
+				return this.card.outcome
+			}
 			return [this.card.position?.text, this.card.readyBy]
 				.filter(Boolean)
 				.join(' · ')
@@ -554,10 +664,12 @@ export default {
 	margin-block-start: 1.25rem;
 }
 
+/* The set's light primary first: thematiq's bridge sets the Den Haag card
+   background to the page background for every other set. */
 .pq-case-card--folder {
 	--pq-folder-tint: var(
-		--denhaag-case-card-background-color,
-		var(--nldesign-color-primary-light, #e4ecf6)
+		--nldesign-color-primary-light,
+		var(--denhaag-case-card-background-color, #e4ecf6)
 	);
 	--pq-folder-line: var(--nldesign-color-background-darker, #c5d3e6);
 	position: relative;
@@ -718,6 +830,143 @@ export default {
 	}
 }
 
+/*
+ * THE TILE (case-tile-display): a square card on the own-area panel tokens,
+ * the tag and number on top, one 6px segment per step 4px apart, done in
+ * the success colour, the current step in the primary colour or, when the
+ * resident must act, in the accent. Every measure is a token.
+ */
+.pq-case-card--tile {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: var(--nldesign-website-account-case-tile-gap, 0.75rem);
+	box-sizing: border-box;
+	block-size: 100%;
+	min-block-size: var(--nldesign-website-account-case-tile-min-height, 12.25rem);
+	padding: var(--nldesign-website-account-case-tile-padding, 1.25rem);
+	border: var(--nldesign-website-account-panel-border-width, 1px) solid
+		var(--nldesign-website-account-panel-border-color, var(--nldesign-color-border, #d9d9d9));
+	border-radius: var(--nldesign-website-account-panel-radius, 0);
+	background: var(--nldesign-website-account-panel-background, var(--nldesign-color-background, #fff));
+	color: var(--nldesign-color-text, inherit);
+}
+
+.pq-case-card--tile:hover,
+.pq-case-card--tile:focus-within {
+	border-color: var(--nldesign-color-primary, currentcolor);
+}
+
+.pq-case-card__tile-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.625rem;
+}
+
+.pq-case-card__tile-number,
+.pq-case-card__tile-meta {
+	color: var(--nldesign-website-account-task-meta-color, inherit);
+	font-size: 0.875rem;
+	font-weight: var(--nldesign-website-account-task-meta-font-weight, inherit);
+	opacity: var(--nldesign-website-account-task-meta-opacity, 0.7);
+}
+
+.pq-case-card__title--tile {
+	margin: 0;
+	font-size: var(--nldesign-website-account-case-tile-title-font-size, 1.125rem);
+	font-weight: var(--nldesign-website-account-case-tile-title-font-weight, 700);
+	line-height: 1.3;
+}
+
+.pq-case-card--tile .pq-case-card__link {
+	color: inherit;
+	text-decoration: none;
+}
+
+.pq-case-card--tile .pq-case-card__link:hover {
+	text-decoration: underline;
+}
+
+.pq-case-card--tile .pq-case-card__link::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+}
+
+.pq-case-card__tile-steps {
+	display: flex;
+	flex-direction: column;
+	gap: 0.375rem;
+	margin-block-start: auto;
+}
+
+.pq-case-card__tile-step {
+	display: flex;
+	justify-content: space-between;
+	gap: 0.5rem;
+	font-size: 0.875rem;
+}
+
+.pq-case-card__tile-step-label {
+	font-weight: var(--nldesign-website-account-case-tile-step-font-weight, 700);
+}
+
+.pq-case-card__segments {
+	display: flex;
+	gap: var(--nldesign-website-account-case-segment-gap, 4px);
+}
+
+.pq-case-card__segment {
+	flex: 1;
+	block-size: var(--nldesign-website-account-case-segment-height, 6px);
+	background: var(--nldesign-website-account-case-segment-todo-color, var(--nldesign-color-border, #d9d9d9));
+}
+
+.pq-case-card__segment--done {
+	background: var(--nldesign-website-account-case-segment-done-color, var(--nldesign-color-success, #39870c));
+}
+
+.pq-case-card__segment--current {
+	background: var(--nldesign-website-account-case-segment-current-color, var(--nldesign-color-primary, currentcolor));
+}
+
+.pq-case-card__segment--turn {
+	background: var(--nldesign-website-account-case-segment-turn-color, var(--nldesign-color-accent, var(--nldesign-color-primary, currentcolor)));
+}
+
+.pq-case-card__tile-note {
+	font-size: 0.875rem;
+	font-weight: var(--nldesign-website-account-task-body-font-weight, inherit);
+}
+
+/* The tag on a tile: the task badge face (task-rows-measures), its tone
+   colours first, then the status badge colours. */
+.pq-case-card--tile .pq-data-badge {
+	padding: var(--nldesign-website-account-task-badge-padding, 0.125rem 0.5rem);
+	border-width: 0;
+	border-radius: var(--nldesign-website-account-panel-radius, 0);
+	font-size: var(--nldesign-website-account-task-badge-font-size, 0.8125rem);
+	font-weight: var(--nldesign-website-account-task-badge-font-weight, 700);
+	line-height: var(--nldesign-website-account-task-badge-line-height, inherit);
+	white-space: nowrap;
+}
+
+.pq-case-card--tile .pq-data-badge.nl-data-badge--warning {
+	background-color: var(--nldesign-website-account-task-badge-warning-background, var(--nldesign-component-status-badge-warning-background-color, #fff4de));
+	color: var(--nldesign-website-account-task-badge-warning-color, var(--nldesign-component-status-badge-warning-color, #7a4f00));
+}
+
+.pq-case-card--tile .pq-data-badge.nl-data-badge--info {
+	background-color: var(--nldesign-website-account-task-badge-info-background, var(--nldesign-component-status-badge-info-background-color, #e6f2f5));
+	color: var(--nldesign-website-account-task-badge-info-color, inherit);
+}
+
+.pq-case-card--tile .pq-data-badge.nl-data-badge--success {
+	background-color: var(--nldesign-website-account-task-badge-success-background, var(--nldesign-component-status-badge-success-background-color, #e7f4ea));
+	color: var(--nldesign-website-account-task-badge-success-color, var(--nldesign-component-status-badge-success-color, inherit));
+}
+
 /* The row: the number over the title, the tag, the due day; three columns
    on a wide screen, stacked on a phone. */
 .pq-case-card--row {
@@ -743,5 +992,61 @@ export default {
 	flex-direction: column;
 	gap: 0.125rem;
 	font-size: 1rem;
+}
+/* The lined row (board rijkshuisstijl/PtOverview's Lopende zaken): no card of
+   its own, a hairline above, the title over its line on the left, the tag
+   over the step line on the right; stacked on a phone. */
+.pq-case-card--lined {
+	display: flex;
+	flex-direction: row;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 0.375rem 1rem;
+	padding: 0.875rem 0;
+	border: 0;
+	border-block-start: 1px solid
+		var(
+			--nldesign-website-card-border-color,
+			var(--nldesign-color-border, var(--denhaag-case-card-border-color, #ccc))
+		);
+	border-radius: 0;
+	background-color: transparent;
+}
+
+.pq-case-card--lined .pq-case-card__ident {
+	flex: 1 1 18rem;
+	gap: 0.25rem;
+}
+
+.pq-case-card--lined .pq-case-card__title--board {
+	font-size: 1rem;
+}
+
+.pq-case-card--lined .pq-case-card__title--board .pq-case-card__link {
+	color: inherit;
+}
+
+.pq-case-card--lined .pq-case-card__tag {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 0.375rem;
+	text-align: end;
+}
+
+.pq-case-card__row-line {
+	font-size: 0.875rem;
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
+	);
+}
+
+@media (max-width: 30rem) {
+	.pq-case-card--lined .pq-case-card__tag {
+		align-items: flex-start;
+		text-align: start;
+	}
 }
 </style>

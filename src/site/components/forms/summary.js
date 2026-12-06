@@ -17,6 +17,8 @@
 //
 // @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
 
+import { readsEnglish } from '../../../shared/readingLanguage.js'
+
 /** A date-only answer. */
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/
 
@@ -36,7 +38,7 @@ export function dayWords(text, { locale = 'nl', now = new Date() } = {}) {
 	if (Number.isNaN(day.getTime())) {
 		return ''
 	}
-	const english = String(locale).toLowerCase().startsWith('en')
+	const english = readsEnglish(locale)
 	const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
 	const offset = Math.round((day - today) / 86400000)
 	const relative = english

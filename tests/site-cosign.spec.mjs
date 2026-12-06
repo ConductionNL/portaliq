@@ -12,7 +12,7 @@
 // Usage:
 //   node --test tests/site-cosign.spec.mjs
 //
-// @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+// @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url'
 import { createPortalApi } from '../src/shared/portalApi.js'
 import {
 	answerCosign,
+	CASE_KEY,
 	CODE_KEY,
 	COSIGN_ROUTE,
 	cosignView,
@@ -31,6 +32,7 @@ import {
 	isCosignRoute,
 	normaliseCode,
 	openCosign,
+	recallCase,
 	recallCode,
 	rememberCode,
 	takeCodeFromLink,
@@ -352,4 +354,33 @@ test('Mijn zaken shows the held requests above the case list, in both languages'
 		assert.ok(nl[key], `nl: ${key}`)
 	}
 	assert.equal(nl['Waiting for co-signature by {name}.'], 'Wacht op mede-ondertekening door {name}.')
+})
+
+test('a link for a request that waits on its case keeps the case and kind beside the code, and sends them', async () => {
+	// cosign-waits-on-the-case: the code is the secret, the case and kind say where it is answered.
+	const storage = memoryStorage()
+	const history = { state: null, replaceState: () => {} }
+	const location = { pathname: '/site', search: '', hash: '#cosign=7RQ-K2M&case=0b6c%2Da1&kind=cosign' }
+	assert.equal(takeCodeFromLink(location, history, storage), '7RQ-K2M')
+	assert.deepEqual(recallCase(storage), { case: '0b6c-a1', kind: 'cosign' })
+
+	const fetchImpl = fakeFetch([
+		{ status: 200, body: { submission: { reference: 'ZAAK-1', answers: { Request: 'Woo-verzoek' }, deadline: '2026-10-22' } } },
+		{ status: 200, body: { state: 'signed', reference: '' } },
+	])
+	const conn = { base: '/api', portal: 'gemeente-x', token: 'tok', fetchImpl }
+	const opened = await openCosign(conn, '7RQ-K2M', recallCase(storage))
+	assert.equal(fetchImpl.calls[0].url, '/api/cosign?code=7RQ-K2M&case=0b6c-a1&kind=cosign&portal=gemeente-x')
+	assert.deepEqual(opened.submission.lines, [{ label: 'Request', value: 'Woo-verzoek' }])
+
+	await answerCosign(conn, { code: '7RQ-K2M', action: 'sign', confirmed: true, where: recallCase(storage) })
+	assert.deepEqual(JSON.parse(fetchImpl.calls[1].init.body), { code: '7RQ-K2M', confirmed: true, case: '0b6c-a1', kind: 'cosign', portal: 'gemeente-x' })
+
+	forgetCode(storage)
+	assert.equal(storage.items.has(CASE_KEY), false)
+
+	// A later link that names no case drops the older pair.
+	takeCodeFromLink(location, history, storage)
+	takeCodeFromLink({ pathname: '/site', search: '', hash: '#cosign=AAA-BBB' }, history, storage)
+	assert.deepEqual(recallCase(storage), { case: '', kind: '' })
 })

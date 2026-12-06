@@ -543,6 +543,31 @@ const RESPONSES_ACTION = {
 	requiredFields: ['taskId', 'responses'],
 }
 
+test('the task uuid reaches the app also when its action does not list the task field', async () => {
+	// dossiq's completeChecklistTask declares fields [responses, remarks]
+	// and names taskId only as its taskField.
+	const calls = []
+	const declared = { ...CHECKLIST_ACTION, taskField: 'taskId', fields: ['responses', 'remarks'], requiredFields: ['responses'] }
+	const api = {
+		...fakeApi(),
+		async fetchTask(uuid) {
+			return { ok: true, status: 200, code: '', task: { ...CHECKLIST_TASK, uuid } }
+		},
+		async forwardAction(app, actionId, body) {
+			calls.push([app, actionId, body])
+			return { ok: true, status: 200, body: { completed: true } }
+		},
+	}
+	const aggregate = { contributions: [{ app: 'dossiq', actions: [declared] }] }
+	const page = instance(TasksPage, { api, t, locale: 'en', contributions: aggregate })
+	await page.openTask('task-9')
+	page.answerItem('q1', 'ja')
+	await page.sendVia({ remarks: '' })
+	assert.equal(calls.length, 1)
+	assert.equal(calls[0][2].taskId, 'task-9')
+	assert.deepEqual(calls[0][2].responses, [{ itemId: 'q1', value: 'ja' }])
+})
+
 test('a task that carries a checklist asks each item with its own kind of answer, and sends them as one list', () => {
 	const checklist = taskChecklist(CHECKLIST_TASK)
 	assert.equal(checklist.field, 'responses')

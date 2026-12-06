@@ -206,7 +206,7 @@ class InAppMessagingLeafTest extends TestCase {
 	 * the contact's name, and starts with the resident's message, already
 	 * read by her (site-messages-per-record).
 	 *
-	 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+	 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
 	 */
 	public function testAContactThreadCarriesItsRecordAndFirstMessage(): void {
 		$saved = [];
@@ -226,6 +226,31 @@ class InAppMessagingLeafTest extends TestCase {
 		$this->assertSame(['enr-vera', 'Vera, Groep 7', 'Topografie', 'Meester Daan'], [$saved[0][1]['recordRef'], $saved[0][1]['recordLabel'], $saved[0][1]['title'], $saved[0][1]['staffName']]);
 		$this->assertSame(['guardianMessage', 'thread-7', 'fatima', ['fatima']], [$saved[1][0], $saved[1][1]['threadRef'], $saved[1][1]['senderRef'], $saved[1][1]['readBy']]);
 	}//end testAContactThreadCarriesItsRecordAndFirstMessage()
+
+	/**
+	 * A contact with the collection's record link stores where a staff member
+	 * opens the record, the id in place of `{id}`; without one it stores ''.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-name-who-a-resident-may-write-to-about-each-row
+	 */
+	public function testAContactThreadStoresTheRecordUrl(): void {
+		$saved = [];
+		$store = $this->createMock(MessageStore::class);
+		$store->method('save')->willReturnCallback(
+			static function (string $schema, array $object) use (&$saved): string {
+				$saved[] = [$schema, $object];
+				return $schema === 'messageThread' ? 'thread-7' : 'message-1';
+			}
+		);
+
+		$leaf    = new InAppMessagingLeaf($store, $this->createMock(MessageThreadAccessGuard::class));
+		$contact = ['staffRef' => 'po-leerkracht-09', 'name' => 'Meester Daan', 'recordRef' => 'e-412', 'recordLabel' => 'Vera, Groep 7'];
+		$leaf->createContactThread('fatima', $contact + ['recordLink' => '/apps/learniq/#/enrolments/{id}'], 'Topografie', 'Hallo');
+		$leaf->createContactThread('fatima', $contact, 'Topografie', 'Hallo');
+
+		$this->assertSame('/apps/learniq/#/enrolments/e-412', $saved[0][1]['recordUrl']);
+		$this->assertSame('', $saved[2][1]['recordUrl']);
+	}//end testAContactThreadStoresTheRecordUrl()
 
 	public function testAContactThreadWithoutAMessageOrWithHerselfIsNotStored(): void {
 		$store = $this->createMock(MessageStore::class);

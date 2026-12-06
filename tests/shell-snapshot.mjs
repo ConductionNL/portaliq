@@ -19,7 +19,7 @@
 // `open-publicaties`). PORTALIQ_SNAPSHOT_PAGES="portal:/route,..." replaces
 // the page list.
 //
-// @spec openspec/changes/portal-theme-blocks-and-contributed-pages/tasks.md#task-1-stop-shipping-the-design-systems-css-twice
+// @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/tasks.md#task-1-stop-shipping-the-design-systems-css-twice
 
 import { chromium } from '@playwright/test'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'

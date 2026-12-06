@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\Security\ISecureRandom;
  * portal, the form and the address, so the submit can check it without any
  * state and the proof works for no other address or form.
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
  */
 class PortalEmailVerification implements PortalEmailVerificationInterface {
 
@@ -124,7 +124,7 @@ class PortalEmailVerification implements PortalEmailVerificationInterface {
 	 *
 	 * @return string SENT, INVALID, WAIT, THROTTLED, UNAVAILABLE or FAILED.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
 	 */
 	public function request(array $site, string $route, string $email, string $client, ?int $now=null): string {
 		$cache = $this->store();
@@ -166,7 +166,7 @@ class PortalEmailVerification implements PortalEmailVerificationInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
 	 */
 	private function sentRecently(ICache $cache, string $key, int $now): bool {
 		$held = $cache->get('code:'.$key);
@@ -184,7 +184,7 @@ class PortalEmailVerification implements PortalEmailVerificationInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
 	 */
 	private function throttled(ICache $cache, string $email, string $client, int $now): bool {
 		return $this->spend(cache: $cache, name: 'address:'.hash('sha256', $email), limit: self::PER_ADDRESS, now: $now) === false
@@ -200,7 +200,7 @@ class PortalEmailVerification implements PortalEmailVerificationInterface {
 	 *
 	 * @return string The code.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
 	 */
 	private function storedCode(ICache $cache, string $key, int $now): string {
 		$code = $this->random->generate(6, ISecureRandom::CHAR_DIGITS);
@@ -220,7 +220,7 @@ class PortalEmailVerification implements PortalEmailVerificationInterface {
 	 *
 	 * @return array{ok: bool, error: string, proof: string} The outcome.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
 	 */
 	public function check(string $portal, string $route, string $email, string $code, ?int $now=null): array {
 		$cache = $this->store();
@@ -254,7 +254,7 @@ class PortalEmailVerification implements PortalEmailVerificationInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
 	 */
 	private function liveCode(ICache $cache, string $key, int $now): array|null {
 		$held = $cache->get('code:'.$key);
@@ -276,7 +276,7 @@ class PortalEmailVerification implements PortalEmailVerificationInterface {
 	 *
 	 * @return string|null TOO_MANY, WRONG or null.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
 	 */
 	private function codeFailure(ICache $cache, string $key, array $held, string $code): string|null {
 		if ((int)($held['tries'] ?? 0) >= self::MAX_TRIES) {
@@ -304,7 +304,7 @@ class PortalEmailVerification implements PortalEmailVerificationInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
 	 */
 	public function isVerified(string $portal, string $route, string $email, string $proof, ?int $now=null): bool {
 		$parts = explode('.', $proof);
@@ -331,7 +331,7 @@ class PortalEmailVerification implements PortalEmailVerificationInterface {
 	 *
 	 * @return array<string, string> The errors by field name.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
 	 */
 	public function unverified(array $fields, array $answers, array $proofs, string $portal, string $route): array {
 		$errors = [];
@@ -364,7 +364,7 @@ class PortalEmailVerification implements PortalEmailVerificationInterface {
 	 *
 	 * @return array<int, array{address: string, verifiedAt: string}> One line per verify field that was answered.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
 	 */
 	public function record(array $fields, array $answers, string $verifiedAt): array {
 		$lines = [];
@@ -468,6 +468,7 @@ class PortalEmailVerification implements PortalEmailVerificationInterface {
 	 * @return string
 	 */
 	private function sign(string $portal, string $route, string $email, int $expires): string {
-		return $this->crypto->calculateHMAC('email-verified:'.$portal."\n".$route."\n".$email."\n".$expires);
+		// ICrypto::calculateHMAC answers raw bytes; the proof travels in JSON, so hex.
+		return bin2hex($this->crypto->calculateHMAC('email-verified:'.$portal."\n".$route."\n".$email."\n".$expires));
 	}//end sign()
 }//end class

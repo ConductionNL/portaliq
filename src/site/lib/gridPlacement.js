@@ -12,7 +12,7 @@ import { cellOf } from '../../editor/geometry.js'
  * part that was wrong: a band pulled out of the grid left a 320px void above
  * the run below it on the reference branch (46d7e9f).
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
  */
 
 /**
@@ -24,11 +24,12 @@ import { cellOf } from '../../editor/geometry.js'
  *
  * @param {Array}                    widgets The placements, in order.
  * @param {(key: string, widget: object) => boolean} isBand  Whether a widget is a band.
- * @return {Array} `{band: true, widget}` and `{band: false, widgets, rowOffset}` entries.
+ * @param {Array<{from: number, to: number, tone: string}>} rowBands The page's row bands (`rowBandsOf`), or none.
+ * @return {Array} `{band: true, widget}` and `{band: false, widgets, rowOffset, tone?}` entries.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
  */
-export function runsFor(widgets, isBand) {
+export function runsFor(widgets, isBand, rowBands = []) {
 	const out = []
 
 	for (const widget of widgets || []) {
@@ -37,11 +38,16 @@ export function runsFor(widgets, isBand) {
 			continue
 		}
 
+		// A widget on rows the page paints as a band (`bands`) starts a run
+		// of its own tone, so the band can reach the viewport edge.
+		const tone = toneOfRow(rowBands, widget.gridY)
 		const last = out[out.length - 1]
-		if (last && last.band === false) {
+		if (last && last.band === false && (last.tone || '') === tone) {
 			last.widgets.push(widget)
 		} else {
-			out.push({ band: false, widgets: [widget], rowOffset: 0 })
+			out.push(tone === ''
+				? { band: false, widgets: [widget], rowOffset: 0 }
+				: { band: false, widgets: [widget], rowOffset: 0, tone })
 		}
 	}
 
@@ -66,7 +72,7 @@ export function runsFor(widgets, isBand) {
  * @param {number} rowOffset The run's first authored row; 0 for absolute rows.
  * @return {object} `{gridColumn, gridRow}` style bindings.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
  * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-editor-and-the-public-page-must-place-widgets-identically-req-pie-008
  */
 export function cellStyle(widget, rowOffset = 0) {
@@ -93,8 +99,8 @@ export function cellStyle(widget, rowOffset = 0) {
  * @param {object} widget The placement.
  * @return {boolean} True when it must not be wrapped in a grid cell.
  *
- * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-link-columns-draw-a-heading-over-columns-of-links-on-a-band
- * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-a-banner-may-carry-a-lead-and-a-link
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-link-columns-draw-a-heading-over-columns-of-links-on-a-band
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-banner-may-carry-a-lead-and-a-link
  */
 export function ownBand(key, widget) {
 	if (key === 'nlLinkColumns') {
@@ -139,9 +145,20 @@ export function asideOf(body) {
  */
 export function isAsideRun(widgets) {
 	const cells = (widgets || []).map((widget) => cellOf(widget))
-	const main = cells.some((cell) => cell.gridX === 0 && cell.gridWidth < 12)
+	const mainWidth = Math.max(
+		0,
+		...cells
+			.filter((cell) => cell.gridX === 0 && cell.gridWidth < 12)
+			.map((cell) => cell.gridWidth),
+	)
+	const main = mainWidth > 0
+	// The aside is narrower than the main column: two equal halves are a row
+	// of two, not a main column beside an aside.
 	const side = cells.some(
-		(cell) => cell.gridX > 0 && cell.gridX + cell.gridWidth === 12,
+		(cell) =>
+			cell.gridX > 0
+			&& cell.gridX + cell.gridWidth === 12
+			&& cell.gridWidth < mainWidth,
 	)
 	const rest = cells.every(
 		(cell) =>
@@ -150,6 +167,83 @@ export function isAsideRun(widgets) {
 			|| cell.gridX + cell.gridWidth === 12,
 	)
 	return main && side && rest
+}
+
+/**
+ * Whether a set of placements is one row of equal halves: at least two
+ * widgets, each six columns wide at column 0 or 6 (board Zuiddrecht Home,
+ * "Online melden" beside "Liever bellen?").
+ *
+ * @param {Array<object>} widgets The placements.
+ * @return {boolean}
+ *
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-melding-may-be-an-amber-notice-and-two-meldingen-may-stand-as-halves
+ */
+export function isHalvesRow(widgets) {
+	const cells = (widgets || []).map((widget) => cellOf(widget))
+	return (
+		cells.length >= 2
+		&& cells.every(
+			(cell) => cell.gridWidth === 6 && (cell.gridX === 0 || cell.gridX === 6),
+		)
+	)
+}
+
+/**
+ * On a page with an aside, lift each row of equal halves out of its run into
+ * a run of its own, so the two stand as halves across the page instead of the
+ * right one being drawn in the aside column. A row is lifted only where no
+ * other widget of the run crosses its rows; everything else stays as authored.
+ *
+ * @param {Array} runs The entries `runsFor` returns.
+ * @return {Array} The same entries, a run split around each row of halves.
+ *
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-melding-may-be-an-amber-notice-and-two-meldingen-may-stand-as-halves
+ */
+export function liftHalvesRows(runs) {
+	const out = []
+	for (const run of runs || []) {
+		if (run.band) {
+			out.push(run)
+			continue
+		}
+		const cells = run.widgets.map((widget) => ({ widget, cell: cellOf(widget) }))
+		const cuts = [...new Set(cells.flatMap(({ cell }) => [cell.gridY, cell.gridY + cell.gridHeight]))]
+			.sort((a, b) => a - b)
+			// A cut is free when no widget starts above it and ends below it.
+			.filter((y) => !cells.some(({ cell }) => cell.gridY < y && cell.gridY + cell.gridHeight > y))
+		const segments = []
+		for (let index = 0; index < cuts.length - 1; index++) {
+			const widgets = cells
+				.filter(({ cell }) => cell.gridY >= cuts[index] && cell.gridY < cuts[index + 1])
+				.map(({ widget }) => widget)
+			if (widgets.length > 0) {
+				segments.push({ widgets, halves: isHalvesRow(widgets) })
+			}
+		}
+		if (!segments.some((segment) => segment.halves)) {
+			out.push(run)
+			continue
+		}
+		const merged = []
+		for (const segment of segments) {
+			const last = merged[merged.length - 1]
+			if (last && !last.halves && !segment.halves) {
+				last.widgets.push(...segment.widgets)
+			} else {
+				merged.push({ widgets: [...segment.widgets], halves: segment.halves })
+			}
+		}
+		for (const segment of merged) {
+			out.push({
+				band: false,
+				widgets: segment.widgets,
+				rowOffset: Math.min(...segment.widgets.map((w) => cellOf(w).gridY)),
+				...(run.tone ? { tone: run.tone } : {}),
+			})
+		}
+	}
+	return out
 }
 
 /**
@@ -173,4 +267,101 @@ export function asideCellStyle(widget, rowOffset = 0) {
 		gridColumn = '1'
 	}
 	return { gridColumn, gridRow }
+}
+
+/**
+ * A main-and-aside run as stacks: each column of a stretch between two
+ * full-width rows stands as one stack, so a tall card in one column opens no
+ * gap in the other (board Zuiddrecht Home: "Uitgelichte onderwerpen" sits
+ * right under "Nieuws" while the aside goes on). A full-width widget keeps
+ * its own row.
+ *
+ * @param {Array} widgets The run's placements.
+ * @return {Array<{gridColumn: string, gridRow: string, widgets: Array}>} The pieces, top to bottom, main before aside.
+ *
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-beside-an-aside-each-column-stacks-on-its-own
+ */
+export function asideStacks(widgets) {
+	const ordered = (widgets || [])
+		.map((widget, index) => ({ widget, cell: cellOf(widget), index }))
+		.sort((a, b) => a.cell.gridY - b.cell.gridY || a.cell.gridX - b.cell.gridX || a.index - b.index)
+	const pieces = []
+	let main = null
+	let aside = null
+	let row = 0
+	const close = () => {
+		if (main === null && aside === null) {
+			return
+		}
+		row += 1
+		for (const [column, list] of [['1', main], ['2', aside]]) {
+			if (list !== null) {
+				pieces.push({ gridColumn: column, gridRow: `${row} / span 1`, widgets: list })
+			}
+		}
+		main = null
+		aside = null
+	}
+
+	for (const { widget, cell } of ordered) {
+		if (cell.gridWidth >= 12) {
+			close()
+			row += 1
+			pieces.push({ gridColumn: '1 / -1', gridRow: `${row} / span 1`, widgets: [widget] })
+		} else if (cell.gridX === 0) {
+			main = [...(main || []), widget]
+		} else {
+			aside = [...(aside || []), widget]
+		}
+	}
+	close()
+
+	return pieces
+}
+
+/**
+ * The tones a row band may take, each a ground the theme's set defines:
+ * `primary-light` paints `--nldesign-color-primary-light`, the tint a
+ * company start page draws behind its welcome and sign-in card.
+ *
+ * @type {string[]}
+ */
+export const ROW_BAND_TONES = ['primary-light']
+
+/**
+ * The rows a page paints edge to edge on a tone of the theme
+ * (`bands: [{from, to, tone}]` on the page body): `from` is the first row,
+ * `to` the row after the last. A band with rows that make no range, or a tone
+ * the site does not know, is left out, so a typo paints nothing.
+ *
+ * @param {object|null} body The page body.
+ * @return {Array<{from: number, to: number, tone: string}>} The bands, in order.
+ *
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-paint-rows-on-a-band-of-the-theme-req-rob-001
+ */
+export function rowBandsOf(body) {
+	const bands = body && typeof body === 'object' && Array.isArray(body.bands) ? body.bands : []
+	return bands
+		.map((band) => ({
+			from: Number(band?.from),
+			to: Number(band?.to),
+			tone: typeof band?.tone === 'string' ? band.tone : '',
+		}))
+		.filter((band) => Number.isInteger(band.from) && Number.isInteger(band.to)
+			&& band.from >= 0 && band.to > band.from && ROW_BAND_TONES.includes(band.tone))
+}
+
+/**
+ * The tone of the band a row lies on, or '' when it lies on none.
+ *
+ * @param {Array<{from: number, to: number, tone: string}>} rowBands The page's row bands.
+ * @param {number} gridY The row.
+ * @return {string}
+ *
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-paint-rows-on-a-band-of-the-theme-req-rob-001
+ */
+export function toneOfRow(rowBands, gridY) {
+	const row = Math.max(0, Number(gridY) || 0)
+	const band = (rowBands || []).find((candidate) => row >= candidate.from && row < candidate.to)
+	return band ? band.tone : ''
 }

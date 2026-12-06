@@ -5,6 +5,20 @@
 
 <template>
 	<div class="pq-file-upload" data-testid="file-upload">
+		<!-- With `dropText` the input and its button stand in a dashed zone a
+		     file can be dropped on (board FormMap, "Sleep een bestand hierheen
+		     of"); without it the wrapper draws nothing of its own. -->
+		<div
+			class="pq-file-upload__pick"
+			:class="{
+				'pq-file-upload__pick--zone': dropText !== '',
+				'pq-file-upload__pick--over': dragging,
+			}"
+			:data-testid="dropText ? 'file-upload-zone' : undefined"
+			@dragover="over"
+			@dragleave="dragging = false"
+			@drop="drop">
+			<span v-if="dropText" class="pq-file-upload__drop-text">{{ dropText }}</span>
 		<input
 			:id="id"
 			ref="input"
@@ -24,9 +38,21 @@
 			:for="id"
 			class="utrecht-button utrecht-button--secondary-action pq-file-upload__button"
 			data-testid="file-upload-button">
+			<svg
+				v-if="dropText"
+				class="pq-file-upload__icon"
+				viewBox="0 0 24 24"
+				aria-hidden="true"
+				focusable="false">
+				<path d="M9,16V10H5L12,3L19,10H15V16H9M5,20V18H19V20H5Z" />
+			</svg>
 			{{ buttonLabel }}
 		</label>
-		<p :id="`${id}-limit`" class="utrecht-form-field-description">
+		</div>
+		<p
+			v-if="limitText"
+			:id="`${id}-limit`"
+			class="utrecht-form-field-description">
 			{{ limitText }}
 		</p>
 		<ul
@@ -94,12 +120,14 @@ export default {
 		removeLabel: { type: String, default: '{file} verwijderen' },
 		/** Bumped by the form to clear the input after a send. */
 		fileKey: { type: Number, default: 0 },
+		/** The words before the button in a drop zone; '' draws no zone. */
+		dropText: { type: String, default: '' },
 	},
 
 	emits: ['pick'],
 
 	data() {
-		return { own: 0 }
+		return { own: 0, dragging: false }
 	},
 
 	computed: {
@@ -123,7 +151,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-file-field-on-an-action-must-look-like-a-button-and-list-the-chosen-file-req-smf-004
 		 */
 		describedByAll() {
-			const ids = [this.describedBy, `${this.id}-limit`]
+			const ids = [this.describedBy, this.limitText ? `${this.id}-limit` : '']
 			if (this.files.length > 0) {
 				ids.push(`${this.id}-picked`)
 			}
@@ -142,6 +170,40 @@ export default {
 		 */
 		pick(picked) {
 			this.$emit('pick', Array.from(picked || []))
+		},
+
+		/**
+		 * A file dragged over the zone may be dropped there.
+		 *
+		 * @param {DragEvent} event The drag.
+		 * @return {void}
+		 *
+		 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
+		 */
+		over(event) {
+			if (this.dropText === '' || this.disabled) {
+				return
+			}
+			event.preventDefault()
+			this.dragging = true
+		},
+
+		/**
+		 * Files dropped on the zone are chosen as the input would choose them.
+		 *
+		 * @param {DragEvent} event The drop.
+		 * @return {void}
+		 *
+		 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
+		 */
+		drop(event) {
+			this.dragging = false
+			if (this.dropText === '' || this.disabled) {
+				return
+			}
+			event.preventDefault()
+			const dropped = Array.from(event.dataTransfer?.files || [])
+			this.pick(this.multiple ? dropped : dropped.slice(0, 1))
 		},
 
 		/**
@@ -198,8 +260,44 @@ export default {
 	white-space: nowrap;
 }
 
+/* Without a zone the wrapper is not a box of its own. */
+.pq-file-upload__pick {
+	display: contents;
+}
+
+/* The drop zone (board FormMap): dashed, on a light ground, the words and
+   the button on one line, wrapping on a phone. */
+.pq-file-upload__pick--zone {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem 1.25rem;
+	align-self: stretch;
+	padding: 1.375rem 1.5rem;
+	border: 2px dashed var(--utrecht-color-grey-50, #828a95);
+	border-radius: 6px;
+	background-color: var(--utrecht-color-grey-95, #f4f6f9);
+}
+
+.pq-file-upload__pick--over {
+	border-color: var(--nldesign-color-primary, currentcolor);
+}
+
 .pq-file-upload__button {
 	cursor: pointer;
+}
+
+.pq-file-upload__pick--zone .pq-file-upload__button {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.pq-file-upload__icon {
+	flex: none;
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+	fill: currentcolor;
 }
 
 .pq-file-upload__input:focus-visible + .pq-file-upload__button {

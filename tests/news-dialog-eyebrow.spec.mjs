@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
 const dialog = readFileSync(new URL('../src/dialogs/NewsItemDialog.vue', import.meta.url), 'utf8')
-const nl = JSON.parse(readFileSync(new URL('../l10n/nl.json', import.meta.url), 'utf8')).translations
+const nl = JSON.parse(readFileSync(new URL('../l10n/source/nl.json', import.meta.url), 'utf8')).translations
 
 test('the dialog passes its eyebrow to CnDialog', () => {
 	assert.match(dialog, /<CnDialog[^>]*:eyebrow="eyebrow"/s)

@@ -33,7 +33,8 @@ namespace OCA\Portaliq\Contribution;
 class RowTitleTemplate {
 	/**
 	 * The block's `titleTemplate` when its display is `rows` and the sentence
-	 * names only fields the collection projects; else nothing. Without one
+	 * names only fields the collection projects (a place may name a path into
+	 * one: `{invoiceLines.0.itemName}`); else nothing. Without one
 	 * the row's title stays its title fields joined by a dot.
 	 *
 	 * @param string                    $display    The block's display.
@@ -49,6 +50,11 @@ class RowTitleTemplate {
 			return [];
 		}
 
-		return (new TaskTitleTemplate())->keys(declared: ($block['titleTemplate'] ?? null), collection: ($collection ?? []));
+		$sentence = (new RowSentence())->kept(declared: ($block['titleTemplate'] ?? null), collection: ($collection ?? []));
+		if ($sentence === null) {
+			return [];
+		}
+
+		return ['titleTemplate' => $sentence];
 	}//end keys()
 }//end class

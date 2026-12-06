@@ -16,7 +16,7 @@
 		<component
 			:is="tag"
 			class="denhaag-action denhaag-action--single pq-action-row__control"
-			:class="{ 'pq-action-row--unread': unread }"
+			:class="{ 'pq-action-row--unread': unread, 'pq-action-row--link-title': linkTitle }"
 			:href="tag === 'a' ? href : undefined"
 			:type="tag === 'button' ? 'button' : undefined"
 			:aria-current="current ? 'true' : undefined"
@@ -82,6 +82,11 @@ export default {
 		unread: { type: Boolean, default: false },
 		/** The badges: `{text, state?, datetime?}`. */
 		badges: { type: Array, default: () => [] },
+		/**
+		 * The title reads as a link (link colour, underlined, semibold), as
+		 * board ThemeOverview draws its task rows; the row stays one control.
+		 */
+		linkTitle: { type: Boolean, default: false },
 	},
 
 	emits: ['open'],
@@ -177,6 +182,16 @@ div.pq-action-row__control {
 
 .pq-action-row__title {
 	display: block;
+}
+
+.pq-action-row--link-title .pq-action-row__title {
+	color: var(--utrecht-link-color, LinkText);
+	font-weight: 600;
+	text-decoration: underline;
+}
+
+.pq-action-row--link-title .pq-action-row__chevron {
+	color: var(--utrecht-link-color, LinkText);
 }
 
 .pq-action-row--unread .pq-action-row__title {

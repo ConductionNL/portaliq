@@ -278,8 +278,22 @@
 				</ol>
 			</section>
 			<p class="pq-intake-form__done-actions">
+				<template v-if="caseHref">
+					<a
+						:href="caseHref"
+						class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--primary-action"
+						data-testid="intake-form-your-case">
+						{{ text.yourCase }}
+					</a>
+					<a
+						:href="overviewHref"
+						class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--secondary-action"
+						data-testid="intake-form-overview">
+						{{ text.overview }}
+					</a>
+				</template>
 				<a
-					v-if="myCasesHref"
+					v-else-if="myCasesHref"
 					:href="myCasesHref"
 					class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--primary-action"
 					data-testid="intake-form-my-cases">
@@ -313,336 +327,484 @@
 		<form
 			v-else-if="state === 'form'"
 			class="pq-intake-form__form"
+			:class="{ 'pq-intake-form__form--tasks': tasksLayout }"
 			:data-portaliq-form="trafficFormId"
 			novalidate
 			@submit.prevent="onSubmit">
-			<!-- An employee fills it in for a resident (REQ-RIF-005): signed in, whom for; else the way in. -->
-			<DeskApplicant
-				v-if="render.staff || render.settings?.staffMayFill === true"
-				:staff="render.staff || null"
-				:signInHref="deskSignInHref"
-				:lookUp="lookUpApplicant"
-				@applicant="onApplicant" />
-			<!-- Unsent answers, or a code kept from an earlier visit (REQ-ICQ-005). -->
-			<DraftResume
-				v-if="savesDrafts"
-				:conn="draftConnection"
-				:route="bindingRoute"
-				:signedIn="signedInForDrafts"
-				@restore="onDraftRestore" />
-			<!-- The form's title with "Hulp nodig?" to its right (board FormHelp). -->
-			<div
-				v-if="(render.formName && !hideFormName) || offersHelp"
-				class="pq-intake-form__header">
-				<h2
-					v-if="render.formName && !hideFormName"
-					class="utrecht-heading-2 pq-intake-form__title">
-					{{ render.formName }}
-				</h2>
-				<FormHelp
-					v-if="offersHelp"
-					class="pq-intake-form__help"
-					:portalHelp="portalHelp"
-					:formHelp="formHelp"
-					:title="render.formName || ''" />
-			</div>
-
-			<template v-if="hasSteps">
-				<FormProgress
+			<!-- A form in parts may show them as a task list beside it (board frankendesk/PtForm). -->
+			<aside
+				v-if="tasksLayout"
+				class="pq-intake-form__aside"
+				data-testid="intake-form-aside">
+				<FormTaskList
 					:steps="flow"
 					:current="stepIndex"
-					idBase="pq-intake-progress"
-					:label="text.progress"
-					:shortPattern="text.stepOf"
-					:showLabel="text.showSteps"
-					:hideLabel="text.hideSteps"
+					:furthest="furthestStep"
+					:label="text.tasksLabel"
+					:countPattern="text.tasksDone"
 					:doneLabel="text.stepDone"
-					:currentLabel="text.stepCurrent"
-					:todoLabel="text.stepTodo" />
-				<h3
-					ref="stepHeading"
-					class="utrecht-heading-3 pq-intake-form__step-heading"
-					tabindex="-1"
-					data-testid="intake-form-step-heading">
-					{{ stepHeadingText }}
-				</h3>
-				<p v-if="currentStep.description" class="utrecht-paragraph">
-					{{ currentStep.description }}
-				</p>
-				<div
-					v-for="check in stepChecks"
-					:key="check.id"
-					class="pq-intake-form__check"
-					:data-testid="`intake-form-check-${check.id}`">
-					<p
-						v-if="check.label"
-						class="utrecht-paragraph pq-intake-form__check-label">
-						{{ check.label }}
-					</p>
-					<p class="utrecht-paragraph" role="status">
-						{{ check.line }}
-					</p>
-				</div>
-			</template>
-
-			<p
-				v-if="explainOptional"
-				class="utrecht-paragraph pq-intake-form__note"
-				data-testid="intake-form-optional-note">
-				{{ text.optionalNote }}
-			</p>
-
-			<ErrorSummary
-				ref="summary"
-				:entries="summary"
-				idBase="pq-intake-summary"
-				:heading="summaryHeading"
-				:intro="text.summaryIntro"
-				:titlePrefix="text.titlePrefix" />
-
-			<ReviewList
-				v-if="onReview"
-				:sections="reviewSections"
-				:editLabel="text.change"
-				:editPattern="text.changeStep"
-				:emptyLabel="text.notAnswered"
-				@edit="editStep" />
-
-			<FieldShell
-				v-for="field in shownFields"
-				:id="elementId(field)"
-				:key="field.name"
-				v-slot="{ describedBy }"
-				class="pq-intake-form__field"
-				:label="field.label || field.name"
-				:required="field.required === true"
-				:optionalLabel="text.optional"
-				:help="helpOf(field)"
-				:error="errors[field.name] || ''"
-				:group="isDate(field)"
-				:errorTestid="`intake-field-error-${field.name}`">
-				<RepeatingGroup
-					v-if="field.type === 'group'"
-					:id="elementId(field)"
-					v-model="values[field.name]"
-					:field="field"
-					:invalid="!!errors[field.name]"
-					:testid="`intake-field-${field.name}`" />
-				<output
-					v-else-if="isComputedField(field)"
-					:id="elementId(field)"
-					class="utrecht-paragraph pq-intake-form__output"
-					:data-testid="`intake-field-${field.name}`">
-					{{ computedText(field) }}
-				</output>
-				<AddressNL
-					v-else-if="field.type === 'addressNL'"
-					:id="elementId(field)"
-					v-model="values[field.name]"
-					:houseLetter="field.houseLetter === true"
-					:lookup="
-						render.settings && render.settings.addressLookup === true
-					"
-					:base="apiBase"
-					:token="sessionToken()"
-					:invalid="!!errors[field.name]"
-					:testid="`intake-field-${field.name}`" />
-				<FamilyMembers
-					v-else-if="field.type === 'familyMembers'"
-					v-model="values[field.name]"
-					:base="apiBase"
-					:sameAddressOnly="field.sameAddressOnly !== false"
-					:testid="`intake-field-${field.name}`" />
-				<SignatureField
-					v-else-if="field.type === 'signature'"
-					v-model="values[field.name]"
-					:invalid="!!errors[field.name]"
-					:testid="`intake-field-${field.name}`" />
-				<EmailCodeField
-					v-else-if="field.type === 'email' && field.verify === true"
-					:id="elementId(field)"
-					v-model="values[field.name]"
-					:base="apiBase"
-					:route="bindingRoute"
-					:portal="portal"
-					:invalid="!!errors[field.name]"
-					:testid="`intake-field-${field.name}`"
-					@verified="onVerified" />
-				<DateInputGroup
-					v-else-if="isDate(field)"
-					:id="elementId(field)"
-					v-model="values[field.name]"
-					:required="field.required === true"
-					:invalid="!!errors[field.name]"
-					:testid="`intake-field-${field.name}`" />
-
-				<!-- A product's variants with their price as radio cards (board PtFormPrice, REQ-DIF-006); the server fills the options from the catalogue. -->
-				<ChoiceCards
-					v-else-if="
-						field.type === 'productVariant'
-						&& Array.isArray(field.options)
-					"
-					:id="elementId(field)"
-					v-model="values[field.name]"
-					:options="field.options"
-					:required="field.required === true"
-					:invalid="!!errors[field.name]"
-					:selectPlaceholder="selectPlaceholder" />
-				<select
-					v-else-if="Array.isArray(field.options) && field.options.length"
-					:id="elementId(field)"
-					v-model="values[field.name]"
-					class="utrecht-select"
-					:aria-required="field.required === true ? 'true' : undefined"
-					:aria-invalid="errors[field.name] ? 'true' : 'false'"
-					:aria-labelledby="`${elementId(field)}-label`"
-					:aria-describedby="describedBy"
-					:data-testid="`intake-field-${field.name}`">
-					<option value="" disabled>
-						{{ selectPlaceholder }}
-					</option>
-					<option
-						v-for="option in field.options"
-						:key="String(option.value ?? option)"
-						:value="String(option.value ?? option)">
-						{{ option.label ?? option }}
-					</option>
-				</select>
-
-				<textarea
-					v-else-if="field.type === 'textarea'"
-					:id="elementId(field)"
-					v-model="values[field.name]"
-					class="utrecht-textarea"
-					:aria-required="field.required === true ? 'true' : undefined"
-					:aria-invalid="errors[field.name] ? 'true' : 'false'"
-					:aria-labelledby="`${elementId(field)}-label`"
-					:aria-describedby="describedBy"
-					:data-testid="`intake-field-${field.name}`" />
-
-				<input
-					v-else
-					:id="elementId(field)"
-					v-model="values[field.name]"
-					class="utrecht-textbox"
-					:type="inputType(field)"
-					:aria-required="field.required === true ? 'true' : undefined"
-					:aria-invalid="errors[field.name] ? 'true' : 'false'"
-					:aria-labelledby="`${elementId(field)}-label`"
-					:aria-describedby="describedBy"
-					:data-testid="`intake-field-${field.name}`" />
-			</FieldShell>
-
-			<StatementsBlock
-				v-if="statementsShown"
-				v-model="accepted"
-				:statements="render.statements"
-				:errors="statementErrors" />
-
-			<div class="pq-intake-form__buttons">
-				<button
-					v-if="hasSteps && stepIndex > 0"
-					type="button"
-					class="utrecht-button utrecht-button--secondary-action"
-					data-testid="intake-form-previous"
-					@click="previousStep">
-					{{ text.previousStep }}
-				</button>
-				<button
-					v-if="hasSteps && !onReview"
-					type="submit"
-					class="utrecht-button utrecht-button--primary-action"
-					data-testid="intake-form-next">
-					{{ text.nextStep }}
-				</button>
-				<button
-					v-else
-					type="submit"
-					class="utrecht-button utrecht-button--primary-action"
-					:disabled="submitting"
-					data-testid="intake-form-submit">
-					{{ submitLabel }}
-				</button>
-				<!-- Save and continue later, in the step navigation after "Volgende stap"; saving creates no case (REQ-ICQ-005, REQ-SMF-012). -->
-				<DraftSave
+					:nowLabel="text.taskNow"
+					:todoLabel="text.taskTodo"
+					:afterLabel="text.taskAfter"
+					@open="revisitStep" />
+			</aside>
+			<div class="pq-intake-form__main">
+				<!-- An employee fills it in for a resident (REQ-RIF-005): signed in, whom for; else the way in. -->
+				<DeskApplicant
+					v-if="render.staff || render.settings?.staffMayFill === true"
+					:staff="render.staff || null"
+					:signInHref="deskSignInHref"
+					:lookUp="lookUpApplicant"
+					@applicant="onApplicant" />
+				<!-- Unsent answers, or a code kept from an earlier visit (REQ-ICQ-005). -->
+				<DraftResume
 					v-if="savesDrafts"
 					:conn="draftConnection"
 					:route="bindingRoute"
-					:values="values"
 					:signedIn="signedInForDrafts"
-					:initialCode="draftCode" />
-			</div>
+					@restore="onDraftRestore" />
+				<!-- The form's title with "Hulp nodig?" to its right (board FormHelp). -->
+				<div
+					v-if="(render.formName && !hideFormName && !tasksLayout) || offersHelp"
+					class="pq-intake-form__header">
+					<h2
+						v-if="render.formName && !hideFormName"
+						class="utrecht-heading-2 pq-intake-form__title">
+						{{ render.formName }}
+					</h2>
+					<FormHelp
+						v-if="offersHelp"
+						class="pq-intake-form__help"
+						:portalHelp="portalHelp"
+						:formHelp="formHelp"
+						:title="render.formName || ''" />
+				</div>
 
-			<div
-				v-if="fetchDown"
-				class="pq-intake-form__error"
-				role="alert"
-				data-testid="intake-form-fetch-down">
-				<p class="utrecht-paragraph">
-					<strong>{{ text.fetchDownTitle }}</strong>
-				</p>
-				<p class="utrecht-paragraph">
-					{{ text.fetchDown }}
-				</p>
-				<p class="utrecht-paragraph">
-					{{ text.draftKept }}
-				</p>
-				<button
-					type="button"
-					class="utrecht-button utrecht-button--subtle"
-					:disabled="fetching"
-					data-testid="intake-form-fetch-retry"
-					@click="nextStep">
-					{{ text.retry }}
-				</button>
-			</div>
+				<template v-if="hasSteps">
+					<FormProgress
+						v-if="!tasksLayout"
+						:steps="flow"
+						:current="stepIndex"
+						idBase="pq-intake-progress"
+						:label="text.progress"
+						:shortPattern="text.stepOf"
+						:showLabel="text.showSteps"
+						:hideLabel="text.hideSteps"
+						:doneLabel="text.stepDone"
+						:currentLabel="text.stepCurrent"
+						:todoLabel="text.stepTodo" />
+					<p
+						v-if="tasksLayout && partLine"
+						class="utrecht-paragraph pq-intake-form__part"
+						data-testid="intake-form-part">
+						{{ partLine }}
+					</p>
+					<h3
+						ref="stepHeading"
+						class="utrecht-heading-3 pq-intake-form__step-heading"
+						tabindex="-1"
+						data-testid="intake-form-step-heading">
+						{{ stepHeadingText }}
+					</h3>
+					<p v-if="currentStep.description" class="utrecht-paragraph">
+						{{ currentStep.description }}
+					</p>
+					<div
+						v-for="check in stepChecks"
+						:key="check.id"
+						class="pq-intake-form__check"
+						:data-testid="`intake-form-check-${check.id}`">
+						<p
+							v-if="check.label"
+							class="utrecht-paragraph pq-intake-form__check-label">
+							{{ check.label }}
+						</p>
+						<p class="utrecht-paragraph" role="status">
+							{{ check.line }}
+						</p>
+					</div>
+				</template>
 
-			<p
-				v-if="decisionDown"
-				class="utrecht-paragraph pq-intake-form__error"
-				role="alert"
-				data-testid="intake-form-decision-down">
-				{{ text.decisionDown }}
-				<button
-					type="button"
-					class="utrecht-button utrecht-button--subtle"
-					:disabled="deciding"
-					data-testid="intake-form-decision-retry"
-					@click="nextStep">
-					{{ text.retry }}
-				</button>
-			</p>
-
-			<div
-				v-if="sendFailed"
-				class="pq-intake-form__error"
-				data-testid="intake-form-error"
-				role="alert">
-				<p class="utrecht-paragraph">
-					{{ errorLabel || text.sendFailed }}
-				</p>
 				<p
-					v-if="failureCode"
-					class="utrecht-paragraph"
-					data-testid="intake-form-error-code">
-					{{ text.errorCode.split('{code}').join(failureCode) }}
+					v-if="explainOptional"
+					class="utrecht-paragraph pq-intake-form__note"
+					data-testid="intake-form-optional-note">
+					{{ text.optionalNote }}
 				</p>
-				<button
-					type="button"
-					class="utrecht-button utrecht-button--secondary-action"
-					:disabled="submitting"
-					data-testid="intake-form-send-retry"
-					@click="submit">
-					{{ text.retry }}
-				</button>
+
+				<ErrorSummary
+					ref="summary"
+					:entries="summary"
+					idBase="pq-intake-summary"
+					:heading="summaryHeading"
+					:intro="text.summaryIntro"
+					:titlePrefix="text.titlePrefix" />
+
+				<ReviewList
+					v-if="onReview"
+					:sections="reviewSections"
+					:editLabel="text.change"
+					:editPattern="text.changeStep"
+					:emptyLabel="text.notAnswered"
+					@edit="editStep" />
+
+				<FieldShell
+					v-for="field in shownFields"
+					:id="elementId(field)"
+					:key="field.name"
+					v-slot="{ describedBy }"
+					class="pq-intake-form__field"
+					:label="field.label || field.name"
+					:required="field.required === true"
+					:optionalLabel="text.optional"
+					:help="helpOf(field)"
+					:error="errors[field.name] || ''"
+					:group="isDate(field) || showsRadios(field)"
+					:checkbox="isTick(field)"
+					:errorTestid="`intake-field-error-${field.name}`">
+					<RepeatingGroup
+						v-if="field.type === 'group'"
+						:id="elementId(field)"
+						v-model="values[field.name]"
+						:field="field"
+						:invalid="!!errors[field.name]"
+						:testid="`intake-field-${field.name}`" />
+					<output
+						v-else-if="isComputedField(field)"
+						:id="elementId(field)"
+						class="utrecht-paragraph pq-intake-form__output"
+						:data-testid="`intake-field-${field.name}`">
+						{{ computedText(field) }}
+					</output>
+					<AddressNL
+						v-else-if="field.type === 'addressNL'"
+						:id="elementId(field)"
+						v-model="values[field.name]"
+						:houseLetter="field.houseLetter === true"
+						:lookup="
+							render.settings && render.settings.addressLookup === true
+						"
+						:base="apiBase"
+						:token="sessionToken()"
+						:invalid="!!errors[field.name]"
+						:testid="`intake-field-${field.name}`" />
+					<FamilyMembers
+						v-else-if="field.type === 'familyMembers'"
+						v-model="values[field.name]"
+						:base="apiBase"
+						:sameAddressOnly="field.sameAddressOnly !== false"
+						:testid="`intake-field-${field.name}`" />
+					<SignatureField
+						v-else-if="field.type === 'signature'"
+						v-model="values[field.name]"
+						:invalid="!!errors[field.name]"
+						:testid="`intake-field-${field.name}`" />
+					<IntakeFileField
+						v-else-if="field.type === 'file'"
+						:id="elementId(field)"
+						v-model="values[field.name]"
+						:multiple="field.multiple === true"
+						:accept="typeof field.accept === 'string' ? field.accept : ''"
+						:ownLimit="helpOf(field) !== ''"
+						:required="field.required === true"
+						:invalid="!!errors[field.name]"
+						:testid="`intake-field-${field.name}`" />
+					<IntakeLocationField
+						v-else-if="field.type === 'location'"
+						:id="elementId(field)"
+						v-model="values[field.name]"
+						:lookup="
+							render.settings && render.settings.addressLookup === true
+						"
+						:base="apiBase"
+						:token="sessionToken()"
+						:invalid="!!errors[field.name]"
+						:testid="`intake-field-${field.name}`" />
+					<EmailCodeField
+						v-else-if="field.type === 'email' && field.verify === true"
+						:id="elementId(field)"
+						v-model="values[field.name]"
+						:base="apiBase"
+						:route="bindingRoute"
+						:portal="portal"
+						:invalid="!!errors[field.name]"
+						:testid="`intake-field-${field.name}`"
+						@verified="onVerified" />
+					<DateInputGroup
+						v-else-if="isDate(field)"
+						:id="elementId(field)"
+						v-model="values[field.name]"
+						:required="field.required === true"
+						:invalid="!!errors[field.name]"
+						:testid="`intake-field-${field.name}`" />
+
+					<!-- A choice with `display: radios` as a plain list of radio buttons under its question (board zuidwaard/PtQuote). -->
+					<div
+						v-else-if="showsRadios(field)"
+						class="pq-radio-list"
+						:data-testid="`intake-field-${field.name}`">
+						<div
+							v-for="(option, index) in choiceCardOptions(field)"
+							:key="option.value"
+							class="utrecht-form-field utrecht-form-field--radio pq-radio-list__item">
+							<input
+								:id="index === 0 ? elementId(field) : `${elementId(field)}-${index}`"
+								v-model="values[field.name]"
+								class="utrecht-radio-button utrecht-radio-button--html-input"
+								:class="{ 'utrecht-radio-button--invalid': !!errors[field.name] }"
+								type="radio"
+								:name="elementId(field)"
+								:value="option.value"
+								:aria-required="field.required === true ? 'true' : undefined"
+								:aria-invalid="errors[field.name] ? 'true' : undefined"
+								:aria-describedby="describedBy"
+								:data-testid="`intake-field-${field.name}-${option.value}`" />
+							<label
+								:for="index === 0 ? elementId(field) : `${elementId(field)}-${index}`"
+								class="utrecht-form-label utrecht-form-label--radio">
+								{{ option.label }}
+							</label>
+						</div>
+					</div>
+					<!-- One tick, its label the sentence beside the box (board zuidwaard/PtQuote). -->
+					<input
+						v-else-if="isTick(field)"
+						:id="elementId(field)"
+						v-model="values[field.name]"
+						class="utrecht-checkbox utrecht-checkbox--html-input"
+						:class="{ 'utrecht-checkbox--invalid': !!errors[field.name] }"
+						type="checkbox"
+						:aria-invalid="errors[field.name] ? 'true' : undefined"
+						:aria-describedby="describedBy"
+						:data-testid="`intake-field-${field.name}`">
+					<!-- A product's variants with their price as radio cards (board PtFormPrice, REQ-DIF-006); the server fills the options from the catalogue.
+					     A choice field with `display: cards` draws its options the same way, each with its explanation (board rijkshuisstijl/PtForm). -->
+					<ChoiceCards
+						v-else-if="
+							(field.type === 'productVariant'
+								&& Array.isArray(field.options))
+							|| showsChoiceCards(field)
+						"
+						:id="elementId(field)"
+						v-model="values[field.name]"
+						:options="choiceCardOptions(field)"
+						:required="field.required === true"
+						:invalid="!!errors[field.name]"
+						:selectPlaceholder="selectPlaceholder" />
+					<select
+						v-else-if="Array.isArray(field.options) && field.options.length"
+						:id="elementId(field)"
+						v-model="values[field.name]"
+						class="utrecht-select"
+						:aria-required="field.required === true ? 'true' : undefined"
+						:aria-invalid="errors[field.name] ? 'true' : 'false'"
+						:aria-labelledby="`${elementId(field)}-label`"
+						:aria-describedby="describedBy"
+						:data-testid="`intake-field-${field.name}`">
+						<option value="" disabled>
+							{{ selectPlaceholder }}
+						</option>
+						<option
+							v-for="option in field.options"
+							:key="String(option.value ?? option)"
+							:value="String(option.value ?? option)">
+							{{ option.label ?? option }}
+						</option>
+					</select>
+
+					<textarea
+						v-else-if="field.type === 'textarea'"
+						:id="elementId(field)"
+						v-model="values[field.name]"
+						class="utrecht-textarea"
+						:aria-required="field.required === true ? 'true' : undefined"
+						:aria-invalid="errors[field.name] ? 'true' : 'false'"
+						:aria-labelledby="`${elementId(field)}-label`"
+						:aria-describedby="describedBy"
+						:data-testid="`intake-field-${field.name}`" />
+
+					<!-- An amount in euro with the board's euro sign before the box (FormFields). -->
+					<span
+						v-else-if="isAmount(field)"
+						class="pq-intake-form__amount">
+						<span
+							:id="`${elementId(field)}-currency`"
+							class="pq-intake-form__currency">€</span>
+						<input
+							:id="elementId(field)"
+							v-model="values[field.name]"
+							class="utrecht-textbox pq-intake-form__amount-input"
+							type="text"
+							inputmode="decimal"
+							:aria-required="field.required === true ? 'true' : undefined"
+							:aria-invalid="errors[field.name] ? 'true' : 'false'"
+							:aria-labelledby="`${elementId(field)}-label`"
+							:aria-describedby="
+								[`${elementId(field)}-currency`, describedBy]
+									.filter(Boolean)
+									.join(' ')
+							"
+							:data-testid="`intake-field-${field.name}`" />
+					</span>
+
+					<template v-else>
+						<input
+							:id="elementId(field)"
+							v-model="values[field.name]"
+							class="utrecht-textbox"
+							:class="`pq-intake-form__input--${inputOf(field).width}`"
+							:type="inputType(field)"
+							:inputmode="inputOf(field).inputmode"
+							:aria-required="field.required === true ? 'true' : undefined"
+							:aria-invalid="errors[field.name] ? 'true' : 'false'"
+							:aria-labelledby="`${elementId(field)}-label`"
+							:aria-describedby="describedBy"
+							:data-testid="`intake-field-${field.name}`" />
+						<PlateHelp v-if="isPlate(field)" />
+					</template>
+				</FieldShell>
+
+				<!-- The step's own note under its questions, "Goed om te weten" (board zuidwaard/PtQuote). -->
+				<div
+					v-if="hasSteps && !onReview && currentStep.note"
+					class="pq-intake-form__step-note"
+					data-testid="intake-form-step-note">
+					<h4 v-if="currentStep.note.title" class="utrecht-heading-4">
+						{{ currentStep.note.title }}
+					</h4>
+					<p v-if="currentStep.note.text" class="utrecht-paragraph">
+						{{ currentStep.note.text }}
+					</p>
+					<ul
+						v-if="currentStep.note.items && currentStep.note.items.length"
+						class="utrecht-unordered-list">
+						<li
+							v-for="item in currentStep.note.items"
+							:key="item"
+							class="utrecht-unordered-list__item">
+							{{ item }}
+						</li>
+					</ul>
+				</div>
+
+				<StatementsBlock
+					v-if="statementsShown"
+					v-model="accepted"
+					:statements="render.statements"
+					:errors="statementErrors" />
+
+				<div class="pq-intake-form__buttons">
+					<button
+						v-if="hasSteps && stepIndex > 0"
+						type="button"
+						class="utrecht-button utrecht-button--secondary-action"
+						data-testid="intake-form-previous"
+						@click="previousStep">
+						{{ text.previousStep }}
+					</button>
+					<button
+						v-if="hasSteps && !onReview"
+						type="submit"
+						class="utrecht-button utrecht-button--primary-action"
+						data-testid="intake-form-next">
+						{{ text.nextStep }}
+					</button>
+					<button
+						v-else
+						type="submit"
+						class="utrecht-button utrecht-button--primary-action"
+						:disabled="submitting"
+						data-testid="intake-form-submit">
+						{{ submitLabel }}
+					</button>
+					<!-- Save and continue later, in the step navigation after "Volgende stap"; saving creates no case (REQ-ICQ-005, REQ-SMF-012). -->
+					<DraftSave
+						v-if="savesDrafts"
+						:conn="draftConnection"
+						:route="bindingRoute"
+						:values="values"
+						:signedIn="signedInForDrafts"
+						:initialCode="draftCode" />
+				</div>
+
+				<div
+					v-if="fetchDown"
+					class="pq-intake-form__error"
+					role="alert"
+					data-testid="intake-form-fetch-down">
+					<p class="utrecht-paragraph">
+						<strong>{{ text.fetchDownTitle }}</strong>
+					</p>
+					<p class="utrecht-paragraph">
+						{{ text.fetchDown }}
+					</p>
+					<p class="utrecht-paragraph">
+						{{ text.draftKept }}
+					</p>
+					<button
+						type="button"
+						class="utrecht-button utrecht-button--subtle"
+						:disabled="fetching"
+						data-testid="intake-form-fetch-retry"
+						@click="nextStep">
+						{{ text.retry }}
+					</button>
+					<a
+						v-if="fetchDownArea"
+						class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--secondary-action"
+						:href="fetchDownArea.href"
+						data-testid="intake-form-fetch-area">
+						{{ fetchDownArea.label }}
+					</a>
+				</div>
+
+				<p
+					v-if="decisionDown"
+					class="utrecht-paragraph pq-intake-form__error"
+					role="alert"
+					data-testid="intake-form-decision-down">
+					{{ text.decisionDown }}
+					<button
+						type="button"
+						class="utrecht-button utrecht-button--subtle"
+						:disabled="deciding"
+						data-testid="intake-form-decision-retry"
+						@click="nextStep">
+						{{ text.retry }}
+					</button>
+				</p>
+
+				<div
+					v-if="sendFailed"
+					class="pq-intake-form__error"
+					data-testid="intake-form-error"
+					role="alert">
+					<p class="utrecht-paragraph">
+						{{ errorLabel || text.sendFailed }}
+					</p>
+					<p
+						v-if="failureCode"
+						class="utrecht-paragraph"
+						data-testid="intake-form-error-code">
+						{{ text.errorCode.split('{code}').join(failureCode) }}
+					</p>
+					<button
+						type="button"
+						class="utrecht-button utrecht-button--secondary-action"
+						:disabled="submitting"
+						data-testid="intake-form-send-retry"
+						@click="submit">
+						{{ text.retry }}
+					</button>
+				</div>
+				<p
+					v-if="formError"
+					class="utrecht-paragraph pq-intake-form__error"
+					data-testid="intake-form-refused"
+					role="alert">
+					{{ formError }}
+				</p>
 			</div>
-			<p
-				v-if="formError"
-				class="utrecht-paragraph pq-intake-form__error"
-				data-testid="intake-form-refused"
-				role="alert">
-				{{ formError }}
-			</p>
 		</form>
 	</section>
 </template>
@@ -662,7 +824,11 @@ import FamilyMembers from './forms/FamilyMembers.vue'
 import FieldShell from './forms/FieldShell.vue'
 import FormIntro from './forms/FormIntro.vue'
 import FormProgress from './forms/FormProgress.vue'
+import FormTaskList from './forms/FormTaskList.vue'
 import FormUnavailable from './forms/FormUnavailable.vue'
+import IntakeFileField from './forms/IntakeFileField.vue'
+import IntakeLocationField from './forms/IntakeLocationField.vue'
+import PlateHelp from './forms/PlateHelp.vue'
 import RepeatingGroup from './forms/RepeatingGroup.vue'
 import ReviewList from './forms/ReviewList.vue'
 import SignatureField from './forms/SignatureField.vue'
@@ -685,7 +851,11 @@ import {
 	payIntake,
 	submitIntake,
 } from '../lib/intakeApi.js'
-import { myCasesAddress } from '../lib/myCasesAddress.js'
+import {
+	caseAddress,
+	myCasesAddress,
+	overviewAddress,
+} from '../lib/myCasesAddress.js'
 import { routeOfLocation } from '../lib/siteAddress.js'
 import { addressLine, addressProblem } from './forms/address.js'
 import { calculatedValues } from './forms/calculate.js'
@@ -698,18 +868,33 @@ import {
 	readableDay,
 } from './forms/confirmation.js'
 import {
-	DUTCH,
+	inputOf,
+	isAmount,
+	isPlate,
+	requiredFlags,
+} from './forms/fieldKinds.js'
+import {
+	choiceCardOptions,
 	explainsOptional,
+	optionLabel as fieldOptionLabel,
+	formWords,
+	isTick,
 	plainFieldErrors,
+	showsChoiceCards,
+	showsRadios,
 	summaryEntries,
 	summaryHeadingOf,
 } from './forms/fields.js'
+import { fileAnswer } from './forms/fileAnswer.js'
+import { inLanguage } from './forms/formLanguage.js'
 import { groupCountErrors, itemLines } from './forms/group.js'
 import { ICON_PATHS, statusTone } from './forms/icons.js'
 import { identityWords, yiviAttributeName } from './forms/identityWords.js'
+import { locationAnswer } from './forms/locationAnswer.js'
 import { feeAmount, paymentView, returnedReference } from './forms/payment.js'
 import stepFlow from './forms/stepFlow.js'
 import { landingStep, stepHeading } from './forms/steps.js'
+import { numbersLine, taskList } from './forms/taskList.js'
 
 // The start link of an external form is a button link.
 import '@utrecht/button-link-css/dist/index.css'
@@ -811,11 +996,72 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
  * The review's answer for the field types that do not hold plain text, by
  * type: each takes the field and its answer.
  */
+/**
+ * The block's own labels in Dutch and English; a label prop's default is the
+ * one for the page's language, and a host that passes the prop keeps its own
+ * words (a published form reads in the page's language).
+ */
+const BLOCK_LABELS = {
+	nl: {
+		submitLabel: 'Versturen',
+		loadingLabel: 'Formulier laden…',
+		notFoundLabel: 'Dit formulier bestaat niet (meer). Kies een aanvraag uit de lijst.',
+		noFormLabel: 'Dit formulier is nu niet beschikbaar. Probeer het later opnieuw.',
+		signInLabel: 'Voor dit formulier moet u eerst inloggen. Log in en open het formulier opnieuw.',
+		externalLabel: 'U vult dit formulier in op de website van',
+		startLabel: 'Naar het formulier',
+		doneLabel: 'Bedankt, wij hebben uw aanvraag ontvangen.',
+		referenceLabel: 'Uw kenmerk:',
+		keepReferenceLabel: 'Bewaar dit kenmerk. Hiermee kunt u later zien hoe het met uw aanvraag staat.',
+		selectPlaceholder: 'Maak een keuze',
+	},
+	en: {
+		submitLabel: 'Send',
+		loadingLabel: 'Loading the form…',
+		notFoundLabel: 'This form does not exist (any more). Choose a request from the list.',
+		noFormLabel: 'This form is not available right now. Please try again later.',
+		signInLabel: 'You need to log in for this form. Log in and open the form again.',
+		externalLabel: 'You fill in this form on the website of',
+		startLabel: 'To the form',
+		doneLabel: 'Thank you, we have received your request.',
+		referenceLabel: 'Your reference:',
+		keepReferenceLabel: 'Keep this reference. With it you can see later how your request is doing.',
+		selectPlaceholder: 'Choose one',
+	},
+}
+
+/**
+ * One of the block's own labels in the page's language.
+ *
+ * @param {string} name The label's prop name.
+ * @return {string} The words.
+ * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-published-form-reads-in-the-pages-language
+ */
+function blockLabel(name) {
+	const lang = String(globalThis.document?.documentElement?.lang || '')
+	return (/^en(?:-|$)/i.test(lang) ? BLOCK_LABELS.en : BLOCK_LABELS.nl)[name]
+}
+
 const TYPED_ANSWERS = {
 	signature: (field, value) => signatureAnswer(value),
+	file: (field, value) => fileAnswer(value),
+	location: (field, value) => locationAnswer(value),
 	addressNL: (field, value) => addressLine(value),
 	familyMembers: (field, value) => (value || []).length + '',
 	group: groupAnswer,
+	checkbox: (field, value) => tickAnswer(value),
+}
+
+/**
+ * A tick as the review shows it: "Ja" when ticked, else ''.
+ *
+ * @param {boolean} value Whether the box is ticked.
+ * @return {string} The text.
+ */
+function tickAnswer(value) {
+	return value === true
+		? identityWords(globalThis.document?.documentElement?.lang).ticked
+		: ''
 }
 
 /**
@@ -862,13 +1108,19 @@ function chosenOption(field, value) {
 }
 
 /**
- * What the review shows for a chosen option: its label, else the option.
+ * What the review shows for a chosen option: an option object's label, a
+ * plain option's words from the field's `optionLabels`, else the option.
  *
+ * @param {object} field The field.
  * @param {object|string} option The option.
  * @return {string} The text.
+ * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-select-field-shows-words-for-its-stored-values
  */
-function optionLabel(option) {
-	return String(option?.label ?? option)
+function chosenOptionLabel(field, option) {
+	if (option !== null && typeof option === 'object') {
+		return String(option.label ?? option.value ?? '')
+	}
+	return fieldOptionLabel(field, String(option))
 }
 
 /**
@@ -915,10 +1167,14 @@ export default {
 		ErrorSummary,
 		FieldShell,
 		FormProgress,
+		FormTaskList,
 		FormUnavailable,
+		PlateHelp,
 		RepeatingGroup,
 		ReviewList,
 		SignatureField,
+		IntakeFileField,
+		IntakeLocationField,
 		EmailCodeField,
 		DeskApplicant,
 		DraftResume,
@@ -927,6 +1183,11 @@ export default {
 	},
 
 	mixins: [stepFlow],
+
+	inject: {
+		siteAccountLabel: { default: () => () => '' },
+		siteHref: { default: () => (route) => route },
+	},
 
 	props: {
 		/** The portal's help details; "Hulp nodig?" shows when there are any. Supplied by the host. */
@@ -968,65 +1229,61 @@ export default {
 		/** The submit button's label. */
 		submitLabel: {
 			type: String,
-			default: 'Versturen',
+			default: () => blockLabel('submitLabel'),
 		},
 
 		/** Shown while the form loads. */
 		loadingLabel: {
 			type: String,
-			default: 'Formulier laden…',
+			default: () => blockLabel('loadingLabel'),
 		},
 
 		/** Shown when no form is bound to the route. */
 		notFoundLabel: {
 			type: String,
-			default:
-				'Dit formulier bestaat niet (meer). Kies een aanvraag uit de lijst.',
+			default: () => blockLabel('notFoundLabel'),
 		},
 
 		/** Shown when the binding resolves to no published form. */
 		noFormLabel: {
 			type: String,
-			default:
-				'Dit formulier is nu niet beschikbaar. Probeer het later opnieuw.',
+			default: () => blockLabel('noFormLabel'),
 		},
 
 		/** Shown when the form asks for a sign-in the visitor does not have. */
 		signInLabel: {
 			type: String,
-			default:
-				'Voor dit formulier moet u eerst inloggen. Log in en open het formulier opnieuw.',
+			default: () => blockLabel('signInLabel'),
 		},
 
 		/** Shown before the destination of an externally hosted form. */
 		externalLabel: {
 			type: String,
-			default: 'U vult dit formulier in op de website van',
+			default: () => blockLabel('externalLabel'),
 		},
 
 		/** The button to an externally hosted form. */
 		startLabel: {
 			type: String,
-			default: 'Naar het formulier',
+			default: () => blockLabel('startLabel'),
 		},
 
 		/** Shown after sending when the form carries no confirmation of its own. */
 		doneLabel: {
 			type: String,
-			default: 'Bedankt, wij hebben uw aanvraag ontvangen.',
+			default: () => blockLabel('doneLabel'),
 		},
 
 		/** Shown before the reference. */
 		referenceLabel: {
 			type: String,
-			default: 'Uw kenmerk:',
+			default: () => blockLabel('referenceLabel'),
 		},
 
 		/** Shown after the reference. */
 		keepReferenceLabel: {
 			type: String,
-			default:
-				'Bewaar dit kenmerk. Hiermee kunt u later zien hoe het met uw aanvraag staat.',
+			default: () => blockLabel('keepReferenceLabel'),
 		},
 
 		/** Shown when sending failed; empty uses the form's own words (REQ-FGV-003). */
@@ -1038,7 +1295,7 @@ export default {
 		/** The first, empty choice of a list. */
 		selectPlaceholder: {
 			type: String,
-			default: 'Maak een keuze',
+			default: () => blockLabel('selectPlaceholder'),
 		},
 	},
 
@@ -1068,6 +1325,8 @@ export default {
 			onBehalf: null,
 			statementErrors: {},
 			confirmation: null,
+			/** The case the submission became, `{app, collection, id}`, as the server named it; else null. */
+			caseLink: null,
 			mailedTo: '',
 			/** "Wacht op mede-ondertekening door …" for a request that waits for its co-signer, else ''. */
 			waiting: '',
@@ -1125,7 +1384,7 @@ export default {
 
 		/**
 		 * @return {Record<string, string>} The signature, e-mail, desk and Yivi words in the page language.
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
 		 */
 		identity() {
 			return identityWords(
@@ -1137,7 +1396,7 @@ export default {
 
 		/**
 		 * @return {string[]} The Yivi attributes the form asks for (REQ-RIF-004).
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T05
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T05
 		 */
 		yiviAttributes() {
 			const asked = this.render?.yiviAttributes
@@ -1148,7 +1407,7 @@ export default {
 
 		/**
 		 * @return {string} Where "Inloggen met werkaccount" starts, back to this page.
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
 		 */
 		deskSignInHref() {
 			const here =
@@ -1337,7 +1596,7 @@ export default {
 
 		/** The portal api base the address lookup asks. */
 		/**
-		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t01
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t01
 		 */
 		apiBase() {
 			return authBaseFrom(resolveApiBase())
@@ -1405,7 +1664,7 @@ export default {
 		 *
 		 * @return {Array<string>} The field names.
 		 *
-		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
 		 */
 		fetchedFields() {
 			return this.flow.flatMap((step) =>
@@ -1418,7 +1677,7 @@ export default {
 		 *
 		 * @return {Array<{id: string, label: string, line: string}>} The lines.
 		 *
-		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
 		 */
 		stepChecks() {
 			const fetches = (this.currentStep && this.currentStep.fetch) || []
@@ -1453,12 +1712,43 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
 		 */
 		stepHeadingText() {
+			if (this.tasksLayout) {
+				return this.currentStep.title
+			}
 			return stepHeading(
 				this.text.stepHeading,
 				this.stepIndex + 1,
 				this.flow.length,
 				this.currentStep.title,
 			)
+		},
+
+		/**
+		 * The form shows its parts as a task list beside it (binding
+		 * setting `progress: tasks`, board frankendesk/PtForm).
+		 *
+		 * @return {boolean} Whether it does.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-form-task-list/specs/portal-intake-form/spec.md#requirement-a-form-in-parts-may-show-its-parts-as-a-task-list-beside-the-form
+		 */
+		tasksLayout() {
+			return this.hasSteps && this.render?.settings?.progress === 'tasks'
+		},
+
+		/**
+		 * "Onderdeel 3 van 4" above a part in the task-list layout; none on the review.
+		 *
+		 * @return {string} The line, or ''.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-form-task-list/specs/portal-intake-form/spec.md#requirement-a-form-in-parts-may-show-its-parts-as-a-task-list-beside-the-form
+		 */
+		partLine() {
+			const list = taskList(this.flow, this.stepIndex, this.furthestStep)
+			const task = list.tasks[this.stepIndex]
+			if (!task || task.number === null) {
+				return ''
+			}
+			return numbersLine(this.text.partOf, task.number, list.total)
 		},
 
 		/**
@@ -1495,7 +1785,23 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-site-form-must-mark-the-fields-that-are-not-required-req-smf-001
 		 */
 		text() {
-			return DUTCH
+			return formWords(globalThis.document?.documentElement?.lang)
+		},
+
+		/**
+		 * "Naar Mijn Zuiddrecht" under a fetch that is down (FormNotAvailable,
+		 * situation 4): the own area's name and address, or null when the
+		 * portal has no own area.
+		 *
+		 * @return {{label: string, href: string}|null} The link, or null.
+		 *
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
+		 */
+		fetchDownArea() {
+			const area = String(this.siteAccountLabel() || '').trim()
+			return area === ''
+				? null
+				: { label: this.text.toArea.replace('{area}', area), href: this.siteHref('/mijn') }
 		},
 
 		/**
@@ -1508,6 +1814,29 @@ export default {
 		 */
 		myCasesHref() {
 			return adoptSessionToken() ? myCasesAddress() : ''
+		},
+
+		/**
+		 * "Naar uw zaak": Mijn zaken opening the case the submission became,
+		 * for a signed-in resident whose own collections hold it; else ''.
+		 *
+		 * @return {string} The address.
+		 *
+		 * @spec openspec/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-opens-the-case-the-submission-became-req-fci-004
+		 */
+		caseHref() {
+			return this.myCasesHref ? caseAddress(this.myCasesHref, this.caseLink) : ''
+		},
+
+		/**
+		 * "Naar het overzicht": the resident's own area.
+		 *
+		 * @return {string} The address.
+		 *
+		 * @spec openspec/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-opens-the-case-the-submission-became-req-fci-004
+		 */
+		overviewHref() {
+			return overviewAddress()
 		},
 
 		/**
@@ -1532,9 +1861,7 @@ export default {
 		explainOptional() {
 			return (
 				!this.onReview
-				&& explainsOptional(
-					this.shownFields.map((field) => field.required === true),
-				)
+				&& explainsOptional(requiredFlags(this.shownFields))
 			)
 		},
 
@@ -1638,7 +1965,7 @@ export default {
 		 * itself (the address lookup); '' without a session.
 		 *
 		 * @return {string} The bearer, or ''.
-		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t01
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t01
 		 */
 		sessionToken() {
 			return adoptSessionToken() || ''
@@ -1652,7 +1979,7 @@ export default {
 		 * @param {string} kind `bsn`, `kvk` or `named`.
 		 * @param {string} value The number or the name.
 		 * @return {Promise<object>} The lookup's outcome.
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
 		 */
 		lookUpApplicant(kind, value) {
 			return lookUpApplicantOnServer(intakeConnection(this.portal), {
@@ -1668,7 +1995,7 @@ export default {
 		 *
 		 * @param {{applicant: object|null, prefill: object}} chosen The applicant and the prefill.
 		 * @return {void}
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
 		 */
 		onApplicant({ applicant, prefill }) {
 			this.onBehalf = applicant
@@ -1704,8 +2031,9 @@ export default {
 					intakeConnection(this.portal),
 					this.bindingRoute,
 				)
-				this.render = view.render
-				this.values = initialValues(view.render.fields, view.render.prefill)
+				// The form's own words in the page's language, where it carries them.
+				this.render = inLanguage(view.render, globalThis.document?.documentElement?.lang)
+				this.values = initialValues(this.render.fields, this.render.prefill)
 				this.state =
 					view.state === 'form' && introView(view.render.settings?.intro)
 						? 'intro'
@@ -1786,9 +2114,17 @@ export default {
 
 				this.reference = outcome.reference
 				this.submissionKey = ''
-				this.confirmationText = outcome.confirmationText
-				this.confirmation = outcome.confirmation
+				// The form's confirmation in the page's language wins over the server's (Dutch) one.
+				this.confirmationText
+					= this.render.translations && this.render.settings?.confirmationText
+						? this.render.settings.confirmationText
+						: outcome.confirmationText
+				this.confirmation
+					= this.render.translations && this.render.settings?.confirmation
+						? this.render.settings.confirmation
+						: outcome.confirmation
 				this.mailedTo = outcome.mailedTo
+				this.caseLink = outcome.caseLink || null
 				this.waiting = outcome.waiting || ''
 				this.moments = outcome.moments || {}
 				this.state = 'done'
@@ -2034,7 +2370,7 @@ export default {
 		 * @param {{address: string, proof: string}} verified The address and its proof, '' to drop.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
 		 */
 		onVerified(verified) {
 			const address = addressKey(verified?.address)
@@ -2057,7 +2393,7 @@ export default {
 		 * @param {string[]} names The field names.
 		 * @return {Record<string, string>} The errors.
 		 *
-		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t02
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t02
 		 */
 		checkPlainFields(names) {
 			return plainFieldErrors(
@@ -2069,12 +2405,13 @@ export default {
 					)
 					.map(plainCheck),
 				this.plainValues(),
+				this.text,
 			)
 		},
 
 		/**
 		 * The answers as the plain checks read them: an address as its line,
-		 * family members as one comma-separated text.
+		 * family members as one comma-separated text, a place as its address.
 		 *
 		 * @return {Record<string, string|object>} The answers.
 		 */
@@ -2086,6 +2423,9 @@ export default {
 				}
 				if (field.type === 'familyMembers') {
 					values[field.name] = (values[field.name] || []).join(',')
+				}
+				if (field.type === 'location') {
+					values[field.name] = locationAnswer(values[field.name])
 				}
 			}
 			return values
@@ -2118,7 +2458,7 @@ export default {
 			const value = String(this.values[field.name] ?? '')
 			const option = chosenOption(field, value)
 			if (option !== undefined) {
-				return optionLabel(option)
+				return chosenOptionLabel(field, option)
 			}
 			return this.isDate(field) && ISO_DAY.test(value)
 				? dutchDay(value)
@@ -2184,7 +2524,7 @@ export default {
 		 * @param {object} fetch The step's fetch.
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
 		 */
 		async fetchStep(step, fetch) {
 			const fetched = await fetchStepOnServer(intakeConnection(this.portal), {
@@ -2230,6 +2570,50 @@ export default {
 		},
 
 		/**
+		 * Whether a choice field draws its options as radio cards.
+		 *
+		 * @param {object} field The field.
+		 * @return {boolean} True for `display: cards` with options.
+		 * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-choice-field-may-show-its-options-as-cards
+		 */
+		showsChoiceCards(field) {
+			return showsChoiceCards(field)
+		},
+
+		/**
+		 * Whether a choice field draws its options as a plain radio list.
+		 *
+		 * @param {object} field The field.
+		 * @return {boolean} True for `display: radios` with options.
+		 * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-choice-field-may-show-its-options-as-a-radio-list
+		 */
+		showsRadios(field) {
+			return showsRadios(field)
+		},
+
+		/**
+		 * Whether a field is one tick.
+		 *
+		 * @param {object} field The field.
+		 * @return {boolean} True for `type: checkbox`.
+		 * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-field-may-be-one-tick
+		 */
+		isTick(field) {
+			return isTick(field)
+		},
+
+		/**
+		 * The options of a choice field as cards: value, label, explanation.
+		 *
+		 * @param {object} field The field.
+		 * @return {Array<{value: string, label: string, description: string}>} The cards.
+		 * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-choice-field-may-show-its-options-as-cards
+		 */
+		choiceCardOptions(field) {
+			return choiceCardOptions(field)
+		},
+
+		/**
 		 * Whether a field is a date, asked as day, month and year.
 		 *
 		 * @param {object} field The field.
@@ -2242,7 +2626,8 @@ export default {
 		},
 
 		/**
-		 * The description under a field's label: its own, else a date's example.
+		 * The description under a field's label: its own, else a date's or a
+		 * time's example, or what an address block with the lookup does.
 		 *
 		 * @param {object} field The field.
 		 * @return {string} The description, or ''.
@@ -2253,7 +2638,13 @@ export default {
 			if (typeof field.description === 'string' && field.description !== '') {
 				return field.description
 			}
-			return this.isDate(field) ? this.text.dateHint : ''
+			if (this.isDate(field)) {
+				return this.text.dateHint
+			}
+			if (field.type === 'addressNL' && this.render.settings?.addressLookup === true) {
+				return this.text.addressHint
+			}
+			return field.type === 'time' ? this.text.timeHint : ''
 		},
 
 		/**
@@ -2277,14 +2668,72 @@ export default {
 		 * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-citizens-entry-point-is-composed-content-listing-the-published-catalogue-req-pifo-006
 		 */
 		inputType(field) {
-			const KNOWN = ['text', 'email', 'tel', 'number', 'date', 'url']
-			return KNOWN.includes(field.type) ? field.type : 'text'
+			return inputOf(field).type
+		},
+
+		/**
+		 * The input's type, keyboard and width class for a plain field.
+		 *
+		 * @param {object} field The field.
+		 * @return {{type: string, inputmode: string|undefined, width: string}} The attributes.
+		 *
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
+		 */
+		inputOf(field) {
+			return inputOf(field)
+		},
+
+		/**
+		 * Whether a field asks for an amount in euro, drawn with the euro sign.
+		 *
+		 * @param {object} field The field.
+		 * @return {boolean}
+		 *
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
+		 */
+		isAmount(field) {
+			return isAmount(field)
+		},
+
+		/**
+		 * Whether a field asks for a licence plate, drawn with "Waar vind ik mijn kenteken?".
+		 *
+		 * @param {object} field The field.
+		 * @return {boolean}
+		 *
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
+		 */
+		isPlate(field) {
+			return isPlate(field)
 		},
 	},
 }
 </script>
 
 <style scoped>
+/* A choice as a plain radio list, each button with its words beside it (board zuidwaard/PtQuote). */
+.pq-radio-list {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.pq-radio-list__item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+}
+
+.pq-radio-list__item .utrecht-form-label--radio {
+	font-weight: normal;
+}
+
+/* A step's note, "Goed om te weten", under the step's questions. */
+.pq-intake-form__step-note .utrecht-heading-4 {
+	margin-block-end: 8px;
+}
+
 /* Board WooRequestSent: a green panel, the status lines, the numbered steps. */
 .pq-intake-done {
 	--pq-done-success: var(
@@ -2496,14 +2945,131 @@ export default {
 	margin-inline-start: auto;
 }
 
+/* Board FormFields: the form is one column the fields fill, 880px at most. */
+.pq-intake-form__form {
+	max-inline-size: 55rem;
+}
+
+/* The task-list layout (board frankendesk/PtForm): the parts beside the form. */
+.pq-intake-form__form--tasks {
+	display: grid;
+	gap: 24px;
+	max-inline-size: none;
+}
+
+.pq-intake-form__aside {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.pq-intake-form__form--tasks .pq-intake-form__main {
+	background: var(--utrecht-document-background-color, #fff);
+	border: 1px solid var(--nldesign-color-border, #e2e2ea);
+	border-radius: var(--nldesign-website-border-radius, 4px);
+	box-sizing: border-box;
+	min-inline-size: 0;
+	padding: 24px;
+}
+
+.pq-intake-form__part {
+	color: var(--thematiq-website-text-muted, var(--nldesign-color-text-muted, inherit));
+	font-size: 0.8125rem;
+	margin-block: 0 4px;
+}
+
+@media (min-width: 64rem) {
+	.pq-intake-form__form--tasks {
+		align-items: start;
+		grid-template-columns: 340px minmax(0, 1fr);
+	}
+
+	.pq-intake-form__form--tasks .pq-intake-form__aside {
+		position: sticky;
+		inset-block-start: 24px;
+	}
+}
+
 .pq-intake-form__note {
+	color: var(--nldesign-color-text-muted, inherit);
 	margin-block-end: var(--utrecht-space-block-md, 1rem);
 }
 
-.pq-intake-form__field + .pq-intake-form__field,
+.pq-intake-form__field + .pq-intake-form__field {
+	margin-block-start: 1.75rem;
+}
+
 .pq-intake-form__buttons,
 .pq-intake-form__error {
 	margin-block-start: var(--utrecht-space-block-md, 1rem);
+}
+
+/* "Vorige stap" and "Volgende stap" side by side with room between them,
+   as board FormMap draws them; they wrap on a narrow screen. */
+.pq-intake-form__buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--utrecht-space-inline-sm, 0.75rem);
+}
+
+/* Each kind of answer gets the board's width: a box as long as the answer. */
+.pq-intake-form__input--default,
+.pq-intake-form__input--s,
+.pq-intake-form__input--m,
+.pq-intake-form__input--l,
+.pq-intake-form__input--xl {
+	box-sizing: border-box;
+	inline-size: 100%;
+}
+
+.pq-intake-form__input--default {
+	max-inline-size: 20rem;
+}
+
+.pq-intake-form__input--s {
+	max-inline-size: 10rem;
+}
+
+.pq-intake-form__input--m {
+	max-inline-size: 15rem;
+}
+
+.pq-intake-form__input--l {
+	max-inline-size: 26.25rem;
+}
+
+.pq-intake-form__input--xl {
+	max-inline-size: 30rem;
+}
+
+/* An amount: the euro sign in a grey cell joined to the box, the figures right-aligned. */
+.pq-intake-form__amount {
+	align-items: stretch;
+	display: flex;
+	max-inline-size: 15rem;
+}
+
+.pq-intake-form__currency {
+	align-items: center;
+	background: var(--nldesign-color-background-subtle, var(--utrecht-color-grey-90, Canvas));
+	border: var(--utrecht-textbox-border-width, 2px) solid
+		var(--utrecht-textbox-border-color, currentcolor);
+	border-inline-end: 0;
+	border-end-start-radius: var(--utrecht-textbox-border-radius, 4px);
+	border-start-start-radius: var(--utrecht-textbox-border-radius, 4px);
+	display: flex;
+	font-weight: var(--utrecht-typography-weight-scale-bold-font-weight, 600);
+	padding-inline: 0.875rem;
+}
+
+.pq-intake-form__amount-input {
+	border-end-start-radius: 0;
+	border-start-start-radius: 0;
+	box-sizing: border-box;
+	flex: 1 1 auto;
+	inline-size: 100%;
+	min-inline-size: 0;
+	text-align: end;
 }
 
 .pq-intake-form__check {

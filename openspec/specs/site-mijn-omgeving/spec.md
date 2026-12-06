@@ -52,6 +52,12 @@ A task or message row MUST be a list item with one link that names the row. A de
 - WHEN the inbox block renders
 - THEN the row carries "Nieuw" and a screen reader hears it with the link name
 
+#### Scenario: The words on a French or German page
+- GIVEN Mijn Lindenmark, which reads nl, en, fr and de, and Noor acting for two parties
+- WHEN she opens her overview in French (or German)
+- THEN the mijn components read French (German): the chooser says "Passer à" and "Tous ceux pour qui vous agissez" ("Wechseln zu", "Alle, für die Sie handeln"), and their dates and times are written in that language; a language the components do not carry reads English, never Dutch
+- @e2e exclude pinned by `tests/mijn-components.spec.mjs`
+
 ### Requirement: A case's documents and history MUST render as file items and a contact timeline (REQ-SMO-005)
 
 The documents block MUST list each document as a link that downloads it, with its name, its type and size in words ("PDF, 84 kB"), and who added it and when. The timeline block MUST list events newest first, each with its date and time and one sentence. Both MUST read the collection's existing `documents` and `timeline` providers.
@@ -169,6 +175,13 @@ When a resident chooses a row of a collection list, and another page of the same
 - THEN the site opens `eaShare` on Sanne's share, with the entries it opens to him
 - @e2e exclude pure function, covered by `node --test tests/open-record.spec.mjs` ("a list row opens its collection's record page when that is another page of the app"); the live walk is learniq's mbo-assessor-flows spec
 
+#### Scenario: A quote's record page draws its facts with a detail block and still opens from the list
+- GIVEN pipelinq's `quote` page is the record page of `myQuotes`, with a `detail` block on `myQuotes` and the quote's lines
+- AND the page `quotes` lists `myQuotes`
+- WHEN Ahmed Benali chooses OFF-2026-0141 in the list
+- THEN `quote` opens on that quote's route, its name the page heading once, its facts, its lines and the accept form (board zuidwaard/PtQuoteAccept)
+- @e2e exclude covered by `node --test tests/open-record.spec.mjs` ("a record page that draws its record with a detail block is still the record page") and `tests/record-head.spec.mjs`; checked live on Nextcloud 34 + PostgreSQL 16
+
 #### Scenario: A list with its detail on the same page stays put
 - GIVEN a page lists a collection and shows the chosen row in a `detail` block
 - WHEN the resident chooses a row
@@ -240,3 +253,111 @@ The documents block MAY declare `note` (authored text, shown under the list), `b
 - **WHEN** Linda presses it
 - **THEN** one file is downloaded from learniq's bundle endpoint for her organisation
 - @e2e exclude spec-only proposal; asserted in learniq's proof run
+
+### Requirement: The overview shows running cases and the newest messages (REQ-RSP-014)
+
+When no contribution marks its own home page, the resident's overview SHALL show, below what they still have to do, their running cases from every cases collection and their newest messages.
+
+#### Scenario: A resident with cases and messages
+- **GIVEN** a resident with one open task, two running cases and three messages
+- **WHEN** they sign in
+- **THEN** the overview shows the task first, then the two running cases, then the newest messages
+@e2e tests/e2e/site-mijn-omgeving-live.spec.ts (node: tests/mijn-home.spec.mjs)
+
+### Requirement: A case on Mijn zaken opens on its own address
+
+A case card on Mijn zaken SHALL link to the case itself: the address is the case's own route on the page that shows it (`/mijn/<app>/<page>/<id>`), on a record page and on a page that lists the case's collection alike. Opening that address, by a click, a reload or a shared link, SHALL open that case on that page, not the list. A record link in a message or a task SHALL carry the record's route the same way.
+
+#### Scenario: A resident reloads an open case
+- GIVEN Sanne opened "Dakkapel Lindelaan 14" from Mijn zaken
+- WHEN she reloads the page, or sends the address to herself and opens it after signing in
+- THEN the address ends in the case's id and the case opens again, not the list of cases
+- @e2e exclude pinned by `tests/case-opens-on-its-route.spec.mjs`; the live check follows the merge
+
+### Requirement: The header menu bar may run edge to edge
+A portal with the designed header SHALL read the optional tokens `--nldesign-website-nav-padding-inline`,
+`--nldesign-website-nav-bar-bleed` and `--nldesign-website-nav-bar-min-width`. A token that is not set
+SHALL leave the menu as it was.
+
+#### Scenario: Mijn KVK draws one menu bar the width of the screen
+- GIVEN the kvk token set with item room 16px, bleed `max(0px, calc((100vw - 1212px) / 2))` and min width
+  `calc(100% + 2 * bleed)`
+- WHEN Fenna opens the overview at `/mijn` on a 1440 px screen
+- THEN the menu bar runs from x 0 to x 1440, "Overzicht" starts at x 114 and the items stand 32 px apart
+
+#### Scenario: a theme without the tokens is unchanged
+- GIVEN a theme that sets none of the three tokens
+- WHEN a resident opens a page of the portal
+- THEN the menu is as wide as its items, with 14 px room on each side of an item, as before
+
+### Requirement: A header menu item may take a fixed box, a gap and a shadow mark
+A portal with the designed header SHALL read the optional tokens `--nldesign-website-nav-gap`,
+`--nldesign-website-nav-item-height`, `--nldesign-website-nav-item-display`,
+`--nldesign-website-nav-current-bar-size` and `--nldesign-website-nav-current-shadow`. A token that is not
+set SHALL leave the menu as it was.
+
+#### Scenario: Mijn KVK draws its menu items as the board does
+- GIVEN the kvk token set with gap 4px, item height 52px, display flex, bar 0px and shadow
+  `inset 0 -4px 0 #aa418c`
+- WHEN Fenna opens the overview at `/mijn` on a 1440 px screen
+- THEN each menu item is 52 px high with its label centred, the items stand 4 px apart and "Overzicht"
+  is marked by a 4 px purple inset shadow and no separate bar
+
+#### Scenario: a theme without the tokens is unchanged
+- GIVEN a theme that sets none of the five tokens
+- WHEN a resident opens a page of the portal
+- THEN the menu items keep their padding, gap and 4 px bar, and a set with the in-line bar keeps it
+
+### Requirement: The overview's closing row may take the website's title sizes and spacing
+The own area's closing row SHALL read the optional tokens
+`--nldesign-website-account-check-title-font-size`, `--nldesign-website-account-check-title-line-height`,
+`--nldesign-website-account-aside-title-font-size`, `--nldesign-website-account-aside-title-line-height`,
+`--nldesign-website-account-aside-gap`, `--nldesign-website-account-check-intro-gap` and
+`--nldesign-website-account-aside-tint-border-width`. A token that is not set SHALL leave the row as it was.
+
+#### Scenario: Mijn KVK draws its closing row after the board
+- GIVEN the kvk token set with check title 22px/26.4px, side titles 20px/24px, side gap 10px, intro gap
+  16px and tint edge 1px
+- WHEN Fenna opens the overview at `/mijn` signed in
+- THEN "Klopt je inschrijving nog?" is 22/26.4, "Je organisatie", "Zo herken je KVK" and "Hulp nodig?"
+  are 20/24, and "Zo herken je KVK" has a 1px edge in its tint
+
+#### Scenario: a theme without the tokens is unchanged
+- GIVEN a theme that sets none of the tokens
+- WHEN a resident opens `/mijn`
+- THEN the closing row's titles, spacing and tinted blocks are as before
+
+### Requirement: The own area may take the website's tile face, greeting line box and top spacing
+The own area SHALL read the optional tokens `--nldesign-website-quick-tile-label-font-family`,
+`--nldesign-website-account-greeting-line-height` and
+`--nldesign-website-account-content-padding-block-start`. A token that is not set SHALL leave the own
+area as it was.
+
+#### Scenario: Mijn KVK draws its overview type after the board
+- GIVEN the kvk token set with tile face Ciutadella, tile line height 24px, greeting line height 43.2px
+  and content top padding 24px
+- WHEN Fenna opens the overview at `/mijn` signed in
+- THEN each tile title is Ciutadella 20/24, "Goedemorgen" has a 43.2 px line box and the date line
+  starts 48 px under the header
+
+#### Scenario: a theme without the tokens is unchanged
+- GIVEN a theme that sets none of the three tokens
+- WHEN a resident opens `/mijn`
+- THEN the tiles, the greeting and the column's top edge are as before
+
+### Requirement: The own area may take the website's content inset and button measures
+The own area SHALL read the optional tokens `--nldesign-website-account-content-inset`,
+`--nldesign-website-account-button-color`, `--nldesign-website-account-button-radius`,
+`--nldesign-website-account-button-min-height` and `--nldesign-website-account-button-padding-inline`.
+A token that is not set SHALL leave the own area as it was.
+
+#### Scenario: Mijn KVK draws its content and buttons after the board
+- GIVEN the kvk token set with an inset of 24px, button colour #aa418c, radius 0, min height 48px
+- WHEN Fenna opens the overview at `/mijn` signed in
+- THEN the greeting starts 24 px inside the header container, "Wijziging doorgeven" is a square
+  #aa418c button 48 px high and "Uittreksel bestellen" is outlined in #aa418c
+
+#### Scenario: a theme without the tokens is unchanged
+- GIVEN a theme that sets none of the five tokens
+- WHEN a resident opens `/mijn`
+- THEN the content edge and the buttons are as before

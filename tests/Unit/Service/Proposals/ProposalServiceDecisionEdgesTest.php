@@ -23,6 +23,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/change-proposal-queue/spec.md
  */
 #[CoversClass(ProposalService::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Service\Proposals\ProposalChanges::class)]
 class ProposalServiceDecisionEdgesTest extends TestCase {
 
 	/**

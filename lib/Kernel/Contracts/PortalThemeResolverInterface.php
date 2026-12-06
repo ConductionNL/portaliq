@@ -50,6 +50,20 @@ interface PortalThemeResolverInterface {
 	public function stylesheetFor(string $theme): ?string;
 
 	/**
+	 * The generated dark variant of a theme, relative to the theme app's
+	 * `css/` directory, or null when the portal must not link one: the set
+	 * does not resolve, the theme app's dark variants switch is off, or the
+	 * installed variant does not apply on `:root`.
+	 *
+	 * @param string $theme The portal's theme reference.
+	 *
+	 * @return string|null The stylesheet path, or null.
+	 *
+	 * @spec openspec/specs/nldesign-theme-integration/spec.md#requirement-a-visitor-who-prefers-dark-must-get-the-sets-dark-variant
+	 */
+	public function darkStylesheetFor(string $theme): ?string;
+
+	/**
 	 * The theme app's own stylesheets the site links beside a set, relative
 	 * to its `css/` directory, each null when the installed theme app ships
 	 * none: its public bridge and its bundled faces.
@@ -143,7 +157,20 @@ interface PortalThemeResolverInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Each entry has at least a string `id`.
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	public function catalogue(): array;
+
+	/**
+	 * The token values a resolvable set declares, name to value; empty when
+	 * the set does not resolve.
+	 *
+	 * @param string $theme The set id.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 */
+	public function tokenValuesFor(string $theme): array;
+
 }//end interface

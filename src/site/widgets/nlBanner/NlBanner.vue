@@ -96,7 +96,7 @@ export default {
 		 * @return {string} One of info, ok, warning, error or notice.
 		 *
 		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-a-banner-may-carry-a-lead-and-a-link
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-banner-may-carry-a-lead-and-a-link
 		 */
 		safeKind() {
 			return ['info', 'ok', 'warning', 'error', 'notice'].includes(this.kind)
@@ -106,7 +106,7 @@ export default {
 
 		/**
 		 * @return {object|null} The link after the text, when it has words and an address.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-a-banner-may-carry-a-lead-and-a-link
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-banner-may-carry-a-lead-and-a-link
 		 */
 		link() {
 			return this.linkLabel.trim() ? authoredLink(this.linkHref) : null
@@ -134,7 +134,7 @@ export default {
 		 * @param {MouseEvent} event The click.
 		 * @param {object} link The link.
 		 * @return {void}
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-a-banner-may-carry-a-lead-and-a-link
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-banner-may-carry-a-lead-and-a-link
 		 */
 		open(event, link) {
 			if (staysInSite(event, link)) {

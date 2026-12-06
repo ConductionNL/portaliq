@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\Cms;
 
 use OCA\Portaliq\Service\Cms\MediaLibraryReader;
+use OCA\Portaliq\Service\Cms\MediaReferenceCheck;
 use OCA\Portaliq\Service\Cms\MediaReferences;
 use OCA\Portaliq\Service\Cms\SiteIcon;
 use OCP\IURLGenerator;
@@ -23,6 +24,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-site-head-and-the-hero-use-the-portals-images-req-pia-002
  */
 #[CoversClass(SiteIcon::class)]
+#[UsesClass(MediaReferenceCheck::class)]
 #[UsesClass(MediaReferences::class)]
 class SiteIconTest extends TestCase {
 
@@ -74,6 +76,15 @@ class SiteIconTest extends TestCase {
 		$this->assertSame('/apps/portaliq/img/app.svg', SiteIcon::first($portalIcon, '', '/apps/portaliq/img/app.svg'));
 		$this->assertSame('/p.svg', SiteIcon::first('/p.svg', '/apps/nldesign/img/logos/zuid.svg', '/apps/portaliq/img/app.svg'));
 	}//end testNothingSetFallsBackToTheThemeThenTheOwnMark()
+
+	public function testTheHeaderLogoIsThePortalsOwnLogoOnly(): void {
+		// The favicon is the tab's; the header takes the logo alone.
+		$this->assertSame('https://zuid.nl/apps/portaliq/api/content/media/logo?portal=zuid', $this->icon()->logoForPortal(portal: ['slug' => 'zuid', 'favicon' => 'media:fav', 'logo' => 'media:logo']));
+		$this->assertSame('/custom_apps/portaliq/img/example-sites/kvk-logo.svg', $this->icon()->logoForPortal(portal: ['slug' => 'mijn-kvk', 'logo' => '/custom_apps/portaliq/img/example-sites/kvk-logo.svg']));
+		$this->assertSame('', $this->icon()->logoForPortal(portal: ['slug' => 'zuid', 'favicon' => 'media:fav']));
+		$this->assertSame('', $this->icon()->logoForPortal(portal: ['slug' => 'zuid', 'logo' => '//evil.example/x.svg']));
+		$this->assertSame('', $this->icon()->logoForPortal(portal: null));
+	}//end testTheHeaderLogoIsThePortalsOwnLogoOnly()
 
 	/**
 	 * A SiteIcon over portal `zuid`'s published items.

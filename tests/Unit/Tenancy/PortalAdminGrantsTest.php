@@ -27,7 +27,9 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Tenancy;
 
 use OCA\Portaliq\Service\Tenancy\PortalAdminGrants;
+use OCA\Portaliq\Service\Tenancy\PortalAdminGroups;
 use OCA\Portaliq\Service\Tenancy\PortalAdminScope;
+use OCA\Portaliq\Service\Tenancy\PortalGrantRules;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -36,7 +38,9 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 #[CoversClass(PortalAdminGrants::class)]
+#[UsesClass(PortalGrantRules::class)]
 #[UsesClass(PortalAdminScope::class)]
+#[UsesClass(PortalAdminGroups::class)]
 class PortalAdminGrantsTest extends TestCase {
 
 	/**
@@ -91,18 +95,6 @@ class PortalAdminGrantsTest extends TestCase {
 		$this->assertSame(['read' => ['public', $grant], 'create' => [$grant]], $rules);
 		$this->assertArrayNotHasKey('update', $rules, 'A missing list is open to every signed-in user; a grant would close it.');
 	}//end testAnEmptyActionGainsTheGrantAndAMissingOneIsLeftAlone()
-
-	public function testGrantsInFindsOnlyTheRulesThisClassWrites(): void {
-		$rules = [
-			'redactie',
-			['group' => 'public', 'match' => ['status' => 'published']],
-			['group' => 'zeist-beheer', 'match' => ['portal' => 'zeist']],
-			['group' => 'x', 'match' => ['portal' => 'zeist', 'status' => 'draft']],
-		];
-
-		$this->assertSame([['group' => 'zeist-beheer', 'match' => ['portal' => 'zeist']]], PortalAdminGrants::grantsIn($rules));
-		$this->assertSame([], PortalAdminGrants::grantsIn('redactie'));
-	}//end testGrantsInFindsOnlyTheRulesThisClassWrites()
 
 	public function testApplyWritesEverySchemaThatExistsWithItsOwnField(): void {
 		$page   = new GrantsSchemaDouble(self::PAGE_RULES);

@@ -58,7 +58,7 @@ final class ScopeClaims {
 	 *
 	 * @spec openspec/changes/archive/2026-09-28-case-actions-sign-a-document/tasks.md#T03
 	 */
-	public static function isReserved(mixed $scopeClaim): bool {
+	public function isReserved(mixed $scopeClaim): bool {
 		if (is_string($scopeClaim) === false || $scopeClaim === '') {
 			return false;
 		}

@@ -30,7 +30,7 @@ export default {
 
 <style scoped>
 .pq-label-suffix {
-	color: var(--utrecht-form-label-color, var(--utrecht-document-color, inherit));
+	color: var(--nldesign-color-text-muted, var(--utrecht-form-label-color, inherit));
 	font-weight: var(--utrecht-typography-weight-scale-normal, normal);
 }
 </style>
