@@ -8,6 +8,7 @@
 //
 // @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 import { filledFrom } from '../../pages/e/recordDetails.js'
+import { isClosedCase } from './closedCase.js'
 
 /**
  * The first name the session gives, or ''.
@@ -352,4 +353,107 @@ export function greetingOrganisationFor(organisation, session, locale) {
 	}
 	const label = greetingLineFor(action.label, session)
 	return label === '' ? null : { label, route: action.route }
+}
+
+/**
+ * The counted sentence a portal adds after the greeting line
+ * (`greetingCounts`, board kvk/PtHome: "Je inschrijving is vandaag afgerond
+ * en één zaak wacht op jou."), counted over the overview's cases: per clause
+ * `closedToday` (closed cases whose end date is today) or `yourTurn` (open
+ * cases whose turn value is one of the cases block's `yourTurn`). A clause
+ * whose count is zero is left out; the rest are joined as the page language
+ * joins a list, with a capital first and a full stop. '' without a clause.
+ *
+ * @param {Array<object>|null} clauses The portal's `greetingCounts`.
+ * @param {object} cases What is counted.
+ * @param {Array<object>} cases.rows The overview's case rows.
+ * @param {object|null} cases.collection Their collection (`turnField`, `closedField`).
+ * @param {Array<string>} cases.yourTurn The turn values at which the person must act.
+ * @param {Date} cases.today Today.
+ * @param {string} locale The page language.
+ * @return {string} The sentence, or ''.
+ * @spec openspec/changes/greeting-intro-and-organisation-chooser/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-add-a-counted-sentence-to-the-greeting-line
+ */
+export function greetingCountsFor(clauses, { rows = [], collection = null, yourTurn = [], today = new Date() } = {}, locale = 'nl') {
+	if (!Array.isArray(clauses) || clauses.length === 0) {
+		return ''
+	}
+	const all = (Array.isArray(rows) ? rows : []).filter(Boolean)
+	const counters = {
+		closedToday: () => all.filter((row) => isClosedCase(row, collection) && sameDay(row?.endDate ?? row?.closedAt, today)).length,
+		yourTurn: () => all.filter((row) => !isClosedCase(row, collection) && waitsOn(row, collection, yourTurn)).length,
+	}
+	const lang = String(locale || '')
+	const base = lang.split('-')[0]
+	const parts = clauses
+		.map((clause) => {
+			const counter = counters[clause?.count]
+			const count = counter ? counter() : 0
+			if (count === 0) {
+				return ''
+			}
+			const labels = clause?.labels && typeof clause.labels === 'object' ? clause.labels : {}
+			const wording = labels[lang] || labels[base] || clause
+			const text = String((count === 1 ? wording?.one : wording?.other) || wording?.one || '').trim()
+			return text.replace(/\{count\}/g, String(count))
+		})
+		.filter((text) => text !== '')
+	if (parts.length === 0) {
+		return ''
+	}
+	const joined = listOf(parts, base || 'nl')
+	const sentence = joined.charAt(0).toLocaleUpperCase(base || 'nl') + joined.slice(1)
+	return /[.!?]$/.test(sentence) ? sentence : `${sentence}.`
+}
+
+/**
+ * Clauses joined as the language joins a list ("a en b", "a, b and c").
+ *
+ * @param {Array<string>} parts The clauses.
+ * @param {string} locale The language.
+ * @return {string}
+ */
+function listOf(parts, locale) {
+	try {
+		return new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(parts)
+	} catch {
+		return parts.join(', ')
+	}
+}
+
+/**
+ * Whether a case waits on the person: its turn value is one of `yourTurn`.
+ *
+ * @param {object} row The case row.
+ * @param {object|null} collection The collection (`turnField`).
+ * @param {Array<string>} yourTurn The turn values.
+ * @return {boolean}
+ */
+function waitsOn(row, collection, yourTurn) {
+	const value = collection?.turnField ? row?.[collection.turnField] : undefined
+	return Array.isArray(yourTurn)
+		&& value !== undefined
+		&& value !== null
+		&& yourTurn.map(String).includes(String(value))
+}
+
+/**
+ * Whether a date ("2026-12-03" or a moment) falls on today's calendar day.
+ *
+ * @param {unknown} value The date.
+ * @param {Date} today Today.
+ * @return {boolean}
+ */
+function sameDay(value, today) {
+	if (typeof value !== 'string' || value.trim() === '' || !(today instanceof Date)) {
+		return false
+	}
+	const pad = (number) => String(number).padStart(2, '0')
+	const day = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+	const text = value.trim()
+	if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+		return text === day(today)
+	}
+	const moment = new Date(text)
+	return !Number.isNaN(moment.getTime()) && day(moment) === day(today)
 }

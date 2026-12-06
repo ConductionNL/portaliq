@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.191.0"
+        "version": "0.192.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.191.0",
+                "version": "0.192.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2974,7 +2974,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.81.0",
+                "version": "0.82.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3789,6 +3789,22 @@
                             "labels": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}}
                         },
                         "example": {"label": "Organisatie: {organisationName}, eigenaar", "route": "/mijn/organisatie"}
+                    },
+                    "greetingCounts": {
+                        "title": "Counted sentence after the greeting line",
+                        "type": "array",
+                        "description": "Clauses the site counts over the cases on the overview and adds as one sentence after the line under the greeting, joined the way the page language joins a list (Je inschrijving is vandaag afgerond en één zaak wacht op jou.). `count` is closedToday (cases closed today) or yourTurn (open cases that wait on the signed-in person, by the cases block's yourTurn); `one` is the wording for one, `other` for more, with {count} for the number; `labels` gives both in another language of the site, by language code. A clause whose count is zero is left out; empty shows no sentence.",
+                        "maxItems": 2,
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "count": {"type": "string", "enum": ["closedToday", "yourTurn"]},
+                                "one": {"type": "string", "maxLength": 120},
+                                "other": {"type": "string", "maxLength": 120},
+                                "labels": {"type": "object", "additionalProperties": {"type": "object", "properties": {"one": {"type": "string", "maxLength": 120}, "other": {"type": "string", "maxLength": 120}}}}
+                            }
+                        },
+                        "example": [{"count": "yourTurn", "one": "één zaak wacht op jou", "other": "{count} zaken wachten op jou"}]
                     },
                     "greetingLine": {
                         "title": "Line under the greeting",
