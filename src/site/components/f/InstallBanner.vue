@@ -157,6 +157,16 @@ export default {
 			default: () => (typeof window === 'undefined' ? null : window),
 		},
 
+		/**
+		 * The offer the shell caught before this component loaded: the banner
+		 * loads only once the browser makes one (public-bundle-budget), so the
+		 * first `beforeinstallprompt` is the shell's to keep.
+		 */
+		offered: {
+			type: Object,
+			default: null,
+		},
+
 		/** Where "Not now" is remembered (test seam); the browser's local storage by default. */
 		storage: {
 			type: Object,
@@ -169,7 +179,7 @@ export default {
 	data() {
 		return {
 			/** The captured `beforeinstallprompt` event, or null when the browser made no offer. */
-			offer: null,
+			offer: this.offered,
 			dismissed: false,
 			/** "Not now" said on an earlier page view, and not yet worn off. */
 			remembered: isRemembered(this.storage),

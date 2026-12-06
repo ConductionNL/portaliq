@@ -166,7 +166,13 @@
 			The install offer (REQ-SRP-046). Renders nothing until the browser
 			offers installation, so no empty box stands here otherwise.
 		-->
-		<InstallBanner class="container" :t="t" />
+		<!-- Loads only once the browser offers an install (public-bundle-budget):
+		     the shell keeps that first offer and hands it over. -->
+		<InstallBanner
+			v-if="installOffer"
+			class="container"
+			:t="t"
+			:offered="installOffer" />
 
 		<!-- Maintenance and warning notices running now (operate-maintenance-notice). -->
 		<SiteNotices
@@ -707,7 +713,7 @@ import {
 } from './lib/siteSearch.js'
 import { menuRouteOf, subjectCrumbs, subjectOf } from './lib/subjectTrail.js'
 import { isSurveyRoute, surveyAnchor } from './lib/surveyRoute.js'
-import { hasWayInLink, waysInFrom } from './lib/waysIn.js'
+import { hasWayInLink, waysInFrom } from './lib/waysInBoot.js'
 import { loadWaysInTranslator, waysInTranslatorLib } from './lib/waysInTranslatorLoader.js'
 import { openRecordEntry } from './pages/collections/index.js'
 import { confirmEmailFromLink, contactPromptWanted } from './pages/e/index.js'
@@ -949,6 +955,8 @@ export default {
 			guestLink: String(window.location.hash).startsWith('#guest/'),
 			// A mailed way in (`#activate=`, `#invitation=`, `#reference=`).
 			wayInLink: hasWayInLink(window.location),
+			// The browser's install offer, kept until the banner is in.
+			installOffer: null,
 			site: {},
 			// The language the visitor chose with the language switch
 			// (`?lang=`), sent on every content read. '' asks for the
@@ -1209,7 +1217,7 @@ export default {
 		 *
 		 * @return {Array<{from: number, to: number, tone: string}>}
 		 *
-		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-paint-rows-on-a-band-of-the-theme-req-rob-001
+		 * @spec openspec/changes/archive/2026-12-03-rows-on-a-band/specs/portaliq-cms/spec.md#requirement-a-page-may-paint-rows-on-a-band-of-the-theme-req-rob-001
 		 */
 		pageRowBands() {
 			return rowBandsOf(this.page && this.page.body)
@@ -1334,6 +1342,7 @@ export default {
 		 * running cases per theme (life-domain-theme-pages T10).
 		 *
 		 * @return {object} The second argument of residentMenuGroups().
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-parity-must-be-measured-before-the-react-portal-goes-req-srp-051
 		 */
 		residentMenuSource() {
 			return {
@@ -2085,6 +2094,16 @@ export default {
 		},
 	},
 
+	/**
+	 * Keep the browser's install offer from the start: the banner that shows
+	 * it loads only once there is one (public-bundle-budget).
+	 *
+	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-install-offer-must-be-dismissible-req-srp-046
+	 */
+	created() {
+		window.addEventListener('beforeinstallprompt', this.onInstallOffer)
+	},
+
 	async mounted() {
 		// The landing's campaign parameters are captured HERE, on every page
 		// of the site, not only where a form block mounts: the form block
@@ -2141,10 +2160,27 @@ export default {
 	 */
 	beforeUnmount() {
 		window.removeEventListener('popstate', this.onPopState)
+		window.removeEventListener('beforeinstallprompt', this.onInstallOffer)
 		this.idleTracker?.stop()
 	},
 
 	methods: {
+		/**
+		 * Keep the first install offer instead of letting the browser show its
+		 * own bar, and so mount the banner; the banner keeps any later one.
+		 *
+		 * @param {Event} event The `beforeinstallprompt` event.
+		 * @return {void}
+		 *
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-install-offer-must-be-dismissible-req-srp-046
+		 */
+		onInstallOffer(event) {
+			event.preventDefault()
+			if (this.installOffer === null) {
+				this.installOffer = markRaw(event)
+			}
+		},
+
 		/**
 		 * The in-site route this browser location represents.
 		 *
@@ -2268,6 +2304,7 @@ export default {
 		 * resolves null rather than throwing for exactly that reason.
 		 *
 		 * @return {Promise<void>} Resolves when read.
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-parity-must-be-measured-before-the-react-portal-goes-req-srp-051
 		 */
 		async readSession() {
 			const session = await fetchSession(authBaseFrom(resolveApiBase()))
@@ -2313,6 +2350,7 @@ export default {
 		 * so the session is read again.
 		 *
 		 * @return {Promise<void>} Resolves when redeemed.
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-parity-must-be-measured-before-the-react-portal-goes-req-srp-051
 		 */
 		async handBackKeptClaim() {
 			if (!this.claimStorage()?.getItem(CLAIM_STORAGE_KEY)) {
@@ -2342,6 +2380,7 @@ export default {
 		 * @param {string} key The sessionStorage key the invitation is kept under.
 		 * @param {() => Promise<(kept: object) => Promise<object|null>>} redeemerOf Loads the invitation's redeemer.
 		 * @return {Promise<void>} Resolves when redeemed.
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-parity-must-be-measured-before-the-react-portal-goes-req-srp-051
 		 */
 		async redeemKeptInvitation(key, redeemerOf) {
 			if (!this.claimStorage()?.getItem(key)) {
@@ -2459,6 +2498,7 @@ export default {
 		 * next time.
 		 *
 		 * @return {Promise<object|null>} The bound API, or null.
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-parity-must-be-measured-before-the-react-portal-goes-req-srp-051
 		 */
 		async portalApiReady() {
 			try {

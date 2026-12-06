@@ -99,6 +99,11 @@ export async function confirmEmailFromLink({
 	location = globalThis.window?.location,
 	history = globalThis.window?.history,
 }) {
+	// Without a confirmation link in the address, the account module is not
+	// asked for at all: every first visit reaches here (public-bundle-budget).
+	if (!String(location?.hash || '').startsWith('#confirm-email=')) {
+		return null
+	}
 	const { consumeConfirmEmail, refusalText } =
 		await import('../../../shared/account.js')
 	const secret = consumeConfirmEmail(location, history)
