@@ -495,7 +495,8 @@
 							"showAll": true,
 							"yourTurn": [
 								"applicant"
-							]
+							],
+							"open": true
 						},
 						{
 							"type": "cta",
