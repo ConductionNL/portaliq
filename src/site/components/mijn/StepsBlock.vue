@@ -15,9 +15,24 @@
 		class="pq-steps-block"
 		:aria-labelledby="heading ? headingId : undefined"
 		data-testid="mijn-steps-block">
+		<!-- The heading, with the count line beside it when the portal
+		     gives one (steps-reached-and-count, board kvk/PtStatus). -->
+		<div
+			v-if="heading && !highlight && countLine"
+			class="pq-steps-block__head">
+			<component
+				:is="`h${level}`"
+				:id="headingId"
+				class="utrecht-heading-3">
+				{{ heading }}
+			</component>
+			<p class="pq-steps-block__count" data-testid="mijn-steps-count">
+				{{ countLine }}
+			</p>
+		</div>
 		<component
 			:is="`h${level}`"
-			v-if="heading && !highlight"
+			v-else-if="heading && !highlight"
 			:id="headingId"
 			class="utrecht-heading-3">
 			{{ heading }}
@@ -61,7 +76,7 @@
 		</div>
 		<ProcessSteps
 			v-else
-			:steps="steps"
+			:steps="shownSteps"
 			:display="block.display === 'bars' ? 'bars' : 'list'"
 			:action="stepAction"
 			:tr="tr"
@@ -75,6 +90,7 @@ import EmptyState from './EmptyState.vue'
 import LoadError from './LoadError.vue'
 import ProcessSteps from './ProcessSteps.vue'
 import Skeleton from './Skeleton.vue'
+import { stepsCount, stepsShown } from '../../lib/blockLayout.js'
 import { loadRecordAnswer, recordIdOf } from './recordAnswer.js'
 import { mijnTranslator } from './rows.js'
 import { stepMoment } from './stepMoment.js'
@@ -162,6 +178,30 @@ export default {
 		 */
 		steps() {
 			return Array.isArray(this.answer?.steps) ? this.answer.steps : []
+		},
+
+		/**
+		 * The steps the list draws: with the portal's `reached`, only those
+		 * done or current; otherwise all of them.
+		 *
+		 * @return {Array<object>} The steps.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-only-the-steps-a-case-reached-with-a-count
+		 */
+		shownSteps() {
+			return stepsShown(this.steps, this.block?.reached === true)
+		},
+
+		/**
+		 * The count line beside the heading ("5 van 5 stappen klaar"), or ''.
+		 *
+		 * @return {string} The line.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-only-the-steps-a-case-reached-with-a-count
+		 */
+		countLine() {
+			if (this.answer === null || this.failed) {
+				return ''
+			}
+			return stepsCount(this.block?.count, this.shownSteps)
 		},
 
 		/**
@@ -297,5 +337,20 @@ export default {
 
 .pq-steps-block {
 	margin-block-end: var(--utrecht-space-block-lg, 1.5rem);
+}
+
+/* The heading with its count line at the end of the row. */
+.pq-steps-block__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.25rem 1rem;
+}
+
+.pq-steps-block__count {
+	margin: 0;
+	color: var(--nldesign-color-text-subdued, var(--utrecht-document-color, inherit));
+	font-size: 0.8125rem;
 }
 </style>

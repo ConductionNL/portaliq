@@ -230,6 +230,12 @@ class PortalBlockLayout {
 			return ['upload' => false];
 		}
 
+		// A steps block that draws only the steps reached so far, with a count
+		// line beside its heading (board kvk/PtStatus '5 van 5 stappen klaar').
+		if ($type === 'steps') {
+			return $this->stepsReached(entry: $entry);
+		}
+
 		if ($type === 'detail') {
 			return array_merge(
 				$this->opensRow(when: ($entry['opensRow'] ?? null)),
@@ -276,6 +282,34 @@ class PortalBlockLayout {
 
 		return ['opensRow' => ['field' => $field, 'in' => $values]];
 	}//end opensRow()
+
+	/**
+	 * A steps block's `reached` (kept only as true) and its count line
+	 * (`count`, per language in `counts`), a template with `{done}` and
+	 * `{total}`.
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 *
+	 * @return array<string, mixed> The reached, count and counts, each only when set.
+	 */
+	private function stepsReached(array $entry): array {
+		$out = [];
+		if (($entry['reached'] ?? null) === true) {
+			$out['reached'] = true;
+		}
+
+		$count = $this->text(value: ($entry['count'] ?? ''));
+		if ($count !== '') {
+			$out['count'] = $count;
+		}
+
+		$counts = $this->labels(labels: ($entry['counts'] ?? null));
+		if ($counts !== []) {
+			$out['counts'] = $counts;
+		}
+
+		return $out;
+	}//end stepsReached()
 
 	/**
 	 * A detail block's heading link (board kvk/PtStatus 'Al je gegevens'):

@@ -550,7 +550,11 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.193.0 (portal 0.83.0): `greetingCounts`, the counted sentence after the greeting line (greeting-intro-and-organisation-chooser, board kvk/PtHome). Additive; written as 0.192.0 (portal 0.82.0) on its branch, moved past development's 0.192.0 (detail-facts-as-pairs) at merge time.
 		$this->assertSame(expected: ['closedToday', 'yourTurn'], actual: $portal['greetingCounts']['items']['properties']['count']['enum']);
 		$this->assertSame(expected: 120, actual: $portal['greetingCounts']['items']['properties']['one']['maxLength']);
-		$this->assertSame(expected: '0.83.0', actual: self::$register['components']['schemas']['portal']['version']);
+		// 0.194.0 (portal 0.84.0): a steps block's `reached` and its count line `count`/`counts` (steps-reached-and-count, board kvk/PtStatus). Additive; without them every step draws, as before.
+		$blockItem = $portal['blockLayout']['items']['properties'];
+		$this->assertSame(expected: 'boolean', actual: $blockItem['reached']['type']);
+		$this->assertSame(expected: 80, actual: $blockItem['count']['maxLength']);
+		$this->assertSame(expected: '0.84.0', actual: self::$register['components']['schemas']['portal']['version']);
 		// 0.117.0 (portalPage 0.11.0): a collection's `messages` provider and the `messages` block with its `askAction` and `askLabel` (capability-rows-said-and-planned T07). Additive; moved past 0.116.0 (portal-identity-from-the-admin) at merge time.
 		$this->assertContains(needle: 'messages', haystack: self::$register['components']['schemas']['portalPage']['properties']['pages']['items']['properties']['blocks']['items']['properties']['type']['enum']);
 		// development's 0.115.0 (portal 0.32.0): `traffic.excludedPaths`, the pages the collector writes no visitor row for (intake-report-pages T07). Additive; moved past development's 0.114.0 and portal 0.31.0 at merge time.

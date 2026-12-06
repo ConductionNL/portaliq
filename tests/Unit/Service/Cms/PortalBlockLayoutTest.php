@@ -317,6 +317,44 @@ class PortalBlockLayoutTest extends TestCase {
 	}//end testADetailEntryMayDrawPairsWithAHeadingLink()
 
 	/**
+	 * A steps block may draw only the reached steps with a count line; on
+	 * another type, or as anything but true, `reached` is dropped
+	 * (steps-reached-and-count, board kvk/PtStatus).
+	 *
+	 * @return void
+	 */
+	public function testAStepsEntryMayDrawTheReachedStepsWithACount(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				[
+					'type'       => 'steps',
+					'collection' => 'mijnZaken',
+					'reached'    => true,
+					'count'      => '{done} van {total} stappen klaar',
+					'counts'     => ['en' => '{done} of {total} steps done', 'xx-yyy' => 'no'],
+				],
+				['type' => 'steps', 'collection' => 'zaken', 'reached' => 'yes', 'order' => 1],
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'reached' => true, 'count' => '{done}', 'order' => 2],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				[
+					'type'       => 'steps',
+					'collection' => 'mijnZaken',
+					'reached'    => true,
+					'count'      => '{done} van {total} stappen klaar',
+					'counts'     => ['en' => '{done} of {total} steps done'],
+				],
+				['type' => 'steps', 'collection' => 'zaken', 'order' => 1],
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'order' => 2],
+			],
+			actual: $layout,
+		);
+	}//end testAStepsEntryMayDrawTheReachedStepsWithACount()
+
+	/**
 	 * A note may stand in the side column; any other place is dropped.
 	 *
 	 * @return void
