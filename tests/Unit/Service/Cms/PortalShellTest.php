@@ -272,6 +272,21 @@ class PortalShellTest extends TestCase {
 	}//end testTheInboxFromLineIsOnOnlyWhenThePortalSaysTrue()
 
 	/**
+	 * The own area keeps its trail unless the portal says false.
+	 *
+	 * @spec openspec/changes/own-area-without-trail/specs/site-navigation/spec.md#requirement-a-portal-may-show-its-own-area-without-a-breadcrumb
+	 *
+	 * @return void
+	 */
+	public function testTheOwnAreaKeepsItsTrailUnlessThePortalSaysFalse(): void {
+		$shell = new PortalShell();
+
+		$this->assertTrue(condition: $shell->project(portal: [])['ownAreaBreadcrumb']);
+		$this->assertTrue(condition: $shell->project(portal: ['ownAreaBreadcrumb' => 0])['ownAreaBreadcrumb']);
+		$this->assertFalse(condition: $shell->project(portal: ['ownAreaBreadcrumb' => false])['ownAreaBreadcrumb']);
+	}//end testTheOwnAreaKeepsItsTrailUnlessThePortalSaysFalse()
+
+	/**
 	 * The sentence under My details is trimmed text, per language only with a language code.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-sentence-under-my-details

@@ -1048,6 +1048,10 @@ export default {
 				return []
 			}
 			if (this.accountRoute) {
+				// A portal may show its own area without a trail (own-area-without-trail, board kvk/PtHome).
+				if (this.site?.ownAreaBreadcrumb === false) {
+					return []
+				}
 				// Signed out, the own area is the sign-in page.
 				if (!this.session) {
 					// A sign-in page that says `breadcrumb: false` stands without a trail (board kvk/PtSignIn).
