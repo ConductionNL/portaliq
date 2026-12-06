@@ -1126,7 +1126,7 @@ export function paragraphsOf(text) {
  *
  * @param {object} message The message.
  * @return {Array<{key: string, label: string, value: string}>} The rows.
- * @spec openspec/changes/inbox-message-details/specs/portal-notifications-and-preferences/spec.md#requirement-a-message-may-carry-what-it-is-about-its-own-facts-and-a-note-on-its-files
+ * @spec openspec/changes/archive/2026-12-06-inbox-message-details/specs/portal-notifications-and-preferences/spec.md#requirement-a-message-may-carry-what-it-is-about-its-own-facts-and-a-note-on-its-files
  */
 export function detailRowsOf(message) {
 	const details = Array.isArray(message?.details) ? message.details : []

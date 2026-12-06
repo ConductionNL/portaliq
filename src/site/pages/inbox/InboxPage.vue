@@ -856,7 +856,7 @@ export default {
 		 *                  split inbox reads what it opens, '' otherwise: so
 		 *                  the portal's settings arriving after the messages
 		 *                  still mark the open one read.
-		 * @spec openspec/changes/inbox-message-details/specs/portal-notifications-and-preferences/spec.md#requirement-the-open-message-is-read-whichever-arrives-first
+		 * @spec openspec/changes/archive/2026-12-06-inbox-message-details/specs/portal-notifications-and-preferences/spec.md#requirement-the-open-message-is-read-whichever-arrives-first
 		 */
 		readOnOpenId() {
 			return this.splitConfig?.readOnOpen === true ? this.openId : ''
