@@ -12,9 +12,10 @@
   - @spec openspec/changes/archive/2026-11-24-marketing-articles-from-pipelinq/specs/marketing-articles/spec.md#requirement-a-marketer-writes-and-reads-an-article-in-portaliq
   -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="modalTitle"
 		:open="true"
+		width="wizard"
 		size="large"
 		:closeOnClickOutside="false"
 		@closing="$emit('close')">
@@ -128,15 +129,14 @@
 				}}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnMarkdownEditor } from '@conduction/nextcloud-vue'
+import { CnDialog, CnMarkdownEditor } from '@conduction/nextcloud-vue'
 import { FilePickerClosed, getFilePickerBuilder } from '@nextcloud/dialogs'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcSelect,
@@ -160,7 +160,7 @@ export default {
 		CnMarkdownEditor,
 		FolderImage,
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcLoadingIcon,
 		NcNoteCard,
 		NcSelect,

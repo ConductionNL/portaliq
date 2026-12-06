@@ -579,8 +579,12 @@ describe('the recording player applies a stream as recorded', () => {
 				sfc.indexOf('</script>'),
 			)
 			.replace(
-				"import { NcButton, NcModal } from '@nextcloud/vue'",
-				'const NcButton = {}\nconst NcModal = {}',
+				"import { CnDialog } from '@conduction/nextcloud-vue'",
+				'const CnDialog = {}',
+			)
+			.replace(
+				"import { NcButton } from '@nextcloud/vue'",
+				'const NcButton = {}',
 			)
 		const module = await import(
 			'data:text/javascript,' + encodeURIComponent(script)
