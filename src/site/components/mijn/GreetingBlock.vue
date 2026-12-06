@@ -84,7 +84,7 @@
 import NoTranslate from '../NoTranslate.vue'
 import { formatTag } from '../../../shared/readingLanguage.js'
 import { markAround } from '../../lib/markAround.js'
-import { firstNameOf, greetingActionsFor, greetingFor } from './greeting.js'
+import { dateLineOf, firstNameOf, greetingActionsFor, greetingFor } from './greeting.js'
 import { mijnTranslator, siteHref } from './rows.js'
 
 /**
@@ -114,6 +114,10 @@ export default {
 		locale: { type: String, default: 'nl' },
 		/** The portal's `greetingActions`, drawn when the block has no action of its own. */
 		actions: { type: Array, default: () => [] },
+		/** The portal's `greetingComma`: false says "Goedemorgen Fenna". */
+		comma: { type: Boolean, default: true },
+		/** The portal's `greetingDateCapitalised`: false writes the date as the language does. */
+		dateCapitalised: { type: Boolean, default: true },
 	},
 
 	emits: ['navigate'],
@@ -132,7 +136,7 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		words() {
-			return greetingFor(this.session, this.now || new Date(), this.tr)
+			return greetingFor(this.session, this.now || new Date(), this.tr, { comma: this.comma })
 		},
 
 		/**
@@ -152,7 +156,7 @@ export default {
 				formatTag(this.locale),
 				{ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' },
 			).format(this.now || new Date())
-			return text.charAt(0).toUpperCase() + text.slice(1)
+			return dateLineOf(text, this.dateCapitalised)
 		},
 
 		/**

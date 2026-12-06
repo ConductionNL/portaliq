@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.179.0"
+        "version": "0.180.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.179.0",
+                "version": "0.180.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2931,7 +2931,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.71.0",
+                "version": "0.72.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3687,6 +3687,18 @@
                         "title": "Breadcrumb in the own area",
                         "type": "boolean",
                         "description": "Whether the pages of the visitor's own area show the breadcrumb trail above their title. Off leaves the trail out there; the public pages keep theirs.",
+                        "default": true
+                    },
+                    "greetingComma": {
+                        "title": "Comma in the greeting",
+                        "type": "boolean",
+                        "description": "Whether the greeting that opens the own area puts a comma between the salutation and the first name (Goedemorgen, Fenna). Off reads Goedemorgen Fenna.",
+                        "default": true
+                    },
+                    "greetingDateCapitalised": {
+                        "title": "Capital on the greeting's date",
+                        "type": "boolean",
+                        "description": "Whether the date over the greeting starts with a capital (Donderdag 3 december 2026). Off writes it as the language does (donderdag 3 december 2026).",
                         "default": true
                     },
                     "greetingLine": {

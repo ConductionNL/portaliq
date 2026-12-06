@@ -217,6 +217,8 @@
 				"Everyone you act for": "Iedereen voor wie je zaken regelt"
 			}
 		},
+		"greetingComma": false,
+		"greetingDateCapitalised": false,
 		"greetingLine": "Je bent ingelogd voor {organisationName}, KVK-nummer {kvkNumber}.",
 		"greetingLines": {
 			"en": "You are logged in for {organisationName}, KVK number {kvkNumber}."

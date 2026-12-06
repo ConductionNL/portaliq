@@ -176,6 +176,8 @@
 				:pageHeading="homeHeading && item.index === firstGreetingIndex"
 				:line="greetingLine"
 				:actions="portal?.greetingActions || []"
+				:comma="portal?.greetingComma !== false"
+				:dateCapitalised="portal?.greetingDateCapitalised !== false"
 				:t="tr"
 				:locale="lang"
 				@navigate="$emit('navigate', $event)">
