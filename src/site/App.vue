@@ -603,7 +603,6 @@ import { createTranslator, loadBundle, needsBundle } from '../shared/i18n/index.
 import { logoutTarget, silentSignInUrl } from '../shared/idleSession.js'
 import { noticesFor } from '../shared/notices.js'
 import { consumeOpenTarget, OPEN_STORAGE_KEY } from '../shared/openRecord.js'
-import { createPortalApi } from '../shared/portalApi.js'
 import {
 	ACCOUNT_ROUTE,
 	buildNav,
@@ -671,6 +670,7 @@ import { languageEntries, requestedLocale } from './lib/languageNav.js'
 import { loadSiteEditor } from './lib/loadSiteEditor.js'
 import { blocksOwnHeading } from './lib/pageHeading.js'
 import { withPortalTexts } from './lib/portalTexts.js'
+import { loadPortalApi, portalApiLib } from './lib/portalApiLoader.js'
 import { pageRegionsOf, resolveRegions } from './lib/regions.js'
 // The resident menu itself (lib/residentMenu.js) loads with the account
 // reads, once a resident is signed in: a public page never shows it
@@ -735,8 +735,13 @@ const CLAIM_STORAGE_KEY = 'portaliq.claimInvitation'
 // The signed-in area, the sign-in screen and the resident menu render only on
 // the `/mijn` routes or where a page needs a sign-in, never on the public
 // first paint, so they load on demand (site-content S18).
-const AccountArea = defineAsyncComponent(
-	() => import(/* webpackChunkName: "account" */ './components/AccountArea.vue'),
+// The area reads through the portal API, which loads on demand as well: the
+// component renders only once both have arrived, so it never sees a null `api`.
+const AccountArea = defineAsyncComponent(() =>
+	Promise.all([
+		import(/* webpackChunkName: "account" */ './components/AccountArea.vue'),
+		loadPortalApi(),
+	]).then(([component]) => component),
 )
 
 // The acting-for chooser in the header, only for a portal that puts it there
@@ -1251,7 +1256,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
 		 */
 		mijnContext() {
-			if (!this.session) {
+			if (!this.session || !this.api) {
 				return null
 			}
 			return {
@@ -1663,7 +1668,14 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 */
 		api() {
-			return createPortalApi(
+			// Null until lib/portalApiLoader.js has loaded the module; every
+			// reader waits for it (portalApiReady) or needs a session, which is
+			// only set once the module is in.
+			const lib = portalApiLib.value
+			if (!lib) {
+				return null
+			}
+			return lib.createPortalApi(
 				{
 					apiBase: authBaseFrom(resolveApiBase()),
 					organisationSlug: this.site.slug || this.portalSlug || '',
@@ -2154,8 +2166,14 @@ export default {
 			await this.readSession()
 
 			// A confirmation link needs no session; it is read once, at boot.
+			// The portal API loads only when the address carries a link to confirm.
 			this.confirmMessage = await confirmEmailFromLink({
-				api: this.api,
+				api: {
+					confirmEmail: async (secret) => {
+						const api = await this.portalApiReady()
+						return api ? api.confirmEmail(secret) : null
+					},
+				},
 				t: this.t,
 			})
 
@@ -2234,7 +2252,13 @@ export default {
 		 * @return {Promise<void>} Resolves when read.
 		 */
 		async readSession() {
-			this.session = await fetchSession(authBaseFrom(resolveApiBase()))
+			const session = await fetchSession(authBaseFrom(resolveApiBase()))
+			if (session) {
+				// Everything a session shows reads through the portal API, so it
+				// is in before the session is (portalApiLoader.js).
+				await this.portalApiReady()
+			}
+			this.session = session
 			this.sessionKnown = true
 			this.watchIdle()
 
@@ -2278,8 +2302,12 @@ export default {
 				return
 			}
 			const { redeemKeptClaim } = await import('../shared/claimInvitation.js')
+			const api = await this.portalApiReady()
+			if (!api) {
+				return
+			}
 			this.claimMessage = await redeemKeptClaim({
-				api: this.api,
+				api,
 				session: this.session,
 				t: this.t,
 				storage: this.claimStorage(),
@@ -2302,10 +2330,14 @@ export default {
 				return
 			}
 			const redeem = await redeemerOf()
+			const api = await this.portalApiReady()
+			if (!api) {
+				return
+			}
 			this.claimMessage =
 				this.claimMessage
 				|| (await redeem({
-					api: this.api,
+					api,
 					session: this.session,
 					t: this.t,
 					storage: this.claimStorage(),
@@ -2358,6 +2390,7 @@ export default {
 		async reloadSession() {
 			const session = await fetchSession(authBaseFrom(resolveApiBase()))
 			if (session) {
+				await this.portalApiReady()
 				this.session = session
 				this.watchIdle()
 			}
@@ -2403,6 +2436,22 @@ export default {
 		},
 
 		/**
+		 * The portal API, once its module is in (lib/portalApiLoader.js); null
+		 * when it could not be loaded, so the caller leaves its read for the
+		 * next time.
+		 *
+		 * @return {Promise<object|null>} The bound API, or null.
+		 */
+		async portalApiReady() {
+			try {
+				await loadPortalApi()
+			} catch {
+				return null
+			}
+			return this.api
+		},
+
+		/**
 		 * Load the resident menu (lib/residentMenu.js) once, beside the
 		 * account reads: only a signed-in resident sees it, so a public
 		 * first load does not carry it (public-bundle-budget).
@@ -2435,7 +2484,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 */
 		async loadAccount() {
-			if (!this.session) {
+			if (!this.session || !(await this.portalApiReady())) {
 				return
 			}
 			this.account = { ...this.account, loading: true }
@@ -2658,7 +2707,12 @@ export default {
 		 */
 		async devLogin() {
 			this.devError = ''
-			const minted = await this.api.devLogin(
+			const api = await this.portalApiReady()
+			if (!api) {
+				this.devError = this.t('Dev-login request failed.')
+				return
+			}
+			const minted = await api.devLogin(
 				this.signinConfig.audience || undefined,
 			)
 			if (!minted) {
