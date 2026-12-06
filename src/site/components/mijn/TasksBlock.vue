@@ -507,7 +507,10 @@ export default {
 /* Dated rows (tasks-as-dated-rows): one panel, the rows split by a hairline. */
 .pq-tasks-block__rows {
 	margin: 0;
-	padding: 0 var(--nldesign-website-account-panel-padding, 1.5rem);
+	/* task-rows-measures: a theme may give the panel its own block padding
+	   (0 by default, the rows carry it). */
+	padding: var(--nldesign-website-account-task-panel-padding-block, 0)
+		var(--nldesign-website-account-panel-padding, 1.5rem);
 	border: var(--nldesign-website-account-panel-border-width, 1px) solid
 		var(--nldesign-website-account-panel-border-color, var(--utrecht-color-grey-90, #e6e6e6));
 	border-radius: var(--nldesign-website-account-panel-radius, 0);
@@ -519,12 +522,28 @@ export default {
 	display: flex;
 	align-items: center;
 	gap: var(--nldesign-website-account-task-row-gap, 1.5rem);
-	padding-block: var(--nldesign-website-account-panel-padding, 1.5rem);
+	padding-block: var(
+		--nldesign-website-account-task-row-padding-block,
+		var(--nldesign-website-account-panel-padding, 1.5rem)
+	);
+}
+
+.pq-tasks-block__row:first-child {
+	padding-block-start: var(
+		--nldesign-website-account-task-first-row-padding-start,
+		var(
+			--nldesign-website-account-task-row-padding-block,
+			var(--nldesign-website-account-panel-padding, 1.5rem)
+		)
+	);
 }
 
 .pq-tasks-block__row + .pq-tasks-block__row {
 	border-block-start: 1px solid
-		var(--nldesign-website-account-panel-border-color, var(--utrecht-color-grey-90, #e6e6e6));
+		var(
+			--nldesign-website-account-task-divider-color,
+			var(--nldesign-website-account-panel-border-color, var(--utrecht-color-grey-90, #e6e6e6))
+		);
 }
 
 .pq-tasks-block__date {
@@ -546,16 +565,19 @@ export default {
 
 .pq-tasks-block__date-day {
 	color: var(--nldesign-color-primary, currentcolor);
-	font-size: 1.25rem;
+	font-family: var(--nldesign-website-account-task-date-day-font-family, inherit);
+	font-size: var(--nldesign-website-account-task-date-day-font-size, 1.25rem);
 	font-weight: 700;
-	line-height: 1.2;
+	line-height: var(--nldesign-website-account-task-date-day-line-height, 1.2);
 }
 
 .pq-tasks-block__date-month {
+	margin-block-start: var(--nldesign-website-account-task-date-month-gap, 0);
+	color: var(--nldesign-website-account-task-date-month-color, inherit);
 	font-size: 0.75rem;
 	letter-spacing: 0.04em;
 	text-transform: uppercase;
-	opacity: 0.75;
+	opacity: var(--nldesign-website-account-task-date-month-opacity, 0.75);
 }
 
 .pq-tasks-block__row-text {
@@ -569,38 +591,62 @@ export default {
 	align-items: center;
 	gap: 0.625rem;
 	margin: 0;
-	font-weight: 700;
+	font-size: var(--nldesign-website-account-task-title-font-size, inherit);
+	font-weight: var(--nldesign-website-account-task-title-font-weight, 700);
 }
 
+/* task-rows-measures: every badge measure is a token whose fallback is the
+   value it had before. */
 .pq-tasks-block__badge {
-	padding: 0.125rem 0.5rem;
-	font-size: 0.8125rem;
-	font-weight: 700;
+	padding: var(--nldesign-website-account-task-badge-padding, 0.125rem 0.5rem);
+	color: var(--nldesign-website-account-task-badge-color, inherit);
+	font-size: var(--nldesign-website-account-task-badge-font-size, 0.8125rem);
+	font-weight: var(--nldesign-website-account-task-badge-font-weight, 700);
+	line-height: var(--nldesign-website-account-task-badge-line-height, inherit);
 	background: var(--nldesign-color-primary-light, transparent);
 }
 
 .pq-tasks-block__badge--warning {
+	color: var(
+		--nldesign-website-account-task-badge-warning-color,
+		var(--nldesign-website-account-task-badge-color, inherit)
+	);
 	background: var(
-		--nldesign-component-status-badge-warning-background-color,
-		rgba(var(--nldesign-color-warning-rgb, 225, 112, 0), 0.12)
+		--nldesign-website-account-task-badge-warning-background,
+		var(
+			--nldesign-component-status-badge-warning-background-color,
+			rgba(var(--nldesign-color-warning-rgb, 225, 112, 0), 0.12)
+		)
 	);
 }
 
 .pq-tasks-block__badge--info {
+	color: var(
+		--nldesign-website-account-task-badge-info-color,
+		var(--nldesign-website-account-task-badge-color, inherit)
+	);
 	background: var(
-		--nldesign-component-status-badge-info-background-color,
-		var(--nldesign-color-primary-light, transparent)
+		--nldesign-website-account-task-badge-info-background,
+		var(
+			--nldesign-component-status-badge-info-background-color,
+			var(--nldesign-color-primary-light, transparent)
+		)
 	);
 }
 
 .pq-tasks-block__row-body {
-	margin: 0.375rem 0 0;
+	margin: var(--nldesign-website-account-task-text-gap, 0.375rem) 0 0;
+	font-size: var(--nldesign-website-account-task-body-font-size, inherit);
+	font-weight: var(--nldesign-website-account-task-body-font-weight, inherit);
+	line-height: var(--nldesign-website-account-task-body-line-height, inherit);
 }
 
 .pq-tasks-block__row-meta {
-	margin: 0.375rem 0 0;
+	margin: var(--nldesign-website-account-task-text-gap, 0.375rem) 0 0;
+	color: var(--nldesign-website-account-task-meta-color, inherit);
 	font-size: 0.875rem;
-	opacity: 0.7;
+	font-weight: var(--nldesign-website-account-task-meta-font-weight, inherit);
+	opacity: var(--nldesign-website-account-task-meta-opacity, 0.7);
 }
 
 .pq-tasks-block__row-button {

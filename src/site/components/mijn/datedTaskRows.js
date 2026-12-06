@@ -30,6 +30,28 @@ function textOfValue(value) {
 }
 
 /**
+ * The value a text field names: a plain field (`missingItems`), or a dotted
+ * path into it (`missingItems.item`), where a list yields the named key of
+ * each of its rows.
+ *
+ * @param {object} row The task row.
+ * @param {string} path The field name or dotted path.
+ * @return {(string|number|Array|object|undefined)} The value, or undefined.
+ * @spec openspec/changes/task-rows-measures/specs/portal-contribution-contract/spec.md#requirement-a-task-rows-text-field-may-name-a-key-inside-a-list-of-rows
+ */
+function valueAtPath(row, path) {
+	if (typeof path !== 'string' || path === '') {
+		return undefined
+	}
+	return path.split('.').reduce((value, key) => {
+		if (Array.isArray(value)) {
+			return value.map((item) => (item && typeof item === 'object' ? item[key] : undefined))
+		}
+		return value && typeof value === 'object' ? value[key] : undefined
+	}, row)
+}
+
+/**
  * The parts of one dated task row.
  *
  * @param {object} entry The task row (`title`, `due`, `row`).
@@ -49,7 +71,7 @@ export function datedTaskParts(entry, block, today, tr, locale) {
 		: tr('No date')
 
 	const text = (Array.isArray(block?.textFields) ? block.textFields : [])
-		.map((field) => textOfValue(row[field]))
+		.map((field) => textOfValue(valueAtPath(row, field)))
 		.filter(Boolean)
 		.join(' ')
 
