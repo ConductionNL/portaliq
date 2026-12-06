@@ -854,9 +854,16 @@ export default {
 		flex-direction: column;
 		align-items: stretch;
 	}
-	.pq-site__header .ac-header__logo,
 	.pq-site__header-action {
 		flex: 0 0 auto;
+	}
+	/* The logo keeps the row but may give way: a portal name wider than the
+	   phone (36px "Open Tilburg" beside its logo is 377px at 360) wraps
+	   between its words instead of making the whole page scroll sideways
+	   (site-accessibility S17, WCAG 1.4.10 reflow). */
+	.pq-site__header .ac-header__logo {
+		flex: 0 1 auto;
+		min-inline-size: 0;
 	}
 	.pq-site__header-action {
 		margin-inline-end: 16px;
