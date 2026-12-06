@@ -61,12 +61,18 @@
 								{{ (way.card && way.card.title) || way.label }}
 							</h2>
 							<p
-								v-if="way.card && way.card.text"
+								v-if="way.card && way.card.text && !textOwnRow(way)"
 								class="utrecht-paragraph pq-signin__card-text">
 								{{ way.card.text }}
 							</p>
 						</div>
 					</div>
+					<!-- Beside blocks and without a mark the card's line is its own row (sign-in-card-text-own-row). -->
+					<p
+						v-if="way.card && way.card.text && textOwnRow(way)"
+						class="utrecht-paragraph pq-signin__card-text">
+						{{ way.card.text }}
+					</p>
 					<!-- The account's fields in the page (portal-sign-in-in-page). -->
 					<PasswordSignIn
 						v-if="passwordForm(way)"
@@ -391,6 +397,21 @@ export default {
 		 */
 		hasMark(way) {
 			return way.card?.icon !== 'none'
+		},
+
+		/**
+		 * Whether a card's line stands as the card's own row, after its title,
+		 * rather than inside the title's block: on a page with blocks a card
+		 * without a mark lays its title and line out as the card's rows
+		 * already (`display: contents`), so the line belongs there in the
+		 * document too.
+		 *
+		 * @param {object} way The route.
+		 * @return {boolean} True to set the line after the card's head.
+		 * @spec openspec/changes/sign-in-card-text-own-row/specs/portaliq-cms/spec.md
+		 */
+		textOwnRow(way) {
+			return this.blocks.length > 0 && !this.hasMark(way)
 		},
 
 		/**
