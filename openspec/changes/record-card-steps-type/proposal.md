@@ -18,3 +18,8 @@ row's font (19 vs 16) and weight (600 vs 500) (reports/kvk/20261206-2241, run 47
 ## Not in this change
 The steps' own words (the board's description line per step, the five steps taken) are seed data (NOTE KH, 22:22
 on 6 Dec).
+
+## Also: the head's buttons are 44px
+The board draws the head's 'Bevestiging downloaden' and 'Vraag stellen' 44px tall; live, the account button height
+(48px, which board kvk/PtHome needs) applied. Inside the record-cards query only, a head button's minimum height
+follows `--nldesign-website-record-head-button-min-height` (44px).

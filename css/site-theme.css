@@ -6369,6 +6369,7 @@ body:has(.pq-plain__header) .pq-site__skip {
  *   --nldesign-website-record-row-gap          the room between the trail, the head, the
  *                                              columns and the foot (24px)
  *   --nldesign-website-record-head-padding     the head card's padding (28px)
+ *   --nldesign-website-record-head-button-min-height  the head's buttons (44px)
  *   --nldesign-website-record-step-heading-font-size / -font-weight
  *                                              a step title in a card (16px, 500)
  *   --nldesign-website-record-step-gap         marker to title and date (16px)
@@ -6494,6 +6495,7 @@ body:has(.pq-plain__header) .pq-site__skip {
 	.pq-site .pq-contribution-page > .pq-record__head--titled .utrecht-button {
 		padding-inline: var(--nldesign-website-account-button-padding-inline, 18px);
 		font-size: var(--nldesign-website-record-head-button-font-size, 1rem);
+		min-block-size: var(--nldesign-website-record-head-button-min-height, 44px);
 	}
 
 	/* The steps in a record card (board kvk/PtStatus): titles 16/500 in every

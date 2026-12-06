@@ -16,3 +16,12 @@ record cards SHALL see its steps unchanged.
 - GIVEN the zuiddrecht set, which does not define `--nldesign-website-record-cards`
 - WHEN a resident opens a case
 - THEN the steps draw exactly as before
+
+### Requirement: A record card's head buttons take the set's head button height
+On a record page drawn as cards, a button in the head SHALL be at least `--nldesign-website-record-head-button-min-height`
+(44px) tall instead of the account button height. A set without record cards SHALL see its head buttons unchanged.
+
+#### Scenario: Fenna's case head button
+- GIVEN the kvk set with record cards and a 48px account button height
+- WHEN Fenna opens her case
+- THEN 'Vraag stellen' in the head is 44px tall, and the buttons on her overview stay 48px
