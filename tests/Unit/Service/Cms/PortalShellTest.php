@@ -281,6 +281,8 @@ class PortalShellTest extends TestCase {
 		$this->assertSame(expected: '', actual: $shell->project(portal: ['inboxSplit' => ['detailNoteIconPath' => '"/><script>']])['inboxSplit']['detailNoteIconPath']);
 		$this->assertFalse(condition: $split['readOnOpen']);
 		$this->assertFalse(condition: $split['markUnread']);
+		$this->assertFalse(condition: $split['openFiles']);
+		$this->assertTrue(condition: $shell->project(portal: ['inboxSplit' => ['openFiles' => true]])['inboxSplit']['openFiles']);
 		$this->assertTrue(condition: $shell->project(portal: ['inboxSplit' => ['readOnOpen' => true, 'markUnread' => true]])['inboxSplit']['markUnread']);
 		$this->assertFalse(condition: $shell->project(portal: ['inboxSplit' => ['readOnOpen' => 'yes']])['inboxSplit']['readOnOpen']);
 		$this->assertNull(actual: $shell->project(portal: [])['detailsRecord']);

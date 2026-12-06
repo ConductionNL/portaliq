@@ -107,3 +107,10 @@ test('the split inbox offers mark unread only when the portal opts in, and readO
 	assert.match(vue, /v-if="splitConfig\.markUnread === true && chosen\.read === true"/)
 	assert.match(vue, /openId\(id\) \{\s*if \(id !== '' && this\.splitConfig\?\.readOnOpen === true/)
 })
+
+test('an attachment offers Open beside Download only when the portal opts in (inbox-open-file)', () => {
+	const vue = readFileSync(new URL('../src/site/pages/inbox/InboxPage.vue', import.meta.url), 'utf8')
+	assert.match(vue, /v-if="splitConfig\.openFiles === true"[\s\S]*?@click="openFile\(chosen, file\)"/)
+	// The tab opens on the click, before the file is fetched.
+	assert.match(vue, /window\.open\('', '_blank'\)[\s\S]*?await this\.api\.openFile/)
+})
