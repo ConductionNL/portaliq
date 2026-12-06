@@ -307,3 +307,57 @@ set SHALL leave the menu as it was.
 - GIVEN a theme that sets none of the five tokens
 - WHEN a resident opens a page of the portal
 - THEN the menu items keep their padding, gap and 4 px bar, and a set with the in-line bar keeps it
+
+### Requirement: The overview's closing row may take the website's title sizes and spacing
+The own area's closing row SHALL read the optional tokens
+`--nldesign-website-account-check-title-font-size`, `--nldesign-website-account-check-title-line-height`,
+`--nldesign-website-account-aside-title-font-size`, `--nldesign-website-account-aside-title-line-height`,
+`--nldesign-website-account-aside-gap`, `--nldesign-website-account-check-intro-gap` and
+`--nldesign-website-account-aside-tint-border-width`. A token that is not set SHALL leave the row as it was.
+
+#### Scenario: Mijn KVK draws its closing row after the board
+- GIVEN the kvk token set with check title 22px/26.4px, side titles 20px/24px, side gap 10px, intro gap
+  16px and tint edge 1px
+- WHEN Fenna opens the overview at `/mijn` signed in
+- THEN "Klopt je inschrijving nog?" is 22/26.4, "Je organisatie", "Zo herken je KVK" and "Hulp nodig?"
+  are 20/24, and "Zo herken je KVK" has a 1px edge in its tint
+
+#### Scenario: a theme without the tokens is unchanged
+- GIVEN a theme that sets none of the tokens
+- WHEN a resident opens `/mijn`
+- THEN the closing row's titles, spacing and tinted blocks are as before
+
+### Requirement: The own area may take the website's tile face, greeting line box and top spacing
+The own area SHALL read the optional tokens `--nldesign-website-quick-tile-label-font-family`,
+`--nldesign-website-account-greeting-line-height` and
+`--nldesign-website-account-content-padding-block-start`. A token that is not set SHALL leave the own
+area as it was.
+
+#### Scenario: Mijn KVK draws its overview type after the board
+- GIVEN the kvk token set with tile face Ciutadella, tile line height 24px, greeting line height 43.2px
+  and content top padding 24px
+- WHEN Fenna opens the overview at `/mijn` signed in
+- THEN each tile title is Ciutadella 20/24, "Goedemorgen" has a 43.2 px line box and the date line
+  starts 48 px under the header
+
+#### Scenario: a theme without the tokens is unchanged
+- GIVEN a theme that sets none of the three tokens
+- WHEN a resident opens `/mijn`
+- THEN the tiles, the greeting and the column's top edge are as before
+
+### Requirement: The own area may take the website's content inset and button measures
+The own area SHALL read the optional tokens `--nldesign-website-account-content-inset`,
+`--nldesign-website-account-button-color`, `--nldesign-website-account-button-radius`,
+`--nldesign-website-account-button-min-height` and `--nldesign-website-account-button-padding-inline`.
+A token that is not set SHALL leave the own area as it was.
+
+#### Scenario: Mijn KVK draws its content and buttons after the board
+- GIVEN the kvk token set with an inset of 24px, button colour #aa418c, radius 0, min height 48px
+- WHEN Fenna opens the overview at `/mijn` signed in
+- THEN the greeting starts 24 px inside the header container, "Wijziging doorgeven" is a square
+  #aa418c button 48 px high and "Uittreksel bestellen" is outlined in #aa418c
+
+#### Scenario: a theme without the tokens is unchanged
+- GIVEN a theme that sets none of the five tokens
+- WHEN a resident opens `/mijn`
+- THEN the content edge and the buttons are as before

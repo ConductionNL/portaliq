@@ -31,7 +31,7 @@ export function firstNameOf(session) {
  * @param {object} [options] How the portal words it.
  * @param {boolean} [options.comma] A comma between the salutation and the name (default true); false says "Goedemorgen Fenna".
  * @return {string} The greeting.
- * @spec openspec/changes/greeting-punctuation-and-date-case/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-the-greeting-without-a-comma-and-the-date-in-lower-case
+ * @spec openspec/changes/archive/2026-12-06-greeting-punctuation-and-date-case/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-the-greeting-without-a-comma-and-the-date-in-lower-case
  */
 export function greetingFor(session, now, tr, options = {}) {
 	const hour = now.getHours()
@@ -55,7 +55,7 @@ export function greetingFor(session, now, tr, options = {}) {
  * @param {string} text The formatted date.
  * @param {boolean} capitalised Whether the first letter is a capital (default true).
  * @return {string} The date line.
- * @spec openspec/changes/greeting-punctuation-and-date-case/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-the-greeting-without-a-comma-and-the-date-in-lower-case
+ * @spec openspec/changes/archive/2026-12-06-greeting-punctuation-and-date-case/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-the-greeting-without-a-comma-and-the-date-in-lower-case
  */
 export function dateLineOf(text, capitalised = true) {
 	const value = String(text ?? '')

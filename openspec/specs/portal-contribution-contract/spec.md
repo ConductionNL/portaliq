@@ -1885,7 +1885,6 @@ In the reverse mode (`match: 'scopeField'`) the outer read MUST ask OpenRegister
 - THEN the answer is 404
 - @e2e exclude covered by PHPUnit `PortalObjectReaderViaQueryTest::testTheDeclaredFilterAlsoHoldsForAReadById`
 
-
 ### Requirement: A declared filter value may be a list of the values a row may hold
 
 A collection's declared `filter` MAY give a field a list of values: a row MUST then hold one of them, on the list read (OpenRegister reads a list filter as one of its values) and on the read by id alike. A scalar value MUST keep matching exactly.
@@ -3751,7 +3750,6 @@ gegevens") names the person.
 - **WHEN** the page is in English
 - **THEN** the notes read "Term", "Day 28 of 42", "by 17 December", "Who sees this case" and "requester (you)"
 
-
 ### Requirement: A side-column note may name whom the person acts for
 
 A `blockNotes` entry that is not filled from the record SHALL fill `{mandates}` with the labels of
@@ -4025,76 +4023,6 @@ A create that names a mandate on an action that declares `partyField` SHALL writ
 - **WHEN** a create names it
 - **THEN** the create is refused with 403
 
-## Non-Functional Requirements
-
-- **Performance:** trust filtering adds no OpenRegister queries; `scopeClaim`
-  resolution adds at most one portalAccount lookup per collection read; `via`
-  adds exactly one join query (row-capped) before the outer read in BOTH match
-  directions (the reverse `match` is an in-memory per-row set membership, no
-  extra query). Manifest aggregation stays a single pass over installed apps.
-- **Accessibility:** no portaliq UI change in this slice; the SPA renders the
-  (already filtered) manifest exactly as before.
-- **Internationalization:** no new user-facing strings on the portaliq side
-  (error payloads are machine-readable keys); any future UI strings MUST ship
-  Dutch and English (ADR-007).
-- **Security (ADR-005):** every new path fails closed — unknown trust → `low`,
-  unresolvable claim → empty, invalid `via` → empty, unauthorised action →
-  403, assertion-as-bearer → 401; subject identity is only ever derived
-  server-side from the validated session.
-
-## Acceptance Criteria
-
-- [ ] A provider exposing `getAudiences()` is consulted for each listed audience; `getAudience()`-only providers behave exactly as v1
-- [ ] Below-`minTrust` entries are absent from the manifest AND rejected 403 on direct read/create/action calls
-- [ ] `scopeClaim` collections scope by the server-resolved claim; absent claim → 200 with zero rows; client-supplied `claims` never reaches a write
-- [ ] `via` collections return only per-row-verified targets referenced by the subject's verified join rows; invalid/nested `via` → zero rows
-- [ ] `via.match: 'scopeField'` (reverse) returns only outer rows whose own `scopeField` value (scalar or any array element, strict) is in the verified set; forward `match: 'id'`/absent is byte-for-byte unchanged; empty set / absent-null `scopeField` / malformed `match` → zero rows
-- [ ] `POST /portal/api/actions/{appId}/{actionId}` authorises against the subject's own manifest, forwards with a ≈60s `X-Portal-Subject` assertion, relays the response
-- [ ] An assertion presented as a session bearer is rejected 401
-- [ ] Existing supplier-portal unit suite stays green (v1 manifests unchanged in behaviour)
-- [ ] Rows of a `fields`-declaring collection contain only declared properties plus identifiers, on both direct and `via` read paths; absent `fields` → full rows; malformed `fields` → identifiers-only
-- [ ] The assertion wire-format pin test asserts header alg and every claim explicitly
-
-## Notes
-
-- Canonical contract text: ADR-046 amendment 2026-07-06
-  (`hydra/openspec/architecture/adr-046-portaliq-external-portal.md`, A2–A6).
-  This spec is portaliq's enforcement view; per-app provider behaviour lands
-  in each contributor's own `portal-contribution` change.
-- OCP surfaces used: `OCP\App\IAppManager` + `Psr\Container\ContainerInterface`
-  (provider discovery, unchanged), `OCP\Http\Client\IClientService` (A6
-  forward), `OCP\Security\ISecureRandom` (assertion `jti`), `OCP\IConfig`
-  (signing-secret sourcing, unchanged).
-- Schema.org: no new entity is introduced — `claims` is a property on the
-  existing `portalAccount` (which intentionally carries no `x-schema-org`
-  marker: it is an auth-edge linking record, not a public entity; markers are
-  schema-level only per the fleet convention).
-- Receiving-app assertion verification (A6 consumer side) is out of scope
-  here by design — tracked per app in the ADR-046 rollout waves.
-- This spec was created by the `contract-v2` change (delta:
-  `openspec/specs/portal-contribution-contract/spec.md`);
-  keep both in sync until the change archives.
-- The "Read-side field projection" and "Frozen assertion wire format"
-  requirements were added by the `field-projection` change (delta:
-  `openspec/specs/portal-contribution-contract/spec.md`);
-  same sync discipline until that change archives.
-- The reverse `via.match` direction was added to "One-hop via join scoping" by
-  the `reverse-scope-join` change (delta:
-  `openspec/specs/portal-contribution-contract/spec.md`,
-  tracking Conduction/portaliq#14); same sync discipline until it archives.
-- The "Manifest UI configuration is presentation-only", "Scoped option
-  providers", "Page composition with resolvable, same-contribution blocks", and
-  "v2 manifests are unchanged by normalisation" requirements were added by the
-  `contribution-manifest-v3` change (delta:
-  `openspec/changes/archive/2026-09-29-contribution-manifest-v3/specs/portal-contribution-contract/spec.md`);
-  enforced by `PortalManifestNormaliser` and frozen in hydra ADR-063; same sync
-  discipline until it archives.
-- The "Scoped single-object read" and "Scoped verified update" requirements
-  were added by the `portal-scoped-crud` change (delta:
-  `openspec/specs/portal-contribution-contract/spec.md`,
-  ADR-062 Phase 1, closing Conduction/portaliq#16); same sync discipline until
-  it archives.
-
 ### Requirement: A record reads in the reader's language
 
 A contributing app MAY hand, on a row, the words of its own fields in other languages in the field `portalTranslations` (`{"<language>": {"<field>": "<text>"}}`), declared among the collection's `fields` like any other field. When the portal projects a row, every field the projection keeps SHALL take its non-empty text from the translations for the reader's language (the language the contribution call speaks: the site's chosen language among the portal's locales, else the portal's first; `en_GB` also accepts `en`). A translation SHALL NOT bring back a field the projection left out, nor change `id`, `uuid` or `@self`, and `portalTranslations` itself SHALL NOT reach the page. Without a reader language, without an entry for it, or with malformed translations, the row SHALL keep its own words.
@@ -4345,3 +4273,182 @@ that sets none of these keys SHALL render its overview as before.
 - GIVEN a portal with an `organisationCard` without `placement` and no `factsCheck` or `overviewAside`
 - WHEN a resident opens `/mijn`
 - THEN the company card shows under the overview as a list, as before
+
+### Requirement: A side-column note may carry an icon before its title
+A block in a portal's `overviewAside` MAY declare `icon`, a Material Design Icons name. When the site knows the name it draws the icon before the block's title, decorative and in the title's colour; otherwise the title stands alone. A block without `icon` is unchanged.
+
+#### Scenario: Fenna's safety note
+- GIVEN mijn-kvk's block "Zo herken je KVK" with `icon` "ShieldCheck" and the link "Hoe je oplichting herkent"
+- WHEN Fenna opens /mijn
+- THEN a 22px shield sits 10px before the title "Zo herken je KVK"
+- AND the link "Hoe je oplichting herkent" follows the text
+
+#### Scenario: A name that is not an icon name
+- GIVEN a block whose `icon` is markup or a list
+- WHEN the portal is projected
+- THEN the block keeps no `icon` and its title draws without one
+
+### Requirement: A cases block may draw its cases as tiles
+A cases block MAY declare `display: "tile"`. Each case then draws as a square card: the tag and the case number on top, the title as the card's one link, the case type, the step position with the status beside it unless the tag reads it, one segment per step and a note. Tiles stand in columns of at least 300px that keep their width when there are fewer cases than columns.
+
+#### Scenario: Fenna's branch office case
+- GIVEN mijn-kvk's block "Waar staan je zaken" with `display` "tile"
+- AND Fenna's case HR-2026-0431 at step 2 of 4, waiting for her
+- WHEN Fenna opens /mijn
+- THEN a card shows "Wacht op jou" left and "HR-2026-0431" right above "Nevenvestiging Marktplein 4, Amersfoort"
+- AND under "Stap 2 van 4" four segments: one done, one in the turn colour, two to do
+
+#### Scenario: A closed case
+- GIVEN a closed case with five steps
+- WHEN it draws as a tile
+- THEN all five segments are done and the note says how it ended
+
+#### Scenario: An unknown display
+- GIVEN a cases block with `display` "cards"
+- WHEN the portal is projected
+- THEN the block keeps no display and draws the folder card
+
+### Requirement: The organisation button's label may take the set's colour
+The greeting's organisation button MUST read `--nldesign-website-account-greeting-organisation-color` for its label, falling back to the inherited colour.
+
+#### Scenario: The kvk set
+- GIVEN the kvk set with the colour #343434
+- WHEN Fenna opens /mijn
+- THEN "Organisatie: Bakkerij De Gouden Korst, eigenaar" is #343434
+
+#### Scenario: A set without the token
+- GIVEN the zuiddrecht set
+- WHEN a resident opens their own area
+- THEN the button's label keeps the inherited colour
+
+### Requirement: A portal may word the greeting without a comma and the date in lower case
+A portal MAY set `greetingComma` false and `greetingDateCapitalised` false. Unset, the greeting reads "Goedemorgen, Fenna" under "Donderdag 3 december 2026", as before.
+
+#### Scenario: Mijn KVK greets without a comma
+- GIVEN portal mijn-kvk with `greetingComma` false and `greetingDateCapitalised` false
+- WHEN Fenna opens /mijn on Thursday 3 December 2026 at 09:00
+- THEN the heading reads "Goedemorgen Fenna"
+- AND the date over it reads "donderdag 3 december 2026"
+
+#### Scenario: A portal without the keys is unchanged
+- GIVEN a portal without either key
+- WHEN its resident opens /mijn in the morning
+- THEN the heading reads "Goedemorgen, <first name>" and the date starts with a capital
+
+### Requirement: A task row's text field may name a key inside a list of rows
+A tasks block with `display: rows` MAY list a dotted path in `textFields` (`missingItems.item`). The row's text then joins the named key of each row in that list. The projection keeps the path when the collection projects its first field. A plain field that holds rows yields no text.
+
+#### Scenario: Fenna's lease request
+- GIVEN mijn-kvk's tasks block with `textFields` ["missingItems.item"]
+- AND a request whose `missingItems` is [{"item": "Voor je nevenvestiging hebben we een bewijs van het adres nodig.", "received": false}]
+- WHEN Fenna opens /mijn
+- THEN the row "Stuur het huurcontract van Marktplein 4 mee" shows "Voor je nevenvestiging hebben we een bewijs van het adres nodig." under its title
+
+#### Scenario: A path into a field the collection does not project
+- GIVEN `textFields` ["secret.item"] and a collection that does not project `secret`
+- WHEN the portal is projected
+- THEN the block keeps no such text field
+
+### Requirement: Task rows and own-area buttons may take their measures from the theme
+The task rows' panel, row, text, date and badge measures, and a task row button's height, MUST read the `--nldesign-website-account-task-*` tokens, each falling back to today's value. An own-area button MUST take a plain face (edge width, weight, no underline) only when the theme sets `--nldesign-website-account-button-plain: on`.
+
+#### Scenario: The kvk set
+- GIVEN the kvk token set with the board's values
+- WHEN Fenna opens /mijn
+- THEN the badge "Wacht op jou" is 24px high, weight 500, #8a4b00 on #fff3e0
+- AND "Document toevoegen" is 44px high with a 2px edge and no underline
+
+#### Scenario: A theme without the tokens
+- GIVEN the zuiddrecht set
+- WHEN a resident opens their own area
+- THEN the task rows and buttons render as before
+
+### Requirement: A tasks block may show its tasks as dated rows
+A `tasks` block MAY declare `display: rows`. Each task then reads as a row in one panel: a date tile with its due day, the title with an optional badge, the text of its `textFields`, a meta line of its `subtitleFields` (each optionally worded by `subtitleFormats`) and, with `dueInLine`, the due day; and its button. The first row's button is the primary one. Without `display: rows` the block is unchanged.
+
+#### Scenario: Fenna's request for the lease
+- GIVEN mijn-kvk's tasks block with `display: rows`, `badgeSoon` "Wacht op jou" and `subtitleFormats` `{caseIdentifier: "Zaak {value}"}`
+- AND an open request "Stuur het huurcontract van Marktplein 4 mee" on HR-2026-0431 (Nevenvestiging), due 10 December, today 6 December
+- WHEN Fenna opens /mijn
+- THEN the row shows the tile "10" over "dec", the badge "Wacht op jou" and the meta line "Zaak HR-2026-0431 · Nevenvestiging · uiterlijk 10 december"
+- AND its button "Document toevoegen" is the primary button
+
+#### Scenario: A task without a due day
+- GIVEN the same block with `badgeLater` "Geen haast"
+- WHEN a task has no due day
+- THEN its tile shows "–" over "Geen datum" with a dashed border and the badge reads "Geen haast"
+
+#### Scenario: Keys that do not fit are dropped
+- GIVEN a block with `soonDays` 400, a `subtitleFormats` entry without `{value}` and a `textFields` entry the collection does not project
+- WHEN the block is normalised
+- THEN none of those keys is kept and the block still draws as dated rows
+
+## Non-Functional Requirements
+
+- **Performance:** trust filtering adds no OpenRegister queries; `scopeClaim`
+  resolution adds at most one portalAccount lookup per collection read; `via`
+  adds exactly one join query (row-capped) before the outer read in BOTH match
+  directions (the reverse `match` is an in-memory per-row set membership, no
+  extra query). Manifest aggregation stays a single pass over installed apps.
+- **Accessibility:** no portaliq UI change in this slice; the SPA renders the
+  (already filtered) manifest exactly as before.
+- **Internationalization:** no new user-facing strings on the portaliq side
+  (error payloads are machine-readable keys); any future UI strings MUST ship
+  Dutch and English (ADR-007).
+- **Security (ADR-005):** every new path fails closed — unknown trust → `low`,
+  unresolvable claim → empty, invalid `via` → empty, unauthorised action →
+  403, assertion-as-bearer → 401; subject identity is only ever derived
+  server-side from the validated session.
+
+## Acceptance Criteria
+
+- [ ] A provider exposing `getAudiences()` is consulted for each listed audience; `getAudience()`-only providers behave exactly as v1
+- [ ] Below-`minTrust` entries are absent from the manifest AND rejected 403 on direct read/create/action calls
+- [ ] `scopeClaim` collections scope by the server-resolved claim; absent claim → 200 with zero rows; client-supplied `claims` never reaches a write
+- [ ] `via` collections return only per-row-verified targets referenced by the subject's verified join rows; invalid/nested `via` → zero rows
+- [ ] `via.match: 'scopeField'` (reverse) returns only outer rows whose own `scopeField` value (scalar or any array element, strict) is in the verified set; forward `match: 'id'`/absent is byte-for-byte unchanged; empty set / absent-null `scopeField` / malformed `match` → zero rows
+- [ ] `POST /portal/api/actions/{appId}/{actionId}` authorises against the subject's own manifest, forwards with a ≈60s `X-Portal-Subject` assertion, relays the response
+- [ ] An assertion presented as a session bearer is rejected 401
+- [ ] Existing supplier-portal unit suite stays green (v1 manifests unchanged in behaviour)
+- [ ] Rows of a `fields`-declaring collection contain only declared properties plus identifiers, on both direct and `via` read paths; absent `fields` → full rows; malformed `fields` → identifiers-only
+- [ ] The assertion wire-format pin test asserts header alg and every claim explicitly
+
+## Notes
+
+- Canonical contract text: ADR-046 amendment 2026-07-06
+  (`hydra/openspec/architecture/adr-046-portaliq-external-portal.md`, A2–A6).
+  This spec is portaliq's enforcement view; per-app provider behaviour lands
+  in each contributor's own `portal-contribution` change.
+- OCP surfaces used: `OCP\App\IAppManager` + `Psr\Container\ContainerInterface`
+  (provider discovery, unchanged), `OCP\Http\Client\IClientService` (A6
+  forward), `OCP\Security\ISecureRandom` (assertion `jti`), `OCP\IConfig`
+  (signing-secret sourcing, unchanged).
+- Schema.org: no new entity is introduced — `claims` is a property on the
+  existing `portalAccount` (which intentionally carries no `x-schema-org`
+  marker: it is an auth-edge linking record, not a public entity; markers are
+  schema-level only per the fleet convention).
+- Receiving-app assertion verification (A6 consumer side) is out of scope
+  here by design — tracked per app in the ADR-046 rollout waves.
+- This spec was created by the `contract-v2` change (delta:
+  `openspec/specs/portal-contribution-contract/spec.md`);
+  keep both in sync until the change archives.
+- The "Read-side field projection" and "Frozen assertion wire format"
+  requirements were added by the `field-projection` change (delta:
+  `openspec/specs/portal-contribution-contract/spec.md`);
+  same sync discipline until that change archives.
+- The reverse `via.match` direction was added to "One-hop via join scoping" by
+  the `reverse-scope-join` change (delta:
+  `openspec/specs/portal-contribution-contract/spec.md`,
+  tracking Conduction/portaliq#14); same sync discipline until it archives.
+- The "Manifest UI configuration is presentation-only", "Scoped option
+  providers", "Page composition with resolvable, same-contribution blocks", and
+  "v2 manifests are unchanged by normalisation" requirements were added by the
+  `contribution-manifest-v3` change (delta:
+  `openspec/changes/archive/2026-09-29-contribution-manifest-v3/specs/portal-contribution-contract/spec.md`);
+  enforced by `PortalManifestNormaliser` and frozen in hydra ADR-063; same sync
+  discipline until it archives.
+- The "Scoped single-object read" and "Scoped verified update" requirements
+  were added by the `portal-scoped-crud` change (delta:
+  `openspec/specs/portal-contribution-contract/spec.md`,
+  ADR-062 Phase 1, closing Conduction/portaliq#16); same sync discipline until
+  it archives.

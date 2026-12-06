@@ -8,7 +8,7 @@
 // Usage:
 //   node --test tests/case-tile-display.spec.mjs
 //
-// @spec openspec/changes/case-tile-display/specs/portal-contribution-contract/spec.md
+// @spec openspec/changes/archive/2026-12-06-case-tile-display/specs/portal-contribution-contract/spec.md
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

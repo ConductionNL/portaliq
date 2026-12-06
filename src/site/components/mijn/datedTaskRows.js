@@ -5,7 +5,7 @@
 // a date tile, a badge beside the title, the row's text and a meta line.
 // Imports only plain modules, so a node test reads it.
 //
-// @spec openspec/changes/tasks-as-dated-rows/specs/portal-contribution-contract/spec.md#requirement-a-tasks-block-may-show-its-tasks-as-dated-rows
+// @spec openspec/changes/archive/2026-12-06-tasks-as-dated-rows/specs/portal-contribution-contract/spec.md#requirement-a-tasks-block-may-show-its-tasks-as-dated-rows
 
 import { formatTag } from '../../../shared/readingLanguage.js'
 import { dayInWords } from './cases.js'
@@ -37,7 +37,7 @@ function textOfValue(value) {
  * @param {object} row The task row.
  * @param {string} path The field name or dotted path.
  * @return {(string|number|Array|object|undefined)} The value, or undefined.
- * @spec openspec/changes/task-rows-measures/specs/portal-contribution-contract/spec.md#requirement-a-task-rows-text-field-may-name-a-key-inside-a-list-of-rows
+ * @spec openspec/changes/archive/2026-12-06-task-rows-measures/specs/portal-contribution-contract/spec.md#requirement-a-task-rows-text-field-may-name-a-key-inside-a-list-of-rows
  */
 function valueAtPath(row, path) {
 	if (typeof path !== 'string' || path === '') {
@@ -60,7 +60,7 @@ function valueAtPath(row, path) {
  * @param {(key: string, vars?: object) => string} tr The translator.
  * @param {string} locale The page language.
  * @return {{day: string, month: string, dated: boolean, text: string, meta: string, badge: ({label: string, tone: string}|null)}}
- * @spec openspec/changes/tasks-as-dated-rows/specs/portal-contribution-contract/spec.md#requirement-a-tasks-block-may-show-its-tasks-as-dated-rows
+ * @spec openspec/changes/archive/2026-12-06-tasks-as-dated-rows/specs/portal-contribution-contract/spec.md#requirement-a-tasks-block-may-show-its-tasks-as-dated-rows
  */
 export function datedTaskParts(entry, block, today, tr, locale) {
 	const row = entry?.row || {}

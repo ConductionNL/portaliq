@@ -115,7 +115,7 @@ class SchoolBlockKeys {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/tasks-as-dated-rows/specs/portal-contribution-contract/spec.md#requirement-a-tasks-block-may-show-its-tasks-as-dated-rows
+	 * @spec openspec/changes/archive/2026-12-06-tasks-as-dated-rows/specs/portal-contribution-contract/spec.md#requirement-a-tasks-block-may-show-its-tasks-as-dated-rows
 	 */
 	private function datedRowKeys(array $block, array $collection, array $subtitleFields): array {
 		$out = $this->texts(block: $block, keys: ['badgeSoon', 'badgeLater']);
