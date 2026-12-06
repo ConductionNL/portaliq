@@ -33,7 +33,7 @@ import {
 	titled,
 	toneOf,
 } from '../src/site/components/mijn/displays.js'
-import { firstNameOf, greetingActionsFor, greetingFor, greetingLineFor, portalTextIn } from '../src/site/components/mijn/greeting.js'
+import { dateLineOf, firstNameOf, greetingActionsFor, greetingFor, greetingLineFor, portalTextIn } from '../src/site/components/mijn/greeting.js'
 import { homeGreets, homeListsTasks } from '../src/site/components/mijn/home.js'
 import { decidedInWords, mijnTranslator, statusNoteInWords } from '../src/site/components/mijn/rows.js'
 import { resolveBlocks } from '../src/site/pages/collections/pageBlocks.js'
@@ -274,6 +274,17 @@ test('the greeting goes by the hour and uses only a real first name', () => {
 	)
 	assert.equal(firstNameOf({ name: 'ref-1', subjectRef: 'ref-1' }), '')
 	assert.equal(firstNameOf(null), '')
+})
+
+test('a portal may word the greeting without a comma and the date in lower case', () => {
+	const tr = (key, vars) => key.replace('{name}', vars?.name ?? '')
+	const fenna = { displayName: 'Fenna Roelofs' }
+	const morning = new Date(2026, 11, 3, 9)
+	assert.equal(greetingFor(fenna, morning, tr, { comma: false }), 'Good morning Fenna')
+	assert.equal(greetingFor(fenna, morning, tr, {}), 'Good morning, Fenna')
+	assert.equal(greetingFor(null, morning, tr, { comma: false }), 'Good morning')
+	assert.equal(dateLineOf('donderdag 3 december 2026'), 'Donderdag 3 december 2026')
+	assert.equal(dateLineOf('donderdag 3 december 2026', false), 'donderdag 3 december 2026')
 })
 
 test('/mijn hands its heading to a greeting only on one home page that has one', () => {
