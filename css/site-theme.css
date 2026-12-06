@@ -5783,10 +5783,26 @@ body:has(.pq-plain__header) .pq-site__skip {
 
 .pq-notification-settings__icon {
 	display: inline-block;
-	inline-size: 16px;
-	block-size: 16px;
-	margin-inline-end: 8px;
-	vertical-align: -3px;
+	inline-size: 18px;
+	block-size: 18px;
+	margin-inline-end: 6px;
+	vertical-align: -4px;
+}
+
+/* With its icon (inboxSplit.settingsIconPath) the toggle is one 18px row:
+   an 18px icon, a 6px gap, the label centred (board kvk/PtMessages). */
+.pq-site .pq-inbox-split__lead > .pq-notification-settings:not([open]) > summary.pq-notification-settings__toggle--icon {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-block-size: 0;
+	padding: 0;
+	line-height: 18px;
+}
+
+.pq-notification-settings__toggle--icon > .pq-notification-settings__icon {
+	flex: none;
+	margin-inline-end: 0;
 }
 
 .pq-site .pq-inbox-split__lead > .pq-notification-settings:not([open]) > summary:has(.pq-notification-settings__icon) {

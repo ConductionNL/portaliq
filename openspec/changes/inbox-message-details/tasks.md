@@ -4,4 +4,5 @@
 - [x] T03 InboxPage: details rows, file glyph and note, icons, download at the end, compact class; readOnOpen watches `readOnOpenId`
 - [x] T04 NotificationSettings: optional icon before the toggle
 - [x] T05 mijn-kvk on; tests: shell, register config, node checks
-- [ ] T06 measure kvk-PtMessages on a runner
+- [x] T06 measure kvk-PtMessages on a runner (run 47688651694: 0 high / 6 medium)
+- [x] T07 the list's attachment mark is an inline icon; the settings toggle with its icon is one 18px row (board: 18px icon, gap 6)

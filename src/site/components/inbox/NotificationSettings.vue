@@ -17,7 +17,7 @@
 -->
 <template>
 	<details v-if="loaded" class="pq-notification-settings">
-		<summary>
+		<summary :class="{ 'pq-notification-settings__toggle--icon': iconPath }">
 			<svg
 				v-if="iconPath"
 				class="pq-notification-settings__icon"

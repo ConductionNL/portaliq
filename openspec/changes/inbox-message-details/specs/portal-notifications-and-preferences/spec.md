@@ -13,9 +13,10 @@ under the name of each file. A message without them SHALL show as before.
   Bijlage and Ook per post, and the Bijlage card shows the note under the file name
 
 ### Requirement: A split inbox may mark its file, download and settings with an icon
-A portal MAY set `inboxSplit.fileIconPath`, `downloadIconPath` and `settingsIconPath`, each an SVG path on
-a 24 px grid. The inbox SHALL draw them in the file's square, before the download button's label and
-before the notice settings toggle. Anything but an SVG path SHALL draw nothing.
+A portal MAY set `inboxSplit.fileIconPath`, `downloadIconPath`, and `settingsIconPath`, each an SVG path on a 24 px
+grid. The inbox SHALL draw them in the file's square, before the download button's label and before the notice
+settings toggle, which then stands as one row, icon and label centred. A list row's attachment mark SHALL be an
+inline icon. Anything but an SVG path SHALL draw nothing.
 
 #### Scenario: no icons configured
 - GIVEN a portal without these keys
