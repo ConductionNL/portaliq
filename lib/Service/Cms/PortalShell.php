@@ -732,6 +732,10 @@ class PortalShell {
 			$out['detailNoteIconPath'] = $icon;
 		}
 
+		// inbox-mark-unread: opt-in, off unless the portal says true.
+		$out['readOnOpen'] = (($split['readOnOpen'] ?? false) === true);
+		$out['markUnread'] = (($split['markUnread'] ?? false) === true);
+
 		return $out;
 	}//end inboxSplit()
 

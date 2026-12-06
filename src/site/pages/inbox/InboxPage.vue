@@ -308,6 +308,16 @@
 					</p>
 					<div class="pq-inbox-split__actions pq-inbox-split__actions--end">
 						<button
+							v-if="splitConfig.markUnread === true && chosen.read === true"
+							type="button"
+							class="utrecht-button utrecht-button--secondary-action"
+							:disabled="busyId === idOf(chosen)"
+							data-testid="inbox-split-unread"
+							@click="markUnread(chosen)">
+							{{ tr('Mark as unread') }}
+						</button>
+						<button
+							v-else
 							type="button"
 							class="utrecht-button utrecht-button--secondary-action"
 							:disabled="chosen.read === true || busyId === idOf(chosen)"
@@ -593,6 +603,7 @@ import {
 	keepRecordToOpen,
 	keepTaskToOpen,
 	markedRead,
+	markedUnread,
 	messagesOnTab,
 	openBeside,
 	paragraphsOf,
@@ -769,6 +780,16 @@ export default {
 		},
 
 		/**
+		 * @return {string} The id of the open message, '' with none: what
+		 *                  readOnOpen watches, so a change of its read state
+		 *                  alone never counts as opening it again.
+		 * @spec openspec/changes/inbox-mark-unread/specs/portal-notifications-and-preferences/spec.md#requirement-the-message-a-split-inbox-opens-by-itself-may-count-as-read
+		 */
+		openId() {
+			return this.chosen ? String(rowId(this.chosen) || '') : ''
+		},
+
+		/**
 		 * @return {string} The line under the heading, with the counts filled in.
 		 * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
 		 */
@@ -910,6 +931,20 @@ export default {
 	},
 
 	watch: {
+		/**
+		 * With `inboxSplit.readOnOpen`, the message the split inbox opens by
+		 * itself counts as read, as one the resident chooses does.
+		 *
+		 * @param {string} id The open message's id.
+		 * @return {void}
+		 * @spec openspec/changes/inbox-mark-unread/specs/portal-notifications-and-preferences/spec.md#requirement-the-message-a-split-inbox-opens-by-itself-may-count-as-read
+		 */
+		openId(id) {
+			if (id !== '' && this.splitConfig?.readOnOpen === true && this.chosen?.read !== true) {
+				this.markRead(this.chosen)
+			}
+		},
+
 		/**
 		 * Back on the list from a message page opened cold: read the list now.
 		 *
@@ -1328,7 +1363,7 @@ export default {
 		 */
 		async markRead(message) {
 			const id = rowId(message)
-			if (!id || message.read === true) {
+			if (!id || message.read === true || this.busyId === id) {
 				return
 			}
 			this.busyId = id
@@ -1336,6 +1371,28 @@ export default {
 			this.busyId = null
 			if (result?.ok) {
 				this.messages = markedRead(this.messages, id)
+				this.$emit('unread', this.unread)
+			}
+		},
+
+		/**
+		 * Mark the open message unread again (`inboxSplit.markUnread`); the
+		 * server refuses an inbox that keeps its own read date.
+		 *
+		 * @param {object} message The message.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/inbox-mark-unread/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-mark-a-message-unread-again
+		 */
+		async markUnread(message) {
+			const id = rowId(message)
+			if (!id || message.read !== true || this.busyId === id) {
+				return
+			}
+			this.busyId = id
+			const result = await this.api.markMessageUnread(message)
+			this.busyId = null
+			if (result?.ok) {
+				this.messages = markedUnread(this.messages, id)
 				this.$emit('unread', this.unread)
 			}
 		},
