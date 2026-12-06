@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.182.0"
+        "version": "0.183.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.182.0",
+                "version": "0.183.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2931,7 +2931,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.74.0",
+                "version": "0.75.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3629,6 +3629,21 @@
                         "type": "boolean",
                         "description": "True shows chips above the messages: All, Unread with its count, and one per filter value the apps give their messages (such as Over mijn project and Facturen, board zuidwaard/PtMessages). Empty or false shows the plain list.",
                         "example": true
+                    },
+                    "inboxSplit": {
+                        "title": "Messages as a list beside the open message",
+                        "type": "object",
+                        "description": "When set, the inbox shows its messages as a list in a column with tabs (all, new, with attachment, each with its count) and the chosen message open beside it (board kvk/PtMessages). intro is the line under the heading, with {count} and {unread}; listNote the line under the list; detailNote a note in the open message; senderMark a short mark before the sender's name. Each has a per-language map (intros, listNotes, detailNotes). Empty keeps the inbox one list of cards.",
+                        "properties": {
+                            "intro": {"type": "string", "maxLength": 300},
+                            "intros": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 300}},
+                            "listNote": {"type": "string", "maxLength": 300},
+                            "listNotes": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 300}},
+                            "detailNote": {"type": "string", "maxLength": 300},
+                            "detailNotes": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 300}},
+                            "senderMark": {"type": "string", "maxLength": 8}
+                        },
+                        "example": {"intro": "Je hebt {count} berichten, {unread} zijn nieuw.", "senderMark": "KVK"}
                     },
                     "inboxFromLine": {
                         "title": "Sender and record on one line",

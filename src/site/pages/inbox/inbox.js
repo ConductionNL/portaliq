@@ -872,6 +872,9 @@ export function messagesOnTab(messages, key) {
 	if (key === 'unread') {
 		return list.filter((m) => m?.read !== true)
 	}
+	if (key === 'files') {
+		return list.filter((m) => attachmentsOf(m).length > 0)
+	}
 	if (typeof key === 'string' && key.startsWith('tab:')) {
 		const value = key.slice(4)
 		return list.filter((m) => m?.tab === value)
@@ -1000,4 +1003,69 @@ export function earlierInConversation(messages, message) {
 	return messages
 		.filter((m) => String(rowId(m) || '') !== id && conversationKeyOf(m) === key)
 		.sort((a, b) => receivedMs(b) - receivedMs(a))
+}
+
+/**
+ * The tabs of the inbox drawn as a list beside the open message (board
+ * kvk/PtMessages): all, new and with an attachment, each with its count.
+ *
+ * @param {Array<object>} messages The loaded messages (each conversation once).
+ * @return {Array<{key: string, kind: string, count: number}>} The tabs.
+ * @spec openspec/changes/inbox-split/tasks.md#t2
+ */
+export function splitTabs(messages) {
+	const list = messages || []
+	return [
+		{ key: 'all', kind: 'all', count: list.length },
+		{ key: 'unread', kind: 'unread', count: list.filter((m) => m?.read !== true).length },
+		{ key: 'files', kind: 'files', count: messagesOnTab(list, 'files').length },
+	]
+}
+
+/**
+ * The message open beside the list: the one the resident chose while it is
+ * on the tab, else the newest unread one, else the newest.
+ *
+ * @param {Array<object>} shown The messages on the tab, newest first.
+ * @param {string|number|null} chosenId The id the resident chose, or null.
+ * @return {object|null} The message, or null on an empty tab.
+ * @spec openspec/changes/inbox-split/tasks.md#t2
+ */
+export function openBeside(shown, chosenId) {
+	const list = shown || []
+	if (chosenId !== null && chosenId !== undefined) {
+		const chosen = list.find((m) => rowId(m) === chosenId)
+		if (chosen) {
+			return chosen
+		}
+	}
+	return list.find((m) => m?.read !== true) || list[0] || null
+}
+
+/**
+ * A text with {count} and {unread} filled in.
+ *
+ * @param {string} text The portal's text.
+ * @param {{count: number, unread: number}} values The numbers.
+ * @return {string} The text.
+ * @spec openspec/changes/inbox-split/tasks.md#t2
+ */
+export function withCounts(text, values) {
+	return String(text || '')
+		.replaceAll('{count}', String(values?.count ?? 0))
+		.replaceAll('{unread}', String(values?.unread ?? 0))
+}
+
+/**
+ * A message text as paragraphs: a blank line starts a new one.
+ *
+ * @param {string} text The text.
+ * @return {Array<string>} The paragraphs, without empty ones.
+ * @spec openspec/changes/inbox-split/tasks.md#t2
+ */
+export function paragraphsOf(text) {
+	return String(text || '')
+		.split(/\n\s*\n/)
+		.map((p) => p.trim())
+		.filter((p) => p !== '')
 }
