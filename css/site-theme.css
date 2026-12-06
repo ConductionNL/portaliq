@@ -5752,7 +5752,7 @@ body:has(.pq-plain__header) .pq-site__skip {
 	);
 	border-radius: var(--nldesign-website-account-greeting-organisation-radius, 0);
 	background: var(--nldesign-website-card-background-color, Canvas);
-	color: inherit;
+	color: var(--nldesign-website-account-greeting-organisation-color, inherit);
 	font: inherit;
 	font-size: 14px;
 	cursor: pointer;
@@ -6060,9 +6060,13 @@ body:has(.pq-plain__header) .pq-site__skip {
 	color: var(--_pq-record-heading);
 }
 
+/* A set may give the done badge the same face as the account's task badge. */
 .pq-record-badge--done {
-	background: var(--nldesign-color-success-light, color-mix(in srgb, var(--nldesign-color-success, currentcolor) 10%, Canvas));
-	color: var(--nldesign-color-success, inherit);
+	background: var(
+		--nldesign-website-account-task-badge-success-background,
+		var(--nldesign-color-success-light, color-mix(in srgb, var(--nldesign-color-success, currentcolor) 10%, Canvas))
+	);
+	color: var(--nldesign-website-account-task-badge-success-color, var(--nldesign-color-success, inherit));
 }
 
 .pq-record-badge--waiting {
