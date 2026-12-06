@@ -242,6 +242,14 @@
 			"titles": {
 				"en": "Your organisation"
 			},
+			"placement": "aside",
+			"link": {
+				"label": "Bekijken",
+				"labels": {
+					"en": "View"
+				},
+				"route": "/mijn/details"
+			},
 			"rows": [
 				{
 					"label": "Naam",
@@ -272,13 +280,6 @@
 					}
 				},
 				{
-					"label": "Activiteit",
-					"fact": "activity",
-					"labels": {
-						"en": "Activity"
-					}
-				},
-				{
 					"label": "Vennoten",
 					"fact": "partners",
 					"labels": {
@@ -291,6 +292,129 @@
 				"en": "Details from the Business Register."
 			}
 		},
+		"factsCheck": {
+			"title": "Klopt je inschrijving nog?",
+			"titles": {
+				"en": "Is your registration still correct?"
+			},
+			"intro": "Wat in het Handelsregister staat, geldt. Klanten, leveranciers, je gemeente en de Belastingdienst gebruiken deze vijf gegevens het vaakst. Controleer ze af en toe.",
+			"intros": {
+				"en": "What the Business Register says is what counts. Customers, suppliers, your municipality and the tax authority use these five details most. Check them now and then."
+			},
+			"link": {
+				"label": "Al je gegevens",
+				"labels": {
+					"en": "All your details"
+				},
+				"route": "/mijn/details"
+			},
+			"rows": [
+				{
+					"label": "Activiteiten",
+					"fact": "activity",
+					"labels": {
+						"en": "Activities"
+					},
+					"change": {
+						"label": "Wijzigen",
+						"labels": {
+							"en": "Change"
+						},
+						"route": "/verhuizing-doorgeven"
+					}
+				},
+				{
+					"label": "Vestiging",
+					"fact": "address",
+					"labels": {
+						"en": "Establishment"
+					},
+					"change": {
+						"label": "Wijzigen",
+						"labels": {
+							"en": "Change"
+						},
+						"route": "/verhuizing-doorgeven"
+					}
+				},
+				{
+					"label": "Tekenbevoegd",
+					"fact": "signatory",
+					"labels": {
+						"en": "Authorised to sign"
+					},
+					"change": {
+						"label": "Wijzigen",
+						"labels": {
+							"en": "Change"
+						},
+						"route": "/verhuizing-doorgeven"
+					}
+				},
+				{
+					"label": "Werkzame personen",
+					"fact": "employees",
+					"labels": {
+						"en": "Employees"
+					},
+					"change": {
+						"label": "Wijzigen",
+						"labels": {
+							"en": "Change"
+						},
+						"route": "/verhuizing-doorgeven"
+					}
+				},
+				{
+					"label": "Handelsnamen",
+					"fact": "tradeNames",
+					"labels": {
+						"en": "Trade names"
+					},
+					"change": {
+						"label": "Wijzigen",
+						"labels": {
+							"en": "Change"
+						},
+						"route": "/verhuizing-doorgeven"
+					}
+				}
+			],
+			"note": "Een wijziging geef je binnen een week door.",
+			"notes": {
+				"en": "Report a change within a week."
+			}
+		},
+		"overviewAside": [
+			{
+				"title": "Zo herken je KVK",
+				"titles": {
+					"en": "How to recognise KVK"
+				},
+				"tone": "tint",
+				"text": "KVK stuurt nooit een link in een e-mail. Je berichten staan alleen hier, in Mijn KVK. Typ kvk.nl altijd zelf in en log in met DigiD.",
+				"texts": {
+					"en": "KVK never sends a link in an e-mail. Your messages are only here, in Mijn KVK. Always type kvk.nl yourself and sign in with DigiD."
+				}
+			},
+			{
+				"title": "Hulp nodig?",
+				"titles": {
+					"en": "Need help?"
+				},
+				"text": "Bel het KVK Adviesteam op 088 585 22 22 (voorbeeldnummer), op werkdagen van 8.30 tot 17.00 uur. Een vraag over een zaak stel je bij de zaak zelf: dan ziet de medewerker die hem behandelt hem direct.",
+				"texts": {
+					"en": "Call the KVK advice team on 088 585 22 22 (example number), on working days from 8.30 to 17.00. Ask a question about a case on the case itself: the employee handling it then sees it at once."
+				},
+				"link": {
+					"label": "Vraag stellen bij je zaak",
+					"labels": {
+						"en": "Ask a question on your case"
+					},
+					"route": "/mijn/cases"
+				}
+			}
+		],
 		"navigation": {
 			"business": [
 				{

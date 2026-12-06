@@ -53,8 +53,12 @@ class PortalOrganisationCard {
 	private const NOTE_LENGTH = 300;
 
 	/**
-	 * The card, well formed: `{title, titles?, rows: [{label, fact, labels?}], note?, notes?}`,
-	 * or [] when it has no title or no row.
+	 * The card, well formed: `{title, titles?, placement?, intro?, intros?, link?,
+	 * rows: [{label, fact, labels?, change?}], note?, notes?}`, or [] when it has
+	 * no title or no row. `placement: aside` puts the card in the overview's side
+	 * column (overview-facts-check-and-aside); any other placement is left out,
+	 * which keeps today's card under the overview. `link` and a row's `change`
+	 * are `{label, labels?, route}` with a route of the site.
 	 *
 	 * @param mixed $card The portal's `organisationCard`.
 	 *
@@ -77,6 +81,25 @@ class PortalOrganisationCard {
 		$titles = $this->perLanguage(values: ($card['titles'] ?? null), length: self::LABEL_LENGTH);
 		if ($titles !== []) {
 			$out['titles'] = $titles;
+		}
+
+		if (($card['placement'] ?? '') === 'aside') {
+			$out['placement'] = 'aside';
+		}
+
+		$intro = $this->text(value: ($card['intro'] ?? ''), length: self::NOTE_LENGTH);
+		if ($intro !== '') {
+			$out['intro'] = $intro;
+		}
+
+		$intros = $this->perLanguage(values: ($card['intros'] ?? null), length: self::NOTE_LENGTH);
+		if ($intros !== []) {
+			$out['intros'] = $intros;
+		}
+
+		$link = $this->link(link: ($card['link'] ?? null));
+		if ($link !== []) {
+			$out['link'] = $link;
 		}
 
 		$out['rows'] = $rows;
@@ -123,6 +146,11 @@ class PortalOrganisationCard {
 				$one['labels'] = $labels;
 			}
 
+			$change = $this->link(link: ($row['change'] ?? null));
+			if ($change !== []) {
+				$one['change'] = $change;
+			}
+
 			$out[] = $one;
 			if (count($out) === self::MAX_ROWS) {
 				break;
@@ -131,6 +159,34 @@ class PortalOrganisationCard {
 
 		return $out;
 	}//end rows()
+
+	/**
+	 * A link to a page of the site: `{label, labels?, route}`, or [] without a
+	 * label or without a route that starts with a slash.
+	 *
+	 * @param mixed $link The link.
+	 *
+	 * @return array<string, mixed> The link.
+	 */
+	private function link(mixed $link): array {
+		if (is_array($link) === false) {
+			return [];
+		}
+
+		$label = $this->text(value: ($link['label'] ?? ''), length: self::LABEL_LENGTH);
+		$route = $this->text(value: ($link['route'] ?? ''), length: 200);
+		if ($label === '' || preg_match('#^/[^\s]*$#', $route) !== 1 || str_starts_with($route, '//') === true) {
+			return [];
+		}
+
+		$out    = ['label' => $label, 'route' => $route];
+		$labels = $this->perLanguage(values: ($link['labels'] ?? null), length: self::LABEL_LENGTH);
+		if ($labels !== []) {
+			$out['labels'] = $labels;
+		}
+
+		return $out;
+	}//end link()
 
 	/**
 	 * Text per language: keys are language tags, values plain text.
