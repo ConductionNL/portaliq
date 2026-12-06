@@ -5,4 +5,4 @@
 - [x] **T3**: recordDetails.js + RegisteredDetailsPage record branch — node `tests/details-from-linked-record.spec.mjs`
 - [x] **T4**: Styles under `.pq-record-details` / `.pq-record-card`, tokens only (board kvk/PtCompany measures)
 - [x] **T5**: kvk example site sets `detailsRecord`
-- [ ] **T6**: kvk seed writes the board's fields on the company record (workspace-demo); measured on kvk-PtCompany
+- [x] **T6**: kvk seed writes the board's fields on the company record (workspace-demo); measured on kvk-PtCompany: live 6 Dec 2026 (live-3, NC 34 + PG 16, workspace-demo kvk seed.sh): Onderneming, Vestiging, Activiteiten, Eigenaar en bevoegdheid, Contactgegevens, Andere registers, Wat je hier niet wijzigt, Wie gebruikt deze gegevens all pair; 16 of 17 paired (the missing one is the header the board draws as a card), 3 -> 2 flagged after the notice ground fix; left: Werkzame personen reads "3" where the board writes "3 (jijzelf en 2 medewerkers)" (seed data), and the "Dat ben jij" pill line
