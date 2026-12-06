@@ -107,7 +107,8 @@ class SchoolBlockKeys {
 	 * The keys only dated task rows take (tasks-as-dated-rows): `textFields`
 	 * (projected fields read as the row's text), `subtitleFormats` (a
 	 * subtitle field's words around `{value}`, "Zaak {value}"), `soonDays`
-	 * (1 to 365) and the badge texts `badgeSoon` and `badgeLater`.
+	 * (1 to 365), the badge texts `badgeSoon` and `badgeLater`, and
+	 * `undatedWhen` (rows shown without a date).
 	 *
 	 * @param array<string, mixed> $block          The declared block.
 	 * @param array<string, mixed> $collection     The collection it reads.
@@ -152,8 +153,48 @@ class SchoolBlockKeys {
 			$out['soonDays'] = $soon;
 		}
 
+		$undated = $this->undatedWhen(declared: ($block['undatedWhen'] ?? null), collection: $collection);
+		if ($undated !== []) {
+			$out['undatedWhen'] = $undated;
+		}
+
 		return $out;
 	}//end datedRowKeys()
+
+	/**
+	 * A dated rows block's `undatedWhen`: a projected `field` and the values
+	 * `in` it for which a row shows no date, even when the row has one
+	 * (a request whose term is only an administrative date). [] when unusable.
+	 *
+	 * @param mixed                $declared   The declared `undatedWhen`.
+	 * @param array<string, mixed> $collection The collection it reads.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/tasks-undated-when/specs/portal-contribution-contract/spec.md#requirement-a-dated-rows-block-may-show-some-tasks-without-a-date
+	 */
+	private function undatedWhen(mixed $declared, array $collection): array {
+		if (is_array($declared) === false) {
+			return [];
+		}
+
+		$field = ($declared['field'] ?? null);
+		if (is_string($field) === false || $field === '' || $this->projects(collection: $collection, field: $field) === false) {
+			return [];
+		}
+
+		$values = array_values(
+			array_filter(
+				(array)($declared['in'] ?? []),
+				fn ($value): bool => is_string($value) === true && $value !== '' && mb_strlen($value) <= self::MAX_TEXT
+			)
+		);
+		if ($values === []) {
+			return [];
+		}
+
+		return ['field' => $field, 'in' => array_slice($values, 0, 20)];
+	}//end undatedWhen()
 
 	/**
 	 * A kpi block's segmented keys, or [] when it declares no usable segment.

@@ -301,7 +301,7 @@ export function isTaskToday(row, block, today) {
  * `today` only the rows that are a task today (a-task-on-its-own-weekdays).
  *
  * @param {Array<object>} rows The collection's rows, already scoped to the resident.
- * @param {object} block The block (`dueField`, `titleFields`, `limit`, `today`).
+ * @param {object} block The block (`dueField`, `titleFields`, `limit`, `today`, `undatedWhen`).
  * @param {object} collection The collection (`titleFields`, `label`).
  * @param {Date} [today] The visitor's day; now when absent.
  * @return {Array<{id: string, title: string, due: string, row: object}>}
@@ -314,6 +314,14 @@ export function taskRows(rows, block, collection, today) {
 		? block.titleFields
 		: collection?.titleFields) || ['title', 'name', 'subject', 'onderwerp']
 	const dueField = block?.dueField || ''
+	// A row whose `undatedWhen.field` value is listed in `undatedWhen.in`
+	// shows no date (tasks-undated-when): its term is only administrative.
+	const undatedField = block?.undatedWhen?.field
+	const undatedIn = (block?.undatedWhen?.in || []).map(String)
+	const undated = (row) =>
+		typeof undatedField === 'string'
+		&& undatedField !== ''
+		&& undatedIn.includes(String(row?.[undatedField] ?? ''))
 	// A row whose lookup value is listed in excludeWhen is not a task: work
 	// already handed in (REQ-SMO-025).
 	const exclude = block?.excludeWhen
@@ -340,7 +348,7 @@ export function taskRows(rows, block, collection, today) {
 					.join(' ')
 				|| collection?.label
 				|| '',
-			due: dueField && row[dueField] ? String(row[dueField]) : '',
+			due: dueField && row[dueField] && !undated(row) ? String(row[dueField]) : '',
 			row,
 		}))
 	const time = (entry) => {
