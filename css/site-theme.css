@@ -4870,7 +4870,8 @@ body:has(.pq-plain__header) .pq-site__skip {
 .pq-signin__block-button {
 	display: inline-flex;
 	align-items: center;
-	block-size: 44px;
+	box-sizing: border-box;
+	block-size: var(--nldesign-website-block-button-height, 44px);
 	padding: 0 18px;
 	border: 2px solid currentcolor;
 	border-radius: var(--nldesign-website-border-radius, 4px);
