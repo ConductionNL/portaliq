@@ -601,6 +601,7 @@ import WidgetGrid from './components/WidgetGrid.vue'
 import { hasDownloadToken, keepDownloadToken } from '../shared/downloadLink.js'
 import { createTranslator, loadBundle, needsBundle } from '../shared/i18n/index.js'
 import { logoutTarget, silentSignInUrl } from '../shared/idleSession.js'
+import { ACTING_FOR_KEY } from '../shared/myCases.js'
 import { noticesFor } from '../shared/notices.js'
 import { consumeOpenTarget, OPEN_STORAGE_KEY } from '../shared/openRecord.js'
 import {
@@ -611,7 +612,6 @@ import {
 	routeForNav,
 	shellSections,
 } from '../shared/portalNav.js'
-import { forgetActingFor, learnMandates } from './components/e/actingFor.js'
 import { ContactPrompt } from './components/e/index.js'
 import { InstallBanner } from './components/f/index.js'
 import {
@@ -669,8 +669,8 @@ import { instanceRootFrom } from './lib/instanceRoot.js'
 import { languageEntries, requestedLocale } from './lib/languageNav.js'
 import { loadSiteEditor } from './lib/loadSiteEditor.js'
 import { blocksOwnHeading } from './lib/pageHeading.js'
-import { withPortalTexts } from './lib/portalTexts.js'
 import { loadPortalApi, portalApiLib } from './lib/portalApiLoader.js'
+import { withPortalTexts } from './lib/portalTexts.js'
 import { pageRegionsOf, resolveRegions } from './lib/regions.js'
 // The resident menu itself (lib/residentMenu.js) loads with the account
 // reads, once a resident is signed in: a public page never shows it
@@ -711,7 +711,6 @@ import { hasWayInLink, waysInFrom } from './lib/waysIn.js'
 import { loadWaysInTranslator, waysInTranslatorLib } from './lib/waysInTranslatorLoader.js'
 import { openRecordEntry } from './pages/collections/index.js'
 import { confirmEmailFromLink, contactPromptWanted } from './pages/e/index.js'
-import { themeCaseCounts } from './pages/e/themeCases.js'
 import { TASK_STORAGE_KEY } from './pages/inbox/taskStorage.js'
 
 /**
@@ -1264,7 +1263,12 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
 		 */
 		mijnContext() {
-			if (!this.session || !this.api) {
+			if (!this.session) {
+				return null
+			}
+			// The portal API is in before a session is; only a failed load
+			// leaves it out, and then no widget gets a context to read with.
+			if (!this.api) {
 				return null
 			}
 			return {
@@ -1341,10 +1345,13 @@ export default {
 				leaveOut: this.site?.residentMenu?.leaveOut,
 				openTasks: this.openTasks,
 				locale: this.locale,
-				themeCases: themeCaseCounts(
-					this.account?.contributions?.contributions,
-					this.recordRows,
-				),
+				// From the menu's own chunk: this source is read only with it.
+				themeCases: this.residentMenuLib
+					? this.residentMenuLib.themeCaseCounts(
+						this.account?.contributions?.contributions,
+						this.recordRows,
+					)
+					: {},
 
 				area: this.site?.accountLabel || '',
 			}
@@ -2526,8 +2533,13 @@ export default {
 			// The mandates the resident holds, so the acting-for bar can name
 			// its party before Mijn zaken was opened (REQ-SMO-008). Only when
 			// the portal lists cases: that answer carries the mandates.
+			// The acting-for state loads with it, out of the public entry.
 			if (contributions?.cases?.enabled === true) {
-				learnMandates(await this.api.fetchMyCases().catch(() => null))
+				const [{ learnMandates }, answer] = await Promise.all([
+					import('./components/e/actingFor.js'),
+					this.api.fetchMyCases().catch(() => null),
+				])
+				learnMandates(answer)
 			}
 		},
 
@@ -2579,7 +2591,17 @@ export default {
 			this.recordRows = {}
 			this.openTasks = 0
 			this.contactPrompt = false
-			forgetActingFor()
+			// Whom they acted for is dropped from this tab at once; the
+			// acting-for state (components/e/actingFor.js, not in the entry)
+			// forgets it as soon as its module is in.
+			try {
+				window.sessionStorage.removeItem(ACTING_FOR_KEY)
+			} catch {
+				// Without storage nothing was kept.
+			}
+			import('./components/e/actingFor.js')
+				.then(({ forgetActingFor }) => forgetActingFor())
+				.catch(() => {})
 			try {
 				this.claimStorage()?.removeItem(CLAIM_STORAGE_KEY)
 			} catch {
