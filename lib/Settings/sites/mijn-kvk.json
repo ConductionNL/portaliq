@@ -218,7 +218,14 @@
 				"Notification settings": "Hoe je post van KVK ontvangt",
 				"All": "Alle",
 				"Go to your case": "Naar de zaak",
-				"Download the attachment": "Brief downloaden (pdf)"
+				"Download the attachment": "Brief downloaden (pdf)",
+				"We still need documents from you. Send them before {due}, and we will decide by {legal}.": "We hebben nog stukken van je nodig. Stuur ze voor {due}, dan beslissen we uiterlijk {legal}.",
+				"We still need documents from you. Send them before {due}.": "We hebben nog stukken van je nodig. Stuur ze voor {due}.",
+				"We still need documents from you.": "We hebben nog stukken van je nodig.",
+				"Your reply": "Je antwoord",
+				"Uw zaak": "Je zaak",
+				"Waar staat uw aanvraag?": "Waar staat je aanvraag?",
+				"Uw taken bij deze zaak": "Dit kun je nu doen"
 			}
 		},
 		"greetingComma": false,
@@ -1056,7 +1063,165 @@
 					}
 				}
 			]
-		}
+		},
+		"recordHeads": [
+			{
+				"collection": "mijnZaken",
+				"app": "dossiq",
+				"badgeField": "statusPublicLabel",
+				"meta": "Zaaknummer {identifier}",
+				"intro": "Ontvangen op {receivedAt}. Je hoort uiterlijk {deadline} van ons.",
+				"buttons": [
+					{
+						"action": "replyToMessage",
+						"label": "Vraag stellen",
+						"preset": {
+							"subject": "Vraag over mijn zaak"
+						},
+						"translations": {
+							"en": {
+								"label": "Ask a question",
+								"preset": {
+									"subject": "Question about my case"
+								}
+							}
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"meta": "Case number {identifier}",
+						"intro": "Received on {receivedAt}. You will hear from us by {deadline}."
+					}
+				}
+			}
+		],
+		"blockLayout": [
+			{
+				"type": "citizenCase",
+				"collection": "mijnZaken",
+				"blockDisplay": "outcome",
+				"hidden": true,
+				"app": "dossiq",
+				"page": "mijnZaken"
+			},
+			{
+				"type": "steps",
+				"collection": "mijnZaken",
+				"display": "list",
+				"place": "main",
+				"label": "Zo is het gegaan",
+				"labels": {
+					"en": "How it went"
+				},
+				"app": "dossiq",
+				"page": "mijnZaken"
+			},
+			{
+				"type": "tasks",
+				"collection": "vragenAanU",
+				"place": "main",
+				"label": "Dit kun je nu doen",
+				"labels": {
+					"en": "What you can do now"
+				},
+				"app": "dossiq",
+				"page": "mijnZaken"
+			},
+			{
+				"type": "detail",
+				"collection": "mijnZaken",
+				"place": "main",
+				"label": "Wat KVK heeft vastgelegd",
+				"labels": {
+					"en": "What KVK recorded"
+				},
+				"app": "dossiq",
+				"page": "mijnZaken"
+			},
+			{
+				"type": "documents",
+				"collection": "mijnZaken",
+				"place": "main",
+				"label": "Documenten",
+				"labels": {
+					"en": "Documents"
+				},
+				"app": "dossiq",
+				"page": "mijnZaken"
+			},
+			{
+				"type": "timeline",
+				"collection": "mijnZaken",
+				"hidden": true,
+				"app": "dossiq",
+				"page": "mijnZaken"
+			},
+			{
+				"type": "cta",
+				"collection": "",
+				"place": "main",
+				"label": "Vraag stellen",
+				"labels": {
+					"en": "Ask a question"
+				},
+				"app": "dossiq",
+				"page": "mijnZaken"
+			},
+			{
+				"type": "citizenCase",
+				"collection": "mijnZaken",
+				"blockDisplay": "actions",
+				"hidden": true,
+				"app": "dossiq",
+				"page": "mijnZaken"
+			}
+		],
+		"blockNotes": [
+			{
+				"collection": "mijnZaken",
+				"app": "dossiq",
+				"type": "steps",
+				"place": "aside",
+				"fromRecord": true,
+				"title": "Termijn",
+				"figure": "Dag {termDay} van {termDays}",
+				"figureNote": "uiterlijk {termUntil}",
+				"text": "{termNote}",
+				"term": {
+					"from": [
+						"termStartsAt",
+						"startDate"
+					],
+					"until": "deadline",
+					"endedField": "isFinalStatus"
+				},
+				"translations": {
+					"en": {
+						"title": "Term",
+						"figure": "Day {termDay} of {termDays}",
+						"figureNote": "by {termUntil}",
+						"text": "{termNote}"
+					}
+				}
+			},
+			{
+				"collection": "mijnZaken",
+				"app": "dossiq",
+				"type": "steps",
+				"place": "aside",
+				"fromRecord": true,
+				"display": "rows",
+				"title": "Behandeld door",
+				"text": "{assignedGroupPublicName} | behandelaar",
+				"translations": {
+					"en": {
+						"title": "Handled by",
+						"text": "{assignedGroupPublicName} | handler"
+					}
+				}
+			}
+		]
 	},
 	"forms": [],
 	"menus": [
