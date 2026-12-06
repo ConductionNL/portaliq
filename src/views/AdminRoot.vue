@@ -85,10 +85,11 @@
 					type="error"
 					data-testid="revoke-failed">
 					{{
-						t(
+						n(
 							'portaliq',
-							'Not every session could be revoked. {count} session(s) were revoked; the rest may still be active. Try again, and check that OpenRegister is running.',
-							{ count: revokeResult ?? 0 },
+							'Not every session could be revoked. %n session was revoked; the rest may still be active. Try again, and check that OpenRegister is running.',
+							'Not every session could be revoked. %n sessions were revoked; the rest may still be active. Try again, and check that OpenRegister is running.',
+							revokeResult ?? 0,
 						)
 					}}
 				</NcNoteCard>
@@ -97,9 +98,7 @@
 					class="portaliq-admin-settings__hint"
 					role="status">
 					{{
-						t('portaliq', 'Revoked {count} session(s).', {
-							count: revokeResult,
-						})
+						n('portaliq', 'Revoked %n session.', 'Revoked %n sessions.', revokeResult)
 					}}
 				</p>
 			</NcSettingsSection>
