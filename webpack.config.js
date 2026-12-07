@@ -122,7 +122,9 @@ webpackConfig.resolve.alias = {
 		__dirname,
 		'node_modules/vue/dist/vue.runtime.esm-bundler.js',
 	),
-	pinia$: path.resolve(__dirname, 'node_modules/pinia'),
+	// pinia 4 ships `exports` only (no `main`), so a directory alias no
+	// longer resolves: point at the entry file its exports map names.
+	pinia$: path.resolve(__dirname, 'node_modules/pinia/dist/pinia.js'),
 	// @nextcloud/vue@9 declares `vue-router` as a hard DEPENDENCY (^5.1.0),
 	// so npm installs a second copy under
 	// node_modules/@nextcloud/vue/node_modules/vue-router. Without this
