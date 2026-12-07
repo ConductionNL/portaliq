@@ -346,10 +346,8 @@ test('the motif reads the bridge tokens, draws nothing without them, and the chr
 		chrome,
 		/var\(--thematiq-accent-color, var\(--nldesign-color-primary\)\)/,
 	)
-	// Comments may quote a board's measured colour; the rules name none.
-	const rulesOnly = chrome.replace(/\/\*[\s\S]*?\*\//g, '')
-	assert.doesNotMatch(rulesOnly, /#[0-9a-f]{3,8}\b/i)
-	assert.doesNotMatch(rulesOnly, /\brgba?\(/)
+	assert.doesNotMatch(chrome, /#[0-9a-f]{3,8}\b/i)
+	assert.doesNotMatch(chrome, /\brgba?\(/)
 })
 
 test('the shell hands the portal sign-in ways to the widget grid, and the header search to the header', () => {
