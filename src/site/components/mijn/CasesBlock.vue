@@ -59,13 +59,18 @@
 		<template v-else>
 			<ul
 				class="pq-cases-block__list"
-				:class="{ 'pq-cases-block__list--compact': compact }">
+				:class="{
+					'pq-cases-block__list--compact': compact,
+					'pq-cases-block__list--row': cardDisplay === 'row',
+					'pq-cases-block__list--tile': cardDisplay === 'tile',
+				}">
 				<CaseCard
 					v-for="entry in entries"
 					:key="entry.id"
 					:card="entry.card"
 					:route="entry.route"
-					:display="compact ? 'compact' : ''"
+					:display="cardDisplay"
+					:line="entry.line"
 					@open="open(entry)" />
 			</ul>
 			<p
@@ -84,8 +89,10 @@ import CaseCard from './CaseCard.vue'
 import EmptyState from './EmptyState.vue'
 import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
+import { filledLine } from '../../lib/recordHead.js'
 import {
 	keepRecordToOpen,
+	listRoute,
 	recordRoute,
 	sessionStore,
 } from '../../pages/inbox/inbox.js'
@@ -93,7 +100,17 @@ import { caseCard, casesOnScreen } from './cases.js'
 import { mijnTranslator, siteHref } from './rows.js'
 
 /**
- * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
+ * A case row's id.
+ *
+ * @param {object} row The row.
+ * @return {string} Its id, uuid or `@self` id, or ''.
+ */
+function caseIdOf(row) {
+	return String(row.id || row.uuid || row['@self']?.id || '')
+}
+
+/**
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
  */
 export default {
 	name: 'CasesBlock',
@@ -138,7 +155,7 @@ export default {
 	computed: {
 		/**
 		 * @return {(key: string, vars?: object) => string} The translator.
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
 		 */
 		tr() {
 			return mijnTranslator(this.t, this.locale)
@@ -146,7 +163,7 @@ export default {
 
 		/**
 		 * @return {string} The block's heading, or ''.
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
 		 */
 		label() {
 			return this.block?.label || ''
@@ -154,7 +171,7 @@ export default {
 
 		/**
 		 * @return {string} The heading's id.
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
 		 */
 		headingId() {
 			return `pq-cases-${String(this.block?.collection || '').replace(/[^A-Za-z0-9_-]/g, '')}`
@@ -162,7 +179,7 @@ export default {
 
 		/**
 		 * @return {{rows: Array<object>, more: boolean}} The cases on screen.
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
 		 */
 		shown() {
 			return casesOnScreen(this.rows, this.block, this.collection)
@@ -170,10 +187,23 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the block draws the board card.
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		compact() {
 			return this.block?.display === 'compact'
+		},
+
+		/**
+		 * How each card draws: `compact` (the board card), `row` (one line per
+		 * case, as a portal's blockLayout may ask), `tile` (a square card with
+		 * a segmented step bar, case-tile-display) or '' (the folder card).
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+		 */
+		cardDisplay() {
+			const display = this.block?.display
+			return ['compact', 'row', 'tile'].includes(display) ? display : ''
 		},
 
 		/**
@@ -181,7 +211,7 @@ export default {
 		 * `showAll` and the collection has a page.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		showAllLink() {
 			return this.block?.showAll === true && this.allRoute !== ''
@@ -191,34 +221,35 @@ export default {
 		 * The cards, each with the route of the page that shows the case.
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
 		 */
 		entries() {
-			return this.shown.rows.map((row, index) => {
-				const id = String(row.id || row.uuid || row['@self']?.id || '')
-				const link = { app: this.app, collection: this.block.collection, id }
-				return {
-					id: id || String(index),
-					link,
-					route: id ? recordRoute(this.nav, link) || '' : '',
-					card: caseCard(row, this.collection, {
-						tr: this.tr,
-						locale: this.locale,
-						today: this.today || new Date(),
-						steps: this.steps[id]?.steps || null,
-						yourTurn: this.block?.yourTurn || [],
-					}),
-				}
-			})
+			return this.shown.rows.map((row, index) => this.entryOf(row, index))
 		},
 
 		/**
-		 * @return {string} The route of the collection's own page, or ''.
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
+		 * What every card of the block reads besides its row and its steps.
+		 *
+		 * @return {{tr: (key: string, vars?: object) => string, locale: string, today: Date, yourTurn: Array<string>}} The context.
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
+		 */
+		cardContext() {
+			return {
+				tr: this.tr,
+				locale: this.locale,
+				today: this.today || new Date(),
+				yourTurn: this.block?.yourTurn || [],
+			}
+		},
+
+		/**
+		 * @return {string} The route of the page that lists the collection's
+		 *   cases, or '': never the record page, which opens empty without one.
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
 		 */
 		allRoute() {
 			return (
-				recordRoute(this.nav, {
+				listRoute(this.nav, {
 					app: this.app,
 					collection: this.block.collection,
 				}) || ''
@@ -227,7 +258,7 @@ export default {
 
 		/**
 		 * @return {string} That page's real address.
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
 		 */
 		allHref() {
 			return siteHref(this.allRoute)
@@ -241,7 +272,7 @@ export default {
 			 * Ask the steps provider for the cards that came on screen.
 			 *
 			 * @return {void}
-			 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
+			 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
 			 */
 			handler() {
 				this.loadSteps()
@@ -251,12 +282,36 @@ export default {
 
 	methods: {
 		/**
+		 * One card, with the route of the page that shows the case.
+		 *
+		 * @param {object} row The case row.
+		 * @param {number} index Its place, the key of a row without an id.
+		 * @return {object} `{id, link, route, card, line}`.
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
+		 */
+		entryOf(row, index) {
+			const id = caseIdOf(row)
+			const link = { app: this.app, collection: this.block.collection, id }
+			return {
+				id: id || String(index),
+				link,
+				route: id ? recordRoute(this.nav, link) || '' : '',
+				card: caseCard(row, this.collection, {
+					...this.cardContext,
+					steps: this.steps[id]?.steps || null,
+				}),
+
+				line: filledLine(this.block?.line, row, this.locale),
+			}
+		},
+
+		/**
 		 * Read the steps of every card on screen that has none yet, when the
 		 * collection declares a steps provider. A failed read leaves the card
 		 * without a step position; it never hides the card.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
 		 */
 		async loadSteps() {
 			if (
@@ -287,7 +342,7 @@ export default {
 		 *
 		 * @param {object} entry The card.
 		 * @return {void}
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
 		 */
 		open(entry) {
 			if (!entry.route) {
@@ -300,7 +355,7 @@ export default {
 		/**
 		 * @param {MouseEvent} event The click.
 		 * @return {void}
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
 		 */
 		openAll(event) {
 			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
@@ -326,10 +381,23 @@ export default {
 	padding: 0;
 }
 
-/* The board: cards from 300px, 16px apart, and the link beside the heading. */
+/* The board: cards from 300px, 20px apart, and the link beside the heading. */
 .pq-cases-block__list--compact {
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.75rem), 1fr));
-	gap: 1rem;
+	gap: 1.25rem;
+}
+
+/* Tiles (case-tile-display): columns from 300px that stay that wide when
+   there are fewer cases than columns. */
+.pq-cases-block__list--tile {
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.75rem), 1fr));
+	gap: var(--nldesign-website-account-case-tiles-gap, 1.25rem);
+}
+
+/* Rows: one case under the other, full width (a portal's blockLayout). */
+.pq-cases-block__list--row {
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0;
 }
 
 .pq-cases-block__head {

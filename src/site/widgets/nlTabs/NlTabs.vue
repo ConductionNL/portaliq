@@ -71,7 +71,7 @@ export default {
 		/**
 		 * @return {Array<object>} The tabs that have a title.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
 		 */
 		safeTabs() {
 			return (this.tabs || [])
@@ -88,7 +88,7 @@ export default {
 		 *
 		 * @return {string} The prefix.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
 		 */
 		idBase() {
 			const first = this.safeTabs[0]?.title ?? 'tabs'
@@ -103,7 +103,7 @@ export default {
 		 * @param {number} index Which tab.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
 		 */
 		select(index) {
 			if (index >= 0 && index < this.safeTabs.length) {
@@ -121,7 +121,7 @@ export default {
 		 * @param {number} index The tab it came from.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
 		 */
 		onKey(event, index) {
 			const last = this.safeTabs.length - 1

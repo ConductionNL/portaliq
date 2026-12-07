@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Controller;
 
 use OCA\Portaliq\Controller\SessionController;
-use OCA\Portaliq\Service\ExampleResident\ExampleResidentCatalogue;
-use OCA\Portaliq\Service\ExampleResident\ExampleResidentRecord;
 use OCA\Portaliq\Service\OidcClaimMapperService;
 use OCA\Portaliq\Service\OidcClientService;
 use OCA\Portaliq\Service\OidcStateStoreService;
@@ -23,6 +21,10 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use OCA\Portaliq\Service\Identity\ContactAddressValues;
+use OCA\Portaliq\Service\RequestedPortal;
+use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
+use OCA\Portaliq\Service\Signin\SiteReturnAddress;
 
 /**
  * portal-controller-http-test-coverage: the three HTTP-facing behaviours
@@ -32,9 +34,9 @@ use PHPUnit\Framework\TestCase;
  * described), and logout's real revocation
  * (portal-auth-edge-session-hardening) rather than a static `{ok: true}`.
  *
- * @spec openspec/changes/portal-controller-http-test-coverage/tasks.md#2.1
- * @spec openspec/changes/portal-controller-http-test-coverage/tasks.md#2.2
- * @spec openspec/changes/portal-controller-http-test-coverage/tasks.md#2.3
+ * @spec openspec/changes/archive/2026-11-25-portal-controller-http-test-coverage/tasks.md#2.1
+ * @spec openspec/changes/archive/2026-11-25-portal-controller-http-test-coverage/tasks.md#2.2
+ * @spec openspec/changes/archive/2026-11-25-portal-controller-http-test-coverage/tasks.md#2.3
  * @spec openspec/changes/portal-session-hardening-v2/tasks.md#T03
  * @spec openspec/changes/portal-oidc-broker-login/tasks.md#T12
  */
@@ -123,12 +125,21 @@ class SessionControllerTest extends TestCase {
 
 	}//end testDevLoginReturns404WhenGateIsClosed()
 
-	public function testDevLoginMintsATokenWhenDebugModeIsOn(): void {
+	/**
+	 * Debug mode does not open the test sign-in: only its own switch does
+	 * (dev-login-only-when-switched-on).
+	 *
+	 * @spec openspec/specs/supplier-portal/spec.md#requirement-the-test-sign-in-opens-only-on-its-own-switch
+	 */
+	public function testDevLoginStaysClosedInDebugModeWithoutItsSwitch(): void {
 		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn(true);
+		$config->method('getAppValue')->willReturnCallback(
+			static fn (string $app, string $key, mixed $default = ''): string => (string)$default
+		);
 
 		$session = $this->createMock(PortalSessionService::class);
-		$session->method('issueSession')->willReturn(['token' => 'signed.jwt.token', 'jti' => 'jti-1']);
+		$session->expects($this->never())->method('issueSession');
 
 		$response = $this->controller(session: $session, config: $config)->devLogin(
 			subjectRef: 'dev-supplier',
@@ -136,12 +147,10 @@ class SessionControllerTest extends TestCase {
 			organisation: 'dev-org'
 		);
 
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$data = $response->getData();
-		$this->assertSame('signed.jwt.token', $data['token']);
-		$this->assertSame('Bearer', $data['tokenType']);
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertTrue($response->isThrottled());
 
-	}//end testDevLoginMintsATokenWhenDebugModeIsOn()
+	}//end testDevLoginStaysClosedInDebugModeWithoutItsSwitch()
 
 	public function testDevLoginMintsATokenWhenTheAppFlagIsExplicitlyEnabled(): void {
 		$config = $this->createMock(IConfig::class);
@@ -161,7 +170,7 @@ class SessionControllerTest extends TestCase {
 		// portal-auth-edge-session-hardening: the edge fails closed rather
 		// than falling back to a system/shared secret.
 		$config = $this->createMock(IConfig::class);
-		$config->method('getSystemValueBool')->willReturn(true);
+		$config->method('getAppValue')->willReturn('yes');
 
 		$session = $this->createMock(PortalSessionService::class);
 		$session->method('issueSession')->willReturn(null);
@@ -356,6 +365,36 @@ class SessionControllerTest extends TestCase {
 		$this->assertSame('/portaliq.brokerSession.start?org=gemeente-x&provider=digid&portal=venray', $response->getRedirectURL());
 	}//end testOidcStartForwardsABrokerRoutedProvider()
 
+	/**
+	 * A sign-in started from a site that names its portal in the
+	 * X-Portaliq-Portal header is the sign-in of that portal, as every other
+	 * portal read is.
+	 *
+	 * @return void
+	 */
+	public function testOidcStartTakesThePortalTheSiteNamesInItsHeader(): void {
+		$loginConfig = $this->createMock(OrganisationLoginConfig::class);
+		$loginConfig->method('loginRouteFor')->willReturnMap([['gemeente-x', 'digid', 'broker']]);
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->method('linkToRoute')->willReturnCallback(
+			static fn (string $route, array $parameters = []): string => '/'.$route.'?'.http_build_query($parameters)
+		);
+		$portals = $this->createMock(PortalResolver::class);
+		$portals->method('resolve')->willReturnCallback(
+			static fn (IRequest $request, ?string $portalSlug = null): ?array => $portalSlug === 'venray' ? ['slug' => 'venray', 'organisation' => 'gemeente-x'] : null
+		);
+
+		$response = $this->controller(
+			session: $this->createMock(PortalSessionService::class),
+			urlGenerator: $urls,
+			portals: $portals,
+			loginConfig: $loginConfig,
+			portalHeader: 'venray'
+		)->oidcStart(provider: 'digid');
+
+		$this->assertSame('/portaliq.brokerSession.start?org=gemeente-x&provider=digid&portal=venray', $response->getRedirectURL());
+	}//end testOidcStartTakesThePortalTheSiteNamesInItsHeader()
+
 	public function testOidcStartRefusesBeforeResolvingAnySecretWhenThePolicyDeclines(): void {
 		$orgConfig = $this->createMock(PortalOrganisationConfigService::class);
 		$orgConfig->method('isLoginProviderAllowed')->willReturn(false);
@@ -437,9 +476,11 @@ class SessionControllerTest extends TestCase {
 		$oidc->method('buildAuthorizationUrl')->willReturn('https://broker.example/authorize?state=state-1');
 
 		// The state row must carry the ORGANISATION, not the portal slug: the
-		// callback resolves the broker config from what was stored here.
+		// callback resolves the broker config from what was stored here. The
+		// resolved portal's slug rides along separately, so the session the
+		// callback mints is bound to it (portal-scoping-and-auth Task 4).
 		$stateStore = $this->createMock(OidcStateStoreService::class);
-		$stateStore->expects($this->once())->method('create')->with('state-1', 'nonce-1', 'verifier-1', 'gemeente-x', 'eherkenning', $this->anything())->willReturn(true);
+		$stateStore->expects($this->once())->method('create')->with('state-1', 'nonce-1', 'verifier-1', 'gemeente-x', 'eherkenning', $this->anything(), false, 'la-franken')->willReturn(true);
 
 		$controller = $this->controller(session: $this->createMock(PortalSessionService::class), orgConfig: $orgConfig, oidc: $oidc, stateStore: $stateStore, portals: $portals);
 		$response = $this->dispatch(controller: $controller, method: 'oidcStart', params: ['provider' => 'eherkenning', 'portal' => 'la-franken']);
@@ -648,6 +689,237 @@ class SessionControllerTest extends TestCase {
 
 	}//end testOidcCallbackCarriesTheLoginBranchIntoTheSession()
 
+	/**
+	 * Through the REAL claim mapper: an organisation that maps the broker's
+	 * KVK claim signs the company's number on the session, beside the
+	 * per-person identity.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t0
+	 */
+	public function testOidcCallbackCarriesTheCompanyKvkIntoTheSession(): void {
+		$orgConfig = $this->createMock(originalClassName: PortalOrganisationConfigService::class);
+		$orgConfig->method('isLoginProviderAllowed')->willReturn(true);
+		$mapper = new OidcClaimMapperService();
+		$broker = ['issuer' => 'https://broker.example', 'clientId' => 'rp', 'clientSecret' => 'x', 'claimMap' => ['kvk' => 'kvkNummer']];
+		$orgConfig->method('resolveOidcConfig')->willReturn($mapper->applyPreset('eherkenning', $broker));
+
+		$oidc = $this->createMock(originalClassName: OidcClientService::class);
+		$oidc->method('discover')->willReturn($this->discoveryFixture());
+		$oidc->method('exchangeCode')->willReturn(['id_token' => 'x.y.z']);
+		$oidc->method('verifyIdToken')->willReturn(['sub' => 'person-7f3', 'acr' => 'high-loa', 'kvkNummer' => '87654321']);
+
+		$stateStore = $this->createMock(originalClassName: OidcStateStoreService::class);
+		$stateStore->method('consume')->willReturn($this->pendingFixture());
+
+		$accounts = $this->createMock(originalClassName: PortalAccountService::class);
+		$accounts->method('findOrCreate')->willReturn(['subjectRef' => 'server-derived-subject', 'isNew' => false]);
+
+		$issuedWith = [];
+		$session    = $this->createMock(originalClassName: PortalSessionService::class);
+		$session->expects($this->once())->method('issueSession')
+			->willReturnCallback(
+				function (...$args) use (&$issuedWith): array {
+					$issuedWith = $args;
+					return ['token' => 'signed.bearer.jwt', 'jti' => 'jti-1'];
+				}
+			);
+
+		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(fn (string $url) => 'https://portal.example' . $url);
+
+		$this->controller(
+			session: $session,
+			orgConfig: $orgConfig,
+			oidc: $oidc,
+			claimMapper: $mapper,
+			stateStore: $stateStore,
+			accounts: $accounts,
+			urlGenerator: $urlGenerator
+		)->oidcCallback(state: 's', code: 'c');
+
+		$this->assertSame(expected: 'server-derived-subject', actual: ($issuedWith['subjectRef'] ?? $issuedWith[0] ?? null));
+		$this->assertSame(expected: '87654321', actual: ($issuedWith['kvk'] ?? $issuedWith[7] ?? null));
+	}//end testOidcCallbackCarriesTheCompanyKvkIntoTheSession()
+
+	/**
+	 * portal-scoping-and-auth Task 4: the OIDC callback binds the session to
+	 * the portal its state row says the login started on.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-session-must-be-scoped-to-the-portal-that-minted-it
+	 */
+	public function testOidcCallbackBindsTheSessionToThePortalTheLoginStartedOn(): void {
+		$orgConfig = $this->createMock(PortalOrganisationConfigService::class);
+		$orgConfig->method('isLoginProviderAllowed')->willReturn(true);
+		$mapper = new OidcClaimMapperService();
+		$orgConfig->method('resolveOidcConfig')->willReturn(
+			$mapper->applyPreset('eherkenning', ['issuer' => 'https://broker.example', 'clientId' => 'rp', 'clientSecret' => 'x'])
+		);
+
+		$oidc = $this->createMock(OidcClientService::class);
+		$oidc->method('discover')->willReturn($this->discoveryFixture());
+		$oidc->method('exchangeCode')->willReturn(['id_token' => 'x.y.z']);
+		$oidc->method('verifyIdToken')->willReturn(['sub' => 'kvk-1', 'acr' => 'high-loa']);
+
+		$stateStore = $this->createMock(OidcStateStoreService::class);
+		$stateStore->method('consume')->willReturn($this->pendingFixture() + ['portal' => 'portal-a']);
+
+		$accounts = $this->createMock(PortalAccountService::class);
+		$accounts->method('findOrCreate')->willReturn(['subjectRef' => 'server-derived-subject', 'isNew' => false]);
+
+		$bound   = null;
+		$session = $this->createMock(PortalSessionService::class);
+		$session->expects($this->once())->method('issueSession')->willReturnCallback(
+			function (...$args) use (&$bound): array {
+				$bound = ($args[9] ?? null);
+				return ['token' => 'signed.bearer.jwt', 'jti' => 'jti-1'];
+			}
+		);
+
+		$urlGenerator = $this->createMock(IURLGenerator::class);
+		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(fn (string $url) => 'https://portal.example' . $url);
+
+		// The callback looks the start portal up by the slug the state row kept.
+		$portals = $this->createMock(PortalResolver::class);
+		$portals->expects($this->once())->method('resolve')->with($this->anything(), 'portal-a')->willReturn(['slug' => 'portal-a', 'authentication' => ['modes' => ['eherkenning']]]);
+
+		$response = $this->controller(
+			session: $session,
+			orgConfig: $orgConfig,
+			oidc: $oidc,
+			claimMapper: $mapper,
+			stateStore: $stateStore,
+			accounts: $accounts,
+			urlGenerator: $urlGenerator,
+			portals: $portals
+		)->oidcCallback(state: 's', code: 'c');
+
+		$this->assertSame(Http::STATUS_FOUND, $response->getStatus());
+		$this->assertSame('portal-a', $bound);
+	}//end testOidcCallbackBindsTheSessionToThePortalTheLoginStartedOn()
+
+	/**
+	 * The start portal, as the callback looks it up, decides which provider
+	 * may complete the login: a provider other than the one the portal names
+	 * is refused before any code is exchanged, with the generic error and no
+	 * session; the named one, a trailing slash aside, completes.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-each-portal-must-declare-its-authentication-failing-closed
+	 */
+	public function testOidcCallbackAcceptsOnlyTheProviderTheStartPortalNames(): void {
+		$cases = [
+			'another provider' => [['issuer' => 'https://other-broker.example'], false],
+			'another client' => [['issuer' => 'https://broker.example', 'clientId' => 'someone-else'], false],
+			'the named provider' => [['issuer' => 'https://broker.example/', 'clientId' => 'rp'], true],
+		];
+		foreach ($cases as $label => [$named, $accepted]) {
+			$orgConfig = $this->createMock(PortalOrganisationConfigService::class);
+			$mapper    = new OidcClaimMapperService();
+			$orgConfig->method('resolveOidcConfig')->willReturn(
+				$mapper->applyPreset('eherkenning', ['issuer' => 'https://broker.example', 'clientId' => 'rp', 'clientSecret' => 'x'])
+			);
+
+			$oidc = $this->createMock(OidcClientService::class);
+			$oidc->method('discover')->willReturn($this->discoveryFixture());
+			$oidc->expects($accepted ? $this->once() : $this->never())->method('exchangeCode')->willReturn(['id_token' => 'x.y.z']);
+			$oidc->method('verifyIdToken')->willReturn(['sub' => 'kvk-1', 'acr' => 'high-loa']);
+
+			$stateStore = $this->createMock(OidcStateStoreService::class);
+			$stateStore->method('consume')->willReturn($this->pendingFixture() + ['portal' => 'portal-a']);
+
+			$accounts = $this->createMock(PortalAccountService::class);
+			$accounts->method('findOrCreate')->willReturn(['subjectRef' => 'server-derived-subject', 'isNew' => false]);
+
+			$session = $this->createMock(PortalSessionService::class);
+			$session->expects($accepted ? $this->once() : $this->never())->method('issueSession')->willReturn(['token' => 'signed.bearer.jwt', 'jti' => 'jti-1']);
+
+			$urlGenerator = $this->createMock(IURLGenerator::class);
+			$urlGenerator->method('getAbsoluteURL')->willReturnCallback(fn (string $url) => 'https://portal.example' . $url);
+
+			$portals = $this->createMock(PortalResolver::class);
+			$portals->method('resolve')->willReturn(['slug' => 'portal-a', 'authentication' => ['modes' => ['eherkenning'], 'oidc' => $named]]);
+
+			$response = $this->controller(
+				session: $session,
+				orgConfig: $orgConfig,
+				oidc: $oidc,
+				claimMapper: $mapper,
+				stateStore: $stateStore,
+				accounts: $accounts,
+				urlGenerator: $urlGenerator,
+				portals: $portals
+			)->oidcCallback(state: 's', code: 'c');
+
+			$this->assertSame($accepted ? Http::STATUS_FOUND : Http::STATUS_BAD_REQUEST, $response->getStatus(), $label);
+		}
+	}//end testOidcCallbackAcceptsOnlyTheProviderTheStartPortalNames()
+
+	/**
+	 * A login whose start portal no longer resolves completes nothing: the
+	 * session would be bound to a portal that is gone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-each-portal-must-declare-its-authentication-failing-closed
+	 */
+	public function testOidcCallbackRefusesWhenTheStartPortalIsGone(): void {
+		$orgConfig = $this->createMock(PortalOrganisationConfigService::class);
+		$orgConfig->method('resolveOidcConfig')->willReturn($this->oidcConfigFixture());
+
+		$oidc = $this->createMock(OidcClientService::class);
+		$oidc->method('discover')->willReturn($this->discoveryFixture());
+		$oidc->expects($this->never())->method('exchangeCode');
+
+		$stateStore = $this->createMock(OidcStateStoreService::class);
+		$stateStore->method('consume')->willReturn($this->pendingFixture() + ['portal' => 'portal-a']);
+
+		$session = $this->createMock(PortalSessionService::class);
+		$session->expects($this->never())->method('issueSession');
+
+		$portals = $this->createMock(PortalResolver::class);
+		$portals->method('resolve')->willReturn(null);
+
+		$response = $this->controller(session: $session, orgConfig: $orgConfig, oidc: $oidc, stateStore: $stateStore, portals: $portals)
+			->oidcCallback(state: 's', code: 'c');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+	}//end testOidcCallbackRefusesWhenTheStartPortalIsGone()
+
+	/**
+	 * A start on a portal that names a different provider than the one its
+	 * organisation resolves is the generic error, and no state is stored.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-each-portal-must-declare-its-authentication-failing-closed
+	 */
+	public function testOidcStartRefusesAProviderThePortalDoesNotName(): void {
+		$portals = $this->createMock(originalClassName: PortalResolver::class);
+		$portals->method('resolve')->willReturn(
+			['slug' => 'la-franken', 'organisation' => 'gemeente-x', 'authentication' => ['modes' => ['eherkenning'], 'oidc' => ['issuer' => 'https://other-broker.example']]]
+		);
+
+		$orgConfig = $this->createMock(PortalOrganisationConfigService::class);
+		$orgConfig->method('isLoginProviderAllowed')->willReturn(true);
+		$orgConfig->method('resolveOidcConfig')->willReturn($this->oidcConfigFixture());
+
+		$oidc = $this->createMock(OidcClientService::class);
+		$oidc->method('discover')->willReturn($this->discoveryFixture());
+
+		$stateStore = $this->createMock(OidcStateStoreService::class);
+		$stateStore->expects($this->never())->method('create');
+
+		$controller = $this->controller(session: $this->createMock(PortalSessionService::class), orgConfig: $orgConfig, oidc: $oidc, stateStore: $stateStore, portals: $portals);
+		$response   = $this->dispatch(controller: $controller, method: 'oidcStart', params: ['provider' => 'eherkenning', 'portal' => 'la-franken']);
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+	}//end testOidcStartRefusesAProviderThePortalDoesNotName()
+
 	public function testIndexReportsTheBranchInEffect(): void {
 		$session = $this->createMock(PortalSessionService::class);
 		$session->method('resolveFromBearer')->willReturn(self::SUBJECT + ['branch' => '000012345678', 'branchRestricted' => true]);
@@ -718,7 +990,7 @@ class SessionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-account-names-the-audience-and-the-company/specs/portal-identity-space/spec.md#requirement-the-session-names-the-company-the-person-acts-for
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-session-names-the-company-the-person-acts-for
 	 */
 	public function testIndexNamesTheCompanyFromAClaim(): void {
 		$session = $this->createMock(PortalSessionService::class);
@@ -743,12 +1015,46 @@ class SessionControllerTest extends TestCase {
 	}//end testIndexNamesTheCompanyFromAClaim()
 
 	/**
+	 * greeting-line-names-the-account: the session serves the text and
+	 * number claims of the namespace that names the company, and nothing of
+	 * another namespace.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-session-serves-the-companys-claims-req-pis-gl-001
+	 */
+	public function testIndexServesTheCompanysClaims(): void {
+		$session = $this->createMock(PortalSessionService::class);
+		$session->method('resolveFromBearer')->willReturn(self::SUBJECT);
+		$cases = [
+			'the company namespace' => [
+				['claims' => [
+					'other' => ['secret' => 'x'],
+					'portaliq' => ['organisationName' => ' Bakkerij De Gouden Korst ', 'kvkNumber' => '90012345', 'count' => 3, 'empty' => ' ', 'list' => ['a'], 'bad key' => 'y'],
+				]],
+				['organisationName' => 'Bakkerij De Gouden Korst', 'kvkNumber' => '90012345', 'count' => '3'],
+			],
+			'no company' => [['claims' => ['portaliq' => ['kvkNumber' => '90012345']]], []],
+			'no account' => [null, []],
+		];
+		foreach ($cases as $label => [$account, $expected]) {
+			$accounts = $this->createMock(PortalAccountService::class);
+			$accounts->method('findBySubjectRef')->willReturn($account === null ? null : $account + ['subjectRef' => 's1']);
+
+			$data = $this->controller(session: $session, accounts: $accounts)->index()->getData();
+
+			$this->assertSame($expected, $data['organisationFacts'], $label);
+		}
+
+	}//end testIndexServesTheCompanysClaims()
+
+	/**
 	 * An OIDC sign-in for an account an app invited as `employer` keeps that
 	 * audience, whatever the claim map proposes.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-account-names-the-audience-and-the-company/specs/portal-identity-space/spec.md#requirement-an-existing-accounts-audience-wins-over-the-sign-in-routes
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-an-existing-accounts-audience-wins-over-the-sign-in-routes
 	 */
 	public function testOidcCallbackKeepsTheAccountsOwnAudience(): void {
 		$orgConfig = $this->createMock(PortalOrganisationConfigService::class);
@@ -834,8 +1140,114 @@ class SessionControllerTest extends TestCase {
 		$this->assertStringContainsString(rawurlencode('signed.bearer.jwt'), $redirectUrl);
 		// The FRAGMENT carries the token, never the query string.
 		$this->assertStringNotContainsString('?token=', $redirectUrl);
+		// REQ-SEE-003: the bearer is in the fragment only; no query parameter holds it.
+		parse_str((string)parse_url($redirectUrl, PHP_URL_QUERY), $query);
+		$this->assertArrayNotHasKey('token', $query);
 
 	}//end testOidcCallbackMintsASessionAndRedirectsWithTheBearerInTheFragment()
+
+	/**
+	 * A state row written for the OIDC route but carrying no PKCE verifier is
+	 * refused with the generic error, and no code is exchanged.
+	 */
+	public function testOidcCallbackRefusesAnOidcStateWithoutACodeVerifier(): void {
+		$stateStore = $this->createMock(OidcStateStoreService::class);
+		$stateStore->method('consume')->willReturn(['codeVerifier' => ''] + $this->pendingFixture());
+
+		$oidc = $this->createMock(OidcClientService::class);
+		$oidc->expects($this->never())->method('exchangeCode');
+
+		$orgConfig = $this->createMock(PortalOrganisationConfigService::class);
+		$orgConfig->expects($this->never())->method('resolveOidcConfig');
+
+		$response = $this->controller(
+			session: $this->createMock(PortalSessionService::class),
+			orgConfig: $orgConfig,
+			oidc: $oidc,
+			stateStore: $stateStore
+		)->oidcCallback(state: 's', code: 'c');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['error' => 'oidc_failed'], $response->getData());
+
+	}//end testOidcCallbackRefusesAnOidcStateWithoutACodeVerifier()
+
+	/**
+	 * A callback without a code never consumes the state, so the row stays
+	 * for the broker's real answer.
+	 */
+	public function testOidcCallbackWithoutACodeLeavesTheStateUnconsumed(): void {
+		$stateStore = $this->createMock(OidcStateStoreService::class);
+		$stateStore->expects($this->never())->method('consume');
+
+		$response = $this->controller(
+			session: $this->createMock(PortalSessionService::class),
+			stateStore: $stateStore
+		)->oidcCallback(state: 's', code: '');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['error' => 'oidc_failed'], $response->getData());
+
+	}//end testOidcCallbackWithoutACodeLeavesTheStateUnconsumed()
+
+	/**
+	 * The full hand-off: the code, verifier and redirect URI go to the token
+	 * endpoint, the ID token is verified against the stored nonce, the
+	 * verified e-mail address reaches the account, the session carries the
+	 * branch and the provider, and the login returns to the stored address.
+	 */
+	public function testOidcCallbackHandsEveryValueToTheRightStep(): void {
+		$orgConfig = $this->createMock(PortalOrganisationConfigService::class);
+		$orgConfig->expects($this->once())->method('resolveOidcConfig')
+			->with('gemeente-x', 'eherkenning')
+			->willReturn($this->oidcConfigFixture());
+
+		$oidc = $this->createMock(OidcClientService::class);
+		$oidc->expects($this->once())->method('discover')->with('https://broker.example')->willReturn($this->discoveryFixture());
+		$oidc->expects($this->once())->method('exchangeCode')
+			->with('https://broker.example/token', 'the-code', 'verifier-1', 'rp-client-1', 'super-secret-value', 'https://nc.example/callback')
+			->willReturn(['id_token' => 'x.y.z']);
+		$oidc->expects($this->once())->method('verifyIdToken')
+			->with('x.y.z', 'https://broker.example/jwks', 'https://broker.example', 'rp-client-1', 'nonce-1')
+			->willReturn(['sub' => 'abc', 'email' => 'a@example.org', 'email_verified' => 'true']);
+
+		$claimMapper = $this->createMock(OidcClaimMapperService::class);
+		$claimMapper->method('mapClaims')->willReturn($this->mappedFixture() + ['branch' => '000012345678']);
+		$claimMapper->method('mapLoaToTrust')->willReturn('substantial');
+
+		$stateStore = $this->createMock(OidcStateStoreService::class);
+		$stateStore->expects($this->once())->method('consume')->with('the-state')
+			->willReturn(['returnTo' => '/portal/site/school'] + $this->pendingFixture());
+
+		$accounts = $this->createMock(PortalAccountService::class);
+		$accounts->expects($this->once())->method('findOrCreate')
+			->with('eherkenning', 'kvk-1', 'gemeente-x', 'supplier', null, 'a@example.org')
+			->willReturn(['subjectRef' => 'sub-9', 'isNew' => false]);
+
+		$session = $this->createMock(PortalSessionService::class);
+		$session->expects($this->once())->method('issueSession')
+			->with('sub-9', 'supplier', 'gemeente-x', 'substantial', ['supplier:read'], '000012345678', 'eherkenning')
+			->willReturn(['token' => 'tok/en', 'jti' => 'j']);
+
+		$urlGenerator = $this->createMock(IURLGenerator::class);
+		$urlGenerator->method('linkToRouteAbsolute')->willReturn('https://nc.example/callback');
+		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(fn (string $url) => 'https://portal.example' . $url);
+
+		$response = $this->controller(
+			session: $session,
+			orgConfig: $orgConfig,
+			oidc: $oidc,
+			claimMapper: $claimMapper,
+			stateStore: $stateStore,
+			accounts: $accounts,
+			urlGenerator: $urlGenerator
+		)->oidcCallback(state: 'the-state', code: 'the-code');
+
+		$this->assertInstanceOf(RedirectResponse::class, $response);
+		$this->assertSame(Http::STATUS_FOUND, $response->getStatus());
+		$this->assertSame('https://portal.example/portal/site/school#token=' . rawurlencode('tok/en'), $response->getRedirectURL());
+
+	}//end testOidcCallbackHandsEveryValueToTheRightStep()
 
 	/**
 	 * REQ-SIS-001: the session answer says when it ends.
@@ -1180,14 +1592,13 @@ class SessionControllerTest extends TestCase {
 		?IUserSession $userSession = null,
 		?PortalResolver $portals = null,
 		?OrganisationLoginConfig $loginConfig = null,
-		?ExampleResidentRecord $exampleResidents = null,
-		?ExampleResidentCatalogue $exampleCatalogue = null,
+		string $portalHeader = '',
 	): SessionController {
 		$request = $this->createMock(IRequest::class);
 		// Defaults to a bearer being PRESENT, which is what every pre-existing
 		// assertion here assumes. `''` models the anonymous visitor who offers
 		// no credential at all — a different case, and now a different answer.
-		$request->method('getHeader')->willReturnMap([['Authorization', $authorization]]);
+		$request->method('getHeader')->willReturnMap([['Authorization', $authorization], ['X-Portaliq-Portal', $portalHeader]]);
 
 		return new SessionController(
 			$request,
@@ -1201,174 +1612,16 @@ class SessionControllerTest extends TestCase {
 			($urlGenerator ?? $this->createMock(originalClassName: IURLGenerator::class)),
 			($userSession ?? $this->createMock(originalClassName: IUserSession::class)),
 			($portals ?? $this->createMock(originalClassName: PortalResolver::class)),
-			$loginConfig,
-			$exampleResidents,
-			$exampleCatalogue
+			new ContactAddressValues(),
+			new RequestedPortal(),
+			new SiteReturnAddress(
+				portalResolver: $this->createMock(originalClassName: PortalResolverInterface::class),
+				request: $this->createMock(originalClassName: IRequest::class)
+			),
+			$loginConfig
 		);
 
 	}//end controller()
-
-	/**
-	 * The one-click demo sign-in: the parts every test below shares. The
-	 * example resident `zuiddrecht` is installed as `sanne.devries` on the
-	 * portal `zuiddrecht`, which offers the `nextcloud` mode.
-	 *
-	 * @param string $switch The app config `example_resident_demo_login`.
-	 * @param bool   $debug  The system `debug` flag.
-	 *
-	 * @return array{config: IConfig, record: ExampleResidentRecord, catalogue: ExampleResidentCatalogue, portals: PortalResolver}
-	 */
-	private function demoParts(string $switch, bool $debug = false): array {
-		$config = $this->createMock(originalClassName: IConfig::class);
-		$config->method('getSystemValueBool')->willReturn($debug);
-		$config->method('getAppValue')->willReturnCallback(
-			static fn (string $app, string $key, mixed $default = ''): string => ($key === 'example_resident_demo_login' ? $switch : (string)$default)
-		);
-		$record = $this->createMock(originalClassName: ExampleResidentRecord::class);
-		$record->method('read')->willReturnCallback(
-			static fn (string $id): array => [
-				'userId'      => ($id === 'zuiddrecht' ? 'sanne.devries' : ''),
-				'userCreated' => true,
-				'account'     => 'acc-1',
-				'signIn'      => ['mode' => 'nextcloud', 'label' => true],
-				'objects'     => [],
-			]
-		);
-		$catalogue = $this->createMock(originalClassName: ExampleResidentCatalogue::class);
-		$catalogue->method('find')->willReturnCallback(
-			static fn (string $id): ?array => ($id === 'zuiddrecht' ? ['id' => 'zuiddrecht', 'portal' => 'zuiddrecht'] : null)
-		);
-		$portals = $this->createMock(originalClassName: PortalResolver::class);
-		$portals->method('resolve')->willReturnCallback(
-			static fn (IRequest $request, string $portalSlug): ?array => (
-				in_array(needle: $portalSlug, haystack: ['zuiddrecht', 'other'], strict: true)
-					? ['slug' => $portalSlug, 'authentication' => ['modes' => ['public', 'digid', 'nextcloud']]]
-					: null
-			)
-		);
-
-		return ['config' => $config, 'record' => $record, 'catalogue' => $catalogue, 'portals' => $portals];
-	}//end demoParts()
-
-
-	/**
-	 * With the switch off the one-click sign-in is a throttled 404, even in
-	 * debug mode, and mints nothing.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/example-resident-demo-login/specs/example-resident/spec.md#requirement-a-demo-may-sign-the-example-resident-in-with-one-click
-	 */
-	public function testTheOneClickSignInIsClosedWithoutTheSwitch(): void {
-		$parts   = $this->demoParts(switch: 'no', debug: true);
-		$session = $this->createMock(originalClassName: PortalSessionService::class);
-		$session->expects($this->never())->method('issueSession');
-
-		$response = $this->controller(
-			session: $session,
-			config: $parts['config'],
-			portals: $parts['portals'],
-			exampleResidents: $parts['record'],
-			exampleCatalogue: $parts['catalogue']
-		)->exampleResident(id: 'zuiddrecht', portal: 'zuiddrecht');
-
-		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
-		$this->assertSame(expected: ['error' => 'not_found'], actual: $response->getData());
-		$this->assertTrue(condition: $response->isThrottled());
-	}//end testTheOneClickSignInIsClosedWithoutTheSwitch()
-
-
-	/**
-	 * With the switch on, an id no install record names and a portal that is
-	 * not the resident's own are both a 404 that mints nothing.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/example-resident-demo-login/specs/example-resident/spec.md#requirement-a-demo-may-sign-the-example-resident-in-with-one-click
-	 */
-	public function testTheOneClickSignInRefusesAnotherResidentOrPortal(): void {
-		$parts   = $this->demoParts(switch: 'yes');
-		$session = $this->createMock(originalClassName: PortalSessionService::class);
-		$session->expects($this->never())->method('issueSession');
-		$controller = $this->controller(
-			session: $session,
-			config: $parts['config'],
-			portals: $parts['portals'],
-			exampleResidents: $parts['record'],
-			exampleCatalogue: $parts['catalogue']
-		);
-
-		foreach ([['id' => 'someone', 'portal' => 'zuiddrecht'], ['id' => 'zuiddrecht', 'portal' => 'other'], ['id' => '', 'portal' => '']] as $call) {
-			$response = $controller->exampleResident(id: $call['id'], portal: $call['portal']);
-			$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus(), message: json_encode($call));
-			$this->assertTrue(condition: $response->isThrottled());
-		}
-	}//end testTheOneClickSignInRefusesAnotherResidentOrPortal()
-
-
-	/**
-	 * With the switch on, the resident's own portal mints a session for the
-	 * record's user id, at trust low, and hands the bearer back in the
-	 * fragment; the caller never names the subject.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/example-resident-demo-login/specs/example-resident/spec.md#requirement-a-demo-may-sign-the-example-resident-in-with-one-click
-	 */
-	public function testTheOneClickSignInMintsForTheExampleResidentOnly(): void {
-		$parts    = $this->demoParts(switch: 'yes');
-		$accounts = $this->createMock(originalClassName: PortalAccountService::class);
-		$accounts->method('findBySubjectRef')->willReturnCallback(
-			static fn (string $subjectRef): ?array => ($subjectRef === 'sanne.devries' ? ['status' => 'active', 'audience' => 'citizen', 'organisation' => 'zuiddrecht'] : null)
-		);
-		$session = $this->createMock(originalClassName: PortalSessionService::class);
-		$session->expects($this->once())->method('issueSession')
-			->with('sanne.devries', 'citizen', 'zuiddrecht', 'low', ['citizen:read'])
-			->willReturn(['token' => 'tok.en', 'expiresAt' => 1]);
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
-		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(static fn (string $url): string => 'https://demo.test' . $url);
-
-		$response = $this->controller(
-			session: $session,
-			config: $parts['config'],
-			accounts: $accounts,
-			urlGenerator: $urlGenerator,
-			portals: $parts['portals'],
-			exampleResidents: $parts['record'],
-			exampleCatalogue: $parts['catalogue']
-		)->exampleResident(id: 'zuiddrecht', portal: 'zuiddrecht');
-
-		$this->assertInstanceOf(expected: RedirectResponse::class, actual: $response);
-		$this->assertSame(expected: 'https://demo.test/apps/portaliq/site?portal=zuiddrecht#token=tok.en', actual: $response->getRedirectURL());
-	}//end testTheOneClickSignInMintsForTheExampleResidentOnly()
-
-
-	/**
-	 * A resident whose portal account is gone or inactive is refused the
-	 * same way, so the route tells nothing apart.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/example-resident-demo-login/specs/example-resident/spec.md#requirement-a-demo-may-sign-the-example-resident-in-with-one-click
-	 */
-	public function testTheOneClickSignInRefusesAnInactiveAccount(): void {
-		$parts    = $this->demoParts(switch: 'yes');
-		$accounts = $this->createMock(originalClassName: PortalAccountService::class);
-		$accounts->method('findBySubjectRef')->willReturn(['status' => 'blocked']);
-		$session = $this->createMock(originalClassName: PortalSessionService::class);
-		$session->expects($this->never())->method('issueSession');
-
-		$response = $this->controller(
-			session: $session,
-			config: $parts['config'],
-			accounts: $accounts,
-			portals: $parts['portals'],
-			exampleResidents: $parts['record'],
-			exampleCatalogue: $parts['catalogue']
-		)->exampleResident(id: 'zuiddrecht', portal: 'zuiddrecht');
-
-		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
-	}//end testTheOneClickSignInRefusesAnInactiveAccount()
 
 	/**
 	 * A visitor with no Nextcloud session is handed to Nextcloud's own login
@@ -1454,7 +1707,11 @@ class SessionControllerTest extends TestCase {
 		$session = $this->createMock(originalClassName: PortalSessionService::class);
 		$session->expects($this->once())
 			->method('issueSession')
-			->with('alice', 'client', 'org-1', 'low', ['client:read'])
+			// The session is bound to the portal the user signed in on
+			// (portal-scoping-and-auth Task 4).
+			// The way in is named, so a media group can ask OpenRegister as
+			// this account (documents-grouped-per-record task 3).
+			->with('alice', 'client', 'org-1', 'low', ['client:read'], '', 'nextcloud', '', [], 'demo')
 			->willReturn(['token' => 'tok en']);
 		$accounts = $this->createMock(originalClassName: PortalAccountService::class);
 		$accounts->method('findBySubjectRef')->willReturn(
@@ -1478,6 +1735,95 @@ class SessionControllerTest extends TestCase {
 		);
 
 	}//end testNextcloudSignInHandsTheTokenBackInTheFragment()
+
+	/**
+	 * An unknown portal is a 404 and an inactive account a 403; neither mints
+	 * a session.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-must-offer-only-the-sign-in-routes-it-declares
+	 */
+	public function testNextcloudSignInRefusesAnUnknownPortalAndAnInactiveAccount(): void {
+		$session = $this->createMock(originalClassName: PortalSessionService::class);
+		$session->expects($this->never())->method('issueSession');
+		$portals = $this->createMock(originalClassName: PortalResolver::class);
+		$portals->method('resolve')->willReturn(null);
+
+		$unknown = $this->controller(
+			session: $session,
+			userSession: $this->signedIn(uid: 'alice'),
+			portals: $portals
+		)->nextcloud(portal: 'nope');
+
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $unknown->getStatus());
+		$this->assertSame(expected: ['error' => 'portal_not_found'], actual: $unknown->getData());
+
+		$accounts = $this->createMock(originalClassName: PortalAccountService::class);
+		$accounts->method('findBySubjectRef')->willReturn(
+			['subjectRef' => 'alice', 'audience' => 'client', 'organisation' => 'org-1', 'status' => 'suspended']
+		);
+
+		$inactive = $this->controller(
+			session: $session,
+			accounts: $accounts,
+			userSession: $this->signedIn(uid: 'alice'),
+			portals: $this->portalOffering(mode: 'nextcloud')
+		)->nextcloud(portal: 'demo');
+
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $inactive->getStatus());
+		$this->assertSame(expected: ['error' => 'no_portal_account'], actual: $inactive->getData());
+
+	}//end testNextcloudSignInRefusesAnUnknownPortalAndAnInactiveAccount()
+
+	/**
+	 * Without a configured signing secret the sign-in is a 503; with one and
+	 * no return address it lands on the portal's own site page.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-must-offer-only-the-sign-in-routes-it-declares
+	 */
+	public function testNextcloudSignInWithoutASecretIs503AndWithoutReturnToLandsOnThePortal(): void {
+		$accounts = $this->createMock(originalClassName: PortalAccountService::class);
+		$accounts->method('findBySubjectRef')->willReturn(['subjectRef' => 'alice']);
+		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(static fn (string $url): string => 'https://nc.example' . $url);
+
+		$unconfigured = $this->createMock(originalClassName: PortalSessionService::class);
+		$unconfigured->method('issueSession')->willReturn(null);
+		$refused = $this->controller(
+			session: $unconfigured,
+			accounts: $accounts,
+			userSession: $this->signedIn(uid: 'alice'),
+			portals: $this->portalOffering(mode: 'nextcloud')
+		)->nextcloud(portal: 'demo');
+
+		$this->assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $refused->getStatus());
+		$this->assertSame(expected: ['error' => 'not_configured'], actual: $refused->getData());
+
+		$session = $this->createMock(originalClassName: PortalSessionService::class);
+		$session->expects($this->once())
+			->method('issueSession')
+			->with('alice', 'client', 'dev-org', 'low', ['client:read'])
+			->willReturn(['token' => 't']);
+		$response = $this->controller(
+			session: $session,
+			accounts: $accounts,
+			urlGenerator: $urlGenerator,
+			userSession: $this->signedIn(uid: 'alice'),
+			portals: $this->portalOffering(mode: 'nextcloud')
+		)->nextcloud(portal: 'demo');
+
+		$this->assertInstanceOf(expected: RedirectResponse::class, actual: $response);
+		$this->assertSame(expected: Http::STATUS_FOUND, actual: $response->getStatus());
+		$this->assertStringStartsWith('https://nc.example/apps/portaliq/site?portal=', $response->getRedirectURL());
+		$this->assertStringEndsWith('#token=t', $response->getRedirectURL());
+		// REQ-SEE-003: the bearer is in the fragment only; no query parameter holds it.
+		parse_str((string)parse_url($response->getRedirectURL(), PHP_URL_QUERY), $query);
+		$this->assertArrayNotHasKey('token', $query);
+
+	}//end testNextcloudSignInWithoutASecretIs503AndWithoutReturnToLandsOnThePortal()
 
 	/**
 	 * The Nextcloud sign-in route requires a Nextcloud session, not anonymity.

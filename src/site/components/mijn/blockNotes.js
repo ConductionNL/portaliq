@@ -1,0 +1,639 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+//
+// The portal's own note under a block an app contributes (`blockNotes`): an
+// offer, a contract, a phone number, in the portal's words, so the app's
+// page stays generic. Plain functions without Vue, so node tests them.
+//
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block
+
+import { formatTag } from '../../../shared/readingLanguage.js'
+
+/** An in-site path: one leading slash, no spaces. */
+const IN_SITE = /^\/(?!\/)\S*$/
+
+/** The ways a note's lines may draw besides plain lines. */
+const DISPLAYS = ['rows', 'terms', 'person']
+
+/** The name of a call to action of the page a note's button may open. */
+const ACTION = /^[A-Za-z][A-Za-z0-9_]{0,63}$/
+
+/** The placeholders a note fills without a record: the person, whom they act for and where they live. */
+const VIEWER_VALUES = ['viewer', 'mandates', 'address']
+
+/**
+ * The words of a note in the page language: `translations[locale]` (or its
+ * language, `en` for `en-GB`) wins per word over the note's own.
+ *
+ * @param {object} note The note.
+ * @param {string} locale The page language.
+ * @return {{title: string, text: string, label: string}} The words.
+ */
+function wordsIn(note, locale) {
+	const all =
+		note.translations && typeof note.translations === 'object'
+			? note.translations
+			: {}
+	const lang = String(locale || '')
+	const own = all[lang] || all[lang.split('-')[0]] || {}
+	const pick = (key) => String(own[key] || note[key] || '').trim()
+	return {
+		title: pick('title'),
+		text: pick('text'),
+		label: pick('label'),
+		figure: pick('figure'),
+		figureNote: pick('figureNote'),
+		emptyText: pick('emptyText'),
+	}
+}
+
+/**
+ * The portal's note under one block, in the page language:
+ * `{title, text, label, route}`, or null when the portal places none there.
+ * A note names its block by `collection`, and by `app` when it says which
+ * app contributes it; the first matching note wins. A link without a label
+ * or an in-site route is left out (label and route are then '').
+ *
+ * @param {Array<object>|null} notes The portal's `blockNotes`.
+ * @param {{app?: string, collection?: string, type?: string}} where The block's app, collection id and type.
+ * @param {string} locale The page language.
+ * @return {{title: string, text: string, label: string, route: string}|null} The note.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block
+ */
+export function blockNoteFor(notes, where, locale) {
+	const collection = String(where?.collection || '')
+	if (!Array.isArray(notes) || collection === '') {
+		return null
+	}
+	const app = String(where?.app || '')
+	const note = notes.find(
+		(candidate) =>
+			candidate
+			&& typeof candidate === 'object'
+			&& candidate.place !== 'aside'
+			&& candidate.place !== 'action'
+			&& candidate.collection === collection
+			&& (!candidate.type || candidate.type === where?.type)
+			&& (!candidate.app || candidate.app === app),
+	)
+	return noteIn(note, locale)
+}
+
+/**
+ * The portal's closing line for the card a collection's `detailAction` draws
+ * under a record (`place: action`), in the page language, or '' when the
+ * portal places none there. Board zuidwaard/PtInvoices: "Zuidwaard rekent
+ * geen kosten voor iDEAL." under the pay button.
+ *
+ * @param {Array<object>|null} notes The portal's `blockNotes`.
+ * @param {{app?: string, collection?: string}} where The block's app and collection id.
+ * @param {string} locale The page language.
+ * @return {string} The line.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-offer-a-row-action-as-a-card-under-a-records-card
+ */
+export function actionNoteFor(notes, where, locale) {
+	const collection = String(where?.collection || '')
+	if (!Array.isArray(notes) || collection === '') {
+		return ''
+	}
+	const app = String(where?.app || '')
+	const note = notes.find(
+		(candidate) =>
+			candidate
+			&& typeof candidate === 'object'
+			&& candidate.place === 'action'
+			&& candidate.collection === collection
+			&& (!candidate.app || candidate.app === app),
+	)
+	return note ? wordsIn(note, locale).text : ''
+}
+
+/**
+ * The portal's notes for the page's side column (`place: aside`), in the
+ * page language and in the portal's order: each whose block is on the page,
+ * named by its collection and, when the note says, its block `type`.
+ *
+ * @param {Array<object>|null} notes The portal's `blockNotes`.
+ * @param {{app?: string, blocks?: Array<{type: string, collection: string}>}} where The contributing app and the blocks on the page.
+ * @param {string} locale The page language.
+ * @return {Array<{title: string, text: string, lines?: Array<string>, label: string, route: string}>} The notes.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+ */
+export function asideNotesFor(notes, where, locale) {
+	if (!Array.isArray(notes)) {
+		return []
+	}
+	const app = String(where?.app || '')
+	const blocks = Array.isArray(where?.blocks) ? where.blocks : []
+	const onPage = (candidate) =>
+		blocks.some(
+			(block) =>
+				block?.collection === candidate.collection
+				&& (!candidate.type || block?.type === candidate.type),
+		)
+	return notes
+		.filter(
+			(candidate) =>
+				candidate
+				&& typeof candidate === 'object'
+				&& candidate.place === 'aside'
+				&& onPage(candidate)
+				&& (!candidate.app || candidate.app === app),
+		)
+		.map((note) => noteIn(note, locale))
+		.filter((note) => note !== null)
+}
+
+/**
+ * One note in the page language, or null without a text. A text of several
+ * lines also comes as `lines` (absent otherwise), one per non-empty line, so a note can read
+ * as a short list ("Uw rechten").
+ *
+ * @param {object|undefined} note The note.
+ * @param {string} locale The page language.
+ * @return {{title: string, text: string, lines?: Array<string>, label: string, route: string}|null} The note.
+ */
+function noteIn(note, locale) {
+	if (!note) {
+		return null
+	}
+	const words = wordsIn(note, locale)
+	if (words.text === '') {
+		return null
+	}
+	const route = String(note.route || '').trim()
+	const linked = words.label !== '' && IN_SITE.test(route)
+	// A button that opens a call to action of the page ("Vraag stellen")
+	// instead of a link, when the note names one and has no in-site route.
+	const action = !linked && words.label !== '' && ACTION.test(String(note.action || '')) ? String(note.action) : ''
+	const lines = words.text
+		.split('\n')
+		.map((line) => line.trim())
+		.filter((line) => line !== '')
+	const shaped = {
+		title: words.title,
+		text: words.text,
+		label: linked || action !== '' ? words.label : '',
+		route: linked ? route : '',
+	}
+	if (action !== '') {
+		shaped.action = action
+	}
+	// A note filled from the open record keeps what it needs to be filled:
+	// its figure, how its lines draw and the term it counts.
+	if (note.fromRecord === true) {
+		shaped.fromRecord = true
+		if (words.figure !== '') {
+			shaped.figure = words.figure
+		}
+		if (words.figureNote !== '') {
+			shaped.figureNote = words.figureNote
+		}
+		if (note.term && typeof note.term === 'object') {
+			shaped.term = note.term
+		}
+		// The figure as a line with a bar of the term (board kvk/PtStatus Termijn).
+		if (note.figureDisplay === 'bar') {
+			shaped.figureDisplay = 'bar'
+		}
+	}
+	// How the lines draw (`rows`, `terms`, `person`) holds with or without a record.
+	if (DISPLAYS.includes(note.display)) {
+		shaped.display = note.display
+	}
+	// A note on the set's tint among record cards (board kvk/PtStatus "Wat
+	// andere organisaties nu doen"); `plain`, the default, is left out.
+	if (note.tone === 'tint') {
+		shaped.tone = 'tint'
+	}
+	// Where the note stands among the side column's blocks: above them
+	// (`at: top`, board kvk/PtStatus "Termijn" over "Afspraak"); under them,
+	// where every note stood, is the default and is left out.
+	if (note.at === 'top') {
+		shaped.at = 'top'
+	}
+	// The sentence for a person a placeholder has nothing for ("no
+	// mandates"), and the placeholders whose values read in bold.
+	if (words.emptyText !== '') {
+		shaped.emptyText = words.emptyText
+	}
+	const emphasis = Array.isArray(note.emphasis)
+		? note.emphasis.filter((name) => VIEWER_VALUES.includes(name))
+		: []
+	if (emphasis.length > 0) {
+		shaped.emphasis = emphasis
+	}
+	return lines.length > 1 ? { ...shaped, lines } : shaped
+}
+
+const PLACEHOLDER = /\{([A-Za-z_][A-Za-z0-9_]*)\}/g
+const DAY = 24 * 60 * 60 * 1000
+
+/**
+ * The Intl locale of a page language: English or Dutch.
+ *
+ * @param {string} locale The page language.
+ * @return {string}
+ */
+function intlLocale(locale) {
+	return formatTag(locale)
+}
+
+/**
+ * A calendar day as a UTC midnight, or null: `2026-12-03` and
+ * `2026-12-03T09:00:00+01:00` are both 3 December.
+ *
+ * @param {unknown} value A date or date-time, as text or a Date.
+ * @return {number|null} The day's UTC midnight in milliseconds.
+ */
+function dayOf(value) {
+	if (value instanceof Date) {
+		return Date.UTC(value.getFullYear(), value.getMonth(), value.getDate())
+	}
+	const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value ?? ''))
+	if (!match) {
+		return null
+	}
+	return Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+}
+
+/**
+ * A record's term in days, counted from its first filled `from` field to
+ * its `until` field: `{termDay, termDays, termUntil}`, where `termDays` is the
+ * number of days from the start to `until` (six weeks read 42), day 1 is the
+ * day the term starts and the day is held between 1 and `termDays`. Empty
+ * when a date is missing, the term ends before it starts, or the record has
+ * ended.
+ *
+ * @param {object|null} record The open record.
+ * @param {{from?: string|Array<string>, until?: string, endedField?: string}} term The fields the term runs between, and the field that says the record has ended.
+ * @param {Date} today Today.
+ * @param {string} locale The page language, for the end date in words.
+ * @return {Record<string, string>} The values, or {}.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-note-in-the-side-column-may-be-filled-from-the-open-record
+ */
+export function termValues(record, term, today, locale) {
+	if (!record || !term || typeof term !== 'object') {
+		return {}
+	}
+	// A record that has ended (its `endedField` is filled) has no running term.
+	const ended = term.endedField ? record[String(term.endedField)] : undefined
+	if (ended === true || (typeof ended === 'string' && ended.trim() !== '' && ended !== 'false')) {
+		return {}
+	}
+	const from = (Array.isArray(term.from) ? term.from : [term.from])
+		.map((field) => dayOf(record[String(field || '')]))
+		.find((day) => day !== null)
+	const until = dayOf(record[String(term.until || '')])
+	const now = dayOf(today)
+	if (from === undefined || until === null || now === null || until < from) {
+		return {}
+	}
+	// A term of six weeks reads 42 days: the days from its start to its last day.
+	const days = Math.max(1, Math.round((until - from) / DAY))
+	const day = Math.min(days, Math.max(1, Math.round((now - from) / DAY) + 1))
+	const number = new Intl.NumberFormat(intlLocale(locale))
+	return {
+		termDay: number.format(day),
+		termDays: number.format(days),
+		termUntil: new Date(until).toLocaleDateString(intlLocale(locale), {
+			day: 'numeric',
+			month: 'long',
+			timeZone: 'UTC',
+		}),
+	}
+}
+
+/**
+ * How far a record's term has run, from 0 to 1: its day over its days, as
+ * {@link termValues} counts them; null without a running term.
+ *
+ * @param {object|null} record The open record.
+ * @param {object} term The term the note counts.
+ * @param {Date} today Today.
+ * @return {number|null} The fraction.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-note-figure-may-draw-as-a-line-with-a-bar-of-the-term
+ */
+export function termProgress(record, term, today) {
+	const values = termValues(record, term, today, 'en')
+	if (!values.termDay) {
+		return null
+	}
+	const day = Number(values.termDay.replace(/\D/g, ''))
+	const days = Number(values.termDays.replace(/\D/g, ''))
+	return days > 0 ? Math.min(1, Math.max(0, day / days)) : null
+}
+
+/**
+ * A line with every `{field}` filled from the values, as text; null when
+ * one of them is empty, so the line is left out.
+ *
+ * @param {string} line The line.
+ * @param {Record<string, unknown>} values The values by name.
+ * @param {string} locale The page language, for a date in words.
+ * @return {string|null} The filled line.
+ */
+function filledLine(line, values, locale) {
+	let empty = false
+	const filled = String(line || '').replace(PLACEHOLDER, (_, name) => {
+		const value = values[name]
+		if (value === undefined || value === null || typeof value === 'object' || String(value).trim() === '') {
+			empty = true
+			return ''
+		}
+		const text = String(value).trim()
+		if (/^\d{4}-\d{2}-\d{2}(T|$)/.test(text) && dayOf(text) !== null) {
+			return new Date(dayOf(text)).toLocaleDateString(intlLocale(locale), {
+				day: 'numeric',
+				month: 'long',
+				year: 'numeric',
+				timeZone: 'UTC',
+			})
+		}
+		return text
+	})
+	return empty ? null : filled.trim()
+}
+
+/**
+ * The person line of a `person` note (`{name} | {team}`), filled: the
+ * line under the name is left out when its value is empty, the whole line
+ * when the name is. A line without ` | ` fills as any line.
+ *
+ * @param {string} line The line.
+ * @param {Record<string, unknown>} values The values by name.
+ * @param {string} locale The page language.
+ * @return {string|null} The filled line.
+ */
+function filledPersonLine(line, values, locale) {
+	if (!line.includes(' | ')) {
+		return filledLine(line, values, locale)
+	}
+	const [head, ...rest] = line.split(' | ')
+	const name = filledLine(head.trim(), values, locale)
+	if (name === null || name === '') {
+		return null
+	}
+	const sub = filledLine(rest.join(' | ').trim(), values, locale)
+	return sub ? `${name} | ${sub}` : `${name} | `
+}
+
+/**
+ * The initials of a name, at most two letters: the first letter of its
+ * first and of its last word ("Sanne Verhoeven" reads "SV").
+ *
+ * @param {string} name The name.
+ * @return {string} The initials, upper case.
+ */
+export function initialsOf(name) {
+	const words = String(name || '').trim().split(/\s+/).filter((word) => /\p{L}/u.test(word))
+	if (words.length === 0) {
+		return ''
+	}
+	const first = words[0].match(/\p{L}/u)[0]
+	const last = words.length > 1 ? words[words.length - 1].match(/\p{L}/u)[0] : ''
+	return (first + last).toUpperCase()
+}
+
+/**
+ * A side-column note filled from the open record (`fromRecord`): each line,
+ * its figure and the figure's note with `{field}` replaced by the record's
+ * value, `{viewer}` by the signed-in person's name and, when the note counts
+ * a `term`, `{termDay}`, `{termDays}` and `{termUntil}`. A line whose value
+ * is empty is left out; a note with nothing left to show is null. A note
+ * that is not filled from the record comes back as it is. With `display:
+ * rows` each line is a row: the words before ` | ` as its head, the words
+ * after it under the head.
+ *
+ * @param {object} note The note in the page language.
+ * @param {object|null} record The open record.
+ * @param {{locale?: string, viewer?: string, mandates?: Array<string>, address?: string, bsn?: string, today?: Date}} [context] The page language, the person's name, the labels of the mandates they hold, their registered address on one line, their masked BSN and today.
+ * @return {object|null} The note to draw.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-note-in-the-side-column-may-be-filled-from-the-open-record
+ */
+export function noteForRecord(note, record, { locale = 'nl', viewer = '', mandates = [], address = '', bsn = '', today = new Date() } = {}) {
+	if (!note) {
+		return null
+	}
+	if (note.fromRecord !== true) {
+		return noteForViewer(note, viewerValues(viewer, mandates, locale, address, bsn), locale)
+	}
+	if (!record) {
+		return null
+	}
+	const values = {
+		viewer: String(viewer || '').trim(),
+		...record,
+		...termValues(record, note.term, today, locale),
+	}
+	const lines = String(note.text || '')
+		.split('\n')
+		.map((line) => (note.display === 'person' ? filledPersonLine(line.trim(), values, locale) : filledLine(line.trim(), values, locale)))
+		.filter((line) => line !== null && line !== '')
+	const figure = note.figure ? filledLine(note.figure, values, locale) : null
+	if (lines.length === 0 && !figure) {
+		return null
+	}
+	const out = {
+		title: note.title || '',
+		text: lines.join('\n'),
+		label: note.label || '',
+		route: note.route || '',
+	}
+	if (note.action) {
+		out.action = note.action
+	}
+	if (note.tone === 'tint') {
+		out.tone = 'tint'
+	}
+	// Where the note stands among the side column's cards (`at: top`).
+	if (note.at === 'top') {
+		out.at = 'top'
+	}
+	if (figure) {
+		out.figure = figure
+		const figureNote = note.figureNote ? filledLine(note.figureNote, values, locale) : null
+		if (figureNote) {
+			out.figureNote = figureNote
+		}
+	}
+	// A figure drawn as a line with a bar: how far the term has run, 0 to 1,
+	// only when the note counts a running term.
+	if (figure && note.figureDisplay === 'bar') {
+		out.figureDisplay = 'bar'
+		const progress = termProgress(record, note.term, today)
+		if (progress !== null) {
+			out.progress = progress
+		}
+	}
+	const shaped = withLineShape(out, note.display, lines)
+	// A person note whose person the record does not name draws nothing.
+	return note.display === 'person' && !shaped.person ? null : shaped
+}
+
+/**
+ * The values a note fills without a record: `viewer`, the signed-in
+ * person's name, and `mandates`, the labels of the mandates they hold as
+ * one list in the page language ("J. van Dam en Bakkerij Lindelaan B.V."),
+ * and `address`, their registered address on one line ('' while the
+ * registration answers nothing, so its line is left out), and `bsn`, their
+ * BSN as the server masks it ("****3021"; '' leaves its line out).
+ *
+ * @param {string} viewer The signed-in person's name.
+ * @param {Array<string>} mandates The labels of the mandates held.
+ * @param {string} locale The page language.
+ * @param {string} [address] The registered address on one line.
+ * @param {string} [bsn] The masked BSN.
+ * @return {{viewer: string, mandates: string, address: string, bsn: string}}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-name-whom-the-person-acts-for
+ */
+export function viewerValues(viewer, mandates, locale, address = '', bsn = '') {
+	const labels = (Array.isArray(mandates) ? mandates : [])
+		.map((label) => String(label || '').trim())
+		.filter((label, i, all) => label !== '' && all.indexOf(label) === i)
+	let list = labels.join(', ')
+	if (labels.length > 1 && typeof Intl.ListFormat === 'function') {
+		list = new Intl.ListFormat(intlLocale(locale), { type: 'conjunction' }).format(labels)
+	}
+	return {
+		viewer: String(viewer || '').trim(),
+		mandates: list,
+		address: String(address || '').trim(),
+		bsn: String(bsn || '').trim(),
+	}
+}
+
+/**
+ * Whether any of the portal's notes asks for a placeholder in its own words
+ * or a translation, so the page fetches that value only when a note shows it.
+ *
+ * @param {Array<object>|null} notes The portal's `blockNotes`.
+ * @param {string} name The placeholder, such as `address`.
+ * @return {boolean}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-name-whom-the-person-acts-for
+ */
+export function notesAsk(notes, name) {
+	if (!Array.isArray(notes)) {
+		return false
+	}
+	const wanted = `{${name}}`
+	return notes.some((note) => note && typeof note === 'object' && JSON.stringify(note).includes(wanted))
+}
+
+/**
+ * A note that is not filled from a record, with `{viewer}` replaced by the
+ * signed-in person's name, `{mandates}` by whom they act for, `{address}`
+ * by their registered address, `{bsn}` by their masked BSN, and its lines
+ * in their display: a note on the overview ("Uw gegevens") names the person
+ * without a case being open. A line whose placeholder is empty is left out;
+ * when no line is left the note reads its `emptyText`, or is not drawn
+ * without one. A note without a placeholder or a display comes back as it
+ * is. The values of the placeholders named in `emphasis` come as bold
+ * `parts` of a one-sentence text.
+ *
+ * @param {object} note The note in the page language.
+ * @param {{viewer: string, mandates: string, address: string, bsn: string}} values The person's name, whom they act for, their address and their masked BSN.
+ * @param {string} locale The page language.
+ * @return {object|null} The note to draw.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-name-whom-the-person-acts-for
+ */
+function noteForViewer(note, values, locale) {
+	const text = String(note.text || '')
+	const fills = /\{(viewer|mandates|address|bsn)\}/.test(text)
+	if (!DISPLAYS.includes(note.display) && !fills) {
+		return note
+	}
+	const kept = text
+		.split('\n')
+		.map((line) => line.trim())
+		.filter((line) => line !== '' && filledLine(line, values, locale) !== null)
+	const out = { ...note }
+	delete out.lines
+	delete out.emptyText
+	delete out.emphasis
+	if (kept.length === 0) {
+		const fallback = String(note.emptyText || '').trim()
+		if (fallback === '') {
+			return null
+		}
+		out.text = fallback
+		return out
+	}
+	const lines = kept.map((line) => filledLine(line, values, locale))
+	out.text = lines.join('\n')
+	const shaped = withLineShape(out, note.display, lines)
+	const emphasis = Array.isArray(note.emphasis) ? note.emphasis : []
+	if (emphasis.length > 0 && !shaped.rows && !shaped.terms && !shaped.lines) {
+		shaped.parts = partsOf(kept[0], values, emphasis)
+	}
+	return shaped
+}
+
+/**
+ * A line as parts of text, the values of the emphasised placeholders bold:
+ * "U handelt ook namens {mandates}." reads `[{text: 'U handelt ook namens '},
+ * {text: 'J. van Dam', strong: true}, {text: '.'}]`.
+ *
+ * @param {string} line The line with its placeholders.
+ * @param {Record<string, string>} values The values by name.
+ * @param {Array<string>} emphasis The placeholders whose values are bold.
+ * @return {Array<{text: string, strong?: boolean}>}
+ */
+function partsOf(line, values, emphasis) {
+	const parts = []
+	let at = 0
+	for (const match of line.matchAll(PLACEHOLDER)) {
+		if (match.index > at) {
+			parts.push({ text: line.slice(at, match.index) })
+		}
+		const value = String(values[match[1]] ?? '')
+		parts.push(emphasis.includes(match[1]) ? { text: value, strong: true } : { text: value })
+		at = match.index + match[0].length
+	}
+	if (at < line.length) {
+		parts.push({ text: line.slice(at) })
+	}
+	return parts
+}
+
+/**
+ * The note with its lines in their display. `rows`: the words before
+ * ` | ` as the head, the words after it under the head ("Esther van Dam",
+ * "verzoeker (u)"). `terms`: the words before ` | ` as a small term, the
+ * words after it as its value under it ("Naam", "Esther van Dam"); a line
+ * without ` | ` stands as a sentence after the terms. Otherwise several
+ * lines read as a list.
+ *
+ * @param {object} out The note so far.
+ * @param {string} display The note's display.
+ * @param {Array<string>} lines The filled lines.
+ * @return {object} The note.
+ */
+function withLineShape(out, display, lines) {
+	const split = (line) => {
+		const [head, ...rest] = line.split(' | ')
+		return { head: head.trim(), sub: rest.join(' | ').trim() }
+	}
+	if (display === 'rows') {
+		out.rows = lines.map(split)
+	} else if (display === 'person') {
+		// The first line with ` | ` is the person: a tile with their
+		// initials, the name and the line under it; the other lines are
+		// the note's sentence.
+		const line = lines.find((one) => one.includes(' | '))
+		if (line) {
+			const { head, sub } = split(line)
+			out.person = { name: head, sub, initials: initialsOf(head) }
+		}
+		out.text = lines.filter((one) => one !== line).join(' ')
+	} else if (display === 'terms') {
+		out.terms = lines.filter((line) => line.includes(' | ')).map(split)
+			.map(({ head, sub }) => ({ term: head, value: sub }))
+		const sentences = lines.filter((line) => !line.includes(' | '))
+		out.text = sentences.join('\n')
+	} else if (lines.length > 1) {
+		out.lines = lines
+	}
+	return out
+}

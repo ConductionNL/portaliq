@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Controller;
 
 use OCA\Portaliq\Controller\PortalPageController;
+use OCA\Portaliq\Service\Cms\AccessibilityFraming;
 use OCA\Portaliq\Service\PortalRuntimeConfigResolver;
 use OCA\Portaliq\Service\PortalResolver;
 use OCA\Portaliq\Service\PortalThemeResolver;
@@ -23,12 +24,16 @@ use PHPUnit\Framework\TestCase;
  * now answers with a redirect to the site keeping its query string
  * (site-reaches-portal-parity REQ-SRP-048).
  *
- * @spec openspec/changes/portal-controller-http-test-coverage/tasks.md#3.1
- * @spec openspec/changes/portal-controller-http-test-coverage/tasks.md#3.2
- * @spec openspec/changes/portal-controller-http-test-coverage/tasks.md#3.3
- * @spec openspec/changes/portal-white-label-runtime-config/tasks.md#3.2
+ * @spec openspec/changes/archive/2026-11-25-portal-controller-http-test-coverage/tasks.md#3.1
+ * @spec openspec/changes/archive/2026-11-25-portal-controller-http-test-coverage/tasks.md#3.2
+ * @spec openspec/changes/archive/2026-11-25-portal-controller-http-test-coverage/tasks.md#3.3
+ * @spec openspec/changes/archive/2026-11-24-portal-white-label-runtime-config/tasks.md#3.2
  */
 class PortalPageControllerTest extends TestCase {
+
+	/** @var AccessibilityFraming|null The framing rule a test sets, or a mock that says no. */
+	private ?AccessibilityFraming $framing = null;
+
 
 	/**
 	 * `/portal` answers 302 to the site with the same query string
@@ -163,6 +168,62 @@ class PortalPageControllerTest extends TestCase {
 	 * Asserted by NAME, because the three modes fail differently and only this
 	 * one means "we own the document".
 	 */
+	/**
+	 * The site is never framed, except by its own origin for a request the
+	 * accessibility measurement may make (site-accessibility-statement
+	 * REQ-SAS-001).
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-product-measures-its-own-pages-on-this-instance-req-sas-001
+	 */
+	public function testOnlyTheMeasurementMayFrameTheSiteAndOnlyFromItsOwnOrigin(): void {
+		$policy = $this->controller(orgSlug: '')->site()->getContentSecurityPolicy()->buildPolicy();
+		$this->assertStringContainsString("frame-ancestors 'none'", $policy);
+
+		$this->framing = $this->getMockBuilder(AccessibilityFraming::class)->disableOriginalConstructor()->onlyMethods(['allowsSelf'])->getMock();
+		$this->framing->method('allowsSelf')->willReturn(true);
+		$policy = $this->controller(orgSlug: '')->site()->getContentSecurityPolicy()->buildPolicy();
+		$this->assertStringContainsString("frame-ancestors 'self'", $policy);
+		$this->assertStringNotContainsString('frame-ancestors *', $policy);
+
+	}//end testOnlyTheMeasurementMayFrameTheSiteAndOnlyFromItsOwnOrigin()
+
+	/**
+	 * The notice a browser without JavaScript shows links to the plain version
+	 * of the same page: the route, the named portal, the search and the page
+	 * carried over, a slash left readable, and nothing it was not given
+	 * (site-honest-without-javascript REQ-SHJ-001).
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-every-site-page-says-so-when-javascript-is-off-req-shj-001
+	 */
+	public function testThePlainUrlCarriesTheRouteAndTheSearch(): void {
+		$search = $this->controller(orgSlug: '', route: '/zoeken', params: ['_search' => 'afval'])->site()->getParams();
+		$this->assertSame('/index.php/apps/portaliq/site/plain?route=/zoeken&_search=afval', $search['plainUrl']);
+
+		$all = $this->controller(orgSlug: '', route: '/zoeken', portalParam: 'demo', params: ['_search' => 'a&b c', '_page' => '2'])
+			->site()->getParams();
+		$this->assertSame('/index.php/apps/portaliq/site/plain?route=/zoeken&portal=demo&_search=a%26b%20c&_page=2', $all['plainUrl']);
+
+		$path = $this->controller(orgSlug: '', route: '/elders')->sitePath(path: 'afval/container')->getParams();
+		$this->assertSame('/index.php/apps/portaliq/site/plain?route=/afval/container', $path['plainUrl']);
+
+		$bare = $this->controller(orgSlug: '', params: ['_search' => ['x']])->site()->getParams();
+		$this->assertSame('/index.php/apps/portaliq/site/plain', $bare['plainUrl']);
+
+	}//end testThePlainUrlCarriesTheRouteAndTheSearch()
+
+
+	/**
+	 * The real framing rule with nobody allowed to measure.
+	 *
+	 * @return AccessibilityFraming
+	 */
+	private function noFraming(): AccessibilityFraming {
+		$framing = $this->getMockBuilder(AccessibilityFraming::class)->disableOriginalConstructor()->onlyMethods(['allowsSelf'])->getMock();
+		$framing->method('allowsSelf')->willReturn(false);
+
+		return $framing;
+	}//end noFraming()
+
 	public function testSiteRendersSiteTemplateAsBlank(): void {
 		$controller = $this->controller(orgSlug: '');
 		$response = $controller->site();
@@ -204,6 +265,23 @@ class PortalPageControllerTest extends TestCase {
 
 
 	/**
+	 * REQ-PTB-002: a themed portal's token overrides reach the template as
+	 * filtered CSS; an unthemed portal gets none, whatever it declares.
+	 *
+	 * @return void
+	 */
+	public function testSiteCarriesTheFilteredTokenOverridesOfAThemedPortalOnly(): void {
+		$tokens = ['--nldesign-header-link-color' => '#f36c21', '--evil-x' => 'red', '--nldesign-bad' => 'url(x)'];
+
+		$themed = $this->controller(orgSlug: '', portal: ['theme' => 'vng', 'tokens' => $tokens], themeStylesheet: 'themes/vng');
+		$this->assertSame(':root{--nldesign-header-link-color:#f36c21}', $themed->site()->getParams()['themeTokenCss']);
+
+		$unthemed = $this->controller(orgSlug: '', portal: ['theme' => 'vng', 'tokens' => $tokens], themeStylesheet: null);
+		$this->assertSame('', $unthemed->site()->getParams()['themeTokenCss']);
+	}//end testSiteCarriesTheFilteredTokenOverridesOfAThemedPortalOnly()
+
+
+	/**
 	 * site-links-the-theme-bridge: a themed portal gets the bridge, an
 	 * unthemed one does not, although the theme app ships it in both cases.
 	 * The bridge carries fallbacks; linked without a set it would restyle a
@@ -219,14 +297,14 @@ class PortalPageControllerTest extends TestCase {
 		);
 		// No logo file in this fixture, so no light logo or emblem either
 		// (site-chrome-follows-the-design).
-		$this->assertSame(['bridge' => 'public-bridge', 'fonts' => 'fonts', 'logoInverse' => '', 'emblem' => '', 'emblemGrey' => ''], $themed->site()->getParams()['themeAppSheets']);
+		$this->assertSame(['bridge' => 'public-bridge', 'fonts' => 'fonts', 'dark' => '', 'logoInverse' => '', 'emblem' => '', 'emblemGrey' => ''], $themed->site()->getParams()['themeAppSheets']);
 
 		$unthemed = $this->controller(
 			orgSlug: '',
 			portal: ['theme' => 'nosuchset'],
 			themeStylesheet: null
 		);
-		$this->assertSame(['bridge' => '', 'fonts' => '', 'logoInverse' => '', 'emblem' => '', 'emblemGrey' => ''], $unthemed->site()->getParams()['themeAppSheets']);
+		$this->assertSame(['bridge' => '', 'fonts' => '', 'dark' => '', 'logoInverse' => '', 'emblem' => '', 'emblemGrey' => ''], $unthemed->site()->getParams()['themeAppSheets']);
 	}//end testTheBridgeTravelsOnlyWithAResolvedSet()
 
 	/**
@@ -293,7 +371,7 @@ class PortalPageControllerTest extends TestCase {
 		$signin = $controller->site()->getParams()['portalConfig']['signin'];
 
 		$this->assertSame(
-			expected: ['devLogin' => true, 'silentSignIn' => 'digid', 'signinOrganisation' => 'school-org', 'audience' => 'client', 'waysIn' => [], 'exampleResident' => '', 'exampleResidentWayIn' => ''],
+			expected: ['devLogin' => true, 'silentSignIn' => 'digid', 'signinOrganisation' => 'school-org', 'audience' => 'client', 'waysIn' => [], 'exampleResident' => '', 'exampleResidents' => []],
 			actual: $signin
 		);
 
@@ -495,7 +573,8 @@ class PortalPageControllerTest extends TestCase {
 		?array $byOrganisation = null,
 		bool $byOrganisationThrows = false,
 		?PortalNoticeReader $notices = null,
-		string $acceptLanguage = ''
+		string $acceptLanguage = '',
+		array $params = []
 	): PortalPageController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
@@ -503,7 +582,7 @@ class PortalPageControllerTest extends TestCase {
 				'org' => $orgSlug,
 				'portal' => ($portalParam !== '' ? $portalParam : $default),
 				'route' => ($route !== '' ? $route : $default),
-				default => $default,
+				default => ($params[$key] ?? $default),
 			}
 		);
 		$request->method('getHeader')->willReturnCallback(
@@ -614,7 +693,8 @@ class PortalPageControllerTest extends TestCase {
 			$portalResolver,
 			$themeResolver,
 			new SiteHead($reader),
-			($notices ?? $this->createMock(PortalNoticeReader::class))
+			($notices ?? $this->createMock(PortalNoticeReader::class)),
+			($this->framing ?? $this->noFraming())
 		);
 	}//end controller()
 

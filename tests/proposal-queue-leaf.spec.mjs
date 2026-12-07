@@ -203,3 +203,75 @@ test("the leaf reaches other apps' pages and portaliq's own", () => {
 	)
 	assert.match(code(read('src/main.js')), /registerProposalQueueLeaf\(\)/)
 })
+
+// leaves-library-card: the queue reports to a host that draws its card
+// (`onHeader`) and to a "linked" card (`onSummary`).
+// @spec openspec/specs/leaves-library-card/spec.md#requirement-the-proposal-queue-reports-to-the-library-card-and-the-linked-card
+
+test('the queue reports its count and empty state to a carding host', async () => {
+	const { leafHeader } = await import('../src/integrations/leafReport.js')
+	assert.deepEqual(leafHeader({ loading: false, error: '', count: 0, emptyLabel: 'None' }), { actions: [], note: '', count: 0, empty: { name: 'None' } })
+	assert.equal(leafHeader({ loading: true, error: '', count: 0, emptyLabel: 'None' }).count, undefined)
+	assert.equal(leafHeader({ loading: false, error: 'error', count: 0, emptyLabel: 'None' }).empty, undefined)
+})
+
+test('the queue reports a summary to a linked card, and nothing before it has read', async () => {
+	const { leafSummary } = await import('../src/integrations/leafReport.js')
+	const rows = [{ label: 'From the portal' }]
+	assert.deepEqual(leafSummary({ loading: false, error: '', count: 1, noun: 'change proposals', rows }), { count: 1, noun: 'change proposals', rows, actions: [] })
+	assert.equal(leafSummary({ loading: true, error: '', count: 0, noun: 'change proposals' }), null)
+})
+
+test('the leaf asks for the library card and forwards the report callbacks', () => {
+	assert.match(read('src/integrations/registerProposalQueueLeaf.js'), /chrome: 'card'/)
+	// The mounting half, loaded on the first mount, forwards the callbacks.
+	const leaf = read('src/integrations/mountProposalQueue.js')
+	assert.match(leaf, /onHeader: typeof context\.onHeader === 'function'/)
+	assert.match(leaf, /onSummary:\s*typeof context\.onSummary === 'function'/)
+	const widget = read('src/integrations/ProposalQueueWidget.vue')
+	assert.match(widget, /mixins: \[leafReportMixin\]/)
+	assert.match(widget, /<div v-if="!summarised" class="portaliq-proposal-queue">/)
+})
+
+// The `leaves` bundle reaches every page of every app that consumes
+// OpenRegister, so it carries the registration only: Vue and the review widget
+// load in their own chunk on the first mount.
+// @spec openspec/specs/change-proposal-queue/spec.md
+
+test('the leaves bundle registers the leaf without Vue or the widget', () => {
+	const code = (text) =>
+		text
+			.split('\n')
+			.filter(
+				(line) =>
+					!line.trim().startsWith('//') && !line.trim().startsWith('*'),
+			)
+			.join('\n')
+	const register = code(read('src/integrations/registerProposalQueueLeaf.js'))
+	const leaves = code(read('src/leaves.js'))
+	const mounting = code(read('src/integrations/mountProposalQueue.js'))
+
+	assert.doesNotMatch(register, /^import .* from 'vue'/m)
+	assert.doesNotMatch(register, /^import .*ProposalQueueWidget/m)
+	assert.match(register, /import\(\s*(\/\*[^*]*\*\/\s*)?'\.\/mountProposalQueue\.js'\s*\)/)
+	assert.match(mounting, /^import \{ createApp \} from 'vue'/m)
+	assert.match(mounting, /^import ProposalQueueWidget from '\.\/ProposalQueueWidget\.vue'/m)
+
+	// The chunk loads from where the server serves portaliq, set before the
+	// leaf can be mounted.
+	const publicPath = leaves.indexOf('__webpack_public_path__ = generateFilePath(')
+	assert.ok(publicPath > -1)
+	assert.ok(publicPath < leaves.indexOf('registerProposalQueueLeaf()'))
+})
+
+test('a mount whose chunk cannot load leaves the host page running', async () => {
+	const leaf = await import('../src/integrations/registerProposalQueueLeaf.js')
+	const el = {}
+
+	// Node cannot load the .vue chunk: the mount settles quietly instead.
+	await assert.doesNotReject(async () => leaf.mount(el, { objectId: 'zaak-1' }))
+	assert.doesNotThrow(() => leaf.unmount(el))
+	// A second attempt tries again rather than remembering the failure.
+	await assert.doesNotReject(async () => leaf.mount(el, { objectId: 'zaak-1' }))
+	assert.equal(leaf.mount(null), undefined)
+})

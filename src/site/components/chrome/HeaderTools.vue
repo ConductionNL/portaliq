@@ -27,7 +27,22 @@
 				class="utrecht-textbox pq-header-tools__input"
 				:placeholder="hint"
 				:aria-label="searchBox.label || hint"
-				data-testid="site-header-search-input" />
+				:role="searchBox.suggest ? 'combobox' : null"
+				:aria-autocomplete="searchBox.suggest ? 'list' : null"
+				:aria-expanded="
+					searchBox.suggest ? String(suggestState.expanded) : null
+				"
+				:aria-controls="searchBox.suggest ? suggestListId : null"
+				:aria-activedescendant="suggestState.activeId || null"
+				data-testid="site-header-search-input"
+				@keydown="onSuggestKey" />
+			<SearchSuggestions
+				v-if="searchBox.suggest"
+				ref="suggestions"
+				:query="term"
+				:listId="suggestListId"
+				@state="suggestState = $event"
+				@choose="openSuggestion" />
 			<button type="submit" class="pq-header-tools__submit">
 				<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
 					<path
@@ -46,16 +61,34 @@
 				v-if="accountLink"
 				class="pq-header-tools__chip"
 				:href="accountLink.href"
+				:aria-label="pillLabel || null"
 				data-testid="site-own-area"
 				@click.prevent="$emit('navigate', accountLink.route)">
-				<span class="pq-header-tools__initials" aria-hidden="true">{{
-					person ? person.initials : ''
-				}}</span>
+				<span
+					v-if="person"
+					class="pq-header-tools__initials"
+					aria-hidden="true"
+					>{{ person.initials }}</span
+				>
+				<svg
+					v-else
+					class="pq-header-tools__initials"
+					viewBox="0 0 24 24"
+					aria-hidden="true"
+					focusable="false"
+					data-testid="site-auth-person-icon">
+					<path
+						:d="PERSON"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2.4"
+						stroke-linecap="round" />
+				</svg>
 				<span class="pq-header-tools__who">
 					<span
 						class="pq-header-tools__name"
 						data-testid="site-auth-subject"
-						>{{ person ? person.name : accountLink.label }}</span
+						>{{ person ? person.name : signedInLabel }}</span
 					>
 					<span
 						v-if="person && person.subline"
@@ -112,6 +145,8 @@
 </template>
 
 <script>
+import SearchSuggestions from '../SearchSuggestions.vue'
+import { suggestionRoute } from '../../lib/searchSuggestions.js'
 import { personOf } from './person.js'
 
 // The button links' classes need their stylesheet, or the browser draws its own blue link.
@@ -121,10 +156,12 @@ import '@utrecht/button-link-css/dist/index.css'
  * The search box, the way to the own area and the phone menu button of a
  * designed header. Every string is a prop, so it mounts at a public origin.
  *
- * @spec openspec/changes/site-chrome-follows-the-design/specs/site-chrome/spec.md#requirement-the-header-must-carry-the-search-box-and-one-way-to-the-own-area
+ * @spec openspec/specs/site-chrome/spec.md#requirement-the-header-must-carry-the-search-box-and-one-way-to-the-own-area
  */
 export default {
 	name: 'HeaderTools',
+
+	components: { SearchSuggestions },
 
 	props: {
 		/** `{enabled, placeholder}` from headerSearchOf(). */
@@ -140,6 +177,10 @@ export default {
 		session: { type: Object, default: null },
 		/** `{route, href, label}` of the own area while signed in. */
 		accountLink: { type: Object, default: null },
+		/** The pill's accessible name, "Ingelogd als {name}, naar {own area}". */
+		pillLabel: { type: String, default: '' },
+		/** The pill's text without a name. */
+		signedInLabel: { type: String, default: 'Ingelogd' },
 		signOutLabel: { type: String, default: 'Uitloggen' },
 		/** Whether there is a navigation bar to open on a phone. */
 		hasMenu: { type: Boolean, default: false },
@@ -152,7 +193,9 @@ export default {
 	data() {
 		return {
 			term: '',
-			// Outlined, as the Zuiddrecht Kop and MobielHome boards draw them: a
+			suggestListId: 'pq-header-suggest',
+			suggestState: { expanded: false, activeId: '' },
+			// Outlined, as the Zuiddrecht Kop and MobileHome boards draw them: a
 			// magnifier, a person and three bars, stroked in the text colour.
 			SEARCH: 'M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0M20 20l-4-4',
 			PERSON: 'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6',
@@ -173,6 +216,35 @@ export default {
 		 */
 		person() {
 			return personOf(this.session)
+		},
+	},
+
+	methods: {
+		/**
+		 * The search input's keys go to the suggestion list first.
+		 *
+		 * @param {KeyboardEvent} event The key event.
+		 * @return {void}
+		 *
+		 * @spec openspec/changes/archive/2026-11-24-search-suggestions-while-typing/specs/portal-federated-search/spec.md#requirement-the-suggestion-list-works-by-keyboard-and-screen-reader-req-sst-002
+		 */
+		onSuggestKey(event) {
+			const list = this.$refs.suggestions
+			if (list && list.onKey(event)) {
+				event.preventDefault()
+			}
+		},
+
+		/**
+		 * A suggestion opens its publication.
+		 *
+		 * @param {{id: string, kind: string}} item The suggestion.
+		 * @return {void}
+		 *
+		 * @spec openspec/changes/archive/2026-11-24-search-suggestions-while-typing/specs/portal-federated-search/spec.md#requirement-the-search-box-suggests-publications-while-you-type-req-sst-001
+		 */
+		openSuggestion(item) {
+			this.$emit('navigate', suggestionRoute(item))
 		},
 	},
 }

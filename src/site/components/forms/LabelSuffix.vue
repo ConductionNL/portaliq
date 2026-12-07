@@ -4,7 +4,9 @@
   -->
 
 <template>
-	<span class="pq-label-suffix" data-testid="label-suffix"> {{ text }}</span>
+	<!-- The space is part of the interpolation: Vue drops a leading
+		whitespace-only text node inside an element. -->
+	<span class="pq-label-suffix" data-testid="label-suffix">{{ ` ${text}` }}</span>
 </template>
 
 <script>
@@ -14,7 +16,7 @@
  * or `<legend>`, so a screen reader reads it with the field's name. Required
  * fields carry no mark at all.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-site-form-must-mark-the-fields-that-are-not-required-req-smf-001
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-site-form-must-mark-the-fields-that-are-not-required-req-smf-001
  */
 export default {
 	name: 'LabelSuffix',
@@ -28,7 +30,7 @@ export default {
 
 <style scoped>
 .pq-label-suffix {
-	color: var(--utrecht-form-label-color, var(--utrecht-document-color, inherit));
+	color: var(--nldesign-color-text-muted, var(--utrecht-form-label-color, inherit));
 	font-weight: var(--utrecht-typography-weight-scale-normal, normal);
 }
 </style>

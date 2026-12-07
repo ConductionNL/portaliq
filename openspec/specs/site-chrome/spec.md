@@ -79,6 +79,36 @@ other footer MUST keep its order.
 - WHEN it renders
 - THEN the menus come first and the brand column last, as before
 
+### Requirement: A portal may stand its footer on a light ground with only its menu columns
+
+A portal's `footer.ground` MAY be `light` (default `brand`) and its `footer.brandColumn` MAY be `false` (default shown). On a light ground the footer's link band MUST stand on a light tint of the set's primary colour under a rule in that colour, with headings in the text colour and links as underlined links without list bullets, and the bottom band MUST take the primary colour; the motif is not drawn over it. With `brandColumn: false` the link band MUST hold only the menu (and contact) columns, without the logo, name and footer text. Both are the same in every language of the site. The content API MUST serve `ground` only when it is `light` and `brandColumn` only when it is `false`, so a footer that sets neither keeps its shape. Board rijkshuisstijl/PtFooter (design-system #1320) draws this footer.
+
+#### Scenario: The ministry portal's footer
+- GIVEN MijnOverheid (voorbeeld) sets `footer.ground: light` and `footer.brandColumn: false`
+- WHEN a visitor opens any page, in Dutch or in English
+- THEN the footer shows its four menu columns on a light ground under a rule in the primary colour, without bullets and without a brand column, and the statement on a band in the primary colour
+- @e2e exclude pinned by `tests/footer-look.spec.mjs` "a light footer without its brand column keeps its look in every language"
+
+#### Scenario: Any other footer
+- GIVEN a portal that sets neither key
+- THEN its footer keeps the brand ground and the brand column, and the content API serves the footer without `ground` and `brandColumn`
+- @e2e exclude pinned by `tests/footer-look.spec.mjs` "a footer that sets neither keeps the brand ground and the brand column" and `PortalShellTest::testAFooterServesItsLightGroundAndAHiddenBrandColumn`
+
+### Requirement: A portal may hang its logo on a band in the primary colour
+
+A portal's `headerVariant` MAY be `emblem`. Its masthead MUST then hang the portal's logo from the top of the page on a band in the set's primary colour: 54px wide and 100px tall in the middle of the masthead for a visitor, linking home, with the portal's name for screen readers; 76px tall at the start beside the portal's name for a signed-in resident, linking to the own area. At the end it MUST offer each language the page is not in as a link, and for a signed-in resident their initials, their name and a sign-out. The menu bar MUST show only for a signed-in resident, in the primary colour with the current item on the link colour. The `brandHeader` block's `utilityLabel` (text or per language) MAY name a bold first word of the utility line; on this shape the utility line reads as a note above the masthead, without the tools. Board rijkshuisstijl/PtHeader (design-system #1320).
+
+#### Scenario: A visitor on the ministry portal
+- GIVEN MijnOverheid (voorbeeld) with `headerVariant: emblem`, its crown as `logoAsset` and the note "Voorbeeld"
+- WHEN a visitor opens a Dutch page
+- THEN the crown hangs in the middle on the primary band, "English" stands at the end, the note "Voorbeeld ..." stands above, and no menu bar is drawn
+- @e2e exclude pinned by `tests/header-emblem.spec.mjs` "a visitor sees the emblem in the middle, the other language, the note, and no menu bar"
+
+#### Scenario: Esther van Dam signed in
+- WHEN the example resident signs in and opens her overview
+- THEN the crown stands at the start beside "MijnOverheid (voorbeeld)", "ED Esther van Dam" and "Uitloggen" at the end, and the menu bar in the primary colour
+- @e2e exclude pinned by `tests/header-emblem.spec.mjs` "a signed-in resident sees the emblem beside the name, their initials, the sign-out and the menu bar"
+
 ### Requirement: The sign-in page must offer each way in as a card for its role
 
 A portal that writes `authentication.modeLabels` or `authentication.signInPage` MUST get a
@@ -104,3 +134,200 @@ the plain list of buttons.
 - GIVEN cards for `public` and for a mode with no text
 - WHEN `/api/content/site` is read
 - THEN neither card is served
+
+### Requirement: The sign-in page may speak each language of the site
+
+A portal MAY write `authentication.translations`, by language code (`en`, `en-GB`), each holding
+`modeLabels` and `signInPage` in their own shape. The content API MUST serve each language as the
+site's own text with that language's parts written over it, projected like the site's own text: a
+part the translation leaves out keeps the site's own, a staff line without a link keeps the site's
+link, and a key that is not a language code is dropped. A page in that language (or in its base
+language for a regional tag) MUST show those cards and that page text; any other language keeps the
+site's own.
+
+#### Scenario: An English page
+@e2e exclude Node tests/sign-in-page-languages.spec.mjs; live screenshot under the lane folder
+- GIVEN MijnOverheid (voorbeeld) with an `en` translation of its DigiD card and page text
+- WHEN a visitor opens `/mijn` signed out with the page in English
+- THEN the page reads "Log in to MijnOverheid (example)" and the button "Log in with DigiD"
+
+#### Scenario: A part left out
+@e2e exclude PHPUnit tests/Unit/Service/Cms/PortalSignInTextTest.php
+- GIVEN a translation with only a card title and a staff-line label
+- WHEN `/api/content/site` is read
+- THEN that language keeps the site's own intro, card button and staff link
+
+### Requirement: The footer may speak each language of the site
+
+A portal MAY write `footer.translations`, by language code, each holding the footer's parts
+(`description`, `colophon`, `cta`, `contact`, link lists) in their own shape. The content API MUST
+serve each language as the site's own footer with that language's parts written over it, projected
+like the site's own: a part the translation leaves out keeps the site's own, a button without an
+address keeps the site's address, and a key that is not a language code is dropped. A page in that
+language (or its base language) MUST show that footer; any other language keeps the site's own.
+
+#### Scenario: An English page
+@e2e exclude Node tests/footer-languages.spec.mjs; live screenshot under the lane folder
+- GIVEN MijnOverheid (voorbeeld) with an `en` footer description and colophon
+- WHEN a visitor opens the site with the page in English
+- THEN the footer reads "MijnOverheid (example): mail, cases and details from the government in one place."
+
+#### Scenario: A button label translated
+@e2e exclude PHPUnit tests/Unit/Service/Cms/PortalShellTest.php
+- GIVEN a footer button `Contact` to `/contact` and an `en` button label only
+- WHEN `/api/content/site` is read
+- THEN the English footer's button reads "Contact us" and leads to `/contact`
+
+### Requirement: A portal may word the site's own strings
+
+A portal MAY write `texts`, by language code and then by a string's English source text, giving
+that string its own words on this portal, for example the Dutch of a portal that addresses its
+visitors with "je" where the site says "u". The content API MUST serve only text: a key that is not
+a language code, a string or value that is not non-empty text, or one longer than 1000 characters, is
+dropped, and at most 200 strings per language are served. The site's translator MUST show the
+portal's words for the page language (the full code, else its base language), filling the same
+`{placeholders}`, and the site's own words for every other string.
+
+#### Scenario: A je-portal asks for an e-mail address
+@e2e exclude Node tests/portal-texts.spec.mjs; PHPUnit tests/Unit/Service/Cms/PortalTextsTest.php
+- GIVEN Mijn Zuidwaard, which says "je", with its own Dutch for the add-an-e-mail prompt
+- WHEN Wilma signs in without an e-mail address on her account
+- THEN the prompt reads "Voeg een e-mailadres toe. Dan laten we je weten als er iets verandert."
+- AND on Zuiddrecht, which writes no `texts`, it still reads "Dan laten we u weten als er iets verandert." (board MyOverview)
+
+#### Scenario: Only text is served
+@e2e exclude PHPUnit tests/Unit/Service/Cms/PortalTextsTest.php
+- GIVEN `texts` with a key `dutch`, a number as a value and an empty value
+- WHEN `/api/content/site` is read
+- THEN none of them is served
+
+### Requirement: Browser translation leaves names and personal data alone (REQ-PDU-001)
+
+The site SHALL mark with `translate="no"` the resident's name, the represented party's name, addresses, e-mail addresses, phone numbers, licence plates and reference numbers wherever it shows them, and SHALL NOT mark the labels and sentences around them. A contribution field marked `personal: true`, or typed as e-mail, telephone or URI, SHALL be marked the same way.
+
+#### Scenario: The greeting
+- **WHEN** Sanne Visser opens Mijn Zuiddrecht
+- **THEN** "Sanne Visser" sits in an element with `translate="no"` and the greeting word does not
+
+#### Scenario: Her address on Mijn gegevens
+- **WHEN** she opens Mijn gegevens
+- **THEN** "Lindelaan 12" is marked `translate="no"` and the label "Uw adres" is not
+
+#### Scenario: A personal field of a contribution
+- **WHEN** a contribution marks the field `kenteken` as `personal: true`
+- **THEN** the case page shows its value marked `translate="no"`
+
+### Requirement: The not-found page offers a way on (REQ-SCN-004)
+
+A route that does not exist or is not published SHALL render "Pagina niet gevonden" with "Foutcode 404", the site search box when the portal has search, and links to the homepage, to the resident area when the portal has one, and to the portal's contact route when that route exists. It SHALL ask the visitor to report a broken link through Contact. The answer SHALL stay identical for an unpublished page and a route that never existed.
+
+#### Scenario: A mistyped address
+- **WHEN** a visitor opens `/parkeren-vergunning`, which does not exist
+- **THEN** the page shows the search box and links to De homepage, Mijn Zuiddrecht and Contact
+
+#### Scenario: A portal without a contact page
+- **WHEN** the portal has no `/contact` route
+- **THEN** the not-found page shows no Contact link and no report sentence
+
+#### Scenario: Draft and missing look the same
+- **WHEN** a visitor opens an unpublished page and a route that never existed
+- **THEN** both answers are identical
+
+### Requirement: A portal's own words reach what an app writes on its pages (REQ-PTX-002)
+
+The site MUST also apply the portal's `texts` for the page language (the full code, else its base
+language) to the words an app writes on the blocks of its contributed pages: a block's `label`,
+`groupHeading` and `groupLead`, keyed by the text exactly as the app sent it in that language. Text
+the portal does not name, and every block of a portal without `texts`, MUST keep the app's words.
+The contribution itself MUST NOT be changed.
+
+#### Scenario: A je-portal shows the case app's overview
+@e2e exclude Node tests/portal-texts.spec.mjs; checked live in the PR
+- GIVEN Mijn KVK, which says "je", with `texts.nl` giving "Wat u nog moet doen" as "Wat je nog moet doen" and "Lopende zaken van uw bedrijf" as "Lopende zaken van je bedrijf"
+- AND the case app's overview page whose blocks are labelled "Wat u nog moet doen" and "Lopende zaken van uw bedrijf"
+- WHEN Fenna reads her overview in Dutch
+- THEN the headings read "Wat je nog moet doen" and "Lopende zaken van je bedrijf"
+- AND in English, where the portal names no such text, the app's own words stay
+
+### Requirement: a language a site module does not carry reads English (REQ-SFG-001)
+
+A site module that carries its own words for some languages MUST show the page's language when
+it carries it, and English otherwise. It MUST NOT show Dutch on a page that is not Dutch. Dates
+and numbers the module formats MUST follow the same language as its words.
+
+#### Scenario: a French page and a module with nl and en only
+
+- GIVEN a portal that offers nl, en and fr
+- AND a module that carries Dutch and English words
+- WHEN a visitor reads a page in French
+- THEN the module shows its English words and an English date, not Dutch ones
+
+#### Scenario: the form layer and the skip link on a French page
+
+- GIVEN a portal that offers fr
+- WHEN a visitor opens a form page or any page with `?lang=fr`
+- THEN the form layer's own words (step line, required-fields line) read English, not Dutch
+- AND the skip link reads in the page's language, English for a language it does not carry
+
+### Requirement: the site's own words may read French and German (REQ-SFG-002)
+
+The site's shared catalogue MUST carry French and German for every key it carries in Dutch.
+A Dutch or English page MUST NOT download them.
+
+#### Scenario: a German page
+
+- GIVEN a portal that offers de
+- WHEN a visitor opens a page with `?lang=de`
+- THEN the site's own words read German
+- AND a visitor of the Dutch page downloads no German catalogue
+
+### Requirement: the signed-out chrome speaks French and German (REQ-SFG-003)
+
+The brand header, footer, hero search, sign-in card, link lists and language switch MUST read
+French on a French page and German on a German page.
+
+#### Scenario: the start page of a site in French
+
+- GIVEN a portal that offers fr
+- WHEN a visitor opens `/` with `?lang=fr`
+- THEN the search, the sign-in card (its "or" between the ways in included) and the footer headings read French
+
+### Requirement: Mijn Lindenmark offers French and German (REQ-SFG-004)
+
+The example site `mijn-lindenmark` MUST declare nl, en, fr and de, so the language switch shows
+NL, EN, FR and DE as board frankendesk/PtHeader draws it, and MUST carry `/`, its footer menus
+and its footer's information pages in French and German.
+
+A portal MAY set `languageSwitch` to `codes`: the header's switch then shows each language's
+code (NL, EN, FR, DE) and keeps the language's own name in the link's accessible name; the
+footer keeps the names. Empty or unknown means `names`, the switch as it was. Mijn Lindenmark
+sets `codes`.
+
+#### Scenario: a visitor switches to German
+
+- GIVEN the site is installed
+- WHEN a visitor chooses DE in the header
+- THEN the start page reads German
+
+#### Scenario: the header switch by code
+
+- GIVEN a portal with `languageSwitch: codes` and locales nl, en, fr and de
+- WHEN a visitor opens `/` at desktop width
+- THEN the header's switch reads NL EN FR DE, each link named in full for a screen reader
+- AND the footer lists Nederlands, English, Français and Deutsch
+
+### Requirement: The footer's brand column and text may take the set's measures
+The footer MUST read `--nldesign-website-footer-name-size` for the portal name under its logo (0 keeps it for screen readers only) `--nldesign-website-footer-legal-gutter` for the bottom band's room and `--nldesign-website-footer-cta-min-height`, `-cta-padding-block` and `-cta-font-weight` for the brand column's button, each falling back to today's value. The description, contact lines, links and bottom line MUST take the `--nldesign-website-footer-*` font tokens only when the set sets `--nldesign-website-footer-text: on`.
+
+#### Scenario: The kvk set
+- GIVEN the kvk token set with name size 0, text on, description weight 300, contact 15px 300, links 15px, legal weight 300 and legal gutter 48px
+- WHEN a visitor opens Mijn KVK
+- THEN the footer shows no "Mijn KVK" under the logo
+- AND the line "Vraag over je inschrijving ..." starts in the row of "Telefoon: 088 000 0000 (voorbeeldnummer)"
+- AND the bottom line starts at x 138 on a 1440px screen
+- AND "Contact en openingstijden" is 48px high in weight 500
+
+#### Scenario: A set without the tokens
+- GIVEN the zuiddrecht set
+- WHEN a resident opens the portal
+- THEN the footer renders as before

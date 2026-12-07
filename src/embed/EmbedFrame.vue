@@ -61,6 +61,9 @@
 				:fieldErrors="fieldErrors"
 				:busy="busy"
 				:t="t"
+				:draftConnection="draftConnection"
+				:route="payload.route || ''"
+				:locale="locale"
 				@submit="send" />
 		</template>
 	</div>
@@ -68,8 +71,60 @@
 
 <script>
 import EmbedForm from './EmbedForm.vue'
-import { submissionErrors, submitAnswers } from './frame.js'
+import { draftConnectionOf, submissionErrors, submitAnswers } from './frame.js'
 import { refusalKey } from './strings.js'
+
+/**
+ * Send the answers: through the frame's own submitter when it has one, else
+ * to its submit route with the honeypot.
+ *
+ * @param {object} frame The frame.
+ * @param {{answers: object, honeypot: string}} sending The answers and the honeypot's value.
+ * @return {Promise<object>} The server's answer.
+ */
+function sendAnswers(frame, sending) {
+	if (frame.submitter) {
+		return frame.submitter(sending.answers)
+	}
+	return submitAnswers({
+		submitUrl: frame.submitUrl,
+		route: frame.payload?.route,
+		answers: sending.answers,
+		honeypot: sending.honeypot,
+	})
+}
+
+/**
+ * Show a refused submission: the server's message per field and all of
+ * them, else one sentence that it was not sent.
+ *
+ * @param {object} frame The frame.
+ * @param {object|null} result The server's answer.
+ * @return {void}
+ */
+function showRefusal(frame, result) {
+	const errors = submissionErrors(result)
+	frame.fieldErrors = errors.fields
+	frame.messages =
+		errors.messages.length > 0
+			? errors.messages
+			: [notSentMessage(result, frame.t)]
+}
+
+/**
+ * What a refusal without the server's own words says. 503: the destination
+ * could not be reached; nothing was stored and the answers stay in the form
+ * (decision 179), so the visitor is asked to try again later.
+ *
+ * @param {object|null} result The server's answer.
+ * @param {(key: string) => string} t The frame's translator.
+ * @return {string} The message.
+ */
+function notSentMessage(result, t) {
+	return result?.error === 'try_again_later'
+		? t('Your application could not be sent. Please try again later.')
+		: t('Your application could not be sent.')
+}
 
 export default {
 	name: 'EmbedFrame',
@@ -93,6 +148,18 @@ export default {
 		t: {
 			type: Function,
 			required: true,
+		},
+
+		/** The frame's language, for the kept-until date. */
+		locale: {
+			type: String,
+			default: 'nl',
+		},
+
+		/** The draft route; empty means the frame offers no "Save and continue later". */
+		draftsUrl: {
+			type: String,
+			default: '',
 		},
 
 		/** Sends the answers (test seam); defaults to a POST to `submitUrl`. */
@@ -119,6 +186,16 @@ export default {
 		 */
 		refusal() {
 			return refusalKey(this.payload)
+		},
+
+		/**
+		 * The connection for "Save and continue later", or null when the form keeps no drafts.
+		 *
+		 * @return {object|null}
+		 * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+		 */
+		draftConnection() {
+			return draftConnectionOf(this.payload, this.draftsUrl)
 		},
 
 		/**
@@ -152,33 +229,22 @@ export default {
 		 * believing they have applied.
 		 *
 		 * @param {object} answers The answers.
+		 * @param {string} honeypot The honeypot's value.
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-the-embed-frame-must-render-its-form-from-a-small-entry-req-srp-047
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-embed-frame-must-render-its-form-from-a-small-entry-req-srp-047
 		 */
-		async send(answers) {
+		async send(answers, honeypot = '') {
 			this.busy = true
 			this.messages = []
 			this.fieldErrors = {}
 			try {
-				const result = this.submitter
-					? await this.submitter(answers)
-					: await submitAnswers({
-							submitUrl: this.submitUrl,
-							route: this.payload?.route,
-							answers,
-						})
+				const result = await sendAnswers(this, { answers, honeypot })
 				if (result?.reference) {
 					this.reference = String(result.reference)
 					return
 				}
-
-				const errors = submissionErrors(result)
-				this.fieldErrors = errors.fields
-				this.messages =
-					errors.messages.length > 0
-						? errors.messages
-						: [this.t('Your application could not be sent.')]
+				showRefusal(this, result)
 			} catch {
 				this.messages = [
 					this.t(

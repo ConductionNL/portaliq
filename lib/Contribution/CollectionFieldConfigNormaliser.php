@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/resident-sees-words-not-codes/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-say-how-the-values-of-any-of-its-fields-read
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-say-how-the-values-of-any-of-its-fields-read
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\Portaliq\Contribution;
 /**
  * Keeps a collection's well-formed `fieldConfigs`, or nothing.
  *
- * @spec openspec/changes/resident-sees-words-not-codes/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-say-how-the-values-of-any-of-its-fields-read
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-say-how-the-values-of-any-of-its-fields-read
  */
 class CollectionFieldConfigNormaliser {
 	/**
@@ -45,8 +45,28 @@ class CollectionFieldConfigNormaliser {
 	private const MAX_LABEL_LENGTH = 200;
 
 	/**
-	 * Sanitise the collection's `fieldConfigs`: per field, a non-blank string
-	 * `label` and a well-formed `valueLabels`, for a field the collection
+	 * The display formats a field may ask for; `iban` writes an account
+	 * number in groups of four (board zuidwaard/PtAccount).
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-a-detail-field-names-an-account-and-its-holder/tasks.md#task-1
+	 */
+	private const FORMATS = ['nl-licence-plate', 'eur', 'lines', 'address', 'iban'];
+
+	/**
+	 * The render kinds a line column or a total may ask for.
+	 */
+	private const LINE_RENDERS = ['text', 'number', 'currency', 'date'];
+
+	/**
+	 * The most columns, and the most totals, a line field keeps.
+	 */
+	private const MAX_LINE_ENTRIES = 8;
+
+	/**
+	 * Sanitise the collection's `fieldConfigs`: per field, a string `label`
+	 * (a blank one kept as '', the field then reads without a label), a
+	 * known display `format`, a `template` that holds `{value}`, and a
+	 * well-formed `valueLabels`, for a field the collection
 	 * projects (or any field, when it projects none). The key goes when
 	 * nothing usable is left.
 	 *
@@ -54,7 +74,7 @@ class CollectionFieldConfigNormaliser {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/resident-sees-words-not-codes/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-say-how-the-values-of-any-of-its-fields-read
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-say-how-the-values-of-any-of-its-fields-read
 	 */
 	public function normalise(array $collection): array {
 		if (array_key_exists(self::KEY, $collection) === false) {
@@ -67,7 +87,25 @@ class CollectionFieldConfigNormaliser {
 			return $collection;
 		}
 
-		$projected = ($collection['fields'] ?? null);
+		$configs = $this->configsOf(declared: $declared, projected: ($collection['fields'] ?? null));
+		if ($configs !== []) {
+			$collection[self::KEY] = $configs;
+		}
+
+		return $collection;
+	}//end normalise()
+
+	/**
+	 * The declared field configs that hold, by field.
+	 *
+	 * @param array<mixed, mixed> $declared  The declared configs.
+	 * @param mixed               $projected The collection's projected `fields`, or null.
+	 *
+	 * @return array<mixed, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-say-how-the-values-of-any-of-its-fields-read
+	 */
+	private function configsOf(array $declared, mixed $projected): array {
 		$configs = [];
 		foreach ($declared as $field => $config) {
 			$entry = $this->fieldEntry(field: $field, config: $config, projected: $projected);
@@ -76,12 +114,8 @@ class CollectionFieldConfigNormaliser {
 			}
 		}
 
-		if ($configs !== []) {
-			$collection[self::KEY] = $configs;
-		}
-
-		return $collection;
-	}//end normalise()
+		return $configs;
+	}//end configsOf()
 
 	/**
 	 * The usable config of one declared field, or [] when the field is no
@@ -116,10 +150,106 @@ class CollectionFieldConfigNormaliser {
 	private function entry(array $config): array {
 		$entry = [];
 		$label = ($config['label'] ?? null);
-		if (is_string($label) === true && trim($label) !== '' && mb_strlen($label) <= self::MAX_LABEL_LENGTH) {
+		if (is_string($label) === true && trim($label) === '') {
+			// An empty label is a choice: the field reads without one (the
+			// address in a product's meta line, board ThemeOverview), and the
+			// schema's title is not filled in for it.
+			$entry['label'] = '';
+		} else if (is_string($label) === true && mb_strlen($label) <= self::MAX_LABEL_LENGTH) {
 			$entry['label'] = $label;
+		}
+
+		$format = ($config['format'] ?? null);
+		if (in_array($format, self::FORMATS, true) === true) {
+			$entry['format'] = $format;
+		}
+
+		// A template writes the value inside its own words in a product's
+		// meta line ("Nog {value} bezoekersuren over", board ThemeOverview).
+		$template = ($config['template'] ?? null);
+		if (is_string($template) === true
+			&& str_contains($template, '{value}') === true
+			&& mb_strlen($template) <= self::MAX_LABEL_LENGTH
+		) {
+			$entry['template'] = $template;
+		}
+
+		if (($entry['format'] ?? null) === 'lines') {
+			$entry = $this->withLines(entry: $entry, config: $config);
 		}
 
 		return (new ValueLabelsNormaliser())->apply(entry: $entry, source: $config);
 	}//end entry()
+
+	/**
+	 * A line field's `columns` and `totals`: each a field name with a label
+	 * and a known render kind (a total may be `emphasis`). Without a column
+	 * the field is no table, so its `lines` format goes.
+	 *
+	 * @param array<string, mixed> $entry  The entry so far.
+	 * @param array<mixed>         $config The declared config.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-a-table-of-lines-with-totals
+	 */
+	private function withLines(array $entry, array $config): array {
+		$columns = $this->lineEntries(declared: ($config['columns'] ?? null), withEmphasis: false);
+		if ($columns === []) {
+			unset($entry['format']);
+			return $entry;
+		}
+
+		$entry['columns'] = $columns;
+		$totals = $this->lineEntries(declared: ($config['totals'] ?? null), withEmphasis: true);
+		if ($totals !== []) {
+			$entry['totals'] = $totals;
+		}
+
+		return $entry;
+	}//end withLines()
+
+	/**
+	 * The well-formed entries of a line field's `columns` or `totals`.
+	 *
+	 * @param mixed $declared     The declared list.
+	 * @param bool  $withEmphasis Whether an entry may carry `emphasis`.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function lineEntries(mixed $declared, bool $withEmphasis): array {
+		if (is_array($declared) === false || array_is_list($declared) === false) {
+			return [];
+		}
+
+		$entries = [];
+		foreach (array_slice($declared, 0, self::MAX_LINE_ENTRIES) as $item) {
+			if (is_array($item) === false) {
+				continue;
+			}
+
+			$field = ($item['field'] ?? null);
+			if (is_string($field) === false || preg_match('/^[A-Za-z0-9_.@-]{1,100}$/', $field) !== 1) {
+				continue;
+			}
+
+			$line  = ['field' => $field];
+			$label = ($item['label'] ?? null);
+			if (is_string($label) === true && mb_strlen($label) <= self::MAX_LABEL_LENGTH) {
+				$line['label'] = $label;
+			}
+
+			if (in_array(($item['render'] ?? null), self::LINE_RENDERS, true) === true) {
+				$line['render'] = $item['render'];
+			}
+
+			if ($withEmphasis === true && ($item['emphasis'] ?? null) === true) {
+				$line['emphasis'] = true;
+			}
+
+			$entries[] = $line;
+		}
+
+		return $entries;
+	}//end lineEntries()
 }//end class

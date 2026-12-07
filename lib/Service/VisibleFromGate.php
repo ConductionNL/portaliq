@@ -26,19 +26,21 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-keep-a-row-back-until-its-moment-has-passed
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-keep-a-row-back-until-its-moment-has-passed
  */
 
 declare(strict_types=1);
 
 namespace OCA\Portaliq\Service;
 
+use OCA\Portaliq\Kernel\Contracts\VisibleFromGateInterface;
+
 /**
  * Leaves out the rows whose moment has not come.
  *
- * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-keep-a-row-back-until-its-moment-has-passed
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-keep-a-row-back-until-its-moment-has-passed
  */
-class VisibleFromGate {
+class VisibleFromGate implements VisibleFromGateInterface {
 	/**
 	 * The rows the subject may see now, in order.
 	 *
@@ -48,7 +50,7 @@ class VisibleFromGate {
 	 *
 	 * @return array<int, mixed>
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-keep-a-row-back-until-its-moment-has-passed
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-keep-a-row-back-until-its-moment-has-passed
 	 */
 	public function rows(array $rows, array $collection, ?int $now=null): array {
 		$field = ($collection['visibleFromField'] ?? null);
@@ -75,7 +77,7 @@ class VisibleFromGate {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-keep-a-row-back-until-its-moment-has-passed
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-keep-a-row-back-until-its-moment-has-passed
 	 */
 	public function isVisible(mixed $row, string $field, int $now): bool {
 		if (is_array($row) === false) {

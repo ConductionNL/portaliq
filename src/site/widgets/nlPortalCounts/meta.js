@@ -1,0 +1,44 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The live counts' description for the editor (home-and-theme-landing-pages).
+ * Totals of what the portal publishes, each linking into the search.
+ *
+ * NO IMPORTS: the editor reads every meta to build the palette.
+ */
+
+/**
+ * @type {import('../index.js').SiteWidgetMeta}
+ */
+export const metaOf = {
+	key: 'nlPortalCounts',
+	group: 'content',
+	label: 'Wat we publiceren, in aantallen',
+	nlds: 'Link List, Heading',
+	synonyms: [
+		'aantallen',
+		'tellers',
+		'cijfers',
+		'publicaties',
+		'statistiek',
+		'home',
+	],
+	fields: [
+		{ name: 'heading', kind: 'string', label: 'Kop' },
+		{ name: 'by', kind: 'string', label: 'Per wat: category, subject of year' },
+		{
+			name: 'searchRoute',
+			kind: 'string',
+			label: 'Zoekpagina (standaard /zoeken)',
+		},
+		{ name: 'display', kind: 'string', label: 'Weergave: plain of card' },
+		{ name: 'intro', kind: 'text', label: 'Inleiding' },
+		{ name: 'note', kind: 'text', label: 'Voetnoot' },
+		{ name: 'linkLabel', kind: 'string', label: 'Link: tekst' },
+		{ name: 'linkHref', kind: 'string', label: 'Link: adres' },
+		{ name: 'limit', kind: 'number', label: 'Hoogstens (0 is alle)' },
+	],
+	defaultSize: { gridWidth: 12, gridHeight: 3 },
+	scope: 'public',
+}

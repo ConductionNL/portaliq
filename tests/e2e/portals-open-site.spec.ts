@@ -207,13 +207,11 @@ test.describe('Portals overview — open a portal', () => {
 		// still be in the same menu. A `config.actions` that replaced them
 		// instead would pass every assertion above and quietly remove the only
 		// way to edit a portal.
-		const menu = page.getByTestId('cn-row-actions')
+		// The built-in menu no longer carries View (a row click opens the
+		// detail); Edit is the built-in that matters here.
 		await expect(page.getByTestId('cn-action-item-open-portal')).toBeVisible()
 		await expect(
-			menu
-				.getByRole('button', { name: /view|bekijk/i })
-				.or(page.getByTestId('cn-action-item-view'))
-				.first(),
+			page.getByRole('menuitem', { name: /^(edit|bewerken)$/i }),
 		).toBeVisible()
 	})
 })

@@ -32,14 +32,13 @@ does not open.
 
 ## Staff endpoints (Nextcloud session)
 
+Staff run activities in learniq, on its Activities page: create, open, close,
+supervisors, the roster with photo consent, and attendance per session
+(`/apps/learniq/api/school-activities`, behind learniq's `activity.manage`
+action). Portaliq keeps one staff call:
+
 | Method | Path | Does |
 | --- | --- | --- |
-| POST | `/apps/portaliq/api/activities` | Create a draft |
-| PUT | `/apps/portaliq/api/activities/{id}/open` | Open for sign-ups (422 `no_places` without supervision) |
-| PUT | `/apps/portaliq/api/activities/{id}/close` | Stop new sign-ups |
-| PUT | `/apps/portaliq/api/activities/{id}/supervisors` | Change supervisors; new places go to the waiting list |
-| GET | `/apps/portaliq/api/activities/{id}/roster` | Places, children with a place, the waiting list in order |
-| PUT | `/apps/portaliq/api/activities/{id}/attendance` | Mark a child present, absent or excused for a session |
 | POST | `/apps/portaliq/api/activities/{id}/contributions` | Bill every confirmed place that has no payment request yet (see below) |
 
 ## Guardian endpoints (portal session)

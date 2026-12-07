@@ -13,7 +13,9 @@
 
  The Settings menu entry uses action: "user-settings" → opens
  NcAppSettingsDialog via CnAppRoot's cnOpenUserSettings inject.
- Feed your settings sections into the #user-settings slot below.
+ No #user-settings slot is filled on purpose: CnAppRoot's default sections
+ (Meldingen, Inloggegevens, Integraties) are what the board
+ PtPersonalSettings draws. A slot here replaces them.
 
  Point @spec at the canonical spec under openspec/specs/, never at
  openspec/changes/<name>/ — a change directory is archived or deleted when the
@@ -52,33 +54,33 @@
 			     fallback, which is what hid the flow sidebar. -->
 			<component :is="pageSidebarComponent" v-if="pageSidebarComponent" />
 		</template>
-		<!--
-		  user-settings slot: NcAppSettingsSection children rendered inside
-		  CnAppRoot's hosted NcAppSettingsDialog. CnAppNav opens it when the
-		  user clicks the manifest menu entry with action: "user-settings".
-		  Replace the placeholder section with your app's actual settings.
-		-->
-		<template #user-settings>
-			<NcAppSettingsSection id="general" :name="t('portaliq', 'General')">
-				<p class="app-root__settings-hint">
-					{{
-						t(
-							'portaliq',
-							'Add your settings fields here. See src/views/AdminRoot.vue for the pre-boot admin panel.',
-						)
-					}}
-				</p>
-			</NcAppSettingsSection>
-		</template>
 	</CnAppRoot>
 </template>
 
 <script>
-import { CnAppRoot, CnObjectSidebar } from '@conduction/nextcloud-vue'
+import { CnAppRoot } from '@conduction/nextcloud-vue'
 import { translate as ncT } from '@nextcloud/l10n'
-import { NcAppSettingsSection } from '@nextcloud/vue'
-import { reactive } from 'vue'
+import { defineAsyncComponent, reactive } from 'vue'
+import ActionTitleCell from './cellRenderers/ActionTitleCell.vue'
 import NewsTargetCell from './cellRenderers/NewsTargetCell.vue'
+
+/**
+ * The object sidebar, loaded the first time a detail page opens it.
+ *
+ * A static import from the library's index put the sidebar and everything
+ * its tabs need (files browser with webdav, notes with the rich text box and
+ * the emoji data, audit trail, ...) in the first bundle of every page, though
+ * it only renders while `objectSidebarState.active`. CnAppRoot already loads
+ * this same module on demand for its own fallback sidebar, so both share one
+ * chunk.
+ *
+ * @spec openspec/specs/dashboard-page/spec.md#REQ-DASH-003
+ */
+const CnObjectSidebar = defineAsyncComponent(() =>
+	import('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js').then(
+		(m) => m.default,
+	),
+)
 
 export default {
 	name: 'App',
@@ -86,7 +88,6 @@ export default {
 	components: {
 		CnAppRoot,
 		CnObjectSidebar,
-		NcAppSettingsSection,
 	},
 
 	/**
@@ -163,7 +164,12 @@ export default {
 		return {
 			// Column widgets by id, for `columns[].widget` in the manifest:
 			// `news-target` shows who a news item is for (staff-news-screen).
-			cellWidgets: { 'news-target': NewsTargetCell },
+			// `action-title` names a submission by its action's title (PtSubmissions).
+			cellWidgets: {
+				'news-target': NewsTargetCell,
+				'action-title': ActionTitleCell,
+			},
+
 			objectSidebarState: reactive({
 				active: false,
 				open: true,

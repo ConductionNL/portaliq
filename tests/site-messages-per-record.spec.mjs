@@ -10,16 +10,20 @@
 // Usage:
 //   node --test tests/site-messages-per-record.spec.mjs
 //
-// @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md
+// @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+	chosenContact,
 	contactOptions,
 	conversationStrings,
 	conversationTranslator,
 	initialsOf,
+	keepMessageTo,
+	readLine,
 	recordTabs,
+	takeMessageTo,
 	threadCard,
 	threadsInTab,
 } from '../src/site/pages/inbox/conversations.js'
@@ -92,6 +96,15 @@ test('the "to" field reads "Meester Daan, over Vera (Groep 7)" and follows the o
 	assert.deepEqual(all.map((o) => o.label), ['Meester Daan, over Vera (Groep 7)', 'Juf Esra, over Sami (Groep 4)'])
 	assert.equal(all[0].value, 'enr-vera|po-leerkracht-09')
 	assert.deepEqual(contactOptions(CONTACTS, tr, 'enr-sami').map((o) => o.staffRef), ['po-leerkracht-07'])
+})
+
+test('her own message says when the other side read it, and nothing while unread', () => {
+	const tr = conversationTranslator(t, 'nl')
+	assert.equal(
+		readLine({ readAt: '2026-10-05T10:12:00' }, { who: 'Juf Esra', locale: 'nl', tr }),
+		'Gelezen door Juf Esra op 5 oktober 2026, 10:12',
+	)
+	assert.equal(readLine({}, { who: 'Juf Esra', locale: 'nl', tr }), '')
 })
 
 test('every word exists in Dutch and English', () => {
@@ -192,4 +205,60 @@ test('the page draws the tabs, the "Nieuw" card and the form with its own words'
 
 	const alone = await renderComponent(inState(MessagesPage, { threads: [] }), { api: fakeApi(), t, locale: 'nl' })
 	assert.doesNotMatch(alone, /data-testid="messages-compose"/, 'nobody to write to: no form')
+})
+
+/**
+ * A sessionStorage stand-in.
+ *
+ * @return {object}
+ */
+function memoryStore() {
+	const map = new Map()
+	return {
+		getItem: (key) => (map.has(key) ? map.get(key) : null),
+		setItem: (key, value) => map.set(key, String(value)),
+		removeItem: (key) => map.delete(key),
+	}
+}
+
+test('"Bericht aan meester Daan" opens the form with meester Daan chosen', async () => {
+	const contacts = [
+		{ staffRef: 'daan', name: 'Meester Daan', recordRef: 'vera', recordLabel: 'Vera, groep 5' },
+		{ staffRef: 'esra', name: 'Juf Esra', recordRef: 'vera', recordLabel: 'Vera, groep 5' },
+		{ staffRef: 'esra', name: 'Juf Esra', recordRef: 'sami', recordLabel: 'Sami, groep 3' },
+	]
+	const options = contactOptions(contacts, t)
+	const ContributionPage = await loadSfc('src/site/pages/collections/ContributionPage.vue')
+	const store = memoryStore()
+	globalThis.window = { sessionStorage: store }
+	try {
+		ContributionPage.methods.keepMessageTarget.call(
+			{ recordId: 'vera', activeRecord: { teacherRef: 'daan' } },
+			{ type: 'cta', route: '/mijn/messages', messageTo: 'teacherRef' },
+		)
+	} finally {
+		delete globalThis.window
+	}
+	const kept = takeMessageTo(store)
+	assert.deepEqual(kept, { recordRef: 'vera', staffRef: 'daan' })
+	assert.equal(takeMessageTo(store), null, 'it is taken once')
+	assert.equal(chosenContact(options, kept), 'vera|daan')
+	assert.equal(chosenContact(options, { recordRef: 'sami', staffRef: '' }), 'sami|esra', 'the record\'s only contact without a teacher field')
+	assert.equal(chosenContact(options, { recordRef: 'vera', staffRef: 'onbekend' }), '', 'two contacts and no match chooses no one')
+	assert.equal(chosenContact(options, null), '')
+	keepMessageTo(null, { recordRef: 'vera', staffRef: 'daan' })
+})
+
+test('"Stuur meneer Bos een bericht" on a subject page chooses that teacher on her class', () => {
+	// Fenna writes about her class (3HV-B) and her biology group; her subject
+	// page is a final grade, a record no contact names.
+	const options = contactOptions([
+		{ staffRef: 'vo-docent-01', name: 'Pieter Jansen', recordRef: 'enr-3hvb', recordLabel: 'Fenna, 3HV-B' },
+		{ staffRef: 'vo-docent-07', name: 'Sander Bos', recordRef: 'enr-3hvb', recordLabel: 'Fenna, 3HV-B' },
+		{ staffRef: 'vo-docent-07', name: 'Sander Bos', recordRef: 'enr-bio', recordLabel: 'Fenna, Biologie' },
+	], t)
+	assert.equal(chosenContact(options, { recordRef: 'fg-wiskunde-a', staffRef: 'vo-docent-07' }), 'enr-3hvb|vo-docent-07', 'the first record that offers him')
+	assert.equal(chosenContact(options, { recordRef: 'fg-wiskunde-a', staffRef: 'vo-docent-99' }), '', 'a teacher she cannot write to chooses no one')
+	assert.equal(chosenContact(options, { recordRef: 'fg-wiskunde-a', staffRef: '' }), '', 'no teacher chooses no one')
+	assert.equal(chosenContact(options, { recordRef: 'enr-3hvb', staffRef: 'vo-docent-99' }), '', 'a record with contacts keeps its own rule')
 })

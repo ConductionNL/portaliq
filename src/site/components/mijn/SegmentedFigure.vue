@@ -67,7 +67,7 @@ import { mijnTranslator } from './rows.js'
 let counter = 0
 
 /**
- * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
  */
 export default {
 	name: 'SegmentedFigure',
@@ -99,7 +99,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Function} The translator.
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
 		 */
 		tr() {
 			return mijnTranslator(this.t, this.locale)
@@ -107,7 +107,7 @@ export default {
 
 		/**
 		 * @return {object|null} The total and the segments.
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
 		 */
 		figure() {
 			return segmentsOf(this.row, this.block)

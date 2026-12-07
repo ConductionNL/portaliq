@@ -6,7 +6,7 @@
 // (site-mijn-omgeving-components wave 5: REQ-SMO-006, REQ-SMO-007,
 // REQ-SMO-008, REQ-SMO-020): `menu: false` leaves the menu and keeps its
 // route, `perRecord` lists a page once per record, the menu draws each
-// page's icon, `/mijn` opens the home with "Dit moet u nog doen", and a
+// page's icon, `/mijn` opens the home with "Wat u nog moet doen", and a
 // `records` page switches between records through its route.
 //
 // Usage:
@@ -20,7 +20,12 @@ import {
 	navEntryForRoute,
 	recordIdOfRoute,
 } from '../src/shared/portalNav.js'
-import { caseOverviewsOf, homeEntriesOf } from '../src/site/components/mijn/home.js'
+import {
+	caseOverviewsOf,
+	homeEntriesOf,
+	homeGreets,
+	homeSectionsOf,
+} from '../src/site/components/mijn/home.js'
 import { accountRedirect } from '../src/site/lib/accountArea.js'
 import menuIcons from '../src/site/lib/menuIcons.js'
 import {
@@ -28,7 +33,10 @@ import {
 	residentMenuGroups,
 } from '../src/site/lib/residentMenu.js'
 import { instance, inState, t } from './support/page-instance.mjs'
-import { loadSfc, renderComponent } from './support/render-sfc.mjs'
+import { loadSfc, renderComponent, useVueLoader } from './support/render-sfc.mjs'
+
+// A homeSection page's blocks come from the lazy map in mijn/index.js.
+useVueLoader()
 
 const MijnHome = await loadSfc('src/site/components/mijn/MijnHome.vue')
 const RecordSwitcher = await loadSfc('src/site/components/mijn/RecordSwitcher.vue')
@@ -82,7 +90,7 @@ const href = (route) => `https://site.example/?route=${route}`
 test('a menu: false page leaves the menu and keeps its route', () => {
 	// REQ-SMO-020 scenario "Old routes stay, the menu shrinks".
 	const nav = buildNav([LEARNIQ], t, {})
-	const names = residentMenuGroups(nav, t, 0, href).flatMap((group) =>
+	const names = residentMenuGroups(nav, { t, unread: 0, hrefFor: href }).flatMap((group) =>
 		group.items.map((item) => item.name),
 	)
 	assert.equal(names.includes('Cijfers'), false, 'not in the menu')
@@ -97,9 +105,9 @@ test('a menu: false page leaves the menu and keeps its route', () => {
 test('a perRecord page is listed under each record, linking to that record', () => {
 	// REQ-SMO-020 scenario "A page per child".
 	const nav = buildNav([LEARNIQ], t, {})
-	const groups = residentMenuGroups(nav, t, 0, href, {
+	const groups = residentMenuGroups(nav, { t, unread: 0, hrefFor: href, recordRows: {
 		'learniq:parentChildren': ROWS,
-	})
+	} })
 	const vera = groups.find((group) => group.title === 'Vera')
 	const sami = groups.find((group) => group.title === 'Sami')
 	assert.ok(vera && sami, 'one group per child')
@@ -122,7 +130,7 @@ test('a perRecord page is listed under each record, linking to that record', () 
 		'no internal mark leaves the function',
 	)
 
-	const before = residentMenuGroups(nav, t, 0, href)
+	const before = residentMenuGroups(nav, { t, unread: 0, hrefFor: href })
 	const listed = before
 		.flatMap((group) => group.items)
 		.filter((item) => item.name === 'Afwezigheid')
@@ -150,7 +158,7 @@ test('the rows of every perRecord collection are read once, a failed read leaves
 	assert.deepEqual(await loadPerRecordRows([LEARNIQ], null), {})
 })
 
-test('a route chooses the record of a record page, and only of a record page', () => {
+test('a route chooses the record of a record page and of a page that lists it', () => {
 	const nav = buildNav([LEARNIQ], t, {})
 	assert.equal(recordIdOfRoute('/mijn/learniq/absence/vera'), 'vera')
 	assert.equal(recordIdOfRoute('/mijn/learniq/absence'), '')
@@ -166,9 +174,9 @@ test('a route chooses the record of a record page, and only of a record page', (
 		'a records page too',
 	)
 	assert.equal(
-		navEntryForRoute(nav, '/mijn/learniq/parentGrades/x'),
-		null,
-		'not a record page',
+		navEntryForRoute(nav, '/mijn/learniq/parentGrades/x')?.page.id,
+		'parentGrades',
+		'a page that lists the collection opens one of its records on its route',
 	)
 })
 
@@ -245,9 +253,9 @@ test('/mijn is the home: a greeting, then what is still to do', async () => {
 	)
 	assert.match(html, /id="site-account-title"/)
 	assert.match(html, /Welkom, Sanne/)
-	assert.ok(html.indexOf('Dit moet u nog doen') > html.indexOf('Welkom, Sanne'))
+	assert.ok(html.indexOf('Wat u nog moet doen') > html.indexOf('Welkom, Sanne'))
 	assert.ok(
-		html.indexOf('Dit moet u nog doen') < html.indexOf('Nieuwe berichten'),
+		html.indexOf('Wat u nog moet doen') < html.indexOf('Nieuwe berichten'),
 		'open work before messages',
 	)
 	assert.match(html, /Beantwoord onze vraag over uw Woo-verzoek/)
@@ -317,6 +325,62 @@ test('home pages are the pages marked home, in contribution order', () => {
 	)
 	assert.deepEqual(homeEntriesOf(null), [])
 	assert.deepEqual(caseOverviewsOf(null, 'x'), [])
+})
+
+test("another app's homeSection page joins the overview without becoming a second home", async () => {
+	// Mijn Zuidwaard (board zuidwaard/PtOverview): the planner's overview
+	// greets, the invoicing app adds its Facturen card under it.
+	const planner = {
+		app: 'planninq',
+		label: 'Mijn project',
+		collections: [{ id: 'clientProjects', register: 'planninq', schema: 'project' }],
+		pages: [
+			{
+				id: 'clientOverview',
+				label: 'Overzicht',
+				home: true,
+				menu: false,
+				blocks: [{ type: 'greeting' }],
+			},
+		],
+	}
+	const invoicing = {
+		app: 'shillinq',
+		label: 'Bestellingen en facturen',
+		collections: [{ id: 'salesInvoices', register: 'shillinq', schema: 'ARInvoice' }],
+		pages: [
+			{
+				id: 'invoicesOnOverview',
+				label: 'Facturen',
+				homeSection: true,
+				menu: false,
+				blocks: [{ type: 'richText', markdown: 'Facturen-kaart' }],
+			},
+		],
+	}
+	const nav = buildNav([planner, invoicing], t, { cases: true })
+	assert.deepEqual(homeEntriesOf(nav).map((entry) => entry.page.id), ['clientOverview'])
+	assert.deepEqual(homeSectionsOf(nav).map((entry) => entry.page.id), ['invoicesOnOverview'])
+	assert.equal(homeGreets(homeEntriesOf(nav)), true, 'one home page still greets')
+	assert.deepEqual(homeSectionsOf(null), [])
+
+	const html = await renderComponent(
+		inState(MijnHome, { tasks: [], tasksFailed: false }),
+		{
+			session: { displayName: 'Wilma Brands' },
+			nav,
+			contributions: { contributions: [planner, invoicing] },
+			api: {},
+			locale: 'nl',
+		},
+	)
+	assert.match(html, /data-testid="mijn-home-section"/)
+	assert.match(html, /data-page="invoicesOnOverview"/)
+	assert.ok(
+		html.indexOf('data-page="clientOverview"') < html.indexOf('data-page="invoicesOnOverview"'),
+		'the section follows the home page',
+	)
+	assert.doesNotMatch(html, />\s*Bestellingen en facturen\s*</, 'no app heading above the section')
 })
 
 test("without a home page the home shows each app's running cases", () => {
@@ -423,4 +487,18 @@ test('both headings that can own /mijn carry the same id and testid', async () =
 			`${file} gives the heading its id but not its testid`,
 		)
 	}
+})
+
+// zuiddrecht-resident-pages-match-the-boards 5.1: board MyOverview puts the
+// acting-for bar first in the content column, above the e-mail prompt.
+test('on Mijn overzicht the acting-for bar stands above the e-mail prompt', async () => {
+	const source = await readFile(
+		new URL('../src/site/components/AccountArea.vue', import.meta.url),
+		'utf8',
+	)
+	const content = source.slice(source.indexOf('class="pq-account__content"'))
+	const bar = content.indexOf('<ActingForBar')
+	const prompt = content.indexOf('<slot name="prompt"')
+	assert.ok(bar > -1 && prompt > -1, 'both are in the content column')
+	assert.ok(bar < prompt, 'the acting-for bar comes before the prompt')
 })

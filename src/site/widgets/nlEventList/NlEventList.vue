@@ -33,7 +33,10 @@
 				:key="row.key"
 				class="nl-event-list__row"
 				data-testid="nl-event-row">
-				<DateTile v-if="mode === 'tiles'" :date="row.date" />
+				<DateTile
+					v-if="mode === 'tiles'"
+					:date="row.date"
+					:locale="contentLocale()" />
 				<span v-else class="nl-event-list__label">{{ row.label }}</span>
 				<span class="nl-event-list__text">
 					<a
@@ -81,7 +84,7 @@
 import DateTile from '../../components/mijn/DateTile.vue'
 import { authoredLink, staysInSite } from '../../components/mijn/links.js'
 import { fetchCatalogue } from '../../lib/publicCatalogue.js'
-import { eventItemsOf } from '../nlCatalogue/catalogue.js'
+import { eventItemsOf, sourceQuery } from '../nlCatalogue/catalogue.js'
 import { eventRows } from './events.js'
 
 import '@utrecht/heading-3-css/dist/index.css'
@@ -89,12 +92,42 @@ import '@utrecht/link-css/dist/index.css'
 import '@utrecht/paragraph-css/dist/index.css'
 
 /**
- * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
  */
+/**
+ * What the list asks the catalogue for its source: an app's own index (its
+ * kind, categories and a limit or range, upcoming unless it is the school
+ * year), else the old list of types, upcoming by date; null for neither.
+ *
+ * @param {object|null} source The placement's source.
+ * @return {object|null} The catalogue query, or null.
+ */
+function eventQuery(source) {
+	const own = sourceQuery(source)
+	if (own !== null) {
+		return { ...own, upcoming: source?.range !== 'schoolYear' }
+	}
+	const types = Array.isArray(source?.types)
+		? source.types.filter((type) => typeof type === 'string')
+		: []
+	if (types.length === 0) {
+		return null
+	}
+	return { types, upcoming: true, sort: 'date', limit: 20 }
+}
+
 export default {
 	name: 'NlEventList',
 
 	components: { DateTile },
+
+	inject: {
+		/**
+		 * The language of the page's content (site-dates-in-content-language);
+		 * empty outside the site shell, so the document's language applies.
+		 */
+		contentLocale: { from: 'siteContentLocale', default: () => () => '' },
+	},
 
 	props: {
 		/** The heading. */
@@ -136,7 +169,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} `tiles` or `labels`.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
 		 */
 		mode() {
 			return this.display === 'labels' ? 'labels' : 'tiles'
@@ -144,18 +177,19 @@ export default {
 
 		/**
 		 * @return {Array<object>} The rows.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
 		 */
 		rows() {
 			return eventRows(this.fetched || this.items, {
 				upcomingOnly: this.upcomingOnly,
 				limit: this.limit,
+				locale: this.contentLocale(),
 			})
 		},
 
 		/**
 		 * @return {object|null} The link under the list.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
 		 */
 		more() {
 			return this.moreLabel.trim() ? authoredLink(this.moreHref) : null
@@ -172,22 +206,15 @@ export default {
 		 * source; a read that fails leaves the authored items.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/portal-public-catalogue/specs/portaliq-cms/spec.md#requirement-a-dated-list-may-fill-itself-from-the-catalogue
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-dated-list-may-fill-itself-from-the-catalogue
 		 */
 		async loadSource() {
-			const types = Array.isArray(this.source?.types)
-				? this.source.types.filter((type) => typeof type === 'string')
-				: []
-			if (types.length === 0) {
+			const query = eventQuery(this.source)
+			if (query === null) {
 				return
 			}
 			try {
-				const page = await fetchCatalogue(this.portal, {
-					types,
-					upcoming: true,
-					sort: 'date',
-					limit: 20,
-				})
+				const page = await fetchCatalogue(this.portal, query)
 				this.fetched = eventItemsOf(page.items)
 			} catch {
 				this.fetched = null
@@ -198,7 +225,7 @@ export default {
 		 * @param {MouseEvent} event The click.
 		 * @param {object} link The link.
 		 * @return {void}
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
 		 */
 		open(event, link) {
 			if (staysInSite(event, link)) {

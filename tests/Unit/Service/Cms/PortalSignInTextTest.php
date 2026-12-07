@@ -1,0 +1,285 @@
+<?php
+
+/**
+ * Unit tests for PortalSignInText.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category  Test
+ * @package   OCA\Portaliq
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link      https://portaliq.conduction.nl
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Portaliq\Tests\Unit\Service\Cms;
+
+use OCA\Portaliq\Service\Cms\PortalSignInText;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The public half of a portal's sign-in configuration: its texts, never anything else.
+ */
+#[CoversClass(PortalSignInText::class)]
+class PortalSignInTextTest extends TestCase {
+
+	/**
+	 * The projection under test.
+	 *
+	 * @var PortalSignInText
+	 */
+	private PortalSignInText $text;
+
+
+	/**
+	 * @return void
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+		$this->text = new PortalSignInText();
+	}//end setUp()
+
+
+	/**
+	 * Mode cards keep their known text keys for known modes only, trimmed, and blank ones vanish.
+	 *
+	 * @return void
+	 */
+	public function testModeLabelsKeepKnownModesAndKeys(): void {
+		$this->assertSame(
+			['modeLabels' => ['digid' => ['title' => 'DigiD', 'button' => 'Inloggen', 'hint' => '2']]],
+			$this->text->project(
+				[
+					'clientSecret' => 'never',
+					'modeLabels'   => [
+						'digid'   => ['title' => ' DigiD ', 'text' => '  ', 'button' => 'Inloggen', 'hint' => 2, 'secret' => 'x', 'icon' => ['a']],
+						'ldap'    => ['title' => 'LDAP'],
+						'eidas'   => 'eIDAS',
+						'oidc'    => ['title' => ''],
+					],
+				]
+			)
+		);
+	}//end testModeLabelsKeepKnownModesAndKeys()
+
+
+	/**
+	 * Nothing public is an empty projection.
+	 *
+	 * @return void
+	 */
+	public function testNothingPublicProjectsToNothing(): void {
+		$this->assertSame([], $this->text->project([]));
+		$this->assertSame([], $this->text->project(['modeLabels' => 'x', 'signInPage' => 'y']));
+		$this->assertSame([], $this->text->project(['signInPage' => ['notice' => ['title' => 'No text']]]));
+	}//end testNothingPublicProjectsToNothing()
+
+
+	/**
+	 * The page keeps its title and intro, a notice with text, and a staff link only with a label and a followable address.
+	 *
+	 * @return void
+	 */
+	public function testSignInPageTexts(): void {
+		$page = $this->text->project(
+			[
+				'signInPage' => [
+					'title'     => 'Inloggen',
+					'intro'     => 'Kies hoe',
+					'notice'    => ['title' => 'Let op', 'text' => 'Onderhoud vanavond'],
+					'staffLink' => ['text' => 'Medewerker?', 'label' => 'Hier', 'href' => '/login'],
+				],
+			]
+		)['signInPage'];
+
+		$this->assertSame('Inloggen', $page['title']);
+		$this->assertSame('Kies hoe', $page['intro']);
+		$this->assertSame(['title' => 'Let op', 'text' => 'Onderhoud vanavond'], $page['notice']);
+		$this->assertSame(['text' => 'Medewerker?', 'label' => 'Hier', 'href' => '/login'], $page['staffLink']);
+	}//end testSignInPageTexts()
+
+
+	/**
+	 * A staff link to a protocol-relative, script or unlabelled address is dropped.
+	 *
+	 * @return void
+	 */
+	public function testAStaffLinkMustBeFollowableAndLabelled(): void {
+		$link = fn (array $staff): bool => isset($this->text->project(['signInPage' => ['title' => 't', 'staffLink' => $staff]])['signInPage']['staffLink']);
+
+		$this->assertTrue($link(['label' => 'x', 'href' => 'https://intranet.example']));
+		$this->assertTrue($link(['label' => 'x', 'href' => 'mailto:it@example.nl']));
+		$this->assertTrue($link(['label' => 'x', 'href' => 'TEL:+3112']));
+		$this->assertFalse($link(['label' => 'x', 'href' => '//evil.example']));
+		$this->assertFalse($link(['label' => 'x', 'href' => 'javascript:alert(1)']));
+		$this->assertFalse($link(['href' => '/login']));
+	}//end testAStaffLinkMustBeFollowableAndLabelled()
+
+
+	/**
+	 * A panel keeps its titled items; a panel with neither title nor items is dropped.
+	 *
+	 * @return void
+	 */
+	public function testPanelKeepsTitledItems(): void {
+		$page = $this->text->project(
+			[
+				'signInPage' => [
+					'panel' => ['items' => [['title' => 'Snel', 'text' => 'In 1 minuut', 'icon' => 'clock'], ['text' => 'no title'], 'x']],
+				],
+			]
+		)['signInPage'];
+
+		$this->assertSame(['title' => '', 'items' => [['title' => 'Snel', 'text' => 'In 1 minuut', 'icon' => 'clock']]], $page['panel']);
+		$this->assertSame([], $this->text->project(['signInPage' => ['panel' => ['items' => [['text' => 'x']]]]]));
+	}//end testPanelKeepsTitledItems()
+
+
+	/**
+	 * A language's translation is written over the site's own text, part by part, and projected the same way.
+	 *
+	 * @return void
+	 */
+	public function testTranslationsOverlayTheSitesOwnText(): void {
+		$public = $this->text->project(
+			auth: [
+				'modeLabels'   => ['digid' => ['title' => 'Met DigiD', 'button' => 'Inloggen met DigiD', 'hint' => 'Houd uw app bij de hand']],
+				'signInPage'   => [
+					'title'     => 'Inloggen',
+					'intro'     => 'Log in met DigiD.',
+					'staffLink' => ['text' => 'Werkt u hier?', 'label' => 'Inloggen medewerkers', 'href' => '/login'],
+				],
+				'translations' => [
+					'en'      => [
+						'modeLabels' => ['digid' => ['title' => 'With DigiD', 'button' => 'Log in with DigiD', 'secret' => 'x'], 'nope' => ['title' => 'x']],
+						'signInPage' => ['title' => 'Log in', 'staffLink' => ['label' => 'Staff sign-in', 'href' => 'javascript:alert(1)']],
+					],
+					'english' => ['signInPage' => ['title' => 'x']],
+					'de'      => 'x',
+				],
+			]
+		);
+
+		$this->assertSame(expected: ['en'], actual: array_keys(array: $public['translations']));
+		$this->assertSame(
+			expected: ['title' => 'With DigiD', 'button' => 'Log in with DigiD', 'hint' => 'Houd uw app bij de hand'],
+			actual: $public['translations']['en']['modeLabels']['digid']
+		);
+		$this->assertSame(expected: 'Log in', actual: $public['translations']['en']['signInPage']['title']);
+		$this->assertSame(expected: 'Log in met DigiD.', actual: $public['translations']['en']['signInPage']['intro']);
+		$this->assertArrayNotHasKey(key: 'staffLink', array: $public['translations']['en']['signInPage']);
+		$this->assertSame(expected: 'Met DigiD', actual: $public['modeLabels']['digid']['title']);
+	}//end testTranslationsOverlayTheSitesOwnText()
+
+
+	/**
+	 * A translated staff line keeps the site's link when it names none.
+	 *
+	 * @return void
+	 */
+	public function testTranslatedStaffLineKeepsTheSitesLink(): void {
+		$public = $this->text->project(
+			auth: [
+				'signInPage'   => ['staffLink' => ['label' => 'Medewerkers', 'href' => '/login']],
+				'translations' => ['en' => ['signInPage' => ['staffLink' => ['label' => 'Staff']]]],
+			]
+		);
+
+		$this->assertSame(expected: ['label' => 'Staff', 'href' => '/login'], actual: $public['translations']['en']['signInPage']['staffLink']);
+		$this->assertArrayNotHasKey(key: 'translations', array: $this->text->project(auth: ['translations' => []]));
+	}//end testTranslatedStaffLineKeepsTheSitesLink()
+
+	/**
+	 * The page's ground, the card of ways not offered and the blocks beside
+	 * the cards reach the page; an unknown ground, an unlabelled button and
+	 * a link that cannot be followed do not.
+	 *
+	 * @return void
+	 */
+	public function testGroundUnavailableAndBlocksReachThePage(): void {
+		$page = $this->text->project(
+			[
+				'signInPage' => [
+					'title'       => 'Inloggen',
+					'ground'      => 'primary-light',
+					'unavailable' => [
+						'title'   => 'Met DigiD',
+						'buttons' => [['label' => 'Inloggen met DigiD', 'icon' => 'ShieldAccount'], ['icon' => 'X']],
+						'note'    => 'Werkt niet in deze demo.',
+					],
+					'blocks'      => [
+						[
+							'tone'    => 'inverse',
+							'title'   => 'Hulp',
+							'buttons' => [['label' => 'Vragen', 'href' => '/'], ['label' => 'Bel', 'href' => 'javascript:x']],
+						],
+						['tone' => 'card', 'title' => 'Nog geen account?', 'link' => ['label' => 'Inschrijven', 'href' => '//evil']],
+						['tone' => 'card'],
+					],
+				],
+			]
+		)['signInPage'];
+
+		$this->assertSame('primary-light', $page['ground']);
+		$this->assertSame([['label' => 'Inloggen met DigiD', 'icon' => 'ShieldAccount']], $page['unavailable']['buttons']);
+		$this->assertSame('Werkt niet in deze demo.', $page['unavailable']['note']);
+		$this->assertCount(2, $page['blocks']);
+		$this->assertSame([['label' => 'Vragen', 'href' => '/'], ['label' => 'Bel']], $page['blocks'][0]['buttons']);
+		$this->assertArrayNotHasKey(key: 'link', array: $page['blocks'][1]);
+		$this->assertArrayNotHasKey(
+			key: 'ground',
+			array: $this->text->project(['signInPage' => ['title' => 't', 'ground' => 'red']])['signInPage']
+		);
+	}//end testGroundUnavailableAndBlocksReachThePage()
+
+
+	/**
+	 * The account card keeps the fields of the in-page password form, a card
+	 * may say it has no mark, and a page may stand without a trail; nothing
+	 * else on the card is passed on (portal-sign-in-in-page).
+	 *
+	 * @return void
+	 */
+	public function testPasswordFormFieldsIconNoneAndNoBreadcrumbReachThePage(): void {
+		$public = $this->text->project(
+			[
+				'modeLabels' => [
+					'nextcloud' => [
+						'title'             => 'Met je account',
+						'form'              => 'password',
+						'userLabel'         => ' E-mailadres ',
+						'userPlaceholder'   => 'naam@voorbeeld.nl',
+						'passwordLabel'     => 'Wachtwoord',
+						'lostPasswordLabel' => 'Wachtwoord vergeten?',
+						'icon'              => 'none',
+						'password'          => 'never',
+					],
+				],
+				'signInPage' => ['title' => 'Inloggen', 'breadcrumb' => false],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				'title'             => 'Met je account',
+				'icon'              => 'none',
+				'form'              => 'password',
+				'userLabel'         => 'E-mailadres',
+				'userPlaceholder'   => 'naam@voorbeeld.nl',
+				'passwordLabel'     => 'Wachtwoord',
+				'lostPasswordLabel' => 'Wachtwoord vergeten?',
+			],
+			actual: $public['modeLabels']['nextcloud']
+		);
+		$this->assertFalse(condition: $public['signInPage']['breadcrumb']);
+		$this->assertArrayNotHasKey(
+			key: 'breadcrumb',
+			array: $this->text->project(['signInPage' => ['title' => 't', 'breadcrumb' => 'no']])['signInPage']
+		);
+	}//end testPasswordFormFieldsIconNoneAndNoBreadcrumbReachThePage()
+}//end class

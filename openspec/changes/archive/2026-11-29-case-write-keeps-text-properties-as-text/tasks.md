@@ -1,0 +1,6 @@
+# Tasks: case-write-keeps-text-properties-as-text
+
+- [x] 1. `TextPropertiesAsText` encodes the read-back structures of text-only properties the write did not set; `PortalObjectWriter::updateObject()` applies it with the schema `PortalSchemaReader` reads.
+  - unit: `TextPropertiesAsTextTest` (text-only, nullable text, written field, non-text types, no schema); `PortalObjectWriterTest::testAnUpdateSendsAStoredTextPropertyBackAsText`.
+- [x] 2. Live: withdraw a dossiq case of the Zuiddrecht example set from the portal; the case keeps the withdrawal and its status history.
+  - Passed 29 Nov 2026 on a sandbox (Nextcloud 34.0.6, PostgreSQL 16, OpenRegister main with openregister#11425, dossiq, buildiq, opencatalogi, thematiq and portaliq development, Zuiddrecht example set): before the change `POST /portal/api/citizen/cases/dossiq/case/<id>/withdraw` on "Woo-verzoek vergunningen evenementen" answered 403 "This case is not yours." and the log read "Property 'statusHistory' should be type 'string or null' but is 'array'" (a plain read-and-save of the same case in OpenRegister fails the same way). With the change it answers 200, the case reads the withdrawn status with `withdrawnAt` and the reason, `portalWrites` holds the withdrawal, and `statusHistory` is still stored as JSON text.

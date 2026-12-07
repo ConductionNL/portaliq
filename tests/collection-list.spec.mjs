@@ -1,0 +1,108 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: EUPL-1.2
+// Copyright (C) 2026 Conduction B.V.
+//
+// collection-list.spec.mjs: a portal may draw a collection's table as a list
+// (`blockLayout` `display: list` with `rows`), board zuidwaard/PtInvoices:
+// "Al je facturen" in the side column, each invoice a title, a line under it,
+// and on the right its amount over a status pill. Lead and sums stay.
+//
+// Usage: node --test tests/collection-list.spec.mjs
+
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { rowsIn, withBlockLayout } from '../src/site/lib/blockLayout.js'
+import { renderSfc } from './support/render-sfc.mjs'
+
+const ROWS = {
+	titleTemplate: '{invoiceLines.0.itemName}',
+	subtitleTemplate: 'factuur {invoiceNumber} · betalen voor {dueDate}',
+	subtitleTemplates: { paid: 'factuur {invoiceNumber}' },
+	amountField: 'grossAmount',
+	statusField: 'lifecycleState',
+	statusTones: { paid: 'success', issued: 'warning' },
+	translations: { en: { subtitleTemplate: 'invoice {invoiceNumber} · pay before {dueDate}' } },
+}
+
+const collection = {
+	id: 'salesInvoices',
+	columns: [{ field: 'invoiceNumber', label: 'Factuur', render: 'text' }],
+	fieldConfigs: { lifecycleState: { valueLabels: { issued: 'Open', paid: 'Betaald' } } },
+	sums: [{ label: 'Betaald tot nu toe', field: 'grossAmount', where: { field: 'lifecycleState', values: ['paid'] } }],
+}
+const objects = [
+	{ id: 'a', invoiceNumber: '2026-0944', dueDate: '2026-12-12', grossAmount: 185, lifecycleState: 'issued', invoiceLines: [{ itemName: 'Thermostaat extra zone, slaapkamer' }] },
+	{ id: 'b', invoiceNumber: '2026-0917', grossAmount: 6560, lifecycleState: 'paid', invoiceLines: [{ itemName: 'Aanbetaling warmtepomp, 40%' }] },
+]
+
+test('the rows read in the page language, the base sentences under the translation', () => {
+	assert.equal(rowsIn(ROWS, 'en-GB').subtitleTemplate, 'invoice {invoiceNumber} · pay before {dueDate}')
+	assert.equal(rowsIn(ROWS, 'nl').subtitleTemplate, ROWS.subtitleTemplate)
+	assert.equal(rowsIn(ROWS, 'en').amountField, 'grossAmount')
+	assert.equal(rowsIn(ROWS, 'en').translations, undefined)
+	assert.equal(rowsIn(null, 'nl'), null)
+	assert.equal(rowsIn(['x'], 'nl'), null)
+})
+
+test('a collection block the layout draws as a list carries its rows; other blocks and displays do not', () => {
+	const page = { id: 'salesInvoices', blocks: [{ type: 'collection', collection: 'salesInvoices' }, { type: 'detail', collection: 'salesInvoices' }] }
+	const layout = [
+		{ type: 'collection', collection: 'salesInvoices', display: 'list', place: 'aside', label: 'Al je facturen', labels: { en: 'All your invoices' }, rows: ROWS },
+		{ type: 'detail', collection: 'salesInvoices', display: 'list', rows: ROWS },
+	]
+	const laid = withBlockLayout(page, layout, 'shillinq', 'en')
+	assert.equal(laid.blocks[0].display, 'list')
+	assert.equal(laid.blocks[0].place, 'aside')
+	assert.equal(laid.blocks[0].label, 'All your invoices')
+	assert.equal(laid.blocks[0].rows.subtitleTemplate, 'invoice {invoiceNumber} · pay before {dueDate}')
+	assert.equal(laid.blocks[1].rows, undefined)
+	assert.equal(laid.blocks[1].display, undefined)
+	const plain = withBlockLayout(page, [{ type: 'collection', collection: 'salesInvoices', display: 'cards', rows: ROWS }], 'shillinq', 'nl')
+	assert.equal(plain.blocks[0].rows, undefined, 'no list, no rows')
+})
+
+test('the table drawn as a list: title, line, amount over the pill, the open row marked, sums kept', async () => {
+	const html = await renderSfc('src/site/components/collections/CollectionTable.vue', {
+		collection,
+		objects,
+		loading: false,
+		selectable: true,
+		selectedRow: objects[0],
+		rowsLayout: ROWS,
+		t: (key) => key,
+		locale: 'nl',
+	})
+	assert.doesNotMatch(html, /data-testid="collection-table"/, 'no table')
+	assert.equal((html.match(/data-testid="collection-list-row"/g) || []).length, 2)
+	assert.match(html, /Thermostaat extra zone, slaapkamer/)
+	assert.match(html, /factuur 2026-0944 · betalen voor/)
+	assert.match(html, /factuur 2026-0917</)
+	assert.match(html, /185,00/)
+	assert.match(html, /Betaald/)
+	assert.match(html, /aria-current="true"/)
+	assert.equal((html.match(/data-testid="collection-list-open"/g) || []).length, 2, 'each row opens its record')
+	assert.match(html, /Betaald tot nu toe/)
+})
+
+test('without rowsLayout the table stays a table', async () => {
+	const html = await renderSfc('src/site/components/collections/CollectionTable.vue', {
+		collection,
+		objects,
+		loading: false,
+		t: (key) => key,
+		locale: 'nl',
+	})
+	assert.match(html, /data-testid="collection-table"/)
+	assert.doesNotMatch(html, /collection-list-row/)
+})
+
+test('Mijn Zuidwaard draws Al je facturen as the board, aside', () => {
+	const site = JSON.parse(readFileSync(new URL('../lib/Settings/sites/mijn-zuidwaard.json', import.meta.url), 'utf8'))
+	const entry = site.portal.blockLayout.find((e) => e.type === 'collection' && e.collection === 'salesInvoices')
+	assert.equal(entry.display, 'list')
+	assert.equal(entry.place, 'aside')
+	assert.equal(entry.label, 'Al je facturen')
+	assert.equal(entry.rows.amountField, 'grossAmount')
+	assert.equal(entry.rows.subtitleTemplates.paid, 'factuur {invoiceNumber} · {invoiceDate}')
+})

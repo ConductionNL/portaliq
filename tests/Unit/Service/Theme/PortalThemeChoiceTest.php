@@ -28,7 +28,7 @@ use Psr\Log\LoggerInterface;
  * when the administrator confirms. Built over the real resolver on a fixture
  * theme app and the theme app's real ContrastService.
  *
- * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+ * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
  */
 class PortalThemeChoiceTest extends TestCase {
 
@@ -122,7 +122,7 @@ class PortalThemeChoiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/tasks.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
 	 */
 	public function testCustomSetsAreOfferedAndAHostileOneIsRefusedVisibly(): void {
 		$choice = $this->choice(customSets: true);

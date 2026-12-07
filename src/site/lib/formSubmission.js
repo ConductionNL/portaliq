@@ -37,31 +37,19 @@ function resolvePortalApiRoot() {
  * @param {string} formId The bound form's id.
  * @return {string} `submit-{formId}`, or '' without a form id.
  *
- * @spec openspec/changes/create-names-its-action/tasks.md#T3
+ * @spec openspec/changes/archive/2026-10-07-create-names-its-action/tasks.md#T3
  */
 export function landingPageActionId(formId) {
 	return typeof formId === 'string' && formId !== '' ? `submit-${formId}` : ''
 }
 
 /**
- * Submit a landing-page form's values through the anonymous create
- * endpoint. A non-2xx is thrown as an Error carrying `.status`, mirroring
- * `contentApi.js`'s `get()` convention.
+ * The anonymous create address of a landing-page form.
  *
- * Every active form is its own anonymous create action on
- * `landingPageSubmission` (`submit-{formId}`, PortalContributionProvider), so
- * the submission names its form's action: without it the server filed every
- * form's answers under the first form's whitelist and `formId`.
- *
- * @param {object} values The visitor's field values, keyed by the form's own field ids.
- * @param {object} [tracking] `{utmFirstTouch, utmLastTouch, referrer}` captured client-side.
- * @param {string} [formId] The bound form's id, which names its create action.
- * @return {Promise<object>} The created `landingPageSubmission` object.
- *
- * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-landing-pages-form-is-submittable-with-no-portal-session
- * @spec openspec/changes/create-names-its-action/tasks.md#T3
+ * @param {string} formId The bound form's id, which names its create action.
+ * @return {string} The address, with the action id when there is one.
  */
-export async function submitLandingPageForm(values, tracking = {}, formId = '') {
+function submissionUrl(formId) {
 	const url = new URL(
 		`${resolvePortalApiRoot()}/portal/api/collections/${REGISTER}/${SUBMISSION_SCHEMA}`,
 		window.location.origin,
@@ -70,29 +58,185 @@ export async function submitLandingPageForm(values, tracking = {}, formId = '') 
 	if (actionId !== '') {
 		url.searchParams.set('actionId', actionId)
 	}
+	return url.toString()
+}
 
-	// Only captured parameters travel: a touch of nulls fails the store's
-	// validation of the nested strings, and the form could not be sent by
-	// anyone who arrived without a campaign link.
-	const body = {
+/**
+ * The submitted body: the values with only the captured campaign parameters.
+ *
+ * A touch of nulls fails the store's validation of the nested strings, and
+ * the form could not be sent by anyone who arrived without a campaign link.
+ *
+ * @param {object} values The visitor's field values.
+ * @param {object} tracking `{utmFirstTouch, utmLastTouch, referrer}`.
+ * @return {object} The body.
+ */
+function submissionBody(values, tracking) {
+	return {
 		...values,
 		utmFirstTouch: compactTouch(tracking.utmFirstTouch),
 		utmLastTouch: compactTouch(tracking.utmLastTouch),
 		referrer: tracking.referrer || '',
 	}
+}
 
-	const response = await fetch(url.toString(), {
+/**
+ * Submit a landing-page form's values through the anonymous create
+ * endpoint. A non-2xx is thrown as an Error carrying `.status`, mirroring
+ * `contentApi.js`'s `get()` convention.
+ *
+ * Every active form is its own anonymous create action at the address
+ * `portaliq/landingPageSubmission` (`submit-{formId}`, PortalContributionProvider), so
+ * the submission names its form's action: without it the server filed every
+ * form's answers under the first form's whitelist and `formId`. The address is
+ * only an address: the server creates the object the form's destination names
+ * (a lead), in this request, and stores nothing in between (decision 179).
+ *
+ * @param {object} values The visitor's field values, keyed by the form's own field ids.
+ * @param {object} [tracking] `{utmFirstTouch, utmLastTouch, referrer}` captured client-side.
+ * @param {string} [formId] The bound form's id, which names its create action.
+ * @return {Promise<object>} The destination's answer: `reference`, `id`, `receivedAt`.
+ *
+ * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-landing-pages-form-is-submittable-with-no-portal-session
+ * @spec openspec/changes/archive/2026-10-07-create-names-its-action/tasks.md#T3
+ */
+export async function submitLandingPageForm(values, tracking = {}, formId = '') {
+	const response = await fetch(submissionUrl(formId), {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-		body: JSON.stringify(body),
+		body: JSON.stringify(submissionBody(values, tracking)),
 	})
 
 	if (!response.ok) {
 		const error = new Error(`landing page form submission ${response.status}`)
 		error.status = response.status
+		error.body = await response.json().catch(() => null)
 		throw error
 	}
 
 	const parsed = await response.json()
-	return parsed.object || parsed
+	const created = parsed.object || parsed
+	if (typeof parsed.uploadToken === 'string' && parsed.uploadToken !== '') {
+		// The one-time token the form's files are sent with afterwards
+		// (anonymous-form-file-upload); only a form with file fields gets one.
+		return { ...created, uploadToken: parsed.uploadToken }
+	}
+	return created
+}
+
+/** The header the one-time upload token travels in. */
+export const UPLOAD_TOKEN_HEADER = 'X-Portaliq-Upload-Token'
+
+/**
+ * Send a submitted form's files, one request per file, with the one-time
+ * token its create answer carried. A file the server refuses does not stop
+ * the others.
+ *
+ * @param {string} token The upload token.
+ * @param {Array<{field: string, file: File}>} uploads The files, per field.
+ * @param {(url: string, init: object) => Promise<{ok: boolean}>} [send] The fetch to use.
+ * @return {Promise<{sent: Array<string>, failed: Array<string>}>} The names sent and not sent.
+ * @spec openspec/changes/archive/2026-11-28-anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
+ */
+export async function uploadFormFiles(token, uploads, send = fetch) {
+	const outcome = { sent: [], failed: [] }
+	for (const upload of uploads) {
+		const body = new FormData()
+		body.append('file', upload.file, upload.file.name)
+		const ok = await send(
+			new URL(
+				`${resolvePortalApiRoot()}/portal/api/form-upload/${encodeURIComponent(upload.field)}`,
+				window.location.origin,
+			).toString(),
+			{
+				method: 'POST',
+				headers: {
+					[UPLOAD_TOKEN_HEADER]: token,
+					Accept: 'application/json',
+				},
+				body,
+			},
+		).then(
+			(response) => response.ok,
+			() => false,
+		)
+		outcome[ok ? 'sent' : 'failed'].push(upload.file.name)
+	}
+	return outcome
+}
+
+/**
+ * The refusal a failed submit carries for the visitor, or null when it carries none.
+ *
+ * A 400, 409 or 422 with a body is the destination's own answer: its
+ * `errors` per form field become field messages, its `_form` error or
+ * `message` the message above the form. Any other failure (429, 5xx, no
+ * answer) is null, so the form keeps its "try again later" refusal.
+ *
+ * @param {Error & {status?: number, body?: object}} failure The thrown submit error.
+ * @param {Array<string>} fieldIds The form's own field ids.
+ * @return {{fields: object, message: string}|null} The refusal.
+ *
+ * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-the-endpoints-answer-is-the-visitors-answer-req-lfe-002
+ */
+export function refusalOf(failure, fieldIds) {
+	const body = refusalBody(failure)
+	if (body === null) {
+		return null
+	}
+
+	const errors = body.errors && typeof body.errors === 'object' ? body.errors : {}
+	const fields = fieldMessages(errors, fieldIds)
+	const message = formMessage(errors, body)
+	if (message === '' && Object.keys(fields).length === 0) {
+		return null
+	}
+
+	return { fields, message }
+}
+
+/**
+ * The body of a destination refusal (400, 409, 422 with an object body), else null.
+ *
+ * @param {Error & {status?: number, body?: object}} failure The thrown submit error.
+ * @return {object|null} The body.
+ */
+function refusalBody(failure) {
+	if (![400, 409, 422].includes(failure?.status)) {
+		return null
+	}
+	return failure.body !== null && typeof failure.body === 'object'
+		? failure.body
+		: null
+}
+
+/**
+ * The non-empty messages of the form's own fields.
+ *
+ * @param {object} errors The refusal's errors.
+ * @param {Array<string>} fieldIds The form's own field ids.
+ * @return {object} Message per field id.
+ */
+function fieldMessages(errors, fieldIds) {
+	const fields = {}
+	for (const id of fieldIds) {
+		if (typeof errors[id] === 'string' && errors[id] !== '') {
+			fields[id] = errors[id]
+		}
+	}
+	return fields
+}
+
+/**
+ * The message above the form: the `_form` error, else the body's `message`.
+ *
+ * @param {object} errors The refusal's errors.
+ * @param {object} body The refusal body.
+ * @return {string} The message, '' when there is none.
+ */
+function formMessage(errors, body) {
+	if (typeof errors._form === 'string') {
+		return errors._form
+	}
+	return typeof body.message === 'string' ? body.message : ''
 }

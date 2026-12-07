@@ -53,4 +53,121 @@ class AvailabilityReportTest extends TestCase {
 		$this->assertStringContainsString("2026-02,,0,0,0,0,0\n", $csv);
 		$this->assertStringContainsString("outage_started,outage_ended,duration_minutes,cause\n2026-08-01T03:00:00+00:00,2026-08-01T04:00:00+00:00,60,no-check\n", $csv);
 	}//end testMonthlyPercentage()
+
+	/**
+	 * The figures over the whole period that the PtAvailability board shows
+	 * above the tables: twelve months together, the outages, the longest.
+	 *
+	 * @return void
+	 */
+	public function testSummaryOverThePeriod(): void {
+		$store = $this->getMockBuilder(className: AvailabilityStore::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['dailyBetween', 'outagesBetween'])
+			->getMock();
+		$store->method('dailyBetween')->willReturn([
+			'2026-08-01' => ['intervals' => 300, 'available' => 297, 'degraded' => 0, 'down' => 3, 'noCheck' => 0],
+			'2025-09-15' => ['intervals' => 100, 'available' => 100, 'degraded' => 0, 'down' => 0, 'noCheck' => 0],
+		]);
+		$store->method('outagesBetween')->willReturn([
+			[
+				'startedAt' => '2026-03-17T11:40:00+00:00',
+				'endedAt' => '2026-03-17T12:20:00+00:00',
+				'durationMinutes' => 40,
+				'cause' => 'site-error',
+			],
+			[
+				'startedAt' => '2026-08-01T03:00:00+00:00',
+				'endedAt' => '2026-08-01T03:15:00+00:00',
+				'durationMinutes' => 15,
+				'cause' => 'no-check',
+			],
+		]);
+
+		$report = (new AvailabilityReport(store: $store))->forPortal(portal: 'open-tilburg', now: new DateTimeImmutable('2026-09-29T10:00:00+00:00'));
+
+		$this->assertSame(
+			expected: [
+				'percentage' => 99.25,
+				'outageCount' => 2,
+				'outageMinutes' => 55,
+				'longestMinutes' => 40,
+				'longestStartedAt' => '2026-03-17T11:40:00+00:00',
+			],
+			actual: $report['summary']
+		);
+	}//end testSummaryOverThePeriod()
+
+	/**
+	 * A period with nothing measured and no outage says so: no percentage.
+	 *
+	 * @return void
+	 */
+	public function testSummaryOfAnUnmeasuredPeriod(): void {
+		$store = $this->getMockBuilder(className: AvailabilityStore::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['dailyBetween', 'outagesBetween'])
+			->getMock();
+		$store->method('dailyBetween')->willReturn([]);
+		$store->method('outagesBetween')->willReturn([]);
+
+		$report = (new AvailabilityReport(store: $store))->forPortal(portal: 'open-tilburg', now: new DateTimeImmutable('2026-09-29T10:00:00+00:00'));
+
+		$this->assertSame(
+			expected: ['percentage' => null, 'outageCount' => 0, 'outageMinutes' => 0, 'longestMinutes' => 0, 'longestStartedAt' => ''],
+			actual: $report['summary']
+		);
+	}//end testSummaryOfAnUnmeasuredPeriod()
+
+	/**
+	 * Several portals' reports come from one read of the daily records and
+	 * one of the outages, each the same report forPortal() gives that portal.
+	 *
+	 * @spec openspec/specs/dashboard-page/spec.md#requirement-the-dashboard-shows-traffic-and-availability-of-all-portals-together-req-dfp-001
+	 *
+	 * @return void
+	 */
+	public function testSeveralPortalsReportFromOneReadPerSchema(): void {
+		$days    = [
+			'gem' => ['2026-08-01' => ['intervals' => 288, 'available' => 276, 'degraded' => 0, 'down' => 12, 'noCheck' => 12]],
+			'mijn' => ['2026-08-02' => ['intervals' => 100, 'available' => 100, 'degraded' => 0, 'down' => 0, 'noCheck' => 0]],
+		];
+		$outages = [
+			'gem' => [
+				[
+					'startedAt' => '2026-08-01T03:00:00+00:00',
+					'endedAt' => '2026-08-01T04:00:00+00:00',
+					'durationMinutes' => 60,
+					'cause' => 'no-check',
+					'portal' => 'gem',
+				],
+			],
+			'mijn' => [],
+		];
+		$store   = $this->getMockBuilder(className: AvailabilityStore::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['dailyBetween', 'outagesBetween', 'dailyBetweenFor', 'outagesBetweenFor'])
+			->getMock();
+		$store->expects(matcher: $this->once())->method(constraint: 'dailyBetweenFor')
+			->with(['gem', 'mijn'], '2026-08-01', '2026-08-31')
+			->willReturn(value: $days);
+		$store->expects(matcher: $this->once())->method(constraint: 'outagesBetweenFor')
+			->with(['gem', 'mijn'], '2026-08-01T00:00:00+00:00', '2026-08-31T23:59:59+00:00')
+			->willReturn(value: $outages);
+		$store->expects(matcher: $this->any())->method(constraint: 'dailyBetween')
+			->willReturnCallback(callback: static fn (string $portal): array => $days[$portal]);
+		$store->expects(matcher: $this->any())->method(constraint: 'outagesBetween')
+			->willReturnCallback(callback: static fn (string $portal): array => $outages[$portal]);
+
+		$now     = new DateTimeImmutable(datetime: '2026-09-29T10:00:00+00:00');
+		$report  = new AvailabilityReport(store: $store);
+		$reports = $report->forPortals(portals: ['gem', 'mijn'], now: $now, months: 1);
+
+		$this->assertSame(expected: ['gem', 'mijn'], actual: array_keys($reports));
+		$this->assertSame(expected: $report->forPortal(portal: 'gem', now: $now, months: 1), actual: $reports['gem']);
+		$this->assertSame(expected: $report->forPortal(portal: 'mijn', now: $now, months: 1), actual: $reports['mijn']);
+		$this->assertSame(expected: 95.83, actual: $reports['gem']['months'][0]['percentage']);
+		$this->assertSame(expected: 100.0, actual: $reports['mijn']['months'][0]['percentage']);
+		$this->assertSame(expected: [], actual: $report->forPortals(portals: [], now: $now));
+	}//end testSeveralPortalsReportFromOneReadPerSchema()
 }//end class

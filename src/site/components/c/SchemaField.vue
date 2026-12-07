@@ -14,10 +14,23 @@
 		:help="help"
 		:error="error"
 		:group="group"
+		:checkbox="tick"
 		:errorTestid="`schema-field-error-${field}`"
 		:data-testid="`schema-field-${field}`">
+		<!-- One tick, its label the sentence beside the box (board zuidwaard/PtQuoteAccept). -->
+		<input
+			v-if="tick"
+			:id="id"
+			type="checkbox"
+			class="utrecht-checkbox utrecht-checkbox--html-input"
+			:checked="modelValue === 'true'"
+			:disabled="config.disabled === true"
+			:aria-required="ariaRequired"
+			:aria-invalid="error !== '' ? 'true' : undefined"
+			:aria-describedby="describedBy"
+			@change="$emit('update:modelValue', $event.target.checked ? 'true' : '')" />
 		<FileUpload
-			v-if="input === 'file'"
+			v-else-if="input === 'file'"
 			:id="id"
 			:files="files"
 			:fileKey="fileKey"
@@ -41,8 +54,15 @@
 			:id="id"
 			:modelValue="modelValue"
 			:count="config.dateChoices || 2"
+			:range="typeof config.rangeEnd === 'string'"
+			:endValue="endValue"
+			:severalDaysLabel="translate('Several days')"
+			:firstDayLabel="translate('First day')"
+			:lastDayLabel="translate('Last day')"
 			:locale="dayLocale"
 			:todayWord="translate('Today')"
+			:tomorrowWord="translate('Tomorrow')"
+			:wholeDayWords="translate('the whole day')"
 			:otherDayLabel="translate('Another day')"
 			:hint="translate('For example 1 3 2026')"
 			:required="required"
@@ -51,7 +71,8 @@
 			:dayLabel="translate('Day')"
 			:monthLabel="translate('Month')"
 			:yearLabel="translate('Year')"
-			@update:modelValue="(value) => $emit('update:modelValue', value)" />
+			@update:modelValue="(value) => $emit('update:modelValue', value)"
+			@update:endValue="(value) => $emit('update:endValue', value)" />
 		<DateInputGroup
 			v-else-if="input === 'date'"
 			:id="id"
@@ -78,6 +99,17 @@
 			:disabled="config.disabled === true"
 			:fewerLabel="translate('One less')"
 			:moreLabel="translate('One more')"
+			@update:modelValue="(value) => $emit('update:modelValue', value)" />
+		<TimeChoices
+			v-else-if="input === 'select' && config.widget === 'timeChoices'"
+			:id="id"
+			:options="options"
+			:modelValue="modelValue"
+			:locale="dayLocale"
+			:noneLabel="translate('There are no free times left.')"
+			:required="required"
+			:invalid="error !== ''"
+			:disabled="config.disabled === true"
 			@update:modelValue="(value) => $emit('update:modelValue', value)" />
 		<ChoiceCards
 			v-else-if="input === 'select' && config.widget === 'choices'"
@@ -118,6 +150,7 @@
 			:id="id"
 			class="utrecht-textarea utrecht-textarea--html-textarea"
 			:class="{ 'utrecht-textarea--invalid': error !== '' }"
+			:rows="rows"
 			:value="modelValue"
 			:placeholder="config.placeholder || undefined"
 			:disabled="config.disabled === true"
@@ -150,6 +183,7 @@ import DateChoices from '../forms/DateChoices.vue'
 import DateInputGroup from '../forms/DateInputGroup.vue'
 import FieldShell from '../forms/FieldShell.vue'
 import FileUpload from '../forms/FileUpload.vue'
+import TimeChoices from '../forms/TimeChoices.vue'
 import { DEFAULT_MAX_SIZE_MB } from '../../../shared/fileFieldSubmit.js'
 import { translatorOr } from './forms.js'
 
@@ -163,9 +197,9 @@ import '@utrecht/textarea-css/dist/index.css'
  * "(niet verplicht)"; a required one has `aria-required` and no mark. A date
  * is asked as day, month and year in a fieldset (DateInputGroup).
  *
- * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-a-schema-form-must-render-only-whitelisted-fields-req-srp-022
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-site-form-must-mark-the-fields-that-are-not-required-req-smf-001
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
+ * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-schema-form-must-render-only-whitelisted-fields-req-srp-022
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-site-form-must-mark-the-fields-that-are-not-required-req-smf-001
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
  */
 export default {
 	name: 'SchemaField',
@@ -177,6 +211,7 @@ export default {
 		DateInputGroup,
 		FieldShell,
 		FileUpload,
+		TimeChoices,
 	},
 
 	props: {
@@ -186,7 +221,7 @@ export default {
 		field: { type: String, required: true },
 		/** The visible label. */
 		label: { type: String, required: true },
-		/** The field config (`required`, `size`, `placeholder`, `help`, `disabled`, file keys). */
+		/** The field config (`required`, `size`, `rows`, `placeholder`, `help`, `disabled`, file keys). */
 		config: { type: Object, default: () => ({}) },
 		/** The input kind, from `fieldInput()`. */
 		input: { type: String, default: 'text' },
@@ -194,6 +229,8 @@ export default {
 		options: { type: Array, default: () => [] },
 		/** The value. */
 		modelValue: { type: String, default: '' },
+		/** The last day of a range question (REQ-SDR-001), or ''. */
+		endValue: { type: String, default: '' },
 		/** The files picked for a file field. */
 		files: { type: Array, default: () => [] },
 		/** Bumped by the form to clear a file input. */
@@ -206,9 +243,20 @@ export default {
 		locale: { type: String, default: '' },
 	},
 
-	emits: ['update:modelValue', 'pick'],
+	emits: ['update:modelValue', 'update:endValue', 'pick'],
 
 	computed: {
+		/**
+		 * Whether the field is one tick: `widget: 'tick'`, answered true when
+		 * ticked and left empty otherwise, so a required tick must be ticked.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/site-forms/spec.md#requirement-an-action-field-may-be-one-tick
+		 */
+		tick() {
+			return this.config.widget === 'tick'
+		},
+
 		translate() {
 			return translatorOr(this.t)
 		},
@@ -220,7 +268,7 @@ export default {
 		/**
 		 * `aria-required` for a required field, nothing for an optional one.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-site-form-must-mark-the-fields-that-are-not-required-req-smf-001
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-site-form-must-mark-the-fields-that-are-not-required-req-smf-001
 		 */
 		ariaRequired() {
 			return this.required ? 'true' : undefined
@@ -233,9 +281,22 @@ export default {
 		},
 
 		/**
+		 * A textarea's height in lines: the config's `rows`, else seven, so a
+		 * long answer has room before it scrolls.
+		 *
+		 * @return {number} The rows.
+		 *
+		 * @spec exclude presentation default of a textarea, no behavioural requirement
+		 */
+		rows() {
+			const rows = Number(this.config.rows)
+			return Number.isInteger(rows) && rows > 0 ? rows : 7
+		},
+
+		/**
 		 * The description: the field's own help, else a date's example.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
 		 */
 		help() {
 			if (typeof this.config.help === 'string' && this.config.help !== '') {
@@ -251,7 +312,7 @@ export default {
 		 *
 		 * @return {number} The count.
 		 *
-		 * @spec openspec/changes/count-field/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-a-count-with-a-stepper
+		 * @spec openspec/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-a-count-with-a-stepper
 		 */
 		countMin() {
 			return Number.isInteger(this.config.min) ? this.config.min : 1
@@ -262,7 +323,7 @@ export default {
 		 *
 		 * @return {number} The count.
 		 *
-		 * @spec openspec/changes/count-field/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-a-count-with-a-stepper
+		 * @spec openspec/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-a-count-with-a-stepper
 		 */
 		countMax() {
 			return Number.isInteger(this.config.max) ? this.config.max : 99
@@ -284,7 +345,7 @@ export default {
 		 *
 		 * @return {string} The ids, or ''.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
 		 */
 		shellDescribedBy() {
 			const ids = []
@@ -302,7 +363,7 @@ export default {
 		 *
 		 * @return {string|undefined} The ids.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
 		 */
 		describedBy() {
 			return this.shellDescribedBy || undefined
@@ -313,12 +374,13 @@ export default {
 		 *
 		 * @return {boolean} True for a group.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
 		 */
 		group() {
 			return (
 				this.input === 'date'
-				|| (this.input === 'select' && this.config.widget === 'choices')
+				|| (this.input === 'select'
+					&& ['choices', 'timeChoices'].includes(this.config.widget))
 			)
 		},
 
@@ -327,7 +389,7 @@ export default {
 		 *
 		 * @return {string} The locale.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
 		 */
 		dayLocale() {
 			if (this.locale !== '') {

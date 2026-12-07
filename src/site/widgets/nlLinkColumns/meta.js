@@ -18,8 +18,13 @@ export const metaOf = {
 	synonyms: ['kolommen', 'bestuur', 'organisatie', 'band', 'linkgroepen'],
 	fields: [
 		{ name: 'heading', kind: 'string', label: 'Kop boven de kolommen' },
-		{ name: 'columns', kind: 'json', label: 'Kolommen (title, links)' },
+		{
+			name: 'columns',
+			kind: 'json',
+			label: 'Kolommen (title, text, items, links, more)',
+		},
 		{ name: 'tone', kind: 'string', label: 'Ondergrond: surface of plain' },
+		{ name: 'look', kind: 'string', label: 'Weergave: links of ruled' },
 	],
 	defaultSize: { gridWidth: 12, gridHeight: 4 },
 	scope: 'public',

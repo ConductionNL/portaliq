@@ -261,7 +261,89 @@ test('site: each empty state says why, and the screen reads the details when it 
 		live: true,
 		details: null,
 		api: { fetchRegisteredDetails: async () => PERSON },
+		saveMailedExport() {},
 	}
 	await page.mounted.call(vm)
 	assert.deepEqual(vm.details, PERSON)
+})
+
+// Board zuidwaard/PtAccount: the portal words a sentence under the heading.
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-sentence-under-my-details
+test('site: a portal words the sentence under My details, in the page language', async () => {
+	const portal = {
+		detailsIntro: 'Zo kennen wij je.',
+		detailsIntros: { en: 'This is how we know you.' },
+	}
+	const nl = await renderSfc(SITE_PAGE, { api: {}, t, locale: 'nl', portal, initialDetails: PERSON })
+	assert.match(nl, /data-testid="details-intro"[^>]*>\s*Zo kennen wij je\./)
+	const en = await renderSfc(SITE_PAGE, { api: {}, t, locale: 'en', portal, initialDetails: PERSON })
+	assert.match(en, /data-testid="details-intro"[^>]*>\s*This is how we know you\./)
+	const none = await renderSfc(SITE_PAGE, { api: {}, t, locale: 'nl', initialDetails: PERSON })
+	assert.doesNotMatch(none, /details-intro/)
+	const site = JSON.parse(readFileSync(join(ROOT, 'lib', 'Settings', 'sites', 'mijn-zuidwaard.json'), 'utf8'))
+	assert.match(site.portal.detailsIntro, /^Zo kennen wij je\. Klopt er iets niet\?/)
+})
+
+// board zuidwaard/PtAccount: a way in without a registration identifier on a
+// page other apps fill says nothing about registered details; a source that
+// fails still says so (REQ-IRD-003).
+test('My details leaves the no-identifier line out when other apps fill the page', async () => {
+	const { showsUnavailable } = await import(
+		pathToFileURL(join(ROOT, 'src', 'site', 'pages', 'e', 'registeredDetails.js')).href
+	)
+	const noId = { available: false, reason: 'no_registration_identifier' }
+	assert.equal(showsUnavailable(noId, 0), true)
+	assert.equal(showsUnavailable(noId, 3), false)
+	assert.equal(showsUnavailable({ available: false, reason: 'unavailable' }, 3), true)
+	assert.equal(showsUnavailable({ available: false, reason: 'not_found' }, 3), true)
+	assert.equal(showsUnavailable({ available: false, reason: 'no_account' }, 3), true)
+	assert.equal(showsUnavailable({ available: true, kind: 'person' }, 0), false)
+	assert.equal(showsUnavailable(null, 0), false)
+})
+
+// Board zuidwaard/PtAccount: the portal's own "Je gegevens en privacy" card
+// ends My details, in the page language, its rows opening pages of the site.
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-its-own-cards-at-the-end-of-my-details
+test('site: a portal words its own cards at the end of My details', async () => {
+	const { detailsCardsIn } = await import(
+		pathToFileURL(join(ROOT, 'src', 'site', 'pages', 'e', 'registeredDetails.js')).href
+	)
+	const site = JSON.parse(readFileSync(join(ROOT, 'lib', 'Settings', 'sites', 'mijn-zuidwaard.json'), 'utf8'))
+	const cards = site.portal.detailsCards
+	const [nl] = detailsCardsIn(cards, 'nl')
+	assert.equal(nl.title, 'Je gegevens en privacy')
+	assert.deepEqual(nl.rows.map((row) => [row.title, row.route, row.action]), [
+		['Download alles wat we over je hebben', '', 'exportAll'],
+		['Vraag om verwijdering', '/contact', ''],
+		['Wie wat ziet', '/privacy', ''],
+	])
+	assert.equal(nl.before, 'Wat we bewaren en hoelang staat in de ')
+	assert.deepEqual(nl.link, { label: 'privacyverklaring', route: '/privacy' })
+	assert.equal(nl.after, '. Vragen? Mail privacy@zuidwaard.example.')
+	const [en] = detailsCardsIn(cards, 'en-GB')
+	assert.equal(en.title, 'Your data and privacy')
+	assert.equal(en.rows[0].title, 'Download everything we have about you')
+	assert.equal(en.rows[0].action, 'exportAll', 'a translated row keeps its action')
+	assert.equal(en.rows[2].title, 'Who sees what')
+	assert.equal(en.rows[2].route, '/privacy', 'a translated row keeps its route')
+	assert.equal(en.link.label, 'privacy statement')
+	// No link: the placeholder goes, the line stays; a link without one follows the line.
+	const [bare] = detailsCardsIn([{ title: 'X', text: 'See the {link}.' }], 'nl')
+	assert.equal(bare.before, 'See the.')
+	assert.equal(bare.link, null)
+	const [tail] = detailsCardsIn([{ title: 'X', text: 'Read more:', link: { label: 'here', route: '/p' } }], 'nl')
+	assert.equal(tail.before, 'Read more: ')
+	assert.deepEqual(detailsCardsIn([{ text: 'no heading' }], 'nl'), [])
+	assert.deepEqual(detailsCardsIn(null, 'nl'), [])
+
+	const html = await renderSfc(SITE_PAGE, { api: {}, t, locale: 'nl', portal: site.portal, initialDetails: PERSON })
+	assert.match(html, /data-testid="details-card"/)
+	assert.match(html, /Je gegevens en privacy/)
+	assert.equal((html.match(/data-testid="details-card-row"/g) || []).length, 3)
+	// download-everything-we-hold: the row is a button, and 'Alles downloaden' stands beside the heading.
+	assert.match(html, /<button[^>]*data-testid="details-export-row"/)
+	assert.match(html, /data-testid="details-export"[^>]*>\s*Download everything/)
+	assert.match(html, /Wat we bewaren en hoelang staat in de <a[^>]*>privacyverklaring<\/a>\. Vragen\?/)
+	const none = await renderSfc(SITE_PAGE, { api: {}, t, locale: 'nl', initialDetails: PERSON })
+	assert.doesNotMatch(none, /details-card/)
 })

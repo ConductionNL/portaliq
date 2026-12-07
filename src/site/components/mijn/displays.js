@@ -7,9 +7,12 @@
 // so node tests them. A field a block names but a row lacks shows nothing,
 // never the field's name.
 //
-// @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
 
-import { fieldConfigOf, valueLabel } from '../collections/cells.js'
+import { formatTag, textLanguage } from '../../../shared/readingLanguage.js'
+import { fieldConfigOf, formatCell, valueLabel } from '../collections/cells.js'
+import { fullDay, isToday, weekdayDay } from './dates.js'
+import { MIJN_LANGUAGES } from './languages.js'
 
 /** The tones a status pill may take. */
 const TONES = ['neutral', 'success', 'warning', 'error']
@@ -39,6 +42,35 @@ export function textOf(row, field, collection) {
 }
 
 /**
+ * A field's text, with a number written the way the page's language writes
+ * it ("6,9" in Dutch, "6.9" in English). Without a locale, or for anything
+ * but a finite number, it is `textOf`.
+ *
+ * @param {object} row The row.
+ * @param {string} field The field.
+ * @param {object} [collection] The collection, for its value labels.
+ * @param {string} [locale] The page language.
+ * @return {string} The text.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-writes-a-number-in-the-pages-language
+ */
+export function localText(row, field, collection = null, locale = '') {
+	const value = field ? row?.[field] : undefined
+	if (
+		locale
+		&& typeof value === 'number'
+		&& Number.isFinite(value)
+		&& valueLabel(value, fieldConfigOf(collection, field).valueLabels) === undefined
+	) {
+		try {
+			return new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value)
+		} catch {
+			return String(value)
+		}
+	}
+	return textOf(row, field, collection)
+}
+
+/**
  * Several fields joined: "Sami · Ziek".
  *
  * @param {object} row The row.
@@ -52,6 +84,151 @@ export function joined(row, fields, glue = ' · ', collection = null) {
 		.map((field) => textOf(row, field, collection))
 		.filter(Boolean)
 		.join(glue)
+}
+
+/**
+ * A place in a row's sentence: a field name, then at most three `.key` or
+ * `.index` steps into it ("{invoiceLines.0.itemName}").
+ */
+const PLACE = /\{([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+){0,3})\}/g
+
+/**
+ * The text at a place: a plain field reads as `textOf`; a path walks into the
+ * field and reads the string or number it ends on, '' for anything else.
+ * With a locale and a day, a date at the end of a path reads in words.
+ *
+ * @param {object} row The row.
+ * @param {string} place The field or the path.
+ * @param {object} [collection] The collection, for its value labels.
+ * @param {string} [locale] The page language.
+ * @param {Date} [now] Today.
+ * @return {string} The text.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-rows-sentence-may-name-a-path-into-a-field
+ */
+export function placeText(row, place, collection = null, locale = '', now = null) {
+	const [field, ...steps] = String(place).split('.')
+	if (steps.length === 0 && Array.isArray(row?.[field])) {
+		return listInWords(row[field], locale)
+	}
+	if (steps.length === 0) {
+		return now ? sentenceValue(row, field, collection, locale, now) : textOf(row, field, collection)
+	}
+	let value = row?.[field]
+	for (const step of steps) {
+		if (value === null || typeof value !== 'object' || !Object.hasOwn(value, step)) {
+			return ''
+		}
+		value = value[step]
+	}
+	if (typeof value === 'number' && Number.isFinite(value)) {
+		return locale ? localText({ value }, 'value', null, locale) : String(value)
+	}
+	if (typeof value !== 'string') {
+		return ''
+	}
+	return now ? sentenceValue({ value }, 'value', null, locale, now) : value.trim()
+}
+
+/**
+ * A list of names in words, as the page's language joins them: "Niek en
+ * Youssef", "Niek, Sam en Youssef"; "Niek and Youssef" in English. Only the
+ * texts in it count; '' when it holds none.
+ *
+ * @param {Array<unknown>} values The list.
+ * @param {string} [locale] The page language.
+ * @return {string} The words.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-rows-sentence-writes-a-list-as-words
+ */
+export function listInWords(values, locale = '') {
+	const texts = (Array.isArray(values) ? values : [])
+		.filter((value) => typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value)))
+		.map((value) => String(value).trim())
+		.filter(Boolean)
+	if (texts.length < 2) {
+		return texts[0] || ''
+	}
+	const and = { nl: 'en', en: 'and', fr: 'et', de: 'und' }[textLanguage(locale, MIJN_LANGUAGES)]
+	return `${texts.slice(0, -1).join(', ')} ${and} ${texts[texts.length - 1]}`
+}
+
+/**
+ * The initials of a row's person (`avatarField`): the first letter of the
+ * first and of the last word of the name, "KR" for Kees Rozendaal; one
+ * letter for a one-word name, '' without one.
+ *
+ * @param {object} row The row.
+ * @param {string} [field] The field that holds the name.
+ * @return {string} The initials.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-show-a-persons-initials-instead-of-a-date
+ */
+export function initialsOf(row, field) {
+	const value = field ? row?.[field] : undefined
+	const name = Array.isArray(value) ? value[0] : value
+	const words = typeof name === 'string' ? name.trim().split(/\s+/).filter(Boolean) : []
+	if (words.length === 0) {
+		return ''
+	}
+	const first = words[0].charAt(0)
+	const last = words.length > 1 ? words[words.length - 1].charAt(0) : ''
+	return `${first}${last}`.toLocaleUpperCase()
+}
+
+/**
+ * The texts a row lists under its title (`listField`): "De radiatoren staan
+ * open", one per entry of a field that holds a list. An entry may be a text
+ * or an object with a `text`; empty entries are left out, at most twenty are
+ * kept, and a field that holds no list gives none.
+ *
+ * @param {object} row The row.
+ * @param {string} [field] The field that holds the list.
+ * @return {Array<string>} The texts.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-list-the-entries-of-a-field-under-its-text
+ */
+export function listItemsOf(row, field) {
+	const value = field ? row?.[field] : undefined
+	if (!Array.isArray(value)) {
+		return []
+	}
+	return value
+		.map((entry) => {
+			const text = entry !== null && typeof entry === 'object' ? entry.text : entry
+			return typeof text === 'string' || typeof text === 'number' ? String(text).trim() : ''
+		})
+		.filter((text) => text !== '')
+		.slice(0, 20)
+}
+
+/**
+ * A dated row's title: its `titleTemplate` filled from the row when the block
+ * declares one and every name in it has a value, else its title fields joined.
+ *
+ * @param {object} row The row.
+ * @param {object} block The block.
+ * @param {object} [collection] The collection, for its value labels.
+ * @param {string} [locale] The page language, for a list in the sentence.
+ * @return {string} The title.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-be-titled-by-a-sentence-with-fields
+ */
+export function titled(row, block, collection = null, locale = '') {
+	const template =
+		typeof block?.titleTemplate === 'string' ? block.titleTemplate : ''
+	if (template !== '') {
+		let complete = true
+		const text = template.replace(
+			PLACE,
+			(match, name) => {
+				const value = placeText(row, name, collection, locale)
+				if (value === '') {
+					complete = false
+				}
+				return value
+			},
+		)
+		if (complete) {
+			return text.trim()
+		}
+	}
+	return joined(row, block?.titleFields, ' · ', collection)
 }
 
 /**
@@ -79,26 +256,298 @@ export function toneOf(row, block) {
 }
 
 /**
+ * A row's status in words: the block's own word for the stored value
+ * (`statusLabels`, for a status the collection has no words for, such as a
+ * looked-up one: "Ingeleverd" for `submitted`), else the field's text.
+ *
+ * @param {object} row The row.
+ * @param {object} block The block.
+ * @param {object} [collection] The collection, for its value labels.
+ * @param {string} [locale] The page language.
+ * @return {string} The status.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-rows-block-may-name-the-words-of-its-status
+ */
+export function statusText(row, block, collection = null, locale = '') {
+	const value = row?.[block?.statusField]
+	const labels = block?.statusLabels
+	const own =
+		labels && typeof labels === 'object' && value !== undefined && value !== null
+			? labels[String(value)]
+			: undefined
+	if (typeof own === 'string' && own.trim() !== '') {
+		return own.trim()
+	}
+	return localText(row, block?.statusField, collection, locale)
+}
+
+/**
  * `display: rows`: a date tile, a title, a sub line, a quote, a status pill
- * with a line under it.
+ * with a line under it: who set the status and, with `statusNoteAtField`, when.
  *
  * @param {Array<object>} rows The rows.
  * @param {object} block The block.
  * @param {object} [collection] The collection, for its value labels.
- * @return {Array<object>} `{key, row, date, title, subtitle, quote, status, tone, statusNote}`.
+ * @param {string} [locale] The page language, for numbers ("6,9" in Dutch).
+ * @param {Date} [now] Today, for the dates in a sub-line sentence.
+ * @return {Array<object>} `{key, row, date, title, subtitle, quote, amount, status, tone, statusNote, statusNoteAt, statusNoteTemplate}`.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-say-when-its-status-was-set
  */
-export function dateRows(rows, block, collection = null) {
+export function dateRows(rows, block, collection = null, locale = '', now = new Date()) {
 	return (Array.isArray(rows) ? rows : []).map((row, index) => ({
 		key: keyOf(row, index),
 		row,
 		date: String(row?.[block?.dateField] ?? '').trim(),
-		title: joined(row, block?.titleFields, ' · ', collection),
-		subtitle: textOf(row, block?.subtitleField, collection),
+		// Who the row is about, as initials where a date tile would stand
+		// ("KR", the technician who comes); a row with a date keeps its tile.
+		avatar: initialsOf(row, block?.avatarField),
+		// A declared `titleTemplate` ("{givenName} {familyName}") titles the
+		// row; else its title fields joined by a dot ("Sami · Rekenen"). With
+		// `titleDateField` the row's day leads ("Dinsdag 6 oktober").
+		title: [dayTitleOf(row, block, locale, now), titled(row, block, collection, locale)]
+			.filter(Boolean)
+			.join(', '),
+		// A declared sub-line sentence ("factuur {invoiceNumber} · {invoiceDate}
+		// · betalen voor {dueDate}") wins over `subtitleField`.
+		subtitle:
+			subtitleOf(row, block, collection, locale, now)
+			|| localText(row, block?.subtitleField, collection, locale),
 		quote: textOf(row, block?.quoteField, collection),
-		status: textOf(row, block?.statusField, collection),
+		// What the row lists under its text ("wat je kunt voorbereiden").
+		items: listItemsOf(row, block?.listField),
+		// A text the row hands to the foot of the block as a callout
+		// ("De subsidie wordt op jouw rekening gestort ...").
+		callout: localText(row, block?.calloutField, collection, locale),
+		amount: amountOf(row, block, locale),
+		// A grade as its value reads "6,9" on a Dutch page, not "6.9"; a
+		// status the block names words for reads those (`statusLabels`).
+		status: statusText(row, block, collection, locale),
 		tone: toneOf(row, block),
-		statusNote: textOf(row, block?.statusNoteField, collection),
+		...statusNoteOf(row, block, collection),
 	}))
+}
+
+/**
+ * The day a row's title leads with (`titleDateField`): "Dinsdag 6 oktober"
+ * (vaartveld/Detail, one row per lesson). '' when the block names no such
+ * field or the row holds no date there.
+ *
+ * @param {object} row The row.
+ * @param {object} block The block.
+ * @param {string} [locale] The page language.
+ * @param {Date} [now] Today, for a test.
+ * @return {string} The day, or ''.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-be-titled-by-its-day-and-offer-its-row-actions
+ */
+export function dayTitleOf(row, block, locale = '', now = new Date()) {
+	const field = block?.titleDateField
+	if (typeof field !== 'string' || field === '') {
+		return ''
+	}
+	return fullDay(row?.[field], locale, { now })
+}
+
+/**
+ * The words on a row action's button in a dated row: its `rowLabel` with
+ * each `{field}` filled from the row, `{field:day}` as the day in words in
+ * the middle of a sentence ("Inschrijven voor dinsdag 6 oktober"); its
+ * `label` when it has no `rowLabel` or the row leaves a place empty.
+ *
+ * @param {object} action The resolved row action.
+ * @param {object} row The row.
+ * @param {string} [locale] The page language.
+ * @param {Date} [now] Today, for a test.
+ * @return {string} The button's words.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-be-titled-by-its-day-and-offer-its-row-actions
+ */
+export function rowActionLabel(action, row, locale = '', now = new Date()) {
+	const fallback = String(action?.label || action?.id || '')
+	const template = typeof action?.rowLabel === 'string' ? action.rowLabel.trim() : ''
+	if (template === '') {
+		return fallback
+	}
+	let complete = true
+	const text = template.replace(
+		/\{([A-Za-z_][A-Za-z0-9_]*)(:day)?\}/g,
+		(match, name, asDay) => {
+			const raw = row?.[name]
+			const value = asDay
+				? fullDay(raw, locale, { now, lower: true })
+				: (raw === null || raw === undefined || typeof raw === 'object' ? '' : String(raw).trim())
+			if (value === '') {
+				complete = false
+			}
+			return value
+		},
+	)
+	return complete ? text : fallback
+}
+
+/**
+ * A dated row's sub line from its block's sentence: the `subtitleTemplates`
+ * entry for the row's stored status, else `subtitleTemplate`. The sentence's
+ * parts between " · " are filled from the row; a part naming a field the row
+ * leaves empty is left out ("betalen voor {dueDate}" on a row without a due
+ * date), and a date reads as a day in words ("28 november", with the year
+ * when it is not this year's). '' without a sentence or when nothing fills.
+ *
+ * @param {object} row The row.
+ * @param {object} block The block.
+ * @param {object} [collection] The collection, for its value labels.
+ * @param {string} [locale] The page language.
+ * @param {Date} [now] Today.
+ * @return {string} The sub line, or ''.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-write-its-sub-line-as-a-sentence-with-fields
+ */
+export function subtitleOf(row, block, collection = null, locale = '', now = new Date()) {
+	const own = block?.subtitleTemplates
+	const status = String(row?.[block?.statusField] ?? '')
+	let template = block?.subtitleTemplate
+	if (own && typeof own === 'object' && status !== '' && Object.hasOwn(own, status)) {
+		template = own[status]
+	}
+	if (typeof template !== 'string' || template.trim() === '') {
+		return ''
+	}
+	return template
+		.split(' · ')
+		.map((part) => {
+			let complete = true
+			const text = part.replace(PLACE, (match, name) => {
+				const value = sentenceValue(row, name, collection, locale, now)
+				if (value === '') {
+					complete = false
+				}
+				return value
+			})
+			return complete ? text.trim() : ''
+		})
+		.filter(Boolean)
+		.join(' · ')
+}
+
+/**
+ * A field's value in a sentence: a date ("2026-11-28", or a date-time) as a
+ * day in words, anything else as `localText`.
+ *
+ * @param {object} row The row.
+ * @param {string} field The field.
+ * @param {object} [collection] The collection, for its value labels.
+ * @param {string} [locale] The page language.
+ * @param {Date} now Today.
+ * @return {string} The text.
+ */
+function sentenceValue(row, field, collection, locale, now) {
+	if (field.includes('.')) {
+		return placeText(row, field, collection, locale, now)
+	}
+	const value = row?.[field]
+	if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}(T|$)/.test(value.trim())) {
+		const day = /^\d{4}-\d{2}-\d{2}$/.test(value.trim())
+			? new Date(`${value.trim()}T00:00:00`)
+			: new Date(value.trim())
+		if (!Number.isNaN(day.getTime())) {
+			const options = { day: 'numeric', month: 'long' }
+			if (day.getFullYear() !== now.getFullYear()) {
+				options.year = 'numeric'
+			}
+			return day.toLocaleDateString(
+				formatTag(locale, MIJN_LANGUAGES),
+				options,
+			)
+		}
+	}
+	return localText(row, field, collection, locale)
+}
+
+/**
+ * A row's amount in euros (`amountField`): "€ 185,00" on a Dutch page,
+ * "€185.00" on an English one; '' when the block names no amount field or
+ * the row holds no number there.
+ *
+ * @param {object} row The row.
+ * @param {object} block The block.
+ * @param {string} [locale] The page language.
+ * @return {string} The amount, or ''.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-show-an-amount
+ */
+export function amountOf(row, block, locale = '') {
+	const field = block?.amountField
+	if (typeof field !== 'string' || field === '') {
+		return ''
+	}
+	const value = numberOf(row?.[field])
+	if (value === null) {
+		return ''
+	}
+	const lang = formatTag(locale, MIJN_LANGUAGES)
+	return formatCell(value, 'currency', { locale: lang, t: (key) => key })
+}
+
+/**
+ * The line above a dated row's title (`overlineDateField`,
+ * `overlineFields`): the day in words, "Vandaag" on today, then the fields
+ * joined by a dot: "Vandaag · Nederlands", "Vrijdag 2 okt · Economie"
+ * (vaartveld/MyOverview). '' when the block declares neither or the row
+ * fills neither.
+ *
+ * @param {object} row The row.
+ * @param {object} block The block.
+ * @param {object} [collection] The collection, for its value labels.
+ * @param {{now?: Date, tr?: (key: string) => string, locale?: string}} [context] Today, the translator and the page language.
+ * @return {string} The line.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-carry-a-line-above-its-title
+ */
+export function overlineOf(row, block, collection = null, context = {}) {
+	const now = context.now || new Date()
+	const field = block?.overlineDateField
+	const value = field ? row?.[field] : ''
+	let day = ''
+	if (value) {
+		day = isToday(value, now)
+			? (typeof context.tr === 'function' ? context.tr('Today') : 'Today')
+			: weekdayDay(value, context.locale, now)
+	}
+	return [day, joined(row, block?.overlineFields, ' · ', collection)]
+		.filter(Boolean)
+		.join(' · ')
+}
+
+/**
+ * The note under a row's status: the entry of `statusNotes` for the row's
+ * stored status value when the block declares one, else `statusNoteField`
+ * and `statusNoteAtField`.
+ *
+ * @param {object} row The row.
+ * @param {object} block The block.
+ * @param {object} [collection] The collection, for its value labels.
+ * @return {{statusNote: string, statusNoteAt: string, statusNoteTemplate: string}}
+ * @spec openspec/changes/rows-status-note-per-state/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-say-a-different-note-per-status
+ */
+export function statusNoteOf(row, block, collection = null) {
+	const own = ownStatusNote(row, block)
+	const field = own ? own.field : block?.statusNoteField
+	const atField = own ? own.atField : block?.statusNoteAtField
+	return {
+		statusNote: textOf(row, field, collection),
+		statusNoteAt: atField ? String(row?.[atField] ?? '').trim() : '',
+		statusNoteTemplate: typeof own?.template === 'string' ? own.template : '',
+	}
+}
+
+/**
+ * The block's own `statusNotes` entry for the row's stored status value.
+ *
+ * @param {object} row The row.
+ * @param {object} block The block.
+ * @return {object|null} `{field, atField, template}`, or null.
+ */
+function ownStatusNote(row, block) {
+	const notes = block?.statusNotes
+	if (!notes || typeof notes !== 'object') {
+		return null
+	}
+	const value = String(row?.[block?.statusField] ?? '')
+	return Object.hasOwn(notes, value) ? notes[value] : null
 }
 
 /**
@@ -145,10 +594,7 @@ export function numberOf(value) {
  * @return {string} The mark.
  */
 export function markText(value, locale) {
-	const english = String(locale || 'nl')
-		.toLowerCase()
-		.startsWith('en')
-	return new Intl.NumberFormat(english ? 'en-GB' : 'nl-NL', {
+	return new Intl.NumberFormat(formatTag(locale, MIJN_LANGUAGES), {
 		minimumFractionDigits: 1,
 		maximumFractionDigits: 1,
 	}).format(value)
@@ -256,4 +702,28 @@ export function segmentsOf(row, block) {
 			width: `${Math.min(100, (segment.value / total) * 100).toFixed(2)}%`,
 		})),
 	}
+}
+
+/**
+ * Whether a dated row draws its status as a switch (`switchValues`), and
+ * which way it stands: 'on' or 'off' when the row's status field holds one
+ * of the block's two values, '' otherwise (the row keeps its pill and its
+ * buttons, a signed mandate beside two consents).
+ *
+ * @param {object} row The row.
+ * @param {object} block The block.
+ * @return {''|'on'|'off'} The switch's position, or '' for no switch.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-rows-block-may-draw-a-two-state-status-as-a-switch
+ */
+export function switchOf(row, block) {
+	const values = block?.switchValues
+	const field = block?.statusField
+	if (!values || typeof field !== 'string' || typeof values.on !== 'string' || typeof values.off !== 'string') {
+		return ''
+	}
+	const value = row?.[field]
+	if (value === values.on) {
+		return 'on'
+	}
+	return value === values.off ? 'off' : ''
 }

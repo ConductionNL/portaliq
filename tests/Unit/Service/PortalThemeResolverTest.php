@@ -17,8 +17,10 @@ namespace OCA\Portaliq\Tests\Unit\Service;
 
 use OCA\Portaliq\Service\PortalThemeResolver;
 use OCA\Portaliq\Service\Theme\PortalCustomThemeSets;
+use OCA\Portaliq\Service\Theme\PortalThemeParents;
 use OCA\Thematiq\Service\CustomTokenSetValidator;
 use OCP\App\IAppManager;
+use OCP\IConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -40,6 +42,13 @@ class PortalThemeResolverTest extends TestCase {
 
 	private string $themeRoot;
 
+
+	/**
+	 * A dark variant in the shape the theme app's generator writes since v10.
+	 *
+	 * @var string
+	 */
+	private const ROOT_SCOPED_DARK = "@media (prefers-color-scheme: dark) {\n\tbody:not([data-theme-light]),\n\t:root:is(:not(:has(> body:is([data-theme-light])))) {\n\t\t--nldesign-color-text: #eeeeee;\n\t}\n}\n";
 
 	/**
 	 * Build a throwaway theme app directory: a catalogue, two real token files
@@ -514,34 +523,12 @@ class PortalThemeResolverTest extends TestCase {
 
 
 	/**
-	 * THE DARK VARIANT IS NOT RESOLVED, AND THAT IS THE DECISION UNDER TEST.
-	 *
-	 * The theme app generates `css/tokens/dark/<id>.css`; the fixture has one
-	 * for `vng`. Serving it is one line, it was written, and it was measured on
-	 * a live portal twice:
-	 *
-	 *   before the theme app was fixed  0 of 1,152,000 pixels changed — the
-	 *                                   artefact rewrote `--nldesign-color-*`
-	 *                                   and the page is painted from
-	 *                                   `--utrecht-*`
-	 *   after                           53% of pixels changed and 10 of 11 text
-	 *                                   nodes fell below 4.5:1 — #e5e5e5
-	 *                                   headings on white bands, ratio 1.26
-	 *
-	 * The site has no token-driven surface layer, so darkening the text without
-	 * the surfaces is worse than no dark mode. This test exists so that adding
-	 * the one line back is a deliberate act with a red test attached, rather
-	 * than an obvious-looking improvement.
-	 *
-	 * @return void
-	 */
-	/**
 	 * Task 2.3: the theme app's public font stylesheet is linked by route when
 	 * the installed build has font uploads, and not at all when it has none.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/tasks.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
 	 */
 	public function testTheUploadedFontsStylesheetIsLinkedOnlyWhenTheThemeAppHasOne(): void {
 		$this->assertNull($this->resolver()->fontStylesheetRoute(), 'a build without font uploads has no route');
@@ -553,7 +540,7 @@ class PortalThemeResolverTest extends TestCase {
 		$appManager->method('getAppPath')->willReturn($this->themeRoot);
 		$this->assertSame('thematiq.font.css', (new PortalThemeResolver(appManager: $appManager))->fontStylesheetRoute());
 
-		$template = (string)file_get_contents(__DIR__ . '/../../../templates/site.php');
+		$template = (string)file_get_contents(__DIR__ . '/../../../templates/parts/site-stylesheets.php');
 		$this->assertMatchesRegularExpression('/fontStylesheetRoute\(\);\s*if \(\$fontRoute !== null\) \{\s*\$stylesheets\[\] = \$url->linkToRoute\(\$fontRoute\);/', $template);
 	}//end testTheUploadedFontsStylesheetIsLinkedOnlyWhenTheThemeAppHasOne()
 
@@ -565,7 +552,7 @@ class PortalThemeResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/tasks.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
 	 */
 	public function testACustomSetResolvesOnlyWhenTheValidatorPassesItsFile(): void {
 		$validator = new CustomTokenSetValidator();
@@ -600,14 +587,59 @@ class PortalThemeResolverTest extends TestCase {
 	}//end testACustomSetResolvesOnlyWhenTheValidatorPassesItsFile()
 
 
-	public function testTheDarkVariantIsDeliberatelyNotResolved(): void {
-		$this->assertFileExists($this->themeRoot . '/css/tokens/dark/vng.css');
-		$this->assertFalse(
-			method_exists($this->resolver(), 'darkStylesheetFor'),
-			'A dark variant must not be resolvable until the site paints its surfaces from tokens '
-			. '— see templates/site.php for the measurements.'
-		);
-	}//end testTheDarkVariantIsDeliberatelyNotResolved()
+	/**
+	 * A set's dark variant resolves when it applies on `:root` and the theme
+	 * app's dark variants switch is on (nldesign-theme-integration 2.2).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/nldesign-theme-integration/spec.md#requirement-a-visitor-who-prefers-dark-must-get-the-sets-dark-variant
+	 */
+	public function testTheDarkVariantResolvesWhenItAppliesOnRoot(): void {
+		file_put_contents($this->themeRoot . '/css/tokens/dark/vng.css', self::ROOT_SCOPED_DARK);
+
+		$this->assertSame('tokens/dark/vng', $this->resolver()->darkStylesheetFor(theme: 'vng'));
+	}//end testTheDarkVariantResolvesWhenItAppliesOnRoot()
+
+	/**
+	 * A dark variant scoped to `body` alone is not linked: the bridge maps
+	 * the roles on `:root`, so it would darken the text and leave the bands
+	 * light (measured 30 Nov 2026: 25 text nodes below AA).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/nldesign-theme-integration/spec.md#requirement-a-visitor-who-prefers-dark-must-get-the-sets-dark-variant
+	 */
+	public function testABodyScopedDarkVariantIsNotLinked(): void {
+		file_put_contents($this->themeRoot . '/css/tokens/dark/vng.css', '@media (prefers-color-scheme: dark){body:not([data-theme-light]){--nldesign-color-text:#eee}}');
+
+		$this->assertNull($this->resolver()->darkStylesheetFor(theme: 'vng'));
+	}//end testABodyScopedDarkVariantIsNotLinked()
+
+	/**
+	 * The theme app's own switch decides, and an unresolved set or a set
+	 * without a dark file links nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/nldesign-theme-integration/spec.md#requirement-a-visitor-who-prefers-dark-must-get-the-sets-dark-variant
+	 */
+	public function testTheDarkVariantFollowsTheThemeAppSwitch(): void {
+		file_put_contents($this->themeRoot . '/css/tokens/dark/vng.css', self::ROOT_SCOPED_DARK);
+		$this->appManager->method('isInstalled')->willReturnCallback(static fn (string $id): bool => $id === 'thematiq');
+		$this->appManager->method('getAppPath')->willReturn($this->themeRoot);
+
+		$off = $this->createMock(IConfig::class);
+		$off->expects($this->once())->method('getAppValue')->with('thematiq', 'dark_variants', '1')->willReturn('0');
+		$this->assertNull((new PortalThemeResolver(appManager: $this->appManager, config: $off))->darkStylesheetFor(theme: 'vng'));
+
+		$on = $this->createMock(IConfig::class);
+		$on->method('getAppValue')->willReturn('1');
+		$resolver = new PortalThemeResolver(appManager: $this->appManager, config: $on);
+		$this->assertSame('tokens/dark/vng', $resolver->darkStylesheetFor(theme: 'vng'));
+		$this->assertNull($resolver->darkStylesheetFor(theme: 'venray'), 'no dark file');
+		$this->assertNull($resolver->darkStylesheetFor(theme: 'orphan'), 'not in the catalogue');
+	}//end testTheDarkVariantFollowsTheThemeAppSwitch()
 
 
 
@@ -740,4 +772,101 @@ class PortalThemeResolverTest extends TestCase {
 	}//end testALogoVariantNeedsItsFileAndAResolvedSet()
 
 
+
+	/**
+	 * REQ-PTB-003: a child loads after its parent; the theme itself is not in the list.
+	 *
+	 * @return void
+	 */
+	public function testAParentIsLinkedBeforeItsChild(): void {
+		file_put_contents($this->themeRoot . '/css/tokens/lasuite.css', ':root{}');
+		file_put_contents($this->themeRoot . '/css/tokens/frankendesk.css', ':root{}');
+		file_put_contents(
+			$this->themeRoot . '/token-sets.json',
+			(string)json_encode([
+				['id' => 'lasuite'],
+				['id' => 'frankendesk', 'extends' => 'lasuite'],
+				['id' => 'vng'],
+			])
+		);
+
+		$this->assertSame(['tokens/lasuite'], (new PortalThemeParents($this->resolver()))->stylesheetsFor('frankendesk'));
+		$this->assertSame([], (new PortalThemeParents($this->resolver()))->stylesheetsFor('vng'));
+	}//end testAParentIsLinkedBeforeItsChild()
+
+
+	/**
+	 * REQ-PTB-003: two sets that extend each other link each once, and a long
+	 * chain stops after four hops.
+	 *
+	 * @return void
+	 */
+	public function testACycleLinksEachSetOnceAndAChainStopsAtFourHops(): void {
+		foreach (['a', 'b', 'c0', 'c1', 'c2', 'c3', 'c4', 'c5'] as $id) {
+			file_put_contents($this->themeRoot . '/css/tokens/' . $id . '.css', ':root{}');
+		}
+
+		file_put_contents(
+			$this->themeRoot . '/token-sets.json',
+			(string)json_encode([
+				['id' => 'a', 'extends' => 'b'],
+				['id' => 'b', 'extends' => 'a'],
+				['id' => 'c0', 'extends' => 'c1'],
+				['id' => 'c1', 'extends' => 'c2'],
+				['id' => 'c2', 'extends' => 'c3'],
+				['id' => 'c3', 'extends' => 'c4'],
+				['id' => 'c4', 'extends' => 'c5'],
+				['id' => 'c5'],
+			])
+		);
+
+		$this->assertSame(['tokens/b'], (new PortalThemeParents($this->resolver()))->stylesheetsFor('a'));
+		$this->assertSame(['tokens/c4', 'tokens/c3', 'tokens/c2', 'tokens/c1'], (new PortalThemeParents($this->resolver()))->stylesheetsFor('c0'));
+	}//end testACycleLinksEachSetOnceAndAChainStopsAtFourHops()
+
+
+	/**
+	 * A theme that is named and does not resolve is reported by name; one that
+	 * resolves, and a portal with no theme at all, are not
+	 * (portal-theme-application, an unresolvable theme is obvious).
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-portal-theme-application/specs/portaliq-cms/spec.md#requirement-an-unresolvable-theme-must-be-obvious-not-silently-default
+	 *
+	 * @return void
+	 */
+	public function testAThemeThatDoesNotResolveIsReportedByName(): void {
+		$this->appManager->method('isInstalled')->willReturn(true);
+		$this->appManager->method('getAppPath')->willReturn($this->themeRoot);
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with($this->stringContains('theme does not resolve'), ['theme' => 'no-such-municipality']);
+
+		$resolver = new PortalThemeResolver(appManager: $this->appManager, logger: $logger);
+
+		$this->assertNull($resolver->stylesheetFor(theme: 'no-such-municipality'));
+		$this->assertNotNull($resolver->stylesheetFor(theme: 'vng'), 'a theme that resolves says nothing');
+		$this->assertNull($resolver->stylesheetFor(theme: ''), 'a portal with no theme says nothing');
+	}//end testAThemeThatDoesNotResolveIsReportedByName()
+
+	/**
+	 * A named theme on an installation without the theme app names the
+	 * missing app as the cause.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-portal-theme-application/specs/portaliq-cms/spec.md#requirement-portaliq-must-declare-its-dependency-on-themiq
+	 *
+	 * @return void
+	 */
+	public function testAMissingThemeAppIsNamedAsTheCause(): void {
+		$this->appManager->method('isInstalled')->willReturn(false);
+		$this->appManager->method('isEnabledForAnyone')->willReturn(false);
+		$this->appManager->method('getAppPath')->willThrowException(new \OCP\App\AppPathNotFoundException('thematiq'));
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->logicalAnd($this->stringContains('theme does not resolve'), $this->stringContains('thematiq or nldesign'), $this->stringContains('is not installed')),
+			['theme' => 'vng']
+		);
+
+		$resolver = new PortalThemeResolver(appManager: $this->appManager, logger: $logger);
+
+		$this->assertNull($resolver->stylesheetFor(theme: 'vng'));
+	}//end testAMissingThemeAppIsNamedAsTheCause()
 }//end class

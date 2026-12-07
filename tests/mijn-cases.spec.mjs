@@ -19,6 +19,7 @@ import {
 	caseCard,
 	casesOnScreen,
 	isClosedCase,
+	outcomeLine,
 	stepPosition,
 	turnSentence,
 } from '../src/site/components/mijn/cases.js'
@@ -206,6 +207,109 @@ test('where a case stands, whose turn it is, and which cases are closed', () => 
 		more: true,
 	})
 	assert.equal(casesOnScreen(rows, { limit: 10 }, ZAKEN).rows.length, 6)
+	// Without `open` the closed cases come after the open ones (board
+	// rijkshuisstijl/PtOverview: the granted parking permit stands last).
+	assert.deepEqual(
+		casesOnScreen(rows, { open: false, limit: 10 }, ZAKEN).rows.map(
+			(row) => row.id,
+		),
+		[1, 3, 4, 5, 6, 2],
+	)
+})
+
+test('a closed case says how it ended, on the day it closed', async () => {
+	const en = mijnTranslator(null, 'en')
+	const permit = {
+		id: 'z-9',
+		title: 'Parkeervergunning voor bewoners',
+		statusPublicLabel: 'Afgerond',
+		resultPublicLabel: 'Verleend',
+		endDate: '2026-09-21',
+	}
+	const context = { locale: 'nl', today: TODAY }
+	assert.equal(
+		outcomeLine(permit, { tr: nl, ...context }),
+		'Verleend op 21 september',
+	)
+	assert.equal(
+		outcomeLine(permit, { tr: en, locale: 'en', today: TODAY }),
+		'Verleend on 21 September',
+	)
+	assert.equal(
+		outcomeLine({ ...permit, resultPublicLabel: '' }, { tr: nl, ...context }),
+		'Afgerond op 21 september',
+	)
+	assert.equal(
+		outcomeLine({ resultPublicLabel: 'Verleend' }, { tr: nl, ...context }),
+		'Verleend',
+	)
+	assert.equal(outcomeLine({}, { tr: nl, ...context }), '')
+	const card = caseCard(permit, ZAKEN, { tr: nl, ...context })
+	assert.equal(card.closed, true)
+	assert.equal(card.outcome, 'Verleend op 21 september')
+	assert.equal(caseCard(WOO, ZAKEN, { tr: nl, ...context }).outcome, '')
+	// The row draws the status tag over how it ended, not a step line.
+	const html = await renderComponent(CaseCard, {
+		card,
+		display: 'row',
+		line: 'Gemeente Zuiddrecht · Z-2026-04412',
+	})
+	assert.match(html, /Afgerond/)
+	assert.match(
+		html,
+		/data-testid="mijn-case-card-step-line"[^>]*>Verleend op 21 september/,
+	)
+})
+
+test('the current step names the next one, inside a sentence, and only there', async () => {
+	const html = await renderComponent(ProcessSteps, {
+		steps: STEPS,
+		tr: nl,
+		locale: 'nl',
+		today: TODAY,
+	})
+	const items = html.split('<li ').slice(1)
+	assert.match(
+		items[1],
+		/<p class="pq-process-steps__next" data-testid="mijn-step-next">\s*Volgende stap: besluit\s*<\/p>/,
+	)
+	for (const index of [0, 2, 3]) {
+		assert.doesNotMatch(items[index], /mijn-step-next/)
+	}
+})
+
+test('the current step holds the case button, before the next step, and only there', async () => {
+	// case-page-tasks-decision-dates-and-next-step T08: board Zaak draws
+	// "Stuur de ontbrekende stukken" between the step's words and the next step.
+	const html = await renderComponent(ProcessSteps, {
+		steps: STEPS,
+		tr: nl,
+		locale: 'nl',
+		today: TODAY,
+		action: { label: 'Stuur de ontbrekende stukken', run: () => {} },
+	})
+	const items = html.split('<li ').slice(1)
+	assert.match(items[1], /data-testid="mijn-step-action"[^>]*>\s*Stuur de ontbrekende stukken\s*<\/button>/)
+	assert.ok(items[1].indexOf('mijn-step-action') < items[1].indexOf('mijn-step-next'))
+	for (const index of [0, 2, 3]) {
+		assert.doesNotMatch(items[index], /mijn-step-action/)
+	}
+	const without = await renderComponent(ProcessSteps, { steps: STEPS, tr: nl, locale: 'nl', today: TODAY })
+	assert.doesNotMatch(without, /mijn-step-action/)
+})
+
+test('the last step being current names no next step', async () => {
+	const steps = STEPS.map((step, index) => ({
+		...step,
+		state: index === STEPS.length - 1 ? 'current' : 'done',
+	}))
+	const html = await renderComponent(ProcessSteps, {
+		steps,
+		tr: nl,
+		locale: 'nl',
+		today: TODAY,
+	})
+	assert.doesNotMatch(html, /mijn-step-next/)
 })
 
 test('process steps are an ordered list; the current step is marked, a done step says so', async () => {
@@ -230,7 +334,11 @@ test('process steps are an ordered list; the current step is marked, a done step
 	)
 	assert.doesNotMatch(items[0] + items[2], /aria-current/)
 	assert.match(items[0], /<span class="sr-only">Gereed: <\/span>Ontvangen/)
-	assert.match(items[0], /<time datetime="2026-10-02">2 oktober<\/time>/)
+	assert.match(
+		items[0],
+		/<time datetime="2026-10-02">2 oktober 2026<\/time>/,
+		'a step date carries its year, also in this year',
+	)
 	assert.match(items[1], /Wij zoeken de documenten\./)
 	assert.match(
 		items[0],
@@ -279,7 +387,7 @@ test('a cases block shows open cases as cards and asks for steps only for the ca
 	await ctx.loadSteps()
 	assert.equal(asked.length, 4, 'a card is asked once')
 	assert.equal(ctx.entries[0].card.position.text, 'Stap 2 van 4')
-	assert.equal(ctx.entries[0].route, '/mijn/dossiq/zaken')
+	assert.equal(ctx.entries[0].route, '/mijn/dossiq/zaken/z-3')
 
 	const html = await renderComponent(
 		inState(CasesBlock, { steps: { 'z-3': { steps: STEPS } } }),
@@ -483,4 +591,79 @@ test('a page renders its cases and steps blocks and loads the cases collection',
 	assert.deepEqual(collectionIdsFor(page), ['mijnZaken', 'weg'])
 	assert.equal(typeof blocks.cases, 'function')
 	assert.equal(typeof blocks.steps, 'function')
+})
+
+// mandated-case-opens-on-its-record-page: a case opened under a mandate reads
+// where it stands under that mandate; the API names it on the route.
+test('a case read under a mandate asks its steps under that mandate', async () => {
+	const asked = []
+	const ctx = instance(StepsBlock, {
+		block: { type: 'steps', collection: 'mijnZaken' },
+		collection: ZAKEN,
+		record: { id: 'z-henk', _mandate: { id: 'm-henk', label: 'Henk Bakker' } },
+		api: {
+			fetchSteps: async (collection, id, mandateId) => {
+				asked.push([id, mandateId])
+				return { label: '', steps: STEPS }
+			},
+		},
+	})
+	await ctx.load()
+	assert.deepEqual(asked, [['z-henk', 'm-henk']])
+
+	const calls = []
+	globalThis.window = {
+		localStorage: { getItem: () => 'token-1', setItem() {}, removeItem() {} },
+	}
+	const savedFetch = globalThis.fetch
+	globalThis.fetch = async (url) => {
+		calls.push(url)
+		return { ok: true, json: async () => ({ steps: [], entries: [] }) }
+	}
+	try {
+		const api = createPortalApi({ apiBase: '/apps/portaliq/portal/api' })
+		await api.fetchSteps(ZAKEN, 'z-henk', 'm-henk')
+		await api.fetchTimeline(ZAKEN, 'z-henk', 'm-henk')
+		await api.fetchSteps(ZAKEN, 'z-own')
+	} finally {
+		globalThis.fetch = savedFetch
+		delete globalThis.window
+	}
+	assert.match(calls[0], /\/z-henk\/steps\?collection=mijnZaken&mandate=m-henk$/)
+	assert.match(
+		calls[1],
+		/\/z-henk\/timeline\?collection=mijnZaken&mandate=m-henk$/,
+	)
+	assert.match(
+		calls[2],
+		/\/z-own\/steps\?collection=mijnZaken$/,
+		'an own case names no mandate',
+	)
+})
+
+test('the record page detail card asks a mandated case its history under that mandate', async () => {
+	const component = await loadSfc('src/site/components/collections/DetailCard.vue')
+	const asked = []
+	const self = (row) => ({
+		row,
+		rowId: row.id,
+		collection: { ...ZAKEN, timeline: true },
+		timeline: undefined,
+		api: {
+			fetchTimeline: async (...args) => {
+				asked.push(args.slice(1))
+				return { entries: [] }
+			},
+		},
+	})
+
+	await component.methods.readTimeline.call(
+		self({ id: 'z-henk', _mandate: { id: 'm-henk' } }),
+	)
+	await component.methods.readTimeline.call(self({ id: 'z-own' }))
+
+	assert.deepEqual(asked, [
+		['z-henk', 'm-henk'],
+		['z-own', ''],
+	])
 })

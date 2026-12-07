@@ -10,6 +10,7 @@
  * Imports only strings.js, so node can test it.
  */
 
+import { readsEnglish } from '../../../shared/readingLanguage.js'
 import strings from './strings.js'
 
 /**
@@ -18,7 +19,7 @@ import strings from './strings.js'
  * @param {string} text The text.
  * @param {Record<string, string|number>} [vars] The values.
  * @return {string} The filled text.
- * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
+ * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
  */
 export function interpolate(text, vars) {
 	let out = String(text)
@@ -33,14 +34,14 @@ export function interpolate(text, vars) {
  *
  * @param {string} [locale] The locale the shell passed.
  * @return {string} `nl` or `en`.
- * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
+ * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
  */
 export function pageLocale(locale) {
 	const raw =
 		locale
 		|| (typeof document !== 'undefined' && document.documentElement?.lang)
 		|| 'nl'
-	return String(raw).toLowerCase().startsWith('en') ? 'en' : 'nl'
+	return readsEnglish(raw) ? 'en' : 'nl'
 }
 
 /**
@@ -49,11 +50,25 @@ export function pageLocale(locale) {
  * @param {((key: string, vars?: object) => string)|null} t The shell's translator, or null.
  * @param {string} [locale] The page language.
  * @return {(key: string, vars?: object) => string} The translator.
- * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
+ * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
  */
 export function withStrings(t, locale) {
-	const bundle = strings[pageLocale(locale)] || strings.nl
-	return (key, vars) => {
+	return withBundles(strings, t, locale)
+}
+
+/**
+ * A translator over the shell's `t`, falling back to the given `{nl, en}`
+ * strings, for any folder of pages that keeps its own.
+ *
+ * @param {{nl: object, en?: object}} bundles The folder's strings by language.
+ * @param {((key: string, vars?: object) => string)|null} t The shell's translator, or null.
+ * @param {string} [locale] The page language.
+ * @return {(key: string, vars?: object) => string} The translator.
+ * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-account-pages-speak-the-pages-language
+ */
+export function withBundles(bundles, t, locale) {
+	const bundle = bundles[pageLocale(locale)] || bundles.en || bundles.nl
+	const translate = (key, vars) => {
 		const own = interpolate(bundle[key] || key, vars)
 		if (typeof t !== 'function') {
 			return own
@@ -69,4 +84,9 @@ export function withStrings(t, locale) {
 		}
 		return shell
 	}
+	// Pass on the portal's own words (src/site/lib/portalTexts.js).
+	if (typeof t === 'function' && t.portalWords) {
+		translate.portalWords = t.portalWords
+	}
+	return translate
 }

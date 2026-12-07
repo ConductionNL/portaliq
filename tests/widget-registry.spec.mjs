@@ -55,7 +55,7 @@ function sharedKeys() {
 
 /** The design that fixes the record, read as the authority it is. */
 const DESIGN = new URL(
-	'../openspec/changes/site-nlds-widget-palette/design.md',
+	'../openspec/changes/archive/2026-11-30-site-nlds-widget-palette/design.md',
 	import.meta.url,
 )
 
@@ -334,5 +334,21 @@ test('a composed widget is listed once, made of recorded components, and kept ou
 	for (const key of Object.keys(loaders)) {
 		const inRecord = NLDS_COVERAGE.some((row) => row.key === key)
 		assert.ok(inRecord !== keys.includes(key), `${key} must be in exactly one of the record and the compositions`)
+	}
+})
+
+test('the subject widgets are registered with a meta and a loader (home-and-theme-landing-pages)', () => {
+	// Spec calls them featuredSubjects and portalCounts; the registry keeps
+	// every key `nl`-prefixed (REQ-SNW-011), so they are nlFeaturedSubjects,
+	// nlPortalCounts and nlSubjectLanding.
+	const wanted = {
+		nlFeaturedSubjects: 'Uitgelichte onderwerpen',
+		nlPortalCounts: 'Wat we publiceren, in aantallen',
+		nlSubjectLanding: 'Pagina van een onderwerp',
+	}
+	for (const [key, label] of Object.entries(wanted)) {
+		assert.equal(metas[key]?.label, label, `${key} has no meta`)
+		assert.equal(typeof loaders[key], 'function', `${key} has no loader`)
+		assert.deepEqual(metaProblems(metas[key], key), [], `${key} meta is unsound`)
 	}
 })

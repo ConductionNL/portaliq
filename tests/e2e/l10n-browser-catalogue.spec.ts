@@ -9,11 +9,11 @@
  * Nextcloud loads a locale catalogue in two formats and neither substitutes
  * for the other:
  *
- *   l10n/<locale>.json — read server-side by PHP `$l->t()`
+ *   l10n/source/<locale>.json — read server-side by PHP `$l->t()`
  *   l10n/<locale>.js   — `OC.L10N.register(<appId>, …)`, the ONLY thing a
  *                        browser ever receives
  *
- * Raw JSON is not served out of an app directory: `l10n/nl.json` is a 404.
+ * Raw JSON is not served out of an app directory: `l10n/source/nl.json` is a 404.
  * With no `.js` half, `t('<app>', key)` has nothing registered and hands the
  * key back, so the whole interface renders English no matter which language
  * the user picked — while every server-rendered string is translated. Nothing
@@ -175,9 +175,16 @@ test.describe(`l10n browser catalogue (${APP_ID})`, () => {
 			if (!bundle) return { registered: false as const, keys: 0 }
 
 			// A key whose translation differs from itself — the only kind that can
-			// tell a working lookup apart from the identity fallback.
+			// tell a working lookup apart from the identity fallback. Singular
+			// string entries only: a plural entry (`_one_::_other_`, an array of
+			// forms) is read through n(), and translate() returns its key as is.
 			const translated =
-				Object.keys(bundle).find((k) => bundle[k] !== k) || null
+				Object.keys(bundle).find(
+					(k) =>
+						typeof bundle[k] === 'string'
+						&& !k.startsWith('_')
+						&& bundle[k] !== k,
+				) || null
 			const translate = w.OC?.L10N?.translate || w.t
 			return {
 				registered: true as const,

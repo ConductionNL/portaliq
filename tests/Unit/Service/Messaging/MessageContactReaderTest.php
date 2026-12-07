@@ -8,7 +8,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+ * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
  */
 
 declare(strict_types=1);
@@ -21,14 +21,16 @@ use OCA\Portaliq\Controller\MessageGuardianController;
 use OCA\Portaliq\Service\Messaging\GuardianMessagingLeafInterface;
 use OCA\Portaliq\Service\Messaging\MessageContactReader;
 use OCA\Portaliq\Service\PortalObjectReader;
-use OCA\Portaliq\Service\PortalSessionService;
+use OCA\Portaliq\Kernel\Support\BearerSessionResolver;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Portaliq\Contribution\MessageContactsKeys;
+use OCA\Portaliq\Contribution\TimelineProviderMethod;
 
 /**
- * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+ * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
  */
 class MessageContactReaderTest extends TestCase {
 
@@ -67,10 +69,11 @@ class MessageContactReaderTest extends TestCase {
 	 * @param array<int, array>         $rows     The rows the scoped reader returns.
 	 * @param array<string, array>|null $byId     What a single read returns, by id.
 	 * @param string                    $minTrust The collection's trust.
+	 * @param array<string, string>     $contacts More keys of the collection's `contacts`.
 	 *
 	 * @return MessageContactReader
 	 */
-	private function reader(object $provider, array $rows, ?array $byId = null, string $minTrust = 'low'): MessageContactReader {
+	private function reader(object $provider, array $rows, ?array $byId = null, string $minTrust = 'low', array $contacts = []): MessageContactReader {
 		$registry = $this->createMock(PortalContributionRegistry::class);
 		$registry->method('aggregateFor')->willReturn(
 			[
@@ -82,7 +85,7 @@ class MessageContactReaderTest extends TestCase {
 							[
 								'id' => 'parentEnrolments', 'register' => 'learniq', 'schema' => 'enrolment', 'scopeField' => 'learnerRef',
 								'minTrust' => $minTrust, 'fields' => ['learnerName', 'cohortName'],
-								'contacts' => ['provider' => 'messageContactsFor', 'recordLabelFields' => ['learnerName', 'cohortName'], 'composeLabel' => 'Een bericht aan de leerkracht'],
+								'contacts' => ['provider' => 'messageContactsFor', 'recordLabelFields' => ['learnerName', 'cohortName'], 'composeLabel' => 'Een bericht aan de leerkracht'] + $contacts,
 							],
 						],
 					],
@@ -97,7 +100,7 @@ class MessageContactReaderTest extends TestCase {
 		$locator = $this->createMock(PortalProviderLocator::class);
 		$locator->method('locate')->willReturn($provider);
 
-		return new MessageContactReader($registry, $objects, $locator, $this->createMock(LoggerInterface::class));
+		return new MessageContactReader($registry, $objects, $locator, $this->createMock(LoggerInterface::class), new MessageContactsKeys(), new TimelineProviderMethod());
 	}
 
 	/**
@@ -140,6 +143,23 @@ class MessageContactReaderTest extends TestCase {
 		$this->assertNull($reader->contactFor(subject: self::SUBJECT, staffRef: 'po-leerkracht-07', recordRef: 'enr-vera'), 'Juf Esra does not teach Vera');
 		$this->assertNull($reader->contactFor(subject: self::SUBJECT, staffRef: 'po-leerkracht-07', recordRef: 'enr-other'), 'not her record');
 		$this->assertNotContains('enr-other', $provider->asked, 'the provider is never asked about a record she does not own');
+	}
+
+	/**
+	 * The proven contact carries the collection's record link, '' when it
+	 * declares none; the contacts list for the resident does not.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-name-who-a-resident-may-write-to-about-each-row
+	 */
+	public function testTheProvenContactAnswersTheCollectionsRecordLink(): void {
+		$byId   = ['enr-vera' => $this->rows()[0]];
+		$linked = $this->reader(provider: $this->provider(), rows: $this->rows(), byId: $byId, contacts: ['recordLink' => '/apps/learniq/#/enrolments/{id}']);
+
+		$this->assertSame('/apps/learniq/#/enrolments/{id}', $linked->contactFor(subject: self::SUBJECT, staffRef: 'po-leerkracht-09', recordRef: 'enr-vera')['recordLink']);
+		$this->assertArrayNotHasKey('recordLink', $linked->contactsFor(subject: self::SUBJECT)['contacts'][0]);
+
+		$plain = $this->reader(provider: $this->provider(), rows: [], byId: $byId);
+		$this->assertSame('', $plain->contactFor(subject: self::SUBJECT, staffRef: 'po-leerkracht-09', recordRef: 'enr-vera')['recordLink']);
 	}
 
 	public function testANewConversationWithAnUnprovenContactIsRefused(): void {
@@ -207,7 +227,7 @@ class MessageContactReaderTest extends TestCase {
 	private function controller(?MessageContactReader $reader, ?GuardianMessagingLeafInterface $messaging = null): MessageGuardianController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturn('Bearer token');
-		$session = $this->createMock(PortalSessionService::class);
+		$session = $this->createMock(BearerSessionResolver::class);
 		$session->method('resolveFromBearer')->willReturn(self::SUBJECT);
 
 		return new MessageGuardianController($request, $session, $messaging ?? $this->createMock(GuardianMessagingLeafInterface::class), null, null, $reader);

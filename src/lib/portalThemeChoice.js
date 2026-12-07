@@ -14,7 +14,7 @@
  * handed in by `src/widgets/PortalTheme.vue`, so
  * `tests/portal-theme-choice.spec.mjs` runs it as a plain node script.
  *
- * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+ * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
  */
 
 /**
@@ -22,7 +22,7 @@
  *
  * @param {object} verdict `{evaluated, measured, passes, findings}`.
  * @return {'passes'|'fails'|'unchecked'}
- * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+ * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
  */
 export function verdictState(verdict) {
 	if (
@@ -42,10 +42,64 @@ export function verdictState(verdict) {
  *
  * @param {object} set A listed set.
  * @return {boolean}
- * @spec openspec/changes/nldesign-theme-integration/tasks.md
+ * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
  */
 export function isSelectable(set) {
 	return !set?.refusal
+}
+
+/**
+ * A portal whose theme could not be read.
+ *
+ * @return {{state: string, current: string, currentResolves: boolean, sets: Array<object>}} The empty view.
+ */
+function noTheme() {
+	return {
+		state: 'error',
+		current: '',
+		currentResolves: false,
+		sets: [],
+	}
+}
+
+/**
+ * A portal's theme and the sets it can adopt, as the widget reads them.
+ *
+ * @param {object|null} data The theme endpoint's answer.
+ * @return {{state: string, current: string, currentResolves: boolean, sets: Array<object>}} The view.
+ */
+function themeView(data) {
+	return {
+		state: 'ready',
+		current: String(data?.current || ''),
+		currentResolves: data?.currentResolves === true,
+		sets: Array.isArray(data?.sets) ? data.sets : [],
+	}
+}
+
+/**
+ * What a refused save says, by the server's error.
+ */
+const SAVE_REFUSALS = {
+	contrast: (data) => ({ outcome: 'contrast', verdict: data.verdict || {} }),
+	unknown_theme: () => ({ outcome: 'unknown' }),
+	refused: (data) => ({
+		outcome: 'refused',
+		refusal: String(data.refusal || ''),
+	}),
+}
+
+/**
+ * The outcome of a save the server refused.
+ *
+ * @param {object} data The refusal's body.
+ * @return {object} `contrast`, `unknown`, `refused` or `failed`.
+ */
+function saveRefusal(data) {
+	if (Object.hasOwn(SAVE_REFUSALS, data.error)) {
+		return SAVE_REFUSALS[data.error](data)
+	}
+	return { outcome: 'failed' }
 }
 
 /**
@@ -56,7 +110,7 @@ export function isSelectable(set) {
  * @param {Function} deps.put (url, body) => Promise<{data}>
  * @param {Function} deps.url (path, params) => string, path relative to the app
  * @return {object}
- * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+ * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
  */
 export function createPortalThemeChoice({ get, put, url }) {
 	return {
@@ -65,34 +119,19 @@ export function createPortalThemeChoice({ get, put, url }) {
 		 *
 		 * @param {string} slug The portal slug.
 		 * @return {Promise<object>}
-		 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+		 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 		 */
 		async load(slug) {
 			if (!slug) {
-				return {
-					state: 'error',
-					current: '',
-					currentResolves: false,
-					sets: [],
-				}
+				return noTheme()
 			}
 			try {
 				const { data } = await get(
 					url('/api/portals/{slug}/theme', { slug }),
 				)
-				return {
-					state: 'ready',
-					current: String(data?.current || ''),
-					currentResolves: data?.currentResolves === true,
-					sets: Array.isArray(data?.sets) ? data.sets : [],
-				}
+				return themeView(data)
 			} catch {
-				return {
-					state: 'error',
-					current: '',
-					currentResolves: false,
-					sets: [],
-				}
+				return noTheme()
 			}
 		},
 
@@ -104,7 +143,7 @@ export function createPortalThemeChoice({ get, put, url }) {
 		 * @param {string} theme The set id.
 		 * @param {boolean} acceptFindings Whether the administrator confirmed.
 		 * @return {Promise<object>}
-		 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+		 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 		 */
 		async save(slug, theme, acceptFindings = false) {
 			try {
@@ -117,20 +156,7 @@ export function createPortalThemeChoice({ get, put, url }) {
 				)
 				return { outcome: 'saved', data }
 			} catch (error) {
-				const data = error?.response?.data || {}
-				if (data.error === 'contrast') {
-					return { outcome: 'contrast', verdict: data.verdict || {} }
-				}
-				if (data.error === 'unknown_theme') {
-					return { outcome: 'unknown' }
-				}
-				if (data.error === 'refused') {
-					return {
-						outcome: 'refused',
-						refusal: String(data.refusal || ''),
-					}
-				}
-				return { outcome: 'failed' }
+				return saveRefusal(error?.response?.data || {})
 			}
 		},
 	}

@@ -33,7 +33,9 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service;
 
+use OCA\Portaliq\Contribution\ContributionLanguage;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Projects verified rows down to a declared `fields` whitelist, fail-closed.
@@ -42,12 +44,29 @@ use Psr\Log\LoggerInterface;
  */
 class PortalFieldProjector {
 	/**
+	 * The row field in which an app hands the words of other fields in other
+	 * languages: `{"en": {"statusPublicLabel": "In progress"}}`.
+	 *
+	 * @var string
+	 */
+	public const TRANSLATIONS_FIELD = 'portalTranslations';
+
+	/**
+	 * The reader's language, once worked out for this request; null until then.
+	 *
+	 * @var string|null
+	 */
+	private ?string $readerLanguage = null;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param LoggerInterface $logger The logger.
+	 * @param LoggerInterface           $logger   The logger.
+	 * @param ContributionLanguage|null $language The reader's language; none leaves every row in the words it carries.
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
+		private readonly ?ContributionLanguage $language = null,
 	) {
 	}//end __construct()
 
@@ -107,7 +126,7 @@ class PortalFieldProjector {
 	 */
 	public function projectRow(array $row, mixed $fields): array {
 		if ($fields === null) {
-			return $row;
+			return $this->inReaderLanguage(row: $row);
 		}
 
 		$projected = [];
@@ -117,8 +136,92 @@ class PortalFieldProjector {
 			}
 		}
 
-		return $this->preserveIdentifiers(row: $row, projected: $projected);
+		return $this->inReaderLanguage(row: $this->preserveIdentifiers(row: $row, projected: $projected));
 	}//end projectRow()
+
+	/**
+	 * The row in the reader's language: a field the row shows takes its words
+	 * from the row's own `portalTranslations` for that language, when the app
+	 * wrote them there. A case app keeps one language in a field (the status
+	 * label, the term note) and the others beside it, so a resident reading the
+	 * portal in English reads "In progress" and not "In behandeling".
+	 *
+	 * Only fields the row already shows are replaced, with non-empty text, so
+	 * a translation never brings back a field the projection left out, nor an
+	 * identifier. The translations themselves never reach the page.
+	 *
+	 * @param array<string, mixed> $row The projected row.
+	 *
+	 * @return array<string, mixed> The row, read in the reader's language.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-reads-in-the-readers-language
+	 */
+	public function inReaderLanguage(array $row): array {
+		if (array_key_exists(self::TRANSLATIONS_FIELD, $row) === false) {
+			return $row;
+		}
+
+		$translations = $row[self::TRANSLATIONS_FIELD];
+		unset($row[self::TRANSLATIONS_FIELD]);
+		$words = $this->wordsIn(translations: $translations, language: $this->readerLanguage());
+		foreach ($words as $field => $text) {
+			if (is_string($field) === false || in_array($field, ['id', 'uuid', '@self'], true) === true
+				|| array_key_exists($field, $row) === false || is_string($text) === false || trim($text) === ''
+			) {
+				continue;
+			}
+
+			$row[$field] = trim($text);
+		}
+
+		return $row;
+	}//end inReaderLanguage()
+
+	/**
+	 * The words of one language from a row's translations: the language
+	 * itself (`en_GB`), else its base (`en`), else none.
+	 *
+	 * @param mixed  $translations The row's `portalTranslations`.
+	 * @param string $language     The reader's language, '' for none.
+	 *
+	 * @return array<mixed, mixed> The field => text map, or [].
+	 */
+	private function wordsIn(mixed $translations, string $language): array {
+		if (is_array($translations) === false || $language === '') {
+			return [];
+		}
+
+		$base = strtolower(explode('_', str_replace('-', '_', $language))[0]);
+		foreach ([$language, $base] as $code) {
+			if (is_array(($translations[$code] ?? null)) === true) {
+				return $translations[$code];
+			}
+		}
+
+		return [];
+	}//end wordsIn()
+
+	/**
+	 * The reader's language for this request, worked out once.
+	 *
+	 * @return string The language code, or '' when none is known.
+	 */
+	private function readerLanguage(): string {
+		if ($this->readerLanguage !== null) {
+			return $this->readerLanguage;
+		}
+
+		$this->readerLanguage = '';
+		if ($this->language !== null) {
+			try {
+				$this->readerLanguage = $this->language->languageFor();
+			} catch (Throwable $e) {
+				$this->logger->debug('Portaliq: the reader language could not be worked out, rows keep their own words: ' . $e->getMessage());
+			}
+		}
+
+		return $this->readerLanguage;
+	}//end readerLanguage()
 
 	/**
 	 * Re-attach the row identifier(s) a projection must never strip (detail
@@ -134,29 +237,36 @@ class PortalFieldProjector {
 	 * @spec openspec/changes/archive/2026-09-07-field-projection/tasks.md#T1
 	 */
 	private function preserveIdentifiers(array $row, array $projected): array {
-		foreach (['id', 'uuid'] as $idKey) {
-			if (array_key_exists($idKey, $row) === true && array_key_exists($idKey, $projected) === false) {
-				$projected[$idKey] = $row[$idKey];
-			}
-		}
-
+		$projected += $this->identifiersOf(values: $row);
 		if (array_key_exists('@self', $projected) === true || is_array(($row['@self'] ?? null)) === false) {
 			return $projected;
 		}
 
-		$self = [];
-		foreach (['id', 'uuid'] as $idKey) {
-			if (array_key_exists($idKey, $row['@self']) === true) {
-				$self[$idKey] = $row['@self'][$idKey];
-			}
-		}
-
+		$self = $this->identifiersOf(values: $row['@self']);
 		if (count($self) > 0) {
 			$projected['@self'] = $self;
 		}
 
 		return $projected;
 	}//end preserveIdentifiers()
+
+	/**
+	 * The `id` and `uuid` members a map carries, in that order.
+	 *
+	 * @param array<string, mixed> $values The map.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function identifiersOf(array $values): array {
+		$ids = [];
+		foreach (['id', 'uuid'] as $idKey) {
+			if (array_key_exists($idKey, $values) === true) {
+				$ids[$idKey] = $values[$idKey];
+			}
+		}
+
+		return $ids;
+	}//end identifiersOf()
 
 	/**
 	 * Normalise a raw `fields` declaration to a list of usable property

@@ -16,7 +16,9 @@ import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { OPEN_STORAGE_KEY } from '../src/shared/openRecord.js'
+import { fileLine } from '../src/site/components/mijn/documents.js'
 import { blocks } from '../src/site/components/mijn/index.js'
+import { organisationKind } from '../src/site/components/mijn/organisationKind.js'
 import {
 	deadlineBadge,
 	inboxRows,
@@ -255,6 +257,14 @@ test('an action row is one link with the badge inside it; a row with nowhere to 
 	)
 	assert.doesNotMatch(text, /<a |<button|<svg/)
 
+	const linked = await renderComponent(ActionRow, { title: 'Betaal de leges', button: true, linkTitle: true })
+	assert.match(
+		linked,
+		/<button class="denhaag-action denhaag-action--single pq-action-row__control pq-action-row--link-title" type="button">/,
+		'a link-title row (board ThemeOverview) is still one button, its title drawn as a link',
+	)
+	assert.doesNotMatch(text, /pq-action-row--link-title/, 'other rows keep their plain title')
+
 	const badge = await renderComponent(ActionRow, {
 		title: 'x',
 		button: true,
@@ -306,7 +316,7 @@ test('a tasks block links each row to the page that shows it and keeps the row t
 	assert.match(html, /aria-labelledby="pq-tasks-vragenAanU"/)
 	assert.match(
 		html,
-		/<a class="denhaag-action[^"]*" href="\/mijn\/dossiq\/zaken">/,
+		/<a class="denhaag-action[^"]*" href="\/mijn\/dossiq\/zaken\/v1">/,
 	)
 	assert.match(html, /Beantwoord onze vraag over uw Woo-verzoek/)
 	assert.match(html, /<time datetime="2026-10-12">Voor 12 oktober<\/time>/)
@@ -322,7 +332,7 @@ test('a tasks block links each row to the page that shows it and keeps the row t
 			today: TODAY,
 		})
 		ctx.open(ctx.entries[0])
-		assert.deepEqual(ctx.emitted, [['navigate', '/mijn/dossiq/zaken']])
+		assert.deepEqual(ctx.emitted, [['navigate', '/mijn/dossiq/zaken/v1']])
 		assert.deepEqual(JSON.parse(storage.getItem(OPEN_STORAGE_KEY)), {
 			app: 'dossiq',
 			collection: 'vragenAanU',
@@ -358,6 +368,36 @@ test('a tasks block links each row to the page that shows it and keeps the row t
 	assert.match(loading, /<p class="sr-only" role="status">Bezig met laden<\/p>/)
 })
 
+test('a tasks block without a label continues the block above it: rows without a heading, nothing when empty', async () => {
+	// learniq's guardian overview: the conversations and the permission slips
+	// under one "Wat u nog moet doen" (school-portals-match-their-boards T7).
+	const block = {
+		type: 'tasks',
+		collection: 'parentPermissionRequests',
+		dueField: 'respondBy',
+		titleFields: ['title'],
+	}
+	const rows = [{ id: 'p1', title: 'Schoolreisje', respondBy: '2026-10-12' }]
+	const html = await renderComponent(TasksBlock, {
+		block,
+		collection: { id: 'parentPermissionRequests' },
+		rows,
+		locale: 'nl',
+		today: TODAY,
+	})
+	assert.match(html, /Schoolreisje/)
+	assert.doesNotMatch(html, /<h\d/)
+	assert.doesNotMatch(html, /aria-labelledby/)
+
+	const empty = await renderComponent(TasksBlock, { block, rows: [], locale: 'nl' })
+	assert.doesNotMatch(empty, /U hoeft nu niets te doen\./)
+	assert.doesNotMatch(empty, /pq-tasks-block/)
+	const loading = await renderComponent(TasksBlock, { block, rows: [], loading: true, locale: 'nl' })
+	assert.match(loading, /Bezig met laden/)
+	const failed = await renderComponent(TasksBlock, { block, rows: [], failed: true, locale: 'nl' })
+	assert.match(failed, /pq-tasks-block/)
+})
+
 test('an unread message carries "Nieuw" inside its link, and "Alle berichten" leads to the inbox', async () => {
 	const messages = [
 		{
@@ -390,19 +430,47 @@ test('an unread message carries "Nieuw" inside its link, and "Alle berichten" le
 	assert.equal(rows.length, 2)
 	assert.match(
 		rows[0],
-		/href="\/mijn\/dossiq\/zaken">.*Wij hebben een vraag over uw Woo-verzoek.*Dossiq, Vandaag om 14\.20 uur.*nl-data-badge--success[^>]*>(<!--\[-->)?Nieuw(<!--\]-->)?<\/span>.*<\/a>/,
-		'unread first, opening the record it is about',
+		/href="\/mijn\/inbox\/berichten\/m2">.*Wij hebben een vraag over uw Woo-verzoek.*Dossiq, Vandaag om 14\.20 uur.*nl-data-badge--success[^>]*>(<!--\[-->)?Nieuw(<!--\]-->)?<\/span>.*<\/a>/,
+		'unread first, opening its own message page (a-resident-opens-one-message T06)',
 	)
 	assert.match(
 		rows[1],
-		/href="\/mijn\/inbox">/,
-		'a message about no shown record opens the inbox',
+		/href="\/mijn\/inbox\/berichten\/m1">/,
+		'a message about no shown record opens its own page too',
 	)
 	assert.doesNotMatch(rows[1], /Nieuw/)
 	assert.match(
 		html,
 		/<a class="utrecht-link" href="\/mijn\/inbox">Alle berichten<\/a>/,
 	)
+})
+
+test('an inbox row names who sent the message when the message says so', async () => {
+	const messages = [
+		{
+			id: 'm3',
+			subject: 'Vanmiddag kom ik om 14.00 uur, is de meterkast vrij?',
+			read: false,
+			senderRole: 'Kees Rozendaal',
+			receivedAt: new Date(2026, 9, 2, 7, 50).toISOString(),
+			_source: { appId: 'portaliq', collection: 'inbox', label: '' },
+		},
+		{
+			id: 'm4',
+			subject: 'Je montage is bevestigd',
+			read: true,
+			receivedAt: new Date(2026, 9, 2, 6, 10).toISOString(),
+			_source: { appId: 'dossiq', collection: 'berichten', label: 'Dossiq' },
+		},
+	]
+	const html = await renderComponent(
+		inState(InboxBlock, { messages, failed: false }),
+		{ block: { type: 'inbox', label: 'Berichten' }, nav: NAV, locale: 'nl', today: TODAY },
+	)
+	const rows = html.split('<li class="pq-action-row"').slice(1)
+	assert.equal(rows.length, 2)
+	assert.match(rows[0], /Kees Rozendaal, Vandaag om 07\.50 uur/)
+	assert.match(rows[1], /Dossiq, Vandaag om 06\.10 uur/, 'without a sender the app still names it')
 })
 
 test('no messages yet reads as a sentence; a failed read says so and is not empty', async () => {
@@ -520,4 +588,111 @@ test("the components take only the Den Haag CSS, at thematiq's pinned versions, 
 		'@gemeente-denhaag/step-marker/index.css',
 		'@gemeente-denhaag/step-marker/index.css',
 	])
+})
+
+// portal-identity-from-the-admin 3.2 (REQ-PIA-003): the site names the
+// organisation's kind from the portal's TOOI organisation type label, with
+// its Dutch article, and never assumes a municipality.
+test('a water authority is not called a municipality', () => {
+	const nl = mijnTranslator((key) => key, 'nl')
+	const line = fileLine({ title: 'Aanslag', date: '2026-10-02' }, nl, 'nl', 'waterschap')
+	assert.match(line, /^Van het waterschap, /)
+	assert.doesNotMatch(line, /gemeente/i)
+	assert.equal(organisationKind('Ministerie', 'nl'), 'het ministerie')
+	assert.equal(organisationKind('provincie', 'nl'), 'de provincie')
+	assert.equal(organisationKind('gemeente', 'nl'), 'de gemeente')
+	assert.equal(strings.nl['From {organisation}'], 'Van {organisation}')
+	assert.equal(strings.nl['From the municipality'], undefined)
+})
+
+test('no type reads van de organisatie', () => {
+	const nl = mijnTranslator((key) => key, 'nl')
+	assert.equal(fileLine({ title: 'Brief' }, nl, 'nl'), 'Van de organisatie.')
+	assert.equal(fileLine({ title: 'Brief' }, nl, 'nl', '  '), 'Van de organisatie.')
+	assert.equal(organisationKind('', 'en'), 'the organisation')
+	assert.equal(organisationKind('waterschap', 'en'), 'the organisation')
+})
+
+// Board frankendesk/PtOverview: a tasks block whose portal layout says
+// `drafts: true` also lists the resident's unfinished forms, with the day
+// saved and how many parts hold an answer, tagged Concept.
+// @spec openspec/specs/site-forms/spec.md#requirement-an-unfinished-form-says-how-far-it-got-req-fsr-006
+test('a tasks block with drafts lists the unfinished forms after its own rows', async () => {
+	const drafts = [
+		{
+			app: 'dossiq',
+			action: 'startUittrekselBevolkingsregister',
+			label: 'Uittreksel bevolkingsregister',
+			updatedAt: '2026-11-30T10:12:00+01:00',
+			expiresAt: '2026-12-30T10:12:00+01:00',
+			parts: 4,
+			partsDone: 2,
+		},
+	]
+	const rows = [{ id: 'v1', onderwerp: 'Stuur een bewijs van uw nieuwe adres', antwoordVoor: '2026-10-12' }]
+	const props = {
+		block: { type: 'tasks', collection: 'vragenAanU', label: 'Vraagt uw actie', titleFields: ['onderwerp'], dueField: 'antwoordVoor', drafts: true },
+		collection: { id: 'vragenAanU' },
+		rows,
+		app: 'dossiq',
+		nav: NAV,
+		locale: 'nl',
+		today: TODAY,
+		initialDrafts: drafts,
+	}
+	const html = await renderComponent(TasksBlock, props)
+	assert.match(html, /Maak uw aanvraag Uittreksel bevolkingsregister af/)
+	assert.match(html, /Concept, opgeslagen op 30 november · 2 van 4 onderdelen ingevuld/)
+	assert.match(html, /href="[^"]*\/dossiq\/startUittrekselBevolkingsregister"/)
+	assert.ok(html.indexOf('Stuur een bewijs') < html.indexOf('Maak uw aanvraag'), 'the block’s own rows come first')
+	const en = await renderComponent(TasksBlock, { ...props, locale: 'en' })
+	assert.match(en, /Finish your application Uittreksel bevolkingsregister/)
+	assert.match(en, /Draft, saved on 30 November · 2 of 4 parts filled in/)
+	const without = await renderComponent(TasksBlock, { ...props, block: { ...props.block, drafts: undefined } })
+	assert.doesNotMatch(without, /Maak uw aanvraag/, 'without drafts: true the block lists its own rows only')
+	const alone = await renderComponent(TasksBlock, { ...props, rows: [] })
+	assert.match(alone, /Maak uw aanvraag Uittreksel bevolkingsregister af/, 'a draft alone is not "nothing to do"')
+	assert.doesNotMatch(alone, /U hoeft nu niets te doen|nothing to do/)
+	// The board's highlight cards: the draft's own line and 'Verder', not the block's button words.
+	const cards = await renderComponent(TasksBlock, { ...props, block: { ...props.block, display: 'highlight', buttonLabel: 'Document toevoegen' } })
+	assert.match(cards, /Concept, opgeslagen op 30 november · 2 van 4 onderdelen ingevuld/)
+	assert.match(cards, />\s*Verder\s*<\/a>/)
+	assert.equal((cards.match(/Document toevoegen/g) || []).length, 1, 'the block button stays on its own row only')
+})
+
+// site-french-and-german: Mijn Lindenmark reads fr and de, so the mijn
+// words do too; any other language reads English, never Dutch.
+test('the mijn words read French and German with the same keys', () => {
+	for (const lang of ['fr', 'de']) {
+		assert.deepEqual(Object.keys(strings[lang]).sort(), Object.keys(strings.en).sort(), lang)
+		for (const [key, text] of Object.entries(strings[lang])) {
+			assert.doesNotMatch(text, /—/)
+			for (const name of key.match(/\{[a-z]+\}/gi) || []) {
+				assert.ok(text.includes(name), `${lang} '${key}' keeps ${name}`)
+			}
+		}
+	}
+	assert.equal(mijnTranslator(null, 'fr')('Switch to'), 'Passer à')
+	assert.equal(mijnTranslator(null, 'de-DE')('Everyone you act for'), 'Alle, für die Sie handeln')
+	assert.equal(mijnTranslator(null, 'es')('Switch to'), 'Switch to')
+	assert.equal(mijnTranslator((key) => (key === 'Sign in' ? 'Se connecter (site)' : key), 'fr')('Sign in'), 'Se connecter (site)')
+})
+
+// The mijn dates, numbers and joining words follow a French or German page
+// too, and the list of languages matches the words in strings.js.
+test('the mijn dates and joining words read French and German', async () => {
+	const { MIJN_LANGUAGES } = await import('../src/site/components/mijn/languages.js')
+	const { stepMoment } = await import('../src/site/components/mijn/stepMoment.js')
+	const { listInWords, markText } = await import('../src/site/components/mijn/displays.js')
+	const { clockOf } = await import('../src/site/components/mijn/timetable.js')
+	assert.deepEqual([...MIJN_LANGUAGES].sort(), Object.keys(strings).sort())
+	assert.equal(stepMoment('2026-12-07T14:20:00', 'fr'), 'lundi 7 décembre, 14:20')
+	assert.equal(stepMoment('2026-12-07T14:20:00', 'nl'), 'maandag 7 december, 14.20 uur')
+	assert.match(stepMoment('2026-12-07', 'de'), /^Montag, 7\. Dezember$/)
+	assert.equal(listInWords(['A', 'B', 'C'], 'fr'), 'A, B et C')
+	assert.equal(listInWords(['A', 'B'], 'de'), 'A und B')
+	assert.equal(listInWords(['A', 'B'], 'es'), 'A and B')
+	assert.equal(markText(7.5, 'de'), '7,5')
+	assert.equal(clockOf(new Date(2026, 11, 7, 8, 5), 'fr'), '08:05')
+	assert.equal(clockOf(new Date(2026, 11, 7, 8, 5), 'nl'), '08.05')
 })

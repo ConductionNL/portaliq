@@ -85,7 +85,7 @@ region. At expiry the site SHALL sign the resident out and say why.
 #### Scenario: Signed out for inactivity
 - **GIVEN** a signed-in resident who does nothing past the idle window
 - **WHEN** the window ends
-- **THEN** the sign-in screen says "You were signed out because you were inactive." in the site's language
+- **THEN** the sign-in screen says "U bent uitgelogd omdat u een tijd niets deed." (board Inloggen) in the site's language
 - test: `tests/idle-session.spec.mjs`
 
 ### Requirement: Sign-out MUST end the session at the edge and at the broker (REQ-SRP-006)
@@ -504,7 +504,7 @@ selected, also when read under a mandate.
 
 ### Requirement: A resident MUST be able to act for someone else (REQ-SRP-041)
 
-The header SHALL offer "acting for" with the resident and each mandate held,
+The acting-for bar (REQ-SMO-008) SHALL offer the resident and each mandate held,
 kept for the session, applied to "My cases" and every case screen. A refusal
 SHALL NOT forget the mandates.
 
@@ -659,3 +659,100 @@ A site component that gives a link the `utrecht-button-link` classes MUST import
 - THEN "Inloggen met DigiD" in the page body draws as the theme's primary button
 - AND its colour is not the browser's rgb(0, 0, 238)
 - @e2e exclude pinned by `tests/ways-in-screens.spec.mjs` ("a button link ships its stylesheet, so a sign-in link never falls back to browser blue"); checked live on the Wilgenboom portal
+
+### Requirement: The account pages speak the page's language
+
+Every account page (my cases, access to cases, my details, my account, contacts, theme, plans) MUST translate a string the shell's translator does not know from its own strings in the page's language. The shell's answer MUST win where it knows the key. These strings MUST load with the page, not in the site entry.
+
+#### Scenario: Toegang tot zaken in Dutch
+- GIVEN a Dutch portal and a signed-in resident
+- WHEN they open "Toegang tot zaken"
+- THEN the introduction reads "Wie zaken voor u mag regelen, en voor wie u zaken regelt."
+- AND the DigiD note reads "Machtigen via DigiD Machtigen"
+- @e2e exclude pinned by `tests/account-pages-language.spec.mjs`; the live check on the rehearsal follows the merge
+
+### Requirement: A mandate is named by its party
+
+A mandate's `label` MUST be the name of the party it acts for, as the holder reads it, because the acting-for bar says "U regelt nu zaken voor {label}" and "Wissel naar" lists the party by its label (board `huisstijl/NamensBalk`). Seeded and demo mandates MUST carry such a name, not a sentence such as "Namens Henk Bakker".
+
+#### Scenario: Linda acts for her father
+- GIVEN Linda Bakker holds the example mandate for Henk Bakker
+- WHEN she chooses to act for him
+- THEN the bar reads "U regelt nu zaken voor Henk Bakker"
+- @e2e exclude pinned by `tests/account-pages-language.spec.mjs` "an example mandate is named by its party, not by a sentence"
+
+### Requirement: A date and time reads to the minute
+
+A `datetime` cell in a collection and a date on an inbox message SHALL read as the day and the time to the minute in the page's language, without seconds.
+
+#### Scenario: A meeting on the Vergaderkalender
+@e2e exclude formatting rule; covered by tests/date-times-to-the-minute.spec.mjs
+- **GIVEN** a meeting at 19:30 on 24 September 2026
+- **WHEN** a resident reads the Vergaderkalender in Dutch
+- **THEN** the date column reads "24-9-2026, 19:30"
+
+### Requirement: A task that names its app action must open that action
+
+When a task row carries `metadata.completeVia` with a non-empty `app` and
+`action`, "Mijn taken" SHALL NOT offer the generic upload form for it. It SHALL
+look the action up in the subject's own contributions aggregate and, when that
+app contributes an endpoint action with that id, SHALL render that action's
+form with the task uuid preset in the action's `taskField` (default `taskId`),
+never asked of the resident, and SHALL send the answers through the portal's
+endpoint forward. When the subject's aggregate holds no such action, the page
+SHALL say the form is not available and SHALL offer no upload form. A
+completion refused with code `complete-via-app` SHALL read as a sentence.
+
+#### Scenario: The checklist task opens the app's form
+
+- GIVEN a task with `metadata.completeVia` = `{app: dossiq, action: completeChecklistTask}`
+- AND the subject's aggregate holds dossiq's endpoint action `completeChecklistTask`
+- WHEN the resident opens the task
+- THEN the page shows that action's form and no file field
+- AND submitting it forwards to `dossiq/completeChecklistTask` with `taskId` = the task uuid
+
+#### Scenario: An action the subject may not run is not offered
+
+- GIVEN the same task and an aggregate without that action
+- WHEN the resident opens the task
+- THEN the page says the form for this task is not available and shows no upload form
+
+### Requirement: A task that carries a checklist must ask one answer per item
+
+When the opened task names its app action and carries `metadata.checklist`
+(`{field, items[]}`, each item `{itemId, label, kind, required, choices?,
+helpText?}`), the page SHALL ask each item on its own above the action's form:
+radio buttons Yes / No / Not applicable for `yes_no_na`, a number box for
+`number`, a select of the choices for `choice`, and a text box for anything
+else. The action's form SHALL NOT ask the checklist's field again. On submit
+the page SHALL refuse to send while a required item is open or a number item
+holds no number, naming the item, and SHALL otherwise send the answered items
+in the checklist's field as a list of `{itemId, value | numericValue |
+choice}`. The app still checks the answers.
+
+#### Scenario: The inspector answers each checklist item
+
+- GIVEN dossiq's external inspection task carrying `metadata.checklist` with field `responses` and a required yes/no item and a number item
+- WHEN the inspector opens the task
+- THEN each item shows with its own kind of answer and no `responses` text field shows
+- AND sending without answering the required item sends nothing and says "Answer this item." at that item
+- AND after answering, the forward to `dossiq/completeChecklistTask` carries `taskId` and `responses` = `[{itemId, value: ja}, {itemId, numericValue: 18}]`
+
+### Requirement: An open case page follows the status when the portal asks for it
+
+A portal MAY set `caseRefreshSeconds`. When it is above 0 the case page MUST read
+the case again at that interval (at least 5 seconds) and show the new status
+without a reload or a loading state. It MUST NOT read while the tab is hidden or
+the resident is editing, sending or confirming. At 0 the page MUST read once.
+
+#### Scenario: The handler moves the case
+
+- GIVEN portal mijn-kvk with caseRefreshSeconds 15 and a business on its case page
+- WHEN the clerk moves the case to "In behandeling"
+- THEN within 15 seconds the page shows "In behandeling" without a reload
+
+#### Scenario: A portal without the setting
+
+- GIVEN a portal without caseRefreshSeconds
+- WHEN a resident opens a case page
+- THEN the case is read once

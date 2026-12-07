@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-inbox-v2/tasks.md#T01
+ * @spec openspec/changes/archive/2026-07-23-portal-inbox-v2/tasks.md#T01
  */
 
 declare(strict_types=1);
@@ -34,15 +34,19 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service;
 
 use OCA\Portaliq\Contribution\InboxMessageFields;
+use OCA\Portaliq\Kernel\Contracts\PortalInboxReaderInterface;
 use OCA\Portaliq\Service\Notifications\MessageBoxDeliveries;
 use Psr\Log\LoggerInterface;
+use OCA\Portaliq\Kernel\InboxDeletion;
 
 /**
  * Aggregates every inbox collection across a subject's contributions.
  *
- * @spec openspec/changes/portal-inbox-v2/tasks.md#T01
+ * @spec openspec/changes/archive/2026-07-23-portal-inbox-v2/tasks.md#T01
+ *
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The total is the sum of small private steps; each method stays under the method thresholds.
  */
-class PortalInboxReader {
+class PortalInboxReader implements PortalInboxReaderInterface {
 	/**
 	 * Row cap per inbox collection — bounds a single subject's aggregated
 	 * inbox read while comfortably covering portal-scale message volumes.
@@ -50,27 +54,9 @@ class PortalInboxReader {
 	private const ROW_LIMIT = 200;
 
 	/**
-	 * The notices portaliq writes itself (an answered question, a matched
-	 * saved search, a published decision, a submission receipt, a delivered
-	 * task) as one built-in inbox source. Every resident's inbox reads it,
-	 * whether or not a contribution declares an inbox over `portalMessage`,
-	 * through the same scoped read as a declared source: on `subjectRef`, with
-	 * the subject's own reference and organisation.
-	 *
-	 * @spec openspec/changes/inbox-shows-portal-messages/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-notices-reach-the-residents-inbox-req-nap-009
-	 */
-	public const OWN_MESSAGES = [
-		'id' => 'portalMessages',
-		'kind' => 'inbox',
-		'register' => 'portaliq',
-		'schema' => 'portalMessage',
-		'scopeField' => 'subjectRef',
-	];
-
-	/**
 	 * Constructor.
 	 *
-	 * @param PortalObjectReader $reader The subject-scoped OR reader every
+	 * @param ScopedCollectionReaderInterface $reader The subject-scoped OR reader every
 	 *                                   inbox collection is read through —
 	 *                                   identical per-row tenant + trust
 	 *                                   boundary as any other collection.
@@ -87,7 +73,7 @@ class PortalInboxReader {
 	 *                                     (inbox-reply-with-attachments REQ-IRA-004).
 	 */
 	public function __construct(
-		private readonly PortalObjectReader $reader,
+		private readonly ScopedCollectionReaderInterface $reader,
 		private readonly ?LoggerInterface $logger = null,
 		private readonly ?MessageBoxDeliveries $deliveries = null,
 		private readonly ?PortalFileReader $files = null,
@@ -115,53 +101,13 @@ class PortalInboxReader {
 	 *
 	 * @return array<int, array<string, mixed>> The merged inbox rows.
 	 *
-	 * @spec openspec/changes/portal-inbox-v2/tasks.md#T01
-	 * @spec openspec/changes/inbox-shows-portal-messages/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-notices-reach-the-residents-inbox-req-nap-009
-	 * @spec openspec/changes/inbox-reads-each-apps-message-fields/specs/supplier-portal/spec.md#requirement-an-inbox-collection-names-its-own-message-fields-req-imf-001
-	 * @spec openspec/changes/inbox-reply-with-attachments/specs/portal-inbox-reply/spec.md#requirement-files-that-came-with-a-message-open-req-ira-004
+	 * @spec openspec/changes/archive/2026-07-23-portal-inbox-v2/tasks.md#T01
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-notices-reach-the-residents-inbox-req-nap-009
+	 * @spec openspec/specs/supplier-portal/spec.md#requirement-an-inbox-collection-names-its-own-message-fields-req-imf-001
+	 * @spec openspec/specs/portal-inbox-reply/spec.md#requirement-files-that-came-with-a-message-open-req-ira-004
 	 */
 	public function aggregateInbox(array $subject, array $aggregate): array {
-		$rows = [];
-		$messageFields = new InboxMessageFields();
-		foreach (($aggregate['contributions'] ?? []) as $contribution) {
-			if (is_array($contribution) === false) {
-				continue;
-			}
-
-			$appId = (string)($contribution['app'] ?? '');
-			$label = (string)($contribution['label'] ?? $appId);
-
-			foreach (($contribution['collections'] ?? []) as $collection) {
-				if (is_array($collection) === false || ($collection['kind'] ?? '') !== 'inbox') {
-					continue;
-				}
-
-				foreach ($this->readInboxCollection(subject: $subject, collection: $collection, contributingApp: $appId) as $row) {
-					// The app's own field names onto the inbox's (portaliq#702),
-					// before the sort and the unread count below read them.
-					$row = $messageFields->apply(row: $row, collection: $collection);
-					$row = $this->withFiles(row: $row, collection: $collection);
-
-					// Provenance envelope: appId/label per spec, plus the
-					// register/schema/collection id the SPA needs to address
-					// this exact row through the mark-read endpoint (which is
-					// parametrised on register/schema, disambiguated the SAME
-					// way as every other scoped endpoint via `?collection=`).
-					$row['_source'] = [
-						'appId' => $appId,
-						'label' => $label,
-						'register' => (string)($collection['register'] ?? ''),
-						'schema' => (string)($collection['schema'] ?? ''),
-						'collection' => (string)($collection['id'] ?? ''),
-					];
-					if (self::residentMayDelete(collection: $collection) === true) {
-						$row['_source']['deletable'] = true;
-					}
-
-					$rows[] = $row;
-				}
-			}//end foreach
-		}//end foreach
+		$rows = $this->declaredRows(subject: $subject, aggregate: $aggregate);
 
 		$rows = array_merge($rows, $this->ownMessages(subject: $subject, declared: $rows));
 
@@ -180,6 +126,259 @@ class PortalInboxReader {
 	}//end aggregateInbox()
 
 	/**
+	 * The rows of every inbox collection the subject's contributions declare.
+	 *
+	 * @param array<string, mixed> $subject   The resolved subject.
+	 * @param array<string, mixed> $aggregate The subject's aggregated contribution manifest.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/archive/2026-07-23-portal-inbox-v2/tasks.md#T01
+	 */
+	private function declaredRows(array $subject, array $aggregate): array {
+		$rows = [];
+		foreach (($aggregate['contributions'] ?? []) as $contribution) {
+			if (is_array($contribution) === false) {
+				continue;
+			}
+
+			$rows = array_merge($rows, $this->contributionInboxRows(subject: $subject, contribution: $contribution));
+		}
+
+		return $rows;
+	}//end declaredRows()
+
+	/**
+	 * The rows of the inbox collections one contribution declares.
+	 *
+	 * @param array<string, mixed> $subject      The resolved subject.
+	 * @param array<string, mixed> $contribution The contribution.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/archive/2026-07-23-portal-inbox-v2/tasks.md#T01
+	 */
+	private function contributionInboxRows(array $subject, array $contribution): array {
+		$rows = [];
+		foreach (($contribution['collections'] ?? []) as $collection) {
+			if (is_array($collection) === false || ($collection['kind'] ?? '') !== 'inbox') {
+				continue;
+			}
+
+			$rows = array_merge($rows, $this->collectionRows(subject: $subject, collection: $collection, contribution: $contribution));
+		}
+
+		return $rows;
+	}//end contributionInboxRows()
+
+	/**
+	 * The rows of one inbox collection, in the inbox's field names and with
+	 * their provenance envelope.
+	 *
+	 * @param array<string, mixed> $subject      The resolved subject.
+	 * @param array<string, mixed> $collection   The inbox collection.
+	 * @param array<string, mixed> $contribution The contribution it belongs to.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/archive/2026-07-23-portal-inbox-v2/tasks.md#T01
+	 */
+	private function collectionRows(array $subject, array $collection, array $contribution): array {
+		$rows = [];
+		foreach ($this->readInboxCollection(subject: $subject, collection: $collection, contributingApp: (string)($contribution['app'] ?? '')) as $row) {
+			$rows[] = $this->projectRow(row: $row, collection: $collection, contribution: $contribution);
+		}
+
+		return $rows;
+	}//end collectionRows()
+
+	/**
+	 * One VERIFIED inbox row as the inbox shows it: the collection's message
+	 * fields mapped onto the inbox's, its files when opted in, and the
+	 * provenance envelope with the delete and reply declarations. The list and
+	 * the single message page both project through here, so a message reads
+	 * the same in both.
+	 *
+	 * @param array<string, mixed> $row          A row the scoped read already proved the subject's own.
+	 * @param array<string, mixed> $collection   The inbox collection.
+	 * @param array<string, mixed> $contribution The contribution it belongs to.
+	 *
+	 * @return array<string, mixed> The projected row.
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T03
+	 * @spec openspec/changes/archive/2026-12-04-a-message-carries-its-answer-form/tasks.md#t1
+	 */
+	private function projectRow(array $row, array $collection, array $contribution): array {
+		$appId = (string)($contribution['app'] ?? '');
+		$label = (string)($contribution['label'] ?? $appId);
+
+		// The app's own field names onto the inbox's (portaliq#702),
+		// before the sort and the unread count read them.
+		$fields = new InboxMessageFields();
+		$row    = $fields->apply(row: $row, collection: $collection);
+		$row    = $fields->withRecordLink(row: $row, collection: $collection, app: $appId);
+		$row = $this->withFiles(row: $row, collection: $collection);
+
+		// Provenance envelope: appId/label per spec, plus the
+		// register/schema/collection id the SPA needs to address
+		// this exact row through the mark-read endpoint (which is
+		// parametrised on register/schema, disambiguated the SAME
+		// way as every other scoped endpoint via `?collection=`).
+		$row['_source'] = [
+			'appId' => $appId,
+			'label' => $label,
+			'register' => (string)($collection['register'] ?? ''),
+			'schema' => (string)($collection['schema'] ?? ''),
+			'collection' => (string)($collection['id'] ?? ''),
+		];
+		if (self::residentMayDelete(collection: $collection) === true) {
+			$row['_source']['deletable'] = true;
+		}
+
+		$reply = $this->replyOf(collection: $collection, contribution: $contribution);
+		if ($reply !== null) {
+			$row['_source']['reply'] = $reply;
+		}
+
+		// The app's form that answers this message in place (the normaliser
+		// kept it only when it names one of the contribution's create actions).
+		if (is_string($collection['formAction'] ?? null) === true) {
+			$row['_source']['formAction'] = $collection['formAction'];
+			// Only these of its fields are drawn in the message (the rest
+			// stay on the action's own page).
+			if (is_array($collection['formFields'] ?? null) === true) {
+				$row['_source']['formFields'] = $collection['formFields'];
+			}
+		}
+
+		return $row;
+	}//end projectRow()
+
+	/**
+	 * One inbox message, projected exactly as its row in the merged inbox.
+	 *
+	 * The caller has ALREADY proven the row the subject's own: it read it
+	 * through the scoped single-object read after the inbox collection, trust
+	 * and scope checks. This adds no authorisation and reads no other row; it
+	 * only holds back a message whose moment has not passed (the same gate as
+	 * the list) and projects it.
+	 *
+	 * @param array<string, mixed> $subject      The resolved subject.
+	 * @param array<string, mixed> $row          The verified row.
+	 * @param array<string, mixed> $collection   The inbox collection it was read from.
+	 * @param array<string, mixed> $contribution The contribution the collection belongs to.
+	 *
+	 * @return array<string, mixed>|null The message, or null while it is still held back.
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T03
+	 */
+	public function oneMessage(array $subject, array $row, array $collection, array $contribution): ?array {
+		if ((new VisibleFromGate())->rows(rows: [$row], collection: $collection) === []) {
+			return null;
+		}
+
+		$message = $this->projectRow(row: $row, collection: $collection, contribution: $contribution);
+		if ($this->deliveries !== null) {
+			$message = ($this->deliveries->annotate(subject: $subject, rows: [$message])[0] ?? $message);
+		}
+
+		return $message;
+	}//end oneMessage()
+
+	/**
+	 * What the screen needs to offer a reply under a message: the reply action
+	 * (its fields and file fields), the field that prefills the subject and the
+	 * fields the server carries over, which the form does not ask. Null when the
+	 * collection declares no reply the contribution can serve.
+	 *
+	 * @param array<string, mixed> $collection The inbox collection.
+	 * @param array<string, mixed> $contribution The contribution it belongs to.
+	 *
+	 * @return array<string, mixed>|null The reply, or null.
+	 *
+	 * @spec openspec/changes/archive/2026-10-09-inbox-reply-with-attachments/tasks.md#t05
+	 */
+	private function replyOf(array $collection, array $contribution): ?array {
+		$declared = ($collection['reply'] ?? null);
+		if (is_array($declared) === false) {
+			return null;
+		}
+
+		$action = $this->declaredReplyAction(contribution: $contribution, declared: $declared);
+		if ($action === null) {
+			return null;
+		}
+
+		return $this->replyFor(action: $action, declared: $declared);
+	}//end replyOf()
+
+	/**
+	 * The contribution's create action a reply declaration names, or null.
+	 *
+	 * @param array<string, mixed> $contribution The contribution.
+	 * @param array<string, mixed> $declared     The collection's `reply` declaration.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/archive/2026-10-09-inbox-reply-with-attachments/tasks.md#t05
+	 */
+	private function declaredReplyAction(array $contribution, array $declared): array|null {
+		foreach (($contribution['actions'] ?? []) as $action) {
+			if (is_array($action) === false || ($action['id'] ?? null) !== ($declared['action'] ?? '') || ($action['type'] ?? '') !== 'create') {
+				continue;
+			}
+
+			return $action;
+		}
+
+		return null;
+	}//end declaredReplyAction()
+
+	/**
+	 * The reply the screen offers: the action, the carried fields and the
+	 * field that prefills the subject.
+	 *
+	 * @param array<string, mixed> $action   The reply's create action.
+	 * @param array<string, mixed> $declared The collection's `reply` declaration.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-10-09-inbox-reply-with-attachments/tasks.md#t05
+	 */
+	private function replyFor(array $action, array $declared): array {
+		$reply = [
+			'action' => $this->replyActionShape(action: $action),
+			'carried' => array_keys((array)($declared['carry'] ?? [])),
+		];
+		if (is_string($declared['subjectFrom'] ?? null) === true) {
+			$reply['subjectFrom'] = $declared['subjectFrom'];
+		}
+
+		return $reply;
+	}//end replyFor()
+
+	/**
+	 * The reply action as the screen needs it: its fields and file fields.
+	 *
+	 * @param array<string, mixed> $action The reply's create action.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-10-09-inbox-reply-with-attachments/tasks.md#t05
+	 */
+	private function replyActionShape(array $action): array {
+		return [
+			'id' => (string)$action['id'],
+			'label' => (string)($action['label'] ?? ''),
+			'register' => (string)($action['register'] ?? ''),
+			'schema' => (string)($action['schema'] ?? ''),
+			'fields' => array_values((array)($action['fields'] ?? [])),
+			'fieldConfigs' => (object)(array)($action['fieldConfigs'] ?? []),
+			'submitLabel' => (string)($action['submitLabel'] ?? ''),
+		];
+	}//end replyActionShape()
+
+	/**
 	 * Whether a resident may delete their own messages from an inbox
 	 * collection: portaliq's own notices always, an app's message only where
 	 * the app declares `deletable: true` (inbox-delete-own-messages). Who owns
@@ -189,16 +388,10 @@ class PortalInboxReader {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/inbox-delete-own-messages/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-can-delete-their-own-inbox-messages
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-can-delete-their-own-inbox-messages
 	 */
 	public static function residentMayDelete(array $collection): bool {
-		$register = ($collection['register'] ?? '');
-		$schema   = ($collection['schema'] ?? '');
-		if ($register === self::OWN_MESSAGES['register'] && $schema === self::OWN_MESSAGES['schema']) {
-			return true;
-		}
-
-		return ($collection['deletable'] ?? false) === true;
+		return (new InboxDeletion())->residentMayDelete(collection: $collection);
 	}//end residentMayDelete()
 
 	/**
@@ -213,7 +406,7 @@ class PortalInboxReader {
 	 *
 	 * @return int The subject's own unread message count.
 	 *
-	 * @spec openspec/changes/portal-inbox-v2/tasks.md#T04
+	 * @spec openspec/changes/archive/2026-07-23-portal-inbox-v2/tasks.md#T04
 	 */
 	public function unreadCount(array $subject, array $aggregate): int {
 		$count = 0;
@@ -238,15 +431,10 @@ class PortalInboxReader {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/inbox-shows-portal-messages/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-notices-reach-the-residents-inbox-req-nap-009
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-notices-reach-the-residents-inbox-req-nap-009
 	 */
 	private function ownMessages(array $subject, array $declared): array {
-		$seen = [];
-		foreach ($declared as $row) {
-			if (($row['_source']['register'] ?? '') === self::OWN_MESSAGES['register'] && ($row['_source']['schema'] ?? '') === self::OWN_MESSAGES['schema']) {
-				$seen[$this->rowId(row: $row)] = true;
-			}
-		}
+		$seen = $this->declaredOwnIds(declared: $declared);
 
 		$rows = [];
 		foreach ($this->readInboxCollection(subject: $subject, collection: self::OWN_MESSAGES, contributingApp: 'portaliq') as $row) {
@@ -255,19 +443,70 @@ class PortalInboxReader {
 				continue;
 			}
 
-			$row['_source'] = [
-				'appId' => 'portaliq',
-				'label' => '',
-				'register' => self::OWN_MESSAGES['register'],
-				'schema' => self::OWN_MESSAGES['schema'],
-				'collection' => self::OWN_MESSAGES['id'],
-				'deletable' => true,
-			];
-			$rows[] = $row;
+			$row['_source'] = $this->ownSource();
+			$rows[] = $this->ownFiles(row: $row);
 		}
 
 		return $rows;
 	}//end ownMessages()
+
+	/**
+	 * The ids of the declared rows that are portaliq's own notices.
+	 *
+	 * @param array<int, array<string, mixed>> $declared The rows the declared collections returned.
+	 *
+	 * @return array<string, true>
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-notices-reach-the-residents-inbox-req-nap-009
+	 */
+	private function declaredOwnIds(array $declared): array {
+		$seen = [];
+		foreach ($declared as $row) {
+			if (($row['_source']['register'] ?? '') === self::OWN_MESSAGES['register'] && ($row['_source']['schema'] ?? '') === self::OWN_MESSAGES['schema']) {
+				$seen[$this->rowId(row: $row)] = true;
+			}
+		}
+
+		return $seen;
+	}//end declaredOwnIds()
+
+	/**
+	 * The provenance envelope of portaliq's own notices.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-notices-reach-the-residents-inbox-req-nap-009
+	 */
+	private function ownSource(): array {
+		return [
+			'appId' => 'portaliq',
+			'label' => '',
+			'register' => self::OWN_MESSAGES['register'],
+			'schema' => self::OWN_MESSAGES['schema'],
+			'collection' => self::OWN_MESSAGES['id'],
+			'deletable' => true,
+		];
+	}//end ownSource()
+
+	/**
+	 * Add the files of one of portaliq's own messages, only when the sender
+	 * marked it `withFiles` (a letter, a decision): the other notices skip the
+	 * file lookup. The download goes through the same own source, scoped on
+	 * the subject's reference.
+	 *
+	 * @param array<string, mixed> $row The verified own row.
+	 *
+	 * @return array<string, mixed> The row, with `_files` when it says it has files.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-message-may-carry-files
+	 */
+	private function ownFiles(array $row): array {
+		if (($row['withFiles'] ?? false) !== true) {
+			return $row;
+		}
+
+		return $this->withFiles(row: $row, collection: PortalInboxReaderInterface::OWN_MESSAGES + ['filesDownload' => true]);
+	}//end ownFiles()
 
 	/**
 	 * Add the message's files when its collection declares `filesDownload`,
@@ -279,7 +518,7 @@ class PortalInboxReader {
 	 *
 	 * @return array<string, mixed> The row, with `_files` when opted in.
 	 *
-	 * @spec openspec/changes/inbox-reply-with-attachments/specs/portal-inbox-reply/spec.md#requirement-files-that-came-with-a-message-open-req-ira-004
+	 * @spec openspec/specs/portal-inbox-reply/spec.md#requirement-files-that-came-with-a-message-open-req-ira-004
 	 */
 	private function withFiles(array $row, array $collection): array {
 		$rowId = $this->rowId(row: $row);

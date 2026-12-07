@@ -1,0 +1,363 @@
+# example-site Specification
+
+## Purpose
+The Zuiddrecht example site: its organisation and fictitious contact details, and the public pages it ships, such as the software catalogue, the service status and the organisation registration form.
+
+## Requirements
+
+### Requirement: The Zuiddrecht example site names its organisation and fictitious contact details
+The shipped Zuiddrecht site MUST declare `organisation: zuiddrecht`, the slug of the OpenRegister organisation the Zuiddrecht example set creates and the organisation of the portal accounts it writes. Its texts MUST NOT hold the placeholders `[telefoonnummer]`, `[e-mailadres]` or `[adres]`; contact details MUST be fictitious (an e-mail address on `zuiddrecht.example`, a phone number marked as an example in the footer), except that a text about direct danger MUST name 112.
+
+#### Scenario: The shipped site
+@e2e exclude Node: tests/example-site.spec.mjs
+- GIVEN `lib/Settings/sites/zuiddrecht.json`
+- WHEN it is read
+- THEN its portal names organisation `zuiddrecht` and no text holds a bracketed placeholder
+
+### Requirement: The example site shows stackiq's software catalogue to anyone
+
+The Zuiddrecht example site SHALL have a page `/softwarecatalogus` that places the public records block on stackiq's `softwareCatalogue` list with a search label, and the page SHALL require the app `stackiq`, so it is left out where stackiq is not installed.
+
+#### Scenario: A visitor searches the software catalogue without signing in
+@e2e exclude The page is configuration over the public records block, which portaliq's own e2e covers; tests/site-software-catalogue.spec.mjs asserts the placement and tests/example-site.spec.mjs the props.
+
+- **GIVEN** an instance with stackiq installed and published applications
+- **WHEN** a visitor opens /softwarecatalogus on the Zuiddrecht site
+- **THEN** the page lists the published applications with supplier and licence
+- **AND** choosing one opens its record with its reference components
+
+#### Scenario: Without stackiq the page is not installed
+
+- **GIVEN** an instance without stackiq
+- **WHEN** the example site is installed
+- **THEN** it has no /softwarecatalogus page
+- @e2e exclude ExampleSiteCatalogue drops a page whose requiresApp is not installed; covered by its PHPUnit suite.
+
+### Requirement: The example site shows the status of the services
+
+The Zuiddrecht example site SHALL have a published `/status` page, needing
+opencatalogi, whose public table reads opencatalogi's `serviceStatus` kind with
+the columns Dienst, Toelichting and Status, and the footer menu "Over deze
+website" SHALL link to it.
+
+#### Scenario: A visitor checks whether the Woo request form works
+
+- **GIVEN** opencatalogi reports "Woo-verzoek indienen" as Verstoring
+- **WHEN** a visitor opens /status
+- **THEN** the table lists "Woo-verzoek indienen" with its explanation and "Verstoring"
+
+### Requirement: An example site can ship a form with the page that shows it
+
+An example site declaration MAY list `forms`, each a `form` object keyed by its `externalReference`. The installer SHALL create the forms for the site's portal before its pages, keep a form whose key is already installed, and write into each page's `form` block that names a `formKey` the installed form's id as `formId`. A form that requires an app SHALL be left out where that app is not installed.
+
+#### Scenario: The registration form arrives with the catalogue page
+@e2e exclude An install-time mapping; tests/Unit/Service/ExampleSite/ExampleSiteInstallerTest.php asserts the form is created first and the page block carries its id.
+
+- **GIVEN** the Zuiddrecht example site declaring the form with externalReference `organisation-registration` and a page whose form block names `formKey: organisation-registration`
+- **WHEN** an administrator installs the example site
+- **THEN** the form exists for the Zuiddrecht portal and the page's form block carries its id as `formId`
+
+### Requirement: The example site lets an organisation register from the software catalogue
+
+The Zuiddrecht site's `/softwarecatalogus` page SHALL show a registration form whose destination is stackiq's organisation schema with `registrationStatus` `pending` fixed, asking the organisation's name, type, OIN, website and the contact's name and e-mail address. Page, form and link SHALL require stackiq.
+
+#### Scenario: A supplier registers without an account
+@e2e exclude Writes into another app's register on the shared instance; tests/site-software-catalogue.spec.mjs asserts the placement and the destination, stackiq's AnonymousRegistrationListenerTest the stored status.
+
+- **GIVEN** a visitor on /softwarecatalogus who is not signed in
+- **WHEN** they fill in "Open Kaart BV", choose Leverancier and send the form
+- **THEN** stackiq stores the organisation with `registrationStatus` `pending`
+
+### Requirement: An administrator must be able to install an example site with one command
+
+`occ portaliq:example-site:install <site>` MUST write the portal, menus, pages and news items of
+the named declaration (`lib/Settings/sites/<site>.json`) into the portaliq register. It MUST write
+only what is missing: a portal found by its slug, a menu found by position and title, a page found
+by its route and a news item found by its title are left exactly as they are. It MUST record the
+id of every object it creates. An unknown site MUST end with exit code 1 and the list of sites
+that exist.
+
+#### Scenario: A fresh instance
+@e2e exclude Needs a Nextcloud with OpenRegister; covered by PHPUnit tests/Unit/Service/ExampleSite/ExampleSiteInstallerTest.php and the coordinator's live check
+- GIVEN an instance without a portal `zuiddrecht`
+- WHEN an administrator runs `occ portaliq:example-site:install zuiddrecht`
+- THEN the portal, 3 menus, 33 pages and 4 news items exist, and the command exits 0
+
+#### Scenario: A second run
+@e2e exclude PHPUnit tests/Unit/Service/ExampleSite/ExampleSiteInstallerTest.php
+- GIVEN the site was installed and an editor changed the home page
+- WHEN the command runs again
+- THEN nothing is written and the changed home page is as the editor left it
+
+#### Scenario: An unknown site
+@e2e exclude PHPUnit tests/Unit/Command/ExampleSiteCommandsTest.php
+- GIVEN no declaration named `nergens`
+- WHEN the command runs with `nergens`
+- THEN it exits 1 and names `zuiddrecht`
+
+### Requirement: The install must prove what arrived
+
+After writing, the install MUST read the instance back and compare it with the declaration: per
+type the number of declared objects found, and per object every declared key, at any depth, that
+the stored object does not hold with the declared value. A missing object or a lost key MUST be
+named in the output and MUST end the command with exit code 2. The answer of the write itself MUST
+NOT be used as proof.
+
+#### Scenario: The register drops a key
+@e2e exclude PHPUnit tests/Unit/Service/ExampleSite/ExampleSiteInstallerTest.php
+- GIVEN a register whose portal schema does not know `headerSearch`
+- WHEN the site is installed
+- THEN the report names `portal zuiddrecht: headerSearch.label` among the lost keys and the command exits 2
+
+#### Scenario: A page does not arrive
+@e2e exclude PHPUnit tests/Unit/Service/ExampleSite/ExampleSiteInstallerTest.php
+- GIVEN a store that refuses one page
+- WHEN the site is installed
+- THEN the report counts 32 of 33 pages and names the route that is missing
+
+### Requirement: An administrator must be able to remove an example site
+
+`occ portaliq:example-site:remove <site>` MUST delete the objects the install recorded and no
+others. The portal MUST stay when the install did not create it, or when it still holds a menu or
+a page after the recorded ones are gone. The record MUST be cleared afterwards, so a new install
+starts clean.
+
+#### Scenario: Remove after install
+@e2e exclude PHPUnit tests/Unit/Service/ExampleSite/ExampleSiteInstallerTest.php
+- GIVEN the site was installed on a fresh instance
+- WHEN the administrator runs the remove command
+- THEN the portal, its menus, pages and news items are gone
+
+#### Scenario: Content of the organisation's own
+@e2e exclude PHPUnit tests/Unit/Service/ExampleSite/ExampleSiteInstallerTest.php
+- GIVEN an editor added a page to the installed portal
+- WHEN the administrator runs the remove command
+- THEN that page and the portal stay, and the output says why the portal was kept
+
+### Requirement: A shipped declaration must fit the schemas and the blocks it names
+
+Every shipped declaration MUST hold only keys the `portal`, `menu`, `page` and `newsItem` schemas
+of `lib/Settings/portaliq_register.json` declare, with every required key and only allowed enum
+values. Every widget on a page MUST be one the public site renders, with only props that widget
+takes. Every link to a page of the site, in a menu, a block or the portal record, MUST lead to a
+declared page or to the resident's own area. No text MUST hold an em-dash.
+
+#### Scenario: The Zuiddrecht declaration
+@e2e exclude Checked in node: tests/example-site.spec.mjs, in check:specs
+- GIVEN `lib/Settings/sites/zuiddrecht.json`
+- WHEN the check runs
+- THEN no unknown key, unknown widget, unknown prop or dead link is found
+
+### Requirement: The current menu item may sit in the line under the menu
+
+When the theme sets `--nldesign-website-nav-current-in-line` to 1, the bar of the current menu
+item MUST be drawn in the line under the menu bar, as high as that line, in
+`--nldesign-website-nav-current-color`. Without these tokens the bar MUST stay where and as it
+was.
+
+#### Scenario: Zuiddrecht
+@e2e exclude CSS contract in tests/example-site.spec.mjs; live screenshot by the coordinator
+- GIVEN a portal on a set with a 5px red line and the two tokens (blue, in the line)
+- WHEN the page for "Afval" is open
+- THEN a blue piece of 5px sits in the red line under "Afval", and the item has no bar above the line
+
+### Requirement: A link in a link list or a button link must open the page wherever the site is served
+
+`nlLinkList` and `nlButtonLink` MUST turn an authored path inside the site into the site's own
+address for that route, and a plain click on it MUST stay in the site. Web, mail and phone
+addresses MUST pass unchanged; anything else MUST NOT become a link.
+
+#### Scenario: A portal served through Nextcloud
+@e2e exclude Rendered in node: tests/example-site.spec.mjs
+- GIVEN the site at `/apps/portaliq/site?portal=zuiddrecht`
+- WHEN a link list holds `/afval`
+- THEN the link's address keeps `portal=zuiddrecht` and names the route `/afval`
+
+### Requirement: The own area must carry the name the portal gives it
+
+A portal that sets `accountLabel` MUST show that name wherever the site names the resident's own
+area: the breadcrumb, the resident menu, the link in the header and the tab title. A portal
+without one MUST keep "Mijn omgeving".
+
+#### Scenario: Mijn Zuiddrecht
+@e2e exclude Checked in node: tests/example-site.spec.mjs; rendered signed out in the lane's preview
+- GIVEN a portal with `accountLabel` "Mijn Zuiddrecht"
+- WHEN a visitor opens `/mijn`
+- THEN the breadcrumb reads "Home", "Mijn Zuiddrecht"
+
+### Requirement: The Zuiddrecht site must offer its two ways in as the design shows
+
+The Zuiddrecht declaration MUST hold a sign-in card for each way in it names besides `public`:
+DigiD for a resident, eHerkenning for a company, each with the title, text and button of the
+Inloggen board, and the page's heading, introduction and notice.
+
+#### Scenario: The sign-in page
+@e2e exclude Checked in node: tests/example-site.spec.mjs; rendered in the lane's preview through the real shell projection
+- GIVEN the installed site
+- WHEN a visitor opens `/mijn` signed out
+- THEN the page reads "Inloggen op Mijn Zuiddrecht" with the cards "Als inwoner" and "Namens een bedrijf"
+
+### Requirement: Portaliq ships a citizen portal example site for the ministry example (REQ-EXS-MO-001)
+
+Portaliq SHALL ship the example site `mijnoverheid-voorbeeld`: a published portal
+`mijnoverheid-voorbeeld` of organisation `voorbeeldzaken` with theme `rijkshuisstijl`, open to
+visitors (`public`) and offering the `digid` way in, and a start page `/` with the start board's
+copy (the notice, "MijnOverheid (voorbeeld)", two promises, a DigiD sign-in card with a demo note,
+the columns Berichtenbox, Lopende zaken and Uw gegevens, the connected organisations and contact).
+Every page SHALL say or link to the statement that the site is an example and no website of the
+Rijksoverheid, and every name, number and organisation in it SHALL be fictional.
+
+#### Scenario: Installing the site
+- **WHEN** an administrator runs `occ portaliq:example-site:install mijnoverheid-voorbeeld`
+- **THEN** the portal `mijnoverheid-voorbeeld`, its start page and its six linked pages exist, and the list of installable sites names `mijnoverheid-voorbeeld`
+
+#### Scenario: A visitor opens the start page
+- **GIVEN** the site is installed
+- **WHEN** a visitor opens `/index.php/apps/portaliq/site?portal=mijnoverheid-voorbeeld`
+- **THEN** the page shows "MijnOverheid (voorbeeld)", the button "Inloggen met DigiD" with the note that no real DigiD is used, and the footer's example statement
+
+### Requirement: Portaliq ships a customer portal example site for the business example (REQ-EXS-MZ-001)
+
+Portaliq SHALL ship the example site `mijn-zuidwaard`: a published portal `mijn-zuidwaard` of
+organisation `zuidwaard` with theme `zuidwaard`, open to visitors (`public`), with the main menu,
+footer and start page of the boards zuidwaard/PtHeader, PtFooter and PtStart, and every page the
+menus and the start page link to. Every page SHALL say or link to the statement that the company
+is fictional, and every name, number and address in it SHALL be fictional.
+
+#### Scenario: Installing the site
+- **WHEN** an administrator runs `occ portaliq:example-site:install mijn-zuidwaard`
+- **THEN** the portal `mijn-zuidwaard`, its three menus and its 17 pages exist in Dutch and in English, and the list of installable sites names `mijn-zuidwaard`
+
+#### Scenario: A visitor opens the start page
+- **GIVEN** the site is installed
+- **WHEN** a visitor opens `/index.php/apps/portaliq/site?portal=mijn-zuidwaard`
+- **THEN** the page shows "Mijn Zuidwaard", the sign-in card with the note that the demo signs in as Wilma Brands, and the footer's example statement
+
+### Requirement: The business example's client signs in with one click (REQ-EXS-MZ-002)
+
+Portaliq's fragment of the zuidwaard example set SHALL give the cast's client Wilma Brands a portal
+account on `mijn-zuidwaard`, an example-resident card, and the `nextcloud` way in on that portal.
+
+#### Scenario: The demo signs Wilma in
+- **GIVEN** the site and then the zuidwaard example set are installed, and `example_resident_demo_login` is `yes`
+- **WHEN** a visitor opens the sign-in page of `mijn-zuidwaard`
+- **THEN** it offers the card "Wilma Brands", and choosing it opens her signed-in overview
+
+### Requirement: An example site may ship a page route in more than one locale
+
+The installer SHALL tell a page apart by its route and, when the page names a locale that is not
+the first of its portal's `locales`, by that locale as well. A page without a locale or in the
+first locale SHALL be keyed by its route alone, so an example site installed before matches on a
+rerun and on remove.
+
+#### Scenario: The same route in Dutch and English
+- **GIVEN** a site whose portal names locales `nl`, `en` and pages `/contact` in `nl` and `/contact` in `en`
+- **WHEN** the administrator installs it
+- **THEN** both pages are created
+- **AND** a rerun creates neither again
+
+#### Scenario: A site installed before
+- **GIVEN** an installed site whose pages all carry the portal's first locale
+- **WHEN** the administrator reruns the install
+- **THEN** every page is kept and none is created
+
+### Requirement: An example portal may bind the instance's default organisation (REQ-EXS-BIND-001)
+
+An example site's portal declaration MAY say `bindsDefaultOrganisation: true`. The install SHALL then
+write the slug of the instance's default organisation as the new portal's `organisation`, and SHALL keep
+the declared `organisation` when no default organisation resolves. The key itself SHALL NOT be written.
+
+#### Scenario: The portal takes the default organisation
+- **GIVEN** an instance whose only organisation is `default-organisation`
+- **WHEN** an administrator installs `mijn-kvk`
+- **THEN** the portal `mijn-kvk` has organisation `default-organisation`, and a clerk's account for an organisation is made (no 503)
+
+#### Scenario: Without a default organisation the declaration stays
+- **GIVEN** OpenRegister cannot name a default organisation
+- **WHEN** the site is installed
+- **THEN** the portal keeps the declared organisation and a warning names why
+
+### Requirement: An example portal may name a logo the app ships (REQ-EXS-BIND-002)
+
+An example site's portal declaration MAY name `logoAsset`, a path under this app's `img/`. When the
+portal declares no `logo`, the install SHALL write that image's address on this instance as `logo`. A
+path with `..` or an image the app does not ship SHALL write no logo.
+
+#### Scenario: The KVK portal carries the KVK logo
+- **WHEN** `mijn-kvk` is installed
+- **THEN** its `logo` is the address of `img/example-sites/kvk-logo.svg`
+
+### Requirement: Portaliq ships a business portal example site (REQ-EXS-KVK-001)
+
+Portaliq SHALL ship the example site `mijn-kvk`: a published portal `mijn-kvk` of organisation
+`kvk` with theme `kvk`, open to visitors (`public`) and offering only the `nextcloud` way in, and a start page `/` with the start
+board's copy (heading "Inloggen bij Mijn KVK", the intro, three points, a sign-in card, six tasks
+under "Wil je iets regelen zonder in te loggen?" and "Hulp nodig?"). Every name and number in it
+SHALL be fictional.
+
+#### Scenario: Installing the site
+- **WHEN** an administrator runs `occ portaliq:example-site:install mijn-kvk`
+- **THEN** the portal `mijn-kvk` and its start page exist, and the list of installable sites names `mijn-kvk`
+
+#### Scenario: A business signs in
+- **GIVEN** the site is installed and a clerk made an account for Bakkerij De Gouden Korst
+- **WHEN** Fenna chooses "Inloggen met je account" and signs in with that account
+- **THEN** she lands on her overview of Mijn KVK
+
+#### Scenario: The overview names the organisation
+- **GIVEN** Fenna signed in with the account made for Bakkerij De Gouden Korst
+- **WHEN** her overview opens
+- **THEN** the resident menu opens with "Je bent ingelogd voor" and "Bakkerij De Gouden Korst"
+
+### Requirement: PortalIQ ships a citizen portal example site for La Frankendesk (REQ-EXS-ML-001)
+
+PortalIQ MUST ship an example site `mijn-lindenmark` whose portal is Mijn Lindenmark in the
+`frankendesk` set, open to visitors, with a start page after board frankendesk/PtStart and the
+pages its footer and start page link to, in nl and en. Every page MUST say or link to the
+statement that the Republic of Lindenmark and its ministry are fictional.
+
+#### Scenario: an administrator installs the site
+
+- GIVEN portaliq is enabled
+- WHEN the administrator runs `occ portaliq:example-site:install mijn-lindenmark`
+- THEN the portal `mijn-lindenmark` exists with its menus and pages
+- AND a visitor of `/` sees "Wat heeft u nodig?", the sign-in card and six service cards
+
+#### Scenario: a signed-in resident's overview follows board PtOverview
+
+- GIVEN the site and the frankendesk example set are installed and the example resident signs in
+- WHEN she opens Mijn Lindenmark's overview
+- THEN it greets her with a 'Nieuwe aanvraag' action to the services
+- AND lists, in this order, 'Vraagt uw actie', 'Mijn zaken' (each case with its number and the day it was submitted) and 'Nieuwe berichten' (each message with its team, case number and day)
+- AND its side column says for whom she also acts, with 'Machtigingen beheren', and how to reach a person
+- AND it shows neither the start tiles nor the list of recent changes
+
+#### Scenario: a resident's case page follows board PtCase
+
+- GIVEN the example resident opens one of her cases
+- THEN its head shows the status, 'Zaaknummer <number> · ingediend op <day>' and a 'Bericht sturen' button
+- AND its side column says what she may expect from the ministry and which team handles the case
+
+### Requirement: a link in a link list may carry facts (REQ-EXS-ML-002)
+
+A link in `nlLinkList` MAY carry `facts`, a list of short lines (at most four) shown under its
+description. Empty lines and values that are no text MUST be left out.
+
+#### Scenario: a service card shows cost, time and turnaround
+
+- GIVEN a card link with facts `Gratis`, `5 minuten`, `Verwerkt in 1 werkdag`
+- WHEN the start page renders
+- THEN the card shows the three facts under its description
+
+### Requirement: the sign-in card may stand beside the hero, and a portal may set the theme layer's knobs (REQ-EXS-ML-003)
+
+A hero's `aside` MAY be `nlSignIn`, and it MUST then list the portal's ways in as the same card
+does on the page. A portal's `tokens` MAY set the `--thematiq-*` family; other families than
+the listed ones stay dropped.
+
+#### Scenario: the start page of Mijn Lindenmark
+
+- GIVEN the site is installed
+- WHEN a visitor opens `/`
+- THEN the sign-in card with the European digital identity and the account stands beside the search
+- AND the hero band is white, as board frankendesk/PtStart draws it

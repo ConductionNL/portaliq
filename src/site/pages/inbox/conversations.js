@@ -8,7 +8,11 @@
 // ./strings.js, which mirrors the React portal word for word. No Vue, so
 // tests/site-messages-per-record.spec.mjs runs it as node.
 //
-// @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
+// @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
+
+import { textLanguage } from '../../../shared/readingLanguage.js'
+import { portalWords } from '../../lib/portalTexts.js'
+import { formatMessageMoment } from './inbox.js'
 
 /** The words of the messages page per record, in Dutch and English. */
 export const conversationStrings = {
@@ -36,6 +40,7 @@ export const conversationStrings = {
 		'No messages about {name} yet.': 'Nog geen berichten over {name}.',
 		New: 'Nieuw',
 		You: 'U',
+		'Read by {name} on {moment}': 'Gelezen door {name} op {moment}',
 	},
 	en: {
 		'All messages': 'All messages',
@@ -61,21 +66,24 @@ export const conversationStrings = {
 		'No messages about {name} yet.': 'No messages about {name} yet.',
 		New: 'New',
 		You: 'You',
+		'Read by {name} on {moment}': 'Read by {name} on {moment}',
 	},
 }
 
 /**
  * A translator over these words, falling back to the page's own translator.
+ * A text the portal words itself (a je-portal's "Je bericht") keeps the
+ * portal's words.
  *
  * @param {(key: string, vars?: object) => string} fallback The page translator.
  * @param {string} lang `nl` or `en`.
  * @return {(key: string, vars?: object) => string}
- * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
+ * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
  */
 export function conversationTranslator(fallback, lang) {
-	const own = conversationStrings[lang === 'en' ? 'en' : 'nl']
+	const own = conversationStrings[textLanguage(lang)]
 	return function translate(key, vars = {}) {
-		if (!Object.hasOwn(own, key)) {
+		if (!Object.hasOwn(own, key) || portalWords(fallback, key)) {
 			return typeof fallback === 'function' ? fallback(key, vars) : key
 		}
 		let text = own[key]
@@ -92,7 +100,7 @@ export function conversationTranslator(fallback, lang) {
  *
  * @param {string} label The record label.
  * @return {string}
- * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
+ * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
  */
 export function shortName(label) {
 	return String(label || '')
@@ -109,7 +117,7 @@ export function shortName(label) {
  * @param {Array<object>} contacts The contacts.
  * @param {(key: string, vars?: object) => string} tr The translator.
  * @return {Array<{key: string, label: string, name: string}>}
- * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
+ * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
  */
 export function recordTabs(threads, contacts, tr) {
 	const seen = new Map()
@@ -139,15 +147,23 @@ export function recordTabs(threads, contacts, tr) {
  * @param {Array<object>} threads The threads.
  * @param {string} key The tab's record, '' for all.
  * @return {Array<object>}
- * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
+ * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
  */
 export function threadsInTab(threads, key) {
-	const moment = (thread) =>
-		String(thread?.summary?.lastSentAt || thread?.createdAt || '')
 	return (threads || [])
 		.filter((thread) => !key || String(thread?.recordRef || '') === key)
 		.slice()
-		.sort((a, b) => moment(b).localeCompare(moment(a)))
+		.sort((a, b) => threadMoment(b).localeCompare(threadMoment(a)))
+}
+
+/**
+ * When a conversation last moved: its last message, else its start.
+ *
+ * @param {object|null} thread The thread with its `summary`.
+ * @return {string} The moment, or ''.
+ */
+function threadMoment(thread) {
+	return String(thread?.summary?.lastSentAt || thread?.createdAt || '')
 }
 
 /**
@@ -156,23 +172,45 @@ export function threadsInTab(threads, key) {
  * @param {object} thread The thread with its `summary`.
  * @param {(key: string, vars?: object) => string} tr The translator.
  * @return {{title: string, who: string, initials: string, about: string, when: string, preview: string, isNew: boolean}}
- * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
+ * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
  */
 export function threadCard(thread, tr) {
-	const fallback =
-		thread?.kind === 'group'
-			? tr('Group conversation')
-			: tr('Conversation with school')
 	const who = String(thread?.staffName || '').trim()
 	const name = shortName(thread?.recordLabel)
 	return {
-		title: String(thread?.title || '').trim() || fallback,
+		title: String(thread?.title || '').trim() || untitledThread(thread, tr),
 		who: who || tr('School'),
 		initials: initialsOf(who || tr('School')),
 		about: name ? tr('about {name}', { name }) : '',
-		when: String(thread?.summary?.lastSentAt || thread?.createdAt || ''),
-		preview: String(thread?.summary?.lastBody || ''),
-		isNew: Number(thread?.summary?.unread || 0) > 0,
+		when: threadMoment(thread),
+		...lastMessage(thread?.summary),
+	}
+}
+
+/**
+ * The title of a conversation that has none: a group conversation, else a
+ * conversation with the school.
+ *
+ * @param {object|null} thread The thread.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @return {string} The title.
+ */
+function untitledThread(thread, tr) {
+	return thread?.kind === 'group'
+		? tr('Group conversation')
+		: tr('Conversation with school')
+}
+
+/**
+ * The card's preview of the last message and whether any is unread.
+ *
+ * @param {object|undefined} summary The thread's summary.
+ * @return {{preview: string, isNew: boolean}} The preview and the unread mark.
+ */
+function lastMessage(summary) {
+	return {
+		preview: String(summary?.lastBody || ''),
+		isNew: Number(summary?.unread || 0) > 0,
 	}
 }
 
@@ -181,7 +219,7 @@ export function threadCard(thread, tr) {
  *
  * @param {string} name The name.
  * @return {string}
- * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
+ * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
  */
 export function initialsOf(name) {
 	const parts = String(name || '')
@@ -204,7 +242,7 @@ export function initialsOf(name) {
  * @param {(key: string, vars?: object) => string} tr The translator.
  * @param {string} [onlyRecord] Only the contacts of this record ('' for all).
  * @return {Array<{value: string, label: string, staffRef: string, recordRef: string}>}
- * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
+ * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
  */
 export function contactOptions(contacts, tr, onlyRecord = '') {
 	return (contacts || [])
@@ -238,7 +276,7 @@ export function contactOptions(contacts, tr, onlyRecord = '') {
  *
  * @param {object} api The portal API.
  * @return {Promise<{composeLabel: string, composeHint: string, contacts: Array<object>}>}
- * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
+ * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
  */
 export async function fetchContacts(api) {
 	const none = { composeLabel: '', composeHint: '', contacts: [] }
@@ -262,7 +300,7 @@ export async function fetchContacts(api) {
  * @param {object} api The portal API.
  * @param {{staffRef: string, recordRef: string, title?: string, body: string}} message The message.
  * @return {Promise<string|null>} The new thread id, or null when refused.
- * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
+ * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
  */
 export async function startConversation(api, message) {
 	const res = await api.messaging('POST', '/threads', {
@@ -281,7 +319,7 @@ export async function startConversation(api, message) {
  * @param {string} threadId The thread.
  * @param {string} body The reply.
  * @return {Promise<boolean>}
- * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
+ * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
  */
 export async function replyTo(api, threadId, body) {
 	const res = await api.messaging(
@@ -299,7 +337,7 @@ export async function replyTo(api, threadId, body) {
  * @param {object} api The portal API.
  * @param {string} threadId The thread.
  * @return {Promise<void>}
- * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
+ * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
  */
 export async function markRead(api, threadId) {
 	if (typeof api?.messaging === 'function') {
@@ -309,4 +347,84 @@ export async function markRead(api, threadId) {
 			{},
 		)
 	}
+}
+
+/**
+ * When the other side read the resident's own message: "Gelezen door juf
+ * Esra op 5 oktober 2026, 10:12" (zuiddrecht/Berichten), or '' while unread.
+ *
+ * @param {{readAt?: string}} message The resident's own message.
+ * @param {{who: string, locale: string, tr: (key: string, vars?: object) => string}} context Who she wrote to, the page language and the translator.
+ * @return {string}
+ * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-the-sender-sees-when-her-message-was-read
+ */
+export function readLine(message, { who, locale, tr }) {
+	const moment = formatMessageMoment(message?.readAt, locale)
+	return moment ? tr('Read by {name} on {moment}', { name: who, moment }) : ''
+}
+
+/** Where a "Bericht aan ..." button leaves whom the message form opens for. */
+export const MESSAGE_TO_STORAGE_KEY = 'portaliq.messageTo'
+
+/**
+ * Keep whom the messages page opens its form for: the open record and the
+ * staff member its "Bericht aan ..." button names.
+ *
+ * @param {object|null} storage sessionStorage.
+ * @param {{recordRef: string, staffRef: string}} target The record and the staff member.
+ * @return {void}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-message-button-opens-the-form-with-its-teacher-chosen
+ */
+export function keepMessageTo(storage, target) {
+	try {
+		storage?.setItem(MESSAGE_TO_STORAGE_KEY, JSON.stringify(target))
+	} catch {
+		// Without storage the form opens with no one chosen.
+	}
+}
+
+/**
+ * Take whom the form opens for, once: it is forgotten as it is read.
+ *
+ * @param {object|null} storage sessionStorage.
+ * @return {{recordRef?: string, staffRef?: string}|null}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-message-button-opens-the-form-with-its-teacher-chosen
+ */
+export function takeMessageTo(storage) {
+	try {
+		const kept = storage?.getItem(MESSAGE_TO_STORAGE_KEY)
+		storage?.removeItem(MESSAGE_TO_STORAGE_KEY)
+		return kept ? JSON.parse(kept) : null
+	} catch {
+		return null
+	}
+}
+
+/**
+ * The "to" choice for a kept target: the record and staff member it names,
+ * else the record's only contact; when the record offers no contact at all
+ * (a subject's final grade is no record anyone writes about), that staff
+ * member's contact on another of the resident's records, the first if there
+ * are several; '' when none of these is offered.
+ *
+ * @param {Array<{value: string, recordRef: string}>} options The "to" choices.
+ * @param {{recordRef?: string, staffRef?: string}|null} target The kept target.
+ * @return {string} The chosen value.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-message-button-opens-the-form-with-its-teacher-chosen
+ */
+export function chosenContact(options, target) {
+	if (!target?.recordRef) {
+		return ''
+	}
+	const exact = options.find(
+		(o) => o.value === `${target.recordRef}|${target.staffRef}`,
+	)
+	const ofRecord = options.filter((o) => o.recordRef === target.recordRef)
+	if (exact || ofRecord.length > 0) {
+		return exact?.value || (ofRecord.length === 1 ? ofRecord[0].value : '')
+	}
+	const ofStaff = target.staffRef
+		? options.find((o) => o.staffRef === target.staffRef)
+		: null
+	return ofStaff?.value || ''
 }

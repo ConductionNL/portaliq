@@ -33,6 +33,7 @@ test('the header search is off until a portal switches it on, and opens an in-si
 		enabled: false,
 		label: '',
 		placeholder: '',
+		suggest: true,
 		route: '/zoeken',
 	})
 	assert.deepEqual(
@@ -47,6 +48,7 @@ test('the header search is off until a portal switches it on, and opens an in-si
 			enabled: true,
 			label: '',
 			placeholder: 'Zoek een cursus',
+			suggest: true,
 			route: '/cursussen',
 		},
 	)
@@ -102,8 +104,7 @@ test('the footer carries its button and contact column only when they say someth
 })
 
 test('a sign-in route carries the card the portal wrote, and its button text', () => {
-	const routes = signInRoutes(
-		{
+	const routes = signInRoutes({
 			slug: 'vaartveld',
 			authentication: {
 				modes: ['nextcloud', 'digid'],
@@ -114,9 +115,7 @@ test('a sign-in route carries the card the portal wrote, and its button text', (
 					},
 				},
 			},
-		},
-		'/auth',
-	)
+		}, { authBase: '/auth' })
 	assert.equal(routes[0].label, 'Inloggen met je schoolaccount')
 	assert.equal(routes[0].card.title, 'Ik ben leerling')
 	assert.equal(routes[1].label, 'Inloggen met DigiD')
@@ -171,6 +170,33 @@ test('signed in, the designed header shows the person chip and a sign-out link, 
 	assert.match(html, /data-testid="site-signout"/)
 	assert.equal(count(html, 'site-account-button'), 0)
 	assert.equal(count(html, 'site-header-search'), 0)
+})
+
+test('the account pill is named "Ingelogd als ..., naar ...", and without a name shows a person icon and "Ingelogd"', async () => {
+	const props = {
+		searchBox: { enabled: false },
+		accountLabel: 'Mijn Zuiddrecht',
+		accountLink: { route: '/mijn', href: '?route=%2Fmijn', label: 'Mijn omgeving' },
+		pillLabel: 'Ingelogd als Sanne de Vries, naar Mijn Zuiddrecht',
+		signedInLabel: 'Ingelogd',
+	}
+	const named = await renderSfc('src/site/components/chrome/HeaderTools.vue', {
+		...props,
+		session: { displayName: 'Sanne de Vries' },
+	})
+	assert.match(
+		named,
+		/aria-label="Ingelogd als Sanne de Vries, naar Mijn Zuiddrecht" data-testid="site-own-area"/,
+	)
+	assert.match(named, /class="pq-header-tools__initials" aria-hidden="true">SV</)
+	const nameless = await renderSfc('src/site/components/chrome/HeaderTools.vue', {
+		...props,
+		pillLabel: 'Ingelogd, naar Mijn Zuiddrecht',
+		session: { subjectRef: 's1', displayName: '999993653' },
+	})
+	assert.match(nameless, /data-testid="site-auth-person-icon"/)
+	assert.match(nameless, /data-testid="site-auth-subject">Ingelogd</)
+	assert.doesNotMatch(nameless, /999993653/)
 })
 
 test('a portal that asks for no designed header keeps its header markup', () => {
@@ -330,4 +356,61 @@ test('the shell hands the portal sign-in ways to the widget grid, and the header
 	assert.match(app, /:searchBox="headerSearch"/)
 	assert.match(app, /@search="goSearch"/)
 	assert.match(app, /searchRoute\(\) \{\s*return this\.headerSearch\.route/)
+})
+
+// The header loads the switch on demand; the widget's own markup is
+// language-nav.spec.mjs's, so here a stand-in shows what the header hands it.
+const LANGUAGE_NAV_STUB = {
+	...LIBRARY,
+	'../widgets/nlLanguageNav/NlLanguageNav.vue':
+		"import { h } from 'vue'\nexport default { props: ['locales', 'current', 'label'], render() { return h('nav', { 'aria-label': this.label, 'data-testid': 'nl-language-nav' }, this.locales.map((e) => h('a', { hreflang: e.locale, 'aria-current': e.locale === this.current ? 'true' : null }, e.label))) } }\n",
+}
+
+test('a designed header lists two or more portal languages before the search; one or none shows no switch', async () => {
+	const languages = {
+		locales: [
+			{
+				locale: 'nl',
+				label: 'Nederlands',
+				href: '/site?portal=zuiddrecht&lang=nl',
+			},
+			{
+				locale: 'en',
+				label: 'English',
+				href: '/site?portal=zuiddrecht&lang=en',
+			},
+		],
+		current: 'nl',
+	}
+	const designed = { title: 'Gemeente Zuiddrecht', searchBox: { enabled: true } }
+	const html = await renderSfc(
+		'src/site/components/BrandHeader.vue',
+		{ ...designed, languages, languageLabel: 'Taal' },
+		LANGUAGE_NAV_STUB,
+	)
+	assert.match(
+		html,
+		/<nav[^>]*aria-label="Taal"[^>]*data-testid="nl-language-nav"/,
+	)
+	assert.match(html, /hreflang="nl"[^>]*aria-current="true"[^>]*>\s*Nederlands/)
+	assert.match(html, /hreflang="en"[^>]*>\s*English/)
+	const one = await renderSfc(
+		'src/site/components/BrandHeader.vue',
+		{
+			...designed,
+			languages: { locales: languages.locales.slice(0, 1), current: 'nl' },
+		},
+		LANGUAGE_NAV_STUB,
+	)
+	assert.doesNotMatch(one, /nl-language-nav/)
+	const plain = await renderSfc(
+		'src/site/components/BrandHeader.vue',
+		{ title: 'Gemeente Zuiddrecht', languages },
+		LANGUAGE_NAV_STUB,
+	)
+	assert.doesNotMatch(
+		plain,
+		/nl-language-nav/,
+		'an undesigned header keeps its markup',
+	)
 })

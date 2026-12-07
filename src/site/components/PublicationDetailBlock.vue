@@ -4,14 +4,82 @@
   -->
 
 <template>
-	<section class="pq-detail" data-testid="publication-detail">
+	<section
+		class="pq-detail"
+		:data-testid="
+			part === 'details' ? 'publication-all-details-block' : 'publication-detail'
+		">
+		<!-- A placement of the "All details" card only (`part: details`):
+		     the card once the publication is read, nothing else. -->
+		<template v-if="part === 'details'">
+			<PublicationAllDetails
+				v-if="publication && details.length > 0"
+				:rows="details"
+				:t="t" />
+		</template>
+
 		<p
-			v-if="loading"
+			v-else-if="loading"
 			class="utrecht-paragraph"
 			role="status"
 			data-testid="publication-detail-loading">
 			{{ t('Loading…') }}
 		</p>
+
+		<!-- A withdrawn publication, on a portal that shows withheld notices
+		     (publication-error-reports-and-withheld-notices REQ-PER-004): the
+		     date, the public reason and the title only when the answer carries
+		     one. Nothing else of the record. -->
+		<div
+			v-else-if="withdrawal"
+			class="pq-detail__withdrawn"
+			data-testid="publication-withdrawn">
+			<h1 class="utrecht-heading-1">{{ withdrawn.heading }}</h1>
+			<p
+				class="utrecht-paragraph"
+				data-testid="publication-withdrawn-sentence">
+				{{ withdrawn.sentence }}
+			</p>
+			<dl class="pq-detail__fields">
+				<div
+					v-if="withdrawn.title"
+					class="pq-detail__field"
+					data-testid="publication-withdrawn-title">
+					<dt class="pq-detail__label">
+						<strong>{{ withdrawn.titleLabel }}:</strong>
+					</dt>
+					<dd class="pq-detail__value">{{ withdrawn.title }}</dd>
+				</div>
+				<div
+					v-if="withdrawn.reason"
+					class="pq-detail__field"
+					data-testid="publication-withdrawn-reason">
+					<dt class="pq-detail__label">
+						<strong>{{ withdrawn.reasonLabel }}:</strong>
+					</dt>
+					<dd class="pq-detail__value">{{ withdrawn.reason }}</dd>
+				</div>
+			</dl>
+		</div>
+
+		<!-- A link the page marks as sign-in, opened without a session
+		     (opencatalogi publications-for-signed-in-readers REQ-PSR-003):
+		     ask the visitor to log in instead of saying it does not exist. -->
+		<div
+			v-else-if="signInNeeded"
+			class="pq-detail__sign-in"
+			data-testid="publication-sign-in">
+			<h1 class="utrecht-heading-1">{{ t('Log in to read this publication') }}</h1>
+			<p class="utrecht-paragraph">
+				{{ t('This publication is for readers who log in with DigiD or eHerkenning.') }}
+			</p>
+			<a
+				class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--primary-action"
+				:href="signInHref"
+				data-testid="publication-sign-in-link">
+				{{ t('Log in') }}
+			</a>
+		</div>
 
 		<div v-else-if="error" role="alert" data-testid="publication-detail-error">
 			<h1 class="utrecht-heading-1">{{ t('Publication not found') }}</h1>
@@ -57,7 +125,8 @@
 				WHAT A VISITOR NEEDS, IN WORDS (resident-sees-words-not-codes):
 				the date, the information category by name and the themes by
 				name. The archive's bookkeeping (Plooi, retention, the
-				organisation id, the status) stays off the page.
+				organisation id, the status) stays out of this worded part;
+				it shows only in the "All details" table at the end.
 			-->
 			<dl
 				v-if="fields.length > 0"
@@ -68,8 +137,12 @@
 					v-for="field in fields"
 					:key="field.name"
 					class="pq-detail__field">
+					<!-- The cards variant sets the labels in a column of their
+					     own, without the colon (board Publicatie). -->
 					<dt class="pq-detail__label">
-						<strong>{{ field.label }}:</strong>
+						<strong>{{
+							cards ? field.label : `${field.label}:`
+						}}</strong>
 					</dt>
 					<dd class="pq-detail__value">
 						<ul v-if="field.kind === 'list'" class="pq-detail__list">
@@ -83,6 +156,25 @@
 			</dl>
 
 			<!--
+				THE REACTION PERIOD (REQ-PDC-005): the state opencatalogi
+				reports, never one computed here. The form only while open.
+			-->
+			<p
+				v-if="period"
+				class="utrecht-paragraph pq-detail__period"
+				:data-state="period.state"
+				data-testid="publication-comment-period">
+				{{ period.text }}
+				<a
+					v-if="period.formUrl"
+					class="utrecht-link pq-detail__period-form"
+					:href="period.formUrl"
+					data-testid="publication-comment-period-form">
+					{{ t('Go to the reaction form') }}
+				</a>
+			</p>
+
+			<!--
 				THE DOCUMENTS (woo-search-and-detail, REQ-WSD-005). Rendered
 				once the attachment call answered; a failed call leaves the
 				section out rather than putting an error over a publication
@@ -93,6 +185,21 @@
 				class="pq-detail__documents"
 				data-testid="publication-documents">
 				<h2 class="utrecht-heading-2">{{ t('Documents') }}</h2>
+				<!-- One archive of every document (REQ-PDC-003). -->
+				<a
+					v-if="downloadAll"
+					class="utrecht-link pq-detail__download-all"
+					:href="downloadAll.href"
+					download
+					data-testid="publication-download-all">
+					{{
+						downloadAll.count === 1
+							? t('Download all (1 document)')
+							: t('Download all ({count} documents)', {
+									count: downloadAll.count,
+								})
+					}}
+				</a>
 				<p
 					v-if="documents.length === 0"
 					class="utrecht-paragraph"
@@ -146,6 +253,67 @@
 							{{ t('Download')
 							}}<span class="sr-only">{{ ` ${document.title}` }}</span>
 						</a>
+						<span
+							v-if="
+								documentPage(document)
+								|| document.view
+								|| document.metadataUrl
+								|| document.diwooUrl
+							"
+							class="pq-detail__document-links">
+							<!-- The document's own page (REQ-PDC-002). -->
+							<a
+								v-if="documentPage(document)"
+								class="utrecht-link"
+								:href="documentHref(document)"
+								data-testid="publication-document-page"
+								@click.prevent="
+									$emit('navigate', documentPage(document))
+								">
+								{{ t('Details')
+								}}<span class="sr-only">{{
+									` ${document.title}`
+								}}</span>
+							</a>
+							<!-- Opens in the browser's viewer (REQ-PDC-001). -->
+							<a
+								v-if="document.view"
+								class="utrecht-link"
+								:href="document.view"
+								target="_blank"
+								rel="noopener noreferrer"
+								data-testid="publication-document-view">
+								{{ t('View')
+								}}<span class="sr-only">{{
+									` ${document.title}, ${t('opens in a new tab')}`
+								}}</span>
+							</a>
+							<!-- Only the metadata links the read carries (REQ-PDC-004). -->
+							<a
+								v-if="document.metadataUrl"
+								class="utrecht-link"
+								:href="document.metadataUrl"
+								:aria-label="
+									t('Metadata of {title} as JSON', {
+										title: document.title,
+									})
+								"
+								data-testid="publication-document-metadata">
+								{{ t('Metadata (JSON)') }}
+							</a>
+							<a
+								v-if="document.diwooUrl"
+								class="utrecht-link"
+								:href="document.diwooUrl"
+								:aria-label="
+									t('Metadata of {title} as DiWoo XML', {
+										title: document.title,
+									})
+								"
+								data-testid="publication-document-diwoo">
+								{{ t('Metadata (DiWoo XML)') }}
+							</a>
+						</span>
 						<SaveToDossier
 							v-if="signedIn && document.id"
 							:publication="subjectId"
@@ -176,6 +344,67 @@
 									.join(', ')
 							}})
 						</span>
+						<span
+							v-if="
+								documentPage(document)
+								|| document.view
+								|| document.metadataUrl
+								|| document.diwooUrl
+							"
+							class="pq-detail__document-links">
+							<!-- The document's own page (REQ-PDC-002). -->
+							<a
+								v-if="documentPage(document)"
+								class="utrecht-link"
+								:href="documentHref(document)"
+								data-testid="publication-document-page"
+								@click.prevent="
+									$emit('navigate', documentPage(document))
+								">
+								{{ t('Details')
+								}}<span class="sr-only">{{
+									` ${document.title}`
+								}}</span>
+							</a>
+							<!-- Opens in the browser's viewer (REQ-PDC-001). -->
+							<a
+								v-if="document.view"
+								class="utrecht-link"
+								:href="document.view"
+								target="_blank"
+								rel="noopener noreferrer"
+								data-testid="publication-document-view">
+								{{ t('View')
+								}}<span class="sr-only">{{
+									` ${document.title}, ${t('opens in a new tab')}`
+								}}</span>
+							</a>
+							<!-- Only the metadata links the read carries (REQ-PDC-004). -->
+							<a
+								v-if="document.metadataUrl"
+								class="utrecht-link"
+								:href="document.metadataUrl"
+								:aria-label="
+									t('Metadata of {title} as JSON', {
+										title: document.title,
+									})
+								"
+								data-testid="publication-document-metadata">
+								{{ t('Metadata (JSON)') }}
+							</a>
+							<a
+								v-if="document.diwooUrl"
+								class="utrecht-link"
+								:href="document.diwooUrl"
+								:aria-label="
+									t('Metadata of {title} as DiWoo XML', {
+										title: document.title,
+									})
+								"
+								data-testid="publication-document-diwoo">
+								{{ t('Metadata (DiWoo XML)') }}
+							</a>
+						</span>
 						<SaveToDossier
 							v-if="signedIn && document.id"
 							:publication="subjectId"
@@ -184,20 +413,102 @@
 					</li>
 				</ul>
 			</section>
+
+			<!--
+				DATASET VIEWS (dataset-views-on-the-public-page, REQ-DSV-003):
+				each published table's views under its title. A chart or map
+				always offers the same data as a table.
+			-->
+			<PublicationDatasetViews
+				v-if="hasDatasetViews"
+				:publication="publication"
+				:t="t"
+				:locale="locale" />
+
+			<!-- ALL DETAILS (publication-page-all-details): here unless the page
+			     places them as their own block across the grid (`part`). -->
+			<PublicationAllDetails
+				v-if="part === '' && details.length > 0"
+				:rows="details"
+				:t="t" />
+			<!-- WHAT WAS HELD BACK (publication-error-reports-and-withheld-notices
+			     REQ-PER-005): only while the portal shows withheld notices, and
+			     only what the public read carries. -->
+			<section
+				v-if="withheld.length > 0"
+				class="pq-detail__withheld"
+				data-testid="publication-withheld">
+				<h2 class="utrecht-heading-2">
+					{{ withdrawnWords.withheldHeading }}
+				</h2>
+				<ul class="pq-detail__list">
+					<li
+						v-for="document in withheld"
+						:key="document.reference"
+						data-testid="publication-withheld-document">
+						<strong>{{ document.reference }}</strong>
+						<ul
+							v-if="document.grounds.length > 0"
+							class="pq-detail__list">
+							<li
+								v-for="ground in document.grounds"
+								:key="ground.code">
+								{{
+									ground.label
+										? `${ground.code}: ${ground.label}`
+										: ground.code
+								}}
+							</li>
+						</ul>
+					</li>
+				</ul>
+			</section>
+
+			<!-- "Fout melden", only while the portal has error reports on
+			     (publication-error-reports-and-withheld-notices REQ-PER-002). -->
+			<PublicationReport
+				v-if="publications && publications.errorReports === true"
+				:publications="publications"
+				:portal="portal"
+				:publication="subjectId"
+				:documents="documentNames" />
 		</article>
 	</section>
 </template>
 
 <script>
 import { defineAsyncComponent } from 'vue'
+import PublicationAllDetails from './PublicationAllDetails.vue'
 import { createTranslator } from '../../shared/i18n/index.js'
+import { readsEnglish } from '../../shared/readingLanguage.js'
+import { adoptSessionToken } from '../lib/authApi.js'
+import { resolveApiBase, runtimeConfig } from '../lib/contentApi.js'
+import { documentPageRoute } from '../lib/documentRoute.js'
+import { pageLocale } from '../lib/facetLabels.js'
 import {
+	allDetailRows,
+	commentPeriodLine,
+	downloadAllLink,
 	publicationSummary,
 	themeIdsOf,
 	toDocuments,
 	visitorRows,
+	withdrawalFrom,
+	withdrawalLines,
+	withheldDocumentsOf,
 } from '../lib/publicationDetail.js'
-import { pageLocale } from '../lib/wooCategories.js'
+import { asksToSignIn, readForSignedInReader } from '../lib/signedInPublication.js'
+import { addressOfRoute } from '../lib/siteAddress.js'
+
+import '@utrecht/button-link-css/dist/index.css'
+
+/**
+ * Whether the pinned `@conduction/nextcloud-vue` offers a public file preview
+ * for data files (its `files-preview-in-place` change). 2.180.0 does not: its
+ * `CnFilePreview` is an admin dialog outside the `./public` entry. Until it
+ * does, CSV, TSV, JSON and XML stay downloads (REQ-PDC-001).
+ */
+const PUBLIC_PREVIEW = false
 
 /**
  * One publication, as a visitor reads it: title, summary, date, category and
@@ -220,20 +531,28 @@ import { pageLocale } from '../lib/wooCategories.js'
  * that read `window.location` would work only at the one route an author
  * happened to place it on.
  *
- * @spec openspec/changes/portal-federated-search/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
+ * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
  */
 export default {
 	name: 'PublicationDetailBlock',
 
 	components: {
+		PublicationAllDetails,
 		SaveToDossier: defineAsyncComponent(() => import('./SaveToDossier.vue')),
+		PublicationReport: defineAsyncComponent(
+			() => import('./PublicationReport.vue'),
+		),
+
+		PublicationDatasetViews: defineAsyncComponent(
+			() => import('./PublicationDatasetViews.vue'),
+		),
 	},
 
 	props: {
 		/**
 		 * The publication id, taken from the route by the host renderer.
 		 *
-		 * @spec openspec/changes/portal-federated-search/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
 		 */
 		subjectId: {
 			type: String,
@@ -261,6 +580,22 @@ export default {
 		},
 
 		/**
+		 * The site record's `publications`, `{errorReports, withheldNotices}`.
+		 * Set by the host after the authored props, never by page
+		 * configuration (publication-error-reports-and-withheld-notices).
+		 */
+		publications: {
+			type: Object,
+			default: null,
+		},
+
+		/** The serving portal's slug, set by the host. */
+		portal: {
+			type: String,
+			default: '',
+		},
+
+		/**
 		 * The endpoint to read. Relative by default, so a portal served from
 		 * the same Nextcloud finds OpenCatalogi without configuration.
 		 */
@@ -276,7 +611,60 @@ export default {
 			type: String,
 			default: '/index.php/apps/opencatalogi/api/themes',
 		},
+
+		/**
+		 * The catalogue's slug, for opencatalogi's catalogue ZIP route. Empty
+		 * links the ZIP route beside the publication read instead.
+		 *
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-publication-downloads-as-one-archive-req-pdc-003
+		 */
+		catalogSlug: {
+			type: String,
+			default: '',
+		},
+
+		/**
+		 * Which part of the page this placement draws: '' the whole
+		 * publication, `article` all but the "All details" card, `details`
+		 * that card alone, so a page can place it across the full grid below
+		 * the article and its aside (board Publication).
+		 *
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-end-with-an-all-details-table-of-every-stored-property
+		 */
+		part: {
+			type: String,
+			default: '',
+			validator: (value) => ['', 'article', 'details'].includes(value),
+		},
+
+		/**
+		 * Organisation id to name, for the organisation's row of "All
+		 * details". Set by the host from the site's own organisation.
+		 */
+		organisationNames: {
+			type: Object,
+			default: () => ({}),
+		},
+
+		/**
+		 * The page marks this link as one for signed-in readers: a visitor
+		 * without a session who gets "not found" is asked to log in instead.
+		 *
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-a-signed-in-reader-opens-a-publication-for-signed-in-readers-req-psr-003
+		 */
+		signIn: {
+			type: Boolean,
+			default: false,
+		},
+
+		/** Where the login prompt sends the visitor. */
+		signInHref: {
+			type: String,
+			default: '/mijn',
+		},
 	},
+
+	emits: ['navigate', 'subject'],
 
 	data() {
 		return {
@@ -285,6 +673,8 @@ export default {
 			documents: null,
 			loading: true,
 			error: false,
+			withdrawal: null,
+			signInNeeded: false,
 		}
 	},
 
@@ -292,7 +682,7 @@ export default {
 		/**
 		 * @return {string} The page's language.
 		 *
-		 * @spec openspec/changes/resident-sees-words-not-codes/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-show-what-a-visitor-needs-in-words
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-show-what-a-visitor-needs-in-words
 		 */
 		locale() {
 			return pageLocale()
@@ -301,7 +691,7 @@ export default {
 		/**
 		 * @return {(key: string) => string} The translator for the page's language.
 		 *
-		 * @spec openspec/changes/resident-sees-words-not-codes/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-show-what-a-visitor-needs-in-words
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-show-what-a-visitor-needs-in-words
 		 */
 		t() {
 			return createTranslator(this.locale)
@@ -310,7 +700,7 @@ export default {
 		/**
 		 * @return {string} The summary under the title, or ''.
 		 *
-		 * @spec openspec/changes/resident-sees-words-not-codes/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-show-what-a-visitor-needs-in-words
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-show-what-a-visitor-needs-in-words
 		 */
 		summary() {
 			return publicationSummary(this.publication)
@@ -319,7 +709,7 @@ export default {
 		/**
 		 * @return {string} The publication's title.
 		 *
-		 * @spec openspec/changes/portal-federated-search/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
 		 */
 		title() {
 			const row = this.publication || {}
@@ -331,11 +721,11 @@ export default {
 		/**
 		 * @return {Array<object>} The rendered field rows.
 		 *
-		 * @spec openspec/changes/resident-sees-words-not-codes/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-show-what-a-visitor-needs-in-words
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-show-what-a-visitor-needs-in-words
 		 */
 		/**
 		 * @return {boolean} Whether the cards variant is drawn.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-publication-page-may-draw-the-boards-cards
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-publication-page-may-draw-the-boards-cards
 		 */
 		cards() {
 			return this.variant === 'cards'
@@ -343,11 +733,109 @@ export default {
 
 		/**
 		 * @return {string} The information category's name, for the pill.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-publication-page-may-draw-the-boards-cards
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-publication-page-may-draw-the-boards-cards
 		 */
 		categoryName() {
 			const row = this.fields.find((field) => field.name === 'wooCategory')
 			return row ? String(row.value) : ''
+		},
+
+		/**
+		 * @return {{href: string, count: number}|null} The "download all" link.
+		 *
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-publication-downloads-as-one-archive-req-pdc-003
+		 */
+		downloadAll() {
+			return downloadAllLink({
+				id: this.subjectId,
+				count: Array.isArray(this.documents) ? this.documents.length : 0,
+				catalogSlug: this.catalogSlug,
+				endpoint: this.endpoint,
+			})
+		},
+
+		/**
+		 * @return {{state: string, text: string, formUrl: string}|null} The reaction period line.
+		 *
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-page-states-the-reaction-period-req-pdc-005
+		 */
+		period() {
+			return commentPeriodLine(this.publication, this.t)
+		},
+
+		/**
+		 * @return {Array<object>} The rows of the "All details" table, labelled in the reader's language, the organisation and themes by name.
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-end-with-an-all-details-table-of-every-stored-property
+		 */
+		details() {
+			return allDetailRows(this.publication, {
+				t: this.t,
+				names: {
+					organization: this.organisationNames,
+					themes: this.themeNames,
+				},
+			})
+		},
+
+		/**
+		 * @return {object} The words of the withdrawal page.
+		 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-withdrawn-link-says-it-was-withdrawn-and-why-req-per-004
+		 */
+		withdrawn() {
+			return withdrawalLines(this.withdrawal, this.locale)
+		},
+
+		/**
+		 * @return {Array<object>} The documents held back, with their grounds.
+		 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-publication-lists-what-was-held-back-with-the-ground-req-per-005
+		 */
+		withheld() {
+			return withheldDocumentsOf(
+				this.publication,
+				this.publications,
+				this.locale,
+			)
+		},
+
+		/**
+		 * @return {{withheldHeading: string}} The words of the withheld list.
+		 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-publication-lists-what-was-held-back-with-the-ground-req-per-005
+		 */
+		withdrawnWords() {
+			return {
+				withheldHeading:
+					readsEnglish(this.locale)
+						? 'Not made public'
+						: 'Niet openbaar gemaakt',
+			}
+		},
+
+		/**
+		 * @return {Array<string>} The documents' names, to say which one a report is about.
+		 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+		 */
+		documentNames() {
+			return (this.documents || [])
+				.map((document) => String(document?.title || ''))
+				.filter((name) => name !== '')
+		},
+
+		/**
+		 * Whether a published table carries a view. The views and their
+		 * drawing load on demand, only then (REQ-DSV-003 of the
+		 * dataset-views-on-the-public-page change, which lives outside this repo).
+		 *
+		 * @return {boolean} Whether the data section is drawn.
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-show-what-a-visitor-needs-in-words
+		 */
+		hasDatasetViews() {
+			const tables = this.publication?.tables
+			return (
+				Array.isArray(tables)
+				&& tables.some(
+					(table) => Array.isArray(table?.views) && table.views.length > 0,
+				)
+			)
 		},
 
 		fields() {
@@ -369,7 +857,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/portal-federated-search/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
 		 */
 		subjectId() {
 			this.load()
@@ -386,7 +874,7 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves once state is updated.
 		 *
-		 * @spec openspec/changes/portal-federated-search/specs/portal-federated-search/spec.md#requirement-a-malformed-federated-row-must-not-blank-the-list
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-a-malformed-federated-row-must-not-blank-the-list
 		 */
 		async load() {
 			if (!this.subjectId) {
@@ -397,6 +885,8 @@ export default {
 
 			this.loading = true
 			this.error = false
+			this.withdrawal = null
+			this.signInNeeded = false
 
 			try {
 				// THE BY-ID ROUTE, not `?_id=`.
@@ -422,11 +912,37 @@ export default {
 					headers: { Accept: 'application/json' },
 				})
 
-				if (response.ok === false) {
-					throw new Error(`HTTP ${response.status}`)
+				if (response.status === 410) {
+					// Withdrawn: shown only while the portal shows withheld
+					// notices; otherwise the same not found as any other miss.
+					const answer = await response.json().catch(() => null)
+					const withdrawal = withdrawalFrom(410, answer, this.publications)
+					if (withdrawal !== null) {
+						this.withdrawal = withdrawal
+						this.publication = null
+						return
+					}
 				}
 
-				const body = await response.json()
+				let body
+				if (response.ok === false) {
+					// A sign-in publication answers 404 anonymously; a resident
+					// with a session is read for through portaliq's own route.
+					const token = adoptSessionToken()
+					const trusted = response.status === 404
+						? await readForSignedInReader(this.subjectId, { apiBase: resolveApiBase(), token })
+						: null
+					if (trusted === null) {
+						this.signInNeeded = asksToSignIn(response.status, {
+							signIn: this.signIn,
+							hasSession: token !== '',
+						})
+						throw new Error(`HTTP ${response.status}`)
+					}
+					body = trusted
+				} else {
+					body = await response.json()
+				}
 				// The by-id route answers with the object itself; a list shape
 				// would mean the route fell through to the collection, which is
 				// exactly the confusion `matchesId` exists to refuse.
@@ -439,7 +955,9 @@ export default {
 					this.publication = null
 				} else {
 					this.publication = candidate
-					this.loadDocuments(url.toString())
+					if (this.part !== 'details') {
+						this.loadDocuments(url.toString())
+					}
 					this.loadThemeNames()
 				}
 			} catch {
@@ -450,6 +968,27 @@ export default {
 			} finally {
 				this.loading = false
 			}
+			if (this.part !== 'details') {
+				this.tellSubject()
+			}
+		},
+
+		/**
+		 * Tell the page what it shows: the publication's title ends the
+		 * breadcrumb instead of the page's own title, which read
+		 * "Publicatie › Publicatie" (live round 3, 14 Oct). Nothing found
+		 * tells nothing, so the trail keeps the page's words.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-11-29-resident-pages-live-round-3/specs/site-navigation/spec.md#requirement-a-publication-ends-the-breadcrumb-with-its-own-title-req-rr3-004
+		 */
+		tellSubject() {
+			this.$emit(
+				'subject',
+				this.error === false && this.publication
+					? { title: String(this.title) }
+					: null,
+			)
 		},
 
 		/**
@@ -462,7 +1001,7 @@ export default {
 		 * @param {string} publicationUrl The publication's own URL.
 		 * @return {Promise<void>} Resolves once `documents` is set.
 		 *
-		 * @spec openspec/changes/woo-search-and-detail/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-list-and-offer-every-document-for-download-req-wsd-005
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-list-and-offer-every-document-for-download-req-wsd-005
 		 */
 		async loadDocuments(publicationUrl) {
 			const asked = this.subjectId
@@ -478,11 +1017,44 @@ export default {
 
 				const body = await response.json()
 				if (asked === this.subjectId) {
-					this.documents = toDocuments(body)
+					this.documents = toDocuments(body, { preview: PUBLIC_PREVIEW })
 				}
 			} catch {
 				// Left out: see above.
 			}
+		},
+
+		/**
+		 * The in-site route of a document's own page, or '' without an id.
+		 *
+		 * @param {object} document One row of `documents`.
+		 * @return {string} The route.
+		 *
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-every-public-document-has-a-page-of-its-own-req-pdc-002
+		 */
+		documentPage(document) {
+			return documentPageRoute(this.subjectId, (document || {}).id)
+		},
+
+		/**
+		 * The href of a document's own page, in the addressing of this host.
+		 *
+		 * @param {object} document One row of `documents`.
+		 * @return {string} The href.
+		 *
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-every-public-document-has-a-page-of-its-own-req-pdc-002
+		 */
+		documentHref(document) {
+			const route = this.documentPage(document)
+			if (typeof window === 'undefined') {
+				return route
+			}
+
+			return addressOfRoute(
+				route,
+				window.location.href,
+				runtimeConfig(),
+			).toString()
 		},
 
 		/**
@@ -497,7 +1069,7 @@ export default {
 		 * @param {object} row One API result.
 		 * @return {boolean} True when the row's id matches the route.
 		 *
-		 * @spec openspec/changes/portal-federated-search/specs/portal-federated-search/spec.md#requirement-a-malformed-federated-row-must-not-blank-the-list
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-a-malformed-federated-row-must-not-blank-the-list
 		 */
 		matchesId(row) {
 			const self = (row || {})['@self'] || {}
@@ -512,7 +1084,7 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves once `themeNames` is set.
 		 *
-		 * @spec openspec/changes/resident-sees-words-not-codes/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-show-what-a-visitor-needs-in-words
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-show-what-a-visitor-needs-in-words
 		 */
 		async loadThemeNames() {
 			const asked = this.subjectId
@@ -583,6 +1155,26 @@ export default {
 	margin-block-start: 24px;
 }
 
+.pq-detail__period {
+	margin-block-start: 16px;
+}
+
+.pq-detail__period-form {
+	margin-inline-start: 4px;
+}
+
+.pq-detail__download-all {
+	display: inline-block;
+	margin-block-end: 8px;
+}
+
+.pq-detail__document-links {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.75rem;
+	margin-inline-start: 8px;
+}
+
 .pq-detail__document-list {
 	margin: 0;
 	padding-inline-start: 20px;
@@ -605,6 +1197,15 @@ export default {
 
 .pq-detail__body--cards h1 {
 	margin: 0;
+}
+
+/* The pill sits 12px over the title, the summary 20px under it. */
+.pq-detail__body--cards .pq-detail__pill + h1 {
+	margin-block-start: -1rem;
+}
+
+.pq-detail__body--cards h1 + .pq-detail__summary {
+	margin-block-start: -0.5rem;
 }
 
 .pq-detail__pill {
@@ -654,6 +1255,8 @@ export default {
 
 .pq-detail__body--cards .pq-detail__documents h2 {
 	margin: 0;
+	font-size: 1.75rem;
+	line-height: 1.2;
 }
 
 .pq-detail__document-cards {
@@ -672,7 +1275,11 @@ export default {
 	align-items: center;
 	justify-content: space-between;
 	padding: 1rem 1.25rem;
-	border: 1px solid var(--nldesign-color-border-dark, currentcolor);
+	border: 1px solid
+		var(
+			--nldesign-website-card-border-color,
+			var(--nldesign-color-border-dark, currentcolor)
+		);
 	border-radius: var(--nldesign-website-border-radius-large, 0);
 }
 

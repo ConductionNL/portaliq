@@ -1,0 +1,152 @@
+{
+	"set": "voorbeeldzaken",
+	"$comment": "portaliq's part of the Voorbeeldzaken example set (the Ministerie van Voorbeeldzaken, workspace-demo type `ministry`): the portal account of resident Esther van Dam on the citizen portal MijnOverheid (voorbeeld) (site mijnoverheid-voorbeeld, `occ portaliq:example-site:install mijnoverheid-voorbeeld`), her example-resident card on its sign-in page and the `nextcloud` way in that the one-click demo sign-in needs (a change on the installed portal, labelled as the example-resident sign-in; install the site before the set), and three messages in her Berichtenbox about her Woo request on the Wdto, MVZ-2026-1187 (boards rijkshuisstijl/PtOverview and PtCase: the acknowledgement, read; the notice that the request is being handled and today's term extension, both unread, so the Berichtenbox counts 2). Esther also holds a mandate for her father J. van Dam (machtiging-esther-vader, board PtOverview's Machtigingen: 'U handelt ook namens J. van Dam'); he has no account and no case, so the mandate only names him. The case itself, with `portalSubject` her account, is dossiq's fragment of the same set, which installs first, so the messages find it by a lookup on its identifier; Esther and the organisation slug `ministerie-van-voorbeeldzaken` come from OpenRegister's cast. Dates are offsets from the install day and follow the case's status history (received 12 days ago, in progress since 10 days ago). Everything is fictional: the BSN is a test number, J. van Dam is a subject reference without a person behind it, and the e-mail address ends in .example.",
+	"after": [
+		"dossiq"
+	],
+	"exampleResident": [
+		{
+			"portal": "mijnoverheid-voorbeeld",
+			"cast": "esther",
+			"account": "portaalaccount-esther",
+			"card": {
+				"title": "Esther van Dam",
+				"text": "Voorbeeldinwoner met een Woo-verzoek bij het Ministerie van Voorbeeldzaken en berichten in haar Berichtenbox."
+			}
+		}
+	],
+	"objects": [
+		{
+			"key": "portaalaccount-esther",
+			"register": "portaliq",
+			"schema": "portalAccount",
+			"data": {
+				"subjectRef": "{{cast:esther.uid}}",
+				"audience": "citizen",
+				"organisation": "ministerie-van-voorbeeldzaken",
+				"displayName": "{{cast:esther.displayName}}",
+				"identityType": "digid",
+				"identityRef": "{{cast:esther.bsn}}",
+				"status": "active",
+				"contactChannel": "portal",
+				"email": "{{cast:esther.email}}",
+				"contactAddresses": [
+					{
+						"kind": "email",
+						"value": "{{cast:esther.email}}",
+						"confirmed": true,
+						"preferred": true
+					}
+				]
+			}
+		},
+		{
+			"key": "machtiging-esther-vader",
+			"register": "portaliq",
+			"schema": "portalMandate",
+			"data": {
+				"subjectRef": "{{cast:esther.uid}}",
+				"organisation": "ministerie-van-voorbeeldzaken",
+				"onBehalfOf": "subject:j.vandam",
+				"label": "J. van Dam",
+				"reach": "organisation",
+				"status": "active",
+				"grantedBy": "example-set",
+				"grantedAt": "{{datetime:-90 09:00}}"
+			}
+		},
+		{
+			"key": "bericht-esther-woo-ontvangen",
+			"register": "dossiq",
+			"schema": "portaalBericht",
+			"lookups": {
+				"zaak": {
+					"schema": "case",
+					"where": {
+						"identifier": "MVZ-2026-1187"
+					}
+				}
+			},
+			"data": {
+				"caseId": "{{lookup:zaak}}",
+				"caseReference": "MVZ-2026-1187",
+				"senderRef": "ministerie-van-voorbeeldzaken",
+				"senderName": "Ministerie van Voorbeeldzaken",
+				"recipientRef": "{{cast:esther.uid}}",
+				"direction": "handler_to_citizen",
+				"subject": "Ontvangstbevestiging van uw Woo-verzoek",
+				"content": "Wij hebben uw Woo-verzoek over het wetsvoorstel digitale toegang (Wdto) ontvangen. Het heeft zaaknummer MVZ-2026-1187. U krijgt binnen vier weken een besluit; die termijn kunnen wij eenmaal met twee weken verlengen.",
+				"sentAt": "{{datetime:-28 16:13}}",
+				"readByRecipientAt": "{{datetime:-27 08:14}}"
+			}
+		},
+		{
+			"key": "bericht-esther-woo-in-behandeling",
+			"register": "dossiq",
+			"schema": "portaalBericht",
+			"lookups": {
+				"zaak": {
+					"schema": "case",
+					"where": {
+						"identifier": "MVZ-2026-1187"
+					}
+				}
+			},
+			"data": {
+				"caseId": "{{lookup:zaak}}",
+				"caseReference": "MVZ-2026-1187",
+				"senderRef": "ministerie-van-voorbeeldzaken",
+				"senderName": "Ministerie van Voorbeeldzaken",
+				"recipientRef": "{{cast:esther.uid}}",
+				"direction": "handler_to_citizen",
+				"subject": "Uw Woo-verzoek is in behandeling",
+				"content": "Team Woo verzamelt nu de adviezen, nota's en verslagen van overleg met de koepels over de Wdto. Wij beoordelen per document wat openbaar kan. Heeft u een vraag? Stel die via deze zaak.",
+				"sentAt": "{{datetime:-27 09:35}}"
+			}
+		},
+		{
+			"key": "bericht-esther-woo-verlenging",
+			"register": "dossiq",
+			"schema": "portaalBericht",
+			"lookups": {
+				"zaak": {
+					"schema": "case",
+					"where": {
+						"identifier": "MVZ-2026-1187"
+					}
+				}
+			},
+			"data": {
+				"caseId": "{{lookup:zaak}}",
+				"caseReference": "MVZ-2026-1187",
+				"senderRef": "ministerie-van-voorbeeldzaken",
+				"senderName": "Ministerie van Voorbeeldzaken",
+				"recipientRef": "{{cast:esther.uid}}",
+				"direction": "handler_to_citizen",
+				"subject": "De beslistermijn van uw Woo-verzoek is verlengd",
+				"content": "Wij hebben meer documenten gevonden dan verwacht: 14 documenten bij de directie Beleid. Voor vijf daarvan vragen wij eerst de mening van een derde-belanghebbende. Daarom verlengen wij de beslistermijn met twee weken (artikel 4.4 Woo). De brief staat bij uw zaak onder Stukken.",
+				"sentAt": "{{datetime:0 10:05}}"
+			}
+		}
+	],
+	"changes": [
+		{
+			"key": "inloggen-als-voorbeeldinwoner",
+			"register": "portaliq",
+			"schema": "portal",
+			"where": {
+				"slug": "mijnoverheid-voorbeeld"
+			},
+			"append": {
+				"authentication.modes": "nextcloud"
+			},
+			"set": {
+				"authentication.modeLabels.nextcloud": {
+					"title": "Als voorbeeldinwoner",
+					"text": "Bekijk de demo als voorbeeldinwoner. U heeft geen DigiD nodig.",
+					"button": "Inloggen als voorbeeldinwoner"
+				}
+			}
+		}
+	]
+}

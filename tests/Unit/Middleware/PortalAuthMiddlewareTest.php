@@ -10,10 +10,14 @@ use OCA\Portaliq\Auth\PortalUnauthorizedException;
 use OCA\Portaliq\Contribution\PortalContributionRegistry;
 use OCA\Portaliq\Controller\PortalAccountSelfController;
 use OCA\Portaliq\Controller\PortalIdentityController;
+use OCA\Portaliq\Controller\PortalIntakeController;
 use OCA\Portaliq\Middleware\PortalAuthMiddleware;
-use OCA\Portaliq\Service\PortalSessionService;
+use OCA\Portaliq\Service\PortalRateLimit;
+use OCA\Portaliq\Kernel\Support\BearerSessionResolver;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\OCS\OCSForbiddenException;
+use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -26,7 +30,7 @@ use RuntimeException;
  * (regression), while a no-bearer request matching an anonymous-declared
  * entry passes through.
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T02
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
  * @spec openspec/changes/portal-page-provisioning/tasks.md#5.1
  */
 class PortalAuthMiddlewareTest extends TestCase {
@@ -103,7 +107,7 @@ class PortalAuthMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReferenceSessionIsRefusedOnEveryProtectedRoute(): void {
-		$session = $this->createMock(PortalSessionService::class);
+		$session = $this->createMock(BearerSessionResolver::class);
 		$session->method('resolveFromBearer')->willReturn(null);
 		$session->method('resolveReferenceFromBearer')->willReturn(['caseReference' => 'Z-2026-0042']);
 		$mw = $this->middleware($session, $this->registry([]));
@@ -126,6 +130,50 @@ class PortalAuthMiddlewareTest extends TestCase {
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 
 	}//end testAfterExceptionConvertsAuthFailureTo401()
+
+	/**
+	 * A staff controller that refuses an action (ActionAuthService::requireAction()
+	 * throws OCSForbiddenException) answers 403, not the 500 a plain Controller
+	 * would otherwise produce; the controller needs no PortalProtected marker.
+	 */
+	/**
+	 * A collection read without a session counts per IP and answers 429 over
+	 * the limit; any other method keeps its plain 401 (portal-subject-rate-limit).
+	 *
+	 * @spec openspec/changes/portal-subject-rate-limit/specs/portal-contribution-contract/spec.md#requirement-a-signed-in-portal-session-must-be-rate-limited-per-subject
+	 */
+	public function testAnUnauthenticatedCollectionReadOverTheLimitAnswers429(): void {
+		$limit = $this->createMock(PortalRateLimit::class);
+		$limit->expects($this->once())->method('refusal')->with('collection', null)
+			->willReturn(new JSONResponse(['error' => 'rate_limited'], Http::STATUS_TOO_MANY_REQUESTS));
+		$request = $this->createMock(IRequest::class);
+		$l10n    = $this->createMock(IL10N::class);
+		$mw      = new PortalAuthMiddleware($request, $this->session(null), $this->registry([]), $l10n, $limit);
+
+		$collection = $mw->afterException($this->protectedController(), 'collection', new PortalUnauthorizedException());
+		$index      = $mw->afterException($this->protectedController(), 'index', new PortalUnauthorizedException());
+
+		$this->assertSame(429, $collection->getStatus());
+		$this->assertSame(401, $index->getStatus());
+	}//end testAnUnauthenticatedCollectionReadOverTheLimitAnswers429()
+
+	public function testAfterExceptionConvertsARefusedActionTo403(): void {
+		$mw = $this->middleware($this->session(null), $this->registry([]));
+		$staffController = new class {
+		};
+		$response = $mw->afterException($staffController, 'audiences', new OCSForbiddenException('not allowed'));
+
+		$this->assertInstanceOf(JSONResponse::class, $response);
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame(
+			[
+				'message' => 'You are not allowed to do this. Ask an administrator for access.',
+				'error' => 'forbidden',
+			],
+			$response->getData()
+		);
+
+	}//end testAfterExceptionConvertsARefusedActionTo403()
 
 	public function testAfterExceptionRethrowsOtherErrors(): void {
 		$mw = $this->middleware($this->session(null), $this->registry([]));
@@ -188,6 +236,35 @@ class PortalAuthMiddlewareTest extends TestCase {
 		$this->assertTrue(true);
 
 	}//end testNoBearerCreateToAnonymousDeclaredRoutePassesThrough()
+
+	/**
+	 * Only a `type: create` action with `anonymous` exactly true and the
+	 * request's exact register and schema lets a no-bearer create through,
+	 * wherever in the aggregate it is; a missing route parameter never does.
+	 */
+	public function testEveryAnonymousCreateMatchIsAsRecorded(): void {
+		$open  = ['id' => 'openIntake', 'type' => 'create', 'register' => 'openbuild', 'schema' => 'melding', 'anonymous' => true];
+		$cases = [
+			'a match after junk'   => [[['actions' => 'none'], ['actions' => [['type' => 'create'], $open]]], ['register' => 'openbuild', 'schema' => 'melding'], true],
+			'anonymous not true'   => [[['actions' => [['anonymous' => 'yes'] + $open]]], ['register' => 'openbuild', 'schema' => 'melding'], false],
+			'another register'     => [[['actions' => [$open]]], ['register' => 'other', 'schema' => 'melding'], false],
+			'no schema parameter'  => [[['actions' => [['schema' => ''] + $open]]], ['register' => 'openbuild'], false],
+			'no register parameter' => [[['actions' => [['register' => ''] + $open]]], ['schema' => 'melding'], false],
+		];
+
+		$passed = [];
+		foreach ($cases as $name => [$contributions, $params, $expected]) {
+			$mw = $this->middleware($this->session(null), $this->registry(['contributions' => $contributions]), $params);
+			try {
+				$mw->beforeController($this->protectedController(), 'create');
+				$passed[$name] = true;
+			} catch (PortalUnauthorizedException $e) {
+				$passed[$name] = false;
+			}
+
+			$this->assertSame($expected, $passed[$name], $name);
+		}
+	}//end testEveryAnonymousCreateMatchIsAsRecorded()
 
 	/**
 	 * A `type: update` action flagged `anonymous: true` is NOT part of the
@@ -269,17 +346,125 @@ class PortalAuthMiddlewareTest extends TestCase {
 
 	}//end testNoBearerNonEligibleMethodAlwaysThrows()
 
-	private function middleware(PortalSessionService $session, PortalContributionRegistry $registry, array $params = []): PortalAuthMiddleware {
+	/**
+	 * A signed-out visitor reads the intake catalogue and looks up an address
+	 * (decision 25 Nov 2026 21:50 CET); both are rate limited by their own
+	 * AnonRateLimit.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-intake-catalogue-and-address-without-sign-in/specs/portal-intake-form/spec.md
+	 */
+	public function testTheIntakeCatalogueAndAddressLookupAnswerWithoutASession(): void {
+		$mw = $this->middleware(session: $this->session(subject: null), registry: $this->registry(aggregate: []));
+
+		foreach (['catalogue', 'address'] as $method) {
+			$mw->beforeController($this->intakeController(), $method);
+		}
+
+		$this->addToAssertionCount(count: 2);
+
+	}//end testTheIntakeCatalogueAndAddressLookupAnswerWithoutASession()
+
+	/**
+	 * A signed-out visitor reads a form's render (decision 28 Nov 2026,
+	 * REQ-IPS-002): the controller answers the sign-in message and the fee
+	 * for a form that asks a session; the gate no longer answers a bare 401.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/specs/portal-intake-payment/spec.md
+	 */
+	public function testTheIntakeFormRenderAnswersWithoutASession(): void {
+		$mw = $this->middleware(session: $this->session(subject: null), registry: $this->registry(aggregate: []));
+
+		$mw->beforeController($this->intakeController(), 'form');
+
+		$this->addToAssertionCount(count: 1);
+
+	}//end testTheIntakeFormRenderAnswersWithoutASession()
+
+	/**
+	 * Another guarded controller's `form` keeps the gate.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/specs/portal-intake-payment/spec.md
+	 */
+	public function testAnotherControllersFormStillNeedsASession(): void {
+		$mw = $this->middleware(session: $this->session(subject: null), registry: $this->registry(aggregate: []));
+
+		$this->expectException(exception: PortalUnauthorizedException::class);
+		$mw->beforeController($this->protectedController(), 'form');
+
+	}//end testAnotherControllersFormStillNeedsASession()
+
+	/**
+	 * Every other intake method keeps the bearer gate.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-intake-catalogue-and-address-without-sign-in/specs/portal-intake-form/spec.md
+	 */
+	public function testTheOtherIntakeMethodsStillNeedASession(): void {
+		$mw = $this->middleware(session: $this->session(subject: null), registry: $this->registry(aggregate: []));
+
+		foreach (['family', 'pay', 'status', 'onBehalf'] as $method) {
+			try {
+				$mw->beforeController($this->intakeController(), $method);
+				$this->fail(message: $method . ' answered without a session');
+			} catch (PortalUnauthorizedException) {
+				$this->addToAssertionCount(count: 1);
+			}
+		}
+
+	}//end testTheOtherIntakeMethodsStillNeedASession()
+
+	/**
+	 * The submit answers without a session: the controller's per-binding
+	 * sign-in gate decides, as it does for the form render.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-public-form-takes-a-submit-without-a-session-req-pfs-001
+	 */
+	public function testTheSubmitPassesTheGateWithoutASession(): void {
+		$mw = $this->middleware(session: $this->session(subject: null), registry: $this->registry(aggregate: []));
+
+		$mw->beforeController($this->intakeController(), 'submit');
+		$this->addToAssertionCount(count: 1);
+
+	}//end testTheSubmitPassesTheGateWithoutASession()
+
+	/**
+	 * The public reads belong to the intake controller only: another guarded
+	 * controller's `catalogue` or `address` keeps the gate.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-intake-catalogue-and-address-without-sign-in/specs/portal-intake-form/spec.md
+	 */
+	public function testAnotherControllersMethodOfTheSameNameStillNeedsASession(): void {
+		$mw = $this->middleware(session: $this->session(subject: null), registry: $this->registry(aggregate: []));
+
+		$this->expectException(exception: PortalUnauthorizedException::class);
+		$mw->beforeController($this->protectedController(), 'catalogue');
+
+	}//end testAnotherControllersMethodOfTheSameNameStillNeedsASession()
+
+	private function middleware(BearerSessionResolver $session, PortalContributionRegistry $registry, array $params = []): PortalAuthMiddleware {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturn('');
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, $default = null) => ($params[$key] ?? $default)
 		);
-		return new PortalAuthMiddleware($request, $session, $registry);
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		return new PortalAuthMiddleware($request, $session, $registry, $l10n);
 	}//end middleware()
 
-	private function session(?array $subject): PortalSessionService {
-		$mock = $this->createMock(PortalSessionService::class);
+	private function session(?array $subject): BearerSessionResolver {
+		$mock = $this->createMock(BearerSessionResolver::class);
 		$mock->method('resolveFromBearer')->willReturn($subject);
 		return $mock;
 	}//end session()
@@ -289,6 +474,16 @@ class PortalAuthMiddlewareTest extends TestCase {
 		$mock->method('aggregateAnonymous')->willReturn($aggregate);
 		return $mock;
 	}//end registry()
+
+	/**
+	 * The intake controller, without its dependencies.
+	 *
+	 * @return PortalIntakeController
+	 */
+	private function intakeController(): PortalIntakeController {
+		return $this->getMockBuilder(className: PortalIntakeController::class)->disableOriginalConstructor()->getMock();
+
+	}//end intakeController()
 
 	private function protectedController(): object {
 		return new class implements PortalProtected {

@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: EUPL-1.2
 const path = require('path')
+const {
+	LibraryStylesheetCopy,
+	withLeanBundles,
+} = require('@conduction/nextcloud-vue/webpack')
 const fs = require('fs')
 const webpack = require('webpack')
 const webpackConfig = require('@nextcloud/webpack-vue-config')
@@ -118,7 +122,9 @@ webpackConfig.resolve.alias = {
 		__dirname,
 		'node_modules/vue/dist/vue.runtime.esm-bundler.js',
 	),
-	pinia$: path.resolve(__dirname, 'node_modules/pinia'),
+	// pinia 4 ships `exports` only (no `main`), so a directory alias no
+	// longer resolves: point at the entry file its exports map names.
+	pinia$: path.resolve(__dirname, 'node_modules/pinia/dist/pinia.js'),
 	// @nextcloud/vue@9 declares `vue-router` as a hard DEPENDENCY (^5.1.0),
 	// so npm installs a second copy under
 	// node_modules/@nextcloud/vue/node_modules/vue-router. Without this
@@ -189,6 +195,27 @@ webpackConfig.module.rules.push({
 	use: ['style-loader', 'css-loader', 'sass-loader'],
 })
 
+// `import doc from '../l10n/source/<locale>.json?browser'` hands over the catalogue
+// with only the entries the browser needs (no English identity entries), the
+// same rule as the generated l10n/<locale>.js files.
+webpackConfig.module.rules.push({
+	test: /[\\/]l10n[\\/](source[\\/])?[^\\/]+\.json$/,
+	resourceQuery: /browser/,
+	type: 'json',
+	use: [path.join(__dirname, 'scripts', 'l10n-browser-entries-loader.js')],
+})
+
+// `import text from '<file>?raw'` hands over the file's text as a string. The
+// accessibility measurement injects axe-core into a framed site page; its
+// `axe.source` (built from `toString()` of webpack's copy) refers to the
+// bundle's minified module wrapper and throws in the frame, so the
+// measurement injects the published axe.min.js text instead
+// (site-accessibility-statement 3.1, seen live 25 Nov 2026).
+webpackConfig.module.rules.push({
+	resourceQuery: /raw/,
+	type: 'asset/source',
+})
+
 // Replace plugins to avoid duplicate VueLoaderPlugin (base config also registers one).
 // CRITICAL: re-add the appName / appVersion DefinePlugin entries — without them
 // every @nextcloud/vue widget mount logs `[ERROR] @nextcloud/vue: The library
@@ -223,7 +250,10 @@ webpackConfig.optimization = {
 	splitChunks: {
 		...(webpackConfig.optimization?.splitChunks || {}),
 		// Every entry but `leaves`, which must run alone on a foreign page.
-		chunks: (chunk) => chunk.name !== 'leaves',
+		// Initial chunks only: what the library loads on demand (icon packs,
+		// charts, editors) stays in its own async chunk instead of joining
+		// the shared chunk every page loads.
+		chunks: (chunk) => chunk.name !== 'leaves' && chunk.canBeInitial(),
 		cacheGroups: {
 			default: false,
 			defaultVendors: false,
@@ -250,4 +280,11 @@ webpackConfig.optimization = {
 	},
 }
 
-module.exports = webpackConfig
+// nextcloud-vue's stylesheet goes to css/nextcloud-vue.css, which the app's
+// pages link (templates/index.php, templates/settings/admin.php) instead of a
+// bundle inserting ~1.1 MB of CSS text on every load.
+webpackConfig.plugins.push(new LibraryStylesheetCopy())
+
+// css-loader writes no source maps into the JavaScript, and @nextcloud/vue's
+// index is side-effect free so one Nc* import does not bundle every component.
+module.exports = withLeanBundles(webpackConfig)

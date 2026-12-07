@@ -63,6 +63,20 @@
  *   `{type: collection, register, schema, labelField, valueField}` — a collection
  *   dropdown is populated through the SUBJECT-SCOPED collection endpoint, so it can
  *   only offer values the subject may already read), `submitLabel`, `successMessage`.
+ * - Create actions: `followUp` (`{action, collection, skipLabel, note?}`): the submit button
+ *   creates the record, then runs the row action `action` on it through the collection
+ *   `collection` (the ordinary row-action forward, scope and `rowWhen` checked); a second
+ *   button labelled `skipLabel` creates it only; `note` stands under the buttons. A malformed
+ *   one is dropped (create-action-follow-up).
+ * - Create actions: `receipt` (bool, default true): `false` writes no receipt message and
+ *   no proof-log record after a successful create, for a create that is no submission to
+ *   a government body (a booking, a pupil's hand-in); its own record is the proof
+ *   (create-action-may-write-no-receipt).
+ * - Create actions: `onCase` (`{crossRef, order, window?: {from, days}, closedText?}`) places
+ *   the action on the page of the case its `crossRefs[crossRef]` points at, in `order`; the
+ *   window opens the day after the case's `from` date and lasts `days` days, Europe/Amsterdam.
+ *   The server fills the cross-reference field in. A malformed `onCase` is dropped, the action
+ *   kept (case-page-objection-and-complaint REQ-COC-001).
  * - Contributions: `pages` (`[{id, label?, icon?, group?, blocks[]}]`) composing typed
  *   blocks (`collection`/`action`/`detail`/`richText`/`cta`) whose references
  *   resolve within the SAME contribution; absent → one default page per listable
@@ -83,6 +97,31 @@
  *   manifest can never widen access. A provider that never sets `anonymous`
  *   is byte-identical to today: every entry stays bearer-required.
  *
+ * site-member-voting-record-and-confidential-papers adds two optional, duck-typed keys:
+ *
+ * - `publicRecords` (`[{id, label, group?, listProvider, recordProvider}]`) — record lists
+ *   read with no subject. Both providers name public methods on the provider (a plain
+ *   identifier, never a contract method). `listProvider()` returns `[{id, title, subtitle?,
+ *   image?}]`, `recordProvider(id)` returns `{title, subtitle?, summary[], columns[],
+ *   rows[], note?}` or null. Portaliq fetches a record only for an id the list holds.
+ * - `documents.opened` on a collection — a public method called before a paper streams,
+ *   with the object id, the document id and the session's subject (subjectRef, trust,
+ *   identityType, audience). Anything but `true` streams nothing (fail-closed, 503).
+ *
+ * a-report-without-an-account (REQ-RWA-008) adds one optional, duck-typed key:
+ *
+ * - `reportCaseTypes` (`[{id, label, register?, schema?}]`) — the case types this app takes a
+ *   report filed without an account on. Read with no subject; the page designer offers them
+ *   when an author places a report block, and a choice sets the block's `caseType`, `register`
+ *   and `schema`. Configuration only: a report is still checked against the case type's own
+ *   declaration when it is filed.
+ * - `reportThreadFacts` (`string`) — a public method of the provider (a plain identifier, never a
+ *   contract method) that portaliq calls with a report id when the reporter opens the thread of a
+ *   report on one of this app's `reportCaseTypes`. It returns `[{key, value, label?, kind?}]`:
+ *   what the app shows the reporter about the case, such as where it stands. `kind` is `status`
+ *   (drawn as the pill beside the subject), `date` or `text`. Portaliq keeps ten facts at most,
+ *   plain text only; an app that declares nothing shows nothing (REQ-RWA-003).
+ *
  * @category Contribution
  * @package  OCA\Portaliq\Contribution
  *
@@ -95,7 +134,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T04
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
  * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T2
  * @spec openspec/specs/portal-page-provisioning/spec.md#requirement-anonymous-submission-must-be-available-without-an-identity-provider
  */
@@ -107,7 +146,7 @@ namespace OCA\Portaliq\Contribution;
 /**
  * Contract a domain app implements to contribute to a subject's portal.
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T04
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
  */
 interface IPortalContributionProvider {
 	/**
@@ -115,7 +154,7 @@ interface IPortalContributionProvider {
 	 *
 	 * @return string "supplier" or "client".
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T04
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
 	 */
 	public function getAudience(): string;
 
@@ -135,7 +174,7 @@ interface IPortalContributionProvider {
 	 *
 	 * @return array<string, mixed>|null The contribution manifest, or null.
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T04
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
 	 */
 	public function getContribution(array $subject): ?array;
 }//end interface

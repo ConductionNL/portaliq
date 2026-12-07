@@ -8,7 +8,7 @@
 // Usage:
 //   node --test tests/site-school-blocks.spec.mjs
 //
-// @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md
+// @spec openspec/specs/portaliq-cms/spec.md
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -25,7 +25,12 @@ import { eventRows } from '../src/site/widgets/nlEventList/events.js'
 import { listLines } from '../src/site/widgets/nlList/lines.js'
 import { splitLead } from '../src/site/widgets/nlNewsArticle/article.js'
 import icons from '../src/site/widgets/nlQuickTasks/icons.js'
-import { cardButton, safeWays } from '../src/site/widgets/nlSignIn/signIn.js'
+import {
+	cardButton,
+	cardIntro,
+	safeWays,
+} from '../src/site/widgets/nlSignIn/signIn.js'
+import { hostProps } from './support/widget-grid-props.mjs'
 
 const MONDAY = new Date(2026, 9, 5, 9, 30)
 
@@ -219,18 +224,41 @@ test('the sign-in card never offers a way the portal did not declare', () => {
 	)
 })
 
-test('the grid hands the host data to the new widgets after the authored props', () => {
-	const source = readFileSync(
-		new URL('../src/site/components/WidgetGrid.vue', import.meta.url),
-		'utf8',
-	)
-	assert.match(
-		source,
-		/'nlNewsArticle'\s*\)\s*\{\s*return \{ \.\.\.props, portal: this\.portal, routeParam: this\.routeParam \}/,
-	)
+test('the grid hands the host data to the new widgets after the authored props', async () => {
+	const state = { ...{ portal: 'zuid', signedIn: true, signInRoutes: [{ key: 'digid', label: 'DigiD', href: '/inloggen/digid' }] }, routeParam: 'n1' }
+	const authored = { portal: 'elders', routeParam: 'x', signedIn: false }
+	assert.deepEqual(await hostProps('nlNewsList', authored, state), { portal: 'zuid', routeParam: 'n1', signedIn: false })
+	for (const key of ['nlNewsArticle', 'nlPublicDetail']) {
+		const props = await hostProps(key, authored, state)
+		assert.equal(props.portal, 'zuid')
+		assert.equal(props.routeParam, 'n1')
+		assert.equal(props.signedIn, true)
+		assert.deepEqual(props.ways, [{ id: 'digid', label: 'DigiD', href: '/inloggen/digid' }])
+	}
 
+	const signIn = await hostProps('nlSignIn', { title: 'Inloggen', signedIn: false }, state)
+	assert.equal(signIn.title, 'Inloggen')
+	assert.equal(signIn.signedIn, true)
+	assert.deepEqual(signIn.ways, [{ id: 'digid', label: 'DigiD', href: '/inloggen/digid' }])
+})
+
+test('T7: the app hands its sign-in routes to the grid, and the grid to nlSignIn', async () => {
+	const app = readFileSync('src/site/App.vue', 'utf8')
+	const context = app.slice(app.indexOf('gridContext() {'))
 	assert.match(
-		source,
-		/widgetKey === 'nlSignIn'\) \{\s*return \{\s*\.\.\.props,\s*signedIn:[^}]*ways: this\.signInRoutes/,
+		context.slice(0, context.indexOf('},')),
+		/signInRoutes: this\.signInRoutes/,
+	)
+	const ways = (await hostProps('nlSignIn', {}, { signInRoutes: [{ mode: 'email', label: 'E-mail', href: '/e' }] })).ways
+	assert.deepEqual(ways, [{ id: 'email', label: 'E-mail', href: '/e' }], 'a route without a key is named by its mode')
+})
+
+test('the sign-in card does not invite a signed-in visitor to sign in', () => {
+	const intro = 'Log in om deze publicatie in uw eigen dossier te bewaren.'
+	assert.equal(cardIntro({ intro, signedInIntro: '', signedIn: false }), intro)
+	assert.equal(cardIntro({ intro, signedInIntro: '', signedIn: true }), '')
+	assert.equal(
+		cardIntro({ intro, signedInIntro: ' U bent ingelogd. ', signedIn: true }),
+		'U bent ingelogd.',
 	)
 })

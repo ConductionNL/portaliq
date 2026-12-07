@@ -27,7 +27,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The board keys survive normalisation when well formed, and nothing else does.
  *
- * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
  */
 class BoardKeysTest extends TestCase {
 
@@ -46,6 +46,11 @@ class BoardKeysTest extends TestCase {
 		$this->assertSame(
 			expected: [],
 			actual: $keys->casesKeys(block: ['display' => 'cards', 'showAll' => 'yes', 'yourTurn' => 'applicant'])
+		);
+		// case-tile-display.
+		$this->assertSame(
+			expected: ['display' => 'tile'],
+			actual: $keys->casesKeys(block: ['display' => 'tile'])
 		);
 	}//end testACasesBlockKeepsItsBoardKeys()
 
@@ -79,12 +84,28 @@ class BoardKeysTest extends TestCase {
 	public function testTheOneKeyBlocksKeepTheirKey(): void {
 		$keys = new BoardKeys();
 		$this->assertSame(expected: ['display' => 'list'], actual: $keys->inboxKeys(block: ['display' => 'list']));
+		$this->assertSame(expected: ['display' => 'recent'], actual: $keys->inboxKeys(block: ['display' => 'recent']));
 		$this->assertSame(expected: [], actual: $keys->inboxKeys(block: ['display' => 'compact']));
 		$this->assertSame(expected: ['upload' => true], actual: $keys->documentsKeys(block: ['upload' => true]));
 		$this->assertSame(expected: [], actual: $keys->documentsKeys(block: ['upload' => 'true']));
 		$this->assertSame(expected: ['display' => 'actions'], actual: $keys->citizenCaseKeys(block: ['display' => 'actions']));
 		$this->assertSame(expected: [], actual: $keys->citizenCaseKeys(block: ['display' => 'quiet']));
 	}//end testTheOneKeyBlocksKeepTheirKey()
+
+
+	/**
+	 * A citizenCase block keeps `display: outcome`, so a contributed case page
+	 * can place the outcome above its steps (board CaseCompleted).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md#requirement-a-case-page-may-place-the-outcome-as-its-own-block-req-coc-003
+	 */
+	public function testACaseScreenMayBeTheOutcomeOnly(): void {
+		$keys = new BoardKeys();
+		$this->assertSame(expected: ['display' => 'outcome'], actual: $keys->citizenCaseKeys(block: ['display' => 'outcome']));
+		$this->assertSame(expected: [], actual: $keys->citizenCaseKeys(block: ['display' => 'Outcome']));
+	}//end testACaseScreenMayBeTheOutcomeOnly()
 
 
 	/**
@@ -183,4 +204,119 @@ class BoardKeysTest extends TestCase {
 		$this->assertFalse(condition: $case['blocks'][1]['timeline']);
 		$this->assertSame(expected: 'actions', actual: $case['blocks'][2]['display']);
 	}//end testTheKeysSurviveTheManifestNormaliser()
+
+	/**
+	 * A documents block keeps a plain `groupBy` and a short `note`, and drops the rest.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-1
+	 *
+	 * @return void
+	 */
+	public function testADocumentsBlockKeepsGroupByAndNote(): void {
+		$keys = new BoardKeys();
+
+		$this->assertSame(
+			['upload' => true, 'groupBy' => 'group', 'note' => 'Het eerste rapport komt op vrijdag 12 februari 2027.'],
+			$keys->documentsKeys(block: ['upload' => true, 'groupBy' => 'group', 'note' => '  Het eerste rapport komt op vrijdag 12 februari 2027.  '])
+		);
+		$this->assertSame([], $keys->documentsKeys(block: ['groupBy' => 'a b', 'note' => '   ']));
+		$this->assertSame([], $keys->documentsKeys(block: ['groupBy' => ['x'], 'note' => str_repeat('x', 401)]));
+		$this->assertSame(['upload' => true], $keys->documentsKeys(block: ['upload' => true]));
+	}//end testADocumentsBlockKeepsGroupByAndNote()
+
+	/**
+	 * A documents block keeps a short `subtitle` and `emptyLabel`, trimmed.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-documents-block-may-show-the-documents-of-every-record-it-can-read
+	 *
+	 * @return void
+	 */
+	public function testADocumentsBlockKeepsItsSubtitleAndEmptyWords(): void {
+		$keys = new BoardKeys();
+
+		$this->assertSame(
+			['subtitle' => 'Voor alle ouders', 'emptyLabel' => 'Er zijn nog geen rapporten.'],
+			$keys->documentsKeys(block: ['subtitle' => ' Voor alle ouders ', 'emptyLabel' => 'Er zijn nog geen rapporten.'])
+		);
+		$this->assertSame([], $keys->documentsKeys(block: ['subtitle' => ['x'], 'emptyLabel' => str_repeat('x', 401)]));
+	}//end testADocumentsBlockKeepsItsSubtitleAndEmptyWords()
+
+	/**
+	 * A documents block keeps well-formed `extraGroups` (at most five) and the
+	 * words of `bulkDownload`, and drops what does not fit.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-1
+	 */
+	public function testADocumentsBlockKeepsItsExtraGroupsAndBundleWords(): void {
+		$keys = new BoardKeys();
+		$this->assertSame(
+			expected: [
+				'extraGroups'  => [['label' => 'Van school', 'register' => 'school-media', 'schema' => 'paper']],
+				'bulkDownload' => ['label' => 'Alle geldige certificaten downloaden'],
+			],
+			actual: $keys->documentsKeys(
+				block: [
+					'extraGroups'  => [
+						['label' => ' Van school ', 'register' => 'school-media', 'schema' => 'paper'],
+						['label' => '', 'register' => 'school-media', 'schema' => 'paper'],
+						['label' => 'Bad', 'register' => '../x', 'schema' => 'paper'],
+						['label' => 'Bad', 'register' => 'school-media', 'schema' => ['paper']],
+						'Van school',
+					],
+					'bulkDownload' => ['label' => 'Alle geldige certificaten downloaden'],
+				]
+			)
+		);
+
+		$many = array_fill(start_index: 0, count: 7, value: ['label' => 'G', 'register' => 'r', 'schema' => 's']);
+		$this->assertCount(expectedCount: 5, haystack: $keys->documentsKeys(block: ['extraGroups' => $many])['extraGroups']);
+		$this->assertSame(
+			expected: ['bulkDownload' => ['label' => 'Alles downloaden']],
+			actual: $keys->documentsKeys(block: ['bulkDownload' => 'Alles downloaden'])
+		);
+		$notAList = ['a' => ['label' => 'G', 'register' => 'r', 'schema' => 's']];
+		$this->assertSame(
+			expected: [],
+			actual: $keys->documentsKeys(block: ['extraGroups' => $notAList, 'bulkDownload' => str_repeat(string: 'x', times: 121)])
+		);
+	}//end testADocumentsBlockKeepsItsExtraGroupsAndBundleWords()
+
+	/**
+	 * Through the manifest normaliser the bundle button is kept only on a
+	 * block whose collection declares the `bundle` method.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-1
+	 */
+	public function testTheBundleButtonNeedsTheCollectionsBundleMethod(): void {
+		$out = (new PortalManifestNormaliser())->normalise(
+			[
+				'collections' => [
+					['id' => 'certificaten', 'schema' => 'certificate', 'documents' => ['provider' => 'certificates', 'bundle' => 'validCertificates']],
+					['id' => 'rapporten', 'schema' => 'report', 'documents' => ['provider' => 'reports']],
+				],
+				'actions'     => [],
+				'pages'       => [
+					[
+						'id'     => 'certificaten',
+						'label'  => 'Certificaten',
+						'record' => ['collection' => 'certificaten'],
+						'blocks' => [['type' => 'documents', 'collection' => 'certificaten', 'bulkDownload' => 'Alle geldige certificaten downloaden']],
+					],
+					[
+						'id'     => 'rapporten',
+						'label'  => 'Rapporten',
+						'record' => ['collection' => 'rapporten'],
+						'blocks' => [['type' => 'documents', 'collection' => 'rapporten', 'bulkDownload' => 'Alles downloaden']],
+					],
+				],
+			]
+		);
+
+		$this->assertSame(expected: ['label' => 'Alle geldige certificaten downloaden'], actual: $out['pages'][0]['blocks'][0]['bulkDownload']);
+		$this->assertArrayNotHasKey(key: 'bulkDownload', array: $out['pages'][1]['blocks'][0]);
+	}//end testTheBundleButtonNeedsTheCollectionsBundleMethod()
 }//end class

@@ -77,6 +77,10 @@ class ExampleSiteRows {
 	 * @spec openspec/changes/example-site-zuiddrecht/specs/example-site/spec.md#requirement-the-install-must-prove-what-arrived
 	 */
 	public function rowsOf(string $schema, string $slug): array {
+		if ($schema === 'sharedBlock') {
+			return $this->blocksOf(slug: $slug);
+		}
+
 		$rows = [];
 		foreach ($this->store->find(schema: $schema, filters: ['portal' => $slug]) as $row) {
 			if (($row['portal'] ?? null) === $slug) {
@@ -88,19 +92,46 @@ class ExampleSiteRows {
 	}//end rowsOf()
 
 	/**
+	 * The shared blocks of the portal's organisation: a block belongs to an
+	 * organisation and to no portal, so the portal's organisation scopes it.
+	 *
+	 * @param string $slug The portal's slug.
+	 *
+	 * @return array<int, array<string, mixed>> The rows; none when the portal is missing or names no organisation.
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-an-example-site-may-ship-a-shared-block-and-place-it-by-its-title
+	 */
+	public function blocksOf(string $slug): array {
+		$organisation = (string)($this->portal(slug: $slug)['organisation'] ?? '');
+		if ($organisation === '') {
+			return [];
+		}
+
+		$rows = [];
+		foreach ($this->store->find(schema: 'sharedBlock', filters: ['organisation' => $organisation]) as $row) {
+			if (($row['organisation'] ?? null) === $organisation) {
+				$rows[] = $row;
+			}
+		}
+
+		return $rows;
+	}//end blocksOf()
+
+	/**
 	 * The portal's rows of one schema, by what tells them apart.
 	 *
-	 * @param string $schema The schema slug.
-	 * @param string $slug   The portal's slug.
+	 * @param string $schema        The schema slug.
+	 * @param string $slug          The portal's slug.
+	 * @param string $defaultLocale The portal's first locale ('' when it names none).
 	 *
 	 * @return array<string, array<string, mixed>>
 	 *
 	 * @spec openspec/changes/example-site-zuiddrecht/specs/example-site/spec.md#requirement-an-administrator-must-be-able-to-install-an-example-site-with-one-command
 	 */
-	public function keyed(string $schema, string $slug): array {
+	public function keyed(string $schema, string $slug, string $defaultLocale=''): array {
 		$keyed = [];
 		foreach ($this->rowsOf(schema: $schema, slug: $slug) as $row) {
-			$keyed[$this->keyOf(schema: $schema, object: $row)] = $row;
+			$keyed[$this->keyOf(schema: $schema, object: $row, defaultLocale: $defaultLocale)] = $row;
 		}
 
 		return $keyed;
@@ -128,22 +159,63 @@ class ExampleSiteRows {
 	/**
 	 * What tells one object from another, within its portal.
 	 *
-	 * @param string               $schema The schema slug.
-	 * @param array<string, mixed> $object The object.
+	 * A page in another language than the portal's first locale is told apart
+	 * by its locale too, so a site can ship the same route in Dutch and English.
 	 *
-	 * @return string A menu's position and title, a page's route, a news item's title.
+	 * @param string               $schema        The schema slug.
+	 * @param array<string, mixed> $object        The object.
+	 * @param string               $defaultLocale The portal's first locale ('' when it names none).
+	 *
+	 * @return string A menu's position and title, a page's route (and its locale when that is not the
+	 *                portal's first), a form's external reference, a glossary term's term, a news item's title.
 	 *
 	 * @spec openspec/changes/example-site-zuiddrecht/specs/example-site/spec.md#requirement-an-administrator-must-be-able-to-install-an-example-site-with-one-command
 	 */
-	public function keyOf(string $schema, array $object): string {
+	public function keyOf(string $schema, array $object, string $defaultLocale=''): string {
 		if ($schema === 'menu') {
 			return (int)($object['position'] ?? 0) . ' ' . (string)($object['title'] ?? '');
 		}
 
 		if ($schema === 'page') {
-			return (string)($object['route'] ?? '');
+			return $this->pageKey(page: $object, defaultLocale: $defaultLocale);
+		}
+
+		if ($schema === 'form') {
+			return (string)($object['externalReference'] ?? '');
+		}
+
+		if ($schema === 'glossaryTerm') {
+			return (string)($object['term'] ?? '');
 		}
 
 		return (string)($object['title'] ?? '');
 	}//end keyOf()
+
+	/**
+	 * A page's route, followed by its locale when the page names one that is
+	 * not the portal's first. A page without a locale, or in the first one,
+	 * keeps its bare route, so sites installed before stay matched.
+	 *
+	 * @param array<string, mixed> $page          The page.
+	 * @param string               $defaultLocale The portal's first locale ('' when it names none).
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/example-site/spec.md#requirement-an-example-site-may-ship-a-page-route-in-more-than-one-locale
+	 */
+	private function pageKey(array $page, string $defaultLocale): string {
+		$route  = (string)($page['route'] ?? '');
+		$locale = $page['locale'] ?? '';
+		if (is_string($locale) === false) {
+			$locale = '';
+		}
+
+		$locale = strtolower(trim($locale));
+		$first  = strtolower(trim($defaultLocale));
+		if ($first === '' || $locale === '' || $locale === $first) {
+			return $route;
+		}
+
+		return $route . ' ' . $locale;
+	}//end pageKey()
 }//end class

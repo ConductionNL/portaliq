@@ -86,7 +86,7 @@ and SHALL be dismissible for the rest of the session.
 #### Scenario: A first DigiD sign-in without an e-mail address
 - **GIVEN** a resident signing in for the first time, with no e-mail address on the account
 - **WHEN** the portal opens
-- **THEN** they see "Add an e-mail address so we can tell you when something changes." with a link to "My account"
+- **THEN** they see "Voeg een e-mailadres toe. Dan laten we u weten als er iets verandert." (board MyOverview) with a link to "Mijn account"
 
 ### Requirement: You can remove your own account and keep your cases (REQ-IPP-006)
 
@@ -98,3 +98,13 @@ sign the user out and SHALL NOT delete or change any case.
 - **GIVEN** a resident with one running case
 - **WHEN** they choose "Remove my account" and confirm
 - **THEN** they are signed out, their account reads removed, and the case is still there for the organisation
+
+### Requirement: A resident changes their own name (REQ-RSP-002)
+
+A signed-in resident SHALL be able to change the name the portal uses for them from their own account page. The change SHALL apply to their own account only and SHALL take effect without a confirmation step.
+
+#### Scenario: A resident corrects their name
+- **GIVEN** a resident signed in whose account reads "J. Jansen"
+- **WHEN** they change the name to "Jan Jansen" on their account page and save
+- **THEN** the portal greets them as "Jan Jansen" from then on
+@e2e no browser test changes the name yet (tests/e2e/identity-profile-page.spec.ts only reads it); Unit: tests/Unit/Service/Identity/PortalSelfServiceUpdateDetailsTest.php, tests/Unit/Controller/PortalAccountSelfControllerTest.php

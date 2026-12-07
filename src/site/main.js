@@ -16,9 +16,15 @@
 
 import { createApp } from 'vue'
 import App from './App.vue'
+import { loadMarkdownRenderer } from './components/MarkdownBlock.vue'
 import { authBaseFrom } from './lib/authApi.js'
 import { resolveApiBase, runtimeConfig } from './lib/contentApi.js'
 import { registerSiteServiceWorker } from './lib/pwa.js'
+import { captureEmailLink } from './lib/waysInBoot.js'
+
+// A mailed e-mail link leaves the address bar before anything else reads the
+// location (sign-in-with-an-email-link M4): the link page gets it from memory.
+captureEmailLink(window.location, window.history)
 
 // NL DESIGN SYSTEM, NOT NEXTCLOUD. The public site is a government portal and
 // must look like one, so it renders Utrecht/NLDS components — the same set the
@@ -51,16 +57,22 @@ import { registerSiteServiceWorker } from './lib/pwa.js'
 //      bundle from 203KB to 696KB and blew the public first-load budget that
 //      e2e S18 enforces at 400KB — for two themes a given visitor will never
 //      both need.
+//
+//      THREE COMPONENT PACKAGES ARE NOT IMPORTED ANY MORE, AND THAT IS
+//      MEASURED (portal-theme-blocks-and-contributed-pages task 1).
+//      `@utrecht/nav-list-css`, `page-header-css` and `page-footer-css` style
+//      `.utrecht-nav-list*`, `.utrecht-page-header*` and
+//      `.utrecht-page-footer*`, and no element of the site carries one of
+//      those classes since the header and footer became BrandHeader and
+//      FooterColumns: `grep` over `src/site`, `src/shared` and the
+//      component library's dist finds none. Their rules matched nothing.
+//      Nor do heading-1/2/3, paragraph, link and article: the vendored
+//      `nlds-app.css` and the later rules already paint those selectors.
+//      MEASURED 29 Nov 2026 with `tests/shell-snapshot.mjs` (both example
+//      sites, 10 pages at 1440px and 390px, 3168 elements, 34 computed
+//      properties each): 0 differences without them, and the entry went from
+//      441,178 to 428,655 bytes. Only the skip link has no other source.
 import '@utrecht/skip-link-css/dist/index.css'
-import '@utrecht/heading-1-css/dist/index.css'
-import '@utrecht/heading-2-css/dist/index.css'
-import '@utrecht/heading-3-css/dist/index.css'
-import '@utrecht/paragraph-css/dist/index.css'
-import '@utrecht/link-css/dist/index.css'
-import '@utrecht/nav-list-css/dist/index.css'
-import '@utrecht/page-header-css/dist/index.css'
-import '@utrecht/page-footer-css/dist/index.css'
-import '@utrecht/article-css/dist/index.css'
 
 const MOUNT_ID = 'portaliq-site'
 
@@ -72,6 +84,11 @@ const element = document.getElementById(MOUNT_ID)
 
 if (element) {
 	const config = runtimeConfig()
+	// The markdown renderer is its own chunk (portal-theme-blocks-and-
+	// contributed-pages task 1). Asked for now, it arrives beside the page's
+	// content request rather than after it; a failure is retried by the
+	// first markdown block that renders.
+	loadMarkdownRenderer().catch(() => {})
 	createApp(App, { portalSlug: config.portal || '' }).mount(element)
 
 	// Installability (site-reaches-portal-parity REQ-SRP-045): the worker that

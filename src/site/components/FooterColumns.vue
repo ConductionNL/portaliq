@@ -17,7 +17,10 @@
 		The legal band always names someone: the portal's colophon, or its
 		title when it has none.
 	-->
-	<footer class="ac-footer pq-site__footer" data-testid="site-footer">
+	<footer
+		class="ac-footer pq-site__footer"
+		:class="{ 'pq-footer--light': content.ground === 'light' }"
+		data-testid="site-footer">
 		<h2 class="sr-only">{{ landmarkLabel }}</h2>
 
 		<section
@@ -45,7 +48,7 @@
 						<a
 							v-if="content.cta"
 							class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--secondary-action pq-footer__cta"
-							:href="content.cta.href"
+							:href="addressFor(content.cta.href)"
 							data-testid="site-footer-cta"
 							@click="onLink($event, content.cta.href)">
 							{{ content.cta.label }}
@@ -81,14 +84,16 @@
 							class="ac-footer__menu-title">
 							{{ content.contact.title }}
 						</h3>
+						<!-- Only the address is the link: "E-mail: " stays text
+						     (board Voet, site-home-follows-the-school-boards). -->
 						<p v-for="line in content.contact.lines" :key="line.text">
-							<a
-								v-if="line.href"
-								:href="line.href"
+							{{ lineParts(line).before
+							}}<a
+								v-if="lineParts(line).linked"
+								:href="addressFor(line.href)"
 								@click="onLink($event, line.href)"
-								>{{ line.text }}</a
+								>{{ lineParts(line).linked }}</a
 							>
-							<template v-else>{{ line.text }}</template>
 						</p>
 					</div>
 					<nav
@@ -104,7 +109,7 @@
 								<!-- The glyph is decorative: the link has its own text. -->
 								<a
 									class="ac-footer__link"
-									:href="item.link"
+									:href="addressFor(item.link)"
 									:target="
 										isExternal(item.link) ? '_blank' : undefined
 									"
@@ -133,6 +138,11 @@
 				<p data-testid="site-footer-colophon">
 					{{ content.colophon || title }}
 				</p>
+				<!-- Whose website this is, by the portal's organisation type
+				     (portal-identity-from-the-admin, REQ-PIA-003). -->
+				<p v-if="kindLine" data-testid="site-footer-kind">
+					{{ kindLine }}
+				</p>
 
 				<nav
 					v-if="legalLinks.length"
@@ -142,7 +152,7 @@
 					<ul class="ac-footer__sub-footer-horizontal">
 						<li v-for="item in legalLinks" :key="item.href">
 							<a
-								:href="item.href"
+								:href="addressFor(item.href)"
 								@click="onLink($event, item.href)"
 								>{{ item.label }}</a
 							>
@@ -172,7 +182,8 @@
 
 <script>
 import { CnSiteIcon } from '@conduction/nextcloud-vue/public'
-import { footerContentOf } from '../lib/shellData.js'
+import { contactLineParts } from '../lib/footerLine.js'
+import { footerContentOf, linkAddress } from '../lib/shellData.js'
 
 // The button links' classes need their stylesheet, or the browser draws its own blue link.
 import '@utrecht/button-link-css/dist/index.css'
@@ -183,7 +194,7 @@ import '@utrecht/button-link-css/dist/index.css'
  * Takes its data as props and emits `navigate` for in-site links, so it
  * mounts at a public origin and in an editor canvas alike.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
  */
 export default {
 	name: 'FooterColumns',
@@ -205,6 +216,10 @@ export default {
 		landmarkLabel: { type: String, default: 'Footer' },
 		/** The legal links' accessible name. */
 		legalLabel: { type: String, default: 'Juridische informatie' },
+		/** A site route to the address that opens it; a route as it is without one. */
+		addressOf: { type: Function, default: null },
+		/** Whose website this is, by the organisation type: the content API's `organisationKindLine`. */
+		kindLine: { type: String, default: '' },
 	},
 
 	emits: ['navigate'],
@@ -216,7 +231,7 @@ export default {
 		 *
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/site-chrome-follows-the-design/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
 		 */
 		designed() {
 			return Boolean(this.content.cta || this.content.contact)
@@ -227,7 +242,7 @@ export default {
 		 *
 		 * @return {object} `{description, colophon, socials, legalLinks, badges}`.
 		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
 		 */
 		content() {
 			return footerContentOf({ footer: this.footer })
@@ -237,22 +252,28 @@ export default {
 		 * The columns in reading order. A footer with a button or a contact
 		 * column is a designed one: the brand column first, then contact, then
 		 * the menus. Any other footer keeps the menus first and the brand last.
+		 * A footer with `brandColumn: false` has no brand column.
 		 *
 		 * @return {Array<object>} `{key, brand?, contact?, menu?}` entries.
 		 *
-		 * @spec openspec/changes/site-chrome-follows-the-design/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-stand-its-footer-on-a-light-ground-with-only-its-menu-columns
 		 */
 		columns() {
 			const menus = this.menus.map((menu) => ({
 				key: 'menu:' + menu.title,
 				menu,
 			}))
-			const brand = { key: 'brand', brand: true }
+			// A portal may leave the brand column out: only the menu columns
+			// stand in the band, as board rijkshuisstijl/PtFooter draws them.
+			const brand = this.content.brandColumn !== false
+				? [{ key: 'brand', brand: true }]
+				: []
 			if (!this.content.cta && !this.content.contact) {
-				return [...menus, brand]
+				return [...menus, ...brand]
 			}
 			return [
-				brand,
+				...brand,
 				...(this.content.contact ? [{ key: 'contact', contact: true }] : []),
 				...menus,
 			]
@@ -261,12 +282,35 @@ export default {
 
 	methods: {
 		/**
+		 * The href of a link: a site route in the site's own addressing, so it
+		 * opens where the site is served under the app path as well as on a
+		 * portal domain; anything else as it is.
+		 *
+		 * @param {string} link The authored link.
+		 * @return {string} The href.
+		 *
+		 * @spec openspec/specs/site-navigation/spec.md#requirement-a-menu-link-to-a-site-page-carries-the-sites-own-address
+		 */
+		addressFor(link) {
+			return linkAddress(link, this.addressOf)
+		},
+
+		/**
+		 * @param {{text: string, href?: string}} line A contact line.
+		 * @return {{before: string, linked: string}} Its plain words and its linked words.
+		 * @spec openspec/changes/archive/2026-11-29-site-home-follows-the-school-boards/specs/site-look/spec.md#requirement-only-the-address-of-a-footer-contact-line-is-a-link
+		 */
+		lineParts(line) {
+			return contactLineParts(line)
+		},
+
+		/**
 		 * Whether a link leaves this portal.
 		 *
 		 * @param {string} link The href.
 		 * @return {boolean} True for an absolute http(s) address.
 		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
 		 */
 		isExternal(link) {
 			return /^https?:\/\//i.test(String(link || ''))
@@ -279,7 +323,7 @@ export default {
 		 * @param {string}     link  The href.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
 		 */
 		onLink(event, link) {
 			if (String(link || '').startsWith('/') === false) {

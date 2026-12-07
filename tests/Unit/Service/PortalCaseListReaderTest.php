@@ -161,6 +161,33 @@ class PortalCaseListReaderTest extends TestCase {
 
 	}//end testACollectionAboveTheSubjectsTrustIsSkipped()
 
+	/**
+	 * A case two collections of one app hold, Mijn zaken and a theme's cases,
+	 * is listed once, stamped by the first collection.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/specs/life-domain-themes/spec.md
+	 */
+	public function testACaseTwoCollectionsHoldIsListedOnce(): void {
+		$reader = $this->readerReturning(
+			rows: [
+				['id' => 'case-1', 'reference' => 'ZAAK-1'],
+				['id' => 'case-2', 'reference' => 'ZAAK-2'],
+			]
+		);
+		$theme = $this->casesCollection();
+		$theme['id'] = 'parkerenZaken';
+		$theme['theme'] = 'parkeren';
+		$aggregate = ['contributions' => [['app' => 'dossiq', 'label' => 'Zaken', 'collections' => [$this->casesCollection(), $theme]]]];
+
+		$rows = (new PortalCaseListReader(reader: $reader))->listCases(subject: $this->subject(), aggregate: $aggregate);
+
+		$this->assertSame(expected: ['ZAAK-1', 'ZAAK-2'], actual: array_column(array: $rows, column_key: 'reference'));
+		$sources = array_column(array: $rows, column_key: '_source');
+		$this->assertSame(expected: ['cases', 'cases'], actual: array_column(array: $sources, column_key: 'collection'));
+	}//end testACaseTwoCollectionsHoldIsListedOnce()
+
 	public function testTheNewestCaseComesFirst(): void {
 		$reader = $this->readerReturning([
 			['reference' => 'OLD', 'created' => '2026-01-01T00:00:00+00:00'],
@@ -329,6 +356,71 @@ class PortalCaseListReaderTest extends TestCase {
 		$this->assertSame('kvk-12345678', $seen['subjectRef']);
 
 	}//end testTheMandateReadsByThePartyFieldNotBySubject()
+
+	/**
+	 * session-party-reaches-the-case-app: an eHerkenning session with its
+	 * company's number also reads the collection by the party field, as the
+	 * company in both stored forms, whoever of the company filed the case.
+	 *
+	 * @spec openspec/specs/portal-my-cases/spec.md#requirement-a-company-session-lists-the-cases-filed-for-its-company
+	 */
+	public function testACompanySessionListsTheCasesFiledForItsCompany(): void {
+		$seen   = [];
+		$reader = $this->getMockBuilder(PortalObjectReader::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['readCollection'])
+			->getMock();
+		$reader->method('readCollection')->willReturnCallback(
+			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation = '', int $limit = 200, string $scopeClaim = '', string $contributingApp = '', mixed $via = null, string $audience = '', mixed $fields = null, array $filter = []) use (&$seen): array {
+				$seen[] = $scopeField . '=' . $subjectRef;
+				$rows   = [
+					'requester=subject-1' => [['id' => 'own', 'reference' => 'OWN', 'created' => '2026-12-01T10:00:00+00:00']],
+					'requesterOrganisation=kvk:12345678' => [
+						['id' => 'own', 'reference' => 'OWN', 'created' => '2026-12-01T10:00:00+00:00'],
+						['id' => 'colleague', 'reference' => 'COLLEAGUE', 'created' => '2026-12-02T10:00:00+00:00'],
+					],
+					'requesterOrganisation=12345678' => [['id' => 'old', 'reference' => 'OLD', 'created' => '2026-11-01T10:00:00+00:00']],
+				];
+				return ($rows[$scopeField . '=' . $subjectRef] ?? []);
+			}
+		);
+
+		$subject = $this->subject() + ['provider' => 'eherkenning', 'kvk' => '12345678', 'audience' => 'business'];
+		$rows    = (new PortalCaseListReader($reader))->listCases(subject: $subject, aggregate: $this->aggregate(collection: $this->mandatedCollection()));
+
+		$this->assertSame(['COLLEAGUE', 'OWN', 'OLD'], array_column($rows, 'reference'));
+		$this->assertSame(['requester=subject-1', 'requesterOrganisation=kvk:12345678', 'requesterOrganisation=12345678'], $seen);
+	}//end testACompanySessionListsTheCasesFiledForItsCompany()
+
+	/**
+	 * Only a company session reads by the party: a person, an eHerkenning
+	 * session without a KVK number and a collection without a party field
+	 * read their own cases only.
+	 *
+	 * @spec openspec/specs/portal-my-cases/spec.md#requirement-a-company-session-lists-the-cases-filed-for-its-company
+	 */
+	public function testNoOtherSessionReadsByTheParty(): void {
+		foreach ([
+			[$this->subject(), $this->mandatedCollection()],
+			[$this->subject() + ['provider' => 'eherkenning'], $this->mandatedCollection()],
+			[$this->subject() + ['provider' => 'eherkenning', 'kvk' => '12345678'], $this->casesCollection()],
+		] as [$subject, $collection]) {
+			$seen   = [];
+			$reader = $this->getMockBuilder(PortalObjectReader::class)
+				->disableOriginalConstructor()
+				->onlyMethods(['readCollection'])
+				->getMock();
+			$reader->method('readCollection')->willReturnCallback(
+				function (string $register, string $schema, string $scopeField, string $subjectRef) use (&$seen): array {
+					$seen[] = $scopeField;
+					return [];
+				}
+			);
+
+			(new PortalCaseListReader($reader))->listCases(subject: $subject, aggregate: $this->aggregate(collection: $collection));
+			$this->assertNotContains('requesterOrganisation', $seen);
+		}
+	}//end testNoOtherSessionReadsByTheParty()
 
 	public function testACaseTypeThatDeclaresNothingIsNotReachableThroughAParent(): void {
 		$reader = $this->readerReturning([['reference' => 'SUB-1', 'caseType' => 'vergunning']]);
@@ -518,6 +610,92 @@ class PortalCaseListReaderTest extends TestCase {
 
 		return $container;
 	}//end container()
+
+	/**
+	 * A case app that stores the represented party typed (`subject:<uid>`)
+	 * lists the case for the representative: Linda acting for Henk
+	 * (mandate-reads-the-typed-party REQ-MTP-001).
+	 *
+	 * @spec openspec/specs/portal-mandates/spec.md#requirement-a-mandated-case-list-reads-the-party-in-its-typed-and-its-bare-form-req-mtp-001
+	 */
+	public function testAPartyStoredTypedOpensTheCasesOfItsMandate(): void {
+		$cases = new PortalCaseListReader($this->readerByParty(['subject:henk' => [['id' => 'case-1', 'reference' => 'ZAAK-1']]]), $this->mandateService());
+
+		$rows = $cases->listMandatedCases(subject: $this->subject(), aggregate: $this->aggregate(collection: $this->mandatedCollection()), mandates: [$this->henksMandate()]);
+
+		$this->assertSame(['ZAAK-1'], array_column($rows, 'reference'));
+	}//end testAPartyStoredTypedOpensTheCasesOfItsMandate()
+
+	/**
+	 * A case written before the typed form, with the party bare, still opens.
+	 *
+	 * @spec openspec/specs/portal-mandates/spec.md#requirement-a-mandated-case-list-reads-the-party-in-its-typed-and-its-bare-form-req-mtp-001
+	 */
+	public function testAPartyStoredBareStillOpensTheCasesOfItsMandate(): void {
+		$cases = new PortalCaseListReader($this->readerByParty(['henk' => [['id' => 'case-2', 'reference' => 'ZAAK-2']]]), $this->mandateService());
+
+		$rows = $cases->listMandatedCases(subject: $this->subject(), aggregate: $this->aggregate(collection: $this->mandatedCollection()), mandates: [$this->henksMandate()]);
+
+		$this->assertSame(['ZAAK-2'], array_column($rows, 'reference'));
+	}//end testAPartyStoredBareStillOpensTheCasesOfItsMandate()
+
+	/**
+	 * A case both reads find is listed once; cases found one way each are
+	 * both listed.
+	 *
+	 * @spec openspec/specs/portal-mandates/spec.md#requirement-a-mandated-case-list-reads-the-party-in-its-typed-and-its-bare-form-req-mtp-001
+	 */
+	public function testACaseFoundByBothFormsIsListedOnce(): void {
+		$shared = ['id' => 'case-1', 'reference' => 'ZAAK-1'];
+		$reader = $this->readerByParty([
+			'subject:henk' => [$shared, ['@self' => ['id' => 'case-3'], 'reference' => 'ZAAK-3']],
+			'henk'         => [$shared, ['@self' => ['id' => 'case-3'], 'reference' => 'ZAAK-3'], ['id' => 'case-2', 'reference' => 'ZAAK-2']],
+		]);
+		$cases  = new PortalCaseListReader($reader, $this->mandateService());
+
+		$rows = $cases->listMandatedCases(subject: $this->subject(), aggregate: $this->aggregate(collection: $this->mandatedCollection()), mandates: [$this->henksMandate()]);
+		$references = array_column($rows, 'reference');
+		sort($references);
+
+		$this->assertSame(['ZAAK-1', 'ZAAK-2', 'ZAAK-3'], $references);
+	}//end testACaseFoundByBothFormsIsListedOnce()
+
+	/**
+	 * Henk's mandate to Linda, typed as portaliq writes it.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function henksMandate(): array {
+		return [
+			'uuid' => 'mandate-henk',
+			'subjectRef' => 'subject-1',
+			'organisation' => 'gemeente-x',
+			'onBehalfOf' => 'subject:henk',
+			'label' => 'Henk',
+			'caseTypes' => [],
+			'status' => 'active',
+		];
+	}//end henksMandate()
+
+	/**
+	 * A reader double that answers by the party it is asked for, as a case
+	 * app's store does.
+	 *
+	 * @param array<string, array<int, array<string, mixed>>> $byParty The rows per stored party value.
+	 *
+	 * @return PortalObjectReader
+	 */
+	private function readerByParty(array $byParty): PortalObjectReader {
+		$reader = $this->getMockBuilder(PortalObjectReader::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['readCollection'])
+			->getMock();
+		$reader->method('readCollection')->willReturnCallback(
+			static fn (string $register, string $schema, string $scopeField, string $subjectRef): array => ($byParty[$subjectRef] ?? [])
+		);
+
+		return $reader;
+	}//end readerByParty()
 
 	private function mandateService(): PortalMandateService {
 		$reader = $this->getMockBuilder(PortalObjectReader::class)

@@ -28,9 +28,9 @@ use RuntimeException;
  * dedicated `sensitive` IAppConfig entry. `resolve()`'s `oidcProviders` (the
  * SPA-facing, secret-free list) only lists providers with a complete config.
  *
- * @spec openspec/changes/portal-white-label-runtime-config/tasks.md#1.2
- * @spec openspec/changes/portal-white-label-runtime-config/tasks.md#1.3
- * @spec openspec/changes/portal-white-label-runtime-config/tasks.md#3.1
+ * @spec openspec/changes/archive/2026-11-24-portal-white-label-runtime-config/tasks.md#1.2
+ * @spec openspec/changes/archive/2026-11-24-portal-white-label-runtime-config/tasks.md#1.3
+ * @spec openspec/changes/archive/2026-11-24-portal-white-label-runtime-config/tasks.md#3.1
  * @spec openspec/changes/portal-oidc-broker-login/tasks.md#T01
  */
 class PortalOrganisationConfigServiceTest extends TestCase {
@@ -124,6 +124,8 @@ class PortalOrganisationConfigServiceTest extends TestCase {
 
 		$this->assertSame('Gemeente X', $config['organisationName']);
 		$this->assertSame('gemeente-x', $config['organisationSlug']);
+		// woo-search-names-the-organisation: the id a public search names it by.
+		$this->assertSame('org-uuid-1', $config['organisationId']);
 		$this->assertSame('utrecht', $config['theme']);
 		$this->assertSame('/apps/portaliq/img/gemeente-x.svg', $config['logo']);
 		$this->assertSame(['https://gemeente-x.example'], $config['allowedEmbedOrigins']);
@@ -189,6 +191,29 @@ class PortalOrganisationConfigServiceTest extends TestCase {
 		$this->assertSame('eherkenning', $full['identityType']);
 
 	}//end testConfiguredProviderSurfacesInOidcProvidersAndResolvesFully()
+
+	/**
+	 * The claim an organisation names for the company's KVK number reaches
+	 * the resolved broker config beside the per-person identity claim; a
+	 * broker without one names none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t0
+	 */
+	public function testTheConfiguredKvkClaimReachesTheResolvedConfig(): void {
+		$broker = ['issuer' => 'https://broker.example/idp', 'clientId' => 'rp-client-1'];
+		$secret = 's3cr3t-value-0000000000';
+
+		$mapped = ['oidc' => ['eherkenning' => $broker + ['claimMap' => ['identityRef' => 'sub', 'kvk' => 'urn:etoegang:core:LegalSubjectID']]]];
+		$full   = $this->oidcService(overridesJson: json_encode($mapped), secret: $secret)->resolveOidcConfig('gemeente-x', 'eherkenning');
+		$this->assertSame(expected: 'urn:etoegang:core:LegalSubjectID', actual: $full['kvkClaim']);
+		$this->assertSame(expected: 'sub', actual: $full['identityRefClaim']);
+
+		$unmapped = json_encode(['oidc' => ['eherkenning' => $broker]]);
+		$plain    = $this->oidcService(overridesJson: $unmapped, secret: $secret)->resolveOidcConfig('gemeente-x', 'eherkenning');
+		$this->assertSame(expected: '', actual: $plain['kvkClaim']);
+	}//end testTheConfiguredKvkClaimReachesTheResolvedConfig()
 
 	/**
 	 * REQ-SIS-005: silent sign-in is on only when the override names a

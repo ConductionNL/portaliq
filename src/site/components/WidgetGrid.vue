@@ -27,28 +27,41 @@
 				v-if="run.band && componentFor(run.widget.widgetKey)"
 				:data-testid="`widget-${run.widget.id || run.widget.widgetKey}`"
 				:data-widget-key="run.widget.widgetKey"
-				v-bind="propsFor(run.widget)"
+				v-bind="widgetProps(run.widget)"
+				@subject="$emit('subject', $event)"
 				@navigate="$emit('navigate', $event)"
-				@search="$emit('search', $event)" />
+				@search="forwardSearch" />
 
 			<!-- A RUN of ordinary widgets: one grid, inside one container. The
 			     container is here rather than around the whole component so a
 			     band between two runs still reaches the viewport edge. -->
-			<div v-else-if="!run.band" class="container">
-				<div class="pq-grid">
+			<!-- A run on rows the page paints as a band (`bands`) carries the
+			     band's tone; its ground reaches the viewport edge from CSS. -->
+			<div
+				v-else-if="!run.band"
+				class="container"
+				:class="run.tone ? ['pq-row-band', `pq-row-band--${run.tone}`] : null"
+				:data-row-band="run.tone || null">
+				<div class="pq-grid" :style="gridStyle(run)">
 					<div
-						v-for="widget in run.widgets"
+						v-for="(piece, pieceIndex) in piecesOf(run)"
+						:key="`piece-${pieceIndex}`"
+						class="pq-grid__stack"
+						:class="{ 'pq-grid__stack--one': piece.widgets.length === 1 }"
+						:style="{ gridColumn: piece.gridColumn, gridRow: piece.gridRow }">
+					<div
+						v-for="widget in piece.widgets"
 						:key="widget.id || `${widget.gridX}-${widget.gridY}`"
 						class="pq-grid__cell"
 						:data-testid="`widget-${widget.id || widget.widgetKey}`"
-						:data-widget-key="widget.widgetKey"
-						:style="cellStyle(widget, run.rowOffset)">
+						:data-widget-key="widget.widgetKey">
 						<component
 							:is="componentFor(widget.widgetKey)"
 							v-if="componentFor(widget.widgetKey)"
-							v-bind="propsFor(widget)"
+							v-bind="widgetProps(widget)"
+							@subject="$emit('subject', $event)"
 							@navigate="$emit('navigate', $event)"
-							@search="$emit('search', $event)" />
+							@search="forwardSearch" />
 
 						<!-- Anything not public, or not known, degrades to an inert
 						     placeholder. It does NOT throw: a public page with one bad
@@ -61,6 +74,7 @@
 							{{ placeholderText(widget.widgetKey) }}
 						</p>
 					</div>
+					</div>
 				</div>
 			</div>
 		</template>
@@ -72,9 +86,25 @@ import { siteBlockIsBand, siteBlockRegistry } from '@conduction/nextcloud-vue/pu
 import { defineAsyncComponent } from 'vue'
 import HeroBlock from './HeroBlock.vue'
 import MarkdownBlock from './MarkdownBlock.vue'
-import { withoutStyling } from '../lib/blockProps.js'
-import { cellStyle, ownBand, runsFor } from '../lib/gridPlacement.js'
-import { loaders as siteWidgetLoaders } from '../widgets/loaders.js'
+import { assistantAvailable } from '../lib/assistantAvailable.js'
+import {
+	heroInnerBlocks,
+	heroWithPortalImage,
+	languageNavProps,
+	withoutStyling,
+} from '../lib/blockProps.js'
+import {
+	asideStacks,
+	cellStyle,
+	isAsideRun,
+	liftHalvesRows,
+	ownBand,
+	runsFor,
+} from '../lib/gridPlacement.js'
+import {
+	SIGNED_IN_WIDGETS,
+	loaders as siteWidgetLoaders,
+} from '../widgets/loaders.js'
 
 /**
  * LOADED ON DEMAND, and that is a budget decision rather than a style one.
@@ -110,6 +140,260 @@ const FederatedSearchBlock = defineAsyncComponent(
  * the visitor who reads any other page paid for both, and the public
  * first-load budget (S18, 400 KiB) is what noticed.
  */
+/**
+ * The blocks whose props are the authored ones plus this portal's slug.
+ *
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md
+ */
+const PORTAL_ONLY_WIDGETS = new Set(['nlStartTiles', 'nlProductFinder', 'assistant'])
+
+/**
+ * The authored props with this portal named after them, so a placement
+ * cannot point a block at another portal.
+ *
+ * @param {object} vm The grid.
+ * @param {object} props The authored props.
+ * @return {object} The props with `portal`.
+ */
+function withPortal(vm, props) {
+	return { ...props, portal: vm.portal }
+}
+
+/**
+ * The portal's ways in as a block lists them.
+ *
+ * @param {Array<object>} routes The grid's sign-in routes.
+ * @return {Array<{id: string, label: string, href: string}>} The ways in.
+ */
+function waysIn(routes) {
+	return routes.map((r) => ({
+		id: r.key || r.mode,
+		label: r.label,
+		href: r.href,
+		// The kind, where the id does not say it (a demo way's id names its resident).
+		...(r.key && r.mode && r.key !== r.mode ? { mode: r.mode } : {}),
+		// What a card that lists the ways itself draws (board
+		// zuidwaard/PtStart): the e-mail link's form, a demo card's lines.
+		...(r.form ? { form: r.form, authBase: r.authBase, portal: r.portal } : {}),
+		...(r.demo ? { demo: true } : {}),
+		...(r.card && r.card.title ? { title: r.card.title } : {}),
+		...(r.card && r.card.text ? { text: r.card.text } : {}),
+	}))
+}
+
+/**
+ * The authored props with the session and the portal's ways in after them.
+ *
+ * @param {object} vm The grid.
+ * @param {object} props The authored props.
+ * @return {object} The props with `signedIn` and `ways`.
+ */
+function withSignIn(vm, props) {
+	return {
+		...props,
+		signedIn: vm.signedIn === true,
+		ways: waysIn(vm.signInRoutes),
+	}
+}
+
+/**
+ * The news widgets read this portal's public news, and the article takes its
+ * item from the route (site-school-blocks), after the authored props.
+ *
+ * @param {object} vm The grid.
+ * @param {object} props The authored props.
+ * @return {object} The props.
+ */
+function newsProps(vm, props) {
+	return { ...props, portal: vm.portal, routeParam: vm.routeParam }
+}
+
+/**
+ * The organisation filter reads the portal's organisation by name, not by
+ * id (woo-search-names-the-organisation).
+ *
+ * @param {object|null} organisation The portal's organisation.
+ * @return {object} The facet names.
+ */
+function organisationFacetNames(organisation) {
+	if (!organisation?.id) {
+		return {}
+	}
+	return { organization: { [organisation.id]: organisation.name } }
+}
+
+/**
+ * What the host adds to a block's authored props, per widget key. Each entry
+ * gets the grid and the authored props (without styling) and answers the
+ * props the block mounts with. A key not listed here gets its authored props,
+ * or `portal` too when it is in PORTAL_ONLY_WIDGETS.
+ *
+ * The rule throughout: what is data the host fetched, or a property of the
+ * route or the site, comes from the host; the author supplies the wording.
+ * Where the host value must not be overridable from page configuration it
+ * comes AFTER the authored props.
+ *
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
+ */
+const HOST_PROPS = {
+	markdown: (vm, props) => ({ source: props.markdown || '' }),
+
+	// The menu block: the host supplies the groups and the route on screen,
+	// after the authored props, so a placement can rename the landmark but
+	// cannot change where the links lead (site-navigation-block).
+	siteNavigation: (vm, props) => {
+		const navigation = vm.navigation || {}
+		return {
+			label: navigation.label,
+			toggleLabel: navigation.toggleLabel,
+			...props,
+			groups: navigation.groups || [],
+			currentRoute: navigation.currentRoute || '/',
+		}
+	},
+
+	// THE GLOSSARY'S ROWS ARE DATA, NOT PAGE CONFIGURATION. The terms live in
+	// the portal's own store and this app already fetched them over the
+	// public contract, so the host supplies the rows and the author the
+	// wording; a block that fetched for itself could not render at a public
+	// origin. Authored props win, so a page can override any label.
+	glossary: (vm, props) => ({ terms: vm.glossary, ...props }),
+
+	// SAME RULE, SECOND SUBJECT: the contributed surfaces are data the host
+	// fetched over the public contract (ADR-046).
+	contributions: (vm, props) => ({ contributions: vm.contributions, ...props }),
+
+	// SAME RULE, THIRD SUBJECT. Which publication the detail block shows is a
+	// property of the ROUTE, so `subjectId` comes after the authored props: a
+	// placement cannot pin the page to one publication. Inline rather than
+	// `withSignedIn()` from residentActions.js, which would pull that module
+	// into the visitor's first-load entry (webpack.site.js budget). The two
+	// opt-in publication features come from the site record, after the
+	// authored props (publication-error-reports-and-withheld-notices).
+	publicationDetail: (vm, props) => ({
+		...props,
+		subjectId: vm.routeParam,
+		signedIn: vm.signedIn === true,
+		publications: vm.publications,
+		portal: vm.portal,
+		organisationNames: organisationFacetNames(vm.organisation).organization || {},
+	}),
+
+	// The subject page takes its subject from the route, after the authored
+	// props (home-and-theme-landing-pages REQ-HTL-002).
+	nlSubjectLanding: (vm, props) => ({ ...props, routeParam: vm.routeParam }),
+
+	// The search block learns the signed-in state the same way
+	// (woo-journey-entry-points D1).
+	federatedSearch: (vm, props) => ({
+		...props,
+		signedIn: vm.signedIn === true,
+		searchInsideDocuments: vm.searchInsideDocuments !== false,
+		facetNames: organisationFacetNames(vm.organisation),
+	}),
+
+	// SAME RULE, FOURTH SUBJECT. Which portal a form's UTM capture is scoped
+	// to is a property of the SITE (see
+	// LandingPageProvisioningService::buildBody()).
+	form: (vm, props) => ({
+		...props,
+		portal: vm.portal,
+		portalHelp: vm.portalHelp,
+	}),
+
+	// SAME RULE, FIFTH SUBJECT. The intake blocks ask this portal's
+	// endpoints; the form block also takes the catalogue link's segment from
+	// the route. Both after the authored props.
+	intakeForm: (vm, props) => ({
+		...props,
+		portal: vm.portal,
+		routeParam: vm.routeParam,
+		portalHelp: vm.portalHelp,
+	}),
+	intakeCatalogue: withPortal,
+	intakeStatus: withPortal,
+
+	// SAME RULE, SIXTH SUBJECT. The languages on offer are the PORTAL's; see
+	// languageNavProps().
+	nlLanguageNav: (vm, props) => languageNavProps(props, vm.languages),
+
+	// site-school-blocks: the news list reads this portal's news; the article
+	// and the public detail also ask a visitor who is not signed in to sign
+	// in first, and send them back.
+	nlNewsList: newsProps,
+	nlNewsArticle: (vm, props) => withSignIn(vm, newsProps(vm, props)),
+	nlPublicDetail: (vm, props) => ({
+		...withSignIn(vm, newsProps(vm, props)),
+		audience: vm.audience || '',
+	}),
+
+	// portal-public-catalogue: the catalogue and a dated list that fills
+	// itself from it read THIS portal's catalogue.
+	nlCatalogue: withPortal,
+	nlEventList: withPortal,
+	nlPublicTable: withPortal,
+	// a-visitor-follows-a-job-by-reference-and-postcode: the answer asks THIS portal.
+	nlLookupAnswer: withPortal,
+
+	// site-shared-page-blocks: the nested grid gets the page's own props.
+	sharedBlock: (vm, props) => ({
+		...props,
+		host: { ...vm.$props, widgets: undefined },
+	}),
+
+	// public-faq-and-product-finder: the FAQ reads this portal's entries for
+	// the page on screen.
+	nlFaqList: (vm, props) => ({
+		...props,
+		portal: vm.portal,
+		currentRoute: (vm.navigation || {}).currentRoute || '',
+	}),
+
+	// The hero hands the portal on to the list beside it
+	// (hero-on-the-school-boards); a hero without its own image shows the
+	// portal's (portal-identity-from-the-admin REQ-PIA-002).
+	// The blocks it stacks under its lead (board rijkshuisstijl/PtStart) and
+	// the block beside it get what the host gives the same block on the page:
+	// the sign-in its ways in.
+	hero: (vm, props) => ({
+		...heroWithPortalImage(props, vm.heroImage),
+		...(Array.isArray(props.blocks)
+			? {
+					blocks: heroInnerBlocks(props.blocks).map((block) => ({
+						widgetKey: block.widgetKey,
+						props: Object.hasOwn(HOST_PROPS, block.widgetKey)
+							? HOST_PROPS[block.widgetKey](vm, withoutStyling(block.props))
+							: withoutStyling(block.props),
+					})),
+				}
+			: {}),
+		// The block beside the text gets the same: a sign-in card there
+		// (board frankendesk/PtStart) lists the portal's ways in.
+		...(props.aside && Object.hasOwn(HOST_PROPS, props.aside.widgetKey)
+			? {
+					aside: {
+						widgetKey: props.aside.widgetKey,
+						props: HOST_PROPS[props.aside.widgetKey](
+							vm,
+							withoutStyling(props.aside.props || {}),
+						),
+					},
+				}
+			: {}),
+		portal: vm.portal,
+	}),
+
+	// The host names the portal, the session and the ways in; the author
+	// names the action and the wording (contactForm).
+	contactForm: (vm, props) => withSignIn(vm, withPortal(vm, props)),
+
+	// The report blocks file and read on THIS portal's report routes.
+	report: withPortal,
+	reportThread: withPortal,
+
+	nlSignIn: withSignIn,
+}
+
 const FormBlock = defineAsyncComponent(() => import('./FormBlock.vue'))
 
 /**
@@ -127,7 +411,16 @@ const ContributionsBlock = defineAsyncComponent(
 const IntakeCatalogueBlock = defineAsyncComponent(
 	() => import('./IntakeCatalogueBlock.vue'),
 )
+const ContactForm = defineAsyncComponent(() => import('./ContactForm.vue'))
 const IntakeFormBlock = defineAsyncComponent(() => import('./IntakeFormBlock.vue'))
+const ReportBlock = defineAsyncComponent(() => import('./ReportBlock.vue'))
+const ReportThreadBlock = defineAsyncComponent(
+	() => import('./ReportThreadBlock.vue'),
+)
+const PublicRecordsBlock = defineAsyncComponent(
+	() => import('./PublicRecordsBlock.vue'),
+)
+const AssistantBlock = defineAsyncComponent(() => import('./AssistantBlock.vue'))
 const IntakeStatusBlock = defineAsyncComponent(
 	() => import('./IntakeStatusBlock.vue'),
 )
@@ -181,6 +474,11 @@ const SiteNavigationBlock = defineAsyncComponent(
 )
 
 /**
+ * On demand too (site-shared-page-blocks): the nested grid of a shared block.
+ */
+const SharedBlock = defineAsyncComponent(() => import('./SharedBlock.vue'))
+
+/**
  * THE NL DESIGN SYSTEM WIDGETS, one chunk each
  * (site-nlds-widget-palette REQ-SNW-011).
  *
@@ -205,6 +503,9 @@ const PUBLIC_WIDGETS = {
 	// derives from the public menus and the signed-in navigation and hands
 	// over as `navigation`; the block fetches nothing.
 	siteNavigation: SiteNavigationBlock,
+	// site-shared-page-blocks: the content API puts the block's widgets in the
+	// placement; the block draws them as a nested grid. Lazy, like the menu.
+	sharedBlock: SharedBlock,
 	contributions: ContributionsBlock,
 	// `federatedSearch` stays owned here rather than coming from the shared
 	// registry, because what it is allowed to query is this app's decision.
@@ -228,6 +529,18 @@ const PUBLIC_WIDGETS = {
 	// and validate before anything is recorded; nothing here decides access.
 	intakeCatalogue: IntakeCatalogueBlock,
 	intakeForm: IntakeFormBlock,
+	// A resident's question without a case (contact-page-question-form-and-not-found).
+	contactForm: ContactForm,
+	// search-assistant-from-public-content: only while the portal offers it, see
+	// publicWidgetFor() and assistantAvailable().
+	assistant: AssistantBlock,
+	// site-member-voting-record-and-confidential-papers: a contributed public record list.
+	publicRecords: PublicRecordsBlock,
+	// intake-report-pages: a report without an account and its follow-up with
+	// the receipt code. They call this app's own anonymous report routes and
+	// send no traffic event.
+	report: ReportBlock,
+	reportThread: ReportThreadBlock,
 	intakeStatus: IntakeStatusBlock,
 	...nldsWidgets,
 	...siteBlockRegistry,
@@ -253,7 +566,9 @@ const PUBLIC_WIDGETS = {
  * @return {Array<string>} The widget keys that render at a public origin.
  */
 export function publicWidgetKeys() {
-	return Object.keys(PUBLIC_WIDGETS)
+	return Object.keys(PUBLIC_WIDGETS).filter(
+		(key) => key !== 'assistant' || assistantAvailable(),
+	)
 }
 
 /**
@@ -263,6 +578,10 @@ export function publicWidgetKeys() {
  * @return {object|null} The component, or null when the key is not public.
  */
 export function publicWidgetFor(key) {
+	if (key === 'assistant' && !assistantAvailable()) {
+		return null
+	}
+
 	return Object.hasOwn(PUBLIC_WIDGETS, key) ? PUBLIC_WIDGETS[key] : null
 }
 
@@ -276,6 +595,33 @@ export default {
 	},
 
 	props: {
+		/**
+		 * The portal's hero image, resolved to its public address by the
+		 * content API: a hero block without its own image shows it.
+		 */
+		heroImage: {
+			type: String,
+			default: '',
+		},
+
+		/**
+		 * The page's aside column (`asideOf(page.body)`): a run of a main
+		 * column beside an aside then gives the aside this fixed width.
+		 */
+		aside: {
+			type: Object,
+			default: null,
+		},
+
+		/**
+		 * The page's row bands (`rowBandsOf(page.body)`): rows painted edge
+		 * to edge on a tone of the theme.
+		 */
+		rowBands: {
+			type: Array,
+			default: () => [],
+		},
+
 		/** Widget placements in the canonical manifest-v2 widgetEntry shape. */
 		widgets: {
 			type: Array,
@@ -335,6 +681,46 @@ export default {
 			default: false,
 		},
 
+		/** The session's audience, '' without a session; handed after the authored props. */
+		audience: {
+			type: String,
+			default: '',
+		},
+
+		/**
+		 * The site record's `publications`, `{errorReports, withheldNotices}`
+		 * (publication-error-reports-and-withheld-notices).
+		 */
+		publications: {
+			type: Object,
+			default: null,
+		},
+
+		/** The portal's help details, offered as "Hulp nodig?" on a form. */
+		portalHelp: {
+			type: Object,
+			default: null,
+		},
+
+		/**
+		 * Whether the portal lets a search read inside public documents. Handed
+		 * to the search block AFTER its authored props, so a page cannot
+		 * switch it back on (portal-federated-search REQ-PFS-CONTENT-001).
+		 */
+		searchInsideDocuments: {
+			type: Boolean,
+			default: true,
+		},
+
+		/**
+		 * The portal's organisation, `{id, name}`, from the site record.
+		 * Handed to the search block AFTER its authored props.
+		 */
+		organisation: {
+			type: Object,
+			default: null,
+		},
+
 		/**
 		 * The menu block's data: `{groups, currentRoute, label, toggleLabel}`,
 		 * derived by the host from the menus and the signed-in navigation
@@ -342,6 +728,18 @@ export default {
 		 * reason the glossary rows are.
 		 */
 		navigation: {
+			type: Object,
+			default: () => ({}),
+		},
+
+		/**
+		 * The language switch's data: `{locales, current}`, where `locales`
+		 * are the portal's own, as `{locale, label, href}` entries
+		 * (src/site/lib/languageNav.js). Supplied by the host for the same
+		 * reason the glossary rows are: a placement must not offer a
+		 * language the portal does not have.
+		 */
+		languages: {
 			type: Object,
 			default: () => ({}),
 		},
@@ -357,13 +755,25 @@ export default {
 			type: Array,
 			default: () => [],
 		},
+
+		/**
+		 * The signed-in shell's data for the Mijn omgeving widgets: `{api,
+		 * contributions, nav, t, locale}`, null when signed out. Handed to
+		 * those widgets AFTER their authored props, so a placement can name an
+		 * app and a collection but never bring data, an endpoint or a subject
+		 * of its own (site-nlds-widget-palette REQ-SNW-012).
+		 */
+		mijn: {
+			type: Object,
+			default: null,
+		},
 	},
 
 	// `search` comes from the shared hero block, which renders a search box and
 	// emits the term. Without this forward the box is INERT — it submits, the
 	// event reaches this component, and nothing above ever hears it. Which route
 	// a search goes to is the host's decision, not a block's.
-	emits: ['navigate', 'search'],
+	emits: ['navigate', 'search', 'subject'],
 
 	computed: {
 		/**
@@ -383,14 +793,35 @@ export default {
 		 *
 		 * @return {Array} Alternating `{band: true, widget}` / `{band: false, widgets, rowOffset}` entries.
 		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-melding-may-be-an-amber-notice-and-two-meldingen-may-stand-as-halves
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-paint-rows-on-a-band-of-the-theme-req-rob-001
 		 */
 		runs() {
-			return runsFor(this.widgets, (key, widget) => this.isBand(key, widget))
+			const runs = runsFor(this.widgets, (key, widget) => this.isBand(key, widget), this.rowBands)
+			// Beside an aside, a row of two halves stands across the page.
+			return this.aside === null ? runs : liftHalvesRows(runs)
 		},
 	},
 
 	methods: {
+		/**
+		 * Hand a widget's search to the host, only when it is the typed
+		 * words. A widget that does not declare `search` among its emits gets
+		 * this listener on its root element, where the browser's own `search`
+		 * event of an `<input type="search">` (fired on Enter) reached it and
+		 * the site searched for "[object Event]".
+		 *
+		 * @param {*} query The words, or a browser event.
+		 * @return {void}
+		 * @spec openspec/specs/site-search/spec.md#requirement-enter-in-a-search-field-must-search-for-the-typed-words
+		 */
+		forwardSearch(query) {
+			if (typeof query === 'string') {
+				this.$emit('search', query)
+			}
+		},
+
 		/**
 		 * Whether a block is a full-bleed band that owns its own container.
 		 *
@@ -405,7 +836,7 @@ export default {
 		 * @return {boolean} True when it must not be wrapped in a grid cell.
 		 *
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-body-must-be-either-a-widget-grid-or-markdown
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-link-columns-draw-a-heading-over-columns-of-links-on-a-band
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-link-columns-draw-a-heading-over-columns-of-links-on-a-band
 		 */
 		isBand(key, widget) {
 			return siteBlockIsBand(key) || ownBand(key, widget)
@@ -424,6 +855,41 @@ export default {
 		},
 
 		/**
+		 * The props handed to a mounted widget: a Mijn omgeving widget's own
+		 * (site-nlds-widget-palette T9), every other widget's from `propsFor()`.
+		 *
+		 * @param {object} widget The placement.
+		 * @return {object} The component props.
+		 *
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+		 */
+		widgetProps(widget) {
+			return SIGNED_IN_WIDGETS.includes(widget.widgetKey)
+				? this.signedInProps(withoutStyling(widget.props))
+				: this.propsFor(widget)
+		},
+
+		/**
+		 * The props of a Mijn omgeving widget: the authored ones, then the
+		 * shell's signed-in data, the ways in, the page language and the
+		 * route's record id, so none of those can be authored.
+		 *
+		 * @param {object} props The authored props.
+		 * @return {object} The component props.
+		 *
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+		 */
+		signedInProps(props) {
+			return {
+				...props,
+				mijn: this.signedIn === true ? this.mijn : null,
+				signInRoutes: this.signInRoutes,
+				locale: this.languages?.current || 'nl',
+				routeParam: this.routeParam,
+			}
+		},
+
+		/**
 		 * The props handed to a mounted widget.
 		 *
 		 * Only the placement's declared `props` are passed through, never the
@@ -434,135 +900,55 @@ export default {
 		 * @param {object} widget The placement.
 		 * @return {object} The component props.
 		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-the-sign-in-card-offers-the-portals-own-ways-in
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-language-switch-offers-the-portals-locales-and-the-choice-reaches-the-content
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-sign-in-card-offers-the-portals-own-ways-in
+		 * @spec openspec/specs/portal-federated-search/spec.md
 		 */
 		propsFor(widget) {
 			// `style` and `class` never reach a block (REQ-PTB-007).
 			const props = withoutStyling(widget.props)
+			const key = widget.widgetKey
 
-			if (widget.widgetKey === 'markdown') {
-				return { source: props.markdown || '' }
+			if (Object.hasOwn(HOST_PROPS, key)) {
+				return HOST_PROPS[key](this.hostContext(), props)
 			}
 
-			// The menu block: the host supplies the groups and the route on
-			// screen, after the authored props, so a placement can rename the
-			// landmark but cannot change where the links lead
-			// (site-navigation-block).
-			if (widget.widgetKey === 'siteNavigation') {
-				const navigation = this.navigation || {}
-				return {
-					label: navigation.label,
-					toggleLabel: navigation.toggleLabel,
-					...props,
-					groups: navigation.groups || [],
-					currentRoute: navigation.currentRoute || '/',
-				}
-			}
-
-			// THE GLOSSARY'S ROWS ARE DATA, NOT PAGE CONFIGURATION.
-			//
-			// Every other block is fully described by what its author typed.
-			// This one is not: the terms live in the portal's own store and
-			// this app already fetched them over the public contract. So the
-			// host supplies the rows and the author supplies the wording — a
-			// block that fetched for itself could not render at a public
-			// origin, which is the entire premise of that entry point.
-			//
-			// Authored props win, so a page can override any label; `terms`
-			// comes first so a page that names none still gets them.
-			if (widget.widgetKey === 'glossary') {
-				return { terms: this.glossary, ...props }
-			}
-
-			// SAME RULE, SECOND SUBJECT. The contributed surfaces are data the
-			// host fetched over the public contract (ADR-046), not page
-			// configuration, so the host supplies the rows and the author
-			// supplies the wording.
-			if (widget.widgetKey === 'contributions') {
-				return { contributions: this.contributions, ...props }
-			}
-
-			// SAME RULE, THIRD SUBJECT. Which publication the detail block
-			// shows is a property of the ROUTE, not of the placement, so the
-			// host supplies it and the author supplies the rest.
-			//
-			// The authored props come FIRST here, unlike above: `subjectId`
-			// must not be overridable from page configuration, or a placement
-			// could pin the page to one publication regardless of its URL.
-			if (widget.widgetKey === 'publicationDetail') {
-				// Inline rather than `withSignedIn()` from residentActions.js:
-				// importing that module here would pull all of it into the
-				// visitor's first-load entry (webpack.site.js budget).
-				return {
-					...props,
-					subjectId: this.routeParam,
-					signedIn: this.signedIn === true,
-				}
-			}
-
-			// The search block learns the signed-in state the same way
-			// (woo-journey-entry-points D1).
-			if (widget.widgetKey === 'federatedSearch') {
-				return { ...props, signedIn: this.signedIn === true }
-			}
-
-			// SAME RULE, FOURTH SUBJECT. Which portal a form's UTM capture is
-			// scoped to is a property of the SITE, not of the placement, so
-			// the host supplies it and the author supplies the rest
-			// (fields/submitLabel/consentText, embedded at creation time —
-			// see LandingPageProvisioningService::buildBody()).
-			if (widget.widgetKey === 'form') {
-				return { ...props, portal: this.portal }
-			}
-
-			// SAME RULE, FIFTH SUBJECT. The intake blocks ask this portal's
-			// endpoints, so the host names the portal; the form block also
-			// takes the catalogue link's segment from the route. Both come
-			// after the authored props so a placement cannot point elsewhere.
-			if (widget.widgetKey === 'intakeForm') {
-				return { ...props, portal: this.portal, routeParam: this.routeParam }
-			}
-
-			if (
-				widget.widgetKey === 'intakeCatalogue'
-				|| widget.widgetKey === 'intakeStatus'
-			) {
-				return { ...props, portal: this.portal }
-			}
-
-			// site-school-blocks: the news widgets read this portal's public
-			// news, and the article takes its item from the route; the sign-in
-			// card gets the portal's own ways in. All after the authored props.
-			if (
-				widget.widgetKey === 'nlNewsList'
-				|| widget.widgetKey === 'nlNewsArticle'
-			) {
-				return { ...props, portal: this.portal, routeParam: this.routeParam }
-			}
-
-			// portal-public-catalogue: the catalogue and a dated list that
-			// fills itself from it read THIS portal's catalogue.
-			if (
-				widget.widgetKey === 'nlCatalogue'
-				|| widget.widgetKey === 'nlEventList'
-			) {
-				return { ...props, portal: this.portal }
-			}
-
-			if (widget.widgetKey === 'nlSignIn') {
-				return {
-					...props,
-					signedIn: this.signedIn === true,
-					ways: this.signInRoutes.map((r) => ({
-						id: r.mode,
-						label: r.label,
-						href: r.href,
-					})),
-				}
+			// The start tiles (site-nlds-widget-palette T10), the product
+			// finder and the assistant read THIS portal and nothing else.
+			if (PORTAL_ONLY_WIDGETS.has(key)) {
+				return withPortal(this, props)
 			}
 
 			return props
+		},
+
+		/**
+		 * What the grid knows that a block may be handed: the HOST_PROPS
+		 * builders read only this.
+		 *
+		 * @return {object} The grid's host values.
+		 *
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
+		 */
+		hostContext() {
+			return {
+				portal: this.portal,
+				signedIn: this.signedIn,
+				audience: this.audience,
+				signInRoutes: this.signInRoutes,
+				routeParam: this.routeParam,
+				navigation: this.navigation,
+				glossary: this.glossary,
+				contributions: this.contributions,
+				publications: this.publications,
+				portalHelp: this.portalHelp,
+				searchInsideDocuments: this.searchInsideDocuments,
+				organisation: this.organisation,
+				languages: this.languages,
+				heroImage: this.heroImage,
+				$props: this.$props,
+			}
 		},
 
 		/**
@@ -578,29 +964,90 @@ export default {
 		},
 
 		/**
-		 * Place one widget on the 12-column grid, re-based onto its run.
+		 * Whether this run draws as main column and fixed aside.
 		 *
-		 * @param {object} widget    The placement.
-		 * @param {number} rowOffset The run's first authored row.
-		 * @return {object} The style bindings.
-		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
+		 * @param {object} run A run of ordinary widgets.
+		 * @return {boolean}
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-give-its-aside-a-fixed-width
 		 */
-		cellStyle(widget, rowOffset) {
-			return cellStyle(widget, rowOffset)
+		asideRun(run) {
+			return this.aside !== null && isAsideRun(run.widgets)
+		},
+
+		/**
+		 * The run's grid columns: twelve, or the main column and the aside.
+		 *
+		 * @param {object} run A run of ordinary widgets.
+		 * @return {object|null} The style bindings.
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-give-its-aside-a-fixed-width
+		 */
+		gridStyle(run) {
+			if (!this.asideRun(run)) {
+				return null
+			}
+			return {
+				gridTemplateColumns: `minmax(0, 1fr) ${this.aside.width}px`,
+				columnGap: `${this.aside.gap}px`,
+			}
+		},
+
+		/**
+		 * The run's grid items: each widget in its own cell, or, beside an
+		 * aside, each column between two full-width rows as one stack.
+		 *
+		 * @param {object} run A run of ordinary widgets.
+		 * @return {Array<{gridColumn: string, gridRow: string, widgets: Array}>} The pieces.
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-give-its-aside-a-fixed-width
+		 */
+		piecesOf(run) {
+			if (this.asideRun(run)) {
+				return asideStacks(run.widgets)
+			}
+			return run.widgets.map((widget) => ({
+				...cellStyle(widget, run.rowOffset),
+				widgets: [widget],
+			}))
 		},
 	},
 }
 </script>
 
 <style scoped>
+/* Rows on a band (rows-on-a-band): the run keeps its container, and its
+   ground is drawn out to the viewport edge by a spread shadow clipped to the
+   run's own height. */
+.pq-row-band {
+	/* A set may name the band's room above and under its rows (board kvk/PtStart: 48 and 56). */
+	padding-block: var(--nldesign-website-band-padding-block-start, 40px)
+		var(--nldesign-website-band-padding-block-end, 40px);
+}
+
+.pq-row-band--primary-light {
+	background: var(--nldesign-color-primary-light, #e8edf6);
+	box-shadow: 0 0 0 100vmax var(--nldesign-color-primary-light, #e8edf6);
+	clip-path: inset(0 -100vmax);
+}
+
 .pq-grid {
 	display: grid;
 	grid-template-columns: repeat(12, 1fr);
 	/* Matches the shared dashboard grid's row unit so a page authored against
 	   that geometry is the same height here. */
 	grid-auto-rows: minmax(20px, auto);
-	gap: 8px;
+	/* A set may name the gap between cells (board kvk/PtStart: 20 between two blocks). */
+	gap: var(--nldesign-website-grid-gap, 8px);
+}
+
+.pq-grid__stack {
+	display: flex;
+	flex-direction: column;
+	gap: var(--nldesign-website-stack-gap, 1rem);
+	min-width: 0;
+}
+
+/* One widget fills its grid area, so cards in a row stand equally tall. */
+.pq-grid__stack--one > .pq-grid__cell {
+	flex: 1 1 auto;
 }
 
 .pq-grid__cell {
@@ -617,7 +1064,8 @@ export default {
 	/* Below the manifest grid's narrow breakpoint every cell is full width;
 	   a 12-column layout on a phone is unreadable, and this is a public,
 	   mobile-visited surface. */
-	.pq-grid {
+	.pq-grid,
+	.pq-grid__stack {
 		display: block;
 	}
 

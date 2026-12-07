@@ -124,7 +124,7 @@ test('a token fallback is another token or a system colour, never a literal', ()
 		for (const match of withoutComments(styles(source)).matchAll(
 			/var\(\s*(--[a-z0-9-]+)\s*,([^)]*)\)/gi,
 		)) {
-			const fallback = match[2].trim()
+			const fallback = match[2].trim().replace(/^var\(\s+/, 'var(')
 			if (fallback === '') {
 				continue
 			}
@@ -228,6 +228,40 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// portal-public-catalogue: a composition too (search, facets, cards,
 		// pages); layout and theme tokens only.
 		'nlCatalogue',
+		// public-detail-page-for-a-provider-item: date cards and a facts grid.
+		'nlPublicDetail',
+		// public-faq-and-product-finder: the FAQ's group spacing and the
+		// finder's chips, layout and result panel; layout and tokens only.
+		'nlFaqList',
+		'nlProductFinder',
+		// home-and-theme-landing-pages: a card grid, a count grid and the
+		// subject page's picture; layout and tokens only.
+		'nlFeaturedSubjects',
+		'nlPortalCounts',
+		'nlSubjectLanding',
+		// site-callouts-steps-and-tables-follow-the-boards: a button and a
+		// warning mark inside the melding, and a plain white card, which
+		// Utrecht's alert does not draw. Layout and theme tokens only.
+		'nlAlert',
+		// site-location-map: chips, a sketch map with numbered markers and the
+		// numbered list beside it, which no Utrecht component draws. Layout and
+		// theme tokens only.
+		'nlLocationMap',
+		// a-visitor-follows-a-job-by-reference-and-postcode: the answer's facts
+		// grid, as nlPublicDetail's; layout only.
+		'nlLookupAnswer',
+		// board rijkshuisstijl/PtStart's contact block: the data list's rows
+		// side by side with a smaller note, which Utrecht's data list does not
+		// draw. Layout and theme tokens only.
+		'nlDescriptionList',
+		// portal-start-page-blocks (board kvk/PtStart): a note as a block on a
+		// ground with buttons under its text, which Utrecht's note does not
+		// draw; the plain note keeps the Utrecht CSS. Layout and theme tokens only.
+		'nlNote',
+		// portal-start-page-blocks 7 (board kvk/PtStart): a chevron before a
+		// link's text, which Utrecht's link does not draw; the plain link keeps
+		// the Utrecht CSS. Layout and currentcolor only.
+		'nlLink',
 	]
 
 	for (const { key, source } of components()) {

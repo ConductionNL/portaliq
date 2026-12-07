@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
  */
 
 declare(strict_types=1);
@@ -34,14 +34,14 @@ namespace OCA\Portaliq\Contribution;
 /**
  * Normalises the `tasks` and `inbox` blocks.
  *
- * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
  */
 class ListBlockNormaliser {
 	/**
 	 * The blocks that read one open record through a provider of the same
 	 * name on its collection.
 	 */
-	public const RECORD_BLOCKS = ['steps', 'documents', 'timeline'];
+	public const RECORD_BLOCKS = ['steps', 'documents', 'timeline', 'messages', 'appointments'];
 
 	/**
 	 * The most rows a list block may ask for.
@@ -65,7 +65,7 @@ class ListBlockNormaliser {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
 	 */
 	public function tasksBlock(array $block, array $collections): ?array {
 		$collection = $this->collection(id: ($block['collection'] ?? null), collections: $collections);
@@ -75,27 +75,66 @@ class ListBlockNormaliser {
 
 		$entry = ['type' => 'tasks', 'collection' => $collection['id']];
 
-		$due = ($block['dueField'] ?? null);
-		if (is_string($due) === true && $this->projects(collection: $collection, field: $due) === true) {
-			$entry['dueField'] = $due;
-		}
-
-		$titles = $this->projectedNames(value: ($block['titleFields'] ?? null), collection: $collection);
-		if ($titles !== []) {
-			$entry['titleFields'] = $titles;
-		}
-
-		// The record scope and lookups a collection block takes, plus
-		// excludeWhen over a declared lookup (REQ-SMO-025).
-		$scopes = new RecordScopeNormaliser();
-		$entry = $scopes->scope(declared: $block, entry: $entry);
-		$entry = $scopes->lookups(declared: $block, entry: $entry, collectionIds: $this->ids(collections: $collections));
-		$entry += $this->excludeWhen(declared: ($block['excludeWhen'] ?? null), lookups: ($entry['lookups'] ?? []));
+		[$entry, $collection] = $this->scopedEntry(block: $block, entry: $entry, collection: $collection, collections: $collections);
+		$entry = $this->withTaskFields(block: $block, entry: $entry, collection: $collection);
 
 		// The highlight card (site-school-blocks).
 		return $entry + $this->common(block: $block) + (new SchoolBlockKeys())->tasksKeys(block: $block, collection: $collection)
 			+ (new BoardKeys())->tasksKeys(block: $block);
 	}//end tasksBlock()
+
+	/**
+	 * The entry with the record scope, the lookups and `excludeWhen`, and the collection with the looked-up fields.
+	 *
+	 * @param array<string, mixed>             $block       The declared block.
+	 * @param array<string, mixed>             $entry       The entry so far.
+	 * @param array<string, mixed>             $collection  The block's collection.
+	 * @param array<int, array<string, mixed>> $collections The contribution's sanitised collections.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>}
+	 */
+	private function scopedEntry(array $block, array $entry, array $collection, array $collections): array {
+		// The record scope and lookups a collection block takes, plus
+		// excludeWhen over a declared lookup (REQ-SMO-025). First, so a
+		// looked-up value may name a task (lookup-by-row-field).
+		$scopes = new RecordScopeNormaliser();
+		$entry = $scopes->scope(declared: $block, entry: $entry);
+		$entry = $scopes->lookups(declared: $block, entry: $entry, collectionIds: $this->ids(collections: $collections));
+		$entry += $this->excludeWhen(declared: ($block['excludeWhen'] ?? null), lookups: ($entry['lookups'] ?? []));
+		$collection = ($scopes->withLookupFields(collection: $collection, entry: $entry) ?? $collection);
+
+		return [$entry, $collection];
+	}//end scopedEntry()
+
+	/**
+	 * The entry with the due field, the title fields, the title template and the `today` key the collection projects.
+	 *
+	 * @param array<string, mixed> $block      The declared block.
+	 * @param array<string, mixed> $entry      The entry so far.
+	 * @param array<string, mixed> $collection The block's collection, with its looked-up fields.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-task-may-hold-only-on-its-own-weekdays-until-it-is-done-for-the-day
+	 */
+	private function withTaskFields(array $block, array $entry, array $collection): array {
+		$due = ($block['dueField'] ?? null);
+		if (is_string($due) === true && (new CollectionProjection())->projects(collection: $collection, field: $due) === true) {
+			$entry['dueField'] = $due;
+		}
+
+		$titles = (new CollectionProjection())->projectedNames(value: ($block['titleFields'] ?? null), collection: $collection);
+		if ($titles !== []) {
+			$entry['titleFields'] = $titles;
+		}
+
+		$entry += (new TaskTitleTemplate())->keys(declared: ($block['titleTemplate'] ?? null), collection: $collection);
+		// A task only on its own weekdays, until it is done for the day
+		// (a-task-on-its-own-weekdays).
+		$entry += (new TaskTodayKeys())->keys(declared: ($block['today'] ?? null), collection: $collection);
+
+		return $entry;
+	}//end withTaskFields()
 
 	/**
 	 * A tasks block's `excludeWhen: {lookup, in}`, kept only when it names a
@@ -106,7 +145,7 @@ class ListBlockNormaliser {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-tasks-and-inbox-blocks-may-narrow-to-the-open-record-and-leave-rows-out-by-a-lookup-req-smo-025
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-tasks-and-inbox-blocks-may-narrow-to-the-open-record-and-leave-rows-out-by-a-lookup-req-smo-025
 	 */
 	private function excludeWhen(mixed $declared, array $lookups): array {
 		if (is_array($declared) === false || in_array(($declared['lookup'] ?? null), array_column($lookups, 'as'), true) === false) {
@@ -143,7 +182,7 @@ class ListBlockNormaliser {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
 	 */
 	public function inboxBlock(array $block, array $collections): ?array {
 		$entry = ['type' => 'inbox'];
@@ -176,7 +215,7 @@ class ListBlockNormaliser {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
 	 */
 	public function casesBlock(array $block, array $collections): ?array {
 		$collection = $this->collection(id: ($block['collection'] ?? null), collections: $collections);
@@ -194,6 +233,7 @@ class ListBlockNormaliser {
 		return $entry + $this->common(block: $block) + (new BoardKeys())->casesKeys(block: $block);
 	}//end casesBlock()
 
+
 	/**
 	 * A block that reads one open record through its collection's provider:
 	 * `steps`, `documents` or `timeline`, or null when the collection declares
@@ -206,7 +246,9 @@ class ListBlockNormaliser {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
+	 * @spec openspec/changes/archive/2026-11-29-steps-as-bars/specs/site-mijn-omgeving/spec.md#requirement-the-steps-may-draw-as-a-row-of-bars
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-documents-block-may-show-the-documents-of-every-record-it-can-read
 	 */
 	public function recordBlock(string $type, array $block, array $collections): ?array {
 		$collection = $this->collection(id: ($block['collection'] ?? null), collections: $collections);
@@ -219,34 +261,141 @@ class ListBlockNormaliser {
 
 		$entry = ['type' => $type, 'collection' => $collection['id']] + $this->common(block: $block);
 		if ($type === 'documents') {
-			// The upload button beside the heading (zuiddrecht-resident-pages-match-the-boards).
-			$entry += (new BoardKeys())->documentsKeys(block: $block);
+			$entry += $this->documentsKeys(block: $block, collection: $collection);
+		}
+
+		// The steps as a row of bars, as the school boards draw them (steps-as-bars).
+		if ($type === 'steps' && ($block['display'] ?? null) === 'bars') {
+			$entry['display'] = 'bars';
 		}
 
 		return $entry;
 	}//end recordBlock()
 
 	/**
+	 * A documents block's own keys: the board keys, and `eachRecord: true`
+	 * for one group per row of its collection, headed by the row's projected
+	 * `titleFields` and `subtitleFields`.
+	 *
+	 * @param array<string, mixed> $block      The declared block.
+	 * @param array<string, mixed> $collection The block's collection.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-documents-block-may-show-the-documents-of-every-record-it-can-read
+	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-1
+	 */
+	private function documentsKeys(array $block, array $collection): array {
+		// The upload button beside the heading (zuiddrecht-resident-pages-match-the-boards).
+		$out = (new BoardKeys())->documentsKeys(block: $block);
+		// The bundle button shows only when the collection declares the
+		// method that answers the bundle (documents-grouped-per-record).
+		if (is_string($collection['documents']['bundle'] ?? null) === false) {
+			unset($out['bulkDownload']);
+		}
+
+		if (($block['eachRecord'] ?? null) !== true) {
+			return $out;
+		}
+
+		$out['eachRecord'] = true;
+		foreach (['titleFields', 'subtitleFields'] as $key) {
+			$names = (new CollectionProjection())->projectedNames(value: ($block[$key] ?? null), collection: $collection);
+			if ($names !== []) {
+				$out[$key] = $names;
+			}
+		}
+
+		// One card with the papers of every row instead of a group per row,
+		// optionally of the rows whose field holds one of the listed values
+		// (the proofs of the paid invoices, board zuidwaard/PtInvoices).
+		if (($block['together'] ?? null) === true) {
+			$out['together'] = true;
+		}
+
+		$rowWhen = $this->documentsRowWhen(value: ($block['rowWhen'] ?? null), collection: $collection);
+		if ($rowWhen !== null) {
+			$out['rowWhen'] = $rowWhen;
+		}
+
+		return $out;
+	}//end documentsKeys()
+
+	/**
+	 * An each-record documents block's `rowWhen`: a projected field and a
+	 * non-empty list of scalar values; null for anything else, so a block
+	 * with a malformed one reads every row as before.
+	 *
+	 * @param mixed                $value      The declared `rowWhen`.
+	 * @param array<string, mixed> $collection The block's collection.
+	 *
+	 * @return array{field: string, in: array<int, string|int|float|bool>}|null
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-each-record-documents-block-may-gather-the-papers-of-some-records-in-one-card
+	 */
+	private function documentsRowWhen(mixed $value, array $collection): ?array {
+		if (is_array($value) === false || is_string($value['field'] ?? null) === false || is_array($value['in'] ?? null) === false) {
+			return null;
+		}
+
+		$field = (new CollectionProjection())->projectedNames(value: [$value['field']], collection: $collection);
+		$in    = array_values(array_filter($value['in'], static fn (mixed $one): bool => is_scalar($one) === true));
+		if ($field === [] || $in === []) {
+			return null;
+		}
+
+		return ['field' => $field[0], 'in' => $in];
+	}//end documentsRowWhen()
+
+	/**
 	 * The blocks without a `steps`, `documents` or `timeline` block that does
 	 * not read the page's own record collection: each belongs to one open
-	 * record.
+	 * record. A documents block with `eachRecord` reads every record itself,
+	 * and one beside a `detail` block of its collection reads the row that
+	 * detail shows (an invoice's papers under the invoice, board
+	 * zuidwaard/PtInvoices).
 	 *
 	 * @param array<int, array<string, mixed>> $blocks            The page's normalised blocks.
 	 * @param array<int, string>               $recordCollections The page's `record` and `records` collections.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-documents-block-may-show-the-documents-of-every-record-it-can-read
 	 */
 	public function recordPageOnly(array $blocks, array $recordCollections): array {
+		$detailed = $this->detailCollections(blocks: $blocks);
+
 		return array_values(
 			array_filter(
 				$blocks,
 				static fn (array $block): bool => in_array(($block['type'] ?? null), self::RECORD_BLOCKS, true) === false
 					|| in_array(($block['collection'] ?? null), $recordCollections, true) === true
+					|| ($block['eachRecord'] ?? null) === true
+					|| (($block['type'] ?? null) === 'documents' && in_array(($block['collection'] ?? null), $detailed, true) === true)
 			)
 		);
 	}//end recordPageOnly()
+
+	/**
+	 * The collections the page's `detail` blocks show a row of.
+	 *
+	 * @param array<int, array<string, mixed>> $blocks The page's normalised blocks.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-documents-block-may-follow-the-row-a-detail-block-shows
+	 */
+	private function detailCollections(array $blocks): array {
+		$collections = [];
+		foreach ($blocks as $block) {
+			if (($block['type'] ?? null) === 'detail' && is_string(($block['collection'] ?? null)) === true) {
+				$collections[] = $block['collection'];
+			}
+		}
+
+		return $collections;
+	}//end detailCollections()
 
 	/**
 	 * The keys every list block shares: `limit` and `label`.
@@ -295,42 +444,4 @@ class ListBlockNormaliser {
 
 		return null;
 	}//end collection()
-
-	/**
-	 * Whether the collection projects this field (any field, when it projects none).
-	 *
-	 * @param array<string, mixed> $collection The collection.
-	 * @param string               $field      The field.
-	 *
-	 * @return bool
-	 */
-	private function projects(array $collection, string $field): bool {
-		if ($field === '') {
-			return false;
-		}
-
-		$fields = ($collection['fields'] ?? null);
-		return is_array($fields) === false || in_array($field, $fields, true) === true;
-	}//end projects()
-
-	/**
-	 * The names of a declared list that the collection projects, in order.
-	 *
-	 * @param mixed                $value      The declared list.
-	 * @param array<string, mixed> $collection The collection.
-	 *
-	 * @return array<int, string>
-	 */
-	private function projectedNames(mixed $value, array $collection): array {
-		if (is_array($value) === false) {
-			return [];
-		}
-
-		return array_values(
-			array_filter(
-				$value,
-				fn ($name): bool => is_string($name) === true && $this->projects(collection: $collection, field: $name) === true
-			)
-		);
-	}//end projectedNames()
 }//end class

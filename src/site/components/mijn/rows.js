@@ -6,9 +6,13 @@
 // translator these components share. No Vue, so tests/mijn-components.spec.mjs
 // runs it as node.
 //
-// @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+// @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
 
+import { formatTag, textLanguage } from '../../../shared/readingLanguage.js'
 import strings from './strings.js'
+
+/** The languages this folder's words are written in. */
+const CARRIED = Object.keys(strings)
 
 /** From this many days out a deadline counts down in days. */
 export const COUNTDOWN_DAYS = 7
@@ -24,7 +28,7 @@ const DAY_MS = 24 * 60 * 60 * 1000
  * @param {((key: string) => string)|null} t The site's translator.
  * @param {string} [locale] The page language.
  * @return {(key: string, vars?: object) => string}
- * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
  */
 export function mijnTranslator(t, locale) {
 	const own = strings[pageLanguage(locale)] || strings.en
@@ -39,17 +43,14 @@ export function mijnTranslator(t, locale) {
 }
 
 /**
- * The page language: `en` or `nl`.
+ * The page language: one this folder carries (`nl`, `en`, `fr`, `de`),
+ * English for any other.
  *
  * @param {string} [locale] The locale handed in.
  * @return {string}
  */
 function pageLanguage(locale) {
-	return String(locale || 'nl')
-		.toLowerCase()
-		.startsWith('en')
-		? 'en'
-		: 'nl'
+	return textLanguage(locale, CARRIED)
 }
 
 /**
@@ -80,7 +81,7 @@ function dayInWords(day, today, locale) {
 		options.year = 'numeric'
 	}
 	return day.toLocaleDateString(
-		pageLanguage(locale) === 'en' ? 'en-GB' : 'nl-NL',
+		formatTag(pageLanguage(locale), CARRIED),
 		options,
 	)
 }
@@ -95,7 +96,7 @@ function dayInWords(day, today, locale) {
  * @param {(key: string, vars?: object) => string} tr The translator.
  * @param {string} [locale] The page language.
  * @return {{text: string, state: string, datetime: string}|null} The badge, or null without a deadline.
- * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
  */
 export function deadlineBadge(due, today, tr, locale = 'nl') {
 	const day = localDay(due)
@@ -108,27 +109,33 @@ export function deadlineBadge(due, today, tr, locale = 'nl') {
 		String(day.getMonth() + 1).padStart(2, '0'),
 		String(day.getDate()).padStart(2, '0'),
 	].join('-')
+	return { ...countdown(day, { now, tr, locale }), datetime }
+}
+
+/**
+ * The words and state of a deadline badge, by the days left.
+ *
+ * @param {Date} day The deadline's day.
+ * @param {{now: Date, tr: (key: string, vars?: object) => string, locale: string}} context Today, the translator and the page language.
+ * @return {{text: string, state: string}} The badge's words and state.
+ */
+function countdown(day, { now, tr, locale }) {
 	const days = Math.round((day.getTime() - now.getTime()) / DAY_MS)
 	if (days < 0) {
-		return { text: tr('Overdue'), state: 'error', datetime }
+		return { text: tr('Overdue'), state: 'error' }
 	}
 	if (days === 0) {
-		return { text: tr('Due today'), state: 'warning', datetime }
+		return { text: tr('Due today'), state: 'warning' }
 	}
 	if (days === 1) {
-		return { text: tr('1 day left'), state: 'warning', datetime }
+		return { text: tr('1 day left'), state: 'warning' }
 	}
 	if (days <= COUNTDOWN_DAYS) {
-		return {
-			text: tr('{count} days left', { count: days }),
-			state: 'warning',
-			datetime,
-		}
+		return { text: tr('{count} days left', { count: days }), state: 'warning' }
 	}
 	return {
 		text: tr('Before {date}', { date: dayInWords(day, now, locale) }),
 		state: 'neutral',
-		datetime,
 	}
 }
 
@@ -154,21 +161,167 @@ function limitOf(block) {
 }
 
 /**
+ * A sentence with `{field}` places filled from a row, or '' when a place
+ * stays empty, so a half sentence never shows (lookup-by-row-field).
+ *
+ * @param {string|undefined} template The block's `titleTemplate`.
+ * @param {object} row The row, with its looked-up values.
+ * @return {string} The sentence, or ''.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-task-may-be-titled-by-a-sentence-with-fields
+ */
+export function filledTemplate(template, row) {
+	if (typeof template !== 'string' || template === '') {
+		return ''
+	}
+	let empty = false
+	const out = template.replace(/\{([A-Za-z_][A-Za-z0-9_]*)\}/g, (match, name) => {
+		const value = row?.[name]
+		const text =
+			typeof value === 'string' || typeof value === 'number'
+				? String(value).trim()
+				: ''
+		if (text === '') {
+			empty = true
+		}
+		return text
+	})
+	return empty ? '' : out
+}
+
+/**
+ * The visitor's own date as `YYYY-MM-DD`.
+ *
+ * @param {Date} day The day.
+ * @return {string}
+ */
+function localDate(day) {
+	const pad = (value) => String(value).padStart(2, '0')
+	return `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`
+}
+
+/**
+ * The visitor's day when it is a valid date, else now.
+ *
+ * @param {Date} today The visitor's day.
+ * @return {Date}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-task-may-hold-only-on-its-own-weekdays-until-it-is-done-for-the-day
+ */
+function validDay(today) {
+	return today instanceof Date && !Number.isNaN(today.getTime())
+		? today
+		: new Date()
+}
+
+/**
+ * A row's list field, or [] when it holds no list.
+ *
+ * @param {object} row The row.
+ * @param {string} field The field name.
+ * @return {Array}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-task-may-hold-only-on-its-own-weekdays-until-it-is-done-for-the-day
+ */
+function listOf(row, field) {
+	return Array.isArray(row?.[field]) ? row[field] : []
+}
+
+/**
+ * Whether a day lies inside the row's own period, when the rule names it
+ * (`from`/`until`): a missing bound is open.
+ *
+ * @param {object} row The row.
+ * @param {object} rule The block's `today` rule.
+ * @param {string} date The day (YYYY-MM-DD).
+ * @return {boolean}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-task-may-hold-only-on-its-own-weekdays-until-it-is-done-for-the-day
+ */
+function isInPeriod(row, rule, date) {
+	const from = dayOfField(row, rule.from)
+	const until = dayOfField(row, rule.until)
+	return !((from && date < from) || (until && date > until))
+}
+
+/**
+ * The day (YYYY-MM-DD) a row's date field holds, or '' when the field is not
+ * named or holds no text.
+ *
+ * @param {object} row The row.
+ * @param {string} field The field name, or ''.
+ * @return {string}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-task-may-hold-only-on-its-own-weekdays-until-it-is-done-for-the-day
+ */
+function dayOfField(row, field) {
+	return field && typeof row?.[field] === 'string' ? row[field].slice(0, 10) : ''
+}
+
+/**
+ * Whether a listed date or date-time falls on a day (YYYY-MM-DD).
+ *
+ * @param {string|null} value The listed value.
+ * @param {string} date The day.
+ * @return {boolean}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-task-may-hold-only-on-its-own-weekdays-until-it-is-done-for-the-day
+ */
+function isOnDay(value, date) {
+	return typeof value === 'string' && value.slice(0, 10) === date
+}
+
+/**
+ * Whether a row is a task today under a block's `today: {weekdays,
+ * doneDates, from?, until?}`: today's ISO weekday (1 Monday to 7 Sunday) is
+ * listed in its weekdays field, today's date is not among its done dates (a
+ * listed date-time counting by its date) and, with `from`/`until`, today
+ * lies inside the row's own period. Without the key every row is a task.
+ *
+ * @param {object} row The row.
+ * @param {object} block The block.
+ * @param {Date} today The visitor's day.
+ * @return {boolean}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-task-may-hold-only-on-its-own-weekdays-until-it-is-done-for-the-day
+ */
+export function isTaskToday(row, block, today) {
+	const rule = block?.today
+	if (!rule || !rule.weekdays || !rule.doneDates) {
+		return true
+	}
+	const day = validDay(today)
+	const weekday = day.getDay() === 0 ? 7 : day.getDay()
+	if (!listOf(row, rule.weekdays).some((value) => Number(value) === weekday)) {
+		return false
+	}
+	const date = localDate(day)
+	if (!isInPeriod(row, rule, date)) {
+		return false
+	}
+	return !listOf(row, rule.doneDates).some((value) => isOnDay(value, date))
+}
+
+/**
  * The rows of a `tasks` block: titled by its title fields, soonest deadline
- * first, rows without a deadline after them, at most its limit.
+ * first, rows without a deadline after them, at most its limit. With
+ * `today` only the rows that are a task today (a-task-on-its-own-weekdays).
  *
  * @param {Array<object>} rows The collection's rows, already scoped to the resident.
- * @param {object} block The block (`dueField`, `titleFields`, `limit`).
+ * @param {object} block The block (`dueField`, `titleFields`, `limit`, `today`, `undatedWhen`).
  * @param {object} collection The collection (`titleFields`, `label`).
+ * @param {Date} [today] The visitor's day; now when absent.
  * @return {Array<{id: string, title: string, due: string, row: object}>}
- * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-task-may-hold-only-on-its-own-weekdays-until-it-is-done-for-the-day
  */
-export function taskRows(rows, block, collection) {
+export function taskRows(rows, block, collection, today) {
 	const titleFields = (Array.isArray(block?.titleFields)
 	&& block.titleFields.length > 0
 		? block.titleFields
 		: collection?.titleFields) || ['title', 'name', 'subject', 'onderwerp']
 	const dueField = block?.dueField || ''
+	// A row whose `undatedWhen.field` value is listed in `undatedWhen.in`
+	// shows no date (tasks-undated-when): its term is only administrative.
+	const undatedField = block?.undatedWhen?.field
+	const undatedIn = (block?.undatedWhen?.in || []).map(String)
+	const undated = (row) =>
+		typeof undatedField === 'string'
+		&& undatedField !== ''
+		&& undatedIn.includes(String(row?.[undatedField] ?? ''))
 	// A row whose lookup value is listed in excludeWhen is not a task: work
 	// already handed in (REQ-SMO-025).
 	const exclude = block?.excludeWhen
@@ -182,10 +335,12 @@ export function taskRows(rows, block, collection) {
 	const list = (Array.isArray(rows) ? rows : [])
 		.filter(Boolean)
 		.filter(left)
+		.filter((row) => isTaskToday(row, block, today))
 		.map((row) => ({
 			id: idOf(row),
 			title:
-				titleFields
+				filledTemplate(block?.titleTemplate, row)
+				|| titleFields
 					.map((field) => row[field])
 					.filter(
 						(value) => typeof value === 'string' && value.trim() !== '',
@@ -193,7 +348,7 @@ export function taskRows(rows, block, collection) {
 					.join(' ')
 				|| collection?.label
 				|| '',
-			due: dueField && row[dueField] ? String(row[dueField]) : '',
+			due: dueField && row[dueField] && !undated(row) ? String(row[dueField]) : '',
 			row,
 		}))
 	const time = (entry) => {
@@ -215,31 +370,50 @@ export function taskRows(rows, block, collection) {
  * @param {object} block The block (`collection`, `limit`).
  * @param {string} app The app of the contribution the block belongs to.
  * @return {Array<object>}
- * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
  */
 export function inboxRows(messages, block, app) {
 	const wanted = block?.collection || ''
-	const time = (message) => {
-		const ms = new Date(message?.receivedAt || 0).getTime()
-		return Number.isNaN(ms) ? 0 : ms
-	}
 	return (Array.isArray(messages) ? messages : [])
 		.filter(Boolean)
 		.filter(
 			(message) =>
-				!wanted
-				|| (message._source?.collection === wanted
-					&& message._source?.appId === app),
+				!wanted || isFromInbox(message, { collection: wanted, app }),
 		)
 		.map((message, index) => ({ message, index }))
 		.sort(
 			(a, b) =>
 				Number(a.message.read === true) - Number(b.message.read === true)
-				|| time(b.message) - time(a.message)
+				|| receivedMs(b.message) - receivedMs(a.message)
 				|| a.index - b.index,
 		)
 		.map(({ message }) => message)
 		.slice(0, limitOf(block))
+}
+
+/**
+ * Whether a message came from one app's inbox collection.
+ *
+ * @param {object} message The message, with its `_source`.
+ * @param {{collection: string, app: string}} inbox The collection and its app.
+ * @return {boolean} True when it came from there.
+ */
+function isFromInbox(message, inbox) {
+	return (
+		message._source?.collection === inbox.collection
+		&& message._source?.appId === inbox.app
+	)
+}
+
+/**
+ * When a message came in, in milliseconds; 0 when it does not say.
+ *
+ * @param {object} message The message.
+ * @return {number} The moment.
+ */
+function receivedMs(message) {
+	const ms = new Date(message?.receivedAt || 0).getTime()
+	return Number.isNaN(ms) ? 0 : ms
 }
 
 /**
@@ -251,7 +425,7 @@ export function inboxRows(messages, block, app) {
  * @param {(key: string, vars?: object) => string} tr The translator.
  * @param {string} [locale] The page language.
  * @return {string}
- * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
  */
 export function receivedInWords(value, today, tr, locale = 'nl') {
 	const at = value ? new Date(value) : null
@@ -260,17 +434,123 @@ export function receivedInWords(value, today, tr, locale = 'nl') {
 	if (!at || !day || !now) {
 		return ''
 	}
-	const english = pageLanguage(locale) === 'en'
-	const time = at
-		.toLocaleTimeString(english ? 'en-GB' : 'nl-NL', {
-			hour: '2-digit',
-			minute: '2-digit',
-		})
-		.replace(':', english ? ':' : '.')
+	const time = clockTime(at, locale)
 	if (day.getTime() === now.getTime()) {
 		return tr('Today at {time}', { time })
 	}
 	return tr('{date} at {time}', { date: dayInWords(day, now, locale), time })
+}
+
+/**
+ * A time of day as the page language writes it: "14.20" in Dutch, "14:20"
+ * in English, French and German.
+ *
+ * @param {Date} at The moment.
+ * @param {string} locale The page language.
+ * @return {string} The time.
+ */
+function clockTime(at, locale) {
+	const language = pageLanguage(locale)
+	return at
+		.toLocaleTimeString(formatTag(language, CARRIED), {
+			hour: '2-digit',
+			minute: '2-digit',
+		})
+		.replace(':', language === 'nl' ? '.' : ':')
+}
+
+/**
+ * Who settled a row and when, as wilgenboom/MijnLijst reads it under a
+ * status: "Meester Daan, 1 oktober 8:20 uur", "Juf Esra, vandaag 8:12 uur".
+ * Without a moment it is the name alone; without a name the moment alone.
+ *
+ * @param {{who: string, at: string}} note The name and the ISO moment.
+ * @param {{today: Date, tr: (key: string, vars?: object) => string, locale?: string}} context Today, the translator and the page language.
+ * @return {string}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-say-when-its-status-was-set
+ */
+export function decidedInWords(note, context) {
+	const moment = momentInWords(note.at, context)
+	if (!moment) {
+		return note.who
+	}
+	return note.who
+		? `${note.who}, ${moment}`
+		: moment.charAt(0).toUpperCase() + moment.slice(1)
+}
+
+/**
+ * The note under a status in the contributing app's own words, already
+ * translated by that app: "Gezien door {name} om {time} uur" becomes
+ * "Gezien door juf Esra om 8.12 uur". `{date}` is the day in words. Without
+ * a name the note says nothing (nobody has seen it yet); without a template
+ * it is decidedInWords().
+ *
+ * @param {{who: string, at: string, template?: string}} note The name, the ISO moment and the template.
+ * @param {{today: Date, tr: (key: string, vars?: object) => string, locale?: string}} context Today, the translator and the page language.
+ * @return {string}
+ * @spec openspec/changes/rows-status-note-per-state/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-say-a-different-note-per-status
+ */
+export function statusNoteInWords(note, context) {
+	if (!note.template) {
+		return decidedInWords(note, context)
+	}
+	if (!note.who) {
+		return ''
+	}
+	const day = localDay(note.at)
+	const at = day ? new Date(note.at) : null
+	const vars = {
+		name: note.who,
+		date: day
+			? dayInWords(day, localDay(context.today || new Date()), context.locale)
+			: '',
+		time: at ? shortClockTime(at, context.locale) : '',
+	}
+	let text = note.template
+	for (const [name, value] of Object.entries(vars)) {
+		text = text.split(`{${name}}`).join(value)
+	}
+	return text.replace(/\s+/g, ' ').trim()
+}
+
+/**
+ * A time of day without a leading zero: "8.12" in Dutch, "8:12" in the others.
+ *
+ * @param {Date} at The moment.
+ * @param {string} locale The page language.
+ * @return {string}
+ */
+function shortClockTime(at, locale) {
+	const language = pageLanguage(locale)
+	return at
+		.toLocaleTimeString(formatTag(language, CARRIED), {
+			hour: 'numeric',
+			minute: '2-digit',
+		})
+		.replace(':', language === 'nl' ? '.' : ':')
+}
+
+/**
+ * A moment in words, lower case: "vandaag 8:12 uur", "1 oktober 8:20 uur".
+ *
+ * @param {string} value An ISO date-time.
+ * @param {{today: Date, tr: (key: string, vars?: object) => string, locale?: string}} context Today, the translator and the page language.
+ * @return {string} The words, or '' for no moment.
+ */
+function momentInWords(value, { today, tr, locale }) {
+	const day = localDay(value)
+	if (!day) {
+		return ''
+	}
+	const time = new Date(value).toLocaleTimeString(
+		formatTag(pageLanguage(locale), CARRIED),
+		{ hour: 'numeric', minute: '2-digit' },
+	)
+	const now = localDay(today || new Date())
+	return day.getTime() === now.getTime()
+		? tr('today {time}', { time })
+		: tr('{date} {time}', { date: dayInWords(day, now, locale), time })
 }
 
 /**
@@ -279,7 +559,7 @@ export function receivedInWords(value, today, tr, locale = 'nl') {
  *
  * @param {string} route The in-site route.
  * @return {string}
- * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
  */
 export function siteHref(route) {
 	if (!route) {

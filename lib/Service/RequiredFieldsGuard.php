@@ -27,23 +27,24 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-the-server-must-refuse-a-submit-that-leaves-a-required-field-empty-req-smf-024
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-the-server-must-refuse-a-submit-that-leaves-a-required-field-empty-req-smf-024
  */
 
 declare(strict_types=1);
 
 namespace OCA\Portaliq\Service;
 
-use OCA\Portaliq\Contribution\FileFieldConfigNormaliser;
+use OCA\Portaliq\Kernel\Contracts\FileFieldConfigNormaliserInterface;
+use OCA\Portaliq\Kernel\Contracts\RequiredFieldsGuardInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 
 /**
  * Refuses a submit that leaves one of the action's required fields empty.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-the-server-must-refuse-a-submit-that-leaves-a-required-field-empty-req-smf-024
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-the-server-must-refuse-a-submit-that-leaves-a-required-field-empty-req-smf-024
  */
-class RequiredFieldsGuard {
+class RequiredFieldsGuard implements RequiredFieldsGuardInterface {
 	/**
 	 * The error code of the refusal.
 	 */
@@ -58,7 +59,7 @@ class RequiredFieldsGuard {
 	 *
 	 * @return array<string, string> Message per missing field, in `fields` order.
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-the-server-must-refuse-a-submit-that-leaves-a-required-field-empty-req-smf-024
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-the-server-must-refuse-a-submit-that-leaves-a-required-field-empty-req-smf-024
 	 */
 	public function missing(array $action, ?array $body): array {
 		$configs = ($action['fieldConfigs'] ?? []);
@@ -69,24 +70,45 @@ class RequiredFieldsGuard {
 		$missing = [];
 		foreach ((array)($action['fields'] ?? []) as $field) {
 			$config = ($configs[$field] ?? null);
-			if (is_string($field) === false
-				|| is_array($config) === false
-				|| ($config['required'] ?? false) !== true
-				|| ($config['type'] ?? null) === FileFieldConfigNormaliser::TYPE_FILE
-			) {
-				continue;
-			}
-
-			if ($this->isEmpty(value: ($body[$field] ?? null)) === true) {
-				$missing[$field] = '';
-				if (is_string($config['requiredMessage'] ?? null) === true) {
-					$missing[$field] = $config['requiredMessage'];
-				}
+			if ($this->isCheckedField(field: $field, config: $config) === true && $this->isEmpty(value: ($body[$field] ?? null)) === true) {
+				$missing[$field] = $this->requiredMessage(config: $config);
 			}
 		}
 
 		return $missing;
 	}//end missing()
+
+	/**
+	 * Whether the guard checks a field: a string name whose config is an
+	 * array with `required` exactly true. A file field is checked by its
+	 * upload, not here.
+	 *
+	 * @param mixed $field  The field name.
+	 * @param mixed $config The field's config.
+	 *
+	 * @return bool
+	 */
+	private function isCheckedField(mixed $field, mixed $config): bool {
+		return is_string($field) === true
+			&& is_array($config) === true
+			&& ($config['required'] ?? false) === true
+			&& ($config['type'] ?? null) !== FileFieldConfigNormaliserInterface::TYPE_FILE;
+	}//end isCheckedField()
+
+	/**
+	 * The words a missing field is refused with: its own, or none.
+	 *
+	 * @param array<string, mixed> $config The field's config.
+	 *
+	 * @return string
+	 */
+	private function requiredMessage(array $config): string {
+		if (is_string($config['requiredMessage'] ?? null) === true) {
+			return $config['requiredMessage'];
+		}
+
+		return '';
+	}//end requiredMessage()
 
 	/**
 	 * The 400 answer for a body that leaves a required field empty, or null
@@ -97,7 +119,7 @@ class RequiredFieldsGuard {
 	 *
 	 * @return JSONResponse|null The refusal, or null to go on.
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-the-server-must-refuse-a-submit-that-leaves-a-required-field-empty-req-smf-024
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-the-server-must-refuse-a-submit-that-leaves-a-required-field-empty-req-smf-024
 	 */
 	public function refusal(array $action, ?array $body): ?JSONResponse {
 		$missing = $this->missing(action: $action, body: $body);
@@ -120,7 +142,7 @@ class RequiredFieldsGuard {
 	 *
 	 * @return JSONResponse|null The refusal, or null to forward.
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-the-server-must-refuse-a-submit-that-leaves-a-required-field-empty-req-smf-024
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-the-server-must-refuse-a-submit-that-leaves-a-required-field-empty-req-smf-024
 	 */
 	public function forwardRefusal(array $action, ?array $scoped, bool $declaresFields): ?JSONResponse {
 		if ($scoped === null) {

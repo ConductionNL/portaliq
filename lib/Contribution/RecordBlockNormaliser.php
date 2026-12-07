@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/contribution-record-page/tasks.md#T1
+ * @spec openspec/changes/archive/2026-10-07-contribution-record-page/tasks.md#T1
  */
 
 declare(strict_types=1);
@@ -35,7 +35,9 @@ namespace OCA\Portaliq\Contribution;
 /**
  * Validates the record page keys and the kpi, calendar and news blocks.
  *
- * @spec openspec/changes/contribution-record-page/tasks.md#T1
+ * @spec openspec/changes/archive/2026-10-07-contribution-record-page/tasks.md#T1
+ *
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The total is the sum of small private steps; each method stays under the method thresholds.
  */
 class RecordBlockNormaliser {
 	/**
@@ -56,7 +58,7 @@ class RecordBlockNormaliser {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/contribution-record-page/specs/portal-contribution-contract/spec.md#requirement-a-page-may-be-the-record-page-of-a-collection
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-may-be-the-record-page-of-a-collection
 	 */
 	public function pageRecord(mixed $record, array $collectionIds): ?array {
 		if (is_array($record) === false || in_array(($record['collection'] ?? null), $collectionIds, true) === false) {
@@ -82,7 +84,7 @@ class RecordBlockNormaliser {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/contribution-record-page/specs/portal-contribution-contract/spec.md#requirement-a-kpi-block-must-show-figure-cards-from-one-row
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-kpi-block-must-show-figure-cards-from-one-row
 	 */
 	public function kpiBlock(array $block, array $collectionIds): ?array {
 		$collection = ($block['collection'] ?? null);
@@ -90,13 +92,7 @@ class RecordBlockNormaliser {
 			return null;
 		}
 
-		$cards = [];
-		foreach ($this->listOf(value: ($block['cards'] ?? null)) as $card) {
-			$entry = $this->card(card: $card);
-			if ($entry !== null) {
-				$cards[] = $entry;
-			}
-		}
+		$cards = $this->kpiCards(block: $block);
 
 		// A segmented bar (site-school-blocks) may stand without cards.
 		$segmented = (new SchoolBlockKeys())->segmentedKeys(block: $block);
@@ -109,6 +105,27 @@ class RecordBlockNormaliser {
 		$out['cards'] = $cards;
 		return $this->withPickAndCaption(declared: $block, entry: $out) + $segmented;
 	}//end kpiBlock()
+
+	/**
+	 * The kpi block's cards that survive.
+	 *
+	 * @param array<string, mixed> $block The declared block.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-kpi-block-must-show-figure-cards-from-one-row
+	 */
+	private function kpiCards(array $block): array {
+		$cards = [];
+		foreach ($this->listOf(value: ($block['cards'] ?? null)) as $card) {
+			$entry = $this->card(card: $card);
+			if ($entry !== null) {
+				$cards[] = $entry;
+			}
+		}
+
+		return $cards;
+	}//end kpiCards()
 
 	/**
 	 * Copy a kpi block's valid `pick` (`desc` unless it says `asc`) and `caption`.
@@ -145,7 +162,7 @@ class RecordBlockNormaliser {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/contribution-record-page/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-must-show-dated-rows-as-a-list-and-a-month
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-must-show-dated-rows-as-a-list-and-a-month
 	 */
 	public function calendarBlock(array $block, array $collectionIds): ?array {
 		$sources = [];
@@ -173,7 +190,7 @@ class RecordBlockNormaliser {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/contribution-record-page/specs/portal-contribution-contract/spec.md#requirement-a-news-block-must-show-the-subjects-latest-news
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-news-block-must-show-the-subjects-latest-news
 	 */
 	public function newsBlock(array $block): array {
 		$limit = self::NEWS_DEFAULT_LIMIT;
@@ -198,7 +215,19 @@ class RecordBlockNormaliser {
 			return null;
 		}
 
-		$out  = ['field' => $card['field'], 'label' => $card['label']];
+		return ['field' => $card['field'], 'label' => $card['label']] + $this->cardExtras(card: $card);
+	}//end card()
+
+	/**
+	 * A kpi card's unit, details and highlight, each only when well formed,
+	 * in that order.
+	 *
+	 * @param array<string, mixed> $card The declared card.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function cardExtras(array $card): array {
+		$out  = [];
 		$unit = $this->countedWord(value: ($card['unit'] ?? null));
 		if ($unit !== null) {
 			$out['unit'] = $unit;
@@ -214,7 +243,7 @@ class RecordBlockNormaliser {
 		}
 
 		return $out;
-	}//end card()
+	}//end cardExtras()
 
 	/**
 	 * A card's details: the well-formed `{field, label}` entries.
@@ -247,7 +276,7 @@ class RecordBlockNormaliser {
 	 *
 	 * @return string|array{one: string, other: string}|null
 	 *
-	 * @spec openspec/changes/kpi-unit-singular-and-plural/specs/portal-contribution-contract/spec.md#requirement-a-figure-cards-unit-may-name-its-singular-and-plural
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-figure-cards-unit-may-name-its-singular-and-plural
 	 */
 	private function countedWord(mixed $value): string|array|null {
 		if ($this->isName(value: $value) === true) {
@@ -315,4 +344,90 @@ class RecordBlockNormaliser {
 	private function isName(mixed $value): bool {
 		return is_string($value) === true && $value !== '';
 	}//end isName()
+
+	/**
+	 * The richText block, or null when it carries no markdown to render.
+	 *
+	 * @param array<string, mixed> $block The declared block.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/archive/2026-10-07-contribution-record-page/tasks.md#T1
+	 */
+	public function richTextBlock(array $block): ?array {
+		$markdown = ($block['markdown'] ?? null);
+		if (is_string($markdown) === true && $markdown !== '') {
+			return ['type' => 'richText', 'markdown' => $markdown];
+		}
+
+		return $this->templateBlock(block: $block);
+	}//end richTextBlock()
+
+	/**
+	 * A text filled from the open record (REQ-SMO-027): `template` with
+	 * `{field}` placeholders, `whenEmpty` per field and the `marks` it writes
+	 * as a mark; null without a template.
+	 *
+	 * @param array<string, mixed> $block The block.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function templateBlock(array $block): array|null {
+		$template = ($block['template'] ?? null);
+		if (is_string($template) === false || trim($template) === '') {
+			return null;
+		}
+
+		$entry = ['type' => 'richText', 'template' => $template];
+		$whenEmpty = $this->whenEmptyOf(block: $block);
+		if ($whenEmpty !== []) {
+			$entry['whenEmpty'] = $whenEmpty;
+		}
+
+		$marks = $this->fieldNamesOf(value: ($block['marks'] ?? null));
+		if ($marks !== []) {
+			$entry['marks'] = $marks;
+		}
+
+		$months = $this->fieldNamesOf(value: ($block['months'] ?? null));
+		if ($months !== []) {
+			$entry['months'] = $months;
+		}
+
+		return $entry;
+	}//end templateBlock()
+
+	/**
+	 * Field names from a block key: `marks`, the fields a template writes as a
+	 * mark (6,0), or `months`, the dates it writes as month and year (juni
+	 * 2024); names only.
+	 *
+	 * @param mixed $value The declared list.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-may-write-a-field-as-a-mark
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-may-write-a-date-as-its-month-and-year
+	 */
+	private function fieldNamesOf(mixed $value): array {
+		return array_values(array_filter(
+			$this->listOf(value: $value),
+			static fn (mixed $field): bool => is_string($field) === true && preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $field) === 1
+		));
+	}//end fieldNamesOf()
+
+	/**
+	 * The block's non-empty `whenEmpty` texts, by field.
+	 *
+	 * @param array<string, mixed> $block The block.
+	 *
+	 * @return array<string, string>
+	 */
+	private function whenEmptyOf(array $block): array {
+		return array_filter(
+			(array)($block['whenEmpty'] ?? []),
+			static fn ($text, $field): bool => is_string($field) === true && is_string($text) === true && $text !== '',
+			ARRAY_FILTER_USE_BOTH
+		);
+	}//end whenEmptyOf()
 }//end class
