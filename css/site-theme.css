@@ -6375,6 +6375,9 @@ body:has(.pq-plain__header) .pq-site__skip {
  *   --nldesign-website-record-step-gap         marker to title and date (16px)
  *   --nldesign-website-record-step-line-width  the line between markers (2px), in
  *                                              the set's denhaag connector colours
+ *   --nldesign-website-record-step-date-font-weight / -line-height
+ *                                              a step's date, 32 under the marker's top
+ *                                              in the text colour (300, 1.5)
  *
  * The cards take the account panel tokens (background, border width and
  * colour, radius, padding), so a set words its cards once.
@@ -6435,9 +6438,12 @@ body:has(.pq-plain__header) .pq-site__skip {
 	}
 
 	/* The main column beside the aside, also under a designed header, whose
-	   record page is a row of full-width blocks (THE CASE PAGE above). */
+	   record page is a row of full-width blocks (THE CASE PAGE above). The
+	   column gap is repeated here: the designed header's 12px gap is the more
+	   specific rule otherwise. */
 	.pq-site .pq-contribution-page.pq-contribution-page--columns:has(> .pq-record__head--titled) {
 		display: grid;
+		column-gap: var(--nldesign-website-record-card-gap, 20px);
 	}
 
 	@media (min-width: 64em) {
@@ -6500,7 +6506,8 @@ body:has(.pq-plain__header) .pq-site__skip {
 
 	/* The steps in a record card (board kvk/PtStatus): titles 16/500 in every
 	   state, title and date on one left edge 16px right of the marker, a 2px
-	   line from under the marker to the next one, green under a done step. */
+	   line from under the marker to the next one, green under a done step; the
+	   date 32 under the marker's top, 15/300 in the text colour. */
 	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) .pq-process-steps .denhaag-process-steps__step .denhaag-process-steps__step-heading {
 		font-size: var(--nldesign-website-record-step-heading-font-size, 16px);
 		font-weight: var(--nldesign-website-record-step-heading-font-weight, 500);
@@ -6511,7 +6518,14 @@ body:has(.pq-plain__header) .pq-site__skip {
 	}
 
 	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) .pq-process-steps .denhaag-process-steps__step .denhaag-process-steps__step-body {
+		margin-block-start: 0;
 		padding-inline-start: calc(var(--denhaag-step-marker-size, 32px) + var(--nldesign-website-record-step-gap, 16px));
+	}
+
+	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) .pq-process-steps .denhaag-process-steps__step .denhaag-process-steps__step-meta--date {
+		color: var(--thematiq-website-text, var(--nldesign-color-text, inherit));
+		font-weight: var(--nldesign-website-record-step-date-font-weight, 300);
+		line-height: var(--nldesign-website-record-step-date-line-height, 1.5);
 	}
 
 	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) .pq-process-steps .denhaag-process-steps__step:not(:last-child)::before {
