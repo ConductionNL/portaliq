@@ -342,7 +342,7 @@
     "extends @nextcloud/browserslist-config"
   ],
   "dependencies": {
-    "@babel/core": "^7.29.16",
+    "@babel/core": "^8.1.5",
     "@babel/preset-env": "^7.29.5",
     "@babel/runtime": "^8.1.0",
     "@conduction/nextcloud-vue": "^2.312.0-dev.65",
