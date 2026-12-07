@@ -249,7 +249,8 @@ class PortalBlockLayout {
 		if ($type === 'detail') {
 			return array_merge(
 				$this->opensRow(when: ($entry['opensRow'] ?? null)),
-				$this->headingLink(link: ($entry['link'] ?? null))
+				$this->headingLink(link: ($entry['link'] ?? null)),
+				$this->omitted(omit: ($entry['omit'] ?? null))
 			);
 		}
 
@@ -348,6 +349,35 @@ class PortalBlockLayout {
 
 		return ['link' => $out];
 	}//end headingLink()
+
+	/**
+	 * The fields a detail block leaves out (`omit`): field names only, each
+	 * once, at most twenty.
+	 *
+	 * @param mixed $omit The list as stored.
+	 *
+	 * @return array<string, array<int, string>> The omit list, or empty.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-leave-fields-out-of-a-detail-block
+	 */
+	private function omitted(mixed $omit): array {
+		if (is_array($omit) === false) {
+			return [];
+		}
+
+		$names = [];
+		foreach ($omit as $name) {
+			if (is_string($name) === true && preg_match('/^[A-Za-z_][A-Za-z0-9_]{0,79}$/', $name) === 1 && in_array($name, $names, true) === false) {
+				$names[] = $name;
+			}
+		}
+
+		if ($names === []) {
+			return [];
+		}
+
+		return ['omit' => array_slice($names, 0, 20)];
+	}//end omitted()
 
 	/**
 	 * The block's heading and its item line, each also per language.

@@ -13,6 +13,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { asideNotesFor, blockNoteFor } from '../src/site/components/mijn/blockNotes.js'
 import {
+	omittedFields,
 	openingRow,
 	pageParts,
 	placeOf,
@@ -424,6 +425,28 @@ test('a heading link out of the site, or on another block type, is left out', ()
 	assert.equal(page.blocks[0].link, undefined)
 	assert.equal(page.blocks[1].link, undefined)
 	assert.equal(page.blocks[1].display, undefined)
+})
+
+// board kvk/PtStatus shows the team in 'Behandeld door', not again in 'Wat KVK heeft vastgelegd'.
+test('a detail block may leave fields out (omit); other blocks and bad names keep nothing', () => {
+	const page = withBlockLayout(
+		{ id: 'mijnZaken', blocks: [{ type: 'detail', collection: 'mijnZaken' }, { type: 'steps', collection: 'mijnZaken' }] },
+		[
+			{ type: 'detail', collection: 'mijnZaken', omit: ['assignedGroupPublicName', 'assignedGroupPublicName', 'not a field', 7] },
+			{ type: 'steps', collection: 'mijnZaken', omit: ['deadline'] },
+		],
+		'dossiq',
+		'nl',
+	)
+	assert.deepEqual(page.blocks[0].omit, ['assignedGroupPublicName'])
+	assert.equal(page.blocks[1].omit, undefined)
+	assert.deepEqual(omittedFields(Array.from({ length: 30 }, (_, i) => `f${i}`)).length, 20)
+	assert.deepEqual(omittedFields('assignedGroupPublicName'), [])
+	const kvk = JSON.parse(read('lib/Settings/sites/mijn-kvk.json'))
+	const detail = kvk.portal.blockLayout.find((entry) => entry.type === 'detail' && entry.collection === 'mijnZaken')
+	assert.deepEqual(detail.omit, ['assignedGroupPublicName'])
+	const zuid = JSON.parse(read('lib/Settings/sites/mijn-zuidwaard.json'))
+	assert.equal((zuid.portal.blockLayout || []).some((entry) => 'omit' in entry), false)
 })
 
 // board kvk/PtStatus draws only the steps taken, with '5 van 5 stappen klaar'.

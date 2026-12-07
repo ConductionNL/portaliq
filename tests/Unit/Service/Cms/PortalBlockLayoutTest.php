@@ -342,6 +342,32 @@ class PortalBlockLayoutTest extends TestCase {
 	}//end testADetailEntryMayDrawPairsWithAHeadingLink()
 
 	/**
+	 * A detail block may leave fields out; names that are not field names,
+	 * repeats and `omit` on another type are dropped (detail-omit-fields,
+	 * board kvk/PtStatus).
+	 *
+	 * @return void
+	 */
+	public function testADetailEntryMayLeaveFieldsOut(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'detail', 'collection' => 'mijnZaken', 'omit' => ['assignedGroupPublicName', 'assignedGroupPublicName', 'not a field', 7]],
+				['type' => 'steps', 'collection' => 'mijnZaken', 'omit' => ['deadline'], 'order' => 1],
+				['type' => 'detail', 'collection' => 'zaken', 'omit' => 'deadline', 'order' => 2],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'detail', 'collection' => 'mijnZaken', 'omit' => ['assignedGroupPublicName']],
+				['type' => 'steps', 'collection' => 'mijnZaken', 'order' => 1],
+				['type' => 'detail', 'collection' => 'zaken', 'order' => 2],
+			],
+			actual: $layout,
+		);
+	}//end testADetailEntryMayLeaveFieldsOut()
+
+	/**
 	 * A steps block may draw only the reached steps with a count line; on
 	 * another type, or as anything but true, `reached` is dropped
 	 * (steps-reached-and-count, board kvk/PtStatus).

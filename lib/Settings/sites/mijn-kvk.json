@@ -1202,6 +1202,9 @@
 				"collection": "mijnZaken",
 				"place": "main",
 				"display": "pairs",
+				"omit": [
+					"assignedGroupPublicName"
+				],
 				"link": {
 					"label": "Al je gegevens",
 					"labels": {

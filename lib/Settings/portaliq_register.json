@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.196.0"
+        "version": "0.197.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.196.0",
+                "version": "0.197.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2974,7 +2974,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.86.0",
+                "version": "0.87.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -4607,6 +4607,18 @@
                                         "type": "string",
                                         "maxLength": 80
                                     }
+                                },
+                                "omit": {
+                                    "type": "array",
+                                    "maxItems": 20,
+                                    "items": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,79}$"
+                                    },
+                                    "description": "A detail block only: the fields it leaves out, such as the team a side note already shows (board kvk/PtStatus). Empty: every field, as before.",
+                                    "example": [
+                                        "assignedGroupPublicName"
+                                    ]
                                 },
                                 "doneWhen": {
                                     "type": "object",

@@ -363,6 +363,8 @@ export default {
 		display: { type: String, default: '' },
 		/** One in-site link beside the heading, `{label, route}`, or null (blockLayout `link`). */
 		link: { type: Object, default: null },
+		/** The fields this card leaves out (blockLayout `omit`), so a fact a side note shows reads once. */
+		omit: { type: Array, default: () => [] },
 	},
 
 	emits: ['edit', 'action', 'navigate'],
@@ -457,6 +459,7 @@ export default {
 			// really absent is left out.
 			return detailFields(this.collection, row)
 				.filter((field) => !isLineFieldOf(this.collection, field.field))
+				.filter((field) => !this.omit.includes(field.field))
 				.map((field) => ({
 					...field,
 					text: templated(formatCell(row[field.field], field.render, {
