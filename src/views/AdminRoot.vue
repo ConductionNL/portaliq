@@ -949,7 +949,7 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when saved.
 		 *
-		 * @spec openspec/changes/instance-loopback-self-calls/specs/instance-loopback/spec.md#requirement-an-administrator-can-name-the-internal-address
+		 * @spec openspec/specs/instance-loopback/spec.md#requirement-an-administrator-can-name-the-internal-address
 		 */
 		async saveInternalBaseUrl() {
 			this.savingInternalBaseUrl = true

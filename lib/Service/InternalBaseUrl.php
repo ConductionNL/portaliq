@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/instance-loopback-self-calls/specs/instance-loopback/spec.md#requirement-an-administrator-can-name-the-internal-address
+ * @spec openspec/specs/instance-loopback/spec.md#requirement-an-administrator-can-name-the-internal-address
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Reads, validates and stores the internal address for calls to this instance.
  *
- * @spec openspec/changes/instance-loopback-self-calls/specs/instance-loopback/spec.md#requirement-an-administrator-can-name-the-internal-address
+ * @spec openspec/specs/instance-loopback/spec.md#requirement-an-administrator-can-name-the-internal-address
  */
 class InternalBaseUrl implements InternalBaseUrlInterface {
 

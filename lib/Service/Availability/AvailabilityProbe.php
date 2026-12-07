@@ -100,7 +100,7 @@ class AvailabilityProbe implements AvailabilityProbeInterface {
 	 *
 	 * @return array{status: int, body: string, cause: string} Status 0 when nothing answered.
 	 *
-	 * @spec openspec/changes/instance-loopback-self-calls/specs/instance-loopback/spec.md#requirement-every-call-to-this-instance-goes-through-one-loopback-service
+	 * @spec openspec/specs/instance-loopback/spec.md#requirement-every-call-to-this-instance-goes-through-one-loopback-service
 	 */
 	private function get(string $url): array {
 		try {
