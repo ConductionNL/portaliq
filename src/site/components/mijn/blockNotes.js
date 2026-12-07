@@ -192,6 +192,10 @@ function noteIn(note, locale) {
 		if (note.term && typeof note.term === 'object') {
 			shaped.term = note.term
 		}
+		// The figure as a line with a bar of the term (board kvk/PtStatus Termijn).
+		if (note.figureDisplay === 'bar') {
+			shaped.figureDisplay = 'bar'
+		}
 	}
 	// How the lines draw (`rows`, `terms`, `person`) holds with or without a record.
 	if (DISPLAYS.includes(note.display)) {
@@ -287,6 +291,26 @@ export function termValues(record, term, today, locale) {
 			timeZone: 'UTC',
 		}),
 	}
+}
+
+/**
+ * How far a record's term has run, from 0 to 1: its day over its days, as
+ * {@link termValues} counts them; null without a running term.
+ *
+ * @param {object|null} record The open record.
+ * @param {object} term The term the note counts.
+ * @param {Date} today Today.
+ * @return {number|null} The fraction.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-note-figure-may-draw-as-a-line-with-a-bar-of-the-term
+ */
+export function termProgress(record, term, today) {
+	const values = termValues(record, term, today, 'en')
+	if (!values.termDay) {
+		return null
+	}
+	const day = Number(values.termDay.replace(/\D/g, ''))
+	const days = Number(values.termDays.replace(/\D/g, ''))
+	return days > 0 ? Math.min(1, Math.max(0, day / days)) : null
 }
 
 /**
@@ -413,6 +437,15 @@ export function noteForRecord(note, record, { locale = 'nl', viewer = '', mandat
 		const figureNote = note.figureNote ? filledLine(note.figureNote, values, locale) : null
 		if (figureNote) {
 			out.figureNote = figureNote
+		}
+	}
+	// A figure drawn as a line with a bar: how far the term has run, 0 to 1,
+	// only when the note counts a running term.
+	if (figure && note.figureDisplay === 'bar') {
+		out.figureDisplay = 'bar'
+		const progress = termProgress(record, note.term, today)
+		if (progress !== null) {
+			out.progress = progress
 		}
 	}
 	const shaped = withLineShape(out, note.display, lines)
