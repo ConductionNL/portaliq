@@ -223,11 +223,29 @@ function headersFor(token) {
  */
 export async function postAction(request, fetchImpl = fetch) {
 	const { authBase, appId, actionId } = request
+	return fetchAnswer(
+		`${authBase}/actions/${encodeURIComponent(appId)}/${encodeURIComponent(actionId)}`,
+		actionInit(request),
+		fetchImpl,
+	)
+}
+
+/**
+ * One request to a portal forward, answered as `{ok, status, body}`: a body
+ * that is not JSON reads as `{}`, and a request that never reaches the server
+ * as status 0, so a caller never sees a throw.
+ *
+ * @param {string} url The address.
+ * @param {object} init The fetch options.
+ * @param {Function} [fetchImpl] fetch, injectable for tests.
+ * @return {Promise<{ok: boolean, status: number, body: object}>} The answer.
+ *
+ * @spec openspec/specs/portal-federated-search/spec.md#requirement-a-resident-must-be-able-to-keep-a-publication-or-one-document-in-a-dossier-req-wje-002
+ * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-journeys-payment-step-is-answered-through-the-portals-own-forward-req-ips-008
+ */
+export async function fetchAnswer(url, init, fetchImpl = fetch) {
 	try {
-		const response = await fetchImpl(
-			`${authBase}/actions/${encodeURIComponent(appId)}/${encodeURIComponent(actionId)}`,
-			actionInit(request),
-		)
+		const response = await fetchImpl(url, init)
 		const answer = await response.json().catch(() => ({}))
 		return {
 			ok: response.ok === true,
