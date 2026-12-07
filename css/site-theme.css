@@ -6370,6 +6370,7 @@ body:has(.pq-plain__header) .pq-site__skip {
  *                                              columns and the foot (24px)
  *   --nldesign-website-record-head-padding     the head card's padding (28px)
  *   --nldesign-website-record-head-button-min-height  the head's buttons (44px)
+ *   --nldesign-website-note-action-min-height  a note's button in a card (40px)
  *   --nldesign-website-record-trail-min-height  the trail's line box (20px); the
  *                                              trail's offset moves the page up
  *   --nldesign-website-record-step-heading-font-size / -font-weight
@@ -6524,6 +6525,15 @@ body:has(.pq-plain__header) .pq-site__skip {
 		padding-inline: var(--nldesign-website-account-button-padding-inline, 18px);
 		font-size: var(--nldesign-website-record-head-button-font-size, 1rem);
 		min-block-size: var(--nldesign-website-record-head-button-min-height, 44px);
+	}
+
+	/* note-action-height: a note's button in a record card (board kvk/PtStatus
+	   "Behandeld door": 'Vraag stellen' 40px) keeps the note's own height;
+	   the account button height (48px for board kvk/PtHome) is the more
+	   specific rule outside this query. */
+	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) .pq-block-note__action .utrecht-button {
+		min-block-size: var(--nldesign-website-note-action-min-height, 40px);
+		padding-block: 0;
 	}
 
 	/* The steps in a record card (board kvk/PtStatus): titles 16/500 in every

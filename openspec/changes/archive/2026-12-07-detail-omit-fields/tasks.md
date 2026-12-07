@@ -5,4 +5,5 @@
 - [x] T3 register 0.197.0, portal 0.87.0: blockLayout `omit`
 - [x] T4 mijn-kvk: the case page detail omits `assignedGroupPublicName`
 - [x] T5 tests: block-layout.spec.mjs, PortalBlockLayoutTest, PortaliqRegisterConfigTest
-- [ ] T6 dossiq kvk example set: team-registratie `publicName` (lane KPS), then measure kvk-PtStatus
+- [x] T6 dossiq kvk example set: team-registratie `publicName` (lane KPS), then measure kvk-PtStatus
+  live-9 7 Dec: dossiq#8760 gives team-registratie the public name 'team Registratie, kantoor Utrecht'; HR-2026-0412 reads it, the side note draws it under Sanne Verhoeven, and 'Wat KVK heeft vastgelegd' draws no 'Behandeld door' pair (10 pairs, dt 13 #757575, dd 15/500 #343434, as the board).
