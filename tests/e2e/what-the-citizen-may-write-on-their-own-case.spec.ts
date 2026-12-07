@@ -316,10 +316,15 @@ test.describe('what a citizen may write on their own case', () => {
 		})
 		await expect(page.getByTestId('case-document')).toHaveCount(2)
 		// The row reads the name and then who sent it and its size ("Van u.
-		// PDF, 1 kB"); the name itself must be the one given, not a renamed copy.
-		await expect(page.getByTestId('case-document').first()).toHaveText(
-			/^aanvulling\.pdf(?!\s*\(\d)/,
-		)
+		// PDF, 1 kB"); one of the two still carries the name as given, not a
+		// renamed copy. The rows come in the order the file listing returns
+		// them (newest first on OpenRegister main), so the spec does not ask
+		// which row it is.
+		await expect(
+			page
+				.getByTestId('case-document')
+				.filter({ hasText: /^aanvulling\.pdf(?!\s*\(\d)/ }),
+		).toHaveCount(1)
 	})
 
 	// @e2e citizen-writes-on-their-own-case::the-window-closes
