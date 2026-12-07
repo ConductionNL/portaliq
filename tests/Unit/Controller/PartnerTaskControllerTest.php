@@ -114,18 +114,50 @@ class PartnerTaskControllerTest extends TestCase {
 	}//end testAnAskThatCouldNotBeRaisedIsABadRequest()
 
 	/**
+	 * An openregister without the task create route answers the ask
+	 * unavailable, and nothing is raised or provisioned.
+	 *
+	 * @return void
+	 */
+	public function testAnEngineThatCannotTakeATaskIsUnavailableAndNothingIsRaised(): void {
+		$controller = $this->controller(mayAsk: true, user: $this->user('handler-anna'), available: false);
+		$this->asks->expects($this->never())->method('ask');
+
+		$response = $controller->ask(register: 'dossiq', schema: 'zaak', caseId: 'zaak-1', title: 'Advies welstand');
+
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
+		$this->assertSame(['error' => 'tasks_unavailable'], $response->getData());
+
+	}//end testAnEngineThatCannotTakeATaskIsUnavailableAndNothingIsRaised()
+
+	/**
+	 * The write check still comes first: a user without write learns nothing
+	 * about the engine either.
+	 *
+	 * @return void
+	 */
+	public function testTheWriteCheckComesBeforeTheEngineCheck(): void {
+		$controller = $this->controller(mayAsk: false, user: $this->user('ordinary-user'), available: false);
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->ask(register: 'dossiq', schema: 'zaak', caseId: 'zaak-1', title: 'Advies welstand')->getStatus());
+
+	}//end testTheWriteCheckComesBeforeTheEngineCheck()
+
+	/**
 	 * The controller over doubles.
 	 *
 	 * @param bool $mayAsk What the guard says.
 	 * @param IUser|null $user The user making the request.
+	 * @param bool $available Whether the engine can take a task.
 	 *
 	 * @return PartnerTaskController
 	 */
-	private function controller(bool $mayAsk, ?IUser $user): PartnerTaskController {
+	private function controller(bool $mayAsk, ?IUser $user, bool $available = true): PartnerTaskController {
 		$this->asks = $this->getMockBuilder(PartnerAskService::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['ask'])
+			->onlyMethods(['ask', 'isAvailable'])
 			->getMock();
+		$this->asks->method('isAvailable')->willReturn($available);
 
 		$guard = $this->getMockBuilder(PortalCaseAccessGuard::class)
 			->disableOriginalConstructor()

@@ -126,6 +126,12 @@ class PartnerTaskController extends Controller {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
+		// An engine that cannot take a task answers unavailable, before any
+		// partner account is looked up or pre-provisioned.
+		if ($this->asks->isAvailable() === false) {
+			return new JSONResponse(['error' => 'tasks_unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+
 		$asked = $this->asks->ask(handler: $this->handlerOf(user: $run->user), partner: $run->partner, ask: $ask);
 		if ($asked === null) {
 			return new JSONResponse(['error' => 'not_raised'], Http::STATUS_BAD_REQUEST);

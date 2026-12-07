@@ -64,6 +64,17 @@ class PartnerAskService implements PartnerAskServiceInterface {
 	}//end __construct()
 
 	/**
+	 * Whether the engine can take a raised task at all.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/partner-tasks-in-the-portal/spec.md
+	 */
+	public function isAvailable(): bool {
+		return $this->tasks->canRaise();
+	}//end isAvailable()
+
+	/**
 	 * Ask a partner for something from a case.
 	 *
 	 * @param array<string, mixed> $handler The handler's subject shape, used
