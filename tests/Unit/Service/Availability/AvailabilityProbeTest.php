@@ -21,7 +21,7 @@ use Psr\Log\LoggerInterface;
  * public address the server cannot reach from inside does not report every
  * portal down.
  *
- * @spec openspec/changes/instance-loopback-self-calls/specs/instance-loopback/spec.md#requirement-every-call-to-this-instance-goes-through-one-loopback-service
+ * @spec openspec/specs/instance-loopback/spec.md#requirement-every-call-to-this-instance-goes-through-one-loopback-service
  */
 class AvailabilityProbeTest extends TestCase {
 	/**
