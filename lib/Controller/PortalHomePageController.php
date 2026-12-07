@@ -30,7 +30,10 @@ namespace OCA\Portaliq\Controller;
 
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\PortalHomePageInterface;
+use OCA\Portaliq\Service\Tenancy\PortalAdminScope;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 
@@ -46,10 +49,12 @@ class PortalHomePageController extends Controller {
 	 *
 	 * @param IRequest $request The request.
 	 * @param PortalHomePageInterface $homePage The portal's root-route state.
+	 * @param PortalAdminScope $scope Who may administer which portal.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly PortalHomePageInterface $homePage,
+		private readonly PortalAdminScope $scope,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -67,14 +72,20 @@ class PortalHomePageController extends Controller {
 	 * @return JSONResponse `homePage`: the state, the route, and the page it
 	 *                      names when there is one.
 	 *
-	 * @auth admin-only This read says whether a DRAFT page exists at a route,
-	 *       which is the existence oracle the public content API withholds.
-	 *       Nextcloud expresses admin-only as the ABSENCE of an opt-out
-	 *       attribute, so this tag is the declaration.
+	 * @auth portal-admin an instance administrator, or a member of the portal's
+	 *       own admin groups, who opens this report on the portal's page and
+	 *       already lists its draft pages there. This read says whether a DRAFT
+	 *       page exists at a route, the existence oracle the public content API
+	 *       withholds, so everyone else gets not-found.
 	 *
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-without-a-published-home-page-must-be-reported-as-a-configuration-error
 	 */
+	#[NoAdminRequired]
 	public function index(string $slug): JSONResponse {
+		if ($this->scope->mayAdministerSlug(slug: $slug) === false) {
+			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
+		}
+
 		return new JSONResponse(['homePage' => $this->homePage->verdict(slug: $slug)]);
 	}//end index()
 }//end class
