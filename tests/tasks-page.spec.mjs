@@ -149,7 +149,7 @@ test('the first broken rule is named before anything is sent', () => {
 	assert.equal(validateFiles(TASK, [], t), 'A file is required for this task.')
 	assert.equal(
 		validateFiles(TASK, [PDF, PDF, PDF], t),
-		'You can add at most 2 file(s).',
+		'You can add at most 2 files.',
 	)
 	assert.equal(
 		validateFiles(TASK, [{ ...PDF, size: 3 * 1024 * 1024 }], t),
@@ -297,7 +297,7 @@ test('the completion form labels every control and ties the rules to the file fi
 		html,
 		/<ul id="portaliq-task-file-rules" class="pq-task-upload-rules">/,
 	)
-	assert.match(html, /You can add at most 2 file\(s\)\./)
+	assert.match(html, /You can add at most 2 files\./)
 	assert.match(html, /Maximum file size: 2 MB\./)
 	assert.match(
 		html,
