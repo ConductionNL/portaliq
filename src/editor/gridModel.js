@@ -58,17 +58,21 @@ export function normaliseWidgets(widgets) {
 /**
  * The placement as the page stores it, without anything a grid engine added.
  *
+ * A block nobody filled in yet has no props: the register refuses an empty
+ * `{}` there, which reaches it as an empty array, so the key is left out.
+ *
  * @param {object} widget A placement.
  * @return {object} The stored shape.
  * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-admin-designer-and-the-portal-edit-mode-must-share-one-editor-core-req-pie-002
  */
 export function storedWidget(widget) {
+	const props = JSON.parse(JSON.stringify(widget.props || {}))
 	return {
 		id: widget.id,
 		widgetKey: widget.widgetKey,
 		slot: widget.slot || 'body',
 		...cellOf(widget),
-		props: JSON.parse(JSON.stringify(widget.props || {})),
+		...(Object.keys(props).length > 0 ? { props } : {}),
 	}
 }
 
