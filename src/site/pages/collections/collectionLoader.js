@@ -168,6 +168,30 @@ export function createCollectionLoader({ api, store }) {
 	}
 
 	/**
+	 * Read a collection again in place, for a page that follows its record
+	 * (portal `caseRefreshSeconds`): no loading state, so the open record and
+	 * its head stay on screen, and a failed read keeps the rows it had. A newer
+	 * load of the same collection still wins.
+	 *
+	 * @param {object} collection The collection.
+	 * @return {Promise<boolean>} Whether fresh rows landed.
+	 * @spec openspec/changes/record-page-follows-the-status/specs/site-portal-parity/spec.md
+	 */
+	async function follow(collection) {
+		if (!canRead(collection) || store[collection.id]?.loading) {
+			return false
+		}
+		const turn = (generation.get(collection.id) || 0) + 1
+		generation.set(collection.id, turn)
+		const answer = await readRows(collection)
+		if (generation.get(collection.id) !== turn || !Array.isArray(answer)) {
+			return false
+		}
+		store[collection.id] = { loading: false, failed: false, objects: answer }
+		return true
+	}
+
+	/**
 	 * Load every collection a page reads.
 	 *
 	 * @param {object} page The contribution page.
@@ -266,7 +290,7 @@ export function createCollectionLoader({ api, store }) {
 		return true
 	}
 
-	return { load, loadPage, afterWrite, refreshUnread, transition }
+	return { load, follow, loadPage, afterWrite, refreshUnread, transition }
 }
 
 /**

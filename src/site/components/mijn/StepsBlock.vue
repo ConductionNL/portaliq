@@ -91,7 +91,7 @@ import LoadError from './LoadError.vue'
 import ProcessSteps from './ProcessSteps.vue'
 import Skeleton from './Skeleton.vue'
 import { stepsCount, stepsShown } from '../../lib/blockLayout.js'
-import { loadRecordAnswer, recordIdOf } from './recordAnswer.js'
+import { loadRecordAnswer, recordIdOf, recordRevisionOf, refreshRecordAnswer } from './recordAnswer.js'
 import { mijnTranslator } from './rows.js'
 import { stepMoment } from './stepMoment.js'
 
@@ -149,6 +149,15 @@ export default {
 		 */
 		recordId() {
 			return recordIdOf(this.record)
+		},
+
+		/**
+		 * @return {string} The open case's revision; it changes when the
+		 *   page reads the case again and the handler has moved it.
+		 * @spec openspec/changes/record-page-follows-the-status/specs/site-portal-parity/spec.md
+		 */
+		recordRevision() {
+			return recordRevisionOf(this.record)
 		},
 
 		/**
@@ -258,6 +267,23 @@ export default {
 		recordId() {
 			this.load()
 		},
+
+		/**
+		 * The same case, saved again (the page follows it): read its steps
+		 * again in place, without a loading state.
+		 *
+		 * @param {string} now The revision now.
+		 * @param {string} before The revision before.
+		 * @return {void}
+		 * @spec openspec/changes/record-page-follows-the-status/specs/site-portal-parity/spec.md
+		 */
+		recordRevision(now, before) {
+			const sameCase = this.revisedId === this.recordId
+			this.revisedId = this.recordId
+			if (sameCase && before && now !== before && this.answer !== null) {
+				refreshRecordAnswer(this, { api: this.api, fetch: 'fetchSteps', list: 'steps' })
+			}
+		},
 	},
 
 	/**
@@ -266,6 +292,7 @@ export default {
 	 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-process-steps-must-say-where-a-case-stands-in-order-req-smo-003
 	 */
 	created() {
+		this.revisedId = this.recordId
 		if (this.answer === null) {
 			this.load()
 		}
