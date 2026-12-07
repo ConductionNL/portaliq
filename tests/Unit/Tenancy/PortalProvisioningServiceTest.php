@@ -122,7 +122,9 @@ class PortalProvisioningServiceTest extends TestCase {
 		$store->method('find')->willReturn([]);
 		$store->expects($this->once())->method('create')->willReturn(null);
 
-		$this->assertSame(PortalProvisioningService::FAILED, (new PortalProvisioningService(store: $store, tenant: $this->tenant()))->provision(...$this->zeist())['status']);
+		$service = new PortalProvisioningService(store: $store, tenant: $this->tenant());
+
+		$this->assertSame(expected: PortalProvisioningService::FAILED, actual: $service->provision(...$this->zeist())['status']);
 
 	}//end testACreateThatFailsStopsBeforeTheMenuAndPage()
 
