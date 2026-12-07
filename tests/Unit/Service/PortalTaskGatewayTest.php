@@ -112,7 +112,7 @@ class PortalTaskGatewayTest extends TestCase {
 	 * credentials. Before, every call failed with cURL error 7 and the
 	 * resident read "Uw taken konden niet worden geladen".
 	 *
-	 * @spec openspec/changes/instance-loopback-self-calls/specs/instance-loopback/spec.md#requirement-every-call-to-this-instance-goes-through-one-loopback-service
+	 * @spec openspec/specs/instance-loopback/spec.md#requirement-every-call-to-this-instance-goes-through-one-loopback-service
 	 */
 	public function testAnUnreachablePublicAddressFallsBackToTheLoopback(): void {
 		$urls = [];
