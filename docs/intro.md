@@ -54,6 +54,8 @@ php occ app:enable portaliq
   the app for the first time.
 - Setting things up? See the **[Admin guide](/docs/category/admin-guide)** —
   manage the app's settings.
+- Building a portal? Follow **[Build a portal page in the editor](tutorials/admin/02-build-a-page-in-the-editor.md)**,
+  then **[Build a Woo portal with OpenCatalogi](tutorials/admin/03-build-a-woo-portal.md)**.
 
 Free and open source under the EUPL-1.2 license. For support, contact
 support@conduction.nl.

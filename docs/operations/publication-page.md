@@ -18,6 +18,8 @@ Portaliq does not create that page for you. A portal without a page at `/publica
 
 ## Adding the page
 
+To add it in the page designer, follow step 3 of [Build a Woo portal with OpenCatalogi](../tutorials/admin/03-build-a-woo-portal.md#3-add-the-publication-page). [Build a portal page in the editor](../tutorials/admin/02-build-a-page-in-the-editor.md) explains the designer itself. Or create it through the API, as below.
+
 Create one page per portal, with the route `/publicatie`, status `published` and the portal's id in `portal`. Give it a body with the publication block:
 
 ```json
