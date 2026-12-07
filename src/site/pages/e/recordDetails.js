@@ -62,7 +62,10 @@ export function momentInWords(value, locale, now = new Date()) {
 	if (!value || Number.isNaN(when.getTime())) {
 		return ''
 	}
-	const dutch = !String(locale || 'nl').startsWith('en')
+	// Dutch words for a Dutch reader only; any other language reads English
+	// words and its own date (reading-language: never Dutch by default).
+	const lang = String(locale || 'nl').split('-')[0]
+	const dutch = lang === 'nl'
 	const pad = (n) => String(n).padStart(2, '0')
 	const time = dutch ? `${pad(when.getHours())}.${pad(when.getMinutes())} uur` : `${pad(when.getHours())}:${pad(when.getMinutes())}`
 	if (when.toDateString() === now.toDateString()) {
@@ -70,7 +73,7 @@ export function momentInWords(value, locale, now = new Date()) {
 	}
 	let day
 	try {
-		day = new Intl.DateTimeFormat(dutch ? 'nl' : 'en', { day: 'numeric', month: 'long' }).format(when)
+		day = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long' }).format(when)
 	} catch {
 		day = value.slice(0, 10)
 	}
