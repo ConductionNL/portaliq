@@ -1184,6 +1184,12 @@
 				"collection": "vragenAanU",
 				"place": "main",
 				"display": "checklist",
+				"doneWhen": {
+					"field": "state",
+					"in": [
+						"answered"
+					]
+				},
 				"label": "Dit kun je nu doen",
 				"labels": {
 					"en": "What you can do now"
