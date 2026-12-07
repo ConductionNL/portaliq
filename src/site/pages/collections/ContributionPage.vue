@@ -745,6 +745,7 @@
 </template>
 
 <script>
+import '@utrecht/button-link-css/dist/index.css'
 import { defineAsyncComponent } from 'vue'
 import CalendarBlock from '../../components/collections/CalendarBlock.vue'
 import CollectionTable from '../../components/collections/CollectionTable.vue'
