@@ -30,7 +30,7 @@ export const CODE_KEY = 'portaliq.cosign.code'
  */
 export const CASE_KEY = 'portaliq.cosign.case'
 
-/** Six letters or digits, as PortalCosign::normalise() reads a code. */
+/** Six letters or digits, as the case app reads the code it is mailed with (CaseCosign). */
 const CODE = /^[A-Z0-9]{6}$/
 
 /** The answer status for each refusal the server names. */
@@ -142,11 +142,11 @@ function decodedOrEmpty(value) {
 
 /**
  * The case and obligation kind kept before the DigiD round trip; both '' for
- * a request the portal holds.
+ * a link that names no case (the server answers such a link as unknown).
  *
  * @param {object} [storage] A stand-in in a test.
  * @return {{case: string, kind: string}}
- * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+ * @spec openspec/changes/archive/2026-12-07-cosign-waits-on-the-case/specs/portal-form-identity/spec.md
  */
 export function recallCase(storage) {
 	try {
@@ -227,12 +227,12 @@ function keepCase(hash, storage) {
 			storageOf(storage)?.removeItem(CASE_KEY)
 		}
 	} catch {
-		// Not kept: the page opens it as a request the portal holds, which the server refuses as unknown.
+		// Not kept: the page opens it without a case, which the server answers as unknown.
 	}
 }
 
 /**
- * The case and kind as request values, left out for a request the portal holds.
+ * The case and kind as request values, left out for a link that names no case.
  *
  * @param {{case?: string, kind?: string}} [where] The kept pair.
  * @return {object}
@@ -424,43 +424,4 @@ export function readableDay(value, locale = 'nl-NL') {
 		year: 'numeric',
 		timeZone: 'Europe/Amsterdam',
 	}).format(moment)
-}
-
-/**
- * The line Mijn zaken shows for one of the resident's own held requests: it
- * waits for "{name}" until the deadline, or it was not co-signed and so not
- * sent. Such a request has no case until it is co-signed and delivered.
- *
- * @param {{reference?: string, state?: string, cosign?: {name?: string, deadline?: string}}} request A row of `/portal/api/cosign/held`.
- * @param {(key: string, vars?: object) => string} t The translator.
- * @param {string} [locale] The page language, `nl` by default.
- * @return {{reference: string, tone: string, title: string, sentence: string}|null} The line, or null for any other request.
- * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
- */
-export function heldLine(request, t, locale = 'nl') {
-	const reference = String(request?.reference || '')
-	const title = t('Request {reference}', { reference })
-	if (request?.state === 'not-cosigned') {
-		return {
-			reference,
-			tone: 'error',
-			title,
-			sentence: t('Not co-signed, so it was not sent.'),
-		}
-	}
-	if (request?.state !== 'awaiting-cosign') {
-		return null
-	}
-	const name = String(request.cosign?.name || '').trim()
-	const waits = name
-		? t('Waiting for co-signature by {name}.', { name })
-		: t('Waiting for co-signature.')
-	const day = readableDay(
-		request.cosign?.deadline,
-		String(locale).startsWith('nl') ? 'nl-NL' : 'en-GB',
-	)
-	const sentence = day
-		? `${waits} ${t('This is possible until {date}.', { date: day })}`
-		: waits
-	return { reference, tone: 'info', title, sentence }
 }

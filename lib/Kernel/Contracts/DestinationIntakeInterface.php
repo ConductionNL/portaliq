@@ -49,7 +49,7 @@ interface DestinationIntakeInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The findings; empty when the binding may be published.
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-form-binding-names-its-destination-and-is-valid-against-it-req-pifo-007
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-form-binding-names-its-destination-and-is-valid-against-it-req-pifo-007
 	 */
 	public function check(array $binding, array $render): array;
 
@@ -67,7 +67,7 @@ interface DestinationIntakeInterface {
 	 *         `errors` holds a message per field for a 422; `code` names a submit
 	 *         the destination did not answer.
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-the-case-is-created-in-the-request-and-the-citizen-gets-its-reference-at-once-req-pifo-005
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-the-case-is-created-in-the-request-and-the-citizen-gets-its-reference-at-once-req-pifo-005
 	 */
 	public function submit(
 		array $binding,

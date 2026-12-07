@@ -25,7 +25,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Portaliq\Service\Intake\DestinationIntake
  *
- * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md
+ * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md
  * @uses \OCA\Portaliq\Service\Intake\DestinationMapping
  * @uses \OCA\Portaliq\Kernel\LocalEndpoint
  * @uses \OCA\Portaliq\Service\Intake\DestinationSubmit

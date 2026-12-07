@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md
+ * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Throwable;
  * installable without OpenRegister: then a submit answers 503 ("try again
  * later") and a check answers null ("could not be checked"), never success.
  *
- * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md
+ * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md
  */
 class DestinationSubmit {
 	/**
@@ -103,7 +103,7 @@ class DestinationSubmit {
 	 *         On success `answer` holds reference, id, receivedAt and confirmation.
 	 *         On a refusal `status` is 422, 403, 404 or 503 and `answer` is empty.
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-the-case-is-created-in-the-request-and-the-citizen-gets-its-reference-at-once-req-pifo-005
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-the-case-is-created-in-the-request-and-the-citizen-gets-its-reference-at-once-req-pifo-005
 	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-closed-destination-is-written-as-portaliq-for-the-portals-organisation-req-pcd-001
 	 */
 	public function submit(array $destination, array $mapping, array $payload, string $idempotencyKey = '', string $scope = ''): array {
@@ -227,7 +227,7 @@ class DestinationSubmit {
 	 * @return array<int, array<string, mixed>>|null The findings (empty when the mapping is
 	 *         valid), or null when the destination or the validator could not be reached.
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-form-binding-names-its-destination-and-is-valid-against-it-req-pifo-007
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-form-binding-names-its-destination-and-is-valid-against-it-req-pifo-007
 	 * @spec openspec/changes/archive/2026-11-25-form-flow-repeating-groups-calculations-and-decisions/tasks.md
 	 */
 	public function findings(array $destination, array $mapping, string $audience): ?array {
@@ -263,7 +263,7 @@ class DestinationSubmit {
 	 *
 	 * @return array{ok: bool, status: int, answer: array<string, mixed>, message: string, findings: array<int, array<string, mixed>>}
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-submission-is-validated-against-its-destinations-schema-before-anything-is-stored-req-pifo-004
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-submission-is-validated-against-its-destinations-schema-before-anything-is-stored-req-pifo-004
 	 */
 	public function refusalOf(Throwable $exception, array $destination): array {
 		if (method_exists($exception, 'getStatus') === true && method_exists($exception, 'getFindings') === true) {
@@ -291,7 +291,7 @@ class DestinationSubmit {
 	 *
 	 * @return array{ok: bool, status: int, answer: array<string, mixed>, message: string, findings: array<int, array<string, mixed>>}
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-submission-is-validated-against-its-destinations-schema-before-anything-is-stored-req-pifo-004
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-submission-is-validated-against-its-destinations-schema-before-anything-is-stored-req-pifo-004
 	 */
 	public function refusal(int $status, string $message, array $findings): array {
 		return ['ok' => false, 'status' => $status, 'answer' => [], 'message' => $message, 'findings' => $findings];

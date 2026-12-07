@@ -44,7 +44,7 @@ class PortalBindingPreviewTest extends TestCase {
 	 * submit-creates-the-case-directly REQ-PIFO-007: the preview shows the
 	 * findings the publish check would refuse on, from the same check.
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-form-binding-names-its-destination-and-is-valid-against-it-req-pifo-007
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-form-binding-names-its-destination-and-is-valid-against-it-req-pifo-007
 	 */
 	public function testAResolvedBindingShowsWhatStopsItBeingPublished(): void {
 		$resolver = $this->getMockBuilder(PortalFormBindingResolver::class)->disableOriginalConstructor()->onlyMethods(['render'])->getMock();

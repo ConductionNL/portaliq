@@ -1844,7 +1844,7 @@ export default {
 		 *
 		 * @return {string[]} The lines.
 		 *
-		 * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#2.4
+		 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#2.4
 		 */
 		confirmationMoments() {
 			return momentLines(this.moments, this.text)

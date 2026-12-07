@@ -137,56 +137,32 @@ class FormCosignMailerTest extends TestCase {
 		$this->assertSame(['nl'], $this->mailed['languages']);
 	}//end testAnUnreadableDeadlineIsShownAsGivenAndNoNameNoGreeting()
 
-	public function testARefusalAndALapseTellTheSubmitterWhy(): void {
-		$this->assertTrue($this->mailer()->ended('sanne@example.nl', 'AANVRAAG-7', 'refused', []));
-		$this->assertSame(['sanne@example.nl'], $this->mailed['to']);
-		$this->assertSame('portaliq.form.cosignended', $this->mailed['template']);
-		$this->assertSame('Your request was not co-signed', $this->mailed['subject']);
-		$this->assertSame(['Not co-signed'], $this->mailed['headings']);
-		$this->assertSame(
-			['The co-signer refused your request AANVRAAG-7, so it was not sent.', 'You can send the request again with another co-signer.'],
-			$this->mailed['texts']
-		);
-
-		$this->mailed['texts'] = [];
-		$this->mailer()->ended('sanne@example.nl', 'AANVRAAG-8', 'expired', []);
-		$this->assertSame('Your request AANVRAAG-8 was not co-signed before the deadline, so it was not sent.', $this->mailed['texts'][0]);
-	}//end testARefusalAndALapseTellTheSubmitterWhy()
-
-	public function testAPortalsOwnTextReplacesBothDefaults(): void {
+	public function testAPortalsOwnTextReplacesTheDefault(): void {
 		$renderer = $this->createMock(MailTemplateRenderer::class);
-		$renderer->expects($this->exactly(2))
+		$renderer->expects($this->once())
 			->method('render')
 			->willReturnCallback(function (string $portal, string $key, array $values, string $subject, string $body): array {
 				$this->assertSame('gemeente', $portal);
-				if ($key === 'form-cosign-invite') {
-					$this->assertSame(
-						expected: [
-							'portal' => 'Gemeente Voorbeeld',
-							'code' => '7RQ-K2M',
-							'deadline' => '2026-10-22',
-							'formName' => 'Woo-verzoek',
-							'link' => 'https://portal.example/apps/portaliq/site?portal=gemeente&route=%2Fmede-ondertekenen#cosign=7RQ-K2M',
-						],
-						actual: $values
-					);
-					$this->assertSame('Would you co-sign a request?', $subject);
-					return ['subject' => 'Meetekenen?', 'body' => 'Code 7RQ-K2M'];
-				}
-
-				$this->assertSame('form-cosign-ended', $key);
-				$this->assertSame(['portal' => 'Gemeente Voorbeeld', 'reference' => 'AANVRAAG-7'], $values);
-				return ['subject' => 'Niet meegetekend', 'body' => 'Helaas'];
+				$this->assertSame('form-cosign-invite', $key);
+				$this->assertSame(
+					expected: [
+						'portal' => 'Gemeente Voorbeeld',
+						'code' => '7RQ-K2M',
+						'deadline' => '2026-10-22',
+						'formName' => 'Woo-verzoek',
+						'link' => 'https://portal.example/apps/portaliq/site?portal=gemeente&route=%2Fmede-ondertekenen#cosign=7RQ-K2M',
+					],
+					actual: $values
+				);
+				$this->assertSame('Would you co-sign a request?', $subject);
+				return ['subject' => 'Meetekenen?', 'body' => 'Code 7RQ-K2M'];
 			});
 		$site = ['slug' => ' gemeente ', 'title' => ' Gemeente Voorbeeld '];
 
 		$this->mailer(renderer: $renderer)->invite(invitee: ['email' => 'henk@example.nl'], request: self::request(), site: $site);
 		$this->assertSame(expected: ['Meetekenen?', 'Code 7RQ-K2M'], actual: [$this->mailed['subject'], $this->mailed['texts'][0]]);
 		$this->assertCount(expectedCount: 1, haystack: $this->mailed['buttons'], message: 'the link stays under a portal\'s own text');
-
-		$this->mailer(renderer: $renderer)->ended('sanne@example.nl', 'AANVRAAG-7', 'refused', $site);
-		$this->assertSame('Niet meegetekend', $this->mailed['subject']);
-	}//end testAPortalsOwnTextReplacesBothDefaults()
+	}//end testAPortalsOwnTextReplacesTheDefault()
 
 	public function testAMailServerThatReportsAFailedRecipientIsAFalse(): void {
 		$mailer = $this->mailer(failedRecipients: ['henk@example.nl']);
@@ -195,7 +171,7 @@ class FormCosignMailerTest extends TestCase {
 	}//end testAMailServerThatReportsAFailedRecipientIsAFalse()
 
 	public function testARefusingMailServerIsAFalseAndTheTransportIsNotQuoted(): void {
-		$sent = $this->mailer(failWith: new RuntimeException('smtp down for sanne@example.nl'))->ended('sanne@example.nl', 'AANVRAAG-7', 'expired', []);
+		$sent = $this->mailer(failWith: new RuntimeException('smtp down for sanne@example.nl'))->invite(invitee: ['email' => 'sanne@example.nl'], request: self::request(), site: []);
 
 		$this->assertFalse($sent);
 		$this->assertCount(1, $this->logged);
