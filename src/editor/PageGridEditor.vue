@@ -407,6 +407,9 @@ import {
 	sharedFormFor,
 } from './widgetForms.js'
 
+// Every public portal widget in the shared registry, with its form (REQ-PGW-001).
+import './registerPortalWidgets.js'
+
 export default {
 	name: 'PageGridEditor',
 
@@ -1054,7 +1057,10 @@ export default {
 		 * @spec openspec/specs/report-without-an-account/spec.md#requirement-a-report-block-offers-the-case-types-the-apps-declare-req-rwa-008
 		 */
 		onReportCaseTypeInput(value) {
-			const { caseType, register, schema } = reportCaseTypeChoice(this.reportCaseTypes, value)
+			const { caseType, register, schema } = reportCaseTypeChoice(
+				this.reportCaseTypes,
+				value,
+			)
 			this.editor.setProp('caseType', caseType)
 			this.editor.setProp('register', register)
 			this.editor.setProp('schema', schema)
