@@ -217,6 +217,8 @@ export default {
 	props: {
 		/** The heading above the list; `{count}` becomes the number shown. */
 		heading: { type: String, default: '{count} locaties' },
+		/** The heading when exactly one place is shown; empty keeps `heading`. */
+		headingOne: { type: String, default: '' },
 		/** A line above the chips and the map. */
 		intro: { type: String, default: '' },
 		/** The places: `{name, address, opening, category, lat, lon, links}`. */
@@ -349,7 +351,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-26-site-location-map/specs/portaliq-cms/spec.md#requirement-a-page-can-show-the-organisations-locations-on-a-map-req-slm-001
 		 */
 		headingText() {
-			return this.heading.replace('{count}', String(this.shown.length))
+			const count = this.shown.length
+			if (count === 1 && this.headingOne !== '') {
+				return this.headingOne
+			}
+			return this.heading.replace('{count}', String(count))
 		},
 
 		/**

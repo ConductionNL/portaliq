@@ -193,9 +193,11 @@
 					download
 					data-testid="publication-download-all">
 					{{
-						t('Download all ({count} documents)', {
-							count: downloadAll.count,
-						})
+						downloadAll.count === 1
+							? t('Download all (1 document)')
+							: t('Download all ({count} documents)', {
+									count: downloadAll.count,
+								})
 					}}
 				</a>
 				<p

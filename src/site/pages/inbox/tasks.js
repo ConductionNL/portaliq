@@ -120,7 +120,9 @@ function countProblem(check, files) {
 		return t('A file is required for this task.')
 	}
 	if (files.length > rules.maxFiles) {
-		return t('You can add at most {count} file(s).', { count: rules.maxFiles })
+		return rules.maxFiles === 1
+			? t('You can add at most 1 file.')
+			: t('You can add at most {count} files.', { count: rules.maxFiles })
 	}
 	return null
 }

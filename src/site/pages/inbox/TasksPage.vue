@@ -364,7 +364,7 @@ export default {
 			const lines = []
 			if (this.rules.maxFiles > 1) {
 				lines.push(
-					this.tr('You can add at most {count} file(s).', {
+					this.tr('You can add at most {count} files.', {
 						count: this.rules.maxFiles,
 					}),
 				)

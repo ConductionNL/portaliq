@@ -653,9 +653,12 @@ export default {
 
 		residentsLine() {
 			const count = this.person.residentsAtAddress
-			return Number.isInteger(count)
-				? this.t('{count} people are registered at this address.', { count })
-				: this.t('The number of residents at this address is not available.')
+			if (!Number.isInteger(count)) {
+				return this.t('The number of residents at this address is not available.')
+			}
+			return count === 1
+				? this.t('1 person is registered at this address.')
+				: this.t('{count} people are registered at this address.', { count })
 		},
 
 		company() {

@@ -159,8 +159,9 @@ export default {
 		'View the publication': 'Bekijk de publicatie',
 		'Yes, hand in': 'Ja, inleveren',
 		You: 'U',
-		'You can add at most {count} file(s).':
-			'U kunt maximaal {count} bestand(en) toevoegen.',
+		'You can add at most 1 file.': 'U kunt maximaal 1 bestand toevoegen.',
+		'You can add at most {count} files.':
+			'U kunt maximaal {count} bestanden toevoegen.',
 		'Your answer': 'Jouw antwoord',
 		'Your attempts': 'Je pogingen',
 		'Your choices are saved.': 'Uw keuzes zijn opgeslagen.',
@@ -349,8 +350,8 @@ export default {
 		'View the publication': 'View the publication',
 		'Yes, hand in': 'Yes, hand in',
 		You: 'You',
-		'You can add at most {count} file(s).':
-			'You can add at most {count} file(s).',
+		'You can add at most 1 file.': 'You can add at most 1 file.',
+		'You can add at most {count} files.': 'You can add at most {count} files.',
 		'Your answer': 'Your answer',
 		'Your attempts': 'Your attempts',
 		'Your choices are saved.': 'Your choices are saved.',
