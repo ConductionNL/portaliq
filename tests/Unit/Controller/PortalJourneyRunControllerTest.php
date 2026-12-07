@@ -24,6 +24,8 @@ namespace OCA\Portaliq\Tests\Unit\Controller;
 
 use OCA\Portaliq\Controller\PortalJourneyRunController;
 use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
+use OCA\Portaliq\Kernel\Contracts\PortalFormBindingResolverInterface;
+use OCA\Portaliq\Service\Intake\JourneyWriteStamps;
 use OCA\Portaliq\Service\Intake\PortalJourneyRuns;
 use OCA\Portaliq\Tests\Unit\Service\Intake\Fakes\JourneyRunFake;
 use OCP\IRequest;
@@ -37,6 +39,7 @@ use RuntimeException;
  *
  * @covers \OCA\Portaliq\Controller\PortalJourneyRunController
  * @covers \OCA\Portaliq\Service\Intake\PortalJourneyRuns
+ * @covers \OCA\Portaliq\Service\Intake\JourneyWriteStamps
  */
 class PortalJourneyRunControllerTest extends TestCase {
 
@@ -48,13 +51,75 @@ class PortalJourneyRunControllerTest extends TestCase {
 	private JourneyRunFake $runs;
 
 	/**
+	 * The objects OpenRegister's ObjectService holds, by uuid, and its saves.
+	 *
+	 * @var object
+	 */
+	private object $objects;
+
+	/**
+	 * The published bindings the resolver answers.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $bindings = [];
+
+	/**
 	 * A fresh run service.
 	 *
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->runs = new JourneyRunFake();
+		$this->runs     = new JourneyRunFake();
+		$this->bindings = [
+			[
+				'portal' => 'mijn',
+				'route' => '/aanvraag',
+				'journeyRef' => 'j-1',
+				'destination' => ['register' => 'r', 'schema' => 's', 'subjectField' => 'portalSubject'],
+			],
+		];
+		$this->objects  = new class {
+			/** @var array<string, array<string, mixed>> */
+			public array $rows = ['app-1' => ['id' => 'app-1', 'name' => 'An', 'portalSubject' => 'bsn:999', '@self' => ['id' => 'app-1']]];
+
+			/** @var array<int, array<string, mixed>> */
+			public array $saves = [];
+
+			public function find(string $id, mixed $options, bool $_rbac = true, bool $_multitenancy = true): ?array {
+				return ($this->rows[$id] ?? null);
+			}
+
+			public function saveObject(array $object, mixed $options, bool $_rbac = true, bool $_multitenancy = true): array {
+				$this->saves[] = ['object' => $object, 'uuid' => $options->uuid, 'rbac' => $_rbac];
+				return $object;
+			}
+		};
 	}//end setUp()
+
+	/**
+	 * The stamps over the bindings of this test and the in-memory ObjectService.
+	 *
+	 * @return JourneyWriteStamps
+	 */
+	private function stamps(): JourneyWriteStamps {
+		$resolver = $this->createMock(originalClassName: PortalFormBindingResolverInterface::class);
+		$resolver->method('allPublishedBindings')->willReturnCallback(callback: fn (): array => $this->bindings);
+
+		$objects   = $this->objects;
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			callback: static function (string $id) use ($objects): object {
+				if ($id !== 'OCA\\OpenRegister\\Service\\ObjectService') {
+					throw new RuntimeException(message: 'No ' . $id);
+				}
+
+				return $objects;
+			}
+		);
+
+		return new JourneyWriteStamps(container: $container, logger: new NullLogger(), bindings: $resolver);
+	}//end stamps()
 
 	/**
 	 * The controller for a visitor with this session and these request values.
@@ -81,7 +146,7 @@ class PortalJourneyRunControllerTest extends TestCase {
 		return new PortalJourneyRunController(
 			request: $request,
 			session: $session,
-			runs: new PortalJourneyRuns(container: ($container ?? $this->runs->container()), logger: new NullLogger())
+			runs: new PortalJourneyRuns(container: ($container ?? $this->runs->container()), logger: new NullLogger(), stamps: $this->stamps())
 		);
 	}//end controller()
 
@@ -181,4 +246,48 @@ class PortalJourneyRunControllerTest extends TestCase {
 		self::assertSame(503, $missing->getStatus());
 		self::assertSame(['error' => 'journeys_unavailable'], $missing->getData());
 	}//end testARefusalKeepsItsStatusAndNoOpenRegisterIs503()
+	/**
+	 * A journey no published binding names is the one 404 on every route, and OpenRegister is not reached.
+	 *
+	 * @return void
+	 */
+	public function testAJourneyNoBindingNamesIsNotRun(): void {
+		$controller = $this->controller(subject: ['subjectRef' => 'bsn:1'], params: ['step' => 'form', 'answers' => ['name' => 'An']]);
+
+		self::assertSame(404, $controller->journey(journeyId: 'j-other')->getStatus());
+		self::assertSame(404, $controller->answer(journeyId: 'j-other')->getStatus());
+		self::assertSame(404, $controller->save(journeyId: 'j-other')->getStatus());
+		self::assertSame(404, $controller->resume(journeyId: 'j-other')->getStatus());
+		self::assertSame([], $this->runs->answers);
+		self::assertSame([], $this->runs->saves);
+	}//end testAJourneyNoBindingNamesIsNotRun()
+
+	/**
+	 * A committed write to the binding's destination carries the session's subject, over what the answers wrote.
+	 *
+	 * @return void
+	 */
+	public function testACommittedWriteIsStampedWithTheSessionsSubject(): void {
+		$params = ['step' => 'form', 'answers' => ['name' => 'An', 'portalSubject' => 'bsn:999']];
+		$this->controller(subject: ['subjectRef' => 'bsn:1'], params: $params)->answer(journeyId: 'j-1');
+
+		self::assertCount(1, $this->objects->saves);
+		self::assertSame('app-1', $this->objects->saves[0]['uuid']);
+		self::assertSame('bsn:1', $this->objects->saves[0]['object']['portalSubject']);
+		self::assertSame('An', $this->objects->saves[0]['object']['name']);
+		self::assertArrayNotHasKey('@self', $this->objects->saves[0]['object']);
+		self::assertFalse($this->objects->saves[0]['rbac']);
+	}//end testACommittedWriteIsStampedWithTheSessionsSubject()
+
+	/**
+	 * A write to another register or schema than the binding's destination keeps what the journey wrote.
+	 *
+	 * @return void
+	 */
+	public function testAWriteElsewhereIsNotStamped(): void {
+		$this->bindings[0]['destination']['schema'] = 'other';
+		$this->controller(subject: ['subjectRef' => 'bsn:1'], params: ['step' => 'form', 'answers' => []])->answer(journeyId: 'j-1');
+
+		self::assertSame([], $this->objects->saves);
+	}//end testAWriteElsewhereIsNotStamped()
 }//end class

@@ -64,3 +64,18 @@ the proxy, no Nextcloud request token) and the portal's `payment` renderer,
 which the bundle registers again so it renders with the bundle's Vue (D2).
 The renderer registry sits on `globalThis`, so the bundle's registration
 replaces the site's for provider `shillinq`.
+
+## D7. Only a bound journey runs, and its writes are stamped by the portal
+
+Decision 7 Dec 2026 (coordinator for Ruben, option a of b-portaliq's question):
+OpenRegister's run service takes the asserted owner but stamps nothing on the
+written objects, and the forward the `payment` step uses reads the written row
+under the collection's subject scope, so an unstamped write is invisible to
+its own resident. `JourneyWriteStamps` closes that without an OpenRegister
+change. It finds the published `portalFormBinding` whose `journeyRef` is the
+journey (none: 404 on every route, nothing reached), and after a step commits
+it re-saves every committed object of the binding's destination register and
+schema with `destination.subjectField` = the bearer's subject and the values
+`destination.fromAccount` reads from the resident's account
+(`AccountStampedValues`, as the form submit does). The stamp is applied after
+OpenRegister's answer, so nothing the browser sent can outlast it.

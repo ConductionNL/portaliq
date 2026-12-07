@@ -58,10 +58,12 @@ class PortalJourneyRuns implements PortalJourneyRunsInterface {
 	 *
 	 * @param ContainerInterface $container Resolves OpenRegister's run service.
 	 * @param LoggerInterface    $logger    Records why a run could not be reached.
+	 * @param JourneyWriteStamps $stamps    The binding a journey must be published by, and the stamps of its writes.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
+		private readonly JourneyWriteStamps $stamps,
 	) {
 	}//end __construct()
 
@@ -80,6 +82,7 @@ class PortalJourneyRuns implements PortalJourneyRunsInterface {
 	 */
 	public function journey(string $journeyId, string $subjectRef): array {
 		return $this->run(
+			journeyId: $journeyId,
 			subjectRef: $subjectRef,
 			call: static function (object $service, FormSubmitter $submitter) use ($journeyId): array {
 				$definition = $service->resolve(journeyId: $journeyId, submitter: $submitter);
@@ -111,7 +114,8 @@ class PortalJourneyRuns implements PortalJourneyRunsInterface {
 	 * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
 	 */
 	public function answer(string $journeyId, string $subjectRef, string $stepId, array $answers, ?string $draftId, ?string $idempotencyKey): array {
-		return $this->run(
+		$outcome = $this->run(
+			journeyId: $journeyId,
 			subjectRef: $subjectRef,
 			draftId: $draftId,
 			call: static fn (object $service, FormSubmitter $submitter): array => $service->answer(
@@ -122,6 +126,15 @@ class PortalJourneyRuns implements PortalJourneyRunsInterface {
 				idempotencyKey: $idempotencyKey
 			)
 		);
+
+		$binding   = $this->stamps->bindingFor(journeyId: $journeyId);
+		$committed = ($outcome['body']['committed'] ?? null);
+		if ($outcome['status'] === 200 && $binding !== null && is_array($committed) === true) {
+			// The session's subject and account values, over whatever the answers wrote.
+			$this->stamps->stamp(binding: $binding, subjectRef: $subjectRef, committed: $committed);
+		}
+
+		return $outcome;
 	}//end answer()
 
 	/**
@@ -140,6 +153,7 @@ class PortalJourneyRuns implements PortalJourneyRunsInterface {
 	 */
 	public function save(string $journeyId, string $subjectRef, string $stepId, array $answers, ?string $draftId): array {
 		return $this->run(
+			journeyId: $journeyId,
 			subjectRef: $subjectRef,
 			draftId: $draftId,
 			call: static fn (object $service, FormSubmitter $submitter): array => $service->save(
@@ -165,6 +179,7 @@ class PortalJourneyRuns implements PortalJourneyRunsInterface {
 	 */
 	public function resume(string $journeyId, string $subjectRef, ?string $runId): array {
 		return $this->run(
+			journeyId: $journeyId,
 			subjectRef: $subjectRef,
 			call: static fn (object $service, FormSubmitter $submitter): array => $service->resume(
 				journeyId: $journeyId,
@@ -178,15 +193,22 @@ class PortalJourneyRuns implements PortalJourneyRunsInterface {
 	/**
 	 * Call the run service as the subject: its answer, its refusal, or 503.
 	 *
+	 * A journey no published form binding names answers the one 404.
+	 *
+	 * @param string      $journeyId  The journey object's uuid.
 	 * @param string      $subjectRef The signed-in subject.
 	 * @param callable    $call       The call, given the service and the submitter.
 	 * @param string|null $draftId    The run's draft, or null.
 	 *
 	 * @return array{status: int, body: array<string, mixed>}
 	 */
-	private function run(string $subjectRef, callable $call, ?string $draftId = null): array {
+	private function run(string $journeyId, string $subjectRef, callable $call, ?string $draftId = null): array {
 		if (trim($subjectRef) === '') {
 			return ['status' => 401, 'body' => ['error' => 'unauthenticated']];
+		}
+
+		if ($this->stamps->bindingFor(journeyId: $journeyId) === null) {
+			return ['status' => 404, 'body' => ['error' => 'not_found']];
 		}
 
 		$service   = $this->resolve();
