@@ -722,10 +722,11 @@
 				<BlockNote
 					v-for="(note, n) in asideNotes"
 					:key="`aside-note-${n}`"
-					:note="note"
+					:note="withOpenableAction(note)"
 					aside
 					:level="sectionLevel"
-					@navigate="$emit('navigate', $event)" />
+					@navigate="$emit('navigate', $event)"
+					@action="openFromAction" />
 			</template>
 		</div>
 		<!-- The portal's links under the record (recordHeads `foot`, board
@@ -1828,6 +1829,36 @@ export default {
 				label: button.label,
 				preset: button.preset,
 				n: (this.headPick?.n || 0) + 1,
+			}
+		},
+
+		/**
+		 * A note's button opens a call to action a head button opens too;
+		 * without such a button on the page the note draws no button.
+		 *
+		 * @param {object} note The note.
+		 * @return {object} The note, its action kept only when it can open.
+		 */
+		withOpenableAction(note) {
+			if (!note?.action || this.ownHeadButtons.some((button) => button.action === note.action)) {
+				return note
+			}
+			return { ...note, action: '' }
+		},
+
+		/**
+		 * A note's button opens the call to action its action names, as the
+		 * head button for that action does (board kvk/PtStatus "Vraag
+		 * stellen" under "Behandeld door").
+		 *
+		 * @param {string} action The action.
+		 * @return {void}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-person
+		 */
+		openFromAction(action) {
+			const button = this.ownHeadButtons.find((one) => one.action === action)
+			if (button) {
+				this.openFromHead(button)
 			}
 		},
 

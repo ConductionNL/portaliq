@@ -1289,13 +1289,18 @@
 				"type": "steps",
 				"place": "aside",
 				"fromRecord": true,
-				"display": "rows",
+				"display": "person",
 				"title": "Behandeld door",
-				"text": "{assignedGroupPublicName} | behandelaar",
+				"text": "{assigneePublicName} | {assignedGroupPublicName}\nStel je vraag bij deze zaak, dan komt hij bij {assigneePublicName} terecht. Je krijgt antwoord in je berichten, meestal binnen twee werkdagen.",
+				"link": {
+					"label": "Vraag stellen"
+				},
+				"action": "replyToMessage",
 				"translations": {
 					"en": {
 						"title": "Handled by",
-						"text": "{assignedGroupPublicName} | handler"
+						"text": "{assigneePublicName} | {assignedGroupPublicName}\nAsk your question on this case and it reaches {assigneePublicName}. You get the answer in your messages, usually within two working days.",
+						"label": "Ask a question"
 					}
 				}
 			}

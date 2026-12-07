@@ -557,7 +557,11 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.195.0 (portal 0.85.0): a tasks block's `checklist` display and its `doneWhen` (tasks-checklist-display, board kvk/PtStatus). Additive; without them a tasks block draws its action rows, as before.
 		$this->assertContains(needle: 'checklist', haystack: $blockItem['display']['enum']);
 		$this->assertSame(expected: 20, actual: $blockItem['doneWhen']['properties']['in']['maxItems']);
-		$this->assertSame(expected: '0.85.0', actual: self::$register['components']['schemas']['portal']['version']);
+		// 0.196.0 (portal 0.86.0): a note's `person` display and its `action` (note-person-display, board kvk/PtStatus 'Behandeld door'). Additive; a note without them draws as before.
+		$noteItem = $portal['blockNotes']['items']['properties'];
+		$this->assertContains(needle: 'person', haystack: $noteItem['display']['enum']);
+		$this->assertSame(expected: '^[A-Za-z][A-Za-z0-9_]{0,63}$', actual: $noteItem['action']['pattern']);
+		$this->assertSame(expected: '0.86.0', actual: self::$register['components']['schemas']['portal']['version']);
 		// 0.117.0 (portalPage 0.11.0): a collection's `messages` provider and the `messages` block with its `askAction` and `askLabel` (capability-rows-said-and-planned T07). Additive; moved past 0.116.0 (portal-identity-from-the-admin) at merge time.
 		$this->assertContains(needle: 'messages', haystack: self::$register['components']['schemas']['portalPage']['properties']['pages']['items']['properties']['blocks']['items']['properties']['type']['enum']);
 		// development's 0.115.0 (portal 0.32.0): `traffic.excludedPaths`, the pages the collector writes no visitor row for (intake-report-pages T07). Additive; moved past development's 0.114.0 and portal 0.31.0 at merge time.

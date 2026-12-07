@@ -41,7 +41,7 @@ class PortalBlockNotes {
 	/**
 	 * The ways a note's lines may draw besides plain lines.
 	 */
-	public const DISPLAYS = ['rows', 'terms'];
+	public const DISPLAYS = ['rows', 'terms', 'person'];
 
 	/**
 	 * The placeholders a note fills without a record: the signed-in person,
@@ -126,7 +126,14 @@ class PortalBlockNotes {
 			$one['route'] = $route;
 		}
 
-		if (isset($one['route']) === false) {
+		// Without a route, a label may name the button that opens a call to
+		// action of the page (`action`, board kvk/PtStatus "Vraag stellen").
+		$action = $this->text(value: ($note['action'] ?? ''), length: self::LABEL_LENGTH);
+		if (isset($one['route']) === false && isset($one['label']) === true && preg_match('/^[A-Za-z][A-Za-z0-9_]{0,63}$/', $action) === 1) {
+			$one['action'] = $action;
+		}
+
+		if (isset($one['route']) === false && isset($one['action']) === false) {
 			unset($one['label']);
 		}
 
@@ -170,7 +177,8 @@ class PortalBlockNotes {
 		}
 
 		// How the lines draw, with or without a record: `rows` (a head and a
-		// line under it) or `terms` (a small term over its value).
+		// line under it), `terms` (a small term over its value) or `person`
+		// (a tile with initials beside a name and its line).
 		$display = ($note['display'] ?? null);
 		if (in_array($display, self::DISPLAYS, true) === true) {
 			$out['display'] = $display;

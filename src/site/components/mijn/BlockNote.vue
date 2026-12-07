@@ -40,6 +40,15 @@
 			<strong>{{ note.figure }}</strong>
 			<span v-if="note.figureNote">{{ note.figureNote }}</span>
 		</p>
+		<!-- A person (display `person`, board kvk/PtStatus "Behandeld door"):
+		     a square tile with their initials, the name and the line under it. -->
+		<div v-if="note.person" class="pq-block-note__person" data-testid="mijn-block-note-person">
+			<span class="pq-block-note__initials" aria-hidden="true">{{ note.person.initials }}</span>
+			<span class="pq-block-note__person-words">
+				<strong>{{ note.person.name }}</strong>
+				<span v-if="note.person.sub">{{ note.person.sub }}</span>
+			</span>
+		</div>
 		<!-- Terms, each small over its value ("Naam", "Esther van Dam"),
 		     then the note's own sentence. -->
 		<dl v-if="note.terms && note.terms.length" class="pq-block-note__terms" data-testid="mijn-block-note-terms">
@@ -74,6 +83,17 @@
 			</template>
 			<template v-else>{{ note.text }}</template>
 		</p>
+		<!-- A button that opens a call to action of the page ("Vraag
+		     stellen"), outlined, when the note names one instead of a route. -->
+		<p v-if="!note.route && note.action && note.label" class="pq-block-note__action">
+			<button
+				type="button"
+				class="utrecht-button utrecht-button--secondary-action"
+				data-testid="mijn-block-note-action"
+				@click="$emit('action', note.action)">
+				{{ note.label }}
+			</button>
+		</p>
 		<p v-if="note.route" class="pq-block-note__link">
 			<a
 				class="utrecht-link"
@@ -97,7 +117,7 @@ export default {
 	name: 'BlockNote',
 
 	props: {
-		/** The note in the page language: `{title, text, label, route, icon}`. */
+		/** The note in the page language: `{title, text, label, route, action, icon, person}`. */
 		note: { type: Object, required: true },
 		/** In the page's side column: a section with a heading, not a line under a block. */
 		aside: { type: Boolean, default: false },
@@ -105,7 +125,7 @@ export default {
 		level: { type: Number, default: 2 },
 	},
 
-	emits: ['navigate'],
+	emits: ['navigate', 'action'],
 
 	computed: {
 		/**
@@ -254,6 +274,51 @@ export default {
 .pq-block-note__rows li {
 	display: grid;
 	gap: 0.125rem;
+}
+
+/* A person: a square tile with initials beside the name and its line.
+   Tile size, colours, radius and the name's weight are tokens
+   (note-person-*), the defaults follow the heading colour. */
+.pq-block-note__person {
+	display: flex;
+	align-items: center;
+	gap: var(--nldesign-website-note-person-gap, 0.75rem);
+}
+
+.pq-block-note__initials {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: var(--nldesign-website-note-person-tile-size, 2.5rem);
+	block-size: var(--nldesign-website-note-person-tile-size, 2.5rem);
+	border-radius: var(--nldesign-website-note-person-tile-radius, 0);
+	background: var(--nldesign-website-note-person-tile-background, var(--utrecht-heading-color, CanvasText));
+	color: var(--nldesign-website-note-person-tile-color, Canvas);
+	font-size: var(--nldesign-website-note-person-tile-font-size, 0.875rem);
+	font-weight: 700;
+}
+
+.pq-block-note__person-words {
+	display: flex;
+	flex-direction: column;
+	gap: 0.125rem;
+	font-size: var(--nldesign-website-note-person-font-size, 0.9375rem);
+}
+
+.pq-block-note__person-words strong {
+	font-weight: var(--nldesign-website-note-person-name-weight, 500);
+}
+
+.pq-block-note__person-words span {
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, var(--utrecht-document-color, CanvasText))
+	);
+}
+
+.pq-block-note__action .utrecht-button {
+	min-block-size: var(--nldesign-website-note-action-min-height, 2.5rem);
 }
 
 /* In the side column: a section on the subtle ground, as the boards draw "Uw rechten". */
