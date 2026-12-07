@@ -275,8 +275,14 @@ const embed = {
 		// client and its words load as their own 7 KiB chunk, fetched only by a
 		// form that keeps drafts; the entry grew 1,065 B for the connection, the
 		// lazy load and the restore (169,604 B on development, 170,669 B with it).
-		maxAssetSize: 167 * 1024,
-		maxEntrypointSize: 167 * 1024,
+		//
+		// 168 KiB, was 167 (7 Dec 2026, nextcloud-vue 2.312.0-dev.33 -> dev.57):
+		// dev.57 depends on @nextcloud/dialogs 8, which needs vue ^3.5.44, so
+		// Vue moves 3.5.43 -> 3.5.44, its lowest allowed patch. The embed's Vue
+		// runtime grew 1,250 B (170,760 B -> 172,010 B) with no portaliq module
+		// changed. With Vue 3.5.47 the build reported 169 KiB.
+		maxAssetSize: 168 * 1024,
+		maxEntrypointSize: 168 * 1024,
 	},
 }
 
