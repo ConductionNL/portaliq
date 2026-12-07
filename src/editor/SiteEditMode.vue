@@ -161,11 +161,14 @@
 			:formRows="formRows"
 			publicOnly />
 
-		<PageHistoryDialog
-			v-model:open="historyOpen"
-			:pageId="pageId"
+		<CnPageHistoryDialog
+			:open="historyOpen"
+			:pageName="state.page?.title || ''"
+			:load="loadHistory"
 			:busy="state.saving"
-			@restore="restore" />
+			published
+			@restore="restore"
+			@close="historyOpen = false" />
 		<CnPublishPageDialog
 			:open="confirmingPublish"
 			:pageName="state.page?.title || ''"
@@ -176,15 +179,15 @@
 </template>
 
 <script>
-import { CnPublishPageDialog } from '@conduction/nextcloud-vue'
+import { CnPageHistoryDialog, CnPublishPageDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { register, translate } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import { reactive } from 'vue'
-import PageHistoryDialog from '../dialogs/PageHistoryDialog.vue'
 import PageGridEditor from './PageGridEditor.vue'
 import SiteMenuPanel from './SiteMenuPanel.vue'
 import SitePagesPanel from './SitePagesPanel.vue'
+import { pageHistoryLoader } from '../lib/pageHistory.js'
 import { defaultSizeFor } from '../lib/pageWidgetCatalogue.js'
 import { fetchCatalogueKinds } from '../site/lib/publicCatalogue.js'
 import {
@@ -229,7 +232,7 @@ export default {
 		NcLoadingIcon,
 		NcNoteCard,
 		PageGridEditor,
-		PageHistoryDialog,
+		CnPageHistoryDialog,
 		CnPublishPageDialog,
 		SiteMenuPanel,
 		SitePagesPanel,
@@ -411,6 +414,20 @@ export default {
 		 *
 		 * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-an-editor-must-be-able-to-edit-a-page-in-place-on-the-portal-req-pie-006
 		 */
+		/**
+		 * The history the kit's dialog reads: this page's published versions.
+		 *
+		 * @return {Promise<Array>} The versions, newest first.
+		 * @spec openspec/specs/site-page-seo-history-and-media/spec.md
+		 */
+		loadHistory() {
+			return pageHistoryLoader({
+				get: (url) => axios.get(url),
+				// The public site carries no webroot for generateUrl.
+				url: (path, params) => instanceUrl('/apps/portaliq' + path.replace('{id}', encodeURIComponent(String(params?.id ?? '')))),
+			}, this.pageId)()
+		},
+
 		async restore(version) {
 			this.historyOpen = false
 			await this.editor.restore(version)

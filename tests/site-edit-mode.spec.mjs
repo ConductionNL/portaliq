@@ -85,7 +85,7 @@ test('the portal edit mode is the shared editor with a public palette', () => {
 	assert.match(mode, /createPageEditor\(/)
 	assert.match(mode, /<PageGridEditor/)
 	assert.match(mode, /<PageGridEditor[\s\S]*?publicOnly/)
-	assert.match(mode, /<PageHistoryDialog/)
+	assert.match(mode, /<CnPageHistoryDialog/)
 	for (const id of ['site-edit-save', 'site-edit-publish', 'site-edit-discard', 'site-edit-undo', 'site-edit-redo', 'site-edit-leave', 'site-edit-history']) {
 		assert.match(mode, new RegExp(`data-testid="${id}"`), id)
 	}

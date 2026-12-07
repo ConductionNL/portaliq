@@ -34,7 +34,7 @@ describe('publishing makes the page public (1.1)', () => {
 		// hydra shared-page-editor-kit 4.3: portaliq's own dialog is gone.
 		for (const path of ['src/views/PageLayoutDesigner.vue', 'src/editor/SiteEditMode.vue']) {
 			const view = source(path)
-			assert.match(view, /import \{ CnPublishPageDialog \} from '@conduction\/nextcloud-vue'/)
+			assert.match(view, /import \{ (?:CnPageHistoryDialog, )?CnPublishPageDialog \} from '@conduction\/nextcloud-vue'/)
 			assert.doesNotMatch(view, /PublishPageDialog\.vue/)
 		}
 	})

@@ -10,9 +10,9 @@
  * A restore writes `draftBody` only: the live page keeps its `body` until the
  * editor publishes, the same rule as any draft save.
  *
- * The GET and the URL generator are handed in by
- * `src/dialogs/PageHistoryDialog.vue`, so `tests/page-history.spec.mjs` runs
- * this as a plain node script.
+ * The GET and the URL generator are handed in by `pageHistoryLoader` (the
+ * designer and the site edit mode, over the kit's `CnPageHistoryDialog`), so
+ * `tests/page-history.spec.mjs` runs this as a plain node script.
  *
  * @spec openspec/specs/site-page-seo-history-and-media/spec.md
  */
@@ -50,6 +50,27 @@ export function createPageHistory({ get, url }) {
 				}
 			}
 		},
+	}
+}
+
+/**
+ * The loader `CnPageHistoryDialog` calls: the page's published versions,
+ * newest first, and a rejection when the history cannot be read, so the
+ * kit's dialog says so (hydra shared-page-editor-kit 4.3).
+ *
+ * @param {object} deps The collaborators, as for `createPageHistory`.
+ * @param {string} pageId The page object's id.
+ * @return {() => Promise<Array<object>>} The loader.
+ * @spec openspec/specs/site-page-seo-history-and-media/spec.md
+ */
+export function pageHistoryLoader(deps, pageId) {
+	const history = createPageHistory(deps)
+	return async () => {
+		const result = await history.load(pageId)
+		if (result.state === 'error') {
+			throw new Error(result.reason || 'unavailable')
+		}
+		return result.versions
 	}
 }
 
