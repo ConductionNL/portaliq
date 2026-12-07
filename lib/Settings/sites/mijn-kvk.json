@@ -1103,7 +1103,7 @@
 				"app": "dossiq",
 				"badgeField": "statusPublicLabel",
 				"meta": "Zaaknummer {identifier}",
-				"intro": "Ontvangen op {receivedAt}. Je hoort uiterlijk {deadline} van ons.",
+				"intro": "Ontvangen op {receivedAt}. Je hoort uiterlijk {deadline} van ons. {statusPublicDescription}",
 				"buttons": [
 					{
 						"action": "replyToMessage",
@@ -1125,7 +1125,7 @@
 				"translations": {
 					"en": {
 						"meta": "Case number {identifier}",
-						"intro": "Received on {receivedAt}. You will hear from us by {deadline}."
+						"intro": "Received on {receivedAt}. You will hear from us by {deadline}. {statusPublicDescription}"
 					}
 				},
 				"trail": [
