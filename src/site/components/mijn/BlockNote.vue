@@ -12,7 +12,11 @@
 <template>
 	<div
 		class="pq-block-note"
-		:class="{ 'pq-block-note--aside': aside }"
+		:class="{
+			'pq-block-note--aside': aside,
+			'pq-block-note--person': Boolean(note.person),
+			'pq-block-note--bar': note.figure && note.figureDisplay === 'bar',
+		}"
 		data-testid="mijn-block-note">
 		<!-- In the side column the note is a section of its own, so its
 		     title is a heading there (a-portal-lays-out-contributed-blocks). -->
@@ -301,11 +305,13 @@ export default {
 .pq-block-note__figure--bar strong {
 	font-size: inherit;
 	font-weight: var(--nldesign-website-note-figure-line-weight, 500);
-	line-height: 1.5;
+	line-height: var(--nldesign-website-note-figure-line-height, normal);
+	color: var(--nldesign-website-note-figure-line-color, var(--utrecht-document-color, inherit));
 }
 
 .pq-block-note__figure--bar span {
-	font-size: inherit;
+	font-size: var(--nldesign-website-note-figure-line-note-font-size, 0.875rem);
+	font-weight: var(--nldesign-website-note-figure-line-note-weight, 300);
 }
 
 .pq-block-note__bar {
@@ -357,13 +363,22 @@ export default {
 
 .pq-block-note__person-words strong {
 	font-weight: var(--nldesign-website-note-person-name-weight, 500);
+	color: var(--nldesign-website-note-person-name-color, var(--utrecht-document-color, inherit));
 }
 
 .pq-block-note__person-words span {
+	font-size: var(--nldesign-website-note-person-line-font-size, 0.875rem);
+	font-weight: var(--nldesign-website-note-person-line-weight, 300);
 	color: var(
 		--thematiq-website-text-muted,
 		var(--nldesign-color-text-muted, var(--utrecht-document-color, CanvasText))
 	);
+}
+
+/* The account's buttons take the account button height on a more specific
+   selector, so the note hands its own height down through that token. */
+.pq-block-note__action {
+	--nldesign-website-account-button-min-height: var(--nldesign-website-note-action-min-height, 2.5rem);
 }
 
 .pq-block-note__action .utrecht-button {
@@ -385,5 +400,16 @@ export default {
 .pq-block-note--aside .pq-block-note__text {
 	font-size: inherit;
 	color: inherit;
+}
+
+/* Beside a person or a term bar the sentence is a muted note under it, as
+   board kvk/PtStatus draws "Behandeld door" and "Termijn" (note-sentence-*). */
+.pq-block-note--aside:is(.pq-block-note--person, .pq-block-note--bar) .pq-block-note__text {
+	font-size: var(--nldesign-website-note-sentence-font-size, 0.875rem);
+	font-weight: var(--nldesign-website-note-sentence-weight, 300);
+	color: var(
+		--nldesign-website-note-sentence-color,
+		var(--thematiq-website-text-muted, var(--nldesign-color-text-muted, inherit))
+	);
 }
 </style>
