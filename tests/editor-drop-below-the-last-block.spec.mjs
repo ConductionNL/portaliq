@@ -25,12 +25,21 @@ test('the canvas keeps two empty rows below its grid to drop on', () => {
 	assert.ok(rule, 'the canvas rule is there')
 	const padding = rule[1].match(/padding-block-end:\s*(\d+)px/)
 	assert.ok(padding, 'the canvas leaves room below its grid')
-	assert.ok(Number(padding[1]) >= 2 * GRID_ROW_HEIGHT, `at least two rows (${2 * GRID_ROW_HEIGHT}px), got ${padding[1]}px`)
+	assert.ok(
+		Number(padding[1]) >= 2 * GRID_ROW_HEIGHT,
+		`at least two rows (${2 * GRID_ROW_HEIGHT}px), got ${padding[1]}px`,
+	)
 })
 
 test('a drop in that room lands in the row after the grid', () => {
 	// A grid of three rows: its bottom is at 3 rows from the canvas top.
 	const gridBottom = 3 * GRID_ROW_HEIGHT
-	const cell = cellFromDrop({ x: 40, y: 100 + gridBottom + 20, left: 0, top: 100, width: 600 })
+	const cell = cellFromDrop({
+		x: 40,
+		y: 100 + gridBottom + 20,
+		left: 0,
+		top: 100,
+		width: 600,
+	})
 	assert.deepEqual(cell, { gridX: 0, gridY: 3 })
 })
