@@ -16,6 +16,19 @@ export const metaOf = {
 	label: 'Gegevens op een rij',
 	nlds: 'Description List',
 	synonyms: ['gegevens', 'kenmerken', 'overzicht', 'in het kort', 'feiten'],
+	description: 'Gegevens als naam en waarde onder elkaar.',
+	sampleContent: {
+		items: [
+			{
+				term: 'Kosten',
+				description: '38,50 euro per jaar',
+			},
+			{
+				term: 'Doorlooptijd',
+				description: 'Vijf werkdagen',
+			},
+		],
+	},
 	fields: [
 		{
 			name: 'items',

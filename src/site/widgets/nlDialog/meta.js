@@ -23,6 +23,13 @@ export const metaOf = {
 		'overlay',
 		'melding met knop',
 	],
+	description: 'Een knop die een venster met tekst opent.',
+	sampleContent: {
+		buttonLabel: 'Lees de voorwaarden',
+		heading: 'Voorwaarden',
+		text: 'Je vergunning geldt een jaar.',
+		variant: 'dialog',
+	},
 	fields: [
 		{ name: 'buttonLabel', kind: 'string', label: 'Tekst op de knop' },
 		{ name: 'heading', kind: 'string', label: 'Kop in het venster' },

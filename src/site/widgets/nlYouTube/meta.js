@@ -16,8 +16,13 @@ export const metaOf = {
 	label: 'YouTube-video',
 	nlds: 'YouTube Video',
 	synonyms: ['youtube', 'video', 'film', 'insluiten'],
+	description: 'Een YouTube-video, pas geladen als de bezoeker op afspelen drukt.',
+	sampleContent: {
+		videoId: '',
+		caption: 'Zo vraag je een vergunning aan',
+	},
 	fields: [
-		{ name: 'videoId', kind: 'string', label: 'YouTube-id' },
+		{ name: 'videoId', required: true, kind: 'string', label: 'YouTube-id' },
 		{ name: 'caption', kind: 'string', label: 'Onderschrift' },
 	],
 	defaultSize: { gridWidth: 6, gridHeight: 4 },

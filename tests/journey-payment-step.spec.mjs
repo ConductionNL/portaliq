@@ -57,6 +57,7 @@ test("the step asks about the written row with the step's action, or the default
 		id: '6b1c-uuid',
 		action: 'journeyPaymentStep',
 		collection: '',
+		actionApp: 'shillinq',
 	})
 	assert.equal(
 		paymentStepTarget({ ...STEP, action: 'leges', collection: 'mine' }, SUBJECT)
@@ -71,6 +72,8 @@ test('a subject without a plain register, schema or id is no target', () => {
 	assert.equal(paymentStepTarget(STEP, { ...SUBJECT, register: '../x' }), null)
 	assert.equal(paymentStepTarget(STEP, { ...SUBJECT, schema: 'a/b' }), null)
 	assert.equal(paymentStepTarget({ ...STEP, collection: '?x=1' }, SUBJECT), null)
+	assert.equal(paymentStepTarget({ ...STEP, provider: '' }, SUBJECT), null)
+	assert.equal(paymentStepTarget({ ...STEP, provider: 'a&b' }, SUBJECT), null)
 })
 
 test('the request goes to the portal forward and carries the run, never an amount', () => {
@@ -85,7 +88,7 @@ test('the request goes to the portal forward and carries the run, never an amoun
 	)
 	assert.equal(
 		url,
-		'/index.php/apps/portaliq/portal/api/collections/zaken/parkeervergunning/6b1c-uuid/actions/journeyPaymentStep?collection=mine',
+		'/index.php/apps/portaliq/portal/api/collections/zaken/parkeervergunning/6b1c-uuid/actions/journeyPaymentStep?actionApp=shillinq&collection=mine',
 	)
 	assert.deepEqual(body, { runId: 'run-1', requestId: 'req-9' })
 	assert.ok(!url.includes('/apps/shillinq/'))

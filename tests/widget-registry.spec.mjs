@@ -85,8 +85,8 @@ test('every meta describes itself, and every widget has both halves', () => {
 		'a registry nothing is registered in proves nothing',
 	)
 
-	// The check can fail: a meta missing its group, its label or its size is
-	// reported, with the key named.
+	// The check can fail: a meta missing its group, its label, its size or its
+	// gallery line and sample content is reported, with the key named.
 	const broken = metaProblems(
 		{
 			key: 'nlBroken',
@@ -100,7 +100,7 @@ test('every meta describes itself, and every widget has both halves', () => {
 		},
 		'nlBroken',
 	)
-	assert.equal(broken.length, 7, broken.join('; '))
+	assert.equal(broken.length, 9, broken.join('; '))
 	assert.deepEqual(metaProblems(null, 'nlGone'), ['nlGone: no meta'])
 })
 
@@ -262,7 +262,8 @@ test('every widget renders its NL Design System classes and imports its CSS', ()
 		// appears in one.
 		if (own.includes(key)) {
 			assert.ok(
-				/#[0-9a-f]{3,8}\b/i.test(source) === false && /rgba?\(/i.test(source) === false,
+				/#[0-9a-f]{3,8}\b/i.test(source) === false
+					&& /rgba?\(/i.test(source) === false,
 				`${key} names a colour of its own instead of a token`,
 			)
 		}
@@ -277,8 +278,22 @@ test('the markdown class map covers the marks an author writes', () => {
 		new URL('../src/site/components/MarkdownBlock.vue', import.meta.url),
 		'utf8',
 	)
-	for (const tag of ['STRONG', 'EM', 'SUB', 'SUP', 'MARK', 'CODE', 'PRE', 'HR', 'IMG']) {
-		assert.match(source, new RegExp(`\\b${tag}: 'utrecht-`), `${tag} has no class`)
+	for (const tag of [
+		'STRONG',
+		'EM',
+		'SUB',
+		'SUP',
+		'MARK',
+		'CODE',
+		'PRE',
+		'HR',
+		'IMG',
+	]) {
+		assert.match(
+			source,
+			new RegExp(`\\b${tag}: 'utrecht-`),
+			`${tag} has no class`,
+		)
 	}
 
 	assert.ok(/\bLI: /.test(source) === false, 'LI must not be in the map')
@@ -324,16 +339,25 @@ test('a composed widget is listed once, made of recorded components, and kept ou
 			false,
 			`${entry.key} is in the NL Design System record as well`,
 		)
-		assert.ok(entry.composes.length > 0 && entry.why.trim() !== '', `${entry.key} says nothing about what it is`)
+		assert.ok(
+			entry.composes.length > 0 && entry.why.trim() !== '',
+			`${entry.key} says nothing about what it is`,
+		)
 		for (const name of entry.composes) {
-			assert.ok(components.has(name), `${entry.key} names "${name}", which is not in the record`)
+			assert.ok(
+				components.has(name),
+				`${entry.key} names "${name}", which is not in the record`,
+			)
 		}
 	}
 
 	// And every built widget is in exactly one of the two lists.
 	for (const key of Object.keys(loaders)) {
 		const inRecord = NLDS_COVERAGE.some((row) => row.key === key)
-		assert.ok(inRecord !== keys.includes(key), `${key} must be in exactly one of the record and the compositions`)
+		assert.ok(
+			inRecord !== keys.includes(key),
+			`${key} must be in exactly one of the record and the compositions`,
+		)
 	}
 })
 

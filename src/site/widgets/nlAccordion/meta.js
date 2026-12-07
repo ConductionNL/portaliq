@@ -23,6 +23,20 @@ export const metaOf = {
 		'accordeon',
 		'inklappen',
 	],
+	description: 'Vragen of teksten die een bezoeker openklapt.',
+	sampleContent: {
+		items: [
+			{
+				title: 'Hoe lang duurt het?',
+				text: 'Binnen vijf werkdagen.',
+			},
+			{
+				title: 'Wat kost het?',
+				text: '38,50 euro per jaar.',
+			},
+		],
+		firstOpen: true,
+	},
 	fields: [
 		{ name: 'items', kind: 'json', label: 'Onderdelen (titel, tekst)' },
 		{ name: 'headingLevel', kind: 'number', label: 'Niveau van de titels' },

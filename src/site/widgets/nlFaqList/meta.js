@@ -16,6 +16,11 @@ export const metaOf = {
 	label: 'Veelgestelde vragen',
 	nlds: 'Accordion, Heading, Link',
 	synonyms: ['faq', 'vragen', 'veelgestelde vragen', 'antwoorden', 'help'],
+	description: 'Veelgestelde vragen over een onderwerp.',
+	sampleContent: {
+		heading: 'Veelgestelde vragen',
+		all: true,
+	},
 	fields: [
 		{ name: 'heading', kind: 'string', label: 'Kop' },
 		{

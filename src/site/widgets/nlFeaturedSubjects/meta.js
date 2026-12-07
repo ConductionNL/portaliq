@@ -25,6 +25,11 @@ export const metaOf = {
 		'publicaties',
 		'home',
 	],
+	description: 'De onderwerpen die je wilt uitlichten.',
+	sampleContent: {
+		heading: 'Onderwerpen',
+		count: 6,
+	},
 	fields: [
 		{ name: 'heading', kind: 'string', label: 'Kop' },
 		{

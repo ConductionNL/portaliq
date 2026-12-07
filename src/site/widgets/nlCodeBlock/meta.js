@@ -16,6 +16,11 @@ export const metaOf = {
 	label: 'Codeblok',
 	nlds: 'Code Block',
 	synonyms: ['code', 'codeblok', 'voorbeeld', 'script'],
+	description: 'Een stukje code of vaste tekst, letterlijk getoond.',
+	sampleContent: {
+		code: 'GET /api/v1/afvalkalender',
+		label: 'Voorbeeld',
+	},
 	fields: [
 		{ name: 'code', kind: 'text', label: 'Code' },
 		{ name: 'label', kind: 'string', label: 'Wat het voorbeeld toont' },
