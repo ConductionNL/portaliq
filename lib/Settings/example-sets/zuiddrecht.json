@@ -2828,6 +2828,7 @@
 			"key": "inloggen-met-account",
 			"register": "portaliq",
 			"schema": "portal",
+			"optional": true,
 			"where": {
 				"slug": "zuiddrecht"
 			},
@@ -2847,6 +2848,7 @@
 			"key": "ondernemers-op-het-portaal",
 			"register": "portaliq",
 			"schema": "portal",
+			"optional": true,
 			"where": {
 				"slug": "zuiddrecht"
 			},
@@ -2858,6 +2860,7 @@
 			"key": "samenwerken-en-contacten",
 			"register": "portaliq",
 			"schema": "portal",
+			"optional": true,
 			"where": {
 				"slug": "zuiddrecht"
 			},

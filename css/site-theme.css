@@ -6370,6 +6370,8 @@ body:has(.pq-plain__header) .pq-site__skip {
  *                                              columns and the foot (24px)
  *   --nldesign-website-record-head-padding     the head card's padding (28px)
  *   --nldesign-website-record-head-button-min-height  the head's buttons (44px)
+ *   --nldesign-website-record-trail-min-height  the trail's line box (20px); the
+ *                                              trail's offset moves the page up
  *   --nldesign-website-record-step-heading-font-size / -font-weight
  *                                              a step title in a card (16px, 500)
  *   --nldesign-website-record-step-gap         marker to title and date (16px)
@@ -6391,6 +6393,26 @@ body:has(.pq-plain__header) .pq-site__skip {
 	/* The trail and the foot stand in the page's rows, without margins. */
 	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-record__trail {
 		margin-block-end: 0;
+	}
+
+	/* record-trail-offset-on-the-page: the trail's offset moves the whole
+	   page up, not the trail alone. On the trail it was a negative margin in
+	   the page's first row, and a grid row (the page with an aside) does not
+	   shrink below 0, so the head stood (offset - trail height) lower than
+	   the trail's height and the row gap put it. The trail's line box is the
+	   board's 20px (--nldesign-website-record-trail-min-height), as the other
+	   record-cards tokens default to the board's values. A set without an
+	   offset keeps its page where it was. */
+	.pq-site .pq-contribution-page:has(> .pq-record__head--titled):has(> .pq-record__trail) {
+		margin-block-start: var(--nldesign-website-record-trail-offset, 0);
+	}
+
+	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-record__trail.pq-record__trail {
+		margin-block-start: 0;
+	}
+
+	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-record__trail > .pq-record__trail-list {
+		min-block-size: var(--nldesign-website-record-trail-min-height, 20px);
 	}
 
 	.pq-site .pq-contribution-page:has(> .pq-record__head--titled):not(.pq-contribution-page--columns) {
