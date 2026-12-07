@@ -135,7 +135,6 @@ Editing in place shows the same grid, palette and inspector, in the portal's own
 
 Stopping edit mode with unsaved changes asks you to save the draft first, or to stop and lose them.
 
-
 ## Verification
 
 - Open the page on the portal, or choose **Bekijk op de site** (View on the site) in the designer. The published widgets show in the order and widths you set.
