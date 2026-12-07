@@ -131,6 +131,32 @@ final class PortalTenantContext {
 	}//end objectServiceForUuid()
 
 	/**
+	 * Run an operation acting for the organisation a slug names, so the rows it
+	 * writes belong to that organisation. Runs it as it is when OpenRegister
+	 * cannot act for an organisation or the slug names none.
+	 *
+	 * @param string   $organisation The organisation slug.
+	 * @param callable $operation    The operation.
+	 *
+	 * @return mixed What the operation returns.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t06
+	 */
+	public function runFor(string $organisation, callable $operation): mixed {
+		$objectService = $this->objectService();
+		if ($objectService === null || $organisation === '' || method_exists($objectService, self::ACT_FOR) === false) {
+			return $operation();
+		}
+
+		$uuid = $this->uuidFor(slug: $organisation);
+		if ($uuid === null || $uuid === '') {
+			return $operation();
+		}
+
+		return $objectService->runForOrganisation($uuid, $operation);
+	}//end runFor()
+
+	/**
 	 * Whether OpenRegister can run a write for an organisation with an app acting.
 	 *
 	 * @return bool True when its object service has `runForOrganisationAsApp()`.
