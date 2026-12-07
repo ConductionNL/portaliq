@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md
+ * @spec openspec/changes/archive/2026-12-07-case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\Portaliq\Contribution;
 /**
  * Normalises a collection's appointments declaration.
  *
- * @spec openspec/changes/case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-declare-the-appointments-of-one-record
+ * @spec openspec/changes/archive/2026-12-07-case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-declare-the-appointments-of-one-record
  */
 class AppointmentsProviderMethod {
 
@@ -42,7 +42,7 @@ class AppointmentsProviderMethod {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-declare-the-appointments-of-one-record
+	 * @spec openspec/changes/archive/2026-12-07-case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-declare-the-appointments-of-one-record
 	 */
 	public function normalise(array $collection): array {
 		if (array_key_exists('appointments', $collection) === false) {
@@ -76,7 +76,7 @@ class AppointmentsProviderMethod {
 	 *
 	 * @return array<int, array{title: string, location: string, start: string, end: string}>
 	 *
-	 * @spec openspec/changes/case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-one-records-appointments-are-served-to-the-person-it-is-about
+	 * @spec openspec/changes/archive/2026-12-07-case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-one-records-appointments-are-served-to-the-person-it-is-about
 	 */
 	public function appointments(array $entries): array {
 		$out = [];

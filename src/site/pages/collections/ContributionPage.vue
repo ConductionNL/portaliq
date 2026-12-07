@@ -1166,7 +1166,7 @@ export default {
 		 * (`at: top`).
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-stand-above-the-blocks
+		 * @spec openspec/changes/archive/2026-12-07-case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-stand-above-the-blocks
 		 */
 		asideNotesOnTop() {
 			return this.asideNotes.filter((note) => note?.at === 'top')
@@ -1177,7 +1177,7 @@ export default {
 		 * did before `at` existed.
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-stand-above-the-blocks
+		 * @spec openspec/changes/archive/2026-12-07-case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-stand-above-the-blocks
 		 */
 		asideNotesUnder() {
 			return this.asideNotes.filter((note) => note?.at !== 'top')
