@@ -48,7 +48,7 @@ interface PortalJourneyRunsInterface {
 	 *
 	 * @return array{status: int, body: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+	 * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
 	 */
 	public function journey(string $journeyId, string $subjectRef): array;
 
@@ -64,7 +64,7 @@ interface PortalJourneyRunsInterface {
 	 *
 	 * @return array{status: int, body: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+	 * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
 	 */
 	public function answer(string $journeyId, string $subjectRef, string $stepId, array $answers, ?string $draftId, ?string $idempotencyKey): array;
 
@@ -79,7 +79,7 @@ interface PortalJourneyRunsInterface {
 	 *
 	 * @return array{status: int, body: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+	 * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
 	 */
 	public function save(string $journeyId, string $subjectRef, string $stepId, array $answers, ?string $draftId): array;
 
@@ -92,7 +92,7 @@ interface PortalJourneyRunsInterface {
 	 *
 	 * @return array{status: int, body: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+	 * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
 	 */
 	public function resume(string $journeyId, string $subjectRef, ?string $runId): array;
 }//end interface

@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+ * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
 /**
  * Which journeys a resident may run, and what their committed writes carry.
  *
- * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+ * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
  */
 class JourneyWriteStamps {
 	use ObjectRowNormaliser;
@@ -76,7 +76,7 @@ class JourneyWriteStamps {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+	 * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
 	 */
 	public function bindingFor(string $journeyId): ?array {
 		$journeyId = trim($journeyId);
@@ -109,7 +109,7 @@ class JourneyWriteStamps {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+	 * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
 	 */
 	public function valuesFor(array $binding, string $subjectRef): array {
 		$destination = ($binding['destination'] ?? []);
@@ -146,7 +146,7 @@ class JourneyWriteStamps {
 	 *
 	 * @return int How many objects were stamped.
 	 *
-	 * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+	 * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
 	 */
 	public function stamp(array $binding, string $subjectRef, ?array $committed): int {
 		$register = trim((string)($binding['destination']['register'] ?? ''));

@@ -6,7 +6,7 @@
  * script, the first time a resident opens a journey page (as the editor is
  * loaded, `loadSiteEditor.js`).
  *
- * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+ * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
  */
 
 let loading = null
@@ -30,7 +30,7 @@ export function besideSiteBundle(file, doc = document) {
  * The journey bundle's mount API, loading the bundle once.
  *
  * @return {Promise<{mount: (element: HTMLElement, options: object) => (() => void)}>} The journey bundle.
- * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+ * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
  */
 export function loadJourneyBundle() {
 	if (window.PortaliqJourney) {

@@ -9,7 +9,7 @@
  * (`/portal/api/journeys/{id}/runs/answer|save|resume`) and cnFetch carries the
  * bearer while the page is on screen. The browser never calls OpenRegister.
  *
- * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+ * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
  */
 
 /** A journey id the proxy accepts: a uuid or a slug, one path segment. */
@@ -34,7 +34,7 @@ export const JOURNEY_PAGE_WORDS = Object.freeze({
  * @param {object|null} entry The menu entry on screen.
  * @return {string} The journey id; '' when the entry names none plainly.
  *
- * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+ * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
  */
 export function journeyIdOf(entry) {
 	const id = String(entry?.page?.journey ?? '').trim()
@@ -48,7 +48,7 @@ export function journeyIdOf(entry) {
  * @param {string} journeyId The journey.
  * @return {string} The base; the store appends `/answer`, `/save` and `/resume`.
  *
- * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+ * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
  */
 export function journeyRunEndpoint(authBase, journeyId) {
 	return `${String(authBase || '').replace(/\/$/, '')}/journeys/${encodeURIComponent(journeyId)}/runs`
@@ -61,7 +61,7 @@ export function journeyRunEndpoint(authBase, journeyId) {
  * @param {() => (string|null)} readToken Reads the current portal bearer.
  * @return {{host: string, baseUrl: string, credential: () => string}} The transport for `configureCnFetch`.
  *
- * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+ * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
  */
 export function portalJourneyTransport(readToken) {
 	return {
@@ -88,7 +88,7 @@ export function portalJourneyTransport(readToken) {
  * @param {typeof fetch} [fetchImpl] The fetch to use.
  * @return {Promise<{state: string, journey: (object|null)}>} `state` is `ready`, `signIn`, `missing` or `failed`.
  *
- * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+ * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
  */
 export async function loadJourney(request, fetchImpl = fetch) {
 	const { authBase, journeyId, token } = request

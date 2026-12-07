@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+ * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use OCP\IRequest;
  * The four journey routes of the portal. Without a portal session every one
  * answers 401 and reaches nothing.
  *
- * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+ * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
  */
 class PortalJourneyRunController extends Controller {
 
@@ -69,7 +69,7 @@ class PortalJourneyRunController extends Controller {
 	 *
 	 * @return JSONResponse `{journey}`; 401 without a session; OpenRegister's 401, 403 or 404; 503.
 	 *
-	 * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+	 * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -85,7 +85,7 @@ class PortalJourneyRunController extends Controller {
 	 *
 	 * @return JSONResponse `{journey, step, next, fields, committed}`; 401 without a session; OpenRegister's refusal; 503.
 	 *
-	 * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+	 * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -115,7 +115,7 @@ class PortalJourneyRunController extends Controller {
 	 *
 	 * @return JSONResponse `{id, status}`; 401 without a session; OpenRegister's refusal; 503.
 	 *
-	 * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+	 * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -139,7 +139,7 @@ class PortalJourneyRunController extends Controller {
 	 *
 	 * @return JSONResponse `{journey, run, step, fields, answers, updatedAt}`; 401 without a session; 404 for every other run; 503.
 	 *
-	 * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+	 * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
