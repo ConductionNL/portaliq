@@ -62,6 +62,60 @@
 			"budgetMs": 150,
 			"expires": "2027-03-01",
 			"reason": "Newman error paths only: a made-up id makes OpenRegister look in every magic table before it answers not found. Measured at or near the 300 ms PR budget on a clean NC34+PG16 php -S stack (7 Dec 2026); the lookup needs an OpenRegister speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/portaliq/api/articles",
+			"budgetMs": 240,
+			"expires": "2027-03-01",
+			"reason": "Newman seeded flows (portaliq-api-flows): article create is an OpenRegister object write with its audit trail and hooks. Measured up to 432 ms over 3 runs on a clean NC34+PG16 php -S stack (7 Dec 2026); the write path needs an OpenRegister speed pass."
+		},
+		{
+			"request": "PATCH /index.php/apps/portaliq/api/articles/*",
+			"budgetMs": 230,
+			"expires": "2027-03-01",
+			"reason": "Newman seeded flows (portaliq-api-flows): article update is an OpenRegister object write with its audit trail and hooks. Measured up to 426 ms over 3 runs on a clean NC34+PG16 php -S stack (7 Dec 2026); the write path needs an OpenRegister speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/portaliq/api/articles/*",
+			"budgetMs": 230,
+			"expires": "2027-03-01",
+			"reason": "Newman seeded flows (portaliq-api-flows): article publish/archive/transition is an OpenRegister object write with its audit trail and hooks. Measured up to 429 ms over 3 runs on a clean NC34+PG16 php -S stack (7 Dec 2026); the write path needs an OpenRegister speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/portaliq/api/news",
+			"budgetMs": 210,
+			"expires": "2027-03-01",
+			"reason": "Newman seeded flows (portaliq-api-flows): news item create is an OpenRegister object write with its audit trail and hooks. Measured up to 389 ms over 3 runs on a clean NC34+PG16 php -S stack (7 Dec 2026); the write path needs an OpenRegister speed pass."
+		},
+		{
+			"request": "PUT /index.php/apps/portaliq/api/news/*",
+			"budgetMs": 240,
+			"expires": "2027-03-01",
+			"reason": "Newman seeded flows (portaliq-api-flows): news item update/publish/unpublish is an OpenRegister object write with its audit trail and hooks. Measured up to 437 ms over 3 runs on a clean NC34+PG16 php -S stack (7 Dec 2026); the write path needs an OpenRegister speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/portaliq/api/newsletters",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Newman seeded flows (portaliq-api-flows): newsletter create is an OpenRegister object write with its audit trail and hooks. Measured up to 359 ms over 3 runs on a clean NC34+PG16 php -S stack (7 Dec 2026); the write path needs an OpenRegister speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/portaliq/api/events",
+			"budgetMs": 190,
+			"expires": "2027-03-01",
+			"reason": "Newman seeded flows (portaliq-api-flows): event create is an OpenRegister object write with its audit trail and hooks. Measured up to 354 ms over 3 runs on a clean NC34+PG16 php -S stack (7 Dec 2026); the write path needs an OpenRegister speed pass."
+		},
+		{
+			"request": "PUT /index.php/apps/portaliq/api/events/*",
+			"budgetMs": 230,
+			"expires": "2027-03-01",
+			"reason": "Newman seeded flows (portaliq-api-flows): event publish is an OpenRegister object write with its audit trail and hooks. Measured up to 424 ms over 3 runs on a clean NC34+PG16 php -S stack (7 Dec 2026); the write path needs an OpenRegister speed pass."
+		},
+		{
+			"request": "DELETE /index.php/apps/openregister/api/objects/*",
+			"budgetMs": 270,
+			"expires": "2027-03-01",
+			"reason": "Newman seeded flows (portaliq-api-flows): cleanup delete of a seeded object is an OpenRegister object write with its audit trail and hooks. Measured up to 498 ms over 3 runs on a clean NC34+PG16 php -S stack (7 Dec 2026); the write path needs an OpenRegister speed pass."
 		}
 	]
 }

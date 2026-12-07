@@ -3311,8 +3311,8 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"GET /api/portals/{slug}/home-page refuses a non-admin caller (403)\", function () {",
-									"    pm.response.to.have.status(403);",
+									"pm.test(\"GET /api/portals/{slug}/home-page refuses a non-admin caller (404, the portal is not disclosed)\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
 									"pm.test('the refusal leaks no data', function () {",
 									"    pm.expect(pm.response.text()).to.not.include('\"results\":[{');",
