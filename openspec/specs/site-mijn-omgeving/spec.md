@@ -27,7 +27,7 @@ A case card MUST be one link whose name is the case title. It MUST show the case
 #### Scenario: A running Woo request
 - GIVEN a case "Woo-verzoek bomenkap Lindelaan", status "In behandeling", reference "2026-0003", step 2 of 4, answer by 30 October, the resident's turn
 - WHEN the card renders, as in `DossiqOverview.dc.html`
-- THEN it reads "In behandeling", "Zaak 2026-0003", "Stap 2 van 4", "Antwoord uiterlijk 30 oktober" and "U bent aan zet"
+- THEN it reads "In behandeling", "Zaak 2026-0003", "Stap 2 van 4", "Antwoord uiterlijk 30 oktober" and "Wacht op u"
 
 #### Scenario: A case without progress data
 - GIVEN a `cases` collection without `steps`, `dueField` or `turnField`
@@ -52,6 +52,12 @@ A task or message row MUST be a list item with one link that names the row. A de
 - WHEN the inbox block renders
 - THEN the row carries "Nieuw" and a screen reader hears it with the link name
 
+#### Scenario: The words on a French or German page
+- GIVEN Mijn Lindenmark, which reads nl, en, fr and de, and Noor acting for two parties
+- WHEN she opens her overview in French (or German)
+- THEN the mijn components read French (German): the chooser says "Passer à" and "Tous ceux pour qui vous agissez" ("Wechseln zu", "Alle, für die Sie handeln"), and their dates and times are written in that language; a language the components do not carry reads English, never Dutch
+- @e2e exclude pinned by `tests/mijn-components.spec.mjs`
+
 ### Requirement: A case's documents and history MUST render as file items and a contact timeline (REQ-SMO-005)
 
 The documents block MUST list each document as a link that downloads it, with its name, its type and size in words ("PDF, 84 kB"), and who added it and when. The timeline block MUST list events newest first, each with its date and time and one sentence. Both MUST read the collection's existing `documents` and `timeline` providers.
@@ -73,13 +79,13 @@ The resident menu MUST render each page's declared `icon` before its label, deco
 
 ### Requirement: Mijn MUST open on what the resident still has to do (REQ-SMO-007)
 
-`/mijn` MUST render a home instead of redirecting to the first menu entry. It MUST start with a greeting and, when anything is open, "Dit moet u nog doen", listing open portal tasks and the rows of every `tasks` block on a home page, by deadline. It MUST then render every page a contribution marks `home: true`. Without any home page it MUST show the running cases and the newest messages. It MUST NOT be blank: with nothing to show it MUST show an empty state.
+`/mijn` MUST render a home instead of redirecting to the first menu entry. It MUST start with a greeting and, when anything is open, "Wat u nog moet doen" (board MyOverview), listing open portal tasks and the rows of every `tasks` block on a home page, by deadline. It MUST then render every page a contribution marks `home: true`. Without any home page it MUST show the running cases and the newest messages. It MUST NOT be blank: with nothing to show it MUST show an empty state.
 
 #### Scenario: Sanne's overview in `DossiqOverview.dc.html`
 - GIVEN dossiq marks `overzicht` as `home: true` with a `tasks` block on `vragenAanU`
 - AND one open question with deadline 12 October
 - WHEN Sanne opens `/mijn`
-- THEN the first section is "Dit moet u nog doen" with "Beantwoord onze vraag over uw Woo-verzoek" and "Voor 12 oktober"
+- THEN the first section is "Wat u nog moet doen" with "Beantwoord onze vraag over uw Woo-verzoek" and "Voor 12 oktober"
 
 #### Scenario: A portal with nothing to do
 - GIVEN a resident with no tasks, cases or messages
@@ -88,12 +94,15 @@ The resident menu MUST render each page's declared `icon` before its label, deco
 
 ### Requirement: The resident MUST see and switch for whom they act (REQ-SMO-008)
 
-While a resident acts for someone else, every signed-in page MUST show a bar that names that party and offers a link back to acting for themselves. A page with `records` MUST show a switcher over the collection's rows as a radio group, with initials, a title and a subtitle. The chosen row MUST be part of the route. Switching MUST move focus to the page heading.
+While a resident acts for someone else, "Mijn overzicht" and "Mijn zaken" MUST show one bar: "U regelt nu zaken voor {party}", with the selector "Wissel naar" inside it (board `huisstijl/NamensBalk`). There is no second selector. The options MUST be the resident themselves ("Uzelf" with their name), each party they act for, named by its label, and "Iedereen voor wie u zaken regelt". The current party MUST be selected. Choosing a party MUST show only that party's cases. For the resident themselves the bar MUST read "U regelt nu uw eigen zaken.", and for everyone "U ziet nu de zaken van iedereen voor wie u zaken regelt." The bar MUST hold the link "Toegang tot zaken regelen". A page with `records` MUST show a switcher over the collection's rows as a radio group, with initials, a title and a subtitle. The chosen row MUST be part of the route. Switching MUST move focus to the page heading.
 
-#### Scenario: Linda acts for her father, `DossiqPhone.dc.html`
+#### Scenario: Linda acts for her father, `huisstijl/NamensBalk`
 - GIVEN Linda Bakker holds an active mandate for H. Bakker and has chosen it
-- WHEN any signed-in page renders
-- THEN a bar reads "U regelt nu zaken voor uw vader, H. Bakker" with "Wissel naar uzelf"
+- WHEN she opens "Mijn overzicht" or "Mijn zaken"
+- THEN the bar reads "U regelt nu zaken voor uw vader, H. Bakker"
+- AND "Wissel naar" offers "Uzelf, Linda Bakker", "Uw vader, H. Bakker" and "Iedereen voor wie u zaken regelt"
+- AND after "Uzelf" the bar reads "U regelt nu uw eigen zaken.", after "Iedereen" it reads "U ziet nu de zaken van iedereen voor wie u zaken regelt."
+- AND "Mijn zaken" shows only his cases
 
 #### Scenario: A guardian switches child, `Main.dc.html`
 - GIVEN the guardian overview declares `records: parentChildren` and the guardian has Vera and Sami
@@ -118,3 +127,270 @@ When a link opens a record of a collection (a notice, a message, a task, a case 
 - AND a message links to case 2026-0003
 - WHEN the resident follows the link
 - THEN the case page opens with case 2026-0003 chosen
+
+### Requirement: This month keeps this week's past days
+
+A calendar block drawn as tiles with `range: month` MUST start at this week's Monday, so the past
+days of the current week stay in view, and MUST mark today's tile with `aria-current="date"`.
+Without that range the tiles MUST start at today.
+
+#### Scenario: A Thursday visitor
+@e2e exclude Rendered in node: tests/site-look/month-keeps-this-week.spec.mjs
+- GIVEN items on Thursday 1, Monday 5, Wednesday 7, Thursday 8 and Friday 9 October, and today Thursday 8 October
+- WHEN "Deze maand" renders with `range: month`
+- THEN it shows 5, 7, 8 and 9 October, with 8 October marked as today
+
+### Requirement: A documents block for each record shows one group per record
+
+A documents block with `eachRecord: true` MUST load its collection and draw one group per row, in the collection's order. Each group MUST be headed by the row's `titleFields` joined by a space, else the block's `label`, with the row's `subtitleFields`, else the block's `subtitle`, beside the heading, and MUST carry a heading id of its own. A group that lists nothing MUST say the block's `emptyLabel` when it has one. A document of a collection that is not a case collection MUST read its day, then its type and size ("2 oktober 2026 · PDF, 84 kB"), without naming a sender.
+
+#### Scenario: Vera and Sami
+- GIVEN Fatima may read Vera (Groep 7) and Sami (Groep 4) in `parentChildren`
+- WHEN she opens "Rapporten en documenten"
+- THEN she sees a group "Vera" with "Groep 7" beside it and a group "Sami" with "Groep 4"
+- AND Vera's report reads "12 februari 2026 · PDF"
+- @e2e exclude page logic, covered by `node --test tests/site-documents-groups.spec.mjs` ("a page that is no record page draws a group per child the guardian may read", "a paper that is not a case's reads its day, type and size, without a sender")
+
+### Requirement: The steps may draw the step that matters now as a highlight
+
+A `steps` block MAY declare `display: "highlight"` with `eyebrow`, `buttonLabel` and `page`. The
+site MUST then draw one card: the current step, else the first step that is not done, with the
+step's name and its day (and time), its description, and a button that opens the page when the page
+belongs to the same contribution. When every step is done it MUST draw no card.
+
+#### Scenario: The next assessment
+@e2e exclude Rendered in node: tests/site-look/steps-highlight.spec.mjs; PHPUnit PortalBlockResolverTest
+- GIVEN the current step "Tussenbeoordeling" on 13 October 2026 at 10:00 with a description
+- WHEN the placement page renders the highlight
+- THEN the card reads "Volgende stap", "Tussenbeoordeling op dinsdag 13 oktober, 10.00 uur", the description and a button "Zelfbeoordeling afmaken"
+
+### Requirement: A list row opens its collection's record page
+
+When a resident chooses a row of a collection list, and another page of the same app is that collection's record page (it declares `record` or `records` on the collection and carries no list block on it), the site MUST open that page on the row's route (`<record page>/<id>`), as REQ-SMO-010 opens a linked record. A page that shows the row itself MUST keep it: the collection's own record page, and a page with a `detail` or `citizenCase` block on the collection.
+
+#### Scenario: The assessor opens a shared portfolio from the overview
+- GIVEN learniq's assessor overview lists `eaSharedPortfolios`
+- AND its page `eaShare` is the record page of `eaSharedPortfolios`, out of the menu
+- WHEN the assessor chooses Sanne's row under "Met u gedeeld"
+- THEN the site opens `eaShare` on Sanne's share, with the entries it opens to him
+- @e2e exclude pure function, covered by `node --test tests/open-record.spec.mjs` ("a list row opens its collection's record page when that is another page of the app"); the live walk is learniq's mbo-assessor-flows spec
+
+#### Scenario: A quote's record page draws its facts with a detail block and still opens from the list
+- GIVEN pipelinq's `quote` page is the record page of `myQuotes`, with a `detail` block on `myQuotes` and the quote's lines
+- AND the page `quotes` lists `myQuotes`
+- WHEN Ahmed Benali chooses OFF-2026-0141 in the list
+- THEN `quote` opens on that quote's route, its name the page heading once, its facts, its lines and the accept form (board zuidwaard/PtQuoteAccept)
+- @e2e exclude covered by `node --test tests/open-record.spec.mjs` ("a record page that draws its record with a detail block is still the record page") and `tests/record-head.spec.mjs`; checked live on Nextcloud 34 + PostgreSQL 16
+
+#### Scenario: A list with its detail on the same page stays put
+- GIVEN a page lists a collection and shows the chosen row in a `detail` block
+- WHEN the resident chooses a row
+- THEN the row is marked on that page and the detail block shows it
+- @e2e exclude pure function, covered by `node --test tests/open-record.spec.mjs`
+
+### Requirement: My tasks lists what the apps ask of the resident
+
+"My tasks" MUST list, beside the resident's open portal tasks, the rows of every collection a contribution shows in a `tasks` block, once per app and collection, titled and dated as the first such block says. Only rows that match the collection's `defaultFilters` are listed. Each such row MUST open the page that shows its collection, with the row picked; when no page shows that collection and a `tasks` block on a record page names the row's `recordField`, the row MUST open that record (dossiq's request opens its case). The page MUST say there are no open tasks only when neither the portal tasks nor any such collection has a row.
+
+#### Scenario: A request for a missing document
+- GIVEN dossiq shows `vragenAanU` in a `tasks` block on its overview
+- AND Sanne has an open request "Stuur de bouwtekening van uw dakkapel"
+- WHEN she opens "Mijn taken"
+- THEN the request is listed with its deadline
+- AND choosing it opens the case it belongs to, where the request shows
+- @e2e exclude pinned by `tests/tasks-page.spec.mjs` "my tasks lists what an app asks beside the portal tasks, and is empty only when both are"; the live check on the rehearsal follows the merge
+
+#### Scenario: An answered request is no task
+- GIVEN `vragenAanU` declares `defaultFilters: {state: "open"}`
+- AND a request has `state: "answered"`
+- WHEN "Mijn taken" lists the tasks
+- THEN that request is not listed
+- @e2e exclude pinned by `tests/tasks-page.spec.mjs` "my tasks reads every collection an app shows in a tasks block, once"
+
+### Requirement: The steps may draw as a row of bars
+
+A `steps` block MAY declare `display: "bars"`. The site MUST then draw each step as a bar with the
+step's name and one line under it: the step's description, else its date when the step is done. The
+current step with a date MUST show its date: its description is the next-step card's text.
+The bar's colour MUST NOT be the only sign of a step's state: the current step MUST carry
+`aria-current="step"` and each step its state in words for a screen reader. Without the key the
+steps MUST stay the process-steps list.
+
+#### Scenario: Milan's placement
+@e2e exclude Rendered in node: tests/site-look/steps-as-bars.spec.mjs; PHPUnit PortalBlockResolverTest
+- GIVEN the placement steps "Overeenkomst getekend" (done, 27 August, described "27 augustus 2026"), "Werkplan gemaakt" (done, 9 September), "Tussenbeoordeling" (current)
+- WHEN the steps block with `display: "bars"` renders
+- THEN three bars stand in a row, "27 augustus" appears once, "9 september" under the second, and the third is the current step
+
+#### Scenario: The current step shows its day
+@e2e exclude Rendered in node: tests/site-look/steps-as-bars.spec.mjs
+- GIVEN the current step "Tussenbeoordeling" on 1 December with the visit's narrative as its description
+- WHEN the steps block with `display: "bars"` renders
+- THEN "1 december" stands under its bar and the narrative does not
+
+### Requirement: The documents block groups rows and adds the school's own papers
+
+The documents block MAY declare `groupBy` with a row field; it MUST then render one heading per distinct value, in the order the provider returned them, with that value's rows under it. It MAY declare `extraGroups`, each naming a heading and the register and schema of media whose OpenRegister object permissions are set per group; those MUST render as a group of their own and MUST contain only media OpenRegister's own permission check lets the signed-in person's Nextcloud account read. Portaliq MUST NOT filter the media by an audience rule of its own, and a session that is not a Nextcloud account MUST be shown none of them. A row with `isNew` MUST carry a "Nieuw" badge, and a row with `status` a pill in words.
+
+#### Scenario: Fatima's two children and the school's papers
+- **GIVEN** learniq returns Vera's reports with group "Groep 7" and Sami's with group "Groep 4", and the school's paper schema holds the school guide, readable for the parents' group
+- **WHEN** Fatima opens Rapporten en documenten
+- **THEN** she reads the headings "Groep 7", "Groep 4" and "Van school", the guide under "Van school"
+- @e2e exclude component behaviour covered by `node --test tests/site-documents-groups.spec.mjs`; the page by learniq's `tests/e2e/portal-design/wilgenboom.spec.ts`
+
+#### Scenario: A paper for another group
+- **GIVEN** a letter in the school's paper schema whose object permissions admit the groep 5 parents' group only
+- **WHEN** Fatima (groep 7 and groep 4) opens the page
+- **THEN** the letter is not shown
+- @e2e exclude OpenRegister's permission answer asserted in PHPUnit (`AudienceMediaReaderTest`)
+
+### Requirement: The documents block may offer a note, a bundle download and an upload
+
+The documents block MAY declare `note` (authored text, shown under the list), `bulkDownload` (a label, shown as one button above the list when the collection's `documents` declares a `bundle` method; portaliq streams the first entry that method answers) and `upload` (a create action of the contributing app with a file field). The bundle and the upload MUST go through the contributing app's declared endpoints and the signed-in person's own scope.
+
+#### Scenario: All valid certificates
+- **GIVEN** the employer's documents block declares a bundle download "Alle geldige certificaten downloaden"
+- **WHEN** Linda presses it
+- **THEN** one file is downloaded from learniq's bundle endpoint for her organisation
+- @e2e exclude spec-only proposal; asserted in learniq's proof run
+
+### Requirement: The overview shows running cases and the newest messages (REQ-RSP-014)
+
+When no contribution marks its own home page, the resident's overview SHALL show, below what they still have to do, their running cases from every cases collection and their newest messages.
+
+#### Scenario: A resident with cases and messages
+- **GIVEN** a resident with one open task, two running cases and three messages
+- **WHEN** they sign in
+- **THEN** the overview shows the task first, then the two running cases, then the newest messages
+@e2e tests/e2e/site-mijn-omgeving-live.spec.ts (node: tests/mijn-home.spec.mjs)
+
+### Requirement: A case on Mijn zaken opens on its own address
+
+A case card on Mijn zaken SHALL link to the case itself: the address is the case's own route on the page that shows it (`/mijn/<app>/<page>/<id>`), on a record page and on a page that lists the case's collection alike. Opening that address, by a click, a reload or a shared link, SHALL open that case on that page, not the list. A record link in a message or a task SHALL carry the record's route the same way.
+
+#### Scenario: A resident reloads an open case
+- GIVEN Sanne opened "Dakkapel Lindelaan 14" from Mijn zaken
+- WHEN she reloads the page, or sends the address to herself and opens it after signing in
+- THEN the address ends in the case's id and the case opens again, not the list of cases
+- @e2e exclude pinned by `tests/case-opens-on-its-route.spec.mjs`; the live check follows the merge
+
+### Requirement: The header menu bar may run edge to edge
+A portal with the designed header SHALL read the optional tokens `--nldesign-website-nav-padding-inline`,
+`--nldesign-website-nav-bar-bleed` and `--nldesign-website-nav-bar-min-width`. A token that is not set
+SHALL leave the menu as it was.
+
+#### Scenario: Mijn KVK draws one menu bar the width of the screen
+- GIVEN the kvk token set with item room 16px, bleed `max(0px, calc((100vw - 1212px) / 2))` and min width
+  `calc(100% + 2 * bleed)`
+- WHEN Fenna opens the overview at `/mijn` on a 1440 px screen
+- THEN the menu bar runs from x 0 to x 1440, "Overzicht" starts at x 114 and the items stand 32 px apart
+
+#### Scenario: a theme without the tokens is unchanged
+- GIVEN a theme that sets none of the three tokens
+- WHEN a resident opens a page of the portal
+- THEN the menu is as wide as its items, with 14 px room on each side of an item, as before
+
+### Requirement: A header menu item may take a fixed box, a gap and a shadow mark
+A portal with the designed header SHALL read the optional tokens `--nldesign-website-nav-gap`,
+`--nldesign-website-nav-item-height`, `--nldesign-website-nav-item-display`,
+`--nldesign-website-nav-current-bar-size` and `--nldesign-website-nav-current-shadow`. A token that is not
+set SHALL leave the menu as it was.
+
+#### Scenario: Mijn KVK draws its menu items as the board does
+- GIVEN the kvk token set with gap 4px, item height 52px, display flex, bar 0px and shadow
+  `inset 0 -4px 0 #aa418c`
+- WHEN Fenna opens the overview at `/mijn` on a 1440 px screen
+- THEN each menu item is 52 px high with its label centred, the items stand 4 px apart and "Overzicht"
+  is marked by a 4 px purple inset shadow and no separate bar
+
+#### Scenario: a theme without the tokens is unchanged
+- GIVEN a theme that sets none of the five tokens
+- WHEN a resident opens a page of the portal
+- THEN the menu items keep their padding, gap and 4 px bar, and a set with the in-line bar keeps it
+
+### Requirement: The overview's closing row may take the website's title sizes and spacing
+The own area's closing row SHALL read the optional tokens
+`--nldesign-website-account-check-title-font-size`, `--nldesign-website-account-check-title-line-height`,
+`--nldesign-website-account-aside-title-font-size`, `--nldesign-website-account-aside-title-line-height`,
+`--nldesign-website-account-aside-gap`, `--nldesign-website-account-check-intro-gap` and
+`--nldesign-website-account-aside-tint-border-width`. A token that is not set SHALL leave the row as it was.
+
+#### Scenario: Mijn KVK draws its closing row after the board
+- GIVEN the kvk token set with check title 22px/26.4px, side titles 20px/24px, side gap 10px, intro gap
+  16px and tint edge 1px
+- WHEN Fenna opens the overview at `/mijn` signed in
+- THEN "Klopt je inschrijving nog?" is 22/26.4, "Je organisatie", "Zo herken je KVK" and "Hulp nodig?"
+  are 20/24, and "Zo herken je KVK" has a 1px edge in its tint
+
+#### Scenario: a theme without the tokens is unchanged
+- GIVEN a theme that sets none of the tokens
+- WHEN a resident opens `/mijn`
+- THEN the closing row's titles, spacing and tinted blocks are as before
+
+### Requirement: The own area may take the website's tile face, greeting line box and top spacing
+The own area SHALL read the optional tokens `--nldesign-website-quick-tile-label-font-family`,
+`--nldesign-website-account-greeting-line-height` and
+`--nldesign-website-account-content-padding-block-start`. A token that is not set SHALL leave the own
+area as it was.
+
+#### Scenario: Mijn KVK draws its overview type after the board
+- GIVEN the kvk token set with tile face Ciutadella, tile line height 24px, greeting line height 43.2px
+  and content top padding 24px
+- WHEN Fenna opens the overview at `/mijn` signed in
+- THEN each tile title is Ciutadella 20/24, "Goedemorgen" has a 43.2 px line box and the date line
+  starts 48 px under the header
+
+#### Scenario: a theme without the tokens is unchanged
+- GIVEN a theme that sets none of the three tokens
+- WHEN a resident opens `/mijn`
+- THEN the tiles, the greeting and the column's top edge are as before
+
+### Requirement: The own area may take the website's content inset and button measures
+The own area SHALL read the optional tokens `--nldesign-website-account-content-inset`,
+`--nldesign-website-account-button-color`, `--nldesign-website-account-button-radius`,
+`--nldesign-website-account-button-min-height` and `--nldesign-website-account-button-padding-inline`.
+A token that is not set SHALL leave the own area as it was.
+
+#### Scenario: Mijn KVK draws its content and buttons after the board
+- GIVEN the kvk token set with an inset of 24px, button colour #aa418c, radius 0, min height 48px
+- WHEN Fenna opens the overview at `/mijn` signed in
+- THEN the greeting starts 24 px inside the header container, "Wijziging doorgeven" is a square
+  #aa418c button 48 px high and "Uittreksel bestellen" is outlined in #aa418c
+
+#### Scenario: a theme without the tokens is unchanged
+- GIVEN a theme that sets none of the five tokens
+- WHEN a resident opens `/mijn`
+- THEN the content edge and the buttons are as before
+
+### Requirement: An own-area button link takes the own-area button measures
+A Utrecht button link (`utrecht-button-link--primary-action` or `--secondary-action`) inside the
+own area SHALL read the same optional tokens as an own-area button: `--nldesign-website-account-button-color`,
+`-radius`, `-min-height`, `-padding-inline`, `-padding-block`, and under
+`--nldesign-website-account-button-plain: on` its `-border-width` and `-font-weight`.
+A token that is not set SHALL leave the button link as `@utrecht/button-link-css` draws it.
+
+#### Scenario: "Naar de zaak" in Mijn KVK is drawn like the other own-area buttons
+- GIVEN the kvk token set (button colour #aa418c, radius 0, min height 48px, inline padding 24px, plain face on)
+- WHEN Fenna opens "Bevestiging van je inschrijving" in Berichten
+- THEN "Naar de zaak" is outlined 2px in #aa418c, square, weight 500, 24px inline padding
+
+#### Scenario: a theme without the tokens is unchanged
+- GIVEN a theme that sets none of the own-area button tokens
+- WHEN a resident opens a message with "Ga naar je zaak"
+- THEN the button link is drawn as before
+
+### Requirement: On the account ground a one-block header stands on that ground
+When the theme sets both `--nldesign-website-header-one-ground: on` and
+`--nldesign-website-account-ground: on`, a signed-in page SHALL paint the account ground colour
+on the site element, so the header is a block on the ground. The sign-in page and themes without
+both opt-ins SHALL be unchanged.
+
+#### Scenario: Mijn KVK's header is a white block on the grey page
+- GIVEN the kvk set (both opt-ins on, ground #efefef)
+- WHEN Fenna opens `/mijn` signed in
+- THEN the site element is #efefef and the header a white block on it
+
+#### Scenario: a set with only the account ground is unchanged
+- GIVEN a set with `--nldesign-website-account-ground: on` only
+- WHEN a resident opens `/mijn`
+- THEN the site element keeps its background and only the main is grey

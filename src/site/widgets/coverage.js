@@ -987,9 +987,24 @@ export function coverageByPlacement() {
  */
 export const SITE_COMPOSITIONS = [
 	{
+		key: 'nlInbox',
+		composes: ['Task List', 'Data Badge'],
+		why: "The signed-in visitor's newest messages as action rows, unread first (site-nlds-widget-palette T9).",
+	},
+	{
+		key: 'nlRecordSwitcher',
+		composes: ['Radio Group', 'Avatar'],
+		why: "For whom a page shows: a radio group over the signed-in visitor's own records (site-nlds-widget-palette T9).",
+	},
+	{
 		key: 'nlQuickTasks',
 		composes: ['Link List', 'Card as Link'],
 		why: 'The tasks a portal is visited for, as one card of tiles ("Direct regelen").',
+	},
+	{
+		key: 'nlStartTiles',
+		composes: ['Link List', 'Card as Link'],
+		why: 'The actions the contributing apps offer with a summary, as the "Direct regelen" tiles, each opening its page.',
 	},
 	{
 		key: 'nlNewsList',
@@ -1012,9 +1027,19 @@ export const SITE_COMPOSITIONS = [
 		why: 'A heading over columns of links on a band of its own ("Bestuur en organisatie").',
 	},
 	{
+		key: 'nlLocationMap',
+		composes: ['Heading', 'Link List', 'Button'],
+		why: 'The organisation\'s places as a numbered list beside a sketch map, with chips per kind of place and a route link ("Locaties").',
+	},
+	{
 		key: 'nlLookupForm',
 		composes: ['Form Field', 'Button'],
 		why: 'A few fields in one row and a button that opens a page with the answers in its address ("Toon mijn afvalkalender").',
+	},
+	{
+		key: 'nlLookupAnswer',
+		composes: ['Description List', 'Heading'],
+		why: 'The page a lookup form opens: what an app holds for a reference and a postcode, without signing in ("Je afspraak of storing volgen").',
 	},
 	{
 		key: 'nlCatalogue',
@@ -1026,5 +1051,40 @@ export const SITE_COMPOSITIONS = [
 			'Page Number Navigation',
 		],
 		why: 'The portal\'s public catalogue: search, facets, results and pages ("Cursusaanbod", "Opleidingen").',
+	},
+	{
+		key: 'nlPublicTable',
+		composes: ['Table'],
+		why: 'One kind of an app\'s public index as a table ("Toetsrooster 4 havo").',
+	},
+	{
+		key: 'nlPublicDetail',
+		composes: ['Description List', 'Heading', 'Button', 'Radio Button'],
+		why: 'The page of one course or programme of an app: facts, sections, dates with places and an enrol card.',
+	},
+	{
+		key: 'nlFaqList',
+		composes: ['Accordion', 'Heading', 'Link'],
+		why: "The portal's frequently asked questions, written once and shown on the pages they belong to.",
+	},
+	{
+		key: 'nlProductFinder',
+		composes: ['Heading', 'Button', 'Link List'],
+		why: 'Yes or no questions that rule out the portal\'s products, evaluated in the browser ("Welke vergunning past bij u?").',
+	},
+	{
+		key: 'nlFeaturedSubjects',
+		composes: ['Card as Link', 'Heading', 'Image'],
+		why: 'The subjects an administrator features in the publication catalogue, each linking to its page ("Uitgelichte onderwerpen").',
+	},
+	{
+		key: 'nlPortalCounts',
+		composes: ['Link List', 'Heading'],
+		why: 'What the portal publishes in numbers, each linking into the search with that filter set ("Wat we publiceren, in aantallen").',
+	},
+	{
+		key: 'nlSubjectLanding',
+		composes: ['Heading', 'Image', 'Paragraph'],
+		why: 'The page of one subject: its image, description and its own publications through the search block.',
 	},
 ]

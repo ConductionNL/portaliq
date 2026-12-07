@@ -6,10 +6,13 @@ namespace OCA\Portaliq\Tests\Unit\Service\Intake;
 
 use OCA\Portaliq\Service\CaseTypeVisibility;
 use OCA\Portaliq\Service\Intake\PortalFormBindingResolver;
+use OCA\Portaliq\Service\Intake\PortalReferenceLists;
+use OCA\Portaliq\Service\Intake\VisibleWhenLocal;
 use OCA\Portaliq\Service\Intake\PortalFormTrustLevel;
 use OCA\Portaliq\Service\PortalResolver;
 use OCA\Portaliq\Tests\Unit\Service\Identity\PortalIdentityStoreTrait;
 use PHPUnit\Framework\TestCase;
+use OCA\Portaliq\Contribution\FormStepsNormaliser;
 
 /**
  * portal-intake-form-as-an-object REQ-PIFO-001 and REQ-PIFO-002: a page binds
@@ -39,6 +42,38 @@ class PortalFormBindingResolverTest extends TestCase {
 		$this->assertSame(['postcode'], array_column($render['fields'], 'name'));
 
 	}//end testOnlyTheBoundAudiencesFormIsRendered()
+
+	/**
+	 * The render says whether the form keeps drafts, and never names its journey.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+	 */
+	public function testTheRenderSaysWhetherTheFormKeepsDrafts(): void {
+		$this->seedForm(audience: 'client', fields: [['name' => 'postcode', 'order' => 1]]);
+		$resolver = $this->resolver();
+
+		$keeps = $resolver->render(binding: $this->binding(extra: ['journeyRef' => 'journey-1']));
+		$plain = $resolver->render(binding: $this->binding());
+
+		$this->assertTrue(condition: $keeps['settings']['savesDrafts']);
+		$this->assertFalse(condition: $plain['settings']['savesDrafts']);
+		$this->assertStringNotContainsString(needle: 'journey-1', haystack: (string)json_encode(value: $keeps));
+	}//end testTheRenderSaysWhetherTheFormKeepsDrafts()
+
+	public function testTheRenderSaysHowAFormInPartsShowsItsProgress(): void {
+		$this->seedForm(audience: 'client', fields: [['name' => 'postcode', 'order' => 1]]);
+		$resolver = $this->resolver();
+
+		$tasks = $resolver->render(binding: $this->binding(extra: ['progress' => 'tasks']));
+		$plain = $resolver->render(binding: $this->binding());
+		$odd   = $resolver->render(binding: $this->binding(extra: ['progress' => 'sidebar']));
+
+		$this->assertSame(expected: 'tasks', actual: $tasks['settings']['progress']);
+		$this->assertSame(expected: 'steps', actual: $plain['settings']['progress']);
+		$this->assertSame(expected: 'steps', actual: $odd['settings']['progress']);
+	}//end testTheRenderSaysHowAFormInPartsShowsItsProgress()
 
 	public function testTheFieldsComeInTheFormsOwnOrder(): void {
 		$this->seedForm(audience: 'client', fields: [
@@ -157,6 +192,84 @@ class PortalFormBindingResolverTest extends TestCase {
 
 	}//end testAPresetIsCarriedOntoItsField()
 
+	/**
+	 * data-lookups-and-checks-in-forms T03: a field naming a reference list
+	 * gets the list's items as options; an empty or missing list closes it.
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t03
+	 */
+	public function testAReferenceListFillsTheFieldsOptionsAndAnEmptyOneClosesIt(): void {
+		$this->seedForm(audience: 'client', fields: [
+			['name' => 'woning', 'order' => 1, 'options' => ['referenceList' => 'woningtypen']],
+			['name' => 'leeg', 'order' => 2, 'options' => ['referenceList' => 'bestaatniet']],
+			['name' => 'vast', 'order' => 3, 'options' => ['a', 'b']],
+		]);
+		$lists = $this->createMock(PortalReferenceLists::class);
+		$lists->method('items')->willReturnCallback(
+			static fn (string $list): array => $list === 'woningtypen' ? [['value' => 'flat', 'label' => 'Flat'], ['value' => 'huis', 'label' => 'Huis']] : []
+		);
+
+		$fields = (new PortalFormBindingResolver($this->fakeReader(), new FormStepsNormaliser(), null, new VisibleWhenLocal(), $lists))->render(binding: $this->binding())['fields'];
+
+		$this->assertSame([['value' => 'flat', 'label' => 'Flat'], ['value' => 'huis', 'label' => 'Huis']], $fields[0]['options']);
+		$this->assertArrayNotHasKey('referenceListEmpty', $fields[0]);
+		$this->assertSame([], $fields[1]['options']);
+		$this->assertTrue($fields[1]['referenceListEmpty']);
+		$this->assertSame(['a', 'b'], $fields[2]['options'], 'a plain list is left as it is');
+
+		$none = (new PortalFormBindingResolver($this->fakeReader(), new FormStepsNormaliser()))->render(binding: $this->binding())['fields'];
+		$this->assertTrue($none[0]['referenceListEmpty'], 'without a reader the field is closed, not open');
+	}//end testAReferenceListFillsTheFieldsOptionsAndAnEmptyOneClosesIt()
+
+	/**
+	 * intake-pay-on-submit T03: the render carries the case type's fee, and a
+	 * fee makes the form need a session at substantial.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t03
+	 */
+	public function testFeeRequiresSession(): void {
+		$this->seedForm(audience: 'client', fields: [['name' => 'kenteken', 'order' => 1]]);
+		$reader = $this->createMock(\OCA\Portaliq\Service\CaseTypeReader::class);
+		$reader->method('readCaseType')->willReturn(['portalFee' => ['amount' => '38.50', 'currency' => 'EUR', 'payAction' => 'create-payment']]);
+		$resolver = new PortalFormBindingResolver($this->fakeReader(), new FormStepsNormaliser(), null, new VisibleWhenLocal(), null, new \OCA\Portaliq\Service\Intake\PortalFormCalculator(), new \OCA\Portaliq\Service\Intake\PortalFee($reader));
+
+		$render = $resolver->render(binding: $this->binding());
+
+		$this->assertSame(expected: '38.50', actual: $render['fee']['amount']);
+		$this->assertSame('substantial', $resolver->requiredTrust(site: ['slug' => 'gemeente-x'], binding: $this->binding(), render: $render));
+
+		$free = $this->resolver()->render(binding: $this->binding());
+		$this->assertNull($free['fee']);
+		$this->assertNull($this->resolver()->requiredTrust(site: ['slug' => 'gemeente-x'], binding: $this->binding(), render: $free));
+	}//end testFeeRequiresSession()
+
+	/**
+	 * intake-pay-on-submit T09: the render carries the form's own fee with
+	 * the case type's pay action.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
+	 *
+	 * @return void
+	 */
+	public function testTheRenderCarriesTheFormsFee(): void {
+		$fee = ['amount' => 25, 'currency' => 'EUR', 'description' => 'Leges standplaats'];
+		$this->seedForm(audience: 'client', fields: [['name' => 'kenteken', 'order' => 1]], extra: ['fee' => $fee]);
+		$reader = $this->createMock(originalClassName: \OCA\Portaliq\Service\CaseTypeReader::class);
+		$reader->method('readCaseType')->willReturn(['portalFee' => ['amount' => '38.50', 'currency' => 'EUR', 'payAction' => 'create-payment']]);
+		$resolver = new PortalFormBindingResolver(
+			reader: $this->fakeReader(),
+			formStepsNormaliser: new FormStepsNormaliser(),
+			fees: new \OCA\Portaliq\Service\Intake\PortalFee(caseTypes: $reader)
+		);
+
+		$render   = $resolver->render(binding: $this->binding());
+		$expected = ['amount' => '25.00', 'currency' => 'EUR', 'description' => 'Leges standplaats', 'payAction' => 'create-payment', 'statusAction' => ''];
+
+		$this->assertSame(expected: $expected, actual: $render['fee']);
+		$trust = $resolver->requiredTrust(site: ['slug' => 'gemeente-x'], binding: $this->binding(), render: $render);
+		$this->assertSame(expected: 'substantial', actual: $trust);
+	}//end testTheRenderCarriesTheFormsFee()
+
 	public function testTheFormsSignInLevelIsCarriedToTheRender(): void {
 		// portaliq#725: buildiq writes the per-form sign-in level on the
 		// registration form (buildiq#935); the render must carry it or no
@@ -170,6 +283,39 @@ class PortalFormBindingResolverTest extends TestCase {
 		$this->assertSame('substantial', $resolver->requiredTrust(site: ['slug' => 'gemeente-x'], binding: $this->binding(), render: $render));
 
 	}//end testTheFormsSignInLevelIsCarriedToTheRender()
+
+
+	/**
+	 * A served form that is not public reaches the render and asks for a
+	 * session; one that does not say carries null (competitor-parity 17.1).
+	 *
+	 * @return void
+	 */
+	public function testAServedFormThatIsNotPublicAsksForASession(): void {
+		$this->seedForm(audience: 'client', fields: [['name' => 'postcode', 'order' => 1]], extra: ['isPublic' => false]);
+		$resolver = $this->resolver();
+
+		$render = $resolver->render(binding: $this->binding());
+
+		$this->assertFalse(condition: $render['isPublic']);
+		$this->assertSame(expected: 'low', actual: $resolver->requiredTrust(site: ['slug' => 'gemeente-x'], binding: $this->binding(), render: $render));
+	}//end testAServedFormThatIsNotPublicAsksForASession()
+
+
+	/**
+	 * A form without `isPublic`, or with a value that is no boolean, renders as before.
+	 *
+	 * @return void
+	 */
+	public function testAFormThatDoesNotSayStaysAsBefore(): void {
+		$this->seedForm(audience: 'client', fields: [['name' => 'postcode', 'order' => 1]], extra: ['isPublic' => 'no']);
+		$resolver = $this->resolver();
+
+		$render = $resolver->render(binding: $this->binding());
+
+		$this->assertNull(actual: $render['isPublic']);
+		$this->assertNull(actual: $resolver->requiredTrust(site: ['slug' => 'gemeente-x'], binding: $this->binding(), render: $render));
+	}//end testAFormThatDoesNotSayStaysAsBefore()
 
 	public function testTheStrictestOfPortalBindingAndFormWins(): void {
 		$resolver = $this->resolver();
@@ -215,6 +361,31 @@ class PortalFormBindingResolverTest extends TestCase {
 		$this->assertSame('Bedankt, u hoort van ons.', $render['settings']['confirmationText']);
 
 	}//end testTheConfirmationTextIsTheFormsOwn()
+
+	/**
+	 * form-statements-intro-and-confirmation-mail T06: an introduction is
+	 * shown unless the form settings page switched it off; switched off, its
+	 * text stays on the binding and the form opens at step 1.
+	 *
+	 * @return void
+	 */
+	public function testAnIntroductionSwitchedOffOpensTheFormAtStepOne(): void {
+		$this->seedForm(audience: 'client', fields: [['name' => 'postcode', 'order' => 1]]);
+		$resolver = $this->resolver();
+		$intro    = ['lead' => 'Voordat u begint.', 'blocks' => [['title' => 'Wat heeft u nodig?']]];
+
+		$shown = $resolver->render(binding: $this->binding(['intro' => $intro]));
+		$this->assertSame($intro, $shown['settings']['intro']);
+
+		$switchedOn = $resolver->render(binding: $this->binding(['intro' => ['enabled' => true] + $intro]));
+		$this->assertSame(['enabled' => true] + $intro, $switchedOn['settings']['intro']);
+
+		$switchedOff = $resolver->render(binding: $this->binding(['intro' => ['enabled' => false] + $intro]));
+		$this->assertNull($switchedOff['settings']['intro']);
+
+		$this->assertNull($resolver->render(binding: $this->binding([]))['settings']['intro']);
+		$this->assertNull($resolver->render(binding: $this->binding(['intro' => 'Voordat u begint.']))['settings']['intro']);
+	}//end testAnIntroductionSwitchedOffOpensTheFormAtStepOne()
 
 	public function testABindingThatResolvesToNoFormSaysSoAndRendersNoFields(): void {
 		$this->seedForm(audience: 'supplier', fields: [['name' => 'kvk', 'order' => 1]]);
@@ -307,6 +478,23 @@ class PortalFormBindingResolverTest extends TestCase {
 	}//end testAPortalDeclaresOnlyTheCaseTypesItPublishedABindingFor()
 
 	/**
+	 * The whole instance's published bindings, for a destination schema that
+	 * is about to change: every portal's, and no draft.
+	 *
+	 * @return void
+	 */
+	public function testEveryPortalsPublishedBindingsAreListedAndNoDraft(): void {
+		$this->seedRow('portalFormBinding', $this->binding());
+		$this->seedRow('portalFormBinding', $this->binding(['portal' => 'gemeente-y', 'route' => 'aanvragen/kap']));
+		$this->seedRow('portalFormBinding', $this->binding(['route' => 'aanvragen/concept', 'status' => 'draft']));
+
+		$all = $this->resolver()->allPublishedBindings();
+
+		$this->assertSame(['gemeente-x', 'gemeente-y'], array_column($all, 'portal'));
+		$this->assertSame(['published', 'published'], array_column($all, 'status'));
+	}//end testEveryPortalsPublishedBindingsAreListedAndNoDraft()
+
+	/**
 	 * gate-7. The predicate the anonymous route refuses on: another portal's
 	 * case type, a draft one, and a partly-right triple are all outside.
 	 *
@@ -368,7 +556,7 @@ class PortalFormBindingResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-condition-the-portal-cannot-check-refuses-the-form-req-icq-003
+	 * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-condition-the-portal-cannot-check-refuses-the-form-req-icq-003
 	 */
 	public function testNonLocalConditionResolvesToNoForm(): void {
 		$local = ['name' => 'partnerName', 'order' => 2, 'visibleWhen' => ['field' => 'together', 'op' => 'eq', 'value' => 'Yes']];
@@ -399,6 +587,35 @@ class PortalFormBindingResolverTest extends TestCase {
 	}//end testNonLocalConditionResolvesToNoForm()
 
 	/**
+	 * form-flow-repeating-groups-calculations-and-decisions REQ-FFL-002: a form
+	 * with a calculation the server cannot repeat opens no form.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-form-flow-repeating-groups-calculations-and-decisions/tasks.md#t03
+	 */
+	public function testAnUnknownCalculationResolvesToNoForm(): void {
+		$this->seedForm(audience: 'client', fields: [
+			['name' => 'start', 'order' => 1],
+			['name' => 'end', 'order' => 2, 'calculate' => ['op' => 'power', 'args' => ['start', 2]]],
+		]);
+
+		$render = $this->resolver()->render(binding: $this->binding());
+
+		$this->assertTrue($render['resolvesToNoForm']);
+		$this->assertSame('unsupportedCalculation', $render['reason']);
+		$this->assertSame([], $render['fields']);
+
+		$this->setUp();
+		$this->seedForm(audience: 'client', fields: [
+			['name' => 'start', 'order' => 1],
+			['name' => 'end', 'order' => 2, 'calculate' => ['op' => 'addDays', 'args' => ['start', 365]]],
+		]);
+		$this->assertFalse($this->resolver()->render(binding: $this->binding())['resolvesToNoForm']);
+
+	}//end testAnUnknownCalculationResolvesToNoForm()
+
+	/**
 	 * A resolver whose portal gemeente-x hides the case type verhuizing.
 	 *
 	 * @return PortalFormBindingResolver
@@ -410,8 +627,37 @@ class PortalFormBindingResolverTest extends TestCase {
 			['slug' => 'gemeente-y'],
 		]);
 
-		return new PortalFormBindingResolver($this->fakeReader(), new CaseTypeVisibility($portals));
+		return new PortalFormBindingResolver($this->fakeReader(), new FormStepsNormaliser(), new CaseTypeVisibility($portals));
 	}//end hidingResolver()
+
+	/**
+	 * A productVariant field renders with its product's variants from the
+	 * portal's catalogue, and the stored choice is priced from it on the server.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t06
+	 */
+	public function testAProductVariantFieldIsFilledAndPricedFromTheCatalogue(): void {
+		$this->seedForm(audience: 'client', fields: [['name' => 'soort', 'type' => 'productVariant', 'product' => 'parkeervergunning']]);
+		$this->seedRow(
+			schema: 'publication',
+			row: [
+				'route' => 'parkeervergunning',
+				'portal' => 'gemeente-x',
+				'status' => 'published',
+				'variants' => [['id' => 'first-car', 'name' => 'Eerste auto', 'price' => '62.40', 'per' => 'per jaar']],
+			]
+		);
+		$resolver = $this->resolver();
+
+		$render = $resolver->render(binding: $this->binding());
+		$offered = [['value' => 'first-car', 'label' => 'Eerste auto, € 62,40 per jaar', 'description' => '']];
+		$this->assertSame(expected: $offered, actual: $render['fields'][0]['options']);
+
+		$fee = $resolver->getVariantFee(binding: $this->binding(), object: ['soort' => 'first-car', 'amount' => '0.01']);
+		$this->assertSame(expected: ['amount' => '62.40', 'currency' => 'EUR', 'description' => 'Eerste auto'], actual: $fee['fee']);
+	}//end testAProductVariantFieldIsFilledAndPricedFromTheCatalogue()
 
 	/**
 	 * A binding for the client form of one case type.
@@ -445,8 +691,11 @@ class PortalFormBindingResolverTest extends TestCase {
 	 * @return string The form's uuid.
 	 */
 	private function seedForm(string $audience, array $fields, array $extra = []): string {
+		// Buildiq's registrationForm names the type it serves in typeValue
+		// (beside typeProperty); the resolver asks for that field.
 		return $this->seedRow('registrationForm', array_merge([
-			'caseType' => 'verhuizing',
+			'typeProperty' => 'caseType',
+			'typeValue' => 'verhuizing',
 			'audience' => $audience,
 			'status' => 'published',
 			'name' => 'verhuizing-' . $audience,
@@ -460,7 +709,7 @@ class PortalFormBindingResolverTest extends TestCase {
 	 * @return PortalFormBindingResolver
 	 */
 	private function resolver(): PortalFormBindingResolver {
-		return new PortalFormBindingResolver($this->fakeReader());
+		return new PortalFormBindingResolver($this->fakeReader(), new FormStepsNormaliser());
 	}//end resolver()
 
 }//end class

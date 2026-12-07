@@ -479,15 +479,15 @@ test("the page renders learniq's parent collections with labels, as a guardian r
 
 	assert.match(
 		html,
-		/<th scope="col" class="utrecht-table__header-cell">First name<\/th>/,
+		/<th scope="col" role="columnheader" class="utrecht-table__header-cell">First name<\/th>/,
 	)
 	assert.match(
 		html,
-		/<th scope="col" class="utrecht-table__header-cell">Teacher&#39;s comment<\/th>/,
+		/<th scope="col" role="columnheader" class="utrecht-table__header-cell">Teacher&#39;s comment<\/th>/,
 	)
 	assert.match(
 		html,
-		/<th scope="col" class="utrecht-table__header-cell">Decided on<\/th>/,
+		/<th scope="col" role="columnheader" class="utrecht-table__header-cell">Decided on<\/th>/,
 	)
 	assert.doesNotMatch(html, /givenName|mentorComment|\[object Object\]/)
 	assert.doesNotMatch(

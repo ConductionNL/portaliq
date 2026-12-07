@@ -21,6 +21,7 @@ use OCA\Portaliq\Service\PortalObjectWriter;
 use OCA\Portaliq\Service\PortalResolver;
 use OCA\Portaliq\Service\PortalSchemaReader;
 use OCA\Portaliq\Service\PortalSessionService;
+use OCA\Portaliq\Kernel\Support\SubjectAssertionIssuer;
 use OCA\Portaliq\Service\SubmissionReceiptService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\StreamResponse;
@@ -32,6 +33,17 @@ use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Portaliq\Service\CaseRowMarker;
+use OCA\Portaliq\Contribution\CreateActionMatcher;
+use OCA\Portaliq\Contribution\CreateBody;
+use OCA\Portaliq\Contribution\InboxMessageFields;
+use OCA\Portaliq\Contribution\PageChoice;
+use OCA\Portaliq\Service\RequestedPortal;
+use OCA\Portaliq\Service\RequiredFieldsGuard;
+use OCA\Portaliq\Contribution\RowIdentifier;
+use OCA\Portaliq\Contribution\ThemeChoice;
+use OCA\Portaliq\Service\VisibleFromGate;
+use OCA\Portaliq\Service\WriteRefusal;
 
 /**
  * Contract v2 controller tests: the fail-closed minTrust re-checks on the
@@ -109,9 +121,122 @@ class ContributionControllerTest extends TestCase {
 		// (portal-inbox-v2 T04) — the default inbox reader stub yields 0 —
 		// and the tasks announcement (portal-task-delivery): with no gateway
 		// wired (this fixture's default), the surface reads disabled.
-		$this->assertSame(($aggregate + ['unreadCount' => 0, 'tasks' => ['enabled' => false], 'cases' => ['enabled' => false, 'closedMarker' => false]]), $response->getData());
+		$this->assertSame(($aggregate + ['unreadCount' => 0, 'tasks' => ['enabled' => false], 'cases' => ['enabled' => false, 'closedMarker' => false], 'themes' => [], 'areaPages' => []]), $response->getData());
 
 	}//end testIndexReturnsTheRegistrysAggregateForAnAuthenticatedSubject()
+
+	/**
+	 * A portal's navigation choice hides and orders the pages of the portal that serves the request.
+	 *
+	 * @spec openspec/changes/operate-pages-per-portal-and-client/tasks.md#t02
+	 */
+	public function testPortalNavigationHidesAndOrdersPages(): void {
+		$aggregate = [
+			'audience' => 'client',
+			'organisation' => 'org-1',
+			'contributions' => [[
+				'app' => 'pipelinq',
+				'pages' => [['id' => 'quotes'], ['id' => 'invoices'], ['id' => 'cases']],
+				'collections' => [],
+			]],
+		];
+		$portals = $this->createMock(PortalResolver::class);
+		$portals->method('resolve')->willReturn([
+			'slug' => 'open-tilburg',
+			'navigation' => ['client' => [['page' => 'pipelinq:quotes', 'hidden' => true], ['page' => 'pipelinq:cases'], ['page' => 'pipelinq:invoices']]],
+		]);
+
+		$data = $this->controller(aggregate: $aggregate, portals: $portals)->index()->getData();
+
+		$this->assertSame(['cases', 'invoices'], array_column($data['contributions'][0]['pages'], 'id'));
+	}//end testPortalNavigationHidesAndOrdersPages()
+
+	/**
+	 * A resolver that answers only for the portal named `zuid`.
+	 *
+	 * @param array<string, mixed> $portal The portal it answers with.
+	 *
+	 * @return PortalResolver
+	 */
+	private function portalsOnlyForZuid(array $portal): PortalResolver {
+		$portals = $this->createMock(PortalResolver::class);
+		$portals->method('resolve')->willReturnCallback(
+			static fn (IRequest $request, ?string $portalSlug = null): ?array => ($portalSlug === 'zuid' ? $portal : null)
+		);
+
+		return $portals;
+	}//end portalsOnlyForZuid()
+
+	/**
+	 * The portal the site names in its header alone decides the navigation.
+	 *
+	 * @spec openspec/changes/operate-pages-per-portal-and-client/specs/portal-page-choice/spec.md#requirement-a-portal-shows-the-pages-its-administrator-chose-in-the-chosen-order-req-pgc-001
+	 */
+	public function testTheSiteHeaderNamesThePortalForTheNavigation(): void {
+		$aggregate = [
+			'audience' => 'client',
+			'contributions' => [['app' => 'pipelinq', 'pages' => [['id' => 'quotes'], ['id' => 'cases']], 'collections' => []]],
+		];
+		$portals   = $this->portalsOnlyForZuid(portal: ['slug' => 'zuid', 'navigation' => ['client' => [['page' => 'pipelinq:quotes', 'hidden' => true]]]]);
+
+		$data = $this->controller(aggregate: $aggregate, portals: $portals, portalHeader: 'zuid')->index()->getData();
+
+		$this->assertSame(expected: ['cases'], actual: array_column($data['contributions'][0]['pages'], 'id'));
+	}//end testTheSiteHeaderNamesThePortalForTheNavigation()
+
+	/**
+	 * The portal the site names in its header alone decides the themes.
+	 *
+	 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t02
+	 */
+	public function testTheSiteHeaderNamesThePortalForTheThemes(): void {
+		$aggregate = [
+			'audience' => 'client',
+			'contributions' => [['app' => 'pipelinq', 'pages' => [], 'collections' => [['id' => 'c', 'theme' => 'wonen']]]],
+		];
+		$portals   = $this->portalsOnlyForZuid(portal: ['slug' => 'zuid', 'themes' => [['slug' => 'wonen', 'title' => 'Wonen']]]);
+
+		$data = $this->controller(aggregate: $aggregate, portals: $portals, portalHeader: 'zuid')->index()->getData();
+
+		$this->assertSame(expected: ['wonen'], actual: array_column($data['themes'], 'slug'));
+	}//end testTheSiteHeaderNamesThePortalForTheThemes()
+
+	/**
+	 * The portal the site names in its header alone decides the own-area pages.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-own-contacts-and-invitations/tasks.md#t06
+	 */
+	public function testTheSiteHeaderNamesThePortalForTheAreaPages(): void {
+		$portals = $this->portalsOnlyForZuid(portal: ['slug' => 'zuid', 'contactsEnabled' => true]);
+
+		$data = $this->controller(aggregate: ['contributions' => []], portals: $portals, portalHeader: 'zuid')->index()->getData();
+
+		$this->assertSame(expected: ['contacts'], actual: array_column($data['areaPages'], 'special'));
+	}//end testTheSiteHeaderNamesThePortalForTheAreaPages()
+
+	/**
+	 * @spec openspec/changes/operate-pages-per-portal-and-client/tasks.md#t02
+	 */
+	public function testUnlistedPageKeepsItsPlaceAndNoChoiceAnswersAsToday(): void {
+		$aggregate = [
+			'audience' => 'client',
+			'organisation' => 'org-1',
+			'contributions' => [['app' => 'pipelinq', 'pages' => [['id' => 'quotes'], ['id' => 'documents']], 'collections' => []]],
+		];
+
+		$hidingOther = $this->createMock(PortalResolver::class);
+		$hidingOther->method('resolve')->willReturn(['slug' => 'p', 'navigation' => ['client' => [['page' => 'pipelinq:quotes', 'hidden' => true]]]]);
+		$this->assertSame(['documents'], array_column($this->controller(aggregate: $aggregate, portals: $hidingOther)->index()->getData()['contributions'][0]['pages'], 'id'));
+
+		$forOtherAudience = $this->createMock(PortalResolver::class);
+		$forOtherAudience->method('resolve')->willReturn(['slug' => 'p', 'navigation' => ['supplier' => [['page' => 'pipelinq:quotes', 'hidden' => true]]]]);
+		$this->assertSame(['quotes', 'documents'], array_column($this->controller(aggregate: $aggregate, portals: $forOtherAudience)->index()->getData()['contributions'][0]['pages'], 'id'), 'another audience\'s choice does not apply');
+
+		$noPortal = $this->createMock(PortalResolver::class);
+		$noPortal->method('resolve')->willReturn(null);
+		$this->assertSame(['quotes', 'documents'], array_column($this->controller(aggregate: $aggregate, portals: $noPortal)->index()->getData()['contributions'][0]['pages'], 'id'));
+		$this->assertSame(['quotes', 'documents'], array_column($this->controller(aggregate: $aggregate)->index()->getData()['contributions'][0]['pages'], 'id'));
+	}//end testUnlistedPageKeepsItsPlaceAndNoChoiceAnswersAsToday()
 
 	/**
 	 * cases-my-cases-page REQ-CMC-001: the contributions answer announces the
@@ -514,10 +639,38 @@ class ContributionControllerTest extends TestCase {
 	}//end testCollectionPassesV2ScopeParametersToReader()
 
 	/**
+	 * anonymous-collection-reads-what-the-public-may: decidiq's council
+	 * calendar is declared `anonymous`; it read "Geen items" because it was
+	 * scoped to the resident like their own records.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-anonymous-collection-shows-what-the-public-may-read
+	 */
+	public function testAnAnonymousCollectionIsReadAsThePublicMayReadIt(): void {
+		$aggregate = $this->aggregate(
+			collections: [
+				['id' => 'publicCalendar', 'register' => 'decidiq', 'schema' => 'publication-payload', 'anonymous' => true, 'fields' => ['title'], 'filter' => ['oriType' => 'Vergadering']],
+			]
+		);
+		$reader = $this->createMock(PortalObjectReader::class);
+		$reader->expects($this->never())->method('readCollection');
+		$reader->expects($this->once())->method('readPublicCollection')
+			->with('decidiq', 'publication-payload', 'org-1', 200, ['title'], ['oriType' => 'Vergadering'])
+			->willReturn([['title' => 'Raadsvergadering']]);
+
+		$response = $this->controller(aggregate: $aggregate, reader: $reader)->collection('decidiq', 'publication-payload');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame([['title' => 'Raadsvergadering']], $response->getData()['objects']);
+
+	}//end testAnAnonymousCollectionIsReadAsThePublicMayReadIt()
+
+	/**
 	 * A row whose `visibleFromField` lies ahead is not in the list and its
 	 * read by id is the shared 404 (site-school-blocks).
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-keep-a-row-back-until-its-moment-has-passed
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-keep-a-row-back-until-its-moment-has-passed
 	 */
 	public function testARowBeforeItsVisibleFromMomentIsNotServed(): void {
 		$aggregate = $this->aggregate(
@@ -801,6 +954,45 @@ class ContributionControllerTest extends TestCase {
 	}//end testCreateWithoutAnIdAndOneActionStillWorks()
 
 	/**
+	 * contact-page-question-form-and-not-found T02: after a stored create the
+	 * confirmation follow-on runs with the matched action and the stored values.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-contact-page-question-form-and-not-found/tasks.md#t02
+	 */
+	public function testACreateHandsTheStoredValuesToTheConfirmationMail(): void {
+		$action = ['id' => 'ask', 'type' => 'create', 'register' => 'r1', 'schema' => 'ticket', 'fields' => ['title'], 'confirmationMail' => 'contact-confirmation'];
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->method('createObject')->willReturn(['id' => 'new']);
+		$mailer = $this->createMock(\OCA\Portaliq\Service\Identity\ContactConfirmationMailer::class);
+		$mailer->expects($this->once())->method('afterCreate')->with(
+			$this->callback(static fn (array $subject): bool => ($subject['subjectRef'] ?? '') === self::SUBJECT['subjectRef']),
+			$this->callback(static fn (array $a): bool => ($a['confirmationMail'] ?? '') === 'contact-confirmation'),
+			$this->callback(static fn (array $data): bool => ($data['title'] ?? '') === 'X')
+		);
+
+		$response = $this->controller(aggregate: $this->aggregate(actions: [$action]), writer: $writer, confirmation: $mailer)->create('r1', 'ticket');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}//end testACreateHandsTheStoredValuesToTheConfirmationMail()
+
+	/**
+	 * A create that was not stored sends no confirmation.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-contact-page-question-form-and-not-found/tasks.md#t02
+	 */
+	public function testAFailedCreateSendsNoConfirmation(): void {
+		$action = ['id' => 'ask', 'type' => 'create', 'register' => 'r1', 'schema' => 'ticket', 'fields' => ['title'], 'confirmationMail' => 'contact-confirmation'];
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->method('createObject')->willReturn(null);
+		$mailer = $this->createMock(\OCA\Portaliq\Service\Identity\ContactConfirmationMailer::class);
+		$mailer->expects($this->never())->method('afterCreate');
+
+		$response = $this->controller(aggregate: $this->aggregate(actions: [$action]), writer: $writer, confirmation: $mailer)->create('r1', 'ticket');
+
+		$this->assertSame(Http::STATUS_BAD_GATEWAY, $response->getStatus());
+	}//end testAFailedCreateSendsNoConfirmation()
+
+	/**
 	 * Two create actions writing the same schema with different defaults.
 	 *
 	 * @return array<string, mixed>
@@ -888,6 +1080,36 @@ class ContributionControllerTest extends TestCase {
 	}//end testSuccessfulCreateTriggersReceiptRecordWithWhitelistedMap()
 
 	/**
+	 * A successful create passes the matched action's declared `label` as the
+	 * title the proof log names the submission by.
+	 *
+	 * @spec openspec/specs/supplier-portal/spec.md#requirement-a-proof-log-record-names-the-submitted-action-as-the-resident-read-it
+	 */
+	public function testSuccessfulCreatePassesTheActionsLabelAsItsTitle(): void {
+		$aggregate = $this->aggregate(
+			actions: [
+				['id' => 'c1', 'type' => 'create', 'label' => 'Melding openbare ruimte', 'register' => 'r1', 'schema' => 'a', 'fields' => ['title']],
+			]
+		);
+
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->method('createObject')->willReturn(['id' => 'new']);
+
+		$title = null;
+		$receiptService = $this->createMock(SubmissionReceiptService::class);
+		$receiptService->expects($this->once())->method('record')->willReturnCallback(
+			function (string $subjectRef, string $organisation, string $appId, string $actionId, array $whitelistedData, string $audience = '', mixed $actionTitle = '') use (&$title) {
+				$title = $actionTitle;
+			}
+		);
+
+		$response = $this->controller(aggregate: $aggregate, writer: $writer, receiptService: $receiptService)->create('r1', 'a');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame('Melding openbare ruimte', $title);
+	}//end testSuccessfulCreatePassesTheActionsLabelAsItsTitle()
+
+	/**
 	 * WMEBV: a create that never reaches the domain write (403 IDOR, 403
 	 * trust) never fires the receipt — no receipt/log for a submission the
 	 * subject was never entitled to make.
@@ -938,6 +1160,57 @@ class ContributionControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_GATEWAY, $response->getStatus());
 
 	}//end testFailedDomainWriteNeverTriggersAuditOrReceiptRecord()
+
+	/**
+	 * A create action that declares `receipt: false` writes no receipt and no
+	 * proof-log record after a successful create; the audit entry stays.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-write-no-receipt
+	 */
+	public function testCreateThatDeclaresNoReceiptWritesNone(): void {
+		$aggregate = $this->aggregate(
+			actions: [
+				['id' => 'c1', 'type' => 'create', 'receipt' => false, 'register' => 'r1', 'schema' => 'a', 'fields' => ['title']],
+			]
+		);
+
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->method('createObject')->willReturn(['id' => 'new']);
+
+		$auditor = $this->createMock(AuditTrailService::class);
+		$auditor->expects($this->once())->method('record');
+
+		$receiptService = $this->createMock(SubmissionReceiptService::class);
+		$receiptService->expects($this->never())->method('record');
+
+		$controller = $this->controller(aggregate: $aggregate, writer: $writer, auditor: $auditor, receiptService: $receiptService);
+		$response   = $controller->create('r1', 'a');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}//end testCreateThatDeclaresNoReceiptWritesNone()
+
+	/**
+	 * Only the boolean false turns the receipt off: a string "false" keeps it.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-write-no-receipt
+	 */
+	public function testReceiptStaysUnlessTheDeclarationIsFalse(): void {
+		$aggregate = $this->aggregate(
+			actions: [
+				['id' => 'c1', 'type' => 'create', 'receipt' => 'false', 'register' => 'r1', 'schema' => 'a', 'fields' => ['title']],
+			]
+		);
+
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->method('createObject')->willReturn(['id' => 'new']);
+
+		$receiptService = $this->createMock(SubmissionReceiptService::class);
+		$receiptService->expects($this->once())->method('record');
+
+		$response = $this->controller(aggregate: $aggregate, writer: $writer, receiptService: $receiptService)->create('r1', 'a');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}//end testReceiptStaysUnlessTheDeclarationIsFalse()
 
 	public function testActionOutsideManifestIs403WithoutOutboundCall(): void {
 		$aggregate = $this->aggregate(
@@ -1036,6 +1309,152 @@ class ContributionControllerTest extends TestCase {
 		$this->assertSame('[]', $captured['body']);
 
 	}//end testActionWithDeclaredFieldsForwardsOnlyThoseFieldsIgnoringSmuggledOnes()
+
+	/**
+	 * An action opened from a task takes the task's uuid in its `taskField`;
+	 * the declared whitelist keeps that field, so the app receives it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-names-its-app-action-must-open-that-action
+	 */
+	public function testActionWithDeclaredFieldsAlsoForwardsItsTaskField(): void {
+		$aggregate = $this->aggregate(
+			actions: [
+				[
+					'id' => 'completeChecklistTask',
+					'endpoint' => '/apps/demo/api/portal/checklist',
+					'method' => 'POST',
+					'fields' => ['reason'],
+					'taskField' => 'title',
+				],
+			]
+		);
+
+		$captured = [];
+		$response = $this->createMock(originalClassName: IResponse::class);
+		$response->method('getBody')->willReturn(value: '{}');
+		$response->method('getStatusCode')->willReturn(value: 200);
+
+		$client = $this->createMock(originalClassName: IClient::class);
+		$client->method('post')->willReturnCallback(
+			function (string $uri, array $options) use (&$captured, $response) {
+				$captured = $options;
+				return $response;
+			}
+		);
+
+		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService->method('newClient')->willReturn(value: $client);
+
+		// The request fixture carries 'title' => 'X': named as the task field,
+		// it is forwarded; the undeclared 'claims' still is not.
+		$controller = $this->controller(aggregate: $aggregate, clientService: $clientService);
+		$result = $controller->action(appId: 'portaliq', actionId: 'completeChecklistTask');
+
+		$this->assertSame(expected: 200, actual: $result->getStatus());
+		$this->assertSame(expected: '{"title":"X"}', actual: $captured['body']);
+
+	}//end testActionWithDeclaredFieldsAlsoForwardsItsTaskField()
+
+	/**
+	 * An endpoint form that declares `files` forwards the picked file
+	 * multipart beside its fields (an-endpoint-form-may-carry-files).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/an-endpoint-form-may-carry-files/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-form-may-carry-the-files-the-resident-adds
+	 */
+	public function testAnEndpointFormForwardsItsFileMultipart(): void {
+		$photo = (string)tempnam(sys_get_temp_dir(), 'pq');
+		file_put_contents($photo, 'jpeg');
+		$captured = [];
+		$controller = $this->controller(
+			aggregate: $this->aggregate(actions: [self::dayAction()]),
+			clientService: $this->capturingClient(captured: $captured),
+			uploads: ['photo' => ['name' => 'bord.jpg', 'type' => 'image/jpeg', 'tmp_name' => $photo, 'size' => 4, 'error' => UPLOAD_ERR_OK]]
+		);
+
+		$result = $controller->action(appId: 'portaliq', actionId: 'writeHourDay');
+		unlink($photo);
+
+		$this->assertSame(expected: 200, actual: $result->getStatus());
+		$this->assertArrayNotHasKey(key: 'body', array: $captured);
+		$this->assertSame(expected: ['title', 'photo[]'], actual: array_column($captured['multipart'], 'name'));
+		$this->assertSame(expected: 'bord.jpg', actual: $captured['multipart'][1]['filename']);
+	}//end testAnEndpointFormForwardsItsFileMultipart()
+
+	/**
+	 * More files than the form allows are refused with 422 before anything is forwarded.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/an-endpoint-form-may-carry-files/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-form-may-carry-the-files-the-resident-adds
+	 */
+	public function testAnEndpointFormRefusesTooManyFilesBeforeTheForward(): void {
+		$captured = [];
+		$controller = $this->controller(
+			aggregate: $this->aggregate(actions: [self::dayAction()]),
+			clientService: $this->capturingClient(captured: $captured),
+			uploads: [
+				'photo' => [
+					'name' => ['a.jpg', 'b.jpg'],
+					'type' => ['image/jpeg', 'image/jpeg'],
+					'tmp_name' => ['/tmp/a', '/tmp/b'],
+					'size' => [1, 1],
+					'error' => [UPLOAD_ERR_OK, UPLOAD_ERR_OK],
+				],
+			]
+		);
+
+		$result = $controller->action(appId: 'portaliq', actionId: 'writeHourDay');
+
+		$this->assertSame(expected: 422, actual: $result->getStatus());
+		$this->assertSame(expected: ['error' => 'too_many_files'], actual: $result->getData());
+		$this->assertSame(expected: [], actual: $captured, message: 'nothing was forwarded');
+	}//end testAnEndpointFormRefusesTooManyFilesBeforeTheForward()
+
+	/**
+	 * The day-of-hours endpoint form with one photo.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function dayAction(): array {
+		return [
+			'id' => 'writeHourDay',
+			'type' => 'endpoint-forward',
+			'endpoint' => '/apps/demo/api/portal/hour-weeks/day',
+			'method' => 'POST',
+			'fields' => ['title'],
+			'files' => ['field' => 'photo', 'max' => 1, 'maxBytes' => 1000],
+		];
+	}//end dayAction()
+
+	/**
+	 * A client service whose post keeps its options and answers 200 `{}`.
+	 *
+	 * @param array<string, mixed> $captured The options of the last post, by reference.
+	 *
+	 * @return IClientService
+	 */
+	private function capturingClient(array &$captured): IClientService {
+		$response = $this->createMock(originalClassName: IResponse::class);
+		$response->method('getBody')->willReturn(value: '{}');
+		$response->method('getStatusCode')->willReturn(value: 200);
+
+		$client = $this->createMock(originalClassName: IClient::class);
+		$client->method('post')->willReturnCallback(
+			function (string $uri, array $options) use (&$captured, $response) {
+				$captured = $options;
+				return $response;
+			}
+		);
+
+		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService->method('newClient')->willReturn(value: $client);
+
+		return $clientService;
+	}//end capturingClient()
 
 	public function testActionWithoutDeclaredFieldsForwardsTheRawBodyUnchanged(): void {
 		// Backward compatible: an action with no `fields` declaration (e.g.
@@ -1155,7 +1574,7 @@ class ContributionControllerTest extends TestCase {
 	public function testActionWithTypeCreateAndSuccessfulForwardTriggersReceiptRecord(): void {
 		$aggregate = $this->aggregate(
 			actions: [
-				['id' => 'submitAccreditation', 'type' => 'create', 'endpoint' => '/apps/demo/api/portal/accreditations', 'method' => 'POST', 'fields' => ['title']],
+				['id' => 'submitAccreditation', 'type' => 'create', 'endpoint' => '/apps/demo/api/portal/accreditations', 'method' => 'POST', 'label' => 'Grof afval laten ophalen', 'fields' => ['title']],
 			]
 		);
 
@@ -1172,8 +1591,8 @@ class ContributionControllerTest extends TestCase {
 		$received = [];
 		$receiptService = $this->createMock(SubmissionReceiptService::class);
 		$receiptService->expects($this->once())->method('record')->willReturnCallback(
-			function (string $subjectRef, string $organisation, string $appId, string $actionId, array $whitelistedData) use (&$received) {
-				$received = compact('subjectRef', 'organisation', 'appId', 'actionId', 'whitelistedData');
+			function (string $subjectRef, string $organisation, string $appId, string $actionId, array $whitelistedData, string $audience = '', mixed $actionTitle = '') use (&$received) {
+				$received = compact('subjectRef', 'organisation', 'appId', 'actionId', 'whitelistedData', 'actionTitle');
 			}
 		);
 
@@ -1186,6 +1605,7 @@ class ContributionControllerTest extends TestCase {
 		$this->assertSame('portaliq', $received['appId']);
 		$this->assertSame('submitAccreditation', $received['actionId']);
 		$this->assertSame(['title' => 'X'], $received['whitelistedData']);
+		$this->assertSame('Grof afval laten ophalen', $received['actionTitle']);
 
 	}//end testActionWithTypeCreateAndSuccessfulForwardTriggersReceiptRecord()
 
@@ -1271,6 +1691,34 @@ class ContributionControllerTest extends TestCase {
 		$this->assertSame(['error' => 'forward_failed'], $result->getData());
 
 	}//end testActionTransportFailureIs502ForwardFailed()
+
+	/**
+	 * A domain app that does not answer in time is 504 `forward_timeout`, not
+	 * 502: the app may still finish, and the page says so.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-forward-that-times-out-says-the-request-may-still-be-processing-req-afs-002
+	 */
+	public function testActionThatTimesOutIs504ForwardTimeout(): void {
+		$aggregate = $this->aggregate(
+			actions: [
+				['id' => 'slow', 'endpoint' => '/apps/demo/api/x', 'method' => 'GET'],
+			]
+		);
+
+		$client = $this->createMock(IClient::class);
+		$client->method('get')->willThrowException(new RuntimeException('cURL error 28: Operation timed out after 30001 milliseconds with 0 bytes received'));
+
+		$clientService = $this->createMock(IClientService::class);
+		$clientService->method('newClient')->willReturn($client);
+
+		$controller = $this->controller(aggregate: $aggregate, clientService: $clientService);
+		$result = $controller->action('portaliq', 'slow');
+
+		$this->assertSame(Http::STATUS_GATEWAY_TIMEOUT, $result->getStatus());
+		$this->assertSame(['error' => 'forward_timeout'], $result->getData());
+	}//end testActionThatTimesOutIs504ForwardTimeout()
 
 	public function testUnauthenticatedActionIs401(): void {
 		$controller = $this->controller(aggregate: $this->aggregate(), subject: null);
@@ -1740,6 +2188,129 @@ class ContributionControllerTest extends TestCase {
 
 	}//end testInboxReturnsTheAggregatedMessages()
 
+	/**
+	 * GET one message without a portal session: 401.
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T02
+	 */
+	public function testMessageAnswers401WithoutSession(): void {
+		$controller = $this->controller(aggregate: $this->aggregate(), subject: null);
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $controller->message('portaliq', 'portalMessage', 'm-1')->getStatus());
+	}//end testMessageAnswers401WithoutSession()
+
+	/**
+	 * Another resident's message is never returned: the scoped read answers
+	 * null, and the controller the same 404 as for an id that does not exist.
+	 * The read carries the subject's own scope and organisation.
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T02
+	 */
+	public function testMessageOfAnotherResidentIs404(): void {
+		$aggregate = $this->aggregate(collections: [['id' => 'inbox', 'kind' => 'inbox', 'register' => 'portaliq', 'schema' => 'portalMessage', 'scopeField' => 'subjectRef']]);
+
+		$received = [];
+		$reader   = $this->createMock(PortalObjectReader::class);
+		$reader->method('resolveScopeValue')->willReturn('s1');
+		$reader->expects($this->once())->method('readObject')->willReturnCallback(
+			function (...$args) use (&$received) {
+				$received = $args;
+				return null;
+			}
+		);
+		$inboxReader = $this->createMock(PortalInboxReader::class);
+		$inboxReader->expects($this->never())->method('oneMessage');
+
+		$response = $this->controller(aggregate: $aggregate, reader: $reader, inboxReader: $inboxReader)->message('portaliq', 'portalMessage', 'henks-message');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'not_found'], $response->getData());
+		$this->assertSame(['portaliq', 'portalMessage', 'subjectRef', 's1', 'henks-message', 'org-1'], array_slice($received, 0, 6));
+	}//end testMessageOfAnotherResidentIs404()
+
+	/**
+	 * A register and schema that are no inbox collection of the subject: 404,
+	 * the same answer as a missing message, and nothing is read.
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T02
+	 */
+	public function testMessageOutsideOwnContributionsIs404(): void {
+		$aggregate = $this->aggregate(collections: [['id' => 'docs', 'register' => 'portaliq', 'schema' => 'exampleDocument', 'scopeField' => 'subjectRef']]);
+
+		$reader = $this->createMock(PortalObjectReader::class);
+		$reader->expects($this->never())->method('readObject');
+		$reader->expects($this->never())->method('resolveScopeValue');
+
+		$controller = $this->controller(aggregate: $aggregate, reader: $reader);
+		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->message('portaliq', 'exampleDocument', 'd-1')->getStatus());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->message('other', 'message', 'x-1')->getStatus());
+	}//end testMessageOutsideOwnContributionsIs404()
+
+	/**
+	 * An inbox collection above the session's trust level: 403, nothing read.
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T02
+	 */
+	public function testMessageBelowMinTrustIs403(): void {
+		$aggregate = $this->aggregate(collections: [['id' => 'inbox', 'kind' => 'inbox', 'register' => 'portaliq', 'schema' => 'portalMessage', 'minTrust' => 'substantial']]);
+
+		$reader = $this->createMock(PortalObjectReader::class);
+		$reader->expects($this->never())->method('readObject');
+
+		$response = $this->controller(aggregate: $aggregate, reader: $reader)->message('portaliq', 'portalMessage', 'm-1');
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+	}//end testMessageBelowMinTrustIs403()
+
+	/**
+	 * An inbox collection that declares no scopeField, scopeClaim or via is
+	 * refused with the same 404 before any read, as the inbox list refuses it.
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T02
+	 */
+	public function testMessageOfAnUnscopedInboxIs404(): void {
+		$aggregate = $this->aggregate(collections: [['id' => 'inbox', 'kind' => 'inbox', 'register' => 'portaliq', 'schema' => 'portalMessage', 'scopeField' => '']]);
+
+		$reader = $this->createMock(PortalObjectReader::class);
+		$reader->method('resolveScopeValue')->willReturn('s1');
+		$reader->expects($this->never())->method('readObject');
+
+		$response = $this->controller(aggregate: $aggregate, reader: $reader)->message('portaliq', 'portalMessage', 'm-1');
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'not_found'], $response->getData());
+	}//end testMessageOfAnUnscopedInboxIs404()
+
+	/**
+	 * A scope claim that does not resolve answers 404 before any read, and a
+	 * passing request reads once and answers the projected message, writing
+	 * nothing.
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T02
+	 */
+	public function testMessageReadsNothingBeforeTheChecks(): void {
+		$collection = ['id' => 'inbox', 'kind' => 'inbox', 'register' => 'portaliq', 'schema' => 'portalMessage', 'scopeField' => 'ownerRef', 'scopeClaim' => 'ownerRef'];
+		$aggregate  = $this->aggregate(collections: [$collection]);
+
+		$unresolved = $this->createMock(PortalObjectReader::class);
+		$unresolved->method('resolveScopeValue')->willReturn(null);
+		$unresolved->expects($this->never())->method('readObject');
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller(aggregate: $aggregate, reader: $unresolved)->message('portaliq', 'portalMessage', 'm-1')->getStatus());
+
+		$row    = ['id' => 'm-1', 'subject' => 'Besluit', 'ownerRef' => 'c-9'];
+		$reader = $this->createMock(PortalObjectReader::class);
+		$reader->method('resolveScopeValue')->willReturn('c-9');
+		$reader->expects($this->once())->method('readObject')->willReturn($row);
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->expects($this->never())->method('updateObject');
+		$inboxReader = $this->createMock(PortalInboxReader::class);
+		$inboxReader->expects($this->once())->method('oneMessage')
+			->with(self::SUBJECT, $row, $collection, $aggregate['contributions'][0])
+			->willReturn($row + ['_source' => ['appId' => 'portaliq']]);
+
+		$response = $this->controller(aggregate: $aggregate, reader: $reader, writer: $writer, inboxReader: $inboxReader)->message('portaliq', 'portalMessage', 'm-1');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['message' => $row + ['_source' => ['appId' => 'portaliq']]], $response->getData());
+	}//end testMessageReadsNothingBeforeTheChecks()
+
 	public function testMarkReadUnauthenticatedIs401(): void {
 		$controller = $this->controller(aggregate: $this->aggregate(), subject: null);
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $controller->markRead('r1', 'a', 'id-1')->getStatus());
@@ -1818,7 +2389,10 @@ class ContributionControllerTest extends TestCase {
 		$received = [];
 		$writer = $this->createMock(PortalObjectWriter::class);
 		$writer->method('updateObject')->willReturnCallback(
-			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, string $id, array $data) use (&$received) {
+			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, string $id, array|\Closure $data) use (&$received) {
+				if ($data instanceof \Closure) {
+					$data = $data([]);
+				}
 				$received = ['id' => $id, 'subjectRef' => $subjectRef, 'organisation' => $organisation, 'data' => $data];
 				return ['id' => $id, 'subject' => 'Hallo', 'read' => true];
 			}
@@ -1844,6 +2418,56 @@ class ContributionControllerTest extends TestCase {
 	 *
 	 * @spec openspec/changes/inbox-reads-each-apps-message-fields/specs/supplier-portal/spec.md#requirement-mark-read-writes-the-collections-own-read-field-req-imf-002
 	 */
+	/**
+	 * inbox-read-receipt-on-request T03: a second open keeps the first moment.
+	 *
+	 * @spec openspec/changes/inbox-read-receipt-on-request/tasks.md#t03
+	 */
+	public function testMarkReadKeepsTheFirstReadMoment(): void {
+		$aggregate = $this->aggregate(collections: [['id' => 'inbox', 'kind' => 'inbox', 'register' => 'portaliq', 'schema' => 'portalMessage']]);
+		$payloads = [];
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->method('updateObject')->willReturnCallback(
+			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, string $id, array|\Closure $data) use (&$payloads) {
+				$payloads[] = $data;
+				return ['id' => $id];
+			}
+		);
+
+		$this->controller(aggregate: $aggregate, writer: $writer)->markRead('portaliq', 'portalMessage', 'm-1');
+
+		$this->assertInstanceOf(\Closure::class, $payloads[0]);
+		$first = $payloads[0](['readReceiptRequested' => true]);
+		$this->assertSame(['read', 'readAt'], array_keys($first));
+		$this->assertSame(['read' => true], $payloads[0](['readReceiptRequested' => true, 'readAt' => '2026-10-08T09:14:00Z']));
+		$this->assertSame(['read' => true], $payloads[0](['readReceiptRequested' => false]));
+	}//end testMarkReadKeepsTheFirstReadMoment()
+
+	/**
+	 * T03: whatever the request body says, only the read fields are written;
+	 * the resident cannot withdraw the request or move the moment.
+	 *
+	 * @spec openspec/changes/inbox-read-receipt-on-request/tasks.md#t03
+	 */
+	public function testMarkReadNeverWritesTheReceiptRequest(): void {
+		$aggregate = $this->aggregate(collections: [['id' => 'inbox', 'kind' => 'inbox', 'register' => 'portaliq', 'schema' => 'portalMessage']]);
+		$payload = null;
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->method('updateObject')->willReturnCallback(
+			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, string $id, array|\Closure $data) use (&$payload) {
+				$payload = $data;
+				return ['id' => $id];
+			}
+		);
+
+		$this->controller(aggregate: $aggregate, writer: $writer, params: ['readReceiptRequested' => false, 'readAt' => '1999-01-01', 'sendingRef' => 'x'])
+			->markRead('portaliq', 'portalMessage', 'm-1');
+
+		$written = $payload(['readReceiptRequested' => true, 'sendingRef' => 'brief-1']);
+		$this->assertSame(['read', 'readAt'], array_keys($written));
+		$this->assertNotSame('1999-01-01', $written['readAt']);
+	}//end testMarkReadNeverWritesTheReceiptRequest()
+
 	public function testMarkReadWritesTheDeclaredReadAtField(): void {
 		$aggregate = $this->aggregate(
 			collections: [
@@ -1861,7 +2485,10 @@ class ContributionControllerTest extends TestCase {
 		$received = [];
 		$writer = $this->createMock(PortalObjectWriter::class);
 		$writer->method('updateObject')->willReturnCallback(
-			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, string $id, array $data) use (&$received) {
+			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, string $id, array|\Closure $data) use (&$received) {
+				if ($data instanceof \Closure) {
+					$data = $data([]);
+				}
 				$received = ['scopeField' => $scopeField, 'data' => $data];
 				return ['id' => $id];
 			}
@@ -1879,6 +2506,68 @@ class ContributionControllerTest extends TestCase {
 		$this->assertLessThanOrEqual(time(), $written);
 
 	}//end testMarkReadWritesTheDeclaredReadAtField()
+
+	/**
+	 * inbox-mark-unread: only `read: false` reaches the writer, on the
+	 * subject's own message; portaliq's own notices need no declaration.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-mark-a-message-unread-again
+	 */
+	public function testMarkUnreadWritesOnlyReadFalseOnTheSubjectsOwnMessage(): void {
+		$received = [];
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->expects($this->once())->method('updateObject')->willReturnCallback(
+			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, string $id, array|\Closure $data) use (&$received) {
+				$received = [$register, $schema, $scopeField, $subjectRef, $organisation, $id, $data];
+				return ['id' => $id, 'read' => false];
+			}
+		);
+
+		$response = $this->controller(aggregate: $this->aggregate(collections: []), writer: $writer)->markUnread('portaliq', 'portalMessage', 'm-1');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['object' => ['id' => 'm-1', 'read' => false]], $response->getData());
+		$this->assertSame(['portaliq', 'portalMessage', 'subjectRef', 's1', 'org-1', 'm-1', ['read' => false]], $received);
+	}//end testMarkUnreadWritesOnlyReadFalseOnTheSubjectsOwnMessage()
+
+	/**
+	 * A collection that keeps its own read date refuses with 409 and writes
+	 * nothing: clearing the date would take back a receipt.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-mark-a-message-unread-again
+	 */
+	public function testMarkUnreadRefusesACollectionWithItsOwnReadDate(): void {
+		$aggregate = $this->aggregate(
+			collections: [
+				['id' => 'berichten', 'kind' => 'inbox', 'register' => 'dossiq', 'schema' => 'portaalBericht', 'scopeField' => 'recipientRef', 'messageFields' => ['readAt' => 'readByRecipientAt']],
+			]
+		);
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->expects($this->never())->method('updateObject');
+
+		$response = $this->controller(aggregate: $aggregate, writer: $writer)->markUnread('dossiq', 'portaalBericht', 'b-1');
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertSame(['error' => 'unread_not_supported'], $response->getData());
+	}//end testMarkUnreadRefusesACollectionWithItsOwnReadDate()
+
+	/**
+	 * Another resident's message, or none, is the same 404; outside the
+	 * manifest is 403 before any write.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-mark-a-message-unread-again
+	 */
+	public function testMarkUnreadForeignIs404AndOutsideTheManifestIs403(): void {
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->expects($this->once())->method('updateObject')->willReturn(null);
+		$response = $this->controller(aggregate: $this->aggregate(collections: []), writer: $writer)->markUnread('portaliq', 'portalMessage', 'not-mine');
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+
+		$never = $this->createMock(PortalObjectWriter::class);
+		$never->expects($this->never())->method('updateObject');
+		$refused = $this->controller(aggregate: $this->aggregate(collections: []), writer: $never)->markUnread('dossiq', 'zaak', 'z-1');
+		$this->assertSame(Http::STATUS_FORBIDDEN, $refused->getStatus());
+	}//end testMarkUnreadForeignIs404AndOutsideTheManifestIs403()
 
 	/**
 	 * A foreign-owned or non-existent message id: the writer's own ownership
@@ -1942,7 +2631,10 @@ class ContributionControllerTest extends TestCase {
 		$received = [];
 		$writer = $this->createMock(PortalObjectWriter::class);
 		$writer->expects($this->once())->method('updateObject')->willReturnCallback(
-			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, string $id, array $data) use (&$received) {
+			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, string $id, array|\Closure $data) use (&$received) {
+				if ($data instanceof \Closure) {
+					$data = $data([]);
+				}
 				$received = [$register, $schema, $scopeField, $subjectRef, $organisation, $id, $data];
 				return ['id' => $id, 'read' => true];
 			}
@@ -2099,7 +2791,7 @@ class ContributionControllerTest extends TestCase {
 		file_put_contents($tmp, 'evidence-bytes');
 
 		$request = $this->createMock(IRequest::class);
-		$request->method('getHeader')->willReturnMap([['Authorization', 'Bearer client-session-token']]);
+		$request->method('getHeader')->willReturnMap([['Authorization', 'Bearer client-session-token'], ['Idempotency-Key', '']]);
 		$request->method('getParam')->willReturn('');
 		$request->method('getUploadedFile')->willReturn(['name' => 'bewijs.pdf', 'tmp_name' => $tmp, 'error' => 0, 'size' => 14]);
 
@@ -2131,11 +2823,22 @@ class ContributionControllerTest extends TestCase {
 			$this->createMock(PortalSchemaReader::class),
 			$this->createMock(PortalInboxReader::class),
 			$this->createMock(PortalAuditHook::class),
-			$this->forwarder(request: $request, session: $session),
+			$this->forwarder(request: $request),
 			$this->createMock(AuditTrailService::class),
 			$this->createMock(SubmissionReceiptService::class),
 			$this->createMock(NotificationDispatchService::class),
-			$this->createMock(LoggerInterface::class)
+			$this->createMock(LoggerInterface::class),
+			new CaseRowMarker(),
+			new CreateActionMatcher(),
+			new CreateBody(),
+			new InboxMessageFields(),
+			new PageChoice(),
+			new RequestedPortal(),
+			new RequiredFieldsGuard(),
+			new RowIdentifier(),
+			new ThemeChoice(),
+			new VisibleFromGate(),
+			new WriteRefusal()
 		);
 
 		$response = $controller->uploadFile('portaliq', 'exampleDocument', 'd-1');
@@ -2280,6 +2983,51 @@ class ContributionControllerTest extends TestCase {
 	}//end testDownloadRequiresTheCollectionToOptIntoFileDownloads()
 
 	/**
+	 * Portaliq's own messages are a download source of every resident without
+	 * a declaration; the message is still proven the bearer's own on its
+	 * subjectRef before the file layer runs.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-message-may-carry-files
+	 */
+	public function testAnOwnMessageFileDownloadsAfterTheOwnershipCheck(): void {
+		$scoped = [];
+		$reader = $this->createMock(PortalObjectReader::class);
+		$reader->expects($this->once())->method('readObject')->willReturnCallback(
+			function (string $register, string $schema, string $scopeField, string $subjectRef, string $id) use (&$scoped) {
+				$scoped = [$register, $schema, $scopeField, $subjectRef, $id];
+				return ['id' => 'm-1'];
+			}
+		);
+
+		$expectedStream = $this->createMock(StreamResponse::class);
+		$fileReader = $this->createMock(PortalFileReader::class);
+		$fileReader->expects($this->once())->method('streamFile')->with('portaliq', 'portalMessage', 'm-1', 'f-1')->willReturn($expectedStream);
+
+		$controller = $this->controller(aggregate: $this->aggregate(collections: []), reader: $reader, fileReader: $fileReader);
+
+		$this->assertSame($expectedStream, $controller->downloadFile('portaliq', 'portalMessage', 'm-1', 'f-1'));
+		$this->assertSame(['portaliq', 'portalMessage', 'subjectRef', 's1', 'm-1'], $scoped);
+	}//end testAnOwnMessageFileDownloadsAfterTheOwnershipCheck()
+
+	/**
+	 * A foreign or absent own message is the same 404 as any other refusal.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-message-may-carry-files
+	 */
+	public function testAForeignOwnMessageFileIs404(): void {
+		$reader = $this->createMock(PortalObjectReader::class);
+		$reader->method('readObject')->willReturn(null);
+		$fileReader = $this->createMock(PortalFileReader::class);
+		$fileReader->expects($this->never())->method('streamFile');
+
+		$controller = $this->controller(aggregate: $this->aggregate(collections: []), reader: $reader, fileReader: $fileReader);
+		$response = $controller->downloadFile('portaliq', 'portalMessage', 'not-mine', 'f-1');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'not_found'], $response->getData());
+	}//end testAForeignOwnMessageFileIs404()
+
+	/**
 	 * A foreign-owned or non-existent object is refused with the IDENTICAL 404
 	 * BEFORE the file layer is ever touched.
 	 */
@@ -2387,7 +3135,7 @@ class ContributionControllerTest extends TestCase {
 	 */
 	private function controllerWithCollectionParam(array $aggregate, string $collectionId, PortalObjectReader $reader): ContributionController {
 		$request = $this->createMock(IRequest::class);
-		$request->method('getHeader')->willReturnMap([['Authorization', 'Bearer client-session-token']]);
+		$request->method('getHeader')->willReturnMap([['Authorization', 'Bearer client-session-token'], ['Idempotency-Key', '']]);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, $default = null) => ($key === 'collection' ? $collectionId : $default)
 		);
@@ -2409,11 +3157,22 @@ class ContributionControllerTest extends TestCase {
 			$this->createMock(PortalSchemaReader::class),
 			$this->createMock(PortalInboxReader::class),
 			$this->createMock(PortalAuditHook::class),
-			$this->forwarder(request: $request, session: $session),
+			$this->forwarder(request: $request),
 			$this->createMock(AuditTrailService::class),
 			$this->createMock(SubmissionReceiptService::class),
 			$this->createMock(NotificationDispatchService::class),
-			$this->createMock(LoggerInterface::class)
+			$this->createMock(LoggerInterface::class),
+			new CaseRowMarker(),
+			new CreateActionMatcher(),
+			new CreateBody(),
+			new InboxMessageFields(),
+			new PageChoice(),
+			new RequestedPortal(),
+			new RequiredFieldsGuard(),
+			new RowIdentifier(),
+			new ThemeChoice(),
+			new VisibleFromGate(),
+			new WriteRefusal()
 		);
 
 	}//end controllerWithCollectionParam()
@@ -2478,9 +3237,15 @@ class ContributionControllerTest extends TestCase {
 		?PortalSchemaReader $schemaReader = null,
 		?CaseTypeVisibility $caseTypes = null,
 		array $params = [],
+		?PortalResolver $portals = null,
+		?\OCA\Portaliq\Service\Identity\ContactConfirmationMailer $confirmation = null,
+		string $portalHeader = '',
+		array $uploads = [],
 	): ContributionController {
 		$request = $this->createMock(IRequest::class);
-		$request->method('getHeader')->willReturnMap([['Authorization', 'Bearer client-session-token'], ['X-Portaliq-Portal', '']]);
+		// The uploads a multipart request carries, by field (an-endpoint-form-may-carry-files).
+		$request->method('getUploadedFile')->willReturnCallback(static fn (string $key): mixed => ($uploads[$key] ?? null));
+		$request->method('getHeader')->willReturnMap([['Authorization', 'Bearer client-session-token'], ['X-Portaliq-Portal', $portalHeader], ['Idempotency-Key', '']]);
 		$request->method('getParam')->willReturnCallback(
 			function (string $key, $default = null) use ($params) {
 				$params = $params + [
@@ -2500,7 +3265,8 @@ class ContributionControllerTest extends TestCase {
 
 		$session = $this->createMock(PortalSessionService::class);
 		$session->method('resolveFromBearer')->willReturn($subject);
-		$session->method('issueAssertion')->willReturn('assertion-jwt');
+		$assertions = $this->createMock(SubjectAssertionIssuer::class);
+		$assertions->method('issueAssertion')->willReturn('assertion-jwt');
 
 		$urlGenerator = $this->createMock(IURLGenerator::class);
 		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(
@@ -2525,7 +3291,7 @@ class ContributionControllerTest extends TestCase {
 			($auditHook ?? $this->createMock(PortalAuditHook::class)),
 			$this->forwarder(
 				request: $request,
-				session: $session,
+				assertions: $assertions,
 				clientService: $clientService,
 				urlGenerator: $urlGenerator
 			),
@@ -2533,9 +3299,22 @@ class ContributionControllerTest extends TestCase {
 			($receiptService ?? $this->createMock(SubmissionReceiptService::class)),
 			($notificationDispatch ?? $this->createMock(NotificationDispatchService::class)),
 			$this->createMock(LoggerInterface::class),
+			new CaseRowMarker(),
+			new CreateActionMatcher(),
+			new CreateBody(),
+			new InboxMessageFields(),
+			new PageChoice(),
+			new RequestedPortal(),
+			new RequiredFieldsGuard(),
+			new RowIdentifier(),
+			new ThemeChoice(),
+			new VisibleFromGate(),
+			new WriteRefusal(),
 			null,
 			null,
-			$caseTypes
+			$caseTypes,
+			portals: $portals,
+			confirmation: $confirmation
 		);
 
 	}//end controller()
@@ -2651,14 +3430,14 @@ class ContributionControllerTest extends TestCase {
 	}//end testSchemaReturnsNotFoundWhenTheReaderResolvesNothing()
 
 	/**
-	 * The real PortalActionForwarder wired to the SAME request/session/client
-	 * mocks the controller under test uses — the forward's transport behaviour
+	 * The real PortalActionForwarder wired to the SAME request/client
+	 * mocks the controller under test uses, plus an assertion stub — the forward's transport behaviour
 	 * (signed assertion header, instance-local URL, method dispatch, 502 on a
 	 * transport throw) is still exercised end-to-end through action().
 	 */
 	private function forwarder(
 		IRequest $request,
-		PortalSessionService $session,
+		?SubjectAssertionIssuer $assertions = null,
 		?IClientService $clientService = null,
 		?IURLGenerator $urlGenerator = null,
 	): PortalActionForwarder {
@@ -2677,7 +3456,7 @@ class ContributionControllerTest extends TestCase {
 				$this->createMock(InternalBaseUrl::class),
 				$this->createMock(LoggerInterface::class)
 			),
-			$session
+			($assertions ?? $this->createMock(SubjectAssertionIssuer::class))
 		);
 
 	}//end forwarder()

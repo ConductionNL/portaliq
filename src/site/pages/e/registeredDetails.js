@@ -11,7 +11,7 @@
  * @param {string} reason The reason the server gave.
  * @return {string} The sentence key.
  *
- * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-a-resident-must-see-their-registered-details-req-srp-038
+ * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-resident-must-see-their-registered-details-req-srp-038
  */
 export function reasonText(reason) {
 	if (reason === 'no_registration_identifier') {
@@ -32,7 +32,7 @@ export function reasonText(reason) {
  * @param {object} address The mapped address.
  * @return {string[]} The two lines, each possibly ''.
  *
- * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-a-resident-must-see-their-registered-details-req-srp-038
+ * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-resident-must-see-their-registered-details-req-srp-038
  */
 export function addressLines(address) {
 	const a = address || {}
@@ -40,4 +40,109 @@ export function addressLines(address) {
 		[a.street, a.number].filter(Boolean).join(' '),
 		[a.postcode, a.city].filter(Boolean).join(' '),
 	]
+}
+
+/**
+ * A resident's registered address on one line ("Populierenlaan 22, 2595 AB
+ * Den Haag") from a registered-details answer, '' for any answer that holds
+ * no person or no address.
+ *
+ * @param {object|null} details The answer of `fetchRegisteredDetails`.
+ * @return {string} The address.
+ *
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-name-whom-the-person-acts-for
+ */
+export function addressLine(details) {
+	if (!details || details.available !== true || details.kind !== 'person') {
+		return ''
+	}
+	return addressLines(details.person?.address).filter((line) => line !== '').join(', ')
+}
+
+/**
+ * A resident's BSN as the server masks it ("****3021"), '' for any answer
+ * that holds no person or no masked BSN. The whole BSN never reaches the
+ * browser.
+ *
+ * @param {object|null} details The answer of `fetchRegisteredDetails`.
+ * @return {string} The masked BSN.
+ *
+ * @spec openspec/specs/registered-details/spec.md#requirement-a-resident-sees-their-own-brp-record-req-ird-001
+ */
+export function maskedBsn(details) {
+	if (!details || details.available !== true || details.kind !== 'person') {
+		return ''
+	}
+	const masked = String(details.person?.bsnMasked || '')
+	return /^\*{4}\d{4}$/.test(masked) ? masked : ''
+}
+
+/**
+ * Whether My details says why it shows no registered record. It always does
+ * when the source fails or the record is missing; when the way in carries no
+ * registration identifier at all (an e-mail link on a business's customer
+ * portal) and other apps' sections fill the page, it says nothing, since
+ * there is no record to miss (board zuidwaard/PtAccount).
+ *
+ * @param {object|null} details The answer of `/portal/api/registered-details`.
+ * @param {number} sections How many other apps' sections the page shows.
+ * @return {boolean} Whether to show the reason.
+ *
+ * @spec openspec/specs/registered-details/spec.md#requirement-an-unavailable-source-says-so-req-ird-003
+ */
+export function showsUnavailable(details, sections) {
+	if (!details || details.available === true) {
+		return false
+	}
+	return !(details.reason === 'no_registration_identifier' && sections > 0)
+}
+
+/**
+ * The portal's own cards at the end of My details, in the page language:
+ * heading, rows and closing line from `translations[locale]` (or its base
+ * language) where given, the card's own words otherwise. A translated row
+ * keeps the route of the row at its position. The closing line is split
+ * around `{link}` so the link sits inline; without the placeholder the link
+ * follows the line.
+ *
+ * @param {Array<object>|null} cards The portal's `detailsCards`.
+ * @param {string} locale The page language.
+ * @return {Array<{title: string, rows: Array<{title: string, meta: string, route: string, action: string}>, before: string, link: {label: string, route: string}|null, after: string}>}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-its-own-cards-at-the-end-of-my-details
+ */
+export function detailsCardsIn(cards, locale) {
+	if (!Array.isArray(cards)) {
+		return []
+	}
+	const lang = String(locale || '')
+	const base = lang.split('-')[0]
+	return cards
+		.filter((card) => card && typeof card === 'object' && String(card.title || '') !== '')
+		.map((card) => {
+			const all = card.translations && typeof card.translations === 'object' ? card.translations : {}
+			const own = all[lang] || all[base] || {}
+			const rows = (Array.isArray(card.rows) ? card.rows : []).map((row, index) => {
+				const words = (Array.isArray(own.rows) && own.rows[index]) || {}
+				return {
+					title: String(words.title || row.title || ''),
+					meta: String(words.meta || row.meta || ''),
+					route: String(row.route || ''),
+					action: row.action === 'exportAll' ? 'exportAll' : '',
+				}
+			})
+			const raw = String(own.text || card.text || '')
+			const link = card.link && card.link.route
+				? { label: String(own.label || card.link.label || ''), route: String(card.link.route) }
+				: null
+			// A line that names a link the card does not have reads without it.
+			const text = link ? raw : raw.replace('{link}', '').replace(/\s+([.,;:!?])/g, '$1').trim()
+			const at = link ? text.indexOf('{link}') : -1
+			return {
+				title: String(own.title || card.title),
+				rows,
+				before: at >= 0 ? text.slice(0, at) : (link ? text + (text ? ' ' : '') : text),
+				link,
+				after: at >= 0 ? text.slice(at + '{link}'.length) : '',
+			}
+		})
 }

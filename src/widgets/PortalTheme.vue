@@ -10,7 +10,7 @@
   nothing measured reads "Not checked", never as a pass. Saves through
   PortalThemeController, which is admin-only.
 
-  @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+  @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 -->
 <template>
 	<div class="portal-theme" data-testid="portal-theme">
@@ -122,6 +122,36 @@ import {
 	isSelectable,
 	verdictState,
 } from '../lib/portalThemeChoice.js'
+import portalWidgetMixin from './portalWidgetMixin.js'
+
+/**
+ * The contrast findings of a verdict, or none.
+ *
+ * @param {{findings?: Array<object>}} verdict The verdict.
+ * @return {Array<object>} The findings.
+ */
+function findingsOf(verdict) {
+	return Array.isArray(verdict.findings) ? verdict.findings : []
+}
+
+/**
+ * What a save the theme app did not take says: refused with its reason, a
+ * house style it no longer offers, or a failure.
+ *
+ * @param {{outcome: string, refusal?: string}} result The save's outcome.
+ * @return {string} The notice.
+ */
+function refusalNotice(result) {
+	if (result.outcome === 'refused') {
+		return t('portaliq', 'The theme app refused this house style: {reason}', {
+			reason: result.refusal,
+		})
+	}
+	if (result.outcome === 'unknown') {
+		return t('portaliq', 'The theme app no longer offers this house style.')
+	}
+	return t('portaliq', 'The house style could not be saved.')
+}
 
 export default {
 	name: 'PortalTheme',
@@ -133,13 +163,7 @@ export default {
 		NcNoteCard,
 	},
 
-	props: {
-		/** The portal the detail page shows. */
-		objectData: {
-			type: Object,
-			default: null,
-		},
-	},
+	mixins: [portalWidgetMixin],
 
 	data() {
 		return {
@@ -155,20 +179,10 @@ export default {
 		}
 	},
 
-	computed: {
-		/**
-		 * The portal's slug.
-		 *
-		 * @return {string}
-		 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
-		 */
-		slug() {
-			return String(this.objectData?.slug || '')
-		},
-	},
+	computed: {},
 
 	/**
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	created() {
 		this.api = createPortalThemeChoice({
@@ -186,7 +200,7 @@ export default {
 		/**
 		 * @param {object} verdict The set's verdict.
 		 * @return {string}
-		 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+		 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 		 */
 		verdictText(verdict) {
 			const state = verdictState(verdict)
@@ -204,7 +218,7 @@ export default {
 		 *
 		 * @param {object} finding `{surface, token, ratio, threshold}`.
 		 * @return {string}
-		 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+		 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 		 */
 		findingText(finding) {
 			const surface =
@@ -226,7 +240,7 @@ export default {
 		/**
 		 * Read the sets and the current choice.
 		 *
-		 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+		 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 		 */
 		async load() {
 			const result = await this.api.load(this.slug)
@@ -239,7 +253,7 @@ export default {
 
 		/**
 		 * @param {string} id The set id.
-		 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+		 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 		 */
 		choose(id) {
 			this.chosen = id
@@ -251,7 +265,7 @@ export default {
 		 * Save the chosen set.
 		 *
 		 * @param {boolean} acceptFindings Whether the administrator confirmed failing contrast.
-		 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+		 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 		 */
 		async save(acceptFindings) {
 			this.saving = true
@@ -263,29 +277,13 @@ export default {
 			this.saving = false
 			this.findings = []
 			if (result.outcome === 'contrast') {
-				this.findings = Array.isArray(result.verdict.findings)
-					? result.verdict.findings
-					: []
+				this.findings = findingsOf(result.verdict)
 				this.notice = ''
 				return
 			}
 			if (result.outcome !== 'saved') {
 				this.noticeType = 'error'
-				this.notice =
-					result.outcome === 'refused'
-						? t(
-								'portaliq',
-								'The theme app refused this house style: {reason}',
-								{
-									reason: result.refusal,
-								},
-							)
-						: result.outcome === 'unknown'
-							? t(
-									'portaliq',
-									'The theme app no longer offers this house style.',
-								)
-							: t('portaliq', 'The house style could not be saved.')
+				this.notice = refusalNotice(result)
 				return
 			}
 			this.noticeType = 'success'

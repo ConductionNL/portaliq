@@ -1,0 +1,23 @@
+# Tasks: anonymous-form-file-upload
+
+- [x] **T1**: `FormSubmitActions` declares a form's file fields (also in a group) as normalised file configs; an `accept` line is read as a list
+  - Files: lib/Portal/FormSubmitActions.php
+  - Test: PHPUnit `FormSubmitActionsTest::testAFileFieldDeclaresItsFileConfig`
+- [x] **T2**: `FormUploadGrants` (+ `FormUploadGrantsInterface`, alias in `ContractRegistrar`): mint, grant, use; hash as key, thirty minutes, one file per field or ten
+  - Files: lib/Service/Intake/FormUploadGrants.php, lib/Kernel/Contracts/FormUploadGrantsInterface.php, lib/Service/ContractRegistrar.php
+  - Test: PHPUnit `FormUploadGrantsTest` (4 tests)
+- [x] **T3**: the create answer of a form with file fields carries `uploadToken`, minted for the destination object
+  - Files: lib/Controller/ContributionController.php (`uploadToken()`)
+  - Test: PHPUnit `ContributionControllerLandingDestinationTest::testAFormWithAFileFieldAnswersAnUploadToken`, `testAFormWithoutAFileFieldMintsNoToken`
+- [x] **T4**: `POST /portal/api/form-upload/{field}`: token, field limits, use, attach tagged with the field
+  - Files: lib/Controller/FormUploadController.php, appinfo/routes.php
+  - Test: PHPUnit `FormUploadControllerTest` (6 tests)
+- [x] **T5**: the `file` type in the palette and FormBlock: input, checks before sending, upload after the submit, the "not every file arrived" line
+  - Files: src/lib/formFieldTypes.js, src/site/lib/formFiles.js, src/site/lib/formSubmission.js, src/site/components/FormBlock.vue
+  - Test: `node --test tests/form-file-upload.spec.mjs` (`check:form-file-upload`, in `check:specs`), `tests/form-widget-fields.spec.mjs`
+- [x] **T6**: e2e `tests/e2e/anonymous-form-file-upload.spec.ts`: the upload route refuses without a token (written, runs in nightly)
+- [x] **T7**: Live: a visitor sends a landing-page form with a photo; the destination object holds the file tagged with its field; a second upload with the same token is refused (live lane)
+  - Run live 28 Nov 2026 (b-humaniq helper; sandbox Nextcloud 34 on MariaDB + Redis, OpenRegister main 4d96808d, portaliq development, `seed-cms.sh`): `anonymous-form-file-upload.spec.ts` 5/5 after two spec fixes. A form now needs `sourceApp`, and the e2efixture `signup` destination requires `email`; without them every test but the token refusal was red. Passing live: a visitor's photo lands on the destination object (a new test reads it back from the object's files), a second upload with the same token is refused (403), a PDF on a `.png` field is refused (415), and an upload without a token is refused.
+  - NOT ticked: the field tag. The upload runs without a Nextcloud user, and Nextcloud refuses to create a system tag without one. So OpenRegister's TaggingHandler logs "Failed to create tag portaliq-form-field:photo" and the first file of each field on an instance stays untagged; OpenRegister's own `object:<uuid>` tag fails the same way on every anonymous upload. Once the tag exists (created as admin), the same upload is tagged (systemtag mapping present, `FileService::getFileTags()` answers it). The list then shows it as a field: `GET /api/objects/{register}/{schema}/{id}/files` answers `"portaliq-form-field": "photo"` on the file (OpenRegister turns a `key:value` tag into a field, so `labels` stays empty). The fix is OpenRegister-side: creating a tag during an anonymous write needs a system context. Tick T7, and assert the field in the spec, once a fresh instance tags the first upload.
+  - Sandbox note: without a distributed cache (`memcache.distributed`) every upload answers 403, because the grant does not outlive the submit request.
+  - Run live 28 Nov 2026 (b-portaliq; sandbox Nextcloud 34.0.6 on MariaDB + Redis, OpenRegister main dc43417a with openregister#11407, opencatalogi and portaliq development, `seed-cms.sh`, a fresh instance with no tags yet): `anonymous-form-file-upload.spec.ts` 5/5, now asserting the field tag. Per the 28 Nov decision (anonymous upload tags, option b) openregister#11407 creates `object:<uuid>` and `portaliq-form-field:<field>` as its file account for a caller without a user: the instance then held `portaliq-form-field:photo` (visible, assignable) on all four uploaded files and one hidden `object:<uuid>` tag per file, and no 'Failed to create tag' line was logged. A second upload with the same token is refused. Ticked; the field half needs openregister#11407 on main.

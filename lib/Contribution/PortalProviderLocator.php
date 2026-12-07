@@ -21,13 +21,14 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T04
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
  */
 
 declare(strict_types=1);
 
 namespace OCA\Portaliq\Contribution;
 
+use OCA\Portaliq\Kernel\Contracts\PortalProviderLocatorInterface;
 use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -36,9 +37,9 @@ use Throwable;
 /**
  * Locates one app's portal contribution provider by convention FQCN.
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T04
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
  */
-class PortalProviderLocator {
+class PortalProviderLocator implements PortalProviderLocatorInterface {
 	/**
 	 * FQCN template each contributing app implements its provider at. `%s` is
 	 * the app's namespace (see `namespaceFor()`). Discovering by concrete class
@@ -77,7 +78,7 @@ class PortalProviderLocator {
 	 *
 	 * @return mixed What the provider returned; null when it has no `getContribution`.
 	 *
-	 * @spec openspec/changes/contribution-record-page/specs/portal-contribution-contract/spec.md#requirement-the-portal-api-must-ask-contributing-apps-in-the-portals-language
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-portal-api-must-ask-contributing-apps-in-the-portals-language
 	 */
 	public function contributionOf(object $provider, array $subject): mixed {
 		if (method_exists($provider, 'getContribution') === false) {
@@ -103,7 +104,7 @@ class PortalProviderLocator {
 	 *
 	 * @return object|null The provider instance, or null when the app ships none.
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T04
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
 	 */
 	public function locate(string $appId): ?object {
 		$candidate = sprintf(self::PROVIDER_CLASS, $this->namespaceFor(appId: $appId));
@@ -151,7 +152,7 @@ class PortalProviderLocator {
 	 *
 	 * @return string The namespace segment to build the provider FQCN from.
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T04
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
 	 */
 	private function namespaceFor(string $appId): string {
 		$namespace = trim((string)($this->appManager->getAppInfo($appId)['namespace'] ?? ''));

@@ -104,7 +104,7 @@ export default {
 		 * @spec openspec/specs/portal-notices/spec.md#requirement-a-visitor-can-close-a-notice-for-the-visit-req-omn-002
 		 */
 		label() {
-			return LABELS[this.locale] || LABELS.nl
+			return LABELS[this.locale] || LABELS.en
 		},
 	},
 

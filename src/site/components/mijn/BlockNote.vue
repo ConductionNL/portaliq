@@ -1,0 +1,416 @@
+<!--
+  - SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+  - SPDX-License-Identifier: EUPL-1.2
+  -->
+
+<!--
+	The portal's own note under a block an app contributes ("Onderhoudscontract"
+	under "Je installaties"): a heading, a text and at most one link to a page
+	of the site. A plain click stays in the site; a modified click opens the
+	link as the browser would.
+-->
+<template>
+	<div
+		class="pq-block-note"
+		:class="{
+			'pq-block-note--aside': aside,
+			'pq-block-note--person': Boolean(note.person),
+			'pq-block-note--bar': note.figure && note.figureDisplay === 'bar',
+			'pq-block-note--tint': note.tone === 'tint',
+		}"
+		data-testid="mijn-block-note">
+		<!-- In the side column the note is a section of its own, so its
+		     title is a heading there (a-portal-lays-out-contributed-blocks). -->
+		<component
+			:is="aside ? `h${level}` : 'p'"
+			v-if="note.title"
+			class="pq-block-note__title"
+			:class="{ 'utrecht-heading-3': aside, 'pq-block-note__title--icon': iconPath !== '' }">
+			<!-- An optional icon before the title, by its Material Design
+			     Icons name; decorative, the title carries the meaning. -->
+			<svg
+				v-if="iconPath"
+				class="pq-block-note__icon"
+				viewBox="0 0 24 24"
+				aria-hidden="true"
+				focusable="false"
+				data-testid="mijn-block-note-icon">
+				<path :d="iconPath" />
+			</svg>
+			{{ note.title }}
+		</component>
+		<!-- A figure filled from the open record ("Dag 28 van 42"), large,
+		     with its own short line under it ("uiterlijk 30 december"). -->
+		<p
+			v-if="note.figure"
+			class="pq-block-note__figure"
+			:class="{ 'pq-block-note__figure--bar': note.figureDisplay === 'bar' }"
+			data-testid="mijn-block-note-figure">
+			<strong>{{ note.figure }}</strong>
+			<span v-if="note.figureNote">{{ note.figureNote }}</span>
+		</p>
+		<!-- With `figureDisplay: bar` the figure is a line and a bar under it
+		     shows how far the term has run (board kvk/PtStatus Termijn); the
+		     line says it in words, so the bar is decorative. -->
+		<span
+			v-if="note.figure && note.figureDisplay === 'bar' && typeof note.progress === 'number'"
+			class="pq-block-note__bar"
+			aria-hidden="true"
+			data-testid="mijn-block-note-bar">
+			<span :style="{ inlineSize: `${Math.round(note.progress * 100)}%` }" />
+		</span>
+		<!-- A person (display `person`, board kvk/PtStatus "Behandeld door"):
+		     a square tile with their initials, the name and the line under it. -->
+		<div v-if="note.person" class="pq-block-note__person" data-testid="mijn-block-note-person">
+			<span class="pq-block-note__initials" aria-hidden="true">{{ note.person.initials }}</span>
+			<span class="pq-block-note__person-words">
+				<strong>{{ note.person.name }}</strong>
+				<span v-if="note.person.sub">{{ note.person.sub }}</span>
+			</span>
+		</div>
+		<!-- Terms, each small over its value ("Naam", "Esther van Dam"),
+		     then the note's own sentence. -->
+		<dl v-if="note.terms && note.terms.length" class="pq-block-note__terms" data-testid="mijn-block-note-terms">
+			<div v-for="(row, i) in note.terms" :key="i" class="pq-block-note__term">
+				<dt>{{ row.term }}</dt>
+				<dd>{{ row.value }}</dd>
+			</div>
+		</dl>
+		<!-- Rows of a head and a line under it ("Esther van Dam", "verzoeker (u)"). -->
+		<ul v-if="!note.terms && note.rows && note.rows.length" class="pq-block-note__rows" data-testid="mijn-block-note-rows">
+			<li v-for="(row, i) in note.rows" :key="i">
+				<strong>{{ row.head }}</strong>
+				<span v-if="row.sub">{{ row.sub }}</span>
+			</li>
+		</ul>
+		<ul v-else-if="note.lines && note.lines.length > 1" class="pq-block-note__lines">
+			<li v-for="(line, i) in note.lines" :key="i">
+				{{ line }}
+			</li>
+		</ul>
+		<p
+			v-else-if="note.text"
+			class="pq-block-note__text"
+			:class="{ 'pq-block-note__text--after-terms': note.terms && note.terms.length }">
+			<!-- A sentence with a bold value ("U handelt ook namens
+			     <strong>J. van Dam</strong>"), else the plain text. -->
+			<template v-if="note.parts && note.parts.length">
+				<template v-for="(part, i) in note.parts" :key="i">
+					<strong v-if="part.strong" data-testid="mijn-block-note-strong">{{ part.text }}</strong>
+					<template v-else>{{ part.text }}</template>
+				</template>
+			</template>
+			<template v-else>{{ note.text }}</template>
+		</p>
+		<!-- A button that opens a call to action of the page ("Vraag
+		     stellen"), outlined, when the note names one instead of a route. -->
+		<p v-if="!note.route && note.action && note.label" class="pq-block-note__action">
+			<button
+				type="button"
+				class="utrecht-button utrecht-button--secondary-action"
+				data-testid="mijn-block-note-action"
+				@click="$emit('action', note.action)">
+				{{ note.label }}
+			</button>
+		</p>
+		<p v-if="note.route" class="pq-block-note__link">
+			<a
+				class="utrecht-link"
+				:href="href"
+				data-testid="mijn-block-note-link"
+				@click="go">
+				{{ note.label }}
+			</a>
+		</p>
+	</div>
+</template>
+
+<script>
+import icons from '../../lib/menuIcons.js'
+import { siteHref } from './rows.js'
+
+/**
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block
+ */
+export default {
+	name: 'BlockNote',
+
+	props: {
+		/** The note in the page language: `{title, text, label, route, action, icon, person, tone}`. */
+		note: { type: Object, required: true },
+		/** In the page's side column: a section with a heading, not a line under a block. */
+		aside: { type: Boolean, default: false },
+		/** The heading level of the title in the side column. */
+		level: { type: Number, default: 2 },
+	},
+
+	emits: ['navigate', 'action'],
+
+	computed: {
+		/**
+		 * @return {string} The link's address.
+		 */
+		href() {
+			return siteHref(this.note.route)
+		},
+
+		/**
+		 * @return {string} The path data of the note's icon, or '' for none or an unknown name.
+		 */
+		iconPath() {
+			const name = String(this.note?.icon || '')
+			return Object.hasOwn(icons, name) ? icons[name] : ''
+		},
+	},
+
+	methods: {
+		/**
+		 * A plain click on the link stays in the site.
+		 *
+		 * @param {MouseEvent} event The click.
+		 * @return {void}
+		 */
+		go(event) {
+			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
+				return
+			}
+			event?.preventDefault?.()
+			this.$emit('navigate', this.note.route)
+		},
+	},
+}
+</script>
+
+<style scoped>
+.pq-block-note {
+	display: grid;
+	gap: 0.375rem;
+	margin-block: calc(-1 * var(--utrecht-space-block-sm, 0.75rem)) var(--utrecht-space-block-lg, 1.5rem);
+	padding-block-start: 0.625rem;
+	border-block-start: 1px solid
+		var(--thematiq-website-border-subtle, var(--nldesign-color-border-subtle, color-mix(in srgb, currentColor 12%, transparent)));
+}
+
+.pq-block-note p {
+	margin: 0;
+}
+
+.pq-block-note__title {
+	font-weight: 700;
+}
+
+/* A title with an icon: the icon in the title's colour, before it. Size and
+   gap are tokens (aside-note-icon). */
+.pq-block-note__title--icon {
+	display: flex;
+	align-items: center;
+	gap: var(--nldesign-website-account-aside-icon-gap, 0.625rem);
+}
+
+.pq-block-note__icon {
+	flex: none;
+	inline-size: var(--nldesign-website-account-aside-icon-size, 1.375rem);
+	block-size: var(--nldesign-website-account-aside-icon-size, 1.375rem);
+	fill: var(--nldesign-website-account-aside-icon-color, currentColor);
+}
+
+.pq-block-note__text {
+	font-size: 0.875rem;
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, var(--utrecht-document-color, CanvasText))
+	);
+}
+
+.pq-block-note__link {
+	font-weight: 600;
+}
+
+.pq-block-note__terms {
+	display: grid;
+	gap: 0.75rem;
+	margin: 0;
+}
+
+.pq-block-note__term dt {
+	font-size: 0.875rem;
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, var(--utrecht-document-color, CanvasText))
+	);
+}
+
+.pq-block-note__term dd {
+	margin: 0;
+	font-weight: 600;
+}
+
+.pq-block-note__text--after-terms {
+	padding-block-start: 0.625rem;
+	border-block-start: 1px solid
+		var(--thematiq-website-border-subtle, var(--nldesign-color-border-subtle, color-mix(in srgb, currentColor 12%, transparent)));
+}
+
+.pq-block-note__lines {
+	margin: 0;
+	list-style: disc;
+	padding-inline-start: 1.25rem;
+	display: grid;
+	gap: 0.5rem;
+	line-height: 1.5;
+}
+
+.pq-block-note__figure {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.25rem 0.75rem;
+}
+
+.pq-block-note__figure strong {
+	font-size: 1.75rem;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.pq-block-note__figure span,
+.pq-block-note__rows span {
+	font-size: 0.875rem;
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, var(--utrecht-document-color, CanvasText))
+	);
+}
+
+.pq-block-note__rows {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: grid;
+	gap: 0.75rem;
+}
+
+.pq-block-note__rows li {
+	display: grid;
+	gap: 0.125rem;
+}
+
+/* The figure as a line (`figureDisplay: bar`): its words at the start, its
+   note at the end, and a bar of the term under it. Sizes and colours are
+   tokens (note-figure-line-*, note-bar-*). */
+.pq-block-note__figure--bar {
+	justify-content: space-between;
+	font-size: var(--nldesign-website-note-figure-line-font-size, 0.9375rem);
+}
+
+.pq-block-note__figure--bar strong {
+	font-size: inherit;
+	font-weight: var(--nldesign-website-note-figure-line-weight, 500);
+	line-height: var(--nldesign-website-note-figure-line-height, normal);
+	color: var(--nldesign-website-note-figure-line-color, var(--utrecht-document-color, inherit));
+}
+
+.pq-block-note__figure--bar span {
+	font-size: var(--nldesign-website-note-figure-line-note-font-size, 0.875rem);
+	font-weight: var(--nldesign-website-note-figure-line-note-weight, 300);
+}
+
+.pq-block-note__bar {
+	display: block;
+	block-size: var(--nldesign-website-note-bar-height, 0.5rem);
+	border-radius: var(--nldesign-website-note-bar-radius, 0);
+	background: var(--nldesign-website-note-bar-track, color-mix(in srgb, currentColor 8%, transparent));
+	overflow: hidden;
+}
+
+.pq-block-note__bar span {
+	display: block;
+	block-size: 100%;
+	background: var(
+		--nldesign-website-note-bar-fill,
+		var(--nldesign-website-account-checklist-done-background, currentColor)
+	);
+}
+
+/* A person: a square tile with initials beside the name and its line.
+   Tile size, colours, radius and the name's weight are tokens
+   (note-person-*), the defaults follow the heading colour. */
+.pq-block-note__person {
+	display: flex;
+	align-items: center;
+	gap: var(--nldesign-website-note-person-gap, 0.75rem);
+}
+
+.pq-block-note__initials {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: var(--nldesign-website-note-person-tile-size, 2.5rem);
+	block-size: var(--nldesign-website-note-person-tile-size, 2.5rem);
+	border-radius: var(--nldesign-website-note-person-tile-radius, 0);
+	background: var(--nldesign-website-note-person-tile-background, var(--utrecht-heading-color, CanvasText));
+	color: var(--nldesign-website-note-person-tile-color, Canvas);
+	font-size: var(--nldesign-website-note-person-tile-font-size, 0.875rem);
+	font-weight: 700;
+}
+
+.pq-block-note__person-words {
+	display: flex;
+	flex-direction: column;
+	gap: 0.125rem;
+	font-size: var(--nldesign-website-note-person-font-size, 0.9375rem);
+}
+
+.pq-block-note__person-words strong {
+	font-weight: var(--nldesign-website-note-person-name-weight, 500);
+	color: var(--nldesign-website-note-person-name-color, var(--utrecht-document-color, inherit));
+}
+
+.pq-block-note__person-words span {
+	font-size: var(--nldesign-website-note-person-line-font-size, 0.875rem);
+	font-weight: var(--nldesign-website-note-person-line-weight, 300);
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, var(--utrecht-document-color, CanvasText))
+	);
+}
+
+/* The account's buttons take the account button height on a more specific
+   selector, so the note hands its own height down through that token. */
+.pq-block-note__action {
+	--nldesign-website-account-button-min-height: var(--nldesign-website-note-action-min-height, 2.5rem);
+}
+
+.pq-block-note__action .utrecht-button {
+	min-block-size: var(--nldesign-website-note-action-min-height, 2.5rem);
+}
+
+/* In the side column: a section on the subtle ground, as the boards draw "Uw rechten". */
+.pq-block-note--aside {
+	margin: 0;
+	gap: 0.75rem;
+	padding: 1.5rem;
+	border-block-start: 0;
+	background: var(
+		--nldesign-color-background-subtle,
+		color-mix(in srgb, currentColor 5%, transparent)
+	);
+}
+
+.pq-block-note--aside .pq-block-note__text {
+	font-size: inherit;
+	color: inherit;
+}
+
+/* Beside a person or a term bar the sentence is a muted note under it, as
+   board kvk/PtStatus draws "Behandeld door" and "Termijn" (note-sentence-*). */
+.pq-block-note--aside:is(.pq-block-note--person, .pq-block-note--bar) .pq-block-note__text {
+	font-size: var(--nldesign-website-note-sentence-font-size, 0.875rem);
+	font-weight: var(--nldesign-website-note-sentence-weight, 300);
+	color: var(
+		--nldesign-website-note-sentence-color,
+		var(--thematiq-website-text-muted, var(--nldesign-color-text-muted, inherit))
+	);
+}
+</style>

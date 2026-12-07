@@ -9,6 +9,183 @@
 
 export default {
 	nl: {
+		'Last active {when} · signed in with the link of {date}': 'Laatst actief {when} · ingelogd via de link van {date}',
+		'You sign in with a link we send to your e-mail address. There is no password to forget or to steal. A link works for 15 minutes and once.': 'U logt in met een link die wij naar uw e-mailadres sturen. Er is geen wachtwoord dat u kunt vergeten of dat gestolen kan worden. Een link werkt 15 minuten en één keer.',
+		'Signing in and security': 'Inloggen en veiligheid',
+		'These are the devices you are signed in on. Sign out on a device you no longer use.': 'Op deze apparaten bent u ingelogd. Log uit op een apparaat dat u niet meer gebruikt.',
+		'Your devices could not be loaded.': 'Uw apparaten konden niet worden geladen.',
+		'This device': 'Dit apparaat',
+		'Sign out': 'Uitloggen',
+		'Sign out on {device}': 'Uitloggen op {device}',
+		'Sign out everywhere': 'Overal uitloggen',
+		'Is there a device you do not recognise? Sign out everywhere and call us.': 'Herkent u een apparaat niet? Log overal uit en bel ons.',
+		'{device} is signed out.': '{device} is uitgelogd.',
+		'The device could not be signed out.': 'Uitloggen op dat apparaat is niet gelukt.',
+		'Not every device could be signed out. Try again.': 'Niet op elk apparaat is het uitloggen gelukt. Probeer het opnieuw.',
+		'Phone': 'Telefoon',
+		'Tablet': 'Tablet',
+		'Computer': 'Computer',
+		'Unknown device': 'Onbekend apparaat',
+		'today': 'vandaag',
+		'Last active {when} · signed in on {date}': 'Laatst actief {when} · ingelogd op {date}',
+		'Last active {when}': 'Laatst actief {when}',
+		'More actions for this case': 'Meer acties voor deze zaak',
+		'You can no longer do this on this case.':
+			'Dit kan niet meer bij deze zaak.',
+		'We have received it.': 'Wij hebben het ontvangen.',
+		'We have received it. Reference {reference}.':
+			'Wij hebben het ontvangen. Kenmerk {reference}.',
+		'You will find it as a case of its own in My cases.':
+			'U vindt het als eigen zaak in Mijn zaken.',
+		'How you are signed in, how we reach you and what we let you know about.':
+			'Hoe u bent ingelogd, hoe wij u bereiken en waarover wij u laten weten.',
+		'Contact preferences': 'Contactvoorkeuren',
+		'For example the name or the KvK number of a company':
+			'Bijvoorbeeld de naam of het KvK-nummer van een bedrijf',
+		'Send the invitation': 'Uitnodiging sturen',
+		'Who may arrange matters for you, and for whom you arrange matters.':
+			'Wie zaken voor u mag regelen, en voor wie u zaken regelt.',
+		'Who may arrange matters for you?': 'Wie mag zaken regelen voor u?',
+		'Authorise someone': 'Iemand machtigen',
+		'Nobody may arrange matters for you yet.':
+			'Nog niemand mag zaken voor u regelen.',
+		Who: 'Wie',
+		'What may this person arrange': 'Wat mag deze persoon',
+		'Until when': 'Tot wanneer',
+		Status: 'Status',
+		Action: 'Actie',
+		'A mandate counts only once the other person signs in and accepts the invitation.':
+			'Een machtiging geldt pas als de ander inlogt en de uitnodiging accepteert.',
+		Active: 'Actief',
+		Revoke: 'Intrekken',
+		'Withdraw invitation': 'Uitnodiging intrekken',
+		'All cases': 'Alle zaken',
+		'No end date': 'Geen einddatum',
+		'On whose behalf you work': 'Namens wie u werkt',
+		'Do you choose a company or person? Then My cases shows their cases.':
+			'Kiest u een bedrijf of persoon? Dan ziet u bij Mijn zaken hun zaken.',
+		'Your mandate for {party}': 'Uw machtiging voor {party}',
+		'given by {party} on {date}': 'gegeven door {party} op {date}',
+		'given by {organisation} on {date}': 'gegeven door {organisation} op {date}',
+		'given by {party}': 'gegeven door {party}',
+		'given by {organisation}': 'gegeven door {organisation}',
+		'Reaches: the company only': 'Reikt tot: alleen het bedrijf',
+		'Reaches: the company and the organisation below it':
+			'Reikt tot: het bedrijf en de organisatie eronder',
+		'Reaches: the company and the {count} organisations below it':
+			'Reikt tot: het bedrijf en de {count} organisaties eronder',
+		'level {level}, the organisation of the mandate':
+			'niveau {level}, de organisatie van de machtiging',
+		'level {level}, below it': 'niveau {level}, eronder',
+		'Whether you see a case of an organisation below it is decided by the case app for each kind of case. Such a case always says which organisation it belongs to.':
+			"Of u een zaak van een organisatie eronder ziet, bepaalt de zaakapp per soort zaak. Bij zo'n zaak staat altijd van welke organisatie hij is.",
+		'The organisations below it could not be read. Try again later.':
+			'De organisaties eronder konden niet worden gelezen. Probeer het later opnieuw.',
+		'Stop mandate': 'Machtiging stoppen',
+		'Stop this mandate? You can no longer act for them.':
+			'Deze machtiging stoppen? U kunt dan niet meer namens hen handelen.',
+		'We send an invitation by e-mail. The mandate counts only once this person signs in and accepts the invitation.':
+			'Wij sturen een uitnodiging per e-mail. De machtiging geldt pas als deze persoon inlogt en de uitnodiging accepteert.',
+		'What may this person arrange?': 'Wat mag deze persoon regelen?',
+		'Only these kinds of case': 'Alleen deze soorten zaken',
+		'Until when?': 'Tot wanneer?',
+		'(optional)': '(niet verplicht)',
+		'For example 31 12 2026': 'Bijvoorbeeld 31 12 2026',
+		Day: 'Dag',
+		Month: 'Maand',
+		Year: 'Jaar',
+		'Fill in an end date after today, or leave it empty.':
+			'Vul een einddatum na vandaag in, of laat het leeg.',
+		'Choose at least one kind of case.': 'Kies minstens één soort zaak.',
+		'The invitation could not be sent. Try again later.':
+			'De uitnodiging kon niet worden verstuurd. Probeer het later opnieuw.',
+		'Mandates through DigiD Machtigen': 'Machtigen via DigiD Machtigen',
+		'Did you authorise someone through DigiD Machtigen? You do not see that mandate here. You arrange and view it on digid.nl.':
+			'Heeft u iemand gemachtigd via DigiD Machtigen? Die machtiging ziet u hier niet. U regelt en bekijkt haar op digid.nl.',
+		'What do I need to arrange': 'Wat moet ik regelen',
+		'View all tasks ({count})': 'Bekijk alle taken ({count})',
+		'What can I arrange': 'Wat kan ik regelen',
+		'My {products}': 'Mijn {products}',
+		products: 'producten',
+		'Nothing for you at {theme} right now.':
+			'Er is nu niets voor u bij {theme}.',
+		Valid: 'Geldig',
+		Expired: 'Verlopen',
+		'Starts on {date}': 'Gaat in op {date}',
+		'Valid until {date}': 'Geldig tot en met {date}',
+		'Valid until': 'Geldig tot en met',
+		'in effect since {date}': 'ingegaan op {date}',
+		'View all {products}': 'Bekijk alle {products}',
+		'Back to {theme}': 'Terug naar {theme}',
+		'Due {date}': 'Voor {date}',
+		'{count} in total': '{count} in totaal',
+		'Your change is saved.': 'Uw wijziging is opgeslagen.',
+		Save: 'Opslaan',
+		Themes: "Thema's",
+		'My contacts': 'Mijn contacten',
+		'Invite someone': 'Iemand uitnodigen',
+		'People and organisations you work with. With a contact you can send messages and make a plan together.':
+			'Mensen en organisaties met wie u samenwerkt. Met een contact kunt u berichten sturen en samen een plan maken.',
+		'Waiting for approval': 'Wacht op goedkeuring',
+		'{name} wants to add you as a contact': '{name} wil u toevoegen als contact',
+		'Invitation to {email}': 'Uitnodiging aan {email}',
+		'Waiting for a reply': 'Wacht op reactie',
+		'Someone only becomes your contact once you have both approved each other.':
+			'Iemand wordt pas uw contact als u elkaar allebei heeft goedgekeurd.',
+		'Requested on {date}': 'Gevraagd op {date}',
+		'Not accepted': 'Niet geaccepteerd',
+		'Sent on {date}': 'Verstuurd op {date}',
+		Accept: 'Accepteren',
+		Decline: 'Weigeren',
+		'Send again': 'Opnieuw versturen',
+		Withdraw: 'Intrekken',
+		'Your contacts': 'Uw contacten',
+		'Send message': 'Bericht sturen',
+		'Message to {name}': 'Bericht aan {name}',
+		'Your message': 'Uw bericht',
+		'You find the conversation under Messages.':
+			'U vindt het gesprek terug onder Berichten.',
+		'Your message has been sent. You find the conversation under Messages.':
+			'Uw bericht is verstuurd. U vindt het gesprek terug onder Berichten.',
+		'Your message could not be sent. Try again.':
+			'Uw bericht kon niet worden verstuurd. Probeer het opnieuw.',
+		'Write a message first.': 'Schrijf eerst een bericht.',
+		All: 'Alles',
+		Guide: 'Begeleider',
+		Contact: 'Contact',
+		Organisation: 'Organisatie',
+		'You have no contacts yet.': 'U heeft nog geen contacten.',
+		'What does a contact see of you?': 'Wat ziet een contact van u?',
+		'A contact sees your name and the messages you send them. A contact never sees your cases.':
+			'Een contact ziet uw naam en de berichten die u hen stuurt. Een contact ziet nooit uw zaken.',
+		'The invitation is sent.': 'De uitnodiging is verstuurd.',
+		'E-mail address': 'E-mailadres',
+		'Message (optional)': 'Bericht (niet verplicht)',
+		'What happens after you send it?': 'Wat gebeurt er na het versturen?',
+		'Invite someone to become your contact, for example a family member or someone who helps you. We send an e-mail with a personal link.':
+			'Nodig iemand uit om uw contact te worden, bijvoorbeeld een familielid of iemand die u helpt. Wij sturen een e-mail met een persoonlijke link.',
+		'Of the person you want to invite.': 'Van de persoon die u wilt uitnodigen.',
+		'This message is in the e-mail, below your name.':
+			'Dit bericht staat in de e-mail, onder uw naam.',
+		'The person gets an e-mail with a link. The link works for 14 days.':
+			'De persoon krijgt een e-mail met een link. De link werkt 14 dagen.',
+		'With the link they create an account. The e-mail address is already filled in.':
+			'Met de link maakt hij of zij een account. Het e-mailadres staat dan al ingevuld.',
+		'Once the account is made you are contacts of each other. You do not have to approve anything else.':
+			'Na het aanmaken van het account bent u elkaars contact. U hoeft niets meer goed te keuren.',
+		'Does this person already have an account? Then they get no invitation, but a request to approve you.':
+			'Heeft deze persoon al een account? Dan krijgt hij of zij geen uitnodiging, maar een verzoek om u goed te keuren.',
+		'The person receives your invitation.': 'De ander ontvangt uw uitnodiging.',
+		'If they have no account yet, they can create one with the link. It works for 14 days.':
+			'Heeft de ander nog geen account, dan kan die er met de link een aanmaken. De link werkt 14 dagen.',
+		'You become contacts once they accept.':
+			'U bent contacten zodra de ander accepteert.',
+		'Send invitation': 'Uitnodiging versturen',
+		'Fill in a valid e-mail address.': 'Vul een geldig e-mailadres in.',
+		'You have already invited this person, or you are already connected.':
+			'U heeft deze persoon al uitgenodigd, of u bent al met elkaar verbonden.',
+		'You sent the most invitations for today. Try again tomorrow.':
+			'U heeft het maximale aantal uitnodigingen voor vandaag verstuurd. Probeer het morgen opnieuw.',
 		'Code from a letter': 'Code uit een brief',
 		'Did you get a letter with a code? Fill it in here. After that you see what is shared with you.':
 			'Heeft u een brief met een code gekregen? Vul de code hier in. Daarna ziet u wat met u is gedeeld.',
@@ -40,6 +217,7 @@ export default {
 		'By phone': 'Telefonisch',
 		'By post': 'Per post',
 		Cancel: 'Annuleren',
+		Close: 'Sluiten',
 		'Check the address and try again.':
 			'Controleer het adres en probeer het opnieuw.',
 		'Choose another preferred address first.':
@@ -69,6 +247,25 @@ export default {
 		'My cases': 'Mijn zaken',
 		'Due by': 'Uiterlijk klaar op',
 		'My details': 'Mijn gegevens',
+		'Change details': 'Gegevens wijzigen',
+		'Download everything': 'Alles downloaden',
+		'Asking for your data…': 'Je gegevens worden aangevraagd…',
+		'We are making one zip of your data. Within the hour you get an e-mail with a link to download it.': 'We maken één zip van je gegevens. Binnen een uur krijg je een e-mail met een link om hem te downloaden.',
+		'You asked for your data less than an hour ago. The link is in your e-mail.': 'Je hebt je gegevens minder dan een uur geleden aangevraagd. De link staat in je e-mail.',
+		'We have no e-mail address to send the link to. Add one first.': 'We hebben geen e-mailadres om de link naar te sturen. Voeg er eerst een toe.',
+		'Your data could not be requested. Try again later.': 'Je gegevens konden niet worden aangevraagd. Probeer het later opnieuw.',
+		'Your data is being downloaded…': 'Je gegevens worden gedownload…',
+		'Your data has been downloaded.': 'Je gegevens zijn gedownload.',
+		'This download link no longer works. Ask for your data again.': 'Deze downloadlink werkt niet meer. Vraag je gegevens opnieuw aan.',
+		'Messages and notifications': 'Berichten en meldingen',
+		'Messages': 'Berichten',
+		'E-mail about a new message is on.': 'E-mail bij een nieuw bericht staat aan.',
+		'E-mail about a new message is off.': 'E-mail bij een nieuw bericht staat uit.',
+		'E-mail about a change on a case is on.': 'E-mail bij een wijziging in een zaak staat aan.',
+		'E-mail about a change on a case is off.': 'E-mail bij een wijziging in een zaak staat uit.',
+		'News is on.': 'Nieuws staat aan.',
+		'News is off.': 'Nieuws staat uit.',
+		'You change this under Messages.': 'Aanpassen kan bij Berichten.',
 		Name: 'Naam',
 		'New e-mail address': 'Nieuw e-mailadres',
 		'New phone number': 'Nieuw telefoonnummer',
@@ -111,7 +308,7 @@ export default {
 		'The portal cannot show registered details for this way of signing in.':
 			'Bij deze manier van inloggen kan het portaal geen geregistreerde gegevens tonen.',
 		'There are no documents on this case yet.':
-			'Er staan nog geen documenten bij deze zaak.',
+			'Er staan nog geen stukken bij deze zaak.',
 		'There is no portal account for this sign-in.':
 			'Er is geen portaalaccount voor deze inlog.',
 		'These are the details the Chamber of Commerce (KvK) holds about your company.':
@@ -132,13 +329,33 @@ export default {
 		'We sent a link to {address}. Follow it to confirm the address.':
 			'We hebben een link gestuurd naar {address}. Open de link om het adres te bevestigen.',
 		'Whose cases do you need access to?': 'Voor wiens zaken wilt u toegang?',
-		'Why are you withdrawing? (optional)':
-			'Waarom trekt u de aanvraag in? (niet verplicht)',
+		'Why are you withdrawing? (optional)': 'Waarom trekt u in? (niet verplicht)',
 		'Why do you need access?': 'Waarom hebt u toegang nodig?',
 		'Withdraw request': 'Aanvraag intrekken',
-		'Withdraw this request': 'Deze aanvraag intrekken',
-		'Withdraw this request?': 'Deze aanvraag intrekken?',
+		'Withdraw this request': 'Aanvraag intrekken',
+		'Withdraw this request?': 'Wilt u deze aanvraag intrekken?',
 		'Withdrawn on {date}.': 'Ingetrokken op {date}.',
+		'We still need documents from you. Send them before {due}, and we will decide by {legal}.':
+			'Wij hebben nog stukken van u nodig. Stuur ze voor {due}, dan nemen wij uiterlijk {legal} een besluit.',
+		'We still need documents from you. Send them before {due}.':
+			'Wij hebben nog stukken van u nodig. Stuur ze voor {due}.',
+		'We still need documents from you.': 'Wij hebben nog stukken van u nodig.',
+		'Your tasks could not be loaded.': 'Uw taken konden niet worden geladen.',
+		'Expected decision': 'Verwacht besluit',
+		'Ready by': 'Uiterlijk klaar op',
+		'See the result': 'Bekijk het resultaat',
+		'Please answer before {date}': 'Graag antwoord voor {date}',
+		'We have your answer. The handler is looking at it.':
+			'Wij hebben uw antwoord. De behandelaar kijkt ernaar.',
+		'Send answer': 'Antwoord versturen',
+		'Your reply': 'Uw antwoord',
+		'Add documents': 'Documenten toevoegen',
+		'Your answer could not be sent. Please try again.':
+			'Uw antwoord kon niet worden verstuurd. Probeer het opnieuw.',
+		'This question has already been dealt with.':
+			'Deze vraag is al afgehandeld.',
+		'Next step: {step}': 'Volgende stap: {step}',
+		Outcome: 'Uitkomst',
 		'Yes, remove my account': 'Ja, verwijder mijn account',
 		'You have no e-mail address on your account.':
 			'Er staat geen e-mailadres bij uw account.',
@@ -166,9 +383,190 @@ export default {
 		'Your requests': 'Uw aanvragen',
 		'{count} people are registered at this address.':
 			'Op dit adres staan {count} personen ingeschreven.',
+		'1 person is registered at this address.':
+			'Op dit adres staat 1 persoon ingeschreven.',
 		'{name} has been added to your case.': '{name} is aan uw zaak toegevoegd.',
 	},
 	en: {
+		'Last active {when} · signed in with the link of {date}': 'Last active {when} · signed in with the link of {date}',
+		'You sign in with a link we send to your e-mail address. There is no password to forget or to steal. A link works for 15 minutes and once.': 'You sign in with a link we send to your e-mail address. There is no password to forget or to steal. A link works for 15 minutes and once.',
+		'Signing in and security': 'Signing in and security',
+		'These are the devices you are signed in on. Sign out on a device you no longer use.': 'These are the devices you are signed in on. Sign out on a device you no longer use.',
+		'Your devices could not be loaded.': 'Your devices could not be loaded.',
+		'This device': 'This device',
+		'Sign out': 'Sign out',
+		'Sign out on {device}': 'Sign out on {device}',
+		'Sign out everywhere': 'Sign out everywhere',
+		'Is there a device you do not recognise? Sign out everywhere and call us.': 'Is there a device you do not recognise? Sign out everywhere and call us.',
+		'{device} is signed out.': '{device} is signed out.',
+		'The device could not be signed out.': 'The device could not be signed out.',
+		'Not every device could be signed out. Try again.': 'Not every device could be signed out. Try again.',
+		'Phone': 'Phone',
+		'Tablet': 'Tablet',
+		'Computer': 'Computer',
+		'Unknown device': 'Unknown device',
+		'today': 'today',
+		'Last active {when} · signed in on {date}': 'Last active {when} · signed in on {date}',
+		'Last active {when}': 'Last active {when}',
+		'More actions for this case': 'More actions for this case',
+		'You can no longer do this on this case.':
+			'You can no longer do this on this case.',
+		'We have received it.': 'We have received it.',
+		'We have received it. Reference {reference}.':
+			'We have received it. Reference {reference}.',
+		'You will find it as a case of its own in My cases.':
+			'You will find it as a case of its own in My cases.',
+		'How you are signed in, how we reach you and what we let you know about.':
+			'How you are signed in, how we reach you and what we let you know about.',
+		'Contact preferences': 'Contact preferences',
+		'For example the name or the KvK number of a company':
+			'For example the name or the KvK number of a company',
+		'Send the invitation': 'Send the invitation',
+		'Who may arrange matters for you, and for whom you arrange matters.':
+			'Who may arrange matters for you, and for whom you arrange matters.',
+		'Who may arrange matters for you?': 'Who may arrange matters for you?',
+		'Authorise someone': 'Authorise someone',
+		'Nobody may arrange matters for you yet.':
+			'Nobody may arrange matters for you yet.',
+		Who: 'Who',
+		'What may this person arrange': 'What may this person arrange',
+		'Until when': 'Until when',
+		Status: 'Status',
+		Action: 'Action',
+		'A mandate counts only once the other person signs in and accepts the invitation.':
+			'A mandate counts only once the other person signs in and accepts the invitation.',
+		Active: 'Active',
+		Revoke: 'Revoke',
+		'Withdraw invitation': 'Withdraw invitation',
+		'All cases': 'All cases',
+		'No end date': 'No end date',
+		'On whose behalf you work': 'On whose behalf you work',
+		'Do you choose a company or person? Then My cases shows their cases.':
+			'Do you choose a company or person? Then My cases shows their cases.',
+		'Your mandate for {party}': 'Your mandate for {party}',
+		'given by {party} on {date}': 'given by {party} on {date}',
+		'given by {organisation} on {date}': 'given by {organisation} on {date}',
+		'given by {party}': 'given by {party}',
+		'given by {organisation}': 'given by {organisation}',
+		'Reaches: the company only': 'Reaches: the company only',
+		'Reaches: the company and the organisation below it':
+			'Reaches: the company and the organisation below it',
+		'Reaches: the company and the {count} organisations below it':
+			'Reaches: the company and the {count} organisations below it',
+		'level {level}, the organisation of the mandate':
+			'level {level}, the organisation of the mandate',
+		'level {level}, below it': 'level {level}, below it',
+		'Whether you see a case of an organisation below it is decided by the case app for each kind of case. Such a case always says which organisation it belongs to.':
+			'Whether you see a case of an organisation below it is decided by the case app for each kind of case. Such a case always says which organisation it belongs to.',
+		'The organisations below it could not be read. Try again later.':
+			'The organisations below it could not be read. Try again later.',
+		'Stop mandate': 'Stop mandate',
+		'Stop this mandate? You can no longer act for them.':
+			'Stop this mandate? You can no longer act for them.',
+		'We send an invitation by e-mail. The mandate counts only once this person signs in and accepts the invitation.':
+			'We send an invitation by e-mail. The mandate counts only once this person signs in and accepts the invitation.',
+		'What may this person arrange?': 'What may this person arrange?',
+		'Only these kinds of case': 'Only these kinds of case',
+		'Until when?': 'Until when?',
+		'(optional)': '(optional)',
+		'For example 31 12 2026': 'For example 31 12 2026',
+		Day: 'Day',
+		Month: 'Month',
+		Year: 'Year',
+		'Fill in an end date after today, or leave it empty.':
+			'Fill in an end date after today, or leave it empty.',
+		'Choose at least one kind of case.': 'Choose at least one kind of case.',
+		'The invitation could not be sent. Try again later.':
+			'The invitation could not be sent. Try again later.',
+		'Mandates through DigiD Machtigen': 'Mandates through DigiD Machtigen',
+		'Did you authorise someone through DigiD Machtigen? You do not see that mandate here. You arrange and view it on digid.nl.':
+			'Did you authorise someone through DigiD Machtigen? You do not see that mandate here. You arrange and view it on digid.nl.',
+		'What do I need to arrange': 'What do I need to arrange',
+		'View all tasks ({count})': 'View all tasks ({count})',
+		'What can I arrange': 'What can I arrange',
+		'My {products}': 'My {products}',
+		products: 'products',
+		'Nothing for you at {theme} right now.':
+			'Nothing for you at {theme} right now.',
+		Valid: 'Valid',
+		Expired: 'Expired',
+		'Starts on {date}': 'Starts on {date}',
+		'Valid until {date}': 'Valid until {date}',
+		'Valid until': 'Valid until',
+		'in effect since {date}': 'in effect since {date}',
+		'View all {products}': 'View all {products}',
+		'Back to {theme}': 'Back to {theme}',
+		'Due {date}': 'Due {date}',
+		'{count} in total': '{count} in total',
+		'Your change is saved.': 'Your change is saved.',
+		Save: 'Save',
+		Themes: 'Themes',
+		'My contacts': 'My contacts',
+		'Invite someone': 'Invite someone',
+		'People and organisations you work with. With a contact you can send messages and make a plan together.':
+			'People and organisations you work with. With a contact you can send messages and make a plan together.',
+		'Waiting for approval': 'Waiting for approval',
+		'{name} wants to add you as a contact':
+			'{name} wants to add you as a contact',
+		'Invitation to {email}': 'Invitation to {email}',
+		'Waiting for a reply': 'Waiting for a reply',
+		'Someone only becomes your contact once you have both approved each other.':
+			'Someone only becomes your contact once you have both approved each other.',
+		'Requested on {date}': 'Requested on {date}',
+		'Not accepted': 'Not accepted',
+		'Sent on {date}': 'Sent on {date}',
+		Accept: 'Accept',
+		Decline: 'Decline',
+		'Send again': 'Send again',
+		Withdraw: 'Withdraw',
+		'Your contacts': 'Your contacts',
+		'Send message': 'Send message',
+		'Message to {name}': 'Message to {name}',
+		'Your message': 'Your message',
+		'You find the conversation under Messages.':
+			'You find the conversation under Messages.',
+		'Your message has been sent. You find the conversation under Messages.':
+			'Your message has been sent. You find the conversation under Messages.',
+		'Your message could not be sent. Try again.':
+			'Your message could not be sent. Try again.',
+		'Write a message first.': 'Write a message first.',
+		All: 'All',
+		Guide: 'Guide',
+		Contact: 'Contact',
+		Organisation: 'Organisation',
+		'You have no contacts yet.': 'You have no contacts yet.',
+		'What does a contact see of you?': 'What does a contact see of you?',
+		'A contact sees your name and the messages you send them. A contact never sees your cases.':
+			'A contact sees your name and the messages you send them. A contact never sees your cases.',
+		'The invitation is sent.': 'The invitation is sent.',
+		'E-mail address': 'E-mail address',
+		'Message (optional)': 'Message (optional)',
+		'What happens after you send it?': 'What happens after you send it?',
+		'Invite someone to become your contact, for example a family member or someone who helps you. We send an e-mail with a personal link.':
+			'Invite someone to become your contact, for example a family member or someone who helps you. We send an e-mail with a personal link.',
+		'Of the person you want to invite.': 'Of the person you want to invite.',
+		'This message is in the e-mail, below your name.':
+			'This message is in the e-mail, below your name.',
+		'The person gets an e-mail with a link. The link works for 14 days.':
+			'The person gets an e-mail with a link. The link works for 14 days.',
+		'With the link they create an account. The e-mail address is already filled in.':
+			'With the link they create an account. The e-mail address is already filled in.',
+		'Once the account is made you are contacts of each other. You do not have to approve anything else.':
+			'Once the account is made you are contacts of each other. You do not have to approve anything else.',
+		'Does this person already have an account? Then they get no invitation, but a request to approve you.':
+			'Does this person already have an account? Then they get no invitation, but a request to approve you.',
+		'The person receives your invitation.':
+			'The person receives your invitation.',
+		'If they have no account yet, they can create one with the link. It works for 14 days.':
+			'If they have no account yet, they can create one with the link. It works for 14 days.',
+		'You become contacts once they accept.':
+			'You become contacts once they accept.',
+		'Send invitation': 'Send invitation',
+		'Fill in a valid e-mail address.': 'Fill in a valid e-mail address.',
+		'You have already invited this person, or you are already connected.':
+			'You have already invited this person, or you are already connected.',
+		'You sent the most invitations for today. Try again tomorrow.':
+			'You sent the most invitations for today. Try again tomorrow.',
 		'Code from a letter': 'Code from a letter',
 		'Did you get a letter with a code? Fill it in here. After that you see what is shared with you.':
 			'Did you get a letter with a code? Fill it in here. After that you see what is shared with you.',
@@ -200,6 +598,7 @@ export default {
 		'By phone': 'By phone',
 		'By post': 'By post',
 		Cancel: 'Cancel',
+		Close: 'Close',
 		'Check the address and try again.': 'Check the address and try again.',
 		'Choose another preferred address first.':
 			'Choose another preferred address first.',
@@ -228,6 +627,25 @@ export default {
 		'My cases': 'My cases',
 		'Due by': 'Due by',
 		'My details': 'My details',
+		'Change details': 'Change details',
+		'Download everything': 'Download everything',
+		'Asking for your data…': 'Asking for your data…',
+		'We are making one zip of your data. Within the hour you get an e-mail with a link to download it.': 'We are making one zip of your data. Within the hour you get an e-mail with a link to download it.',
+		'You asked for your data less than an hour ago. The link is in your e-mail.': 'You asked for your data less than an hour ago. The link is in your e-mail.',
+		'We have no e-mail address to send the link to. Add one first.': 'We have no e-mail address to send the link to. Add one first.',
+		'Your data could not be requested. Try again later.': 'Your data could not be requested. Try again later.',
+		'Your data is being downloaded…': 'Your data is being downloaded…',
+		'Your data has been downloaded.': 'Your data has been downloaded.',
+		'This download link no longer works. Ask for your data again.': 'This download link no longer works. Ask for your data again.',
+		'Messages and notifications': 'Messages and notifications',
+		'Messages': 'Messages',
+		'E-mail about a new message is on.': 'E-mail about a new message is on.',
+		'E-mail about a new message is off.': 'E-mail about a new message is off.',
+		'E-mail about a change on a case is on.': 'E-mail about a change on a case is on.',
+		'E-mail about a change on a case is off.': 'E-mail about a change on a case is off.',
+		'News is on.': 'News is on.',
+		'News is off.': 'News is off.',
+		'You change this under Messages.': 'You change this under Messages.',
 		Name: 'Name',
 		'New e-mail address': 'New e-mail address',
 		'New phone number': 'New phone number',
@@ -295,6 +713,27 @@ export default {
 		'Withdraw this request': 'Withdraw this request',
 		'Withdraw this request?': 'Withdraw this request?',
 		'Withdrawn on {date}.': 'Withdrawn on {date}.',
+		'We still need documents from you. Send them before {due}, and we will decide by {legal}.':
+			'We still need documents from you. Send them before {due}, and we will decide by {legal}.',
+		'We still need documents from you. Send them before {due}.':
+			'We still need documents from you. Send them before {due}.',
+		'We still need documents from you.': 'We still need documents from you.',
+		'Your tasks could not be loaded.': 'Your tasks could not be loaded.',
+		'Expected decision': 'Expected decision',
+		'Ready by': 'Ready by',
+		'See the result': 'See the result',
+		'Please answer before {date}': 'Please answer before {date}',
+		'We have your answer. The handler is looking at it.':
+			'We have your answer. The handler is looking at it.',
+		'Send answer': 'Send answer',
+		'Your reply': 'Your reply',
+		'Add documents': 'Add documents',
+		'Your answer could not be sent. Please try again.':
+			'Your answer could not be sent. Please try again.',
+		'This question has already been dealt with.':
+			'This question has already been dealt with.',
+		'Next step: {step}': 'Next step: {step}',
+		Outcome: 'Outcome',
 		'Yes, remove my account': 'Yes, remove my account',
 		'You have no e-mail address on your account.':
 			'You have no e-mail address on your account.',
@@ -322,6 +761,8 @@ export default {
 		'Your requests': 'Your requests',
 		'{count} people are registered at this address.':
 			'{count} people are registered at this address.',
+		'1 person is registered at this address.':
+			'1 person is registered at this address.',
 		'{name} has been added to your case.': '{name} has been added to your case.',
 	},
 }

@@ -24,9 +24,22 @@
 				:aria-invalid="invalid ? 'true' : undefined"
 				:data-testid="`${id}-choice-${option.value}`"
 				@change="choose(option)" />
-			<span :id="`${id}-${index}-text`" class="pq-choice-card__label">{{
-				option.label
-			}}</span>
+			<span :id="`${id}-${index}-text`" class="pq-choice-card__text">
+				<span class="pq-choice-card__label">
+					{{ option.label }}
+					<span
+						v-if="option.badge"
+						class="pq-choice-card__badge"
+						:class="badgeClass(option)"
+						>{{ option.badge }}</span
+					>
+				</span>
+				<span
+					v-if="option.description"
+					class="pq-choice-card__description"
+					>{{ option.description }}</span
+				>
+			</span>
 		</label>
 		<label
 			v-if="hasOther"
@@ -93,7 +106,7 @@ import '@utrecht/select-css/dist/index.css'
  * the `otherLabel`; choosing it reveals the remaining options in a select.
  * The first radio carries the field's own id, so a summary link lands on it.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
  */
 export default {
 	name: 'ChoiceCards',
@@ -101,7 +114,10 @@ export default {
 	props: {
 		/** The field's id: the radio group's name and the first radio's id. */
 		id: { type: String, required: true },
-		/** The field's options, `[{value, label}]`. */
+		/**
+		 * The field's options, `[{value, label, description?, badge?, badgeTone?}]`; a description is the
+		 * card's second line, a badge a small status beside the label (success, warning or neutral).
+		 */
 		options: { type: Array, default: () => [] },
 		/** The value. */
 		modelValue: { type: String, default: '' },
@@ -131,7 +147,7 @@ export default {
 		 *
 		 * @return {{cards: Array, rest: Array}} The split.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
 		 */
 		split() {
 			return choiceSplit(this.options, this.choiceOptions)
@@ -151,7 +167,7 @@ export default {
 		 *
 		 * @return {boolean} True when it is.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
 		 */
 		inRest() {
 			return this.split.rest.some(
@@ -164,7 +180,7 @@ export default {
 		 *
 		 * @return {boolean} True when open.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
 		 */
 		otherOpen() {
 			return this.otherChosen || this.inRest
@@ -172,6 +188,19 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The class of an option's badge: its tone, neutral when it names none.
+		 *
+		 * @param {{badgeTone?: string}} option The option.
+		 * @return {string} The class.
+		 *
+		 * @spec openspec/specs/portal-form-data/spec.md#requirement-a-choice-field-may-offer-the-accounts-own-records-req-dif-007
+		 */
+		badgeClass(option) {
+			const tone = ['success', 'warning'].includes(option.badgeTone) ? option.badgeTone : 'neutral'
+			return `pq-choice-card__badge--${tone}`
+		},
+
 		/**
 		 * Whether a card's option is the value.
 		 *
@@ -188,7 +217,7 @@ export default {
 		 * @param {object} option The option.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
 		 */
 		choose(option) {
 			this.otherChosen = false
@@ -201,7 +230,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
 		 */
 		openOther() {
 			this.otherChosen = true
@@ -213,6 +242,8 @@ export default {
 }
 </script>
 
+<style scoped src="./choiceCard.css"></style>
+
 <style scoped>
 .pq-choice-cards {
 	display: flex;
@@ -220,29 +251,42 @@ export default {
 	gap: var(--utrecht-space-block-xs, 0.5rem);
 }
 
-.pq-choice-card {
+/* A record's status beside its label (board zuidwaard/PtFault). */
+.pq-choice-card__text {
+	flex: 1 1 auto;
+}
+
+.pq-choice-card__label {
 	align-items: center;
-	border: 1px solid
-		var(--utrecht-form-control-border-color, var(--utrecht-document-color, #333));
-	border-radius: var(--utrecht-form-control-border-radius, 0.25rem);
-	cursor: pointer;
+	column-gap: var(--utrecht-space-inline-sm, 0.75rem);
 	display: flex;
-	gap: var(--utrecht-space-inline-sm, 0.75rem);
-	max-inline-size: 32rem;
-	padding-block: var(--utrecht-space-block-sm, 0.75rem);
-	padding-inline: var(--utrecht-space-inline-md, 1rem);
+	flex-wrap: wrap;
+	justify-content: space-between;
+	row-gap: var(--utrecht-space-block-3xs, 0.125rem);
 }
 
-.pq-choice-card--checked {
-	border-color: var(--utrecht-focus-outline-color, currentColor);
-	border-width: 2px;
+.pq-choice-card__badge {
+	border-radius: var(--nldesign-website-badge-border-radius, 14px);
+	font-size: 0.8125rem;
+	font-weight: var(--utrecht-typography-weight-scale-bold, 600);
+	line-height: 1.5rem;
+	padding-inline: 0.625rem;
+	white-space: nowrap;
 }
 
-.pq-choice-card:focus-within {
-	outline: var(--utrecht-focus-outline-width, 2px)
-		var(--utrecht-focus-outline-style, solid)
-		var(--utrecht-focus-outline-color, currentColor);
-	outline-offset: 2px;
+.pq-choice-card__badge--success {
+	background: var(--nldesign-component-status-badge-success-background-color, #e7f3ea);
+	color: var(--nldesign-component-status-badge-success-color, #1e6b2a);
+}
+
+.pq-choice-card__badge--warning {
+	background: var(--nldesign-component-status-badge-warning-background-color, #fff4de);
+	color: var(--nldesign-component-status-badge-warning-color, #7a4f00);
+}
+
+.pq-choice-card__badge--neutral {
+	background: var(--nldesign-component-status-badge-neutral-background-color, #eef0f3);
+	color: var(--nldesign-component-status-badge-neutral-color, #3d4451);
 }
 
 .pq-choice-cards__rest {

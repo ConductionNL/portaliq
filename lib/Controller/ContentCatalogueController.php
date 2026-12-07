@@ -21,54 +21,83 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-public-catalogue/specs/portal-public-catalogue/spec.md#requirement-a-visitor-may-search-and-filter-a-portals-public-catalogue
+ * @spec openspec/specs/portal-public-catalogue/spec.md#requirement-a-visitor-may-search-and-filter-a-portals-public-catalogue
  */
 
 declare(strict_types=1);
 
 namespace OCA\Portaliq\Controller;
 
-use OCA\Portaliq\Service\PortalResolver;
-use OCA\Portaliq\Service\PortalSessionService;
-use OCA\Portaliq\Service\PublicCatalogue;
-use OCA\Portaliq\Service\PublicCatalogueQuery;
+use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
+use OCA\Portaliq\Kernel\Contracts\BearerSessionResolverInterface;
+use OCA\Portaliq\Kernel\Contracts\PublicCatalogueInterface;
+use OCA\Portaliq\Kernel\Contracts\PublicCatalogueQueryInterface;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use TypeError;
 
 /**
  * Serves a portal's public catalogue.
  *
- * @spec openspec/changes/portal-public-catalogue/specs/portal-public-catalogue/spec.md#requirement-a-visitor-may-search-and-filter-a-portals-public-catalogue
+ * @spec openspec/specs/portal-public-catalogue/spec.md#requirement-a-visitor-may-search-and-filter-a-portals-public-catalogue
  *
- * @SuppressWarnings(PHPMD.StaticAccess) -- PortalSessionService::trustSatisfies,
- * the one trust ordering every portal gate shares.
+ * @SuppressWarnings(PHPMD.ExcessiveParameterList) -- index() takes one query parameter per catalogue
+ * filter, bound by name from the route.
  */
 class ContentCatalogueController extends Controller {
+	use PublicContentGate;
+	use BearerCachedJson;
+
 	/**
 	 * The longest query.
 	 */
 	private const MAX_QUERY = 200;
 
 	/**
+	 * The filter value an editor sets for "the visitor's own".
+	 */
+	private const VISITOR = 'visitor';
+
+	/**
+	 * The query's text values and their defaults: search words, comma-separated
+	 * types, JSON filters, the sort, `1` for upcoming only, the app key,
+	 * comma-separated categories, the range, and JSON naming the derived facets.
+	 *
+	 * @var array<string, string>
+	 */
+	private const TEXT_PARAMS = [
+		'search' => '',
+		'types' => '',
+		'filters' => '',
+		'sort' => 'relevance',
+		'upcoming' => '',
+		'app' => '',
+		'categories' => '',
+		'range' => '',
+		'facetsBy' => '',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string               $appName   The app name.
 	 * @param IRequest             $request   The request.
-	 * @param PortalResolver       $resolver  Resolves the portal of the request.
-	 * @param PortalSessionService $session   Resolves a bearer, for a portal that is not public.
-	 * @param PublicCatalogue      $catalogue The catalogue.
+	 * @param PortalResolverInterface       $resolver  Resolves the portal of the request.
+	 * @param BearerSessionResolverInterface $session   Resolves a bearer, for a portal that is not public.
+	 * @param PublicCatalogueInterface      $catalogue The catalogue.
+	 * @param PublicCatalogueQueryInterface $publicCatalogueQuery The PublicCatalogueQuery helper.
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly PortalResolver $resolver,
-		private readonly PortalSessionService $session,
-		private readonly PublicCatalogue $catalogue,
+		private readonly PortalResolverInterface $resolver,
+		private readonly BearerSessionResolverInterface $session,
+		private readonly PublicCatalogueInterface $catalogue,
+		private readonly PublicCatalogueQueryInterface $publicCatalogueQuery,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -76,139 +105,289 @@ class ContentCatalogueController extends Controller {
 	/**
 	 * One page of the portal's catalogue.
 	 *
-	 * @param string|null $portal   The portal slug.
-	 * @param string      $search   The words searched for.
-	 * @param string      $types    Comma-separated item types ('' for all).
-	 * @param string      $filters  The facet choices, as JSON `{label: [values]}`.
-	 * @param string      $sort     `relevance`, `date`, `dateDesc` or `title`.
-	 * @param int         $page     The page, from 1.
-	 * @param int         $limit    Results per page, at most 50.
-	 * @param string      $upcoming `1` for only the items whose date is today or later.
+	 * The request carries the query: `search`, `types` (comma-separated, '' for
+	 * all), `filters` (JSON `{label: [values]}`), `sort` (`relevance`, `date`,
+	 * `dateDesc` or `title`), `page` (from 1), `limit` (at most 50), `upcoming`
+	 * (`1` for only the items whose date is today or later), `app` (only items of
+	 * this app's index), `categories` (comma-separated), `range` (`schoolYear` for
+	 * only the school year that holds today) and `facetsBy` (JSON `{kind, news,
+	 * audience}`: a facet by kind, a news item's kind in it, a facet by a news
+	 * item's audience).
+	 *
+	 * @param string|null $portal The portal slug.
 	 *
 	 * @return JSONResponse `{items, total, page, pages, facets}`, or 401 / 403 / 404.
 	 *
-	 * @spec openspec/changes/portal-public-catalogue/specs/portal-public-catalogue/spec.md#requirement-a-visitor-may-search-and-filter-a-portals-public-catalogue
+	 * @spec openspec/specs/portal-public-catalogue/spec.md#requirement-a-visitor-may-search-and-filter-a-portals-public-catalogue
+	 * @spec openspec/changes/archive/2026-11-29-site-catalogue-follows-the-school-boards/specs/portal-public-catalogue/spec.md#requirement-a-catalogue-may-filter-by-kind-and-by-audience
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 240, period: 60)]
-	public function index(
-		?string $portal = null,
-		string $search = '',
-		string $types = '',
-		string $filters = '',
-		string $sort = 'relevance',
-		int $page = 1,
-		int $limit = 10,
-		string $upcoming = '',
-	): JSONResponse {
-		$resolved = $this->resolver->resolve(request: $this->request, portalSlug: $portal);
-		if ($resolved === null) {
-			return $this->notFound();
+	public function index(?string $portal = null): JSONResponse {
+		$asked    = $this->askedQuery();
+		$resolved = $this->permittedPortal(portal: $portal);
+		if ($resolved instanceof JSONResponse) {
+			return $resolved;
 		}
 
-		$refusal = $this->refuseUnlessPermitted(portal: $resolved);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		$chosen = json_decode($filters, true);
-		if (is_array($chosen) === false) {
-			$chosen = [];
-		}
-
-		if (in_array($sort, PublicCatalogueQuery::SORTS, true) === false) {
-			$sort = 'relevance';
-		}
-
-		$result = (new PublicCatalogueQuery())->run(
-			items: $this->catalogue->itemsFor(portal: (string)$resolved['slug']),
-			params: [
-				'q'        => mb_substr($search, 0, self::MAX_QUERY),
-				'types'    => array_values(array_filter(array_map('trim', explode(',', $types)), static fn (string $type): bool => $type !== '')),
-				'filters'  => $chosen,
-				'sort'     => $sort,
-				'page'     => $page,
-				'limit'    => $limit,
-				'upcoming' => ($upcoming === '1'),
-				'today'    => date('Y-m-d'),
-			]
-		);
+		$slug   = (string)$resolved['slug'];
+		$params = $this->queryParams(asked: $asked, slug: $slug);
+		$result = $this->publicCatalogueQuery->run(items: $this->catalogue->itemsFor(portal: $slug), params: $params);
 
 		return $this->publicJson(payload: $result);
 	}//end index()
 
 	/**
-	 * Null when the portal is public or the session meets its trust; else
-	 * the refusal, with the portal's ways in.
+	 * The query values as the request carries them, with the defaults of an
+	 * empty request. A value of the wrong type is a TypeError, before anything
+	 * is resolved or read.
 	 *
-	 * @param array<string, mixed> $portal The resolved portal.
-	 *
-	 * @return JSONResponse|null
+	 * @return array<string, mixed>
 	 */
-	private function refuseUnlessPermitted(array $portal): ?JSONResponse {
-		$auth  = (array)($portal['authentication'] ?? []);
-		$modes = array_values(array_filter((array)($auth['modes'] ?? []), 'is_string'));
-		if ($modes === [] || in_array('public', $modes, true) === true) {
-			return null;
+	private function askedQuery(): array {
+		$asked = [];
+		foreach (self::TEXT_PARAMS as $name => $default) {
+			$asked[$name] = $this->textParam(name: $name, default: $default);
 		}
 
-		$subject = $this->session->resolveFromBearer($this->request->getHeader('Authorization'));
-		if ($subject === null) {
-			return $this->refusal(error: 'authentication_required', status: Http::STATUS_UNAUTHORIZED, modes: $modes);
-		}
+		$asked['page']  = $this->numberParam(name: 'page', default: 1);
+		$asked['limit'] = $this->numberParam(name: 'limit', default: 10);
 
-		if (PortalSessionService::trustSatisfies($subject['trust'] ?? null, ($auth['minTrust'] ?? null)) === false) {
-			return $this->refusal(error: 'insufficient_trust', status: Http::STATUS_FORBIDDEN, modes: $modes);
-		}
-
-		return null;
-	}//end refuseUnlessPermitted()
+		return $asked;
+	}//end askedQuery()
 
 	/**
-	 * A refusal that is never cached.
+	 * One text value of the request.
 	 *
-	 * @param string             $error  The error code.
-	 * @param int                $status The status.
-	 * @param array<int, string> $modes  The portal's ways in.
+	 * @param string $name    The value's name.
+	 * @param string $default The value when the request has none.
 	 *
-	 * @return JSONResponse
+	 * @return string The value.
 	 */
-	private function refusal(string $error, int $status, array $modes): JSONResponse {
-		$response = new JSONResponse(['error' => $error, 'authentication' => ['modes' => $modes]], $status);
-		$response->addHeader('Cache-Control', 'private, no-store');
-
-		return $response;
-	}//end refusal()
+	private function textParam(string $name, string $default): string {
+		return $this->request->getParam($name, $default);
+	}//end textParam()
 
 	/**
-	 * The answer, cacheable for a visitor who sent no bearer.
+	 * One whole number of the request, cast as the framework casts an int parameter.
 	 *
-	 * @param array<string, mixed> $payload The answer.
+	 * @param string $name    The value's name.
+	 * @param int    $default The value when the request has none.
 	 *
-	 * @return JSONResponse
+	 * @return int The value.
 	 */
-	private function publicJson(array $payload): JSONResponse {
-		$response = new JSONResponse($payload);
-		$cache    = 'private, no-store';
-		if ((string)$this->request->getHeader('Authorization') === '') {
-			$cache = 'public, max-age=300, must-revalidate';
+	private function numberParam(string $name, int $default): int {
+		$value = $this->request->getParam($name, $default);
+		if ($value === null) {
+			throw new TypeError($name . ' must not be null');
 		}
 
-		$response->addHeader('Cache-Control', $cache);
-
-		return $response;
-	}//end publicJson()
+		return (int)$value;
+	}//end numberParam()
 
 	/**
-	 * The shared 404.
+	 * What the catalogue query is asked, sanitised, with the visitor's own
+	 * values in place of the visitor token.
+	 *
+	 * @param array<string, mixed> $asked The values from askedQuery().
+	 * @param string               $slug  The resolved portal's slug.
+	 *
+	 * @return array<string, mixed> The query's parameters.
+	 */
+	private function queryParams(array $asked, string $slug): array {
+		$appKey = '';
+		if (preg_match('/^[a-z][a-z0-9_]{0,63}$/', $asked['app']) === 1) {
+			$appKey = $asked['app'];
+		}
+
+		$derive = self::jsonArray(text: $asked['facetsBy']);
+
+		return [
+			'q'        => mb_substr($asked['search'], 0, self::MAX_QUERY),
+			'types'    => self::commaList(text: $asked['types']),
+			'filters'  => $this->withVisitorValues(portal: $slug, app: $appKey, filters: self::jsonArray(text: $asked['filters'])),
+			'sort'     => self::sortKey(sort: $asked['sort']),
+			'page'     => $asked['page'],
+			'limit'    => $asked['limit'],
+			'upcoming' => ($asked['upcoming'] === '1'),
+			'app'      => $appKey,
+			'categories' => self::commaList(text: $asked['categories']),
+			'range'    => self::rangeKey(range: $asked['range']),
+			'today'         => date('Y-m-d'),
+			'kindFacet'     => ($derive['kind'] ?? ''),
+			'kindNews'      => ($derive['news'] ?? ''),
+			'audienceFacet' => ($derive['audience'] ?? ''),
+		];
+	}//end queryParams()
+
+	/**
+	 * The sort asked for, when the query knows it.
+	 *
+	 * @param string $sort The sort asked for.
+	 *
+	 * @return string The sort.
+	 */
+	private static function sortKey(string $sort): string {
+		if (in_array($sort, PublicCatalogueQueryInterface::SORTS, true) === true) {
+			return $sort;
+		}
+
+		return 'relevance';
+	}//end sortKey()
+
+	/**
+	 * The range asked for, when the query knows it.
+	 *
+	 * @param string $range The range asked for.
+	 *
+	 * @return string The range, or ''.
+	 */
+	private static function rangeKey(string $range): string {
+		if ($range === 'schoolYear') {
+			return $range;
+		}
+
+		return '';
+	}//end rangeKey()
+
+	/**
+	 * A JSON text as an array; anything else is empty.
+	 *
+	 * @param string $text The text.
+	 *
+	 * @return array<mixed>
+	 */
+	private static function jsonArray(string $text): array {
+		$decoded = json_decode($text, true);
+		if (is_array($decoded) === false) {
+			return [];
+		}
+
+		return $decoded;
+	}//end jsonArray()
+
+	/**
+	 * A comma-separated text as its trimmed, non-empty entries.
+	 *
+	 * @param string $text The text.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function commaList(string $text): array {
+		return array_values(array_filter(array_map('trim', explode(',', $text)), static fn (string $entry): bool => $entry !== ''));
+	}//end commaList()
+
+	/**
+	 * What each app declares its public index kinds can be narrowed by and
+	 * drawn as (categories, filters, columns), for the editor's block forms.
+	 * Gated like the catalogue itself.
+	 *
+	 * @param string|null $portal The portal slug; else resolved from the request.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-4
 	 */
-	private function notFound(): JSONResponse {
-		$response = new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
-		$response->addHeader('Cache-Control', 'private, no-store');
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 60, period: 60)]
+	public function kinds(?string $portal = null): JSONResponse {
+		$resolved = $this->permittedPortal(portal: $portal);
+		if ($resolved instanceof JSONResponse) {
+			return $resolved;
+		}
 
-		return $response;
-	}//end notFound()
+		return $this->publicJson(payload: ['kinds' => $this->catalogue->kindsFor(portal: (string)$resolved['slug'])]);
+	}//end kinds()
+
+	/**
+	 * The page of one item of an app's public index: the item with the facts,
+	 * sections, dates and documents the app projects for it. Anonymous, gated
+	 * like the catalogue, and the shared 404 for an unknown slug or an item the
+	 * index does not return.
+	 *
+	 * @param string|null $portal The portal slug; else resolved from the request.
+	 * @param string      $app    The app whose index holds the item.
+	 * @param string      $kind   The item's type in the index.
+	 * @param string      $slug   The item's slug.
+	 *
+	 * @return JSONResponse `{item, detail}`, or 401 / 403 / 404.
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-2
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 120, period: 60)]
+	public function detail(?string $portal = null, string $app = '', string $kind = '', string $slug = ''): JSONResponse {
+		$resolved = $this->permittedPortal(portal: $portal);
+		if ($resolved instanceof JSONResponse) {
+			return $resolved;
+		}
+
+		$found = $this->catalogue->detailFor(portal: (string)$resolved['slug'], appId: $app, kind: $kind, slug: $slug);
+		if ($found === null) {
+			return $this->notFound();
+		}
+
+		return $this->publicJson(payload: $found);
+	}//end detail()
+
+	/**
+	 * Resolve the filter value `visitor`: for a signed-in person it becomes
+	 * that person's own value from the app; for an anonymous one the value is
+	 * removed, and a filter left with no value narrows nothing.
+	 *
+	 * @param string                           $portal  The portal slug.
+	 * @param string                           $app     The app whose index is read.
+	 * @param array<string, array<int,string>> $filters The chosen filters.
+	 *
+	 * @return array<string, mixed> The filters with `visitor` resolved.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-3
+	 */
+	private function withVisitorValues(string $portal, string $app, array $filters): array {
+		$resolved = null;
+		foreach ($filters as $label => $values) {
+			$values = array_values(array_filter((array)$values, 'is_string'));
+			if (in_array(self::VISITOR, $values, true) === false) {
+				continue;
+			}
+
+			$values = array_values(array_filter($values, static fn (string $value): bool => $value !== self::VISITOR));
+			if ($resolved === null) {
+				$resolved = $this->visitorValues(portal: $portal, app: $app);
+			}
+
+			$values = array_merge($values, ($resolved[$label] ?? []));
+			if ($values === []) {
+				unset($filters[$label]);
+				continue;
+			}
+
+			$filters[$label] = array_values(array_unique($values));
+		}//end foreach
+
+		return $filters;
+	}//end withVisitorValues()
+
+	/**
+	 * The signed-in visitor's own values from the app, per filter label; none for an anonymous visitor.
+	 *
+	 * @param string $portal The portal slug.
+	 * @param string $app    The app whose index is read.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-3
+	 */
+	private function visitorValues(string $portal, string $app): array {
+		$subject  = $this->session->resolveFromBearer($this->request->getHeader('Authorization'));
+		$resolved = [];
+		if ($subject !== null && $app !== '') {
+			$resolved = $this->catalogue->visitorValuesFor(portal: $portal, appId: $app, subject: $subject);
+		}
+
+		return $resolved;
+	}//end visitorValues()
 }//end class

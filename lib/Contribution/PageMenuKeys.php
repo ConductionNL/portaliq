@@ -10,6 +10,9 @@
  *     "records": {"collection": "children", "titleFields": [...], "subtitleFields": [...]}
  *     "perRecord": "children"           one menu entry per row of that collection
  *     "home": true                      the page opens /mijn
+ *     "homeSection": true               the page's blocks join the /mijn home page under it
+ *     "detailsSection": true            the page's blocks join the resident's details page
+ *     "detailsLead": true               with detailsSection: they open that page, under its heading
  *
  * Every key is kept only in its one valid form and dropped otherwise, so a
  * typo leaves the page as it was without the key. `records` also accepts a
@@ -29,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-place-itself-in-the-menu-per-record-or-as-home-req-smo-020
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-place-itself-in-the-menu-per-record-or-as-home-req-smo-020
  */
 
 declare(strict_types=1);
@@ -39,7 +42,7 @@ namespace OCA\Portaliq\Contribution;
 /**
  * Normalises the menu, record-switcher, home and badge keys of one page.
  *
- * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-place-itself-in-the-menu-per-record-or-as-home-req-smo-020
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-place-itself-in-the-menu-per-record-or-as-home-req-smo-020
  */
 class PageMenuKeys {
 	/**
@@ -56,11 +59,34 @@ class PageMenuKeys {
 	 *
 	 * @return array<string, mixed> The kept keys, possibly none.
 	 *
-	 * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-place-itself-in-the-menu-per-record-or-as-home-req-smo-020
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-place-itself-in-the-menu-per-record-or-as-home-req-smo-020
 	 */
 	public function keys(array $page, array $entry, array $collectionIds): array {
-		$out = [];
+		$out     = $this->flags(page: $page);
+		$records = $this->records(declared: ($page['records'] ?? null), collectionIds: $collectionIds);
+		if ($records !== null) {
+			$out['records'] = $records;
+		}
 
+		$out += $this->perRecord(
+			declared: ($page['perRecord'] ?? null),
+			recordCollections: [($entry['record']['collection'] ?? null), ($records['collection'] ?? null)]
+		);
+
+		return $out + $this->badge(declared: ($page['badge'] ?? null), collectionIds: $collectionIds);
+	}//end keys()
+
+	/**
+	 * The page's menu flags: `menu` only when it is false, `home` and
+	 * `homeSection` only when they are true. A page cannot be both: `home`
+	 * wins, so a page that opens /mijn is never also drawn under itself.
+	 *
+	 * @param array<string, mixed> $page The declared page.
+	 *
+	 * @return array<string, bool>
+	 */
+	private function flags(array $page): array {
+		$out = [];
 		if (array_key_exists('menu', $page) === true && $page['menu'] === false) {
 			$out['menu'] = false;
 		}
@@ -69,25 +95,39 @@ class PageMenuKeys {
 			$out['home'] = true;
 		}
 
-		$records = $this->records(declared: ($page['records'] ?? null), collectionIds: $collectionIds);
-		if ($records !== null) {
-			$out['records'] = $records;
+		if (isset($out['home']) === false && ($page['homeSection'] ?? null) === true) {
+			$out['homeSection'] = true;
 		}
 
-		$perRecord = ($page['perRecord'] ?? null);
-		$recordCollections = array_filter(
-			[
-				($entry['record']['collection'] ?? null),
-				($records['collection'] ?? null),
-			],
-			static fn ($id): bool => is_string($id) === true && $id !== ''
-		);
-		if (is_string($perRecord) === true && in_array($perRecord, $recordCollections, true) === true) {
-			$out['perRecord'] = $perRecord;
+		// The page's blocks join the resident's details page (board zuidwaard/PtAccount).
+		if (isset($out['home']) === false && ($page['detailsSection'] ?? null) === true) {
+			$out['detailsSection'] = true;
+			// A one-line lead such as "Klant sinds juni 2024 · klantnummer ...".
+			if (($page['detailsLead'] ?? null) === true) {
+				$out['detailsLead'] = true;
+			}
 		}
 
-		return $out + $this->badge(declared: ($page['badge'] ?? null), collectionIds: $collectionIds);
-	}//end keys()
+		return $out;
+	}//end flags()
+
+	/**
+	 * The `perRecord` key, kept only when it names the page's record
+	 * collection or its records collection.
+	 *
+	 * @param mixed             $declared          The declared value.
+	 * @param array<int, mixed> $recordCollections The page's record collection and records collection.
+	 *
+	 * @return array<string, string>
+	 */
+	private function perRecord(mixed $declared, array $recordCollections): array {
+		$named = array_filter($recordCollections, static fn ($id): bool => is_string($id) === true && $id !== '');
+		if (is_string($declared) === false || in_array($declared, $named, true) === false) {
+			return [];
+		}
+
+		return ['perRecord' => $declared];
+	}//end perRecord()
 
 	/**
 	 * The `badge` declaration: a count in the menu entry of how many rows a
@@ -101,7 +141,7 @@ class PageMenuKeys {
 	 *
 	 * @return array<string, array{collection: string, label?: string}> `['badge' => ...]`, or [] to drop it.
 	 *
-	 * @spec openspec/changes/page-badge-key/specs/portal-contribution-contract/spec.md#requirement-a-page-may-show-a-count-in-its-menu-entry
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-may-show-a-count-in-its-menu-entry
 	 */
 	private function badge(mixed $declared, array $collectionIds): array {
 		if (is_array($declared) === false || in_array(($declared['collection'] ?? null), $collectionIds, true) === false) {
@@ -135,7 +175,21 @@ class PageMenuKeys {
 			return null;
 		}
 
-		$out = ['collection' => $declared['collection']];
+		return ['collection' => $declared['collection']]
+			+ $this->fieldLists(declared: $declared)
+			+ $this->subtitleLookup(lookup: ($declared['subtitleLookup'] ?? null), collectionIds: $collectionIds);
+	}//end records()
+
+	/**
+	 * The records' title and subtitle field lists, each only when it names a
+	 * field.
+	 *
+	 * @param array<string, mixed> $declared The declared records.
+	 *
+	 * @return array<string, array<int, string>>
+	 */
+	private function fieldLists(array $declared): array {
+		$out = [];
 		foreach (['titleFields', 'subtitleFields'] as $listKey) {
 			$names = $this->names(value: ($declared[$listKey] ?? null));
 			if ($names !== []) {
@@ -143,21 +197,29 @@ class PageMenuKeys {
 			}
 		}
 
-		// A subtitle from one related record: the child's group (REQ-SMO-026).
-		$lookup = ($declared['subtitleLookup'] ?? null);
-		if (is_array($lookup) === true
-			&& in_array(($lookup['collection'] ?? null), $collectionIds, true) === true
-			&& count($this->names(value: [($lookup['matchField'] ?? null), ($lookup['valueField'] ?? null)])) === 2
+		return $out;
+	}//end fieldLists()
+
+	/**
+	 * A subtitle from one related record, the child's group (REQ-SMO-026):
+	 * kept only when it names a collection of the contribution and both of
+	 * its fields.
+	 *
+	 * @param mixed              $lookup        The declared lookup.
+	 * @param array<int, string> $collectionIds The contribution's collection ids.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function subtitleLookup(mixed $lookup, array $collectionIds): array {
+		if (is_array($lookup) === false
+			|| in_array(($lookup['collection'] ?? null), $collectionIds, true) === false
+			|| count($this->names(value: [($lookup['matchField'] ?? null), ($lookup['valueField'] ?? null)])) !== 2
 		) {
-			$out['subtitleLookup'] = [
-				'collection' => $lookup['collection'],
-				'matchField' => $lookup['matchField'],
-				'valueField' => $lookup['valueField'],
-			];
+			return [];
 		}
 
-		return $out;
-	}//end records()
+		return ['subtitleLookup' => ['collection' => $lookup['collection'], 'matchField' => $lookup['matchField'], 'valueField' => $lookup['valueField']]];
+	}//end subtitleLookup()
 
 	/**
 	 * The non-empty strings of a list, in order.

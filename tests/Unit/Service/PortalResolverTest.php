@@ -22,6 +22,7 @@ namespace OCA\Portaliq\Tests\Unit\Service;
 
 use OCA\Portaliq\Service\PortalRegisterContext;
 use OCA\Portaliq\Service\PortalResolver;
+use OCA\Portaliq\Service\PublishedPortals;
 use PHPUnit\Framework\TestCase;
 use OCP\IRequest;
 use Psr\Container\ContainerInterface;
@@ -62,9 +63,8 @@ class PortalResolverTest extends TestCase {
 		parent::setUp();
 
 		$this->resolver = new PortalResolver(
-			$this->createMock(ContainerInterface::class),
-			$this->createMock(LoggerInterface::class),
-			$this->contextDouble()
+			new PublishedPortals($this->createMock(ContainerInterface::class), $this->createMock(LoggerInterface::class), $this->contextDouble()),
+			$this->createMock(LoggerInterface::class)
 		);
 
 		$this->sites = [
@@ -200,7 +200,7 @@ class PortalResolverTest extends TestCase {
 	 *
 	 * @return PortalResolver The resolver, wired.
 	 */
-	private function resolverReturning(?array $rows): PortalResolver {
+	private function resolverReturning(?array $rows, ?LoggerInterface $logger = null): PortalResolver {
 		$container = $this->createMock(ContainerInterface::class);
 
 		if ($rows === null) {
@@ -268,9 +268,8 @@ class PortalResolverTest extends TestCase {
 		}
 
 		return new PortalResolver(
-			$container,
-			$this->createMock(LoggerInterface::class),
-			$this->contextDouble()
+			new PublishedPortals($container, $this->createMock(LoggerInterface::class), $this->contextDouble()),
+			($logger ?? $this->createMock(LoggerInterface::class))
 		);
 	}//end resolverReturning()
 
@@ -467,9 +466,8 @@ class PortalResolverTest extends TestCase {
 		);
 
 		$resolver = new PortalResolver(
-			$container,
-			$this->createMock(LoggerInterface::class),
-			$this->contextDouble()
+			new PublishedPortals($container, $this->createMock(LoggerInterface::class), $this->contextDouble()),
+			$this->createMock(LoggerInterface::class)
 		);
 
 		$this->assertSame([], $resolver->allPublishedPortals());
@@ -567,9 +565,8 @@ class PortalResolverTest extends TestCase {
 		$container->method('get')->willReturn($reader);
 
 		return new PortalResolver(
-			$container,
-			$this->createMock(LoggerInterface::class),
-			$this->contextDouble()
+			new PublishedPortals($container, $this->createMock(LoggerInterface::class), $this->contextDouble()),
+			$this->createMock(LoggerInterface::class)
 		);
 	}//end resolverOver()
 
@@ -617,6 +614,32 @@ class PortalResolverTest extends TestCase {
 
 		$this->assertNull($resolver->resolveByOrganisation('gemeente-x'));
 	}//end testAnOrganisationWithTwoPortalsResolvesToNothing()
+
+
+	/**
+	 * An ambiguous organisation is logged with the organisation as asked
+	 * (trimmed) and every matching portal's slug; one match logs nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnAmbiguousOrganisationIsLoggedWithItsPortals(): void {
+		$rows   = [
+			['slug' => 'inwoners', 'organisation' => ' gemeente-x '],
+			['slug' => 'other', 'organisation' => 'gemeente-y'],
+			['organisation' => 'gemeente-x'],
+		];
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('info')->with(
+			'Portaliq: ?org= matched several published portals; refusing to guess a brand',
+			['organisation' => 'gemeente-x', 'portals' => ['inwoners', '']]
+		);
+
+		$this->assertNull($this->resolverReturning(rows: $rows, logger: $logger)->resolveByOrganisation(' gemeente-x '));
+
+		$quiet = $this->createMock(LoggerInterface::class);
+		$quiet->expects($this->never())->method('info');
+		$this->assertSame('other', $this->resolverReturning(rows: $rows, logger: $quiet)->resolveByOrganisation('gemeente-y')['slug']);
+	}//end testAnAmbiguousOrganisationIsLoggedWithItsPortals()
 
 
 	/**
@@ -724,4 +747,223 @@ class PortalResolverTest extends TestCase {
 		);
 
 	}//end testAnUndeclaredPortalServesWhatWasAsked()
+
+
+	/**
+	 * With defaultLocaleWins the first locale beats the browser; a choice on the site still wins.
+	 *
+	 * @return void
+	 */
+	public function testTheDefaultLocaleWinsOverTheBrowserNotOverAChoice(): void {
+		$portal = ['locales' => ['nl', 'en'], 'defaultLocaleWins' => true];
+		$this->assertSame(expected: 'nl', actual: $this->resolver->localeFor(portal: $portal, locale: 'en-US'));
+		$this->assertSame(expected: 'en', actual: $this->resolver->chosenLocaleFor(portal: $portal, locale: 'en'));
+		$this->assertSame(expected: 'nl', actual: $this->resolver->chosenLocaleFor(portal: $portal, locale: 'de'));
+		$this->assertSame(
+			expected: 'en-US',
+			actual: $this->resolver->localeFor(portal: ['locales' => ['nl', 'en'], 'defaultLocaleWins' => 'yes'], locale: 'en-US'),
+			message: 'only a real true switches the browser off'
+		);
+
+	}//end testTheDefaultLocaleWinsOverTheBrowserNotOverAChoice()
+
+
+	/**
+	 * A verified host is served on its own domain entry, settings included.
+	 *
+	 * The POSITIVE half of the serving-domain rule: without it every refusal
+	 * below would also pass for a method that always answers null.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
+	 */
+	public function testAVerifiedHostIsServedOnItsOwnDomainEntry(): void {
+		$domain = $this->resolverReturning($this->rootSites())->servingDomain($this->requestOn('Own.Venray.example:8443'));
+
+		$this->assertSame('own.venray.example', $domain['hostname']);
+		$this->assertSame('/mijn', $domain['landingRoute']);
+		$this->assertTrue($domain['servedAtRoot']);
+	}//end testAVerifiedHostIsServedOnItsOwnDomainEntry()
+
+
+	/**
+	 * An unknown host and an unverified domain have no serving domain, even
+	 * when the unverified entry declares root serving and a landing page.
+	 * Declaring is not proving.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-host-that-resolves-no-portal-must-get-no-site-req-srh-003
+	 */
+	public function testAnUnknownOrUnverifiedHostHasNoServingDomain(): void {
+		$resolver = $this->resolverReturning($this->rootSites());
+
+		$this->assertNull($resolver->servingDomain($this->requestOn('nobody.example')));
+		$this->assertNull($resolver->servingDomain($this->requestOn('claimed.example')));
+		$this->assertNull($resolver->servingDomain($this->requestOn('')));
+		$this->assertNull($this->resolverReturning([])->servingDomain($this->requestOn('own.venray.example')));
+		$this->assertNull($this->resolverReturning(null)->servingDomain($this->requestOn('own.venray.example')));
+	}//end testAnUnknownOrUnverifiedHostHasNoServingDomain()
+
+
+	/**
+	 * A request that names ANOTHER portal by slug is served as that portal,
+	 * so the host's domain settings do not apply to it. Naming the host's own
+	 * portal keeps them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-host-that-resolves-no-portal-must-get-no-site-req-srh-003
+	 */
+	public function testANamedPortalOnAnotherPortalsHostGetsNoDomain(): void {
+		$resolver = $this->resolverReturning($this->rootSites());
+		$request  = $this->requestOn('own.venray.example');
+
+		$this->assertNull($resolver->servingDomain($request, 'open-tilburg'));
+		$this->assertNull($resolver->servingDomain($request, 'does-not-exist'));
+		$this->assertSame('own.venray.example', $resolver->servingDomain($request, 'open-venray')['hostname']);
+	}//end testANamedPortalOnAnotherPortalsHostGetsNoDomain()
+
+
+	/**
+	 * The host is the one Nextcloud resolved for the request. A header a
+	 * client can write is never asked.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-host-that-resolves-no-portal-must-get-no-site-req-srh-003
+	 */
+	public function testAForgedHostHeaderSelectsNoDomainAndNoPortal(): void {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getServerHost')->willReturn('cloud.example');
+		$request->expects($this->never())->method('getHeader');
+		$request->expects($this->never())->method('getInsecureServerHost');
+
+		$resolver = $this->resolverReturning($this->rootSites());
+
+		$this->assertNull($resolver->servingDomain($request));
+		$this->assertNull($resolver->resolve($request));
+	}//end testAForgedHostHeaderSelectsNoDomainAndNoPortal()
+
+
+	/**
+	 * A request whose resolved host is the given one.
+	 *
+	 * @param string $host The host Nextcloud resolved.
+	 *
+	 * @return IRequest
+	 */
+	private function requestOn(string $host): IRequest {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getServerHost')->willReturn($host);
+
+		return $request;
+	}//end requestOn()
+
+
+	/**
+	 * Two portals: one on a plain verified domain, one with a verified domain
+	 * that serves the site at its root and opens on its own page, plus an
+	 * unverified domain that claims the same.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function rootSites(): array {
+		return [
+			['slug' => 'open-tilburg', 'domains' => [['hostname' => 'tilburg.example', 'verified' => true]]],
+			[
+				'slug'    => 'open-venray',
+				'domains' => [
+					['hostname' => 'own.venray.example', 'verified' => true, 'servedAtRoot' => true, 'landingRoute' => '/mijn'],
+					['hostname' => 'claimed.example', 'verified' => false, 'servedAtRoot' => true, 'landingRoute' => '/mijn'],
+				],
+			],
+		];
+	}//end rootSites()
+
+
+	/**
+	 * A portal may refuse the slug fallback, and then naming it is not
+	 * enough: the host has to match one of its verified domains.
+	 *
+	 * This is the switch behind a real measurement. On 2026-09-22 the
+	 * ConductionNl portal had stored 162 traffic events, of which 29 came
+	 * from `localhost:4173` and were counted as visits, because naming the
+	 * slug was the only credential the collector asked for.
+	 *
+	 * @return void
+	 */
+	public function testAPortalCanRefuseTheSlugFallback(): void {
+		$sites = $this->sites;
+		$sites[1]['traffic'] = ['allowSlugFallback' => false];
+
+		$resolver = $this->resolverReturning($sites);
+		$request = $this->createMock(IRequest::class);
+		$request->method('getServerHost')->willReturn('platform.example');
+
+		$this->assertNull(
+			$resolver->resolveForCollector($request, 'open-venray'),
+			'a portal that refuses the fallback must not resolve from the slug alone'
+		);
+	}//end testAPortalCanRefuseTheSlugFallback()
+
+
+	/**
+	 * Refusing the fallback never costs the portal its OWN host. The switch
+	 * narrows what may name the portal; it does not stop the portal being
+	 * recognised on a domain it has verified.
+	 *
+	 * @return void
+	 */
+	public function testRefusingTheFallbackStillResolvesTheVerifiedHost(): void {
+		$sites = $this->sites;
+		$sites[1]['traffic'] = ['allowSlugFallback' => false];
+
+		$resolver = $this->resolverReturning($sites);
+		$request = $this->createMock(IRequest::class);
+		$request->method('getServerHost')->willReturn('venray.example');
+
+		$this->assertSame(
+			'open-venray',
+			$resolver->resolveForCollector($request, 'open-venray')['slug']
+		);
+	}//end testRefusingTheFallbackStillResolvesTheVerifiedHost()
+
+
+	/**
+	 * The default is ON, and stays on for everything that is not an explicit
+	 * boolean false. A missing key, a missing `traffic` block, a null and a
+	 * string all keep the fallback, because the alternative is a portal that
+	 * silently reports zero traffic after a hand-edited configuration.
+	 *
+	 * @return void
+	 */
+	public function testTheFallbackDefaultsToOnForEverythingButAnExplicitFalse(): void {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getServerHost')->willReturn('platform.example');
+
+		foreach (
+			[
+				'no traffic block' => null,
+				'no key' => ['enabled' => true],
+				'null' => ['allowSlugFallback' => null],
+				'string' => ['allowSlugFallback' => 'false'],
+				'explicit true' => ['allowSlugFallback' => true],
+			] as $label => $traffic
+		) {
+			$sites = $this->sites;
+			if ($traffic !== null) {
+				$sites[1]['traffic'] = $traffic;
+			}
+
+			$resolver = $this->resolverReturning($sites);
+
+			$this->assertSame(
+				'open-venray',
+				$resolver->resolveForCollector($request, 'open-venray')['slug'],
+				sprintf('%s must keep the documented default', $label)
+			);
+		}
+	}//end testTheFallbackDefaultsToOnForEverythingButAnExplicitFalse()
 }//end class

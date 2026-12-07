@@ -11,10 +11,23 @@
 	really deliver a push (`pushAvailable`). When the
 	organisation offers the government message box, one more choice lets the
 	resident switch letters to it off (inbox-berichtenbox-channel, REQ-MBC-005).
+	News is a row only when an app on the portal sends news (declares a
+	`<app>.news` rule), and is off until the resident switches it on
+	(a-resident-opts-in-to-news, REQ-NAP-014).
 -->
 <template>
 	<details v-if="loaded" class="pq-notification-settings">
-		<summary>{{ t('Notification settings') }}</summary>
+		<summary :class="{ 'pq-notification-settings__toggle--icon': iconPath }">
+			<svg
+				v-if="iconPath"
+				class="pq-notification-settings__icon"
+				viewBox="0 0 24 24"
+				aria-hidden="true"
+				focusable="false"
+				data-testid="notification-settings-icon">
+				<path :d="iconPath" fill="currentColor" />
+			</svg>{{ t('Notification settings') }}
+		</summary>
 		<form @submit.prevent="save">
 			<table class="utrecht-table pq-notification-settings__table">
 				<thead class="utrecht-table__header">
@@ -99,15 +112,18 @@ import {
 	messageBoxChoice,
 	withMessageBoxChoice,
 } from '../../../shared/messageBox.js'
+import { isOnByDefault, offersNews } from '../../../shared/newsChoice.js'
 
 /** The kinds a resident can choose for, with their English source labels. */
 export const KINDS = [
 	{ key: 'case.updated', label: 'Changes on your cases' },
 	{ key: 'message.created', label: 'New messages' },
+	{ key: 'news', label: 'News' },
 ]
 
+
 /**
- * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-notification-choices-must-be-settable-per-kind-req-srp-031
+ * @spec openspec/specs/site-portal-parity/spec.md#requirement-notification-choices-must-be-settable-per-kind-req-srp-031
  */
 export default {
 	name: 'NotificationSettings',
@@ -119,6 +135,10 @@ export default {
 		t: { type: Function, required: true },
 		/** The settings answer, when the caller already has it (tests). */
 		initial: { type: Object, default: null },
+		/** The portal's contributions: news is offered only when one sends it. */
+		contributions: { type: Object, default: null },
+		/** An SVG path drawn before the toggle's label (inbox-message-details). */
+		iconPath: { type: String, default: '' },
 	},
 
 	data() {
@@ -133,15 +153,16 @@ export default {
 	computed: {
 		/**
 		 * @return {Array<object>} The kinds.
-		 * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-notification-choices-must-be-settable-per-kind-req-srp-031
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-notification-choices-must-be-settable-per-kind-req-srp-031
 		 */
 		kinds() {
-			return KINDS
+			const news = offersNews(this.contributions)
+			return KINDS.filter((kind) => kind.key !== 'news' || news)
 		},
 
 		/**
 		 * @return {Array<string>} The channels: push only when the server says it is available (a device and a delivering transport).
-		 * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-notification-choices-must-be-settable-per-kind-req-srp-031
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-notification-choices-must-be-settable-per-kind-req-srp-031
 		 */
 		channels() {
 			return this.loaded?.pushAvailable ? ['email', 'push'] : ['email']
@@ -149,7 +170,7 @@ export default {
 
 		/**
 		 * @return {{label: string, enabled: boolean}|null} The message box choice, when offered.
-		 * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-notification-choices-must-be-settable-per-kind-req-srp-031
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-notification-choices-must-be-settable-per-kind-req-srp-031
 		 */
 		messageBox() {
 			return messageBoxChoice(this.loaded)
@@ -171,7 +192,7 @@ export default {
 		/**
 		 * @param {string} channel The channel.
 		 * @return {string} Its label.
-		 * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-notification-choices-must-be-settable-per-kind-req-srp-031
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-notification-choices-must-be-settable-per-kind-req-srp-031
 		 */
 		channelLabel(channel) {
 			return channel === 'email' ? this.t('E-mail') : this.t('Push')
@@ -181,7 +202,7 @@ export default {
 		 * @param {string} kind The kind.
 		 * @param {string} channel The channel.
 		 * @return {string} The checkbox id.
-		 * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-notification-choices-must-be-settable-per-kind-req-srp-031
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-notification-choices-must-be-settable-per-kind-req-srp-031
 		 */
 		checkboxId(kind, channel) {
 			return `portaliq-notify-${kind}-${channel}`.replace(/\./g, '-')
@@ -190,11 +211,12 @@ export default {
 		/**
 		 * @param {string} kind The kind.
 		 * @param {string} channel The channel.
-		 * @return {boolean} Whether it is on; a missing choice means on.
-		 * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-notification-choices-must-be-settable-per-kind-req-srp-031
+		 * @return {boolean} Whether it is on; a missing choice means on, except for news.
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-notification-choices-must-be-settable-per-kind-req-srp-031
 		 */
 		isOn(kind, channel) {
-			return this.choices[kind]?.[channel] !== false
+			const choice = this.choices[kind]?.[channel]
+			return isOnByDefault(kind) ? choice !== false : choice === true
 		},
 
 		/**
@@ -202,7 +224,7 @@ export default {
 		 * @param {string} channel The channel.
 		 * @param {boolean} value On or off.
 		 * @return {void}
-		 * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-notification-choices-must-be-settable-per-kind-req-srp-031
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-notification-choices-must-be-settable-per-kind-req-srp-031
 		 */
 		set(kind, channel, value) {
 			this.status = ''
@@ -215,7 +237,7 @@ export default {
 		/**
 		 * @param {boolean} enabled On or off.
 		 * @return {void}
-		 * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-notification-choices-must-be-settable-per-kind-req-srp-031
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-notification-choices-must-be-settable-per-kind-req-srp-031
 		 */
 		setMessageBox(enabled) {
 			this.status = ''
@@ -226,7 +248,7 @@ export default {
 		 * Save the choices and say how it went.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-notification-choices-must-be-settable-per-kind-req-srp-031
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-notification-choices-must-be-settable-per-kind-req-srp-031
 		 */
 		async save() {
 			this.busy = true

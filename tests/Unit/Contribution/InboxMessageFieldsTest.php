@@ -139,4 +139,222 @@ class InboxMessageFieldsTest extends TestCase {
 		$this->assertSame(['readByRecipientAt' => '2026-10-02T12:00:00Z'], $fields->readPayload(collection: self::DOSSIQ, now: '2026-10-02T12:00:00Z'));
 		$this->assertSame(['read' => true], $fields->readPayload(collection: ['kind' => 'inbox'], now: '2026-10-02T12:00:00Z'));
 	}//end testReadPayloadWritesTheNamedField()
+
+	private const PETRA = [
+		'id' => 'berichten',
+		'kind' => 'inbox',
+		'senderRoleField' => 'senderJob',
+		'aboutField' => 'recordTitle',
+		'aboutLinkField' => 'recordUrl',
+		'actionField' => 'cta',
+		'tabField' => 'topic',
+	];
+
+	/**
+	 * The five extra fields survive on an inbox collection through the shared normaliser.
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
+	 *
+	 * @return void
+	 */
+	public function testTheExtraFieldsSurviveOnAnInbox(): void {
+		$out = (new CollectionConfigNormaliser(values: new ManifestValueNormaliser()))->normaliseCollections(collections: [
+			self::PETRA,
+			['id' => 'zaken', 'kind' => 'cases', 'senderRoleField' => 'x', 'actionField' => 'y'],
+			['id' => 'bad', 'kind' => 'inbox', 'senderRoleField' => 'a b', 'aboutField' => ['x'], 'tabField' => 'topic'],
+		]);
+
+		$this->assertSame('senderJob', $out[0]['senderRoleField']);
+		$this->assertSame('cta', $out[0]['actionField']);
+		$this->assertSame('topic', $out[0]['tabField']);
+		$this->assertArrayNotHasKey('senderRoleField', $out[1]);
+		$this->assertArrayNotHasKey('actionField', $out[1]);
+		$this->assertArrayNotHasKey('senderRoleField', $out[2], 'a field name with a space is dropped');
+		$this->assertArrayNotHasKey('aboutField', $out[2]);
+		$this->assertSame('topic', $out[2]['tabField']);
+	}//end testTheExtraFieldsSurviveOnAnInbox()
+
+	/**
+	 * The row carries role, about, link, tab and an in-portal action.
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
+	 *
+	 * @return void
+	 */
+	public function testApplyCopiesTheExtraFields(): void {
+		$row = (new InboxMessageFields())->apply(
+			row: [
+				'id' => 'm1',
+				'senderJob' => 'Praktijkopleider, Bakker Techniek BV',
+				'recordTitle' => 'Uren week 40',
+				'recordUrl' => '/mijn/bpv-uren',
+				'topic' => 'BPV',
+				'cta' => ['label' => 'Uren aanpassen', 'href' => '/mijn/bpv-uren/2026-09-29'],
+			],
+			collection: self::PETRA
+		);
+
+		$this->assertSame('Praktijkopleider, Bakker Techniek BV', $row['senderRole']);
+		$this->assertSame('Uren week 40', $row['about']);
+		$this->assertSame('/mijn/bpv-uren', $row['aboutLink']);
+		$this->assertSame('BPV', $row['tab']);
+		$this->assertSame(['label' => 'Uren aanpassen', 'href' => '/mijn/bpv-uren/2026-09-29'], $row['action']);
+	}//end testApplyCopiesTheExtraFields()
+
+	/**
+	 * An action that leaves the portal is not served.
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
+	 *
+	 * @return void
+	 */
+	public function testAnActionOutsideThePortalIsNotServed(): void {
+		$fields = new InboxMessageFields();
+		foreach (['https://example.org/pay', '//example.org/pay', 'javascript:alert(1)', '/\\evil.example', ''] as $href) {
+			$row = $fields->apply(row: ['cta' => ['label' => 'Betalen', 'href' => $href]], collection: self::PETRA);
+			$this->assertArrayNotHasKey('action', $row, $href);
+		}
+
+		$row = $fields->apply(row: ['cta' => ['label' => '', 'href' => '/mijn']], collection: self::PETRA);
+		$this->assertArrayNotHasKey('action', $row, 'an empty label is not a button');
+		$this->assertNotNull(InboxMessageFields::sameSiteAction(action: ['label' => 'Open', 'href' => '#open=a/b/c']));
+	}//end testAnActionOutsideThePortalIsNotServed()
+
+	/**
+	 * inbox-read-receipt-on-request T02: an app's inbox may name the field
+	 * that says a receipt was asked.
+	 *
+	 * @spec openspec/changes/inbox-read-receipt-on-request/tasks.md#t02
+	 */
+	public function testKeepsTheReceiptRequestKey(): void {
+		$out = (new InboxMessageFields())->normalise(['kind' => 'inbox', 'messageFields' => ['readReceiptRequested' => 'wantsReceipt', 'bad' => 'x']]);
+
+		$this->assertSame(['readReceiptRequested' => 'wantsReceipt'], $out['messageFields']);
+		$row = (new InboxMessageFields())->apply(['wantsReceipt' => true], $out);
+		$this->assertTrue($row['readReceiptRequested']);
+	}//end testKeepsTheReceiptRequestKey()
+
+	/**
+	 * T03: without a request only `read` is written, never a moment.
+	 *
+	 * @spec openspec/changes/inbox-read-receipt-on-request/tasks.md#t03
+	 */
+	public function testNoRequestWritesNoMoment(): void {
+		$fields = new InboxMessageFields();
+
+		$this->assertSame(['read' => true], $fields->readPayload([], '2026-10-08T09:14:00Z', ['readReceiptRequested' => false]));
+		$this->assertSame(['read' => true], $fields->readPayload([], '2026-10-08T09:14:00Z', []));
+	}//end testNoRequestWritesNoMoment()
+
+	/**
+	 * T03: the first open writes the moment, a later one keeps it.
+	 *
+	 * @spec openspec/changes/inbox-read-receipt-on-request/tasks.md#t03
+	 */
+	public function testFirstOpenWritesTheMomentAndALaterOneKeepsIt(): void {
+		$fields = new InboxMessageFields();
+
+		$this->assertSame(['read' => true, 'readAt' => '2026-10-08T09:14:00Z'], $fields->readPayload([], '2026-10-08T09:14:00Z', ['readReceiptRequested' => true]));
+		$this->assertSame(['read' => true], $fields->readPayload([], '2026-10-08T11:02:00Z', ['readReceiptRequested' => true, 'readAt' => '2026-10-08T09:14:00Z']));
+	}//end testFirstOpenWritesTheMomentAndALaterOneKeepsIt()
+
+	/**
+	 * T03: an app inbox writes its own read date once.
+	 *
+	 * @spec openspec/changes/inbox-read-receipt-on-request/tasks.md#t03
+	 */
+	public function testAppInboxKeepsAnExistingReadAt(): void {
+		$fields     = new InboxMessageFields();
+		$collection = ['messageFields' => ['readAt' => 'readByRecipientAt']];
+
+		$this->assertSame(['readByRecipientAt' => 'NOW'], $fields->readPayload($collection, 'NOW', []));
+		$this->assertSame([], $fields->readPayload($collection, 'LATER', ['readByRecipientAt' => 'NOW']));
+	}//end testAppInboxKeepsAnExistingReadAt()
+
+	/**
+	 * Only a label and a path or an in-page hash on this portal are kept,
+	 * with the label trimmed; control characters, a bad hash and a
+	 * non-string address are dropped.
+	 *
+	 * @return void
+	 */
+	public function testEverySameSiteActionIsAsRecorded(): void {
+		$this->assertSame(['label' => 'Open', 'href' => '/mijn/a?b=c#d'], InboxMessageFields::sameSiteAction(action: ['label' => ' Open ', 'href' => '/mijn/a?b=c#d']));
+		$this->assertSame(['label' => 'Open', 'href' => '#tab=a.b-c_d'], InboxMessageFields::sameSiteAction(action: ['label' => 'Open', 'href' => '#tab=a.b-c_d']));
+		foreach (["/mijn\n", '#', '#a b', '#a<b', 'mijn', "/mijn\t/x"] as $href) {
+			$this->assertNull(InboxMessageFields::sameSiteAction(action: ['label' => 'Open', 'href' => $href]), json_encode($href));
+		}
+
+		$this->assertNull(InboxMessageFields::sameSiteAction(action: ['label' => 'Open', 'href' => 7]));
+		$this->assertNull(InboxMessageFields::sameSiteAction(action: ['label' => 7, 'href' => '/mijn']));
+		$this->assertNull(InboxMessageFields::sameSiteAction(action: ['label' => '  ', 'href' => '/mijn']));
+		$this->assertNull(InboxMessageFields::sameSiteAction(action: '/mijn'));
+	}//end testEverySameSiteActionIsAsRecorded()
+	/**
+	 * An empty, false or missing read field reads as unread; an empty named
+	 * field falls back to the receipt rules; a malformed extra field is dropped.
+	 *
+	 * @return void
+	 */
+	public function testEmptyReadValuesAndAnEmptyNamedField(): void {
+		$fields     = new InboxMessageFields();
+		$collection = ['kind' => 'inbox', 'messageFields' => ['readAt' => 'seen', 'subject' => 'title']];
+		$this->assertFalse($fields->apply(row: ['seen' => ''], collection: $collection)['read']);
+		$this->assertFalse($fields->apply(row: ['seen' => false], collection: $collection)['read']);
+		$this->assertSame(['title' => 'T', 'read' => false, 'subject' => 'T'], $fields->apply(row: ['title' => 'T'], collection: $collection));
+		$this->assertSame(['seen' => 'NOW'], $fields->readPayload($collection, 'NOW', ['seen' => '']));
+		$this->assertSame(['read' => true, 'readAt' => 'NOW'], $fields->readPayload(['messageFields' => ['readAt' => '']], 'NOW', ['readReceiptRequested' => true, 'readAt' => '']));
+		$this->assertSame(['kind' => 'inbox', 'aboutField' => 'zaak'], $fields->normalise(collection: ['kind' => 'inbox', 'aboutField' => 'zaak', 'tabField' => 'bad-name', 'actionField' => 7]));
+	}//end testEmptyReadValuesAndAnEmptyNamedField()
+
+	/**
+	 * A message names the record it is about by a field: the collection's
+	 * `recordField` and `recordCollection` give the row a `recordLink`, so
+	 * "Naar uw zaak" and the case card open that record's page.
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/specs/portal-message-detail/spec.md#requirement-a-message-may-name-the-record-it-is-about-by-a-field
+	 *
+	 * @return void
+	 */
+	public function testAMessageLinksTheRecordItNames(): void {
+		$fields     = new InboxMessageFields();
+		$collection = $fields->normalise(collection: ['kind' => 'inbox', 'recordField' => 'caseId', 'recordCollection' => 'lopende-zaken']);
+		$this->assertSame(['kind' => 'inbox', 'recordField' => 'caseId', 'recordCollection' => 'lopende-zaken'], $collection);
+
+		$this->assertSame(
+			['app' => 'dossiq', 'collection' => 'lopende-zaken', 'id' => 'case-82'],
+			$fields->withRecordLink(row: ['caseId' => ' case-82 '], collection: $collection, app: 'dossiq')['recordLink']
+		);
+		$own = ['app' => 'dossiq', 'collection' => 'other', 'id' => 'x'];
+		$this->assertSame($own, $fields->withRecordLink(row: ['caseId' => 'case-82', 'recordLink' => $own], collection: $collection, app: 'dossiq')['recordLink'], 'the app\'s own link is kept');
+		$this->assertArrayNotHasKey('recordLink', $fields->withRecordLink(row: ['caseId' => ''], collection: $collection, app: 'dossiq'));
+		$this->assertArrayNotHasKey('recordLink', $fields->withRecordLink(row: ['caseId' => ['x']], collection: $collection, app: 'dossiq'));
+		$this->assertArrayNotHasKey('recordLink', $fields->withRecordLink(row: ['caseId' => 'case-82'], collection: ['kind' => 'inbox', 'recordField' => 'caseId'], app: 'dossiq'), 'no collection, no link');
+
+		$this->assertSame(['kind' => 'inbox'], $fields->normalise(collection: ['kind' => 'inbox', 'recordField' => 'case id', 'recordCollection' => 'a/b']));
+		$this->assertSame(['kind' => 'tasks'], $fields->normalise(collection: ['kind' => 'tasks', 'recordField' => 'caseId', 'recordCollection' => 'zaken']));
+	}//end testAMessageLinksTheRecordItNames()
+	/**
+	 * A collection may name the field that holds the id of the message that
+	 * opened the conversation; the row serves it as `thread`. A malformed name
+	 * and a collection that is not an inbox drop it.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-1
+	 *
+	 * @return void
+	 */
+	public function testAThreadFieldServesTheConversation(): void {
+		$fields = new InboxMessageFields();
+
+		$inbox = $fields->normalise(collection: ['kind' => 'inbox', 'threadField' => 'parentTicket']);
+		$this->assertSame(expected: 'parentTicket', actual: $inbox['threadField']);
+		$this->assertSame(expected: ['kind' => 'inbox'], actual: $fields->normalise(collection: ['kind' => 'inbox', 'threadField' => 'parent ticket']));
+		$this->assertSame(expected: ['kind' => 'tasks'], actual: $fields->normalise(collection: ['kind' => 'tasks', 'threadField' => 'parentTicket']));
+
+		$reply = $fields->apply(row: ['id' => 'm2', 'parentTicket' => 'm1'], collection: $inbox);
+		$this->assertSame(expected: 'm1', actual: $reply['thread']);
+
+		$opener = $fields->apply(row: ['id' => 'm1'], collection: $inbox);
+		$this->assertArrayNotHasKey(key: 'thread', array: $opener);
+	}//end testAThreadFieldServesTheConversation()
 }//end class

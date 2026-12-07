@@ -16,7 +16,7 @@
 		<component
 			:is="tag"
 			class="denhaag-action denhaag-action--single pq-action-row__control"
-			:class="{ 'pq-action-row--unread': unread }"
+			:class="{ 'pq-action-row--unread': unread, 'pq-action-row--link-title': linkTitle }"
 			:href="tag === 'a' ? href : undefined"
 			:type="tag === 'button' ? 'button' : undefined"
 			:aria-current="current ? 'true' : undefined"
@@ -60,7 +60,7 @@ import DataBadge from './DataBadge.vue'
 import { siteHref } from './rows.js'
 
 /**
- * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
  */
 export default {
 	name: 'ActionRow',
@@ -82,6 +82,11 @@ export default {
 		unread: { type: Boolean, default: false },
 		/** The badges: `{text, state?, datetime?}`. */
 		badges: { type: Array, default: () => [] },
+		/**
+		 * The title reads as a link (link colour, underlined, semibold), as
+		 * board ThemeOverview draws its task rows; the row stays one control.
+		 */
+		linkTitle: { type: Boolean, default: false },
 	},
 
 	emits: ['open'],
@@ -89,7 +94,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} a, button or div.
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
 		 */
 		tag() {
 			if (this.route) {
@@ -100,7 +105,7 @@ export default {
 
 		/**
 		 * @return {string} The link's real address.
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
 		 */
 		href() {
 			return siteHref(this.route)
@@ -114,7 +119,7 @@ export default {
 		 *
 		 * @param {MouseEvent} event The click.
 		 * @return {void}
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
 		 */
 		onClick(event) {
 			if (this.tag === 'div') {
@@ -177,6 +182,16 @@ div.pq-action-row__control {
 
 .pq-action-row__title {
 	display: block;
+}
+
+.pq-action-row--link-title .pq-action-row__title {
+	color: var(--utrecht-link-color, LinkText);
+	font-weight: 600;
+	text-decoration: underline;
+}
+
+.pq-action-row--link-title .pq-action-row__chevron {
+	color: var(--utrecht-link-color, LinkText);
 }
 
 .pq-action-row--unread .pq-action-row__title {

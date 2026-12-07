@@ -14,9 +14,25 @@
 		class="pq-inbox-block"
 		:aria-labelledby="label ? headingId : undefined"
 		data-testid="mijn-inbox-block">
+		<!-- Recent changes carry "Alles gezien" beside their heading while
+		     any is unread (board MyOverview, "Recent"). -->
+		<div v-if="label && recent" class="pq-inbox-block__head">
+			<component :is="`h${level}`" :id="headingId" class="utrecht-heading-3">
+				{{ label }}
+			</component>
+			<button
+				v-if="entries.some((entry) => entry.unread)"
+				type="button"
+				class="utrecht-button utrecht-button--subtle pq-inbox-block__seen"
+				:disabled="marking"
+				data-testid="mijn-inbox-all-seen"
+				@click="markAllSeen">
+				{{ tr('All seen') }}
+			</button>
+		</div>
 		<!-- The plain list carries "Alle berichten" beside its heading
 		     (zuiddrecht-resident-pages-match-the-boards). -->
-		<div v-if="label && plain" class="pq-inbox-block__head">
+		<div v-else-if="label && plain" class="pq-inbox-block__head">
 			<component :is="`h${level}`" :id="headingId" class="utrecht-heading-3">
 				{{ label }}
 			</component>
@@ -46,7 +62,74 @@
 			@retry="retry" />
 		<EmptyState
 			v-else-if="entries.length === 0"
-			:text="tr('You have no messages yet.')" />
+			:text="
+				recent
+					? tr('Nothing has changed on your records lately.')
+					: tr('You have no messages yet.')
+			" />
+		<!-- Recent changes: a mark, the change as a link with its line under
+		     it, and the day at the end. -->
+		<ul v-else-if="recent" class="pq-inbox-block__plain pq-inbox-block__recent">
+			<li
+				v-for="entry in entries"
+				:key="entry.key"
+				class="pq-inbox-block__plain-row"
+				data-testid="mijn-inbox-recent-row">
+				<span class="pq-inbox-block__plain-mark" aria-hidden="true">
+					<svg viewBox="0 0 24 24" focusable="false">
+						<path
+							d="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M6,20H18V11H11V4H6V20Z" />
+					</svg>
+				</span>
+				<span class="pq-inbox-block__recent-words">
+					<a
+						class="utrecht-link pq-inbox-block__plain-title"
+						:class="{
+							'pq-inbox-block__plain-title--unread': entry.unread,
+						}"
+						:href="hrefOf(entry.route)"
+						@click="openRow($event, entry)"
+						>{{ entry.title }}</a
+					>
+					<span v-if="entry.summary" class="pq-inbox-block__recent-line">{{
+						entry.summary
+					}}</span>
+				</span>
+				<span class="pq-inbox-block__plain-day">{{ entry.day }}</span>
+			</li>
+		</ul>
+		<!-- The plain list with the portal's line (board rijkshuisstijl/PtOverview):
+		     a square while unread, the title over "sender · day". -->
+		<ul
+			v-else-if="plain && lined"
+			class="pq-inbox-block__plain pq-inbox-block__plain--lined">
+			<li
+				v-for="entry in entries"
+				:key="entry.key"
+				class="pq-inbox-block__plain-row"
+				data-testid="mijn-inbox-plain-row">
+				<span
+					class="pq-inbox-block__dot"
+					:class="{ 'pq-inbox-block__dot--unread': entry.unread }"
+					aria-hidden="true" />
+				<span class="pq-inbox-block__recent-words">
+					<a
+						class="utrecht-link pq-inbox-block__plain-title"
+						:class="{ 'pq-inbox-block__plain-title--unread': entry.unread }"
+						:href="hrefOf(entry.route)"
+						@click="openRow($event, entry)"
+						><span v-if="entry.unread" class="sr-only">{{ tr('New') }}: </span
+						>{{ entry.title }}</a
+					>
+					<span
+						v-if="entry.line"
+						class="pq-inbox-block__recent-line"
+						data-testid="mijn-inbox-line"
+						>{{ entry.line }}</span
+					>
+				</span>
+			</li>
+		</ul>
 		<!-- The plain list: a title and the day, no badge, no chevron. -->
 		<ul v-else-if="plain" class="pq-inbox-block__plain">
 			<li
@@ -54,6 +137,12 @@
 				:key="entry.key"
 				class="pq-inbox-block__plain-row"
 				data-testid="mijn-inbox-plain-row">
+				<span class="pq-inbox-block__plain-mark" aria-hidden="true">
+					<svg viewBox="0 0 24 24" focusable="false">
+						<path
+							d="M20,8L12,13L4,8V6L12,11L20,6M20,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V6C22,4.89 21.1,4 20,4Z" />
+					</svg>
+				</span>
 				<a
 					class="utrecht-link pq-inbox-block__plain-title"
 					:class="{ 'pq-inbox-block__plain-title--unread': entry.unread }"
@@ -93,21 +182,40 @@ import EmptyState from './EmptyState.vue'
 import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
 import { routeForNav } from '../../../shared/portalNav.js'
+import { filledLine } from '../../lib/recordHead.js'
 import {
 	keepRecordToOpen,
 	recordRoute,
 	sessionStore,
 } from '../../pages/inbox/inbox.js'
+import { messageRoute, senderOf } from '../../pages/inbox/message.js'
 import { dayInWords } from './cases.js'
 import { inboxRows, mijnTranslator, receivedInWords, siteHref } from './rows.js'
 
+import '@utrecht/button-css/dist/index.css'
+
 const DAY_MS = 24 * 60 * 60 * 1000
+
+/**
+ * The first line of a message's text, without markup, at most 160 characters.
+ *
+ * @param {*} body The message body.
+ * @return {string} The line.
+ */
+function firstLine(body) {
+	const text = String(body ?? '')
+		.replace(/<[^>]*>/g, ' ')
+		.split(/\r?\n/)
+		.map((line) => line.trim())
+		.find((line) => line !== '')
+	return text ? text.replace(/\s+/g, ' ').slice(0, 160) : ''
+}
 
 /** The site route of the inbox, as the shell builds it. */
 const INBOX_ROUTE = routeForNav({ special: 'inbox' })
 
 /**
- * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
  */
 export default {
 	name: 'InboxBlock',
@@ -143,13 +251,14 @@ export default {
 		return {
 			messages: this.initialMessages,
 			failed: false,
+			marking: false,
 		}
 	},
 
 	computed: {
 		/**
 		 * @return {(key: string, vars?: object) => string} The translator.
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
 		 */
 		tr() {
 			return mijnTranslator(this.t, this.locale)
@@ -157,7 +266,7 @@ export default {
 
 		/**
 		 * @return {string} The block's heading, or ''.
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
 		 */
 		label() {
 			return this.block?.label || ''
@@ -165,7 +274,7 @@ export default {
 
 		/**
 		 * @return {string} The heading's id.
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
 		 */
 		headingId() {
 			return `pq-inbox-${String(this.block?.collection || 'all').replace(/[^A-Za-z0-9_-]/g, '')}`
@@ -177,7 +286,7 @@ export default {
 		 * open record such a block shows none.
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-tasks-and-inbox-blocks-may-narrow-to-the-open-record-and-leave-rows-out-by-a-lookup-req-smo-025
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-tasks-and-inbox-blocks-may-narrow-to-the-open-record-and-leave-rows-out-by-a-lookup-req-smo-025
 		 */
 		aboutTheRecord() {
 			const field = this.block?.recordField
@@ -197,7 +306,7 @@ export default {
 
 		/**
 		 * @return {string} The inbox's real address.
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
 		 */
 		allHref() {
 			return siteHref(INBOX_ROUTE)
@@ -205,51 +314,84 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the block draws the plain list.
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		plain() {
 			return this.block?.display === 'list'
 		},
 
 		/**
+		 * Whether the block lists recent changes to the resident's records:
+		 * only messages about a record, each with its first line.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-inbox-block-may-list-recent-changes-to-the-residents-records
+		 */
+		recent() {
+			return this.block?.display === 'recent'
+		},
+
+		/**
+		 * Whether the portal gives each row a line under its title
+		 * (blockLayout `line`, "{senderRole} · {day}").
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+		 */
+		lined() {
+			return typeof this.block?.line === 'string' && this.block.line !== ''
+		},
+
+		/**
 		 * The rows on screen, each with where it leads.
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
 		 */
 		entries() {
-			return inboxRows(this.aboutTheRecord, this.block, this.app).map(
-				(message, index) => {
-					const link = message.recordLink?.id ? message.recordLink : null
-					const recordAt = link ? recordRoute(this.nav, link) : null
-					return {
-						key: String(message.id || message.uuid || index),
-						title: message.subject || '',
-						meta: [
-							message._source?.label || '',
-							receivedInWords(
-								message.receivedAt,
-								this.today || new Date(),
-								this.tr,
-								this.locale,
-							),
-						]
-							.filter(Boolean)
-							.join(', '),
-						unread: message.read !== true,
-						link: recordAt ? link : null,
-						route: recordAt || INBOX_ROUTE,
-						day: this.dayOf(message.receivedAt),
-					}
-				},
-			)
+			const source = this.recent
+				? (this.aboutTheRecord || []).filter(
+						(message) => message?.recordLink?.id,
+					)
+				: this.aboutTheRecord
+			return inboxRows(source, this.block, this.app).map((message, index) => {
+				const link = message.recordLink?.id ? message.recordLink : null
+				const recordAt = link ? recordRoute(this.nav, link) : null
+				// Each message opens on its own page
+				// (a-resident-opens-one-message T06).
+				const own = messageRoute(message, INBOX_ROUTE)
+				return {
+					key: String(message.id || message.uuid || index),
+					title: message.subject || '',
+					meta: [
+						senderOf(message),
+						receivedInWords(
+							message.receivedAt,
+							this.today || new Date(),
+							this.tr,
+							this.locale,
+						),
+					]
+						.filter(Boolean)
+						.join(', '),
+					unread: message.read !== true,
+					summary: firstLine(message.body),
+					message,
+					link: !own && recordAt ? link : null,
+					route: own || recordAt || INBOX_ROUTE,
+					day: this.dayOf(message.receivedAt),
+					line: this.lined
+						? filledLine(this.block.line, { ...message, day: this.dayOf(message.receivedAt) }, this.locale)
+						: '',
+				}
+			})
 		},
 	},
 
 	/**
 	 * Read on arrival.
 	 *
-	 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+	 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
 	 */
 	created() {
 		if (this.messages === null) {
@@ -264,7 +406,7 @@ export default {
 		 *
 		 * @param {string} value An ISO date-time.
 		 * @return {string}
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		dayOf(value) {
 			const at = value ? new Date(value) : null
@@ -289,7 +431,7 @@ export default {
 		/**
 		 * @param {string} route An in-site route.
 		 * @return {string} Its real address.
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		hrefOf(route) {
 			return siteHref(route)
@@ -301,7 +443,7 @@ export default {
 		 * @param {MouseEvent} event The click.
 		 * @param {object} entry The row.
 		 * @return {void}
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		openRow(event, entry) {
 			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
@@ -315,7 +457,7 @@ export default {
 		 * Read the unified inbox; a read that fails says so, it is not empty.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
 		 */
 		async load() {
 			let answer
@@ -332,8 +474,29 @@ export default {
 		 * Try the read again after it failed, showing the skeleton meanwhile.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-loading-and-empty-states-must-say-what-is-happening-req-smo-009
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-loading-and-empty-states-must-say-what-is-happening-req-smo-009
 		 */
+		/**
+		 * Mark every unread change in the list read, as the inbox marks a message.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-inbox-block-may-list-recent-changes-to-the-residents-records
+		 */
+		async markAllSeen() {
+			this.marking = true
+			const seen = new Set()
+			for (const entry of this.entries.filter((row) => row.unread)) {
+				const result = await this.api?.markMessageRead?.(entry.message)
+				if (result?.ok) {
+					seen.add(entry.message)
+				}
+			}
+			this.messages = (this.messages || []).map((message) =>
+				seen.has(message) ? { ...message, read: true } : message,
+			)
+			this.marking = false
+		},
+
 		async retry() {
 			this.failed = false
 			this.messages = null
@@ -345,7 +508,7 @@ export default {
 		 *
 		 * @param {object} entry The row.
 		 * @return {void}
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
 		 */
 		open(entry) {
 			if (entry.link) {
@@ -357,7 +520,7 @@ export default {
 		/**
 		 * @param {MouseEvent} event The click.
 		 * @return {void}
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
 		 */
 		openAll(event) {
 			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
@@ -385,7 +548,7 @@ export default {
 }
 
 /* The plain list (zuiddrecht-resident-pages-match-the-boards): hairlines
-   between the rows, the title as a link, the day at the end. */
+   between the rows, a round mark, the title as a link, the day at the end. */
 .pq-inbox-block__head {
 	display: flex;
 	flex-wrap: wrap;
@@ -402,6 +565,25 @@ export default {
 	font-weight: 600;
 }
 
+/* Recent changes: the change and its line stacked, the button plain. A zero
+   basis keeps a long first line inside the column, so the mark and the day stay
+   on the row (board MyOverview "Recent") instead of the row wrapping. */
+.pq-inbox-block__recent-words {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	gap: 0.125rem;
+	min-inline-size: 0;
+}
+
+.pq-inbox-block__recent-line {
+	color: var(--nldesign-color-text-muted, var(--utrecht-color-grey-30, inherit));
+}
+
+.pq-inbox-block__seen {
+	font-weight: 600;
+}
+
 .pq-inbox-block__plain {
 	margin: 0;
 	padding: 0;
@@ -412,13 +594,36 @@ export default {
 .pq-inbox-block__plain-row {
 	display: flex;
 	flex-wrap: wrap;
+	align-items: flex-start;
 	justify-content: space-between;
-	gap: 0.5rem 1rem;
+	gap: 0.5rem 0.875rem;
 	padding-block: 1rem;
 	border-block-end: 1px solid var(--nldesign-color-border, currentcolor);
 }
 
+.pq-inbox-block__plain-mark {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 36px;
+	block-size: 36px;
+	border-radius: 50%;
+	background: var(--nldesign-color-primary-light, transparent);
+	color: var(
+		--nldesign-color-primary-light-text,
+		var(--nldesign-color-primary, currentcolor)
+	);
+}
+
+.pq-inbox-block__plain-mark svg {
+	inline-size: 20px;
+	block-size: 20px;
+	fill: currentcolor;
+}
+
 .pq-inbox-block__plain-title {
+	flex: 1 1 auto;
 	font-size: 1.125rem;
 	font-weight: 600;
 }
@@ -429,5 +634,33 @@ export default {
 		var(--nldesign-color-text-muted, inherit)
 	);
 	font-size: 0.9375rem;
+}
+/* The lined plain list (board rijkshuisstijl/PtOverview): a small square
+   while unread, the title over the sender and the day, no mark. */
+.pq-inbox-block__plain--lined .pq-inbox-block__plain-row {
+	flex-wrap: nowrap;
+	justify-content: flex-start;
+	gap: 0.875rem;
+	padding-block: 0.875rem;
+}
+
+.pq-inbox-block__plain--lined .pq-inbox-block__plain-title {
+	font-size: 1rem;
+	color: inherit;
+}
+
+.pq-inbox-block__plain--lined .pq-inbox-block__recent-line {
+	font-size: 0.875rem;
+}
+
+.pq-inbox-block__dot {
+	flex: none;
+	inline-size: 0.625rem;
+	block-size: 0.625rem;
+	margin-block-start: 0.375rem;
+}
+
+.pq-inbox-block__dot--unread {
+	background-color: var(--nldesign-color-primary, currentcolor);
 }
 </style>

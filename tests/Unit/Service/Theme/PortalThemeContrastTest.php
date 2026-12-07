@@ -20,7 +20,7 @@ use RuntimeException;
  * tests/Stubs/Thematiq), names each failing token with its ratio, and never
  * reads as a pass when nothing was measured or the theme app is absent.
  *
- * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+ * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
  */
 class PortalThemeContrastTest extends TestCase {
 
@@ -82,6 +82,34 @@ class PortalThemeContrastTest extends TestCase {
 		$this->assertFalse($verdict['evaluated']);
 		$this->assertFalse($verdict['passes']);
 	}//end testWithoutTheThemeAppNothingIsEvaluated()
+
+	/**
+	 * A contrast service that throws makes nothing trustworthy: the whole
+	 * verdict is unevaluated, not a partial pass, and the surface is logged.
+	 *
+	 * @return void
+	 */
+	public function testAServiceThatFailsLeavesTheThemeUnevaluated(): void {
+		$service = new class {
+			public function evaluate(array $candidates, string $background): array {
+				throw new RuntimeException('parser crashed');
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($service);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('[portaliq] theme contrast evaluation failed', ['surface' => 'page', 'reason' => 'parser crashed']);
+
+		$verdict = (new PortalThemeContrast($container, $logger))->evaluate(tokens: [
+			'--nldesign-color-background' => '#ffffff',
+			'--nldesign-color-text' => '#1a1a1a',
+			'--nldesign-color-footer-background' => '#000000',
+			'--nldesign-footer-legal-color' => '#ffffff',
+		]);
+
+		$this->assertSame(['evaluated' => false, 'measured' => 0, 'passes' => false, 'findings' => []], $verdict);
+	}//end testAServiceThatFailsLeavesTheThemeUnevaluated()
 
 	/**
 	 * The contrast check with the theme app's service, or without one.

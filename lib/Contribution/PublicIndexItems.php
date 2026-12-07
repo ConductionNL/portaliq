@@ -11,7 +11,8 @@
  * visitor as it came:
  *
  *     {id, type, kind, title, summary?, date?, endDate?, dateLabel?, meta?[],
- *      facets?{label: value}, note?, noteTone?, href?, badge?}
+ *      facets?{label: value}, category?, cells?{column: text}, slug?, note?,
+ *      noteTone?, href?, badge?}
  *
  * `type` is a machine key the page filters on (`course`, `programme`,
  * `event`); `kind` is the word a visitor reads ("Cursus"). `href` is a path
@@ -29,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-public-catalogue/specs/portal-public-catalogue/spec.md#requirement-an-app-may-offer-a-portal-an-index-of-its-public-things
+ * @spec openspec/specs/portal-public-catalogue/spec.md#requirement-an-app-may-offer-a-portal-an-index-of-its-public-things
  */
 
 declare(strict_types=1);
@@ -39,7 +40,7 @@ namespace OCA\Portaliq\Contribution;
 /**
  * Holds a public index answer to its fixed shape.
  *
- * @spec openspec/changes/portal-public-catalogue/specs/portal-public-catalogue/spec.md#requirement-an-app-may-offer-a-portal-an-index-of-its-public-things
+ * @spec openspec/specs/portal-public-catalogue/spec.md#requirement-an-app-may-offer-a-portal-an-index-of-its-public-things
  */
 class PublicIndexItems {
 	/**
@@ -53,24 +54,24 @@ class PublicIndexItems {
 	public const MAX_ITEMS = 500;
 
 	/**
-	 * The longest title, kind, label or short text.
-	 */
-	private const MAX_SHORT = 200;
-
-	/**
 	 * The longest summary.
 	 */
 	private const MAX_SUMMARY = 600;
 
 	/**
-	 * The most meta lines and facets one item carries.
-	 */
-	private const MAX_PARTS = 6;
-
-	/**
 	 * The tones a note may have.
 	 */
 	private const TONES = ['neutral', 'positive', 'warning'];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param PublicIndexText $clean The text and list cleaning.
+	 */
+	public function __construct(
+		private readonly PublicIndexText $clean = new PublicIndexText(),
+	) {
+	}//end __construct()
 
 	/**
 	 * Every item of one app's answer that fits, each prefixed with the app's
@@ -81,32 +82,40 @@ class PublicIndexItems {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/portal-public-catalogue/specs/portal-public-catalogue/spec.md#requirement-an-app-may-offer-a-portal-an-index-of-its-public-things
+	 * @spec openspec/specs/portal-public-catalogue/spec.md#requirement-an-app-may-offer-a-portal-an-index-of-its-public-things
 	 */
 	public function items(string $appId, mixed $entries): array {
 		if (is_array($entries) === false) {
 			return [];
 		}
 
-		$out  = [];
-		$seen = [];
+		$out = [];
 		foreach (array_slice(array_values($entries), 0, self::MAX_ITEMS) as $entry) {
 			$item = $this->item(entry: $entry);
-			if ($item === null) {
-				continue;
+			if ($item !== null) {
+				$item['id'] = $appId . ':' . $item['id'];
+				$out[]      = $item;
 			}
-
-			$item['id'] = $appId . ':' . $item['id'];
-			if (isset($seen[$item['id']]) === true) {
-				continue;
-			}
-
-			$seen[$item['id']] = true;
-			$out[]             = $item;
 		}
 
-		return $out;
+		return $this->firstOfEachId(items: $out);
 	}//end items()
+
+	/**
+	 * The items in order, each id only the first time it appears.
+	 *
+	 * @param array<int, array<string, mixed>> $items The items.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function firstOfEachId(array $items): array {
+		$out = [];
+		foreach ($items as $item) {
+			$out[$item['id']] = ($out[$item['id']] ?? $item);
+		}
+
+		return array_values($out);
+	}//end firstOfEachId()
 
 	/**
 	 * One item, or null without an id, a type, a kind or a title.
@@ -120,21 +129,44 @@ class PublicIndexItems {
 			return null;
 		}
 
-		$id    = $this->short(value: ($entry['id'] ?? null));
-		$type  = ($entry['type'] ?? null);
-		$kind  = $this->short(value: ($entry['kind'] ?? null));
-		$title = $this->short(value: ($entry['title'] ?? null));
-		if ($id === null || is_string($type) === false || preg_match('/^[a-z][A-Za-z0-9]{0,39}$/', $type) !== 1 || $kind === null || $title === null) {
+		$item = $this->head(entry: $entry);
+		if (in_array(null, $item, true) === true || $this->isType(type: $item['type']) === false) {
 			return null;
 		}
 
-		$item = ['id' => $id, 'type' => $type, 'kind' => $kind, 'title' => $title];
 		$item = $this->withText(item: $item, entry: $entry);
 		$item = $this->withDates(item: $item, entry: $entry);
 		$item = $this->withLists(item: $item, entry: $entry);
 
 		return $this->withLink(item: $item, entry: $entry);
 	}//end item()
+
+	/**
+	 * The id, type, kind and title of an entry, each null when it does not fit.
+	 *
+	 * @param array<mixed> $entry The entry.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function head(array $entry): array {
+		return [
+			'id'    => $this->clean->short(value: ($entry['id'] ?? null)),
+			'type'  => ($entry['type'] ?? null),
+			'kind'  => $this->clean->short(value: ($entry['kind'] ?? null)),
+			'title' => $this->clean->short(value: ($entry['title'] ?? null)),
+		];
+	}//end head()
+
+	/**
+	 * Whether a declared type is a short camel-case name.
+	 *
+	 * @param mixed $type The declared type.
+	 *
+	 * @return bool
+	 */
+	private function isType(mixed $type): bool {
+		return is_string($type) === true && preg_match('/^[a-z][A-Za-z0-9]{0,39}$/', $type) === 1;
+	}//end isType()
 
 	/**
 	 * The summary, note, note tone, badge and date label, each when it fits.
@@ -145,27 +177,82 @@ class PublicIndexItems {
 	 * @return array<string, mixed>
 	 */
 	private function withText(array $item, array $entry): array {
-		$summary = $this->text(value: ($entry['summary'] ?? null), max: self::MAX_SUMMARY);
+		$item = $this->withAddress(item: $item, entry: $entry);
+
+		$summary = $this->clean->text(value: ($entry['summary'] ?? null), max: self::MAX_SUMMARY);
 		if ($summary !== null) {
 			$item['summary'] = $summary;
 		}
 
+		return $this->withLabels(item: $item, entry: $entry);
+	}//end withText()
+
+	/**
+	 * The note, badge and date label, each when it fits, and a note's tone.
+	 *
+	 * @param array<string, mixed> $item  The item so far.
+	 * @param array<string, mixed> $entry The entry.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withLabels(array $item, array $entry): array {
 		foreach (['note', 'badge', 'dateLabel'] as $key) {
-			$value = $this->short(value: ($entry[$key] ?? null));
+			$value = $this->clean->short(value: ($entry[$key] ?? null));
 			if ($value !== null) {
 				$item[$key] = $value;
 			}
 		}
 
 		if (isset($item['note']) === true) {
-			$item['noteTone'] = 'neutral';
-			if (in_array(($entry['noteTone'] ?? null), self::TONES, true) === true) {
-				$item['noteTone'] = $entry['noteTone'];
-			}
+			$item['noteTone'] = $this->noteTone(declared: ($entry['noteTone'] ?? null));
 		}
 
 		return $item;
-	}//end withText()
+	}//end withLabels()
+
+	/**
+	 * The declared tone of a note when it is one of the tones, else neutral.
+	 *
+	 * @param mixed $declared The declared tone.
+	 *
+	 * @return string
+	 */
+	private function noteTone(mixed $declared): string {
+		if (in_array($declared, self::TONES, true) === true) {
+			return $declared;
+		}
+
+		return 'neutral';
+	}//end noteTone()
+
+	/**
+	 * The slug, category and table cells of an item, each when it fits.
+	 *
+	 * @param array<string, mixed> $item  The item so far.
+	 * @param array<string, mixed> $entry The entry.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withAddress(array $item, array $entry): array {
+		// The address part of the item's detail page: a plain slug, else none.
+		$slug = ($entry['slug'] ?? null);
+		if (is_string($slug) === true && preg_match('/^[a-z0-9][a-z0-9-]{0,99}$/', $slug) === 1) {
+			$item['slug'] = $slug;
+		}
+
+		// One category and the cells of a table row (editor-blocks-read-public-app-data).
+		$category = $this->clean->short(value: ($entry['category'] ?? null));
+		if ($category !== null) {
+			$item['category'] = $category;
+		}
+
+		$cells = $this->clean->cells(declared: ($entry['cells'] ?? null));
+		if ($cells !== []) {
+			$item['cells'] = $cells;
+		}
+
+		return $item;
+	}//end withAddress()
 
 	/**
 	 * `date` and `endDate`: an ISO day or moment, kept only when it parses.
@@ -198,27 +285,12 @@ class PublicIndexItems {
 	 * @return array<string, mixed>
 	 */
 	private function withLists(array $item, array $entry): array {
-		$meta = $this->shortList(values: (array)($entry['meta'] ?? []));
+		$meta = $this->clean->meta(declared: ($entry['meta'] ?? []));
 		if ($meta !== []) {
-			$item['meta'] = array_slice($meta, 0, self::MAX_PARTS);
+			$item['meta'] = $meta;
 		}
 
-		$facets   = [];
-		$declared = [];
-		if (is_array($entry['facets'] ?? null) === true) {
-			$declared = $entry['facets'];
-		}
-
-		foreach ($declared as $label => $value) {
-			$label  = $this->short(value: $label);
-			$values = $this->shortList(values: (array)$value);
-			if ($label === null || $values === [] || count($facets) >= self::MAX_PARTS) {
-				continue;
-			}
-
-			$facets[$label] = array_slice(array_values(array_unique($values)), 0, self::MAX_PARTS);
-		}
-
+		$facets = $this->clean->facets(declared: ($entry['facets'] ?? null));
 		if ($facets !== []) {
 			$item['facets'] = $facets;
 		}
@@ -236,7 +308,7 @@ class PublicIndexItems {
 	 * @return array<string, mixed>
 	 */
 	private function withLink(array $item, array $entry): array {
-		$href = $this->short(value: ($entry['href'] ?? null));
+		$href = $this->clean->short(value: ($entry['href'] ?? null));
 		if ($href !== null && (preg_match('#^/(?!/)[^\s]*$#', $href) === 1 || preg_match('#^https?://[^\s/]+[^\s]*$#i', $href) === 1)) {
 			$item['href'] = $href;
 		}
@@ -244,67 +316,4 @@ class PublicIndexItems {
 		return $item;
 	}//end withLink()
 
-	/**
-	 * The values of a list that are short one-line strings.
-	 *
-	 * @param array<int|string, mixed> $values The values.
-	 *
-	 * @return array<int, string>
-	 */
-	private function shortList(array $values): array {
-		$out = [];
-		foreach ($values as $value) {
-			$short = $this->short(value: $value);
-			if ($short !== null) {
-				$out[] = $short;
-			}
-		}
-
-		return $out;
-	}//end shortList()
-
-	/**
-	 * A trimmed one-line string of at most MAX_SHORT characters, or null.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string|null
-	 */
-	private function short(mixed $value): ?string {
-		if (is_int($value) === true) {
-			$value = (string)$value;
-		}
-
-		$text = $this->text(value: $value, max: self::MAX_SHORT);
-		if ($text === null) {
-			return null;
-		}
-
-		return preg_replace('/\s+/', ' ', $text);
-	}//end short()
-
-	/**
-	 * A trimmed string of at most `max` characters with no markup, or null.
-	 *
-	 * @param mixed $value The value.
-	 * @param int   $max   The longest.
-	 *
-	 * @return string|null
-	 */
-	private function text(mixed $value, int $max): ?string {
-		if (is_string($value) === false) {
-			return null;
-		}
-
-		$value = trim(strip_tags($value));
-		if ($value === '') {
-			return null;
-		}
-
-		if (mb_strlen($value) > $max) {
-			$value = rtrim(mb_substr($value, 0, $max - 1)) . '…';
-		}
-
-		return $value;
-	}//end text()
 }//end class

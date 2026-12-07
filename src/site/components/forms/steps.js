@@ -11,7 +11,7 @@
  * fields in a step of their own (FormStepsNormaliser); these helpers only
  * shape what the screen shows.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
  */
 
 /**
@@ -22,7 +22,7 @@
  * @param {{other: string, review: string}} titles The fallback titles.
  * @return {Array<{id: string, title: string, description?: string, fields: string[], review: boolean}>} The steps, or [] for a one-page form.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-form-with-steps-must-end-with-a-review-and-a-confirmation-req-smf-011
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-form-with-steps-must-end-with-a-review-and-a-confirmation-req-smf-011
  */
 export function flowSteps(steps, titles) {
 	const list = (Array.isArray(steps) ? steps : []).filter(
@@ -43,8 +43,11 @@ export function flowSteps(steps, titles) {
 		...(typeof step.description === 'string' && step.description !== ''
 			? { description: step.description }
 			: {}),
+		...stepNote(step.note),
 		fields: step.fields.filter((field) => typeof field === 'string'),
 		review: false,
+		...(step.decides === true ? { decides: true } : {}),
+		...stepFetches(step.fetch),
 	}))
 	const review = list.find((step) => step.review === true)
 	out.push({
@@ -60,6 +63,55 @@ export function flowSteps(steps, titles) {
 }
 
 /**
+ * A step's fetches, `{fetch: [{id, fields, checkLabel}]}`, as the server sent
+ * them; else nothing. The source and its inputs never reach the browser.
+ *
+ * @param {unknown} fetches The step's declared fetches.
+ * @return {object} `{fetch}` or `{}`.
+ *
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
+ */
+export function stepFetches(fetches) {
+	if (!Array.isArray(fetches)) {
+		return {}
+	}
+	const kept = fetches
+		.filter((fetch) => fetch && typeof fetch.id === 'string' && fetch.id !== '')
+		.map((fetch) => ({
+			id: fetch.id,
+			fields: Array.isArray(fetch.fields)
+				? fetch.fields.filter((field) => typeof field === 'string')
+				: [],
+			checkLabel: typeof fetch.checkLabel === 'string' ? fetch.checkLabel : '',
+		}))
+	return kept.length > 0 ? { fetch: kept } : {}
+}
+
+/**
+ * A step's note, `{note: {title, text, items}}`, when it has words; else
+ * nothing. `items` is a list of short lines (board zuidwaard/PtQuote,
+ * "Goed om te weten").
+ *
+ * @param {unknown} note The step's declared note.
+ * @return {object} `{note}` or `{}`.
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
+ */
+function stepNote(note) {
+	if (!note || typeof note !== 'object') {
+		return {}
+	}
+	const title = typeof note.title === 'string' ? note.title.trim() : ''
+	const text = typeof note.text === 'string' ? note.text.trim() : ''
+	const items = (Array.isArray(note.items) ? note.items : [])
+		.filter((item) => typeof item === 'string' && item.trim() !== '')
+		.map((item) => item.trim())
+	if (title === '' && text === '' && items.length === 0) {
+		return {}
+	}
+	return { note: { title, text, ...(items.length > 0 ? { items } : {}) } }
+}
+
+/**
  * The step a move lands on: the next or previous step that shows at least
  * one field (a review always shows), skipping steps whose fields are all
  * hidden.
@@ -70,7 +122,7 @@ export function flowSteps(steps, titles) {
  * @param {(field: string) => boolean} isShown Whether a field shows.
  * @return {number} The index to move to; `from` when there is none.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
  */
 export function stepTo(steps, from, direction, isShown) {
 	for (let at = from + direction; at >= 0 && at < steps.length; at += direction) {
@@ -92,7 +144,7 @@ export function stepTo(steps, from, direction, isShown) {
  * @param {string} title The step's title.
  * @return {string} The heading.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
  */
 export function stepHeading(pattern, number, total, title) {
 	const text = String(title || '')
@@ -116,7 +168,7 @@ export function stepHeading(pattern, number, total, title) {
  * @param {object|undefined} step The step.
  * @return {Record<string, string>} The step's errors.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
  */
 export function stepErrors(errors, step) {
 	const fields = step && Array.isArray(step.fields) ? step.fields : []
@@ -148,7 +200,7 @@ export function firstStepWithError(steps, errors) {
  * @param {object|null} answer What the app answered.
  * @return {string} The filled text.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-create-or-endpoint-action-may-word-its-own-confirmation-req-smf-022
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-create-or-endpoint-action-may-word-its-own-confirmation-req-smf-022
  */
 export function confirmationText(text, answer) {
 	const values = answer && typeof answer === 'object' ? answer : {}
@@ -170,4 +222,58 @@ export function confirmationText(text, answer) {
 		)
 		.join('')
 		.trim()
+}
+
+/**
+ * Where a resumed draft opens: the first step with a missing required answer,
+ * else the review (REQ-SMF-012).
+ *
+ * @param {Array<object>} steps The flow's steps, a review last.
+ * @param {(fields: string[]) => Record<string, string>} check The errors of some fields.
+ * @param {(field: string) => boolean} isShown Whether a field shows.
+ * @return {number} The step's index.
+ *
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-save-and-resume-must-sit-in-the-step-navigation-req-smf-012
+ */
+export function landingStep(steps, check, isShown) {
+	const at = steps.findIndex(
+		(step) =>
+			!step.review
+			&& Object.keys(check(step.fields.filter((field) => isShown(field))))
+				.length > 0,
+	)
+	return at >= 0 ? at : Math.max(0, steps.length - 1)
+}
+
+/**
+ * The date a draft is kept until, in the page's language.
+ *
+ * @param {string} iso The draft's `expiresAt`.
+ * @param {string} locale The page's language.
+ * @return {string} The date, or '' when it cannot be read.
+ */
+export function retentionDate(iso, locale) {
+	const date = new Date(iso)
+	if (Number.isNaN(date.getTime())) {
+		return ''
+	}
+	return date.toLocaleDateString(locale || 'nl', {
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric',
+	})
+}
+
+/**
+ * The place of the step with an id in the flow, or -1.
+ *
+ * @param {Array<object>} flow The steps walked through.
+ * @param {string} id The step id.
+ * @return {number} The index, or -1 when the flow has no such step.
+ * @spec openspec/changes/archive/2026-11-25-form-flow-repeating-groups-calculations-and-decisions/tasks.md#t06
+ */
+export function stepIndexById(flow, id) {
+	return (Array.isArray(flow) ? flow : []).findIndex(
+		(step) => step.id === id && step.review !== true,
+	)
 }

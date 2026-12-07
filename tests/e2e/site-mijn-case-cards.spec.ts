@@ -22,6 +22,13 @@ const ORGANISATION = process.env.PORTALIQ_E2E_ORG || 'dev-org'
 const AUDIENCE = process.env.PORTALIQ_E2E_AUDIENCE || 'client'
 
 /**
+ * What this spec wrote, as `<schema>/<id>`, removed again after each test:
+ * a client page left behind shadows the next spec's own page in the resident
+ * menu (the lowest-id active client page wins), so it must not outlive its test.
+ */
+const created: string[] = []
+
+/**
  * Create one object through OpenRegister's own object API, as the dev admin.
  *
  * @param request The request fixture.
@@ -42,6 +49,8 @@ async function seed(
 		res.ok(),
 		`OpenRegister objects#create must be reachable for ${schema}`,
 	).toBeTruthy()
+	const body = await res.json()
+	created.push(`${schema}/${(body.id ?? body['@self']?.id) as string}`)
 }
 
 /**
@@ -82,6 +91,18 @@ async function signIn(
 }
 
 test.describe('site-mijn-case-cards', () => {
+	test.afterEach(async ({ request }) => {
+		const admin = Buffer.from('admin:admin').toString('base64')
+		for (const ref of created.splice(0).reverse()) {
+			await request.delete(`${OR_OBJECTS_BASE}/portaliq/${ref}`, {
+				headers: {
+					Authorization: `Basic ${admin}`,
+					'OCS-APIRequest': 'true',
+				},
+			})
+		}
+	})
+
 	// @e2e site-mijn-omgeving::a-case-without-progress-data
 	test('a cases block shows running cases as cards, without an empty progress bar', async ({
 		page,

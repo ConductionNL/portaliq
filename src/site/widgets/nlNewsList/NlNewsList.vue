@@ -122,10 +122,18 @@ import '@utrecht/link-css/dist/index.css'
 import '@utrecht/paragraph-css/dist/index.css'
 
 /**
- * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-list-shows-the-news-staff-put-on-the-website
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-list-shows-the-news-staff-put-on-the-website
  */
 export default {
 	name: 'NlNewsList',
+
+	inject: {
+		/**
+		 * The language of the page's content (site-dates-in-content-language);
+		 * empty outside the site shell, so the document's language applies.
+		 */
+		contentLocale: { from: 'siteContentLocale', default: () => () => '' },
+	},
 
 	props: {
 		/** The heading. */
@@ -161,7 +169,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} `list` or `compact`.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-list-shows-the-news-staff-put-on-the-website
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-list-shows-the-news-staff-put-on-the-website
 		 */
 		mode() {
 			return this.display === 'compact' ? 'compact' : 'list'
@@ -169,7 +177,7 @@ export default {
 
 		/**
 		 * @return {number} The count asked for, 1 to 12.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-list-shows-the-news-staff-put-on-the-website
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-list-shows-the-news-staff-put-on-the-website
 		 */
 		count() {
 			const count = Math.trunc(Number(this.limit))
@@ -180,7 +188,7 @@ export default {
 		 * The items to show: the one on screen left out, then the count.
 		 *
 		 * @return {Array<object>} The items.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-list-shows-the-news-staff-put-on-the-website
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-list-shows-the-news-staff-put-on-the-website
 		 */
 		shown() {
 			return this.items
@@ -190,7 +198,7 @@ export default {
 
 		/**
 		 * @return {object|null} The leading item, when it leads.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-list-shows-the-news-staff-put-on-the-website
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-list-shows-the-news-staff-put-on-the-website
 		 */
 		lead() {
 			return this.featured && this.mode === 'list'
@@ -200,7 +208,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The rows under the lead.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-list-shows-the-news-staff-put-on-the-website
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-list-shows-the-news-staff-put-on-the-website
 		 */
 		rows() {
 			return this.lead ? this.shown.slice(1) : this.shown
@@ -208,7 +216,7 @@ export default {
 
 		/**
 		 * @return {object|null} The link to all news.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-list-shows-the-news-staff-put-on-the-website
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-list-shows-the-news-staff-put-on-the-website
 		 */
 		more() {
 			return this.moreLabel.trim() ? authoredLink(this.moreHref) : null
@@ -218,7 +226,7 @@ export default {
 	/**
 	 * Read the news once the widget is on the page.
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-list-shows-the-news-staff-put-on-the-website
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-list-shows-the-news-staff-put-on-the-website
 	 */
 	async mounted() {
 		try {
@@ -237,10 +245,10 @@ export default {
 		/**
 		 * @param {string} key A string key.
 		 * @return {string} The words in the page language.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-list-shows-the-news-staff-put-on-the-website
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-list-shows-the-news-staff-put-on-the-website
 		 */
 		say(key) {
-			return (strings[pageLocale()] || strings.nl)[key]
+			return (strings[pageLocale()] || strings.en)[key]
 		},
 
 		/**
@@ -248,11 +256,11 @@ export default {
 		 *
 		 * @param {object} item The item.
 		 * @return {string} The meta line.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-list-shows-the-news-staff-put-on-the-website
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-list-shows-the-news-staff-put-on-the-website
 		 */
 		metaOf(item) {
 			return [
-				longDate(item.publishedAt),
+				longDate(item.publishedAt, this.contentLocale()),
 				this.showAudience ? item.audienceLabel : '',
 			]
 				.filter(Boolean)
@@ -262,7 +270,7 @@ export default {
 		/**
 		 * @param {object} item The item.
 		 * @return {object} Its link: the article route with its id.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-list-shows-the-news-staff-put-on-the-website
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-list-shows-the-news-staff-put-on-the-website
 		 */
 		linkOf(item) {
 			const base = /^\/(?!\/)/.test(this.articleRoute)
@@ -275,7 +283,7 @@ export default {
 		 * @param {MouseEvent} event The click.
 		 * @param {object} link The link.
 		 * @return {void}
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-list-shows-the-news-staff-put-on-the-website
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-list-shows-the-news-staff-put-on-the-website
 		 */
 		open(event, link) {
 			if (staysInSite(event, link)) {

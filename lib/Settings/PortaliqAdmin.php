@@ -52,10 +52,11 @@ class PortaliqAdmin extends AdminSettings implements IDelegatedSettings {
 	/**
 	 * App config keys an authorized (delegated) admin may manage.
 	 *
-	 * EMPTY ON PURPOSE, and that is the auth-critical part: an empty map means
-	 * no group-restricted sub-admin is granted anything, so every endpoint
-	 * scoped to this class stays full-admin-only — the same posture those
-	 * endpoints had when they carried no attribute at all.
+	 * EMPTY ON PURPOSE: a delegated admin is granted no app config key. The
+	 * class is the page appinfo/info.xml registers, so only an administrator
+	 * who delegates this page under Administration privileges lets a group
+	 * reach the endpoints that name it; without a delegation they stay
+	 * full-admin-only.
 	 *
 	 * @return array<string,string[]> Map of appId to allowed config keys.
 	 *

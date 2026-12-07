@@ -60,7 +60,7 @@ export default {
 		/**
 		 * @return {number} The maximum, at least 1.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
 		 */
 		safeMax() {
 			return Math.max(Number(this.max) || 100, 1)
@@ -69,7 +69,7 @@ export default {
 		/**
 		 * @return {number} The value, inside 0 and the maximum.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
 		 */
 		safeValue() {
 			return Math.min(Math.max(Number(this.value) || 0, 0), this.safeMax)
@@ -78,7 +78,7 @@ export default {
 		/**
 		 * @return {string} The percentage in words.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
 		 */
 		percentText() {
 			return Math.round((this.safeValue / this.safeMax) * 100) + '%'
@@ -90,7 +90,7 @@ export default {
 		 *
 		 * @return {number} The circumference of r=18.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
 		 */
 		circumference() {
 			return 2 * Math.PI * 18
@@ -99,7 +99,7 @@ export default {
 		/**
 		 * @return {string} The dash pattern that draws the whole ring.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
 		 */
 		dashArray() {
 			return this.circumference.toFixed(2)
@@ -108,7 +108,7 @@ export default {
 		/**
 		 * @return {string} How much of the ring stays undrawn.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
 		 */
 		dashOffset() {
 			const done = this.safeValue / this.safeMax

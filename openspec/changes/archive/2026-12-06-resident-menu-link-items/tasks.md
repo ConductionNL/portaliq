@@ -1,0 +1,8 @@
+# Tasks
+
+- [x] 1. Link items in the PHP projection (PortalResidentMenu::linkItem) with a unit test
+- [x] 2. Link items in the site layout (residentMenu.js linkItem, laidOut) with tests/resident-menu-link-items.spec.mjs
+- [x] 3. mijn-kvk: menu in the header bar as board kvk/PtHeader names it; page /uittreksel-bestellen
+- [x] 4. Measure kvk-PtHome and the other Mijn boards once their rows are in workspace-demo kvk.tsv
+  - Measured 6 Dec 2026 (live-3) with the kvk.tsv rows for kvk-PtHome, kvk-PtMessages and kvk-PtCompany on NC 34 + PG 16 and the kvk seed: PtHome 3 flagged components (Berichten tile lacks the unread count, 'Je organisatie' deadline line, the task date), PtMessages lists no message: the seed writes Fenna's six messages to portaliq `portalMessage` (subjectRef), but the Berichten page answers `{"messages": []}` and its declared inbox is dossiq's `portaalBericht`; PtCompany misses the Onderneming and Contactgegevens cards. Stays open on those (NOTE in COORDINATOR-QUEUE.md).
+  - Measured again 6 Dec 2026 (live-3 run 2, same stack, portaliq development 6a1369d plus the tile count): the menu in the header bar (tabs@0,114) has 0 flags on kvk-PtStart, PtHome, PtMessages and PtCompany. PtHome 7/0 -> 4/0: the Berichten tile now carries its unread count (2, as the board), 'Je organisatie' says 'Ingeschreven op 3 december 2026' (organisation-card-note-facts), and PtMessages lists Fenna's six messages beside the open one (inbox-split, workspace-demo#173). What is left on PtHome is data (the second task has a deadline in the seed, the board draws none) and the shared header/footer bands; PtCompany's open rows belong to record-details-fidelity T4 (company fields dossiq does not declare).

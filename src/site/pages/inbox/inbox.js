@@ -12,16 +12,17 @@
 import {
 	navKeyFor,
 	OPEN_STORAGE_KEY,
-	opensAsRecordPage,
 	parseOpenFragment,
 } from '../../../shared/openRecord.js'
 import { routeForNav } from '../../../shared/portalNav.js'
+import { formatTag } from '../../../shared/readingLanguage.js'
+import { DAY_AND_MINUTE } from '../../lib/dayAndMinute.js'
+import { TASK_STORAGE_KEY } from './taskStorage.js'
 
 /** The site route of "My tasks" in the signed-in area, as the shell builds it. */
 export const TASKS_ROUTE = routeForNav({ special: 'tasks' })
 
-/** Where the inbox leaves the task "My tasks" opens on arrival. */
-export const TASK_STORAGE_KEY = 'portaliq.openTask'
+export { TASK_STORAGE_KEY }
 
 /**
  * A row's id: its own, else its `@self` id, else the fallback.
@@ -29,7 +30,7 @@ export const TASK_STORAGE_KEY = 'portaliq.openTask'
  * @param {object} row The row.
  * @param {string|number|null} [fallback] Used when the row has no id.
  * @return {string|number|null} The id.
- * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
+ * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
  */
 export function rowId(row, fallback = null) {
 	return row?.id || row?.['@self']?.id || fallback
@@ -41,7 +42,7 @@ export function rowId(row, fallback = null) {
  * @param {string} value An ISO date-time.
  * @param {string} locale `nl` or `en`.
  * @return {string} The formatted value.
- * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
+ * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
  */
 export function formatDateTime(value, locale) {
 	if (!value) {
@@ -51,7 +52,75 @@ export function formatDateTime(value, locale) {
 	if (Number.isNaN(date.getTime())) {
 		return String(value)
 	}
-	return date.toLocaleString(locale === 'en' ? 'en-GB' : 'nl-NL')
+	return date.toLocaleString(formatTag(locale), DAY_AND_MINUTE)
+}
+
+/**
+ * A message's moment as a resident reads it in a list of messages: the day
+ * with the month in words and the time to the minute ("4 oktober 2026,
+ * 13:59"), '' when absent.
+ *
+ * @param {string} value An ISO date-time.
+ * @param {string} locale `nl` or `en`.
+ * @return {string} The formatted value.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+ */
+export function formatMessageMoment(value, locale) {
+	if (!value) {
+		return ''
+	}
+	const date = new Date(value)
+	if (Number.isNaN(date.getTime())) {
+		return String(value)
+	}
+	const tag = formatTag(locale)
+	const day = date.toLocaleDateString(tag, {
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric',
+	})
+	const time = date.toLocaleTimeString(tag, {
+		hour: '2-digit',
+		minute: '2-digit',
+	})
+	return `${day}, ${time}`
+}
+
+/**
+ * A message's moment as a short list of messages writes it (board
+ * kvk/PtMessages): the time for today and yesterday ("vandaag 09.40 uur"),
+ * the day and month for earlier this year ("26 november"), with the year
+ * before that; '' when absent.
+ *
+ * @param {string} value An ISO date-time.
+ * @param {string} locale `nl` or `en`.
+ * @param {{today: string, yesterday: string}} words Texts with `{time}`.
+ * @param {Date} [now] The present, for tests.
+ * @return {string} The formatted value.
+ * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t5
+ */
+export function formatListMoment(value, locale, words, now = new Date()) {
+	if (!value) {
+		return ''
+	}
+	const date = new Date(value)
+	if (Number.isNaN(date.getTime())) {
+		return String(value)
+	}
+	const tag = formatTag(locale)
+	const dayOf = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+	const days = Math.round((dayOf(now) - dayOf(date)) / 86400000)
+	if (days === 0 || days === 1) {
+		const hours = String(date.getHours()).padStart(2, '0')
+		const minutes = String(date.getMinutes()).padStart(2, '0')
+		const time = tag.startsWith('nl') ? `${hours}.${minutes}` : `${hours}:${minutes}`
+		return (days === 0 ? words.today : words.yesterday).replace('{time}', time)
+	}
+	return date.toLocaleDateString(tag, {
+		day: 'numeric',
+		month: 'long',
+		...(date.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
+	})
 }
 
 /**
@@ -60,7 +129,7 @@ export function formatDateTime(value, locale) {
  * @param {string} value An ISO date-time.
  * @param {string} locale `nl` or `en`.
  * @return {string} The formatted date.
- * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-a-resident-must-be-able-to-complete-their-tasks-req-srp-035
+ * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-resident-must-be-able-to-complete-their-tasks-req-srp-035
  */
 export function formatDate(value, locale) {
 	if (!value) {
@@ -70,7 +139,7 @@ export function formatDate(value, locale) {
 	if (Number.isNaN(date.getTime())) {
 		return String(value)
 	}
-	return date.toLocaleDateString(locale === 'en' ? 'en-GB' : 'nl-NL')
+	return date.toLocaleDateString(formatTag(locale))
 }
 
 /**
@@ -78,7 +147,7 @@ export function formatDate(value, locale) {
  *
  * @param {object} message The message.
  * @return {boolean}
- * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
+ * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
  */
 export function hasReadiness(message) {
 	return Boolean(message?.nature || message?.rechtsgevolg || message?.term)
@@ -90,10 +159,22 @@ export function hasReadiness(message) {
  * @param {Array<object>} messages The messages.
  * @param {string|number} id The id of the message the server marked read.
  * @return {Array<object>} The new list.
- * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
+ * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
  */
 export function markedRead(messages, id) {
 	return (messages || []).map((m) => (rowId(m) === id ? { ...m, read: true } : m))
+}
+
+/**
+ * The messages with one marked unread again.
+ *
+ * @param {Array<object>} messages The messages.
+ * @param {string} id The message's id.
+ * @return {Array<object>} The messages, that one with `read: false`.
+ * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-mark-a-message-unread-again
+ */
+export function markedUnread(messages, id) {
+	return (messages || []).map((m) => (rowId(m) === id ? { ...m, read: false } : m))
 }
 
 /**
@@ -103,7 +184,7 @@ export function markedRead(messages, id) {
  *
  * @param {object} message The message.
  * @return {boolean}
- * @spec openspec/changes/inbox-delete-own-messages/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-can-delete-their-own-inbox-messages
+ * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-can-delete-their-own-inbox-messages
  */
 export function canDelete(message) {
 	return Boolean(rowId(message)) && message?._source?.deletable === true
@@ -115,7 +196,7 @@ export function canDelete(message) {
  * @param {Array<object>} messages The messages.
  * @param {Array<string>} ids The ids to leave out.
  * @return {Array<object>}
- * @spec openspec/changes/inbox-delete-own-messages/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-can-delete-their-own-inbox-messages
+ * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-can-delete-their-own-inbox-messages
  */
 export function withoutMessages(messages, ids) {
 	const gone = new Set(ids || [])
@@ -130,19 +211,65 @@ export function withoutMessages(messages, ids) {
  * @param {Array<object>} nav The navigation entries.
  * @param {{app: string, collection: string, id: string}} link The record link.
  * @return {string|null} The route.
- * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
+ * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-on-mijn-zaken-opens-on-its-own-address
  */
 export function recordRoute(nav, link) {
-	const key = navKeyFor(nav, link)
-	const entry = key ? (nav || []).find((n) => n.key === key) : null
+	const entry = navEntryFor(nav, link)
 	if (!entry) {
 		return null
 	}
-	// A record page opens on that record's route (REQ-SMO-010).
-	if (link?.id && opensAsRecordPage(entry, link.collection)) {
+	// The record opens on its own route, on its record page (REQ-SMO-010)
+	// and on a page that lists it, so the address reopens it.
+	if (link?.id) {
 		return `${routeForNav(entry)}/${encodeURIComponent(link.id)}`
 	}
 	return routeForNav(entry)
+}
+
+/**
+ * The site route of the page that lists a collection's records, or null.
+ * When the collection's page is its record page with no list block on it,
+ * that page needs a record and opens empty without one, so the list is the section the record
+ * page sits under (`record.under`, else Mijn zaken for a page that holds
+ * cases), when the resident's menu carries it.
+ *
+ * @param {Array<object>} nav The navigation entries.
+ * @param {{app: string, collection: string}} link The app and collection.
+ * @return {string|null} The route.
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
+ */
+export function listRoute(nav, link) {
+	const entry = navEntryFor(nav, link)
+	if (!entry) {
+		return null
+	}
+	const record = entry.page?.record
+	const lists = (entry.page?.blocks || []).some(
+		(block) =>
+			block?.type === 'collection' && block.collection === link?.collection,
+	)
+	if (lists || !record || record.collection !== link?.collection) {
+		return routeForNav(entry)
+	}
+	const section =
+		typeof record.under === 'string' && record.under !== ''
+			? record.under
+			: 'cases'
+	const listed = (nav || []).find((candidate) => candidate.special === section)
+	return listed ? routeForNav(listed) : null
+}
+
+/**
+ * The navigation entry of the page that shows a record link, or null.
+ *
+ * @param {Array<object>} nav The navigation entries.
+ * @param {{app: string, collection: string, id: string}} link The record link.
+ * @return {object|null} The entry.
+ */
+function navEntryFor(nav, link) {
+	const key = navKeyFor(nav, link)
+	return key ? (nav || []).find((n) => n.key === key) : null
 }
 
 /**
@@ -152,7 +279,7 @@ export function recordRoute(nav, link) {
  * @param {object|null} storage sessionStorage.
  * @param {{app: string, collection: string, id: string}} link The record link.
  * @return {void}
- * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
+ * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
  */
 export function keepRecordToOpen(storage, link) {
 	try {
@@ -175,7 +302,7 @@ export function keepRecordToOpen(storage, link) {
  * @param {object|null} storage sessionStorage.
  * @param {string} uuid The task uuid.
  * @return {void}
- * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-a-resident-must-be-able-to-complete-their-tasks-req-srp-035
+ * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-resident-must-be-able-to-complete-their-tasks-req-srp-035
  */
 export function keepTaskToOpen(storage, uuid) {
 	try {
@@ -190,7 +317,7 @@ export function keepTaskToOpen(storage, uuid) {
  *
  * @param {object|null} storage sessionStorage.
  * @return {string|null} The task uuid.
- * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-a-resident-must-be-able-to-complete-their-tasks-req-srp-035
+ * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-resident-must-be-able-to-complete-their-tasks-req-srp-035
  */
 export function takeTaskToOpen(storage) {
 	try {
@@ -206,7 +333,7 @@ export function takeTaskToOpen(storage) {
  * The browser's sessionStorage, or null where it is blocked.
  *
  * @return {object|null} The storage.
- * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-a-resident-must-be-able-to-complete-their-tasks-req-srp-035
+ * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-resident-must-be-able-to-complete-their-tasks-req-srp-035
  */
 export function sessionStore() {
 	try {
@@ -222,7 +349,7 @@ export function sessionStore() {
  *
  * @param {object} message The message.
  * @return {Array<{id: (string|number), name: string, size?: number}>} The files, or `[]`.
- * @spec openspec/changes/inbox-reply-with-attachments/specs/portal-inbox-reply/spec.md#requirement-files-that-came-with-a-message-open-req-ira-004
+ * @spec openspec/specs/portal-inbox-reply/spec.md#requirement-files-that-came-with-a-message-open-req-ira-004
  */
 export function attachmentsOf(message) {
 	const files = Array.isArray(message?._files) ? message._files : []
@@ -235,12 +362,40 @@ export function attachmentsOf(message) {
 }
 
 /**
+ * The PDF a submission receipt offers: portaliq's own receipt message, the
+ * one carrying a reference, downloads its reference, moment and answers. Any
+ * other message offers none.
+ *
+ * @param {object} message The message.
+ * @return {{id: string, name: string}|null} The receipt's id and file name, or null.
+ * @spec openspec/specs/supplier-portal/spec.md#requirement-a-submission-receipt-offers-the-answers-as-a-pdf-req-crg-005
+ */
+export function receiptPdfOf(message) {
+	const source = message?._source || {}
+	const reference = message?.referenceId
+	const id = rowId(message)
+	if (
+		source.register !== 'portaliq'
+		|| source.schema !== 'portalMessage'
+		|| typeof reference !== 'string'
+		|| reference === ''
+		|| !id
+	) {
+		return null
+	}
+	return {
+		id: String(id),
+		name: `${reference.replace(/[^A-Za-z0-9-]+/g, '-')}.pdf`,
+	}
+}
+
+/**
  * The collection a message's download goes through: its own source, so the
  * server proves the message is the resident's before it serves a byte.
  *
  * @param {object} message The message.
  * @return {{id: string, register: string, schema: string}|null} The collection, or null without a source.
- * @spec openspec/changes/inbox-reply-with-attachments/specs/portal-inbox-reply/spec.md#requirement-files-that-came-with-a-message-open-req-ira-004
+ * @spec openspec/specs/portal-inbox-reply/spec.md#requirement-files-that-came-with-a-message-open-req-ira-004
  */
 export function downloadCollection(message) {
 	const source = message?._source || {}
@@ -336,30 +491,61 @@ function withoutLeadIn(before) {
  * @return {{line: string, changed: boolean}} The line, and whether anything went.
  */
 function lineWithoutOpenLinks(line, isOpenTarget) {
-	const listItem = /^\s*[-*\u2022]\s/.test(line)
+	const cut = { line, listItem: /^\s*[-*\u2022]\s/.test(line), changed: false }
 	const found = [...line.matchAll(URL_PATTERN)].reverse()
-	let result = line
-	let changed = false
 	for (const match of found) {
-		const url = match[0].replace(TRAILING_PUNCTUATION, '')
-		if (!isOpenTarget(url)) {
-			continue
+		if (isOpenTarget(addressOf(match))) {
+			cutAddress(cut, match)
 		}
-		let before = result.slice(0, match.index).trimEnd()
-		let after = result.slice(match.index + url.length)
-		if (before.endsWith(':')) {
-			before = before.slice(0, -1)
-			if (!listItem) {
-				before = withoutLeadIn(before)
-			}
-		}
-		if (/^[.,;:!?]*\s*$/.test(after) && before.trim() === '') {
-			after = ''
-		}
-		result = (before.trimEnd() + after).trimEnd()
-		changed = true
 	}
-	return { line: result, changed }
+	return { line: cut.line, changed: cut.changed }
+}
+
+/**
+ * The address an address match names, without the punctuation that ends
+ * the sentence around it.
+ *
+ * @param {RegExpMatchArray} match The address found.
+ * @return {string} The address.
+ */
+function addressOf(match) {
+	return match[0].replace(TRAILING_PUNCTUATION, '')
+}
+
+/**
+ * Cut one address out of the line being cut, with the words that only
+ * introduce it; what follows goes too when it is only punctuation and
+ * nothing stays before it.
+ *
+ * @param {{line: string, listItem: boolean, changed: boolean}} cut The line being cut, whether it is a list line, and whether anything went.
+ * @param {RegExpMatchArray} match The address found.
+ * @return {void}
+ */
+function cutAddress(cut, match) {
+	const before = textBeforeAddress(cut, match.index)
+	let after = cut.line.slice(match.index + addressOf(match).length)
+	if (/^[.,;:!?]*\s*$/.test(after) && before.trim() === '') {
+		after = ''
+	}
+	cut.line = (before.trimEnd() + after).trimEnd()
+	cut.changed = true
+}
+
+/**
+ * The text that stays before an address: up to the address, without the
+ * colon that ends a lead-in and, outside a list line, the lead-in itself.
+ *
+ * @param {{line: string, listItem: boolean}} cut The line being cut and whether it is a list line.
+ * @param {number} index Where the address starts.
+ * @return {string} The text.
+ */
+function textBeforeAddress(cut, index) {
+	const before = cut.line.slice(0, index).trimEnd()
+	if (!before.endsWith(':')) {
+		return before
+	}
+	const leadIn = before.slice(0, -1)
+	return cut.listItem ? leadIn : withoutLeadIn(leadIn)
 }
 
 /**
@@ -376,7 +562,7 @@ function lineWithoutOpenLinks(line, isOpenTarget) {
  * @param {{app: string, collection: string, id: string}|null} link The row's record link.
  * @param {string|null} openRoute The route "Open" navigates to, or null without the button.
  * @return {string} The body to show.
- * @spec openspec/changes/woo-inbox-notices/specs/portal-notifications-and-preferences/spec.md#requirement-the-inbox-does-not-repeat-the-open-link-in-the-text-req-nap-012
+ * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-inbox-does-not-repeat-the-open-link-in-the-text-req-nap-012
  */
 export function bodyWithoutOpenLink(body, link, openRoute) {
 	if (typeof body !== 'string' || body === '' || !link?.id || !openRoute) {
@@ -419,26 +605,53 @@ function siteLink(url, origin) {
 	if (!origin) {
 		return null
 	}
-	let parsed
+	const parsed = parsedUrl(url)
+	if (!parsed || !isSitePageOn(parsed, origin)) {
+		return null
+	}
+	return { href: parsed.href, route: navigableRoute(parsed) }
+}
+
+/**
+ * An address parsed, or null when it is not one.
+ *
+ * @param {string} url The address.
+ * @return {URL|null} The parsed address.
+ */
+function parsedUrl(url) {
 	try {
-		parsed = new URL(url)
+		return new URL(url)
 	} catch {
 		return null
 	}
-	if (
-		(parsed.protocol !== 'https:' && parsed.protocol !== 'http:')
-		|| parsed.origin !== origin
-		|| !SITE_PATH.test(parsed.pathname)
-	) {
-		return null
-	}
+}
+
+/**
+ * Whether a parsed address is an http(s) page of this site on an origin.
+ *
+ * @param {URL} parsed The parsed address.
+ * @param {string} origin The page's origin.
+ * @return {boolean}
+ */
+function isSitePageOn(parsed, origin) {
+	return (
+		(parsed.protocol === 'https:' || parsed.protocol === 'http:')
+		&& parsed.origin === origin
+		&& SITE_PATH.test(parsed.pathname)
+	)
+}
+
+/**
+ * The route a link into this site navigates to in place, or null. Only a
+ * plain route goes through the site's own navigation; a `#open=` link loads
+ * the site, which reads the fragment on arrival.
+ *
+ * @param {URL} parsed The parsed address.
+ * @return {string|null} The route.
+ */
+function navigableRoute(parsed) {
 	const route = parsed.searchParams.get('route')
-	return {
-		href: parsed.href,
-		// Only a plain route goes through the site's own navigation; a
-		// `#open=` link loads the site, which reads the fragment on arrival.
-		route: route && route.startsWith('/') && !parsed.hash ? route : null,
-	}
+	return route && route.startsWith('/') && !parsed.hash ? route : null
 }
 
 /**
@@ -478,7 +691,7 @@ function pushPart(parts, part) {
  * @param {string} origin The page's origin.
  * @param {{publication: string, link: string}} labels The names of a link.
  * @return {Array<{text: string, href?: string, route?: (string|null)}>} The parts, in order.
- * @spec openspec/changes/woo-inbox-notices/specs/portal-notifications-and-preferences/spec.md#requirement-the-inbox-shows-other-site-addresses-as-named-links-req-nap-013
+ * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-inbox-shows-other-site-addresses-as-named-links-req-nap-013
  */
 export function bodyParts(body, origin, labels) {
 	const parts = []
@@ -487,40 +700,444 @@ export function bodyParts(body, origin, labels) {
 		if (n > 0) {
 			pushPart(parts, { text: '\n' })
 		}
-		let cursor = 0
-		for (const match of line.matchAll(URL_PATTERN)) {
-			const url = match[0].replace(TRAILING_PUNCTUATION, '')
-			const link = siteLink(url, origin)
-			if (!link) {
-				continue
-			}
-			const before = line.slice(cursor, match.index)
-			const atLineStart = cursor === 0
-			cursor = match.index + url.length
-			const listed = LIST_ITEM.exec(before)
-			if (listed && listed[2].trim() !== '') {
-				const kept = listed[1]
-				// The list mark goes; between two items on one line a space stays.
-				if (kept.trim() !== '') {
-					pushPart(parts, { text: kept })
-				} else if (!atLineStart) {
-					pushPart(parts, { text: ' ' })
-				}
-				pushPart(parts, { text: listed[2].trim(), ...link })
-				continue
-			}
-			const label = /^\/publicatie\/[^/]+\/?$/.test(link.route || '')
-				? labels.publication
-				: labels.link
-			let kept = before
-			if (kept.trimEnd().endsWith(':')) {
-				kept = withoutLeadIn(kept.trimEnd().slice(0, -1))
-				kept = kept.trim() === '' ? kept.trim() : `${kept.trimEnd()} `
-			}
-			pushPart(parts, { text: kept })
-			pushPart(parts, { text: label, ...link })
-		}
-		pushPart(parts, { text: line.slice(cursor) })
+		pushLineParts(parts, { line, origin, labels })
 	})
 	return parts
+}
+
+/**
+ * Add one line's parts: its text, with each address into this site named.
+ *
+ * @param {Array<object>} parts The parts so far.
+ * @param {{line: string, origin: string, labels: object}} view The line, the page's origin and the names of a link.
+ * @return {void}
+ */
+function pushLineParts(parts, view) {
+	let cursor = 0
+	for (const match of view.line.matchAll(URL_PATTERN)) {
+		cursor = pushLinkParts(parts, { ...view, match, cursor })
+	}
+	pushPart(parts, { text: view.line.slice(cursor) })
+}
+
+/**
+ * Add the text before one address and the address as a named link, when it
+ * is one of this site's.
+ *
+ * @param {Array<object>} parts The parts so far.
+ * @param {{line: string, origin: string, labels: object, match: RegExpMatchArray, cursor: number}} at The line, the origin, the names, the address found and where the line's text was taken up to.
+ * @return {number} Where the line's text is now taken up to.
+ */
+function pushLinkParts(parts, at) {
+	const url = addressOf(at.match)
+	const link = siteLink(url, at.origin)
+	if (!link) {
+		return at.cursor
+	}
+	const before = at.line.slice(at.cursor, at.match.index)
+	const listed = LIST_ITEM.exec(before)
+	if (listed && listed[2].trim() !== '') {
+		pushListedLink(parts, { listed, atLineStart: at.cursor === 0, link })
+	} else {
+		pushNamedLink(parts, { before, link, labels: at.labels })
+	}
+	return at.match.index + url.length
+}
+
+/**
+ * A list item's link: the title is the link, and the mark goes; between two
+ * items on one line a space stays.
+ *
+ * @param {Array<object>} parts The parts so far.
+ * @param {{listed: RegExpExecArray, atLineStart: boolean, link: object}} item The list item, whether it opens the line and the link.
+ * @return {void}
+ */
+function pushListedLink(parts, item) {
+	const kept = item.listed[1]
+	if (kept.trim() !== '') {
+		pushPart(parts, { text: kept })
+	} else if (!item.atLineStart) {
+		pushPart(parts, { text: ' ' })
+	}
+	pushPart(parts, { text: item.listed[2].trim(), ...item.link })
+}
+
+/**
+ * A link named after what it opens, in the place of its lead-in.
+ *
+ * @param {Array<object>} parts The parts so far.
+ * @param {{before: string, link: object, labels: object}} item The text before the address, the link and the names of a link.
+ * @return {void}
+ */
+function pushNamedLink(parts, item) {
+	const label = /^\/publicatie\/[^/]+\/?$/.test(item.link.route || '')
+		? item.labels.publication
+		: item.labels.link
+	pushPart(parts, { text: withoutLeadInColon(item.before) })
+	pushPart(parts, { text: label, ...item.link })
+}
+
+/**
+ * @param {string} before The text before an address.
+ * @return {string} The text, without the lead-in a colon ends.
+ */
+function withoutLeadInColon(before) {
+	if (!before.trimEnd().endsWith(':')) {
+		return before
+	}
+	const kept = withoutLeadIn(before.trimEnd().slice(0, -1))
+	return kept.trim() === '' ? kept.trim() : `${kept.trimEnd()} `
+}
+
+/**
+ * A message's action as a button, or null: only a label with an address that
+ * is a page of this portal (a path on this site, or an address on this
+ * origin) is drawn. Any other address is dropped.
+ *
+ * @param {object} message The message.
+ * @param {string} origin The page origin, '' where there is no window.
+ * @return {{label: string, href: string}|null} The button.
+ * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
+ */
+export function actionOf(message, origin = '') {
+	const action = message?.action
+	if (!hasLabel(action) || !isPortalHref(action.href, origin)) {
+		return null
+	}
+	return { label: action.label.trim(), href: action.href }
+}
+
+/**
+ * @param {object|null} action A message's action.
+ * @return {boolean} Whether it has a label with words.
+ */
+function hasLabel(action) {
+	return (
+		Boolean(action)
+		&& typeof action.label === 'string'
+		&& Boolean(action.label.trim())
+	)
+}
+
+/**
+ * @param {unknown} href An action's address.
+ * @param {string} origin The page origin, or ''.
+ * @return {boolean} Whether it is a page of this portal: a path on this site, an `#open=`-style fragment, or an address on this origin.
+ */
+function isPortalHref(href, origin) {
+	if (typeof href !== 'string' || href === '') {
+		return false
+	}
+	return isSitePath(href) || /^#[\w/=.-]+$/.test(href) || isOnOrigin(href, origin)
+}
+
+/**
+ * @param {string} href An address.
+ * @return {boolean} Whether it is a path on this site, not another host's.
+ */
+function isSitePath(href) {
+	return /^\/(?!\/)/.test(href) && !href.includes('\\')
+}
+
+/**
+ * @param {string} href An address.
+ * @param {string} origin The page origin, or ''.
+ * @return {boolean} Whether it is an address on the page's own origin.
+ */
+function isOnOrigin(href, origin) {
+	return origin !== '' && href.startsWith(`${origin}/`)
+}
+
+/**
+ * A message's sender and the record it is about as one line, cut around the
+ * record so the page can link it: "Rob Maas, administratie · bij inschrijving
+ * I-2026-0412" (board warmtepompacademie/Berichten). With only a sender the
+ * line is the sender; with only a record it reads as the "About" line.
+ *
+ * @param {object} message A message with `senderRole` and `about`.
+ * @param {(key: string, vars?: object) => string} tr The page's translator.
+ * @return {{before: string, record: string, after: string}|null} The line, or null with neither.
+ * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-draw-a-messages-sender-and-record-on-one-line
+ */
+export function senderRecordLine(message, tr) {
+	const sender = typeof message?.senderRole === 'string' ? message.senderRole.trim() : ''
+	const record = typeof message?.about === 'string' ? message.about.trim() : ''
+	if (record === '') {
+		return sender === '' ? null : { before: sender, record: '', after: '' }
+	}
+	const mark = '\u0000'
+	const line = sender === ''
+		? tr('About: {value}', { value: mark })
+		: tr('{sender} · regarding {record}', { sender, record: mark })
+	const at = line.indexOf(mark)
+	if (at < 0) {
+		return { before: line, record: '', after: '' }
+	}
+	return { before: line.slice(0, at), record, after: line.slice(at + mark.length) }
+}
+
+/**
+ * The tabs of the inbox: all, unread with its count, and one per distinct
+ * `tab` value the rows carry, in the order first seen.
+ *
+ * @param {Array<object>} messages The loaded messages.
+ * @return {Array<{key: string, kind: string, value?: string}>} The tabs.
+ * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
+ */
+export function inboxTabs(messages) {
+	const tabs = [
+		{ key: 'all', kind: 'all' },
+		{ key: 'unread', kind: 'unread' },
+	]
+	const seen = new Set()
+	for (const message of messages || []) {
+		const value = tabValueOf(message)
+		if (value !== '' && !seen.has(value)) {
+			seen.add(value)
+			tabs.push({ key: `tab:${value}`, kind: 'value', value })
+		}
+	}
+	return tabs
+}
+
+/**
+ * @param {object|null} message A loaded message.
+ * @return {string} The tab it names, trimmed, or ''.
+ */
+function tabValueOf(message) {
+	return typeof message?.tab === 'string' ? message.tab.trim() : ''
+}
+
+/**
+ * The messages one tab shows.
+ *
+ * @param {Array<object>} messages The loaded messages.
+ * @param {string} key The tab key from `inboxTabs`.
+ * @return {Array<object>} The messages on that tab.
+ * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
+ */
+export function messagesOnTab(messages, key) {
+	const list = messages || []
+	if (key === 'unread') {
+		return list.filter((m) => m?.read !== true)
+	}
+	if (key === 'files') {
+		return list.filter((m) => attachmentsOf(m).length > 0)
+	}
+	if (typeof key === 'string' && key.startsWith('tab:')) {
+		const value = key.slice(4)
+		return list.filter((m) => m?.tab === value)
+	}
+	return list
+}
+
+/**
+ * The app's form that answers a message in place: the create action its
+ * collection names (`_source.formAction`), looked up in the app's own
+ * contribution, or null.
+ *
+ * @param {object} message An inbox row with its `_source`.
+ * @param {object|null} aggregate The contributions aggregate (`contributions[]`).
+ * @return {{action: object, app: string}|null}
+ * @spec openspec/changes/archive/2026-12-04-a-message-carries-its-answer-form/tasks.md#t4
+ */
+export function formActionOf(message, aggregate) {
+	const id = message?._source?.formAction
+	const app = message?._source?.appId
+	if (typeof id !== 'string' || id === '' || typeof app !== 'string' || app === '') {
+		return null
+	}
+	const list = Array.isArray(aggregate?.contributions) ? aggregate.contributions : []
+	const contribution = list.find((c) => c && c.app === app)
+	const action = (contribution?.actions || []).find(
+		(a) => a && a.id === id && a.type === 'create',
+	)
+	return action ? { action: withOnlyFields(action, message._source.formFields), app } : null
+}
+
+/**
+ * The action with every field outside `formFields` hidden, unless it is
+ * required: the message asks only what it needs (board vaartveld/Berichten
+ * draws the times and the button, not the optional note).
+ *
+ * @param {object} action The create action.
+ * @param {string[]|undefined} only The fields the message draws.
+ * @return {object} The action, unchanged without a list.
+ * @spec openspec/changes/archive/2026-12-04-the-chosen-time-names-the-button/tasks.md#t2
+ */
+function withOnlyFields(action, only) {
+	if (!Array.isArray(only) || only.length === 0) {
+		return action
+	}
+	const required = new Set(Array.isArray(action.requiredFields) ? action.requiredFields : [])
+	const configs = { ...(action.fieldConfigs || {}) }
+	for (const field of action.fields || []) {
+		const config = configs[field] || {}
+		if (!only.includes(field) && !required.has(field) && config.required !== true) {
+			configs[field] = { ...config, visible: false }
+		}
+	}
+	return { ...action, fieldConfigs: configs }
+}
+
+/**
+ * The conversation a message belongs to: its collection plus the id of the
+ * message that opened it (`thread`), or its own id when it opened one or its
+ * collection names no thread field.
+ *
+ * @param {object|null} message An inbox row with its `_source`.
+ * @return {string} The conversation key, '' without an id.
+ * @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-2
+ */
+export function conversationKeyOf(message) {
+	const source = message?._source || {}
+	const thread = typeof message?.thread === 'string' ? message.thread.trim() : ''
+	const id = thread !== '' ? thread : String(rowId(message) || '')
+	if (id === '') {
+		return ''
+	}
+	return `${source.appId || ''}/${source.collection || ''}:${id}`
+}
+
+/**
+ * The receive moment of a message as a number, 0 when it has none.
+ *
+ * @param {object|null} message An inbox row.
+ * @return {number} Milliseconds since the epoch.
+ */
+function receivedMs(message) {
+	const ms = Date.parse(message?.receivedAt || '')
+	return Number.isNaN(ms) ? 0 : ms
+}
+
+/**
+ * Each conversation once, by its newest message, in the order of the list.
+ * A list in which no message names a thread comes back as it is.
+ *
+ * @param {Array<object>} messages The loaded messages.
+ * @return {Array<object>} One message per conversation.
+ * @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-2
+ */
+export function conversationsOf(messages) {
+	const list = Array.isArray(messages) ? messages : []
+	if (!list.some((m) => typeof m?.thread === 'string' && m.thread.trim() !== '')) {
+		return list
+	}
+	const newest = new Map()
+	for (const message of list) {
+		const key = conversationKeyOf(message)
+		const held = newest.get(key)
+		if (key === '' || held === undefined || receivedMs(message) > receivedMs(held)) {
+			newest.set(key === '' ? Symbol('alone') : key, message)
+		}
+	}
+	const kept = new Set(newest.values())
+	return list.filter((m) => kept.has(m))
+}
+
+/**
+ * The other messages of a message's conversation, newest first.
+ *
+ * @param {Array<object>} messages The loaded messages.
+ * @param {object|null} message The opened message.
+ * @return {Array<object>} The earlier (and any later) messages of its conversation.
+ * @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-3
+ */
+export function earlierInConversation(messages, message) {
+	const key = conversationKeyOf(message)
+	const id = String(rowId(message) || '')
+	if (key === '' || !Array.isArray(messages)) {
+		return []
+	}
+	return messages
+		.filter((m) => String(rowId(m) || '') !== id && conversationKeyOf(m) === key)
+		.sort((a, b) => receivedMs(b) - receivedMs(a))
+}
+
+/**
+ * The tabs of the inbox drawn as a list beside the open message (board
+ * kvk/PtMessages): all, new and with an attachment, each with its count.
+ *
+ * @param {Array<object>} messages The loaded messages (each conversation once).
+ * @return {Array<{key: string, kind: string, count: number}>} The tabs.
+ * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
+ */
+export function splitTabs(messages) {
+	const list = messages || []
+	return [
+		{ key: 'all', kind: 'all', count: list.length },
+		{ key: 'unread', kind: 'unread', count: list.filter((m) => m?.read !== true).length },
+		{ key: 'files', kind: 'files', count: messagesOnTab(list, 'files').length },
+	]
+}
+
+/**
+ * The message open beside the list: the one the resident chose while it is
+ * on the tab, else the newest unread one, else the newest.
+ *
+ * @param {Array<object>} shown The messages on the tab, newest first.
+ * @param {string|number|null} chosenId The id the resident chose, or null.
+ * @return {object|null} The message, or null on an empty tab.
+ * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
+ */
+export function openBeside(shown, chosenId) {
+	const list = shown || []
+	if (chosenId !== null && chosenId !== undefined) {
+		const chosen = list.find((m) => rowId(m) === chosenId)
+		if (chosen) {
+			return chosen
+		}
+	}
+	return list.find((m) => m?.read !== true) || list[0] || null
+}
+
+/**
+ * A text with {count} and {unread} filled in.
+ *
+ * @param {string} text The portal's text.
+ * @param {{count: number, unread: number}} values The numbers.
+ * @return {string} The text.
+ * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
+ */
+export function withCounts(text, values) {
+	return String(text || '')
+		.replaceAll('{count}', String(values?.count ?? 0))
+		.replaceAll('{unread}', String(values?.unread ?? 0))
+}
+
+/**
+ * A message text as paragraphs: a blank line starts a new one.
+ *
+ * @param {string} text The text.
+ * @return {Array<string>} The paragraphs, without empty ones.
+ * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
+ */
+export function paragraphsOf(text) {
+	return String(text || '')
+		.split(/\n\s*\n/)
+		.map((p) => p.trim())
+		.filter((p) => p !== '')
+}
+
+/**
+ * A message's own facts as rows of the open message (inbox-message-details):
+ * each `details` entry with a label and a value, in the sender's order; any
+ * other entry is left out.
+ *
+ * @param {object} message The message.
+ * @return {Array<{key: string, label: string, value: string}>} The rows.
+ * @spec openspec/changes/archive/2026-12-06-inbox-message-details/specs/portal-notifications-and-preferences/spec.md#requirement-a-message-may-carry-what-it-is-about-its-own-facts-and-a-note-on-its-files
+ */
+export function detailRowsOf(message) {
+	const details = Array.isArray(message?.details) ? message.details : []
+	return details
+		.filter(
+			(row) =>
+				row
+				&& typeof row.label === 'string'
+				&& row.label !== ''
+				&& typeof row.value === 'string'
+				&& row.value !== '',
+		)
+		.map((row, i) => ({ key: `detail-${i}`, label: row.label, value: row.value }))
 }

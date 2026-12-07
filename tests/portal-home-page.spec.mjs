@@ -49,7 +49,7 @@ const MANIFEST = JSON.parse(read('src/manifest.json'))
 const REGISTRY = read('src/registry.js')
 const WIDGET = read('src/widgets/PortalHomePage.vue')
 const ROUTES = read('appinfo/routes.php')
-const DUTCH = JSON.parse(read('l10n/nl.json')).translations
+const DUTCH = JSON.parse(read('l10n/source/nl.json')).translations
 
 /** The Portal detail page of the admin manifest. */
 const PORTAL_DETAIL = MANIFEST.pages.find((page) => page.id === 'PortalDetail')
@@ -105,7 +105,7 @@ test('a draft at the root is opened, an absent one sends the admin to the pages'
 	assert.ok(ids.has('Pages'))
 })
 
-test('the report is PLACED on the portal page, above the portal fields', () => {
+test('the report is PLACED on the portal page, in the band above the tabs', () => {
 	const widget = PORTAL_DETAIL.config.widgets.find(
 		(entry) => entry.type === 'PortalHomePage',
 	)
@@ -113,24 +113,21 @@ test('the report is PLACED on the portal page, above the portal fields', () => {
 	assert.equal(widget.id, 'portal-home-page')
 	assert.equal(widget.title, 'Home page')
 
-	const placed = PORTAL_DETAIL.config.layout.filter(
-		(entry) => entry.widgetId === widget.id,
-	)
-	assert.equal(
-		placed.length,
-		1,
-		'a declared widget with no layout entry never renders: this is the defect this assertion exists for',
-	)
+	// The PtPortal board draws the report across the page, under the four
+	// traffic figures and above the tabs and the side column: the page's band.
+	const band = PORTAL_DETAIL.config.band.map((entry) => (typeof entry === 'string' ? entry : entry.widgetId))
+	assert.equal(band.at(-1), widget.id, 'the report closes the band, under the figures')
+	assert.equal(PORTAL_DETAIL.config.band.at(-1).span, 12, 'the report takes the full row')
 
-	const fields = PORTAL_DETAIL.config.layout.find(
-		(entry) => entry.widgetId === 'portal-data',
+	const tabsWidget = PORTAL_DETAIL.config.widgets.find((entry) => entry.id === 'portal-tabs')
+	for (const tab of tabsWidget.content.tabs) {
+		assert.ok(!(tab.widgetIds || []).includes(widget.id), 'a tab as well as the band would draw it twice')
+	}
+	assert.equal(
+		PORTAL_DETAIL.config.layout.filter((entry) => entry.widgetId === widget.id).length,
+		0,
+		'a layout cell as well as the band would draw it twice',
 	)
-	assert.ok(
-		placed[0].gridY < fields.gridY,
-		'a configuration error nobody scrolls to is not reported',
-	)
-	assert.equal(placed[0].gridX, 0)
-	assert.equal(placed[0].gridWidth, 12)
 })
 
 test('no two widgets on the portal page claim the same row', () => {

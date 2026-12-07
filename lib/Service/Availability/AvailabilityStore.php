@@ -27,6 +27,11 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Availability;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Portaliq\Kernel\Contracts\AvailabilityStoreInterface;
+use OCA\Portaliq\Service\ObjectServiceLookup;
 use OCA\Portaliq\Service\PortalRegisterContext;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -39,14 +44,12 @@ use Throwable;
  *
  * @spec openspec/specs/portal-availability/spec.md#requirement-each-published-portal-is-checked-every-five-minutes-req-oar-001
  */
-class AvailabilityStore {
+class AvailabilityStore implements AvailabilityStoreInterface {
+	use ObjectServiceLookup;
+
 	private const OBJECT_SERVICE = 'OCA\\OpenRegister\\Service\\ObjectService';
 
 	private const REGISTER = 'portaliq';
-
-	public const DAILY_SCHEMA = 'portalAvailabilityDaily';
-
-	public const OUTAGE_SCHEMA = 'portalAvailabilityOutage';
 
 	/**
 	 * Rows per page, and the most one read returns.
@@ -111,6 +114,90 @@ class AvailabilityStore {
 	}//end outagesBetween()
 
 	/**
+	 * The daily records of several portals between two dates, inclusive: one
+	 * date-window read of the schema (every page of it) instead of one read
+	 * per portal, keyed by portal and then by date. A portal without records
+	 * is present with none; records of portals not asked for are dropped.
+	 *
+	 * @param array<int, string> $portals The portal slugs.
+	 * @param string             $from    The first date, YYYY-MM-DD.
+	 * @param string             $until   The last date, YYYY-MM-DD.
+	 *
+	 * @return array<string, array<string, array<string, mixed>>>
+	 *
+	 * @spec openspec/specs/dashboard-page/spec.md#requirement-the-dashboard-shows-traffic-and-availability-of-all-portals-together-req-dfp-001
+	 */
+	public function dailyBetweenFor(array $portals, string $from, string $until): array {
+		$days = array_fill_keys(keys: $portals, value: []);
+		foreach ($this->everyPage(schema: self::DAILY_SCHEMA, filters: ['date' => ['gte' => $from, 'lte' => $until]]) as $row) {
+			$portal = (string)($row['portal'] ?? '');
+			if (isset($days[$portal]) === true && isset($row['date']) === true) {
+				$days[$portal][(string)$row['date']] = $row;
+			}
+		}
+
+		foreach (array_keys($days) as $portal) {
+			ksort($days[$portal]);
+		}
+
+		return $days;
+	}//end dailyBetweenFor()
+
+	/**
+	 * The outages of several portals that started between two moments: one
+	 * window read of the schema (every page of it) instead of one read per
+	 * portal, keyed by portal, each list oldest first.
+	 *
+	 * @param array<int, string> $portals The portal slugs.
+	 * @param string             $from    ISO 8601 start.
+	 * @param string             $until   ISO 8601 end.
+	 *
+	 * @return array<string, array<int, array<string, mixed>>>
+	 *
+	 * @spec openspec/specs/dashboard-page/spec.md#requirement-the-dashboard-shows-traffic-and-availability-of-all-portals-together-req-dfp-001
+	 */
+	public function outagesBetweenFor(array $portals, string $from, string $until): array {
+		$outages = array_fill_keys(keys: $portals, value: []);
+		foreach ($this->everyPage(schema: self::OUTAGE_SCHEMA, filters: ['startedAt' => ['gte' => $from, 'lte' => $until]]) as $row) {
+			$portal = (string)($row['portal'] ?? '');
+			if (isset($outages[$portal]) === true) {
+				$outages[$portal][] = $row;
+			}
+		}
+
+		$oldestFirst = static fn (array $first, array $second): int => strcmp((string)($first['startedAt'] ?? ''), (string)($second['startedAt'] ?? ''));
+		foreach (array_keys($outages) as $portal) {
+			usort($outages[$portal], $oldestFirst);
+		}
+
+		return $outages;
+	}//end outagesBetweenFor()
+
+	/**
+	 * Every page of a filtered read of a schema, so a window holding more
+	 * than one page of records is read whole.
+	 *
+	 * @param string               $schema  The schema.
+	 * @param array<string, mixed> $filters The filters.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/dashboard-page/spec.md#requirement-the-dashboard-shows-traffic-and-availability-of-all-portals-together-req-dfp-001
+	 */
+	private function everyPage(string $schema, array $filters): array {
+		$rows   = [];
+		$offset = 0;
+		do {
+			$page     = $this->findAll(schema: $schema, filters: $filters, offset: $offset);
+			$rows     = array_merge($rows, $page);
+			$offset  += self::PAGE;
+			$pageSize = count($page);
+		} while ($pageSize === self::PAGE);
+
+		return $rows;
+	}//end everyPage()
+
+	/**
 	 * A portal's open outage, or null. Every page of the portal's outages is
 	 * read, so an open one behind the first page is still found rather than
 	 * opened a second time.
@@ -168,9 +255,10 @@ class AvailabilityStore {
 
 			$objectService->saveObject(
 				object: $row,
-				register: self::REGISTER,
-				schema: $schema,
-				uuid: $uuid,
+				options: new ObjectSaveOptions(
+					target: new ObjectFindTarget(register: self::REGISTER, schema: $schema),
+					uuid: $uuid
+				),
 				_rbac: false,
 				_multitenancy: false
 			);
@@ -222,7 +310,11 @@ class AvailabilityStore {
 
 		try {
 			$this->context->apply(objectService: $objectService, schemaSlug: $schema);
-			$objectService->deleteObject(uuid: $uuid, register: self::REGISTER, schema: $schema, _rbac: false, _multitenancy: false);
+			$objectService->deleteObject(
+				new ObjectDeletion(uuid: $uuid, target: new ObjectFindTarget(register: self::REGISTER, schema: $schema)),
+				_rbac: false,
+				_multitenancy: false
+			);
 
 			return true;
 		} catch (Throwable $e) {
@@ -258,6 +350,22 @@ class AvailabilityStore {
 			return [];
 		}
 
+		$rows = $this->read(objectService: $objectService, schema: $schema, filters: $filters, offset: $offset);
+
+		return $this->arrays(rows: $rows);
+	}//end findAll()
+
+	/**
+	 * One page of a schema as OpenRegister returns it; none when the read failed.
+	 *
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param string               $schema        The schema.
+	 * @param array<string, mixed> $filters       The filters.
+	 * @param int                  $offset        Records to skip, for the next page.
+	 *
+	 * @return mixed
+	 */
+	private function read(object $objectService, string $schema, array $filters, int $offset): mixed {
 		try {
 			if ($this->context->apply(objectService: $objectService, schemaSlug: $schema) === false) {
 				return [];
@@ -270,6 +378,17 @@ class AvailabilityStore {
 			return [];
 		}
 
+		return $rows;
+	}//end read()
+
+	/**
+	 * The rows normalised to arrays.
+	 *
+	 * @param mixed $rows The rows as read.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function arrays(mixed $rows): array {
 		$out = [];
 		foreach ((array)$rows as $row) {
 			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
@@ -282,24 +401,5 @@ class AvailabilityStore {
 		}
 
 		return $out;
-	}//end findAll()
-
-	/**
-	 * OpenRegister's object service, or null when it is not installed.
-	 *
-	 * @return object|null
-	 */
-	private function objectService(): ?object {
-		try {
-			$service = $this->container->get(self::OBJECT_SERVICE);
-		} catch (Throwable) {
-			return null;
-		}
-
-		if (is_object($service) === true) {
-			return $service;
-		}
-
-		return null;
-	}//end objectService()
+	}//end arrays()
 }//end class

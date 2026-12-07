@@ -19,7 +19,7 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { navKeyFor, opensAsRecordPage } from '../src/shared/openRecord.js'
 import { taskRows } from '../src/site/components/mijn/rows.js'
-import { ctaLabel, fillTemplate } from '../src/site/components/mijn/template.js'
+import { ctaLabel, fillTemplate, recordLabel } from '../src/site/components/mijn/template.js'
 import {
 	groupTiles,
 	resolveBlocks,
@@ -148,6 +148,27 @@ test('Vera, Groep 6: the switcher subtitle from a related record', async () => {
 		html,
 		/Sami<\/span><span class="pq-record-switcher__subtitle">/,
 		'nothing found, no subtitle',
+	)
+})
+
+test('a text filled from the record writes numbers in the page language and marks with one decimal', () => {
+	// vaartveld/Detail: "Je gemiddelde is 5,2. Met een 6,0 voor de volgende toets ...".
+	const record = { value: 5.2, markNeeded: 6, weightTotal: 5, weight: 1.25 }
+	assert.deepEqual(
+		fillTemplate('Je gemiddelde is {value}. Met een {markNeeded} sta je voldoende. Gedeeld door {weightTotal}, {weight}.', record, {
+			locale: 'nl',
+			marks: ['value', 'markNeeded'],
+		}),
+		['Je gemiddelde is 5,2.', 'Met een 6,0 sta je voldoende.', 'Gedeeld door 5, 1,25.'],
+	)
+	assert.deepEqual(
+		fillTemplate('Your average is {value}. Need {markNeeded}.', record, { locale: 'en', marks: ['markNeeded'] }),
+		['Your average is 5.2.', 'Need 6.0.'],
+	)
+	assert.deepEqual(
+		fillTemplate('Met een {markNeeded} sta je voldoende.', { markNeeded: null }, { marks: ['markNeeded'] }),
+		[],
+		'a mark without a value leaves its sentence out',
 	)
 })
 
@@ -456,7 +477,7 @@ test('a message about a case opens the case page with that case chosen', () => {
 		'dossiq:lijst',
 		'a page with a list block keeps precedence',
 	)
-	assert.equal(recordRoute([casePage, listPage], link), '/mijn/dossiq/lijst')
+	assert.equal(recordRoute([casePage, listPage], link), '/mijn/dossiq/lijst/2026-0003')
 	assert.equal(navKeyFor([casePage], { ...link, app: 'learniq' }), null)
 })
 
@@ -467,5 +488,21 @@ test('the shell learns the mandates where the session loads', () => {
 		app.indexOf('async loadAccount()'),
 		app.indexOf('forgetAccount()'),
 	)
-	assert.match(load, /learnMandates\(await this\.api\.fetchMyCases\(\)/)
+	// The acting-for state loads beside the read (public-bundle-budget), and
+	// learns the mandates from its answer.
+	assert.match(load, /import\('\.\/components\/e\/actingFor\.js'\),\s*this\.api\.fetchMyCases\(\)/)
+	assert.match(load, /learnMandates\(answer\)/)
+})
+
+test('a cta label names any field of the open record, or falls back when it is empty (wilgenboom/Detail)', () => {
+	const vera = { title: 'Vera', record: { givenName: 'Vera', teacherName: 'Meester Daan' } }
+	assert.equal(recordLabel({ label: 'Bericht aan {teacherName}' }, vera), 'Bericht aan Meester Daan')
+	assert.equal(recordLabel({ label: '{title} ziek of afwezig melden' }, vera), 'Vera ziek of afwezig melden')
+	const noTeacher = { title: 'Sami', record: { givenName: 'Sami' } }
+	assert.equal(
+		recordLabel({ label: 'Bericht aan {teacherName}', labelWhenEmpty: 'Bericht sturen' }, noTeacher),
+		'Bericht sturen',
+	)
+	assert.equal(recordLabel({ label: 'Bericht aan {teacherName}' }, noTeacher), 'Bericht aan', 'without a fallback the field goes')
+	assert.equal(recordLabel({ label: 'Bericht aan {teacherName}' }, { title: '', record: null }), 'Bericht aan')
 })

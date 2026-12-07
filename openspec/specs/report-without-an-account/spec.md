@@ -81,6 +81,12 @@ show only what the contribution declares visible to the reporter.
 - **THEN** the note is not shown
 - @e2e exclude Visibility at the contract seam; covered by PHPUnit
 
+#### Scenario: The reporter sees where the case stands, as the app declares it
+- **GIVEN** an app whose contribution lists the report's case type in `reportCaseTypes` and names a `reportThreadFacts` method
+- **WHEN** the reporter opens the thread
+- **THEN** the thread shows the facts that method answers for the report, a `status` fact as the pill beside the subject (board ReportConversation "In behandeling"), plain text only and ten at most; an app that declares no method shows nothing, and no other app is asked
+- @e2e exclude Facts at the contract seam; covered by PHPUnit `ReportThreadFactsTest` and `ReportControllerTest::testAnOpenedThreadCarriesTheFactsTheAppDeclaresForTheReport`
+
 ### Requirement: Contact details are held apart from the report (REQ-RWA-004)
 
 Where a reporter gives contact details, the portal SHALL store them as a
@@ -145,6 +151,21 @@ portaliq.
 - **THEN** the term and the time left on it are shown
 - e2e: `tests/e2e/a-report-without-an-account-and-a-custodian-who-may-reveal-it.spec.ts`
 
+#### Scenario: A reply the reporter may read meets the acknowledgement term
+- **GIVEN** a report whose acknowledgement term is not met
+- **WHEN** a handler writes the first message the reporter may read
+- **THEN** the report records the moment as `acknowledgedAt`, and the thread shows the acknowledgement term as met
+- **AND** an internal note, or a later reply, leaves that moment as it is
+- @e2e exclude a stored moment read back on the thread; covered by PHPUnit `ReportAcknowledgedOnReplyTest` and `ReportControllerTest::testAVisibleReplyAcknowledgesTheReportAndANoteDoesNot`
+
+#### Scenario: A reply marked as the feedback meets the feedback term
+- **GIVEN** a report whose feedback term is not met
+- **WHEN** a handler writes a message the reporter may read and marks it as the feedback on the report
+- **THEN** the report records the moment as `feedbackAt`, and the thread shows the feedback term as met
+- **AND** a reply not marked as the feedback, or a later one, leaves that moment as it is
+- **AND** a message marked as the feedback that the reporter may not read is refused and nothing is written
+- @e2e exclude a stored moment read back on the thread; covered by PHPUnit `ReportAcknowledgedOnReplyTest::testMarkedFeedbackIsRecordedOnce` and `ReportControllerTest::testAReplyMarkedAsFeedbackRecordsTheFeedbackAndAnUnmarkedOneDoesNot`
+
 #### Scenario: A changed declaration changes what is rendered
 - **GIVEN** a case type whose feedback term is changed
 - **WHEN** the reporter opens the thread
@@ -175,3 +196,27 @@ of the form SHALL be the one the portal runs itself.
 - **WHEN** the stored report is read
 - **THEN** it carries no client address
 - @e2e exclude Stored payload; covered by PHPUnit
+
+### Requirement: A report block offers the case types the apps declare (REQ-RWA-008)
+
+A contribution MAY declare `reportCaseTypes`, a list of `{id, label,
+register?, schema?}`: the case types the app takes a report filed without
+an account on. The anonymous contributions answer SHALL carry the
+well-formed entries (a non-empty id and label, each id once) and SHALL drop
+the rest. When an author places a report block, the page designer SHALL
+offer those case types in a picker, and a choice SHALL set the block's
+`caseType`, `register` and `schema` together. Without a declaring app the
+case type stays a text field. The list is configuration only: a filed
+report is still checked against the case type's own declaration.
+
+#### Scenario: An author picks the report case type
+- **GIVEN** dossiq declares "Melding van een vermoeden van een misstand" in `reportCaseTypes`
+- **WHEN** an author places a report block in the page designer
+- **THEN** the case type field is a picker offering it, and choosing it sets the block's case type, register and schema
+- @e2e exclude a designer field fed by a contribution; covered by node `tests/report-case-types.spec.mjs` and PHPUnit `ReportCaseTypesNormaliserTest`
+
+#### Scenario: A malformed entry is not offered
+- **GIVEN** a contribution whose `reportCaseTypes` holds an entry without an id
+- **WHEN** the anonymous contributions answer is built
+- **THEN** that entry is left out, and a list with nothing well-formed leaves out the key
+- @e2e exclude a normaliser; covered by PHPUnit `ReportCaseTypesNormaliserTest`

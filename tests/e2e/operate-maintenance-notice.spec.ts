@@ -53,6 +53,33 @@ async function writeNotice(
 	return id
 }
 
+/**
+ * Wait until the site record lists a notice. PortalNoticeReader caches a
+ * portal's published notices for a minute, so a notice written while an
+ * earlier read is cached shows once that minute is over.
+ *
+ * @param request The request context.
+ * @param message The notice text to wait for.
+ */
+async function noticeListed(
+	request: APIRequestContext,
+	message: string,
+): Promise<void> {
+	await expect
+		.poll(
+			async () => {
+				const site = await request.get(
+					`${APP}/api/content/site?portal=${ENABLED}`,
+				)
+				return ((await site.json()).notices ?? []).map(
+					(n: { message: string }) => n.message,
+				)
+			},
+			{ timeout: 75_000, intervals: [2_000, 5_000] },
+		)
+		.toContain(message)
+}
+
 test.afterAll(async ({ request }) => {
 	for (const id of created) {
 		await request.delete(`${OR_OBJECTS}/portalNotice/${id}`, {
@@ -72,6 +99,10 @@ test('visitors read the maintenance notice, and an expired one is gone', async (
 		endsAt: new Date(Date.now() - 3600 * 1000).toISOString(),
 	})
 
+	await noticeListed(
+		request,
+		'Saturday from 22:00 to 02:00 you cannot submit requests.',
+	)
 	const site = await request.get(`${APP}/api/content/site?portal=${ENABLED}`)
 	const messages = ((await site.json()).notices ?? []).map(
 		(n: { message: string }) => n.message,
@@ -98,6 +129,7 @@ test('a closed notice stays closed while browsing, and a second one still shows'
 		message: 'The phone line is closed on Monday.',
 		level: 'info',
 	})
+	await noticeListed(request, 'The phone line is closed on Monday.')
 
 	await page.goto(`${APP}/site?portal=${ENABLED}`)
 	const first = page

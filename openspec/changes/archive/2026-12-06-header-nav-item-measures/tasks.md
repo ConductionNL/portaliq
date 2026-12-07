@@ -1,0 +1,7 @@
+# Tasks
+- [x] site-theme.css reads `--nldesign-website-nav-gap`, `--nldesign-website-nav-item-height` and `--nldesign-website-nav-item-display` on the header menu
+- [x] site-theme.css reads `--nldesign-website-nav-current-bar-size` in the current bar's formula and `--nldesign-website-nav-current-shadow` on the item on screen
+- [x] thematiq kvk set: the values (separate PR)
+  - Done: thematiq development a9b9874 css/tokens/kvk.css carries `--nldesign-website-nav-gap: 4px`, `--nldesign-website-nav-item-height: 52px`, `--nldesign-website-nav-item-display: flex`, `--nldesign-website-nav-current-bar-size: 0px` and `--nldesign-website-nav-current-shadow: inset 0 -4px 0 #aa418c` (no in-line bar, so `--nldesign-website-nav-current-in-line` stays unset); checked 6 Dec 2026 (live-3).
+- [x] compdiff kvk Pt boards: tab strip without the gap, line height, padding and indicator flags
+  - Measured 6 Dec 2026 (live-3): NC 34 + PostgreSQL 16, php -S, OpenRegister main, portaliq development d6a557f9 (+ this PR), buildiq development, thematiq development a9b9874 with the kvk set applied (`thematiq:theme:set kvk --sync-core`, set confirmed, KVK logo), `portaliq:example-site:install mijn-kvk`, compdiff (design-system bbb00bc) with the rows of workspace-demo .github/compdiff/kvk.tsv (--ds kvk --chrome --login none). kvk-PtStart tab strip 0 flags: gap 4 / 4, items 52 / 52 high, 16px Roboto on 19.2 / 19.2, padding 0 14 0 14 as the board, active 700 in rgb(0,82,110), indicator 0 / 0; kvk-PtSignIn the same.

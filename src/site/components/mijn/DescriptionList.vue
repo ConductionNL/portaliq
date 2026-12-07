@@ -11,6 +11,7 @@
 <template>
 	<dl
 		class="utrecht-data-list pq-description-list"
+		:class="{ 'pq-description-list--pairs': pairs }"
 		data-testid="mijn-description-list">
 		<div
 			v-for="item in items"
@@ -20,7 +21,14 @@
 			<dt class="utrecht-data-list__item-key pq-description-list__key">
 				{{ item.label }}
 			</dt>
-			<dd class="utrecht-data-list__item-value pq-description-list__value">
+			<dd
+				v-if="item.slot"
+				class="utrecht-data-list__item-value pq-description-list__value">
+				<slot :name="`value-${item.key}`" :item="item" />
+			</dd>
+			<dd
+				v-else
+				class="utrecht-data-list__item-value pq-description-list__value">
 				{{ item.value }}
 			</dd>
 		</div>
@@ -29,7 +37,7 @@
 
 <script>
 /**
- * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
  */
 export default {
 	name: 'DescriptionList',
@@ -39,6 +47,8 @@ export default {
 		items: { type: Array, required: true },
 		/** A test id for each fact, or ''. */
 		itemTestid: { type: String, default: '' },
+		/** Whether the facts draw as label-over-value pairs in two columns, without row rules (detail-facts-as-pairs). */
+		pairs: { type: Boolean, default: false },
 	},
 }
 </script>
@@ -58,7 +68,40 @@ export default {
 	border-block-end: 1px solid var(--utrecht-color-grey-90, #e6e6e6);
 }
 
+/* Pairs: the label small over its value, two to a row, a light rule under
+   each fact (detail-facts-as-pairs, board kvk/PtStatus: 16 under the
+   heading, rows 12 apart, 10 above each rule of #efefef, label 13 over a
+   15 value of weight 500 with 3 between). */
+.pq-description-list--pairs {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--nldesign-website-record-pairs-row-gap, 12px) var(--nldesign-website-record-pairs-column-gap, 24px);
+	margin-block-start: var(--nldesign-website-record-pairs-heading-gap, 16px);
+}
+
+.pq-description-list--pairs .pq-description-list__item {
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--nldesign-website-record-pairs-item-gap, 3px);
+	padding-block: 0 var(--nldesign-website-record-pairs-rule-padding, 10px);
+	border-block-end: 1px solid var(--nldesign-website-record-pairs-rule-color, color-mix(in srgb, CanvasText 6%, Canvas));
+}
+
+.pq-description-list--pairs .pq-description-list__key {
+	font-size: var(--nldesign-website-record-pairs-key-font-size, 0.8125rem);
+	font-weight: var(--nldesign-website-record-pairs-key-font-weight, normal);
+	color: var(--nldesign-website-record-pairs-key-color, var(--color-text-maxcontrast, #757575));
+}
+
+.pq-description-list--pairs .pq-description-list__value {
+	font-size: var(--nldesign-website-record-pairs-value-font-size, 0.9375rem);
+	font-weight: var(--nldesign-website-record-pairs-value-font-weight, 500);
+	white-space: pre-line;
+}
+
 @media (width < 36em) {
+	.pq-description-list--pairs {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
 	.pq-description-list__item {
 		grid-template-columns: minmax(0, 1fr);
 		gap: 0.125rem;

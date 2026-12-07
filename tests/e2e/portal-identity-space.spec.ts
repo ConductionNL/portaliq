@@ -41,6 +41,13 @@ const OR_OBJECTS_BASE = '/apps/openregister/api/objects'
 const ADMIN = Buffer.from('admin:admin').toString('base64')
 
 /**
+ * What this spec wrote, as `<schema>/<id>`, removed again after each test:
+ * a client page left behind shadows the next spec's own page in the resident
+ * menu (the lowest-id active client page wins), so it must not outlive its test.
+ */
+const created: string[] = []
+
+/**
  * Create one object through OpenRegister's own object API as the dev admin,
  * standing in for the case app having written the row server-side.
  */
@@ -60,6 +67,7 @@ async function seed(
 	const body = await res.json()
 	const id = (body.id ?? body['@self']?.id) as string
 	expect(id).toBeTruthy()
+	created.push(`${schema}/${id}`)
 	return id
 }
 
@@ -124,6 +132,18 @@ async function provisionAtTheDesk(
 }
 
 test.describe('portal-identity-space', () => {
+	test.afterEach(async ({ request }) => {
+		const admin = Buffer.from('admin:admin').toString('base64')
+		for (const ref of created.splice(0).reverse()) {
+			await request.delete(`${OR_OBJECTS_BASE}/portaliq/${ref}`, {
+				headers: {
+					Authorization: `Basic ${admin}`,
+					'OCS-APIRequest': 'true',
+				},
+			})
+		}
+	})
+
 	test('a clerk provisions a citizen at the desk, and the account waits pending', async ({
 		request,
 	}) => {

@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/a-report-without-an-account-and-a-custodian-who-may-reveal-it/specs/report-without-an-account/spec.md
+ * @spec openspec/specs/report-without-an-account/spec.md
  */
 
 declare(strict_types=1);
@@ -34,16 +34,17 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service\Reports;
 
 use DateTimeImmutable;
-use OCA\Portaliq\Service\PortalObjectReader;
+use OCA\Portaliq\Kernel\Contracts\ReportThreadServiceInterface;
 use OCA\Portaliq\Service\PortalObjectWriter;
+use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
 use OCP\Security\Bruteforce\IThrottler;
 
 /**
  * Opens a report's thread on a code, and carries messages both ways.
  *
- * @spec openspec/changes/a-report-without-an-account-and-a-custodian-who-may-reveal-it/specs/report-without-an-account/spec.md
+ * @spec openspec/specs/report-without-an-account/spec.md
  */
-class ReportThreadService {
+class ReportThreadService implements ReportThreadServiceInterface {
 	/**
 	 * The throttler action a failed code attempt is registered under.
 	 */
@@ -67,12 +68,12 @@ class ReportThreadService {
 	/**
 	 * Constructor.
 	 *
-	 * @param PortalObjectReader $reader Reads the report and its messages.
+	 * @param ScopedCollectionReaderInterface $reader Reads the report and its messages.
 	 * @param PortalObjectWriter $writer Writes a message on the thread.
 	 * @param IThrottler $throttler Nextcloud's own brute-force throttler.
 	 */
 	public function __construct(
-		private readonly PortalObjectReader $reader,
+		private readonly ScopedCollectionReaderInterface $reader,
 		private readonly PortalObjectWriter $writer,
 		private readonly IThrottler $throttler,
 	) {
@@ -87,7 +88,7 @@ class ReportThreadService {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/a-report-without-an-account-and-a-custodian-who-may-reveal-it/specs/report-without-an-account/spec.md
+	 * @spec openspec/specs/report-without-an-account/spec.md
 	 */
 	public function openByCode(string $code, string $address = ''): ?array {
 		if ($code === '') {
@@ -95,20 +96,9 @@ class ReportThreadService {
 			return null;
 		}
 
-		$hash = hash('sha256', $code);
-		$rows = $this->reader->readCollection(
-			register: self::REGISTER,
-			schema: self::SCHEMA,
-			scopeField: 'codeHash',
-			subjectRef: $hash,
-			organisation: '',
-			limit: 5
-		);
-
-		foreach ($rows as $row) {
-			if (is_array($row) === true && hash_equals((string)($row['codeHash'] ?? ''), $hash) === true) {
-				return $row;
-			}
+		$row = $this->rowWithCode(hash: hash('sha256', $code));
+		if ($row !== null) {
+			return $row;
 		}
 
 		// Every failed attempt costs, and a lost code is not recoverable: there
@@ -119,6 +109,41 @@ class ReportThreadService {
 	}//end openByCode()
 
 	/**
+	 * The report whose stored code hash equals this one, compared in constant time.
+	 *
+	 * @param string $hash The code's hash.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function rowWithCode(string $hash): array|null {
+		foreach ($this->codeRows(hash: $hash) as $row) {
+			if (is_array($row) === true && hash_equals((string)($row['codeHash'] ?? ''), $hash) === true) {
+				return $row;
+			}
+		}
+
+		return null;
+	}//end rowWithCode()
+
+	/**
+	 * The reports scoped to the code's hash.
+	 *
+	 * @param string $hash The code's hash.
+	 *
+	 * @return array<int|string, mixed>
+	 */
+	private function codeRows(string $hash): array {
+		return $this->reader->readCollection(
+			register: self::REGISTER,
+			schema: self::SCHEMA,
+			scopeField: 'codeHash',
+			subjectRef: $hash,
+			organisation: '',
+			limit: 5
+		);
+	}//end codeRows()
+
+	/**
 	 * The thread as the reporter may read it.
 	 *
 	 * @param string $reportId The report.
@@ -126,7 +151,7 @@ class ReportThreadService {
 	 * @return array<int, array<string, mixed>> Only the messages declared
 	 *         visible to the reporter, oldest first.
 	 *
-	 * @spec openspec/changes/a-report-without-an-account-and-a-custodian-who-may-reveal-it/specs/report-without-an-account/spec.md
+	 * @spec openspec/specs/report-without-an-account/spec.md
 	 */
 	public function messagesForReporter(string $reportId): array {
 		$out = [];
@@ -154,7 +179,7 @@ class ReportThreadService {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/a-report-without-an-account-and-a-custodian-who-may-reveal-it/specs/report-without-an-account/spec.md
+	 * @spec openspec/specs/report-without-an-account/spec.md
 	 */
 	public function allMessages(string $reportId): array {
 		if ($reportId === '') {
@@ -202,7 +227,7 @@ class ReportThreadService {
 	 *
 	 * @return bool True when the message landed.
 	 *
-	 * @spec openspec/changes/a-report-without-an-account-and-a-custodian-who-may-reveal-it/specs/report-without-an-account/spec.md
+	 * @spec openspec/specs/report-without-an-account/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) -- stored field, not a mode
 	 * switch: it becomes the message's own visibility, and the one branch on it
@@ -238,6 +263,78 @@ class ReportThreadService {
 			]
 		) !== null;
 	}//end write()
+
+	/**
+	 * Record that the organisation acknowledged the report, once: its first
+	 * message the reporter may read meets the acknowledgement term (REQ-RWA-006).
+	 *
+	 * A report already acknowledged keeps its moment; the check is made again
+	 * on the row the write verified, so two handlers answering at once
+	 * record the first.
+	 *
+	 * @param array<string, mixed> $report The report as read for the handler.
+	 *
+	 * @return bool True when the report is acknowledged afterwards.
+	 *
+	 * @spec openspec/specs/report-without-an-account/spec.md#requirement-the-reporter-sees-where-the-statutory-terms-stand-req-rwa-006
+	 */
+	public function acknowledge(array $report): bool {
+		return $this->stampOnce(report: $report, field: 'acknowledgedAt');
+	}//end acknowledge()
+
+	/**
+	 * Record that the organisation gave the reporter its feedback, once: a
+	 * visible reply the handler marked as the feedback meets the feedback
+	 * term (REQ-RWA-006, Wbk art. 2a).
+	 *
+	 * @param array<string, mixed> $report The report as read for the handler.
+	 *
+	 * @return bool True when the report's feedback is recorded afterwards.
+	 *
+	 * @spec openspec/specs/report-without-an-account/spec.md#requirement-the-reporter-sees-where-the-statutory-terms-stand-req-rwa-006
+	 */
+	public function recordFeedback(array $report): bool {
+		return $this->stampOnce(report: $report, field: 'feedbackAt');
+	}//end recordFeedback()
+
+	/**
+	 * Write the current moment into one of the report's term fields, unless it
+	 * already holds one; decided again on the row the write verified.
+	 *
+	 * @param array<string, mixed> $report The report as read for the handler.
+	 * @param string               $field  `acknowledgedAt` or `feedbackAt`.
+	 *
+	 * @return bool True when the field holds a moment afterwards.
+	 */
+	private function stampOnce(array $report, string $field): bool {
+		if (trim((string)($report[$field] ?? '')) !== '') {
+			return true;
+		}
+
+		$id     = (string)($report['id'] ?? ($report['@self']['id'] ?? ''));
+		$portal = (string)($report['portal'] ?? '');
+		if ($id === '' || $portal === '') {
+			return false;
+		}
+
+		$moment = (new DateTimeImmutable())->format(DATE_ATOM);
+
+		return $this->writer->updateObject(
+			register: self::REGISTER,
+			schema: self::SCHEMA,
+			scopeField: 'portal',
+			subjectRef: $portal,
+			organisation: '',
+			id: $id,
+			data: static function (array $row) use ($field, $moment): array {
+				if (trim((string)($row[$field] ?? '')) !== '') {
+					return [];
+				}
+
+				return [$field => $moment];
+			}
+		) !== null;
+	}//end stampOnce()
 
 	/**
 	 * Register a failed attempt, and let the throttler delay the caller.

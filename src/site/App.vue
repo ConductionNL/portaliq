@@ -65,10 +65,12 @@
 				:variant="headerVariant"
 				:menus="headerMenus"
 				:showNavigation="!menuOnPage"
-				:currentRoute="route"
+				:currentRoute="menuRoute"
 				:breadcrumbs="breadcrumbs"
 				:session="session"
 				:sessionLabel="sessionLabel"
+				:pillLabel="accountPillLabel"
+				:signedInLabel="t('Logged in')"
 				:accountLink="ownAreaLink"
 				:signInRoutes="signInRoutes"
 				:registerRoute="registerRoute"
@@ -82,18 +84,24 @@
 				:searchLabel="t('Search')"
 				:accountLabel="site.accountLabel || ''"
 				:accountHref="hrefForRoute('/mijn')"
+				:hrefFor="hrefForRoute"
 				:menuLabel="t('Menu')"
+				:languages="languages"
+				:languageLabel="t('Language')"
 				@navigate="go"
 				@search="goSearch"
 				@signout="signOut">
-				<template #account>
-					<ActingForSwitcher :t="t" />
-					<!-- The eHerkenning branch in effect, or the choice of one (REQ-SRP-011). -->
-					<BranchSwitcher
-						v-if="session"
+				<!-- For whom the resident acts, beside the name when the portal
+				     puts the chooser there (residentMenu.actingForInHeader,
+				     board rijkshuisstijl/PtOverview: 'Kies boven in het menu
+				     voor wie u kijkt'). -->
+				<template v-if="actingForInHeader" #account>
+					<ActingForBar
+						compact
 						:t="t"
-						:api="api"
-						:session="session" />
+						:locale="locale"
+						:name="residentName"
+						selectId="pq-acting-for-header" />
 				</template>
 			</BrandHeader>
 			<WidgetGrid
@@ -101,7 +109,8 @@
 				:widgets="[block]"
 				v-bind="gridContext"
 				@navigate="go"
-				@search="goSearch" />
+				@search="goSearch"
+				@subject="onSubject" />
 		</template>
 
 		<!-- The warning before an inactivity sign-out (signin-session-idle-warning-and-sso T06). -->
@@ -157,7 +166,13 @@
 			The install offer (REQ-SRP-046). Renders nothing until the browser
 			offers installation, so no empty box stands here otherwise.
 		-->
-		<InstallBanner class="container" :t="t" />
+		<!-- Loads only once the browser offers an install (public-bundle-budget):
+		     the shell keeps that first offer and hands it over. -->
+		<InstallBanner
+			v-if="installOffer"
+			class="container"
+			:t="t"
+			:offered="installOffer" />
 
 		<!-- Maintenance and warning notices running now (operate-maintenance-notice). -->
 		<SiteNotices
@@ -209,7 +224,8 @@
 					:widgets="regions.hero"
 					v-bind="gridContext"
 					@navigate="go"
-					@search="goSearch" />
+					@search="goSearch"
+					@subject="onSubject" />
 
 				<!--
 					THE SIDE MENU (site-navigation-block). When the side region
@@ -230,7 +246,8 @@
 							:widgets="regions.aside"
 							v-bind="gridContext"
 							@navigate="go"
-							@search="goSearch" />
+							@search="goSearch"
+							@subject="onSubject" />
 					</aside>
 					<div class="pq-site__content">
 						<!-- A signed link opens its one act before any page (REQ-GST-002). -->
@@ -295,6 +312,59 @@
 							:t="t"
 							@loaded="onSharedDossierLoaded" />
 
+						<!-- A survey invitation link is answered without an account
+				     (openregister survey-object, decision D5). -->
+						<SurveyAnswerPage
+							v-else-if="surveyRoute"
+							:anchor="surveyAnchor"
+							:instanceRoot="instanceRoot"
+							:t="t"
+							@loaded="onSurveyLoaded" />
+
+						<!-- The co-signer's page of a form that needs a second signature
+				     (resident-identity-in-forms REQ-RIF-003). -->
+						<CosignPage
+							v-else-if="cosignRoute"
+							:token="cosignToken"
+							:authBase="guestAuthBase"
+							:portal="site.slug || portalSlug"
+							:t="t" />
+
+						<!-- One public document's own page, read through the public read
+				     of its publication (publication-detail-page-complete REQ-PDC-002).
+				     Nothing found renders the not-found page below. -->
+						<DocumentPage
+							v-else-if="
+								documentRoute && !(error && error.status === 404)
+							"
+							:publicationId="documentRoute.publicationId"
+							:documentId="documentRoute.documentId"
+							:hrefForRoute="hrefForRoute"
+							:t="t"
+							@navigate="go"
+							@notfound="onDocumentMissing"
+							@subject="onDocumentSubject" />
+
+						<!-- Every portal's accessibility statement, generated from its
+				     latest measurement (site-accessibility-statement). -->
+						<AccessibilityStatementPage
+							v-else-if="statementRoute"
+							:portalSlug="site.slug || portalSlug"
+							:portalName="site.title || ''"
+							:locale="chosenLocale"
+							:t="t" />
+
+						<!-- A page a contributing app publishes on this portal
+				     (portal-theme-blocks-and-contributed-pages REQ-PTB-011).
+				     An unknown one renders the not-found page below. -->
+						<ContributionPage
+							v-else-if="contributionPage"
+							:page="contributionPage.page"
+							:contribution="contributionPage.contribution"
+							:session="session"
+							:apiBase="guestAuthBase"
+							:t="t" />
+
 						<p
 							v-else-if="loading"
 							class="container"
@@ -306,31 +376,40 @@
 						<!-- A failed load says so. Rendering an empty page instead would
 			     make a broken deployment look exactly like an empty site — the
 			     one confusion this surface can least afford. -->
+						<!-- The portal's own search when it authored no search page
+				     (portal-public-search task 5): the header's search box
+				     never lands on "not found". -->
+						<div
+							v-else-if="generatedSearch"
+							class="container"
+							data-testid="site-generated-search">
+							<h1 class="utrecht-heading-1">
+								{{ t('Search') }}
+							</h1>
+							<FederatedSearchBlock
+								v-bind="generatedSearchProps"
+								@navigate="go" />
+						</div>
+
+						<NotFoundPage
+							v-else-if="error && error.status === 404"
+							:path="route"
+							:site="site"
+							:portalSlug="portalSlug"
+							:locale="chosenLocale"
+							:hasWaysIn="signInRoutes.length > 0"
+							:searchEnabled="headerSearch.enabled"
+							:hrefForRoute="hrefForRoute"
+							:t="t"
+							@navigate="go"
+							@search="goSearch" />
 						<div
 							v-else-if="error"
 							class="container"
 							role="alert"
-							data-testid="site-error"
-							:data-portaliq-status="
-								error.status === 404 ? '404' : null
-							"
-							:data-portaliq-path="
-								error.status === 404 ? route : null
-							">
-							<h2>
-								{{
-									error.status === 404
-										? t('Page not found')
-										: t('Something went wrong')
-								}}
-							</h2>
-							<p>
-								{{
-									error.status === 404
-										? t('This page does not exist (any more).')
-										: t('The content could not be loaded.')
-								}}
-							</p>
+							data-testid="site-error">
+							<h2>{{ t('Something went wrong') }}</h2>
+							<p>{{ t('The content could not be loaded.') }}</p>
 						</div>
 
 						<!--
@@ -360,9 +439,14 @@
 							</p>
 							<div ref="editorHost" />
 						</div>
+						<!-- The space after the page's last block is the theme's
+						     (`--nldesign-site-page-end-space`, none by default):
+						     board rijkshuisstijl/PtStart leaves 56px above the footer. -->
 						<article
 							v-else-if="page"
+							class="pq-site__page"
 							:class="bodyIsGrid ? null : 'utrecht-article'"
+							:lang="contentLocale"
 							data-testid="site-page">
 							<!--
 						THE RENDERER'S OWN TITLE HEADING IS A FALLBACK, not a
@@ -386,6 +470,12 @@
 								</h1>
 							</div>
 
+							<!-- The page's help text, closed under its heading
+							     (help-texts-and-form-help). -->
+							<div v-if="page.helpText" class="container">
+								<PageHelp :text="page.helpText" />
+							</div>
+
 							<!-- The page's hero image, from the portal's media library or
 					     an address (site-page-seo-history-and-media T08). The
 					     content API resolves media:<id> and carries the item's
@@ -404,8 +494,10 @@
 								v-if="page.body && page.body.type === 'grid'"
 								:widgets="regions.main"
 								v-bind="gridContext"
+								:rowBands="pageRowBands"
 								@navigate="go"
-								@search="goSearch" />
+								@search="goSearch"
+								@subject="onSubject" />
 
 							<div v-else class="container">
 								<MarkdownBlock
@@ -413,6 +505,9 @@
 									:source="
 										(page.body && page.body.markdown) || ''
 									" />
+								<PageArticleBlock
+									v-if="page.body && page.body.article"
+									:article="page.body.article" />
 							</div>
 						</article>
 					</div>
@@ -432,7 +527,8 @@
 						:widgets="regions.aside"
 						v-bind="gridContext"
 						@navigate="go"
-						@search="goSearch" />
+						@search="goSearch"
+						@subject="onSubject" />
 				</aside>
 
 				<!--
@@ -476,14 +572,17 @@
 				:tagline="site.tagline || ''"
 				:menus="footerMenus"
 				:legalLinks="legalLinks"
-				:footer="site.footer || {}"
+				:footer="footerInLocale"
+				:kindLine="site.organisationKindLine || ''"
+				:addressOf="hrefForRoute"
 				@navigate="go" />
 			<WidgetGrid
 				v-else
 				:widgets="[block]"
 				v-bind="gridContext"
 				@navigate="go"
-				@search="goSearch" />
+				@search="goSearch"
+				@subject="onSubject" />
 		</template>
 
 		<!--
@@ -500,24 +599,17 @@
 </template>
 
 <script>
-import { defineAsyncComponent } from 'vue'
-import AccountArea from './components/AccountArea.vue'
+import { defineAsyncComponent, markRaw } from 'vue'
 import BrandHeader from './components/BrandHeader.vue'
 import FooterColumns from './components/FooterColumns.vue'
-import IdleWarningDialog from './components/IdleWarningDialog.vue'
 import MarkdownBlock from './components/MarkdownBlock.vue'
 import WidgetGrid from './components/WidgetGrid.vue'
-import {
-	codeOutcome,
-	forgetClaimSecret,
-	keepClaimSecret,
-	redeemKeptClaim,
-} from '../shared/claimInvitation.js'
-import { createTranslator } from '../shared/i18n/index.js'
+import { hasDownloadToken, keepDownloadToken } from '../shared/downloadLink.js'
+import { createTranslator, loadBundle, needsBundle } from '../shared/i18n/index.js'
 import { logoutTarget, silentSignInUrl } from '../shared/idleSession.js'
+import { ACTING_FOR_KEY } from '../shared/myCases.js'
 import { noticesFor } from '../shared/notices.js'
 import { consumeOpenTarget, OPEN_STORAGE_KEY } from '../shared/openRecord.js'
-import { createPortalApi } from '../shared/portalApi.js'
 import {
 	ACCOUNT_ROUTE,
 	buildNav,
@@ -526,15 +618,27 @@ import {
 	routeForNav,
 	shellSections,
 } from '../shared/portalNav.js'
-import { forgetActingFor, learnMandates } from './components/e/actingFor.js'
-import { ActingForSwitcher, ContactPrompt } from './components/e/index.js'
+import { ContactPrompt } from './components/e/index.js'
 import { InstallBanner } from './components/f/index.js'
-import { accountCrumbs, accountRedirect, loggedInAs } from './lib/accountArea.js'
+import {
+	authoredStatement,
+	isStatementRoute,
+	showsGeneratedStatement,
+	withStatementLink,
+} from './lib/accessibilityStatement.js'
+import {
+	accountCrumbs,
+	accountRedirect,
+	loggedInAs,
+	pillLabel,
+} from './lib/accountArea.js'
+import { setAssistantAvailable } from './lib/assistantAvailable.js'
 import {
 	adoptSessionToken,
 	authBaseFrom,
 	clearSessionToken,
 	fetchSession,
+	formSignInWay,
 	refreshSession,
 	signInRoutes,
 	storeSessionToken,
@@ -548,40 +652,72 @@ import {
 	fetchGlossary,
 	fetchMenus,
 	fetchPage,
+	fetchPages,
 	fetchSite,
 	resolveApiBase,
 } from './lib/contentApi.js'
-import { editorBaseFrom, fetchEditingContext } from './lib/editorApi.js'
-import { createIdleTracker } from './lib/idleTracker.js'
-import { instanceRootFrom } from './lib/instanceRoot.js'
-import { loadSiteEditor } from './lib/loadSiteEditor.js'
-import { pageRegionsOf, resolveRegions } from './lib/regions.js'
 import {
-	loadPerRecordRows,
-	ownAreaLink as ownAreaLinkFor,
-	residentMenuGroups,
-	showsResidentMenu,
-	withAreaName,
-} from './lib/residentMenu.js'
+	parseContributionRoute,
+	resolveContributionPage,
+} from './lib/contributionApi.js'
+import { isCosignRoute } from './lib/cosignRoute.js'
+import {
+	crumbLabel,
+	pageTitlesByRoute,
+	signInCrumbs,
+	unnamedParentRoutes,
+} from './lib/crumbWords.js'
+import { documentRouteOf } from './lib/documentRoute.js'
+import { editorBaseFrom, fetchEditingContext } from './lib/editorApi.js'
+import { asideOf, rowBandsOf } from './lib/gridPlacement.js'
+import { createIdleTracker, idlePreviewWanted } from './lib/idleTracker.js'
+import { instanceRootFrom } from './lib/instanceRoot.js'
+import { languageEntries, requestedLocale } from './lib/languageNav.js'
+import { loadSiteEditor } from './lib/loadSiteEditor.js'
+import { blocksOwnHeading } from './lib/pageHeading.js'
+import { loadPortalApi, portalApiLib } from './lib/portalApiLoader.js'
+import { withPortalTexts } from './lib/portalTexts.js'
+import { pageRegionsOf, resolveRegions } from './lib/regions.js'
+// The resident menu itself (lib/residentMenu.js) loads with the account
+// reads, once a resident is signed in: a public page never shows it
+// (public-bundle-budget). Only the area's name and link stay in the entry.
+import { ownAreaLink as ownAreaLinkFor, withAreaName } from './lib/residentArea.js'
 import { isSharedDossierRoute, sharedDossierToken } from './lib/sharedDossier.js'
 import {
+	footerIn,
 	footerMenusOf,
 	headerMenusOf,
 	headerSearchOf,
 	headerVariantOf,
 	legalLinksOf,
 	menuLabelFor,
+	menusWithAddresses,
 	registerRouteOf,
 } from './lib/shellData.js'
+import { authenticationIn } from './lib/signInText.js'
+import {
+	addressAfterMove,
+	addressOfRoute,
+	routeOfLocation,
+	splitRoute,
+} from './lib/siteAddress.js'
 import {
 	hasNavigationBlock,
 	navigationGroups,
 	sideMenuOf,
 } from './lib/siteNavigation.js'
-import { hasWayInLink, waysInFrom, waysInTranslator } from './lib/waysIn.js'
+import {
+	contentSearchEndpoint,
+	generatedSearchProps,
+	showsGeneratedSearch,
+} from './lib/siteSearch.js'
+import { menuRouteOf, subjectCrumbs, subjectOf } from './lib/subjectTrail.js'
+import { isSurveyRoute, surveyAnchor } from './lib/surveyRoute.js'
+import { hasWayInLink, waysInFrom } from './lib/waysInBoot.js'
+import { loadWaysInTranslator, waysInTranslatorLib } from './lib/waysInTranslatorLoader.js'
 import { openRecordEntry } from './pages/collections/index.js'
 import { confirmEmailFromLink, contactPromptWanted } from './pages/e/index.js'
-import { TASK_STORAGE_KEY } from './pages/inbox/inbox.js'
+import { TASK_STORAGE_KEY } from './pages/inbox/taskStorage.js'
 
 /**
  * LOADED ON DEMAND, and the budget is why — the same reason the detail and
@@ -596,14 +732,54 @@ import { TASK_STORAGE_KEY } from './pages/inbox/inbox.js'
  * It is imported only once the probe has said this session may edit, so a
  * reader never downloads it at all.
  */
+/**
+ * Where claimInvitation.js keeps an invitation's secret (its CLAIM_STORAGE_KEY).
+ * The shell reads it to load that module only when a claim was kept.
+ */
+const CLAIM_STORAGE_KEY = 'portaliq.claimInvitation'
+
+// The signed-in area, the sign-in screen and the resident menu render only on
+// the `/mijn` routes or where a page needs a sign-in, never on the public
+// first paint, so they load on demand (site-content S18).
+// The area reads through the portal API, which loads on demand as well: the
+// component renders only once both have arrived, so it never sees a null `api`.
+const AccountArea = defineAsyncComponent(() =>
+	Promise.all([
+		import(/* webpackChunkName: "account" */ './components/AccountArea.vue'),
+		loadPortalApi(),
+		loadWaysInTranslator(),
+	]).then(([component]) => component),
+)
+
+// The acting-for chooser in the header, only for a portal that puts it there
+// and a signed-in resident (residentMenu.actingForInHeader).
+const ActingForBar = defineAsyncComponent(
+	() => import(/* webpackChunkName: "account" */ './components/mijn/ActingForBar.vue'),
+)
+
+// A page names an article only on campaign pages; its block loads then.
+const PageArticleBlock = defineAsyncComponent(
+	() =>
+		import(
+			/* webpackChunkName: "page-article" */ './components/PageArticleBlock.vue'
+		),
+)
+
+const NotFoundPage = defineAsyncComponent(
+	() => import('./components/NotFoundPage.vue'),
+)
+// A contributed page (`/diensten/{app}/{page}`) loads on demand: few visits
+// open one, and the site entry has a size budget (REQ-PTB-011).
+const ContributionPage = defineAsyncComponent(
+	() => import('./components/ContributionPage.vue'),
+)
 const SiteEditButton = defineAsyncComponent(
 	() => import('./components/SiteEditButton.vue'),
 )
-
-// The branch line in the header, loaded only for a signed-in session, so an
-// anonymous visitor pays nothing for it (site-reaches-portal-parity REQ-SRP-011).
-const BranchSwitcher = defineAsyncComponent(
-	() => import('./components/BranchSwitcher.vue'),
+// The warning before an inactivity sign-out shows only once a session goes
+// idle, so it loads then and the site entry stays inside its size budget.
+const IdleWarningDialog = defineAsyncComponent(
+	() => import('./components/IdleWarningDialog.vue'),
 )
 
 // Loaded only when a notice is running, so a portal without one pays nothing
@@ -614,19 +790,42 @@ const SiteNotices = defineAsyncComponent(
 
 // Loaded only when somebody opens a shared dossier link, so every other
 // visitor pays nothing for it in the site bundle (site-shared-dossier).
+const AccessibilityStatementPage = defineAsyncComponent(
+	() => import('./components/AccessibilityStatementPage.vue'),
+)
+const DocumentPage = defineAsyncComponent(
+	() => import('./components/DocumentPage.vue'),
+)
+// The generated search page, loaded only on a portal's search route when the
+// portal authored no page there (portal-public-search task 5).
+const FederatedSearchBlock = defineAsyncComponent(
+	() => import('./components/FederatedSearchBlock.vue'),
+)
+const CosignPage = defineAsyncComponent(() => import('./components/CosignPage.vue'))
+const SurveyAnswerPage = defineAsyncComponent(
+	() => import('./components/SurveyAnswerPage.vue'),
+)
 const SharedDossierPage = defineAsyncComponent(
 	() => import('./components/SharedDossierPage.vue'),
 )
 
 // The guest page for a signed link (identity-guest-page-for-signed-links),
 // loaded only when the address carries one.
+const PageHelp = defineAsyncComponent(() => import('./components/PageHelp.vue'))
+
 const GuestActionPage = defineAsyncComponent(
 	() => import('./pages/GuestActionPage.vue'),
 )
 
 // What a mailed way-in link opens (identity-ways-in-screens), loaded only
 // when the address carries one.
-const WayInLink = defineAsyncComponent(() => import('./components/WayInLink.vue'))
+// With the ways-in translator it is handed (`waysInT`), which loads beside it.
+const WayInLink = defineAsyncComponent(() =>
+	Promise.all([
+		import('./components/WayInLink.vue'),
+		loadWaysInTranslator(),
+	]).then(([component]) => component),
+)
 
 /**
  * The built-in site renderer.
@@ -640,10 +839,10 @@ export default {
 	name: 'App',
 
 	components: {
+		PageHelp,
 		AccountArea,
-		ActingForSwitcher,
-		BranchSwitcher,
 		ContactPrompt,
+		ActingForBar,
 		BrandHeader,
 		FooterColumns,
 		GuestActionPage,
@@ -651,10 +850,54 @@ export default {
 		IdleWarningDialog,
 		InstallBanner,
 		MarkdownBlock,
+		PageArticleBlock,
+		NotFoundPage,
+		ContributionPage,
 		SharedDossierPage,
+		SurveyAnswerPage,
+		CosignPage,
+		DocumentPage,
+		AccessibilityStatementPage,
+		FederatedSearchBlock,
 		SiteEditButton,
 		SiteNotices,
 		WidgetGrid,
+	},
+
+	/**
+	 * The language the page's content is written in, for the blocks that
+	 * format a date inside it (site-dates-in-content-language). A function,
+	 * so a block reads the current page's language after a navigation.
+	 *
+	 * @return {{siteContentLocale: () => string}} The provided values.
+	 * @spec openspec/specs/site-look/spec.md#requirement-a-date-inside-page-content-must-read-in-the-content-language
+	 */
+	provide() {
+		return {
+			siteContentLocale: () => this.contentLocale,
+			// The portal's organisation type label, so a line names the kind of
+			// organisation that runs it (portal-identity-from-the-admin REQ-PIA-003).
+			siteOrganisationType: () => this.site?.organisationTypeLabel || '',
+			// How often an open case page reads the case again; 0 reads it once.
+			siteCaseRefreshSeconds: () => Number(this.site?.caseRefreshSeconds) || 0,
+			// The own area's name and the contact page's route, for the
+			// actions of a form that is not available (FormNotAvailable).
+			siteAccountLabel: () =>
+				this.site?.accountLabel || this.ownAreaLink?.label || '',
+
+			siteContactRoute: () => this.site?.contactRoute || '',
+			siteHref: (route) => this.hrefForRoute(route),
+			// The DigiD way in a form's introduction offers to a visitor who is
+			// not signed in (board FormStart), worked out when asked so it
+			// returns to the page the form is on.
+			siteFormSignInWay: () =>
+				this.sessionKnown && !this.session
+					? formSignInWay(this.site, {
+							authBase: authBaseFrom(resolveApiBase()),
+							t: this.t,
+						})
+					: null,
+		}
 	},
 
 	props: {
@@ -667,6 +910,9 @@ export default {
 
 	data() {
 		return {
+			// Bumped when a French or German bundle arrives, so `t` reads it
+			// (site-french-and-german REQ-SFG-002).
+			bundleLoads: 0,
 			// A failed sign-in the edge sent back (REQ-BEL-006), read once.
 			signinFailed: takeSigninFailed(),
 			// A bearer in the fragment means the resident just signed in;
@@ -689,6 +935,10 @@ export default {
 			// The rows a page lists itself per row of (`perRecord`), by
 			// `<app>:<collection>` (site-mijn-omgeving-components REQ-SMO-020).
 			recordRows: {},
+			// lib/residentMenu.js once loaded (loadAccount), null before.
+			residentMenuLib: null,
+			// The resident's open tasks, counted beside "My tasks" in the menu.
+			openTasks: 0,
 
 			// The inbox's unread count after a page changed it, else null.
 			unreadOverride: null,
@@ -705,8 +955,18 @@ export default {
 			guestLink: String(window.location.hash).startsWith('#guest/'),
 			// A mailed way in (`#activate=`, `#invitation=`, `#reference=`).
 			wayInLink: hasWayInLink(window.location),
+			// The browser's install offer, kept until the banner is in.
+			installOffer: null,
 			site: {},
+			// The language the visitor chose with the language switch
+			// (`?lang=`), sent on every content read. '' asks for the
+			// portal's default.
+			chosenLocale: requestedLocale(window.location.search),
 			menus: [],
+			// Titles of the published pages above the page on screen that no
+			// menu names, by route: their crumbs read them, not the slug.
+			parentTitles: {},
+			parentTitlesLocale: null,
 			glossary: [],
 			contributions: [],
 			session: null,
@@ -723,6 +983,11 @@ export default {
 			routeParam: '',
 			// The title of the shared dossier on screen, once it is read.
 			sharedDossierTitle: '',
+			surveyTitle: '',
+			// Whether the portal authored its own page at the statement's route.
+			statementAuthored: false,
+			// What a block on the page shows, told by it (site-article-page-follows-the-board).
+			subject: null,
 			loading: true,
 			error: null,
 			// The editing context for the route on screen, or null for every
@@ -794,23 +1059,33 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-body-must-be-either-a-widget-grid-or-markdown
 		 */
 		breadcrumbs() {
-			if (this.accountRoute) {
-				return accountCrumbs(this.accountEntry, this.t, this.hrefForRoute)
+			// A missing page is no place on the site to trail to (NotFound).
+			if (this.error && this.error.status === 404) {
+				return []
 			}
-			// The token is not a word and no page sits at its parent.
-			if (this.sharedDossierRoute) {
-				return [
-					{
-						route: '/',
-						label: this.t('Home'),
-						href: this.hrefForRoute('/'),
-					},
-					{
-						route: this.route,
-						label: this.sharedDossierTitle || this.t('Shared dossier'),
-						href: this.hrefForRoute(this.route),
-					},
-				]
+			if (this.accountRoute) {
+				// A portal may show its own area without a trail (own-area-without-trail, board kvk/PtHome).
+				if (this.site?.ownAreaBreadcrumb === false) {
+					return []
+				}
+				// Signed out, the own area is the sign-in page.
+				if (!this.session) {
+					// A sign-in page that says `breadcrumb: false` stands without a trail (board kvk/PtSignIn).
+					if (authenticationIn(this.site?.authentication, this.site?.locale).signInPage?.breadcrumb === false) {
+						return []
+					}
+					return signInCrumbs(this.route, this.t, this.hrefForRoute)
+				}
+				return accountCrumbs(this.accountEntry, this.t, this.hrefForRoute, {
+					route: this.route,
+					groups: this.residentMenu,
+				})
+			}
+			// The statement, a document page and a shared dossier: no page sits
+			// at their parents and their ids or tokens are not words.
+			const ownLabel = this.ownRouteCrumbLabel()
+			if (ownLabel !== null) {
+				return this.homeAndHereCrumbs(ownLabel)
 			}
 			const crumbs = [
 				{ route: '/', label: this.t('Home'), href: this.hrefForRoute('/') },
@@ -825,21 +1100,56 @@ export default {
 
 				// The id segment of `/publicatie/<id>` is not a word; the
 				// page's own title is what a visitor recognises.
-				let label = segment.charAt(0).toUpperCase() + segment.slice(1)
+				let fromRoute = segment.charAt(0).toUpperCase() + segment.slice(1)
 				if (isLast === true && this.page && this.page.title) {
-					label = this.page.title
+					fromRoute = this.page.title
 				}
 				// The header menu's own words for a route it names, so the trail
-				// reads like the menu ("Home › Afval"), on every crumb.
-				const fromMenu = menuLabelFor(this.menus, route)
-				if (fromMenu !== '') {
-					label = fromMenu
-				}
+				// reads like the menu ("Home › Afval"), on every crumb; a portal
+				// that chooses `breadcrumb: page` names the page on screen by its
+				// own title (site-breadcrumb-follows-the-school-boards).
+				const label = crumbLabel({
+					fromRoute,
+					fromMenu: menuLabelFor(this.menus, route),
+					isLast,
+					pageTitle: this.page?.title,
+					choice: this.site.breadcrumb,
+					fromPage: isLast ? '' : this.parentTitles[route] || '',
+				})
 
 				crumbs.push({ route, label, href: this.hrefForRoute(route) })
 			})
 
-			return crumbs
+			return subjectCrumbs(crumbs, this.subject, {
+				labelFor: (route) => menuLabelFor(this.menus, route),
+				hrefFor: (route) => this.hrefForRoute(route),
+			})
+		},
+
+		/**
+		 * The route the header menu marks: inside the section of the subject
+		 * on screen when a block told one, else the route. With the resident
+		 * menu in the header bar, a case opened from "Mijn zaken" marks that
+		 * item, as the side menu does (AccountArea's menuRoute); board
+		 * kvk/PtStatus draws the "Mijn zaken" tab current on the case page.
+		 *
+		 * @return {string} The route.
+		 *
+		 * @spec openspec/changes/archive/2026-11-29-site-article-page-follows-the-board/specs/site-look/spec.md#requirement-a-news-article-reads-like-the-article-board
+		 * @spec openspec/specs/site-resident-menu/spec.md
+		 */
+		menuRoute() {
+			const route = menuRouteOf(this.route, this.subject)
+			if (!this.ownBarMenu) {
+				return route
+			}
+			// ownBarMenu is null until lib/residentMenu.js has loaded.
+			const lib = this.residentMenuLib
+			return lib.menuCurrentRoute(route, {
+				groups: lib.residentMenuGroups(this.nav, this.residentMenuSource),
+				nav: this.nav,
+				contributions: this.account?.contributions || null,
+			})
 		},
 
 		/**
@@ -865,6 +1175,7 @@ export default {
 		 * @return {boolean} True when the renderer must not add a title.
 		 *
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-body-must-be-either-a-widget-grid-or-markdown
+		 * @spec openspec/specs/site-look/spec.md#requirement-a-page-must-have-one-title-heading
 		 */
 		bodyProvidesHeading() {
 			const body = this.page.body || {}
@@ -879,10 +1190,9 @@ export default {
 			// the reference has one, and the generic one first.
 			//
 			// A hero in the hero region counts too, the portal's included: the
-			// page then keeps one h1 (REQ-PTB-009).
-			return [...this.regions.hero, ...main].some(
-				(w) => w.widgetKey === 'hero' || w.widgetKey === 'publicationDetail',
-			)
+			// page then keeps one h1 (REQ-PTB-009). So does an `nlHeading` at
+			// level 1 (site-page-layout).
+			return blocksOwnHeading([...this.regions.hero, ...main])
 		},
 
 		/**
@@ -891,7 +1201,7 @@ export default {
 		 *
 		 * @return {object} Region name to widgets, all five present.
 		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-regions-must-resolve-page-first-then-portal-then-default-req-ptb-009
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-regions-must-resolve-page-first-then-portal-then-default-req-ptb-009
 		 */
 		regions() {
 			return resolveRegions(
@@ -901,11 +1211,24 @@ export default {
 		},
 
 		/**
+		 * The rows the page body paints edge to edge on a tone of the theme
+		 * (rows-on-a-band); only the main region's grid draws them, since
+		 * their row numbers are the page body's.
+		 *
+		 * @return {Array<{from: number, to: number, tone: string}>}
+		 *
+		 * @spec openspec/changes/archive/2026-12-03-rows-on-a-band/specs/portaliq-cms/spec.md#requirement-a-page-may-paint-rows-on-a-band-of-the-theme-req-rob-001
+		 */
+		pageRowBands() {
+			return rowBandsOf(this.page && this.page.body)
+		},
+
+		/**
 		 * What every widget grid on the page is handed by the host.
 		 *
 		 * @return {object} The WidgetGrid props besides `widgets`.
 		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
 		 */
 		gridContext() {
 			return {
@@ -914,9 +1237,77 @@ export default {
 				routeParam: this.routeParam,
 				portal: this.site.slug || '',
 				signedIn: this.session !== null,
+				audience: this.session?.audience || '',
+				searchInsideDocuments: this.site.searchInsideDocuments !== false,
+				// "Fout melden" and the withdrawal notice, both opt-in
+				// (publication-error-reports-and-withheld-notices).
+				publications: this.site.publications || null,
+				organisation: this.site.organisation || null,
 				navigation: this.navigation,
+				languages: this.languages,
 				// The portal's sign-in ways, for the nlSignIn block (lane L2, G-13).
 				signInRoutes: this.signInRoutes,
+				// The help details every form offers (help-texts-and-form-help).
+				portalHelp: this.site.help || null,
+				// The portal's hero image, for a hero without its own
+				// (portal-identity-from-the-admin REQ-PIA-002).
+				heroImage: this.site.heroImage || '',
+				// A fixed-width aside column (site-aside-column).
+				aside: asideOf(this.page && this.page.body),
+				// The Mijn omgeving widgets' data, only with a session
+				// (site-nlds-widget-palette REQ-SNW-012).
+				mijn: this.mijnContext,
+			}
+		},
+
+		/**
+		 * What the signed-in shell holds for the Mijn omgeving widgets on a
+		 * CMS page: the api bound to the visitor's bearer, the contributions
+		 * the server answered for them, the navigation and the translator.
+		 * Null without a session, so a widget reads nothing.
+		 *
+		 * @return {object|null} The data, or null.
+		 *
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+		 */
+		mijnContext() {
+			if (!this.session) {
+				return null
+			}
+			// The portal API is in before a session is; only a failed load
+			// leaves it out, and then no widget gets a context to read with.
+			if (!this.api) {
+				return null
+			}
+			return {
+				api: this.api,
+				contributions: this.account?.contributions?.contributions || [],
+				nav: this.nav,
+				t: this.t,
+				locale: this.locale,
+			}
+		},
+
+		/**
+		 * The language switch's data: the portal's own locales as links to
+		 * this page in each, and the one in effect. The content API answered
+		 * both on `/site` (ContentController::site), so nothing here invents
+		 * a language.
+		 *
+		 * @return {{locales: Array<object>, current: string, codes: boolean}} The switch's props.
+		 *
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-language-switch-offers-the-portals-locales-and-the-choice-reaches-the-content
+		 */
+		languages() {
+			return {
+				locales: languageEntries(
+					this.site.locales,
+					this.hrefForRoute(this.route),
+				),
+
+				current: this.site.locale || '',
+				// The header names them by code (NL, EN) when the portal asks (site-french-and-german T05).
+				codes: this.site.languageSwitch === 'codes',
 			}
 		},
 
@@ -926,7 +1317,7 @@ export default {
 		 *
 		 * @return {object} `{enabled, placeholder, route}`.
 		 *
-		 * @spec openspec/changes/site-chrome-follows-the-design/specs/site-chrome/spec.md#requirement-the-header-must-carry-the-search-box-and-one-way-to-the-own-area
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-the-header-must-carry-the-search-box-and-one-way-to-the-own-area
 		 */
 		headerSearch() {
 			return headerSearchOf(this.site)
@@ -937,10 +1328,42 @@ export default {
 		 *
 		 * @return {string} The route, `/zoeken` unless the portal names another.
 		 *
-		 * @spec openspec/changes/site-chrome-follows-the-design/specs/site-chrome/spec.md#requirement-the-header-must-carry-the-search-box-and-one-way-to-the-own-area
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-the-header-must-carry-the-search-box-and-one-way-to-the-own-area
 		 */
 		searchRoute() {
 			return this.headerSearch.route
+		},
+
+		/**
+		 * What the resident menu is built from: the translator, the unread
+		 * count, the address of a route, the known rows, the portal's own
+		 * groups (zuiddrecht-resident-pages-match-the-boards), the items it
+		 * leaves out (resident-menu-leave-out), the open tasks and the
+		 * running cases per theme (life-domain-theme-pages T10).
+		 *
+		 * @return {object} The second argument of residentMenuGroups().
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-parity-must-be-measured-before-the-react-portal-goes-req-srp-051
+		 */
+		residentMenuSource() {
+			return {
+				t: this.t,
+				unread: this.unreadCount,
+				hrefFor: this.hrefForRoute,
+				recordRows: this.recordRows,
+				layout: this.site?.residentMenu?.groups,
+				leaveOut: this.site?.residentMenu?.leaveOut,
+				openTasks: this.openTasks,
+				locale: this.locale,
+				// From the menu's own chunk: this source is read only with it.
+				themeCases: this.residentMenuLib
+					? this.residentMenuLib.themeCaseCounts(
+						this.account?.contributions?.contributions,
+						this.recordRows,
+					)
+					: {},
+
+				area: this.site?.accountLabel || '',
+			}
 		},
 
 		/**
@@ -950,7 +1373,7 @@ export default {
 		 *
 		 * @return {object} `{groups, currentRoute, label, toggleLabel}`.
 		 *
-		 * @spec openspec/changes/site-navigation-block/specs/portaliq-cms/spec.md#requirement-a-menu-block-must-show-the-portals-navigation-in-groups
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-menu-block-must-show-the-portals-navigation-in-groups
 		 */
 		navigation() {
 			return {
@@ -958,17 +1381,13 @@ export default {
 					// The resident's own items in the groups of the menu beside
 					// `/mijn` (site-resident-menu), so both menus read alike.
 					residentGroups:
-						this.session && this.nav.length > 0
-							? residentMenuGroups(
-									this.nav,
-									this.t,
-									this.unreadCount,
-									this.hrefForRoute,
-									this.recordRows,
-									this.site?.residentMenu?.groups,
-								)
+						this.session && this.nav.length > 0 && this.residentMenuLib
+							? this.residentMenuLib.residentMenuGroups(this.nav, this.residentMenuSource)
 							: [],
-					menus: headerMenusOf(this.menus),
+					menus: menusWithAddresses(
+						headerMenusOf(this.menus),
+						this.hrefForRoute,
+					),
 				}),
 
 				currentRoute: this.route,
@@ -983,7 +1402,7 @@ export default {
 		 *
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/site-navigation-block/specs/portaliq-cms/spec.md#requirement-a-page-with-a-menu-block-must-leave-the-header-menu-out
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-with-a-menu-block-must-leave-the-header-menu-out
 		 */
 		menuOnPage() {
 			return hasNavigationBlock(this.regions) && !this.accountRoute
@@ -997,19 +1416,51 @@ export default {
 		 *
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/site-navigation-block/specs/portaliq-cms/spec.md#requirement-a-page-with-a-menu-block-must-leave-the-header-menu-out
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-with-a-menu-block-must-leave-the-header-menu-out
 		 */
 		showSideMenu() {
 			return (
 				sideMenuOf(this.regions)
-				&& !this.guestLink
-				&& !this.wayInLink
-				&& !this.sharedDossierRoute
-				&& !this.error
-				&& !(this.editMode && this.editing && this.editing.pageId)
+				&& !this.pageReplaced
 				&& this.page !== null
 				&& !this.accountRoute
 			)
+		},
+
+		/**
+		 * Whether something other than the CMS page fills the content: a
+		 * one-off screen, an error, or the editor on a page.
+		 *
+		 * @return {boolean}
+		 */
+		pageReplaced() {
+			return this.oneOffScreen || Boolean(this.error) || this.editingPage
+		},
+
+		/**
+		 * Whether the screen is one a link opens on its own: a guest link, a
+		 * mailed way in, a shared dossier or the accessibility statement.
+		 *
+		 * @return {boolean}
+		 */
+		oneOffScreen() {
+			return Boolean(
+				this.guestLink
+				|| this.wayInLink
+				|| this.sharedDossierRoute
+				|| this.surveyRoute
+				|| this.cosignRoute
+				|| this.statementRoute,
+			)
+		},
+
+		/**
+		 * Whether the editor is open on a page.
+		 *
+		 * @return {boolean}
+		 */
+		editingPage() {
+			return Boolean(this.editMode && this.editing && this.editing.pageId)
 		},
 
 		/**
@@ -1028,14 +1479,23 @@ export default {
 		 * THE SIGNED-IN NAVIGATION USED TO BE ONE MORE MENU HERE, and a resident
 		 * with a few apps installed got a bar of twenty links: the website's
 		 * pages and every app's pages in one row. It now sits beside the content
-		 * on the `/mijn` pages (residentMenu below, site-resident-menu).
+		 * on the `/mijn` pages (residentMenu below, site-resident-menu), unless
+		 * the portal draws it in this bar instead (`residentMenu.inHeader`),
+		 * never both.
 		 *
 		 * @return {Array} The header menus.
 		 *
-		 * @spec openspec/changes/site-resident-menu/specs/site-resident-menu/spec.md#requirement-the-blue-bar-must-carry-the-websites-pages-only-req-srm-001
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-the-blue-bar-must-carry-the-websites-pages-only-req-srm-001
 		 */
 		headerMenus() {
-			return headerMenusOf(this.menus)
+			// A portal that draws the own menu in the bar shows it there once
+			// signed in, in place of the website's pages (ownBarMenu below).
+			if (this.ownBarMenu) {
+				return [this.ownBarMenu]
+			}
+			// A menu link opens its page where the site is served under the
+			// app path as well as on a portal domain (siteAddress.js).
+			return menusWithAddresses(headerMenusOf(this.menus), this.hrefForRoute)
 		},
 
 		/**
@@ -1044,20 +1504,86 @@ export default {
 		 *
 		 * @return {Array<object>} The groups.
 		 *
-		 * @spec openspec/changes/site-resident-menu/specs/site-resident-menu/spec.md#requirement-the-residents-own-items-must-sit-in-a-menu-beside-the-content-req-srm-002
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-the-residents-own-items-must-sit-in-a-menu-beside-the-content-req-srm-002
 		 */
 		residentMenu() {
-			if (!showsResidentMenu(this.session, this.route, this.nav)) {
+			// In the header bar it is on the page once already.
+			if (this.residentMenuInHeader) {
 				return []
 			}
-			return residentMenuGroups(
-				this.nav,
-				this.t,
-				this.unreadCount,
-				this.hrefForRoute,
-				this.recordRows,
-				// The portal's own groups (zuiddrecht-resident-pages-match-the-boards).
-				this.site?.residentMenu?.groups,
+			const lib = this.residentMenuLib
+			if (!lib || !lib.showsResidentMenu(this.session, this.route, this.nav)) {
+				return []
+			}
+			return lib.residentMenuGroups(this.nav, this.residentMenuSource)
+		},
+
+		/**
+		 * Whether the chooser of for whom the resident acts stands in the
+		 * header beside their name instead of above Mijn overzicht: the
+		 * portal asks for it and a resident is signed in. It shows nothing
+		 * for a resident who holds no mandate.
+		 *
+		 * @return {boolean}
+		 *
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-the-resident-must-see-and-switch-for-whom-they-act-req-smo-008
+		 */
+		actingForInHeader() {
+			return (
+				this.site?.residentMenu?.actingForInHeader === true
+				&& Boolean(this.session)
+			)
+		},
+
+		/**
+		 * @return {string} The resident's name, for "Uzelf, {name}" in the header chooser.
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-the-resident-must-see-and-switch-for-whom-they-act-req-smo-008
+		 */
+		residentName() {
+			// The name the header shows (BrandHeader's personName); person.js
+			// stays out of the site entry (public-bundle-budget).
+			return String(
+				this.session?.displayName || this.session?.name || '',
+			).trim()
+		},
+
+		/**
+		 * Whether the resident menu stands in the header bar instead of
+		 * beside the content: the portal asks for it and a resident is
+		 * signed in with something to put in it.
+		 *
+		 * @return {boolean}
+		 *
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+		 */
+		residentMenuInHeader() {
+			return (
+				this.site?.residentMenu?.inHeader === true
+				&& Boolean(this.session)
+				&& Array.isArray(this.nav)
+				&& this.nav.length > 0
+			)
+		},
+
+		/**
+		 * The resident menu as one bar menu for the header, null unless the
+		 * portal draws it there (board rijkshuisstijl/PtHeader).
+		 *
+		 * @return {object|null} `{title, items}`.
+		 *
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+		 */
+		ownBarMenu() {
+			if (!this.residentMenuInHeader) {
+				return null
+			}
+			const lib = this.residentMenuLib
+			if (!lib) {
+				return null
+			}
+			return lib.residentBarMenu(
+				lib.residentMenuGroups(this.nav, this.residentMenuSource),
+				this.site?.accountLabel || this.t('My area'),
 			)
 		},
 
@@ -1066,7 +1592,7 @@ export default {
 		 *
 		 * @return {object|null} The link.
 		 *
-		 * @spec openspec/changes/site-resident-menu/specs/site-resident-menu/spec.md#requirement-the-header-must-hold-the-name-the-way-to-the-own-area-and-sign-out-req-srm-003
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-the-header-must-hold-the-name-the-way-to-the-own-area-and-sign-out-req-srm-003
 		 */
 		ownAreaLink() {
 			return ownAreaLinkFor(this.session, this.t, this.hrefForRoute)
@@ -1079,7 +1605,7 @@ export default {
 		 *
 		 * @return {Array<object>} The notices.
 		 *
-		 * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-notices-must-show-above-every-page-req-srp-010
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-notices-must-show-above-every-page-req-srp-010
 		 */
 		shownNotices() {
 			return noticesFor(
@@ -1090,11 +1616,27 @@ export default {
 		},
 
 		/**
+		 * The language the page's content is written in: the page record's
+		 * own `locale`, else the site's. A Dutch page on a portal that also
+		 * serves English stays Dutch for an English browser, so its dates read
+		 * "2 oktober", not "2 October" (site-dates-in-content-language). Also
+		 * the page's `lang`, so a screen reader reads the content in its own
+		 * language (WCAG 3.1.2).
+		 *
+		 * @return {string} A two-letter language.
+		 * @spec openspec/specs/site-look/spec.md#requirement-a-date-inside-page-content-must-read-in-the-content-language
+		 */
+		contentLocale() {
+			const own = String(this.page?.locale || '').trim()
+			return own !== '' ? own.slice(0, 2).toLowerCase() : this.locale
+		},
+
+		/**
 		 * The site's language: the portal's, else the document's.
 		 *
 		 * @return {string} A language code, `nl` when nothing says otherwise.
 		 *
-		 * @spec openspec/changes/portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
+		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 */
 		locale() {
 			const lang =
@@ -1112,12 +1654,19 @@ export default {
 		 *
 		 * @return {(key: string, vars?: object) => string} The translator.
 		 *
-		 * @spec openspec/changes/portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
+		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 * @spec openspec/changes/example-site-zuiddrecht/specs/example-site/spec.md#requirement-the-own-area-must-carry-the-name-the-portal-gives-it
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-word-the-sites-own-strings
 		 */
 		t() {
+			// Read so a bundle that arrives later re-translates the page.
+			void this.bundleLoads
 			return withAreaName(
-				createTranslator(this.locale),
+				withPortalTexts(
+					createTranslator(this.locale),
+					this.site?.texts,
+					this.locale,
+				),
 				this.site?.accountLabel,
 			)
 		},
@@ -1128,7 +1677,7 @@ export default {
 		 *
 		 * @return {object} The sign-in settings, possibly empty.
 		 *
-		 * @spec openspec/changes/portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
+		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 */
 		signinConfig() {
 			return runtimeConfig().signin || {}
@@ -1140,10 +1689,17 @@ export default {
 		 *
 		 * @return {object} The API.
 		 *
-		 * @spec openspec/changes/portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
+		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 */
 		api() {
-			return createPortalApi(
+			// Null until lib/portalApiLoader.js has loaded the module; every
+			// reader waits for it (portalApiReady) or needs a session, which is
+			// only set once the module is in.
+			const lib = portalApiLib.value
+			if (!lib) {
+				return null
+			}
+			return lib.createPortalApi(
 				{
 					apiBase: authBaseFrom(resolveApiBase()),
 					organisationSlug: this.site.slug || this.portalSlug || '',
@@ -1162,23 +1718,28 @@ export default {
 		 *
 		 * @return {Array<object>} The entries.
 		 *
-		 * @spec openspec/changes/portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
+		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 */
 		nav() {
-			if (!this.session || !this.account.contributions) {
+			if (!this.session || !this.account.contributions || !this.residentMenuLib) {
 				return []
 			}
-			return buildNav(
-				this.account.contributions.contributions,
-				this.t,
-				shellSections({ session: this.session, ...this.account }),
+			// A portal may name a contributed page its own way (residentMenu.labels).
+			return this.residentMenuLib.withPortalNames(
+				buildNav(
+					this.account.contributions.contributions,
+					this.t,
+					shellSections({ session: this.session, ...this.account }),
+				),
+				this.site?.residentMenu?.labels,
+				this.locale,
 			)
 		},
 
 		/**
 		 * @return {boolean} Whether the route on screen is in the signed-in area.
 		 *
-		 * @spec openspec/changes/portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
+		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 */
 		accountRoute() {
 			return isAccountRoute(this.route)
@@ -1187,16 +1748,116 @@ export default {
 		/**
 		 * @return {boolean} Whether the route on screen is a shared dossier link.
 		 *
-		 * @spec openspec/changes/site-shared-dossier/specs/site-shared-dossier/spec.md#requirement-a-shared-dossier-link-must-open-a-public-page-req-ssd-001
+		 * @spec openspec/specs/site-shared-dossier/spec.md#requirement-a-shared-dossier-link-must-open-a-public-page-req-ssd-001
 		 */
 		sharedDossierRoute() {
 			return isSharedDossierRoute(this.route)
 		},
 
 		/**
+		 * @return {boolean} Whether a survey answered by link is on screen.
+		 *
+		 * @spec openspec/specs/site-survey-answer/spec.md#requirement-a-survey-link-must-open-a-public-form-req-ssa-001
+		 */
+		surveyRoute() {
+			return isSurveyRoute(this.route)
+		},
+
+		/**
+		 * @return {string} The survey link's anchor on screen, or ''.
+		 *
+		 * @spec openspec/specs/site-survey-answer/spec.md#requirement-a-survey-link-must-open-a-public-form-req-ssa-001
+		 */
+		surveyAnchor() {
+			return surveyAnchor(this.route)
+		},
+
+		/**
+		 * @return {boolean} Whether the co-sign page is on screen.
+		 *
+		 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+		 */
+		cosignRoute() {
+			return isCosignRoute(this.route)
+		},
+
+		/**
+		 * @return {{publicationId: string, documentId: string}|null} The ids of the
+		 *   document page on screen, or null on any other route.
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-every-public-document-has-a-page-of-its-own-req-pdc-002
+		 */
+		documentRoute() {
+			return documentRouteOf(this.route)
+		},
+
+		/**
+		 * The contributed page on screen, resolved from the contributions
+		 * already loaded rather than a second request: the public contract
+		 * carries every page a contributing app publishes, so asking the CMS
+		 * for a `/diensten/…` route would be a guaranteed 404.
+		 *
+		 * @return {{page: object, contribution: object}|null} The page and the
+		 *   contribution whose actions it names, or null.
+		 *
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-page-must-be-reachable-at-its-own-route-req-ptb-011
+		 */
+		contributionPage() {
+			return resolveContributionPage(this.contributions, this.route)
+		},
+
+		/**
+		 * @return {string} The co-signer's bearer once a session is known, else ''.
+		 */
+		cosignToken() {
+			return this.session ? adoptSessionToken() || '' : ''
+		},
+
+		/**
+		 * @return {boolean} Whether the generated search is on screen: the
+		 *   search route, with no authored page there.
+		 *
+		 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+		 */
+		generatedSearch() {
+			return showsGeneratedSearch(this.route, {
+				searchRoute: this.searchRoute,
+				loading: this.loading,
+				error: this.error,
+			})
+		},
+
+		/**
+		 * @return {object} The search block's options for the generated search.
+		 *
+		 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+		 */
+		generatedSearchProps() {
+			return generatedSearchProps(
+				contentSearchEndpoint(
+					resolveApiBase(),
+					this.site?.slug || this.portalSlug,
+				),
+				this.t,
+			)
+		},
+
+		/**
+		 * @return {boolean} Whether the generated accessibility statement is on
+		 *   screen: its route, with no authored page there.
+		 *
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-each-portal-publishes-a-statement-in-the-national-model-req-sas-002
+		 */
+		statementRoute() {
+			return showsGeneratedStatement(this.route, {
+				loading: this.loading,
+				authored: this.statementAuthored,
+			})
+		},
+
+		/**
 		 * @return {string} The share token of the route on screen, or ''.
 		 *
-		 * @spec openspec/changes/site-shared-dossier/specs/site-shared-dossier/spec.md#requirement-a-shared-dossier-link-must-open-a-public-page-req-ssd-001
+		 * @spec openspec/specs/site-shared-dossier/spec.md#requirement-a-shared-dossier-link-must-open-a-public-page-req-ssd-001
 		 */
 		sharedDossierToken() {
 			return sharedDossierToken(this.route)
@@ -1205,7 +1866,7 @@ export default {
 		/**
 		 * @return {string} The Nextcloud instance root other apps are reached under.
 		 *
-		 * @spec openspec/changes/site-shared-dossier/specs/site-shared-dossier/spec.md#requirement-a-shared-dossier-link-must-open-a-public-page-req-ssd-001
+		 * @spec openspec/specs/site-shared-dossier/spec.md#requirement-a-shared-dossier-link-must-open-a-public-page-req-ssd-001
 		 */
 		instanceRoot() {
 			return instanceRootFrom(resolveApiBase())
@@ -1214,7 +1875,7 @@ export default {
 		/**
 		 * @return {object|null} The navigation entry the route names.
 		 *
-		 * @spec openspec/changes/portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
+		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 */
 		accountEntry() {
 			return navEntryForRoute(this.nav, this.route)
@@ -1223,7 +1884,7 @@ export default {
 		/**
 		 * @return {number} The inbox's unread count.
 		 *
-		 * @spec openspec/changes/portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
+		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 */
 		unreadCount() {
 			return (
@@ -1247,7 +1908,7 @@ export default {
 		 *
 		 * @return {string} The variant.
 		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
 		 */
 		headerVariant() {
 			return headerVariantOf(this.site)
@@ -1258,7 +1919,7 @@ export default {
 		 *
 		 * @return {object|null} `{href, label}`.
 		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
 		 */
 		registerRoute() {
 			return registerRouteOf(this.site)
@@ -1270,7 +1931,7 @@ export default {
 		 *
 		 * @return {Array} The footer menus.
 		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
 		 */
 		footerMenus() {
 			return footerMenusOf(this.menus)
@@ -1281,10 +1942,18 @@ export default {
 		 *
 		 * @return {Array} `{label, href}` entries.
 		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-each-portal-publishes-a-statement-in-the-national-model-req-sas-002
 		 */
 		legalLinks() {
-			return legalLinksOf(this.site, this.menus)
+			// Every portal links its accessibility statement from the footer
+			// (site-accessibility-statement REQ-SAS-002): in the legal strip,
+			// unless a footer column already does.
+			return withStatementLink(
+				legalLinksOf(this.site, this.menus),
+				this.t('Accessibility'),
+				this.footerMenus,
+			)
 		},
 
 		/**
@@ -1307,7 +1976,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-10-02-identity-ways-in-screens/tasks.md#T08
 		 */
 		waysInT() {
-			return waysInTranslator(this.t, this.locale)
+			// The site's own translator until lib/waysInTranslatorLoader.js has
+			// loaded the ways' strings; the screens that read it wait for them.
+			const lib = waysInTranslatorLib.value
+			return lib ? lib.waysInTranslator(this.t, this.locale) : this.t
 		},
 
 		/**
@@ -1322,6 +1994,17 @@ export default {
 		},
 
 		/**
+		 * The portal's footer in the page language.
+		 *
+		 * @return {object} `footer`, or its translation for the page language.
+		 *
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-may-speak-each-language-of-the-site
+		 */
+		footerInLocale() {
+			return footerIn(this.site?.footer, this.locale)
+		},
+
+		/**
 		 * The sign-in routes this portal offers, from its DECLARED modes.
 		 *
 		 * Derived from `/api/content/site`, so the decision travels on the
@@ -1332,15 +2015,24 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-must-offer-only-the-sign-in-routes-it-declares
 		 */
 		signInRoutes() {
-			return signInRoutes(
-				this.site,
-				authBaseFrom(resolveApiBase()),
-				this.t,
-				// One click on a demo for the example resident (example-resident-demo-login).
-				this.signinConfig.exampleResident || '',
-				// Its way in stays out while the demo switch is off.
-				this.signinConfig.exampleResidentWayIn || '',
-			)
+			// The cards in the page language (sign-in page per language).
+			const site = {
+				...this.site,
+				authentication: authenticationIn(
+					this.site?.authentication,
+					this.locale,
+				),
+			}
+			return signInRoutes(site, {
+				authBase: authBaseFrom(resolveApiBase()),
+				t: this.t,
+				// One click on a demo per example resident, beside the portal's
+				// own ways in (demo-sign-in-beside-the-account).
+				exampleResident: this.signinConfig.exampleResident || '',
+				demoResidents: this.signinConfig.exampleResidents || [],
+				// The e-mail link, behind the instance switch (sign-in-with-an-email-link).
+				emailLink: this.waysIn.emailLink === true,
+			})
 		},
 
 		/**
@@ -1360,6 +2052,15 @@ export default {
 		sessionLabel() {
 			return loggedInAs(this.session, this.t)
 		},
+
+		/**
+		 * @return {string} The account pill's accessible name: who is signed in, and where it leads.
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-header-must-name-the-signed-in-person-never-their-reference
+		 */
+		accountPillLabel() {
+			const area = this.site?.accountLabel || this.t('My area')
+			return pillLabel(this.session, { t: this.t, area })
+		},
 	},
 
 	/**
@@ -1370,6 +2071,39 @@ export default {
 	 *
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-portal-renderer-must-not-depend-on-nextcloud-globals
 	 */
+	watch: {
+		locale: {
+			immediate: true,
+			/**
+			 * Fetch the French or German words when the page is in that
+			 * language; the translator reads English until they arrive.
+			 *
+			 * @param {string} locale The site's language.
+			 * @spec openspec/specs/site-chrome/spec.md#requirement-the-sites-own-words-may-read-french-and-german-req-sfg-002
+			 */
+			handler(locale) {
+				if (!needsBundle(locale)) {
+					return
+				}
+				loadBundle(locale).then((loaded) => {
+					if (loaded) {
+						this.bundleLoads += 1
+					}
+				})
+			},
+		},
+	},
+
+	/**
+	 * Keep the browser's install offer from the start: the banner that shows
+	 * it loads only once there is one (public-bundle-budget).
+	 *
+	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-install-offer-must-be-dismissible-req-srp-046
+	 */
+	created() {
+		window.addEventListener('beforeinstallprompt', this.onInstallOffer)
+	},
+
 	async mounted() {
 		// The landing's campaign parameters are captured HERE, on every page
 		// of the site, not only where a form block mounts: the form block
@@ -1386,8 +2120,32 @@ export default {
 		// it survives the sign-in and opens once the navigation has loaded.
 		this.keepOpenTarget()
 		// An invitation's secret (`#claim=<secret>`) is kept the same way,
-		// and handed back once the visitor is signed in.
-		keepClaimSecret(window.location, window.history, this.claimStorage())
+		// and handed back once the visitor is signed in. Like the mandate and
+		// contact invitations below, its module loads only when the mail
+		// left one, so the visitor's entry does not carry it
+		// (public-bundle-budget).
+		if (window.location.hash.includes('#claim=')) {
+			const { keepClaimSecret } = await import('../shared/claimInvitation.js')
+			keepClaimSecret(window.location, window.history, this.claimStorage())
+		}
+		if (window.location.hash.includes('#mandate-invitation=')) {
+			const { keepMandateInvitation } =
+				await import('../shared/mandateInvitation.js')
+			keepMandateInvitation(
+				window.location,
+				window.history,
+				this.claimStorage(),
+			)
+		}
+		if (window.location.hash.includes('#contact-invitation=')) {
+			const { keepContactInvitation } =
+				await import('../shared/contactInvitation.js')
+			keepContactInvitation(
+				window.location,
+				window.history,
+				this.claimStorage(),
+			)
+		}
 		this.route = this.routeFromLocation()
 		window.addEventListener('popstate', this.onPopState)
 		await this.loadSite()
@@ -1402,10 +2160,27 @@ export default {
 	 */
 	beforeUnmount() {
 		window.removeEventListener('popstate', this.onPopState)
+		window.removeEventListener('beforeinstallprompt', this.onInstallOffer)
 		this.idleTracker?.stop()
 	},
 
 	methods: {
+		/**
+		 * Keep the first install offer instead of letting the browser show its
+		 * own bar, and so mount the banner; the banner keeps any later one.
+		 *
+		 * @param {Event} event The `beforeinstallprompt` event.
+		 * @return {void}
+		 *
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-install-offer-must-be-dismissible-req-srp-046
+		 */
+		onInstallOffer(event) {
+			event.preventDefault()
+			if (this.installOffer === null) {
+				this.installOffer = markRaw(event)
+			}
+		},
+
 		/**
 		 * The in-site route this browser location represents.
 		 *
@@ -1414,13 +2189,7 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-portal-renderer-must-not-depend-on-nextcloud-globals
 		 */
 		routeFromLocation() {
-			const params = new URLSearchParams(window.location.search)
-			const explicit = params.get('route')
-			if (explicit) {
-				return explicit.startsWith('/') ? explicit : `/${explicit}`
-			}
-
-			return '/'
+			return routeOfLocation(window.location, runtimeConfig())
 		},
 
 		/**
@@ -1444,57 +2213,200 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-request-must-resolve-to-exactly-one-portal-or-to-none
 		 */
 		async loadSite() {
+			if (!(await this.loadPortal())) {
+				return
+			}
+			await this.loadContributions()
+			await this.readSession()
+
+			// A confirmation link needs no session; it is read once, at boot.
+			// The portal API loads only when the address carries a link to confirm.
+			this.confirmMessage = await confirmEmailFromLink({
+				api: {
+					confirmEmail: async (secret) => {
+						const api = await this.portalApiReady()
+						return api ? api.confirmEmail(secret) : null
+					},
+				},
+				t: this.t,
+			})
+
+			await this.redeemKeptInvitations()
+			await this.enterAccount()
+		},
+
+		/**
+		 * Load the portal record, its menus and its glossary; a failure is
+		 * the page's error.
+		 *
+		 * @return {Promise<boolean>} Whether the portal answered.
+		 */
+		async loadPortal() {
 			try {
-				const [site, menus, glossary] = await Promise.all([
-					fetchSite(this.portalSlug),
-					this.unlessSignInNeeded(fetchMenus(this.portalSlug), []),
-					this.unlessSignInNeeded(fetchGlossary(this.portalSlug), []),
-				])
+				const [site, menus, glossary] = await this.readPortal()
 				this.site = site
+				setAssistantAvailable(site?.assistantEnabled === true)
 				this.menus = menus
 				this.glossary = glossary
 			} catch (error) {
 				this.error = error
-				return
+				return false
 			}
+			return true
+		},
 
-			// Contributions load SEPARATELY and never reject into the block
-			// above. They come from third-party apps reached through a
-			// duck-typed provider (ADR-046): a leaf app that is broken, half
-			// installed, or simply absent must cost the visitor a section, not
-			// the whole portal. The CMS content above is the portal; this is
-			// an addition to it.
+		/**
+		 * Read the portal record, its menus and its glossary at once, in the
+		 * visitor's language; a portal behind its sign-in still names itself.
+		 *
+		 * @return {Promise<Array>} The site, the menus and the glossary.
+		 */
+		readPortal() {
+			return Promise.all([
+				fetchSite(this.portalSlug, this.chosenLocale),
+				this.unlessSignInNeeded(
+					fetchMenus(this.portalSlug, this.chosenLocale),
+					[],
+				),
+				this.unlessSignInNeeded(
+					fetchGlossary(this.portalSlug, this.chosenLocale),
+					[],
+				),
+			])
+		},
+
+		/**
+		 * Load the contributed surfaces.
+		 *
+		 * Contributions load SEPARATELY and never reject into the portal's
+		 * own read. They come from third-party apps reached through a
+		 * duck-typed provider (ADR-046): a leaf app that is broken, half
+		 * installed, or simply absent must cost the visitor a section, not
+		 * the whole portal. The CMS content is the portal; this is an
+		 * addition to it.
+		 *
+		 * @return {Promise<void>} Resolves when loaded.
+		 */
+		async loadContributions() {
 			try {
 				this.contributions = await fetchContributions(this.portalSlug)
 			} catch {
 				this.contributions = []
 			}
+		},
 
-			// The session is read last and cannot fail the page. A portal whose
-			// auth edge is down must still serve its public content, which is
-			// the overwhelming majority of what it serves; `fetchSession`
-			// resolves null rather than throwing for exactly that reason.
-			this.session = await fetchSession(authBaseFrom(resolveApiBase()))
+		/**
+		 * Read the session, watch it for idleness and title the tab.
+		 *
+		 * The session is read last and cannot fail the page. A portal whose
+		 * auth edge is down must still serve its public content, which is
+		 * the overwhelming majority of what it serves; `fetchSession`
+		 * resolves null rather than throwing for exactly that reason.
+		 *
+		 * @return {Promise<void>} Resolves when read.
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-parity-must-be-measured-before-the-react-portal-goes-req-srp-051
+		 */
+		async readSession() {
+			const session = await fetchSession(authBaseFrom(resolveApiBase()))
+			if (session) {
+				// Everything a session shows reads through the portal API, so it
+				// is in before the session is (portalApiLoader.js).
+				await this.portalApiReady()
+			}
+			this.session = session
 			this.sessionKnown = true
 			this.watchIdle()
 
 			this.applyDocumentTitle()
+		},
 
-			// A confirmation link needs no session; it is read once, at boot.
-			this.confirmMessage = await confirmEmailFromLink({
-				api: this.api,
-				t: this.t,
-			})
+		/**
+		 * Hand back the invitations kept from a mail before the account
+		 * loads, so what they share is there on the first read: a claim
+		 * first, then a contact invitation, then one to act on someone's
+		 * behalf (site-mandates-the-represented-manage T4). The first answer
+		 * is the message.
+		 *
+		 * @return {Promise<void>} Resolves when redeemed.
+		 */
+		async redeemKeptInvitations() {
+			await this.handBackKeptClaim()
+			await this.redeemKeptInvitation(
+				'portaliq.contactInvitation',
+				async () =>
+					(await import('../shared/contactInvitation.js'))
+						.redeemKeptContactInvitation,
+			)
+			await this.redeemKeptInvitation(
+				'portaliq.mandateInvitation',
+				async () =>
+					(await import('../shared/mandateInvitation.js'))
+						.redeemKeptMandateInvitation,
+			)
+		},
 
-			// A kept invitation is handed back before the account loads, so
-			// what it shares is there on the first read.
+		/**
+		 * Hand back a kept claim; a claimed one changes who the session is,
+		 * so the session is read again.
+		 *
+		 * @return {Promise<void>} Resolves when redeemed.
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-parity-must-be-measured-before-the-react-portal-goes-req-srp-051
+		 */
+		async handBackKeptClaim() {
+			if (!this.claimStorage()?.getItem(CLAIM_STORAGE_KEY)) {
+				this.claimMessage = null
+				return
+			}
+			const { redeemKeptClaim } = await import('../shared/claimInvitation.js')
+			const api = await this.portalApiReady()
+			if (!api) {
+				return
+			}
 			this.claimMessage = await redeemKeptClaim({
-				api: this.api,
+				api,
 				session: this.session,
 				t: this.t,
 				storage: this.claimStorage(),
 			})
+			if (this.claimMessage?.claimed) {
+				await this.reloadSession()
+			}
+		},
 
+		/**
+		 * Hand back one kept invitation, loading its redeemer only when the
+		 * mail left one; it answers only when nothing answered before it.
+		 *
+		 * @param {string} key The sessionStorage key the invitation is kept under.
+		 * @param {() => Promise<(kept: object) => Promise<object|null>>} redeemerOf Loads the invitation's redeemer.
+		 * @return {Promise<void>} Resolves when redeemed.
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-parity-must-be-measured-before-the-react-portal-goes-req-srp-051
+		 */
+		async redeemKeptInvitation(key, redeemerOf) {
+			if (!this.claimStorage()?.getItem(key)) {
+				return
+			}
+			const redeem = await redeemerOf()
+			const api = await this.portalApiReady()
+			if (!api) {
+				return
+			}
+			this.claimMessage =
+				this.claimMessage
+				|| (await redeem({
+					api,
+					session: this.session,
+					t: this.t,
+					storage: this.claimStorage(),
+				}))
+		},
+
+		/**
+		 * Open the account with a session, else try a silent sign-in.
+		 *
+		 * @return {Promise<void>} Resolves when the account loaded.
+		 */
+		async enterAccount() {
 			if (this.session) {
 				await this.loadAccount()
 			} else {
@@ -1510,15 +2422,35 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when the account is read again.
 		 *
-		 * @spec openspec/changes/invitation-code-from-a-letter/specs/portal-identity-space/spec.md
+		 * @spec openspec/specs/portal-identity-space/spec.md
 		 */
 		async onCodeClaimed() {
+			const { codeOutcome } = await import('../shared/claimInvitation.js')
 			this.claimMessage = {
 				role: 'status',
 				text: this.t(codeOutcome({ ok: true }).text),
 			}
 			window.scrollTo?.({ top: 0 })
+			await this.reloadSession()
 			await this.loadAccount()
+		},
+
+		/**
+		 * Read the session again after a claim. A claim can move a person's
+		 * own account into the invitation's audience and hand back a new
+		 * bearer for it; the session read here then names that audience.
+		 *
+		 * @return {Promise<void>} Resolves when the session is read again.
+		 *
+		 * @spec openspec/specs/portal-identity-space/spec.md
+		 */
+		async reloadSession() {
+			const session = await fetchSession(authBaseFrom(resolveApiBase()))
+			if (session) {
+				await this.portalApiReady()
+				this.session = session
+				this.watchIdle()
+			}
 		},
 
 		/**
@@ -1527,7 +2459,7 @@ export default {
 		 *
 		 * @return {Storage|null}
 		 *
-		 * @spec openspec/changes/invitation-secret-joins-the-signed-in-account/specs/portal-identity-space/spec.md
+		 * @spec openspec/specs/portal-identity-space/spec.md
 		 */
 		claimStorage() {
 			try {
@@ -1547,7 +2479,7 @@ export default {
 		 * @param {Array<object>} fallback What a refused read answers.
 		 * @return {Promise<Array<object>>} The read's answer, or the fallback.
 		 *
-		 * @spec openspec/changes/portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
+		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 */
 		async unlessSignInNeeded(read, fallback) {
 			try {
@@ -1561,6 +2493,45 @@ export default {
 		},
 
 		/**
+		 * The portal API, once its module is in (lib/portalApiLoader.js); null
+		 * when it could not be loaded, so the caller leaves its read for the
+		 * next time.
+		 *
+		 * @return {Promise<object|null>} The bound API, or null.
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-parity-must-be-measured-before-the-react-portal-goes-req-srp-051
+		 */
+		async portalApiReady() {
+			try {
+				await loadPortalApi()
+			} catch {
+				return null
+			}
+			return this.api
+		},
+
+		/**
+		 * Load the resident menu (lib/residentMenu.js) once, beside the
+		 * account reads: only a signed-in resident sees it, so a public
+		 * first load does not carry it (public-bundle-budget).
+		 *
+		 * @return {Promise<void>} Resolves when it is loaded.
+		 *
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-the-residents-own-items-must-sit-in-a-menu-beside-the-content-req-srm-002
+		 */
+		async loadResidentMenu() {
+			if (this.residentMenuLib) {
+				return
+			}
+			try {
+				const lib = await import(/* webpackChunkName: "resident-menu" */ './lib/residentMenu.js')
+				this.residentMenuLib = markRaw({ ...lib })
+			} catch {
+				// The page still renders; only the own menu stays away until
+				// the next account read asks for it again.
+			}
+		},
+
+		/**
 		 * Read what the signed-in navigation is built from, as `/portal`
 		 * does: the contributions aggregate, the message threads and the
 		 * news feed, each fail-closed. Then follow the route the navigation
@@ -1568,10 +2539,10 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when loaded.
 		 *
-		 * @spec openspec/changes/portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
+		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 */
 		async loadAccount() {
-			if (!this.session) {
+			if (!this.session || !(await this.portalApiReady())) {
 				return
 			}
 			this.account = { ...this.account, loading: true }
@@ -1579,6 +2550,7 @@ export default {
 				this.api.getContributions(),
 				this.api.fetchThreads(),
 				this.api.fetchNewsFeed(),
+				this.loadResidentMenu(),
 			])
 			this.unreadOverride = null
 			this.contactPrompt = await contactPromptWanted(this.session)
@@ -1589,16 +2561,53 @@ export default {
 				news: news || [],
 			}
 			this.followAccountRoute()
-			this.recordRows = await loadPerRecordRows(
-				contributions?.contributions,
-				this.api,
-			)
+			this.recordRows = this.residentMenuLib
+				? await this.residentMenuLib.loadPerRecordRows(
+					contributions?.contributions,
+					this.api,
+				)
+				: {}
+			// The count beside "My tasks", from the same reads that page lists:
+			// the portal's tasks and what the apps ask in their tasks blocks.
+			this.openTasks = await this.myTasksCount(contributions)
 			// The mandates the resident holds, so the acting-for bar can name
 			// its party before Mijn zaken was opened (REQ-SMO-008). Only when
 			// the portal lists cases: that answer carries the mandates.
+			// The acting-for state loads with it, out of the public entry.
 			if (contributions?.cases?.enabled === true) {
-				learnMandates(await this.api.fetchMyCases().catch(() => null))
+				const [{ learnMandates }, answer] = await Promise.all([
+					import('./components/e/actingFor.js'),
+					this.api.fetchMyCases().catch(() => null),
+				])
+				learnMandates(answer)
 			}
+		},
+
+		/**
+		 * The count beside "My tasks": the portal's open tasks plus the open
+		 * rows of the apps' tasks blocks, as the page lists both; none when
+		 * the portal has no tasks section.
+		 *
+		 * @param {object|null} contributions The contributions aggregate.
+		 * @return {Promise<number>} The count.
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
+		 */
+		async myTasksCount(contributions) {
+			if (shellSections({ session: this.session, ...this.account }).tasks !== true) {
+				return 0
+			}
+			const portal = typeof this.api.fetchTasks === 'function' && this.residentMenuLib
+				? this.residentMenuLib.openTaskCount(await this.api.fetchTasks().catch(() => null))
+				: 0
+			// The tasks page's own chunk: the shell's entry stays as small as it was.
+			const { contributedTaskCount } = await import('./pages/inbox/contributedTasks.js')
+			const apps = await contributedTaskCount(
+				contributions,
+				typeof this.api.fetchCollection === 'function'
+					? (collection, options) => this.api.fetchCollection(collection, options)
+					: null,
+			).catch(() => 0)
+			return portal + apps
 		},
 
 		/**
@@ -1609,7 +2618,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
+		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 */
 		forgetAccount() {
 			this.account = {
@@ -1620,9 +2629,24 @@ export default {
 			}
 			this.unreadOverride = null
 			this.recordRows = {}
+			this.openTasks = 0
 			this.contactPrompt = false
-			forgetActingFor()
-			forgetClaimSecret(this.claimStorage())
+			// Whom they acted for is dropped from this tab at once; the
+			// acting-for state (components/e/actingFor.js, not in the entry)
+			// forgets it as soon as its module is in.
+			try {
+				window.sessionStorage.removeItem(ACTING_FOR_KEY)
+			} catch {
+				// Without storage nothing was kept.
+			}
+			import('./components/e/actingFor.js')
+				.then(({ forgetActingFor }) => forgetActingFor())
+				.catch(() => {})
+			try {
+				this.claimStorage()?.removeItem(CLAIM_STORAGE_KEY)
+			} catch {
+				// Without storage nothing was kept.
+			}
 			try {
 				window.sessionStorage.removeItem(OPEN_STORAGE_KEY)
 				window.sessionStorage.removeItem(TASK_STORAGE_KEY)
@@ -1638,13 +2662,22 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
+		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 */
 		followAccountRoute() {
 			if (!this.session || this.nav.length === 0) {
 				return
 			}
 			// A kept record link opens the page that shows its collection.
+			// A kept export link opens My details, which saves the zip.
+			const details = this.nav.find((entry) => entry.special === 'details')
+			if (details && hasDownloadToken(this.sessionStore())) {
+				this.freshSignIn = false
+				if (this.route !== routeForNav(details)) {
+					this.replaceRoute(routeForNav(details))
+				}
+				return
+			}
 			const opened = openRecordEntry(this.nav)
 			if (opened) {
 				this.freshSignIn = false
@@ -1668,7 +2701,7 @@ export default {
 		 * @param {string} target A navigation key, a section name or a route.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
+		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 */
 		goSection(target) {
 			const value = String(target || '')
@@ -1686,11 +2719,24 @@ export default {
 		},
 
 		/**
+		 * This tab's sessionStorage, or null where it cannot be read.
+		 *
+		 * @return {Storage|null}
+		 */
+		sessionStore() {
+			try {
+				return window.sessionStorage
+			} catch {
+				return null
+			}
+		},
+
+		/**
 		 * Keep a record link from the address for after the sign-in.
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-a-record-link-must-open-its-record-after-sign-in-req-srp-021
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-record-link-must-open-its-record-after-sign-in-req-srp-021
 		 */
 		keepOpenTarget() {
 			let storage = null
@@ -1699,7 +2745,10 @@ export default {
 			} catch {
 				// Without storage the link lives as long as this page view.
 			}
-			consumeOpenTarget(window.location, window.history, storage)
+			// A mailed export link (download-everything-we-hold) waits the same way.
+			if (!keepDownloadToken(window.location, window.history, storage)) {
+				consumeOpenTarget(window.location, window.history, storage)
+			}
 		},
 
 		/**
@@ -1708,12 +2757,15 @@ export default {
 		 * @param {string} route The route.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
+		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 */
 		replaceRoute(route) {
 			this.route = route
-			const url = new URL(window.location.href)
-			url.searchParams.set('route', route)
+			const url = addressAfterMove(
+				route,
+				window.location.href,
+				runtimeConfig(),
+			)
 			window.history.replaceState({}, '', url)
 			this.applyDocumentTitle()
 		},
@@ -1724,11 +2776,16 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when signed in, or refused.
 		 *
-		 * @spec openspec/changes/portal-signin-on-its-own-address/tasks.md#T2
+		 * @spec openspec/changes/archive/2026-10-07-portal-signin-on-its-own-address/tasks.md#T2
 		 */
 		async devLogin() {
 			this.devError = ''
-			const minted = await this.api.devLogin(
+			const api = await this.portalApiReady()
+			if (!api) {
+				this.devError = this.t('Dev-login request failed.')
+				return
+			}
+			const minted = await api.devLogin(
 				this.signinConfig.audience || undefined,
 			)
 			if (!minted) {
@@ -1759,19 +2816,36 @@ export default {
 			} catch {
 				return
 			}
-			const url = silentSignInUrl(
-				{
-					apiBase: authBaseFrom(resolveApiBase()),
-					signinOrganisation: this.signinConfig.signinOrganisation || '',
-					silentSignIn: this.signinConfig.silentSignIn || '',
-					organisationSlug: this.site.slug || this.portalSlug || '',
-				},
-				store,
-			)
-			if (url) {
-				const back = window.location.pathname + window.location.search
-				window.location.assign(`${url}&returnTo=${encodeURIComponent(back)}`)
+			this.goToSilentSignIn(silentSignInUrl(this.silentSignInConfig(), store))
+		},
+
+		/**
+		 * Where a silent sign-in starts: the auth edge, the organisation and
+		 * its provider, and the portal.
+		 *
+		 * @return {{apiBase: string, signinOrganisation: string, silentSignIn: string, organisationSlug: string}}
+		 */
+		silentSignInConfig() {
+			return {
+				apiBase: authBaseFrom(resolveApiBase()),
+				signinOrganisation: this.signinConfig.signinOrganisation || '',
+				silentSignIn: this.signinConfig.silentSignIn || '',
+				organisationSlug: this.site.slug || this.portalSlug || '',
 			}
+		},
+
+		/**
+		 * Go to a silent sign-in, returning to this page; nothing without one.
+		 *
+		 * @param {string} url The silent sign-in address, or ''.
+		 * @return {void}
+		 */
+		goToSilentSignIn(url) {
+			if (!url) {
+				return
+			}
+			const back = window.location.pathname + window.location.search
+			window.location.assign(`${url}&returnTo=${encodeURIComponent(back)}`)
 		},
 
 		/**
@@ -1798,18 +2872,47 @@ export default {
 				return
 			}
 
-			// The page's search title first (site-page-seo-history-and-media),
-			// so the tab reads what the server already put in the head.
-			let pageName = this.accountRoute
-				? this.accountEntry?.label || this.t('My area')
-				: this.page?.seo?.title || this.page?.title
-			if (this.sharedDossierRoute) {
-				pageName = this.sharedDossierTitle || this.t('Shared dossier')
-			}
+			const pageName = this.tabPageName()
 			document.title =
 				pageName && pageName !== portalName
 					? `${pageName} - ${portalName}`
 					: portalName
+		},
+
+		/**
+		 * The name of what the tab shows: the subject, else the statement,
+		 * else the shared dossier, else the route's own page.
+		 *
+		 * @return {string|undefined} The name.
+		 */
+		tabPageName() {
+			if (this.subject) {
+				return this.subject.title
+			}
+			if (this.statementRoute) {
+				return this.t('Accessibility statement')
+			}
+			if (this.sharedDossierRoute) {
+				return this.sharedDossierTitle || this.t('Shared dossier')
+			}
+			if (this.surveyRoute) {
+				return this.surveyTitle || this.t('Survey')
+			}
+			return this.routePageName()
+		},
+
+		/**
+		 * The name of the route's own page: the account entry in the account
+		 * area, else the page's search title first
+		 * (site-page-seo-history-and-media), so the tab reads what the server
+		 * already put in the head.
+		 *
+		 * @return {string|undefined} The name.
+		 */
+		routePageName() {
+			return this.accountRoute
+				? this.accountEntry?.label || this.t('My area')
+				: this.page?.seo?.title || this.page?.title
 		},
 
 		/**
@@ -1899,6 +3002,9 @@ export default {
 			}
 			this.idleSignedOut = false
 			this.idleTracker.start(this.session)
+			if (idlePreviewWanted(this.session, window.location.search)) {
+				this.idleWarning = true
+			}
 		},
 
 		/**
@@ -1927,15 +3033,111 @@ export default {
 		},
 
 		/**
+		 * Take what a block on the page shows (a news article's title and
+		 * section) for the breadcrumb, the menu and the tab.
+		 *
+		 * @param {object|null} told What the block emitted.
+		 * @return {void}
+		 *
+		 * @spec openspec/changes/archive/2026-11-29-site-article-page-follows-the-board/specs/site-look/spec.md#requirement-a-news-article-reads-like-the-article-board
+		 */
+		onSubject(told) {
+			this.subject = subjectOf(told)
+			this.applyDocumentTitle()
+		},
+
+		/**
 		 * Take the shared dossier's title for the tab and the breadcrumb.
 		 *
 		 * @param {string} title The dossier's title, or ''.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-shared-dossier/specs/site-shared-dossier/spec.md#requirement-a-shared-dossier-link-must-open-a-public-page-req-ssd-001
+		 * @spec openspec/specs/site-shared-dossier/spec.md#requirement-a-shared-dossier-link-must-open-a-public-page-req-ssd-001
 		 */
 		onSharedDossierLoaded(title) {
 			this.sharedDossierTitle = title || ''
+			this.applyDocumentTitle()
+		},
+
+		/**
+		 * Take the survey's title for the tab and the breadcrumb.
+		 *
+		 * @param {string} title The survey's title, or ''.
+		 * @return {void}
+		 *
+		 * @spec openspec/specs/site-survey-answer/spec.md#requirement-a-survey-link-must-open-a-public-form-req-ssa-001
+		 */
+		onSurveyLoaded(title) {
+			this.surveyTitle = title || ''
+			this.applyDocumentTitle()
+		},
+
+		/**
+		 * The last crumb's label on a route whose trail is only home and itself,
+		 * or null on any other route.
+		 *
+		 * @return {string|null} The label.
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-every-public-document-has-a-page-of-its-own-req-pdc-002
+		 */
+		ownRouteCrumbLabel() {
+			const own = [
+				{
+					on: this.statementRoute,
+					label: () => this.t('Accessibility statement'),
+				},
+				{
+					on: this.documentRoute,
+					label: () =>
+						this.subject ? this.subject.title : this.t('Document'),
+				},
+				{
+					on: this.sharedDossierRoute,
+					label: () => this.sharedDossierTitle || this.t('Shared dossier'),
+				},
+				{
+					on: this.surveyRoute,
+					label: () => this.surveyTitle || this.t('Survey'),
+				},
+			].find((row) => Boolean(row.on))
+			return own === undefined ? null : own.label()
+		},
+
+		/**
+		 * A two-crumb trail: home, then the current route under the given label.
+		 *
+		 * @param {string} label The current route's label.
+		 * @return {Array<object>} `{route, label, href}` crumbs, home first.
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-every-public-document-has-a-page-of-its-own-req-pdc-002
+		 */
+		homeAndHereCrumbs(label) {
+			return [
+				{ route: '/', label: this.t('Home'), href: this.hrefForRoute('/') },
+				{ route: this.route, label, href: this.hrefForRoute(this.route) },
+			]
+		},
+
+		/**
+		 * A document page found nothing: the not-found page renders, with
+		 * nothing of the document (REQ-PDC-002).
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-every-public-document-has-a-page-of-its-own-req-pdc-002
+		 */
+		onDocumentMissing() {
+			this.subject = null
+			this.error = { status: 404 }
+			this.applyDocumentTitle()
+		},
+
+		/**
+		 * A document page names its document, for the trail and the tab.
+		 *
+		 * @param {{title: string}|null} subject What the page shows.
+		 * @return {void}
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-every-public-document-has-a-page-of-its-own-req-pdc-002
+		 */
+		onDocumentSubject(subject) {
+			this.subject = subject
 			this.applyDocumentTitle()
 		},
 
@@ -1947,80 +3149,168 @@ export default {
 		 * @return {Promise<void>} Resolves when loaded.
 		 *
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-unpublished-content-must-be-indistinguishable-from-absent-content
-		 * @spec openspec/changes/site-shows-what-was-published/specs/portal-in-place-editing/spec.md#requirement-the-site-must-show-what-an-editor-published-not-a-cached-copy-req-ssp-001
+		 * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-site-must-show-what-an-editor-published-not-a-cached-copy-req-ssp-001
 		 */
 		async loadRoute(route, { fresh = false } = {}) {
 			this.signInNeeded = false
+			this.subject = null
+			if (this.openPagelessRoute(route)) {
+				return
+			}
+
+			// The accessibility statement opens on every portal: the portal's
+			// own page at the route when it authored one, else the generated
+			// statement, never "not found".
+			this.statementAuthored = false
+			if (isStatementRoute(route)) {
+				await this.openStatementRoute(route, fresh)
+				return
+			}
+
+			await this.openPageRoute(route, fresh)
+		},
+
+		/**
+		 * Open a route that renders without a CMS page: the signed-in area, a
+		 * shared dossier, the co-sign page or a document page.
+		 *
+		 * @param {string} route The in-portal route.
+		 * @return {boolean} Whether the route was one of them.
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-every-public-document-has-a-page-of-its-own-req-pdc-002
+		 */
+		openPagelessRoute(route) {
 			// The signed-in area renders from the session, not from a CMS
 			// page, so no page is read for it.
 			if (isAccountRoute(route)) {
-				this.page = null
-				this.error = null
-				this.routeParam = ''
-				this.loading = false
-				this.followAccountRoute()
-				this.applyDocumentTitle()
-				return
+				this.openAccountRoute()
+				return true
 			}
 
 			// A shared dossier link renders from opencatalogi's answer, not
 			// from a CMS page, so it opens on every portal without one.
 			if (isSharedDossierRoute(route)) {
-				this.page = null
-				this.error = null
-				this.routeParam = ''
-				this.sharedDossierTitle = ''
-				this.loading = false
-				this.applyDocumentTitle()
-				return
+				this.openSharedDossierRoute()
+				return true
 			}
 
-			this.loading = true
+			// A survey link renders from OpenRegister's public survey door,
+			// not from a CMS page, so it opens on every portal without one.
+			if (isSurveyRoute(route)) {
+				this.openSharedDossierRoute()
+				this.surveyTitle = ''
+				return true
+			}
+
+			// The co-sign page works from the code and the co-signer's own
+			// sign-in, so it opens on every portal without a CMS page.
+			if (isCosignRoute(route)) {
+				this.openSharedDossierRoute()
+				return true
+			}
+
+			// A document page renders from opencatalogi's public read, so it
+			// opens on every portal without a CMS page (REQ-PDC-002).
+			if (documentRouteOf(route) !== null) {
+				this.openSharedDossierRoute()
+				return true
+			}
+
+			// A contributed page renders from the contributions already
+			// loaded; an unknown app or page is the site's not-found state
+			// (REQ-PTB-011).
+			if (parseContributionRoute(route) !== null) {
+				this.openSharedDossierRoute()
+				this.error =
+					resolveContributionPage(this.contributions, route) === null
+						? { status: 404 }
+						: null
+				return true
+			}
+			return false
+		},
+
+		/**
+		 * Open the signed-in area.
+		 *
+		 * @return {void}
+		 */
+		openAccountRoute() {
+			this.page = null
 			this.error = null
 			this.routeParam = ''
-			try {
-				this.page = await fetchPage(route, this.portalSlug, { fresh })
-			} catch (error) {
-				// A ROUTE CAN ADDRESS A THING RATHER THAN A PAGE.
-				//
-				// `/publicatie/8f21…` is one page and thousands of subjects; no
-				// CMS holds a page per publication. So an unresolved route
-				// falls back to its PARENT and hands the trailing segment to
-				// the page as `routeParam`, which is how `/publicatie/<id>`
-				// resolves to the `/publicatie` page rendering that id.
-				//
-				// Only ONE level, and only on a 404. Walking all the way up
-				// would make `/does/not/exist` render the home page — a
-				// mistyped URL answering with content is worse than answering
-				// with "not found", because nothing tells the visitor they are
-				// in the wrong place.
-				const parent = this.parentRoute(route)
-				if (this.isNotFound(error) === true && parent !== null) {
-					try {
-						this.page = await fetchPage(parent, this.portalSlug, {
-							fresh,
-						})
-						this.routeParam = route.slice(parent.length + 1)
-						this.loading = false
-						return
-					} catch (parentError) {
-						this.error = parentError
-						this.page = null
-						this.loading = false
-						return
-					}
-				}
+			this.loading = false
+			this.followAccountRoute()
+			this.applyDocumentTitle()
+		},
 
-				this.page = null
-				// A page behind the portal's sign-in shows the way in rather
-				// than an error: the signed-in area renders signed out.
-				this.signInNeeded = Boolean(
-					error && (error.status === 401 || error.status === 403),
-				)
-				// A 404 is information, not a fault — an unknown route and an
-				// unpublished page are answered identically by the API on
-				// purpose, and both belong on screen as "not found".
-				this.error = error
+		/**
+		 * Open a shared dossier link; the dossier names itself once loaded.
+		 *
+		 * @return {void}
+		 */
+		openSharedDossierRoute() {
+			this.page = null
+			this.error = null
+			this.routeParam = ''
+			this.sharedDossierTitle = ''
+			this.loading = false
+			this.applyDocumentTitle()
+		},
+
+		/**
+		 * Open the accessibility statement: the authored page when there is
+		 * one, which editors may then edit, else the generated statement.
+		 *
+		 * @param {string} route The in-portal route.
+		 * @param {boolean} fresh Whether to read past the browser cache.
+		 * @return {Promise<void>} Resolves when loaded.
+		 */
+		async openStatementRoute(route, fresh) {
+			this.error = null
+			this.routeParam = ''
+			this.loading = true
+			this.page = await authoredStatement(() =>
+				fetchPage(route, this.portalSlug, {
+					fresh,
+					locale: this.chosenLocale,
+				}),
+			)
+			await this.showStatement()
+		},
+
+		/**
+		 * Show the statement just read: the authored page, which editors may
+		 * then edit, or the generated statement without one.
+		 *
+		 * @return {Promise<void>} Resolves when shown.
+		 */
+		async showStatement() {
+			this.statementAuthored = this.page !== null
+			this.loading = false
+			this.applyDocumentTitle()
+			if (this.statementAuthored) {
+				await this.refreshEditingContext()
+			}
+		},
+
+		/**
+		 * Open a CMS page by route, falling back to its parent when the route
+		 * addresses a thing rather than a page.
+		 *
+		 * @param {string} route The in-portal route.
+		 * @param {boolean} fresh Whether to read past the browser cache.
+		 * @return {Promise<void>} Resolves when loaded.
+		 */
+		async openPageRoute(route, fresh) {
+			this.startPageRead()
+			try {
+				this.page = await this.readPage(route, fresh)
+				this.readParentTitles(route)
+			} catch (error) {
+				if (await this.openParentPage({ route, fresh }, error)) {
+					return
+				}
+				this.showPageError(error)
 			} finally {
 				this.loading = false
 			}
@@ -2029,6 +3319,112 @@ export default {
 			// editors and must not be able to delay — or fail — the content
 			// every other visitor came for.
 			await this.refreshEditingContext()
+		},
+
+		/**
+		 * Read the titles of the published pages above a route that no menu
+		 * names, once per language, so their crumbs name them. Only a route
+		 * that has such a parent asks; a failed read leaves the slug.
+		 *
+		 * @param {string} route The in-portal route.
+		 * @return {Promise<void>} Resolves when read.
+		 */
+		async readParentTitles(route) {
+			const unnamed = unnamedParentRoutes(route, (parent) =>
+				menuLabelFor(this.menus, parent),
+			)
+			if (unnamed.length === 0 || this.parentTitlesLocale === this.chosenLocale) {
+				return
+			}
+			const locale = this.chosenLocale
+			try {
+				const titles = pageTitlesByRoute(await fetchPages(this.portalSlug, locale))
+				this.parentTitles = titles
+				this.parentTitlesLocale = locale
+			} catch {
+				// The slug stays; the page itself is already shown.
+			}
+		},
+
+		/**
+		 * Clear the last page's error and segment and show the read going on.
+		 *
+		 * @return {void}
+		 */
+		startPageRead() {
+			this.loading = true
+			this.error = null
+			this.routeParam = ''
+		},
+
+		/**
+		 * Read one published page, in the visitor's language.
+		 *
+		 * @param {string} route The in-portal route.
+		 * @param {boolean} fresh Whether to read past the browser cache.
+		 * @return {Promise<object>} The page.
+		 */
+		readPage(route, fresh) {
+			return fetchPage(route, this.portalSlug, {
+				fresh,
+				locale: this.chosenLocale,
+			})
+		},
+
+		/**
+		 * Open the parent page of a route that was not found, handing it the
+		 * trailing segment.
+		 *
+		 * A ROUTE CAN ADDRESS A THING RATHER THAN A PAGE.
+		 *
+		 * `/publicatie/8f21…` is one page and thousands of subjects; no CMS
+		 * holds a page per publication. So an unresolved route falls back to
+		 * its PARENT and hands the trailing segment to the page as
+		 * `routeParam`, which is how `/publicatie/<id>` resolves to the
+		 * `/publicatie` page rendering that id.
+		 *
+		 * Only ONE level, and only on a 404. Walking all the way up would make
+		 * `/does/not/exist` render the home page — a mistyped URL answering
+		 * with content is worse than answering with "not found", because
+		 * nothing tells the visitor they are in the wrong place.
+		 *
+		 * @param {{route: string, fresh: boolean}} read The route that was read, and whether past the browser cache.
+		 * @param {Error} error Why the route's page was not read.
+		 * @return {Promise<boolean>} Whether the parent was tried, found or not.
+		 */
+		async openParentPage(read, error) {
+			const parent = this.parentRoute(read.route)
+			if (this.isNotFound(error) !== true || parent === null) {
+				return false
+			}
+			try {
+				this.page = await this.readPage(parent, read.fresh)
+				this.routeParam = read.route.slice(parent.length + 1)
+			} catch (parentError) {
+				this.error = parentError
+				this.page = null
+			}
+			this.loading = false
+			return true
+		},
+
+		/**
+		 * Show why a route's page is not there.
+		 *
+		 * @param {Error} error Why the page was not read.
+		 * @return {void}
+		 */
+		showPageError(error) {
+			this.page = null
+			// A page behind the portal's sign-in shows the way in rather
+			// than an error: the signed-in area renders signed out.
+			this.signInNeeded = Boolean(
+				error && (error.status === 401 || error.status === 403),
+			)
+			// A 404 is information, not a fault — an unknown route and an
+			// unpublished page are answered identically by the API on
+			// purpose, and both belong on screen as "not found".
+			this.error = error
 		},
 
 		/**
@@ -2056,7 +3452,7 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when the page is read.
 		 *
-		 * @spec openspec/changes/site-shows-what-was-published/specs/portal-in-place-editing/spec.md#requirement-the-site-must-show-what-an-editor-published-not-a-cached-copy-req-ssp-001
+		 * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-site-must-show-what-an-editor-published-not-a-cached-copy-req-ssp-001
 		 */
 		async refreshShownPage() {
 			if (this.routeParam !== '') {
@@ -2065,6 +3461,7 @@ export default {
 			try {
 				this.page = await fetchPage(this.route, this.portalSlug, {
 					fresh: true,
+					locale: this.chosenLocale,
 				})
 			} catch {
 				// Leaving edit mode reads the page again anyway; a failed
@@ -2217,17 +3614,13 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-body-must-be-either-a-widget-grid-or-markdown
 		 */
 		goSearch(term) {
-			const url = new URL(window.location.href)
-			// The portal the page is served as stays on the address: on an
-			// instance with several portals, an address without it opens
-			// another portal, or none, after a reload or in a new tab.
-			const portal = url.searchParams.get('portal')
-			url.search = ''
-			url.hash = ''
-			if (portal) {
-				url.searchParams.set('portal', portal)
-			}
-			url.searchParams.set('route', this.searchRoute)
+			// The portal and the chosen language stay on the address, as on
+			// every link (addressOfRoute).
+			const url = addressOfRoute(
+				this.searchRoute,
+				window.location.href,
+				runtimeConfig(),
+			)
 			if (term) {
 				url.searchParams.set('_search', term)
 			}
@@ -2244,7 +3637,7 @@ export default {
 		 * @param {object} block The region's block.
 		 * @return {object} The authored props.
 		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
 		 */
 		authoredProps(block) {
 			return withoutStyling(block.props)
@@ -2263,33 +3656,35 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-body-must-be-either-a-widget-grid-or-markdown
 		 */
 		hrefForRoute(route) {
-			const url = new URL(window.location.href)
-			// The portal the page is served as stays on the address: on an
-			// instance with several portals, an address without it opens
-			// another portal, or none, after a reload or in a new tab.
-			const portal = url.searchParams.get('portal')
-			url.search = ''
-			url.hash = ''
-			if (portal) {
-				url.searchParams.set('portal', portal)
-			}
-			if (route && route !== '/') {
-				url.searchParams.set('route', route)
-			}
-
-			return url.toString()
+			// A short address on a host that serves the site at its root, the
+			// long one anywhere else (siteAddress.js).
+			return addressOfRoute(
+				route,
+				window.location.href,
+				runtimeConfig(),
+			).toString()
 		},
 
+		/**
+		 * Move to an in-site route and add it to the history, in the
+		 * addressing of this host (siteAddress.js).
+		 *
+		 * @param {string} link The route, with a leading slash.
+		 * @return {void}
+		 *
+		 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-the-renderer-must-read-and-write-the-addresses-of-its-host-req-srh-004
+		 */
 		go(link) {
 			if (!link || !link.startsWith('/')) {
 				return
 			}
 
-			this.route = link
-			const url = new URL(window.location.href)
-			url.searchParams.set('route', link)
+			// A link may carry a query (a lookup form's answers): the route is its path.
+			const { path } = splitRoute(link)
+			this.route = path
+			const url = addressAfterMove(link, window.location.href, runtimeConfig())
 			window.history.pushState({}, '', url)
-			this.loadRoute(link)
+			this.loadRoute(path)
 		},
 	},
 }
@@ -2326,7 +3721,11 @@ body.layout-base {
 	min-height: 100vh;
 	margin: 0;
 	background-image: none;
-	background-color: var(--nldesign-color-page-background, #fff);
+	/* The page takes the theme's document ground (REQ-PTB-001); no literal. */
+	background-color: var(
+		--nldesign-color-page-background,
+		var(--utrecht-document-background-color, Canvas)
+	);
 	overflow: auto;
 }
 
@@ -2345,6 +3744,20 @@ body.layout-base #content.app-public {
 body.layout-base .pq-site {
 	width: 100%;
 	min-height: 100vh;
+}
+
+/* The space between a page's last block and the footer: the theme's, none
+   unless a portal's tokens set it (board rijkshuisstijl/PtStart: 56px). */
+.pq-site__page {
+	padding-block-end: var(--nldesign-site-page-end-space, 0);
+}
+
+/* A link inside running text stays in its sentence. The vendored nlds-app.css
+   makes every .utrecht-link a flex box (for links with an icon), which puts a
+   link in a paragraph or an inline span on a line of its own: notices, the
+   hero notice, markdown, inbox message text. Links that carry an icon keep it. */
+.pq-site :is(p, span) .utrecht-link:not(:has(svg, img)) {
+	display: inline;
 }
 /*
  * THE SIDE MENU LAYOUT (site-navigation-block). The layout row is the
@@ -2496,7 +3909,7 @@ body.layout-base .pq-site {
 	 * is what `utrecht-paragraph` sets anyway, so the blanket rule looked
 	 * right everywhere it happened to agree and was wrong everywhere else.
 	 */
-	background: var(--pq-bg-color, #ffffff);
+	background: var(--pq-bg-color, var(--utrecht-document-background-color, Canvas));
 	min-height: 100vh;
 
 	/*

@@ -124,10 +124,15 @@ if (!defined('OC_CONSOLE') && $portaliqNcRoot !== null) {
 // every object update 500). Inside the container Nextcloud loads them; outside
 // it, point PORTALIQ_OPENREGISTER_LIB at an openregister checkout's lib/ and
 // they autoload from there. Without either, those tests skip and say why.
+// The loader goes FIRST: composer's dev autoload maps OCA\OpenRegister\ to
+// tests/Stubs, and a stub contract loaded beside OpenRegister's real classes
+// fatals on the first signature they no longer share (ObjectService::searchObjects
+// took a SearchOptions in OpenRegister main, 30 Nov 2026). Stubs stay the
+// fallback for classes the checkout does not have.
 $portaliqOrLib = getenv('PORTALIQ_OPENREGISTER_LIB');
 if (is_string($portaliqOrLib) === true && $portaliqOrLib !== '' && is_dir($portaliqOrLib) === true) {
 	spl_autoload_register(
-		static function (string $class) use ($portaliqOrLib): void {
+		callback: static function (string $class) use ($portaliqOrLib): void {
 			if (str_starts_with($class, 'OCA\\OpenRegister\\') === false) {
 				return;
 			}
@@ -136,7 +141,9 @@ if (is_string($portaliqOrLib) === true && $portaliqOrLib !== '' && is_dir($porta
 			if (is_file($file) === true) {
 				require_once $file;
 			}
-		}
+		},
+		throw: true,
+		prepend: true
 	);
 }
 
@@ -180,13 +187,6 @@ if (interface_exists(\OCP\IUser::class) === false && is_dir(__DIR__ . '/../vendo
 	);
 }
 
-// Load the IMcpToolProvider stub when the openregister runtime (PR #1466,
-// ai-chat-companion-orchestrator) is absent. Also registered via autoload-dev
-// PSR-4 in composer.json (OCA\OpenRegister\ -> tests/Stubs/).
-if (interface_exists(\OCA\OpenRegister\Mcp\IMcpToolProvider::class) === false) {
-	require_once __DIR__ . '/Stubs/Mcp/IMcpToolProvider.php';
-}
-
 // Integriq's connection-registry events (adopt-connection-registry).
 // ConnectionReporter sends them by string class name behind class_exists
 // (ADR-041), so portaliq stays installable without integriq. The stubs mirror
@@ -198,9 +198,36 @@ if (interface_exists(\OCA\OpenRegister\Mcp\IMcpToolProvider::class) === false) {
 // so the leaf tests run in CI where no sibling checkout exists.
 foreach ([
 	'Exception\\NotImplementedException' => 'Exception/NotImplementedException.php',
+	// What OpenRegister throws when an owning app's hook stops a write (the-owning-apps-refusal-reads-as-no-longer-possible).
+	'Exception\\HookStoppedException' => 'Exception/HookStoppedException.php',
 	'Service\\Integration\\IntegrationProvider' => 'Service/Integration/IntegrationProvider.php',
+	// The object-scoped CRUD half of the contract and the refs it takes (openregister main, 25 Nov 2026).
+	'Kernel\\Contracts\\RegisterSchemaRef' => 'Kernel/Contracts/RegisterSchemaRef.php',
+	'Kernel\\Contracts\\ObjectRef' => 'Kernel/Contracts/ObjectRef.php',
+	'Service\\Integration\\RefIntegrationProvider' => 'Service/Integration/RefIntegrationProvider.php',
+	'Service\\Integration\\LeafIdentity' => 'Service/Integration/LeafIdentity.php',
+	'Service\\Integration\\LeafAvailability' => 'Service/Integration/LeafAvailability.php',
+	'Service\\Integration\\LeafRendering' => 'Service/Integration/LeafRendering.php',
 	'Service\\Integration\\LeafDescriptor' => 'Service/Integration/LeafDescriptor.php',
 	'Event\\RegisterLeafProvidersEvent' => 'Event/RegisterLeafProvidersEvent.php',
+	// The form submit and draft value objects (openregister #7788, #7964):
+	// DraftOwner first, the others name it.
+	// The audit-trail lookup PageHistory reads a page's versions with (openregister main, 28 Nov 2026).
+	'Db\\AuditTrail\\ActionLookupOptions' => 'Db/AuditTrail/ActionLookupOptions.php',
+	'Service\\Object\\DraftOwner' => 'Service/Object/DraftOwner.php',
+	'Service\\Object\\DiscardDraftRequest' => 'Service/Object/DiscardDraftRequest.php',
+	'Service\\Form\\FormSubmitter' => 'Service/Form/FormSubmitter.php',
+	'Service\\Form\\FormSubmission' => 'Service/Form/FormSubmission.php',
+	// What FormDestinationValidator::validate() takes (openregister main, 25 Nov 2026).
+	'Service\\Form\\FormDestination' => 'Service/Form/FormDestination.php',
+	// The concept register's reader (portal-identity-from-the-admin 3.1).
+	'Service\\Vocabulary\\ConceptRepository' => 'Service/Vocabulary/ConceptRepository.php',
+	// What ObjectService::saveObjects() takes (openregister #9108): the defaults first.
+	'Kernel\\Contracts\\Value\\BulkBatchDefaults' => 'Kernel/Contracts/Value/BulkBatchDefaults.php',
+	'Kernel\\Contracts\\Value\\BulkSaveOptions' => 'Kernel/Contracts/Value/BulkSaveOptions.php',
+	// What PartyTreeSource builds for OpenRegister's tree read and find (openregister main).
+	'Service\\Relation\\ObjectTreeQuery' => 'Service/Relation/ObjectTreeQuery.php',
+	'Kernel\\Contracts\\Value\\ObjectFindOptions' => 'Kernel/Contracts/Value/ObjectFindOptions.php',
 ] as $orStubClass => $orStubFile) {
 	if (class_exists('\\OCP\\EventDispatcher\\Event') === true
 		&& class_exists('\\OCA\\OpenRegister\\' . $orStubClass) === false
@@ -237,3 +264,6 @@ foreach (['ConnectionStatusReportedEvent', 'ConnectionRefreshRequestedEvent', 'D
 }
 
 unset($integriqStubEvent);
+
+// Nextcloud runtime doubles (OC, Doctrine DBAL constants) for a run without Nextcloud.
+require_once __DIR__ . '/Stubs/Nextcloud/runtime.php';

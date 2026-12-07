@@ -1,0 +1,7 @@
+# Tasks
+- [x] SchoolBlockKeys: `display: rows` and its keys; PHPUnit SchoolBlockKeysDirectTest
+- [x] datedTaskRows.js `datedTaskParts`; node tests/tasks-dated-rows.spec.mjs
+- [x] TasksBlock.vue: the rows display and its styles; "No date" in nl/en/fr/de
+- [x] mijn-kvk: tasks block `display: rows`, `textFields: [missingItems]`, `subtitleFields: [caseIdentifier, caseTitle]`, `subtitleFormats`, `dueInLine`, badge texts
+- [x] compdiff kvk-PtHome: the task panel pairs (needs the kvk seed's tasks for the measuring account, workspace-demo kpb/fenna-tasks-and-cases)
+  - Measured 6 Dec 2026 (live-3): NC 34 + PostgreSQL 16, php -S, OpenRegister main, portaliq development (+ #3836, #3837), dossiq, pipelinq, buildiq development, thematiq development a9b9874 with the kvk set applied, dossiq's four Handelsregister packages, `openregister:example-set:install kvk`, `portaliq:example-site:install mijn-kvk`, Fenna's account, tasks, branch case and messages as workspace-demo demos/kvk/snapshot/seed.sh makes them, compdiff (design-system bbb00bc) with the kvk.tsv rows (--ds kvk --chrome). kvk-PtHome: the task panel pairs, 1164 x 295 / 1164 x 295, first row inset 149 / 149, two dated rows from the seed's two requests. Its one flag (minInsetLeft 37.8 / 64.8) is the second row's date block: the board draws that request without a deadline ('Geen datum'), the seed and dossiq's aanvullingsverzoek schema give it one (hersteltermijn is required).

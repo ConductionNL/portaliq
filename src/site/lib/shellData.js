@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  */
 
+import { hrefForLocale } from './languageNav.js'
+
 /**
  * The shell blocks' data, derived from the portal's public record and menus.
  *
@@ -10,7 +12,7 @@
  * header and footer from the same record, and a test can pin each rule
  * without mounting anything.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
  */
 
 /**
@@ -18,15 +20,15 @@
  *
  * @type {Array<string>}
  */
-export const HEADER_VARIANTS = ['double', 'single']
+export const HEADER_VARIANTS = ['double', 'single', 'emblem']
 
 /**
  * The header variant to render: the portal's choice, or `double`.
  *
  * @param {object} site The public site record.
- * @return {string} `double` or `single`.
+ * @return {string} `double`, `single` or `emblem`.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
  */
 export function headerVariantOf(site) {
 	const chosen = String((site && site.headerVariant) || '')
@@ -43,6 +45,91 @@ export function headerVariantOf(site) {
  */
 export function headerMenusOf(menus) {
 	return (menus || []).filter((menu) => (menu.position || 0) === 0)
+}
+
+/**
+ * Whether a link names a page of this site (`/afval`), not another site
+ * (`https://...`, `//host`) or a mail or phone address.
+ *
+ * @param {string} link The authored link.
+ * @return {boolean} True for a path on this site.
+ *
+ * @spec openspec/specs/site-navigation/spec.md#requirement-a-menu-link-to-a-site-page-carries-the-sites-own-address
+ */
+export function isSiteRoute(link) {
+	return /^\/(?!\/)/.test(String(link || ''))
+}
+
+/**
+ * The href of an authored link: a site route in the site's own addressing,
+ * so it opens where the site is served under the app path as well as on a
+ * portal domain; anything else as it is.
+ *
+ * @param {string} link The authored link.
+ * @param {function(string): string|null} addressOf A route to the address that opens it.
+ * @param {string} [here] The address on screen, for a language link (`?lang=en`).
+ * @return {string} The href.
+ *
+ * @spec openspec/specs/site-navigation/spec.md#requirement-a-menu-link-to-a-site-page-carries-the-sites-own-address
+ * @spec openspec/specs/site-navigation/spec.md#requirement-a-block-link-to-a-site-page-carries-the-sites-own-address
+ * @spec openspec/specs/site-navigation/spec.md#requirement-a-menu-link-may-switch-the-page-to-another-language
+ */
+export function linkAddress(link, addressOf, here = globalThis.location?.href) {
+	const language = languageOfLink(link)
+	if (language !== '' && typeof here === 'string' && here !== '') {
+		return hrefForLocale(here, language)
+	}
+
+	return typeof addressOf === 'function' && isSiteRoute(link)
+		? addressOf(link)
+		: link
+}
+
+/**
+ * The language a link switches to, when the link is only that: `?lang=en`.
+ *
+ * A footer's "English" is authored as `?lang=en`. Followed as it is, the
+ * browser would replace the whole query and drop the portal and the page;
+ * as a language link it opens the same page in that language instead.
+ *
+ * @param {string} link The authored link.
+ * @return {string} The language tag, or '' for any other link.
+ *
+ * @spec openspec/specs/site-navigation/spec.md#requirement-a-menu-link-may-switch-the-page-to-another-language
+ */
+export function languageOfLink(link) {
+	const match = /^\?lang=([a-z]{2,3}(?:-[a-z0-9]{2,8})?)$/i.exec(String(link || ''))
+	return match ? match[1].toLowerCase() : ''
+}
+
+/**
+ * The menus with each item's `href` written in the site's own addressing, so
+ * a menu works where the site is served under the app path as well as on a
+ * portal domain. The item's `link` stays the route a click moves to; an item
+ * that already carries an `href`, or links elsewhere, is left as it is.
+ *
+ * @param {Array} menus The menus.
+ * @param {function(string): string} addressOf A route to the address that opens it.
+ * @return {Array} New menus; the input is not changed.
+ *
+ * @spec openspec/specs/site-navigation/spec.md#requirement-a-menu-link-to-a-site-page-carries-the-sites-own-address
+ */
+export function menusWithAddresses(menus, addressOf) {
+	const withAddress = (item) => {
+		const out = { ...item }
+		if (!out.href && isSiteRoute(out.link)) {
+			out.href = addressOf(out.link)
+		}
+		if (Array.isArray(item.items)) {
+			out.items = item.items.map(withAddress)
+		}
+		return out
+	}
+
+	return (menus || []).map((menu) => ({
+		...menu,
+		items: (menu.items || []).map(withAddress),
+	}))
 }
 
 /**
@@ -90,31 +177,63 @@ export function footerMenusOf(menus) {
  * renders without a guard per list.
  *
  * @param {object} site The public site record.
- * @return {object} `{description, colophon, socials, legalLinks, badges, cta, contact}`;
- *   `cta` is `{label, href}` or null, `contact` is `{title, lines}` or null.
+ * @return {object} `{description, colophon, socials, legalLinks, badges, cta, contact, ground?, brandColumn?}`;
+ *   `cta` is `{label, href}` or null, `contact` is `{title, lines}` or null; `ground: 'light'` and
+ *   `brandColumn: false` only when the portal set them.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
- * @spec openspec/changes/site-chrome-follows-the-design/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
+ * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
+ * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-stand-its-footer-on-a-light-ground-with-only-its-menu-columns
  */
 export function footerContentOf(site) {
 	const footer = (site && site.footer) || {}
-	const list = (value) => (Array.isArray(value) ? value : [])
 
 	return {
 		description: String(footer.description || ''),
 		colophon: String(footer.colophon || ''),
-		socials: list(footer.socials),
-		legalLinks: list(footer.legalLinks),
-		badges: list(footer.badges),
-		cta: footer.cta && footer.cta.label && footer.cta.href ? footer.cta : null,
-		contact:
-			footer.contact && list(footer.contact.lines).length > 0
-				? {
-						title: String(footer.contact.title || ''),
-						lines: footer.contact.lines,
-					}
-				: null,
+		socials: listOf(footer.socials),
+		legalLinks: listOf(footer.legalLinks),
+		badges: listOf(footer.badges),
+		cta: footerCta(footer.cta),
+		contact: footerContact(footer.contact),
+		// Only a footer that changes its look says so: the shape of every
+		// other footer stays as it was.
+		...(footer.ground === 'light' ? { ground: 'light' } : {}),
+		...(footer.brandColumn === false ? { brandColumn: false } : {}),
 	}
+}
+
+/**
+ * A value when it is a list, else an empty list.
+ *
+ * @param {unknown} value The value.
+ * @return {Array} The list.
+ */
+function listOf(value) {
+	return Array.isArray(value) ? value : []
+}
+
+/**
+ * The footer's call to action, only with both its label and its address.
+ *
+ * @param {object|undefined} cta The authored call to action.
+ * @return {object|null} It, or null.
+ */
+function footerCta(cta) {
+	return cta && cta.label && cta.href ? cta : null
+}
+
+/**
+ * The footer's contact block, only with at least one line.
+ *
+ * @param {object|undefined} contact The authored contact block.
+ * @return {{title: string, lines: Array}|null} The block, or null.
+ */
+function footerContact(contact) {
+	if (!contact || listOf(contact.lines).length === 0) {
+		return null
+	}
+	return { title: String(contact.title || ''), lines: contact.lines }
 }
 
 /**
@@ -127,7 +246,7 @@ export function footerContentOf(site) {
  * @param {Array}  menus The portal's menus.
  * @return {Array} `{label, href}` entries.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
  */
 export function legalLinksOf(site, menus) {
 	const authored = footerContentOf(site).legalLinks
@@ -154,7 +273,7 @@ export function legalLinksOf(site, menus) {
  * @param {object} site The public site record.
  * @return {object|null} `{href, label}` with an empty label meaning the block's default.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
  */
 export function registerRouteOf(site) {
 	const auth = (site && site.authentication) || {}
@@ -174,7 +293,7 @@ export function registerRouteOf(site) {
  * @param {object} site The public site record.
  * @return {{enabled: boolean, label: string, placeholder: string, route: string}} The box.
  *
- * @spec openspec/changes/site-chrome-follows-the-design/specs/site-chrome/spec.md#requirement-the-header-must-carry-the-search-box-and-one-way-to-the-own-area
+ * @spec openspec/specs/site-chrome/spec.md#requirement-the-header-must-carry-the-search-box-and-one-way-to-the-own-area
  */
 export function headerSearchOf(site) {
 	const search = (site && site.headerSearch) || {}
@@ -183,6 +302,9 @@ export function headerSearchOf(site) {
 		enabled: search.enabled === true,
 		label: String(search.label || ''),
 		placeholder: String(search.placeholder || ''),
+		// Suggestions while typing, unless the portal switches them off
+		// (search-suggestions-while-typing).
+		suggest: search.suggest !== false,
 		route: /^\/(?!\/)/.test(route) ? route : '/zoeken',
 	}
 }
@@ -196,22 +318,77 @@ export function headerSearchOf(site) {
  * @param {string} route The route.
  * @return {string} The menu item's name, or ''.
  *
- * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-a-breadcrumb-reads-like-the-menu
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-breadcrumb-reads-like-the-menu
  */
 export function menuLabelFor(menus, route) {
 	const wanted = String(route || '').replace(/\/+$/, '') || '/'
-	const walk = (items) => {
-		for (const item of items || []) {
-			const link = String(item?.link || '').replace(/\/+$/, '') || '/'
-			if (link === wanted && String(item?.name || '').trim() !== '') {
-				return String(item.name).trim()
-			}
-			const below = walk(item?.children || item?.items)
-			if (below !== '') {
-				return below
-			}
+	return menuItemLabel(
+		headerMenusOf(menus).flatMap((menu) => menu.items || []),
+		wanted,
+	)
+}
+
+/**
+ * The name of the first menu item, at any depth, that links to a route.
+ *
+ * @param {Array<object>|undefined} items The menu items.
+ * @param {string} wanted The route, without a trailing slash.
+ * @return {string} The name, or ''.
+ */
+function menuItemLabel(items, wanted) {
+	for (const item of items || []) {
+		const label = ownLabel(item, wanted)
+		if (label !== '') {
+			return label
 		}
-		return ''
+		const below = menuItemLabel(item?.children || item?.items, wanted)
+		if (below !== '') {
+			return below
+		}
 	}
-	return walk(headerMenusOf(menus).flatMap((menu) => menu.items || []))
+	return ''
+}
+
+/**
+ * A menu item's own name when it links to the route and has one, else ''.
+ *
+ * @param {object|null} item The menu item.
+ * @param {string} wanted The route, without a trailing slash.
+ * @return {string} The name, or ''.
+ */
+function ownLabel(item, wanted) {
+	const link = String(item?.link || '').replace(/\/+$/, '') || '/'
+	const name = String(item?.name || '').trim()
+	return link === wanted ? name : ''
+}
+
+/**
+ * The portal's footer in the page language: `translations[locale]`, else
+ * that of its language (`en` for `en-GB`), else the site's own. The content
+ * API already wrote each language over the site's own footer.
+ *
+ * @param {object|null|undefined} footer The public site's `footer`.
+ * @param {string} [locale] The page language.
+ * @return {object} The footer of that language.
+ * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-may-speak-each-language-of-the-site
+ */
+export function footerIn(footer, locale) {
+	const own = footer && typeof footer === 'object' ? footer : {}
+	const all =
+		own.translations && typeof own.translations === 'object'
+			? own.translations
+			: {}
+	const lang = String(locale || '')
+	const block = all[lang] || all[lang.split('-')[0]]
+	if (!block || typeof block !== 'object') {
+		return own
+	}
+	// How the footer stands on the page is the same in every language.
+	const look = {}
+	for (const key of ['ground', 'brandColumn']) {
+		if (key in own) {
+			look[key] = own[key]
+		}
+	}
+	return { ...look, ...block }
 }

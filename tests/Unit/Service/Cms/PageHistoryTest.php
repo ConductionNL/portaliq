@@ -9,6 +9,7 @@ namespace OCA\Portaliq\Tests\Unit\Service\Cms;
 
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrail;
+use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -32,6 +33,10 @@ class PageHistoryTest extends TestCase {
 	private const PAGE = 'a1b2c3d4-0000-4000-8000-000000000001';
 
 	public function testEveryPublishedBodyIsAVersionNewestFirst(): void {
+		if (class_exists(AuditTrail::class) === false) {
+			$this->markTestSkipped('OpenRegister is not installed in this environment.');
+		}
+
 		$friday = ['type' => 'grid', 'widgets' => [['id' => 'w1', 'widgetKey' => 'text', 'props' => ['text' => 'Friday']]]];
 		$monday = ['type' => 'grid', 'widgets' => [['id' => 'w1', 'widgetKey' => 'text', 'props' => ['text' => 'Monday']]]];
 
@@ -50,6 +55,10 @@ class PageHistoryTest extends TestCase {
 	}//end testEveryPublishedBodyIsAVersionNewestFirst()
 
 	public function testADraftSaveIsNotAVersion(): void {
+		if (class_exists(AuditTrail::class) === false) {
+			$this->markTestSkipped('OpenRegister is not installed in this environment.');
+		}
+
 		$versions = $this->history(rows: [
 			$this->row(id: 13, action: 'update', changed: ['draftBody' => ['old' => null, 'new' => ['type' => 'grid', 'widgets' => []]]], when: '2026-09-26 10:00:00', user: 'anna', name: 'Anna'),
 		])->versions(pageId: self::PAGE);
@@ -58,6 +67,10 @@ class PageHistoryTest extends TestCase {
 	}//end testADraftSaveIsNotAVersion()
 
 	public function testAPublicationWithoutItsBodyShowsWithoutARestore(): void {
+		if (class_exists(AuditTrail::class) === false) {
+			$this->markTestSkipped('OpenRegister is not installed in this environment.');
+		}
+
 		$versions = $this->history(rows: [
 			$this->row(id: 9, action: 'update', changed: ['status' => ['old' => 'draft', 'new' => 'published']], when: '2026-09-22 08:00:00', user: 'anna', name: ''),
 		])->versions(pageId: self::PAGE);
@@ -69,6 +82,10 @@ class PageHistoryTest extends TestCase {
 	}//end testAPublicationWithoutItsBodyShowsWithoutARestore()
 
 	public function testAnotherSchemasObjectLendsNoHistory(): void {
+		if (class_exists(AuditTrail::class) === false) {
+			$this->markTestSkipped('OpenRegister is not installed in this environment.');
+		}
+
 		$row = $this->row(id: 3, action: 'update', changed: ['body' => ['old' => null, 'new' => ['secret' => 'x']]], when: '2026-09-22 08:00:00', user: 'x', name: 'X');
 		$row->setSchema(99);
 
@@ -83,10 +100,17 @@ class PageHistoryTest extends TestCase {
 	}//end testWithoutOpenRegisterThereIsNoHistory()
 
 	public function testOnlyThePagesCreatesAndUpdatesAreRead(): void {
-		$trail = $this->getMockBuilder(AuditTrailMapper::class)->disableOriginalConstructor()->onlyMethods(['findForObjectByAction'])->getMock();
+		if (class_exists(AuditTrailMapper::class) === false) {
+			$this->markTestSkipped('OpenRegister is not installed in this environment.');
+		}
+
+		$trail = $this->getMockBuilder(className: AuditTrailMapper::class)->disableOriginalConstructor()->onlyMethods(['findObjectActions'])->getMock();
 		$trail->expects($this->once())
-			->method('findForObjectByAction')
-			->with($this->equalTo(self::PAGE), $this->equalTo(['create', 'update']), $this->greaterThan(0))
+			->method('findObjectActions')
+			->with(
+				$this->equalTo(value: self::PAGE),
+				$this->callback(callback: static fn (ActionLookupOptions $options): bool => $options->actions === ['create', 'update'] && $options->limit > 0)
+			)
 			->willReturn([]);
 
 		$this->build(trail: $trail)->versions(pageId: self::PAGE);
@@ -100,8 +124,8 @@ class PageHistoryTest extends TestCase {
 	 * @return PageHistory
 	 */
 	private function history(array $rows): PageHistory {
-		$trail = $this->getMockBuilder(AuditTrailMapper::class)->disableOriginalConstructor()->onlyMethods(['findForObjectByAction'])->getMock();
-		$trail->method('findForObjectByAction')->willReturn($rows);
+		$trail = $this->getMockBuilder(className: AuditTrailMapper::class)->disableOriginalConstructor()->onlyMethods(['findObjectActions'])->getMock();
+		$trail->method('findObjectActions')->willReturn($rows);
 
 		return $this->build(trail: $trail);
 	}//end history()

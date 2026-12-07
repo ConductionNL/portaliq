@@ -22,20 +22,22 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/guardian-direct-messages/design.md#api-design
+ * @spec openspec/changes/archive/2026-09-28-guardian-direct-messages/design.md#api-design
  */
 
 declare(strict_types=1);
 
 namespace OCA\Portaliq\Controller;
 
-use OCA\Portaliq\AppInfo\Application;
 use OCA\Portaliq\Auth\PortalProtected;
-use OCA\Portaliq\Service\Identity\PortalSelfServiceService;
-use OCA\Portaliq\Service\Messaging\GuardianMessageTranslator;
+use OCA\Portaliq\Kernel\AppIdentity;
+use OCA\Portaliq\Kernel\Contracts\GuardianMessageTranslatorInterface;
+use OCA\Portaliq\Kernel\Contracts\MessageContactReaderInterface;
+use OCA\Portaliq\Kernel\Contracts\PortalContactServiceInterface;
+use OCA\Portaliq\Kernel\Contracts\PortalSelfServiceServiceInterface;
+use OCA\Portaliq\Kernel\Contracts\BearerSessionResolverInterface;
 use OCA\Portaliq\Service\Messaging\GuardianMessagingLeafInterface;
-use OCA\Portaliq\Service\Messaging\MessageContactReader;
-use OCA\Portaliq\Service\PortalSessionService;
+use OCA\Portaliq\Service\Messaging\ThreadSummary;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -47,7 +49,10 @@ use OCP\IRequest;
 /**
  * Guardian read/create/post/mark-read path for message threads.
  *
- * @spec openspec/changes/guardian-direct-messages/design.md#api-design
+ * @spec openspec/changes/archive/2026-09-28-guardian-direct-messages/design.md#api-design
+ *
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The total is the sum of small private steps; each method stays under the method thresholds.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Each dependency is one optional reader of the resident's messaging.
  */
 class MessageGuardianController extends Controller implements PortalProtected {
 	/**
@@ -69,26 +74,29 @@ class MessageGuardianController extends Controller implements PortalProtected {
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
-	 * @param PortalSessionService $session Resolves the subject from the bearer.
+	 * @param BearerSessionResolverInterface $session Resolves the subject from the bearer.
 	 * @param GuardianMessagingLeafInterface $messaging The messaging leaf.
-	 * @param GuardianMessageTranslator|null $translator Shows messages in the reader's
+	 * @param GuardianMessageTranslatorInterface|null $translator Shows messages in the reader's
 	 *                                                   language (translated-message-notice).
 	 *                                                   Nullable and trailing so a
 	 *                                                   controller built by hand keeps
 	 *                                                   its old shape.
-	 * @param PortalSelfServiceService|null $selfService Reads the reader's own `messageLanguage`.
-	 * @param MessageContactReader|null $contacts Who the resident may write to, per record
+	 * @param PortalSelfServiceServiceInterface|null $selfService Reads the reader's own `messageLanguage`.
+	 * @param MessageContactReaderInterface|null $contacts Who the resident may write to, per record
 	 *                                            (site-messages-per-record).
+	 * @param PortalContactServiceInterface|null $portalContacts The resident's own approved contacts
+	 *                                                  (own-contacts-and-invitations T07).
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly PortalSessionService $session,
+		private readonly BearerSessionResolverInterface $session,
 		private readonly GuardianMessagingLeafInterface $messaging,
-		private readonly ?GuardianMessageTranslator $translator = null,
-		private readonly ?PortalSelfServiceService $selfService = null,
-		private readonly ?MessageContactReader $contacts = null,
+		private readonly ?GuardianMessageTranslatorInterface $translator = null,
+		private readonly ?PortalSelfServiceServiceInterface $selfService = null,
+		private readonly ?MessageContactReaderInterface $contacts = null,
+		private readonly ?PortalContactServiceInterface $portalContacts = null,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
@@ -102,25 +110,72 @@ class MessageGuardianController extends Controller implements PortalProtected {
 	 * @param string $recordRef The record the conversation is about ('' for the older rule).
 	 * @param string $title     The subject line.
 	 * @param string $body      The first message.
+	 * @param string $contactId One of the resident's own approved contact rows ('' for the rules above).
 	 *
 	 * @return JSONResponse `{id}` on success, 400 or 403 on refusal.
 	 *
-	 * @spec openspec/changes/guardian-direct-messages/specs/guardian-direct-messaging/spec.md#requirement-a-guardian-may-start-a-direct-thread-with-a-teacher-who-teaches-their-childs-group
-	 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+	 * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-a-guardian-may-start-a-direct-thread-with-a-teacher-who-teaches-their-childs-group
+	 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+	 * @spec openspec/changes/archive/2026-11-25-own-contacts-and-invitations/tasks.md#t07
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 20, period: 60)]
-	public function createThread(string $staffRef, string $recordRef = '', string $title = '', string $body = ''): JSONResponse {
+	public function createThread(
+		string $staffRef = '',
+		string $recordRef = '',
+		string $title = '',
+		string $body = '',
+		string $contactId = '',
+	): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
 			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($recordRef !== '') {
-			return $this->createContactThread(subject: $subject, staffRef: $staffRef, recordRef: $recordRef, title: $title, body: $body);
+		if ($contactId !== '' || $recordRef !== '') {
+			// The message is checked before any contact is looked up.
+			if ($this->fitsAMessage(title: $title, body: $body) === false) {
+				return new JSONResponse(['error' => 'invalid'], Http::STATUS_BAD_REQUEST);
+			}
+
+			$contact = $this->contactOf(subject: $subject, staffRef: $staffRef, recordRef: $recordRef, contactId: $contactId);
+
+			return $this->startConversation(subject: $subject, contact: $contact, title: $title, body: $body);
 		}
 
+		return $this->directThread(subject: $subject, staffRef: $staffRef);
+	}//end createThread()
+
+	/**
+	 * The contact a conversation starts with: one of the resident's own contact rows, else the
+	 * contact the app names for the record.
+	 *
+	 * @param array<string, mixed> $subject   The resolved subject.
+	 * @param string               $staffRef  The staff member's subjectRef.
+	 * @param string               $recordRef The record the conversation is about.
+	 * @param string               $contactId One of the resident's own approved contact rows, or ''.
+	 *
+	 * @return array<string, mixed>|null The proven contact, or null when refused.
+	 */
+	private function contactOf(array $subject, string $staffRef, string $recordRef, string $contactId): array|null {
+		$contact = $this->ownContact(subject: $subject, contactId: $contactId);
+		if ($contactId === '') {
+			$contact = $this->contacts?->contactFor(subject: $subject, staffRef: $staffRef, recordRef: $recordRef);
+		}
+
+		return $contact;
+	}//end contactOf()
+
+	/**
+	 * Start a direct thread with a staff member who teaches a group the guardian's audience reaches.
+	 *
+	 * @param array<string, mixed> $subject  The resolved subject.
+	 * @param string               $staffRef The staff member's subjectRef.
+	 *
+	 * @return JSONResponse `{id}`, or 403.
+	 */
+	private function directThread(array $subject, string $staffRef): JSONResponse {
 		$subjectRef = (string)($subject['subjectRef'] ?? '');
 		$id = $this->messaging->createThread(kind: 'direct', participantRefs: [$subjectRef, $staffRef], groupRef: null, createdBy: $subjectRef);
 		if ($id === null) {
@@ -128,14 +183,14 @@ class MessageGuardianController extends Controller implements PortalProtected {
 		}
 
 		return new JSONResponse(['id' => $id]);
-	}//end createThread()
+	}//end directThread()
 
 	/**
 	 * Every thread the guardian participates in.
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/guardian-direct-messages/design.md#api-design
+	 * @spec openspec/changes/archive/2026-09-28-guardian-direct-messages/design.md#api-design
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -147,9 +202,12 @@ class MessageGuardianController extends Controller implements PortalProtected {
 		}
 
 		$subjectRef = (string)($subject['subjectRef'] ?? '');
+		$names      = ($this->portalContacts?->contactNames(owner: $subjectRef, organisation: (string)($subject['organisation'] ?? '')) ?? []);
+		$summary    = new ThreadSummary(messaging: $this->messaging);
 		$threads    = [];
 		foreach ($this->messaging->listThreads(subjectRef: $subjectRef, isStaff: false) as $thread) {
-			$threads[] = $thread + ['summary' => $this->summaryOf(thread: $thread, subjectRef: $subjectRef)];
+			$named     = $this->namedForReader(thread: $thread, subjectRef: $subjectRef, names: $names);
+			$threads[] = $named + ['summary' => $summary->summaryOf(thread: $thread, readerRef: $subjectRef, isStaff: false)];
 		}
 
 		return new JSONResponse($threads);
@@ -161,7 +219,7 @@ class MessageGuardianController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{composeLabel, composeHint, contacts}`, or 401.
 	 *
-	 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+	 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -180,28 +238,22 @@ class MessageGuardianController extends Controller implements PortalProtected {
 	}//end contacts()
 
 	/**
-	 * A new conversation about one record: the contact is proven again on the
-	 * server, never taken from the browser, then the thread and its first
-	 * message are stored together.
+	 * A new conversation with a contact the server proved, never one taken
+	 * from the browser; the thread and its first message are stored together.
 	 *
-	 * @param array<string, mixed> $subject   The resolved subject.
-	 * @param string               $staffRef  The person written to.
-	 * @param string               $recordRef The record it is about.
-	 * @param string               $title     The subject line; the start of the message when empty.
-	 * @param string               $body      The first message.
+	 * @param array<string, mixed>      $subject The resolved subject.
+	 * @param array<string, mixed>|null $contact The proven contact, or null when refused.
+	 * @param string                    $title   The subject line; the start of the message when empty.
+	 * @param string                    $body    The first message.
 	 *
-	 * @return JSONResponse `{id}`, or 400 / 403.
+	 * @return JSONResponse `{id}`, or 403.
 	 *
-	 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+	 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+	 * @spec openspec/changes/archive/2026-11-25-own-contacts-and-invitations/tasks.md#t07
 	 */
-	private function createContactThread(array $subject, string $staffRef, string $recordRef, string $title, string $body): JSONResponse {
+	private function startConversation(array $subject, ?array $contact, string $title, string $body): JSONResponse {
 		$body  = trim($body);
 		$title = trim($title);
-		if ($body === '' || mb_strlen($body) > self::MAX_BODY || mb_strlen($title) > self::MAX_TITLE) {
-			return new JSONResponse(['error' => 'invalid'], Http::STATUS_BAD_REQUEST);
-		}
-
-		$contact = $this->contacts?->contactFor(subject: $subject, staffRef: $staffRef, recordRef: $recordRef);
 		if ($contact === null) {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
@@ -216,38 +268,75 @@ class MessageGuardianController extends Controller implements PortalProtected {
 		}
 
 		return new JSONResponse(['id' => $id]);
-	}//end createContactThread()
+	}//end startConversation()
 
 	/**
-	 * A thread's newest message and how many the reader has not read yet,
-	 * so the list can say "Nieuw" and show the start of the last message.
+	 * Whether a first message may be sent: not empty, and neither it nor
+	 * its subject line too long.
 	 *
-	 * @param array<string, mixed> $thread     The thread.
-	 * @param string               $subjectRef The reader.
+	 * @param string $title The subject line.
+	 * @param string $body  The message.
 	 *
-	 * @return array{unread: int, lastBody: string, lastSentAt: string, lastFromMe: bool}
-	 *
-	 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
+	 * @return bool
 	 */
-	private function summaryOf(array $thread, string $subjectRef): array {
-		$summary = ['unread' => 0, 'lastBody' => '', 'lastSentAt' => '', 'lastFromMe' => false];
-		$id      = (string)($thread['id'] ?? ($thread['uuid'] ?? ($thread['@self']['id'] ?? '')));
-		foreach (($this->messaging->listMessages(threadId: $id, subjectRef: $subjectRef, isStaff: false) ?? []) as $message) {
-			$fromMe = ((string)($message['senderRef'] ?? '') === $subjectRef);
-			if ($fromMe === false && in_array($subjectRef, (array)($message['readBy'] ?? []), true) === false) {
-				$summary['unread']++;
-			}
+	private function fitsAMessage(string $title, string $body): bool {
+		$body = trim($body);
 
-			$sentAt = (string)($message['sentAt'] ?? '');
-			if ($sentAt >= $summary['lastSentAt']) {
-				$summary['lastBody']   = (string)($message['body'] ?? '');
-				$summary['lastSentAt'] = $sentAt;
-				$summary['lastFromMe'] = $fromMe;
+		return $body !== '' && mb_strlen($body) <= self::MAX_BODY && mb_strlen(trim($title)) <= self::MAX_TITLE;
+	}//end fitsAMessage()
+
+	/**
+	 * One of the resident's own approved contacts as a conversation
+	 * partner, or null: a contact that is pending, removed or someone
+	 * else's never is (own-contacts-and-invitations REQ-ROC-001).
+	 *
+	 * @param array<string, mixed> $subject   The resolved subject.
+	 * @param string               $contactId The resident's own contact row.
+	 *
+	 * @return array<string, string>|null The contact in the shape a conversation takes.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-own-contacts-and-invitations/tasks.md#t07
+	 */
+	private function ownContact(array $subject, string $contactId): ?array {
+		$contact = $this->portalContacts?->approvedContact(
+			owner: (string)($subject['subjectRef'] ?? ''),
+			organisation: (string)($subject['organisation'] ?? ''),
+			id: $contactId
+		);
+		if ($contact === null) {
+			return null;
+		}
+
+		return ['staffRef' => $contact['ref'], 'name' => $contact['displayName'], 'role' => '', 'recordRef' => '', 'recordLabel' => ''];
+	}//end ownContact()
+
+	/**
+	 * A conversation between two residents carries the name the starter
+	 * gave it; the other side reads it under the name they know the
+	 * starter by, from their own contact row (own-contacts-and-invitations).
+	 *
+	 * @param array<string, mixed>  $thread     The thread.
+	 * @param string                $subjectRef The reader.
+	 * @param array<string, string> $names      The reader's contact names by reference.
+	 *
+	 * @return array<string, mixed> The thread.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-own-contacts-and-invitations/tasks.md#t07
+	 */
+	private function namedForReader(array $thread, string $subjectRef, array $names): array {
+		if ((string)($thread['recordRef'] ?? '') !== '' || is_array($thread['participantRefs'] ?? null) === false) {
+			return $thread;
+		}
+
+		foreach ($thread['participantRefs'] as $ref) {
+			if ($ref !== $subjectRef && isset($names[$ref]) === true) {
+				$thread['staffName'] = $names[$ref];
+				$thread['staffRole'] = '';
 			}
 		}
 
-		return $summary;
-	}//end summaryOf()
+		return $thread;
+	}//end namedForReader()
 
 	/**
 	 * Every message in a thread the guardian participates in.
@@ -257,8 +346,8 @@ class MessageGuardianController extends Controller implements PortalProtected {
 	 * @return JSONResponse The messages, or 404. A message translated into the
 	 *                      reader's `messageLanguage` carries `translation`.
 	 *
-	 * @spec openspec/changes/guardian-direct-messages/specs/guardian-direct-messaging/spec.md#requirement-every-readpostmark-read-re-verifies-participation-server-side
-	 * @spec openspec/changes/translated-message-notice/specs/guardian-message-translation/spec.md#requirement-the-stored-message-keeps-both-texts-and-the-provenance
+	 * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-every-readpostmark-read-re-verifies-participation-server-side
+	 * @spec openspec/specs/guardian-message-translation/spec.md#requirement-the-stored-message-keeps-both-texts-and-the-provenance
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -287,7 +376,7 @@ class MessageGuardianController extends Controller implements PortalProtected {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/translated-message-notice/specs/guardian-message-translation/spec.md#requirement-translation-work-per-request-is-bounded-and-skips-what-needs-none
+	 * @spec openspec/specs/guardian-message-translation/spec.md#requirement-translation-work-per-request-is-bounded-and-skips-what-needs-none
 	 */
 	private function inReadersLanguage(array $messages, string $subjectRef): array {
 		if ($this->translator === null || $this->selfService === null || $subjectRef === '') {
@@ -310,7 +399,7 @@ class MessageGuardianController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse 204 on success, 404 otherwise.
 	 *
-	 * @spec openspec/changes/guardian-direct-messages/specs/guardian-direct-messaging/spec.md#requirement-every-readpostmark-read-re-verifies-participation-server-side
+	 * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-every-readpostmark-read-re-verifies-participation-server-side
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -336,7 +425,7 @@ class MessageGuardianController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse 204 on success, 404 otherwise.
 	 *
-	 * @spec openspec/changes/guardian-direct-messages/specs/guardian-direct-messaging/spec.md#requirement-a-message-tracks-who-has-read-it
+	 * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-a-message-tracks-who-has-read-it
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

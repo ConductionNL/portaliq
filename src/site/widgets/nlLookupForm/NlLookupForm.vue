@@ -70,7 +70,7 @@ import '@utrecht/textbox-css/dist/index.css'
 const MAX_FIELDS = 4
 
 /**
- * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-a-lookup-form-opens-a-page-with-its-answers-in-the-address
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-lookup-form-opens-a-page-with-its-answers-in-the-address
  */
 export default {
 	name: 'NlLookupForm',
@@ -103,7 +103,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Array<object>} The fields with a name and a label, four at most.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-a-lookup-form-opens-a-page-with-its-answers-in-the-address
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-lookup-form-opens-a-page-with-its-answers-in-the-address
 		 */
 		safeFields() {
 			return this.safeFieldsOf(this.fields)
@@ -111,7 +111,7 @@ export default {
 
 		/**
 		 * @return {{href: string, route: string}|null} The page that answers.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-a-lookup-form-opens-a-page-with-its-answers-in-the-address
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-lookup-form-opens-a-page-with-its-answers-in-the-address
 		 */
 		target() {
 			return authoredLink(this.href)
@@ -125,7 +125,7 @@ export default {
 		 *
 		 * @param {Array} fields The authored fields.
 		 * @return {Array<object>} The fields that render.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-a-lookup-form-opens-a-page-with-its-answers-in-the-address
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-lookup-form-opens-a-page-with-its-answers-in-the-address
 		 */
 		safeFieldsOf(fields) {
 			return (Array.isArray(fields) ? fields : [])
@@ -149,7 +149,7 @@ export default {
 		/**
 		 * @param {object} field A field.
 		 * @return {string} An id for its input.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-a-lookup-form-opens-a-page-with-its-answers-in-the-address
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-lookup-form-opens-a-page-with-its-answers-in-the-address
 		 */
 		idOf(field) {
 			return `nl-lookup-${field.name}`
@@ -160,7 +160,7 @@ export default {
 		 *
 		 * @param {Event} event The submit.
 		 * @return {void}
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-a-lookup-form-opens-a-page-with-its-answers-in-the-address
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-lookup-form-opens-a-page-with-its-answers-in-the-address
 		 */
 		submit(event) {
 			if (!staysInSite(event, this.target)) {

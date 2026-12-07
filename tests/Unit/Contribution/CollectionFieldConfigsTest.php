@@ -56,7 +56,8 @@ class CollectionFieldConfigsTest extends TestCase {
 
 	/**
 	 * A malformed map, a field the collection does not project and an entry
-	 * with nothing usable are dropped; nothing left drops the key.
+	 * with nothing usable are dropped; nothing left drops the key. A blank
+	 * label is usable: it says the field reads without one.
 	 *
 	 * @return void
 	 */
@@ -71,9 +72,10 @@ class CollectionFieldConfigsTest extends TestCase {
 			],
 			fields: ['status', 'empty', 'notAMap']
 		);
-		$this->assertSame(['status' => ['valueLabels' => ['in_progress' => 'In behandeling']]], $out['fieldConfigs']);
+		// A blank label is kept as '' (the field reads without a label); its malformed value labels go.
+		$this->assertSame(['status' => ['valueLabels' => ['in_progress' => 'In behandeling']], 'empty' => ['label' => '']], $out['fieldConfigs']);
 
 		$this->assertArrayNotHasKey('fieldConfigs', $this->collection(fieldConfigs: 'nope'));
-		$this->assertArrayNotHasKey('fieldConfigs', $this->collection(fieldConfigs: ['status' => ['label' => '']]));
+		$this->assertArrayNotHasKey('fieldConfigs', $this->collection(fieldConfigs: ['status' => ['label' => 7]]));
 	}//end testFieldConfigsAreFailClosed()
 }//end class

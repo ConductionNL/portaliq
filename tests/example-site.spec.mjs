@@ -26,14 +26,74 @@ import { test } from 'node:test'
 const root = new URL('../', import.meta.url)
 const read = (path) => readFileSync(new URL(path, root), 'utf8')
 
+/**
+ * Whether a dotted version is at least the floor, compared part by part.
+ *
+ * @param {string} version The version found, e.g. `0.85.0`.
+ * @param {string} floor   The lowest version that carries what a test reads.
+ * @return {boolean} True when `version` is the floor or later.
+ */
+function atLeast(version, floor) {
+	const have = String(version).split('.').map(Number)
+	const need = floor.split('.').map(Number)
+	for (let i = 0; i < need.length; i++) {
+		if ((have[i] ?? 0) !== need[i]) {
+			return (have[i] ?? 0) > need[i]
+		}
+	}
+	return true
+}
+
 const register = JSON.parse(read('lib/Settings/portaliq_register.json'))
 const schemas = register.components.schemas
 const siteFiles = readdirSync(new URL('lib/Settings/sites/', root)).filter((f) =>
 	f.endsWith('.json'),
 )
+/**
+ * The declaration as installed on an instance that has every app a page or link
+ * asks for: `requiresApp` is the catalogue's own key and never reaches the store.
+ *
+ * @param {*} value The declared value.
+ * @return {*} The value without `requiresApp`.
+ */
+function withApps(value) {
+	if (Array.isArray(value)) {
+		return value.map(withApps)
+	}
+	if (value && typeof value === 'object') {
+		return Object.fromEntries(
+			Object.entries(value)
+				.filter(([key]) => key !== 'requiresApp')
+				.map(([key, item]) => [key, withApps(item)]),
+		)
+	}
+	return value
+}
+/**
+ * The portal as ExampleSitePortalBinding installs it: `bindsDefaultOrganisation`,
+ * `logoAsset` and `logoInverseAsset` are install directives, never stored; the logo becomes the
+ * image's address under the app's `img/` when the portal names no logo.
+ *
+ * @param {object} site The declaration.
+ * @return {object} The declaration with its portal bound.
+ */
+function bound(site) {
+	if (!site.portal || typeof site.portal !== 'object') {
+		return site
+	}
+	const { bindsDefaultOrganisation, logoAsset, logoInverseAsset, ...portal } = site.portal
+	if (typeof logoAsset === 'string' && logoAsset.trim() !== '' && !String(portal.logo || '').trim()) {
+		portal.logo = `/apps/portaliq/img/${logoAsset.trim()}`
+	}
+	// The light logo for the dark footer band, the same way (mijn-kvk-footer).
+	if (typeof logoInverseAsset === 'string' && logoInverseAsset.trim() !== '' && !String(portal.logoInverse || '').trim()) {
+		portal.logoInverse = `/apps/portaliq/img/${logoInverseAsset.trim()}`
+	}
+	return { ...site, portal }
+}
 const sites = siteFiles.map((file) => ({
 	file,
-	site: JSON.parse(read(`lib/Settings/sites/${file}`)),
+	site: bound(withApps(JSON.parse(read(`lib/Settings/sites/${file}`)))),
 }))
 
 /**
@@ -138,6 +198,11 @@ const blockComponents = {
 	hero: 'src/site/components/HeroBlock.vue',
 	federatedSearch: 'src/site/components/FederatedSearchBlock.vue',
 	publicationDetail: 'src/site/components/PublicationDetailBlock.vue',
+	contactForm: 'src/site/components/ContactForm.vue',
+	publicRecords: 'src/site/components/PublicRecordsBlock.vue',
+	form: 'src/site/components/FormBlock.vue',
+	intakeForm: 'src/site/components/IntakeFormBlock.vue',
+	sharedBlock: 'src/site/components/SharedBlock.vue',
 }
 const widgetProps = {}
 for (const [key, path] of Object.entries(blockComponents)) {
@@ -146,6 +211,23 @@ for (const [key, path] of Object.entries(blockComponents)) {
 		new RegExp(`\\n\\t${key}: `),
 		`${key} is a public widget`,
 	)
+	widgetProps[key] = propsOfVue(path)
+}
+// A declared form block names its form by key; the installer writes the
+// installed form's id as `formId` (site-organisation-registration-form).
+widgetProps.form.push('formKey')
+// A declared shared block placement names its block by title; the installer
+// writes the installed block's id as `block` (site-matches-the-zuiddrecht-boards 16).
+widgetProps.sharedBlock.push('blockKey')
+// The blocks the shared library's public registry brings, which WidgetGrid
+// spreads into its own map.
+const libraryIndex = read('node_modules/@conduction/nextcloud-vue/src/public/index.js')
+const libraryBlocks = {
+	glossary: 'node_modules/@conduction/nextcloud-vue/src/public/components/CnSiteGlossary.vue',
+}
+assert.match(publicMap, /\.\.\.siteBlockRegistry/, 'the library blocks are public')
+for (const [key, path] of Object.entries(libraryBlocks)) {
+	assert.match(libraryIndex, new RegExp(`\\n\\t${key}: `), `${key} is a library block`)
 	widgetProps[key] = propsOfVue(path)
 }
 assert.match(
@@ -174,6 +256,23 @@ const { default: taskIcons } = await import(
  * @return {Array<{href: string, where: string}>} The links.
  */
 function linksOf(site) {
+	return [
+		...menuLinksOf(site),
+		...footerLinksOf(site.portal.footer || {}),
+		...headerLinksOf(site.portal),
+		...site.pages.flatMap((page) =>
+			(page.body.widgets || []).flatMap((widget) => widgetLinksOf(page, widget)),
+		),
+	]
+}
+
+/**
+ * The links in the declaration's menus, one level of children deep.
+ *
+ * @param {object} site The declaration.
+ * @return {Array<{href: string, where: string}>} The links.
+ */
+function menuLinksOf(site) {
 	const links = []
 	for (const menu of site.menus) {
 		for (const item of menu.items || []) {
@@ -189,7 +288,17 @@ function linksOf(site) {
 			}
 		}
 	}
-	const footer = site.portal.footer || {}
+	return links
+}
+
+/**
+ * The links in the portal footer.
+ *
+ * @param {object} footer The portal's footer declaration.
+ * @return {Array<{href: string, where: string}>} The links.
+ */
+function footerLinksOf(footer) {
+	const links = []
 	if (footer.cta) {
 		links.push({ href: footer.cta.href, where: 'footer button' })
 	}
@@ -203,59 +312,74 @@ function linksOf(site) {
 			links.push({ href: entry.href, where: `footer ${key} "${entry.label}"` })
 		}
 	}
-	if (site.portal.headerSearch) {
-		links.push({
-			href: site.portal.headerSearch.route || '/zoeken',
-			where: 'header search',
-		})
+	return links
+}
+
+/**
+ * The link of the header search, when the portal has one.
+ *
+ * @param {object} portal The portal declaration.
+ * @return {Array<{href: string, where: string}>} The links.
+ */
+function headerLinksOf(portal) {
+	if (!portal.headerSearch) {
+		return []
 	}
-	for (const page of site.pages) {
-		for (const widget of page.body.widgets || []) {
-			const props = widget.props || {}
-			const where = `page ${page.route} widget ${widget.id}`
-			for (const key of [
-				'href',
-				'moreHref',
-				'articleRoute',
-				'signInHref',
-				'linkHref',
-			]) {
-				if (props[key]) {
-					links.push({ href: props[key], where: `${where} ${key}` })
-				}
-			}
-			for (const key of [
-				'items',
-				'links',
-				'actions',
-				'buttons',
-				'popularLinks',
-			]) {
-				for (const entry of Array.isArray(props[key]) ? props[key] : []) {
-					if (entry && entry.href) {
-						links.push({
-							href: entry.href,
-							where: `${where} ${key} "${entry.label}"`,
-						})
-					}
-				}
-			}
-			// The link columns' links (site-matches-the-zuiddrecht-boards).
-			for (const column of Array.isArray(props.columns) ? props.columns : []) {
-				for (const entry of Array.isArray(column?.links)
-					? column.links
-					: []) {
-					if (entry && entry.href) {
-						links.push({
-							href: entry.href,
-							where: `${where} column "${column.title}" "${entry.label}"`,
-						})
-					}
-				}
-			}
+	return [{
+		href: portal.headerSearch.route || '/zoeken',
+		where: 'header search',
+	}]
+}
+
+/**
+ * The links one page widget declares in its props.
+ *
+ * @param {object} page The page holding the widget.
+ * @param {object} widget The widget.
+ * @return {Array<{href: string, where: string}>} The links.
+ */
+function widgetLinksOf(page, widget) {
+	const props = widget.props || {}
+	const where = `page ${page.route} widget ${widget.id}`
+	const links = []
+	for (const key of [
+		'href',
+		'moreHref',
+		'articleRoute',
+		'signInHref',
+		'linkHref',
+	]) {
+		if (props[key]) {
+			links.push({ href: props[key], where: `${where} ${key}` })
 		}
 	}
+	for (const key of [
+		'items',
+		'links',
+		'actions',
+		'buttons',
+		'popularLinks',
+	]) {
+		links.push(...entryLinksOf(props[key], (entry) => `${where} ${key} "${entry.label}"`))
+	}
+	// The link columns' links (site-matches-the-zuiddrecht-boards).
+	for (const column of Array.isArray(props.columns) ? props.columns : []) {
+		links.push(...entryLinksOf(column?.links, (entry) => `${where} column "${column.title}" "${entry.label}"`))
+	}
 	return links
+}
+
+/**
+ * The entries of a list that carry an href, as links.
+ *
+ * @param {*} list A list of entries, or anything else (read as empty).
+ * @param {Function} whereOf Describes where an entry stands.
+ * @return {Array<{href: string, where: string}>} The links.
+ */
+function entryLinksOf(list, whereOf) {
+	return (Array.isArray(list) ? list : [])
+		.filter((entry) => entry && entry.href)
+		.map((entry) => ({ href: entry.href, where: whereOf(entry) }))
 }
 
 /**
@@ -314,20 +438,20 @@ test('the Zuiddrecht site holds what the design shows', () => {
 		site.portal.footer.colophon,
 		/^Gemeente Zuiddrecht is een voorbeeldgemeente\./,
 	)
-	// The home page of the Home board: the eight tasks under "Direct regelen".
+	// The home page of the Home board: the nine tasks under "Direct regelen".
 	const home = site.pages.find((page) => page.route === '/')
 	const tasks = home.body.widgets.find(
 		(widget) => widget.widgetKey === 'nlQuickTasks',
 	)
 	assert.equal(tasks.props.heading, 'Direct regelen')
-	assert.equal(tasks.props.items.length, 8)
+	assert.equal(tasks.props.items.length, 9)
 	assert.equal(
 		home.body.widgets.find((widget) => widget.widgetKey === 'hero').props.title,
 		'Wat wilt u regelen?',
 	)
 	// Counts the installer's own test and the documentation name.
 	assert.equal(site.menus.length, 3)
-	assert.equal(site.pages.length, 33)
+	assert.equal(site.pages.length, 58)
 	assert.equal(site.news.length, 4)
 })
 
@@ -359,6 +483,22 @@ for (const { file, site } of sites) {
 				problems,
 			),
 		)
+		for (const form of site.forms || []) {
+			hold(
+				{ ...form, portal: site.portal.slug },
+				schemas.form,
+				`form ${form.externalReference}`,
+				problems,
+			)
+		}
+		for (const term of site.glossary || []) {
+			hold(
+				{ ...term, portal: site.portal.slug },
+				schemas.glossaryTerm,
+				`glossary "${term.term}"`,
+				problems,
+			)
+		}
 		assert.deepEqual(problems, [])
 	})
 
@@ -379,7 +519,14 @@ for (const { file, site } of sites) {
 	})
 
 	test(`${file}: what tells objects apart is unique`, () => {
-		const routes = site.pages.map((page) => page.route)
+		// A route may come back once per locale: the installer tells a page in
+		// another language than the portal's first apart by its locale.
+		const first = (site.portal.locales || [])[0] || ''
+		const routes = site.pages.map((page) =>
+			first && page.locale && page.locale !== first
+				? `${page.route} ${page.locale}`
+				: page.route,
+		)
 		assert.equal(new Set(routes).size, routes.length, 'two pages share a route')
 		const menus = site.menus.map((menu) => `${menu.position} ${menu.title}`)
 		assert.equal(
@@ -470,11 +617,22 @@ for (const { file, site } of sites) {
 		const routes = new Set(site.pages.map((page) => page.route))
 		const dead = linksOf(site)
 			.filter(({ href }) => !/^(https?:\/\/|mailto:|tel:)/.test(href))
+			// A language link (`?lang=en`) opens the same page in a language
+			// the portal offers.
+			.filter(
+				({ href }) =>
+					!(site.portal?.locales || []).some(
+						(locale) => href === `?lang=${locale}`,
+					),
+			)
 			.filter(
 				({ href }) =>
 					!routes.has(href)
 					&& href !== '/mijn'
-					&& !href.startsWith('/mijn/'),
+					&& !href.startsWith('/mijn/')
+					// Every portal serves its accessibility statement there
+					// (site-accessibility-statement REQ-SAS-002).
+					&& href !== '/toegankelijkheid',
 			)
 			.map(({ href, where }) => `${where} -> ${href}`)
 		assert.deepEqual(dead, [])
@@ -498,13 +656,16 @@ for (const { file, site } of sites) {
 			}
 		}
 		// Every page can be reached: a page no link names is dead weight,
-		// except the detail page a search result opens by id.
+		// except the detail pages a search result opens by id (a publication, a subject).
 		const linked = new Set(linksOf(site).map(({ href }) => href))
 		const orphans = site.pages
 			.map((page) => page.route)
 			.filter(
 				(route) =>
-					route !== '/' && route !== '/publicatie' && !linked.has(route),
+					route !== '/'
+					&& route !== '/publicatie'
+					&& route !== '/onderwerp'
+					&& !linked.has(route),
 			)
 		assert.deepEqual(orphans, [])
 	})
@@ -516,7 +677,11 @@ for (const { file, site } of sites) {
 			pages: site.pages,
 			news: site.news,
 		})
-		const dashes = all.filter(({ text }) => /[—–]|--/.test(text))
+		// Token values are CSS (`var(--…)`), not text a resident reads.
+		const dashes = all.filter(
+			({ path, text }) =>
+				!path.startsWith('.portal.tokens.') && /[—–]|--/.test(text),
+		)
 		assert.deepEqual(
 			dashes.map(({ path }) => path),
 			[],
@@ -532,9 +697,11 @@ for (const { file, site } of sites) {
 		// Sentence case: a heading or label has one capital to start with,
 		// and after that only names carry one.
 		const names =
-			/Zuiddrecht|DigiD|eHerkenning|Woo|ID-kaart|Lindelaan|Havenpark|Nextcloud|TenderNed|WCAG|AA|A tot Z|Mijn|PDF/g
+			/Zuiddrecht|DigiD|eHerkenning|Woo|ID-kaart|Lindelaan|Havenpark|Nextcloud|TenderNed|WCAG|AA|A tot Z|Mijn|PDF|KVK|UBO|Berichtenbox|Voorbeeldzaken|Voorbeeldregelingen|Zuidwaard|ISDE|Basis|Zeker|Lindenmark|Lindenstad|Burgerplein|Burgerzaken|Binnenland|Europese|EU ID|Frankendesk|Nederlands|English|Français|Deutsch|Ministry of Civil Affairs|Interior|Republic|WCAG/g
+		// German writes every noun with a capital, so its rows are left out.
+		const sentenceCase = (row) => row.locale !== 'de'
 		const titled = []
-		for (const page of site.pages) {
+		for (const page of site.pages.filter(sentenceCase)) {
 			titled.push(page.title)
 			for (const widget of page.body.widgets) {
 				titled.push(
@@ -547,7 +714,7 @@ for (const { file, site } of sites) {
 				}
 			}
 		}
-		for (const menu of site.menus) {
+		for (const menu of site.menus.filter(sentenceCase)) {
 			titled.push(menu.title, ...menu.items.map((item) => item.name))
 		}
 		const titleCase = titled
@@ -623,7 +790,7 @@ test('the current menu item may sit in the line under the menu', () => {
 	)
 	assert.match(
 		rule,
-		/block-size: calc\(\s*4px \+ var\(--pq-nav-current-in-line\) \*\s*\(var\(--cn-brand-stripe-height, 4px\) - 4px\)\s*\)/,
+		/block-size: calc\(\s*var\(--nldesign-website-nav-current-bar-size, 4px\) \+\s*var\(--pq-nav-current-in-line\) \*\s*\(var\(--cn-brand-stripe-height, 4px\) - 4px\)\s*\)/,
 	)
 	assert.match(
 		rule,
@@ -636,7 +803,7 @@ test('the current menu item may sit in the line under the menu', () => {
 	)
 })
 
-test('the Zuiddrecht site offers its two ways in as the Inloggen board shows', () => {
+test('the Zuiddrecht site offers its three ways in as the Inloggen board shows', () => {
 	const site = sites.find((entry) => entry.site.id === 'zuiddrecht').site
 	const auth = site.portal.authentication
 	// A card for every way in the portal names, and for no other.
@@ -651,6 +818,11 @@ test('the Zuiddrecht site offers its two ways in as the Inloggen board shows', (
 	})
 	assert.equal(auth.modeLabels.eherkenning.title, 'Namens een bedrijf')
 	assert.equal(auth.modeLabels.eherkenning.button, 'Inloggen met eHerkenning')
+	// The third card, "Met een account", carries "Wachtwoord vergeten"
+	// (password-reset-from-the-sign-in-page, live check T04).
+	assert.ok(auth.modes.includes('nextcloud'))
+	assert.equal(auth.modeLabels.nextcloud.title, 'Met een account')
+	assert.match(auth.signInPage.intro, /een account gebruiken\.$/)
 	assert.equal(auth.signInPage.title, 'Inloggen op Mijn Zuiddrecht')
 	assert.match(auth.signInPage.intro, /^Kies hoe u inlogt\./)
 	assert.match(auth.signInPage.notice.text, /^Geen DigiD\?/)
@@ -689,7 +861,7 @@ test('the own area carries the name the portal gives it', async () => {
 	// The site's one translator is the named one.
 	assert.match(
 		read('src/site/App.vue'),
-		/withAreaName\(\s*createTranslator\(this\.locale\),\s*this\.site\?\.accountLabel,?\s*\)/,
+		/withAreaName\(\s*withPortalTexts\(\s*createTranslator\(this\.locale\),\s*this\.site\?\.texts,\s*this\.locale,?\s*\),\s*this\.site\?\.accountLabel,?\s*\)/,
 	)
 })
 
@@ -712,22 +884,23 @@ test('a trail keeps its own room under the menu line', () => {
 	assert.ok(start > css.indexOf('the breadcrumb starts under it. */'))
 })
 
-test('the Zuiddrecht site lays out its own area as the MijnMenu and MijnZaken boards draw it', () => {
+test('the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards draw it', () => {
 	const site = sites.find((entry) => entry.site.id === 'zuiddrecht').site
-	// The menu groups of the MijnMenu board, in order; Afspraken, Mijn
+	// The menu groups of the MyMenu board, in order; Afspraken, Mijn
 	// dossiers, Mijn zoekopdrachten, Mijn vragen and Mijn meldingen have no
 	// page on this site, so they are not named (an item named here must exist).
 	assert.deepEqual(
 		site.portal.residentMenu.groups.map((group) => [group.title, group.items]),
 		[
 			['Mijn Zuiddrecht', ['overview', 'inbox']],
-			['Zaken en taken', ['cases', 'tasks']],
-			['Vragen en meldingen', ['portaliq:meldingen']],
+			['Mijn zaken en verzoeken', ['cases', 'tasks', 'access']],
+			['Samenwerken', ['samenwerken', 'contacts']],
+			['Vragen en contact', ['portaliq:meldingen']],
 			['Uw gegevens', ['details', 'account']],
 		],
 	)
-	// Mijn zaken as rows (the MijnZaken board).
-	assert.equal(site.portal.myCases.display, 'rows')
+	// Mijn zaken as the board folders (the MyCases board).
+	assert.equal(site.portal.myCases.display, 'folders')
 	// Both keys are in the portal schema, so OpenRegister keeps them.
 	const portal = schemas.portal
 	assert.ok(
@@ -737,7 +910,111 @@ test('the Zuiddrecht site lays out its own area as the MijnMenu and MijnZaken bo
 	assert.deepEqual(portal.properties.myCases.properties.display.enum, [
 		'cards',
 		'rows',
+		'folders',
 	])
-	assert.equal(portal.version, '0.12.0')
-	assert.equal(register.info.version, '0.69.0')
+	// A floor, not a pin: every schema change bumps the version, and this test
+	// only needs the schema that carries the keys above.
+	assert.ok(atLeast(portal.version, '0.69.0'), `portal ${portal.version} is 0.69.0 or later`)
+	// 0.111.0: a form binding's `availability` (form-governance-availability-retention-and-routing).
+	// 0.112.0: a portal's `adminGroups` (operate-portals-per-organisation).
+	// 0.113.0 and 0.114.0: the Yivi identity type and the portal's desk group (resident-identity-in-forms).
+	// 0.115.0: marketing articles (marketing-articles-from-pipelinq) and a portal's `organisationType` and its label (portal-identity-from-the-admin).
+	// 0.116.0: a portal's `organisationTypeSchemeId` (portal-identity-from-the-admin).
+	// 0.117.0: a collection's `messages` provider and the `messages` block (capability-rows-said-and-planned T07).
+	// 0.118.0: a portal's `traffic.excludedPaths` (intake-report-pages T07, development's 0.115.0), merged with the above; portal 0.34.0.
+	// 0.119.0: a portal's `traffic.allowSlugFallback`; portal 0.35.0.
+	// 0.119.0: a submission's `awaiting-cosign` and `not-cosigned` states (resident-identity-in-forms T04), moved past development's 0.118.0.
+	// 0.120.0: `locale` on menu and glossaryTerm (content in the visitor's language, #703).
+	// 0.121.0: a portal's `traffic.allowSlugFallback` moved past development's 0.120.0; portal 0.35.0.
+	// 0.122.0: read-only x-openregister-mcp dialects on portalMessage, portalSubmission and portalNotification (portaliq-mcp-adoption, hermiq-ai-tooling), moved past development's 0.121.0.
+	// 0.123.0: the case app's `termNote` and `resultLink` (woo-dossier-in-my-cases), moved past development's 0.122.0.
+	// 0.127.0: a submission's `formBinding` (submission-row-actions), moved past development's 0.126.0.
+	// 0.124.0: the publication features (publication-error-reports-and-withheld-notices),
+	// written as 0.111.0 on its branch, moved past development's 0.123.0; portal 0.36.0.
+	// 0.128.0: moved past development's 0.127.0 (submission-row-actions); portal 0.38.0.
+	// 0.129.0: portalCase carries closedAt and its public outcome (case-outcome-on-the-case-page e2e).
+	// 0.130.0: portalCase carries decisionSentAt and againstCaseId (case-page-objection-and-complaint e2e).
+	// 0.132.0: portalPage 0.12.0, a rows block's statusNotes (rows-status-note-per-state).
+	// 0.133.0: portalPage 0.13.0, a propose-change action and its proposable list.
+	// 0.134.0: portalFormBinding 0.8.0 carries destinationRules (form-governance REQ-FGV-002).
+	// 0.135.0: portalFormBinding 0.9.0 carries journeyRef (intake-conditional-questions-and-drafts T06).
+	// 0.136.0: portalCaseType 0.5.0 carries portalFee.statusAction (pay-returns-to-the-form-page T04).
+	// 0.137.0: form 0.5.0 carries destination.endpoint and bodyKey (landing-form-posts-to-an-app-endpoint T1).
+	// 0.138.0: messageThread 0.3.0 carries recordUrl (staff-screen-for-record-messages).
+	// 0.139.0: portalPage 0.14.0, a cta's groupHeading and groupLead (zuiddrecht-resident-pages-match-the-boards).
+	// 0.140.0: portalPage 0.15.0, a cta's icon and iconPath (zuiddrecht-resident-pages-match-the-boards).
+	// 0.141.0: portal 0.39.0, greetingActions (greeting-actions-from-the-portal).
+	// 0.142.0: portal 0.40.0, a resident-menu group's titles per language.
+	// 0.143.0: page 0.9.0, a grid body's row bands (rows-on-a-band).
+	// 0.144.0: portal 0.41.0, authentication.translations (sign-in page per language).
+	// 0.145.0: portal 0.42.0, footer.translations (footer per language).
+	// 0.146.0: portal 0.43.0, texts (a portal's own words for the site's texts).
+	// 0.147.0: portal 0.44.0, organisationCard (example-site-mijn-kvk T03).
+	// 0.148.0: portal 0.45.0, greetingLines and residentMenu.cardLabels (greeting-line-in-the-page-language).
+	// 0.149.0: portalMessage 0.9.0, senderRole (who sent a message, on the inbox block's line).
+	// 0.150.0: portal 0.46.0, footer.ground and footer.brandColumn (board rijkshuisstijl/PtFooter).
+	// 0.151.0: portal 0.47.0, header shape emblem (board rijkshuisstijl/PtHeader).
+	// 0.152.0: portal 0.48.0, residentMenu.inHeader (board rijkshuisstijl/PtHeader's signed-in bar).
+	// 0.153.0: portal 0.49.0, blockNotes (a portal's note under a contributed block).
+	// 0.154.0: portal 0.50.0, blockLayout and a note's place (board rijkshuisstijl/PtCase).
+	// 0.155.0: portal 0.51.0, a side-column note filled from the open record (term card, who sees the case).
+	// 0.156.0: portal 0.52.0, recordHeads (board rijkshuisstijl/PtCase's head card).
+	// 0.157.0: portal 0.53.0, recordHeads buttons (PtCase's 'Vraag stellen', 'Verzoek aanvullen').
+	// 0.158.0: portalFormBinding 0.10.0, translations (a form's words per language).
+	// 0.159.0: portal 0.54.0, blockLayout hidden, order, blockDisplay and cases displays; a note's terms display (board rijkshuisstijl/PtOverview).
+	// 0.160.0: portal 0.55.0, blockLayout line and lines (one line under each item, board rijkshuisstijl/PtOverview's case rows).
+	// 0.161.0: portal 0.56.0, a note's emptyText and emphasis ({mandates}, board rijkshuisstijl/PtOverview's Machtigingen).
+	// 0.162.0: portal 0.57.0, blockLayout open (a cases block lists the closed cases too, board rijkshuisstijl/PtOverview).
+	// 0.163.0: portal 0.58.0, residentMenu.actingForInHeader (the acting-for chooser beside the name, board rijkshuisstijl/PtOverview).
+	// 0.164.0: portal 0.59.0, residentMenu.labels (a contributed page under the portal's own name, board zuidwaard/PtInvoices).
+	// 0.165.0: portal 0.60.0, blockLayout drafts (a tasks block lists the unfinished forms, board frankendesk/PtOverview).
+	// 0.166.0: portalSession 0.5.0, device (the sessions on Mijn gegevens, board zuidwaard/PtAccount).
+	// 0.167.0: portalSession 0.6.0, way (how a session's login came in, board zuidwaard/PtAccount).
+	// 0.168.0: portal 0.61.0, inboxFromLine (sender and record on one line, board warmtepompacademie/Berichten).
+	// 0.169.0: portal 0.62.0, detailsIntro(s) (the sentence under My details, board zuidwaard/PtAccount).
+	// 0.170.0: portal 0.63.0, detailsCards (the portal's own cards at the end of My details, board zuidwaard/PtAccount).
+	// 0.171.0: portal 0.64.0, a block note's `place: action` (the closing line of a detailAction card, board zuidwaard/PtInvoices).
+	// 0.172.0: portal 0.65.0, a detailsCards row's action exportAll (download everything as one zip, board zuidwaard/PtAccount).
+	// 0.173.0: portal 0.66.0, blockLayout blockTogether (the paid invoices' papers aside, board zuidwaard/PtInvoices).
+	// 0.174.0: portal 0.67.0, detailsNotices (the notice choices summed up on My details, board zuidwaard/PtAccount).
+	// 0.175.0: portal 0.68.0, blockLayout opensRow (a detail opens on the open invoice, board zuidwaard/PtInvoices).
+	// 0.176.0: portal 0.69.0, blockLayout rows (a collection table drawn as a list, board zuidwaard/PtInvoices).
+	// 0.177.0: menu, glossaryTerm and a published page read across organisations (crossOrganisation).
+	// 0.178.0: portal 0.70.0, ownAreaBreadcrumb (the own area without the trail, board kvk/PtHome).
+	// 0.179.0: portal 0.71.0, factsCheck, overviewAside and organisationCard placement/intro/link (overview-facts-check-and-aside, board kvk/PtHome).
+	assert.ok(atLeast(register.info.version, '0.179.0'), `register ${register.info.version} is 0.179.0 or later`)
+})
+
+// zuiddrecht-site-details: the portal names the organisation of the example
+// set's portal accounts, and no text is a bracketed placeholder.
+test('the Zuiddrecht site names its organisation and no placeholder text', () => {
+	const text = read('lib/Settings/sites/zuiddrecht.json')
+	const site = JSON.parse(text)
+	assert.equal(site.portal.organisation, 'zuiddrecht')
+	for (const placeholder of ['[telefoonnummer]', '[e-mailadres]', '[adres]']) {
+		assert.ok(!text.includes(placeholder), `${placeholder} is filled in`)
+	}
+	assert.ok(
+		text.includes('Is er direct gevaar? Bel dan 112.'),
+		'direct danger names 112',
+	)
+})
+
+test('a page opened for one record ends its trail on that record, as the menu names it', async () => {
+	// Live on Wilgenboom: Fenna's page ended "Mijn Wilgenboom > Cijfers en
+	// rapporten"; board wilgenboom/Detail ends on the child ("> Vera").
+	const { accountCrumbs } = await import(new URL('src/site/lib/accountArea.js', root))
+	const t = (key) => key
+	const entry = { key: 'learniq:parentChildren', label: 'Cijfers en rapporten', contribution: { app: 'learniq' }, page: { id: 'parentChildren' } }
+	const groups = [{ items: [
+		{ link: '/mijn/learniq/parentChildren/f1', name: 'Fenna Berkenberg' },
+		{ link: '/mijn/learniq/parentChildren/r1', name: 'Roos Berkenberg' },
+	] }]
+	const labels = (here) => accountCrumbs(entry, t, (route) => route, here).map((crumb) => crumb.label)
+	assert.deepEqual(labels({ route: '/mijn/learniq/parentChildren/f1', groups }), ['Home', 'My area', 'Fenna Berkenberg'])
+	assert.equal(accountCrumbs(entry, t, (route) => route, { route: '/mijn/learniq/parentChildren/f1', groups }).at(-1).route, '/mijn/learniq/parentChildren/f1')
+	assert.deepEqual(labels({ route: '/mijn/learniq/parentChildren', groups }), ['Home', 'My area', 'Cijfers en rapporten'], 'the page itself keeps its label')
+	assert.deepEqual(labels({ route: '/mijn/learniq/parentChildren/x9', groups }), ['Home', 'My area', 'Cijfers en rapporten'], 'a record the menu does not name')
+	assert.deepEqual(labels({ route: '/mijn/learniq/parentChildren/f1/more', groups }), ['Home', 'My area', 'Cijfers en rapporten'], 'deeper than one record')
+	assert.deepEqual(labels(undefined), ['Home', 'My area', 'Cijfers en rapporten'], 'without the menu, as before')
 })

@@ -4,7 +4,7 @@
 <!--
   ExampleModal — scaffold demo for kind: "modal" registry entries.
 
-  Uses NcDialog (hydra ADR-004 modal-isolation pattern). This shape — a
+  Uses CnDialog, the shared dialog shell over NcDialog (hydra ADR-004 modal-isolation pattern). This shape — a
   simple confirm-action modal — is the canonical starting point for
   modals opened via actions[].type: "open-modal" in v2 manifests.
 
@@ -18,7 +18,7 @@
   @spec openspec/specs/scaffold-components/spec.md#REQ-COMP-002
 -->
 <template>
-	<NcDialog :name="title" :open="open" @update:open="$emit('update:open', $event)">
+	<CnDialog :name="title" :open="open" @update:open="$emit('update:open', $event)">
 		<p>{{ message }}</p>
 		<template #actions>
 			<NcButton @click="onConfirm">
@@ -28,18 +28,19 @@
 				{{ t('portaliq', 'Cancel') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton } from '@nextcloud/vue'
 
 export default {
 	name: 'ExampleModal',
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 	},
 
 	props: {

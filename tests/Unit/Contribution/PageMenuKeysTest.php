@@ -107,6 +107,30 @@ class PageMenuKeysTest extends TestCase {
 		$this->assertSame(['collection' => 'parentChildren'], $pages[2]['records']);
 	}
 
+	/**
+	 * Every records key together keeps its order; a lookup that is not a
+	 * map and a records value that is neither a name nor a map are dropped.
+	 *
+	 * @return void
+	 */
+	public function testEveryRecordsKeyTogetherIsAsRecorded(): void {
+		$lookup = ['collection' => 'parentChildren', 'matchField' => 'learnerRef', 'valueField' => 'cohortName'];
+		$pages  = $this->pages(
+			[
+				$this->page(['id' => 'all', 'records' => ['subtitleLookup' => $lookup, 'subtitleFields' => ['familyName'], 'collection' => 'parentChildren', 'titleFields' => ['givenName']]]),
+				$this->page(['id' => 'scalar', 'records' => ['collection' => 'parentChildren', 'subtitleLookup' => 'parentChildren', 'titleFields' => 'givenName']]),
+				$this->page(['id' => 'number', 'records' => 7]),
+			]
+		);
+
+		$this->assertSame(
+			['collection' => 'parentChildren', 'titleFields' => ['givenName'], 'subtitleFields' => ['familyName'], 'subtitleLookup' => $lookup],
+			$pages[0]['records']
+		);
+		$this->assertSame(['collection' => 'parentChildren'], $pages[1]['records']);
+		$this->assertArrayNotHasKey('records', $pages[2]);
+	}//end testEveryRecordsKeyTogetherIsAsRecorded()
+
 	public function testPerRecordNeedsItsRecordCollection(): void {
 		$pages = $this->pages(
 			[
@@ -140,4 +164,35 @@ class PageMenuKeysTest extends TestCase {
 			$this->assertArrayNotHasKey('badge', $this->pages([$this->page(['badge' => $bad])])[0], (string)json_encode($bad));
 		}
 	}//end testABadgeNamesACollectionOfTheContribution()
+
+	public function testAHomeSectionIsKeptOnlyWhenTrueAndNeverBesideHome(): void {
+		$this->assertTrue($this->pages([$this->page(['homeSection' => true])])[0]['homeSection']);
+		$this->assertArrayNotHasKey('homeSection', $this->pages([$this->page(['homeSection' => 'yes'])])[0]);
+
+		$both = $this->pages([$this->page(['home' => true, 'homeSection' => true])])[0];
+		$this->assertTrue($both['home']);
+		$this->assertArrayNotHasKey('homeSection', $both);
+	}//end testAHomeSectionIsKeptOnlyWhenTrueAndNeverBesideHome()
+
+	/**
+	 * A details section (board zuidwaard/PtAccount) is kept only when true, never beside home.
+	 *
+	 * @return void
+	 */
+	public function testADetailsSectionIsKeptOnlyWhenTrueAndNeverBesideHome(): void {
+		$this->assertTrue($this->pages([$this->page(['detailsSection' => true, 'menu' => false])])[0]['detailsSection']);
+		$this->assertArrayNotHasKey('detailsSection', $this->pages([$this->page(['detailsSection' => 1])])[0]);
+		$this->assertArrayNotHasKey('detailsSection', $this->pages([$this->page(['home' => true, 'detailsSection' => true])])[0]);
+	}//end testADetailsSectionIsKeptOnlyWhenTrueAndNeverBesideHome()
+
+	/**
+	 * A details lead is kept only when true and only on a details section.
+	 *
+	 * @return void
+	 */
+	public function testADetailsLeadIsKeptOnlyWhenTrueOnADetailsSection(): void {
+		$this->assertTrue($this->pages([$this->page(['detailsSection' => true, 'detailsLead' => true])])[0]['detailsLead']);
+		$this->assertArrayNotHasKey('detailsLead', $this->pages([$this->page(['detailsSection' => true, 'detailsLead' => 'yes'])])[0]);
+		$this->assertArrayNotHasKey('detailsLead', $this->pages([$this->page(['detailsLead' => true])])[0]);
+	}//end testADetailsLeadIsKeptOnlyWhenTrueOnADetailsSection()
 }

@@ -361,3 +361,250 @@ When a sign-in matches an account on `(identityType, identityRef, organisation)`
 - **WHEN** she signs in with that verified address
 - **THEN** her account still reads `guardian-1` and gains any claim it lacked
 - @e2e exclude covered by PHPUnit `PortalAccountProvisionTest::testAJoinNeverOverwritesAClaimTheAccountAlreadyHolds`
+
+### Requirement: An invitation joins a person's own unbound account and gives it the invitation's audience (REQ-PIS-012)
+
+When the session that redeems an invitation's mailed link (REQ-PIS-008) holds an account of another audience than the waiting account, Portaliq SHALL still join the waiting account into it when all of these hold: the waiting account's audience is on the organisation's allow-list (`unboundAudiences` in its presentation override, else `parent`; never `supplier`); the account's identity type is `digid` or `eidas` and it carries an identity reference; its `provisionedBy` is empty; it holds no claims; its audience is not `supplier`; the session's trust level is `substantial` or higher; and the join's other conditions hold with the waiting account's audience in place of the account's own. A code from a paper letter (REQ-PIS-009) SHALL NOT move an audience. The account SHALL take on the waiting account's audience in the same write that adds the claims. In every other case the refusal of another audience in REQ-PIS-008 SHALL stand, and nothing SHALL be spent. A join on a verified or confirmed address alone (REQ-PIS-005, REQ-PIS-006, REQ-PIS-010) SHALL NOT change an audience. When the account's audience moved, Portaliq SHALL record an `audience` row in the audit trail with the old and the new audience, and SHALL mail the waiting account's address that its invitation was accepted, with the date and who to contact; that mail SHALL carry no secret and no link. The redeem route SHALL then reissue the session for the audience read from the account, with that audience's role only, record the rotation before it revokes the old bearer, and answer the new bearer with the audience; the site SHALL store that bearer and read the session again.
+
+#### Scenario: A guardian who signed in before she was invited accepts her invitation
+- **GIVEN** a guardian whose first DigiD sign-in made an account with audience `client`, no claims and no `provisionedBy`
+- **AND** a `pending` account with audience `parent` and `claims.learniq.guardianRef`, whose invitation was mailed to her
+- **WHEN** she follows the link, signs in at trust level substantial, and the site hands the secret back
+- **THEN** her own account has audience `parent` and carries `claims.learniq.guardianRef`, the pending account is `void`, the audit trail holds a `portaliq.audience` row (from `client` to `parent`) and a `portaliq.claim` row, the invited address gets a mail that the invitation was accepted, and the answer carries a bearer for the `parent` audience with the role `parent:read`
+- @e2e exclude the secret leaves by mail only; covered by PHPUnit `WaitingAccountInvitationTest::testAPersonWhoSignedInBeforeSheWasInvitedTakesOnTheInvitationsAudience`, `PortalAccountClaimControllerTest::testAClaimThatMovedTheAudienceHandsBackABearerForIt`, `PortalSessionServiceTest::testASessionIsReissuedForTheAudienceItsAccountTookOn`, and `tests/claim-invitation.spec.mjs`
+
+#### Scenario: Another identity, organisation or trust level takes on nothing
+- **GIVEN** an invitation for a `parent` account
+- **WHEN** its secret is handed in by a company identity, a company account, a session below substantial, an account that holds a claim or that an app or clerk provisioned, for an invitation already bound to another person's identity, for an invitation into the `supplier` audience, or for an invitation of another organisation
+- **THEN** each answer is the refusal every dead secret gets, the secret is not spent, and the account's audience and claims do not change
+- @e2e exclude covered by PHPUnit `WaitingAccountInvitationTest::testOnlyAPersonsOwnUnboundAccountTakesOnAnotherAudience`, `::testAnInvitationOfAnotherOrganisationMovesNoAudience` and `WaitingAccountJoinTest::testEachConditionOfTakingOnAnAudienceRefusesOnItsOwn`
+
+#### Scenario: A code from a paper letter never moves an audience
+- **GIVEN** an unbound `client` account and a `pending` `parent` account with a code for a letter
+- **WHEN** the code is typed on "My account"
+- **THEN** the answer is the refusal every dead secret gets, the code is not spent, and no notice is mailed
+- @e2e exclude covered by PHPUnit `WaitingAccountInvitationTest::testACodeFromALetterNeverMovesAnAudience`
+
+#### Scenario: The organisation decides which audiences an unbound account may take on
+- **GIVEN** an organisation without `unboundAudiences`, and one that sets it to `participant`
+- **WHEN** an unbound account redeems a link for a `participant` invitation and for a `parent` invitation
+- **THEN** the first organisation lets only `parent` through, the second only `participant`, and `supplier` is never let through
+- @e2e exclude covered by PHPUnit `WaitingAccountInvitationTest::testTheAudiencesAnUnboundAccountMayTakeOnAreTheOrganisations`
+
+#### Scenario: The invited address hears that its invitation was accepted
+- **GIVEN** an audience move on 9 October 2026
+- **WHEN** the claim is done
+- **THEN** the invited address gets a mail saying the invitation to the portal was accepted on 9 October 2026, and who to contact if that was not them; the mail has no link
+- @e2e exclude mail only; covered by PHPUnit `PortalIdentityMailerTest::testTheInvitedAddressIsToldItsInvitationWasAccepted`
+
+#### Scenario: An address alone never moves an audience
+- **GIVEN** an unbound `client` account and a `pending` `parent` account on the same verified address
+- **WHEN** the person signs in with that address
+- **THEN** nothing joins and her account keeps audience `client`
+- @e2e exclude covered by PHPUnit `WaitingAccountJoinTest::testAnAddressAloneNeverMovesAnAudience` and `::testOnlyTheRedeemOfASecretMovesTheAudience`
+
+### Requirement: Staff can ask whether a citizen has a portal account
+
+portaliq SHALL answer, for a signed-in Nextcloud user who is not a portal citizen, whether the citizen with a given
+BSN has an active DigiD or eIDAS portal account, and the portal's name, and nothing else. It SHALL refuse the question
+to a portal citizen's own session and to a caller who is not signed in.
+
+#### Scenario: dossiq's Bereikbaar via
+
+- **GIVEN** Sanne de Vries has an active DigiD portal account
+- **WHEN** Pieter (a dossiq handler) opens her contact page
+- **THEN** portaliq answers `{allowed: true, hasAccount: true, portalName: "Mijn Zuiddrecht"}`
+
+#### Scenario: A citizen asks
+
+- **WHEN** a portal citizen's own session asks about another BSN
+- **THEN** the answer is `{allowed: false}`
+
+### Requirement: An existing account's audience wins over the sign-in route's
+
+When a sign-in (the broker route or the OIDC route) finds an existing portal account for the
+identity, the session MUST carry that account's stored audience, and the role `<audience>:read`,
+whatever audience the provider preset or the organisation's claim map proposes. Only an account
+created by that sign-in MUST take the proposed audience. An account whose stored audience is empty
+MUST take the proposed one.
+
+#### Scenario: An invited employer signs in with eHerkenning
+- **GIVEN** an app invited Linda as `employer`, and her account holds identity type `eherkenning`
+- **WHEN** she signs in through the broker, whose eHerkenning preset proposes `supplier`
+- **THEN** her session's audience is `employer` and its role `employer:read`
+- @e2e exclude server sign-in, covered by PHPUnit `BrokerLoginTest`, `SessionControllerTest` and `PortalAccountServiceTest`; the live proof is learniq's employer board check
+
+#### Scenario: A first sign-in creates an account with the proposed audience
+- **GIVEN** no account exists for an eHerkenning identity
+- **WHEN** the person signs in
+- **THEN** a new account with audience `supplier` is created and the session carries `supplier`
+- @e2e exclude server sign-in, covered by PHPUnit `PortalAccountServiceTest`
+
+### Requirement: The session names the company the person acts for
+
+The session answer MUST carry `organisationName`: the first non-empty string
+`claims.<appId>.organisationName` on the person's account, trimmed and cut at 200 characters, and ''
+when there is none. It MUST NOT fall back to the portal's organisation slug.
+
+#### Scenario: Linda's chip names her company
+- **GIVEN** learniq wrote the claim `organisationName` "Jansen Installatietechniek BV" on Linda's account
+- **WHEN** the site asks for the session
+- **THEN** `organisationName` is "Jansen Installatietechniek BV"
+- @e2e exclude session payload, covered by PHPUnit `SessionControllerTest::testIndexNamesTheCompanyFromAClaim`; the chip itself by `tests/resident-menu-badges.spec.mjs`
+
+### Requirement: An app may provision an active account for a Nextcloud user
+
+An app MAY dispatch `PortalAccountProvisionRequestedEvent` with `nextcloudUid` and `portal` to
+provision an active portal account for the `nextcloud` sign-in mode. Portaliq MUST create it only
+when the app id is known, the Nextcloud user exists, and `portal` is a published portal of the
+given organisation that offers the `nextcloud` mode. The account MUST be `active`, its `subjectRef`
+MUST be the user id, `provisionedBy` MUST be the dispatching app, and a given e-mail address MUST
+be stored as unverified. A repeat for the same user, organisation and audience MUST answer the
+existing account and write nothing. Portaliq MUST NOT change an existing account: an account under
+that subjectRef in another organisation or audience, or a live account in the organisation holding
+the same address under another subjectRef, MUST be refused as `conflict`; an account under that
+subjectRef that is not active MUST be refused as `not_active`. No route MUST reach this path.
+
+#### Scenario: A training participant gets an account
+@e2e exclude PHPUnit through the real event and listener: tests/Unit/Service/Identity/NextcloudAccountProvisionerTest.php
+- GIVEN the published portal `warmtepompacademie` of organisation `academie`, offering the `nextcloud` mode, and the Nextcloud user `training-deelnemer-151`
+- WHEN learniq dispatches the event with that user id, the portal, audience `participant` and organisation `academie`
+- THEN an active account with subjectRef `training-deelnemer-151` exists, and the event answers that subjectRef with status `active`
+
+#### Scenario: The install runs again
+@e2e exclude PHPUnit: tests/Unit/Service/Identity/NextcloudAccountProvisionerTest.php
+- GIVEN that account exists
+- WHEN the same event is dispatched again
+- THEN nothing is written and the same subjectRef is answered
+
+#### Scenario: Somebody else's account
+@e2e exclude PHPUnit: tests/Unit/Service/Identity/NextcloudAccountProvisionerTest.php
+- GIVEN an account with subjectRef `training-deelnemer-151` in organisation `gemeente-x`, or a waiting account in `academie` for the same address under a minted subjectRef
+- WHEN the event is dispatched
+- THEN it is refused as `conflict` and no account changes
+
+#### Scenario: A portal without the mode
+@e2e exclude PHPUnit: tests/Unit/Service/Identity/NextcloudAccountProvisionerTest.php
+- GIVEN a portal that offers only `digid`
+- WHEN the event names it
+- THEN it is refused as `mode_not_offered`
+
+### Requirement: A portal written earlier in the same request is read fresh before a refusal
+
+The published-portal list is memoised for the request, and an occ command is one long request. Before the provisioner refuses an account as `unknown_portal` or `portal_mismatch` on the memoised list, it MUST read the published portals again and decide on that fresh read. An example-set load that creates or binds its portal and then gives its accounts MUST therefore give them in the same run.
+
+#### Scenario: A portal created earlier in the same occ run
+@e2e exclude PHPUnit: tests/Unit/Service/Identity/NextcloudAccountProvisionerTest.php
+- GIVEN the memoised list was read before the portal existed
+- WHEN an app asks for an account on that portal in the same request
+- THEN the portal is read fresh and the account is provisioned
+
+### Requirement: A clerk may create an account for a register object (REQ-PIS-OBJ-001)
+
+Portaliq SHALL offer staff with the `portal.provision` right `POST /api/accounts/for-object`,
+which, for a register object the clerk can read, a published portal offering the `nextcloud`
+mode and an e-mail address, SHALL find or create the Nextcloud user whose id is that address
+(lower-cased), provision an active `nextcloud`-mode portal account for it in the portal's
+organisation, and write the claims `organisationName`, `objectRegister`, `objectSchema`,
+`objectId` and every mapped `claimFields` value under `claims.portaliq`. It SHALL NOT be named
+after, or limited to, any one register.
+
+#### Scenario: A new business account
+- **GIVEN** a clerk with `portal.provision`, an organisation object `{tradeName: "Bakkerij De Gouden Korst", kvkNumber: "90012345"}` and a portal `mijn-kvk` offering `nextcloud`
+- **WHEN** the clerk posts the object, the portal, `fenna@example.org` and `claimFields: {kvkNumber: kvkNumber}`
+- **THEN** a Nextcloud user `fenna@example.org` exists with that address as its e-mail
+- **AND** an active account with `subjectRef` `fenna@example.org` and audience `supplier` is written
+- **AND** its `portaliq` claims hold `organisationName` "Bakkerij De Gouden Korst", the object's register, schema and id, and `kvkNumber` "90012345"
+- **AND** the answer carries the login name and the initial password
+
+#### Scenario: The user already exists
+- **GIVEN** a Nextcloud user `fenna@example.org`
+- **WHEN** the clerk creates an account for an object with that address
+- **THEN** no password is set or returned and the user's name and address are unchanged
+
+#### Scenario: An object the clerk cannot read
+- **WHEN** the object cannot be read as the clerk
+- **THEN** the answer is 404 `unknown_object` and no user or account is written
+
+#### Scenario: The provisioner refuses
+- **GIVEN** a portal that does not offer the `nextcloud` mode
+- **WHEN** the clerk creates an account
+- **THEN** the answer is 409 `mode_not_offered` and the user this call created is deleted
+
+#### Scenario: Without the right
+- **WHEN** a user without `portal.provision` posts
+- **THEN** the answer is 403 `forbidden` and nothing is read or written
+
+### Requirement: The clerk's button shows only where a portal is named (REQ-PIS-OBJ-002)
+
+The deployment SHALL name the portal these accounts sign in to in the app setting
+`object_account_portal` (default empty). `GET /api/accounts/for-object` SHALL answer
+`{available: true, portal: <slug>}` only when that setting names a published portal and the
+caller holds `portal.provision`, else `{available: false, portal: ""}`. A create request without
+`portal` SHALL use the named portal. An app SHALL gate its button on this answer, so an instance
+that names no portal shows nothing new.
+
+#### Scenario: No portal named
+- **GIVEN** `object_account_portal` is empty
+- **WHEN** a clerk with `portal.provision` opens an organisation page
+- **THEN** `available` is false and no "Create account" button is drawn
+
+#### Scenario: The KVK deployment
+- **GIVEN** `object_account_portal` is `mijn-kvk`, a published portal offering `nextcloud`
+- **WHEN** the clerk posts an object and an address without `portal`
+- **THEN** the account is made for `mijn-kvk`
+
+### Requirement: The session serves the company's claims (REQ-PIS-GL-001)
+
+The session answer SHALL carry `organisationFacts`: the text and number claims of the first claim
+namespace of the signed-in account that holds a non-empty `organisationName`, trimmed, at most 200
+characters each, empty values and keys outside `[A-Za-z][A-Za-z0-9_]*` left out. Without such a
+namespace it SHALL be empty. Claims of other namespaces SHALL NOT be served.
+
+#### Scenario: A business account
+- **GIVEN** an account with `claims.portaliq = {organisationName: "Bakkerij De Gouden Korst", kvkNumber: "90012345"}` and `claims.other = {secret: "x"}`
+- **WHEN** the session is read
+- **THEN** `organisationFacts` is `{organisationName: "Bakkerij De Gouden Korst", kvkNumber: "90012345"}`
+
+#### Scenario: No company
+- **GIVEN** an account without an `organisationName` claim
+- **THEN** `organisationFacts` is empty
+
+### Requirement: An account for a register object takes the portal's business audience (REQ-PIS-OBJ-003)
+
+When the ask to `POST /api/accounts/for-object` names no `audience`, Portaliq SHALL give the
+account the target portal's `authentication.registration.businessAudience`, and `supplier` when
+the portal names none. An audience named in the ask SHALL win.
+
+#### Scenario: The portal names a business audience
+- **GIVEN** a portal `mijn-kvk` whose `authentication.registration.businessAudience` is `business`
+- **WHEN** a clerk creates an account for an organisation object on it without naming an audience
+- **THEN** the account's audience is `business`
+
+#### Scenario: The portal names none
+- **GIVEN** a portal without `authentication.registration.businessAudience`
+- **WHEN** a clerk creates an account without naming an audience
+- **THEN** the account's audience is `supplier`
+
+#### Scenario: The ask names an audience
+- **GIVEN** a portal whose business audience is `business`
+- **WHEN** the ask names `audience: "supplier"`
+- **THEN** the account's audience is `supplier`
+
+### Requirement: An object account's claims can be composed (REQ-PIS-OBJ-004)
+
+A `claimFields` entry of an account for a register object SHALL be one of: a dotted path, read as one scalar as
+before; a text with `{path}` placeholders, each filled from the object, with whitespace collapsed and no separator
+left where a part is empty, and no claim when every placeholder is empty; or a list field, a path with `*` or
+`{ path, where?, join? }`, that reads the value after `*` from every item of the list, keeps the items whose fields
+equal each `where` value, and joins the values with `join` (", " by default), with no claim when none is left.
+
+#### Scenario: Groenwerk's card
+- **GIVEN** Groenwerk Van Dijk & Zn. VOF with address Polderweg 5, 8021 PD Zwolle, activity 81301 Hoveniers and officers Gerrit van Dijk and Mila van Dijk as Vennoot
+- **WHEN** a clerk creates its account with `address` `{address.streetName} {address.houseNumber}, {address.postcode} {address.place}`, `activity` `{activityCodes.0.code} {activityCodes.0.description}` and `partners` `{ path: officers.*.name, where: { role: Vennoot } }`
+- **THEN** the account claims "Polderweg 5, 8021 PD Zwolle", "81301 Hoveniers" and "Gerrit van Dijk, Mila van Dijk"
+
+#### Scenario: A sole trader has no partners
+- **GIVEN** Bakkerij De Gouden Korst, an eenmanszaak whose one officer is Eigenaar
+- **WHEN** its account is created with the same fields
+- **THEN** it claims no partners

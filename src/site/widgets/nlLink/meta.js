@@ -21,6 +21,7 @@ export const metaOf = {
 	fields: [
 		{ name: 'label', kind: 'string', label: 'Tekst' },
 		{ name: 'href', kind: 'string', label: 'Adres' },
+		{ name: 'chevron', kind: 'boolean', label: 'Pijltje ervoor' },
 	],
 	defaultSize: { gridWidth: 3, gridHeight: 1 },
 	scope: 'public',

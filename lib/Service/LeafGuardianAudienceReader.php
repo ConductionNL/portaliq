@@ -34,21 +34,20 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/news-audience-from-the-school-app/tasks.md#T1
+ * @spec openspec/changes/archive/2026-10-07-news-audience-from-the-school-app/tasks.md#T1
  */
 
 declare(strict_types=1);
 
 namespace OCA\Portaliq\Service;
 
-use OCA\Portaliq\Contribution\PortalContributionRegistry;
+use OCA\Portaliq\Kernel\Contracts\PortalContributionRegistryInterface;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Resolves a guardian's audience from the school app's own collections.
  *
- * @spec openspec/changes/news-audience-from-the-school-app/tasks.md#T1
+ * @spec openspec/changes/archive/2026-10-07-news-audience-from-the-school-app/tasks.md#T1
  */
 class LeafGuardianAudienceReader {
 
@@ -67,16 +66,25 @@ class LeafGuardianAudienceReader {
 	/**
 	 * Constructor.
 	 *
-	 * @param PortalContributionRegistry $registry The contributions for the parent audience.
-	 * @param PortalObjectReader $reader The subject-scoped collection reader.
+	 * @param PortalContributionRegistryInterface $registry The contributions for the parent audience.
+	 * @param ScopedCollectionReaderInterface $reader The subject-scoped collection reader.
 	 * @param LoggerInterface $logger The logger.
 	 */
 	public function __construct(
-		private readonly PortalContributionRegistry $registry,
-		private readonly PortalObjectReader $reader,
+		private readonly PortalContributionRegistryInterface $registry,
+		private readonly ScopedCollectionReaderInterface $reader,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * The declared collections' reads, shared with the pupil's audience.
+	 *
+	 * @return DeclaredAudienceRows
+	 */
+	private function declared(): DeclaredAudienceRows {
+		return new DeclaredAudienceRows(registry: $this->registry, reader: $this->reader, logger: $this->logger);
+	}//end declared()
 
 	/**
 	 * The guardian's audience from every contribution that declares a
@@ -86,7 +94,7 @@ class LeafGuardianAudienceReader {
 	 *
 	 * @return array<string, mixed>|null The audience (schoolRef, groupRefs, childRefs, photoConsent), or null.
 	 *
-	 * @spec openspec/changes/news-audience-from-the-school-app/tasks.md#T1
+	 * @spec openspec/changes/archive/2026-10-07-news-audience-from-the-school-app/tasks.md#T1
 	 */
 	public function resolveAudience(string $subjectRef): ?array {
 		if ($subjectRef === '') {
@@ -116,19 +124,9 @@ class LeafGuardianAudienceReader {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function declaringContributions(string $subjectRef): array {
-		$subject = ['subjectRef' => $subjectRef, 'audience' => self::AUDIENCE, 'organisation' => '', 'trust' => self::LOOKUP_TRUST];
-		try {
-			$aggregate = $this->registry->aggregateFor(subject: $subject);
-		} catch (Throwable $e) {
-			$this->logger->warning('Portaliq: guardian audience lookup failed', ['reason' => $e->getMessage()]);
-			return [];
-		}
-
-		return array_values(
-			array_filter(
-				(array)($aggregate['contributions'] ?? []),
-				static fn ($contribution): bool => is_array($contribution['guardianAudience'] ?? null) === true
-			)
+		return $this->declared()->declaring(
+			subject: ['subjectRef' => $subjectRef, 'audience' => self::AUDIENCE, 'trust' => self::LOOKUP_TRUST],
+			key: 'guardianAudience'
 		);
 	}//end declaringContributions()
 
@@ -174,32 +172,11 @@ class LeafGuardianAudienceReader {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function rows(array $contribution, string $collectionId, string $subjectRef): array {
-		if ($collectionId === '') {
-			return [];
-		}
-
-		foreach ((array)($contribution['collections'] ?? []) as $collection) {
-			if (($collection['id'] ?? null) !== $collectionId) {
-				continue;
-			}
-
-			return $this->reader->readCollection(
-				register: (string)($collection['register'] ?? ''),
-				schema: (string)($collection['schema'] ?? ''),
-				scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
-				subjectRef: $subjectRef,
-				organisation: '',
-				limit: 200,
-				scopeClaim: (string)($collection['scopeClaim'] ?? ''),
-				contributingApp: (string)($contribution['app'] ?? ''),
-				via: ($collection['via'] ?? null),
-				audience: self::AUDIENCE,
-				fields: null,
-				filter: (array)($collection['filter'] ?? [])
-			);
-		}
-
-		return [];
+		return $this->declared()->rows(
+			contribution: $contribution,
+			collectionId: $collectionId,
+			subject: ['subjectRef' => $subjectRef, 'audience' => self::AUDIENCE]
+		);
 	}//end rows()
 
 	/**

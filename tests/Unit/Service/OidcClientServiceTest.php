@@ -252,6 +252,30 @@ class OidcClientServiceTest extends TestCase {
 	}//end testDiscoverFailsClosedWhenTheDocumentIsMissingARequiredEndpoint()
 
 	/**
+	 * A broker reached on an inside address: the document comes from
+	 * `discoveryUrl`, not from the issuer; without one, from the issuer.
+	 *
+	 * @spec openspec/specs/supplier-portal/spec.md#requirement-a-brokers-discovery-document-can-be-fetched-from-a-separate-address
+	 */
+	public function testDiscoverFetchesFromTheDiscoveryUrlWhenGiven(): void {
+		$document = ['authorization_endpoint' => 'http://localhost:8180/realms/demo/auth', 'token_endpoint' => 'http://keycloak:8080/realms/demo/token', 'jwks_uri' => 'http://keycloak:8080/realms/demo/certs'];
+		$inside   = 'http://keycloak:8080/realms/demo/.well-known/openid-configuration';
+		foreach ([[$inside, $inside], ['', self::ISSUER . '/.well-known/openid-configuration']] as [$given, $fetched]) {
+			$response = $this->createMock(IResponse::class);
+			$response->method('getBody')->willReturn((string)json_encode($document));
+			$client = $this->createMock(IClient::class);
+			$client->expects($this->once())->method('get')->with($fetched)->willReturn($response);
+			$clientService = $this->createMock(IClientService::class);
+			$clientService->method('newClient')->willReturn($client);
+
+			$endpoints = $this->service(clientService: $clientService)->discover(self::ISSUER, $given);
+			$this->assertSame('http://localhost:8180/realms/demo/auth', $endpoints['authorization_endpoint']);
+			$this->assertSame('http://keycloak:8080/realms/demo/token', $endpoints['token_endpoint']);
+		}
+
+	}//end testDiscoverFetchesFromTheDiscoveryUrlWhenGiven()
+
+	/**
 	 * REQ-SIS-005: a silent start asks the broker for a sign-in without a prompt.
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-signin-session-idle-warning-and-sso/tasks.md#T07

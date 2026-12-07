@@ -14,7 +14,7 @@
  * when loaded, so a window with empty storage and no signed-in user is set up
  * before the dynamic import: the public form's reader is nobody.
  *
- * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-the-server-skips-a-hidden-field-req-icq-002
+ * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-the-server-skips-a-hidden-field-req-icq-002
  */
 
 import assert from 'node:assert/strict'

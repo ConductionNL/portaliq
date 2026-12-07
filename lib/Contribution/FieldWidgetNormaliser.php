@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ namespace OCA\Portaliq\Contribution;
 /**
  * Keeps a known `widget` hint and its companions on a field config, or none.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
  */
 class FieldWidgetNormaliser {
 	/**
@@ -54,6 +54,18 @@ class FieldWidgetNormaliser {
 	 * A whole number asked with a stepper (count-field).
 	 */
 	public const COUNT = 'count';
+
+	/**
+	 * Times as radio cards under the day they fall on, for a field whose
+	 * options come from a collection that names their moment (`startsField`).
+	 */
+	public const TIME_CHOICES = 'timeChoices';
+
+	/**
+	 * One tick, its label the sentence beside the box, answered true or not
+	 * at all (board zuidwaard/PtQuoteAccept's three statements).
+	 */
+	public const TICK = 'tick';
 
 	/**
 	 * The highest count a stepper may offer.
@@ -83,7 +95,8 @@ class FieldWidgetNormaliser {
 	 *
 	 * @return array<string, mixed> The entry, with the widget keys when they are valid.
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+	 * @spec openspec/specs/site-forms/spec.md#requirement-a-date-question-may-fill-a-range-req-sdr-001
 	 */
 	public function apply(array $entry, array $source): array {
 		$widget = ($source['widget'] ?? null);
@@ -94,10 +107,16 @@ class FieldWidgetNormaliser {
 		if ($widget === self::DATE_CHOICES) {
 			$entry['widget']      = self::DATE_CHOICES;
 			$entry['dateChoices'] = $this->dayCount(value: ($source['dateChoices'] ?? null));
+			// One question for a first and a last day (REQ-SDR-001).
+			return (new DateRangeKeys())->apply(entry: $entry, source: $source);
 		}
 
 		if ($widget === self::COUNT) {
 			return (new CountWidgetKeys())->apply(entry: $entry, source: $source, maxCount: self::MAX_COUNT);
+		}
+
+		if ($widget === self::TIME_CHOICES || $widget === self::TICK) {
+			$entry['widget'] = $widget;
 		}
 
 		return $entry;
@@ -113,7 +132,8 @@ class FieldWidgetNormaliser {
 	 *
 	 * @return array<string, mixed> The action.
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+	 * @spec openspec/specs/site-forms/spec.md#requirement-a-date-question-may-fill-a-range-req-sdr-001
 	 */
 	public function reconcile(array $action): array {
 		$configs = ($action['fieldConfigs'] ?? null);
@@ -121,36 +141,84 @@ class FieldWidgetNormaliser {
 			return $action;
 		}
 
-		$providers = [];
-		if (is_array($action['optionsProviders'] ?? null) === true) {
-			$providers = $action['optionsProviders'];
-		}
-
+		$providers = $this->providersOf(action: $action);
 		foreach ($configs as $field => $config) {
-			if (is_array($config) === false || isset($config['widget']) === false) {
-				continue;
-			}
-
-			$provider = ($providers[$field] ?? null);
-			if ($config['widget'] === self::COUNT) {
-				$configs[$field] = (new CountWidgetKeys())->fit(config: $config, provider: $provider);
-				continue;
-			}
-
-			if ($config['widget'] === self::CHOICES) {
-				$configs[$field] = $this->fitChoices(config: $config, provider: $provider);
-				continue;
-			}
-
-			if (($config['input'] ?? null) !== 'date') {
-				unset($config['widget'], $config['dateChoices']);
-				$configs[$field] = $config;
+			if (is_array($config) === true && isset($config['widget']) === true) {
+				$configs[$field] = $this->fitWidget(config: $config, provider: ($providers[$field] ?? null));
 			}
 		}
 
 		$action['fieldConfigs'] = $configs;
-		return $action;
+		return (new DateRangeKeys())->fit(action: $action);
 	}//end reconcile()
+
+	/**
+	 * The action's options providers by field, or none.
+	 *
+	 * @param array<string, mixed> $action The action.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function providersOf(array $action): array {
+		if (is_array($action['optionsProviders'] ?? null) === true) {
+			return $action['optionsProviders'];
+		}
+
+		return [];
+	}//end providersOf()
+
+	/**
+	 * Keep a field's widget only where it fits: a count stepper and choice
+	 * cards by their own rules, named days only on a date input.
+	 *
+	 * @param array<string, mixed> $config   The field config, with a widget.
+	 * @param mixed                $provider The field's options provider, if any.
+	 *
+	 * @return array<string, mixed> The config.
+	 */
+	private function fitWidget(array $config, mixed $provider): array {
+		if ($config['widget'] === self::COUNT) {
+			return (new CountWidgetKeys())->fit(config: $config, provider: $provider);
+		}
+
+		if ($config['widget'] === self::CHOICES) {
+			return $this->fitChoices(config: $config, provider: $provider);
+		}
+
+		if ($config['widget'] === self::TIME_CHOICES) {
+			return $this->fitTimeChoices(config: $config, provider: $provider);
+		}
+
+		// A tick fits any field: it answers true or nothing.
+		if ($config['widget'] === self::TICK) {
+			return $config;
+		}
+
+		if (($config['input'] ?? null) !== 'date') {
+			unset($config['widget'], $config['dateChoices']);
+		}
+
+		return $config;
+	}//end fitWidget()
+
+	/**
+	 * Keep `timeChoices` only on a field whose options come from a collection
+	 * that names the moment of each option (`startsField`).
+	 *
+	 * @param array<string, mixed> $config   The field config.
+	 * @param mixed                $provider The field's options provider, if any.
+	 *
+	 * @return array<string, mixed> The config.
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-a-message-carries-its-answer-form/tasks.md#t2
+	 */
+	private function fitTimeChoices(array $config, mixed $provider): array {
+		if (is_array($provider) === false || ($provider['type'] ?? null) !== 'collection' || is_string($provider['startsField'] ?? null) === false) {
+			unset($config['widget']);
+		}
+
+		return $config;
+	}//end fitTimeChoices()
 
 	/**
 	 * The `choices` widget with its subset and its "other" card label.
@@ -195,6 +263,17 @@ class FieldWidgetNormaliser {
 			return $config;
 		}
 
+		return $this->withStaticSubset(config: $config, known: $this->staticValues(provider: $provider));
+	}//end fitChoices()
+
+	/**
+	 * The values of a static options provider.
+	 *
+	 * @param array<string, mixed> $provider The field's static options provider.
+	 *
+	 * @return array<int, string>
+	 */
+	private function staticValues(array $provider): array {
 		$known = [];
 		foreach (($provider['options'] ?? []) as $option) {
 			if (is_array($option) === true && isset($option['value']) === true) {
@@ -202,6 +281,19 @@ class FieldWidgetNormaliser {
 			}
 		}
 
+		return $known;
+	}//end staticValues()
+
+	/**
+	 * The config with its `choiceOptions` narrowed to the known values, or
+	 * without its choices when none is left.
+	 *
+	 * @param array<string, mixed> $config The field config.
+	 * @param array<int, string>   $known  The static option values.
+	 *
+	 * @return array<string, mixed> The config.
+	 */
+	private function withStaticSubset(array $config, array $known): array {
 		$subset = array_values(array_filter($config['choiceOptions'], static fn (string $value): bool => in_array($value, $known, true)));
 		if ($subset === []) {
 			unset($config['choiceOptions'], $config['otherLabel']);
@@ -210,7 +302,7 @@ class FieldWidgetNormaliser {
 
 		$config['choiceOptions'] = $subset;
 		return $config;
-	}//end fitChoices()
+	}//end withStaticSubset()
 
 	/**
 	 * A list of distinct option values, strings, capped.

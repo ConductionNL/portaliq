@@ -10,4 +10,5 @@
 - [x] **T3**: admin settings: `SettingsController` shows the address to administrators and stores it through `InternalBaseUrl` (the write is admin-only), `AdminRoot.vue` section "Calls to this server", nl strings
   - PHPUnit `InternalBaseUrlTest::testTheAdminSettingsStoreAndShowTheAddress`
 - [x] **T4**: docs: `docs/operations/calls-to-this-server.md`
-- [ ] **T5**: live: on :8090 remove the Apache `Listen 8090` workaround and check `/portal/api/tasks` answers 200 (coordinator, after merge)
+- [ ] **T5**: live: on :8090 remove the Apache `Listen 8090` workaround and check `/portal/api/tasks` answers 200 (coordinator, after merge) — not run: needs a live instance (coordinator, after merge)
+  - 2 Dec 2026 (pq-live, local instance on PHP's built-in server at localhost:8098): `GET /portal/api/tasks?portal=zuiddrecht` with Sanne's portal session answers 200 with her tasks. The :8090 part (remove Apache `Listen 8090`) belongs to the workspace-demo session and was not touched, so the box stays open for it.

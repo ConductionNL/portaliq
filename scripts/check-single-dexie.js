@@ -94,9 +94,20 @@ const fs = require('fs')
 const path = require('path')
 
 const repoRoot = path.join(__dirname, '..')
-const jsDir = path.join(repoRoot, 'js')
+// The bundle directory; a test points it at a fixture (`DEXIE_CHECK_JS_DIR`).
+const jsDir = process.env.DEXIE_CHECK_JS_DIR || path.join(repoRoot, 'js')
 
-const SENTINEL = 'Two different versions of Dexie'
+// THE SENTINEL IS THE ERROR AS DEXIE THROWS IT, colon included.
+//
+// The bare phrase "Two different versions of Dexie" also stands in PROSE:
+// @conduction/nextcloud-vue explains in a comment why it loads Dexie lazily
+// and quotes the error ("... loaded in the same app" at module init). A
+// development build keeps comments, so every chunk that bundles that module
+// read as a Dexie copy with no version literal, and `check:dexie` failed a
+// good bundle set (school portal proof, 06 Oct, item 17). Dexie's own throw
+// is followed by the two versions: `... in the same app: ${a} and ${b}`, and
+// the colon survives minification inside the string.
+const SENTINEL = 'Two different versions of Dexie loaded in the same app: '
 const VERSION_PATTERNS = [
 	// Production: Dexie.semVer survives minification as a property literal.
 	// The left boundary matters: without it `mySemVer:"1.2.3"` in the same
@@ -108,6 +119,34 @@ const VERSION_PATTERNS = [
 	// `MIN_DEXIE_VERSION = '4.0.8'` must not count as a Dexie version.
 	/(?<![\w$])DEXIE_VERSION\s*=\s*["']([0-9][0-9A-Za-z.+-]*)["']/g,
 ]
+
+// Production since dexie 4.4.7: the minifier hoists the version into a
+// variable, `var bn="4.4.7"`, and the property reads `semVer:bn`. Follow the
+// identifier to its string assignment. Same left boundary as above, so
+// `xbn="1.2.3"` does not count as `bn`.
+const SEMVER_IDENTIFIER = /(?<![\w$])semVer\s*[:=]\s*([A-Za-z_$][\w$]*)(?![\w$(.])/g
+
+/**
+ * The versions a chunk names through `semVer:<identifier>`, each read from
+ * that identifier's string assignment in the same chunk.
+ *
+ * @param {string} text The chunk.
+ * @return {string[]} The versions found.
+ */
+function versionsViaIdentifier(text) {
+	const found = []
+	for (const m of text.matchAll(SEMVER_IDENTIFIER)) {
+		const name = m[1].replace(/\$/g, '\\$')
+		const assignment = new RegExp(
+			`(?<![\\w$])${name}\\s*=\\s*["']([0-9][0-9A-Za-z.+-]*)["']`,
+			'g',
+		)
+		for (const a of text.matchAll(assignment)) {
+			found.push(a[1])
+		}
+	}
+	return found
+}
 
 if (!fs.existsSync(jsDir)) {
 	console.log(
@@ -157,6 +196,9 @@ for (const name of fs.readdirSync(jsDir).sort()) {
 		for (const m of text.matchAll(re)) {
 			versions.add(m[1])
 		}
+	}
+	for (const v of versionsViaIdentifier(text)) {
+		versions.add(v)
 	}
 	if (versions.size === 0) {
 		// A chunk carries Dexie's error string but no recognisable version

@@ -7,7 +7,7 @@
  * own menu is lib/residentMenu.js. Imports only shared code, so
  * tests/site-signed-in-shell.spec.mjs runs it as node.
  *
- * @spec openspec/changes/portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
+ * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
  */
 
 import {
@@ -30,19 +30,60 @@ import {
  * @param {object|null} session The session.
  * @param {(key: string, vars?: object) => string} t The translator.
  * @return {string} The line, or '' without a session.
- * @spec openspec/changes/site-header-names-the-person/specs/portaliq-cms/spec.md#requirement-the-header-must-name-the-signed-in-person-never-their-reference
- * @spec openspec/changes/resident-sees-words-not-codes/specs/portaliq-cms/spec.md#requirement-the-header-must-never-name-a-person-by-a-number
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-header-must-name-the-signed-in-person-never-their-reference
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-header-must-never-name-a-person-by-a-number
  */
 export function loggedInAs(session, t) {
 	if (!session) {
 		return ''
 	}
+	const name = shownName(session)
+	return name ? t('Logged in as {name}', { name }) : t('Logged in')
+}
+
+/**
+ * The name the header may show for a session: '' for none, for the subject
+ * reference, and for a number (a BSN is no name).
+ *
+ * @param {object} session The session.
+ * @return {string} The name, or ''.
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-header-must-never-name-a-person-by-a-number
+ */
+function shownName(session) {
 	const name = String(session.displayName || session.name || '').trim()
-	const reference = String(session.subjectRef || '')
-	if (name === '' || name === reference || /^\d+$/.test(name)) {
-		return t('Logged in')
+	return isAName(name, session) ? name : ''
+}
+
+/**
+ * Whether a value may stand as a name: not the subject reference, not a number.
+ *
+ * @param {string} name The value.
+ * @param {object} session The session.
+ * @return {boolean}
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-header-must-never-name-a-person-by-a-number
+ */
+function isAName(name, session) {
+	return name !== String(session.subjectRef || '') && !/^\d+$/.test(name)
+}
+
+/**
+ * The account pill's accessible name: "Ingelogd als {name}, naar {area}", or
+ * "Ingelogd, naar {area}" without a name.
+ *
+ * @param {object|null} session The session.
+ * @param {{t: (key: string, vars?: object) => string, area: string}} words The translator and the own area's name.
+ * @return {string} The name, or '' without a session.
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-header-must-name-the-signed-in-person-never-their-reference
+ */
+export function pillLabel(session, words) {
+	if (!session) {
+		return ''
 	}
-	return t('Logged in as {name}', { name })
+	const name = shownName(session)
+	const area = words.area
+	return name
+		? words.t('Logged in as {name}, to {area}', { name, area })
+		: words.t('Logged in, to {area}', { area })
 }
 
 /**
@@ -53,7 +94,7 @@ export function loggedInAs(session, t) {
  * @param {Array<object>} nav The navigation.
  * @param {string} route The route on screen.
  * @return {string} The route to replace it with, or ''.
- * @spec openspec/changes/portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
+ * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
  */
 export function accountRedirect(nav, route) {
 	if (!isAccountRoute(route) || !Array.isArray(nav) || nav.length === 0) {
@@ -75,13 +116,22 @@ export function accountRedirect(nav, route) {
 /**
  * The breadcrumb of a signed-in page: home, the overview, the page.
  *
+ * On a page opened for one record from the menu (a `perRecord` page: one
+ * child), the last crumb is that record's menu item, its name and link,
+ * as board wilgenboom/Detail ends "Mijn Wilgenboom > Vera" and not on the
+ * page's own label. One message opened from the inbox adds "Bericht" after
+ * the inbox, as board MessageDetail ends "Berichten > Bericht".
+ *
  * @param {object|null} entry The entry on screen, or null.
  * @param {(key: string) => string} t The translator.
  * @param {(route: string) => string} hrefFor A real address for a route.
+ * @param {{route?: string, groups?: Array<{items?: Array<object>}>}} [here] The route on screen and the resident menu's groups.
  * @return {Array<{route: string, label: string, href: string}>} The crumbs.
- * @spec openspec/changes/portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
+ * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
+ * @spec openspec/changes/archive/2026-12-03-site-school-blocks/tasks.md#T12
+ * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T11
  */
-export function accountCrumbs(entry, t, hrefFor) {
+export function accountCrumbs(entry, t, hrefFor, here = {}) {
 	const crumbs = [
 		{ route: '/', label: t('Home'), href: hrefFor('/') },
 		{
@@ -98,7 +148,62 @@ export function accountCrumbs(entry, t, hrefFor) {
 	}
 	if (entry) {
 		const route = routeForNav(entry)
-		crumbs.push({ route, label: entry.label, href: hrefFor(route) })
+		const record = recordItemFor(route, here)
+		crumbs.push(
+			record
+				? {
+						route: record.link,
+						label: record.name,
+						href: hrefFor(record.link),
+					}
+				: { route, label: entry.crumb || entry.label, href: hrefFor(route) },
+		)
+		if (entry.special === 'inbox' && opensOneMessage(route, here)) {
+			crumbs.push({ route: here.route, label: t('Message'), href: hrefFor(here.route) })
+		}
 	}
 	return crumbs
+}
+
+/**
+ * Whether the route on screen opens one message of the inbox page:
+ * `<inbox route>/<source>/<id>`.
+ *
+ * @param {string} inboxRoute The inbox page's route.
+ * @param {{route?: string}} here The route on screen.
+ * @return {boolean}
+ */
+function opensOneMessage(inboxRoute, here) {
+	const route = String(here?.route || '')
+	if (!route.startsWith(`${inboxRoute}/`)) {
+		return false
+	}
+	const parts = route.slice(inboxRoute.length + 1).split('/')
+	return parts.length === 2 && parts.every((part) => part !== '')
+}
+
+/**
+ * The resident menu's item for the record on screen: one that links to the
+ * route itself, one level under the page's own route, with a name.
+ *
+ * @param {string} pageRoute The page's own route.
+ * @param {{route?: string, groups?: Array<{items?: Array<object>}>}} here The route on screen and the menu's groups.
+ * @return {{link: string, name: string}|null} The item, or null.
+ */
+function recordItemFor(pageRoute, here) {
+	const route = String(here?.route || '')
+	if (
+		!route.startsWith(`${pageRoute}/`)
+		|| route.slice(pageRoute.length + 1).includes('/')
+	) {
+		return null
+	}
+	const items = (Array.isArray(here?.groups) ? here.groups : []).flatMap(
+		(group) => (Array.isArray(group?.items) ? group.items : []),
+	)
+	const item = items.find(
+		(candidate) =>
+			candidate?.link === route && String(candidate?.name || '').trim() !== '',
+	)
+	return item ? { link: route, name: String(item.name).trim() } : null
 }

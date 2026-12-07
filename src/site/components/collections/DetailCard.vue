@@ -20,16 +20,159 @@
 		</p>
 		<!-- A heading over the facts when the block names one
 		     (zuiddrecht-resident-pages-match-the-boards). -->
-		<component
-			:is="`h${level}`"
-			v-if="label"
-			class="utrecht-heading-3 pq-detail__label"
-			data-testid="detail-card-label">
-			{{ label }}
-		</component>
+		<!-- The heading carries the card's one edit link when its
+		     collection offers an update action that asks input (board
+		     zuidwaard/PtAccount, Contact 'Wijzigen'). -->
+		<div v-if="label || offeredEdit || link" class="pq-detail__head">
+			<component
+				:is="`h${level}`"
+				v-if="label"
+				class="utrecht-heading-3 pq-detail__label"
+				data-testid="detail-card-label">
+				{{ label }}
+			</component>
+			<button
+				v-if="offeredEdit"
+				type="button"
+				class="utrecht-button utrecht-button--subtle pq-detail__edit"
+				data-testid="detail-card-edit"
+				:aria-label="editAriaLabel"
+				@click="$emit('edit', offeredEdit, detailRow)">
+				{{ t('Change') }}
+			</button>
+			<!-- The portal's one in-site link beside the heading (blockLayout
+			     `link`, board kvk/PtStatus 'Al je gegevens'). -->
+			<a
+				v-if="link && !offeredEdit"
+				class="utrecht-link pq-detail__link"
+				data-testid="detail-card-link"
+				:href="linkHref"
+				@click.prevent="$emit('navigate', link.route)">{{ link.label }}</a>
+		</div>
 		<!-- The fields as a description list (site-mijn-omgeving-components
 		     REQ-SMO-005, design D2). -->
-		<DescriptionList :items="facts" itemTestid="detail-card-field" />
+		<DescriptionList
+			:items="facts"
+			:pairs="display === 'pairs'"
+			itemTestid="detail-card-field">
+			<!-- A `qr` field draws its code in full (link-field-qr-code). -->
+			<template
+				v-for="field in qrFields"
+				:key="field.field"
+				#[`value-${field.field}`]>
+				<QrValue
+					:value="String(detailRow[field.field] ?? '')"
+					:column="field"
+					:locale="locale" />
+			</template>
+		</DescriptionList>
+
+		<!-- A field of lines reads as a table with its totals under it
+		     (board zuidwaard/PtInvoices). -->
+		<div
+			v-for="table in lineTables"
+			:key="table.field"
+			class="pq-detail__lines"
+			data-testid="detail-card-lines">
+			<h3 v-if="table.label" class="utrecht-heading-4">
+				{{ table.label }}
+			</h3>
+			<table class="utrecht-table pq-detail__lines-table">
+				<thead class="utrecht-table__header">
+					<tr class="utrecht-table__row">
+						<th
+							v-for="(column, c) in table.columns"
+							:key="column.field"
+							scope="col"
+							class="utrecht-table__header-cell"
+							:class="{ 'pq-detail__num': c > 0 && column.render !== 'text' }">
+							{{ column.label }}
+						</th>
+					</tr>
+				</thead>
+				<tbody class="utrecht-table__body">
+					<tr
+						v-for="(cells, r) in table.rows"
+						:key="r"
+						class="utrecht-table__row"
+						data-testid="detail-card-line">
+						<td
+							v-for="(cell, c) in cells"
+							:key="c"
+							class="utrecht-table__cell"
+							:class="{ 'pq-detail__num': c > 0 && table.columns[c].render !== 'text' }">
+							{{ cell }}
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			<dl v-if="table.totals.length > 0" class="pq-detail__totals">
+				<div
+					v-for="(total, i) in table.totals"
+					:key="i"
+					class="pq-detail__total"
+					:class="{ 'pq-detail__total--emphasis': total.emphasis }"
+					data-testid="detail-card-total">
+					<dt>{{ total.label }}</dt>
+					<dd class="pq-detail__num">
+						{{ total.text }}
+					</dd>
+				</div>
+			</dl>
+		</div>
+
+		<!-- One row action as a card of its own (`detailAction`): a heading, a
+		     line, one button the record words and the portal's closing line
+		     (board zuidwaard/PtInvoices 'Betalen'). Only on a record the
+		     action is offered on. -->
+		<section
+			v-if="offeredCard"
+			class="pq-detail__action"
+			data-testid="detail-card-action">
+			<div v-if="offeredCard.label || offeredCard.text" class="pq-detail__action-head">
+				<h3 v-if="offeredCard.label" class="utrecht-heading-4 pq-detail__action-label">
+					{{ offeredCard.label }}
+				</h3>
+				<span v-if="offeredCard.text" class="pq-detail__action-text">
+					{{ offeredCard.text }}
+				</span>
+			</div>
+			<div class="pq-detail__action-row">
+				<button
+					type="button"
+					class="utrecht-button utrecht-button--primary-action"
+					data-testid="detail-card-action-button"
+					@click="$emit('action', offeredCard.action, detailRow)">
+					{{ offeredCard.button }}
+				</button>
+				<span v-if="actionNote" class="pq-detail__action-text" data-testid="detail-card-action-note">
+					{{ actionNote }}
+				</span>
+			</div>
+		</section>
+
+		<!-- Notes the collection declares under the record, filled from it
+		     (board zuidwaard/PtInvoices: how to transfer an open invoice). -->
+		<section
+			v-for="(note, i) in notes"
+			:key="`note-${i}`"
+			class="pq-detail__note"
+			data-testid="detail-card-note">
+			<h3 v-if="note.label" class="utrecht-heading-4">
+				{{ note.label }}
+			</h3>
+			<p class="utrecht-paragraph">
+				{{ note.text }}
+			</p>
+		</section>
+
+		<!-- The record as a PDF, when its collection opted in (cases-export-own-data-pdf). -->
+		<PdfDownloadButton
+			v-if="collection.exportPdf === true"
+			:id="rowId"
+			:collection="collection"
+			:api="api"
+			:locale="locale" />
 
 		<div
 			v-if="collection.filesUpload === true && api"
@@ -114,14 +257,44 @@
 </template>
 
 <script>
+import { defineAsyncComponent } from 'vue'
 import DescriptionList from '../mijn/DescriptionList.vue'
 import ItemList from './ItemList.vue'
+import QrValue from './QrValue.vue'
 import SlotHost from './SlotHost.vue'
 import TimelineList from './TimelineList.vue'
-import { rowNotice } from '../../../shared/rowAction.js'
-import { detailFields, formatCell, rowIdOf } from './cells.js'
+import { offersRowAction, rowNotice } from '../../../shared/rowAction.js'
+import { addEdit, removeEdit } from '../../pages/e/detailsEdits.js'
+import { siteHref } from '../mijn/rows.js'
+import { detailFields, formatCell, rowIdOf, templated } from './cells.js'
+import { detailNotes, filled } from './detailNotes.js'
+import { isLineFieldOf, lineTable } from './lineTable.js'
 
 let uploadCounter = 0
+
+/**
+ * The file a change event chose, if any.
+ *
+ * @param {Event} event The change event.
+ * @return {File|undefined} The first chosen file.
+ */
+function chosenFile(event) {
+	return event?.target?.files?.[0]
+}
+
+/**
+ * The name to report for an upload, or null when it did not work.
+ *
+ * @param {object|null} result The upload's answer.
+ * @param {File} file The chosen file.
+ * @return {string|null} The stored name, else the chosen one; null on a refusal.
+ */
+function addedName(result, file) {
+	if (!result || !result.ok) {
+		return null
+	}
+	return result.file?.name || file.name
+}
 
 /**
  * One record of a collection (slice b, b4): its fields with their labels, its
@@ -137,12 +310,27 @@ let uploadCounter = 0
  * The server checks ownership and the opt-in on every upload and download;
  * these controls are a convenience, not the authority.
  *
- * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-a-detail-card-must-show-one-record-req-srp-017
+ * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-detail-card-must-show-one-record-req-srp-017
  */
 export default {
 	name: 'DetailCard',
 
-	components: { DescriptionList, ItemList, SlotHost, TimelineList },
+	components: {
+		DescriptionList,
+		ItemList,
+		// On demand: only a collection that opted in with `exportPdf` loads it.
+		PdfDownloadButton: defineAsyncComponent(
+			() => import('./PdfDownloadButton.vue'),
+		),
+
+		QrValue,
+		SlotHost,
+		TimelineList,
+	},
+
+	// My details' 'Change details' button opens this card's edit (board
+	// zuidwaard/PtAccount); absent on every other page.
+	inject: { pqDetailsEdits: { default: null } },
 
 	props: {
 		/** The collection: `detail`, `columns`, `filesUpload`, `filesDownload`, `itemList`, `timeline`. */
@@ -155,6 +343,12 @@ export default {
 		api: { type: Object, default: null },
 		/** The collection's propose-change action, or null. */
 		proposeAction: { type: Object, default: null },
+		/** The collection's update action that asks input, or null: the card's edit link. */
+		editAction: { type: Object, default: null },
+		/** The row action offered as a card under the record (`{action, label, text, buttonTemplate}`), or null. */
+		cardAction: { type: Object, default: null },
+		/** The portal's closing line in that card, or ''. */
+		actionNote: { type: String, default: '' },
 		/** The translator. */
 		t: { type: Function, required: true },
 		/** The language. */
@@ -165,7 +359,15 @@ export default {
 		level: { type: Number, default: 2 },
 		/** Whether the card draws the collection's history (the block's `timeline`). */
 		showTimeline: { type: Boolean, default: true },
+		/** How the facts draw: '' as rows, 'pairs' as label-over-value pairs in two columns (blockLayout `display`). */
+		display: { type: String, default: '' },
+		/** One in-site link beside the heading, `{label, route}`, or null (blockLayout `link`). */
+		link: { type: Object, default: null },
+		/** The fields this card leaves out (blockLayout `omit`), so a fact a side note shows reads once. */
+		omit: { type: Array, default: () => [] },
 	},
+
+	emits: ['edit', 'action', 'navigate'],
 
 	data() {
 		uploadCounter++
@@ -187,6 +389,54 @@ export default {
 			return this.full || this.row
 		},
 
+		/**
+		 * The edit action when this row offers it (its rowWhen holds), else null.
+		 *
+		 * @return {object|null}
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-detail-card-offers-its-update-action-in-its-heading
+		 */
+		offeredEdit() {
+			if (!this.editAction || !this.detailRow) {
+				return null
+			}
+			return offersRowAction(this.editAction, this.detailRow) ? this.editAction : null
+		},
+
+		/**
+		 * The action card when this row offers its action and fills its
+		 * button's places, else null.
+		 *
+		 * @return {object|null} `{action, label, text, button}`.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-offer-a-row-action-as-a-card-under-a-records-card
+		 */
+		offeredCard() {
+			const card = this.cardAction
+			if (!card || !card.action || !this.detailRow || !offersRowAction(card.action, this.detailRow)) {
+				return null
+			}
+			const button = filled(card.buttonTemplate || '', this.detailRow, {
+				locale: this.locale,
+				t: this.t,
+			})
+			if (button === '') {
+				return null
+			}
+			return { action: card.action, label: card.label || '', text: card.text || '', button }
+		},
+
+		/**
+		 * The edit link's accessible name: which facts it changes.
+		 *
+		 * @return {string}
+		 */
+		editAriaLabel() {
+			return this.label ? this.t('Change {label}', { label: this.label }) : this.t('Change')
+		},
+
+		linkHref() {
+			return this.link ? siteHref(this.link.route) : ''
+		},
+
 		layout() {
 			return this.collection.detail?.layout || 'card'
 		},
@@ -199,7 +449,7 @@ export default {
 		 * The fields that have a value, formatted for reading.
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
 		 */
 		fields() {
 			const row = this.detailRow || {}
@@ -208,13 +458,15 @@ export default {
 			// `false` reads "No" and 0 reads "0", so only a value that is
 			// really absent is left out.
 			return detailFields(this.collection, row)
+				.filter((field) => !isLineFieldOf(this.collection, field.field))
+				.filter((field) => !this.omit.includes(field.field))
 				.map((field) => ({
 					...field,
-					text: formatCell(row[field.field], field.render, {
+					text: templated(formatCell(row[field.field], field.render, {
 						locale: this.locale,
 						t: this.t,
 						valueLabels: field.valueLabels,
-					}),
+					}), field.template, row),
 				}))
 				.filter((field) => field.text !== '')
 		},
@@ -223,14 +475,50 @@ export default {
 		 * The fields as facts for the description list.
 		 *
 		 * @return {Array<{key: string, label: string, value: string}>}
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
 		 */
 		facts() {
 			return this.fields.map((field) => ({
 				key: field.field,
 				label: field.label,
 				value: field.text,
+				slot: field.render === 'qr',
 			}))
+		},
+
+		/**
+		 * @return {Array<object>} The fields that render as a QR code.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md
+		 */
+		qrFields() {
+			return this.fields.filter((field) => field.render === 'qr')
+		},
+
+		/**
+		 * The detail fields that read as a table of lines, with a line each.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-a-table-of-lines-with-totals
+		 */
+		lineTables() {
+			const row = this.detailRow || {}
+			const context = { locale: this.locale, t: this.t }
+			return detailFields(this.collection, row)
+				.map((field) => lineTable(this.collection, field.field, row, context))
+				.filter((table) => table !== null)
+		},
+
+		/**
+		 * The notes under the record whose condition holds and whose places it fills.
+		 *
+		 * @return {Array<{label: string, text: string}>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-close-a-records-card-with-notes
+		 */
+		notes() {
+			return detailNotes(this.collection, this.detailRow, {
+				locale: this.locale,
+				t: this.t,
+			})
 		},
 
 		files() {
@@ -239,6 +527,17 @@ export default {
 	},
 
 	watch: {
+		offeredEdit: {
+			immediate: true,
+			handler(action) {
+				if (action) {
+					addEdit(this.pqDetailsEdits, { el: this.$el || null, open: this.openEdit })
+				} else {
+					removeEdit(this.pqDetailsEdits, this.openEdit)
+				}
+			},
+		},
+
 		rowId: {
 			handler() {
 				this.full = null
@@ -251,9 +550,31 @@ export default {
 	mounted() {
 		this.readFull()
 		this.readTimeline()
+		// The offer registered before the card had an element: give it its place.
+		const offer = this.pqDetailsEdits?.offers.find((o) => o.open === this.openEdit)
+		if (offer) {
+			offer.el = this.$el
+		}
+	},
+
+	beforeUnmount() {
+		removeEdit(this.pqDetailsEdits, this.openEdit)
 	},
 
 	methods: {
+		/**
+		 * Open the card's edit form, as its own 'Change' does.
+		 *
+		 * @return {void}
+		 */
+		openEdit() {
+			if (!this.offeredEdit) {
+				return
+			}
+			this.$el?.scrollIntoView?.({ block: 'nearest' })
+			this.$emit('edit', this.offeredEdit, this.detailRow)
+		},
+
 		/**
 		 * Read the full record, for its file listing.
 		 *
@@ -277,8 +598,11 @@ export default {
 
 		/**
 		 * Read the record's declared history. `false` leaves the section out.
+		 * A row read under a mandate asks its history under that mandate, as
+		 * the steps, timeline and documents blocks do.
 		 *
 		 * @return {Promise<void>}
+		 * @spec openspec/changes/archive/2026-11-29-mandated-case-opens-on-its-record-page/specs/portal-my-cases/spec.md
 		 */
 		async readTimeline() {
 			this.timeline = null
@@ -291,7 +615,11 @@ export default {
 			) {
 				return
 			}
-			const answer = await this.api.fetchTimeline(this.collection, id)
+			const answer = await this.api.fetchTimeline(
+				this.collection,
+				id,
+				this.row?._mandate?.id || '',
+			)
 			if (this.rowId === id) {
 				this.timeline = answer || false
 			}
@@ -304,26 +632,27 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async onUpload(event) {
-			const file = event?.target?.files && event.target.files[0]
+			const file = chosenFile(event)
 			const id = this.rowId
 			if (!file || !id) {
 				return
 			}
 			this.upload = { busy: true, message: '' }
-			const result = await this.api.uploadFile(this.collection, id, file)
+			const name = addedName(
+				await this.api.uploadFile(this.collection, id, file),
+				file,
+			)
 			this.upload = {
 				busy: false,
 				message:
-					result && result.ok
-						? this.t('File added: {name}', {
-								name: result.file?.name || file.name,
-							})
-						: this.t('The upload did not work.'),
+					name === null
+						? this.t('The upload did not work.')
+						: this.t('File added: {name}', { name }),
 			}
 			if (this.$refs.upload) {
 				this.$refs.upload.value = ''
 			}
-			if (result && result.ok) {
+			if (name !== null) {
 				await this.readFull()
 			}
 		},
@@ -352,6 +681,16 @@ export default {
 </script>
 
 <style scoped>
+/* Board kvk/PtStatus 'Al je gegevens': 15, weight 500, not underlined (a
+   link standing alone at the end of the heading, not inside running text).
+   Only a portal that sets blockLayout `link` draws it; a theme may override. */
+.pq-detail__link {
+	margin-inline-start: auto;
+	font-size: var(--nldesign-website-record-link-font-size, 0.9375rem);
+	font-weight: var(--nldesign-website-record-link-font-weight, 500);
+	text-decoration-line: var(--nldesign-website-record-link-text-decoration-line, none);
+}
+
 .pq-detail__fields {
 	display: grid;
 	grid-template-columns: minmax(8rem, max-content) 1fr;
@@ -363,6 +702,14 @@ export default {
 	display: contents;
 }
 
+.pq-detail__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--utrecht-space-inline-md, 1rem);
+}
+
 .pq-detail__label {
 	font-weight: var(--utrecht-typography-weight-scale-bold-font-weight, bold);
 }
@@ -370,6 +717,98 @@ export default {
 .pq-detail__value {
 	margin: 0;
 	overflow-wrap: anywhere;
+}
+
+.pq-detail__note {
+	margin: 0 0 var(--utrecht-space-block-md, 1rem);
+	padding-block-start: var(--utrecht-space-block-sm, 0.5rem);
+	border-block-start: 1px solid var(--color-border, #e4e6ea);
+}
+
+.pq-detail__note h3,
+.pq-detail__note p {
+	margin: 0 0 0.25rem;
+}
+
+/* The action card ('Betalen'): its own bordered block under the record. */
+.pq-detail__action {
+	display: flex;
+	flex-direction: column;
+	gap: var(--utrecht-space-block-sm, 0.75rem);
+	margin: 0 0 var(--utrecht-space-block-md, 1rem);
+	padding: var(--utrecht-space-block-md, 1rem);
+	border: 1px solid var(--color-border, #e4e6ea);
+	border-radius: var(--utrecht-border-radius-md, 6px);
+}
+
+.pq-detail__action-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.25rem 0.75rem;
+}
+
+.pq-detail__action-label {
+	margin: 0;
+}
+
+.pq-detail__action-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.pq-detail__action-text {
+	color: var(--color-text-maxcontrast, #5e6168);
+	font-size: 0.875rem;
+}
+
+.pq-detail__lines {
+	margin: 0 0 var(--utrecht-space-block-md, 1rem);
+}
+
+.pq-detail__lines-table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.pq-detail__lines-table th,
+.pq-detail__lines-table td {
+	padding-block: var(--utrecht-space-block-sm, 0.5rem);
+	text-align: start;
+	vertical-align: top;
+	border-block-end: 1px solid var(--color-border, #e4e6ea);
+}
+
+.pq-detail__lines-table .pq-detail__num,
+.pq-detail__total .pq-detail__num {
+	text-align: end;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.pq-detail__totals {
+	margin: var(--utrecht-space-block-sm, 0.5rem) 0 0 auto;
+	max-width: 22rem;
+}
+
+.pq-detail__total {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--utrecht-space-inline-md, 1rem);
+	padding-block: 0.25rem;
+}
+
+.pq-detail__total dd {
+	margin: 0;
+}
+
+.pq-detail__total--emphasis {
+	font-weight: var(--utrecht-typography-weight-scale-bold-font-weight, bold);
+	border-block-start: 2px solid currentColor;
+	margin-block-start: 0.25rem;
+	padding-block-start: 0.5rem;
 }
 
 .pq-detail__upload,

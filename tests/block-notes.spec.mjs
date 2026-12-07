@@ -1,0 +1,397 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+//
+// A portal's own note under a contributed block (blockNotes): the Mijn
+// Zuidwaard maintenance contract under planninq's installations.
+//
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block
+
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { blockNoteFor } from '../src/site/components/mijn/blockNotes.js'
+
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+
+const NOTE = {
+	app: 'planninq',
+	collection: 'clientInstallations',
+	title: 'Onderhoudscontract',
+	text: 'Na de oplevering kun je kiezen voor Basis of Zeker.',
+	label: 'Vergelijk Basis en Zeker',
+	route: '/onderhoudscontract',
+	translations: {
+		en: { title: 'Maintenance contract', text: 'After the handover you can choose.', label: 'Compare Basis and Zeker' },
+	},
+}
+
+test('the note under its block, in Dutch', () => {
+	assert.deepEqual(
+		blockNoteFor([NOTE], { app: 'planninq', collection: 'clientInstallations' }, 'nl'),
+		{
+			title: 'Onderhoudscontract',
+			text: 'Na de oplevering kun je kiezen voor Basis of Zeker.',
+			label: 'Vergelijk Basis en Zeker',
+			route: '/onderhoudscontract',
+		},
+	)
+})
+
+test('in English, also for en-GB', () => {
+	for (const locale of ['en', 'en-GB']) {
+		const note = blockNoteFor([NOTE], { app: 'planninq', collection: 'clientInstallations' }, locale)
+		assert.equal(note.title, 'Maintenance contract')
+		assert.equal(note.label, 'Compare Basis and Zeker')
+	}
+})
+
+test('another app or another block gets no note', () => {
+	assert.equal(blockNoteFor([NOTE], { app: 'pipelinq', collection: 'clientInstallations' }, 'nl'), null)
+	assert.equal(blockNoteFor([NOTE], { app: 'planninq', collection: 'clientProjects' }, 'nl'), null)
+	const anyApp = { ...NOTE, app: undefined }
+	assert.ok(blockNoteFor([anyApp], { app: 'pipelinq', collection: 'clientInstallations' }, 'nl'))
+})
+
+test('no notes, no text, or a link that leaves the site', () => {
+	assert.equal(blockNoteFor(null, { collection: 'clientInstallations' }, 'nl'), null)
+	assert.equal(blockNoteFor([{ collection: 'x' }], { collection: 'x' }, 'nl'), null)
+	const away = blockNoteFor([{ collection: 'x', text: 'A note.', label: 'Away', route: '//example.com' }], { collection: 'x' }, 'nl')
+	assert.deepEqual(away, { title: '', text: 'A note.', label: '', route: '' })
+})
+
+test('Mijn Zuidwaard places the maintenance contract under the installations, nl and en', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-zuidwaard.json'))
+	const [note] = site.portal.blockNotes
+	// The shell serves link.label and link.route flat (PortalBlockNotes).
+	const served = { ...note, label: note.link.label, route: note.link.route }
+	const nl = blockNoteFor([served], { app: 'planninq', collection: 'clientInstallations' }, 'nl')
+	assert.equal(nl.title, 'Onderhoudscontract')
+	assert.match(nl.text, /€ 165/)
+	assert.equal(nl.route, '/onderhoudscontract')
+	assert.ok(site.pages.some((page) => page.route === '/onderhoudscontract'), 'the link opens a page of the site')
+	const en = blockNoteFor([served], { app: 'planninq', collection: 'clientInstallations' }, 'en')
+	assert.equal(en.label, 'Compare Basis and Zeker')
+	for (const text of [nl.text, en.text, nl.title, en.title]) {
+		assert.ok(!text.includes('—'), 'no em-dash')
+	}
+})
+
+test('the page draws the note under a collection block or a detail card', () => {
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	assert.match(page, /<BlockNote\s+v-if="\(item.kind === 'table' \|\| item.kind === 'detail'\) && blockNoteOf\(item\)"/)
+	assert.match(page, /this\.portal\?\.blockNotes/)
+	const shell = read('lib/Service/Cms/PortalShell.php')
+	assert.match(shell, /'blockNotes'\s+=> \$this->blockNotes->project/)
+})
+
+// A side-column note filled from the open record: the term card and who sees
+// the case, as board rijkshuisstijl/PtCase draws them.
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-note-in-the-side-column-may-be-filled-from-the-open-record
+
+const { asideNotesFor, noteForRecord, termValues, viewerValues } = await import('../src/site/components/mijn/blockNotes.js')
+
+const CASE = {
+	identifier: 'MVZ-2026-1187',
+	termStartsAt: '2026-11-05',
+	startDate: '2026-11-04T16:12:00+01:00',
+	deadline: '2026-12-17',
+	termNote: 'Vier weken, eenmaal verlengd met twee weken.',
+	assignedGroupPublicName: 'Team Woo',
+}
+
+const TERM = {
+	collection: 'mijnZaken',
+	place: 'aside',
+	fromRecord: true,
+	title: 'Termijn',
+	figure: 'Dag {termDay} van {termDays}',
+	figureNote: 'uiterlijk {termUntil}',
+	text: '{termNote}',
+	term: { from: ['termStartsAt', 'startDate'], until: 'deadline' },
+	translations: { en: { title: 'Term', figure: 'Day {termDay} of {termDays}', figureNote: 'by {termUntil}' } },
+}
+
+const WHO = {
+	collection: 'mijnZaken',
+	place: 'aside',
+	fromRecord: true,
+	display: 'rows',
+	title: 'Wie ziet deze zaak',
+	text: '{viewer} | verzoeker (u)\n{assignedGroupPublicName} | behandelaar\n{handlerName} | left out while empty',
+}
+
+const where = { app: 'dossiq', blocks: [{ type: 'steps', collection: 'mijnZaken' }] }
+
+test('the term counts its days from the first filled start to the deadline', () => {
+	const today = new Date(2026, 11, 2)
+	assert.deepEqual(termValues(CASE, TERM.term, today, 'nl'), { termDay: '28', termDays: '42', termUntil: '17 december' })
+	assert.equal(termValues({ ...CASE, termStartsAt: '' }, TERM.term, today, 'en').termDays, '43')
+	// Held between day 1 and the last day; no dates, no term.
+	assert.equal(termValues(CASE, TERM.term, new Date(2027, 0, 9), 'nl').termDay, '42')
+	assert.equal(termValues(CASE, TERM.term, new Date(2026, 9, 1), 'nl').termDay, '1')
+	assert.deepEqual(termValues({ deadline: '2026-12-16' }, TERM.term, today, 'nl'), {})
+	// A case that has ended has no running term.
+	const ends = { ...TERM.term, endedField: 'isFinalStatus' }
+	assert.deepEqual(termValues({ ...CASE, isFinalStatus: true }, ends, today, 'nl'), {})
+	assert.equal(termValues({ ...CASE, isFinalStatus: false }, ends, today, 'nl').termDay, '28')
+	assert.deepEqual(termValues({ ...CASE, deadline: '2026-11-01' }, TERM.term, today, 'nl'), {})
+})
+
+test('the term card in Dutch and English', () => {
+	const today = new Date(2026, 11, 2)
+	const [nl] = asideNotesFor([TERM], where, 'nl')
+	assert.deepEqual(noteForRecord(nl, CASE, { locale: 'nl', today }), {
+		title: 'Termijn',
+		text: 'Vier weken, eenmaal verlengd met twee weken.',
+		label: '',
+		route: '',
+		figure: 'Dag 28 van 42',
+		figureNote: 'uiterlijk 17 december',
+	})
+	const [en] = asideNotesFor([TERM], where, 'en')
+	const filled = noteForRecord(en, CASE, { locale: 'en', today })
+	assert.equal(filled.title, 'Term')
+	assert.equal(filled.figure, 'Day 28 of 42')
+	assert.equal(filled.figureNote, 'by 17 December')
+})
+
+test('who sees the case: one row per line, a line without its value left out', () => {
+	const [note] = asideNotesFor([WHO], where, 'nl')
+	const filled = noteForRecord(note, CASE, { locale: 'nl', viewer: 'Esther van Dam' })
+	assert.deepEqual(filled.rows, [
+		{ head: 'Esther van Dam', sub: 'verzoeker (u)' },
+		{ head: 'Team Woo', sub: 'behandelaar' },
+	])
+	assert.equal(filled.lines, undefined)
+})
+
+test('no record, or nothing left to show, draws no note; a plain note is untouched', () => {
+	const [note] = asideNotesFor([WHO], where, 'nl')
+	assert.equal(noteForRecord(note, null, {}), null)
+	assert.equal(noteForRecord(note, { identifier: 'x' }, {}), null)
+	const plain = { title: 'Uw rechten', text: 'Een.\nTwee.', label: '', route: '', lines: ['Een.', 'Twee.'] }
+	assert.equal(noteForRecord(plain, null, {}), plain)
+	// A note that is not filled from the record keeps no figure, rows or term.
+	const [unfilled] = asideNotesFor([{ ...TERM, fromRecord: undefined }], where, 'nl')
+	assert.equal(unfilled.figure, undefined)
+	assert.equal(unfilled.term, undefined)
+})
+
+test('the page fills its side-column notes from the open record', () => {
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	assert.match(page, /noteForRecord\(note, this\.activeRecord/)
+	const component = read('src/site/components/mijn/BlockNote.vue')
+	assert.match(component, /note\.figure/)
+	assert.match(component, /note\.rows/)
+})
+
+test('the ministry portal draws Termijn and Wie ziet deze zaak beside the case, nl and en', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
+	const titles = site.portal.blockNotes.filter((note) => note.place === 'aside').map((note) => note.title)
+	assert.deepEqual(titles, ['Termijn', 'Wie ziet deze zaak', 'Uw rechten', 'Uw gegevens', 'Machtigingen', 'Instellingen'])
+	// The case page draws its three; the overview's three stand beside its cases block.
+	assert.deepEqual(asideNotesFor(site.portal.blockNotes, where, 'nl').map((note) => note.title), ['Termijn', 'Wie ziet deze zaak', 'Uw rechten'])
+	const overview = asideNotesFor(site.portal.blockNotes, { app: 'dossiq', blocks: [{ type: 'cases', collection: 'mijnZaken' }] }, 'en')
+	assert.deepEqual(overview.map((note) => note.title), ['Your details', 'Authorisations', 'Settings'])
+	assert.deepEqual(noteForRecord(overview[0], null, { locale: 'en', viewer: 'Esther van Dam' }).terms, [{ term: 'Name', value: 'Esther van Dam' }])
+	assert.deepEqual(noteForRecord(overview[0], null, { locale: 'en', viewer: 'Esther van Dam', address: 'Populierenlaan 22, 2595 AB Den Haag' }).terms, [
+		{ term: 'Name', value: 'Esther van Dam' },
+		{ term: 'Address', value: 'Populierenlaan 22, 2595 AB Den Haag' },
+	])
+	const [term, who] = asideNotesFor(site.portal.blockNotes, where, 'en')
+	const today = new Date(2026, 11, 2)
+	const record = { ...CASE, isFinalStatus: false }
+	assert.equal(noteForRecord(term, record, { locale: 'en', today }).figure, 'Day 28 of 42')
+	assert.deepEqual(noteForRecord(who, record, { locale: 'en', viewer: 'Esther van Dam' }).rows[0], { head: 'Esther van Dam', sub: 'requester (you)' })
+	assert.equal(noteForRecord(term, { ...record, isFinalStatus: true }, { locale: 'nl', today }).figure, undefined)
+	for (const note of site.portal.blockNotes) {
+		assert.ok(!JSON.stringify(note).includes('—'), 'no em-dash')
+	}
+})
+
+test('a side-column note without a record names the viewer and draws its lines as terms (board rijkshuisstijl/PtOverview)', () => {
+	const [details] = asideNotesFor(
+		[
+			{
+				collection: 'mijnZaken',
+				type: 'cases',
+				place: 'aside',
+				display: 'terms',
+				title: 'Uw gegevens',
+				text: 'Naam | {viewer}\nUit de Basisregistratie Personen.',
+				link: { label: 'Alle gegevens', route: '/mijn/details' },
+				label: 'Alle gegevens',
+				route: '/mijn/details',
+			},
+		],
+		{ app: 'dossiq', blocks: [{ type: 'cases', collection: 'mijnZaken' }] },
+		'nl',
+	)
+	assert.equal(details.display, 'terms')
+	const filled = noteForRecord(details, null, { locale: 'nl', viewer: 'Esther van Dam' })
+	assert.deepEqual(filled.terms, [{ term: 'Naam', value: 'Esther van Dam' }])
+	assert.equal(filled.text, 'Uit de Basisregistratie Personen.')
+	assert.equal(filled.route, '/mijn/details')
+	assert.equal(filled.lines, undefined)
+
+	// Without a name the term is left out; the sentence stays.
+	const anonymous = noteForRecord(details, null, { locale: 'nl', viewer: '' })
+	assert.deepEqual(anonymous.terms, [])
+	assert.equal(anonymous.text, 'Uit de Basisregistratie Personen.')
+})
+
+test('a plain note without a placeholder or display comes back as it is', () => {
+	const note = { title: 'Machtigingen', text: 'Bepaal wie uw zaken mag inzien.', label: '', route: '' }
+	assert.equal(noteForRecord(note, null, { viewer: 'Esther van Dam' }), note)
+})
+
+// Board rijkshuisstijl/PtOverview's Machtigingen: "U handelt ook namens
+// **uw vader, J. van Dam**", from the mandates the person holds.
+test('a side-column note names whom the person acts for, in bold, and reads its emptyText without a mandate', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
+	const where = { app: 'dossiq', blocks: [{ type: 'cases', collection: 'mijnZaken' }] }
+	// As the shell serves them: the link's label and route on the note.
+	const served = site.portal.blockNotes.map((note) => ({ ...note, label: note.link?.label, route: note.link?.route }))
+	const pick = (locale) =>
+		asideNotesFor(served, where, locale).find((note) => note.route === '/mijn/access')
+
+	const nl = pick('nl')
+	assert.deepEqual(nl.emphasis, ['mandates'])
+	const held = noteForRecord(nl, null, { locale: 'nl', viewer: 'Esther van Dam', mandates: ['J. van Dam'] })
+	assert.equal(held.text, 'U handelt ook namens J. van Dam. Kies boven in het menu voor wie u kijkt.')
+	assert.deepEqual(held.parts, [
+		{ text: 'U handelt ook namens ' },
+		{ text: 'J. van Dam', strong: true },
+		{ text: '. Kies boven in het menu voor wie u kijkt.' },
+	])
+	assert.equal(held.label, 'Machtigingen beheren')
+	assert.equal(held.emptyText, undefined)
+
+	const none = noteForRecord(nl, null, { locale: 'nl', viewer: 'Esther van Dam', mandates: [] })
+	assert.equal(none.text, 'Bepaal wie uw zaken mag inzien of namens u mag regelen.')
+	assert.equal(none.parts, undefined)
+	assert.equal(none.route, '/mijn/access')
+
+	const en = noteForRecord(pick('en'), null, { locale: 'en', viewer: 'Esther van Dam', mandates: ['J. van Dam', 'Bakkerij Lindelaan B.V.'] })
+	assert.equal(en.text, 'You also act on behalf of J. van Dam and Bakkerij Lindelaan B.V.. Choose at the top of the menu whose view you see.')
+	assert.equal(en.parts[1].text, 'J. van Dam and Bakkerij Lindelaan B.V.')
+})
+
+test('the mandates read as one list in the page language, each label once', () => {
+	assert.deepEqual(viewerValues(' Esther ', ['J. van Dam', ' ', 'J. van Dam', 'Bakkerij Lindelaan B.V.'], 'nl'), {
+		viewer: 'Esther',
+		mandates: 'J. van Dam en Bakkerij Lindelaan B.V.',
+		address: '',
+		bsn: '',
+	})
+	assert.equal(viewerValues('', null, 'en').mandates, '')
+})
+
+test('a note without emptyText whose every line is left out draws nothing', () => {
+	const note = { title: 'Machtigingen', text: 'U handelt ook namens {mandates}.', label: '', route: '' }
+	assert.equal(noteForRecord(note, null, { viewer: 'Esther van Dam', mandates: [] }), null)
+})
+
+test('the page passes the mandates held to its side-column notes, and the note draws the bold parts', () => {
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	assert.match(page, /actingFor\.mandates/)
+	assert.match(page, /noteForRecord\(note, this\.activeRecord, \{\s*locale: this\.lang,\s*viewer,\s*mandates,/)
+	assert.match(read('src/site/components/mijn/BlockNote.vue'), /<strong v-if="part\.strong"/)
+})
+
+// Uw gegevens names the registered address (board rijkshuisstijl/PtOverview).
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-name-whom-the-person-acts-for
+
+const { notesAsk } = await import('../src/site/components/mijn/blockNotes.js')
+const { addressLine } = await import('../src/site/pages/e/registeredDetails.js')
+
+test('an overview note fills {address} from the registered details and drops the line without one', () => {
+	const note = { place: 'aside', display: 'terms', title: 'Uw gegevens', text: 'Naam | {viewer}\nAdres | {address}\nUit de BRP.' }
+	const answer = {
+		available: true,
+		kind: 'person',
+		person: { name: 'Esther van Dam', address: { street: 'Populierenlaan', number: '22', postcode: '2595 AB', city: 'Den Haag' } },
+	}
+	const address = addressLine(answer)
+	assert.equal(address, 'Populierenlaan 22, 2595 AB Den Haag')
+	assert.deepEqual(noteForRecord(note, null, { locale: 'nl', viewer: 'Esther van Dam', address }).terms, [
+		{ term: 'Naam', value: 'Esther van Dam' },
+		{ term: 'Adres', value: 'Populierenlaan 22, 2595 AB Den Haag' },
+	])
+	const unavailable = addressLine({ available: false, reason: 'source_unavailable' })
+	assert.equal(unavailable, '')
+	assert.deepEqual(noteForRecord(note, null, { locale: 'nl', viewer: 'Esther van Dam', address: unavailable }).terms, [
+		{ term: 'Naam', value: 'Esther van Dam' },
+	])
+	assert.equal(addressLine({ available: true, kind: 'company', company: {} }), '')
+	assert.equal(addressLine(null), '')
+	assert.equal(viewerValues('Esther', [], 'nl', ' Populierenlaan 22 ').address, 'Populierenlaan 22')
+})
+
+test('the page asks for the registered details only when a note shows {address}', () => {
+	assert.equal(notesAsk([{ text: 'Naam | {viewer}' }], 'address'), false)
+	assert.equal(notesAsk([{ text: 'Naam', translations: { en: { text: 'Address | {address}' } } }], 'address'), true)
+	assert.equal(notesAsk(null, 'address'), false)
+	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
+	assert.equal(notesAsk(site.portal.blockNotes, 'address'), true)
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	assert.match(page, /notesAsk\(notes, 'address'\) \|\| notesAsk\(notes, 'bsn'\)/)
+	assert.match(page, /address: this\.registeredAddress/)
+	assert.match(page, /bsn: this\.registeredBsn/)
+	assert.equal(notesAsk(site.portal.blockNotes, 'bsn'), true)
+})
+
+// Uw gegevens shows the BSN masked to its last four digits (Ruben, 5 Dec 2026:
+// board rijkshuisstijl/PtOverview); the whole BSN never reaches the browser.
+// @spec openspec/specs/registered-details/spec.md#requirement-a-resident-sees-their-own-brp-record-req-ird-001
+
+const { maskedBsn } = await import('../src/site/pages/e/registeredDetails.js')
+
+test('an overview note fills {bsn} with the masked BSN and drops the line without one', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
+	const [details] = asideNotesFor(site.portal.blockNotes, { app: 'dossiq', blocks: [{ type: 'cases', collection: 'mijnZaken' }] }, 'nl')
+	const answer = { available: true, kind: 'person', person: { name: 'Esther van Dam', bsnMasked: '****3021', address: {} } }
+	const bsn = maskedBsn(answer)
+	assert.equal(bsn, '****3021')
+	assert.deepEqual(noteForRecord(details, null, { locale: 'nl', viewer: 'Esther van Dam', bsn, address: 'Populierenlaan 22, 2595 AB Den Haag' }).terms, [
+		{ term: 'Naam', value: 'Esther van Dam' },
+		{ term: 'BSN', value: '****3021' },
+		{ term: 'Adres', value: 'Populierenlaan 22, 2595 AB Den Haag' },
+	])
+	assert.deepEqual(noteForRecord(details, null, { locale: 'nl', viewer: 'Esther van Dam' }).terms, [
+		{ term: 'Naam', value: 'Esther van Dam' },
+	])
+	// Anything but four stars and four digits is never shown: a whole BSN that slipped through stays out.
+	assert.equal(maskedBsn({ ...answer, person: { bsnMasked: '999993653' } }), '')
+	assert.equal(maskedBsn({ available: false, reason: 'not_found' }), '')
+	assert.equal(maskedBsn({ available: true, kind: 'company', company: {} }), '')
+	assert.equal(maskedBsn(null), '')
+})
+
+// Board zuidwaard/PtAccount: under "Betalen en facturen" the direct-debit line,
+// a note on shillinq's myBilling detail card, in both languages.
+test('Mijn Zuidwaard notes the direct debit under the payment card', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-zuidwaard.json'))
+	const served = site.portal.blockNotes.find((note) => note.collection === 'myBilling')
+	assert.ok(served, 'a note on myBilling')
+	const nl = blockNoteFor([served], { app: 'shillinq', collection: 'myBilling', type: 'detail' }, 'nl')
+	assert.equal(nl.text, 'Een automatische incasso hoort bij een onderhoudscontract. Kies je na de oplevering voor Basis of Zeker, dan regel je hem daar.')
+	assert.equal(nl.title, '')
+	const en = blockNoteFor([served], { app: 'shillinq', collection: 'myBilling', type: 'detail' }, 'en')
+	assert.match(en.text, /^A direct debit comes with a maintenance contract/)
+	assert.equal(blockNoteFor([served], { app: 'shillinq', collection: 'myBilling', type: 'collection' }, 'nl'), null, 'only under the detail card')
+})
+
+// Board zuidwaard/PtAccount closes 'Machtigingen en toestemmingen' with what
+// withdrawing means: a note on shillinq's myConsents rows, in both languages.
+test('Mijn Zuidwaard notes what withdrawing does under the consents', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-zuidwaard.json'))
+	const served = site.portal.blockNotes.find((note) => note.collection === 'myConsents')
+	assert.ok(served, 'a note on myConsents')
+	const nl = blockNoteFor([served], { app: 'shillinq', collection: 'myConsents', type: 'collection' }, 'nl')
+	assert.equal(nl.text, 'Een machtiging die je intrekt, stopt vanaf dat moment. Wat al is aangevraagd, loopt door.')
+	assert.equal(nl.title, '')
+	const en = blockNoteFor([served], { app: 'shillinq', collection: 'myConsents', type: 'collection' }, 'en')
+	assert.equal(en.text, 'An authorisation you withdraw stops from that moment. What has already been applied for continues.')
+	assert.equal(blockNoteFor([served], { app: 'planninq', collection: 'myConsents' }, 'nl'), null, 'only under shillinq\'s block')
+})

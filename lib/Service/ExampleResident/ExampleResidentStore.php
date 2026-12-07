@@ -3,12 +3,12 @@
 /**
  * Portaliq Example Resident Store
  *
- * What an example resident's install does to OpenRegister: say whether a
- * register carries a schema, read rows, read one row, write one, change one
- * and delete one. Unlike the example site's store it names the register on
- * every call, because a resident's cases live in the register of the app that
- * handles them. Kept apart from the installer so the installer's rules can be
- * tested without OpenRegister.
+ * What the example resident's sign-in and removal do to OpenRegister: read
+ * rows, read one row, change one and delete one. The example set writes the
+ * rows; this store only reads them back and takes them away. Unlike the
+ * example site's store it names the register on every call, because a
+ * resident's rows live in the register of the app that handles them. Kept
+ * apart from its callers so their rules can be tested without OpenRegister.
  *
  * @category Service
  * @package  OCA\Portaliq\Service\ExampleResident
@@ -22,28 +22,38 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-the-install-must-prove-what-arrived
+ * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-the-install-must-prove-what-arrived
  */
 
 declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\ExampleResident;
 
-use OCA\Portaliq\Service\PortalObjectWriter;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Portaliq\Service\ObjectRowNormaliser;
+use OCA\Portaliq\Service\ObjectServiceLookup;
+use OCA\Portaliq\Service\RowIdOf;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Reads, writes and deletes rows of any register for an administrator.
+ * Reads, changes and deletes rows of any register for an administrator.
  *
  * Every call runs without OpenRegister's access rules, like the example
  * site's install: the caller is `occ`, so there is no user whose rights could
  * be asked.
  *
- * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-the-install-must-prove-what-arrived
+ * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-the-install-must-prove-what-arrived
  */
 class ExampleResidentStore {
+	use ObjectServiceLookup;
+	use ObjectRowNormaliser;
+	use RowIdOf;
+
 	/**
 	 * OpenRegister's ObjectService, fetched by string id: OpenRegister is an
 	 * optional sibling app, so its classes are never imported.
@@ -64,14 +74,12 @@ class ExampleResidentStore {
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container Hands out OpenRegister's ObjectService.
-	 * @param PortalObjectWriter $writer    Writes a row inside portaliq's write context.
 	 * @param LoggerInterface    $logger    Logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
-		private readonly PortalObjectWriter $writer,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -81,37 +89,11 @@ class ExampleResidentStore {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-install-an-example-resident-with-one-command
+	 * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-install-an-example-resident-with-one-command
 	 */
 	public function available(): bool {
 		return $this->objectService() !== null;
 	}//end available()
-
-	/**
-	 * Whether this instance has the register, and the register carries the schema.
-	 *
-	 * @param string $register The register slug.
-	 * @param string $schema   The schema slug.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-install-an-example-resident-with-one-command
-	 */
-	public function offers(string $register, string $schema): bool {
-		$objectService = $this->objectService();
-		if ($objectService === null) {
-			return false;
-		}
-
-		try {
-			$objectService->setRegister(register: $register);
-			$objectService->setSchema(schema: $schema);
-		} catch (Throwable) {
-			return false;
-		}
-
-		return true;
-	}//end offers()
 
 	/**
 	 * The rows of one schema that match the filters, as plain arrays.
@@ -122,7 +104,7 @@ class ExampleResidentStore {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-install-an-example-resident-with-one-command
+	 * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-install-an-example-resident-with-one-command
 	 */
 	public function find(string $register, string $schema, array $filters): array {
 		$objectService = $this->objectService();
@@ -145,12 +127,7 @@ class ExampleResidentStore {
 				return $plain;
 			}
 
-			foreach ($rows as $row) {
-				$row = $this->plain(row: $row);
-				if ($row !== null) {
-					$plain[] = $row;
-				}
-			}
+			array_push($plain, ...$this->plainRows(rows: $rows));
 
 			if (count($rows) < self::PAGE_SIZE) {
 				break;
@@ -161,6 +138,25 @@ class ExampleResidentStore {
 	}//end find()
 
 	/**
+	 * The rows that normalise to arrays, normalised.
+	 *
+	 * @param array<int|string, mixed> $rows The rows as read.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function plainRows(array $rows): array {
+		$plain = [];
+		foreach ($rows as $row) {
+			$row = $this->normalise(row: $row);
+			if ($row !== null) {
+				$plain[] = $row;
+			}
+		}
+
+		return $plain;
+	}//end plainRows()
+
+	/**
 	 * One row by its id, or null when it is not there.
 	 *
 	 * @param string $register The register slug.
@@ -169,7 +165,7 @@ class ExampleResidentStore {
 	 *
 	 * @return array<string, mixed>|null The row, with `id` set.
 	 *
-	 * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-the-install-must-prove-what-arrived
+	 * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-the-install-must-prove-what-arrived
 	 */
 	public function get(string $register, string $schema, string $id): ?array {
 		$objectService = $this->objectService();
@@ -178,43 +174,23 @@ class ExampleResidentStore {
 		}
 
 		try {
-			$row = $objectService->find(id: $id, register: $register, schema: $schema, _rbac: false, _multitenancy: false);
+			$row = $objectService->find(
+				id: $id,
+				options: new ObjectFindOptions(register: $register, schema: $schema),
+				_rbac: false,
+				_multitenancy: false
+			);
 		} catch (Throwable) {
 			return null;
 		}
 
-		$row = $this->plain(row: $row);
+		$row = $this->normalise(row: $row);
 		if ($row === null || $this->idOf(row: $row) !== $id) {
 			return null;
 		}
 
 		return (['id' => $id] + $row);
 	}//end get()
-
-	/**
-	 * Write one row and return its id, or null when the write failed.
-	 *
-	 * @param string               $register The register slug.
-	 * @param string               $schema   The schema slug.
-	 * @param array<string, mixed> $data     The row.
-	 *
-	 * @return string|null
-	 *
-	 * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-install-an-example-resident-with-one-command
-	 */
-	public function create(string $register, string $schema, array $data): ?string {
-		$saved = $this->writer->createAnonymousObject(register: $register, schema: $schema, data: $data);
-		if ($saved === null) {
-			return null;
-		}
-
-		$id = $this->idOf(row: $saved);
-		if ($id === '') {
-			return null;
-		}
-
-		return $id;
-	}//end create()
 
 	/**
 	 * Change the named keys of one row and leave the rest as it is.
@@ -226,7 +202,7 @@ class ExampleResidentStore {
 	 *
 	 * @return bool True when OpenRegister saved the row.
 	 *
-	 * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-the-resident-must-sign-in-without-a-test-door
+	 * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-the-resident-must-sign-in-without-a-test-door
 	 */
 	public function update(string $register, string $schema, string $id, array $changes): bool {
 		$objectService = $this->objectService();
@@ -239,7 +215,12 @@ class ExampleResidentStore {
 		unset($merged['@self'], $merged['id']);
 
 		try {
-			$objectService->saveObject(object: $merged, register: $register, schema: $schema, uuid: $id, _rbac: false, _multitenancy: false);
+			$objectService->saveObject(
+				object: $merged,
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $id),
+				_rbac: false,
+				_multitenancy: false
+			);
 		} catch (Throwable $e) {
 			$this->logger->warning('Portaliq: example resident update failed', ['schema' => $schema, 'reason' => $e->getMessage()]);
 			return false;
@@ -257,7 +238,7 @@ class ExampleResidentStore {
 	 *
 	 * @return bool True when OpenRegister deleted it.
 	 *
-	 * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
+	 * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
 	 */
 	public function delete(string $register, string $schema, string $id): bool {
 		$objectService = $this->objectService();
@@ -266,7 +247,11 @@ class ExampleResidentStore {
 		}
 
 		try {
-			$deleted = $objectService->deleteObject(uuid: $id, register: $register, schema: $schema, _rbac: false, _multitenancy: false);
+			$deleted = $objectService->deleteObject(
+				new ObjectDeletion(uuid: $id, target: new ObjectFindTarget(register: $register, schema: $schema)),
+				_rbac: false,
+				_multitenancy: false
+			);
 		} catch (Throwable $e) {
 			$this->logger->warning('Portaliq: example resident delete failed', ['schema' => $schema, 'reason' => $e->getMessage()]);
 			return false;
@@ -274,66 +259,4 @@ class ExampleResidentStore {
 
 		return $deleted !== false;
 	}//end delete()
-
-	/**
-	 * The id OpenRegister gave a row, wherever it put it.
-	 *
-	 * @param array<string, mixed> $row The row.
-	 *
-	 * @return string The id, or '' when the row names none.
-	 *
-	 * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
-	 */
-	public function idOf(array $row): string {
-		$self = [];
-		if (is_array($row['@self'] ?? null) === true) {
-			$self = $row['@self'];
-		}
-
-		foreach ([($self['id'] ?? null), ($self['uuid'] ?? null), ($row['id'] ?? null), ($row['uuid'] ?? null)] as $id) {
-			if (is_string($id) === true && $id !== '') {
-				return $id;
-			}
-		}
-
-		return '';
-	}//end idOf()
-
-	/**
-	 * A row as a plain array, or null when it is not one.
-	 *
-	 * @param mixed $row What OpenRegister handed over.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function plain(mixed $row): ?array {
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$row = $row->jsonSerialize();
-		}
-
-		if (is_array($row) === true) {
-			return $row;
-		}
-
-		return null;
-	}//end plain()
-
-	/**
-	 * OpenRegister's ObjectService, or null when it is not installed.
-	 *
-	 * @return object|null
-	 */
-	private function objectService(): ?object {
-		try {
-			$service = $this->container->get(self::OBJECT_SERVICE);
-		} catch (Throwable) {
-			return null;
-		}
-
-		if (is_object($service) === true) {
-			return $service;
-		}
-
-		return null;
-	}//end objectService()
 }//end class
