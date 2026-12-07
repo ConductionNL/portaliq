@@ -718,6 +718,7 @@ export default {
 	align-items: flex-start;
 	gap: var(--nldesign-website-account-checklist-gap, 1rem);
 	padding-block: var(--nldesign-website-account-checklist-row-padding-block, 1rem);
+	line-height: var(--nldesign-website-account-checklist-line-height, inherit);
 }
 
 .pq-tasks-block__check:first-child {
@@ -747,6 +748,7 @@ export default {
 	border: var(--nldesign-website-account-checklist-box-border-width, 2px) solid
 		var(--nldesign-website-account-checklist-box-border-color, currentcolor);
 	border-radius: var(--nldesign-website-account-checklist-box-radius, 0);
+	margin-block-start: var(--nldesign-website-account-checklist-box-offset, 0);
 }
 
 .pq-tasks-block__box--done {
@@ -778,12 +780,22 @@ export default {
 }
 
 .pq-tasks-block__check--done .pq-tasks-block__check-title {
+	color: var(--nldesign-website-account-checklist-done-title-color, inherit);
 	text-decoration: line-through;
 }
 
 .pq-tasks-block__check-line {
-	margin: var(--nldesign-website-account-task-text-gap, 0.375rem) 0 0;
+	margin: var(
+			--nldesign-website-account-checklist-text-gap,
+			var(--nldesign-website-account-task-text-gap, 0.375rem)
+		)
+		0 0;
 	font-size: var(--nldesign-website-account-checklist-line-font-size, inherit);
+	font-weight: var(--nldesign-website-account-checklist-line-font-weight, inherit);
+}
+
+.pq-tasks-block__check-line a {
+	font-weight: var(--nldesign-website-account-checklist-link-font-weight, inherit);
 }
 
 /* Nothing to do, as a notice in the ok tone: a tick and one sentence. */
