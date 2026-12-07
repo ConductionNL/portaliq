@@ -232,6 +232,46 @@ class PortalBlockNotesTest extends TestCase {
 	}//end testANoteForTheActionCardKeepsItsPlace()
 
 	/**
+	 * A person note keeps its display, and a label without a route names the
+	 * button that opens a call to action when the note names a well-formed
+	 * action (board kvk/PtStatus "Behandeld door").
+	 *
+	 * @return void
+	 */
+	public function testAPersonNoteKeepsItsDisplayAndAction(): void {
+		$notes = new PortalBlockNotes();
+		$one   = $notes->project(
+			notes: [
+				[
+					'collection' => 'mijnZaken',
+					'place'      => 'aside',
+					'fromRecord' => true,
+					'display'    => 'person',
+					'text'       => '{assigneePublicName} | {assignedGroupPublicName}',
+					'link'       => ['label' => 'Vraag stellen'],
+					'action'     => 'replyToMessage',
+				],
+			]
+		)[0];
+		$this->assertSame(expected: 'person', actual: $one['display']);
+		$this->assertSame(expected: 'Vraag stellen', actual: $one['label']);
+		$this->assertSame(expected: 'replyToMessage', actual: $one['action']);
+		$this->assertArrayNotHasKey(key: 'route', array: $one);
+
+		$bad = $notes->project(
+			notes: [['collection' => 'x', 'text' => 'y', 'link' => ['label' => 'Ga'], 'action' => 'not an action']]
+		)[0];
+		$this->assertArrayNotHasKey(key: 'action', array: $bad);
+		$this->assertArrayNotHasKey(key: 'label', array: $bad);
+
+		$linked = $notes->project(
+			notes: [['collection' => 'x', 'text' => 'y', 'link' => ['label' => 'Ga', 'route' => '/mijn'], 'action' => 'replyToMessage']]
+		)[0];
+		$this->assertSame(expected: '/mijn', actual: $linked['route']);
+		$this->assertArrayNotHasKey(key: 'action', array: $linked);
+	}//end testAPersonNoteKeepsItsDisplayAndAction()
+
+	/**
 	 * No notes, or something else than a list, gives none; at most twelve are kept.
 	 *
 	 * @return void

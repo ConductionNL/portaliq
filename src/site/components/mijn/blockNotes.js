@@ -13,7 +13,10 @@ import { formatTag } from '../../../shared/readingLanguage.js'
 const IN_SITE = /^\/(?!\/)\S*$/
 
 /** The ways a note's lines may draw besides plain lines. */
-const DISPLAYS = ['rows', 'terms']
+const DISPLAYS = ['rows', 'terms', 'person']
+
+/** The name of a call to action of the page a note's button may open. */
+const ACTION = /^[A-Za-z][A-Za-z0-9_]{0,63}$/
 
 /** The placeholders a note fills without a record: the person, whom they act for and where they live. */
 const VIEWER_VALUES = ['viewer', 'mandates', 'address']
@@ -160,6 +163,9 @@ function noteIn(note, locale) {
 	}
 	const route = String(note.route || '').trim()
 	const linked = words.label !== '' && IN_SITE.test(route)
+	// A button that opens a call to action of the page ("Vraag stellen")
+	// instead of a link, when the note names one and has no in-site route.
+	const action = !linked && words.label !== '' && ACTION.test(String(note.action || '')) ? String(note.action) : ''
 	const lines = words.text
 		.split('\n')
 		.map((line) => line.trim())
@@ -167,8 +173,11 @@ function noteIn(note, locale) {
 	const shaped = {
 		title: words.title,
 		text: words.text,
-		label: linked ? words.label : '',
+		label: linked || action !== '' ? words.label : '',
 		route: linked ? route : '',
+	}
+	if (action !== '') {
+		shaped.action = action
 	}
 	// A note filled from the open record keeps what it needs to be filled:
 	// its figure, how its lines draw and the term it counts.
@@ -184,7 +193,7 @@ function noteIn(note, locale) {
 			shaped.term = note.term
 		}
 	}
-	// How the lines draw (`rows`, `terms`) holds with or without a record.
+	// How the lines draw (`rows`, `terms`, `person`) holds with or without a record.
 	if (DISPLAYS.includes(note.display)) {
 		shaped.display = note.display
 	}
@@ -312,6 +321,46 @@ function filledLine(line, values, locale) {
 }
 
 /**
+ * The person line of a `person` note (`{name} | {team}`), filled: the
+ * line under the name is left out when its value is empty, the whole line
+ * when the name is. A line without ` | ` fills as any line.
+ *
+ * @param {string} line The line.
+ * @param {Record<string, unknown>} values The values by name.
+ * @param {string} locale The page language.
+ * @return {string|null} The filled line.
+ */
+function filledPersonLine(line, values, locale) {
+	if (!line.includes(' | ')) {
+		return filledLine(line, values, locale)
+	}
+	const [head, ...rest] = line.split(' | ')
+	const name = filledLine(head.trim(), values, locale)
+	if (name === null || name === '') {
+		return null
+	}
+	const sub = filledLine(rest.join(' | ').trim(), values, locale)
+	return sub ? `${name} | ${sub}` : `${name} | `
+}
+
+/**
+ * The initials of a name, at most two letters: the first letter of its
+ * first and of its last word ("Sanne Verhoeven" reads "SV").
+ *
+ * @param {string} name The name.
+ * @return {string} The initials, upper case.
+ */
+export function initialsOf(name) {
+	const words = String(name || '').trim().split(/\s+/).filter((word) => /\p{L}/u.test(word))
+	if (words.length === 0) {
+		return ''
+	}
+	const first = words[0].match(/\p{L}/u)[0]
+	const last = words.length > 1 ? words[words.length - 1].match(/\p{L}/u)[0] : ''
+	return (first + last).toUpperCase()
+}
+
+/**
  * A side-column note filled from the open record (`fromRecord`): each line,
  * its figure and the figure's note with `{field}` replaced by the record's
  * value, `{viewer}` by the signed-in person's name and, when the note counts
@@ -344,7 +393,7 @@ export function noteForRecord(note, record, { locale = 'nl', viewer = '', mandat
 	}
 	const lines = String(note.text || '')
 		.split('\n')
-		.map((line) => filledLine(line.trim(), values, locale))
+		.map((line) => (note.display === 'person' ? filledPersonLine(line.trim(), values, locale) : filledLine(line.trim(), values, locale)))
 		.filter((line) => line !== null && line !== '')
 	const figure = note.figure ? filledLine(note.figure, values, locale) : null
 	if (lines.length === 0 && !figure) {
@@ -356,6 +405,9 @@ export function noteForRecord(note, record, { locale = 'nl', viewer = '', mandat
 		label: note.label || '',
 		route: note.route || '',
 	}
+	if (note.action) {
+		out.action = note.action
+	}
 	if (figure) {
 		out.figure = figure
 		const figureNote = note.figureNote ? filledLine(note.figureNote, values, locale) : null
@@ -363,7 +415,9 @@ export function noteForRecord(note, record, { locale = 'nl', viewer = '', mandat
 			out.figureNote = figureNote
 		}
 	}
-	return withLineShape(out, note.display, lines)
+	const shaped = withLineShape(out, note.display, lines)
+	// A person note whose person the record does not name draws nothing.
+	return note.display === 'person' && !shaped.person ? null : shaped
 }
 
 /**
@@ -512,6 +566,16 @@ function withLineShape(out, display, lines) {
 	}
 	if (display === 'rows') {
 		out.rows = lines.map(split)
+	} else if (display === 'person') {
+		// The first line with ` | ` is the person: a tile with their
+		// initials, the name and the line under it; the other lines are
+		// the note's sentence.
+		const line = lines.find((one) => one.includes(' | '))
+		if (line) {
+			const { head, sub } = split(line)
+			out.person = { name: head, sub, initials: initialsOf(head) }
+		}
+		out.text = lines.filter((one) => one !== line).join(' ')
 	} else if (display === 'terms') {
 		out.terms = lines.filter((line) => line.includes(' | ')).map(split)
 			.map(({ head, sub }) => ({ term: head, value: sub }))
