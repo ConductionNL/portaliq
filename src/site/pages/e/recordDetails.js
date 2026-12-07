@@ -11,6 +11,7 @@
 // @spec openspec/changes/details-from-linked-record/specs/registered-details/spec.md
 
 import { calendarDate } from './format.js'
+import { readsEnglish } from '../../../shared/readingLanguage.js'
 
 /**
  * The value at a dotted path (`address.place`, `activities.0.code`), or undefined.
@@ -56,13 +57,14 @@ export function textIn(source, key, locale) {
  * @param {string} locale The reader's locale.
  * @param {Date} now Now.
  * @return {string}
+ * @spec openspec/specs/site-chrome/spec.md#REQ-SFG-001
  */
 export function momentInWords(value, locale, now = new Date()) {
 	const when = new Date(value)
 	if (!value || Number.isNaN(when.getTime())) {
 		return ''
 	}
-	const dutch = !String(locale || 'nl').startsWith('en')
+	const dutch = !readsEnglish(locale)
 	const pad = (n) => String(n).padStart(2, '0')
 	const time = dutch ? `${pad(when.getHours())}.${pad(when.getMinutes())} uur` : `${pad(when.getHours())}:${pad(when.getMinutes())}`
 	if (when.toDateString() === now.toDateString()) {

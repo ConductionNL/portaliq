@@ -65,6 +65,13 @@ test('the moment it changed reads today with the time, else the date', () => {
 	assert.equal(momentInWords('', 'nl', now), '')
 })
 
+test('the moment it changed reads English, never Dutch, in a language the page does not carry', () => {
+	const now = new Date('2026-12-06T15:00:00')
+	assert.equal(momentInWords('2026-12-06T09:14:00', 'fr', now), 'today, 09:14')
+	assert.equal(momentInWords('2026-12-03T09:14:00', 'de-DE', now), 'December 3, 09:14')
+	assert.equal(momentInWords('2026-12-06T09:14:00', '', now), 'vandaag, 09.14 uur')
+})
+
 test('a text in the page language falls back to the default', () => {
 	assert.equal(textIn({ title: 'Onderneming', titles: { en: 'Business' } }, 'title', 'en-GB'), 'Business')
 	assert.equal(textIn({ title: 'Onderneming', titles: { en: 'Business' } }, 'title', 'nl'), 'Onderneming')
@@ -103,7 +110,7 @@ test('the kvk site draws Fenna\'s company as board kvk/PtCompany', () => {
 	assert.equal(page.main[1].lead, 'Hoofdvestiging')
 	assert.equal(page.main[1].leadMeta, 'vestigingsnummer 990000412701')
 	assert.equal(page.main[1].rows[0].value, 'Broodmarkt 12\n3811 KX Amersfoort')
-	assert.equal(page.main[0].rows[5].value, '3')
+	assert.equal(page.main[0].rows[5].value, '3 (eigenaar meegeteld)')
 	assert.deepEqual(page.main[2].items.map((item) => [item.code, item.title]), [['10.71', 'Vervaardiging van brood en vers banketbakkerswerk'], ['47.24', 'Winkels in brood en banket']])
 	assert.equal(page.aside[0].rows[0].value, '033 123 45 67 (voorbeeldnummer)')
 	assert.equal(page.main[1].notice.text, 'Doorgegeven op 1 december 2026 · HR-2026-0431 · verschijnt hier zodra KVK het bewijs van het adres heeft')
