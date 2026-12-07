@@ -27,9 +27,7 @@ By the end, a resident can open your portal, search the publications, filter on 
 
 ### 1. The administrator provisions the portal
 
-Only an instance administrator creates a portal. In Portaliq, open **Portals** and choose **New portal** (Nieuwe portal).
-
-![The Portals list, with the New portal button at the top right](/screenshots/tutorials/admin/woo-01-portals-list.png)
+Only an instance administrator creates a portal. Other users do not see the button. In Portaliq, open **Portals** and choose **Nieuwe portal** (New portal).
 
 Fill in:
 
@@ -38,11 +36,11 @@ Fill in:
 - **Organisation**: the organisation the portal belongs to.
 - **Web address**: the host, without `https://` and without a port, for example `woo.zuiddrecht.example`.
 
-Then choose **Create portal**.
+Then create the portal.
 
 <!-- IMAGE: the New portal dialog filled in for the Woo portal -->
 
-Portaliq creates a draft portal with a main menu ("Hoofdmenu") and an empty, published home page. It shows a DNS TXT record named `_portaliq-verify.<host>`. Publish that record at your DNS provider so the host can be verified.
+Portaliq creates a draft portal with a main menu ("Hoofdmenu") and an empty, published home page, all in the portal's organisation. It shows a DNS TXT record named `_portaliq-verify.<host>`. Publish that record at your DNS provider so the host can be verified.
 
 The same works from the command line:
 
@@ -52,20 +50,22 @@ occ portaliq:portal:provision <organisation> <slug> <title> <host>
 
 It refuses a slug or host another portal already uses, and then writes nothing.
 
-Last, make sure your editors may edit pages. See [who may edit](./02-build-a-page-in-the-editor.md#who-may-edit).
+Last, give your editors the portal. Add their group to the portal's `adminGroups`, and to the page editor groups if it is not there yet. Without `adminGroups`, the Portals list shows them nothing. See [who may edit](./02-build-a-page-in-the-editor.md#who-may-edit).
 
 ### 2. The editor builds the home page
 
-Open the portal, go to **Pages**, open the home page and open its **Layout** tab. Choose **Add block** and place four widgets. Search the palette for the word in brackets:
+Open the portal and its **Pagina's** tab. Choose **Alles weergeven**, then the **⋯** menu on the home page's row, then **Indeling**. Choose **Blok toevoegen** and place four widgets. Search the palette for the word in brackets:
 
-1. **Kop** ("kop"). In the inspector, set Tekst to "Woo-publicaties van Gemeente Zuiddrecht" and Niveau to 1.
+1. **Kop** ("kop"). In the inspector, set Tekst to "Woo-publicaties van Gemeente Zuiddrecht".
 2. **Tekst** ("alinea"). Set Tekst to one line on what residents find here, for example "Hier vindt u de besluiten, raadsstukken en rapporten die de gemeente openbaar maakt."
-3. **Federatief zoeken** ("zoeken"). This is the OpenCatalogi search. It fills the full width by default. Its filters are the Woo information category and the organisation, so you need not change anything.
+3. **Federatief zoeken** ("zoeken"). This is the OpenCatalogi search. It fills the full width, and already shows live results on the canvas. Its filters are the Woo information category and the organisation, so you need not change anything.
 4. **Lijst met links** ("links"). Use it to list the Woo categories residents look for most.
 
-<!-- IMAGE: the palette with "zoeken" typed and the Federatief zoeken tile, beside the canvas with the heading and text already placed -->
+Drop each widget below the ones already placed. The canvas keeps room under the last one.
 
-For the link list, set **Kop boven de lijst** to "Zoek per categorie". In **Links**, give each category a label and a link that opens the search filtered on it:
+![The palette with "zoeken" typed and Federatief zoeken listed under Overig, while the search block is dropped on the canvas below the heading](/screenshots/tutorials/admin/woo-01-palette-search.png)
+
+Select the link list. Set **Kop boven de lijst** to "Zoek per categorie". In **Links (tekst, adres, uitleg)**, give each category a label and a link that opens the search filtered on it:
 
 ```json
 [
@@ -77,38 +77,50 @@ For the link list, set **Kop boven de lijst** to "Zoek per categorie". In **Link
 
 `f.wooCategory` filters the search block on that category. A category is stored by its official code, `infocat001` to `infocat017`. The search shows the Dutch name of each code. Start the link with the route of the page that holds the search; here that is the home page, `/`.
 
-Drag the link list beside the search, or make the search 8 columns wide and the list 4. Then choose **Save draft**.
+![The home page in the designer: the heading over the full width, the text and the link list side by side, the link list selected with its fields in the inspector](/screenshots/tutorials/admin/woo-02-link-list-inspector.png)
 
-<!-- IMAGE: the finished home page in the designer, heading and text on top, the search block with the link list beside it -->
+Arrange the text and the link list side by side, 6 columns each, above the search. Then choose **Concept opslaan** (Save draft).
 
 ### 3. Add the publication page
 
 Every search result links to `/publicatie/<id>`. The portal shows that address with its own page at `/publicatie`. Portaliq does not create that page for you, and without it every result ends on "Pagina niet gevonden".
 
-In the portal's **Pages** tab, choose **Add** (Toevoegen). Give the page the title "Publicatie" and the route `/publicatie`. Open it, go to **Layout**, add **Publicatiedetail** (`publicationDetail`) over the full width, and publish it.
+In the portal's page list (**Alles weergeven**), choose **Pagina toevoegen** (Add page). Give the page the title "Publicatie" and the route `/publicatie`. Open it with **⋯**, then **Indeling**, add **Publicatiedetail** (`publicationDetail`) over the full width, and publish it.
 
 [The publication page every portal needs](../../operations/publication-page.md) has the exact page, in case you create it through the API.
 
 ### 4. Publish
 
-Go back to the home page and choose **Publish**. The dialog "Publish this page?" shows the public address. Confirm.
+Go back to the home page and choose **Publiceren** (Publish). Portaliq asks you to confirm and shows the page's public address. Confirm, and the designer says "Gepubliceerd."
 
-<!-- IMAGE: the "Publish this page?" dialog for the home page -->
+![The designer after publishing, with the green notice Gepubliceerd above the canvas](/screenshots/tutorials/admin/woo-03-published.png)
 
 The portal itself goes live once its host is verified and an administrator sets the portal to published.
 
 ### 5. What the resident sees
 
-A resident opens the portal at its host. On a test instance, the address is `/index.php/apps/portaliq/site?portal=<slug>`.
+A resident opens the portal at its host, without signing in. On a test instance, the address is `/index.php/apps/portaliq/site?portal=<slug>`.
 
-1. **Search.** The resident types "fietspad" and presses Enter. The results list the publications that match.
-2. **Filter.** Under **Informatiecategorie** the resident ticks "Vergaderstukken decentrale overheden". Only council papers stay. The filter is in the address, so a shared link keeps it. A link from your category list lands here too.
-3. **Open.** The resident opens "Raadsbesluit krediet verlichting fietspad Lindelaan". The page `/publicatie/<id>` shows the title, the summary, its details including the Woo information category, and under **Documents** the PDF.
-4. **Read the PDF.** The resident opens the PDF from the documents list.
+The home page shows the page title, your heading and text, and the search with every publication and its filters.
 
-<!-- IMAGE: the resident's home page with the heading, the intro and the search block -->
-<!-- IMAGE: search results for "fietspad" with the Informatiecategorie filter ticked -->
-<!-- IMAGE: the publication page of "Raadsbesluit krediet verlichting fietspad Lindelaan" with the Documents list and the PDF -->
+![The public home page: the heading Woo-publicaties van Gemeente Zuiddrecht, the intro, and the search with 18 results and the Informatiecategorie filters](/screenshots/tutorials/admin/woo-04-resident-home.png)
+
+1. **Search.** The resident types "fietspad". Suggestions appear while typing. After Zoeken (Search), the results list the publications that match.
+
+   ![The search for fietspad, with suggestions under the search box and the results below](/screenshots/tutorials/admin/woo-05-search-fietspad.png)
+
+2. **Filter.** Under **Informatiecategorie** the resident ticks "Vergaderstukken decentrale overheden". Only council papers stay: on the demo, 6 results become 2. The filter is in the address, so a shared link keeps it. A link from your category list lands here too.
+
+   ![The search for fietspad filtered on Vergaderstukken decentrale overheden, with 2 results](/screenshots/tutorials/admin/woo-06-filtered-on-category.png)
+
+3. **Open.** The resident opens "Raadsbesluit krediet verlichting fietspad Lindelaan". The page `/publicatie/<id>` shows the title, the summary, the publication date, the information category and the themes. Under **Documenten** (Documents) it lists the PDFs, with a link to download them all.
+
+   ![The publication page of Raadsbesluit krediet verlichting fietspad Lindelaan, with its information category and two PDFs under Documenten](/screenshots/tutorials/admin/woo-07-publication-page.png)
+
+4. **Read the PDF.** The resident opens a PDF from the documents list.
+
+   ![The council decision PDF open in the browser](/screenshots/tutorials/admin/woo-08-pdf.png)
+
 
 ## Verification
 
