@@ -104,14 +104,39 @@ final class JourneyRunFake {
 	public function resolve(string $journeyId, FormSubmitter $submitter): object {
 		$this->refuseIfAsked();
 
-		return (object)[
-			'id' => $journeyId,
-			'body' => [
-				'@self' => ['register' => 'forms', 'owner' => 'admin'],
-				'title' => 'Aanvraag',
-				'steps' => [['id' => 'form', 'writes' => [['as' => 'application']]], ['id' => 'pay', 'type' => 'payment', 'provider' => 'shillinq']],
-			],
+		$body = [
+			'@self' => ['register' => 'forms', 'owner' => 'admin'],
+			'title' => 'Aanvraag',
+			'steps' => [['id' => 'form', 'writes' => [['as' => 'application']]], ['id' => 'pay', 'type' => 'payment', 'provider' => 'shillinq']],
 		];
+
+		return new class($journeyId, $body) {
+			/**
+			 * A definition with a public id and body.
+			 *
+			 * @param string               $id   The journey.
+			 * @param array<string, mixed> $body The body.
+			 */
+			public function __construct(public string $id, public array $body) {
+			}
+
+			/**
+			 * The writes of a step.
+			 *
+			 * @param string $stepId The step.
+			 *
+			 * @return list<array<string, mixed>>
+			 */
+			public function writesOf(string $stepId): array {
+				foreach ($this->body['steps'] as $step) {
+					if ($step['id'] === $stepId) {
+						return ($step['writes'] ?? []);
+					}
+				}
+
+				return [];
+			}
+		};
 	}//end resolve()
 
 	/**

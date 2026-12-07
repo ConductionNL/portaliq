@@ -79,3 +79,9 @@ schema with `destination.subjectField` = the bearer's subject and the values
 `destination.fromAccount` reads from the resident's account
 (`AccountStampedValues`, as the form submit does). The stamp is applied after
 OpenRegister's answer, so nothing the browser sent can outlast it.
+
+A step that writes one object is saved as the subject's draft before it is
+answered when the run has no draft yet: OpenRegister commits a draftless
+write as the session user and refuses it for a resident (403, seen live),
+while a draft the subject saved leaves draft under its owner. A step with
+several or repeating writes is answered as asked (a draft is one object).
