@@ -16,6 +16,12 @@ export const metaOf = {
 	label: 'Voortgangscirkel',
 	nlds: 'Progress Circle',
 	synonyms: ['voortgang', 'cirkel', 'percentage', 'hoe ver', 'ring'],
+	description: 'Een cirkel die laat zien hoe ver iets is.',
+	sampleContent: {
+		value: 60,
+		max: 100,
+		label: 'Voortgang',
+	},
 	fields: [
 		{ name: 'value', kind: 'number', label: 'Waarde' },
 		{ name: 'max', kind: 'number', label: 'Maximum' },

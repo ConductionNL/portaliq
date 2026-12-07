@@ -16,6 +16,14 @@ export const metaOf = {
 	label: 'Opsomming',
 	nlds: 'Unordered List',
 	synonyms: ['lijst', 'opsomming', 'bullets', 'stappen', 'punten'],
+	description: 'Een opsomming met punten of nummers.',
+	sampleContent: {
+		items: [
+			'Glas in de glasbak',
+			'Papier in de blauwe container',
+			'Restafval in de grijze container',
+		],
+	},
 	fields: [
 		{ name: 'items', kind: 'json', label: 'Regels' },
 		{ name: 'ordered', kind: 'boolean', label: 'Genummerd' },

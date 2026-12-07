@@ -19,6 +19,22 @@ export const metaOf = {
 	label: 'Tabel uit een app',
 	nlds: 'Table',
 	synonyms: ['tabel', 'rooster', 'toetsrooster', 'overzicht', 'app', 'gegevens'],
+	description: 'Een tabel met openbare gegevens uit een app.',
+	sampleContent: {
+		caption: 'Diensten',
+		columns: [
+			{
+				key: 'service',
+				label: 'Dienst',
+			},
+			{
+				key: 'state',
+				label: 'Status',
+			},
+		],
+		display: 'boxed',
+		emptyLabel: 'Er zijn nog geen gegevens.',
+	},
 	fields: [
 		{ name: 'caption', kind: 'string', label: 'Wat de tabel toont' },
 		{

@@ -16,6 +16,19 @@ export const metaOf = {
 	label: 'Tabbladen',
 	nlds: 'Tabs',
 	synonyms: ['tabs', 'tabbladen', 'onderdelen', 'secties', 'naast elkaar'],
+	description: 'Teksten onder tabbladen, één tegelijk zichtbaar.',
+	sampleContent: {
+		tabs: [
+			{
+				title: 'Particulier',
+				text: 'Voor inwoners.',
+			},
+			{
+				title: 'Ondernemer',
+				text: 'Voor bedrijven.',
+			},
+		],
+	},
 	fields: [{ name: 'tabs', kind: 'json', label: 'Tabbladen (titel, tekst)' }],
 	defaultSize: { gridWidth: 12, gridHeight: 4 },
 	scope: 'public',

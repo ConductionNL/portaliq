@@ -27,6 +27,11 @@ export const metaOf = {
 		'inschrijven',
 		'aanbod',
 	],
+	description: 'De pagina van één openbaar item uit een app.',
+	sampleContent: {
+		backLabel: 'Terug naar het overzicht',
+		backHref: '/',
+	},
 	fields: [
 		{
 			name: 'app',

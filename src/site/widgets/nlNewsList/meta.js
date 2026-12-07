@@ -16,6 +16,11 @@ export const metaOf = {
 	label: 'Nieuws',
 	nlds: 'Link List, Card, Image',
 	synonyms: ['nieuws', 'berichten', 'actueel', 'laatste nieuws', 'gerelateerd'],
+	description: 'De nieuwste nieuwsberichten van de site.',
+	sampleContent: {
+		heading: 'Nieuws',
+		limit: 3,
+	},
 	fields: [
 		{ name: 'heading', kind: 'string', label: 'Kop' },
 		{ name: 'limit', kind: 'number', label: 'Aantal berichten (1 tot 12)' },

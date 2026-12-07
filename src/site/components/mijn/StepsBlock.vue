@@ -154,7 +154,7 @@ export default {
 		/**
 		 * @return {string} The open case's revision; it changes when the
 		 *   page reads the case again and the handler has moved it.
-		 * @spec openspec/changes/record-page-follows-the-status/specs/site-portal-parity/spec.md
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-an-open-record-page-follows-its-record-when-the-portal-asks-for-it
 		 */
 		recordRevision() {
 			return recordRevisionOf(this.record)
@@ -275,7 +275,7 @@ export default {
 		 * @param {string} now The revision now.
 		 * @param {string} before The revision before.
 		 * @return {void}
-		 * @spec openspec/changes/record-page-follows-the-status/specs/site-portal-parity/spec.md
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-an-open-record-page-follows-its-record-when-the-portal-asks-for-it
 		 */
 		recordRevision(now, before) {
 			const sameCase = this.revisedId === this.recordId
