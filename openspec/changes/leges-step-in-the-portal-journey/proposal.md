@@ -43,5 +43,13 @@ forwarding and fail-closed scoping, no cross-app script loading.
 
 - New: `src/site/journey/paymentStep.js`, `PortalPaymentStep.vue`,
   `registerPaymentSteps.js`; one line in `src/site/main.js`.
-- Test: `tests/journey-payment-step.spec.mjs` (`npm run check:journey-payment-step`).
-- No PHP, register or manifest change.
+- New (mounting, task 4): `lib/Controller/PortalJourneyRunController.php`,
+  `lib/Service/Intake/PortalJourneyRuns.php` and its contract, four routes under
+  `/portal/api/journeys/{journeyId}`; `src/site/journey/journeyPage.js`,
+  `loadJourneyBundle.js`, `JourneyPage.vue` and the site page kind `journey` in
+  `src/site/pages/registry.js`; the journey bundle `src/journey/journeyMain.js`
+  (`js/portaliq-journey.js`, a fourth config in `webpack.site.js`).
+- Test: `tests/journey-payment-step.spec.mjs` (`npm run check:journey-payment-step`),
+  `tests/journey-page.spec.mjs` (`npm run check:journey-page`),
+  `tests/Unit/Controller/PortalJourneyRunControllerTest.php`.
+- No register or manifest change.

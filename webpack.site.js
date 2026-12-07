@@ -299,6 +299,45 @@ const embed = {
 }
 
 /**
+ * THE JOURNEY IS ITS OWN BUNDLE TOO (leges-step-in-the-portal-journey task 4).
+ *
+ * A journey page mounts nextcloud-vue's CnJourney, which renders with
+ * @nextcloud/vue: as a lazy chunk of the site it measured 1.28 MiB, with one
+ * module (@nextcloud/vue's l10n chunk, 504 KiB) above the site's 433 KiB
+ * asset limit on its own. Like the editor it is a separate bundle with its own
+ * Vue, loaded with a script tag only when a resident opens a journey page in
+ * the signed-in area (`src/site/journey/loadJourneyBundle.js`); the visitor's
+ * entry and its chunks stay exactly as they were. Own chunk prefix and runtime
+ * global, for the reason the editor gives above.
+ *
+ * No size budget, as the editor: only a signed-in resident who opens a journey
+ * loads it, never a first visit.
+ */
+const journey = {
+	...site,
+	entry: {
+		'portaliq-journey': path.join(__dirname, 'src', 'journey', 'journeyMain.js'),
+	},
+	output: {
+		...site.output,
+		chunkFilename: 'portaliq-journey-[name].js',
+		uniqueName: 'portaliqJourney',
+	},
+	// CnJourney mounts @nextcloud/vue components, which read these build-time
+	// globals (see the editor above).
+	plugins: [
+		...site.plugins,
+		new webpack.DefinePlugin({
+			appName: JSON.stringify('portaliq'),
+			appVersion: JSON.stringify(require('./package.json').version),
+		}),
+	],
+	performance: {
+		hints: false,
+	},
+}
+
+/**
  * THE SERVICE WORKER SHIPS IN js/ AS WELL (parent-pwa-installability).
  *
  * src/shared/serviceWorker.js is hand-written, unbundled JavaScript that
@@ -310,7 +349,7 @@ const embed = {
  * This copies the file byte for byte into js/, which the package carries,
  * under a name the admin build's `clean.keep` keeps. It is an asset, not an
  * entry: bundling it would wrap it in the webpack runtime. Only the site
- * build emits it; the editor and the embed builds share js/ and need it once.
+ * build emits it; the editor, the embed and the journey builds share js/ and need it once.
  */
 const SERVICE_WORKER_SOURCE = path.join(
 	__dirname,
@@ -344,8 +383,8 @@ class ServiceWorkerAsset {
 	}
 }
 
-// A new array, assigned after the editor and the embed copied theirs, so only
+// A new array, assigned after the editor, the embed and the journey copied theirs, so only
 // the site compilation carries the plugin.
 site.plugins = [...site.plugins, new ServiceWorkerAsset()]
 
-module.exports = [site, editor, embed]
+module.exports = [site, editor, embed, journey]
