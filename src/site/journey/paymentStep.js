@@ -14,6 +14,7 @@
  */
 
 import { feeAmount } from '../components/forms/payment.js'
+import { fetchAnswer } from '../lib/residentActions.js'
 
 /** The outcomes a payment step may end in (nextcloud-vue journeyPaymentRenderers). */
 export const PAYMENT_OUTCOMES = Object.freeze([
@@ -160,21 +161,23 @@ export async function askPaymentStep(input, fetchImpl = fetch) {
 	if (input.token) {
 		headers.Authorization = `Bearer ${input.token}`
 	}
-	try {
-		const response = await fetchImpl(url, {
-			method: 'POST',
-			headers,
-			body: JSON.stringify(body),
-		})
-		const answer = await response.json().catch(() => ({}))
-		return {
-			ok: response.ok === true,
-			status: response.status,
-			body: answer || {},
-		}
-	} catch {
-		return { ok: false, status: 0, body: {} }
+	return fetchAnswer(url, { method: 'POST', headers, body: JSON.stringify(body) }, fetchImpl)
+}
+
+/**
+ * The fee of a payment request in the reader's notation, empty without one.
+ *
+ * @param {object|null} request The request the answer names.
+ * @param {string} locale The reader's language.
+ * @return {string} The amount.
+ *
+ * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-journeys-payment-step-is-answered-through-the-portals-own-forward-req-ips-008
+ */
+function requestAmount(request, locale) {
+	if (!request) {
+		return ''
 	}
+	return feeAmount({ amount: String(request.amount ?? ''), currency: request.currency }, locale)
 }
 
 /**
@@ -189,12 +192,7 @@ export async function askPaymentStep(input, fetchImpl = fetch) {
  */
 export function paymentStepView(body, locale = 'nl') {
 	const request = body?.request || null
-	const amount = request
-		? feeAmount(
-				{ amount: String(request.amount ?? ''), currency: request.currency },
-				locale,
-			)
-		: ''
+	const amount = requestAmount(request, locale)
 	const description = request?.description ? String(request.description) : ''
 	if (body?.outcome === 'noFee' || body?.outcome === 'unpriced') {
 		return { key: body.outcome, amount: '', description: '', again: false }

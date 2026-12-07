@@ -3812,8 +3812,8 @@
       "type": "library",
       "name": "nextcloud-vue",
       "group": "@conduction",
-      "version": "2.312.0-dev.65",
-      "bom-ref": "portaliq@0.1.0|@conduction/nextcloud-vue@2.312.0-dev.65",
+      "version": "2.312.0-dev.68",
+      "bom-ref": "portaliq@0.1.0|@conduction/nextcloud-vue@2.312.0-dev.68",
       "licenses": [
         {
           "license": {
@@ -3821,15 +3821,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40conduction/nextcloud-vue@2.312.0-dev.65",
+      "purl": "pkg:npm/%40conduction/nextcloud-vue@2.312.0-dev.68",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@conduction/nextcloud-vue/-/nextcloud-vue-2.312.0-dev.65.tgz",
+          "url": "https://registry.npmjs.org/@conduction/nextcloud-vue/-/nextcloud-vue-2.312.0-dev.68.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "c269b56698b7db64f26616e8b0c1363de8e15d88d22d66ac8603c89ae96c1a19bd57d27d046ca4d79471b481b8bd12ef5e96ceda84e817c50e55024292ba9c1c"
+              "content": "da73d683b682adb5b816f0c5a512213dd23e847de0c0a6b172c426165545575bb7478bd4f2849e53d9a6e16a95ff4700598f6bd3550c06750cd2c3eef93278c8"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -3847,7 +3847,7 @@
           "name": "dialogs",
           "group": "@nextcloud",
           "version": "8.0.0",
-          "bom-ref": "portaliq@0.1.0|@conduction/nextcloud-vue@2.312.0-dev.65|@nextcloud/dialogs@8.0.0",
+          "bom-ref": "portaliq@0.1.0|@conduction/nextcloud-vue@2.312.0-dev.68|@nextcloud/dialogs@8.0.0",
           "licenses": [
             {
               "license": {
@@ -3880,7 +3880,7 @@
           "type": "library",
           "name": "p-queue",
           "version": "10.0.0",
-          "bom-ref": "portaliq@0.1.0|@conduction/nextcloud-vue@2.312.0-dev.65|p-queue@10.0.0",
+          "bom-ref": "portaliq@0.1.0|@conduction/nextcloud-vue@2.312.0-dev.68|p-queue@10.0.0",
           "licenses": [
             {
               "license": {
