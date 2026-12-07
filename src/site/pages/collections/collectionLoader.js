@@ -175,7 +175,7 @@ export function createCollectionLoader({ api, store }) {
 	 *
 	 * @param {object} collection The collection.
 	 * @return {Promise<boolean>} Whether fresh rows landed.
-	 * @spec openspec/changes/record-page-follows-the-status/specs/site-portal-parity/spec.md
+	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-an-open-record-page-follows-its-record-when-the-portal-asks-for-it
 	 */
 	async function follow(collection) {
 		if (!canRead(collection) || store[collection.id]?.loading) {

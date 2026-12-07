@@ -1623,7 +1623,7 @@ export default {
 		 * head, its steps and every block over the open record show a status
 		 * the handler sets without a reload.
 		 *
-		 * @spec openspec/changes/record-page-follows-the-status/specs/site-portal-parity/spec.md
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-an-open-record-page-follows-its-record-when-the-portal-asks-for-it
 		 */
 		startFollowing() {
 			const seconds = Number(this.siteCaseRefreshSeconds()) || 0
@@ -1646,7 +1646,7 @@ export default {
 		 * hidden or the resident is sending something on the page.
 		 *
 		 * @return {Promise<boolean>} Whether fresh rows landed.
-		 * @spec openspec/changes/record-page-follows-the-status/specs/site-portal-parity/spec.md
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-an-open-record-page-follows-its-record-when-the-portal-asks-for-it
 		 */
 		async followRecord() {
 			if (
