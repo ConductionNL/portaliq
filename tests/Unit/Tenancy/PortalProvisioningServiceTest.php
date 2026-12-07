@@ -6,9 +6,15 @@ namespace OCA\Portaliq\Tests\Unit\Tenancy;
 
 use OCA\Portaliq\Command\PortalProvision;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteStore;
+use OCA\Portaliq\Service\PortalOrganisationConfigService;
 use OCA\Portaliq\Service\Tenancy\PortalProvisioningService;
+use OCA\Portaliq\Service\Tenancy\PortalTenantContext;
+use OCA\Portaliq\Tests\Doubles\ActingObjectService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+use Psr\Log\NullLogger;
+use RuntimeException;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 
@@ -49,7 +55,7 @@ class PortalProvisioningServiceTest extends TestCase {
 			}
 		);
 
-		return new PortalProvisioningService($this->store);
+		return new PortalProvisioningService(store: $this->store, tenant: $this->tenant());
 	}
 
 	private function zeist(): array {
@@ -116,7 +122,7 @@ class PortalProvisioningServiceTest extends TestCase {
 		$store->method('find')->willReturn([]);
 		$store->expects($this->once())->method('create')->willReturn(null);
 
-		$this->assertSame(PortalProvisioningService::FAILED, (new PortalProvisioningService($store))->provision(...$this->zeist())['status']);
+		$this->assertSame(PortalProvisioningService::FAILED, (new PortalProvisioningService(store: $store, tenant: $this->tenant()))->provision(...$this->zeist())['status']);
 
 	}//end testACreateThatFailsStopsBeforeTheMenuAndPage()
 
@@ -194,4 +200,93 @@ class PortalProvisioningServiceTest extends TestCase {
 			$this->written
 		);
 	}//end testEveryProvisionIsAsRecorded()
+	/**
+	 * The portal, its menu and its home page are written for the portal's
+	 * organisation, so its own editors may change them.
+	 *
+	 * @return void
+	 */
+	public function testThePortalsRowsAreWrittenForItsOrganisation(): void {
+		$acting = new ActingObjectService();
+		$seen   = [];
+		$store  = $this->createMock(originalClassName: ExampleSiteStore::class);
+		$store->method('available')->willReturn(true);
+		$store->method('find')->willReturn([]);
+		$store->method('create')->willReturnCallback(
+			static function (string $schema) use ($acting, &$seen): string {
+				$seen[] = [$schema, $acting->actingFor];
+				return $schema.'-id';
+			}
+		);
+		$service = new PortalProvisioningService(store: $store, tenant: $this->tenant(objectService: $acting));
+
+		$service->provision(organisation: 'zuiddrecht', slug: 'woo', title: 'Woo', host: 'woo.zuiddrecht.example');
+
+		$this->assertSame(
+			expected: [['portal', 'uuid-zuiddrecht'], ['menu', 'uuid-zuiddrecht'], ['page', 'uuid-zuiddrecht']],
+			actual: $seen
+		);
+	}//end testThePortalsRowsAreWrittenForItsOrganisation()
+
+	/**
+	 * An organisation that does not resolve still gets its portal, written as before.
+	 *
+	 * @return void
+	 */
+	public function testAnOrganisationThatDoesNotResolveIsWrittenAsBefore(): void {
+		$acting = new ActingObjectService();
+		$seen   = [];
+		$store  = $this->createMock(originalClassName: ExampleSiteStore::class);
+		$store->method('available')->willReturn(true);
+		$store->method('find')->willReturn([]);
+		$store->method('create')->willReturnCallback(
+			static function (string $schema) use ($acting, &$seen): string {
+				$seen[] = [$schema, $acting->actingFor];
+				return $schema.'-id';
+			}
+		);
+		$service = new PortalProvisioningService(store: $store, tenant: $this->tenant(objectService: $acting));
+
+		$service->provision(organisation: 'elders', slug: 'elders', title: 'Elders', host: 'elders.example');
+
+		$this->assertSame(expected: [['portal', null], ['menu', null], ['page', null]], actual: $seen);
+	}//end testAnOrganisationThatDoesNotResolveIsWrittenAsBefore()
+
+	/**
+	 * The tenant context: over an object service that acts for organisations,
+	 * where only `zuiddrecht` resolves; without one, it runs every write as is.
+	 *
+	 * @param object|null $objectService The object service, or null for none.
+	 *
+	 * @return PortalTenantContext
+	 */
+	private function tenant(?object $objectService = null): PortalTenantContext {
+		$organisations = $this->createMock(originalClassName: PortalOrganisationConfigService::class);
+		$organisations->method('findOrganisationBySlug')->willReturnCallback(
+			static function (string $slug): ?array {
+				if ($slug !== 'zuiddrecht') {
+					return null;
+				}
+
+				return ['uuid' => 'uuid-zuiddrecht', 'name' => 'Zuiddrecht'];
+			}
+		);
+
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static function (string $id) use ($objectService, $organisations): object {
+				if ($id === PortalOrganisationConfigService::class) {
+					return $organisations;
+				}
+
+				if ($objectService !== null && $id === 'OCA\\OpenRegister\\Service\\ObjectService') {
+					return $objectService;
+				}
+
+				throw new RuntimeException(message: 'no service: '.$id);
+			}
+		);
+
+		return new PortalTenantContext(container: $container, logger: new NullLogger());
+	}//end tenant()
 }//end class
