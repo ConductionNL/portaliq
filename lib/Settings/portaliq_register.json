@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.194.0"
+        "version": "0.195.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.194.0",
+                "version": "0.195.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2974,7 +2974,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.84.0",
+                "version": "0.85.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -4483,7 +4483,8 @@
                                         "folder",
                                         "compact",
                                         "row",
-                                        "pairs"
+                                        "pairs",
+                                        "checklist"
                                     ],
                                     "example": "bars"
                                 },
@@ -4598,6 +4599,25 @@
                                     "additionalProperties": {
                                         "type": "string",
                                         "maxLength": 80
+                                    }
+                                },
+                                "doneWhen": {
+                                    "type": "object",
+                                    "description": "A tasks block drawn as a checklist only: the rows whose field holds one of the values are ticked and struck through. Empty: every row open.",
+                                    "properties": {
+                                        "field": {
+                                            "type": "string"
+                                        },
+                                        "in": {
+                                            "type": "array",
+                                            "maxItems": 20
+                                        }
+                                    },
+                                    "example": {
+                                        "field": "state",
+                                        "in": [
+                                            "beantwoord"
+                                        ]
                                     }
                                 }
                             }
