@@ -446,8 +446,10 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame(expected: ['type', 'collection'], actual: self::$register['components']['schemas']['portal']['properties']['blockLayout']['items']['required']);
 		$this->assertSame(expected: ['top', 'main', 'aside'], actual: self::$register['components']['schemas']['portal']['properties']['blockLayout']['items']['properties']['place']['enum']);
 		// 0.155.0 (portal 0.51.0): a side-column note filled from the open record: `fromRecord`, `figure`, `figureNote`, `term`, `display` (board rijkshuisstijl/PtCase's Termijn and Wie ziet deze zaak). Additive.
-		// 0.159.0 (portal 0.54.0) adds `terms`, below; 0.196.0 (portal 0.86.0) adds `person`, a person tile filled from the record (board kvk/PtStatus 'Behandeld door'). Additive.
-		$this->assertSame(expected: ['text', 'rows', 'terms', 'person'], actual: self::$register['components']['schemas']['portal']['properties']['blockNotes']['items']['properties']['display']['enum']);
+		// 0.159.0 (portal 0.54.0) adds `terms`, below; 0.196.0 (portal 0.86.0) adds `person`,
+		// a person tile filled from the record (board kvk/PtStatus 'Behandeld door'). Additive.
+		$displayEnum = self::$register['components']['schemas']['portal']['properties']['blockNotes']['items']['properties']['display']['enum'];
+		$this->assertSame(expected: ['text', 'rows', 'terms', 'person'], actual: $displayEnum);
 		// 0.156.0 (portal 0.52.0): `recordHeads`, the portal's own head over an open record (board rijkshuisstijl/PtCase). Additive.
 		$this->assertSame(expected: ['collection'], actual: self::$register['components']['schemas']['portal']['properties']['recordHeads']['items']['required']);
 		// 0.171.0 (portal 0.64.0) adds `action`: the closing line of a collection's detailAction card (board zuidwaard/PtInvoices). Additive.
@@ -567,7 +569,8 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame(expected: ['large', 'bar'], actual: $noteItem['figureDisplay']['enum']);
 		// 0.199.0 (portal 0.89.0): a note's `tone` (note-tint-tone, board kvk/PtStatus 'Wat andere organisaties nu doen'). Additive; without it a note is plain, as before.
 		$this->assertSame(expected: ['plain', 'tint'], actual: $noteItem['tone']['enum']);
-		// 0.200.0 (portal 0.90.0): a side-column note's `at`, `top` to stand above the blocks placed there (case-appointments-in-the-side-column, board kvk/PtStatus Termijn over Afspraak). Additive; without it a note stands under them, as before.
+		// 0.200.0 (portal 0.90.0): a side-column note's `at`, `top` to stand above the blocks placed there
+		// (case-appointments-in-the-side-column, board kvk/PtStatus Termijn over Afspraak). Additive; without it a note stands under them.
 		$this->assertSame(expected: ['', 'top'], actual: $noteItem['at']['enum']);
 		$this->assertSame(expected: '0.90.0', actual: self::$register['components']['schemas']['portal']['version']);
 		// 0.117.0 (portalPage 0.11.0): a collection's `messages` provider and the `messages` block with its `askAction` and `askLabel` (capability-rows-said-and-planned T07). Additive; moved past 0.116.0 (portal-identity-from-the-admin) at merge time.
@@ -618,7 +621,8 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.149.0 (portalMessage 0.9.0): `senderRole`, who sent the message as the resident reads it (the inbox block's line names it). Additive.
 		$this->assertSame(expected: 120, actual: self::$register['components']['schemas']['portalPage']['properties']['pages']['items']['properties']['blocks']['items']['properties']['groupHeading']['maxLength']);
 		$this->assertSame(expected: 400, actual: self::$register['components']['schemas']['portalPage']['properties']['pages']['items']['properties']['blocks']['items']['properties']['iconPath']['maxLength']);
-		// 0.194.0-0.200.0: the checklist tasks block, a note's person, a detail block's omit, a note's figure bar, its tint and its place (asserted above). Additive.
+		// 0.194.0-0.200.0: the checklist tasks block, a note's person, a detail block's omit,
+		// a note's figure bar, its tint and its place (asserted above). Additive.
 		$this->assertSame(expected: '0.200.0', actual: self::$register['info']['version']);
 		$this->assertSame(expected: '0.200.0', actual: self::$register['components']['registers']['portaliq']['version']);
 		$this->assertSame(expected: '0.3.0', actual: self::$register['components']['schemas']['messageThread']['version']);
@@ -766,7 +770,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame(['admin'], self::$register['components']['schemas']['portalTrafficRecording']['authorization']['read']);
 		$this->assertContains('portalTrafficRecording', self::$register['components']['registers']['portaliq']['schemas']);
 		$this->assertSame(expected: '0.9.0', actual: self::$register['components']['schemas']['page']['version']);
-		$this->assertSame('0.90.0', self::$register['components']['schemas']['portal']['version']);
+		$this->assertSame(expected: '0.90.0', actual: self::$register['components']['schemas']['portal']['version']);
 		$this->assertSame('string', self::$register['components']['schemas']['portal']['properties']['greetingLines']['additionalProperties']['type']);
 		$this->assertSame('string', self::$register['components']['schemas']['portal']['properties']['residentMenu']['properties']['cardLabels']['additionalProperties']['type']);
 		$this->assertSame('string', self::$register['components']['schemas']['portal']['properties']['texts']['additionalProperties']['additionalProperties']['type']);
