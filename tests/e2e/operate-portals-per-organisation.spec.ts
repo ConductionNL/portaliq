@@ -133,6 +133,7 @@ const ROUTES: Record<string, Mode> = {
 		"own: hands out the zip only to the subject that asked for it; another subject's token answers 404",
 	'GET /portal/api/inbox': 'read',
 	'PATCH /portal/api/inbox/{register}/{schema}/{id}/read': 'crossWrite',
+	'DELETE /portal/api/inbox/{register}/{schema}/{id}/read': 'crossWrite',
 	'POST /portal/api/inbox/{register}/{schema}/{id}/reply': 'crossWrite',
 	'DELETE /portal/api/inbox/{register}/{schema}/{id}': 'crossWrite',
 	'POST /portal/api/embed/submit': OWN,
