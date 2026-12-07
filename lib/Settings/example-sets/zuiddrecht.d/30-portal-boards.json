@@ -859,6 +859,7 @@
 			"key": "mijn-menu-als-getekend",
 			"register": "portaliq",
 			"schema": "portal",
+			"optional": true,
 			"where": {
 				"slug": "zuiddrecht"
 			},
