@@ -128,16 +128,13 @@ Signed in as a page editor, you see a pencil button on the portal, "Deze site be
 - **In de beheeromgeving openen**: open the page in the designer.
 - **Alle pagina's** and **Nieuwe pagina**: go to the pages in Nextcloud.
 
-Editing in place shows the same grid, palette and inspector, in the portal's own house style. The toolbar above the page lets you add a widget, undo, redo, save the draft, publish, discard the draft and open the history. Two more panels help you look after the whole site:
+Editing in place shows the same grid, palette and inspector, in the portal's own house style. The toolbar above the page reads, for now in English: **Add widget**, **Undo**, **Redo**, **Save draft**, **Publish** and **History**, with **Stop editing** on the right. Two more buttons there open panels that help you look after the whole site:
 
-- **Pages**: create a page (as a draft), rename, move or delete one.
+- **Pagina's**: create a page (as a draft), rename, move or delete one.
 - **Menu**: add, reorder and remove menu items, then save the menu.
 
 Stopping edit mode with unsaved changes asks you to save the draft first, or to stop and lose them.
 
-:::note
-This section is written from the code. Editing on the portal itself has not been checked live yet, so labels may differ slightly.
-:::
 
 ## Verification
 

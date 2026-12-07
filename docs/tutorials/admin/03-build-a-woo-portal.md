@@ -83,7 +83,14 @@ Arrange the text and the link list side by side, 6 columns each, above the searc
 
 Every search result links to `/publicatie/<id>`. The portal shows that address with its own page at `/publicatie`. Portaliq does not create that page for you, and without it every result ends on "Pagina niet gevonden".
 
-In the portal's page list (**Alles weergeven**), choose **Pagina toevoegen** (Add page). Give the page the title "Publicatie" and the route `/publicatie`. Open it with **⋯**, then **Indeling**, add **Publicatiedetail** (`publicationDetail`) over the full width, and publish it.
+In the portal's page list (**Alles weergeven**), choose **Pagina toevoegen** (Add page). The form **Pagina aanmaken** needs four fields:
+
+- **Titel**: "Publicatie".
+- **Route**: `/publicatie`.
+- **Portal**: the portal's slug, typed in full, for example `woo-zuiddrecht`. The form has no list to pick a portal from, and a slug with a typo makes a page no portal shows.
+- **Status**: concept for now.
+
+Choose **Aanmaken**. Open the new page with **⋯**, then **Indeling**, add **Publicatiedetail** (`publicationDetail`) over the full width, and publish it.
 
 [The publication page every portal needs](../../operations/publication-page.md) has the exact page, in case you create it through the API.
 
