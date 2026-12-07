@@ -40,10 +40,12 @@ class PortalProvisioningService implements PortalProvisioningServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ExampleSiteStore $store Reads and writes the register's objects.
+	 * @param ExampleSiteStore    $store  Reads and writes the register's objects.
+	 * @param PortalTenantContext $tenant Writes the rows for the portal's organisation.
 	 */
 	public function __construct(
 		private readonly ExampleSiteStore $store,
+		private readonly PortalTenantContext $tenant,
 	) {
 	}//end __construct()
 
@@ -69,12 +71,23 @@ class PortalProvisioningService implements PortalProvisioningServiceInterface {
 			return ['status' => $refused, 'dns' => null];
 		}
 
-		$token = 'portaliq-site-verification='.bin2hex(random_bytes(16));
-		if ($this->createPortal(wanted: $wanted, token: $token) === null) {
+		// The rows belong to the portal's organisation, not to whoever provisions
+		// it, so the organisation's own editors can change its pages.
+		$token   = 'portaliq-site-verification='.bin2hex(random_bytes(16));
+		$created = $this->tenant->runFor(
+			organisation: $wanted->organisation,
+			operation: function () use ($wanted, $token): bool {
+				if ($this->createPortal(wanted: $wanted, token: $token) === null) {
+					return false;
+				}
+
+				$this->createMenuAndHome(wanted: $wanted);
+				return true;
+			}
+		);
+		if ($created === false) {
 			return ['status' => self::FAILED, 'dns' => null];
 		}
-
-		$this->createMenuAndHome(wanted: $wanted);
 
 		return ['status' => self::CREATED, 'dns' => ['name' => PortalDomainVerifier::PREFIX.$wanted->host, 'value' => $token]];
 	}//end provision()
