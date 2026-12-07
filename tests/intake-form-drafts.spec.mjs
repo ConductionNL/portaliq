@@ -134,7 +134,7 @@ async function blockWithSteps(state) {
 		sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
 		history: { replaceState() {} },
 	}
-	globalThis.document ??= { getElementById: () => null, querySelector: () => null, documentElement: { lang: 'nl' } }
+	globalThis.document ??= { getElementById: () => null, querySelector: () => null, documentElement: { dataset: {}, lang: 'nl' } }
 	const { loadSfc } = await import('./support/render-sfc.mjs')
 	const block = await loadSfc('src/site/components/IntakeFormBlock.vue')
 	const vm = {
