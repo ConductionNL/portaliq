@@ -10,7 +10,6 @@
 //
 // @spec openspec/changes/details-from-linked-record/specs/registered-details/spec.md
 
-import { readsEnglish } from '../../../shared/readingLanguage.js'
 import { calendarDate } from './format.js'
 
 /**
@@ -57,14 +56,16 @@ export function textIn(source, key, locale) {
  * @param {string} locale The reader's locale.
  * @param {Date} now Now.
  * @return {string}
- * @spec openspec/specs/site-chrome/spec.md#REQ-SFG-001
  */
 export function momentInWords(value, locale, now = new Date()) {
 	const when = new Date(value)
 	if (!value || Number.isNaN(when.getTime())) {
 		return ''
 	}
-	const dutch = !readsEnglish(locale)
+	// Dutch words for a Dutch reader only; any other language reads English
+	// words and its own date (reading-language: never Dutch by default).
+	const lang = String(locale || 'nl').split('-')[0]
+	const dutch = lang === 'nl'
 	const pad = (n) => String(n).padStart(2, '0')
 	const time = dutch ? `${pad(when.getHours())}.${pad(when.getMinutes())} uur` : `${pad(when.getHours())}:${pad(when.getMinutes())}`
 	if (when.toDateString() === now.toDateString()) {
@@ -72,7 +73,7 @@ export function momentInWords(value, locale, now = new Date()) {
 	}
 	let day
 	try {
-		day = new Intl.DateTimeFormat(dutch ? 'nl' : 'en', { day: 'numeric', month: 'long' }).format(when)
+		day = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long' }).format(when)
 	} catch {
 		day = value.slice(0, 10)
 	}

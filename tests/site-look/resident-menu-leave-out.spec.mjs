@@ -63,9 +63,8 @@ test('leaving its items out removes the group and nothing else', () => {
 test('the site hands the portal list to the menu in every place', () => {
 	const app = readFileSync(join(ROOT, 'src/site/App.vue'), 'utf8')
 	assert.match(app, /residentMenuSource\(\) \{[^}]*leaveOut: this\.site\?\.residentMenu\?\.leaveOut,/)
-	// Beside the content, in the menu block, in the header bar
-	// (residentMenu.inHeader), and where the header bar marks the current
-	// route (Mijn zaken on a case page, #3876).
+	// Beside the content, in the menu block, in the header bar (residentMenu.inHeader),
+	// and where the header bar marks the current item on a record page (#3876).
 	assert.equal(app.split('residentMenuGroups(this.nav, this.residentMenuSource)').length - 1, 4)
 })
 

@@ -65,11 +65,11 @@ test('the moment it changed reads today with the time, else the date', () => {
 	assert.equal(momentInWords('', 'nl', now), '')
 })
 
-test('the moment it changed reads English, never Dutch, in a language the page does not carry', () => {
-	const now = new Date('2026-12-06T15:00:00')
+test('a reader in another language gets no Dutch words, and the date in their language', () => {
+	const now = new Date('2026-12-06T12:00:00')
 	assert.equal(momentInWords('2026-12-06T09:14:00', 'fr', now), 'today, 09:14')
-	assert.equal(momentInWords('2026-12-03T09:14:00', 'de-DE', now), 'December 3, 09:14')
-	assert.equal(momentInWords('2026-12-06T09:14:00', '', now), 'vandaag, 09.14 uur')
+	assert.equal(momentInWords('2026-12-03T09:14:00', 'fr', now), '3 décembre, 09:14')
+	assert.equal(momentInWords('2026-12-03T09:14:00', 'nl-NL', now), '3 december, 09.14 uur')
 })
 
 test('a text in the page language falls back to the default', () => {

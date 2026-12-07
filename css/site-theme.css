@@ -3791,7 +3791,7 @@ body:has(.pq-site) {
 /* Facts drawn as pairs (blockLayout detail `display: 'pairs'`,
    detail-facts-as-pairs): no rule over them, the label small over its value
    and a light rule under each fact (board kvk/PtStatus: 3 between label and
-   value, 10 above a 1px #efefef rule). Only a portal that asks for pairs gets
+   value, 10 above a 1px light grey rule, efefef on the board). Only a portal that asks for pairs gets
    this. */
 .pq-site:has(.pq-site__header--designed) .pq-detail .pq-description-list--pairs {
 	border-block-start: 0;
@@ -3801,10 +3801,7 @@ body:has(.pq-site) {
 	grid-template-columns: minmax(0, 1fr);
 	gap: var(--nldesign-website-record-pairs-item-gap, 3px);
 	padding-block: 0 var(--nldesign-website-record-pairs-rule-padding, 10px);
-	border-block-end: 1px solid var(
-		--nldesign-website-record-pairs-rule-color,
-		var(--nldesign-website-account-ground-color, color-mix(in srgb, currentcolor 6%, transparent))
-	);
+	border-block-end: 1px solid var(--nldesign-website-record-pairs-rule-color, color-mix(in srgb, CanvasText 6%, Canvas));
 }
 
 .pq-site:has(.pq-site__header--designed) .pq-detail .pq-description-list--pairs .pq-description-list__key {
@@ -5376,7 +5373,7 @@ body:has(.pq-plain__header) .pq-site__skip {
 	   downloaden'), instead of letting the grey through. */
 	/* !important as the edge and colour rules above: nlds-app.css paints the
 	   outlined button transparent and wins on order (measured on kvk/PtHome
-	   card@1112,340 and kvk/PtCompany card@1062,340, still #efefef). */
+	   card@1112,340 and kvk/PtCompany card@1062,340, still the grey efefef). */
 	.pq-site .pq-site__main:has(.pq-account):not(:has(.pq-signin)) .utrecht-button--secondary-action {
 		background-color: var(--nldesign-website-card-background-color, Canvas) !important;
 	}
@@ -6120,7 +6117,7 @@ body:has(.pq-plain__header) .pq-site__skip {
 	justify-content: space-between;
 	gap: 16px;
 	padding: 14px 16px;
-	/* A set's warning ground (kvk: the waiting badge's #fff3e0, board PtCompany) before the mixed tint. */
+	/* A set's warning ground (kvk: the waiting badge's light orange fff3e0, board PtCompany) before the mixed tint. */
 	background: var(
 		--nldesign-website-record-notice-background,
 		var(--nldesign-color-warning-light, var(--nldesign-website-account-task-badge-warning-background, color-mix(in srgb, var(--nldesign-color-warning, currentcolor) 12%, Canvas)))
