@@ -6536,6 +6536,31 @@ body:has(.pq-plain__header) .pq-site__skip {
 		padding-block: 0;
 	}
 
+	/* note-tint-tone: an aside note with `tone: tint` (board kvk/PtStatus "Wat
+	   andere organisaties nu doen") is a card on the set's aside tint, its
+	   border in the same colour, its sentence and link a 15px line. Every
+	   other aside card stays a plain card. */
+	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part--aside > .pq-block-note--tint.pq-block-note--tint {
+		gap: var(--nldesign-website-note-tint-gap, 10px);
+		border-width: var(--nldesign-website-account-aside-tint-border-width, 0);
+		border-color: var(--nldesign-website-account-aside-tint, transparent);
+		background-color: var(
+			--nldesign-website-account-aside-tint,
+			var(--nldesign-color-background-subtle, color-mix(in srgb, currentColor 5%, transparent))
+		);
+	}
+
+	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part--aside > .pq-block-note--tint :is(.pq-block-note__text, .pq-block-note__lines) {
+		font-size: var(--nldesign-website-note-tint-font-size, 15px);
+		font-weight: var(--nldesign-website-note-tint-font-weight, 300);
+		line-height: var(--nldesign-website-note-tint-line-height, 1.5);
+	}
+
+	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part--aside > .pq-block-note--tint .pq-block-note__link {
+		font-size: var(--nldesign-website-note-tint-font-size, 15px);
+		font-weight: var(--nldesign-website-note-tint-link-weight, 500);
+	}
+
 	/* The steps in a record card (board kvk/PtStatus): titles 16/500 in every
 	   state, title and date on one left edge 16px right of the marker, a 2px
 	   line from under the marker to the next one, green under a done step; the
