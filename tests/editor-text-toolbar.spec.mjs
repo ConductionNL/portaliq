@@ -207,11 +207,11 @@ test('the text field keeps its test id, a labelled toolbar and real buttons', ()
 		assert.match(source, new RegExp(`name: '${name}'`), `button ${name}`)
 	}
 
-	const designer = readFileSync(
-		join(ROOT, 'src', 'editor', 'PageGridEditor.vue'),
+	const form = readFileSync(
+		join(ROOT, 'src', 'editor', 'FieldListForm.vue'),
 		'utf8',
 	)
-	assert.match(designer, /<MarkdownField\s+v-if="field\.kind === 'markdown'"/)
+	assert.match(form, /<MarkdownField\s+v-else-if="controlOf\(field\) === 'markdown'"/)
 
 	const catalogue = readFileSync(
 		join(ROOT, 'src', 'lib', 'pageWidgetCatalogue.js'),
