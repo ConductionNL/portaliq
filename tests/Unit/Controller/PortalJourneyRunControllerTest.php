@@ -290,4 +290,30 @@ class PortalJourneyRunControllerTest extends TestCase {
 
 		self::assertSame([], $this->objects->saves);
 	}//end testAWriteElsewhereIsNotStamped()
+
+	/**
+	 * A writing step answered without a draft is saved as the subject's draft first and answered with it.
+	 *
+	 * @return void
+	 */
+	public function testAFirstWritingAnswerLeavesADraftOfTheSubjects(): void {
+		$this->controller(subject: ['subjectRef' => 'bsn:1'], params: ['step' => 'form', 'answers' => ['name' => 'An']])->answer(journeyId: 'j-1');
+
+		self::assertCount(1, $this->runs->saves);
+		self::assertSame('portal:bsn:1', $this->runs->saves[0]['owner']);
+		self::assertSame('run-1', $this->runs->answers[0]['draftId']);
+		self::assertSame('portal:bsn:1', $this->runs->answers[0]['owner']);
+	}//end testAFirstWritingAnswerLeavesADraftOfTheSubjects()
+
+	/**
+	 * A step that writes nothing is answered as asked, without a draft.
+	 *
+	 * @return void
+	 */
+	public function testAStepWithoutWritesIsNotSavedFirst(): void {
+		$this->controller(subject: ['subjectRef' => 'bsn:1'], params: ['step' => 'pay', 'answers' => []])->answer(journeyId: 'j-1');
+
+		self::assertSame([], $this->runs->saves);
+		self::assertNull($this->runs->answers[0]['draftId']);
+	}//end testAStepWithoutWritesIsNotSavedFirst()
 }//end class
