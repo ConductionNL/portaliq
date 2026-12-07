@@ -26,6 +26,24 @@ import { test } from 'node:test'
 const root = new URL('../', import.meta.url)
 const read = (path) => readFileSync(new URL(path, root), 'utf8')
 
+/**
+ * Whether a dotted version is at least the floor, compared part by part.
+ *
+ * @param {string} version The version found, e.g. `0.85.0`.
+ * @param {string} floor   The lowest version that carries what a test reads.
+ * @return {boolean} True when `version` is the floor or later.
+ */
+function atLeast(version, floor) {
+	const have = String(version).split('.').map(Number)
+	const need = floor.split('.').map(Number)
+	for (let i = 0; i < need.length; i++) {
+		if ((have[i] ?? 0) !== need[i]) {
+			return (have[i] ?? 0) > need[i]
+		}
+	}
+	return true
+}
+
 const register = JSON.parse(read('lib/Settings/portaliq_register.json'))
 const schemas = register.components.schemas
 const siteFiles = readdirSync(new URL('lib/Settings/sites/', root)).filter((f) =>
@@ -772,7 +790,7 @@ test('the current menu item may sit in the line under the menu', () => {
 	)
 	assert.match(
 		rule,
-		/block-size: calc\(\s*4px \+ var\(--pq-nav-current-in-line\) \*\s*\(var\(--cn-brand-stripe-height, 4px\) - 4px\)\s*\)/,
+		/block-size: calc\(\s*var\(--nldesign-website-nav-current-bar-size, 4px\) \+\s*var\(--pq-nav-current-in-line\) \*\s*\(var\(--cn-brand-stripe-height, 4px\) - 4px\)\s*\)/,
 	)
 	assert.match(
 		rule,
@@ -894,7 +912,9 @@ test('the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards
 		'rows',
 		'folders',
 	])
-	assert.equal(portal.version, '0.69.0')
+	// A floor, not a pin: every schema change bumps the version, and this test
+	// only needs the schema that carries the keys above.
+	assert.ok(atLeast(portal.version, '0.69.0'), `portal ${portal.version} is 0.69.0 or later`)
 	// 0.111.0: a form binding's `availability` (form-governance-availability-retention-and-routing).
 	// 0.112.0: a portal's `adminGroups` (operate-portals-per-organisation).
 	// 0.113.0 and 0.114.0: the Yivi identity type and the portal's desk group (resident-identity-in-forms).
@@ -962,7 +982,7 @@ test('the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards
 	// 0.177.0: menu, glossaryTerm and a published page read across organisations (crossOrganisation).
 	// 0.178.0: portal 0.70.0, ownAreaBreadcrumb (the own area without the trail, board kvk/PtHome).
 	// 0.179.0: portal 0.71.0, factsCheck, overviewAside and organisationCard placement/intro/link (overview-facts-check-and-aside, board kvk/PtHome).
-	assert.equal(register.info.version, '0.179.0')
+	assert.ok(atLeast(register.info.version, '0.179.0'), `register ${register.info.version} is 0.179.0 or later`)
 })
 
 // zuiddrecht-site-details: the portal names the organisation of the example

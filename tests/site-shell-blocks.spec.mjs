@@ -320,7 +320,9 @@ test('every footer band names its role, and socials carry a screen-reader label'
 
 /**
  * The declarations of every rule whose selector contains `needle`, keyed by
- * the rule's media context and the selector's tail after the band.
+ * the rule's conditional context (`@media`, `@container` or `@supports`) and
+ * the selector's tail after the band. A rule inside a container style query
+ * is an opt-in variant, not the restatement itself, so it keeps its own key.
  *
  * @param {string} css    A stylesheet.
  * @param {string} needle The band selector, e.g. `section:first-of-type`.
@@ -328,7 +330,7 @@ test('every footer band names its role, and socials carry a screen-reader label'
  */
 function bandRules(css, needle) {
 	const rules = new Map()
-	const pattern = /(@media[^{]*)\{|([^{}@]+)\{([^{}]*)\}|\}/g
+	const pattern = /(@(?:media|container|supports)[^{]*)\{|([^{}@]+)\{([^{}]*)\}|\}/g
 	let media = ''
 	let depth = 0
 	const source = css.replace(/\/\*[\s\S]*?\*\//g, '')

@@ -41,7 +41,7 @@
 					:api="api"
 					:t="tr"
 					:contributions="contributions"
-					:icon-path="splitConfig?.settingsIconPath || ''" />
+					:iconPath="splitConfig?.settingsIconPath || ''" />
 			</div>
 			<NotificationSettings
 				v-else
@@ -650,11 +650,11 @@ import { siteHref } from '../../components/mijn/rows.js'
 import {
 	actionOf,
 	attachmentsOf,
-	detailRowsOf,
 	bodyParts,
 	bodyWithoutOpenLink,
 	canDelete,
 	conversationsOf,
+	detailRowsOf,
 	downloadCollection,
 	formActionOf,
 	formatDateTime,

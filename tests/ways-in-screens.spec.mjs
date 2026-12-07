@@ -203,6 +203,7 @@ test('a button link ships its stylesheet, so a sign-in link never falls back to 
 		'src/site/components/chrome/SignInPage.vue',
 		'src/site/components/forms/DeskApplicant.vue',
 		'src/site/components/mijn/StepUpPrompt.vue',
+		'src/site/pages/collections/ContributionPage.vue',
 		'src/site/pages/inbox/InboxPage.vue',
 		'src/site/pages/inbox/MessagePage.vue',
 		'src/site/widgets/nlAlert/NlAlert.vue',

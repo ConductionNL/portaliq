@@ -827,6 +827,8 @@ import { resolveBlocks, withoutRecordWrites } from './pageBlocks.js'
 import { showsRecordSwitcher } from './recordSwitcher.js'
 import { collectionsTranslator, pageLocale } from './translate.js'
 
+import '@utrecht/button-link-css/dist/index.css'
+
 /**
  * Where a record link is kept across the sign-in.
  *
