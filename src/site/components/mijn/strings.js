@@ -83,6 +83,10 @@ export default {
 		'Your tasks could not be loaded.': 'Uw taken konden niet worden geladen.',
 		'Your conversations could not be loaded.':
 			'Uw gesprekken konden niet worden geladen.',
+		'Your appointments could not be loaded.':
+			'Uw afspraken konden niet worden geladen.',
+		'Took place': 'Geweest',
+		Planned: 'Gepland',
 		'Your cases could not be loaded.': 'Uw zaken konden niet worden geladen.',
 		'What you still have to do could not be loaded.':
 			'Wat u nog moet doen kon niet worden geladen.',
@@ -217,6 +221,10 @@ export default {
 		'Your tasks could not be loaded.': 'Your tasks could not be loaded.',
 		'Your conversations could not be loaded.':
 			'Your conversations could not be loaded.',
+		'Your appointments could not be loaded.':
+			'Your appointments could not be loaded.',
+		'Took place': 'Took place',
+		Planned: 'Planned',
 		'Your cases could not be loaded.': 'Your cases could not be loaded.',
 		'What you still have to do could not be loaded.':
 			'What you still have to do could not be loaded.',
@@ -345,6 +353,9 @@ export default {
 		'Try again': 'Réessayer',
 		'Your tasks could not be loaded.': 'Vos tâches n\'ont pas pu être chargées.',
 		'Your conversations could not be loaded.': 'Vos conversations n\'ont pas pu être chargées.',
+		'Your appointments could not be loaded.': 'Vos rendez-vous n\'ont pas pu être chargés.',
+		'Took place': 'A eu lieu',
+		Planned: 'Prévu',
 		'Your cases could not be loaded.': 'Vos dossiers n\'ont pas pu être chargés.',
 		'What you still have to do could not be loaded.': 'Ce qu\'il vous reste à faire n\'a pas pu être chargé.',
 		'Where your case stands could not be loaded.': 'L\'état de votre dossier n\'a pas pu être chargé.',
@@ -464,6 +475,9 @@ export default {
 		'Try again': 'Erneut versuchen',
 		'Your tasks could not be loaded.': 'Ihre Aufgaben konnten nicht geladen werden.',
 		'Your conversations could not be loaded.': 'Ihre Gespräche konnten nicht geladen werden.',
+		'Your appointments could not be loaded.': 'Ihre Termine konnten nicht geladen werden.',
+		'Took place': 'Fand statt',
+		Planned: 'Geplant',
 		'Your cases could not be loaded.': 'Ihre Vorgänge konnten nicht geladen werden.',
 		'What you still have to do could not be loaded.': 'Was Sie noch erledigen müssen, konnte nicht geladen werden.',
 		'Where your case stands could not be loaded.': 'Der Stand Ihres Vorgangs konnte nicht geladen werden.',

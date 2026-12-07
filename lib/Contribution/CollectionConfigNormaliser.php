@@ -125,6 +125,9 @@ class CollectionConfigNormaliser {
 		// The messages about one record, both ways (capability-rows-said-and-planned T07).
 		$collection = (new CaseMessagesProviderMethod())->normalise(collection: $collection);
 		$collection = (new DocumentsProviderMethod())->normalise(collection: $collection);
+		// The appointments marked for the person one record is about
+		// (case-appointments-in-the-side-column).
+		$collection = (new AppointmentsProviderMethod())->normalise(collection: $collection);
 		$collection = $this->normaliseDefaults(collection: $collection);
 		$collection = $this->normaliseFileFlags(collection: $collection);
 		$collection = $this->normaliseKind(collection: $collection);

@@ -25,6 +25,8 @@ export const blocks = {
 	timeline: () => import('./TimelineBlock.vue'),
 	// capability-rows-said-and-planned T07
 	messages: () => import('./MessagesBlock.vue'),
+	// case-appointments-in-the-side-column
+	appointments: () => import('./AppointmentsBlock.vue'),
 	// site-school-blocks
 	dateRows: () => import('./DateRows.vue'),
 	bars: () => import('./GradeBars.vue'),

@@ -190,6 +190,13 @@ class PortalBlockNotes {
 			$out['tone'] = 'tint';
 		}
 
+		// `at: top`: in the side column, above the blocks placed there (board
+		// kvk/PtStatus "Termijn" over "Afspraak"). Without it a note stands
+		// under them, where every note stood before.
+		if (($note['at'] ?? null) === 'top') {
+			$out['at'] = 'top';
+		}
+
 		// The placeholders whose values read in bold ("U handelt ook namens
 		// **J. van Dam**").
 		$emphasis = array_values(
