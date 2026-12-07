@@ -60,6 +60,8 @@ class PortalBlockLayout {
 		'collection' => ['list'],
 		// The facts as label-over-value pairs in two columns (detail-facts-as-pairs, board kvk/PtStatus).
 		'detail'     => ['pairs'],
+		// The tasks as a checklist with ticked rows (tasks-checklist-display, board kvk/PtStatus).
+		'tasks'      => ['checklist'],
 	];
 
 	/**
@@ -221,8 +223,16 @@ class PortalBlockLayout {
 			return ['open' => $entry['open']];
 		}
 
-		if ($type === 'tasks' && ($entry['drafts'] ?? null) === true) {
-			return ['drafts' => true];
+		if ($type === 'tasks') {
+			// The unfinished forms too (`drafts`, kept only as true), and the
+			// rows a checklist ticks (`doneWhen`, tasks-checklist-display).
+			$drafts = (($entry['drafts'] ?? null) === true) ? ['drafts' => true] : [];
+			$done   = $this->opensRow(when: ($entry['doneWhen'] ?? null));
+			if ($done !== []) {
+				$drafts['doneWhen'] = $done['opensRow'];
+			}
+
+			return $drafts;
 		}
 
 		// A documents block without its add button (board kvk/PtStatus).

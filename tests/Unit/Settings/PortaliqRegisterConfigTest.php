@@ -554,7 +554,10 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$blockItem = $portal['blockLayout']['items']['properties'];
 		$this->assertSame(expected: 'boolean', actual: $blockItem['reached']['type']);
 		$this->assertSame(expected: 80, actual: $blockItem['count']['maxLength']);
-		$this->assertSame(expected: '0.84.0', actual: self::$register['components']['schemas']['portal']['version']);
+		// 0.195.0 (portal 0.85.0): a tasks block's `checklist` display and its `doneWhen` (tasks-checklist-display, board kvk/PtStatus). Additive; without them a tasks block draws its action rows, as before.
+		$this->assertContains(needle: 'checklist', haystack: $blockItem['display']['enum']);
+		$this->assertSame(expected: 20, actual: $blockItem['doneWhen']['properties']['in']['maxItems']);
+		$this->assertSame(expected: '0.85.0', actual: self::$register['components']['schemas']['portal']['version']);
 		// 0.117.0 (portalPage 0.11.0): a collection's `messages` provider and the `messages` block with its `askAction` and `askLabel` (capability-rows-said-and-planned T07). Additive; moved past 0.116.0 (portal-identity-from-the-admin) at merge time.
 		$this->assertContains(needle: 'messages', haystack: self::$register['components']['schemas']['portalPage']['properties']['pages']['items']['properties']['blocks']['items']['properties']['type']['enum']);
 		// development's 0.115.0 (portal 0.32.0): `traffic.excludedPaths`, the pages the collector writes no visitor row for (intake-report-pages T07). Additive; moved past development's 0.114.0 and portal 0.31.0 at merge time.

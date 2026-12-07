@@ -26,6 +26,9 @@ const DISPLAYS = {
 	// The facts as label-over-value pairs in two columns, without row rules
 	// (detail-facts-as-pairs, board kvk/PtStatus 'Wat KVK heeft vastgelegd').
 	detail: ['pairs'],
+	// The tasks as a checklist with ticked rows (tasks-checklist-display,
+	// board kvk/PtStatus 'Dit kun je nu doen').
+	tasks: ['checklist'],
 }
 
 /**
@@ -153,6 +156,11 @@ function laidOut(block, entry, locale) {
 	if (block.type === 'tasks' && entry.drafts === true) {
 		changed.drafts = true
 	}
+	// The rows a checklist draws ticked: those whose `doneWhen.field` holds
+	// one of `doneWhen.in` (tasks-checklist-display).
+	if (block.type === 'tasks' && validRowWhen(entry.doneWhen)) {
+		changed.doneWhen = { field: entry.doneWhen.field, in: [...entry.doneWhen.in] }
+	}
 	// A steps block that draws only the steps reached so far (done or
 	// current), and a count line beside its heading with `{done}` and
 	// `{total}` (board kvk/PtStatus '5 van 5 stappen klaar').
@@ -263,6 +271,23 @@ function validRowWhen(when) {
 		&& Array.isArray(when.in)
 		&& when.in.length > 0
 	)
+}
+
+/**
+ * Whether a checklist row is done: its `doneWhen.field` holds one of
+ * `doneWhen.in` (tasks-checklist-display). A block without `doneWhen` has
+ * every row open.
+ *
+ * @param {object|null} row The row.
+ * @param {object|null} doneWhen The laid-out block's `doneWhen`.
+ * @return {boolean} Whether the row is ticked.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-tasks-block-as-a-checklist
+ */
+export function rowIsDone(row, doneWhen) {
+	if (!row || !validRowWhen(doneWhen)) {
+		return false
+	}
+	return doneWhen.in.map(String).includes(String(row[doneWhen.field] ?? ''))
 }
 
 /**

@@ -131,6 +131,50 @@
 				</a>
 			</li>
 		</ul>
+		<!-- A checklist (tasks-checklist-display, display: checklist, board
+		     kvk/PtStatus 'Dit kun je nu doen'): a square box per row, ticked
+		     and struck through when the row is done (`doneWhen`), its line
+		     under the title and its link at the end of the line. -->
+		<ul
+			v-else-if="block.display === 'checklist'"
+			class="pq-tasks-block__checklist"
+			data-testid="mijn-task-checklist">
+			<li
+				v-for="entry in entries"
+				:key="entry.id || entry.title"
+				class="pq-tasks-block__check"
+				:class="{ 'pq-tasks-block__check--done': entry.done }"
+				data-testid="mijn-task-check">
+				<span
+					class="pq-tasks-block__box"
+					:class="{ 'pq-tasks-block__box--done': entry.done }"
+					aria-hidden="true">
+					<svg
+						v-if="entry.done"
+						class="pq-tasks-block__tick"
+						viewBox="0 0 24 24"
+						focusable="false">
+						<path
+							d="M5 12l5 5 9-10"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2.4" />
+					</svg>
+				</span>
+				<div class="pq-tasks-block__check-text">
+					<p class="pq-tasks-block__check-title">
+						<span v-if="entry.done" class="sr-only">{{ tr('Done') }}: </span>{{ entry.title }}
+					</p>
+					<p v-if="lineOf(entry) || entry.route" class="pq-tasks-block__check-line">
+						<template v-if="lineOf(entry)">{{ lineOf(entry) }} </template><a
+							v-if="entry.route"
+							class="utrecht-link"
+							:href="hrefOf(entry.route)"
+							@click.prevent="open(entry)">{{ buttonOf(entry) }}</a>
+					</p>
+				</div>
+			</li>
+		</ul>
 		<ul v-else class="pq-tasks-block__list">
 			<ActionRow
 				v-for="entry in entries"
@@ -149,6 +193,7 @@ import ActionRow from './ActionRow.vue'
 import EmptyState from './EmptyState.vue'
 import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
+import { rowIsDone } from '../../lib/blockLayout.js'
 import { belongingRecordRoute } from '../../pages/inbox/contributedTasks.js'
 import {
 	keepRecordToOpen,
@@ -318,6 +363,7 @@ export default {
 						this.tr,
 						this.locale,
 					),
+					done: this.block.display === 'checklist' && rowIsDone(entry.row, this.block.doneWhen),
 					dated: this.block.display === 'rows'
 						? datedTaskParts(entry, this.block, this.today || new Date(), this.tr, this.locale)
 						: null,
@@ -657,6 +703,87 @@ export default {
 	.pq-tasks-block__row {
 		flex-wrap: wrap;
 	}
+}
+
+/* A checklist (tasks-checklist-display): rows split by a hairline, a square
+   box before each; every measure is a token, its fallback the board's. */
+.pq-tasks-block__checklist {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pq-tasks-block__check {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--nldesign-website-account-checklist-gap, 1rem);
+	padding-block: var(--nldesign-website-account-checklist-row-padding-block, 1rem);
+}
+
+.pq-tasks-block__check:first-child {
+	padding-block-start: 0;
+}
+
+.pq-tasks-block__check:last-child {
+	padding-block-end: 0;
+}
+
+.pq-tasks-block__check + .pq-tasks-block__check {
+	border-block-start: 1px solid
+		var(
+			--nldesign-website-account-task-divider-color,
+			var(--nldesign-website-account-panel-border-color, var(--utrecht-color-grey-90, #e6e6e6))
+		);
+}
+
+.pq-tasks-block__box {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: var(--nldesign-website-account-checklist-box-size, 1.375rem);
+	block-size: var(--nldesign-website-account-checklist-box-size, 1.375rem);
+	box-sizing: border-box;
+	border: var(--nldesign-website-account-checklist-box-border-width, 2px) solid
+		var(--nldesign-website-account-checklist-box-border-color, currentcolor);
+	border-radius: var(--nldesign-website-account-checklist-box-radius, 0);
+}
+
+.pq-tasks-block__box--done {
+	border-color: var(
+		--nldesign-website-account-checklist-done-background,
+		var(--nldesign-color-success, currentcolor)
+	);
+	color: var(--nldesign-website-account-checklist-done-color, Canvas);
+	background: var(
+		--nldesign-website-account-checklist-done-background,
+		var(--nldesign-color-success, currentcolor)
+	);
+}
+
+.pq-tasks-block__tick {
+	inline-size: 80%;
+	block-size: 80%;
+}
+
+.pq-tasks-block__check-text {
+	flex: 1;
+	min-inline-size: 0;
+}
+
+.pq-tasks-block__check-title {
+	margin: 0;
+	font-size: var(--nldesign-website-account-checklist-title-font-size, inherit);
+	font-weight: var(--nldesign-website-account-checklist-title-font-weight, 700);
+}
+
+.pq-tasks-block__check--done .pq-tasks-block__check-title {
+	text-decoration: line-through;
+}
+
+.pq-tasks-block__check-line {
+	margin: var(--nldesign-website-account-task-text-gap, 0.375rem) 0 0;
+	font-size: var(--nldesign-website-account-checklist-line-font-size, inherit);
 }
 
 /* Nothing to do, as a notice in the ok tone: a tick and one sentence. */

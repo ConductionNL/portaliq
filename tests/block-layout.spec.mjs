@@ -16,6 +16,7 @@ import {
 	openingRow,
 	pageParts,
 	placeOf,
+	rowIsDone,
 	stepsCount,
 	stepsShown,
 	withBlockLayout,
@@ -461,4 +462,34 @@ test('the reached steps are those done or current; the count fills {done} and {t
 	assert.equal(stepsCount('', shown), '')
 	assert.equal(stepsCount('{done} van {total}', []), '')
 	assert.deepEqual(stepsShown(null, true), [])
+})
+
+test('a tasks block may draw as a checklist whose done rows are ticked (board kvk/PtStatus)', () => {
+	const page = withBlockLayout(
+		{
+			id: 'zaak',
+			blocks: [
+				{ type: 'tasks', collection: 'vragenAanU' },
+				{ type: 'cases', collection: 'mijnZaken' },
+			],
+		},
+		[
+			{ type: 'tasks', collection: 'vragenAanU', display: 'checklist', doneWhen: { field: 'state', in: ['answered'] } },
+			{ type: 'cases', collection: 'mijnZaken', display: 'checklist', doneWhen: { field: 'state', in: ['x'] } },
+		],
+		'dossiq',
+		'nl',
+	)
+	assert.equal(page.blocks[0].display, 'checklist')
+	assert.deepEqual(page.blocks[0].doneWhen, { field: 'state', in: ['answered'] })
+	assert.equal(page.blocks[1].display, undefined, 'checklist is a tasks display only')
+	assert.equal(page.blocks[1].doneWhen, undefined, 'doneWhen is a tasks block setting only')
+	const loose = withBlockLayout(
+		{ id: 'zaak', blocks: [{ type: 'tasks', collection: 'vragenAanU' }] },
+		[{ type: 'tasks', collection: 'vragenAanU', doneWhen: { field: 'state', in: [] } }],
+	)
+	assert.equal(loose.blocks[0].doneWhen, undefined, 'an empty value list is dropped')
+	assert.equal(rowIsDone({ state: 'answered' }, { field: 'state', in: ['answered'] }), true)
+	assert.equal(rowIsDone({ state: 'open' }, { field: 'state', in: ['answered'] }), false)
+	assert.equal(rowIsDone({ state: 'answered' }, undefined), false)
 })
