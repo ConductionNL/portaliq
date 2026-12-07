@@ -161,7 +161,7 @@
 					:description="
 						t(
 							'portaliq',
-							'The public portal signs supplier/client sessions with a secret dedicated to this app — never the Nextcloud instance secret.',
+							'The public portal signs supplier/client sessions with a secret dedicated to this app, never the Nextcloud instance secret.',
 						)
 					">
 					<NcNoteCard v-if="jwtSigningSecretConfigured" type="success">

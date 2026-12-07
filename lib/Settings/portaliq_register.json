@@ -882,7 +882,7 @@
                     "audience": {
                         "title": "Audience",
                         "type": "string",
-                        "description": "Which external audience this account belongs to. Open string set (contract v2 A2) — e.g. supplier, client, citizen, organisation, student, parent, external-employee, data-subject, signer, participant, vendor-org. Not enum-constrained so new audiences need no schema change.",
+                        "description": "Which external audience this account belongs to. Open string set (contract v2 A2): e.g. supplier, client, citizen, organisation, student, parent, external-employee, data-subject, signer, participant, vendor-org. Not enum-constrained so new audiences need no schema change.",
                         "example": "supplier"
                     },
                     "identityType": {
@@ -1041,7 +1041,7 @@
                     "needsAlternativeContact": {
                         "title": "Needs alternative contact",
                         "type": "boolean",
-                        "description": "portal-notifications-dispatch (WMEBV notificatieplicht fallback, ~Awb 2:11): set true by NotificationDispatchJob after N consecutive failed out-of-band notification attempts for this account — signals an operator must reach the subject by another channel. Reset to false on the next successful dispatch.",
+                        "description": "portal-notifications-dispatch (WMEBV notificatieplicht fallback, ~Awb 2:11): set true by NotificationDispatchJob after N consecutive failed out-of-band notification attempts for this account, signals an operator must reach the subject by another channel. Reset to false on the next successful dispatch.",
                         "example": false
                     },
                     "lastLoginAt": {
@@ -1053,7 +1053,7 @@
                     "claims": {
                         "title": "Claims",
                         "type": "object",
-                        "description": "Server-managed per-app claim map linking this account to domain identities: {appId: {claimName: uuid}} (ADR-046 contract v2, A4). Written only by Portaliq server code / admin tooling — never accepted from a client. Collections select a claim via scopeClaim.",
+                        "description": "Server-managed per-app claim map linking this account to domain identities: {appId: {claimName: uuid}} (ADR-046 contract v2, A4). Written only by Portaliq server code / admin tooling, never accepted from a client. Collections select a claim via scopeClaim.",
                         "example": {
                             "pipelinq": {
                                 "linkedContactId": "00000000-0000-0000-0000-000000000000"
@@ -1256,7 +1256,7 @@
                     "audience": {
                         "title": "Audience",
                         "type": "string",
-                        "description": "The external audience of this session. Open string set (contract v2 A2) — not enum-constrained so new audiences need no schema change.",
+                        "description": "The external audience of this session. Open string set (contract v2 A2). Not enum-constrained so new audiences need no schema change.",
                         "example": "supplier"
                     },
                     "organisation": {
@@ -1293,7 +1293,7 @@
                         "title": "Origin authentication time",
                         "type": "string",
                         "format": "date-time",
-                        "description": "The ORIGINAL login this session descends from (portal-session-hardening-v2). Carried unchanged across every refresh rotation, so it records when the subject actually authenticated rather than when the current token was minted — `issuedAt` moves on each rotation, this does not. PortalSessionService has always written it; until schema 0.3.0 it was not declared here, so OpenRegister's MagicMapper discarded it on every single session mint and the stored row silently lost the origin timestamp.",
+                        "description": "The ORIGINAL login this session descends from (portal-session-hardening-v2). Carried unchanged across every refresh rotation, so it records when the subject actually authenticated rather than when the current token was minted: `issuedAt` moves on each rotation, this does not. PortalSessionService has always written it; until schema 0.3.0 it was not declared here, so OpenRegister's MagicMapper discarded it on every single session mint and the stored row silently lost the origin timestamp.",
                         "example": "2026-08-04T05:27:24+00:00"
                     },
                     "revoked": {
@@ -1433,20 +1433,20 @@
                     "nature": {
                         "title": "Aard",
                         "type": "string",
-                        "description": "WMEBV art 2:10 (2027 readiness): the nature of the message/decision. Optional — rendered only when the contributing app supplies it; absent means no such field renders.",
+                        "description": "WMEBV art 2:10 (2027 readiness): the nature of the message/decision. Optional. Rendered only when the contributing app supplies it; absent means no such field renders.",
                         "example": "Beschikking"
                     },
                     "rechtsgevolg": {
                         "title": "Rechtsgevolg",
                         "type": "string",
-                        "description": "WMEBV art 2:10 (2027 readiness): the legal effect of the message/decision. Optional — rendered only when supplied.",
+                        "description": "WMEBV art 2:10 (2027 readiness): the legal effect of the message/decision. Optional. Rendered only when supplied.",
                         "example": "De aanvraag is toegewezen."
                     },
                     "term": {
                         "title": "Termijn",
                         "type": "string",
                         "format": "date-time",
-                        "description": "WMEBV art 2:10 (2027 readiness): the deadline associated with the message/decision (e.g. an objection period). Optional — rendered only when supplied."
+                        "description": "WMEBV art 2:10 (2027 readiness): the deadline associated with the message/decision (e.g. an objection period). Optional. Rendered only when supplied."
                     },
                     "referenceId": {
                         "title": "Reference id",
@@ -1457,7 +1457,7 @@
                     "dataCopy": {
                         "title": "Data copy",
                         "type": "object",
-                        "description": "WMEBV ontvangstbevestiging (wmebv-submission-receipts): a copy of the WHITELISTED submitted field data — the subject's right to a copy of what they submitted. Present only on a receipt message; never contains a non-whitelisted or raw client field.",
+                        "description": "WMEBV ontvangstbevestiging (wmebv-submission-receipts): a copy of the WHITELISTED submitted field data: the subject's right to a copy of what they submitted. Present only on a receipt message; never contains a non-whitelisted or raw client field.",
                         "example": {
                             "title": "Voorbeeldaanvraag"
                         }
@@ -1660,7 +1660,7 @@
                     "payloadCopy": {
                         "title": "Payload copy",
                         "type": "object",
-                        "description": "A copy of the WHITELISTED submitted field data — the same map the domain create persisted, never the raw client body.",
+                        "description": "A copy of the WHITELISTED submitted field data: the same map the domain create persisted, never the raw client body.",
                         "example": {
                             "title": "Voorbeeldaanvraag"
                         }
@@ -1680,7 +1680,7 @@
                     "deliveryStatus": {
                         "title": "Delivery status",
                         "type": "string",
-                        "description": "The receipt's retriability signal: `delivered` once the receipt message was written, `failed` when the receipt/log side-effect threw (retriable — the domain create itself is never lost).",
+                        "description": "The receipt's retriability signal: `delivered` once the receipt message was written, `failed` when the receipt/log side-effect threw (retriable; the domain create itself is never lost).",
                         "enum": [
                             "pending",
                             "delivered",
@@ -1895,7 +1895,7 @@
                     "state": {
                         "title": "State",
                         "type": "string",
-                        "description": "The OIDC `state` parameter — the single-use lookup key for this row (CSRF guard).",
+                        "description": "The OIDC `state` parameter: the single-use lookup key for this row (CSRF guard).",
                         "example": "9f8e7d6c0000400080000000000000009f8e7d6c00004000800000000000"
                     },
                     "nonce": {
@@ -1955,7 +1955,7 @@
                         "title": "Expires at",
                         "type": "string",
                         "format": "date-time",
-                        "description": "When this row becomes unusable — a TTL bound on the whole start→callback round trip, independent of `used`."
+                        "description": "When this row becomes unusable: a TTL bound on the whole start→callback round trip, independent of `used`."
                     },
                     "silent": {
                         "title": "Silent sign-in",
@@ -2001,13 +2001,13 @@
                     "audience": {
                         "title": "Audience",
                         "type": "string",
-                        "description": "Which external audience this contribution serves. Open string set (contract v2 A2), same vocabulary as portalAccount.audience — e.g. supplier, client, citizen. Not enum-constrained.",
+                        "description": "Which external audience this contribution serves. Open string set (contract v2 A2), same vocabulary as portalAccount.audience: e.g. supplier, client, citizen. Not enum-constrained.",
                         "example": "citizen"
                     },
                     "minTrust": {
                         "title": "Minimum trust",
                         "type": "string",
-                        "description": "Contribution-level default minimum trust (low|substantial|high, contract v2 A3). Absent defaults to low. Individual collections/actions may override with their own minTrust. Mutually exclusive with an entry's own `anonymous: true` — the normaliser drops `anonymous` on an entry that also declares a non-low minTrust.",
+                        "description": "Contribution-level default minimum trust (low|substantial|high, contract v2 A3). Absent defaults to low. Individual collections/actions may override with their own minTrust. Mutually exclusive with an entry's own `anonymous: true`: the normaliser drops `anonymous` on an entry that also declares a non-low minTrust.",
                         "enum": [
                             "low",
                             "substantial",
@@ -2046,7 +2046,7 @@
                                 "register": {
                                     "title": "Register",
                                     "type": "string",
-                                    "description": "The OpenRegister register slug the collection reads from. A plain string, not an OR object relation — this selects a (register, schema) pair, it does not reference a specific object instance (ADR-062's $ref/format:uuid relation dialect applies to same-register object foreign keys, not cross-register schema selectors).",
+                                    "description": "The OpenRegister register slug the collection reads from. A plain string, not an OR object relation: this selects a (register, schema) pair, it does not reference a specific object instance (ADR-062's $ref/format:uuid relation dialect applies to same-register object foreign keys, not cross-register schema selectors).",
                                     "example": "openbuild"
                                 },
                                 "schema": {
@@ -2058,7 +2058,7 @@
                                 "scopeField": {
                                     "title": "Scope field",
                                     "type": "string",
-                                    "description": "The property rows are scoped by (contract v2). Omit or leave absent on an anonymous collection — there is no subject to scope by.",
+                                    "description": "The property rows are scoped by (contract v2). Omit or leave absent on an anonymous collection. There is no subject to scope by.",
                                     "example": "subjectRef"
                                 },
                                 "scopeClaim": {
@@ -2166,7 +2166,7 @@
                                 "filesDownload": {
                                     "title": "Files download",
                                     "type": "boolean",
-                                    "description": "Opt IN to the scoped file-download block (portal-document-download). Fail-closed on the same terms as filesUpload — a collection that has not declared it 404s with the identical body a missing file returns, so the flag is never an existence oracle. Default false.",
+                                    "description": "Opt IN to the scoped file-download block (portal-document-download). Fail-closed on the same terms as filesUpload. A collection that has not declared it 404s with the identical body a missing file returns, so the flag is never an existence oracle. Default false.",
                                     "example": false
                                 },
                                 "fieldConfigs": {
@@ -2339,7 +2339,7 @@
                                 "register": {
                                     "title": "Register",
                                     "type": "string",
-                                    "description": "Target register for create/update. Plain string schema-selector, not an OR relation — see the collections.register note.",
+                                    "description": "Target register for create/update. Plain string schema-selector, not an OR relation. See the collections.register note.",
                                     "example": "openbuild"
                                 },
                                 "schema": {
@@ -2404,7 +2404,7 @@
                                 "anonymous": {
                                     "title": "Anonymous",
                                     "type": "boolean",
-                                    "description": "When true and type=create, this action is reachable via POST /portal/api/collections/{register}/{schema} with NO bearer session — the write is unowned (no subjectRef/organisation stamped). Mutually exclusive with a non-low minTrust on the SAME entry (fail-closed: the normaliser drops anonymous when both are set, falling back to requiring authentication). Default false.",
+                                    "description": "When true and type=create, this action is reachable via POST /portal/api/collections/{register}/{schema} with NO bearer session. The write is unowned (no subjectRef/organisation stamped). Mutually exclusive with a non-low minTrust on the SAME entry (fail-closed: the normaliser drops anonymous when both are set, falling back to requiring authentication). Default false.",
                                     "example": true
                                 },
                                 "submitLabel": {
@@ -3235,7 +3235,7 @@
                                         "widgetKey": {
                                             "title": "Widget key",
                                             "type": "string",
-                                            "description": "Registry key identifying the widget component. Resolved against nc-vue's communal dashboardWidgetRegistry — the SAME catalog LaunchPad and OpenBuild consume. Only entries flagged public render at a public origin; anything else renders an inert placeholder.",
+                                            "description": "Registry key identifying the widget component. Resolved against nc-vue's communal dashboardWidgetRegistry: the SAME catalog LaunchPad and OpenBuild consume. Only entries flagged public render at a public origin; anything else renders an inert placeholder.",
                                             "example": "markdown"
                                         },
                                         "gridX": {
@@ -3290,7 +3290,7 @@
                                         "widgetKey": {
                                             "title": "Widget key",
                                             "type": "string",
-                                            "description": "Registry key identifying the widget component. Resolved against nc-vue's communal dashboardWidgetRegistry — the SAME catalog LaunchPad and OpenBuild consume. Only entries flagged public render at a public origin; anything else renders an inert placeholder.",
+                                            "description": "Registry key identifying the widget component. Resolved against nc-vue's communal dashboardWidgetRegistry: the SAME catalog LaunchPad and OpenBuild consume. Only entries flagged public render at a public origin; anything else renders an inert placeholder.",
                                             "example": "markdown"
                                         },
                                         "gridX": {
@@ -3345,7 +3345,7 @@
                                         "widgetKey": {
                                             "title": "Widget key",
                                             "type": "string",
-                                            "description": "Registry key identifying the widget component. Resolved against nc-vue's communal dashboardWidgetRegistry — the SAME catalog LaunchPad and OpenBuild consume. Only entries flagged public render at a public origin; anything else renders an inert placeholder.",
+                                            "description": "Registry key identifying the widget component. Resolved against nc-vue's communal dashboardWidgetRegistry: the SAME catalog LaunchPad and OpenBuild consume. Only entries flagged public render at a public origin; anything else renders an inert placeholder.",
                                             "example": "markdown"
                                         },
                                         "gridX": {
@@ -3400,7 +3400,7 @@
                                         "widgetKey": {
                                             "title": "Widget key",
                                             "type": "string",
-                                            "description": "Registry key identifying the widget component. Resolved against nc-vue's communal dashboardWidgetRegistry — the SAME catalog LaunchPad and OpenBuild consume. Only entries flagged public render at a public origin; anything else renders an inert placeholder.",
+                                            "description": "Registry key identifying the widget component. Resolved against nc-vue's communal dashboardWidgetRegistry: the SAME catalog LaunchPad and OpenBuild consume. Only entries flagged public render at a public origin; anything else renders an inert placeholder.",
                                             "example": "markdown"
                                         },
                                         "gridX": {
@@ -3455,7 +3455,7 @@
                                         "widgetKey": {
                                             "title": "Widget key",
                                             "type": "string",
-                                            "description": "Registry key identifying the widget component. Resolved against nc-vue's communal dashboardWidgetRegistry — the SAME catalog LaunchPad and OpenBuild consume. Only entries flagged public render at a public origin; anything else renders an inert placeholder.",
+                                            "description": "Registry key identifying the widget component. Resolved against nc-vue's communal dashboardWidgetRegistry: the SAME catalog LaunchPad and OpenBuild consume. Only entries flagged public render at a public origin; anything else renders an inert placeholder.",
                                             "example": "markdown"
                                         },
                                         "gridX": {
@@ -3526,7 +3526,7 @@
                     "domains": {
                         "title": "Domains",
                         "type": "array",
-                        "description": "Hostnames this portal answers on. A request is routed by its Host header; an unknown host resolves to NO portal and returns 404 — there is deliberately no default or first-match fallback, because that is exactly how a multi-tenant host serves one tenant's content under another tenant's domain.",
+                        "description": "Hostnames this portal answers on. A request is routed by its Host header; an unknown host resolves to NO portal and returns 404. There is deliberately no default or first-match fallback, because that is exactly how a multi-tenant host serves one tenant's content under another tenant's domain.",
                         "items": {
                             "type": "object",
                             "required": [
@@ -5236,7 +5236,7 @@
                     "authentication": {
                         "title": "Authentication",
                         "type": "object",
-                        "description": "How visitors to THIS portal authenticate (ADR-086 §8). Absent or unparseable configuration fails closed to public READ-ONLY — never to an authenticated-looking session, and never granting write.",
+                        "description": "How visitors to THIS portal authenticate (ADR-086 §8). Absent or unparseable configuration fails closed to public READ-ONLY, never to an authenticated-looking session, and never granting write.",
                         "properties": {
                             "modes": {
                                 "title": "Modes",
@@ -6993,7 +6993,7 @@
                                 "items": {
                                     "title": "Sub-items",
                                     "type": "array",
-                                    "description": "One level of sub-items. A sub-item MUST NOT declare its own `items` — three-level nesting is rejected.",
+                                    "description": "One level of sub-items. A sub-item MUST NOT declare its own `items`. Three-level nesting is rejected.",
                                     "items": {
                                         "type": "object",
                                         "not": {
@@ -7056,7 +7056,7 @@
                     "portal": {
                         "title": "Portal",
                         "type": "string",
-                        "description": "The portal this menu belongs to. REQUIRED — an unscoped content object cannot be served, because resolution starts from the site.",
+                        "description": "The portal this menu belongs to. REQUIRED. An unscoped content object cannot be served, because resolution starts from the site.",
                         "example": "open-tilburg"
                     }
                 }
@@ -7119,7 +7119,7 @@
                     "status": {
                         "title": "Status",
                         "type": "string",
-                        "description": "Lifecycle status. An unpublished page is not served, and its absence is indistinguishable from a route that does not exist — no existence oracle.",
+                        "description": "Lifecycle status. An unpublished page is not served, and its absence is indistinguishable from a route that does not exist, no existence oracle.",
                         "enum": [
                             "draft",
                             "published"
@@ -7257,7 +7257,7 @@
                             "markdown": {
                                 "title": "Markdown",
                                 "type": "string",
-                                "description": "Markdown SOURCE for a markdown body. Served as source, never converted to HTML by the API — a consumer that renders markdown itself needs no parsing step, and no fidelity is lost to a round-trip.",
+                                "description": "Markdown SOURCE for a markdown body. Served as source, never converted to HTML by the API. A consumer that renders markdown itself needs no parsing step, and no fidelity is lost to a round-trip.",
                                 "example": "## Over ons\n\nWij zijn ..."
                             },
                             "articleRef": {
@@ -7269,7 +7269,7 @@
                             "widgets": {
                                 "title": "Widgets",
                                 "type": "array",
-                                "description": "Widget placements for a grid body, in the canonical manifest-v2 widgetEntry shape. gridX + gridWidth must not exceed 12 — a constraint JSON Schema cannot express over siblings, enforced at render time with the existing canonical message.",
+                                "description": "Widget placements for a grid body, in the canonical manifest-v2 widgetEntry shape. gridX + gridWidth must not exceed 12: a constraint JSON Schema cannot express over siblings, enforced at render time with the existing canonical message.",
                                 "items": {
                                     "type": "object",
                                     "required": [
@@ -7289,7 +7289,7 @@
                                         "widgetKey": {
                                             "title": "Widget key",
                                             "type": "string",
-                                            "description": "Registry key identifying the widget component. Resolved against nc-vue's communal dashboardWidgetRegistry — the SAME catalog LaunchPad and OpenBuild consume. Only entries flagged public render at a public origin; anything else renders an inert placeholder.",
+                                            "description": "Registry key identifying the widget component. Resolved against nc-vue's communal dashboardWidgetRegistry: the SAME catalog LaunchPad and OpenBuild consume. Only entries flagged public render at a public origin; anything else renders an inert placeholder.",
                                             "example": "markdown"
                                         },
                                         "slot": {
@@ -7354,7 +7354,7 @@
                     "draftBody": {
                         "title": "Draft body",
                         "type": "object",
-                        "description": "UNPUBLISHED work in progress on this page's content, in exactly the shape of `body`. The content API projects `body` and never this field, so a draft is invisible to every consumer until it is published — publishing promotes this into `body` and clears it, discarding clears it and leaves `body` untouched.",
+                        "description": "UNPUBLISHED work in progress on this page's content, in exactly the shape of `body`. The content API projects `body` and never this field, so a draft is invisible to every consumer until it is published. Publishing promotes this into `body` and clears it, discarding clears it and leaves `body` untouched.",
                         "required": [
                             "type"
                         ],
@@ -7436,13 +7436,13 @@
                             "markdown": {
                                 "title": "Markdown",
                                 "type": "string",
-                                "description": "Markdown SOURCE for a markdown body. Served as source, never converted to HTML by the API — a consumer that renders markdown itself needs no parsing step, and no fidelity is lost to a round-trip.",
+                                "description": "Markdown SOURCE for a markdown body. Served as source, never converted to HTML by the API. A consumer that renders markdown itself needs no parsing step, and no fidelity is lost to a round-trip.",
                                 "example": "## Over ons\n\nWij zijn ..."
                             },
                             "widgets": {
                                 "title": "Widgets",
                                 "type": "array",
-                                "description": "Widget placements for a grid body, in the canonical manifest-v2 widgetEntry shape. gridX + gridWidth must not exceed 12 — a constraint JSON Schema cannot express over siblings, enforced at render time with the existing canonical message.",
+                                "description": "Widget placements for a grid body, in the canonical manifest-v2 widgetEntry shape. gridX + gridWidth must not exceed 12: a constraint JSON Schema cannot express over siblings, enforced at render time with the existing canonical message.",
                                 "items": {
                                     "type": "object",
                                     "required": [
@@ -7462,7 +7462,7 @@
                                         "widgetKey": {
                                             "title": "Widget key",
                                             "type": "string",
-                                            "description": "Registry key identifying the widget component. Resolved against nc-vue's communal dashboardWidgetRegistry — the SAME catalog LaunchPad and OpenBuild consume. Only entries flagged public render at a public origin; anything else renders an inert placeholder.",
+                                            "description": "Registry key identifying the widget component. Resolved against nc-vue's communal dashboardWidgetRegistry: the SAME catalog LaunchPad and OpenBuild consume. Only entries flagged public render at a public origin; anything else renders an inert placeholder.",
                                             "example": "markdown"
                                         },
                                         "slot": {
@@ -7527,7 +7527,7 @@
                     "portal": {
                         "title": "Portal",
                         "type": "string",
-                        "description": "The portal this page belongs to. REQUIRED — content is always resolved within a site.",
+                        "description": "The portal this page belongs to. REQUIRED. Content is always resolved within a site.",
                         "example": "open-tilburg"
                     },
                     "parent": {
@@ -7600,7 +7600,7 @@
                     "source": {
                         "title": "Source",
                         "type": "string",
-                        "description": "Where the definition comes from — a statute, a standard, or a published vocabulary.",
+                        "description": "Where the definition comes from: a statute, a standard, or a published vocabulary.",
                         "example": "Wet open overheid, artikel 4.1"
                     },
                     "relations": {
@@ -7616,7 +7616,7 @@
                     "portal": {
                         "title": "Portal",
                         "type": "string",
-                        "description": "The portal this term belongs to. REQUIRED — a relation to a term on another portal is rejected.",
+                        "description": "The portal this term belongs to. REQUIRED. A relation to a term on another portal is rejected.",
                         "example": "open-tilburg"
                     }
                 }
@@ -9143,7 +9143,7 @@
                     "sourceApp": {
                         "title": "Source app",
                         "type": "string",
-                        "description": "The contributing app that requested this form via LandingPageRequestedEvent — used to resolve the consumer event class a submission is relayed to.",
+                        "description": "The contributing app that requested this form via LandingPageRequestedEvent, used to resolve the consumer event class a submission is relayed to.",
                         "example": "pipelinq"
                     },
                     "externalReference": {
@@ -9155,7 +9155,7 @@
                     "campaign": {
                         "title": "Campaign",
                         "type": "object",
-                        "description": "The UTM campaign/source/medium the requesting app declared at creation time — distinct from the per-submission utmFirstTouch/utmLastTouch, which are what the VISITOR actually arrived through.",
+                        "description": "The UTM campaign/source/medium the requesting app declared at creation time: distinct from the per-submission utmFirstTouch/utmLastTouch, which are what the VISITOR actually arrived through.",
                         "properties": {
                             "campaign": {
                                 "title": "Campaign",
@@ -11823,7 +11823,7 @@
                     "audience": {
                         "title": "Audience",
                         "type": "string",
-                        "description": "Which portal audience this poll is addressed to. Open string set, matching portalAccount.audience (contract v2 A2) — e.g. parent.",
+                        "description": "Which portal audience this poll is addressed to. Open string set, matching portalAccount.audience (contract v2 A2): e.g. parent.",
                         "example": "parent"
                     },
                     "organisation": {
@@ -12251,7 +12251,7 @@
                     "target": {
                         "title": "Target",
                         "type": "object",
-                        "description": "Audience this item is targeted at. At least one of schoolRef/groupRefs/childRefs MUST be present; NewsAudienceMatcher treats them as an OR — any match includes the item.",
+                        "description": "Audience this item is targeted at. At least one of schoolRef/groupRefs/childRefs MUST be present; NewsAudienceMatcher treats them as an OR. Any match includes the item.",
                         "properties": {
                             "schoolRef": {
                                 "title": "School",
@@ -12337,7 +12337,7 @@
                         "items": {
                             "type": "string"
                         },
-                        "description": "References/URLs to attached photos. Withheld from every read when any targeted child's photo consent is not granted (NewsPhotoConsentGate) — the item's title/body still deliver.",
+                        "description": "References/URLs to attached photos. Withheld from every read when any targeted child's photo consent is not granted (NewsPhotoConsentGate). The item's title/body still deliver.",
                         "example": []
                     },
                     "readReceipts": {
@@ -12444,7 +12444,7 @@
                         "title": "Sent at",
                         "type": "string",
                         "format": "date-time",
-                        "description": "Null until sent. Stamped server-side by NewsletterController::send — never client-writable. A send is refused (this stays null) when the resolved audience is zero (NewsletterPreflightService)."
+                        "description": "Null until sent. Stamped server-side by NewsletterController::send, never client-writable. A send is refused (this stays null) when the resolved audience is zero (NewsletterPreflightService)."
                     },
                     "archived": {
                         "title": "Archived",
