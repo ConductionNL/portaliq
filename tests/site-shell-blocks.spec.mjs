@@ -320,7 +320,7 @@ test('every footer band names its role, and socials carry a screen-reader label'
 
 /**
  * The declarations of every rule whose selector contains `needle`, keyed by
- * the rule's media context and the selector's tail after the band.
+ * the rule's at-rule context (`@media`, `@container`, `@supports`) and the selector's tail after the band.
  *
  * @param {string} css    A stylesheet.
  * @param {string} needle The band selector, e.g. `section:first-of-type`.
@@ -328,7 +328,10 @@ test('every footer band names its role, and socials carry a screen-reader label'
  */
 function bandRules(css, needle) {
 	const rules = new Map()
-	const pattern = /(@media[^{]*)\{|([^{}@]+)\{([^{}]*)\}|\}/g
+	// `@container` and `@supports` open a context like `@media` does: a rule
+	// inside an opt-in style query (footer-one-ground) is its own context, not
+	// a restatement of the top-level band rule.
+	const pattern = /(@(?:media|container|supports)[^{]*)\{|([^{}@]+)\{([^{}]*)\}|\}/g
 	let media = ''
 	let depth = 0
 	const source = css.replace(/\/\*[\s\S]*?\*\//g, '')

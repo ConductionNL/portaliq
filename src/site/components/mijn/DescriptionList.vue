@@ -82,7 +82,10 @@ export default {
 	grid-template-columns: minmax(0, 1fr);
 	gap: var(--nldesign-website-record-pairs-item-gap, 3px);
 	padding-block: 0 var(--nldesign-website-record-pairs-rule-padding, 10px);
-	border-block-end: 1px solid var(--nldesign-website-record-pairs-rule-color, rgb(239 239 239));
+	border-block-end: 1px solid var(
+		--nldesign-website-record-pairs-rule-color,
+		var(--nldesign-website-account-ground-color, color-mix(in srgb, currentcolor 6%, transparent))
+	);
 }
 
 .pq-description-list--pairs .pq-description-list__key {
