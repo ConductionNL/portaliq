@@ -19,6 +19,7 @@ import { passesContextPredicates } from '../node_modules/@conduction/nextcloud-v
 import {
 	ADMINISTRABLE_PORTALS_URL,
 	entryAllowed,
+	NEW_PORTAL_ACTION,
 	normaliseAccess,
 	routeAllowed,
 	scopedPortalList,
@@ -44,7 +45,7 @@ function visibleMenu(raw) {
 			(item) =>
 				item.type !== 'caption'
 				&& (!item.visibleIf
-				|| passesContextPredicates(item.visibleIf, manifest.runtime)),
+					|| passesContextPredicates(item.visibleIf, manifest.runtime)),
 		)
 		.map((item) => item.id)
 }
@@ -54,11 +55,21 @@ const NONE = { admin: false, pages: false, accounts: false, accessRequests: fals
 // Every staff member reads the residents' messages about their records
 // (staff-screen-for-record-messages): Conversations has no access predicate.
 test('a teacher sees the dashboard, News, Conversations and the documentation, and no administration', () => {
-	assert.deepEqual(visibleMenu(NONE), ['Dashboard', 'NewsMenu', 'ConversationsMenu', 'Documentation'])
+	assert.deepEqual(visibleMenu(NONE), [
+		'Dashboard',
+		'NewsMenu',
+		'ConversationsMenu',
+		'Documentation',
+	])
 })
 
 test('a missing answer gives no administration either', () => {
-	assert.deepEqual(visibleMenu(null), ['Dashboard', 'NewsMenu', 'ConversationsMenu', 'Documentation'])
+	assert.deepEqual(visibleMenu(null), [
+		'Dashboard',
+		'NewsMenu',
+		'ConversationsMenu',
+		'Documentation',
+	])
 	assert.deepEqual(normaliseAccess({ admin: 'yes', pages: 1 }), NONE)
 })
 
@@ -143,10 +154,36 @@ test('a non-administrator reads the Portals list from the administrable-portals 
 	assert.equal(declared.config.entitySource, undefined)
 })
 
+test('a non-administrator is not offered New portal, which only an administrator may use', () => {
+	const offered = (raw) => {
+		const page = withAccess(MANIFEST, normaliseAccess(raw)).pages.find(
+			(p) => p.id === 'Portals',
+		)
+		return [
+			...(page.config.headerButtons || []).map((button) => button.action),
+			...(page.config.headerActions || []).map((action) => action.id),
+		]
+	}
+	assert.ok(
+		offered({ admin: true, pages: true }).includes(NEW_PORTAL_ACTION),
+		'the administrator keeps it',
+	)
+	assert.equal(offered({ pages: true }).includes(NEW_PORTAL_ACTION), false)
+	// The other buttons stay.
+	assert.ok(offered({ pages: true }).includes('export'))
+	assert.ok(offered({ pages: true }).includes('import'))
+})
+
 test('an instance administrator keeps the Portals list as declared', () => {
-	const manifest = withAccess(MANIFEST, normaliseAccess({ admin: true, pages: true }))
+	const manifest = withAccess(
+		MANIFEST,
+		normaliseAccess({ admin: true, pages: true }),
+	)
 	const page = manifest.pages.find((p) => p.id === 'Portals')
-	assert.equal(page, MANIFEST.pages.find((p) => p.id === 'Portals'))
+	assert.equal(
+		page,
+		MANIFEST.pages.find((p) => p.id === 'Portals'),
+	)
 	assert.equal(page.config.entitySource, undefined)
 })
 

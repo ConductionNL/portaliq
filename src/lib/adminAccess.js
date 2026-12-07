@@ -57,11 +57,15 @@ export function withAccess(manifest, access) {
 export const PORTAL_LIST_PAGE = 'Portals'
 export const ADMINISTRABLE_PORTALS_URL = '/apps/portaliq/api/portal-admin/portals'
 
+/** The Portals list's `New portal` action: provisioning is for instance administrators. */
+export const NEW_PORTAL_ACTION = 'new-portal'
+
 /**
  * The pages with the Portals admin list narrowed for a user who is not an
  * instance administrator: that list reads its rows from portaliq's endpoint,
  * which keeps only the portals the user may administer
- * (`PortalAdminScope::mayAdminister`). An instance administrator keeps the
+ * (`PortalAdminScope::mayAdminister`), and offers no `New portal`, which only
+ * an instance administrator may use (PortalProvisionController). An instance administrator keeps the
  * list as declared, reading every portal from OpenRegister. Only this list
  * narrows; the portal schema's read rule and other staff screens stay as
  * they are (decision of 28 Nov 2026, option a).
@@ -75,6 +79,8 @@ export function scopedPortalList(pages, access) {
 	if (!Array.isArray(pages) || (access && access.admin === true)) {
 		return pages
 	}
+	const notNewPortal = (action) =>
+		action?.id !== NEW_PORTAL_ACTION && action?.action !== NEW_PORTAL_ACTION
 	return pages.map((page) => {
 		if (!page || page.id !== PORTAL_LIST_PAGE || page.type !== 'index') {
 			return page
@@ -84,6 +90,12 @@ export function scopedPortalList(pages, access) {
 			...page,
 			config: {
 				...config,
+				...(Array.isArray(config.headerButtons)
+					? { headerButtons: config.headerButtons.filter(notNewPortal) }
+					: {}),
+				...(Array.isArray(config.headerActions)
+					? { headerActions: config.headerActions.filter(notNewPortal) }
+					: {}),
 				entitySource: 'endpoint',
 				sourceConfig: {
 					url: ADMINISTRABLE_PORTALS_URL,
