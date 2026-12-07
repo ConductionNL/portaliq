@@ -1246,10 +1246,14 @@ export default {
  * below the editor instead. The grid's own rows take over as soon as there is
  * one widget.
  */
+/* The canvas is as tall as its grid plus two empty rows (GRID_ROW_HEIGHT),
+   so a block can be dropped below the last one: without them the grid ends
+   at the canvas edge and a drop under it lands outside the drop target. */
 .page-grid-editor__canvas {
 	flex: 1 1 auto;
 	min-width: 0;
 	min-height: 240px;
+	padding-block-end: 112px;
 	border-radius: var(--border-radius);
 }
 
