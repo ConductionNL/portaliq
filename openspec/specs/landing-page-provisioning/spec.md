@@ -80,45 +80,33 @@ NOT create a `form` or a `page` object for a request that fails validation.
 
 ### Requirement: A landing page's form is submittable with no portal session
 
-An active `form` object MUST be reachable through Portaliq's existing anonymous contribution-create path (`ContributionController::createAnonymous()`, `POST /portal/api/collections/{register}/{schema}`) with NO new HTTP route. Portaliq's built-in `PortalContributionProvider` MUST synthesise one `anonymous: true`, `type: create` action per active `form` object into the existing anonymous aggregate, whitelisting the form's own declared field ids plus the fixed tracking fields `utmFirstTouch`, `utmLastTouch`, `referrer`, and stamping `formId`/`pageId`/`pageRoute`/`portal`/`sourceApp`/`externalReference` as server-side `defaults` a client can never override. A form whose destination names an `endpoint` is forwarded to that endpoint (REQ-LFE-001) instead of being written as an object.
+An active landing-page form SHALL declare the contributing app's destination (for pipelinq: `lead`). An anonymous visitor's submit SHALL create that object through OpenRegister's submit service in the same request, with `formId`, `pageId`, `pageRoute`, `portal`, `sourceApp` and the tracking fields stamped as server-side values a client cannot override.
 
 #### Scenario: A visitor submits the landing page's form anonymously
-- **GIVEN** an active `form` object created by a prior `LandingPageRequestedEvent`
-- **WHEN** an anonymous visitor `POST`s their field values (plus observed UTM/referrer) to the anonymous create endpoint for `portaliq`/`landingPageSubmission`
-- **THEN** the form's destination object is created carrying the whitelisted values and the stamped `defaults`, or, for an endpoint destination, the endpoint receives them
-- e2e: `site-form-submission.spec.ts`
+- GIVEN an active landing-page form into pipelinq `lead`
+- WHEN an anonymous visitor posts their values with observed UTM and referrer
+- THEN a pipelinq lead exists before the response returns, carrying the values and the stamped fields
+- AND no object is written in portaliq
+- @e2e site-form-submission.spec.ts
 
 #### Scenario: A field not declared on the form is dropped, never persisted
+- GIVEN a form declaring fields `name` and `email` only
+- WHEN a visitor's body also includes `isAdmin: true`
+- THEN the created lead holds no `isAdmin`
+- @e2e exclude whitelist invariant, covered by PHPUnit
 
-- GIVEN an active `form` object declaring fields `name` and `email` only
-- WHEN a visitor's submission body also includes `isAdmin: true`
-- THEN the created `landingPageSubmission.values` contains only `name` and `email` — `isAdmin` never reaches the write
-- @e2e exclude whitelist invariant — covered by PHPUnit (`ContributionController`'s existing whitelist path, reused unchanged); the load-bearing half is a negative on the wire, not decidable by a browser assertion
+#### Scenario: A submit the destination refuses stores nothing
+- GIVEN an active landing-page form whose destination says `email` is an email address
+- WHEN a visitor posts `email: not-an-email-address`
+- THEN the answer is 422 and names the `email` field
+- AND no destination object and no object in portaliq is written
+- @e2e site-form-submission.spec.ts
 
-### Requirement: A submission is relayed to the contributing app as a fail-safe, not a fail-closed, cross-app event
-
-After a `landingPageSubmission` write succeeds, Portaliq MUST attempt to
-notify the contributing app named by the submission's `sourceApp` by
-resolving and dispatching `OCA\{StudlyApp}\Event\LandingPageFormSubmittedEvent`
-via `class_exists()`. When that class does not exist (the consumer app is not
-installed, or has not shipped its own event class yet), Portaliq MUST log and
-continue — it MUST NOT throw, MUST NOT fail the visitor's request, and MUST
-NOT retry synchronously. The visitor-facing write's success is never
-contingent on this notification.
-
-#### Scenario: The consumer app is installed and defines the event class
-
-- GIVEN a `landingPageSubmission` whose `sourceApp` is `pipelinq`, and `\OCA\Pipelinq\Event\LandingPageFormSubmittedEvent` exists
-- WHEN the submission write succeeds
-- THEN Portaliq dispatches that event carrying the submission's values, UTM first/last touch, referrer, `submittedAt`, and `nonce`
-- @e2e exclude cross-app dispatch contract — covered by `LandingPageSubmissionDispatchListenerTest` using a fixture consumer class; no distinct UI flow
-
-#### Scenario: The consumer app's event class does not exist yet
-
-- GIVEN a `landingPageSubmission` whose `sourceApp` names an app with no `LandingPageFormSubmittedEvent` class
-- WHEN the submission write succeeds
-- THEN the visitor's request still returns success, a warning is logged, and no exception propagates
-- @e2e exclude fail-safe invariant — covered by PHPUnit; deliberately not a UI-observable difference (the visitor sees the same success either way)
+#### Scenario: A form without a destination cannot be submitted
+- GIVEN an active landing-page form whose requesting app named no destination
+- WHEN the anonymous form actions are built
+- THEN that form offers no submit action and the gap is logged for an administrator
+- @e2e exclude configuration gap, covered by PHPUnit
 
 ### Requirement: UTM capture is first-party, portal-scoped, and honest about being advisory
 

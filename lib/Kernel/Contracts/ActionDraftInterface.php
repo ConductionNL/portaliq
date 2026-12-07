@@ -49,7 +49,7 @@ interface ActionDraftInterface {
 	 * @return array{action: array<string, mixed>, app: string}|null Null when the action is unknown,
 	 *         is not a create with a register and schema, or asks more trust than the subject has.
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
 	 */
 	public function actionFor(array $subject, string $appId, string $actionId): ?array;
 
@@ -61,7 +61,7 @@ interface ActionDraftInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
 	 */
 	public function answersOf(array $action, array $draft): array;
 
@@ -75,7 +75,7 @@ interface ActionDraftInterface {
 	 *
 	 * @return array<string, mixed>|null Null when the action's scope claim does not resolve.
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
 	 */
 	public function bodyOf(array $match, array $subject, array $answers): ?array;
 
@@ -86,7 +86,7 @@ interface ActionDraftInterface {
 	 *
 	 * @return array{register: string, schema: string}
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
 	 */
 	public function destinationOf(array $action): array;
 
@@ -99,7 +99,7 @@ interface ActionDraftInterface {
 	 *
 	 * @return array<string, mixed>|null `{id, status, data, updatedAt}`.
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
 	 */
 	public function find(array $action, string $subjectRef, ?DateTimeImmutable $now = null): ?array;
 
@@ -123,7 +123,7 @@ interface ActionDraftInterface {
 	 *
 	 * @return int Days.
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
 	 */
 	public function retentionDays(array $action): int;
 }//end interface

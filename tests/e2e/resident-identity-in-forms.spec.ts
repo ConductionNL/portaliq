@@ -411,7 +411,7 @@ test.describe('resident-identity-in-forms', () => {
 		expect(res.status()).toBe(404)
 	})
 
-	test('REQ-RIF-003 @e2e: a form that needs co-signing holds the request for its co-signer', async ({
+	test('REQ-RIF-003 @e2e: a form that needs co-signing is never held in the portal', async ({
 		request,
 	}) => {
 		const route = await seedFormOnRoute(
@@ -432,22 +432,10 @@ test.describe('resident-identity-in-forms', () => {
 		)
 		const sanne = await residentToken(request, 'Sanne de Vries')
 
-		// Without a co-signer address the request is not held: the field is named.
-		const noCosigner = await submit(
-			request,
-			{
-				route,
-				answers: {
-					onderwerp: 'Besluiten over de Dorpsstraat',
-					partner: 'geen-adres',
-				},
-			},
-			sanne,
-		)
-		expect(noCosigner.status()).toBe(400)
-		expect((await noCosigner.json()).errors).toHaveProperty('partner')
-
-		const held = await submit(
+		// The portal holds no request any more (cosign-waits-on-the-case T05):
+		// a destination that does not declare `intakeObligations` cannot keep
+		// the co-signer, so the submit is refused and nothing is created.
+		const refused = await submit(
 			request,
 			{
 				route,
@@ -459,52 +447,9 @@ test.describe('resident-identity-in-forms', () => {
 			},
 			sanne,
 		)
-		expect(held.ok()).toBeTruthy()
-		const ack = await held.json()
-		expect(ack.state).toBe('awaiting-cosign')
-		expect(ack.cosign.state).toBe('awaiting')
-		expect(ack.cosign.name).toBe('Henk')
-		expect(Date.parse(ack.cosign.deadline)).toBeGreaterThan(Date.now())
-
-		// The confirmation's status line reads the same waiting state.
-		const status = await request.get(
-			`${API_BASE}/intake/status?reference=${encodeURIComponent(ack.reference)}&portal=${encodeURIComponent(PORTAL)}`,
-			{ headers: { Authorization: `Bearer ${sanne}` } },
-		)
-		expect(status.ok()).toBeTruthy()
-		expect((await status.json()).state).toBe('awaiting-cosign')
-
-		// Mijn zaken lists Sanne's held request, and only to her.
-		const mine = await request.get(
-			`${API_BASE}/cosign/held?portal=${encodeURIComponent(PORTAL)}`,
-			{
-				headers: { Authorization: `Bearer ${sanne}` },
-			},
-		)
-		expect(mine.ok()).toBeTruthy()
-		const requests = (await mine.json()).requests as Array<
-			Record<string, unknown>
-		>
-		expect(requests.map((row) => row.reference)).toContain(ack.reference)
-
+		expect(refused.status()).toBe(503)
+		expect(await refused.json()).toEqual({ error: 'cosign_unavailable' })
 		const other = await residentToken(request, 'Ans Jansen')
-		const theirs = await request.get(
-			`${API_BASE}/cosign/held?portal=${encodeURIComponent(PORTAL)}`,
-			{
-				headers: { Authorization: `Bearer ${other}` },
-			},
-		)
-		expect(theirs.ok()).toBeTruthy()
-		expect(
-			((await theirs.json()).requests as Array<Record<string, unknown>>).map(
-				(row) => row.reference,
-			),
-		).not.toContain(ack.reference)
-
-		const anonymous = await request.get(
-			`${API_BASE}/cosign/held?portal=${encodeURIComponent(PORTAL)}`,
-		)
-		expect(anonymous.status()).toBe(401)
 
 		// A co-signer without a DigiD session is sent to sign in at substantial,
 		// and sees nothing of the request.

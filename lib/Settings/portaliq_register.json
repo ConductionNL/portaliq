@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.200.0"
+        "version": "0.201.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.200.0",
+                "version": "0.201.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -38,7 +38,6 @@
                     "portalTrafficEvent",
                     "portalTrafficRecording",
                     "form",
-                    "landingPageSubmission",
                     "portalCaseType",
                     "portalCase",
                     "portalReport",
@@ -54,7 +53,6 @@
                     "portalEmailLink",
                     "portalAccessRequest",
                     "portalFormBinding",
-                    "portalIntakeSubmission",
                     "changeProposal",
                     "portalPoll",
                     "portalPollResponse",
@@ -77,7 +75,6 @@
                     "portalAvailabilityOutage",
                     "media",
                     "portalNotice",
-                    "portalDraft",
                     "portalAction",
                     "portalMailTemplate",
                     "portalMailLog",
@@ -9303,184 +9300,6 @@
                     }
                 }
             },
-            "landingPageSubmission": {
-                "slug": "landingPageSubmission",
-                "icon": "FileCheckOutline",
-                "version": "0.1.0",
-                "title": "Landing Page Submission",
-                "authorization": {
-                    "read": [
-                        "portaliq-medewerkers"
-                    ],
-                    "create": [],
-                    "update": [],
-                    "delete": [],
-                    "export": [
-                        "portaliq-medewerkers"
-                    ]
-                },
-                "description": "One anonymous visitor submission of a landing-page form (landing-page-provisioning). Never publicly (anonymously) readable — matching portalSubmission's own convention, an authenticated (staff) user may read it via the generic objects API. Unlike portalSubmission, this schema carries no subjectRef/organisation, because a landing-page visitor is not an authenticated portal account; reusing portalSubmission would either weaken its required fields for every other WMEBV consumer or stamp a fake subject onto an anonymous row. submittedAt and nonce are server-stamped; utmFirstTouch/utmLastTouch/referrer are client-observed advisory attribution data, not authorization-relevant (ADR-005).",
-                "type": "object",
-                "required": [
-                    "formId",
-                    "pageId",
-                    "portal",
-                    "sourceApp",
-                    "submittedAt",
-                    "nonce"
-                ],
-                "properties": {
-                    "formId": {
-                        "title": "Form id",
-                        "type": "string",
-                        "description": "The form this submission was made through.",
-                        "example": "00000000-0000-0000-0000-000000000000"
-                    },
-                    "pageId": {
-                        "title": "Page id",
-                        "type": "string",
-                        "example": "00000000-0000-0000-0000-000000000000",
-                        "description": "The bound page’s id."
-                    },
-                    "pageRoute": {
-                        "title": "Page route",
-                        "type": "string",
-                        "example": "/campagne/webinar-ai-2026q4",
-                        "description": "The bound page’s route, copied from the form at submission time."
-                    },
-                    "portal": {
-                        "title": "Portal",
-                        "type": "string",
-                        "example": "open-tilburg",
-                        "description": "The portal the page belongs to."
-                    },
-                    "sourceApp": {
-                        "title": "Source app",
-                        "type": "string",
-                        "description": "Copied from the bound form; used to resolve the consumer event class the submission is relayed to.",
-                        "example": "pipelinq"
-                    },
-                    "externalReference": {
-                        "title": "External reference",
-                        "type": "string",
-                        "example": "pipelinq:campaign:00000000-0000-0000-0000-000000000000",
-                        "description": "Copied unchanged from the bound form."
-                    },
-                    "campaign": {
-                        "title": "Campaign",
-                        "type": "object",
-                        "description": "Copied from the bound form’s own campaign block.",
-                        "properties": {
-                            "campaign": {
-                                "title": "Campaign",
-                                "type": "string",
-                                "description": "Copied from the bound form’s own campaign block."
-                            },
-                            "source": {
-                                "title": "Source",
-                                "type": "string",
-                                "description": "Copied from the bound form’s own campaign block."
-                            },
-                            "medium": {
-                                "title": "Medium",
-                                "type": "string",
-                                "description": "Copied from the bound form’s own campaign block."
-                            }
-                        }
-                    },
-                    "values": {
-                        "title": "Values",
-                        "type": "object",
-                        "description": "The whitelisted visible-field values the visitor submitted — only ids declared on the bound form’s fields[] ever appear here.",
-                        "additionalProperties": true,
-                        "example": {
-                            "name": "J. de Vries",
-                            "email": "JANE.DOE@EXAMPLE.COM"
-                        }
-                    },
-                    "utmFirstTouch": {
-                        "title": "UTM first touch",
-                        "type": "object",
-                        "properties": {
-                            "campaign": {
-                                "title": "Campaign",
-                                "type": "string",
-                                "description": "The utm_campaign query parameter, if present."
-                            },
-                            "source": {
-                                "title": "Source",
-                                "type": "string",
-                                "description": "The utm_source query parameter, if present."
-                            },
-                            "medium": {
-                                "title": "Medium",
-                                "type": "string",
-                                "description": "The utm_medium query parameter, if present."
-                            },
-                            "term": {
-                                "title": "Term",
-                                "type": "string",
-                                "description": "The utm_term query parameter, if present."
-                            },
-                            "content": {
-                                "title": "Content",
-                                "type": "string",
-                                "description": "The utm_content query parameter, if present."
-                            }
-                        },
-                        "description": "Campaign parameters captured client-side at the visitor’s first landing on this page, within the same browser session."
-                    },
-                    "utmLastTouch": {
-                        "title": "UTM last touch",
-                        "type": "object",
-                        "properties": {
-                            "campaign": {
-                                "title": "Campaign",
-                                "type": "string",
-                                "description": "The utm_campaign query parameter, if present."
-                            },
-                            "source": {
-                                "title": "Source",
-                                "type": "string",
-                                "description": "The utm_source query parameter, if present."
-                            },
-                            "medium": {
-                                "title": "Medium",
-                                "type": "string",
-                                "description": "The utm_medium query parameter, if present."
-                            },
-                            "term": {
-                                "title": "Term",
-                                "type": "string",
-                                "description": "The utm_term query parameter, if present."
-                            },
-                            "content": {
-                                "title": "Content",
-                                "type": "string",
-                                "description": "The utm_content query parameter, if present."
-                            }
-                        },
-                        "description": "Campaign parameters captured client-side at the visitor’s most recent landing on this page, within the same browser session."
-                    },
-                    "referrer": {
-                        "title": "Referrer",
-                        "type": "string",
-                        "description": "document.referrer captured at first touch, client-observed.",
-                        "example": "https://www.linkedin.com/"
-                    },
-                    "submittedAt": {
-                        "title": "Submitted at",
-                        "type": "string",
-                        "format": "date-time",
-                        "description": "Server-stamped, never client-supplied (ADR-005)."
-                    },
-                    "nonce": {
-                        "title": "Nonce",
-                        "type": "string",
-                        "description": "Server-generated (ISecureRandom), replay-resistance only — never client-supplied."
-                    }
-                }
-            },
             "portalCaseType": {
                 "slug": "portalCaseType",
                 "authorization": {
@@ -11316,198 +11135,6 @@
                         ],
                         "description": "Only a published binding renders.",
                         "example": "published"
-                    }
-                }
-            },
-            "portalIntakeSubmission": {
-                "slug": "portalIntakeSubmission",
-                "authorization": {
-                    "read": [
-                        "portaliq-medewerkers"
-                    ],
-                    "export": [
-                        "portaliq-medewerkers"
-                    ]
-                },
-                "icon": "FormSelect",
-                "version": "0.6.0",
-                "title": "Portal Intake Submission",
-                "description": "A submitted intake form, acknowledged with a reference before the case exists (REQ-PIFO-005). The state on this row is the truth the reference page reads: `queued`, `registered` or `failed`. The page never says a case exists before one does.",
-                "type": "object",
-                "required": [
-                    "reference",
-                    "portal",
-                    "state"
-                ],
-                "properties": {
-                    "reference": {
-                        "title": "Reference",
-                        "type": "string",
-                        "description": "What the citizen was given to come back with.",
-                        "example": "AANVRAAG-7F3K9Q"
-                    },
-                    "portal": {
-                        "title": "Portal",
-                        "type": "string",
-                        "description": "The portal it was submitted on.",
-                        "example": "gemeente-x"
-                    },
-                    "route": {
-                        "title": "Route",
-                        "type": "string",
-                        "description": "The form page it came from.",
-                        "example": "aanvragen/verhuizing"
-                    },
-                    "subjectRef": {
-                        "title": "Subject reference",
-                        "type": "string",
-                        "description": "The portal identity that submitted, when there was one. Empty for an anonymous submission.",
-                        "example": ""
-                    },
-                    "origin": {
-                        "title": "Origin",
-                        "type": "string",
-                        "description": "The origin an embedded submission was framed on (embedded-intake-form REQ-EIF-003). Empty when submitted on the portal itself.",
-                        "example": "https://www.gemeente-x.nl"
-                    },
-                    "answers": {
-                        "title": "Answers",
-                        "type": "object",
-                        "description": "What was submitted, as validated against the form's schema.",
-                        "example": {
-                            "postcode": "1234 AB"
-                        }
-                    },
-                    "state": {
-                        "title": "State",
-                        "type": "string",
-                        "enum": [
-                            "queued",
-                            "registered",
-                            "failed",
-                            "awaiting-cosign",
-                            "not-cosigned"
-                        ],
-                        "description": "Where the submission has got to. `failed` is shown to the citizen with what to do, never hidden.",
-                        "example": "queued"
-                    },
-                    "failureReason": {
-                        "title": "Failure reason",
-                        "type": "string",
-                        "description": "Why the create failed, for the administrator's list.",
-                        "example": "The case app refused the create."
-                    },
-                    "caseId": {
-                        "title": "Case id",
-                        "type": "string",
-                        "description": "The case created from this submission, once one exists.",
-                        "example": ""
-                    },
-                    "externalReference": {
-                        "title": "External reference",
-                        "type": "string",
-                        "description": "The reference the receiving app minted, such as a Woo request's `WOO-2026-1A2B3C`. Set only once the submission is registered.",
-                        "example": "WOO-2026-1A2B3C"
-                    },
-                    "dueAt": {
-                        "title": "Due at",
-                        "type": "string",
-                        "format": "date-time",
-                        "description": "The statutory due date the receiving app armed, such as a Woo request's decision term. Set only when a term runs, so the reference page never quotes a deadline nobody started.",
-                        "example": "2026-11-02T09:00:00+00:00"
-                    },
-                    "submittedAt": {
-                        "title": "Submitted at",
-                        "type": "string",
-                        "format": "date-time",
-                        "description": "When it was submitted.",
-                        "example": "2026-09-18T09:00:00+00:00"
-                    },
-                    "statements": {
-                        "title": "Accepted statements",
-                        "type": "array",
-                        "description": "The statements the resident accepted when sending: the key, the version of the text and the moment.",
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "key": {
-                                    "title": "Statement key",
-                                    "type": "string",
-                                    "description": "`truth` or `privacy`."
-                                },
-                                "textVersion": {
-                                    "title": "Text version",
-                                    "type": "string",
-                                    "description": "The version of the statement text the resident saw."
-                                },
-                                "acceptedAt": {
-                                    "title": "Accepted at",
-                                    "type": "string",
-                                    "format": "date-time",
-                                    "description": "When the statement was accepted."
-                                }
-                            }
-                        }
-                    },
-                    "computed": {
-                        "title": "Calculated and decided fields",
-                        "type": "array",
-                        "description": "The names of the fields the portal worked out or a decision filled, as against answers the resident typed. Delivery marks them computed.",
-                        "items": {
-                            "type": "string"
-                        }
-                    },
-                    "decisions": {
-                        "title": "Decisions",
-                        "type": "object",
-                        "widget": "json",
-                        "description": "The outcome the rule engine gave for each decided step, by step id, asked again when the form was sent."
-                    },
-                    "filledBy": {
-                        "title": "Filled in by",
-                        "type": "object",
-                        "widget": "json",
-                        "description": "The employee who filled the form in for the applicant: uid and display name. Empty when the applicant filled it in."
-                    },
-                    "applicant": {
-                        "title": "Applicant",
-                        "type": "object",
-                        "widget": "json",
-                        "description": "Who the request is for when an employee filled it in: a kind (bsn, kvk or named) and the value."
-                    },
-                    "cosign": {
-                        "title": "Co-signature",
-                        "type": "object",
-                        "widget": "json",
-                        "description": "The co-signature the form asked for: state (awaiting, signed, refused or expired), the co-signer address, the time and the co-signer subject."
-                    },
-                    "verifiedEmails": {
-                        "title": "Verified e-mail addresses",
-                        "type": "array",
-                        "widget": "json",
-                        "description": "The e-mail addresses the resident verified with a code before sending, each with the time."
-                    },
-                    "confirmationMailState": {
-                        "title": "Confirmation mail state",
-                        "type": "string",
-                        "enum": [
-                            "sent",
-                            "failed"
-                        ],
-                        "description": "Whether the confirmation mail went out. Failed lists the submission under Bevestiging mislukt."
-                    },
-                    "paymentIntentId": {
-                        "title": "Payment intent",
-                        "type": "string",
-                        "description": "The id of the payment the case app created for this request. The payment state is read from this record, never from the address the resident returns on.",
-                        "example": ""
-                    },
-                    "registeredAt": {
-                        "title": "Registered at",
-                        "type": "string",
-                        "format": "date-time",
-                        "description": "When the case was created.",
-                        "example": ""
                     }
                 }
             },
@@ -14343,72 +13970,6 @@
                         "format": "date-time",
                         "example": "2026-10-06T14:02:00+02:00",
                         "description": "When the last change was saved. Stamped by portaliq on every write."
-                    }
-                }
-            },
-            "portalDraft": {
-                "slug": "portalDraft",
-                "icon": "FormSelect",
-                "version": "0.1.0",
-                "title": "Portal draft",
-                "authorization": {
-                    "read": [
-                        "admin"
-                    ],
-                    "create": [],
-                    "update": [],
-                    "delete": [],
-                    "export": [
-                        "admin"
-                    ]
-                },
-                "description": "The half-filled answers of a create or endpoint action, kept for the signed-in resident who typed them (site-multi-step-forms). Read and written only through portaliq's own draft routes, scoped to the subject, never sent to the contributing app. Removed when the action is sent and by the purge job after the retention the action declared. File answers are not kept.",
-                "type": "object",
-                "required": [
-                    "kind",
-                    "subjectRef",
-                    "actionKey",
-                    "expiresAt"
-                ],
-                "properties": {
-                    "kind": {
-                        "title": "Kind",
-                        "type": "string",
-                        "description": "Always `draft`; lets the purge job find every draft.",
-                        "example": "draft"
-                    },
-                    "subjectRef": {
-                        "title": "Subject reference",
-                        "type": "string",
-                        "description": "The signed-in resident the draft belongs to.",
-                        "example": "subject-1"
-                    },
-                    "actionKey": {
-                        "title": "Action",
-                        "type": "string",
-                        "description": "The contributing app and the action, as `app/action`.",
-                        "example": "dossiq/woo-request"
-                    },
-                    "answers": {
-                        "title": "Answers",
-                        "type": "object",
-                        "description": "The visible answers so far, without files.",
-                        "example": {
-                            "omschrijving": "Alle stukken over de rotonde"
-                        }
-                    },
-                    "step": {
-                        "title": "Step",
-                        "type": "string",
-                        "description": "The id of the step the resident reached.",
-                        "example": "step-2"
-                    },
-                    "expiresAt": {
-                        "title": "Expires at",
-                        "type": "string",
-                        "format": "date-time",
-                        "description": "When the purge job deletes the draft.",
-                        "example": "2026-11-01T12:00:00+00:00"
                     }
                 }
             },

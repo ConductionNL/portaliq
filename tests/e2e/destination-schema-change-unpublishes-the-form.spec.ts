@@ -20,7 +20,7 @@
  * Environment (all optional): PORTALIQ_E2E_PORTAL (default open-tilburg),
  * PORTALIQ_E2E_ADMIN (default admin:admin).
  *
- * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#6b.2
+ * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#6b.2
  */
 
 import type { APIRequestContext } from '@playwright/test'

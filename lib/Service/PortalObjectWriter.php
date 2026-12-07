@@ -704,7 +704,7 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 	 *
 	 * @return array<string, mixed> The stamped data.
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
 	 */
 	public function stamp(string $schema, string $scopeField, string $subjectRef, string $organisation, array $data): array {
 		if ($scopeField !== '') {

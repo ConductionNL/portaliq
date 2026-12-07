@@ -56,7 +56,7 @@ class PortalIntakeConfirmation implements PortalIntakeConfirmationInterface {
 	 * @return string The address the mail went to, or '' when none went.
 	 *
 	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
-	 * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#2.4
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#2.4
 	 */
 	public function send(array $site, array $render, array $answers, string $reference, array $moments = []): string {
 		if (($render['settings']['confirmationMail'] ?? false) !== true || $this->confirmationMail === null) {
