@@ -68,6 +68,7 @@ test('opened from its route, the page chooses that case in the list it shows', a
 		api: {},
 		store: {},
 		loadPage() {},
+		loadRegisteredAddress() {},
 	}
 	page.mounted.call(vm)
 	assert.deepEqual(vm.target, { app: 'dossiq', collection: 'mijnZaken', id: 'Z 1', row: null })

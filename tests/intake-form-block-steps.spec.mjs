@@ -137,6 +137,7 @@ test('checkPlainFields flattens addresses and family members and skips groups an
 			{ name: 'skipped', required: true },
 		],
 		values: { name: '', born: '2026-02-31', home: null, kids: ['x'], code: 'nope' },
+		text: { required: '{field} is verplicht.', date: '{field} is geen geldige datum.' },
 	})
 	const errors = BLOCK.methods.checkPlainFields.call(vm, ['name', 'born', 'home', 'kids', 'list', 'sum', 'out', 'code'])
 	assert.deepEqual(Object.keys(errors).sort(), ['born', 'code', 'home', 'name'])
