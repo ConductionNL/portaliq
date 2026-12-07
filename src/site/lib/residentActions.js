@@ -241,7 +241,7 @@ export async function postAction(request, fetchImpl = fetch) {
  * @return {Promise<{ok: boolean, status: number, body: object}>} The answer.
  *
  * @spec openspec/specs/portal-federated-search/spec.md#requirement-a-resident-must-be-able-to-keep-a-publication-or-one-document-in-a-dossier-req-wje-002
- * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-journeys-payment-step-is-answered-through-the-portals-own-forward-req-ips-008
+ * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-journeys-payment-step-is-answered-through-the-portals-own-forward-req-ips-008
  */
 export async function fetchAnswer(url, init, fetchImpl = fetch) {
 	try {

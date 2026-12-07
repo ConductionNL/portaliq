@@ -10,7 +10,7 @@
  * option (b)). The amount is never sent: the provider reads it from the fee
  * schedule.
  *
- * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-journeys-payment-step-is-answered-through-the-portals-own-forward-req-ips-008
+ * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-journeys-payment-step-is-answered-through-the-portals-own-forward-req-ips-008
  */
 
 import { feeAmount } from '../components/forms/payment.js'
@@ -64,7 +64,7 @@ export const PAYMENT_STEP_WORDS = Object.freeze({
  * @param {object|null} subject The object an earlier step wrote (`id`, `register`, `schema`).
  * @return {{register: string, schema: string, id: string, action: string, collection: string}|null} The target.
  *
- * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-journeys-payment-step-is-answered-through-the-portals-own-forward-req-ips-008
+ * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-journeys-payment-step-is-answered-through-the-portals-own-forward-req-ips-008
  */
 export function paymentStepTarget(step, subject) {
 	const target = {
@@ -103,7 +103,7 @@ export function paymentStepTarget(step, subject) {
  * @param {{runId?: string|null, previous?: {requestId?: string|null}|null}} run The run.
  * @return {{url: string, body: object}} The request.
  *
- * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-journeys-payment-step-is-answered-through-the-portals-own-forward-req-ips-008
+ * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-journeys-payment-step-is-answered-through-the-portals-own-forward-req-ips-008
  */
 export function paymentStepRequest(authBase, target, run = {}) {
 	const path = [target.register, target.schema, target.id]
@@ -134,7 +134,7 @@ export function paymentStepRequest(authBase, target, run = {}) {
  * @param {{ok: boolean, body: object}} answer The forward's answer.
  * @return {{outcome: string, requestId: string|null}|null} The outcome.
  *
- * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-journeys-payment-step-is-answered-through-the-portals-own-forward-req-ips-008
+ * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-journeys-payment-step-is-answered-through-the-portals-own-forward-req-ips-008
  */
 export function paymentOutcomeOf(answer) {
 	const outcome = answer?.body?.outcome
@@ -157,7 +157,7 @@ export function paymentOutcomeOf(answer) {
  * @param {typeof fetch} fetchImpl      `fetch`, replaceable in tests.
  * @return {Promise<{ok: boolean, status: number, body: object}>} The answer.
  *
- * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-journeys-payment-step-is-answered-through-the-portals-own-forward-req-ips-008
+ * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-journeys-payment-step-is-answered-through-the-portals-own-forward-req-ips-008
  */
 export async function askPaymentStep(input, fetchImpl = fetch) {
 	const { url, body } = paymentStepRequest(
@@ -182,7 +182,7 @@ export async function askPaymentStep(input, fetchImpl = fetch) {
  * @param {string} locale The reader's language.
  * @return {string} The amount.
  *
- * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-journeys-payment-step-is-answered-through-the-portals-own-forward-req-ips-008
+ * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-journeys-payment-step-is-answered-through-the-portals-own-forward-req-ips-008
  */
 function requestAmount(request, locale) {
 	if (!request) {
@@ -199,7 +199,7 @@ function requestAmount(request, locale) {
  * @param {string} locale The reader's language.
  * @return {{key: string, amount: string, description: string, again: boolean}} The view.
  *
- * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-journeys-payment-step-is-answered-through-the-portals-own-forward-req-ips-008
+ * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-journeys-payment-step-is-answered-through-the-portals-own-forward-req-ips-008
  */
 export function paymentStepView(body, locale = 'nl') {
 	const request = body?.request || null

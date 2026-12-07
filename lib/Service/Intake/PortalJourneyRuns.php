@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+ * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Throwable;
 /**
  * A journey run on the portal, as the signed-in subject.
  *
- * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+ * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
  */
 class PortalJourneyRuns implements PortalJourneyRunsInterface {
 
@@ -78,7 +78,7 @@ class PortalJourneyRuns implements PortalJourneyRunsInterface {
 	 *
 	 * @return array{status: int, body: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+	 * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
 	 */
 	public function journey(string $journeyId, string $subjectRef): array {
 		return $this->run(
@@ -111,7 +111,7 @@ class PortalJourneyRuns implements PortalJourneyRunsInterface {
 	 *
 	 * @return array{status: int, body: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+	 * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
 	 */
 	public function answer(string $journeyId, string $subjectRef, string $stepId, array $answers, ?string $draftId, ?string $idempotencyKey): array {
 		$outcome = $this->run(
@@ -149,7 +149,7 @@ class PortalJourneyRuns implements PortalJourneyRunsInterface {
 	 *
 	 * @return array{status: int, body: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+	 * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
 	 */
 	public function save(string $journeyId, string $subjectRef, string $stepId, array $answers, ?string $draftId): array {
 		return $this->run(
@@ -175,7 +175,7 @@ class PortalJourneyRuns implements PortalJourneyRunsInterface {
 	 *
 	 * @return array{status: int, body: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+	 * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
 	 */
 	public function resume(string $journeyId, string $subjectRef, ?string $runId): array {
 		return $this->run(
@@ -207,7 +207,7 @@ class PortalJourneyRuns implements PortalJourneyRunsInterface {
 	 *
 	 * @return FormSubmitter
 	 *
-	 * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+	 * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
 	 */
 	private static function withDraft(object $service, FormSubmitter $submitter, string $journeyId, string $stepId, array $answers): FormSubmitter {
 		if ($submitter->draftId !== null || $submitter->owner === null) {
