@@ -10,8 +10,8 @@
 		},
 		{
 			"key": "actions",
-			"$comment": "The staff action matrix (ADR-023) as lib/actions.seed.json ships it, with team Registratie (kvk-registratie, Sanne Verhoeven's team) added to portal.provision, so the clerk may create the organisation's portal account; without it the button stays hidden for her (account-for-a-register-object, StaffAction::PROVISION). Remove puts the matrix back as long as nobody changed it since.",
-			"value": "{\"portal.provision\":[\"admin\",\"kvk-registratie\"],\"portal.ask-partner\":[\"admin\"],\"portal.review-proposal\":[\"admin\"],\"portal.answer-access-request\":[\"admin\"],\"portal.send-emergency-push\":[\"admin\"],\"portal.author-news\":[\"admin\"],\"portal.write-articles\":[\"admin\"],\"portal.send-newsletter\":[\"admin\"],\"portal.manage-activity\":[\"admin\"],\"portal.manage-event\":[\"admin\"],\"portal.create-poll\":[\"admin\"],\"portal.measure-accessibility\":[\"admin\"]}"
+			"$comment": "The staff action matrix (ADR-023) as lib/actions.seed.json ships it, with team Registratie (kvk-registratie, Sanne Verhoeven's team) added to portal.provision, so the clerk may create the organisation's portal account; without it the button stays hidden for her (account-for-a-register-object, StaffAction::PROVISION). The same team is added to portal.review-proposal, so the change-proposal queue on a case she handles reads for her instead of answering 403 (the KVK movie's move case, 7 Dec 2026). Remove puts the matrix back as long as nobody changed it since.",
+			"value": "{\"portal.provision\":[\"admin\",\"kvk-registratie\"],\"portal.ask-partner\":[\"admin\"],\"portal.review-proposal\":[\"admin\",\"kvk-registratie\"],\"portal.answer-access-request\":[\"admin\"],\"portal.send-emergency-push\":[\"admin\"],\"portal.author-news\":[\"admin\"],\"portal.write-articles\":[\"admin\"],\"portal.send-newsletter\":[\"admin\"],\"portal.manage-activity\":[\"admin\"],\"portal.manage-event\":[\"admin\"],\"portal.create-poll\":[\"admin\"],\"portal.measure-accessibility\":[\"admin\"]}"
 		}
 	],
 	"objects": [
