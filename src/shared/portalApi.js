@@ -1630,7 +1630,7 @@ export function createPortalApi(config, store = {}) {
 		 *         What was kept; a refusal with the message per field (a value of the wrong kind); or null when the call failed.
 		 *
 		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/tasks.md#T8
-		 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
+		 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
 		 */
 		async saveDraft(app, actionId, draft) {
 			try {
@@ -1673,33 +1673,6 @@ export function createPortalApi(config, store = {}) {
 				}
 				const body = await res.json()
 				return Array.isArray(body?.drafts) ? body.drafts : []
-			} catch {
-				return []
-			}
-		},
-
-		/**
-		 * The resident's own requests that wait for a co-signer or were not
-		 * co-signed; an empty list when there is none or it cannot be read.
-		 *
-		 * @return {Promise<Array<{reference: string, route: string, submittedAt: string, state: string, cosign: {state: string, name: string, deadline: string}}>>}
-		 *
-		 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
-		 */
-		async listHeldRequests() {
-			try {
-				const res = await fetch(`${base}/cosign/held`, {
-					headers: {
-						Accept: 'application/json',
-						...portalHeader,
-						...authHeaders(),
-					},
-				})
-				if (!res.ok) {
-					return []
-				}
-				const body = await res.json()
-				return Array.isArray(body?.requests) ? body.requests : []
 			} catch {
 				return []
 			}

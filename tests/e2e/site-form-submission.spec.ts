@@ -129,17 +129,6 @@ async function fixtureFormId(admin: APIRequestContext): Promise<string> {
 	return String(forms[0]['@self']?.id ?? forms[0].id)
 }
 
-/**
- * How many objects sit at the form's public address.
- *
- * @param admin the admin context
- * @return the count
- */
-async function heldAtTheAddress(admin: APIRequestContext): Promise<number> {
-	return (await stored(admin, 'portaliq', 'landingPageSubmission', () => true))
-		.length
-}
-
 test.describe('site renderer: landing page form submission', () => {
 	let admin: APIRequestContext
 
@@ -157,7 +146,6 @@ test.describe('site renderer: landing page form submission', () => {
 		page,
 	}) => {
 		const formId = await fixtureFormId(admin)
-		const heldBefore = await heldAtTheAddress(admin)
 		// Unique per run, so the read-back finds this submit and no earlier one.
 		const email = `visitor-${Date.now()}@example.org`
 
@@ -202,12 +190,6 @@ test.describe('site renderer: landing page form submission', () => {
 		expect(
 			(signup.utmLastTouch as { source?: string } | undefined)?.source,
 		).toBe('playwright')
-
-		// Nothing was stored in between: the public address holds what it held.
-		expect(
-			await heldAtTheAddress(admin),
-			"a submit stores nothing at the form's public address",
-		).toBe(heldBefore)
 	})
 
 	// @e2e landing-page-provisioning::first-touch-is-captured-once-last-touch-is-overwritten

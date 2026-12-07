@@ -91,10 +91,8 @@ use OCA\Portaliq\Kernel\Contracts\GlossaryRelationsInterface;
 use OCA\Portaliq\Kernel\Contracts\GuardianAudienceFixtureReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\GuardianMessageTranslatorInterface;
 use OCA\Portaliq\Kernel\Contracts\HostRootRedirectInterface;
-use OCA\Portaliq\Kernel\Contracts\IntakeQueueDrainInterface;
 use OCA\Portaliq\Kernel\Contracts\InternalBaseUrlInterface;
 use OCA\Portaliq\Kernel\Contracts\LandingPageProvisioningServiceInterface;
-use OCA\Portaliq\Kernel\Contracts\LandingSubmissionDrainInterface;
 use OCA\Portaliq\Kernel\Contracts\MailLogInterface;
 use OCA\Portaliq\Kernel\Contracts\MailTemplateRendererInterface;
 use OCA\Portaliq\Kernel\Contracts\MandatedCaseReaderInterface;
@@ -155,12 +153,9 @@ use OCA\Portaliq\Kernel\Contracts\PortalChallengeServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalChangeRuleIndexInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalContactAddressServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalContactServiceInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalCosignInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalCrossRefGuardInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalDeepLinkBuilderInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalDomainVerifierInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalDraftDrainInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalDraftStoreInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalEmailVerificationInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalEmbedGuardInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalEmbedSnippetDescriptionInterface;
@@ -182,7 +177,6 @@ use OCA\Portaliq\Kernel\Contracts\PortalImageChoiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalInboxReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalIntakeConfirmationInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalIntakePaymentsInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalIntakeQueueInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalInvitationServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalItemReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalJwtServiceInterface;
@@ -359,17 +353,12 @@ use OCA\Portaliq\Service\Intake\DestinationMapping;
 use OCA\Portaliq\Service\Intake\FormBindingCounter;
 use OCA\Portaliq\Service\Intake\FormConfirmationMailer;
 use OCA\Portaliq\Service\Intake\FormStatements;
-use OCA\Portaliq\Service\Intake\IntakeQueueDrain;
-use OCA\Portaliq\Service\Intake\LandingSubmissionDrain;
 use OCA\Portaliq\Service\Intake\OnBehalfFilling;
 use OCA\Portaliq\Service\Intake\PortalAddressLookup;
 use OCA\Portaliq\Service\Intake\PortalApplicantPrefill;
 use OCA\Portaliq\Service\Intake\PortalBindingPreview;
 use OCA\Portaliq\Service\Intake\PortalCaseTypeChoices;
 use OCA\Portaliq\Service\Intake\PortalCatalogueReader;
-use OCA\Portaliq\Service\Intake\PortalCosign;
-use OCA\Portaliq\Service\Intake\PortalDraftDrain;
-use OCA\Portaliq\Service\Intake\PortalDraftStore;
 use OCA\Portaliq\Service\Intake\PortalEmailVerification;
 use OCA\Portaliq\Service\Intake\PortalEmbedGuard;
 use OCA\Portaliq\Service\Intake\PortalEmbedSnippetDescription;
@@ -384,7 +373,6 @@ use OCA\Portaliq\Service\Intake\PortalFormFetch;
 use OCA\Portaliq\Service\Intake\PortalFormValidator;
 use OCA\Portaliq\Service\Intake\PortalIntakeConfirmation;
 use OCA\Portaliq\Service\Intake\PortalIntakePayments;
-use OCA\Portaliq\Service\Intake\PortalIntakeQueue;
 use OCA\Portaliq\Service\Intake\PortalSubmissionChecks;
 use OCA\Portaliq\Service\Mail\MailLog;
 use OCA\Portaliq\Service\Mail\MailTemplateRenderer;
@@ -495,7 +483,6 @@ final class ContractRegistrar {
 		$context->registerServiceAlias(OwnSessionsInterface::class, OwnSessions::class);
 		$context->registerServiceAlias(PlainPageRendererInterface::class, PlainPageRenderer::class);
 		$context->registerServiceAlias(PortalAdminGrantsInterface::class, PortalAdminGrants::class);
-		$context->registerServiceAlias(PortalCosignInterface::class, PortalCosign::class);
 		$context->registerServiceAlias(TrafficExportInterface::class, TrafficExport::class);
 	}//end aliasArticleServiceToTrafficExport()
 
@@ -675,10 +662,8 @@ final class ContractRegistrar {
 	 */
 	private function aliasHostRootRedirectToMessageBoxChannel(IRegistrationContext $context): void {
 		$context->registerServiceAlias(HostRootRedirectInterface::class, HostRootRedirect::class);
-		$context->registerServiceAlias(IntakeQueueDrainInterface::class, IntakeQueueDrain::class);
 		$context->registerServiceAlias(InternalBaseUrlInterface::class, InternalBaseUrl::class);
 		$context->registerServiceAlias(LandingPageProvisioningServiceInterface::class, LandingPageProvisioningService::class);
-		$context->registerServiceAlias(LandingSubmissionDrainInterface::class, LandingSubmissionDrain::class);
 		$context->registerServiceAlias(MailLogInterface::class, MailLog::class);
 		$context->registerServiceAlias(MailTemplateRendererInterface::class, MailTemplateRenderer::class);
 		$context->registerServiceAlias(MandatePartiesInterface::class, MandateParties::class);
@@ -782,8 +767,6 @@ final class ContractRegistrar {
 		$context->registerServiceAlias(PortalCrossRefGuardInterface::class, PortalCrossRefGuard::class);
 		$context->registerServiceAlias(PortalDeepLinkBuilderInterface::class, PortalDeepLinkBuilder::class);
 		$context->registerServiceAlias(PortalDomainVerifierInterface::class, PortalDomainVerifier::class);
-		$context->registerServiceAlias(PortalDraftDrainInterface::class, PortalDraftDrain::class);
-		$context->registerServiceAlias(PortalDraftStoreInterface::class, PortalDraftStore::class);
 		$context->registerServiceAlias(PortalEmailVerificationInterface::class, PortalEmailVerification::class);
 		$context->registerServiceAlias(PortalEmbedGuardInterface::class, PortalEmbedGuard::class);
 		$context->registerServiceAlias(PortalEmbedSnippetDescriptionInterface::class, PortalEmbedSnippetDescription::class);
@@ -802,7 +785,7 @@ final class ContractRegistrar {
 	 */
 	private function aliasPortalFeeThroughWriteRefusal(IRegistrationContext $context): void {
 		$this->aliasPortalFeeToPortalIntakePayments(context: $context);
-		$this->aliasPortalIntakeQueueToPortalOverview(context: $context);
+		$this->aliasPortalInvitationServiceToPortalOverview(context: $context);
 		$this->aliasPortalPartyTreeResolverToPortalRuntimeConfigResolver(context: $context);
 		$this->aliasPortalSchemaReaderToProposalService(context: $context);
 		$this->aliasPublicAssistantChannelToReportProjection(context: $context);
@@ -839,7 +822,7 @@ final class ContractRegistrar {
 	}//end aliasPortalFeeToPortalIntakePayments()
 
 	/**
-	 * Alias the contracts PortalIntakeQueue to PortalOverview.
+	 * Alias the contracts PortalInvitationService to PortalOverview.
 	 *
 	 * @param IRegistrationContext $context Registration context
 	 *
@@ -847,8 +830,7 @@ final class ContractRegistrar {
 	 *
 	 * @spec exclude Structural contract wiring, no functional requirement.
 	 */
-	private function aliasPortalIntakeQueueToPortalOverview(IRegistrationContext $context): void {
-		$context->registerServiceAlias(PortalIntakeQueueInterface::class, PortalIntakeQueue::class);
+	private function aliasPortalInvitationServiceToPortalOverview(IRegistrationContext $context): void {
 		$context->registerServiceAlias(PortalInvitationServiceInterface::class, PortalInvitationService::class);
 		$context->registerServiceAlias(PortalItemReaderInterface::class, PortalItemReader::class);
 		$context->registerServiceAlias(PortalJwtServiceInterface::class, PortalJwtService::class);
@@ -861,7 +843,7 @@ final class ContractRegistrar {
 		$context->registerServiceAlias(PortalOrganisationConfigServiceInterface::class, PortalOrganisationConfigService::class);
 		$context->registerServiceAlias(PortalOrganisationRestampInterface::class, PortalOrganisationRestamp::class);
 		$context->registerServiceAlias(PortalOverviewInterface::class, PortalOverview::class);
-	}//end aliasPortalIntakeQueueToPortalOverview()
+	}//end aliasPortalInvitationServiceToPortalOverview()
 
 	/**
 	 * Alias the contracts PortalPartyTreeResolver to PortalRuntimeConfigResolver.

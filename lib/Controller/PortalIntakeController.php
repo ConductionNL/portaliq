@@ -57,19 +57,17 @@ use OCA\Portaliq\Kernel\Contracts\PortalFormFetchInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalFormValidatorInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalIntakeConfirmationInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalIntakePaymentsInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalIntakeQueueInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSubmissionChecksInterface;
 use OCA\Portaliq\Service\Intake\AccountRecordChoices;
 use OCA\Portaliq\Service\Intake\FormSignInGate;
 use OCA\Portaliq\Service\Intake\CaseCosign;
-use OCA\Portaliq\Service\Intake\PortalCosignFlow;
+use OCA\Portaliq\Service\Intake\DestinationLookup;
 use OCA\Portaliq\Service\Intake\PortalIntakeConfirmation;
 use OCA\Portaliq\Service\Intake\PortalIntakePayments;
 use OCA\Portaliq\Service\Intake\PortalSubmissionChecks;
 use OCA\Portaliq\Service\Intake\PublishedFormFee;
-use OCA\Portaliq\Service\Intake\QueuedSubmission;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -86,7 +84,7 @@ use OCA\Portaliq\Kernel\Contracts\DestinationMappingInterface;
  * @spec openspec/specs/portal-intake-form/spec.md
  *
  * @SuppressWarnings(PHPMD.ExcessiveParameterList) -- one dependency per step
- * of the intake: resolve, prefill, validate, challenge, queue, list.
+ * of the intake: resolve, prefill, validate, challenge, submit, list.
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)  -- see above.
  * @SuppressWarnings(PHPMD.StaticAccess)            -- PortalSessionService::trustSatisfies,
  * the one trust ordering every portal gate shares.
@@ -129,7 +127,6 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @param PortalFormBindingResolverInterface $bindings Resolves the binding.
 	 * @param PortalApplicantPrefillInterface $prefill Fills the applicant block.
 	 * @param PortalFormValidatorInterface $validator Validates a submission.
-	 * @param PortalIntakeQueueInterface $queue Records and reports on submissions.
 	 * @param PortalChallengeServiceInterface $challenge The portal's own challenge.
 	 * @param PortalCatalogueReaderInterface $catalogue The published request entries.
 	 * @param DestinationMappingInterface $destinationMapping The DestinationMapping helper.
@@ -148,7 +145,6 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @param DestinationLookupInterface|null $lookup Finds the object a reference belongs to.
 	 * @param PortalFormAvailabilityInterface|null $availability Whether a form takes submissions now (REQ-FGV-001).
 	 * @param OnBehalfFillingInterface|null $onBehalf The desk employee who fills a form in for a resident (resident-identity-in-forms T06).
-	 * @param PortalCosignFlow|null $cosign Holds a submission for its co-signer (resident-identity-in-forms T04).
 	 * @param PortalFormFetchInterface|null $fetches Runs the fetches a form step declares through integriq (data-lookups-and-checks-in-forms T05).
 	 * @param CaseCosign|null $caseCosign Writes the co-signer onto the case the submit creates (cosign-waits-on-the-case).
 	 * @param AccountRecordChoices|null $accountRecords Offers the resident's own records as choices in a form.
@@ -160,7 +156,6 @@ class PortalIntakeController extends Controller implements PortalProtected {
 		private readonly PortalFormBindingResolverInterface $bindings,
 		private readonly PortalApplicantPrefillInterface $prefill,
 		PortalFormValidatorInterface $validator,
-		private readonly PortalIntakeQueueInterface $queue,
 		private readonly PortalChallengeServiceInterface $challenge,
 		private readonly PortalCatalogueReaderInterface $catalogue,
 		private readonly DestinationMappingInterface $destinationMapping,
@@ -179,7 +174,6 @@ class PortalIntakeController extends Controller implements PortalProtected {
 		private readonly ?DestinationLookupInterface $lookup = null,
 		private readonly ?PortalFormAvailabilityInterface $availability = null,
 		private readonly ?OnBehalfFillingInterface $onBehalf = null,
-		private readonly ?PortalCosignFlow $cosign = null,
 		?PortalFormFetchInterface $fetches = null,
 		private readonly ?CaseCosign $caseCosign = null,
 		private readonly ?AccountRecordChoices $accountRecords = null,
@@ -698,8 +692,8 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 */
 	private function deliver(array $binding, array $render, array $prepared, ?array $subject, array $site, array $extra = []): JSONResponse {
 		$waiting = $this->caseCosign?->prepare(binding: $binding, render: $render, answers: $prepared['answers'], now: new DateTimeImmutable());
-		if ($this->cosign?->required(binding: $binding) === true && ($waiting === null || isset($waiting['errors']) === true)) {
-			return $this->heldForCosigner(binding: $binding, render: $render, prepared: $prepared, subject: $subject, site: $site);
+		if (($binding['cosign']['required'] ?? false) === true && ($waiting === null || isset($waiting['errors']) === true)) {
+			return self::cosignerMissing(waiting: $waiting);
 		}
 
 		$submitted = $this->intake?->submit(
@@ -729,60 +723,23 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	}//end deliver()
 
 	/**
-	 * Hold the submission for its co-signer instead of delivering it, and answer
-	 * with the reference and the waiting line.
+	 * A form that needs a co-signer and could not name one on the case: the
+	 * co-signer field's error, or 503 when the destination does not declare
+	 * `intakeObligations` (the portal no longer holds requests itself).
 	 *
-	 * @param array<string, mixed>      $binding  The form binding.
-	 * @param array<string, mixed>      $render   The rendered form.
-	 * @param array<string, mixed>      $prepared The checked answers and their server-side companions.
-	 * @param array<string, mixed>|null $subject  The signed-in subject, if any.
-	 * @param array<string, mixed>      $site     The portal.
+	 * @param array<string, mixed>|null $waiting What CaseCosign::prepare() answered.
 	 *
-	 * @return JSONResponse The held acknowledgement, the co-signer field's error, or 503.
+	 * @return JSONResponse The co-signer field's error, or 503.
 	 *
-	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/changes/archive/2026-12-07-cosign-waits-on-the-case/specs/portal-form-identity/spec.md
 	 */
-	private function heldForCosigner(array $binding, array $render, array $prepared, ?array $subject, array $site): JSONResponse {
-		$held = $this->cosign->holdAtSubmit(
-			site: $site,
-			binding: $binding,
-			render: $render,
-			submission: new QueuedSubmission(
-				portal: (string)($site['slug'] ?? ''),
-				route: (string)($binding['route'] ?? ''),
-				answers: $prepared['answers'],
-				subjectRef: (string)($subject['subjectRef'] ?? ''),
-				origin: (string)$this->request->getHeader('Origin'),
-				statements: $prepared['statements'],
-				computed: $prepared['computed'],
-				decisions: $prepared['decisions'],
-				verifiedEmails: $prepared['verified']
-			),
-			now: new DateTimeImmutable()
-		);
-		if (isset($held['errors']) === true) {
-			return new JSONResponse(['errors' => $held['errors']], Http::STATUS_BAD_REQUEST);
+	private static function cosignerMissing(?array $waiting): JSONResponse {
+		if (isset($waiting['errors']) === true) {
+			return new JSONResponse(['errors' => $waiting['errors']], Http::STATUS_BAD_REQUEST);
 		}
 
-		if ($held['ok'] === false) {
-			return new JSONResponse(['error' => 'cosign_unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
-		}
-
-		$invitee  = PortalCosignFlow::invitee(fields: (array)($render['fields'] ?? []), answers: $prepared['answers']);
-		$answers  = array_diff_key($prepared['answers'], [$invitee['field'] => true]);
-		$mailedTo = $this->confirmation->send(site: $site, render: $render, answers: $answers, reference: $held['reference']);
-
-		return new JSONResponse(
-			[
-				'reference' => $held['reference'],
-				'state' => $held['state'],
-				'cosign' => $held['cosign'],
-				'confirmationText' => (string)($render['settings']['confirmationText'] ?? ''),
-				'confirmation' => ($render['settings']['confirmation'] ?? null),
-				'mailedTo' => $mailedTo,
-			]
-		);
-	}//end heldForCosigner()
+		return new JSONResponse(['error' => 'cosign_unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
+	}//end cosignerMissing()
 
 	/**
 	 * What the server knows about the submission, for the destination intake.
@@ -862,7 +819,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 			'reference' => $reference,
 			'id' => (string)($answer['id'] ?? ''),
 			'receivedAt' => (string)($answer['receivedAt'] ?? ''),
-			'state' => PortalIntakeQueueInterface::STATE_REGISTERED,
+			'state' => DestinationLookup::STATE_REGISTERED,
 			'confirmationText' => (string)($render['settings']['confirmationText'] ?? ''),
 			'confirmation' => ($render['settings']['confirmation'] ?? null),
 			'mailedTo' => $mailedTo,
@@ -1001,8 +958,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 		}
 
 		// The object the request created, with the payment state it holds;
-		// an earlier reference the drain has not reached yet still answers
-		// from the queue, until the drain reports zero (task 4.3).
+		// an earlier reference resolves through the object's externalReference.
 		// For the signed-in owner the case app is asked the payment state live
 		// (pay-returns-to-the-form-page T04).
 		$slug    = (string)($site['slug'] ?? '');
@@ -1012,7 +968,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 			portal: $slug,
 			subjectRef: (string)($subject['subjectRef'] ?? ''),
 			subject: $subject
-		) ?? $this->queue->status(reference: $reference, portal: $slug);
+		);
 		if ($status === null) {
 			return new JSONResponse(['error' => 'reference_not_found'], Http::STATUS_NOT_FOUND);
 		}

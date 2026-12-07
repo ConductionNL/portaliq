@@ -40,7 +40,7 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * The templates `form-cosign-invite` and `form-cosign-ended`: a portal may write its own text for them.
+ * The template `form-cosign-invite`: a portal may write its own text for it.
  *
  * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
@@ -117,43 +117,6 @@ class FormCosignMailer {
 			]
 		);
 	}//end invite()
-
-	/**
-	 * Tell the submitter the request was not co-signed and is not delivered.
-	 *
-	 * @param string               $email     The submitter's address.
-	 * @param string               $reference The request's reference.
-	 * @param string               $state     Why: `refused` or `expired`.
-	 * @param array<string, mixed> $site      The portal.
-	 *
-	 * @return bool True when the mail server took it.
-	 *
-	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
-	 */
-	public function ended(string $email, string $reference, string $state, array $site): bool {
-		$l10n = $this->l10nFor(site: $site);
-		$body = $l10n->t('Your request %1$s was not co-signed before the deadline, so it was not sent.', [$reference]);
-		if ($state === PortalCosign::REFUSED) {
-			$body = $l10n->t('The co-signer refused your request %1$s, so it was not sent.', [$reference]);
-		}
-
-		$text = $this->text(
-			site: $site,
-			key: 'form-cosign-ended',
-			values: ['portal' => trim((string)($site['title'] ?? '')), 'reference' => $reference],
-			default: ['subject' => $l10n->t('Your request was not co-signed'), 'body' => $body]
-		);
-
-		return $this->deliver(
-			email: $email,
-			text: $text,
-			layout: [
-				'heading' => $l10n->t('Not co-signed'),
-				'lines' => [$l10n->t('You can send the request again with another co-signer.')],
-				'template' => 'portaliq.form.cosignended',
-			]
-		);
-	}//end ended()
 
 	/**
 	 * The subject and body: the portal's own text when it wrote one, else the default.

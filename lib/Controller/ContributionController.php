@@ -2508,7 +2508,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 *
 	 * @return array<string, mixed>|JSONResponse|null The sent object; the refusal; or null when there is no draft.
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
 	 */
 	private function sendLiveDraft(array $subject, array $action, string $stamp, array $data): array|JSONResponse|null {
 		$subjectRef = (string)($subject['subjectRef'] ?? '');
@@ -2760,7 +2760,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse The created object, or the refusal (422 per field, 403/404, 503).
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/landing-page-provisioning/spec.md#requirement-a-landing-pages-form-is-submittable-with-no-portal-session
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/landing-page-provisioning/spec.md#requirement-a-landing-pages-form-is-submittable-with-no-portal-session
 	 */
 	private function submitIntoDestination(array $action, array $answers): JSONResponse {
 		$submitted = $this->intakeSubmission(action: $action, answers: $answers);

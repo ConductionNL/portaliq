@@ -823,32 +823,6 @@
             "acceptsReader": false
         }
     ],
-    "OCA\\Portaliq\\Service\\Intake\\LandingSubmissionDrain": [
-        {
-            "name": "reader",
-            "position": 0,
-            "allowsNull": false,
-            "optional": false,
-            "promoted": true,
-            "acceptsReader": true
-        },
-        {
-            "name": "writer",
-            "position": 1,
-            "allowsNull": false,
-            "optional": false,
-            "promoted": true,
-            "acceptsReader": false
-        },
-        {
-            "name": "intake",
-            "position": 2,
-            "allowsNull": false,
-            "optional": false,
-            "promoted": true,
-            "acceptsReader": false
-        }
-    ],
     "OCA\\Portaliq\\Service\\Intake\\PortalCatalogueReader": [
         {
             "name": "reader",
@@ -879,58 +853,6 @@
             "position": 3,
             "allowsNull": true,
             "optional": true,
-            "promoted": true,
-            "acceptsReader": false
-        }
-    ],
-    "OCA\\Portaliq\\Service\\Intake\\PortalDraftDrain": [
-        {
-            "name": "reader",
-            "position": 0,
-            "allowsNull": false,
-            "optional": false,
-            "promoted": true,
-            "acceptsReader": true
-        },
-        {
-            "name": "writer",
-            "position": 1,
-            "allowsNull": false,
-            "optional": false,
-            "promoted": true,
-            "acceptsReader": false
-        },
-        {
-            "name": "actions",
-            "position": 2,
-            "allowsNull": false,
-            "optional": false,
-            "promoted": true,
-            "acceptsReader": false
-        },
-        {
-            "name": "drafts",
-            "position": 3,
-            "allowsNull": false,
-            "optional": false,
-            "promoted": true,
-            "acceptsReader": false
-        }
-    ],
-    "OCA\\Portaliq\\Service\\Intake\\PortalDraftStore": [
-        {
-            "name": "reader",
-            "position": 0,
-            "allowsNull": false,
-            "optional": false,
-            "promoted": true,
-            "acceptsReader": true
-        },
-        {
-            "name": "writer",
-            "position": 1,
-            "allowsNull": false,
-            "optional": false,
             "promoted": true,
             "acceptsReader": false
         }

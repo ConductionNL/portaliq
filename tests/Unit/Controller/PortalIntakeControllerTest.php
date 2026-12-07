@@ -14,7 +14,6 @@ use OCA\Portaliq\Service\Intake\DestinationIntake;
 use OCA\Portaliq\Service\Intake\DestinationLookup;
 use OCA\Portaliq\Service\Intake\DestinationMapping;
 use OCA\Portaliq\Service\Intake\DestinationSubmit;
-use OCA\Portaliq\Service\Intake\PortalIntakeQueue;
 use OCA\Portaliq\Service\PortalSchemaReader;
 use OCA\Portaliq\Tests\Unit\Service\Intake\Fakes\FormSubmitFake;
 use Psr\Log\LoggerInterface;
@@ -189,20 +188,10 @@ class PortalIntakeControllerTest extends TestCase {
 
 	}//end testTheRenderCarriesThePrefillAndTheFormsFields()
 
-	public function testTheReferencePageAnswersTheRealState(): void {
-		$controller = $this->controller(render: $this->hostedForm());
-		$this->doubles['queue']->method('status')->willReturn(['reference' => 'AANVRAAG-ABC123', 'state' => 'failed', 'caseId' => '', 'failureReason' => 'The case app refused the create.', 'submittedAt' => '']);
-
-		$data = $controller->status(reference: 'AANVRAAG-ABC123')->getData();
-
-		$this->assertSame('failed', $data['state']);
-		$this->assertSame('', $data['caseId']);
-
-	}//end testTheReferencePageAnswersTheRealState()
 
 	public function testAnUnknownReferenceIsNotFound(): void {
 		$controller = $this->controller(render: $this->hostedForm());
-		$this->doubles['queue']->method('status')->willReturn(null);
+		$this->doubles['lookup']->method('find')->willReturn(null);
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->status(reference: 'AANVRAAG-NOPE')->getStatus());
 
@@ -231,7 +220,6 @@ class PortalIntakeControllerTest extends TestCase {
 			->method('resolve')
 			->with($this->anything(), 'gemeente-y');
 		$this->doubles['catalogue']->method('topicsFor')->willReturn([]);
-		$this->doubles['queue']->method('status')->willReturn(['reference' => 'AANVRAAG-1', 'state' => 'queued', 'caseId' => '', 'failureReason' => '', 'submittedAt' => '']);
 
 		$controller->catalogue(portal: 'gemeente-y');
 		$controller->form(route: 'aanvragen/verhuizing', portal: 'gemeente-y');
@@ -428,7 +416,6 @@ class PortalIntakeControllerTest extends TestCase {
 		array $pay = [],
 		?\OCA\Portaliq\Service\Intake\PortalFormAvailability $availability = null,
 		?\OCA\Portaliq\Service\Intake\OnBehalfFilling $onBehalf = null,
-		?\OCA\Portaliq\Service\Intake\PortalCosignFlow $cosign = null,
 		?\OCA\Portaliq\Service\Intake\PortalFormFetch $fetches = null,
 		?\OCA\Portaliq\Service\Intake\CaseCosign $caseCosign = null,
 	): PortalIntakeController {
@@ -450,7 +437,6 @@ class PortalIntakeControllerTest extends TestCase {
 
 		$this->doubles = [
 			'portals' => $portals,
-			'queue' => $this->double(PortalIntakeQueue::class, ['status']),
 			'prefill' => $this->double(PortalApplicantPrefill::class, ['forSubject', 'yiviRequest']),
 			'challenge' => $this->double(PortalChallengeService::class, ['issue', 'accepts']),
 			'catalogue' => $this->double(PortalCatalogueReader::class, ['topicsFor']),
@@ -479,7 +465,6 @@ class PortalIntakeControllerTest extends TestCase {
 			bindings: $bindings,
 			prefill: $this->doubles['prefill'],
 			validator: new PortalFormValidator($l10n),
-			queue: $this->doubles['queue'],
 			challenge: $this->doubles['challenge'],
 			catalogue: $this->doubles['catalogue'],
 			addresses: $addresses,
@@ -498,7 +483,6 @@ class PortalIntakeControllerTest extends TestCase {
 			destinationMapping: new DestinationMapping(),
 			availability: $availability,
 			onBehalf: $onBehalf,
-			cosign: $cosign,
 			fetches: $fetches,
 			caseCosign: $caseCosign
 		);
@@ -1142,7 +1126,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * case app is asked for exactly the declared amount against it.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
-	 * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#3.3
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#3.3
 	 */
 	public function testPayForwardsTheDeclaredAmount(): void {
 		$parts = $this->payParts($this->ownCase(), $this->declaredFee(), answer: ['checkoutUrl' => 'https://www.mollie.com/checkout/abc', 'paymentIntentId' => 'pi-1']);
@@ -1267,7 +1251,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * state the case holds, and an address that claims otherwise changes nothing.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t05
-	 * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#3.3
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#3.3
 	 */
 	public function testStatusReadsPaymentFromTheCase(): void {
 		$expected = ['paid' => 'paid', 'authorized' => 'paid', 'pending' => 'unpaid', 'open' => 'unpaid', 'failed' => 'failed', 'canceled' => 'failed', 'expired' => 'failed', 'refunded' => 'unknown'];
@@ -1296,25 +1280,24 @@ class PortalIntakeControllerTest extends TestCase {
 	}//end testQueryStringDoesNotSetPaymentState()
 
 	/**
-	 * submit-creates-the-case-directly 4.2: an earlier reference the drain has
-	 * not reached yet still answers from the queue.
+	 * submit-creates-the-case-directly 4.3: with the queue removed, a reference
+	 * no destination object carries is not found; nothing else is asked.
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#4.2
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#4.3
 	 */
-	public function testAnUndrainedReferenceStillAnswersFromTheQueue(): void {
+	public function testAReferenceNoObjectCarriesIsNotFound(): void {
 		$controller = $this->controller(render: $this->hostedForm());
-		$this->doubles['lookup']->method('find')->willReturn(null);
-		$this->doubles['queue']->expects($this->once())->method('status')->willReturn(['reference' => 'AANVRAAG-1', 'state' => 'queued']);
+		$this->doubles['lookup']->expects($this->once())->method('find')->willReturn(null);
 
-		$this->assertSame('queued', $controller->status('AANVRAAG-1')->getData()['state']);
-	}//end testAnUndrainedReferenceStillAnswersFromTheQueue()
+		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->status('AANVRAAG-1')->getStatus());
+	}//end testAReferenceNoObjectCarriesIsNotFound()
 
 	/**
 	 * REQ-PIFO-004/005: a refusal from the destination comes back on its
 	 * field, and an unreachable destination says try again later; neither
 	 * stores anything in portaliq or sends the confirmation.
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-submission-is-validated-against-its-destinations-schema-before-anything-is-stored-req-pifo-004
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-submission-is-validated-against-its-destinations-schema-before-anything-is-stored-req-pifo-004
 	 */
 	public function testADestinationRefusalComesBackOnTheFieldAndAnOutageSaysTryAgain(): void {
 		$mailer = $this->double(\OCA\Portaliq\Service\Intake\FormConfirmationMailer::class, ['addressIn', 'send']);
@@ -1338,7 +1321,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * A binding that names no destination refuses with try again later and
 	 * reaches nothing.
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#2.1
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#2.1
 	 */
 	public function testABindingWithoutADestinationSendsNothing(): void {
 		$controller = $this->controller(render: $this->hostedForm(), binding: ['portal' => 'gemeente-x', 'deliverTo' => 'wooRequest']);
@@ -1395,59 +1378,18 @@ class PortalIntakeControllerTest extends TestCase {
 		$this->assertCount(1, $this->submit->calls);
 	}//end testAnUnavailableFormShowsItsSituationAndRefusesSubmissions()
 	/**
-	 * resident-identity-in-forms REQ-RIF-003: a form that needs a co-signer
-	 * holds the submission instead of delivering it, and answers the
-	 * reference and the waiting line; a missing co-signer address is the
-	 * field's error and a store that records nothing is a 503.
+	 * cosign-waits-on-the-case T05: the portal no longer holds a request. A form
+	 * that needs a co-signer and names no co-signer address answers the field's
+	 * error; one whose destination cannot keep the co-signer is a 503; neither
+	 * is delivered.
 	 *
-	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/changes/archive/2026-12-07-cosign-waits-on-the-case/specs/portal-form-identity/spec.md
 	 */
-	public function testACoSignedFormIsHeldInsteadOfDelivered(): void {
-		$render = $this->hostedForm();
-		$render['fields'][] = ['name' => 'partner', 'type' => 'email', 'cosigner' => true];
-		$flow = $this->createMock(\OCA\Portaliq\Service\Intake\PortalCosignFlow::class);
-		$flow->method('required')->willReturn(true);
-		$flow->expects($this->once())
-			->method('holdAtSubmit')
-			->with(
-				['slug' => 'gemeente-x', 'organisation' => 'gemeente-x'],
-				$this->anything(),
-				$this->anything(),
-				$this->callback(static fn (\OCA\Portaliq\Service\Intake\QueuedSubmission $held): bool => $held->portal === 'gemeente-x'
-					&& $held->route === 'aanvragen/verhuizing'
-					&& $held->answers === ['postcode' => '1234 AB', 'partner' => 'henk@example.nl']
-					&& $held->subjectRef === 'bsn-sanne')
-			)
-			->willReturn(['ok' => true, 'reference' => 'AANVRAAG-1', 'state' => 'awaiting-cosign', 'cosign' => ['state' => 'awaiting', 'name' => 'Henk', 'deadline' => '2026-10-22T10:00:00+00:00'], 'invited' => true]);
-		$controller = $this->controller(render: $render, subject: ['subjectRef' => 'bsn-sanne', 'trust' => 'substantial'], cosign: $flow);
-		$this->forbidSubmit = true;
-
-		$response = $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB', 'partner' => 'henk@example.nl']);
-
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame(
-			[
-				'reference' => 'AANVRAAG-1',
-				'state' => 'awaiting-cosign',
-				'cosign' => ['state' => 'awaiting', 'name' => 'Henk', 'deadline' => '2026-10-22T10:00:00+00:00'],
-				'confirmationText' => 'Bedankt, u hoort van ons.',
-				'confirmation' => null,
-				'mailedTo' => '',
-			],
-			$response->getData()
-		);
-	}//end testACoSignedFormIsHeldInsteadOfDelivered()
-
-	/**
-	 * A held submission without a co-signer address, or one nothing recorded, is refused and not delivered.
-	 *
-	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
-	 */
-	public function testAHoldThatFailsIsRefusedAndNotDelivered(): void {
-		$flow = $this->createMock(\OCA\Portaliq\Service\Intake\PortalCosignFlow::class);
-		$flow->method('required')->willReturn(true);
-		$flow->method('holdAtSubmit')->willReturnOnConsecutiveCalls(['ok' => false, 'errors' => ['partner' => 'Fill it in.']], ['ok' => false]);
-		$controller = $this->controller(render: $this->hostedForm(), cosign: $flow);
+	public function testACoSignedFormTheCaseCannotTakeIsRefusedAndNotDelivered(): void {
+		$binding           = ['portal' => 'gemeente-x', 'route' => 'aanvragen/verhuizing', 'cosign' => ['required' => true], 'destination' => ['register' => 'dossiq', 'schema' => 'case', 'subjectField' => 'portalSubject']];
+		$cases             = $this->createMock(\OCA\Portaliq\Service\Intake\CaseCosign::class);
+		$cases->method('prepare')->willReturnOnConsecutiveCalls(['errors' => ['partner' => 'Fill it in.']], null);
+		$controller         = $this->controller(render: $this->hostedForm(), binding: $binding, caseCosign: $cases);
 		$this->forbidSubmit = true;
 
 		$missing = $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB']);
@@ -1455,7 +1397,7 @@ class PortalIntakeControllerTest extends TestCase {
 
 		$this->assertSame([Http::STATUS_BAD_REQUEST, ['errors' => ['partner' => 'Fill it in.']]], [$missing->getStatus(), $missing->getData()]);
 		$this->assertSame([Http::STATUS_SERVICE_UNAVAILABLE, ['error' => 'cosign_unavailable']], [$down->getStatus(), $down->getData()]);
-	}//end testAHoldThatFailsIsRefusedAndNotDelivered()
+	}//end testACoSignedFormTheCaseCannotTakeIsRefusedAndNotDelivered()
 
 	/**
 	 * A form that needs no co-signer is delivered as before.
@@ -1463,11 +1405,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function testAFormWithoutCoSigningIsDelivered(): void {
-		$flow = $this->createMock(\OCA\Portaliq\Service\Intake\PortalCosignFlow::class);
-		$flow->method('required')->willReturn(false);
-		$flow->expects($this->never())->method('holdAtSubmit');
-
-		$data = $this->controller(render: $this->hostedForm(), cosign: $flow)->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB'])->getData();
+		$data = $this->controller(render: $this->hostedForm())->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB'])->getData();
 
 		$this->assertSame(['2026-0042', 'registered'], [$data['reference'], $data['state']]);
 		$this->assertCount(1, $this->submit->calls);
@@ -1478,14 +1416,11 @@ class PortalIntakeControllerTest extends TestCase {
 	 * invited to that case, and the submitter reads the reference and the
 	 * waiting line; nothing is held in the portal.
 	 *
-	 * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-cosign-waits-on-the-case/specs/portal-form-identity/spec.md
 	 */
 	public function testACoSignedFormCreatesTheCaseThatWaitsOnTheCoSigner(): void {
 		$render             = $this->hostedForm();
 		$render['fields'][] = ['name' => 'partner', 'type' => 'email', 'cosigner' => true];
-		$flow               = $this->createMock(\OCA\Portaliq\Service\Intake\PortalCosignFlow::class);
-		$flow->method('required')->willReturn(true);
-		$flow->expects($this->never())->method('holdAtSubmit');
 		$entry   = ['kind' => 'cosign', 'holderName' => 'Henk', 'holderEmail' => 'henk@example.nl', 'dueAt' => '2026-10-22', 'state' => 'awaiting', 'claimDigest' => str_repeat('a', 64)];
 		$waiting = ['entry' => $entry, 'code' => '7RQ-K3M', 'invitee' => ['email' => 'henk@example.nl', 'field' => 'partner', 'name' => 'Henk'], 'server' => ['intakeObligations' => [$entry]]];
 		$cases   = $this->createMock(\OCA\Portaliq\Service\Intake\CaseCosign::class);
@@ -1493,7 +1428,8 @@ class PortalIntakeControllerTest extends TestCase {
 		$cases->expects($this->once())->method('invited')
 			->with($this->anything(), $this->anything(), $waiting, $this->callback(static fn (array $submitted): bool => ($submitted['answer']['id'] ?? '') === 'u-1'))
 			->willReturn([['postcode' => '1234 AB'], ['state' => 'awaiting-cosign', 'cosign' => ['state' => 'awaiting', 'name' => 'Henk', 'deadline' => '2026-10-22']]]);
-		$controller = $this->controller(render: $render, subject: ['subjectRef' => 'bsn-sanne', 'trust' => 'substantial'], cosign: $flow, caseCosign: $cases);
+		$binding    = ['portal' => 'gemeente-x', 'route' => 'aanvragen/verhuizing', 'cosign' => ['required' => true], 'destination' => ['register' => 'dossiq', 'schema' => 'case', 'subjectField' => 'portalSubject']];
+		$controller = $this->controller(render: $render, binding: $binding, subject: ['subjectRef' => 'bsn-sanne', 'trust' => 'substantial'], caseCosign: $cases);
 
 		$data = $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB', 'partner' => 'henk@example.nl'])->getData();
 
@@ -1502,21 +1438,4 @@ class PortalIntakeControllerTest extends TestCase {
 		$this->assertCount(1, $this->submit->calls);
 		$this->assertSame([$entry], $this->submit->calls[0]['mapping']['fixed']['intakeObligations']);
 	}//end testACoSignedFormCreatesTheCaseThatWaitsOnTheCoSigner()
-
-	/**
-	 * A destination that does not keep the co-signer leaves the portal hold in place.
-	 *
-	 * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
-	 */
-	public function testADestinationWithoutTheFieldKeepsThePortalHold(): void {
-		$flow = $this->createMock(\OCA\Portaliq\Service\Intake\PortalCosignFlow::class);
-		$flow->method('required')->willReturn(true);
-		$flow->expects($this->once())->method('holdAtSubmit')->willReturn(['ok' => false]);
-		$cases = $this->createMock(\OCA\Portaliq\Service\Intake\CaseCosign::class);
-		$cases->method('prepare')->willReturn(null);
-		$controller         = $this->controller(render: $this->hostedForm(), cosign: $flow, caseCosign: $cases);
-		$this->forbidSubmit = true;
-
-		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB'])->getStatus());
-	}//end testADestinationWithoutTheFieldKeepsThePortalHold()
 }//end class
