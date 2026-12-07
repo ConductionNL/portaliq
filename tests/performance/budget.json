@@ -116,6 +116,12 @@
 			"budgetMs": 270,
 			"expires": "2027-03-01",
 			"reason": "Newman seeded flows (portaliq-api-flows): cleanup delete of a seeded object is an OpenRegister object write with its audit trail and hooks. Measured up to 498 ms over 3 runs on a clean NC34+PG16 php -S stack (7 Dec 2026); the write path needs an OpenRegister speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/portaliq/api/staff/quiet-hours",
+			"budgetMs": 230,
+			"expires": "2027-03-01",
+			"reason": "Newman seeded flows (portaliq-api-flows): storing a staff quiet-hours window looks up the caller's existing window and saves an OpenRegister object. Measured up to 431 ms over 3 runs on a clean NC34+PG16 php -S stack (7 Dec 2026); the write path needs an OpenRegister speed pass."
 		}
 	]
 }

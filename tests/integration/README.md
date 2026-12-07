@@ -61,6 +61,12 @@ collection reruns on the same instance:
   empty audience 422 that leaves it unsent, delete both, 404 after.
 - `12 seeded: event`: create with RSVP, no start 400, listed as draft, publish,
   listed as published, delete, gone from the list, 404 after.
+- `13 seeded: preferences per user`: a value stored by the admin is invisible to the
+  other user and stays untouched by theirs, a key of only invalid characters 400,
+  anonymous 401, cleared with an empty value.
+- `14 seeded: staff quiet hours per user`: default 22:00-07:00, own window stored and
+  read back, other user keeps the default, an impossible time 400 leaves the window,
+  anonymous 401, default restored.
 
 The OpenRegister writes in these flows (create, update, publish, delete) take
 350-500 ms on a php -S stack; `tests/performance/budget.json` holds dated
