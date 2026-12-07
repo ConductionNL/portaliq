@@ -745,7 +745,6 @@
 </template>
 
 <script>
-import '@utrecht/button-link-css/dist/index.css'
 import { defineAsyncComponent } from 'vue'
 import CalendarBlock from '../../components/collections/CalendarBlock.vue'
 import CollectionTable from '../../components/collections/CollectionTable.vue'
@@ -827,6 +826,8 @@ import { hiddenWhenEmpty } from './hiddenWhenEmpty.js'
 import { resolveBlocks, withoutRecordWrites } from './pageBlocks.js'
 import { showsRecordSwitcher } from './recordSwitcher.js'
 import { collectionsTranslator, pageLocale } from './translate.js'
+
+import '@utrecht/button-link-css/dist/index.css'
 
 /**
  * Where a record link is kept across the sign-in.

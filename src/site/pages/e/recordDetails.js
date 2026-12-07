@@ -10,8 +10,8 @@
 //
 // @spec openspec/changes/details-from-linked-record/specs/registered-details/spec.md
 
-import { calendarDate } from './format.js'
 import { readsEnglish } from '../../../shared/readingLanguage.js'
+import { calendarDate } from './format.js'
 
 /**
  * The value at a dotted path (`address.place`, `activities.0.code`), or undefined.

@@ -27,7 +27,7 @@ const root = new URL('../', import.meta.url)
 const read = (path) => readFileSync(new URL(path, root), 'utf8')
 // A schema or register version at least `floor`: later changes bump it, and
 // an exact pin turned this spec red on every bump.
-const atLeast = (version, floor) => {
+function atLeast (version, floor) {
 	const parts = version.split('.').map(Number)
 	for (let i = 0; i < floor.length; i++) {
 		if (parts[i] !== floor[i]) {
