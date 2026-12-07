@@ -6551,6 +6551,7 @@ body:has(.pq-plain__header) .pq-site__skip {
 	}
 
 	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part--aside > .pq-block-note--tint :is(.pq-block-note__text, .pq-block-note__lines) {
+		color: var(--nldesign-color-text, inherit);
 		font-size: var(--nldesign-website-note-tint-font-size, 15px);
 		font-weight: var(--nldesign-website-note-tint-font-weight, 300);
 		line-height: var(--nldesign-website-note-tint-line-height, 1.5);
