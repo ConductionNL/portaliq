@@ -433,6 +433,7 @@
 					:showTimeline="item.block.timeline !== false"
 					:display="item.block.display || ''"
 					:link="item.block.link || null"
+					:omit="item.block.omit || []"
 					:t="tr"
 					:locale="lang"
 					@navigate="$emit('navigate', $event)"

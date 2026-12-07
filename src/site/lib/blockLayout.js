@@ -192,6 +192,12 @@ function laidOut(block, entry, locale) {
 	if (link) {
 		changed.link = link
 	}
+	// The fields a detail block leaves out (`omit`), such as the team a side
+	// note already shows (board kvk/PtStatus 'Behandeld door').
+	const omit = block.type === 'detail' ? omittedFields(entry.omit) : []
+	if (omit.length > 0) {
+		changed.omit = omit
+	}
 	return changed
 }
 
@@ -229,6 +235,23 @@ export function stepsCount(template, steps) {
 	}
 	const done = steps.filter((step) => step?.state === 'done').length
 	return text.replace(/\{done\}/g, String(done)).replace(/\{total\}/g, String(steps.length))
+}
+
+/**
+ * The field names a detail block leaves out: at most 20, each a field name.
+ *
+ * @param {unknown} omit The entry's `omit`.
+ * @return {Array<string>} The names.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-leave-fields-out-of-a-detail-block
+ */
+export function omittedFields(omit) {
+	if (!Array.isArray(omit)) {
+		return []
+	}
+	return omit
+		.filter((name) => typeof name === 'string' && /^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(name))
+		.filter((name, i, all) => all.indexOf(name) === i)
+		.slice(0, 20)
 }
 
 /**
