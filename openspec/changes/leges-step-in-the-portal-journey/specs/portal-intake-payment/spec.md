@@ -24,3 +24,23 @@ The portal site SHALL render a `payment` journey step of provider `shillinq` wit
 - **GIVEN** the step answers `blocked`
 - **WHEN** the resident has paid and checks again
 - **THEN** the next answer `complete` becomes the step's outcome
+
+### Requirement: A portal page runs a published journey through a portal-session proxy (REQ-IPS-009)
+
+The portal SHALL offer a site page kind `journey` whose menu entry names a published OpenRegister journey as `page.journey`; the page SHALL mount nextcloud-vue's `CnJourney` for it. Because a resident holds a portal bearer and not a Nextcloud session, the portal SHALL proxy the journey and its run: `GET /portal/api/journeys/{journeyId}` (the journey, without OpenRegister's storage metadata), `POST …/runs/answer`, `POST …/runs/save` and `GET …/runs/resume`, calling OpenRegister's journey-run service in process. The subject SHALL come from the portal bearer only and SHALL be the run's asserted owner `portal:<subjectRef>`, so the run and what its steps write are the subject's and only that subject resumes it; a save SHALL mint no resume token. Without a portal session every route SHALL answer 401 and reach nothing; OpenRegister's refusal SHALL keep its status and body; without OpenRegister a route SHALL answer 503. While the page is on screen the run store's requests SHALL carry the portal bearer and no Nextcloud request token, and the browser SHALL NOT call OpenRegister.
+
+#### Scenario: A resident answers a writing step
+- **GIVEN** a signed-in resident on the journey page of published journey `J`
+- **WHEN** they complete a step that declares writes
+- **THEN** the site posts the step's answers to `/portal/api/journeys/J/runs/answer` with the portal bearer
+- **AND** OpenRegister commits the writes owned by `portal:<subjectRef>` and the written object reaches the `payment` step
+
+#### Scenario: Another resident cannot resume the run
+- **GIVEN** resident A saved a run of journey `J`
+- **WHEN** resident B asks `/portal/api/journeys/J/runs/resume`
+- **THEN** the answer is 404, the same as for no run at all
+
+#### Scenario: No session reaches nothing
+- **GIVEN** a request without a portal bearer
+- **WHEN** it asks any of the four journey routes
+- **THEN** the answer is 401 and OpenRegister's run service is not called

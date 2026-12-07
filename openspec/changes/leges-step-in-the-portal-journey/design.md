@@ -33,3 +33,34 @@ the step. `blocked` keeps the resident on the step with "check again".
 
 The site's form words are Dutch constants in a words module, as the intake
 form's are (`draftWords.js`); this renderer follows them.
+
+## D5. Mounting the journey: an in-process proxy, the subject as owner
+
+OpenRegister's journey-run API is a Nextcloud route that knows a Nextcloud
+user or an anonymous token holder; a resident is neither. Portaliq already
+saves a form's answers as a journey run by calling `JourneyRunService` in
+process with the asserted owner `portal:<subjectRef>` (`FormRunDrafts`), and
+OpenRegister's run service treats an asserted owner as signed in. The journey
+page does the same for the whole run: `PortalJourneyRuns` resolves the service
+by name (503 without OpenRegister) and every route reads the subject from the
+bearer (401 without one). The journey itself is read through `resolve()`, so
+OpenRegister keeps deciding whether it is published and who may run it.
+Anonymous runs are not proxied: the page lives in the signed-in area.
+
+## D6. CnJourney runs in a bundle of its own
+
+`CnJourney` renders with @nextcloud/vue. As a lazy chunk of the site it
+measured 1.28 MiB, and one module alone (@nextcloud/vue's l10n chunk, 504 KiB)
+is larger than the site's 433 KiB asset limit, so no split fits the budget.
+Like the editor, the journey is its own bundle (`portaliq-journey`, own Vue,
+own chunk prefix and runtime global), loaded with a script tag only when a
+resident opens a journey page; the visitor's entry and chunks do not change.
+The site's page (`JourneyPage.vue`, kind `journey`, `page.journey` names the
+journey) reads the journey through the proxy and mounts the bundle in place.
+
+Two things must share `CnJourney`'s module copies, so they live in the bundle:
+the run store's transport (cnFetch's public transport: the portal bearer to
+the proxy, no Nextcloud request token) and the portal's `payment` renderer,
+which the bundle registers again so it renders with the bundle's Vue (D2).
+The renderer registry sits on `globalThis`, so the bundle's registration
+replaces the site's for provider `shillinq`.
