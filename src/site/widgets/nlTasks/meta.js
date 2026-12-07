@@ -16,6 +16,12 @@ export const metaOf = {
 	label: 'Mijn taken',
 	nlds: 'Task List',
 	synonyms: ['taken', 'te doen', 'actie nodig', 'tasks'],
+	description:
+		'De taken van wie is ingelogd, met de datum waarvoor ze klaar moeten zijn.',
+	sampleContent: {
+		label: 'Mijn taken',
+		limit: 3,
+	},
 	fields: [
 		{ name: 'label', kind: 'string', label: 'Kop' },
 		{

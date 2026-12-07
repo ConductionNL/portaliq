@@ -16,6 +16,20 @@ export const metaOf = {
 	label: 'Cijfers',
 	nlds: 'Data Summary',
 	synonyms: ['kengetallen', 'overzicht', 'aantallen', 'kpi', 'figures'],
+	description: 'Een paar cijfers op een rij.',
+	sampleContent: {
+		label: 'Cijfers',
+		items: [
+			{
+				value: '3',
+				label: 'Open zaken',
+			},
+			{
+				value: '1',
+				label: 'Taak',
+			},
+		],
+	},
 	fields: [
 		{ name: 'label', kind: 'string', label: 'Kop' },
 		{ name: 'app', kind: 'string', label: 'App' },

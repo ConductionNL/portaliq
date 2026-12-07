@@ -103,7 +103,9 @@ export { loaders, SIGNED_IN_WIDGETS } from './loaders.js'
  * @property {string} label The Dutch label an editor reads.
  * @property {string} nlds The component's name on nldesignsystem.nl.
  * @property {Array<string>} synonyms Other words an editor may search for.
- * @property {Array<{name: string, kind: string, label: string, picker?: ('source'|'columns')}>} fields What the author may edit; `picker` adds the choices an app declares for its public index (editor-blocks-read-public-app-data).
+ * @property {string} description One line in the gallery that says what the widget does.
+ * @property {object} sampleContent The props a gallery miniature renders, keyed by field name.
+ * @property {Array<{name: string, kind: string, label: string, required?: boolean, picker?: ('source'|'columns')}>} fields What the author may edit; `picker` adds the choices an app declares for its public index (editor-blocks-read-public-app-data).
  * @property {{gridWidth: number, gridHeight: number}} defaultSize Its first geometry.
  * @property {('public'|'signedIn')} scope Whether it needs a signed-in visitor.
  */
@@ -258,6 +260,33 @@ function scopeProblems(meta, key) {
 			]
 }
 
+/**
+ * @param {object} meta The candidate.
+ * @param {string} key The key it is registered under.
+ * @return {Array<string>} A problem for an empty gallery line, and for sample content that is not an object of the meta's own fields.
+ */
+function galleryProblems(meta, key) {
+	const problems = []
+	if (typeof meta.description !== 'string' || meta.description.trim() === '') {
+		problems.push(`${key}: description is empty`)
+	}
+
+	const sample = meta.sampleContent
+	if (!sample || typeof sample !== 'object' || Array.isArray(sample)) {
+		problems.push(`${key}: sampleContent is not an object`)
+		return problems
+	}
+
+	const names = new Set((meta.fields || []).map((field) => field.name))
+	for (const name of Object.keys(sample)) {
+		if (!names.has(name)) {
+			problems.push(`${key}: sampleContent.${name} is not one of its fields`)
+		}
+	}
+
+	return problems
+}
+
 /** The checks of a meta, in the order their problems are reported. */
 const META_CHECKS = [
 	keyProblems,
@@ -266,6 +295,7 @@ const META_CHECKS = [
 	listProblems,
 	sizeProblems,
 	scopeProblems,
+	galleryProblems,
 ]
 
 /**

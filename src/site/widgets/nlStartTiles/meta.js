@@ -16,6 +16,11 @@ export const metaOf = {
 	label: 'Starttegels',
 	nlds: 'Link List, Card',
 	synonyms: ['regelen', 'aanvragen', 'tegels', 'direct regelen', 'start', 'tiles'],
+	description: 'Tegels om mee te beginnen, op de startpagina.',
+	sampleContent: {
+		heading: 'Waar ben je naar op zoek?',
+		columns: 3,
+	},
 	fields: [
 		{ name: 'heading', kind: 'string', label: 'Kop' },
 		{ name: 'columns', kind: 'number', label: 'Kolommen (2, 3 of 4)' },

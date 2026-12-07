@@ -26,6 +26,12 @@ export const metaOf = {
 		'afspraak',
 		'zonder inloggen',
 	],
+	description: 'Het antwoord op een opzoekformulier, uit een app.',
+	sampleContent: {
+		notFound: 'We vinden niets bij dit nummer en deze postcode.',
+		backLabel: 'Terug naar de startpagina',
+		backHref: '/',
+	},
 	fields: [
 		{
 			name: 'app',

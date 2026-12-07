@@ -4157,7 +4157,11 @@
         "overlineFields": "overlineFields",
         "password draws the account fields (e-mail address and password) on the card for the nextcloud way in; they go to the instance's own sign-in. Empty keeps one button.": "password tekent de accountvelden (e-mailadres en wachtwoord) op de kaart voor de manier van inloggen via nextcloud; ze gaan naar de eigen inlog van de installatie. Leeg houdt één knop.",
         "primary-light lays the page on the set's light primary band, edge to edge. Empty keeps the page ground.": "primary-light legt de pagina op de lichte primaire band van de set, van rand tot rand. Leeg houdt de achtergrond van de pagina.",
-        "statusLabels": "statusLabels"
+        "statusLabels": "statusLabels",
+        "This widget has nothing to set.": "Deze widget heeft niets om in te stellen.",
+        "(required)": "(verplicht)",
+        "Type a number.": "Typ een getal.",
+        "Fill in {field}.": "Vul {field} in."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

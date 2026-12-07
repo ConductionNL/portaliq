@@ -3998,7 +3998,11 @@
         "overlineFields": "overlineFields",
         "password draws the account fields (e-mail address and password) on the card for the nextcloud way in; they go to the instance's own sign-in. Empty keeps one button.": "password draws the account fields (e-mail address and password) on the card for the nextcloud way in; they go to the instance's own sign-in. Empty keeps one button.",
         "primary-light lays the page on the set's light primary band, edge to edge. Empty keeps the page ground.": "primary-light lays the page on the set's light primary band, edge to edge. Empty keeps the page ground.",
-        "statusLabels": "statusLabels"
+        "statusLabels": "statusLabels",
+        "This widget has nothing to set.": "This widget has nothing to set.",
+        "(required)": "(required)",
+        "Type a number.": "Type a number.",
+        "Fill in {field}.": "Fill in {field}."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -16,6 +16,11 @@ export const metaOf = {
 	label: 'Nieuwste berichten',
 	nlds: 'Task List, Data Badge',
 	synonyms: ['berichten', 'inbox', 'post', 'messages'],
+	description: 'De nieuwste berichten van wie is ingelogd.',
+	sampleContent: {
+		label: 'Nieuwste berichten',
+		limit: 3,
+	},
 	fields: [
 		{ name: 'label', kind: 'string', label: 'Kop' },
 		{ name: 'app', kind: 'string', label: 'App (leeg: alle berichten)' },
