@@ -456,6 +456,12 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'portalIntakeDraft#save', 'url' => '/portal/api/intake/drafts', 'verb' => 'POST'],
         ['name' => 'portalIntakeDraft#own', 'url' => '/portal/api/intake/drafts', 'verb' => 'GET'],
         ['name' => 'portalIntakeDraft#resume', 'url' => '/portal/api/intake/drafts/resume', 'verb' => 'POST'],
+        // A published journey run by a signed-in resident (leges-step-in-the-portal-journey 4): the
+        // portal-session proxy of OpenRegister's journey-run API that a portal page mounts CnJourney on.
+        ['name' => 'portalJourneyRun#journey', 'url' => '/portal/api/journeys/{journeyId}', 'verb' => 'GET'],
+        ['name' => 'portalJourneyRun#answer', 'url' => '/portal/api/journeys/{journeyId}/runs/answer', 'verb' => 'POST'],
+        ['name' => 'portalJourneyRun#save', 'url' => '/portal/api/journeys/{journeyId}/runs/save', 'verb' => 'POST'],
+        ['name' => 'portalJourneyRun#resume', 'url' => '/portal/api/journeys/{journeyId}/runs/resume', 'verb' => 'GET'],
 
         // The citizen's own identity (portal-identity-and-the-organisations-cases):
         // the challenge this portal runs itself, the one-time reference link

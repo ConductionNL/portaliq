@@ -87,6 +87,65 @@ final class JourneyRunFake {
 	}//end start()
 
 	/**
+	 * The answers, as `{journey, step, answers, owner, draftId, key}`.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	public array $answers = [];
+
+	/**
+	 * The published journey: its body, with storage metadata.
+	 *
+	 * @param string        $journeyId The journey.
+	 * @param FormSubmitter $submitter Who runs it.
+	 *
+	 * @return object A definition with a public `body`.
+	 */
+	public function resolve(string $journeyId, FormSubmitter $submitter): object {
+		$this->refuseIfAsked();
+
+		return (object)[
+			'id' => $journeyId,
+			'body' => [
+				'@self' => ['register' => 'forms', 'owner' => 'admin'],
+				'title' => 'Aanvraag',
+				'steps' => [['id' => 'form', 'writes' => [['as' => 'application']]], ['id' => 'pay', 'type' => 'payment', 'provider' => 'shillinq']],
+			],
+		];
+	}//end resolve()
+
+	/**
+	 * Answer a step: recorded, and committed as one written object.
+	 *
+	 * @param string               $journeyId      The journey.
+	 * @param string               $stepId         The step.
+	 * @param array<string, mixed> $answers        The answers.
+	 * @param FormSubmitter        $submitter      Who runs it.
+	 * @param string|null          $idempotencyKey The key.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public function answer(string $journeyId, string $stepId, array $answers, FormSubmitter $submitter, ?string $idempotencyKey = null): array {
+		$this->refuseIfAsked();
+		$this->answers[] = [
+			'journey' => $journeyId,
+			'step' => $stepId,
+			'answers' => $answers,
+			'owner' => $submitter->owner?->value(),
+			'draftId' => $submitter->draftId,
+			'key' => $idempotencyKey,
+		];
+
+		return [
+			'journey' => $journeyId,
+			'step' => $stepId,
+			'next' => 'pay',
+			'fields' => [],
+			'committed' => ['objects' => [['as' => 'application', 'id' => 'app-1', 'register' => 'r', 'schema' => 's']]],
+		];
+	}//end answer()
+
+	/**
 	 * Save a run: an asserted owner's, or a token's (minted on the first save).
 	 *
 	 * @param string               $journeyId The journey.
