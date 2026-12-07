@@ -7,7 +7,7 @@
 // @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-stand-on-the-tint
 
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { asideNotesFor, noteForRecord } from '../src/site/components/mijn/blockNotes.js'
 
