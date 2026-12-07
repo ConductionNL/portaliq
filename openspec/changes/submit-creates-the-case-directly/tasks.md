@@ -41,6 +41,7 @@
 - [ ] 4.3 (live pass, decision 139) When the drain reports zero: remove `PortalIntakeQueue`, `PortalIntakeDeliveryJob` (and its `info.xml` entry), both schemas, `landingPageSubmission` with `LandingPageSubmissionDispatchListener`, and the `@spec` tags pointing at the archived intake changes; record the count in the pull request
   - Already done: `PortalIntakeDeliveryJob` and its `info.xml` entry are removed now (it was the `_rbac: false` path, task 2.3); queued entries wait for `occ portaliq:intake:drain`. Left until zero: `PortalIntakeQueue` (drain and old-reference status), both schemas.
   - 2 Dec 2026 (pq-live, local instance with the Zuiddrecht set): `occ portaliq:intake:drain` reports 0 delivered, 0 refused, 0 still waiting, 0 landing-page submissions waiting. A fresh instance always says zero; the removal waits for zero on the instances that held the old queue (the demo hosts), so it is not done here.
+  - Laptop demo host, 7 Dec 2026 (localhost-1; Ruben's 7 Dec decision: the laptop counts as the demo host; NC 34.0.0 + PostgreSQL 16, OpenRegister main 9b45fde8, zuiddrecht example set): `occ portaliq:intake:drain --dry-run` (portaliq development 529cf774) reports Waiting 0, Drafts waiting 0, Landing-page submissions waiting 0. Zero on the demo host; the removal is handed back to a cloud lane.
 
 ## 5. Drafts
 
@@ -56,6 +57,7 @@
   - Built: `SchemaForm.saveDraft` uploads picked files into the draft id through the existing upload route; the site shows the draft as "Voorlopig" (decision 200). Test: tests/site-form-drafts.spec.mjs.
 - [ ] 5.5 (live pass, decision 139) When the drain reports zero drafts waiting: remove `portalDraft`, `PortalDraftStore`, `PortalDraftPurgeJob` (and its `info.xml` entry)
   - 2 Dec 2026 (pq-live): the same drain reports 0 drafts moved, 0 kept, 0 still waiting on the local instance; the removal waits for zero on the demo hosts, as 4.3.
+  - Laptop demo host, 7 Dec 2026 (localhost-1; Ruben's 7 Dec decision: the laptop counts as the demo host; NC 34.0.0 + PostgreSQL 16, OpenRegister main 9b45fde8, zuiddrecht example set): the same drain reports Drafts waiting 0 and `portalDraft` holds 0 rows. The removal is handed back to a cloud lane.
 
 ## 6. Amend the open changes this touches
 
