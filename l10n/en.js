@@ -27,7 +27,14 @@ OC.L10N.register(
         "{displayName}, namens {onBehalfOf}": "{displayName}, on behalf of {onBehalfOf}",
         "Nog niet ingelogd": "Not signed in yet",
         "_%n page waits to be published_::_%n pages wait to be published_": ["%n page waits to be published","%n pages wait to be published"],
-        "_%n result_::_%n results_": ["%n result","%n results"]
+        "_%n result_::_%n results_": ["%n result","%n results"],
+        "_%n click_::_%n clicks_": ["%n click","%n clicks"],
+        "_Roll-up of %n portal: the figures are the sum of its daily records, so a visitor of two portals counts twice._::_Roll-up of %n portals: the figures are the sum of their daily records, so a visitor of two portals counts twice._": ["Roll-up of %n portal: the figures are the sum of its daily records, so a visitor of two portals counts twice.","Roll-up of %n portals: the figures are the sum of their daily records, so a visitor of two portals counts twice."],
+        "_Last %n day_::_Last %n days_": ["Last %n day","Last %n days"],
+        "_kept for %n day_::_kept for %n days_": ["kept for %n day","kept for %n days"],
+        "_%n recording exists_::_%n recordings exist_": ["%n recording exists","%n recordings exist"],
+        "_Recordings are kept for %n day, then deleted with the raw events._::_Recordings are kept for %n days, then deleted with the raw events._": ["Recordings are kept for %n day, then deleted with the raw events.","Recordings are kept for %n days, then deleted with the raw events."],
+        "_in %n day_::_in %n days_": ["in %n day","in %n days"]
     },
     "nplurals=2; plural=(n != 1);"
 )
