@@ -122,7 +122,7 @@ class PortalJourneyRuns implements PortalJourneyRunsInterface {
 				journeyId: $journeyId,
 				stepId: $stepId,
 				answers: $answers,
-				submitter: $submitter,
+				submitter: self::withDraft(service: $service, submitter: $submitter, journeyId: $journeyId, stepId: $stepId, answers: $answers),
 				idempotencyKey: $idempotencyKey
 			)
 		);
@@ -189,6 +189,50 @@ class PortalJourneyRuns implements PortalJourneyRunsInterface {
 			)
 		);
 	}//end resume()
+
+	/**
+	 * The submitter a step is answered with: with a draft of the subject's own
+	 * when the step writes one object and the run has none yet.
+	 *
+	 * OpenRegister commits a write without a draft as the session user, and a
+	 * resident is none, so that write is refused (403); a draft the subject
+	 * saved leaves draft under its owner. CnJourney answers a writing first
+	 * step without saving it, so the proxy saves it here first.
+	 *
+	 * @param object               $service   OpenRegister's run service.
+	 * @param FormSubmitter        $submitter The subject's submitter.
+	 * @param string               $journeyId The journey object's uuid.
+	 * @param string               $stepId    The step answered.
+	 * @param array<string, mixed> $answers   The answers in scope.
+	 *
+	 * @return FormSubmitter
+	 *
+	 * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
+	 */
+	private static function withDraft(object $service, FormSubmitter $submitter, string $journeyId, string $stepId, array $answers): FormSubmitter {
+		if ($submitter->draftId !== null || $submitter->owner === null) {
+			return $submitter;
+		}
+
+		$definition = $service->resolve(journeyId: $journeyId, submitter: $submitter);
+		$writes     = [];
+		if (is_object($definition) === true && method_exists($definition, 'writesOf') === true) {
+			$writes = (array)$definition->writesOf(stepId: $stepId);
+		}
+
+		if (count($writes) !== 1 || trim((string)($writes[0]['forEach'] ?? '')) !== '') {
+			// No write, or several or repeating ones: a draft is one object.
+			return $submitter;
+		}
+
+		$draft = $service->save(journeyId: $journeyId, stepId: $stepId, answers: $answers, submitter: $submitter, token: null);
+		$id    = trim((string)($draft['id'] ?? ''));
+		if ($id === '') {
+			return $submitter;
+		}
+
+		return new FormSubmitter(draftId: $id, owner: $submitter->owner);
+	}//end withDraft()
 
 	/**
 	 * Call the run service as the subject: its answer, its refusal, or 503.
