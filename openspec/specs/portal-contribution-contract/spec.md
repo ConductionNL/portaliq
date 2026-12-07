@@ -4621,6 +4621,20 @@ On a record page drawn as cards with an aside, the main and aside columns SHALL 
 - WHEN Fenna opens her case
 - THEN the main column is 762.7px and the aside 381.3px wide, 20px apart
 
+### Requirement: The Mijn KVK case lead says what the status means
+The mijn-kvk portal's head over an open case SHALL end its intro with the case's public status description when
+the case carries one, and SHALL read as before when it carries none.
+
+#### Scenario: A registration under assessment
+- **GIVEN** case HR-2026-0412 in status Beoordeling, whose public description is "Je opgave is gecontroleerd. We nemen nu een besluit."
+- **WHEN** Fenna opens the case in Mijn KVK
+- **THEN** the lead reads "Ontvangen op ... Je hoort uiterlijk ... van ons. Je opgave is gecontroleerd. We nemen nu een besluit."
+
+#### Scenario: A status without a public description
+- **GIVEN** a case whose status has no public description
+- **WHEN** the applicant opens it
+- **THEN** the lead reads "Ontvangen op ... Je hoort uiterlijk ... van ons." as before
+
 ## Non-Functional Requirements
 
 - **Performance:** trust filtering adds no OpenRegister queries; `scopeClaim`
