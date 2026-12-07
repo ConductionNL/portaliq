@@ -1183,6 +1183,7 @@
 				"type": "tasks",
 				"collection": "vragenAanU",
 				"place": "main",
+				"display": "checklist",
 				"label": "Dit kun je nu doen",
 				"labels": {
 					"en": "What you can do now"

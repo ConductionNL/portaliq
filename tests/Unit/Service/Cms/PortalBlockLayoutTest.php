@@ -257,6 +257,31 @@ class PortalBlockLayoutTest extends TestCase {
 	}//end testATasksEntryMayListTheUnfinishedForms()
 
 	/**
+	 * A tasks block may draw as a checklist with ticked rows; checklist and
+	 * doneWhen are kept on a tasks block only (tasks-checklist-display).
+	 *
+	 * @return void
+	 */
+	public function testATasksEntryMayDrawAsAChecklist(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'display' => 'checklist', 'doneWhen' => ['field' => 'state', 'in' => ['answered']]],
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'doneWhen' => ['field' => 'state', 'in' => []], 'order' => 1],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'display' => 'checklist', 'doneWhen' => ['field' => 'state', 'in' => ['x']], 'order' => 2],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'display' => 'checklist', 'doneWhen' => ['field' => 'state', 'in' => ['answered']]],
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'order' => 1],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'order' => 2],
+			],
+			actual: $layout,
+		);
+	}//end testATasksEntryMayDrawAsAChecklist()
+
+	/**
 	 * A documents block may leave out its add button; only false on a documents block is kept (record-cards).
 	 *
 	 * @return void

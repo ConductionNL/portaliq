@@ -383,6 +383,8 @@ export default {
 		'Your requests': 'Uw aanvragen',
 		'{count} people are registered at this address.':
 			'Op dit adres staan {count} personen ingeschreven.',
+		'1 person is registered at this address.':
+			'Op dit adres staat 1 persoon ingeschreven.',
 		'{name} has been added to your case.': '{name} is aan uw zaak toegevoegd.',
 	},
 	en: {
@@ -759,6 +761,8 @@ export default {
 		'Your requests': 'Your requests',
 		'{count} people are registered at this address.':
 			'{count} people are registered at this address.',
+		'1 person is registered at this address.':
+			'1 person is registered at this address.',
 		'{name} has been added to your case.': '{name} has been added to your case.',
 	},
 }

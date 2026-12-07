@@ -113,7 +113,7 @@ export function canExtend(times, nowSeconds) {
 export function remainingText(seconds, t) {
 	const left = Math.max(0, Math.round(seconds))
 	if (left < 60) {
-		return t('{count} seconds', { count: left })
+		return left === 1 ? t('1 second') : t('{count} seconds', { count: left })
 	}
 	const minutes = Math.ceil(left / 60)
 	return minutes === 1 ? t('1 minute') : t('{count} minutes', { count: minutes })

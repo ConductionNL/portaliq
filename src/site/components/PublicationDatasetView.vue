@@ -118,6 +118,7 @@
 			<NlLocationMap
 				v-else-if="!asTable && view.kind === 'map'"
 				:heading="t('{count} points')"
+				:headingOne="t('1 point')"
 				:locations="places"
 				:allLabel="t('All points')"
 				:filterLabel="t('Kind of point')"
@@ -169,9 +170,11 @@
 				v-if="view.kind === 'map' && data && data.skipped > 0"
 				class="pq-dataset-view__note">
 				{{
-					t('{count} rows without a location are not on the map.', {
-						count: data.skipped,
-					})
+					data.skipped === 1
+						? t('1 row without a location is not on the map.')
+						: t('{count} rows without a location are not on the map.', {
+								count: data.skipped,
+							})
 				}}
 			</p>
 
