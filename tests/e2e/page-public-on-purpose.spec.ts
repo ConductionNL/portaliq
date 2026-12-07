@@ -124,7 +124,7 @@ async function choosePublish(page: Page) {
 		timeout: 30_000,
 	})
 	await page.getByTestId('designer-publish').click()
-	const dialog = page.getByTestId('publish-page-dialog')
+	const dialog = page.getByTestId('cn-publish-page-dialog')
 	await expect(dialog).toBeVisible()
 	return dialog
 }
@@ -244,8 +244,8 @@ test.describe.serial('page-public-on-purpose', () => {
 
 		await signInAsEditor(page)
 		const dialog = await choosePublish(page)
-		await dialog.getByTestId('publish-page-cancel').click()
-		await expect(page.getByTestId('publish-page-dialog')).toHaveCount(0)
+		await dialog.getByTestId('cn-publish-page-cancel').click()
+		await expect(page.getByTestId('cn-publish-page-dialog')).toHaveCount(0)
 
 		expect(await readSignedOut(ROUTE), 'cancel must not publish').toEqual(
 			unknown,
@@ -265,7 +265,7 @@ test.describe.serial('page-public-on-purpose', () => {
 		await expect(dialog).toContainText(
 			/Anyone can read this page, without signing in\.|Iedereen kan deze pagina lezen, zonder in te loggen/,
 		)
-		const address = dialog.getByTestId('publish-page-address')
+		const address = dialog.getByTestId('cn-publish-page-address')
 		await expect(address).toHaveAttribute(
 			'href',
 			new RegExp(`route=${encodeURIComponent(ROUTE)}`),
@@ -274,7 +274,7 @@ test.describe.serial('page-public-on-purpose', () => {
 			'href',
 			new RegExp(`portal=${encodeURIComponent(SITE_PORTAL)}`),
 		)
-		await dialog.getByTestId('publish-page-confirm').click()
+		await dialog.getByTestId('cn-publish-page-confirm').click()
 		await expect(page.getByTestId('designer-notice')).toBeVisible()
 
 		const read = await readSignedOut(ROUTE)

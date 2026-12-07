@@ -206,14 +206,17 @@
 			:pageId="pageId"
 			:busy="state.saving"
 			@restore="restoreVersion" />
-		<PublishPageDialog
-			v-if="confirmingPublish"
+		<CnPublishPageDialog
+			:open="confirmingPublish"
+			:pageName="page.title || ''"
+			public
 			:address="siteUrl"
 			@close="publishConfirmed" />
 	</div>
 </template>
 
 <script>
+import { CnPublishPageDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
@@ -227,7 +230,6 @@ import Redo from 'vue-material-design-icons/Redo.vue'
 import Undo from 'vue-material-design-icons/Undo.vue'
 import MediaPickerDialog from '../dialogs/MediaPickerDialog.vue'
 import PageHistoryDialog from '../dialogs/PageHistoryDialog.vue'
-import PublishPageDialog from '../dialogs/PublishPageDialog.vue'
 import PageGridEditor from '../editor/PageGridEditor.vue'
 import {
 	blockToPage,
@@ -258,7 +260,7 @@ export default {
 		NcNoteCard,
 		PageGridEditor,
 		PageHistoryDialog,
-		PublishPageDialog,
+		CnPublishPageDialog,
 		Plus,
 		Redo,
 		Undo,

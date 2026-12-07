@@ -166,20 +166,22 @@
 			:pageId="pageId"
 			:busy="state.saving"
 			@restore="restore" />
-		<PublishPageDialog
-			v-if="confirmingPublish"
+		<CnPublishPageDialog
+			:open="confirmingPublish"
+			:pageName="state.page?.title || ''"
+			public
 			:address="publicAddress"
 			@close="publish" />
 	</section>
 </template>
 
 <script>
+import { CnPublishPageDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { register, translate } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import { reactive } from 'vue'
 import PageHistoryDialog from '../dialogs/PageHistoryDialog.vue'
-import PublishPageDialog from '../dialogs/PublishPageDialog.vue'
 import PageGridEditor from './PageGridEditor.vue'
 import SiteMenuPanel from './SiteMenuPanel.vue'
 import SitePagesPanel from './SitePagesPanel.vue'
@@ -228,7 +230,7 @@ export default {
 		NcNoteCard,
 		PageGridEditor,
 		PageHistoryDialog,
-		PublishPageDialog,
+		CnPublishPageDialog,
 		SiteMenuPanel,
 		SitePagesPanel,
 	},
