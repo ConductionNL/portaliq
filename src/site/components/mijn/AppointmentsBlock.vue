@@ -72,7 +72,7 @@ import { loadRecordAnswer, recordIdOf } from './recordAnswer.js'
 import { mijnTranslator } from './rows.js'
 
 /**
- * @spec openspec/changes/case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-an-appointments-block-draws-an-appointment-as-a-date-tile-a-title-a-line-and-a-badge
+ * @spec openspec/changes/archive/2026-12-07-case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-an-appointments-block-draws-an-appointment-as-a-date-tile-a-title-a-line-and-a-badge
  */
 export default {
 	name: 'AppointmentsBlock',
@@ -142,7 +142,7 @@ export default {
 		 * The rows: every appointment with its tile, line and badge.
 		 *
 		 * @return {Array<object>} The rows.
-		 * @spec openspec/changes/case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-an-appointments-block-draws-an-appointment-as-a-date-tile-a-title-a-line-and-a-badge
+		 * @spec openspec/changes/archive/2026-12-07-case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-an-appointments-block-draws-an-appointment-as-a-date-tile-a-title-a-line-and-a-badge
 		 */
 		rows() {
 			return appointmentRows(this.answer?.appointments, {
@@ -156,7 +156,7 @@ export default {
 		 * Whether the card draws nothing: a record with no appointments.
 		 *
 		 * @return {boolean} True when the answer holds none.
-		 * @spec openspec/changes/case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-a-record-without-appointments-draws-no-card
+		 * @spec openspec/changes/archive/2026-12-07-case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-a-record-without-appointments-draws-no-card
 		 */
 		empty() {
 			return this.answer !== null && !this.failed && this.rows.length === 0

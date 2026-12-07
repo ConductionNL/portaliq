@@ -5,7 +5,7 @@
 // one line of when and where, and a badge saying whether it is still to come
 // (case-appointments-in-the-side-column).
 //
-// @spec openspec/changes/case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-an-appointments-block-draws-an-appointment-as-a-date-tile-a-title-a-line-and-a-badge
+// @spec openspec/changes/archive/2026-12-07-case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-an-appointments-block-draws-an-appointment-as-a-date-tile-a-title-a-line-and-a-badge
 
 import { formatTag, textLanguage } from '../../../shared/readingLanguage.js'
 import { MIJN_LANGUAGES } from './languages.js'

@@ -5,7 +5,7 @@
 // `appointments` block draws, and a side-column note that stands above the
 // blocks (board kvk/PtStatus "Termijn" over "Afspraak").
 //
-// @spec openspec/changes/case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md
+// @spec openspec/changes/archive/2026-12-07-case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

@@ -166,7 +166,7 @@ class PortalTimelineController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{label, appointments}`, or 401 / 403 / 404 / 502.
 	 *
-	 * @spec openspec/changes/case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-one-records-appointments-are-served-to-the-person-it-is-about
+	 * @spec openspec/changes/archive/2026-12-07-case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-one-records-appointments-are-served-to-the-person-it-is-about
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
