@@ -11,6 +11,8 @@ on:
     branches: [development]
   pull_request:
     branches: [development]
+  # Publishes without a push: merges with [skip ci] do not trigger the push.
+  workflow_dispatch:
 
 permissions:
   contents: read
