@@ -220,6 +220,11 @@ test('site: no create in src/shared or src/site bypasses the action id', () => {
 		// A contributed page's create action (REQ-PTB-012), pinned in
 		// tests/site-contribution.spec.mjs.
 		'src/site/lib/contributionApi.js',
+		// A journey's payment step: a row-action forward that names its
+		// action in the path (/collections/{r}/{s}/{id}/actions/{action}),
+		// not a create (REQ-IPS-008), pinned in
+		// tests/journey-payment-step.spec.mjs.
+		'src/site/journey/paymentStep.js',
 	])
 	const files = [
 		...listFiles(join(ROOT, 'src', 'shared')),
