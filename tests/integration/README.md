@@ -44,7 +44,30 @@ request, an app password does not, which keeps the requests inside the request
 budget (`tests/performance/budget.json`, which also holds the dated exceptions for
 the setup calls, the store listing and the made-up-id lookups).
 
-Happy paths with seeded objects (create, then read back) are the next step.
+## portaliq-api-flows
+
+Seeded success paths over the admin API. Each folder creates its own objects, reads
+them back after every write, asserts the business refusals and the non-admin and
+anonymous refusals on the real objects, and deletes what it made (through the
+OpenRegister objects API, as portaliq has no delete route for these), so the
+collection reruns on the same instance:
+
+- `10 seeded: article lifecycle`: create (201 draft), missing title 400, read back,
+  listed, update + read back, empty title 400, usages, unknown transition 400,
+  publish, publish again 400, archive, publish from archived 400, delete, 404 after.
+- `11 seeded: news item and newsletter`: create a school news item, no target 400,
+  update + stored state, publish, unpublish (back to draft without a date), a
+  newsletter holding the item, no items 400, preflight 0 recipients, send to an
+  empty audience 422 that leaves it unsent, delete both, 404 after.
+- `12 seeded: event`: create with RSVP, no start 400, listed as draft, publish,
+  listed as published, delete, gone from the list, 404 after.
+
+The OpenRegister writes in these flows (create, update, publish, delete) take
+350-500 ms on a php -S stack; `tests/performance/budget.json` holds dated
+exceptions for them.
+
+The non-admin call to `/api/portals/{slug}/home-page` answers 404, not 403: a
+portal the caller may not administer is not disclosed.
 
 ## Running locally
 
