@@ -235,13 +235,14 @@ test.describe('site-widget-palette', () => {
 
 		const headings = await page
 			.getByTestId('widget-palette')
-			.locator('.palette__group-heading')
+			// The groups are the kit window's kinds (hydra shared-page-editor-kit 4.1).
+			.locator('.cn-widget-picker__kind-label')
 			.allInnerTexts()
 		expect(headings).toContain('Inhoud')
 		expect(headings.indexOf('Inhoud')).toBeLessThan(headings.indexOf('Opmaak'))
 
 		// An author types the word for the thing, not the component's name.
-		await page.getByTestId('widget-palette-search').fill('kop')
+		await page.locator('[data-testid="widget-palette"] .cn-widget-picker__search input').fill('kop')
 		await expect(page.getByTestId('widget-palette-tile-nlHeading')).toBeVisible({
 			timeout: BRIEFLY,
 		})
@@ -251,12 +252,12 @@ test.describe('site-widget-palette', () => {
 		// with the plural string in the vars position, which drops it. A count
 		// that reads "2 widget found" is the thing this test exists to catch.
 		await expect(
-			page.getByTestId('widget-palette-hits'),
+			page.getByTestId('cn-widget-picker-hits'),
 			'the hit count is announced and agrees in number, so a narrow search is not read as a broken one',
 		).toHaveText(/\d+ widgets found/, { timeout: BRIEFLY })
 
-		await page.getByTestId('widget-palette-search').fill('parkeervergunning')
-		await expect(page.getByTestId('widget-palette-empty')).toBeVisible({
+		await page.locator('[data-testid="widget-palette"] .cn-widget-picker__search input').fill('parkeervergunning')
+		await expect(page.getByTestId('cn-widget-picker-empty')).toBeVisible({
 			timeout: BRIEFLY,
 		})
 	})
@@ -285,7 +286,7 @@ test.describe('site-widget-palette', () => {
 		await expect(page.getByTestId('widget-palette')).toBeVisible({
 			timeout: BRIEFLY,
 		})
-		await page.getByTestId('widget-palette-search').fill('kop')
+		await page.locator('[data-testid="widget-palette"] .cn-widget-picker__search input').fill('kop')
 
 		const entry = page.getByTestId('widget-palette-tile-nlHeading')
 		const canvas = page.getByTestId('designer-canvas')
@@ -347,7 +348,7 @@ test.describe('site-widget-palette', () => {
 
 		// Opening the panel puts the caret where an author is going to type.
 		await expect(
-			page.getByTestId('widget-palette-search'),
+			page.locator('[data-testid="widget-palette"] .cn-widget-picker__search input'),
 			'opening the palette must move focus to its search field',
 		).toBeFocused({ timeout: BRIEFLY })
 
@@ -375,7 +376,7 @@ test.describe('site-widget-palette', () => {
 			timeout: BRIEFLY,
 		})
 
-		await page.getByTestId('widget-palette-search').fill('kop')
+		await page.locator('[data-testid="widget-palette"] .cn-widget-picker__search input').fill('kop')
 		await page.getByTestId('widget-palette-tile-nlHeading').press('Enter')
 
 		await expect(page.getByTestId('widget-palette')).toBeHidden({

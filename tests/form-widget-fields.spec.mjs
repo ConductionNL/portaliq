@@ -246,14 +246,12 @@ test("a started checkbox group must reach its minimum; an empty one is the requi
 
 test('the palette adds a field only with a form selected, and never by drag', () => {
 	const palette = source('src/editor/WidgetPalettePanel.vue')
-	assert.match(palette, /formFieldGroup\(this\.query, this\.formSelected\)/)
-	assert.match(palette, /:disabled="!group\.enabled"/)
-	assert.match(palette, /this\.\$emit\('chooseField', field\.key\)/)
-	const fieldButtons = palette.slice(
-		palette.indexOf('widget-palette-fields'),
-		palette.indexOf('</template>', palette.indexOf('widget-palette-fields')),
-	)
-	assert.doesNotMatch(fieldButtons, /draggable/)
+	// The fields are the kit window's own kind (hydra shared-page-editor-kit
+	// 4.1), greyed with the reason while no form is selected.
+	assert.match(palette, /disabled: !this\.formSelected/)
+	assert.match(palette, /if \(!this\.formSelected\) \{\s*return\s*\}\s*this\.\$emit\('chooseField', item\.field\)/)
+	// A field has no cell to land on: its drag is refused.
+	assert.match(palette, /item\.category === FIELDS\) \{\s*event\?\.preventDefault\?\.\(\)/)
 })
 
 test("the inspector edits a form's fields as a list and the palette adds to it", () => {

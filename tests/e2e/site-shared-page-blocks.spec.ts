@@ -358,7 +358,7 @@ test.describe('site-shared-page-blocks', () => {
 		await page.getByTestId('designer-add-widget').click()
 		await expect(page.getByTestId('widget-palette')).toBeVisible()
 		// "bl" finds the entry in both languages: "Gedeeld blok", "Shared block".
-		await page.getByTestId('widget-palette-search').fill('bl')
+		await page.locator('[data-testid="widget-palette"] .cn-widget-picker__search input').fill('bl')
 		await page.getByTestId('widget-palette-tile-sharedBlock').press('Enter')
 		await expect(page.getByTestId('widget-palette')).toBeHidden()
 

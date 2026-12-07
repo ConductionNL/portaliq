@@ -265,9 +265,10 @@ test('the palette is a non-modal panel, so nothing of it is over the canvas', ()
 	assert.doesNotMatch(panel, /NcDialog|NcModal/, 'the palette is a dialog again')
 	assert.doesNotMatch(panel, /aria-modal/, 'a modal palette walls off the grid')
 
-	// What it is instead: a labelled region, in the DOM only while it is open.
-	assert.match(panel, /<aside[\s\S]*?v-if="open"/)
-	assert.match(panel, /role="region"/)
+	// What it is instead: the kit's add-widget window in its panel mode
+	// (hydra shared-page-editor-kit 4.1), a labelled region in the DOM only
+	// while it is open, keeping the palette's own id and test id.
+	assert.match(panel, /<CnWidgetPickerModal[\s\S]*?:open="open"[\s\S]*?\bpanel\b/)
 	assert.match(panel, /id="widget-palette"/)
 	assert.match(panel, /data-testid="widget-palette"/)
 })
@@ -337,14 +338,16 @@ test('a panel that traps nothing still answers the keyboard', () => {
 
 	// Escape closes it, and closing gives focus back. Without the second half an
 	// author who presses Escape is left with focus on nothing at all.
-	assert.match(panel, /@keydown\.esc[\s\S]{0,20}="close"/)
-	assert.match(panel, /this\.\$refs\.search\?\.focus\?\.\(\)/)
+	// The kit's panel emits close on Escape and on Close.
+	assert.match(panel, /@close="close"/)
+	assert.match(panel, /cn-widget-picker-search[\s\S]{0,40}\.focus\?\.\(\)/)
 	assert.match(panel, /opener\?\.isConnected/)
 
-	// The tile is still a button, so a click and Enter are the same act, and it
-	// still carries the drag.
-	assert.match(panel, /<button[\s\S]*?draggable="true"[\s\S]*?@dragstart="startDrag/)
-	assert.match(panel, /@click="choose\(entry\)"/)
+	// A click and Enter place at once, and a card still carries the drag
+	// under the palette's own type.
+	assert.match(panel, /\bplaceOnClick\b/)
+	assert.match(panel, /\bdraggable\b[\s\S]*?@dragstart="onDragStart"/)
+	assert.match(panel, /setData\(PALETTE_DRAG_TYPE, item\.type\)/)
 
 	// And the control that opens it says so, which is what a region needs
 	// instead of the announcement a dialog gets for free.
