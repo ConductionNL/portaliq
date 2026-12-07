@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#1.1
+ * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#1.1
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Throwable;
 /**
  * Moves `caseRegister`/`caseSchema` into `destination` on every form binding.
  *
- * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#1.1
+ * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#1.1
  */
 class MoveBindingDestination implements IRepairStep {
 	use PagedSchemaRead;
@@ -107,7 +107,7 @@ class MoveBindingDestination implements IRepairStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#1.1
 	 */
 	public function getName(): string {
 		return 'Move the case register and schema of form bindings into their destination';
@@ -120,7 +120,7 @@ class MoveBindingDestination implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#1.1
 	 */
 	public function run(IOutput $output): void {
 		$objectService = $this->objectService();
@@ -153,7 +153,7 @@ class MoveBindingDestination implements IRepairStep {
 	 *
 	 * @return array{moved: int, without: array<int, string>}
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#1.1
 	 */
 	private function repairRows(object $objectService, array $rows): array {
 		$moved   = 0;
@@ -178,7 +178,7 @@ class MoveBindingDestination implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#1.1
 	 */
 	private function report(IOutput $output, int $moved, array $without): void {
 		$output->info('MoveBindingDestination: moved the destination of ' . $moved . ' form bindings.');
@@ -195,7 +195,7 @@ class MoveBindingDestination implements IRepairStep {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#1.1
 	 */
 	public function movedBinding(array $row): ?array {
 		$destination = (array)($row['destination'] ?? []);

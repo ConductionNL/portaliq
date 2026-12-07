@@ -24,7 +24,6 @@ use DateTimeImmutable;
 use OCA\Portaliq\Service\Intake\CaseCosign;
 use OCA\Portaliq\Service\Intake\DestinationMapping;
 use OCA\Portaliq\Service\Intake\FormCosignMailer;
-use OCA\Portaliq\Service\Intake\PortalCosign;
 use OCA\Portaliq\Service\Intake\PortalCosignFlow;
 use OCA\Portaliq\Service\PortalDeepLinkBuilder;
 use OCA\Portaliq\Service\PortalSchemaReader;
@@ -43,7 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Portaliq\Service\Intake\PortalCosignFlow
  * @uses   \OCA\Portaliq\Service\Intake\DestinationRules
  *
- * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+ * @spec openspec/changes/archive/2026-12-07-cosign-waits-on-the-case/specs/portal-form-identity/spec.md
  */
 class CaseCosignTest extends TestCase {
 
@@ -94,7 +93,7 @@ class CaseCosignTest extends TestCase {
 			$prepared['entry']
 		);
 		$this->assertSame(['intakeObligations' => [$prepared['entry']]], $prepared['server']);
-		$this->assertSame(PortalCosign::hash(code: '7rq k3m'), $prepared['entry']['claimDigest'], 'the same digest the case app computes');
+		$this->assertSame(hash('sha256', '7RQK3M'), $prepared['entry']['claimDigest'], 'the same digest the case app computes');
 	}//end testTheCoSignerGoesOntoTheCaseWithTheDigestOfTheMailedCode()
 
 	public function testTheBindingNamesTheKindAndWhatIsAwaited(): void {
@@ -166,7 +165,7 @@ class CaseCosignTest extends TestCase {
 		$deepLinks = $this->createMock(PortalDeepLinkBuilder::class);
 		$deepLinks->method('forSite')->willReturn('https://portal.example/site');
 		$this->mailer = $this->createMock(FormCosignMailer::class);
-		$flow         = new PortalCosignFlow(cosign: $this->createMock(PortalCosign::class), mailer: $this->mailer, l10n: $l10n, deepLinks: $deepLinks);
+		$flow         = new PortalCosignFlow(deepLinks: $deepLinks);
 
 		return new CaseCosign(
 			mapping: new DestinationMapping(),

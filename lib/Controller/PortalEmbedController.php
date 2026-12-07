@@ -221,7 +221,7 @@ class PortalEmbedController extends Controller {
 	 * @return JSONResponse The reference and its follow link, or a refusal.
 	 *
 	 * @spec openspec/changes/embedded-intake-form/specs/embedded-intake-form/spec.md
-	 * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#2.2
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#2.2
 	 *
 	 * @SuppressWarnings(PHPMD.CamelCaseParameterName) -- `_hp` is the honeypot's
 	 * name on the wire, the one OpenRegister's own form submit reads too.
@@ -284,7 +284,7 @@ class PortalEmbedController extends Controller {
 	 * @return JSONResponse|array{site: array<string, mixed>, binding: array<string, mixed>}
 	 *
 	 * @spec openspec/changes/embedded-intake-form/specs/embedded-intake-form/spec.md
-	 * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#2.2
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#2.2
 	 */
 	private function submitBinding(string $route): JSONResponse|array {
 		$site = $this->portals->resolve(request: $this->request);
@@ -311,7 +311,7 @@ class PortalEmbedController extends Controller {
 	 * @return JSONResponse|null
 	 *
 	 * @spec openspec/changes/embedded-intake-form/specs/embedded-intake-form/spec.md
-	 * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#2.2
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#2.2
 	 */
 	private function gateRefusal(array $binding, string $origin, string $honeypot): JSONResponse|null {
 		if ($this->guard->allows(binding: $binding, origin: $origin) === false) {
@@ -342,7 +342,7 @@ class PortalEmbedController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/embedded-intake-form/specs/embedded-intake-form/spec.md
-	 * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#2.2
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#2.2
 	 */
 	private function validatedSend(array $site, array $binding, array $answers, string $origin): JSONResponse {
 		$render = $this->bindings->render(binding: $binding);
@@ -374,7 +374,7 @@ class PortalEmbedController extends Controller {
 	 *
 	 * @return JSONResponse The reference, its moments and follow link, or the refusal.
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#2.2
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#2.2
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) -- DestinationIntake::refusal is the one
 	 * refusal shape the intake and the embed submit share.

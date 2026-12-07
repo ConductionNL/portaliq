@@ -150,7 +150,6 @@ const ROUTES: Record<string, Mode> = {
 	'GET /portal/api/cosign': 'read',
 	'POST /portal/api/cosign/sign': OWN,
 	'POST /portal/api/cosign/refuse': OWN,
-	'GET /portal/api/cosign/held': 'read',
 	'GET /portal/api/intake/status': 'read',
 	'POST /portal/api/form-upload/{field}': OWN,
 	'POST /portal/api/intake/drafts': OWN,

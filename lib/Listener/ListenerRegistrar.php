@@ -68,10 +68,9 @@ final class ListenerRegistrar {
 
 		// Landing-page-provisioning (ADR-041, contribution-landing-page-action):
 		// a same-instance cross-app command letting a contributing app ask
-		// Portaliq to provision a draft landing page + form, and the fail-safe
-		// relay of a visitor's submission back to that app.
+		// Portaliq to provision a draft landing page + form. A visitor's answer
+		// goes straight into the app's own destination (submit-creates-the-case-directly).
 		$context->registerEventListener(LandingPageRequestedEvent::class, LandingPageRequestedEventListener::class);
-		$context->registerEventListener(ObjectCreatedEvent::class, LandingPageSubmissionDispatchListener::class);
 
 		// The identity space (portal-identity-space, ADR-041): an app asks for
 		// a portal account before its owner has ever logged in, and links its

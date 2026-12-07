@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
+ * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Throwable;
 /**
  * A portal subject's draft in a destination.
  *
- * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
+ * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
  */
 class DestinationDraft implements DestinationDraftInterface {
 	/**
@@ -92,7 +92,7 @@ class DestinationDraft implements DestinationDraftInterface {
 	 * @return array{ok: bool, status: int, answer: array<string, mixed>, message: string, findings: array<int, array<string, mixed>>}
 	 *         On success `answer` holds the draft's `id`.
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
 	 */
 	public function saveDraft(array $destination, array $payload, string $subjectRef, string $draftId = '', string $scope = ''): array {
 		$service = $this->resolve(name: self::SUBMIT_SERVICE);
@@ -141,7 +141,7 @@ class DestinationDraft implements DestinationDraftInterface {
 	 *
 	 * @return array<string, mixed>|null `{id, status, data, updatedAt}`, or null when there is none or nothing answers.
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
 	 */
 	public function findDraft(array $destination, string $subjectRef, array $match = []): ?array {
 		$service = $this->resolve(name: self::SUBMIT_SERVICE);
@@ -206,7 +206,7 @@ class DestinationDraft implements DestinationDraftInterface {
 	 *
 	 * @return array{ok: bool, status: int, answer: array<string, mixed>, message: string, findings: array<int, array<string, mixed>>}
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
 	 */
 	public function sendDraft(array $destination, array $payload, string $subjectRef, string $draftId, string $idempotencyKey = ''): array {
 		$service = $this->resolve(name: self::SUBMIT_SERVICE);
@@ -255,7 +255,7 @@ class DestinationDraft implements DestinationDraftInterface {
 	 *
 	 * @return bool True when it was removed.
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
 	 */
 	public function discardDraft(array $destination, string $subjectRef, string $draftId): bool {
 		$discard = $this->resolve(name: self::DRAFT_DISCARD);
@@ -287,7 +287,7 @@ class DestinationDraft implements DestinationDraftInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) DraftOwner has a private constructor;
 	 *   portalSubject() is OpenRegister's one way to a portal owner.
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
 	 */
 	protected function ownerOf(string $subjectRef): ?DraftOwner {
 		if ($subjectRef === '' || class_exists(self::DRAFT_OWNER) === false) {
@@ -324,7 +324,7 @@ class DestinationDraft implements DestinationDraftInterface {
 	 *
 	 * @return array<string, string> The first message per field; '_form' for a finding without a property.
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
 	 */
 	public function errorsOf(array $findings): array {
 		$errors = [];

@@ -12,8 +12,10 @@ at level substantial, see the request read-only and choose "Mede-ondertekenen" o
 portal SHALL forward the read and the answer to the case app with the co-signer's signed subject
 assertion and the code; the case app binds the first subject with the matching code and refuses the
 case's own subject. The submitter's confirmation and case SHALL show "Wacht op mede-ondertekening door
-{naam}" until the answer. A destination that does not declare `intakeObligations` SHALL hold the
-submission in state `awaiting-cosign` and MUST NOT deliver it until it is co-signed, as before.
+{naam}" until the answer. The portal MUST NOT hold a submission itself: a destination that does not
+declare `intakeObligations` cannot keep the co-signer, so the portal SHALL refuse that submit with
+`cosign_unavailable` and create nothing, and a co-sign link that names no case SHALL be answered as
+not found.
 
 #### Scenario: Henk co-signs
 - **WHEN** Sanne submits a Woo request that needs co-signing and Henk signs in with his DigiD, ticks "Ik heb de aanvraag gelezen en onderteken mee." and chooses "Mede-ondertekenen"
@@ -30,3 +32,7 @@ submission in state `awaiting-cosign` and MUST NOT deliver it until it is co-sig
 #### Scenario: The deadline passes
 - **WHEN** nobody co-signs before 22 October 2026
 - **THEN** the case app marks the entry expired and applies its kind's rule, and the submitter sees it on the case
+
+#### Scenario: A destination that cannot keep the co-signer
+- **WHEN** Sanne submits a form that needs co-signing whose destination does not declare `intakeObligations`
+- **THEN** the portal refuses the submit as unavailable and no case and no held request exist

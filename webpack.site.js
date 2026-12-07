@@ -258,6 +258,18 @@ const embed = {
 		chunkFilename: 'portaliq-embed-[name].js',
 		uniqueName: 'portaliqEmbed',
 	},
+	module: {
+		...site.module,
+		// The embed's CSS travels inside its JavaScript, and css-loader does not
+		// minify: the layout whitespace and the plain comments of the Utrecht
+		// sheets were 6,552 B of this entry (172,026 B -> 165,474 B on webpack
+		// 5.111.1). scripts/css-whitespace-loader.js
+		// takes out only that (licence comments and quoted text stay); it runs
+		// first, before css-loader makes the sheet a string.
+		rules: site.module.rules.map((rule) => (String(rule.test) === String(/\.css$/)
+			? { ...rule, use: [...rule.use, path.join(__dirname, 'scripts', 'css-whitespace-loader.js')] }
+			: rule)),
+	},
 	performance: {
 		hints: isDev ? false : 'error',
 		// 164 KiB, was 160: nextcloud-vue 2.81's token resolver (resolveFilterTokens,
