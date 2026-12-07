@@ -162,11 +162,24 @@ export function compileForHook(url) {
 	return pathToFileURL(compile(fileURLToPath(url), {}, dir)).href
 }
 
-// A `.vue` file that a plain JavaScript module imports (a lazy block map such
-// as src/site/components/mijn/index.js) is compiled the same way, unstubbed.
-// Since Vue 3.5.44 the server renderer resolves a defineAsyncComponent loader,
-// so such an import is really loaded; node cannot load `.vue` on its own.
-if (isMainThread) {
+let loaderRegistered = false
+
+/**
+ * Let a plain JavaScript module import a `.vue` file: a lazy block map such
+ * as src/site/components/mijn/index.js. Since Vue 3.5.44 the server renderer
+ * resolves a defineAsyncComponent loader, so such an import is really
+ * loaded, and node cannot load `.vue` on its own; this load hook compiles it
+ * the way renderSfc does, unstubbed. Opt in per spec file: a registered hook
+ * moves every later import through the hooks thread, which slows the async
+ * children of mountSfc tests past their single flush.
+ *
+ * @return {void}
+ */
+export function useVueLoader() {
+	if (loaderRegistered || !isMainThread) {
+		return
+	}
+	loaderRegistered = true
 	register(
 		'data:text/javascript,' + encodeURIComponent(
 			'export async function load(url, context, next) {'

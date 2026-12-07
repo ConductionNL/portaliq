@@ -33,7 +33,10 @@ import {
 	residentMenuGroups,
 } from '../src/site/lib/residentMenu.js'
 import { instance, inState, t } from './support/page-instance.mjs'
-import { loadSfc, renderComponent } from './support/render-sfc.mjs'
+import { loadSfc, renderComponent, useVueLoader } from './support/render-sfc.mjs'
+
+// A homeSection page's blocks come from the lazy map in mijn/index.js.
+useVueLoader()
 
 const MijnHome = await loadSfc('src/site/components/mijn/MijnHome.vue')
 const RecordSwitcher = await loadSfc('src/site/components/mijn/RecordSwitcher.vue')
