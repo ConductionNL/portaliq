@@ -221,6 +221,11 @@ class PortalBlockNotes {
 
 		$out = ['fromRecord' => true];
 
+		// The figure as a line with a bar of the term (board kvk/PtStatus Termijn).
+		if (($note['figureDisplay'] ?? null) === 'bar') {
+			$out['figureDisplay'] = 'bar';
+		}
+
 		$term = ($note['term'] ?? null);
 		if (is_array($term) === false) {
 			return $out;

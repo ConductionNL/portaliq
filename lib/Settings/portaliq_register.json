@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.197.0"
+        "version": "0.198.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.197.0",
+                "version": "0.198.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2974,7 +2974,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.87.0",
+                "version": "0.88.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -4108,6 +4108,15 @@
                                     "maxLength": 80,
                                     "description": "A short figure drawn large above the text of a note filled from the record, such as the day of the term.",
                                     "example": "Dag {termDay} van {termDays}"
+                                },
+                                "figureDisplay": {
+                                    "type": "string",
+                                    "enum": [
+                                        "large",
+                                        "bar"
+                                    ],
+                                    "description": "How the figure of a note filled from the record draws: `large` (the default), or `bar`, a line with the figure at its start and its note at its end, and under it a bar of how far the note's term has run (board kvk/PtStatus Termijn).",
+                                    "example": "bar"
                                 },
                                 "figureNote": {
                                     "type": "string",

@@ -272,6 +272,26 @@ class PortalBlockNotesTest extends TestCase {
 	}//end testAPersonNoteKeepsItsDisplayAndAction()
 
 	/**
+	 * A note filled from the record keeps `figureDisplay: bar`; any other
+	 * value, or the key on a note not filled from the record, is dropped
+	 * (board kvk/PtStatus Termijn).
+	 *
+	 * @return void
+	 */
+	public function testABarFigureIsKeptOnARecordNote(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				['collection' => 'x', 'text' => 'y', 'fromRecord' => true, 'figure' => 'Dag {termDay}', 'figureDisplay' => 'bar'],
+				['collection' => 'x', 'text' => 'y', 'fromRecord' => true, 'figureDisplay' => 'huge'],
+				['collection' => 'x', 'text' => 'y', 'figureDisplay' => 'bar'],
+			]
+		);
+		$this->assertSame(expected: 'bar', actual: $notes[0]['figureDisplay']);
+		$this->assertArrayNotHasKey(key: 'figureDisplay', array: $notes[1]);
+		$this->assertArrayNotHasKey(key: 'figureDisplay', array: $notes[2]);
+	}//end testABarFigureIsKeptOnARecordNote()
+
+	/**
 	 * No notes, or something else than a list, gives none; at most twelve are kept.
 	 *
 	 * @return void

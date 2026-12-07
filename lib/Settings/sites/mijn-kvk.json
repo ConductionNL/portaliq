@@ -1268,6 +1268,7 @@
 				"title": "Termijn",
 				"figure": "Dag {termDay} van {termDays}",
 				"figureNote": "uiterlijk {termUntil}",
+				"figureDisplay": "bar",
 				"text": "{termNote}",
 				"term": {
 					"from": [

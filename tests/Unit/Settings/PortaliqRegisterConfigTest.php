@@ -563,7 +563,9 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame(expected: '^[A-Za-z][A-Za-z0-9_]{0,63}$', actual: $noteItem['action']['pattern']);
 		// 0.197.0 (portal 0.87.0): a detail block's `omit` (detail-omit-fields, board kvk/PtStatus). Additive; without it every field shows, as before.
 		$this->assertSame(expected: 20, actual: $blockItem['omit']['maxItems']);
-		$this->assertSame(expected: '0.87.0', actual: self::$register['components']['schemas']['portal']['version']);
+		// 0.198.0 (portal 0.88.0): a note's `figureDisplay` (note-figure-bar, board kvk/PtStatus Termijn). Additive; without it the figure draws large, as before.
+		$this->assertSame(expected: ['large', 'bar'], actual: $noteItem['figureDisplay']['enum']);
+		$this->assertSame(expected: '0.88.0', actual: self::$register['components']['schemas']['portal']['version']);
 		// 0.117.0 (portalPage 0.11.0): a collection's `messages` provider and the `messages` block with its `askAction` and `askLabel` (capability-rows-said-and-planned T07). Additive; moved past 0.116.0 (portal-identity-from-the-admin) at merge time.
 		$this->assertContains(needle: 'messages', haystack: self::$register['components']['schemas']['portalPage']['properties']['pages']['items']['properties']['blocks']['items']['properties']['type']['enum']);
 		// development's 0.115.0 (portal 0.32.0): `traffic.excludedPaths`, the pages the collector writes no visitor row for (intake-report-pages T07). Additive; moved past development's 0.114.0 and portal 0.31.0 at merge time.

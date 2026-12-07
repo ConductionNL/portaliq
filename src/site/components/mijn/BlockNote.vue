@@ -36,10 +36,24 @@
 		</component>
 		<!-- A figure filled from the open record ("Dag 28 van 42"), large,
 		     with its own short line under it ("uiterlijk 30 december"). -->
-		<p v-if="note.figure" class="pq-block-note__figure" data-testid="mijn-block-note-figure">
+		<p
+			v-if="note.figure"
+			class="pq-block-note__figure"
+			:class="{ 'pq-block-note__figure--bar': note.figureDisplay === 'bar' }"
+			data-testid="mijn-block-note-figure">
 			<strong>{{ note.figure }}</strong>
 			<span v-if="note.figureNote">{{ note.figureNote }}</span>
 		</p>
+		<!-- With `figureDisplay: bar` the figure is a line and a bar under it
+		     shows how far the term has run (board kvk/PtStatus Termijn); the
+		     line says it in words, so the bar is decorative. -->
+		<span
+			v-if="note.figure && note.figureDisplay === 'bar' && typeof note.progress === 'number'"
+			class="pq-block-note__bar"
+			aria-hidden="true"
+			data-testid="mijn-block-note-bar">
+			<span :style="{ inlineSize: `${Math.round(note.progress * 100)}%` }" />
+		</span>
 		<!-- A person (display `person`, board kvk/PtStatus "Behandeld door"):
 		     a square tile with their initials, the name and the line under it. -->
 		<div v-if="note.person" class="pq-block-note__person" data-testid="mijn-block-note-person">
@@ -274,6 +288,41 @@ export default {
 .pq-block-note__rows li {
 	display: grid;
 	gap: 0.125rem;
+}
+
+/* The figure as a line (`figureDisplay: bar`): its words at the start, its
+   note at the end, and a bar of the term under it. Sizes and colours are
+   tokens (note-figure-line-*, note-bar-*). */
+.pq-block-note__figure--bar {
+	justify-content: space-between;
+	font-size: var(--nldesign-website-note-figure-line-font-size, 0.9375rem);
+}
+
+.pq-block-note__figure--bar strong {
+	font-size: inherit;
+	font-weight: var(--nldesign-website-note-figure-line-weight, 500);
+	line-height: 1.5;
+}
+
+.pq-block-note__figure--bar span {
+	font-size: inherit;
+}
+
+.pq-block-note__bar {
+	display: block;
+	block-size: var(--nldesign-website-note-bar-height, 0.5rem);
+	border-radius: var(--nldesign-website-note-bar-radius, 0);
+	background: var(--nldesign-website-note-bar-track, color-mix(in srgb, currentColor 8%, transparent));
+	overflow: hidden;
+}
+
+.pq-block-note__bar span {
+	display: block;
+	block-size: 100%;
+	background: var(
+		--nldesign-website-note-bar-fill,
+		var(--nldesign-website-account-checklist-done-background, currentColor)
+	);
 }
 
 /* A person: a square tile with initials beside the name and its line.
