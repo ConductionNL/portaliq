@@ -1307,6 +1307,26 @@
 						"label": "Ask a question"
 					}
 				}
+			},
+			{
+				"collection": "mijnZaken",
+				"app": "dossiq",
+				"type": "steps",
+				"place": "aside",
+				"tone": "tint",
+				"title": "Wat andere organisaties nu doen",
+				"text": "KVK geeft je inschrijving door aan de Belastingdienst. Die stuurt je btw-id en je omzetbelastingnummer binnen twee weken per post. Je hoeft je daar niet apart aan te melden.",
+				"link": {
+					"label": "Wat je verder regelt als starter",
+					"route": "/"
+				},
+				"translations": {
+					"en": {
+						"title": "What other organisations do now",
+						"text": "KVK passes your registration on to the Tax Administration. It sends your VAT id and your turnover tax number by post within two weeks. You do not need to register there separately.",
+						"label": "What else to arrange as a starter"
+					}
+				}
 			}
 		]
 	},

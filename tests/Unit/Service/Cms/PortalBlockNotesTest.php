@@ -292,6 +292,28 @@ class PortalBlockNotesTest extends TestCase {
 	}//end testABarFigureIsKeptOnARecordNote()
 
 	/**
+	 * `tone: tint` is kept with or without a record; any other value is
+	 * dropped, so a note is plain unless it asks for the tint (board
+	 * kvk/PtStatus "Wat andere organisaties nu doen").
+	 *
+	 * @return void
+	 */
+	public function testATintToneIsKept(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				['collection' => 'x', 'text' => 'y', 'place' => 'aside', 'tone' => 'tint'],
+				['collection' => 'x', 'text' => 'y', 'fromRecord' => true, 'tone' => 'tint'],
+				['collection' => 'x', 'text' => 'y', 'tone' => 'loud'],
+				['collection' => 'x', 'text' => 'y', 'tone' => 'plain'],
+			]
+		);
+		$this->assertSame(expected: 'tint', actual: $notes[0]['tone']);
+		$this->assertSame(expected: 'tint', actual: $notes[1]['tone']);
+		$this->assertArrayNotHasKey(key: 'tone', array: $notes[2]);
+		$this->assertArrayNotHasKey(key: 'tone', array: $notes[3]);
+	}//end testATintToneIsKept()
+
+	/**
 	 * No notes, or something else than a list, gives none; at most twelve are kept.
 	 *
 	 * @return void

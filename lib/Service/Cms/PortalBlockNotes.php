@@ -154,7 +154,7 @@ class PortalBlockNotes {
 	 *
 	 * @param array<string, mixed> $note The note as stored.
 	 *
-	 * @return array<string, mixed> The type, place, display and emphasis, each only when set.
+	 * @return array<string, mixed> The type, place, display, tone and emphasis, each only when set.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 	 */
@@ -182,6 +182,12 @@ class PortalBlockNotes {
 		$display = ($note['display'] ?? null);
 		if (in_array($display, self::DISPLAYS, true) === true) {
 			$out['display'] = $display;
+		}
+
+		// `tone: tint`: in the side column among record cards, a card on the
+		// set's tint (board kvk/PtStatus "Wat andere organisaties nu doen").
+		if (($note['tone'] ?? null) === 'tint') {
+			$out['tone'] = 'tint';
 		}
 
 		// The placeholders whose values read in bold ("U handelt ook namens

@@ -16,6 +16,7 @@
 			'pq-block-note--aside': aside,
 			'pq-block-note--person': Boolean(note.person),
 			'pq-block-note--bar': note.figure && note.figureDisplay === 'bar',
+			'pq-block-note--tint': note.tone === 'tint',
 		}"
 		data-testid="mijn-block-note">
 		<!-- In the side column the note is a section of its own, so its
@@ -135,7 +136,7 @@ export default {
 	name: 'BlockNote',
 
 	props: {
-		/** The note in the page language: `{title, text, label, route, action, icon, person}`. */
+		/** The note in the page language: `{title, text, label, route, action, icon, person, tone}`. */
 		note: { type: Object, required: true },
 		/** In the page's side column: a section with a heading, not a line under a block. */
 		aside: { type: Boolean, default: false },

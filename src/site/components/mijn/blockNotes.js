@@ -201,6 +201,11 @@ function noteIn(note, locale) {
 	if (DISPLAYS.includes(note.display)) {
 		shaped.display = note.display
 	}
+	// A note on the set's tint among record cards (board kvk/PtStatus "Wat
+	// andere organisaties nu doen"); `plain`, the default, is left out.
+	if (note.tone === 'tint') {
+		shaped.tone = 'tint'
+	}
 	// The sentence for a person a placeholder has nothing for ("no
 	// mandates"), and the placeholders whose values read in bold.
 	if (words.emptyText !== '') {
@@ -431,6 +436,9 @@ export function noteForRecord(note, record, { locale = 'nl', viewer = '', mandat
 	}
 	if (note.action) {
 		out.action = note.action
+	}
+	if (note.tone === 'tint') {
+		out.tone = 'tint'
 	}
 	if (figure) {
 		out.figure = figure

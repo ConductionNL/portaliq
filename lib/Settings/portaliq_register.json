@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.198.0"
+        "version": "0.199.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.198.0",
+                "version": "0.199.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2974,7 +2974,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.88.0",
+                "version": "0.89.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -4117,6 +4117,15 @@
                                     ],
                                     "description": "How the figure of a note filled from the record draws: `large` (the default), or `bar`, a line with the figure at its start and its note at its end, and under it a bar of how far the note's term has run (board kvk/PtStatus Termijn).",
                                     "example": "bar"
+                                },
+                                "tone": {
+                                    "type": "string",
+                                    "enum": [
+                                        "plain",
+                                        "tint"
+                                    ],
+                                    "description": "How a side-column note stands among record cards: `plain` (the default, a card like the blocks beside it), or `tint`, a card on the set's tint with a border in the same colour (board kvk/PtStatus \"Wat andere organisaties nu doen\").",
+                                    "example": "tint"
                                 },
                                 "figureNote": {
                                     "type": "string",
