@@ -858,7 +858,7 @@ export default {
 		flex: 0 0 auto;
 	}
 	/* The logo keeps the row but may give way: a portal name wider than the
-	   phone (36px "Open Tilburg" beside its logo is 377px at 360) wraps
+	   phone (a two-word name at 36px beside its logo measured 377px at 360) wraps
 	   between its words instead of making the whole page scroll sideways
 	   (site-accessibility S17, WCAG 1.4.10 reflow). */
 	.pq-site__header .ac-header__logo {
