@@ -73,8 +73,17 @@ export function paymentStepTarget(step, subject) {
 		id: String(subject?.id ?? ''),
 		action: String(step?.action || DEFAULT_PAYMENT_ACTION),
 		collection: String(step?.collection || ''),
+		// The provider attaches the action to the subject's collection, so the
+		// forward finds it as an attached action of that app (REQ-WJE-004).
+		actionApp: String(step?.provider || ''),
 	}
-	const segments = [target.register, target.schema, target.id, target.action]
+	const segments = [
+		target.register,
+		target.schema,
+		target.id,
+		target.action,
+		target.actionApp,
+	]
 	if (!segments.every((segment) => SEGMENT.test(segment))) {
 		return null
 	}
@@ -100,9 +109,11 @@ export function paymentStepRequest(authBase, target, run = {}) {
 	const path = [target.register, target.schema, target.id]
 		.map(encodeURIComponent)
 		.join('/')
-	const query = target.collection
-		? `?collection=${encodeURIComponent(target.collection)}`
-		: ''
+	const params = [`actionApp=${encodeURIComponent(target.actionApp)}`]
+	if (target.collection) {
+		params.push(`collection=${encodeURIComponent(target.collection)}`)
+	}
+	const query = `?${params.join('&')}`
 	const body = {}
 	if (run.runId) {
 		body.runId = String(run.runId)
