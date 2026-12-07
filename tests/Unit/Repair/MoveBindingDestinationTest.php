@@ -20,7 +20,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @covers \OCA\Portaliq\Repair\MoveBindingDestination
  *
- * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#1.1
+ * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#1.1
  */
 class MoveBindingDestinationTest extends TestCase {
 

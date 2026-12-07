@@ -30,9 +30,10 @@ co-signer's own DigiD), no portal queue, no BSN of a third person in the submiss
   `cosign_obligation_endpoint`, default `/index.php/apps/dossiq/api/portal/obligations`.
 - **Lapse and refusal**: dossiq's daily job lapses the entry and the case shows the state;
   portaliq's `CosignDeadlineJob` keeps running only for requests the portal still holds.
-- **Fallback**: a destination without `intakeObligations` keeps the portal hold unchanged, and
-  invitations already sent (a link without a case) keep working until those requests are answered
-  or lapse; the hold goes with `submit-creates-the-case-directly` 4.3.
+- **Fallback**: a destination without `intakeObligations` kept the portal hold, and invitations
+  already sent (a link without a case) kept working until those requests were answered or lapsed;
+  the hold went with `submit-creates-the-case-directly` 4.3 (T05, 7 Dec 2026: the demo-host drain
+  read zero). Since then such a submit is refused as `cosign_unavailable`.
 
 ## Impact
 

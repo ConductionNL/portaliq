@@ -38,8 +38,6 @@ Fill in:
 
 Then create the portal.
 
-<!-- IMAGE: the New portal dialog filled in for the Woo portal -->
-
 Portaliq creates a draft portal with a main menu ("Hoofdmenu") and an empty, published home page, all in the portal's organisation. It shows a DNS TXT record named `_portaliq-verify.<host>`. Publish that record at your DNS provider so the host can be verified.
 
 The same works from the command line:
@@ -77,7 +75,7 @@ Select the link list. Set **Kop boven de lijst** to "Zoek per categorie". In **L
 
 `f.wooCategory` filters the search block on that category. A category is stored by its official code, `infocat001` to `infocat017`. The search shows the Dutch name of each code. Start the link with the route of the page that holds the search; here that is the home page, `/`.
 
-![The home page in the designer: the heading over the full width, the text and the link list side by side, the link list selected with its fields in the inspector](/screenshots/tutorials/admin/woo-02-link-list-inspector.png)
+![A still from the Woo portal film: the heading over the full width, the text and a filled link list Veel gezocht side by side, the link list selected with its heading in the inspector](/screenshots/tutorials/admin/woo-02-designer-link-list.png)
 
 Arrange the text and the link list side by side, 6 columns each, above the search. Then choose **Concept opslaan** (Save draft).
 
@@ -85,7 +83,14 @@ Arrange the text and the link list side by side, 6 columns each, above the searc
 
 Every search result links to `/publicatie/<id>`. The portal shows that address with its own page at `/publicatie`. Portaliq does not create that page for you, and without it every result ends on "Pagina niet gevonden".
 
-In the portal's page list (**Alles weergeven**), choose **Pagina toevoegen** (Add page). Give the page the title "Publicatie" and the route `/publicatie`. Open it with **⋯**, then **Indeling**, add **Publicatiedetail** (`publicationDetail`) over the full width, and publish it.
+In the portal's page list (**Alles weergeven**), choose **Pagina toevoegen** (Add page). The form **Pagina aanmaken** needs four fields:
+
+- **Titel**: "Publicatie".
+- **Route**: `/publicatie`.
+- **Portal**: the portal's slug, typed in full, for example `woo-zuiddrecht`. The form has no list to pick a portal from, and a slug with a typo makes a page no portal shows.
+- **Status**: concept for now.
+
+Choose **Aanmaken**. Open the new page with **⋯**, then **Indeling**, add **Publicatiedetail** (`publicationDetail`) over the full width, and publish it.
 
 [The publication page every portal needs](../../operations/publication-page.md) has the exact page, in case you create it through the API.
 

@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Portaliq\Service\Intake\DestinationLookup
  *
- * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#4.2
+ * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#4.2
  * @uses \OCA\Portaliq\Service\Intake\DestinationMapping
  */
 class DestinationLookupTest extends TestCase {
