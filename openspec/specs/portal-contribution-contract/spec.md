@@ -4674,6 +4674,67 @@ dropped. A tasks block without these keys SHALL draw its action rows, as before.
 - THEN the tasks block draws its action rows, as before
 
 
+### Requirement: A side-column note may show a person
+A portal's `blockNotes` entry MAY set `display: 'person'`. Filled from the open record, its first line with ` | `
+SHALL draw as a person: a square tile with the initials of the words before ` | ` (the first letter of the first and
+of the last word), that name, and the words after ` | ` under it, left out when their value is empty. The other lines
+SHALL draw as the note's sentence. A person note whose name is empty SHALL NOT be drawn. A note MAY carry an `action`;
+without an in-site route its label SHALL draw as an outlined button that opens the call to action of the page with
+that action, as the record head button for that action does, and SHALL draw no button when no head button on the page
+opens that action. A note without these keys SHALL draw as before. In the side column the sentence beside
+a person or a term bar SHALL draw as a muted note (`--nldesign-website-note-sentence-*`, board kvk/PtStatus 14/300).
+
+#### Scenario: Fenna sees who handles her registration
+- GIVEN mijn-kvk's "Behandeld door" note with `display: 'person'` and `action: 'replyToMessage'`
+- AND HR-2026-0412 carries `assigneePublicName` "Sanne Verhoeven"
+- WHEN Fenna opens the case
+- THEN the side column shows a tile "SV", "Sanne Verhoeven", the sentence and a "Vraag stellen" button
+- AND the button opens the question form the head's "Vraag stellen" opens
+
+#### Scenario: A case whose team does not publish the handler
+- GIVEN a case without `assigneePublicName`
+- THEN the person note is not drawn
+
+#### Scenario: Another portal is unchanged
+- GIVEN zuiddrecht's portal, whose notes set neither key
+- WHEN a resident opens a case
+- THEN its notes draw as before
+
+### Requirement: A note figure may draw as a line with a bar of the term
+A portal's `blockNotes` entry filled from the record MAY set `figureDisplay: 'bar'`. The site SHALL then draw the
+figure as a line with the figure note at its end and, when the note counts a running term, a bar under it filled to
+the term's day over its number of days. The bar SHALL be decorative; the line says the same in words. A note without
+`figureDisplay`, or with `large`, SHALL draw its figure as before. On a note not filled from the record the key SHALL
+be dropped.
+
+#### Scenario: Fenna sees how far her term has run
+- GIVEN mijn-kvk's Termijn note with `figureDisplay: 'bar'`
+- AND HR-2026-0412 started on 1 December with its deadline on 15 December
+- WHEN Fenna opens it on 9 December
+- THEN Termijn reads "Dag 9 van 14" with "uiterlijk 15 december" at the end of the line
+- AND the bar under it is filled for 9 of 14 parts
+
+#### Scenario: Another portal is unchanged
+- GIVEN zuiddrecht's portal, whose notes set no `figureDisplay`
+- THEN its figures draw large, as before
+
+### Requirement: A portal may leave fields out of a detail block
+A portal's `blockLayout` entry for a `detail` block MAY carry `omit`, a list of at most 20 field names. The site SHALL
+NOT draw those fields in that block. Names that are not field names, and repeats, SHALL be dropped; on another block
+type `omit` SHALL be dropped. A detail block without `omit` SHALL show every field, as before.
+
+#### Scenario: The team reads once on Fenna's case page
+- GIVEN mijn-kvk's case page detail entry with `omit: ['assignedGroupPublicName']`
+- AND the case's team has a public name
+- WHEN Fenna opens HR-2026-0412
+- THEN "Wat KVK heeft vastgelegd" has no "Behandeld door" pair
+- AND the side note "Behandeld door" names the team under the handler
+
+#### Scenario: Another portal is unchanged
+- GIVEN zuiddrecht's portal, whose layout sets no `omit`
+- WHEN a resident opens a case
+- THEN the detail block shows every field, as before
+
 ## Non-Functional Requirements
 
 - **Performance:** trust filtering adds no OpenRegister queries; `scopeClaim`
