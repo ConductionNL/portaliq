@@ -14,10 +14,10 @@ Portaliq SHALL register every block type a contribution page may hold in the sha
 - **WHEN** `getWidgetTypeEntry('mijnSteps')` is called
 - **THEN** it returns an entry with `surfaces` `['portal-mijn']`, sample content and a form offering the displays list, bars and highlight
 
-#### Scenario: A block widget is never offered on a public page
+#### Scenario: A block widget is greyed on a public page
 - **GIVEN** the widget picker on a public page
 - **WHEN** the editor searches for "stappen"
-- **THEN** no `mijnSteps` card is offered
+- **THEN** the `mijnSteps` card is shown greyed with "Niet op een openbare pagina" and cannot be selected or placed
 
 #### Scenario: Every block type is registered
 - **GIVEN** the block type list of the `portalPage` schema
@@ -78,12 +78,13 @@ Before answering, the server SHALL drop every grid widget whose `block` the norm
 
 ### Requirement: An editor MUST be able to convert a Mijn page by editing it (REQ-MPG-005)
 
-The first time an editor opens a contribution page in edit mode, the editor SHALL compute a draft grid from the page's blocks and its `blockLayout` entries: `top` blocks in rows 12 columns wide in their order, `main` blocks 8 columns wide from column 0 with `aside` blocks 4 columns wide from column 8 beside them, every `main` block 12 columns wide on a page that places nothing aside, heights from each widget's default size, and each block's presentation copied into its widget's props. `hidden` blocks SHALL NOT be placed and SHALL be offered in the widget picker under "Verborgen blokken". Residents SHALL keep the `blockLayout` page until the grid is published. "Standaardindeling herstellen" SHALL delete the page's `portalPageGrid` after a confirmation, and the page SHALL render through `blockLayout` again.
+The first time an editor opens a contribution page in edit mode, the editor SHALL compute a draft grid from the page's blocks and its `blockLayout` entries, in their old order (board `kvk/PtHomeEdit`): `top` blocks in rows 12 columns wide, then `main` blocks 12 columns wide, and the `aside` blocks in the last four columns beside the last `main` block, which then takes the first eight; heights come from each widget's default size, and each block's presentation is copied into its widget's props. In edit mode each converted widget's strip SHALL name its block and app and its old place ("Mijn zaken (dossiq) · was: hoofd, 2"; "boven", "hoofd, {n}", "zijkant, {n}"). Until the grid is published, the edit mode SHALL say "Deze pagina is omgezet van blokken naar het grid." with "Tot je publiceert, zien bezoekers de oude indeling." `hidden` blocks SHALL NOT be placed and SHALL be offered in the widget picker under "Verborgen blokken". Residents SHALL keep the `blockLayout` page until the grid is published. "Standaardindeling herstellen" SHALL delete the page's `portalPageGrid` after a confirmation, and the page SHALL render through `blockLayout` again.
 
 #### Scenario: The first grid follows blockLayout
-- **GIVEN** a page with a greeting placed `top`, steps and documents `main`, and a notes block `aside`
+- **GIVEN** a page with a greeting placed `top`, tasks, cases and details `main` in that order, and an organisation card `aside`
 - **WHEN** an editor opens it in edit mode for the first time
-- **THEN** the draft places the greeting at row 0 across 12 columns, steps and documents 8 columns wide from column 0 below it, and the notes 4 columns wide from column 8 beside them
+- **THEN** the draft places the greeting across 12 columns at the top, the tasks and the cases below it across 12 columns, the details 8 columns wide from column 0, and the organisation card 4 columns wide from column 8 beside the details
+- **AND** the cases' strip reads "Mijn zaken (dossiq) · was: hoofd, 2"
 
 #### Scenario: A hidden block can be brought back
 - **GIVEN** a page whose `blockLayout` hides the messages block
@@ -95,15 +96,21 @@ The first time an editor opens a contribution page in edit mode, the editor SHAL
 - **WHEN** the editor chooses "Standaardindeling herstellen" and confirms
 - **THEN** the page's `portalPageGrid` is gone and a resident sees the page as `blockLayout` draws it
 
-### Requirement: A Mijn page MUST be editable in place without a resident's data (REQ-MPG-006)
+### Requirement: A Mijn page MUST be editable in place, previewed as a chosen account or with sample content (REQ-MPG-006)
 
-On a contribution page, the buildiq square SHALL offer "Pagina bewerken" to a visitor the editing context says may edit, on the Nextcloud origin, without a resident session. The edit mode SHALL be that of a public page (REQ-PIE-006): the shared picker, Configure through `CnAddWidgetModal`, draft, publish, discard, undo, redo and the conflict check of REQ-PIE-005. Every block widget SHALL render its sample content with `preview: true` and SHALL NOT read a resident's data. The picker SHALL offer the page's contributed blocks, its hidden blocks and the widgets registered for `portal-mijn` and `portal-page` that the public renderer mounts.
+On a contribution page, the buildiq square SHALL stand in the header's utility row as on a public page and SHALL offer "Pagina bewerken" to a visitor the editing context says may edit, on the Nextcloud origin, without a resident session. The edit mode SHALL be that of a public page (REQ-PIE-006, REQ-PGW-006): the shared picker, Configure through `CnAddWidgetModal`, the edit bar, draft, publish, discard, undo, redo and the conflict check of REQ-PIE-005. The editor SHALL preview the page as a preview account (REQ-MPG-009), named in the edit mode as "Bekeken als {name}, {role}" with "elke widget toont de gegevens van {that account}" (board `kvk/PtHomeEdit`; Ruben, 7 Dec 2026); each block widget SHALL then show that account's data, read under that account's scope. While no preview account is chosen, each block widget SHALL render its sample content in the block's real shape with `preview: true` and SHALL send no data request. The picker SHALL offer the page's contributed blocks, its hidden blocks and the widgets registered for `portal-mijn` and `portal-page` that the public renderer mounts.
 
 #### Scenario: An editor opens a Mijn page
-- **GIVEN** an editor in the page editor groups, signed in to Nextcloud and without a resident session
+- **GIVEN** an editor in the page editor groups, signed in to Nextcloud and without a resident session, and no preview account chosen
 - **WHEN** they open dossiq's Mijn zaken page on the Nextcloud origin and choose "Pagina bewerken" in the buildiq square
-- **THEN** the page opens in edit mode with the blocks in sample content
+- **THEN** the page opens in edit mode with each block in sample content in its real shape
 - **AND** no request for a resident's cases was sent
+
+#### Scenario: Previewed as Fenna Roelofs
+- **GIVEN** the KVK portal lists Fenna Roelofs, eigenaar of Bakkerij De Gouden Korst, as a preview account
+- **WHEN** an editor opens the Mijn KVK start page in edit mode and chooses her
+- **THEN** the edit mode reads "Bekeken als Fenna Roelofs, eigenaar"
+- **AND** the greeting says "Goedemorgen Fenna" and the cases block lists her three cases
 
 #### Scenario: A paragraph beside the cases
 - **GIVEN** a Mijn page in edit mode
@@ -117,7 +124,7 @@ On a contribution page, the buildiq square SHALL offer "Pagina bewerken" to a vi
 
 ### Requirement: Writes to a Mijn page's grid MUST be governed by the editor groups (REQ-MPG-007)
 
-Applying the editor groups SHALL write them into the `portalPageGrid` schema's create, update and delete rules, as for `page` and `menu`. Its read rule SHALL name `portaliq-medewerkers` only; residents read a grid only through the portal API. A portal account SHALL never be offered editing and SHALL never pass the write (REQ-PIE-009). Clearing the editor groups SHALL restrict the writes to administrators.
+Who may edit a portal's Mijn pages SHALL be the portal's page editor groups, checked at the write (Ruben, 7 Dec 2026). Applying the editor groups SHALL write them into the `portalPageGrid` schema's create, update and delete rules, as for `page` and `menu`. Membership of the portal's `adminGroups` SHALL NOT by itself allow the write. Its read rule SHALL name `portaliq-medewerkers` only; residents read a grid only through the portal API. A portal account SHALL never be offered editing and SHALL never pass the write (REQ-PIE-009). Clearing the editor groups SHALL restrict the writes to administrators.
 
 #### Scenario: The editor groups reach the grid schema
 - **GIVEN** the editor groups `redactie`
@@ -129,7 +136,31 @@ Applying the editor groups SHALL write them into the `portalPageGrid` schema's c
 - **WHEN** they write a `portalPageGrid` through OpenRegister's object API
 - **THEN** the write is refused
 
+#### Scenario: A portal administrator who is no editor is refused
+- **GIVEN** a member of the portal's `adminGroups` who is in no page editor group and is not an instance administrator
+- **WHEN** they publish a `portalPageGrid` through OpenRegister's object API
+- **THEN** the write is refused
+
 #### Scenario: A resident cannot read a grid directly
 - **GIVEN** a resident with a portal session
 - **WHEN** they request a `portalPageGrid` object from OpenRegister's object API
 - **THEN** the request is refused
+
+### Requirement: A preview account MUST be one the portal offers for preview, read only and logged (REQ-MPG-009)
+
+The edit mode SHALL offer as preview accounts only the portal accounts the portal names for preview: the example residents of an installed example set (example-resident) and the accounts the portal's admin scope lists in the portal's `previewAccounts`. The list SHALL show each account's name and role. Choosing one SHALL make the server read the page's blocks under that account's scope and trust level, as for that account signed in, for an editor who passes `mayEdit()` only. A preview read SHALL never run an action, a write or a forward, and SHALL NOT mark anything read. Every preview read SHALL be recorded in the audit trail with the editor and the account. An account the portal does not offer for preview SHALL be refused with the same answer as an unknown one.
+
+#### Scenario: Only offered accounts are listed
+- **GIVEN** a portal whose example set holds Sanne and Henk, and whose `previewAccounts` lists Fenna Roelofs
+- **WHEN** an editor opens the preview account list in edit mode
+- **THEN** it lists Sanne, Henk and Fenna Roelofs with their roles, and no other account
+
+#### Scenario: Another account is refused
+- **GIVEN** a resident account not offered for preview
+- **WHEN** an editor's edit mode asks to preview as that account
+- **THEN** the server refuses with the answer it gives for an unknown account, and reads nothing
+
+#### Scenario: A preview changes nothing
+- **GIVEN** an editor previewing as Fenna Roelofs, whose inbox holds an unread message
+- **WHEN** the inbox block renders in the edit mode
+- **THEN** the message stays unread, no action of hers is run, and the audit trail records the editor previewing as Fenna Roelofs

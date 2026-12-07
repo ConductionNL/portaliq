@@ -46,9 +46,9 @@ Geometry, `id` and `slot` never pass through the dialog. A submit replaces the p
 
 ### D4. The catalogue
 
-`src/editor/portalCatalogue.js` builds the picker's cards with `widgetCatalogue({surface: 'portal-page', host: 'public'})`. The kinds are the six groups of REQ-SNW-001 in their order (Inhoud, Navigatie, Formulieren, Terugkoppeling, Mijn omgeving, Opmaak). The admin designer also shows the shared catalogue's non-public widgets, marked and last, as it does today. The site edit mode offers public widgets only (REQ-PIE-006).
+`src/editor/portalCatalogue.js` builds the picker's cards with `widgetCatalogue({surface: 'portal-page', host: 'public', alsoFrom: ['portal-mijn']})`. The kinds are the six groups of REQ-SNW-001 in their order (Inhoud, Navigatie, Formulieren, Terugkoppeling, Mijn omgeving, Opmaak). On a public page both hosts show the widgets the public renderer will not mount, and the Mijn omgeving blocks, greyed with "Niet op een openbare pagina", after the available cards (board `portaliq/PtSiteWidgetGallery`). They are shown, not hidden.
 
-Portaliq passes `defaultSpot: 'bottom'`. REQ-SNW-002 records why: a widget squeezed into a gap in the middle looks to an author as if nothing happened.
+Placing follows launchpad (nextcloud-vue REQ-SWG-004): a click selects, "Widget toevoegen" or a double click places at the first free spot, a drag places at the drop. The grid outlines the first free spot ("Een nieuwe widget komt hier") and the new widget is selected, so the author sees where it went.
 
 ### D5. Configure is the shared dialog
 
@@ -58,18 +58,17 @@ The text toolbar (Kop, Vet, Cursief, Lijst, Link) lives in `MarkdownField.vue`. 
 
 ### D6. The buildiq square is the one entry point
 
-`src/site/App.vue` mounts `CnBuildiqSquare` where `SiteEditButton` stood, with `available` set from the editing-context probe. Its actions:
+`src/site/App.vue` passes `CnBuildiqSquare` to the site header, which draws it in its utility row beside the signed-in pill (the board Header's `beheer` place), on public pages and on Mijn pages alike. `available` comes from the editing-context probe. The menu is headed "Bewerken met buildiq" with the page's title and publication state, and ends with "Alleen zichtbaar voor wie deze pagina mag bewerken, op het Nextcloud-adres." Its actions (board `portaliq/PtSitePage`):
 
 | Not editing | Editing |
 |---|---|
 | Pagina bewerken (only when the route has a page) | Concept opslaan |
-| Widget toevoegen… (disabled) | Widget toevoegen… |
+| Widget toevoegen… (disabled, "bij bewerken") | Widget toevoegen… |
 | Pagina's… | Pagina's… |
 | Menu… | Menu… |
 | In de beheeromgeving openen (link) | Annuleren |
-| Nieuwe pagina (link) | |
 
-"Pagina bewerken" lazily loads the editor bundle and opens edit mode in place, as "Deze pagina bewerken" did. Publish, discard, undo and redo stay in the edit toolbar. This mirrors `CnBuildiqEditButton`'s menu (Edit page ⇄ Save page, Add widget… disabled outside edit mode, Edit pages…, Edit menu…, Cancel), in the portal's words.
+"Pagina bewerken" lazily loads the editor bundle and opens edit mode in place, as "Deze pagina bewerken" did. Publish, discard, undo and redo stay in the edit bar (D8). A new page is made from "Pagina's…". This mirrors `CnBuildiqEditButton`'s menu (Edit page ⇄ Save page, Add widget… disabled outside edit mode, Edit pages…, Edit menu…, Cancel), in the portal's words.
 
 `?cn_edit=1` on a site address opens edit mode once, after the probe allows it, and is then removed from the address. The admin designer's link to the site uses it, so "edit on the site" is one click from the admin.
 
@@ -77,18 +76,24 @@ The text toolbar (Kop, Vet, Cursief, Lijst, Link) lives in `MarkdownField.vue`. 
 
 The visitor bundle gains only `CnBuildiqSquare` (one glyph, one menu, no `@nextcloud/*`) in place of `SiteEditButton`. The picker, the outline, the dialog, GridStack and every form stay in `portaliq-site-editor.js`. The 410 KiB budget of REQ-PIE-007 stands. A published page renders through the same `WidgetGrid` and `cellStyleOf`, so it is pixel-identical. A screenshot comparison of the example site's pages before and after is part of the tasks.
 
+### D8. The edit bar is launchpad's, without its dashboard controls
+
+Edit mode shows one bar across the top: "Je bewerkt {page}", "Concept · {n} wijzigingen", then Ongedaan maken, Opnieuw, Widget toevoegen, Concept opslaan, Weggooien and Publiceren (boards `portaliq/PtSiteEditMode`, `kvk/PtHomeEdit`). Launchpad's Kolommen and Dashboardinstellingen are left out: the site grid is always twelve columns and has no settings of its own. Weggooien is the discard of portal-page-designer.
+
 ## Risks
 
 - **Fifty-six forms at once.** A field the inspector handled and `FieldListForm` does not would lose an author's control. Mitigation: a test renders every meta through `FieldListForm` and asserts one control per field.
 - **Override warnings.** Overriding `markdown` warns in development. That is intended and named in the registration.
 - **Picker in a themed page.** The site edit mode draws in the portal's theme. `CnWidgetPicker` uses Nextcloud CSS variables, which the site does not define. Mitigation: `SiteEditMode.vue` already maps the editor's variables onto the theme's tokens, and the picker gets the same mapping. It must reach AA contrast (the editor notices requirement).
 
-## Open questions for Ruben
+## Decisions on the open questions (Ruben, 7 Dec 2026)
 
-Numbered across nextcloud-vue `shared-widget-gallery`, launchpad `adopt-shared-widget-gallery` and portaliq `mijn-pages-on-grid`.
+The questions of the first draft are closed. Ruben answered on 7 Dec 2026:
 
-- **Q1. What does an editor see in a Mijn block while editing?** An editor is a Nextcloud user with no resident identity, so a resident's cases cannot be read. Options: (a) the registry's sample content, drawn in the block's real shape; (b) the example resident's data where an example set is installed; (c) an empty frame with the block's name. Recommendation: (a), the same sample content the gallery's miniatures use.
-- **Q2. Who may edit a portal's Mijn pages?** The page editor groups (content rights, REQ-ORA-007), or the portal's admin scope (`adminGroups` and instance administrators), since `blockLayout` is a portal setting today. Recommendation: the page editor groups, checked at the write, because arranging blocks is content work; the portal's other settings stay with its admin scope.
-- **Q3. Where does the buildiq square stand on the public site?** In the bottom-right corner where the pencil is now, or in the site's header bar beside the account. Recommendation: where the pencil is, so the portal's header stays the organisation's. The board decides.
-- **Q4. Does `CnBuildiqEditButton`'s "Add widget…" move onto `CnWidgetPicker` for every manifest-rendered app in this round?** Recommendation: no, a later change of its own.
-- **Q5. Click to choose, Add widget to place.** Portaliq's palette places on a click today. The shared picker chooses on a click and places with Add widget or a double click, at the bottom for portaliq. Recommendation: yes, one behaviour in both apps.
+- **Q1, what an editor sees in a Mijn block while editing:** follow the board (design-system #1434, `kvk/PtHomeEdit`). The editor previews the page as a chosen account ("Bekeken als Fenna Roelofs, eigenaar"), and each widget shows that account's data. Where no account is chosen, each block shows sample content in its real shape. Specified in `mijn-pages-on-grid` (REQ-MPG-006, REQ-MPG-009).
+- **Q2, who may edit a portal's Mijn pages:** the portal's page editor groups, checked at the write on `portalPageGrid`, not `adminGroups` (REQ-MPG-007).
+- **Q3, where the buildiq square stands:** in the header's utility row, beside the signed-in pill (the board Header's `beheer` place), on the site and on Mijn pages alike (D6, the entry point requirement).
+- **Q4, `CnBuildiqEditButton`'s "Add widget…" for every manifest-rendered app:** a later change of its own; out of scope for this programme.
+- **Q5, click behaviour:** launchpad's. A click selects; "Widget toevoegen" or a double click places at the first free spot; a drag places at the drop. Made a requirement for every host in nextcloud-vue (REQ-SWG-004); REQ-SNW-002 and REQ-PIE-002 follow it.
+
+Board decisions folded in at the same time: on a public page the gallery shows the widgets that cannot be placed there greyed with "Niet op een openbare pagina", not hidden (D4); the portal edit bar is launchpad's without Kolommen and Dashboardinstellingen, with Weggooien (D8, REQ-PGW-006).

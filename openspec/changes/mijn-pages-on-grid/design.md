@@ -34,24 +34,29 @@ A grid arranges blocks; it does not grant them. The server drops every grid widg
 
 ### D5. Who may write
 
-Applying the editor groups writes them into `portalPageGrid`'s create, update and delete rules, as REQ-PIE-012 does for `menu`. The read rule names `portaliq-medewerkers` only. Residents never read the object; the portal API reads it server-side. REQ-PIE-009 holds: only a Nextcloud user who passes `mayEdit()` is offered editing, never a portal account, and never on a custom portal domain. This is the recommendation of open question Q2.
+Applying the editor groups writes them into `portalPageGrid`'s create, update and delete rules, as REQ-PIE-012 does for `menu`. The read rule names `portaliq-medewerkers` only. Residents never read the object; the portal API reads it server-side. Membership of the portal's `adminGroups` does not by itself allow the write. REQ-PIE-009 holds: only a Nextcloud user who passes `mayEdit()` is offered editing, never a portal account, and never on a custom portal domain. Ruben decided this on 7 Dec 2026 (Q2).
 
 ### D6. The first grid comes from blockLayout
 
-`src/editor/mijnGrid.js` computes a page's first grid from its blocks and the portal's `blockLayout`:
+`src/editor/mijnGrid.js` computes a page's first grid from its blocks and the portal's `blockLayout`, in the old order, as board `kvk/PtHomeEdit` draws it:
 
-- `top` blocks: rows across all 12 columns, in their order;
-- `main` blocks: 8 columns from column 0, stacked;
-- `aside` blocks: 4 columns from column 8, stacked beside the main blocks;
-- a page that places nothing aside: every `main` block 12 columns wide;
+- `top` blocks: rows across all 12 columns;
+- `main` blocks: rows across all 12 columns, stacked;
+- `aside` blocks: the last four columns, stacked beside the last `main` block, which then takes the first eight;
 - heights from each widget's `defaultSize`;
 - `hidden` blocks are not placed, and the picker offers them under "Verborgen blokken".
 
+Each converted widget's strip names its old place ("was: hoofd, 2"), so an editor recognises the page, and the edit mode says the page was converted and that visitors see the old layout until it is published.
+
 The presentation of each block's `blockLayout` entry moves into its widget's props. The editor saves that as a draft; residents see it only after publishing. Publishing converts the page. "Standaardindeling herstellen" deletes the page's `portalPageGrid`, and the page renders through `blockLayout` again.
 
-### D7. Edit mode without a resident
+### D7. Edit mode previewed as a chosen account
 
-An editor is a Nextcloud user without a resident session, so no resident data can be read. On a Mijn route the editing context answers `canEdit` for an editor, and the site opens the page's edit mode without asking for a resident sign-in. Each block widget renders its `sampleContent` with `preview: true` and sends no request. That is the recommendation of open question Q1.
+An editor is a Nextcloud user without a resident session. On a Mijn route the editing context answers `canEdit` for an editor, and the site opens the page's edit mode without asking for a resident sign-in. Ruben decided on 7 Dec 2026 (Q1) to follow board `kvk/PtHomeEdit`: the editor previews the page as a chosen account, "Bekeken als Fenna Roelofs, eigenaar", and each widget shows that account's data.
+
+The accounts are limited to those the portal offers for preview: the example residents of an installed example set, and the accounts the portal's admin scope lists in a new portal property, `previewAccounts`. The server reads the blocks under that account's scope and trust level, read only: no action, write or forward runs, nothing is marked read, and the audit trail records the editor and the account. Without a chosen account, each block renders its `sampleContent` in its real shape with `preview: true` and sends no data request.
+
+Why limited: an editor is not a case handler. Letting the page editor groups read any resident's cases would give a content role access to personal data it has no need for. The example residents and a portal's named demo accounts are enough to see a page as a resident does.
 
 ## Risks
 
@@ -59,9 +64,10 @@ An editor is a Nextcloud user without a resident session, so no resident data ca
 - **A resident sees a block twice.** A block placed on the grid and also listed in `blockLayout` must render once. D3 renders from one source per page, never both.
 - **Many portals, many grids.** One object per page; a portal with twelve contributed pages holds at most twelve.
 
-## Open questions for Ruben
+## Decisions on the open questions (Ruben, 7 Dec 2026)
 
-These belong to the list in `pages-on-shared-widget-gallery/design.md`:
+- **Q1, what an editor sees in a Mijn block while editing:** the board `kvk/PtHomeEdit` (design-system #1434). The page is previewed as a chosen account ("Bekeken als Fenna Roelofs, eigenaar") and each widget shows that account's data; with no account chosen, sample content in the block's real shape (D7, REQ-MPG-006, REQ-MPG-009). The limit to preview accounts, the read-only rule and the audit record are this spec's safeguards; Ruben did not rule on them separately.
+- **Q2, who may edit a portal's Mijn pages:** the portal's page editor groups, checked at the write on `portalPageGrid`, not `adminGroups` (D5, REQ-MPG-007).
+- **Q3, where the buildiq square stands:** in the header's utility row beside the signed-in pill, on Mijn pages as on the site (REQ-MPG-006).
 
-- **Q1.** What an editor sees in a Mijn block while editing. Recommendation: sample content in the block's real shape.
-- **Q2.** Who may edit a portal's Mijn pages. Recommendation: the page editor groups, checked at the write on `portalPageGrid`.
+The first grid follows the board too: main blocks across twelve columns, the aside blocks in the last four beside the last main block (D6, REQ-MPG-005).

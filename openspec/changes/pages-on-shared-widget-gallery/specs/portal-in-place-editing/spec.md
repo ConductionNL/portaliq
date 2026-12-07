@@ -7,7 +7,7 @@
 
 ### Requirement: The buildiq square's menu MUST follow the edit state (REQ-PGW-004)
 
-Outside edit mode the square SHALL offer, in this order: "Pagina bewerken" (only when the route resolves to a page), "Widget toevoegen…" (disabled), "Pagina's…", "Menu…", "In de beheeromgeving openen" and "Nieuwe pagina". In edit mode it SHALL offer "Concept opslaan", "Widget toevoegen…", "Pagina's…", "Menu…" and "Annuleren", and SHALL show its pressed state. "Widget toevoegen…" SHALL open the widget picker. "Pagina's…" and "Menu…" SHALL open the page tree and the menu editor of REQ-PIE-010 and REQ-PIE-011. "Annuleren" SHALL leave edit mode, asking first when there are unsaved changes. Publish, discard, undo and redo SHALL stay in the edit toolbar.
+Outside edit mode the square SHALL offer, in this order (board `portaliq/PtSitePage`): "Pagina bewerken" (only when the route resolves to a page), "Widget toevoegen…" (disabled, with the hint "bij bewerken"), "Pagina's…", "Menu…" and "In de beheeromgeving openen". A new page is made from "Pagina's…". In edit mode it SHALL offer "Concept opslaan", "Widget toevoegen…", "Pagina's…", "Menu…" and "Annuleren", and SHALL show its pressed state. "Widget toevoegen…" SHALL open the widget picker. "Pagina's…" and "Menu…" SHALL open the page tree and the menu editor of REQ-PIE-010 and REQ-PIE-011. "Annuleren" SHALL leave edit mode, asking first when there are unsaved changes. Publish, discard, undo and redo SHALL stay in the edit bar (REQ-PGW-006).
 
 #### Scenario: Add widget only while editing
 - **GIVEN** an editor on `/over-ons` outside edit mode
@@ -23,7 +23,7 @@ Outside edit mode the square SHALL offer, in this order: "Pagina bewerken" (only
 #### Scenario: A route without a page
 - **GIVEN** an editor on a route that resolves to no page
 - **WHEN** they open the buildiq square
-- **THEN** "Pagina bewerken" is not offered, and "Pagina's…" and "Nieuwe pagina" are
+- **THEN** "Pagina bewerken" is not offered, and "Pagina's…", which also makes a new page, is
 
 ### Requirement: A site address MUST open edit mode with `cn_edit=1` (REQ-PGW-005)
 
@@ -39,11 +39,26 @@ A site address carrying `cn_edit=1` SHALL open that page's edit mode once, after
 - **WHEN** they open an address with `cn_edit=1`
 - **THEN** the page renders as for any visitor and no editing control is present
 
+### Requirement: The portal edit bar MUST be launchpad's edit bar without its dashboard controls (REQ-PGW-006)
+
+In edit mode the portal SHALL show one edit bar across the top of the page (boards `portaliq/PtSiteEditMode`, `kvk/PtHomeEdit`; Ruben, 7 Dec 2026). It SHALL read "Je bewerkt {page title}" with the state "Concept · {n} wijzigingen" (one: "Concept · 1 wijziging"), and SHALL offer Ongedaan maken, Opnieuw, Widget toevoegen, Concept opslaan, Weggooien and Publiceren, with Publiceren as the primary action. It SHALL NOT offer Kolommen or Dashboardinstellingen: the site grid is always twelve columns and has no settings of its own. Weggooien SHALL discard the draft after a confirmation and leave the published page untouched (the discard of portal-page-designer). The same bar SHALL be used on public pages and on Mijn pages.
+
+#### Scenario: The bar on a public page
+- **GIVEN** an editor in edit mode on "Werk in uitvoering" with two unsaved changes
+- **WHEN** they look at the edit bar
+- **THEN** it reads "Je bewerkt Werk in uitvoering" and "Concept · 2 wijzigingen"
+- **AND** it offers Ongedaan maken, Opnieuw, Widget toevoegen, Concept opslaan, Weggooien and Publiceren, and neither Kolommen nor Dashboardinstellingen
+
+#### Scenario: Weggooien keeps the published page
+- **GIVEN** a page with a saved draft
+- **WHEN** the editor chooses Weggooien and confirms
+- **THEN** the draft is gone and visitors still see the published version
+
 ## MODIFIED Requirements
 
 ### Requirement: An editor MUST be able to edit a page in place on the portal (REQ-PIE-006)
 
-On a page the editing context says the visitor may edit, the buildiq square SHALL offer "Pagina bewerken". Choosing it SHALL replace the rendered page with the editable grid in the portal's own theme, with the shared widget picker offering public widgets only, Configure and Remove on every widget (Configure opening `CnAddWidgetModal`), save draft, publish, discard, the page history, undo and redo, and a way to leave edit mode.
+On a page the editing context says the visitor may edit, the buildiq square SHALL offer "Pagina bewerken". Choosing it SHALL replace the rendered page with the editable grid in the portal's own theme, with the shared widget picker (public widgets placeable, the others greyed with "Niet op een openbare pagina"), the edit bar of REQ-PGW-006, Configure and Remove on every widget (Configure opening `CnAddWidgetModal`), save draft, publish, discard, the page history, undo and redo, and a way to leave edit mode.
 
 #### Scenario: An editor edits the page they are reading
 - **GIVEN** an editor on the published page `/over-ons`
@@ -53,7 +68,8 @@ On a page the editing context says the visitor may edit, the buildiq square SHAL
 #### Scenario: The palette offers public widgets only
 - **GIVEN** the portal edit mode
 - **WHEN** the editor opens the widget picker
-- **THEN** every card offered is a widget the public renderer mounts, and no card is marked unavailable
+- **THEN** every card that can be selected or placed is a widget the public renderer mounts
+- **AND** the other widgets, Mijn omgeving's among them, are shown greyed with "Niet op een openbare pagina", not hidden
 
 #### Scenario: Leaving edit mode shows the page again
 - **GIVEN** the portal edit mode with no unsaved change

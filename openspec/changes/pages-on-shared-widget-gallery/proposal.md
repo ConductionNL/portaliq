@@ -13,10 +13,11 @@ The grid is shared already. The site editor draws `CnDashboardGrid` over the sha
 ## What changes
 
 - **Registry**: portaliq registers its public widgets in the shared `dashboardWidgetRegistry` with `public: true`, `noChrome: true` and a real `form`: the `nl*` widgets, the site blocks, `siteNavigation`, `sharedBlock`, `contributions`, `form`, the intake blocks and `report`. The registration runs in the editor bundle and the admin bundle, never in the visitor bundle.
-- **Adding**: both hosts (the admin designer and the site edit mode) open `CnWidgetPicker` with portaliq's catalogue, and mount `CnWidgetDropOutline` beside the grid. `WidgetPalettePanel.vue` and `paletteDrag.js` go.
+- **Adding**: both hosts (the admin designer and the site edit mode) open `CnWidgetPicker` with portaliq's catalogue, and mount `CnWidgetDropOutline` beside the grid. A click selects; "Widget toevoegen" or a double click places at the first free spot; a drag places at the drop. Widgets that cannot go on a public page are shown greyed. `WidgetPalettePanel.vue` and `paletteDrag.js` go.
+- **Edit bar**: launchpad's edit bar without Kolommen and Dashboardinstellingen, with Weggooien.
 - **Configuring**: Configure on a placed widget opens `CnAddWidgetModal` on its `{type, content}`. The side inspector goes.
 - **Mapping**: `{type, content}` maps to `{widgetKey, props}` and back. Storage stays in OpenRegister `page.body` and `page.draftBody`, in the stored widget shape of today.
-- **Entry**: the pencil control becomes the buildiq square (`CnBuildiqSquare` from `@conduction/nextcloud-vue/public`). Its "Pagina bewerken" opens edit mode in place, as "Deze pagina bewerken" did. `?cn_edit=1` on a site address opens it too, the way `cn_edit=1` opens a manifest app in edit mode.
+- **Entry**: the pencil control becomes the buildiq square (`CnBuildiqSquare` from `@conduction/nextcloud-vue/public`), in the header's utility row beside the signed-in pill. Its "Pagina bewerken" opens edit mode in place, as "Deze pagina bewerken" did. `?cn_edit=1` on a site address opens it too, the way `cn_edit=1` opens a manifest app in edit mode.
 - **Unchanged**: the visitor bundle stays free of GridStack, the picker and the forms, and a published page renders pixel for pixel as before. REQ-PIE-009 stays: no editing on a custom portal domain, and never by a portal account.
 
 ## Impact

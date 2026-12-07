@@ -56,7 +56,7 @@ The visitor bundle SHALL NOT contain GridStack, `CnWidgetPicker`, `CnWidgetDropO
 
 ### Requirement: The site MUST offer an editing entry point only to a visitor who may edit
 
-The rendered site SHALL show the buildiq square (`CnBuildiqSquare`) to a visitor whose session may edit pages, and SHALL render nothing of it for any other visitor. The square SHALL open a menu whose actions open edit mode in place on the page being viewed ("Pagina bewerken"), and reach the page listing, the menu, the page designer in the admin app and page creation. The site SHALL carry no other editing control: no pencil and no "Deze pagina bewerken" button. Ruben's rule of 18 Oct 2026 applies: arranging a page lives under the buildiq button.
+The rendered site SHALL show the buildiq square (`CnBuildiqSquare`) to a visitor whose session may edit pages, and SHALL render nothing of it for any other visitor. The square SHALL stand in the header's utility row, beside the signed-in pill (the board Header's `beheer` place), on public pages and on Mijn pages alike (boards `portaliq/PtSitePage`, `kvk/PtHomeEdit`; Ruben, 7 Dec 2026). The square SHALL open a menu headed "Bewerken met buildiq" with the page's title and publication state, whose actions open edit mode in place on the page being viewed ("Pagina bewerken"), and reach the page listing with page creation ("Pagina's…"), the menu and the page designer in the admin app. The menu SHALL end with the note "Alleen zichtbaar voor wie deze pagina mag bewerken, op het Nextcloud-adres." The site SHALL carry no other editing control: no pencil and no "Deze pagina bewerken" button. Ruben's rule of 18 Oct 2026 applies: arranging a page lives under the buildiq button.
 
 #### Scenario: An anonymous visitor sees no control
 - **GIVEN** a visitor with no session
@@ -68,6 +68,11 @@ The rendered site SHALL show the buildiq square (`CnBuildiqSquare`) to a visitor
 - **WHEN** they open a page of the site and activate the buildiq square
 - **THEN** a menu offers "Pagina bewerken", which turns the page they are reading into its edit mode in place at the same address
 - **AND** "In de beheeromgeving openen" opens the designer for the page at that route
+
+#### Scenario: The square stands in the header's utility row
+- **GIVEN** a signed-in visitor who may edit pages, on a public page and on a Mijn page
+- **WHEN** the page renders
+- **THEN** on both the buildiq square stands in the header's utility row, beside the signed-in pill, and nowhere else on the page
 
 #### Scenario: The identity of the page is not disclosed to others
 - **GIVEN** a visitor who may not edit
@@ -95,12 +100,12 @@ The designer SHALL let an editor add a widget to a page from the shared widget p
 
 ### Requirement: The palette MUST mark widgets that cannot render on a public page
 
-In the admin designer the widget picker SHALL offer the whole shared widget catalogue and SHALL mark every card that the public renderer will not mount with the reason "Niet beschikbaar op een openbare pagina", after every available card. A marked card SHALL NOT be chosen, dragged or placed. In the portal edit mode the picker SHALL offer public widgets only (REQ-PIE-006).
+On a public page, in the admin designer and in the portal edit mode alike, the widget picker SHALL show every card that the public renderer will not mount greyed, with the reason "Niet op een openbare pagina", after every available card: the shared catalogue's non-public widgets and the Mijn omgeving block widgets (board `portaliq/PtSiteWidgetGallery`; Ruben, 7 Dec 2026). Such a card SHALL be shown, not hidden, and SHALL NOT be selected, dragged or placed.
 
 #### Scenario: A non-public widget is marked
 - **GIVEN** a widget the public renderer does not mount
-- **WHEN** the editor opens the widget picker in the admin designer
-- **THEN** its card is grey, reads "Niet beschikbaar op een openbare pagina", stands after the available cards and cannot be placed
+- **WHEN** the editor opens the widget picker on a public page, in the admin designer or in the portal edit mode
+- **THEN** its card is grey, reads "Niet op een openbare pagina", stands after the available cards and cannot be placed
 
 #### Scenario: A public widget is offered normally
 - **GIVEN** a widget the public renderer mounts
@@ -117,9 +122,9 @@ The grid model, adding, removing and moving widgets, prop edits, the draft, publ
 - **THEN** it creates its editor through `src/editor/index.js` and builds no body payload of its own
 
 #### Scenario: A widget added from the palette lands below the page
-- **GIVEN** a grid page with a widget at rows 0 to 3
-- **WHEN** an editor chooses the `markdown` card and chooses Add widget
-- **THEN** it is placed at row 4, column 0, with the registry's default size, and selected
+- **GIVEN** a grid page with one widget, 12 columns wide, at rows 0 to 3
+- **WHEN** an editor selects the `markdown` card and chooses "Widget toevoegen"
+- **THEN** it is placed at the first free spot, row 4, column 0, with the registry's default size, and selected
 
 ### Requirement: A widget with a shared configuration form MUST be configured through it (REQ-PIE-003)
 
@@ -204,9 +209,9 @@ The widget picker MUST show portaliq's public widgets under the kinds Alles, Inh
 
 ### Requirement: An editor MUST be able to drag a widget from the palette onto the grid (REQ-SNW-002)
 
-An editor MUST be able to drag a card from the widget picker onto a grid cell, which places the widget there at its default size, at the cells the drop outline marks. Choosing a card and choosing Add widget, or double-clicking it, MUST place it below everything already on the page (`defaultSpot: 'bottom'`), so the author sees where it went. Enter on a card MUST open the Add at… menu with "Onderaan, na <laatste blok>" first. The placed widget MUST get its own identifier and a valid geometry.
+Portaliq MUST place widgets as launchpad does, through the shared picker (nextcloud-vue REQ-SWG-004; Ruben, 7 Dec 2026). A click on a card MUST only select it. "Widget toevoegen", or a double click on a card, MUST place it at the first free spot: the first cell, scanning rows from the top and columns from the left, where it fits at its default size without covering another widget. A drag MUST place it at the cells the drop outline marks. Enter on a card MUST open the Add at… menu with "Eerste vrije plek: kolom <c>, rij <r>" first. The placed widget MUST get its own identifier and a valid geometry, and MUST be selected so the author sees where it went.
 
-A SURPRISING PLACEMENT IS WORSE THAN A PREDICTABLE ONE. This requirement said "at the first free cell" until the editor was built, and the code appends below everything instead, for the reason `gridModel.addWidget()` carries in its docblock: a widget squeezed into a gap somewhere in the middle looks to the author like nothing happened. The shared picker keeps that default for portaliq; launchpad keeps its own.
+ONE BEHAVIOUR IN BOTH APPS. Until this change portaliq placed a widget on a click, below everything on the page, because `gridModel.addWidget()` argued that a widget squeezed into a gap looks to the author as if nothing happened. Ruben chose launchpad's behaviour for both apps instead. The first free spot is outlined on the grid ("Een nieuwe widget komt hier", board `portaliq/PtSiteEditMode`), and the new widget is selected, which answers the same worry.
 
 #### Scenario: A heading dropped at the top
 - **GIVEN** a page open in the designer with the widget picker open
@@ -215,14 +220,19 @@ A SURPRISING PLACEMENT IS WORSE THAN A PREDICTABLE ONE. This requirement said "a
 
 #### Scenario: Keyboard only
 - **GIVEN** the widget picker is open and focus is on "Kop"
-- **WHEN** the editor presses Enter and then Enter again on the first item
-- **THEN** a heading widget is placed below everything already on the page
+- **WHEN** the editor presses Enter and then Enter again on the first item, "Eerste vrije plek"
+- **THEN** a heading widget is placed at the first free spot and selected
 - **AND** the editor can see it without scrolling past other widgets to look for it
 
 #### Scenario: Both ways in place the same widget
 - **GIVEN** a page with one widget in the first row
-- **WHEN** the editor drops a heading on the second row, and on another page places one with Add widget
+- **WHEN** the editor drops a heading on the second row, and on another page selects "Kop" and chooses "Widget toevoegen"
 - **THEN** both placements have the same size, their own identifiers and no properties set
+
+#### Scenario: A click only selects
+- **GIVEN** the widget picker is open over a page
+- **WHEN** the editor clicks the "Kop" card
+- **THEN** the card is selected and the page has no new widget
 
 ### Requirement: The palette MUST NOT cover the grid it drops onto (REQ-SNW-004)
 
