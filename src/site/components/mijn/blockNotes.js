@@ -206,6 +206,12 @@ function noteIn(note, locale) {
 	if (note.tone === 'tint') {
 		shaped.tone = 'tint'
 	}
+	// Where the note stands among the side column's blocks: above them
+	// (`at: top`, board kvk/PtStatus "Termijn" over "Afspraak"); under them,
+	// where every note stood, is the default and is left out.
+	if (note.at === 'top') {
+		shaped.at = 'top'
+	}
 	// The sentence for a person a placeholder has nothing for ("no
 	// mandates"), and the placeholders whose values read in bold.
 	if (words.emptyText !== '') {
@@ -439,6 +445,10 @@ export function noteForRecord(note, record, { locale = 'nl', viewer = '', mandat
 	}
 	if (note.tone === 'tint') {
 		out.tone = 'tint'
+	}
+	// Where the note stands among the side column's cards (`at: top`).
+	if (note.at === 'top') {
+		out.at = 'top'
 	}
 	if (figure) {
 		out.figure = figure

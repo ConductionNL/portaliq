@@ -1519,6 +1519,26 @@ export function createPortalApi(config, store = {}) {
 		},
 
 		/**
+		 * The appointments marked for the person one record is about
+		 * (case-appointments-in-the-side-column): `{ label, appointments }`
+		 * from the app's `appointments` provider, each one
+		 * `{ title, location, start, end }`. Null when the collection
+		 * declares none, the record is not the subject's, or they could not
+		 * be read.
+		 *
+		 * @param {object} collection Manifest collection: `{ id, register, schema }`.
+		 * @param {string} id The record id.
+		 * @param {string} [mandateId] The mandate a case listed under one is read under.
+		 * @return {Promise<object|null>} The appointments, or null.
+		 */
+		async fetchAppointments(collection, id, mandateId = '') {
+			const body = await get(
+				`${col(collection.register, collection.schema)}/${encodeURIComponent(id)}/appointments?collection=${encodeURIComponent(collection.id)}${mandateQuery(mandateId)}`,
+			).catch(() => null)
+			return body && Array.isArray(body.appointments) ? body : null
+		},
+
+		/**
 		 * The declared history of one object the subject owns (portaliq#723):
 		 * `{ label, entries }`, the entries exactly as the contributing app
 		 * returned them. Null when the collection declares none, the object is

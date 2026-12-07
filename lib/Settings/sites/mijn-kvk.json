@@ -1232,6 +1232,17 @@
 				"upload": false
 			},
 			{
+				"type": "appointments",
+				"collection": "mijnZaken",
+				"place": "aside",
+				"label": "Afspraak",
+				"labels": {
+					"en": "Appointment"
+				},
+				"app": "dossiq",
+				"page": "mijnZaken"
+			},
+			{
 				"type": "timeline",
 				"collection": "mijnZaken",
 				"hidden": true,
@@ -1264,6 +1275,7 @@
 				"app": "dossiq",
 				"type": "steps",
 				"place": "aside",
+				"at": "top",
 				"fromRecord": true,
 				"title": "Termijn",
 				"figure": "Dag {termDay} van {termDays}",

@@ -161,6 +161,19 @@
 			:class="`pq-contribution-page__part--${part.place}`"
 			:data-place="part.place"
 			data-testid="contribution-page-part">
+			<!-- A side-column note that stands ABOVE the blocks placed there
+			     (`at: top`, board kvk/PtStatus "Termijn" over "Afspraak");
+			     without it a note stands under them, as before. -->
+			<template v-if="part.place === 'aside'">
+				<BlockNote
+					v-for="(note, n) in asideNotesOnTop"
+					:key="`aside-note-top-${n}`"
+					:note="withOpenableAction(note)"
+					aside
+					:level="sectionLevel"
+					@navigate="$emit('navigate', $event)"
+					@action="openFromAction" />
+			</template>
 		<template v-for="item in part.items" :key="item.index">
 			<RichTextBlock
 				v-if="item.kind === 'richText'"
@@ -580,6 +593,20 @@
 				:today="today || undefined"
 				@navigate="$emit('navigate', $event)" />
 
+			<!-- The appointments marked for the person the record is about
+			     (case-appointments-in-the-side-column, board kvk/PtStatus
+			     'Afspraak'). -->
+			<AppointmentsBlock
+				v-else-if="item.kind === 'appointments'"
+				:block="item.block"
+				:collection="item.collection"
+				:record="activeRecord"
+				:api="api"
+				:level="sectionLevel"
+				:t="tr"
+				:locale="lang"
+				:today="today || undefined" />
+
 			<!-- One card with the papers of every record (or of those its
 			     rowWhen names), board zuidwaard/PtInvoices 'Betaalbewijzen'. -->
 			<DocumentsBlock
@@ -721,7 +748,7 @@
 			     the blocks it places there. -->
 			<template v-if="part.place === 'aside'">
 				<BlockNote
-					v-for="(note, n) in asideNotes"
+					v-for="(note, n) in asideNotesUnder"
 					:key="`aside-note-${n}`"
 					:note="withOpenableAction(note)"
 					aside
@@ -894,6 +921,7 @@ export default {
 		DocumentsBlock: defineAsyncComponent(mijnBlocks.documents),
 		TimelineBlock: defineAsyncComponent(mijnBlocks.timeline),
 		MessagesBlock: defineAsyncComponent(mijnBlocks.messages),
+		AppointmentsBlock: defineAsyncComponent(mijnBlocks.appointments),
 		// site-school-blocks, each on demand as well.
 		DateRows: defineAsyncComponent(mijnBlocks.dateRows),
 		GradeBars: defineAsyncComponent(mijnBlocks.bars),
@@ -1131,6 +1159,28 @@ export default {
 					bsn: this.registeredBsn,
 				}))
 				.filter((note) => note !== null)
+		},
+
+		/**
+		 * The side-column notes that stand above the blocks placed there
+		 * (`at: top`).
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/changes/case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-stand-above-the-blocks
+		 */
+		asideNotesOnTop() {
+			return this.asideNotes.filter((note) => note?.at === 'top')
+		},
+
+		/**
+		 * The side-column notes that stand under those blocks, as every note
+		 * did before `at` existed.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/changes/case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-stand-above-the-blocks
+		 */
+		asideNotesUnder() {
+			return this.asideNotes.filter((note) => note?.at !== 'top')
 		},
 
 		/**

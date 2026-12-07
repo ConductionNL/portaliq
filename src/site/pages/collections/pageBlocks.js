@@ -96,7 +96,7 @@ export function rowActionsOf(contribution, collection) {
  * Each entry is `{index, block, kind, collection?, action?, rowActions?,
  * tableActions?, proposeAction?, editAction?, viewAction?}`, where `kind` is one of
  * `richText`, `table`, `timedTask`, `detail`, `citizenCase`, `action`, `cta`,
- * `kpi`, `calendar`, `news`, `tasks`, `inbox`, `cases`, `steps`,
+ * `kpi`, `calendar`, `news`, `tasks`, `inbox`, `cases`, `steps`, `appointments`,
  * `documents`, `timeline`,
  * or `none` for a block that renders nothing.
  *
@@ -506,6 +506,7 @@ const BLOCK_RESOLVERS = new Map([
 	['documents', resolveCollectionView],
 	['timeline', resolveCollectionView],
 	['messages', resolveMessages],
+	['appointments', resolveCollectionView],
 	['greeting', resolveGreeting],
 	['cta', resolveAction],
 	['action', resolveAction],

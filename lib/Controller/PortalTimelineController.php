@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Controller;
 
 use OCA\Portaliq\Auth\PortalProtected;
+use OCA\Portaliq\Contribution\AppointmentsProviderMethod;
 use OCA\Portaliq\Contribution\CaseMessageEntries;
 use OCA\Portaliq\Contribution\CaseMessagesProviderMethod;
 use OCA\Portaliq\Kernel\AppIdentity;
@@ -154,6 +155,43 @@ class PortalTimelineController extends Controller implements PortalProtected {
 	}//end steps()
 
 	/**
+	 * The appointments marked for the person one record is about: what its
+	 * app's `appointments` provider answers, held to
+	 * `{title, location, start, end}`. Proven exactly as the history is, so a
+	 * foreign or absent id is one 404 and the provider is never asked.
+	 *
+	 * @param string $register The register of the collection.
+	 * @param string $schema The schema of the collection.
+	 * @param string $id The record id (never trusted; ownership proven first).
+	 *
+	 * @return JSONResponse `{label, appointments}`, or 401 / 403 / 404 / 502.
+	 *
+	 * @spec openspec/changes/case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-one-records-appointments-are-served-to-the-person-it-is-about
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 60, period: 60)]
+	public function appointments(string $register, string $schema, string $id): JSONResponse {
+		$proven = $this->provenObject(register: $register, schema: $schema, id: $id, key: 'appointments');
+		if ($proven instanceof JSONResponse) {
+			return $proven;
+		}
+
+		$entries = $this->timelines->entries(appId: $proven['app'], method: $proven['declared']['provider'], id: $id);
+		if ($entries === null) {
+			// Appointments that could not be read are not a record without them.
+			return new JSONResponse(['error' => 'appointments_unavailable'], Http::STATUS_BAD_GATEWAY);
+		}
+
+		return new JSONResponse(
+			[
+				'label' => (string)($proven['declared']['label'] ?? ''),
+				'appointments' => (new AppointmentsProviderMethod())->appointments(entries: $entries),
+			]
+		);
+	}//end appointments()
+
+	/**
 	 * The messages about one object the subject owns, both ways, newest
 	 * first: what its app's `messages` provider answers, held to
 	 * `{id, subject, body, receivedAt, fromResident, senderName, read}`.
@@ -238,7 +276,7 @@ class PortalTimelineController extends Controller implements PortalProtected {
 	 * @param string $register The register of the collection.
 	 * @param string $schema   The schema of the collection.
 	 * @param string $id       The object id.
-	 * @param string $key      `timeline`, `steps`, `messages` or `itemList`.
+	 * @param string $key      `timeline`, `steps`, `messages`, `appointments` or `itemList`.
 	 *
 	 * @return JSONResponse|array{app: string, declared: array<string, mixed>} The refusal, or the proven match.
 	 *
