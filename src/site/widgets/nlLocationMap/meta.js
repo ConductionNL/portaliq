@@ -25,6 +25,20 @@ export const metaOf = {
 		'openingstijden',
 		'route',
 	],
+	description: 'Plekken op een kaart, met een lijst ernaast.',
+	sampleContent: {
+		heading: 'Locaties',
+		allLabel: 'Alle locaties',
+		locations: [
+			{
+				name: 'Stadskantoor',
+				address: 'Markt 1',
+				category: 'Balie',
+				lat: 52.09,
+				lon: 5.12,
+			},
+		],
+	},
 	fields: [
 		{
 			name: 'heading',

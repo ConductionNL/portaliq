@@ -24,6 +24,12 @@ export const metaOf = {
 		'filters',
 		'catalogus',
 	],
+	description: 'Zoeken in het aanbod van de site, met filters.',
+	sampleContent: {
+		heading: 'Producten en diensten',
+		showSearch: true,
+		pageSize: 10,
+	},
 	fields: [
 		{ name: 'heading', kind: 'string', label: 'Kop' },
 		{ name: 'intro', kind: 'string', label: 'Regel onder de kop' },

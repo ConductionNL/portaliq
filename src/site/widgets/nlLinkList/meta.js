@@ -16,6 +16,20 @@ export const metaOf = {
 	label: 'Lijst met links',
 	nlds: 'Link List',
 	synonyms: ['links', 'verwijzingen', 'menu', 'handige links', 'doorverwijzingen'],
+	description: 'Een rijtje links onder elkaar, met een kop.',
+	sampleContent: {
+		heading: 'Meer over afval',
+		links: [
+			{
+				label: 'Ophaaldagen',
+				href: '/afval',
+			},
+			{
+				label: 'Grofvuil aanmelden',
+				href: '/grofvuil',
+			},
+		],
+	},
 	fields: [
 		{ name: 'heading', kind: 'string', label: 'Kop boven de lijst' },
 		{ name: 'intro', kind: 'text', label: 'Regel onder de kop' },

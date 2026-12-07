@@ -16,6 +16,21 @@ export const metaOf = {
 	label: 'Groep knoppen',
 	nlds: 'Action Group',
 	synonyms: ['knoppen', 'acties', 'keuzes', 'knoppenbalk'],
+	description: 'Twee of meer knoppen naast elkaar.',
+	sampleContent: {
+		buttons: [
+			{
+				label: 'Aanvragen',
+				href: '/aanvragen',
+				kind: 'primary',
+			},
+			{
+				label: 'Meer informatie',
+				href: '/info',
+				kind: 'secondary',
+			},
+		],
+	},
 	fields: [
 		{ name: 'buttons', kind: 'json', label: 'Knoppen (tekst, adres, soort)' },
 	],

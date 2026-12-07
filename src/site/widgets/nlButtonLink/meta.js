@@ -16,9 +16,15 @@ export const metaOf = {
 	label: 'Knop',
 	nlds: 'Button',
 	synonyms: ['knop', 'button', 'actie', 'link als knop', 'doorgaan'],
+	description: 'Een knop die naar een pagina of formulier gaat.',
+	sampleContent: {
+		label: 'Aanvragen',
+		href: '/aanvragen',
+		kind: 'primary',
+	},
 	fields: [
-		{ name: 'label', kind: 'string', label: 'Tekst op de knop' },
-		{ name: 'href', kind: 'string', label: 'Adres' },
+		{ name: 'label', required: true, kind: 'string', label: 'Tekst op de knop' },
+		{ name: 'href', required: true, kind: 'string', label: 'Adres' },
 		{
 			name: 'kind',
 			kind: 'string',

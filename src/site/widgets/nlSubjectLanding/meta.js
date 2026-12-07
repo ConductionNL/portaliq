@@ -19,6 +19,11 @@ export const metaOf = {
 	label: 'Pagina van een onderwerp',
 	nlds: 'Heading, Image, Paragraph',
 	synonyms: ['onderwerp', 'thema', 'landingspagina', 'publicaties'],
+	description: 'De pagina van één onderwerp, met alles wat erbij hoort.',
+	sampleContent: {
+		backLabel: 'Alle onderwerpen',
+		backHref: '/onderwerpen',
+	},
 	fields: [
 		{ name: 'backLabel', kind: 'string', label: 'Tekst van de link terug' },
 		{ name: 'backHref', kind: 'string', label: 'Adres van de link terug' },

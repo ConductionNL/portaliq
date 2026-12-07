@@ -16,6 +16,10 @@ export const metaOf = {
 	label: 'Tekst',
 	nlds: 'Paragraph',
 	synonyms: ['tekst', 'alinea', 'paragraaf', 'uitleg', 'broodtekst'],
+	description: 'Een alinea lopende tekst.',
+	sampleContent: {
+		text: 'Gooi glas in de glasbak en papier in de blauwe container.',
+	},
 	fields: [
 		{ name: 'text', kind: 'text', label: 'Tekst' },
 		{ name: 'lead', kind: 'boolean', label: 'Groter, als inleiding' },
