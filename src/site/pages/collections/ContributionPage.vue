@@ -933,6 +933,11 @@ export default {
 		TimetableDay: defineAsyncComponent(mijnBlocks.timetable),
 	},
 
+	inject: {
+		// The portal's `caseRefreshSeconds` (0 = read once), from the site shell.
+		siteCaseRefreshSeconds: { default: () => () => 0 },
+	},
+
 	// The shell hands every page the whole contract (session, portal, nav, …);
 	// this page reads none of those, and they must not land on the DOM.
 	inheritAttrs: false,
@@ -987,6 +992,8 @@ export default {
 			// The limited tables a resident asked to see whole, by block index.
 			expanded: {},
 			loader: null,
+			// Reads the open record again while the portal asks for it.
+			followTimer: null,
 			// How often the resident asked about the open record, by messages block index.
 			messagesAsked: {},
 			// The case's button at the current step, handed from the case
@@ -1602,9 +1609,61 @@ export default {
 		}
 		this.loadPage()
 		this.loadRegisteredAddress()
+		this.startFollowing()
+	},
+
+	beforeUnmount() {
+		this.stopFollowing()
 	},
 
 	methods: {
+		/**
+		 * On a record page, read the record collection again every few seconds
+		 * when the portal asks for it (`caseRefreshSeconds`), so the record's
+		 * head, its steps and every block over the open record show a status
+		 * the handler sets without a reload.
+		 *
+		 * @spec openspec/changes/record-page-follows-the-status/specs/site-portal-parity/spec.md
+		 */
+		startFollowing() {
+			const seconds = Number(this.siteCaseRefreshSeconds()) || 0
+			if (seconds <= 0 || !this.recordPage || this.followTimer || this.initialData) {
+				return
+			}
+			this.followTimer = setInterval(() => this.followRecord(), Math.max(5, seconds) * 1000)
+		},
+
+		/** Stop reading the record again. */
+		stopFollowing() {
+			if (this.followTimer) {
+				clearInterval(this.followTimer)
+				this.followTimer = null
+			}
+		},
+
+		/**
+		 * Read the record collection again in place; skipped while the tab is
+		 * hidden or the resident is sending something on the page.
+		 *
+		 * @return {Promise<boolean>} Whether fresh rows landed.
+		 * @spec openspec/changes/record-page-follows-the-status/specs/site-portal-parity/spec.md
+		 */
+		async followRecord() {
+			if (
+				!this.loader
+				|| !this.recordPage
+				|| this.pending
+				|| this.busyRow
+				|| (typeof document !== 'undefined' && document.hidden)
+			) {
+				return false
+			}
+			const collection = (this.currentContribution?.collections || []).find(
+				(c) => c && c.id === this.recordPage.collection,
+			)
+			return collection ? this.loader.follow(collection) : false
+		},
+
 		/**
 		 * The person's registered address and masked BSN, asked only when one
 		 * of the portal's notes shows `{address}` or `{bsn}`; an answer
