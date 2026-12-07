@@ -4107,7 +4107,14 @@ OC.L10N.register(
         "overlineFields": "overlineFields",
         "password draws the account fields (e-mail address and password) on the card for the nextcloud way in; they go to the instance's own sign-in. Empty keeps one button.": "password tekent de accountvelden (e-mailadres en wachtwoord) op de kaart voor de manier van inloggen via nextcloud; ze gaan naar de eigen inlog van de installatie. Leeg houdt één knop.",
         "primary-light lays the page on the set's light primary band, edge to edge. Empty keeps the page ground.": "primary-light legt de pagina op de lichte primaire band van de set, van rand tot rand. Leeg houdt de achtergrond van de pagina.",
-        "statusLabels": "statusLabels"
+        "statusLabels": "statusLabels",
+        "_%n click_::_%n clicks_": ["%n klik","%n klikken"],
+        "_Roll-up of %n portal: the figures are the sum of its daily records, so a visitor of two portals counts twice._::_Roll-up of %n portals: the figures are the sum of their daily records, so a visitor of two portals counts twice._": ["Totaal van %n portaal: de cijfers zijn de som van de dagrecords, dus een bezoeker van twee portalen telt twee keer.","Totaal van %n portalen: de cijfers zijn de som van hun dagrecords, dus een bezoeker van twee portalen telt twee keer."],
+        "_Last %n day_::_Last %n days_": ["Laatste %n dag","Laatste %n dagen"],
+        "_kept for %n day_::_kept for %n days_": ["bewaard voor %n dag","bewaard voor %n dagen"],
+        "_%n recording exists_::_%n recordings exist_": ["Er is %n opname","Er zijn %n opnames"],
+        "_Recordings are kept for %n day, then deleted with the raw events._::_Recordings are kept for %n days, then deleted with the raw events._": ["Opnames worden %n dag bewaard en daarna met de ruwe gebeurtenissen verwijderd.","Opnames worden %n dagen bewaard en daarna met de ruwe gebeurtenissen verwijderd."],
+        "_in %n day_::_in %n days_": ["over %n dag","over %n dagen"]
     },
     "nplurals=2; plural=(n != 1);"
 )
