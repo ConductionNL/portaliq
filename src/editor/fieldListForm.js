@@ -11,6 +11,9 @@
  * an author keeps every control when the shared dialog replaces it.
  */
 
+import { recordListChoice } from './recordLists.js'
+import { reportCaseTypeChoice } from './reportCaseTypes.js'
+
 /** The control each field kind gets; an unknown kind gets a text input. */
 const CONTROL_OF_KIND = {
 	string: 'text',
@@ -19,6 +22,9 @@ const CONTROL_OF_KIND = {
 	text: 'textarea',
 	json: 'json',
 	markdown: 'markdown',
+	block: 'select',
+	recordList: 'select',
+	reportCaseType: 'select',
 }
 
 /**
@@ -28,7 +34,7 @@ const CONTROL_OF_KIND = {
  * picker on top when the app declares choices, as the inspector does.
  *
  * @param {{name: string, kind: string, picker?: string}} field The meta field.
- * @return {string} One of text, number, checkbox, textarea, json, markdown.
+ * @return {string} One of text, number, checkbox, textarea, json, markdown, select.
  */
 export function controlOf(field) {
 	return CONTROL_OF_KIND[field.kind] || 'text'
@@ -143,4 +149,80 @@ export function storedContent(content) {
 	}
 
 	return out
+}
+
+/**
+ * The choices of a select field, from what the host loaded.
+ *
+ * @param {{kind: string}} field The meta field.
+ * @param {{blocks?: Array<object>, recordLists?: Array<object>, reportCaseTypes?: Array<object>}} choices What the host loaded.
+ * @return {Array<{value: string, label: string}>} The options, without the empty one.
+ */
+export function selectOptions(field, choices) {
+	const all = choices || {}
+	if (field.kind === 'block') {
+		return (all.blocks || []).map((block) => ({
+			value: String(block.id),
+			label: String(block.title || block.id),
+		}))
+	}
+
+	if (field.kind === 'recordList') {
+		return (all.recordLists || []).map((recordList) => ({
+			value: `${recordList.app}/${recordList.id}`,
+			label: `${recordList.label} (${recordList.app})`,
+		}))
+	}
+
+	if (field.kind === 'reportCaseType') {
+		return (all.reportCaseTypes || []).map((caseType) => ({
+			value: String(caseType.id),
+			label: `${caseType.label} (${caseType.app})`,
+		}))
+	}
+
+	return []
+}
+
+/**
+ * The option a select field shows for a content.
+ *
+ * @param {{name: string, kind: string}} field The meta field.
+ * @param {object} content The form's content.
+ * @return {string} The option's value, '' when none is chosen.
+ */
+export function selectValue(field, content) {
+	const values = content || {}
+	if (field.kind === 'recordList') {
+		return values.app && values.list ? `${values.app}/${values.list}` : ''
+	}
+
+	if (field.kind === 'reportCaseType') {
+		return values.caseType ? String(values.caseType) : ''
+	}
+
+	const value = values[field.name]
+	return value === undefined || value === null ? '' : String(value)
+}
+
+/**
+ * The props a chosen option sets. A record list sets its app and list, a
+ * report case type its register and schema too, so they never disagree.
+ *
+ * @param {{name: string, kind: string}} field The meta field.
+ * @param {object} choices What the host loaded.
+ * @param {string} value The chosen option's value, '' for none.
+ * @return {object} The props to set; undefined clears one.
+ */
+export function selectWrites(field, choices, value) {
+	const all = choices || {}
+	if (field.kind === 'recordList') {
+		return recordListChoice(all.recordLists, value)
+	}
+
+	if (field.kind === 'reportCaseType') {
+		return reportCaseTypeChoice(all.reportCaseTypes, value)
+	}
+
+	return { [field.name]: value === '' ? undefined : value }
 }

@@ -22,6 +22,9 @@ import {
 	controlOf,
 	fromControlValue,
 	missingRequired,
+	selectOptions,
+	selectValue,
+	selectWrites,
 	storedContent,
 	toControlValue,
 } from '../src/editor/fieldListForm.js'
@@ -71,7 +74,8 @@ test('every field of every meta gets exactly one known control', () => {
 test('the template draws each control in one branch', () => {
 	// checkbox in its own branch, markdown/textarea+json/input as one v-if chain
 	assert.match(FORM, /v-if="controlOf\(field\) === 'checkbox'"/)
-	assert.match(FORM, /v-if="controlOf\(field\) === 'markdown'"/)
+	assert.match(FORM, /v-else-if="controlOf\(field\) === 'markdown'"/)
+	assert.match(FORM, /v-if="controlOf\(field\) === 'select'"/)
 	assert.match(
 		FORM,
 		/controlOf\(field\) === 'textarea'\s*\|\|\s*controlOf\(field\) === 'json'/,
@@ -141,4 +145,46 @@ test('every sample content passes its own required check', () => {
 			key,
 		)
 	}
+})
+
+test('a select field offers what the host loaded and writes its paired props', () => {
+	const choices = {
+		blocks: [{ id: 'b1', title: 'Openingstijden' }],
+		recordLists: [{ app: 'decidiq', id: 'votes', label: 'Stemmingen' }],
+		reportCaseTypes: [
+			{
+				id: 'ct1',
+				app: 'dossiq',
+				label: 'Melding',
+				register: 'r',
+				schema: 's',
+			},
+		],
+	}
+	const block = { name: 'block', kind: 'block' }
+	const list = { name: 'list', kind: 'recordList' }
+	const caseType = { name: 'caseType', kind: 'reportCaseType' }
+	assert.equal(controlOf(block), 'select')
+	assert.deepEqual(selectOptions(block, choices), [
+		{ value: 'b1', label: 'Openingstijden' },
+	])
+	assert.deepEqual(selectOptions(list, choices), [
+		{ value: 'decidiq/votes', label: 'Stemmingen (decidiq)' },
+	])
+	assert.deepEqual(selectWrites(list, choices, 'decidiq/votes'), {
+		app: 'decidiq',
+		list: 'votes',
+	})
+	assert.equal(
+		selectValue(list, { app: 'decidiq', list: 'votes' }),
+		'decidiq/votes',
+	)
+	assert.deepEqual(selectWrites(caseType, choices, 'ct1'), {
+		caseType: 'ct1',
+		register: 'r',
+		schema: 's',
+	})
+	assert.equal(selectValue(caseType, { caseType: 'ct1' }), 'ct1')
+	assert.deepEqual(selectWrites(block, choices, ''), { block: undefined })
+	assert.deepEqual(selectOptions({ kind: 'string' }, choices), [])
 })

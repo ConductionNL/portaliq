@@ -36,8 +36,25 @@
 					:blockProps="content"
 					:kinds="kinds"
 					@set="(name, value) => setValue(name, value)" />
+				<select
+					v-if="controlOf(field) === 'select'"
+					:id="idOf(field)"
+					class="field-list-form__input"
+					:data-testid="`field-list-form-${field.name}`"
+					:value="selectValue(field, content)"
+					@change="onSelect(field, $event.target.value)">
+					<option value="">
+						{{ t('portaliq', 'Choose') }}
+					</option>
+					<option
+						v-for="option in selectOptions(field, choices)"
+						:key="option.value"
+						:value="option.value">
+						{{ option.label }}
+					</option>
+				</select>
 				<MarkdownField
-					v-if="controlOf(field) === 'markdown'"
+					v-else-if="controlOf(field) === 'markdown'"
 					:id="idOf(field)"
 					:modelValue="toControlValue(field, content[field.name])"
 					@update:modelValue="onInput(field, $event)" />
@@ -77,6 +94,9 @@ import {
 	controlOf,
 	fromControlValue,
 	missingRequired,
+	selectOptions,
+	selectValue,
+	selectWrites,
 	storedContent,
 	toControlValue,
 } from './fieldListForm.js'
@@ -105,6 +125,8 @@ export default {
 		widgetKey: { type: String, default: '' },
 		/** The public kinds the apps declare, for fields with a picker. */
 		kinds: { type: Array, default: () => [] },
+		/** What the host loaded for select fields: `{blocks, recordLists, reportCaseTypes}`. */
+		choices: { type: Object, default: () => ({}) },
 		/** The content a new widget starts with, when adding. */
 		defaults: { type: Object, default: () => ({}) },
 	},
@@ -121,6 +143,8 @@ export default {
 
 	methods: {
 		controlOf,
+		selectOptions,
+		selectValue,
 		toControlValue,
 
 		/**
@@ -170,6 +194,21 @@ export default {
 			const { [field.name]: _dropped, ...rest } = this.errors
 			this.errors = rest
 			this.setValue(field.name, result.value)
+		},
+
+		/**
+		 * Store a chosen option, with the props that belong to it.
+		 *
+		 * @param {object} field The meta field.
+		 * @param {string} value The chosen option's value.
+		 * @return {void}
+		 */
+		onSelect(field, value) {
+			this.content = storedContent({
+				...this.content,
+				...selectWrites(field, this.choices, value),
+			})
+			this.$emit('update:content', { ...this.content })
 		},
 
 		/**
