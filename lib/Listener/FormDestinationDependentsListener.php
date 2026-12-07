@@ -36,6 +36,7 @@ use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\DestinationMappingInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalFormBindingResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalObjectWriterInterface;
+use OCA\Portaliq\Kernel\Contracts\PortalSchemaReaderInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -60,13 +61,15 @@ class FormDestinationDependentsListener implements IEventListener {
 	 * @param PortalFormBindingResolverInterface $bindings Reads the published bindings and what each renders.
 	 * @param DestinationMappingInterface        $mapping  Builds the mapping a submit of a binding sends.
 	 * @param PortalObjectWriterInterface        $writer   Sets a binding back to draft.
-	 * @param LoggerInterface           $logger   The logger.
+	 * @param LoggerInterface                    $logger   The logger.
+	 * @param PortalSchemaReaderInterface        $schemas  Writes an id `$ref` as the referenced schema's slug.
 	 */
 	public function __construct(
 		private readonly PortalFormBindingResolverInterface $bindings,
 		private readonly DestinationMappingInterface $mapping,
 		private readonly PortalObjectWriterInterface $writer,
 		private readonly LoggerInterface $logger,
+		private readonly PortalSchemaReaderInterface $schemas,
 	) {
 	}//end __construct()
 
@@ -88,7 +91,11 @@ class FormDestinationDependentsListener implements IEventListener {
 		try {
 			$schema     = $event->getSchema();
 			$names      = $this->namesOf(schema: $schema);
-			$properties = ['properties' => $schema->getProperties()];
+			// An imported schema stores `$ref` as the referenced schema's id
+			// (`"$ref": 43` for `caseType`); a binding names its type schema by
+			// slug, so without this the type property is never found and the
+			// form is announced without its fixed type id.
+			$properties = $this->schemas->withSlugRefs(schema: ['properties' => (array)$schema->getProperties()]);
 			foreach ($this->bindings->allPublishedBindings() as $binding) {
 				$form = $this->formFor(binding: $binding, names: $names, schema: $properties);
 				if ($form !== null) {

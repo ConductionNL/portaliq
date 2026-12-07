@@ -24,6 +24,7 @@ use OCA\Portaliq\Listener\FormDestinationDependentsListener;
 use OCA\Portaliq\Service\Intake\DestinationMapping;
 use OCA\Portaliq\Service\Intake\PortalFormBindingResolver;
 use OCA\Portaliq\Service\PortalObjectWriter;
+use OCA\Portaliq\Service\PortalSchemaReader;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -32,6 +33,7 @@ use OCP\Notification\IManager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -41,6 +43,7 @@ use RuntimeException;
  */
 #[CoversClass(FormDestinationDependentsListener::class)]
 #[UsesClass(DestinationMapping::class)]
+#[UsesClass(PortalSchemaReader::class)]
 final class FormDestinationDependentsListenerTest extends TestCase {
 	/**
 	 * The updates the listener asked the writer for.
@@ -145,8 +148,42 @@ final class FormDestinationDependentsListenerTest extends TestCase {
 			}
 		);
 
-		return new FormDestinationDependentsListener($resolver, new DestinationMapping(), $writer, $this->createMock(LoggerInterface::class));
+		return new FormDestinationDependentsListener($resolver, new DestinationMapping(), $writer, $this->createMock(LoggerInterface::class), $this->schemas());
 	}//end listener()
+
+	/**
+	 * The real schema reader over a mapper that knows schema 43 as `caseType`.
+	 *
+	 * @return PortalSchemaReader
+	 */
+	private function schemas(): PortalSchemaReader {
+		$mapper = new class {
+			/**
+			 * The schema with this id.
+			 *
+			 * @param int   $id            The id.
+			 * @param array $_extend       Unused.
+			 * @param bool  $_rbac         Unused.
+			 * @param bool  $_multitenancy Unused.
+			 *
+			 * @return object
+			 */
+			public function find(int $id, array $_extend = [], bool $_rbac = true, bool $_multitenancy = true): object {
+				if ($id !== 43) {
+					throw new RuntimeException('no schema '.$id);
+				}
+
+				$schema = new Schema();
+				$schema->setSlug('caseType');
+				return $schema;
+			}//end find()
+		};
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($mapper);
+
+		return new PortalSchemaReader(container: $container, logger: $this->createMock(LoggerInterface::class));
+	}//end schemas()
 
 	/**
 	 * OpenRegister's own check, whose dispatcher hands the event to the listener.
@@ -225,6 +262,23 @@ final class FormDestinationDependentsListenerTest extends TestCase {
 	}//end testABindingFromBeforeTheUpgradeIsFoundToo()
 
 	/**
+	 * An imported schema stores its type reference by id (`"$ref": 43`): the
+	 * binding's type schema `caseType` still finds it, so the form is
+	 * announced with its type id fixed (live NC34: dossiq `case.caseType`).
+	 *
+	 * @return void
+	 */
+	public function testATypeReferenceStoredByIdIsFixedToo(): void {
+		$event   = new FormDestinationDependentsEvent($this->proposed(['onderwerp' => ['type' => 'string'], 'caseType' => ['type' => 'string', '$ref' => 43]]));
+		$binding = self::binding() + ['typeSchema' => 'caseType', 'typeId' => 'ct-7'];
+
+		$this->listener([$binding])->handle($event);
+
+		$this->assertCount(1, $event->getForms());
+		$this->assertSame(['caseType' => 'ct-7', 'channel' => 'portal'], $event->getForms()[0]->mapping['fixed']);
+	}//end testATypeReferenceStoredByIdIsFixedToo()
+
+	/**
 	 * Asked by OpenRegister's own check: a schema that still takes the form's answers affects nothing.
 	 *
 	 * @return void
@@ -292,7 +346,7 @@ final class FormDestinationDependentsListenerTest extends TestCase {
 		$resolver->expects($this->once())->method('allPublishedBindings')->willThrowException(new RuntimeException('register not installed'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error');
-		$listener = new FormDestinationDependentsListener($resolver, new DestinationMapping(), $this->createMock(PortalObjectWriter::class), $logger);
+		$listener = new FormDestinationDependentsListener($resolver, new DestinationMapping(), $this->createMock(PortalObjectWriter::class), $logger, $this->schemas());
 
 		$listener->handle(new Event());
 

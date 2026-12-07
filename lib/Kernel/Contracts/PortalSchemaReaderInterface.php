@@ -48,4 +48,16 @@ interface PortalSchemaReaderInterface {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#scoped-schema-introspection
 	 */
 	public function readSchema(string $slug): ?array;
+
+	/**
+	 * The schema with every property `$ref` that names a schema by id
+	 * written as that schema's slug.
+	 *
+	 * @param array<string, mixed> $schema A schema with `properties`.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-form-binding-names-its-destination-and-is-valid-against-it-req-pifo-007
+	 */
+	public function withSlugRefs(array $schema): array;
 }//end interface
