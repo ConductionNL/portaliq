@@ -135,7 +135,9 @@ Editing in place shows the same grid, palette and inspector, in the portal's own
 
 Stopping edit mode with unsaved changes asks you to save the draft first, or to stop and lose them.
 
-<!-- IMAGE: a portal page in edit mode, with the editing toolbar above the grid -->
+:::note
+This section is written from the code. Editing on the portal itself has not been checked live yet, so labels may differ slightly.
+:::
 
 ## Verification
 
