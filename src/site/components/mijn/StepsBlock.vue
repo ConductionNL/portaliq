@@ -350,7 +350,8 @@ export default {
 
 .pq-steps-block__count {
 	margin: 0;
-	color: var(--nldesign-color-text-subdued, var(--utrecht-document-color, inherit));
-	font-size: 0.8125rem;
+	color: var(--thematiq-website-text-muted, var(--nldesign-color-text-muted, var(--nldesign-color-text-subdued, inherit)));
+	font-size: 0.875rem;
+	font-weight: 300;
 }
 </style>

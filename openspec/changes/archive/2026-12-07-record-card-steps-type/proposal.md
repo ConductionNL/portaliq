@@ -23,3 +23,10 @@ on 6 Dec).
 The board draws the head's 'Bevestiging downloaden' and 'Vraag stellen' 44px tall; live, the account button height
 (48px, which board kvk/PtHome needs) applied. Inside the record-cards query only, a head button's minimum height
 follows `--nldesign-website-record-head-button-min-height` (44px).
+
+## Also: the date and the columns (live measurement, 7 Dec)
+Measured live against the board, the step's date stood 29 under the marker's top at 15/400 in the muted colour
+(board: 32, 15/300 at 1.5 in the text colour), and the main and aside columns were 12 apart (board: the card gap,
+20) because the designed header's column gap is the more specific rule. Inside the record-cards query only, the
+date follows `--nldesign-website-record-step-date-font-weight` (300) and `-date-line-height` (1.5) in the text
+colour, and the columns' rule repeats the card gap.

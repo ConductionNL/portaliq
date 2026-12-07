@@ -9,8 +9,8 @@ card's structure.
 ## What changes
 - `blockLayout[].reached` (boolean) on a `steps` block: true draws only the steps that are done or current.
 - `blockLayout[].count` (with `counts` per language) on a `steps` block: a line at the end of the heading row, with
-  `{done}` (the steps done) and `{total}` (the steps drawn) filled in. Token: none; the line uses the subdued text
-  colour and 13px.
+  `{done}` (the steps done) and `{total}` (the steps drawn) filled in. Token: none; the line reads 14px at weight
+  300 in the muted text colour, as board kvk/PtStatus draws it (amended after the live measurement).
 - On another block type both keys are dropped; `reached` is kept only as true.
 - register 0.194.0, portal schema 0.84.0 (additive).
 - mijn-kvk sets both on its case page steps block ("{done} van {total} stappen klaar").
