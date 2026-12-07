@@ -20,7 +20,10 @@ import { mijnTranslator } from '../src/site/components/mijn/rows.js'
 import { accountCrumbs } from '../src/site/lib/accountArea.js'
 import { residentMenuGroups } from '../src/site/lib/residentMenu.js'
 import { pageOwnsHeading } from '../src/site/pages/registry.js'
-import { loadSfc, renderComponent, renderSfc } from './support/render-sfc.mjs'
+import { loadSfc, renderComponent, renderSfc, useVueLoader } from './support/render-sfc.mjs'
+
+// A detail card's actions come from a lazy map of the c/ components.
+useVueLoader()
 
 function bundle(locale) {
 	return JSON.parse(
