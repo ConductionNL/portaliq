@@ -55,4 +55,14 @@ interface PartnerAskServiceInterface {
 	 * @spec openspec/specs/partner-tasks-in-the-portal/spec.md
 	 */
 	public function ask(array $handler, array $partner, array $ask): ?array;
+
+	/**
+	 * Whether the engine can take a raised task at all. When it cannot, an
+	 * ask is answered unavailable and no partner account is provisioned.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/partner-tasks-in-the-portal/spec.md
+	 */
+	public function isAvailable(): bool;
 }//end interface

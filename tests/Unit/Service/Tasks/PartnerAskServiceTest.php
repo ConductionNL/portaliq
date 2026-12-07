@@ -178,6 +178,27 @@ class PartnerAskServiceTest extends TestCase {
 	}//end testAnEngineRefusalIsNotReportedAsATask()
 
 	/**
+	 * Availability is the engine's: an openregister that cannot take a task
+	 * makes the ask unavailable.
+	 *
+	 * @return void
+	 */
+	public function testTheAskIsAvailableOnlyWhenTheEngineCanTakeATask(): void {
+		foreach ([true, false] as $canRaise) {
+			$tasks = $this->getMockBuilder(PortalTaskGateway::class)
+				->disableOriginalConstructor()
+				->onlyMethods(['canRaise'])
+				->getMock();
+			$tasks->method('canRaise')->willReturn($canRaise);
+
+			$service = new PartnerAskService($this->accountsAnsweringAnyone(), $tasks);
+
+			$this->assertSame($canRaise, $service->isAvailable());
+		}
+
+	}//end testTheAskIsAvailableOnlyWhenTheEngineCanTakeATask()
+
+	/**
 	 * The handler's subject shape.
 	 *
 	 * @return array<string, mixed>

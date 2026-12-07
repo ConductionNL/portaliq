@@ -125,6 +125,31 @@ class PortalTaskGateway implements PortalTaskGatewayInterface {
 	}//end isAvailable()
 
 	/**
+	 * Whether the engine can take a raised task: the seam is available and
+	 * openregister's route table knows the create route. An openregister
+	 * without that route answers every ask unavailable, before a partner
+	 * account is looked up or pre-provisioned.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/partner-tasks-in-the-portal/spec.md
+	 */
+	public function canRaise(): bool {
+		if ($this->isAvailable() === false) {
+			return false;
+		}
+
+		try {
+			$this->seamUrl(route: self::ROUTE_CREATE, parameters: []);
+		} catch (Throwable $unroutable) {
+			$this->logger->warning('[PortalTaskGateway] Partner asks announced unavailable: ' . $unroutable->getMessage());
+			return false;
+		}
+
+		return true;
+	}//end canRaise()
+
+	/**
 	 * The subject's open portal tasks, paged.
 	 *
 	 * @param array<string, mixed> $subject The resolved bearer subject.
