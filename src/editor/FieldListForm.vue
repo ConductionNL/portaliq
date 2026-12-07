@@ -12,7 +12,23 @@
 			:key="field.name"
 			class="field-list-form__field"
 			:data-control="controlOf(field)">
-			<template v-if="controlOf(field) === 'checkbox'">
+			<!--
+				A form's fields are a list an editor builds, not JSON to type
+				(REQ-SNW-003): the inspector's field list, moved into the dialog.
+			-->
+			<template v-if="isFormFieldList(field)">
+				<label :for="idOf(field)">{{ field.label }}</label>
+				<FormRowFieldsControl
+					:id="idOf(field)"
+					:idPrefix="idOf(field)"
+					:fields="content[field.name] || []"
+					:formId="boundFormId(content)"
+					:formRows="context ? context.formRows : null"
+					:pendingType="context ? context.pendingFieldType : ''"
+					@pendingDone="context && context.takePendingField()"
+					@update:fields="setValue(field.name, $event)" />
+			</template>
+			<template v-else-if="controlOf(field) === 'checkbox'">
 				<input
 					:id="idOf(field)"
 					type="checkbox"
@@ -30,11 +46,11 @@
 				</label>
 				<!-- The choices an app declares for a block that reads its public index. -->
 				<PublicSourcePicker
-					v-if="field.picker && kinds.length > 0"
+					v-if="field.picker && kindsShown.length > 0"
 					:picker="field.picker"
 					:widgetKey="widgetKey"
 					:blockProps="content"
-					:kinds="kinds"
+					:kinds="kindsShown"
 					@set="(name, value) => setValue(name, value)" />
 				<select
 					v-if="controlOf(field) === 'select'"
@@ -47,7 +63,7 @@
 						{{ t('portaliq', 'Choose') }}
 					</option>
 					<option
-						v-for="option in selectOptions(field, choices)"
+						v-for="option in selectOptions(field, choicesShown)"
 						:key="option.value"
 						:value="option.value">
 						{{ option.label }}
@@ -88,6 +104,7 @@
 
 <script>
 import { translate } from '@nextcloud/l10n'
+import FormRowFieldsControl from './FormRowFieldsControl.vue'
 import MarkdownField from './MarkdownField.vue'
 import PublicSourcePicker from './PublicSourcePicker.vue'
 import {
@@ -100,6 +117,8 @@ import {
 	storedContent,
 	toControlValue,
 } from './fieldListForm.js'
+import { boundFormId } from './formRowFields.js'
+import { choicesFrom, kindsFrom, WIDGET_FORM_CONTEXT } from './widgetFormContext.js'
 
 /**
  * A registry form built from a widget meta's `fields`
@@ -114,7 +133,15 @@ import {
 export default {
 	name: 'FieldListForm',
 
-	components: { MarkdownField, PublicSourcePicker },
+	components: { FormRowFieldsControl, MarkdownField, PublicSourcePicker },
+
+	inject: {
+		/**
+		 * What the page editor hands the forms in its dialog (choices, kinds,
+		 * the form row client); null outside the editor.
+		 */
+		context: { from: WIDGET_FORM_CONTEXT, default: null },
+	},
 
 	props: {
 		/** The placement being edited, `{type, content}`, or `null` when adding. */
@@ -141,7 +168,20 @@ export default {
 		}
 	},
 
+	computed: {
+		/** @return {object} The select choices: the form's own, else the editor's. */
+		choicesShown() {
+			return choicesFrom(this.choices, this.context)
+		},
+
+		/** @return {Array<object>} The public kinds: the form's own, else the editor's. */
+		kindsShown() {
+			return kindsFrom(this.kinds, this.context)
+		},
+	},
+
 	methods: {
+		boundFormId,
 		controlOf,
 		selectOptions,
 		selectValue,
@@ -158,6 +198,14 @@ export default {
 		 */
 		t(app, text, vars) {
 			return translate(app, text, vars)
+		},
+
+		/**
+		 * @param {object} field The meta field.
+		 * @return {boolean} True for the `fields` list of a `form` widget.
+		 */
+		isFormFieldList(field) {
+			return this.widgetKey === 'form' && field.name === 'fields'
 		},
 
 		/**
@@ -206,7 +254,7 @@ export default {
 		onSelect(field, value) {
 			this.content = storedContent({
 				...this.content,
-				...selectWrites(field, this.choices, value),
+				...selectWrites(field, this.choicesShown, value),
 			})
 			this.$emit('update:content', { ...this.content })
 		},

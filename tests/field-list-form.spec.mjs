@@ -73,7 +73,8 @@ test('every field of every meta gets exactly one known control', () => {
 
 test('the template draws each control in one branch', () => {
 	// checkbox in its own branch, markdown/textarea+json/input as one v-if chain
-	assert.match(FORM, /v-if="controlOf\(field\) === 'checkbox'"/)
+	assert.match(FORM, /v-if="isFormFieldList\(field\)"/)
+	assert.match(FORM, /v-else-if="controlOf\(field\) === 'checkbox'"/)
 	assert.match(FORM, /v-else-if="controlOf\(field\) === 'markdown'"/)
 	assert.match(FORM, /v-if="controlOf\(field\) === 'select'"/)
 	assert.match(
