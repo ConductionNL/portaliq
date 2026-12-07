@@ -40,7 +40,12 @@ class ZuiddrechtPortalChangesAreOptionalTest extends TestCase {
 	 * @return array<string, array<string, mixed>>
 	 */
 	private static function portalChanges(): array {
-		$files   = array_merge([self::DIRECTORY . '/zuiddrecht.json'], glob(self::DIRECTORY . '/zuiddrecht.d/*.json') ?: []);
+		$files = [self::DIRECTORY . '/zuiddrecht.json'];
+		$parts = glob(self::DIRECTORY . '/zuiddrecht.d/*.json');
+		if ($parts !== false) {
+			$files = array_merge($files, $parts);
+		}
+
 		$changes = [];
 		foreach ($files as $file) {
 			$fragment = json_decode((string)file_get_contents($file), true);
