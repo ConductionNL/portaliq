@@ -25,6 +25,17 @@ import { test } from 'node:test'
 
 const root = new URL('../', import.meta.url)
 const read = (path) => readFileSync(new URL(path, root), 'utf8')
+// A schema or register version at least `floor`: later changes bump it, and
+// an exact pin turned this spec red on every bump.
+const atLeast = (version, floor) => {
+	const parts = version.split('.').map(Number)
+	for (let i = 0; i < floor.length; i++) {
+		if (parts[i] !== floor[i]) {
+			return parts[i] > floor[i]
+		}
+	}
+	return true
+}
 
 const register = JSON.parse(read('lib/Settings/portaliq_register.json'))
 const schemas = register.components.schemas
@@ -772,7 +783,8 @@ test('the current menu item may sit in the line under the menu', () => {
 	)
 	assert.match(
 		rule,
-		/block-size: calc\(\s*4px \+ var\(--pq-nav-current-in-line\) \*\s*\(var\(--cn-brand-stripe-height, 4px\) - 4px\)\s*\)/,
+		// The bar's own height is a token since #3814, four pixels without it.
+		/block-size: calc\(\s*var\(--nldesign-website-nav-current-bar-size, 4px\) \+\s*var\(--pq-nav-current-in-line\) \*\s*\(var\(--cn-brand-stripe-height, 4px\) - 4px\)\s*\)/,
 	)
 	assert.match(
 		rule,
@@ -894,7 +906,7 @@ test('the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards
 		'rows',
 		'folders',
 	])
-	assert.equal(portal.version, '0.69.0')
+	assert.ok(atLeast(portal.version, [0, 69, 0]), portal.version)
 	// 0.111.0: a form binding's `availability` (form-governance-availability-retention-and-routing).
 	// 0.112.0: a portal's `adminGroups` (operate-portals-per-organisation).
 	// 0.113.0 and 0.114.0: the Yivi identity type and the portal's desk group (resident-identity-in-forms).
@@ -962,7 +974,7 @@ test('the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards
 	// 0.177.0: menu, glossaryTerm and a published page read across organisations (crossOrganisation).
 	// 0.178.0: portal 0.70.0, ownAreaBreadcrumb (the own area without the trail, board kvk/PtHome).
 	// 0.179.0: portal 0.71.0, factsCheck, overviewAside and organisationCard placement/intro/link (overview-facts-check-and-aside, board kvk/PtHome).
-	assert.equal(register.info.version, '0.179.0')
+	assert.ok(atLeast(register.info.version, [0, 179, 0]), register.info.version)
 })
 
 // zuiddrecht-site-details: the portal names the organisation of the example
