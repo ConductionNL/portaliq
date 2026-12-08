@@ -189,6 +189,39 @@ class PortalPageGridsTest extends TestCase {
 		$this->assertNotContains('public', (array)($schema['authorization']['read'] ?? []));
 	}//end testAResidentCannotReadAGridDirectly()
 
+	public function testASecondGridForTheSamePageIsRefusedAtTheWrite(): void {
+		// REQ-MPG-010: OpenRegister's uniqueness listener refuses a create or update that
+		// repeats a stored grid's portal, app and page, looked up without the writer's read rights.
+		$schema      = $this->gridSchema();
+		$constraints = $schema['configuration']['uniqueConstraints'];
+
+		$this->assertCount(1, $constraints);
+		$this->assertSame('refuse', $constraints[0]['action']);
+		$this->assertSame(['portal', 'app', 'page'], $constraints[0]['properties']);
+		$this->assertSame($schema['required'], $constraints[0]['properties']);
+		$this->assertArrayNotHasKey('identity', $constraints[0]);
+	}//end testASecondGridForTheSamePageIsRefusedAtTheWrite()
+
+	public function testTheUniquenessGuardLeavesTheGridsRightsAsShipped(): void {
+		// Who may read or write a grid is not the guard's business: the shipped rule stays
+		// read and export for staff, and the writes are granted by the editor groups alone.
+		$this->assertSame(
+			['read' => ['portaliq-medewerkers'], 'export' => ['portaliq-medewerkers']],
+			$this->gridSchema()['authorization']
+		);
+	}//end testTheUniquenessGuardLeavesTheGridsRightsAsShipped()
+
+	/**
+	 * The shipped `portalPageGrid` schema.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function gridSchema(): array {
+		$register = json_decode((string)file_get_contents(__DIR__.'/../../../../lib/Settings/portaliq_register.json'), true);
+
+		return $register['components']['schemas'][PortalPageGrids::SCHEMA];
+	}//end gridSchema()
+
 	/**
 	 * The reader over these rows, asserting the query is scoped to the portal.
 	 *

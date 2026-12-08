@@ -256,6 +256,7 @@ import { defaultSizeFor } from '../lib/pageWidgetCatalogue.js'
 import { fetchCatalogueKinds } from '../site/lib/publicCatalogue.js'
 import { editorLanguage, libraryEntries } from './editorLanguage.js'
 import {
+	conflictFailure,
 	createFormRowFields,
 	createPageEditor,
 	createPageSaver,
@@ -637,10 +638,12 @@ export default {
 			try {
 				await this.saver.remove(this.state.version)
 			} catch (error) {
-				this.state.error = isConflict(error)
-					? translate('portaliq', 'Someone else saved this page after you opened it, so your changes were not saved. Reload the page to see their version, then make your changes again.')
-					: translate('portaliq', 'The standard layout could not be restored.')
-				this.state.conflict = isConflict(error) ? { changedAt: error.changedAt } : null
+				if (isConflict(error)) {
+					Object.assign(this.state, conflictFailure(translate, error))
+				} else {
+					this.state.error = translate('portaliq', 'The standard layout could not be restored.')
+					this.state.conflict = null
+				}
 				return
 			}
 			await this.editor.load()

@@ -28,6 +28,7 @@ import {
 	replaceWidgetProps,
 	setWidgetProp,
 } from './gridModel.js'
+import { isGridExists } from './gridSaver.js'
 import {
 	bodyFor,
 	discardPayload,
@@ -171,11 +172,24 @@ function failureMessage(t, failure) {
 }
 
 /**
+ * The state's changes for a conflict: the conflict and its sentence. A page
+ * that already has a grid is told so, since reloading opens that grid.
+ *
  * @param {(app: string, text: string, vars?: object) => string} t The translate function.
  * @param {{changedAt: string}} error The conflict.
- * @return {{conflict: object, error: string}} The state's changes: the conflict and its sentence.
+ * @return {{conflict: object, error: string}} The state's changes.
+ * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-hold-at-most-one-grid-req-mpg-010
  */
-function conflictFailure(t, error) {
+export function conflictFailure(t, error) {
+	if (isGridExists(error)) {
+		return {
+			conflict: { changedAt: error.changedAt },
+			error: t(
+				'portaliq',
+				'This page already has a layout, so yours was not stored as a second one. Reload the page to edit that layout.',
+			),
+		}
+	}
 	return {
 		conflict: { changedAt: error.changedAt },
 		error: t(

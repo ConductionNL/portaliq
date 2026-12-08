@@ -2052,6 +2052,7 @@
         "Published.": "Published.",
         "Draft discarded.": "Draft discarded.",
         "Someone else saved this page after you opened it, so your changes were not saved. Reload the page to see their version, then make your changes again.": "Someone else saved this page after you opened it, so your changes were not saved. Reload the page to see their version, then make your changes again.",
+        "This page already has a layout, so yours was not stored as a second one. Reload the page to edit that layout.": "This page already has a layout, so yours was not stored as a second one. Reload the page to edit that layout.",
         "Saving failed. Nothing was changed.": "Saving failed. Nothing was changed.",
         "unpublished draft": "unpublished draft",
         "markdown page": "markdown page",
