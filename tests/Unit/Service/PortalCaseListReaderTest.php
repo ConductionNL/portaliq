@@ -283,6 +283,55 @@ class PortalCaseListReaderTest extends TestCase {
 
 	}//end testTheNewestCaseComesFirstByTheRecordDate()
 
+	public function testMalformedContributionsAndCollectionsAreSkipped(): void {
+		$seen = [];
+		$reader = $this->getMockBuilder(PortalObjectReader::class)->disableOriginalConstructor()->onlyMethods(['readCollection'])->getMock();
+		$reader->method('readCollection')->willReturnCallback(
+			function (string $register, string $schema, string $scopeField, string $subjectRef) use (&$seen): array {
+				$seen[] = $scopeField.'='.$subjectRef;
+				return [['reference' => 'R-'.$subjectRef, 'caseType' => 'vergunning']];
+			}
+		);
+		$cases = new PortalCaseListReader($reader, $this->mandateService());
+		$other = $this->mandatedCollection();
+		$other['kind'] = 'documents';
+		$aggregate = ['contributions' => ['not-a-contribution', ['app' => 'dossiq', 'label' => 'Zaken', 'collections' => ['not-a-collection', $other]]]];
+
+		$this->assertSame([], $cases->listCases(subject: $this->subject(), aggregate: $aggregate));
+		$this->assertSame([], $cases->listMandatedCases(subject: $this->subject(), aggregate: $aggregate, mandates: [$this->mandate()]));
+		$this->assertSame([], $seen);
+
+	}//end testMalformedContributionsAndCollectionsAreSkipped()
+
+	public function testAMandateForNoPartyReadsNothingAndAnEmptyEntityIsSkipped(): void {
+		$seen = [];
+		$reader = $this->getMockBuilder(PortalObjectReader::class)->disableOriginalConstructor()->onlyMethods(['readCollection'])->getMock();
+		$reader->method('readCollection')->willReturnCallback(
+			function (string $register, string $schema, string $scopeField, string $subjectRef) use (&$seen): array {
+				$seen[] = $subjectRef;
+				return [['reference' => 'R-'.$subjectRef, 'caseType' => 'vergunning']];
+			}
+		);
+		$cases = new PortalCaseListReader($reader, $this->mandateService());
+		$aggregate = $this->aggregate(collection: $this->mandatedCollection());
+
+		$nobody = $this->mandate();
+		$nobody['onBehalfOf'] = '';
+		$nobody['organisation'] = '';
+		$this->assertSame([], $cases->listMandatedCases(subject: $this->subject(), aggregate: $aggregate, mandates: [$nobody]));
+		$this->assertSame([], $seen, 'a mandate held for no party reads nothing');
+
+		$withEmpty = $this->mandate();
+		$withEmpty['_entities'] = ['', 'kvk-12345678'];
+		$rows = $cases->listMandatedCases(subject: $this->subject(), aggregate: $aggregate, mandates: [$withEmpty]);
+		$this->assertNotSame([], $seen);
+		foreach ($seen as $party) {
+			$this->assertStringEndsWith('kvk-12345678', $party, 'the empty entity is never read');
+		}
+		$this->assertSame(['kvk-12345678'], array_values(array_unique(array_column($rows, '_entity'))));
+
+	}//end testAMandateForNoPartyReadsNothingAndAnEmptyEntityIsSkipped()
+
 	public function testWithNoMandateNoOrganisationCaseIsRead(): void {
 		$reader = $this->readerReturning([['reference' => 'COLLEGA-1']]);
 		$cases = new PortalCaseListReader($reader, $this->mandateService());
