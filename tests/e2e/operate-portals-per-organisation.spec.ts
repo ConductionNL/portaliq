@@ -224,6 +224,7 @@ const ROUTES: Record<string, Mode> = {
 	'GET /portal/api/collections/{register}/{schema}/{id}/documents/{documentId}':
 		'cross',
 	'GET /portal/api/collections/{register}/{schema}/{id}/timeline': 'cross',
+	'GET /portal/api/collections/{register}/{schema}/{id}/appointments': 'cross',
 	'GET /portal/api/collections/{register}/{schema}/{id}/steps': 'cross',
 	'GET /portal/api/collections/{register}/{schema}/{id}/messages': 'cross',
 	'GET /portal/api/collections/{register}/{schema}/{id}/items': 'cross',
@@ -266,6 +267,14 @@ const ROUTES: Record<string, Mode> = {
 	'GET /portal/api/inbox/{register}/{schema}/{id}': 'cross',
 	'POST /portal/api/intake/fetch':
 		"own: looks up data for a step of the caller's own form and reads no stored record",
+	'GET /portal/api/journeys/{journeyId}':
+		"own: answers a published journey and the caller's own run of it, keyed to the session's subject; takes no record id of another organisation",
+	'POST /portal/api/journeys/{journeyId}/runs/answer':
+		"own: answers a step of the caller's own run, written as the session's subject; takes no record id of another organisation",
+	'POST /portal/api/journeys/{journeyId}/runs/save':
+		"own: saves the caller's own run as the session subject's draft; takes no record id of another organisation",
+	'GET /portal/api/journeys/{journeyId}/runs/resume':
+		"own: resumes a saved run of the session's own subject (OpenRegister finds it by that subject); takes no record id of another organisation",
 	'GET /portal/api/receipts/{id}/pdf': 'cross',
 	'GET /portal/api/media-groups/{register}/{schema}': 'cross',
 	'GET /portal/api/media-groups/{register}/{schema}/{id}': 'cross',
