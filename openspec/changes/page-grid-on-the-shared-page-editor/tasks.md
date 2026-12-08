@@ -24,4 +24,13 @@
   rewriting to `cn-widget-picker` (picker adoption, lane PG). The palette spec also seeds portal `demo` (set
   PORTALIQ_E2E_PORTAL on an instance without it).
 - [ ] 3.2 Board comparison against PtPage on design-system main.
+  Pass (widget-kit-3, 8 Dec 23:15Z, sandbox NC34 at 1440x900, page /afval of the Zuiddrecht set, standalone
+  /pages/:id/layout and the page's Layout tab): (1) the kit's widget menu fell into flow above every cell, so the "…"
+  stood alone over the widget and the cell's bottom border was pushed out of its grid item (NcActions'
+  `.action-item { position: relative }` outweighed the kit's corner rule): fixed in nextcloud-vue#3393, verified by
+  patching the built stylesheet; (2) Discard draft now reads as destructive (error colour), as the board's Concept
+  verwijderen; (3) on the standalone route the title sat under Nextcloud's navigation toggle: it now starts after it.
+  Kept on purpose: Configure opens the kit's settings dialog instead of the board's inspector column (hydra 4.2,
+  REQ-PIE-013); Publish and History sit in the layout bar (the page header has View, Edit, More). Open: #3393 in
+  `@dev` + bump, then tick.
 - [ ] 3.3 Tick hydra `shared-page-editor-kit` 4.3.

@@ -119,6 +119,7 @@
 				<NcButton
 					v-if="state.hasDraft"
 					data-testid="designer-discard-draft"
+					class="designer__discard"
 					:disabled="state.loading || state.saving"
 					@click="editor.discard()">
 					<template #icon>
@@ -570,6 +571,18 @@ export default {
 
 .designer__title {
 	margin: 0;
+}
+
+/* Standalone, the page sits beside Nextcloud's navigation toggle in the top
+   corner; the title starts after it instead of under it. */
+.designer__identity {
+	padding-inline-start: calc(var(--default-clickable-area, 34px) + 8px);
+}
+
+/* Board PtPage: Discard draft reads as a destructive action. */
+.designer__discard {
+	color: var(--color-error-text, var(--color-error)) !important;
+	border-color: var(--color-error) !important;
 }
 
 .designer__route {
