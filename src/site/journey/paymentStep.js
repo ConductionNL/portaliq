@@ -27,8 +27,8 @@ export const PAYMENT_OUTCOMES = Object.freeze([
 /** The row action a step asks when it names none. */
 export const DEFAULT_PAYMENT_ACTION = 'journeyPaymentStep'
 
-/** The providers whose payment steps this bundle renders. */
-export const PORTAL_PAYMENT_PROVIDERS = Object.freeze(['shillinq'])
+/** The providers whose payment steps this bundle renders (its own module, so the entry stays small). */
+export { PORTAL_PAYMENT_PROVIDERS } from './paymentProviders.js'
 
 /** Payment states in which the fee counts as paid. */
 const PAID_STATES = ['authorized', 'captured', 'paid']
