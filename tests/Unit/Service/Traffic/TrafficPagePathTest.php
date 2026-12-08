@@ -19,12 +19,14 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\Traffic;
 
 use OCA\Portaliq\Service\Traffic\TrafficPagePath;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A page view is keyed by its in-site route, the way the traffic client's
  * `siteRoute` keys it.
  */
+#[CoversClass(TrafficPagePath::class)]
 class TrafficPagePathTest extends TestCase {
 
 	/**
@@ -74,4 +76,18 @@ class TrafficPagePathTest extends TestCase {
 		$this->assertSame('/contact', $paths->route(value: 'contact/'));
 		$this->assertSame('/beleid/2026', $paths->route(value: ' /beleid/2026 '));
 	}//end testAPagesRouteNormalisesToTheSameKey()
+
+	/**
+	 * An empty `route=` counts as no route parameter, and a route of only
+	 * slashes collapses to the root rather than the empty string.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyRouteParameterAndAllSlashRouteFallBack(): void {
+		$paths = new TrafficPagePath();
+
+		$this->assertSame('/woo', $paths->ofEvent(event: ['pagePath' => '/woo/', 'pageLocation' => 'https://open-tilburg.nl/woo?route=&x=1']));
+		$this->assertSame('/', $paths->route(value: '//'));
+		$this->assertSame('/', $paths->route(value: '///'));
+	}//end testAnEmptyRouteParameterAndAllSlashRouteFallBack()
 }//end class
