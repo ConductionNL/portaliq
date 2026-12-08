@@ -129,18 +129,20 @@ class ContributionControllerTest extends TestCase {
 	 * A request that names no portal reads the Mijn grids for '' (none) and
 	 * answers 200: the slug is null there, and the grid reader takes a string.
 	 *
+	 * @return void
+	 *
 	 * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-2
 	 */
 	public function testIndexWithoutAPortalReadsNoGridsAndAnswers200(): void {
 		$aggregate = $this->aggregate(collections: [['register' => 'r1', 'schema' => 'a']]);
-		$pageGrids = $this->createMock(\OCA\Portaliq\Service\Cms\PortalPageGrids::class);
+		$pageGrids = $this->createMock(originalClassName: \OCA\Portaliq\Service\Cms\PortalPageGrids::class);
 		$pageGrids->expects($this->once())->method('withGrids')
 			->with($this->anything(), '')
 			->willReturnArgument(0);
 
 		$response = $this->controller(aggregate: $aggregate, pageGrids: $pageGrids)->index();
 
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 
 	}//end testIndexWithoutAPortalReadsNoGridsAndAnswers200()
 
