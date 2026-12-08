@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.201.0"
+        "version": "0.202.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.201.0",
+                "version": "0.202.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -81,6 +81,7 @@
                     "portalFaq",
                     "portalFinder",
                     "sharedBlock",
+                    "portalPageGrid",
                     "accessibilityMeasurement",
                     "article",
                     "publicationErrorReport"
@@ -11480,6 +11481,101 @@
                         ],
                         "default": "draft",
                         "example": "published"
+                    }
+                }
+            },
+            "portalPageGrid": {
+                "slug": "portalPageGrid",
+                "icon": "ViewGridOutline",
+                "version": "0.1.0",
+                "title": "Portal page grid",
+                "authorization": {
+                    "read": [
+                        "portaliq-medewerkers"
+                    ],
+                    "export": [
+                        "portaliq-medewerkers"
+                    ]
+                },
+                "description": "The grid layout of one contribution page (a Mijn page) on one portal: which of the contribution's blocks show where, beside what. At most one per portal, app and page; it is never written into the app's `portalPage` nor into the `portal`, so re-provisioning keeps the layout. Writes are governed by the page editor groups (REQ-MPG-007); residents read it only through the portal API.",
+                "type": "object",
+                "required": [
+                    "portal",
+                    "app",
+                    "page"
+                ],
+                "properties": {
+                    "portal": {
+                        "title": "Portal",
+                        "type": "string",
+                        "description": "The slug of the portal this layout belongs to.",
+                        "example": "zuiddrecht"
+                    },
+                    "app": {
+                        "title": "App",
+                        "type": "string",
+                        "description": "The id of the app whose contribution holds the page.",
+                        "example": "dossiq"
+                    },
+                    "page": {
+                        "title": "Page",
+                        "type": "string",
+                        "description": "The contribution page's key within the app's contribution.",
+                        "example": "mijn-zaken"
+                    },
+                    "body": {
+                        "title": "Body",
+                        "type": "object",
+                        "description": "The published grid, `{type: 'grid', widgets}`, in the stored widget shape of a `page` body: `{id, widgetKey, slot?, gridX, gridY, gridWidth, gridHeight, props?}`. The portal API hands the site this and never `draftBody`.",
+                        "required": [
+                            "type"
+                        ],
+                        "properties": {
+                            "type": {
+                                "title": "Body type",
+                                "type": "string",
+                                "description": "Always `grid`: a Mijn page is laid out on the shared 12-column grid.",
+                                "enum": [
+                                    "grid"
+                                ],
+                                "example": "grid"
+                            },
+                            "widgets": {
+                                "title": "Widgets",
+                                "type": "array",
+                                "description": "The placed widgets. A `mijn<Type>` widget names the contribution's block it shows in `props.block`.",
+                                "items": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "draftBody": {
+                        "title": "Draft body",
+                        "type": "object",
+                        "description": "UNPUBLISHED work in progress on this page's grid, in exactly the shape of `body`. Never served to the site. Publishing promotes it into `body` and clears it; discarding clears it and leaves `body` untouched.",
+                        "required": [
+                            "type"
+                        ],
+                        "properties": {
+                            "type": {
+                                "title": "Body type",
+                                "type": "string",
+                                "description": "Always `grid`: a Mijn page is laid out on the shared 12-column grid.",
+                                "enum": [
+                                    "grid"
+                                ],
+                                "example": "grid"
+                            },
+                            "widgets": {
+                                "title": "Widgets",
+                                "type": "array",
+                                "description": "The placed widgets. A `mijn<Type>` widget names the contribution's block it shows in `props.block`.",
+                                "items": {
+                                    "type": "object"
+                                }
+                            }
+                        }
                     }
                 }
             },

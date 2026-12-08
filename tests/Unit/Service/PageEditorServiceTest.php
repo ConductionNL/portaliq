@@ -179,7 +179,7 @@ class PageEditorServiceTest extends TestCase {
 			 * @return object|null The schema double.
 			 */
 			public function findByApplicationAndSlug(string $slug, string $application): ?object {
-				if (in_array($slug, ['page', 'media', 'menu', 'portalNotice', 'sharedBlock'], true) === false || $application !== 'portaliq') {
+				if (in_array($slug, ['page', 'media', 'menu', 'portalNotice', 'sharedBlock', 'portalPageGrid'], true) === false || $application !== 'portaliq') {
 					return null;
 				}
 
@@ -473,6 +473,64 @@ class PageEditorServiceTest extends TestCase {
 			$this->assertSame(['communicatie'], $this->writtenBySlug['sharedBlock'][$action] ?? null);
 		}
 	}//end testEditorGroupsGovernSharedBlocks()
+
+
+	/**
+	 * The editor groups reach the Mijn page grid schema's writes, and its
+	 * read rule is unchanged (mijn-pages-on-grid REQ-MPG-007).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-writes-to-a-mijn-pages-grid-must-be-governed-by-the-editor-groups-req-mpg-007
+	 */
+	public function testTheEditorGroupsReachTheMijnPageGrid(): void {
+		$this->seedRead = ['portaliq-medewerkers'];
+		$this->service(isAdmin: true)->setEditorGroups(['redactie']);
+
+		foreach (['create', 'update', 'delete'] as $action) {
+			$this->assertSame(['redactie'], $this->writtenBySlug['portalPageGrid'][$action] ?? null, $action);
+		}
+
+		$this->assertSame(['portaliq-medewerkers'], $this->writtenBySlug['portalPageGrid']['read']);
+	}//end testTheEditorGroupsReachTheMijnPageGrid()
+
+
+	/**
+	 * A portal's administrators get no grant on a Mijn page grid of their own:
+	 * only the editor groups write it (REQ-MPG-007).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-writes-to-a-mijn-pages-grid-must-be-governed-by-the-editor-groups-req-mpg-007
+	 */
+	public function testAPortalAdministratorGrantDoesNotWriteTheMijnPageGrid(): void {
+		$grant = ['group' => 'zeist-beheer', 'match' => ['portal' => 'zeist']];
+		$this->seedWrites = ['create' => [$grant], 'update' => [$grant], 'delete' => [$grant]];
+
+		$this->service(isAdmin: true)->setEditorGroups(['redactie']);
+
+		$this->assertSame(['redactie'], $this->writtenBySlug['portalPageGrid']['update']);
+		$this->assertSame(['redactie', $grant], $this->written['update'], 'the page schema keeps the grant');
+	}//end testAPortalAdministratorGrantDoesNotWriteTheMijnPageGrid()
+
+
+	/**
+	 * Clearing the editor groups leaves the Mijn page grid to administrators
+	 * only: empty write rules (REQ-MPG-007).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-writes-to-a-mijn-pages-grid-must-be-governed-by-the-editor-groups-req-mpg-007
+	 */
+	public function testClearingTheSettingClosesTheMijnPageGrid(): void {
+		$service = $this->service(isAdmin: true);
+		$service->setEditorGroups(['redactie']);
+		$service->setEditorGroups([]);
+
+		foreach (['create', 'update', 'delete'] as $action) {
+			$this->assertSame([], $this->writtenBySlug['portalPageGrid'][$action], $action);
+		}
+	}//end testClearingTheSettingClosesTheMijnPageGrid()
 
 
 	/**
