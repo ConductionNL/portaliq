@@ -91,6 +91,26 @@ class RecordPageNormaliserTest extends TestCase {
 		$this->assertSame(['type' => 'collection', 'collection' => 'cards'], $blocks[2]);
 	}
 
+	/**
+	 * A kpi block's pick keeps an ascending direction when it asks for one.
+	 *
+	 * @return void
+	 */
+	public function testAKpiPickKeepsAnAscendingDirection(): void {
+		$blocks = $this->blocks(
+			[
+				[
+					'type' => 'kpi',
+					'collection' => 'summary',
+					'pick' => ['field' => 'schoolYear', 'direction' => 'asc'],
+					'cards' => [['field' => 'absentDays', 'label' => 'Absence']],
+				],
+			]
+		);
+
+		$this->assertSame(['field' => 'schoolYear', 'direction' => 'asc'], $blocks[0]['pick']);
+	}
+
 	public function testAKpiBlockKeepsOnlyWellFormedCards(): void {
 		$blocks = $this->blocks(
 			[

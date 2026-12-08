@@ -151,6 +151,28 @@ class OnBehalfFillingTest extends TestCase {
 		$this->assertSame(['applicantStreet' => 'Dorpsstraat', 'applicantHouseNumber' => '12A', 'applicantBirthDate' => '1990-01-02'], $found['prefill']);
 	}//end testAPersonLookupFillsTheAddressFieldsTheFormHas()
 
+	/**
+	 * A nested path through a value that is not a record prefills nothing.
+	 *
+	 * @return void
+	 */
+	public function testAPathThroughAFlatValueFillsNothing(): void {
+		$this->details->method('forBsn')->willReturn([
+			'available' => true,
+			'kind' => 'person',
+			'person' => ['name' => 'Sanne de Vries', 'address' => 'Dorpsstraat 12A'],
+		]);
+
+		$found = $this->filling->lookUp(
+			site: self::SITE,
+			employee: ['uid' => 'balie1', 'displayName' => 'Bart Balie'],
+			applicant: ['kind' => 'bsn', 'value' => '999993653'],
+			fields: [['name' => 'applicantName'], ['name' => 'applicantStreet']]
+		);
+
+		$this->assertSame(['applicantName' => 'Sanne de Vries'], $found['prefill']);
+	}//end testAPathThroughAFlatValueFillsNothing()
+
 	public function testALookupTheRegisterCannotAnswerSaysWhyAndIsStillAudited(): void {
 		$this->audit->expects($this->once())->method('record');
 		$this->details->method('forBsn')->willReturn(['available' => false, 'reason' => 'source_unavailable']);
