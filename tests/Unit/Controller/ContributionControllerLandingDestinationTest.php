@@ -104,6 +104,11 @@ use OCA\Portaliq\Service\WriteRefusal;
  * @uses   \OCA\Portaliq\Kernel\LocalEndpoint
  * @uses   \OCA\Portaliq\Contribution\DateRangeKeys
  * @uses   \OCA\Portaliq\Service\Intake\EndpointFormSubmit
+ * @uses \OCA\Portaliq\Contribution\ChoiceSubmitLabelKey
+ * @uses \OCA\Portaliq\Contribution\CreateFollowUpKeys
+ * @uses \OCA\Portaliq\Contribution\InboxFormActionNormaliser
+ * @uses \OCA\Portaliq\Contribution\SessionPartyField
+ * @uses \OCA\Portaliq\Service\Intake\DestinationAnswerFit
  */
 class ContributionControllerLandingDestinationTest extends TestCase {
 

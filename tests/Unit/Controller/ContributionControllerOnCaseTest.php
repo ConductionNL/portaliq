@@ -113,6 +113,10 @@ use OCA\Portaliq\Service\WriteRefusal;
  * @uses   \OCA\Portaliq\Service\PortalCrossRefGuard
  * @uses   \OCA\Portaliq\Service\PortalUserDisplayNames
  * @uses   \OCA\Portaliq\Service\RequiredFieldsGuard
+ * @uses \OCA\Portaliq\Contribution\ChoiceSubmitLabelKey
+ * @uses \OCA\Portaliq\Contribution\CreateFollowUpKeys
+ * @uses \OCA\Portaliq\Contribution\InboxFormActionNormaliser
+ * @uses \OCA\Portaliq\Contribution\SessionPartyField
  */
 class ContributionControllerOnCaseTest extends TestCase {
 	private const SUBJECT = ['subjectRef' => 'guardian-1', 'audience' => 'citizen', 'organisation' => '', 'trust' => 'substantial', 'jti' => 'jti-1'];

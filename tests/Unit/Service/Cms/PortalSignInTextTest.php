@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
  * The public half of a portal's sign-in configuration: its texts, never anything else.
  */
 #[CoversClass(PortalSignInText::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Service\Cms\PortalSignInOverlay::class)]
 class PortalSignInTextTest extends TestCase {
 
 	/**
