@@ -308,6 +308,7 @@ class TrafficEventStoreReadsTest extends TestCase {
 		};
 		$this->assertSame([], $this->store($noList)->receivedSince('2026-11-01'));
 		$this->assertSame(1, $noList->calls);
+		$this->assertSame([], $this->logged);
 	}//end testAnEmptyOrNonListPageEndsTheRead()
 
 	public function testTheWritePathIsLoggedOncePerStore(): void {
