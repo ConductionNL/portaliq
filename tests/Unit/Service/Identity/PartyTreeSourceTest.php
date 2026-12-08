@@ -212,4 +212,57 @@ class PartyTreeSourceTest extends TestCase {
 		$this->assertTrue($tree['truncated']);
 		$this->assertSame('unreadable', $tree['truncatedBy']);
 	}//end testAFailedReadIsAPartialTreeNotAnEmptyOne()
+
+	public function testARowWithoutAnIdIsNoParty(): void {
+		$source = $this->source(services: $this->services(rows: [['kvkNumber' => '10000000']]));
+
+		$this->assertNull($source->below(register: 'dossiq', schema: 'kvkCompany', identityField: 'kvkNumber', identity: '10000000', maxDepth: 3));
+		$this->assertNotContains('find', array_column($this->calls, 0));
+		$this->assertNotContains('tree', array_column($this->calls, 0));
+	}//end testARowWithoutAnIdIsNoParty()
+
+	public function testARowWhoseEntityCannotBeReadIsNoParty(): void {
+		$services = $this->services(rows: []);
+		$services['OCA\\OpenRegister\\Service\\ObjectService'] = new class {
+			public array $found = [];
+
+			public function setRegister(string $register): void {
+			}
+
+			public function setSchema(string $schema): void {
+			}
+
+			/**
+			 * @param array<string, mixed> $config
+			 * @return array<int, mixed>
+			 */
+			public function findAll(array $config, bool $_rbac, bool $_multitenancy): array {
+				return [['id' => 'uuid-gone']];
+			}
+
+			public function find(int|string $id, mixed $options = null, bool $_rbac = true, bool $_multitenancy = true): mixed {
+				$this->found[] = $id;
+				return null;
+			}
+		};
+
+		$this->assertNull($this->source(services: $services)->below(register: 'dossiq', schema: 'kvkCompany', identityField: 'kvkNumber', identity: '10000000', maxDepth: 3));
+		$this->assertSame(['uuid-gone'], $services['OCA\\OpenRegister\\Service\\ObjectService']->found);
+		$this->assertNotContains('tree', array_column($this->calls, 0));
+	}//end testARowWhoseEntityCannotBeReadIsNoParty()
+
+	public function testATreeReadAnsweringNoArrayIsNoTree(): void {
+		$services = $this->services(rows: [self::entity(uuid: 'uuid-holding')]);
+		$services['OCA\\OpenRegister\\Service\\Relation\\ObjectTreeService'] = new class {
+			public int $asked = 0;
+
+			public function tree(ObjectTreeQuery $query, bool $_rbac = true): mixed {
+				$this->asked++;
+				return null;
+			}
+		};
+
+		$this->assertNull($this->source(services: $services)->below(register: 'dossiq', schema: 'kvkCompany', identityField: 'kvkNumber', identity: '10000000', maxDepth: 3));
+		$this->assertSame(1, $services['OCA\\OpenRegister\\Service\\Relation\\ObjectTreeService']->asked);
+	}//end testATreeReadAnsweringNoArrayIsNoTree()
 }//end class

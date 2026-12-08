@@ -407,6 +407,8 @@ class PortalEmbedControllerTest extends TestCase {
 	 * @param mixed $formMinTrust The published form's sign-in level, or null.
 	 * @param mixed $bindingMinTrust The binding's sign-in level, or null.
 	 * @param string $referer The Referer header of the request, '' for none.
+	 * @param bool $noBinding Whether the portal has no binding for the route.
+	 * @param bool $noForm Whether the binding resolves to no published form.
 	 *
 	 * @return PortalEmbedController
 	 */
@@ -417,6 +419,8 @@ class PortalEmbedControllerTest extends TestCase {
 		mixed $formMinTrust = null,
 		mixed $bindingMinTrust = null,
 		string $referer = '',
+		bool $noBinding = false,
+		bool $noForm = false,
 	): PortalEmbedController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturnCallback(
@@ -454,7 +458,11 @@ class PortalEmbedControllerTest extends TestCase {
 			$render['minTrust'] = $formMinTrust;
 		}
 
-		$bindings->method('bindingFor')->willReturn($binding);
+		if ($noForm === true) {
+			$render['resolvesToNoForm'] = true;
+		}
+
+		$bindings->method('bindingFor')->willReturn($noBinding === true ? null : $binding);
 		$bindings->method('render')->willReturn($render);
 
 		$throttle = $this->double(PortalEmbedThrottle::class, ['allow']);
@@ -502,5 +510,53 @@ class PortalEmbedControllerTest extends TestCase {
 			->onlyMethods($methods)
 			->getMock();
 	}//end double()
+
+	public function testAFrameOnNoPortalShowsFormNotFound(): void {
+		$controller = $this->controller(origin: 'https://www.gemeente.nl', site: null);
+		$this->doubles['bindings']->expects($this->never())->method('bindingFor');
+
+		$params = $controller->frame(route: 'aanvragen/verhuizing')->getParams()['embed'];
+
+		$this->assertSame('form_not_found', $params['refused']);
+		$this->assertSame([], $params['fields']);
+	}//end testAFrameOnNoPortalShowsFormNotFound()
+
+	public function testAFrameOfAnUnpublishedFormShowsFormNotPublished(): void {
+		$controller = $this->controller(origin: 'https://www.gemeente.nl', noForm: true);
+
+		$params = $controller->frame(route: 'aanvragen/verhuizing')->getParams()['embed'];
+
+		$this->assertSame('form_not_published', $params['refused']);
+		$this->assertSame([], $params['fields']);
+	}//end testAFrameOfAnUnpublishedFormShowsFormNotPublished()
+
+	public function testARefererOnAnotherPortIsAnotherOrigin(): void {
+		$controller = $this->controller(origin: '', referer: 'https://www.gemeente.nl:8443/loket');
+		$this->doubles['bindings']->expects($this->never())->method('render');
+
+		$params = $controller->frame(route: 'aanvragen/verhuizing')->getParams()['embed'];
+
+		$this->assertSame('origin_not_allowed', $params['refused']);
+	}//end testARefererOnAnotherPortIsAnotherOrigin()
+
+	public function testASubmissionToNoPortalIs404(): void {
+		$controller = $this->controller(origin: 'https://www.gemeente.nl', site: null);
+		$this->forbidSubmit = true;
+
+		$response = $controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB']);
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'portal_not_found'], $response->getData());
+	}//end testASubmissionToNoPortalIs404()
+
+	public function testASubmissionToARouteWithoutBindingIs404(): void {
+		$controller = $this->controller(origin: 'https://www.gemeente.nl', noBinding: true);
+		$this->forbidSubmit = true;
+
+		$response = $controller->submit(route: 'aanvragen/onbekend', answers: ['postcode' => '1234 AB']);
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'form_not_found'], $response->getData());
+	}//end testASubmissionToARouteWithoutBindingIs404()
 
 }//end class

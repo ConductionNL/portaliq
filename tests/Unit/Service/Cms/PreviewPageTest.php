@@ -150,4 +150,31 @@ class PreviewPageTest extends TestCase {
 		$this->assertNull($this->preview()->read($this->createMock(IRequest::class), self::PORTAL, self::EXAMPLE, ['app' => 'dossiq', 'page' => 'elsewhere', 'editor' => 'redacteur']));
 		$this->assertNull($this->preview()->read($this->createMock(IRequest::class), self::PORTAL, self::EXAMPLE, ['app' => 'pipelinq', 'page' => 'cases', 'editor' => 'redacteur']));
 	}//end testAPageTheAccountDoesNotGetIsNotFoundAndNotAudited()
+
+	public function testAnExampleResidentWithoutASubjectReadsAsTheirOwnAccountName(): void {
+		$this->lookup->method('bySubjectRef')->willReturn(['status' => 'active', 'organisation' => 'org-1']);
+
+		$subject = $this->preview()->subjectOf(self::PORTAL, self::EXAMPLE);
+
+		$this->assertSame('sanne', $subject['subjectRef']);
+		$this->assertSame('client', $subject['audience']);
+	}//end testAnExampleResidentWithoutASubjectReadsAsTheirOwnAccountName()
+
+	public function testAListedAccountWithoutASubjectIsNobody(): void {
+		$this->store->method('get')->willReturn(['status' => 'active', 'organisation' => 'org-2']);
+
+		$this->assertNull($this->preview()->subjectOf(self::PORTAL, self::LISTED));
+	}//end testAListedAccountWithoutASubjectIsNobody()
+
+	public function testAnEmptyPageIsNotFoundAndAStrayCollectionIsPassedOver(): void {
+		$this->lookup->method('bySubjectRef')->willReturn(['subjectRef' => 'sanne', 'status' => 'active']);
+		$aggregate = self::aggregate();
+		array_unshift($aggregate['contributions'][0]['collections'], 'not-a-collection', ['register' => 'dossiq']);
+		$this->registry->method('aggregateFor')->willReturn($aggregate);
+		$this->rows->method('rows')->willReturn([]);
+
+		$this->assertNull($this->preview()->read($this->createMock(IRequest::class), self::PORTAL, self::EXAMPLE, ['app' => 'dossiq', 'page' => '', 'editor' => 'redacteur']));
+		$read = $this->preview()->read($this->createMock(IRequest::class), self::PORTAL, self::EXAMPLE, self::TARGET);
+		$this->assertSame(['myCases'], array_keys($read['collections']));
+	}//end testAnEmptyPageIsNotFoundAndAStrayCollectionIsPassedOver()
 }//end class
