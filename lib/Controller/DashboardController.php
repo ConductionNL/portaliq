@@ -29,12 +29,10 @@ use OCA\Portaliq\Kernel\Contracts\AdminMenuAccessInterface;
 use OCA\Portaliq\Kernel\Contracts\NextcloudRegistrationDoorInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
-use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\RedirectResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
-use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
@@ -61,7 +59,6 @@ class DashboardController extends Controller {
 	 * @param IURLGenerator|null   $urls         Builds the portal's account route.
 	 * @param PreferencesController|null $preferences Reads the walkthrough preferences the page carries.
 	 * @param SetupController|null $setup        Answers the setup status an administrator's page carries.
-	 * @param IGroupManager|null   $groups       Tells whether the signed-in user is an administrator.
 	 *
 	 * @return void
 	 */
@@ -74,7 +71,6 @@ class DashboardController extends Controller {
 		private readonly ?IURLGenerator $urls=null,
 		private readonly ?PreferencesController $preferences=null,
 		private readonly ?SetupController $setup=null,
-		private readonly ?IGroupManager $groups=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -116,7 +112,8 @@ class DashboardController extends Controller {
 		// (admin-menu-follows-roles). Without the flags the app shows the
 		// pages every signed-in user may use, never more.
 		if ($this->initialState !== null) {
-			$this->initialState->provideInitialState('access', $this->access->forCurrentUser());
+			$flags = $this->access->forCurrentUser();
+			$this->initialState->provideInitialState('access', $flags);
 			// The two walkthrough preferences the shell reads on every page
 			// travel with it, so that boot burst loses two requests.
 			$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): ?array => $this->walkthroughPreferences());
@@ -125,7 +122,7 @@ class DashboardController extends Controller {
 			// `user_preferences` and `setup_status` before it asks
 			// `GET /api/preferences/{key}` and `GET /api/setup/status`.
 			$this->initialState->provideLazyInitialState('user_preferences', fn (): ?array => $this->preferences?->allPreferences());
-			$this->initialState->provideLazyInitialState('setup_status', fn (): ?array => $this->setupStatus());
+			$this->initialState->provideLazyInitialState('setup_status', fn (): ?array => $this->setupStatus(admin: ($flags['admin'] ?? false) === true));
 		}
 
 		return new TemplateResponse(AppIdentity::APP_ID, 'index');
@@ -209,8 +206,8 @@ class DashboardController extends Controller {
 			return null;
 		}
 
-		$seen     = $this->preferenceValue(response: $this->preferences->getPreference(key: self::WALKTHROUGH_KEY));
-		$progress = $this->preferenceValue(response: $this->preferences->getPreference(key: self::WALKTHROUGH_KEY.'-progress'));
+		$seen     = $this->preferences->storedValue(key: self::WALKTHROUGH_KEY);
+		$progress = $this->preferences->storedValue(key: self::WALKTHROUGH_KEY.'-progress');
 		if ($seen === false || $progress === false) {
 			return null;
 		}
@@ -225,44 +222,22 @@ class DashboardController extends Controller {
 	 * carries its answer; anybody else's page carries nothing and the shell
 	 * asks the endpoint as before (a delegated administrator keeps that read).
 	 *
+	 * @param bool $admin Whether the signed-in user is an administrator (the access flags' `admin`).
+	 *
 	 * @return array|null The status document, or null.
 	 *
 	 * @spec openspec/changes/page-carries-the-readers-preferences/specs/dashboard-page/spec.md#requirement-the-page-carries-what-the-shell-reads-on-every-page
 	 */
-	private function setupStatus(): ?array {
-		if ($this->setup === null || $this->groups === null || $this->userSession === null) {
-			return null;
-		}
-
-		$user = $this->userSession->getUser();
-		if ($user === null || $this->groups->isAdmin($user->getUID()) === false) {
+	private function setupStatus(bool $admin): ?array {
+		if ($this->setup === null || $admin === false) {
 			return null;
 		}
 
 		$data = $this->setup->status()->getData();
-
-		return is_array($data) === true ? $data : null;
-	}//end setupStatus()
-
-	/**
-	 * The stored value a `GET /api/preferences/{key}` answer carries, or false when it is not a plain answer.
-	 *
-	 * @param JSONResponse $response The preferences endpoint's answer.
-	 *
-	 * @return string|null|false The value (null when unset), or false on a failed read.
-	 *
-	 * @spec openspec/specs/dashboard-page/spec.md#REQ-DASH-001
-	 */
-	private function preferenceValue(JSONResponse $response): string|null|false {
-		$data = $response->getData();
-		if ($response->getStatus() !== Http::STATUS_OK || is_array($data) === false || array_key_exists('value', $data) === false) {
-			return false;
-		}
-
-		if (is_string($data['value']) === false) {
+		if (is_array($data) === false) {
 			return null;
 		}
 
-		return $data['value'];
-	}//end preferenceValue()
+		return $data;
+	}//end setupStatus()
 }//end class

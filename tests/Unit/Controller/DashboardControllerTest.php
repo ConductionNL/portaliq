@@ -33,7 +33,6 @@ use OCP\AppFramework\Http\RedirectResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IConfig;
-use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUser;
@@ -82,13 +81,14 @@ class DashboardControllerTest extends TestCase {
 	 * An access double that answers whether the user is staff.
 	 *
 	 * @param bool $staff Whether the signed-in user is staff.
+	 * @param bool $admin Whether the signed-in user is an administrator.
 	 *
 	 * @return AdminMenuAccess
 	 */
-	private function access(bool $staff): AdminMenuAccess {
+	private function access(bool $staff, bool $admin=false): AdminMenuAccess {
 		$access = $this->createMock(AdminMenuAccess::class);
 		$access->method('isStaff')->willReturn($staff);
-		$access->method('forCurrentUser')->willReturn(['admin' => false, 'pages' => false, 'accounts' => false, 'accessRequests' => false]);
+		$access->method('forCurrentUser')->willReturn(['admin' => $admin, 'pages' => false, 'accounts' => false, 'accessRequests' => false]);
 
 		return $access;
 	}//end access()
@@ -206,14 +206,7 @@ class DashboardControllerTest extends TestCase {
 				$lazy[$key] = $data;
 			}
 		);
-		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn('medewerker');
-		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('isAdmin')->with('medewerker')->willReturn($admin);
-
-		(new DashboardController($this->createMock(IRequest::class), $this->access(staff: true), $state, null, $session, null, $preferences, $setup, $groups))->page();
+		(new DashboardController($this->createMock(IRequest::class), $this->access(staff: true, admin: $admin), $state, null, null, null, $preferences, $setup))->page();
 
 		return $lazy;
 	}//end carried()
