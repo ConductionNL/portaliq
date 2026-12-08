@@ -47,9 +47,11 @@ class ActivityFeedReaderTest extends TestCase {
 		);
 		$audience = $this->createMock(GuardianAudienceFixtureReader::class);
 		$audience->method('resolveAudience')->willReturnCallback(
-			static fn (string $subjectRef): array => $subjectRef === 'guardian-anna-devries'
-				? ['schoolRef' => 'school-de-regenboog', 'groupRefs' => ['groep-5a'], 'childRefs' => ['child-devries-lars'], 'photoConsent' => []]
-				: ['schoolRef' => '', 'groupRefs' => [], 'childRefs' => [], 'photoConsent' => []]
+			static fn (string $subjectRef): array => match ($subjectRef) {
+				'guardian-anna-devries' => ['schoolRef' => 'school-de-regenboog', 'groupRefs' => ['groep-5a'], 'childRefs' => ['child-devries-lars'], 'photoConsent' => []],
+				'guardian-two-children' => ['schoolRef' => 'school-de-regenboog', 'groupRefs' => [], 'childRefs' => ['child-not-signed-up', 'child-bakker-tim'], 'photoConsent' => []],
+				default => ['schoolRef' => '', 'groupRefs' => [], 'childRefs' => [], 'photoConsent' => []],
+			}
 		);
 		$audience->method('photoConsentGranted')->willReturnCallback(
 			static fn (string $subjectRef, string $childRef, string $purpose): bool => $subjectRef === 'guardian-anna-devries' && $childRef === 'child-devries-lars' && $purpose === 'news'
@@ -111,4 +113,18 @@ class ActivityFeedReaderTest extends TestCase {
 
 		$this->assertSame([], $reader->feedFor('guardian-anna-devries'));
 	}//end testUnreadableRowsGiveAnEmptyFeed()
+
+	/**
+	 * A child of the guardian without a sign-up on the activity is left out
+	 * of the guardian's own sign-ups; a signed-up sibling still shows.
+	 *
+	 * @return void
+	 */
+	public function testAChildWithoutASignupIsLeftOut(): void {
+		[$reader] = $this->reader();
+		$feed = $reader->feedFor('guardian-two-children');
+
+		$this->assertSame(['schaak'], array_column($feed, 'id'));
+		$this->assertSame([['childRef' => 'child-bakker-tim', 'status' => 'confirmed']], $feed[0]['mySignups']);
+	}//end testAChildWithoutASignupIsLeftOut()
 }//end class
