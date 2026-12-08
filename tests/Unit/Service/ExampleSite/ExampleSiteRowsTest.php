@@ -40,6 +40,7 @@ class ExampleSiteRowsTest extends TestCase {
 		$this->assertSame('/contact', $rows->keyOf(schema: 'page', object: ['route' => '/contact', 'locale' => 'nl'], defaultLocale: 'nl'));
 		$this->assertSame('/contact', $rows->keyOf(schema: 'page', object: ['route' => '/contact'], defaultLocale: 'nl'));
 		$this->assertSame('/contact en', $rows->keyOf(schema: 'page', object: ['route' => '/contact', 'locale' => 'EN '], defaultLocale: 'nl'));
+		$this->assertSame('/contact', $rows->keyOf(schema: 'page', object: ['route' => '/contact', 'locale' => ['en']], defaultLocale: 'nl'), 'a locale that is not text is none');
 	}//end testAPageInAnotherLocaleIsToldApartByIt()
 
 	/**
