@@ -259,4 +259,17 @@ class TrafficExperimentsTest extends TestCase {
 		$this->assertSame(['winner' => '', 'confidence' => 0.0], $this->experiments->verdict(variants: [['id' => 'a', 'sessions' => 500, 'conversions' => 400]]));
 		$this->assertSame(['winner' => '', 'confidence' => 0.0], $this->experiments->verdict(variants: []));
 	}//end testNoSpreadOrASingleVariantIsNoVerdict()
+	/**
+	 * The normal distribution below a negative score mirrors the one above it:
+	 * the z-test only ever asks for |z|, so the negative half is pinned here.
+	 *
+	 * @return void
+	 */
+	public function testTheNormalDistributionIsSymmetricAroundZero(): void {
+		$cdf = new \ReflectionMethod($this->experiments, 'normalCdf');
+
+		$this->assertEqualsWithDelta(0.025, $cdf->invoke($this->experiments, -1.96), 0.0001);
+		$this->assertEqualsWithDelta(1.0, $cdf->invoke($this->experiments, -1.0) + $cdf->invoke($this->experiments, 1.0), 0.000001);
+		$this->assertEqualsWithDelta(0.5, $cdf->invoke($this->experiments, 0.0), 0.000001);
+	}//end testTheNormalDistributionIsSymmetricAroundZero()
 }//end class
