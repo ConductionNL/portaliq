@@ -90,7 +90,7 @@ function labelIn(entry, locale, one = 'label', many = 'labels') {
  * @param {string} page The page id.
  * @return {object|null} The entry.
  */
-function entryFor(layout, block, app, page) {
+export function entryFor(layout, block, app, page) {
 	if (!Array.isArray(layout) || !block || typeof block !== 'object') {
 		return null
 	}
@@ -122,7 +122,7 @@ function entryFor(layout, block, app, page) {
  * @param {string} locale The page language.
  * @return {object} The block, laid out.
  */
-function laidOut(block, entry, locale) {
+export function laidOut(block, entry, locale) {
 	const changed = { ...block }
 	if ((DISPLAYS[block.type] || []).includes(entry.display)) {
 		changed.display = entry.display
@@ -339,7 +339,7 @@ export function openingRow(block, rows) {
  * @param {Array<object>} blocks The laid-out blocks.
  * @return {Array<object>} The blocks, ordered.
  */
-function ordered(blocks) {
+export function ordered(blocks) {
 	const slots = []
 	blocks.forEach((block, index) => {
 		if (Number.isFinite(block.order)) {
