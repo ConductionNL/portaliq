@@ -163,4 +163,65 @@ class MaxMindProviderTest extends TestCase {
 		$this->expectExceptionMessage('401');
 		$this->provider('123456', 'wrong', 'GeoLite2-City', '<html>denied</html>', 401)->fetch(targetPath: $target);
 	}//end testARejectedLoginIsARefusal()
+
+	/**
+	 * The provider names itself maxmind.
+	 *
+	 * @return void
+	 */
+	public function testTheProviderIdIsMaxmind(): void {
+		$this->assertSame('maxmind', $this->provider('1', 'k')->providerId());
+	}//end testTheProviderIdIsMaxmind()
+
+
+	/**
+	 * A transport failure is wrapped as a download failure, and the archive
+	 * it was meant to land in is removed.
+	 *
+	 * @return void
+	 */
+	public function testATransportFailureIsWrappedAndTheArchiveRemoved(): void {
+		$settings = $this->createMock(GeoSettings::class);
+		$settings->method('maxMindAccountId')->willReturn('1');
+		$settings->method('maxMindLicenseKey')->willReturn('k');
+		$settings->method('maxMindEdition')->willReturn('GeoLite2-City');
+		$client = $this->createMock(IClient::class);
+		$client->method('get')->willThrowException(new \LogicException('connection reset'));
+		$clients = $this->createMock(IClientService::class);
+		$clients->method('newClient')->willReturn($client);
+		$archive = (string)tempnam(sys_get_temp_dir(), 'mm');
+		$this->files[] = $archive;
+		$temp = $this->createMock(ITempManager::class);
+		$temp->method('getTemporaryFile')->willReturn($archive);
+
+		try {
+			(new MaxMindProvider($clients, $temp, $settings))->fetch(targetPath: $archive . '.out');
+			$this->fail('A transport failure must be refused.');
+		} catch (RuntimeException $e) {
+			$this->assertSame('MaxMind download failed: connection reset', $e->getMessage());
+			$this->assertInstanceOf(\LogicException::class, $e->getPrevious());
+		}
+
+		$this->assertFileDoesNotExist($archive);
+	}//end testATransportFailureIsWrappedAndTheArchiveRemoved()
+
+
+	/**
+	 * Without a temporary file nothing is requested.
+	 *
+	 * @return void
+	 */
+	public function testNoTemporaryFileIsARefusalBeforeAnyRequest(): void {
+		$settings = $this->createMock(GeoSettings::class);
+		$settings->method('maxMindAccountId')->willReturn('1');
+		$settings->method('maxMindLicenseKey')->willReturn('k');
+		$clients = $this->createMock(IClientService::class);
+		$clients->expects($this->never())->method('newClient');
+		$temp = $this->createMock(ITempManager::class);
+		$temp->method('getTemporaryFile')->willReturn(false);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('No temporary file could be created for the download.');
+		(new MaxMindProvider($clients, $temp, $settings))->fetch(targetPath: sys_get_temp_dir() . '/never');
+	}//end testNoTemporaryFileIsARefusalBeforeAnyRequest()
 }//end class

@@ -222,6 +222,32 @@ class PortalPageGridsTest extends TestCase {
 		return $register['components']['schemas'][PortalPageGrids::SCHEMA];
 	}//end gridSchema()
 
+	public function testAnEditorGetsNullMarkersForAGridNotYetDraftedAndNullWithoutOne(): void {
+		$reader = $this->createMock(CmsRows::class);
+		$reader->method('query')->willReturnOnConsecutiveCalls(
+			[['portal' => 'zeist', 'app' => 'dossiq', 'page' => 'mijn-zaken', 'body' => self::BODY, 'draftBody' => 'not-a-body']],
+			[['portal' => 'zeist', 'app' => 'dossiq', 'page' => 'andere-pagina']]
+		);
+		$reader->method('rowId')->willReturn('g-2');
+		$grids = new PortalPageGrids($this->createMock(ContainerInterface::class), $this->createMock(LoggerInterface::class), $this->context(), $reader);
+
+		$this->assertSame(
+			['id' => 'g-2', 'updated' => null, 'body' => self::BODY, 'draftBody' => null],
+			$grids->forEditor(portal: 'zeist', app: 'dossiq', page: 'mijn-zaken')
+		);
+		$this->assertNull($grids->forEditor(portal: 'zeist', app: 'dossiq', page: 'mijn-zaken'));
+	}//end testAnEditorGetsNullMarkersForAGridNotYetDraftedAndNullWithoutOne()
+
+	public function testAStoredWidgetWithoutAKeyIsDropped(): void {
+		$body              = self::BODY;
+		$body['widgets'][] = 'not-a-widget';
+		$body['widgets'][] = ['id' => 'w5', 'widgetKey' => 42, 'props' => []];
+
+		$grid = PortalPageGrids::arranged(body: $body, page: self::PAGE, app: 'dossiq');
+
+		$this->assertSame(['w1', 'w2', 'w3'], array_column($grid['widgets'], 'id'));
+	}//end testAStoredWidgetWithoutAKeyIsDropped()
+
 	/**
 	 * The reader over these rows, asserting the query is scoped to the portal.
 	 *

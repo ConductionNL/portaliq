@@ -105,6 +105,39 @@ class WaitingAccountJoinTest extends TestCase {
 	}//end testEachConditionOfTakingOnAnAudienceRefusesOnItsOwn()
 
 	/**
+	 * A join within one audience carries the claims, skipping a malformed
+	 * app entry, and withdraws the waiting account.
+	 *
+	 * @return void
+	 */
+	public function testAJoinWithinOneAudienceSkipsAMalformedClaimEntry(): void {
+		$waiting = $this->seedRow('portalAccount', $this->waiting(['claims' => ['junk' => 'x', 'learniq' => ['guardianRef' => 'guardian-7']]]));
+		$account = $this->seedRow('portalAccount', $this->unbound(['audience' => 'parent', 'email' => 'eigen@example.org']));
+
+		$this->assertSame($waiting, $this->join()->joinWaiting(account: $this->rows[$account], waiting: $this->rows[$waiting]));
+		$this->assertSame(['learniq' => ['guardianRef' => 'guardian-7']], $this->rows[$account]['claims']);
+		$this->assertSame('eigen@example.org', $this->rows[$account]['email']);
+		$this->assertSame('void', $this->rows[$waiting]['status']);
+
+	}//end testAJoinWithinOneAudienceSkipsAMalformedClaimEntry()
+
+	/**
+	 * An account without an id joins nothing, and a receiving write that
+	 * does not land leaves the waiting account pending.
+	 *
+	 * @return void
+	 */
+	public function testAJoinWithoutAnIdOrAWriteThatFailsJoinsNothing(): void {
+		$waiting = $this->seedRow('portalAccount', $this->waiting());
+		$join    = $this->join();
+
+		$this->assertNull($join->joinWaiting(account: $this->unbound(['audience' => 'parent']), waiting: $this->rows[$waiting]));
+		$this->assertNull($join->joinWaiting(account: $this->unbound(['audience' => 'parent', 'uuid' => 'not-stored']), waiting: $this->rows[$waiting]));
+		$this->assertSame('pending', $this->rows[$waiting]['status']);
+
+	}//end testAJoinWithoutAnIdOrAWriteThatFailsJoinsNothing()
+
+	/**
 	 * The guardian's own account after a first DigiD sign-in: the sign-in
 	 * route's audience, an identity reference, nothing else.
 	 *

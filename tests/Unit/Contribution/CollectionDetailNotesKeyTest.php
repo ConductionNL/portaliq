@@ -79,4 +79,42 @@ class CollectionDetailNotesKeyTest extends TestCase {
 		$this->assertSame(expected: ['fields' => ['a']], actual: $noneHolds);
 		$this->assertSame(expected: ['id' => 'c'], actual: $key->normalise(collection: ['id' => 'c']));
 	}//end testNothingUsableLeavesNoKey()
+	/**
+	 * A note that is no object, and one whose condition names no usable
+	 * field or keeps no value, go; the rest stay.
+	 *
+	 * @return void
+	 */
+	public function testMalformedNotesAndConditionsGo(): void {
+		$normalised = (new CollectionDetailNotesKey())->normalise(
+			collection: [
+				'fields'      => ['state'],
+				'detailNotes' => [
+					'Number {state}',
+					['textTemplate' => 'Empty condition', 'where' => ['field' => 'state', 'values' => []]],
+					['textTemplate' => 'Odd field', 'where' => ['field' => 'no spaces allowed', 'values' => ['a']]],
+					['textTemplate' => 'Kept', 'where' => ['field' => 'state', 'values' => ['open']]],
+				],
+			]
+		);
+
+		$this->assertSame(
+			expected: [['textTemplate' => 'Kept', 'where' => ['field' => 'state', 'values' => ['open']]]],
+			actual: $normalised['detailNotes']
+		);
+	}//end testMalformedNotesAndConditionsGo()
+
+	/**
+	 * A condition that is no object, or names a field the collection does
+	 * not project, is no condition.
+	 *
+	 * @return void
+	 */
+	public function testWhereRefusesANonObjectOrAnUnprojectedField(): void {
+		$key = new CollectionDetailNotesKey();
+		$this->assertSame(expected: [], actual: $key->where(where: 'state', projected: null));
+		$this->assertSame(expected: [], actual: $key->where(where: ['field' => 7, 'values' => ['a']], projected: null));
+		$this->assertSame(expected: [], actual: $key->where(where: ['field' => 'other', 'values' => ['a']], projected: ['state']));
+		$this->assertSame(expected: ['field' => 'other', 'values' => ['a']], actual: $key->where(where: ['field' => 'other', 'values' => ['a']], projected: null));
+	}//end testWhereRefusesANonObjectOrAnUnprojectedField()
 }//end class
