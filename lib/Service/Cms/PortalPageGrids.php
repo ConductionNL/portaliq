@@ -241,6 +241,8 @@ class PortalPageGrids {
 	 * @param string               $pageId The page id.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-2
 	 */
 	public static function matches(array $ref, array $block, string $app, string $pageId): bool {
 		if (($ref['app'] ?? null) !== $app || ($ref['page'] ?? null) !== $pageId) {
@@ -266,6 +268,8 @@ class PortalPageGrids {
 	 * @param string               $pageId The page id.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-2
 	 */
 	public static function reference(array $block, string $app, string $pageId): array {
 		$ref = [
