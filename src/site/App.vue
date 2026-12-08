@@ -274,6 +274,17 @@
 							:emailSignIn="waysIn.emailSignIn"
 							:t="waysInT" />
 
+						<!-- Edit mode on a Mijn page: the editor mounts in place of the
+				     signed-in area, without a resident session (mijn-pages-on-grid REQ-MPG-006). -->
+						<div
+							v-else-if="accountRoute && editMode && editing && editing.mijn"
+							data-testid="site-edit-host">
+							<p v-if="editorStatus" class="container" role="status">
+								{{ editorStatus }}
+							</p>
+							<div ref="editorHost" />
+						</div>
+
 						<!-- The signed-in area owns every `/mijn` route; no CMS page is
 				     read for it (src/shared/portalNav.js). -->
 						<AccountArea
@@ -1470,7 +1481,7 @@ export default {
 		 * @return {boolean}
 		 */
 		editingPage() {
-			return Boolean(this.editMode && this.editing && this.editing.pageId)
+			return Boolean(this.editMode && this.editing && (this.editing.pageId || this.editing.mijn))
 		},
 
 		/**
@@ -3262,6 +3273,9 @@ export default {
 			this.loading = false
 			this.followAccountRoute()
 			this.applyDocumentTitle()
+			// A Mijn page is edited in place by a page editor (mijn-pages-on-grid
+			// REQ-MPG-006); the probe asks once per visit for everyone else.
+			this.refreshEditingContext()
 		},
 
 		/**
@@ -3484,7 +3498,7 @@ export default {
 				return
 			}
 			window.history.replaceState(window.history.state, '', withoutEditParameter(window.location.href))
-			if (this.editing && this.editing.pageId) {
+			if (this.editing && (this.editing.pageId || this.editing.mijn)) {
 				await this.enterEditMode()
 			}
 		},
@@ -3552,8 +3566,11 @@ export default {
 					return
 				}
 				this.unmountEditor = editor.mount(this.$refs.editorHost, {
-					pageId: this.editing.pageId,
+					pageId: this.editing.pageId || '',
 					portal: (this.site && this.site.slug) || this.portalSlug || '',
+					// A Mijn page: its grid, outline and the portal's blockLayout (REQ-MPG-006).
+					mijn: this.editing.mijn || null,
+					blockLayout: (this.site && this.site.blockLayout) || [],
 					onLeave: () => this.leaveEditMode(),
 					onSaved: () => this.refreshShownPage(),
 					panel: typeof panel === 'string' ? panel : '',

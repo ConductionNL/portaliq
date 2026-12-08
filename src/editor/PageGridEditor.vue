@@ -70,6 +70,7 @@
 				:open="paletteOpen"
 				:kicker="pageTitle"
 				:catalogue="pickerCards"
+				:sections="pickerSections"
 				:kinds="pickerKinds"
 				:placements="state.widgets"
 				:columns="12"
@@ -123,7 +124,7 @@
 									item.id === state.selectedId,
 								'page-grid-editor__cell--warned': !isPublic(
 									item.widgetKey,
-								),
+								) && !isMijnBlock(item.widgetKey),
 							}"
 							role="button"
 							tabindex="-1"
@@ -148,6 +149,13 @@
 										class="page-grid-editor__cell-width"
 										:data-testid="`designer-width-${item.id}`"
 										>{{ widthLineOf(item) }}</span
+									>
+									<!-- A converted Mijn widget names its block and old place (REQ-MPG-005). -->
+									<span
+										v-if="originLineOf(item)"
+										class="page-grid-editor__cell-width"
+										:data-testid="`designer-origin-${item.id}`"
+										>{{ originLineOf(item) }}</span
 									>
 								</span>
 								<NcButton
@@ -249,6 +257,7 @@ import {
 import { translate } from '@nextcloud/l10n'
 import { NcButton, NcNoteCard } from '@nextcloud/vue'
 import { publicWidgetKeys } from '../site/components/WidgetGrid.vue'
+import MijnBlockSample from './MijnBlockSample.vue'
 import {
 	fieldsFor,
 	isPublicWidget,
@@ -257,6 +266,15 @@ import {
 import { widgetLabel, widgetWidthLine } from '../lib/widgetLabels.js'
 import { historyIntent } from './editHistory.js'
 import { missingRequired } from './fieldListForm.js'
+import { originLine } from './mijnGrid.js'
+import {
+	BLOCKS_SECTION,
+	HIDDEN_SECTION,
+	mijnBlockCards,
+	mijnCatalogue,
+	originOf,
+} from './mijnPicker.js'
+import { MIJN_BLOCK_TYPES, mijnWidgetEntry, mijnWidgetType } from './mijnWidgetEntries.js'
 import { portalCatalogue, portalKinds } from './portalCatalogue.js'
 import { reportPageIsCounted } from './reportExclusion.js'
 import { configuresOnAdd, WIDGET_FORM_CONTEXT } from './widgetFormContext.js'
@@ -414,6 +432,17 @@ export default {
 			type: Object,
 			default: null,
 		},
+
+		/**
+		 * A Mijn page being edited (mijn-pages-on-grid REQ-MPG-005, REQ-MPG-006):
+		 * `{app, first, titleOf, published}`, where `first` is its first grid
+		 * (`mijnGrid.js firstGrid`), `titleOf(block)` names a block, and
+		 * `published` says whether the grid is already live. Null on a public page.
+		 */
+		mijnPage: {
+			type: Object,
+			default: null,
+		},
 	},
 
 	emits: ['update:paletteOpen'],
@@ -538,11 +567,38 @@ export default {
 		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-the-palette-must-mark-widgets-that-cannot-render-on-a-public-page
 		 */
 		pickerCards() {
-			return portalCatalogue({
+			const cards = portalCatalogue({
 				catalogue: widgetCatalogue,
 				registry: dashboardWidgetRegistry,
 				publicKeys: publicWidgetKeys(),
 			})
+			if (!this.mijnPage) {
+				return cards
+			}
+			const blocks = mijnBlockCards({
+				first: this.mijnPage.first,
+				placements: this.state.widgets,
+				titleOf: this.mijnPage.titleOf,
+				hiddenLine: this.t('portaliq', 'Hidden in the standard layout'),
+			})
+			return mijnCatalogue(blocks, cards)
+		},
+
+		/**
+		 * The picker's sections on a Mijn page: its blocks, then its hidden
+		 * blocks (REQ-MPG-005); none on a public page.
+		 *
+		 * @return {Array<{id: string, label: string}>|null} The sections.
+		 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-an-editor-must-be-able-to-convert-a-mijn-page-by-editing-it-req-mpg-005
+		 */
+		pickerSections() {
+			if (!this.mijnPage) {
+				return null
+			}
+			return [
+				{ id: BLOCKS_SECTION, label: this.t('portaliq', 'Blocks of this page') },
+				{ id: HIDDEN_SECTION, label: this.t('portaliq', 'Hidden blocks') },
+			]
 		},
 
 		/**
@@ -677,7 +733,8 @@ export default {
 			} else if (spot.makeRoom) {
 				moves = pushedBy(spot, this.state.widgets)
 			}
-			this.editor.addWidgetAt(card.type, { gridX: spot.x, gridY: spot.y }, moves)
+			// A Mijn block card places its block's widget with its reference.
+			this.editor.addWidgetAt(card.widgetKey || card.type, { gridX: spot.x, gridY: spot.y }, moves, card.props || null)
 			this.configureNewWidget()
 		},
 
@@ -873,11 +930,43 @@ export default {
 		},
 
 		/**
+		 * Whether a widget is a Mijn block, drawn in sample content on a Mijn page.
+		 *
+		 * @param {string} key The widget key.
+		 * @return {boolean} True on a Mijn page for a `mijn<Type>` key.
+		 */
+		isMijnBlock(key) {
+			return Boolean(this.mijnPage) && MIJN_BLOCK_TYPES.some((type) => mijnWidgetType(type) === key)
+		},
+
+		/**
+		 * A converted widget's strip until the grid is published: its block,
+		 * its app and its old place ("Mijn zaken (dossiq) · was: hoofd, 2").
+		 *
+		 * @param {object} item The placement.
+		 * @return {string} The line, or '' when there is none.
+		 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-an-editor-must-be-able-to-convert-a-mijn-page-by-editing-it-req-mpg-005
+		 */
+		originLineOf(item) {
+			if (!this.mijnPage || this.mijnPage.published) {
+				return ''
+			}
+			const origin = originOf(item, this.mijnPage.first, this.mijnPage.first?.origins)
+			if (!origin) {
+				return ''
+			}
+			return originLine(origin, this.mijnPage.titleOf(item.props.block), this.mijnPage.app, (text, vars) => this.t('portaliq', text, vars))
+		},
+
+		/**
 		 * @param {string} key The widget key.
 		 * @return {object|null} The preview component.
 		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-admin-designer-and-the-portal-edit-mode-must-share-one-editor-core-req-pie-002
 		 */
 		previewFor(key) {
+			if (this.isMijnBlock(key)) {
+				return MijnBlockSample
+			}
 			return previewComponentFor(key)
 		},
 
@@ -893,6 +982,14 @@ export default {
 			const props = widget.props || {}
 			if (widget.widgetKey === 'markdown') {
 				return { source: props.markdown || '' }
+			}
+			if (this.isMijnBlock(widget.widgetKey)) {
+				// Sample content in the block's real shape; no data request (REQ-MPG-006).
+				return {
+					block: props.block || {},
+					label: typeof props.label === 'string' && props.label !== '' ? props.label : this.mijnPage.titleOf(props.block || {}),
+					sample: mijnWidgetEntry(props.block?.type)?.sampleContent?.sample || [],
+				}
 			}
 			return props
 		},

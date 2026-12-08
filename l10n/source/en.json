@@ -1,5 +1,15 @@
 {
     "translations": {
+        "Hidden in the standard layout": "Hidden in the standard layout",
+        "Blocks of this page": "Blocks of this page",
+        "Hidden blocks": "Hidden blocks",
+        "Restore the standard layout": "Restore the standard layout",
+        "Restore the standard layout?": "Restore the standard layout?",
+        "This page was converted from blocks to the grid.": "This page was converted from blocks to the grid.",
+        "Until you publish, visitors see the old layout.": "Until you publish, visitors see the old layout.",
+        "The grid of this page is deleted, its draft too. Residents see the page as the blocks lay it out.": "The grid of this page is deleted, its draft too. Residents see the page as the blocks lay it out.",
+        "The standard layout could not be restored.": "The standard layout could not be restored.",
+        "The standard layout is back. Residents see the page as the blocks lay it out.": "The standard layout is back. Residents see the page as the blocks lay it out.",
         "Edit page": "Edit page",
         "You are editing {page}": "You are editing {page}",
         "Discard": "Discard",

@@ -304,7 +304,8 @@ test('a placed card goes to the picker\'s spot, the page making the room it asks
 	// Top moves every widget down; taken cells push the widgets below down.
 	assert.match(place, /spot\.makeRoom === 'all'[\s\S]*?shiftedDownBy\(spot, this\.state\.widgets\)/)
 	assert.match(place, /else if \(spot\.makeRoom\)[\s\S]*?pushedBy\(spot, this\.state\.widgets\)/)
-	assert.match(place, /this\.editor\.addWidgetAt\(card\.type, \{ gridX: spot\.x, gridY: spot\.y \}, moves\)\s*this\.configureNewWidget\(\)/)
+	// A Mijn block card places its block's widget with its reference (mijn-pages-on-grid REQ-MPG-006).
+	assert.match(place, /this\.editor\.addWidgetAt\(card\.widgetKey \|\| card\.type, \{ gridX: spot\.x, gridY: spot\.y \}, moves, card\.props \|\| null\)\s*this\.configureNewWidget\(\)/)
 	// A drop places the dragged card and brings the picker back.
 	assert.match(editor, /onOutlineDrop\(spot\) \{[\s\S]*?this\.place\(card, spot\)[\s\S]*?this\.\$refs\.picker\?\.endDrag\?\.\(\)/)
 	// An empty page is measured on the canvas, so a first widget drops too.

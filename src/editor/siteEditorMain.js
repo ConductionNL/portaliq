@@ -24,13 +24,13 @@ import SiteEditMode from './SiteEditMode.vue'
  * menu, cancel; pages-on-shared-widget-gallery REQ-PGW-004).
  *
  * @param {HTMLElement} element Where the page was rendered.
- * @param {{pageId: string, portal: string, onLeave: () => void, onSaved: () => void, panel?: string}} options The page, its portal, what to do on leaving, what to do after a publish, and a panel to open at once (`pages` or `menu`).
+ * @param {{pageId: string, portal: string, onLeave: () => void, onSaved: () => void, panel?: string, mijn?: object, blockLayout?: Array<object>}} options The page, its portal, what to do on leaving, what to do after a publish, a panel to open at once (`pages` or `menu`), and on a Mijn page the context's `mijn` and the portal's blockLayout.
  * @return {(() => void) & {command: (key: string) => void}} Unmounts the editor; `command` runs a square choice.
  */
-function mount(element, { pageId, portal, onLeave, onSaved, panel = '' }) {
+function mount(element, { pageId = '', portal, onLeave, onSaved, panel = '', mijn = null, blockLayout = [] }) {
 	const mode = shallowRef(null)
 	const app = createApp({
-		render: () => h(SiteEditMode, { ref: mode, pageId, portal, onLeave, onSaved, initialPanel: panel }),
+		render: () => h(SiteEditMode, { ref: mode, pageId: pageId || '', portal, onLeave, onSaved, initialPanel: panel, mijn, blockLayout }),
 	})
 	app.mount(element)
 	const unmount = () => app.unmount()

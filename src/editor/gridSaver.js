@@ -73,10 +73,10 @@ function asConflict(error) {
  * @param {() => Promise<object|null>} deps.readGrid The grid as the editing context hands it (`{id, updated, body, draftBody}`), or null.
  * @param {() => object} deps.firstDraft The first grid's body for a page without one.
  * @param {{portal: string, app: string, page: string, title?: string}} deps.target The page the grid arranges, and its title.
- * @param {Function} deps.post (url, payload) => Promise
- * @param {Function} deps.put (url, payload, config) => Promise
- * @param {Function} deps.del (url, config) => Promise
- * @param {Function} deps.url (id) => the object URL; '' for the collection
+ * @param {(url: string, payload: object) => Promise<unknown>} deps.post Creates the object.
+ * @param {(url: string, payload: object, config: object) => Promise<unknown>} deps.put Replaces the object.
+ * @param {(url: string, config: object) => Promise<unknown>} deps.del Deletes the object.
+ * @param {(id: string) => string} deps.url The object URL; the collection for an empty id.
  * @return {object} The saver.
  * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-be-editable-in-place-previewed-as-a-chosen-account-or-with-sample-content-req-mpg-006
  */
