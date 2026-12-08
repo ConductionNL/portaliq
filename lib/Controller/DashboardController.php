@@ -34,6 +34,7 @@ use OCP\AppFramework\Http\RedirectResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
+use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
@@ -59,6 +60,8 @@ class DashboardController extends Controller {
 	 * @param IUserSession|null    $userSession  The signed-in user.
 	 * @param IURLGenerator|null   $urls         Builds the portal's account route.
 	 * @param PreferencesController|null $preferences Reads the walkthrough preferences the page carries.
+	 * @param SetupController|null $setup        Answers the setup status an administrator's page carries.
+	 * @param IGroupManager|null   $groups       Tells whether the signed-in user is an administrator.
 	 *
 	 * @return void
 	 */
@@ -70,6 +73,8 @@ class DashboardController extends Controller {
 		private readonly ?IUserSession $userSession=null,
 		private readonly ?IURLGenerator $urls=null,
 		private readonly ?PreferencesController $preferences=null,
+		private readonly ?SetupController $setup=null,
+		private readonly ?IGroupManager $groups=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -115,6 +120,12 @@ class DashboardController extends Controller {
 			// The two walkthrough preferences the shell reads on every page
 			// travel with it, so that boot burst loses two requests.
 			$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): ?array => $this->walkthroughPreferences());
+			// Every stored preference (the saved-view menu, list columns) and an
+			// administrator's setup status travel with it too: nextcloud-vue reads
+			// `user_preferences` and `setup_status` before it asks
+			// `GET /api/preferences/{key}` and `GET /api/setup/status`.
+			$this->initialState->provideLazyInitialState('user_preferences', fn (): ?array => $this->preferences?->allPreferences());
+			$this->initialState->provideLazyInitialState('setup_status', fn (): ?array => $this->setupStatus());
 		}
 
 		return new TemplateResponse(AppIdentity::APP_ID, 'index');
@@ -206,6 +217,32 @@ class DashboardController extends Controller {
 
 		return ['seen' => $seen, 'progress' => $progress];
 	}//end walkthroughPreferences()
+
+	/**
+	 * The setup status for an administrator's page, or null for anybody else.
+	 *
+	 * `GET /api/setup/status` is admin-only, so only an administrator's page
+	 * carries its answer; anybody else's page carries nothing and the shell
+	 * asks the endpoint as before (a delegated administrator keeps that read).
+	 *
+	 * @return array|null The status document, or null.
+	 *
+	 * @spec openspec/changes/page-carries-the-readers-preferences/specs/dashboard-page/spec.md#requirement-the-page-carries-what-the-shell-reads-on-every-page
+	 */
+	private function setupStatus(): ?array {
+		if ($this->setup === null || $this->groups === null || $this->userSession === null) {
+			return null;
+		}
+
+		$user = $this->userSession->getUser();
+		if ($user === null || $this->groups->isAdmin($user->getUID()) === false) {
+			return null;
+		}
+
+		$data = $this->setup->status()->getData();
+
+		return is_array($data) === true ? $data : null;
+	}//end setupStatus()
 
 	/**
 	 * The stored value a `GET /api/preferences/{key}` answer carries, or false when it is not a plain answer.

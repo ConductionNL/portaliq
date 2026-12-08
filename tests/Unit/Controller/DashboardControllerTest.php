@@ -24,13 +24,16 @@ namespace OCA\Portaliq\Tests\Unit\Controller;
 
 use OCA\Portaliq\Controller\DashboardController;
 use OCA\Portaliq\Controller\PreferencesController;
+use OCA\Portaliq\Controller\SetupController;
 use OCA\Portaliq\Service\AdminMenuAccess;
 use OCA\Portaliq\Service\Identity\NextcloudRegistrationDoor;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\RedirectResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IConfig;
+use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUser;
@@ -53,6 +56,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Portaliq\Controller\DashboardController
  * @uses   \OCA\Portaliq\Controller\PreferencesController
+ * @uses   \OCA\Portaliq\Controller\SetupController
  */
 class DashboardControllerTest extends TestCase {
 
@@ -184,6 +188,107 @@ class DashboardControllerTest extends TestCase {
 
 		$this->assertNull($lazy['walkthrough_preferences']());
 	}//end testWithoutThePreferencesReaderThePageCarriesNoPreferences()
+
+	/**
+	 * The lazy initial-state closures a staff page registers, by key.
+	 *
+	 * @param PreferencesController|null $preferences The preferences reader.
+	 * @param SetupController|null       $setup       The setup status reader.
+	 * @param bool                       $admin       Whether the signed-in user is an administrator.
+	 *
+	 * @return array<string, \Closure> The closures.
+	 */
+	private function carried(?PreferencesController $preferences, ?SetupController $setup, bool $admin): array {
+		$lazy  = [];
+		$state = $this->createMock(IInitialState::class);
+		$state->method('provideLazyInitialState')->willReturnCallback(
+			static function (string $key, \Closure $data) use (&$lazy): void {
+				$lazy[$key] = $data;
+			}
+		);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('medewerker');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('isAdmin')->with('medewerker')->willReturn($admin);
+
+		(new DashboardController($this->createMock(IRequest::class), $this->access(staff: true), $state, null, $session, null, $preferences, $setup, $groups))->page();
+
+		return $lazy;
+	}//end carried()
+
+	/**
+	 * The page carries every stored preference of the reader, keyed as nextcloud-vue reads them.
+	 *
+	 * @return void
+	 */
+	public function testThePageCarriesTheReadersPreferences(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('medewerker');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$config = $this->createMock(IConfig::class);
+		$config->method('getUserKeys')->with('medewerker', 'portaliq')->willReturn(['pref_cnsavedviewmenu', 'pref_columnsarticles', 'pref_empty', 'other_setting']);
+		$config->method('getUserValue')->willReturnMap(
+			[
+				['medewerker', 'portaliq', 'pref_cnsavedviewmenu', '', '{"entries":[]}'],
+				['medewerker', 'portaliq', 'pref_columnsarticles', '', '["title"]'],
+				['medewerker', 'portaliq', 'pref_empty', '', ''],
+			]
+		);
+		$preferences = new PreferencesController($this->createMock(IRequest::class), $config, $session);
+
+		$carried = $this->carried(preferences: $preferences, setup: null, admin: false)['user_preferences']();
+
+		$this->assertSame(['cnsavedviewmenu' => '{"entries":[]}', 'columnsarticles' => '["title"]'], (array)$carried['values']);
+	}//end testThePageCarriesTheReadersPreferences()
+
+	/**
+	 * A reader without stored preferences gets an empty map, which JSON-encodes as an object.
+	 *
+	 * @return void
+	 */
+	public function testNoStoredPreferencesCarryAnEmptyObject(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('medewerker');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$config = $this->createMock(IConfig::class);
+		$config->method('getUserKeys')->willReturn([]);
+		$preferences = new PreferencesController($this->createMock(IRequest::class), $config, $session);
+
+		$carried = $this->carried(preferences: $preferences, setup: null, admin: false)['user_preferences']();
+
+		$this->assertSame('{"values":{}}', json_encode($carried));
+	}//end testNoStoredPreferencesCarryAnEmptyObject()
+
+	/**
+	 * An administrator's page carries the setup status as the endpoint answers it.
+	 *
+	 * @return void
+	 */
+	public function testAnAdministratorsPageCarriesTheSetupStatus(): void {
+		$setup = $this->createMock(SetupController::class);
+		$setup->method('status')->willReturn(new JSONResponse(data: ['version' => 1, 'completed' => true, 'steps' => []]));
+
+		$carried = $this->carried(preferences: null, setup: $setup, admin: true);
+
+		$this->assertSame(['version' => 1, 'completed' => true, 'steps' => []], $carried['setup_status']());
+		$this->assertNull($carried['user_preferences']());
+	}//end testAnAdministratorsPageCarriesTheSetupStatus()
+
+	/**
+	 * Anybody else's page carries no setup status (the endpoint is admin-only), so the shell asks as before.
+	 *
+	 * @return void
+	 */
+	public function testAnotherStaffPageCarriesNoSetupStatus(): void {
+		$setup = $this->createMock(SetupController::class);
+		$setup->expects($this->never())->method('status');
+
+		$this->assertNull($this->carried(preferences: null, setup: $setup, admin: false)['setup_status']());
+	}//end testAnotherStaffPageCarriesNoSetupStatus()
 
 	/**
 	 * A signed-in account that is not staff is refused, and gets no access flags.
