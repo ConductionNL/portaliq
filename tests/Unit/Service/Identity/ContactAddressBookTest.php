@@ -128,4 +128,22 @@ class ContactAddressBookTest extends TestCase {
 		$this->assertSame('', (new ContactAddressValues())->mask(''));
 
 	}//end testAPendingAddressIsShownMasked()
+	public function testUnusableStoredEntriesAreDroppedAndAnUnknownAddressCannotBePreferred(): void {
+		$book = new ContactAddressBook();
+		$entries = $book->entries([
+			'contactAddresses' => [
+				'not-an-array',
+				['kind' => 'fax', 'value' => '0201234567'],
+				['kind' => 'email', 'value' => ''],
+				['kind' => 'email', 'value' => 'a@example.nl', 'confirmed' => true, 'preferred' => true],
+			],
+		]);
+
+		$this->assertSame(['a@example.nl'], array_column($entries, 'value'));
+
+		$preferred = $book->prefer(entries: $entries, kind: 'email', value: 'onbekend@example.nl');
+		$this->assertSame('not_found', $preferred['refusal']);
+		$this->assertSame($entries, $preferred['entries']);
+
+	}//end testUnusableStoredEntriesAreDroppedAndAnUnknownAddressCannotBePreferred()
 }//end class

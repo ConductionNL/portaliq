@@ -530,4 +530,32 @@ class PortalShellTest extends TestCase {
 
 		$this->assertSame(expected: ['label' => 'Contact us', 'href' => '/contact'], actual: $footer['translations']['en']['cta']);
 	}//end testATranslatedFooterButtonKeepsTheSitesAddress()
+	/**
+	 * Malformed authored values fall back to the empty shape instead of
+	 * failing: a cases layout, a header search, a contact line, widget props
+	 * and a list of footer links that are not arrays.
+	 *
+	 * @return void
+	 */
+	public function testMalformedAuthoredValuesFallBackToTheEmptyShape(): void {
+		$shell = new PortalShell();
+
+		$this->assertSame([], $shell->project(portal: ['myCases' => 'rows'])['myCases']);
+		$this->assertSame(['display' => 'folders'], $shell->project(portal: ['myCases' => ['display' => 'folders']])['myCases']);
+		$this->assertSame(
+			['enabled' => false, 'label' => '', 'placeholder' => '', 'route' => '/zoeken'],
+			$shell->headerSearch(portal: ['headerSearch' => 'yes'])
+		);
+
+		$footer = $shell->footer(portal: ['footer' => [
+			'socials' => 'not a list',
+			'contact' => ['title' => 'Contact', 'lines' => ['a bare string', ['text' => 'Wilgenlaan 12']]],
+		]]);
+		$this->assertSame([], $footer['socials']);
+		$this->assertSame([['text' => 'Wilgenlaan 12']], $footer['contact']['lines']);
+
+		$regions = $shell->regions(portal: ['regions' => ['hero' => [['widgetKey' => 'hero', 'props' => 'x']]]]);
+		$this->assertSame([], $regions['hero'][0]['props']);
+		$this->assertSame('hero-0', $regions['hero'][0]['id']);
+	}//end testMalformedAuthoredValuesFallBackToTheEmptyShape()
 }//end class
