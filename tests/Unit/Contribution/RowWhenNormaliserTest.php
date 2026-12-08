@@ -174,4 +174,13 @@ class RowWhenNormaliserTest extends TestCase {
 
 		self::assertArrayNotHasKey('rowWhen', $contribution['actions'][0]);
 	}//end testLogsEveryDroppedPartWithTheApp()
+
+	public function testAContributionWithoutActionsIsLeftAsItIs(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+		$normaliser = new RowWhenNormaliser();
+
+		self::assertSame(['id' => 'x'], $normaliser->normaliseContribution(contribution: ['id' => 'x'], appId: 'dossiq', logger: $logger));
+		self::assertSame(['actions' => 'none'], $normaliser->normaliseContribution(contribution: ['actions' => 'none'], appId: 'dossiq', logger: $logger));
+	}//end testAContributionWithoutActionsIsLeftAsItIs()
 }//end class

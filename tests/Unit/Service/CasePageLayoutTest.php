@@ -175,4 +175,42 @@ class CasePageLayoutTest extends TestCase {
 		self::assertNull(actual: $result);
 		self::assertCount(expectedCount: 1, haystack: $calls);
 	}//end testAFailingLeafRendersAsToday()
+
+	/**
+	 * A leaf whose answer is no list renders the page as today.
+	 *
+	 * @return void
+	 */
+	public function testALeafAnswerThatIsNoListRendersAsToday(): void {
+		$leaf = new class {
+			/**
+			 * The leaf's list call, answering text.
+			 *
+			 * @return string
+			 */
+			public function list(string $register, string $schema, string $objectId, array $filters=[]): string {
+				return 'not a list';
+			}
+		};
+		$catalogue = new class($leaf) {
+			/**
+			 * Constructor.
+			 *
+			 * @param object $leaf The leaf.
+			 */
+			public function __construct(private object $leaf) {
+			}
+
+			/**
+			 * The leaf by id.
+			 *
+			 * @return object
+			 */
+			public function get(string $id): object {
+				return $this->leaf;
+			}
+		};
+
+		self::assertNull(actual: $this->layout(catalogue: $catalogue)->forCase(target: self::TARGET, case: [], visible: []));
+	}//end testALeafAnswerThatIsNoListRendersAsToday()
 }//end class

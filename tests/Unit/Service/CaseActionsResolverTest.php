@@ -233,4 +233,24 @@ class CaseActionsResolverTest extends TestCase {
 		self::assertNull($resolver->crossRefField(action: $this->bezwaar(), register: 'other', schema: 'zaak'));
 		self::assertNull($resolver->crossRefField(action: $update, register: 'dossiq', schema: 'zaak'));
 	}//end testOnlyACreateActionOnThisCollectionIsPlaced()
+
+	public function testACrossRefFieldNeedsADeclaredReferenceToThisCollection(): void {
+		$resolver = $this->resolver(now: '2026-10-20 10:00:00');
+
+		self::assertSame('againstCaseId', $resolver->crossRefField(action: $this->action(id: 'a', order: 1), register: 'dossiq', schema: 'zaak'));
+		self::assertNull($resolver->crossRefField(action: $this->action(id: 'a', order: 1, extras: ['crossRef' => 'unknown']), register: 'dossiq', schema: 'zaak'));
+		self::assertNull($resolver->crossRefField(action: $this->action(id: 'a', order: 1, extras: ['crossRef' => '']), register: 'dossiq', schema: 'zaak'));
+		self::assertNull($resolver->crossRefField(action: $this->action(id: 'a', order: 1), register: 'dossiq', schema: 'melding'));
+	}//end testACrossRefFieldNeedsADeclaredReferenceToThisCollection()
+
+	public function testAContributionThatIsNoListListsNothing(): void {
+		$listed = $this->resolver(now: '2026-10-20 10:00:00')->forCase(
+			contributions: ['broken', ['app' => 'dossiq', 'actions' => ['broken']]],
+			register: 'dossiq',
+			schema: 'zaak',
+			case: ['decisionSentAt' => '2026-10-02']
+		);
+
+		self::assertSame([], $listed);
+	}//end testAContributionThatIsNoListListsNothing()
 }//end class
