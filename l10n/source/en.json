@@ -1,5 +1,12 @@
 {
     "translations": {
+        "Portal page grid": "Portal page grid",
+        "Always `grid`: a Mijn page is laid out on the shared 12-column grid.": "Always `grid`: a Mijn page is laid out on the shared 12-column grid.",
+        "The contribution page's key within the app's contribution.": "The contribution page's key within the app's contribution.",
+        "The id of the app whose contribution holds the page.": "The id of the app whose contribution holds the page.",
+        "The placed widgets. A `mijn<Type>` widget names the contribution's block it shows in `props.block`.": "The placed widgets. A `mijn<Type>` widget names the contribution's block it shows in `props.block`.",
+        "Preview accounts": "Preview accounts",
+        "The portal accounts a page editor may preview a Mijn page as, besides the example residents of an installed example set (mijn-pages-on-grid REQ-MPG-009). `account` is the portal account's id, `role` the role the edit mode names beside the name (\"eigenaar\"). The preview reads under that account's scope, read only, and every preview is in the audit trail. Empty offers the example residents only.": "The portal accounts a page editor may preview a Mijn page as, besides the example residents of an installed example set (mijn-pages-on-grid REQ-MPG-009). `account` is the portal account's id, `role` the role the edit mode names beside the name (\"eigenaar\"). The preview reads under that account's scope, read only, and every preview is in the audit trail. Empty offers the example residents only.",
         "Hidden in the standard layout": "Hidden in the standard layout",
         "Blocks of this page": "Blocks of this page",
         "Hidden blocks": "Hidden blocks",

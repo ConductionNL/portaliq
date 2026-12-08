@@ -68,6 +68,10 @@
             "description": "Answers \"may I edit what I am looking at, and where\"."
         },
         {
+            "name": "cms-preview",
+            "description": "What a page editor may preview a Mijn page as."
+        },
+        {
             "name": "content",
             "description": "Public, read-only content endpoints."
         },
@@ -1506,6 +1510,48 @@
                     },
                     "400": {
                         "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
+        "/cms/preview-accounts": {
+            "get": {
+                "operationId": "cms-preview-preview-accounts",
+                "summary": "The accounts the serving portal offers its page editors to preview a Mijn page as",
+                "description": "The accounts the serving portal offers its page editors to preview a Mijn page as: the example residents and the portal's previewAccounts, each with its id, name, role and kind. Needs a page editor; anyone else gets 403.",
+                "tags": [
+                    "cms-preview"
+                ],
+                "parameters": [
+                    {
+                        "name": "portal",
+                        "in": "query",
+                        "required": false,
+                        "description": "Explicit portal slug, for a consumer not using the host.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
