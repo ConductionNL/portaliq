@@ -1,6 +1,13 @@
 OC.L10N.register(
     "portaliq",
     {
+        "Edit page": "Edit page",
+        "You are editing {page}": "You are editing {page}",
+        "Discard": "Discard",
+        "Discard the draft?": "Discard the draft?",
+        "Your changes and the saved draft are discarded. Visitors keep seeing the published page.": "Your changes and the saved draft are discarded. Visitors keep seeing the published page.",
+        "Draft": "Draft",
+        "_Draft · %n change_::_Draft · %n changes_": ["Draft · %n change","Draft · %n changes"],
         "Not on a public page": "Not on a public page",
         "Choose media": "Choose media",
         "A part with a text shows \"Hulp bij deze pagina\" under its heading; a part without shows nothing.": "A part with a text shows \"Hulp bij deze pagina\" under its heading; a part without shows nothing.",

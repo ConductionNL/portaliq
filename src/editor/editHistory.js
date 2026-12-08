@@ -36,18 +36,19 @@ export function createEditHistory({ limit = HISTORY_LIMIT } = {}) {
 		 *
 		 * @param {object} snapshot The state before the change.
 		 * @param {string|null} coalesceKey Same key as the previous record: same step.
-		 * @return {void}
+		 * @return {boolean} True when the change opened a new undo step.
 		 */
 		record(snapshot, coalesceKey = null) {
 			future = []
 			if (continuesStep(coalesceKey)) {
-				return
+				return false
 			}
 			lastKey = coalesceKey
 			past.push(snapshot)
 			if (past.length > limit) {
 				past = past.slice(past.length - limit)
 			}
+			return true
 		},
 
 		/**

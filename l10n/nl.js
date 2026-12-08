@@ -1,6 +1,12 @@
 OC.L10N.register(
     "portaliq",
     {
+        "Edit page": "Pagina bewerken",
+        "You are editing {page}": "Je bewerkt {page}",
+        "Discard": "Weggooien",
+        "Discard the draft?": "Concept weggooien?",
+        "Your changes and the saved draft are discarded. Visitors keep seeing the published page.": "Je wijzigingen en het opgeslagen concept worden weggegooid. Bezoekers blijven de gepubliceerde pagina zien.",
+        "_Draft · %n change_::_Draft · %n changes_": ["Concept · %n wijziging","Concept · %n wijzigingen"],
         "Not on a public page": "Niet op een openbare pagina",
         "The kind of organisation that runs the portal: a concept uri of the TOOI organisation type scheme in OpenRegister's concept register. Empty: the site says \"de organisatie\".": "Het soort organisatie dat de portal voert: een begrip-uri uit het TOOI-schema van organisatietypen in het begrippenregister van OpenRegister. Leeg: de website zegt \"de organisatie\".",
         "Organisation type label": "Naam van de soort organisatie",

@@ -28,87 +28,83 @@
 		class="pq-site-editor"
 		data-testid="site-edit-mode"
 		:aria-label="t('portaliq', 'Edit this page')">
-		<header class="pq-site-editor__bar">
-			<p class="pq-site-editor__status" role="status">
-				<strong>{{ t('portaliq', 'Editing') }}</strong>
-				<span v-if="state.hasDraft">{{
-					t('portaliq', 'unpublished draft')
-				}}</span>
-				<span v-if="state.kind === 'markdown'">{{
-					t('portaliq', 'markdown page')
-				}}</span>
-			</p>
-			<div class="pq-site-editor__actions">
-				<!--
-					A DISCLOSURE, NOT A DIALOG OPENER. The palette is a panel
-					beside the canvas now, so this button shows and hides it and
-					says which through `aria-expanded`.
-				-->
-				<NcButton
-					data-testid="site-edit-add"
-					:disabled="state.loading || state.kind !== 'grid'"
-					:aria-expanded="paletteOpen"
-					aria-haspopup="dialog"
-					@click="paletteOpen = !paletteOpen">
-					{{ t('portaliq', 'Add widget') }}
-				</NcButton>
-				<NcButton
-					data-testid="site-edit-undo"
-					:disabled="!state.canUndo || state.saving"
-					:title="t('portaliq', 'Undo (Ctrl+Z)')"
-					@click="editor.undo()">
-					{{ t('portaliq', 'Undo') }}
-				</NcButton>
-				<NcButton
-					data-testid="site-edit-redo"
-					:disabled="!state.canRedo || state.saving"
-					:title="t('portaliq', 'Redo (Ctrl+Shift+Z)')"
-					@click="editor.redo()">
-					{{ t('portaliq', 'Redo') }}
-				</NcButton>
-				<NcButton
-					data-testid="site-edit-save"
-					:disabled="state.loading || state.saving"
-					@click="editor.saveDraft()">
-					{{ t('portaliq', 'Save draft') }}
-				</NcButton>
-				<NcButton
-					variant="primary"
-					data-testid="site-edit-publish"
-					:disabled="state.loading || state.saving"
-					@click="confirmingPublish = true">
-					{{ t('portaliq', 'Publish') }}
-				</NcButton>
-				<NcButton
-					v-if="state.hasDraft"
-					data-testid="site-edit-discard"
-					:disabled="state.loading || state.saving"
-					@click="editor.discard()">
-					{{ t('portaliq', 'Discard draft') }}
-				</NcButton>
-				<NcButton
-					data-testid="site-edit-history"
-					:disabled="state.loading"
-					@click="historyOpen = true">
-					{{ t('portaliq', 'History') }}
-				</NcButton>
-				<NcButton
-					data-testid="site-edit-pages"
-					:pressed="panel === 'pages'"
-					@click="toggle('pages')">
-					{{ t('portaliq', 'Pages') }}
-				</NcButton>
-				<NcButton
-					data-testid="site-edit-menu"
-					:pressed="panel === 'menu'"
-					@click="toggle('menu')">
-					{{ t('portaliq', 'Menu') }}
-				</NcButton>
-				<NcButton data-testid="site-edit-leave" @click="leave">
-					{{ t('portaliq', 'Stop editing') }}
-				</NcButton>
-			</div>
+		<!-- The edit bar of REQ-PGW-006 (boards portaliq/PtSiteEditMode,
+		     kvk/PtHomeEdit): launchpad's bar without its dashboard controls.
+		     Pages, Menu and Cancel are in the buildiq square. -->
+		<header
+			class="pq-site-editor__bar"
+			role="toolbar"
+			:aria-label="t('portaliq', 'Edit page')"
+			data-testid="site-edit-bar">
+			<svg
+				class="pq-site-editor__pencil"
+				viewBox="0 0 24 24"
+				width="20"
+				height="20"
+				aria-hidden="true"
+				focusable="false">
+				<path fill="currentColor" d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z" />
+			</svg>
+			<strong class="pq-site-editor__title" data-testid="site-edit-title">{{
+				t('portaliq', 'You are editing {page}', { page: state.page?.title || '' })
+			}}</strong>
+			<span class="pq-site-editor__state" role="status" data-testid="site-edit-state">
+				<span class="pq-site-editor__dot" aria-hidden="true" />{{ draftState }}
+			</span>
+			<span class="pq-site-editor__spacer" />
+			<NcButton
+				data-testid="site-edit-undo"
+				:disabled="!state.canUndo || state.saving"
+				:title="t('portaliq', 'Undo (Ctrl+Z)')"
+				@click="editor.undo()">
+				{{ t('portaliq', 'Undo') }}
+			</NcButton>
+			<NcButton
+				data-testid="site-edit-redo"
+				:disabled="!state.canRedo || state.saving"
+				:title="t('portaliq', 'Redo (Ctrl+Shift+Z)')"
+				@click="editor.redo()">
+				{{ t('portaliq', 'Redo') }}
+			</NcButton>
+			<!-- Opens the widget picker; the disclosure says whether it is open. -->
+			<NcButton
+				data-testid="site-edit-add"
+				:disabled="state.loading || state.kind !== 'grid'"
+				:aria-expanded="paletteOpen"
+				aria-haspopup="dialog"
+				@click="paletteOpen = !paletteOpen">
+				{{ t('portaliq', 'Add widget') }}
+			</NcButton>
+			<NcButton
+				data-testid="site-edit-save"
+				:disabled="state.loading || state.saving"
+				@click="editor.saveDraft()">
+				{{ t('portaliq', 'Save draft') }}
+			</NcButton>
+			<NcButton
+				data-testid="site-edit-discard"
+				:disabled="state.loading || state.saving || (!state.hasDraft && !state.dirty)"
+				@click="confirmingDiscard = true">
+				{{ t('portaliq', 'Discard') }}
+			</NcButton>
+			<NcButton
+				variant="primary"
+				data-testid="site-edit-publish"
+				:disabled="state.loading || state.saving"
+				@click="confirmingPublish = true">
+				{{ t('portaliq', 'Publish') }}
+			</NcButton>
 		</header>
+		<!-- The page's versions, below the bar: the board's six actions stay six. -->
+		<p class="pq-site-editor__line">
+			<NcButton
+				variant="tertiary"
+				data-testid="site-edit-history"
+				:disabled="state.loading"
+				@click="historyOpen = true">
+				{{ t('portaliq', 'History') }}
+			</NcButton>
+		</p>
 
 		<NcNoteCard v-if="state.error" type="error" data-testid="site-edit-error">
 			<p>{{ state.error }}</p>
@@ -175,13 +171,22 @@
 			public
 			:address="publicAddress"
 			@close="publish" />
+		<CnConfirmDialog
+			v-if="confirmingDiscard"
+			:dialogTitle="t('portaliq', 'Discard the draft?')"
+			:message="t('portaliq', 'Your changes and the saved draft are discarded. Visitors keep seeing the published page.')"
+			:confirmLabel="t('portaliq', 'Discard')"
+			variant="error"
+			data-testid="site-edit-discard-confirm"
+			@confirm="discard"
+			@close="confirmingDiscard = false" />
 	</section>
 </template>
 
 <script>
-import { CnPageHistoryDialog, CnPublishPageDialog } from '@conduction/nextcloud-vue'
+import { CnConfirmDialog, CnPageHistoryDialog, CnPublishPageDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
-import { register, translate } from '@nextcloud/l10n'
+import { register, translate, translatePlural } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import { reactive } from 'vue'
 import PageGridEditor from './PageGridEditor.vue'
@@ -232,6 +237,7 @@ export default {
 		NcLoadingIcon,
 		NcNoteCard,
 		PageGridEditor,
+		CnConfirmDialog,
 		CnPageHistoryDialog,
 		CnPublishPageDialog,
 		SiteMenuPanel,
@@ -291,6 +297,7 @@ export default {
 			paletteOpen: false,
 			historyOpen: false,
 			confirmingPublish: false,
+			confirmingDiscard: false,
 			leaving: false,
 			panel: ['pages', 'menu'].includes(this.initialPanel) ? this.initialPanel : '',
 
@@ -316,6 +323,21 @@ export default {
 			return typeof window === 'undefined'
 				? ''
 				: String(window.location.href).split('#')[0]
+		},
+
+		/**
+		 * The bar's state: "Concept · n wijzigingen", or "Concept" with none
+		 * (REQ-PGW-006).
+		 *
+		 * @return {string} The state.
+		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-the-portal-edit-bar-must-be-launchpads-edit-bar-without-its-dashboard-controls-req-pgw-006
+		 */
+		draftState() {
+			const count = this.state.changes || 0
+			if (count === 0) {
+				return translate('portaliq', 'Draft')
+			}
+			return translatePlural('portaliq', 'Draft · %n change', 'Draft · %n changes', count)
 		},
 
 		/**
@@ -399,6 +421,17 @@ export default {
 		 * @return {void}
 		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
 		 */
+		/**
+		 * Discard the draft once confirmed; the published page stays (REQ-PGW-006).
+		 *
+		 * @return {Promise<void>} Resolves when discarded or refused.
+		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-the-portal-edit-bar-must-be-launchpads-edit-bar-without-its-dashboard-controls-req-pgw-006
+		 */
+		async discard() {
+			this.confirmingDiscard = false
+			await this.editor.discard()
+		},
+
 		command(key) {
 			if (key === 'save') {
 				if (!this.state.loading && !this.state.saving) {
@@ -492,49 +525,64 @@ export default {
 	max-width: 1280px;
 }
 
-/* The bar as the editor boards draw it: one tinted row in the portal's deep
-   primary, the label first, outlined 40px buttons, "Stop editing" at the end. */
+/* The bar as boards portaliq/PtSiteEditMode and kvk/PtHomeEdit draw it: one
+   band in the portal's deep primary, the pencil and "Je bewerkt …" first, the
+   draft state as a chip, then white outlined 40px buttons with Publiceren
+   filled white. Square corners, as in every demo style. */
 .pq-site-editor__bar {
-	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 8px;
-	margin-bottom: 16px;
-	padding: 12px 16px;
-	border: 2px solid var(--nldesign-color-primary-hover, #234a78);
-	border-radius: 6px;
-	background: var(--nldesign-color-primary-light, #eaf0f7);
 	position: sticky;
 	top: 0;
 	z-index: 10;
-}
-
-.pq-site-editor__status {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
-	gap: 8px;
-	margin: 0;
-	color: var(--nldesign-color-primary-hover, #234a78);
+	gap: 12px;
+	padding: 12px 28px;
+	background: var(--nldesign-color-primary-hover, #234a78);
+	color: var(--color-primary-element-text, #ffffff);
 }
 
-.pq-site-editor__status strong {
-	margin-inline-end: 8px;
-	font-size: 17px;
+.pq-site-editor__pencil {
+	flex: none;
 }
 
-/* The buttons are items of the bar itself, so the last one can sit at its end. */
-.pq-site-editor__actions {
-	display: contents;
+.pq-site-editor__title {
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.pq-site-editor__state {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 10px;
+	background: rgba(255, 255, 255, 0.16);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.pq-site-editor__dot {
+	width: 8px;
+	height: 8px;
+	background: var(--nldesign-color-warning, #f0b400);
+}
+
+.pq-site-editor__spacer {
+	flex: 1;
 }
 
 .pq-site-editor__bar .button-vue {
 	height: 40px;
 	min-height: 40px;
 	padding: 0 14px;
-	border: 1px solid var(--nldesign-color-primary, #3669a5);
-	border-radius: 4px;
-	background: var(--color-main-background);
-	color: var(--nldesign-color-primary-hover, #234a78);
+	border: 1px solid currentColor;
+	border-radius: 0;
+	background: transparent;
+	color: var(--color-primary-element-text, #ffffff);
+}
+
+.pq-site-editor__bar .button-vue:disabled {
+	opacity: 0.55;
 }
 
 .pq-site-editor__bar .button-vue :deep(.button-vue__wrapper),
@@ -547,21 +595,14 @@ export default {
 .pq-site-editor__bar .button-vue--primary {
 	padding: 0 16px;
 	border-color: transparent;
-	background: var(--nldesign-color-primary, #3669a5);
-	color: var(--color-primary-element-text);
+	background: var(--color-primary-element-text, #ffffff);
+	color: var(--nldesign-color-primary-hover, #234a78);
 }
 
-.pq-site-editor__bar .button-vue[aria-pressed='true'] {
-	border-color: var(--nldesign-color-primary-hover, #234a78);
-	background: var(--nldesign-color-primary-hover, #234a78);
-	color: var(--color-primary-element-text);
-}
-
-.pq-site-editor__bar .button-vue[data-testid='site-edit-leave'] {
-	margin-inline-start: auto;
-	border-color: transparent;
-	background: transparent;
-	text-decoration: underline;
+.pq-site-editor__line {
+	display: flex;
+	justify-content: flex-end;
+	margin: 8px 0 16px;
 }
 
 .pq-site-editor__loading {

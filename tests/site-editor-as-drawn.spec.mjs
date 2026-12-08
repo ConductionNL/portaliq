@@ -3,9 +3,9 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // site-editor-as-drawn.spec.mjs: the editing bar and the menu panel on the
-// portal draw as the Editor and EditorMenu boards do. The bar is one tinted
-// row with a 2px deep-primary edge and outlined 40px buttons; a menu item is a
-// 57px row (40px name field, 8px above and below, a hairline under it).
+// portal draw as their boards do. The bar is one band in the deep primary with
+// white-outlined 40px buttons (PtSiteEditMode); a menu item is a 57px row
+// (40px name field, 8px above and below, a hairline under it; EditorMenu).
 //
 // Usage:
 //   node --test tests/site-editor-as-drawn.spec.mjs
@@ -25,22 +25,21 @@ function rule (css, selector) {
 const bar = style(read('src/editor/SiteEditMode.vue'))
 const panel = style(read('src/editor/SiteMenuPanel.vue'))
 
-test('the editing bar is one tinted row with the deep-primary edge', () => {
+test('the editing bar is one band in the deep primary (boards portaliq/PtSiteEditMode, kvk/PtHomeEdit)', () => {
 	const css = rule(bar, '.pq-site-editor__bar')
-	assert.match(css, /border: 2px solid var\(--nldesign-color-primary-hover/)
-	assert.match(css, /background: var\(--nldesign-color-primary-light/)
-	assert.match(css, /padding: 12px 16px;/)
-	assert.doesNotMatch(css, /justify-content: space-between/)
-	assert.match(rule(bar, '.pq-site-editor__actions'), /display: contents;/)
+	assert.match(css, /background: var\(--nldesign-color-primary-hover/)
+	assert.match(css, /padding: 12px 28px;/)
+	assert.match(css, /gap: 12px;/)
+	assert.doesNotMatch(css, /border-radius/)
+	assert.match(rule(bar, '.pq-site-editor__spacer'), /flex: 1;/)
 })
 
-test('the bar buttons are outlined, 40px high, square-cornered', () => {
+test('the bar buttons are white-outlined, 40px high, square; Publiceren is filled white', () => {
 	const css = rule(bar, '.pq-site-editor__bar .button-vue')
 	assert.match(css, /height: 40px;/)
-	assert.match(css, /border: 1px solid var\(--nldesign-color-primary,/)
-	assert.match(css, /border-radius: 4px;/)
-	assert.match(rule(bar, ".pq-site-editor__bar .button-vue[aria-pressed='true']"), /background: var\(--nldesign-color-primary-hover/)
-	assert.match(rule(bar, ".pq-site-editor__bar .button-vue[data-testid='site-edit-leave']"), /margin-inline-start: auto;/)
+	assert.match(css, /border: 1px solid currentColor;/)
+	assert.match(css, /border-radius: 0;/)
+	assert.match(rule(bar, '.pq-site-editor__bar .button-vue--primary'), /color: var\(--nldesign-color-primary-hover/)
 })
 
 test('the editor column has the site page insets', () => {

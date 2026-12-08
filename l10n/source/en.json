@@ -1,5 +1,11 @@
 {
     "translations": {
+        "Edit page": "Edit page",
+        "You are editing {page}": "You are editing {page}",
+        "Discard": "Discard",
+        "Discard the draft?": "Discard the draft?",
+        "Your changes and the saved draft are discarded. Visitors keep seeing the published page.": "Your changes and the saved draft are discarded. Visitors keep seeing the published page.",
+        "_Draft · %n change_::_Draft · %n changes_": ["Draft · %n change", "Draft · %n changes"],
         "Not on a public page": "Not on a public page",
         "Organisation type": "Organisation type",
         "The kind of organisation that runs the portal: a concept uri of the TOOI organisation type scheme in OpenRegister's concept register. Empty: the site says \"de organisatie\".": "The kind of organisation that runs the portal: a concept uri of the TOOI organisation type scheme in OpenRegister's concept register. Empty: the site says \"de organisatie\".",
