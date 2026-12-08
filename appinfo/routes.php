@@ -301,7 +301,7 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // What would render broken if a portal's content went out as it is (portal-cms-admin-ui).
         ['name' => 'cmsEditor#publishCheck', 'url' => '/api/cms/publish-check', 'verb' => 'GET'],
         // The accounts a page editor may preview a Mijn page as (mijn-pages-on-grid REQ-MPG-009).
-        ['name' => 'cmsEditor#previewAccounts', 'url' => '/api/cms/preview-accounts', 'verb' => 'GET'],
+        ['name' => 'cmsPreview#previewAccounts', 'url' => '/api/cms/preview-accounts', 'verb' => 'GET'],
         // The TXT record a portal's domains publish, and the check that reads it (portal-cms-admin-ui).
         // The "New portal" dialog on the Portals page, instance admins only
         // (operate-portals-per-organisation T07).

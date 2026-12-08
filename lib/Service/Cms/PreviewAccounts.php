@@ -137,13 +137,11 @@ class PreviewAccounts {
 	private function listed(array $portal): array {
 		$listed = [];
 		foreach ((array)($portal['previewAccounts'] ?? []) as $entry) {
-			$account = (is_array($entry) === true) ? ($entry['account'] ?? null) : null;
-			if (is_string($account) === false || trim($account) === '') {
+			if (is_array($entry) === false || is_string($entry['account'] ?? null) === false || trim($entry['account']) === '') {
 				continue;
 			}
 
-			$role     = $entry['role'] ?? '';
-			$listed[] = ['account' => trim($account), 'role' => (is_string($role) === true) ? trim($role) : ''];
+			$listed[] = ['account' => trim($entry['account']), 'role' => trim((string)($entry['role'] ?? ''))];
 			if (count($listed) === self::MAX_LISTED) {
 				break;
 			}
