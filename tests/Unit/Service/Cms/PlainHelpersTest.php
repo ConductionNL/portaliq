@@ -127,6 +127,28 @@ class PlainHelpersTest extends TestCase {
 	}//end testADateReadsAsWords()
 
 	/**
+	 * A value shaped like a date whose month does not exist is ''.
+	 *
+	 * @return void
+	 */
+	public function testAnImpossibleMonthIsNotADate(): void {
+		$this->assertSame('', (new PlainDates())->readable('2026-13-45', 'nl'));
+	}//end testAnImpossibleMonthIsNotADate()
+
+	/**
+	 * Without intl the date reads in the same long words as intl writes it.
+	 *
+	 * @return void
+	 */
+	public function testTheWordsFallbackMatchesTheLongFormat(): void {
+		$inWords = new \ReflectionMethod(PlainDates::class, 'inWords');
+		$day     = new \DateTimeImmutable('2026-12-09T12:00:00', new \DateTimeZone('UTC'));
+
+		$this->assertSame('December 9, 2026', $inWords->invoke(new PlainDates(), $day, 'en'));
+		$this->assertSame('9 december 2026', $inWords->invoke(new PlainDates(), $day, 'nl'));
+	}//end testTheWordsFallbackMatchesTheLongFormat()
+
+	/**
 	 * A widget reads by its label, else by its key written as words.
 	 *
 	 * @return void
