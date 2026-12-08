@@ -24,6 +24,7 @@ use OCA\Portaliq\Contribution\ContributionPageOutline;
 use OCA\Portaliq\Controller\CmsEditorController;
 use OCA\Portaliq\Service\Cms\CmsPublishValidator;
 use OCA\Portaliq\Service\Cms\PortalPageGrids;
+use OCA\Portaliq\Service\Cms\PreviewAccounts;
 use OCA\Portaliq\Service\CmsReader;
 use OCA\Portaliq\Service\PageEditorService;
 use OCA\Portaliq\Service\PortalResolver;
@@ -51,7 +52,7 @@ class CmsEditorControllerTest extends TestCase {
 	 *
 	 * @return CmsEditorController The controller.
 	 */
-	private function controller(bool $mayEdit, ?array $portal = ['slug' => 'open-tilburg'], ?string $pageId = 'page-1', ?array $administers = null, ?PortalPageGrids $grids = null, ?ContributionPageOutline $outlines = null): CmsEditorController {
+	private function controller(bool $mayEdit, ?array $portal = ['slug' => 'open-tilburg'], ?string $pageId = 'page-1', ?array $administers = null, ?PortalPageGrids $grids = null, ?ContributionPageOutline $outlines = null, ?PreviewAccounts $preview = null): CmsEditorController {
 		$editor = $this->createMock(PageEditorService::class);
 		$editor->method('mayEdit')->willReturn($mayEdit);
 
@@ -82,7 +83,8 @@ class CmsEditorControllerTest extends TestCase {
 			new CmsPublishValidator(),
 			$scope,
 			$grids,
-			$outlines
+			$outlines,
+			$preview
 		);
 	}//end controller()
 
@@ -187,6 +189,34 @@ class CmsEditorControllerTest extends TestCase {
 		$this->assertSame(['canEdit' => false], $admin);
 		$this->assertSame(['canEdit' => false], $account);
 	}//end testOnlyAPageEditorIsOfferedAMijnPage()
+
+
+	/**
+	 * A page editor gets the accounts the portal offers for preview, with
+	 * name, role and kind and nothing the server uses to read as them;
+	 * anybody else gets a 403 and nothing is read (REQ-MPG-009).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
+	 */
+	public function testOnlyAPageEditorGetsThePreviewAccounts(): void {
+		$preview = $this->createMock(PreviewAccounts::class);
+		$preview->expects($this->once())->method('offered')->with(['slug' => 'open-tilburg'])->willReturn([
+			['id' => 'account:acc-fenna', 'name' => 'Fenna Roelofs', 'role' => 'eigenaar', 'kind' => 'listed', 'account' => 'acc-fenna'],
+		]);
+
+		$response = $this->controller(mayEdit: true, preview: $preview)->previewAccounts();
+		$this->assertSame(['accounts' => [['id' => 'account:acc-fenna', 'name' => 'Fenna Roelofs', 'role' => 'eigenaar', 'kind' => 'listed']]], $response->getData());
+		$this->assertSame('private, no-store', $response->getHeaders()['Cache-Control']);
+
+		$refused = $this->createMock(PreviewAccounts::class);
+		$refused->expects($this->never())->method('offered');
+		$admin   = $this->controller(mayEdit: false, administers: ['open-tilburg'], preview: $refused)->previewAccounts();
+		$account = $this->controller(mayEdit: false, preview: $refused)->previewAccounts();
+		$this->assertSame(403, $admin->getStatus());
+		$this->assertSame(403, $account->getStatus());
+	}//end testOnlyAPageEditorGetsThePreviewAccounts()
 
 
 	/**

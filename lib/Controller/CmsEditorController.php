@@ -34,6 +34,7 @@ use OCA\Portaliq\Kernel\Contracts\PageEditorServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
 use OCA\Portaliq\Service\Cms\CmsPublishValidator;
 use OCA\Portaliq\Service\Cms\PortalPageGrids;
+use OCA\Portaliq\Service\Cms\PreviewAccounts;
 use OCA\Portaliq\Service\Tenancy\PortalAdminScope;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -76,6 +77,7 @@ class CmsEditorController extends Controller {
 	 * @param CmsPublishValidatorInterface $publishValidator Finds what would render broken before publishing.
 	 * @param PortalAdminScope|null        $scope            The portal's own administrators, who edit that portal only.
 	 * @param PortalPageGrids|null         $pageGrids        A Mijn page's grid, handed to the editor after the guard.
+	 * @param PreviewAccounts|null         $previewAccounts The accounts a page editor may preview a Mijn page as.
 	 * @param ContributionPageOutline|null $outlines         A Mijn page's blocks and collection names, for the editor's first grid; never a row.
 	 *
 	 * @return void
@@ -91,6 +93,7 @@ class CmsEditorController extends Controller {
 		private readonly ?PortalAdminScope $scope = null,
 		private readonly ?PortalPageGrids $pageGrids = null,
 		private readonly ?ContributionPageOutline $outlines = null,
+		private readonly ?PreviewAccounts $previewAccounts = null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -152,6 +155,40 @@ class CmsEditorController extends Controller {
 
 		return $this->uncacheable(payload: $this->context(pageId: $pageId));
 	}//end editingContext()
+
+
+	/**
+	 * The accounts the serving portal offers its page editors to preview a
+	 * Mijn page as: the example residents and the portal's `previewAccounts`,
+	 * each with its name and role (mijn-pages-on-grid REQ-MPG-009). Page
+	 * editors only: a portal administrator who is no page editor, and every
+	 * portal account, get a 403.
+	 *
+	 * @param string|null $portal Explicit portal slug, for a consumer not using the host.
+	 *
+	 * @return JSONResponse `{accounts: [{id, name, role, kind}]}`.
+	 *
+	 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
+	 */
+	#[NoAdminRequired]
+	#[NoCSRFRequired]
+	public function previewAccounts(?string $portal = null): JSONResponse {
+		if ($this->pageEditor->mayEdit() === false) {
+			return $this->uncacheable(payload: ['error' => 'forbidden'], status: Http::STATUS_FORBIDDEN);
+		}
+
+		$resolved = $this->resolver->resolve(request: $this->request, portalSlug: $portal);
+		if ($resolved === null || $this->previewAccounts === null) {
+			return $this->uncacheable(payload: ['accounts' => []]);
+		}
+
+		$accounts = array_map(
+			static fn (array $account): array => ['id' => $account['id'], 'name' => $account['name'], 'role' => $account['role'], 'kind' => $account['kind']],
+			$this->previewAccounts->offered(portal: $resolved)
+		);
+
+		return $this->uncacheable(payload: ['accounts' => $accounts]);
+	}//end previewAccounts()
 
 
 	/**
