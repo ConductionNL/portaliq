@@ -152,13 +152,10 @@ final class ListenerRegistrar {
 			$context->registerEventListener($event, BindingDestinationGuardListener::class);
 		}
 
-		// A page takes no route its portal already has in that language (portal-cms-admin-ui).
+		// A page takes no route its portal already has in that language, and
+		// names a portal that exists (portal-cms-admin-ui).
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
 			$context->registerEventListener($event, PageRouteGuardListener::class);
-		}
-
-		// A page names a portal that exists (portal-cms-admin-ui).
-		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
 			$context->registerEventListener($event, PagePortalGuardListener::class);
 		}
 

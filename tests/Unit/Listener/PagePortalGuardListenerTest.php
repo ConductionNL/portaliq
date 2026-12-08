@@ -39,7 +39,8 @@ class PagePortalGuardListenerTest extends TestCase {
 		$source = (string)file_get_contents(filename: __DIR__ . '/../../../lib/Listener/ListenerRegistrar.php');
 
 		$this->assertMatchesRegularExpression(
-			pattern: '/ObjectCreatingEvent::class, ObjectUpdatingEvent::class\] as \$event\) \{\s+\$context->registerEventListener\(\$event, PagePortalGuardListener::class\)/',
+			pattern: '/as \$event\) \{\s+\$context->registerEventListener\(\$event, PageRouteGuardListener::class\);'
+				. '\s+\$context->registerEventListener\(\$event, PagePortalGuardListener::class\)/',
 			string: $source
 		);
 	}
