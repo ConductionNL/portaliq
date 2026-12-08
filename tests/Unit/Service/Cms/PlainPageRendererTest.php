@@ -204,6 +204,26 @@ class PlainPageRendererTest extends TestCase {
 	}//end testTheMenuBlockShowsTheMainMenu()
 
 	/**
+	 * Without a main menu the menu block needs JavaScript, and a markdown
+	 * body with no text renders no blocks at all.
+	 *
+	 * @return void
+	 */
+	public function testNoMenuAndAnEmptyMarkdownBodyRenderNoText(): void {
+		$menuPage = $this->gridPage(widgets: [['widgetKey' => 'siteNavigation', 'props' => []]]);
+		$emptyPage = ['title' => 'Leeg', 'summary' => '', 'body' => ['type' => 'markdown', 'markdown' => '']];
+
+		$renderer = $this->renderer(pages: ['/' => $menuPage, '/leeg' => $emptyPage], menus: []);
+		$menuView = $renderer->render(self::PORTAL, '/', 'nl', ['query' => '', 'page' => 1], $this->address());
+		$emptyView = $renderer->render(self::PORTAL, '/leeg', 'nl', ['query' => '', 'page' => 1], $this->address());
+
+		$this->assertSame('needsJs', $menuView['blocks'][0]['kind']);
+		$this->assertSame([], $menuView['menu']);
+		$this->assertSame(200, $emptyView['status']);
+		$this->assertSame([], $emptyView['blocks']);
+	}//end testNoMenuAndAnEmptyMarkdownBodyRenderNoText()
+
+	/**
 	 * A route with no page falls back one level to its parent, whose detail
 	 * widget reads the trailing segment; a missing publication makes the
 	 * page 404. A route two levels short of a page is not found.
@@ -283,10 +303,11 @@ class PlainPageRendererTest extends TestCase {
 	 *
 	 * @param array<string, array> $pages      Route to page.
 	 * @param bool                 $keepReader Whether the test set its own publication reader.
+	 * @param array<int, mixed>|null $menus     The menus the reader answers, or null for the default main menu.
 	 *
 	 * @return PlainPageRenderer
 	 */
-	private function renderer(array $pages, bool $keepReader = false): PlainPageRenderer {
+	private function renderer(array $pages, bool $keepReader = false, ?array $menus = null): PlainPageRenderer {
 		$reader = $this->getMockBuilder(CmsReader::class)->disableOriginalConstructor()->onlyMethods(['page', 'menus'])->getMock();
 		$reader->method('page')->willReturnCallback(
 			function (string $portal, string $route, string $locale, string $audience) use ($pages): ?array {
@@ -297,8 +318,11 @@ class PlainPageRendererTest extends TestCase {
 			}
 		);
 		$reader->method('menus')->willReturnCallback(
-			function (string $portal, string $locale, string $audience): array {
+			function (string $portal, string $locale, string $audience) use ($menus): array {
 				$this->assertSame('anonymous', $audience);
+				if ($menus !== null) {
+					return $menus;
+				}
 
 				return [
 					['title' => 'Hoofdmenu', 'position' => 0, 'items' => [
