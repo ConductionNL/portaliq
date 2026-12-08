@@ -73,3 +73,24 @@ export function foldEditPage(widgets, page) {
 	})
 	return result
 }
+
+/**
+ * Apply one page the editor emitted to the controller: the removed widgets
+ * leave, the moved ones take their geometry, a duplicate is added with its
+ * own size and props. Each is the controller's own action, so its undo and
+ * redo stay the controller's (REQ-PIE-004).
+ *
+ * @param {object} editor The controller from `createPageEditor()`.
+ * @param {{widgets: Array<object>}} page The page the editor emitted.
+ * @return {{layout: Array<object>, removed: Array<string>, added: Array<object>}} What was applied.
+ * @spec openspec/changes/page-grid-on-the-shared-page-editor/specs/portal-page-designer/spec.md#requirement-the-layout-canvas-must-be-the-shared-page-editor-req-pie-013
+ */
+export function applyEditPage(editor, page) {
+	const folded = foldEditPage(editor.state.widgets, page)
+	folded.removed.forEach((id) => editor.removeWidget(id))
+	if (folded.layout.length) {
+		editor.applyLayout(folded.layout)
+	}
+	folded.added.forEach((entry) => editor.duplicateWidget(entry))
+	return folded
+}

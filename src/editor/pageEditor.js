@@ -19,6 +19,7 @@
 import { restoredDraft } from '../lib/pageHistory.js'
 import { createEditHistory, HISTORY_LIMIT } from './editHistory.js'
 import {
+	addCopiedWidget,
 	addWidget,
 	addWidgetAt,
 	applyLayout,
@@ -349,6 +350,24 @@ export function createPageEditor({
 					cell,
 					props,
 				)
+				state.widgets = result.widgets
+				state.selectedId = result.id
+			})
+		},
+
+		/**
+		 * Add a copy the page editor made (its Duplicate) as one undo step, and
+		 * select it.
+		 *
+		 * @param {object} entry The copy, in the stored manifest-v2 shape.
+		 * @return {void}
+		 */
+		duplicateWidget(entry) {
+			if (!entry || !entry.widgetKey) {
+				return
+			}
+			change(() => {
+				const result = addCopiedWidget(state.widgets, entry)
 				state.widgets = result.widgets
 				state.selectedId = result.id
 			})
