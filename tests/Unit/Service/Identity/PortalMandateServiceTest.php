@@ -288,4 +288,37 @@ class PortalMandateServiceTest extends TestCase {
 		$this->assertCount(1, $service->mandatesFor('linda', 'gemeente-x'));
 		$this->assertSame([], $service->mandatesFor('mark', 'gemeente-x', null, ['subject:linda']), 'only a kvk holder is read beyond the account itself');
 	}//end testAMandateWithoutHolderIsHeldByItsSubject()
-}//end class
+	public function testAnEmptySubjectHoldsNoMandateWithoutReading(): void {
+		$this->seedMandate(subjectRef: '');
+		$service = new PortalMandateService($this->fakeReader());
+
+		$this->assertSame([], $service->mandatesFor(subjectRef: ''));
+	}//end testAnEmptySubjectHoldsNoMandateWithoutReading()
+
+	public function testAMandateOfAnotherOrganisationIsNotLiveForThisOne(): void {
+		$this->seedMandate(subjectRef: 'employee-1', extra: ['organisation' => 'gemeente-y']);
+		// A reader that hands back rows of every tenant: the service's own
+		// organisation check is what keeps the other tenant's mandate out.
+		$this->readerIgnoresOrganisation = true;
+		$service = new PortalMandateService($this->fakeReader());
+
+		$this->assertSame([], $service->mandatesFor(subjectRef: 'employee-1', organisation: 'gemeente-x'));
+		$this->assertCount(1, $service->mandatesFor(subjectRef: 'employee-1'));
+	}//end testAMandateOfAnotherOrganisationIsNotLiveForThisOne()
+
+	public function testNoMandatesMeansNoActiveMandate(): void {
+		$service = new PortalMandateService($this->fakeReader());
+
+		$this->assertNull($service->activeMandate(mandates: []));
+		$this->assertNull($service->activeMandate(mandates: [], mandateId: 'm1'));
+	}//end testNoMandatesMeansNoActiveMandate()
+
+	public function testTheIdFallsBackToTheSelfBlock(): void {
+		$service = new PortalMandateService($this->fakeReader());
+
+		$this->assertSame('self-uuid', $service->mandateId(mandate: ['@self' => ['uuid' => 'self-uuid', 'id' => 'self-id']]));
+		$this->assertSame('42', $service->mandateId(mandate: ['@self' => ['uuid' => '', 'id' => 42]]));
+		$this->assertSame('top', $service->mandateId(mandate: ['uuid' => 'top', '@self' => ['uuid' => 'self-uuid']]));
+		$this->assertSame('', $service->mandateId(mandate: ['@self' => []]));
+	}//end testTheIdFallsBackToTheSelfBlock()
+}

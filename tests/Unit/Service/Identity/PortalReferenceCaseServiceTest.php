@@ -6,6 +6,7 @@ namespace OCA\Portaliq\Tests\Unit\Service\Identity;
 
 use OCA\Portaliq\Contribution\PortalContributionRegistry;
 use OCA\Portaliq\Service\Identity\PortalReferenceCaseService;
+use OCA\Portaliq\Service\PortalObjectReader;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -96,6 +97,51 @@ class PortalReferenceCaseServiceTest extends TestCase {
 
 	}//end testAReferenceSessionReadsItsOneCaseAndNoOther()
 
+	public function testNoPortalOpensNothing(): void {
+		$this->assertNull($this->service()->linkableCase(portal: '', register: 'dossiq', schema: 'caseType', caseType: 'melding', caseReference: 'Z-2026-0042', email: 'anna@example.nl', organisation: 'gemeente-x'));
+
+	}//end testNoPortalOpensNothing()
+
+	public function testACaseCollectionNoAppDeclaresOpensNothing(): void {
+		$service = $this->service(collection: ['register' => 'elders', 'schema' => 'case', 'referenceField' => 'identifier', 'referenceAddressField' => 'applicantEmail']);
+
+		$this->assertNull($service->linkableCase(portal: 'gemeente-x', register: 'dossiq', schema: 'caseType', caseType: 'melding', caseReference: 'Z-2026-0042', email: 'anna@example.nl', organisation: 'gemeente-x'));
+		$this->assertNull($service->read(reference: ['caseReference' => 'Z-2026-0042', 'organisation' => 'gemeente-x', 'register' => 'dossiq', 'schema' => 'case']));
+		$this->assertNull($service->read(reference: ['caseReference' => 'Z-2026-0042', 'organisation' => 'gemeente-x', 'register' => '', 'schema' => 'case']));
+
+	}//end testACaseCollectionNoAppDeclaresOpensNothing()
+
+	public function testACaseWithoutARecordedAddressOpensNothing(): void {
+		$this->seedRow('case', ['identifier' => 'Z-2026-0050', 'applicantEmail' => '  ', 'organisation' => 'gemeente-x']);
+
+		$this->assertNull($this->service()->linkableCase(portal: 'gemeente-x', register: 'dossiq', schema: 'caseType', caseType: 'melding', caseReference: 'Z-2026-0050', email: 'anna@example.nl', organisation: 'gemeente-x'));
+
+	}//end testACaseWithoutARecordedAddressOpensNothing()
+
+	public function testABindingRowThatIsNoRowOrAnotherPortalsIsPassedOver(): void {
+		$binding = ['portal' => 'gemeente-x', 'status' => 'published', 'typeRegister' => 'dossiq', 'typeSchema' => 'caseType', 'typeId' => 'melding', 'caseRegister' => 'dossiq', 'caseSchema' => 'case'];
+		$reader = $this->getMockBuilder(PortalObjectReader::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['readCollection'])
+			->getMock();
+		$reader->method('readCollection')->willReturnCallback(
+			function (string $register, string $schema) use ($binding): array {
+				if ($schema === 'portalFormBinding') {
+					return ['junk', array_merge($binding, ['portal' => 'gemeente-y']), $binding];
+				}
+
+				return [['identifier' => 'Z-2026-0042', 'applicantEmail' => 'anna@example.nl']];
+			}
+		);
+		$service = new PortalReferenceCaseService($this->registry(), $reader);
+
+		$this->assertSame(
+			['register' => 'dossiq', 'schema' => 'case'],
+			$service->linkableCase(portal: 'gemeente-x', register: 'dossiq', schema: 'caseType', caseType: 'melding', caseReference: 'Z-2026-0042', email: 'anna@example.nl', organisation: 'gemeente-x')
+		);
+
+	}//end testABindingRowThatIsNoRowOrAnotherPortalsIsPassedOver()
+
 	/**
 	 * The service over the fake store and a registry double.
 	 *
@@ -106,7 +152,19 @@ class PortalReferenceCaseServiceTest extends TestCase {
 	private function service(
 		?array $collection = ['register' => 'dossiq', 'schema' => 'case', 'referenceField' => 'identifier', 'referenceAddressField' => 'applicantEmail'],
 	): PortalReferenceCaseService {
+		return new PortalReferenceCaseService($this->registry(collection: $collection), $this->fakeReader());
+	}//end service()
 
+	/**
+	 * A registry double declaring one case collection.
+	 *
+	 * @param array<string, mixed>|null $collection The declared case collection.
+	 *
+	 * @return PortalContributionRegistry
+	 */
+	private function registry(
+		?array $collection = ['register' => 'dossiq', 'schema' => 'case', 'referenceField' => 'identifier', 'referenceAddressField' => 'applicantEmail'],
+	): PortalContributionRegistry {
 		$registry = $this->getMockBuilder(PortalContributionRegistry::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['aggregateFor'])
@@ -117,7 +175,7 @@ class PortalReferenceCaseServiceTest extends TestCase {
 			],
 		]);
 
-		return new PortalReferenceCaseService($registry, $this->fakeReader());
-	}//end service()
+		return $registry;
+	}//end registry()
 
 }//end class
