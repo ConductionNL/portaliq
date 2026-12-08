@@ -14,7 +14,6 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Portaliq\Kernel\Contracts\CmsReaderInterface;
 use OCA\Portaliq\Listener\PageRouteGuardListener;
-use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -100,61 +99,6 @@ class PageRouteGuardListenerTest extends TestCase {
 	}
 
 	/**
-	 * A new page on a portal no portal object carries is refused, naming the slug.
-	 *
-	 * @return void
-	 */
-	public function testANewPageOnAnUnknownPortalIsRefused(): void {
-		if (class_exists(ObjectCreatingEvent::class) === false) {
-			$this->markTestSkipped('OpenRegister is not installed in this environment.');
-		}
-
-		$event = new ObjectCreatingEvent($this->page('p-new', ['route' => '/nieuw', 'portal' => 'woo']));
-
-		$this->listener()->handle($event);
-
-		$this->assertTrue($event->isPropagationStopped());
-		$this->assertSame('There is no portal woo. Choose one of the existing portals.', $event->getErrors()['message']);
-	}
-
-	/**
-	 * A new page on an existing portal and a free route passes.
-	 *
-	 * @return void
-	 */
-	public function testANewPageOnAnExistingPortalPasses(): void {
-		if (class_exists(ObjectCreatingEvent::class) === false) {
-			$this->markTestSkipped('OpenRegister is not installed in this environment.');
-		}
-
-		$event = new ObjectCreatingEvent($this->page('p-new', ['route' => '/nieuw']));
-
-		$this->listener()->handle($event);
-
-		$this->assertFalse($event->isPropagationStopped());
-	}
-
-	/**
-	 * A page moved to an unknown portal is refused; one saved again on the
-	 * portal it already had is not re-checked.
-	 *
-	 * @return void
-	 */
-	public function testOnlyAChangedPortalIsChecked(): void {
-		if (class_exists(ObjectUpdatingEvent::class) === false) {
-			$this->markTestSkipped('OpenRegister is not installed in this environment.');
-		}
-
-		$moved = new ObjectUpdatingEvent($this->page('p-old', ['route' => '/oud', 'portal' => 'woo']), $this->page('p-old', ['route' => '/oud']));
-		$this->listener()->handle($moved);
-		$this->assertTrue($moved->isPropagationStopped());
-
-		$kept = new ObjectUpdatingEvent($this->page('p-old', ['route' => '/oud', 'portal' => 'woo']), $this->page('p-old', ['route' => '/oud', 'portal' => 'woo']));
-		$this->listener()->handle($kept);
-		$this->assertFalse($kept->isPropagationStopped());
-	}
-
-	/**
 	 * A page entity of the guarded schema.
 	 *
 	 * @param string $uuid The page's uuid.
@@ -172,8 +116,7 @@ class PageRouteGuardListenerTest extends TestCase {
 	}
 
 	/**
-	 * The listener over portaliq's page schema, with one portal `open-tilburg`
-	 * and one stored page on /over-ons.
+	 * The listener over portaliq's page schema, with one stored page on /over-ons.
 	 *
 	 * @return PageRouteGuardListener The listener.
 	 */
@@ -186,18 +129,12 @@ class PageRouteGuardListenerTest extends TestCase {
 		$container->method('get')->willReturn($schemas);
 
 		$reader = $this->createMock(CmsReaderInterface::class);
-		$reader->method('rowsForCheck')->willReturnCallback(
-			static fn (string $portal): array => $portal === 'open-tilburg' ? [['id' => 'p-about', 'route' => '/over-ons', 'status' => 'published']] : []
-		);
-
-		$portals = $this->createMock(ScopedCollectionReaderInterface::class);
-		$portals->method('readCollection')->willReturnCallback(
-			static fn (string $register, string $schema, string $scopeField, string $subjectRef): array => $subjectRef === 'open-tilburg' ? [['slug' => 'open-tilburg']] : []
-		);
+		$reader->method('rowsForCheck')->with('open-tilburg', 'page')
+			->willReturn([['id' => 'p-about', 'route' => '/over-ons', 'status' => 'published']]);
 
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []) => vsprintf($text, $params));
 
-		return new PageRouteGuardListener($container, $reader, $portals, $l10n, new NullLogger());
+		return new PageRouteGuardListener($container, $reader, $l10n, new NullLogger());
 	}
 }

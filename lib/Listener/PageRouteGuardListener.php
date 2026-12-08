@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Portaliq page route guard: vetoes a page on a portal that does not exist, or on a route its portal already has
+ * Portaliq page route guard: vetoes a page that takes a route its portal already has
  *
  * @category Listener
  * @package  OCA\Portaliq\Listener
@@ -26,8 +26,6 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Portaliq\Kernel\Contracts\CmsReaderInterface;
 use OCA\Portaliq\Service\Cms\PageRouteClaim;
-use OCA\Portaliq\Service\PortalSlugLookup;
-use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IL10N;
@@ -39,10 +37,6 @@ use Psr\Log\LoggerInterface;
  * route in the same language: two pages on one route render whichever the
  * read finds first. A schema cannot say "unique within this portal", so the
  * rule lives in the pre-write hook, beside the editor's publish check.
- *
- * It also vetoes a page that names a portal no portal object carries: the
- * slug is a plain string, so a typo would otherwise store a page nobody sees.
- * A page saved again on the portal it already had is not re-checked.
  *
  * @template-implements IEventListener<Event>
  *
@@ -65,23 +59,21 @@ class PageRouteGuardListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface              $container Resolves OpenRegister's schema mapper.
-	 * @param CmsReaderInterface              $reader    Reads the pages of a portal, drafts included.
-	 * @param ScopedCollectionReaderInterface $portals   Reads the portal a page names.
-	 * @param IL10N                           $l10n      Translates the refusal.
-	 * @param LoggerInterface                 $logger    Logs a schema that cannot be read.
+	 * @param ContainerInterface $container Resolves OpenRegister's schema mapper.
+	 * @param CmsReaderInterface $reader    Reads the pages of a portal, drafts included.
+	 * @param IL10N              $l10n      Translates the refusal.
+	 * @param LoggerInterface    $logger    Logs a schema that cannot be read.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly CmsReaderInterface $reader,
-		private readonly ScopedCollectionReaderInterface $portals,
 		private readonly IL10N $l10n,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
 	/**
-	 * Refuse the write when the page names an unknown portal or takes a route its portal already has.
+	 * Refuse the write when the page takes a route its portal already has.
 	 *
 	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The pre-write event.
 	 * @param object                                  $entity The object being written.
@@ -101,12 +93,6 @@ class PageRouteGuardListener implements IEventListener {
 			return;
 		}
 
-		if ($this->namesUnknownPortal(event: $event, portal: $portal) === true) {
-			$event->stopPropagation();
-			$event->setErrors(['message' => $this->l10n->t('There is no portal %s. Choose one of the existing portals.', [$portal])]);
-			return;
-		}
-
 		$route = (new PageRouteClaim())->duplicate(
 			page: $page,
 			pageId: (string)($entity->getUuid() ?? ''),
@@ -119,26 +105,4 @@ class PageRouteGuardListener implements IEventListener {
 		$event->stopPropagation();
 		$event->setErrors(['message' => $this->l10n->t('Another page of this portal already has the route %s.', [$route])]);
 	}//end check()
-
-	/**
-	 * Whether the page names a portal that does not exist. An update that
-	 * keeps the portal the page already had is not re-checked.
-	 *
-	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The pre-write event.
-	 * @param string                                  $portal The portal slug the page names.
-	 *
-	 * @return bool True when no portal carries the slug.
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-portal-cms-admin-ui/specs/portaliq-cms/spec.md#requirement-publishing-must-refuse-content-that-would-render-broken
-	 */
-	private function namesUnknownPortal(ObjectCreatingEvent|ObjectUpdatingEvent $event, string $portal): bool {
-		if ($event instanceof ObjectUpdatingEvent) {
-			$before = (array)($event->getOldObject()?->getObject() ?? []);
-			if (($before['portal'] ?? null) === $portal) {
-				return false;
-			}
-		}
-
-		return (new PortalSlugLookup(reader: $this->portals))->find(slug: $portal) === null;
-	}//end namesUnknownPortal()
 }//end class

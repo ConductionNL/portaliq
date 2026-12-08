@@ -157,6 +157,11 @@ final class ListenerRegistrar {
 			$context->registerEventListener($event, PageRouteGuardListener::class);
 		}
 
+		// A page names a portal that exists (portal-cms-admin-ui).
+		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
+			$context->registerEventListener($event, PagePortalGuardListener::class);
+		}
+
 		// A notice ends after it starts (operate-maintenance-notice REQ-OMN-003).
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
 			$context->registerEventListener($event, NoticeWriteGuardListener::class);
