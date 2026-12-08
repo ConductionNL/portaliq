@@ -78,4 +78,13 @@ class PortalGreetingCountsTest extends TestCase {
 		$this->assertSame([], $counts->project(counts: 'yourTurn'));
 		$this->assertSame([], $counts->project(counts: null));
 	}//end testAMapOrAScalarIsNoListOfClauses()
+	public function testANonScalarWordingIsNoWording(): void {
+		$counts = new PortalGreetingCounts();
+
+		$this->assertSame([], $counts->project(counts: [['count' => 'yourTurn', 'one' => ['nested']]]));
+		$this->assertSame(
+			[['count' => 'yourTurn', 'one' => 'Jij bent', 'other' => 'Jij bent']],
+			$counts->project(counts: [['count' => 'yourTurn', 'one' => 'Jij bent', 'other' => ['nested']]])
+		);
+	}//end testANonScalarWordingIsNoWording()
 }//end class
