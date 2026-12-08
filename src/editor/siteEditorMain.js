@@ -13,24 +13,33 @@
  * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-portal-editor-must-not-weigh-on-a-visitors-first-load-req-pie-007
  */
 
-import { createApp, h } from 'vue'
+import { createApp, h, shallowRef } from 'vue'
 import SiteEditMode from './SiteEditMode.vue'
 
 /**
  * Mount the editor for one page.
  *
+ * The returned unmount function also carries `command(key)`: the site's
+ * buildiq square sends its edit-mode choices through it (save, add, pages,
+ * menu, cancel; pages-on-shared-widget-gallery REQ-PGW-004).
+ *
  * @param {HTMLElement} element Where the page was rendered.
- * @param {{pageId: string, portal: string, onLeave: () => void, onSaved: () => void}} options The page, its portal, what to do on leaving, and what to do after a publish.
- * @return {() => void} Unmounts the editor.
- * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-an-editor-must-be-able-to-edit-a-page-in-place-on-the-portal-req-pie-006
- * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-site-must-show-what-an-editor-published-not-a-cached-copy-req-ssp-001
+ * @param {{pageId: string, portal: string, onLeave: () => void, onSaved: () => void, panel?: string}} options The page, its portal, what to do on leaving, what to do after a publish, and a panel to open at once (`pages` or `menu`).
+ * @return {(() => void) & {command: (key: string) => void}} Unmounts the editor; `command` runs a square choice.
  */
-function mount(element, { pageId, portal, onLeave, onSaved }) {
+function mount(element, { pageId, portal, onLeave, onSaved, panel = '' }) {
+	const mode = shallowRef(null)
 	const app = createApp({
-		render: () => h(SiteEditMode, { pageId, portal, onLeave, onSaved }),
+		render: () => h(SiteEditMode, { ref: mode, pageId, portal, onLeave, onSaved, initialPanel: panel }),
 	})
 	app.mount(element)
-	return () => app.unmount()
+	const unmount = () => app.unmount()
+	unmount.command = (key) => {
+		if (mode.value) {
+			mode.value.command(key)
+		}
+	}
+	return unmount
 }
 
 window.PortaliqSiteEditor = { mount }

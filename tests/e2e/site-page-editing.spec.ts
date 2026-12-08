@@ -252,8 +252,8 @@ test.describe('portal page editing', () => {
 		// ABSENT, not hidden. A control that exists in the document with
 		// `display: none` is still in several screen readers' trees and still
 		// tells a reader of the source that an editing surface is there.
-		await expect(page.getByTestId('site-edit')).toHaveCount(0)
-		await expect(page.getByTestId('site-edit-button')).toHaveCount(0)
+		await expect(page.getByTestId('site-buildiq-square')).toHaveCount(0)
+		await expect(page.getByTestId('cn-buildiq-square')).toHaveCount(0)
 	})
 
 	// @e2e portal-page-designer::an-editor-sees-the-control-and-reaches-the-designer
@@ -263,29 +263,24 @@ test.describe('portal page editing', () => {
 		await loginToNextcloud(page, ADMIN_USER, ADMIN_PASS)
 		await page.goto(`${SITE}?route=${encodeURIComponent(ROUTE)}`)
 
-		const button = page.getByTestId('site-edit-button')
+		const button = page.getByTestId('cn-buildiq-square')
 		await expect(button).toBeVisible({ timeout: 30_000 })
 		await expect(button).toHaveAttribute('aria-expanded', 'false')
 
-		// Bottom-right, which is the whole placement requirement.
-		const box = await button.boundingBox()
-		const viewport = page.viewportSize()
-		expect(box).not.toBeNull()
-		expect(viewport).not.toBeNull()
-		expect(box!.x + box!.width).toBeGreaterThan(viewport!.width * 0.75)
-		expect(box!.y + box!.height).toBeGreaterThan(viewport!.height * 0.75)
+		// In the header row beside the signed-in pill (REQ-PGW-004).
+		await expect(page.getByTestId('site-header').getByTestId('cn-buildiq-square')).toBeVisible()
 
 		await button.click()
 		await expect(button).toHaveAttribute('aria-expanded', 'true')
-		await expect(page.getByTestId('site-edit-menu')).toHaveAttribute(
+		await expect(page.getByTestId('cn-buildiq-square-menu')).toHaveAttribute(
 			'role',
 			'menu',
 		)
 
-		// "Deze pagina bewerken" now edits in place (portal-in-place-editing);
-		// the admin designer is the menu's second entry.
-		await expect(page.getByTestId('site-edit-page')).toBeVisible()
-		await page.getByTestId('site-edit-designer').click()
+		// "Pagina bewerken" edits in place (portal-in-place-editing); the
+		// admin designer is the menu's last entry (REQ-PGW-004).
+		await expect(page.getByTestId('cn-buildiq-square-action-edit')).toBeVisible()
+		await page.getByTestId('cn-buildiq-square-action-designer').click()
 		await expect(page).toHaveURL(new RegExp(`/pages/${pageId}/layout$`))
 		await expect(page.getByTestId('designer-title')).toHaveText(
 			'E2E designer fixture',
@@ -510,12 +505,12 @@ test.describe('portal page editing in place', () => {
 		})
 
 		await page.goto(`${SITE}?route=${encodeURIComponent(IN_PLACE_ROUTE)}`)
-		const button = page.getByTestId('site-edit-button')
+		const button = page.getByTestId('cn-buildiq-square')
 		await expect(button).toBeVisible({ timeout: 30_000 })
 		expect(editorRequests, 'a page view must not load the editor').toEqual([])
 
 		await button.click()
-		await page.getByTestId('site-edit-page').click()
+		await page.getByTestId('cn-buildiq-square-action-edit').click()
 		await expect(page.getByTestId('site-edit-mode')).toBeVisible({
 			timeout: 60_000,
 		})
@@ -586,8 +581,8 @@ test.describe('portal page editing in place', () => {
 	}) => {
 		await loginToNextcloud(page, ADMIN_USER, ADMIN_PASS)
 		await page.goto(`${SITE}?route=${encodeURIComponent(IN_PLACE_ROUTE)}`)
-		await page.getByTestId('site-edit-button').click()
-		await page.getByTestId('site-edit-page').click()
+		await page.getByTestId('cn-buildiq-square').click()
+		await page.getByTestId('cn-buildiq-square-action-edit').click()
 		await expect(page.getByTestId('site-edit-mode')).toBeVisible({
 			timeout: 60_000,
 		})

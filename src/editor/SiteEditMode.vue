@@ -250,6 +250,12 @@ export default {
 			type: String,
 			default: '',
 		},
+
+		/** A panel to open at once (`pages` or `menu`), chosen in the buildiq square. */
+		initialPanel: {
+			type: String,
+			default: '',
+		},
 	},
 
 	emits: ['leave', 'saved'],
@@ -286,7 +292,7 @@ export default {
 			historyOpen: false,
 			confirmingPublish: false,
 			leaving: false,
-			panel: '',
+			panel: ['pages', 'menu'].includes(this.initialPanel) ? this.initialPanel : '',
 
 			/**
 			 * The portal's `traffic.excludedPaths`, or null until read and
@@ -381,6 +387,32 @@ export default {
 		 */
 		toggle(name) {
 			this.panel = this.panel === name ? '' : name
+		},
+
+		/**
+		 * Run a choice from the site's buildiq square in edit mode
+		 * (pages-on-shared-widget-gallery REQ-PGW-004): Concept opslaan saves
+		 * the draft, Widget toevoegen… opens the picker, Pagina's… and Menu…
+		 * open their panel, Annuleren leaves (asking first with unsaved changes).
+		 *
+		 * @param {string} key The action's key.
+		 * @return {void}
+		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
+		 */
+		command(key) {
+			if (key === 'save') {
+				if (!this.state.loading && !this.state.saving) {
+					this.editor.saveDraft()
+				}
+			} else if (key === 'add') {
+				if (!this.state.loading && this.state.kind === 'grid') {
+					this.paletteOpen = true
+				}
+			} else if (key === 'pages' || key === 'menu') {
+				this.panel = key
+			} else if (key === 'cancel') {
+				this.leave()
+			}
 		},
 
 		/**

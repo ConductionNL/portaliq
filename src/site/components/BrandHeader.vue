@@ -72,6 +72,9 @@
 						@navigate="$emit('navigate', $event)"
 						@signout="$emit('signout')"
 						@toggleMenu="menuOpen = !menuOpen" />
+					<!-- The buildiq square beside the signed-in pill, for an
+					     editor only (REQ-PGW-004). -->
+					<slot v-if="$slots.beheer" name="beheer" />
 				</div>
 			</div>
 		</div>
@@ -141,6 +144,7 @@
 						{{ signOutLabel }}
 					</button>
 				</template>
+				<slot v-if="$slots.beheer" name="beheer" />
 			</div>
 		</div>
 
@@ -310,6 +314,8 @@
 						{{ signinFailedMessage }}
 					</p>
 				</div>
+				<!-- The buildiq square, here when the header has no utility row. -->
+				<slot v-if="$slots.beheer && !beheerInUtilityRow" name="beheer" />
 			</div>
 		</div>
 
@@ -600,6 +606,15 @@ export default {
 			}
 			const last = words.length > 1 ? words[words.length - 1][0] : ''
 			return (words[0][0] + last).toUpperCase()
+		},
+
+		/**
+		 * Whether the buildiq square sits in the utility row (REQ-PGW-004).
+		 *
+		 * @return {boolean} True when the utility row draws the tools.
+		 */
+		beheerInUtilityRow() {
+			return Boolean(this.utilityBar && this.designed && !this.emblem)
 		},
 
 		/**

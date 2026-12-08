@@ -1,0 +1,98 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The buildiq square's menu on the site (pages-on-shared-widget-gallery
+ * REQ-PGW-004, board portaliq/PtSitePage). A plain module, so the menu per
+ * edit state is tested without mounting anything.
+ *
+ * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
+ */
+
+/**
+ * The square's actions for the editing context and the edit state.
+ *
+ * Outside edit mode: Pagina bewerken (only for a route with a page), Widget
+ * toevoegen… (disabled until editing), Pagina's…, Menu… and the beheeromgeving.
+ * Pagina's… and Menu… open their panel in edit mode on a page; on a route
+ * without a page they are the app's own page list (where a new page is made)
+ * and the app itself. In edit mode: Concept opslaan, Widget toevoegen…,
+ * Pagina's…, Menu… and Annuleren.
+ *
+ * @param {{pageId?: string, designerUrl?: string, pagesUrl?: string}|null} context The editing context, null when the visitor may not edit.
+ * @param {boolean} editing Whether the page is in edit mode.
+ * @return {Array<{key: string, label: string, disabled?: boolean, href?: string}>} The actions, in order; none without a context.
+ */
+export function buildiqSquareActions(context, editing) {
+	if (!context) {
+		return []
+	}
+	if (editing) {
+		return [
+			{ key: 'save', label: 'Concept opslaan' },
+			{ key: 'add', label: 'Widget toevoegen…' },
+			{ key: 'pages', label: 'Pagina’s…' },
+			{ key: 'menu', label: 'Menu…' },
+			{ key: 'cancel', label: 'Annuleren' },
+		]
+	}
+	const onPage = Boolean(context.pageId)
+	const actions = []
+	if (onPage) {
+		actions.push({ key: 'edit', label: 'Pagina bewerken' })
+	}
+	actions.push({ key: 'add', label: 'Widget toevoegen… (bij bewerken)', disabled: true })
+	actions.push(onPage ? { key: 'pages', label: 'Pagina’s…' } : linkOrNothing('pages', 'Pagina’s…', context.pagesUrl))
+	actions.push(onPage ? { key: 'menu', label: 'Menu…' } : linkOrNothing('menu', 'Menu…', context.pagesUrl))
+	actions.push(linkOrNothing('designer', 'In de beheeromgeving openen', context.designerUrl))
+	return actions.filter(Boolean)
+}
+
+/**
+ * A link action, or nothing when the context carries no address for it.
+ *
+ * @param {string} key The action's key.
+ * @param {string} label The action's label.
+ * @param {string|null|undefined} href The address.
+ * @return {{key: string, label: string, href: string}|null} The action.
+ */
+function linkOrNothing(key, label, href) {
+	return href ? { key, label, href } : null
+}
+
+/** The query parameter that opens a page's edit mode once (REQ-PGW-005). */
+export const EDIT_PARAMETER = 'cn_edit'
+
+/**
+ * Whether an address asks to open edit mode (`cn_edit=1`).
+ *
+ * @param {string} search The address's query string, such as `location.search`.
+ * @return {boolean} True for `cn_edit=1`.
+ */
+export function asksForEditMode(search) {
+	return new URLSearchParams(search || '').get(EDIT_PARAMETER) === '1'
+}
+
+/**
+ * The address without `cn_edit`, so a reload does not open edit mode again.
+ *
+ * @param {string} href The full address.
+ * @return {string} The same address without the parameter.
+ */
+export function withoutEditParameter(href) {
+	const url = new URL(href)
+	url.searchParams.delete(EDIT_PARAMETER)
+	return url.toString()
+}
+
+/**
+ * A site address that opens its page in edit mode (`cn_edit=1`).
+ *
+ * @param {string} href The page's address on the site.
+ * @return {string} The address with the parameter.
+ */
+export function withEditParameter(href) {
+	const [base, hash = ''] = String(href).split('#')
+	const separator = base.includes('?') ? '&' : '?'
+	return `${base}${separator}${EDIT_PARAMETER}=1${hash ? '#' + hash : ''}`
+}
