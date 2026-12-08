@@ -105,4 +105,70 @@ class BackfillAccessRequestStateRankTest extends TestCase {
 
 		$this->assertSame([], $store->saves);
 	}//end testWithoutTheSchemaNothingIsWritten()
+
+	public function testItNamesItselfAndSkipsWithoutOpenRegister(): void {
+		$context = $this->createMock(PortalRegisterContext::class);
+		$context->expects($this->never())->method('apply');
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->never())->method('info');
+		foreach ([new \RuntimeException('no OpenRegister'), 'not-an-object'] as $answer) {
+			$container = $this->createMock(ContainerInterface::class);
+			if ($answer instanceof \Throwable) {
+				$container->method('get')->willThrowException($answer);
+			} else {
+				$container->method('get')->willReturn($answer);
+			}
+
+			$step = new BackfillAccessRequestStateRank($container, $context, $this->createMock(LoggerInterface::class));
+			$step->run($output);
+		}
+
+		$this->assertSame('Give access requests the sort rank of their state', $step->getName());
+	}//end testItNamesItselfAndSkipsWithoutOpenRegister()
+
+	public function testEntityRowsAreReadAndAFailedSaveIsLoggedAndNotCounted(): void {
+		$entity = new class implements \JsonSerializable {
+			public function jsonSerialize(): array {
+				return ['state' => 'pending', '@self' => ['uuid' => 'a']];
+			}
+		};
+		$store = new class([$entity, 'junk']) {
+			public function __construct(public array $rows) {
+			}
+
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
+				return $this->rows;
+			}
+
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				throw new \RuntimeException('locked');
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($store);
+		$context = $this->createMock(PortalRegisterContext::class);
+		$context->method('apply')->willReturn(true);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('Portaliq: an access request could not be ranked', ['uuid' => 'a', 'reason' => 'locked']);
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('info')->with('BackfillAccessRequestStateRank: ranked 0 access requests.');
+
+		(new BackfillAccessRequestStateRank($container, $context, $logger))->run($output);
+	}//end testEntityRowsAreReadAndAFailedSaveIsLoggedAndNotCounted()
+
+	public function testAFailedReadRanksNothing(): void {
+		$store = $this->store([['state' => 'pending', '@self' => ['uuid' => 'a']]]);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($store);
+		$context = $this->createMock(PortalRegisterContext::class);
+		$context->method('apply')->willThrowException(new \RuntimeException('no schema'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('info')->with('Portaliq: no access requests to rank', ['reason' => 'no schema']);
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('info')->with('BackfillAccessRequestStateRank: ranked 0 access requests.');
+
+		(new BackfillAccessRequestStateRank($container, $context, $logger))->run($output);
+
+		$this->assertSame([], $store->saves);
+	}//end testAFailedReadRanksNothing()
 }//end class

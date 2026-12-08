@@ -177,4 +177,15 @@ class CmsContentCacheTest extends TestCase {
 		$this->reader->invalidate('gemeente');
 		$this->assertSame(['hits' => 2, 'misses' => 1], $this->reader->cacheStats(), 'an invalidation does not reset the counts');
 	}//end testTheCacheCountsItsHitsAndMisses()
+
+	public function testAFailingCounterIsLoggedAndTheHitStillServed(): void {
+		$cache = $this->createMock(ICache::class);
+		$cache->method('get')->willReturnCallback(static fn (string $key): mixed => ($key === 'page' ? ['title' => 'Home'] : 0));
+		$cache->method('set')->willThrowException(new \RuntimeException('full'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('debug')
+			->with('Portaliq: content cache counter failed', ['reason' => 'full']);
+
+		$this->assertSame(['title' => 'Home'], (new \OCA\Portaliq\Service\CmsContentCache($cache, $logger))->lookup('page'));
+	}//end testAFailingCounterIsLoggedAndTheHitStillServed()
 }//end class

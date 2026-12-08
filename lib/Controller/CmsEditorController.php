@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Controller;
 
+use OCA\Portaliq\Contribution\ContributionPageOutline;
 use OCA\Portaliq\Kernel\Contracts\CmsPublishValidatorInterface;
 use OCA\Portaliq\Kernel\Contracts\CmsReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\PageEditorServiceInterface;
@@ -75,6 +76,7 @@ class CmsEditorController extends Controller {
 	 * @param CmsPublishValidatorInterface $publishValidator Finds what would render broken before publishing.
 	 * @param PortalAdminScope|null        $scope            The portal's own administrators, who edit that portal only.
 	 * @param PortalPageGrids|null         $pageGrids        A Mijn page's grid, handed to the editor after the guard.
+	 * @param ContributionPageOutline|null $outlines         A Mijn page's blocks and collection names, for the editor's first grid; never a row.
 	 *
 	 * @return void
 	 */
@@ -88,6 +90,7 @@ class CmsEditorController extends Controller {
 		private readonly CmsPublishValidatorInterface $publishValidator = new CmsPublishValidator(),
 		private readonly ?PortalAdminScope $scope = null,
 		private readonly ?PortalPageGrids $pageGrids = null,
+		private readonly ?ContributionPageOutline $outlines = null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -138,7 +141,10 @@ class CmsEditorController extends Controller {
 			}
 
 			$payload         = $this->context(pageId: null);
-			$payload['mijn'] = $mijn + ['grid' => $this->pageGrids?->forEditor(portal: (string)$resolved['slug'], app: $mijn['app'], page: $mijn['page'])];
+			$payload['mijn'] = $mijn + [
+				'grid'    => $this->pageGrids?->forEditor(portal: (string)$resolved['slug'], app: $mijn['app'], page: $mijn['page']),
+				'outline' => $this->outlines?->outline(app: $mijn['app'], page: $mijn['page']),
+			];
 			return $this->uncacheable(payload: $payload);
 		}
 

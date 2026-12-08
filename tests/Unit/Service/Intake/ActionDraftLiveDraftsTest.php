@@ -33,6 +33,7 @@ use OCA\Portaliq\Contribution\CreateBody;
  * @uses \OCA\Portaliq\Contribution\EndpointDraftSchema
  *
  * @spec openspec/changes/archive/2026-11-24-form-save-and-resume-dialogs/specs/site-forms/spec.md#requirement-the-own-area-lists-unfinished-forms-req-fsr-003
+ * @uses \OCA\Portaliq\Contribution\FieldMap
  */
 class ActionDraftLiveDraftsTest extends TestCase {
 

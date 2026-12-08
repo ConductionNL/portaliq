@@ -22,6 +22,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(DutchFormats::class)]
 #[UsesClass(TimeAndAmount::class)]
 #[CoversClass(LocationAnswer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Service\Intake\FileAnswer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Service\Intake\TickAnswer::class)]
 class PortalFieldChecksTest extends TestCase {
 	private PortalFieldChecks $checks;
 

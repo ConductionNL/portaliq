@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
  * The public half of a portal's sign-in configuration: its texts, never anything else.
  */
 #[CoversClass(PortalSignInText::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Service\Cms\PortalSignInOverlay::class)]
 class PortalSignInTextTest extends TestCase {
 
 	/**
@@ -282,4 +283,66 @@ class PortalSignInTextTest extends TestCase {
 			array: $this->text->project(['signInPage' => ['title' => 't', 'breadcrumb' => 'no']])['signInPage']
 		);
 	}//end testPasswordFormFieldsIconNoneAndNoBreadcrumbReachThePage()
+
+	/**
+	 * Each other language of the site gets the site's text with its own
+	 * written over it; a tag that is no language, or no block, is left out.
+	 *
+	 * @return void
+	 */
+	public function testTranslationsWriteOverTheSitesOwnText(): void {
+		$projected = $this->text->project(
+			[
+				'modeLabels'   => ['digid' => ['title' => 'DigiD', 'button' => 'Inloggen']],
+				'signInPage'   => ['title' => 'Inloggen'],
+				'translations' => [
+					'en'      => ['modeLabels' => ['digid' => ['button' => 'Sign in']], 'signInPage' => ['title' => 'Sign in']],
+					'en-GB'   => [],
+					'english' => ['signInPage' => ['title' => 'Nope']],
+					7         => ['signInPage' => ['title' => 'Nope']],
+					'de'      => 'Anmelden',
+				],
+			]
+		);
+
+		$this->assertSame(['digid' => ['title' => 'DigiD', 'button' => 'Inloggen']], $projected['modeLabels']);
+		$this->assertSame(['en', 'en-GB'], array_keys($projected['translations']));
+		$this->assertSame(['digid' => ['title' => 'DigiD', 'button' => 'Sign in']], $projected['translations']['en']['modeLabels']);
+		$this->assertSame(['title' => 'Sign in'], $projected['translations']['en']['signInPage']);
+		$this->assertSame('Inloggen', $projected['translations']['en-GB']['signInPage']['title'], 'a language that leaves a part out keeps the site\'s own');
+	}//end testTranslationsWriteOverTheSitesOwnText()
+
+
+	/**
+	 * Translations that are no map, or that say nothing, add nothing.
+	 *
+	 * @return void
+	 */
+	public function testTranslationsThatSayNothingAreLeftOut(): void {
+		$this->assertArrayNotHasKey('translations', $this->text->project(['signInPage' => ['title' => 'Inloggen'], 'translations' => 'en']));
+		$this->assertSame([], $this->text->project(['translations' => ['en' => ['signInPage' => ['notice' => 'x']]]]));
+	}//end testTranslationsThatSayNothingAreLeftOut()
+
+
+	/**
+	 * A block's link is kept when it has a label and can be followed.
+	 *
+	 * @return void
+	 */
+	public function testABlockKeepsAFollowableLink(): void {
+		$page = $this->text->project(
+			[
+				'signInPage' => [
+					'blocks' => [
+						['title' => 'Hulp', 'link' => ['label' => 'Contact', 'href' => 'https://gemeente.example/contact']],
+						['title' => 'Script', 'link' => ['label' => 'Klik', 'href' => 'javascript:alert(1)']],
+					],
+				],
+			]
+		)['signInPage'];
+
+		$this->assertSame(['label' => 'Contact', 'href' => 'https://gemeente.example/contact'], $page['blocks'][0]['link']);
+		$this->assertArrayNotHasKey('link', $page['blocks'][1]);
+	}//end testABlockKeepsAFollowableLink()
+
 }//end class

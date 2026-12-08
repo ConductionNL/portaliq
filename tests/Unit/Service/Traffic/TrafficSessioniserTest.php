@@ -265,4 +265,24 @@ class TrafficSessioniserTest extends TestCase {
 
 		$this->assertSame(expected: ['/first', '/second'], actual: $this->paths(session: $sessions[0]));
 	}//end testAShortFractionIsReadAsTenths()
+
+	/**
+	 * An event without a readable client time counts at the epoch, so it
+	 * still lands in its visitor's session, ordered by its sequence.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableOrMissingTimeCountsAsTheEpoch(): void {
+		$sessions = (new TrafficSessioniser())->sessions(
+			events: [
+				['name' => 'page_view', 'occurredAt' => 'not a time', 'sequence' => 1, 'pagePath' => '/a', 'visitorHash' => 'h1'],
+				['name' => 'page_view', 'sequence' => 2, 'pagePath' => '/b', 'visitorHash' => 'h1'],
+			],
+			timeoutMinutes: 30
+		);
+
+		$this->assertCount(1, $sessions);
+		$this->assertSame(['/a', '/b'], $this->paths($sessions[0]));
+		$this->assertSame([0.0, 0.0], array_column($sessions[0]['events'], '_at'));
+	}//end testAnUnreadableOrMissingTimeCountsAsTheEpoch()
 }//end class

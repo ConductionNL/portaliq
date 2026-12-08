@@ -104,6 +104,16 @@ class NotifierTest extends TestCase {
 
 
 	/**
+	 * The notifier is named after the app, in the app's own translation.
+	 *
+	 * @return void
+	 */
+	public function testTheNameIsTheTranslatedAppName(): void {
+		$this->assertSame('Portaliq', $this->notifier()->getName());
+	}//end testTheNameIsTheTranslatedAppName()
+
+
+	/**
 	 * @return void
 	 */
 	public function testAnotherAppsOrAnUnknownSubjectIsNotHandled(): void {

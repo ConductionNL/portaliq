@@ -211,4 +211,67 @@ class GuardianAudienceFixtureReaderTest extends TestCase {
 		$this->assertFalse($reader->guardianReachesGroup('guardian-anna-devries', 'groep-9z'));
 		$this->assertFalse($reader->guardianReachesGroup('guardian-unknown', 'groep-5a'));
 	}//end testGuardianReachesGroup()
+
+	public function testEmptyRefsAndAnUnreachableFixtureFailClosed(): void {
+		$throwing = new class {
+			public function setRegister(string $register): self {
+				return $this;
+			}//end setRegister()
+
+			public function setSchema(string $schema): self {
+				return $this;
+			}//end setSchema()
+
+			public function findAll(array $config, bool $_rbac = true, bool $_multitenancy = true): array {
+				throw new RuntimeException('database down');
+			}//end findAll()
+		};
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->atLeastOnce())->method('warning');
+		$reader = new GuardianAudienceFixtureReader($this->container($throwing), $logger);
+
+		$this->assertSame(['schoolRef' => '', 'groupRefs' => [], 'childRefs' => [], 'photoConsent' => []], $reader->resolveAudience(''));
+		$this->assertSame([], $reader->resolveAudience('g1')['groupRefs']);
+		$this->assertFalse($reader->guardianReachesGroup('g1', ''));
+		$this->assertFalse($reader->childPhotoConsentGranted(''));
+		$this->assertFalse($reader->childPhotoConsentGranted('child-1'), 'an unreadable fixture grants nothing');
+	}//end testEmptyRefsAndAnUnreachableFixtureFailClosed()
+
+	public function testAMalformedRowGrantsNothingAndMalformedConsentIsDropped(): void {
+		$reader = new GuardianAudienceFixtureReader($this->container($this->fakeObjectService([])), $this->createMock(LoggerInterface::class));
+		$malformed = new class {
+			public function setRegister(string $register): self {
+				return $this;
+			}//end setRegister()
+
+			public function setSchema(string $schema): self {
+				return $this;
+			}//end setSchema()
+
+			public function findAll(array $config, bool $_rbac = true, bool $_multitenancy = true): array {
+				return [
+					'not-a-row',
+					['guardianRef' => 'g1', 'childRefs' => ['child-1'], 'photoConsent' => [0 => ['news' => true], 'child-1' => ['news' => true, 3 => true, 'web' => 'yes']]],
+				];
+			}//end findAll()
+		};
+		$reader = new GuardianAudienceFixtureReader($this->container($malformed), $this->createMock(LoggerInterface::class));
+
+		$this->assertSame(['schoolRef' => '', 'groupRefs' => [], 'childRefs' => [], 'photoConsent' => []], $reader->resolveAudience('g1'), 'the first row is not an object');
+		$this->assertTrue($reader->childPhotoConsentGranted('child-1'), 'the malformed row is skipped');
+		$this->assertFalse($reader->childPhotoConsentGranted('child-1', 'web'), 'only a literal true grants');
+	}//end testAMalformedRowGrantsNothingAndMalformedConsentIsDropped()
+
+	public function testPhotoConsentGrantedReadsTheGuardiansOwnAudience(): void {
+		$os = $this->fakeObjectService([
+			['guardianRef' => 'g1', 'childRefs' => ['child-1'], 'photoConsent' => ['child-1' => ['news' => true]]],
+			['guardianRef' => 'g2', 'childRefs' => ['child-2'], 'photoConsent' => 'garbage'],
+		]);
+		$reader = new GuardianAudienceFixtureReader($this->container($os), $this->createMock(LoggerInterface::class));
+
+		$this->assertTrue($reader->photoConsentGranted('g1', 'child-1'));
+		$this->assertFalse($reader->photoConsentGranted('g1', 'child-1', 'website'));
+		$this->assertFalse($reader->photoConsentGranted('g2', 'child-2'), 'a non-map consent is withheld');
+		$this->assertSame([], $reader->resolveAudience('g2')['photoConsent']);
+	}//end testPhotoConsentGrantedReadsTheGuardiansOwnAudience()
 }//end class

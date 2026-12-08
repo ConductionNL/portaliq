@@ -38,6 +38,7 @@ use RuntimeException;
  * @uses   \OCA\Portaliq\Service\Identity\RegisteredDetailsShape
  *
  * @spec openspec/changes/identity-registered-details/specs/registered-details/spec.md
+ * @uses \OCA\Portaliq\Service\Identity\LinkedRecord
  */
 class PortalRegisteredDetailsLookupTest extends TestCase {
 
