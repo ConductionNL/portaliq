@@ -242,4 +242,41 @@ class MessageStaffControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 	}//end testMarkReadReturns404WhenRefused()
+
+	public function testTheResidentIsTheFirstParticipantWhoIsNotTheStaffMember(): void {
+		$messaging = $this->createMock(GuardianMessagingLeafInterface::class);
+		$messaging->method('listThreads')->willReturn([
+			['id' => 't-1', 'kind' => 'direct', 'participantRefs' => [42, '', 'daan', 'fatima'], 'createdAt' => '2026-11-26T08:00:00+00:00'],
+		]);
+		$messaging->method('listMessages')->willReturn([]);
+
+		$threads = $this->controller($messaging, 'daan', accounts: $this->accounts())->threads()->getData();
+
+		$this->assertSame('Fatima El-Amrani', $threads[0]['residentName']);
+	}//end testTheResidentIsTheFirstParticipantWhoIsNotTheStaffMember()
+
+	public function testMessagesAnswersTheThreadsMessages(): void {
+		$messaging = $this->createMock(GuardianMessagingLeafInterface::class);
+		$messaging->expects($this->once())->method('listMessages')->with('thread-1', 'staff-leerkracht-5a', true)->willReturn([['body' => 'Hallo']]);
+
+		$response = $this->controller($messaging)->messages('thread-1');
+
+		$this->assertSame([Http::STATUS_OK, [['body' => 'Hallo']]], [$response->getStatus(), $response->getData()]);
+	}//end testMessagesAnswersTheThreadsMessages()
+
+	public function testAPostTheThreadRefusesIsNotFound(): void {
+		$messaging = $this->createMock(GuardianMessagingLeafInterface::class);
+		$messaging->method('postMessage')->willReturn(false);
+
+		$response = $this->controller($messaging)->post('thread-1', 'hi');
+
+		$this->assertSame([Http::STATUS_NOT_FOUND, ['error' => 'not_found']], [$response->getStatus(), $response->getData()]);
+	}//end testAPostTheThreadRefusesIsNotFound()
+
+	public function testMarkReadAnswersNoContentWhenMarked(): void {
+		$messaging = $this->createMock(GuardianMessagingLeafInterface::class);
+		$messaging->expects($this->once())->method('markThreadRead')->with('thread-1', 'staff-leerkracht-5a', true)->willReturn(true);
+
+		$this->assertSame(Http::STATUS_NO_CONTENT, $this->controller($messaging)->markRead('thread-1')->getStatus());
+	}//end testMarkReadAnswersNoContentWhenMarked()
 }//end class

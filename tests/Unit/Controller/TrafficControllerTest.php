@@ -111,6 +111,14 @@ class TrafficControllerTest extends TestCase {
 
 
 	/**
+	 * Set by a test in which the app's own path cannot be found.
+	 *
+	 * @var bool
+	 */
+	private bool $appPathThrows = false;
+
+
+	/**
 	 * A controller over a canned body, a portal that resolves (or not), and
 	 * a capturing ingest double.
 	 *
@@ -151,7 +159,11 @@ class TrafficControllerTest extends TestCase {
 		$raw->method('read')->willReturn($body);
 
 		$appManager = $this->createMock(IAppManager::class);
-		$appManager->method('getAppPath')->willReturn($this->appDir);
+		if ($this->appPathThrows === true) {
+			$appManager->method('getAppPath')->willThrowException(new \OCP\App\AppPathNotFoundException('portaliq'));
+		} else {
+			$appManager->method('getAppPath')->willReturn($this->appDir);
+		}
 
 		$tokens = $this->createMock(TrafficServerToken::class);
 		$tokens->method('verify')->willReturnCallback(
@@ -542,4 +554,37 @@ class TrafficControllerTest extends TestCase {
 		$this->controller($this->batch(1))->collect();
 		$this->assertSame('', $this->ingested[0][2]['userRef']);
 	}//end testABearerBecomesTheSubjectReferenceInTheContext()
+
+	/**
+	 * The server API refuses a malformed batch whole, and a batch naming no
+	 * portal, a non-string portal or an unpublished one is unauthorised,
+	 * with nothing stored.
+	 *
+	 * @return void
+	 */
+	public function testTheServerApiRefusesAMalformedBatchAndAnUnknownPortal(): void {
+		$malformed = $this->controller('{not json', headers: ['Authorization' => 'Bearer secret-token'])->server();
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $malformed->getStatus());
+
+		$event = ['name' => 'page_view', 'sequence' => 0, 'pageLocation' => 'https://x/'];
+		foreach ([[], ['portal' => 42], ['portal' => ''], ['portal' => 'elders']] as $batch) {
+			$response = $this->controller((string)json_encode($batch + ['events' => [$event]]), headers: ['Authorization' => 'Bearer secret-token'])->server();
+			$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		}
+
+		$this->assertSame([], $this->ingested, 'nothing is stored');
+	}//end testTheServerApiRefusesAMalformedBatchAndAnUnknownPortal()
+
+
+	/**
+	 * An app path the app manager cannot find means the client was never
+	 * built: a 404, not an error.
+	 *
+	 * @return void
+	 */
+	public function testAClientWhoseAppPathIsUnknownIsNotFound(): void {
+		$this->appPathThrows = true;
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller(body: '')->client()->getStatus());
+	}//end testAClientWhoseAppPathIsUnknownIsNotFound()
 }//end class

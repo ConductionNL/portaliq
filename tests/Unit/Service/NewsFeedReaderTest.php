@@ -30,8 +30,8 @@ class NewsFeedReaderTest extends TestCase {
 	 * @param array<int, array<string, mixed>> $newsItemRows
 	 * @param array<int, array<string, mixed>> $newsletterRows
 	 */
-	private function container(array $newsItemRows, array $newsletterRows = []): ContainerInterface {
-		$objectService = new class($newsItemRows, $newsletterRows) {
+	private function container(array $newsItemRows, array $newsletterRows = [], bool $honoursFilters = true): ContainerInterface {
+		$objectService = new class($newsItemRows, $newsletterRows, $honoursFilters) {
 			/**
 			 * @param array<int, array<string, mixed>> $newsItemRows
 			 * @param array<int, array<string, mixed>> $newsletterRows
@@ -39,6 +39,7 @@ class NewsFeedReaderTest extends TestCase {
 			public function __construct(
 				private array $newsItemRows,
 				private array $newsletterRows,
+				private bool $honoursFilters = true,
 			) {
 			}//end __construct()
 
@@ -60,6 +61,9 @@ class NewsFeedReaderTest extends TestCase {
 			 */
 			public function findAll(array $config, bool $_rbac = true, bool $_multitenancy = true): array {
 				$rows = ($this->schema === 'newsletter') ? $this->newsletterRows : $this->newsItemRows;
+				if ($this->honoursFilters === false) {
+					return $rows;
+				}
 
 				// The store answers the filters as OpenRegister does: a row
 				// matches only when every filtered property equals the value.
@@ -486,4 +490,19 @@ class NewsFeedReaderTest extends TestCase {
 		$this->assertArrayNotHasKey('translation', $archive[0]);
 		$this->assertSame([], $saved);
 	}//end testArchiveWithoutALanguageLeavesTheNewsletterTitleAsWritten()
+
+	public function testAnEmptyIdReadsNothingAndADraftTheStoreLetsThroughIsNotServed(): void {
+		$audienceReader = $this->createMock(GuardianAudienceFixtureReader::class);
+		$audienceReader->method('resolveAudience')->willReturn(['schoolRef' => '', 'groupRefs' => ['groep-5a'], 'childRefs' => [], 'photoConsent' => []]);
+		$rows = [
+			['id' => 'n1', 'status' => 'draft', 'target' => ['groupRefs' => ['groep-5a']], 'title' => 'Draft'],
+			['id' => 'n2', 'status' => 'published', 'target' => ['groupRefs' => ['groep-5a']], 'title' => 'Mine'],
+		];
+
+		$reader = new NewsFeedReader($this->container($rows, [], false), $audienceReader, $this->passThroughGate(), $this->createMock(LoggerInterface::class));
+
+		$this->assertNull($reader->readOwnItem('guardian-anna-devries', ''));
+		$this->assertNull($reader->readOwnItem('guardian-anna-devries', 'n1'));
+		$this->assertSame(['Mine'], array_column($reader->feedFor('guardian-anna-devries'), 'title'));
+	}//end testAnEmptyIdReadsNothingAndADraftTheStoreLetsThroughIsNotServed()
 }//end class
