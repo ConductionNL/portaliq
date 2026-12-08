@@ -793,7 +793,7 @@ class PortalSearchTest extends TestCase {
 		$this->assertNull(actual: $this->search(objectService: $noList)->search(portal: 'p', term: 't'), message: 'no list answered');
 
 		$answer = [
-			'results'   => [5, ['id' => 'a1', 'title' => 'Afval', 'route' => '/afval', '@self' => 'x']],
+			'results'   => [5, ['title' => 'Afval', 'route' => '/afval', '@self' => 'x']],
 			'total'     => 1,
 			'facets'    => [
 				'@self'  => ['schema' => ['buckets' => ['junk', ['key' => ['x'], 'results' => 1], ['key' => 12, 'results' => 1, 'label' => 'Page']]]],
@@ -805,9 +805,9 @@ class PortalSearchTest extends TestCase {
 		$result = $this->search(objectService: $this->objectService(answer: $answer))->search(portal: 'p', term: 't');
 
 		$this->assertSame(
-			expected: [['id' => 'a1', 'kind' => 'page', 'title' => 'Afval', 'summary' => '', 'route' => '/afval']],
+			expected: [['id' => '', 'kind' => 'page', 'title' => 'Afval', 'summary' => '', 'route' => '/afval']],
 			actual: $result['results'],
-			message: 'the scalar row is dropped; a row with a broken @self keeps its own id'
+			message: 'the scalar row is dropped; a row with a broken @self has no id from it'
 		);
 		$this->assertSame(
 			expected: [['field' => 'kind', 'title' => 'kind', 'buckets' => [['value' => 'page', 'label' => 'page', 'count' => 1]]]],
