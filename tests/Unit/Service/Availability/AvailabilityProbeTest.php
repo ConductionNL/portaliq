@@ -77,4 +77,32 @@ class AvailabilityProbeTest extends TestCase {
 			$seen
 		);
 	}//end testAnUnreachablePublicAddressStillProbesThroughTheLoopback()
+
+	/**
+	 * A health answer streamed instead of read as text counts as no answer:
+	 * the site is up, the health check says nothing, so it is degraded.
+	 *
+	 * @return void
+	 */
+	public function testAStreamedHealthBodyIsReadAsNoAnswer(): void {
+		$stream = fopen('php://memory', 'r');
+		$loopback = $this->createMock(InstanceLoopback::class);
+		$loopback->method('request')->willReturnCallback(
+			function (string $method, string $path, array $options) use ($stream): IResponse {
+				$this->assertSame('GET', $method);
+				$response = $this->createMock(IResponse::class);
+				$response->method('getStatusCode')->willReturn(200);
+				$response->method('getBody')->willReturn($stream);
+
+				return $response;
+			}
+		);
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->method('linkToRoute')->willReturn('/index.php/apps/portaliq/api/health');
+
+		$probe = new AvailabilityProbe($loopback, $urls);
+
+		$this->assertSame(['status' => AvailabilityRollup::DEGRADED, 'cause' => 'health-degraded'], $probe->check(slug: 'wilgenboom'));
+		fclose($stream);
+	}//end testAStreamedHealthBodyIsReadAsNoAnswer()
 }//end class

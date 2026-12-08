@@ -291,4 +291,25 @@ class MovePortalAuditEntriesPagingTest extends TestCase {
 		self::assertSame([], $this->deletes);
 		self::assertSame('Move the portal proof records into the OpenRegister audit trail', $this->step()->getName());
 	}//end testWithoutTheSchemaOrOpenRegisterNothingHappens()
+
+	/**
+	 * A container that answers something other than an object service is
+	 * read as OpenRegister being absent: nothing is read or moved.
+	 *
+	 * @return void
+	 */
+	public function testAContainerAnswerThatIsNotAServiceMovesNothing(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn('not a service');
+		$context = $this->createMock(PortalRegisterContext::class);
+		$context->expects(self::never())->method('apply');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('info')->with(
+			'Portaliq: no old proof records to move',
+			['reason' => 'OpenRegister object service unavailable']
+		);
+
+		$step = new MovePortalAuditEntries($container, $context, new AuditTrailService($container, $logger), $logger);
+		$step->run($this->summary('MovePortalAuditEntries: moved 0, could not move 0.'));
+	}//end testAContainerAnswerThatIsNotAServiceMovesNothing()
 }//end class

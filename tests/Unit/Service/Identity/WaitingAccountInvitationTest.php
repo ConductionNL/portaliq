@@ -844,6 +844,66 @@ class WaitingAccountInvitationTest extends TestCase {
 
 	}//end testTheSecureSourceIsAskedForTheRightLengthAndAlphabet()
 
+	public function testAnEmptySecretFromTheSecureSourceMintsNoLink(): void {
+		$waiting = $this->seedWaiting();
+		$random  = $this->createMock(ISecureRandom::class);
+		$random->method('generate')->willReturn('');
+
+		$this->assertNull($this->service(random: $random)->issue(subjectRef: 'waiting-1', appId: 'learniq'));
+		$this->assertArrayNotHasKey('claimTokenHash', $this->rows[$waiting]);
+
+	}//end testAnEmptySecretFromTheSecureSourceMintsNoLink()
+
+	public function testALinkTheStoreDoesNotWriteIsNotHandedOut(): void {
+		$waiting = $this->seedWaiting();
+		$this->afterRead = function () use ($waiting): bool {
+			unset($this->rows[$waiting]);
+			return false;
+		};
+
+		$this->assertNull($this->service()->issue(subjectRef: 'waiting-1', appId: 'learniq'));
+
+	}//end testALinkTheStoreDoesNotWriteIsNotHandedOut()
+
+	public function testACodeTheStoreDoesNotWriteIsNotHandedOut(): void {
+		$waiting = $this->seedWaiting();
+		$this->afterRead = function () use ($waiting): bool {
+			unset($this->rows[$waiting]);
+			return false;
+		};
+
+		$this->assertNull($this->service()->issueCode(subjectRef: 'waiting-1', appId: 'learniq'));
+
+	}//end testACodeTheStoreDoesNotWriteIsNotHandedOut()
+
+	public function testARedeemWhileTheCallersOwnAccountIsLockedAnswersBusy(): void {
+		$waiting = $this->seedWaiting();
+		$account = $this->seedSignedIn();
+		$service = $this->service();
+		$issued  = $service->issue(subjectRef: 'waiting-1', appId: 'learniq');
+		$this->held['portaliq/claim/' . $account] = true;
+
+		$this->assertSame(WaitingAccountInvitation::BUSY, $service->redeem(subject: $this->subject(), secret: $issued['token']));
+		$this->assertSame('pending', $this->rows[$waiting]['status']);
+		$this->assertSame([], $this->audited);
+
+	}//end testARedeemWhileTheCallersOwnAccountIsLockedAnswersBusy()
+
+	public function testAnAccountThatStopsReceivingWhileWaitingForItsLockCannotReceive(): void {
+		$waiting = $this->seedWaiting();
+		$account = $this->seedSignedIn();
+		$service = $this->service();
+		$issued  = $service->issue(subjectRef: 'waiting-1', appId: 'learniq');
+		$this->beforeLock = function () use ($account): void {
+			$this->rows[$account]['status'] = 'blocked';
+		};
+
+		$this->assertSame(WaitingAccountInvitation::CANNOT_RECEIVE, $service->redeem(subject: $this->subject(), secret: $issued['token']));
+		$this->assertSame('pending', $this->rows[$waiting]['status']);
+		$this->assertSame([], $this->held, 'The lock is given back.');
+
+	}//end testAnAccountThatStopsReceivingWhileWaitingForItsLockCannotReceive()
+
 	/**
 	 * A random double: a predictable code when asked for the code alphabet,
 	 * the trait's predictable secrets otherwise.

@@ -52,4 +52,52 @@ class PortalFilteredRowsListTest extends TestCase {
 		$this->assertTrue(condition: $rows->matchesFilter(row: ['ticketType' => 'interaction'], filter: ['ticketType' => 'interaction'], scopeField: ''));
 		$this->assertFalse(condition: $rows->matchesFilter(row: ['ticketType' => 'request'], filter: ['ticketType' => 'interaction'], scopeField: ''));
 	}//end testAScalarFilterStillMatchesExactly()
+	/**
+	 * The scope field in a declared filter is left to the scope checks.
+	 *
+	 * @return void
+	 */
+	public function testTheScopeFieldInTheFilterIsIgnored(): void {
+		$rows = new PortalFilteredRows(logger: new NullLogger());
+		$this->assertTrue(condition: $rows->matchesFilter(row: ['client' => 'other', 'status' => 'sent'], filter: ['client' => 'mine', 'status' => 'sent'], scopeField: 'client'));
+		$this->assertFalse(condition: $rows->matchesFilter(row: ['client' => 'other', 'status' => 'sent'], filter: ['client' => 'mine', 'status' => 'sent'], scopeField: 'status'));
+	}//end testTheScopeFieldInTheFilterIsIgnored()
+
+	/**
+	 * A serialisable entity is deduplicated by the ids it serialises to; a
+	 * row that is neither array nor entity has no ids and is kept as read.
+	 *
+	 * @return void
+	 */
+	public function testEntitiesAreDeduplicatedByTheirSerialisedIds(): void {
+		$entity = new class implements \JsonSerializable {
+			/**
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				return ['@self' => ['id' => 'a']];
+			}//end jsonSerialize()
+		};
+		$objects = new class([[$entity, 'scalar'], [['id' => 'a'], ['uuid' => 'b']]]) {
+			/**
+			 * @param array<int, array<int, mixed>> $pages The pages in turn.
+			 */
+			public function __construct(private array $pages) {
+			}//end __construct()
+
+			/**
+			 * @param array<string, mixed> $config The query.
+			 *
+			 * @return array<int, mixed>
+			 */
+			public function findAll(array $config, bool $_rbac = true, bool $_multitenancy = true): array {
+				return (array)array_shift($this->pages);
+			}//end findAll()
+		};
+
+		$rows = new PortalFilteredRows(logger: new NullLogger());
+		$read = $rows->outerRows($objects, 'lesson', 'student', ['s1' => true, 's2' => true], 'scopeField', 10, []);
+
+		$this->assertSame([$entity, 'scalar', ['uuid' => 'b']], $read);
+	}//end testEntitiesAreDeduplicatedByTheirSerialisedIds()
 }//end class

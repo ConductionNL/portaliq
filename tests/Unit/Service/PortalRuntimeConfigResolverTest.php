@@ -295,6 +295,23 @@ class PortalRuntimeConfigResolverTest extends TestCase {
 
 
 	/**
+	 * An http(s) value whose host is not a DNS name (a bare wildcard, an
+	 * underscore, a leading hyphen) does not frame.
+	 *
+	 * @return void
+	 */
+	public function testAHostThatIsNotADnsNameDoesNotFrame(): void {
+		$config = $this->resolver()->runtimeConfigFor(
+			portal: ['slug' => 'demo', 'frameAncestors' => ['https://*', 'https://bad_host.example', 'http://-lead.example', 'http://ok.example']],
+			orgValue: '',
+			locale: 'nl'
+		);
+
+		$this->assertSame(['http://ok.example'], $config['allowedEmbedOrigins']);
+	}//end testAHostThatIsNotADnsNameDoesNotFrame()
+
+
+	/**
 	 * The portal's own logo reaches the config when it is a web URL.
 	 *
 	 * @return void

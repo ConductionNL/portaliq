@@ -23,6 +23,7 @@ use OCP\IL10N;
 use OCP\L10N\IFactory;
 use OCP\BackgroundJob\IJobList;
 use Opis\JsonSchema\Validator;
+use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -100,7 +101,7 @@ class PortalRecordChangeListenerTest extends TestCase {
 	 *
 	 * @return PortalRecordChangeListener
 	 */
-	private function listener(bool $dispatchThrows = false, array $messageBox = [], ?array $portal = null): PortalRecordChangeListener {
+	private function listener(bool $dispatchThrows = false, array $messageBox = [], ?array $portal = null, bool $twoInboxes = false): PortalRecordChangeListener {
 		$inbox = ['id' => 'berichten', 'register' => 'zaken', 'schema' => 'bericht', 'scopeField' => 'ontvanger', 'kind' => 'inbox', 'label' => 'Berichten'];
 		if (($messageBox['declared'] ?? false) === true) {
 			$inbox['messageBox'] = ['recipientProvider' => 'messageBoxRecipient', 'bodyField' => 'inhoud'];
@@ -120,6 +121,7 @@ class PortalRecordChangeListenerTest extends TestCase {
 				'collections' => [
 					['id' => 'mijnZaken', 'register' => 'zaken', 'schema' => 'zaak', 'scopeField' => 'initiator', 'label' => 'Mijn zaken', 'fields' => ['identifier', 'status']],
 					$inbox,
+					...($twoInboxes === true ? [array_merge($inbox, ['id' => 'berichtenKopie', 'label' => 'Kopie'])] : []),
 				],
 				'notifications' => $notifications,
 			],
@@ -425,6 +427,63 @@ class PortalRecordChangeListenerTest extends TestCase {
 		$this->assertSame('message.created', $this->dispatched[0]['ruleKey']);
 		$this->assertSame('dossiq', $this->dispatched[0]['appId']);
 	}//end testCaseAppMessageDispatches()
+
+	/**
+	 * An event that is neither a create nor an update is not looked at.
+	 *
+	 * @return void
+	 */
+	public function testAnotherEventIsIgnored(): void {
+		$this->listener()->handle(new Event());
+
+		$this->assertSame([], $this->written);
+		$this->assertSame([], $this->dispatched);
+	}//end testAnotherEventIsIgnored()
+
+	/**
+	 * A watched field that changes to a value that is not text still tells
+	 * the resident; its value reads as empty.
+	 *
+	 * @return void
+	 */
+	public function testAChangeToANonScalarValueIsStillReported(): void {
+		$old = $this->object(schema: '12', data: ['initiator' => 'bsn-1', 'identifier' => 'Z-2026-1', 'status' => 'Ontvangen']);
+		$new = $this->object(schema: '12', data: ['initiator' => 'bsn-1', 'identifier' => 'Z-2026-1', 'status' => ['code' => 'x']]);
+
+		$this->listener()->handle(new ObjectUpdatedEvent($new, $old));
+
+		$this->assertCount(1, $this->written);
+		$this->assertCount(1, $this->dispatched);
+		$this->assertSame('case.updated', $this->dispatched[0]['ruleKey']);
+	}//end testAChangeToANonScalarValueIsStillReported()
+
+	/**
+	 * One message listed by two inbox collections of one app is one nudge.
+	 *
+	 * @return void
+	 */
+	public function testAMessageInTwoInboxesOfOneAppIsOneNudge(): void {
+		$message = $this->object(schema: '13', data: ['ontvanger' => 'bsn-1', 'onderwerp' => 'Uw aanvraag']);
+
+		$this->listener(twoInboxes: true)->handle(new ObjectCreatedEvent($message));
+
+		$this->assertCount(1, $this->dispatched);
+		$this->assertSame('message.created', $this->dispatched[0]['ruleKey']);
+	}//end testAMessageInTwoInboxesOfOneAppIsOneNudge()
+
+	/**
+	 * A message without a recipient reference reaches nobody.
+	 *
+	 * @return void
+	 */
+	public function testAMessageWithoutARecipientReachesNobody(): void {
+		$listener = $this->listener();
+		$listener->handle(new ObjectCreatedEvent($this->object(schema: '13', data: ['ontvanger' => '', 'onderwerp' => 'x'])));
+		$listener->handle(new ObjectCreatedEvent($this->object(schema: '13', data: ['ontvanger' => ['bsn-1'], 'onderwerp' => 'x'])));
+
+		$this->assertSame([], $this->dispatched);
+		$this->assertSame([], $this->infos);
+	}//end testAMessageWithoutARecipientReachesNobody()
 
 	/**
 	 * Portaliq's own portalMessage is dispatched by its writer, not twice.

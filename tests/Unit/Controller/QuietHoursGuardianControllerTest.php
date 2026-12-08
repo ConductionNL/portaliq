@@ -77,4 +77,13 @@ class QuietHoursGuardianControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_NO_CONTENT, $response->getStatus());
 	}//end testUpdateReturns204OnSuccess()
+	public function testUpdateFailsClosedWithoutAResolvedSubject(): void {
+		$quietHours = $this->createMock(QuietHoursPolicy::class);
+		$quietHours->expects($this->never())->method('setWindow');
+
+		$response = $this->controller(null, $quietHours)->update('22:00', '07:00');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		$this->assertSame(['error' => 'unauthorized'], $response->getData());
+	}//end testUpdateFailsClosedWithoutAResolvedSubject()
 }//end class
