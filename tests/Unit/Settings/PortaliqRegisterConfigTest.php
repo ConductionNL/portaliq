@@ -621,9 +621,15 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// a note's figure bar, its tint and its place (asserted above). Additive.
 		// 0.201.0: `portalIntakeSubmission`, `landingPageSubmission` and `portalDraft` removed; every submit and
 		// draft lives in its destination (submit-creates-the-case-directly 4.3/5.5, the demo-host drain read zero).
-		$this->assertSame(expected: '0.201.0', actual: self::$register['info']['version']);
-		$this->assertSame(expected: '0.201.0', actual: self::$register['components']['registers']['portaliq']['version']);
+		// 0.202.0 (portalPageGrid 0.1.0 new): a Mijn page's grid in its own object (mijn-pages-on-grid REQ-MPG-002). Additive.
+		$this->assertSame(expected: '0.202.0', actual: self::$register['info']['version']);
+		$this->assertSame(expected: '0.202.0', actual: self::$register['components']['registers']['portaliq']['version']);
 		$this->assertSame(expected: '0.3.0', actual: self::$register['components']['schemas']['messageThread']['version']);
+		$this->assertContains('portalPageGrid', self::$register['components']['registers']['portaliq']['schemas']);
+		$grid = self::$register['components']['schemas']['portalPageGrid'];
+		$this->assertSame(expected: ['portal', 'app', 'page'], actual: $grid['required']);
+		$this->assertSame(expected: ['portaliq-medewerkers'], actual: $grid['authorization']['read']);
+		$this->assertSame(expected: ['grid'], actual: $grid['properties']['draftBody']['properties']['type']['enum']);
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['messageThread']['properties']['recordUrl']['type']);
 		$this->assertSame(expected: '0.5.0', actual: self::$register['components']['schemas']['portalSubmission']['version']);
 		$this->assertSame(expected: 'uuid', actual: self::$register['components']['schemas']['portalSubmission']['properties']['formBinding']['format']);
@@ -682,8 +688,8 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.147.0 (portal 0.44.0): `organisationCard`, the signed-in company's facts on the overview (example-site-mijn-kvk T03). Additive.
 		// 0.148.0 (portal 0.45.0): `greetingLines` and `residentMenu.cardLabels`, the greeting line and the menu card label per language (greeting-line-in-the-page-language). Additive.
 		// 0.149.0 (portalMessage 0.9.0): `senderRole`, who sent the message as the resident reads it (the inbox block's line names it). Additive.
-		$this->assertSame(expected: '0.201.0', actual: self::$register['info']['version']);
-		$this->assertSame(expected: '0.201.0', actual: self::$register['components']['registers']['portaliq']['version']);
+		$this->assertSame(expected: '0.202.0', actual: self::$register['info']['version']);
+		$this->assertSame(expected: '0.202.0', actual: self::$register['components']['registers']['portaliq']['version']);
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portalPage']['properties']['pages']['items']['properties']['blocks']['items']['properties']['messageTo']['type']);
 		$this->assertContains(needle: 'yivi', haystack: self::$register['components']['schemas']['portalAccount']['properties']['identityType']['enum']);
 		$this->assertSame(expected: 'date-time', actual: self::$register['components']['schemas']['guardianMessage']['properties']['readAt']['format']);
