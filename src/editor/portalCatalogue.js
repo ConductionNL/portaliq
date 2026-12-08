@@ -58,7 +58,7 @@ function otherSurfaces(registry) {
  * The picker's cards for a public portal page.
  *
  * @param {object} input What to build from.
- * @param {Function} input.catalogue nextcloud-vue's `widgetCatalogue`.
+ * @param {function(object): Array<object>} input.catalogue nextcloud-vue's `widgetCatalogue`.
  * @param {Record<string, object>} input.registry The shared widget registry.
  * @param {Array<string>} input.publicKeys The keys the public renderer mounts.
  * @return {Array<object>} The cards, placeable first, then the greyed ones.

@@ -248,6 +248,7 @@ import {
 } from '@conduction/nextcloud-vue'
 import { translate } from '@nextcloud/l10n'
 import { NcButton, NcNoteCard } from '@nextcloud/vue'
+import { publicWidgetKeys } from '../site/components/WidgetGrid.vue'
 import {
 	fieldsFor,
 	isPublicWidget,
@@ -257,7 +258,6 @@ import { widgetLabel, widgetWidthLine } from '../lib/widgetLabels.js'
 import { historyIntent } from './editHistory.js'
 import { missingRequired } from './fieldListForm.js'
 import { portalCatalogue, portalKinds } from './portalCatalogue.js'
-import { publicWidgetKeys } from '../site/components/WidgetGrid.vue'
 import { reportPageIsCounted } from './reportExclusion.js'
 import { configuresOnAdd, WIDGET_FORM_CONTEXT } from './widgetFormContext.js'
 import {

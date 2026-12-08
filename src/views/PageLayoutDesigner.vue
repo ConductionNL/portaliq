@@ -67,7 +67,7 @@
 						data-testid="designer-add-widget"
 						:disabled="state.loading || state.kind !== 'grid'"
 						:aria-expanded="paletteOpen"
-						aria-controls="widget-palette"
+						aria-haspopup="dialog"
 						@click="paletteOpen = !paletteOpen">
 						<template #icon>
 							<Plus :size="20" />

@@ -21,9 +21,9 @@ import { createEditHistory, HISTORY_LIMIT } from './editHistory.js'
 import {
 	addWidget,
 	addWidgetAt,
-	moveRows,
 	applyLayout,
 	cloneWidgets,
+	moveRows,
 	removeWidget,
 	replaceWidgetProps,
 	setWidgetProp,

@@ -48,7 +48,7 @@
 					data-testid="site-edit-add"
 					:disabled="state.loading || state.kind !== 'grid'"
 					:aria-expanded="paletteOpen"
-					aria-controls="widget-palette"
+					aria-haspopup="dialog"
 					@click="paletteOpen = !paletteOpen">
 					{{ t('portaliq', 'Add widget') }}
 				</NcButton>
