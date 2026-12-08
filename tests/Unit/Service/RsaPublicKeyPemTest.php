@@ -126,4 +126,14 @@ class RsaPublicKeyPemTest extends TestCase {
 		$der = base64_decode(str_replace(["-----BEGIN PUBLIC KEY-----\n", "-----END PUBLIC KEY-----\n", "\n"], '', $pem));
 		$this->assertSame(expected: '301d300d06092a864886f70d010101050003'.'0c00'.'3009'.'020200ff'.'0203010001', actual: bin2hex($der));
 	}//end testSmallIntegersAreEncodedAsPositive()
+	/**
+	 * An integer of only zero bytes is encoded as the single byte zero.
+	 *
+	 * @return void
+	 */
+	public function testAnAllZeroIntegerBecomesZero(): void {
+		$pem = (new RsaPublicKeyPem())->encode(modulus: "\x00\x00", exponent: "\x01\x00\x01");
+		$der = base64_decode(str_replace(["-----BEGIN PUBLIC KEY-----\n", "-----END PUBLIC KEY-----\n", "\n"], '', $pem));
+		$this->assertSame(expected: '301c300d06092a864886f70d010101050003'.'0b00'.'3008'.'020100'.'0203010001', actual: bin2hex($der));
+	}//end testAnAllZeroIntegerBecomesZero()
 }//end class
