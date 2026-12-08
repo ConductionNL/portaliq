@@ -599,6 +599,7 @@ body {
 	--border-radius-element: 8px;
 	--border-radius-large: 10px;
 	--border-radius-container: 12px;
+	--border-radius-pill: var(--border-radius-container);
 	--default-clickable-area: 34px;
 	--clickable-area-small: 24px;
 	--default-grid-baseline: 4px;

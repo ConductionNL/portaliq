@@ -155,6 +155,24 @@ function withPlacement(widgets, placed) {
 }
 
 /**
+ * Move placements to new rows, which is how the page makes room for a widget
+ * placed on taken cells or at the top (nextcloud-vue `pushedBy` and
+ * `shiftedDownBy` compute the moves; pages-on-shared-widget-gallery
+ * REQ-SNW-002). A move for an unknown id changes nothing.
+ *
+ * @param {Array<object>} widgets The placements.
+ * @param {Array<{id: string, gridY: number}>} moves The new rows.
+ * @return {Array<object>} New placements.
+ * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
+ */
+export function moveRows(widgets, moves) {
+	const rows = new Map((moves || []).map((move) => [String(move.id), Math.max(0, Math.round(Number(move.gridY) || 0))]))
+	return cloneWidgets(widgets).map((widget) =>
+		rows.has(String(widget.id)) ? { ...widget, gridY: rows.get(String(widget.id)) } : widget,
+	)
+}
+
+/**
  * Place a widget AT a cell, which is what a drop onto the grid means
  * (site-nlds-widget-palette REQ-SNW-002).
  *

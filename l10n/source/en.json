@@ -1,5 +1,6 @@
 {
     "translations": {
+        "Not on a public page": "Not on a public page",
         "Organisation type": "Organisation type",
         "The kind of organisation that runs the portal: a concept uri of the TOOI organisation type scheme in OpenRegister's concept register. Empty: the site says \"de organisatie\".": "The kind of organisation that runs the portal: a concept uri of the TOOI organisation type scheme in OpenRegister's concept register. Empty: the site says \"de organisatie\".",
         "Organisation type label": "Organisation type label",
