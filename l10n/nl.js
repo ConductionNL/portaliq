@@ -1,6 +1,8 @@
 OC.L10N.register(
     "portaliq",
     {
+        "Add page": "Pagina toevoegen",
+        "There is no portal %s. Choose one of the existing portals.": "Er is geen portaal %s. Kies een van de bestaande portalen.",
         "Placeholder": "Tekst in het lege veld",
         "Input id": "Id van het invoerveld",
         "Label visible": "Label zichtbaar",
@@ -798,7 +800,7 @@ OC.L10N.register(
         "The portal task this message announces (portal-task-delivery). The unified inbox renders a deep link into the \"Mijn taken\" surface when present; absent means no such link renders.": "De portaaltaak waar dit bericht over gaat (portal-task-delivery). De gecombineerde berichtenlijst toont een link naar \"Mijn taken\" wanneer dit veld er is; zonder dit veld komt er geen link.",
         "The portal the page belongs to.": "Het portaal waartoe de pagina behoort.",
         "The portal this menu belongs to. REQUIRED. An unscoped content object cannot be served, because resolution starts from the site.": "Het portaal waar dit menu bij hoort. VERPLICHT: een niet-afgebakend inhoudsobject kan niet worden geserveerd, omdat het oplossen bij de site begint.",
-        "The portal this page belongs to. REQUIRED. Content is always resolved within a site.": "Het portaal waar deze pagina bij hoort. VERPLICHT: inhoud wordt altijd binnen een site opgelost.",
+        "The portal this page belongs to, by its slug. REQUIRED. Content is always resolved within a site. The form offers the existing portals to choose from, and a save naming a portal that does not exist is refused.": "Het portaal waar deze pagina bij hoort, op zijn korte naam. VERPLICHT: inhoud wordt altijd binnen een site opgelost. Het formulier biedt de bestaande portalen aan om uit te kiezen, en een pagina op een portaal dat niet bestaat wordt niet opgeslagen.",
         "The portal this term belongs to. REQUIRED. A relation to a term on another portal is rejected.": "Het portaal waar dit begrip bij hoort. VERPLICHT: een relatie met een begrip op een ander portaal wordt geweigerd.",
         "The portal's slug.": "De slug van het portaal.",
         "The property rows are scoped by (contract v2). Omit or leave absent on an anonymous collection. There is no subject to scope by.": "De eigenschap waarop rijen worden afgebakend (contract v2). Weglaten op een anonieme collectie: er is geen subject om op af te bakenen.",

@@ -625,8 +625,10 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// draft lives in its destination (submit-creates-the-case-directly 4.3/5.5, the demo-host drain read zero).
 		// 0.202.0 (portalPageGrid 0.1.0 new): a Mijn page's grid in its own object (mijn-pages-on-grid REQ-MPG-002). Additive.
 		// 0.203.0 (portal 0.91.0): the portal's `previewAccounts` (mijn-pages-on-grid REQ-MPG-009). Additive.
-		$this->assertSame(expected: '0.203.0', actual: self::$register['info']['version']);
-		$this->assertSame(expected: '0.203.0', actual: self::$register['components']['registers']['portaliq']['version']);
+		// 0.204.0 (page 0.10.0): a page's `portal` offers the existing portals to pick from (`x-options-from`). Additive.
+		$this->assertSame(expected: '0.204.0', actual: self::$register['info']['version']);
+		$this->assertSame(expected: '0.204.0', actual: self::$register['components']['registers']['portaliq']['version']);
+		$this->assertSame(expected: 'slug', actual: self::$register['components']['schemas']['page']['properties']['portal']['x-options-from']['valueField']);
 		$this->assertSame(expected: '0.3.0', actual: self::$register['components']['schemas']['messageThread']['version']);
 		$this->assertContains('portalPageGrid', self::$register['components']['registers']['portaliq']['schemas']);
 		$grid = self::$register['components']['schemas']['portalPageGrid'];
@@ -691,8 +693,8 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.147.0 (portal 0.44.0): `organisationCard`, the signed-in company's facts on the overview (example-site-mijn-kvk T03). Additive.
 		// 0.148.0 (portal 0.45.0): `greetingLines` and `residentMenu.cardLabels`, the greeting line and the menu card label per language (greeting-line-in-the-page-language). Additive.
 		// 0.149.0 (portalMessage 0.9.0): `senderRole`, who sent the message as the resident reads it (the inbox block's line names it). Additive.
-		$this->assertSame(expected: '0.203.0', actual: self::$register['info']['version']);
-		$this->assertSame(expected: '0.203.0', actual: self::$register['components']['registers']['portaliq']['version']);
+		$this->assertSame(expected: '0.204.0', actual: self::$register['info']['version']);
+		$this->assertSame(expected: '0.204.0', actual: self::$register['components']['registers']['portaliq']['version']);
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portalPage']['properties']['pages']['items']['properties']['blocks']['items']['properties']['messageTo']['type']);
 		$this->assertContains(needle: 'yivi', haystack: self::$register['components']['schemas']['portalAccount']['properties']['identityType']['enum']);
 		$this->assertSame(expected: 'date-time', actual: self::$register['components']['schemas']['guardianMessage']['properties']['readAt']['format']);
@@ -731,7 +733,8 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame('boolean', self::$register['components']['schemas']['portalOidcState']['properties']['silent']['type']);
 		// Page 0.8.2: `body.markdown` is the summary field, so a page's prose reaches OpenRegister's `_search`.
 		// Page 0.9.0: `body.bands` (rows-on-a-band).
-		$this->assertSame(expected: '0.9.0', actual: self::$register['components']['schemas']['page']['version']);
+		// Page 0.10.0: `portal` offers the existing portals to pick from.
+		$this->assertSame(expected: '0.10.0', actual: self::$register['components']['schemas']['page']['version']);
 		$this->assertSame(expected: 'body.markdown', actual: self::$register['components']['schemas']['page']['configuration']['objectSummaryField']);
 		$this->assertSame(70, self::$register['components']['schemas']['page']['properties']['seoTitle']['maxLength']);
 		$this->assertSame(160, self::$register['components']['schemas']['page']['properties']['seoDescription']['maxLength']);
@@ -776,7 +779,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame('0.1.0', self::$register['components']['schemas']['portalTrafficRecording']['version']);
 		$this->assertSame(['admin'], self::$register['components']['schemas']['portalTrafficRecording']['authorization']['read']);
 		$this->assertContains('portalTrafficRecording', self::$register['components']['registers']['portaliq']['schemas']);
-		$this->assertSame(expected: '0.9.0', actual: self::$register['components']['schemas']['page']['version']);
+		$this->assertSame(expected: '0.10.0', actual: self::$register['components']['schemas']['page']['version']);
 		$this->assertSame(expected: '0.91.0', actual: self::$register['components']['schemas']['portal']['version']);
 		$this->assertSame('string', self::$register['components']['schemas']['portal']['properties']['greetingLines']['additionalProperties']['type']);
 		$this->assertSame('string', self::$register['components']['schemas']['portal']['properties']['residentMenu']['properties']['cardLabels']['additionalProperties']['type']);

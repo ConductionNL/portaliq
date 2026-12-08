@@ -152,10 +152,7 @@ final class ListenerRegistrar {
 			$context->registerEventListener($event, BindingDestinationGuardListener::class);
 		}
 
-		// A page takes no route its portal already has in that language (portal-cms-admin-ui).
-		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
-			$context->registerEventListener($event, PageRouteGuardListener::class);
-		}
+		$this->registerPageGuards(context: $context);
 
 		// A notice ends after it starts (operate-maintenance-notice REQ-OMN-003).
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
@@ -199,6 +196,24 @@ final class ListenerRegistrar {
 			$context->registerEventListener($event, BindingJourneyRefListener::class);
 		}
 	}//end registerBindingJourney()
+
+	/**
+	 * A page takes no route its portal already has in that language, and names
+	 * a portal that exists (portal-cms-admin-ui): both guards check every
+	 * create and update.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-portal-cms-admin-ui/specs/portaliq-cms/spec.md#requirement-publishing-must-refuse-content-that-would-render-broken
+	 */
+	private function registerPageGuards(IRegistrationContext $context): void {
+		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
+			$context->registerEventListener($event, PageRouteGuardListener::class);
+			$context->registerEventListener($event, PagePortalGuardListener::class);
+		}
+	}//end registerPageGuards()
 
 	/**
 	 * Error reports on publications need an existing owner
