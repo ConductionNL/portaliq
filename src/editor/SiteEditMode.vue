@@ -254,6 +254,7 @@ import SitePagesPanel from './SitePagesPanel.vue'
 import { pageHistoryLoader } from '../lib/pageHistory.js'
 import { defaultSizeFor } from '../lib/pageWidgetCatalogue.js'
 import { fetchCatalogueKinds } from '../site/lib/publicCatalogue.js'
+import { editorLanguage, libraryEntries } from './editorLanguage.js'
 import {
 	createFormRowFields,
 	createPageEditor,
@@ -270,25 +271,46 @@ import 'gridstack/dist/gridstack.css'
 import '@conduction/nextcloud-vue/css/index.css'
 
 /**
- * Load the app's Dutch catalogue into the translator.
+ * Load the Dutch catalogues of the app and of nextcloud-vue into the
+ * translator, when the editor's Nextcloud language is Dutch.
  *
  * The site is a standalone document: Nextcloud's layout, which normally
- * delivers the app's translations, is not on it. So the editor brings its own,
- * as a chunk of its own, and only for a Dutch page: English is the source text.
+ * delivers the translations, is not on it. So the editor brings its own, as a
+ * chunk of its own, and only for a Dutch editor: English is the source text.
+ * The library's catalogue comes along, or every label nextcloud-vue draws in
+ * the editor (the widget picker, the publish and history dialogs) stays English.
  *
  * @return {Promise<void>} Resolves when registered.
  *
- * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-an-editor-must-be-able-to-edit-a-page-in-place-on-the-portal-req-pie-006
+ * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-portal-editor-speaks-the-editors-nextcloud-language
  */
 async function loadCatalogue() {
-	const lang = String(document.documentElement.lang || 'nl').toLowerCase()
-	if (!lang.startsWith('nl')) {
+	const lang = await editorLanguage({
+		fetchJson: (url) =>
+			fetch(url, {
+				headers: { Accept: 'application/json', 'OCS-APIRequest': 'true' },
+				credentials: 'include',
+			}).then((response) => (response.ok ? response.json() : null)),
+		url: instanceUrl('/ocs/v2.php/cloud/user?format=json'),
+		fallback: document.documentElement.lang || 'nl',
+	})
+	if (lang !== 'nl') {
 		return
 	}
-	const catalogue = await import(
-		/* webpackChunkName: "site-editor-nl" */ '../../l10n/source/nl.json'
+	const [own, library, english] = await Promise.all([
+		import(/* webpackChunkName: "site-editor-nl" */ '../../l10n/source/nl.json'),
+		import(
+			/* webpackChunkName: "site-editor-nl" */ '@conduction/nextcloud-vue/l10n/nl.json'
+		),
+		import(
+			/* webpackChunkName: "site-editor-nl" */ '@conduction/nextcloud-vue/l10n/en.json'
+		),
+	])
+	register('portaliq', (own.default || own).translations || {})
+	register(
+		'nextcloud-vue',
+		libraryEntries(library.default || library, english.default || english),
 	)
-	register('portaliq', (catalogue.default || catalogue).translations || {})
 }
 
 export default {
@@ -492,7 +514,7 @@ export default {
 	},
 
 	/**
-	 * Bring the Dutch catalogue, then load the page into the editor.
+	 * Bring the Dutch catalogues, then load the page into the editor.
 	 *
 	 * @return {Promise<void>} Resolves when the page is loaded.
 	 *

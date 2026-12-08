@@ -1,5 +1,8 @@
 {
     "translations": {
+        "Placeholder": "Placeholder",
+        "Input id": "Input id",
+        "Label visible": "Label visible",
         "Portal page grid": "Portal page grid",
         "Always `grid`: a Mijn page is laid out on the shared 12-column grid.": "Always `grid`: a Mijn page is laid out on the shared 12-column grid.",
         "The contribution page's key within the app's contribution.": "The contribution page's key within the app's contribution.",
