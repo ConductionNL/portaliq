@@ -474,7 +474,9 @@ class ContributionController extends Controller implements PortalProtected {
 			return $aggregate;
 		}
 
-		return $this->pageGrids->withGrids(aggregate: $aggregate, portal: $this->requestedPortal->slug(request: $this->request));
+		// A request that names no portal reads as '' (no grids), not null: the
+		// aggregate of a resident outside any portal still answers 200.
+		return $this->pageGrids->withGrids(aggregate: $aggregate, portal: ($this->requestedPortal->slug(request: $this->request) ?? ''));
 	}//end withPageGrids()
 
 	/**
