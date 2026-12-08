@@ -136,6 +136,8 @@ class PreviewPage {
 	 * @param array{id: string, name: string, role: string, kind: string, account: string} $offered The offered account.
 	 *
 	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
 	 */
 	public function subjectOf(array $portal, array $offered): ?array {
 		$account = $this->accountOf(offered: $offered);

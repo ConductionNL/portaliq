@@ -71,6 +71,8 @@ class SubjectCollectionRows {
 	 *
 	 * @return array<int, mixed> The rows.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SchemaTenancy::isOrganisationScoped() is the one static tenancy table every read path asks.
+	 *
 	 * @spec openspec/changes/archive/2026-10-09-cases-export-own-data-pdf/tasks.md#t02
 	 */
 	public function rows(IRequest $request, array $subject, array $match, array $target): array {

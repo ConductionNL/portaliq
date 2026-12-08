@@ -67,9 +67,23 @@ class AuditTrailService implements AuditTrailServiceInterface {
 	 * claims of a waiting account (confirmed-address-joins-the-waiting-account).
 	 * `audience` is an account taking on the audience of the invitation it
 	 * redeemed, with the old and the new audience as its detail
-	 * (invitation-joins-an-unbound-account).
+	 * (invitation-joins-an-unbound-account). `preview` is a page editor reading
+	 * a Mijn page as an offered account (mijn-pages-on-grid REQ-MPG-009).
 	 */
-	public const VERBS = ['create', 'update', 'forward', 'download', 'login', 'logout', 'refresh', 'complete', 'claim', 'audience', 'admin-revoke', 'preview'];
+	public const VERBS = [
+		'create',
+		'update',
+		'forward',
+		'download',
+		'login',
+		'logout',
+		'refresh',
+		'complete',
+		'claim',
+		'audience',
+		'admin-revoke',
+		'preview',
+	];
 
 	/**
 	 * A uuid, so a target that is an object is linked to that object's history.
