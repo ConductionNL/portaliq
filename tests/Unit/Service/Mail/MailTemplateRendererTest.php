@@ -107,4 +107,17 @@ class MailTemplateRendererTest extends TestCase {
 
 		self::assertSame('B {portal}', $out['body']);
 	}//end testValuesAreNotExpandedTwice()
+	/**
+	 * Without a portal, or for a kind it does not know, nothing is read and the default is sent.
+	 *
+	 * @return void
+	 */
+	public function testNoPortalOrUnknownKindReadsNothing(): void {
+		$reader = $this->createMock(PortalObjectReader::class);
+		$reader->expects($this->never())->method('readCollection');
+		$renderer = new MailTemplateRenderer($reader);
+
+		self::assertSame(['subject' => 'S', 'body' => 'B', 'overridden' => false], $renderer->render(portal: '', key: 'invitation', values: [], subject: 'S', body: 'B'));
+		self::assertSame(['subject' => 'S', 'body' => 'B', 'overridden' => false], $renderer->render(portal: 'p', key: 'nope', values: [], subject: 'S', body: 'B'));
+	}//end testNoPortalOrUnknownKindReadsNothing()
 }//end class
