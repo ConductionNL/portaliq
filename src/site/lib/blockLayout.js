@@ -19,7 +19,7 @@
 export const PLACES = ['top', 'main', 'aside']
 
 /** The displays a portal may give a block, per block type. */
-const DISPLAYS = {
+export const DISPLAYS = {
 	steps: ['list', 'bars', 'highlight'],
 	cases: ['folder', 'compact', 'row'],
 	collection: ['list'],

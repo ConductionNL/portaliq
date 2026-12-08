@@ -25,6 +25,8 @@ const CONTROL_OF_KIND = {
 	block: 'select',
 	recordList: 'select',
 	reportCaseType: 'select',
+	// A fixed list of choices the field carries itself (`options`).
+	choice: 'select',
 }
 
 /**
@@ -160,6 +162,13 @@ export function storedContent(content) {
  */
 export function selectOptions(field, choices) {
 	const all = choices || {}
+	if (field.kind === 'choice') {
+		return (Array.isArray(field.options) ? field.options : []).map((option) => ({
+			value: String(option.value),
+			label: String(option.label || option.value),
+		}))
+	}
+
 	if (field.kind === 'block') {
 		return (all.blocks || []).map((block) => ({
 			value: String(block.id),
