@@ -123,6 +123,42 @@ class PortalPageGrids {
 	}//end withGrids()
 
 	/**
+	 * One page's grid for an editor who passed `mayEdit()`: its id and `@self.updated`
+	 * (the conflict check's marker), its published `body` and its `draftBody`; null
+	 * when the page has none yet. Only the editing context calls this, after its
+	 * own authorization guard (mijn-pages-on-grid REQ-MPG-006, REQ-MPG-007).
+	 *
+	 * @param string $portal The serving portal's slug.
+	 * @param string $app    The contributing app.
+	 * @param string $page   The contribution page's id.
+	 *
+	 * @return array{id: string|null, updated: string|null, body: array|null, draftBody: array|null}|null
+	 *
+	 * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-6
+	 */
+	public function forEditor(string $portal, string $app, string $page): ?array {
+		if ($portal === '' || $app === '' || $page === '') {
+			return null;
+		}
+
+		foreach ($this->rows->query(schema: self::SCHEMA, filters: ['portal' => $portal, 'app' => $app, 'page' => $page]) as $row) {
+			if (($row['portal'] ?? null) !== $portal || ($row['app'] ?? null) !== $app || ($row['page'] ?? null) !== $page) {
+				continue;
+			}
+
+			$updated = ($row['@self']['updated'] ?? null);
+			return [
+				'id'        => $this->rows->rowId(row: $row),
+				'updated'   => is_string($updated) === true ? $updated : null,
+				'body'      => is_array($row['body'] ?? null) === true ? $row['body'] : null,
+				'draftBody' => is_array($row['draftBody'] ?? null) === true ? $row['draftBody'] : null,
+			];
+		}
+
+		return null;
+	}//end forEditor()
+
+	/**
 	 * The published bodies of the portal's grids, keyed `<app>/<page>`; a row of another portal is never kept.
 	 *
 	 * @param string $portal The serving portal's slug.

@@ -158,6 +158,26 @@ class PortalPageGridsTest extends TestCase {
 		$this->assertArrayNotHasKey('private', $grid['widgets'][2]);
 	}//end testOnlyTheStoredWidgetShapeIsHandedOn()
 
+	public function testAnEditorGetsOnePagesGridWithItsMarkerAndDraft(): void {
+		$reader = $this->createMock(CmsRows::class);
+		$reader->expects($this->once())->method('query')
+			->with(PortalPageGrids::SCHEMA, ['portal' => 'zeist', 'app' => 'dossiq', 'page' => 'mijn-zaken'])
+			->willReturn([
+				['portal' => 'utrecht', 'app' => 'dossiq', 'page' => 'mijn-zaken', 'body' => self::BODY],
+				['portal' => 'zeist', 'app' => 'dossiq', 'page' => 'mijn-zaken', 'body' => self::BODY, 'draftBody' => ['type' => 'grid', 'widgets' => []], '@self' => ['id' => 'g-1', 'updated' => '2026-12-08T10:00:00+00:00']],
+			]);
+		$reader->method('rowId')->willReturn('g-1');
+		$grids = new PortalPageGrids($this->createMock(ContainerInterface::class), $this->createMock(LoggerInterface::class), $this->context(), $reader);
+
+		$grid = $grids->forEditor(portal: 'zeist', app: 'dossiq', page: 'mijn-zaken');
+
+		$this->assertSame('g-1', $grid['id']);
+		$this->assertSame('2026-12-08T10:00:00+00:00', $grid['updated']);
+		$this->assertSame(self::BODY, $grid['body']);
+		$this->assertSame(['type' => 'grid', 'widgets' => []], $grid['draftBody']);
+		$this->assertNull($grids->forEditor(portal: '', app: 'dossiq', page: 'mijn-zaken'));
+	}//end testAnEditorGetsOnePagesGridWithItsMarkerAndDraft()
+
 	public function testAResidentCannotReadAGridDirectly(): void {
 		// The grid's read rule names the staff group only; residents read it through this reader alone.
 		$register = json_decode((string)file_get_contents(__DIR__.'/../../../../lib/Settings/portaliq_register.json'), true);
