@@ -150,15 +150,18 @@
 			{{ tr('Open a name to see everything about it.') }}
 		</p>
 
+		<!-- On a page with a published grid the parts stand in its cells (mijn-pages-on-grid REQ-MPG-003). -->
+		<PartsFrame :grid="Boolean(pageGrid)">
 		<!-- The blocks in the parts the portal places them in (blockLayout):
 		     `top` across the width, then `main` beside an `aside` column. A
 		     page that places nothing is one part that draws as before
 		     (a-portal-lays-out-contributed-blocks). -->
 		<div
 			v-for="part in parts"
-			:key="part.place"
+			:key="part.key || part.place"
 			class="pq-contribution-page__part"
 			:class="`pq-contribution-page__part--${part.place}`"
+			:style="part.style"
 			:data-place="part.place"
 			data-testid="contribution-page-part">
 			<!-- A side-column note that stands ABOVE the blocks placed there
@@ -757,6 +760,7 @@
 					@action="openFromAction" />
 			</template>
 		</div>
+		</PartsFrame>
 		<!-- The portal's links under the record (recordHeads `foot`, board
 		     kvk/PtStatus "Terug naar het overzicht"), outlined. -->
 		<p
@@ -839,6 +843,7 @@ import {
 	pageParts,
 	withBlockLayout,
 } from '../../lib/blockLayout.js'
+import { gridOf, gridParts, withPageGrid } from '../../lib/pageGrid.js'
 import { withOwnBlockWords } from '../../lib/portalTexts.js'
 import { filledHead, headButtons, headLinks, recordHeadFor, trailCurrentOf } from '../../lib/recordHead.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
@@ -853,6 +858,7 @@ import {
 } from './collectionLoader.js'
 import { hiddenWhenEmpty } from './hiddenWhenEmpty.js'
 import { resolveBlocks, withoutRecordWrites } from './pageBlocks.js'
+import PartsFrame from './PartsFrame.js'
 import { showsRecordSwitcher } from './recordSwitcher.js'
 import { collectionsTranslator, pageLocale } from './translate.js'
 
@@ -896,6 +902,7 @@ export default {
 	name: 'ContributionPage',
 
 	components: {
+		PartsFrame,
 		CalendarBlock,
 		CollectionTable,
 		// On demand: only a collection that opted in with `exportPdf` loads it.
@@ -1120,17 +1127,29 @@ export default {
 			return accountPageTranslator(this.tr, this.lang)
 		},
 
+		/**
+		 * The page's published grid, or null: then it draws through blockLayout.
+		 *
+		 * @return {object|null}
+		 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-an-unconverted-page-must-render-through-blocklayout-a-converted-one-through-its-grid-req-mpg-003
+		 */
+		pageGrid() {
+			return gridOf(this.currentPage)
+		},
+
 		blocks() {
 			// The portal's own words for what the app wrote on the page (a je-portal's "je").
+			const worded = withOwnBlockWords(this.currentPage, this.portal?.texts, this.lang)
+			const app = this.currentContribution?.app || ''
+			// A converted page draws its grid's blocks with each widget's
+			// presentation, never also blockLayout (mijn-pages-on-grid REQ-MPG-003).
+			if (this.pageGrid) {
+				return resolveBlocks(withPageGrid(worded, this.pageGrid, app, this.lang), this.currentContribution)
+			}
 			// The portal's own layout of the app's blocks: display, heading and
 			// place (a-portal-lays-out-contributed-blocks).
 			return resolveBlocks(
-				withBlockLayout(
-					withOwnBlockWords(this.currentPage, this.portal?.texts, this.lang),
-					this.portal?.blockLayout,
-					this.currentContribution?.app || '',
-					this.lang,
-				),
+				withBlockLayout(worded, this.portal?.blockLayout, app, this.lang),
 				this.currentContribution,
 			)
 		},
@@ -1197,6 +1216,9 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 		 */
 		parts() {
+			if (this.pageGrid) {
+				return gridParts(this.visibleBlocks)
+			}
 			return pageParts(this.visibleBlocks, this.asideNotes.length > 0)
 		},
 
@@ -2876,6 +2898,28 @@ export default {
    draws as if it were not there. */
 .pq-contribution-page__part--all {
 	display: contents;
+}
+
+/* A converted page: its parts in the cells of its published grid, the same
+   12 columns and row unit as a public page, without GridStack
+   (mijn-pages-on-grid REQ-MPG-003). */
+.pq-contribution-page__grid {
+	display: grid;
+	grid-template-columns: repeat(12, minmax(0, 1fr));
+	grid-auto-rows: minmax(20px, auto);
+	gap: var(--nldesign-website-grid-gap, 8px);
+	align-items: start;
+}
+
+.pq-contribution-page__part--cell {
+	min-width: 0;
+}
+
+@media (max-width: 768px) {
+	/* On a phone every cell is full width, as on a public page. */
+	.pq-contribution-page__grid {
+		display: block;
+	}
 }
 
 /* With a side column: what stands before the parts and the top part run
