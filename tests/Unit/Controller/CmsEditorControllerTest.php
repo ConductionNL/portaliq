@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Controller;
 
+use OCA\Portaliq\Contribution\ContributionPageOutline;
 use OCA\Portaliq\Controller\CmsEditorController;
 use OCA\Portaliq\Service\Cms\CmsPublishValidator;
 use OCA\Portaliq\Service\Cms\PortalPageGrids;
@@ -50,7 +51,7 @@ class CmsEditorControllerTest extends TestCase {
 	 *
 	 * @return CmsEditorController The controller.
 	 */
-	private function controller(bool $mayEdit, ?array $portal = ['slug' => 'open-tilburg'], ?string $pageId = 'page-1', ?array $administers = null, ?PortalPageGrids $grids = null): CmsEditorController {
+	private function controller(bool $mayEdit, ?array $portal = ['slug' => 'open-tilburg'], ?string $pageId = 'page-1', ?array $administers = null, ?PortalPageGrids $grids = null, ?ContributionPageOutline $outlines = null): CmsEditorController {
 		$editor = $this->createMock(PageEditorService::class);
 		$editor->method('mayEdit')->willReturn($mayEdit);
 
@@ -80,7 +81,8 @@ class CmsEditorControllerTest extends TestCase {
 			$urls,
 			new CmsPublishValidator(),
 			$scope,
-			$grids
+			$grids,
+			$outlines
 		);
 	}//end controller()
 
@@ -140,7 +142,8 @@ class CmsEditorControllerTest extends TestCase {
 
 	/**
 	 * On a Mijn route an editor gets the app, the page and its grid with the
-	 * conflict marker, read for the serving portal (mijn-pages-on-grid task 6).
+	 * conflict marker, read for the serving portal, and the page's outline
+	 * for the first grid (mijn-pages-on-grid task 6).
 	 *
 	 * @return void
 	 *
@@ -151,10 +154,14 @@ class CmsEditorControllerTest extends TestCase {
 		$grids = $this->createMock(PortalPageGrids::class);
 		$grids->expects($this->once())->method('forEditor')->with('open-tilburg', 'dossiq', 'mijn zaken')->willReturn($grid);
 
-		$data = $this->controller(mayEdit: true, grids: $grids)->editingContext('/mijn/dossiq/mijn%20zaken')->getData();
+		$outline  = ['page' => ['id' => 'mijn zaken', 'blocks' => [['type' => 'cases', 'collection' => 'zaken']]], 'collections' => [['id' => 'zaken', 'label' => 'Mijn zaken']]];
+		$outlines = $this->createMock(ContributionPageOutline::class);
+		$outlines->expects($this->once())->method('outline')->with('dossiq', 'mijn zaken')->willReturn($outline);
+
+		$data = $this->controller(mayEdit: true, grids: $grids, outlines: $outlines)->editingContext('/mijn/dossiq/mijn%20zaken')->getData();
 
 		$this->assertTrue($data['canEdit']);
-		$this->assertSame(['app' => 'dossiq', 'page' => 'mijn zaken', 'grid' => $grid], $data['mijn']);
+		$this->assertSame(['app' => 'dossiq', 'page' => 'mijn zaken', 'grid' => $grid, 'outline' => $outline], $data['mijn']);
 		$this->assertNull($data['pageId']);
 		$this->assertNull($data['designerUrl']);
 	}//end testAnEditorOnAMijnRouteGetsThePageAndItsGrid()
@@ -171,9 +178,11 @@ class CmsEditorControllerTest extends TestCase {
 	public function testOnlyAPageEditorIsOfferedAMijnPage(): void {
 		$grids = $this->createMock(PortalPageGrids::class);
 		$grids->expects($this->never())->method('forEditor');
+		$outlines = $this->createMock(ContributionPageOutline::class);
+		$outlines->expects($this->never())->method('outline');
 
-		$admin   = $this->controller(mayEdit: false, administers: ['open-tilburg'], grids: $grids)->editingContext('/mijn/dossiq/zaken')->getData();
-		$account = $this->controller(mayEdit: false, grids: $grids)->editingContext('/mijn/dossiq/zaken')->getData();
+		$admin   = $this->controller(mayEdit: false, administers: ['open-tilburg'], grids: $grids, outlines: $outlines)->editingContext('/mijn/dossiq/zaken')->getData();
+		$account = $this->controller(mayEdit: false, grids: $grids, outlines: $outlines)->editingContext('/mijn/dossiq/zaken')->getData();
 
 		$this->assertSame(['canEdit' => false], $admin);
 		$this->assertSame(['canEdit' => false], $account);
