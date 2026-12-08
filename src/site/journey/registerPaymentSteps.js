@@ -15,7 +15,7 @@
 
 import { registerJourneyPaymentRenderer } from '@conduction/nextcloud-vue/src/utils/journeyPaymentRenderers.js'
 import { defineAsyncComponent } from 'vue'
-import { PORTAL_PAYMENT_PROVIDERS } from './paymentStep.js'
+import { PORTAL_PAYMENT_PROVIDERS } from './paymentProviders.js'
 
 /**
  * The renderer, loaded as its own chunk when a journey reaches the step.

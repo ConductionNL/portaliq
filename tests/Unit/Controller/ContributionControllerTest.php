@@ -126,6 +126,27 @@ class ContributionControllerTest extends TestCase {
 	}//end testIndexReturnsTheRegistrysAggregateForAnAuthenticatedSubject()
 
 	/**
+	 * A request that names no portal reads the Mijn grids for '' (none) and
+	 * answers 200: the slug is null there, and the grid reader takes a string.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-2
+	 */
+	public function testIndexWithoutAPortalReadsNoGridsAndAnswers200(): void {
+		$aggregate = $this->aggregate(collections: [['register' => 'r1', 'schema' => 'a']]);
+		$pageGrids = $this->createMock(originalClassName: \OCA\Portaliq\Service\Cms\PortalPageGrids::class);
+		$pageGrids->expects($this->once())->method('withGrids')
+			->with($this->anything(), '')
+			->willReturnArgument(0);
+
+		$response = $this->controller(aggregate: $aggregate, pageGrids: $pageGrids)->index();
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+
+	}//end testIndexWithoutAPortalReadsNoGridsAndAnswers200()
+
+	/**
 	 * A portal's navigation choice hides and orders the pages of the portal that serves the request.
 	 *
 	 * @spec openspec/changes/operate-pages-per-portal-and-client/tasks.md#t02
@@ -3241,6 +3262,7 @@ class ContributionControllerTest extends TestCase {
 		?\OCA\Portaliq\Service\Identity\ContactConfirmationMailer $confirmation = null,
 		string $portalHeader = '',
 		array $uploads = [],
+		?\OCA\Portaliq\Service\Cms\PortalPageGrids $pageGrids = null,
 	): ContributionController {
 		$request = $this->createMock(IRequest::class);
 		// The uploads a multipart request carries, by field (an-endpoint-form-may-carry-files).
@@ -3314,7 +3336,8 @@ class ContributionControllerTest extends TestCase {
 			null,
 			$caseTypes,
 			portals: $portals,
-			confirmation: $confirmation
+			confirmation: $confirmation,
+			pageGrids: $pageGrids
 		);
 
 	}//end controller()
