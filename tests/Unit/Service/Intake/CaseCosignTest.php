@@ -43,6 +43,9 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Portaliq\Service\Intake\DestinationRules
  *
  * @spec openspec/changes/archive/2026-12-07-cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+ * @uses \OCA\Portaliq\Service\Intake\DestinationMapping
+ * @uses \OCA\Portaliq\Service\Intake\VisibleWhenComparison
+ * @uses \OCA\Portaliq\Service\Intake\VisibleWhenLocal
  */
 class CaseCosignTest extends TestCase {
 

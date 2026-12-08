@@ -99,6 +99,10 @@ use OCA\Portaliq\Service\WriteRefusal;
  * @uses   \OCA\Portaliq\Service\Intake\VisibleWhenComparison
  * @uses   \OCA\Portaliq\Service\Intake\VisibleWhenLocal
  * @uses   \OCA\Portaliq\Contribution\ProfilePrefillKey
+ * @uses \OCA\Portaliq\Contribution\ChoiceSubmitLabelKey
+ * @uses \OCA\Portaliq\Contribution\CreateFollowUpKeys
+ * @uses \OCA\Portaliq\Contribution\InboxFormActionNormaliser
+ * @uses \OCA\Portaliq\Contribution\SessionPartyField
  */
 class ContributionControllerEndpointFormTest extends TestCase {
 
