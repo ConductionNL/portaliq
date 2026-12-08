@@ -1,6 +1,7 @@
 OC.L10N.register(
     "portaliq",
     {
+        "Not on a public page": "Niet op een openbare pagina",
         "The kind of organisation that runs the portal: a concept uri of the TOOI organisation type scheme in OpenRegister's concept register. Empty: the site says \"de organisatie\".": "Het soort organisatie dat de portal voert: een begrip-uri uit het TOOI-schema van organisatietypen in het begrippenregister van OpenRegister. Leeg: de website zegt \"de organisatie\".",
         "Organisation type label": "Naam van de soort organisatie",
         "The Dutch label of the organisation type, stored beside it on save from the concept register (\"waterschap\"); the site names the organisation's kind with it.": "De Nederlandse naam van het organisatietype, bij het opslaan uit het begrippenregister ernaast vastgelegd (\"waterschap\"); de website noemt de soort organisatie hiermee.",

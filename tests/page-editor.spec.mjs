@@ -620,7 +620,7 @@ test('the editor configures through CnAddWidgetModal, with no inspector', () => 
 	assert.match(source, /this\.editor\.replaceProps\(propsFromFormContent\(payload\?\.content\)\)/)
 	assert.match(source, /if \(configuring\?\.isNew\) \{\s*this\.editor\.removeWidget\(configuring\.id\)/)
 	// Both ways of placing a widget check whether its dialog opens.
-	assert.match(source, /@choose="addWidget"/)
+	assert.match(source, /@add="onPickerAdd"/)
 	assert.match(source, /this\.editor\.addWidgetAt\([\s\S]*?\)\s*this\.configureNewWidget\(\)/)
 	const nl = JSON.parse(readFileSync(join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
 	assert.equal(nl['This block has no settings'], 'Dit blok heeft geen instellingen')

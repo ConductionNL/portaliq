@@ -56,42 +56,51 @@
 
 		<div v-else class="page-grid-editor__panes">
 			<!--
-				THE PALETTE SITS IN THIS ROW, beside the canvas, which is why
-				the editor mounts it and no host does. A palette that covers the
-				grid cannot be dragged onto it: see WidgetPalettePanel.vue for
-				what the modal version cost. A host that mounts it itself can
-				put it back over the page, and both hosts did.
-
-				The host still owns whether it is open, through
-				`v-model:paletteOpen`, because the host owns the button and has
-				to say so with `aria-expanded`. This component holds no state of
-				its own.
+				THE SHARED WIDGET PICKER (pages-on-shared-widget-gallery D4,
+				REQ-SNW-001..004, board portaliq/PtSiteWidgetGallery): a click
+				selects a card, "Widget toevoegen" or a double click places it at
+				the first free spot, a drag places it where the drop outline
+				marks. While a card is dragged the picker collapses to its tray,
+				so nothing of it covers the canvas (REQ-SNW-004). The host still
+				owns whether it is open, through `v-model:paletteOpen`, because
+				the host owns the button and says so with `aria-expanded`.
 			-->
-			<WidgetPalettePanel
+			<CnWidgetPicker
+				ref="picker"
 				:open="paletteOpen"
-				:publicOnly="publicOnly"
-				:formSelected="formSelected"
-				@update:open="$emit('update:paletteOpen', $event)"
-				@choose="addWidget"
-				@chooseField="addFormField" />
+				:kicker="pageTitle"
+				:catalogue="pickerCards"
+				:kinds="pickerKinds"
+				:placements="state.widgets"
+				:columns="12"
+				:titleOf="titleOfPlacement"
+				data-testid="designer-widget-picker"
+				@add="onPickerAdd"
+				@dragStart="onPickerDragStart"
+				@dragEnd="onPickerDragEnd"
+				@close="$emit('update:paletteOpen', false)" />
 
-			<!--
-				A DROP TARGET AROUND THE GRID, not on each cell: the fleet's
-				grid owns what is inside it, and an empty page has no cell to
-				drop on at all. The cell comes from the pointer against the
-				canvas rectangle (`cellFromDrop`), so a drop near the right
-				edge places in the last columns and a drop on an empty canvas
-				places in the first (site-nlds-widget-palette REQ-SNW-002).
-			-->
+			<!-- The drop outline while a card is dragged or placed by keyboard. -->
+			<CnWidgetDropOutline
+				:active="dragging !== null"
+				:title="dragging ? dragging.card.title : ''"
+				:size="(dragging && dragging.size) || { w: 6, h: 4 }"
+				:columns="12"
+				:placements="state.widgets"
+				:gridElement="gridElement"
+				:keyboard="Boolean(dragging && dragging.keyboard)"
+				:start="(dragging && dragging.start) || null"
+				@drop="onOutlineDrop"
+				@cancel="onOutlineCancel" />
+
 			<section
+				ref="canvas"
 				class="page-grid-editor__canvas"
-				:class="{ 'page-grid-editor__canvas--dropping': dropping }"
-				data-testid="designer-canvas"
-				@dragover="onDragOver"
-				@dragleave="onDragLeave"
-				@drop="onDrop">
+				:class="{ 'page-grid-editor__canvas--dropping': dragging !== null }"
+				data-testid="designer-canvas">
 				<CnDashboardGrid
 					v-if="state.widgets.length"
+					ref="grid"
 					:layout="state.widgets"
 					:editable="true"
 					:columns="12"
@@ -230,11 +239,16 @@
 import {
 	CnAddWidgetModal,
 	CnDashboardGrid,
+	CnWidgetDropOutline,
+	CnWidgetPicker,
 	dashboardWidgetRegistry,
+	pushedBy,
+	shiftedDownBy,
+	widgetCatalogue,
 } from '@conduction/nextcloud-vue'
 import { translate } from '@nextcloud/l10n'
 import { NcButton, NcNoteCard } from '@nextcloud/vue'
-import WidgetPalettePanel from './WidgetPalettePanel.vue'
+import { publicWidgetKeys } from '../site/components/WidgetGrid.vue'
 import {
 	fieldsFor,
 	isPublicWidget,
@@ -243,8 +257,7 @@ import {
 import { widgetLabel, widgetWidthLine } from '../lib/widgetLabels.js'
 import { historyIntent } from './editHistory.js'
 import { missingRequired } from './fieldListForm.js'
-import { cellFromDrop } from './geometry.js'
-import { PALETTE_DRAG_TYPE } from './paletteDrag.js'
+import { portalCatalogue, portalKinds } from './portalCatalogue.js'
 import { reportPageIsCounted } from './reportExclusion.js'
 import { configuresOnAdd, WIDGET_FORM_CONTEXT } from './widgetFormContext.js'
 import {
@@ -263,8 +276,9 @@ export default {
 		CnAddWidgetModal,
 		CnDashboardGrid,
 		NcButton,
+		CnWidgetDropOutline,
+		CnWidgetPicker,
 		NcNoteCard,
-		WidgetPalettePanel,
 	},
 
 	/**
@@ -315,9 +329,10 @@ export default {
 		},
 
 		/**
-		 * Offer only widgets the public renderer mounts. The portal edit mode
-		 * sets it: on the portal a widget that renders as an empty place is
-		 * never what the editor meant to add.
+		 * Set by the portal edit mode. Kept for its hosts: the shared picker
+		 * greys every widget the public renderer does not mount, with "Niet op
+		 * een openbare pagina", in both hosts alike (pages-on-shared-widget-
+		 * gallery D4), so it no longer filters anything.
 		 */
 		publicOnly: {
 			type: Boolean,
@@ -415,13 +430,13 @@ export default {
 			pendingFieldType: '',
 
 			/**
-			 * Whether a palette drag is over the canvas right now, so the drop
-			 * target can say so. A drop target an author cannot see is a drop
-			 * they have to guess at.
+			 * The card being dragged out of the picker, or placed by keyboard,
+			 * as the picker's `drag-start` gives it (`{card, size, keyboard,
+			 * start}`); null when none is.
 			 *
-			 * @type {boolean}
+			 * @type {object|null}
 			 */
-			dropping: false,
+			dragging: null,
 
 			/**
 			 * The shared blocks an author can place, as `{id, title}`; empty
@@ -480,18 +495,6 @@ export default {
 		},
 
 		/**
-		 * Whether the selected widget is a `form`, the one place the palette's
-		 * Formulieren group adds a field to (REQ-SNW-003).
-		 *
-		 * @return {boolean} True for a selected form.
-		 *
-		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
-		 */
-		formSelected() {
-			return this.selected?.widgetKey === 'form'
-		},
-
-		/**
 		 * @return {object|null} The selected placement.
 		 *
 		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-admin-designer-and-the-portal-edit-mode-must-share-one-editor-core-req-pie-002
@@ -523,6 +526,28 @@ export default {
 		 */
 		pageTitle() {
 			return this.state.page?.title || ''
+		},
+
+		/**
+		 * The picker's cards: the public widgets placeable, the rest greyed
+		 * with "Niet op een openbare pagina" after them (REQ-SNW-001).
+		 *
+		 * @return {Array<object>} The cards.
+		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-the-palette-must-mark-widgets-that-cannot-render-on-a-public-page
+		 */
+		pickerCards() {
+			return portalCatalogue({
+				catalogue: widgetCatalogue,
+				registry: dashboardWidgetRegistry,
+				publicKeys: publicWidgetKeys(),
+			})
+		},
+
+		/**
+		 * @return {Array<{id: string, label: string}>} The picker's kinds, in the board's order.
+		 */
+		pickerKinds() {
+			return portalKinds()
 		},
 	},
 
@@ -570,92 +595,108 @@ export default {
 
 	methods: {
 		/**
-		 * Accept a palette drag over the canvas, and nothing else.
+		 * "Widget toevoegen", a double click or an Add at… choice: place the
+		 * card at the spot the picker chose (REQ-SNW-002).
 		 *
-		 * The default has to be prevented for a drop to happen at all; it is
-		 * prevented only for the palette's own media type, so dragging a file
-		 * or a selection onto the canvas keeps the browser's behaviour.
-		 *
-		 * @param {DragEvent} event The drag.
+		 * @param {{card: object, spot: object}} add The picker's `add`.
 		 * @return {void}
-		 *
-		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
+		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
 		 */
-		onDragOver(event) {
-			if (!event?.dataTransfer?.types?.includes(PALETTE_DRAG_TYPE)) {
-				return
-			}
-
-			event.preventDefault()
-			event.dataTransfer.dropEffect = 'copy'
-			this.dropping = true
+		onPickerAdd({ card, spot }) {
+			this.place(card, spot)
 		},
 
 		/**
-		 * Stop saying the canvas is a drop target once the drag leaves it.
+		 * A card is dragged, or Add at… > Kies kolom en rij started: the drop
+		 * outline shows.
 		 *
-		 * `dragleave` fires for every child the pointer crosses, so a plain
-		 * handler flickers the highlight off and on while the drag is still
-		 * inside. It is only a leave when the drag went somewhere the canvas
-		 * does not contain.
-		 *
-		 * @param {DragEvent} event The drag.
+		 * @param {object} drag The picker's `drag-start`.
 		 * @return {void}
-		 *
-		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
 		 */
-		onDragLeave(event) {
-			const canvas = event?.currentTarget
-			const to = event?.relatedTarget
-			if (to && canvas?.contains?.(to)) {
-				return
-			}
-			this.dropping = false
+		onPickerDragStart(drag) {
+			this.dragging = drag
 		},
 
 		/**
-		 * Place the dragged widget where it was dropped.
+		 * The drag ended and the picker's window is back.
 		 *
-		 * @param {DragEvent} event The drop.
 		 * @return {void}
-		 *
-		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
 		 */
-		onDrop(event) {
-			this.dropping = false
-			const key = event?.dataTransfer?.getData?.(PALETTE_DRAG_TYPE) || ''
-			if (key === '') {
+		onPickerDragEnd() {
+			this.dragging = null
+		},
+
+		/**
+		 * Dropped on the outlined cells (or Enter in keyboard mode): place the
+		 * dragged card there and bring the picker back.
+		 *
+		 * @param {{x: number, y: number, w: number, h: number, makeRoom: boolean}} spot Where it goes.
+		 * @return {void}
+		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
+		 */
+		onOutlineDrop(spot) {
+			const card = this.dragging ? this.dragging.card : null
+			if (card) {
+				this.place(card, spot)
+			}
+			this.$refs.picker?.endDrag?.()
+			this.dragging = null
+		},
+
+		/**
+		 * Escape or a drop outside the grid: nothing is placed and the picker
+		 * comes back open (REQ-SNW-004).
+		 *
+		 * @return {void}
+		 */
+		onOutlineCancel() {
+			this.$refs.picker?.endDrag?.()
+			this.dragging = null
+		},
+
+		/**
+		 * Place a card's widget at a spot, making room when the spot asks for
+		 * it (taken cells push the widgets below down; the top moves every
+		 * widget down), select it, and open its dialog when its defaults
+		 * leave a required field empty. A greyed card is never placed.
+		 *
+		 * @param {object} card The picker card.
+		 * @param {{x: number, y: number, w: number, h: number, makeRoom: (boolean|string)}} spot Where it goes.
+		 * @return {void}
+		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
+		 */
+		place(card, spot) {
+			if (!card || card.unavailable || !spot) {
 				return
 			}
-
-			event.preventDefault()
-			const rect = event.currentTarget?.getBoundingClientRect?.() || {
-				left: 0,
-				top: 0,
-				width: 0,
+			let moves = []
+			if (spot.makeRoom === 'all') {
+				moves = shiftedDownBy(spot, this.state.widgets)
+			} else if (spot.makeRoom) {
+				moves = pushedBy(spot, this.state.widgets)
 			}
-			this.editor.addWidgetAt(
-				key,
-				cellFromDrop({
-					x: event.clientX,
-					y: event.clientY,
-					left: rect.left,
-					top: rect.top,
-					width: rect.width,
-				}),
-			)
+			this.editor.addWidgetAt(card.type, { gridX: spot.x, gridY: spot.y }, moves)
 			this.configureNewWidget()
 		},
 
 		/**
-		 * Place a widget from the palette below everything.
+		 * The element the drop outline measures: the grid, or the canvas of a
+		 * page without widgets, so a first widget can be dropped too.
 		 *
-		 * @param {string} key The widget key.
-		 * @return {void}
+		 * @return {HTMLElement|null} The element.
 		 */
-		addWidget(key) {
-			this.editor.addWidget(key)
-			this.configureNewWidget()
+		gridElement() {
+			return this.$refs.grid?.$el || this.$refs.canvas || null
+		},
+
+		/**
+		 * The name of a placed widget, for the picker's "Onderaan, na <widget>".
+		 *
+		 * @param {object} placement A placement.
+		 * @return {string} Its name.
+		 */
+		titleOfPlacement(placement) {
+			return this.labelOf(placement?.widgetKey || '')
 		},
 
 		/**
@@ -852,25 +893,6 @@ export default {
 				return { source: props.markdown || '' }
 			}
 			return props
-		},
-
-		/**
-		 * Add a field of TYPE from the palette's Formulieren group to the
-		 * selected form: its dialog opens and adds the field there, where the
-		 * field list lives now. Nothing happens without a selected form: a
-		 * field never lands on the grid.
-		 *
-		 * @param {string} type The field type from the Formulieren group.
-		 * @return {void}
-		 *
-		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
-		 */
-		addFormField(type) {
-			if (!this.formSelected) {
-				return
-			}
-			this.pendingFieldType = type
-			this.configure(this.selected.id)
 		},
 	},
 }

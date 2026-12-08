@@ -100,10 +100,10 @@ test('the editor reaches openregister under the instance root, not a guessed web
 	assert.match(read('src/editor/instanceUrl.js'), /instanceRootFrom\(resolveApiBase\(\)\)/)
 })
 
-test('the palette limited to public widgets offers only what the renderer mounts', async () => {
-	const palette = read('src/editor/WidgetPalettePanel.vue')
-	assert.match(palette, /publicOnly/)
-	assert.match(palette, /entry\.publicSafe/)
+test('the picker greys what the public renderer does not mount, from the renderer\'s own list', async () => {
+	const editor = read('src/editor/PageGridEditor.vue')
+	assert.match(editor, /portalCatalogue\(\{\s*catalogue: widgetCatalogue,\s*registry: dashboardWidgetRegistry,\s*publicKeys: publicWidgetKeys\(\),/)
+	assert.match(read('src/editor/portalCatalogue.js'), /t\('portaliq', 'Not on a public page'\)/)
 })
 
 // The budget is read from webpack.site.js, the one place it is set, so a raise

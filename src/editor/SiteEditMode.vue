@@ -48,7 +48,7 @@
 					data-testid="site-edit-add"
 					:disabled="state.loading || state.kind !== 'grid'"
 					:aria-expanded="paletteOpen"
-					aria-controls="widget-palette"
+					aria-haspopup="dialog"
 					@click="paletteOpen = !paletteOpen">
 					{{ t('portaliq', 'Add widget') }}
 				</NcButton>
@@ -599,6 +599,7 @@ body {
 	--border-radius-element: 8px;
 	--border-radius-large: 10px;
 	--border-radius-container: 12px;
+	--border-radius-pill: var(--border-radius-container);
 	--default-clickable-area: 34px;
 	--clickable-area-small: 24px;
 	--default-grid-baseline: 4px;

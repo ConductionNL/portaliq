@@ -23,6 +23,7 @@ import {
 	addWidgetAt,
 	applyLayout,
 	cloneWidgets,
+	moveRows,
 	removeWidget,
 	replaceWidgetProps,
 	setWidgetProp,
@@ -315,12 +316,13 @@ export function createPageEditor({
 		 *
 		 * @param {string} key The widget key.
 		 * @param {{gridX: number, gridY: number}} cell Where it was dropped.
+		 * @param {Array<{id: string, gridY: number}>} [moves] The rows other widgets move to, to make room; one undo step with the add.
 		 * @return {void}
 		 */
-		addWidgetAt(key, cell) {
+		addWidgetAt(key, cell, moves = []) {
 			change(() => {
 				const result = addWidgetAt(
-					state.widgets,
+					moves.length ? moveRows(state.widgets, moves) : state.widgets,
 					key,
 					defaultSizeFor(key),
 					cell,

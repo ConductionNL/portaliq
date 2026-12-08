@@ -1,6 +1,7 @@
 OC.L10N.register(
     "portaliq",
     {
+        "Not on a public page": "Not on a public page",
         "Choose media": "Choose media",
         "A part with a text shows \"Hulp bij deze pagina\" under its heading; a part without shows nothing.": "A part with a text shows \"Hulp bij deze pagina\" under its heading; a part without shows nothing.",
         "An e-mail address looks like info@example.nl.": "An e-mail address looks like info@example.nl.",
