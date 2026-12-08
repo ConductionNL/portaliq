@@ -14,7 +14,7 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createGridSaver, gridObject } from '../src/editor/gridSaver.js'
+import { createGridSaver, gridObject, isGridExists } from '../src/editor/gridSaver.js'
 import { createPageEditor, isConflict } from '../src/editor/index.js'
 
 const TARGET = { portal: 'kvk', app: 'dossiq', page: 'zaken', title: 'Mijn zaken' }
@@ -121,6 +121,62 @@ test('a 409 from the object API is a conflict', async () => {
 	})
 	const loaded = await saver.load()
 	await assert.rejects(saver.save('', loaded.page, loaded.version), (error) => isConflict(error) && error.changedAt === 'u-3')
+})
+
+test('a grid created by someone else while converting is refused as a grid that exists', async () => {
+	const { saver, calls, store } = fake()
+	const editor = createPageEditor({ saver, pageId: 'mijn:dossiq/zaken', t: (app, text) => text })
+	await editor.load()
+	store.grid = { id: 'g-7', updated: 'u-7', body: FIRST, draftBody: null }
+	await editor.saveDraft()
+	assert.equal(calls.length, 0)
+	assert.deepEqual(editor.state.conflict, { changedAt: 'u-7' })
+	assert.match(editor.state.error, /already has a layout/)
+})
+
+test('a second grid the server refuses is never stored and the editor says the page has one', async () => {
+	const posted = []
+	const saver = createGridSaver({
+		readGrid: async () => null,
+		firstDraft: () => structuredClone(FIRST),
+		target: TARGET,
+		url: (id) => id,
+		post: async (url, payload) => {
+			posted.push(payload)
+			throw Object.assign(new Error('Unprocessable'), {
+				response: { status: 422, data: { error: 'The combination portal and app and page is already in use.', errors: { code: 'unique-constraint-breached', conflictingObject: 'g-1' } } },
+			})
+		},
+		put: async () => {
+			throw new Error('a refused create is never retried as an update')
+		},
+		del: async () => {},
+	})
+	const editor = createPageEditor({ saver, pageId: 'mijn:dossiq/zaken', t: (app, text) => text })
+	await editor.load()
+	await editor.saveDraft()
+	assert.equal(posted.length, 1)
+	assert.ok(editor.state.conflict)
+	assert.match(editor.state.error, /already has a layout/)
+	assert.equal(saver.converting(), true)
+	await assert.rejects(saver.save('', { draftBody: FIRST }, ''), (error) => isGridExists(error) && isConflict(error))
+})
+
+test('a 422 that is not a uniqueness refusal stays the failure it is', async () => {
+	const refusal = Object.assign(new Error('invalid'), { response: { status: 422, data: { error: 'invalid' } } })
+	const saver = createGridSaver({
+		readGrid: async () => null,
+		firstDraft: () => FIRST,
+		target: TARGET,
+		url: (id) => id,
+		post: async () => {
+			throw refusal
+		},
+		put: async () => {},
+		del: async () => {},
+	})
+	await saver.load()
+	await assert.rejects(saver.save('', { draftBody: FIRST }, ''), (error) => error === refusal)
 })
 
 test('restoring the standard layout deletes the grid, checked against the version', async () => {

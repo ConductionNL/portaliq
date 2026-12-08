@@ -146,6 +146,22 @@ Who may edit a portal's Mijn pages SHALL be the portal's page editor groups, che
 - **WHEN** they request a `portalPageGrid` object from OpenRegister's object API
 - **THEN** the request is refused
 
+### Requirement: A Mijn page MUST hold at most one grid (REQ-MPG-010)
+
+A second `portalPageGrid` for the same `portal`, `app` and `page` SHALL never be stored. The `portalPageGrid` schema SHALL declare a `refuse` uniqueness constraint over `portal`, `app` and `page`, so OpenRegister refuses at the write, for every writer, a create or update that repeats a stored grid's three values; it looks the stored grid up itself, so a writer who may not read grids is refused all the same. The refusal SHALL name only that the combination is taken and the stored grid's id, never its `body` or `draftBody`. The editor SHALL show the refusal as a conflict that says the page already has a layout and offers to reload, and SHALL NOT retry it as a second create. This requirement SHALL NOT change who may read, create, update or delete a grid (REQ-MPG-007).
+
+#### Scenario: A second grid for the same page is never stored
+- **GIVEN** a Mijn page of dossiq on the portal `zuidwaard` whose `portalPageGrid` is stored
+- **WHEN** a page editor whose edit mode opened the page as unconverted saves, and the save creates a `portalPageGrid` for `zuidwaard`, `dossiq` and that page
+- **THEN** OpenRegister refuses the write, the stored grid is unchanged and still the only one, and the editor reads "This page already has a layout, so yours was not stored as a second one. Reload the page to edit that layout." with the reload offered
+- @e2e exclude Two editors racing a first save cannot be staged deterministically in the browser; covered by PHPUnit (the schema's constraint) and tests/mijn-grid-saver.spec.mjs (the refusal shown, never retried)
+
+#### Scenario: A grid created meanwhile is a conflict before any write
+- **GIVEN** an editor who opened a Mijn page while it had no grid
+- **WHEN** another editor converts the page and the first then saves
+- **THEN** no write is sent, and the editor reads that the page already has a layout
+- @e2e exclude A race between two editors; covered by tests/mijn-grid-saver.spec.mjs
+
 ### Requirement: A preview account MUST be one the portal offers for preview, read only and logged (REQ-MPG-009)
 
 The edit mode SHALL offer as preview accounts only the portal accounts the portal names for preview: the example residents of an installed example set (example-resident) and the accounts the portal's admin scope lists in the portal's `previewAccounts`. The list SHALL show each account's name and role. Choosing one SHALL make the server read the page's blocks under that account's scope and trust level, as for that account signed in, for an editor who passes `mayEdit()` only. A preview read SHALL never run an action, a write or a forward, and SHALL NOT mark anything read. Every preview read SHALL be recorded in the audit trail with the editor and the account. An account the portal does not offer for preview SHALL be refused with the same answer as an unknown one.

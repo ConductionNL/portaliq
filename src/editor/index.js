@@ -80,9 +80,9 @@ export {
 	formRowEditable,
 	refusalOf,
 } from './formRowFields.js'
-export { createPageEditor } from './pageEditor.js'
+export { conflictFailure, createPageEditor } from './pageEditor.js'
 export { createPageSaver, isConflict, PageConflictError } from './pageSaver.js'
-export { createGridSaver } from './gridSaver.js'
+export { createGridSaver, GridExistsError, isGridExists } from './gridSaver.js'
 export {
 	buildPageTree,
 	canDeletePage,

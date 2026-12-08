@@ -2064,6 +2064,7 @@ OC.L10N.register(
         "Published.": "Gepubliceerd.",
         "Draft discarded.": "Concept verwijderd.",
         "Someone else saved this page after you opened it, so your changes were not saved. Reload the page to see their version, then make your changes again.": "Iemand anders heeft deze pagina opgeslagen nadat jij hem opende, dus jouw wijzigingen zijn niet opgeslagen. Laad de pagina opnieuw om die versie te zien en breng je wijzigingen daarna opnieuw aan.",
+        "This page already has a layout, so yours was not stored as a second one. Reload the page to edit that layout.": "Deze pagina heeft al een indeling, dus de jouwe is niet als tweede opgeslagen. Laad de pagina opnieuw om die indeling te bewerken.",
         "Saving failed. Nothing was changed.": "Opslaan is mislukt. Er is niets veranderd.",
         "unpublished draft": "ongepubliceerd concept",
         "markdown page": "markdownpagina",
