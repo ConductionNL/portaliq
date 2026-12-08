@@ -278,4 +278,17 @@ class CmsEditorControllerTest extends TestCase {
 			$this->assertSame('private, no-store', $headers['Cache-Control'] ?? null);
 		}
 	}//end testTheAnswerIsNeverCacheable()
+
+
+	/**
+	 * An editor asking the publish check about a malformed slug is refused.
+	 *
+	 * @return void
+	 */
+	public function testThePublishCheckRefusesAMalformedPortal(): void {
+		$response = $this->controller(mayEdit: true)->publishCheck('../Zeist');
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['error' => 'invalid_portal'], $response->getData());
+	}//end testThePublishCheckRefusesAMalformedPortal()
 }//end class
