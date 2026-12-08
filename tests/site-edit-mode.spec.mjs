@@ -67,17 +67,21 @@ test('the site loads the editor as its own bundle, never in its entry', () => {
 	assert.doesNotMatch(loader, /^import /m, 'the loader in the entry imports nothing')
 	const main = read('src/editor/siteEditorMain.js')
 	assert.match(main, /window\.PortaliqSiteEditor = \{ mount \}/)
+	assert.match(main, /unmount\.command = /)
 	const config = read('webpack.site.js')
 	assert.match(config, /'portaliq-site-editor': path\.join\(\s*__dirname,\s*'src',\s*'editor',\s*'siteEditorMain\.js',?\s*\)/)
 	assert.match(config, /module\.exports = \[site, editor(, embed)?(, journey)?\]/)
 })
 
-test('the edit control offers editing in place for a page, and the designer as a second way', () => {
-	const button = read('src/site/components/SiteEditButton.vue')
-	assert.match(button, /Deze pagina bewerken/)
-	assert.match(button, /emit: 'edit'/)
-	assert.match(button, /\$emit\(action\.emit/)
-	assert.match(button, /In de beheeromgeving openen/)
+test('the edit control is the shared buildiq square in the header, loaded on demand', () => {
+	const square = read('src/site/components/SiteBuildiqSquare.vue')
+	assert.match(square, /import \{ CnBuildiqSquare \} from '@conduction\/nextcloud-vue\/public'/)
+	assert.match(square, /buildiqSquareActions\(this\.context, this\.editing\)/)
+	const app = read('src/site/App.vue')
+	assert.match(app, /#beheer>\s*<SiteBuildiqSquare/)
+	assert.match(app, /import\([^)]*'\.\/components\/SiteBuildiqSquare\.vue'\)/)
+	assert.doesNotMatch(app, /SiteEditButton/)
+	assert.match(read('src/site/components/BrandHeader.vue'), /<slot name="beheer" \/>/)
 })
 
 test('the portal edit mode is the shared editor with a public palette', () => {
@@ -86,6 +90,7 @@ test('the portal edit mode is the shared editor with a public palette', () => {
 	assert.match(mode, /<PageGridEditor/)
 	assert.match(mode, /<PageGridEditor[\s\S]*?publicOnly/)
 	assert.match(mode, /<CnPageHistoryDialog/)
+	assert.match(mode, /command\(key\) \{/)
 	for (const id of ['site-edit-save', 'site-edit-publish', 'site-edit-discard', 'site-edit-undo', 'site-edit-redo', 'site-edit-leave', 'site-edit-history']) {
 		assert.match(mode, new RegExp(`data-testid="${id}"`), id)
 	}
@@ -180,8 +185,8 @@ test('a fresh page read goes past the browser cache, an ordinary one does not', 
 
 test('the editor tells the site it published, and the site re-reads the page fresh', () => {
 	const main = read('src/editor/siteEditorMain.js')
-	assert.match(main, /function mount\(element, \{ pageId, portal, onLeave, onSaved \}\)/)
-	assert.match(main, /h\(SiteEditMode, \{ pageId, portal, onLeave, onSaved \}\)/)
+	assert.match(main, /function mount\(element, \{ pageId, portal, onLeave, onSaved, panel = '' \}\)/)
+	assert.match(main, /h\(SiteEditMode, \{ ref: mode, pageId, portal, onLeave, onSaved, initialPanel: panel \}\)/)
 	const mode = read('src/editor/SiteEditMode.vue')
 	assert.match(mode, /this\.\$emit\('saved'\)/)
 	const app = read('src/site/App.vue')

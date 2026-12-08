@@ -156,7 +156,7 @@
 				-->
 				<NcButton
 					v-if="page.route && !embedded"
-					:href="siteUrl"
+					:href="siteEditUrl"
 					data-testid="designer-view-on-site">
 					{{ t('portaliq', 'View on the site') }}
 				</NcButton>
@@ -248,6 +248,7 @@ import { withMedia } from '../lib/mediaLibrary.js'
 import { pageHistoryLoader } from '../lib/pageHistory.js'
 import { pageSiteUrl } from '../lib/pageSiteUrl.js'
 import { defaultSizeFor } from '../lib/pageWidgetCatalogue.js'
+import { withEditParameter } from '../site/lib/buildiqSquareActions.js'
 
 export default {
 	name: 'PageLayoutDesigner',
@@ -360,6 +361,16 @@ export default {
 		 */
 		siteUrl() {
 			return pageSiteUrl(this.page, generateUrl)
+		},
+
+		/**
+		 * The page on the site, opening there in edit mode once (`cn_edit=1`).
+		 *
+		 * @return {string} The site URL with the edit parameter.
+		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-a-site-address-must-open-edit-mode-with-cn_edit1-req-pgw-005
+		 */
+		siteEditUrl() {
+			return withEditParameter(this.siteUrl)
 		},
 	},
 

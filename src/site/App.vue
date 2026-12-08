@@ -95,6 +95,14 @@
 				     puts the chooser there (residentMenu.actingForInHeader,
 				     board rijkshuisstijl/PtOverview: 'Kies boven in het menu
 				     voor wie u kijkt'). -->
+				<!-- The buildiq square beside the signed-in pill, only for an
+				     editor (pages-on-shared-widget-gallery REQ-PGW-004). -->
+				<template v-if="editing" #beheer>
+					<SiteBuildiqSquare
+						:context="editing"
+						:editing="editingPage"
+						@action="onBuildiqAction" />
+				</template>
 				<template v-if="actingForInHeader" #account>
 					<ActingForBar
 						compact
@@ -586,15 +594,16 @@
 		</template>
 
 		<!--
-			THE EDITING DOOR, and it is last in the document on purpose: it is
-			an addition for the few visitors who may edit, so it comes after
-			everything every visitor came for. It renders nothing at all until
-			the probe has said yes — see `refreshEditingContext`.
+			THE EDITING DOOR when the header region holds no brand header: the
+			same buildiq square, last in the document. It renders nothing at
+			all until the probe has said yes — see `refreshEditingContext`.
 		-->
-		<SiteEditButton
-			v-if="editing && !editMode"
-			:context="editing"
-			@edit="enterEditMode" />
+		<div v-if="editing && !headerHasBrandHeader" class="container pq-site__beheer">
+			<SiteBuildiqSquare
+				:context="editing"
+				:editing="editingPage"
+				@action="onBuildiqAction" />
+		</div>
 	</div>
 </template>
 
@@ -645,6 +654,7 @@ import {
 	takeSigninFailed,
 } from './lib/authApi.js'
 import { withoutStyling } from './lib/blockProps.js'
+import { asksForEditMode, withoutEditParameter } from './lib/buildiqSquareActions.js'
 import { captureLanding } from './lib/campaignTracking.js'
 import { runtimeConfig } from './lib/contentApi.js'
 import {
@@ -773,8 +783,8 @@ const NotFoundPage = defineAsyncComponent(
 const ContributionPage = defineAsyncComponent(
 	() => import('./components/ContributionPage.vue'),
 )
-const SiteEditButton = defineAsyncComponent(
-	() => import('./components/SiteEditButton.vue'),
+const SiteBuildiqSquare = defineAsyncComponent(
+	() => import(/* webpackChunkName: "buildiq-square" */ './components/SiteBuildiqSquare.vue'),
 )
 // The warning before an inactivity sign-out shows only once a session goes
 // idle, so it loads then and the site entry stays inside its size budget.
@@ -859,7 +869,7 @@ export default {
 		DocumentPage,
 		AccessibilityStatementPage,
 		FederatedSearchBlock,
-		SiteEditButton,
+		SiteBuildiqSquare,
 		SiteNotices,
 		WidgetGrid,
 	},
@@ -1461,6 +1471,17 @@ export default {
 		 */
 		editingPage() {
 			return Boolean(this.editMode && this.editing && this.editing.pageId)
+		},
+
+		/**
+		 * Whether the header region draws the brand header, which carries the
+		 * buildiq square in its utility row.
+		 *
+		 * @return {boolean} True when a `brandHeader` block is in the header.
+		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
+		 */
+		headerHasBrandHeader() {
+			return (this.regions?.header || []).some((block) => block && block.widgetKey === 'brandHeader')
 		},
 
 		/**
@@ -3428,6 +3449,47 @@ export default {
 		},
 
 		/**
+		 * Run what the buildiq square's menu chose (REQ-PGW-004). Outside edit
+		 * mode "Pagina bewerken" opens it, and Pagina's… and Menu… open it with
+		 * that panel; in edit mode every choice goes to the editor.
+		 *
+		 * @param {string} key The action's key.
+		 * @return {Promise<void>} Resolves when the action ran.
+		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
+		 */
+		async onBuildiqAction(key) {
+			if (this.editMode) {
+				if (this.unmountEditor && typeof this.unmountEditor.command === 'function') {
+					this.unmountEditor.command(key)
+				}
+				return
+			}
+			if (key === 'edit') {
+				await this.enterEditMode()
+			} else if (key === 'pages' || key === 'menu') {
+				await this.enterEditMode(key)
+			}
+		},
+
+		/**
+		 * Open edit mode once for an address with `cn_edit=1`, then take the
+		 * parameter off the address so a reload does not open it again
+		 * (REQ-PGW-005). Only called once the editing context said yes.
+		 *
+		 * @return {Promise<void>} Resolves when edit mode is open, or at once.
+		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-a-site-address-must-open-edit-mode-with-cn_edit1-req-pgw-005
+		 */
+		async openEditModeFromAddress() {
+			if (typeof window === 'undefined' || !asksForEditMode(window.location.search)) {
+				return
+			}
+			window.history.replaceState(window.history.state, '', withoutEditParameter(window.location.href))
+			if (this.editing && this.editing.pageId) {
+				await this.enterEditMode()
+			}
+		},
+
+		/**
 		 * Leave edit mode and read the page again.
 		 *
 		 * @return {Promise<void>} Resolves when the page is shown.
@@ -3472,11 +3534,15 @@ export default {
 		/**
 		 * Load the editor bundle and mount it where the page was.
 		 *
+		 * @param {string} [panel] A panel to open at once (`pages` or `menu`); a click event counts as none.
 		 * @return {Promise<void>} Resolves when the editor is mounted.
 		 *
 		 * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-an-editor-must-be-able-to-edit-a-page-in-place-on-the-portal-req-pie-006
 		 */
-		async enterEditMode() {
+		async enterEditMode(panel = '') {
+			if (this.editMode) {
+				return
+			}
 			this.editMode = true
 			this.editorStatus = 'De editor wordt geladen…'
 			try {
@@ -3490,6 +3556,7 @@ export default {
 					portal: (this.site && this.site.slug) || this.portalSlug || '',
 					onLeave: () => this.leaveEditMode(),
 					onSaved: () => this.refreshShownPage(),
+					panel: typeof panel === 'string' ? panel : '',
 				})
 				this.editorStatus = ''
 			} catch {
@@ -3528,6 +3595,7 @@ export default {
 			}
 
 			this.editing = context
+			await this.openEditModeFromAddress()
 		},
 
 		/**
