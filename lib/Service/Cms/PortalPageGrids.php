@@ -123,6 +123,76 @@ class PortalPageGrids {
 	}//end withGrids()
 
 	/**
+	 * One page's grid for an editor who passed `mayEdit()`: its id and `@self.updated`
+	 * (the conflict check's marker), its published `body` and its `draftBody`; null
+	 * when the page has none yet. Only the editing context calls this, after its
+	 * own authorization guard (mijn-pages-on-grid REQ-MPG-006, REQ-MPG-007).
+	 *
+	 * @param string $portal The serving portal's slug.
+	 * @param string $app    The contributing app.
+	 * @param string $page   The contribution page's id.
+	 *
+	 * @return array{id: string|null, updated: string|null, body: array|null, draftBody: array|null}|null
+	 *
+	 * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-6
+	 */
+	public function forEditor(string $portal, string $app, string $page): ?array {
+		if ($portal === '' || $app === '' || $page === '') {
+			return null;
+		}
+
+		foreach ($this->rows->query(schema: self::SCHEMA, filters: ['portal' => $portal, 'app' => $app, 'page' => $page]) as $row) {
+			if ([($row['portal'] ?? null), ($row['app'] ?? null), ($row['page'] ?? null)] === [$portal, $app, $page]) {
+				return $this->editorRow(row: $row);
+			}
+		}
+
+		return null;
+	}//end forEditor()
+
+	/**
+	 * A grid row as the editor gets it.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return array{id: string|null, updated: string|null, body: array|null, draftBody: array|null}
+	 */
+	private function editorRow(array $row): array {
+		return [
+			'id'        => $this->rows->rowId(row: $row),
+			'updated'   => self::stringOrNull(value: ($row['@self']['updated'] ?? null)),
+			'body'      => self::arrayOrNull(value: ($row['body'] ?? null)),
+			'draftBody' => self::arrayOrNull(value: ($row['draftBody'] ?? null)),
+		];
+	}//end editorRow()
+
+	/**
+	 * @param mixed $value A value.
+	 *
+	 * @return string|null The value when it is a string.
+	 */
+	private static function stringOrNull(mixed $value): ?string {
+		if (is_string($value) === true) {
+			return $value;
+		}
+
+		return null;
+	}//end stringOrNull()
+
+	/**
+	 * @param mixed $value A value.
+	 *
+	 * @return array|null The value when it is an array.
+	 */
+	private static function arrayOrNull(mixed $value): ?array {
+		if (is_array($value) === true) {
+			return $value;
+		}
+
+		return null;
+	}//end arrayOrNull()
+
+	/**
 	 * The published bodies of the portal's grids, keyed `<app>/<page>`; a row of another portal is never kept.
 	 *
 	 * @param string $portal The serving portal's slug.
@@ -186,7 +256,7 @@ class PortalPageGrids {
 				'gridY'      => $bottom,
 				'gridWidth'  => self::COLUMNS,
 				'gridHeight' => self::ADDED_HEIGHT,
-				'props'      => ['block' => self::reference(block: $block, app: $app, pageId: $pageId)],
+				'props'      => ['block' => (new GridBlockReference())->reference(block: $block, app: $app, pageId: $pageId)],
 				'added'      => true,
 			];
 			$bottom += self::ADDED_HEIGHT;
@@ -223,7 +293,7 @@ class PortalPageGrids {
 		}
 
 		foreach ($blocks as $index => $block) {
-			if (isset($used[$index]) === false && self::matches(ref: $ref, block: $block, app: $app, pageId: $pageId) === true) {
+			if (isset($used[$index]) === false && (new GridBlockReference())->matches(ref: $ref, block: $block, app: $app, pageId: $pageId) === true) {
 				$used[$index] = true;
 				return array_intersect_key($widget, array_flip(self::WIDGET_KEYS));
 			}
@@ -231,61 +301,4 @@ class PortalPageGrids {
 
 		return null;
 	}//end kept()
-
-	/**
-	 * Whether a widget's block reference names this block of this app's page.
-	 *
-	 * @param array<string, mixed> $ref    The widget's `block`.
-	 * @param array<string, mixed> $block  A block of the page.
-	 * @param string               $app    The contributing app.
-	 * @param string               $pageId The page id.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-2
-	 */
-	public static function matches(array $ref, array $block, string $app, string $pageId): bool {
-		if (($ref['app'] ?? null) !== $app || ($ref['page'] ?? null) !== $pageId) {
-			return false;
-		}
-
-		if (($ref['type'] ?? null) !== ($block['type'] ?? null) || (string)($ref['collection'] ?? '') !== (string)($block['collection'] ?? '')) {
-			return false;
-		}
-
-		if (isset($ref['blockDisplay']) === true && $ref['blockDisplay'] !== (string)($block['display'] ?? '')) {
-			return false;
-		}
-
-		return isset($ref['blockTogether']) === false || (bool)$ref['blockTogether'] === (($block['together'] ?? false) === true);
-	}//end matches()
-
-	/**
-	 * The reference a widget keeps to a block, as the editor writes it (mijnGrid.js `blockReference`).
-	 *
-	 * @param array<string, mixed> $block  The block.
-	 * @param string               $app    The contributing app.
-	 * @param string               $pageId The page id.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-2
-	 */
-	public static function reference(array $block, string $app, string $pageId): array {
-		$ref = [
-			'app'        => $app,
-			'page'       => $pageId,
-			'type'       => (string)($block['type'] ?? ''),
-			'collection' => (string)($block['collection'] ?? ''),
-		];
-		if (is_string($block['display'] ?? null) === true && $block['display'] !== '') {
-			$ref['blockDisplay'] = $block['display'];
-		}
-
-		if (($block['together'] ?? false) === true) {
-			$ref['blockTogether'] = true;
-		}
-
-		return $ref;
-	}//end reference()
 }//end class

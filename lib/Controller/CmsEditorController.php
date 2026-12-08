@@ -32,6 +32,7 @@ use OCA\Portaliq\Kernel\Contracts\CmsReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\PageEditorServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
 use OCA\Portaliq\Service\Cms\CmsPublishValidator;
+use OCA\Portaliq\Service\Cms\PortalPageGrids;
 use OCA\Portaliq\Service\Tenancy\PortalAdminScope;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -73,6 +74,7 @@ class CmsEditorController extends Controller {
 	 * @param IURLGenerator     $urls       Builds the links into the app.
 	 * @param CmsPublishValidatorInterface $publishValidator Finds what would render broken before publishing.
 	 * @param PortalAdminScope|null        $scope            The portal's own administrators, who edit that portal only.
+	 * @param PortalPageGrids|null         $pageGrids        A Mijn page's grid, handed to the editor after the guard.
 	 *
 	 * @return void
 	 */
@@ -85,6 +87,7 @@ class CmsEditorController extends Controller {
 		private readonly IURLGenerator $urls,
 		private readonly CmsPublishValidatorInterface $publishValidator = new CmsPublishValidator(),
 		private readonly ?PortalAdminScope $scope = null,
+		private readonly ?PortalPageGrids $pageGrids = null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -126,6 +129,19 @@ class CmsEditorController extends Controller {
 		}
 
 		$normalised = '/'.ltrim((string)($route ?? ''), '/');
+		$mijn       = self::mijnPageOf(route: $normalised);
+		if ($mijn !== null) {
+			// A Mijn page is edited by the page editor groups only; a portal
+			// administrator who is not one is not offered it (mijn-pages-on-grid REQ-MPG-007).
+			if ($editor === false) {
+				return $this->uncacheable(payload: ['canEdit' => false]);
+			}
+
+			$payload         = $this->context(pageId: null);
+			$payload['mijn'] = $mijn + ['grid' => $this->pageGrids?->forEditor(portal: (string)$resolved['slug'], app: $mijn['app'], page: $mijn['page'])];
+			return $this->uncacheable(payload: $payload);
+		}
+
 		$pageId = $this->reader->identify(portal: (string)$resolved['slug'], route: $normalised);
 
 		return $this->uncacheable(payload: $this->context(pageId: $pageId));
@@ -198,6 +214,23 @@ class CmsEditorController extends Controller {
 		return $payload;
 	}//end context()
 
+
+	/**
+	 * The contributing app and page of a Mijn route (`/mijn/<app>/<page>`), or null for any other route.
+	 *
+	 * @param string $route The normalised route.
+	 *
+	 * @return array{app: string, page: string}|null
+	 *
+	 * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-6
+	 */
+	public static function mijnPageOf(string $route): ?array {
+		if (preg_match('#^/mijn/([^/]+)/([^/]+)/?$#', $route, $match) !== 1) {
+			return null;
+		}
+
+		return ['app' => rawurldecode($match[1]), 'page' => rawurldecode($match[2])];
+	}//end mijnPageOf()
 
 	/**
 	 * A response that must never be cached.

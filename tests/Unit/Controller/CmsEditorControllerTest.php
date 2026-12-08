@@ -22,6 +22,7 @@ namespace OCA\Portaliq\Tests\Unit\Controller;
 
 use OCA\Portaliq\Controller\CmsEditorController;
 use OCA\Portaliq\Service\Cms\CmsPublishValidator;
+use OCA\Portaliq\Service\Cms\PortalPageGrids;
 use OCA\Portaliq\Service\CmsReader;
 use OCA\Portaliq\Service\PageEditorService;
 use OCA\Portaliq\Service\PortalResolver;
@@ -49,7 +50,7 @@ class CmsEditorControllerTest extends TestCase {
 	 *
 	 * @return CmsEditorController The controller.
 	 */
-	private function controller(bool $mayEdit, ?array $portal = ['slug' => 'open-tilburg'], ?string $pageId = 'page-1', ?array $administers = null): CmsEditorController {
+	private function controller(bool $mayEdit, ?array $portal = ['slug' => 'open-tilburg'], ?string $pageId = 'page-1', ?array $administers = null, ?PortalPageGrids $grids = null): CmsEditorController {
 		$editor = $this->createMock(PageEditorService::class);
 		$editor->method('mayEdit')->willReturn($mayEdit);
 
@@ -78,7 +79,8 @@ class CmsEditorControllerTest extends TestCase {
 			$editor,
 			$urls,
 			new CmsPublishValidator(),
-			$scope
+			$scope,
+			$grids
 		);
 	}//end controller()
 
@@ -134,6 +136,63 @@ class CmsEditorControllerTest extends TestCase {
 		$this->assertSame(200, $controller->publishCheck('zeist')->getStatus());
 		$this->assertSame(403, $controller->publishCheck('utrecht')->getStatus());
 	}//end testThePublishCheckIsOpenToThePortalsOwnAdministratorOnly()
+
+
+	/**
+	 * On a Mijn route an editor gets the app, the page and its grid with the
+	 * conflict marker, read for the serving portal (mijn-pages-on-grid task 6).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-6
+	 */
+	public function testAnEditorOnAMijnRouteGetsThePageAndItsGrid(): void {
+		$grid  = ['id' => 'g-1', 'updated' => '2026-12-08T10:00:00+00:00', 'body' => ['type' => 'grid', 'widgets' => []], 'draftBody' => null];
+		$grids = $this->createMock(PortalPageGrids::class);
+		$grids->expects($this->once())->method('forEditor')->with('open-tilburg', 'dossiq', 'mijn zaken')->willReturn($grid);
+
+		$data = $this->controller(mayEdit: true, grids: $grids)->editingContext('/mijn/dossiq/mijn%20zaken')->getData();
+
+		$this->assertTrue($data['canEdit']);
+		$this->assertSame(['app' => 'dossiq', 'page' => 'mijn zaken', 'grid' => $grid], $data['mijn']);
+		$this->assertNull($data['pageId']);
+		$this->assertNull($data['designerUrl']);
+	}//end testAnEditorOnAMijnRouteGetsThePageAndItsGrid()
+
+
+	/**
+	 * A portal administrator who is no page editor is not offered a Mijn page,
+	 * and nobody who may not edit learns anything about its grid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-writes-to-a-mijn-page-s-grid-must-be-governed-by-the-editor-groups-req-mpg-007
+	 */
+	public function testOnlyAPageEditorIsOfferedAMijnPage(): void {
+		$grids = $this->createMock(PortalPageGrids::class);
+		$grids->expects($this->never())->method('forEditor');
+
+		$admin   = $this->controller(mayEdit: false, administers: ['open-tilburg'], grids: $grids)->editingContext('/mijn/dossiq/zaken')->getData();
+		$account = $this->controller(mayEdit: false, grids: $grids)->editingContext('/mijn/dossiq/zaken')->getData();
+
+		$this->assertSame(['canEdit' => false], $admin);
+		$this->assertSame(['canEdit' => false], $account);
+	}//end testOnlyAPageEditorIsOfferedAMijnPage()
+
+
+	/**
+	 * Only `/mijn/<app>/<page>` is a Mijn page; the area's own pages are not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-6
+	 */
+	public function testOnlyAnAppPageIsAMijnPage(): void {
+		$this->assertSame(['app' => 'dossiq', 'page' => 'zaken'], CmsEditorController::mijnPageOf('/mijn/dossiq/zaken/'));
+		$this->assertNull(CmsEditorController::mijnPageOf('/mijn/contacts'));
+		$this->assertNull(CmsEditorController::mijnPageOf('/mijn/dossiq/zaken/42'));
+		$this->assertNull(CmsEditorController::mijnPageOf('/over-ons'));
+	}//end testOnlyAnAppPageIsAMijnPage()
 
 
 	/**
