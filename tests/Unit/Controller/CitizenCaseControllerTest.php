@@ -104,6 +104,13 @@ class CitizenCaseControllerTest extends TestCase {
 
 	private const OTHER_CASE_ID = 'zaak-2';
 
+	/**
+	 * The roots the party tree was asked to walk from.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $treeRoots = [];
+
 	private const CASE_ID = 'zaak-1';
 
 	/**
@@ -363,6 +370,48 @@ class CitizenCaseControllerTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_OK, actual: $unheld->amend('zaken', 'zaak', self::CASE_ID)->getStatus());
 		$this->assertArrayNotHasKey(key: 'actingFor', array: $this->writes[1]['data']['portalWrites'][0]['mandate']);
 	}//end testAWriteNamingOnlyTheMandateActsForItsParty()
+
+	/**
+	 * A mandate held on behalf of nobody in particular reaches from its
+	 * organisation instead.
+	 *
+	 * @return void
+	 */
+	public function testAMandateWithoutAPartyReachesFromItsOrganisation(): void {
+		$this->treeRoots = [];
+		$controller = $this->controller(
+			fields: ['omschrijving' => 'dakkapel aan de achterzijde'],
+			params: ['mandate' => 'mandate-1', 'actingFor' => 'kvk-holding'],
+			actingMandate: ['id' => 'mandate-1', 'label' => 'Bakkerij Jansen', 'onBehalfOf' => '', 'organisation' => 'kvk-holding'],
+			reached: ['kvk-holding'],
+		);
+
+		$response = $controller->amend('zaken', 'zaak', self::CASE_ID);
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['kvk-holding'], array_values(array_unique($this->treeRoots)));
+		$this->assertSame('kvk-holding', $this->writes[0]['data']['portalWrites'][0]['mandate']['actingFor']);
+	}//end testAMandateWithoutAPartyReachesFromItsOrganisation()
+
+	/**
+	 * A declared write whose `minTrust` the session does not meet is refused
+	 * as undeclared, and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testAWriteAboveTheSessionsTrustIsRefused(): void {
+		$controller = $this->controller(
+			subject: (['trust' => 'low'] + self::SUBJECT),
+			fields: ['omschrijving' => 'dakkapel'],
+			action: (['minTrust' => 'high'] + $this->action())
+		);
+
+		$response = $controller->amend('zaken', 'zaak', self::CASE_ID);
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame('portal-writes-not-declared', $response->getData()['error']);
+		$this->assertSame([], $this->writes);
+	}//end testAWriteAboveTheSessionsTrustIsRefused()
 
 	/**
 	 * A request may name an entity but never grant itself one: an entity the
@@ -1319,8 +1368,8 @@ class CitizenCaseControllerTest extends TestCase {
 			[
 				'id'         => 'mandate-1',
 				'label'      => (string)($mandate['label'] ?? ''),
-				'onBehalfOf' => 'kvk-parent',
-				'organisation' => 'kvk-parent',
+				'onBehalfOf' => (string)($mandate['onBehalfOf'] ?? 'kvk-parent'),
+				'organisation' => (string)($mandate['organisation'] ?? 'kvk-parent'),
 			]
 		);
 		$mandates->method('reachOf')->willReturn('entity');
@@ -1338,7 +1387,12 @@ class CitizenCaseControllerTest extends TestCase {
 			->disableOriginalConstructor()
 			->onlyMethods(['entitiesFor'])
 			->getMock();
-		$tree->method('entitiesFor')->willReturn(['entities' => $entities, 'refused' => false, 'bound' => []]);
+		$tree->method('entitiesFor')->willReturnCallback(
+			function (string $root, bool $reachesDown) use ($entities): array {
+				$this->treeRoots[] = $root;
+				return ['entities' => $entities, 'refused' => false, 'bound' => []];
+			}
+		);
 
 		return $tree;
 	}//end treeResolver()
