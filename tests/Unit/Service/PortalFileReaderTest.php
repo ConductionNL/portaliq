@@ -351,4 +351,18 @@ class PortalFileReaderTest extends TestCase {
 
 	}//end testTheTaggedListingKeepsOnlyTaggedFiles()
 
+
+	/**
+	 * A file service answering something other than a list lists nothing.
+	 */
+	public function testListFilesReturnsEmptyArrayWhenTheAnswerIsNoList(): void {
+		$fileService = new class {
+			public function getFiles(object $object, ?bool $sharedFilesOnly = false): mixed {
+				return null;
+			}//end getFiles()
+		};
+
+		$reader = new PortalFileReader($this->containerFor($fileService, new stdClass()), $this->createMock(LoggerInterface::class));
+		$this->assertSame([], $reader->listFiles(self::REGISTER, self::SCHEMA, 'd-1'));
+	}//end testListFilesReturnsEmptyArrayWhenTheAnswerIsNoList()
 }//end class

@@ -87,4 +87,23 @@ class LeafGuardianAudienceReaderTest extends TestCase {
 			],
 		];
 	}//end learniq()
+
+
+	/**
+	 * A child row without an id adds no child reference.
+	 */
+	public function testAChildWithoutAnIdIsNoChild(): void {
+		$registry = $this->createMock(PortalContributionRegistry::class);
+		$registry->method('aggregateFor')->willReturn(['contributions' => [$this->learniq()]]);
+		$reader = $this->createMock(PortalObjectReader::class);
+		$reader->method('readCollection')->willReturnCallback(
+			static fn (string $register, string $schema): array => $schema === 'learner-profile'
+				? [['schoolId' => 'school-w'], ['@self' => ['id' => 'daan'], 'schoolId' => 'school-w']]
+				: []
+		);
+
+		$audience = (new LeafGuardianAudienceReader($registry, $reader, $this->createMock(LoggerInterface::class)))->resolveAudience('g-1');
+
+		$this->assertSame(['daan'], $audience['childRefs'] ?? null);
+	}//end testAChildWithoutAnIdIsNoChild()
 }//end class

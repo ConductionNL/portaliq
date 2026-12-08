@@ -20,6 +20,7 @@ namespace OCA\Portaliq\Tests\Unit\Service\ExampleSite;
 
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteCatalogue;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteInstaller;
+use OCA\Portaliq\Service\ExampleSite\ExampleSitePortalBinding;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteProof;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteRecord;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteRemover;
@@ -132,6 +133,28 @@ class ExampleSiteInstallerTest extends TestCase {
 		$this->assertCount(4, $record['newsItem']);
 		$this->assertNotSame('', $record['portal']);
 	}//end testAFreshInstanceGetsTheWholeSite()
+
+	/**
+	 * The portal the instance binding returns (its organisation and logo)
+	 * is the one written.
+	 *
+	 * @return void
+	 */
+	public function testTheBoundPortalIsTheOneWritten(): void {
+		$site    = $this->zuiddrecht();
+		$binding = $this->createMock(ExampleSitePortalBinding::class);
+		$binding->expects($this->once())->method('bound')->with($site)->willReturnCallback(
+			static function (array $site): array {
+				$site['portal']['organisation'] = 'gemeente-zuiddrecht';
+				return $site;
+			}
+		);
+
+		$report = $this->installer(binding: $binding)->install(site: $site);
+
+		$this->assertTrue($report['ok']);
+		$this->assertSame(['gemeente-zuiddrecht'], array_values(array_column($this->rows['portal'], 'organisation')));
+	}//end testTheBoundPortalIsTheOneWritten()
 
 	/**
 	 * The install names the resident portal for the other apps after the
@@ -622,7 +645,7 @@ class ExampleSiteInstallerTest extends TestCase {
 	 *
 	 * @return ExampleSiteInstaller
 	 */
-	private function installer(bool $available = true): ExampleSiteInstaller {
+	private function installer(bool $available = true, ?ExampleSitePortalBinding $binding = null): ExampleSiteInstaller {
 		$store = $this->getMockBuilder(ExampleSiteStore::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['available', 'find', 'create', 'delete'])
@@ -704,6 +727,6 @@ class ExampleSiteInstallerTest extends TestCase {
 		$record = new ExampleSiteRecord($appConfig);
 		$this->remover = new ExampleSiteRemover($store, $rows, $record);
 
-		return new ExampleSiteInstaller($store, $rows, $record, new ExampleSiteProof(), $themes, new PortalNameSetting(appConfig: $appConfig));
+		return new ExampleSiteInstaller($store, $rows, $record, new ExampleSiteProof(), $themes, new PortalNameSetting(appConfig: $appConfig), $binding);
 	}//end installer()
 }//end class

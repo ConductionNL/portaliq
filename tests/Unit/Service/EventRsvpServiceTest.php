@@ -328,4 +328,35 @@ class EventRsvpServiceTest extends TestCase {
 		$service = new EventRsvpService($container, $this->feedReader(['id' => 'e1', 'rsvpEnabled' => true]), $logger);
 		$this->assertFalse($service->rsvp('g1', 'e1', 'child-1', 'yes'));
 	}//end testAFailedSaveIsLoggedAndRefused()
+
+
+	public function testAnUnreadableAnswerListCountsAsNoAnswers(): void {
+		$objectService = new class {
+			public int $saves = 0;
+
+			public function setRegister(string $register): self {
+				return $this;
+			}//end setRegister()
+
+			public function setSchema(string $schema): self {
+				return $this;
+			}//end setSchema()
+
+			public function findAll(array $config, bool $_rbac = true, bool $_multitenancy = true): mixed {
+				return null;
+			}//end findAll()
+
+			public function saveObject(mixed ...$args): array {
+				$this->saves++;
+				return $args['object'];
+			}//end saveObject()
+		};
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(fn (string $id) => ($id === self::OS) ? $objectService : throw new RuntimeException('no service'));
+
+		$service = new EventRsvpService($container, $this->feedReader(['id' => 'e1', 'rsvpEnabled' => true, 'capacity' => 1]), $this->createMock(LoggerInterface::class));
+		$this->assertTrue($service->rsvp('g1', 'e1', 'child-1', 'yes'));
+		$this->assertSame(1, $objectService->saves);
+	}//end testAnUnreadableAnswerListCountsAsNoAnswers()
 }//end class

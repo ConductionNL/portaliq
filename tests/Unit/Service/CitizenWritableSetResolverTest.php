@@ -412,4 +412,46 @@ class CitizenWritableSetResolverTest extends TestCase {
 
 		$this->assertSame(self::ACTION['citizenWrite'], $normalised['citizenWrite']);
 	}//end testTheDeclarationUnderTestIsTheSanitisedOne()
+
+
+	/**
+	 * An action without a `fields` whitelist grants no field, whatever the case type flags.
+	 */
+	public function testAnActionWithoutAWhitelistGrantsNothing(): void {
+		$action = self::ACTION;
+		unset($action['fields']);
+
+		$set = $this->resolve(caseType: $this->caseType(), action: $action);
+
+		$this->assertSame([], $set['fields']);
+		$this->assertSame([], $set['writable']);
+	}//end testAnActionWithoutAWhitelistGrantsNothing()
+
+	/**
+	 * A flag for another audience inside a closed window takes the window's sentence.
+	 */
+	public function testAForeignFlagInAClosedWindowTakesTheWindowsSentence(): void {
+		$caseType = $this->caseType();
+		$caseType[CitizenWritableSetResolver::WRITABLE_PROPERTY][1] = ['field' => 'toelichting', 'audiences' => ['supplier']];
+		$case = self::CASE_ROW;
+		$case['status'] = 'in_behandeling';
+
+		$set = $this->resolve(caseType: $caseType, case: $case);
+
+		$this->assertSame(['writable' => false, 'reason' => 'De aanvraag is in behandeling genomen.'], $set['fields']['toelichting']);
+	}//end testAForeignFlagInAClosedWindowTakesTheWindowsSentence()
+
+	/**
+	 * A window declared without a sentence closes with the portal's own.
+	 */
+	public function testAWindowWithoutASentenceClosesWithThePortals(): void {
+		$caseType = $this->caseType();
+		unset($caseType[CitizenWritableSetResolver::DOCUMENTS_PROPERTY]['closedReason']);
+		$case = self::CASE_ROW;
+		$case['status'] = 'in_behandeling';
+
+		$set = $this->resolve(caseType: $caseType, case: $case);
+
+		$this->assertSame(['open' => false, 'reason' => 'This case is not open for changes from the portal.'], $set['documents']);
+	}//end testAWindowWithoutASentenceClosesWithThePortals()
 }//end class

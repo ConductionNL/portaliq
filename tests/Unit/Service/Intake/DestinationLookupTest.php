@@ -89,6 +89,20 @@ class DestinationLookupTest extends TestCase {
 		$this->assertNull(actual: $this->lookup()->find(portal: 'gemeente-x', reference: $uuid));
 	}//end testTheUuidTheSubmitAnsweredFindsTheCaseForItsOwnSubjectOnly()
 
+	/**
+	 * A schema with neither an earlier reference nor a marked reference finds a
+	 * case only by its uuid, for its own subject.
+	 *
+	 * @return void
+	 */
+	public function testASchemaWithoutReferencePropertiesFindsByUuidOnly(): void {
+		$schema = ['properties' => ['identifier' => ['type' => 'string']]];
+
+		$this->assertNull(actual: $this->lookup(schema: $schema)->find(portal: 'gemeente-x', reference: 'AANVRAAG-ABC12345', subjectRef: 'sub-123'));
+		$found = $this->lookup(schema: $schema)->find(portal: 'gemeente-x', reference: '3c47d035-e556-4ae9-bbad-4d668e097609', subjectRef: 'sub-123');
+		$this->assertSame(expected: '2026-0042', actual: $found['object']['identifier'] ?? null);
+	}//end testASchemaWithoutReferencePropertiesFindsByUuidOnly()
+
 	public function testNothingIsFoundWithoutAPortalOrAReference(): void {
 		$this->assertNull($this->lookup()->find(portal: '', reference: 'AANVRAAG-ABC12345'));
 		$this->assertNull($this->lookup()->find(portal: 'gemeente-x', reference: '  '));
@@ -97,11 +111,12 @@ class DestinationLookupTest extends TestCase {
 	/**
 	 * The lookup over one published binding into the real dossiq case schema.
 	 *
-	 * @param string $subjectField The binding's subject property.
+	 * @param string                    $subjectField The binding's subject property.
+	 * @param array<string, mixed>|null $schema       The destination schema, or null for the dossiq case schema.
 	 *
 	 * @return DestinationLookup
 	 */
-	private function lookup(string $subjectField = 'portalSubject'): DestinationLookup {
+	private function lookup(string $subjectField = 'portalSubject', ?array $schema = null): DestinationLookup {
 		$bindings = $this->createMock(PortalFormBindingResolver::class);
 		$bindings->method('publishedBindings')->willReturn([
 			['portal' => 'gemeente-x', 'route' => 'bezwaar', 'destination' => ['register' => 'dossiq', 'schema' => 'case', 'subjectField' => $subjectField]],
@@ -112,7 +127,7 @@ class DestinationLookupTest extends TestCase {
 
 		$schemas = $this->createMock(PortalSchemaReader::class);
 		$schemas->expects($this->atMost(1))->method('readSchema')->willReturn(
-			json_decode((string)file_get_contents(__DIR__ . '/../../../Fixtures/dossiq-case-schema-d179.json'), true)['schema']
+			$schema ?? json_decode((string)file_get_contents(__DIR__ . '/../../../Fixtures/dossiq-case-schema-d179.json'), true)['schema']
 		);
 
 		$rows   = $this->rows;
