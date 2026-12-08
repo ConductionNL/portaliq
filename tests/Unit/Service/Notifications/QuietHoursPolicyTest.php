@@ -244,4 +244,38 @@ class QuietHoursPolicyTest extends TestCase {
 			$this->assertSame(['subjectRef' => 'g', 'startTime' => '21:00', 'endTime' => '06:00'], $container->get(self::OS)->saved);
 		}
 	}//end testSetWindowReplacesTheExistingRow()
+
+	/**
+	 * No ObjectService, or a save that throws, refuses the window.
+	 */
+	public function testSetWindowFailsWithoutAServiceOrOnAFailedSave(): void {
+		$none = $this->createMock(ContainerInterface::class);
+		$none->method('get')->willThrowException(new RuntimeException('absent'));
+		$policy = new QuietHoursPolicy($none, $this->createMock(LoggerInterface::class), $this->config());
+		$this->assertFalse($policy->setWindow('g', '21:00', '06:00'));
+
+		$throwing = new class {
+			public function setRegister(string $register): self {
+				return $this;
+			}//end setRegister()
+
+			public function setSchema(string $schema): self {
+				return $this;
+			}//end setSchema()
+
+			public function findAll(array $config, bool $_rbac = true, bool $_multitenancy = true): array {
+				return [];
+			}//end findAll()
+
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				throw new RuntimeException('disk full');
+			}//end saveObject()
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($throwing);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('Portaliq: quiet hours save failed', ['reason' => 'disk full']);
+		$policy = new QuietHoursPolicy($container, $logger, $this->config());
+		$this->assertFalse($policy->setWindow('g', '21:00', '06:00'));
+	}//end testSetWindowFailsWithoutAServiceOrOnAFailedSave()
 }//end class

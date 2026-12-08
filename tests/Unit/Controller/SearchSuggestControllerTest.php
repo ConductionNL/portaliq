@@ -101,6 +101,25 @@ class SearchSuggestControllerTest extends TestCase {
 		$this->assertSame(['suggestion' => null, 'results' => 0], $controller->suggest(portal: 'zuiddrecht', q: str_repeat('a', 201))->getData());
 	}
 
+	public function testAFailingSuggesterAnswersNullRatherThanFailing(): void {
+		$portals = $this->createMock(PortalResolver::class);
+		$portals->method('resolve')->willReturn(['slug' => 'zuiddrecht']);
+		$words = $this->createMock(SuggestionWordList::class);
+		$words->method('load')->willThrowException(new \RuntimeException('index down'));
+		$search = $this->createMock(AnonymousPublicationSearch::class);
+		$search->method('search')->willThrowException(new \RuntimeException('index down'));
+
+		$controller = new SearchSuggestController(
+			$this->createMock(IRequest::class),
+			$portals,
+			new SpellingSuggester($words, $search)
+		);
+		$response = $controller->suggest(portal: 'zuiddrecht', q: 'hondenbelasing');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['suggestion' => null, 'results' => 0], $response->getData());
+	}
+
 	public function testTheRouteIsPublicAndRateLimited(): void {
 		$method = new ReflectionMethod(SearchSuggestController::class, 'suggest');
 

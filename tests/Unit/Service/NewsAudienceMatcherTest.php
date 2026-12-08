@@ -56,4 +56,8 @@ class NewsAudienceMatcherTest extends TestCase {
 			[]
 		));
 	}//end testEmptyAudienceMatchesNothing()
+
+	public function testAListThatIsNotAnArrayIntersectsNothing(): void {
+		$this->assertFalse(NewsAudienceMatcher::matches(['groupRefs' => 'g1', 'childRefs' => ['c1']], ['groupRefs' => ['g1'], 'childRefs' => 'c1']));
+	}//end testAListThatIsNotAnArrayIntersectsNothing()
 }//end class

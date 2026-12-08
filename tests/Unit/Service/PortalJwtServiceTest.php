@@ -353,4 +353,30 @@ class PortalJwtServiceTest extends TestCase {
 		return (string)base64_decode(strtr($encoded, '-_', '+/'));
 	}//end b64UrlDecode()
 
+	/**
+	 * Sign a hand-made claims segment with the test secret.
+	 *
+	 * @param string $claimsJson The raw claims.
+	 *
+	 * @return string The token.
+	 */
+	private function signed(string $claimsJson): string {
+		$enc = static fn (string $bytes): string => rtrim(strtr(base64_encode($bytes), '+/', '-_'), '=');
+		$h   = $enc('{"alg":"HS256","typ":"JWT"}');
+		$c   = $enc($claimsJson);
+		return $h . '.' . $c . '.' . $enc(hash_hmac('sha256', $h . '.' . $c, self::SECRET, true));
+	}//end signed()
+
+	public function testSignedClaimsThatAreNotAnObjectAreRejected(): void {
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Malformed portal JWT claims');
+		(new PortalJwtService(self::SECRET))->validate($this->signed('"just a string"'));
+	}//end testSignedClaimsThatAreNotAnObjectAreRejected()
+
+	public function testAForeignIssuerIsRejected(): void {
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Unexpected portal JWT issuer');
+		(new PortalJwtService(self::SECRET))->validate($this->signed('{"iss":"someone-else","sub":"x"}'));
+	}//end testAForeignIssuerIsRejected()
+
 }//end class
