@@ -27,11 +27,11 @@ class CmsPreviewControllerTest extends TestCase {
 	 *
 	 * @return CmsPreviewController The controller.
 	 */
-	private function controller(bool $mayEdit, PreviewAccounts $accounts, ?PreviewPage $preview=null): CmsPreviewController {
+	private function controller(bool $mayEdit, PreviewAccounts $accounts, ?PreviewPage $preview=null, ?array $site=['slug' => 'open-tilburg']): CmsPreviewController {
 		$editor = $this->createMock(PageEditorService::class);
 		$editor->method('mayEdit')->willReturn($mayEdit);
 		$resolver = $this->createMock(PortalResolver::class);
-		$resolver->method('resolve')->willReturn(['slug' => 'open-tilburg']);
+		$resolver->method('resolve')->willReturn($site);
 
 		return new CmsPreviewController('portaliq', $this->createMock(IRequest::class), $resolver, $editor, $accounts, ($preview ?? $this->createMock(PreviewPage::class)), $this->userSession());
 	}//end controller()
@@ -142,4 +142,31 @@ class CmsPreviewControllerTest extends TestCase {
 
 		$this->assertSame(403, $this->controller(false, $accounts)->previewAccounts()->getStatus());
 	}//end testAnybodyElseIsRefused()
+
+	public function testOnAnUnknownPortalNothingIsOfferedAndNothingPreviewed(): void {
+		$accounts = $this->createMock(PreviewAccounts::class);
+		$accounts->expects($this->never())->method('offered');
+		$accounts->expects($this->never())->method('find');
+		$preview = $this->createMock(PreviewPage::class);
+		$preview->expects($this->never())->method('read');
+		$controller = $this->controller(true, $accounts, $preview, null);
+
+		$listed = $controller->previewAccounts(portal: 'bestaat-niet');
+		$shown  = $controller->preview('account:acc-fenna', 'dossiq', 'cases', 'bestaat-niet');
+
+		$this->assertSame([200, ['accounts' => []]], [$listed->getStatus(), $listed->getData()]);
+		$this->assertSame([404, ['error' => 'not_found']], [$shown->getStatus(), $shown->getData()]);
+	}//end testOnAnUnknownPortalNothingIsOfferedAndNothingPreviewed()
+
+	public function testAPageTheAccountDoesNotGetIsNotFound(): void {
+		$accounts = $this->createMock(PreviewAccounts::class);
+		$accounts->method('find')->willReturn(['id' => 'account:acc-fenna', 'name' => 'Fenna Roelofs', 'role' => 'eigenaar', 'kind' => 'listed', 'account' => 'acc-fenna']);
+		$preview = $this->createMock(PreviewPage::class);
+		$preview->expects($this->once())->method('read')->willReturn(null);
+
+		$response = $this->controller(true, $accounts, $preview)->preview('account:acc-fenna', 'dossiq', 'elders');
+
+		$this->assertSame([404, ['error' => 'not_found']], [$response->getStatus(), $response->getData()]);
+		$this->assertSame('private, no-store', $response->getHeaders()['Cache-Control']);
+	}//end testAPageTheAccountDoesNotGetIsNotFound()
 }//end class
