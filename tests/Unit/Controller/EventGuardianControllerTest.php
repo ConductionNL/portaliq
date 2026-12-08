@@ -123,4 +123,25 @@ class EventGuardianControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_NO_CONTENT, $response->getStatus());
 	}//end testSignupReturns204OnSuccess()
+	public function testFeedReturnsTheGuardiansOwnFeed(): void {
+		$feedReader = $this->createMock(EventFeedReader::class);
+		$feedReader->expects($this->once())->method('feedFor')->with('guardian-1')->willReturn(['events' => [['id' => 'e1']]]);
+
+		$response = $this->controller(['subjectRef' => 'guardian-1'], feedReader: $feedReader)->feed();
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['events' => [['id' => 'e1']]], $response->getData());
+	}//end testFeedReturnsTheGuardiansOwnFeed()
+
+	public function testRsvpAndSignupFailClosedWithoutAResolvedSubject(): void {
+		$rsvpService = $this->createMock(EventRsvpService::class);
+		$rsvpService->expects($this->never())->method('attempt');
+		$signupService = $this->createMock(EventSignupService::class);
+		$signupService->expects($this->never())->method('attemptSignup');
+		$controller = $this->controller(null, rsvpService: $rsvpService, signupService: $signupService);
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $controller->rsvp('e1', 'c1', 'yes')->getStatus());
+		$this->assertSame(['error' => 'unauthorized'], $controller->signup('e1', 'r1')->getData());
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $controller->signup('e1', 'r1')->getStatus());
+	}//end testRsvpAndSignupFailClosedWithoutAResolvedSubject()
 }//end class

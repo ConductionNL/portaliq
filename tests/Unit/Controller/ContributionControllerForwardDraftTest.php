@@ -105,6 +105,20 @@ class ContributionControllerForwardDraftTest extends TestCase {
 	}//end testAFailingDiscardNeverChangesTheAnswer()
 
 	/**
+	 * An accepted body with no live draft to find discards nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnAcceptedBodyWithoutALiveDraftDiscardsNothing(): void {
+		$destinations = $this->createMock(originalClassName: DestinationDraftInterface::class);
+		$destinations->expects($this->never())->method('discardDraft');
+
+		$response = $this->controller(action: self::ACTION, status: 201, destinations: $destinations, found: null)->action('learniq', 'assess');
+
+		$this->assertSame(expected: 201, actual: $response->getStatus());
+	}//end testAnAcceptedBodyWithoutALiveDraftDiscardsNothing()
+
+	/**
 	 * The controller with the action contributed and the forward answering `$status`.
 	 *
 	 * @param array<string, mixed>      $action       The contributed action.

@@ -113,4 +113,26 @@ class PortalFormDecisionTest extends TestCase {
 		$this->assertSame([], $this->engine->calls);
 
 	}//end testAnEngineThatIsDownIsUnavailable()
+
+	public function testAnEngineTheContainerCannotBuildIsUnavailableAndLogged(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new RuntimeException('no buildiq'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('info')->with('Portaliq: the rule engine cannot be built', ['reason' => 'no buildiq']);
+
+		$service = new PortalFormDecision($container, $logger, FakeRuleEngine::class);
+
+		$this->assertSame('unavailable', $service->decide(decision: self::DECISION, answers: [])['status']);
+
+	}//end testAnEngineTheContainerCannotBuildIsUnavailableAndLogged()
+
+	public function testAServiceWithoutAnEvaluateMethodIsNoEngine(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn(new \stdClass());
+
+		$service = new PortalFormDecision($container, $this->createMock(LoggerInterface::class), FakeRuleEngine::class);
+
+		$this->assertSame('unavailable', $service->decide(decision: self::DECISION, answers: [])['status']);
+
+	}//end testAServiceWithoutAnEvaluateMethodIsNoEngine()
 }//end class
