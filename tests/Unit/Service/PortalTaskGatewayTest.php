@@ -363,6 +363,60 @@ class PortalTaskGatewayTest extends TestCase {
 	}//end testAvailabilityAlsoNeedsARoutableSeam()
 
 	/**
+	 * A raise needs the seam to be available at all.
+	 */
+	public function testCanRaiseIsFalseWhenTheSeamIsUnavailable(): void {
+		$this->assertFalse($this->gateway(openregisterInstalled: false)->canRaise());
+	}//end testCanRaiseIsFalseWhenTheSeamIsUnavailable()
+
+	/**
+	 * An openregister whose route table lacks the create route answers a raise
+	 * unavailable and says so in the log; with the route it can raise.
+	 */
+	public function testCanRaiseNeedsTheCreateRoute(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with($this->stringContains('Partner asks announced unavailable'));
+
+		$this->assertFalse($this->gateway(logger: $logger, routeTableKnowsCreate: false)->canRaise());
+		$this->assertTrue($this->gateway()->canRaise());
+	}//end testCanRaiseNeedsTheCreateRoute()
+
+	/**
+	 * A task with no addressee is not raised and no call is made.
+	 */
+	public function testCreateTaskWithoutASubjectRefForwardsNothing(): void {
+		$client = $this->createMock(IClient::class);
+		$client->expects($this->never())->method('post');
+
+		$this->assertNull($this->gateway(client: $client)->createTask(handler: self::SUBJECT, subjectRef: '', task: ['title' => 'x']));
+	}//end testCreateTaskWithoutASubjectRefForwardsNothing()
+
+	/**
+	 * A raised task posts the addressee and the task as JSON, as the handler.
+	 */
+	public function testCreateTaskPostsTheAddresseeAndTheTask(): void {
+		$captured = [];
+		$client = $this->createMock(IClient::class);
+		$client->method('post')->willReturnCallback(
+			function (string $url, array $options) use (&$captured) {
+				$captured = ['url' => $url, 'options' => $options];
+
+				return $this->response(status: 201, body: '{"uuid": "t-9"}');
+			}
+		);
+
+		$answer = $this->gateway(client: $client)->createTask(handler: self::SUBJECT, subjectRef: 'partner-1', task: ['title' => 'Stuur de akte']);
+
+		$this->assertSame(201, $answer['status']);
+		$this->assertSame('t-9', $answer['body']['uuid']);
+		$this->assertSame('https://cloud.example/index.php/apps/openregister/api/portal-tasks/create', $captured['url']);
+		$this->assertSame('minted-assertion', $captured['options']['headers']['X-Portal-Subject']);
+		$parts = array_column($captured['options']['multipart'], 'contents', 'name');
+		$this->assertSame('partner-1', $parts['subjectRef']);
+		$this->assertSame('{"title":"Stuur de akte"}', $parts['task']);
+	}//end testCreateTaskPostsTheAddresseeAndTheTask()
+
+	/**
 	 * Build the gateway around a mocked transport.
 	 *
 	 * @param IClient|null $client The HTTP client mock.
@@ -372,6 +426,7 @@ class PortalTaskGatewayTest extends TestCase {
 	 * @param bool $routeTableKnowsTheSeam Whether linkToRoute() resolves the seam
 	 *                                     routes (false = openregister absent or
 	 *                                     older than the seam).
+	 * @param bool $routeTableKnowsCreate Whether the create route resolves.
 	 */
 	private function gateway(
 		?IClient $client = null,
@@ -379,6 +434,7 @@ class PortalTaskGatewayTest extends TestCase {
 		bool $openregisterInstalled = true,
 		?LoggerInterface $logger = null,
 		bool $routeTableKnowsTheSeam = true,
+		bool $routeTableKnowsCreate = true,
 	): PortalTaskGateway {
 		$clientService = $this->createMock(IClientService::class);
 		$clientService->method('newClient')->willReturn($client ?? $this->createMock(IClient::class));
@@ -397,7 +453,11 @@ class PortalTaskGatewayTest extends TestCase {
 		// path never adds `index.php`, so the seam call hit the webserver's 404.
 		if ($routeTableKnowsTheSeam === true) {
 			$urlGenerator->method('linkToRoute')->willReturnCallback(
-				static function (string $route, array $arguments = []): string {
+				static function (string $route, array $arguments = []) use ($routeTableKnowsCreate): string {
+					if ($route === 'openregister.portalTask.create') {
+						return ($routeTableKnowsCreate === true) ? '/index.php/apps/openregister/api/portal-tasks/create' : '';
+					}
+
 					$uuid = (string)($arguments['uuid'] ?? '');
 					unset($arguments['uuid']);
 					$path = match ($route) {
