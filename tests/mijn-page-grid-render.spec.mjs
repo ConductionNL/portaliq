@@ -17,7 +17,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { gridOf, gridParts, namesBlock, withPageGrid } from '../src/site/lib/pageGrid.js'
+import { freeWidgetParts, gridOf, gridParts, inReadingOrder, namesBlock, withPageGrid } from '../src/site/lib/pageGrid.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const PAGE_SOURCE = readFileSync(join(ROOT, 'src/site/pages/collections/ContributionPage.vue'), 'utf8')
@@ -87,7 +87,7 @@ test('a widget names only a block of its own app and page', () => {
 test('the page draws from one source: blockLayout without a grid, the grid with one', () => {
 	assert.match(PAGE_SOURCE, /if \(this\.pageGrid\) \{\n\t+return resolveBlocks\(withPageGrid\(/)
 	assert.match(PAGE_SOURCE, /withBlockLayout\(worded, this\.portal\?\.blockLayout, app, this\.lang\)/)
-	assert.match(PAGE_SOURCE, /if \(this\.pageGrid\) \{\n\t+return gridParts\(this\.visibleBlocks\)/)
+	assert.match(PAGE_SOURCE, /if \(this\.pageGrid\) \{\n\t+return inReadingOrder\(\[\.\.\.gridParts\(this\.visibleBlocks\)/)
 	assert.match(PAGE_SOURCE, /<PartsFrame :grid="Boolean\(pageGrid\)">/)
 })
 
@@ -96,4 +96,34 @@ test('an unconverted page gets no frame element, and nothing loads GridStack', (
 	for (const source of [PAGE_SOURCE, FRAME_SOURCE, GRID_SOURCE]) {
 		assert.doesNotMatch(source, /(import|require)[^\n]*gridstack/i)
 	}
+})
+
+test('a widget that names no block stands in its cell, in reading order with the blocks', () => {
+	const page = withPageGrid(PAGE, PAGE.grid, 'dossiq', 'nl')
+	const free = freeWidgetParts(PAGE.grid)
+	assert.deepEqual(free.map((part) => [part.widget.widgetKey, part.widget.props, part.style.gridColumn, part.style.gridRow]), [
+		['nlParagraph', { text: 'Vragen?' }, '1 / span 12', '4 / span 1'],
+	])
+	const parts = inReadingOrder([...gridParts(page.blocks.map((block, index) => ({ index, block }))), ...free])
+	assert.deepEqual(parts.map((part) => part.key), ['cell-s', 'cell-d', 'cell-p'])
+	assert.deepEqual(inReadingOrder([{ key: 'loose', cell: null }, { key: 'a', cell: { gridX: 0, gridY: 2 } }]).map((part) => part.key), ['a', 'loose'])
+})
+
+test('a mijn widget without a block, and a block widget, are not free widgets', () => {
+	const grid = { widgets: [
+		{ id: 'm', widgetKey: 'mijnCases', props: {} },
+		{ id: 'b', widgetKey: 'mijnSteps', props: { block: ref('steps', 'zaken') } },
+		null,
+	] }
+	assert.deepEqual(freeWidgetParts(grid), [])
+	assert.deepEqual(freeWidgetParts(null), [])
+})
+
+test('the page mounts a free widget through the public renderer and its props', () => {
+	assert.match(PAGE_SOURCE, /return inReadingOrder\(\[\.\.\.gridParts\(this\.visibleBlocks\), \.\.\.freeWidgetParts\(this\.pageGrid\)\]\)/)
+	assert.match(PAGE_SOURCE, /<GridFreeWidget\n\t+v-if="part\.widget"/)
+	assert.match(PAGE_SOURCE, /GridFreeWidget: defineAsyncComponent\(\(\) => import\('\.\/GridFreeWidget\.vue'\)\)/)
+	const free = readFileSync(join(ROOT, 'src/site/pages/collections/GridFreeWidget.vue'), 'utf8')
+	assert.match(free, /return publicWidgetFor\(this\.widget\.widgetKey\)/)
+	assert.match(free, /return publicWidgetProps\(this\.widget, \{ portal: this\.portal, signedIn: true \}\)/)
 })

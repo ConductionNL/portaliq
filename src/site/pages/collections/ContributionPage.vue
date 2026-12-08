@@ -164,6 +164,11 @@
 			:style="part.style"
 			:data-place="part.place"
 			data-testid="contribution-page-part">
+			<!-- A widget of the grid that names no block (mijn-pages-on-grid REQ-MPG-006). -->
+			<GridFreeWidget
+				v-if="part.widget"
+				:widget="part.widget"
+				:portal="String((portal && portal.slug) || '')" />
 			<!-- A side-column note that stands ABOVE the blocks placed there
 			     (`at: top`, board kvk/PtStatus "Termijn" over "Afspraak");
 			     without it a note stands under them, as before. -->
@@ -843,7 +848,7 @@ import {
 	pageParts,
 	withBlockLayout,
 } from '../../lib/blockLayout.js'
-import { gridOf, gridParts, withPageGrid } from '../../lib/pageGrid.js'
+import { freeWidgetParts, gridOf, gridParts, inReadingOrder, withPageGrid } from '../../lib/pageGrid.js'
 import { withOwnBlockWords } from '../../lib/portalTexts.js'
 import { filledHead, headButtons, headLinks, recordHeadFor, trailCurrentOf } from '../../lib/recordHead.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
@@ -903,6 +908,8 @@ export default {
 
 	components: {
 		PartsFrame,
+		// On demand: only a grid with a widget that names no block loads it.
+		GridFreeWidget: defineAsyncComponent(() => import('./GridFreeWidget.vue')),
 		CalendarBlock,
 		CollectionTable,
 		// On demand: only a collection that opted in with `exportPdf` loads it.
@@ -1217,7 +1224,7 @@ export default {
 		 */
 		parts() {
 			if (this.pageGrid) {
-				return gridParts(this.visibleBlocks)
+				return inReadingOrder([...gridParts(this.visibleBlocks), ...freeWidgetParts(this.pageGrid)])
 			}
 			return pageParts(this.visibleBlocks, this.asideNotes.length > 0)
 		},
