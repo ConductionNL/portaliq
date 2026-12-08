@@ -18,7 +18,11 @@
  * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-an-editor-must-be-able-to-convert-a-mijn-page-by-editing-it-req-mpg-005
  */
 
-import { MIJN_BLOCK_TYPES, mijnWidgetEntry, mijnWidgetType } from './mijnWidgetEntries.js'
+import {
+	MIJN_BLOCK_TYPES,
+	mijnWidgetEntry,
+	mijnWidgetType,
+} from './mijnWidgetEntries.js'
 
 /** The section of the page's unplaced blocks. */
 export const BLOCKS_SECTION = 'mijn-blocks'
@@ -27,7 +31,14 @@ export const BLOCKS_SECTION = 'mijn-blocks'
 export const HIDDEN_SECTION = 'mijn-hidden'
 
 /** The fields that name a block. */
-const REFERENCE = ['app', 'page', 'type', 'collection', 'blockDisplay', 'blockTogether']
+const REFERENCE = [
+	'app',
+	'page',
+	'type',
+	'collection',
+	'blockDisplay',
+	'blockTogether',
+]
 
 /**
  * Whether two block references name the same block.
@@ -51,7 +62,9 @@ export function sameBlock(one, other) {
  * @return {boolean} True when placed.
  */
 function isPlaced(placements, block) {
-	return (placements || []).some((widget) => sameBlock(widget?.props?.block, block))
+	return (placements || []).some((widget) =>
+		sameBlock(widget?.props?.block, block),
+	)
 }
 
 /**
@@ -104,7 +117,10 @@ export function mijnBlockCards({ first, placements, titleOf, hiddenLine }) {
  */
 export function mijnCatalogue(blockCards, publicCards) {
 	const plain = new Set(MIJN_BLOCK_TYPES.map(mijnWidgetType))
-	return [...blockCards, ...(publicCards || []).filter((card) => !plain.has(card.type))]
+	return [
+		...blockCards,
+		...(publicCards || []).filter((card) => !plain.has(card.type)),
+	]
 }
 
 /**
@@ -124,6 +140,8 @@ export function originOf(widget, first, origins) {
 	if (!block) {
 		return null
 	}
-	const match = (first?.body?.widgets || []).find((one) => sameBlock(one.props?.block, block))
+	const match = (first?.body?.widgets || []).find((one) =>
+		sameBlock(one.props?.block, block),
+	)
 	return match ? origins?.[match.id] || null : null
 }
