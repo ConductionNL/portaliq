@@ -114,7 +114,37 @@
 				@click="confirmingRestore = true">
 				{{ t('portaliq', 'Restore the standard layout') }}
 			</NcButton>
+			<!-- The page as an offered account sees it (REQ-MPG-006, REQ-MPG-009). -->
+			<template v-if="mijn && previewAccounts.length > 0">
+				<label class="pq-site-editor__preview" data-testid="site-edit-preview">
+					{{ t('portaliq', 'View as') }}
+					<select
+						:value="previewAccount"
+						:disabled="state.loading || previewing"
+						data-testid="site-edit-preview-account"
+						@change="choosePreview($event.target.value)">
+						<option value="">{{ t('portaliq', 'Sample content') }}</option>
+						<option
+							v-for="account in previewAccounts"
+							:key="account.id"
+							:value="account.id">
+							{{ account.role ? `${account.name}, ${account.role}` : account.name }}
+						</option>
+					</select>
+				</label>
+				<span
+					v-if="viewedAs"
+					class="pq-site-editor__viewed-as"
+					role="status"
+					data-testid="site-edit-viewed-as">
+					<strong>{{ viewedAs }}</strong>
+					{{ t('portaliq', 'Each widget shows the data of {name}.', { name: previewRead.account.name }) }}
+				</span>
+			</template>
 		</p>
+		<NcNoteCard v-if="previewFailed" type="warning" data-testid="site-edit-preview-failed">
+			{{ t('portaliq', 'This page cannot be previewed as this account.') }}
+		</NcNoteCard>
 
 		<!-- A Mijn page not yet published on the grid (REQ-MPG-005). -->
 		<NcNoteCard
@@ -233,6 +263,7 @@ import {
 } from './index.js'
 import { instanceUrl } from './instanceUrl.js'
 import { blockTitles, createMijnGridSaver, mijnFirstGrid } from './mijnEditing.js'
+import { createPreviewReader, previewLine } from './mijnPreview.js'
 import { loadExcludedPaths } from './reportExclusion.js'
 
 import 'gridstack/dist/gridstack.css'
@@ -365,6 +396,19 @@ export default {
 			confirmingRestore: false,
 			// Whether the Mijn page has no stored grid yet.
 			converting: false,
+			// The accounts the portal offers to preview a Mijn page as, the
+			// chosen one ('' for sample content) and the page read as it.
+			previewAccounts: [],
+			previewAccount: '',
+			previewRead: null,
+			previewing: false,
+			previewFailed: false,
+			previewReader: createPreviewReader(
+				async (url) => (await axios.get(url)).data,
+				(path) => instanceUrl('/apps/portaliq' + path),
+				this.portal,
+			),
+
 			leaving: false,
 			panel: ['pages', 'menu'].includes(this.initialPanel) ? this.initialPanel : '',
 
@@ -422,7 +466,19 @@ export default {
 				first: this.first,
 				titleOf: this.titleOf,
 				published: Boolean(this.state.page?.body),
+				preview: this.previewRead,
 			}
+		},
+
+		/**
+		 * "Bekeken als {name}, {role}" while the page is previewed as an
+		 * account, else '' (REQ-MPG-006).
+		 *
+		 * @return {string} The line.
+		 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-be-editable-in-place-previewed-as-a-chosen-account-or-with-sample-content-req-mpg-006
+		 */
+		viewedAs() {
+			return previewLine(this.previewRead?.account || null, translate)
 		},
 
 		/**
@@ -452,6 +508,9 @@ export default {
 		this.ready = true
 		await this.editor.load()
 		this.converting = this.mijn ? this.saver.converting() : false
+		if (this.mijn) {
+			this.previewAccounts = await this.previewReader.accounts().catch(() => [])
+		}
 		this.excludedPaths = await loadExcludedPaths(
 			(url, config) => axios.get(url, config),
 			instanceUrl('/apps/openregister/api/objects/portaliq/portal'),
@@ -460,6 +519,31 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Preview the Mijn page as an offered account, or back to sample
+		 * content for ''. The server reads it read only and audits it.
+		 *
+		 * @param {string} id The offered account's id, '' for none.
+		 * @return {Promise<void>} Resolves when read.
+		 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
+		 */
+		async choosePreview(id) {
+			this.previewAccount = id
+			this.previewFailed = false
+			if (id === '') {
+				this.previewRead = null
+				return
+			}
+			this.previewing = true
+			const read = await this.previewReader.read(id, this.mijn.app, this.mijn.page)
+			this.previewing = false
+			if (this.previewAccount !== id) {
+				return
+			}
+			this.previewRead = read
+			this.previewFailed = read === null
+		},
+
 		/**
 		 * The kinds the apps declare for this portal's public index, for the
 		 * blocks that read one.
@@ -630,6 +714,18 @@ export default {
 </script>
 
 <style scoped>
+.pq-site-editor__preview {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--default-grid-baseline, 4px);
+	margin-inline-start: calc(2 * var(--default-grid-baseline, 4px));
+}
+
+.pq-site-editor__viewed-as {
+	margin-inline-start: calc(2 * var(--default-grid-baseline, 4px));
+	color: var(--color-text-maxcontrast);
+}
+
 .pq-site-editor {
 	padding: 24px 24px 64px;
 	margin: 0 auto;
