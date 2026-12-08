@@ -61,7 +61,9 @@ export function gridObject(payload, target) {
  */
 function asConflict(error) {
 	if (error?.response?.status === 409) {
-		return new PageConflictError(String(error.response.data?.currentUpdated || ''))
+		return new PageConflictError(
+			String(error.response.data?.currentUpdated || ''),
+		)
 	}
 	return error
 }
@@ -80,7 +82,15 @@ function asConflict(error) {
  * @return {object} The saver.
  * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-be-editable-in-place-previewed-as-a-chosen-account-or-with-sample-content-req-mpg-006
  */
-export function createGridSaver({ readGrid, firstDraft, target, post, put, del, url }) {
+export function createGridSaver({
+	readGrid,
+	firstDraft,
+	target,
+	post,
+	put,
+	del,
+	url,
+}) {
 	let gridId = ''
 
 	/**
@@ -150,7 +160,9 @@ export function createGridSaver({ readGrid, firstDraft, target, post, put, del, 
 				if (gridId === '') {
 					await post(url(''), object)
 				} else {
-					await put(url(gridId), object, { headers: { 'If-Match': version } })
+					await put(url(gridId), object, {
+						headers: { 'If-Match': version },
+					})
 				}
 			} catch (error) {
 				throw asConflict(error)
