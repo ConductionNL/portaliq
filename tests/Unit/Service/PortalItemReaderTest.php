@@ -59,6 +59,18 @@ class PortalItemReaderTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	public function testNonScalarTextAndANonStringUrlBecomeEmpty(): void {
+		$items = $this->reader([
+			['id' => 7, 'title' => ['nested'], 'url' => ['https://x'], 'note' => 1.5, 'addedAt' => null],
+			'not-an-item',
+		])->items(appId: 'opencatalogi', method: 'dossierItems', id: 'dos-1');
+
+		self::assertSame(
+			[['id' => '7', 'title' => '', 'url' => '', 'note' => '1.5', 'public' => true, 'addedAt' => '']],
+			$items
+		);
+	}//end testNonScalarTextAndANonStringUrlBecomeEmpty()
+
 	public function testKeepsOnlyTheItemKeys(): void {
 		$items = $this->reader([
 			['id' => 'i1', 'title' => 'Besluit fietspad', 'url' => 'https://gemeente.example/publicatie/1', 'note' => 'Lees p. 3', 'addedAt' => '2026-09-30T10:00:00+00:00', 'owner' => 'bsn-1', 'public' => false],
