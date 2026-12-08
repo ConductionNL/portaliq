@@ -100,6 +100,27 @@ class PortalDetailsCardsTest extends TestCase {
 	}//end testMalformedCardsAreLeftOut()
 
 	/**
+	 * A card keeps at most six rows, a row that is not a list entry or has a
+	 * title that is not text is left out, and a translation that words
+	 * nothing is dropped.
+	 *
+	 * @return void
+	 */
+	public function testRowsAreCappedAndEmptyTranslationsDropped(): void {
+		$rows = array_merge(['not a row', ['title' => ['x']]], array_fill(0, 8, ['title' => 'R']));
+
+		$cards = (new PortalDetailsCards())->project(cards: [[
+			'title' => 'X',
+			'rows' => $rows,
+			'translations' => ['en' => ['title' => ''], 'de' => ['label' => 'Alles']],
+		]]);
+
+		$this->assertCount(expectedCount: PortalDetailsCards::MAX_ROWS, haystack: $cards[0]['rows']);
+		$this->assertSame(expected: ['title' => 'R', 'meta' => ''], actual: $cards[0]['rows'][0]);
+		$this->assertSame(expected: ['de' => ['title' => '', 'rows' => [], 'text' => '', 'label' => 'Alles']], actual: $cards[0]['translations']);
+	}//end testRowsAreCappedAndEmptyTranslationsDropped()
+
+	/**
 	 * The shell serves the cards to the site.
 	 *
 	 * @return void

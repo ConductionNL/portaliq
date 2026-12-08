@@ -522,6 +522,74 @@ class ProposalControllerTest extends TestCase {
 
 
 	/**
+	 * A portal subject withdraws their own proposal by the bearer's
+	 * subjectRef; no session, an unknown id and a queue refusal withdraw
+	 * nothing.
+	 *
+	 * @return void
+	 */
+	public function testAPortalSubjectWithdrawsByTheBearersOwnSubjectRef(): void {
+		$proposal   = ['uuid' => 'p-1', 'channel' => 'portal', 'proposedBy' => 'subject-1', 'state' => 'queued'];
+		$controller = $this->controller(subject: ['subjectRef' => 'subject-1'], proposalRow: $proposal);
+		$this->doubles['proposals']->expects($this->once())
+			->method('withdraw')
+			->with($proposal, 'subject-1')
+			->willReturn(['withdrawn' => true]);
+
+		$response = $controller->withdraw(id: 'p-1');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['withdrawn' => true], $response->getData());
+
+		$refused = $this->controller(subject: ['subjectRef' => 'subject-2'], proposalRow: $proposal);
+		$this->doubles['proposals']->method('withdraw')->willReturn(['error' => 'forbidden']);
+		$answer = $refused->withdraw(id: 'p-1');
+		$this->assertSame(Http::STATUS_FORBIDDEN, $answer->getStatus());
+		$this->assertSame(['error' => 'forbidden'], $answer->getData());
+
+		$noSession = $this->controller(subject: null)->withdraw(id: 'p-1');
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $noSession->getStatus());
+		$this->assertSame(['authenticated' => false], $noSession->getData());
+
+		$missing = $this->controller(subject: ['subjectRef' => 'subject-1'])->withdraw(id: '');
+		$this->assertSame(Http::STATUS_NOT_FOUND, $missing->getStatus());
+		$this->assertSame(['error' => 'not_found'], $missing->getData());
+	}//end testAPortalSubjectWithdrawsByTheBearersOwnSubjectRef()
+
+	/**
+	 * A reject the queue refuses answers 400 with the queue's reason.
+	 *
+	 * @return void
+	 */
+	public function testARefusedRejectIsABadRequest(): void {
+		$controller = $this->controller(subject: null, user: $this->user('handler-anna'), mayReview: true);
+		$this->doubles['proposals']->expects($this->once())
+			->method('reject')
+			->willReturn(['error' => 'not_queued']);
+
+		$response = $controller->reject(id: 'proposal-1', reason: 'Nee.');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['error' => 'not_queued'], $response->getData());
+	}//end testARefusedRejectIsABadRequest()
+
+	/**
+	 * A colleague proposal with nobody logged in is refused before the
+	 * guard or the queue is asked.
+	 *
+	 * @return void
+	 */
+	public function testAColleagueProposalWithoutAUserIsUnauthorised(): void {
+		$controller = $this->controller(subject: null, user: null);
+		$this->doubles['proposals']->expects($this->never())->method('propose');
+
+		$response = $controller->proposeAsColleague(register: 'dossiq', schema: 'zaak', id: 'zaak-1');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		$this->assertSame(['error' => 'not_authenticated'], $response->getData());
+	}//end testAColleagueProposalWithoutAUserIsUnauthorised()
+
+	/**
 	 * The controller over doubles.
 	 *
 	 * @param array<string, mixed>|null $subject The portal subject, or null.

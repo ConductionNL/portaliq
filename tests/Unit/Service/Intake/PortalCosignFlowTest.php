@@ -115,6 +115,23 @@ class PortalCosignFlowTest extends TestCase {
 	}//end testTheInviteeIsTheCoSignersOwnField()
 
 	/**
+	 * An answer that is not text reads as no answer: no address, no name.
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerThatIsNotTextIsNoAnswer(): void {
+		$fields = [
+			['name' => 'partner', 'type' => 'email', 'cosigner' => true],
+			['name' => 'partnerName', 'cosignerName' => true],
+		];
+
+		$this->assertSame(
+			['email' => '', 'field' => 'partner', 'name' => ''],
+			PortalCosignFlow::invitee(fields: $fields, answers: ['partner' => ['henk@example.nl'], 'partnerName' => 42])
+		);
+	}//end testAnAnswerThatIsNotTextIsNoAnswer()
+
+	/**
 	 * cosign-waits-on-the-case: the link names the case and kind beside the
 	 * code; without the case app's gateway a request on a case is unavailable.
 	 *

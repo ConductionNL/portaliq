@@ -116,6 +116,39 @@ class PlainPublicationDetailTest extends TestCase {
 	}//end testMissingAndWithheldAnswerTheSame404()
 
 	/**
+	 * A publication without any name reads "Untitled", themes that are not a
+	 * list give no theme fact, a theme without name or id is left out, and
+	 * sizes below a megabyte read in bytes or kilobytes with an English
+	 * decimal point.
+	 *
+	 * @return void
+	 */
+	public function testUntitledNoThemesAndSmallSizes(): void {
+		$reader = $this->getMockBuilder(PlainPublicationReader::class)->disableOriginalConstructor()->onlyMethods(['publication', 'themeName'])->getMock();
+		$reader->method('publication')->willReturnCallback(
+			static fn (string $endpoint, string $id): array => [
+				'state' => 'ok',
+				'publication' => ['id' => $id, 'themes' => ($id === 'p1' ? 'not-a-list' : [['title' => ''], 42])],
+				'documents' => [
+					['name' => 'a', 'size' => 500],
+					['name' => 'b', 'size' => 120400],
+					['name' => 'c', 'size' => 2400000],
+				],
+			]
+		);
+		$reader->expects($this->never())->method('themeName');
+		$detail = $this->detail(reader: $reader);
+
+		$block = $detail->build([], 'p1', '/x', 'en-GB');
+		$other = $detail->build([], 'p2', '/x', 'en');
+
+		$this->assertSame('Untitled', $block['title']);
+		$this->assertSame([], $block['facts']);
+		$this->assertSame([], $other['facts']);
+		$this->assertSame(['500 B', '120 kB', '2.4 MB'], array_column($block['documents'], 'size'));
+	}//end testUntitledNoThemesAndSmallSizes()
+
+	/**
 	 * The detail under test.
 	 *
 	 * @param PlainPublicationReader $reader The reader.
