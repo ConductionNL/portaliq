@@ -199,4 +199,27 @@ class PageChoiceTest extends TestCase {
 		$this->assertSame(['quotes'], array_column($first['contributions'][0]['collections'], 'id'));
 		$this->assertSame(['quotes'], array_column($first['contributions'][0]['pages'], 'id'));
 	}
+
+	/**
+	 * A hidden page whose record page reads a collection closes that
+	 * collection, unless a kept page still reads it.
+	 *
+	 * @return void
+	 */
+	public function testAHiddenRecordPageClosesItsCollection(): void {
+		$aggregate = ['contributions' => [[
+			'app' => 'dossiq',
+			'pages' => [
+				['id' => 'cases', 'record' => ['collection' => 'zaken']],
+				['id' => 'docs', 'records' => ['collection' => 'documenten']],
+				['id' => 'overview', 'blocks' => [['collection' => 'documenten'], 'not a block']],
+			],
+			'collections' => [['id' => 'zaken'], ['id' => 'documenten']],
+		]]];
+
+		$out = (new PageChoice())->withoutHidden($aggregate, ['dossiq:cases', 'dossiq:docs', 7]);
+
+		$this->assertSame(['overview'], array_column($out['contributions'][0]['pages'], 'id'));
+		$this->assertSame([['id' => 'documenten']], $out['contributions'][0]['collections']);
+	}//end testAHiddenRecordPageClosesItsCollection()
 }
