@@ -607,12 +607,17 @@ test('a new widget opens its dialog only with a form and an empty required field
 	assert.equal(configuresOnAdd(null, lookups({}, required)), false)
 })
 
-test('the editor configures through CnAddWidgetModal, with no inspector', () => {
+test('the editor configures through the kit settings window, with no inspector', () => {
 	const source = readFileSync(join(ROOT, 'src', 'editor', 'PageGridEditor.vue'), 'utf8')
 	assert.doesNotMatch(source, /designer-inspector|<aside/)
-	assert.match(source, /<CnAddWidgetModal/)
-	assert.match(source, /:editingWidget="configuringWidget"/)
-	assert.match(source, /:kicker="pageTitle"/)
+	assert.match(source, /<CnWidgetSettingsModal/)
+	assert.doesNotMatch(source, /CnAddWidgetModal/)
+	assert.match(source, /:widget="configuringWidget"/)
+	assert.match(source, /:pageName="pageTitle"/)
+	// No chrome offered or stored for a portal widget; Remove stays in the bar.
+	assert.match(source, /:appearance="false"/)
+	assert.match(source, /:deletable="false"/)
+	assert.match(source, /@save="onConfigureSubmit"/)
 	// Configure is disabled, with the reason, for a key without a form.
 	assert.match(source, /:disabled="!formOf\(item\.widgetKey\)"/)
 	assert.match(source, /t\('portaliq', 'This block has no settings'\)/)

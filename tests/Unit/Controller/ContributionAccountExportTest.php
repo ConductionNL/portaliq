@@ -75,6 +75,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Portaliq\Service\Branch\BranchNumber
  * @uses   \OCA\Portaliq\Service\CaseTypeColumns\ColumnOverrides
  * @uses   \OCA\Portaliq\Service\Tenancy\SchemaTenancy
+ * @uses   \OCA\Portaliq\Contribution\SubjectCollectionRows
  */
 class ContributionAccountExportTest extends TestCase {
 	private const SUBJECT = ['subjectRef' => 's1', 'audience' => 'citizen', 'organisation' => '', 'trust' => 'substantial', 'roles' => [], 'jti' => 'j'];

@@ -114,7 +114,37 @@
 				@click="confirmingRestore = true">
 				{{ t('portaliq', 'Restore the standard layout') }}
 			</NcButton>
+			<!-- The page as an offered account sees it (REQ-MPG-006, REQ-MPG-009). -->
+			<template v-if="mijn && previewAccounts.length > 0">
+				<label class="pq-site-editor__preview" data-testid="site-edit-preview">
+					{{ t('portaliq', 'View as') }}
+					<select
+						:value="previewAccount"
+						:disabled="state.loading || previewing"
+						data-testid="site-edit-preview-account"
+						@change="choosePreview($event.target.value)">
+						<option value="">{{ t('portaliq', 'Sample content') }}</option>
+						<option
+							v-for="account in previewAccounts"
+							:key="account.id"
+							:value="account.id">
+							{{ account.role ? `${account.name}, ${account.role}` : account.name }}
+						</option>
+					</select>
+				</label>
+				<span
+					v-if="viewedAs"
+					class="pq-site-editor__viewed-as"
+					role="status"
+					data-testid="site-edit-viewed-as">
+					<strong>{{ viewedAs }}</strong>
+					{{ t('portaliq', 'Each widget shows the data of {name}.', { name: previewRead.account.name }) }}
+				</span>
+			</template>
 		</p>
+		<NcNoteCard v-if="previewFailed" type="warning" data-testid="site-edit-preview-failed">
+			{{ t('portaliq', 'This page cannot be previewed as this account.') }}
+		</NcNoteCard>
 
 		<!-- A Mijn page not yet published on the grid (REQ-MPG-005). -->
 		<NcNoteCard
@@ -224,6 +254,7 @@ import SitePagesPanel from './SitePagesPanel.vue'
 import { pageHistoryLoader } from '../lib/pageHistory.js'
 import { defaultSizeFor } from '../lib/pageWidgetCatalogue.js'
 import { fetchCatalogueKinds } from '../site/lib/publicCatalogue.js'
+import { editorLanguage, libraryEntries } from './editorLanguage.js'
 import {
 	createFormRowFields,
 	createPageEditor,
@@ -233,31 +264,53 @@ import {
 } from './index.js'
 import { instanceUrl } from './instanceUrl.js'
 import { blockTitles, createMijnGridSaver, mijnFirstGrid } from './mijnEditing.js'
+import { createPreviewReader, previewLine } from './mijnPreview.js'
 import { loadExcludedPaths } from './reportExclusion.js'
 
 import 'gridstack/dist/gridstack.css'
 import '@conduction/nextcloud-vue/css/index.css'
 
 /**
- * Load the app's Dutch catalogue into the translator.
+ * Load the Dutch catalogues of the app and of nextcloud-vue into the
+ * translator, when the editor's Nextcloud language is Dutch.
  *
  * The site is a standalone document: Nextcloud's layout, which normally
- * delivers the app's translations, is not on it. So the editor brings its own,
- * as a chunk of its own, and only for a Dutch page: English is the source text.
+ * delivers the translations, is not on it. So the editor brings its own, as a
+ * chunk of its own, and only for a Dutch editor: English is the source text.
+ * The library's catalogue comes along, or every label nextcloud-vue draws in
+ * the editor (the widget picker, the publish and history dialogs) stays English.
  *
  * @return {Promise<void>} Resolves when registered.
  *
- * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-an-editor-must-be-able-to-edit-a-page-in-place-on-the-portal-req-pie-006
+ * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-portal-editor-speaks-the-editors-nextcloud-language
  */
 async function loadCatalogue() {
-	const lang = String(document.documentElement.lang || 'nl').toLowerCase()
-	if (!lang.startsWith('nl')) {
+	const lang = await editorLanguage({
+		fetchJson: (url) =>
+			fetch(url, {
+				headers: { Accept: 'application/json', 'OCS-APIRequest': 'true' },
+				credentials: 'include',
+			}).then((response) => (response.ok ? response.json() : null)),
+		url: instanceUrl('/ocs/v2.php/cloud/user?format=json'),
+		fallback: document.documentElement.lang || 'nl',
+	})
+	if (lang !== 'nl') {
 		return
 	}
-	const catalogue = await import(
-		/* webpackChunkName: "site-editor-nl" */ '../../l10n/source/nl.json'
+	const [own, library, english] = await Promise.all([
+		import(/* webpackChunkName: "site-editor-nl" */ '../../l10n/source/nl.json'),
+		import(
+			/* webpackChunkName: "site-editor-nl" */ '@conduction/nextcloud-vue/l10n/nl.json'
+		),
+		import(
+			/* webpackChunkName: "site-editor-nl" */ '@conduction/nextcloud-vue/l10n/en.json'
+		),
+	])
+	register('portaliq', (own.default || own).translations || {})
+	register(
+		'nextcloud-vue',
+		libraryEntries(library.default || library, english.default || english),
 	)
-	register('portaliq', (catalogue.default || catalogue).translations || {})
 }
 
 export default {
@@ -365,6 +418,19 @@ export default {
 			confirmingRestore: false,
 			// Whether the Mijn page has no stored grid yet.
 			converting: false,
+			// The accounts the portal offers to preview a Mijn page as, the
+			// chosen one ('' for sample content) and the page read as it.
+			previewAccounts: [],
+			previewAccount: '',
+			previewRead: null,
+			previewing: false,
+			previewFailed: false,
+			previewReader: createPreviewReader(
+				async (url) => (await axios.get(url)).data,
+				(path) => instanceUrl('/apps/portaliq' + path),
+				this.portal,
+			),
+
 			leaving: false,
 			panel: ['pages', 'menu'].includes(this.initialPanel) ? this.initialPanel : '',
 
@@ -422,7 +488,19 @@ export default {
 				first: this.first,
 				titleOf: this.titleOf,
 				published: Boolean(this.state.page?.body),
+				preview: this.previewRead,
 			}
+		},
+
+		/**
+		 * "Bekeken als {name}, {role}" while the page is previewed as an
+		 * account, else '' (REQ-MPG-006).
+		 *
+		 * @return {string} The line.
+		 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-be-editable-in-place-previewed-as-a-chosen-account-or-with-sample-content-req-mpg-006
+		 */
+		viewedAs() {
+			return previewLine(this.previewRead?.account || null, translate)
 		},
 
 		/**
@@ -436,7 +514,7 @@ export default {
 	},
 
 	/**
-	 * Bring the Dutch catalogue, then load the page into the editor.
+	 * Bring the Dutch catalogues, then load the page into the editor.
 	 *
 	 * @return {Promise<void>} Resolves when the page is loaded.
 	 *
@@ -452,6 +530,9 @@ export default {
 		this.ready = true
 		await this.editor.load()
 		this.converting = this.mijn ? this.saver.converting() : false
+		if (this.mijn) {
+			this.previewAccounts = await this.previewReader.accounts().catch(() => [])
+		}
 		this.excludedPaths = await loadExcludedPaths(
 			(url, config) => axios.get(url, config),
 			instanceUrl('/apps/openregister/api/objects/portaliq/portal'),
@@ -460,6 +541,31 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Preview the Mijn page as an offered account, or back to sample
+		 * content for ''. The server reads it read only and audits it.
+		 *
+		 * @param {string} id The offered account's id, '' for none.
+		 * @return {Promise<void>} Resolves when read.
+		 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
+		 */
+		async choosePreview(id) {
+			this.previewAccount = id
+			this.previewFailed = false
+			if (id === '') {
+				this.previewRead = null
+				return
+			}
+			this.previewing = true
+			const read = await this.previewReader.read(id, this.mijn.app, this.mijn.page)
+			this.previewing = false
+			if (this.previewAccount !== id) {
+				return
+			}
+			this.previewRead = read
+			this.previewFailed = read === null
+		},
+
 		/**
 		 * The kinds the apps declare for this portal's public index, for the
 		 * blocks that read one.
@@ -630,6 +736,18 @@ export default {
 </script>
 
 <style scoped>
+.pq-site-editor__preview {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--default-grid-baseline, 4px);
+	margin-inline-start: calc(2 * var(--default-grid-baseline, 4px));
+}
+
+.pq-site-editor__viewed-as {
+	margin-inline-start: calc(2 * var(--default-grid-baseline, 4px));
+	color: var(--color-text-maxcontrast);
+}
+
 .pq-site-editor {
 	padding: 24px 24px 64px;
 	margin: 0 auto;
