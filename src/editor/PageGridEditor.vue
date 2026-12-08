@@ -275,6 +275,7 @@ import {
 	originOf,
 } from './mijnPicker.js'
 import { MIJN_BLOCK_TYPES, mijnWidgetEntry, mijnWidgetType } from './mijnWidgetEntries.js'
+import { previewRowsFor } from './mijnPreview.js'
 import { portalCatalogue, portalKinds } from './portalCatalogue.js'
 import { reportPageIsCounted } from './reportExclusion.js'
 import { configuresOnAdd, WIDGET_FORM_CONTEXT } from './widgetFormContext.js'
@@ -988,7 +989,9 @@ export default {
 				return {
 					block: props.block || {},
 					label: typeof props.label === 'string' && props.label !== '' ? props.label : this.mijnPage.titleOf(props.block || {}),
-					sample: mijnWidgetEntry(props.block?.type)?.sampleContent?.sample || [],
+					// Previewed as an account: that account's rows (REQ-MPG-009).
+					sample: previewRowsFor(this.mijnPage.preview, props.block)
+						?? (mijnWidgetEntry(props.block?.type)?.sampleContent?.sample || []),
 				}
 			}
 			return props

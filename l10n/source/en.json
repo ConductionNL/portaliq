@@ -22,7 +22,10 @@
         "Discard": "Discard",
         "Discard the draft?": "Discard the draft?",
         "Your changes and the saved draft are discarded. Visitors keep seeing the published page.": "Your changes and the saved draft are discarded. Visitors keep seeing the published page.",
-        "_Draft · %n change_::_Draft · %n changes_": ["Draft · %n change", "Draft · %n changes"],
+        "_Draft · %n change_::_Draft · %n changes_": [
+            "Draft · %n change",
+            "Draft · %n changes"
+        ],
         "Not on a public page": "Not on a public page",
         "at the top": "at the top",
         "main, {n}": "main, {n}",
@@ -4035,13 +4038,40 @@
         "Configure the {key} widget": "Configure the {key} widget",
         "This block has no settings": "This block has no settings",
         "Field type": "Field type",
-        "_%n click_::_%n clicks_": ["%n click", "%n clicks"],
-        "_Roll-up of %n portal: the figures are the sum of its daily records, so a visitor of two portals counts twice._::_Roll-up of %n portals: the figures are the sum of their daily records, so a visitor of two portals counts twice._": ["Roll-up of %n portal: the figures are the sum of its daily records, so a visitor of two portals counts twice.", "Roll-up of %n portals: the figures are the sum of their daily records, so a visitor of two portals counts twice."],
-        "_Last %n day_::_Last %n days_": ["Last %n day", "Last %n days"],
-        "_kept for %n day_::_kept for %n days_": ["kept for %n day", "kept for %n days"],
-        "_%n recording exists_::_%n recordings exist_": ["%n recording exists", "%n recordings exist"],
-        "_Recordings are kept for %n day, then deleted with the raw events._::_Recordings are kept for %n days, then deleted with the raw events._": ["Recordings are kept for %n day, then deleted with the raw events.", "Recordings are kept for %n days, then deleted with the raw events."],
-        "_in %n day_::_in %n days_": ["in %n day", "in %n days"]
+        "_%n click_::_%n clicks_": [
+            "%n click",
+            "%n clicks"
+        ],
+        "_Roll-up of %n portal: the figures are the sum of its daily records, so a visitor of two portals counts twice._::_Roll-up of %n portals: the figures are the sum of their daily records, so a visitor of two portals counts twice._": [
+            "Roll-up of %n portal: the figures are the sum of its daily records, so a visitor of two portals counts twice.",
+            "Roll-up of %n portals: the figures are the sum of their daily records, so a visitor of two portals counts twice."
+        ],
+        "_Last %n day_::_Last %n days_": [
+            "Last %n day",
+            "Last %n days"
+        ],
+        "_kept for %n day_::_kept for %n days_": [
+            "kept for %n day",
+            "kept for %n days"
+        ],
+        "_%n recording exists_::_%n recordings exist_": [
+            "%n recording exists",
+            "%n recordings exist"
+        ],
+        "_Recordings are kept for %n day, then deleted with the raw events._::_Recordings are kept for %n days, then deleted with the raw events._": [
+            "Recordings are kept for %n day, then deleted with the raw events.",
+            "Recordings are kept for %n days, then deleted with the raw events."
+        ],
+        "_in %n day_::_in %n days_": [
+            "in %n day",
+            "in %n days"
+        ],
+        "View as": "View as",
+        "Sample content": "Sample content",
+        "Viewed as {name}": "Viewed as {name}",
+        "Viewed as {name}, {role}": "Viewed as {name}, {role}",
+        "Each widget shows the data of {name}.": "Each widget shows the data of {name}.",
+        "This page cannot be previewed as this account.": "This page cannot be previewed as this account."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
