@@ -16,12 +16,12 @@
 let loading = null
 
 /**
- * The dialogs module, imported once.
+ * The dialogs module with its stylesheet (`nextcloudDialogs.js`), imported once.
  *
  * @param {() => Promise<object>} [importer] Imports the module; a test passes its own.
  * @return {Promise<object>} The module namespace.
  */
-export function loadDialogs(importer = () => import(/* webpackChunkName: "nextcloud-dialogs" */ '@nextcloud/dialogs')) {
+export function loadDialogs(importer = () => import(/* webpackChunkName: "nextcloud-dialogs" */ './nextcloudDialogs.js')) {
 	if (!loading) {
 		loading = importer().catch((error) => {
 			loading = null

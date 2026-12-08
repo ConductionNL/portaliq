@@ -85,6 +85,14 @@ test('a failed import is not cached: the next call tries again', async () => {
 	assert.equal(imports, 2)
 })
 
+test('the lazy chunk carries the dialogs stylesheet, so a toast is not drawn as bare text', () => {
+	const lazy = read('src/lib/lazyDialogs.js')
+	assert.match(lazy, /import\(\/\* webpackChunkName: "nextcloud-dialogs" \*\/ '\.\/nextcloudDialogs\.js'\)/)
+	const chunk = read('src/lib/nextcloudDialogs.js')
+	assert.match(chunk, /^import '@nextcloud\/dialogs\/style\.css'$/m)
+	assert.match(chunk, /^export \* from '@nextcloud\/dialogs'$/m)
+})
+
 test('loadDialogs is exported for the deferred toasts', () => {
 	assert.equal(typeof loadDialogs, 'function')
 })
