@@ -1,6 +1,9 @@
 OC.L10N.register(
     "portaliq",
     {
+        "Placeholder": "Tekst in het lege veld",
+        "Input id": "Id van het invoerveld",
+        "Label visible": "Label zichtbaar",
         "Portal page grid": "Grid van een portaalpagina",
         "Always `grid`: a Mijn page is laid out on the shared 12-column grid.": "Altijd `grid`: een Mijn-pagina staat op het gedeelde grid van 12 kolommen.",
         "The contribution page's key within the app's contribution.": "De sleutel van de pagina in de bijdrage van de app.",
