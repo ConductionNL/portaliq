@@ -21,7 +21,7 @@ Each entry carries:
 
 - `renderer`: the same lazy component the visitor mounts, so the editor shows what the visitor sees;
 - `form`: a real form component (D2);
-- `public: true`, `noChrome: true` (no Appearance block, no title, no card chrome, so nothing in `CnAddWidgetModal` can add a style the visitor would not draw);
+- `public: true`, `noChrome: true` (no Appearance block, no title, no card chrome, so nothing in the settings window can add a style the visitor would not draw);
 - `surfaces: ['portal-page']`;
 - the gallery fields from the widget's meta: `kind` from `group`, `displayName` from `label`, `description`, `synonyms` (with the `nlds` name added), `defaultSize`, `sampleContent`.
 
@@ -29,7 +29,7 @@ A unit test holds the registry and the visitor's allow-list together. Every key 
 
 ### D2. One field-list form for the meta-described widgets
 
-`src/editor/FieldListForm.vue` is a registry form built from a meta's `fields`. It emits `update:content` and offers `validate()`, as `CnAddWidgetModal` expects. The field kinds are those the inspector supports today. A field with `picker: 'source'` or `'columns'` mounts `PublicSourcePicker`. `registerPortalWidgets.js` creates one form per widget from its fields.
+`src/editor/FieldListForm.vue` is a registry form built from a meta's `fields`. It emits `update:content` and offers `validate()`, as the kit's settings window expects. The field kinds are those the inspector supports today. A field with `picker: 'source'` or `'columns'` mounts `PublicSourcePicker`. `registerPortalWidgets.js` creates one form per widget from its fields.
 
 Why in portaliq and not in nextcloud-vue: the pickers read the public index an app declares through portaliq's API. The generic part, a form from a field list, is small. It can move to the library when a second app needs it.
 
@@ -52,7 +52,7 @@ Placing follows launchpad (nextcloud-vue REQ-SWG-004): a click selects, "Widget 
 
 ### D5. Configure is the shared dialog
 
-A placed widget's bar offers Configure and Remove, as the inspector did. Configure opens `CnAddWidgetModal` with `editingWidget` from D3, `kicker` set to the page title and `surface: 'portal-page'`. Adding a widget whose form has required fields opens the dialog after the drop. Cancel then removes the new widget from the draft, as launchpad's REQ-WDG-051 does.
+A placed widget's bar offers Configure and Remove, as the inspector did. Configure opens `CnWidgetSettingsModal` with `widget` from D3, `pageName` set to the page title, `appearance` and `deletable` off (8 Dec 2026, hydra `shared-page-editor-kit` 4.2; it was `CnAddWidgetModal`). Adding a widget whose form has required fields opens the dialog after the drop. Cancel then removes the new widget from the draft, as launchpad's REQ-WDG-051 does.
 
 The text toolbar (Kop, Vet, Cursief, Lijst, Link) lives in `MarkdownField.vue`. Portaliq registers its own form for `markdown` in its bundles, wrapping the toolbar. Last-registration-wins keeps that override inside portaliq's bundles. Moving the toolbar into the library's markdown form is a later change.
 

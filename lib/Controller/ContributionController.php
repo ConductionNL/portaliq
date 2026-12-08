@@ -51,6 +51,7 @@ use OCA\Portaliq\Contribution\ActionChoice;
 use OCA\Portaliq\Contribution\ActionScopeResolver;
 use OCA\Portaliq\Contribution\FieldMap;
 use OCA\Portaliq\Contribution\SessionPartyField;
+use OCA\Portaliq\Contribution\SubjectCollectionRows;
 use OCA\Portaliq\Service\FirstOpenMark;
 use OCA\Portaliq\Service\Identity\MandatedFiling;
 use OCA\Portaliq\Contribution\RowActionFiles;
@@ -89,7 +90,6 @@ use OCA\Portaliq\Kernel\Contracts\SubmissionReceiptServiceInterface;
 use OCA\Portaliq\Kernel\Support\PortalBranchScope;
 use OCA\Portaliq\Service\OnCaseCreate;
 use OCA\Portaliq\Service\NamedResident;
-use OCA\Portaliq\Service\CaseTypeColumns\ColumnOverrides;
 use OCA\Portaliq\Service\Cms\PortalPageGrids;
 use OCA\Portaliq\Service\PortalCrossRefGuard;
 use OCA\Portaliq\Service\PortalUserDisplayNames;
@@ -1473,43 +1473,12 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @spec openspec/changes/archive/2026-10-09-cases-export-own-data-pdf/tasks.md#t02
 	 */
 	private function screenRows(array $subject, array $match, string $register, string $schema): array {
-		$collection = $match['collection'];
-		// A session with no organisation reads nothing of an organisation-scoped schema
-		// (operate-portals-per-organisation REQ-OPO-002).
-		if ($this->withoutTenant(subject: $subject, schema: $schema) === true) {
-			return [];
-		}
-
-		$objects = $this->readRows(subject: $subject, match: $match, register: $register, schema: $schema);
-
-		// Change signin-eherkenning-branch D2: a branch session sees its branch only.
-		$objects = $this->branches->rows(subject: $subject, collection: $collection, rows: $objects);
-
-		// A row waits until its moment has passed on the server clock
-		// (site-school-blocks, `visibleFromField`).
-		$objects = $this->visibleFromGate->rows(rows: $objects, collection: $collection);
-
-		$hidden = ($this->caseTypes?->hiddenForCollection(request: $this->request, subject: $subject, collection: $collection) ?? []);
-		if ($hidden !== []) {
-			// A case of a type this portal does not show leaves the list
-			// (operate-show-per-case-type REQ-OSC-002).
-			$objects = array_values(
-				array_filter(
-					$objects,
-					fn ($row): bool => (is_array($row) === false || $this->caseTypes?->rowIsHidden(row: $row, collection: $collection, hidden: $hidden) !== true)
-				)
-			);
-		}
-
-		// A `render: "user"` column answers the user's name, never the user id
-		// (contribution-user-display-name).
-		$objects = $this->userNames->rows(rows: $objects, collection: $collection);
-
-		// A case card names its case's type, as Mijn zaken does
-		// (site-mijn-omgeving-components REQ-SMO-030).
-		$objects = ($this->typeNames?->stampRows(rows: $objects, collection: $collection) ?? $objects);
-
-		return $this->columnsFor(subject: $subject)->rows(rows: $objects, collection: $collection);
+		return $this->collectionRowsReader()->rows(
+			request: $this->request,
+			subject: $subject,
+			match: $match,
+			target: ['register' => $register, 'schema' => $schema]
+		);
 	}//end screenRows()
 
 	/**
@@ -1523,59 +1492,26 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @spec openspec/specs/portal-case-type-visibility/spec.md#requirement-a-case-row-reads-with-its-case-types-columns
 	 */
 	private function columnsFor(array $subject): ColumnOverridesInterface {
-		if ($this->caseTypes === null) {
-			return new ColumnOverrides(byType: [], types: null);
-		}
-
-		return $this->caseTypes->servingColumns(request: $this->request, subject: $subject);
+		return $this->collectionRowsReader()->columns(request: $this->request, subject: $subject);
 	}//end columnsFor()
 
 
 	/**
-	 * The collection's rows before the screen's passes: what the public may
-	 * read for a collection its app declares `anonymous`, else the rows the
-	 * subject owns.
+	 * The screen's row passes over this controller's own collaborators
+	 * (SubjectCollectionRows), shared with the Mijn page preview.
 	 *
-	 * @param array<string, mixed> $subject The resolved subject.
-	 * @param array{collection: array<string, mixed>, app: string} $match The subject's own collection.
-	 * @param string $register The register of the collection.
-	 * @param string $schema The schema of the collection.
-	 *
-	 * @return array<int, mixed> The rows.
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-anonymous-collection-shows-what-the-public-may-read
+	 * @return SubjectCollectionRows
 	 */
-	private function readRows(array $subject, array $match, string $register, string $schema): array {
-		$collection = $match['collection'];
-		if (($collection['anonymous'] ?? false) === true) {
-			return $this->reader->readPublicCollection(
-				register: $register,
-				schema: $schema,
-				organisation: (string)($subject['organisation'] ?? ''),
-				limit: 200,
-				fields: ($collection['fields'] ?? null),
-				filter: (array)($collection['filter'] ?? [])
-			);
-		}
-
-		return $this->reader->readCollection(
-			register: $register,
-			schema: $schema,
-			scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			organisation: (string)($subject['organisation'] ?? ''),
-			limit: 200,
-			scopeClaim: (string)($collection['scopeClaim'] ?? ''),
-			contributingApp: $match['app'],
-			via: ($collection['via'] ?? null),
-			audience: (string)($subject['audience'] ?? ''),
-			fields: ($collection['fields'] ?? null),
-			// Declared narrowing filter (e.g. a supertype discriminator such as
-			// pipelinq's `ticketType`). The reader applies it BEFORE the scope
-			// filter, so it can only ever subset the subject's own rows.
-			filter: (array)($collection['filter'] ?? [])
+	private function collectionRowsReader(): SubjectCollectionRows {
+		return new SubjectCollectionRows(
+			reader: $this->reader,
+			visibleFromGate: $this->visibleFromGate,
+			branches: $this->branches,
+			userNames: $this->userNames,
+			caseTypes: $this->caseTypes,
+			typeNames: $this->typeNames
 		);
-	}//end readRows()
+	}//end collectionRowsReader()
 
 
 	/**

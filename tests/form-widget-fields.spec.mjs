@@ -255,7 +255,7 @@ test("the dialog edits a form's fields as a list", () => {
 	// Fields are added in the form's dialog, through the same write as an
 	// edit there: onto the bound form row when there is one, else onto the
 	// widget (T11b, tests/form-row-fields.spec.mjs).
-	assert.match(editor, /<CnAddWidgetModal/)
+	assert.match(editor, /<CnWidgetSettingsModal/)
 	const form = source('src/editor/FieldListForm.vue')
 	assert.match(form, /<FormRowFieldsControl/)
 	assert.match(form, /return this\.widgetKey === 'form' && field\.name === 'fields'/)

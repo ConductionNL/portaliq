@@ -749,7 +749,13 @@ OC.L10N.register(
         "Your data is ready": "Your data is ready",
         "You asked %1$s for everything it holds about you. Open the link and sign in: your browser saves one zip file.": "You asked %1$s for everything it holds about you. Open the link and sign in: your browser saves one zip file.",
         "The link works once, for 7 days, and only when you are signed in.": "The link works once, for 7 days, and only when you are signed in.",
-        "Download your data": "Download your data"
+        "Download your data": "Download your data",
+        "View as": "View as",
+        "Sample content": "Sample content",
+        "Viewed as {name}": "Viewed as {name}",
+        "Viewed as {name}, {role}": "Viewed as {name}, {role}",
+        "Each widget shows the data of {name}.": "Each widget shows the data of {name}.",
+        "This page cannot be previewed as this account.": "This page cannot be previewed as this account."
     },
     "nplurals=2; plural=(n != 1);"
 )

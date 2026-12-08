@@ -227,28 +227,32 @@
 		</div>
 
 		<!--
-			ONE CONFIGURATION DIALOG, the fleet's (REQ-PGW-002). It reads the
-			placement's props as the form's content and stores the submitted
-			content as its props; the id, the slot and the geometry never pass
-			through it, and nothing it adds for chrome is stored.
+			ONE CONFIGURATION DIALOG, the kit's settings window (REQ-PGW-002,
+			hydra shared-page-editor-kit 4.2). It reads the placement's props as
+			the form's content and stores the saved content as its props; the
+			id, the slot and the geometry never pass through it. Without
+			Appearance (portal widgets are noChrome), nothing for chrome is
+			offered or stored.
 		-->
-		<CnAddWidgetModal
+		<CnWidgetSettingsModal
 			v-if="configuring && configuringWidget"
-			:show="true"
-			:editingWidget="configuringWidget"
-			:kicker="pageTitle"
+			:open="true"
+			:widget="configuringWidget"
+			:pageName="pageTitle"
+			:appearance="false"
+			:deletable="false"
 			data-testid="designer-configure-dialog"
-			@submit="onConfigureSubmit"
+			@save="onConfigureSubmit"
 			@close="onConfigureClose" />
 	</div>
 </template>
 
 <script>
 import {
-	CnAddWidgetModal,
 	CnDashboardGrid,
 	CnWidgetDropOutline,
 	CnWidgetPicker,
+	CnWidgetSettingsModal,
 	dashboardWidgetRegistry,
 	pushedBy,
 	shiftedDownBy,
@@ -274,6 +278,7 @@ import {
 	mijnCatalogue,
 	originOf,
 } from './mijnPicker.js'
+import { previewRowsFor } from './mijnPreview.js'
 import { MIJN_BLOCK_TYPES, mijnWidgetEntry, mijnWidgetType } from './mijnWidgetEntries.js'
 import { portalCatalogue, portalKinds } from './portalCatalogue.js'
 import { reportPageIsCounted } from './reportExclusion.js'
@@ -293,11 +298,11 @@ export default {
 	name: 'PageGridEditor',
 
 	components: {
-		CnAddWidgetModal,
 		CnDashboardGrid,
 		NcButton,
 		CnWidgetDropOutline,
 		CnWidgetPicker,
+		CnWidgetSettingsModal,
 		NcNoteCard,
 	},
 
@@ -805,10 +810,10 @@ export default {
 		},
 
 		/**
-		 * Store the dialog's content as the widget's props. Only `content` is
-		 * read: the chrome the dialog carries is not stored for a portal widget.
+		 * Store the saved content as the widget's props. Only `content` is
+		 * read: no chrome is stored for a portal widget.
 		 *
-		 * @param {{content: object}} payload The dialog's submit payload.
+		 * @param {{content: object}} payload The widget the settings window saved.
 		 * @return {void}
 		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-a-shared-configuration-must-map-onto-the-stored-placement-and-back-req-pgw-002
 		 */
@@ -988,7 +993,9 @@ export default {
 				return {
 					block: props.block || {},
 					label: typeof props.label === 'string' && props.label !== '' ? props.label : this.mijnPage.titleOf(props.block || {}),
-					sample: mijnWidgetEntry(props.block?.type)?.sampleContent?.sample || [],
+					// Previewed as an account: that account's rows (REQ-MPG-009).
+					sample: previewRowsFor(this.mijnPage.preview, props.block)
+						?? (mijnWidgetEntry(props.block?.type)?.sampleContent?.sample || []),
 				}
 			}
 			return props

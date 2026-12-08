@@ -1,7 +1,7 @@
 # portal-page-designer Delta: pages-on-shared-widget-gallery
 
 **Status**: draft
-**Scope**: adding and configuring widgets on a portal page through nextcloud-vue's `CnWidgetPicker` and `CnAddWidgetModal`, portaliq's public widgets in the shared registry, and the buildiq square as the site's editing entry point. Decision Ruben 7 Dec 2026; rule of 18 Oct 2026 (layout editing lives under the buildiq button).
+**Scope**: adding and configuring widgets on a portal page through nextcloud-vue's `CnWidgetPicker` and `CnWidgetSettingsModal`, portaliq's public widgets in the shared registry, and the buildiq square as the site's editing entry point. Decision Ruben 7 Dec 2026; rule of 18 Oct 2026 (layout editing lives under the buildiq button).
 
 ## ADDED Requirements
 
@@ -26,7 +26,7 @@ Portaliq SHALL register every widget its public renderer mounts in nextcloud-vue
 
 ### Requirement: A shared configuration MUST map onto the stored placement and back (REQ-PGW-002)
 
-Configuring a widget SHALL hand `CnAddWidgetModal` the widget's `{type: widgetKey, content: props}` and SHALL store the dialog's submitted `content` as the widget's `props`. The placement's `id`, `slot` and geometry SHALL NOT pass through the dialog and SHALL NOT change on a submit. The stored shape in `page.body.widgets` and `page.draftBody.widgets` SHALL stay `{id, widgetKey, slot, gridX, gridY, gridWidth, gridHeight, props?}`, so a page saved before this change opens and saves without a migration. Nothing the dialog adds for chrome (`customTitle`, `styleConfig`, an icon) SHALL be stored for a portaliq widget.
+Configuring a widget SHALL hand the kit's settings window `CnWidgetSettingsModal` (hydra `shared-page-editor-kit` 4.2; it replaced `CnAddWidgetModal` here on 8 Dec 2026) the widget's `{type: widgetKey, content: props}` and SHALL store the saved `content` as the widget's `props`. The placement's `id`, `slot` and geometry SHALL NOT pass through the dialog and SHALL NOT change on a submit. The stored shape in `page.body.widgets` and `page.draftBody.widgets` SHALL stay `{id, widgetKey, slot, gridX, gridY, gridWidth, gridHeight, props?}`, so a page saved before this change opens and saves without a migration. The window SHALL open without its Appearance part (`appearance` off), and nothing for chrome (`customTitle`, `styleConfig`, an icon) SHALL be stored for a portaliq widget.
 
 #### Scenario: A heading's text changes and nothing else
 - **GIVEN** a placed `nlHeading` with id `nlHeading-1`, `gridX` 0, `gridWidth` 12 and props `{text: 'Afval', level: 2}`
@@ -40,7 +40,7 @@ Configuring a widget SHALL hand `CnAddWidgetModal` the widget's `{type: widgetKe
 
 ### Requirement: The visitor's page MUST stay GridStack-free and pixel-identical (REQ-PGW-003)
 
-The visitor bundle SHALL NOT contain GridStack, `CnWidgetPicker`, `CnWidgetDropOutline`, `CnAddWidgetModal` or any registry form. A published page SHALL render through the same `WidgetGrid` and `cellStyleOf` as before this change, so its pixels do not change.
+The visitor bundle SHALL NOT contain GridStack, `CnWidgetPicker`, `CnWidgetDropOutline`, `CnWidgetSettingsModal` or any registry form. A published page SHALL render through the same `WidgetGrid` and `cellStyleOf` as before this change, so its pixels do not change.
 
 #### Scenario: The example site looks the same
 - **GIVEN** screenshots of the example site's published pages at 1440 px and 390 px taken before this change
@@ -114,7 +114,7 @@ On a public page, in the admin designer and in the portal edit mode alike, the w
 
 ### Requirement: The admin designer and the portal edit mode MUST share one editor core (REQ-PIE-002)
 
-The grid model, adding, removing and moving widgets, prop edits, the draft, publish and discard payloads and the save SHALL live in `src/editor/` and be used by the admin designer and by the portal edit mode alike. Both hosts SHALL open the same `CnWidgetPicker` with the same catalogue builder and the same `CnAddWidgetModal` mapping. Neither host SHALL keep its own copy.
+The grid model, adding, removing and moving widgets, prop edits, the draft, publish and discard payloads and the save SHALL live in `src/editor/` and be used by the admin designer and by the portal edit mode alike. Both hosts SHALL open the same `CnWidgetPicker` with the same catalogue builder and the same `CnWidgetSettingsModal` mapping. Neither host SHALL keep its own copy.
 
 #### Scenario: The designer delegates to the editor core
 - **GIVEN** `src/views/PageLayoutDesigner.vue`
@@ -128,12 +128,12 @@ The grid model, adding, removing and moving widgets, prop edits, the draft, publ
 
 ### Requirement: A widget with a shared configuration form MUST be configured through it (REQ-PIE-003)
 
-Every placed widget SHALL offer Configure and Remove in its bar. Configure SHALL open nextcloud-vue's `CnAddWidgetModal` on the widget's registry form, with the page title as kicker, reading the widget's `props` as the form's content and storing the submitted content as the widget's `props` (REQ-PGW-002). The side inspector SHALL NOT exist. Adding a widget whose form reports errors for its default content SHALL open the dialog at once; Cancel in that dialog SHALL remove the new widget from the draft. A placed widget whose key has no registry form SHALL offer Configure disabled, with the reason "Dit blok heeft geen instellingen".
+Every placed widget SHALL offer Configure and Remove in its bar. Configure SHALL open nextcloud-vue's settings window `CnWidgetSettingsModal` on the widget's registry form, with the page title above its title and without Delete (Remove stays in the bar), reading the widget's `props` as the form's content and storing the submitted content as the widget's `props` (REQ-PGW-002). The side inspector SHALL NOT exist. Adding a widget whose form reports errors for its default content SHALL open the dialog at once; Cancel in that dialog SHALL remove the new widget from the draft. A placed widget whose key has no registry form SHALL offer Configure disabled, with the reason "Dit blok heeft geen instellingen".
 
 #### Scenario: A text widget uses the shared text form
 - **GIVEN** a placed widget with key `text` and props `{text: 'Welkom'}`
 - **WHEN** the editor chooses Configure on it
-- **THEN** `CnAddWidgetModal` opens on the registry's form for `text` with content `{text: 'Welkom'}`, and saving it stores the form's content in `props`
+- **THEN** `CnWidgetSettingsModal` opens on the registry's form for `text` with content `{text: 'Welkom'}`, and saving it stores the form's content in `props`
 
 #### Scenario: A public block without a form keeps its fields
 - **GIVEN** a placed `nlHeading` widget, whose meta lists fields and no dedicated form
