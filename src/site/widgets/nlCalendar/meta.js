@@ -16,6 +16,11 @@ export const metaOf = {
 	label: 'Agenda',
 	nlds: 'Calendar',
 	synonyms: ['kalender', 'planning', 'afspraken', 'binnenkort', 'calendar'],
+	description: 'De afspraken van wie is ingelogd.',
+	sampleContent: {
+		label: 'Agenda',
+		limit: 3,
+	},
 	fields: [
 		{ name: 'label', kind: 'string', label: 'Kop' },
 		{ name: 'app', kind: 'string', label: 'App' },

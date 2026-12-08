@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026 Conduction B.V. -->
 
 <!--
-  PageGridEditor: the canvas and the inspector of the page editor.
+  PageGridEditor: the canvas of the page editor, and its configuration dialog.
 
   The ONE editing surface the admin designer and the portal edit mode mount.
   It renders an editor controller (createPageEditor() in ./pageEditor.js) and
@@ -72,7 +72,7 @@
 				:publicOnly="publicOnly"
 				:formSelected="formSelected"
 				@update:open="$emit('update:paletteOpen', $event)"
-				@choose="editor.addWidget"
+				@choose="addWidget"
 				@chooseField="addFormField" />
 
 			<!--
@@ -143,6 +143,25 @@
 								</span>
 								<NcButton
 									variant="tertiary"
+									:disabled="!formOf(item.widgetKey)"
+									:aria-label="
+										formOf(item.widgetKey)
+											? t('portaliq', 'Configure the {key} widget', {
+												key: labelOf(item.widgetKey),
+											})
+											: t('portaliq', 'This block has no settings')
+									"
+									:title="
+										formOf(item.widgetKey)
+											? t('portaliq', 'Configure')
+											: t('portaliq', 'This block has no settings')
+									"
+									:data-testid="`designer-configure-${item.id}`"
+									@click.stop="configure(item.id)">
+									{{ t('portaliq', 'Configure') }}
+								</NcButton>
+								<NcButton
+									variant="tertiary"
 									:aria-label="t('portaliq', 'Remove this widget')"
 									:data-testid="`designer-remove-${item.id}`"
 									@click.stop="editor.removeWidget(item.id)">
@@ -188,205 +207,34 @@
 				</p>
 			</section>
 
-			<aside
-				class="page-grid-editor__inspector"
-				data-testid="designer-inspector">
-				<h3>{{ t('portaliq', 'Widget') }}</h3>
-				<p v-if="!selected" class="page-grid-editor__hint">
-					{{
-						t(
-							'portaliq',
-							'Select a widget on the page to edit its content.',
-						)
-					}}
-				</p>
-
-				<template v-else>
-					<p class="page-grid-editor__hint">
-						{{ labelOf(selected.widgetKey) }}
-					</p>
-
-					<!-- The shared form, as every dashboard configures this widget. -->
-					<component
-						:is="sharedForm"
-						v-if="mode === 'form'"
-						:key="selected.id"
-						:editingWidget="formWidget"
-						data-testid="designer-shared-form"
-						@update:content="onFormContent" />
-
-					<template v-else-if="mode === 'fields'">
-						<div
-							v-for="field in fields"
-							:key="field.name"
-							class="page-grid-editor__field">
-							<!-- A text block's markdown gets the toolbar, so an editor needs no markdown. -->
-							<MarkdownField
-								v-if="field.kind === 'markdown'"
-								:id="`field-${field.name}`"
-								:modelValue="fieldValue(field)"
-								@update:modelValue="onFieldInput(field, $event)" />
-							<!--
-								A form's fields are a list an editor builds, not JSON
-								to type (REQ-SNW-003): each field with its own
-								settings, added from the palette's Formulieren group.
-							-->
-							<template v-else-if="isFormFieldList(field)">
-								<label :for="`field-${field.name}`">{{
-									field.label
-								}}</label>
-								<NcNoteCard
-									v-if="formRowNotice"
-									type="warning"
-									data-testid="designer-form-row-notice">
-									{{ formRowNotice }}
-								</NcNoteCard>
-								<FormFieldList
-									:id="`field-${field.name}`"
-									:idPrefix="`field-${selected.id}`"
-									:fields="formFieldsShown"
-									:readonly="!formRowWritable"
-									@update:fields="writeFormFields"
-									@add="openFieldPalette" />
-							</template>
-							<label v-else :for="`field-${field.name}`">{{
-								field.label
-							}}</label>
-							<!-- The choices an app declares for a block that reads its public index. -->
-							<PublicSourcePicker
-								v-if="field.picker && catalogueKinds.length > 0"
-								:picker="field.picker"
-								:widgetKey="selected.widgetKey"
-								:blockProps="selected.props || {}"
-								:kinds="catalogueKinds"
-								@set="
-									(name, value) => editor.setProp(name, value)
-								" />
-							<textarea
-								v-if="
-									!isFormFieldList(field)
-									&& (field.kind === 'text'
-										|| field.kind === 'json')
-								"
-								:id="`field-${field.name}`"
-								class="page-grid-editor__input"
-								rows="6"
-								:data-testid="`designer-field-${field.name}`"
-								:value="fieldValue(field)"
-								@input="onFieldInput(field, $event.target.value)" />
-							<select
-								v-else-if="
-									field.kind === 'block' && blocks.length > 0
-								"
-								:id="`field-${field.name}`"
-								class="page-grid-editor__input"
-								:data-testid="`designer-field-${field.name}`"
-								:value="fieldValue(field)"
-								@change="onFieldInput(field, $event.target.value)">
-								<option value="">
-									{{ t('portaliq', 'Choose a shared block') }}
-								</option>
-								<option
-									v-for="block in blocks"
-									:key="block.id"
-									:value="block.id">
-									{{ block.title }}
-								</option>
-							</select>
-							<select
-								v-else-if="
-									field.kind === 'recordList'
-									&& recordLists.length > 0
-								"
-								:id="`field-${field.name}`"
-								class="page-grid-editor__input"
-								:data-testid="`designer-field-${field.name}`"
-								:value="recordListValue()"
-								@change="onRecordListInput($event.target.value)">
-								<option value="">
-									{{ t('portaliq', 'Choose a list') }}
-								</option>
-								<option
-									v-for="recordList in recordLists"
-									:key="`${recordList.app}/${recordList.id}`"
-									:value="`${recordList.app}/${recordList.id}`">
-									{{ recordList.label }} ({{ recordList.app }})
-								</option>
-							</select>
-							<select
-								v-else-if="
-									field.kind === 'reportCaseType'
-									&& reportCaseTypes.length > 0
-								"
-								:id="`field-${field.name}`"
-								class="page-grid-editor__input"
-								:data-testid="`designer-field-${field.name}`"
-								:value="selected.props.caseType || ''"
-								@change="onReportCaseTypeInput($event.target.value)">
-								<option value="">
-									{{ t('portaliq', 'Choose a case type') }}
-								</option>
-								<option
-									v-for="caseType in reportCaseTypes"
-									:key="`${caseType.app}/${caseType.id}`"
-									:value="caseType.id">
-									{{ caseType.label }} ({{ caseType.app }})
-								</option>
-							</select>
-							<input
-								v-else-if="field.kind === 'boolean'"
-								:id="`field-${field.name}`"
-								type="checkbox"
-								:data-testid="`designer-field-${field.name}`"
-								:checked="Boolean(selected.props[field.name])"
-								@change="
-									editor.setProp(field.name, $event.target.checked)
-								" />
-							<input
-								v-else-if="
-									field.kind !== 'markdown'
-									&& !isFormFieldList(field)
-								"
-								:id="`field-${field.name}`"
-								class="page-grid-editor__input"
-								:type="field.kind === 'number' ? 'number' : 'text'"
-								:data-testid="`designer-field-${field.name}`"
-								:value="fieldValue(field)"
-								@input="onFieldInput(field, $event.target.value)" />
-						</div>
-					</template>
-
-					<div v-else class="page-grid-editor__field">
-						<label for="field-props-json">{{
-							t('portaliq', 'Settings (JSON)')
-						}}</label>
-						<textarea
-							id="field-props-json"
-							class="page-grid-editor__input"
-							rows="10"
-							data-testid="designer-field-json"
-							:value="propsJson"
-							@change="onJsonInput($event.target.value)" />
-					</div>
-
-					<p v-if="jsonError" class="page-grid-editor__error" role="alert">
-						{{ jsonError }}
-					</p>
-				</template>
-			</aside>
 		</div>
+
+		<!--
+			ONE CONFIGURATION DIALOG, the fleet's (REQ-PGW-002). It reads the
+			placement's props as the form's content and stores the submitted
+			content as its props; the id, the slot and the geometry never pass
+			through it, and nothing it adds for chrome is stored.
+		-->
+		<CnAddWidgetModal
+			v-if="configuring && configuringWidget"
+			:show="true"
+			:editingWidget="configuringWidget"
+			:kicker="pageTitle"
+			data-testid="designer-configure-dialog"
+			@submit="onConfigureSubmit"
+			@close="onConfigureClose" />
 	</div>
 </template>
 
 <script>
-import { CnDashboardGrid, dashboardWidgetRegistry } from '@conduction/nextcloud-vue'
+import {
+	CnAddWidgetModal,
+	CnDashboardGrid,
+	dashboardWidgetRegistry,
+} from '@conduction/nextcloud-vue'
 import { translate } from '@nextcloud/l10n'
 import { NcButton, NcNoteCard } from '@nextcloud/vue'
-import FormFieldList from './FormFieldList.vue'
-import MarkdownField from './MarkdownField.vue'
-import PublicSourcePicker from './PublicSourcePicker.vue'
 import WidgetPalettePanel from './WidgetPalettePanel.vue'
-import { addField } from '../lib/formFieldTypes.js'
 import {
 	fieldsFor,
 	isPublicWidget,
@@ -394,30 +242,57 @@ import {
 } from '../lib/pageWidgetCatalogue.js'
 import { widgetLabel, widgetWidthLine } from '../lib/widgetLabels.js'
 import { historyIntent } from './editHistory.js'
-import { boundFormId, formRowEditable } from './formRowFields.js'
+import { missingRequired } from './fieldListForm.js'
 import { cellFromDrop } from './geometry.js'
 import { PALETTE_DRAG_TYPE } from './paletteDrag.js'
-import { recordListChoice } from './recordLists.js'
-import { reportCaseTypeChoice } from './reportCaseTypes.js'
 import { reportPageIsCounted } from './reportExclusion.js'
+import { configuresOnAdd, WIDGET_FORM_CONTEXT } from './widgetFormContext.js'
 import {
 	formWidgetFor,
-	inspectorModeFor,
 	propsFromFormContent,
 	sharedFormFor,
 } from './widgetForms.js'
+
+// Every public portal widget in the shared registry, with its form (REQ-PGW-001).
+import './registerPortalWidgets.js'
 
 export default {
 	name: 'PageGridEditor',
 
 	components: {
+		CnAddWidgetModal,
 		CnDashboardGrid,
-		FormFieldList,
-		MarkdownField,
 		NcButton,
 		NcNoteCard,
-		PublicSourcePicker,
 		WidgetPalettePanel,
+	},
+
+	/**
+	 * Hand the registry forms in the dialog what the editor loaded: getters,
+	 * so a form reads choices that arrive after it mounted.
+	 *
+	 * @return {object} The provided context.
+	 */
+	provide() {
+		const context = {
+			takePendingField: () => {
+				this.pendingFieldType = ''
+			},
+		}
+		Object.defineProperties(context, {
+			choices: {
+				get: () => ({
+					blocks: this.blocks,
+					recordLists: this.recordLists,
+					reportCaseTypes: this.reportCaseTypes,
+				}),
+			},
+
+			kinds: { get: () => this.catalogueKinds },
+			formRows: { get: () => this.formRows },
+			pendingFieldType: { get: () => this.pendingFieldType },
+		})
+		return { [WIDGET_FORM_CONTEXT]: context }
 	},
 
 	props: {
@@ -528,17 +403,16 @@ export default {
 
 	data() {
 		return {
-			jsonError: '',
-
 			/**
-			 * The bound form row's state from `formRows`, or null while the
-			 * selection is no bound form widget.
+			 * The placement the configuration dialog is open on, as
+			 * `{id, isNew}`, or null while it is closed. `isNew` is set when the
+			 * dialog opened on placing it: Cancel then removes it again.
 			 *
-			 * @type {object|null}
+			 * @type {{id: string, isNew: boolean}|null}
 			 */
-			formRow: null,
-			// The group the palette's next field goes into; '' for the form.
-			formFieldInto: '',
+			configuring: null,
+			// A field type the palette asked to add to the form being configured.
+			pendingFieldType: '',
 
 			/**
 			 * Whether a palette drag is over the canvas right now, so the drop
@@ -618,70 +492,6 @@ export default {
 		},
 
 		/**
-		 * @return {string} The id of the form row the selected form widget is
-		 *   bound to, or '' when there is none or no client to reach it.
-		 *
-		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
-		 */
-		boundForm() {
-			return this.formSelected && this.formRows
-				? boundFormId(this.selected?.props)
-				: ''
-		},
-
-		/**
-		 * @return {Array<object>|object|string} The fields the inspector lists:
-		 *   the bound row's, else the widget's own.
-		 *
-		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
-		 */
-		formFieldsShown() {
-			return this.formRow
-				? this.formRow.fields
-				: this.selected?.props?.fields || []
-		},
-
-		/**
-		 * @return {boolean} Whether the field list may be edited now.
-		 *
-		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
-		 */
-		formRowWritable() {
-			return formRowEditable(this.formRow)
-		},
-
-		/**
-		 * @return {string} Why the bound row's fields cannot be edited, or ''.
-		 *
-		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
-		 */
-		formRowNotice() {
-			const notices = {
-				loading: this.t('portaliq', 'Reading the fields of this form…'),
-				forbidden: this.t(
-					'portaliq',
-					'Only someone who may change this form can change its fields. What an anonymous visitor may send is set on the form, not on the page.',
-				),
-
-				conflict: this.t(
-					'portaliq',
-					'Someone else changed this form in the meantime. Select the form again to read its latest fields.',
-				),
-
-				missing: this.t(
-					'portaliq',
-					'The form this widget is bound to no longer exists.',
-				),
-
-				failed: this.t(
-					'portaliq',
-					'The fields of this form could not be read or saved.',
-				),
-			}
-			return this.formRow ? notices[this.formRow.state] || '' : ''
-		},
-
-		/**
 		 * @return {object|null} The selected placement.
 		 *
 		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-admin-designer-and-the-portal-edit-mode-must-share-one-editor-core-req-pie-002
@@ -694,82 +504,28 @@ export default {
 		},
 
 		/**
-		 * @return {Array<object>} The fields read from the selected widget's props.
+		 * The placement the dialog is open on, as the dialog reads it; null
+		 * when closed or when the placement is gone (an undo removed it).
 		 *
-		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-admin-designer-and-the-portal-edit-mode-must-share-one-editor-core-req-pie-002
+		 * @return {{type: string, content: object}|null} The editing widget.
+		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-a-shared-configuration-must-map-onto-the-stored-placement-and-back-req-pgw-002
 		 */
-		fields() {
-			return this.selected ? fieldsFor(this.selected.widgetKey) : []
-		},
-
-		/**
-		 * How the selected widget is configured: shared form, fields or JSON.
-		 *
-		 * @return {string} The mode.
-		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-widget-with-a-shared-configuration-form-must-be-configured-through-it-req-pie-003
-		 */
-		mode() {
-			if (!this.selected) {
-				return 'fields'
-			}
-			return inspectorModeFor(this.selected.widgetKey, {
-				registry: dashboardWidgetRegistry,
-				isPublic: isPublicWidget,
-				fields: this.fields,
-			})
-		},
-
-		/**
-		 * @return {object|null} The shared form component.
-		 *
-		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-admin-designer-and-the-portal-edit-mode-must-share-one-editor-core-req-pie-002
-		 */
-		sharedForm() {
-			return this.selected
-				? sharedFormFor(this.selected.widgetKey, dashboardWidgetRegistry)
+		configuringWidget() {
+			const id = this.configuring?.id
+			const placement = id
+				? this.state.widgets.find((w) => w.id === id)
 				: null
+			return placement ? formWidgetFor(placement) : null
 		},
 
 		/**
-		 * @return {object|null} The placement as the shared form reads it.
-		 *
-		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-admin-designer-and-the-portal-edit-mode-must-share-one-editor-core-req-pie-002
+		 * @return {string} The page's title, the dialog's kicker.
 		 */
-		formWidget() {
-			return this.selected ? formWidgetFor(this.selected) : null
-		},
-
-		/**
-		 * @return {string} The selected widget's props as JSON.
-		 *
-		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-admin-designer-and-the-portal-edit-mode-must-share-one-editor-core-req-pie-002
-		 */
-		propsJson() {
-			return JSON.stringify(this.selected?.props || {}, null, 2)
+		pageTitle() {
+			return this.state.page?.title || ''
 		},
 	},
 
-	watch: {
-		'state.selectedId': function () {
-			this.jsonError = ''
-			this.formFieldInto = ''
-		},
-
-		boundForm: {
-			immediate: true,
-			/**
-			 * Read the row a newly selected form widget is bound to.
-			 *
-			 * @param {string} formId The bound row's id, or ''.
-			 * @return {void}
-			 *
-			 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
-			 */
-			handler(formId) {
-				this.readFormRow(formId)
-			},
-		},
-	},
 
 	/**
 	 * Listen for keys, and list the shared blocks an author can place.
@@ -888,6 +644,97 @@ export default {
 					width: rect.width,
 				}),
 			)
+			this.configureNewWidget()
+		},
+
+		/**
+		 * Place a widget from the palette below everything.
+		 *
+		 * @param {string} key The widget key.
+		 * @return {void}
+		 */
+		addWidget(key) {
+			this.editor.addWidget(key)
+			this.configureNewWidget()
+		},
+
+		/**
+		 * Open the dialog on the widget just placed when its defaults leave a
+		 * required field empty; Cancel there removes it (REQ-PGW-002).
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-a-shared-configuration-must-map-onto-the-stored-placement-and-back-req-pgw-002
+		 */
+		configureNewWidget() {
+			const placement = this.selected
+			if (
+				configuresOnAdd(placement, {
+					formFor: this.formOf,
+					fieldsFor,
+					missingRequired,
+				})
+			) {
+				this.configuring = { id: placement.id, isNew: true }
+			}
+		},
+
+		/**
+		 * The registry form a key is configured with, or null.
+		 *
+		 * @param {string} key The widget key.
+		 * @return {object|null} The form component.
+		 */
+		formOf(key) {
+			return sharedFormFor(key, dashboardWidgetRegistry)
+		},
+
+		/**
+		 * Open the dialog on a placed widget.
+		 *
+		 * @param {string} id The placement id.
+		 * @return {void}
+		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-a-shared-configuration-must-map-onto-the-stored-placement-and-back-req-pgw-002
+		 */
+		configure(id) {
+			const placement = this.state.widgets.find((w) => w.id === id)
+			if (!placement || !this.formOf(placement.widgetKey)) {
+				return
+			}
+			this.editor.select(id)
+			this.configuring = { id, isNew: false }
+		},
+
+		/**
+		 * Store the dialog's content as the widget's props. Only `content` is
+		 * read: the chrome the dialog carries is not stored for a portal widget.
+		 *
+		 * @param {{content: object}} payload The dialog's submit payload.
+		 * @return {void}
+		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-a-shared-configuration-must-map-onto-the-stored-placement-and-back-req-pgw-002
+		 */
+		onConfigureSubmit(payload) {
+			const id = this.configuring?.id
+			if (id) {
+				this.editor.select(id)
+				this.editor.replaceProps(propsFromFormContent(payload?.content))
+			}
+			this.configuring = null
+			this.pendingFieldType = ''
+		},
+
+		/**
+		 * Close the dialog; a widget it opened on when placed is removed.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-a-shared-configuration-must-map-onto-the-stored-placement-and-back-req-pgw-002
+		 */
+		onConfigureClose() {
+			const configuring = this.configuring
+			this.configuring = null
+			this.pendingFieldType = ''
+			if (configuring?.isNew) {
+				this.editor.removeWidget(configuring.id)
+			}
 		},
 
 		/**
@@ -1008,83 +855,10 @@ export default {
 		},
 
 		/**
-		 * @param {object} field The field.
-		 * @return {string} The value in the control.
-		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-admin-designer-and-the-portal-edit-mode-must-share-one-editor-core-req-pie-002
-		 */
-		fieldValue(field) {
-			const value = this.selected?.props?.[field.name]
-			if (field.kind === 'json') {
-				return value === undefined ? '' : JSON.stringify(value, null, 2)
-			}
-			return value === undefined ? '' : String(value)
-		},
-
-		/**
-		 * The chosen record list as `app/list`, '' when none is chosen.
-		 *
-		 * @return {string} The select's value.
-		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
-		 */
-		recordListValue() {
-			const props = this.selected?.props || {}
-			return props.app && props.list ? `${props.app}/${props.list}` : ''
-		},
-
-		/**
-		 * Choose a record list: it sets both the app and the list, so the two
-		 * can never point at different contributions.
-		 *
-		 * @param {string} value The option's `app/list`, or ''.
-		 * @return {void}
-		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
-		 */
-		onRecordListInput(value) {
-			const { app, list } = recordListChoice(this.recordLists, value)
-			this.editor.setProp('app', app)
-			this.editor.setProp('list', list)
-		},
-
-		/**
-		 * Choose a report case type: it sets the case type with the register
-		 * and schema it lives in, so the three never disagree.
-		 *
-		 * @param {string} value The option's case type id, or ''.
-		 * @return {void}
-		 * @spec openspec/specs/report-without-an-account/spec.md#requirement-a-report-block-offers-the-case-types-the-apps-declare-req-rwa-008
-		 */
-		onReportCaseTypeInput(value) {
-			const { caseType, register, schema } = reportCaseTypeChoice(this.reportCaseTypes, value)
-			this.editor.setProp('caseType', caseType)
-			this.editor.setProp('register', register)
-			this.editor.setProp('schema', schema)
-		},
-
-		/**
-		 * Take a typed value. A JSON field that does not parse is not written and
-		 * says so: a broken string in `cards` renders as nothing on the page.
-		 *
-		 * @param {object} field The field.
-		 * @param {string} raw The typed value.
-		 * @return {void}
-		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-admin-designer-and-the-portal-edit-mode-must-share-one-editor-core-req-pie-002
-		 */
-		/**
-		 * Whether this inspector field is a form's field list.
-		 *
-		 * @param {object} field The inspector field.
-		 * @return {boolean} True for the `fields` of a `form` widget.
-		 *
-		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
-		 */
-		isFormFieldList(field) {
-			return this.formSelected && field.name === 'fields'
-		},
-
-		/**
-		 * Add a field of TYPE to the selected form, at the end of its list.
-		 * Nothing happens without a selected form: a field never lands on the
-		 * grid.
+		 * Add a field of TYPE from the palette's Formulieren group to the
+		 * selected form: its dialog opens and adds the field there, where the
+		 * field list lives now. Nothing happens without a selected form: a
+		 * field never lands on the grid.
 		 *
 		 * @param {string} type The field type from the Formulieren group.
 		 * @return {void}
@@ -1095,138 +869,8 @@ export default {
 			if (!this.formSelected) {
 				return
 			}
-			this.writeFormFields(
-				addField(this.formFieldsShown, type, this.formFieldInto),
-			)
-		},
-
-		/**
-		 * Open the palette to add a field: to the group INTO, or to the form
-		 * itself for ''. The palette's next field goes there.
-		 *
-		 * @param {string} into The group's name, or ''.
-		 * @return {void}
-		 *
-		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
-		 */
-		openFieldPalette(into) {
-			this.formFieldInto = typeof into === 'string' ? into : ''
-			this.$emit('update:paletteOpen', true)
-		},
-
-		/**
-		 * Read the bound form row, or forget it for an unbound selection. A
-		 * read that comes back after the selection moved on is dropped.
-		 *
-		 * @param {string} formId The bound row's id, or ''.
-		 * @return {Promise<void>} Resolves when read.
-		 *
-		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
-		 */
-		async readFormRow(formId) {
-			if (!formId) {
-				this.formRow = null
-				return
-			}
-			this.formRow = {
-				state: 'loading',
-				formId,
-				row: null,
-				version: '',
-				fields: [],
-			}
-			const next = await this.formRows.load(formId)
-			if (this.boundForm === formId) {
-				this.formRow = next
-			}
-		},
-
-		/**
-		 * Store a new field list. A bound widget writes its form row first and
-		 * takes the list onto the widget only when OpenRegister stored it, so
-		 * the page never shows a field the submit refuses. An unbound widget
-		 * keeps the list on its own props.
-		 *
-		 * @param {Array<object>} list The new field list.
-		 * @return {Promise<void>} Resolves when stored or refused.
-		 *
-		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
-		 */
-		async writeFormFields(list) {
-			if (!this.formRow) {
-				this.editor.setProp('fields', list)
-				return
-			}
-			if (!this.formRowWritable) {
-				return
-			}
-			const formId = this.formRow.formId
-			const next = await this.formRows.save(this.formRow, list)
-			if (this.boundForm !== formId) {
-				return
-			}
-			this.formRow = next
-			if (next.state === 'ready') {
-				this.editor.setProp('fields', next.fields)
-			}
-		},
-
-		onFieldInput(field, raw) {
-			this.jsonError = ''
-			if (field.kind === 'number') {
-				this.editor.setProp(field.name, raw === '' ? undefined : Number(raw))
-				return
-			}
-			if (field.kind !== 'json') {
-				this.editor.setProp(field.name, raw)
-				return
-			}
-			if (raw.trim() === '') {
-				this.editor.setProp(field.name, undefined)
-				return
-			}
-			try {
-				this.editor.setProp(field.name, JSON.parse(raw))
-			} catch {
-				this.jsonError = this.t(
-					'portaliq',
-					'That value is not valid JSON, so it was not applied.',
-				)
-			}
-		},
-
-		/**
-		 * Take the whole props object typed as JSON.
-		 *
-		 * @param {string} raw The typed JSON.
-		 * @return {void}
-		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-admin-designer-and-the-portal-edit-mode-must-share-one-editor-core-req-pie-002
-		 */
-		onJsonInput(raw) {
-			this.jsonError = ''
-			try {
-				const parsed = JSON.parse(raw || '{}')
-				if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-					throw new Error('not an object')
-				}
-				this.editor.replaceProps(parsed)
-			} catch {
-				this.jsonError = this.t(
-					'portaliq',
-					'That value is not valid JSON, so it was not applied.',
-				)
-			}
-		},
-
-		/**
-		 * Take what a shared form emitted as the widget's props.
-		 *
-		 * @param {object} content The form content.
-		 * @return {void}
-		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-widget-with-a-shared-configuration-form-must-be-configured-through-it-req-pie-003
-		 */
-		onFormContent(content) {
-			this.editor.replaceProps(propsFromFormContent(content))
+			this.pendingFieldType = type
+			this.configure(this.selected.id)
 		},
 	},
 }
@@ -1261,13 +905,6 @@ export default {
 .page-grid-editor__canvas--dropping {
 	outline: 2px dashed var(--color-primary-element);
 	outline-offset: 4px;
-}
-
-.page-grid-editor__inspector {
-	flex: 0 0 320px;
-	max-width: 100%;
-	border-inline-start: 1px solid var(--color-border);
-	padding-inline-start: 16px;
 }
 
 .page-grid-editor__cell {
@@ -1335,21 +972,6 @@ export default {
 	color: var(--color-text-maxcontrast);
 }
 
-.page-grid-editor__error {
-	color: var(--color-error-text, var(--color-error));
-}
-
-.page-grid-editor__field {
-	display: flex;
-	flex-direction: column;
-	gap: 4px;
-	margin-bottom: 12px;
-}
-
-.page-grid-editor__input {
-	width: 100%;
-}
-
 .page-grid-editor__source {
 	white-space: pre-wrap;
 	padding: 12px;
@@ -1361,15 +983,6 @@ export default {
 @media (max-width: 1024px) {
 	.page-grid-editor__panes {
 		flex-direction: column;
-	}
-
-	.page-grid-editor__inspector {
-		border-inline-start: none;
-		border-top: 1px solid var(--color-border);
-		padding-inline-start: 0;
-		padding-top: 16px;
-		flex-basis: auto;
-		width: 100%;
 	}
 }
 </style>

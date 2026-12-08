@@ -16,10 +16,20 @@ export const metaOf = {
 	label: 'Kanttekening',
 	nlds: 'Note',
 	synonyms: ['opmerking', 'kanttekening', 'tip', 'ter info', 'notitie'],
+	description: 'Een kanttekening naast de hoofdtekst.',
+	sampleContent: {
+		tone: 'subtle',
+		heading: 'Goed om te weten',
+		text: 'Je kunt je aanvraag tot het besluit intrekken.',
+	},
 	fields: [
 		{ name: 'heading', kind: 'string', label: 'Kop' },
 		{ name: 'text', kind: 'text', label: 'Tekst' },
-		{ name: 'tone', kind: 'string', label: 'Ondergrond: geen, subtle of inverse' },
+		{
+			name: 'tone',
+			kind: 'string',
+			label: 'Ondergrond: geen, subtle of inverse',
+		},
 		{ name: 'buttons', kind: 'json', label: 'Knoppen (label, href)' },
 	],
 	defaultSize: { gridWidth: 6, gridHeight: 2 },

@@ -184,9 +184,9 @@ webpackConfig.resolve.alias = {
 // nothing. Keep this in step with the `entry` blocks of webpack.site.js and
 // webpack.traffic.js: the site, its editor, the embed frame and the traffic
 // client, each with its `.map` and its lazy chunks (`portaliq-site-…`,
-// `portaliq-site-editor-…`, `portaliq-embed-…`).
+// `portaliq-site-editor-…`, `portaliq-embed-…`, `portaliq-journey-…`).
 webpackConfig.output.clean = {
-	keep: /^portaliq-(site|embed|traffic)[.-]/,
+	keep: /^portaliq-(site|embed|traffic|journey)[.-]/,
 }
 
 // Add SCSS rule to the existing module rules

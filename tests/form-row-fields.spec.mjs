@@ -158,15 +158,18 @@ test('only an unbound widget or a readable row is editable', () => {
 	assert.equal(refusalOf(undefined), 'failed')
 })
 
-test('the inspector lists and writes the bound row, and both hosts hand the client in', () => {
-	const grid = read('src/editor/PageGridEditor.vue')
-	assert.match(grid, /:fields="formFieldsShown"/)
-	assert.match(grid, /:readonly="!formRowWritable"/)
-	assert.match(grid, /@update:fields="writeFormFields"/)
-	assert.match(grid, /this\.formRows\.save\(this\.formRow, list\)/)
-	// The widget takes the list only once the row stored it.
-	assert.match(grid, /if \(next\.state === 'ready'\) \{\s*this\.editor\.setProp\('fields', next\.fields\)/)
-	assert.match(grid, /this\.writeFormFields\(\s*addField\(this\.formFieldsShown, type, this\.formFieldInto\),?\s*\)/)
+test('the dialog lists and writes the bound row, and both hosts hand the client in', () => {
+	const control = read('src/editor/FormRowFieldsControl.vue')
+	assert.match(control, /:fields="formFieldsShown"/)
+	assert.match(control, /:readonly="!formRowWritable"/)
+	assert.match(control, /@update:fields="writeFormFields"/)
+	assert.match(control, /this\.formRows\.save\(this\.formRow, list\)/)
+	// The dialog takes the list only once the row stored it.
+	assert.match(control, /if \(next\.state === 'ready'\) \{\s*this\.\$emit\('update:fields', next\.fields\)/)
+	assert.match(control, /this\.writeFormFields\(\s*addField\(this\.formFieldsShown, type, this\.addingInto \|\| ''\),?\s*\)/)
+	// The editor hands its client to the dialog's form.
+	assert.match(read('src/editor/PageGridEditor.vue'), /formRows: \{ get: \(\) => this\.formRows \}/)
+	assert.match(read('src/editor/FieldListForm.vue'), /:formRows="context \? context\.formRows : null"/)
 	const list = read('src/editor/FormFieldList.vue')
 	assert.match(list, /readonly: \{\s*type: Boolean/)
 	assert.match(list, /class="form-field-list__add"\s*:disabled="readonly"/)

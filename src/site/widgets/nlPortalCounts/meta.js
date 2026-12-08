@@ -24,6 +24,13 @@ export const metaOf = {
 		'statistiek',
 		'home',
 	],
+	description: 'Hoeveel de site publiceert, per soort.',
+	sampleContent: {
+		heading: 'Openbare informatie',
+		by: 'category',
+		display: 'card',
+		limit: 4,
+	},
 	fields: [
 		{ name: 'heading', kind: 'string', label: 'Kop' },
 		{ name: 'by', kind: 'string', label: 'Per wat: category, subject of year' },

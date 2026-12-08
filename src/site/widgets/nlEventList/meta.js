@@ -24,6 +24,20 @@ export const metaOf = {
 		'evenementen',
 		'cursusdagen',
 	],
+	description: 'Activiteiten en bijeenkomsten op datum.',
+	sampleContent: {
+		heading: 'Agenda',
+		items: [
+			{
+				date: '2026-12-14',
+				title: 'Inloopavond nieuwe wijk',
+			},
+			{
+				date: '2026-12-21',
+				title: 'Kerstmarkt op het plein',
+			},
+		],
+	},
 	fields: [
 		{ name: 'heading', kind: 'string', label: 'Kop' },
 		{ name: 'subtitle', kind: 'string', label: 'Regel onder de kop' },

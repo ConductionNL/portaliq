@@ -16,8 +16,13 @@ export const metaOf = {
 	label: 'Uitleg bij een woord',
 	nlds: 'Toggletip',
 	synonyms: ['uitleg', 'toelichting', 'wat betekent dit', 'vraagteken', 'begrip'],
+	description: 'Een woord met uitleg die openklapt als je erop klikt.',
+	sampleContent: {
+		term: 'Leges',
+		explanation: 'Het bedrag dat je betaalt voor een aanvraag.',
+	},
 	fields: [
-		{ name: 'term', kind: 'string', label: 'Het woord' },
+		{ name: 'term', required: true, kind: 'string', label: 'Het woord' },
 		{ name: 'explanation', kind: 'text', label: 'De uitleg' },
 	],
 	defaultSize: { gridWidth: 4, gridHeight: 1 },

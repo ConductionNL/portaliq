@@ -22,6 +22,10 @@ export const metaOf = {
 		'welke past',
 		'ja nee vragen',
 	],
+	description: 'Een paar vragen die een bezoeker naar het juiste product brengen.',
+	sampleContent: {
+		finder: '',
+	},
 	fields: [
 		{
 			name: 'finder',

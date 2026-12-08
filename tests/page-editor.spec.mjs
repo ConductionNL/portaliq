@@ -20,10 +20,12 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { missingRequired } from '../src/editor/fieldListForm.js'
 import {
 	createEditHistory,
 	createPageEditor,
 	createPageSaver,
+	formWidgetFor,
 	HISTORY_LIMIT,
 	historyIntent,
 	inspectorModeFor,
@@ -31,6 +33,7 @@ import {
 	readBody,
 	sharedFormFor,
 } from '../src/editor/index.js'
+import { configuresOnAdd } from '../src/editor/widgetFormContext.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const register = JSON.parse(
@@ -528,4 +531,97 @@ test('the editor shows the widget name, never the raw key, in the cell bar, the 
 	assert.match(source, /widgetLabel\(/)
 	const catalogue = readFileSync(join(ROOT, 'src', 'lib', 'pageWidgetCatalogue.js'), 'utf8')
 	assert.match(catalogue, /label: widgetLabel\(key, dashboardWidgetRegistry\)/)
+})
+
+// pages-on-shared-widget-gallery task 3: Configure through the shared dialog ---
+
+test('a heading configured through the dialog changes its props and nothing else (REQ-PGW-002)', async () => {
+	const placed = {
+		id: 'nlHeading-1',
+		widgetKey: 'nlHeading',
+		slot: 'main',
+		gridX: 0,
+		gridY: 0,
+		gridWidth: 12,
+		gridHeight: 2,
+		props: { text: 'Afval', level: 2 },
+	}
+	const { editor } = await editorFor({
+		...GRID_PAGE,
+		body: { type: 'grid', widgets: [placed] },
+	})
+	const dialogGets = formWidgetFor(editor.state.widgets[0])
+	assert.deepEqual(dialogGets, {
+		type: 'nlHeading',
+		content: { text: 'Afval', level: 2 },
+	})
+	// What the dialog submits: the content, and chrome the editor ignores.
+	const payload = {
+		type: 'nlHeading',
+		content: { ...dialogGets.content, text: 'Afval scheiden' },
+		chrome: { customTitle: 'x', backgroundColor: '#ff0000', customIcon: '', showTitle: true },
+	}
+	editor.select('nlHeading-1')
+	editor.replaceProps(propsFromFormContent(payload.content))
+	assert.deepEqual(editor.state.widgets[0], {
+		...placed,
+		props: { text: 'Afval scheiden', level: 2 },
+	})
+})
+
+test('an older page opened and saved without edits keeps its widgets (REQ-PGW-002)', async () => {
+	// Stored with their slot (page regions), as every page saved since then.
+	// (`props` is optional: an empty object is not stored, as before.)
+	const widgets = GRID_PAGE.body.widgets.map((w) => ({
+		...w,
+		slot: 'body',
+		props: { ...w.props, title: 'Welkom' },
+	}))
+	const { editor, store } = await editorFor({
+		...GRID_PAGE,
+		body: { type: 'grid', widgets },
+	})
+	await editor.saveDraft()
+	const saved = store.puts.at(-1).payload
+	assert.deepEqual(saved.draftBody.widgets, widgets)
+})
+
+test('a new widget opens its dialog only with a form and an empty required field', () => {
+	const lookups = (form, fields) => ({
+		formFor: () => form,
+		fieldsFor: () => fields,
+		missingRequired,
+	})
+	const required = [{ name: 'text', kind: 'string', required: true }]
+	assert.equal(configuresOnAdd({ widgetKey: 'nlHeading', props: {} }, lookups({}, required)), true)
+	assert.equal(
+		configuresOnAdd({ widgetKey: 'nlHeading', props: { text: 'Afval' } }, lookups({}, required)),
+		false,
+		'defaults that pass do not open it',
+	)
+	assert.equal(
+		configuresOnAdd({ widgetKey: 'divider', props: {} }, lookups(null, required)),
+		false,
+		'a key without a form never opens it',
+	)
+	assert.equal(configuresOnAdd(null, lookups({}, required)), false)
+})
+
+test('the editor configures through CnAddWidgetModal, with no inspector', () => {
+	const source = readFileSync(join(ROOT, 'src', 'editor', 'PageGridEditor.vue'), 'utf8')
+	assert.doesNotMatch(source, /designer-inspector|<aside/)
+	assert.match(source, /<CnAddWidgetModal/)
+	assert.match(source, /:editingWidget="configuringWidget"/)
+	assert.match(source, /:kicker="pageTitle"/)
+	// Configure is disabled, with the reason, for a key without a form.
+	assert.match(source, /:disabled="!formOf\(item\.widgetKey\)"/)
+	assert.match(source, /t\('portaliq', 'This block has no settings'\)/)
+	// Only the content is stored; Cancel on a new widget removes it.
+	assert.match(source, /this\.editor\.replaceProps\(propsFromFormContent\(payload\?\.content\)\)/)
+	assert.match(source, /if \(configuring\?\.isNew\) \{\s*this\.editor\.removeWidget\(configuring\.id\)/)
+	// Both ways of placing a widget check whether its dialog opens.
+	assert.match(source, /@choose="addWidget"/)
+	assert.match(source, /this\.editor\.addWidgetAt\([\s\S]*?\)\s*this\.configureNewWidget\(\)/)
+	const nl = JSON.parse(readFileSync(join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
+	assert.equal(nl['This block has no settings'], 'Dit blok heeft geen instellingen')
 })

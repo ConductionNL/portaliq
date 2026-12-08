@@ -22,6 +22,23 @@ export const metaOf = {
 		'afvalkalender',
 		'zoekformulier',
 	],
+	description:
+		'Een formulier waarmee een bezoeker iets opzoekt, zonder in te loggen.',
+	sampleContent: {
+		heading: 'Stand opzoeken',
+		fields: [
+			{
+				name: 'reference',
+				label: 'Nummer',
+			},
+			{
+				name: 'postcode',
+				label: 'Postcode',
+			},
+		],
+		buttonLabel: 'Opzoeken',
+		href: '/stand',
+	},
 	fields: [
 		{ name: 'heading', kind: 'string', label: 'Regel boven de velden' },
 		{

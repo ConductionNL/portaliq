@@ -16,6 +16,8 @@ export const metaOf = {
 	label: 'Scheidingslijn',
 	nlds: 'Separator',
 	synonyms: ['lijn', 'scheiding', 'streep', 'witruimte'],
+	description: 'Een lijn tussen twee delen van de pagina.',
+	sampleContent: {},
 	fields: [],
 	defaultSize: { gridWidth: 12, gridHeight: 1 },
 	scope: 'public',

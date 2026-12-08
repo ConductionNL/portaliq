@@ -472,7 +472,8 @@ Canonical contract text: ADR-046 amendment 2026-07-06 + ADR-063 (hydra) + the
 ### Deploying the portal (production notes)
 
 - **Build every bundle.** `npm run build` produces the Vue admin bundle, the
-  site bundle (`js/portaliq-site.js`, with the embed frame's `portaliq-embed.js`)
+  site bundle (`js/portaliq-site.js`, with the embed frame's `portaliq-embed.js`,
+  the editor's `portaliq-site-editor.js` and the journey page's `portaliq-journey.js`)
   and the traffic client. They are gitignored, so a release that only runs the
   admin build serves an empty page at `/site`. `build:admin` and `build:site`
   build them one at a time.

@@ -16,6 +16,8 @@ export const metaOf = {
 	label: 'Taalkeuze',
 	nlds: 'Language Navigation',
 	synonyms: ['taal', 'talen', 'language', 'nederlands', 'engels', 'taalwissel'],
+	description: 'De keuze tussen de talen van de site.',
+	sampleContent: {},
 	fields: [],
 	defaultSize: { gridWidth: 3, gridHeight: 1 },
 	scope: 'public',

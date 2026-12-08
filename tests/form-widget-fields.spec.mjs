@@ -256,16 +256,20 @@ test('the palette adds a field only with a form selected, and never by drag', ()
 	assert.doesNotMatch(fieldButtons, /draggable/)
 })
 
-test("the inspector edits a form's fields as a list and the palette adds to it", () => {
+test("the dialog edits a form's fields as a list and the palette adds to it", () => {
 	const editor = source('src/editor/PageGridEditor.vue')
 	assert.match(editor, /:formSelected="formSelected"/)
 	assert.match(editor, /@chooseField="addFormField"/)
-	assert.match(editor, /<FormFieldList/)
-	// A field from the palette goes through the same write as an inspector
-	// edit: onto the bound form row when there is one, else onto the widget
-	// (T11b, tests/form-row-fields.spec.mjs).
-	assert.match(editor, /this\.writeFormFields\(\s*addField\(this\.formFieldsShown, type, this\.formFieldInto\),?\s*\)/)
-	assert.match(editor, /if \(!this\.formRow\) \{\s*this\.editor\.setProp\('fields', list\)/)
+	// A field from the palette opens the form's dialog, which adds it through
+	// the same write as an edit there: onto the bound form row when there is
+	// one, else onto the widget (T11b, tests/form-row-fields.spec.mjs).
+	assert.match(editor, /this\.pendingFieldType = type\s*this\.configure\(this\.selected\.id\)/)
+	const form = source('src/editor/FieldListForm.vue')
+	assert.match(form, /<FormRowFieldsControl/)
+	assert.match(form, /return this\.widgetKey === 'form' && field\.name === 'fields'/)
+	const control = source('src/editor/FormRowFieldsControl.vue')
+	assert.match(control, /<FormFieldList/)
+	assert.match(control, /if \(!this\.formRow\) \{\s*this\.\$emit\('update:fields', list\)/)
 	const catalogue = source('src/lib/pageWidgetCatalogue.js')
 	assert.match(
 		catalogue,
@@ -534,7 +538,7 @@ test('the inspector lists a group\'s fields under it and adds into the group', (
 	assert.match(list, /v-for="\(field, index\) in rows"/)
 	assert.match(list, /@click="\$emit\('add', field\.id\)"/)
 	assert.match(list, /:disabled="readonly \|\| field\.\$first"/)
-	const editor = source('src/editor/PageGridEditor.vue')
-	assert.match(editor, /@add="openFieldPalette"/)
-	assert.match(editor, /this\.formFieldInto = ''/)
+	const control = source('src/editor/FormRowFieldsControl.vue')
+	assert.match(control, /@add="openFieldChoice"/)
+	assert.match(control, /this\.addingInto = typeof into === 'string' \? into : ''/)
 })

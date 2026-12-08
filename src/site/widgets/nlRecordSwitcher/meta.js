@@ -16,6 +16,10 @@ export const metaOf = {
 	label: 'Kies voor wie',
 	nlds: 'Radio Group, Avatar',
 	synonyms: ['wisselen', 'kinderen', 'voor wie', 'switcher'],
+	description: 'Kiezen voor wie je iets regelt, als je meer dan één rol hebt.',
+	sampleContent: {
+		label: 'Kies voor wie',
+	},
 	fields: [
 		{ name: 'label', kind: 'string', label: 'Vraag' },
 		{ name: 'app', kind: 'string', label: 'App' },

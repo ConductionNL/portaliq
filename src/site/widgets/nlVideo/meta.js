@@ -16,8 +16,13 @@ export const metaOf = {
 	label: 'Video',
 	nlds: 'Video',
 	synonyms: ['video', 'film', 'opname', 'bewegend beeld'],
+	description: 'Een video met een onderschrift.',
+	sampleContent: {
+		src: '',
+		caption: 'Zo vraag je een vergunning aan',
+	},
 	fields: [
-		{ name: 'src', kind: 'string', label: 'Adres van de video' },
+		{ name: 'src', required: true, kind: 'string', label: 'Adres van de video' },
 		{ name: 'caption', kind: 'string', label: 'Onderschrift' },
 	],
 	defaultSize: { gridWidth: 6, gridHeight: 4 },

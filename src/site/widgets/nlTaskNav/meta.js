@@ -16,6 +16,26 @@ export const metaOf = {
 	label: 'Stappen om te doen',
 	nlds: 'Task Navigation',
 	synonyms: ['stappen', 'taken', 'voortgang', 'wat moet ik nog doen', 'checklist'],
+	description: 'De stappen van een taak, met wat al klaar is.',
+	sampleContent: {
+		items: [
+			{
+				label: 'Gegevens',
+				href: '#',
+				state: 'done',
+			},
+			{
+				label: 'Controleren',
+				href: '#',
+				state: 'current',
+			},
+			{
+				label: 'Versturen',
+				href: '#',
+				state: 'todo',
+			},
+		],
+	},
 	fields: [
 		{ name: 'items', kind: 'json', label: 'Stappen (tekst, adres, staat)' },
 	],

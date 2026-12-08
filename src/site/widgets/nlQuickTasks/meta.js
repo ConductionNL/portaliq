@@ -16,6 +16,25 @@ export const metaOf = {
 	label: 'Direct regelen',
 	nlds: 'Link List, Card',
 	synonyms: ['taken', 'snel naar', 'regelen', 'tegels', 'veelgevraagd', 'tiles'],
+	description: 'Tegels met de taken die bezoekers het vaakst komen regelen.',
+	sampleContent: {
+		heading: 'Direct regelen',
+		columns: 3,
+		items: [
+			{
+				label: 'Verhuizing doorgeven',
+				href: '/verhuizing',
+			},
+			{
+				label: 'Afspraak maken',
+				href: '/afspraak',
+			},
+			{
+				label: 'Melding doen',
+				href: '/melding',
+			},
+		],
+	},
 	fields: [
 		{ name: 'heading', kind: 'string', label: 'Kop' },
 		{

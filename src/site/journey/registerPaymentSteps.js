@@ -10,7 +10,7 @@
  * Imported from the library's source module, not its barrel, so the site
  * bundle stays small.
  *
- * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-journeys-payment-step-is-answered-through-the-portals-own-forward-req-ips-008
+ * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-journeys-payment-step-is-answered-through-the-portals-own-forward-req-ips-008
  */
 
 import { registerJourneyPaymentRenderer } from '@conduction/nextcloud-vue/src/utils/journeyPaymentRenderers.js'
@@ -31,7 +31,7 @@ export const portalPaymentStep = defineAsyncComponent(
  * @param {object} renderer The renderer to register.
  * @return {Array<() => void>} One unregister per provider.
  *
- * @spec openspec/changes/leges-step-in-the-portal-journey/specs/portal-intake-payment/spec.md#requirement-a-journeys-payment-step-is-answered-through-the-portals-own-forward-req-ips-008
+ * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-journeys-payment-step-is-answered-through-the-portals-own-forward-req-ips-008
  */
 export function registerPortalPaymentSteps(
 	register = registerJourneyPaymentRenderer,

@@ -16,6 +16,10 @@ export const metaOf = {
 	label: 'Wat er is gebeurd',
 	nlds: 'Contact Timeline',
 	synonyms: ['tijdlijn', 'geschiedenis', 'verloop', 'timeline'],
+	description: 'Wat er is gebeurd, van nieuw naar oud.',
+	sampleContent: {
+		label: 'Wat er is gebeurd',
+	},
 	fields: [
 		{ name: 'label', kind: 'string', label: 'Kop' },
 		{ name: 'app', kind: 'string', label: 'App' },
