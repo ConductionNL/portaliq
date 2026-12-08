@@ -90,6 +90,7 @@ use OCA\Portaliq\Kernel\Support\PortalBranchScope;
 use OCA\Portaliq\Service\OnCaseCreate;
 use OCA\Portaliq\Service\NamedResident;
 use OCA\Portaliq\Service\CaseTypeColumns\ColumnOverrides;
+use OCA\Portaliq\Service\Cms\PortalPageGrids;
 use OCA\Portaliq\Service\PortalCrossRefGuard;
 use OCA\Portaliq\Service\PortalUserDisplayNames;
 use OCA\Portaliq\Kernel\Support\SessionTrust;
@@ -239,6 +240,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 *                                           names a mandate is refused.
 	 * @param AccountExportInterface|null $accountExport Packs everything the resident's screens read as one zip
 	 *                                                   behind a mailed one-time link. Absent answers 404.
+	 * @param PortalPageGrids|null        $pageGrids     The published grids of the serving portal's Mijn pages, read server-side.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -284,6 +286,7 @@ class ContributionController extends Controller implements PortalProtected {
 		private readonly ?FormUploadGrantsInterface $uploadGrants = null,
 		private readonly ?MandatedFiling $mandatedFiling = null,
 		private readonly ?AccountExportInterface $accountExport = null,
+		private readonly ?PortalPageGrids $pageGrids = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -434,6 +437,7 @@ class ContributionController extends Controller implements PortalProtected {
 
 		$aggregate = $this->registry->aggregateFor($subject);
 		$aggregate = $this->withPortalNavigation(aggregate: $aggregate);
+		$aggregate = $this->withPageGrids(aggregate: $aggregate);
 		$aggregate = $this->withExportAvailability(aggregate: $aggregate);
 		$aggregate['unreadCount'] = $this->inboxReader->unreadCount(subject: $subject, aggregate: $aggregate);
 		// Announce the "Mijn taken" surface (portal-task-delivery) for
@@ -452,6 +456,26 @@ class ContributionController extends Controller implements PortalProtected {
 
 		return new JSONResponse($aggregate);
 	}//end index()
+
+	/**
+	 * Each converted contribution page with the published grid of the serving
+	 * portal, read server-side and arranged against what this resident gets
+	 * (mijn-pages-on-grid REQ-MPG-003, REQ-MPG-004). Without the reader the
+	 * pages render through blockLayout as before.
+	 *
+	 * @param array<string, mixed> $aggregate The aggregate after the portal's navigation.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-2
+	 */
+	private function withPageGrids(array $aggregate): array {
+		if ($this->pageGrids === null) {
+			return $aggregate;
+		}
+
+		return $this->pageGrids->withGrids(aggregate: $aggregate, portal: $this->requestedPortal->slug(request: $this->request));
+	}//end withPageGrids()
 
 	/**
 	 * The portal's life domains with something for this resident
