@@ -103,4 +103,93 @@ class PortalFileWriterTest extends TestCase {
 
 		$this->assertSame([['portal:from-applicant'], []], $fileService->tags);
 	}//end testCitizenUploadIsTagged()
+
+	/**
+	 * A container serving the given file service and a finding object service.
+	 *
+	 * @param object $fileService The file service.
+	 *
+	 * @return ContainerInterface
+	 */
+	private function containerWith(object $fileService): ContainerInterface {
+		$objectService = new class {
+			/**
+			 * @param mixed ...$args The lookup.
+			 *
+			 * @return object
+			 */
+			public function find(...$args): object {
+				return new stdClass();
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => (str_ends_with($id, 'FileService') ? $fileService : $objectService)
+		);
+
+		return $container;
+	}//end containerWith()
+
+	/**
+	 * A failing OpenRegister attach is logged and yields null.
+	 *
+	 * @return void
+	 */
+	public function testFailedAttachIsLoggedAndReturnsNull(): void {
+		$fileService = new class {
+			/**
+			 * @param mixed ...$args The attach.
+			 *
+			 * @return object
+			 */
+			public function addFile(...$args): object {
+				throw new \RuntimeException('disk full');
+			}
+		};
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('Portaliq: OR file attach failed', ['schema' => 'zaak', 'reason' => 'disk full']);
+		$writer = new PortalFileWriter($this->containerWith($fileService), $logger);
+
+		$this->assertNull($writer->attachFile(register: 'zaken', schema: 'zaak', id: 'z-1', fileName: 'a.pdf', content: 'x'));
+	}//end testFailedAttachIsLoggedAndReturnsNull()
+
+	/**
+	 * With a write context, the attach runs inside it.
+	 *
+	 * @return void
+	 */
+	public function testAttachRunsInsideWriteContext(): void {
+		$context     = new \OCA\Portaliq\Service\PortalWriteContext();
+		$fileService = new class ($context) {
+			/**
+			 * Whether the write ran inside the context.
+			 *
+			 * @var bool|null
+			 */
+			public ?bool $inside = null;
+
+			/**
+			 * @param object $context The write context.
+			 */
+			public function __construct(private object $context) {
+			}
+
+			/**
+			 * @param mixed ...$args The attach.
+			 *
+			 * @return null
+			 */
+			public function addFile(...$args): mixed {
+				$this->inside = $this->context->isActive();
+				return null;
+			}
+		};
+		$writer = new PortalFileWriter($this->containerWith($fileService), $this->createMock(LoggerInterface::class), $context);
+
+		$writer->attachFile(register: 'zaken', schema: 'zaak', id: 'z-1', fileName: 'a.pdf', content: 'x');
+
+		$this->assertTrue($fileService->inside);
+		$this->assertFalse($context->isActive());
+	}//end testAttachRunsInsideWriteContext()
 }//end class
