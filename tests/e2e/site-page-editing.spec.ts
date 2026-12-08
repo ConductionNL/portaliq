@@ -19,11 +19,11 @@
  * See tests/e2e/scenarios/portal-phase-two.md.
  */
 
-import type { APIRequestContext, Page } from '@playwright/test'
+import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { request } from '@playwright/test'
-import { readFileSync } from 'fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'fs'
 import * as path from 'path'
 import { resolveBaseURL } from './base-url.ts'
 
@@ -132,6 +132,90 @@ async function publishedWidgets(
 	const body = await response.json()
 
 	return body.body?.widgets ?? []
+}
+
+/**
+ * Open the shared widget picker from the host's add button.
+ *
+ * The host passes its own test id to `CnWidgetPicker`, and the dialog carries
+ * it, so the picker is found the same way in the designer and on the portal.
+ *
+ * @param page the page
+ * @param button the test id of the host's add button
+ * @return the picker dialog
+ */
+async function openPicker(page: Page, button: string): Promise<Locator> {
+	await page.getByTestId(button).click()
+	const picker = page.getByTestId('designer-widget-picker')
+	await expect(picker.locator('.cn-widget-picker__card').first()).toBeVisible()
+	return picker
+}
+
+/** One picker card as the journey reads it. */
+interface CardState {
+	testid: string
+	greyed: boolean
+	draggable: string
+	reason: string
+}
+
+/**
+ * Every card in the picker, in the order it shows them.
+ *
+ * @param picker the picker dialog
+ * @return the cards
+ */
+async function cardStates(picker: Locator): Promise<CardState[]> {
+	return await picker.locator('.cn-widget-picker__card').evaluateAll((els) =>
+		els.map((el) => ({
+			testid: el.getAttribute('data-testid') ?? '',
+			greyed: el.getAttribute('aria-disabled') === 'true',
+			draggable: el.getAttribute('draggable') ?? '',
+			reason:
+				el.querySelector('[data-testid="cn-widget-picker-card-reason"]')?.textContent?.trim() ?? '',
+		})),
+	)
+}
+
+/**
+ * Fill the required text of a widget just placed, in the shared dialog that
+ * opens on it, and submit.
+ *
+ * @param page the page
+ * @param text the text to give the widget
+ */
+async function configureNewWidget(page: Page, text: string): Promise<void> {
+	const dialog = page.getByTestId('designer-configure-dialog')
+	await expect(dialog).toBeVisible()
+	await dialog.getByTestId('field-list-form-text').fill(text)
+	await dialog.getByTestId('cn-widget-style-save').click()
+	await expect(dialog).toHaveCount(0)
+}
+
+/**
+ * Drag a picker card onto the page with the pointer, the way an editor does:
+ * the picker folds into its tray at the drag start, the drop outline follows
+ * the pointer, and the drop places the widget where the outline stands.
+ *
+ * @param page the page
+ * @param picker the picker dialog
+ * @param card the card's test id
+ * @param x the page x to drop at
+ * @param y the page y to drop at
+ */
+async function dragCard(
+	page: Page,
+	picker: Locator,
+	card: string,
+	x: number,
+	y: number,
+): Promise<void> {
+	await picker.getByTestId(card).hover()
+	await page.mouse.down()
+	await page.mouse.move(x, y, { steps: 12 })
+	await expect(page.getByTestId('cn-widget-drop-outline')).toBeVisible()
+	await page.mouse.move(x + 2, y + 2, { steps: 2 })
+	await page.mouse.up()
 }
 
 test.beforeAll(async () => {
@@ -351,7 +435,9 @@ test.describe('portal page editing', () => {
 	// @e2e portal-page-designer::a-widget-is-added-from-the-palette
 	// @e2e portal-page-designer::a-non-public-widget-is-marked
 	// @e2e portal-page-designer::a-public-widget-is-offered-normally
-	test('S4: the palette offers the whole catalogue and marks what a public page will not show', async ({
+	// @e2e portal-page-designer::an-editor-looks-for-a-heading
+	// @e2e portal-page-designer::a-click-only-selects
+	test('S4: the picker offers the whole catalogue, marks what a public page will not show, and a click only selects', async ({
 		page,
 	}) => {
 		await loginToNextcloud(page, ADMIN_USER, ADMIN_PASS)
@@ -361,38 +447,64 @@ test.describe('portal page editing', () => {
 			timeout: 30_000,
 		})
 
-		await page.getByTestId('designer-add-widget').click()
-		const palette = page.getByTestId('widget-palette')
-		await expect(palette).toBeVisible()
+		const picker = await openPicker(page, 'designer-add-widget')
 
-		// Both halves of "the whole catalogue, marked". Asserting only the
-		// public half would pass for a palette that hides everything else,
-		// which is the design this one deliberately rejects.
-		await expect(palette.locator('[data-public="true"]').first()).toBeVisible()
-		const nonPublic = palette.locator('[data-public="false"]')
-		expect(
-			await nonPublic.count(),
-			'the app catalogue must be offered, not hidden',
-		).toBeGreaterThan(0)
-		await expect(nonPublic.first()).toContainText('openbare pagina')
-
-		await page.getByTestId('widget-palette-tile-hero').click()
-		await expect(palette).toHaveCount(0)
-
-		// Placed, selected, and editable through fields derived from the
-		// block's own props.
-		await expect(page.getByTestId('designer-widget-hero-1')).toBeVisible()
-		const title = page.getByTestId('designer-field-title')
-		await title.fill('Welkom in Tilburg')
-		await expect(page.getByTestId('designer-widget-hero-1')).toContainText(
-			'Welkom in Tilburg',
+		// The seven kinds of REQ-SNW-001, in the board's order.
+		const kinds = await picker
+			.locator('[data-testid^="cn-widget-picker-kind-"]')
+			.evaluateAll((els) => els.map((el) => el.getAttribute('data-testid')))
+		expect(kinds).toEqual(
+			['all', 'content', 'nav', 'forms', 'feedback', 'mijn', 'layout'].map(
+				(id) => `cn-widget-picker-kind-${id}`,
+			),
 		)
 
-		// A widget the public renderer will not mount previews as the
-		// placeholder the site would show — never as a working widget.
-		await page.getByTestId('designer-add-widget').click()
-		await page.getByTestId('widget-palette-tile-stat').click()
-		await expect(page.getByTestId('designer-placeholder-stat-1')).toBeVisible()
+		// Both halves of "the whole catalogue, marked": the greyed cards are
+		// shown, after every card that can be placed, each with its reason.
+		const cards = await cardStates(picker)
+		const greyed = cards.filter((card) => card.greyed)
+		expect(greyed.length, 'the app catalogue must be offered, not hidden').toBeGreaterThan(0)
+		const lastPlaceable = cards.map((card) => card.greyed).lastIndexOf(false)
+		const firstGreyed = cards.findIndex((card) => card.greyed)
+		expect(firstGreyed, 'greyed cards stand after the available ones').toBeGreaterThan(lastPlaceable)
+		for (const card of greyed) {
+			expect(card.reason, `${card.testid} says why`).not.toBe('')
+			expect(card.draggable, `${card.testid} cannot be dragged`).toBe('false')
+		}
+
+		// A greyed card cannot even be chosen.
+		const grey = picker.getByTestId(greyed[0].testid)
+		await grey.click({ force: true })
+		await expect(grey).toHaveAttribute('aria-pressed', 'false')
+		await expect(picker.getByTestId('cn-widget-picker-add')).toBeDisabled()
+
+		// The search finds the heading by its Dutch synonym.
+		await picker.getByRole('textbox').first().fill('kop')
+		await expect(picker.getByTestId('cn-widget-picker-card-nlHeading')).toBeVisible()
+		await expect(picker.getByTestId('cn-widget-picker-hits')).not.toBeEmpty()
+
+		// A click only selects: nothing lands on the page.
+		const heading = picker.getByTestId('cn-widget-picker-card-nlHeading')
+		await heading.click()
+		await expect(heading).toHaveAttribute('aria-pressed', 'true')
+		await expect(page.getByTestId('designer-widget-nlHeading-1')).toHaveCount(0)
+
+		// "Widget toevoegen" places it; its required text is empty, so the
+		// shared dialog opens on it, and Cancel there takes it off again.
+		await picker.getByTestId('cn-widget-picker-add').click()
+		await expect(page.getByTestId('designer-widget-nlHeading-1')).toBeVisible()
+		const dialog = page.getByTestId('designer-configure-dialog')
+		await expect(dialog).toBeVisible()
+		await dialog.getByTestId('cn-widget-style-cancel').click()
+		await expect(dialog).toHaveCount(0)
+		await expect(page.getByTestId('designer-widget-nlHeading-1')).toHaveCount(0)
+
+		// Placed again and configured through the dialog this time.
+		await picker.getByTestId('cn-widget-picker-add').click()
+		await configureNewWidget(page, 'Welkom in Tilburg')
+		await expect(page.getByTestId('designer-widget-nlHeading-1')).toContainText(
+			'Welkom in Tilburg',
+		)
 
 		// Left as an unsaved draft on purpose: nothing here was saved, so the
 		// published page this file created is still the one S3 left behind.
@@ -490,7 +602,8 @@ test.describe('portal page editing in place', () => {
 	// @e2e portal-in-place-editing::an-editor-edits-the-page-they-are-reading
 	// @e2e portal-in-place-editing::leaving-edit-mode-shows-the-page-again
 	// @e2e portal-in-place-editing::the-entry-stays-under-budget
-	test('S5: an editor moves a widget on the portal, saves a draft, publishes, and the hero region and the cleared footer survive', async ({
+	// @e2e portal-page-designer::a-heading-dropped-at-the-top
+	test('S5: an editor enters through the buildiq square, adds widgets from the picker by click and by drag, configures one, saves a draft, publishes, and the hero region and the cleared footer survive', async ({
 		page,
 	}) => {
 		const api = await adminApi()
@@ -530,10 +643,64 @@ test.describe('portal page editing in place', () => {
 		await page.keyboard.press('ArrowRight')
 		await expect(item).toHaveAttribute('gs-x', '1')
 
+		// BY CLICK: choose the Tekst card, then "Widget toevoegen", which
+		// places it at the first free spot.
+		let picker = await openPicker(page, 'site-edit-add')
+		await picker.getByTestId('cn-widget-picker-card-nlParagraph').click()
+		await expect(page.getByTestId('designer-widget-nlParagraph-1')).toHaveCount(0)
+		await picker.getByTestId('cn-widget-picker-add').click()
+		await expect(page.getByTestId('designer-widget-nlParagraph-1')).toBeVisible()
+		await picker.getByTestId('cn-widget-picker-cancel').click()
+		await expect(picker).toHaveCount(0)
+
+		// CONFIGURED THROUGH THE DIALOG: Configure on the placed paragraph.
+		await page.getByTestId('designer-configure-nlParagraph-1').click()
+		const dialog = page.getByTestId('designer-configure-dialog')
+		await expect(dialog).toBeVisible()
+		await dialog.getByTestId('field-list-form-text').fill('Tekst uit de kiezer')
+		await dialog.getByTestId('cn-widget-style-save').click()
+		await expect(dialog).toHaveCount(0)
+		await expect(page.getByTestId('designer-widget-nlParagraph-1')).toContainText(
+			'Tekst uit de kiezer',
+		)
+
+		// BY DRAG: the Kop card dropped on the first row of the grid. Its
+		// text is required and empty, so the dialog opens on it.
+		await page.getByTestId('designer-canvas').evaluate((el) => el.scrollIntoView({ block: 'start' }))
+		picker = await openPicker(page, 'site-edit-add')
+		const grid = await page.getByTestId('designer-canvas').boundingBox()
+		expect(grid, 'the grid is on screen').not.toBeNull()
+		await dragCard(page, picker, 'cn-widget-picker-card-nlHeading', grid!.x + 40, grid!.y + 12)
+		await configureNewWidget(page, 'Kop uit de kiezer')
+		await expect(page.getByTestId('designer-widget-nlHeading-1')).toContainText(
+			'Kop uit de kiezer',
+		)
+		// The tray is gone and the picker is back after the drop.
+		await expect(page.getByTestId('cn-widget-picker-tray')).toHaveCount(0)
+		await picker.getByTestId('cn-widget-picker-cancel').click()
+		await expect(picker).toHaveCount(0)
+
 		await page.getByTestId('site-edit-save').click()
 		await expect(page.getByTestId('site-edit-notice')).toBeVisible()
 
 		const drafted = await storedPage(api)
+		const draftHeading = drafted.draftBody.widgets.find(
+			(w: any) => w.widgetKey === 'nlHeading',
+		)
+		expect(draftHeading?.props?.text, 'the draft holds the dragged widget').toBe(
+			'Kop uit de kiezer',
+		)
+		expect(draftHeading?.gridY, 'dropped on the first row').toBe(0)
+		const draftParagraph = drafted.draftBody.widgets.find(
+			(w: any) => w.widgetKey === 'nlParagraph',
+		)
+		expect(draftParagraph?.props?.text, 'the draft holds the clicked widget').toBe(
+			'Tekst uit de kiezer',
+		)
+		expect(
+			drafted.body.widgets.some((w: any) => ['nlHeading', 'nlParagraph'].includes(w.widgetKey)),
+			'the live body has none of the new widgets',
+		).toBe(false)
 		const draftText = drafted.draftBody.widgets.find(
 			(w: any) => w.id === 'fixture-text',
 		)
@@ -559,6 +726,10 @@ test.describe('portal page editing in place', () => {
 		expect(
 			published.body.widgets.find((w: any) => w.id === 'fixture-text').gridX,
 		).toBe(1)
+		expect(
+			published.body.widgets.filter((w: any) => ['nlHeading', 'nlParagraph'].includes(w.widgetKey)).length,
+			'publishing puts both new widgets on the live page',
+		).toBe(2)
 		const hero = published.body.widgets.find((w: any) => w.id === 'fixture-hero')
 		expect(hero?.slot, 'the hero region survives a save from the portal').toBe(
 			'hero',
@@ -578,7 +749,7 @@ test.describe('portal page editing in place', () => {
 	})
 
 	// @e2e portal-in-place-editing::the-palette-offers-public-widgets-only
-	test('S6: the portal palette offers only widgets the public page renders', async ({
+	test('S6: on the portal every card that can be chosen is a public widget, and the rest are greyed, not hidden', async ({
 		page,
 	}) => {
 		await loginToNextcloud(page, ADMIN_USER, ADMIN_PASS)
@@ -589,10 +760,81 @@ test.describe('portal page editing in place', () => {
 			timeout: 60_000,
 		})
 
-		await page.getByTestId('site-edit-add').click()
-		const palette = page.getByTestId('widget-palette')
-		await expect(palette).toBeVisible()
-		await expect(palette.locator('[data-public="false"]')).toHaveCount(0)
-		await expect(palette.locator('[data-public="true"]').first()).toBeVisible()
+		const picker = await openPicker(page, 'site-edit-add')
+		const cards = await cardStates(picker)
+		const greyed = cards.filter((card) => card.greyed)
+		expect(greyed.length, 'the other widgets are shown, not hidden').toBeGreaterThan(0)
+		for (const card of greyed) {
+			expect(card.reason, `${card.testid} says why`).not.toBe('')
+			expect(card.draggable, `${card.testid} cannot be dragged`).toBe('false')
+		}
+		for (const card of cards.filter((c) => !c.greyed)) {
+			expect(card.draggable, `${card.testid} can be placed`).toBe('true')
+		}
+
+		// A greyed card is never chosen, so it can never be added.
+		const grey = picker.getByTestId(greyed[0].testid)
+		await grey.click({ force: true })
+		await expect(grey).toHaveAttribute('aria-pressed', 'false')
+		await expect(picker.getByTestId('cn-widget-picker-add')).toBeDisabled()
+	})
+})
+
+/*
+ * THE VISITOR'S PAGE IS PIXEL-IDENTICAL (REQ-PGW-003).
+ *
+ * A comparison of two builds, so it runs on request only: once with
+ * `PORTALIQ_PIXELS=before` against the build before the change, which writes
+ * the screenshots to `PORTALIQ_PIXELS_DIR`, and once with
+ * `PORTALIQ_PIXELS=after` against the build under test, which compares. The
+ * PNGs come from the same browser and the same data, so equal pixels give
+ * equal bytes; a pair that differs is kept beside the baseline to look at.
+ */
+const PIXELS = process.env.PORTALIQ_PIXELS ?? ''
+const PIXELS_DIR = process.env.PORTALIQ_PIXELS_DIR ?? path.join(__dirname, 'test-results', 'site-pixels')
+const WIDTHS = [1440, 390]
+
+test.describe('the example site before and after', () => {
+	test.skip(PIXELS !== 'before' && PIXELS !== 'after', 'set PORTALIQ_PIXELS=before|after to compare two builds')
+
+	// @e2e portal-page-designer::the-example-site-looks-the-same
+	test('S7: every published page of the example site renders the same at 1440 px and 390 px', async ({
+		browser,
+	}) => {
+		const api = await adminApi()
+		const listed = await api.get(`${CONTENT}/pages?portal=open-tilburg`)
+		expect(listed.ok()).toBe(true)
+		const routes: string[] = ((await listed.json()).pages ?? [])
+			.map((p: Record<string, string>) => p.route)
+			.filter((route: string) => !/e2e|probe/.test(route))
+		await api.dispose()
+		expect(routes.length, 'the example site has published pages').toBeGreaterThan(0)
+
+		mkdirSync(PIXELS_DIR, { recursive: true })
+		const differing: string[] = []
+		for (const width of WIDTHS) {
+			// A visitor: no session, so no buildiq square either.
+			const context = await browser.newContext({ viewport: { width, height: 900 } })
+			const page = await context.newPage()
+			for (const route of routes) {
+				await page.goto(`${SITE}?route=${encodeURIComponent(route)}`)
+				await expect(page.getByTestId('site-page')).toBeVisible({ timeout: 30_000 })
+				// The site polls, so the network never idles; fonts and a short
+				// settle let the late blocks (news, counts) draw first.
+				await page.evaluate(async () => { await document.fonts.ready })
+				await page.waitForTimeout(5_000)
+				const shot = await page.screenshot({ fullPage: true, animations: 'disabled', caret: 'hide' })
+				const name = `${width}${route.replace(/\//g, '_') || '_'}.png`
+				const baseline = path.join(PIXELS_DIR, name)
+				if (PIXELS === 'before') {
+					writeFileSync(baseline, shot)
+				} else if (!readFileSync(baseline).equals(shot)) {
+					writeFileSync(baseline.replace(/\.png$/, '.after.png'), shot)
+					differing.push(name)
+				}
+			}
+			await context.close()
+		}
+		expect(differing, 'pages whose pixels changed').toEqual([])
 	})
 })
