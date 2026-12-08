@@ -472,7 +472,8 @@ test.describe('portal-traffic-experiments', () => {
 		expect(Number(params.x)).toBeLessThanOrEqual(1)
 		expect(Number(params.y)).toBeGreaterThanOrEqual(0)
 		expect(Number(params.y)).toBeLessThanOrEqual(1)
-		expect(String(params.tag)).toBe('h2')
+		// The page's own title is its h1 (REQ-PTB-004), styled as a level 2.
+		expect(String(params.tag)).toBe('h1')
 		expect(String(params.selector)).not.toContain('#')
 		expect(params).not.toHaveProperty('text')
 
