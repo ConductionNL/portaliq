@@ -116,4 +116,18 @@ class ContributionPageOutlineTest extends TestCase {
 		$this->assertNull($this->outline($contribution)->outline('dossiq', ''));
 		$this->assertNull($this->outline($contribution, fails: true)->outline('dossiq', 'zaken'));
 	}//end testNothingForAnUnknownAppOrPage()
+
+	public function testNothingWithoutAProviderOrAContributionThatIsNoObject(): void {
+		$this->assertNull($this->outline(['resident' => null])->outline('dossiq', 'zaken'));
+		$this->assertSame([['audience' => 'resident']], $this->asked, 'the audience was asked and answered nothing usable');
+
+		$locator = $this->getMockBuilder(PortalProviderLocator::class)->disableOriginalConstructor()->onlyMethods(['locate', 'contributionOf'])->getMock();
+		$locator->method('locate')->willReturn(null);
+		$locator->expects($this->never())->method('contributionOf');
+		$apps = $this->createMock(IAppManager::class);
+		$apps->method('getInstalledApps')->willReturn(['dossiq']);
+		$outline = new ContributionPageOutline($apps, $locator, $this->createMock(LoggerInterface::class), $this->createMock(PortalManifestNormaliser::class));
+
+		$this->assertNull($outline->outline('dossiq', 'zaken'));
+	}//end testNothingWithoutAProviderOrAContributionThatIsNoObject()
 }//end class
