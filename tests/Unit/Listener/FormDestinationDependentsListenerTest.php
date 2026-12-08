@@ -21,6 +21,7 @@ use OCA\OpenRegister\Service\Form\FormDependentsSignals;
 use OCA\OpenRegister\Service\Form\FormDestinationValidator;
 use OCA\OpenRegister\Service\Form\FormFieldRules;
 use OCA\Portaliq\Listener\FormDestinationDependentsListener;
+use OCA\Portaliq\Service\ContainerService;
 use OCA\Portaliq\Service\Intake\DestinationMapping;
 use OCA\Portaliq\Service\Intake\PortalFormBindingResolver;
 use OCA\Portaliq\Service\PortalObjectWriter;
@@ -44,6 +45,7 @@ use RuntimeException;
 #[CoversClass(FormDestinationDependentsListener::class)]
 #[UsesClass(DestinationMapping::class)]
 #[UsesClass(PortalSchemaReader::class)]
+#[UsesClass(ContainerService::class)]
 final class FormDestinationDependentsListenerTest extends TestCase {
 	/**
 	 * The updates the listener asked the writer for.

@@ -108,6 +108,32 @@ if ($portaliqNcRoot !== null) {
 	}
 }
 
+// OpenRegister outside the container, as in tests/bootstrap.php. Listener tests
+// build OpenRegister's REAL event and entity classes; point
+// PORTALIQ_OPENREGISTER_LIB at an openregister checkout's lib/ and they
+// autoload from there instead of skipping. The loader goes FIRST, so the stubs
+// composer's dev autoload maps under OCA\OpenRegister\ stay only the fallback
+// for classes the checkout does not have.
+$portaliqOrLib = getenv('PORTALIQ_OPENREGISTER_LIB');
+if (is_string($portaliqOrLib) === true && $portaliqOrLib !== '' && is_dir($portaliqOrLib) === true) {
+	spl_autoload_register(
+		callback: static function (string $class) use ($portaliqOrLib): void {
+			if (str_starts_with($class, 'OCA\\OpenRegister\\') === false) {
+				return;
+			}
+
+			$file = rtrim($portaliqOrLib, '/') . '/' . str_replace('\\', '/', substr($class, strlen('OCA\\OpenRegister\\'))) . '.php';
+			if (is_file($file) === true) {
+				require_once $file;
+			}
+		},
+		throw: true,
+		prepend: true
+	);
+}
+
+unset($portaliqOrLib);
+
 // Register Test\ namespace for NC test classes.
 $serverTestsLib = __DIR__ . '/../../../tests/lib/';
 if (is_dir($serverTestsLib)) {
