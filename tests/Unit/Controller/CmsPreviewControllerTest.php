@@ -6,9 +6,11 @@ namespace OCA\Portaliq\Tests\Unit\Controller;
 
 use OCA\Portaliq\Controller\CmsPreviewController;
 use OCA\Portaliq\Service\Cms\PreviewAccounts;
+use OCA\Portaliq\Service\Cms\PreviewPage;
 use OCA\Portaliq\Service\PageEditorService;
 use OCA\Portaliq\Service\PortalResolver;
 use OCP\IRequest;
+use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -30,7 +32,7 @@ class CmsPreviewControllerTest extends TestCase {
 		$resolver = $this->createMock(PortalResolver::class);
 		$resolver->method('resolve')->willReturn(['slug' => 'open-tilburg']);
 
-		return new CmsPreviewController('portaliq', $this->createMock(IRequest::class), $resolver, $editor, $accounts);
+		return new CmsPreviewController('portaliq', $this->createMock(IRequest::class), $resolver, $editor, $accounts, $this->createMock(PreviewPage::class), $this->createMock(IUserSession::class));
 	}//end controller()
 
 	/**
