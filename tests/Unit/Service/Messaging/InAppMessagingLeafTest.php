@@ -260,4 +260,70 @@ class InAppMessagingLeafTest extends TestCase {
 		$this->assertNull($leaf->createContactThread('fatima', ['staffRef' => 'po-leerkracht-09'], 'x', '  '));
 		$this->assertNull($leaf->createContactThread('fatima', ['staffRef' => 'fatima'], 'x', 'hallo'));
 	}//end testAContactThreadWithoutAMessageOrWithHerselfIsNotStored()
+
+	public function testCreateGroupThreadSucceedsWhenAllowed(): void {
+		$access = $this->createMock(MessageThreadAccessGuard::class);
+		$access->expects($this->once())->method('canCreateGroup')->with('group-5a', 'staff-1')->willReturn(true);
+
+		$store = $this->createMock(MessageStore::class);
+		$store->expects($this->once())->method('save')->with(
+			'messageThread',
+			$this->callback(fn (array $o): bool => $o['kind'] === 'group' && $o['groupRef'] === 'group-5a' && $o['participantRefs'] === [] && $o['createdBy'] === 'staff-1')
+		)->willReturn('thread-g');
+
+		$this->assertSame('thread-g', (new InAppMessagingLeaf($store, $access))->createThread('group', [], 'group-5a', 'staff-1'));
+	}//end testCreateGroupThreadSucceedsWhenAllowed()
+
+	public function testAnUnknownKindOrARefusedGroupCreatesNothing(): void {
+		$access = $this->createMock(MessageThreadAccessGuard::class);
+		$access->method('canCreateGroup')->willReturn(false);
+		$access->method('canCreateDirect')->willReturn(true);
+		$store = $this->createMock(MessageStore::class);
+		$store->expects($this->never())->method('save');
+		$leaf = new InAppMessagingLeaf($store, $access);
+
+		$this->assertNull($leaf->createThread('group', [], 'group-5a', 'guardian-1'));
+		$this->assertNull($leaf->createThread('broadcast', ['a', 'b'], null, 'a'));
+	}//end testAnUnknownKindOrARefusedGroupCreatesNothing()
+
+	public function testAContactThreadTheStoreRefusesHasNoFirstMessage(): void {
+		$store = $this->createMock(MessageStore::class);
+		$store->expects($this->once())->method('save')->willReturn(null);
+		$leaf = new InAppMessagingLeaf($store, $this->createMock(MessageThreadAccessGuard::class));
+
+		$this->assertNull($leaf->createContactThread('fatima', ['staffRef' => 'po-leerkracht-09'], 'Vraag', 'hallo'));
+	}//end testAContactThreadTheStoreRefusesHasNoFirstMessage()
+
+	public function testPostMessageRefusesAnEmptyPart(): void {
+		$store = $this->createMock(MessageStore::class);
+		$store->expects($this->never())->method('findAll');
+		$store->expects($this->never())->method('save');
+		$leaf = new InAppMessagingLeaf($store, $this->createMock(MessageThreadAccessGuard::class));
+
+		$this->assertFalse($leaf->postMessage('', 'guardian-1', false, 'hoi'));
+		$this->assertFalse($leaf->postMessage('thread-1', '', false, 'hoi'));
+		$this->assertFalse($leaf->postMessage('thread-1', 'guardian-1', false, ''));
+	}//end testPostMessageRefusesAnEmptyPart()
+
+	public function testListThreadsKeepsOnlyThoseTheSubjectTakesPartIn(): void {
+		$mine   = ['id' => 't1', 'participantRefs' => ['guardian-1', 'staff-1']];
+		$theirs = ['id' => 't2', 'participantRefs' => ['guardian-2', 'staff-1']];
+		$store  = $this->createMock(MessageStore::class);
+		$store->method('findAll')->with('messageThread')->willReturn([$mine, $theirs]);
+		$access = $this->createMock(MessageThreadAccessGuard::class);
+		$access->method('isParticipant')->willReturnCallback(static fn (array $thread, string $subjectRef, bool $isStaff): bool => in_array($subjectRef, $thread['participantRefs'], true));
+		$leaf = new InAppMessagingLeaf($store, $access);
+
+		$this->assertSame([$mine], $leaf->listThreads('guardian-1', false));
+		$this->assertSame([], $leaf->listThreads('', false));
+	}//end testListThreadsKeepsOnlyThoseTheSubjectTakesPartIn()
+
+	public function testMarkThreadReadOfAThreadOutsideReachIsFalse(): void {
+		$store = $this->createMock(MessageStore::class);
+		$store->method('findAll')->willReturn([]);
+		$store->expects($this->never())->method('save');
+		$leaf = new InAppMessagingLeaf($store, $this->createMock(MessageThreadAccessGuard::class));
+
+		$this->assertFalse($leaf->markThreadRead('thread-9', 'guardian-1', false));
+	}//end testMarkThreadReadOfAThreadOutsideReachIsFalse()
 }//end class
