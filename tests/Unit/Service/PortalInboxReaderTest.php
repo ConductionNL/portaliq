@@ -931,4 +931,23 @@ class PortalInboxReaderTest extends TestCase {
 		$this->assertNull($inbox->oneMessage(self::SUBJECT, $row, $collection, ['app' => 'learniq', 'label' => 'Learniq']));
 		$this->assertSame('past', $inbox->oneMessage(self::SUBJECT, ['visibleFrom' => '2000-01-01T08:00:00+00:00', 'id' => 'past'] + $row, $collection, ['app' => 'learniq', 'label' => 'Learniq'])['id'] ?? null);
 	}//end testOneMessageStillHeldBackIsNull()
+
+
+	/**
+	 * One opened message carries what the message box delivered, like the list does.
+	 *
+	 * @return void
+	 */
+	public function testOneMessageCarriesItsDeliveries(): void {
+		$deliveries = $this->createMock(MessageBoxDeliveries::class);
+		$deliveries->expects($this->once())->method('annotate')->willReturnCallback(
+			static fn (array $subject, array $rows): array => [$rows[0] + ['_deliveries' => ['email']]]
+		);
+		$inbox = new PortalInboxReader($this->createMock(PortalObjectReader::class), null, $deliveries);
+
+		$message = $inbox->oneMessage(self::SUBJECT, ['id' => 'm-1', 'subject' => 'Besluit'], ['id' => 'berichten', 'kind' => 'inbox'], ['app' => 'dossiq', 'label' => 'Zaken']);
+
+		$this->assertSame('m-1', $message['id'] ?? null);
+		$this->assertSame(['email'], $message['_deliveries'] ?? null);
+	}//end testOneMessageCarriesItsDeliveries()
 }//end class
