@@ -332,6 +332,17 @@ class PortalCaseListReaderTest extends TestCase {
 
 	}//end testAMandateForNoPartyReadsNothingAndAnEmptyEntityIsSkipped()
 
+	public function testWithoutAMandateServiceAMandateReadsNothing(): void {
+		$reader = $this->getMockBuilder(PortalObjectReader::class)->disableOriginalConstructor()->onlyMethods(['readCollection'])->getMock();
+		$reader->expects($this->never())->method('readCollection');
+		$cases = new PortalCaseListReader($reader);
+
+		$rows = $cases->listMandatedCases(subject: $this->subject(), aggregate: $this->aggregate(collection: $this->mandatedCollection()), mandates: [$this->mandate()]);
+
+		$this->assertSame([], $rows);
+
+	}//end testWithoutAMandateServiceAMandateReadsNothing()
+
 	public function testWithNoMandateNoOrganisationCaseIsRead(): void {
 		$reader = $this->readerReturning([['reference' => 'COLLEGA-1']]);
 		$cases = new PortalCaseListReader($reader, $this->mandateService());
