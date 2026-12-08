@@ -101,6 +101,17 @@ final class PortalDeepLinkBuilderTest extends TestCase {
 		self::assertSame('https://portal.example.test/apps/portaliq/site?org=organisatie-x', $builder->forPortal('', 'organisatie-x'));
 	}//end testAnEmptySlugFallsBackToTheTenantLink()
 
+	/**
+	 * A site link without a portal slug falls back to the tenant link.
+	 *
+	 * @return void
+	 */
+	public function testASiteLinkWithoutASlugFallsBackToTheTenantLink(): void {
+		$builder = $this->builder(['org' => 'organisatie-x'], '/apps/portaliq/site?org=organisatie-x');
+
+		self::assertSame('https://portal.example.test/apps/portaliq/site?org=organisatie-x', $builder->forSite('', 'organisatie-x'));
+	}//end testASiteLinkWithoutASlugFallsBackToTheTenantLink()
+
 	public function testTheTenantIsPassedToTheRouteTableVerbatimSoTheGeneratorEncodesIt(): void {
 		// Encoding is the URL generator's job (it owns the query-string
 		// rendering); the builder must hand the raw value over, not pre-encode
