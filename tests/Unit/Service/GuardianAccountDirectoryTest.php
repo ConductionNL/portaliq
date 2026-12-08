@@ -123,6 +123,50 @@ class GuardianAccountDirectoryTest extends TestCase {
 	}//end testWithoutOpenRegisterNobodyIsListed()
 
 	/**
+	 * A failing page read is logged and lists nobody.
+	 */
+	public function testAFailingPageIsLoggedAndListsNobody(): void {
+		$os = new class {
+			public function setRegister(string $register): self {
+				return $this;
+			}
+
+			public function setSchema(string $schema): self {
+				return $this;
+			}
+
+			public function findAll(array $config, bool $_rbac = true, bool $_multitenancy = true): array {
+				throw new RuntimeException('db gone');
+			}
+		};
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('Portaliq: guardian account listing failed', ['reason' => 'db gone']);
+
+		$this->assertSame([], (new GuardianAccountDirectory($this->container($os), $logger, $this->createMock(LeafGuardianAudienceReader::class)))->activeGuardianRefs());
+	}//end testAFailingPageIsLoggedAndListsNobody()
+
+	/**
+	 * A page that is not a list lists nobody.
+	 */
+	public function testANonArrayPageListsNobody(): void {
+		$os = new class {
+			public function setRegister(string $register): self {
+				return $this;
+			}
+
+			public function setSchema(string $schema): self {
+				return $this;
+			}
+
+			public function findAll(array $config, bool $_rbac = true, bool $_multitenancy = true): mixed {
+				return null;
+			}
+		};
+
+		$this->assertSame([], (new GuardianAccountDirectory($this->container($os), $this->createMock(LoggerInterface::class), $this->createMock(LeafGuardianAudienceReader::class)))->activeGuardianRefs());
+	}//end testANonArrayPageListsNobody()
+
+	/**
 	 * The guardians whose school app audience matches are returned, the
 	 * excluded ones are never resolved.
 	 *
