@@ -212,4 +212,99 @@ class EventSignupServiceTest extends TestCase {
 		$this->assertFalse($objectService->saveCalled);
 		$this->assertSame([['eventRef' => 'e1', 'roleId' => 'begeleiding'], ['eventRef' => 'e1', 'roleId' => 'begeleiding']], $objectService->filters);
 	}//end testTheCountReadsEverySignupOfTheRolePastTheFirstPage()
+
+	/**
+	 * A store whose findAll answers $rows (or throws) and whose save may throw.
+	 *
+	 * @param mixed $rows       What findAll returns.
+	 * @param bool  $findThrows Whether findAll throws.
+	 * @param bool  $saveThrows Whether saveObject throws.
+	 */
+	private function store(mixed $rows, bool $findThrows = false, bool $saveThrows = false): object {
+		return new class($rows, $findThrows, $saveThrows) {
+			public int $saves = 0;
+
+			public function __construct(
+				private mixed $rows,
+				private bool $findThrows,
+				private bool $saveThrows,
+			) {
+			}//end __construct()
+
+			public function setRegister(string $register): self {
+				return $this;
+			}//end setRegister()
+
+			public function setSchema(string $schema): self {
+				return $this;
+			}//end setSchema()
+
+			public function findAll(array $config, bool $_rbac = true, bool $_multitenancy = true): mixed {
+				if ($this->findThrows === true) {
+					throw new RuntimeException('read failed');
+				}
+
+				return $this->rows;
+			}//end findAll()
+
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				$this->saves++;
+				if ($this->saveThrows === true) {
+					throw new RuntimeException('save failed');
+				}
+
+				return $object;
+			}//end saveObject()
+		};
+	}//end store()
+
+	private function serviceOver(?object $objectService, int $capacity = 2, ?LoggerInterface $logger = null): EventSignupService {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(fn (string $id) => ($objectService !== null) ? $objectService : throw new RuntimeException('no service'));
+
+		return new EventSignupService($container, $this->feedReader($this->eventWithRole($capacity)), $logger ?? $this->createMock(LoggerInterface::class));
+	}//end serviceOver()
+
+	public function testAnIncompleteRequestFindsNoRoleWithoutReadingTheEvent(): void {
+		$reader = $this->createMock(EventFeedReader::class);
+		$reader->expects($this->never())->method('readOwnEvent');
+		$service = new EventSignupService($this->createMock(ContainerInterface::class), $reader, $this->createMock(LoggerInterface::class));
+
+		foreach ([['', 'e1', 'r'], ['g1', '', 'r'], ['g1', 'e1', '']] as [$guardian, $event, $role]) {
+			$this->assertSame(EventSignupService::REASON_ROLE_NOT_FOUND, $service->attemptSignup($guardian, $event, $role));
+		}
+	}//end testAnIncompleteRequestFindsNoRoleWithoutReadingTheEvent()
+
+	public function testWithoutAnObjectServiceTheSignupIsRefused(): void {
+		$this->assertSame(EventSignupService::REASON_ROLE_NOT_FOUND, $this->serviceOver(null)->attemptSignup('g1', 'e1', 'begeleiding'));
+	}//end testWithoutAnObjectServiceTheSignupIsRefused()
+
+	public function testACountThatCannotBeReadFailsClosedToFull(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with($this->stringContains('count failed'));
+		$store = $this->store([], findThrows: true);
+
+		$this->assertSame(EventSignupService::REASON_ROLE_FULL, $this->serviceOver($store, logger: $logger)->attemptSignup('g1', 'e1', 'begeleiding'));
+		$this->assertSame(0, $store->saves);
+
+		$notAList = $this->store('not a list');
+		$this->assertSame(EventSignupService::REASON_ROLE_FULL, $this->serviceOver($notAList)->attemptSignup('g1', 'e1', 'begeleiding'));
+		$this->assertSame(0, $notAList->saves);
+	}//end testACountThatCannotBeReadFailsClosedToFull()
+
+	public function testRowsThatAreNotSignupsDoNotCount(): void {
+		$store = $this->store(['junk', ['eventRef' => 'e1', 'roleId' => 'other'], ['eventRef' => 'e1', 'roleId' => 'begeleiding']]);
+
+		$this->assertNull($this->serviceOver($store, capacity: 2)->attemptSignup('g1', 'e1', 'begeleiding'));
+		$this->assertSame(1, $store->saves);
+	}//end testRowsThatAreNotSignupsDoNotCount()
+
+	public function testAFailedSaveIsLoggedAndRefused(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with($this->stringContains('signup save failed'));
+		$store = $this->store([], saveThrows: true);
+
+		$this->assertSame(EventSignupService::REASON_ROLE_NOT_FOUND, $this->serviceOver($store, logger: $logger)->attemptSignup('g1', 'e1', 'begeleiding'));
+		$this->assertSame(1, $store->saves);
+	}//end testAFailedSaveIsLoggedAndRefused()
 }//end class
