@@ -231,4 +231,15 @@ class StampMissingOrganisationTest extends TestCase {
 
 		$this->assertSame(['StampMissingOrganisation: OpenRegister is not available, nothing stamped.'], $lines);
 	}//end testWithoutOpenRegisterNothingIsStampedAndItSaysSo()
+
+	/**
+	 * The step names what it does in the repair listing.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesWhatItDoes(): void {
+		$step = new StampMissingOrganisation($this->createMock(ContainerInterface::class), $this->createMock(PortalRegisterContext::class), $this->createMock(LoggerInterface::class));
+
+		$this->assertSame('Give organisation-scoped rows their organisation', $step->getName());
+	}//end testTheStepNamesWhatItDoes()
 }//end class
