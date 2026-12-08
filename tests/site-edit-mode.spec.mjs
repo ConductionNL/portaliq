@@ -91,7 +91,7 @@ test('the portal edit mode is the shared editor with a public palette', () => {
 	assert.match(mode, /<PageGridEditor[\s\S]*?publicOnly/)
 	assert.match(mode, /<CnPageHistoryDialog/)
 	assert.match(mode, /command\(key\) \{/)
-	for (const id of ['site-edit-save', 'site-edit-publish', 'site-edit-discard', 'site-edit-undo', 'site-edit-redo', 'site-edit-leave', 'site-edit-history']) {
+	for (const id of ['site-edit-save', 'site-edit-publish', 'site-edit-discard', 'site-edit-undo', 'site-edit-redo', 'site-edit-add', 'site-edit-history']) {
 		assert.match(mode, new RegExp(`data-testid="${id}"`), id)
 	}
 })
@@ -276,4 +276,19 @@ test('the editor notices and the delete button read at AA contrast, from tokens 
 		const own = resolveColour(`var(--color-${kind}-text)`, tokens)
 		assert.ok(contrast(own, background) >= 4.5, `${kind}: --color-${kind}-text on --color-${kind}`)
 	}
+})
+
+test('the edit bar offers the six actions of REQ-PGW-006 and no dashboard controls', () => {
+	const mode = read('src/editor/SiteEditMode.vue')
+	const bar = mode.slice(mode.indexOf('data-testid="site-edit-bar"'), mode.indexOf('</header>'))
+	const order = ['site-edit-undo', 'site-edit-redo', 'site-edit-add', 'site-edit-save', 'site-edit-discard', 'site-edit-publish']
+	const at = order.map((id) => bar.indexOf(`data-testid="${id}"`))
+	assert.ok(at.every((index) => index > 0), 'every action is in the bar')
+	assert.deepEqual([...at].sort((a, b) => a - b), at, 'in the board order')
+	assert.equal((bar.match(/<NcButton/g) || []).length, 6, 'six actions, no more')
+	assert.match(bar, /variant="primary"\s+data-testid="site-edit-publish"/)
+	assert.doesNotMatch(bar, /Columns|Kolommen|Dashboard settings|Dashboardinstellingen|site-edit-leave|site-edit-pages/)
+	assert.match(bar, /You are editing \{page\}/)
+	assert.match(mode, /translatePlural\('portaliq', 'Draft · %n change', 'Draft · %n changes', count\)/)
+	assert.match(mode, /<CnConfirmDialog[\s\S]*?@confirm="discard"/)
 })

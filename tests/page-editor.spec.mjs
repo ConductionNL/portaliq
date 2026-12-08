@@ -625,3 +625,18 @@ test('the editor configures through CnAddWidgetModal, with no inspector', () => 
 	const nl = JSON.parse(readFileSync(join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
 	assert.equal(nl['This block has no settings'], 'Dit blok heeft geen instellingen')
 })
+
+// REQ-PGW-006: "Concept · n wijzigingen" counts the unsaved undo steps.
+test('the editor counts unsaved changes per undo step; undo, redo and a save follow', async () => {
+	const { editor } = await editorFor(GRID_PAGE)
+	assert.equal(editor.state.changes, 0)
+	editor.addWidget('markdown')
+	editor.addWidget('markdown')
+	assert.equal(editor.state.changes, 2)
+	editor.undo()
+	assert.equal(editor.state.changes, 1)
+	editor.redo()
+	assert.equal(editor.state.changes, 2)
+	await editor.saveDraft()
+	assert.equal(editor.state.changes, 0)
+})

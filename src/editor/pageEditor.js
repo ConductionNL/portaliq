@@ -70,6 +70,7 @@ function freshStatus() {
 		loading: true,
 		saving: false,
 		dirty: false,
+		changes: 0,
 		hasDraft: false,
 		error: '',
 		notice: '',
@@ -112,8 +113,12 @@ function applyChange(editing, edit) {
 	if (state.kind !== 'grid') {
 		return
 	}
-	history.record(snapshotOf(state), edit.coalesceKey)
+	const newStep = history.record(snapshotOf(state), edit.coalesceKey)
 	edit.step()
+	// One change per undo step, so "Concept · n wijzigingen" counts what undo undoes.
+	if (newStep !== false) {
+		state.changes += 1
+	}
 	state.dirty = true
 	state.notice = ''
 	syncHistoryOf(editing)
@@ -137,6 +142,7 @@ function takeLoaded(state, loaded) {
 	state.markdown = body.markdown
 	state.hasDraft = Boolean(page.draftBody)
 	state.dirty = false
+	state.changes = 0
 	if (!state.widgets.some((w) => w.id === state.selectedId)) {
 		state.selectedId = ''
 	}
@@ -410,6 +416,7 @@ export function createPageEditor({
 		 */
 		updatePage(update) {
 			state.page = update(state.page)
+			state.changes += 1
 			state.dirty = true
 			state.notice = ''
 		},
@@ -420,6 +427,7 @@ export function createPageEditor({
 			if (previous) {
 				state.widgets = previous.widgets
 				state.selectedId = previous.selectedId
+				state.changes = Math.max(0, state.changes - 1)
 				state.dirty = true
 				state.notice = ''
 			}
@@ -432,6 +440,7 @@ export function createPageEditor({
 			if (next) {
 				state.widgets = next.widgets
 				state.selectedId = next.selectedId
+				state.changes += 1
 				state.dirty = true
 				state.notice = ''
 			}

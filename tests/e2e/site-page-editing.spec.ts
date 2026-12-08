@@ -568,7 +568,9 @@ test.describe('portal page editing in place', () => {
 			['footer'],
 		)
 
-		await page.getByTestId('site-edit-leave').click()
+		// Leaving is Annuleren in the buildiq square (REQ-PGW-004).
+		await page.getByTestId('cn-buildiq-square').click()
+		await page.getByTestId('cn-buildiq-square-action-cancel').click()
 		await expect(page.getByTestId('site-edit-mode')).toHaveCount(0)
 		await expect(page.getByTestId('site-page')).toBeVisible()
 

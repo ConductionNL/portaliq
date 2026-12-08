@@ -1,6 +1,7 @@
 OC.L10N.register(
     "portaliq",
     {
+        "_Draft · %n change_::_Draft · %n changes_": ["Draft · %n change","Draft · %n changes"],
         "_Revoked %n session._::_Revoked %n sessions._": ["Revoked %n session.","Revoked %n sessions."],
         "app-availability.action": "Install OpenRegister",
         "app-availability.description": "This application requires OpenRegister to be installed and enabled.",
