@@ -129,7 +129,7 @@ Signed in as a page editor, you see a pencil button on the portal, "Deze site be
 - **In de beheeromgeving openen**: open the page in the designer.
 - **Alle pagina's** and **Nieuwe pagina**: go to the pages in Nextcloud.
 
-Editing in place shows the same grid, widget picker and settings window, in the portal's own house style. A bar above the page says "Je bewerkt <page>" (you are editing) and whether there is a draft. Its buttons are **Ongedaan maken** (Undo), **Opnieuw** (Redo), **Widget toevoegen** (Add widget), **Concept opslaan** (Save draft), **Weggooien** (Discard) and **Publiceren** (Publish). **Geschiedenis** (History) sits just below the bar. The bar speaks your Nextcloud language, not the language the portal shows the page in.
+Editing in place shows the same grid, widget picker and settings window, in the portal's own house style. A bar above the page says "Je bewerkt" (you are editing) with the name of the page and whether there is a draft. Its buttons are **Ongedaan maken** (Undo), **Opnieuw** (Redo), **Widget toevoegen** (Add widget), **Concept opslaan** (Save draft), **Weggooien** (Discard) and **Publiceren** (Publish). **Geschiedenis** (History) sits just below the bar. The bar speaks your Nextcloud language, not the language the portal shows the page in.
 
 The pencil menu then offers **Pagina's…** and **Menu…**, which open panels that help you look after the whole site, and **Annuleren** (Cancel) to stop editing:
 
