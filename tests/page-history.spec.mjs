@@ -13,11 +13,11 @@
 //   node --test tests/page-history.spec.mjs
 
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { createPageHistory, restoredDraft } from '../src/lib/pageHistory.js'
+import { createPageHistory, pageHistoryLoader, restoredDraft } from '../src/lib/pageHistory.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -81,7 +81,10 @@ test('a version without its content cannot be restored', () => {
 
 test('the designer opens the History dialog and restores through a draft write', () => {
 	const designer = readFileSync(join(ROOT, 'src/views/PageLayoutDesigner.vue'), 'utf8')
-	assert.match(designer, /import PageHistoryDialog from '\.\.\/dialogs\/PageHistoryDialog\.vue'/)
+	// hydra shared-page-editor-kit 4.3: the kit's dialog, speaking of published versions.
+	assert.match(designer, /import \{ CnPageHistoryDialog, CnPublishPageDialog \} from '@conduction\/nextcloud-vue'/)
+	assert.match(designer, /<CnPageHistoryDialog[\s\S]*?:load="loadHistory"[\s\S]*?published/)
+	assert.match(designer, /pageHistoryLoader\(/)
 	assert.match(designer, /data-testid="designer-history"/)
 	// The restore runs through the shared editor (portal-in-place-editing),
 	// which writes it as a draft with the version check.
@@ -89,7 +92,17 @@ test('the designer opens the History dialog and restores through a draft write',
 	const editor = readFileSync(join(ROOT, 'src/editor/pageEditor.js'), 'utf8')
 	assert.match(editor, /restoredDraft\(state\.page, version\)/)
 
-	const dialog = readFileSync(join(ROOT, 'src/dialogs/PageHistoryDialog.vue'), 'utf8')
-	assert.match(dialog, /Restore this version/)
-	assert.match(dialog, /createPageHistory/)
+})
+
+test('the kit\'s dialog reads the versions through pageHistoryLoader, and a refusal rejects', async () => {
+	const ok = pageHistoryLoader({ get: async () => ({ data: { versions: [{ id: 1, publishedAt: '2026-12-07T09:00:00Z' }] } }), url: (p) => p }, 'p')
+	assert.deepEqual(await ok(), [{ id: 1, publishedAt: '2026-12-07T09:00:00Z' }])
+	const refused = pageHistoryLoader({
+		get: async () => {
+			throw Object.assign(new Error('403'), { response: { data: { error: 'not_an_editor' } } })
+		},
+		url: (p) => p,
+	}, 'p')
+	await assert.rejects(refused, /not_an_editor/)
+	assert.equal(existsSync(join(ROOT, 'src/dialogs/PageHistoryDialog.vue')), false)
 })

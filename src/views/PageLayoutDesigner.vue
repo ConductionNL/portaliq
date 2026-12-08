@@ -201,19 +201,25 @@
 			:portal="page.portal || ''"
 			:pageTitle="page.title || ''"
 			@choose="useMedia" />
-		<PageHistoryDialog
-			v-model:open="historyOpen"
-			:pageId="pageId"
+		<CnPageHistoryDialog
+			:open="historyOpen"
+			:pageName="page.title || ''"
+			:load="loadHistory"
 			:busy="state.saving"
-			@restore="restoreVersion" />
-		<PublishPageDialog
-			v-if="confirmingPublish"
+			published
+			@restore="restoreVersion"
+			@close="historyOpen = false" />
+		<CnPublishPageDialog
+			:open="confirmingPublish"
+			:pageName="page.title || ''"
+			public
 			:address="siteUrl"
 			@close="publishConfirmed" />
 	</div>
 </template>
 
 <script>
+import { CnPageHistoryDialog, CnPublishPageDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
@@ -226,8 +232,6 @@ import Plus from 'vue-material-design-icons/Plus.vue'
 import Redo from 'vue-material-design-icons/Redo.vue'
 import Undo from 'vue-material-design-icons/Undo.vue'
 import MediaPickerDialog from '../dialogs/MediaPickerDialog.vue'
-import PageHistoryDialog from '../dialogs/PageHistoryDialog.vue'
-import PublishPageDialog from '../dialogs/PublishPageDialog.vue'
 import PageGridEditor from '../editor/PageGridEditor.vue'
 import {
 	blockToPage,
@@ -241,6 +245,7 @@ import {
 	reportCaseTypesFrom,
 } from '../editor/index.js'
 import { withMedia } from '../lib/mediaLibrary.js'
+import { pageHistoryLoader } from '../lib/pageHistory.js'
 import { pageSiteUrl } from '../lib/pageSiteUrl.js'
 import { defaultSizeFor } from '../lib/pageWidgetCatalogue.js'
 
@@ -257,8 +262,8 @@ export default {
 		MediaPickerDialog,
 		NcNoteCard,
 		PageGridEditor,
-		PageHistoryDialog,
-		PublishPageDialog,
+		CnPageHistoryDialog,
+		CnPublishPageDialog,
 		Plus,
 		Redo,
 		Undo,
@@ -517,6 +522,19 @@ export default {
 		 *
 		 * @spec openspec/specs/site-page-seo-history-and-media/spec.md
 		 */
+		/**
+		 * The history the kit's dialog reads: this page's published versions.
+		 *
+		 * @return {Promise<Array>} The versions, newest first.
+		 * @spec openspec/specs/site-page-seo-history-and-media/spec.md
+		 */
+		loadHistory() {
+			return pageHistoryLoader({
+				get: (url) => axios.get(url),
+				url: (path, params) => generateUrl('/apps/portaliq' + path, params),
+			}, this.pageId)()
+		},
+
 		async restoreVersion(version) {
 			this.historyOpen = false
 			await this.editor.restore(version)

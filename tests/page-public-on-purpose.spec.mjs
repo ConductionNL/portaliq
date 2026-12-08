@@ -30,24 +30,24 @@ describe('publishing makes the page public (1.1)', () => {
 		assert.equal(payload.route, '/afval')
 	})
 
-	it('the confirmation says who can read the page and where, and closes with the choice', () => {
-		const dialog = source('src/dialogs/PublishPageDialog.vue')
-		assert.match(dialog, /t\('portaliq', 'Anyone can read this page, without signing in\.'\)/)
-		assert.match(dialog, /:href="address"/)
-		assert.match(dialog, /data-testid="publish-page-confirm"\s+@click="\$emit\('close', true\)"/)
-		assert.match(dialog, /data-testid="publish-page-cancel"\s+@click="\$emit\('close', false\)"/)
-		assert.match(dialog, /@closing="\$emit\('close', false\)"/)
+	it('the confirmation is the kit\'s shared publish question, told the page is public', () => {
+		// hydra shared-page-editor-kit 4.3: portaliq's own dialog is gone.
+		for (const path of ['src/views/PageLayoutDesigner.vue', 'src/editor/SiteEditMode.vue']) {
+			const view = source(path)
+			assert.match(view, /import \{ (?:CnPageHistoryDialog, )?CnPublishPageDialog \} from '@conduction\/nextcloud-vue'/)
+			assert.doesNotMatch(view, /PublishPageDialog\.vue/)
+		}
 	})
 
 	it('the designer and the site edit mode publish only after the confirmation', () => {
 		const designer = source('src/views/PageLayoutDesigner.vue')
 		assert.match(designer, /data-testid="designer-publish"[\s\S]*?@click="isBlock \? editor\.publish\(\) : \(confirmingPublish = true\)"/)
-		assert.match(designer, /<PublishPageDialog\s+v-if="confirmingPublish"\s+:address="siteUrl"\s+@close="publishConfirmed" \/>/)
+		assert.match(designer, /<CnPublishPageDialog\s+:open="confirmingPublish"\s+:pageName="page\.title \|\| ''"\s+public\s+:address="siteUrl"\s+@close="publishConfirmed" \/>/)
 		assert.match(designer, /if \(confirmed === true\) \{\s+await this\.editor\.publish\(\)/)
 
 		const site = source('src/editor/SiteEditMode.vue')
 		assert.match(site, /data-testid="site-edit-publish"[\s\S]*?@click="confirmingPublish = true"/)
-		assert.match(site, /<PublishPageDialog\s+v-if="confirmingPublish"\s+:address="publicAddress"\s+@close="publish" \/>/)
+		assert.match(site, /<CnPublishPageDialog\s+:open="confirmingPublish"\s+:pageName="state\.page\?\.title \|\| ''"\s+public\s+:address="publicAddress"\s+@close="publish" \/>/)
 		assert.match(site, /if \(confirmed !== true\) \{\s+return\s+\}\s+await this\.editor\.publish\(\)/)
 	})
 })
