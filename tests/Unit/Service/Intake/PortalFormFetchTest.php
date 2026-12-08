@@ -148,4 +148,26 @@ class PortalFormFetchTest extends TestCase {
 		$this->assertNull($down->filled(steps: $steps, answers: ['eigenaar' => 'x']));
 		$this->assertSame(['naam' => 'n'], $down->filled(steps: [['id' => 'plain', 'fields' => ['naam']]], answers: ['naam' => 'n']), 'no fetch, nothing asked');
 	}
+
+	public function testFilledSkipsJunkStepsAndFetches(): void {
+		$dispatched = [];
+		$fetcher    = $this->fetcher(static fn (ServiceFetchEventFake $e) => $e->setOutputs(['eigenaarNaam' => 'S. de Vries'], 'now'), $dispatched);
+
+		$this->assertSame(
+			['naam' => 'n', 'eigenaar' => 'S. de Vries'],
+			$fetcher->filled(steps: ['junk', ['id' => 'pand', 'fetch' => ['junk', $this->ownership()]]], answers: ['naam' => 'n'])
+		);
+		$this->assertCount(1, $dispatched, 'only the one real fetch is dispatched');
+	}
+
+	public function testAFetchWithoutACheckOrWithANonScalarValueHasNoCheckLine(): void {
+		$fetch = $this->ownership();
+		unset($fetch['check']);
+		$plain = $this->fetcher(static fn (ServiceFetchEventFake $e) => $e->setOutputs(['eigenaarNaam' => 'S', 'isEigenaar' => true], 'now'));
+		$this->assertNull($plain->run(fetch: $fetch, answers: [])['check']);
+		$this->assertSame(['eigenaar' => 'S'], $plain->run(fetch: $fetch, answers: [])['values']);
+
+		$listy = $this->fetcher(static fn (ServiceFetchEventFake $e) => $e->setOutputs(['isEigenaar' => ['true']], 'now'));
+		$this->assertNull($listy->run(fetch: $this->ownership(), answers: [])['check']);
+	}
 }
