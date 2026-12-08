@@ -53,6 +53,7 @@ export const PRESENTATION_PROPS = [
 	'rows',
 	'reached',
 	'count',
+	'counts',
 	'upload',
 ]
 
