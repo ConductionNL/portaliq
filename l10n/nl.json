@@ -1,5 +1,6 @@
 {
     "translations": {
+        "There is no portal %s. Choose one of the existing portals.": "Er is geen portaal %s. Kies een van de bestaande portalen.",
         "This site uses JavaScript for its interactive parts, and JavaScript is off in your browser.": "Deze website gebruikt JavaScript voor de interactieve onderdelen, en JavaScript staat uit in uw browser.",
         "Open the plain version of this page": "Open de eenvoudige versie van deze pagina",
         "Confirmation of receipt, reference %1$s": "Bevestiging van ontvangst, referentie %1$s",
