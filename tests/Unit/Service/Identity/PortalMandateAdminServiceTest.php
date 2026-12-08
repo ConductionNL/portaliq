@@ -498,4 +498,65 @@ class PortalMandateAdminServiceTest extends TestCase {
 		$stored = $this->storedRows('portalInvitation');
 		$this->assertSame(hash('sha256', $mails[0][2]), end($stored)['tokenHash'], 'the mailed secret is the one the invitation stores, by hash');
 	}
+
+	/**
+	 * An invitation without an inviter, or one the store refuses, is refused;
+	 * an accept whose mandate cannot be written leaves the invitation open.
+	 *
+	 * @return void
+	 */
+	public function testAnInvitationOrMandateTheStoreRefusesIsRefused(): void {
+		$this->assertSame('refused', $this->service()->invite(self::COMPANY, 'gemeente-x', '', ['email' => 'tom@example.nl'], $this->now()));
+		$this->assertSame('refused', $this->refusingService(schema: 'portalInvitation')->invite(self::COMPANY, 'gemeente-x', 'jan-willem', ['email' => 'tom@example.nl'], $this->now()));
+		$this->assertSame([], $this->storedRows('portalInvitation'));
+
+		$service = $this->refusingService(schema: 'portalMandate');
+		$invited = $service->invite(self::COMPANY, 'gemeente-x', 'jan-willem', ['email' => 'tom@example.nl'], $this->now());
+		$this->assertSame('refused', $service->accept($invited['token'], ['subjectRef' => 'tom', 'provider' => 'digid'], $this->now()));
+		$this->assertSame('sent', $this->storedRows('portalInvitation')[0]['state'] ?? 'sent', 'not spent without a mandate');
+		$this->assertIsArray($this->service()->accept($invited['token'], ['subjectRef' => 'tom', 'provider' => 'digid'], $this->now()), 'still open to accept');
+	}
+
+	/**
+	 * Only an open invitation of the party can be revoked; a revoked mandate revokes as a no-op.
+	 *
+	 * @return void
+	 */
+	public function testOnlyAnOpenInvitationOfThePartyIsRevoked(): void {
+		$service = $this->service();
+		$service->invite(self::COMPANY, 'gemeente-x', 'jan-willem', ['email' => 'tom@example.nl'], $this->now());
+		$id = $service->given(self::COMPANY, 'gemeente-x', $this->now())[0]['id'];
+
+		$this->assertSame('not_found', $service->revokeInvitation('kvk:87654321', 'gemeente-x', $id), 'another party');
+		$this->assertSame('not_found', $service->revokeInvitation(self::COMPANY, 'gemeente-x', 'missing'));
+		$this->assertSame('', $service->revokeInvitation(self::COMPANY, 'gemeente-x', $id));
+		$this->assertSame('gone', $service->revokeInvitation(self::COMPANY, 'gemeente-x', $id), 'revoked once');
+
+		$ended = $this->seedRow('portalMandate', ['subjectRef' => 'kramer', 'organisation' => 'gemeente-x', 'onBehalfOf' => '12345678', 'status' => 'revoked', 'revokedBy' => 'anna']);
+		$this->assertSame('', $service->revoke(self::COMPANY, 'gemeente-x', $ended, 'jan-willem', $this->now()));
+		$this->assertSame('anna', $this->storedRows('portalMandate')[0]['revokedBy'], 'the first revocation stands');
+	}
+
+	/**
+	 * The service over a writer that refuses to create rows of one schema.
+	 *
+	 * @param string $schema The schema whose creates fail.
+	 *
+	 * @return PortalMandateAdminService
+	 */
+	private function refusingService(string $schema): PortalMandateAdminService {
+		$writer  = $this->fakeWriter();
+		$failing = $this->getMockBuilder(\OCA\Portaliq\Service\PortalObjectWriter::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['createObject', 'updateObject'])
+			->getMock();
+		$failing->method('createObject')->willReturnCallback(
+			fn (string $register, string $created, string $scopeField, string $subjectRef, string $organisation, array $data): ?array => ($created === $schema ? null : $writer->createObject($register, $created, $scopeField, $subjectRef, $organisation, $data))
+		);
+		$failing->method('updateObject')->willReturnCallback(
+			fn (string $register, string $updated, string $scopeField, string $subjectRef, string $organisation, string $id, array $data): ?array => $writer->updateObject($register, $updated, $scopeField, $subjectRef, $organisation, $id, $data)
+		);
+
+		return new PortalMandateAdminService($this->fakeReader(), $failing, $this->fakeRandom());
+	}
 }

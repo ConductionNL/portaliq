@@ -88,6 +88,83 @@ class RecordingRecordsProvider {
 }
 
 /**
+ * A provider with several audiences whose answers a test sets.
+ */
+class ScriptedRecordsProvider {
+
+	/**
+	 * Whether the provider still declares its list.
+	 *
+	 * @var bool
+	 */
+	public bool $declares = true;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param mixed $list   What the list method answers; a Throwable is thrown.
+	 * @param mixed $record What the record method answers; a Throwable is thrown.
+	 */
+	public function __construct(
+		private mixed $list,
+		private mixed $record,
+	) {
+	}
+
+	/**
+	 * The audiences; a non-string is left out.
+	 *
+	 * @return array<int, mixed>
+	 */
+	public function getAudiences(): array {
+		return [7, 'citizen'];
+	}
+
+	/**
+	 * The declaration, while it declares.
+	 *
+	 * @param array<string, mixed> $subject The subject.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public function getContribution(array $subject): array {
+		if ($this->declares === false) {
+			return [];
+		}
+
+		return ['publicRecords' => [['id' => 'members', 'label' => 'Leden', 'listProvider' => 'members', 'recordProvider' => 'member']]];
+	}
+
+	/**
+	 * The list.
+	 *
+	 * @return mixed
+	 */
+	public function members(): mixed {
+		if ($this->list instanceof \Throwable) {
+			throw $this->list;
+		}
+
+		return $this->list;
+	}
+
+	/**
+	 * One record.
+	 *
+	 * @param string $id The id.
+	 *
+	 * @return mixed
+	 */
+	public function member(string $id): mixed {
+		if ($this->record instanceof \Throwable) {
+			throw $this->record;
+		}
+
+		return $this->record;
+	}
+}
+
+/**
  * site-member-voting-record-and-confidential-papers REQ-SCR-001, REQ-SCR-006.
  *
  * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t2
@@ -198,4 +275,31 @@ class PublicRecordReaderTest extends TestCase {
 		$this->assertSame(['p1', 'f498'], $this->provider->asked);
 		$this->assertSame(1, $this->provider->listed);
 	}//end testEveryEntryAndRecordIsAsRecorded()
-}//end class
+
+	/**
+	 * A list or record method that fails or answers no array gives an empty
+	 * list or no record; a provider with no audience declares nothing.
+	 *
+	 * @return void
+	 */
+	public function testAProviderMethodThatFailsOrAnswersOddlyGivesNothing(): void {
+		$this->assertSame([], $this->reader(provider: new ScriptedRecordsProvider(list: 'odd', record: null))->entries(app: 'decidiq', list: 'members'));
+
+		$failing = $this->reader(provider: new ScriptedRecordsProvider(list: new RuntimeException('down'), record: null));
+		$this->assertSame([], $failing->entries(app: 'decidiq', list: 'members'));
+
+		$listed = [['id' => 'm1', 'title' => 'An']];
+		$this->assertNull($this->reader(provider: new ScriptedRecordsProvider(list: $listed, record: 'odd'))->record(app: 'decidiq', list: 'members', id: 'm1'));
+		$throwing = $this->reader(provider: new ScriptedRecordsProvider(list: $listed, record: new RuntimeException('down')));
+		$this->assertNull($throwing->record(app: 'decidiq', list: 'members', id: 'm1'));
+
+		$withdrawn = new ScriptedRecordsProvider(list: $listed, record: ['title' => 'An']);
+		$reader    = $this->reader(provider: $withdrawn);
+		$this->assertSame($listed, $reader->entries(app: 'decidiq', list: 'members'));
+		$withdrawn->declares = false;
+		$this->assertNull($reader->record(app: 'decidiq', list: 'members', id: 'm1'), 'a list no longer declared fetches no record, even while its entries are cached');
+
+		$this->assertNull($this->reader(provider: new class {
+		})->entries(app: 'decidiq', list: 'members'), 'a provider without an audience declares nothing');
+	}//end testAProviderMethodThatFailsOrAnswersOddlyGivesNothing()
+}

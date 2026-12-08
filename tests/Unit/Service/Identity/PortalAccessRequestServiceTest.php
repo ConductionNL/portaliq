@@ -197,4 +197,63 @@ class PortalAccessRequestServiceTest extends TestCase {
 
 	}//end testEveryStateWriteCarriesItsRank()
 
+	/**
+	 * Empty identifiers read nothing and write nothing.
+	 *
+	 * @return void
+	 */
+	public function testEmptyIdentifiersAnswerNothing(): void {
+		$service = $this->service();
+		$request = $service->request(subjectRef: 'bookkeeper-1', organisation: 'gemeente-x', onBehalfOf: '1', reason: 'omdat');
+
+		$this->assertSame([], $service->forOwner(organisation: ''));
+		$this->assertSame([], $service->madeBy(subjectRef: ''));
+		$this->assertFalse($service->decide(id: '', organisation: 'gemeente-x', granted: true, decidedBy: 'clerk-anna'));
+		$this->assertFalse($service->decide(id: $request['uuid'], organisation: 'gemeente-x', granted: true, decidedBy: ''));
+		$this->assertSame(PortalAccessRequestService::OUTCOME_NOT_FOUND, $service->grant(id: $request['uuid'], organisation: 'gemeente-x', decidedBy: ''));
+		$this->assertSame(PortalAccessRequestService::OUTCOME_NOT_FOUND, $service->grant(id: '', organisation: 'gemeente-x', decidedBy: 'clerk-anna'));
+		$this->assertSame(PortalAccessRequestService::OUTCOME_NOT_FOUND, $service->refuse(id: $request['uuid'], organisation: 'gemeente-x', reason: '  ', decidedBy: 'clerk-anna'));
+		$this->assertSame(PortalAccessRequestService::OUTCOME_NOT_FOUND, $service->refuse(id: 'missing', organisation: 'gemeente-x', reason: 'nee', decidedBy: 'clerk-anna'));
+		$this->assertSame('pending', $this->storedRows('portalAccessRequest')[0]['state']);
+		$this->assertSame([], $this->storedRows('portalMandate'));
+
+	}//end testEmptyIdentifiersAnswerNothing()
+
+	/**
+	 * REQ-IAR-003: when the request can no longer be marked granted, the
+	 * mandate just written is revoked; a refusal that cannot be written is not found.
+	 *
+	 * @return void
+	 */
+	public function testAGrantThatCannotBeRecordedRevokesTheMandate(): void {
+		$writer = $this->fakeWriter();
+		$failing = $this->getMockBuilder(\OCA\Portaliq\Service\PortalObjectWriter::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['createObject', 'updateObject'])
+			->getMock();
+		$failing->method('createObject')->willReturnCallback(
+			fn (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, array $data): ?array => $writer->createObject($register, $schema, $scopeField, $subjectRef, $organisation, $data)
+		);
+		$failing->method('updateObject')->willReturnCallback(
+			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, string $id, array $data) use ($writer): ?array {
+				if ($schema === 'portalAccessRequest') {
+					return null;
+				}
+
+				return $writer->updateObject($register, $schema, $scopeField, $subjectRef, $organisation, $id, $data);
+			}
+		);
+		$service = new PortalAccessRequestService($this->fakeReader(), $failing);
+		$request = $service->request(subjectRef: 'bookkeeper-1', organisation: 'gemeente-x', onBehalfOf: '87654321', reason: 'Ik doe de boekhouding');
+
+		$this->assertSame(PortalAccessRequestService::OUTCOME_NOT_FOUND, $service->grant(id: $request['uuid'], organisation: 'gemeente-x', decidedBy: 'clerk-anna'));
+		$mandates = $this->storedRows('portalMandate');
+		$this->assertCount(1, $mandates);
+		$this->assertSame('revoked', $mandates[0]['status']);
+		$this->assertSame('pending', $this->storedRows('portalAccessRequest')[0]['state']);
+
+		$this->assertSame(PortalAccessRequestService::OUTCOME_NOT_FOUND, $service->refuse(id: $request['uuid'], organisation: 'gemeente-x', reason: 'Nee', decidedBy: 'clerk-anna'));
+
+	}//end testAGrantThatCannotBeRecordedRevokesTheMandate()
+
 }//end class
