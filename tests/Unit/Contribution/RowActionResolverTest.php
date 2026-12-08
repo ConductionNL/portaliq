@@ -165,6 +165,42 @@ class RowActionResolverTest extends TestCase {
 	}//end testRowWhenMatchesOnlyTheListedValues()
 
 	/**
+	 * A malformed `rowWhen` matches no row at all: fail closed.
+	 *
+	 * @return void
+	 */
+	public function testAMalformedRowWhenMatchesNoRow(): void {
+		$resolver = new RowActionResolver();
+
+		foreach ([
+			'not-a-condition',
+			['field' => 'state'],
+			['field' => 'state', 'in' => []],
+			['field' => 'state', 'in' => ['a' => 'issued']],
+			['field' => 'state', 'in' => [['issued']]],
+			['field' => '../state', 'in' => ['issued']],
+		] as $rowWhen) {
+			$this->assertFalse($resolver->rowMatches(action: $this->pay(['rowWhen' => $rowWhen]), row: ['state' => 'issued']), (string)json_encode($rowWhen));
+		}
+	}//end testAMalformedRowWhenMatchesNoRow()
+
+	/**
+	 * An action without a usable id is never a row action.
+	 *
+	 * @return void
+	 */
+	public function testAnActionWithoutAnIdIsNoRowAction(): void {
+		$close = $this->close();
+		unset($close['id']);
+		$out = (new RowActionResolver())->resolve(
+			collections: [['id' => 'c', 'rowActions' => ['', 'close']]],
+			actions: [$close, array_merge($this->close(), ['id' => '']), array_merge($this->close(), ['id' => 7])]
+		);
+
+		$this->assertArrayNotHasKey('rowActions', $out[0]);
+	}//end testAnActionWithoutAnIdIsNoRowAction()
+
+	/**
 	 * `noticeField` survives only as a field name, through the full
 	 * normaliser pipeline.
 	 *
