@@ -234,6 +234,40 @@ class PortalTaskGatewayTest extends TestCase {
 	}//end testACompletionAttachesReadableFilesAndSkipsUnreadableOnes()
 
 	/**
+	 * An upload that reports itself readable but will not open is skipped,
+	 * not sent half-made.
+	 */
+	public function testAReadableUploadThatWillNotOpenIsSkipped(): void {
+		stream_wrapper_register('ptgnoopen', UnopenableUploadStream::class);
+		set_error_handler(static fn (int $errno, string $errstr): bool => str_contains($errstr, 'ptgnoopen://'), E_WARNING);
+
+		$captured = [];
+		$client   = $this->createMock(IClient::class);
+		$client->method('post')->willReturnCallback(
+			function (string $url, array $options) use (&$captured) {
+				$captured = $options;
+
+				return $this->response(status: 200, body: '{"uuid": "t-1"}');
+			}
+		);
+
+		try {
+			$this->assertTrue(is_readable('ptgnoopen://upload'), 'the wrapper must pass the readability check');
+			$answer = $this->gateway(client: $client)->completeTask(
+				subject: self::SUBJECT,
+				uuid: 't-1',
+				files: [['name' => 'locked.pdf', 'type' => 'application/pdf', 'tmp_name' => 'ptgnoopen://upload', 'size' => 1]]
+			);
+		} finally {
+			restore_error_handler();
+			stream_wrapper_unregister('ptgnoopen');
+		}
+
+		$this->assertSame(200, $answer['status']);
+		$this->assertSame([], array_values(array_filter($captured['multipart'], static fn (array $part): bool => $part['name'] === 'files[]')));
+	}//end testAReadableUploadThatWillNotOpenIsSkipped()
+
+	/**
 	 * A non-JSON (or empty) seam body degrades to an empty array while the
 	 * status is still relayed — the proxy never chokes on a broken body.
 	 */
@@ -511,4 +545,34 @@ class PortalTaskGatewayTest extends TestCase {
 
 		return $response;
 	}//end response()
+}//end class
+
+/**
+ * A stream that says it is a readable file and then refuses to open.
+ */
+final class UnopenableUploadStream {
+	/**
+	 * The stream context PHP sets.
+	 *
+	 * @var resource|null
+	 */
+	public $context;
+
+	/**
+	 * Refuse to open.
+	 *
+	 * @return bool
+	 */
+	public function stream_open(string $path, string $mode, int $options, ?string &$openedPath): bool {
+		return false;
+	}//end stream_open()
+
+	/**
+	 * A readable regular file.
+	 *
+	 * @return array<string, int>
+	 */
+	public function url_stat(string $path, int $flags): array {
+		return ['mode' => 0100444, 'size' => 1];
+	}//end url_stat()
 }//end class
