@@ -442,4 +442,18 @@ class TrafficConfigResolverTest extends TestCase {
 		$this->assertSame(['hero'], array_column($config['experiments'], 'id'));
 		$this->assertSame('/b', $config['experiments'][0]['variants'][1]['pageRoute']);
 	}//end testExperimentsResolveToUsableDefinitions()
+
+	/**
+	 * The server token hash is read only from a traffic object holding a
+	 * sha256 hex string.
+	 *
+	 * @return void
+	 */
+	public function testTheServerTokenHashNeedsATrafficObject(): void {
+		$hash = hash('sha256', 'token');
+
+		$this->assertSame('', $this->resolver->serverTokenHash(portal: ['traffic' => 'not an object']));
+		$this->assertSame('', $this->resolver->serverTokenHash(portal: ['traffic' => ['serverToken' => 'plain']]));
+		$this->assertSame($hash, $this->resolver->serverTokenHash(portal: ['traffic' => ['serverToken' => $hash]]));
+	}//end testTheServerTokenHashNeedsATrafficObject()
 }//end class

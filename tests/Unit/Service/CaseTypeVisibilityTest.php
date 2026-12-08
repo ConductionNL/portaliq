@@ -178,4 +178,22 @@ class CaseTypeVisibilityTest extends TestCase {
 			$this->assertSame($calls, $log);
 		}
 	}//end testEveryServingPortalIsAsRecorded()
+
+	/**
+	 * An unknown slug hides nothing, an empty type field falls back to the
+	 * default, a non-scalar type is no type and an empty hidden list hides
+	 * no row.
+	 *
+	 * @return void
+	 */
+	public function testEdgesOfTheHiddenListAndTheTypeField(): void {
+		$portals = $this->createMock(PortalResolver::class);
+		$portals->method('allPublishedPortals')->willReturn(['not-a-portal', self::HIDING]);
+		$visibility = new CaseTypeVisibility($portals);
+
+		$this->assertSame([], $visibility->hiddenInPortal(slug: 'unknown'));
+		$this->assertSame('handhaving', $visibility->caseTypeOf(row: ['caseType' => 'handhaving'], collection: ['caseTypeField' => '']));
+		$this->assertSame('', $visibility->caseTypeOf(row: ['caseType' => new \stdClass()], collection: []));
+		$this->assertFalse($visibility->rowIsHidden(row: ['caseType' => 'handhaving'], collection: [], hidden: []));
+	}//end testEdgesOfTheHiddenListAndTheTypeField()
 }//end class

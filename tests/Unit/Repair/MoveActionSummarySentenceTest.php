@@ -284,4 +284,15 @@ class MoveActionSummarySentenceTest extends TestCase {
 
 		return (new Validator())->validate(json_decode((string)json_encode($record), false), $schema)->isValid();
 	}//end fitsSchema()
+
+	/**
+	 * The step names what it does.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesWhatItDoes(): void {
+		$step = new MoveActionSummarySentence($this->createMock(ContainerInterface::class), $this->createMock(PortalRegisterContext::class), $this->createMock(LoggerInterface::class));
+
+		$this->assertSame('Move the answer sentence of stored portal actions to answerSummary', $step->getName());
+	}//end testTheStepNamesWhatItDoes()
 }//end class
