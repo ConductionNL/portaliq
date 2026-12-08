@@ -1562,6 +1562,78 @@
                 }
             }
         },
+        "/cms/preview": {
+            "get": {
+                "operationId": "cms-preview-preview",
+                "summary": "A Mijn page as an offered preview account sees it",
+                "description": "A Mijn page as one of the accounts /cms/preview-accounts offers sees it: the page, its published grid arranged for that account and the rows of the page's collections. Read only (no action, no read mark) and recorded in the audit trail as preview. Needs a page editor (403 otherwise); an account the portal does not offer answers 404 like an unknown one.",
+                "tags": [
+                    "cms-preview"
+                ],
+                "parameters": [
+                    {
+                        "name": "account",
+                        "in": "query",
+                        "required": true,
+                        "description": "The offered account's id, from /cms/preview-accounts.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "app",
+                        "in": "query",
+                        "required": true,
+                        "description": "The contributing app.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": true,
+                        "description": "The contribution page's id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "portal",
+                        "in": "query",
+                        "required": false,
+                        "description": "Explicit portal slug, for a consumer not using the host.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
         "/content/accessibility": {
             "get": {
                 "operationId": "content-accessibility-statement",
