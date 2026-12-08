@@ -258,24 +258,28 @@ function code(path) {
 		.replace(/^\s*\/\/.*$/gm, '')
 }
 
-test('the editor mounts the shared picker and its drop outline; no host mounts one', () => {
+test('the editor mounts the shared page editor, which brings the picker and its drop outline; no host mounts one', () => {
 	const editor = code('src/editor/PageGridEditor.vue')
 
-	// One picker for every page builder (pages-on-shared-widget-gallery D4).
-	// It collapses to a tray while a card is dragged, so nothing of it covers
-	// the canvas (REQ-SNW-004), and the outline takes the drop.
+	// One picker for every page builder (pages-on-shared-widget-gallery D4),
+	// now inside the kit's page editor (page-grid-on-the-shared-page-editor
+	// REQ-PIE-013): it collapses to a tray while a card is dragged, so nothing
+	// of it covers the canvas (REQ-SNW-004), and the kit's outline takes the drop.
 	const panes = editor.indexOf('page-grid-editor__panes')
-	const picker = editor.indexOf('<CnWidgetPicker')
-	const outline = editor.indexOf('<CnWidgetDropOutline')
-	assert.ok(panes > -1 && picker > panes && outline > picker, 'the picker and the outline are in the editor')
+	const kit = editor.indexOf('<CnPageEditor')
+	assert.ok(panes > -1 && kit > panes, 'the kit editor is in the editor')
 	assert.match(editor, /:catalogue="pickerCards"/)
 	assert.match(editor, /:kinds="pickerKinds"/)
-	assert.match(editor, /:placements="state\.widgets"/)
+	assert.match(editor, /:sections="pickerSections"/)
+	assert.match(editor, /:includeRegistry="false"/)
+	assert.match(editor, /:hostAdds="true"/)
 	assert.match(editor, /@add="onPickerAdd"/)
-	assert.match(editor, /@dragStart="onPickerDragStart"/)
-	assert.match(editor, /@drop="onOutlineDrop"/)
-	assert.match(editor, /@cancel="onOutlineCancel"/)
+	// The kit owns the picker, the outline and the grid now.
+	assert.doesNotMatch(editor, /<CnWidgetPicker|<CnWidgetDropOutline|<CnDashboardGrid/)
 	assert.doesNotMatch(editor, /WidgetPalettePanel|paletteDrag|PALETTE_DRAG_TYPE/)
+	// The host's button and the kit's picker stay one state.
+	assert.match(editor, /instance\.\$watch\('pickerOpen'/)
+	assert.match(editor, /kit\.openPicker\(\)/)
 
 	// NO HOST MOUNTS IT: a host only says whether it is open, and its button
 	// says it opens a dialog.
@@ -306,10 +310,8 @@ test('a placed card goes to the picker\'s spot, the page making the room it asks
 	assert.match(place, /else if \(spot\.makeRoom\)[\s\S]*?pushedBy\(spot, this\.state\.widgets\)/)
 	// A Mijn block card places its block's widget with its reference (mijn-pages-on-grid REQ-MPG-006).
 	assert.match(place, /this\.editor\.addWidgetAt\(card\.widgetKey \|\| card\.type, \{ gridX: spot\.x, gridY: spot\.y \}, moves, card\.props \|\| null\)\s*this\.configureNewWidget\(\)/)
-	// A drop places the dragged card and brings the picker back.
-	assert.match(editor, /onOutlineDrop\(spot\) \{[\s\S]*?this\.place\(card, spot\)[\s\S]*?this\.\$refs\.picker\?\.endDrag\?\.\(\)/)
-	// An empty page is measured on the canvas, so a first widget drops too.
-	assert.match(editor, /return this\.\$refs\.grid\?\.\$el \|\| this\.\$refs\.canvas \|\| null/)
+	// A drop on the kit's outline arrives as the same add (hostAdds).
+	assert.match(editor, /onPickerAdd\(\{ card, spot \}\) \{\s*this\.place\(card, spot\)/)
 })
 
 test('an empty canvas is big enough to drop on', () => {

@@ -155,6 +155,34 @@ function withPlacement(widgets, placed) {
 }
 
 /**
+ * Add a copy of a placement the page editor wrote (its Duplicate), with its
+ * own geometry and props and a fresh id (page-grid-on-the-shared-page-editor
+ * D1). The copy's id in the editor is not kept: the page names its widgets.
+ *
+ * @param {Array<object>} widgets The placements.
+ * @param {{widgetKey: string, gridX: number, gridY: number, gridWidth: number, gridHeight: number, props: object}} entry The written widget, in the stored shape.
+ * @return {{id: string, widgets: Array<object>}} The new id and placements.
+ * @spec openspec/changes/page-grid-on-the-shared-page-editor/specs/portal-page-designer/spec.md#requirement-the-layout-canvas-must-be-the-shared-page-editor-req-pie-013
+ */
+export function addCopiedWidget(widgets, entry) {
+	const width = Math.min(Math.max(Number(entry?.gridWidth) || 6, 1), GRID_COLUMNS)
+	const result = withPlacement(widgets, {
+		key: entry.widgetKey,
+		geometry: {
+			gridX: Math.min(Math.max(Math.round(Number(entry?.gridX) || 0), 0), GRID_COLUMNS - width),
+			gridY: Math.max(Math.round(Number(entry?.gridY) || 0), 0),
+			gridWidth: width,
+			gridHeight: Math.max(Number(entry?.gridHeight) || 4, 1),
+		},
+		props: entry?.props && typeof entry.props === 'object' ? entry.props : null,
+	})
+	if (typeof entry?.slot === 'string' && entry.slot !== '') {
+		result.widgets[result.widgets.length - 1].slot = entry.slot
+	}
+	return result
+}
+
+/**
  * Move placements to new rows, which is how the page makes room for a widget
  * placed on taken cells or at the top (nextcloud-vue `pushedBy` and
  * `shiftedDownBy` compute the moves; pages-on-shared-widget-gallery

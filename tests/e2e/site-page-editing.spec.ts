@@ -26,6 +26,7 @@ import { request } from '@playwright/test'
 import { mkdirSync, readFileSync, writeFileSync } from 'fs'
 import * as path from 'path'
 import { resolveBaseURL } from './base-url.ts'
+import { configureWidget } from './kit-page-editor.ts'
 
 const BASE = resolveBaseURL()
 const SITE = `${BASE}/index.php/apps/portaliq/site`
@@ -137,8 +138,8 @@ async function publishedWidgets(
 /**
  * Open the shared widget picker from the host's add button.
  *
- * The host passes its own test id to `CnWidgetPicker`, and the dialog carries
- * it, so the picker is found the same way in the designer and on the portal.
+ * The kit's page editor mounts `CnWidgetPicker` (`cn-widget-picker`) in the
+ * designer and on the portal alike, so the picker is found the same way in both.
  *
  * @param page the page
  * @param button the test id of the host's add button
@@ -146,7 +147,7 @@ async function publishedWidgets(
  */
 async function openPicker(page: Page, button: string): Promise<Locator> {
 	await page.getByTestId(button).click()
-	const picker = page.getByTestId('designer-widget-picker')
+	const picker = page.getByTestId('cn-widget-picker')
 	await expect(picker.locator('.cn-widget-picker__card').first()).toBeVisible()
 	return picker
 }
@@ -654,7 +655,7 @@ test.describe('portal page editing in place', () => {
 		await expect(picker).toHaveCount(0)
 
 		// CONFIGURED THROUGH THE DIALOG: Configure on the placed paragraph.
-		await page.getByTestId('designer-configure-nlParagraph-1').click()
+		await configureWidget(page, 'nlParagraph-1')
 		const dialog = page.getByTestId('designer-configure-dialog')
 		await expect(dialog).toBeVisible()
 		await dialog.getByTestId('field-list-form-text').fill('Tekst uit de kiezer')
