@@ -12,7 +12,9 @@
 //   node --test tests/journey-payment-step.spec.mjs
 
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { PORTAL_PAYMENT_PROVIDERS as BOOT_PROVIDERS } from '../src/site/journey/paymentProviders.js'
 import {
 	askPaymentStep,
 	paymentOutcomeOf,
@@ -182,6 +184,19 @@ test('the view says what is owed, and only a blocked fee offers to check again',
 
 test('the portal renders the steps of the providers it proxies', () => {
 	assert.deepEqual([...PORTAL_PAYMENT_PROVIDERS], ['shillinq'])
+})
+
+test('the boot-time registration reads the providers without the step code', () => {
+	// registerPaymentSteps.js runs in the visitor's entry; importing the list
+	// from paymentStep.js pulled the step, the row-action forward and the
+	// portal API client into every first visit (site-content S18).
+	assert.equal(BOOT_PROVIDERS, PORTAL_PAYMENT_PROVIDERS)
+	const register = readFileSync(
+		new URL('../src/site/journey/registerPaymentSteps.js', import.meta.url),
+		'utf8',
+	)
+	assert.doesNotMatch(register, /from '\.\/paymentStep\.js'/)
+	assert.match(register, /from '\.\/paymentProviders\.js'/)
 })
 
 test('the component emits the outcome of a good answer and nothing on a refusal', async () => {
