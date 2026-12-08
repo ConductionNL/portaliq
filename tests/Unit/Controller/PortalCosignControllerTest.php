@@ -206,4 +206,20 @@ class PortalCosignControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $confirm->getStatus());
 		$this->assertSame([Http::STATUS_FORBIDDEN, ['error' => 'same_subject']], [$own->getStatus(), $own->getData()]);
 	}//end testOnTheCaseTheSameChecksAndReasonsHold()
+
+
+	/**
+	 * A named portal is the one resolved.
+	 */
+	public function testANamedPortalIsResolved(): void {
+		$request = $this->createMock(IRequest::class);
+		$portals = $this->createMock(PortalResolverInterface::class);
+		$portals->expects($this->once())->method('resolve')->with($request, 'venray')->willReturn(null);
+		$session = $this->createMock(PortalSessionServiceInterface::class);
+		$controller = new PortalCosignController(request: $request, portals: $portals, session: $session, flow: $this->flow);
+
+		$response = $controller->open(code: '7RQ-K2M', portal: 'venray', case: 'case-1', kind: 'cosign');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+	}//end testANamedPortalIsResolved()
 }//end class
