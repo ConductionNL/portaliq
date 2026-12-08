@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service\Cms;
 
+use OCA\Portaliq\Service\Cms\GridBlockReference;
 use OCA\Portaliq\Service\Cms\PortalPageGrids;
 use OCA\Portaliq\Service\CmsRows;
 use OCA\Portaliq\Service\PortalRegisterContext;
@@ -35,6 +36,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(PortalPageGrids::class)]
+#[CoversClass(GridBlockReference::class)]
 class PortalPageGridsTest extends TestCase {
 
 	/**
