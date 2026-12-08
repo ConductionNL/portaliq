@@ -200,6 +200,19 @@ class PortalJourneyRunControllerTest extends TestCase {
 	}//end testAnAnswerRunsAsTheBearersSubject()
 
 	/**
+	 * A step or answers that are not of their shape are sent on as empty.
+	 *
+	 * @return void
+	 */
+	public function testMalformedStepAndAnswersAreSentAsEmpty(): void {
+		$params = ['step' => ['form'], 'answers' => 'name=An'];
+		$this->controller(subject: ['subjectRef' => 'bsn:1'], params: $params)->answer(journeyId: 'j-1');
+
+		self::assertSame('', $this->runs->answers[0]['step']);
+		self::assertSame([], $this->runs->answers[0]['answers']);
+	}//end testMalformedStepAndAnswersAreSentAsEmpty()
+
+	/**
 	 * A save is the subject's draft: no resume token is minted or answered.
 	 *
 	 * @return void

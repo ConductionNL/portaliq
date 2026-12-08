@@ -349,6 +349,21 @@ class ContentControllerTest extends TestCase {
 
 
 	/**
+	 * An image field that is not text is sent as no image.
+	 *
+	 * @return void
+	 */
+	public function testSiteSendsANonTextImageAsNone(): void {
+		$this->resolver->method('resolve')->willReturn([...$this->portal(), 'logo' => ['media:logo'], 'heroImage' => 7]);
+
+		$data = $this->controller()->site()->getData();
+
+		$this->assertSame('', $data['logo']);
+		$this->assertSame('', $data['heroImage']);
+	}//end testSiteSendsANonTextImageAsNone()
+
+
+	/**
 	 * The site names the organisation's kind from the label stored with the
 	 * portal's TOOI organisation type, and gets '' without one.
 	 *
@@ -693,6 +708,27 @@ class ContentControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 		$this->assertSame(['error' => 'not_found'], $response->getData());
 	}//end testAMissingPageIsTheSameNotFound()
+
+
+	/**
+	 * A product finder the portal does not hold is the same not-found, and
+	 * one it holds is answered with the trimmed id asked.
+	 *
+	 * @return void
+	 */
+	public function testAFinderIsReadOrTheSameNotFound(): void {
+		$this->resolver->method('resolve')->willReturn($this->portal());
+		$this->reader->method('finder')->willReturnCallback(
+			static fn (string $portal, string $id, string $locale, string $audience): ?array => ($id === 'f-1' ? ['id' => 'f-1', 'title' => 'Wat past bij u?'] : null)
+		);
+
+		$missing = $this->controller()->finder(finder: 'nope');
+		$found   = $this->controller()->finder(finder: ' f-1 ');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $missing->getStatus());
+		$this->assertSame(['error' => 'not_found'], $missing->getData());
+		$this->assertSame(['finder' => ['id' => 'f-1', 'title' => 'Wat past bij u?']], $found->getData());
+	}//end testAFinderIsReadOrTheSameNotFound()
 
 
 	/**
