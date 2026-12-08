@@ -195,4 +195,51 @@ class PortalPlansControllerTest extends TestCase {
 		$this->assertInstanceOf(StreamResponse::class, $controller->file('p1', 'f1'));
 		$this->assertSame(500, $this->controller(subject: ['subjectRef' => 'mark'], plans: $plans)->addFile('p1')->getStatus(), 'no file service');
 	}//end testPlanFiles()
+	/**
+	 * With a session the overview, a found plan and the participant and
+	 * action routes reach the service with the subject and the plan, and
+	 * their outcomes become statuses.
+	 *
+	 * @return void
+	 */
+	public function testTheSignedInRoutesAskTheService(): void {
+		$subject = ['subjectRef' => 'sanne', 'organisation' => 'o'];
+		$plans   = $this->createMock(PortalPlanService::class);
+		$plans->expects($this->once())->method('overview')->with($subject, $this->matchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/'))->willReturn(['plans' => ['p1']]);
+		$plans->method('detail')->willReturn(['id' => 'p1', 'goal' => 'Werk']);
+		$plans->expects($this->once())->method('addParticipants')->with($subject, 'p1', ['c1', 'c2'])->willReturn('ok');
+		$plans->expects($this->once())->method('removeParticipant')->with($subject, 'p1', 'mark')->willReturn('forbidden');
+		$plans->expects($this->once())->method('addAction')->with($subject, 'p1', ['title' => 'Bellen'])->willReturn('invalid');
+		$controller = $this->controller(subject: $subject, plans: $plans, params: ['title' => 'Bellen', 'owner' => 'mark']);
+
+		$index = $controller->index();
+		$this->assertSame(200, $index->getStatus());
+		$this->assertSame(['plans' => ['p1']], $index->getData());
+		$shown = $controller->show('p1');
+		$this->assertSame(200, $shown->getStatus());
+		$this->assertSame(['id' => 'p1', 'goal' => 'Werk'], $shown->getData());
+		$this->assertSame(200, $controller->addParticipants('p1', ['x' => 'c1', 'y' => 'c2'])->getStatus());
+		$this->assertSame(403, $controller->removeParticipant('p1', 'mark')->getStatus());
+		$this->assertSame(400, $controller->addAction('p1')->getStatus());
+	}//end testTheSignedInRoutesAskTheService()
+
+	/**
+	 * A render that fails, or that is too large, answers 502.
+	 *
+	 * @return void
+	 */
+	public function testAFailedPdfRenderAnswersBadGateway(): void {
+		$plans = $this->createMock(PortalPlanService::class);
+		$plans->method('pdfRows')->willReturn(['title' => 'Plan', 'columns' => [], 'rows' => []]);
+		$pdf = $this->createMock(PortalPdfExport::class);
+		$pdf->method('available')->willReturn(true);
+		$pdf->method('render')->willReturnOnConsecutiveCalls(null, PortalPdfExport::TOO_LARGE);
+		$controller = $this->controller(subject: ['subjectRef' => 'sanne', 'organisation' => 'o'], plans: $plans, pdf: $pdf);
+
+		foreach ([1, 2] as $attempt) {
+			$response = $controller->pdf('p1');
+			$this->assertSame(502, $response->getStatus());
+			$this->assertSame(['error' => 'pdf_failed'], $response->getData());
+		}
+	}//end testAFailedPdfRenderAnswersBadGateway()
 }//end class
