@@ -10,6 +10,8 @@
  * Each function takes the arguments of its namesake and answers a promise of
  * what that returns; the action handlers that receive them ignore a toast's
  * return value and await the confirmation.
+ *
+ * @spec openspec/specs/build-guards/spec.md#requirement-the-admin-entry-loads-what-one-page-draws-when-that-page-draws-it
  */
 
 /** @type {Promise<object>|null} */
@@ -20,6 +22,7 @@ let loading = null
  *
  * @param {() => Promise<object>} [importer] Imports the module; a test passes its own.
  * @return {Promise<object>} The module namespace.
+ * @spec openspec/specs/build-guards/spec.md#requirement-the-admin-entry-loads-what-one-page-draws-when-that-page-draws-it
  */
 export function loadDialogs(importer = () => import(/* webpackChunkName: "nextcloud-dialogs" */ './nextcloudDialogs.js')) {
 	if (!loading) {
@@ -36,6 +39,7 @@ export function loadDialogs(importer = () => import(/* webpackChunkName: "nextcl
  *
  * @param {string} name The export to call.
  * @return {(...args: Array<unknown>) => Promise<unknown>} The deferred call.
+ * @spec openspec/specs/build-guards/spec.md#requirement-the-admin-entry-loads-what-one-page-draws-when-that-page-draws-it
  */
 function deferred(name) {
 	return (...args) => loadDialogs().then((dialogs) => dialogs[name](...args))
