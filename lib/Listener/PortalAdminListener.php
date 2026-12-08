@@ -54,7 +54,7 @@ use Throwable;
 class PortalAdminListener implements IEventListener {
 
 	/**
-	 * Schema id to slug for the schemas PortalAdminGrants knows, once per request.
+	 * Schema id to slug for the schemas the write gate checks, once per request.
 	 *
 	 * @var array<string, string>|null
 	 */
@@ -163,7 +163,7 @@ class PortalAdminListener implements IEventListener {
 	}//end grant()
 
 	/**
-	 * The slug of the row's schema when PortalAdminGrants knows it, else null.
+	 * The slug of the row's schema when the write gate checks it, else null.
 	 *
 	 * @param object $entity The row.
 	 *
@@ -174,7 +174,7 @@ class PortalAdminListener implements IEventListener {
 			try {
 				$mapper = $this->container->get('OCA\\OpenRegister\\Db\\SchemaMapper');
 				$slugs  = [];
-				foreach (array_keys(PortalAdminGrantsInterface::SCHEMAS) as $slug) {
+				foreach (array_keys(PortalAdminGrantsInterface::GATED) as $slug) {
 					$schema = $mapper->findByApplicationAndSlug(slug: $slug, application: AppIdentity::APP_ID);
 					if ($schema !== null) {
 						$slugs[(string)$schema->getId()] = $slug;
