@@ -2,8 +2,8 @@
 
 ## 1. Fold service
 
-- [ ] 1.1 `src/editor/editCanvas.js`: `toEditPage(widgets)` (manifest-v2 widgets to `cnPage` v1 via the kit's `toCnPage`) and `foldEditPage(editor, before, after)` (move/resize = geometry only, remove, duplicate; other keys untouched).
-- [ ] 1.2 Unit tests: every page under `lib/Settings` folds back unchanged; a move changes only `gridX/gridY/gridWidth/gridHeight`.
+- [x] 1.1 `src/editor/editCanvas.js`: `toEditPage(widgets)` (manifest-v2 widgets to `cnPage` v1 via the kit's `toCnPage`) and `foldEditPage(editor, before, after)` (move/resize = geometry only, remove, duplicate; other keys untouched).
+- [x] 1.2 Unit tests: every page under `lib/Settings` folds back unchanged; a move changes only `gridX/gridY/gridWidth/gridHeight`.
 
 ## 2. Canvas
 
