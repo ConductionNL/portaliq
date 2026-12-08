@@ -74,6 +74,8 @@ final class SchemaTenancy implements SchemaTenancyInterface {
 		'portalPlanTemplate'      => ['scope' => self::PORTAL],
 		'menu'                    => ['scope' => self::PORTAL],
 		'page'                    => ['scope' => self::PORTAL],
+		// A Mijn page's grid belongs to one portal (mijn-pages-on-grid REQ-MPG-002, REQ-MPG-007).
+		'portalPageGrid'          => ['scope' => self::PORTAL],
 		'glossaryTerm'            => ['scope' => self::PORTAL],
 		'media'                   => ['scope' => self::PORTAL],
 		'portalTrafficEvent'      => ['scope' => self::PORTAL],
