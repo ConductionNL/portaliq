@@ -156,3 +156,14 @@ cacheable response, and SHALL keep answering an anonymous visitor with one.
 - **WHEN** a visitor reads a page from `/api/content/page`
 - **THEN** the answer is `Cache-Control: public, max-age=300, must-revalidate`
 - test: PHPUnit `tests/Unit/Controller/ContentControllerTest.php` ("testAPageReadByAnonymousVisitorStaysCacheable")
+
+### Requirement: The portal editor speaks the editor's Nextcloud language
+
+The edit mode on the portal SHALL show its own labels, and the labels of the nextcloud-vue components it uses (the widget picker, the publish and history dialogs, a widget's settings), in the signed-in editor's Nextcloud language. The page's `lang` is the language of the page's content and is only the fallback when the editor's language cannot be read.
+
+#### Scenario: A Dutch editor on a page served in English
+- **GIVEN** an editor whose Nextcloud language is Dutch
+- **AND** the portal serves the page with `lang="en"`
+- **WHEN** the editor chooses "Deze pagina bewerken"
+- **THEN** the edit bar reads "Widget toevoegen", "Ongedaan maken", "Concept opslaan" and "Publiceren"
+- **AND** the widget picker's search field reads "Widgets zoeken" and the publish dialog asks "Deze pagina publiceren?"

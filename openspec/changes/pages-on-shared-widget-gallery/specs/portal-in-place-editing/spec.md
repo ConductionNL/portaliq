@@ -58,7 +58,7 @@ In edit mode the portal SHALL show one edit bar across the top of the page (boar
 
 ### Requirement: An editor MUST be able to edit a page in place on the portal (REQ-PIE-006)
 
-On a page the editing context says the visitor may edit, the buildiq square SHALL offer "Pagina bewerken". Choosing it SHALL replace the rendered page with the editable grid in the portal's own theme, with the shared widget picker (public widgets placeable, the others greyed with "Niet op een openbare pagina"), the edit bar of REQ-PGW-006, Configure and Remove on every widget (Configure opening `CnAddWidgetModal`), save draft, publish, discard, the page history, undo and redo, and a way to leave edit mode.
+On a page the editing context says the visitor may edit, the buildiq square SHALL offer "Pagina bewerken". Choosing it SHALL replace the rendered page with the editable grid in the portal's own theme, with the shared widget picker (public widgets placeable, the others greyed with "Niet op een openbare pagina"), the edit bar of REQ-PGW-006, Configure and Remove on every widget (Configure opening `CnWidgetSettingsModal`), save draft, publish, discard, the page history, undo and redo, and a way to leave edit mode.
 
 #### Scenario: An editor edits the page they are reading
 - **GIVEN** an editor on the published page `/over-ons`

@@ -17,7 +17,7 @@
 				(REQ-SNW-003): the inspector's field list, moved into the dialog.
 			-->
 			<template v-if="isFormFieldList(field)">
-				<label :for="idOf(field)">{{ field.label }}</label>
+				<label :for="idOf(field)">{{ labelOf(field) }}</label>
 				<FormRowFieldsControl
 					:id="idOf(field)"
 					:idPrefix="idOf(field)"
@@ -35,11 +35,11 @@
 					:data-testid="`field-list-form-${field.name}`"
 					:checked="toControlValue(field, content[field.name])"
 					@change="onInput(field, $event.target.checked)" />
-				<label :for="idOf(field)">{{ field.label }}</label>
+				<label :for="idOf(field)">{{ labelOf(field) }}</label>
 			</template>
 			<template v-else>
 				<label :for="idOf(field)">
-					{{ field.label }}
+					{{ labelOf(field) }}
 					<span v-if="field.required" class="field-list-form__required">
 						{{ t('portaliq', '(required)') }}
 					</span>
@@ -217,6 +217,18 @@ export default {
 		},
 
 		/**
+		 * The field's label in the editor's language. A label a widget's
+		 * meta already wrote in Dutch has no key and comes back unchanged.
+		 *
+		 * @param {object} field The meta field.
+		 * @return {string} The label.
+		 * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-portal-editor-speaks-the-editors-nextcloud-language
+		 */
+		labelOf(field) {
+			return this.t('portaliq', String(field.label || field.name))
+		},
+
+		/**
 		 * Store a typed value, or say why it cannot be stored.
 		 *
 		 * @param {object} field The meta field.
@@ -279,7 +291,7 @@ export default {
 			for (const name of missingRequired(this.fields, this.content)) {
 				const field = this.fields.find((entry) => entry.name === name)
 				problems.push(
-					this.t('portaliq', 'Fill in {field}.', { field: field.label }),
+					this.t('portaliq', 'Fill in {field}.', { field: this.labelOf(field) }),
 				)
 			}
 
