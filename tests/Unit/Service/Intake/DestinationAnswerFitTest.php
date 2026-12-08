@@ -79,6 +79,28 @@ class DestinationAnswerFitTest extends TestCase {
 		$this->assertStringNotContainsString('base64', $fitted['answers']['description']);
 	}
 
+	public function testAnUnlabelledFileIsNamedByItsFieldAndJunkEntriesAreSkipped(): void {
+		$properties = $this->properties();
+		unset($properties['photos']);
+		$fields = array_map(
+			static function (array $field): array {
+				if ($field['name'] === 'photos') {
+					unset($field['label']);
+				}
+
+				return $field;
+			},
+			$this->fields()
+		);
+		$answers           = $this->answers();
+		$answers['photos'] = ['not-a-file', ['name' => 'display.jpg', 'data' => self::PHOTO]];
+
+		$fitted = (new DestinationAnswerFit())->fitted(binding: $this->binding(), fields: $fields, answers: $answers, properties: $properties);
+
+		$this->assertStringContainsString("photos: display.jpg", $fitted['answers']['description']);
+		$this->assertStringNotContainsString('not-a-file', $fitted['answers']['description']);
+	}
+
 	public function testWithoutSummaryAtTheAnswersStayAsTheyAre(): void {
 		$binding = $this->binding();
 		unset($binding['destination']['summaryAt']);
