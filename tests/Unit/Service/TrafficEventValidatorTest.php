@@ -662,4 +662,28 @@ class TrafficEventValidatorTest extends TestCase {
 		$this->assertSame(['keep' => 'me'], $validate(['experiment' => 'old', 'variant' => 'a']), 'stopped');
 		$this->assertSame(['keep' => 'me'], $validate(['experiment' => 'hero']), 'half a tag');
 	}//end testAnExperimentTagMustNameARunningExperiment()
+
+	/**
+	 * An event without a name or without a page location is refused, each
+	 * with its own reason.
+	 *
+	 * @return void
+	 */
+	public function testAnEventWithoutANameOrLocationIsRefused(): void {
+		$event = [
+			'name' => 'page_view',
+			'clientId' => 'c-1',
+			'sessionId' => 's-1',
+			'sequence' => 0,
+			'pageLocation' => 'https://portaal.example.nl/',
+		];
+
+		$nameless = $this->validator->validate(event: (['name' => '  '] + $event), config: $this->openConfig(), hasConsent: true, resolver: $this->resolver);
+		$this->assertFalse($nameless['ok']);
+		$this->assertSame('missing-event-name', $nameless['reason']);
+
+		$nowhere = $this->validator->validate(event: (['pageLocation' => ''] + $event), config: $this->openConfig(), hasConsent: true, resolver: $this->resolver);
+		$this->assertFalse($nowhere['ok']);
+		$this->assertSame('missing-page-location', $nowhere['reason']);
+	}//end testAnEventWithoutANameOrLocationIsRefused()
 }//end class
