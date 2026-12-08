@@ -769,4 +769,50 @@ class PortalSearchTest extends TestCase {
 		$answer = $search->search(portal: 'p', term: 'ouderavond');
 		$this->assertSame(expected: ['p1'], actual: array_column($answer['results'], 'id'));
 	}
+
+	/**
+	 * A store that answers no list is not an answer, and malformed rows,
+	 * facets and buckets are left out one by one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 */
+	public function testMalformedAnswersRowsAndFacetsAreLeftOut(): void {
+		$noList = new class {
+			public function setRegister(string $register): void {
+			}
+
+			public function setSchema(string $schema): void {
+			}
+
+			public function searchObjectsPaginated(array $query = [], bool $_rbac = true, bool $_multitenancy = true): ?array {
+				return null;
+			}
+		};
+		$this->assertNull(actual: $this->search(objectService: $noList)->search(portal: 'p', term: 't'), message: 'no list answered');
+
+		$answer = [
+			'results'   => [5, ['title' => 'Afval', 'route' => '/afval', '@self' => 'x']],
+			'total'     => 1,
+			'facets'    => [
+				'@self'  => ['schema' => ['buckets' => ['junk', ['key' => ['x'], 'results' => 1], ['key' => 12, 'results' => 1, 'label' => 'Page']]]],
+				'locale' => ['buckets' => 'x'],
+				'year'   => ['buckets' => [['key' => '2025', 'results' => 0]]],
+			],
+			'facetable' => ['object_fields' => ['locale' => [], 'year' => [], 'missing' => []]],
+		];
+		$result = $this->search(objectService: $this->objectService(answer: $answer))->search(portal: 'p', term: 't');
+
+		$this->assertSame(
+			expected: [['id' => '', 'kind' => 'page', 'title' => 'Afval', 'summary' => '', 'route' => '/afval']],
+			actual: $result['results'],
+			message: 'the scalar row is dropped; a row with a broken @self has no id from it'
+		);
+		$this->assertSame(
+			expected: [['field' => 'kind', 'title' => 'kind', 'buckets' => [['value' => 'page', 'label' => 'page', 'count' => 1]]]],
+			actual: $result['facets'],
+			message: 'only the well-formed kind bucket survives; locale, year and missing carry no rail'
+		);
+	}
 }
