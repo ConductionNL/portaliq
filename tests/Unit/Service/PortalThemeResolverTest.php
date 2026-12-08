@@ -869,4 +869,58 @@ class PortalThemeResolverTest extends TestCase {
 
 		$this->assertNull($resolver->stylesheetFor(theme: 'vng'));
 	}//end testAMissingThemeAppIsNamedAsTheCause()
+
+	/**
+	 * Without a theme app there is no catalogue and no refusal for a custom
+	 * set; a catalogue that is not a list offers nothing.
+	 *
+	 * @return void
+	 */
+	public function testNoCatalogueWithoutAThemeAppOrWithAMalformedOne(): void {
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->method('isInstalled')->willReturn(false);
+		$customSets = $this->createMock(PortalCustomThemeSets::class);
+		$customSets->method('isCustomId')->willReturn(true);
+		$customSets->expects($this->never())->method('refusal');
+		$absent = new PortalThemeResolver(appManager: $appManager, customSets: $customSets);
+
+		$this->assertSame([], $absent->catalogue());
+		$this->assertNull($absent->refusalFor(theme: 'custom-1'));
+
+		file_put_contents($this->themeRoot . '/token-sets.json', '"not a list"');
+		$this->assertSame([], $this->resolver()->catalogue());
+	}//end testNoCatalogueWithoutAThemeAppOrWithAMalformedOne()
+
+	/**
+	 * A theme that resolved has no logo when the theme app is gone by the
+	 * time its path is asked again.
+	 *
+	 * @return void
+	 */
+	public function testNoLogoWhenTheThemeAppVanishesAfterTheStylesheet(): void {
+		$counting = $this->createMock(IAppManager::class);
+		$counting->method('isInstalled')->willReturn(true);
+		$calls = 0;
+		$counting->method('getAppPath')->willReturnCallback(function () use (&$calls): string {
+			$calls++;
+			return $this->themeRoot;
+		});
+		(new PortalThemeResolver(appManager: $counting))->stylesheetFor(theme: 'vng');
+		$needed = $calls;
+
+		$vanishing = $this->createMock(IAppManager::class);
+		$vanishing->method('isInstalled')->willReturn(true);
+		$seen = 0;
+		$vanishing->method('getAppPath')->willReturnCallback(function () use (&$seen, $needed): string {
+			$seen++;
+			if ($seen > $needed) {
+				throw new \RuntimeException('gone');
+			}
+
+			return $this->themeRoot;
+		});
+
+		$this->assertNull((new PortalThemeResolver(appManager: $vanishing))->logoFileFor(theme: 'vng'));
+		$this->assertSame($needed + 1, $seen);
+	}//end testNoLogoWhenTheThemeAppVanishesAfterTheStylesheet()
 }//end class

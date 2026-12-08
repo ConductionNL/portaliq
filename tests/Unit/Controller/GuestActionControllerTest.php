@@ -76,6 +76,13 @@ class GuestActionControllerTest extends TestCase {
 	private string $portalHeader = '';
 
 	/**
+	 * Whether the receiving app's transport fails.
+	 *
+	 * @var bool
+	 */
+	private bool $transportFails = false;
+
+	/**
 	 * The slug the resolver was asked for.
 	 *
 	 * @var string|null
@@ -146,6 +153,69 @@ class GuestActionControllerTest extends TestCase {
 		$this->assertSame(200, $filled->getStatus());
 		$this->assertCount(1, $calls);
 	}//end testAnEmptyRequiredFieldIsRefusedBeforeTheForward()
+
+	/**
+	 * A preview without a token is refused before any lookup, and a preview
+	 * whose app cannot be reached relays the forwarder's failure answer
+	 * without the action declaration.
+	 *
+	 * @return void
+	 */
+	public function testAPreviewWithoutATokenOrAReachableAppAnswersTheFailure(): void {
+		$calls  = [];
+		$answer = $this->controller([], $calls)->preview('portaliq', 'withdraw');
+		$this->assertSame(400, $answer->getStatus());
+		$this->assertSame(['error' => 'token_missing'], $answer->getData());
+		$this->assertSame([], $calls);
+
+		$this->transportFails = true;
+		$failed = $this->controller(['token' => 'A'], $calls)->preview('portaliq', 'withdraw');
+		$this->assertSame(502, $failed->getStatus());
+		$this->assertArrayNotHasKey('action', (array)$failed->getData());
+		$this->assertCount(1, $calls);
+
+		$calls = [];
+		$act   = $this->controller(['token' => 'A'], $calls)->act('portaliq', 'pay');
+		$this->assertSame(502, $act->getStatus());
+	}//end testAPreviewWithoutATokenOrAReachableAppAnswersTheFailure()
+
+	/**
+	 * A declared field that is not a string is skipped, never read from the
+	 * request.
+	 *
+	 * @return void
+	 */
+	public function testANonStringFieldIsNeverForwarded(): void {
+		$actions = self::ACTIONS;
+		$actions[0]['fields'] = [7, 'reason', 'withdrawToken'];
+		$calls = [];
+
+		$answer = $this->controller(['token' => 'A', 'reason' => 'x', '7' => 'smuggled'], $calls, null, '{"ok":true}', $actions)->act('portaliq', 'withdraw');
+
+		$this->assertSame(200, $answer->getStatus());
+		$this->assertSame(['reason' => 'x', 'withdrawToken' => 'A'], json_decode($calls[0]['options']['body'], true));
+	}//end testANonStringFieldIsNeverForwarded()
+
+	/**
+	 * The preview declares the field configs of the fields it asks for
+	 * only; a config of an undeclared field or a non-array config stays out.
+	 *
+	 * @return void
+	 */
+	public function testThePreviewDeclaresOnlyTheConfigsOfItsOwnFields(): void {
+		$actions = self::ACTIONS;
+		$actions[0]['fieldConfigs'] = [
+			'reason' => ['type' => 'textarea'],
+			'iban' => ['type' => 'text'],
+			'withdrawToken' => ['type' => 'hidden'],
+		];
+		$calls = [];
+
+		$preview = $this->controller(['token' => 'A'], $calls, null, '{"ok":true}', $actions)->preview('portaliq', 'withdraw');
+
+		$this->assertSame(200, $preview->getStatus());
+		$this->assertSame(['reason'], array_keys($preview->getData()['action']['fieldConfigs']));
+	}//end testThePreviewDeclaresOnlyTheConfigsOfItsOwnFields()
 
 	public function testUnknownActionIs404AndNotForwarded(): void {
 		$calls = [];
@@ -321,6 +391,9 @@ class GuestActionControllerTest extends TestCase {
 		$client->method('post')->willReturnCallback(
 			function (string $url, array $options) use (&$calls, $response) {
 				$calls[] = ['url' => $url, 'options' => $options];
+				if ($this->transportFails === true) {
+					throw new RuntimeException('connection refused');
+				}
 				return $response;
 			}
 		);
