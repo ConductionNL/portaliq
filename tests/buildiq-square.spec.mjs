@@ -39,6 +39,13 @@ test('a route without a page offers no edit, and Pagina’s… is the app’s pa
 	assert.equal(actions.find((action) => action.key === 'pages').href, '/p')
 })
 
+test('a Mijn page offers Pagina bewerken without a page object (mijn-pages-on-grid REQ-MPG-006)', () => {
+	const actions = buildiqSquareActions({ pageId: null, pagesUrl: '/p', designerUrl: null, mijn: { app: 'dossiq', page: 'zaken' } }, false)
+	assert.deepEqual(keys(actions), ['edit', 'add', 'pages', 'menu'])
+	assert.equal(actions[0].label, 'Pagina bewerken')
+	assert.equal(actions[2].href, undefined, 'Pagina’s… opens the panel in edit mode')
+})
+
 test('in edit mode: Concept opslaan, Widget toevoegen…, Pagina’s…, Menu…, Annuleren', () => {
 	const actions = buildiqSquareActions(context, true)
 	assert.deepEqual(actions.map((action) => action.label), ['Concept opslaan', 'Widget toevoegen…', 'Pagina’s…', 'Menu…', 'Annuleren'])

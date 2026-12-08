@@ -1,0 +1,149 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: EUPL-1.2
+// Copyright (C) 2026 Conduction B.V.
+//
+// mijn-grid-saver.spec.mjs: a Mijn page's grid saved through the shared editor
+// core (mijn-pages-on-grid task 6, REQ-MPG-002, REQ-MPG-005, REQ-MPG-006).
+//
+// The saver reads the grid through the editing context (the editor groups
+// need not read portalPageGrid) and writes it through the object API with the
+// conflict check of the page saver.
+//
+// Usage:
+//   node --test tests/mijn-grid-saver.spec.mjs
+
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { createGridSaver, gridObject } from '../src/editor/gridSaver.js'
+import { createPageEditor, isConflict } from '../src/editor/index.js'
+
+const TARGET = { portal: 'kvk', app: 'dossiq', page: 'zaken', title: 'Mijn zaken' }
+const FIRST = { type: 'grid', widgets: [{ id: 'mijnCases-1', widgetKey: 'mijnCases', slot: 'body', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 4, props: { block: { app: 'dossiq', page: 'zaken', type: 'cases', collection: 'cases' } } }] }
+
+/**
+ * A saver over a fake store holding at most one grid.
+ *
+ * @param {object|null} grid The stored grid.
+ * @return {{saver: object, calls: Array<object>, store: {grid: object|null}}} The saver and what it sent.
+ */
+function fake(grid = null) {
+	const store = { grid }
+	const calls = []
+	const saver = createGridSaver({
+		readGrid: async () => (store.grid ? structuredClone(store.grid) : null),
+		firstDraft: () => structuredClone(FIRST),
+		target: TARGET,
+		url: (id) => `/objects/portaliq/portalPageGrid${id ? '/' + id : ''}`,
+		post: async (url, payload) => {
+			calls.push({ method: 'POST', url, payload })
+			store.grid = { id: 'g-1', updated: 'u-1', body: payload.body || null, draftBody: payload.draftBody || null }
+		},
+		put: async (url, payload, config) => {
+			calls.push({ method: 'PUT', url, payload, headers: config.headers })
+			store.grid = { ...store.grid, updated: 'u-2', body: payload.body || null, draftBody: payload.draftBody || null }
+		},
+		del: async (url, config) => {
+			calls.push({ method: 'DELETE', url, headers: config.headers })
+			store.grid = null
+		},
+	})
+	return { saver, calls, store }
+}
+
+test('a page without a grid opens on its first grid as a draft', async () => {
+	const { saver } = fake()
+	const loaded = await saver.load()
+	assert.equal(loaded.version, '')
+	assert.equal(saver.converting(), true)
+	assert.deepEqual(loaded.page.draftBody, FIRST)
+	assert.equal(loaded.page.body, undefined)
+	assert.equal(loaded.page.title, 'Mijn zaken')
+})
+
+test('the first draft save creates the grid with its own fields only', async () => {
+	const { saver, calls } = fake()
+	const editor = createPageEditor({ saver, pageId: 'mijn:dossiq/zaken', t: (app, text) => text })
+	await editor.load()
+	assert.equal(editor.state.widgets.length, 1)
+	await editor.saveDraft()
+	assert.equal(editor.state.error, '')
+	assert.equal(calls.length, 1)
+	assert.equal(calls[0].method, 'POST')
+	assert.deepEqual(Object.keys(calls[0].payload).sort(), ['app', 'draftBody', 'page', 'portal'])
+	assert.equal(calls[0].payload.portal, 'kvk')
+	assert.equal(saver.converting(), false)
+	assert.equal(editor.state.version, 'u-1')
+})
+
+test('publishing writes the body, clears the draft and sends If-Match', async () => {
+	const { saver, calls } = fake({ id: 'g-1', updated: 'u-1', body: null, draftBody: FIRST })
+	const editor = createPageEditor({ saver, pageId: 'mijn:dossiq/zaken', t: (app, text) => text })
+	await editor.load()
+	await editor.publish()
+	assert.equal(editor.state.error, '')
+	assert.equal(calls[0].method, 'PUT')
+	assert.equal(calls[0].url, '/objects/portaliq/portalPageGrid/g-1')
+	assert.deepEqual(calls[0].headers, { 'If-Match': 'u-1' })
+	assert.deepEqual(Object.keys(calls[0].payload).sort(), ['app', 'body', 'page', 'portal'])
+	assert.equal(calls[0].payload.status, undefined)
+})
+
+test('someone else saved first: no write is sent and the editor says so', async () => {
+	const { saver, calls, store } = fake({ id: 'g-1', updated: 'u-1', body: FIRST, draftBody: null })
+	const editor = createPageEditor({ saver, pageId: 'mijn:dossiq/zaken', t: (app, text) => text })
+	await editor.load()
+	store.grid = { ...store.grid, updated: 'u-9' }
+	await editor.saveDraft()
+	assert.equal(calls.length, 0)
+	assert.ok(editor.state.conflict)
+	assert.notEqual(editor.state.error, '')
+})
+
+test('a grid created by someone else while converting is a conflict', async () => {
+	const { saver, calls, store } = fake()
+	await saver.load()
+	store.grid = { id: 'g-7', updated: 'u-7', body: FIRST, draftBody: null }
+	await assert.rejects(saver.save('', { draftBody: FIRST }, ''), (error) => isConflict(error))
+	assert.equal(calls.length, 0)
+})
+
+test('a 409 from the object API is a conflict', async () => {
+	const saver = createGridSaver({
+		readGrid: async () => ({ id: 'g-1', updated: 'u-1', body: FIRST }),
+		firstDraft: () => FIRST,
+		target: TARGET,
+		url: (id) => id,
+		post: async () => {},
+		put: async () => {
+			throw Object.assign(new Error('conflict'), { response: { status: 409, data: { currentUpdated: 'u-3' } } })
+		},
+		del: async () => {},
+	})
+	const loaded = await saver.load()
+	await assert.rejects(saver.save('', loaded.page, loaded.version), (error) => isConflict(error) && error.changedAt === 'u-3')
+})
+
+test('restoring the standard layout deletes the grid, checked against the version', async () => {
+	const { saver, calls, store } = fake({ id: 'g-1', updated: 'u-1', body: FIRST, draftBody: null })
+	const loaded = await saver.load()
+	assert.equal(loaded.page.draftBody, undefined)
+	await saver.remove(loaded.version)
+	assert.deepEqual(calls, [{ method: 'DELETE', url: '/objects/portaliq/portalPageGrid/g-1', headers: { 'If-Match': 'u-1' } }])
+	assert.equal(store.grid, null)
+	assert.equal(saver.converting(), true)
+})
+
+test('restoring refuses when the grid changed since it was loaded', async () => {
+	const { saver, calls, store } = fake({ id: 'g-1', updated: 'u-1', body: FIRST, draftBody: null })
+	const loaded = await saver.load()
+	store.grid = { ...store.grid, updated: 'u-5' }
+	await assert.rejects(saver.remove(loaded.version), (error) => isConflict(error))
+	assert.equal(calls.length, 0)
+})
+
+test('the written object keeps the grid fields of its own page, never another', () => {
+	assert.deepEqual(
+		gridObject({ portal: 'other', app: 'x', page: 'y', title: 'T', status: 'published', body: FIRST, draftBody: null }, TARGET),
+		{ portal: 'kvk', app: 'dossiq', page: 'zaken', body: FIRST },
+	)
+})

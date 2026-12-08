@@ -31,6 +31,23 @@ class MessageThreadAccessGuardTest extends TestCase {
 		$this->assertTrue($guard->canCreateDirect(['guardian-anna-devries', 'staff-leerkracht-5a'], 'guardian-anna-devries'));
 	}//end testCanCreateDirectWhenTheOtherPartyTeachesAReachableGroup()
 
+	public function testCanCreateDirectWhenTheCreatorIsListedSecond(): void {
+		$staffReader = $this->createMock(GroupStaffFixtureReader::class);
+		$staffReader->method('groupsTaughtBy')->willReturnMap([
+			['staff-leerkracht-5a', ['groep-5a']],
+			['guardian-anna-devries', []],
+		]);
+
+		$audienceReader = $this->createMock(GuardianAudienceFixtureReader::class);
+		$audienceReader->method('guardianReachesGroup')->willReturnMap([
+			['guardian-anna-devries', 'groep-5a', true],
+		]);
+
+		$guard = new MessageThreadAccessGuard($audienceReader, $staffReader);
+
+		$this->assertTrue($guard->canCreateDirect(['staff-leerkracht-5a', 'guardian-anna-devries'], 'guardian-anna-devries'));
+	}//end testCanCreateDirectWhenTheCreatorIsListedSecond()
+
 	public function testCannotCreateDirectWithAStaffMemberOutsideTheGuardiansReach(): void {
 		$staffReader = $this->createMock(GroupStaffFixtureReader::class);
 		$staffReader->method('groupsTaughtBy')->willReturn(['groep-4c']);

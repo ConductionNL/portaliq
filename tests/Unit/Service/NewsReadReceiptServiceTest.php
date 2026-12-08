@@ -91,4 +91,43 @@ class NewsReadReceiptServiceTest extends TestCase {
 
 		$this->assertTrue($service->markRead('guardian-anna-devries', 'n1'));
 	}//end testASecondReadDoesNotDuplicateTheReceipt()
+	public function testAnEmptySubjectOrIdIsRefusedWithoutReading(): void {
+		$feedReader = $this->createMock(NewsFeedReader::class);
+		$feedReader->expects($this->never())->method('readOwnItem');
+
+		$service = new NewsReadReceiptService($this->createMock(ContainerInterface::class), $feedReader, $this->createMock(LoggerInterface::class));
+
+		$this->assertFalse($service->markRead('', 'n1'));
+		$this->assertFalse($service->markRead('guardian-anna-devries', ''));
+	}//end testAnEmptySubjectOrIdIsRefusedWithoutReading()
+
+	public function testWithoutOpenRegisterTheReceiptIsNotRecorded(): void {
+		$feedReader = $this->createMock(NewsFeedReader::class);
+		$feedReader->method('readOwnItem')->willReturn(['id' => 'n1', 'title' => 'X']);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new RuntimeException('absent'));
+
+		$service = new NewsReadReceiptService($container, $feedReader, $this->createMock(LoggerInterface::class));
+
+		$this->assertFalse($service->markRead('guardian-anna-devries', 'n1'));
+	}//end testWithoutOpenRegisterTheReceiptIsNotRecorded()
+
+	public function testAFailingSaveIsLoggedAndReportedFalse(): void {
+		$feedReader = $this->createMock(NewsFeedReader::class);
+		$feedReader->method('readOwnItem')->willReturn(['id' => 'n1', '@self' => ['id' => 'n1'], 'title' => 'X']);
+
+		$objectService = new class {
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				throw new RuntimeException('db down');
+			}//end saveObject()
+		};
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('Portaliq: news read-receipt save failed', ['reason' => 'db down']);
+
+		$service = new NewsReadReceiptService($this->container($objectService), $feedReader, $logger);
+
+		$this->assertFalse($service->markRead('guardian-anna-devries', 'n1'));
+	}//end testAFailingSaveIsLoggedAndReportedFalse()
 }//end class

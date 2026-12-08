@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.202.0"
+        "version": "0.203.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.202.0",
+                "version": "0.203.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2972,7 +2972,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.90.0",
+                "version": "0.91.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -4355,6 +4355,29 @@
                                             "intro": "Submitted on {startDate}. You will get a decision by {deadline}."
                                         }
                                     }
+                                }
+                            }
+                        }
+                    },
+                    "previewAccounts": {
+                        "title": "Preview accounts",
+                        "type": "array",
+                        "maxItems": 24,
+                        "description": "The portal accounts a page editor may preview a Mijn page as, besides the example residents of an installed example set (mijn-pages-on-grid REQ-MPG-009). `account` is the portal account's id, `role` the role the edit mode names beside the name (\"eigenaar\"). The preview reads under that account's scope, read only, and every preview is in the audit trail. Empty offers the example residents only.",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                                "account"
+                            ],
+                            "properties": {
+                                "account": {
+                                    "type": "string",
+                                    "maxLength": 64
+                                },
+                                "role": {
+                                    "type": "string",
+                                    "maxLength": 80
                                 }
                             }
                         }

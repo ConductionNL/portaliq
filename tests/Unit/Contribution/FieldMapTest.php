@@ -74,4 +74,9 @@ class FieldMapTest extends TestCase {
 		$this->assertSame(expected: $body, actual: (new FieldMap())->apply(action: ['type' => 'create'], body: $body));
 		$this->assertSame(expected: $body, actual: (new FieldMap())->reverse(action: ['type' => 'create'], data: $body));
 	}//end testWithoutAMapNothingMoves()
+
+	public function testAScalarInTheWayIsReplacedByAnObject(): void {
+		$body = (new FieldMap())->apply(action: ['fieldMap' => ['street' => 'address.street']], body: ['street' => 'Kerkstraat', 'address' => 'loose text']);
+		$this->assertSame(expected: ['address' => ['street' => 'Kerkstraat']], actual: $body);
+	}//end testAScalarInTheWayIsReplacedByAnObject()
 }//end class

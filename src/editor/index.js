@@ -82,6 +82,7 @@ export {
 } from './formRowFields.js'
 export { createPageEditor } from './pageEditor.js'
 export { createPageSaver, isConflict, PageConflictError } from './pageSaver.js'
+export { createGridSaver } from './gridSaver.js'
 export {
 	buildPageTree,
 	canDeletePage,

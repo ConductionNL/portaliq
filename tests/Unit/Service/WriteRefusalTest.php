@@ -103,4 +103,12 @@ class WriteRefusalTest extends TestCase {
 		$this->assertSame(422, $response->getStatus());
 		$this->assertSame(['error' => 'invalid', 'invalid' => ['hoursSubmitted' => 'number']], $response->getData());
 	}//end testTheResponseIsA422WithoutTheStoresText()
+
+	public function testAPathWithoutAnyFieldNamesNoWrittenField(): void {
+		$refusal = new WriteRefusal();
+		$failure = "Property '/' does not match the schema.";
+
+		$this->assertSame([], $refusal->invalidFields(failure: $failure, fields: ['naam']));
+		$this->assertSame(['' => 'invalid'], $refusal->invalidFields(failure: $failure, fields: ['']), 'the bare root path reads as the empty field');
+	}//end testAPathWithoutAnyFieldNamesNoWrittenField()
 }//end class

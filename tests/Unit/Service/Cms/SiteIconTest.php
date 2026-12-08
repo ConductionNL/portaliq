@@ -86,6 +86,17 @@ class SiteIconTest extends TestCase {
 		$this->assertSame('', $this->icon()->logoForPortal(portal: null));
 	}//end testTheHeaderLogoIsThePortalsOwnLogoOnly()
 
+	public function testTheFooterLightLogoIsThePortalsInverseLogo(): void {
+		$this->assertSame('https://zuid.nl/apps/portaliq/api/content/media/logo?portal=zuid', $this->icon()->lightLogoForPortal(portal: ['slug' => 'zuid', 'logo' => 'media:fav', 'logoInverse' => 'media:logo']));
+		$this->assertSame('', $this->icon()->lightLogoForPortal(portal: ['slug' => 'zuid', 'logo' => 'media:logo']));
+		$this->assertSame('', $this->icon()->lightLogoForPortal(portal: null));
+	}//end testTheFooterLightLogoIsThePortalsInverseLogo()
+
+	public function testNoCandidateSetGivesNothing(): void {
+		$this->assertSame('', SiteIcon::first('', '', ''));
+		$this->assertSame('', SiteIcon::first());
+	}//end testNoCandidateSetGivesNothing()
+
 	/**
 	 * A SiteIcon over portal `zuid`'s published items.
 	 *

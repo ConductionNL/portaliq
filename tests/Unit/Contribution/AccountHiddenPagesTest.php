@@ -109,4 +109,27 @@ class AccountHiddenPagesTest extends TestCase {
 
 		$this->assertSame(['uuid' => 'a-1'], $this->pages()->accountBySubjectRef(subjectRef: 'ref-1'));
 	}//end testTheAccountIsReadBySubjectRef()
+
+	public function testAPageDeclaredTwiceIsListedOnceAndHiddenPagesThatAreNoListHideNothing(): void {
+		$this->registry->method('aggregateFor')->willReturn(
+			[
+				'contributions' => [
+					[
+						'app'   => 'pipelinq',
+						'label' => 'Pipelinq',
+						'pages' => [
+							['id' => 'quotes', 'label' => 'Quotes'],
+							['id' => 'quotes', 'label' => 'Quotes again'],
+						],
+					],
+				],
+			]
+		);
+
+		$list = $this->pages()->listFor(account: ['audience' => 'client', 'hiddenPages' => 'pipelinq:quotes']);
+
+		$this->assertSame(['pipelinq:quotes'], array_column($list, 'page'));
+		$this->assertSame(['Quotes'], array_column($list, 'label'));
+		$this->assertSame([false], array_column($list, 'hidden'));
+	}//end testAPageDeclaredTwiceIsListedOnceAndHiddenPagesThatAreNoListHideNothing()
 }//end class

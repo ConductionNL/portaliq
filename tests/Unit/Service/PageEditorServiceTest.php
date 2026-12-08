@@ -98,6 +98,8 @@ class PageEditorServiceTest extends TestCase {
 		array $memberships = [],
 		?string $uid = 'editor',
 		bool $withMapper = true,
+		?object $mapper = null,
+		?LoggerInterface $logger = null,
 	): PageEditorService {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
@@ -127,7 +129,7 @@ class PageEditorServiceTest extends TestCase {
 
 		$container = $this->createMock(ContainerInterface::class);
 		if ($withMapper === true) {
-			$container->method('get')->willReturn($this->schemaMapper());
+			$container->method('get')->willReturn($mapper ?? $this->schemaMapper());
 		} else {
 			$container->method('get')->willThrowException(new \RuntimeException('no OpenRegister'));
 		}
@@ -137,7 +139,7 @@ class PageEditorServiceTest extends TestCase {
 			$groupManager,
 			$session,
 			$container,
-			$this->createMock(LoggerInterface::class)
+			$logger ?? $this->createMock(LoggerInterface::class)
 		);
 	}//end service()
 
@@ -804,4 +806,114 @@ class PageEditorServiceTest extends TestCase {
 		[$actions, $user] = $this->actions(isAdmin: true, memberships: []);
 		$this->assertTrue($actions->can(user: $user, action: 'portal.provision'));
 	}//end testAnAdministratorKeepsBothRights()
+
+
+	/**
+	 * A page schema not yet imported, or a mapper that throws, reports failure.
+	 *
+	 * @return void
+	 */
+	public function testTheSchemaWriteReportsAMissingSchemaAndAFailingMapper(): void {
+		$empty = new class {
+			public function findByApplicationAndSlug(string $slug, string $application): ?object {
+				return null;
+			}
+		};
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('Portaliq: editor groups saved but the page schema is not imported yet');
+		$this->assertFalse($this->service(mapper: $empty, logger: $logger)->applyToSchema(['redacteuren']));
+
+		$throwing = new class {
+			public function findByApplicationAndSlug(string $slug, string $application): ?object {
+				throw new \RuntimeException('mapper down');
+			}
+		};
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with('Portaliq: failed to write the page schema authorization', ['reason' => 'mapper down']);
+		$this->assertFalse($this->service(mapper: $throwing, logger: $logger)->applyToSchema(['redacteuren']));
+	}//end testTheSchemaWriteReportsAMissingSchemaAndAFailingMapper()
+
+
+	/**
+	 * A schema whose authorization is not an array starts from an empty block;
+	 * without a grid schema only the page and its followers are written.
+	 *
+	 * @return void
+	 */
+	public function testANonArrayAuthorizationStartsEmptyAndAMissingGridIsSkipped(): void {
+		$mapper = new class {
+			/** @var array<string, mixed> */
+			public array $updated = [];
+
+			public function findByApplicationAndSlug(string $slug, string $application): ?object {
+				if ($slug !== 'page') {
+					return null;
+				}
+
+				return new class {
+					public mixed $authorization = 'corrupt';
+
+					public function getAuthorization(): mixed {
+						return $this->authorization;
+					}
+
+					public function setAuthorization(?array $authorization): void {
+						$this->authorization = $authorization;
+					}
+				};
+			}
+
+			public function update(object $entity): object {
+				$this->updated[] = $entity->getAuthorization();
+				return $entity;
+			}
+		};
+
+		$this->assertTrue($this->service(mapper: $mapper)->applyToSchema(['redacteuren']));
+		$this->assertCount(1, $mapper->updated);
+		$this->assertSame(['redacteuren'], $mapper->updated[0]['create']);
+		$this->assertArrayNotHasKey(0, $mapper->updated[0], 'the corrupt value is not kept');
+	}//end testANonArrayAuthorizationStartsEmptyAndAMissingGridIsSkipped()
+
+
+	/**
+	 * A grid schema whose authorization is not an array gets the editor groups on a fresh block.
+	 *
+	 * @return void
+	 */
+	public function testAGridWithANonArrayAuthorizationGetsAFreshBlock(): void {
+		$mapper = new class {
+			/** @var array<string, mixed> */
+			public array $updated = [];
+
+			public function findByApplicationAndSlug(string $slug, string $application): ?object {
+				if ($slug !== 'page' && $slug !== 'portalPageGrid') {
+					return null;
+				}
+
+				return new class($slug) {
+					public mixed $authorization = 'corrupt';
+
+					public function __construct(public string $slug) {
+					}
+
+					public function getAuthorization(): mixed {
+						return $this->authorization;
+					}
+
+					public function setAuthorization(?array $authorization): void {
+						$this->authorization = $authorization;
+					}
+				};
+			}
+
+			public function update(object $entity): object {
+				$this->updated[$entity->slug] = $entity->getAuthorization();
+				return $entity;
+			}
+		};
+
+		$this->assertTrue($this->service(mapper: $mapper)->applyToSchema(['redacteuren']));
+		$this->assertSame(['redacteuren'], $mapper->updated['portalPageGrid']['update']);
+	}//end testAGridWithANonArrayAuthorizationGetsAFreshBlock()
 }//end class

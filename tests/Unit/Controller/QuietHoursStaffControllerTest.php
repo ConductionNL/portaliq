@@ -71,4 +71,14 @@ class QuietHoursStaffControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 	}//end testUpdateReturns400ForAnInvalidWindow()
+	public function testUpdateSavesTheStaffMembersOwnWindow(): void {
+		$quietHours = $this->createMock(QuietHoursPolicy::class);
+		$quietHours->expects($this->once())->method('setWindow')
+			->with('staff-leerkracht-5a', '22:00', '07:00')
+			->willReturn(true);
+
+		$response = $this->controller($quietHours)->update('22:00', '07:00');
+
+		$this->assertSame(Http::STATUS_NO_CONTENT, $response->getStatus());
+	}//end testUpdateSavesTheStaffMembersOwnWindow()
 }//end class

@@ -74,4 +74,27 @@ class AccountStampedValuesTest extends TestCase {
 		$this->assertSame($binding, (new AccountStampedValues())->stamped($binding, $this->account()));
 		$this->assertSame([], (new AccountStampedValues())->values(['x' => 'claims'], $this->account()));
 	}//end testNothingIsStampedWithoutAValue()
+	/**
+	 * Blank paths, non-string paths and empty property names are skipped.
+	 *
+	 * @return void
+	 */
+	public function testUnusableMappingsAreSkipped(): void {
+		$values = (new AccountStampedValues())->values(
+			['' => 'audience', 'a' => '  ', 'b' => 7, 'c' => ' audience '],
+			$this->account()
+		);
+		$this->assertSame(['c' => 'business'], $values);
+	}//end testUnusableMappingsAreSkipped()
+
+	/**
+	 * A fixed that is not a list of values is replaced by the stamped values.
+	 *
+	 * @return void
+	 */
+	public function testANonArrayFixedIsReplaced(): void {
+		$binding = ['destination' => ['fixed' => 'oops', 'fromAccount' => ['who' => 'subjectRef']]];
+		$stamped = (new AccountStampedValues())->stamped($binding, $this->account());
+		$this->assertSame(['who' => 'fenna@example.nl'], $stamped['destination']['fixed']);
+	}//end testANonArrayFixedIsReplaced()
 }//end class
