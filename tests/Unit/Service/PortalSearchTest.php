@@ -748,6 +748,23 @@ class PortalSearchTest extends TestCase {
 	}
 
 	/**
+	 * A term with no words finds no school content and reads nothing.
+	 *
+	 * @return void
+	 */
+	public function testABlankTermFindsNoSchoolContent(): void {
+		$news = $this->createMock(originalClassName: PublicNewsReaderInterface::class);
+		$news->expects($this->never())->method('allFor');
+		$school = new PortalSearchSchoolContent(
+			news: $news,
+			media: $this->createMock(originalClassName: MediaLibraryReaderInterface::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+		);
+
+		$this->assertSame(expected: [], actual: $school->results(portal: 'p', term: " \t "));
+	}
+
+	/**
 	 * A failing news or media read leaves the page search standing.
 	 *
 	 * @return void
