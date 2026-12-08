@@ -109,4 +109,17 @@ class CitizenCaseResultLinkTest extends TestCase {
 		$this->assertSame(['id' => 'c-1'], $links->kept(['id' => 'c-1', 'resultLink' => null]));
 		$this->assertSame(['id' => 'c-1'], $links->kept(['id' => 'c-1', 'resultLink' => '']));
 	}//end testACaseWithoutALinkPassesUnchangedAndUnwarned()
+
+	/**
+	 * An empty trusted domain entry trusts nothing, and the next entry still
+	 * counts.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyTrustedDomainTrustsNothing(): void {
+		$case = ['id' => 'c', 'resultLink' => ['label' => 'Besluit', 'url' => 'https://gemeente.nl/besluit']];
+
+		$this->assertArrayNotHasKey('resultLink', $this->links(trusted: ['  '])->kept(case: $case));
+		$this->assertSame(['label' => 'Besluit', 'url' => 'https://gemeente.nl/besluit'], $this->links(trusted: ['', 'gemeente.nl'])->kept(case: $case)['resultLink']);
+	}//end testAnEmptyTrustedDomainTrustsNothing()
 }//end class

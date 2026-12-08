@@ -86,6 +86,34 @@ class MoveBindingDestinationTest extends TestCase {
 		$this->assertSame(array_map(static fn (int $i): string => 'b-' . $i, range(0, 102)), array_column($store->saves, 'uuid'));
 	}//end testARunReadsEveryPageAndRepairsEveryRowInOrder()
 
+	public function testTheStepNamesWhatItMoves(): void {
+		$this->assertSame(
+			'Move the case register and schema of form bindings into their destination',
+			$this->step(store: $this->store(rows: []))->getName()
+		);
+	}//end testTheStepNamesWhatItMoves()
+
+	public function testABindingWithoutAUuidOrWhoseSaveFailsIsKeptAndCountedAsNotMoved(): void {
+		$store = $this->store(rows: [
+			['portal' => 'x', 'caseRegister' => 'dossiq', 'caseSchema' => 'case'],
+			['portal' => 'x', 'caseRegister' => 'dossiq', 'caseSchema' => 'case', '@self' => ['uuid' => 'b-fail']],
+		]);
+		$store->failOn = 'b-fail';
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->stringContains('could not have its destination moved'),
+			$this->equalTo(['uuid' => 'b-fail', 'reason' => 'write refused'])
+		);
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('info')->with($this->stringContains('of 0 form bindings'));
+		$output->expects($this->never())->method('warning');
+
+		$this->step(store: $store, logger: $logger)->run($output);
+
+		$this->assertSame(['b-fail'], array_column($store->saves, 'uuid'));
+		$this->assertSame('dossiq', $store->rows[1]['caseRegister']);
+	}//end testABindingWithoutAUuidOrWhoseSaveFailsIsKeptAndCountedAsNotMoved()
+
 	public function testWithoutOpenRegisterTheStepDoesNothing(): void {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new \RuntimeException('no'));
@@ -98,17 +126,18 @@ class MoveBindingDestinationTest extends TestCase {
 	/**
 	 * The step over a store.
 	 *
-	 * @param object $store The store.
+	 * @param object               $store  The store.
+	 * @param LoggerInterface|null $logger The logger double, or a silent one.
 	 *
 	 * @return MoveBindingDestination
 	 */
-	private function step(object $store): MoveBindingDestination {
+	private function step(object $store, ?LoggerInterface $logger = null): MoveBindingDestination {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($store);
 		$context = $this->createMock(PortalRegisterContext::class);
 		$context->method('apply')->willReturn(true);
 
-		return new MoveBindingDestination($container, $context, $this->createMock(LoggerInterface::class));
+		return new MoveBindingDestination($container, $context, ($logger ?? $this->createMock(LoggerInterface::class)));
 	}//end step()
 
 	/**
@@ -124,6 +153,8 @@ class MoveBindingDestinationTest extends TestCase {
 
 			public array $offsets = [];
 
+			public string $failOn = '';
+
 			public function __construct(public array $rows) {
 			}
 
@@ -138,6 +169,9 @@ class MoveBindingDestinationTest extends TestCase {
 				$schema = $options->target->schema;
 				$uuid = $options->uuid;
 				$this->saves[] = ['uuid' => $uuid, 'schema' => $schema, 'object' => $object];
+				if ($uuid === $this->failOn) {
+					throw new \RuntimeException('write refused');
+				}
 				foreach ($this->rows as $index => $row) {
 					if (($row['@self']['uuid'] ?? null) === $uuid) {
 						$this->rows[$index] = $object + ['@self' => $row['@self']];

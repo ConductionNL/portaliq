@@ -387,4 +387,76 @@ class ObjectAccountServiceTest extends TestCase {
 
 		$this->assertSame('unavailable', $this->service(events: $events)->provision(ask: self::ASK));
 	}//end testARefusedPasswordWithoutAPolicyAnswerIsUnavailable()
+
+	/**
+	 * The policy's own password refused as well: unavailable, nothing provisioned.
+	 *
+	 * @return void
+	 */
+	public function testAPolicyPasswordThatIsRefusedTooIsUnavailable(): void {
+		$this->reader->method('readObjectAsUser')->willReturn(self::OBJECT);
+		$this->users->method('get')->willReturn(null);
+
+		$events = $this->createMock(IEventDispatcher::class);
+		$events->method('dispatchTyped')->willReturnCallback(
+			function (GenerateSecurePasswordEvent $event): void {
+				$event->setPassword('policy-pass');
+			}
+		);
+		$this->users->expects($this->exactly(2))->method('createUser')
+			->willThrowException(new HintException('Refused.'));
+		$this->provisioner->expects($this->never())->method('provision');
+
+		$this->assertSame('unavailable', $this->service(events: $events)->provision(ask: self::ASK));
+	}//end testAPolicyPasswordThatIsRefusedTooIsUnavailable()
+
+	/**
+	 * A refused password with no event dispatcher at all: unavailable.
+	 *
+	 * @return void
+	 */
+	public function testARefusedPasswordWithoutADispatcherIsUnavailable(): void {
+		$this->reader->method('readObjectAsUser')->willReturn(self::OBJECT);
+		$this->users->method('get')->willReturn(null);
+		$this->users->expects($this->once())->method('createUser')
+			->willThrowException(new HintException('Refused.'));
+		$this->provisioner->expects($this->never())->method('provision');
+
+		$this->assertSame('unavailable', $this->service()->provision(ask: self::ASK));
+	}//end testARefusedPasswordWithoutADispatcherIsUnavailable()
+
+	/**
+	 * A user manager that answers no user object: unavailable.
+	 *
+	 * @return void
+	 */
+	public function testAUserManagerThatCreatesNoUserIsUnavailable(): void {
+		$this->reader->method('readObjectAsUser')->willReturn(self::OBJECT);
+		$this->users->method('get')->willReturn(null);
+		$this->users->expects($this->once())->method('createUser')->willReturn(false);
+		$this->provisioner->expects($this->never())->method('provision');
+
+		$this->assertSame('unavailable', $this->service()->provision(ask: self::ASK));
+	}//end testAUserManagerThatCreatesNoUserIsUnavailable()
+
+	/**
+	 * An object without a name writes no empty `organisationName` claim, and
+	 * a non-text `nameField` is read as no name field.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyClaimIsNotWritten(): void {
+		$this->reader->method('readObjectAsUser')->willReturn(['id' => 'org-uuid-1', 'kvkNumber' => '90012345']);
+		$this->users->method('get')->willReturn(null);
+		$this->users->method('createUser')->willReturn($this->createMock(IUser::class));
+		$this->provisioner->method('provision')
+			->willReturn(['subjectRef' => 'fenna@example.org', 'status' => 'active', 'isNew' => true]);
+
+		$answer = $this->service()->provision(ask: (['nameField' => ['tradeName']] + self::ASK));
+
+		$this->assertIsArray($answer);
+		$this->assertSame('', $answer['organisationName']);
+		$this->assertArrayNotHasKey('organisationName', $this->claims);
+		$this->assertSame('90012345', $this->claims['kvkNumber']);
+	}//end testAnEmptyClaimIsNotWritten()
 }//end class
