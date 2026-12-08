@@ -496,6 +496,8 @@ test.describe('a misspelt search still finds, and a correction is offered', () =
 			data: {
 				title: `Belastingen e2e ${Date.now().toString(36)}`,
 				summary: 'Alles over de hondenbelasting en hoe u die betaalt.',
+				// opencatalogi's lifecycle refuses `submit` (in_review) without one.
+				description: 'Wie een hond houdt, betaalt hondenbelasting. Hier leest u hoe en wanneer.',
 				publicationDate: new Date(Date.now() - 60_000).toISOString(),
 			},
 		})
