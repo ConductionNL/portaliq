@@ -897,4 +897,38 @@ class PortalInboxReaderTest extends TestCase {
 		$waiting = $contribution['collections'][0] + ['visibleFromField' => 'publishAt'];
 		$this->assertNull($inbox->oneMessage(self::SUBJECT, $row + ['publishAt' => '2999-01-01T00:00:00Z'], $waiting, $contribution));
 	}//end testListAndOneMessageProjectAlike()
+
+
+	/**
+	 * A reply that names an action the contribution only has under another id
+	 * or type offers no reply; a contribution entry that is no array is skipped.
+	 *
+	 * @return void
+	 */
+	public function testAReplyWithoutItsCreateActionIsNotOffered(): void {
+		$row = ['id' => 'b1', 'subject' => 'Besluit', 'sentAt' => '2026-10-02T10:00:00Z'];
+		[$aggregate, $reader] = $this->dossiqInbox([$row], ['reply' => ['action' => 'replyToMessage']]);
+		$aggregate['contributions'][0]['actions'] = ['loose', ['id' => 'other', 'type' => 'create'], ['id' => 'replyToMessage', 'type' => 'update']];
+		$aggregate['contributions'][] = 'not a contribution';
+
+		$byId = array_column((new PortalInboxReader($reader))->aggregateInbox(self::SUBJECT, $aggregate), null, 'id');
+
+		$this->assertSame(['b1', 'own'], array_keys($byId));
+		$this->assertArrayNotHasKey('reply', $byId['b1']['_source']);
+	}//end testAReplyWithoutItsCreateActionIsNotOffered()
+
+	/**
+	 * One message that is still held back by its visible-from moment opens as nothing.
+	 *
+	 * @return void
+	 */
+	public function testOneMessageStillHeldBackIsNull(): void {
+		$collection = ['id' => 'cijfers', 'kind' => 'inbox', 'register' => 'learniq', 'schema' => 'grade-notice', 'scopeField' => 'learnerRef', 'visibleFromField' => 'visibleFrom'];
+		$row        = ['id' => 'future', 'subject' => 'Cijfer', 'visibleFrom' => '2999-01-01T08:00:00+00:00'];
+
+		$inbox = new PortalInboxReader($this->createMock(PortalObjectReader::class));
+
+		$this->assertNull($inbox->oneMessage(self::SUBJECT, $row, $collection, ['app' => 'learniq', 'label' => 'Learniq']));
+		$this->assertSame('past', $inbox->oneMessage(self::SUBJECT, ['visibleFrom' => '2000-01-01T08:00:00+00:00', 'id' => 'past'] + $row, $collection, ['app' => 'learniq', 'label' => 'Learniq'])['id'] ?? null);
+	}//end testOneMessageStillHeldBackIsNull()
 }//end class
