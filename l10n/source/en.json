@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Add page": "Add page",
+        "There is no portal %s. Choose one of the existing portals.": "There is no portal %s. Choose one of the existing portals.",
         "Placeholder": "Placeholder",
         "Input id": "Input id",
         "Label visible": "Label visible",
@@ -759,7 +761,7 @@
         "The portal task this message announces (portal-task-delivery). The unified inbox renders a deep link into the \"Mijn taken\" surface when present; absent means no such link renders.": "The portal task this message announces (portal-task-delivery). The unified inbox renders a deep link into the \"Mijn taken\" surface when present; absent means no such link renders.",
         "The portal the page belongs to.": "The portal the page belongs to.",
         "The portal this menu belongs to. REQUIRED. An unscoped content object cannot be served, because resolution starts from the site.": "The portal this menu belongs to. REQUIRED. An unscoped content object cannot be served, because resolution starts from the site.",
-        "The portal this page belongs to. REQUIRED. Content is always resolved within a site.": "The portal this page belongs to. REQUIRED. Content is always resolved within a site.",
+        "The portal this page belongs to, by its slug. REQUIRED. Content is always resolved within a site. The form offers the existing portals to choose from, and a save naming a portal that does not exist is refused.": "The portal this page belongs to, by its slug. REQUIRED. Content is always resolved within a site. The form offers the existing portals to choose from, and a save naming a portal that does not exist is refused.",
         "The portal this term belongs to. REQUIRED. A relation to a term on another portal is rejected.": "The portal this term belongs to. REQUIRED. A relation to a term on another portal is rejected.",
         "The portal's slug.": "The portal's slug.",
         "The property rows are scoped by (contract v2). Omit or leave absent on an anonymous collection. There is no subject to scope by.": "The property rows are scoped by (contract v2). Omit or leave absent on an anonymous collection. There is no subject to scope by.",

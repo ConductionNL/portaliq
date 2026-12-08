@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.203.0"
+        "version": "0.204.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.203.0",
+                "version": "0.204.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -7088,7 +7088,7 @@
             "page": {
                 "slug": "page",
                 "icon": "FileDocument",
-                "version": "0.9.0",
+                "version": "0.10.0",
                 "title": "Page",
                 "configuration": {
                     "objectNameField": "title",
@@ -7551,8 +7551,14 @@
                     "portal": {
                         "title": "Portal",
                         "type": "string",
-                        "description": "The portal this page belongs to. REQUIRED. Content is always resolved within a site.",
-                        "example": "open-tilburg"
+                        "description": "The portal this page belongs to, by its slug. REQUIRED. Content is always resolved within a site. The form offers the existing portals to choose from, and a save naming a portal that does not exist is refused.",
+                        "example": "open-tilburg",
+                        "x-options-from": {
+                            "register": "portaliq",
+                            "schema": "portal",
+                            "valueField": "slug",
+                            "labelField": "title"
+                        }
                     },
                     "parent": {
                         "title": "Parent page",
