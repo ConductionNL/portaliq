@@ -185,4 +185,50 @@ class PortalSchemaReaderGoldenTest extends TestCase {
 		// Each id is looked up once per request.
 		$this->assertSame(expected: [107, 108, 999], actual: $mapper->found);
 	}//end testAnIdRefReadsAsTheReferencedSchemasSlug()
+
+	/**
+	 * A match that does not serialise to an array is no schema; a schema
+	 * without properties, and a property that is not an object, are left
+	 * as they are.
+	 *
+	 * @return void
+	 */
+	public function testAnUnserialisableMatchAndOddPropertiesAreLeftAlone(): void {
+		$mapper = new class {
+			/**
+			 * What each slug finds.
+			 *
+			 * @param string $slug          The slug.
+			 * @param int    $limit         The limit.
+			 * @param int    $offset        The offset.
+			 * @param bool   $_rbac         RBAC.
+			 * @param bool   $_multitenancy Multitenancy.
+			 *
+			 * @return array<int, mixed>
+			 */
+			public function findBySlug(string $slug, int $limit, int $offset, bool $_rbac, bool $_multitenancy): array {
+				return match ($slug) {
+					'plain' => [['slug' => 'plain']],
+					'scalar' => [new class { public function jsonSerialize(): string { return 'case'; } }],
+					'bare' => [new class { public function jsonSerialize(): array { return ['slug' => 'bare', 'properties' => 'none']; } }],
+					default => [new class { public function jsonSerialize(): array { return ['slug' => 'odd', 'properties' => ['title' => 'string', 'n' => ['type' => 'integer']]]; } }],
+				};
+			}
+
+			/**
+			 * Never asked: no property names a reference.
+			 *
+			 * @return never
+			 */
+			public function find(): never {
+				throw new RuntimeException('no reference to resolve');
+			}
+		};
+		$reader = $this->reader($mapper);
+
+		$this->assertNull($reader->readSchema('plain'));
+		$this->assertNull($reader->readSchema('scalar'));
+		$this->assertSame(['slug' => 'bare', 'properties' => 'none'], $reader->readSchema('bare'));
+		$this->assertSame(['slug' => 'odd', 'properties' => ['title' => 'string', 'n' => ['type' => 'integer']]], $reader->readSchema('odd'));
+	}//end testAnUnserialisableMatchAndOddPropertiesAreLeftAlone()
 }//end class
