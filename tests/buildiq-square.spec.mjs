@@ -72,7 +72,7 @@ test('the shell opens edit mode from the address only once the context said yes'
 
 test('the square sits in the header row on every header kind, and last in the page without a brand header', () => {
 	const header = read('src/site/components/BrandHeader.vue')
-	assert.equal(header.match(/<slot( v-if="!beheerInUtilityRow")? name="beheer" \/>/g).length, 3)
+	assert.equal(header.match(/<slot v-if="\$slots\.beheer( && !beheerInUtilityRow)?" name="beheer" \/>/g).length, 3)
 	const app = read('src/site/App.vue')
 	assert.match(app, /v-if="editing && !headerHasBrandHeader"/)
 	assert.match(app, /:editing="editingPage"/)

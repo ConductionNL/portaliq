@@ -81,7 +81,7 @@ test('the edit control is the shared buildiq square in the header, loaded on dem
 	assert.match(app, /#beheer>\s*<SiteBuildiqSquare/)
 	assert.match(app, /import\([^)]*'\.\/components\/SiteBuildiqSquare\.vue'\)/)
 	assert.doesNotMatch(app, /SiteEditButton/)
-	assert.match(read('src/site/components/BrandHeader.vue'), /<slot name="beheer" \/>/)
+	assert.match(read('src/site/components/BrandHeader.vue'), /<slot v-if="\$slots\.beheer" name="beheer" \/>/)
 })
 
 test('the portal edit mode is the shared editor with a public palette', () => {

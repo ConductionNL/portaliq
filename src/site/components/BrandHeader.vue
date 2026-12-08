@@ -74,7 +74,7 @@
 						@toggleMenu="menuOpen = !menuOpen" />
 					<!-- The buildiq square beside the signed-in pill, for an
 					     editor only (REQ-PGW-004). -->
-					<slot name="beheer" />
+					<slot v-if="$slots.beheer" name="beheer" />
 				</div>
 			</div>
 		</div>
@@ -144,7 +144,7 @@
 						{{ signOutLabel }}
 					</button>
 				</template>
-				<slot name="beheer" />
+				<slot v-if="$slots.beheer" name="beheer" />
 			</div>
 		</div>
 
@@ -315,7 +315,7 @@
 					</p>
 				</div>
 				<!-- The buildiq square, here when the header has no utility row. -->
-				<slot v-if="!beheerInUtilityRow" name="beheer" />
+				<slot v-if="$slots.beheer && !beheerInUtilityRow" name="beheer" />
 			</div>
 		</div>
 
