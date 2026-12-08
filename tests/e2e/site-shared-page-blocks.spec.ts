@@ -38,6 +38,7 @@
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { configureWidget } from './kit-page-editor.ts'
 import { SITE_PATH } from './portal-nav.ts'
 
 const APP_BASE = '/index.php/apps/portaliq'
@@ -303,8 +304,13 @@ test.describe('site-shared-page-blocks', () => {
 		await signIn(page)
 		await openDesigner(page, `/shared-blocks/${blockId}/layout`)
 		await expect(page.getByTestId('designer-title')).toContainText(BLOCK_TITLE)
-		await page.getByTestId(`designer-widget-${HOURS_WIDGET}`).click()
-		await page.getByTestId('designer-field-markdown').fill(NEW_HOURS)
+		// Configure through the kit editor's widget menu and the settings dialog.
+		await configureWidget(page, HOURS_WIDGET)
+		const configure = page.getByTestId('designer-configure-dialog')
+		await expect(configure).toBeVisible()
+		await configure.getByTestId('designer-field-markdown').fill(NEW_HOURS)
+		await configure.getByTestId('cn-widget-style-save').click()
+		await expect(configure).toHaveCount(0)
 		await page.getByTestId('designer-publish').click()
 		await expect(page.getByTestId('designer-notice')).toBeVisible({
 			timeout: 30_000,

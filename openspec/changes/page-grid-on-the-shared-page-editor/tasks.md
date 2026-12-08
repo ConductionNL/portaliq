@@ -16,5 +16,12 @@
 ## 3. Verify
 
 - [ ] 3.1 Live e2e: site-page-editing, site-widget-palette, site-shared-page-blocks, page-public-on-purpose.
+  Run 8 Dec 2026 on a sandbox Nextcloud 34 (sqlite, OpenRegister main 80d9aaa2, portaliq development 02927b36, ci-seed.sh):
+  site-page-editing 7 passed / 1 skipped (S5: add by click and by drag, configure, draft, publish on the kit canvas);
+  page-public-on-purpose and mijn-page-editing green; site-shared-page-blocks REQ-SPB-002 green after moving it from the
+  removed inspector to the settings dialog. Still red, not the canvas: site-widget-palette (4) and REQ-SPB-005 look for
+  `widget-palette`, the palette deleted when the shared picker came in (pages-on-shared-widget-gallery); they need
+  rewriting to `cn-widget-picker` (picker adoption, lane PG). The palette spec also seeds portal `demo` (set
+  PORTALIQ_E2E_PORTAL on an instance without it).
 - [ ] 3.2 Board comparison against PtPage on design-system main.
 - [ ] 3.3 Tick hydra `shared-page-editor-kit` 4.3.
