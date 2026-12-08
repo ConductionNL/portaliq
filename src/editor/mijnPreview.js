@@ -88,12 +88,18 @@ export function createPreviewReader(getJson, url, portal = '') {
 	return {
 		async accounts() {
 			const query = withPortal({})
-			const answer = await getJson(url('/api/cms/preview-accounts') + (query ? '?' + query : ''))
+			const answer = await getJson(
+				url('/api/cms/preview-accounts') + (query ? '?' + query : ''),
+			)
 			return Array.isArray(answer?.accounts) ? answer.accounts : []
 		},
 		async read(account, app, page) {
 			try {
-				return await getJson(url('/api/cms/preview') + '?' + withPortal({ account, app, page }))
+				return await getJson(
+					url('/api/cms/preview')
+						+ '?'
+						+ withPortal({ account, app, page }),
+				)
 			} catch {
 				return null
 			}

@@ -4150,7 +4150,13 @@ OC.L10N.register(
         "_kept for %n day_::_kept for %n days_": ["bewaard voor %n dag","bewaard voor %n dagen"],
         "_%n recording exists_::_%n recordings exist_": ["Er is %n opname","Er zijn %n opnames"],
         "_Recordings are kept for %n day, then deleted with the raw events._::_Recordings are kept for %n days, then deleted with the raw events._": ["Opnames worden %n dag bewaard en daarna met de ruwe gebeurtenissen verwijderd.","Opnames worden %n dagen bewaard en daarna met de ruwe gebeurtenissen verwijderd."],
-        "_in %n day_::_in %n days_": ["over %n dag","over %n dagen"]
+        "_in %n day_::_in %n days_": ["over %n dag","over %n dagen"],
+        "View as": "Bekijken als",
+        "Sample content": "Voorbeeldinhoud",
+        "Viewed as {name}": "Bekeken als {name}",
+        "Viewed as {name}, {role}": "Bekeken als {name}, {role}",
+        "Each widget shows the data of {name}.": "Elke widget toont de gegevens van {name}.",
+        "This page cannot be previewed as this account.": "Deze pagina kan niet bekeken worden als dit account."
     },
     "nplurals=2; plural=(n != 1);"
 )

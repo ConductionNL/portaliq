@@ -408,6 +408,7 @@ export default {
 				(path) => instanceUrl('/apps/portaliq' + path),
 				this.portal,
 			),
+
 			leaving: false,
 			panel: ['pages', 'menu'].includes(this.initialPanel) ? this.initialPanel : '',
 

@@ -274,8 +274,8 @@ import {
 	mijnCatalogue,
 	originOf,
 } from './mijnPicker.js'
-import { MIJN_BLOCK_TYPES, mijnWidgetEntry, mijnWidgetType } from './mijnWidgetEntries.js'
 import { previewRowsFor } from './mijnPreview.js'
+import { MIJN_BLOCK_TYPES, mijnWidgetEntry, mijnWidgetType } from './mijnWidgetEntries.js'
 import { portalCatalogue, portalKinds } from './portalCatalogue.js'
 import { reportPageIsCounted } from './reportExclusion.js'
 import { configuresOnAdd, WIDGET_FORM_CONTEXT } from './widgetFormContext.js'
