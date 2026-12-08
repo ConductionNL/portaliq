@@ -114,29 +114,51 @@ class CmsPreviewController extends Controller {
 		}
 
 		$resolved = $this->resolver->resolve(request: $this->request, portalSlug: $portal);
-		$offered  = null;
-		if ($resolved !== null) {
-			$offered = $this->accounts->find(portal: $resolved, id: $account);
+		$offered  = $this->offered(portal: $resolved, account: $account);
+		if ($resolved === null || $offered === null) {
+			return self::notFound();
 		}
 
-		$read = null;
-		if ($offered !== null) {
-			$read = $this->preview->read(
-				request: $this->request,
-				portal: $resolved,
-				offered: $offered,
-				target: ['app' => $app, 'page' => $page, 'editor' => (string)$this->session->getUser()?->getUID()]
-			);
-		}
-
+		$read = $this->preview->read(
+			request: $this->request,
+			portal: $resolved,
+			offered: $offered,
+			target: ['app' => $app, 'page' => $page, 'editor' => (string)$this->session->getUser()?->getUID()]
+		);
 		if ($read === null) {
-			return self::uncacheable(payload: ['error' => 'not_found'], status: Http::STATUS_NOT_FOUND);
+			return self::notFound();
 		}
 
 		$shown = ['id' => $offered['id'], 'name' => $offered['name'], 'role' => $offered['role'], 'kind' => $offered['kind']];
 
 		return self::uncacheable(payload: ['account' => $shown] + $read);
 	}//end preview()
+
+	/**
+	 * The offered account with this id on the resolved portal, or null.
+	 *
+	 * @param array<string, mixed>|null $portal  The resolved portal, null for none.
+	 * @param string                    $account The id the edit mode sent.
+	 *
+	 * @return array{id: string, name: string, role: string, kind: string, account: string}|null
+	 */
+	private function offered(?array $portal, string $account): ?array {
+		if ($portal === null) {
+			return null;
+		}
+
+		return $this->accounts->find(portal: $portal, id: $account);
+	}//end offered()
+
+	/**
+	 * The one answer for an account not offered, an unknown one and a page
+	 * the account does not get.
+	 *
+	 * @return JSONResponse
+	 */
+	private static function notFound(): JSONResponse {
+		return self::uncacheable(payload: ['error' => 'not_found'], status: Http::STATUS_NOT_FOUND);
+	}//end notFound()
 
 	/**
 	 * A JSON answer no cache keeps: it is about this caller.
