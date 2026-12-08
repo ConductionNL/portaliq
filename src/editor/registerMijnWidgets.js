@@ -16,8 +16,8 @@
 
 import { registerDashboardWidget } from '@conduction/nextcloud-vue'
 import MijnBlockSample from './MijnBlockSample.vue'
-import { fieldListFormFor } from './registerPortalWidgets.js'
 import { mijnWidgetEntries, PORTAL_MIJN_SURFACE } from './mijnWidgetEntries.js'
+import { fieldListFormFor } from './registerPortalWidgets.js'
 
 let registered = null
 

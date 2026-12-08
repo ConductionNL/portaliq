@@ -17,6 +17,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { controlOf, selectOptions } from '../src/editor/fieldListForm.js'
 import {
 	MIJN_BLOCK_TYPES,
 	mijnWidgetEntries,
@@ -25,7 +26,6 @@ import {
 	PORTAL_MIJN_SURFACE,
 	PRESENTATION_PROPS,
 } from '../src/editor/mijnWidgetEntries.js'
-import { controlOf, selectOptions } from '../src/editor/fieldListForm.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const REGISTER = JSON.parse(readFileSync(join(ROOT, 'lib/Settings/portaliq_register.json'), 'utf8'))
