@@ -45,7 +45,7 @@ class GridBlockReference {
 	 *
 	 * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-2
 	 */
-	public static function matches(array $ref, array $block, string $app, string $pageId): bool {
+	public function matches(array $ref, array $block, string $app, string $pageId): bool {
 		if (($ref['app'] ?? null) !== $app || ($ref['page'] ?? null) !== $pageId) {
 			return false;
 		}
@@ -72,7 +72,7 @@ class GridBlockReference {
 	 *
 	 * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-2
 	 */
-	public static function reference(array $block, string $app, string $pageId): array {
+	public function reference(array $block, string $app, string $pageId): array {
 		$ref = [
 			'app'        => $app,
 			'page'       => $pageId,

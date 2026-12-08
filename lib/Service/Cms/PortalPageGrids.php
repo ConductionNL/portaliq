@@ -256,7 +256,7 @@ class PortalPageGrids {
 				'gridY'      => $bottom,
 				'gridWidth'  => self::COLUMNS,
 				'gridHeight' => self::ADDED_HEIGHT,
-				'props'      => ['block' => GridBlockReference::reference(block: $block, app: $app, pageId: $pageId)],
+				'props'      => ['block' => (new GridBlockReference())->reference(block: $block, app: $app, pageId: $pageId)],
 				'added'      => true,
 			];
 			$bottom += self::ADDED_HEIGHT;
@@ -293,7 +293,7 @@ class PortalPageGrids {
 		}
 
 		foreach ($blocks as $index => $block) {
-			if (isset($used[$index]) === false && GridBlockReference::matches(ref: $ref, block: $block, app: $app, pageId: $pageId) === true) {
+			if (isset($used[$index]) === false && (new GridBlockReference())->matches(ref: $ref, block: $block, app: $app, pageId: $pageId) === true) {
 				$used[$index] = true;
 				return array_intersect_key($widget, array_flip(self::WIDGET_KEYS));
 			}
