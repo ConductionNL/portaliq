@@ -72,6 +72,22 @@ class PortalChallengeServiceTest extends TestCase {
 
 	}//end testAFilledHoneypotIsRefusedWhateverElseWasSent()
 
+	public function testAMissingNonceOrSignatureIsNeverOurs(): void {
+		$service = $this->service();
+		$later = (new DateTimeImmutable())->getTimestamp() + 600;
+
+		$this->assertFalse($service->nonceIsOurs(nonce: '', surface: 'form', portal: 'p', expiresAt: $later, signature: 'sig'));
+		$this->assertFalse($service->nonceIsOurs(nonce: 'nonce-1', surface: 'form', portal: 'p', expiresAt: $later, signature: ''));
+
+	}//end testAMissingNonceOrSignatureIsNeverOurs()
+
+	public function testAProofOfWorkBlockThatIsNoObjectUsesTheDefaultWorkFactor(): void {
+		$site = ['authentication' => ['challenge' => ['proofOfWork' => 'yes please']]];
+
+		$this->assertSame(PortalChallengeService::DEFAULT_DIFFICULTY, $this->service()->difficultyFor(site: $site, surface: 'form'));
+
+	}//end testAProofOfWorkBlockThatIsNoObjectUsesTheDefaultWorkFactor()
+
 	public function testAPortalWithNoChallengeConfiguredAcceptsTheSubmission(): void {
 		$service = $this->service();
 

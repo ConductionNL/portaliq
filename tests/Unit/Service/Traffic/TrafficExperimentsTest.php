@@ -244,4 +244,19 @@ class TrafficExperimentsTest extends TestCase {
 		// the worst, 2 of 30 (z = 3.05, which would read 0.998).
 		$this->assertSame(0.993, $clear['confidence'], 'the best is tested against the second best');
 	}//end testAWinnerNeedsEnoughSessionsAndASignificantDifference()
+
+
+	/**
+	 * No conversions anywhere, or all sessions converting, leaves no spread
+	 * to test against: confidence 0. One variant alone names no winner.
+	 *
+	 * @return void
+	 */
+	public function testNoSpreadOrASingleVariantIsNoVerdict(): void {
+		$this->assertSame(0.0, $this->experiments->zTest(conversionsA: 0, sessionsA: 50, conversionsB: 0, sessionsB: 40), 'no conversions');
+		$this->assertSame(0.0, $this->experiments->zTest(conversionsA: 50, sessionsA: 50, conversionsB: 40, sessionsB: 40), 'every session converts');
+
+		$this->assertSame(['winner' => '', 'confidence' => 0.0], $this->experiments->verdict(variants: [['id' => 'a', 'sessions' => 500, 'conversions' => 400]]));
+		$this->assertSame(['winner' => '', 'confidence' => 0.0], $this->experiments->verdict(variants: []));
+	}//end testNoSpreadOrASingleVariantIsNoVerdict()
 }//end class
