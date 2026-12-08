@@ -586,6 +586,63 @@ class PortalTaskProxyControllerTest extends TestCase {
 	}//end testASecondAnswerIsRefusedWithASentence()
 
 	/**
+	 * The seam refusing the read before an answer stands: the answer is
+	 * refused with the seam's own status, and nothing is completed.
+	 */
+	public function testARefusedReadBeforeAnAnswerIsRelayedAndCompletesNothing(): void {
+		$gateway = $this->createMock(PortalTaskGateway::class);
+		$gateway->method('getTask')->willReturn(['status' => 404, 'body' => ['error' => 'x', 'code' => 'no-such-task']]);
+		$gateway->expects($this->never())->method('completeTask');
+
+		$response = $this->controller(subject: self::SUBJECT, gateway: $gateway)->complete('t-1');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame('no-such-task', $response->getData()['code']);
+	}//end testARefusedReadBeforeAnAnswerIsRelayedAndCompletesNothing()
+
+	/**
+	 * A completion stamp alone marks a task answered.
+	 */
+	public function testACompletionStampMarksTheTaskAnswered(): void {
+		$gateway = $this->createMock(PortalTaskGateway::class);
+		$gateway->method('getTask')->willReturn(['status' => 200, 'body' => ['uuid' => 't-1', 'completedAt' => '', 'answeredAt' => '2026-10-01T10:00:00+00:00']]);
+		$gateway->expects($this->never())->method('completeTask');
+
+		$response = $this->controller(subject: self::SUBJECT, gateway: $gateway)->complete('t-1');
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertSame('task-already-answered', $response->getData()['error']);
+	}//end testACompletionStampMarksTheTaskAnswered()
+
+	/**
+	 * A `files` field whose temp file is neither a name nor a list carries no upload.
+	 */
+	public function testAFilesFieldWithoutATempFileNameCarriesNoUpload(): void {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getHeader')->willReturn('Bearer token');
+		$request->method('getParam')->willReturn(null);
+		$request->method('getUploadedFile')->willReturnMap([
+			['file', []],
+			['files', ['name' => 'odd.pdf', 'tmp_name' => 42]],
+		]);
+
+		$captured = null;
+		$gateway  = $this->createMock(PortalTaskGateway::class);
+		$gateway->method('getTask')->willReturn(['status' => 200, 'body' => ['uuid' => 't-1']]);
+		$gateway->expects($this->once())->method('completeTask')->willReturnCallback(
+			function (array $subject, string $uuid, array $answers, ?string $comment, string $outcome, array $files) use (&$captured) {
+				$captured = $files;
+
+				return ['status' => 200, 'body' => []];
+			}
+		);
+
+		$this->controllerWithRequest(request: $request, subject: self::SUBJECT, gateway: $gateway)->complete('t-1');
+
+		$this->assertSame([], $captured);
+	}//end testAFilesFieldWithoutATempFileNameCarriesNoUpload()
+
+	/**
 	 * A CLIENT answering a task is a citizen write, so it raises the event a
 	 * rule can fire on. A partner answering its own task does not: that
 	 * audience is `partner-tasks-in-the-portal`, not this change.
