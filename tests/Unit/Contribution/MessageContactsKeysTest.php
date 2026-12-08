@@ -107,4 +107,23 @@ class MessageContactsKeysTest extends TestCase {
 		);
 		$this->assertSame($collection, $keys->normalise($collection));
 	}
+
+	/**
+	 * A provider's answer keeps at most 30 contacts, each staff member once,
+	 * and drops entries without a reference or a name.
+	 *
+	 * @return void
+	 */
+	public function testContactsAreCappedAndOncePerStaffMember(): void {
+		$entries = ['not-an-entry', ['staffRef' => 's0', 'name' => 'Zero'], ['staffRef' => 's0', 'name' => 'Again']];
+		for ($i = 1; $i <= 40; $i++) {
+			$entries[] = ['staffRef' => 's' . $i, 'name' => 'Name ' . $i, 'role' => 'Role'];
+		}
+
+		$contacts = (new MessageContactsKeys())->contacts($entries);
+
+		$this->assertCount(30, $contacts);
+		$this->assertSame(['staffRef' => 's0', 'name' => 'Zero', 'role' => ''], $contacts[0]);
+		$this->assertSame('s29', $contacts[29]['staffRef']);
+	}
 }
