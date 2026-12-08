@@ -81,6 +81,8 @@ class PortalRecordHeadsTest extends TestCase {
 		$this->assertSame(expected: [], actual: $heads->project(heads: [['collection' => 'mijnZaken']]));
 		$this->assertSame(expected: [], actual: $heads->project(heads: [['collection' => 'mijnZaken', 'badgeField' => '../x']]));
 		$this->assertSame(expected: [], actual: $heads->project(heads: 'x'));
+		$this->assertSame(expected: [], actual: $heads->project(heads: ['not a head', 7]), message: 'an entry that is no list is left out');
+		$this->assertSame(expected: [], actual: $heads->project(heads: [['collection' => ['mijnZaken'], 'meta' => 'y']]), message: 'a collection that is no text names nothing');
 		$this->assertSame(expected: [], actual: $heads->project(heads: ['a' => ['collection' => 'x', 'meta' => 'y']]));
 		$many = array_fill(start_index: 0, count: 20, value: ['collection' => 'x', 'meta' => 'y']);
 		$this->assertCount(expectedCount: PortalRecordHeads::MAX, haystack: $heads->project(heads: $many));
@@ -126,6 +128,22 @@ class PortalRecordHeadsTest extends TestCase {
 		$this->assertSame(expected: ['replyToMessage', 'a', 'b'], actual: array_column($out[0]['buttons'], 'action'));
 		$this->assertCount(expectedCount: PortalRecordHeadButtons::MAX_BUTTONS, haystack: $out[0]['buttons']);
 	}//end testButtonsAreHeldToTheirShape()
+
+	/**
+	 * An entry that is no button is left out, a preset value that is no text
+	 * is dropped, and a preset holds at most five fields.
+	 *
+	 * @return void
+	 */
+	public function testPresetsAreBoundedAndNonButtonsLeftOut(): void {
+		$preset = ['note' => ['x'], 'a' => '1', 'b' => '2', 'c' => '3', 'd' => '4', 'e' => '5', 'f' => '6'];
+		$out    = (new PortalRecordHeads())->project(
+			heads: [['collection' => 'mijnZaken', 'buttons' => ['not a button', ['action' => 'reply', 'label' => 'Reply', 'preset' => $preset]]]]
+		);
+
+		$this->assertSame(expected: ['reply'], actual: array_column($out[0]['buttons'], 'action'));
+		$this->assertSame(expected: ['a' => '1', 'b' => '2', 'c' => '3', 'd' => '4', 'e' => '5'], actual: $out[0]['buttons'][0]['preset']);
+	}//end testPresetsAreBoundedAndNonButtonsLeftOut()
 
 	/**
 	 * A button may say it is outlined; only true is kept (record-cards, board kvk/PtStatus).

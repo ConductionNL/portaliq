@@ -573,11 +573,13 @@ class ExampleSiteInstallerTest extends TestCase {
 		file_put_contents($folder . '/goed.json', json_encode(['id' => 'goed', 'portal' => ['slug' => 'goed', 'title' => 'Goed']]));
 		file_put_contents($folder . '/andere-naam.json', json_encode(['id' => 'goed', 'portal' => ['slug' => 'x', 'title' => 'X']]));
 		file_put_contents($folder . '/zonder-portaal.json', json_encode(['id' => 'zonder-portaal']));
+		file_put_contents($folder . '/zonder-titel.json', json_encode(['id' => 'zonder-titel', 'portal' => ['slug' => 'zt', 'title' => '']]));
 		file_put_contents($folder . '/kapot.json', '{');
 		file_put_contents($folder . '/lijst.json', json_encode(['id' => 'lijst', 'portal' => ['slug' => 'l', 'title' => 'L'], 'pages' => ['a' => 1]]));
 
 		$own = new ExampleSiteCatalogue(directory: $folder);
 		$this->assertSame(['goed'], $own->ids());
+		$this->assertNull($own->find(id: 'zonder-titel'), 'a portal without a title is no site');
 		$this->assertSame(['menus' => [], 'pages' => [], 'news' => []], array_intersect_key($own->find(id: 'goed'), ['menus' => 1, 'pages' => 1, 'news' => 1]));
 
 		array_map('unlink', (array)glob($folder . '/*.json'));

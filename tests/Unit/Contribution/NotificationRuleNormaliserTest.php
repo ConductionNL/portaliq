@@ -274,4 +274,28 @@ class NotificationRuleNormaliserTest extends TestCase {
 			],
 		];
 	}//end claimCollections()
-}//end class
+
+	/**
+	 * A collection that lists no projected fields projects nothing, so a rule
+	 * on it is dropped, and so is a rule that names no field.
+	 *
+	 * @return void
+	 */
+	public function testDropsARuleOnACollectionWithoutAFieldList(): void {
+		$result = (new NotificationRuleNormaliser())->normalise(
+			notifications: [
+				['ruleKey' => 'case.updated', 'collection' => 'bare', 'on' => ['field' => 'status', 'operator' => 'changed']],
+				['ruleKey' => 'case.updated', 'collection' => 'mijnZaken', 'on' => ['operator' => 'changed']],
+			],
+			collections: [
+				['id' => 'bare', 'register' => 'zaken', 'schema' => 'zaak', 'scopeField' => 'initiator'],
+				$this->collections()[0],
+			]
+		);
+
+		$this->assertSame([], $result['kept']);
+		$this->assertCount(2, $result['dropped']);
+		$this->assertStringContainsString('the field "status" is not projected', $result['dropped'][0]);
+		$this->assertStringContainsString('the field "" is not projected', $result['dropped'][1]);
+	}//end testDropsARuleOnACollectionWithoutAFieldList()
+}

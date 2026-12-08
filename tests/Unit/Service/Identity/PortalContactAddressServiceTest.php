@@ -9,6 +9,7 @@ use OCA\Portaliq\Service\Identity\ContactAddressBook;
 use OCA\Portaliq\Service\Identity\PortalContactAddressService;
 use OCA\Portaliq\Service\Identity\PortalSelfServiceService;
 use OCA\Portaliq\Service\Identity\PortalAccountLookup;
+use OCA\Portaliq\Service\PortalObjectWriter;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 
@@ -126,6 +127,38 @@ class PortalContactAddressServiceTest extends TestCase {
 		$this->assertArrayNotHasKey('contactAddresses', $this->account());
 
 	}//end testSomebodyElsesAccountIsNeverTouched()
+
+	public function testAnAddressAlreadyInTheBookIsRefused(): void {
+		$added = $this->service()->addAddress(subjectRef: 'subject-1', kind: 'email', value: 'old@example.nl');
+
+		$this->assertNotSame('', $added['refusal']);
+		$this->assertSame('', $added['confirmationToken']);
+		$this->assertArrayNotHasKey('contactAddresses', $this->account());
+
+	}//end testAnAddressAlreadyInTheBookIsRefused()
+
+	public function testPreferAndRemoveAnswerForAMissingAccountAndAnUnknownAddress(): void {
+		$this->assertSame('no_account', $this->service()->preferAddress(subjectRef: 'someone-else', kind: 'email', value: 'old@example.nl'));
+		$this->assertSame('no_account', $this->service()->removeAddress(subjectRef: 'someone-else', kind: 'email', value: 'old@example.nl'));
+		$refusal = $this->service()->removeAddress(subjectRef: 'subject-1', kind: 'email', value: 'never@example.nl');
+		$this->assertNotSame('', $refusal);
+		$this->assertArrayNotHasKey('contactAddresses', $this->account());
+
+	}//end testPreferAndRemoveAnswerForAMissingAccountAndAnUnknownAddress()
+
+	public function testAFailedWriteIsReportedAsNotWritten(): void {
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->method('updateObject')->willReturn(null);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->expects($this->never())->method('dispatchTyped');
+		$service = new PortalContactAddressService($this->accounts(), $writer, $this->fakeRandom(), $dispatcher, new ContactAddressBook());
+
+		$this->assertSame('not_written', $service->addAddress(subjectRef: 'subject-1', kind: 'email', value: 'n@example.nl')['refusal']);
+		$this->assertSame('not_written', $service->chooseChannel(subjectRef: 'subject-1', channel: 'post'));
+		$this->assertSame('not_written', $service->removeAddress(subjectRef: 'subject-1', kind: 'email', value: 'old@example.nl'));
+		$this->assertSame('old@example.nl', $this->account()['email']);
+
+	}//end testAFailedWriteIsReportedAsNotWritten()
 
 	/**
 	 * The account row as it now stands.
