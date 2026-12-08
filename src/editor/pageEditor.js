@@ -323,15 +323,17 @@ export function createPageEditor({
 		 * @param {string} key The widget key.
 		 * @param {{gridX: number, gridY: number}} cell Where it was dropped.
 		 * @param {Array<{id: string, gridY: number}>} [moves] The rows other widgets move to, to make room; one undo step with the add.
+		 * @param {object|null} [props] The widget's first props, such as a Mijn block's reference (mijn-pages-on-grid REQ-MPG-006).
 		 * @return {void}
 		 */
-		addWidgetAt(key, cell, moves = []) {
+		addWidgetAt(key, cell, moves = [], props = null) {
 			change(() => {
 				const result = addWidgetAt(
 					moves.length ? moveRows(state.widgets, moves) : state.widgets,
 					key,
 					defaultSizeFor(key),
 					cell,
+					props,
 				)
 				state.widgets = result.widgets
 				state.selectedId = result.id
