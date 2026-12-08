@@ -1,5 +1,15 @@
 {
     "translations": {
+        "Hidden in the standard layout": "Verborgen in de standaardindeling",
+        "Blocks of this page": "Blokken van deze pagina",
+        "Hidden blocks": "Verborgen blokken",
+        "Restore the standard layout": "Standaardindeling herstellen",
+        "Restore the standard layout?": "Standaardindeling herstellen?",
+        "This page was converted from blocks to the grid.": "Deze pagina is omgezet van blokken naar het grid.",
+        "Until you publish, visitors see the old layout.": "Tot je publiceert, zien bezoekers de oude indeling.",
+        "The grid of this page is deleted, its draft too. Residents see the page as the blocks lay it out.": "Het grid van deze pagina wordt verwijderd, het concept ook. Inwoners zien de pagina zoals de blokken hem indelen.",
+        "The standard layout could not be restored.": "De standaardindeling kon niet worden hersteld.",
+        "The standard layout is back. Residents see the page as the blocks lay it out.": "De standaardindeling is terug. Inwoners zien de pagina zoals de blokken hem indelen.",
         "Edit page": "Pagina bewerken",
         "You are editing {page}": "Je bewerkt {page}",
         "Discard": "Weggooien",

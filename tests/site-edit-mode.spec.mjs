@@ -185,8 +185,8 @@ test('a fresh page read goes past the browser cache, an ordinary one does not', 
 
 test('the editor tells the site it published, and the site re-reads the page fresh', () => {
 	const main = read('src/editor/siteEditorMain.js')
-	assert.match(main, /function mount\(element, \{ pageId, portal, onLeave, onSaved, panel = '' \}\)/)
-	assert.match(main, /h\(SiteEditMode, \{ ref: mode, pageId, portal, onLeave, onSaved, initialPanel: panel \}\)/)
+	assert.match(main, /function mount\(element, \{ pageId = '', portal, onLeave, onSaved, panel = '', mijn = null, blockLayout = \[\] \}\)/)
+	assert.match(main, /h\(SiteEditMode, \{ ref: mode, pageId: pageId \|\| '', portal, onLeave, onSaved, initialPanel: panel, mijn, blockLayout \}\)/)
 	const mode = read('src/editor/SiteEditMode.vue')
 	assert.match(mode, /this\.\$emit\('saved'\)/)
 	const app = read('src/site/App.vue')

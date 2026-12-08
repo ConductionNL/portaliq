@@ -98,13 +98,32 @@
 		<!-- The page's versions, below the bar: the board's six actions stay six. -->
 		<p class="pq-site-editor__line">
 			<NcButton
+				v-if="!mijn"
 				variant="tertiary"
 				data-testid="site-edit-history"
 				:disabled="state.loading"
 				@click="historyOpen = true">
 				{{ t('portaliq', 'History') }}
 			</NcButton>
+			<!-- A Mijn page back to its blocks (REQ-MPG-005). -->
+			<NcButton
+				v-else
+				variant="tertiary"
+				data-testid="site-edit-restore-layout"
+				:disabled="state.loading || state.saving || converting"
+				@click="confirmingRestore = true">
+				{{ t('portaliq', 'Restore the standard layout') }}
+			</NcButton>
 		</p>
+
+		<!-- A Mijn page not yet published on the grid (REQ-MPG-005). -->
+		<NcNoteCard
+			v-if="mijn && !state.loading && !state.page?.body"
+			type="info"
+			data-testid="site-edit-converted">
+			<p>{{ t('portaliq', 'This page was converted from blocks to the grid.') }}</p>
+			<p>{{ t('portaliq', 'Until you publish, visitors see the old layout.') }}</p>
+		</NcNoteCard>
 
 		<NcNoteCard v-if="state.error" type="error" data-testid="site-edit-error">
 			<p>{{ state.error }}</p>
@@ -155,6 +174,7 @@
 			:loadCatalogueKinds="loadCatalogueKinds"
 			:excludedPaths="excludedPaths"
 			:formRows="formRows"
+			:mijnPage="mijnPage"
 			publicOnly />
 
 		<CnPageHistoryDialog
@@ -168,7 +188,7 @@
 		<CnPublishPageDialog
 			:open="confirmingPublish"
 			:pageName="state.page?.title || ''"
-			public
+			:public="!mijn"
 			:address="publicAddress"
 			@close="publish" />
 		<CnConfirmDialog
@@ -180,6 +200,15 @@
 			data-testid="site-edit-discard-confirm"
 			@confirm="discard"
 			@close="confirmingDiscard = false" />
+		<CnConfirmDialog
+			v-if="confirmingRestore"
+			:dialogTitle="t('portaliq', 'Restore the standard layout?')"
+			:message="t('portaliq', 'The grid of this page is deleted, its draft too. Residents see the page as the blocks lay it out.')"
+			:confirmLabel="t('portaliq', 'Restore the standard layout')"
+			variant="error"
+			data-testid="site-edit-restore-confirm"
+			@confirm="restoreLayout"
+			@close="confirmingRestore = false" />
 	</section>
 </template>
 
@@ -199,9 +228,11 @@ import {
 	createFormRowFields,
 	createPageEditor,
 	createPageSaver,
+	isConflict,
 	kindsFrom,
 } from './index.js'
 import { instanceUrl } from './instanceUrl.js'
+import { blockTitles, createMijnGridSaver, mijnFirstGrid } from './mijnEditing.js'
 import { loadExcludedPaths } from './reportExclusion.js'
 
 import 'gridstack/dist/gridstack.css'
@@ -224,7 +255,7 @@ async function loadCatalogue() {
 		return
 	}
 	const catalogue = await import(
-		/* webpackChunkName: "site-editor-nl" */ '../../l10n/nl.json'
+		/* webpackChunkName: "site-editor-nl" */ '../../l10n/source/nl.json'
 	)
 	register('portaliq', (catalogue.default || catalogue).translations || {})
 }
@@ -245,16 +276,31 @@ export default {
 	},
 
 	props: {
-		/** The page object's id, from the editing context. */
+		/** The page object's id, from the editing context; '' on a Mijn page. */
 		pageId: {
 			type: String,
-			required: true,
+			default: '',
 		},
 
 		/** The portal slug, for the pages and the menu panels. */
 		portal: {
 			type: String,
 			default: '',
+		},
+
+		/**
+		 * The Mijn page being edited, from the editing context: `{app, page,
+		 * grid, outline}`; null on a public page (mijn-pages-on-grid REQ-MPG-006).
+		 */
+		mijn: {
+			type: Object,
+			default: null,
+		},
+
+		/** The portal's blockLayout, for a Mijn page's first grid. */
+		blockLayout: {
+			type: Array,
+			default: () => [],
 		},
 
 		/** A panel to open at once (`pages` or `menu`), chosen in the buildiq square. */
@@ -267,7 +313,32 @@ export default {
 	emits: ['leave', 'saved'],
 
 	data() {
+		const lang = String(document.documentElement.lang || 'nl').toLowerCase()
+		// A Mijn page's first grid, from its blocks and blockLayout (REQ-MPG-005).
+		const first = this.mijn ? mijnFirstGrid(this.mijn, this.blockLayout, lang) : null
+		const saver = this.mijn
+			? createMijnGridSaver({
+				mijn: this.mijn,
+				portal: this.portal,
+				firstDraft: () => structuredClone(first.body),
+				get: (url, config) => axios.get(url, config),
+				post: (url, payload) => axios.post(url, payload),
+				put: (url, payload, config) => axios.put(url, payload, config),
+				del: (url, config) => axios.delete(url, config),
+				instanceUrl,
+			})
+			: createPageSaver({
+				get: (url) => axios.get(url),
+				put: (url, payload, config) => axios.put(url, payload, config),
+				url: (id) =>
+					instanceUrl(
+						`/apps/openregister/api/objects/portaliq/page/${encodeURIComponent(id)}`,
+					),
+			})
 		return {
+			first,
+			saver,
+			titleOf: blockTitles(this.mijn),
 			// The bound form row a form widget's field list edits (T11b, option b).
 			formRows: createFormRowFields({
 				get: (url) => axios.get(url),
@@ -279,14 +350,7 @@ export default {
 			}),
 
 			editor: createPageEditor({
-				saver: createPageSaver({
-					get: (url) => axios.get(url),
-					put: (url, payload, config) => axios.put(url, payload, config),
-					url: (id) =>
-						instanceUrl(
-							`/apps/openregister/api/objects/portaliq/page/${encodeURIComponent(id)}`,
-						),
-				}),
+				saver,
 				pageId: this.pageId,
 				t: translate,
 				reactive,
@@ -298,6 +362,9 @@ export default {
 			historyOpen: false,
 			confirmingPublish: false,
 			confirmingDiscard: false,
+			confirmingRestore: false,
+			// Whether the Mijn page has no stored grid yet.
+			converting: false,
 			leaving: false,
 			panel: ['pages', 'menu'].includes(this.initialPanel) ? this.initialPanel : '',
 
@@ -341,6 +408,24 @@ export default {
 		},
 
 		/**
+		 * The Mijn page for the shared grid editor, or null on a public page.
+		 *
+		 * @return {object|null} `{app, first, titleOf, published}`.
+		 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-an-editor-must-be-able-to-convert-a-mijn-page-by-editing-it-req-mpg-005
+		 */
+		mijnPage() {
+			if (!this.mijn) {
+				return null
+			}
+			return {
+				app: this.mijn.app,
+				first: this.first,
+				titleOf: this.titleOf,
+				published: Boolean(this.state.page?.body),
+			}
+		},
+
+		/**
 		 * @return {object} The editor's state.
 		 *
 		 * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-an-editor-must-be-able-to-edit-a-page-in-place-on-the-portal-req-pie-006
@@ -366,6 +451,7 @@ export default {
 		}
 		this.ready = true
 		await this.editor.load()
+		this.converting = this.mijn ? this.saver.converting() : false
 		this.excludedPaths = await loadExcludedPaths(
 			(url, config) => axios.get(url, config),
 			instanceUrl('/apps/openregister/api/objects/portaliq/portal'),
@@ -430,6 +516,31 @@ export default {
 		async discard() {
 			this.confirmingDiscard = false
 			await this.editor.discard()
+		},
+
+		/**
+		 * "Standaardindeling herstellen": delete the Mijn page's grid, checked
+		 * against the version loaded, and open the first grid again
+		 * (mijn-pages-on-grid REQ-MPG-005).
+		 *
+		 * @return {Promise<void>} Resolves when deleted or refused.
+		 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-an-editor-must-be-able-to-convert-a-mijn-page-by-editing-it-req-mpg-005
+		 */
+		async restoreLayout() {
+			this.confirmingRestore = false
+			try {
+				await this.saver.remove(this.state.version)
+			} catch (error) {
+				this.state.error = isConflict(error)
+					? translate('portaliq', 'Someone else saved this page after you opened it, so your changes were not saved. Reload the page to see their version, then make your changes again.')
+					: translate('portaliq', 'The standard layout could not be restored.')
+				this.state.conflict = isConflict(error) ? { changedAt: error.changedAt } : null
+				return
+			}
+			await this.editor.load()
+			this.converting = this.saver.converting()
+			this.state.notice = translate('portaliq', 'The standard layout is back. Residents see the page as the blocks lay it out.')
+			this.$emit('saved')
 		},
 
 		command(key) {

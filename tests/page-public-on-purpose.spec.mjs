@@ -47,7 +47,8 @@ describe('publishing makes the page public (1.1)', () => {
 
 		const site = source('src/editor/SiteEditMode.vue')
 		assert.match(site, /data-testid="site-edit-publish"[\s\S]*?@click="confirmingPublish = true"/)
-		assert.match(site, /<CnPublishPageDialog\s+:open="confirmingPublish"\s+:pageName="state\.page\?\.title \|\| ''"\s+public\s+:address="publicAddress"\s+@close="publish" \/>/)
+		// A Mijn page is published to residents, not made public (mijn-pages-on-grid REQ-MPG-006).
+		assert.match(site, /<CnPublishPageDialog\s+:open="confirmingPublish"\s+:pageName="state\.page\?\.title \|\| ''"\s+:public="!mijn"\s+:address="publicAddress"\s+@close="publish" \/>/)
 		assert.match(site, /if \(confirmed !== true\) \{\s+return\s+\}\s+await this\.editor\.publish\(\)/)
 	})
 })

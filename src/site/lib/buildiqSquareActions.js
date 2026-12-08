@@ -36,7 +36,8 @@ export function buildiqSquareActions(context, editing) {
 			{ key: 'cancel', label: 'Annuleren' },
 		]
 	}
-	const onPage = Boolean(context.pageId)
+	// A Mijn page is edited in place too (mijn-pages-on-grid REQ-MPG-006).
+	const onPage = Boolean(context.pageId || context.mijn)
 	const actions = []
 	if (onPage) {
 		actions.push({ key: 'edit', label: 'Pagina bewerken' })

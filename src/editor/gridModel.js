@@ -134,7 +134,7 @@ function bottomOf(widgets) {
  * The placements with one new widget appended, under the next free id.
  *
  * @param {Array<object>|null} widgets The placements.
- * @param {{key: string, geometry: {gridX: number, gridY: number, gridWidth: number, gridHeight: number}}} placed The widget key and where it goes.
+ * @param {{key: string, geometry: {gridX: number, gridY: number, gridWidth: number, gridHeight: number}, props?: object}} placed The widget key, where it goes and its first props.
  * @return {{widgets: Array<object>, id: string}} The new placements and the new id.
  */
 function withPlacement(widgets, placed) {
@@ -148,7 +148,7 @@ function withPlacement(widgets, placed) {
 				widgetKey: placed.key,
 				slot: 'body',
 				...placed.geometry,
-				props: {},
+				props: placed.props ? JSON.parse(JSON.stringify(placed.props)) : {},
 			},
 		],
 	}
@@ -185,17 +185,22 @@ export function moveRows(widgets, moves) {
  * @param {string} key The widget key.
  * @param {{gridWidth: number, gridHeight: number}} size The first size.
  * @param {{gridX: number, gridY: number}} cell Where it was dropped.
+ * @param {object|null} [props] The widget's first props (a Mijn block's reference and presentation), copied.
  * @return {{widgets: Array<object>, id: string}} The new placements and the new id.
  * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
  */
-export function addWidgetAt(widgets, key, size, cell) {
+export function addWidgetAt(widgets, key, size, cell, props = null) {
 	const x = Number(cell?.gridX)
 	const y = Number(cell?.gridY)
 	if (Number.isFinite(x) === false || Number.isFinite(y) === false) {
-		return addWidget(widgets, key, size)
+		const added = addWidget(widgets, key, size)
+		if (props) {
+			added.widgets[added.widgets.length - 1].props = JSON.parse(JSON.stringify(props))
+		}
+		return added
 	}
 
-	return withPlacement(widgets, { key, geometry: droppedGeometry(size, { x, y }) })
+	return withPlacement(widgets, { key, geometry: droppedGeometry(size, { x, y }), props })
 }
 
 /**
