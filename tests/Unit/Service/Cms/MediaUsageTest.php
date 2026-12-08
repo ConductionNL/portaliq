@@ -122,4 +122,31 @@ class MediaUsageTest extends TestCase {
 		$this->assertSame(expected: 1, actual: $usage->refresh());
 		$this->assertSame(expected: ['m-9' => ['usedOn' => 0]], actual: $written);
 	}//end testAnUncountedUnusedItemGetsZero()
+
+
+	/**
+	 * A portal without a slug is not read, and an item without an id is not written.
+	 *
+	 * @return void
+	 */
+	public function testNamelessPortalsAndItemsAreSkipped(): void {
+		$portals = $this->createMock(originalClassName: PublishedPortals::class);
+		$portals->method('allPublishedPortals')->willReturn(value: [['title' => 'No slug'], ['slug' => 'zuiddrecht']]);
+
+		$asked  = [];
+		$reader = $this->createMock(originalClassName: PortalObjectReader::class);
+		$reader->method('readCollection')->willReturnCallback(
+			function (string $register, string $schema, string $scopeField, string $subjectRef) use (&$asked): array {
+				$asked[] = $subjectRef;
+				return $schema === 'media' ? [['portal' => 'zuiddrecht', 'usedOn' => null]] : [];
+			}
+		);
+		$writer = $this->createMock(originalClassName: PortalObjectWriter::class);
+		$writer->expects($this->never())->method('updateObject');
+
+		$usage = new MediaUsage(portals: $portals, reader: $reader, writer: $writer);
+
+		$this->assertSame(expected: 0, actual: $usage->refresh());
+		$this->assertSame(expected: ['zuiddrecht', 'zuiddrecht', 'zuiddrecht'], actual: $asked);
+	}//end testNamelessPortalsAndItemsAreSkipped()
 }//end class
