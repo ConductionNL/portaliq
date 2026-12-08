@@ -164,6 +164,8 @@ class PlainHelpersTest extends TestCase {
 		$this->assertSame('Some New Block', $labels->label('someNewBlock'));
 		$this->assertSame('My block', $labels->label('my_block'));
 		$this->assertSame('Blok', $labels->label(''));
+		// A key only the site renders reads by its site-only label.
+		$this->assertSame('Formulier', $labels->label('form'));
 	}//end testAWidgetReadsByItsLabel()
 
 	/**
