@@ -24,6 +24,7 @@ import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseURL } from './base-url.ts'
+import { configureWidget } from './kit-page-editor.ts'
 import { pageFixture } from './mijn-fixtures.ts'
 import {
 	devLogin,
@@ -285,10 +286,10 @@ test.describe('mijn page editing', () => {
 			"the preview draws the account's own case",
 		).toContainText(CASE_REFERENCE, { timeout: 30_000 })
 
-		// The shared picker dialog carries the host's test id, as in
+		// The kit editor's picker dialog (`cn-widget-picker`), as in
 		// site-page-editing.spec.ts.
 		await page.getByTestId('site-edit-add').click()
-		const picker = page.getByTestId('designer-widget-picker')
+		const picker = page.getByTestId('cn-widget-picker')
 		await expect(picker.locator('.cn-widget-picker__card').first()).toBeVisible()
 		await picker.getByTestId('cn-widget-picker-card-markdown').click()
 		await picker.getByTestId('cn-widget-picker-add').click()
@@ -300,7 +301,7 @@ test.describe('mijn page editing', () => {
 		await expect(picker).toHaveCount(0)
 		// A text block is placed empty (the card's sample is only its preview):
 		// give it the paragraph through Configure, as site-page-editing does.
-		await page.getByTestId('designer-configure-markdown-1').click()
+		await configureWidget(page, 'markdown-1')
 		const configure = page.getByTestId('designer-configure-dialog')
 		await expect(configure).toBeVisible()
 		await configure.getByTestId('designer-field-markdown').fill(PARAGRAPH)

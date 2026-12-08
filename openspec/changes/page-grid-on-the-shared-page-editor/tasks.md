@@ -7,10 +7,11 @@
 
 ## 2. Canvas
 
-- [ ] 2.1 `PageGridEditor.vue` mounts `CnPageEditor` (`embedded`, `hostAdds`, `hostConfigures`, `hostHistory`, `gridProps`) in place of its own `CnDashboardGrid`; the picker and drop outline wiring that the kit now owns is removed.
-- [ ] 2.2 Cell content (preview, not-public warning, Mijn origin line, width line) through the kit's `#widget` slot; the own cell bar removed.
-- [ ] 2.3 Undo and redo stay the controller's (REQ-PIE-004); the newer-save check stays (REQ-PIE-005).
-- [ ] 2.4 e2e ids moved (`designer-configure-*`, `designer-remove-*` to the kit's ids); `check:specs`, `build:admin`, `build:site` green.
+- [x] 2.1 `PageGridEditor.vue` mounts `CnPageEditor` (`embedded`, `hostAdds`, `hostConfigures`, `hostHistory`, `gridProps`) in place of its own `CnDashboardGrid`; the picker and drop outline wiring that the kit now owns is removed.
+- [x] 2.2 Cell content (preview, not-public warning, Mijn origin line, width line) through the kit's `#widget` slot; the own cell bar removed.
+- [x] 2.3 Undo and redo stay the controller's (REQ-PIE-004); the newer-save check stays (REQ-PIE-005).
+- [x] 2.4 e2e ids moved (`designer-configure-*`, `designer-remove-*` to the kit's ids); `check:specs`, `build:admin`, `build:site` green.
+  Done 8 Dec 2026: `designer-widget-picker` is `cn-widget-picker`, Configure goes through the widget menu (`tests/e2e/kit-page-editor.ts`); no e2e used `designer-remove-*`. Not run live yet (3.1).
 
 ## 3. Verify
 
