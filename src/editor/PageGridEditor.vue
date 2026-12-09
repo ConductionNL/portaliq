@@ -711,6 +711,7 @@ export default {
 				return
 			}
 			this.unwatchPicker = instance.$watch('pickerOpen', (open) => {
+				this.moveFocusWithPicker(open)
 				if (open !== this.paletteOpen) {
 					this.$emit('update:paletteOpen', open)
 				}
@@ -724,6 +725,35 @@ export default {
 		 * @param {boolean} open Whether it should be open.
 		 * @return {void}
 		 */
+		/**
+		 * The picker is a panel without a focus trap, so the focus moves by
+		 * hand: to its search when it opens, back to the control that opened
+		 * it when it closes (REQ-SNW-004: Escape gives the focus back).
+		 *
+		 * @param {boolean} open Whether the picker is open now.
+		 * @return {void}
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-palette-must-not-cover-the-grid-it-drops-onto-req-snw-004
+		 */
+		moveFocusWithPicker(open) {
+			if (open) {
+				const active = document.activeElement
+				this.pickerOpener = active && active !== document.body ? active : null
+				this.$nextTick(() => {
+					const search = document.querySelector('[data-testid="cn-widget-picker-search"] input, input[data-testid="cn-widget-picker-search"]')
+					search?.focus()
+				})
+				return
+			}
+			const opener = this.pickerOpener
+			this.pickerOpener = null
+			const active = document.activeElement
+			const lost = !active || active === document.body || !active.isConnected
+				|| Boolean(active.closest?.('[data-testid="cn-widget-picker"]'))
+			if (opener?.isConnected && lost) {
+				this.$nextTick(() => opener.focus())
+			}
+		},
+
 		syncPicker(open) {
 			const kit = this.pageEditor
 			if (!kit || Boolean(kit.pickerOpen) === Boolean(open)) {
