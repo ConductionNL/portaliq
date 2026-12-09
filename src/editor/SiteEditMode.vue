@@ -167,22 +167,6 @@
 			data-testid="site-edit-notice">
 			{{ state.notice }}
 		</NcNoteCard>
-		<NcNoteCard
-			v-else-if="leaving"
-			type="warning"
-			data-testid="site-edit-unsaved">
-			<p>
-				{{
-					t(
-						'portaliq',
-						'You have unsaved changes. Save the draft first, or stop editing and lose them.',
-					)
-				}}
-			</p>
-			<NcButton @click="leave(true)">
-				{{ t('portaliq', 'Stop editing and lose the changes') }}
-			</NcButton>
-		</NcNoteCard>
 		<NcNoteCard v-else-if="state.dirty" type="warning">
 			{{ t('portaliq', 'Unsaved changes. Save the draft to keep them.') }}
 		</NcNoteCard>
@@ -215,6 +199,14 @@
 			published
 			@restore="restore"
 			@close="historyOpen = false" />
+		<!-- Leaving with unsaved changes asks the page builder's question
+		     (nextcloud-vue CnPageLeaveDialog, board LpEdit): Do not save,
+		     Keep editing or Save. -->
+		<CnPageLeaveDialog
+			:open="leaving"
+			:pageName="state.page?.title || ''"
+			data-testid="site-edit-leave"
+			@choose="onLeaveChoice" />
 		<CnPublishPageDialog
 			:open="confirmingPublish"
 			:pageName="state.page?.title || ''"
@@ -243,7 +235,7 @@
 </template>
 
 <script>
-import { CnConfirmDialog, CnPageHistoryDialog, CnPublishPageDialog } from '@conduction/nextcloud-vue'
+import { CnConfirmDialog, CnPageHistoryDialog, CnPageLeaveDialog, CnPublishPageDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { register, translate, translatePlural } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
@@ -324,6 +316,7 @@ export default {
 		PageGridEditor,
 		CnConfirmDialog,
 		CnPageHistoryDialog,
+		CnPageLeaveDialog,
 		CnPublishPageDialog,
 		SiteMenuPanel,
 		SitePagesPanel,
@@ -719,8 +712,30 @@ export default {
 		},
 
 		/**
-		 * Leave edit mode. With unsaved changes the first press asks; the
-		 * second, explicit one leaves and drops them.
+		 * The answer to Save changes?: Do not save leaves and drops the
+		 * changes, Keep editing stays, Save writes the draft and leaves once
+		 * it is saved (a refused save keeps the editor open with its error).
+		 *
+		 * @param {string} choice `discard`, `keep` or `save`.
+		 * @return {Promise<void>}
+		 *
+		 * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-an-editor-must-be-able-to-edit-a-page-in-place-on-the-portal-req-pie-006
+		 */
+		async onLeaveChoice(choice) {
+			this.leaving = false
+			if (choice === 'discard') {
+				this.leave(true)
+			} else if (choice === 'save') {
+				await this.editor.saveDraft()
+				if (!this.state.dirty) {
+					this.leave(true)
+				}
+			}
+		},
+
+		/**
+		 * Leave edit mode. With unsaved changes it asks first (Save
+		 * changes?); a forced leave drops them.
 		 *
 		 * @param {boolean} force Leave even with unsaved changes.
 		 * @return {void}

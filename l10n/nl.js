@@ -2085,8 +2085,6 @@ OC.L10N.register(
         "Edit this page": "Deze pagina bewerken",
         "Editing": "Bewerken",
         "Stop editing": "Stoppen met bewerken",
-        "You have unsaved changes. Save the draft first, or stop editing and lose them.": "Je hebt wijzigingen die niet zijn opgeslagen. Sla eerst het concept op, of stop met bewerken en raak ze kwijt.",
-        "Stop editing and lose the changes": "Stoppen en wijzigingen kwijtraken",
         "Add a widget": "Een widget toevoegen",
         "Pick a widget, or drag one onto the page. You can move and resize it afterwards.": "Kies een widget, of sleep er een op de pagina. Daarna kun je hem verplaatsen en van formaat veranderen.",
         "Parent page": "Bovenliggende pagina",
