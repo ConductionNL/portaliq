@@ -15,7 +15,7 @@
 
 ## 3. Verify
 
-- [ ] 3.1 Live e2e: site-page-editing, site-widget-palette, site-shared-page-blocks, page-public-on-purpose.
+- [x] 3.1 Live e2e: site-page-editing, site-widget-palette, site-shared-page-blocks, page-public-on-purpose.
   Run 8 Dec 2026 on a sandbox Nextcloud 34 (sqlite, OpenRegister main 80d9aaa2, portaliq development 02927b36, ci-seed.sh):
   site-page-editing 7 passed / 1 skipped (S5: add by click and by drag, configure, draft, publish on the kit canvas);
   page-public-on-purpose and mijn-page-editing green; site-shared-page-blocks REQ-SPB-002 green after moving it from the
@@ -30,6 +30,10 @@
   Rewriting it found that opening the picker no longer put the caret in its search and closing it no longer gave the
   focus back (REQ-SNW-004): `PageGridEditor` now moves the focus itself (the picker is a dialog the host opens from its
   own button). The fourth, Escape in the search, waits on nextcloud-vue#3403 (NcModal skips Escape in a text field).
+  Done 9 Dec 2026 (widget-kit-3; sandbox NC34 sqlite, OpenRegister main, portaliq development on nextcloud-vue
+  2.312.0-dev.89, which carries #3403; ci-seed.sh + seed-cms.sh, PORTALIQ_E2E_PORTAL=open-tilburg): the four specs
+  together 18 passed / 1 skipped: site-widget-palette 4/4 (Escape in the search closes the picker), site-shared-page-blocks
+  3/3, site-page-editing and page-public-on-purpose green.
 - [x] 3.2 Board comparison against PtPage on design-system main.
   Pass (widget-kit-3, 8 Dec 23:15Z, sandbox NC34 at 1440x900, page /afval of the Zuiddrecht set, standalone
   /pages/:id/layout and the page's Layout tab): (1) the kit's widget menu fell into flow above every cell, so the "…"
@@ -41,4 +45,5 @@
   REQ-PIE-013); Publish and History sit in the layout bar (the page header has View, Edit, More). Done 9 Dec 2026:
   nextcloud-vue 2.312.0-dev.87 carries #3393 (the menu rule `.cn-page-editor__cell > .cn-page-editor__menu` is in the
   bundled stylesheet); portaliq bumped to it, `check:specs`, `build:admin`, `build:site` green.
-- [ ] 3.3 Tick hydra `shared-page-editor-kit` 4.3.
+- [x] 3.3 Tick hydra `shared-page-editor-kit` 4.3.
+  Done 9 Dec 2026 together with 4.1 (portaliq's site palette is the kit picker, its specs green live).
