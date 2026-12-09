@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(globalThis.webpackChunkportaliq_docs)?globalThis.webpackChunkportaliq_docs:globalThis.webpackChunkportaliq_docs=[]).push([[6236],{6236(a,r,s){s.d(r,{createCynefinServices:()=>i.t});var i=s(9760);s(184)}}]);

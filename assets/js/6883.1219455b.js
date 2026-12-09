@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(globalThis.webpackChunkportaliq_docs)?globalThis.webpackChunkportaliq_docs:globalThis.webpackChunkportaliq_docs=[]).push([[6883],{6883(a,r,s){s.d(r,{createInfoServices:()=>o.v});var o=s(6744);s(184)}}]);
