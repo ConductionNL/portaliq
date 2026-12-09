@@ -23,6 +23,13 @@
   `widget-palette`, the palette deleted when the shared picker came in (pages-on-shared-widget-gallery); they need
   rewriting to `cn-widget-picker` (picker adoption, lane PG). The palette spec also seeds portal `demo` (set
   PORTALIQ_E2E_PORTAL on an instance without it).
+  Run 9 Dec 2026 (widget-kit-3; sandbox NC34 sqlite, OpenRegister main, portaliq development 605d58e0 on nextcloud-vue
+  2.312.0-dev.87): site-page-editing 8 passed / 1 skipped (S3 keyboard move and S4 green here, so the 9 Dec PostgreSQL
+  reds were the slower stack, not the canvas); site-widget-palette and REQ-SPB-005 rewritten from the deleted palette to
+  the shared picker (`cn-widget-picker-*`; lane PG is closed): site-shared-page-blocks 3/3, site-widget-palette 3/4.
+  Rewriting it found that opening the picker no longer put the caret in its search and closing it no longer gave the
+  focus back (REQ-SNW-004): `PageGridEditor` now moves the focus itself (the picker is a dialog the host opens from its
+  own button). The fourth, Escape in the search, waits on nextcloud-vue#3403 (NcModal skips Escape in a text field).
 - [x] 3.2 Board comparison against PtPage on design-system main.
   Pass (widget-kit-3, 8 Dec 23:15Z, sandbox NC34 at 1440x900, page /afval of the Zuiddrecht set, standalone
   /pages/:id/layout and the page's Layout tab): (1) the kit's widget menu fell into flow above every cell, so the "…"

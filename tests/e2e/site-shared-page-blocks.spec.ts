@@ -347,7 +347,7 @@ test.describe('site-shared-page-blocks', () => {
 	})
 
 	// @e2e portal-shared-page-blocks::an-editor-places-a-block-on-a-page
-	test("REQ-SPB-005: an editor places the block from the palette, and the block's page lists the page once published", async ({
+	test("REQ-SPB-005: an editor places the block from the picker, and the block's page lists the page once published", async ({
 		page,
 		request,
 	}) => {
@@ -362,19 +362,28 @@ test.describe('site-shared-page-blocks', () => {
 		await signIn(page)
 		await openDesigner(page, `/pages/${contactPageId}/layout`)
 		await page.getByTestId('designer-add-widget').click()
-		await expect(page.getByTestId('widget-palette')).toBeVisible()
+		const picker = page.getByTestId('cn-widget-picker')
+		await expect(picker).toBeVisible()
 		// "bl" finds the entry in both languages: "Gedeeld blok", "Shared block".
-		await page.getByTestId('widget-palette-search').fill('bl')
-		await page.getByTestId('widget-palette-tile-sharedBlock').press('Enter')
-		await expect(page.getByTestId('widget-palette')).toBeHidden()
+		await picker.getByTestId('cn-widget-picker-search').fill('bl')
+		await picker.getByTestId('cn-widget-picker-card-sharedBlock').click()
+		await picker.getByTestId('cn-widget-picker-add').click()
 
-		await page
-			.getByTestId('designer-canvas')
-			.locator('[data-widget-key="sharedBlock"]')
-			.click()
-		await page
-			.getByTestId('designer-field-block')
+		await picker.getByTestId('cn-widget-picker-cancel').click()
+		await expect(picker).toHaveCount(0)
+
+		// Which block it shows is chosen in its settings, through the widget menu.
+		await configureWidget(page, 'sharedBlock-1')
+		const configure = page.getByTestId('designer-configure-dialog')
+		await expect(configure).toBeVisible()
+		await configure
+			.getByTestId('field-list-form-block')
 			.selectOption({ label: BLOCK_TITLE })
+		await configure.getByTestId('cn-widget-style-save').click()
+		await expect(configure).toHaveCount(0)
+		await expect(
+			page.getByTestId('designer-canvas').locator('[data-widget-key="sharedBlock"]'),
+		).toBeVisible()
 		await page.getByTestId('designer-save-draft').click()
 
 		const stored = async () =>
