@@ -478,8 +478,8 @@ class PageEditorServiceTest extends TestCase {
 
 
 	/**
-	 * The editor groups reach the Mijn page grid schema's writes, and its
-	 * read rule is unchanged (mijn-pages-on-grid REQ-MPG-007).
+	 * The editor groups reach the Mijn page grid schema's writes, and they
+	 * read it beside the staff group (mijn-pages-on-grid REQ-MPG-007).
 	 *
 	 * @return void
 	 *
@@ -487,14 +487,33 @@ class PageEditorServiceTest extends TestCase {
 	 */
 	public function testTheEditorGroupsReachTheMijnPageGrid(): void {
 		$this->seedRead = ['portaliq-medewerkers'];
-		$this->service(isAdmin: true)->setEditorGroups(['redactie']);
+		$this->service(isAdmin: true)->setEditorGroups(['redactie', 'communicatie']);
 
 		foreach (['create', 'update', 'delete'] as $action) {
-			$this->assertSame(['redactie'], $this->writtenBySlug['portalPageGrid'][$action] ?? null, $action);
+			$this->assertSame(['redactie', 'communicatie'], $this->writtenBySlug['portalPageGrid'][$action] ?? null, $action);
 		}
 
-		$this->assertSame(['portaliq-medewerkers'], $this->writtenBySlug['portalPageGrid']['read']);
+		$this->assertSame(['portaliq-medewerkers', 'redactie', 'communicatie'], $this->writtenBySlug['portalPageGrid']['read']);
 	}//end testTheEditorGroupsReachTheMijnPageGrid()
+
+
+	/**
+	 * A group the setting no longer names leaves the Mijn page grid's read
+	 * rule; the staff group stays and is not added twice (REQ-MPG-007).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-writes-to-a-mijn-pages-grid-must-be-governed-by-the-editor-groups-req-mpg-007
+	 */
+	public function testAFormerEditorGroupLeavesTheMijnPageGridRead(): void {
+		$this->seedRead = ['portaliq-medewerkers', 'oud'];
+		$this->service(isAdmin: true)->applyToSchema(['redactie', 'portaliq-medewerkers'], ['oud']);
+
+		$this->assertSame(['portaliq-medewerkers', 'redactie'], $this->writtenBySlug['portalPageGrid']['read']);
+		foreach (['create', 'update', 'delete'] as $action) {
+			$this->assertSame(['redactie', 'portaliq-medewerkers'], $this->writtenBySlug['portalPageGrid'][$action], $action);
+		}
+	}//end testAFormerEditorGroupLeavesTheMijnPageGridRead()
 
 
 	/**
@@ -532,6 +551,8 @@ class PageEditorServiceTest extends TestCase {
 		foreach (['create', 'update', 'delete'] as $action) {
 			$this->assertSame([], $this->writtenBySlug['portalPageGrid'][$action], $action);
 		}
+
+		$this->assertNotContains('redactie', $this->writtenBySlug['portalPageGrid']['read']);
 	}//end testClearingTheSettingClosesTheMijnPageGrid()
 
 
@@ -915,5 +936,6 @@ class PageEditorServiceTest extends TestCase {
 
 		$this->assertTrue($this->service(mapper: $mapper)->applyToSchema(['redacteuren']));
 		$this->assertSame(['redacteuren'], $mapper->updated['portalPageGrid']['update']);
+		$this->assertSame(['redacteuren'], $mapper->updated['portalPageGrid']['read']);
 	}//end testAGridWithANonArrayAuthorizationGetsAFreshBlock()
 }//end class

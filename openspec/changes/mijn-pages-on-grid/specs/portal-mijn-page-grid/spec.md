@@ -124,12 +124,22 @@ On a contribution page, the buildiq square SHALL stand in the header's utility r
 
 ### Requirement: Writes to a Mijn page's grid MUST be governed by the editor groups (REQ-MPG-007)
 
-Who may edit a portal's Mijn pages SHALL be the portal's page editor groups, checked at the write (Ruben, 7 Dec 2026). Applying the editor groups SHALL write them into the `portalPageGrid` schema's create, update and delete rules, as for `page` and `menu`. Membership of the portal's `adminGroups` SHALL NOT by itself allow the write. Its read rule SHALL name `portaliq-medewerkers` only; residents read a grid only through the portal API. A portal account SHALL never be offered editing and SHALL never pass the write (REQ-PIE-009). Clearing the editor groups SHALL restrict the writes to administrators.
+Who may edit a portal's Mijn pages SHALL be the portal's page editor groups, checked at the write (Ruben, 7 Dec 2026). Applying the editor groups SHALL write them into the `portalPageGrid` schema's create, update and delete rules, as for `page` and `menu`. Membership of the portal's `adminGroups` SHALL NOT by itself allow the write. Its read rule SHALL name `portaliq-medewerkers` and the editor groups, because OpenRegister finds an object under its read rule before it updates or deletes it (Ruben, 9 Dec 2026); a group the setting no longer names SHALL leave the read rule. Residents read a grid only through the portal API. A portal account SHALL never be offered editing and SHALL never pass the write (REQ-PIE-009). Clearing the editor groups SHALL restrict the writes to administrators.
 
 #### Scenario: The editor groups reach the grid schema
 - **GIVEN** the editor groups `redactie`
 - **WHEN** they are applied
-- **THEN** the `portalPageGrid` schema's create, update and delete rules name `redactie`, and its read rules are unchanged
+- **THEN** the `portalPageGrid` schema's create, update and delete rules name `redactie`, and its read rules name `portaliq-medewerkers` and `redactie`
+
+#### Scenario: An editor outside the staff group saves and restores the grid
+- **GIVEN** a user in the editor group `redactie` who is not in `portaliq-medewerkers` and not an administrator
+- **WHEN** they publish a Mijn page's grid and later restore the standard layout
+- **THEN** the publish updates the stored grid and the restore deletes it, neither refused as not found
+
+#### Scenario: A grid removed meanwhile is named as removed
+- **GIVEN** an editor who opened a Mijn page's grid
+- **WHEN** the grid is removed before their save, and the write is answered as not found
+- **THEN** the editor reads that the layout was removed and that reloading continues from the standard layout, not that the page no longer exists
 
 #### Scenario: A non-editor is refused at the write
 - **GIVEN** an authenticated Nextcloud user in no editor group and without admin rights

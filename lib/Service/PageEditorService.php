@@ -312,7 +312,7 @@ class PageEditorService implements PageEditorServiceInterface {
 
 		$this->grantWrites(mapper: $mapper, schema: $schema, groups: $groups, previous: $previous);
 		$this->governFollowers(mapper: $mapper, groups: $groups, previous: $previous);
-		$this->governGrid(mapper: $mapper, groups: $groups);
+		$this->governGrid(mapper: $mapper, groups: $groups, previous: $previous);
 
 		return true;
 	}//end governSchemas()
@@ -345,18 +345,21 @@ class PageEditorService implements PageEditorServiceInterface {
 
 	/**
 	 * Write the editor groups into the Mijn page grid schema's create, update
-	 * and delete rules, and nothing else: a portal's administrators get no
-	 * grant of their own and the read rule stays as shipped. With no editor
-	 * groups only administrators write (REQ-MPG-007).
+	 * and delete rules, and add them to its read rule: a portal's
+	 * administrators get no grant of their own. The editor groups read the
+	 * grid because OpenRegister finds an object under its read rule before it
+	 * updates or deletes it. With no editor groups only administrators write
+	 * (REQ-MPG-007).
 	 *
-	 * @param object        $mapper The OpenRegister schema mapper.
-	 * @param array<string> $groups The editor groups.
+	 * @param object        $mapper   The OpenRegister schema mapper.
+	 * @param array<string> $groups   The editor groups.
+	 * @param array<string> $previous The groups configured before, which leave the read rule.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-writes-to-a-mijn-pages-grid-must-be-governed-by-the-editor-groups-req-mpg-007
 	 */
-	private function governGrid(object $mapper, array $groups): void {
+	private function governGrid(object $mapper, array $groups, array $previous): void {
 		$schema = $mapper->findByApplicationAndSlug(slug: self::GRID_SLUG, application: AppIdentity::APP_ID);
 		if ($schema === null) {
 			return;
@@ -370,6 +373,8 @@ class PageEditorService implements PageEditorServiceInterface {
 		foreach (self::WRITE_ACTIONS as $action) {
 			$authorization[$action] = array_values($groups);
 		}
+
+		$authorization['read'] = $this->readRule(rules: (array)($authorization['read'] ?? []), groups: $groups, previous: $previous);
 
 		$schema->setAuthorization($authorization);
 		$mapper->update($schema);

@@ -29,7 +29,7 @@ import {
 	replaceWidgetProps,
 	setWidgetProp,
 } from './gridModel.js'
-import { isGridExists } from './gridSaver.js'
+import { isGridExists, isGridGone } from './gridSaver.js'
 import {
 	bodyFor,
 	discardPayload,
@@ -174,12 +174,15 @@ function failureMessage(t, failure) {
 
 /**
  * The state's changes for a conflict: the conflict and its sentence. A page
- * that already has a grid is told so, since reloading opens that grid.
+ * that already has a grid is told so, since reloading opens that grid; a grid
+ * removed since it was opened is told so, since reloading opens the standard
+ * layout.
  *
  * @param {(app: string, text: string, vars?: object) => string} t The translate function.
  * @param {{changedAt: string}} error The conflict.
  * @return {{conflict: object, error: string}} The state's changes.
  * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-hold-at-most-one-grid-req-mpg-010
+ * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-writes-to-a-mijn-pages-grid-must-be-governed-by-the-editor-groups-req-mpg-007
  */
 export function conflictFailure(t, error) {
 	if (isGridExists(error)) {
@@ -188,6 +191,15 @@ export function conflictFailure(t, error) {
 			error: t(
 				'portaliq',
 				'This page already has a layout, so yours was not stored as a second one. Reload the page to edit that layout.',
+			),
+		}
+	}
+	if (isGridGone(error)) {
+		return {
+			conflict: { changedAt: error.changedAt },
+			error: t(
+				'portaliq',
+				'This layout was removed after you opened it, for example by restoring the standard layout. Reload the page to continue from the standard layout.',
 			),
 		}
 	}
