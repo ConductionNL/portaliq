@@ -26,7 +26,7 @@ import { request } from '@playwright/test'
 import { mkdirSync, readFileSync, writeFileSync } from 'fs'
 import * as path from 'path'
 import { resolveBaseURL } from './base-url.ts'
-import { configureWidget } from './kit-page-editor.ts'
+import { configureWidget, widgetMenu } from './kit-page-editor.ts'
 
 const BASE = resolveBaseURL()
 const SITE = `${BASE}/index.php/apps/portaliq/site`
@@ -746,6 +746,54 @@ test.describe('portal page editing in place', () => {
 		await expect(page.getByTestId('site-edit-mode')).toHaveCount(0)
 		await expect(page.getByTestId('site-page')).toBeVisible()
 
+		await api.dispose()
+	})
+
+	// The kit's remove flow (hydra shared-page-editor-kit 5.2): Remove asks
+	// first in the shared dialog; Cancel keeps the widget, Remove takes it off
+	// the draft only, and the live page keeps it until a publish.
+	test('S5b: Remove on a placed widget asks first; Cancel keeps it, Remove takes it off the draft and the live page keeps it', async ({
+		page,
+	}) => {
+		const api = await adminApi()
+		await loginToNextcloud(page, ADMIN_USER, ADMIN_PASS)
+		await page.goto(`${SITE}?route=${encodeURIComponent(IN_PLACE_ROUTE)}`)
+		await page.getByTestId('cn-buildiq-square').click()
+		await page.getByTestId('cn-buildiq-square-action-edit').click()
+		await expect(page.getByTestId('site-edit-mode')).toBeVisible({
+			timeout: 60_000,
+		})
+		const widget = page.getByTestId('designer-widget-fixture-text')
+		await expect(widget).toBeVisible()
+
+		await widgetMenu(page, 'fixture-text', 'remove')
+		const dialog = page.getByTestId('cn-remove-widget-dialog')
+		await expect(dialog).toBeVisible()
+		await dialog.getByTestId('cn-remove-widget-cancel').click()
+		await expect(dialog).toHaveCount(0)
+		await expect(widget, 'Cancel keeps the widget').toBeVisible()
+
+		await widgetMenu(page, 'fixture-text', 'remove')
+		await expect(dialog).toBeVisible()
+		await dialog.getByTestId('cn-remove-widget-confirm').click()
+		await expect(dialog).toHaveCount(0)
+		await expect(widget, 'Remove takes it off the grid').toHaveCount(0)
+
+		await page.getByTestId('site-edit-save').click()
+		await expect(page.getByTestId('site-edit-notice')).toBeVisible()
+		const stored = await storedPage(api)
+		expect(
+			stored.draftBody.widgets.some((w: any) => w.id === 'fixture-text'),
+			'the draft no longer holds the removed widget',
+		).toBe(false)
+		expect(
+			stored.body.widgets.some((w: any) => w.id === 'fixture-text'),
+			'the live page keeps it until a publish',
+		).toBe(true)
+
+		await page.getByTestId('cn-buildiq-square').click()
+		await page.getByTestId('cn-buildiq-square-action-cancel').click()
+		await expect(page.getByTestId('site-edit-mode')).toHaveCount(0)
 		await api.dispose()
 	})
 
