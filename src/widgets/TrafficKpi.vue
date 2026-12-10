@@ -23,7 +23,7 @@
 		:count="count"
 		:countLabel="rangeLabel"
 		:emptyLabel="emptyLabel"
-		:showZeroCount="emptyState === ''"
+		:showZeroCount="showZero"
 		:loading="loading"
 		:variant="content.variant || 'default'"
 		:data-testid="content.testId || null" />
@@ -72,6 +72,19 @@ export default {
 				return 0
 			}
 			return Number(this.summary.totals[this.content.metric]) || 0
+		},
+
+		/**
+		 * Whether a total of 0 is drawn as a number: only once the report has
+		 * loaded and has records. While it loads the card shows its loading
+		 * state, because the library draws a 0 count before its loading state
+		 * and a 0 that is not yet known is a wrong number, not an empty one.
+		 *
+		 * @spec openspec/specs/portal-traffic-kpi-cards/spec.md#requirement-the-traffic-page-must-show-its-four-headline-numbers-as-kpi-cards
+		 * @return {boolean} True when a 0 total is a measured 0.
+		 */
+		showZero() {
+			return !this.loading && this.emptyState === ''
 		},
 
 		/**
