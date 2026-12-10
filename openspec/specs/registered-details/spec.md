@@ -164,3 +164,30 @@ rule under its heading, as between its notes.
 #### Scenario: A notice on a card takes the set's warning ground
 - **WHEN** the kvk set names the waiting badge's ground (`--nldesign-website-account-task-badge-warning-background`, #fff3e0) and no `--nldesign-website-record-notice-background`
 - **THEN** the Vestiging card's pending-change notice is drawn on #fff3e0, as board kvk/PtCompany; a set without either keeps the mixed warning tint
+
+### Requirement: A resident's own record may be drawn as the record page (REQ-IRD-007)
+A portal whose `detailsRecord` sets `person: true` MUST draw a resident's own BRP record with the same cards,
+columns and buttons as a linked record (board frankendesk/PtMyData). Read for the resident themselves (never for
+an employee filling a form in), the person record MUST carry their current partner and living children as
+OpenRegister's family lookup minimises them (name, relation, birth year; never a BSN, a full birth date or an
+address) and the contact details of their own portal account (the preferred confirmed e-mail address and
+telephone number, and the message language). A row MAY end in a muted line naming its source (`meta`) or in a
+link (`link`); a list MAY keep only the items whose paths hold given values (`where`); a head button MAY ask for
+the export of everything (`do: exportAll`) and MAY take the danger tone. Values MAY be read as an age from a birth
+year (`|age`), a language name (`|language`), a masked number with dots (`|masked`) and a Dutch postcode
+with its space (`|postcode`). `columns: even` draws two equal columns.
+
+#### Scenario: Noor opens Mijn gegevens on Mijn Lindenmark
+- **WHEN** Noor Lindqvist (DigiD, BSN ending in 731, the mock BRP source) opens Mijn gegevens
+- **THEN** the card "Wat wij van u weten" reads Naam, Geboortedatum, Persoonsnummer "•••• 3731", Adres
+  "Kastanjehof 4, 1017 KH Lindenstad" and Gezin "Ava Lindqvist, dochter (12)", each ending in "bevolkingsregister",
+  then E-mail "noor@voorbeeld.example" ending in "wijzig"; the side card "Machtigingen" says she acts for Ava;
+  the head offers "Exporteren als bestand", "Verbetering vragen" and a red "Verwijdering vragen"
+
+#### Scenario: An empty contact row is left out
+- **WHEN** the account has no confirmed telephone number and no message language
+- **THEN** the Telefoon and Taal rows are left out
+
+#### Scenario: Nothing extra for an employee
+- **WHEN** an employee looks a resident up by BSN to fill a form in
+- **THEN** the answer carries no family and no contact details

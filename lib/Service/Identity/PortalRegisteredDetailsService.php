@@ -97,7 +97,7 @@ class PortalRegisteredDetailsService implements PortalRegisteredDetailsServiceIn
 		$reference = trim((string)($account['identityRef'] ?? ''));
 		$kind      = $this->kindOf(identityType: (string)($account['identityType'] ?? ''), reference: $reference);
 		if ($kind === 'person') {
-			return $this->person(bsn: $reference);
+			return $this->ownPerson(bsn: $reference, account: $account);
 		}
 
 		if ($kind === 'company') {
@@ -106,6 +106,30 @@ class PortalRegisteredDetailsService implements PortalRegisteredDetailsServiceIn
 
 		return $this->linkedRecord(account: $account);
 	}//end forSubject()
+
+	/**
+	 * The resident's own person record, with their family and the contact
+	 * details of their account (board frankendesk/PtMyData).
+	 *
+	 * @param string               $bsn     The BSN of the caller's own account.
+	 * @param array<string, mixed> $account The caller's own portal account.
+	 *
+	 * @return array<string, mixed> As person().
+	 *
+	 * @spec openspec/specs/registered-details/spec.md#requirement-a-residents-own-record-may-be-drawn-as-the-record-page-req-ird-007
+	 */
+	private function ownPerson(string $bsn, array $account): array {
+		$answer = $this->person(bsn: $bsn);
+		if (($answer['available'] ?? false) !== true) {
+			return $answer;
+		}
+
+		$extras = new OwnRecordExtras(container: $this->container);
+		$answer['person']['family']  = $extras->family(bsn: $bsn);
+		$answer['person']['contact'] = $extras->contact(account: $account);
+
+		return $answer;
+	}//end ownPerson()
 
 	/**
 	 * The object the account is linked to, for an account without a

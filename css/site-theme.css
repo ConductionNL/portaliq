@@ -215,13 +215,14 @@
  * AA on white. Text and outline carry the meaning together with the words.
  */
 .pq-site .utrecht-button--secondary-action.utrecht-button--danger {
+	/* A set without the dark error colour (frankendesk) takes its error colour. */
 	--_utrecht-button-hint-color: var(
 		--utrecht-button-secondary-action-danger-color,
-		var(--nldesign-color-error-hover, currentcolor)
+		var(--nldesign-color-error-hover, var(--nldesign-color-error, currentcolor))
 	);
 	--_utrecht-button-hint-border-color: var(
 		--utrecht-button-secondary-action-danger-border-color,
-		var(--nldesign-color-error-hover, currentcolor)
+		var(--nldesign-color-error-hover, var(--nldesign-color-error, currentcolor))
 	);
 }
 
@@ -6047,6 +6048,11 @@ body:has(.pq-plain__header) .pq-site__skip {
 	align-items: start;
 }
 
+/* Two equal columns (detailsRecord.columns 'even', board frankendesk/PtMyData). */
+.pq-record-details__columns--even {
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
 @media (max-width: 960px) {
 	.pq-record-details__columns {
 		grid-template-columns: minmax(0, 1fr);
@@ -6173,6 +6179,32 @@ body:has(.pq-plain__header) .pq-site__skip {
 .pq-record-card__row > dd {
 	font-weight: 500;
 	white-space: pre-line;
+}
+
+/* Rows that end in a muted source line or a link (board frankendesk/PtMyData). */
+.pq-record-card__rows--ends {
+	grid-template-columns: var(--_pq-record-label, 220px) minmax(0, 1fr) auto;
+}
+
+.pq-record-details__column--aside .pq-record-card__rows--ends {
+	--_pq-record-label: 180px;
+}
+
+.pq-record-card__row > dd.pq-record-card__row-end {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 4px 8px;
+	padding-inline-start: 16px;
+	font-size: 0.8125rem;
+	font-weight: 400;
+	text-align: end;
+	white-space: normal;
+}
+
+.pq-record-card__row > dd.pq-record-card__row-end .pq-record-details__meta {
+	font-size: inherit;
 }
 
 .pq-record-card__notice {

@@ -27,6 +27,8 @@
 				"displayName": "{{cast:noor.displayName}}",
 				"identityType": "digid",
 				"identityRef": "{{cast:noor.bsn}}",
+				"email": "{{cast:noor.email}}",
+				"messageLanguage": "nl",
 				"status": "active",
 				"contactChannel": "portal",
 				"contactAddresses": [
