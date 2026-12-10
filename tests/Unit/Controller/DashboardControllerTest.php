@@ -24,6 +24,7 @@ namespace OCA\Portaliq\Tests\Unit\Controller;
 
 use OCA\Portaliq\Controller\DashboardController;
 use OCA\Portaliq\Controller\PreferencesController;
+use OCA\Portaliq\Service\PageBootState;
 use OCA\Portaliq\Service\AdminMenuAccess;
 use OCA\Portaliq\Service\Identity\NextcloudRegistrationDoor;
 use OCP\AppFramework\Http;
@@ -53,6 +54,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Portaliq\Controller\DashboardController
  * @uses   \OCA\Portaliq\Controller\PreferencesController
+ * @uses   \OCA\Portaliq\Service\PageBootState
  */
 class DashboardControllerTest extends TestCase {
 
@@ -160,7 +162,13 @@ class DashboardControllerTest extends TestCase {
 		);
 		$preferences = new PreferencesController($this->createMock(IRequest::class), $config, $session);
 
-		(new DashboardController($this->createMock(IRequest::class), $this->access(staff: true), $state, null, null, null, $preferences))->page();
+		$controller = new DashboardController(
+			request: $this->createMock(originalClassName: IRequest::class),
+			access: $this->access(staff: true),
+			initialState: $state,
+			bootState: new PageBootState(preferences: $preferences)
+		);
+		$controller->page();
 
 		$this->assertArrayHasKey('walkthrough_preferences', $lazy);
 		$this->assertSame(['seen' => '3', 'progress' => null], $lazy['walkthrough_preferences']());
@@ -281,7 +289,7 @@ class DashboardControllerTest extends TestCase {
 		$session->method('getUser')->willReturn(null);
 		$preferences = new PreferencesController($this->createMock(IRequest::class), $this->createMock(IConfig::class), $session);
 
-		(new DashboardController($this->createMock(IRequest::class), $this->access(staff: true), $state, null, null, null, $preferences))->page();
+		(new DashboardController($this->createMock(IRequest::class), $this->access(staff: true), $state, null, null, null, new PageBootState(preferences: $preferences)))->page();
 
 		$this->assertArrayHasKey('walkthrough_preferences', $lazy);
 		$this->assertNull($lazy['walkthrough_preferences']());

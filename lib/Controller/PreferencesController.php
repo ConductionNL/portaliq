@@ -34,6 +34,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUserSession;
+use stdClass;
 
 /**
  * Per-user preferences controller.
@@ -137,6 +138,64 @@ class PreferencesController extends Controller {
 
 		return new JSONResponse(data: ['value' => $value]);
 	}//end setPreference()
+
+	/**
+	 * The stored value of one preference as {@see getPreference()} answers it, or false when that read fails.
+	 *
+	 * @param string $key The preference key.
+	 *
+	 * @return string|null|false The value (null when unset), or false on a failed read.
+	 *
+	 * @spec openspec/specs/dashboard-page/spec.md#REQ-DASH-001
+	 */
+	public function storedValue(string $key): string|null|false {
+		$response = $this->getPreference(key: $key);
+		$data     = $response->getData();
+		if ($response->getStatus() !== Http::STATUS_OK || is_array($data) === false || array_key_exists('value', $data) === false) {
+			return false;
+		}
+
+		if (is_string($data['value']) === false) {
+			return null;
+		}
+
+		return $data['value'];
+	}//end storedValue()
+
+	/**
+	 * Every preference the signed-in user stored for this app, as a page carries them.
+	 *
+	 * The shape nextcloud-vue's `user_preferences` initial state reads: `{values:
+	 * {<stored key>: <stored value>}}`, the stored key without its `pref_`
+	 * prefix. A key absent from `values` reads as never set, exactly as `{value:
+	 * null}` from {@see getPreference()}. Null without a signed-in user, so the
+	 * page carries nothing and the shell asks the endpoint as before.
+	 *
+	 * @return array{values: stdClass}|null The preferences, or null.
+	 *
+	 * @spec openspec/specs/dashboard-page/spec.md#REQ-DASH-004
+	 */
+	public function allPreferences(): ?array {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return null;
+		}
+
+		$uid    = $user->getUID();
+		$values = new stdClass();
+		foreach ($this->config->getUserKeys(userId: $uid, appName: AppIdentity::APP_ID) as $key) {
+			if (str_starts_with($key, 'pref_') === false) {
+				continue;
+			}
+
+			$value = $this->config->getUserValue(userId: $uid, appName: AppIdentity::APP_ID, key: $key, default: '');
+			if ($value !== '') {
+				$values->{substr($key, 5)} = $value;
+			}
+		}
+
+		return ['values' => $values];
+	}//end allPreferences()
 
 	/**
 	 * Restrict keys to a safe charset so callers cannot reach arbitrary
