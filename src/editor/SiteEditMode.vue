@@ -246,7 +246,7 @@ import SitePagesPanel from './SitePagesPanel.vue'
 import { pageHistoryLoader } from '../lib/pageHistory.js'
 import { defaultSizeFor } from '../lib/pageWidgetCatalogue.js'
 import { fetchCatalogueKinds } from '../site/lib/publicCatalogue.js'
-import { editorLanguage, libraryEntries } from './editorLanguage.js'
+import { libraryEntries } from './editorLanguage.js'
 import {
 	conflictFailure,
 	createFormRowFields,
@@ -259,6 +259,7 @@ import { instanceUrl } from './instanceUrl.js'
 import { blockTitles, createMijnGridSaver, mijnFirstGrid } from './mijnEditing.js'
 import { createPreviewReader, previewLine } from './mijnPreview.js'
 import { loadExcludedPaths } from './reportExclusion.js'
+import { signedInLanguage } from './signedInLanguage.js'
 
 import 'gridstack/dist/gridstack.css'
 import '@conduction/nextcloud-vue/css/index.css'
@@ -278,15 +279,7 @@ import '@conduction/nextcloud-vue/css/index.css'
  * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-portal-editor-speaks-the-editors-nextcloud-language
  */
 async function loadCatalogue() {
-	const lang = await editorLanguage({
-		fetchJson: (url) =>
-			fetch(url, {
-				headers: { Accept: 'application/json', 'OCS-APIRequest': 'true' },
-				credentials: 'include',
-			}).then((response) => (response.ok ? response.json() : null)),
-		url: instanceUrl('/ocs/v2.php/cloud/user?format=json'),
-		fallback: document.documentElement.lang || 'nl',
-	})
+	const lang = await signedInLanguage(document.documentElement.lang || 'nl')
 	if (lang !== 'nl') {
 		return
 	}

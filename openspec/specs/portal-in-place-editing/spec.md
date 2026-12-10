@@ -167,3 +167,10 @@ The edit mode on the portal SHALL show its own labels, and the labels of the nex
 - **WHEN** the editor chooses "Deze pagina bewerken"
 - **THEN** the edit bar reads "Widget toevoegen", "Ongedaan maken", "Concept opslaan" and "Publiceren"
 - **AND** the widget picker's search field reads "Widgets zoeken" and the publish dialog asks "Deze pagina publiceren?"
+
+#### Scenario: The buildiq square's menu speaks the same language as the edit bar
+- **GIVEN** an editor whose Nextcloud language is English
+- **AND** the portal serves the page with `lang="nl"`
+- **WHEN** the editor opens the menu under the buildiq square
+- **THEN** it reads "Edit page", "Add widget… (while editing)", "Pages…", "Menu…" and "Open in the admin environment"
+- **AND** for an editor whose Nextcloud language is Dutch it reads "Pagina bewerken", "Widget toevoegen… (bij bewerken)", "Pagina’s…", "Menu…" and "In de beheeromgeving openen"
