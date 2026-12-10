@@ -11,7 +11,8 @@
  * its output stay as they are (REQ-PGW-003).
  *
  * Each entry carries the renderer the visitor mounts, so the editor shows what
- * the visitor sees; `public: true` and `noChrome: true`, so nothing in the
+ * the visitor sees, wrapped so the registry's `content` (a placement's
+ * settings or a card's sample) reaches it as its props; `public: true` and `noChrome: true`, so nothing in the
  * shared dialog adds a style the visitor would not draw; the `portal-page`
  * surface; and the gallery fields from portalWidgetEntries.js. The form is a
  * FieldListForm bound to the key's fields.
@@ -34,6 +35,7 @@ import { defaultSizeFor, fieldsFor } from '../lib/pageWidgetCatalogue.js'
 import { humanise, widgetLabel } from '../lib/widgetLabels.js'
 import { metas } from '../site/widgets/index.js'
 import { PORTAL_PAGE_SURFACE, portalWidgetEntries } from './portalWidgetEntries.js'
+import { portalWidgetRenderer } from './portalWidgetRenderer.js'
 
 /**
  * A registry form for one key: FieldListForm bound to its fields.
@@ -111,7 +113,7 @@ export function registerPortalWidgets() {
 		registerDashboardWidget(type, {
 			...(library || {}),
 			...gallery,
-			renderer: library?.renderer || publicWidgetFor(type),
+			renderer: library?.renderer || portalWidgetRenderer(type, publicWidgetFor(type)),
 			form: fieldListFormFor(type, fields),
 			defaultContent: library?.defaultContent || {},
 			public: true,

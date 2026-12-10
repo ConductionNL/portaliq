@@ -79,8 +79,9 @@ test('every key the visitor mounts is described, with all gallery fields', () =>
 		assert.ok(entry.description.trim() !== '', `${entry.type}: description`)
 		assert.ok(!entry.description.includes('—'), `${entry.type}: no em-dash`)
 		assert.ok(Array.isArray(entry.synonyms) && entry.synonyms.length > 0)
+		// null: a block with nothing to draw shows its icon in the picker.
 		assert.ok(
-			entry.sampleContent && typeof entry.sampleContent === 'object',
+			entry.sampleContent === null || typeof entry.sampleContent === 'object',
 			`${entry.type}: sampleContent`,
 		)
 		for (const side of ['gridWidth', 'gridHeight']) {

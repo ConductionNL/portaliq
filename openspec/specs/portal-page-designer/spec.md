@@ -458,3 +458,21 @@ The page editor SHALL draw its layout canvas with nextcloud-vue's `CnPageEditor`
 - **GIVEN** a widget that is not shown on a public page
 - **WHEN** the canvas draws it
 - **THEN** its cell says "This widget is not shown on a public page", as before
+
+### Requirement: A picker miniature draws sample content, never an error or an empty state
+
+A card in the shared widget picker SHALL draw its portal widget from the widget's sample, handed to the widget as its props, the way a placement hands its settings. A widget that reads its data (the search in publications, a publication's page, the site menu, a shared block, the app contributions) SHALL draw a sample handed in through a prop and SHALL read, report and write nothing. A portal block without a sample SHALL show its icon, never a blank frame, a load error or "not found".
+
+#### Scenario: The search in publications shows sample results
+- **GIVEN** the picker is open on a site page
+- **WHEN** the card "Zoeken in publicaties" scrolls into view
+- **THEN** its miniature lists two sample publications
+- **AND** no request goes to the federation endpoint and no load error shows
+
+#### Scenario: A publication's page shows a sample publication
+- **WHEN** the card "Publicatie" scrolls into view
+- **THEN** its miniature shows the sample publication's title, not "Publication not found"
+
+#### Scenario: A layout widget draws its sample
+- **WHEN** the cards "Tabbladen", "Uitklapbare tekst", "Menu van de site", "Gedeeld blok" and "Bijdragen uit apps" scroll into view
+- **THEN** each draws its sample tabs, questions, menu, text or contributions, not a blank frame
