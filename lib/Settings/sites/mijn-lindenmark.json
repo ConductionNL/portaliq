@@ -533,6 +533,249 @@
 				"tasks",
 				"portaliq:meldingen"
 			]
+		},
+		"detailsRecord": {
+			"$comment": "Mijn gegevens after board frankendesk/PtMyData: Noor's own BRP record (detailsRecord.person) in two even columns, each row ending in the register it comes from, the account's contact rows ending in 'wijzig'. The board's 'Wie uw gegevens gebruikte' (a processing log) and the notice toggles have no source yet and are left out.",
+			"person": true,
+			"columns": "even",
+			"title": "Mijn gegevens",
+			"titles": {
+				"en": "My details",
+				"fr": "Mes données",
+				"de": "Meine Daten"
+			},
+			"intro": "Wat het ministerie over u weet en waar het vandaan komt. U kunt alles meenemen, laten verbeteren of laten verwijderen.",
+			"intros": {
+				"en": "What the ministry knows about you and where it comes from. You can take it all with you, or ask for it to be corrected or deleted.",
+				"fr": "Ce que le ministère sait de vous et d'où cela vient. Vous pouvez tout emporter, ou demander une correction ou une suppression.",
+				"de": "Was das Ministerium über Sie weiß und woher es stammt. Sie können alles mitnehmen oder eine Berichtigung oder Löschung beantragen."
+			},
+			"actions": [
+				{
+					"label": "Exporteren als bestand",
+					"labels": {
+						"en": "Export as a file",
+						"fr": "Exporter en fichier",
+						"de": "Als Datei exportieren"
+					},
+					"do": "exportAll",
+					"tone": "secondary"
+				},
+				{
+					"label": "Verbetering vragen",
+					"labels": {
+						"en": "Ask for a correction",
+						"fr": "Demander une correction",
+						"de": "Berichtigung beantragen"
+					},
+					"route": "/privacy",
+					"tone": "secondary"
+				},
+				{
+					"label": "Verwijdering vragen",
+					"labels": {
+						"en": "Ask for deletion",
+						"fr": "Demander la suppression",
+						"de": "Löschung beantragen"
+					},
+					"route": "/privacy",
+					"tone": "danger"
+				}
+			],
+			"main": [
+				{
+					"title": "Wat wij van u weten",
+					"titles": {
+						"en": "What we know about you",
+						"fr": "Ce que nous savons de vous",
+						"de": "Was wir über Sie wissen"
+					},
+					"labelWidth": 170,
+					"rows": [
+						{
+							"label": "Naam",
+							"labels": {
+								"en": "Name",
+								"fr": "Nom",
+								"de": "Name"
+							},
+							"value": "{name}",
+							"meta": "bevolkingsregister",
+							"metas": {
+								"en": "population register",
+								"fr": "registre de la population",
+								"de": "Melderegister"
+							}
+						},
+						{
+							"label": "Geboortedatum",
+							"labels": {
+								"en": "Date of birth",
+								"fr": "Date de naissance",
+								"de": "Geburtsdatum"
+							},
+							"value": "{birthDate|date}",
+							"meta": "bevolkingsregister",
+							"metas": {
+								"en": "population register",
+								"fr": "registre de la population",
+								"de": "Melderegister"
+							}
+						},
+						{
+							"label": "Persoonsnummer",
+							"labels": {
+								"en": "Personal number",
+								"fr": "Numéro personnel",
+								"de": "Personennummer"
+							},
+							"value": "{bsnMasked|masked}",
+							"meta": "bevolkingsregister",
+							"metas": {
+								"en": "population register",
+								"fr": "registre de la population",
+								"de": "Melderegister"
+							}
+						},
+						{
+							"label": "Adres",
+							"labels": {
+								"en": "Address",
+								"fr": "Adresse",
+								"de": "Adresse"
+							},
+							"value": "{address.street} {address.number}, {address.postcode|postcode} {address.city}",
+							"meta": "bevolkingsregister",
+							"metas": {
+								"en": "population register",
+								"fr": "registre de la population",
+								"de": "Melderegister"
+							}
+						},
+						{
+							"label": "Gezin",
+							"labels": {
+								"en": "Family",
+								"fr": "Famille",
+								"de": "Familie"
+							},
+							"value": "{family.0.name}, dochter ({family.0.birthYear|age})",
+							"values": {
+								"en": "{family.0.name}, daughter ({family.0.birthYear|age})",
+								"fr": "{family.0.name}, fille ({family.0.birthYear|age})",
+								"de": "{family.0.name}, Tochter ({family.0.birthYear|age})"
+							},
+							"meta": "bevolkingsregister",
+							"metas": {
+								"en": "population register",
+								"fr": "registre de la population",
+								"de": "Melderegister"
+							}
+						},
+						{
+							"label": "E-mail",
+							"labels": {
+								"en": "E-mail",
+								"fr": "E-mail",
+								"de": "E-Mail"
+							},
+							"value": "{contact.email}",
+							"link": {
+								"label": "wijzig",
+								"labels": {
+									"en": "change",
+									"fr": "modifier",
+									"de": "ändern"
+								},
+								"route": "/mijn/account"
+							}
+						},
+						{
+							"label": "Telefoon",
+							"labels": {
+								"en": "Telephone",
+								"fr": "Téléphone",
+								"de": "Telefon"
+							},
+							"value": "{contact.phone}",
+							"link": {
+								"label": "wijzig",
+								"labels": {
+									"en": "change",
+									"fr": "modifier",
+									"de": "ändern"
+								},
+								"route": "/mijn/account"
+							}
+						},
+						{
+							"label": "Taal",
+							"labels": {
+								"en": "Language",
+								"fr": "Langue",
+								"de": "Sprache"
+							},
+							"value": "{contact.language|language}",
+							"link": {
+								"label": "wijzig",
+								"labels": {
+									"en": "change",
+									"fr": "modifier",
+									"de": "ändern"
+								},
+								"route": "/mijn/account"
+							}
+						}
+					],
+					"note": "Gegevens uit een register wijzigt u niet hier. Klopt er iets niet? Vraag een verbetering; het register dat de bron is, beoordeelt uw verzoek.",
+					"noteTranslations": {
+						"en": "You do not change details from a register here. Is something wrong? Ask for a correction; the register they come from assesses your request.",
+						"fr": "Vous ne modifiez pas ici les données d'un registre. Une erreur ? Demandez une correction ; le registre d'origine examine votre demande.",
+						"de": "Daten aus einem Register ändern Sie nicht hier. Stimmt etwas nicht? Beantragen Sie eine Berichtigung; das Register, aus dem sie stammen, prüft Ihren Antrag."
+					}
+				}
+			],
+			"aside": [
+				{
+					"title": "Machtigingen",
+					"titles": {
+						"en": "Authorisations",
+						"fr": "Procurations",
+						"de": "Vollmachten"
+					},
+					"rows": [
+						{
+							"label": "U handelt voor",
+							"labels": {
+								"en": "You act for",
+								"fr": "Vous agissez pour",
+								"de": "Sie handeln für"
+							},
+							"value": "{family.0.name}, uw dochter",
+							"values": {
+								"en": "{family.0.name}, your daughter",
+								"fr": "{family.0.name}, votre fille",
+								"de": "{family.0.name}, Ihre Tochter"
+							},
+							"meta": "ouderlijk gezag, bevolkingsregister",
+							"metas": {
+								"en": "parental authority, population register",
+								"fr": "autorité parentale, registre de la population",
+								"de": "elterliche Sorge, Melderegister"
+							}
+						}
+					],
+					"link": {
+						"label": "Toegang tot zaken regelen",
+						"labels": {
+							"en": "Arrange access to cases",
+							"fr": "Gérer l'accès aux dossiers",
+							"de": "Zugang zu Vorgängen regeln"
+						},
+						"route": "/mijn/access"
+					}
+				}
+			]
 		}
 	},
 	"forms": [],

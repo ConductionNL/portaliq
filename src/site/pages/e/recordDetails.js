@@ -83,10 +83,13 @@ export function momentInWords(value, locale, now = new Date()) {
 /**
  * One value as text: a list joins its items on new lines, a date
  * (`|date`) reads "1 december 2026", a moment (`|moment`) "vandaag, 09.14 uur",
- * `|lower` in lower case and `|initials` the first letters of the capitalised words.
+ * `|lower` in lower case, `|initials` the first letters of the capitalised words,
+ * `|age` the years since a birth year, `|language` a language code by its name,
+ * `|masked` a masked number with dots (`****3731` reads "•••• 3731") and
+ * `|postcode` a Dutch postcode with its space ("1017 KH").
  *
  * @param {*} value The value.
- * @param {string} format '', 'date', 'moment', 'lower' or 'initials'.
+ * @param {string} format '', 'date', 'moment', 'lower', 'initials', 'age', 'language', 'masked' or 'postcode'.
  * @param {string} locale The reader's locale.
  * @param {Date} now Now.
  * @return {string}
@@ -111,7 +114,54 @@ function asText(value, format, locale, now) {
 	if (format === 'initials') {
 		return text.split(/\s+/).filter((part) => /^\p{Lu}/u.test(part)).map((part) => part[0]).join('').slice(0, 2)
 	}
+	if (format === 'age') {
+		return ageFrom(text, now)
+	}
+	if (format === 'language') {
+		return languageName(text, locale)
+	}
+	if (format === 'postcode') {
+		return text.replace(/^(\d{4})\s*([A-Za-z]{2})$/, '$1 $2')
+	}
+	if (format === 'masked') {
+		return text.replace(/^\*+/, '•••• ')
+	}
 	return text
+}
+
+/**
+ * The years since a birth year (`2014` reads "12" in 2026), or ''.
+ *
+ * @param {string} year A four-digit year.
+ * @param {Date} now Now.
+ * @return {string}
+ */
+function ageFrom(year, now) {
+	if (!/^\d{4}$/.test(year)) {
+		return ''
+	}
+	const years = now.getFullYear() - Number(year)
+	return years >= 0 ? String(years) : ''
+}
+
+/**
+ * A language code as the reader's language names it (`nl` reads "Nederlands"
+ * for a Dutch reader, "Dutch" for an English one), else the code.
+ *
+ * @param {string} code The language code.
+ * @param {string} locale The reader's locale.
+ * @return {string}
+ */
+function languageName(code, locale) {
+	if (!/^[a-z]{2,3}(-[A-Za-z]{2})?$/.test(code)) {
+		return code
+	}
+	try {
+		const name = new Intl.DisplayNames([locale || 'nl'], { type: 'language' }).of(code)
+		return name ? name.charAt(0).toLocaleUpperCase(locale || 'nl') + name.slice(1) : code
+	} catch {
+		return code
+	}
 }
 
 /**
@@ -130,7 +180,7 @@ export function filledFrom(template, record, locale = 'nl', now = new Date()) {
 	const text = String(template || '')
 	let asked = 0
 	let given = 0
-	const out = text.replace(/\{([A-Za-z0-9_.@]+)(?:\|(date|moment|lower|initials))?\}/g, (whole, path, format) => {
+	const out = text.replace(/\{([A-Za-z0-9_.@]+)(?:\|(date|moment|lower|initials|age|language|masked|postcode))?\}/g, (whole, path, format) => {
 		asked++
 		const value = asText(valueAt(record, path), format || '', locale, now)
 		if (value !== '') {
@@ -165,9 +215,32 @@ function linkOf(link, locale) {
 }
 
 /**
+ * A button of the page's head: a link, or `do: 'exportAll'` (ask for
+ * everything as one file, download-everything-we-hold). Its tone is
+ * primary, secondary, or danger (an outlined button in the danger colour,
+ * board frankendesk/PtMyData 'Verwijdering vragen').
+ *
+ * @param {object} action The config action.
+ * @param {string} locale The reader's locale.
+ * @return {object|null}
+ */
+function actionOf(action, locale) {
+	if (!action || typeof action !== 'object') {
+		return null
+	}
+	const tone = ['secondary', 'danger'].includes(action.tone) ? action.tone : 'primary'
+	if (action.do === 'exportAll') {
+		const label = textIn(action, 'label', locale)
+		return label === '' ? null : { label, route: '', href: '', icon: typeof action.icon === 'string' ? action.icon : '', tone, do: 'exportAll' }
+	}
+	const link = linkOf(action, locale)
+	return link ? { ...link, tone, do: '' } : null
+}
+
+/**
  * The items of a list in the record, each read through the config's templates.
  *
- * @param {object} list The config list (`path`, `code`, `mark`, `title`, `text`, `badge`; the badge's
+ * @param {object} list The config list (`path`, `where`, `code`, `mark`, `title`, `text`, `badge`; the badge's
  *                     `tone` fixed, or read from `badgeTone`: true is info, false done).
  * @param {object} record The record.
  * @param {string} locale The reader's locale.
@@ -179,7 +252,11 @@ function itemsOf(list, record, locale, now) {
 	if (!Array.isArray(items)) {
 		return []
 	}
-	return items.filter((item) => item && typeof item === 'object').map((item) => {
+	// `where` keeps the items whose paths hold the given values
+	// ({"relation": "child"}: the children of a family).
+	const where = list.where && typeof list.where === 'object' ? Object.entries(list.where) : []
+	return items.filter((item) => item && typeof item === 'object'
+		&& where.every(([path, value]) => valueAt(item, path) === value)).map((item) => {
 		const fill = (key) => filledFrom(textIn(list, key, locale), item, locale, now)
 		const tone = list.tone || (list.badgeTone ? valueAt(item, list.badgeTone) : '')
 		return {
@@ -207,8 +284,15 @@ export function sectionOf(section, record, locale, now) {
 		return null
 	}
 	const fill = (source, key) => filledFrom(textIn(source, key, locale), record, locale, now)
+	// A row may carry a muted line at its end (`meta`: where the value comes
+	// from, board frankendesk/PtMyData) and a link (`link`: "wijzig").
 	const rows = (Array.isArray(section.rows) ? section.rows : [])
-		.map((row) => ({ label: textIn(row, 'label', locale), value: fill(row, 'value') }))
+		.map((row) => {
+			const out = { label: textIn(row, 'label', locale), value: fill(row, 'value') }
+			const meta = fill(row, 'meta')
+			const link = linkOf(row.link, locale)
+			return { ...out, ...(meta !== '' ? { meta } : {}), ...(link ? { link } : {}) }
+		})
 		.filter((row) => row.label !== '' && row.value !== '')
 	const notes = (Array.isArray(section.notes) ? section.notes : [])
 		.map((note) => ({ title: fill(note, 'title'), text: fill(note, 'text'), link: linkOf(note.link, locale) }))
@@ -229,12 +313,16 @@ export function sectionOf(section, record, locale, now) {
 		leadMeta: fill(section, 'leadMeta'),
 		text: fill(section, 'text'),
 		rows,
+		// Whether the rows end in a source line or a link: then every row
+		// gets that third column.
+		rowEnds: rows.some((row) => Boolean(row.meta || row.link)),
 		labelWidth: Number.isInteger(section.labelWidth) ? section.labelWidth : 0,
 		items: section.list ? itemsOf(section.list, record, locale, now) : [],
 		people: section.people ? itemsOf(section.people, record, locale, now) : [],
 		notes,
 		notice: notice && notice.title !== '' ? notice : null,
-		note: fill(section, 'note'),
+		// `notes` holds the note cards, so the line's translations sit in `noteTranslations`.
+		note: filledFrom(textIn({ note: section.note, notes: section.noteTranslations }, 'note', locale), record, locale, now),
 		link: linkOf(section.link, locale),
 	}
 	const empty = rows.length + out.items.length + out.people.length + notes.length === 0
@@ -264,13 +352,11 @@ export function recordPage(config, record, locale = 'nl', now = new Date()) {
 		title: filledFrom(textIn(config, 'title', locale), record, locale, now),
 		intro: filledFrom(textIn(config, 'intro', locale), record, locale, now),
 		actions: (Array.isArray(config.actions) ? config.actions : [])
-			.map((action) => {
-				const link = linkOf(action, locale)
-				return link ? { ...link, tone: action.tone === 'secondary' ? 'secondary' : 'primary' } : null
-			})
+			.map((action) => actionOf(action, locale))
 			.filter(Boolean),
 		main: sections(config.main),
 		aside: sections(config.aside),
+		columns: config.columns === 'even' ? 'even' : '',
 		signIns: config.signIns === true,
 	}
 }
