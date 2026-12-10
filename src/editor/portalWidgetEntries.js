@@ -47,7 +47,21 @@ export const PORTAL_BLOCKS = {
 		displayName: 'Menu van de site',
 		description: 'Het menu van de site, als blok op de pagina.',
 		synonyms: ['menu', 'navigatie', 'zijmenu'],
-		sampleContent: {},
+		sampleContent: {
+			label: 'Menu',
+			currentRoute: '/afval/ophaaldagen',
+			groups: [
+				{
+					id: 'afval',
+					title: 'Afval',
+					items: [
+						{ name: 'Ophaaldagen', link: '/afval/ophaaldagen' },
+						{ name: 'Grofvuil', link: '/afval/grofvuil' },
+						{ name: 'Afvalpas', link: '/afval/afvalpas' },
+					],
+				},
+			],
+		},
 	},
 	sharedBlock: {
 		kind: 'layout',
@@ -55,14 +69,40 @@ export const PORTAL_BLOCKS = {
 		description:
 			'Een blok dat op meer pagina’s staat en op één plek wordt bijgewerkt.',
 		synonyms: ['gedeeld', 'herbruikbaar', 'blok'],
-		sampleContent: {},
+		sampleContent: {
+			block: 'openingstijden',
+			widgets: [
+				{
+					id: 'sample-shared-text',
+					widgetKey: 'markdown',
+					gridX: 0,
+					gridY: 0,
+					gridWidth: 12,
+					gridHeight: 2,
+					props: {
+						markdown:
+							'## Openingstijden\n\nMaandag tot en met vrijdag van 9.00 tot 17.00 uur.',
+					},
+				},
+			],
+		},
 	},
 	contributions: {
 		kind: 'content',
 		displayName: 'Bijdragen uit apps',
 		description: 'Wat de apps van je organisatie op deze pagina laten zien.',
 		synonyms: ['bijdragen', 'apps', 'koppeling'],
-		sampleContent: {},
+		sampleContent: {
+			title: 'Regel het bij ons',
+			contributions: [
+				{
+					app: 'dossiq',
+					label: 'Zaken',
+					collections: [{ id: 'zaken', label: 'Mijn zaken' }],
+					actions: [{ id: 'melding', label: 'Melding doen' }],
+				},
+			],
+		},
 	},
 	federatedSearch: {
 		kind: 'nav',
@@ -70,14 +110,43 @@ export const PORTAL_BLOCKS = {
 		description:
 			'Zoeken in de openbare publicaties van je organisatie en anderen.',
 		synonyms: ['zoeken', 'woo', 'publicaties'],
-		sampleContent: {},
+		sampleContent: {
+			title: 'Zoek in publicaties',
+			hidePeriod: true,
+			hideSort: true,
+			sampleAnswer: {
+				total: 2,
+				pages: 1,
+				results: [
+					{
+						id: 'sample-1',
+						title: 'Besluit op Woo-verzoek over de sporthal',
+						summary: 'Het besluit en de documenten bij het verzoek.',
+						publicationDate: '2026-11-02',
+					},
+					{
+						id: 'sample-2',
+						title: 'Raadsvoorstel begroting 2027',
+						summary: 'De begroting zoals de raad die bespreekt.',
+						publicationDate: '2026-10-15',
+					},
+				],
+			},
+		},
 	},
 	publicationDetail: {
 		kind: 'content',
 		displayName: 'Publicatie',
 		description: 'De pagina van één openbare publicatie.',
 		synonyms: ['publicatie', 'document', 'woo'],
-		sampleContent: {},
+		sampleContent: {
+			samplePublication: {
+				id: 'sample-publication',
+				title: 'Besluit op Woo-verzoek over de sporthal',
+				summary: 'Het besluit op het verzoek, met de documenten die openbaar zijn gemaakt.',
+				publicationDate: '2026-11-02',
+			},
+		},
 	},
 	form: {
 		kind: 'forms',
@@ -159,7 +228,7 @@ export const PORTAL_BLOCKS = {
 		displayName: 'Zoekveld',
 		description: 'Een zoekveld voor de hele site.',
 		synonyms: ['zoeken', 'zoekbalk'],
-		sampleContent: {},
+		sampleContent: { placeholder: 'Zoek op de site' },
 	},
 	section: {
 		kind: 'layout',
@@ -173,7 +242,12 @@ export const PORTAL_BLOCKS = {
 		displayName: 'Kaarten',
 		description: 'Kaarten naast elkaar, elk met een titel, tekst en link.',
 		synonyms: ['kaarten', 'tegels', 'raster'],
-		sampleContent: {},
+		sampleContent: {
+			cards: [
+				{ title: 'Afval', description: 'Ophaaldagen en containers' },
+				{ title: 'Parkeren', description: 'Vergunningen en zones' },
+			],
+		},
 	},
 	card: {
 		kind: 'content',
@@ -197,8 +271,26 @@ export const PORTAL_BLOCKS = {
 		displayName: 'Begrippenlijst',
 		description: 'Begrippen met hun uitleg, op alfabet.',
 		synonyms: ['begrippen', 'woordenlijst', 'uitleg'],
-		sampleContent: {},
+		sampleContent: {
+			title: 'Begrippen',
+			terms: [
+				{ term: 'Bestemmingsplan', definition: 'Wat er op een plek gebouwd mag worden.' },
+				{ term: 'Woo', definition: 'De wet die regelt wat de overheid openbaar maakt.' },
+			],
+		},
 	},
+}
+
+/**
+ * Whether a block's sample draws something. A block that reads its data from
+ * the host or the network draws an empty or failing widget without one, so a
+ * picker card shows its icon instead (shared-widget-gallery REQ-SWG-009).
+ *
+ * @param {unknown} sample The block's sample content.
+ * @return {boolean} True for an object with at least one field.
+ */
+export function hasSample(sample) {
+	return Boolean(sample) && typeof sample === 'object' && Object.keys(sample).length > 0
 }
 
 /**
@@ -247,7 +339,7 @@ export function portalWidgetEntry(
 		description: block.description,
 		synonyms: [...block.synonyms],
 		defaultSize: { ...defaultSizeFor(key) },
-		sampleContent: block.sampleContent,
+		sampleContent: hasSample(block.sampleContent) ? block.sampleContent : null,
 		fields: fieldsFor(key),
 		icon: KIND_ICONS[block.kind] || KIND_ICONS.content,
 	}
