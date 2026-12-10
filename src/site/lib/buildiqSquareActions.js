@@ -12,40 +12,43 @@
 /**
  * The square's actions for the editing context and the edit state.
  *
- * Outside edit mode: Pagina bewerken (only for a route with a page), Widget
- * toevoegen… (disabled until editing), Pagina's…, Menu… and the beheeromgeving.
- * Pagina's… and Menu… open their panel in edit mode on a page; on a route
- * without a page they are the app's own page list (where a new page is made)
- * and the app itself. In edit mode: Concept opslaan, Widget toevoegen…,
- * Pagina's…, Menu… and Annuleren.
+ * Outside edit mode: Edit page (only for a route with a page), Add widget…
+ * (disabled until editing), Pages…, Menu… and the admin environment. Pages…
+ * and Menu… open their panel in edit mode on a page; on a route without a
+ * page they are the app's own page list (where a new page is made) and the
+ * app itself. In edit mode: Save draft, Add widget…, Pages…, Menu… and Cancel.
+ *
+ * The labels are English source strings, read through `t` in the editor's
+ * language, so the menu and the edit bar speak the same language.
  *
  * @param {{pageId?: string, designerUrl?: string, pagesUrl?: string}|null} context The editing context, null when the visitor may not edit.
  * @param {boolean} editing Whether the page is in edit mode.
+ * @param {(key: string) => string} [t] The translator; the source string itself by default.
  * @return {Array<{key: string, label: string, disabled?: boolean, href?: string}>} The actions, in order; none without a context.
  */
-export function buildiqSquareActions(context, editing) {
+export function buildiqSquareActions(context, editing, t = (key) => key) {
 	if (!context) {
 		return []
 	}
 	if (editing) {
 		return [
-			{ key: 'save', label: 'Concept opslaan' },
-			{ key: 'add', label: 'Widget toevoegen…' },
-			{ key: 'pages', label: 'Pagina’s…' },
-			{ key: 'menu', label: 'Menu…' },
-			{ key: 'cancel', label: 'Annuleren' },
+			{ key: 'save', label: t('Save draft') },
+			{ key: 'add', label: t('Add widget…') },
+			{ key: 'pages', label: t('Pages…') },
+			{ key: 'menu', label: t('Menu…') },
+			{ key: 'cancel', label: t('Cancel') },
 		]
 	}
 	// A Mijn page is edited in place too (mijn-pages-on-grid REQ-MPG-006).
 	const onPage = Boolean(context.pageId || context.mijn)
 	const actions = []
 	if (onPage) {
-		actions.push({ key: 'edit', label: 'Pagina bewerken' })
+		actions.push({ key: 'edit', label: t('Edit page') })
 	}
-	actions.push({ key: 'add', label: 'Widget toevoegen… (bij bewerken)', disabled: true })
-	actions.push(onPage ? { key: 'pages', label: 'Pagina’s…' } : linkOrNothing('pages', 'Pagina’s…', context.pagesUrl))
-	actions.push(onPage ? { key: 'menu', label: 'Menu…' } : linkOrNothing('menu', 'Menu…', context.pagesUrl))
-	actions.push(linkOrNothing('designer', 'In de beheeromgeving openen', context.designerUrl))
+	actions.push({ key: 'add', label: t('Add widget… (while editing)'), disabled: true })
+	actions.push(onPage ? { key: 'pages', label: t('Pages…') } : linkOrNothing('pages', t('Pages…'), context.pagesUrl))
+	actions.push(onPage ? { key: 'menu', label: t('Menu…') } : linkOrNothing('menu', t('Menu…'), context.pagesUrl))
+	actions.push(linkOrNothing('designer', t('Open in the admin environment'), context.designerUrl))
 	return actions.filter(Boolean)
 }
 
