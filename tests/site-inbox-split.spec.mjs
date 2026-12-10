@@ -189,3 +189,16 @@ test('the split inbox draws the list head, pills, the from line, the bubble and 
 	assert.match(reply, /sendAnswer: 'Verstuur antwoord'/)
 	assert.match(reply, /addDocument: 'Document toevoegen'/)
 })
+
+test('a message the split inbox reads by itself stays open, so the next unread one is not read too', () => {
+	const page = readFileSync(new URL('../src/site/pages/inbox/InboxPage.vue', import.meta.url), 'utf8')
+	const watcher = page.slice(page.indexOf('readOnOpenId(id) {'), page.indexOf('opened(opened) {'))
+	assert.ok(watcher.indexOf('this.chosenId = rowId(this.chosen)') > -1)
+	assert.ok(watcher.indexOf('this.chosenId = rowId(this.chosen)') < watcher.indexOf('this.markRead(this.chosen)'))
+	// Pinned, the read message stays open although another one is unread.
+	const inbox = [
+		{ id: 'a', read: true },
+		{ id: 'b', read: false },
+	]
+	assert.equal(openBeside(inbox, 'a').id, 'a')
+})

@@ -1095,6 +1095,10 @@ export default {
 		 */
 		readOnOpenId(id) {
 			if (id !== '' && this.chosen?.read !== true) {
+				// Keep this message open once it is read: without the pin the
+				// split opens the next unread one by itself and reads that too,
+				// until nothing is left unread (inbox-split-record-filters).
+				this.chosenId = rowId(this.chosen)
 				this.markRead(this.chosen)
 			}
 		},

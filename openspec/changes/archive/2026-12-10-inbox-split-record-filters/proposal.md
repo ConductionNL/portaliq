@@ -19,6 +19,9 @@ toevoegen". Mijn Lindenmark had no split inbox at all.
 - InboxPage draws them; `splitTabs` takes the portal's config, `messagesOnTab` knows `about:` keys.
 - InboxReply gains `compact`: the answer text only, under the board's words.
 - The mijn-lindenmark example site sets the board's layout in nl, en, fr and de.
+- Fix: with `readOnOpen`, the split inbox opened the next unread message as soon as the first was
+  read, and read that one too, until none was left unread. The message it opens by itself is now
+  pinned before it is marked read.
 
 ## Impact
 

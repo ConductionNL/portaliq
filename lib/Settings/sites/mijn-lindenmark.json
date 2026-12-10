@@ -467,8 +467,7 @@
 			"fromLine": true,
 			"bodyBubble": true,
 			"reply": true,
-			"endActions": false,
-			"readOnOpen": true
+			"endActions": false
 		},
 		"residentMenu": {
 			"inHeader": true,
