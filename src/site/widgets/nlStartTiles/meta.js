@@ -20,6 +20,11 @@ export const metaOf = {
 	sampleContent: {
 		heading: 'Waar ben je naar op zoek?',
 		columns: 3,
+		sampleTiles: [
+			{ label: 'Parkeervergunning aanvragen', route: '/mijn/aanvragen/parkeren' },
+			{ label: 'Verhuizing doorgeven', route: '/mijn/aanvragen/verhuizen' },
+			{ label: 'Afvalpas aanvragen', route: '/mijn/aanvragen/afvalpas' },
+		],
 	},
 	fields: [
 		{ name: 'heading', kind: 'string', label: 'Kop' },

@@ -153,21 +153,55 @@ export const PORTAL_BLOCKS = {
 		displayName: 'Formulier',
 		description: 'Een formulier dat een bezoeker invult en verstuurt.',
 		synonyms: ['formulier', 'aanvraag', 'invullen'],
-		sampleContent: {},
+		sampleContent: {
+			title: 'Contact',
+			submitLabel: 'Versturen',
+			sampleFields: [
+				{ id: 'name', label: 'Naam', type: 'text', required: true },
+				{ id: 'email', label: 'E-mailadres', type: 'email', required: true },
+				{ id: 'message', label: 'Uw bericht', type: 'textarea' },
+			],
+		},
 	},
 	intakeCatalogue: {
 		kind: 'forms',
 		displayName: 'Aanvragen',
 		description: 'De aanvragen die een bezoeker kan doen, om uit te kiezen.',
 		synonyms: ['aanvragen', 'producten', 'intake'],
-		sampleContent: {},
+		sampleContent: {
+			heading: 'Aanvragen en meldingen',
+			sampleTopics: [
+				{
+					topic: 'Wonen',
+					entries: [
+						{ route: 'sample-parking', title: 'Parkeervergunning', summary: 'Parkeren in uw eigen straat.' },
+						{ route: 'sample-container', title: 'Extra container', summary: 'Een tweede container voor uw afval.' },
+					],
+				},
+				{
+					topic: 'Ondernemen',
+					entries: [
+						{ route: 'sample-terrace', title: 'Terrasvergunning', summary: 'Een terras voor uw zaak.' },
+					],
+				},
+			],
+		},
 	},
 	intakeForm: {
 		kind: 'forms',
 		displayName: 'Aanvraagformulier',
 		description: 'Het formulier van één aanvraag, stap voor stap.',
 		synonyms: ['aanvraag', 'formulier', 'intake'],
-		sampleContent: {},
+		sampleContent: {
+			sampleRender: {
+				formName: 'Extra container aanvragen',
+				fields: [
+					{ name: 'address', label: 'Adres', type: 'text', required: true },
+					{ name: 'kind', label: 'Soort container', type: 'text', required: true },
+					{ name: 'note', label: 'Toelichting', type: 'textarea' },
+				],
+			},
+		},
 	},
 	intakeStatus: {
 		kind: 'feedback',
@@ -175,14 +209,27 @@ export const PORTAL_BLOCKS = {
 		description:
 			'Hoe het staat met een aanvraag, met de code van het ontvangstbewijs.',
 		synonyms: ['status', 'stand', 'ontvangstbewijs'],
-		sampleContent: {},
+		sampleContent: {
+			sampleStatus: { reference: 'AV-2026-0142', state: 'queued' },
+		},
 	},
 	contactForm: {
 		kind: 'forms',
 		displayName: 'Contactformulier',
 		description: 'Een vraag stellen zonder dat er een zaak voor nodig is.',
 		synonyms: ['contact', 'vraag', 'formulier'],
-		sampleContent: {},
+		sampleContent: {
+			intro: 'Stel uw vraag, wij antwoorden binnen vijf werkdagen.',
+			sampleAction: {
+				id: 'sample-question',
+				type: 'create',
+				fields: ['subject', 'question'],
+				fieldConfigs: {
+					subject: { label: 'Onderwerp' },
+					question: { label: 'Uw vraag' },
+				},
+			},
+		},
 	},
 	assistant: {
 		kind: 'nav',
@@ -190,7 +237,16 @@ export const PORTAL_BLOCKS = {
 		description:
 			'Een bezoeker stelt een vraag en krijgt antwoord uit de openbare teksten.',
 		synonyms: ['assistent', 'vraag', 'zoekhulp'],
-		sampleContent: {},
+		sampleContent: {
+			sampleReply: {
+				question: 'Wanneer wordt het grofvuil opgehaald?',
+				reply: {
+					status: 'answered',
+					answer: 'Grofvuil halen we op afspraak op, meestal binnen twee weken.',
+					sources: [{ url: '#', title: 'Grofvuil laten ophalen' }],
+				},
+			},
+		},
 	},
 	publicRecords: {
 		kind: 'content',
@@ -198,14 +254,28 @@ export const PORTAL_BLOCKS = {
 		description:
 			'Een openbare lijst die een app levert, zoals stemmingen of stukken.',
 		synonyms: ['lijst', 'stemmingen', 'stukken', 'register'],
-		sampleContent: {},
+		sampleContent: {
+			title: 'Overzichten',
+			sampleEntries: [
+				{ id: 'sample-1', title: 'Stemmingen 2026', subtitle: '24 stemmingen' },
+				{ id: 'sample-2', title: 'Ingekomen stukken', subtitle: '58 stukken' },
+				{ id: 'sample-3', title: 'Moties en amendementen', subtitle: '12 moties' },
+			],
+		},
 	},
 	report: {
 		kind: 'forms',
 		displayName: 'Melding doen',
 		description: 'Een melding doen zonder account.',
 		synonyms: ['melding', 'klacht', 'openbare ruimte'],
-		sampleContent: {},
+		sampleContent: {
+			intro: 'Zag u iets dat niet in orde is? Meld het hier, ook zonder account.',
+			expectations: ['U krijgt een code om uw melding te volgen.', 'Wij reageren binnen tien werkdagen.'],
+			sampleReport: {
+				body: 'De lantaarnpaal bij het speelveld brandt al een week niet.',
+				whenWhere: 'Sinds maandag, bij het speelveld',
+			},
+		},
 	},
 	reportThread: {
 		kind: 'feedback',
@@ -213,7 +283,21 @@ export const PORTAL_BLOCKS = {
 		description:
 			'De opvolging van een melding, met de code van het ontvangstbewijs.',
 		synonyms: ['melding', 'opvolging', 'status'],
-		sampleContent: {},
+		sampleContent: {
+			sampleThread: {
+				report: {
+					subject: 'Lantaarnpaal brandt niet',
+					body: 'De lantaarnpaal bij het speelveld brandt al een week niet.',
+					receivedAt: '2026-11-30T09:12:00Z',
+				},
+				facts: [{ key: 'status', kind: 'status', value: 'In behandeling' }],
+				messages: [
+					{ author: 'reporter', body: 'De lantaarnpaal brandt al een week niet.', writtenAt: '2026-11-30T09:12:00Z' },
+					{ author: 'organisation', body: 'Dank u. Een monteur komt deze week langs.', writtenAt: '2026-12-01T10:30:00Z' },
+				],
+				terms: [],
+			},
+		},
 	},
 	hero: {
 		kind: 'content',
@@ -235,7 +319,12 @@ export const PORTAL_BLOCKS = {
 		displayName: 'Sectie',
 		description: 'Een band over de hele breedte, met een kop en tekst.',
 		synonyms: ['sectie', 'band', 'blok'],
-		sampleContent: {},
+		sampleContent: {
+			sampleBody: {
+				heading: 'Over de gemeente',
+				text: 'Een band over de hele breedte, met een kop en een korte tekst.',
+			},
+		},
 	},
 	cardGrid: {
 		kind: 'layout',

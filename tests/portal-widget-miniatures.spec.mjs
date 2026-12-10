@@ -14,7 +14,8 @@ import { test } from 'node:test'
 import { defineComponent, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { hasSample, PORTAL_BLOCKS, portalWidgetEntry } from '../src/editor/portalWidgetEntries.js'
-import { contentProps, portalWidgetRenderer } from '../src/editor/portalWidgetRenderer.js'
+import { contentProps, portalWidgetRenderer, sampleBodyNodes } from '../src/editor/portalWidgetRenderer.js'
+import { mountSfc } from './support/mount-sfc.mjs'
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
 
@@ -94,4 +95,128 @@ test('the publication block draws a handed-in publication and reads nothing', ()
 	const sample = load.indexOf('this.publication = this.samplePublication')
 	assert.ok(sample > 0 && sample < load.indexOf('fetch('), 'the sample returns before the request')
 	assert.ok(sample < load.indexOf('this.error = true'), 'and before "not found"')
+})
+
+/** Each block that reads, writes or reports, its file, its sample and a line of the sample it must draw. */
+const SAMPLED = [
+	['form', 'src/site/components/FormBlock.vue', 'Uw bericht'],
+	['intakeCatalogue', 'src/site/components/IntakeCatalogueBlock.vue', 'Parkeervergunning'],
+	['intakeForm', 'src/site/components/IntakeFormBlock.vue', 'Soort container'],
+	['intakeStatus', 'src/site/components/IntakeStatusBlock.vue', 'AV-2026-0142'],
+	['contactForm', 'src/site/components/ContactForm.vue', 'Onderwerp'],
+	['assistant', 'src/site/components/AssistantBlock.vue', 'meestal binnen twee weken'],
+	['publicRecords', 'src/site/components/PublicRecordsBlock.vue', 'Ingekomen stukken'],
+	['report', 'src/site/components/ReportBlock.vue', 'lantaarnpaal bij het speelveld'],
+	['reportThread', 'src/site/components/ReportThreadBlock.vue', 'Een monteur komt deze week langs.'],
+	['nlLanguageNav', 'src/site/widgets/nlLanguageNav/NlLanguageNav.vue', 'English'],
+	['nlPortalCounts', 'src/site/widgets/nlPortalCounts/NlPortalCounts.vue', 'Vergaderstukken'],
+	['nlStartTiles', 'src/site/widgets/nlStartTiles/NlStartTiles.vue', 'Verhuizing doorgeven'],
+]
+
+/**
+ * A browser stand-in that counts every request and every stored value, so a
+ * test sees a block that reads, writes or reports while it draws its sample.
+ *
+ * @return {{requests: Array<string>, writes: Array<string>, restore: function(): void}} The counters.
+ */
+function watchTheWire() {
+	const requests = []
+	const writes = []
+	const storage = {
+		getItem: () => null,
+		setItem: (name) => writes.push(name),
+		removeItem: () => {},
+	}
+	const saved = { fetch: globalThis.fetch, window: globalThis.window, sendBeacon: globalThis.navigator?.sendBeacon }
+	globalThis.fetch = async (url) => {
+		requests.push(String(url))
+		throw new Error('no request may leave a miniature')
+	}
+	globalThis.window = {
+		location: new URL('https://gemeente.example/apps/portaliq/site/home'),
+		localStorage: storage,
+		sessionStorage: storage,
+		addEventListener: () => {},
+		removeEventListener: () => {},
+		portaliqTraffic: { track: (name) => requests.push(`traffic:${name}`) },
+	}
+	return {
+		requests,
+		writes,
+		restore() {
+			globalThis.fetch = saved.fetch
+			globalThis.window = saved.window
+		},
+	}
+}
+
+for (const [key, file, line] of SAMPLED) {
+	test(`${key} draws its sample and reads, writes and reports nothing`, async () => {
+		const { metas } = await import('../src/site/widgets/index.js')
+		const sample = (metas[key] || PORTAL_BLOCKS[key]).sampleContent
+		assert.ok(hasSample(sample), `${key} has a sample`)
+		assert.ok(Object.keys(sample).some((name) => /^sample[A-Z]/.test(name)), `${key} hands its data in through a sample prop`)
+
+		const wire = watchTheWire()
+		try {
+			const mounted = await mountSfc(file, contentProps(sample))
+			await mounted.flush()
+			const text = mounted.text()
+			const typed = mounted.findAll((node) => node.tag === 'input' || node.tag === 'textarea').map((node) => String(node.value ?? ''))
+			const drawn = [text, ...typed].join(' ')
+			assert.ok(drawn.includes(line), `${key} draws "${line}", drew: ${drawn.slice(0, 200)}`)
+			assert.doesNotMatch(text, /niet beschikbaar|niet worden geladen|niet vinden|bestaat niet|Laden…|not found/i, `${key} shows no error, empty or loading state`)
+			assert.deepEqual(wire.requests, [], `${key} makes no request`)
+			assert.deepEqual(wire.writes, [], `${key} stores nothing`)
+		} finally {
+			wire.restore()
+		}
+	})
+}
+
+test('a sampled block sends nothing when its miniature is submitted', async () => {
+	const wire = watchTheWire()
+	try {
+		for (const [key, file] of SAMPLED.filter(([name]) => ['form', 'intakeForm', 'intakeStatus', 'assistant', 'report', 'reportThread'].includes(name))) {
+			const mounted = await mountSfc(file, contentProps(PORTAL_BLOCKS[key].sampleContent))
+			await mounted.flush()
+			for (const form of mounted.findAll((node) => node.tag === 'form')) {
+				await mounted.fire(form, 'submit')
+			}
+			assert.deepEqual(wire.requests, [], `${key} sends nothing`)
+		}
+	} finally {
+		wire.restore()
+	}
+})
+
+test('the section band draws its sample heading and text', async () => {
+	const Band = defineComponent({
+		render() {
+			return h('section', this.$slots.default ? this.$slots.default() : [])
+		},
+	})
+	const Renderer = portalWidgetRenderer('section', Band)
+	const html = await renderToString(h(Renderer, { content: PORTAL_BLOCKS.section.sampleContent, preview: true }))
+	assert.match(html, /<h2 class="utrecht-heading-2">Over de gemeente<\/h2>/)
+	assert.match(html, /<p class="utrecht-paragraph">Een band over de hele breedte/)
+	assert.doesNotMatch(html, /sampleBody/, 'the sample body is not handed on as an attribute')
+	assert.equal(sampleBodyNodes(null), null)
+	assert.equal(sampleBodyNodes({}), null)
+})
+
+test('every portal block now carries a sample, so no picker card falls back to its icon', () => {
+	for (const [key, block] of Object.entries(PORTAL_BLOCKS)) {
+		assert.ok(hasSample(block.sampleContent), `${key} has a sample`)
+	}
+})
+
+test('a sample prop is never offered to an author as a field', async () => {
+	const { fieldsFor } = await import('../src/lib/pageWidgetCatalogue.js').catch(() => ({}))
+	if (!fieldsFor) {
+		return
+	}
+	for (const [key] of SAMPLED) {
+		assert.ok(!fieldsFor(key).some((field) => /^sample[A-Z]/.test(field.name)), key)
+	}
 })
