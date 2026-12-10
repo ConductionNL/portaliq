@@ -419,6 +419,56 @@
 				}
 			}
 		],
+		"inboxSplit": {
+			"intro": "Berichten komen altijd van een team van het ministerie, nooit van een privéadres. Elk bericht hoort bij een zaak.",
+			"intros": {
+				"en": "Messages always come from a team at the ministry, never from a private address. Every message belongs to a case.",
+				"fr": "Les messages viennent toujours d'une équipe du ministère, jamais d'une adresse privée. Chaque message se rapporte à un dossier.",
+				"de": "Nachrichten kommen immer von einem Team des Ministeriums, nie von einer privaten Adresse. Jede Nachricht gehört zu einem Vorgang."
+			},
+			"listTitle": "Postvak ({count})",
+			"listTitles": {
+				"en": "Inbox ({count})",
+				"fr": "Boîte de réception ({count})",
+				"de": "Posteingang ({count})"
+			},
+			"listUnread": "{unread} ongelezen",
+			"listUnreads": {
+				"en": "{unread} unread",
+				"fr": "{unread} non lus",
+				"de": "{unread} ungelesen"
+			},
+			"tabs": [
+				"all",
+				"unread"
+			],
+			"tabNames": {
+				"all": "Alles",
+				"unread": "Ongelezen"
+			},
+			"tabNamesByLanguage": {
+				"en": {
+					"all": "All",
+					"unread": "Unread"
+				},
+				"fr": {
+					"all": "Tout",
+					"unread": "Non lus"
+				},
+				"de": {
+					"all": "Alle",
+					"unread": "Ungelesen"
+				}
+			},
+			"recordTabs": true,
+			"tabCounts": false,
+			"tabStyle": "pills",
+			"itemSender": true,
+			"fromLine": true,
+			"bodyBubble": true,
+			"reply": true,
+			"endActions": false
+		},
 		"residentMenu": {
 			"inHeader": true,
 			"actingForInHeader": true,

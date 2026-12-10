@@ -924,6 +924,10 @@ export function messagesOnTab(messages, key) {
 	if (key === 'files') {
 		return list.filter((m) => attachmentsOf(m).length > 0)
 	}
+	if (typeof key === 'string' && key.startsWith('about:')) {
+		const value = key.slice(6)
+		return list.filter((m) => aboutOf(m) === value)
+	}
 	if (typeof key === 'string' && key.startsWith('tab:')) {
 		const value = key.slice(4)
 		return list.filter((m) => m?.tab === value)
@@ -1056,19 +1060,65 @@ export function earlierInConversation(messages, message) {
 
 /**
  * The tabs of the inbox drawn as a list beside the open message (board
- * kvk/PtMessages): all, new and with an attachment, each with its count.
+ * kvk/PtMessages): all, new and with an attachment, each with its count. A
+ * portal may name which of those it shows (`tabs`) and add one per record
+ * with an unread message (`recordTabs`, board frankendesk/PtMessages).
  *
  * @param {Array<object>} messages The loaded messages (each conversation once).
- * @return {Array<{key: string, kind: string, count: number}>} The tabs.
+ * @param {object|null} config The portal's `inboxSplit`, or null.
+ * @return {Array<{key: string, kind: string, count: number, value?: string}>} The tabs.
  * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
+ * @spec openspec/changes/archive/2026-12-10-inbox-split-record-filters/tasks.md#t2
  */
-export function splitTabs(messages) {
+export function splitTabs(messages, config = null) {
 	const list = messages || []
-	return [
-		{ key: 'all', kind: 'all', count: list.length },
-		{ key: 'unread', kind: 'unread', count: list.filter((m) => m?.read !== true).length },
-		{ key: 'files', kind: 'files', count: messagesOnTab(list, 'files').length },
-	]
+	const counts = {
+		all: list.length,
+		unread: list.filter((m) => m?.read !== true).length,
+		files: messagesOnTab(list, 'files').length,
+	}
+	const wanted = Array.isArray(config?.tabs)
+		? config.tabs.filter((key) => Object.hasOwn(counts, key))
+		: []
+	const tabs = (wanted.length > 0 ? wanted : ['all', 'unread', 'files'])
+		.map((key) => ({ key, kind: key, count: counts[key] }))
+	if (config?.recordTabs === true) {
+		for (const value of unreadRecords(list)) {
+			const key = `about:${value}`
+			tabs.push({ key, kind: 'record', value, count: messagesOnTab(list, key).length })
+		}
+	}
+	return tabs
+}
+
+/**
+ * The record a message is about (its `about`), trimmed, or ''.
+ *
+ * @param {object|null} message A loaded message.
+ * @return {string} The record.
+ * @spec openspec/changes/archive/2026-12-10-inbox-split-record-filters/tasks.md#t2
+ */
+export function aboutOf(message) {
+	return typeof message?.about === 'string' ? message.about.trim() : ''
+}
+
+/**
+ * The records with an unread message, each once, in the order of the list
+ * (board frankendesk/PtMessages: a filter per case that still waits to be read).
+ *
+ * @param {Array<object>} messages The loaded messages, newest first.
+ * @return {Array<string>} The records.
+ * @spec openspec/changes/archive/2026-12-10-inbox-split-record-filters/tasks.md#t2
+ */
+export function unreadRecords(messages) {
+	const seen = []
+	for (const message of messages || []) {
+		const about = aboutOf(message)
+		if (message?.read !== true && about !== '' && !seen.includes(about)) {
+			seen.push(about)
+		}
+	}
+	return seen
 }
 
 /**
