@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
  * The accounts a portal offers its page editors to preview a Mijn page as
  * (mijn-pages-on-grid REQ-MPG-009, task 7).
  *
- * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
+ * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
  */
 class PreviewAccountsTest extends TestCase {
 
@@ -46,7 +46,7 @@ class PreviewAccountsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
+	 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
 	 */
 	public function testOnlyOfferedAccountsAreListed(): void {
 		$portal = ['slug' => 'kvk', 'previewAccounts' => [
@@ -73,7 +73,7 @@ class PreviewAccountsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
+	 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
 	 */
 	public function testAnAccountNotOfferedIsNotFound(): void {
 		$offer  = $this->offer(['acc-fenna' => ['displayName' => 'Fenna Roelofs'], 'acc-other' => ['displayName' => 'Other']]);
@@ -92,7 +92,7 @@ class PreviewAccountsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-7
 	 */
 	public function testTheListIsCapped(): void {
 		$accounts = [];

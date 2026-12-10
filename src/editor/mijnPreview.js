@@ -7,7 +7,7 @@
  * accounts on offer, the page read as one of them, the "Bekeken als" line
  * and the rows a block widget draws in place of its sample.
  *
- * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
+ * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
  */
 
 /**

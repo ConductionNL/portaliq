@@ -13,11 +13,10 @@
 export const metaOf = {
 	key: 'nlTasks',
 	group: 'mijn',
-	label: 'Mijn taken',
+	label: 'My tasks',
 	nlds: 'Task List',
 	synonyms: ['taken', 'te doen', 'actie nodig', 'tasks'],
-	description:
-		'De taken van wie is ingelogd, met de datum waarvoor ze klaar moeten zijn.',
+	description: 'The tasks of whoever is signed in, with the date they are due.',
 	sampleContent: {
 		label: 'Mijn taken',
 		limit: 3,

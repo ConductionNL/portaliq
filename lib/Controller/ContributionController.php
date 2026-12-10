@@ -467,7 +467,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-2
 	 */
 	private function withPageGrids(array $aggregate): array {
 		if ($this->pageGrids === null) {

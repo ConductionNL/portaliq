@@ -13,10 +13,10 @@
 export const metaOf = {
 	key: 'nlTabs',
 	group: 'layout',
-	label: 'Tabbladen',
+	label: 'Tabs',
 	nlds: 'Tabs',
 	synonyms: ['tabs', 'tabbladen', 'onderdelen', 'secties', 'naast elkaar'],
-	description: 'Teksten onder tabbladen, één tegelijk zichtbaar.',
+	description: 'Texts under tabs, one visible at a time.',
 	sampleContent: {
 		tabs: [
 			{

@@ -669,5 +669,14 @@
 	"E-mail about a change on a case is off.": "E-mail about a change on a case is off.",
 	"News is on.": "News is on.",
 	"News is off.": "News is off.",
-	"You change this under Messages.": "You change this under Messages."
+	"You change this under Messages.": "You change this under Messages.",
+	"Build with buildiq": "Build with buildiq",
+	"Manage page": "Manage page",
+	"Edit page": "Edit page",
+	"Add widget… (while editing)": "Add widget… (while editing)",
+	"Add widget…": "Add widget…",
+	"Pages…": "Pages…",
+	"Menu…": "Menu…",
+	"Open in the admin environment": "Open in the admin environment",
+	"Save draft": "Save draft"
 }

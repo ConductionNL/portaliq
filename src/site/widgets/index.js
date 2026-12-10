@@ -263,7 +263,7 @@ function scopeProblems(meta, key) {
 /**
  * @param {object} meta The candidate.
  * @param {string} key The key it is registered under.
- * @return {Array<string>} A problem for an empty gallery line, and for sample content that is not an object of the meta's own fields.
+ * @return {Array<string>} A problem for an empty gallery line, and for sample content that is not an object of the meta's own fields and `sample…` props.
  */
 function galleryProblems(meta, key) {
 	const problems = []
@@ -279,7 +279,7 @@ function galleryProblems(meta, key) {
 
 	const names = new Set((meta.fields || []).map((field) => field.name))
 	for (const name of Object.keys(sample)) {
-		if (!names.has(name)) {
+		if (!names.has(name) && !/^sample[A-Z]/.test(name)) {
 			problems.push(`${key}: sampleContent.${name} is not one of its fields`)
 		}
 	}

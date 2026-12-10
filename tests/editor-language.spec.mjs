@@ -57,7 +57,8 @@ test('the edit mode registers both catalogues for a Dutch editor', () => {
 	const mode = source('../src/editor/SiteEditMode.vue')
 	assert.match(mode, /register\('portaliq',/)
 	assert.match(mode, /register\(\s*'nextcloud-vue',\s*libraryEntries\(/)
-	assert.match(mode, /instanceUrl\('\/ocs\/v2\.php\/cloud\/user\?format=json'\)/)
+	assert.match(mode, /await signedInLanguage\(/)
+	assert.match(source('../src/editor/signedInLanguage.js'), /instanceUrl\('\/ocs\/v2\.php\/cloud\/user\?format=json'\)/)
 })
 
 test('the edit bar and the search block settings read Dutch', () => {

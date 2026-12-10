@@ -357,7 +357,7 @@ class PageEditorService implements PageEditorServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-writes-to-a-mijn-pages-grid-must-be-governed-by-the-editor-groups-req-mpg-007
+	 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-writes-to-a-mijn-pages-grid-must-be-governed-by-the-editor-groups-req-mpg-007
 	 */
 	private function governGrid(object $mapper, array $groups, array $previous): void {
 		$schema = $mapper->findByApplicationAndSlug(slug: self::GRID_SLUG, application: AppIdentity::APP_ID);

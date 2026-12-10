@@ -9,7 +9,7 @@
 // Usage:
 //   node --test tests/mijn-first-grid.spec.mjs
 //
-// @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-an-editor-must-be-able-to-convert-a-mijn-page-by-editing-it-req-mpg-005
+// @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-an-editor-must-be-able-to-convert-a-mijn-page-by-editing-it-req-mpg-005
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'

@@ -13,10 +13,10 @@
 export const metaOf = {
 	key: 'nlAlert',
 	group: 'feedback',
-	label: 'Melding',
+	label: 'Alert',
 	nlds: 'Alert',
 	synonyms: ['melding', 'waarschuwing', 'let op', 'fout', 'gelukt', 'attentie'],
-	description: 'Een melding die opvalt: informatie, een waarschuwing of een fout.',
+	description: 'A message that stands out: information, a warning or an error.',
 	sampleContent: {
 		kind: 'warning',
 		text: 'Door de feestdagen schuiven de ophaaldagen een dag op.',

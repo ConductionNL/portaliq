@@ -191,6 +191,14 @@ const LAZY_ON_THE_SITE = {
 const NEVER_EDITABLE = ['key', 'ref', 'class', 'style']
 
 /**
+ * A `sample…` prop (`sampleAnswer`, `sampleFields`) hands a gallery miniature
+ * its sample data; no author sets one.
+ *
+ * @type {RegExp}
+ */
+const SAMPLE_PROP = /^sample[A-Z]/
+
+/**
  * The component to read a key's editable fields from.
  *
  * @param {string} key The widget key.
@@ -330,7 +338,12 @@ export function fieldsFor(key) {
 	const hidden = HOST_SUPPLIED[key] || []
 
 	return Object.keys(component.props)
-		.filter((name) => !hidden.includes(name) && !NEVER_EDITABLE.includes(name))
+		.filter(
+			(name) =>
+				!hidden.includes(name)
+				&& !NEVER_EDITABLE.includes(name)
+				&& !SAMPLE_PROP.test(name),
+		)
 		.map((name) => ({
 			name,
 			kind:

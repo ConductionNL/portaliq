@@ -6,7 +6,7 @@
 // unconverted page keeps exactly the markup it had (mijn-pages-on-grid
 // REQ-MPG-003).
 //
-// @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-an-unconverted-page-must-render-through-blocklayout-a-converted-one-through-its-grid-req-mpg-003
+// @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-an-unconverted-page-must-render-through-blocklayout-a-converted-one-through-its-grid-req-mpg-003
 
 import { h } from 'vue'
 
