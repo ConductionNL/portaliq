@@ -252,4 +252,48 @@ class SubmissionReceiptRegisterAgainTest extends TestCase {
 		$this->assertFalse($this->service()->registerAgain(record: $noId));
 		$this->assertFalse($this->service()->registerAgain(record: $noSubject));
 	}//end testARecordWithoutAnIdOrSubjectWritesNothing()
+
+	/**
+	 * A record without its submission moment names the moment of the retry.
+	 *
+	 * @return void
+	 */
+	public function testARecordWithoutASubmissionMomentNamesTheRetryMoment(): void {
+		$body = '';
+		$this->writer->method('createObject')->willReturnCallback(
+			static function (...$args) use (&$body) {
+				$body = $args[5]['body'];
+				return ['id' => 'msg-1'];
+			}
+		);
+		$this->writer->method('updateObject')->willReturn(['id' => 'sub-1']);
+		$record = self::failedRecord();
+		unset($record['submittedAt']);
+
+		$this->assertTrue($this->service()->registerAgain(record: $record));
+		$this->assertStringContainsString('2023-11-14T22:13:20+00:00', $body);
+	}//end testARecordWithoutASubmissionMomentNamesTheRetryMoment()
+
+
+	/**
+	 * A mark that throws is not a success.
+	 *
+	 * @return void
+	 */
+	public function testAThrowingMarkIsNotASuccess(): void {
+		$this->writer->method('createObject')->willReturn(['id' => 'msg-1']);
+		$this->writer->expects($this->once())->method('updateObject')->willThrowException(new RuntimeException('down'));
+
+		$this->assertFalse($this->service()->registerAgain(record: self::failedRecord()));
+	}//end testAThrowingMarkIsNotASuccess()
+
+
+	/**
+	 * Without the PDF renderer wired, a receipt PDF is simply not found.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAPdfRendererTheReceiptPdfIsNotFound(): void {
+		$this->assertSame(['status' => SubmissionReceiptService::RECEIPT_NOT_FOUND], $this->service()->receiptPdf(subject: ['subjectRef' => 'bsn-1'], id: 'msg-1'));
+	}//end testWithoutAPdfRendererTheReceiptPdfIsNotFound()
 }//end class

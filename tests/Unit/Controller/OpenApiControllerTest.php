@@ -106,4 +106,24 @@ class OpenApiControllerTest extends TestCase {
 
 		return $property->getValue($response);
 	}//end headersOf()
+
+
+	/**
+	 * A file that is not a document (no `info` object) answers 404.
+	 *
+	 * @return void
+	 */
+	public function testANonDocumentIsNotFound(): void {
+		$dir = sys_get_temp_dir().'/openapi-bad-'.uniqid();
+		mkdir($dir);
+		file_put_contents($dir.'/openapi.json', '{"openapi":"3.0.0","info":"x"}');
+		try {
+			$response = $this->controller(appPath: $dir)->show();
+		} finally {
+			unlink($dir.'/openapi.json');
+			rmdir($dir);
+		}
+
+		$this->assertSame(expected: 404, actual: $response->getStatus());
+	}//end testANonDocumentIsNotFound()
 }//end class

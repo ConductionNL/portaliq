@@ -109,6 +109,30 @@ class LeafLearnerAudienceReaderTest extends TestCase {
 	}//end testGroupsAloneAreAnAudience()
 
 	/**
+	 * A declared source without a field reads nothing: only the groups
+	 * collection is asked.
+	 *
+	 * @return void
+	 */
+	public function testASourceWithoutAFieldReadsNothing(): void {
+		$contribution = $this->learniq();
+		unset($contribution['learnerAudience']['school']['field']);
+		$registry = $this->createMock(originalClassName: PortalContributionRegistry::class);
+		$registry->method('aggregateFor')->willReturn(['contributions' => [$contribution]]);
+		$reader = $this->createMock(originalClassName: PortalObjectReader::class);
+		$reader->expects($this->once())->method('readCollection')->willReturn([['cohortId' => '3havo']]);
+
+		$leaf = new LeafLearnerAudienceReader(
+			declared: new DeclaredAudienceRows(registry: $registry, reader: $reader, logger: $this->createMock(originalClassName: LoggerInterface::class))
+		);
+
+		$this->assertSame(
+			expected: ['schoolRef' => '', 'groupRefs' => ['3havo'], 'childRefs' => [], 'photoConsent' => []],
+			actual: $leaf->resolveAudience(subjectRef: 'noor')
+		);
+	}//end testASourceWithoutAFieldReadsNothing()
+
+	/**
 	 * A contribution shaped like learniq's student contribution.
 	 *
 	 * @return array<string, mixed>

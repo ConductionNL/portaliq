@@ -7,6 +7,7 @@ namespace OCA\Portaliq\Tests\Unit\Service\Identity;
 use DateTimeImmutable;
 use OCA\Portaliq\Service\Identity\PortalInvitationService;
 use OCA\Portaliq\Service\PortalAccountService;
+use OCA\Portaliq\Service\PortalObjectReader;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -215,6 +216,76 @@ class PortalInvitationServiceTest extends TestCase {
 		$this->assertNull($service->accept(token: ''));
 
 	}//end testAnUnknownSecretMatchesNothing()
+
+	public function testNoSenderSeesNothing(): void {
+		$this->assertSame([], $this->service()->sentBy(invitedBy: '', organisation: 'gemeente-x'));
+
+	}//end testNoSenderSeesNothing()
+
+	public function testRowsOfAnotherSenderOrNotRowsAreLeftOut(): void {
+		$reader = $this->getMockBuilder(PortalObjectReader::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['readCollection'])
+			->getMock();
+		$reader->method('readCollection')->willReturn(['not-a-row', ['invitedBy' => 'clerk-bob', 'email' => 'x@example.org'], ['invitedBy' => 'clerk-anna', 'email' => 'ans@example.org', 'state' => 'sent']]);
+		$service = new PortalInvitationService($reader, $this->fakeWriter(), $this->accounts(), $this->fakeRandom());
+
+		$sent = $service->sentBy(invitedBy: 'clerk-anna', organisation: 'gemeente-x');
+
+		$this->assertCount(1, $sent);
+		$this->assertSame('ans@example.org', $sent[0]['email']);
+
+	}//end testRowsOfAnotherSenderOrNotRowsAreLeftOut()
+
+	public function testAnAccountThatCannotBeProvisionedLeavesTheInvitationOpen(): void {
+		$accounts = $this->accounts();
+		$accounts->method('provision')->willReturn(null);
+		$service = $this->service(accounts: $accounts);
+		$invited = $service->invite(email: 'ans@example.org', organisation: 'gemeente-x', audience: 'client', invitedBy: 'clerk-anna');
+
+		$this->assertNull($service->accept(token: $invited['token']));
+		$this->assertSame('sent', $this->storedRows('portalInvitation')[0]['state']);
+
+	}//end testAnAccountThatCannotBeProvisionedLeavesTheInvitationOpen()
+
+	public function testAnInvitationWithoutAnAddressIsNotSentAgain(): void {
+		$id = $this->seedRow('portalInvitation', ['organisation' => 'gemeente-x', 'state' => 'sent', 'tokenHash' => 'old']);
+
+		$this->assertSame(['error' => 'not_saved'], $this->service()->resend(id: $id, organisation: 'gemeente-x'));
+		$this->assertSame('old', $this->storedRows('portalInvitation')[0]['tokenHash']);
+
+	}//end testAnInvitationWithoutAnAddressIsNotSentAgain()
+
+	public function testResendingHonoursACallerSuppliedWindow(): void {
+		$id = $this->seedRow('portalInvitation', ['organisation' => 'gemeente-x', 'state' => 'sent', 'email' => 'ans@example.org']);
+
+		$again = $this->service()->resend(id: $id, organisation: 'gemeente-x', ttl: 'PT1H');
+
+		$this->assertLessThanOrEqual(time() + 3600, strtotime($again['expiresAt']));
+		$this->assertGreaterThan(time() + 3000, strtotime($again['expiresAt']));
+
+	}//end testResendingHonoursACallerSuppliedWindow()
+
+	public function testARowKnownOnlyByItsSelfIdIsResent(): void {
+		$this->rows['self-1'] = ['_schema' => 'portalInvitation', 'organisation' => 'gemeente-x', 'state' => 'sent', 'email' => 'ans@example.org', '@self' => ['id' => 'self-1']];
+
+		$again = $this->service()->resend(id: 'self-1', organisation: 'gemeente-x');
+
+		$this->assertSame('ans@example.org', $again['email']);
+		$this->assertSame(hash('sha256', $again['token']), $this->rows['self-1']['tokenHash']);
+
+	}//end testARowKnownOnlyByItsSelfIdIsResent()
+
+	public function testARowWithAnEmptyUuidIsWrittenByItsId(): void {
+		// The write looks past an empty uuid to `id`, as the lookup does.
+		$this->rows['x'] = ['_schema' => 'portalInvitation', 'organisation' => 'gemeente-x', 'state' => 'sent', 'email' => 'ans@example.org', 'uuid' => '', 'id' => 'x'];
+
+		$again = $this->service()->resend(id: 'x', organisation: 'gemeente-x');
+
+		$this->assertSame('ans@example.org', $again['email']);
+		$this->assertSame(hash('sha256', $again['token']), $this->rows['x']['tokenHash']);
+
+	}//end testARowWithAnEmptyUuidIsWrittenByItsId()
 
 	/**
 	 * The service over the fake store.

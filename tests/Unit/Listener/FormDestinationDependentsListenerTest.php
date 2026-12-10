@@ -21,6 +21,7 @@ use OCA\OpenRegister\Service\Form\FormDependentsSignals;
 use OCA\OpenRegister\Service\Form\FormDestinationValidator;
 use OCA\OpenRegister\Service\Form\FormFieldRules;
 use OCA\Portaliq\Listener\FormDestinationDependentsListener;
+use OCA\Portaliq\Service\ContainerService;
 use OCA\Portaliq\Service\Intake\DestinationMapping;
 use OCA\Portaliq\Service\Intake\PortalFormBindingResolver;
 use OCA\Portaliq\Service\PortalObjectWriter;
@@ -44,6 +45,7 @@ use RuntimeException;
 #[CoversClass(FormDestinationDependentsListener::class)]
 #[UsesClass(DestinationMapping::class)]
 #[UsesClass(PortalSchemaReader::class)]
+#[UsesClass(ContainerService::class)]
 final class FormDestinationDependentsListenerTest extends TestCase {
 	/**
 	 * The updates the listener asked the writer for.
@@ -125,6 +127,10 @@ final class FormDestinationDependentsListenerTest extends TestCase {
 
 				if (($binding['route'] ?? '') === '/leeg') {
 					return ['kind' => PortalFormBindingResolver::KIND_HOSTED, 'resolvesToNoForm' => true];
+				}
+
+				if (($binding['untitled'] ?? false) === true) {
+					return ['kind' => PortalFormBindingResolver::KIND_HOSTED, 'resolvesToNoForm' => false, 'fields' => [['name' => 'onderwerp', 'label' => 'Onderwerp', 'type' => 'text']]];
 				}
 
 				return [
@@ -244,6 +250,30 @@ final class FormDestinationDependentsListenerTest extends TestCase {
 		$this->assertSame(['channel' => 'portal'], $form->mapping['fixed']);
 		$this->assertIsCallable($form->unpublish);
 	}//end testEachPublishedBindingOfTheSchemaIsAnnounced()
+
+	/**
+	 * A form without a name of its own is titled by the binding's name, else
+	 * its portal and route, else nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnUnnamedFormFallsBackToTheBindingThenItsPortalAndRoute(): void {
+		$event = new FormDestinationDependentsEvent($this->proposed(['onderwerp' => ['type' => 'string'], 'channel' => ['type' => 'string']]));
+
+		$this->listener([
+			self::binding(['id' => 'b-1', 'untitled' => true, 'formName' => ' Klacht ']),
+			self::binding(['id' => 'b-2', 'untitled' => true]),
+			self::binding(['id' => 'b-3', 'untitled' => true, 'portal' => '', 'route' => '']),
+		])->handle($event);
+
+		$this->assertSame(
+			['b-1' => 'Klacht', 'b-2' => 'zuiddrecht /melding', 'b-3' => ''],
+			array_combine(
+				array_map(static fn ($form): string => $form->id, $event->getForms()),
+				array_map(static fn ($form): string => $form->title, $event->getForms())
+			)
+		);
+	}//end testAnUnnamedFormFallsBackToTheBindingThenItsPortalAndRoute()
 
 	/**
 	 * A legacy binding names its destination with caseRegister and caseSchema, and has no owner.

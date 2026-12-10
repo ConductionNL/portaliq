@@ -382,6 +382,22 @@ test('Mijn Zuidwaard notes the direct debit under the payment card', () => {
 	assert.equal(blockNoteFor([served], { app: 'shillinq', collection: 'myBilling', type: 'collection' }, 'nl'), null, 'only under the detail card')
 })
 
+// Board zuidwaard/PtAccount, Ruben's 5 Dec answer: the e-mail address stays out
+// of the Contact card's change (security review H2), and a note under the card
+// says how to change it instead, in both languages.
+test('Mijn Zuidwaard says how to change the e-mail address under the Contact card', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-zuidwaard.json'))
+	const served = site.portal.blockNotes.find((note) => note.collection === 'myContact')
+	assert.ok(served, 'a note on myContact')
+	const nl = blockNoteFor([served], { app: 'shillinq', collection: 'myContact', type: 'detail' }, 'nl')
+	assert.equal(nl.text, 'Ander e-mailadres? Bel of mail ons, dan passen wij het aan.')
+	assert.equal(nl.title, '')
+	const en = blockNoteFor([served], { app: 'shillinq', collection: 'myContact', type: 'detail' }, 'en')
+	assert.equal(en.text, 'Different e-mail address? Call or e-mail us and we change it for you.')
+	assert.equal(blockNoteFor([served], { app: 'pipelinq', collection: 'myContact', type: 'detail' }, 'nl'), null, 'only under shillinq\'s card')
+	assert.doesNotMatch(JSON.stringify(site), /bevestiging naar het oude/, 'the old e-mail change promise is gone')
+})
+
 // Board zuidwaard/PtAccount closes 'Machtigingen en toestemmingen' with what
 // withdrawing means: a note on shillinq's myConsents rows, in both languages.
 test('Mijn Zuidwaard notes what withdrawing does under the consents', () => {

@@ -1882,4 +1882,50 @@ class SessionControllerTest extends TestCase {
 
 	}//end portalOffering()
 
+
+	/**
+	 * A broker-routed sign-in started on a site page carries that page along.
+	 *
+	 * @return void
+	 */
+	public function testOidcStartForwardsTheSitePageToTheBroker(): void {
+		$loginConfig = $this->createMock(OrganisationLoginConfig::class);
+		$loginConfig->method('loginRouteFor')->willReturnMap([['gemeente-x', 'digid', 'broker']]);
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->method('linkToRoute')->willReturnCallback(
+			static fn (string $route, array $parameters = []): string => $route === 'portaliq.portalPage.site' ? '/apps/portaliq/site' : '/'.$route.'?'.http_build_query($parameters)
+		);
+
+		$response = $this->controller(
+			session: $this->createMock(PortalSessionService::class),
+			urlGenerator: $urls,
+			loginConfig: $loginConfig
+		)->oidcStart(org: 'gemeente-x', provider: 'digid', returnTo: '/apps/portaliq/site?route=/mijn');
+
+		$this->assertSame(
+			'/portaliq.brokerSession.start?'.http_build_query(['org' => 'gemeente-x', 'provider' => 'digid', 'returnTo' => '/apps/portaliq/site?route=/mijn']),
+			$response->getRedirectURL()
+		);
+	}//end testOidcStartForwardsTheSitePageToTheBroker()
+
+	/**
+	 * An end-session endpoint that already carries a query is extended with `&`.
+	 *
+	 * @return void
+	 */
+	public function testLogoutExtendsABrokerLogoutUrlThatHasAQuery(): void {
+		$session = $this->createMock(PortalSessionService::class);
+		$session->method('resolveFromBearer')->willReturn(['organisation' => 'gemeente-x', 'provider' => 'digid'] + self::SUBJECT);
+		$orgConfig = $this->createMock(PortalOrganisationConfigService::class);
+		$orgConfig->method('resolveOidcConfig')->willReturn($this->oidcConfigFixture());
+		$oidc = $this->createMock(OidcClientService::class);
+		$oidc->method('discover')->willReturn(['end_session_endpoint' => 'https://broker.example/logout?realm=x'] + $this->discoveryFixture());
+		$urlGenerator = $this->createMock(IURLGenerator::class);
+		$urlGenerator->method('linkToRoute')->willReturn('/apps/portaliq/site');
+		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(fn (string $url) => 'https://portal.example' . $url);
+
+		$data = $this->controller(session: $session, orgConfig: $orgConfig, oidc: $oidc, urlGenerator: $urlGenerator)->logout()->getData();
+
+		$this->assertStringStartsWith('https://broker.example/logout?realm=x&client_id=rp-client-1&', $data['logoutUrl']);
+	}//end testLogoutExtendsABrokerLogoutUrlThatHasAQuery()
 }//end class

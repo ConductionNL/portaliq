@@ -68,11 +68,36 @@ const site = {
 					// cost the visitor twice its length. The JavaScript keeps
 					// its own external .map.
 					{ loader: 'css-loader', options: { sourceMap: isDev } },
+					// THE SHEETS LOSE THEIR LAYOUT WHITESPACE. style-loader puts
+					// every sheet inside the JavaScript as a string, which terser
+					// cannot shorten, so the indentation and plain comments of
+					// the Utrecht sheets and of every scoped style travelled to
+					// each first visit. scripts/css-whitespace-loader.js takes out
+					// only that (licence comments and quoted text stay) and runs
+					// first, before css-loader makes the sheet a string. First the
+					// embed's alone (#3974); the site entry since site-content S18
+					// read 415 KiB against its 400 KiB with nextcloud-vue dev.73
+					// and marked 18.4.
+					path.join(__dirname, 'scripts', 'css-whitespace-loader.js'),
 				],
 			},
 			{
 				test: /\.(png|jpe?g|gif|svg|woff2?)$/,
 				type: 'asset/inline',
+			},
+			// THE BUILDIQ SQUARE STAYS OUT OF THE VISITOR'S ENTRY. The site
+			// loads it on demand (SiteBuildiqSquare, only for a session that
+			// may edit), but nextcloud-vue's `public` barrel re-exports it and
+			// the library declares every `.vue` side-effectful, so the barrel
+			// import of the entry's own blocks (WidgetGrid, HeroBlock,
+			// FooterColumns) kept it there: about 5 KiB of every first visit
+			// (site-content S18). Only the component module itself is marked
+			// free of side effects; its style part (a query on the same file)
+			// still loads with it in the lazy chunk.
+			{
+				test: /[\\/]@conduction[\\/]nextcloud-vue[\\/]src[\\/]public[\\/]components[\\/]CnBuildiqSquare\.vue$/,
+				resourceQuery: { not: [/type=/] },
+				sideEffects: false,
 			},
 		],
 	},
@@ -258,18 +283,12 @@ const embed = {
 		chunkFilename: 'portaliq-embed-[name].js',
 		uniqueName: 'portaliqEmbed',
 	},
-	module: {
-		...site.module,
-		// The embed's CSS travels inside its JavaScript, and css-loader does not
-		// minify: the layout whitespace and the plain comments of the Utrecht
-		// sheets were 6,552 B of this entry (172,026 B -> 165,474 B on webpack
-		// 5.111.1). scripts/css-whitespace-loader.js
-		// takes out only that (licence comments and quoted text stay); it runs
-		// first, before css-loader makes the sheet a string.
-		rules: site.module.rules.map((rule) => (String(rule.test) === String(/\.css$/)
-			? { ...rule, use: [...rule.use, path.join(__dirname, 'scripts', 'css-whitespace-loader.js')] }
-			: rule)),
-	},
+	// The embed's CSS travels inside its JavaScript, and css-loader does not
+	// minify: the layout whitespace and the plain comments of the Utrecht
+	// sheets were 6,552 B of this entry (172,026 B -> 165,474 B on webpack
+	// 5.111.1). The site's own `.css` rule runs scripts/css-whitespace-loader.js,
+	// so the embed shares the site's rules as they are.
+	module: site.module,
 	performance: {
 		hints: isDev ? false : 'error',
 		// 164 KiB, was 160: nextcloud-vue 2.81's token resolver (resolveFilterTokens,

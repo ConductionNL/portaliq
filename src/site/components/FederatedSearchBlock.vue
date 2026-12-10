@@ -957,6 +957,16 @@ export default {
 			type: String,
 			default: '',
 		},
+
+		/**
+		 * An answer to draw in place of a search, shaped as the federation
+		 * endpoint answers (`{results, total, pages}`). A gallery miniature
+		 * hands one in: nothing is read, reported or written to the address.
+		 */
+		sampleAnswer: {
+			type: Object,
+			default: null,
+		},
 	},
 
 	emits: ['navigate'],
@@ -1278,6 +1288,10 @@ export default {
 	 * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
 	 */
 	mounted() {
+		if (this.sampleAnswer) {
+			this.showSample(this.sampleAnswer)
+			return
+		}
 		this.readLocation()
 		// A link that carries a term and no order opens on relevance.
 		if (!new URLSearchParams(window.location.search).has('_sort')) {
@@ -1296,6 +1310,21 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Draw a handed-in answer as the results, without a request.
+		 *
+		 * @param {{results?: Array<object>, total?: number, pages?: number}} answer The answer.
+		 * @return {void}
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-picker-miniature-draws-sample-content-never-an-error-or-an-empty-state
+		 */
+		showSample(answer) {
+			this.results = (answer.results || []).map((row) => toResult(row))
+			this.total = answer.total || this.results.length
+			this.pages = Math.max(1, answer.pages || 1)
+			this.loading = false
+			this.error = false
+		},
+
 		/**
 		 * Adopt search state from the browser location.
 		 *

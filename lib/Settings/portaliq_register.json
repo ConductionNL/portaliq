@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.204.0"
+        "version": "0.206.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.204.0",
+                "version": "0.206.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2972,7 +2972,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.91.0",
+                "version": "0.92.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3691,7 +3691,22 @@
                             "downloadIconPath": {"type": "string", "maxLength": 2000, "pattern": "^[MmLlHhVvCcSsQqTtAaZz0-9 ,.eE-]*$", "description": "An SVG path on a 24 px grid drawn before the label of the open message's download button. Empty draws the label alone."},
                             "settingsIconPath": {"type": "string", "maxLength": 2000, "pattern": "^[MmLlHhVvCcSsQqTtAaZz0-9 ,.eE-]*$", "description": "An SVG path on a 24 px grid drawn before the notice settings toggle above the split inbox. Empty draws the label alone."},
                             "downloadAtEnd": {"type": "boolean", "description": "True: the open message's download button stands again at its end, before Markeer als ongelezen. Empty or false shows it at the top only."},
-                            "compactFileButtons": {"type": "boolean", "description": "True: Openen and Downloaden on an attachment take the set's compact button height (--pq-inbox-split-file-button-height, 40px when unset). Empty or false keeps the set's button height."}
+                            "compactFileButtons": {"type": "boolean", "description": "True: Openen and Downloaden on an attachment take the set's compact button height (--pq-inbox-split-file-button-height, 40px when unset). Empty or false keeps the set's button height."},
+                            "listTitle": {"type": "string", "maxLength": 80, "description": "The list's own heading, with {count} and {unread} (board frankendesk/PtMessages: Postvak ({count})). Empty keeps the heading for screen readers only."},
+                            "listTitles": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}},
+                            "listUnread": {"type": "string", "maxLength": 80, "description": "The muted text beside the list's heading, with {count} and {unread} ({unread} ongelezen)."},
+                            "listUnreads": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}},
+                            "tabs": {"type": "array", "items": {"type": "string", "enum": ["all", "unread", "files"]}, "maxItems": 3, "description": "Which fixed tabs the list shows, in this order. Empty shows all three."},
+                            "tabNames": {"type": "object", "properties": {"all": {"type": "string", "maxLength": 80}, "unread": {"type": "string", "maxLength": 80}, "files": {"type": "string", "maxLength": 80}}, "additionalProperties": false, "description": "The portal's own name for a fixed tab (Alles, Ongelezen). Empty keeps Alle, Nieuw, Met bijlage."},
+                            "tabNamesByLanguage": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}}, "description": "tabNames per language tag."},
+                            "recordTabs": {"type": "boolean", "description": "True: after the fixed tabs, one per record that has an unread message (its case number), showing that record's messages."},
+                            "tabCounts": {"type": "boolean", "description": "False: the tabs carry no count. Empty or true shows it."},
+                            "tabStyle": {"type": "string", "enum": ["", "pills"], "description": "pills: the tabs are round filters that wrap, the chosen one filled. Empty keeps the underlined tabs."},
+                            "itemSender": {"type": "boolean", "description": "True: a listed message's line starts with its sender (Team Bevolkingsregister · LM-2026-00871 · vandaag 10:12)."},
+                            "fromLine": {"type": "boolean", "description": "True: the open message is headed by one line, Van <sender> · <moment> · hoort bij <the record, linked>, instead of the sender, received line, top buttons and facts."},
+                            "bodyBubble": {"type": "boolean", "description": "True: the open message's text stands in a tinted bubble."},
+                            "reply": {"type": "boolean", "description": "True: a message its app lets the resident answer carries the answer form in the open message (Uw antwoord, Document toevoegen, Verstuur antwoord)."},
+                            "endActions": {"type": "boolean", "description": "False: no read buttons at the end of the open message. Empty or true shows them."}
                         },
                         "example": {"intro": "Je hebt {count} berichten, {unread} zijn nieuw.", "senderMark": "KVK"}
                     },
@@ -11516,7 +11531,20 @@
             "portalPageGrid": {
                 "slug": "portalPageGrid",
                 "icon": "ViewGridOutline",
-                "version": "0.1.0",
+                "version": "0.2.0",
+                "configuration": {
+                    "uniqueConstraints": [
+                        {
+                            "name": "onePerPage",
+                            "properties": [
+                                "portal",
+                                "app",
+                                "page"
+                            ],
+                            "action": "refuse"
+                        }
+                    ]
+                },
                 "title": "Portal page grid",
                 "authorization": {
                     "read": [

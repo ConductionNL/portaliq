@@ -206,6 +206,33 @@ class PlainPublicRecordsTest extends TestCase {
 	}//end testAStaleRecordAndAGoneListSaySo()
 
 	/**
+	 * Without a search label or record heading the block falls back to the
+	 * default label and the record's title; an entry without id or title is
+	 * not listed, and a link that is not an array is left out.
+	 *
+	 * @return void
+	 */
+	public function testDefaultsAndMalformedEntriesAndLinks(): void {
+		$props = ['app' => 'decidiq', 'list' => 'memberVotingRecords'];
+		$entries = [
+			['id' => 'm1', 'title' => 'Sanne Mulder'],
+			['id' => '', 'title' => 'Zonder id'],
+			['id' => 'm3', 'title' => ''],
+		];
+
+		$list = $this->records(entries: $entries)->build($props, $this->context());
+		$record = $this->records(record: ['title' => 'Sanne Mulder'])->build(
+			$props + ['links' => ['los', ['label' => 'Raad', 'href' => '/raad']]],
+			$this->context(record: 'm1')
+		);
+
+		$this->assertSame('Search for a name', $list['label']);
+		$this->assertSame(['Sanne Mulder'], array_column($list['links'], 'label'));
+		$this->assertSame('Sanne Mulder', $record['heading']);
+		$this->assertSame(['Raad'], array_column($record['links'], 'label'));
+	}//end testDefaultsAndMalformedEntriesAndLinks()
+
+	/**
 	 * A widget that names no app or no list renders nothing here, so the
 	 * page says it needs JavaScript; the reader is not asked.
 	 *

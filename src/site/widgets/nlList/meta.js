@@ -13,10 +13,10 @@
 export const metaOf = {
 	key: 'nlList',
 	group: 'content',
-	label: 'Opsomming',
+	label: 'Bulleted list',
 	nlds: 'Unordered List',
 	synonyms: ['lijst', 'opsomming', 'bullets', 'stappen', 'punten'],
-	description: 'Een opsomming met punten of nummers.',
+	description: 'A list with bullets or numbers.',
 	sampleContent: {
 		items: [
 			'Glas in de glasbak',

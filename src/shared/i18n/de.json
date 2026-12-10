@@ -669,5 +669,14 @@
 	"E-mail about a change on a case is off.": "E-Mail bei einer Änderung in einem Vorgang ist aus.",
 	"News is on.": "Neuigkeiten sind an.",
 	"News is off.": "Neuigkeiten sind aus.",
-	"You change this under Messages.": "Ändern können Sie das unter Nachrichten."
+	"You change this under Messages.": "Ändern können Sie das unter Nachrichten.",
+	"Build with buildiq": "Mit buildiq bauen",
+	"Manage page": "Seite verwalten",
+	"Edit page": "Seite bearbeiten",
+	"Add widget… (while editing)": "Widget hinzufügen… (beim Bearbeiten)",
+	"Add widget…": "Widget hinzufügen…",
+	"Pages…": "Seiten…",
+	"Menu…": "Menü…",
+	"Open in the admin environment": "In der Verwaltungsumgebung öffnen",
+	"Save draft": "Entwurf speichern"
 }

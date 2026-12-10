@@ -16,6 +16,8 @@
 
 ---
 
+Mirror: https://codeberg.org/Conduction/portaliq (read-only; work and issues on GitHub)
+
 Portaliq is the fleet's shared external portal. Instead of every app building its
 own portal, Portaliq gives **clients** (citizens) and **suppliers** (companies)
 one integrated, white-label portal to see and act on their records across every

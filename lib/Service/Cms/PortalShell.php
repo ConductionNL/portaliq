@@ -744,7 +744,8 @@ class PortalShell {
 		$out['downloadAtEnd']      = (($split['downloadAtEnd'] ?? false) === true);
 		$out['compactFileButtons'] = (($split['compactFileButtons'] ?? false) === true);
 
-		return $out;
+		// The list head, tabs and open message layout (inbox-split-record-filters).
+		return $out + (new PortalInboxSplitLayout())->project(split: $split);
 	}//end inboxSplit()
 
 	/**

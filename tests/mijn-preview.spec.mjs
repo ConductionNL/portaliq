@@ -50,6 +50,14 @@ test("a block draws the previewed account's rows of its collection", () => {
 	])
 })
 
+test('a case is named by its reference, as the case cards name it, before its id', () => {
+	const preview = {
+		collections: { zaken: {} },
+		rows: { zaken: [{ id: 'b4d807a9', reference: 'MPE-1', omschrijving: 'Kapvergunning' }, { id: 'c5e9' }] },
+	}
+	assert.deepEqual(previewRowsFor(preview, { collection: 'zaken' }), ['MPE-1', 'c5e9'])
+})
+
 test('an empty collection draws no rows, a block the preview does not read keeps its sample', () => {
 	const preview = { collections: { myCases: {} }, rows: { myCases: [] } }
 	assert.deepEqual(previewRowsFor(preview, { collection: 'myCases' }), [])

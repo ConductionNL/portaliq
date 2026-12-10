@@ -68,4 +68,29 @@ class CollectionSumsKeyTest extends TestCase {
 		$this->assertSame(expected: ['fields' => ['a']], actual: $noneHolds);
 		$this->assertSame(expected: ['id' => 'c'], actual: $key->normalise(collection: ['id' => 'c']));
 	}//end testNothingUsableLeavesNoKey()
+
+	/**
+	 * Each malformed sum goes on its own: not a map, a field that is no field
+	 * name, a condition that is not a map, and a condition with no usable value.
+	 *
+	 * @return void
+	 */
+	public function testEachMalformedSumGoesOnItsOwn(): void {
+		$key = new CollectionSumsKey();
+		$all = ['label' => 'All', 'field' => 'amount'];
+		foreach ([
+			'not a map'        => 'amount',
+			'not a field name' => ['label' => 'X', 'field' => 'a b'],
+			'field no string'  => ['label' => 'X', 'field' => 7],
+			'where no map'     => ['label' => 'X', 'field' => 'amount', 'where' => 'state'],
+			'where bad field'  => ['label' => 'X', 'field' => 'amount', 'where' => ['field' => '', 'values' => ['a']]],
+			'where no values'  => ['label' => 'X', 'field' => 'amount', 'where' => ['field' => 'state', 'values' => [1, '', str_repeat('x', 201)]]],
+		] as $case => $sum) {
+			$this->assertSame(
+				expected: ['sums' => [$all]],
+				actual: $key->normalise(collection: ['sums' => [$sum, $all]]),
+				message: $case
+			);
+		}
+	}//end testEachMalformedSumGoesOnItsOwn()
 }//end class

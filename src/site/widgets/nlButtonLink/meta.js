@@ -13,10 +13,10 @@
 export const metaOf = {
 	key: 'nlButtonLink',
 	group: 'content',
-	label: 'Knop',
+	label: 'Button',
 	nlds: 'Button',
 	synonyms: ['knop', 'button', 'actie', 'link als knop', 'doorgaan'],
-	description: 'Een knop die naar een pagina of formulier gaat.',
+	description: 'A button that goes to a page or form.',
 	sampleContent: {
 		label: 'Aanvragen',
 		href: '/aanvragen',

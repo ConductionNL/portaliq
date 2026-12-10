@@ -467,14 +467,16 @@ class ContributionController extends Controller implements PortalProtected {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-2
 	 */
 	private function withPageGrids(array $aggregate): array {
 		if ($this->pageGrids === null) {
 			return $aggregate;
 		}
 
-		return $this->pageGrids->withGrids(aggregate: $aggregate, portal: $this->requestedPortal->slug(request: $this->request));
+		// A request that names no portal reads as '' (no grids), not null: the
+		// aggregate of a resident outside any portal still answers 200.
+		return $this->pageGrids->withGrids(aggregate: $aggregate, portal: ($this->requestedPortal->slug(request: $this->request) ?? ''));
 	}//end withPageGrids()
 
 	/**

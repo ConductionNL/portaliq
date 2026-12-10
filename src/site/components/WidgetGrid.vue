@@ -585,6 +585,33 @@ export function publicWidgetFor(key) {
 	return Object.hasOwn(PUBLIC_WIDGETS, key) ? PUBLIC_WIDGETS[key] : null
 }
 
+/**
+ * The props a public origin hands a mounted widget, from its placement and the
+ * host's context (`hostContext()` names the fields a host may give).
+ *
+ * @param {object} widget The placement.
+ * @param {object} context The host's context; `portal` at least.
+ * @return {object} The component props.
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
+ */
+export function publicWidgetProps(widget, context) {
+	// `style` and `class` never reach a block (REQ-PTB-007).
+	const props = withoutStyling(widget.props)
+	const key = widget.widgetKey
+
+	if (Object.hasOwn(HOST_PROPS, key)) {
+		return HOST_PROPS[key](context, props)
+	}
+
+	// The start tiles (site-nlds-widget-palette T10), the product
+	// finder and the assistant read THIS portal and nothing else.
+	if (PORTAL_ONLY_WIDGETS.has(key)) {
+		return withPortal(context, props)
+	}
+
+	return props
+}
+
 export default {
 	name: 'WidgetGrid',
 
@@ -906,21 +933,7 @@ export default {
 		 * @spec openspec/specs/portal-federated-search/spec.md
 		 */
 		propsFor(widget) {
-			// `style` and `class` never reach a block (REQ-PTB-007).
-			const props = withoutStyling(widget.props)
-			const key = widget.widgetKey
-
-			if (Object.hasOwn(HOST_PROPS, key)) {
-				return HOST_PROPS[key](this.hostContext(), props)
-			}
-
-			// The start tiles (site-nlds-widget-palette T10), the product
-			// finder and the assistant read THIS portal and nothing else.
-			if (PORTAL_ONLY_WIDGETS.has(key)) {
-				return withPortal(this, props)
-			}
-
-			return props
+			return publicWidgetProps(widget, Object.hasOwn(HOST_PROPS, widget.widgetKey) ? this.hostContext() : this)
 		},
 
 		/**

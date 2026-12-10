@@ -177,4 +177,10 @@ class ArticleStoreTest extends TestCase {
 		$this->assertNull($this->store($this->service(null))->find('a-1'));
 		$this->assertNull($this->store($this->service($this->entity([])))->find(''));
 	}//end testAFailureOrNoOpenRegisterAnswersNothing()
+
+
+	public function testAnEmptyArticleIsNoArticle(): void {
+		$this->assertNull($this->store($this->service($this->entity([])))->find('a-1'));
+		$this->assertNull($this->store($this->service('junk'))->find('a-1'));
+	}
 }//end class

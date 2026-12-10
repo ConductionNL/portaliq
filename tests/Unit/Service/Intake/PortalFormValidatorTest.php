@@ -468,4 +468,21 @@ class PortalFormValidatorTest extends TestCase {
 		return new PortalFormValidator($l10n);
 	}//end validator()
 
+	/**
+	 * A required group takes at least one item, and an item that is not an
+	 * object is refused at its own index.
+	 *
+	 * @return void
+	 */
+	public function testARequiredGroupNeedsAnItemAndEachItemMustBeAnObject(): void {
+		$group = ['name' => 'bewoners', 'type' => 'group', 'required' => true, 'fields' => [['name' => 'naam']]];
+
+		$none = $this->validator()->validate(fields: [$group], answers: ['bewoners' => []]);
+		$this->assertFalse($none['valid']);
+		$this->assertSame('Add at least %s.', $none['errors']['bewoners']);
+
+		$scalar = $this->validator()->validate(fields: [$group], answers: ['bewoners' => ['Ans', ['naam' => 'Piet']]]);
+		$this->assertFalse($scalar['valid']);
+		$this->assertSame(['bewoners[0]' => 'This answer is required.'], $scalar['errors']);
+	}//end testARequiredGroupNeedsAnItemAndEachItemMustBeAnObject()
 }//end class

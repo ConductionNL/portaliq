@@ -13,7 +13,7 @@
 -->
 <template>
 	<nav
-		v-if="locales.length > 1"
+		v-if="listed.length > 1"
 		class="utrecht-alternate-lang-nav"
 		:aria-label="label"
 		data-testid="nl-language-nav">
@@ -71,6 +71,8 @@ export default {
 		otherOnly: { type: Boolean, default: false },
 		/** Whether each language carries a small globe before its name (portal-header-lockup). */
 		icon: { type: Boolean, default: false },
+		/** Locales to draw in place of the shell's, shaped as `locales`. A gallery miniature hands them in. */
+		sampleLocales: { type: Array, default: null },
 	},
 
 	data() {
@@ -79,16 +81,27 @@ export default {
 
 	computed: {
 		/**
+		 * The portal's locales, or the sample's in a gallery miniature.
+		 *
+		 * @return {Array<object>} The locales.
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-picker-miniature-draws-sample-content-never-an-error-or-an-empty-state
+		 */
+		listed() {
+			return this.sampleLocales || this.locales
+		},
+
+		/**
 		 * The entries the switch lists.
 		 *
 		 * @return {Array<object>} All locales, or those other than the current one.
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-picker-miniature-draws-sample-content-never-an-error-or-an-empty-state
 		 */
 		shown() {
 			if (!this.otherOnly) {
-				return this.locales
+				return this.listed
 			}
 			const base = (code) => String(code || '').toLowerCase().split(/[-_]/)[0]
-			return this.locales.filter((entry) => base(entry.locale) !== base(this.current))
+			return this.listed.filter((entry) => base(entry.locale) !== base(this.current))
 		},
 	},
 }

@@ -13,10 +13,10 @@
 export const metaOf = {
 	key: 'nlDrawer',
 	group: 'feedback',
-	label: 'Zijpaneel',
+	label: 'Side panel',
 	nlds: 'Drawer',
 	synonyms: ['zijpaneel', 'lade', 'uitschuiven', 'paneel', 'zijkant'],
-	description: 'Een knop die een paneel aan de zijkant opent.',
+	description: 'A button that opens a panel at the side.',
 	sampleContent: {
 		buttonLabel: 'Meer uitleg',
 		heading: 'Uitleg',

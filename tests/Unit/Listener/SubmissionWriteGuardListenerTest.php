@@ -214,4 +214,22 @@ class SubmissionWriteGuardListenerTest extends TestCase {
 
 		return new SubmissionWriteGuardListener($container, $l10n, new NullLogger());
 	}//end listener()
+
+	/**
+	 * An object answer compares by its keys, whatever their order, and an
+	 * object with another value is a change.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectAnswerComparesByItsKeys(): void {
+		$before = self::stored();
+		$before['payloadCopy'] = (object)['address' => 'Lindelaan 1', 'items' => ['bank']];
+		$after = self::stored();
+		$after['payloadCopy'] = ['items' => ['bank'], 'address' => 'Lindelaan 1'];
+
+		$this->assertSame([], SubmissionWriteGuardListener::changedProofFields(before: $before, after: $after));
+
+		$after['payloadCopy'] = (object)['items' => ['kast'], 'address' => 'Lindelaan 1'];
+		$this->assertSame(['payloadCopy'], SubmissionWriteGuardListener::changedProofFields(before: $before, after: $after));
+	}//end testAnObjectAnswerComparesByItsKeys()
 }//end class

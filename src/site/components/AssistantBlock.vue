@@ -162,15 +162,21 @@ export default {
 		locale: { type: String, default: '' },
 		/** The function that asks (test seam); the public route otherwise. */
 		askOverride: { type: Function, default: null },
+		/**
+		 * A question and its answer to draw in place of asking, `{question,
+		 * reply}` with `reply` shaped as the assistant answers. A gallery
+		 * miniature hands one in: nothing is asked or counted.
+		 */
+		sampleReply: { type: Object, default: null },
 	},
 
 	data() {
 		return {
-			question: '',
+			question: this.sampleReply?.question || '',
 			busy: false,
 			failed: false,
 			removed: false,
-			reply: null,
+			reply: this.sampleReply?.reply || null,
 			conversationId: '',
 		}
 	},
@@ -192,8 +198,12 @@ export default {
 		 * @return {Promise<void>} Resolves when answered or failed.
 		 * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t05
 		 * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t06
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-picker-miniature-draws-sample-content-never-an-error-or-an-empty-state
 		 */
 		async ask() {
+			if (this.sampleReply) {
+				return
+			}
 			const question = String(this.question || '').trim()
 			if (question === '' || this.busy) {
 				return

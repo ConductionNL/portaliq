@@ -109,4 +109,31 @@ class ReportThreadFactsTest extends TestCase {
 		$this->assertSame([], $facts->forReport(report: ['id' => 'broken', 'caseType' => 'misstand']));
 		$this->assertSame([], $facts->forReport(report: ['caseType' => 'misstand']));
 	}//end testAFailingProviderShowsNothing()
+
+	/**
+	 * An answer that is not a list shows nothing, and a long answer is cut
+	 * at MAX facts.
+	 *
+	 * @return void
+	 */
+	public function testANonListAnswerShowsNothingAndALongOneIsCapped(): void {
+		$this->provider = new class {
+			/**
+			 * @return mixed
+			 */
+			public function reportThreadFacts(string $reportId): mixed {
+				if ($reportId === 'scalar') {
+					return 'not a list';
+				}
+
+				return array_map(static fn (int $i): array => ['key' => 'k'.$i, 'value' => 'v'.$i], range(1, (ReportThreadFacts::MAX + 3)));
+			}//end reportThreadFacts()
+		};
+		$facts = $this->facts(['app' => 'dossiq', 'reportCaseTypes' => [['id' => 'misstand', 'label' => 'M']], 'reportThreadFacts' => 'reportThreadFacts']);
+
+		$this->assertSame([], $facts->forReport(report: ['id' => 'scalar', 'caseType' => 'misstand']));
+		$many = $facts->forReport(report: ['id' => 'many', 'caseType' => 'misstand']);
+		$this->assertCount(ReportThreadFacts::MAX, $many);
+		$this->assertSame('k'.ReportThreadFacts::MAX, $many[(ReportThreadFacts::MAX - 1)]['key']);
+	}//end testANonListAnswerShowsNothingAndALongOneIsCapped()
 }//end class

@@ -16,7 +16,7 @@ use RuntimeException;
  * A Mijn page's outline for its editor: the blocks and the collection names,
  * asked per served audience without a resident (mijn-pages-on-grid task 6).
  *
- * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-6
  */
 class ContributionPageOutlineTest extends TestCase {
 
@@ -84,7 +84,7 @@ class ContributionPageOutlineTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-6
 	 */
 	public function testThePageAndTheCollectionNames(): void {
 		$page = ['id' => 'zaken', 'blocks' => [['type' => 'cases', 'collection' => 'cases'], ['type' => 'steps', 'collection' => 'cases']]];
@@ -106,7 +106,7 @@ class ContributionPageOutlineTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-6
 	 */
 	public function testNothingForAnUnknownAppOrPage(): void {
 		$contribution = ['resident' => ['pages' => [['id' => 'zaken', 'blocks' => []]], 'collections' => []]];
@@ -116,4 +116,18 @@ class ContributionPageOutlineTest extends TestCase {
 		$this->assertNull($this->outline($contribution)->outline('dossiq', ''));
 		$this->assertNull($this->outline($contribution, fails: true)->outline('dossiq', 'zaken'));
 	}//end testNothingForAnUnknownAppOrPage()
+
+	public function testNothingWithoutAProviderOrAContributionThatIsNoObject(): void {
+		$this->assertNull($this->outline(['resident' => null])->outline('dossiq', 'zaken'));
+		$this->assertSame([['audience' => 'resident']], $this->asked, 'the audience was asked and answered nothing usable');
+
+		$locator = $this->getMockBuilder(PortalProviderLocator::class)->disableOriginalConstructor()->onlyMethods(['locate', 'contributionOf'])->getMock();
+		$locator->method('locate')->willReturn(null);
+		$locator->expects($this->never())->method('contributionOf');
+		$apps = $this->createMock(IAppManager::class);
+		$apps->method('getInstalledApps')->willReturn(['dossiq']);
+		$outline = new ContributionPageOutline($apps, $locator, $this->createMock(LoggerInterface::class), $this->createMock(PortalManifestNormaliser::class));
+
+		$this->assertNull($outline->outline('dossiq', 'zaken'));
+	}//end testNothingWithoutAProviderOrAContributionThatIsNoObject()
 }//end class

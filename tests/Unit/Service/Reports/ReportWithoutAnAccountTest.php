@@ -341,6 +341,24 @@ class ReportWithoutAnAccountTest extends TestCase {
 
 	}//end testAReportWithoutAContactRevealsNothingAndSaysSo()
 
+	public function testAContactListWithoutAReadableRowRevealsNothing(): void {
+		[, $request, $report, $declaration] = $this->pendingRequest();
+		$store  = $this->fakeReader();
+		$reader = $this->getMockBuilder(\OCA\Portaliq\Service\PortalObjectReader::class)->disableOriginalConstructor()->onlyMethods(['readCollection'])->getMock();
+		$reader->method('readCollection')->willReturnCallback(
+			static fn (string $register, string $schema, mixed ...$rest): array => $schema === 'portalReporterContact'
+				? ['not a row']
+				: $store->readCollection($register, $schema, ...$rest)
+		);
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('isInGroup')->willReturn(true);
+		$reveals = new RevealService($reader, $this->fakeWriter(), $groups, $this->createMock(IEventDispatcher::class));
+
+		$outcome = $reveals->decide(request: $request, report: $report, custodian: $this->user('vertrouwenspersoon-lena'), caseType: $declaration, allow: true);
+
+		$this->assertSame(['state' => 'allowed', 'contact' => []], $outcome);
+	}//end testAContactListWithoutAReadableRowRevealsNothing()
+
 	public function testACaseTypeThatNamedNoCustodianHasNobodyWhoMayReveal(): void {
 		[$reveals, $request, $report] = $this->pendingRequest();
 

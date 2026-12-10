@@ -191,6 +191,26 @@ class PortalTenantContextTest extends TestCase {
 	}//end testWithoutTheOrganisationLookupThePlainServiceIsUsed()
 
 	/**
+	 * A lookup that resolves to something other than the organisation
+	 * config service is unavailable, so the plain service is used.
+	 *
+	 * @return void
+	 */
+	public function testALookupOfTheWrongTypeUsesThePlainService(): void {
+		$objectService = new ActingObjectService();
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => ($id === self::OS ? $objectService : new stdClass())
+		);
+
+		$context = new PortalTenantContext(container: $container, logger: new NullLogger());
+
+		$this->assertSame(expected: $objectService, actual: $context->objectServiceFor(organisation: 'gemeente-a'));
+		$this->assertSame(expected: 'ran', actual: $context->runFor(organisation: 'gemeente-a', operation: static fn (): string => 'ran'));
+		$this->assertNull(actual: $objectService->actingFor);
+	}//end testALookupOfTheWrongTypeUsesThePlainService()
+
+	/**
 	 * Auuid acts for that organisation without alookup.
 	 *
 	 * @return void

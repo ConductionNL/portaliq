@@ -261,4 +261,66 @@ class TrafficEventStoreReadsTest extends TestCase {
 	public function testWithoutOpenRegisterNothingIsAppended(): void {
 		$this->assertSame(0, $this->store(null)->append([['a' => 1]]));
 	}//end testWithoutOpenRegisterNothingIsAppended()
+
+	public function testNoRollupIsSavedWithoutOpenRegisterOrARegister(): void {
+		$service = new class {
+			public array $saves = [];
+
+			public function saveObject(...$args): array {
+				$this->saves[] = $args;
+				return [];
+			}
+		};
+
+		$this->assertFalse($this->store(null)->saveDaily(['portal' => 'gem'], null));
+		$this->assertFalse($this->store($service, false)->saveDaily(['portal' => 'gem'], null));
+		$this->assertSame([], $service->saves);
+		$this->assertSame(['portalTrafficDaily'], $this->applied);
+	}//end testNoRollupIsSavedWithoutOpenRegisterOrARegister()
+
+	public function testAFailedRollupSaveIsLoggedAndFalse(): void {
+		if (class_exists('OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions') === false) {
+			$this->markTestSkipped('OpenRegister is not installed in this environment.');
+		}
+
+		$service = new class {
+			public function saveObject(...$args): array {
+				throw new RuntimeException('constraint');
+			}
+		};
+
+		$this->assertFalse($this->store($service)->saveDaily(['portal' => 'gem'], 'u-1'));
+		$this->assertSame([['error', 'Portaliq: traffic rollup save failed', ['portal' => 'gem', 'reason' => 'constraint']]], $this->logged);
+	}//end testAFailedRollupSaveIsLoggedAndFalse()
+
+	public function testAnEmptyOrNonListPageEndsTheRead(): void {
+		$empty = self::reader([]);
+		$this->assertSame([], $this->store($empty)->receivedSince('2026-11-01'));
+		$this->assertCount(1, $empty->configs);
+
+		$noList = new class {
+			public int $calls = 0;
+
+			public function findAll(array $config, bool $_rbac, bool $_multitenancy): ?array {
+				$this->calls++;
+				return null;
+			}
+		};
+		$this->assertSame([], $this->store($noList)->receivedSince('2026-11-01'));
+		$this->assertSame(1, $noList->calls);
+		$this->assertSame([], $this->logged);
+	}//end testAnEmptyOrNonListPageEndsTheRead()
+
+	public function testTheWritePathIsLoggedOncePerStore(): void {
+		$service = new class {
+			public function appendObjectsRaw(...$args): int {
+				return count($args[0]);
+			}
+		};
+		$store = $this->store($service);
+
+		$this->assertSame(1, $store->append([['a' => 1]]));
+		$this->assertSame(2, $store->append([['a' => 1], ['a' => 2]]));
+		$this->assertSame([['info', 'Portaliq: traffic events are written through ObjectService::appendObjectsRaw', []]], $this->logged);
+	}//end testTheWritePathIsLoggedOncePerStore()
 }//end class

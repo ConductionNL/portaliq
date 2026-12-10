@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Controller;
 
+use JsonException;
 use OCA\Portaliq\Controller\ActionSettingsController;
+use OCA\Portaliq\Kernel\Contracts\ActionAuthServiceInterface;
 use OCA\Portaliq\Service\ActionAuthService;
 use OCA\Portaliq\Service\PageEditorService;
+use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IL10N;
@@ -71,6 +74,59 @@ class ActionSettingsControllerTest extends TestCase {
 		$this->assertSame(['admin'], $matrix['portal.provision']);
 		$this->assertSame(['Communicatie'], $matrix['portal.author-news']);
 	}//end testEmptyingAGrantReturnsToAdminsOnlyAndKeepsTheOthers()
+
+	public function testAFailedSaveAnswersServerError(): void {
+		$actions = $this->createMock(ActionAuthServiceInterface::class);
+		$actions->method('getMatrix')->willReturn([]);
+		$actions->expects($this->once())->method('setMatrix')->willThrowException(new JsonException('bad'));
+
+		$response = new ActionSettingsController($this->createMock(IRequest::class), $actions, $this->groupLister(), $this->l10n());
+		$response = $response->update(['portal.provision' => ['Service desk']]);
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame(['saved' => false], $response->getData());
+	}//end testAFailedSaveAnswersServerError()
+
+	public function testAMissingSeedHasNoCatalogue(): void {
+		$actions = $this->createMock(ActionAuthServiceInterface::class);
+		$actions->method('getMatrix')->willReturn(['portal.provision' => ['Service desk']]);
+		$controller = new ActionSettingsController($this->createMock(IRequest::class), $actions, $this->groupLister(), $this->l10n(), __DIR__ . '/no-such-seed.json');
+
+		$this->assertSame([], $controller->index()->getData()['actions']);
+	}//end testAMissingSeedHasNoCatalogue()
+
+	public function testABareListEntryIsNamedByItsActionAndAListKeyIsSkipped(): void {
+		$seed = tempnam(sys_get_temp_dir(), 'seed');
+		file_put_contents($seed, json_encode(['actions' => ['portal.old' => ['Communicatie'], 0 => ['groups' => ['x']]]]));
+		$actions = $this->createMock(ActionAuthServiceInterface::class);
+		$actions->method('getMatrix')->willReturn([]);
+		$controller = new ActionSettingsController($this->createMock(IRequest::class), $actions, $this->groupLister(), $this->l10n(), $seed);
+
+		try {
+			$rows = $controller->index()->getData()['actions'];
+		} finally {
+			unlink($seed);
+		}
+
+		$this->assertSame([['action' => 'portal.old', 'label' => 'portal.old', 'description' => '', 'groups' => ['Communicatie']]], $rows);
+	}//end testABareListEntryIsNamedByItsActionAndAListKeyIsSkipped()
+
+	private function groupLister(): PageEditorService {
+		$groups = $this->getMockBuilder(PageEditorService::class)->disableOriginalConstructor()->onlyMethods(['availableGroups'])->getMock();
+		$groups->method('availableGroups')->willReturn([
+			['id' => 'Service desk', 'label' => 'Service desk'],
+			['id' => 'Communicatie', 'label' => 'Communicatie'],
+		]);
+
+		return $groups;
+	}//end groupLister()
+
+	private function l10n(): IL10N {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
+
+		return $l10n;
+	}//end l10n()
 
 	private function controller(): ActionSettingsController {
 		$appConfig = $this->createMock(IAppConfig::class);

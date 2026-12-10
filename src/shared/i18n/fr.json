@@ -669,5 +669,14 @@
 	"E-mail about a change on a case is off.": "L'e-mail pour une modification d'un dossier est désactivé.",
 	"News is on.": "Les actualités sont activées.",
 	"News is off.": "Les actualités sont désactivées.",
-	"You change this under Messages.": "Vous le modifiez dans Messages."
+	"You change this under Messages.": "Vous le modifiez dans Messages.",
+	"Build with buildiq": "Construire avec buildiq",
+	"Manage page": "Gérer la page",
+	"Edit page": "Modifier la page",
+	"Add widget… (while editing)": "Ajouter un widget… (en modification)",
+	"Add widget…": "Ajouter un widget…",
+	"Pages…": "Pages…",
+	"Menu…": "Menu…",
+	"Open in the admin environment": "Ouvrir dans l’environnement de gestion",
+	"Save draft": "Enregistrer le brouillon"
 }

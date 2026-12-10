@@ -38,9 +38,11 @@ class TrafficReportDefinitionsTest extends TestCase {
 			['id' => 'no-recipients', 'cadence' => 'daily', 'recipients' => ['bad;address']],
 			['id' => 'bad cadence', 'cadence' => 'hourly', 'recipients' => ['admin']],
 			['id' => 'defaults', 'cadence' => 'monthly', 'recipients' => ['admin']],
+			['id' => 'recipients-not-a-list', 'cadence' => 'daily', 'recipients' => 'admin'],
+			['id' => 'recipients-not-text', 'cadence' => 'daily', 'recipients' => [7, ['admin']]],
 		]);
 
-		$this->assertSame(['w', 'defaults'], array_column($reports, 'id'));
+		$this->assertSame(['w', 'defaults'], array_column($reports, 'id'), 'recipients that are not a list of text leave a report with none');
 		$this->assertSame('Weekly', $reports[0]['name']);
 		$this->assertSame(['admin', 'a@example.org'], $reports[0]['recipients']);
 		$this->assertSame(['overview', 'pages'], $reports[0]['sections'], 'known sections, in the rendering order');

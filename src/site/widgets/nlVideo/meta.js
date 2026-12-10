@@ -16,7 +16,7 @@ export const metaOf = {
 	label: 'Video',
 	nlds: 'Video',
 	synonyms: ['video', 'film', 'opname', 'bewegend beeld'],
-	description: 'Een video met een onderschrift.',
+	description: 'A video with a caption.',
 	sampleContent: {
 		src: '',
 		caption: 'Zo vraag je een vergunning aan',

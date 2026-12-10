@@ -101,4 +101,15 @@ class TrafficHeatmapStatsTest extends TestCase {
 		$this->assertSame(['/busy', '/quiet'], array_column($rows, 'path'));
 		$this->assertSame(1, $rows[1]['samples'], 'three of the four quiet events were not positions');
 	}//end testOnlyPositionsCountAndPagesRankBySamples()
+
+	public function testAStrayEventOrParameterSetIsPassedOver(): void {
+		$rows = (new TrafficHeatmapStats())->rows(sessions: [['events' => [
+			'not-an-event',
+			['name' => 'heat_click', 'pagePath' => '/a', 'params' => 'x=0.5'],
+			$this->event('heat_click', '/a', ['x' => 0.5, 'y' => 0.5]),
+		]]]);
+
+		$this->assertSame(1, $rows[0]['samples']);
+		$this->assertSame([['x' => 25, 'y' => 25, 'count' => 1]], $rows[0]['clicks']);
+	}//end testAStrayEventOrParameterSetIsPassedOver()
 }//end class

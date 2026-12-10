@@ -13,11 +13,17 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Portaliq\Listener\PagePortalGuardListener;
+use OCA\Portaliq\Service\PortalSlugLookup;
 use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
+use OCP\EventDispatcher\Event;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use RuntimeException;
 
 /**
  * A page that names a portal no portal object carries is refused when it is
@@ -26,6 +32,8 @@ use Psr\Log\NullLogger;
  *
  * @spec openspec/changes/archive/2026-11-25-portal-cms-admin-ui/specs/portaliq-cms/spec.md#requirement-publishing-must-refuse-content-that-would-render-broken
  */
+#[CoversClass(PagePortalGuardListener::class)]
+#[UsesClass(PortalSlugLookup::class)]
 class PagePortalGuardListenerTest extends TestCase {
 
 	private const PAGE_SCHEMA = 64;
@@ -132,6 +140,64 @@ class PagePortalGuardListenerTest extends TestCase {
 		$event = new ObjectCreatingEvent(object: $entity);
 
 		$this->listener()->handle(event: $event);
+
+		$this->assertFalse(condition: $event->isPropagationStopped());
+	}
+
+	/**
+	 * An event that is neither the creating nor the updating event is not
+	 * looked at: the schema mapper is never asked.
+	 *
+	 * @return void
+	 */
+	public function testAnUnrelatedEventIsIgnored(): void {
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$portals = $this->createMock(originalClassName: ScopedCollectionReaderInterface::class);
+		$portals->expects($this->never())->method('readCollection');
+
+		$listener = new PagePortalGuardListener(
+			container: $container,
+			portals: $portals,
+			l10n: $this->createMock(originalClassName: IL10N::class),
+			logger: new NullLogger()
+		);
+
+		$event = new Event();
+		$listener->handle(event: $event);
+
+		$this->assertFalse(condition: $event->isPropagationStopped());
+	}
+
+	/**
+	 * A page schema that cannot be read guards nothing and is logged.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadablePageSchemaGuardsNothingAndIsLogged(): void {
+		if (class_exists(class: ObjectCreatingEvent::class) === false) {
+			$this->markTestSkipped(message: 'OpenRegister is not installed in this environment.');
+		}
+
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willThrowException(new RuntimeException('no mapper'));
+		$portals = $this->createMock(originalClassName: ScopedCollectionReaderInterface::class);
+		$portals->expects($this->never())->method('readCollection');
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'Portaliq: page portal guard could not read the schema',
+			['reason' => 'no mapper']
+		);
+
+		$listener = new PagePortalGuardListener(
+			container: $container,
+			portals: $portals,
+			l10n: $this->createMock(originalClassName: IL10N::class),
+			logger: $logger
+		);
+
+		$event = new ObjectCreatingEvent(object: $this->page(portal: 'woo'));
+		$listener->handle(event: $event);
 
 		$this->assertFalse(condition: $event->isPropagationStopped());
 	}

@@ -180,6 +180,13 @@ link. An update action whose values are all set by the action MUST NOT show the 
 - WHEN Wilma presses "Wijzigen" beside Contactgegevens and sends a new "Liefst bereikbaar"
 - THEN the PATCH holds only `telephone` and `contactPreference` and the card shows the new value
 
+#### Scenario: The e-mail address is not changed from the Contact card
+@e2e exclude Node: tests/block-notes.spec.mjs; board zuidwaard/PtAccount (Ruben, 5 Dec 2026, option a)
+- GIVEN shillinq's `myContact` detail on Mijn gegevens, read in a low-trust e-mail-link session
+- WHEN Wilma presses "Wijzigen" beside Contactgegevens
+- THEN the form offers no e-mail address: a sign-in address changes only by staff or in a session at substantial trust or higher (security review H2)
+- AND the portal's note under the card reads "Ander e-mailadres? Bel of mail ons, dan passen wij het aan."
+
 ### Requirement: My details offers one change details button
 
 My details MUST show one "Gegevens wijzigen" ("Change details") button beside its heading while

@@ -13,10 +13,10 @@
 export const metaOf = {
 	key: 'nlTable',
 	group: 'content',
-	label: 'Tabel',
+	label: 'Table',
 	nlds: 'Table',
 	synonyms: ['tabel', 'overzicht', 'rijen', 'kolommen', 'gegevens'],
-	description: 'Een tabel met kolomkoppen en rijen die je zelf invult.',
+	description: 'A table with column headings and rows you fill in yourself.',
 	sampleContent: {
 		caption: 'Ophaaldagen',
 		columns: ['Container', 'Ophalen'],

@@ -317,8 +317,10 @@ test.describe('traffic reporting: segments, roll-ups, reports, alerts, export, s
 		expect(res.headers()['content-type']).toContain('text/csv')
 		expect(res.headers()['content-disposition']).toContain('attachment')
 		const lines = (await res.text()).trim().split('\r\n')
+		// The two zero-result keys close the header: "The daily records export
+		// SHALL include both keys" (REQ-PZR-001, portal-traffic-reporting).
 		expect(lines[0]).toBe(
-			'portal,date,segment,pageViews,sessions,visitors,newVisitors,returningVisitors,accounts,engagedSessions,avgEngagementSeconds,bounceRate,conversionRate',
+			'portal,date,segment,pageViews,sessions,visitors,newVisitors,returningVisitors,accounts,engagedSessions,avgEngagementSeconds,bounceRate,conversionRate,searchesWithoutCount,zeroResultSearches',
 		)
 		const inRange = rows.filter(
 			(r) => String(r.date) >= from && String(r.date) <= to,

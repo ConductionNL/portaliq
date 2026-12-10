@@ -13,10 +13,10 @@
 export const metaOf = {
 	key: 'nlNote',
 	group: 'feedback',
-	label: 'Kanttekening',
+	label: 'Side note',
 	nlds: 'Note',
 	synonyms: ['opmerking', 'kanttekening', 'tip', 'ter info', 'notitie'],
-	description: 'Een kanttekening naast de hoofdtekst.',
+	description: 'A note beside the main text.',
 	sampleContent: {
 		tone: 'subtle',
 		heading: 'Goed om te weten',

@@ -163,4 +163,42 @@ class PortalNavigationCatalogueTest extends TestCase {
 		$this->assertSame('pipelinq:quotes', $pages[0]['page']);
 		$this->assertFalse($pages[0]['hidden']);
 	}//end testAHiddenFlagMustBeTrueToHide()
+
+	public function testASaveKeepsTheBlocksAPortalRestatedForASentPage(): void {
+		$portal = [
+			'id'         => 'p-1',
+			'slug'       => 'open-tilburg',
+			'navigation' => [
+				'client' => [
+					['page' => 'pipelinq:quotes', 'hidden' => false, 'blocks' => ['k' => ['widgetKey' => 'markdown']]],
+					['page' => 'dossiq:cases', 'hidden' => false, 'blocks' => []],
+				],
+			],
+		];
+		$this->writer->expects($this->once())->method('updateObject')->willReturnCallback(
+			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, string $id, array $data): array {
+				$this->assertSame(
+					[
+						['page' => 'pipelinq:quotes', 'hidden' => true, 'blocks' => [['widgetKey' => 'markdown']]],
+						['page' => 'dossiq:cases', 'hidden' => false],
+					],
+					((array)$data['navigation'])['client']
+				);
+
+				return ['id' => $id];
+			}
+		);
+
+		$saved = $this->catalogue()->save(portal: $portal, navigation: ['client' => [['page' => 'pipelinq:quotes', 'hidden' => true]]]);
+
+		$this->assertSame(['id' => 'p-1'], $saved);
+	}//end testASaveKeepsTheBlocksAPortalRestatedForASentPage()
+
+	public function testAPortalIsFoundByTheRowThatCarriesItsSlug(): void {
+		$reader = $this->createMock(ScopedCollectionReaderInterface::class);
+		$reader->expects($this->once())->method('readCollection')->willReturn([['id' => 'p-1', 'slug' => 'open-tilburg']]);
+		$catalogue = new PortalNavigationCatalogue(reader: $reader, writer: $this->writer, registry: $this->registry);
+
+		$this->assertSame(['id' => 'p-1', 'slug' => 'open-tilburg'], $catalogue->portalBySlug(slug: 'open-tilburg'));
+	}//end testAPortalIsFoundByTheRowThatCarriesItsSlug()
 }//end class

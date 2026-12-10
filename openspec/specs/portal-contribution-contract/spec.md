@@ -3612,6 +3612,12 @@ page stays generic.
 - **THEN** that line stands under "Betalen en facturen", as board zuidwaard/PtAccount
 - @e2e exclude pinned by `tests/block-notes.spec.mjs`; checked live on Nextcloud 34 + PostgreSQL 16
 
+#### Scenario: How to change the e-mail address, under the Contact card
+- **GIVEN** portal `mijn-zuidwaard` with a note for shillinq's `myContact`, `type: detail`, without a title: "Ander e-mailadres? Bel of mail ons, dan passen wij het aan."
+- **WHEN** Wilma Brands opens Mijn gegevens
+- **THEN** that line stands under "Contact", as board zuidwaard/PtAccount, and reads "Different e-mail address? Call or e-mail us and we change it for you." in English
+- @e2e exclude pinned by `tests/block-notes.spec.mjs`
+
 #### Scenario: What withdrawing does, under the consents
 - **GIVEN** portal `mijn-zuidwaard` with a note for shillinq's `myConsents` (its rows block), without a title: "Een machtiging die je intrekt, stopt vanaf dat moment. Wat al is aangevraagd, loopt door."
 - **WHEN** Wilma Brands opens Mijn gegevens
@@ -4673,7 +4679,6 @@ dropped. A tasks block without these keys SHALL draw its action rows, as before.
 - WHEN a resident opens a case
 - THEN the tasks block draws its action rows, as before
 
-
 ### Requirement: A side-column note may show a person
 A portal's `blockNotes` entry MAY set `display: 'person'`. Filled from the open record, its first line with ` | `
 SHALL draw as a person: a square tile with the initials of the words before ` | ` (the first letter of the first and
@@ -4811,6 +4816,40 @@ note without `at`, or with another value, MUST stand under them, as every side-c
 - GIVEN the side column holds an appointments block and a note with `at: top`
 - THEN the note is drawn above the block
 
+### Requirement: A side-column note may stand on the tint
+A portal's `blockNotes` entry MAY set `tone: 'tint'`. On a record page drawn as cards, the site SHALL then draw that
+side-column note as a card on the set's aside tint with its border in the same colour, its sentence and link as the
+set's tint note type. A note without `tone`, or with `plain`, SHALL draw as before; any other value SHALL be dropped.
+
+#### Scenario: Fenna reads what other organisations do now
+- GIVEN mijn-kvk's note "Wat andere organisaties nu doen" with `tone: 'tint'` in the side column of Mijn zaken
+- WHEN Fenna opens HR-2026-0412
+- THEN the side column ends with that note on the light accent tint, its border the same colour
+- AND it reads "KVK geeft je inschrijving door aan de Belastingdienst." with the link "Wat je verder regelt als starter"
+
+#### Scenario: Another portal is unchanged
+- GIVEN zuiddrecht's portal, whose notes set no `tone`
+- THEN its notes draw as before
+
+### Requirement: A published page grid MUST take the place of blockLayout for its page (REQ-MPG-008)
+
+For a contribution page with a published `portalPageGrid` (portal-mijn-page-grid REQ-MPG-002), the site SHALL lay the page out by the grid and SHALL NOT apply the places, order or `hidden` flags of `portal.blockLayout` to it; each block SHALL take its presentation from its grid widget's props. `blockLayout` entries SHALL keep applying to every other page of the portal. An entry that names a converted page SHALL be left in the portal object, unused, so "Standaardindeling herstellen" brings the old layout back as it was.
+
+#### Scenario: blockLayout no longer moves a converted page's block
+- **GIVEN** a `blockLayout` entry that places dossiq's steps block `aside`, and a published grid on that page that places it 8 columns wide at column 0
+- **WHEN** a resident opens the page
+- **THEN** the steps block stands 8 columns wide at column 0
+
+#### Scenario: Other pages keep their blockLayout
+- **GIVEN** the same portal, and a `blockLayout` entry that hides the messages block on an unconverted page
+- **WHEN** a resident opens that page
+- **THEN** the messages block is hidden, as before
+
+#### Scenario: Restoring brings the entry back into force
+- **GIVEN** a converted page whose `blockLayout` entry placed the documents `aside`
+- **WHEN** an editor restores the standard layout
+- **THEN** the documents stand in the side column again
+
 ## Non-Functional Requirements
 
 - **Performance:** trust filtering adds no OpenRegister queries; `scopeClaim`
@@ -4880,18 +4919,3 @@ note without `at`, or with another value, MUST stand under them, as every side-c
   `openspec/specs/portal-contribution-contract/spec.md`,
   ADR-062 Phase 1, closing Conduction/portaliq#16); same sync discipline until
   it archives.
-
-### Requirement: A side-column note may stand on the tint
-A portal's `blockNotes` entry MAY set `tone: 'tint'`. On a record page drawn as cards, the site SHALL then draw that
-side-column note as a card on the set's aside tint with its border in the same colour, its sentence and link as the
-set's tint note type. A note without `tone`, or with `plain`, SHALL draw as before; any other value SHALL be dropped.
-
-#### Scenario: Fenna reads what other organisations do now
-- GIVEN mijn-kvk's note "Wat andere organisaties nu doen" with `tone: 'tint'` in the side column of Mijn zaken
-- WHEN Fenna opens HR-2026-0412
-- THEN the side column ends with that note on the light accent tint, its border the same colour
-- AND it reads "KVK geeft je inschrijving door aan de Belastingdienst." with the link "Wat je verder regelt als starter"
-
-#### Scenario: Another portal is unchanged
-- GIVEN zuiddrecht's portal, whose notes set no `tone`
-- THEN its notes draw as before

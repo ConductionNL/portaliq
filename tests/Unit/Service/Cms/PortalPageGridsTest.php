@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-2
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
@@ -188,6 +188,65 @@ class PortalPageGridsTest extends TestCase {
 		$this->assertSame(['portaliq-medewerkers'], $schema['authorization']['read']);
 		$this->assertNotContains('public', (array)($schema['authorization']['read'] ?? []));
 	}//end testAResidentCannotReadAGridDirectly()
+
+	public function testASecondGridForTheSamePageIsRefusedAtTheWrite(): void {
+		// REQ-MPG-010: OpenRegister's uniqueness listener refuses a create or update that
+		// repeats a stored grid's portal, app and page, looked up without the writer's read rights.
+		$schema      = $this->gridSchema();
+		$constraints = $schema['configuration']['uniqueConstraints'];
+
+		$this->assertCount(1, $constraints);
+		$this->assertSame('refuse', $constraints[0]['action']);
+		$this->assertSame(['portal', 'app', 'page'], $constraints[0]['properties']);
+		$this->assertSame($schema['required'], $constraints[0]['properties']);
+		$this->assertArrayNotHasKey('identity', $constraints[0]);
+	}//end testASecondGridForTheSamePageIsRefusedAtTheWrite()
+
+	public function testTheUniquenessGuardLeavesTheGridsRightsAsShipped(): void {
+		// Who may read or write a grid is not the guard's business: the shipped rule stays
+		// read and export for staff, and the writes are granted by the editor groups alone.
+		$this->assertSame(
+			['read' => ['portaliq-medewerkers'], 'export' => ['portaliq-medewerkers']],
+			$this->gridSchema()['authorization']
+		);
+	}//end testTheUniquenessGuardLeavesTheGridsRightsAsShipped()
+
+	/**
+	 * The shipped `portalPageGrid` schema.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function gridSchema(): array {
+		$register = json_decode((string)file_get_contents(__DIR__.'/../../../../lib/Settings/portaliq_register.json'), true);
+
+		return $register['components']['schemas'][PortalPageGrids::SCHEMA];
+	}//end gridSchema()
+
+	public function testAnEditorGetsNullMarkersForAGridNotYetDraftedAndNullWithoutOne(): void {
+		$reader = $this->createMock(CmsRows::class);
+		$reader->method('query')->willReturnOnConsecutiveCalls(
+			[['portal' => 'zeist', 'app' => 'dossiq', 'page' => 'mijn-zaken', 'body' => self::BODY, 'draftBody' => 'not-a-body']],
+			[['portal' => 'zeist', 'app' => 'dossiq', 'page' => 'andere-pagina']]
+		);
+		$reader->method('rowId')->willReturn('g-2');
+		$grids = new PortalPageGrids($this->createMock(ContainerInterface::class), $this->createMock(LoggerInterface::class), $this->context(), $reader);
+
+		$this->assertSame(
+			['id' => 'g-2', 'updated' => null, 'body' => self::BODY, 'draftBody' => null],
+			$grids->forEditor(portal: 'zeist', app: 'dossiq', page: 'mijn-zaken')
+		);
+		$this->assertNull($grids->forEditor(portal: 'zeist', app: 'dossiq', page: 'mijn-zaken'));
+	}//end testAnEditorGetsNullMarkersForAGridNotYetDraftedAndNullWithoutOne()
+
+	public function testAStoredWidgetWithoutAKeyIsDropped(): void {
+		$body              = self::BODY;
+		$body['widgets'][] = 'not-a-widget';
+		$body['widgets'][] = ['id' => 'w5', 'widgetKey' => 42, 'props' => []];
+
+		$grid = PortalPageGrids::arranged(body: $body, page: self::PAGE, app: 'dossiq');
+
+		$this->assertSame(['w1', 'w2', 'w3'], array_column($grid['widgets'], 'id'));
+	}//end testAStoredWidgetWithoutAKeyIsDropped()
 
 	/**
 	 * The reader over these rows, asserting the query is scoped to the portal.

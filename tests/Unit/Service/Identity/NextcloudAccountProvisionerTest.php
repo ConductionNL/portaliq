@@ -150,6 +150,30 @@ class NextcloudAccountProvisionerTest extends TestCase {
 	}//end testANewAccountIsActiveUnderTheUserId()
 
 	/**
+	 * Without an address the account is written without one, and a write
+	 * that fails answers unavailable.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAnAddressAFailedWriteIsUnavailable(): void {
+		$this->writer->expects($this->once())
+			->method('createObject')
+			->with(
+				$this->anything(),
+				$this->anything(),
+				$this->anything(),
+				$this->anything(),
+				$this->anything(),
+				$this->callback(static fn (array $data): bool => isset($data['email']) === false && isset($data['verifiedEmail']) === false)
+			)
+			->willReturn(null);
+
+		$event = $this->dispatch(overrides: ['email' => '']);
+
+		$this->assertSame('unavailable', $event->getRefusal());
+	}//end testWithoutAnAddressAFailedWriteIsUnavailable()
+
+	/**
 	 * A second call answers the same account and writes nothing.
 	 *
 	 * @return void

@@ -152,6 +152,9 @@ class ActivityStoreTest extends TestCase {
 		$this->assertSame($row, $store->lookup(ActivityStore::OFFER, 'uuid-1'));
 		$this->assertNull($store->lookup(ActivityStore::OFFER, 'unknown'));
 		$this->assertNull($store->lookup(ActivityStore::OFFER, ''));
+		$this->assertSame('uuid-3', $store->idOf(['uuid' => 'uuid-3', '@self' => 'not-an-envelope']), 'an envelope that is no object is ignored');
+		$this->assertSame('', $store->idOf(['@self' => 'uuid-4']));
+		$this->assertSame(['uuid-3'], $store->keys(['uuid' => 'uuid-3', '@self' => 'not-an-envelope']));
 	}//end testARowAnswersToItsIdAndSlug()
 
 	/**

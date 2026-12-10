@@ -167,22 +167,6 @@
 			data-testid="site-edit-notice">
 			{{ state.notice }}
 		</NcNoteCard>
-		<NcNoteCard
-			v-else-if="leaving"
-			type="warning"
-			data-testid="site-edit-unsaved">
-			<p>
-				{{
-					t(
-						'portaliq',
-						'You have unsaved changes. Save the draft first, or stop editing and lose them.',
-					)
-				}}
-			</p>
-			<NcButton @click="leave(true)">
-				{{ t('portaliq', 'Stop editing and lose the changes') }}
-			</NcButton>
-		</NcNoteCard>
 		<NcNoteCard v-else-if="state.dirty" type="warning">
 			{{ t('portaliq', 'Unsaved changes. Save the draft to keep them.') }}
 		</NcNoteCard>
@@ -205,6 +189,7 @@
 			:excludedPaths="excludedPaths"
 			:formRows="formRows"
 			:mijnPage="mijnPage"
+			:language="editorLanguage"
 			publicOnly />
 
 		<CnPageHistoryDialog
@@ -215,6 +200,14 @@
 			published
 			@restore="restore"
 			@close="historyOpen = false" />
+		<!-- Leaving with unsaved changes asks the page builder's question
+		     (nextcloud-vue CnPageLeaveDialog, board LpEdit): Do not save,
+		     Keep editing or Save. -->
+		<CnPageLeaveDialog
+			:open="leaving"
+			:pageName="state.page?.title || ''"
+			data-testid="site-edit-leave"
+			@choose="onLeaveChoice" />
 		<CnPublishPageDialog
 			:open="confirmingPublish"
 			:pageName="state.page?.title || ''"
@@ -243,7 +236,7 @@
 </template>
 
 <script>
-import { CnConfirmDialog, CnPageHistoryDialog, CnPublishPageDialog } from '@conduction/nextcloud-vue'
+import { CnConfirmDialog, CnPageHistoryDialog, CnPageLeaveDialog, CnPublishPageDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { register, translate, translatePlural } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
@@ -254,8 +247,9 @@ import SitePagesPanel from './SitePagesPanel.vue'
 import { pageHistoryLoader } from '../lib/pageHistory.js'
 import { defaultSizeFor } from '../lib/pageWidgetCatalogue.js'
 import { fetchCatalogueKinds } from '../site/lib/publicCatalogue.js'
-import { editorLanguage, libraryEntries } from './editorLanguage.js'
+import { libraryEntries } from './editorLanguage.js'
 import {
+	conflictFailure,
 	createFormRowFields,
 	createPageEditor,
 	createPageSaver,
@@ -266,6 +260,7 @@ import { instanceUrl } from './instanceUrl.js'
 import { blockTitles, createMijnGridSaver, mijnFirstGrid } from './mijnEditing.js'
 import { createPreviewReader, previewLine } from './mijnPreview.js'
 import { loadExcludedPaths } from './reportExclusion.js'
+import { signedInLanguage } from './signedInLanguage.js'
 
 import 'gridstack/dist/gridstack.css'
 import '@conduction/nextcloud-vue/css/index.css'
@@ -280,22 +275,14 @@ import '@conduction/nextcloud-vue/css/index.css'
  * The library's catalogue comes along, or every label nextcloud-vue draws in
  * the editor (the widget picker, the publish and history dialogs) stays English.
  *
- * @return {Promise<void>} Resolves when registered.
+ * @return {Promise<string>} The editor's language, once registered.
  *
  * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-portal-editor-speaks-the-editors-nextcloud-language
  */
 async function loadCatalogue() {
-	const lang = await editorLanguage({
-		fetchJson: (url) =>
-			fetch(url, {
-				headers: { Accept: 'application/json', 'OCS-APIRequest': 'true' },
-				credentials: 'include',
-			}).then((response) => (response.ok ? response.json() : null)),
-		url: instanceUrl('/ocs/v2.php/cloud/user?format=json'),
-		fallback: document.documentElement.lang || 'nl',
-	})
+	const lang = await signedInLanguage(document.documentElement.lang || 'nl')
 	if (lang !== 'nl') {
-		return
+		return lang
 	}
 	const [own, library, english] = await Promise.all([
 		import(/* webpackChunkName: "site-editor-nl" */ '../../l10n/source/nl.json'),
@@ -311,6 +298,7 @@ async function loadCatalogue() {
 		'nextcloud-vue',
 		libraryEntries(library.default || library, english.default || english),
 	)
+	return lang
 }
 
 export default {
@@ -323,6 +311,7 @@ export default {
 		PageGridEditor,
 		CnConfirmDialog,
 		CnPageHistoryDialog,
+		CnPageLeaveDialog,
 		CnPublishPageDialog,
 		SiteMenuPanel,
 		SitePagesPanel,
@@ -411,6 +400,8 @@ export default {
 			}),
 
 			ready: false,
+			// The signed-in editor's language once read; the picker's cards read in it.
+			editorLanguage: '',
 			paletteOpen: false,
 			historyOpen: false,
 			confirmingPublish: false,
@@ -463,7 +454,7 @@ export default {
 		 * (REQ-PGW-006).
 		 *
 		 * @return {string} The state.
-		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-the-portal-edit-bar-must-be-launchpads-edit-bar-without-its-dashboard-controls-req-pgw-006
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-portal-edit-bar-must-be-launchpads-edit-bar-without-its-dashboard-controls-req-pgw-006
 		 */
 		draftState() {
 			const count = this.state.changes || 0
@@ -477,7 +468,7 @@ export default {
 		 * The Mijn page for the shared grid editor, or null on a public page.
 		 *
 		 * @return {object|null} `{app, first, titleOf, published}`.
-		 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-an-editor-must-be-able-to-convert-a-mijn-page-by-editing-it-req-mpg-005
+		 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-an-editor-must-be-able-to-convert-a-mijn-page-by-editing-it-req-mpg-005
 		 */
 		mijnPage() {
 			if (!this.mijn) {
@@ -497,7 +488,7 @@ export default {
 		 * account, else '' (REQ-MPG-006).
 		 *
 		 * @return {string} The line.
-		 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-be-editable-in-place-previewed-as-a-chosen-account-or-with-sample-content-req-mpg-006
+		 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-be-editable-in-place-previewed-as-a-chosen-account-or-with-sample-content-req-mpg-006
 		 */
 		viewedAs() {
 			return previewLine(this.previewRead?.account || null, translate)
@@ -514,7 +505,8 @@ export default {
 	},
 
 	/**
-	 * Bring the Dutch catalogues, then load the page into the editor.
+	 * Bring the Dutch catalogues, then load the page into the editor. The
+	 * editor's language also names the picker's cards.
 	 *
 	 * @return {Promise<void>} Resolves when the page is loaded.
 	 *
@@ -522,7 +514,7 @@ export default {
 	 */
 	async mounted() {
 		try {
-			await loadCatalogue()
+			this.editorLanguage = await loadCatalogue()
 		} catch {
 			// Without the catalogue the editor speaks English. That is a worse
 			// editor, not a broken one, so it still opens.
@@ -547,7 +539,7 @@ export default {
 		 *
 		 * @param {string} id The offered account's id, '' for none.
 		 * @return {Promise<void>} Resolves when read.
-		 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
+		 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
 		 */
 		async choosePreview(id) {
 			this.previewAccount = id
@@ -611,13 +603,13 @@ export default {
 		 *
 		 * @param {string} key The action's key.
 		 * @return {void}
-		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
 		 */
 		/**
 		 * Discard the draft once confirmed; the published page stays (REQ-PGW-006).
 		 *
 		 * @return {Promise<void>} Resolves when discarded or refused.
-		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-the-portal-edit-bar-must-be-launchpads-edit-bar-without-its-dashboard-controls-req-pgw-006
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-portal-edit-bar-must-be-launchpads-edit-bar-without-its-dashboard-controls-req-pgw-006
 		 */
 		async discard() {
 			this.confirmingDiscard = false
@@ -630,17 +622,19 @@ export default {
 		 * (mijn-pages-on-grid REQ-MPG-005).
 		 *
 		 * @return {Promise<void>} Resolves when deleted or refused.
-		 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-an-editor-must-be-able-to-convert-a-mijn-page-by-editing-it-req-mpg-005
+		 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-an-editor-must-be-able-to-convert-a-mijn-page-by-editing-it-req-mpg-005
 		 */
 		async restoreLayout() {
 			this.confirmingRestore = false
 			try {
 				await this.saver.remove(this.state.version)
 			} catch (error) {
-				this.state.error = isConflict(error)
-					? translate('portaliq', 'Someone else saved this page after you opened it, so your changes were not saved. Reload the page to see their version, then make your changes again.')
-					: translate('portaliq', 'The standard layout could not be restored.')
-				this.state.conflict = isConflict(error) ? { changedAt: error.changedAt } : null
+				if (isConflict(error)) {
+					Object.assign(this.state, conflictFailure(translate, error))
+				} else {
+					this.state.error = translate('portaliq', 'The standard layout could not be restored.')
+					this.state.conflict = null
+				}
 				return
 			}
 			await this.editor.load()
@@ -716,8 +710,30 @@ export default {
 		},
 
 		/**
-		 * Leave edit mode. With unsaved changes the first press asks; the
-		 * second, explicit one leaves and drops them.
+		 * The answer to Save changes?: Do not save leaves and drops the
+		 * changes, Keep editing stays, Save writes the draft and leaves once
+		 * it is saved (a refused save keeps the editor open with its error).
+		 *
+		 * @param {string} choice `discard`, `keep` or `save`.
+		 * @return {Promise<void>}
+		 *
+		 * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-an-editor-must-be-able-to-edit-a-page-in-place-on-the-portal-req-pie-006
+		 */
+		async onLeaveChoice(choice) {
+			this.leaving = false
+			if (choice === 'discard') {
+				this.leave(true)
+			} else if (choice === 'save') {
+				await this.editor.saveDraft()
+				if (!this.state.dirty) {
+					this.leave(true)
+				}
+			}
+		},
+
+		/**
+		 * Leave edit mode. With unsaved changes it asks first (Save
+		 * changes?); a forced leave drops them.
 		 *
 		 * @param {boolean} force Leave even with unsaved changes.
 		 * @return {void}

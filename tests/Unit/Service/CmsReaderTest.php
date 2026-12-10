@@ -1380,4 +1380,60 @@ class CmsReaderTest extends TestCase {
 
 		$this->assertSame(self::MENU, json_encode($this->reader->menus(portal: 'open-tilburg', locale: 'nl', audience: 'anonymous')));
 	}//end testTheMenuShapeIsServedAsRecorded()
+	/**
+	 * Cached page summaries, glossary terms and FAQ entries are served without a query,
+	 * and an unreadable cache entry reads as nothing.
+	 *
+	 * @return void
+	 */
+	public function testCachedPagesAndGlossaryAreServedFromTheCache(): void {
+		$hits = [
+			'open-tilburg|pages||nl|anonymous'    => json_encode([['title' => 'cached page']]),
+			'open-tilburg|glossary||nl|anonymous' => json_encode([['term' => 'cached term']]),
+			'broken|pages||nl|anonymous'          => '{not json',
+			'open-tilburg|faq||nl|anonymous'      => json_encode([['question' => 'Q1', 'answer' => 'A', 'topic' => 'afval', 'pages' => ['/afval']], ['question' => 'Q2', 'answer' => 'B', 'topic' => 'parkeren', 'pages' => []]]),
+		];
+		$this->cache->method('get')->willReturnCallback(static fn (string $key): mixed => ($hits[$key] ?? null));
+		$this->container->expects($this->never())->method('get');
+
+		$this->assertSame([['title' => 'cached page']], $this->reader->pages(portal: 'open-tilburg', locale: 'nl', audience: 'anonymous'));
+		$this->assertSame([['term' => 'cached term']], $this->reader->glossary(portal: 'open-tilburg', locale: 'nl', audience: 'anonymous'));
+		$this->assertSame([], $this->reader->pages(portal: 'broken', locale: 'nl', audience: 'anonymous'));
+		$this->assertSame(['Q1'], array_column($this->reader->faq(portal: 'open-tilburg', locale: 'nl', audience: 'anonymous', page: '/afval'), 'question'));
+		$this->assertSame(['Q2'], array_column($this->reader->faq(portal: 'open-tilburg', locale: 'nl', audience: 'anonymous', topic: 'parkeren'), 'question'));
+	}//end testCachedPagesAndGlossaryAreServedFromTheCache()
+
+	/**
+	 * The publish check reads only page, menu and glossary rows.
+	 *
+	 * @return void
+	 */
+	public function testRowsForCheckReadsOnlyTheEditableSchemas(): void {
+		$this->container->expects($this->never())->method('get');
+
+		$this->assertSame([], $this->reader->rowsForCheck(portal: 'open-tilburg', schema: 'portal'));
+	}//end testRowsForCheckReadsOnlyTheEditableSchemas()
+
+	/**
+	 * A known schema returns its rows, drafts included.
+	 *
+	 * @return void
+	 */
+	public function testRowsForCheckReturnsTheSchemasRows(): void {
+		$this->withRows(rows: [['title' => 'Draft', 'published' => false]]);
+
+		$this->assertSame([['title' => 'Draft', 'published' => false]], $this->reader->rowsForCheck(portal: 'open-tilburg', schema: 'menu'));
+	}//end testRowsForCheckReturnsTheSchemasRows()
+
+	/**
+	 * The shell is the portal shell's projection of the portal.
+	 *
+	 * @return void
+	 */
+	public function testShellIsThePortalShellsProjection(): void {
+		$portal = ['inboxTabs' => true, 'accountLabel' => 'Mijn zaken'];
+
+		$this->assertEquals((new \OCA\Portaliq\Service\Cms\PortalShell())->project(portal: $portal), $this->reader->shell(portal: $portal));
+		$this->assertTrue($this->reader->shell(portal: $portal)['inboxTabs']);
+	}//end testShellIsThePortalShellsProjection()
 }//end class

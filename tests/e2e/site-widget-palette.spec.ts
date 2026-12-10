@@ -24,7 +24,7 @@
  * PORTALIQ_E2E_ADMIN (default admin:admin).
  */
 
-import type { APIRequestContext, Page } from '@playwright/test'
+import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 
@@ -212,6 +212,19 @@ async function openDesigner(page: Page, request: APIRequestContext): Promise<voi
 	).toBeVisible({ timeout: BRIEFLY })
 }
 
+/**
+ * Open the shared widget picker from the designer's Add widget button.
+ *
+ * @param page The page.
+ * @return the picker
+ */
+async function openPicker(page: Page): Promise<Locator> {
+	await page.getByTestId('designer-add-widget').click()
+	const picker = page.getByTestId('cn-widget-picker')
+	await expect(picker.locator('.cn-widget-picker__card').first()).toBeVisible({ timeout: A_WHILE })
+	return picker
+}
+
 test.describe('site-widget-palette', () => {
 	test.afterAll(async ({ request }) => {
 		for (const entry of created.splice(0)) {
@@ -225,38 +238,39 @@ test.describe('site-widget-palette', () => {
 	})
 
 	// @e2e site-nlds-widget-palette::an-editor-looks-for-a-heading
-	test('the palette groups its widgets and says how many a search finds', async ({
+	//
+	// THE SHARED PICKER (nextcloud-vue CnWidgetPicker, pages-on-shared-widget-
+	// gallery) replaced the palette: its kinds are the groups, its search
+	// announces the hit count, and a search that finds nothing says so.
+	test('the picker groups its widgets and says how many a search finds', async ({
 		page,
 		request,
 	}) => {
 		await openDesigner(page, request)
-		await page.getByTestId('designer-add-widget').click()
-		await expect(page.getByTestId('widget-palette')).toBeVisible()
+		const picker = await openPicker(page)
 
-		const headings = await page
-			.getByTestId('widget-palette')
-			.locator('.palette__group-heading')
-			.allInnerTexts()
-		expect(headings).toContain('Inhoud')
-		expect(headings.indexOf('Inhoud')).toBeLessThan(headings.indexOf('Opmaak'))
+		const kinds = await picker
+			.locator('[data-testid^="cn-widget-picker-kind-"]')
+			.evaluateAll((els) => els.map((el) => el.getAttribute('data-testid')))
+		expect(kinds.indexOf('cn-widget-picker-kind-content')).toBeGreaterThan(-1)
+		expect(kinds.indexOf('cn-widget-picker-kind-content')).toBeLessThan(
+			kinds.indexOf('cn-widget-picker-kind-layout'),
+		)
 
 		// An author types the word for the thing, not the component's name.
-		await page.getByTestId('widget-palette-search').fill('kop')
-		await expect(page.getByTestId('widget-palette-tile-nlHeading')).toBeVisible({
+		await picker.getByTestId('cn-widget-picker-search').fill('kop')
+		await expect(picker.getByTestId('cn-widget-picker-card-nlHeading')).toBeVisible({
 			timeout: BRIEFLY,
 		})
-		// THE PLURAL IS PART OF THE ASSERTION. `/\d+ widget/` matched "2 widget
-		// found" just as happily as "2 widgets found", so it passed for months
-		// over a palette that never pluralised: the dialog called `translate`
-		// with the plural string in the vars position, which drops it. A count
-		// that reads "2 widget found" is the thing this test exists to catch.
+		// THE PLURAL IS PART OF THE ASSERTION: "2 widget found" is the defect
+		// this line exists to catch.
 		await expect(
-			page.getByTestId('widget-palette-hits'),
+			picker.getByTestId('cn-widget-picker-hits'),
 			'the hit count is announced and agrees in number, so a narrow search is not read as a broken one',
 		).toHaveText(/\d+ widgets found/, { timeout: BRIEFLY })
 
-		await page.getByTestId('widget-palette-search').fill('parkeervergunning')
-		await expect(page.getByTestId('widget-palette-empty')).toBeVisible({
+		await picker.getByTestId('cn-widget-picker-search').fill('parkeervergunning')
+		await expect(picker.getByTestId('cn-widget-picker-empty')).toBeVisible({
 			timeout: BRIEFLY,
 		})
 	})
@@ -281,50 +295,53 @@ test.describe('site-widget-palette', () => {
 	// "the drop did not place a widget" fail as two different sentences.
 	test('a widget can be dragged onto the grid', async ({ page, request }) => {
 		await openDesigner(page, request)
-		await page.getByTestId('designer-add-widget').click()
-		await expect(page.getByTestId('widget-palette')).toBeVisible({
-			timeout: BRIEFLY,
-		})
-		await page.getByTestId('widget-palette-search').fill('kop')
-
-		const entry = page.getByTestId('widget-palette-tile-nlHeading')
 		const canvas = page.getByTestId('designer-canvas')
+		await canvas.evaluate((el) => el.scrollIntoView({ block: 'start' }))
+		const picker = await openPicker(page)
+		await picker.getByTestId('cn-widget-picker-search').fill('kop')
 
-		// IN VIEW FIRST. `elementFromPoint` reads the viewport, so a canvas
-		// scrolled off it answers null, and null would be reported below as
-		// "something is covering the canvas" when nothing is.
-		await canvas.scrollIntoViewIfNeeded()
+		const box = await canvas.boundingBox()
+		expect(box, 'the canvas is on screen').not.toBeNull()
+		const x = box!.x + 40
+		const y = box!.y + 12
 
-		const covering = await canvas.evaluate((node: Element) => {
-			const box = node.getBoundingClientRect()
-			const at = document.elementFromPoint(box.left + 40, box.top + 40)
-			if (at && node.contains(at)) {
+		// THE PICKER FOLDS INTO ITS TRAY AT THE DRAG START (no backdrop), so the
+		// canvas must take the pointer at the drop point; name what covers it
+		// rather than time out on a drop that never lands.
+		await picker.getByTestId('cn-widget-picker-card-nlHeading').hover()
+		await page.mouse.down()
+		await page.mouse.move(x, y, { steps: 12 })
+		await expect(page.getByTestId('cn-widget-drop-outline')).toBeVisible({ timeout: BRIEFLY })
+		const covering = await page.evaluate(([px, py]) => {
+			const at = document.elementFromPoint(px, py)
+			const canvasEl = document.querySelector('[data-testid="designer-canvas"]')
+			if (at && canvasEl && canvasEl.contains(at)) {
 				return ''
 			}
-			if (!at) {
-				return 'nothing, so the drop point is outside the viewport'
-			}
-			const id = at.getAttribute('data-testid') || ''
-			return `${at.tagName.toLowerCase()}${id ? `[data-testid=${id}]` : ''}`
-		})
+			return at ? `${at.tagName.toLowerCase()}[data-testid=${at.getAttribute('data-testid') || ''}]` : 'nothing'
+		}, [x, y])
 		expect(
 			covering,
-			'the canvas must take the pointer where this test drops. Something'
-				+ ' else is on top of it, so no author can finish this drag either:'
-				+ ' a modal palette with a backdrop is how that happened before.',
+			'the canvas must take the pointer where this test drops; something else is on top of it',
 		).toBe('')
+		await page.mouse.move(x + 2, y + 2, { steps: 2 })
+		await page.mouse.up()
 
-		await entry.dragTo(canvas, { targetPosition: { x: 40, y: 40 } })
+		// Kop's text is required, so its settings open first.
+		const dialog = page.getByTestId('designer-configure-dialog')
+		await expect(dialog).toBeVisible({ timeout: BRIEFLY })
+		await dialog.getByTestId('field-list-form-text').fill('Gesleepte kop')
+		await dialog.getByTestId('cn-widget-style-save').click()
+		await expect(dialog).toHaveCount(0)
 
 		await expect(canvas.locator('[data-widget-key="nlHeading"]')).toBeVisible({
 			timeout: BRIEFLY,
 		})
 
-		// THE PANEL STAYS OPEN AFTER A DROP, which is the other half of being
-		// non-modal: an author drags a second widget without reopening it.
+		// THE PICKER IS BACK AFTER THE DROP, so the next widget costs no reopen.
 		await expect(
-			page.getByTestId('widget-palette'),
-			'the palette closed itself on the drop, so the next widget costs a reopen',
+			page.getByTestId('cn-widget-picker'),
+			'the picker closed itself on the drop, so the next widget costs a reopen',
 		).toBeVisible()
 	})
 
@@ -340,19 +357,16 @@ test.describe('site-widget-palette', () => {
 		request,
 	}) => {
 		await openDesigner(page, request)
-		await page.getByTestId('designer-add-widget').click()
-		await expect(page.getByTestId('widget-palette')).toBeVisible({
-			timeout: BRIEFLY,
-		})
+		await openPicker(page)
 
-		// Opening the panel puts the caret where an author is going to type.
+		// Opening the picker puts the caret where an author is going to type.
 		await expect(
-			page.getByTestId('widget-palette-search'),
+			page.getByTestId('cn-widget-picker-search'),
 			'opening the palette must move focus to its search field',
 		).toBeFocused({ timeout: BRIEFLY })
 
 		await page.keyboard.press('Escape')
-		await expect(page.getByTestId('widget-palette')).toBeHidden({
+		await expect(page.getByTestId('cn-widget-picker')).toBeHidden({
 			timeout: BRIEFLY,
 		})
 		await expect(
@@ -371,16 +385,26 @@ test.describe('site-widget-palette', () => {
 		// Everything from here on is keys: no click, no drag. If any step needs
 		// a pointer, this test cannot pass, which is the point of it.
 		await page.getByTestId('designer-add-widget').press('Enter')
-		await expect(page.getByTestId('widget-palette')).toBeVisible({
-			timeout: BRIEFLY,
-		})
+		const picker = page.getByTestId('cn-widget-picker')
+		await expect(picker).toBeVisible({ timeout: BRIEFLY })
 
-		await page.getByTestId('widget-palette-search').fill('kop')
-		await page.getByTestId('widget-palette-tile-nlHeading').press('Enter')
+		// Search has focus; Tab reaches the cards, Enter chooses one and Enter
+		// on Add widget places it at the first free spot.
+		await page.keyboard.type('kop')
+		await picker.getByTestId('cn-widget-picker-card-nlHeading').press('Enter')
+		await picker.getByTestId('cn-widget-picker-add').press('Enter')
 
-		await expect(page.getByTestId('widget-palette')).toBeHidden({
-			timeout: BRIEFLY,
-		})
+		// Kop's text is required, so its settings open; typed and saved by keys.
+		const dialog = page.getByTestId('designer-configure-dialog')
+		await expect(dialog).toBeVisible({ timeout: BRIEFLY })
+		// The dialog places its own first focus once open; keys sent before
+		// that land on whatever it then moves focus away from.
+		await expect
+			.poll(() => dialog.evaluate((el) => el.contains(document.activeElement)), { timeout: BRIEFLY })
+			.toBe(true)
+		await dialog.getByTestId('field-list-form-text').fill('Kop met toetsen')
+		await dialog.getByTestId('cn-widget-style-save').press('Enter')
+		await expect(dialog).toHaveCount(0)
 		// THE EDITOR'S CELL, NOT THE SITE WIDGET. The designer renders one cell
 		// per placement (`designer-widget-<id>` carrying `data-widget-key`) and
 		// never mounts the site component, so `nl-heading` — which is the site

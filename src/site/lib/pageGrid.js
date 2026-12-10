@@ -9,7 +9,7 @@
 // order and hidden flags are not applied, the grid widget's own presentation
 // is. Plain functions without Vue, so node tests them.
 //
-// @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-an-unconverted-page-must-render-through-blocklayout-a-converted-one-through-its-grid-req-mpg-003
+// @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-an-unconverted-page-must-render-through-blocklayout-a-converted-one-through-its-grid-req-mpg-003
 
 import { laidOut } from './blockLayout.js'
 import { cellStyle } from './gridPlacement.js'
@@ -121,7 +121,57 @@ export function gridParts(items) {
 			place: 'cell',
 			key: cell ? `cell-${cell.id}` : `cell-free-${n}`,
 			style: cell ? cellStyle(cell) : { gridColumn: '1 / -1' },
+			cell: cell || null,
 			items: [item],
 		}
 	})
+}
+
+/**
+ * The parts of the grid's widgets that name no block, such as a paragraph
+ * beside the cases: each in its cell, for the public renderer to mount. A
+ * `mijn` widget without a block names nothing and is left out.
+ *
+ * @param {{widgets: Array<object>}|null} grid The published grid.
+ * @return {Array<{place: string, key: string, style: object, cell: object, widget: object, items: Array}>} The parts.
+ * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-be-editable-in-place-on-the-grid-req-mpg-006
+ */
+export function freeWidgetParts(grid) {
+	const widgets = Array.isArray(grid?.widgets) ? grid.widgets : []
+	return widgets
+		.filter((widget) => widget && typeof widget === 'object'
+			&& !widget.props?.block
+			&& typeof widget.widgetKey === 'string'
+			&& !widget.widgetKey.startsWith('mijn'))
+		.map((widget, n) => {
+			const id = String(widget.id || `widget-${n}`)
+			const cell = { id, gridX: widget.gridX, gridY: widget.gridY, gridWidth: widget.gridWidth, gridHeight: widget.gridHeight }
+			return {
+				place: 'cell',
+				key: `cell-${id}`,
+				style: cellStyle(cell),
+				cell,
+				widget: { id, widgetKey: widget.widgetKey, props: widget.props || {} },
+				items: [],
+			}
+		})
+}
+
+/**
+ * Parts in reading order: by row, then column; a part without a cell after
+ * every cell, in the order given.
+ *
+ * @param {Array<{cell: object|null}>} parts The parts.
+ * @return {Array<object>} The parts, sorted.
+ */
+export function inReadingOrder(parts) {
+	const at = (part) => (part.cell ? [Number(part.cell.gridY) || 0, Number(part.cell.gridX) || 0] : [Infinity, 0])
+	return parts
+		.map((part, n) => ({ part, n }))
+		.sort((a, b) => {
+			const [ay, ax] = at(a.part)
+			const [by, bx] = at(b.part)
+			return ay - by || ax - bx || a.n - b.n
+		})
+		.map(({ part }) => part)
 }

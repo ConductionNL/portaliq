@@ -202,4 +202,66 @@ class BindingJourneyAuthorTest extends TestCase {
 			authorContract: FakeFormJourneyAuthor::class
 		);
 	}//end journeys()
+
+	/**
+	 * A resolver that throws, a container that cannot build the author, and
+	 * an author without an `author` method each leave the binding as it was.
+	 *
+	 * @return void
+	 */
+	public function testAFailingResolverOrAnUnbuildableAuthorLeavesTheBindingAsItWas(): void {
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->exactly(2))->method('info')->willReturnCallback(
+			function (string $message, array $context): void {
+				$this->assertContains(
+					needle: [$message, $context],
+					haystack: [
+						['Portaliq: no form to author a journey for', ['reason' => 'register offline']],
+						['Portaliq: buildiq\'s journey author cannot be built', ['reason' => 'not wired']],
+					]
+				);
+			}
+		);
+		$failing = $this->createMock(originalClassName: PortalFormBindingResolverInterface::class);
+		$failing->method('publishedForm')->willThrowException(new RuntimeException('register offline'));
+		$author = new FakeFormJourneyAuthor(answer: ['journeyRef' => self::JOURNEY, 'findings' => []]);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturn(value: $author);
+
+		$noForm = new BindingJourneyAuthor(container: $container, bindings: $failing, logger: $logger, authorContract: FakeFormJourneyAuthor::class);
+		$this->assertSame(expected: self::BINDING, actual: $noForm->withJourney(binding: self::BINDING));
+		$this->assertSame(expected: [], actual: $author->calls);
+
+		$bindings = $this->createMock(originalClassName: PortalFormBindingResolverInterface::class);
+		$bindings->method('publishedForm')->willReturn(value: ['uuid' => 'form-1']);
+		$unbuildable = $this->createMock(originalClassName: ContainerInterface::class);
+		$unbuildable->method('get')->willThrowException(new RuntimeException('not wired'));
+		$journeys = new BindingJourneyAuthor(container: $unbuildable, bindings: $bindings, logger: $logger, authorContract: FakeFormJourneyAuthor::class);
+		$this->assertSame(expected: self::BINDING, actual: $journeys->withJourney(binding: self::BINDING));
+
+		$methodless = $this->createMock(originalClassName: ContainerInterface::class);
+		$methodless->method('get')->willReturn(value: new \stdClass());
+		$journeys = new BindingJourneyAuthor(
+			container: $methodless,
+			bindings: $bindings,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			authorContract: FakeFormJourneyAuthor::class
+		);
+		$this->assertSame(expected: self::BINDING, actual: $journeys->withJourney(binding: self::BINDING));
+	}//end testAFailingResolverOrAnUnbuildableAuthorLeavesTheBindingAsItWas()
+
+	/**
+	 * A binding without a destination authors its journey with an empty one.
+	 *
+	 * @return void
+	 */
+	public function testABindingWithoutADestinationAuthorsWithAnEmptyOne(): void {
+		$author  = new FakeFormJourneyAuthor(answer: ['journeyRef' => self::JOURNEY, 'findings' => []]);
+		$binding = ['route' => 'melding', 'destination' => 'not a destination'];
+
+		$saved = $this->journeys(author: $author, form: ['id' => 'form-2'])->withJourney(binding: $binding);
+
+		$this->assertSame(expected: self::JOURNEY, actual: $saved['journeyRef']);
+		$this->assertSame(expected: [['form-2', []]], actual: $author->calls);
+	}//end testABindingWithoutADestinationAuthorsWithAnEmptyOne()
 }//end class

@@ -577,4 +577,33 @@ class InstanceLoopbackTest extends TestCase {
 
 		$this->assertCount(2, $this->calls);
 	}//end testAnOriginThatTimedOutAfterConnectingEndsTheRetries()
+
+
+	/**
+	 * An absolute URL without a path reaches the configured address at its root.
+	 *
+	 * @return void
+	 */
+	public function testAnAbsoluteUrlWithoutAPathReachesTheRoot(): void {
+		$this->answer(fn () => $this->response(200));
+
+		$this->loopback(configured: 'http://app')->request('GET', '?a=1');
+
+		$this->assertSame('http://app/?a=1', $this->calls[0][1]);
+		$this->assertSame('localhost:8090', $this->calls[0][2]['headers']['Host']);
+	}//end testAnAbsoluteUrlWithoutAPathReachesTheRoot()
+
+	/**
+	 * An absolute URL that names no host adds no Host header.
+	 *
+	 * @return void
+	 */
+	public function testAnUrlWithoutAHostAddsNoHostHeader(): void {
+		$this->answer(fn () => $this->response(200));
+
+		$this->loopback(configured: 'http://app', base: '')->request('GET', '/index.php/apps/x');
+
+		$this->assertSame('http://app/index.php/apps/x', $this->calls[0][1]);
+		$this->assertArrayNotHasKey('headers', $this->calls[0][2]);
+	}//end testAnUrlWithoutAHostAddsNoHostHeader()
 }//end class

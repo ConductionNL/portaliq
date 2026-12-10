@@ -461,6 +461,21 @@ class DemoDataServiceTest extends TestCase {
 		$this->assertSame(0, $this->service()->install()['objects']);
 	}
 
+	public function testADescriptorWithoutAComponentsBlockDeclaresNothing(): void {
+		file_put_contents($this->descriptor(), json_encode(['components' => ['registers' => []]]));
+		$importer = new class {
+			public function importFromApp(string $appId, array $data, string $version, bool $force): array {
+				return ['registers' => [1], 'objects' => []];
+			}
+		};
+		$this->container->method('get')->willReturn($importer);
+
+		$imported = $this->service()->install();
+
+		$this->assertSame(0, $imported['declared']);
+		$this->assertSame(0, $imported['objects']);
+	}
+
 	public function testTheShippedDescriptorDeclaresTheRealRegisterAndNoSchemaBlock(): void {
 		// 🔴 THE MOCK MUST NOT CARRY ITS OWN SCHEMA DEFINITIONS. Imported under
 		// this service's own configuration identity, OpenRegister resolves such
