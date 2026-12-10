@@ -10,6 +10,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
+	aboutOf,
 	detailRowsOf,
 	formatListMoment,
 	markedRead,
@@ -18,6 +19,7 @@ import {
 	openBeside,
 	paragraphsOf,
 	splitTabs,
+	unreadRecords,
 	withCounts,
 } from '../src/site/pages/inbox/inbox.js'
 
@@ -145,4 +147,45 @@ test('the file mark, download icons, download at the end and compact file button
 	assert.match(settings, /v-if="iconPath"/)
 	const css = readFileSync(new URL('../css/site-theme.css', import.meta.url), 'utf8')
 	assert.match(css, /pq-inbox-split__file-actions--compact \.utrecht-button[\s\S]*?var\(--pq-inbox-split-file-button-height, 40px\)/)
+})
+
+test('a portal names its fixed tabs and adds one per record with an unread message (board frankendesk/PtMessages)', () => {
+	const inbox = [
+		{ id: 1, subject: 'Bewijs nodig', read: false, about: 'LM-2026-00871' },
+		{ id: 2, subject: 'Paspoort klaar', read: false, about: 'LM-2026-00794' },
+		{ id: 3, subject: 'Inzage', read: true, about: 'LM-2026-00652' },
+		{ id: 4, subject: 'Ontvangstbewijs', read: true, about: ' LM-2026-00794 ' },
+		{ id: 5, subject: 'Uittreksel', read: true },
+	]
+	const tabs = splitTabs(inbox, { tabs: ['all', 'unread', 'trash'], recordTabs: true })
+	assert.deepEqual(
+		tabs.map((tab) => [tab.key, tab.kind, tab.count]),
+		[
+			['all', 'all', 5],
+			['unread', 'unread', 2],
+			['about:LM-2026-00871', 'record', 1],
+			['about:LM-2026-00794', 'record', 2],
+		],
+	)
+	assert.deepEqual(messagesOnTab(inbox, 'about:LM-2026-00794').map((m) => m.id), [2, 4])
+	assert.deepEqual(unreadRecords(inbox), ['LM-2026-00871', 'LM-2026-00794'])
+	assert.equal(aboutOf({ about: 7 }), '')
+	// Without the portal's layout the three tabs stay as they were.
+	assert.deepEqual(splitTabs(inbox).map((tab) => tab.key), ['all', 'unread', 'files'])
+	assert.deepEqual(splitTabs(inbox, { tabs: [] }).map((tab) => tab.key), ['all', 'unread', 'files'])
+})
+
+test('the split inbox draws the list head, pills, the from line, the bubble and the answer form only when asked', () => {
+	const page = readFileSync(new URL('../src/site/pages/inbox/InboxPage.vue', import.meta.url), 'utf8')
+	assert.match(page, /v-if="splitListTitle"/)
+	assert.match(page, /splitConfig\.tabStyle === 'pills'/)
+	assert.match(page, /v-if="splitConfig\.tabCounts !== false"/)
+	assert.match(page, /v-if="fromLine"/)
+	assert.match(page, /splitConfig\.bodyBubble === true/)
+	assert.match(page, /v-if="splitConfig\.reply === true && replyOf\(chosen\) && api"/)
+	assert.match(page, /v-if="splitConfig\.endActions !== false"/)
+	const reply = readFileSync(new URL('../src/site/components/inbox/InboxReply.vue', import.meta.url), 'utf8')
+	assert.match(reply, /yourAnswer: 'Uw antwoord'/)
+	assert.match(reply, /sendAnswer: 'Verstuur antwoord'/)
+	assert.match(reply, /addDocument: 'Document toevoegen'/)
 })

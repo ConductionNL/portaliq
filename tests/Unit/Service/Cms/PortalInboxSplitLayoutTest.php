@@ -1,0 +1,97 @@
+<?php
+
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+
+declare(strict_types=1);
+
+namespace OCA\Portaliq\Tests\Unit\Service\Cms;
+
+use OCA\Portaliq\Service\Cms\PortalInboxSplitLayout;
+use OCA\Portaliq\Service\Cms\PortalShell;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * inbox-split-record-filters: a split inbox's list head, tabs, record filters
+ * and open-message layout (board frankendesk/PtMessages) are held to a fixed
+ * shape; without them the split inbox draws as before.
+ *
+ * @spec openspec/changes/archive/2026-12-10-inbox-split-record-filters/specs/portal-notifications-and-preferences/spec.md#requirement-a-split-inbox-may-filter-by-record-and-answer-in-the-open-message
+ */
+class PortalInboxSplitLayoutTest extends TestCase {
+
+	/**
+	 * Without layout keys the split inbox keeps its tabs, counts and end buttons.
+	 *
+	 * @return void
+	 */
+	public function testWithoutLayoutKeysNothingChanges(): void {
+		$layout = (new PortalInboxSplitLayout())->project(split: []);
+
+		$this->assertSame(expected: '', actual: $layout['listTitle']);
+		$this->assertSame(expected: [], actual: $layout['tabs']);
+		$this->assertSame(expected: [], actual: $layout['tabNames']);
+		$this->assertSame(expected: '', actual: $layout['tabStyle']);
+		$this->assertTrue(condition: $layout['tabCounts']);
+		$this->assertTrue(condition: $layout['endActions']);
+		foreach (['recordTabs', 'itemSender', 'fromLine', 'bodyBubble', 'reply'] as $key) {
+			$this->assertFalse(condition: $layout[$key], message: $key);
+		}
+	}//end testWithoutLayoutKeysNothingChanges()
+
+	/**
+	 * The board's layout comes through; anything else is dropped or capped.
+	 *
+	 * @return void
+	 */
+	public function testTheBoardsLayoutIsKeptAndTheRestDropped(): void {
+		$layout = (new PortalInboxSplitLayout())->project(
+			split: [
+				'listTitle'          => ' Postvak ({count}) ',
+				'listTitles'         => ['en' => 'Inbox ({count})', 'x y' => 'no', 'de' => ''],
+				'listUnread'         => str_repeat('a', 100),
+				'tabs'               => ['all', 'unread', 'unread', 'trash', 7],
+				'tabNames'           => ['all' => 'Alles', 'unread' => ' Ongelezen ', 'trash' => 'Prullenbak', 'files' => ''],
+				'tabNamesByLanguage' => ['en' => ['all' => 'All', 'unread' => 'Unread'], 'nope!' => ['all' => 'x'], 'fr' => 'Tout'],
+				'tabStyle'           => 'pills',
+				'recordTabs'         => true,
+				'itemSender'         => 'yes',
+				'fromLine'           => true,
+				'bodyBubble'         => true,
+				'reply'              => true,
+				'tabCounts'          => false,
+				'endActions'         => 0,
+			]
+		);
+
+		$this->assertSame(expected: 'Postvak ({count})', actual: $layout['listTitle']);
+		$this->assertSame(expected: ['en' => 'Inbox ({count})'], actual: $layout['listTitles']);
+		$this->assertSame(expected: 80, actual: mb_strlen($layout['listUnread']));
+		$this->assertSame(expected: ['all', 'unread'], actual: $layout['tabs']);
+		$this->assertSame(expected: ['all' => 'Alles', 'unread' => 'Ongelezen'], actual: $layout['tabNames']);
+		$this->assertSame(expected: ['en' => ['all' => 'All', 'unread' => 'Unread']], actual: $layout['tabNamesByLanguage']);
+		$this->assertSame(expected: 'pills', actual: $layout['tabStyle']);
+		$this->assertTrue(condition: $layout['recordTabs']);
+		$this->assertFalse(condition: $layout['itemSender']);
+		$this->assertTrue(condition: $layout['fromLine']);
+		$this->assertTrue(condition: $layout['bodyBubble']);
+		$this->assertTrue(condition: $layout['reply']);
+		$this->assertFalse(condition: $layout['tabCounts']);
+		// Only a real false switches the end buttons off.
+		$this->assertTrue(condition: $layout['endActions']);
+		$this->assertSame(expected: '', actual: (new PortalInboxSplitLayout())->project(split: ['tabStyle' => 'tabs'])['tabStyle']);
+	}//end testTheBoardsLayoutIsKeptAndTheRestDropped()
+
+	/**
+	 * The shell projects the layout with the split inbox's texts.
+	 *
+	 * @return void
+	 */
+	public function testTheShellCarriesTheLayout(): void {
+		$split = (new PortalShell())->project(portal: ['inboxSplit' => ['intro' => 'Berichten', 'recordTabs' => true, 'endActions' => false]])['inboxSplit'];
+
+		$this->assertSame(expected: 'Berichten', actual: $split['intro']);
+		$this->assertTrue(condition: $split['recordTabs']);
+		$this->assertFalse(condition: $split['endActions']);
+	}//end testTheShellCarriesTheLayout()
+}//end class

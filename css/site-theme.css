@@ -5860,6 +5860,71 @@ body:has(.pq-plain__header) .pq-site__skip {
 	color: var(--nldesign-color-primary, currentcolor);
 }
 
+/* The split inbox as board frankendesk/PtMessages draws it
+   (inbox-split-record-filters): the list's own heading with the unread count
+   beside it, the tabs as round filters (`tabStyle: pills`), the open message
+   headed by one line (Van … · moment · hoort bij <the case>), its text in a
+   tinted bubble (`bodyBubble`) and the answer form under it. */
+.pq-inbox-split__list-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 12px 12px 4px;
+}
+
+.pq-inbox-split__list-title {
+	margin: 0;
+	font-size: 1rem;
+	font-weight: 700;
+}
+
+.pq-inbox-split__list-unread {
+	color: var(--_pq-split-muted);
+	font-size: 0.8125rem;
+}
+
+.pq-inbox-split__tabs--pills {
+	flex-wrap: wrap;
+	gap: 6px;
+	padding: 4px 12px 8px;
+	border-block-end: 0;
+}
+
+.pq-inbox-split__tabs--pills .pq-inbox-split__tab {
+	block-size: auto;
+	min-block-size: 32px;
+	padding: 4px 12px;
+	border: 1px solid var(--_pq-split-border);
+	border-radius: 999px;
+	font-size: 0.875rem;
+}
+
+.pq-inbox-split__tabs--pills .pq-inbox-split__tab[aria-selected='true'] {
+	border-color: var(--_pq-split-action);
+	background: var(--_pq-split-action);
+	color: var(--nldesign-color-action-text, var(--nldesign-color-background, Canvas));
+}
+
+.pq-inbox-split__from-line.utrecht-paragraph {
+	margin: 0;
+	color: var(--_pq-split-muted);
+	font-size: 0.8125rem;
+}
+
+.pq-inbox-split__body--bubble {
+	box-sizing: border-box;
+	max-inline-size: none;
+	padding: 16px;
+	border-radius: 8px;
+	background: var(--_pq-split-line);
+}
+
+.pq-inbox-split__open .pq-inbox-reply--compact {
+	padding-block-start: 16px;
+	border-block-start: 1px solid var(--_pq-split-border);
+}
+
 /* My details drawn from the linked record (details-from-linked-record, board
    kvk/PtCompany): a head with a muted line, the title, a sentence, the
    organisation button and the buttons; then a main and a side column of
