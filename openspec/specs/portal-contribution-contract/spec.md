@@ -3612,6 +3612,12 @@ page stays generic.
 - **THEN** that line stands under "Betalen en facturen", as board zuidwaard/PtAccount
 - @e2e exclude pinned by `tests/block-notes.spec.mjs`; checked live on Nextcloud 34 + PostgreSQL 16
 
+#### Scenario: How to change the e-mail address, under the Contact card
+- **GIVEN** portal `mijn-zuidwaard` with a note for shillinq's `myContact`, `type: detail`, without a title: "Ander e-mailadres? Bel of mail ons, dan passen wij het aan."
+- **WHEN** Wilma Brands opens Mijn gegevens
+- **THEN** that line stands under "Contact", as board zuidwaard/PtAccount, and reads "Different e-mail address? Call or e-mail us and we change it for you." in English
+- @e2e exclude pinned by `tests/block-notes.spec.mjs`
+
 #### Scenario: What withdrawing does, under the consents
 - **GIVEN** portal `mijn-zuidwaard` with a note for shillinq's `myConsents` (its rows block), without a title: "Een machtiging die je intrekt, stopt vanaf dat moment. Wat al is aangevraagd, loopt door."
 - **WHEN** Wilma Brands opens Mijn gegevens

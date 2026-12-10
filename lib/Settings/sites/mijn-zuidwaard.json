@@ -208,6 +208,17 @@
 			},
 			{
 				"app": "shillinq",
+				"collection": "myContact",
+				"type": "detail",
+				"text": "Ander e-mailadres? Bel of mail ons, dan passen wij het aan.",
+				"translations": {
+					"en": {
+						"text": "Different e-mail address? Call or e-mail us and we change it for you."
+					}
+				}
+			},
+			{
+				"app": "shillinq",
 				"collection": "salesInvoices",
 				"place": "action",
 				"text": "Zuidwaard rekent geen kosten voor iDEAL.",
