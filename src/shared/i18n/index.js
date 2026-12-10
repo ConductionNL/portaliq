@@ -30,6 +30,26 @@ const LOADERS = {
 	de: () => import(/* webpackChunkName: "i18n-de" */ './de.json'),
 }
 
+// Strings a bundle other than the site's adds to the catalogue, by locale:
+// the editor's widget names (extendCatalogue). The site entry adds none.
+const EXTRA = {}
+
+/**
+ * Add strings to the catalogue, by locale. The editor adds its widget names
+ * this way, so the visitor's entry never carries them. A key the site's own
+ * bundle holds keeps the site's translation.
+ *
+ * @param {Record<string, Record<string, string>>} byLocale The strings per locale.
+ * @return {void}
+ *
+ * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-portal-editor-speaks-the-editors-nextcloud-language
+ */
+export function extendCatalogue(byLocale) {
+	for (const [locale, strings] of Object.entries(byLocale || {})) {
+		EXTRA[locale] = { ...(EXTRA[locale] || {}), ...strings }
+	}
+}
+
 /**
  * Whether a locale's words still have to be fetched before they read.
  *
@@ -76,7 +96,8 @@ function bundleFor(locale) {
 
 /**
  * Build a `t(key, vars?)` translator bound to one locale. `key` is the
- * English source string (also the bundle lookup key); an unknown key falls
+ * English source string (also the bundle lookup key), read from the site's
+ * bundle, then from the strings `extendCatalogue` added; an unknown key falls
  * back to itself (never a blank/undefined string in the UI). `vars` does
  * simple `{placeholder}` interpolation for the two strings that need it
  * (`Logged in as {subjectRef}`, `{field}?`).
@@ -88,7 +109,7 @@ export function createTranslator(locale) {
 	const bundle = bundleFor(locale)
 
 	return function t(key, vars) {
-		let text = bundle[key] || key
+		let text = bundle[key] || EXTRA[locale]?.[key] || key
 		if (vars) {
 			for (const [name, value] of Object.entries(vars)) {
 				text = text.replace(`{${name}}`, String(value))

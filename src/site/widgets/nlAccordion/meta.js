@@ -13,7 +13,7 @@
 export const metaOf = {
 	key: 'nlAccordion',
 	group: 'layout',
-	label: 'Uitklapbare tekst',
+	label: 'Expandable text',
 	nlds: 'Accordion',
 	synonyms: [
 		'uitklappen',
@@ -23,7 +23,7 @@ export const metaOf = {
 		'accordeon',
 		'inklappen',
 	],
-	description: 'Vragen of teksten die een bezoeker openklapt.',
+	description: 'Questions or texts a visitor opens.',
 	sampleContent: {
 		items: [
 			{

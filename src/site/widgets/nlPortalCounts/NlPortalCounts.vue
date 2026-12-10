@@ -94,6 +94,12 @@ export default {
 		linkHref: { type: String, default: '' },
 		/** At most this many counts, largest first as the endpoint orders them; 0 shows all. */
 		limit: { type: Number, default: 0 },
+		/**
+		 * Counts to draw in place of reading them, shaped as the counts
+		 * endpoint answers (`[{value, label, count, href}]`). A gallery
+		 * miniature hands them in: nothing is read.
+		 */
+		sampleCounts: { type: Array, default: null },
 	},
 
 	emits: ['navigate'],
@@ -136,8 +142,14 @@ export default {
 	 * Read the counts once the widget is on the page.
 	 *
 	 * @spec openspec/specs/portal-federated-search/spec.md
+	 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-picker-miniature-draws-sample-content-never-an-error-or-an-empty-state
 	 */
 	async mounted() {
+		if (this.sampleCounts) {
+			this.counts = this.sampleCounts
+			this.state = 'ok'
+			return
+		}
 		const answer = await fetchCounts(this.by, {
 			searchRoute: this.searchRoute || '/zoeken',
 			locale: pageLocale(),

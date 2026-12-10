@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-2
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\Portaliq\Service\Cms;
  * `blockReference`) and matched against a page's blocks the way the site does
  * (pageGrid.js `namesBlock`), so two blocks on one collection are told apart.
  *
- * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-2
  */
 class GridBlockReference {
 
@@ -43,7 +43,7 @@ class GridBlockReference {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-2
 	 */
 	public function matches(array $ref, array $block, string $app, string $pageId): bool {
 		if (($ref['app'] ?? null) !== $app || ($ref['page'] ?? null) !== $pageId) {
@@ -70,7 +70,7 @@ class GridBlockReference {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-2
 	 */
 	public function reference(array $block, string $app, string $pageId): array {
 		$ref = [

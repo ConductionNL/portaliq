@@ -141,6 +141,16 @@ export default {
 			type: String,
 			default: 'Overig',
 		},
+
+		/**
+		 * Topics to draw in place of reading the catalogue, shaped as the
+		 * catalogue answers (`[{topic, entries}]`). A gallery miniature hands
+		 * them in: nothing is read.
+		 */
+		sampleTopics: {
+			type: Array,
+			default: null,
+		},
 	},
 
 	emits: ['navigate'],
@@ -176,8 +186,14 @@ export default {
 	 * @return {Promise<void>} Resolves when read.
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-citizens-entry-point-is-composed-content-listing-the-published-catalogue-req-pifo-006
+	 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-picker-miniature-draws-sample-content-never-an-error-or-an-empty-state
 	 */
 	async mounted() {
+		if (this.sampleTopics) {
+			this.topics = this.sampleTopics
+			this.loading = false
+			return
+		}
 		try {
 			this.topics = await fetchCatalogue({
 				base: authBaseFrom(resolveApiBase()),

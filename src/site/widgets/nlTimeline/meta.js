@@ -13,10 +13,10 @@
 export const metaOf = {
 	key: 'nlTimeline',
 	group: 'mijn',
-	label: 'Wat er is gebeurd',
+	label: 'What happened',
 	nlds: 'Contact Timeline',
 	synonyms: ['tijdlijn', 'geschiedenis', 'verloop', 'timeline'],
-	description: 'Wat er is gebeurd, van nieuw naar oud.',
+	description: 'What happened, from newest to oldest.',
 	sampleContent: {
 		label: 'Wat er is gebeurd',
 	},

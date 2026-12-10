@@ -13,10 +13,10 @@
 export const metaOf = {
 	key: 'nlParagraph',
 	group: 'content',
-	label: 'Tekst',
+	label: 'Paragraph',
 	nlds: 'Paragraph',
 	synonyms: ['tekst', 'alinea', 'paragraaf', 'uitleg', 'broodtekst'],
-	description: 'Een alinea lopende tekst.',
+	description: 'A paragraph of running text.',
 	sampleContent: {
 		text: 'Gooi glas in de glasbak en papier in de blauwe container.',
 	},

@@ -13,10 +13,10 @@
 export const metaOf = {
 	key: 'nlInbox',
 	group: 'mijn',
-	label: 'Nieuwste berichten',
+	label: 'Latest messages',
 	nlds: 'Task List, Data Badge',
 	synonyms: ['berichten', 'inbox', 'post', 'messages'],
-	description: 'De nieuwste berichten van wie is ingelogd.',
+	description: 'The latest messages of whoever is signed in.',
 	sampleContent: {
 		label: 'Nieuwste berichten',
 		limit: 3,

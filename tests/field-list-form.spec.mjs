@@ -34,7 +34,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const FORM = readFileSync(join(ROOT, 'src/editor/FieldListForm.vue'), 'utf8')
 const CONTROLS = ['text', 'number', 'checkbox', 'textarea', 'json', 'markdown']
 
-test('every meta carries a gallery line and sample content of its own fields', () => {
+test('every meta carries a gallery line and sample content of its own fields and sample props', () => {
 	for (const [key, meta] of Object.entries(metas)) {
 		assert.equal(typeof meta.description, 'string', key)
 		assert.ok(meta.description.trim().length > 0, `${key}: description`)
@@ -45,7 +45,7 @@ test('every meta carries a gallery line and sample content of its own fields', (
 		)
 		const names = new Set(meta.fields.map((field) => field.name))
 		for (const name of Object.keys(meta.sampleContent)) {
-			assert.ok(names.has(name), `${key}: sampleContent.${name} is a field`)
+			assert.ok(names.has(name) || /^sample[A-Z]/.test(name), `${key}: sampleContent.${name} is a field or a sample prop`)
 		}
 	}
 })

@@ -13,7 +13,7 @@
 export const metaOf = {
 	key: 'nlEventList',
 	group: 'content',
-	label: 'Agenda',
+	label: 'Events',
 	nlds: 'Link List, Card',
 	synonyms: [
 		'agenda',
@@ -24,7 +24,7 @@ export const metaOf = {
 		'evenementen',
 		'cursusdagen',
 	],
-	description: 'Activiteiten en bijeenkomsten op datum.',
+	description: 'Activities and meetings by date.',
 	sampleContent: {
 		heading: 'Agenda',
 		items: [

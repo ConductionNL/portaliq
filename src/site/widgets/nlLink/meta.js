@@ -18,7 +18,7 @@ export const metaOf = {
 	label: 'Link',
 	nlds: 'Link',
 	synonyms: ['hyperlink', 'verwijzing', 'koppeling', 'anchor'],
-	description: 'Eén link naar een andere pagina.',
+	description: 'One link to another page.',
 	sampleContent: {
 		label: 'Bekijk de openingstijden',
 		href: '/contact',
