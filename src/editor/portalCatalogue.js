@@ -31,7 +31,7 @@ export const PORTAL_MIJN_SURFACE = 'portal-mijn'
  * Formulieren, Terugkoppeling, Mijn omgeving, Opmaak.
  *
  * @return {Array<{id: string, label: string}>} The kinds.
- * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-the-palette-must-group-widgets-and-let-an-editor-search-them-req-snw-001
+ * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-palette-must-group-widgets-and-let-an-editor-search-them-req-snw-001
  */
 export function portalKinds() {
 	// The board's Dutch group names, as the palette showed them.
@@ -82,7 +82,7 @@ export function translatedCard(card, translate) {
  * @param {Array<string>} input.publicKeys The keys the public renderer mounts.
  * @param {(key: string) => string} [input.translate] Reads a card's name and description in the editor's language; as written without one.
  * @return {Array<object>} The cards, placeable first, then the greyed ones.
- * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-the-palette-must-mark-widgets-that-cannot-render-on-a-public-page
+ * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-palette-must-mark-widgets-that-cannot-render-on-a-public-page
  * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-widget-pickers-cards-read-in-the-editors-language
  */
 export function portalCatalogue({ catalogue, registry, publicKeys, translate = (key) => key }) {

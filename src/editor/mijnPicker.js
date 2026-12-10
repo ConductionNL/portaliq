@@ -15,7 +15,7 @@
  * places as they are. A `mijn` widget without a block renders nothing for a
  * resident, so the plain `mijn<Type>` registry cards are never offered.
  *
- * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-an-editor-must-be-able-to-convert-a-mijn-page-by-editing-it-req-mpg-005
+ * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-an-editor-must-be-able-to-convert-a-mijn-page-by-editing-it-req-mpg-005
  */
 
 import {

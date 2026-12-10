@@ -191,7 +191,7 @@ export function addCopiedWidget(widgets, entry) {
  * @param {Array<object>} widgets The placements.
  * @param {Array<{id: string, gridY: number}>} moves The new rows.
  * @return {Array<object>} New placements.
- * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
+ * @spec openspec/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
  */
 export function moveRows(widgets, moves) {
 	const rows = new Map((moves || []).map((move) => [String(move.id), Math.max(0, Math.round(Number(move.gridY) || 0))]))

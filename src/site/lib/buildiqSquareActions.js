@@ -6,7 +6,7 @@
  * REQ-PGW-004, board portaliq/PtSitePage). A plain module, so the menu per
  * edit state is tested without mounting anything.
  *
- * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
+ * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
  */
 
 /**

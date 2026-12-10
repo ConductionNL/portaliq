@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-2
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Psr\Log\LoggerInterface;
  * and every block of the page no widget names is added below the last row,
  * full width, in page order (REQ-MPG-004, REQ-MPG-008).
  *
- * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-grid-must-arrange-only-the-blocks-the-contribution-offers-req-mpg-004
+ * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-grid-must-arrange-only-the-blocks-the-contribution-offers-req-mpg-004
  */
 class PortalPageGrids {
 
@@ -97,7 +97,7 @@ class PortalPageGrids {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-2
 	 */
 	public function withGrids(array $aggregate, string $portal): array {
 		if ($portal === '' || is_array($aggregate['contributions'] ?? null) === false) {
@@ -134,7 +134,7 @@ class PortalPageGrids {
 	 *
 	 * @return array{id: string|null, updated: string|null, body: array|null, draftBody: array|null}|null
 	 *
-	 * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-6
 	 */
 	public function forEditor(string $portal, string $app, string $page): ?array {
 		if ($portal === '' || $app === '' || $page === '') {
@@ -225,7 +225,7 @@ class PortalPageGrids {
 	 *
 	 * @return array{type: string, widgets: array<int, array<string, mixed>>}
 	 *
-	 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-grid-must-arrange-only-the-blocks-the-contribution-offers-req-mpg-004
+	 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-grid-must-arrange-only-the-blocks-the-contribution-offers-req-mpg-004
 	 */
 	public static function arranged(array $body, array $page, string $app): array {
 		$blocks  = array_values(array_filter((array)($page['blocks'] ?? []), 'is_array'));

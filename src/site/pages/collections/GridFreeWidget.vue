@@ -19,7 +19,7 @@ import { publicWidgetFor, publicWidgetProps } from '../../components/WidgetGrid.
  * beside the cases, mounted as the public renderer mounts it; a key the
  * public renderer does not know draws nothing.
  *
- * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-an-unconverted-page-must-render-through-blocklayout-a-converted-one-through-its-grid-req-mpg-003
+ * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-an-unconverted-page-must-render-through-blocklayout-a-converted-one-through-its-grid-req-mpg-003
  */
 export default {
 	name: 'GridFreeWidget',

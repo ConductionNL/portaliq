@@ -32,7 +32,7 @@ use OCP\IUserSession;
  * REQ-MPG-009). Page editors only: a portal administrator who is no page
  * editor, and every portal account, get a 403 and nothing is read.
  *
- * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-7
  */
 class CmsPreviewController extends Controller {
 
@@ -68,7 +68,7 @@ class CmsPreviewController extends Controller {
 	 *
 	 * @return JSONResponse `{accounts: [{id, name, role, kind}]}`, or a 403.
 	 *
-	 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
+	 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -104,7 +104,7 @@ class CmsPreviewController extends Controller {
 	 *
 	 * @return JSONResponse `{account: {id, name, role, kind}, page, collections, rows}`, a 403 or a 404.
 	 *
-	 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
+	 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]

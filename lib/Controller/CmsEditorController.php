@@ -228,7 +228,7 @@ class CmsEditorController extends Controller {
 	 *
 	 * @return array{app: string, page: string}|null
 	 *
-	 * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-6
 	 */
 	public static function mijnPageOf(string $route): ?array {
 		if (preg_match('#^/mijn/([^/]+)/([^/]+)/?$#', $route, $match) !== 1) {

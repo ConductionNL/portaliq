@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
  * A Mijn page read as an offered preview account: the account's own page and
  * rows, no session, no action, one audit record (mijn-pages-on-grid REQ-MPG-009).
  *
- * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
+ * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
  */
 class PreviewPageTest extends TestCase {
 
