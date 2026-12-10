@@ -13,10 +13,10 @@
 export const metaOf = {
 	key: 'nlFileList',
 	group: 'content',
-	label: 'Bestanden',
+	label: 'Files',
 	nlds: 'File',
 	synonyms: ['downloads', 'documenten', 'bijlagen', 'files'],
-	description: 'Bestanden om te downloaden, met een korte regel erbij.',
+	description: 'Files to download, each with a short line.',
 	sampleContent: {
 		heading: 'Bestanden',
 		files: [

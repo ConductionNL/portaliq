@@ -13,10 +13,10 @@
 export const metaOf = {
 	key: 'nlLanguageNav',
 	group: 'nav',
-	label: 'Taalkeuze',
+	label: 'Language choice',
 	nlds: 'Language Navigation',
 	synonyms: ['taal', 'talen', 'language', 'nederlands', 'engels', 'taalwissel'],
-	description: 'De keuze tussen de talen van de site.',
+	description: "The choice between the site's languages.",
 	sampleContent: {
 		sampleLocales: [
 			{ locale: 'nl', label: 'Nederlands', href: '#' },

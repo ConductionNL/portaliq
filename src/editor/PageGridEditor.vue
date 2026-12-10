@@ -223,7 +223,7 @@ import {
 	shiftedDownBy,
 	widgetCatalogue,
 } from '@conduction/nextcloud-vue'
-import { translate } from '@nextcloud/l10n'
+import { getLanguage, translate } from '@nextcloud/l10n'
 import { NcNoteCard } from '@nextcloud/vue'
 import { publicWidgetKeys } from '../site/components/WidgetGrid.vue'
 import MijnBlockSample from './MijnBlockSample.vue'
@@ -254,6 +254,7 @@ import {
 	propsFromFormContent,
 	sharedFormFor,
 } from './widgetForms.js'
+import { widgetWords } from './widgetNames.js'
 
 // Every public portal widget in the shared registry, with its form (REQ-PGW-001).
 import './registerPortalWidgets.js'
@@ -302,6 +303,16 @@ export default {
 		editor: {
 			type: Object,
 			required: true,
+		},
+
+		/**
+		 * The editor's language, which the picker's cards read in. The portal
+		 * edit mode hands in the signed-in editor's; inside Nextcloud it is
+		 * Nextcloud's own.
+		 */
+		language: {
+			type: String,
+			default: '',
 		},
 
 		/**
@@ -553,12 +564,14 @@ export default {
 		 *
 		 * @return {Array<object>} The cards.
 		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-the-palette-must-mark-widgets-that-cannot-render-on-a-public-page
+		 * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-widget-pickers-cards-read-in-the-editors-language
 		 */
 		pickerCards() {
 			const cards = portalCatalogue({
 				catalogue: widgetCatalogue,
 				registry: dashboardWidgetRegistry,
 				publicKeys: publicWidgetKeys(),
+				translate: widgetWords(this.language || getLanguage()),
 			})
 			if (!this.mijnPage) {
 				return cards

@@ -16,7 +16,7 @@
 export const metaOf = {
 	key: 'nlLookupAnswer',
 	group: 'forms',
-	label: 'Antwoord op een opzoekformulier',
+	label: 'Answer to a lookup form',
 	nlds: 'Description List, Heading',
 	synonyms: [
 		'klusnummer',
@@ -26,7 +26,7 @@ export const metaOf = {
 		'afspraak',
 		'zonder inloggen',
 	],
-	description: 'Het antwoord op een opzoekformulier, uit een app.',
+	description: 'The answer to a lookup form, from an app.',
 	sampleContent: {
 		notFound: 'We vinden niets bij dit nummer en deze postcode.',
 		backLabel: 'Terug naar de startpagina',

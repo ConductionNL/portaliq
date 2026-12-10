@@ -13,10 +13,10 @@
 export const metaOf = {
 	key: 'nlActionGroup',
 	group: 'content',
-	label: 'Groep knoppen',
+	label: 'Group of buttons',
 	nlds: 'Action Group',
 	synonyms: ['knoppen', 'acties', 'keuzes', 'knoppenbalk'],
-	description: 'Twee of meer knoppen naast elkaar.',
+	description: 'Two or more buttons side by side.',
 	sampleContent: {
 		buttons: [
 			{

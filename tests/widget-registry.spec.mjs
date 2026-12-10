@@ -366,9 +366,9 @@ test('the subject widgets are registered with a meta and a loader (home-and-them
 	// every key `nl`-prefixed (REQ-SNW-011), so they are nlFeaturedSubjects,
 	// nlPortalCounts and nlSubjectLanding.
 	const wanted = {
-		nlFeaturedSubjects: 'Uitgelichte onderwerpen',
-		nlPortalCounts: 'Wat we publiceren, in aantallen',
-		nlSubjectLanding: 'Pagina van een onderwerp',
+		nlFeaturedSubjects: 'Featured topics',
+		nlPortalCounts: 'What we publish, in numbers',
+		nlSubjectLanding: 'Topic page',
 	}
 	for (const [key, label] of Object.entries(wanted)) {
 		assert.equal(metas[key]?.label, label, `${key} has no meta`)

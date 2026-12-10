@@ -14,7 +14,7 @@
 export const metaOf = {
 	key: 'nlLocationMap',
 	group: 'content',
-	label: 'Locaties op een kaart',
+	label: 'Locations on a map',
 	nlds: 'Heading, Link List',
 	synonyms: [
 		'kaart',
@@ -25,7 +25,7 @@ export const metaOf = {
 		'openingstijden',
 		'route',
 	],
-	description: 'Plekken op een kaart, met een lijst ernaast.',
+	description: 'Places on a map, with a list beside it.',
 	sampleContent: {
 		heading: 'Locaties',
 		allLabel: 'Alle locaties',

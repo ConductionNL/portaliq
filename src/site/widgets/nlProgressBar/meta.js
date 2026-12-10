@@ -13,10 +13,10 @@
 export const metaOf = {
 	key: 'nlProgressBar',
 	group: 'feedback',
-	label: 'Voortgangsbalk',
+	label: 'Progress bar',
 	nlds: 'Progress Bar',
 	synonyms: ['voortgang', 'balk', 'percentage', 'hoe ver', 'stand'],
-	description: 'Een balk die laat zien hoe ver iets is.',
+	description: 'A bar that shows how far along something is.',
 	sampleContent: {
 		value: 3,
 		max: 5,

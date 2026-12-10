@@ -16,7 +16,7 @@
 export const metaOf = {
 	key: 'nlPublicDetail',
 	group: 'content',
-	label: 'Pagina van een item uit een app',
+	label: 'Page of an item from an app',
 	nlds: 'Description List, Heading, Button',
 	synonyms: [
 		'cursus',
@@ -27,7 +27,7 @@ export const metaOf = {
 		'inschrijven',
 		'aanbod',
 	],
-	description: 'De pagina van één openbaar item uit een app.',
+	description: 'The page of one public item from an app.',
 	sampleContent: {
 		backLabel: 'Terug naar het overzicht',
 		backHref: '/',

@@ -13,7 +13,7 @@
 export const metaOf = {
 	key: 'nlCatalogue',
 	group: 'content',
-	label: 'Zoeken in het aanbod',
+	label: 'Search the offer',
 	nlds: 'Text Input, Checkbox Group, Select, Card as Link, Page Number Navigation',
 	synonyms: [
 		'zoeken',
@@ -24,7 +24,7 @@ export const metaOf = {
 		'filters',
 		'catalogus',
 	],
-	description: 'Zoeken in het aanbod van de site, met filters.',
+	description: 'Search what the site offers, with filters.',
 	sampleContent: {
 		heading: 'Producten en diensten',
 		showSearch: true,

@@ -13,10 +13,10 @@
 export const metaOf = {
 	key: 'nlProgressCircle',
 	group: 'feedback',
-	label: 'Voortgangscirkel',
+	label: 'Progress circle',
 	nlds: 'Progress Circle',
 	synonyms: ['voortgang', 'cirkel', 'percentage', 'hoe ver', 'ring'],
-	description: 'Een cirkel die laat zien hoe ver iets is.',
+	description: 'A circle that shows how far along something is.',
 	sampleContent: {
 		value: 60,
 		max: 100,

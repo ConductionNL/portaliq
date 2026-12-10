@@ -13,7 +13,7 @@
 export const metaOf = {
 	key: 'nlProductFinder',
 	group: 'content',
-	label: 'Productzoeker',
+	label: 'Product finder',
 	nlds: 'Heading, Button, Link List',
 	synonyms: [
 		'productzoeker',
@@ -22,7 +22,7 @@ export const metaOf = {
 		'welke past',
 		'ja nee vragen',
 	],
-	description: 'Een paar vragen die een bezoeker naar het juiste product brengen.',
+	description: 'A few questions that lead a visitor to the right product.',
 	sampleContent: {
 		finder: '',
 	},
