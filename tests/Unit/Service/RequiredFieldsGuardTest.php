@@ -142,4 +142,21 @@ class RequiredFieldsGuardTest extends TestCase {
 		$this->assertSame([], $guard->missing(action: ['fields' => ['a'], 'fieldConfigs' => 'x'], body: []));
 		$this->assertSame([], $guard->missing(action: ['fields' => [7, 'a'], 'fieldConfigs' => ['a' => 'x']], body: []));
 	}//end testAnActionWithoutConfigsRequiresNothing()
+
+	/**
+	 * A `fields` entry that is not a name (an array, a number) is skipped,
+	 * not used as a config key; the named fields around it are still checked.
+	 *
+	 * @return void
+	 */
+	public function testAFieldsEntryThatIsNotANameIsSkipped(): void {
+		$guard = new RequiredFieldsGuard();
+		$action = [
+			'fields' => [['name' => 'onderwerp'], 7, 'onderwerp'],
+			'fieldConfigs' => ['onderwerp' => ['required' => true]],
+		];
+
+		$this->assertSame(expected: ['onderwerp' => ''], actual: $guard->missing(action: $action, body: []));
+		$this->assertSame(expected: [], actual: $guard->missing(action: $action, body: ['onderwerp' => 'x']));
+	}//end testAFieldsEntryThatIsNotANameIsSkipped()
 }//end class

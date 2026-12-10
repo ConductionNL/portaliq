@@ -276,15 +276,16 @@ class PortalInvitationServiceTest extends TestCase {
 
 	}//end testARowKnownOnlyByItsSelfIdIsResent()
 
-	public function testARowWithAnEmptyUuidIsNotSaved(): void {
-		// The id lookup reads `id` past an empty uuid, the write does not
-		// (`??` stops at ''), so the row is found yet never written.
+	public function testARowWithAnEmptyUuidIsWrittenByItsId(): void {
+		// The write looks past an empty uuid to `id`, as the lookup does.
 		$this->rows['x'] = ['_schema' => 'portalInvitation', 'organisation' => 'gemeente-x', 'state' => 'sent', 'email' => 'ans@example.org', 'uuid' => '', 'id' => 'x'];
 
-		$this->assertSame(['error' => 'not_saved'], $this->service()->resend(id: 'x', organisation: 'gemeente-x'));
-		$this->assertArrayNotHasKey('tokenHash', $this->rows['x']);
+		$again = $this->service()->resend(id: 'x', organisation: 'gemeente-x');
 
-	}//end testARowWithAnEmptyUuidIsNotSaved()
+		$this->assertSame('ans@example.org', $again['email']);
+		$this->assertSame(hash('sha256', $again['token']), $this->rows['x']['tokenHash']);
+
+	}//end testARowWithAnEmptyUuidIsWrittenByItsId()
 
 	/**
 	 * The service over the fake store.
