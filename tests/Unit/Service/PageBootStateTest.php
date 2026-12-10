@@ -38,7 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Portaliq\Service\PageBootState
  * @uses   \OCA\Portaliq\Controller\PreferencesController
  *
- * @spec openspec/changes/page-carries-the-readers-preferences/specs/dashboard-page/spec.md#requirement-the-page-carries-what-the-shell-reads-on-every-page
+ * @spec openspec/specs/dashboard-page/spec.md#REQ-DASH-004
  */
 class PageBootStateTest extends TestCase {
 
