@@ -1297,6 +1297,16 @@ export default {
 			type: String,
 			default: () => blockLabel('selectPlaceholder'),
 		},
+
+		/**
+		 * A form to draw in place of loading one, shaped as the intake form
+		 * endpoint's `render` (`{formName, fields}`). A gallery miniature hands
+		 * one in: nothing is read, saved or sent.
+		 */
+		sampleRender: {
+			type: Object,
+			default: null,
+		},
 	},
 
 	data() {
@@ -2015,12 +2025,19 @@ export default {
 		 * @return {Promise<void>} Resolves when loaded.
 		 *
 		 * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-applicant-block-is-prefilled-from-the-signed-in-identity-only-req-pifo-003
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-picker-miniature-draws-sample-content-never-an-error-or-an-empty-state
 		 */
 		async load() {
 			this.state = 'loading'
 			this.reference = ''
 			this.errors = {}
 			this.sendFailed = false
+			if (this.sampleRender) {
+				this.render = this.sampleRender
+				this.values = initialValues(this.render.fields, this.render.prefill)
+				this.state = 'form'
+				return
+			}
 			if (this.bindingRoute === '') {
 				this.state = 'notFound'
 				return
@@ -2051,8 +2068,12 @@ export default {
 		 *
 		 * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-case-is-created-asynchronously-and-the-citizen-gets-a-reference-at-once-req-pifo-005
 		 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-picker-miniature-draws-sample-content-never-an-error-or-an-empty-state
 		 */
 		async submit() {
+			if (this.sampleRender) {
+				return
+			}
 			this.sendFailed = false
 			this.failureCode = ''
 			this.formError = ''

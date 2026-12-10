@@ -199,6 +199,12 @@ export default {
 		locale: { type: String, default: '' },
 		/** The report calls (test seam); built from the page's api base otherwise. */
 		apiOverride: { type: Object, default: null },
+		/**
+		 * A thread to draw in place of opening one by its code, shaped as the
+		 * thread endpoint answers (`{report, facts, messages, terms}`). A
+		 * gallery miniature hands one in: nothing is read or sent.
+		 */
+		sampleThread: { type: Object, default: null },
 	},
 
 	data() {
@@ -207,7 +213,7 @@ export default {
 			uid: instances,
 			codeDraft: '',
 			code: '',
-			thread: null,
+			thread: this.sampleThread || null,
 			reply: '',
 			busy: false,
 			problem: '',
@@ -294,8 +300,12 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when answered.
 		 * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-a-reporter-follows-up-with-the-code-alone-req-irp-002
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-picker-miniature-draws-sample-content-never-an-error-or-an-empty-state
 		 */
 		async open() {
+			if (this.sampleThread) {
+				return
+			}
 			this.problem = ''
 			const code = this.codeDraft.trim().toUpperCase()
 			if (code === '') {
@@ -319,8 +329,12 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when answered.
 		 * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-a-reporter-follows-up-with-the-code-alone-req-irp-002
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-picker-miniature-draws-sample-content-never-an-error-or-an-empty-state
 		 */
 		async answer() {
+			if (this.sampleThread) {
+				return
+			}
 			this.problem = ''
 			this.notice = ''
 			const body = this.reply.trim()

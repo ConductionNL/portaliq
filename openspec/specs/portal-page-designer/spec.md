@@ -476,3 +476,17 @@ A card in the shared widget picker SHALL draw its portal widget from the widget'
 #### Scenario: A layout widget draws its sample
 - **WHEN** the cards "Tabbladen", "Uitklapbare tekst", "Menu van de site", "Gedeeld blok" and "Bijdragen uit apps" scroll into view
 - **THEN** each draws its sample tabs, questions, menu, text or contributions, not a blank frame
+
+#### Scenario: A form, intake, report or list block draws its sample
+- **WHEN** the cards for the form, the intake catalogue, the intake form, the intake status, the contact form, the assistant, the public records, the report, the report follow-up and the section scroll into view
+- **THEN** each draws its sample fields, requests, status, question, answer, list, report, conversation or band text, not its icon
+- **AND** none reads, stores, reports or sends anything, also when its miniature is submitted
+
+#### Scenario: A widget that reads its data draws a sample instead
+- **WHEN** the cards for the language choice, the publication counts and the start tiles scroll into view
+- **THEN** each draws its sample languages, counts or tiles, never an empty state
+- **AND** no request goes out
+
+#### Scenario: A sample is never a setting
+- **WHEN** an author opens the settings of a placed widget
+- **THEN** no `sample…` prop is offered as a field

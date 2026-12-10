@@ -520,7 +520,7 @@ test('FormBlock draws a group as a fieldset with its legend and checks its field
 	assert.match(block, /:is="section\.group \? 'fieldset' : 'div'"/)
 	assert.match(block, /v-for="field in section\.fields"/)
 	assert.match(block, /utrecht-form-fieldset__legend/)
-	assert.match(block, /return answerFields\(this\.fields\)/)
+	assert.match(block, /return answerFields\(this\.declared\)/)
 	assert.match(block, /explainsOptional\(this\.answering\.map/)
 	assert.match(block, /v-if="!answering\.length"/)
 })

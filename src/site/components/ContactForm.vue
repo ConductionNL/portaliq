@@ -19,7 +19,7 @@
 			{{ intro }}
 		</p>
 
-		<div v-if="!signedIn" data-testid="contact-form-signed-out">
+		<div v-if="!signedIn && !sampleAction" data-testid="contact-form-signed-out">
 			<p class="utrecht-paragraph">
 				{{ words.signIn }}
 			</p>
@@ -105,6 +105,14 @@ const STRINGS = {
 }
 
 /**
+ * The portal api a sample form runs on: it reads no options and writes nothing.
+ */
+const SAMPLE_API = Object.freeze({
+	fetchOptions: async () => [],
+	createObject: async () => ({ ok: false }),
+})
+
+/**
  * @spec openspec/changes/archive/2026-11-25-contact-page-question-form-and-not-found/tasks.md#t01
  */
 export default {
@@ -133,10 +141,19 @@ export default {
 		locale: { type: String, default: '' },
 		/** The portal api (test seam); built from the page's session otherwise. */
 		apiOverride: { type: Object, default: null },
+		/**
+		 * A question action to draw in place of finding one, shaped as a
+		 * contribution's create action. A gallery miniature hands one in:
+		 * nothing is read or sent.
+		 */
+		sampleAction: { type: Object, default: null },
 	},
 
 	data() {
-		return { state: 'idle', resolved: null }
+		return {
+			state: this.sampleAction ? 'ready' : 'idle',
+			resolved: this.sampleAction || null,
+		}
 	},
 
 	computed: {
@@ -160,8 +177,12 @@ export default {
 
 		/**
 		 * @spec openspec/changes/archive/2026-11-25-contact-page-question-form-and-not-found/tasks.md#t01
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-picker-miniature-draws-sample-content-never-an-error-or-an-empty-state
 		 */
 		api() {
+			if (this.sampleAction) {
+				return SAMPLE_API
+			}
 			if (this.apiOverride) {
 				return this.apiOverride
 			}
@@ -206,7 +227,7 @@ export default {
 	 * @spec openspec/changes/archive/2026-11-25-contact-page-question-form-and-not-found/tasks.md#t01
 	 */
 	mounted() {
-		if (this.signedIn) {
+		if (this.signedIn && !this.sampleAction) {
 			this.load()
 		}
 	},

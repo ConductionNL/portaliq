@@ -17,7 +17,12 @@ export const metaOf = {
 	nlds: 'Language Navigation',
 	synonyms: ['taal', 'talen', 'language', 'nederlands', 'engels', 'taalwissel'],
 	description: 'De keuze tussen de talen van de site.',
-	sampleContent: {},
+	sampleContent: {
+		sampleLocales: [
+			{ locale: 'nl', label: 'Nederlands', href: '#' },
+			{ locale: 'en', label: 'English', href: '#' },
+		],
+	},
 	fields: [],
 	defaultSize: { gridWidth: 3, gridHeight: 1 },
 	scope: 'public',

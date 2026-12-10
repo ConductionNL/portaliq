@@ -30,6 +30,12 @@ export const metaOf = {
 		by: 'category',
 		display: 'card',
 		limit: 4,
+		sampleCounts: [
+			{ value: 'besluiten', label: 'Besluiten', count: 128, href: '/zoeken' },
+			{ value: 'rapporten', label: 'Rapporten', count: 46, href: '/zoeken' },
+			{ value: 'vergaderstukken', label: 'Vergaderstukken', count: 312, href: '/zoeken' },
+			{ value: 'convenanten', label: 'Convenanten', count: 9, href: '/zoeken' },
+		],
 	},
 	fields: [
 		{ name: 'heading', kind: 'string', label: 'Kop' },
