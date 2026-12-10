@@ -36,7 +36,7 @@ use OCP\IRequest;
  * them can hold a row the others would not. It only reads: no read mark, no
  * action.
  *
- * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-7
  * @spec openspec/changes/archive/2026-10-09-cases-export-own-data-pdf/tasks.md#t02
  */
 class SubjectCollectionRows {

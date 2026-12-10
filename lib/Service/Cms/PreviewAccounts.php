@@ -28,7 +28,7 @@ use OCA\Portaliq\Service\ExampleResident\ExampleSetResidents;
  * id this class does not list is not found, the same as an unknown one.
  * Callers guard it with `mayEdit()`.
  *
- * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-7
  */
 class PreviewAccounts {
 
@@ -69,7 +69,7 @@ class PreviewAccounts {
 	 *         `id` is what the edit mode sends back; `account` is the portal account's id
 	 *         for a listed account and the Nextcloud user id for an example resident.
 	 *
-	 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
+	 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
 	 */
 	public function offered(array $portal): array {
 		$offered = [];
@@ -110,7 +110,7 @@ class PreviewAccounts {
 	 *
 	 * @return array{id: string, name: string, role: string, kind: string, account: string}|null
 	 *
-	 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
+	 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
 	 */
 	public function find(array $portal, string $id): ?array {
 		if ($id === '') {

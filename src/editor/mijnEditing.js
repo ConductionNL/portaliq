@@ -6,7 +6,7 @@
  * editing context handed over (`mijn: {app, page, grid, outline}`) turned
  * into the grid saver, the first grid and the names of its blocks.
  *
- * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-be-editable-in-place-previewed-as-a-chosen-account-or-with-sample-content-req-mpg-006
+ * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-be-editable-in-place-previewed-as-a-chosen-account-or-with-sample-content-req-mpg-006
  */
 
 import { createGridSaver } from './gridSaver.js'

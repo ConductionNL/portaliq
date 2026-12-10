@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-2
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */

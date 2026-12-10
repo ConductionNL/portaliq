@@ -541,7 +541,7 @@ export default {
 		 * when closed or when the placement is gone (an undo removed it).
 		 *
 		 * @return {{type: string, content: object}|null} The editing widget.
-		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-a-shared-configuration-must-map-onto-the-stored-placement-and-back-req-pgw-002
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-shared-configuration-must-map-onto-the-stored-placement-and-back-req-pgw-002
 		 */
 		configuringWidget() {
 			const id = this.configuring?.id
@@ -563,7 +563,7 @@ export default {
 		 * with "Niet op een openbare pagina" after them (REQ-SNW-001).
 		 *
 		 * @return {Array<object>} The cards.
-		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-the-palette-must-mark-widgets-that-cannot-render-on-a-public-page
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-palette-must-mark-widgets-that-cannot-render-on-a-public-page
 		 * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-widget-pickers-cards-read-in-the-editors-language
 		 */
 		pickerCards() {
@@ -590,7 +590,7 @@ export default {
 		 * blocks (REQ-MPG-005); none on a public page.
 		 *
 		 * @return {Array<{id: string, label: string}>|null} The sections.
-		 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-an-editor-must-be-able-to-convert-a-mijn-page-by-editing-it-req-mpg-005
+		 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-an-editor-must-be-able-to-convert-a-mijn-page-by-editing-it-req-mpg-005
 		 */
 		pickerSections() {
 			if (!this.mijnPage) {
@@ -673,7 +673,7 @@ export default {
 		 *
 		 * @param {{card: object, spot: object}} add The picker's `add`.
 		 * @return {void}
-		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
 		 */
 		onPickerAdd({ card, spot }) {
 			this.place(card, spot)
@@ -688,7 +688,7 @@ export default {
 		 * @param {object} card The picker card.
 		 * @param {{x: number, y: number, w: number, h: number, makeRoom: (boolean|string)}} spot Where it goes.
 		 * @return {void}
-		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
 		 */
 		place(card, spot) {
 			if (!card || card.unavailable || !spot) {
@@ -832,7 +832,7 @@ export default {
 		 * required field empty; Cancel there removes it (REQ-PGW-002).
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-a-shared-configuration-must-map-onto-the-stored-placement-and-back-req-pgw-002
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-shared-configuration-must-map-onto-the-stored-placement-and-back-req-pgw-002
 		 */
 		configureNewWidget() {
 			const placement = this.selected
@@ -862,7 +862,7 @@ export default {
 		 *
 		 * @param {string} id The placement id.
 		 * @return {void}
-		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-a-shared-configuration-must-map-onto-the-stored-placement-and-back-req-pgw-002
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-shared-configuration-must-map-onto-the-stored-placement-and-back-req-pgw-002
 		 */
 		configure(id) {
 			const placement = this.state.widgets.find((w) => w.id === id)
@@ -879,7 +879,7 @@ export default {
 		 *
 		 * @param {{content: object}} payload The widget the settings window saved.
 		 * @return {void}
-		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-a-shared-configuration-must-map-onto-the-stored-placement-and-back-req-pgw-002
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-shared-configuration-must-map-onto-the-stored-placement-and-back-req-pgw-002
 		 */
 		onConfigureSubmit(payload) {
 			const id = this.configuring?.id
@@ -895,7 +895,7 @@ export default {
 		 * Close the dialog; a widget it opened on when placed is removed.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-a-shared-configuration-must-map-onto-the-stored-placement-and-back-req-pgw-002
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-shared-configuration-must-map-onto-the-stored-placement-and-back-req-pgw-002
 		 */
 		onConfigureClose() {
 			const configuring = this.configuring
@@ -1020,7 +1020,7 @@ export default {
 		 *
 		 * @param {object} item The placement.
 		 * @return {string} The line, or '' when there is none.
-		 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-an-editor-must-be-able-to-convert-a-mijn-page-by-editing-it-req-mpg-005
+		 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-an-editor-must-be-able-to-convert-a-mijn-page-by-editing-it-req-mpg-005
 		 */
 		originLineOf(item) {
 			if (!this.mijnPage || this.mijnPage.published) {

@@ -10,7 +10,7 @@
 // Usage:
 //   node --test tests/mijn-page-grid-render.spec.mjs
 //
-// @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-an-unconverted-page-must-render-through-blocklayout-a-converted-one-through-its-grid-req-mpg-003
+// @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-an-unconverted-page-must-render-through-blocklayout-a-converted-one-through-its-grid-req-mpg-003
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

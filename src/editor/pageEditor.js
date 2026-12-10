@@ -181,8 +181,8 @@ function failureMessage(t, failure) {
  * @param {(app: string, text: string, vars?: object) => string} t The translate function.
  * @param {{changedAt: string}} error The conflict.
  * @return {{conflict: object, error: string}} The state's changes.
- * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-hold-at-most-one-grid-req-mpg-010
- * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-writes-to-a-mijn-pages-grid-must-be-governed-by-the-editor-groups-req-mpg-007
+ * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-hold-at-most-one-grid-req-mpg-010
+ * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-writes-to-a-mijn-pages-grid-must-be-governed-by-the-editor-groups-req-mpg-007
  */
 export function conflictFailure(t, error) {
 	if (isGridExists(error)) {

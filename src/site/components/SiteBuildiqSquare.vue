@@ -32,7 +32,7 @@ import { buildiqSquareActions } from '../lib/buildiqSquareActions.js'
  * Loaded on demand, only once the editing context said this session may
  * edit, so a visitor never downloads it (REQ-PIE-007).
  *
- * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
+ * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
  */
 export default {
 	name: 'SiteBuildiqSquare',
@@ -66,7 +66,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The menu for this context and edit state.
-		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
 		 */
 		actions() {
 			return buildiqSquareActions(this.context, this.editing, this.t)

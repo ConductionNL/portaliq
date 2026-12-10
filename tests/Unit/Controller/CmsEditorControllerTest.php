@@ -147,7 +147,7 @@ class CmsEditorControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-6
 	 */
 	public function testAnEditorOnAMijnRouteGetsThePageAndItsGrid(): void {
 		$grid  = ['id' => 'g-1', 'updated' => '2026-12-08T10:00:00+00:00', 'body' => ['type' => 'grid', 'widgets' => []], 'draftBody' => null];
@@ -173,7 +173,7 @@ class CmsEditorControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-writes-to-a-mijn-page-s-grid-must-be-governed-by-the-editor-groups-req-mpg-007
+	 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-writes-to-a-mijn-page-s-grid-must-be-governed-by-the-editor-groups-req-mpg-007
 	 */
 	public function testOnlyAPageEditorIsOfferedAMijnPage(): void {
 		$grids = $this->createMock(PortalPageGrids::class);
@@ -194,7 +194,7 @@ class CmsEditorControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-6
 	 */
 	public function testOnlyAnAppPageIsAMijnPage(): void {
 		$this->assertSame(['app' => 'dossiq', 'page' => 'zaken'], CmsEditorController::mijnPageOf('/mijn/dossiq/zaken/'));

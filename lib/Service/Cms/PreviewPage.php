@@ -38,7 +38,7 @@ use OCP\IRequest;
  * Callers guard it with `mayEdit()` and pass only an account
  * PreviewAccounts::find() returned.
  *
- * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-7
  */
 class PreviewPage {
 
@@ -88,7 +88,7 @@ class PreviewPage {
 	 *
 	 * @return array{page: array<string, mixed>, collections: array<string, array<string, mixed>>, rows: array<string, array<int, mixed>>}|null
 	 *
-	 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
+	 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
 	 */
 	public function read(IRequest $request, array $portal, array $offered, array $target): ?array {
 		$subject = $this->subjectOf(portal: $portal, offered: $offered);
@@ -137,7 +137,7 @@ class PreviewPage {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
+	 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
 	 */
 	public function subjectOf(array $portal, array $offered): ?array {
 		$account = $this->accountOf(offered: $offered);

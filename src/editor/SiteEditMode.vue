@@ -454,7 +454,7 @@ export default {
 		 * (REQ-PGW-006).
 		 *
 		 * @return {string} The state.
-		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-the-portal-edit-bar-must-be-launchpads-edit-bar-without-its-dashboard-controls-req-pgw-006
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-portal-edit-bar-must-be-launchpads-edit-bar-without-its-dashboard-controls-req-pgw-006
 		 */
 		draftState() {
 			const count = this.state.changes || 0
@@ -468,7 +468,7 @@ export default {
 		 * The Mijn page for the shared grid editor, or null on a public page.
 		 *
 		 * @return {object|null} `{app, first, titleOf, published}`.
-		 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-an-editor-must-be-able-to-convert-a-mijn-page-by-editing-it-req-mpg-005
+		 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-an-editor-must-be-able-to-convert-a-mijn-page-by-editing-it-req-mpg-005
 		 */
 		mijnPage() {
 			if (!this.mijn) {
@@ -488,7 +488,7 @@ export default {
 		 * account, else '' (REQ-MPG-006).
 		 *
 		 * @return {string} The line.
-		 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-be-editable-in-place-previewed-as-a-chosen-account-or-with-sample-content-req-mpg-006
+		 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-be-editable-in-place-previewed-as-a-chosen-account-or-with-sample-content-req-mpg-006
 		 */
 		viewedAs() {
 			return previewLine(this.previewRead?.account || null, translate)
@@ -539,7 +539,7 @@ export default {
 		 *
 		 * @param {string} id The offered account's id, '' for none.
 		 * @return {Promise<void>} Resolves when read.
-		 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
+		 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
 		 */
 		async choosePreview(id) {
 			this.previewAccount = id
@@ -603,13 +603,13 @@ export default {
 		 *
 		 * @param {string} key The action's key.
 		 * @return {void}
-		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
 		 */
 		/**
 		 * Discard the draft once confirmed; the published page stays (REQ-PGW-006).
 		 *
 		 * @return {Promise<void>} Resolves when discarded or refused.
-		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-the-portal-edit-bar-must-be-launchpads-edit-bar-without-its-dashboard-controls-req-pgw-006
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-portal-edit-bar-must-be-launchpads-edit-bar-without-its-dashboard-controls-req-pgw-006
 		 */
 		async discard() {
 			this.confirmingDiscard = false
@@ -622,7 +622,7 @@ export default {
 		 * (mijn-pages-on-grid REQ-MPG-005).
 		 *
 		 * @return {Promise<void>} Resolves when deleted or refused.
-		 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-an-editor-must-be-able-to-convert-a-mijn-page-by-editing-it-req-mpg-005
+		 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-an-editor-must-be-able-to-convert-a-mijn-page-by-editing-it-req-mpg-005
 		 */
 		async restoreLayout() {
 			this.confirmingRestore = false

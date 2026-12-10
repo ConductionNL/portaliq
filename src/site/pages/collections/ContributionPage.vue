@@ -1138,7 +1138,7 @@ export default {
 		 * The page's published grid, or null: then it draws through blockLayout.
 		 *
 		 * @return {object|null}
-		 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-an-unconverted-page-must-render-through-blocklayout-a-converted-one-through-its-grid-req-mpg-003
+		 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-an-unconverted-page-must-render-through-blocklayout-a-converted-one-through-its-grid-req-mpg-003
 		 */
 		pageGrid() {
 			return gridOf(this.currentPage)

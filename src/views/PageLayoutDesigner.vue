@@ -368,7 +368,7 @@ export default {
 		 * The page on the site, opening there in edit mode once (`cn_edit=1`).
 		 *
 		 * @return {string} The site URL with the edit parameter.
-		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-a-site-address-must-open-edit-mode-with-cn_edit1-req-pgw-005
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-site-address-must-open-edit-mode-with-cn_edit1-req-pgw-005
 		 */
 		siteEditUrl() {
 			return withEditParameter(this.siteUrl)

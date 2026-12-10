@@ -9,7 +9,7 @@
 // order and hidden flags are not applied, the grid widget's own presentation
 // is. Plain functions without Vue, so node tests them.
 //
-// @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-an-unconverted-page-must-render-through-blocklayout-a-converted-one-through-its-grid-req-mpg-003
+// @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-an-unconverted-page-must-render-through-blocklayout-a-converted-one-through-its-grid-req-mpg-003
 
 import { laidOut } from './blockLayout.js'
 import { cellStyle } from './gridPlacement.js'
@@ -134,7 +134,7 @@ export function gridParts(items) {
  *
  * @param {{widgets: Array<object>}|null} grid The published grid.
  * @return {Array<{place: string, key: string, style: object, cell: object, widget: object, items: Array}>} The parts.
- * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-be-editable-in-place-on-the-grid-req-mpg-006
+ * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-be-editable-in-place-on-the-grid-req-mpg-006
  */
 export function freeWidgetParts(grid) {
 	const widgets = Array.isArray(grid?.widgets) ? grid.widgets : []

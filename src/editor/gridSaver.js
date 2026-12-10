@@ -29,7 +29,7 @@
  *
  * The HTTP calls are handed in, so this module runs in node tests.
  *
- * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-be-editable-in-place-previewed-as-a-chosen-account-or-with-sample-content-req-mpg-006
+ * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-be-editable-in-place-previewed-as-a-chosen-account-or-with-sample-content-req-mpg-006
  */
 
 import { PageConflictError } from './pageSaver.js'
@@ -41,7 +41,7 @@ export const UNIQUE_BREACH = 'unique-constraint-breached'
  * The page already has a grid, so this one was not stored as a second.
  * A conflict like any other: reloading opens the stored grid.
  *
- * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-hold-at-most-one-grid-req-mpg-010
+ * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-hold-at-most-one-grid-req-mpg-010
  */
 export class GridExistsError extends PageConflictError {
 	/**
@@ -59,7 +59,7 @@ export class GridExistsError extends PageConflictError {
  *
  * @param {unknown} error The error.
  * @return {boolean} True when the page already has a grid.
- * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-hold-at-most-one-grid-req-mpg-010
+ * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-hold-at-most-one-grid-req-mpg-010
  */
 export function isGridExists(error) {
 	return error instanceof GridExistsError
@@ -70,7 +70,7 @@ export function isGridExists(error) {
  * standard layout. A conflict like any other: reloading opens the page on the
  * standard layout.
  *
- * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-writes-to-a-mijn-pages-grid-must-be-governed-by-the-editor-groups-req-mpg-007
+ * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-writes-to-a-mijn-pages-grid-must-be-governed-by-the-editor-groups-req-mpg-007
  */
 export class GridGoneError extends PageConflictError {
 	constructor() {
@@ -85,7 +85,7 @@ export class GridGoneError extends PageConflictError {
  *
  * @param {unknown} error The error.
  * @return {boolean} True when the grid is gone.
- * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-writes-to-a-mijn-pages-grid-must-be-governed-by-the-editor-groups-req-mpg-007
+ * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-writes-to-a-mijn-pages-grid-must-be-governed-by-the-editor-groups-req-mpg-007
  */
 export function isGridGone(error) {
 	return error instanceof GridGoneError
@@ -121,7 +121,7 @@ export function gridObject(payload, target) {
  *
  * @param {object} error The write's failure.
  * @return {Error|object} The conflict, else the failure.
- * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-hold-at-most-one-grid-req-mpg-010
+ * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-hold-at-most-one-grid-req-mpg-010
  */
 function asConflict(error) {
 	if (error?.response?.data?.errors?.code === UNIQUE_BREACH) {
@@ -150,7 +150,7 @@ function asConflict(error) {
  * @param {(url: string, config: object) => Promise<unknown>} deps.del Deletes the object.
  * @param {(id: string) => string} deps.url The object URL; the collection for an empty id.
  * @return {object} The saver.
- * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-be-editable-in-place-previewed-as-a-chosen-account-or-with-sample-content-req-mpg-006
+ * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-be-editable-in-place-previewed-as-a-chosen-account-or-with-sample-content-req-mpg-006
  */
 export function createGridSaver({
 	readGrid,
