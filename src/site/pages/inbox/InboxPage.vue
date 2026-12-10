@@ -237,7 +237,7 @@
 					data-testid="inbox-split-open">
 					<div class="pq-inbox-split__head">
 						<p
-							v-if="!fromLine && (chosen.senderRole || chosen._source?.label)"
+							v-if="!splitFromLine && (chosen.senderRole || chosen._source?.label)"
 							class="utrecht-paragraph pq-inbox-split__from">
 							<span
 								v-if="splitConfig.senderMark"
@@ -250,7 +250,7 @@
 							{{ chosen.subject || '' }}
 						</h2>
 						<p
-							v-if="fromLine"
+							v-if="splitFromLine"
 							class="utrecht-paragraph pq-inbox-split__from-line"
 							data-testid="inbox-split-from-line">
 							<span>{{ fromLineText(chosen) }}</span
@@ -273,7 +273,7 @@
 						</p>
 					</div>
 					<div
-						v-if="!fromLine && (attachments(chosen).length > 0 || openRouteOf(chosen))"
+						v-if="!splitFromLine && (attachments(chosen).length > 0 || openRouteOf(chosen))"
 						class="pq-inbox-split__actions">
 						<button
 							v-if="attachments(chosen).length > 0"
@@ -300,7 +300,7 @@
 							{{ tr('Go to your case') }}
 						</a>
 					</div>
-					<dl v-if="!fromLine && aboutRows.length > 0" class="pq-inbox-split__meta">
+					<dl v-if="!splitFromLine && aboutRows.length > 0" class="pq-inbox-split__meta">
 						<template v-for="row in aboutRows" :key="row.key">
 							<dt>{{ row.label }}</dt>
 							<dd>{{ row.value }}</dd>
@@ -885,7 +885,7 @@ export default {
 		 * @return {boolean} Whether the open message heads with one line: sender, moment and the record it belongs to (board frankendesk/PtMessages).
 		 * @spec openspec/changes/archive/2026-12-10-inbox-split-record-filters/tasks.md#t2
 		 */
-		fromLine() {
+		splitFromLine() {
 			return this.splitConfig?.fromLine === true
 		},
 

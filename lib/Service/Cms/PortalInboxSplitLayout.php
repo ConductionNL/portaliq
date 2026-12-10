@@ -85,7 +85,11 @@ class PortalInboxSplitLayout {
 			}
 		}
 
-		$out['tabStyle'] = (($split['tabStyle'] ?? '') === 'pills') ? 'pills' : '';
+		$out['tabStyle'] = '';
+		if (($split['tabStyle'] ?? '') === 'pills') {
+			$out['tabStyle'] = 'pills';
+		}
+
 		foreach (self::OPT_IN as $key) {
 			$out[$key] = (($split[$key] ?? false) === true);
 		}

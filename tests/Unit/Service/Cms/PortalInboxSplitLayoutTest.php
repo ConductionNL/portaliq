@@ -88,7 +88,8 @@ class PortalInboxSplitLayoutTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheShellCarriesTheLayout(): void {
-		$split = (new PortalShell())->project(portal: ['inboxSplit' => ['intro' => 'Berichten', 'recordTabs' => true, 'endActions' => false]])['inboxSplit'];
+		$portal = ['inboxSplit' => ['intro' => 'Berichten', 'recordTabs' => true, 'endActions' => false]];
+		$split  = (new PortalShell())->project(portal: $portal)['inboxSplit'];
 
 		$this->assertSame(expected: 'Berichten', actual: $split['intro']);
 		$this->assertTrue(condition: $split['recordTabs']);

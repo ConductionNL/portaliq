@@ -180,7 +180,7 @@ test('the split inbox draws the list head, pills, the from line, the bubble and 
 	assert.match(page, /v-if="splitListTitle"/)
 	assert.match(page, /splitConfig\.tabStyle === 'pills'/)
 	assert.match(page, /v-if="splitConfig\.tabCounts !== false"/)
-	assert.match(page, /v-if="fromLine"/)
+	assert.match(page, /v-if="splitFromLine"/)
 	assert.match(page, /splitConfig\.bodyBubble === true/)
 	assert.match(page, /v-if="splitConfig\.reply === true && replyOf\(chosen\) && api"/)
 	assert.match(page, /v-if="splitConfig\.endActions !== false"/)
