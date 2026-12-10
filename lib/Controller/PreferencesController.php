@@ -173,7 +173,7 @@ class PreferencesController extends Controller {
 	 *
 	 * @return array{values: stdClass}|null The preferences, or null.
 	 *
-	 * @spec openspec/changes/page-carries-the-readers-preferences/specs/dashboard-page/spec.md#requirement-the-page-carries-what-the-shell-reads-on-every-page
+	 * @spec openspec/specs/dashboard-page/spec.md#REQ-DASH-004
 	 */
 	public function allPreferences(): ?array {
 		$user = $this->userSession->getUser();

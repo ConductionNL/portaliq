@@ -289,7 +289,7 @@ class DashboardControllerTest extends TestCase {
 		$session->method('getUser')->willReturn(null);
 		$preferences = new PreferencesController($this->createMock(IRequest::class), $this->createMock(IConfig::class), $session);
 
-		(new DashboardController($this->createMock(IRequest::class), $this->access(staff: true), $state, null, null, null, $preferences))->page();
+		(new DashboardController($this->createMock(IRequest::class), $this->access(staff: true), $state, null, null, null, new PageBootState(preferences: $preferences)))->page();
 
 		$this->assertArrayHasKey('walkthrough_preferences', $lazy);
 		$this->assertNull($lazy['walkthrough_preferences']());

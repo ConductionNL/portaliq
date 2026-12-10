@@ -34,7 +34,7 @@ use OCA\Portaliq\Controller\SetupController;
  * and the signed-in user are the endpoint's. Null means the page carries
  * nothing and the shell asks the endpoint as before.
  *
- * @spec openspec/changes/page-carries-the-readers-preferences/specs/dashboard-page/spec.md#requirement-the-page-carries-what-the-shell-reads-on-every-page
+ * @spec openspec/specs/dashboard-page/spec.md#REQ-DASH-004
  */
 class PageBootState {
 	/**
@@ -81,7 +81,7 @@ class PageBootState {
 	 *
 	 * @return array|null `{values: {<stored key>: <value>}}`, or null.
 	 *
-	 * @spec openspec/changes/page-carries-the-readers-preferences/specs/dashboard-page/spec.md#requirement-the-page-carries-what-the-shell-reads-on-every-page
+	 * @spec openspec/specs/dashboard-page/spec.md#REQ-DASH-004
 	 */
 	public function userPreferences(): ?array {
 		return $this->preferences->allPreferences();
@@ -98,7 +98,7 @@ class PageBootState {
 	 *
 	 * @return array|null The status document, or null.
 	 *
-	 * @spec openspec/changes/page-carries-the-readers-preferences/specs/dashboard-page/spec.md#requirement-the-page-carries-what-the-shell-reads-on-every-page
+	 * @spec openspec/specs/dashboard-page/spec.md#REQ-DASH-004
 	 */
 	public function setupStatus(bool $admin): ?array {
 		if ($this->setup === null || $admin === false) {
