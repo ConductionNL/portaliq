@@ -217,4 +217,19 @@ class SubmissionReceiptPdfTest extends TestCase {
 		$this->assertSame(['status' => 'pdf_failed'], $this->service(reader: $this->reader(row: self::RECEIPT), pdf: $broken)->receiptPdf(subject: $subject, id: 'msg-1'));
 		$this->assertSame(['status' => 'pdf_failed'], $this->service(reader: $this->reader(row: self::RECEIPT), pdf: $tooLarge)->receiptPdf(subject: $subject, id: 'msg-1'));
 	}//end testARendererThatCannotOrFailsSaysSo()
+
+	/**
+	 * Without a renderer nothing renders; an answer prints false, nested
+	 * lists and drops what has no text.
+	 *
+	 * @return void
+	 */
+	public function testAnswerTextAndAMissingRenderer(): void {
+		$pdf = new SubmissionReceiptPdf(logger: $this->createMock(LoggerInterface::class));
+
+		$this->assertNull($pdf->render(document: ['title' => 'Receipt', 'columns' => [], 'rows' => []]));
+		$this->assertSame('false', $pdf->answerText(answer: false));
+		$this->assertSame('', $pdf->answerText(answer: null));
+		$this->assertSame('true, a, 3', $pdf->answerText(answer: [true, 'a', new \stdClass(), [3]]));
+	}//end testAnswerTextAndAMissingRenderer()
 }//end class

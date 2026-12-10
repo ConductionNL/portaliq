@@ -136,6 +136,33 @@ class ActionDraftLiveDraftsTest extends TestCase {
 		$this->assertSame(2, $live[0]['partsDone'], 'A blank answer fills no part.');
 	}//end testADraftOfAFormInPartsSaysHowFarItGot()
 
+	/**
+	 * REQ-FSR-006: an empty list fills no part, a filled list and a number do.
+	 */
+	public function testAListOrANumberAnswerCountsByWhatItHolds(): void {
+		$action = array_merge(self::ACTION, [
+			'fields' => ['voorWie', 'soort', 'aantal', 'ontvangst'],
+			'fieldMap' => ['voorWie' => 'intakeAnswers.voorWie', 'soort' => 'intakeAnswers.soort', 'aantal' => 'intakeAnswers.aantal', 'ontvangst' => 'intakeAnswers.ontvangst'],
+			'steps' => [
+				['id' => 'a', 'fields' => ['voorWie']],
+				['id' => 'b', 'fields' => ['soort']],
+				['id' => 'c', 'fields' => ['aantal']],
+				['id' => 'd', 'fields' => ['ontvangst']],
+			],
+		]);
+		$drafts            = $this->drafts(['contributions' => [['app' => 'dossiq', 'actions' => [$action]]]]);
+		$this->fake->found = [
+			'id' => 'd-3',
+			'data' => ['intakeAnswers' => ['voorWie' => [], 'soort' => ['huidig'], 'aantal' => 0]],
+			'updatedAt' => (new DateTimeImmutable('-1 day'))->format(DATE_ATOM),
+		];
+
+		$live = $drafts->liveDrafts(subject: ['subjectRef' => 'sub-1', 'trust' => 'low']);
+
+		$this->assertSame(4, $live[0]['parts']);
+		$this->assertSame(2, $live[0]['partsDone'], 'Only the filled list and the number fill a part.');
+	}//end testAListOrANumberAnswerCountsByWhatItHolds()
+
 	public function testAnActionWithoutADraftOrPastItsRetentionIsNotListed(): void {
 		$aggregate = ['contributions' => [['app' => 'dossiq', 'actions' => [self::ACTION]]]];
 

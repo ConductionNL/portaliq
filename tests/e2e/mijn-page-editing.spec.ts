@@ -24,6 +24,7 @@ import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseURL } from './base-url.ts'
+import { configureWidget } from './kit-page-editor.ts'
 import { pageFixture } from './mijn-fixtures.ts'
 import {
 	devLogin,
@@ -55,9 +56,15 @@ const ACCOUNT_NAME = `Fenna Roelofs ${STAMP}`
 /** The paragraph's default content (portalWidgetEntries.js `markdown`). */
 const PARAGRAPH = 'Afval scheiden'
 
-/** A request that reads a resident's data, which sample content must not send. */
+/**
+ * A request that reads a resident's data, which sample content must not send.
+ * The preview read (`/api/cms/preview`) counts; the list of accounts an editor
+ * may preview as (`/api/cms/preview-accounts`: names and roles, no resident
+ * data), which the edit mode asks when it opens, does not. A `\b` after
+ * `preview` matched before that hyphen.
+ */
 const SUBJECT_READ =
-	/\/portal\/api\/(objects|my-cases|tasks|inbox|contributions|timeline)\b|\/api\/cms\/preview\b/
+	/\/portal\/api\/(objects|my-cases|tasks|inbox|contributions|timeline)\b|\/api\/cms\/preview(?![\w-])/
 
 /** What this run created, as `schema/id`, to delete afterwards. */
 const created: string[] = []
@@ -279,14 +286,28 @@ test.describe('mijn page editing', () => {
 			"the preview draws the account's own case",
 		).toContainText(CASE_REFERENCE, { timeout: 30_000 })
 
+		// The kit editor's picker dialog (`cn-widget-picker`), as in
+		// site-page-editing.spec.ts.
 		await page.getByTestId('site-edit-add').click()
 		const picker = page.getByTestId('cn-widget-picker')
-		await expect(picker).toBeVisible()
+		await expect(picker.locator('.cn-widget-picker__card').first()).toBeVisible()
 		await picker.getByTestId('cn-widget-picker-card-markdown').click()
 		await picker.getByTestId('cn-widget-picker-add').click()
 		await expect(
 			canvas.locator('[data-testid^="designer-widget-markdown"]'),
 		).toHaveCount(1)
+		// The picker stays open after an add, for the next one; close it.
+		await picker.getByTestId('cn-widget-picker-cancel').click()
+		await expect(picker).toHaveCount(0)
+		// A text block is placed empty (the card's sample is only its preview):
+		// give it the paragraph through Configure, as site-page-editing does.
+		await configureWidget(page, 'markdown-1')
+		const configure = page.getByTestId('designer-configure-dialog')
+		await expect(configure).toBeVisible()
+		await configure.getByTestId('designer-field-markdown').fill(PARAGRAPH)
+		await configure.getByTestId('cn-widget-style-save').click()
+		await expect(configure).toHaveCount(0)
+		await expect(canvas.getByTestId('designer-widget-markdown-1')).toContainText(PARAGRAPH)
 
 		await page.getByTestId('site-edit-publish').click()
 		await page.getByTestId('cn-publish-page-confirm').click()

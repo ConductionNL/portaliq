@@ -10,7 +10,7 @@
 // Usage:
 //   node --test tests/mijn-block-widgets.spec.mjs
 //
-// @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-every-contributed-block-type-must-be-a-registry-widget-req-mpg-001
+// @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-every-contributed-block-type-must-be-a-registry-widget-req-mpg-001
 
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync, statSync } from 'node:fs'

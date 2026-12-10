@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service\Intake;
 
+use OCA\Portaliq\Service\Identity\PortalAccountLookup;
 use OCA\Portaliq\Service\Intake\DestinationIntake;
 use OCA\Portaliq\Service\Intake\DestinationMapping;
 use OCA\Portaliq\Service\Intake\DestinationSubmit;
@@ -47,6 +48,9 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Portaliq\Service\Intake\VisibleWhenComparison
  * @uses   \OCA\Portaliq\Service\Intake\VisibleWhenLocal
  * @uses \OCA\Portaliq\Service\Intake\DestinationAnswerFit
+ * @uses \OCA\Portaliq\Service\Intake\AccountStampedValues
+ * @uses \OCA\Portaliq\Service\Identity\PortalAccountLookup
+ * @uses \OCA\Portaliq\Kernel\DestinationRefusal
  */
 class DestinationIntakeTest extends TestCase {
 
@@ -222,6 +226,32 @@ class DestinationIntakeTest extends TestCase {
 		$this->assertSame(expected: 503, actual: $result['status']);
 		$this->assertStringStartsWith(prefix: 'OF-', string: $result['code']);
 	}//end testABindingWithoutADestinationIsALoggedFailure()
+
+	public function testASignedInSubmitStampsTheAccountsValuesTheDestinationNames(): void {
+		$fake     = new FormSubmitFake(outcome: ['reference' => 'r', 'id' => 'u-1']);
+		$accounts = $this->getMockBuilder(PortalAccountLookup::class)->disableOriginalConstructor()->onlyMethods(['bySubjectRef'])->getMock();
+		$accounts->expects($this->once())->method('bySubjectRef')->with('sub-123')->willReturn(['claims' => ['portaliq' => ['kvkNumber' => '12345678']]]);
+		$schemas  = $this->createMock(originalClassName: PortalSchemaReader::class);
+		$schemas->method('readSchema')->willReturn(json_decode((string)file_get_contents(__DIR__ . '/../../../Fixtures/dossiq-case-schema-d179.json'), true)['schema']);
+		$intake   = new DestinationIntake(
+			submitter: new DestinationSubmit($fake->container([]), $this->createMock(LoggerInterface::class)),
+			mapping: new DestinationMapping(),
+			schemas: $schemas,
+			accounts: $accounts
+		);
+		$binding  = $this->binding();
+		$binding['destination']['fromAccount'] = ['kvkNummer' => 'claims.portaliq.kvkNumber'];
+
+		$result = $intake->submit(binding: $binding, render: ['fields' => $this->fields()], answers: ['title' => 'x'], subjectRef: 'sub-123');
+
+		$this->assertTrue($result['ok']);
+		$this->assertSame('12345678', $fake->calls[0]['mapping']['fixed']['kvkNummer']);
+	}//end testASignedInSubmitStampsTheAccountsValuesTheDestinationNames()
+
+	public function testTheRefusalOfASubmissionIsTheDestinationsAnswer(): void {
+		$this->assertSame(['body' => ['error' => 'form_not_submittable'], 'status' => 404], DestinationIntake::refusal(submitted: ['status' => 404]));
+		$this->assertSame(['body' => ['error' => 'try_again_later'], 'status' => 503], DestinationIntake::refusal(submitted: null));
+	}//end testTheRefusalOfASubmissionIsTheDestinationsAnswer()
 
 	/**
 	 * The intake over the fake submit service and the dossiq case schema.

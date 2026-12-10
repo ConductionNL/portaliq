@@ -139,4 +139,23 @@ class TrafficFormStatsTest extends TestCase {
 		$this->assertSame(0, $rows[0]['submits']);
 		$this->assertSame(1, $rows[0]['abandons']);
 	}//end testOtherEventsAndBrokenParamsAreIgnored()
+
+	/**
+	 * A field event that names no field counts toward the form but adds no
+	 * field row.
+	 *
+	 * @return void
+	 */
+	public function testAFieldEventWithoutAFieldIdAddsNoFieldRow(): void {
+		$rows = (new TrafficFormStats())->rows(sessions: [
+			['visitor' => 'h1', 'explicit' => false, 'events' => [
+				$this->event('form_start', ['formId' => 'contact']),
+				$this->event('form_field', ['formId' => 'contact', 'fieldId' => '  ', 'ms' => 5000]),
+			]],
+		]);
+
+		$this->assertCount(1, $rows);
+		$this->assertSame(1, $rows[0]['starts']);
+		$this->assertSame([], $rows[0]['fields']);
+	}//end testAFieldEventWithoutAFieldIdAddsNoFieldRow()
 }

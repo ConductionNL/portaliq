@@ -9,25 +9,87 @@
  * as it edits a page: `load()` hands it `{page, version}` and `save()` writes
  * a payload checked against the version it loaded.
  *
- * THE GRID IS READ THROUGH THE EDITING CONTEXT, not the object API. The page
- * editor groups write the grid (REQ-MPG-007) but need not be able to read
- * it: its read rule is `portaliq-medewerkers`. So `readGrid` asks the context
- * again, which reads the grid server-side after the editor guard. The check
+ * THE GRID IS READ THROUGH THE EDITING CONTEXT, not the object API: `readGrid`
+ * asks the context again, which reads the grid server-side after the editor
+ * guard. The page editor groups also hold the grid's read rule (REQ-MPG-007),
+ * because OpenRegister finds an object under it before a write. The check
  * is the page saver's: the marker is `@self.updated`; a save re-reads it
  * first and refuses when it moved, and sends it as `If-Match`, which
  * OpenRegister answers with 409 when the object changed in between.
  *
  * A page without a grid opens on its first grid, computed from its blocks
  * (`mijnGrid.js firstGrid`); the first save creates the object. A grid
- * created by someone else meanwhile, or removed by someone restoring the
- * standard layout, is a conflict too.
+ * created by someone else meanwhile is a conflict too, and so is a grid
+ * removed by someone restoring the standard layout (`GridGoneError`).
+ *
+ * A page holds at most one grid: the schema's uniqueness constraint over
+ * portal, app and page refuses a second one at the write, so a create the
+ * editing context could not see coming is answered as `GridExistsError`,
+ * never stored beside the first.
  *
  * The HTTP calls are handed in, so this module runs in node tests.
  *
- * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-be-editable-in-place-previewed-as-a-chosen-account-or-with-sample-content-req-mpg-006
+ * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-be-editable-in-place-previewed-as-a-chosen-account-or-with-sample-content-req-mpg-006
  */
 
 import { PageConflictError } from './pageSaver.js'
+
+/** The error code OpenRegister names a write refused by a uniqueness constraint with. */
+export const UNIQUE_BREACH = 'unique-constraint-breached'
+
+/**
+ * The page already has a grid, so this one was not stored as a second.
+ * A conflict like any other: reloading opens the stored grid.
+ *
+ * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-hold-at-most-one-grid-req-mpg-010
+ */
+export class GridExistsError extends PageConflictError {
+	/**
+	 * @param {string} changedAt When the stored grid was saved, when known.
+	 */
+	constructor(changedAt = '') {
+		super(changedAt)
+		this.name = 'GridExistsError'
+		this.message = 'The page already has a grid.'
+	}
+}
+
+/**
+ * Whether an error is a refused second grid.
+ *
+ * @param {unknown} error The error.
+ * @return {boolean} True when the page already has a grid.
+ * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-hold-at-most-one-grid-req-mpg-010
+ */
+export function isGridExists(error) {
+	return error instanceof GridExistsError
+}
+
+/**
+ * The grid this editor loaded was removed since, by someone restoring the
+ * standard layout. A conflict like any other: reloading opens the page on the
+ * standard layout.
+ *
+ * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-writes-to-a-mijn-pages-grid-must-be-governed-by-the-editor-groups-req-mpg-007
+ */
+export class GridGoneError extends PageConflictError {
+	constructor() {
+		super('')
+		this.name = 'GridGoneError'
+		this.message = 'The grid was removed.'
+	}
+}
+
+/**
+ * Whether an error is a grid removed since it was loaded.
+ *
+ * @param {unknown} error The error.
+ * @return {boolean} True when the grid is gone.
+ * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-writes-to-a-mijn-pages-grid-must-be-governed-by-the-editor-groups-req-mpg-007
+ */
+export function isGridGone(error) {
+	return error instanceof GridGoneError
+}
 
 /** The fields a `portalPageGrid` object holds; nothing else is written. */
 export const GRID_FIELDS = ['portal', 'app', 'page', 'body', 'draftBody']
@@ -54,12 +116,20 @@ export function gridObject(payload, target) {
 }
 
 /**
- * A failed write as the editor reads it: a 409 is a version conflict.
+ * A failed write as the editor reads it: a uniqueness refusal is a
+ * `GridExistsError`, a 404 a `GridGoneError`, a 409 a version conflict.
  *
  * @param {object} error The write's failure.
- * @return {Error|object} A `PageConflictError` for a 409, else the failure.
+ * @return {Error|object} The conflict, else the failure.
+ * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-hold-at-most-one-grid-req-mpg-010
  */
 function asConflict(error) {
+	if (error?.response?.data?.errors?.code === UNIQUE_BREACH) {
+		return new GridExistsError()
+	}
+	if (error?.response?.status === 404) {
+		return new GridGoneError()
+	}
 	if (error?.response?.status === 409) {
 		return new PageConflictError(
 			String(error.response.data?.currentUpdated || ''),
@@ -80,7 +150,7 @@ function asConflict(error) {
  * @param {(url: string, config: object) => Promise<unknown>} deps.del Deletes the object.
  * @param {(id: string) => string} deps.url The object URL; the collection for an empty id.
  * @return {object} The saver.
- * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-be-editable-in-place-previewed-as-a-chosen-account-or-with-sample-content-req-mpg-006
+ * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-be-editable-in-place-previewed-as-a-chosen-account-or-with-sample-content-req-mpg-006
  */
 export function createGridSaver({
 	readGrid,
@@ -98,11 +168,17 @@ export function createGridSaver({
 	 *
 	 * @param {string} version The marker read at load; '' when there was no grid.
 	 * @return {Promise<object|null>} The stored grid.
-	 * @throws {PageConflictError} When it was created, removed or saved since.
+	 * @throws {PageConflictError} When it was created (`GridExistsError`), removed (`GridGoneError`) or saved since.
 	 */
 	const checked = async (version) => {
 		const stored = await readGrid()
 		const storedId = String(stored?.id || '')
+		if (gridId === '' && storedId !== '') {
+			throw new GridExistsError(String(stored?.updated || ''))
+		}
+		if (gridId !== '' && storedId === '') {
+			throw new GridGoneError()
+		}
 		if (storedId !== gridId) {
 			throw new PageConflictError(String(stored?.updated || ''))
 		}

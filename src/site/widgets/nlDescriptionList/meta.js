@@ -13,10 +13,10 @@
 export const metaOf = {
 	key: 'nlDescriptionList',
 	group: 'content',
-	label: 'Gegevens op een rij',
+	label: 'Details in a row',
 	nlds: 'Description List',
 	synonyms: ['gegevens', 'kenmerken', 'overzicht', 'in het kort', 'feiten'],
-	description: 'Gegevens als naam en waarde onder elkaar.',
+	description: 'Details as name and value, one below the other.',
 	sampleContent: {
 		items: [
 			{

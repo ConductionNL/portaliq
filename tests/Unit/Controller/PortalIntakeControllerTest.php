@@ -418,6 +418,7 @@ class PortalIntakeControllerTest extends TestCase {
 		?\OCA\Portaliq\Service\Intake\OnBehalfFilling $onBehalf = null,
 		?\OCA\Portaliq\Service\Intake\PortalFormFetch $fetches = null,
 		?\OCA\Portaliq\Service\Intake\CaseCosign $caseCosign = null,
+		?\OCA\Portaliq\Service\Intake\AccountRecordChoices $accountRecords = null,
 	): PortalIntakeController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturn('');
@@ -484,7 +485,8 @@ class PortalIntakeControllerTest extends TestCase {
 			availability: $availability,
 			onBehalf: $onBehalf,
 			fetches: $fetches,
-			caseCosign: $caseCosign
+			caseCosign: $caseCosign,
+			accountRecords: $accountRecords
 		);
 	}//end controller()
 
@@ -1438,4 +1440,74 @@ class PortalIntakeControllerTest extends TestCase {
 		$this->assertCount(1, $this->submit->calls);
 		$this->assertSame([$entry], $this->submit->calls[0]['mapping']['fixed']['intakeObligations']);
 	}//end testACoSignedFormCreatesTheCaseThatWaitsOnTheCoSigner()
+
+	public function testEveryIntakeRouteAnswersPortalNotFoundForAnUnknownPortal(): void {
+		$controller = $this->controller(render: $this->hostedForm(), site: null);
+		$this->forbidSubmit = true;
+
+		foreach ([
+			$controller->catalogue(),
+			$controller->decide(route: 'parkeren', step: 'route'),
+			$controller->status(reference: '2026-0042'),
+		] as $response) {
+			$this->assertSame([Http::STATUS_NOT_FOUND, ['error' => 'portal_not_found']], [$response->getStatus(), $response->getData()]);
+		}
+
+		$onBehalf = $controller->onBehalf(route: 'aanvragen/verhuizing', kind: 'bsn', value: '999993653');
+		$this->assertSame([Http::STATUS_NOT_FOUND, ['error' => 'form_not_found']], [$onBehalf->getStatus(), $onBehalf->getData()]);
+	}//end testEveryIntakeRouteAnswersPortalNotFoundForAnUnknownPortal()
+
+	public function testTheDecideRouteOnAnUnknownFormIsNotFound(): void {
+		$controller = $this->controller(render: $this->flowForm(), binding: null);
+
+		$response = $controller->decide(route: 'bestaat-niet', step: 'route');
+
+		$this->assertSame([Http::STATUS_NOT_FOUND, ['error' => 'form_not_found']], [$response->getStatus(), $response->getData()]);
+	}//end testTheDecideRouteOnAnUnknownFormIsNotFound()
+
+	public function testTheDecideRouteRefusesAnAnonymousVisitorOnADigidForm(): void {
+		$controller = $this->controller(render: $this->flowForm() + ['minTrust' => 'substantial'], decision: $this->decisionAnswering('bedrijf'));
+
+		$response = $controller->decide(route: 'parkeren', step: 'route');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		$this->assertSame('sign_in_required', $response->getData()['error']);
+	}//end testTheDecideRouteRefusesAnAnonymousVisitorOnADigidForm()
+
+	public function testTheLookupRouteRefusesAnInvalidApplicant(): void {
+		$desk = self::deskSetting();
+		$controller = $this->controller(render: $this->hostedForm(), binding: $desk['binding'], subject: $desk['subject'], site: $desk['site'], onBehalf: $this->onBehalf());
+		$this->deskDoubles['audit']->expects($this->never())->method('record');
+
+		$response = $controller->onBehalf(route: 'aanvragen/verhuizing', kind: 'bsn', value: '123456789');
+
+		$this->assertSame([Http::STATUS_BAD_REQUEST, ['error' => 'invalid_applicant']], [$response->getStatus(), $response->getData()]);
+	}//end testTheLookupRouteRefusesAnInvalidApplicant()
+
+	public function testAFormWithAChallengeCarriesAFreshlyIssuedPuzzle(): void {
+		$render = $this->hostedForm();
+		$render['settings']['challenge'] = true;
+		$controller = $this->controller(render: $render);
+		$this->doubles['prefill']->method('forSubject')->willReturn([]);
+		$this->doubles['challenge']->expects($this->once())->method('issue')
+			->with(['slug' => 'gemeente-x', 'organisation' => 'gemeente-x'], 'form')
+			->willReturn(['nonce' => 'n-1', 'difficulty' => 4]);
+
+		$data = $controller->form(route: 'aanvragen/verhuizing')->getData();
+
+		$this->assertSame(['nonce' => 'n-1', 'difficulty' => 4], $data['challenge']);
+	}//end testAFormWithAChallengeCarriesAFreshlyIssuedPuzzle()
+
+	public function testTheFormOffersTheAccountsOwnRecordsWhenTheChoicesAreWired(): void {
+		$records = $this->createMock(\OCA\Portaliq\Service\Intake\AccountRecordChoices::class);
+		$records->expects($this->once())->method('filled')
+			->with($this->hostedForm(), null)
+			->willReturnCallback(static fn (array $render): array => ['fields' => [['name' => 'vergunning']]] + $render);
+		$controller = $this->controller(render: $this->hostedForm(), accountRecords: $records);
+		$this->doubles['prefill']->method('forSubject')->willReturn([]);
+
+		$data = $controller->form(route: 'aanvragen/verhuizing')->getData();
+
+		$this->assertSame(['vergunning'], array_column($data['fields'], 'name'));
+	}//end testTheFormOffersTheAccountsOwnRecordsWhenTheChoicesAreWired()
 }//end class

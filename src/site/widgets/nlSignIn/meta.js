@@ -14,10 +14,10 @@
 export const metaOf = {
 	key: 'nlSignIn',
 	group: 'nav',
-	label: 'Inloggen',
+	label: 'Sign-in block',
 	nlds: 'Login Link',
 	synonyms: ['inloggen', 'aanmelden', 'digid', 'eherkenning', 'mijn omgeving'],
-	description: 'De knop of het blok waarmee een bezoeker inlogt.',
+	description: 'The button or block a visitor signs in with.',
 	sampleContent: {
 		heading: 'Inloggen',
 		display: 'button',

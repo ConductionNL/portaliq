@@ -485,4 +485,23 @@ class PortalBlockLayoutTest extends TestCase {
 		$this->assertCount(expectedCount: 2, haystack: $layout, message: 'an unknown display alone changes nothing');
 		$this->assertArrayNotHasKey(key: 'rows', array: $layout[1], message: 'rows belong to a collection block only');
 	}//end testACollectionTableMayBeDrawnAsAList()
+
+	/**
+	 * An omit list without one field name is no omit at all, and the layout
+	 * keeps at most MAX entries.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyOmitIsDroppedAndTheLayoutIsCapped(): void {
+		$entries = [['type' => 'detail', 'collection' => 'mijnZaken', 'omit' => [7, 'not a field'], 'order' => 3]];
+		for ($i = 1; $i <= (PortalBlockLayout::MAX + 5); $i++) {
+			$entries[] = ['type' => 'list', 'collection' => 'c'.$i, 'order' => 1];
+		}
+
+		$layout = (new PortalBlockLayout())->project(layout: $entries);
+
+		$this->assertCount(PortalBlockLayout::MAX, $layout);
+		$this->assertSame(['type' => 'detail', 'collection' => 'mijnZaken', 'order' => 3], $layout[0]);
+		$this->assertSame('c'.(PortalBlockLayout::MAX - 1), $layout[(PortalBlockLayout::MAX - 1)]['collection']);
+	}//end testAnEmptyOmitIsDroppedAndTheLayoutIsCapped()
 }//end class

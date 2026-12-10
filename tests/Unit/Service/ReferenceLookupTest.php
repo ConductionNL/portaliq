@@ -103,6 +103,31 @@ class ReferenceLookupTest extends TestCase {
 	}
 
 	/**
+	 * An answer with no title, facts or sections reads as no match.
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerWithNothingToShowIsNoMatch(): void {
+		$provider = new class {
+			/**
+			 * An answer holding only keys the lookup drops.
+			 *
+			 * @param string $portal    The portal.
+			 * @param string $reference The reference.
+			 * @param string $postcode  The postcode.
+			 * @param string $locale    The language.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function lookupByReference(string $portal, string $reference, string $postcode, string $locale): array {
+				return ['documents' => [['label' => 'Factuur', 'href' => '/f/1']], 'facts' => [], 'sections' => []];
+			}
+		};
+
+		$this->assertNull($this->lookup(provider: $provider)->answerFor('p', 'planninq', 'ZI-2026-0917', '2999DA', 'nl'));
+	}
+
+	/**
 	 * A wrong postcode reads as no match.
 	 *
 	 * @return void

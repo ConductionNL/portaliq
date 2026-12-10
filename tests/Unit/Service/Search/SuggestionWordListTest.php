@@ -173,4 +173,28 @@ class SuggestionWordListTest extends TestCase {
 
 		$this->assertSame([], $list->load(portal: 'zuiddrecht'));
 	}
+	public function testARowWithoutAnArraySelfCountsAsPublicAndKeepsItsOwnFields(): void {
+		$list = $this->wordList(
+			pages: [[
+				'results' => [
+					['name' => 'Afvalkalender', 'description' => 'Ophaaldagen', '@self' => 'not an array'],
+				],
+				'total' => 1,
+			]]
+		);
+
+		$this->assertSame(['afvalkalender' => 1, 'ophaaldagen' => 1], $list->build());
+	}
+
+	public function testAMissingFolderIsCreatedAndAPortalWithoutSafeCharactersUsesTheDefaultFile(): void {
+		$folder = $this->createMock(ISimpleFolder::class);
+		$folder->method('getFile')->willThrowException(new NotFoundException('none'));
+		$folder->expects($this->once())->method('newFile')->with('default.json', '{"wijk":2}');
+		$appData = $this->createMock(IAppData::class);
+		$appData->method('getFolder')->willThrowException(new NotFoundException('suggestions'));
+		$appData->expects($this->once())->method('newFolder')->willReturn($folder);
+		$list = new SuggestionWordList($this->createMock(AnonymousPublicationSearch::class), $appData);
+
+		$list->store(portal: '!!/', words: ['wijk' => 2]);
+	}
 }

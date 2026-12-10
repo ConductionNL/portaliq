@@ -288,4 +288,16 @@ class ExampleSetResidentsTest extends TestCase {
 
 		rmdir($folder);
 	}//end testEveryFragmentAndResidentIsAsRecorded()
+
+
+	/**
+	 * A service under the record's name that cannot read a record counts as no record service.
+	 *
+	 * @return void
+	 */
+	public function testAServiceThatCannotReadIsNoRecordService(): void {
+		$residents = new ExampleSetResidents(container: $this->containerWith(records: new \stdClass()), store: $this->storeStandIn());
+
+		$this->assertFalse($residents->available());
+	}
 }

@@ -76,7 +76,7 @@ test('the site loads the editor as its own bundle, never in its entry', () => {
 test('the edit control is the shared buildiq square in the header, loaded on demand', () => {
 	const square = read('src/site/components/SiteBuildiqSquare.vue')
 	assert.match(square, /import \{ CnBuildiqSquare \} from '@conduction\/nextcloud-vue\/public'/)
-	assert.match(square, /buildiqSquareActions\(this\.context, this\.editing\)/)
+	assert.match(square, /buildiqSquareActions\(this\.context, this\.editing, this\.t\)/)
 	const app = read('src/site/App.vue')
 	assert.match(app, /#beheer>\s*<SiteBuildiqSquare/)
 	assert.match(app, /import\([^)]*'\.\/components\/SiteBuildiqSquare\.vue'\)/)

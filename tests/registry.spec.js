@@ -73,6 +73,18 @@ function parseRegistry(srcPath) {
 	src = src.replace(/import\s+(\w+)\s+from\s+['"][^'"]+['"]/g, (_, name) => {
 		return `const ${name} = { __vueStub: true }`
 	})
+	//    A named import (the library's `lazyComponent`, which wraps a view or
+	//    widget loaded when first drawn) becomes a function answering a stub, so
+	//    `const Foo = lazyComponent(() => import('./foo.vue'), 'Foo')` still
+	//    gives the entry a component. The loader itself is never called.
+	src = src.replace(/import\s*\{([^}]*)\}\s*from\s+['"][^'"]+['"]/g, (_, names) => {
+		return names
+			.split(',')
+			.map((name) => name.trim().split(/\s+as\s+/).pop())
+			.filter(Boolean)
+			.map((name) => `const ${name} = () => ({ __vueStub: true })`)
+			.join('\n')
+	})
 
 	// 2. Replace `export default {` with `module.exports = {`
 	src = src.replace(/export default \{/, 'module.exports = {')

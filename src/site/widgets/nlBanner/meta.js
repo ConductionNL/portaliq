@@ -13,10 +13,10 @@
 export const metaOf = {
 	key: 'nlBanner',
 	group: 'feedback',
-	label: 'Meldingsbalk',
+	label: 'Notice bar',
 	nlds: 'Notification Banner',
 	synonyms: ['balk', 'storingsmelding', 'bovenaan', 'onderhoud', 'mededeling'],
-	description: 'Een balk met een mededeling over de hele breedte.',
+	description: 'A full-width bar with an announcement.',
 	sampleContent: {
 		kind: 'notice',
 		lead: 'Let op',

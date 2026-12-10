@@ -118,6 +118,23 @@ class CaseCosignTest extends TestCase {
 		$this->assertNull($this->service()->prepare(binding: self::BINDING, render: self::RENDER, answers: self::ANSWERS, now: new DateTimeImmutable()));
 	}//end testNothingWaitsOnTheCaseWithoutACoSignerOrWithoutTheField()
 
+	public function testABindingWithoutADestinationAcceptsNoCoSigner(): void {
+		$binding = self::BINDING;
+		unset($binding['destination']);
+
+		$this->assertFalse($this->service()->accepts(binding: $binding, answers: self::ANSWERS));
+		$this->assertNull($this->service()->prepare(binding: $binding, render: self::RENDER, answers: self::ANSWERS, now: new DateTimeImmutable()));
+	}//end testABindingWithoutADestinationAcceptsNoCoSigner()
+
+	public function testWithoutADeadlineTheDefaultDaysApply(): void {
+		$binding = self::BINDING;
+		unset($binding['cosign']['deadlineDays']);
+
+		$entry = $this->service()->prepare(binding: $binding, render: self::RENDER, answers: self::ANSWERS, now: new DateTimeImmutable('2026-10-08T10:00:00+02:00'))['entry'];
+
+		$this->assertSame((new DateTimeImmutable('2026-10-08'))->modify('+' . CaseCosign::DEFAULT_DEADLINE_DAYS . ' days')->format('Y-m-d'), $entry['dueAt']);
+	}//end testWithoutADeadlineTheDefaultDaysApply()
+
 	public function testAFormWithoutTheCoSignersAddressNamesTheField(): void {
 		$answers = ['partner' => 'not-an-address'] + self::ANSWERS;
 

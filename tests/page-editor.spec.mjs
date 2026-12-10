@@ -614,12 +614,14 @@ test('the editor configures through the kit settings window, with no inspector',
 	assert.doesNotMatch(source, /CnAddWidgetModal/)
 	assert.match(source, /:widget="configuringWidget"/)
 	assert.match(source, /:pageName="pageTitle"/)
-	// No chrome offered or stored for a portal widget; Remove stays in the bar.
+	// No chrome offered or stored for a portal widget; Remove stays in the kit's widget menu.
 	assert.match(source, /:appearance="false"/)
 	assert.match(source, /:deletable="false"/)
 	assert.match(source, /@save="onConfigureSubmit"/)
-	// Configure is disabled, with the reason, for a key without a form.
-	assert.match(source, /:disabled="!formOf\(item\.widgetKey\)"/)
+	// The kit's Configure opens this dialog; a key without a form says why instead.
+	assert.match(source, /:hostConfigures="true"/)
+	assert.match(source, /@configure="onKitConfigure"/)
+	assert.match(source, /if \(!this\.formOf\(placement\.widgetKey\)\) \{[\s\S]*?this\.noSettingsFor = placement\.id/)
 	assert.match(source, /t\('portaliq', 'This block has no settings'\)/)
 	// Only the content is stored; Cancel on a new widget removes it.
 	assert.match(source, /this\.editor\.replaceProps\(propsFromFormContent\(payload\?\.content\)\)/)

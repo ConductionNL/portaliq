@@ -36,13 +36,14 @@ class PortalCollectionDocumentsControllerTest extends TestCase {
 	 * @param array<string, mixed>|null $subject The session's subject, or null for none.
 	 * @param array<int, array<string, mixed>> $collections The subject's collections.
 	 * @param array<string, mixed>|null $owned What the scoped read returns.
+	 * @param mixed $version The `version` request parameter.
 	 *
 	 * @return PortalCollectionDocumentsController
 	 */
-	private function controller(?array $subject, array $collections, ?array $owned=['id' => 'a1']): PortalCollectionDocumentsController {
+	private function controller(?array $subject, array $collections, ?array $owned=['id' => 'a1'], mixed $version='v2'): PortalCollectionDocumentsController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturn('Bearer x');
-		$request->method('getParam')->willReturnMap([['version', '', 'v2']]);
+		$request->method('getParam')->willReturnMap([['version', '', $version]]);
 		$session = $this->createMock(PortalSessionService::class);
 		$session->method('resolveFromBearer')->willReturn($subject);
 		$registry = $this->createMock(PortalContributionRegistry::class);
@@ -221,5 +222,18 @@ class PortalCollectionDocumentsControllerTest extends TestCase {
 
 		$answer = $outside->acceptTerms(register: 'decidiq', schema: 'agendaItem', id: 'a1', documentId: 'd1');
 		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $answer->getStatus());
+	}
+
+	/**
+	 * A `version` parameter that is not a string is accepted as no version.
+	 *
+	 * @return void
+	 */
+	public function testANonStringVersionIsAcceptedAsNone(): void {
+		$controller = $this->controller(subject: ['subjectRef' => 'p', 'trust' => 'substantial'], collections: [$this->collection()], version: ['v2']);
+		$this->documents->expects($this->once())->method('accept')->with($this->isInstanceOf(className: DocumentOpening::class), '')->willReturn(true);
+
+		$accepted = $controller->acceptTerms(register: 'decidiq', schema: 'agendaItem', id: 'a1', documentId: 'd1');
+		$this->assertSame(expected: ['accepted' => true], actual: $accepted->getData());
 	}
 }//end class

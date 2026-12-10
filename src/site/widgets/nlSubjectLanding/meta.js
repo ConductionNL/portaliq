@@ -16,10 +16,10 @@
 export const metaOf = {
 	key: 'nlSubjectLanding',
 	group: 'content',
-	label: 'Pagina van een onderwerp',
+	label: 'Topic page',
 	nlds: 'Heading, Image, Paragraph',
 	synonyms: ['onderwerp', 'thema', 'landingspagina', 'publicaties'],
-	description: 'De pagina van één onderwerp, met alles wat erbij hoort.',
+	description: 'The page of one topic, with everything that belongs to it.',
 	sampleContent: {
 		backLabel: 'Alle onderwerpen',
 		backHref: '/onderwerpen',

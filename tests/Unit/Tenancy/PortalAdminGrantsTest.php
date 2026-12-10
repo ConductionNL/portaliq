@@ -128,6 +128,42 @@ class PortalAdminGrantsTest extends TestCase {
 		$this->assertFalse((new PortalAdminGrants($container, $logger))->apply('zeist', ['zeist-beheer']));
 	}//end testApplyReportsAFailureAndLogsIt()
 
+	public function testASchemaWithoutRulesIsLeftOpen(): void {
+		$schema = new class {
+			public ?array $authorization = null;
+
+			public function getAuthorization(): ?array {
+				return $this->authorization;
+			}
+
+			public function setAuthorization(array $authorization): void {
+				$this->authorization = $authorization;
+			}
+		};
+		$mapper = new class ($schema) {
+			public array $updated = [];
+
+			public function __construct(private readonly object $schema) {
+			}
+
+			public function findByApplicationAndSlug(string $slug, string $application): ?object {
+				return $slug === 'portal' ? $this->schema : null;
+			}
+
+			public function update(object $schema): object {
+				$this->updated[] = $schema;
+				return $schema;
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($mapper);
+
+		$this->assertTrue((new PortalAdminGrants($container, $this->createMock(LoggerInterface::class)))->apply('zeist', ['zeist-beheer']));
+		// No rules means open to every signed-in user; a grant would close it.
+		$this->assertSame([], $mapper->updated);
+		$this->assertNull($schema->authorization);
+	}//end testASchemaWithoutRulesIsLeftOpen()
+
 	/**
 	 * The grants over a mapper double.
 	 *

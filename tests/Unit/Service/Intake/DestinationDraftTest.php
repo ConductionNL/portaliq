@@ -150,4 +150,38 @@ class DestinationDraftTest extends TestCase {
 			])
 		);
 	}//end testFindingsAreFiledUnderTheFieldOfTheirProperty()
+
+	public function testADestinationThatAnswersNothingIsTryAgainLater(): void {
+		$silent = new class {
+			public int $asked = 0;
+
+			public function submit(mixed ...$arguments): mixed {
+				$this->asked++;
+				return null;
+			}
+		};
+		$drafts = $this->drafts(new FormSubmitFake(), ['OCA\\OpenRegister\\Service\\Form\\FormSubmitService' => $silent]);
+
+		$result = $drafts->sendDraft(destination: ['register' => 'a', 'schema' => 'b'], payload: [], subjectRef: 'sub-1', draftId: 'd-1');
+
+		$this->assertSame([false, 503, 'The destination gave no answer.'], [$result['ok'], $result['status'], $result['message']]);
+		$this->assertSame(1, $silent->asked);
+	}//end testADestinationThatAnswersNothingIsTryAgainLater()
+
+	public function testAServiceThatIsNoObjectIsNoService(): void {
+		$fake   = new FormSubmitFake(outcome: ['id' => 'd-1']);
+		$drafts = $this->drafts($fake, ['OCA\\OpenRegister\\Service\\Form\\FormSubmitService' => 'not-a-service']);
+
+		$this->assertSame(503, $drafts->saveDraft(destination: [], payload: [], subjectRef: 'sub-1')['status']);
+		$this->assertSame([], $fake->calls);
+	}//end testAServiceThatIsNoObjectIsNoService()
+
+	public function testWithoutASubjectTheDefaultOwnerIsNobody(): void {
+		$fake   = new FormSubmitFake(outcome: ['id' => 'd-1']);
+		$logger = $this->createMock(LoggerInterface::class);
+		$drafts = new DestinationDraft($fake->container(), $logger, new DestinationSubmit($fake->container(), $logger));
+
+		$this->assertSame(503, $drafts->saveDraft(destination: [], payload: [], subjectRef: '')['status']);
+		$this->assertSame([], $fake->calls);
+	}//end testWithoutASubjectTheDefaultOwnerIsNobody()
 }//end class

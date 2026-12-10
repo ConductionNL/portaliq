@@ -54,93 +54,80 @@
 				>{{ state.markdown }}</pre>
 		</div>
 
-		<div v-else class="page-grid-editor__panes">
+		<div
+			v-else
+			class="page-grid-editor__panes"
+			@keydown.capture="onCanvasKeydown">
 			<!--
-				THE SHARED WIDGET PICKER (pages-on-shared-widget-gallery D4,
-				REQ-SNW-001..004, board portaliq/PtSiteWidgetGallery): a click
-				selects a card, "Widget toevoegen" or a double click places it at
-				the first free spot, a drag places it where the drop outline
-				marks. While a card is dragged the picker collapses to its tray,
-				so nothing of it covers the canvas (REQ-SNW-004). The host still
-				owns whether it is open, through `v-model:paletteOpen`, because
-				the host owns the button and says so with `aria-expanded`.
+				THE CANVAS IS THE KIT'S PAGE EDITOR (page-grid-on-the-shared-page-
+				editor REQ-PIE-013, hydra shared-page-editor-kit 4.3). `CnPageEditor`
+				runs embedded over the controller's widgets: it owns the grid, the
+				shared widget picker and its drop outline (REQ-SNW-001..004), the
+				widget menu (Configure, Duplicate, Remove) and the remove dialog.
+				It keeps nothing of its own: every edit comes back as one page,
+				which `applyEditPage` turns into the controller's actions, so the
+				draft, undo and redo (REQ-PIE-004) and the newer-save check
+				(REQ-PIE-005) stay the controller's. A picked card is placed by
+				the host (`hostAdds`), so a widget that needs settings first opens
+				its dialog; Configure opens portaliq's dialog (`hostConfigures`).
+				The host still owns whether the picker is open, through
+				`v-model:paletteOpen`, because the host owns the button and says
+				so with `aria-expanded`; there is no edit bar (the hosts draw theirs).
 			-->
-			<CnWidgetPicker
-				ref="picker"
-				:open="paletteOpen"
-				:kicker="pageTitle"
-				:catalogue="pickerCards"
-				:sections="pickerSections"
-				:kinds="pickerKinds"
-				:placements="state.widgets"
-				:columns="12"
-				:titleOf="titleOfPlacement"
-				data-testid="designer-widget-picker"
-				@add="onPickerAdd"
-				@dragStart="onPickerDragStart"
-				@dragEnd="onPickerDragEnd"
-				@close="$emit('update:paletteOpen', false)" />
-
-			<!-- The drop outline while a card is dragged or placed by keyboard. -->
-			<CnWidgetDropOutline
-				:active="dragging !== null"
-				:title="dragging ? dragging.card.title : ''"
-				:size="(dragging && dragging.size) || { w: 6, h: 4 }"
-				:columns="12"
-				:placements="state.widgets"
-				:gridElement="gridElement"
-				:keyboard="Boolean(dragging && dragging.keyboard)"
-				:start="(dragging && dragging.start) || null"
-				@drop="onOutlineDrop"
-				@cancel="onOutlineCancel" />
-
 			<section
-				ref="canvas"
 				class="page-grid-editor__canvas"
-				:class="{ 'page-grid-editor__canvas--dropping': dragging !== null }"
 				data-testid="designer-canvas">
-				<CnDashboardGrid
-					v-if="state.widgets.length"
-					ref="grid"
-					:layout="state.widgets"
-					:editable="true"
-					:columns="12"
-					:itemLabel="itemLabel"
-					@layoutChange="editor.applyLayout"
-					@itemActivate="onActivate">
-					<template #widget="{ item }">
+				<CnPageEditor
+					:ref="bindPageEditor"
+					:page="editPage"
+					:editing="true"
+					:embedded="true"
+					:hostAdds="true"
+					:hostConfigures="true"
+					:bar="false"
+					:includeRegistry="false"
+					:catalogue="pickerCards"
+					:kinds="pickerKinds"
+					:sections="pickerSections"
+					:pageName="pageTitle"
+					:columnChoices="[]"
+					:gridProps="gridProps"
+					data-testid="designer-page-editor"
+					@add="onPickerAdd"
+					@configure="onKitConfigure"
+					@change="onEditPageChange">
+					<template #widget="{ item: cell }">
 						<!--
-							A POINTER AFFORDANCE OVER AN ALREADY KEYBOARD-OPERABLE
-							CONTROL. The grid item around this cell is the tab stop:
-							`CnDashboardGrid` makes it focusable, moves it with the
-							arrow keys and emits `item-activate` on Enter or Space,
-							which selects it here. So this element is tabindex -1:
-							a second tab stop per widget would double the stops.
+							The editor hands its cnPage widget; the cell renders the
+							controller's placement. A POINTER AFFORDANCE OVER AN
+							ALREADY KEYBOARD-OPERABLE CONTROL: the grid item around
+							this cell is the tab stop, so the cell is tabindex -1.
 						-->
-						<div
-							class="page-grid-editor__cell"
-							:class="{
-								'page-grid-editor__cell--selected':
-									item.id === state.selectedId,
-								'page-grid-editor__cell--warned': !isPublic(
-									item.widgetKey,
-								) && !isMijnBlock(item.widgetKey),
-							}"
-							role="button"
-							tabindex="-1"
-							:aria-pressed="item.id === state.selectedId"
-							:aria-label="
-								t('portaliq', 'Select the {key} widget', {
-									key: labelOf(item.widgetKey),
-								})
-							"
-							:data-testid="`designer-widget-${item.id}`"
-							:data-widget-key="item.widgetKey"
-							@click="editor.select(item.id)"
-							@keydown.enter.prevent="editor.select(item.id)"
-							@keydown.space.prevent="editor.select(item.id)">
-							<header class="page-grid-editor__cell-bar">
-								<span class="page-grid-editor__cell-name">
+						<template v-for="item in placementsOf(cell)" :key="item.id">
+							<div
+								class="page-grid-editor__cell"
+								:class="{
+									'page-grid-editor__cell--selected':
+										item.id === state.selectedId,
+									'page-grid-editor__cell--warned': !isPublic(
+										item.widgetKey,
+									) && !isMijnBlock(item.widgetKey),
+								}"
+								role="button"
+								tabindex="-1"
+								:aria-pressed="item.id === state.selectedId"
+								:aria-label="
+									t('portaliq', 'Select the {key} widget', {
+										key: labelOf(item.widgetKey),
+									})
+								"
+								:data-testid="`designer-widget-${item.id}`"
+								:data-widget-key="item.widgetKey"
+								@click="editor.select(item.id)"
+								@keydown.enter.prevent="editor.select(item.id)"
+								@keydown.space.prevent="editor.select(item.id)">
+								<!-- The block's name, its width and (Mijn) its old place, as the board names a block card. -->
+								<header class="page-grid-editor__cell-name">
 									<span class="page-grid-editor__cell-key">{{
 										labelOf(item.widgetKey)
 									}}</span>
@@ -157,62 +144,36 @@
 										:data-testid="`designer-origin-${item.id}`"
 										>{{ originLineOf(item) }}</span
 									>
-								</span>
-								<NcButton
-									variant="tertiary"
-									:disabled="!formOf(item.widgetKey)"
-									:aria-label="
-										formOf(item.widgetKey)
-											? t('portaliq', 'Configure the {key} widget', {
-												key: labelOf(item.widgetKey),
-											})
-											: t('portaliq', 'This block has no settings')
-									"
-									:title="
-										formOf(item.widgetKey)
-											? t('portaliq', 'Configure')
-											: t('portaliq', 'This block has no settings')
-									"
-									:data-testid="`designer-configure-${item.id}`"
-									@click.stop="configure(item.id)">
-									{{ t('portaliq', 'Configure') }}
-								</NcButton>
-								<NcButton
-									variant="tertiary"
-									:aria-label="t('portaliq', 'Remove this widget')"
-									:data-testid="`designer-remove-${item.id}`"
-									@click.stop="editor.removeWidget(item.id)">
-									✕
-								</NcButton>
-							</header>
+								</header>
 
-							<!--
-								Previewed with the SAME resolution the public renderer
-								uses, so a placeholder here means a placeholder there.
-							-->
-							<div class="page-grid-editor__cell-body">
-								<component
-									:is="previewFor(item.widgetKey)"
-									v-if="previewFor(item.widgetKey)"
-									v-bind="previewProps(item)" />
-								<p
-									v-else
-									class="page-grid-editor__placeholder"
-									:data-testid="`designer-placeholder-${item.id}`">
-									{{
-										t(
-											'portaliq',
-											'This widget is not shown on a public page.',
-										)
-									}}
-								</p>
+								<!--
+									Previewed with the SAME resolution the public renderer
+									uses, so a placeholder here means a placeholder there.
+								-->
+								<div class="page-grid-editor__cell-body">
+									<component
+										:is="previewFor(item.widgetKey)"
+										v-if="previewFor(item.widgetKey)"
+										v-bind="previewProps(item)" />
+									<p
+										v-else
+										class="page-grid-editor__placeholder"
+										:data-testid="`designer-placeholder-${item.id}`">
+										{{
+											t(
+												'portaliq',
+												'This widget is not shown on a public page.',
+											)
+										}}
+									</p>
+								</div>
 							</div>
-						</div>
+						</template>
 					</template>
-				</CnDashboardGrid>
+				</CnPageEditor>
 
 				<p
-					v-else
+					v-if="!state.widgets.length"
 					class="page-grid-editor__hint"
 					data-testid="designer-empty">
 					{{
@@ -222,8 +183,14 @@
 						)
 					}}
 				</p>
+				<!-- Configure on a block without a form: said, not silently ignored. -->
+				<NcNoteCard
+					v-if="noSettingsFor"
+					type="info"
+					data-testid="designer-no-settings">
+					{{ t('portaliq', 'This block has no settings') }}
+				</NcNoteCard>
 			</section>
-
 		</div>
 
 		<!--
@@ -249,17 +216,15 @@
 
 <script>
 import {
-	CnDashboardGrid,
-	CnWidgetDropOutline,
-	CnWidgetPicker,
+	CnPageEditor,
 	CnWidgetSettingsModal,
 	dashboardWidgetRegistry,
 	pushedBy,
 	shiftedDownBy,
 	widgetCatalogue,
 } from '@conduction/nextcloud-vue'
-import { translate } from '@nextcloud/l10n'
-import { NcButton, NcNoteCard } from '@nextcloud/vue'
+import { getLanguage, translate } from '@nextcloud/l10n'
+import { NcNoteCard } from '@nextcloud/vue'
 import { publicWidgetKeys } from '../site/components/WidgetGrid.vue'
 import MijnBlockSample from './MijnBlockSample.vue'
 import {
@@ -268,6 +233,7 @@ import {
 	previewComponentFor,
 } from '../lib/pageWidgetCatalogue.js'
 import { widgetLabel, widgetWidthLine } from '../lib/widgetLabels.js'
+import { applyEditPage, toEditPage } from './editCanvas.js'
 import { historyIntent } from './editHistory.js'
 import { missingRequired } from './fieldListForm.js'
 import { originLine } from './mijnGrid.js'
@@ -288,6 +254,7 @@ import {
 	propsFromFormContent,
 	sharedFormFor,
 } from './widgetForms.js'
+import { widgetWords } from './widgetNames.js'
 
 // Every public portal widget in the shared registry, with its form (REQ-PGW-001).
 import './registerPortalWidgets.js'
@@ -298,10 +265,7 @@ export default {
 	name: 'PageGridEditor',
 
 	components: {
-		CnDashboardGrid,
-		NcButton,
-		CnWidgetDropOutline,
-		CnWidgetPicker,
+		CnPageEditor,
 		CnWidgetSettingsModal,
 		NcNoteCard,
 	},
@@ -339,6 +303,16 @@ export default {
 		editor: {
 			type: Object,
 			required: true,
+		},
+
+		/**
+		 * The editor's language, which the picker's cards read in. The portal
+		 * edit mode hands in the signed-in editor's; inside Nextcloud it is
+		 * Nextcloud's own.
+		 */
+		language: {
+			type: String,
+			default: '',
 		},
 
 		/**
@@ -466,13 +440,12 @@ export default {
 			pendingFieldType: '',
 
 			/**
-			 * The card being dragged out of the picker, or placed by keyboard,
-			 * as the picker's `drag-start` gives it (`{card, size, keyboard,
-			 * start}`); null when none is.
+			 * The placement Configure was chosen on while it has no form, so
+			 * "This block has no settings" shows; '' when none.
 			 *
-			 * @type {object|null}
+			 * @type {string}
 			 */
-			dragging: null,
+			noSettingsFor: '',
 
 			/**
 			 * The shared blocks an author can place, as `{id, title}`; empty
@@ -531,6 +504,27 @@ export default {
 		},
 
 		/**
+		 * The controller's widgets as the kit editor's `cnPage` v1 page
+		 * (REQ-PIE-013): read only, nothing is stored in this shape.
+		 *
+		 * @return {{version: number, columns: number, widgets: Array<object>}} The page.
+		 * @spec openspec/changes/page-grid-on-the-shared-page-editor/specs/portal-page-designer/spec.md#requirement-the-layout-canvas-must-be-the-shared-page-editor-req-pie-013
+		 */
+		editPage() {
+			return toEditPage(this.state.widgets, 12)
+		},
+
+		/**
+		 * The grid's look, passed on to the kit's grid: twelve columns and the
+		 * grid items named by their widget (board PtPage).
+		 *
+		 * @return {object} The grid props.
+		 */
+		gridProps() {
+			return { itemLabel: this.itemLabel }
+		},
+
+		/**
 		 * @return {object|null} The selected placement.
 		 *
 		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-admin-designer-and-the-portal-edit-mode-must-share-one-editor-core-req-pie-002
@@ -547,7 +541,7 @@ export default {
 		 * when closed or when the placement is gone (an undo removed it).
 		 *
 		 * @return {{type: string, content: object}|null} The editing widget.
-		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-a-shared-configuration-must-map-onto-the-stored-placement-and-back-req-pgw-002
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-shared-configuration-must-map-onto-the-stored-placement-and-back-req-pgw-002
 		 */
 		configuringWidget() {
 			const id = this.configuring?.id
@@ -569,13 +563,15 @@ export default {
 		 * with "Niet op een openbare pagina" after them (REQ-SNW-001).
 		 *
 		 * @return {Array<object>} The cards.
-		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-the-palette-must-mark-widgets-that-cannot-render-on-a-public-page
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-palette-must-mark-widgets-that-cannot-render-on-a-public-page
+		 * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-widget-pickers-cards-read-in-the-editors-language
 		 */
 		pickerCards() {
 			const cards = portalCatalogue({
 				catalogue: widgetCatalogue,
 				registry: dashboardWidgetRegistry,
 				publicKeys: publicWidgetKeys(),
+				translate: widgetWords(this.language || getLanguage()),
 			})
 			if (!this.mijnPage) {
 				return cards
@@ -594,7 +590,7 @@ export default {
 		 * blocks (REQ-MPG-005); none on a public page.
 		 *
 		 * @return {Array<{id: string, label: string}>|null} The sections.
-		 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-an-editor-must-be-able-to-convert-a-mijn-page-by-editing-it-req-mpg-005
+		 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-an-editor-must-be-able-to-convert-a-mijn-page-by-editing-it-req-mpg-005
 		 */
 		pickerSections() {
 			if (!this.mijnPage) {
@@ -614,6 +610,18 @@ export default {
 		},
 	},
 
+
+	watch: {
+		/**
+		 * The host's Add widget button opens and closes the kit's picker.
+		 *
+		 * @param {boolean} open Whether the host wants it open.
+		 * @return {void}
+		 */
+		paletteOpen(open) {
+			this.syncPicker(open)
+		},
+	},
 
 	/**
 	 * Listen for keys, and list the shared blocks an author can place.
@@ -654,6 +662,8 @@ export default {
 
 	beforeUnmount() {
 		window.removeEventListener('keydown', this.onKeydown)
+		this.unwatchPicker?.()
+		clearTimeout(this.noSettingsTimer)
 	},
 
 	methods: {
@@ -663,58 +673,10 @@ export default {
 		 *
 		 * @param {{card: object, spot: object}} add The picker's `add`.
 		 * @return {void}
-		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
 		 */
 		onPickerAdd({ card, spot }) {
 			this.place(card, spot)
-		},
-
-		/**
-		 * A card is dragged, or Add at… > Kies kolom en rij started: the drop
-		 * outline shows.
-		 *
-		 * @param {object} drag The picker's `drag-start`.
-		 * @return {void}
-		 */
-		onPickerDragStart(drag) {
-			this.dragging = drag
-		},
-
-		/**
-		 * The drag ended and the picker's window is back.
-		 *
-		 * @return {void}
-		 */
-		onPickerDragEnd() {
-			this.dragging = null
-		},
-
-		/**
-		 * Dropped on the outlined cells (or Enter in keyboard mode): place the
-		 * dragged card there and bring the picker back.
-		 *
-		 * @param {{x: number, y: number, w: number, h: number, makeRoom: boolean}} spot Where it goes.
-		 * @return {void}
-		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
-		 */
-		onOutlineDrop(spot) {
-			const card = this.dragging ? this.dragging.card : null
-			if (card) {
-				this.place(card, spot)
-			}
-			this.$refs.picker?.endDrag?.()
-			this.dragging = null
-		},
-
-		/**
-		 * Escape or a drop outside the grid: nothing is placed and the picker
-		 * comes back open (REQ-SNW-004).
-		 *
-		 * @return {void}
-		 */
-		onOutlineCancel() {
-			this.$refs.picker?.endDrag?.()
-			this.dragging = null
 		},
 
 		/**
@@ -726,7 +688,7 @@ export default {
 		 * @param {object} card The picker card.
 		 * @param {{x: number, y: number, w: number, h: number, makeRoom: (boolean|string)}} spot Where it goes.
 		 * @return {void}
-		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
 		 */
 		place(card, spot) {
 			if (!card || card.unavailable || !spot) {
@@ -744,23 +706,125 @@ export default {
 		},
 
 		/**
-		 * The element the drop outline measures: the grid, or the canvas of a
-		 * page without widgets, so a first widget can be dropped too.
+		 * Keep a handle on the kit editor, and tell the host when the picker
+		 * closes itself (its x, Escape, or a card placed), so the host's
+		 * button reads closed again.
 		 *
-		 * @return {HTMLElement|null} The element.
+		 * @param {object|null} instance The `CnPageEditor` instance.
+		 * @return {void}
 		 */
-		gridElement() {
-			return this.$refs.grid?.$el || this.$refs.canvas || null
+		bindPageEditor(instance) {
+			if (instance === this.pageEditor) {
+				return
+			}
+			this.unwatchPicker?.()
+			this.unwatchPicker = null
+			this.pageEditor = instance || null
+			if (!instance || typeof instance.$watch !== 'function') {
+				return
+			}
+			this.unwatchPicker = instance.$watch('pickerOpen', (open) => {
+				this.moveFocusWithPicker(open)
+				if (open !== this.paletteOpen) {
+					this.$emit('update:paletteOpen', open)
+				}
+			})
+			this.syncPicker(this.paletteOpen)
 		},
 
 		/**
-		 * The name of a placed widget, for the picker's "Onderaan, na <widget>".
+		 * Open or close the kit's picker.
 		 *
-		 * @param {object} placement A placement.
-		 * @return {string} Its name.
+		 * @param {boolean} open Whether it should be open.
+		 * @return {void}
 		 */
-		titleOfPlacement(placement) {
-			return this.labelOf(placement?.widgetKey || '')
+		/**
+		 * The picker is a panel without a focus trap, so the focus moves by
+		 * hand: to its search when it opens, back to the control that opened
+		 * it when it closes (REQ-SNW-004: Escape gives the focus back).
+		 *
+		 * @param {boolean} open Whether the picker is open now.
+		 * @return {void}
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-palette-must-not-cover-the-grid-it-drops-onto-req-snw-004
+		 */
+		moveFocusWithPicker(open) {
+			if (open) {
+				const active = document.activeElement
+				this.pickerOpener = active && active !== document.body ? active : null
+				this.$nextTick(() => {
+					const search = document.querySelector('[data-testid="cn-widget-picker-search"] input, input[data-testid="cn-widget-picker-search"]')
+					search?.focus()
+				})
+				return
+			}
+			const opener = this.pickerOpener
+			this.pickerOpener = null
+			const active = document.activeElement
+			const lost = !active || active === document.body || !active.isConnected
+				|| Boolean(active.closest?.('[data-testid="cn-widget-picker"]'))
+			if (opener?.isConnected && lost) {
+				this.$nextTick(() => opener.focus())
+			}
+		},
+
+		syncPicker(open) {
+			const kit = this.pageEditor
+			if (!kit || Boolean(kit.pickerOpen) === Boolean(open)) {
+				return
+			}
+			if (open) {
+				kit.openPicker()
+			} else {
+				kit.closePicker()
+			}
+		},
+
+		/**
+		 * The controller's placement for the editor's cell, as a list of one
+		 * (none while the controller no longer has it), for the cell's v-for.
+		 *
+		 * @param {object} cell The cnPage widget.
+		 * @return {Array<object>} The placement.
+		 */
+		placementsOf(cell) {
+			const placement = this.state.widgets.find((w) => String(w.id) === String(cell?.id))
+			return placement ? [placement] : []
+		},
+
+		/**
+		 * A page the kit editor emitted (a move, a resize, a remove or a
+		 * duplicate): the controller's own actions (REQ-PIE-013, D1).
+		 *
+		 * @param {object} page The `cnPage` v1 page.
+		 * @return {void}
+		 * @spec openspec/changes/page-grid-on-the-shared-page-editor/specs/portal-page-designer/spec.md#requirement-the-layout-canvas-must-be-the-shared-page-editor-req-pie-013
+		 */
+		onEditPageChange(page) {
+			applyEditPage(this.editor, page)
+		},
+
+		/**
+		 * Configure from the kit's widget menu: portaliq's dialog, or the
+		 * notice that the block has none.
+		 *
+		 * @param {object} cell The cnPage widget.
+		 * @return {void}
+		 */
+		onKitConfigure(cell) {
+			const placement = this.placementsOf(cell)[0]
+			if (!placement) {
+				return
+			}
+			if (!this.formOf(placement.widgetKey)) {
+				this.editor.select(placement.id)
+				this.noSettingsFor = placement.id
+				clearTimeout(this.noSettingsTimer)
+				this.noSettingsTimer = setTimeout(() => {
+					this.noSettingsFor = ''
+				}, 4000)
+				return
+			}
+			this.configure(placement.id)
 		},
 
 		/**
@@ -768,7 +832,7 @@ export default {
 		 * required field empty; Cancel there removes it (REQ-PGW-002).
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-a-shared-configuration-must-map-onto-the-stored-placement-and-back-req-pgw-002
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-shared-configuration-must-map-onto-the-stored-placement-and-back-req-pgw-002
 		 */
 		configureNewWidget() {
 			const placement = this.selected
@@ -798,7 +862,7 @@ export default {
 		 *
 		 * @param {string} id The placement id.
 		 * @return {void}
-		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-a-shared-configuration-must-map-onto-the-stored-placement-and-back-req-pgw-002
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-shared-configuration-must-map-onto-the-stored-placement-and-back-req-pgw-002
 		 */
 		configure(id) {
 			const placement = this.state.widgets.find((w) => w.id === id)
@@ -815,7 +879,7 @@ export default {
 		 *
 		 * @param {{content: object}} payload The widget the settings window saved.
 		 * @return {void}
-		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-a-shared-configuration-must-map-onto-the-stored-placement-and-back-req-pgw-002
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-shared-configuration-must-map-onto-the-stored-placement-and-back-req-pgw-002
 		 */
 		onConfigureSubmit(payload) {
 			const id = this.configuring?.id
@@ -831,7 +895,7 @@ export default {
 		 * Close the dialog; a widget it opened on when placed is removed.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-a-shared-configuration-must-map-onto-the-stored-placement-and-back-req-pgw-002
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-shared-configuration-must-map-onto-the-stored-placement-and-back-req-pgw-002
 		 */
 		onConfigureClose() {
 			const configuring = this.configuring
@@ -864,6 +928,9 @@ export default {
 		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-editor-changes-must-be-undoable-and-redoable-req-pie-004
 		 */
 		onKeydown(event) {
+			if (event.defaultPrevented) {
+				return
+			}
 			const intent = historyIntent(event)
 			if (!intent || this.state.kind !== 'grid') {
 				return
@@ -874,6 +941,22 @@ export default {
 			} else {
 				this.editor.redo()
 			}
+		},
+
+		/**
+		 * Ctrl+Z inside the canvas: the controller's undo, before the kit's
+		 * grid sees the key, so one press is one undo (REQ-PIE-004).
+		 *
+		 * @param {KeyboardEvent} event The key event.
+		 * @return {void}
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-editor-changes-must-be-undoable-and-redoable-req-pie-004
+		 */
+		onCanvasKeydown(event) {
+			if (!historyIntent(event) || this.state.kind !== 'grid') {
+				return
+			}
+			this.onKeydown(event)
+			event.stopPropagation()
 		},
 
 		/**
@@ -908,21 +991,8 @@ export default {
 		 */
 		itemLabel(item) {
 			return this.t('portaliq', 'Widget {key}', {
-				key: this.labelOf(item.widgetKey),
+				key: this.labelOf(item.widgetKey || item.type),
 			})
-		},
-
-		/**
-		 * Select a placement from a keyboard activation.
-		 *
-		 * @param {object} payload The grid's activate payload.
-		 * @return {void}
-		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-admin-designer-and-the-portal-edit-mode-must-share-one-editor-core-req-pie-002
-		 */
-		onActivate(payload) {
-			if (payload?.item?.id) {
-				this.editor.select(payload.item.id)
-			}
 		},
 
 		/**
@@ -950,7 +1020,7 @@ export default {
 		 *
 		 * @param {object} item The placement.
 		 * @return {string} The line, or '' when there is none.
-		 * @spec openspec/changes/mijn-pages-on-grid/specs/portal-mijn-page-grid/spec.md#requirement-an-editor-must-be-able-to-convert-a-mijn-page-by-editing-it-req-mpg-005
+		 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-an-editor-must-be-able-to-convert-a-mijn-page-by-editing-it-req-mpg-005
 		 */
 		originLineOf(item) {
 			if (!this.mijnPage || this.mijnPage.published) {
@@ -1029,12 +1099,6 @@ export default {
 	border-radius: var(--border-radius);
 }
 
-/* The drop target says it is one, for the length of the drag only. */
-.page-grid-editor__canvas--dropping {
-	outline: 2px dashed var(--color-primary-element);
-	outline-offset: 4px;
-}
-
 .page-grid-editor__cell {
 	height: 100%;
 	display: flex;
@@ -1054,16 +1118,6 @@ export default {
 	border-style: dashed;
 }
 
-.page-grid-editor__cell-bar {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	gap: 8px;
-	padding: 2px 4px 2px 8px;
-	border-bottom: 1px solid var(--color-border);
-	background: var(--color-background-hover);
-}
-
 /* A block card is named as the board names it: the block's name in the
    main ink, its width in a muted line under it (PtPage "Hero" over
    "12 kolommen"). */
@@ -1071,6 +1125,10 @@ export default {
 	display: flex;
 	flex-direction: column;
 	min-width: 0;
+	/* Room on the right for the kit's widget menu, which sits over the cell. */
+	padding: 4px 44px 4px 8px;
+	border-bottom: 1px solid var(--color-border);
+	background: var(--color-background-hover);
 }
 
 .page-grid-editor__cell-key {

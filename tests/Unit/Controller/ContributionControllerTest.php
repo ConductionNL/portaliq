@@ -131,7 +131,7 @@ class ContributionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-2
 	 */
 	public function testIndexWithoutAPortalReadsNoGridsAndAnswers200(): void {
 		$aggregate = $this->aggregate(collections: [['register' => 'r1', 'schema' => 'a']]);

@@ -52,18 +52,20 @@ Last, give your editors the portal. Add their group to the portal's `adminGroups
 
 ### 2. The editor builds the home page
 
-Open the portal and its **Pagina's** tab. Choose **Alles weergeven**, then the **⋯** menu on the home page's row, then **Indeling**. Choose **Blok toevoegen** and place four widgets. Search the palette for the word in brackets:
+Open the portal and its **Pagina's** tab. Choose **Alles weergeven**, then the **⋯** menu on the home page's row, then **Indeling**. Choose **Blok toevoegen**: the window **Widget toevoegen** opens. Type the word in brackets in **Widgets zoeken**, and drag each card onto the page:
 
-1. **Kop** ("kop"). In the inspector, set Tekst to "Woo-publicaties van Gemeente Zuiddrecht".
-2. **Tekst** ("alinea"). Set Tekst to one line on what residents find here, for example "Hier vindt u de besluiten, raadsstukken en rapporten die de gemeente openbaar maakt."
-3. **Federatief zoeken** ("zoeken"). This is the OpenCatalogi search. It fills the full width, and already shows live results on the canvas. Its filters are the Woo information category and the organisation, so you need not change anything.
-4. **Lijst met links** ("links"). Use it to list the Woo categories residents look for most.
+1. **Kop** ("kop"). A heading needs its text, so its settings open as soon as it lands. Set Tekst to "Openbaar gemaakt door Gemeente Zuiddrecht" and choose **Opslaan**.
+2. **Alinea** ("alinea"). Drop it below the heading.
+3. **Lijst met links** ("links"). Drop it below the paragraph. Use it to list what residents look for most.
+4. **Federatief zoeken** ("zoeken"). This is the OpenCatalogi search. It fills the full width and already shows live results on the canvas. Its filters are the Woo information category and the organisation, so you need not change anything. Drop it below the others.
 
-Drop each widget below the ones already placed. The canvas keeps room under the last one.
+The window folds into a tray while you drag, and a dashed outline shows where the card lands. After the drop the window comes back for the next card. Close it with **Annuleren** when you are done.
 
-![The palette with "zoeken" typed and Federatief zoeken listed under Overig, while the search block is dropped on the canvas below the heading](/screenshots/tutorials/admin/woo-01-palette-search.png)
+![The window Widget toevoegen with "zoeken" typed in Widgets zoeken and the card Federatief zoeken first](/screenshots/tutorials/admin/woo-01-widget-picker-search.png)
 
-Select the link list. Set **Kop boven de lijst** to "Zoek per categorie". In **Links (tekst, adres, uitleg)**, give each category a label and a link that opens the search filtered on it:
+Choose **Instellen** on the paragraph and set Tekst to one line on what residents find here, for example "Hier vindt u de besluiten, raadsstukken en rapporten die de gemeente openbaar maakt onder de Wet open overheid." Then **Opslaan**.
+
+Choose **Instellen** on the link list. Set **Kop boven de lijst** to "Zoek per categorie". In **Links (tekst, adres, uitleg)**, give each category a label and a link that opens the search filtered on it:
 
 ```json
 [
@@ -73,11 +75,11 @@ Select the link list. Set **Kop boven de lijst** to "Zoek per categorie". In **L
 ]
 ```
 
-`f.wooCategory` filters the search block on that category. A category is stored by its official code, `infocat001` to `infocat017`. The search shows the Dutch name of each code. Start the link with the route of the page that holds the search; here that is the home page, `/`.
+Choose **Opslaan**. `f.wooCategory` filters the search block on that category. A category is stored by its official code, `infocat001` to `infocat017`. The search shows the Dutch name of each code. Start the link with the route of the page that holds the search; here that is the home page, `/`.
 
-![A still from the Woo portal film: the heading over the full width, the text and a filled link list Veel gezocht side by side, the link list selected with its heading in the inspector](/screenshots/tutorials/admin/woo-02-designer-link-list.png)
+![The window Widgetinstellingen of the link list, with its heading and its links filled in](/screenshots/tutorials/admin/woo-02-link-list-settings.png)
 
-Arrange the text and the link list side by side, 6 columns each, above the search. Then choose **Concept opslaan** (Save draft).
+Arrange the paragraph and the link list side by side, 6 columns each, above the search. Drag the link list by its title bar and widen it by its lower right corner. Then choose **Concept opslaan** (Save draft).
 
 ### 3. Add the publication page
 
@@ -92,13 +94,13 @@ In the portal's **Pagina's** tab, choose **Pagina toevoegen** (Add page). The fo
 
 You can also add the page from the full list under **Alles weergeven**. There, pick the portal from the list in the **Portal** field. A page on a portal that does not exist is refused when you save it.
 
-Choose **Aanmaken**. Open the new page with **⋯**, then **Indeling**, add **Publicatiedetail** (`publicationDetail`) over the full width, and publish it.
+Choose **Aanmaken**. Open the new page with **⋯**, then **Indeling**, add **Publicatiedetail** (`publicationDetail`) from the widget picker, stretch it over the full width, and publish it.
 
 [The publication page every portal needs](../../operations/publication-page.md) has the exact page, in case you create it through the API.
 
 ### 4. Publish
 
-Go back to the home page and choose **Publiceren** (Publish). Portaliq asks you to confirm and shows the page's public address. Confirm, and the designer says "Gepubliceerd."
+Go back to the home page and choose **Publiceren** (Publish). A window asks "Deze pagina publiceren?" and shows the page's public address. Confirm, and the designer says "Gepubliceerd."
 
 ![The designer after publishing, with the green notice Gepubliceerd above the canvas](/screenshots/tutorials/admin/woo-03-published.png)
 
@@ -110,7 +112,7 @@ A resident opens the portal at its host, without signing in. On a test instance,
 
 The home page shows the page title, your heading and text, and the search with every publication and its filters.
 
-![The public home page: the heading Woo-publicaties van Gemeente Zuiddrecht, the intro, and the search with 18 results and the Informatiecategorie filters](/screenshots/tutorials/admin/woo-04-resident-home.png)
+![The public home page: the heading Openbaar gemaakt door Gemeente Zuiddrecht, the intro, and the search with 18 results and the Informatiecategorie filters](/screenshots/tutorials/admin/woo-04-resident-home.png)
 
 1. **Search.** The resident types "fietspad". Suggestions appear while typing. After Zoeken (Search), the results list the publications that match.
 

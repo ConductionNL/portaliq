@@ -13,10 +13,10 @@
 export const metaOf = {
 	key: 'nlLinkColumns',
 	group: 'nav',
-	label: 'Kolommen met links',
+	label: 'Link columns',
 	nlds: 'Link List, Heading',
 	synonyms: ['kolommen', 'bestuur', 'organisatie', 'band', 'linkgroepen'],
-	description: 'Links of korte teksten in kolommen naast elkaar.',
+	description: 'Links or short texts in columns side by side.',
 	sampleContent: {
 		heading: 'Zo werkt het',
 		columns: [

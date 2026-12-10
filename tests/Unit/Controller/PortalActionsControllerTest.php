@@ -89,4 +89,35 @@ class PortalActionsControllerTest extends TestCase {
 
 		$this->assertSame(200, $controller->update('a1', 'p1')->getStatus());
 	}
+
+	/**
+	 * The overview, a refused create, a history and an attach answer what the
+	 * service said, for the resolved subject.
+	 *
+	 * @return void
+	 */
+	public function testTheSubjectsOverviewHistoryAndAttachAreAnswered(): void {
+		$upload = ['name' => 'brief.pdf', 'tmp_name' => '/tmp/x', 'size' => 10];
+		$actions = $this->createMock(PortalActionService::class);
+		$actions->expects($this->once())->method('overview')->with(['subjectRef' => 'sanne'])->willReturn(['actions' => [['id' => 'a1']]]);
+		$actions->expects($this->once())->method('create')->with(['subjectRef' => 'sanne'], ['title' => 'Bellen'])->willReturn(['status' => 'invalid']);
+		$actions->expects($this->once())->method('history')->with(['subjectRef' => 'sanne'], 'a1', 'p1')->willReturn([['at' => 'today']]);
+		$actions->expects($this->once())->method('attach')->with(['subjectRef' => 'sanne'], 'a1', $upload, 'p1')->willReturn('ok');
+
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParams')->willReturn(['title' => 'Bellen', 'owner' => 'x']);
+		$request->method('getUploadedFile')->with('file')->willReturn($upload);
+		$session = $this->createMock(BearerSessionResolver::class);
+		$session->method('resolveFromBearer')->willReturn(['subjectRef' => 'sanne']);
+		$controller = new PortalActionsController($request, $session, $actions);
+
+		$overview = $controller->index();
+		$this->assertSame([200, ['actions' => [['id' => 'a1']]]], [$overview->getStatus(), $overview->getData()]);
+		$refused = $controller->create();
+		$this->assertSame([400, ['error' => 'invalid']], [$refused->getStatus(), $refused->getData()]);
+		$history = $controller->history('a1', 'p1');
+		$this->assertSame([200, ['history' => [['at' => 'today']]]], [$history->getStatus(), $history->getData()]);
+		$attached = $controller->attach('a1', 'p1');
+		$this->assertSame([200, ['ok' => true]], [$attached->getStatus(), $attached->getData()]);
+	}
 }

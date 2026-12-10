@@ -1,9 +1,10 @@
-# portal-mijn-page-grid Delta: mijn-pages-on-grid
+# portal-mijn-page-grid Specification
 
-**Status**: draft
-**Scope**: the signed-in Mijn pages (contribution pages) on the shared 12-column grid, edited in place with the shared widget picker and dialog. Decision Ruben 7 Dec 2026. Related: portal-page-designer, portal-in-place-editing (REQ-PIE-009), portal-contribution-contract ("A portal may lay out the blocks an app contributes").
+## Purpose
 
-## ADDED Requirements
+TBD - created by archiving change mijn-pages-on-grid. Update Purpose after archive.
+
+## Requirements
 
 ### Requirement: Every contributed block type MUST be a registry widget (REQ-MPG-001)
 
@@ -124,12 +125,22 @@ On a contribution page, the buildiq square SHALL stand in the header's utility r
 
 ### Requirement: Writes to a Mijn page's grid MUST be governed by the editor groups (REQ-MPG-007)
 
-Who may edit a portal's Mijn pages SHALL be the portal's page editor groups, checked at the write (Ruben, 7 Dec 2026). Applying the editor groups SHALL write them into the `portalPageGrid` schema's create, update and delete rules, as for `page` and `menu`. Membership of the portal's `adminGroups` SHALL NOT by itself allow the write. Its read rule SHALL name `portaliq-medewerkers` only; residents read a grid only through the portal API. A portal account SHALL never be offered editing and SHALL never pass the write (REQ-PIE-009). Clearing the editor groups SHALL restrict the writes to administrators.
+Who may edit a portal's Mijn pages SHALL be the portal's page editor groups, checked at the write (Ruben, 7 Dec 2026). Applying the editor groups SHALL write them into the `portalPageGrid` schema's create, update and delete rules, as for `page` and `menu`. Membership of the portal's `adminGroups` SHALL NOT by itself allow the write. Its read rule SHALL name `portaliq-medewerkers` and the editor groups, because OpenRegister finds an object under its read rule before it updates or deletes it (Ruben, 9 Dec 2026); a group the setting no longer names SHALL leave the read rule. Residents read a grid only through the portal API. A portal account SHALL never be offered editing and SHALL never pass the write (REQ-PIE-009). Clearing the editor groups SHALL restrict the writes to administrators.
 
 #### Scenario: The editor groups reach the grid schema
 - **GIVEN** the editor groups `redactie`
 - **WHEN** they are applied
-- **THEN** the `portalPageGrid` schema's create, update and delete rules name `redactie`, and its read rules are unchanged
+- **THEN** the `portalPageGrid` schema's create, update and delete rules name `redactie`, and its read rules name `portaliq-medewerkers` and `redactie`
+
+#### Scenario: An editor outside the staff group saves and restores the grid
+- **GIVEN** a user in the editor group `redactie` who is not in `portaliq-medewerkers` and not an administrator
+- **WHEN** they publish a Mijn page's grid and later restore the standard layout
+- **THEN** the publish updates the stored grid and the restore deletes it, neither refused as not found
+
+#### Scenario: A grid removed meanwhile is named as removed
+- **GIVEN** an editor who opened a Mijn page's grid
+- **WHEN** the grid is removed before their save, and the write is answered as not found
+- **THEN** the editor reads that the layout was removed and that reloading continues from the standard layout, not that the page no longer exists
 
 #### Scenario: A non-editor is refused at the write
 - **GIVEN** an authenticated Nextcloud user in no editor group and without admin rights
@@ -145,6 +156,22 @@ Who may edit a portal's Mijn pages SHALL be the portal's page editor groups, che
 - **GIVEN** a resident with a portal session
 - **WHEN** they request a `portalPageGrid` object from OpenRegister's object API
 - **THEN** the request is refused
+
+### Requirement: A Mijn page MUST hold at most one grid (REQ-MPG-010)
+
+A second `portalPageGrid` for the same `portal`, `app` and `page` SHALL never be stored. The `portalPageGrid` schema SHALL declare a `refuse` uniqueness constraint over `portal`, `app` and `page`, so OpenRegister refuses at the write, for every writer, a create or update that repeats a stored grid's three values; it looks the stored grid up itself, so a writer who may not read grids is refused all the same. The refusal SHALL name only that the combination is taken and the stored grid's id, never its `body` or `draftBody`. The editor SHALL show the refusal as a conflict that says the page already has a layout and offers to reload, and SHALL NOT retry it as a second create. This requirement SHALL NOT change who may read, create, update or delete a grid (REQ-MPG-007).
+
+#### Scenario: A second grid for the same page is never stored
+- **GIVEN** a Mijn page of dossiq on the portal `zuidwaard` whose `portalPageGrid` is stored
+- **WHEN** a page editor whose edit mode opened the page as unconverted saves, and the save creates a `portalPageGrid` for `zuidwaard`, `dossiq` and that page
+- **THEN** OpenRegister refuses the write, the stored grid is unchanged and still the only one, and the editor reads "This page already has a layout, so yours was not stored as a second one. Reload the page to edit that layout." with the reload offered
+- @e2e exclude Two editors racing a first save cannot be staged deterministically in the browser; covered by PHPUnit (the schema's constraint) and tests/mijn-grid-saver.spec.mjs (the refusal shown, never retried)
+
+#### Scenario: A grid created meanwhile is a conflict before any write
+- **GIVEN** an editor who opened a Mijn page while it had no grid
+- **WHEN** another editor converts the page and the first then saves
+- **THEN** no write is sent, and the editor reads that the page already has a layout
+- @e2e exclude A race between two editors; covered by tests/mijn-grid-saver.spec.mjs
 
 ### Requirement: A preview account MUST be one the portal offers for preview, read only and logged (REQ-MPG-009)
 

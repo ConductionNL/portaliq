@@ -692,6 +692,112 @@ class PortalSessionServiceTest extends TestCase {
 		$this->assertTrue($store['uuid-2']['revoked'], 'the bearer minted during the race is revoked');
 	}//end testARefreshRacingARevokeAllLeavesNoLiveBearer()
 
+	/**
+	 * `isConfigured()` follows the dedicated signing secret.
+	 *
+	 * @return void
+	 */
+	public function testIsConfiguredFollowsTheSigningSecret(): void {
+		$this->assertTrue($this->service()->isConfigured());
+		$this->assertFalse($this->service(secret: '')->isConfigured());
+
+	}//end testIsConfiguredFollowsTheSigningSecret()
+
+	/**
+	 * A non-positive `session_max_lifetime` falls back to the 8h default
+	 * rather than disabling the cap: a 9h-old login is still refused, a
+	 * 1h-old one still refreshes.
+	 *
+	 * @return void
+	 */
+	public function testANonPositiveMaxLifetimeFallsBackToTheDefaultCap(): void {
+		$store   = [];
+		$service = $this->service(store: $store, maxLifetime: -5);
+
+		$jwt = new PortalJwtService(self::SECRET);
+		foreach (['old', 'recent'] as $name) {
+			$store['uuid-' . $name] = ['uuid' => 'uuid-' . $name, 'subjectRef' => 's1', 'organisation' => 'org-1', 'jti' => $name . '-jti', 'revoked' => false];
+		}
+
+		$old    = $jwt->createSession(subjectRef: 's1', audience: 'supplier', organisation: 'org-1', jti: 'old-jti', authTime: (time() - 9 * 3600));
+		$recent = $jwt->createSession(subjectRef: 's1', audience: 'supplier', organisation: 'org-1', jti: 'recent-jti', authTime: (time() - 3600));
+
+		$this->assertNull($service->refreshSession('Bearer ' . $old));
+		$this->assertNotNull($service->refreshSession('Bearer ' . $recent));
+
+	}//end testANonPositiveMaxLifetimeFallsBackToTheDefaultCap()
+
+	/**
+	 * A reference session with any empty field is never minted.
+	 *
+	 * @return void
+	 */
+	public function testAReferenceSessionWithAnEmptyFieldIsRefused(): void {
+		$store   = [];
+		$service = $this->service(store: $store);
+
+		$this->assertNull($service->issueReferenceSession(linkId: 'link-1', caseReference: '', organisation: 'gemeente-x', register: 'dossiq', schema: 'case'));
+		$this->assertNull($this->service(secret: '')->issueReferenceSession(linkId: 'link-1', caseReference: 'Z-1', organisation: 'gemeente-x', register: 'dossiq', schema: 'case'));
+		$this->assertSame([], $store);
+
+	}//end testAReferenceSessionWithAnEmptyFieldIsRefused()
+
+	/**
+	 * A rotation whose new bearer cannot be minted (the session edge lost
+	 * its own secret while the resolver still validates) refreshes nothing
+	 * and leaves the old bearer live.
+	 *
+	 * @return void
+	 */
+	public function testARotationThatCannotMintRefreshesNothing(): void {
+		$store  = [];
+		$issuer = $this->service(store: $store);
+		$issued = $issuer->issueSession(subjectRef: 's1', audience: 'supplier', organisation: 'org-1');
+
+		$service = $this->service(secret: '', store: $store, resolverSecret: self::SECRET);
+
+		$this->assertNull($service->refreshSession('Bearer ' . $issued['token']));
+		$this->assertNotNull($service->resolveFromBearer('Bearer ' . $issued['token']));
+		$this->assertCount(1, $store);
+
+	}//end testARotationThatCannotMintRefreshesNothing()
+
+	/**
+	 * A revoke that throws during a rotation never signs the person out:
+	 * the new bearer is still handed back.
+	 *
+	 * @return void
+	 */
+	public function testAFailedRevokeDuringARotationStillRefreshes(): void {
+		$store  = [];
+		$issued = $this->service(store: $store)->issueSession(subjectRef: 's1', audience: 'supplier', organisation: 'org-1');
+
+		$service   = $this->service(store: $store, updateMode: 'throw');
+		$refreshed = $service->refreshSession('Bearer ' . $issued['token']);
+
+		$this->assertNotNull($refreshed);
+		$this->assertCount(2, $store, 'the rotation minted a new session row');
+		// The old row was never marked revoked.
+		$this->assertFalse($store['uuid-1']['revoked'] ?? false);
+
+	}//end testAFailedRevokeDuringARotationStillRefreshes()
+
+	/**
+	 * A logout whose OpenRegister write answers nothing reports false.
+	 *
+	 * @return void
+	 */
+	public function testALogoutWhoseWriteFailsReportsNothingRevoked(): void {
+		$store  = [];
+		$issued = $this->service(store: $store)->issueSession(subjectRef: 's1', audience: 'supplier', organisation: 'org-1');
+
+		$service = $this->service(store: $store, updateMode: 'null');
+
+		$this->assertFalse($service->revoke($issued['jti']));
+		$this->assertNotNull($service->resolveFromBearer('Bearer ' . $issued['token']));
+
+	}//end testALogoutWhoseWriteFailsReportsNothingRevoked()
+
 	public function testRevokeUnknownJtiIsANoOp(): void {
 		$service = $this->service();
 		$this->assertFalse($service->revoke('does-not-exist'));
@@ -1287,6 +1393,8 @@ class PortalSessionServiceTest extends TestCase {
 	 * @param callable|null $onCreate Called with each created session row.
 	 * @param bool $orDown Whether the store fails as if OpenRegister were down.
 	 * @param string|null $idlePreview Override `session_idle_preview_enabled`; null keeps its default.
+	 * @param string|null $updateMode 'throw' or 'null' makes every row update fail that way; null writes.
+	 * @param string|null $resolverSecret The bearer resolver's own secret; null shares $secret.
 	 *
 	 * @return PortalSessionService
 	 */
@@ -1301,6 +1409,8 @@ class PortalSessionServiceTest extends TestCase {
 		?string $idlePreview = null,
 		?PortalSessionScope $scope = null,
 		?IRequest $request = null,
+		?string $updateMode = null,
+		?string $resolverSecret = null,
 	): PortalSessionService {
 		// The signing secret lives in IAppConfig, flagged sensitive (review S4);
 		// IConfig answers the other session settings only.
@@ -1311,7 +1421,7 @@ class PortalSessionServiceTest extends TestCase {
 				if ($key === 'session_idle_preview_enabled') {
 					return ($idlePreview ?? $default);
 				}
-				if ($key === 'session_max_lifetime' && $maxLifetime > 0) {
+				if ($key === 'session_max_lifetime' && $maxLifetime !== 0) {
 					return (string)$maxLifetime;
 				}
 				if ($key === 'session_idle_timeout') {
@@ -1341,8 +1451,11 @@ class PortalSessionServiceTest extends TestCase {
 			}
 		);
 		$writer->method('updateObject')->willReturnCallback(
-			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, string $id, array $data) use (&$store) {
-				if (isset($store[$id]) === false) {
+			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, string $id, array $data) use (&$store, $updateMode) {
+				if ($updateMode === 'throw') {
+					throw new \RuntimeException('OpenRegister write failed');
+				}
+				if ($updateMode === 'null' || isset($store[$id]) === false) {
 					return null;
 				}
 				$store[$id] = array_merge($store[$id], $data);
@@ -1398,7 +1511,7 @@ class PortalSessionServiceTest extends TestCase {
 			$reader,
 			$auditor,
 			$signingKey,
-			new BearerSessionResolver($signingKey, $records, $logger, $scope),
+			new BearerSessionResolver(($resolverSecret === null ? $signingKey : $this->signingKey(secret: $resolverSecret)), $records, $logger, $scope),
 			$request
 		);
 

@@ -15,7 +15,7 @@
 export const metaOf = {
 	key: 'nlFeaturedSubjects',
 	group: 'content',
-	label: 'Uitgelichte onderwerpen',
+	label: 'Featured topics',
 	nlds: 'Card as Link, Heading, Image',
 	synonyms: [
 		'onderwerpen',
@@ -25,7 +25,7 @@ export const metaOf = {
 		'publicaties',
 		'home',
 	],
-	description: 'De onderwerpen die je wilt uitlichten.',
+	description: 'The topics you want to highlight.',
 	sampleContent: {
 		heading: 'Onderwerpen',
 		count: 6,

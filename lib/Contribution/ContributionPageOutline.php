@@ -34,7 +34,7 @@ use Throwable;
  *
  * Callers guard it: CmsEditorController asks only after `mayEdit()`.
  *
- * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-6
  */
 class ContributionPageOutline {
 
@@ -63,7 +63,7 @@ class ContributionPageOutline {
 	 *
 	 * @return array{page: array<string, mixed>, collections: array<int, array{id: string, label: string}>}|null
 	 *
-	 * @spec openspec/changes/mijn-pages-on-grid/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-6
 	 */
 	public function outline(string $app, string $page): ?array {
 		if ($app === '' || $page === '' || in_array($app, $this->appManager->getInstalledApps(), true) === false) {

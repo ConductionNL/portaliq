@@ -6,7 +6,7 @@
  * (pages-on-shared-widget-gallery D4; REQ-SNW-001, board
  * portaliq/PtSiteWidgetGallery).
  *
- * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-the-palette-must-mark-widgets-that-cannot-render-on-a-public-page
+ * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-palette-must-mark-widgets-that-cannot-render-on-a-public-page
  */
 
 import assert from 'node:assert/strict'

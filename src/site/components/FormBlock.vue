@@ -7,7 +7,7 @@
 	<form
 		class="pq-form"
 		data-testid="site-form"
-		:data-portaliq-form="formId || 'form'"
+		:data-portaliq-form="sampleFields ? null : formId || 'form'"
 		novalidate
 		@submit.prevent="submit">
 		<!-- "Hulp nodig?": the portal's help details, the form's own over them. -->
@@ -576,6 +576,16 @@ export default {
 			type: String,
 			default: 'Maak een keuze',
 		},
+
+		/**
+		 * Fields to draw in place of a bound form's, shaped as `fields`. A
+		 * gallery miniature hands them in: no visit is captured, no form is
+		 * reported to the traffic client and nothing is sent.
+		 */
+		sampleFields: {
+			type: Array,
+			default: null,
+		},
 	},
 
 	data() {
@@ -601,7 +611,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		answering() {
-			return answerFields(this.fields)
+			return answerFields(this.declared)
 		},
 
 		/**
@@ -612,7 +622,18 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		sections() {
-			return fieldSections(this.fields)
+			return fieldSections(this.declared)
+		},
+
+		/**
+		 * The fields the form draws: the sample's, else the bound form's.
+		 *
+		 * @return {Array<object>} The fields.
+		 *
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-picker-miniature-draws-sample-content-never-an-error-or-an-empty-state
+		 */
+		declared() {
+			return this.sampleFields || this.fields
 		},
 
 		/**
@@ -673,8 +694,15 @@ export default {
 		},
 	},
 
+	/**
+	 * Capture the visit's campaign, unless the form only draws a sample.
+	 *
+	 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-picker-miniature-draws-sample-content-never-an-error-or-an-empty-state
+	 */
 	created() {
-		captureLanding(this.portal)
+		if (!this.sampleFields) {
+			captureLanding(this.portal)
+		}
 	},
 
 	methods: {
@@ -852,8 +880,12 @@ export default {
 		 *
 		 * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-landing-pages-form-is-submittable-with-no-portal-session
 		 * @spec openspec/changes/archive/2026-10-07-create-names-its-action/tasks.md#T3
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-picker-miniature-draws-sample-content-never-an-error-or-an-empty-state
 		 */
 		async submit() {
+			if (this.sampleFields) {
+				return
+			}
 			this.status = null
 			this.refusal = ''
 			this.filesNotSent = false

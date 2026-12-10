@@ -13,10 +13,10 @@
 export const metaOf = {
 	key: 'nlFaqList',
 	group: 'content',
-	label: 'Veelgestelde vragen',
+	label: 'Frequently asked questions',
 	nlds: 'Accordion, Heading, Link',
 	synonyms: ['faq', 'vragen', 'veelgestelde vragen', 'antwoorden', 'help'],
-	description: 'Veelgestelde vragen over een onderwerp.',
+	description: 'Frequently asked questions about a topic.',
 	sampleContent: {
 		heading: 'Veelgestelde vragen',
 		all: true,
