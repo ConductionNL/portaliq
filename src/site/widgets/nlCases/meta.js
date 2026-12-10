@@ -13,10 +13,10 @@
 export const metaOf = {
 	key: 'nlCases',
 	group: 'mijn',
-	label: 'Mijn zaken',
+	label: 'My cases',
 	nlds: 'Case Card',
 	synonyms: ['zaken', 'aanvragen', 'lopende zaken', 'cases'],
-	description: 'De zaken van wie is ingelogd.',
+	description: 'The cases of whoever is signed in.',
 	sampleContent: {
 		label: 'Mijn zaken',
 		openOnly: true,

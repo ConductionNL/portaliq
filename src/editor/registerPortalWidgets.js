@@ -32,7 +32,6 @@ import { defineComponent, h } from 'vue'
 import { publicWidgetFor, publicWidgetKeys } from '../site/components/WidgetGrid.vue'
 import FieldListForm from './FieldListForm.vue'
 import { defaultSizeFor, fieldsFor } from '../lib/pageWidgetCatalogue.js'
-import { humanise, widgetLabel } from '../lib/widgetLabels.js'
 import { metas } from '../site/widgets/index.js'
 import { PORTAL_PAGE_SURFACE, portalWidgetEntries } from './portalWidgetEntries.js'
 import { portalWidgetRenderer } from './portalWidgetRenderer.js'
@@ -79,15 +78,6 @@ export function fieldListFormFor(key, fields) {
 	})
 }
 
-/**
- * @param {string} key The widget key.
- * @return {string} The name the boards give it, '' when they give none.
- */
-function boardLabel(key) {
-	const label = widgetLabel(key, {})
-	return label === humanise(key) ? '' : label
-}
-
 let registered = null
 
 /**
@@ -104,7 +94,6 @@ export function registerPortalWidgets() {
 		metas,
 		fieldsFor,
 		defaultSizeFor,
-		labelFor: boardLabel,
 	})
 
 	for (const entry of entries) {

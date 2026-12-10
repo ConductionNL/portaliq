@@ -13,10 +13,10 @@
 export const metaOf = {
 	key: 'nlCalendar',
 	group: 'mijn',
-	label: 'Agenda',
+	label: 'Appointments',
 	nlds: 'Calendar',
 	synonyms: ['kalender', 'planning', 'afspraken', 'binnenkort', 'calendar'],
-	description: 'De afspraken van wie is ingelogd.',
+	description: 'The appointments of whoever is signed in.',
 	sampleContent: {
 		label: 'Agenda',
 		limit: 3,

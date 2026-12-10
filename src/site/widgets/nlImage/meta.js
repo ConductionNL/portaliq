@@ -13,10 +13,10 @@
 export const metaOf = {
 	key: 'nlImage',
 	group: 'content',
-	label: 'Afbeelding',
+	label: 'Image',
 	nlds: 'Image',
 	synonyms: ['afbeelding', 'foto', 'plaatje', 'beeld', 'illustratie'],
-	description: 'Een afbeelding met een beschrijving.',
+	description: 'An image with a description.',
 	sampleContent: {
 		src: '',
 		alt: 'Het stadskantoor',

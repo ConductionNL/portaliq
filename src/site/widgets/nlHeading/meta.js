@@ -13,10 +13,10 @@
 export const metaOf = {
 	key: 'nlHeading',
 	group: 'content',
-	label: 'Kop',
+	label: 'Heading',
 	nlds: 'Heading',
 	synonyms: ['titel', 'kop', 'heading', 'hoofdstuk', 'tussenkop'],
-	description: 'Een kop boven een deel van de pagina.',
+	description: 'A heading above part of the page.',
 	sampleContent: {
 		text: 'Afval scheiden',
 		level: 2,

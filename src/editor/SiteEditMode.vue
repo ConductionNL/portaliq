@@ -189,6 +189,7 @@
 			:excludedPaths="excludedPaths"
 			:formRows="formRows"
 			:mijnPage="mijnPage"
+			:language="editorLanguage"
 			publicOnly />
 
 		<CnPageHistoryDialog
@@ -274,14 +275,14 @@ import '@conduction/nextcloud-vue/css/index.css'
  * The library's catalogue comes along, or every label nextcloud-vue draws in
  * the editor (the widget picker, the publish and history dialogs) stays English.
  *
- * @return {Promise<void>} Resolves when registered.
+ * @return {Promise<string>} The editor's language, once registered.
  *
  * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-portal-editor-speaks-the-editors-nextcloud-language
  */
 async function loadCatalogue() {
 	const lang = await signedInLanguage(document.documentElement.lang || 'nl')
 	if (lang !== 'nl') {
-		return
+		return lang
 	}
 	const [own, library, english] = await Promise.all([
 		import(/* webpackChunkName: "site-editor-nl" */ '../../l10n/source/nl.json'),
@@ -297,6 +298,7 @@ async function loadCatalogue() {
 		'nextcloud-vue',
 		libraryEntries(library.default || library, english.default || english),
 	)
+	return lang
 }
 
 export default {
@@ -398,6 +400,8 @@ export default {
 			}),
 
 			ready: false,
+			// The signed-in editor's language once read; the picker's cards read in it.
+			editorLanguage: '',
 			paletteOpen: false,
 			historyOpen: false,
 			confirmingPublish: false,
@@ -501,7 +505,8 @@ export default {
 	},
 
 	/**
-	 * Bring the Dutch catalogues, then load the page into the editor.
+	 * Bring the Dutch catalogues, then load the page into the editor. The
+	 * editor's language also names the picker's cards.
 	 *
 	 * @return {Promise<void>} Resolves when the page is loaded.
 	 *
@@ -509,7 +514,7 @@ export default {
 	 */
 	async mounted() {
 		try {
-			await loadCatalogue()
+			this.editorLanguage = await loadCatalogue()
 		} catch {
 			// Without the catalogue the editor speaks English. That is a worse
 			// editor, not a broken one, so it still opens.

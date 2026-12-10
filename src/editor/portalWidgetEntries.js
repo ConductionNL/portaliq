@@ -11,6 +11,10 @@
  * described here, once. `registerPortalWidgets.js` adds the renderer and the
  * form and registers the result; this module imports no component, so a
  * plain node test reads every entry.
+ *
+ * Names and descriptions are English source strings. The picker reads them in
+ * the editor's language through the site catalogue's widget strings
+ * (`src/shared/i18n/widgets`, see widgetNames.js).
  */
 
 /** The icon a gallery card shows per kind, an MDI name as the registry takes it. */
@@ -27,16 +31,16 @@ export const KIND_ICONS = {
 export const PORTAL_PAGE_SURFACE = 'portal-page'
 
 /**
- * The public keys without a meta of their own. `displayName` is the fallback
- * for a key the boards do not name (widgetLabels.js `PUBLIC_LABELS` wins).
+ * The public keys without a meta of their own, each with its English name
+ * and description.
  *
  * @type {Record<string, {kind: string, displayName: string, description: string, synonyms: Array<string>, sampleContent: object}>}
  */
 export const PORTAL_BLOCKS = {
 	markdown: {
 		kind: 'content',
-		displayName: 'Tekst met opmaak',
-		description: 'Tekst met koppen, vet, cursief, lijsten en links.',
+		displayName: 'Formatted text',
+		description: 'Text with headings, bold, italics, lists and links.',
 		synonyms: ['markdown', 'tekst', 'opmaak', 'artikel'],
 		sampleContent: {
 			markdown: '## Afval scheiden\n\nGooi glas in de **glasbak**.',
@@ -44,8 +48,8 @@ export const PORTAL_BLOCKS = {
 	},
 	siteNavigation: {
 		kind: 'nav',
-		displayName: 'Menu van de site',
-		description: 'Het menu van de site, als blok op de pagina.',
+		displayName: 'Site menu',
+		description: "The site's menu, as a block on the page.",
 		synonyms: ['menu', 'navigatie', 'zijmenu'],
 		sampleContent: {
 			label: 'Menu',
@@ -65,9 +69,8 @@ export const PORTAL_BLOCKS = {
 	},
 	sharedBlock: {
 		kind: 'layout',
-		displayName: 'Gedeeld blok',
-		description:
-			'Een blok dat op meer pagina’s staat en op één plek wordt bijgewerkt.',
+		displayName: 'Shared block',
+		description: 'A block on several pages that you update in one place.',
 		synonyms: ['gedeeld', 'herbruikbaar', 'blok'],
 		sampleContent: {
 			block: 'openingstijden',
@@ -89,8 +92,8 @@ export const PORTAL_BLOCKS = {
 	},
 	contributions: {
 		kind: 'content',
-		displayName: 'Bijdragen uit apps',
-		description: 'Wat de apps van je organisatie op deze pagina laten zien.',
+		displayName: 'Contributions from apps',
+		description: "What your organisation's apps show on this page.",
 		synonyms: ['bijdragen', 'apps', 'koppeling'],
 		sampleContent: {
 			title: 'Regel het bij ons',
@@ -106,9 +109,8 @@ export const PORTAL_BLOCKS = {
 	},
 	federatedSearch: {
 		kind: 'nav',
-		displayName: 'Zoeken in publicaties',
-		description:
-			'Zoeken in de openbare publicaties van je organisatie en anderen.',
+		displayName: 'Search in publications',
+		description: 'Search the public publications of your organisation and others.',
 		synonyms: ['zoeken', 'woo', 'publicaties'],
 		sampleContent: {
 			title: 'Zoek in publicaties',
@@ -136,8 +138,8 @@ export const PORTAL_BLOCKS = {
 	},
 	publicationDetail: {
 		kind: 'content',
-		displayName: 'Publicatie',
-		description: 'De pagina van één openbare publicatie.',
+		displayName: 'Publication page',
+		description: 'The page of one public publication.',
 		synonyms: ['publicatie', 'document', 'woo'],
 		sampleContent: {
 			samplePublication: {
@@ -150,8 +152,8 @@ export const PORTAL_BLOCKS = {
 	},
 	form: {
 		kind: 'forms',
-		displayName: 'Formulier',
-		description: 'Een formulier dat een bezoeker invult en verstuurt.',
+		displayName: 'Form',
+		description: 'A form a visitor fills in and sends.',
 		synonyms: ['formulier', 'aanvraag', 'invullen'],
 		sampleContent: {
 			title: 'Contact',
@@ -165,8 +167,8 @@ export const PORTAL_BLOCKS = {
 	},
 	intakeCatalogue: {
 		kind: 'forms',
-		displayName: 'Aanvragen',
-		description: 'De aanvragen die een bezoeker kan doen, om uit te kiezen.',
+		displayName: 'Requests by topic',
+		description: 'The requests a visitor can make, to choose from.',
 		synonyms: ['aanvragen', 'producten', 'intake'],
 		sampleContent: {
 			heading: 'Aanvragen en meldingen',
@@ -189,8 +191,8 @@ export const PORTAL_BLOCKS = {
 	},
 	intakeForm: {
 		kind: 'forms',
-		displayName: 'Aanvraagformulier',
-		description: 'Het formulier van één aanvraag, stap voor stap.',
+		displayName: 'Request form',
+		description: 'The form of one request, step by step.',
 		synonyms: ['aanvraag', 'formulier', 'intake'],
 		sampleContent: {
 			sampleRender: {
@@ -205,9 +207,8 @@ export const PORTAL_BLOCKS = {
 	},
 	intakeStatus: {
 		kind: 'feedback',
-		displayName: 'Stand van een aanvraag',
-		description:
-			'Hoe het staat met een aanvraag, met de code van het ontvangstbewijs.',
+		displayName: 'Status of a request',
+		description: 'How a request stands, with the code from the receipt.',
 		synonyms: ['status', 'stand', 'ontvangstbewijs'],
 		sampleContent: {
 			sampleStatus: { reference: 'AV-2026-0142', state: 'queued' },
@@ -215,8 +216,8 @@ export const PORTAL_BLOCKS = {
 	},
 	contactForm: {
 		kind: 'forms',
-		displayName: 'Contactformulier',
-		description: 'Een vraag stellen zonder dat er een zaak voor nodig is.',
+		displayName: 'Question form',
+		description: 'Ask a question that needs no case.',
 		synonyms: ['contact', 'vraag', 'formulier'],
 		sampleContent: {
 			intro: 'Stel uw vraag, wij antwoorden binnen vijf werkdagen.',
@@ -233,9 +234,8 @@ export const PORTAL_BLOCKS = {
 	},
 	assistant: {
 		kind: 'nav',
-		displayName: 'Zoekhulp',
-		description:
-			'Een bezoeker stelt een vraag en krijgt antwoord uit de openbare teksten.',
+		displayName: 'Ask the assistant',
+		description: 'A visitor asks a question and gets an answer from the public texts.',
 		synonyms: ['assistent', 'vraag', 'zoekhulp'],
 		sampleContent: {
 			sampleReply: {
@@ -250,9 +250,8 @@ export const PORTAL_BLOCKS = {
 	},
 	publicRecords: {
 		kind: 'content',
-		displayName: 'Openbare lijst uit een app',
-		description:
-			'Een openbare lijst die een app levert, zoals stemmingen of stukken.',
+		displayName: 'Public overviews',
+		description: 'A public list an app provides, such as votes or papers.',
 		synonyms: ['lijst', 'stemmingen', 'stukken', 'register'],
 		sampleContent: {
 			title: 'Overzichten',
@@ -265,8 +264,8 @@ export const PORTAL_BLOCKS = {
 	},
 	report: {
 		kind: 'forms',
-		displayName: 'Melding doen',
-		description: 'Een melding doen zonder account.',
+		displayName: 'Report a problem',
+		description: 'Make a report without an account.',
 		synonyms: ['melding', 'klacht', 'openbare ruimte'],
 		sampleContent: {
 			intro: 'Zag u iets dat niet in orde is? Meld het hier, ook zonder account.',
@@ -279,9 +278,8 @@ export const PORTAL_BLOCKS = {
 	},
 	reportThread: {
 		kind: 'feedback',
-		displayName: 'Opvolging van een melding',
-		description:
-			'De opvolging van een melding, met de code van het ontvangstbewijs.',
+		displayName: 'Your report with its code',
+		description: 'The follow-up of a report, with the code from the receipt.',
 		synonyms: ['melding', 'opvolging', 'status'],
 		sampleContent: {
 			sampleThread: {
@@ -301,23 +299,22 @@ export const PORTAL_BLOCKS = {
 	},
 	hero: {
 		kind: 'content',
-		displayName: 'Openingsbeeld',
-		description:
-			'De brede band bovenaan een pagina, met titel, tekst en knoppen.',
+		displayName: 'Opening banner',
+		description: 'The wide band at the top of a page, with a title, text and buttons.',
 		synonyms: ['hero', 'banner', 'kop', 'beeld'],
 		sampleContent: { title: 'Welkom', subtitle: 'Regel het online' },
 	},
 	search: {
 		kind: 'nav',
-		displayName: 'Zoekveld',
-		description: 'Een zoekveld voor de hele site.',
+		displayName: 'Search bar',
+		description: 'A search field for the whole site.',
 		synonyms: ['zoeken', 'zoekbalk'],
 		sampleContent: { placeholder: 'Zoek op de site' },
 	},
 	section: {
 		kind: 'layout',
-		displayName: 'Sectie',
-		description: 'Een band over de hele breedte, met een kop en tekst.',
+		displayName: 'Section',
+		description: 'A full-width band with a heading and text.',
 		synonyms: ['sectie', 'band', 'blok'],
 		sampleContent: {
 			sampleBody: {
@@ -328,8 +325,8 @@ export const PORTAL_BLOCKS = {
 	},
 	cardGrid: {
 		kind: 'layout',
-		displayName: 'Kaarten',
-		description: 'Kaarten naast elkaar, elk met een titel, tekst en link.',
+		displayName: 'Card grid',
+		description: 'Cards side by side, each with a title, text and link.',
 		synonyms: ['kaarten', 'tegels', 'raster'],
 		sampleContent: {
 			cards: [
@@ -340,8 +337,8 @@ export const PORTAL_BLOCKS = {
 	},
 	card: {
 		kind: 'content',
-		displayName: 'Kaart',
-		description: 'Eén kaart met een titel, tekst en link.',
+		displayName: 'Card',
+		description: 'One card with a title, text and link.',
 		synonyms: ['kaart', 'tegel'],
 		sampleContent: {
 			title: 'Afval',
@@ -350,15 +347,15 @@ export const PORTAL_BLOCKS = {
 	},
 	emptyState: {
 		kind: 'feedback',
-		displayName: 'Lege staat',
-		description: 'Een tekst voor als er nog niets te zien is.',
+		displayName: 'Empty state',
+		description: 'A text for when there is nothing to see yet.',
 		synonyms: ['leeg', 'niets', 'melding'],
 		sampleContent: { title: 'Nog niets te zien' },
 	},
 	glossary: {
 		kind: 'content',
-		displayName: 'Begrippenlijst',
-		description: 'Begrippen met hun uitleg, op alfabet.',
+		displayName: 'Glossary',
+		description: 'Terms with their explanation, in alphabetical order.',
 		synonyms: ['begrippen', 'woordenlijst', 'uitleg'],
 		sampleContent: {
 			title: 'Begrippen',
@@ -390,12 +387,11 @@ export function hasSample(sample) {
  * @param {Record<string, object>} lookups.metas The `nl*` metas.
  * @param {function(string): Array<object>} lookups.fieldsFor The fields of a key.
  * @param {function(string): {gridWidth: number, gridHeight: number}} lookups.defaultSizeFor A key's first size.
- * @param {function(string): string} [lookups.labelFor] The board's name for a key, '' when it has none.
  * @return {{type: string, kind: string, displayName: string, description: string, synonyms: Array<string>, defaultSize: object, sampleContent: object, fields: Array<object>, icon: string}|null} The entry, or null for a key nobody described.
  */
 export function portalWidgetEntry(
 	key,
-	{ metas, fieldsFor, defaultSizeFor, labelFor },
+	{ metas, fieldsFor, defaultSizeFor },
 ) {
 	const meta = metas[key]
 	if (meta) {
@@ -424,7 +420,7 @@ export function portalWidgetEntry(
 	return {
 		type: key,
 		kind: block.kind,
-		displayName: (labelFor && labelFor(key)) || block.displayName,
+		displayName: block.displayName,
 		description: block.description,
 		synonyms: [...block.synonyms],
 		defaultSize: { ...defaultSizeFor(key) },

@@ -12,7 +12,9 @@
  * answer, `publicWidgetKeys()`, not the registry's surfaces: a library type
  * the visitor's page mounts is placeable even when the library lists it for
  * other surfaces. Every other card is shown greyed with "Niet op een
- * openbare pagina" after the available ones, never hidden.
+ * openbare pagina" after the available ones, never hidden. A card's name and
+ * description are English source strings, read in the editor's language
+ * through the translator the host hands in.
  */
 
 import { translate as t } from '@nextcloud/l10n'
@@ -55,16 +57,35 @@ function otherSurfaces(registry) {
 }
 
 /**
+ * A picker card with its name and description in the editor's language.
+ *
+ * @param {object} card A card as `widgetCatalogue` builds it (`title`, `line`).
+ * @param {(key: string) => string} translate The translator.
+ * @return {object} The card, translated.
+ *
+ * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-widget-pickers-cards-read-in-the-editors-language
+ */
+export function translatedCard(card, translate) {
+	return {
+		...card,
+		title: translate(String(card.title || '')),
+		line: card.line ? translate(String(card.line)) : '',
+	}
+}
+
+/**
  * The picker's cards for a public portal page.
  *
  * @param {object} input What to build from.
  * @param {function(object): Array<object>} input.catalogue nextcloud-vue's `widgetCatalogue`.
  * @param {Record<string, object>} input.registry The shared widget registry.
  * @param {Array<string>} input.publicKeys The keys the public renderer mounts.
+ * @param {(key: string) => string} [input.translate] Reads a card's name and description in the editor's language; as written without one.
  * @return {Array<object>} The cards, placeable first, then the greyed ones.
  * @spec openspec/changes/pages-on-shared-widget-gallery/specs/portal-page-designer/spec.md#requirement-the-palette-must-mark-widgets-that-cannot-render-on-a-public-page
+ * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-widget-pickers-cards-read-in-the-editors-language
  */
-export function portalCatalogue({ catalogue, registry, publicKeys }) {
+export function portalCatalogue({ catalogue, registry, publicKeys, translate = (key) => key }) {
 	const mounted = new Set(publicKeys || [])
 	const reason = t('portaliq', 'Not on a public page')
 	const cards = catalogue({
@@ -75,7 +96,7 @@ export function portalCatalogue({ catalogue, registry, publicKeys }) {
 	const available = []
 	const greyed = []
 	for (const card of cards) {
-		const rest = { ...card }
+		const rest = translatedCard(card, translate)
 		delete rest.unavailable
 		if (mounted.has(card.type)) {
 			available.push(rest)

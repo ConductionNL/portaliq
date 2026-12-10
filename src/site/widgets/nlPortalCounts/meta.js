@@ -14,7 +14,7 @@
 export const metaOf = {
 	key: 'nlPortalCounts',
 	group: 'content',
-	label: 'Wat we publiceren, in aantallen',
+	label: 'What we publish, in numbers',
 	nlds: 'Link List, Heading',
 	synonyms: [
 		'aantallen',
@@ -24,7 +24,7 @@ export const metaOf = {
 		'statistiek',
 		'home',
 	],
-	description: 'Hoeveel de site publiceert, per soort.',
+	description: 'How much the site publishes, by kind.',
 	sampleContent: {
 		heading: 'Openbare informatie',
 		by: 'category',

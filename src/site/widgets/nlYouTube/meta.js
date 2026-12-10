@@ -13,10 +13,10 @@
 export const metaOf = {
 	key: 'nlYouTube',
 	group: 'content',
-	label: 'YouTube-video',
+	label: 'YouTube video',
 	nlds: 'YouTube Video',
 	synonyms: ['youtube', 'video', 'film', 'insluiten'],
-	description: 'Een YouTube-video, pas geladen als de bezoeker op afspelen drukt.',
+	description: 'A YouTube video, loaded only when the visitor presses play.',
 	sampleContent: {
 		videoId: '',
 		caption: 'Zo vraag je een vergunning aan',

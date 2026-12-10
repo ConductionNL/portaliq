@@ -174,3 +174,22 @@ The edit mode on the portal SHALL show its own labels, and the labels of the nex
 - **WHEN** the editor opens the menu under the buildiq square
 - **THEN** it reads "Edit page", "Add widget… (while editing)", "Pages…", "Menu…" and "Open in the admin environment"
 - **AND** for an editor whose Nextcloud language is Dutch it reads "Pagina bewerken", "Widget toevoegen… (bij bewerken)", "Pagina’s…", "Menu…" and "In de beheeromgeving openen"
+
+### Requirement: The widget picker's cards read in the editor's language
+
+The name and description on every card of the widget picker SHALL read in the editor's language: the signed-in editor's Nextcloud language on the portal, Nextcloud's own language in the admin designer. Portal widgets SHALL describe themselves in English source strings, translated through the site catalogue's widget strings in Dutch, English, French and German. A language the catalogue does not carry SHALL read English. The visitor's bundle SHALL NOT carry these strings.
+
+#### Scenario: A Dutch editor reads Dutch cards
+- **GIVEN** an editor whose Nextcloud language is Dutch
+- **WHEN** the editor opens "Widget toevoegen"
+- **THEN** the cards read "Tabbladen", "Taalkeuze" and "Misstand melden", each with its Dutch description
+
+#### Scenario: A German editor reads German cards
+- **GIVEN** an editor whose Nextcloud language is German
+- **WHEN** the editor opens the picker
+- **THEN** the cards read "Registerkarten", "Sprachauswahl" and "Problem melden"
+
+#### Scenario: An unknown language reads English
+- **GIVEN** an editor whose Nextcloud language is Spanish
+- **WHEN** the editor opens the picker
+- **THEN** the cards read "Tabs", "Language choice" and "Report a problem"

@@ -13,10 +13,10 @@
 export const metaOf = {
 	key: 'nlStartTiles',
 	group: 'nav',
-	label: 'Starttegels',
+	label: 'Start tiles',
 	nlds: 'Link List, Card',
 	synonyms: ['regelen', 'aanvragen', 'tegels', 'direct regelen', 'start', 'tiles'],
-	description: 'Tegels om mee te beginnen, op de startpagina.',
+	description: 'Tiles to begin with, on the home page.',
 	sampleContent: {
 		heading: 'Waar ben je naar op zoek?',
 		columns: 3,

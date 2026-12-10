@@ -13,10 +13,10 @@
 export const metaOf = {
 	key: 'nlToggletip',
 	group: 'content',
-	label: 'Uitleg bij een woord',
+	label: 'Explanation of a word',
 	nlds: 'Toggletip',
 	synonyms: ['uitleg', 'toelichting', 'wat betekent dit', 'vraagteken', 'begrip'],
-	description: 'Een woord met uitleg die openklapt als je erop klikt.',
+	description: 'A word with an explanation that opens when you click it.',
 	sampleContent: {
 		term: 'Leges',
 		explanation: 'Het bedrag dat je betaalt voor een aanvraag.',

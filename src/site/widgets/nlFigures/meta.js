@@ -13,10 +13,10 @@
 export const metaOf = {
 	key: 'nlFigures',
 	group: 'mijn',
-	label: 'Cijfers',
+	label: 'Figures',
 	nlds: 'Data Summary',
 	synonyms: ['kengetallen', 'overzicht', 'aantallen', 'kpi', 'figures'],
-	description: 'Een paar cijfers op een rij.',
+	description: 'A few figures in a row.',
 	sampleContent: {
 		label: 'Cijfers',
 		items: [

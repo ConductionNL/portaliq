@@ -13,10 +13,10 @@
 export const metaOf = {
 	key: 'nlLinkList',
 	group: 'nav',
-	label: 'Lijst met links',
+	label: 'List of links',
 	nlds: 'Link List',
 	synonyms: ['links', 'verwijzingen', 'menu', 'handige links', 'doorverwijzingen'],
-	description: 'Een rijtje links onder elkaar, met een kop.',
+	description: 'A row of links one below the other, with a heading.',
 	sampleContent: {
 		heading: 'Meer over afval',
 		links: [

@@ -25,6 +25,7 @@ import {
 	portalWidgetEntries,
 	portalWidgetEntry,
 } from '../src/editor/portalWidgetEntries.js'
+import { humanise, widgetLabel } from '../src/lib/widgetLabels.js'
 import { loaders, metas, WIDGET_GROUPS } from '../src/site/widgets/index.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -111,24 +112,22 @@ test('nothing is described that the visitor does not mount', () => {
 
 test('the heading widget reads as the spec says', () => {
 	const entry = portalWidgetEntry('nlHeading', LOOKUPS)
-	assert.equal(entry.displayName, 'Kop')
+	assert.equal(entry.displayName, 'Heading')
 	assert.equal(entry.kind, 'content')
 	assert.deepEqual(entry.defaultSize, { gridWidth: 12, gridHeight: 1 })
 	assert.ok(entry.synonyms.includes('Heading'), 'the NL Design System name')
 	assert.equal(entry.fields, metas.nlHeading.fields)
 })
 
-test('a board name beats the fallback name', () => {
-	const named = portalWidgetEntry('report', {
-		...LOOKUPS,
-		labelFor: (key) => (key === 'report' ? 'Misstand melden' : ''),
-	})
-	assert.equal(named.displayName, 'Misstand melden')
-	const fallback = portalWidgetEntry('siteNavigation', {
-		...LOOKUPS,
-		labelFor: () => '',
-	})
-	assert.equal(fallback.displayName, PORTAL_BLOCKS.siteNavigation.displayName)
+test('a block is named in English, and a Dutch editor reads the board name', () => {
+	const nl = JSON.parse(readFileSync(join(ROOT, 'src/shared/i18n/widgets/nl.json'), 'utf8'))
+	assert.equal(portalWidgetEntry('report', LOOKUPS).displayName, 'Report a problem')
+	for (const [key, block] of Object.entries(PORTAL_BLOCKS)) {
+		const board = widgetLabel(key, {})
+		if (board !== humanise(key)) {
+			assert.equal(nl[block.displayName], board, `${key} reads as the board names it`)
+		}
+	}
 })
 
 test('the registration marks every widget public, on the portal page surface', () => {
