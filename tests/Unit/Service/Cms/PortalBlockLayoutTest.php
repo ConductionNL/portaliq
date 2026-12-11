@@ -282,6 +282,32 @@ class PortalBlockLayoutTest extends TestCase {
 	}//end testATasksEntryMayDrawAsAChecklist()
 
 	/**
+	 * A block may stand without its heading, a tasks block's highlight button
+	 * may be the secondary one; only false and 'secondary' are kept, the
+	 * button on a tasks block only (board rijkshuisstijl/PtOverview).
+	 *
+	 * @return void
+	 */
+	public function testAnEntryMayDropItsHeadingAndATasksButtonMayBeSecondary(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'heading' => false, 'button' => 'secondary'],
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'heading' => 'no', 'button' => 'tertiary', 'order' => 1],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'heading' => false, 'button' => 'secondary', 'order' => 2],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'heading' => false, 'button' => 'secondary'],
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'order' => 1],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'order' => 2, 'heading' => false],
+			],
+			actual: $layout,
+		);
+	}//end testAnEntryMayDropItsHeadingAndATasksButtonMayBeSecondary()
+
+	/**
 	 * A documents block may leave out its add button; only false on a documents block is kept (record-cards).
 	 *
 	 * @return void

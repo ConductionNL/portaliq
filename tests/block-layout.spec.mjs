@@ -529,3 +529,20 @@ test('a tasks block may draw as a checklist whose done rows are ticked (board kv
 	assert.equal(rowIsDone({ state: 'open' }, { field: 'state', in: ['answered'] }), false)
 	assert.equal(rowIsDone({ state: 'answered' }, undefined), false)
 })
+
+// board rijkshuisstijl/PtOverview draws the to-do card under the greeting
+// without a heading, its button white with an edge.
+test('a block may stand without its heading and a highlight button may be the secondary one', () => {
+	const page = { id: 'overzicht', blocks: [{ type: 'tasks', collection: 'vragenAanU', label: 'Wat u nog moet doen', display: 'highlight' }] }
+	const off = withBlockLayout(page, [{ type: 'tasks', collection: 'vragenAanU', heading: false, button: 'secondary' }], 'dossiq', 'nl')
+	assert.equal(off.blocks[0].label, '')
+	assert.equal(off.blocks[0].button, 'secondary')
+	// Only `false` and 'secondary' change them.
+	const kept = withBlockLayout(page, [{ type: 'tasks', collection: 'vragenAanU', heading: 'no', button: 'tertiary' }], 'dossiq', 'nl')
+	assert.equal(kept.blocks[0].label, 'Wat u nog moet doen')
+	assert.equal(kept.blocks[0].button, undefined)
+	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
+	const ministry = withBlockLayout(page, site.portal.blockLayout, 'dossiq', 'nl')
+	assert.equal(ministry.blocks[0].label, '')
+	assert.equal(ministry.blocks[0].button, 'secondary')
+})

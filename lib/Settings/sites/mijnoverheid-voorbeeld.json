@@ -392,7 +392,9 @@
 				"collection": "vragenAanU",
 				"app": "dossiq",
 				"page": "overzicht",
-				"place": "top"
+				"place": "top",
+				"heading": false,
+				"button": "secondary"
 			},
 			{
 				"type": "cta",
@@ -597,6 +599,17 @@
 			"--nldesign-website-account-button-padding-block": "0",
 			"--nldesign-website-account-button-padding-inline": "18px",
 			"--nldesign-website-account-button-radius": "0",
+			"--nldesign-website-account-button-font-size": "0.9375rem",
+			"--nldesign-website-account-row-title-text-decoration-line": "none",
+			"--nldesign-website-badge-border-radius": "2px",
+			"--nldesign-website-badge-font-size": "0.8125rem",
+			"--nldesign-website-badge-padding-inline": "9px",
+			"--nldesign-component-status-badge-info-background-color": "#e8f0f8",
+			"--nldesign-component-status-badge-info-color": "#154273",
+			"--nldesign-component-status-badge-warning-background-color": "#fff1d6",
+			"--nldesign-component-status-badge-warning-color": "#7a4a00",
+			"--nldesign-website-badge-neutral-background-color": "#e3f1e6",
+			"--nldesign-website-badge-neutral-color": "#1e6b34",
 			"--nldesign-website-footer-padding-block-start": "40px",
 			"--nldesign-website-footer-padding-block-end": "32px"
 		}

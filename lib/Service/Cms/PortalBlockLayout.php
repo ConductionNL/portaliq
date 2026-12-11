@@ -204,6 +204,11 @@ class PortalBlockLayout {
 			$out['hidden'] = true;
 		}
 
+		// A block without its heading (board rijkshuisstijl/PtOverview).
+		if (($entry['heading'] ?? null) === false) {
+			$out['heading'] = false;
+		}
+
 		return array_merge($out, $this->typed(entry: $entry, type: $type));
 	}//end drawing()
 
@@ -227,6 +232,11 @@ class PortalBlockLayout {
 			// The unfinished forms too (`drafts`, kept only as true), and the
 			// rows a checklist ticks (`doneWhen`, tasks-checklist-display).
 			$drafts = (($entry['drafts'] ?? null) === true) ? ['drafts' => true] : [];
+			// A highlight card's button as the secondary one (rijkshuisstijl/PtOverview).
+			if (($entry['button'] ?? null) === 'secondary') {
+				$drafts['button'] = 'secondary';
+			}
+
 			$done   = $this->opensRow(when: ($entry['doneWhen'] ?? null));
 			if ($done !== []) {
 				$drafts['doneWhen'] = $done['opensRow'];

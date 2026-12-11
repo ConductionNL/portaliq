@@ -1025,6 +1025,13 @@ export default {
 
 .pq-case-card--lined .pq-case-card__title--board .pq-case-card__link {
 	color: inherit;
+	/* As the lined inbox row: a theme may leave the line to hover and focus. */
+	text-decoration-line: var(--nldesign-website-account-row-title-text-decoration-line, underline);
+}
+
+.pq-case-card--lined .pq-case-card__title--board .pq-case-card__link:hover,
+.pq-case-card--lined .pq-case-card__title--board .pq-case-card__link:focus-visible {
+	text-decoration-line: underline;
 }
 
 .pq-case-card--lined .pq-case-card__tag {

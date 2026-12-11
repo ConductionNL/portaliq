@@ -79,7 +79,8 @@
 				</div>
 				<a
 					v-if="entry.route"
-					class="utrecht-button utrecht-button--primary-action pq-tasks-block__highlight-button"
+					class="utrecht-button pq-tasks-block__highlight-button"
+					:class="block.button === 'secondary' ? 'utrecht-button--secondary-action' : 'utrecht-button--primary-action'"
 					:href="hrefOf(entry.route)"
 					@click.prevent="open(entry)">
 					{{ buttonOf(entry) }}
