@@ -85,6 +85,8 @@
 				}
 			]
 		},
+		"greetingSalutation": true,
+		"greetingDateLine": "lastLogin",
 		"greetingActions": [
 			{
 				"label": "Iets aanvragen of melden",

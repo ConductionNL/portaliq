@@ -1,6 +1,6 @@
 {
 	"set": "voorbeeldzaken",
-	"$comment": "portaliq's part of the Voorbeeldzaken example set (the Ministerie van Voorbeeldzaken, workspace-demo type `ministry`): the portal account of resident Esther van Dam on the citizen portal MijnOverheid (voorbeeld) (site mijnoverheid-voorbeeld, `occ portaliq:example-site:install mijnoverheid-voorbeeld`), her example-resident card on its sign-in page and the `nextcloud` way in that the one-click demo sign-in needs (a change on the installed portal, labelled as the example-resident sign-in; install the site before the set), and three messages in her Berichtenbox about her Woo request on the Wdto, MVZ-2026-1187 (boards rijkshuisstijl/PtOverview and PtCase: the acknowledgement, read; the notice that the request is being handled and today's term extension, both unread, so the Berichtenbox counts 2). Esther also holds a mandate for her father J. van Dam (machtiging-esther-vader, board PtOverview's Machtigingen: 'U handelt ook namens J. van Dam'); he has no account and no case, so the mandate only names him. The case itself, with `portalSubject` her account, is dossiq's fragment of the same set, which installs first, so the messages find it by a lookup on its identifier; Esther and the organisation slug `ministerie-van-voorbeeldzaken` come from OpenRegister's cast. Dates are offsets from the install day and follow the case's status history (received 12 days ago, in progress since 10 days ago). Everything is fictional: the BSN is a test number, J. van Dam is a subject reference without a person behind it, and the e-mail address ends in .example.",
+	"$comment": "portaliq's part of the Voorbeeldzaken example set (the Ministerie van Voorbeeldzaken, workspace-demo type `ministry`): the portal account of resident Esther van Dam on the citizen portal MijnOverheid (voorbeeld) (site mijnoverheid-voorbeeld, `occ portaliq:example-site:install mijnoverheid-voorbeeld`), her example-resident card on its sign-in page and the `nextcloud` way in that the one-click demo sign-in needs (a change on the installed portal, labelled as the example-resident sign-in; install the site before the set), her salutation (mevrouw Van Dam, en Ms Van Dam) and a sign-in 13 days ago at 19:12 that the overview names over its greeting (board PtOverview: 'Welkom, mevrouw Van Dam', 'Laatst ingelogd op ... om 19:12'; the first demo sign-in keeps it as the previous one), and three messages in her Berichtenbox about her Woo request on the Wdto, MVZ-2026-1187 (boards rijkshuisstijl/PtOverview and PtCase: the acknowledgement, read; the notice that the request is being handled and today's term extension, both unread, so the Berichtenbox counts 2). Esther also holds a mandate for her father J. van Dam (machtiging-esther-vader, board PtOverview's Machtigingen: 'U handelt ook namens J. van Dam'); he has no account and no case, so the mandate only names him. The case itself, with `portalSubject` her account, is dossiq's fragment of the same set, which installs first, so the messages find it by a lookup on its identifier; Esther and the organisation slug `ministerie-van-voorbeeldzaken` come from OpenRegister's cast. Dates are offsets from the install day and follow the case's status history (received 12 days ago, in progress since 10 days ago). Everything is fictional: the BSN is a test number, J. van Dam is a subject reference without a person behind it, and the e-mail address ends in .example.",
 	"after": [
 		"dossiq"
 	],
@@ -25,6 +25,12 @@
 				"audience": "citizen",
 				"organisation": "ministerie-van-voorbeeldzaken",
 				"displayName": "{{cast:esther.displayName}}",
+				"salutation": "mevrouw Van Dam",
+				"salutations": {
+					"en": "Ms Van Dam"
+				},
+				"lastLoginAt": "{{datetime:-13 19:12}}",
+				"previousLoginAt": "{{datetime:-13 19:12}}",
 				"identityType": "digid",
 				"identityRef": "{{cast:esther.bsn}}",
 				"status": "active",

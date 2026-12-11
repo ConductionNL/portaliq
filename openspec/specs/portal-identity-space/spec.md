@@ -608,3 +608,37 @@ equal each `where` value, and joins the values with `join` (", " by default), wi
 - **GIVEN** Bakkerij De Gouden Korst, an eenmanszaak whose one officer is Eigenaar
 - **WHEN** its account is created with the same fields
 - **THEN** it claims no partners
+
+### Requirement: A login keeps the time of the sign-in before it
+
+Every sign-in that stamps `lastLoginAt` on an account (a broker login, the Nextcloud way in) SHALL
+write the `lastLoginAt` it replaces as `previousLoginAt`. An account without an earlier sign-in gets
+no `previousLoginAt`. The session SHALL serve the signed-in person's `previousLoginAt`, '' when there
+is none or it is no time. A failed stamp never blocks the sign-in.
+
+#### Scenario: The second sign-in names the first
+- **GIVEN** Esther's account last signed in on 28 November 2026 at 19:12
+- **WHEN** she signs in today
+- **THEN** her account's `lastLoginAt` is now and its `previousLoginAt` is 28 November 2026 19:12
+- **AND** the session answers `previousLoginAt` 28 November 2026 19:12
+
+#### Scenario: The first sign-in
+- **GIVEN** an account that never signed in
+- **WHEN** the person signs in
+- **THEN** only `lastLoginAt` is written and the session answers `previousLoginAt` ''
+
+### Requirement: The session serves the person's salutation
+
+A `portalAccount` MAY carry `salutation` (at most 100 characters), how a portal addresses the person
+in its own language ("mevrouw Van Dam"), and `salutations`, the same per language code ("en": "Ms
+Van Dam"). The session SHALL serve both for the signed-in person, trimmed, an empty value, a value
+of digits only or a key that is no language code left out. Nothing of another account is served.
+
+#### Scenario: Esther's salutation
+- **GIVEN** Esther's account with salutation "mevrouw Van Dam" and salutations `{ "en": "Ms Van Dam" }`
+- **WHEN** her site asks for the session
+- **THEN** it answers salutation "mevrouw Van Dam" and salutations `{ "en": "Ms Van Dam" }`
+
+#### Scenario: An account without one
+- **GIVEN** an account without a salutation
+- **THEN** the session answers salutation '' and salutations `{}`

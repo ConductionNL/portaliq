@@ -14,7 +14,10 @@
 <template>
 	<div class="pq-greeting" data-testid="mijn-greeting">
 		<div class="pq-greeting__text">
-			<p v-if="block.showDate !== false" class="pq-greeting__date">
+			<p
+				v-if="today"
+				class="pq-greeting__date"
+				data-testid="mijn-greeting-date">
 				{{ today }}
 			</p>
 			<h1
@@ -116,7 +119,7 @@
 import NoTranslate from '../NoTranslate.vue'
 import { formatTag } from '../../../shared/readingLanguage.js'
 import { markAround } from '../../lib/markAround.js'
-import { dateLineOf, firstNameOf, greetingActionsFor, greetingFor, greetingLinePartsFor } from './greeting.js'
+import { dateLineOf, firstNameOf, greetingActionsFor, greetingFor, greetingLinePartsFor, lastLoginLineOf, salutationOf } from './greeting.js'
 import { mijnTranslator, siteHref } from './rows.js'
 
 /**
@@ -154,6 +157,10 @@ export default {
 		lineStrong: { type: Array, default: () => [] },
 		/** The organisation button under the line, `{label, route}`, already filled; null draws none. */
 		organisation: { type: Object, default: null },
+		/** The portal's `greetingSalutation`: greet by the session's salutation ("Welkom, mevrouw Van Dam") when it has one. */
+		salutation: { type: Boolean, default: false },
+		/** The portal's `greetingDateLine`: `lastLogin` names the previous sign-in over the greeting instead of today's date. */
+		dateLine: { type: String, default: 'today' },
 	},
 
 	emits: ['navigate'],
@@ -172,7 +179,11 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		words() {
-			return greetingFor(this.session, this.now || new Date(), this.tr, { comma: this.comma })
+			return greetingFor(this.session, this.now || new Date(), this.tr, {
+				comma: this.comma,
+				salutation: this.salutation,
+				locale: this.locale,
+			})
 		},
 
 		/**
@@ -180,14 +191,26 @@ export default {
 		 * @spec openspec/changes/personal-data-left-untranslated/specs/site-chrome/spec.md#requirement-browser-translation-leaves-names-and-personal-data-alone-req-pdu-001
 		 */
 		marked() {
-			return markAround(this.words, firstNameOf(this.session))
+			const salutation = this.salutation ? salutationOf(this.session, this.locale) : ''
+			return markAround(this.words, salutation || firstNameOf(this.session))
 		},
 
 		/**
-		 * @return {string} "Maandag 5 oktober 2026".
+		 * @return {string} "Maandag 5 oktober 2026", "Laatst ingelogd op 28 november 2026 om 19:12" for a portal that names the previous sign-in, or '' for a block without its date.
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		today() {
+			const previous = this.dateLine === 'lastLogin'
+				? lastLoginLineOf(this.session, formatTag(this.locale), this.tr)
+				: ''
+			// The previous sign-in is the portal's own line: it shows over an
+			// app's greeting that leaves today's date out (dossiq's overview).
+			if (previous !== '') {
+				return previous
+			}
+			if (this.block.showDate === false) {
+				return ''
+			}
 			const text = new Intl.DateTimeFormat(
 				formatTag(this.locale),
 				{ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' },

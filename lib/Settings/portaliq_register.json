@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.214.0"
+        "version": "0.215.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.214.0",
+                "version": "0.215.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -865,7 +865,7 @@
                     ]
                 },
                 "icon": "AccountKey",
-                "version": "0.19.0",
+                "version": "0.20.0",
                 "configuration": {
                     "linkedTypes": [
                         "calendar"
@@ -1050,6 +1050,31 @@
                         "type": "string",
                         "format": "date-time",
                         "description": "Timestamp of the most recent successful login."
+                    },
+                    "previousLoginAt": {
+                        "title": "Previous login at",
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "When the person signed in before the most recent login: the lastLoginAt a new login replaced. A portal may name it over its greeting (Laatst ingelogd op ...)."
+                    },
+                    "salutation": {
+                        "title": "Salutation",
+                        "type": "string",
+                        "maxLength": 100,
+                        "description": "How a portal that greets by salutation addresses the person, in the portal's own language.",
+                        "example": "mevrouw Van Dam"
+                    },
+                    "salutations": {
+                        "title": "Salutation per language",
+                        "type": "object",
+                        "description": "The salutation in the site's other languages, by language code.",
+                        "additionalProperties": {
+                            "type": "string",
+                            "maxLength": 100
+                        },
+                        "example": {
+                            "en": "Ms Van Dam"
+                        }
                     },
                     "claims": {
                         "title": "Claims",
@@ -2972,7 +2997,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.98.0",
+                "version": "0.99.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3804,6 +3829,22 @@
                         "type": "boolean",
                         "description": "Whether the date over the greeting starts with a capital (Donderdag 3 december 2026). Off writes it as the language does (donderdag 3 december 2026).",
                         "default": true
+                    },
+                    "greetingSalutation": {
+                        "title": "Greet by salutation",
+                        "type": "boolean",
+                        "description": "Whether the greeting that opens the own area welcomes the person by the salutation on their account (Welkom, mevrouw Van Dam) instead of by the hour and first name. An account without a salutation keeps the greeting by the hour.",
+                        "default": false
+                    },
+                    "greetingDateLine": {
+                        "title": "Line over the greeting",
+                        "type": "string",
+                        "description": "What the line over the greeting says: today's date, or when the person last signed in before this time (Laatst ingelogd op 28 november 2026 om 19:12). Without an earlier sign-in it shows today's date.",
+                        "enum": [
+                            "today",
+                            "lastLogin"
+                        ],
+                        "default": "today"
                     },
                     "greetingLineStrong": {
                         "title": "Bold values in the line under the greeting",

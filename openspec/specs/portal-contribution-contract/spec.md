@@ -3914,6 +3914,34 @@ reads without a count. Only a boolean `true` on an inbox or cases entry changes 
 - **GIVEN** an inbox or cases entry without `allCount`
 - **THEN** its link reads "Alle berichten" or "Alle zaken" alone, as before
 
+### Requirement: A portal may greet by salutation and name the previous sign-in
+
+A portal MAY set `greetingSalutation` true: the greeting that opens the own area then reads
+"Welkom, {salutation}" with the salutation the session serves in the page language ("Welkom,
+mevrouw Van Dam", "Welcome, Ms Van Dam"); a person whose account has no salutation keeps the
+greeting by the hour. A portal MAY set `greetingDateLine` to `lastLogin`: the line over the greeting
+then names the previous sign-in the session serves ("Laatst ingelogd op 28 november 2026 om 19:12",
+"Last signed in on 28 November 2026 at 19:12"), also over an app's greeting block that leaves today's
+date out (`showDate` false); without one the line is today's date, or none for such a block. Unset, both keep
+today's greeting and date. The salutation is left untranslated by the browser, like a first name.
+
+#### Scenario: The ministry's overview welcomes Esther as board rijkshuisstijl/PtOverview
+- **GIVEN** portal `mijnoverheid-voorbeeld` with `greetingSalutation` true and `greetingDateLine` `lastLogin`
+- **AND** Esther van Dam's account has salutation "mevrouw Van Dam" (en "Ms Van Dam") and she last signed in before this time on 28 November 2026 at 19:12
+- **WHEN** she opens Overzicht
+- **THEN** the heading reads "Welkom, mevrouw Van Dam"
+- **AND** the line over it reads "Laatst ingelogd op 28 november 2026 om 19:12"
+- **AND** in English they read "Welcome, Ms Van Dam" and "Last signed in on 28 November 2026 at 19:12"
+
+#### Scenario: No salutation and no earlier sign-in
+- **GIVEN** a portal with both keys set
+- **AND** a resident whose account has no salutation and who signs in for the first time
+- **THEN** the heading greets by the hour and first name and the line over it is today's date
+
+#### Scenario: A portal without the keys is unchanged
+- **GIVEN** a portal without `greetingSalutation` and `greetingDateLine`
+- **THEN** the overview reads "Goedemorgen, <first name>" under today's date, as before
+
 ### Requirement: A record head may carry buttons that open a call to action of the page
 
 An entry of `recordHeads` MAY carry `buttons`, at most three, each with an `action`, a `label`, an
