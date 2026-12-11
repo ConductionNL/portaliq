@@ -116,12 +116,18 @@ class PortalRecordHeads {
 			$one['buttons'] = $buttons;
 		}
 
+		// No way back of the page's own where the trail is the way back
+		// (board rijkshuisstijl/PtCase); only an explicit false says so.
+		if (($head['back'] ?? true) === false) {
+			$one['back'] = false;
+		}
+
 		$translations = $this->translations(translations: ($head['translations'] ?? null));
 		if ($translations !== []) {
 			$one['translations'] = $translations;
 		}
 
-		$shown = array_intersect_key($one, array_flip(['badgeField', 'meta', 'intro', 'buttons', 'trail', 'foot']));
+		$shown = array_intersect_key($one, array_flip(['badgeField', 'meta', 'intro', 'buttons', 'trail', 'foot', 'back']));
 		if ($shown === []) {
 			return null;
 		}

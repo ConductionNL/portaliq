@@ -146,5 +146,11 @@ test('a head carries a trail and a foot of in-site links, in the page language',
 	assert.match(page, /data-testid="record-trail"/)
 	assert.match(page, /data-testid="record-foot"/)
 	// The portal's foot is the way back: the head's own back button stays out.
-	assert.match(page, /v-if="recordRows\.length > 1 && !switching && ownFoot\.length === 0"/)
+	assert.match(page, /v-if="recordRows\.length > 1 && !switching && ownFoot\.length === 0 && ownBack"/)
+	// A head may say its trail is the way back (`back: false`, board rijkshuisstijl/PtCase).
+	assert.match(page, /return !\(head && head\.back === false\)/)
+	const ministry = JSON.parse(readFileSync(new URL('../lib/Settings/sites/mijnoverheid-voorbeeld.json', import.meta.url), 'utf8'))
+	const caseHead = ministry.portal.recordHeads.find((head) => head.collection === 'mijnZaken')
+	assert.equal(caseHead.back, false)
+	assert.deepEqual(headLinks(caseHead, 'trail', 'en').map((link) => link.label), ['Overview', 'Open cases'])
 })

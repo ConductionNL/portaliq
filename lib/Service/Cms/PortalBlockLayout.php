@@ -240,6 +240,12 @@ class PortalBlockLayout {
 			return ['upload' => false];
 		}
 
+		// A case block without its withdraw button (board rijkshuisstijl/PtCase
+		// words the right to withdraw inside Uw rechten).
+		if ($type === 'citizenCase' && ($entry['withdraw'] ?? null) === false) {
+			return ['withdraw' => false];
+		}
+
 		// A steps block that draws only the steps reached so far, with a count
 		// line beside its heading (board kvk/PtStatus '5 van 5 stappen klaar').
 		if ($type === 'steps') {

@@ -306,6 +306,30 @@ class PortalBlockLayoutTest extends TestCase {
 	}//end testADocumentsEntryMayLeaveOutItsAddButton()
 
 	/**
+	 * A case block may leave out its withdraw button; only false on a case block is kept (board rijkshuisstijl/PtCase).
+	 *
+	 * @return void
+	 */
+	public function testACaseEntryMayLeaveOutItsWithdrawButton(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'citizenCase', 'collection' => 'mijnZaken', 'withdraw' => false],
+				['type' => 'citizenCase', 'collection' => 'mijnZaken', 'withdraw' => 'no', 'order' => 1],
+				['type' => 'documents', 'collection' => 'mijnZaken', 'withdraw' => false, 'order' => 2],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'citizenCase', 'collection' => 'mijnZaken', 'withdraw' => false],
+				['type' => 'citizenCase', 'collection' => 'mijnZaken', 'order' => 1],
+				['type' => 'documents', 'collection' => 'mijnZaken', 'order' => 2],
+			],
+			actual: $layout,
+		);
+	}//end testACaseEntryMayLeaveOutItsWithdrawButton()
+
+	/**
 	 * A detail block may draw its facts as pairs and carry one in-site
 	 * heading link; a link out of the site, or on another type, is dropped
 	 * (detail-facts-as-pairs, board kvk/PtStatus).

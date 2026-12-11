@@ -396,6 +396,19 @@ test('a documents block may leave out its add button (record-cards)', () => {
 	assert.equal(kvk.blocks[0].label, 'Documenten')
 })
 
+// board rijkshuisstijl/PtCase words the right to withdraw inside Uw rechten, not as a button.
+test('a case block may leave out its withdraw button', () => {
+	const page = { id: 'mijnZaken', blocks: [{ type: 'citizenCase', collection: 'mijnZaken', display: 'actions' }] }
+	const off = withBlockLayout(page, [{ type: 'citizenCase', collection: 'mijnZaken', blockDisplay: 'actions', withdraw: false }], 'dossiq', 'nl')
+	assert.equal(off.blocks[0].withdraw, false)
+	// Only `false` changes it, and only on a case block.
+	const kept = withBlockLayout(page, [{ type: 'citizenCase', collection: 'mijnZaken', blockDisplay: 'actions', withdraw: 'no' }], 'dossiq', 'nl')
+	assert.equal(kept.blocks[0].withdraw, undefined)
+	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
+	const ministry = withBlockLayout(page, site.portal.blockLayout, 'dossiq', 'nl')
+	assert.equal(ministry.blocks[0].withdraw, false)
+})
+
 test('a detail block may draw its facts as pairs with one in-site heading link (board kvk/PtStatus)', () => {
 	const page = withBlockLayout(
 		{ id: 'mijnZaken', blocks: [{ type: 'detail', collection: 'mijnZaken' }] },
