@@ -275,6 +275,7 @@
 				"collection": "mijnZaken",
 				"app": "dossiq",
 				"page": "mijnZaken",
+				"upload": false,
 				"label": "Documenten",
 				"labels": {
 					"en": "Documents"
