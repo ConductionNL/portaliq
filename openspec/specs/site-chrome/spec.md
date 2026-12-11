@@ -96,7 +96,7 @@ A portal's `footer.ground` MAY be `light` (default `brand`) and its `footer.bran
 
 ### Requirement: A portal may hang its logo on a band in the primary colour
 
-A portal's `headerVariant` MAY be `emblem`. Its masthead MUST then hang the portal's logo from the top of the page on a band in the set's primary colour: 54px wide and 100px tall in the middle of the masthead for a visitor, linking home, with the portal's name for screen readers; 76px tall at the start beside the portal's name for a signed-in resident, linking to the own area. At the end it MUST offer each language the page is not in as a link, and for a signed-in resident their initials, their name and a sign-out. The menu bar MUST show only for a signed-in resident, in the primary colour with the current item on the link colour. The `brandHeader` block's `utilityLabel` (text or per language) MAY name a bold first word of the utility line; on this shape the utility line reads as a note above the masthead, without the tools. Board rijkshuisstijl/PtHeader (design-system #1320).
+A portal's `headerVariant` MAY be `emblem`. Its masthead MUST then hang the portal's logo from the top of the page on a band in the set's primary colour: 54px wide and 100px tall in the middle of the masthead for a visitor, linking home, with the portal's name for screen readers; 76px tall at the start beside the portal's name for a signed-in resident, linking to the own area. At the end it MUST offer each language the page is not in as a link, and for a signed-in resident their initials, their name and a sign-out. The menu bar MUST show only for a signed-in resident, in the primary colour with the current item on the link colour. The `brandHeader` block's `utilityLabel` (text or per language) MAY name a bold first word of the utility line; on this shape the utility line reads as a note above the masthead, without the tools. With a `subtitle` (text or per language) the signed-in masthead MUST set its name over the subtitle on two lines, the name the block's `mastheadName` (text or per language) when given, else the portal's name. Board rijkshuisstijl/PtHeader (design-system #1320).
 
 #### Scenario: A visitor on the ministry portal
 - GIVEN MijnOverheid (voorbeeld) with `headerVariant: emblem`, its crown as `logoAsset` and the note "Voorbeeld"
@@ -106,8 +106,14 @@ A portal's `headerVariant` MAY be `emblem`. Its masthead MUST then hang the port
 
 #### Scenario: Esther van Dam signed in
 - WHEN the example resident signs in and opens her overview
-- THEN the crown stands at the start beside "MijnOverheid (voorbeeld)", "ED Esther van Dam" and "Uitloggen" at the end, and the menu bar in the primary colour
+- THEN the crown stands at the start beside "MijnOverheid" over "voorbeeld", "ED Esther van Dam" and "Uitloggen" at the end, and the menu bar in the primary colour
 - @e2e exclude pinned by `tests/header-emblem.spec.mjs` "a signed-in resident sees the emblem beside the name, their initials, the sign-out and the menu bar"
+
+#### Scenario: The wordmark on two lines
+- GIVEN MijnOverheid (voorbeeld)'s `brandHeader` block with `mastheadName` "MijnOverheid" and `subtitle` {nl: "voorbeeld", en: "example"}
+- WHEN the example resident opens an English page signed in
+- THEN the masthead reads "MijnOverheid" in bold over "example", and a portal without a subtitle keeps its name on one line
+- @e2e exclude pinned by `tests/header-emblem.spec.mjs` "a subtitle sets the masthead name over it on two lines"
 
 ### Requirement: The sign-in page must offer each way in as a card for its role
 

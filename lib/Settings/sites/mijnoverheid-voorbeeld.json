@@ -68,6 +68,11 @@
 					"id": "header",
 					"widgetKey": "brandHeader",
 					"props": {
+						"mastheadName": "MijnOverheid",
+						"subtitle": {
+							"nl": "voorbeeld",
+							"en": "example"
+						},
 						"utilityLabel": {
 							"nl": "Voorbeeld",
 							"en": "Example"
@@ -574,6 +579,7 @@
 			"--nldesign-site-page-end-space": "3.5rem",
 			"--nldesign-website-utility-background-color": "#ffe8a3",
 			"--nldesign-website-utility-border-color": "#e0b000",
+			"--nldesign-website-emblem-subtitle-color": "#334155",
 			"--nldesign-website-border-radius-large": "0",
 			"--nldesign-website-account-ground": "on",
 			"--nldesign-website-account-ground-color": "#f8fafc",
