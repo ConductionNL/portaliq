@@ -227,6 +227,7 @@
 						&& !error
 						&& page
 						&& regions.hero.length
+						&& !linkSentShown
 					"
 					data-testid="site-region-hero"
 					:widgets="regions.hero"
@@ -263,6 +264,19 @@
 							v-if="guestLink"
 							:authBase="guestAuthBase"
 							:portal="site.slug || portalSlug" />
+
+						<!-- After "Send me a sign-in link", the portal's status page in
+				     place of the page (board zuidwaard/PtSignIn). -->
+						<EmailLinkSent
+							v-else-if="linkSentShown"
+							class="container"
+							:page="linkSentText"
+							:address="linkSent.address"
+							:at="linkSent.at"
+							:authBase="guestAuthBase"
+							:portal="site.slug || portalSlug"
+							@back="linkSent = null"
+							@resent="linkSent = { ...linkSent, at: $event }" />
 
 						<!-- A mailed way in (an activation, an invitation, one case by
 				     its number) opens before any page (identity-ways-in-screens). -->
@@ -535,6 +549,7 @@
 				<aside
 					v-if="
 						!showSideMenu
+						&& !linkSentShown
 						&& !loading
 						&& !error
 						&& page
@@ -695,6 +710,7 @@ import { asideOf, rowBandsOf } from './lib/gridPlacement.js'
 import { createIdleTracker, idlePreviewWanted } from './lib/idleTracker.js'
 import { instanceRootFrom } from './lib/instanceRoot.js'
 import { languageEntries, requestedLocale } from './lib/languageNav.js'
+import { LINK_SENT_EVENT, linkSentPage } from './lib/linkSent.js'
 import { loadSiteEditor } from './lib/loadSiteEditor.js'
 import { blocksOwnHeading } from './lib/pageHeading.js'
 import { loadPortalApi, portalApiLib } from './lib/portalApiLoader.js'
@@ -787,6 +803,10 @@ const PageArticleBlock = defineAsyncComponent(
 		),
 )
 
+// The page after "Send me a sign-in link" loads only once a link was asked for.
+const EmailLinkSent = defineAsyncComponent(
+	() => import(/* webpackChunkName: "ways-in" */ './components/EmailLinkSent.vue'),
+)
 const NotFoundPage = defineAsyncComponent(
 	() => import('./components/NotFoundPage.vue'),
 )
@@ -868,6 +888,7 @@ export default {
 		BrandHeader,
 		FooterColumns,
 		GuestActionPage,
+		EmailLinkSent,
 		WayInLink,
 		IdleWarningDialog,
 		InstallBanner,
@@ -977,6 +998,9 @@ export default {
 			guestLink: String(window.location.hash).startsWith('#guest/'),
 			// A mailed way in (`#activate=`, `#invitation=`, `#reference=`).
 			wayInLink: hasWayInLink(window.location),
+			// The address and moment a sign-in link was asked for, while the
+			// portal's status page shows (board zuidwaard/PtSignIn), or null.
+			linkSent: null,
 			// The browser's install offer, kept until the banner is in.
 			installOffer: null,
 			site: {},
@@ -1028,6 +1052,25 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The portal's status page after a sign-in link, in the page language, or null.
+		 *
+		 * @return {object|null}
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-the-portal-may-show-a-status-page-after-a-sign-in-link-is-asked-for
+		 */
+		linkSentText() {
+			return linkSentPage(this.site?.authentication, this.site?.locale)
+		},
+
+		/**
+		 * Whether the status page shows in place of the page.
+		 *
+		 * @return {boolean}
+		 */
+		linkSentShown() {
+			return this.linkSent !== null && this.linkSentText !== null
+		},
+
 		/**
 		 * Theme class for the resolved site.
 		 *
@@ -1081,6 +1124,10 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-body-must-be-either-a-widget-grid-or-markdown
 		 */
 		breadcrumbs() {
+			// The page after a sign-in link was asked for sits under Log in.
+			if (this.linkSentShown) {
+				return signInCrumbs('/mijn', this.t, this.hrefForRoute)
+			}
 			// A missing page is no place on the site to trail to (NotFound).
 			if (this.error && this.error.status === 404) {
 				return []
@@ -2120,6 +2167,11 @@ export default {
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-portal-renderer-must-not-depend-on-nextcloud-globals
 	 */
 	watch: {
+		/** Going anywhere leaves the status page after a sign-in link. */
+		route() {
+			this.linkSent = null
+		},
+
 		locale: {
 			immediate: true,
 			/**
@@ -2196,6 +2248,7 @@ export default {
 		}
 		this.route = this.routeFromLocation()
 		window.addEventListener('popstate', this.onPopState)
+		window.addEventListener(LINK_SENT_EVENT, this.onLinkSent)
 		await this.loadSite()
 		captureLanding(this.site.slug || this.portalSlug)
 		await this.loadRoute(this.route)
@@ -2208,6 +2261,7 @@ export default {
 	 */
 	beforeUnmount() {
 		window.removeEventListener('popstate', this.onPopState)
+		window.removeEventListener(LINK_SENT_EVENT, this.onLinkSent)
 		window.removeEventListener('beforeinstallprompt', this.onInstallOffer)
 		this.idleTracker?.stop()
 	},
@@ -2238,6 +2292,20 @@ export default {
 		 */
 		routeFromLocation() {
 			return routeOfLocation(window.location, runtimeConfig())
+		},
+
+		/**
+		 * A sign-in link was asked for: show the portal's status page, when it wrote one.
+		 *
+		 * @param {CustomEvent} event `{detail: {address, at}}`.
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-the-portal-may-show-a-status-page-after-a-sign-in-link-is-asked-for
+		 */
+		onLinkSent(event) {
+			if (this.linkSentText === null) {
+				return
+			}
+			this.linkSent = { address: event.detail.address, at: event.detail.at }
+			window.scrollTo?.(0, 0)
 		},
 
 		/**

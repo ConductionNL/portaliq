@@ -10,6 +10,9 @@
 export default {
 	nl: {
 		'Send me a sign-in link': 'Stuur mij een inloglink',
+		'Send again': 'Opnieuw sturen',
+		'Send again in {time}': 'Opnieuw sturen kan over {time}',
+		'Use another e-mail address': 'Ander e-mailadres gebruiken',
 		'The e-mail address you signed up with':
 			'Het e-mailadres waarmee u bent ingeschreven',
 		'If this address is known to us, you will receive a link.':
@@ -61,6 +64,9 @@ export default {
 		'Your name': 'Uw naam',
 	},
 	en: {
+		'Send again': 'Send again',
+		'Send again in {time}': 'Send again in {time}',
+		'Use another e-mail address': 'Use another e-mail address',
 		'Send me a sign-in link': 'Send me a sign-in link',
 		'The e-mail address you signed up with':
 			'The e-mail address you signed up with',

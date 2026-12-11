@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(PortalSignInText::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Service\Cms\PortalSignInOverlay::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Service\Cms\PortalLinkSentText::class)]
 class PortalSignInTextTest extends TestCase {
 
 	/**

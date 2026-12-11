@@ -34,10 +34,12 @@ class PortalSignInText {
 	/**
 	 * Constructor.
 	 *
-	 * @param PortalSignInOverlay $overlay Writes a language's text over the site's own.
+	 * @param PortalSignInOverlay $overlay  Writes a language's text over the site's own.
+	 * @param PortalLinkSentText  $linkSent The page after a sign-in link is asked for.
 	 */
 	public function __construct(
 		private readonly PortalSignInOverlay $overlay=new PortalSignInOverlay(),
+		private readonly PortalLinkSentText $linkSent=new PortalLinkSentText(),
 	) {
 	}//end __construct()
 
@@ -184,6 +186,12 @@ class PortalSignInText {
 		$kept = $this->withPanel(kept: $kept, page: $page);
 		$kept = $this->withGround(kept: $kept, page: $page);
 		$kept = $this->withUnavailable(kept: $kept, page: $page);
+
+		// The page after "Send me a sign-in link" (board zuidwaard/PtSignIn).
+		$sent = $this->linkSent->project(source: ($page['linkSent'] ?? null));
+		if ($sent !== null) {
+			$kept['linkSent'] = $sent;
+		}
 
 		return $this->withBlocks(kept: $kept, page: $page);
 	}//end signInPage()
