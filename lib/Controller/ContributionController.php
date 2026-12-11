@@ -82,7 +82,6 @@ use OCA\Portaliq\Kernel\Contracts\PortalPdfExportInterface;
 use OCA\Portaliq\Kernel\Contracts\AccountExportInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalRateLimitInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalSchemaReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalTaskGatewayInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalUserDisplayNamesInterface;
@@ -135,7 +134,7 @@ use OCA\Portaliq\Kernel\Contracts\PublicIndexKindsInterface;
  * fail-closed authorisation guards on an auth edge (ADR-005), one per attack
  * surface; collapsing them would trade auditability for a score.
  * @SuppressWarnings(PHPMD.ExcessiveParameterList)   -- one dependency per
- * distinct scoped OpenRegister capability (read/write/file/schema/inbox/audit),
+ * distinct scoped OpenRegister capability (read/write/file/inbox/audit),
  * ADR-022; folding them into a facade would hide which security boundary each
  * handler actually exercises.
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)     -- one handler per public
@@ -164,7 +163,6 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @param PortalObjectWriterInterface $writer Subject-scoped OR writer.
 	 * @param PortalFileWriterInterface $fileWriter Subject-scoped OR file attach.
 	 * @param PortalFileReaderInterface $fileReader Subject-scoped OR file list/download.
-	 * @param PortalSchemaReaderInterface $schemaReader Scoped OR schema-definition reader.
 	 * @param PortalInboxReaderInterface $inboxReader Cross-app inbox aggregation + unread count (portal-inbox-v2).
 	 * @param PortalAuditHookInterface $auditHook Fail-safe audit-record call site (download).
 	 * @param PortalActionForwarderInterface $forwarder Transport half of the A6 action forward
@@ -250,7 +248,6 @@ class ContributionController extends Controller implements PortalProtected {
 		private readonly PortalObjectWriterInterface $writer,
 		private readonly PortalFileWriterInterface $fileWriter,
 		private readonly PortalFileReaderInterface $fileReader,
-		private readonly PortalSchemaReaderInterface $schemaReader,
 		private readonly PortalInboxReaderInterface $inboxReader,
 		private readonly PortalAuditHookInterface $auditHook,
 		private readonly PortalActionForwarderInterface $forwarder,
@@ -2070,85 +2067,6 @@ class ContributionController extends Controller implements PortalProtected {
 			fields: ($collection['fields'] ?? null)
 		) !== null;
 	}//end ownsDownloadObject()
-
-	/**
-	 * Return an OpenRegister schema DEFINITION by slug, for the schema-driven
-	 * portal frontend (the tilburg-woo engine repointed at /portal/api). The
-	 * store fetches a schema by slug to build table headers + forms; the scoped
-	 * API answers it, gated so a subject may only introspect a schema their
-	 * manifest references (via a collection or an action, any register). RBAC is
-	 * bypassed in the reader (schemas are metadata, not subject data), and the
-	 * shape is OpenRegister's own (`properties` etc.) so the store consumes it
-	 * unchanged.
-	 *
-	 * @param string $schema The schema slug.
-	 *
-	 * @return JSONResponse The schema definition, or 401 / 403 / 404.
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#scoped-schema-introspection
-	 */
-	#[PublicPage]
-	#[NoCSRFRequired]
-	#[AnonRateLimit(limit: 120, period: 60)]
-	public function schema(string $schema): JSONResponse {
-		$subject = $this->subject();
-		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
-		}
-
-		// The subject may only introspect a schema their manifest references.
-		if ($this->referencesSchema(subject: $subject, schema: $schema) === false) {
-			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
-		}
-
-		$definition = $this->schemaReader->readSchema(slug: $schema);
-		if ($definition === null) {
-			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
-		}
-
-		return new JSONResponse($definition);
-	}//end schema()
-
-	/**
-	 * Whether a collection or an action of the subject's own manifest names the schema.
-	 *
-	 * @param array<string, mixed> $subject The resolved subject.
-	 * @param string               $schema  The schema slug.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#scoped-schema-introspection
-	 */
-	private function referencesSchema(array $subject, string $schema): bool {
-		$aggregate = $this->registry->aggregateFor(subject: $subject);
-		foreach (($aggregate['contributions'] ?? []) as $contribution) {
-			if ($this->contributionNames(contribution: $contribution, schema: $schema) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end referencesSchema()
-
-	/**
-	 * Whether one contribution's collections or actions name the schema.
-	 *
-	 * @param mixed  $contribution The contribution.
-	 * @param string $schema       The schema slug.
-	 *
-	 * @return bool
-	 */
-	private function contributionNames(mixed $contribution, string $schema): bool {
-		foreach (['collections', 'actions'] as $section) {
-			foreach (($contribution[$section] ?? []) as $entry) {
-				if ((string)($entry['schema'] ?? '') === $schema) {
-					return true;
-				}
-			}
-		}
-
-		return false;
-	}//end contributionNames()
 
 	/**
 	 * Create an object in a collection, owned by the subject.

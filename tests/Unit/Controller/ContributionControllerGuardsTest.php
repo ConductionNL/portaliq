@@ -17,7 +17,6 @@ use OCA\Portaliq\Service\PortalObjectReader;
 use OCA\Portaliq\Tests\Unit\Support\FunctionShadow;
 use OCA\Portaliq\Service\PortalObjectWriter;
 use OCA\Portaliq\Service\PortalPdfExport;
-use OCA\Portaliq\Service\PortalSchemaReader;
 use OCA\Portaliq\Service\PortalSessionService;
 use OCA\Portaliq\Service\SubmissionReceiptService;
 use OCP\AppFramework\Http;
@@ -38,7 +37,7 @@ use OCA\Portaliq\Service\VisibleFromGate;
 use OCA\Portaliq\Service\WriteRefusal;
 
 /**
- * The guards around ContributionController's schema introspection, uploads,
+ * The guards around ContributionController's uploads,
  * forwardable actions, row ids and the PDF export flag, pinned outcome by
  * outcome.
  */
@@ -46,16 +45,15 @@ class ContributionControllerGuardsTest extends TestCase {
 	private const SUBJECT = ['subjectRef' => 'sub-1', 'audience' => 'client', 'organisation' => 'org-1', 'trust' => 'substantial', 'jti' => 'j1'];
 
 	/**
-	 * A controller over the given aggregate, upload and schema reader.
+	 * A controller over the given aggregate, upload and PDF export.
 	 *
 	 * @param array<string, mixed>       $aggregate The subject's aggregate.
 	 * @param mixed                      $upload    What getUploadedFile() answers.
-	 * @param PortalSchemaReader|null    $schemas   The schema reader.
 	 * @param PortalPdfExport|null       $pdf       The PDF export.
 	 *
 	 * @return ContributionController
 	 */
-	private function controller(array $aggregate, mixed $upload=[], ?PortalSchemaReader $schemas=null, ?PortalPdfExport $pdf=null): ContributionController {
+	private function controller(array $aggregate, mixed $upload=[], ?PortalPdfExport $pdf=null): ContributionController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturnMap([['Authorization', 'Bearer client-session-token'], ['Idempotency-Key', '']]);
 		$request->method('getParam')->willReturn('');
@@ -74,7 +72,6 @@ class ContributionControllerGuardsTest extends TestCase {
 			writer: $this->createMock(PortalObjectWriter::class),
 			fileWriter: $this->createMock(PortalFileWriter::class),
 			fileReader: $this->createMock(PortalFileReader::class),
-			schemaReader: ($schemas ?? $this->createMock(PortalSchemaReader::class)),
 			inboxReader: $this->createMock(PortalInboxReader::class),
 			auditHook: $this->createMock(PortalAuditHook::class),
 			forwarder: $this->createMock(PortalActionForwarder::class),
@@ -100,24 +97,18 @@ class ContributionControllerGuardsTest extends TestCase {
 	}//end call()
 
 	/**
-	 * A schema an action references is served; one that only a non-array
-	 * contribution or another section names is refused before it is read.
+	 * The portal API has no route that hands out an OpenRegister schema
+	 * definition, and the controller has no handler for one.
 	 *
 	 * @return void
 	 */
-	public function testSchemaReferencedByAnActionIsServed(): void {
-		$schemas = $this->createMock(PortalSchemaReader::class);
-		$schemas->expects($this->once())->method('readSchema')->with('aanvraag')->willReturn(['title' => 'Aanvraag']);
-		$aggregate = ['contributions' => [['app' => 'a', 'collections' => [['schema' => 'other']], 'pages' => [['schema' => 'aanvraag']]], ['app' => 'b', 'actions' => [['schema' => 'aanvraag']]]]];
+	public function testThePortalApiServesNoSchemaDefinitions(): void {
+		$routes = (string)file_get_contents(filename: dirname(path: __DIR__, levels: 3).'/appinfo/routes.php');
 
-		$controller = $this->controller(aggregate: $aggregate, schemas: $schemas);
-		$this->assertSame(['title' => 'Aanvraag'], $controller->schema('aanvraag')->getData());
-		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->schema('pagesOnly')->getStatus());
-
-		$missing = $this->createMock(PortalSchemaReader::class);
-		$missing->method('readSchema')->willReturn(null);
-		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller(aggregate: $aggregate, schemas: $missing)->schema('aanvraag')->getStatus());
-	}//end testSchemaReferencedByAnActionIsServed()
+		$this->assertStringNotContainsString(needle: '/portal/api/schema/', haystack: $routes);
+		$this->assertStringNotContainsString(needle: "'contribution#schema'", haystack: $routes);
+		$this->assertFalse(condition: method_exists(object_or_class: ContributionController::class, method: 'schema'));
+	}//end testThePortalApiServesNoSchemaDefinitions()
 
 	/**
 	 * An upload is read only when it has no error, a readable temp file and

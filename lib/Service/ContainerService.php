@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/portal-contribution-contract/spec.md#scoped-schema-introspection
+ * @spec exclude Shared container lookup; the requirements it serves sit on its callers.
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use Throwable;
  * Looks a service up in the container, answering null rather than throwing
  * when it is absent or not an object.
  *
- * @spec openspec/specs/portal-contribution-contract/spec.md#scoped-schema-introspection
+ * @spec exclude Shared container lookup; the requirements it serves sit on its callers.
  */
 final class ContainerService {
 	/**
@@ -52,7 +52,7 @@ final class ContainerService {
 	 *
 	 * @return object|null
 	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#scoped-schema-introspection
+	 * @spec exclude Shared container lookup; the requirements it serves sit on its callers.
 	 */
 	public function get(string $id): ?object {
 		try {

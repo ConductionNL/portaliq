@@ -244,7 +244,6 @@ const ROUTES: Record<string, Mode> = {
 	'GET /portal/api/mandates/held': 'read',
 	'POST /portal/api/mandates/held/{id}/stop': 'crossWrite',
 	'GET /portal/api/collections/{register}/{schema}/{id}/files/{fileId}': 'cross',
-	'GET /portal/api/schema/{schema}': 'cross',
 	'POST /portal/api/actions/{appId}/{actionId}': OWN,
 	'POST /portal/api/proposals': OWN,
 	'GET /portal/api/proposals/mine': 'read',

@@ -27,7 +27,6 @@ use OCA\Portaliq\Service\PortalFileWriter;
 use OCA\Portaliq\Service\PortalInboxReader;
 use OCA\Portaliq\Service\PortalObjectReader;
 use OCA\Portaliq\Service\PortalObjectWriter;
-use OCA\Portaliq\Service\PortalSchemaReader;
 use OCA\Portaliq\Service\PortalSessionService;
 use OCA\Portaliq\Service\SubmissionReceiptService;
 use OCA\Portaliq\Tests\Unit\Service\Intake\Fakes\FormSubmitFake;
@@ -192,7 +191,6 @@ class ContributionControllerDraftSendTest extends TestCase {
 			writer: $writer,
 			fileWriter: $this->createMock(PortalFileWriter::class),
 			fileReader: $this->createMock(PortalFileReader::class),
-			schemaReader: $this->createMock(PortalSchemaReader::class),
 			inboxReader: $this->createMock(PortalInboxReader::class),
 			auditHook: $this->createMock(PortalAuditHook::class),
 			forwarder: $this->createMock(PortalActionForwarder::class),

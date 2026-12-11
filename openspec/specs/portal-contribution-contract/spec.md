@@ -613,35 +613,6 @@ owns the attach and is the only writer on this path.
 - AND `PortalFileWriter::attachFile()` is never reached in either case
 - @e2e exclude Fail-closed ordering, not a UI surface — the assertion is that the writer is NEVER CALLED (`expects($this->never())->method('attachFile')`), which is observable only at the seam. Pinned by ContributionControllerTest::testUploadRequiresTheCollectionToOptIntoFileUploads and ::testUploadForeignOrAbsentObjectIs404BeforeAnyAttach; a browser can see the status code but not that no write was attempted.
 
-### Requirement: Scoped schema introspection
-
-`GET /portal/api/schemas/{schema}` returns an OpenRegister schema definition by
-slug so the portal engine can build table headers and forms from the same
-source the server validates against. The caller MUST hold a valid portal
-session (401 otherwise) and MAY only introspect a schema their own aggregated
-manifest references — through a collection or an action, in any register.
-An unreferenced slug is 403 and an unresolvable one is 404, both decided before
-any definition is read. OR RBAC is bypassed inside `PortalSchemaReader` because
-a schema is metadata rather than subject data; the shape returned is
-OpenRegister's own (`properties` etc.) so the SPA store consumes it unchanged.
-
-#### Scenario: A schema the manifest references is served, one it does not is refused
-
-- GIVEN a subject whose manifest references schema `exampleDocument` via a
-  collection, and an unrelated schema `secretThing` it references nowhere
-- WHEN the subject requests each definition
-- THEN `exampleDocument` is returned in OpenRegister's own shape
-- AND `secretThing` is refused without its definition being read
-- @e2e exclude Server-side metadata contract with no distinct UI surface — the SPA consumes this response to build a form it renders elsewhere, so a browser assertion would be testing the form, not the gate. Pinned by ContributionControllerTest::testSchemaServesADefinitionReferencedByACollection, ::testSchemaServesADefinitionReferencedByAnAction and ::testSchemaRefusesASchemaTheManifestDoesNotReference.
-
-#### Scenario: An anonymous caller is refused without a schema being read
-
-- GIVEN a request carrying no valid portal session
-- WHEN a schema definition is requested
-- THEN the response is 401
-- AND `PortalSchemaReader` is never consulted
-- @e2e exclude Fail-closed ordering, not a UI surface — the assertion is that the reader is NEVER CONSULTED, observable only at the seam. Pinned by ContributionControllerTest::testSchemaRefusesAnAnonymousCallerWithoutReadingASchema.
-
 ### Requirement: An action MUST be able to declare which of its fields are references
 
 A `type: create` or `type: update` action SHALL be able to declare

@@ -637,10 +637,6 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // declare `filesDownload: true`. Registered before the /portal/{path}
         // catch-all; the {fileId} segment makes this distinct from the upload route.
         ['name' => 'contribution#downloadFile', 'url' => '/portal/api/collections/{register}/{schema}/{id}/files/{fileId}', 'verb' => 'GET'],
-        // Schema definition by slug (gated to the subject's manifest) for the
-        // schema-driven frontend engine (ADR-063). The store fetches a schema by
-        // slug; the adapter maps /openregister/api/schemas/{slug} here.
-        ['name' => 'contribution#schema', 'url' => '/portal/api/schema/{schema}', 'verb' => 'GET'],
         // Forward a declared endpoint action server-to-server with a signed
         // X-Portal-Subject assertion (contract-v2 T8, ADR-046 A6). Guarded by
         // PortalAuthMiddleware; registered before the /portal/{path} catch-all.

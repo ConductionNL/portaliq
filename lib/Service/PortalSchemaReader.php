@@ -3,13 +3,12 @@
 /**
  * Portaliq Portal Schema Reader
  *
- * Resolves an OpenRegister schema DEFINITION (properties) for the portal's
- * schema-driven frontend (the tilburg-woo engine repointed at /portal/api,
- * ADR-063). A schema is metadata, not subject data — but a portal subject may
- * only introspect a schema their contribution manifest references, so the
- * controller gates this by the manifest before calling here. RBAC/multitenancy
- * are bypassed (portal subjects are not NC users; Portaliq is the trusted
- * intermediary), exactly like the object reader/writer.
+ * Resolves an OpenRegister schema DEFINITION (properties) by slug for the
+ * server-side portal services that need a schema's shape: the manifest
+ * normaliser, file fields, required fields, intake and proposal labels. A
+ * schema is metadata, not subject data, and no definition is handed to the
+ * browser. RBAC/multitenancy are bypassed (portal subjects are not NC users;
+ * Portaliq is the trusted intermediary), exactly like the object reader/writer.
  *
  * @category Service
  * @package  OCA\Portaliq\Service
@@ -23,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/portal-contribution-contract/spec.md#scoped-schema-introspection
+ * @spec exclude Shared OpenRegister schema lookup; the requirements it serves sit on its callers.
  */
 
 declare(strict_types=1);
@@ -36,9 +35,9 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Resolves OpenRegister schema definitions by slug for the portal engine.
+ * Resolves OpenRegister schema definitions by slug for portal services.
  *
- * @spec openspec/specs/portal-contribution-contract/spec.md#scoped-schema-introspection
+ * @spec exclude Shared OpenRegister schema lookup; the requirements it serves sit on its callers.
  */
 class PortalSchemaReader implements PortalSchemaReaderInterface {
 	/**
@@ -73,7 +72,7 @@ class PortalSchemaReader implements PortalSchemaReaderInterface {
 	 * @return array<string, mixed>|null The schema as an array (with `properties`),
 	 *                                   or null when unavailable/not found.
 	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#scoped-schema-introspection
+	 * @spec exclude Shared OpenRegister schema lookup; the requirements it serves sit on its callers.
 	 */
 	public function readSchema(string $slug): ?array {
 		if ($slug === '') {
@@ -187,7 +186,7 @@ class PortalSchemaReader implements PortalSchemaReaderInterface {
 	 *
 	 * @return mixed
 	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#scoped-schema-introspection
+	 * @spec exclude Shared OpenRegister schema lookup; the requirements it serves sit on its callers.
 	 */
 	private function matchesFor(string $slug): mixed {
 		$mapper = $this->schemaMapper();
@@ -210,7 +209,7 @@ class PortalSchemaReader implements PortalSchemaReaderInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#scoped-schema-introspection
+	 * @spec exclude Shared OpenRegister schema lookup; the requirements it serves sit on its callers.
 	 */
 	private function serialised(mixed $schema): array|null {
 		if (is_object($schema) === true && method_exists($schema, 'jsonSerialize') === true) {
