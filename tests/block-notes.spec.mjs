@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { blockNoteFor } from '../src/site/components/mijn/blockNotes.js'
+import { blockNoteFor, lineParts, lineWords } from '../src/site/components/mijn/blockNotes.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
@@ -410,4 +410,61 @@ test('Mijn Zuidwaard notes what withdrawing does under the consents', () => {
 	const en = blockNoteFor([served], { app: 'shillinq', collection: 'myConsents', type: 'collection' }, 'en')
 	assert.equal(en.text, 'An authorisation you withdraw stops from that moment. What has already been applied for continues.')
 	assert.equal(blockNoteFor([served], { app: 'planninq', collection: 'myConsents' }, 'nl'), null, 'only under shillinq\'s block')
+})
+
+// Board rijkshuisstijl/PtCase "Uw rechten" links 'in gebreke stellen' and
+// 'intrekken' inside its sentences: a note's line may hold links of its own.
+test('a line may link in the site or open a call to action of the page', () => {
+	assert.equal(lineParts('Een zin zonder link.'), null)
+	assert.deepEqual(lineParts('Dan kunt u de organisatie [in gebreke stellen](/veelgestelde-vragen).'), [
+		{ text: 'Dan kunt u de organisatie ' },
+		{ text: 'in gebreke stellen', route: '/veelgestelde-vragen' },
+		{ text: '.' },
+	])
+	assert.deepEqual(lineParts('U kunt uw verzoek op elk moment [intrekken](action:withdraw).'), [
+		{ text: 'U kunt uw verzoek op elk moment ' },
+		{ text: 'intrekken', action: 'withdraw' },
+		{ text: '.' },
+	])
+	// A link out of the site, or an action that is no name, reads as its words.
+	assert.deepEqual(lineParts('[weg](//example.com) en [ook](https://example.com) en [niet](action:1x)'), [
+		{ text: 'weg' },
+		{ text: ' en ' },
+		{ text: 'ook' },
+		{ text: ' en ' },
+		{ text: 'niet' },
+	])
+	assert.equal(lineWords('op elk moment [intrekken](action:withdraw).'), 'op elk moment intrekken.')
+})
+
+test('the ministry portal links in gebreke stellen and intrekken in Uw rechten, nl and en', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
+	const [, , rights] = asideNotesFor(site.portal.blockNotes, where, 'nl')
+	assert.equal(rights.title, 'Uw rechten')
+	const [late, , withdraw] = rights.lines.map(lineParts)
+	assert.deepEqual(late[1], { text: 'in gebreke stellen', route: '/veelgestelde-vragen' })
+	assert.deepEqual(withdraw[1], { text: 'intrekken', action: 'withdraw' })
+	assert.equal(lineWords(rights.lines[2]), 'U kunt uw verzoek op elk moment intrekken.')
+	const en = asideNotesFor(site.portal.blockNotes, where, 'en')[2]
+	assert.deepEqual(lineParts(en.lines[0])[1], { text: 'notice of default', route: '/veelgestelde-vragen' })
+	assert.deepEqual(lineParts(en.lines[2])[1], { text: 'withdraw', action: 'withdraw' })
+	// The link lands on an answer about a late decision, in both languages.
+	const faq = (route, locale) => site.pages.find((page) => page.route === route && page.locale === locale)
+	const items = (page) => page.body.widgets.find((widget) => widget.widgetKey === 'nlAccordion').props.items.map((item) => item.title)
+	assert.ok(items(faq('/veelgestelde-vragen', 'nl')).includes('Wat kan ik doen als een besluit te laat is?'))
+	assert.ok(items(faq('/veelgestelde-vragen', 'en')).includes('What can I do when a decision is late?'))
+})
+
+test('a line\'s action opens what the case screen offers, also without its withdraw button', () => {
+	const note = read('src/site/components/mijn/BlockNote.vue')
+	assert.match(note, /part\.action && offers\(part\.action\)/)
+	assert.match(note, /\$emit\('action', part\.action\)/)
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	assert.match(page, /@offers="caseOffers = \$event"/)
+	assert.match(page, /:actions="openableActions"/)
+	assert.match(page, /this\.caseOffers\?\.\[action\]/)
+	const screen = read('src/site/components/e/CitizenCase.vue')
+	// The confirmation hangs on what may be withdrawn, not on the drawn button.
+	assert.match(screen, /v-if="withdrawalOffer\.kind === 'button' && confirming"/)
+	assert.match(screen, /\$emit\('offers', kind === 'button' \? \{ withdraw: \(\) => this\.openWithdraw\(\) \} : \{\}\)/)
 })

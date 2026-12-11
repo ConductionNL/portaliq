@@ -203,7 +203,101 @@ export function laidOut(block, entry, locale) {
 	if (omit.length > 0) {
 		changed.omit = omit
 	}
+	// The order a detail block draws its facts in and the facts it reads as
+	// one (board rijkshuisstijl/PtCase: Periode on one line, Contact last).
+	const order = block.type === 'detail' ? fieldOrderIn(entry.fieldOrder) : []
+	if (order.length > 0) {
+		changed.fieldOrder = order
+	}
+	const joins = block.type === 'detail' ? joinFactsIn(entry.joinFacts, locale) : []
+	if (joins.length > 0) {
+		changed.joinFacts = joins
+	}
 	return changed
+}
+
+/**
+ * Whether a name is a field, optionally with one fact's stored label (1-80
+ * characters, no control character) after a colon.
+ *
+ * @param {unknown} name The name.
+ * @return {boolean}
+ */
+function isOrderName(name) {
+	if (typeof name !== 'string') {
+		return false
+	}
+	const colon = name.indexOf(':')
+	const field = colon < 0 ? name : name.slice(0, colon)
+	const label = colon < 0 ? null : [...name.slice(colon + 1)]
+	return /^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(field)
+		&& (label === null || (label.length >= 1 && label.length <= 80 && label.every((c) => c.charCodeAt(0) > 0x1f && c.charCodeAt(0) !== 0x7f)))
+}
+
+/**
+ * The names a detail block draws first, in this order: each a field or
+ * `<field>:<label>` for one fact of a field of facts, once, at most 20.
+ *
+ * @param {unknown} order The entry's `fieldOrder`.
+ * @return {Array<string>} The names.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-order-a-detail-blocks-facts-and-read-some-as-one
+ */
+export function fieldOrderIn(order) {
+	if (!Array.isArray(order)) {
+		return []
+	}
+	return order
+		.filter(isOrderName)
+		.filter((name, i, all) => all.indexOf(name) === i)
+		.slice(0, 20)
+}
+
+/**
+ * The text per language: `texts[<language>]`, else `texts[<lang>]`, else the fallback.
+ *
+ * @param {object|undefined} texts The texts per language.
+ * @param {string} fallback The text without one.
+ * @param {string} locale The page language.
+ * @return {string}
+ */
+function inLanguage(texts, fallback, locale) {
+	const lang = String(locale || '')
+	const own = texts && typeof texts === 'object' ? (texts[lang] || texts[lang.split('-')[0]]) : ''
+	return String(typeof own === 'string' && own.trim() !== '' ? own : fallback || '').trim()
+}
+
+/**
+ * The facts a detail block reads as one, in the page language: each
+ * `{field, facts, name, label, template}`, two to four facts of a field of
+ * facts by stored label, a template holding `{1}`; at most 5.
+ *
+ * @param {unknown} joins The entry's `joinFacts`.
+ * @param {string} locale The page language.
+ * @return {Array<object>} The joins.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-order-a-detail-blocks-facts-and-read-some-as-one
+ */
+export function joinFactsIn(joins, locale) {
+	if (!Array.isArray(joins)) {
+		return []
+	}
+	const out = []
+	for (const join of joins) {
+		if (!join || typeof join !== 'object' || !Array.isArray(join.facts)) {
+			continue
+		}
+		const facts = join.facts
+			.filter((fact) => typeof fact === 'string' && fact.trim() !== '')
+			.map((fact) => fact.trim())
+			.filter((fact, i, all) => all.indexOf(fact) === i)
+		const name = String(join.label || '').trim()
+		const template = inLanguage(join.templates, join.template, locale)
+		const field = String(join.field || '')
+		if (!/^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(field) || name === '' || !template.includes('{1}') || facts.length < 2 || facts.length > 4) {
+			continue
+		}
+		out.push({ field, facts, name, label: inLanguage(join.labels, name, locale), template })
+	}
+	return out.slice(0, 5)
 }
 
 /**

@@ -180,6 +180,7 @@
 					:note="withOpenableAction(note)"
 					aside
 					:level="sectionLevel"
+					:actions="openableActions"
 					@navigate="$emit('navigate', $event)"
 					@action="openFromAction" />
 			</template>
@@ -456,6 +457,8 @@
 					:display="item.block.display || ''"
 					:link="item.block.link || null"
 					:omit="item.block.omit || []"
+					:fieldOrder="item.block.fieldOrder || []"
+					:joinFacts="item.block.joinFacts || []"
 					:t="tr"
 					:locale="lang"
 					@navigate="$emit('navigate', $event)"
@@ -717,6 +720,7 @@
 				:app="currentContribution ? currentContribution.app || '' : ''"
 				:stepsOnPage="hasStepsBlock"
 				@stepAction="stepAction = $event"
+				@offers="caseOffers = $event"
 				@navigate="$emit('navigate', $event)" />
 
 			<SlotHost
@@ -762,6 +766,7 @@
 					:note="withOpenableAction(note)"
 					aside
 					:level="sectionLevel"
+					:actions="openableActions"
 					@navigate="$emit('navigate', $event)"
 					@action="openFromAction" />
 			</template>
@@ -1014,6 +1019,8 @@ export default {
 			// The case's button at the current step, handed from the case
 			// block to the steps block (case-page-tasks-decision-dates-and-next-step T08).
 			stepAction: null,
+			// What the case screen lets the page's own words open (`withdraw`).
+			caseOffers: {},
 			// The head button that opened its call to action's form, with a
 			// count so pressing it again reopens and refocuses the form.
 			headPick: null,
@@ -1460,6 +1467,20 @@ export default {
 				collection: this.recordPage?.collection || '',
 			})
 			return !(head && head.back === false)
+		},
+
+		/**
+		 * The calls to action a note's line may open now: the head's buttons
+		 * and what the case screen offers.
+		 *
+		 * @return {Array<string>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block
+		 */
+		openableActions() {
+			return [
+				...this.ownHeadButtons.map((button) => button.action),
+				...Object.keys(this.caseOffers || {}),
+			]
 		},
 
 		ownHeadButtons() {
@@ -2014,6 +2035,12 @@ export default {
 			const button = this.ownHeadButtons.find((one) => one.action === action)
 			if (button) {
 				this.openFromHead(button)
+				return
+			}
+			// Else what the case screen offers ("intrekken" inside "Uw rechten").
+			const offered = this.caseOffers?.[action]
+			if (typeof offered === 'function') {
+				offered()
 			}
 		},
 

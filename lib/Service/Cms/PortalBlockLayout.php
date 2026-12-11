@@ -256,7 +256,8 @@ class PortalBlockLayout {
 			return array_merge(
 				$this->opensRow(when: ($entry['opensRow'] ?? null)),
 				$this->headingLink(link: ($entry['link'] ?? null)),
-				$this->omitted(omit: ($entry['omit'] ?? null))
+				$this->omitted(omit: ($entry['omit'] ?? null)),
+				(new PortalBlockLayoutFacts())->forEntry(entry: $entry)
 			);
 		}
 

@@ -11,6 +11,7 @@
 //   node --test tests/detail-fact-list.spec.mjs
 
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { factEntries, isFactListFieldOf } from '../src/site/components/collections/factList.js'
 import { renderSfc } from './support/render-sfc.mjs'
@@ -81,4 +82,38 @@ test('the detail card draws each fact in the field\'s place among the others', a
 	assert.deepEqual([...order].sort((a, b) => a - b), order, 'the facts stand where the field stands')
 	assert.equal((html.match(/data-testid="detail-card-field"/g) || []).length, 5)
 	assert.doesNotMatch(html, /\[object Object\]/)
+})
+
+// board rijkshuisstijl/PtCase 'Uw verzoek': Periode on one line, Contact after Behandeld door.
+test('a block may read facts as one and draw its fields in its own order', async () => {
+	const { fieldOrderIn, joinFactsIn } = await import('../src/site/lib/blockLayout.js')
+	const { joinedFacts, orderedFields } = await import('../src/site/components/collections/factList.js')
+	const stored = [...facts, { label: 'Contact', value: 'Femke de Wit, Woo-coördinator' }]
+	const join = [{ field: 'portalFacts', facts: ['Periode van', 'Periode tot'], label: 'Periode', labels: { en: 'Period' }, template: '{1} tot {2}', templates: { en: '{1} to {2}' } }]
+	const order = fieldOrderIn(['portalFacts', 'assignedGroupPublicName', 'portalFacts:Contact', 'not a field'])
+	assert.deepEqual(order, ['portalFacts', 'assignedGroupPublicName', 'portalFacts:Contact'])
+	const read = (locale) => {
+		const entries = [
+			...factEntries('portalFacts', stored, { locale, t }),
+			{ field: 'assignedGroupPublicName', label: 'Behandeld door', text: 'Team Woo, directie Informatie en Parlement' },
+		]
+		return orderedFields(joinedFacts(entries, joinFactsIn(join, locale)), order).map((e) => `${e.label}: ${e.text}`)
+	}
+	assert.deepEqual(read('nl'), [
+		'Onderwerp: Adviezen en nota\'s over het wetsvoorstel digitale toegang (Wdto)',
+		'Periode: 1 januari 2025 tot 1 november 2026',
+		'Behandeld door: Team Woo, directie Informatie en Parlement',
+		'Contact: Femke de Wit, Woo-coördinator',
+	])
+	assert.equal(read('en-GB')[1], 'Period: 1 January 2025 to 1 November 2026')
+	// A join one of whose facts is missing joins nothing; no order keeps the app's.
+	const half = factEntries('portalFacts', facts.slice(0, 2), { locale: 'nl', t })
+	assert.deepEqual(joinedFacts(half, joinFactsIn(join, 'nl')).map((e) => e.label), ['Onderwerp', 'Periode van'])
+	assert.deepEqual(orderedFields(half, []), half)
+	assert.deepEqual(joinFactsIn([{ ...join[0], template: 'geen plaats' }, { ...join[0], facts: ['Alleen'] }], 'nl'), [])
+	// The ministry site asks for exactly this.
+	const site = JSON.parse(readFileSync(new URL('../lib/Settings/sites/mijnoverheid-voorbeeld.json', import.meta.url), 'utf8'))
+	const block = site.portal.blockLayout.find((entry) => entry.type === 'detail' && entry.label === 'Uw verzoek')
+	assert.deepEqual(fieldOrderIn(block.fieldOrder), order)
+	assert.deepEqual(joinFactsIn(block.joinFacts, 'nl'), joinFactsIn(join, 'nl'))
 })

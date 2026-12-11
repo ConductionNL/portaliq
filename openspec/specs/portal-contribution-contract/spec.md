@@ -1638,6 +1638,18 @@ A collection's `fieldConfigs.<field>` MAY declare `format: facts`. The field the
 - AND in English the labels read Subject, Period from and Period to
 - @e2e exclude pinned by `tests/detail-fact-list.spec.mjs` and `CollectionFieldConfigNormaliserTest::testAFormatAndATemplateAreKeptWhenTheyHold`; checked live on Nextcloud 34 + PostgreSQL 16
 
+### Requirement: A portal may order a detail block's facts and read some as one
+
+A `detail` entry of a portal's `blockLayout` MAY carry `fieldOrder` and `joinFacts`. `fieldOrder` is a list of at most twenty names, each a field or `<field>:<label>` naming one fact of a field of facts (`format: facts`) by the label it is stored under; the detail card MUST draw the entries it names first, in that order (a fact by its own name, else by its field), and the others after them in their own order. `joinFacts` is a list of at most five `{field, facts, label, labels?, template, templates?}`: two to four facts of a field of facts by stored label, the joined fact's label (per language in `labels`) and a template holding `{1}` (per language in `templates`) where `{1}`, `{2}` ... are the facts' texts as the card formats them. The card MUST draw the joined fact in the place of the first of them and leave the others out; a join one of whose facts is missing MUST join nothing. The layout normaliser and the site MUST drop names, joins and templates that do not hold this shape, and both keys on any other block type. Without them the card keeps the app's order with each fact on its own, as before.
+
+#### Scenario: The ministry's Woo request reads as the board draws it
+- GIVEN MijnOverheid (voorbeeld)'s 'Uw verzoek' detail entry carries `fieldOrder` [portalFacts, assignedGroupPublicName, portalFacts:Contact] and joins Periode van and Periode tot as Periode, '{1} tot {2}' (en Period, '{1} to {2}')
+- AND Esther van Dam's MVZ-2026-1187 holds the facts Onderwerp, Periode van, Periode tot, Soort documenten, Ontvangen via and Contact, and Behandeld door
+- WHEN Esther opens the case
+- THEN 'Uw verzoek' reads Onderwerp, Periode '1 januari 2025 tot 1 november 2026', Soort documenten, Ontvangen via, Behandeld door, Contact, as board rijkshuisstijl/PtCase draws it
+- AND in English Period reads '1 January 2025 to 1 November 2026'
+- @e2e exclude pinned by `tests/detail-fact-list.spec.mjs` and `PortalBlockLayoutTest::testADetailEntryMayOrderAndJoinItsFacts`; not checked live
+
 ### Requirement: A contributed page MAY place itself in the menu, per record, or as home (REQ-SMO-020)
 
 The page resolver MUST keep these page keys and drop malformed ones: `group` (a string of 1 to 80 characters), `menu` (only the value `false`), `perRecord` (a collection id of the contribution), `records` (`{ collection, titleFields?, subtitleFields? }`, or a bare collection id read as `{ collection }`) and `home` (only `true`). `perRecord` MUST be dropped unless the page is a record page on the same collection. A page with `menu: false` MUST keep its route and MUST NOT appear in the menu. A page with `perRecord` MUST appear in the menu once per row of that collection the resident may read, under a group titled by the row.
@@ -3635,6 +3647,19 @@ page stays generic.
 - **THEN** that line stands under "Machtigingen en toestemmingen", as board zuidwaard/PtAccount, and reads "An authorisation you withdraw stops from that moment. What has already been applied for continues." in English
 - @e2e exclude pinned by `tests/block-notes.spec.mjs`
 
+
+#### Scenario: A line links inside its sentence
+- **GIVEN** a note line holds `[words](/route)` with an in-site route, or `[words](action:name)`
+- **WHEN** the note is drawn
+- **THEN** the words are a link that opens that route in the site, or a link-styled button that opens that call to action of the page: a head button's action, or what the case screen offers (`withdraw`, while the case may be withdrawn, also when its `citizenCase` block says `withdraw: false`)
+- **AND** a link to anything else, or an action the page cannot open now, reads as its words alone
+
+#### Scenario: Uw rechten links as board rijkshuisstijl/PtCase
+- **GIVEN** portal `mijnoverheid-voorbeeld`'s "Uw rechten" reads "Dan kunt u de organisatie [in gebreke stellen](/veelgestelde-vragen)." and "U kunt uw verzoek op elk moment [intrekken](action:withdraw)."
+- **WHEN** Esther van Dam opens MVZ-2026-1187
+- **THEN** "in gebreke stellen" opens the frequently asked questions, which answer "Wat kan ik doen als een besluit te laat is?", and "intrekken" opens the withdraw confirmation, though no "Aanvraag intrekken" button stands on the page
+- **AND** in English the same links read "notice of default" and "withdraw"
+- @e2e exclude pinned by `tests/block-notes.spec.mjs`
 ### Requirement: A portal may lay out the blocks an app contributes
 
 A portal MAY name `blockLayout`, at most twenty-four entries. An entry names its block by `type` and
