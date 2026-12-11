@@ -864,6 +864,29 @@ class CmsReaderTest extends TestCase {
 	}//end testAGridPageServesItsAsideColumn()
 
 	/**
+	 * A grid page serves the room between its columns it names, as whole
+	 * pixels; a page that names none, or no number, serves none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-name-the-room-between-its-columns
+	 */
+	public function testAGridPageServesTheRoomBetweenItsColumns(): void {
+		$this->withRows(
+			rows: [
+				['title' => 'Home', 'route' => '/', 'body' => ['type' => 'grid', 'columnGap' => '40', 'widgets' => []]],
+				['title' => 'Over', 'route' => '/over', 'body' => ['type' => 'grid', 'columnGap' => 'wide', 'widgets' => []]],
+			]
+		);
+
+		$home = $this->reader->page(portal: 'open-tilburg', route: '/', locale: 'nl', audience: 'anonymous');
+		$over = $this->reader->page(portal: 'open-tilburg', route: '/over', locale: 'nl', audience: 'anonymous');
+
+		$this->assertSame(expected: 40, actual: $home['body']['columnGap']);
+		$this->assertArrayNotHasKey(key: 'columnGap', array: $over['body'], message: 'a gap that is no number is not served');
+	}//end testAGridPageServesTheRoomBetweenItsColumns()
+
+	/**
 	 * A grid page serves the rows it paints on a band, and leaves out a band
 	 * that names no rows; a page without bands serves none.
 	 *

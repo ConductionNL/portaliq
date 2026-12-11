@@ -706,7 +706,7 @@ import {
 } from './lib/crumbWords.js'
 import { documentRouteOf } from './lib/documentRoute.js'
 import { editorBaseFrom, fetchEditingContext } from './lib/editorApi.js'
-import { asideOf, rowBandsOf } from './lib/gridPlacement.js'
+import { asideOf, columnGapOf, rowBandsOf } from './lib/gridPlacement.js'
 import { createIdleTracker, idlePreviewWanted } from './lib/idleTracker.js'
 import { instanceRootFrom } from './lib/instanceRoot.js'
 import { languageEntries, requestedLocale } from './lib/languageNav.js'
@@ -1338,6 +1338,8 @@ export default {
 				heroImage: this.site.heroImage || '',
 				// A fixed-width aside column (site-aside-column).
 				aside: asideOf(this.page && this.page.body),
+				// The room between the columns, when the page names it.
+				columnGap: columnGapOf(this.page && this.page.body),
 				// The Mijn omgeving widgets' data, only with a session
 				// (site-nlds-widget-palette REQ-SNW-012).
 				mijn: this.mijnContext,

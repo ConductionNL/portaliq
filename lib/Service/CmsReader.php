@@ -603,7 +603,7 @@ class CmsReader implements CmsReaderInterface {
 	 * @param array  $row          The stored page.
 	 * @param string $organisation The serving portal's organisation, for shared blocks.
 	 *
-	 * @return array `widgets`, `aside`, `bands` and `trail` when asked for, `regions` and `unknownRegions`.
+	 * @return array `widgets`, `aside`, `columnGap`, `bands` and `trail` when asked for, `regions` and `unknownRegions`.
 	 */
 	private function shapeGrid(array $row, string $organisation): array {
 		$body = (array)($row['body'] ?? []);
@@ -624,24 +624,35 @@ class CmsReader implements CmsReaderInterface {
 		// is reported, not dropped silently. An empty map stays an object.
 		$grouped = $this->regions->group(widgets: $widgets);
 
-		return ['widgets' => $widgets] + $this->shapeAside(body: $body) + $this->shapeBands(body: $body) + $this->shapeTrail(body: $body) + [
+		$layout = $this->shapeColumns(body: $body) + $this->shapeBands(body: $body) + $this->shapeTrail(body: $body);
+
+		return ['widgets' => $widgets] + $layout + [
 			'regions'        => $this->regions->forJson(regions: $grouped['regions']),
 			'unknownRegions' => $grouped['unknownRegions'],
 		];
 	}//end shapeGrid()
 
 	/**
-	 * A fixed-width aside column, when the page asks for one
-	 * (site-aside-column); the site checks the range.
+	 * The page's columns: a fixed-width aside column, when the page asks for
+	 * one (site-aside-column), and the room between its columns, when it
+	 * names one (board rijkshuisstijl/PtStart); the site checks the ranges.
 	 *
 	 * @param array $body The stored body.
 	 *
-	 * @return array `['aside' => ...]`, or nothing.
+	 * @return array `aside` and `columnGap` when asked for, or nothing.
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-give-its-aside-a-fixed-width
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-name-the-room-between-its-columns
 	 */
-	private function shapeAside(array $body): array {
+	private function shapeColumns(array $body): array {
+		$columns = [];
+		if (is_numeric($body['columnGap'] ?? null) === true) {
+			$columns['columnGap'] = (int) $body['columnGap'];
+		}
+
 		$aside = $body['aside'] ?? null;
 		if (is_array($aside) === false || is_numeric($aside['width'] ?? null) === false) {
-			return [];
+			return $columns;
 		}
 
 		$gap = null;
@@ -649,8 +660,8 @@ class CmsReader implements CmsReaderInterface {
 			$gap = (int) $aside['gap'];
 		}
 
-		return ['aside' => ['width' => (int) $aside['width'], 'gap' => $gap]];
-	}//end shapeAside()
+		return ['aside' => ['width' => (int) $aside['width'], 'gap' => $gap]] + $columns;
+	}//end shapeColumns()
 
 	/**
 	 * The rows the page paints on a band of the theme, when it names any

@@ -495,7 +495,10 @@
 			"--nldesign-component-step-bar-todo-color": "#cbd5e1",
 			"--utrecht-unordered-list-font-size": "var(--utrecht-paragraph-font-size, var(--utrecht-document-font-size))",
 			"--utrecht-ordered-list-font-size": "var(--utrecht-paragraph-font-size, var(--utrecht-document-font-size))",
-			"--nldesign-site-page-end-space": "3.5rem"
+			"--nldesign-site-page-end-space": "3.5rem",
+			"--nldesign-website-utility-background-color": "#ffe8a3",
+			"--nldesign-website-utility-border-color": "#e0b000",
+			"--nldesign-website-border-radius-large": "0"
 		}
 	},
 	"forms": [],
@@ -760,6 +763,7 @@
 			"locale": "nl",
 			"body": {
 				"type": "grid",
+				"columnGap": 40,
 				"widgets": [
 					{
 						"id": "mo-start-01-hero",
@@ -774,7 +778,7 @@
 							"subtitle": "voorbeeld",
 							"headingLevel": 1,
 							"notice": {
-								"lead": "Nieuw: lopende zaken van de gemeente",
+								"lead": "2 december 2026 | Nieuw: lopende zaken van de gemeente",
 								"text": "U ziet nu ook de zaken die u bij een aangesloten gemeente heeft lopen, met de stappen en de termijn.",
 								"linkLabel": "Lees meer",
 								"linkHref": "/over-deze-site"
@@ -1705,6 +1709,7 @@
 			"locale": "en",
 			"body": {
 				"type": "grid",
+				"columnGap": 40,
 				"widgets": [
 					{
 						"id": "mo-start-01-hero-en",
@@ -1719,7 +1724,7 @@
 							"subtitle": "example",
 							"headingLevel": 1,
 							"notice": {
-								"lead": "New: open cases from your municipality",
+								"lead": "2 December 2026 | New: open cases from your municipality",
 								"text": "You now also see your open cases at a connected municipality, with their steps and deadline.",
 								"linkLabel": "Read more",
 								"linkHref": "/over-deze-site"
