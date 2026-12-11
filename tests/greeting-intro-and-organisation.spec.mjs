@@ -105,3 +105,29 @@ test('a closed case never counts as waiting, and an unknown count says nothing',
 	assert.equal(greetingCountsFor(clauses, { rows, collection, yourTurn, today }, 'nl'), '')
 	assert.equal(greetingCountsFor([{ count: 'everything', one: 'alles' }], { rows: boardRows, collection, yourTurn, today }, 'nl'), '')
 })
+
+// Board rijkshuisstijl/PtOverview: "U heeft 2 nieuwe berichten en 1 zaak die op u wacht."
+const ministryClauses = [
+	{ count: 'unread', one: 'u heeft {count} nieuw bericht', other: 'u heeft {count} nieuwe berichten', labels: { en: { one: 'you have {count} new message', other: 'you have {count} new messages' } } },
+	{ count: 'yourTurn', one: '{count} zaak die op u wacht', other: '{count} zaken die op u wachten', labels: { en: { one: '{count} case waiting for you', other: '{count} cases waiting for you' } } },
+]
+
+test('unread counts the messages handed in, beside the cases that wait', () => {
+	const rows = [{ turn: 'applicant' }, { turn: 'handler' }]
+	assert.equal(
+		greetingCountsFor(ministryClauses, { rows, collection, yourTurn, today, unread: 2 }, 'nl'),
+		'U heeft 2 nieuwe berichten en 1 zaak die op u wacht.',
+	)
+	assert.equal(
+		greetingCountsFor(ministryClauses, { rows, collection, yourTurn, today, unread: 1 }, 'en'),
+		'You have 1 new message and 1 case waiting for you.',
+	)
+})
+
+test('no unread messages, or none handed in, leaves the unread clause out', () => {
+	const rows = [{ turn: 'applicant' }]
+	assert.equal(greetingCountsFor(ministryClauses, { rows, collection, yourTurn, today, unread: 0 }, 'nl'), '1 zaak die op u wacht.')
+	assert.equal(greetingCountsFor(ministryClauses, { rows, collection, yourTurn, today }, 'nl'), '1 zaak die op u wacht.')
+	assert.equal(greetingCountsFor(ministryClauses.slice(0, 1), { rows: [], unread: 'x' }, 'nl'), '')
+	assert.equal(greetingCountsFor(ministryClauses.slice(0, 1), { unread: 3 }, 'nl'), 'U heeft 3 nieuwe berichten.')
+})
