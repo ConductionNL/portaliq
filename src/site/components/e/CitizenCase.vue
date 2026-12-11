@@ -466,9 +466,9 @@
 		</button>
 
 		<WithdrawCaseConfirm
-			v-if="withdrawal.kind === 'button' && confirming"
+			v-if="withdrawalOffer.kind === 'button' && confirming"
 			:t="t"
-			:confirmText="withdrawal.confirmText"
+			:confirmText="withdrawalOffer.confirmText"
 			:busy="busy"
 			@confirm="onWithdraw"
 			@cancel="closeWithdraw" />
@@ -574,7 +574,7 @@ export default {
 		initialQuestionStates: { type: Object, default: null },
 	},
 
-	emits: ['navigate', 'stepAction'],
+	emits: ['navigate', 'stepAction', 'offers'],
 
 	data() {
 		return {
@@ -720,10 +720,16 @@ export default {
 			)
 		},
 
+		/** Whether and how the case may be withdrawn, whatever this screen draws for it. */
+		withdrawalOffer() {
+			return withdrawalView(this.data?.withdrawal, this.caseRow)
+		},
+
 		withdrawal() {
 			// A portal that words the right to withdraw elsewhere draws no
-			// button here (blockLayout `withdraw: false`); the state stays.
-			const view = withdrawalView(this.data?.withdrawal, this.caseRow)
+			// button here (blockLayout `withdraw: false`); the state stays,
+			// and the page's own words may still open the confirmation.
+			const view = this.withdrawalOffer
 			return view.kind === 'button' && this.block?.withdraw === false ? { ...view, kind: 'none' } : view
 		},
 
@@ -816,6 +822,16 @@ export default {
 			},
 		},
 
+		// What the page's own words may open on this case: withdrawing, while
+		// the case may be withdrawn, also without the button (`withdraw: false`,
+		// board rijkshuisstijl/PtCase links "intrekken" inside "Uw rechten").
+		'withdrawalOffer.kind': {
+			immediate: true,
+			handler(kind) {
+				this.$emit('offers', kind === 'button' ? { withdraw: () => this.openWithdraw() } : {})
+			},
+		},
+
 		mandateId() {
 			this.load()
 		},
@@ -830,6 +846,7 @@ export default {
 
 	beforeUnmount() {
 		this.stopFollowing()
+		this.$emit('offers', {})
 	},
 
 	methods: {
@@ -1297,6 +1314,8 @@ export default {
 		 */
 		openWithdraw() {
 			this.notice = ''
+			// Opened from the page's own words, not the button: focus goes back there.
+			this.withdrawOpener = globalThis.document?.activeElement || null
 			this.confirming = true
 		},
 
@@ -1309,7 +1328,7 @@ export default {
 		 */
 		closeWithdraw() {
 			this.confirming = false
-			this.$nextTick(() => this.$refs.withdrawButton?.focus())
+			this.$nextTick(() => (this.$refs.withdrawButton || this.withdrawOpener)?.focus?.())
 		},
 
 		/**
