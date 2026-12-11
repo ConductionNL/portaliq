@@ -3870,6 +3870,25 @@ portal that says neither draws both buttons as before.
 - **THEN** the crumbs read "Overzicht > Lopende zaken > MVZ-2026-1187" and no "Terug naar Mijn zaken" or "Aanvraag intrekken" button stands on the page
 - **AND** "Uw rechten" still says she can withdraw her request
 
+### Requirement: A portal may lay out a block without its heading and a highlight with the secondary button
+
+An entry of `blockLayout` MAY say `heading: false`: the block then draws without its heading, where
+the portal places it under another one. A tasks block without a heading shows only while it has
+rows, so nothing to do draws nothing. A `tasks` entry MAY say `button: "secondary"`: the button on
+each highlight card is then the secondary button instead of the primary one. Only a boolean `false`
+and the word `secondary` change them; a portal that says neither draws the block as before. The
+server keeps `heading` on any entry and `button` on a tasks entry only.
+
+#### Scenario: The ministry's to-do card as board rijkshuisstijl/PtOverview
+- **GIVEN** portal `mijnoverheid-voorbeeld` places dossiq's `vragenAanU` tasks block on the overview with `heading: false` and `button: "secondary"`
+- **WHEN** Esther van Dam opens Overzicht with a document to send
+- **THEN** the to-do card stands under the greeting without "Wat u nog moet doen" above it
+- **AND** its "Document toevoegen" is the secondary button, white with the action colour's edge
+
+#### Scenario: A portal that says neither
+- **GIVEN** a tasks entry without `heading` and `button`
+- **THEN** the block keeps the app's heading and its highlight's primary button
+
 ### Requirement: A record head may carry buttons that open a call to action of the page
 
 An entry of `recordHeads` MAY carry `buttons`, at most three, each with an `action`, a `label`, an

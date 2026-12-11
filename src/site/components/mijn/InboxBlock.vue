@@ -647,6 +647,14 @@ export default {
 .pq-inbox-block__plain--lined .pq-inbox-block__plain-title {
 	font-size: 1rem;
 	color: inherit;
+	/* A theme may draw the row's title without its line, the line on hover
+	   and focus (board rijkshuisstijl/PtOverview); default underlined. */
+	text-decoration-line: var(--nldesign-website-account-row-title-text-decoration-line, underline);
+}
+
+.pq-inbox-block__plain--lined .pq-inbox-block__plain-title:hover,
+.pq-inbox-block__plain--lined .pq-inbox-block__plain-title:focus-visible {
+	text-decoration-line: underline;
 }
 
 .pq-inbox-block__plain--lined .pq-inbox-block__recent-line {

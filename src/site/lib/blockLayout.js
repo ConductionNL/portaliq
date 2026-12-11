@@ -131,6 +131,11 @@ export function laidOut(block, entry, locale) {
 	if (label !== '') {
 		changed.label = label
 	}
+	// A block without its heading (board rijkshuisstijl/PtOverview draws the
+	// to-do card under the greeting with none): only a boolean false.
+	if (entry.heading === false) {
+		changed.label = ''
+	}
 	// One line under each item, filled from its record by the block.
 	const line = labelIn(entry, locale, 'line', 'lines')
 	if (line !== '') {
@@ -155,6 +160,11 @@ export function laidOut(block, entry, locale) {
 	// (frankendesk/PtOverview: the draft Uittreksel under Vraagt uw actie).
 	if (block.type === 'tasks' && entry.drafts === true) {
 		changed.drafts = true
+	}
+	// A highlight card whose button is the secondary one (board
+	// rijkshuisstijl/PtOverview: 'Document toevoegen' white with a blue edge).
+	if (block.type === 'tasks' && entry.button === 'secondary') {
+		changed.button = 'secondary'
 	}
 	// The rows a checklist draws ticked: those whose `doneWhen.field` holds
 	// one of `doneWhen.in` (tasks-checklist-display).

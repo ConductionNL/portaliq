@@ -5291,6 +5291,9 @@ body:has(.pq-plain__header) .pq-site__skip {
 	.pq-site .pq-account .utrecht-button-link--secondary-action {
 		border-width: var(--nldesign-website-account-button-border-width, 2px);
 		font-weight: var(--nldesign-website-account-button-font-weight, 500);
+		/* Board rijkshuisstijl/PtOverview sets its buttons in 15px; without
+		   the token the size the Utrecht button had. */
+		font-size: var(--nldesign-website-account-button-font-size, var(--utrecht-button-font-size));
 		text-decoration-line: none;
 	}
 }
