@@ -392,6 +392,62 @@ class PortalBlockLayoutTest extends TestCase {
 	}//end testADetailEntryMayLeaveFieldsOut()
 
 	/**
+	 * A detail block may order its fields and facts and read some facts as
+	 * one; bad names, half joins and both keys on another type are dropped
+	 * (board rijkshuisstijl/PtCase: Periode on one line, Contact last).
+	 *
+	 * @return void
+	 */
+	public function testADetailEntryMayOrderAndJoinItsFacts(): void {
+		$join   = [
+			'field'     => 'portalFacts',
+			'facts'     => ['Periode van', 'Periode tot', 'Periode van'],
+			'label'     => 'Periode',
+			'labels'    => ['en' => 'Period', 'not a locale' => 'x'],
+			'template'  => '{1} tot {2}',
+			'templates' => ['en' => '{1} to {2}', 'de' => 'ohne Platz'],
+		];
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				[
+					'type'       => 'detail',
+					'collection' => 'mijnZaken',
+					'fieldOrder' => ['portalFacts', 'assignedGroupPublicName', 'portalFacts:Contact', 'portalFacts', 'not a field', "x:\n", 7],
+					'joinFacts'  => [
+						$join,
+						['field' => 'portalFacts', 'facts' => ['Alleen'], 'label' => 'Een', 'template' => '{1}'],
+						['field' => 'portalFacts', 'facts' => ['A', 'B'], 'label' => 'Geen plaats', 'template' => 'A en B'],
+						'not a join',
+					],
+				],
+				['type' => 'steps', 'collection' => 'mijnZaken', 'fieldOrder' => ['deadline'], 'joinFacts' => [$join], 'order' => 1],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				[
+					'type'       => 'detail',
+					'collection' => 'mijnZaken',
+					'fieldOrder' => ['portalFacts', 'assignedGroupPublicName', 'portalFacts:Contact'],
+					'joinFacts'  => [
+						[
+							'field'     => 'portalFacts',
+							'facts'     => ['Periode van', 'Periode tot'],
+							'label'     => 'Periode',
+							'template'  => '{1} tot {2}',
+							'labels'    => ['en' => 'Period'],
+							'templates' => ['en' => '{1} to {2}'],
+						],
+					],
+				],
+				['type' => 'steps', 'collection' => 'mijnZaken', 'order' => 1],
+			],
+			actual: $layout,
+		);
+	}//end testADetailEntryMayOrderAndJoinItsFacts()
+
+	/**
 	 * A steps block may draw only the reached steps with a count line; on
 	 * another type, or as anything but true, `reached` is dropped
 	 * (steps-reached-and-count, board kvk/PtStatus).

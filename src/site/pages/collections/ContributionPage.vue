@@ -457,6 +457,8 @@
 					:display="item.block.display || ''"
 					:link="item.block.link || null"
 					:omit="item.block.omit || []"
+					:fieldOrder="item.block.fieldOrder || []"
+					:joinFacts="item.block.joinFacts || []"
 					:t="tr"
 					:locale="lang"
 					@navigate="$emit('navigate', $event)"

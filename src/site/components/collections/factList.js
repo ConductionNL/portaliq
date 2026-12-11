@@ -96,7 +96,65 @@ export function factEntries(field, value, { locale, t }) {
 		if (text === '') {
 			continue
 		}
-		entries.push({ field: `${field}.${entries.length}`, label, text, render })
+		entries.push({ field: `${field}.${entries.length}`, of: field, name: String(fact.label || '').trim(), label, text, render })
 	}
 	return entries
+}
+
+/**
+ * The entries with each join's facts read as one, in the place of the first
+ * of them: its label, and its template with `{1}`, `{2}` ... the facts' texts
+ * in the join's order. A join one of whose facts is missing joins nothing,
+ * so its facts read as they are.
+ *
+ * @param {Array<object>} entries The card's entries, facts carrying `of` and `name`.
+ * @param {Array<object>} joins The block's joinFacts (`joinFactsIn`).
+ * @return {Array<object>} The entries.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-order-a-detail-blocks-facts-and-read-some-as-one
+ */
+export function joinedFacts(entries, joins) {
+	let out = entries
+	for (const join of Array.isArray(joins) ? joins : []) {
+		const parts = join.facts.map((name) => out.find((entry) => entry.of === join.field && entry.name === name))
+		if (parts.some((part) => !part)) {
+			continue
+		}
+		const text = join.template.replace(/\{(\d)\}/g, (place, n) => parts[Number(n) - 1]?.text ?? place)
+		const joined = { field: parts[0].field, of: join.field, name: join.name, label: join.label, text, render: 'text' }
+		out = out.flatMap((entry) => {
+			if (entry === parts[0]) {
+				return [joined]
+			}
+			return parts.includes(entry) ? [] : [entry]
+		})
+	}
+	return out
+}
+
+/**
+ * The entries in the block's order: an entry named in it (a fact as
+ * `<field>:<label>`, else by its field) comes in that place; the others
+ * follow, in their own order.
+ *
+ * @param {Array<object>} entries The card's entries.
+ * @param {Array<string>} order The block's fieldOrder.
+ * @return {Array<object>} The entries.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-order-a-detail-blocks-facts-and-read-some-as-one
+ */
+export function orderedFields(entries, order) {
+	if (!Array.isArray(order) || order.length === 0) {
+		return entries
+	}
+	const rank = (entry) => {
+		const own = entry.of ? order.indexOf(`${entry.of}:${entry.name}`) : -1
+		const field = order.indexOf(entry.of || entry.field)
+		if (own >= 0) {
+			return own
+		}
+		return field >= 0 ? field : order.length
+	}
+	return entries
+		.map((entry, i) => ({ entry, i, rank: rank(entry) }))
+		.sort((a, b) => a.rank - b.rank || a.i - b.i)
+		.map(({ entry }) => entry)
 }

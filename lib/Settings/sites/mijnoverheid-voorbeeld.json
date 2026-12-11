@@ -268,7 +268,22 @@
 					"en": "Your request"
 				},
 				"display": "pairs",
-				"omit": ["identifier", "title", "statusPublicLabel", "statusPublicDescription", "startDate", "plannedDecisionDate", "deadline", "receivedAt", "termStartsAt", "receivedOutsideWorkingHours"]
+				"omit": ["identifier", "title", "statusPublicLabel", "statusPublicDescription", "startDate", "plannedDecisionDate", "deadline", "receivedAt", "termStartsAt", "receivedOutsideWorkingHours"],
+				"fieldOrder": ["portalFacts", "assignedGroupPublicName", "portalFacts:Contact"],
+				"joinFacts": [
+					{
+						"field": "portalFacts",
+						"facts": ["Periode van", "Periode tot"],
+						"label": "Periode",
+						"labels": {
+							"en": "Period"
+						},
+						"template": "{1} tot {2}",
+						"templates": {
+							"en": "{1} to {2}"
+						}
+					}
+				]
 			},
 			{
 				"type": "documents",
