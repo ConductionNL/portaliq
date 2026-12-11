@@ -770,11 +770,15 @@ done
 # skip guard looks at the HTTP status, and the site shell answers 200 with its
 # own "Pagina niet gevonden" for an unknown portal, so without the site its 8
 # tests failed instead of skipping (live 6 Dec 2026: 0/8 without, 8/8 with).
+# mijn-kvk-case-page-as-cards and mijnoverheid-overview-and-case-page read
+# mijn-kvk and mijnoverheid-voorbeeld; their own install fallback posts to a
+# route the app does not have, so without the site every test of both specs
+# failed at that step (live 11 Dec 2026: mijn-kvk 0/22 without, 22/22 with).
 # Installed through the app's own command, which is idempotent
 # (a re-run reports "already there"). Best effort and reported either way, like
 # the theme app above: a runner whose install fails says so here, once.
 if [ -n "$OCC" ]; then
-	for EXAMPLE_SITE in zuiddrecht open-publicaties mijn-lindenmark; do
+	for EXAMPLE_SITE in zuiddrecht open-publicaties mijn-lindenmark mijn-kvk mijnoverheid-voorbeeld; do
 		if $OCC portaliq:example-site:install "$EXAMPLE_SITE" >/dev/null 2>&1; then
 			echo "[ci-seed] example site ${EXAMPLE_SITE} installed"
 		else

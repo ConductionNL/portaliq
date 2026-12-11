@@ -9,8 +9,8 @@
  * appointment, and Zuiddrecht's case page that none of it changes.
  *
  * What is real: the mijn-kvk and zuiddrecht example sites (installed by
- * tests/e2e/ci-seed.sh; this spec installs mijn-kvk through the admin API
- * when it is missing), so `recordHeads`, `blockLayout`, `blockNotes` and
+ * tests/e2e/ci-seed.sh, or `occ portaliq:example-site:install mijn-kvk`),
+ * so `recordHeads`, `blockLayout`, `blockNotes` and
  * `texts` come normalised from the server, and the site renders them.
  *
  * What is routed, because dossiq is not on the test instance: the dossiq
@@ -18,11 +18,18 @@
  * (`/portal/api/collections/dossiq/...`), the case's steps, appointments and
  * case screen (documents), in the shapes the portal's own routes answer.
  *
- * The kvk house style lives in the theme app (thematiq), which the test
- * instance does not have either. The kvk set's opt-ins are added as the
- * set's tokens on :root (`--nldesign-website-record-cards: on`, the trail
- * offset, the account button height, the aside tint); every other measure is
- * the token default in css/site-theme.css, which is the board's value.
+ * The kvk house style lives in the theme app (thematiq). ci-seed.sh enables
+ * it when the instance has it, and its kvk set declares the same opt-ins
+ * itself (record-cards on, the -24px trail offset, its own muted colour).
+ * So the scenario's tokens are written on a doubled :root (`SET_ROOT`),
+ * which outranks the set's plain :root: the kvk opt-ins this page needs
+ * (`--nldesign-website-record-cards: on`, the trail offset, the account
+ * button height, the aside tint), the offset at 0 for the run that measures
+ * the page without it, and a set without record-cards as an explicit `off`.
+ * The values in force are the scenario's with or without the theme app
+ * (live 11 Dec 2026: 3 red with thematiq's kvk set before, 22/22 both ways
+ * after); every other measure is the token default in css/site-theme.css,
+ * which is the board's value.
  *
  * The clock is fixed on 9 December 2026, the day the Termijn scenario names.
  *
@@ -48,16 +55,39 @@ const AUDIENCE = 'client'
 const ORGANISATION = 'dev-org'
 const ADMIN = Buffer.from('admin:admin').toString('base64')
 
+/**
+ * The kvk set's muted text colour, as thematiq's css/tokens/kvk.css declares
+ * it (#757575, both --nldesign-color-text-muted and the website muted the
+ * steps count reads first). The stand-in was rgb(89, 89, 89), a value the
+ * set never had, so on an instance with the theme app the set's real colour
+ * showed and the scenario read red.
+ */
+const KVK_MUTED = 'rgb(117, 117, 117)'
+
 /** The kvk set's opt-ins this page needs, as the theme app's set declares them. */
 const KVK_SET = [
 	'--nldesign-website-record-cards: on',
 	'--nldesign-website-record-trail-offset: -24px',
 	'--nldesign-website-account-button-min-height: 48px',
 	'--nldesign-website-account-aside-tint: rgb(232, 241, 250)',
-	'--nldesign-color-text-muted: rgb(89, 89, 89)',
+	`--nldesign-color-text-muted: ${KVK_MUTED}`,
 	'--denhaag-step-marker-size: 32px',
 	'--denhaag-step-marker-connector-checked-outline-color: rgb(0, 128, 0)',
 ]
+
+/**
+ * The selector the scenario's tokens are written on: a doubled :root outranks
+ * the theme app's own set (thematiq's css/tokens/kvk.css declares its tokens
+ * on :root and loads after this spec's style), so the scenario holds with or
+ * without the theme app on the instance.
+ */
+const SET_ROOT = ':root:root'
+
+/** The run that measures the page without the trail offset, over the kvk set's -24px. */
+const NO_OFFSET = '--nldesign-website-record-trail-offset: 0px'
+
+/** A set without record-cards, over the theme app's kvk set when it is on the page. */
+const NO_RECORD_CARDS = ['--nldesign-website-record-cards: off', NO_OFFSET]
 
 /** dossiq's case collection, as its contribution declares it. */
 const ZAKEN = {
@@ -215,8 +245,13 @@ async function openCase(
 	await page.clock.install({ time: new Date(2026, 11, 9, 10, 0, 0) })
 
 	const kvkSet = setup.kvkSet ?? portal === 'mijn-kvk'
+	let tokens: string[] = []
 	if (kvkSet) {
-		const tokens = setup.noOffset ? KVK_SET.filter((t) => !t.includes('trail-offset')) : KVK_SET
+		tokens = setup.noOffset ? [...KVK_SET.filter((t) => !t.includes('trail-offset')), NO_OFFSET] : KVK_SET
+	} else if (portal === 'mijn-kvk') {
+		tokens = NO_RECORD_CARDS
+	}
+	if (tokens.length > 0) {
 		await page.addInitScript((css: string) => {
 			document.addEventListener('DOMContentLoaded', () => {
 				const style = document.createElement('style')
@@ -224,7 +259,7 @@ async function openCase(
 				style.textContent = css
 				document.head.appendChild(style)
 			})
-		}, `:root { ${tokens.join('; ')}; }`)
+		}, `${SET_ROOT} { ${tokens.join('; ')}; }`)
 	}
 
 	if (setup.portalPatch) {
@@ -537,8 +572,8 @@ test.describe('the blocks of the case page', () => {
 		expect(c.x).toBeGreaterThan(h.x + h.width)
 		expect(Math.abs(c.y + c.height / 2 - (h.y + h.height / 2))).toBeLessThan(h.height)
 		// The muted text colour of the set, not the heading's.
-		expect(await style(count, 'color')).toBe('rgb(89, 89, 89)')
-		expect(await style(heading, 'color')).not.toBe('rgb(89, 89, 89)')
+		expect(await style(count, 'color')).toBe(KVK_MUTED)
+		expect(await style(heading, 'color')).not.toBe(KVK_MUTED)
 	})
 
 	test("Fenna's case steps take the set's step type", async ({ page, request }) => {
@@ -807,7 +842,7 @@ test.describe('the lead and the measures of the record card', () => {
 		// The offset does what it did before record-cards: a negative margin on
 		// the trail that pulls it up into the page's top padding, the head
 		// keeping its distance to the trail.
-		await page.addStyleTag({ content: ':root { --nldesign-website-record-trail-offset: -24px; }' })
+		await page.addStyleTag({ content: `${SET_ROOT} { --nldesign-website-record-trail-offset: -24px; }` })
 		await expect.poll(async () => Math.round((await box(page.getByTestId('record-trail'))).y)).toBe(Math.round(trail.y - 24))
 		const moved = await box(page.getByTestId('record-trail'))
 		expect(Math.round((await box(head)).y - (moved.y + moved.height))).toBe(Math.round(gap))
