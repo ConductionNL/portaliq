@@ -70,6 +70,7 @@
 			"data": {
 				"caseId": "{{lookup:zaak}}",
 				"caseReference": "MVZ-2026-1187",
+				"caseTitle": "Woo-verzoek over het wetsvoorstel digitale toegang",
 				"senderRef": "ministerie-van-voorbeeldzaken",
 				"senderName": "Ministerie van Voorbeeldzaken",
 				"recipientRef": "{{cast:esther.uid}}",
@@ -95,6 +96,7 @@
 			"data": {
 				"caseId": "{{lookup:zaak}}",
 				"caseReference": "MVZ-2026-1187",
+				"caseTitle": "Woo-verzoek over het wetsvoorstel digitale toegang",
 				"senderRef": "ministerie-van-voorbeeldzaken",
 				"senderName": "Ministerie van Voorbeeldzaken",
 				"recipientRef": "{{cast:esther.uid}}",
@@ -119,6 +121,7 @@
 			"data": {
 				"caseId": "{{lookup:zaak}}",
 				"caseReference": "MVZ-2026-1187",
+				"caseTitle": "Woo-verzoek over het wetsvoorstel digitale toegang",
 				"senderRef": "ministerie-van-voorbeeldzaken",
 				"senderName": "Ministerie van Voorbeeldzaken",
 				"recipientRef": "{{cast:esther.uid}}",
