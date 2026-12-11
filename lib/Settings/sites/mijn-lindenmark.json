@@ -1435,7 +1435,7 @@
 		{
 			"route": "/diensten",
 			"title": "Alle diensten",
-			"summary": "Alle diensten van het ministerie, per onderwerp. Elke dienst zegt voor wie hij is, wat hij kost en hoe lang het duurt.",
+			"summary": "Elke dienst zegt vooraf voor wie hij is, wat u nodig heeft, wat hij kost en hoe lang het ministerie erover doet. U begint pas als u dat weet.",
 			"status": "published",
 			"locale": "nl",
 			"body": {
@@ -1446,7 +1446,7 @@
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 12,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Alle diensten",
@@ -1461,8 +1461,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Alle diensten van het ministerie, per onderwerp. Elke dienst zegt voor wie hij is, wat hij kost en hoe lang het duurt.",
-							"lead": true
+							"text": "Elke dienst zegt vooraf voor wie hij is, wat u nodig heeft, wat hij kost en hoe lang het ministerie erover doet. U begint pas als u dat weet."
 						}
 					},
 					{
@@ -1470,108 +1469,170 @@
 						"widgetKey": "nlLinkList",
 						"gridX": 0,
 						"gridY": 2,
-						"gridWidth": 8,
-						"gridHeight": 2,
+						"gridWidth": 12,
+						"gridHeight": 8,
 						"props": {
-							"heading": "Wonen en verhuizen",
-							"links": [
+							"display": "grid",
+							"columns": 3,
+							"searchLabel": "Zoek een dienst",
+							"searchPlaceholder": "Zoek op wat u wilt regelen",
+							"topicsLabel": "Onderwerp",
+							"topics": [
 								{
-									"label": "Verhuizing doorgeven",
-									"href": "/verhuizing-doorgeven",
-									"description": "Nieuw adres binnen Lindenmark, voor uzelf en wie met u meeverhuist.",
-									"facts": [
-										"Gratis",
-										"5 minuten",
-										"Verwerkt in 1 werkdag"
-									]
+									"id": "wonen",
+									"label": "Wonen en verhuizen"
+								},
+								{
+									"id": "reis",
+									"label": "Reisdocumenten"
+								},
+								{
+									"id": "burgerlijk",
+									"label": "Burgerlijke stand"
+								},
+								{
+									"id": "register",
+									"label": "Bevolkingsregister"
+								},
+								{
+									"id": "open",
+									"label": "Openbaarheid"
 								}
-							]
-						}
-					},
-					{
-						"id": "ml-diensten-04",
-						"widgetKey": "nlLinkList",
-						"gridX": 0,
-						"gridY": 4,
-						"gridWidth": 8,
-						"gridHeight": 2,
-						"props": {
-							"heading": "Reisdocumenten",
-							"links": [
+							],
+							"groups": [
 								{
-									"label": "Paspoort aanvragen",
-									"href": "/paspoort-aanvragen",
-									"description": "Een nieuw of verlengd paspoort. U haalt het op aan het loket.",
-									"facts": [
-										"78 euro",
-										"10 minuten",
-										"Klaar in 5 werkdagen"
+									"heading": "Wonen en verhuizen",
+									"links": [
+										{
+											"label": "Verhuizing doorgeven",
+											"href": "/verhuizing-doorgeven",
+											"description": "Voor iedereen die binnen Lindenmark verhuist. Ook voor wie met u meeverhuist.",
+											"facts": [
+												"Nodig: nieuw adres, huur- of koopbewijs",
+												"Gratis",
+												"1 werkdag"
+											],
+											"topics": [
+												"wonen",
+												"register"
+											]
+										},
+										{
+											"label": "Vestigen vanuit het buitenland",
+											"href": "/vestigen-vanuit-het-buitenland",
+											"description": "Voor wie langer dan vier maanden in Lindenmark komt wonen. Met een afspraak aan het loket.",
+											"facts": [
+												"Nodig: paspoort, woonadres",
+												"Gratis",
+												"5 werkdagen"
+											],
+											"topics": [
+												"wonen",
+												"register"
+											]
+										},
+										{
+											"label": "Briefadres aanvragen",
+											"href": "/briefadres-aanvragen",
+											"description": "Voor wie tijdelijk geen woonadres heeft.",
+											"facts": [
+												"Nodig: toestemming van de briefadresgever",
+												"Gratis",
+												"5 werkdagen"
+											],
+											"topics": [
+												"wonen",
+												"register"
+											]
+										}
 									]
 								},
 								{
-									"label": "Identiteitskaart aanvragen",
-									"href": "/identiteitskaart-aanvragen",
-									"description": "Een nieuwe of verlengde identiteitskaart, ook voor kinderen.",
-									"facts": [
-										"42 euro",
-										"10 minuten",
-										"Klaar in 5 werkdagen"
-									]
-								}
-							]
-						}
-					},
-					{
-						"id": "ml-diensten-05",
-						"widgetKey": "nlLinkList",
-						"gridX": 0,
-						"gridY": 6,
-						"gridWidth": 8,
-						"gridHeight": 2,
-						"props": {
-							"heading": "Burgerlijke stand en bevolkingsregister",
-							"links": [
-								{
-									"label": "Geboorte aangeven",
-									"href": "/geboorte-aangeven",
-									"description": "Binnen drie dagen na de geboorte, door een ouder.",
-									"facts": [
-										"Gratis",
-										"10 minuten",
-										"Akte in 1 werkdag"
+									"heading": "Reisdocumenten",
+									"links": [
+										{
+											"label": "Paspoort aanvragen",
+											"href": "/paspoort-aanvragen",
+											"description": "Een nieuw of verlengd paspoort. Aanvragen online, vingerafdrukken en ophalen aan het loket.",
+											"facts": [
+												"Nodig: pasfoto, oud document",
+												"78 euro",
+												"5 werkdagen"
+											],
+											"topics": [
+												"reis"
+											]
+										},
+										{
+											"label": "Identiteitskaart aanvragen",
+											"href": "/identiteitskaart-aanvragen",
+											"description": "Een nieuwe of verlengde identiteitskaart, ook voor kinderen vanaf 0 jaar.",
+											"facts": [
+												"Nodig: pasfoto, oud document",
+												"42 euro",
+												"5 werkdagen"
+											],
+											"topics": [
+												"reis"
+											]
+										},
+										{
+											"label": "Document kwijt of gestolen",
+											"href": "/document-kwijt-of-gestolen",
+											"description": "Meld het direct, dan kan niemand het meer gebruiken.",
+											"facts": [
+												"Nodig: uw gegevens",
+												"Gratis",
+												"Direct"
+											],
+											"topics": [
+												"reis"
+											]
+										}
 									]
 								},
 								{
-									"label": "Uittreksel bevolkingsregister",
-									"href": "/uittreksel-bevolkingsregister",
-									"description": "Een gewaarmerkt uittreksel van uw inschrijving, digitaal of op papier.",
-									"facts": [
-										"14 euro",
-										"3 minuten",
-										"Digitaal dezelfde dag"
-									]
-								}
-							]
-						}
-					},
-					{
-						"id": "ml-diensten-06",
-						"widgetKey": "nlLinkList",
-						"gridX": 0,
-						"gridY": 8,
-						"gridWidth": 8,
-						"gridHeight": 2,
-						"props": {
-							"heading": "Documenten van het ministerie",
-							"links": [
-								{
-									"label": "Inzage in documenten van het ministerie",
-									"href": "/inzage-in-documenten",
-									"description": "Vraag documenten op die het ministerie nog niet openbaar heeft gemaakt.",
-									"facts": [
-										"Gratis",
-										"10 minuten",
-										"Besluit in 4 weken"
+									"heading": "Burgerlijke stand en bevolkingsregister",
+									"links": [
+										{
+											"label": "Geboorte aangeven",
+											"href": "/geboorte-aangeven",
+											"description": "Door een ouder, binnen drie dagen na de geboorte. De akte komt in uw documenten.",
+											"facts": [
+												"Nodig: verklaring van de verloskundige of het ziekenhuis",
+												"Gratis",
+												"1 werkdag"
+											],
+											"topics": [
+												"burgerlijk"
+											]
+										},
+										{
+											"label": "Uittreksel bevolkingsregister",
+											"href": "/uittreksel-bevolkingsregister",
+											"description": "Een gewaarmerkt uittreksel van uw inschrijving, digitaal of op papier.",
+											"facts": [
+												"Nodig: niets, wij halen het op",
+												"14 euro",
+												"Digitaal dezelfde dag"
+											],
+											"topics": [
+												"register"
+											]
+										},
+										{
+											"label": "Inzage in documenten van het ministerie",
+											"href": "/inzage-in-documenten",
+											"description": "Vraag documenten op die nog niet openbaar zijn. U hoeft niet te zeggen waarom.",
+											"facts": [
+												"Nodig: een omschrijving",
+												"Gratis",
+												"Besluit in 4 weken"
+											],
+											"topics": [
+												"open"
+											]
+										}
 									]
 								}
 							]
@@ -2336,6 +2397,361 @@
 					},
 					{
 						"id": "ml-inzage-in-documenten-08",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Alle diensten",
+							"href": "/diensten"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/vestigen-vanuit-het-buitenland",
+			"title": "Vestigen vanuit het buitenland",
+			"summary": "Komt u langer dan vier maanden in Lindenmark wonen? Dan schrijft u zich in, met een afspraak aan het loket.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-vestigen-buitenland-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Vestigen vanuit het buitenland",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-vestigen-buitenland-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Komt u langer dan vier maanden in Lindenmark wonen? Dan schrijft u zich in, met een afspraak aan het loket.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-vestigen-buitenland-03",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Voor wie",
+									"description": "Wie vanuit het buitenland in Lindenmark komt wonen, voor langer dan vier maanden."
+								},
+								{
+									"term": "Kosten",
+									"description": "Gratis"
+								},
+								{
+									"term": "Invullen",
+									"description": "15 minuten"
+								},
+								{
+									"term": "Verwerking",
+									"description": "Ingeschreven in 5 werkdagen"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-vestigen-buitenland-04",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Voordat u begint",
+							"level": 2
+						}
+					},
+					{
+						"id": "ml-vestigen-buitenland-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Neem uw paspoort mee en het adres waar u gaat wonen. U krijgt aan het loket uw persoonsnummer."
+						}
+					},
+					{
+						"id": "ml-vestigen-buitenland-06",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Loketten en openingstijden",
+							"href": "/loketten-en-openingstijden"
+						}
+					},
+					{
+						"id": "ml-vestigen-buitenland-07",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Alle diensten",
+							"href": "/diensten"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/briefadres-aanvragen",
+			"title": "Briefadres aanvragen",
+			"summary": "Heeft u tijdelijk geen woonadres? Dan krijgt u uw post op het adres van iemand anders.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-briefadres-aanvragen-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Briefadres aanvragen",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-briefadres-aanvragen-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Heeft u tijdelijk geen woonadres? Dan krijgt u uw post op het adres van iemand anders.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-briefadres-aanvragen-03",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Voor wie",
+									"description": "Inwoners van Lindenmark die tijdelijk geen woonadres hebben."
+								},
+								{
+									"term": "Kosten",
+									"description": "Gratis"
+								},
+								{
+									"term": "Invullen",
+									"description": "10 minuten"
+								},
+								{
+									"term": "Verwerking",
+									"description": "Besluit in 5 werkdagen"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-briefadres-aanvragen-04",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Voordat u begint",
+							"level": 2
+						}
+					},
+					{
+						"id": "ml-briefadres-aanvragen-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Vraag eerst toestemming aan de bewoner van het adres, de briefadresgever. Die bevestigt de aanvraag daarna zelf."
+						}
+					},
+					{
+						"id": "ml-briefadres-aanvragen-06",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Om de aanvraag te starten logt u in. Wat u invult wordt bewaard, u kunt later verdergaan."
+						}
+					},
+					{
+						"id": "ml-briefadres-aanvragen-07",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Inloggen en de aanvraag starten",
+							"href": "/mijn"
+						}
+					},
+					{
+						"id": "ml-briefadres-aanvragen-08",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Alle diensten",
+							"href": "/diensten"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/document-kwijt-of-gestolen",
+			"title": "Document kwijt of gestolen",
+			"summary": "Meld een kwijt of gestolen paspoort of identiteitskaart direct. Daarna kan niemand het meer gebruiken.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-document-kwijt-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Document kwijt of gestolen",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-document-kwijt-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Meld een kwijt of gestolen paspoort of identiteitskaart direct. Daarna kan niemand het meer gebruiken.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-document-kwijt-03",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Voor wie",
+									"description": "Iedereen met een paspoort of identiteitskaart van Lindenmark."
+								},
+								{
+									"term": "Kosten",
+									"description": "Gratis"
+								},
+								{
+									"term": "Invullen",
+									"description": "5 minuten"
+								},
+								{
+									"term": "Verwerking",
+									"description": "Direct ongeldig"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-document-kwijt-04",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Voordat u begint",
+							"level": 2
+						}
+					},
+					{
+						"id": "ml-document-kwijt-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Is het gestolen? Doe dan ook aangifte bij de politie. Een nieuw document vraagt u daarna gewoon aan."
+						}
+					},
+					{
+						"id": "ml-document-kwijt-06",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Om de aanvraag te starten logt u in. Wat u invult wordt bewaard, u kunt later verdergaan."
+						}
+					},
+					{
+						"id": "ml-document-kwijt-07",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Inloggen en de aanvraag starten",
+							"href": "/mijn"
+						}
+					},
+					{
+						"id": "ml-document-kwijt-08",
 						"widgetKey": "nlLink",
 						"gridX": 0,
 						"gridY": 8,
@@ -3155,18 +3571,18 @@
 		{
 			"route": "/diensten",
 			"title": "All services",
-			"summary": "All services of the ministry, by subject. Each service says who it is for, what it costs and how long it takes.",
+			"summary": "Every service says beforehand who it is for, what you need, what it costs and how long the ministry takes. You only start once you know.",
 			"status": "published",
 			"locale": "en",
 			"body": {
 				"type": "grid",
 				"widgets": [
 					{
-						"id": "ml-diensten-en-01",
+						"id": "ml-diensten-01",
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 12,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "All services",
@@ -3174,124 +3590,185 @@
 						}
 					},
 					{
-						"id": "ml-diensten-en-02",
+						"id": "ml-diensten-02",
 						"widgetKey": "nlParagraph",
 						"gridX": 0,
 						"gridY": 1,
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "All services of the ministry, by subject. Each service says who it is for, what it costs and how long it takes.",
-							"lead": true
+							"text": "Every service says beforehand who it is for, what you need, what it costs and how long the ministry takes. You only start once you know."
 						}
 					},
 					{
-						"id": "ml-diensten-en-03",
+						"id": "ml-diensten-03",
 						"widgetKey": "nlLinkList",
 						"gridX": 0,
 						"gridY": 2,
-						"gridWidth": 8,
-						"gridHeight": 2,
+						"gridWidth": 12,
+						"gridHeight": 8,
 						"props": {
-							"heading": "Housing and moving",
-							"links": [
+							"display": "grid",
+							"columns": 3,
+							"searchLabel": "Find a service",
+							"searchPlaceholder": "Search for what you want to arrange",
+							"topicsLabel": "Topic",
+							"topics": [
 								{
-									"label": "Report a move",
-									"href": "/verhuizing-doorgeven",
-									"description": "A new address within Lindenmark, for yourself and whoever moves with you.",
-									"facts": [
-										"Free",
-										"5 minutes",
-										"Processed in 1 working day"
-									]
+									"id": "wonen",
+									"label": "Housing and moving"
+								},
+								{
+									"id": "reis",
+									"label": "Travel documents"
+								},
+								{
+									"id": "burgerlijk",
+									"label": "Civil status"
+								},
+								{
+									"id": "register",
+									"label": "Population register"
+								},
+								{
+									"id": "open",
+									"label": "Openness"
 								}
-							]
-						}
-					},
-					{
-						"id": "ml-diensten-en-04",
-						"widgetKey": "nlLinkList",
-						"gridX": 0,
-						"gridY": 4,
-						"gridWidth": 8,
-						"gridHeight": 2,
-						"props": {
-							"heading": "Travel documents",
-							"links": [
+							],
+							"groups": [
 								{
-									"label": "Apply for a passport",
-									"href": "/paspoort-aanvragen",
-									"description": "A new or renewed passport. You collect it at the desk.",
-									"facts": [
-										"78 euros",
-										"10 minutes",
-										"Ready in 5 working days"
+									"heading": "Housing and moving",
+									"links": [
+										{
+											"label": "Report a move",
+											"href": "/verhuizing-doorgeven",
+											"description": "For everyone moving within Lindenmark. Also for whoever moves with you.",
+											"facts": [
+												"Needed: new address, rental or purchase contract",
+												"Free",
+												"1 working day"
+											],
+											"topics": [
+												"wonen",
+												"register"
+											]
+										},
+										{
+											"label": "Settling from abroad",
+											"href": "/vestigen-vanuit-het-buitenland",
+											"description": "For anyone coming to live in Lindenmark for longer than four months. With an appointment at the desk.",
+											"facts": [
+												"Needed: passport, home address",
+												"Free",
+												"5 working days"
+											],
+											"topics": [
+												"wonen",
+												"register"
+											]
+										},
+										{
+											"label": "Apply for a postal address",
+											"href": "/briefadres-aanvragen",
+											"description": "For anyone who has no home address for a while.",
+											"facts": [
+												"Needed: consent of the person who gives the postal address",
+												"Free",
+												"5 working days"
+											],
+											"topics": [
+												"wonen",
+												"register"
+											]
+										}
 									]
 								},
 								{
-									"label": "Apply for an identity card",
-									"href": "/identiteitskaart-aanvragen",
-									"description": "A new or renewed identity card, also for children.",
-									"facts": [
-										"42 euros",
-										"10 minutes",
-										"Ready in 5 working days"
-									]
-								}
-							]
-						}
-					},
-					{
-						"id": "ml-diensten-en-05",
-						"widgetKey": "nlLinkList",
-						"gridX": 0,
-						"gridY": 6,
-						"gridWidth": 8,
-						"gridHeight": 2,
-						"props": {
-							"heading": "Civil status and population register",
-							"links": [
-								{
-									"label": "Register a birth",
-									"href": "/geboorte-aangeven",
-									"description": "Within three days of the birth, by a parent.",
-									"facts": [
-										"Free",
-										"10 minutes",
-										"Certificate in 1 working day"
+									"heading": "Travel documents",
+									"links": [
+										{
+											"label": "Apply for a passport",
+											"href": "/paspoort-aanvragen",
+											"description": "A new or renewed passport. Apply online, fingerprints and collection at the desk.",
+											"facts": [
+												"Needed: passport photo, old document",
+												"78 euros",
+												"5 working days"
+											],
+											"topics": [
+												"reis"
+											]
+										},
+										{
+											"label": "Apply for an identity card",
+											"href": "/identiteitskaart-aanvragen",
+											"description": "A new or renewed identity card, also for children from birth.",
+											"facts": [
+												"Needed: passport photo, old document",
+												"42 euros",
+												"5 working days"
+											],
+											"topics": [
+												"reis"
+											]
+										},
+										{
+											"label": "Document lost or stolen",
+											"href": "/document-kwijt-of-gestolen",
+											"description": "Report it straight away, so nobody can use it any more.",
+											"facts": [
+												"Needed: your details",
+												"Free",
+												"Straight away"
+											],
+											"topics": [
+												"reis"
+											]
+										}
 									]
 								},
 								{
-									"label": "Extract from the population register",
-									"href": "/uittreksel-bevolkingsregister",
-									"description": "A certified extract of your registration, digital or on paper.",
-									"facts": [
-										"14 euros",
-										"3 minutes",
-										"Digital the same day"
-									]
-								}
-							]
-						}
-					},
-					{
-						"id": "ml-diensten-en-06",
-						"widgetKey": "nlLinkList",
-						"gridX": 0,
-						"gridY": 8,
-						"gridWidth": 8,
-						"gridHeight": 2,
-						"props": {
-							"heading": "Documents of the ministry",
-							"links": [
-								{
-									"label": "Access to the ministry's documents",
-									"href": "/inzage-in-documenten",
-									"description": "Request documents the ministry has not yet made public.",
-									"facts": [
-										"Free",
-										"10 minutes",
-										"Decision in 4 weeks"
+									"heading": "Civil status and population register",
+									"links": [
+										{
+											"label": "Register a birth",
+											"href": "/geboorte-aangeven",
+											"description": "By a parent, within three days of the birth. The certificate goes into your documents.",
+											"facts": [
+												"Needed: statement from the midwife or the hospital",
+												"Free",
+												"1 working day"
+											],
+											"topics": [
+												"burgerlijk"
+											]
+										},
+										{
+											"label": "Extract from the population register",
+											"href": "/uittreksel-bevolkingsregister",
+											"description": "A certified extract of your registration, digital or on paper.",
+											"facts": [
+												"Needed: nothing, we look it up",
+												"14 euros",
+												"Digital the same day"
+											],
+											"topics": [
+												"register"
+											]
+										},
+										{
+											"label": "Access to the ministry's documents",
+											"href": "/inzage-in-documenten",
+											"description": "Request documents that are not yet public. You do not have to say why.",
+											"facts": [
+												"Needed: a description",
+												"Free",
+												"Decision in 4 weeks"
+											],
+											"topics": [
+												"open"
+											]
+										}
 									]
 								}
 							]
@@ -4056,6 +4533,361 @@
 					},
 					{
 						"id": "ml-inzage-in-documenten-en-08",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "All services",
+							"href": "/diensten"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/vestigen-vanuit-het-buitenland",
+			"title": "Settling from abroad",
+			"summary": "Coming to live in Lindenmark for longer than four months? Then you register, with an appointment at the desk.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-vestigen-buitenland-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Settling from abroad",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-vestigen-buitenland-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Coming to live in Lindenmark for longer than four months? Then you register, with an appointment at the desk.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-vestigen-buitenland-03",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "For whom",
+									"description": "Anyone moving to Lindenmark from abroad for longer than four months."
+								},
+								{
+									"term": "Cost",
+									"description": "Free"
+								},
+								{
+									"term": "Filling in",
+									"description": "15 minutes"
+								},
+								{
+									"term": "Processing",
+									"description": "Registered in 5 working days"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-vestigen-buitenland-04",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Before you start",
+							"level": 2
+						}
+					},
+					{
+						"id": "ml-vestigen-buitenland-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Bring your passport and the address where you will live. You receive your personal number at the desk."
+						}
+					},
+					{
+						"id": "ml-vestigen-buitenland-06",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Desks and opening hours",
+							"href": "/loketten-en-openingstijden"
+						}
+					},
+					{
+						"id": "ml-vestigen-buitenland-07",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "All services",
+							"href": "/diensten"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/briefadres-aanvragen",
+			"title": "Apply for a postal address",
+			"summary": "No home address for a while? Then you receive your post at someone else's address.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-briefadres-aanvragen-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Apply for a postal address",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-briefadres-aanvragen-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "No home address for a while? Then you receive your post at someone else's address.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-briefadres-aanvragen-03",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "For whom",
+									"description": "Residents of Lindenmark who have no home address for a while."
+								},
+								{
+									"term": "Cost",
+									"description": "Free"
+								},
+								{
+									"term": "Filling in",
+									"description": "10 minutes"
+								},
+								{
+									"term": "Processing",
+									"description": "Decision in 5 working days"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-briefadres-aanvragen-04",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Before you start",
+							"level": 2
+						}
+					},
+					{
+						"id": "ml-briefadres-aanvragen-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "First ask the resident of the address, the person giving the postal address, for consent. They then confirm the application themselves."
+						}
+					},
+					{
+						"id": "ml-briefadres-aanvragen-06",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "To start the application, log in. What you fill in is saved, so you can continue later."
+						}
+					},
+					{
+						"id": "ml-briefadres-aanvragen-07",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Log in and start the application",
+							"href": "/mijn"
+						}
+					},
+					{
+						"id": "ml-briefadres-aanvragen-08",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "All services",
+							"href": "/diensten"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/document-kwijt-of-gestolen",
+			"title": "Document lost or stolen",
+			"summary": "Report a lost or stolen passport or identity card straight away. After that, nobody can use it any more.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-document-kwijt-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Document lost or stolen",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-document-kwijt-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Report a lost or stolen passport or identity card straight away. After that, nobody can use it any more.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-document-kwijt-03",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "For whom",
+									"description": "Anyone with a passport or identity card of Lindenmark."
+								},
+								{
+									"term": "Cost",
+									"description": "Free"
+								},
+								{
+									"term": "Filling in",
+									"description": "5 minutes"
+								},
+								{
+									"term": "Processing",
+									"description": "Invalid straight away"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-document-kwijt-04",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Before you start",
+							"level": 2
+						}
+					},
+					{
+						"id": "ml-document-kwijt-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Was it stolen? Then also report it to the police. You then simply apply for a new document."
+						}
+					},
+					{
+						"id": "ml-document-kwijt-06",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "To start the application, log in. What you fill in is saved, so you can continue later."
+						}
+					},
+					{
+						"id": "ml-document-kwijt-07",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Log in and start the application",
+							"href": "/mijn"
+						}
+					},
+					{
+						"id": "ml-document-kwijt-08",
 						"widgetKey": "nlLink",
 						"gridX": 0,
 						"gridY": 8,
@@ -4875,18 +5707,18 @@
 		{
 			"route": "/diensten",
 			"title": "Tous les services",
-			"summary": "Tous les services du ministère, par thème. Chaque service indique à qui il s'adresse, ce qu'il coûte et combien de temps il prend.",
+			"summary": "Chaque service indique d'avance à qui il s'adresse, ce qu'il vous faut, ce qu'il coûte et combien de temps le ministère y met. Vous ne commencez qu'une fois que vous le savez.",
 			"status": "published",
 			"locale": "fr",
 			"body": {
 				"type": "grid",
 				"widgets": [
 					{
-						"id": "ml-diensten-en-01",
+						"id": "ml-diensten-01",
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 12,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Tous les services",
@@ -4894,124 +5726,185 @@
 						}
 					},
 					{
-						"id": "ml-diensten-en-02",
+						"id": "ml-diensten-02",
 						"widgetKey": "nlParagraph",
 						"gridX": 0,
 						"gridY": 1,
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Tous les services du ministère, par thème. Chaque service indique à qui il s'adresse, ce qu'il coûte et combien de temps il prend.",
-							"lead": true
+							"text": "Chaque service indique d'avance à qui il s'adresse, ce qu'il vous faut, ce qu'il coûte et combien de temps le ministère y met. Vous ne commencez qu'une fois que vous le savez."
 						}
 					},
 					{
-						"id": "ml-diensten-en-03",
+						"id": "ml-diensten-03",
 						"widgetKey": "nlLinkList",
 						"gridX": 0,
 						"gridY": 2,
-						"gridWidth": 8,
-						"gridHeight": 2,
+						"gridWidth": 12,
+						"gridHeight": 8,
 						"props": {
-							"heading": "Logement et déménagement",
-							"links": [
+							"display": "grid",
+							"columns": 3,
+							"searchLabel": "Chercher un service",
+							"searchPlaceholder": "Cherchez ce que vous voulez régler",
+							"topicsLabel": "Sujet",
+							"topics": [
 								{
-									"label": "Déclarer un déménagement",
-									"href": "/verhuizing-doorgeven",
-									"description": "Une nouvelle adresse au Lindenmark, pour vous et pour ceux qui déménagent avec vous.",
-									"facts": [
-										"Gratuit",
-										"5 minutes",
-										"Traité en 1 jour ouvrable"
-									]
+									"id": "wonen",
+									"label": "Logement et déménagement"
+								},
+								{
+									"id": "reis",
+									"label": "Documents de voyage"
+								},
+								{
+									"id": "burgerlijk",
+									"label": "État civil"
+								},
+								{
+									"id": "register",
+									"label": "Registre de la population"
+								},
+								{
+									"id": "open",
+									"label": "Transparence"
 								}
-							]
-						}
-					},
-					{
-						"id": "ml-diensten-en-04",
-						"widgetKey": "nlLinkList",
-						"gridX": 0,
-						"gridY": 4,
-						"gridWidth": 8,
-						"gridHeight": 2,
-						"props": {
-							"heading": "Documents de voyage",
-							"links": [
+							],
+							"groups": [
 								{
-									"label": "Demander un passeport",
-									"href": "/paspoort-aanvragen",
-									"description": "Un passeport neuf ou renouvelé. Vous le retirez au guichet.",
-									"facts": [
-										"78 euros",
-										"10 minutes",
-										"Prêt en 5 jours ouvrables"
+									"heading": "Logement et déménagement",
+									"links": [
+										{
+											"label": "Déclarer un déménagement",
+											"href": "/verhuizing-doorgeven",
+											"description": "Pour toute personne qui déménage au Lindenmark. Aussi pour ceux qui déménagent avec vous.",
+											"facts": [
+												"Il vous faut : nouvelle adresse, bail ou acte de vente",
+												"Gratuit",
+												"1 jour ouvrable"
+											],
+											"topics": [
+												"wonen",
+												"register"
+											]
+										},
+										{
+											"label": "S'installer depuis l'étranger",
+											"href": "/vestigen-vanuit-het-buitenland",
+											"description": "Pour qui vient vivre au Lindenmark plus de quatre mois. Avec un rendez-vous au guichet.",
+											"facts": [
+												"Il vous faut : passeport, adresse",
+												"Gratuit",
+												"5 jours ouvrables"
+											],
+											"topics": [
+												"wonen",
+												"register"
+											]
+										},
+										{
+											"label": "Demander une adresse postale",
+											"href": "/briefadres-aanvragen",
+											"description": "Pour qui n'a temporairement pas d'adresse.",
+											"facts": [
+												"Il vous faut : accord de la personne qui fournit l'adresse",
+												"Gratuit",
+												"5 jours ouvrables"
+											],
+											"topics": [
+												"wonen",
+												"register"
+											]
+										}
 									]
 								},
 								{
-									"label": "Demander une carte d'identité",
-									"href": "/identiteitskaart-aanvragen",
-									"description": "Une carte d'identité neuve ou renouvelée, aussi pour les enfants.",
-									"facts": [
-										"42 euros",
-										"10 minutes",
-										"Prêt en 5 jours ouvrables"
-									]
-								}
-							]
-						}
-					},
-					{
-						"id": "ml-diensten-en-05",
-						"widgetKey": "nlLinkList",
-						"gridX": 0,
-						"gridY": 6,
-						"gridWidth": 8,
-						"gridHeight": 2,
-						"props": {
-							"heading": "État civil et registre de la population",
-							"links": [
-								{
-									"label": "Déclarer une naissance",
-									"href": "/geboorte-aangeven",
-									"description": "Dans les trois jours suivant la naissance, par un parent.",
-									"facts": [
-										"Gratuit",
-										"10 minutes",
-										"Acte en 1 jour ouvrable"
+									"heading": "Documents de voyage",
+									"links": [
+										{
+											"label": "Demander un passeport",
+											"href": "/paspoort-aanvragen",
+											"description": "Un passeport neuf ou renouvelé. Demande en ligne, empreintes et retrait au guichet.",
+											"facts": [
+												"Il vous faut : photo d'identité, ancien document",
+												"78 euros",
+												"5 jours ouvrables"
+											],
+											"topics": [
+												"reis"
+											]
+										},
+										{
+											"label": "Demander une carte d'identité",
+											"href": "/identiteitskaart-aanvragen",
+											"description": "Une carte d'identité neuve ou renouvelée, aussi pour les enfants dès la naissance.",
+											"facts": [
+												"Il vous faut : photo d'identité, ancien document",
+												"42 euros",
+												"5 jours ouvrables"
+											],
+											"topics": [
+												"reis"
+											]
+										},
+										{
+											"label": "Document perdu ou volé",
+											"href": "/document-kwijt-of-gestolen",
+											"description": "Signalez-le tout de suite, ainsi personne ne pourra plus l'utiliser.",
+											"facts": [
+												"Il vous faut : vos données",
+												"Gratuit",
+												"Immédiatement"
+											],
+											"topics": [
+												"reis"
+											]
+										}
 									]
 								},
 								{
-									"label": "Extrait du registre de la population",
-									"href": "/uittreksel-bevolkingsregister",
-									"description": "Un extrait certifié de votre inscription, numérique ou sur papier.",
-									"facts": [
-										"14 euros",
-										"3 minutes",
-										"Numérique le jour même"
-									]
-								}
-							]
-						}
-					},
-					{
-						"id": "ml-diensten-en-06",
-						"widgetKey": "nlLinkList",
-						"gridX": 0,
-						"gridY": 8,
-						"gridWidth": 8,
-						"gridHeight": 2,
-						"props": {
-							"heading": "Documents du ministère",
-							"links": [
-								{
-									"label": "Accès aux documents du ministère",
-									"href": "/inzage-in-documenten",
-									"description": "Demandez des documents que le ministère n'a pas encore rendus publics.",
-									"facts": [
-										"Gratuit",
-										"10 minutes",
-										"Décision en 4 semaines"
+									"heading": "État civil et registre de la population",
+									"links": [
+										{
+											"label": "Déclarer une naissance",
+											"href": "/geboorte-aangeven",
+											"description": "Par un parent, dans les trois jours suivant la naissance. L'acte arrive dans vos documents.",
+											"facts": [
+												"Il vous faut : attestation de la sage-femme ou de l'hôpital",
+												"Gratuit",
+												"1 jour ouvrable"
+											],
+											"topics": [
+												"burgerlijk"
+											]
+										},
+										{
+											"label": "Extrait du registre de la population",
+											"href": "/uittreksel-bevolkingsregister",
+											"description": "Un extrait certifié de votre inscription, numérique ou sur papier.",
+											"facts": [
+												"Il vous faut : rien, nous le cherchons",
+												"14 euros",
+												"Numérique le jour même"
+											],
+											"topics": [
+												"register"
+											]
+										},
+										{
+											"label": "Accès aux documents du ministère",
+											"href": "/inzage-in-documenten",
+											"description": "Demandez des documents qui ne sont pas encore publics. Vous n'avez pas à dire pourquoi.",
+											"facts": [
+												"Il vous faut : une description",
+												"Gratuit",
+												"Décision en 4 semaines"
+											],
+											"topics": [
+												"open"
+											]
+										}
 									]
 								}
 							]
@@ -5776,6 +6669,361 @@
 					},
 					{
 						"id": "ml-inzage-in-documenten-en-08",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Tous les services",
+							"href": "/diensten"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/vestigen-vanuit-het-buitenland",
+			"title": "S'installer depuis l'étranger",
+			"summary": "Vous venez vivre au Lindenmark plus de quatre mois ? Vous vous inscrivez alors, avec un rendez-vous au guichet.",
+			"status": "published",
+			"locale": "fr",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-vestigen-buitenland-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "S'installer depuis l'étranger",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-vestigen-buitenland-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Vous venez vivre au Lindenmark plus de quatre mois ? Vous vous inscrivez alors, avec un rendez-vous au guichet.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-vestigen-buitenland-03",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Pour qui",
+									"description": "Toute personne venant de l'étranger vivre au Lindenmark plus de quatre mois."
+								},
+								{
+									"term": "Coût",
+									"description": "Gratuit"
+								},
+								{
+									"term": "Remplir",
+									"description": "15 minutes"
+								},
+								{
+									"term": "Traitement",
+									"description": "Inscrit en 5 jours ouvrables"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-vestigen-buitenland-04",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Avant de commencer",
+							"level": 2
+						}
+					},
+					{
+						"id": "ml-vestigen-buitenland-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Apportez votre passeport et l'adresse où vous allez habiter. Vous recevez votre numéro personnel au guichet."
+						}
+					},
+					{
+						"id": "ml-vestigen-buitenland-06",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Guichets et horaires d'ouverture",
+							"href": "/loketten-en-openingstijden"
+						}
+					},
+					{
+						"id": "ml-vestigen-buitenland-07",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Tous les services",
+							"href": "/diensten"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/briefadres-aanvragen",
+			"title": "Demander une adresse postale",
+			"summary": "Vous n'avez temporairement pas d'adresse ? Vous recevez alors votre courrier à l'adresse de quelqu'un d'autre.",
+			"status": "published",
+			"locale": "fr",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-briefadres-aanvragen-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Demander une adresse postale",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-briefadres-aanvragen-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Vous n'avez temporairement pas d'adresse ? Vous recevez alors votre courrier à l'adresse de quelqu'un d'autre.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-briefadres-aanvragen-03",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Pour qui",
+									"description": "Les résidents du Lindenmark qui n'ont temporairement pas d'adresse."
+								},
+								{
+									"term": "Coût",
+									"description": "Gratuit"
+								},
+								{
+									"term": "Remplir",
+									"description": "10 minutes"
+								},
+								{
+									"term": "Traitement",
+									"description": "Décision en 5 jours ouvrables"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-briefadres-aanvragen-04",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Avant de commencer",
+							"level": 2
+						}
+					},
+					{
+						"id": "ml-briefadres-aanvragen-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Demandez d'abord l'accord de l'habitant de l'adresse. Il confirme ensuite lui-même la demande."
+						}
+					},
+					{
+						"id": "ml-briefadres-aanvragen-06",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Pour commencer la demande, connectez-vous. Ce que vous remplissez est enregistré, vous pouvez donc continuer plus tard."
+						}
+					},
+					{
+						"id": "ml-briefadres-aanvragen-07",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Se connecter et commencer la demande",
+							"href": "/mijn"
+						}
+					},
+					{
+						"id": "ml-briefadres-aanvragen-08",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Tous les services",
+							"href": "/diensten"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/document-kwijt-of-gestolen",
+			"title": "Document perdu ou volé",
+			"summary": "Signalez tout de suite un passeport ou une carte d'identité perdu ou volé. Ensuite, personne ne peut plus l'utiliser.",
+			"status": "published",
+			"locale": "fr",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-document-kwijt-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Document perdu ou volé",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-document-kwijt-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Signalez tout de suite un passeport ou une carte d'identité perdu ou volé. Ensuite, personne ne peut plus l'utiliser.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-document-kwijt-03",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Pour qui",
+									"description": "Toute personne ayant un passeport ou une carte d'identité du Lindenmark."
+								},
+								{
+									"term": "Coût",
+									"description": "Gratuit"
+								},
+								{
+									"term": "Remplir",
+									"description": "5 minutes"
+								},
+								{
+									"term": "Traitement",
+									"description": "Invalide immédiatement"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-document-kwijt-04",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Avant de commencer",
+							"level": 2
+						}
+					},
+					{
+						"id": "ml-document-kwijt-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "A-t-il été volé ? Portez alors aussi plainte à la police. Vous demandez ensuite simplement un nouveau document."
+						}
+					},
+					{
+						"id": "ml-document-kwijt-06",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Pour commencer la demande, connectez-vous. Ce que vous remplissez est enregistré, vous pouvez donc continuer plus tard."
+						}
+					},
+					{
+						"id": "ml-document-kwijt-07",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Se connecter et commencer la demande",
+							"href": "/mijn"
+						}
+					},
+					{
+						"id": "ml-document-kwijt-08",
 						"widgetKey": "nlLink",
 						"gridX": 0,
 						"gridY": 8,
@@ -6595,18 +7843,18 @@
 		{
 			"route": "/diensten",
 			"title": "Alle Leistungen",
-			"summary": "Alle Leistungen des Ministeriums nach Thema. Jede Leistung sagt, für wen sie ist, was sie kostet und wie lange sie dauert.",
+			"summary": "Jede Leistung sagt vorab, für wen sie ist, was Sie brauchen, was sie kostet und wie lange das Ministerium dafür braucht. Sie beginnen erst, wenn Sie das wissen.",
 			"status": "published",
 			"locale": "de",
 			"body": {
 				"type": "grid",
 				"widgets": [
 					{
-						"id": "ml-diensten-en-01",
+						"id": "ml-diensten-01",
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 12,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
 							"text": "Alle Leistungen",
@@ -6614,124 +7862,185 @@
 						}
 					},
 					{
-						"id": "ml-diensten-en-02",
+						"id": "ml-diensten-02",
 						"widgetKey": "nlParagraph",
 						"gridX": 0,
 						"gridY": 1,
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Alle Leistungen des Ministeriums nach Thema. Jede Leistung sagt, für wen sie ist, was sie kostet und wie lange sie dauert.",
-							"lead": true
+							"text": "Jede Leistung sagt vorab, für wen sie ist, was Sie brauchen, was sie kostet und wie lange das Ministerium dafür braucht. Sie beginnen erst, wenn Sie das wissen."
 						}
 					},
 					{
-						"id": "ml-diensten-en-03",
+						"id": "ml-diensten-03",
 						"widgetKey": "nlLinkList",
 						"gridX": 0,
 						"gridY": 2,
-						"gridWidth": 8,
-						"gridHeight": 2,
+						"gridWidth": 12,
+						"gridHeight": 8,
 						"props": {
-							"heading": "Wohnen und Umziehen",
-							"links": [
+							"display": "grid",
+							"columns": 3,
+							"searchLabel": "Leistung suchen",
+							"searchPlaceholder": "Suchen Sie, was Sie erledigen möchten",
+							"topicsLabel": "Thema",
+							"topics": [
 								{
-									"label": "Umzug melden",
-									"href": "/verhuizing-doorgeven",
-									"description": "Eine neue Adresse in Lindenmark, für Sie und alle, die mit Ihnen umziehen.",
-									"facts": [
-										"Kostenlos",
-										"5 Minuten",
-										"Bearbeitet in 1 Werktag"
-									]
+									"id": "wonen",
+									"label": "Wohnen und Umziehen"
+								},
+								{
+									"id": "reis",
+									"label": "Reisedokumente"
+								},
+								{
+									"id": "burgerlijk",
+									"label": "Personenstand"
+								},
+								{
+									"id": "register",
+									"label": "Melderegister"
+								},
+								{
+									"id": "open",
+									"label": "Transparenz"
 								}
-							]
-						}
-					},
-					{
-						"id": "ml-diensten-en-04",
-						"widgetKey": "nlLinkList",
-						"gridX": 0,
-						"gridY": 4,
-						"gridWidth": 8,
-						"gridHeight": 2,
-						"props": {
-							"heading": "Reisedokumente",
-							"links": [
+							],
+							"groups": [
 								{
-									"label": "Reisepass beantragen",
-									"href": "/paspoort-aanvragen",
-									"description": "Ein neuer oder verlängerter Reisepass. Sie holen ihn am Schalter ab.",
-									"facts": [
-										"78 Euro",
-										"10 Minuten",
-										"Fertig in 5 Werktagen"
+									"heading": "Wohnen und Umziehen",
+									"links": [
+										{
+											"label": "Umzug melden",
+											"href": "/verhuizing-doorgeven",
+											"description": "Für alle, die innerhalb von Lindenmark umziehen. Auch für alle, die mit Ihnen umziehen.",
+											"facts": [
+												"Benötigt: neue Adresse, Miet- oder Kaufvertrag",
+												"Kostenlos",
+												"1 Werktag"
+											],
+											"topics": [
+												"wonen",
+												"register"
+											]
+										},
+										{
+											"label": "Zuzug aus dem Ausland",
+											"href": "/vestigen-vanuit-het-buitenland",
+											"description": "Für alle, die länger als vier Monate in Lindenmark wohnen werden. Mit einem Termin am Schalter.",
+											"facts": [
+												"Benötigt: Reisepass, Wohnadresse",
+												"Kostenlos",
+												"5 Werktage"
+											],
+											"topics": [
+												"wonen",
+												"register"
+											]
+										},
+										{
+											"label": "Postanschrift beantragen",
+											"href": "/briefadres-aanvragen",
+											"description": "Für alle, die vorübergehend keine Wohnadresse haben.",
+											"facts": [
+												"Benötigt: Zustimmung der Person, die die Postanschrift gibt",
+												"Kostenlos",
+												"5 Werktage"
+											],
+											"topics": [
+												"wonen",
+												"register"
+											]
+										}
 									]
 								},
 								{
-									"label": "Personalausweis beantragen",
-									"href": "/identiteitskaart-aanvragen",
-									"description": "Ein neuer oder verlängerter Personalausweis, auch für Kinder.",
-									"facts": [
-										"42 Euro",
-										"10 Minuten",
-										"Fertig in 5 Werktagen"
-									]
-								}
-							]
-						}
-					},
-					{
-						"id": "ml-diensten-en-05",
-						"widgetKey": "nlLinkList",
-						"gridX": 0,
-						"gridY": 6,
-						"gridWidth": 8,
-						"gridHeight": 2,
-						"props": {
-							"heading": "Personenstand und Melderegister",
-							"links": [
-								{
-									"label": "Geburt anzeigen",
-									"href": "/geboorte-aangeven",
-									"description": "Innerhalb von drei Tagen nach der Geburt, durch ein Elternteil.",
-									"facts": [
-										"Kostenlos",
-										"10 Minuten",
-										"Urkunde in 1 Werktag"
+									"heading": "Reisedokumente",
+									"links": [
+										{
+											"label": "Reisepass beantragen",
+											"href": "/paspoort-aanvragen",
+											"description": "Ein neuer oder verlängerter Reisepass. Antrag online, Fingerabdrücke und Abholung am Schalter.",
+											"facts": [
+												"Benötigt: Passfoto, altes Dokument",
+												"78 Euro",
+												"5 Werktage"
+											],
+											"topics": [
+												"reis"
+											]
+										},
+										{
+											"label": "Personalausweis beantragen",
+											"href": "/identiteitskaart-aanvragen",
+											"description": "Ein neuer oder verlängerter Personalausweis, auch für Kinder ab der Geburt.",
+											"facts": [
+												"Benötigt: Passfoto, altes Dokument",
+												"42 Euro",
+												"5 Werktage"
+											],
+											"topics": [
+												"reis"
+											]
+										},
+										{
+											"label": "Dokument verloren oder gestohlen",
+											"href": "/document-kwijt-of-gestolen",
+											"description": "Melden Sie es sofort, dann kann es niemand mehr benutzen.",
+											"facts": [
+												"Benötigt: Ihre Daten",
+												"Kostenlos",
+												"Sofort"
+											],
+											"topics": [
+												"reis"
+											]
+										}
 									]
 								},
 								{
-									"label": "Auszug aus dem Melderegister",
-									"href": "/uittreksel-bevolkingsregister",
-									"description": "Ein beglaubigter Auszug Ihrer Eintragung, digital oder auf Papier.",
-									"facts": [
-										"14 Euro",
-										"3 Minuten",
-										"Digital am selben Tag"
-									]
-								}
-							]
-						}
-					},
-					{
-						"id": "ml-diensten-en-06",
-						"widgetKey": "nlLinkList",
-						"gridX": 0,
-						"gridY": 8,
-						"gridWidth": 8,
-						"gridHeight": 2,
-						"props": {
-							"heading": "Dokumente des Ministeriums",
-							"links": [
-								{
-									"label": "Einsicht in Dokumente des Ministeriums",
-									"href": "/inzage-in-documenten",
-									"description": "Fordern Sie Dokumente an, die das Ministerium noch nicht veröffentlicht hat.",
-									"facts": [
-										"Kostenlos",
-										"10 Minuten",
-										"Entscheidung in 4 Wochen"
+									"heading": "Personenstand und Melderegister",
+									"links": [
+										{
+											"label": "Geburt anzeigen",
+											"href": "/geboorte-aangeven",
+											"description": "Durch ein Elternteil, innerhalb von drei Tagen nach der Geburt. Die Urkunde kommt in Ihre Dokumente.",
+											"facts": [
+												"Benötigt: Bescheinigung der Hebamme oder des Krankenhauses",
+												"Kostenlos",
+												"1 Werktag"
+											],
+											"topics": [
+												"burgerlijk"
+											]
+										},
+										{
+											"label": "Auszug aus dem Melderegister",
+											"href": "/uittreksel-bevolkingsregister",
+											"description": "Ein beglaubigter Auszug Ihrer Eintragung, digital oder auf Papier.",
+											"facts": [
+												"Benötigt: nichts, wir holen es selbst",
+												"14 Euro",
+												"Digital am selben Tag"
+											],
+											"topics": [
+												"register"
+											]
+										},
+										{
+											"label": "Einsicht in Dokumente des Ministeriums",
+											"href": "/inzage-in-documenten",
+											"description": "Fordern Sie Dokumente an, die noch nicht öffentlich sind. Sie müssen nicht sagen, warum.",
+											"facts": [
+												"Benötigt: eine Beschreibung",
+												"Kostenlos",
+												"Entscheidung in 4 Wochen"
+											],
+											"topics": [
+												"open"
+											]
+										}
 									]
 								}
 							]
@@ -7496,6 +8805,361 @@
 					},
 					{
 						"id": "ml-inzage-in-documenten-en-08",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Alle Leistungen",
+							"href": "/diensten"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/vestigen-vanuit-het-buitenland",
+			"title": "Zuzug aus dem Ausland",
+			"summary": "Sie ziehen für länger als vier Monate nach Lindenmark? Dann melden Sie sich an, mit einem Termin am Schalter.",
+			"status": "published",
+			"locale": "de",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-vestigen-buitenland-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Zuzug aus dem Ausland",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-vestigen-buitenland-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Sie ziehen für länger als vier Monate nach Lindenmark? Dann melden Sie sich an, mit einem Termin am Schalter.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-vestigen-buitenland-03",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Für wen",
+									"description": "Alle, die aus dem Ausland für länger als vier Monate nach Lindenmark ziehen."
+								},
+								{
+									"term": "Kosten",
+									"description": "Kostenlos"
+								},
+								{
+									"term": "Ausfüllen",
+									"description": "15 Minuten"
+								},
+								{
+									"term": "Bearbeitung",
+									"description": "Eingetragen in 5 Werktagen"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-vestigen-buitenland-04",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Bevor Sie beginnen",
+							"level": 2
+						}
+					},
+					{
+						"id": "ml-vestigen-buitenland-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Bringen Sie Ihren Reisepass und die Adresse mit, an der Sie wohnen werden. Ihre persönliche Nummer bekommen Sie am Schalter."
+						}
+					},
+					{
+						"id": "ml-vestigen-buitenland-06",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Schalter und Öffnungszeiten",
+							"href": "/loketten-en-openingstijden"
+						}
+					},
+					{
+						"id": "ml-vestigen-buitenland-07",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Alle Leistungen",
+							"href": "/diensten"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/briefadres-aanvragen",
+			"title": "Postanschrift beantragen",
+			"summary": "Sie haben vorübergehend keine Wohnadresse? Dann bekommen Sie Ihre Post an die Adresse einer anderen Person.",
+			"status": "published",
+			"locale": "de",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-briefadres-aanvragen-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Postanschrift beantragen",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-briefadres-aanvragen-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Sie haben vorübergehend keine Wohnadresse? Dann bekommen Sie Ihre Post an die Adresse einer anderen Person.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-briefadres-aanvragen-03",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Für wen",
+									"description": "Einwohner von Lindenmark, die vorübergehend keine Wohnadresse haben."
+								},
+								{
+									"term": "Kosten",
+									"description": "Kostenlos"
+								},
+								{
+									"term": "Ausfüllen",
+									"description": "10 Minuten"
+								},
+								{
+									"term": "Bearbeitung",
+									"description": "Entscheidung in 5 Werktagen"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-briefadres-aanvragen-04",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Bevor Sie beginnen",
+							"level": 2
+						}
+					},
+					{
+						"id": "ml-briefadres-aanvragen-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Fragen Sie zuerst die Bewohnerin oder den Bewohner der Adresse um Zustimmung. Diese Person bestätigt den Antrag danach selbst."
+						}
+					},
+					{
+						"id": "ml-briefadres-aanvragen-06",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Um den Antrag zu beginnen, melden Sie sich an. Was Sie ausfüllen, wird gespeichert, sodass Sie später weitermachen können."
+						}
+					},
+					{
+						"id": "ml-briefadres-aanvragen-07",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Anmelden und Antrag beginnen",
+							"href": "/mijn"
+						}
+					},
+					{
+						"id": "ml-briefadres-aanvragen-08",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Alle Leistungen",
+							"href": "/diensten"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/document-kwijt-of-gestolen",
+			"title": "Dokument verloren oder gestohlen",
+			"summary": "Melden Sie einen verlorenen oder gestohlenen Reisepass oder Personalausweis sofort. Danach kann ihn niemand mehr benutzen.",
+			"status": "published",
+			"locale": "de",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-document-kwijt-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Dokument verloren oder gestohlen",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-document-kwijt-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Melden Sie einen verlorenen oder gestohlenen Reisepass oder Personalausweis sofort. Danach kann ihn niemand mehr benutzen.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-document-kwijt-03",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Für wen",
+									"description": "Alle mit einem Reisepass oder Personalausweis von Lindenmark."
+								},
+								{
+									"term": "Kosten",
+									"description": "Kostenlos"
+								},
+								{
+									"term": "Ausfüllen",
+									"description": "5 Minuten"
+								},
+								{
+									"term": "Bearbeitung",
+									"description": "Sofort ungültig"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-document-kwijt-04",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Bevor Sie beginnen",
+							"level": 2
+						}
+					},
+					{
+						"id": "ml-document-kwijt-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Wurde er gestohlen? Dann erstatten Sie auch Anzeige bei der Polizei. Ein neues Dokument beantragen Sie danach ganz normal."
+						}
+					},
+					{
+						"id": "ml-document-kwijt-06",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Um den Antrag zu beginnen, melden Sie sich an. Was Sie ausfüllen, wird gespeichert, sodass Sie später weitermachen können."
+						}
+					},
+					{
+						"id": "ml-document-kwijt-07",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Anmelden und Antrag beginnen",
+							"href": "/mijn"
+						}
+					},
+					{
+						"id": "ml-document-kwijt-08",
 						"widgetKey": "nlLink",
 						"gridX": 0,
 						"gridY": 8,

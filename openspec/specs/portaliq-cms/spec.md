@@ -2365,6 +2365,30 @@ colour, the links drawn as outlined buttons side by side that wrap on a narrow s
 - WHEN the page renders
 - THEN the heading, the intro and both links read light on the primary colour, the links as outlined buttons on one line as board zuidwaard/PtStart draws "Bel 0800 000 0000" and "Storing melden"
 
+### Requirement: A link list may draw as an index of cards with search and topics
+
+`nlLinkList` MUST accept `display: grid`: its links stand as cards, `columns` (2 to 4, else 3) to a
+row and one to a row on a narrow screen; the whole card is the link, with the label as its title,
+the description under it and the facts in a muted line. With `groups` (each `{heading, links}`) the
+cards stand per group under the group's own heading, in a section that heading names; without
+groups the `links` form one group without a heading. With `searchLabel` a search field stands
+above the cards, and every word typed MUST occur in a card's label, description or facts, case
+and accents ignored, for the card to stay. With `topics` (each `{id, label}`) a row of toggle
+buttons stands above the cards, first one for all, and a chosen topic keeps only the links whose
+`topics` name it. A group left without cards MUST be left out with its heading; with no card left
+the list MUST say that nothing was found, and a status line MUST tell a screen reader how many
+cards are in view. The narrowing MUST happen in the browser without a request. Read without
+JavaScript, the list MUST still list every link of every group. Every other `display` value MUST
+render as before.
+
+#### Scenario: "Alle diensten" on Mijn Lindenmark
+@e2e exclude held in tests/link-list-index.spec.mjs; live beside board frankendesk/PtCatalogue by demo-portals
+- GIVEN the Mijn Lindenmark page /diensten, a `display: grid` link list with three groups of three services, a search field and the topics Wonen en verhuizen, Reisdocumenten, Burgerlijke stand, Bevolkingsregister and Openbaarheid
+- WHEN the page renders
+- THEN it reads as board frankendesk/PtCatalogue: the search field, the topic buttons with Alles pressed, and three rows of three cards each under their heading, each card ending in what is needed, the cost and the time
+- AND choosing Reisdocumenten keeps only Paspoort aanvragen, Identiteitskaart aanvragen and Document kwijt of gestolen under Reisdocumenten
+- AND typing "paspoort" keeps the cards that name it, and typing a word no card holds says that nothing was found
+
 ### Requirement: A card with one link and no heading is a tile
 
 An `nlLinkList` with `display: card`, no heading and exactly one link MUST draw as a tile: the whole card

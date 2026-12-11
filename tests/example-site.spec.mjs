@@ -366,6 +366,11 @@ function widgetLinksOf(page, widget) {
 	for (const column of Array.isArray(props.columns) ? props.columns : []) {
 		links.push(...entryLinksOf(column?.links, (entry) => `${where} column "${column.title}" "${entry.label}"`))
 	}
+	// A link list drawn as an index keeps its links in groups (board
+	// frankendesk/PtCatalogue).
+	for (const group of Array.isArray(props.groups) ? props.groups : []) {
+		links.push(...entryLinksOf(group?.links, (entry) => `${where} group "${group.heading}" "${entry.label}"`))
+	}
 	return links
 }
 

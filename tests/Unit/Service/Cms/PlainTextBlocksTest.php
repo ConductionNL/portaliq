@@ -142,6 +142,23 @@ class PlainTextBlocksTest extends TestCase {
 		], $result);
 	}
 
+	public function testLinksBlockListsTheLinksOfEveryGroup(): void {
+		$address = new PlainAddress('/site', '');
+		$result = $this->blocks->linksBlock([
+			'display' => 'grid',
+			'groups' => [
+				['heading' => 'Wonen', 'links' => [['href' => '/verhuizing', 'label' => 'Verhuizing doorgeven', 'topics' => ['wonen']]]],
+				'not a group',
+				['heading' => 'Reizen', 'links' => [['href' => '/paspoort', 'label' => 'Paspoort aanvragen']]],
+			],
+		], $address);
+
+		$this->assertSame(
+			['Verhuizing doorgeven', 'Paspoort aanvragen'],
+			array_column($result['links'], 'label')
+		);
+	}
+
 	public function testLinksBlockNullWithoutLinks(): void {
 		$address = new PlainAddress('/site', '');
 		$this->assertNull($this->blocks->linksBlock(['links' => null], $address));
