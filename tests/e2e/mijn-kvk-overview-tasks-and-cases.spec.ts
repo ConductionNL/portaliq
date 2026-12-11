@@ -1,0 +1,382 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * Fenna's overview in Mijn KVK as board kvk/PtHome draws it
+ * (portal-contribution-contract): the counted sentence after the greeting
+ * line, the requests as dated rows (a due day, no due day, a kind that shows
+ * none), the cases as tiles, and the greeting on a phone.
+ *
+ * What is real: the mijn-kvk example site (tests/e2e/ci-seed.sh), so the
+ * greeting line, `greetingCounts` and the organisation come normalised from
+ * the server; and the overview's blocks, read from mijn-kvk.json's restated
+ * `dossiq:overzicht` page (portal.navigation.business), the way the portal
+ * restates dossiq's own overview.
+ *
+ * What is routed, because dossiq is not on the test instance: the dossiq
+ * contribution, its cases, their steps and its requests, and the session's
+ * company claims, in the shapes the portal's own routes answer.
+ *
+ * The clock is fixed on Sunday 6 December 2026, the day the scenarios name.
+ *
+ *     PLAYWRIGHT_BASE_URL=http://localhost:8095 npx playwright test mijn-kvk-overview-tasks-and-cases
+ *
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-add-a-counted-sentence-to-the-greeting-line
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-tasks-block-may-show-its-tasks-as-dated-rows
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-cases-block-may-draw-its-cases-as-tiles
+ */
+import type { APIRequestContext, Page } from '@playwright/test'
+
+import { expect, test } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { devLogin, seedSiteSession, SITE_PATH } from './portal-nav.ts'
+
+test.use({
+	storageState: { cookies: [], origins: [] },
+	viewport: { width: 1440, height: 1200 },
+	timezoneId: 'Europe/Amsterdam',
+})
+
+/** mijn-kvk's restatement of dossiq's overview, as the site file declares it. */
+const OVERVIEW_BLOCKS = JSON.parse(
+	readFileSync(join(__dirname, '../../lib/Settings/sites/mijn-kvk.json'), 'utf8'),
+).portal.navigation.business[0].blocks as Array<Record<string, unknown>>
+
+const ZAKEN = {
+	id: 'mijnZaken',
+	register: 'dossiq',
+	schema: 'case',
+	kind: 'cases',
+	label: 'Mijn zaken',
+	closedField: 'isFinalStatus',
+	dueField: 'deadline',
+	turnField: 'portalTurn',
+	endField: 'endDate',
+	steps: { provider: 'caseSteps' },
+	// The words of whose turn it is, which the contributing app declares.
+	fieldConfigs: {
+		portalTurn: { valueLabels: { applicant: 'Wacht op jou', us: 'KVK is aan zet' } },
+	},
+	fields: [
+		'identifier',
+		'title',
+		'caseTypeTitle',
+		'statusPublicLabel',
+		'deadline',
+		'portalTurn',
+		'isFinalStatus',
+		'endDate',
+	],
+	columns: [{ field: 'identifier', label: 'Zaaknummer' }],
+}
+
+const VRAGEN = {
+	id: 'vragenAanU',
+	register: 'dossiq',
+	schema: 'request',
+	kind: 'tasks',
+	label: 'Vragen aan u',
+	fields: [
+		'summary',
+		'state',
+		'missingItems',
+		'caseIdentifier',
+		'caseTitle',
+		'hersteltermijn',
+		'kind',
+		'actionLabel',
+	],
+}
+
+/** HR-2026-0431, the branch office, at step 2 of 4 and waiting for Fenna. */
+const BRANCH = {
+	id: 'c-431',
+	identifier: 'HR-2026-0431',
+	title: 'Nevenvestiging Marktplein 4, Amersfoort',
+	caseTypeTitle: 'Nevenvestiging',
+	statusPublicLabel: 'Aanvullen',
+	portalTurn: 'applicant',
+	isFinalStatus: false,
+	deadline: '2026-12-20',
+}
+
+/** HR-2026-0412, the registration, closed today. */
+const REGISTRATION = {
+	id: 'c-412',
+	identifier: 'HR-2026-0412',
+	title: 'Inschrijving eenmanszaak',
+	caseTypeTitle: 'Inschrijving',
+	statusPublicLabel: 'Afgerond',
+	portalTurn: 'us',
+	isFinalStatus: true,
+	endDate: '2026-12-06',
+}
+
+const LEASE = {
+	id: 'r-1',
+	summary: 'Stuur het huurcontract van Marktplein 4 mee',
+	state: 'open',
+	kind: 'aanvulling',
+	missingItems: [
+		{ item: 'Voor je nevenvestiging hebben we een bewijs van het adres nodig.', received: false },
+	],
+	caseIdentifier: 'HR-2026-0431',
+	caseTitle: 'Nevenvestiging',
+	hersteltermijn: '2026-12-10',
+}
+
+const POST = {
+	id: 'r-2',
+	summary: 'Kies hoe je post van KVK wilt ontvangen',
+	state: 'open',
+	kind: 'verduidelijking',
+	caseIdentifier: 'HR-2026-0412',
+	caseTitle: 'Inschrijving',
+	hersteltermijn: '2027-01-05',
+}
+
+const NO_DAY = {
+	id: 'r-3',
+	summary: 'Controleer je handelsnaam',
+	state: 'open',
+	kind: 'aanvulling',
+	caseIdentifier: 'HR-2026-0431',
+	caseTitle: 'Nevenvestiging',
+}
+
+const LINE = 'Je bent ingelogd voor Bakkerij De Gouden Korst, KVK-nummer 90412736.'
+
+interface Setup {
+	cases?: Array<Record<string, unknown>>
+	requests?: Array<Record<string, unknown>>
+}
+
+/**
+ * Sign Fenna in for her bakery and open /mijn.
+ *
+ * @param page The page.
+ * @param request The request fixture.
+ * @param setup The cases and requests.
+ * @return Nothing.
+ */
+async function openOverview(
+	page: Page,
+	request: APIRequestContext,
+	setup: Setup = {},
+): Promise<void> {
+	const token = await devLogin(request, `subject-kvk-home-${Date.now()}`, 'business', 'dev-org')
+	await seedSiteSession(page, token)
+	await page.clock.install({ time: new Date(2026, 11, 6, 10, 0, 0) })
+
+	await page.route('**/portal/api/session', async (route) => {
+		if (route.request().method() !== 'GET') {
+			await route.fallback()
+			return
+		}
+		const response = await route.fetch()
+		const json = response.ok() ? await response.json() : {}
+		await route.fulfill({
+			response,
+			json: {
+				...json,
+				displayName: 'Fenna Jansen',
+				organisationName: 'Bakkerij De Gouden Korst',
+				organisationFacts: { kvkNumber: '90412736' },
+			},
+		})
+	})
+	await page.route('**/portal/api/contributions', async (route) => {
+		await route.fulfill({
+			json: {
+				contributions: [
+					{
+						app: 'dossiq',
+						collections: [ZAKEN, VRAGEN],
+						actions: [],
+						pages: [
+							{ id: 'overzicht', label: 'Overzicht', home: true, blocks: OVERVIEW_BLOCKS },
+							// The case page a tile's title opens.
+							{
+								id: 'mijnZaken',
+								label: 'Je zaak',
+								record: { collection: 'mijnZaken', heading: 'record', under: 'cases' },
+								blocks: [],
+							},
+						],
+					},
+				],
+			},
+		})
+	})
+	await page.route('**/portal/api/collections/dossiq/case?*', (route) =>
+		route.fulfill({ json: { objects: setup.cases || [BRANCH, REGISTRATION] } }),
+	)
+	await page.route('**/portal/api/collections/dossiq/case/*/steps?*', (route) =>
+		route.fulfill({
+			json: {
+				steps: [
+					{ label: 'Ontvangen', state: 'done' },
+					{ label: 'Aanvullen', state: 'current' },
+					{ label: 'Beoordeling', state: 'todo' },
+					{ label: 'Besluit', state: 'todo' },
+				],
+			},
+		}),
+	)
+	await page.route('**/portal/api/collections/dossiq/request?*', (route) =>
+		route.fulfill({ json: { objects: setup.requests || [LEASE, POST, NO_DAY] } }),
+	)
+
+	await page.goto(`${SITE_PATH}?portal=mijn-kvk&route=${encodeURIComponent('/mijn')}`)
+	await expect(page.getByTestId('mijn-greeting-line')).toBeVisible()
+}
+
+test.describe('the counted greeting line', () => {
+	test("Mijn KVK counts Fenna's cases", async ({ page, request }) => {
+		// @e2e portal-contribution-contract::mijn-kvk-counts-fennas-cases
+		await openOverview(page, request)
+		await expect(page.getByTestId('mijn-greeting-line')).toHaveText(
+			`${LINE} Je inschrijving is vandaag afgerond en één zaak wacht op jou.`,
+		)
+	})
+
+	test('nothing to count adds nothing', async ({ page, request }) => {
+		// @e2e portal-contribution-contract::nothing-to-count-adds-nothing
+		await openOverview(page, request, {
+			cases: [
+				{ ...BRANCH, portalTurn: 'us' },
+				{ ...REGISTRATION, endDate: '2026-11-20' },
+			],
+		})
+		await expect(page.getByTestId('mijn-greeting-line')).toHaveText(LINE)
+	})
+})
+
+test.describe('the requests as dated rows', () => {
+	test("Fenna's request for the lease: tile, badge, text and meta line", async ({
+		page,
+		request,
+	}) => {
+		// @e2e portal-contribution-contract::fennas-request-for-the-lease
+		// @e2e portal-contribution-contract::fennas-lease-request
+		await openOverview(page, request)
+		const block = page.getByTestId('mijn-tasks-block')
+		await expect(block.getByRole('heading', { name: 'Wat moet je regelen' })).toBeVisible()
+		const row = block.getByTestId('mijn-task-row').filter({ hasText: 'Stuur het huurcontract van Marktplein 4 mee' })
+		await expect(row.locator('.pq-tasks-block__date-day')).toHaveText('10')
+		await expect(row.locator('.pq-tasks-block__date-month')).toHaveText('dec')
+		await expect(row.locator('.pq-tasks-block__badge')).toHaveText('Wacht op jou')
+		await expect(row.locator('.pq-tasks-block__row-body')).toHaveText(
+			'Voor je nevenvestiging hebben we een bewijs van het adres nodig.',
+		)
+		await expect(row.locator('.pq-tasks-block__row-meta')).toHaveText(
+			'Zaak HR-2026-0431 · Nevenvestiging · uiterlijk 10 december',
+		)
+		// The first row's button, when the row opens somewhere, is the primary one.
+		const button = block.getByTestId('mijn-task-row').first().locator('.pq-tasks-block__row-button')
+		if (await button.count()) {
+			await expect(button).toHaveClass(/utrecht-button--primary-action/)
+		}
+	})
+
+	test("Fenna's post preference has no date; the aanvulling keeps its date", async ({
+		page,
+		request,
+	}) => {
+		// @e2e portal-contribution-contract::fennas-post-preference-has-no-date
+		await openOverview(page, request)
+		const rows = page.getByTestId('mijn-task-row')
+		const post = rows.filter({ hasText: 'Kies hoe je post van KVK wilt ontvangen' })
+		await expect(post.locator('.pq-tasks-block__date')).toHaveClass(/pq-tasks-block__date--none/)
+		await expect(post.locator('.pq-tasks-block__date-day')).toHaveText('–')
+		await expect(post.locator('.pq-tasks-block__date-month')).toHaveText('Geen datum')
+		await expect(post.locator('.pq-tasks-block__badge')).toHaveText('Geen haast')
+		await expect(post.locator('.pq-tasks-block__row-meta')).toHaveText('Zaak HR-2026-0412 · Inschrijving')
+		const lease = rows.filter({ hasText: 'Stuur het huurcontract van Marktplein 4 mee' })
+		await expect(lease.locator('.pq-tasks-block__date')).not.toHaveClass(/pq-tasks-block__date--none/)
+		await expect(lease.locator('.pq-tasks-block__date-day')).toHaveText('10')
+	})
+
+	test('a task without a due day: a dashed "Geen datum" tile and "Geen haast"', async ({
+		page,
+		request,
+	}) => {
+		// @e2e portal-contribution-contract::a-task-without-a-due-day
+		await openOverview(page, request)
+		const row = page.getByTestId('mijn-task-row').filter({ hasText: 'Controleer je handelsnaam' })
+		const tile = row.locator('.pq-tasks-block__date')
+		await expect(tile.locator('.pq-tasks-block__date-day')).toHaveText('–')
+		await expect(tile.locator('.pq-tasks-block__date-month')).toHaveText('Geen datum')
+		expect(await tile.evaluate((node) => getComputedStyle(node).borderTopStyle)).toBe('dashed')
+		await expect(row.locator('.pq-tasks-block__badge')).toHaveText('Geen haast')
+		await expect(row.locator('.pq-tasks-block__row-meta')).not.toContainText('uiterlijk')
+	})
+})
+
+test.describe('the cases as tiles', () => {
+	test("Fenna's branch office case as a tile", async ({ page, request }) => {
+		// @e2e portal-contribution-contract::fennas-branch-office-case
+		await openOverview(page, request)
+		const block = page.getByTestId('mijn-cases-block')
+		await expect(block.getByRole('heading', { name: 'Waar staan je zaken' })).toBeVisible()
+		const tile = block.locator('[data-display="tile"]').filter({ hasText: 'HR-2026-0431' })
+		await expect(tile).toHaveCount(1)
+		const head = tile.locator('.pq-case-card__tile-head')
+		const tag = head.getByTestId('mijn-data-badge')
+		const number = head.locator('.pq-case-card__tile-number')
+		await expect(tag).toHaveText('Wacht op jou')
+		await expect(number).toHaveText('HR-2026-0431')
+		const [t, n] = [await tag.boundingBox(), await number.boundingBox()]
+		expect(t && n && t.x < n.x).toBeTruthy()
+		const title = tile.locator('.pq-case-card__title--tile')
+		await expect(title).toHaveText('Nevenvestiging Marktplein 4, Amersfoort')
+		await expect(title.getByRole('link')).toHaveCount(1)
+		const n2 = await number.boundingBox()
+		const ti = await title.boundingBox()
+		expect(n2 && ti && n2.y < ti.y).toBeTruthy()
+		await expect(tile.locator('.pq-case-card__tile-step-label')).toHaveText('Stap 2 van 4')
+		const segments = tile.locator('.pq-case-card__segment')
+		await expect(segments).toHaveCount(4)
+		const states = await segments.evaluateAll((nodes) =>
+			nodes.map((node) => node.className.replace(/.*pq-case-card__segment--/, '')),
+		)
+		expect(states[0]).toBe('done')
+		expect(states[1]).not.toBe('done')
+		expect(states[1]).not.toBe(states[2])
+		expect(states[2]).toBe(states[3])
+	})
+})
+
+test.describe('the greeting on a phone', () => {
+	test.use({ viewport: { width: 390, height: 844 } })
+
+	test('a phone does not scroll sideways', async ({ page, request }) => {
+		// @e2e portal-contribution-contract::a-phone-does-not-scroll-sideways
+		await openOverview(page, request)
+		const buttons = page.getByTestId('mijn-greeting-portal-action')
+		await expect(buttons).toHaveCount(2)
+		const line = await page.getByTestId('mijn-greeting-line').boundingBox()
+		const first = await buttons.nth(0).boundingBox()
+		const second = await buttons.nth(1).boundingBox()
+		expect(line && first && second).toBeTruthy()
+		if (line && first && second) {
+			// Under the text, and wrapped among themselves inside the screen:
+			// side by side while they fit, one under the other once they do not.
+			expect(first.y).toBeGreaterThan(line.y + line.height - 1)
+			expect(second.y).toBeGreaterThan(line.y + line.height - 1)
+			for (const button of [first, second]) {
+				expect(button.x).toBeGreaterThanOrEqual(0)
+				expect(button.x + button.width).toBeLessThanOrEqual(390)
+			}
+			const apart =
+				second.y >= first.y + first.height - 1 || second.x >= first.x + first.width - 1
+			expect(apart, 'the two buttons do not overlap').toBe(true)
+		}
+		const widths = await page.evaluate(() => ({
+			page: document.documentElement.scrollWidth,
+			screen: window.innerWidth,
+		}))
+		expect(widths.page).toBeLessThanOrEqual(widths.screen)
+	})
+})
