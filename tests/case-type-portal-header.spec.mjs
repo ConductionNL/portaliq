@@ -11,6 +11,16 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createPortalApi } from '../src/shared/portalApi.js'
 
+// The caller hands the adapter the store that keeps the bearer (the site keeps
+// it per tab); the adapter has no default store since the legacy localStorage
+// bearer was removed. This one reads the window stub each test sets up.
+const bearerStore = {
+	getToken: () => globalThis.window.localStorage.getItem('portaliq_token'),
+	setToken: (token) => (token
+		? globalThis.window.localStorage.setItem('portaliq_token', token)
+		: globalThis.window.localStorage.removeItem('portaliq_token')),
+}
+
 /**
  * Stub the browser: a stored bearer and a recording fetch.
  *
@@ -39,7 +49,7 @@ test('a list and a case page name the serving portal', async () => {
 	const api = createPortalApi({
 		apiBase: '/api',
 		organisationSlug: 'mijn-alkmaar',
-	})
+	}, bearerStore)
 
 	await api.fetchCollection(CASES)
 	await api.fetchObject(CASES, 'case-1')
@@ -53,7 +63,7 @@ test('a list and a case page name the serving portal', async () => {
 
 test('a portal that resolved to none sends no portal header', async () => {
 	const calls = stubBrowser()
-	const api = createPortalApi({ apiBase: '/api', organisationSlug: '' })
+	const api = createPortalApi({ apiBase: '/api', organisationSlug: '' }, bearerStore)
 
 	await api.fetchCollection(CASES)
 
@@ -68,7 +78,7 @@ test('site: the citizen case block reads the case through the adapter, which nam
 	const api = createPortalApi({
 		apiBase: '/api',
 		organisationSlug: 'mijn-alkmaar',
-	})
+	}, bearerStore)
 	await api.fetchCitizenCase(CASES, 'case-1')
 	assert.equal(calls[0].url, '/api/citizen/cases/dossiq/case/case-1')
 	assert.equal(calls[0].headers['X-Portaliq-Portal'], 'mijn-alkmaar')
@@ -96,7 +106,7 @@ test('site: the citizen case block reads the case through the adapter, which nam
 
 test('the generic request names the serving portal too, so Plannen offers its templates', async () => {
 	const calls = stubBrowser()
-	const api = createPortalApi({ apiBase: '/api', organisationSlug: 'zuiddrecht' })
+	const api = createPortalApi({ apiBase: '/api', organisationSlug: 'zuiddrecht' }, bearerStore)
 	await api.request('GET', '/plans/templates')
 	await api.request('POST', '/plans', { templateId: 't1' })
 	assert.equal(calls.length, 2)
@@ -106,6 +116,6 @@ test('the generic request names the serving portal too, so Plannen offers its te
 	}
 
 	const none = stubBrowser()
-	await createPortalApi({ apiBase: '/api', organisationSlug: '' }).request('GET', '/plans/templates')
+	await createPortalApi({ apiBase: '/api', organisationSlug: '' }, bearerStore).request('GET', '/plans/templates')
 	assert.equal('X-Portaliq-Portal' in none[0].headers, false)
 })
