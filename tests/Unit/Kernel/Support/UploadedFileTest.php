@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Kernel\Support;
 
 use OCA\Portaliq\Kernel\Support\UploadedFile;
+use OCA\Portaliq\Tests\Unit\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -26,6 +27,7 @@ class UploadedFileTest extends TestCase {
 	}//end setUp()
 
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		if ($this->tmp !== '' && file_exists($this->tmp) === true) {
 			unlink($this->tmp);
 		}
@@ -62,4 +64,14 @@ class UploadedFileTest extends TestCase {
 		$this->assertNull($file->read(uploaded: null));
 		$this->assertNull($file->read(uploaded: []));
 	}//end testAFailedOrMissingUploadReadsAsNull()
+	/**
+	 * An accepted upload whose temporary file then fails to read reads as null.
+	 *
+	 * @return void
+	 */
+	public function testAnUploadThatFailsToReadIsNull(): void {
+		FunctionShadow::answer('file_get_contents', static fn (string $path): mixed => false);
+
+		$this->assertNull((new UploadedFile())->read(uploaded: ['tmp_name' => $this->tmp, 'error' => 0, 'name' => 'a.pdf']));
+	}//end testAnUploadThatFailsToReadIsNull()
 }//end class

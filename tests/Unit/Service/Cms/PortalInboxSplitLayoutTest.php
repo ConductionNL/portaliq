@@ -83,6 +83,25 @@ class PortalInboxSplitLayoutTest extends TestCase {
 	}//end testTheBoardsLayoutIsKeptAndTheRestDropped()
 
 	/**
+	 * A heading, tab name or language text that is not a scalar reads as empty and is left out.
+	 *
+	 * @return void
+	 */
+	public function testATextThatIsNotAScalarIsLeftOut(): void {
+		$layout = (new PortalInboxSplitLayout())->project(
+			split: [
+				'listTitle'  => ['Berichten'],
+				'listTitles' => ['en' => ['Messages'], 'de' => 'Nachrichten'],
+				'tabNames'   => ['all' => ['Alles'], 'unread' => 'Ongelezen'],
+			]
+		);
+
+		$this->assertSame(expected: '', actual: $layout['listTitle']);
+		$this->assertSame(expected: ['de' => 'Nachrichten'], actual: $layout['listTitles']);
+		$this->assertSame(expected: ['unread' => 'Ongelezen'], actual: $layout['tabNames']);
+	}//end testATextThatIsNotAScalarIsLeftOut()
+
+	/**
 	 * The shell projects the layout with the split inbox's texts.
 	 *
 	 * @return void

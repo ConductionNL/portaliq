@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\Traffic\Geo;
 
 use OCA\Portaliq\Service\Traffic\Geo\GeoDatabaseStore;
+use OCA\Portaliq\Tests\Unit\Support\FunctionShadow;
 use OCP\Files\IAppData;
 use OCP\Files\IRootFolder;
 use OCP\Files\Node;
@@ -48,6 +49,7 @@ class GeoDatabaseStoreTest extends TestCase {
 	}//end setUp()
 
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		$this->remove($this->root);
 	}//end tearDown()
 
@@ -210,4 +212,33 @@ class GeoDatabaseStoreTest extends TestCase {
 
 		$this->assertSame($this->root . '/geo', $this->store($this->root . '/geo')->directory());
 	}//end testAnUnreadableAppDataFolderIsOnlyLogged()
+	/**
+	 * A parent directory that exists but refuses writes leaves no geography directory.
+	 *
+	 * @return void
+	 */
+	public function testAParentThatRefusesWritesLeavesNoDirectory(): void {
+		FunctionShadow::answer('is_writable', static fn (string $path): bool => false);
+		$this->logger->expects($this->once())->method('error');
+
+		$this->assertNull($this->store($this->root . '/geo')->directory());
+		$this->assertDirectoryDoesNotExist($this->root . '/geo');
+	}//end testAParentThatRefusesWritesLeavesNoDirectory()
+
+	/**
+	 * Where a rename fails (another filesystem), the download is copied into place and removed.
+	 *
+	 * @return void
+	 */
+	public function testAFailedRenameFallsBackToCopyThenUnlink(): void {
+		$download = $this->root . '/download.mmdb';
+		file_put_contents($download, 'MMDB');
+		FunctionShadow::answer('rename', static fn (string $from, string $to): bool => false);
+
+		$store = $this->store($this->root . '/geo');
+		$this->assertTrue($store->install($download, ['provider' => 'dbip']));
+
+		$this->assertSame('MMDB', file_get_contents($this->root . '/geo/traffic-geo.mmdb'));
+		$this->assertFileDoesNotExist($download);
+	}//end testAFailedRenameFallsBackToCopyThenUnlink()
 }//end class

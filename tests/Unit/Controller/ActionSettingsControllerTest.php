@@ -9,6 +9,7 @@ use OCA\Portaliq\Controller\ActionSettingsController;
 use OCA\Portaliq\Kernel\Contracts\ActionAuthServiceInterface;
 use OCA\Portaliq\Service\ActionAuthService;
 use OCA\Portaliq\Service\PageEditorService;
+use OCA\Portaliq\Tests\Unit\Support\FunctionShadow;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -94,6 +95,27 @@ class ActionSettingsControllerTest extends TestCase {
 
 		$this->assertSame([], $controller->index()->getData()['actions']);
 	}//end testAMissingSeedHasNoCatalogue()
+
+	/**
+	 * A seed that is there but fails to read has no catalogue either.
+	 *
+	 * @return void
+	 */
+	public function testASeedThatFailsToReadHasNoCatalogue(): void {
+		$seed = (string)tempnam(sys_get_temp_dir(), 'seed');
+		file_put_contents($seed, json_encode(['actions' => ['portal.old' => ['Communicatie']]]));
+		$actions = $this->createMock(ActionAuthServiceInterface::class);
+		$actions->method('getMatrix')->willReturn([]);
+		$controller = new ActionSettingsController($this->createMock(IRequest::class), $actions, $this->groupLister(), $this->l10n(), $seed);
+		FunctionShadow::answer('file_get_contents', static fn (string $path): mixed => false);
+
+		try {
+			$this->assertSame([], $controller->index()->getData()['actions']);
+		} finally {
+			FunctionShadow::reset();
+			unlink($seed);
+		}
+	}//end testASeedThatFailsToReadHasNoCatalogue()
 
 	public function testABareListEntryIsNamedByItsActionAndAListKeyIsSkipped(): void {
 		$seed = tempnam(sys_get_temp_dir(), 'seed');

@@ -7,6 +7,7 @@ namespace OCA\Portaliq\Tests\Unit\Service;
 use OCA\Portaliq\Service\InstanceLoopback;
 use OCA\Portaliq\Service\PortalActionForwarder;
 use OCA\Portaliq\Kernel\Support\SubjectAssertionIssuer;
+use OCA\Portaliq\Tests\Unit\Support\FunctionShadow;
 use OCP\Http\Client\IResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
@@ -364,6 +365,67 @@ class PortalActionForwarderTest extends TestCase {
 
 		return $forwarder->body();
 	}//end bodyOf()
+
+	/**
+	 * Clear the function answers.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * A forwarder whose own input-stream and file readers are callable.
+	 *
+	 * @return PortalActionForwarder
+	 */
+	private function readers(): PortalActionForwarder {
+		return new class(
+			$this->createMock(IRequest::class),
+			$this->createMock(InstanceLoopback::class),
+			$this->createMock(SubjectAssertionIssuer::class),
+		) extends PortalActionForwarder {
+			public function input(): string {
+				return $this->rawInput();
+			}
+
+			public function handle(string $path): mixed {
+				return $this->open(path: $path);
+			}
+		};
+	}//end readers()
+
+	/**
+	 * The input stream is read as it is, and a failed read is the empty body.
+	 *
+	 * @return void
+	 */
+	public function testTheInputStreamIsReadAndAFailedReadIsEmpty(): void {
+		FunctionShadow::answer('file_get_contents', static fn (string $path): mixed => $path === 'php://input' ? '{"a":1}' : \file_get_contents($path));
+		$this->assertSame('{"a":1}', $this->readers()->input());
+
+		FunctionShadow::answer('file_get_contents', static fn (string $path): mixed => false);
+		$this->assertSame('', $this->readers()->input());
+	}//end testTheInputStreamIsReadAndAFailedReadIsEmpty()
+
+	/**
+	 * A readable upload that still fails to open is left out (null), not sent empty.
+	 *
+	 * @return void
+	 */
+	public function testAReadableUploadThatFailsToOpenIsNull(): void {
+		$path = (string)tempnam(sys_get_temp_dir(), 'pq-fwd');
+		try {
+			$this->assertIsResource($this->readers()->handle($path));
+
+			FunctionShadow::answer('fopen', static fn (string $file, string $mode): mixed => false);
+			$this->assertNull($this->readers()->handle($path));
+		} finally {
+			unlink($path);
+		}
+	}//end testAReadableUploadThatFailsToOpenIsNull()
 }//end class
 
 /**

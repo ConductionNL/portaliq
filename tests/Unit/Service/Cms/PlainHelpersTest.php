@@ -32,6 +32,7 @@ use OCA\Portaliq\Service\Cms\PlainContext;
 use OCA\Portaliq\Service\Cms\PlainQuery;
 use OCA\Portaliq\Service\Cms\PlainDates;
 use OCA\Portaliq\Service\Cms\PlainWidgetLabels;
+use OCA\Portaliq\Tests\Unit\Support\FunctionShadow;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -147,6 +148,22 @@ class PlainHelpersTest extends TestCase {
 		$this->assertSame('December 9, 2026', $inWords->invoke(new PlainDates(), $day, 'en'));
 		$this->assertSame('9 december 2026', $inWords->invoke(new PlainDates(), $day, 'nl'));
 	}//end testTheWordsFallbackMatchesTheLongFormat()
+
+	/**
+	 * Where intl is absent the page still writes the date in words, by the fallback.
+	 *
+	 * @return void
+	 */
+	public function testWithoutIntlTheDateIsWrittenInWords(): void {
+		FunctionShadow::answer('class_exists', static fn (string $class, bool $autoload = true): bool => $class === \IntlDateFormatter::class ? false : \class_exists($class, $autoload));
+
+		try {
+			$this->assertSame('9 december 2026', (new PlainDates())->readable('2026-12-09', 'nl'));
+			$this->assertSame('December 9, 2026', (new PlainDates())->readable('2026-12-09', 'en-GB'));
+		} finally {
+			FunctionShadow::reset();
+		}
+	}//end testWithoutIntlTheDateIsWrittenInWords()
 
 	/**
 	 * A widget reads by its label, else by its key written as words.
