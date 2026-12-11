@@ -192,6 +192,7 @@ const REPORT_ABSENT = {
 		template: '{learner} is {when} {reason}.',
 		phrases: { when: { today: 'vandaag de hele dag' }, reason: { sick: 'ziek' } },
 	},
+	confirmation: { title: 'Uw ziekmelding is verstuurd' },
 	submitLabel: 'Ziekmelding versturen',
 }
 
@@ -334,5 +335,179 @@ test.describe('the Woo request in steps', () => {
 		await expect(form.getByTestId('review-answer-onderwerp')).toContainText('Windparken')
 		await expect(form.getByTestId('review-answer-verzoekerNaam')).toContainText('Sanne de Vries')
 		await expect(form.getByTestId('schema-form-submit')).toHaveText('Verzoek versturen')
+	})
+})
+
+test.describe('a field the app requires', () => {
+	test('the site marks it and refuses it empty in the app\'s own words', async ({ page, request }) => {
+		// @e2e portal-contribution-contract::the-site-marks-a-required-field
+		const { sent } = await openForm(page, request, BOOK_SLOT)
+		const form = page.getByTestId('schema-form')
+		const slot = form.getByLabel('Tijd', { exact: true })
+		await expect(slot).toHaveAttribute('aria-required', 'true')
+		await expect(form.locator('label', { hasText: 'Tijd' })).not.toContainText('niet verplicht')
+		await expect(form.locator('label', { hasText: 'Wilt u nog iets kwijt?' })).toContainText(
+			'(niet verplicht)',
+		)
+
+		await form.getByLabel('Kind', { exact: true }).selectOption('sami')
+		await form.getByTestId('schema-form-submit').click()
+
+		const summary = page.getByTestId('error-summary')
+		await expect(summary).toBeVisible()
+		const link = summary.getByTestId('error-summary-link-slotId')
+		await expect(link).toHaveText(/Kies een tijd/)
+		await link.click()
+		await expect(slot).toBeFocused()
+		expect(sent).toHaveLength(0)
+	})
+
+	test('a refusal without its own message is worded by the site, in the summary and under the field', async ({
+		page,
+		request,
+	}) => {
+		// @e2e portal-contribution-contract::without-its-own-message-the-entry-is-empty
+		const { sent } = await openForm(page, request, OLDER_QUESTION, {
+			status: 400,
+			body: { error: 'required_missing', errors: { onderwerp: '' } },
+		})
+		const form = page.getByTestId('schema-form')
+		await form.getByLabel('Uw vraag').fill('Wanneer wordt het grofvuil opgehaald?')
+		await form.getByTestId('schema-form-submit').click()
+
+		expect(sent).toHaveLength(1)
+		const summary = page.getByTestId('error-summary')
+		await expect(summary.getByTestId('error-summary-link-onderwerp')).toHaveText(
+			/Onderwerp is verplicht\./,
+		)
+		await expect(form.locator('.utrecht-form-field', { has: page.getByLabel('Onderwerp') }))
+			.toContainText('Onderwerp is verplicht.')
+		await expect(page.getByTestId('schema-form-confirmation')).toHaveCount(0)
+	})
+})
+
+test.describe('the answers in one sentence', () => {
+	test('reporting a child absent shows the sentence above the send button and in the confirmation', async ({
+		page,
+		request,
+	}) => {
+		// @e2e portal-contribution-contract::reporting-a-child-absent
+		await openForm(page, request, REPORT_ABSENT)
+		const form = page.getByTestId('schema-form')
+		await form.getByLabel('Kind').selectOption('sami')
+		await form.getByLabel('Wanneer').selectOption('today')
+		await form.getByLabel('Reden').selectOption('sick')
+
+		const summary = form.getByTestId('schema-form-summary')
+		await expect(summary).toHaveAttribute('aria-live', 'polite')
+		await expect(summary.locator('.pq-schema-form__summary-label')).toHaveText('U meldt')
+		await expect(summary.locator('.pq-schema-form__summary-label')).toHaveCSS(
+			'text-transform',
+			'uppercase',
+		)
+		await expect(summary).toContainText('Sami is vandaag de hele dag ziek.')
+		const above = await summary.evaluate((node) => {
+			const button = document.querySelector('[data-testid="schema-form-submit"]')
+			return Boolean(
+				button
+				&& node.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING,
+			)
+		})
+		expect(above).toBe(true)
+
+		await form.getByTestId('schema-form-submit').click()
+		await expect(page.getByTestId('schema-form-confirmation-summary')).toContainText(
+			'Sami is vandaag de hele dag ziek.',
+		)
+	})
+
+	test('with an answer still missing no sentence shows', async ({ page, request }) => {
+		// @e2e portal-contribution-contract::an-answer-is-still-missing
+		await openForm(page, request, REPORT_ABSENT)
+		const form = page.getByTestId('schema-form')
+		await form.getByLabel('Kind').selectOption('sami')
+		await form.getByLabel('Wanneer').selectOption('today')
+		await expect(form.getByTestId('schema-form-summary')).toHaveCount(0)
+		await form.getByLabel('Reden').selectOption('doctor')
+		await expect(form.getByTestId('schema-form-summary')).toContainText(
+			'Sami is vandaag de hele dag Naar de dokter.',
+		)
+	})
+
+	test('a date answer reads as the weekday and day, and today as "vandaag"', async ({
+		page,
+		request,
+	}) => {
+		// @e2e portal-contribution-contract::a-date-answer
+		await openForm(page, request, REPORT_ON_A_DAY)
+		const form = page.getByTestId('schema-form')
+		await form.getByLabel('Kind').selectOption('sami')
+		await form.getByLabel('Reden').selectOption('sick')
+
+		const today = new Date()
+		const nextWeek = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 7)
+		const words = new Intl.DateTimeFormat('nl', {
+			weekday: 'long',
+			day: 'numeric',
+			month: 'long',
+			...(nextWeek.getFullYear() !== today.getFullYear() ? { year: 'numeric' } : {}),
+		}).format(nextWeek)
+
+		const pickDay = async (day: Date) => {
+			await form.getByLabel('Dag', { exact: true }).fill(String(day.getDate()))
+			await form.getByLabel('Maand', { exact: true }).fill(String(day.getMonth() + 1))
+			await form.getByLabel('Jaar', { exact: true }).fill(String(day.getFullYear()))
+		}
+		await pickDay(nextWeek)
+		await expect(form.getByTestId('schema-form-summary')).toContainText(`Sami is ${words} ziek.`)
+		await pickDay(today)
+		await expect(form.getByTestId('schema-form-summary')).toContainText('Sami is vandaag ziek.')
+	})
+})
+
+test.describe('the confirmation', () => {
+	test('without a deadline the sentence about it is left out', async ({ page, request }) => {
+		// @e2e portal-contribution-contract::no-deadline-yet
+		const { sent } = await openForm(page, request, WOO_CREATE, {
+			status: 201,
+			body: { object: { id: 'c-3', identifier: '2026-0003' } },
+		})
+		const form = page.getByTestId('schema-form')
+		await form.getByLabel('Waar gaat uw verzoek over?').fill('Windparken')
+		for (let step = 0; step < 3; step++) {
+			await form.getByTestId('schema-form-next').click()
+		}
+		await form.getByTestId('schema-form-submit').click()
+
+		const done = page.getByTestId('schema-form-confirmation')
+		await expect(done.getByTestId('schema-form-confirmation-heading')).toHaveText(
+			'Wij hebben uw Woo-verzoek ontvangen',
+		)
+		await expect(done.getByTestId('schema-form-confirmation-body')).toHaveText(
+			'Uw zaaknummer is 2026-0003.',
+		)
+		await expect(done).not.toContainText('uiterlijk')
+		await expect(done.getByTestId('schema-form-confirmation-next')).toHaveText(
+			'U vindt uw verzoek onder Mijn zaken.',
+		)
+		expect(sent).toHaveLength(1)
+		expect(sent[0]).toMatchObject({ onderwerp: 'Windparken' })
+	})
+})
+
+test.describe('save and continue later', () => {
+	test('a signed-in resident on a create action with a draft is offered it', async ({ page, request }) => {
+		await openForm(page, request, WOO_CREATE)
+		await expect(page.getByTestId('schema-form-save-draft')).toHaveText('Opslaan en later verdergaan')
+	})
+
+	test('an endpoint action with the same steps and draft offers no draft', async ({ page, request }) => {
+		// @e2e portal-contribution-contract::no-draft-for-a-signed-out-visitor-or-an-endpoint-action
+		await openForm(page, request, WOO_ENDPOINT)
+		const form = page.getByTestId('schema-form')
+		await expect(form.getByTestId('schema-form-step-heading')).toHaveText('Stap 1 van 4: uw vraag')
+		await expect(form.getByTestId('schema-form-next')).toBeVisible()
+		await expect(page.getByTestId('schema-form-save-draft')).toHaveCount(0)
+		await expect(page.getByText('Opslaan en later verdergaan')).toHaveCount(0)
 	})
 })
