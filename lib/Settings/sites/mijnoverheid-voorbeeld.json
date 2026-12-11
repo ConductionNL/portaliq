@@ -610,6 +610,8 @@
 			"--nldesign-website-account-button-padding-inline": "18px",
 			"--nldesign-website-account-button-radius": "0",
 			"--nldesign-website-account-button-font-size": "0.9375rem",
+			"--nldesign-website-account-greeting-last-login-font-size": "0.8125rem",
+			"--nldesign-website-account-greeting-last-login-color": "#334155",
 			"--nldesign-website-account-row-title-text-decoration-line": "none",
 			"--nldesign-website-badge-border-radius": "2px",
 			"--nldesign-website-badge-font-size": "0.8125rem",

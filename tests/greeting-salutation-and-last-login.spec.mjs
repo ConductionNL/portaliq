@@ -13,6 +13,7 @@
 // @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-greet-by-salutation-and-name-the-previous-sign-in
 
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { greetingFor, lastLoginLineOf, salutationOf } from '../src/site/components/mijn/greeting.js'
 import { mijnTranslator } from '../src/site/components/mijn/rows.js'
@@ -61,4 +62,16 @@ test('without an earlier sign-in, or with one that is no time, there is no line'
 	assert.equal(lastLoginLineOf({}, 'nl-NL', nl), '')
 	assert.equal(lastLoginLineOf({ previousLoginAt: 'gisteren' }, 'nl-NL', nl), '')
 	assert.equal(lastLoginLineOf(null, 'nl-NL', nl), '')
+})
+
+test('the previous sign-in is a meta line on the ministry example, the date keeps its style elsewhere', () => {
+	const block = readFileSync(new URL('../src/site/components/mijn/GreetingBlock.vue', import.meta.url), 'utf8')
+	assert.match(block, /:class="\{ 'pq-greeting__date--last-login': lastLogin !== '' \}"/)
+	assert.match(block, /\.pq-greeting__date--last-login \{[\s\S]*?--nldesign-website-account-greeting-last-login-font-size, inherit\)/)
+	assert.match(block, /--nldesign-website-account-greeting-last-login-color,/)
+	const site = JSON.parse(readFileSync(new URL('../lib/Settings/sites/mijnoverheid-voorbeeld.json', import.meta.url), 'utf8'))
+	const tokens = JSON.stringify(site)
+	// Board rijkshuisstijl/PtOverview draws the line as r-meta: 13px, #334155.
+	assert.match(tokens, /"--nldesign-website-account-greeting-last-login-font-size":"0\.8125rem"/)
+	assert.match(tokens, /"--nldesign-website-account-greeting-last-login-color":"#334155"/)
 })

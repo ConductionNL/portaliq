@@ -17,6 +17,7 @@
 			<p
 				v-if="today"
 				class="pq-greeting__date"
+				:class="{ 'pq-greeting__date--last-login': lastLogin !== '' }"
 				data-testid="mijn-greeting-date">
 				{{ today }}
 			</p>
@@ -196,13 +197,21 @@ export default {
 		},
 
 		/**
+		 * @return {string} "Laatst ingelogd op 28 november 2026 om 19:12" for a portal that names the previous sign-in, or ''.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+		 */
+		lastLogin() {
+			return this.dateLine === 'lastLogin'
+				? lastLoginLineOf(this.session, formatTag(this.locale), this.tr)
+				: ''
+		},
+
+		/**
 		 * @return {string} "Maandag 5 oktober 2026", "Laatst ingelogd op 28 november 2026 om 19:12" for a portal that names the previous sign-in, or '' for a block without its date.
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		today() {
-			const previous = this.dateLine === 'lastLogin'
-				? lastLoginLineOf(this.session, formatTag(this.locale), this.tr)
-				: ''
+			const previous = this.lastLogin
 			// The previous sign-in is the portal's own line: it shows over an
 			// app's greeting that leaves today's date out (dossiq's overview).
 			if (previous !== '') {
@@ -312,6 +321,19 @@ export default {
 	color: var(
 		--thematiq-website-text-muted,
 		var(--nldesign-color-text-muted, var(--utrecht-document-color, CanvasText))
+	);
+}
+
+/* The previous sign-in is a meta line on board rijkshuisstijl/PtOverview
+   (13px, #334155). Without the tokens it keeps the date's own style. */
+.pq-greeting__date--last-login {
+	font-size: var(--nldesign-website-account-greeting-last-login-font-size, inherit);
+	color: var(
+		--nldesign-website-account-greeting-last-login-color,
+		var(
+			--thematiq-website-text-muted,
+			var(--nldesign-color-text-muted, var(--utrecht-document-color, CanvasText))
+		)
 	);
 }
 
