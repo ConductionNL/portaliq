@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\Traffic\Geo;
 
 use OCA\Portaliq\Service\Traffic\Geo\GzipExtractor;
+use OCA\Portaliq\Tests\Unit\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -40,6 +41,7 @@ class GzipExtractorTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		foreach ($this->files as $file) {
 			@unlink($file);
 		}
@@ -235,4 +237,45 @@ class GzipExtractorTest extends TestCase {
 		$this->expectExceptionMessage('The archive carries no .mmdb member.');
 		(new GzipExtractor())->extractTarMember(source: $source, suffix: '.mmdb', target: $this->temp());
 	}//end testAnArchiveEndingInsideASkippedMemberHasNoMember()
+	/**
+	 * A gzip file that cannot be opened to read its magic bytes is refused as not gzip.
+	 *
+	 * @return void
+	 */
+	public function testASourceThatCannotBeOpenedIsNotGzip(): void {
+		$source = $this->temp();
+		file_put_contents($source, (string)gzencode('payload'));
+		FunctionShadow::answer('fopen', static fn (string $path, string $mode): mixed => false);
+
+		$this->expectExceptionMessage('The download is not a gzip file.');
+		(new GzipExtractor())->extract(source: $source, target: $this->temp());
+	}//end testASourceThatCannotBeOpenedIsNotGzip()
+
+	/**
+	 * A writable directory whose target still refuses to open is refused.
+	 *
+	 * @return void
+	 */
+	public function testATargetThatRefusesToOpenIsRefused(): void {
+		$source = $this->temp();
+		file_put_contents($source, (string)gzencode('payload'));
+		FunctionShadow::answer('fopen', static fn (string $path, string $mode): mixed => $mode === 'wb' ? false : \fopen($path, $mode));
+
+		$this->expectExceptionMessage('The target file cannot be written.');
+		(new GzipExtractor())->extract(source: $source, target: $this->temp());
+	}//end testATargetThatRefusesToOpenIsRefused()
+
+	/**
+	 * A read that fails mid-archive stops the copy; nothing written is refused as empty.
+	 *
+	 * @return void
+	 */
+	public function testAFailedReadStopsAndAnEmptyResultIsRefused(): void {
+		$source = $this->temp();
+		file_put_contents($source, (string)gzencode('payload'));
+		FunctionShadow::answer('gzread', static fn (mixed $archive, int $length): mixed => false);
+
+		$this->expectException(RuntimeException::class);
+		(new GzipExtractor())->extract(source: $source, target: $this->temp());
+	}//end testAFailedReadStopsAndAnEmptyResultIsRefused()
 }//end class

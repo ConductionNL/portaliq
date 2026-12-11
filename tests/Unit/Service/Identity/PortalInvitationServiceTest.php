@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use OCA\Portaliq\Service\Identity\PortalInvitationService;
 use OCA\Portaliq\Service\PortalAccountService;
 use OCA\Portaliq\Service\PortalObjectReader;
+use OCA\Portaliq\Service\PortalObjectWriter;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -286,6 +287,38 @@ class PortalInvitationServiceTest extends TestCase {
 		$this->assertSame(hash('sha256', $again['token']), $this->rows['x']['tokenHash']);
 
 	}//end testARowWithAnEmptyUuidIsWrittenByItsId()
+
+	public function testAResendTheStoreRefusesToSaveIsNotSaved(): void {
+		$id     = $this->seedRow('portalInvitation', ['organisation' => 'gemeente-x', 'state' => 'sent', 'email' => 'ans@example.org', 'tokenHash' => 'old']);
+		$writer = $this->getMockBuilder(PortalObjectWriter::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['updateObject'])
+			->getMock();
+		$writer->expects($this->once())->method('updateObject')->willReturn(null);
+		$service = new PortalInvitationService($this->fakeReader(), $writer, $this->accounts(), $this->fakeRandom());
+
+		$this->assertSame(['error' => 'not_saved'], $service->resend(id: $id, organisation: 'gemeente-x'));
+		$this->assertSame('old', $this->storedRows('portalInvitation')[0]['tokenHash']);
+
+	}//end testAResendTheStoreRefusesToSaveIsNotSaved()
+
+	public function testARowWithoutAnyIdIsAcceptedButNotWritten(): void {
+		// Found by its secret, but with no uuid, id or @self id there is no row to write to.
+		$this->rows['k'] = ['_schema' => 'portalInvitation', 'organisation' => 'gemeente-x', 'state' => 'sent', 'email' => 'ans@example.org', 'tokenHash' => hash('sha256', 'the-secret')];
+
+		$writer = $this->getMockBuilder(PortalObjectWriter::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['updateObject'])
+			->getMock();
+		$writer->expects($this->never())->method('updateObject');
+		$accounts = $this->accounts();
+		$accounts->method('provision')->willReturn(['subjectRef' => 'subject-1', 'isNew' => true, 'status' => 'pending']);
+		$service = new PortalInvitationService($this->fakeReader(), $writer, $accounts, $this->fakeRandom());
+
+		$this->assertSame(['subjectRef' => 'subject-1'], $service->accept(token: 'the-secret'));
+		$this->assertSame('sent', $this->rows['k']['state']);
+
+	}//end testARowWithoutAnyIdIsAcceptedButNotWritten()
 
 	/**
 	 * The service over the fake store.

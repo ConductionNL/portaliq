@@ -152,4 +152,36 @@ class PageBootStateTest extends TestCase {
 
 		$this->assertSame(expected: ['seen' => '3', 'progress' => null], actual: $state->walkthroughPreferences());
 	}//end testItCarriesTheWalkthroughPreferences()
+
+	/**
+	 * Without a signed-in user both preference reads fail, so the page carries no walkthrough state.
+	 *
+	 * @return void
+	 */
+	public function testAFailedPreferenceReadCarriesNoWalkthroughPreferences(): void {
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$preferences = new PreferencesController(
+			request: $this->createMock(originalClassName: IRequest::class),
+			config: $this->createMock(originalClassName: IConfig::class),
+			userSession: $session
+		);
+
+		$this->assertNull((new PageBootState(preferences: $preferences))->walkthroughPreferences());
+	}//end testAFailedPreferenceReadCarriesNoWalkthroughPreferences()
+
+	/**
+	 * A setup status that is not a document is not carried.
+	 *
+	 * @return void
+	 */
+	public function testASetupStatusThatIsNotADocumentIsNotCarried(): void {
+		$response = $this->createMock(originalClassName: JSONResponse::class);
+		$response->method('getData')->willReturn(new \stdClass());
+		$setup = $this->createMock(originalClassName: SetupController::class);
+		$setup->method('status')->willReturn($response);
+		$state = new PageBootState(preferences: $this->preferences(stored: []), setup: $setup);
+
+		$this->assertNull($state->setupStatus(admin: true));
+	}//end testASetupStatusThatIsNotADocumentIsNotCarried()
 }//end class

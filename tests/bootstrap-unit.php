@@ -237,3 +237,7 @@ if (class_exists('\\OCA\\OpenRegister\\Kernel\\Contracts\\Value\\ObjectFindOptio
 }
 // Nextcloud runtime doubles (OC, Doctrine DBAL constants) for a run without Nextcloud.
 require_once __DIR__ . '/Stubs/Nextcloud/runtime.php';
+
+// Pass-through shadows of PHP functions, so a test can reach an I/O-failure branch.
+require_once __DIR__ . '/Unit/Support/FunctionShadow.php';
+require_once __DIR__ . '/Unit/Support/function-shadows.php';

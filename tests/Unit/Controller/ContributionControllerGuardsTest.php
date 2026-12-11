@@ -14,6 +14,7 @@ use OCA\Portaliq\Service\PortalFileReader;
 use OCA\Portaliq\Service\PortalFileWriter;
 use OCA\Portaliq\Service\PortalInboxReader;
 use OCA\Portaliq\Service\PortalObjectReader;
+use OCA\Portaliq\Tests\Unit\Support\FunctionShadow;
 use OCA\Portaliq\Service\PortalObjectWriter;
 use OCA\Portaliq\Service\PortalPdfExport;
 use OCA\Portaliq\Service\PortalSchemaReader;
@@ -141,6 +142,24 @@ class ContributionControllerGuardsTest extends TestCase {
 		$this->assertNull($read([]));
 		@unlink($tmp);
 	}//end testTheUploadedFileAndItsName()
+
+	/**
+	 * A readable upload whose bytes then fail to read is not read at all.
+	 *
+	 * @return void
+	 */
+	public function testAnUploadThatFailsToReadIsNotRead(): void {
+		$tmp = (string)tempnam(sys_get_temp_dir(), 'portaliq-guard');
+		file_put_contents($tmp, 'bytes');
+		FunctionShadow::answer('file_get_contents', static fn (string $path): mixed => false);
+
+		try {
+			$this->assertNull($this->call($this->controller(aggregate: [], upload: ['name' => 'a.pdf', 'tmp_name' => $tmp, 'error' => 0]), 'readUploadedFile'));
+		} finally {
+			FunctionShadow::reset();
+			unlink($tmp);
+		}
+	}//end testAnUploadThatFailsToReadIsNotRead()
 
 	/**
 	 * Only an instance-local path with an allowed method and enough trust is

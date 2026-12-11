@@ -4,6 +4,7 @@ namespace Unit\Service;
 
 use OCA\Portaliq\Service\DemoDataService;
 use OCA\Portaliq\Service\PortalRegisterContext;
+use OCA\Portaliq\Tests\Unit\Support\FunctionShadow;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -35,6 +36,7 @@ class DemoDataServiceTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		$file = $this->descriptor();
 		if (is_file($file) === true) {
 			unlink($file);
@@ -503,5 +505,20 @@ class DemoDataServiceTest extends TestCase {
 			$this->assertSame($realSlug, $object['@self']['register']);
 			$this->assertContains($object['@self']['schema'], $realSchemas);
 		}
+	}
+	/**
+	 * A descriptor that is there but fails to read offers only None, and refuses an install by name.
+	 *
+	 * @return void
+	 */
+	public function testADescriptorThatFailsToReadOffersNothingAndRefusesAnInstall(): void {
+		file_put_contents($this->descriptor(), json_encode(['components' => ['objects' => [['a' => 1]]]]));
+		FunctionShadow::answer('file_get_contents', static fn (string $path): mixed => false);
+
+		$this->assertSame(['none'], array_column($this->service()->listChoices(), 'id'));
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessageMatches('/could not be read/');
+		$this->service()->install();
 	}
 }

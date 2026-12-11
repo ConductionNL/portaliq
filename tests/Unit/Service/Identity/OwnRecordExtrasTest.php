@@ -65,6 +65,18 @@ class OwnRecordExtrasTest extends TestCase {
 		$this->assertSame([], (new OwnRecordExtras(container: $container))->family(bsn: '999903731'));
 	}//end testAnUnavailableSourceOrNoProviderGivesNoFamily()
 
+	/**
+	 * A provider without lookupFamily (an older OpenRegister) gives no family.
+	 *
+	 * @return void
+	 */
+	public function testAProviderWithoutAFamilyLookupGivesNoFamily(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn(new \stdClass());
+
+		$this->assertSame([], (new OwnRecordExtras(container: $container))->family(bsn: '999903731'));
+	}//end testAProviderWithoutAFamilyLookupGivesNoFamily()
+
 	public function testTheContactIsThePreferredConfirmedAddressOfEachKind(): void {
 		$extras  = $this->extras(answer: []);
 		$contact = $extras->contact(account: [
