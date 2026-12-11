@@ -42,9 +42,6 @@ const ENTRIES = [
 
 test('the API asks the scoped timeline route of the selected case', async () => {
 	const calls = []
-	globalThis.window = {
-		localStorage: { getItem: () => 'token-1', setItem() {}, removeItem() {} },
-	}
 	globalThis.fetch = async (url, init) => {
 		calls.push({ url, init })
 		return {
@@ -52,7 +49,12 @@ test('the API asks the scoped timeline route of the selected case', async () => 
 			json: async () => ({ label: 'Wat er is gebeurd', entries: ENTRIES }),
 		}
 	}
-	const api = createPortalApi({ apiBase: '/apps/portaliq/portal/api' })
+	// The caller hands in the store that keeps the bearer; the adapter has no
+	// default store since the legacy localStorage bearer was removed.
+	const api = createPortalApi(
+		{ apiBase: '/apps/portaliq/portal/api' },
+		{ getToken: () => 'token-1', setToken() {} },
+	)
 
 	const timeline = await api.fetchTimeline(
 		{ id: 'mijnZaken', register: 'dossiq', schema: 'case' },
