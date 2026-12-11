@@ -392,6 +392,24 @@ export function inboxRows(messages, block, app) {
 }
 
 /**
+ * How many messages a block's inbox holds: every message of its collection
+ * (all of them for a block without one), not only the rows on screen.
+ *
+ * @param {Array<object>} messages The unified inbox.
+ * @param {object} block The block: `collection?`.
+ * @param {string} app The app of the block.
+ * @return {number} The count.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-count-the-link-to-all-messages-or-all-cases
+ */
+export function inboxCount(messages, block, app) {
+	const wanted = block?.collection || ''
+	return (Array.isArray(messages) ? messages : [])
+		.filter(Boolean)
+		.filter((message) => !wanted || isFromInbox(message, { collection: wanted, app }))
+		.length
+}
+
+/**
  * Whether a message came from one app's inbox collection.
  *
  * @param {object} message The message, with its `_source`.

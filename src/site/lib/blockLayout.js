@@ -136,6 +136,11 @@ export function laidOut(block, entry, locale) {
 	if (entry.heading === false) {
 		changed.label = ''
 	}
+	// The count after an inbox or cases block's all-link (board
+	// rijkshuisstijl/PtOverview: 'Alle berichten (14)', 'Alle zaken (5)').
+	if ((block.type === 'inbox' || block.type === 'cases') && entry.allCount === true) {
+		changed.allCount = true
+	}
 	// One line under each item, filled from its record by the block.
 	const line = labelIn(entry, locale, 'line', 'lines')
 	if (line !== '') {

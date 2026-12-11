@@ -3889,6 +3889,26 @@ server keeps `heading` on any entry and `button` on a tasks entry only.
 - **GIVEN** a tasks entry without `heading` and `button`
 - **THEN** the block keeps the app's heading and its highlight's primary button
 
+### Requirement: A portal may count the link to all messages or all cases
+
+An `inbox` or `cases` entry of `blockLayout` MAY say `allCount: true`: the block's link to all of
+them ("Alle berichten", "Alle zaken") then reads how many there are after it, in brackets. An inbox
+block counts every message of its inbox collection (every message for a block without one), not only
+the rows on screen; a cases block counts every case of its collection the resident has, open or
+closed, not only the cards on screen. While the block is still reading, or could not read, the link
+reads without a count. Only a boolean `true` on an inbox or cases entry changes it; the server keeps
+`allCount` on those two entry types only.
+
+#### Scenario: The ministry's overview counts its messages and its cases as board rijkshuisstijl/PtOverview
+- **GIVEN** portal `mijnoverheid-voorbeeld` places dossiq's `berichten` inbox block and `mijnZaken` cases block on the overview with `allCount: true`
+- **AND** Esther van Dam has 14 messages and 5 cases, of which the blocks show 3 and 2
+- **WHEN** she opens Overzicht
+- **THEN** the link beside "Berichtenbox" reads "Alle berichten (14)" and the link beside "Lopende zaken" reads "Alle zaken (5)"
+
+#### Scenario: A portal that does not ask for the count
+- **GIVEN** an inbox or cases entry without `allCount`
+- **THEN** its link reads "Alle berichten" or "Alle zaken" alone, as before
+
 ### Requirement: A record head may carry buttons that open a call to action of the page
 
 An entry of `recordHeads` MAY carry `buttons`, at most three, each with an `action`, a `label`, an
