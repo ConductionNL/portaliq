@@ -78,6 +78,8 @@ interface Setup {
 	session?: Record<string, unknown>
 	/** The greeting block on the home page. */
 	greeting?: Record<string, unknown>
+	/** More blocks on the home page, after the greeting. */
+	blocks?: Array<Record<string, unknown>>
 	/** The page language, '' for the portal's own. */
 	lang?: string
 }
@@ -146,7 +148,10 @@ async function openOverview(
 								label: 'Overzicht',
 								icon: 'HomeOutline',
 								home: true,
-								blocks: [{ type: 'greeting', showDate: true, ...(setup.greeting || {}) }],
+								blocks: [
+									{ type: 'greeting', showDate: true, ...(setup.greeting || {}) },
+									...(setup.blocks || []),
+								],
 							},
 							{
 								id: `details-${stamp}`,
@@ -385,5 +390,220 @@ test.describe("the signed-in company on the overview", () => {
 		await expect(page.getByTestId('site-account-title')).toHaveText('Goedemorgen, Fenna')
 		await expect(page.getByTestId('mijn-home-organisation')).toHaveCount(0)
 		await expect(page.getByText('Je organisatie')).toHaveCount(0)
+	})
+})
+
+/** Mijn KVK's facts check, two of its rows (lib/Settings/sites/mijn-kvk.json). */
+const FACTS_CHECK = {
+	title: 'Klopt je inschrijving nog?',
+	intro: 'Wat in het Handelsregister staat, geldt.',
+	link: { label: 'Al je gegevens', route: '/mijn/details' },
+	rows: [
+		{
+			label: 'Vestiging',
+			fact: 'address',
+			change: { label: 'Wijzigen', route: '/verhuizing-doorgeven' },
+		},
+		{
+			label: 'Handelsnamen',
+			fact: 'tradeNames',
+			change: { label: 'Wijzigen', route: '/verhuizing-doorgeven' },
+		},
+	],
+}
+
+/** Mijn KVK's side column blocks. */
+const SAFETY_NOTE = {
+	title: 'Zo herken je KVK',
+	tone: 'tint',
+	icon: 'ShieldCheck',
+	text: 'KVK stuurt nooit een link in een e-mail.',
+	link: { label: 'Hoe je oplichting herkent', route: '/' },
+}
+const HELP_NOTE = {
+	title: 'Hulp nodig?',
+	text: 'Bel het KVK Adviesteam op 088 585 22 22 (voorbeeldnummer).',
+	link: { label: 'Vraag stellen bij je zaak', route: '/mijn/cases' },
+}
+
+/** Fenna, with her establishment's address among the facts. */
+const FENNA_WITH_ADDRESS = {
+	organisationName: COMPANY,
+	organisationFacts: { kvkNumber: KVK_NUMBER, address: 'Marktplein 4, Amersfoort' },
+}
+
+test.describe('the overview closes with a facts check and a side column', () => {
+	test('Mijn KVK asks Fenna to check her registration', async ({ page, request }) => {
+		// @e2e portal-contribution-contract::mijn-kvk-asks-fenna-to-check-her-registration
+		await openOverview(page, request, {
+			portal: { factsCheck: FACTS_CHECK },
+			session: FENNA_WITH_ADDRESS,
+		})
+		const check = page.getByTestId('mijn-home-facts-check')
+		await expect(check).toContainText('Klopt je inschrijving nog?')
+		const rows = check.getByTestId('mijn-home-facts-check-row')
+		// The trade names claim has no value: that row is not shown.
+		await expect(rows).toHaveCount(1)
+		await expect(rows.first()).toContainText('Vestiging')
+		await expect(rows.first()).toContainText('Marktplein 4, Amersfoort')
+		const change = rows.first().getByRole('link', { name: 'Wijzigen: Vestiging' })
+		await expect(change).toBeVisible()
+		await change.click()
+		await expect(page).toHaveURL(/route=%2Fverhuizing-doorgeven|\/verhuizing-doorgeven/)
+	})
+
+	test('the company card stands in the side column beside the facts check', async ({
+		page,
+		request,
+	}) => {
+		// @e2e portal-contribution-contract::the-company-card-stands-in-the-side-column
+		await page.setViewportSize({ width: 1440, height: 1000 })
+		await openOverview(page, request, {
+			portal: {
+				factsCheck: FACTS_CHECK,
+				organisationCard: {
+					...ORGANISATION_CARD,
+					placement: 'aside',
+					link: { label: 'Bekijken', route: '/mijn/details' },
+				},
+				overviewAside: [SAFETY_NOTE, HELP_NOTE],
+			},
+			session: FENNA_WITH_ADDRESS,
+		})
+		const check = page.getByTestId('mijn-home-facts-check')
+		const card = page.getByTestId('mijn-home-organisation')
+		await expect(card).toContainText('Je organisatie')
+		await expect(card.getByRole('link', { name: 'Bekijken' })).toBeVisible()
+		const checkBox = await check.boundingBox()
+		const cardBox = await card.boundingBox()
+		// Right of the facts check.
+		expect(cardBox!.x).toBeGreaterThanOrEqual(checkBox!.x + checkBox!.width - 1)
+		// Facts stacked label over value.
+		const fact = card.getByTestId('mijn-home-organisation-fact').first()
+		const term = await fact.locator('dt').boundingBox()
+		const value = await fact.locator('dd').boundingBox()
+		expect(value!.y).toBeGreaterThanOrEqual(term!.y + term!.height - 1)
+		// Under it the tinted safety note and the plain help card with its link.
+		const notes = page.getByTestId('mijn-block-note')
+		await expect(notes).toHaveCount(2)
+		await expect(notes.nth(0)).toContainText('Zo herken je KVK')
+		await expect(notes.nth(0)).toHaveClass(/pq-block-note--tint/)
+		await expect(notes.nth(1)).toContainText('Hulp nodig?')
+		await expect(notes.nth(1)).not.toHaveClass(/pq-block-note--tint/)
+		await expect(notes.nth(1).getByRole('link', { name: 'Vraag stellen bij je zaak' })).toBeVisible()
+		expect((await notes.nth(0).boundingBox())!.y).toBeGreaterThan(cardBox!.y)
+	})
+
+	test('a company card without placement shows under the overview as a list', async ({
+		page,
+		request,
+	}) => {
+		// @e2e portal-contribution-contract::a-portal-without-the-keys-is-unchanged
+		await openOverview(page, request, {
+			portal: { organisationCard: ORGANISATION_CARD },
+			session: FENNA,
+		})
+		await expect(page.getByTestId('mijn-home-organisation')).toBeVisible()
+		await expect(page.getByTestId('mijn-home-organisation')).not.toHaveClass(/--aside/)
+		await expect(page.getByTestId('mijn-home-facts-check')).toHaveCount(0)
+		await expect(page.getByTestId('mijn-block-note')).toHaveCount(0)
+	})
+
+	test("Fenna's safety note carries a shield before its title", async ({ page, request }) => {
+		// @e2e portal-contribution-contract::fennas-safety-note
+		await openOverview(page, request, {
+			portal: { factsCheck: FACTS_CHECK, overviewAside: [SAFETY_NOTE] },
+			session: FENNA_WITH_ADDRESS,
+		})
+		const note = page.getByTestId('mijn-block-note')
+		const icon = note.getByTestId('mijn-block-note-icon')
+		await expect(icon).toBeVisible()
+		const iconBox = await icon.boundingBox()
+		expect(Math.round(iconBox!.width)).toBe(22)
+		const title = note.locator('.pq-block-note__title')
+		await expect(title).toContainText('Zo herken je KVK')
+		// The icon stands before the words of the title.
+		const words = await title.evaluate((node) => {
+			const range = document.createRange()
+			const text = Array.from(node.childNodes).find(
+				(child) => child.nodeType === Node.TEXT_NODE && child.textContent!.trim() !== '',
+			)
+			if (!text) {
+				return null
+			}
+			range.selectNodeContents(text)
+			const box = range.getBoundingClientRect()
+			return { x: box.x }
+		})
+		expect(words).not.toBeNull()
+		expect(words!.x).toBeGreaterThan(iconBox!.x + iconBox!.width)
+		// The link follows the text.
+		const text = note.getByText('KVK stuurt nooit een link in een e-mail.')
+		const link = note.getByRole('link', { name: 'Hoe je oplichting herkent' })
+		expect((await link.boundingBox())!.y).toBeGreaterThanOrEqual((await text.boundingBox())!.y)
+	})
+
+	test('a name that is not an icon name draws the title without an icon', async ({
+		page,
+		request,
+	}) => {
+		// @e2e portal-contribution-contract::a-name-that-is-not-an-icon-name
+		await openOverview(page, request, {
+			portal: {
+				factsCheck: FACTS_CHECK,
+				overviewAside: [
+					{ ...SAFETY_NOTE, icon: '<img src=x onerror=alert(1)>' },
+					{ ...HELP_NOTE, icon: ['ShieldCheck'] },
+				],
+			},
+			session: FENNA_WITH_ADDRESS,
+		})
+		const notes = page.getByTestId('mijn-block-note')
+		await expect(notes).toHaveCount(2)
+		await expect(notes.nth(0)).toContainText('Zo herken je KVK')
+		await expect(page.getByTestId('mijn-block-note-icon')).toHaveCount(0)
+		await expect(page.locator('.pq-block-note img')).toHaveCount(0)
+	})
+})
+
+test.describe('the tiles under the greeting', () => {
+	test('a tile says what it does under its label, a tile without a line shows its label only', async ({
+		page,
+		request,
+	}) => {
+		// @e2e portal-contribution-contract::a-tile-with-a-line
+		// @e2e portal-contribution-contract::a-tile-without-a-line
+		// @e2e portal-contribution-contract::an-outside-address-is-refused
+		await openOverview(page, request, {
+			session: FENNA,
+			blocks: [
+				{
+					type: 'cta',
+					route: '/mijn/cases',
+					label: 'Uittreksel bestellen',
+					text: 'Een digitaal gewaarmerkt uittreksel van je eigen onderneming.',
+					groupHeading: 'Wat wil je regelen',
+				},
+				{ type: 'cta', route: '/verhuizing-doorgeven', label: 'Wijziging doorgeven' },
+				{ type: 'cta', route: '//example.org/x', label: 'Naar elders' },
+			],
+		})
+		const section = page.getByTestId('mijn-quick-tiles-section')
+		await expect(section.getByRole('heading', { name: 'Wat wil je regelen' })).toBeVisible()
+		const tiles = section.getByTestId('mijn-quick-tile')
+		// The tile to an outside address is dropped.
+		await expect(tiles).toHaveCount(2)
+		await expect(page.getByText('Naar elders')).toHaveCount(0)
+
+		const withLine = tiles.nth(0)
+		await expect(withLine.locator('.pq-quick-tiles__label')).toHaveText('Uittreksel bestellen')
+		const text = withLine.getByTestId('mijn-quick-tile-text')
+		await expect(text).toHaveText('Een digitaal gewaarmerkt uittreksel van je eigen onderneming.')
+		const labelBox = await withLine.locator('.pq-quick-tiles__label').boundingBox()
+		expect((await text.boundingBox())!.y).toBeGreaterThanOrEqual(labelBox!.y + labelBox!.height - 1)
+
+		const plain = tiles.nth(1)
+		await expect(plain.locator('.pq-quick-tiles__label')).toHaveText('Wijziging doorgeven')
+		await expect(plain.getByTestId('mijn-quick-tile-text')).toHaveCount(0)
 	})
 })
