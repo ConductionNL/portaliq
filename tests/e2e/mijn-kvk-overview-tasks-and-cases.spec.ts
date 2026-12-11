@@ -493,3 +493,43 @@ test.describe('the greeting on a phone', () => {
 		expect(widths.page).toBeLessThanOrEqual(widths.screen)
 	})
 })
+
+test.describe('the greeting buttons beside a capped text', () => {
+	test('Mijn KVK keeps its two buttons beside the counted line, bottom-aligned with the organisation button', async ({
+		page,
+		request,
+	}) => {
+		// @e2e portal-contribution-contract::mijn-kvk-keeps-its-two-buttons-beside-the-counted-line
+		// The kvk set caps the text column at 800 and makes the buttons 48 high.
+		await openOverview(page, request, {
+			css: ':root { --nldesign-website-account-greeting-text-max-width: 800px; --nldesign-website-account-button-min-height: 48px; }',
+		})
+		const line = page.getByTestId('mijn-greeting-line')
+		// The counted sentence is there, and the line wraps to two lines.
+		await expect(line).toContainText('wacht op jou')
+		const lineBox = await line.boundingBox()
+		const lineHeight = parseFloat(await line.evaluate((node) => getComputedStyle(node).lineHeight))
+		expect(lineBox!.height).toBeGreaterThan(lineHeight * 1.5)
+		expect(lineBox!.width).toBeLessThanOrEqual(800)
+
+		const buttons = page.getByTestId('mijn-greeting-portal-action')
+		await expect(buttons).toHaveCount(2)
+		const first = await buttons.nth(0).boundingBox()
+		const second = await buttons.nth(1).boundingBox()
+		const organisation = await page.getByTestId('mijn-greeting-organisation').boundingBox()
+		// Beside the text, on one row, 48 high.
+		for (const button of [first!, second!]) {
+			expect(button.x).toBeGreaterThan(lineBox!.x + lineBox!.width - 1)
+			expect(Math.round(button.height)).toBe(48)
+			expect(button.x + button.width).toBeLessThanOrEqual(1440)
+		}
+		expect(Math.abs(first!.y - second!.y)).toBeLessThan(2)
+		// Bottom-aligned with the organisation button under the line.
+		expect(Math.abs(first!.y + first!.height - (organisation!.y + organisation!.height))).toBeLessThan(2)
+		const widths = await page.evaluate(() => ({
+			page: document.documentElement.scrollWidth,
+			screen: window.innerWidth,
+		}))
+		expect(widths.page).toBeLessThanOrEqual(widths.screen)
+	})
+})
