@@ -813,3 +813,54 @@ test.describe('the lead and the measures of the record card', () => {
 		expect(Math.round((await box(head)).y - (moved.y + moved.height))).toBe(Math.round(gap))
 	})
 })
+
+test.describe('what KVK recorded as pairs', () => {
+	test('Fenna reads what KVK recorded two to a row, label over value, with Al je gegevens at the heading', async ({
+		page,
+		request,
+	}) => {
+		// @e2e portal-contribution-contract::fenna-reads-what-kvk-recorded-as-two-columns
+		await openCase(page, request)
+		const card = cardOf(page, 'Wat KVK heeft vastgelegd')
+		await expect(card).toHaveCount(1)
+		const list = card.getByTestId('mijn-description-list')
+		await expect(list).toHaveClass(/pq-description-list--pairs/)
+		const items = list.locator('.pq-description-list__item')
+		// Zaaknummer, Onderwerp, Ontvangen op; the team is omitted here.
+		await expect(items).toHaveCount(3)
+		await expect(list).not.toContainText('Behandeld door')
+		const first = await box(items.nth(0))
+		const second = await box(items.nth(1))
+		const third = await box(items.nth(2))
+		// Two to a row: the first two side by side, the third under the first.
+		expect(Math.abs(first.y - second.y)).toBeLessThan(2)
+		expect(second.x).toBeGreaterThan(first.x + first.width - 1)
+		expect(third.y).toBeGreaterThan(first.y + first.height - 1)
+		expect(Math.abs(third.x - first.x)).toBeLessThan(2)
+		// Each label over its value.
+		const key = await box(items.nth(0).locator('dt'))
+		const value = await box(items.nth(0).locator('dd'))
+		await expect(items.nth(0).locator('dt')).toHaveText('Zaaknummer')
+		await expect(items.nth(0).locator('dd')).toHaveText('HR-2026-0412')
+		expect(value.y).toBeGreaterThan(key.y + key.height - 1)
+		expect(Math.abs(value.x - key.x)).toBeLessThan(2)
+		// No rule over the list, a light 1px rule under each fact.
+		expect(await style(list, 'border-top-width')).toBe('0px')
+		for (let i = 0; i < 3; i++) {
+			expect(await style(items.nth(i), 'border-bottom-width')).toBe('1px')
+			expect(await style(items.nth(i), 'border-bottom-style')).toBe('solid')
+		}
+		expect(await style(items.nth(0).locator('dd'), 'font-weight')).toBe('500')
+
+		// "Al je gegevens" at the right of the heading, opening /mijn/details.
+		const heading = card.getByRole('heading', { name: 'Wat KVK heeft vastgelegd', exact: true })
+		const link = card.getByRole('link', { name: 'Al je gegevens' })
+		await expect(link).toBeVisible()
+		const h = await box(heading)
+		const l = await box(link)
+		expect(l.x).toBeGreaterThan(h.x + h.width - 1)
+		expect(Math.abs(l.y + l.height / 2 - (h.y + h.height / 2))).toBeLessThan(h.height)
+		await link.click()
+		await expect(page).toHaveURL(/route=%2Fmijn%2Fdetails|\/mijn\/details/)
+	})
+})
