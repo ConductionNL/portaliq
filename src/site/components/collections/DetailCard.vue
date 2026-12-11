@@ -268,6 +268,7 @@ import { addEdit, removeEdit } from '../../pages/e/detailsEdits.js'
 import { siteHref } from '../mijn/rows.js'
 import { detailFields, formatCell, rowIdOf, templated } from './cells.js'
 import { detailNotes, filled } from './detailNotes.js'
+import { factEntries, isFactListFieldOf } from './factList.js'
 import { isLineFieldOf, lineTable } from './lineTable.js'
 
 let uploadCounter = 0
@@ -457,17 +458,21 @@ export default {
 			// with no public team read "Behandeld door" over an empty line.
 			// `false` reads "No" and 0 reads "0", so only a value that is
 			// really absent is left out.
+			const context = { locale: this.locale, t: this.t }
 			return detailFields(this.collection, row)
 				.filter((field) => !isLineFieldOf(this.collection, field.field))
 				.filter((field) => !this.omit.includes(field.field))
-				.map((field) => ({
-					...field,
-					text: templated(formatCell(row[field.field], field.render, {
-						locale: this.locale,
-						t: this.t,
-						valueLabels: field.valueLabels,
-					}), field.template, row),
-				}))
+				// A field of facts reads as one fact each, in its place among
+				// the others (board rijkshuisstijl/PtCase 'Uw verzoek').
+				.flatMap((field) => isFactListFieldOf(this.collection, field.field)
+					? factEntries(field.field, row[field.field], context)
+					: [{
+						...field,
+						text: templated(formatCell(row[field.field], field.render, {
+							...context,
+							valueLabels: field.valueLabels,
+						}), field.template, row),
+					}])
 				.filter((field) => field.text !== '')
 		},
 
