@@ -30,6 +30,67 @@
 				"intro": "Log in om je project, je afspraken, je berichten en je facturen te zien. Dit is een demo: kies de voorbeeldklant.",
 				"notice": {
 					"text": "Vragen over inloggen? Bel 0800 000 0000 (voorbeeldnummer) op werkdagen van 8.00 tot 17.00 uur."
+				},
+				"linkSent": {
+					"title": "Kijk in je mail",
+					"intro": "We hebben je een inloglink gestuurd. Open de mail en klik op de knop, dan ben je binnen. Een wachtwoord heb je bij Zuidwaard niet nodig.",
+					"steps": [
+						{
+							"title": "Open de mail van Mijn Zuidwaard.",
+							"text": "Afzender: inloggen@zuidwaard.example, onderwerp: Je inloglink voor Mijn Zuidwaard."
+						},
+						{
+							"title": "Klik op de knop Inloggen.",
+							"text": "Dat kan op dit apparaat of op je telefoon, waar je de mail ook opent."
+						},
+						{
+							"title": "Je bent binnen.",
+							"text": "Je komt op je overzicht, met je project, je afspraken en je facturen."
+						}
+					],
+					"help": {
+						"title": "Geen mail?",
+						"text": "Kijk in je ongewenste mail. Komt hij na een paar minuten niet, dan kennen we dit adres misschien niet. Gebruik het adres waarop je offerte of je factuur staat, of bel ons op 0800 000 0000."
+					},
+					"card": {
+						"title": "Inloglink gestuurd",
+						"sentLine": "verstuurd vandaag om {time} · de link werkt 15 minuten en één keer · ook op je telefoon",
+						"resend": "Opnieuw sturen",
+						"resendWait": "Opnieuw sturen kan over {time}",
+						"otherAddress": "Ander e-mailadres gebruiken",
+						"note": "Dit is een demo. Er is geen echte mail verstuurd; de demo-ingang op de startpagina logt je in als Wilma Brands."
+					},
+					"tiles": [
+						{
+							"title": "Geen wachtwoord",
+							"text": "Er is geen wachtwoord dat je kunt vergeten of dat gestolen kan worden. Wie bij je mail kan, kan inloggen: houd je mailbox dus veilig.",
+							"link": {
+								"label": "Lees meer over Mijn Zuidwaard",
+								"href": "/over-deze-website"
+							}
+						},
+						{
+							"title": "Elke link is nieuw",
+							"text": "Een inloglink werkt 15 minuten en één keer. Daarna vraag je gewoon een nieuwe aan. Een oude link in een oude mail doet niets meer.",
+							"link": {
+								"label": "Terug naar inloggen",
+								"href": "/"
+							}
+						},
+						{
+							"title": "Jij ziet je apparaten",
+							"text": "Onder Mijn gegevens zie je op welke apparaten je bent ingelogd en log je overal uit met één knop. Herken je er een niet? Bel ons.",
+							"link": {
+								"label": "Naar Mijn gegevens (ingelogd)",
+								"href": "/mijn"
+							}
+						}
+					],
+					"staffLink": {
+						"text": "Werk je bij Zuidwaard?",
+						"label": "Ga naar de werkplek",
+						"href": "/index.php/login"
+					}
 				}
 			},
 			"translations": {
@@ -39,6 +100,67 @@
 						"intro": "Log in to see your project, your appointments, your messages and your invoices. This is a demo: choose the example client.",
 						"notice": {
 							"text": "Questions about logging in? Call 0800 000 0000 (example number) on working days from 8.00 to 17.00."
+						},
+						"linkSent": {
+							"title": "Check your mail",
+							"intro": "We have sent you a sign-in link. Open the mail and click the button, and you are in. You do not need a password at Zuidwaard.",
+							"steps": [
+								{
+									"title": "Open the mail from Mijn Zuidwaard.",
+									"text": "Sender: inloggen@zuidwaard.example, subject: Your sign-in link for Mijn Zuidwaard."
+								},
+								{
+									"title": "Click the Sign in button.",
+									"text": "On this device or on your phone, wherever you open the mail."
+								},
+								{
+									"title": "You are in.",
+									"text": "You land on your overview, with your project, your appointments and your invoices."
+								}
+							],
+							"help": {
+								"title": "No mail?",
+								"text": "Check your junk mail. If it has not arrived after a few minutes, we may not know this address. Use the address on your quote or your invoice, or call us on 0800 000 0000."
+							},
+							"card": {
+								"title": "Sign-in link sent",
+								"sentLine": "sent today at {time} · the link works for 15 minutes and once · on your phone too",
+								"resend": "Send again",
+								"resendWait": "Send again in {time}",
+								"otherAddress": "Use another e-mail address",
+								"note": "This is a demo. No real mail was sent; the demo entrance on the start page signs you in as Wilma Brands."
+							},
+							"tiles": [
+								{
+									"title": "No password",
+									"text": "There is no password to forget or to have stolen. Whoever can read your mail can sign in, so keep your mailbox safe.",
+									"link": {
+										"label": "Read more about Mijn Zuidwaard",
+										"href": "/over-deze-website"
+									}
+								},
+								{
+									"title": "Every link is new",
+									"text": "A sign-in link works for 15 minutes and once. After that you simply request a new one. An old link in an old mail does nothing any more.",
+									"link": {
+										"label": "Back to sign in",
+										"href": "/"
+									}
+								},
+								{
+									"title": "You see your devices",
+									"text": "Under My details you see which devices you are signed in on and sign out everywhere with one button. Do not recognise one? Call us.",
+									"link": {
+										"label": "To My details (signed in)",
+										"href": "/mijn"
+									}
+								}
+							],
+							"staffLink": {
+								"text": "Work at Zuidwaard?",
+								"label": "Go to the workplace",
+								"href": "/index.php/login"
+							}
 						}
 					}
 				}

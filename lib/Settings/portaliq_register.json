@@ -5606,6 +5606,31 @@
                                             }
                                         }
                                     },
+                                    "linkSent": {
+                                        "title": "After a sign-in link is asked for",
+                                        "type": "object",
+                                        "description": "The page the portal shows after Send me a sign-in link, in place of the one sentence under the form: a heading, an intro, the steps, help when no mail comes, a card with the address the link went to and a button to send it again after a minute, tiles and a line for staff. It shows the same page for a known and an unknown address. Empty keeps the sentence.",
+                                        "properties": {
+                                            "title": {"type": "string", "description": "The heading, such as Kijk in je mail."},
+                                            "intro": {"type": "string", "description": "One or two sentences under the heading."},
+                                            "steps": {"type": "array", "description": "The numbered steps, each a title and a text.", "items": {"type": "object", "properties": {"title": {"type": "string"}, "text": {"type": "string"}}}},
+                                            "help": {"type": "object", "description": "What to do when no mail comes.", "properties": {"title": {"type": "string"}, "text": {"type": "string"}}},
+                                            "card": {
+                                                "type": "object",
+                                                "description": "The card beside the steps. sentLine may name {time}, the time the link was asked for; resendWait names {time}, the wait left.",
+                                                "properties": {
+                                                    "title": {"type": "string"},
+                                                    "sentLine": {"type": "string"},
+                                                    "resend": {"type": "string"},
+                                                    "resendWait": {"type": "string"},
+                                                    "otherAddress": {"type": "string"},
+                                                    "note": {"type": "string"}
+                                                }
+                                            },
+                                            "tiles": {"type": "array", "description": "Tiles under the steps, each a title, a text and one link.", "items": {"type": "object", "properties": {"title": {"type": "string"}, "text": {"type": "string"}, "link": {"type": "object", "properties": {"label": {"type": "string"}, "href": {"type": "string"}}}}}},
+                                            "staffLink": {"type": "object", "description": "A line for staff with a link to where they work.", "properties": {"text": {"type": "string"}, "label": {"type": "string"}, "href": {"type": "string"}}}
+                                        }
+                                    },
                                     "panel": {
                                         "title": "Side panel",
                                         "type": "object",
