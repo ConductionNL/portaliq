@@ -511,3 +511,192 @@ test.describe('save and continue later', () => {
 		await expect(page.getByText('Opslaan en later verdergaan')).toHaveCount(0)
 	})
 })
+
+/**
+ * The Woo request as dossiq names its required fields: the subject and the
+ * start of the period, so a draft without a start date still misses an answer.
+ */
+const WOO_DRAFTABLE = {
+	...WOO_CREATE,
+	requiredFields: ['onderwerp', 'periodeVan'],
+	fieldConfigs: {
+		...WOO_FIELD_CONFIGS,
+		periodeVan: { ...WOO_FIELD_CONFIGS.periodeVan, required: true },
+	},
+}
+
+/** Sanne's saved Woo request: a subject and a description, no period yet. */
+const SANNES_DRAFT = {
+	id: 'c-draft-1',
+	app: APP,
+	action: WOO_CREATE.id,
+	label: WOO_CREATE.label,
+	answers: {
+		onderwerp: 'Windparken',
+		omschrijving: 'Alle vergunningen voor windparken sinds 2024',
+	},
+	step: 'vraag',
+	updatedAt: '2026-10-02T14:30:00+02:00',
+	expiresAt: '2026-11-01T14:30:00+01:00',
+}
+
+interface Drafts {
+	/** The bodies the form saved. */
+	saved: Array<Record<string, unknown>>
+}
+
+/**
+ * Sign Sanne in with the Woo request on offer, its draft routes answered.
+ *
+ * @param page The page.
+ * @param request The request fixture.
+ * @param draft The draft the action keeps, or null for none.
+ * @param saveAnswer What saving a draft answers.
+ * @return What the form saved.
+ */
+async function signInWithDrafts(
+	page: Page,
+	request: APIRequestContext,
+	draft: Record<string, unknown> | null,
+	saveAnswer: Answer = {
+		status: 200,
+		body: { saved: true, id: 'c-draft-2', expiresAt: '2026-11-10T10:00:00+01:00' },
+	},
+): Promise<Drafts> {
+	const token = await devLogin(request, `subject-drafts-${Date.now()}`, AUDIENCE, ORGANISATION)
+	await seedSiteSession(page, token)
+	await page.route('**/portal/api/contributions', (route: Route) =>
+		route.fulfill({
+			json: {
+				cases: { enabled: true },
+				contributions: [
+					{
+						app: APP,
+						collections: [],
+						actions: [WOO_DRAFTABLE],
+						pages: [
+							{
+								id: PAGE_ID,
+								label: 'Regelen',
+								blocks: [{ type: 'action', action: WOO_CREATE.id }],
+							},
+						],
+					},
+				],
+			},
+		}),
+	)
+	await page.route('**/portal/api/drafts', (route: Route) =>
+		route.fulfill({ json: { drafts: draft ? [draft] : [] } }),
+	)
+	const saved: Array<Record<string, unknown>> = []
+	await page.route(`**/portal/api/drafts/${APP}/${WOO_CREATE.id}`, async (route: Route) => {
+		const method = route.request().method()
+		if (method === 'PUT') {
+			saved.push((route.request().postDataJSON() ?? {}) as Record<string, unknown>)
+			await route.fulfill({ status: saveAnswer.status, json: saveAnswer.body })
+			return
+		}
+		if (method === 'DELETE') {
+			await route.fulfill({ json: { deleted: true } })
+			return
+		}
+		await route.fulfill({ json: draft ?? { found: false } })
+	})
+	return { saved }
+}
+
+/**
+ * Open a route of the signed-in area.
+ *
+ * @param page The page.
+ * @param route The in-site route.
+ * @return Nothing.
+ */
+async function openRoute(page: Page, route: string): Promise<void> {
+	const params = new URLSearchParams({ portal: PORTAL, route })
+	await page.goto(`${SITE_PATH}?${params.toString()}`)
+}
+
+test.describe('a draft of the Woo request', () => {
+	test('Sanne continues from Mijn zaken on the first step with a missing answer', async ({
+		page,
+		request,
+	}) => {
+		// @e2e portal-contribution-contract::sanne-continues-her-woo-request
+		await signInWithDrafts(page, request, SANNES_DRAFT)
+		await openRoute(page, '/mijn/zaken')
+		const card = page.getByTestId('unfinished-form')
+		await expect(card).toContainText('Informatie opvragen (Woo-verzoek)')
+		await expect(card).toContainText('Nog niet ingediend.')
+		await card.getByTestId('unfinished-form-open').click()
+
+		const dialog = page.getByTestId('form-resume-draft-dialog')
+		await expect(dialog).toContainText('U was al bezig met dit formulier')
+		await dialog.getByTestId('form-resume-draft-resume').click()
+
+		const form = page.getByTestId('schema-form')
+		// Step 1 is answered; the first answer still missing is on step 2.
+		await expect(form.getByTestId('schema-form-step-heading')).toHaveText(
+			'Stap 2 van 4: periode en documenten',
+		)
+		await expect(form.getByTestId('schema-form-draft-status')).toContainText('Voorlopig')
+		await form.getByTestId('schema-form-previous').click()
+		await expect(form.getByLabel('Waar gaat uw verzoek over?')).toHaveValue('Windparken')
+		await expect(form.getByLabel('Welke informatie wilt u hebben?')).toHaveValue(
+			'Alle vergunningen voor windparken sinds 2024',
+		)
+	})
+
+	test('a draft is saved without a start date, and a refused answer shows on its field', async ({
+		page,
+		request,
+	}) => {
+		// @e2e portal-contribution-contract::a-draft-may-miss-answers-but-not-hold-a-wrong-kind
+		const refused = {
+			status: 400,
+			body: {
+				saved: false,
+				error: 'invalid_answer',
+				errors: { periodeTot: 'Vul een datum in, zoals 1 3 2026.' },
+			},
+		}
+		const { saved } = await signInWithDrafts(page, request, null, refused)
+		await openRoute(page, `/mijn/${APP}/${PAGE_ID}`)
+		const form = page.getByTestId('schema-form')
+		await form.getByLabel('Waar gaat uw verzoek over?').fill('Windparken')
+		await form.getByTestId('schema-form-next').click()
+		await expect(form.getByTestId('schema-form-step-heading')).toHaveText(
+			'Stap 2 van 4: periode en documenten',
+		)
+		await form.getByTestId('schema-form-save-draft').click()
+		await page.getByTestId('form-save-draft-save').click()
+
+		await expect.poll(() => saved.length).toBe(1)
+		const answers = saved[0].answers as Record<string, unknown>
+		expect(answers.onderwerp).toBe('Windparken')
+		expect(answers.periodeVan ?? '').toBe('')
+		expect(saved[0].step).toBe('periode')
+
+		await expect(page.getByTestId('error-summary-link-periodeTot')).toHaveText(
+			/Vul een datum in, zoals 1 3 2026\./,
+		)
+		await expect(form.getByTestId('schema-form-step-heading')).toHaveText(
+			'Stap 2 van 4: periode en documenten',
+		)
+		await expect(form).toBeVisible()
+	})
+
+	test('a draft without the refusal is kept and the form closes', async ({ page, request }) => {
+		const { saved } = await signInWithDrafts(page, request, null)
+		await openRoute(page, `/mijn/${APP}/${PAGE_ID}`)
+		const form = page.getByTestId('schema-form')
+		await form.getByLabel('Waar gaat uw verzoek over?').fill('Windparken')
+		await form.getByTestId('schema-form-next').click()
+		await form.getByTestId('schema-form-save-draft').click()
+		await page.getByTestId('form-save-draft-save').click()
+		await expect.poll(() => saved.length).toBe(1)
+		await expect(page.getByTestId('error-summary')).toHaveCount(0)
+		await expect(page.getByTestId('schema-form')).toHaveCount(0)
+	})
+})
