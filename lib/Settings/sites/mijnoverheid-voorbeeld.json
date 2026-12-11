@@ -96,6 +96,30 @@
 				}
 			}
 		],
+		"greetingCounts": [
+			{
+				"count": "unread",
+				"one": "u heeft {count} nieuw bericht",
+				"other": "u heeft {count} nieuwe berichten",
+				"labels": {
+					"en": {
+						"one": "you have {count} new message",
+						"other": "you have {count} new messages"
+					}
+				}
+			},
+			{
+				"count": "yourTurn",
+				"one": "{count} zaak die op u wacht",
+				"other": "{count} zaken die op u wachten",
+				"labels": {
+					"en": {
+						"one": "{count} case waiting for you",
+						"other": "{count} cases waiting for you"
+					}
+				}
+			}
+		],
 		"help": {
 			"intro": "Hulp nodig?",
 			"phone": "088 000 0000 (voorbeeldnummer)",

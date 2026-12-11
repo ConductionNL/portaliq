@@ -4420,7 +4420,7 @@ A portal MAY set `greetingOrganisation` with a label, optional labels per langua
 - THEN the greeting shows no organisation button
 
 ### Requirement: A portal may add a counted sentence to the greeting line
-A portal MAY set `greetingCounts`: at most one clause per count, each `{count, one, other, labels}`. `count` is `closedToday` (the overview's cases closed today, by their end date) or `yourTurn` (the open cases whose turn value is one of the overview's cases block `yourTurn`). `one` is the wording for one case, `other` for more, with `{count}` for the number; `labels` gives both per language code. The site counts over the rows of the page's first cases block, leaves out a clause whose count is zero, joins the rest as the page language joins a list, starts with a capital and ends with a full stop, and sets the sentence after the greeting line in the same paragraph. Without the key, or with every count zero, the line stays as it was.
+A portal MAY set `greetingCounts`: at most one clause per count, each `{count, one, other, labels}`. `count` is `closedToday` (the overview's cases closed today, by their end date), `yourTurn` (the open cases whose turn value is one of the overview's cases block `yourTurn`) or `unread` (the signed-in person's unread messages, the count the inbox menu item shows). `one` is the wording for one, `other` for more, with `{count}` for the number; `labels` gives both per language code. The site counts over the rows of the page's first cases block, leaves out a clause whose count is zero, joins the rest as the page language joins a list, starts with a capital and ends with a full stop, and sets the sentence after the greeting line in the same paragraph. Without the key, or with every count zero, the line stays as it was.
 
 #### Scenario: Mijn KVK counts Fenna's cases
 - GIVEN portal mijn-kvk with `greetingCounts` closedToday "je inschrijving is vandaag afgerond" and yourTurn "één zaak wacht op jou"
@@ -4433,6 +4433,13 @@ A portal MAY set `greetingCounts`: at most one clause per count, each `{count, o
 - AND no case of the resident closed today or waits on them
 - WHEN the resident opens /mijn
 - THEN the line ends after the KVK number
+
+#### Scenario: MijnOverheid (voorbeeld) counts Esther's new messages and the case that waits on her
+- GIVEN portal mijnoverheid-voorbeeld with `greetingCounts` unread "u heeft {count} nieuwe berichten" and yourTurn "{count} zaak die op u wacht"
+- AND Esther has 2 unread messages and her subsidy case waits on her
+- WHEN Esther opens /mijn
+- THEN the greeting reads "U heeft 2 nieuwe berichten en 1 zaak die op u wacht." (board rijkshuisstijl/PtOverview), in English "You have 2 new messages and 1 case waiting for you."
+- AND with no unread message that clause is left out
 
 ### Requirement: The greeting buttons stay beside a capped greeting text
 When a theme caps the greeting's text column (`--nldesign-website-account-greeting-text-max-width`) and the cap plus the greeting buttons is wider than the overview, the text column MUST give way so the buttons stay beside it, bottom-aligned with the organisation button. From 20rem down the buttons wrap under the text, and on a narrow screen the buttons wrap among themselves rather than widen the page.

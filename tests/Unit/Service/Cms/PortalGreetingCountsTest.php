@@ -71,6 +71,22 @@ class PortalGreetingCountsTest extends TestCase {
 		);
 	}//end testClausesKeepAKnownCountTheirWordingAndLanguages()
 
+	public function testTheUnreadMessagesAreACountToo(): void {
+		// Board rijkshuisstijl/PtOverview: "U heeft 2 nieuwe berichten en 1 zaak die op u wacht."
+		$this->assertSame(
+			[
+				['count' => 'unread', 'one' => 'u heeft {count} nieuw bericht', 'other' => 'u heeft {count} nieuwe berichten'],
+				['count' => 'yourTurn', 'one' => '{count} zaak die op u wacht', 'other' => '{count} zaken die op u wachten'],
+			],
+			(new PortalGreetingCounts())->project(
+				counts: [
+					['count' => 'unread', 'one' => 'u heeft {count} nieuw bericht', 'other' => 'u heeft {count} nieuwe berichten'],
+					['count' => 'yourTurn', 'one' => '{count} zaak die op u wacht', 'other' => '{count} zaken die op u wachten'],
+				]
+			)
+		);
+	}//end testTheUnreadMessagesAreACountToo()
+
 	public function testAMapOrAScalarIsNoListOfClauses(): void {
 		$counts = new PortalGreetingCounts();
 
