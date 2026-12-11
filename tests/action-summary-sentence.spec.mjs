@@ -112,8 +112,16 @@ test('the sentence is text, never markup', () => {
 	)
 	assert.match(
 		form,
-		/summary: this\.summaryText/,
-		'the confirmation keeps the sentence as it was sent',
+		/confirm\(answer, sentence = this\.summaryText\)[\s\S]*summary: sentence/,
+		'the confirmation keeps the sentence it is handed',
+	)
+	// Read after the answers are cleared, the sentence is empty: the submit
+	// reads it first and hands it to the confirmation.
+	const read = form.indexOf('const sentence = this.summaryText')
+	const cleared = form.indexOf('this.values = this.startValues()', read)
+	assert.ok(
+		read !== -1 && cleared > read,
+		'the sentence as it was sent is read before the answers are cleared',
 	)
 	assert.match(form, /aria-live="polite"[\s\S]*data-testid="schema-form-summary"/)
 })
