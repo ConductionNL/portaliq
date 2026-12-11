@@ -150,6 +150,10 @@ const LINE = 'Je bent ingelogd voor Bakkerij De Gouden Korst, KVK-nummer 9041273
 interface Setup {
 	cases?: Array<Record<string, unknown>>
 	requests?: Array<Record<string, unknown>>
+	/** More company facts in the session. */
+	facts?: Record<string, unknown>
+	/** CSS for :root, as a set declares its tokens. */
+	css?: string
 }
 
 /**
@@ -182,7 +186,7 @@ async function openOverview(
 				...json,
 				displayName: 'Fenna Jansen',
 				organisationName: 'Bakkerij De Gouden Korst',
-				organisationFacts: { kvkNumber: '90412736' },
+				organisationFacts: { kvkNumber: '90412736', ...(setup.facts || {}) },
 			},
 		})
 	})
@@ -227,6 +231,16 @@ async function openOverview(
 	await page.route('**/portal/api/collections/dossiq/request?*', (route) =>
 		route.fulfill({ json: { objects: setup.requests || [LEASE, POST, NO_DAY] } }),
 	)
+
+	if (setup.css) {
+		await page.addInitScript((css: string) => {
+			document.addEventListener('DOMContentLoaded', () => {
+				const style = document.createElement('style')
+				style.textContent = css
+				document.head.appendChild(style)
+			})
+		}, setup.css)
+	}
 
 	await page.goto(`${SITE_PATH}?portal=mijn-kvk&route=${encodeURIComponent('/mijn')}`)
 	await expect(page.getByTestId('mijn-greeting-line')).toBeVisible()
@@ -345,6 +359,48 @@ test.describe('the cases as tiles', () => {
 		expect(states[1]).not.toBe('done')
 		expect(states[1]).not.toBe(states[2])
 		expect(states[2]).toBe(states[3])
+	})
+})
+
+test.describe('the organisation under the greeting and in its card', () => {
+	test("Fenna's registration date closes the organisation card", async ({ page, request }) => {
+		// @e2e portal-contribution-contract::fennas-registration-date
+		await openOverview(page, request, { facts: { registeredOn: '2026-12-03' } })
+		const card = page.getByTestId('mijn-home-organisation')
+		await expect(card.getByTestId('mijn-home-organisation-note')).toHaveText(
+			'Ingeschreven op 3 december 2026',
+		)
+	})
+
+	test('without the fact the card shows no note', async ({ page, request }) => {
+		// @e2e portal-contribution-contract::no-such-fact
+		await openOverview(page, request)
+		const card = page.getByTestId('mijn-home-organisation')
+		await expect(card).toContainText('90412736')
+		await expect(card.getByTestId('mijn-home-organisation-note')).toHaveCount(0)
+		await expect(card).not.toContainText('Ingeschreven op')
+	})
+
+	test("the organisation button's label takes the kvk set's colour", async ({ page, request }) => {
+		// @e2e portal-contribution-contract::the-kvk-set
+		await openOverview(page, request, {
+			css: ':root { --nldesign-website-account-greeting-organisation-color: #343434; color: rgb(0, 0, 128); }',
+		})
+		const button = page.getByTestId('mijn-greeting-organisation')
+		await expect(button).toContainText('Bakkerij De Gouden Korst')
+		expect(await button.evaluate((node) => getComputedStyle(node).color)).toBe('rgb(52, 52, 52)')
+	})
+
+	test('a set without the token keeps the inherited colour', async ({ page, request }) => {
+		// @e2e portal-contribution-contract::a-set-without-the-token
+		await openOverview(page, request)
+		const button = page.getByTestId('mijn-greeting-organisation')
+		await expect(button).toBeVisible()
+		const colours = await button.evaluate((node) => ({
+			own: getComputedStyle(node).color,
+			parent: getComputedStyle(node.parentElement as Element).color,
+		}))
+		expect(colours.own).toBe(colours.parent)
 	})
 })
 
