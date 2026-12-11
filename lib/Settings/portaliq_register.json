@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.207.0"
+        "version": "0.208.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.207.0",
+                "version": "0.208.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -7128,7 +7128,7 @@
             "page": {
                 "slug": "page",
                 "icon": "FileDocument",
-                "version": "0.11.0",
+                "version": "0.12.0",
                 "title": "Page",
                 "configuration": {
                     "objectNameField": "title",
@@ -7308,6 +7308,14 @@
                                         "route": "/diensten"
                                     }
                                 ]
+                            },
+                            "columnGap": {
+                                "title": "Room between columns",
+                                "type": "integer",
+                                "description": "For a grid body: the room between its columns in pixels (0 to 160), in place of the set's own gap; rows keep the set's gap and a main column beside an aside keeps the aside's gap. Another value is ignored.",
+                                "minimum": 0,
+                                "maximum": 160,
+                                "example": 40
                             },
                             "bands": {
                                 "title": "Rows on a band",

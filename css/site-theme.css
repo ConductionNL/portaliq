@@ -2075,6 +2075,8 @@ body:has(.pq-site) {
 	border-radius: var(--nldesign-website-border-radius, 0);
 	background: transparent;
 	font-weight: 700;
+	/* A button, not a link: no underline (board rijkshuisstijl/PtStart, "Ik ben nieuw"). */
+	text-decoration: none;
 }
 
 /*
@@ -4203,12 +4205,23 @@ body:has(.pq-plain__header) .pq-site__skip {
 	color: var(--utrecht-document-color);
 }
 
-.pq-site .pq-site__header--emblem .pq-site__utility {
+/* The example note's band (board rijkshuisstijl/PtHeader, PtStart: a pale
+   yellow band with a darker yellow rule). Two header classes, so the generic
+   utility ground further down does not paint it over; a set may name the
+   band's ground and rule. */
+.pq-site .pq-site__header.pq-site__header--emblem .pq-site__utility {
 	background-color: var(
-		--utrecht-alert-warning-background-color,
-		var(--utrecht-page-background-color)
+		--nldesign-website-utility-background-color,
+		var(
+			--utrecht-alert-warning-background-color,
+			var(--utrecht-page-background-color)
+		)
 	);
-	border-block-end: 1px solid var(--nldesign-color-warning, currentColor);
+	border-block-end: 1px solid
+		var(
+			--nldesign-website-utility-border-color,
+			var(--nldesign-color-warning, currentColor)
+		);
 	color: var(--utrecht-document-color);
 	font-family: inherit;
 	font-size: 0.875rem;

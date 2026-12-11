@@ -650,6 +650,15 @@ export default {
 		},
 
 		/**
+		 * The room between the columns in pixels (`columnGapOf(page.body)`),
+		 * or null for the set's own gap; an aside run keeps the aside's gap.
+		 */
+		columnGap: {
+			type: Number,
+			default: null,
+		},
+
+		/**
 		 * The page's row bands (`rowBandsOf(page.body)`): rows painted edge
 		 * to edge on a tone of the theme.
 		 */
@@ -1009,10 +1018,11 @@ export default {
 		 * @param {object} run A run of ordinary widgets.
 		 * @return {object|null} The style bindings.
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-give-its-aside-a-fixed-width
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-name-the-room-between-its-columns
 		 */
 		gridStyle(run) {
 			if (!this.asideRun(run)) {
-				return null
+				return this.columnGap === null ? null : { columnGap: `${this.columnGap}px` }
 			}
 			return {
 				gridTemplateColumns: `minmax(0, 1fr) ${this.aside.width}px`,
