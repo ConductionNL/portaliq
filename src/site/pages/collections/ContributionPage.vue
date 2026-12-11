@@ -1068,6 +1068,18 @@ export default {
 		},
 
 		/**
+		 * The person's unread messages, as the contributions answer counts them
+		 * (the number the inbox menu item and its tile show).
+		 *
+		 * @return {number}
+		 */
+		unreadMessages() {
+			return Array.isArray(this.contributions)
+				? 0
+				: Number(this.contributions?.unreadCount) || 0
+		},
+
+		/**
 		 * The greeting line with the portal's counted sentence after it
 		 * (`greetingCounts`), counted over the page's first cases block:
 		 * "… KVK-nummer 90412736. Je inschrijving is vandaag afgerond en één
@@ -1079,18 +1091,17 @@ export default {
 		 */
 		greetingIntro() {
 			const cases = this.blocks.find((item) => item.kind === 'cases')
-			const counted = cases
-				? greetingCountsFor(
-					this.portal?.greetingCounts,
-					{
-						rows: this.rowsOf(cases),
-						collection: cases.collection || null,
-						yourTurn: cases.block?.yourTurn || [],
-						today: this.today || new Date(),
-					},
-					this.lang,
-				)
-				: ''
+			const counted = greetingCountsFor(
+				this.portal?.greetingCounts,
+				{
+					rows: cases ? this.rowsOf(cases) : [],
+					collection: cases?.collection || null,
+					yourTurn: cases?.block?.yourTurn || [],
+					today: this.today || new Date(),
+					unread: this.unreadMessages,
+				},
+				this.lang,
+			)
 			return [this.greetingLine, counted].filter((part) => part !== '').join(' ')
 		},
 
@@ -2087,9 +2098,7 @@ export default {
 		 */
 		tilesOf(item) {
 			const inbox = routeForNav({ special: 'inbox' })
-			const unread = Array.isArray(this.contributions)
-				? 0
-				: Number(this.contributions?.unreadCount) || 0
+			const unread = this.unreadMessages
 			return item.tiles
 				.map((block, i) => {
 					const target = this.tileTarget(block)

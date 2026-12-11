@@ -359,8 +359,11 @@ export function greetingOrganisationFor(organisation, session, locale) {
  * The counted sentence a portal adds after the greeting line
  * (`greetingCounts`, board kvk/PtHome: "Je inschrijving is vandaag afgerond
  * en één zaak wacht op jou."), counted over the overview's cases: per clause
- * `closedToday` (closed cases whose end date is today) or `yourTurn` (open
- * cases whose turn value is one of the cases block's `yourTurn`). A clause
+ * `closedToday` (closed cases whose end date is today), `yourTurn` (open
+ * cases whose turn value is one of the cases block's `yourTurn`) or `unread`
+ * (the person's unread messages, the count the inbox menu item shows; board
+ * rijkshuisstijl/PtOverview: "U heeft 2 nieuwe berichten en 1 zaak die op u
+ * wacht."). A clause
  * whose count is zero is left out; the rest are joined as the page language
  * joins a list, with a capital first and a full stop. '' without a clause.
  *
@@ -370,11 +373,12 @@ export function greetingOrganisationFor(organisation, session, locale) {
  * @param {object|null} cases.collection Their collection (`turnField`, `closedField`).
  * @param {Array<string>} cases.yourTurn The turn values at which the person must act.
  * @param {Date} cases.today Today.
+ * @param {number} cases.unread The person's unread messages.
  * @param {string} locale The page language.
  * @return {string} The sentence, or ''.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-add-a-counted-sentence-to-the-greeting-line
  */
-export function greetingCountsFor(clauses, { rows = [], collection = null, yourTurn = [], today = new Date() } = {}, locale = 'nl') {
+export function greetingCountsFor(clauses, { rows = [], collection = null, yourTurn = [], today = new Date(), unread = 0 } = {}, locale = 'nl') {
 	if (!Array.isArray(clauses) || clauses.length === 0) {
 		return ''
 	}
@@ -382,6 +386,7 @@ export function greetingCountsFor(clauses, { rows = [], collection = null, yourT
 	const counters = {
 		closedToday: () => all.filter((row) => isClosedCase(row, collection) && sameDay(row?.endDate ?? row?.closedAt, today)).length,
 		yourTurn: () => all.filter((row) => !isClosedCase(row, collection) && waitsOn(row, collection, yourTurn)).length,
+		unread: () => Math.max(0, Math.floor(Number(unread) || 0)),
 	}
 	const lang = String(locale || '')
 	const base = lang.split('-')[0]
