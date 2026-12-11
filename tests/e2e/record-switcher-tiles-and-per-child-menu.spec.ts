@@ -145,7 +145,7 @@ async function open(
  * @param records The page's `records`, the children by default.
  */
 function overview(blocks: Array<Row>, records: Row = CHILD_RECORDS): Row {
-	return { id: 'overview', label: 'Overzicht', records, blocks }
+	return { id: 'family', label: 'Gezin', records, blocks }
 }
 
 /** learniq's grades page, also switching between the children. */
@@ -175,7 +175,7 @@ test.describe('the menu lists a page per child, and leaves a page out', () => {
 				},
 			],
 			rows: { learner: [VERA, SAMI] },
-			route: '/mijn/learniq/overview',
+			route: '/mijn/learniq/family',
 		})
 
 		const menu = page.getByTestId('site-resident-menu')
@@ -194,7 +194,9 @@ test.describe('the menu lists a page per child, and leaves a page out', () => {
 		await sami.getByRole('link', { name: 'Afwezigheid' }).click()
 		const shown = page.getByTestId('contribution-page')
 		await expect(shown).toHaveAttribute('data-page', 'absence')
-		await expect(shown.getByRole('heading', { level: 1 })).toHaveText('Sami')
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText('Afwezigheid')
+		await expect(page.getByRole('heading', { level: 2, name: 'Sami' })).toBeVisible()
+		await expect(page.getByRole('heading', { level: 2, name: 'Vera' })).toHaveCount(0)
 		await expect(shown).toContainText('De afwezigheid van dit kind.')
 	})
 
@@ -217,7 +219,7 @@ test.describe('the menu lists a page per child, and leaves a page out', () => {
 		await expect(shown).toHaveAttribute('data-page', 'parentGrades')
 		await expect(shown).toContainText('De cijfers van het gekozen kind.')
 		const menu = page.getByTestId('site-resident-menu')
-		await expect(menu.getByRole('link', { name: 'Overzicht' })).toHaveCount(1)
+		await expect(menu.getByRole('link', { name: 'Gezin' })).toHaveCount(1)
 		await expect(menu.getByRole('link', { name: 'Cijfers' })).toHaveCount(0)
 	})
 })
@@ -255,7 +257,7 @@ test.describe('the record switcher and what carries its choice', () => {
 					{ id: 'gm-1', learnerRef: 'child-vera', cohortName: 'Groep 6' },
 				],
 			},
-			route: '/mijn/learniq/overview',
+			route: '/mijn/learniq/family',
 		})
 
 		const switcher = page.getByTestId('mijn-record-switcher')
@@ -287,11 +289,11 @@ test.describe('the record switcher and what carries its choice', () => {
 				GRADES_PAGE,
 			],
 			rows: { learner: [VERA, SAMI] },
-			route: '/mijn/learniq/overview/child-sami',
+			route: '/mijn/learniq/family/child-sami',
 		})
 
 		const shown = page.getByTestId('contribution-page')
-		await expect(shown).toHaveAttribute('data-page', 'overview')
+		await expect(shown).toHaveAttribute('data-page', 'family')
 		await expect(
 			page.getByTestId('mijn-record-switcher').getByRole('radio', { name: /Sami/ }),
 		).toBeChecked()
@@ -335,7 +337,7 @@ test.describe('the record switcher and what carries its choice', () => {
 				]),
 			],
 			rows: { learner: [VERA, SAMI], 'excuse-request': [] },
-			route: '/mijn/learniq/overview/child-vera',
+			route: '/mijn/learniq/family/child-vera',
 		})
 
 		const button = page.getByRole('button', { name: 'Vera ziek of afwezig melden' })
@@ -381,7 +383,7 @@ test.describe('the record switcher and what carries its choice', () => {
 					senderRole: 'Juf Anouk',
 				},
 			],
-			route: '/mijn/learniq/overview/child-vera',
+			route: '/mijn/learniq/family/child-vera',
 		})
 
 		const inbox = page.getByTestId('mijn-inbox-block')
