@@ -13,6 +13,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { authoredTrail } from '../src/site/lib/crumbWords.js'
 
 const app = readFileSync(new URL('../src/site/App.vue', import.meta.url), 'utf8')
 
@@ -40,13 +41,14 @@ const homeAndHereCrumbs = new Function('label', bodyOf('homeAndHereCrumbs(label)
  * @return {Array<object>} The crumbs.
  */
 function breadcrumbsOf(self) {
-	return new Function('crumbLabel', 'menuLabelFor', 'subjectCrumbs', 'signInCrumbs', 'accountCrumbs', body).call(
+	return new Function('crumbLabel', 'menuLabelFor', 'subjectCrumbs', 'signInCrumbs', 'accountCrumbs', 'authoredTrail', body).call(
 		{ ownRouteCrumbLabel, homeAndHereCrumbs, ...self },
 		({ fromMenu, fromRoute }) => fromMenu || fromRoute,
 		() => '',
 		(crumbs) => crumbs,
 		() => [],
 		() => [],
+		authoredTrail,
 	)
 }
 
