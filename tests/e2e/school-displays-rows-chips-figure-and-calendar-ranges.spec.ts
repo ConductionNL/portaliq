@@ -809,3 +809,214 @@ test.describe('a text block filled from the record', () => {
 		)
 	})
 })
+
+test("Monday's timetable: seven numbered lessons, three breaks, two changes and the day's line", async ({
+	page,
+	request,
+}) => {
+	// @e2e portal-contribution-contract::mondays-timetable-with-two-changes
+	const lesson = (
+		id: string,
+		subject: string,
+		from: string,
+		to: string,
+		change?: string,
+	) => ({
+		id,
+		subject,
+		start: `2026-10-05T${from}:00+02:00`,
+		end: `2026-10-05T${to}:00+02:00`,
+		room: 'B12',
+		...(change ? { change } : {}),
+	})
+	await open(page, request, {
+		now: new Date(2026, 9, 5, 7, 45, 0),
+		collections: [
+			{
+				id: 'timetable',
+				schema: 'lesson',
+				kind: 'list',
+				label: 'Rooster',
+				fields: ['subject', 'start', 'end', 'room', 'change'],
+				fieldConfigs: {
+					change: { valueLabels: { 'room-change': 'Ander lokaal' } },
+				},
+			},
+		],
+		pages: [
+			{
+				id: 'rooster',
+				label: 'Rooster',
+				blocks: [
+					{
+						type: 'calendar',
+						label: 'Vandaag',
+						display: 'timetable',
+						range: 'day',
+						sources: [
+							{
+								collection: 'timetable',
+								startField: 'start',
+								endField: 'end',
+								titleField: 'subject',
+								metaField: 'room',
+								statusField: 'change',
+								cancelledWhen: {
+									field: 'change',
+									in: ['cancelled'],
+								},
+							},
+						],
+					},
+				],
+			},
+		],
+		rows: {
+			lesson: [
+				lesson('m1', 'Nederlands', '08:30', '09:20'),
+				lesson('m2', 'Wiskunde', '09:20', '10:10', 'room-change'),
+				lesson('m3', 'Engels', '10:30', '11:20'),
+				lesson('m4', 'Frans', '11:20', '12:10', 'cancelled'),
+				lesson('m5', 'Biologie', '12:40', '13:30'),
+				lesson('m6', 'Gym', '13:30', '13:55'),
+				lesson('m7', 'Mentoruur', '14:00', '14:20'),
+			],
+		},
+		route: '/mijn/learniq/rooster',
+	})
+
+	const timetable = page.getByTestId('mijn-timetable')
+	const rows = timetable.getByTestId('mijn-timetable-row')
+	await expect(rows).toHaveCount(7)
+	await expect(rows.locator('.pq-timetable__number')).toHaveText([
+		'1',
+		'2',
+		'3',
+		'4',
+		'5',
+		'6',
+		'7',
+	])
+	const breaks = timetable.getByTestId('mijn-timetable-break')
+	await expect(breaks).toHaveCount(3)
+	await expect(breaks.nth(0)).toContainText('Pauze, 20 minuten')
+	await expect(breaks.nth(1)).toContainText('Pauze, 30 minuten')
+	await expect(breaks.nth(2)).toContainText('Pauze, 5 minuten')
+	const changed = rows.filter({ hasText: 'Wiskunde' })
+	await expect(changed.locator('.pq-timetable__head')).toContainText(
+		'Ander lokaal',
+	)
+	const cancelled = rows.filter({ hasText: 'Frans' })
+	await expect(cancelled.locator('s.pq-timetable__title')).toHaveText('Frans')
+	await expect(cancelled.locator('.pq-timetable__head')).toContainText('Vervalt')
+	await expect(timetable.getByTestId('mijn-timetable-summary')).toHaveText(
+		'7 lesuren · 2 wijzigingen · uit om 14.20 uur',
+	)
+})
+
+test.describe('cards with a progress figure', () => {
+	const cardsSetup = (block: Record<string, unknown>): Setup => ({
+		collections: [
+			{
+				id: 'students',
+				schema: 'bpv-placement',
+				kind: 'list',
+				label: 'Mijn studenten',
+				fields: ['trainingCompanyName', 'hoursDone', 'hoursRequired'],
+			},
+		],
+		pages: [
+			{
+				id: 'studenten',
+				label: 'Studenten',
+				blocks: [
+					{
+						type: 'collection',
+						collection: 'students',
+						display: 'cards',
+						progress: {
+							valueField: 'hoursDone',
+							totalField: 'hoursRequired',
+							label: 'uur',
+						},
+						...block,
+					},
+				],
+			},
+		],
+		rows: {
+			'bpv-placement': [
+				{
+					id: 'p1',
+					trainingCompanyName: 'Bakkerij De Korenaar',
+					hoursDone: 120,
+					hoursRequired: 400,
+				},
+				{ id: 'p2', trainingCompanyName: 'Garage Van Dijk', hoursDone: 40 },
+			],
+		},
+		route: '/mijn/learniq/studenten',
+	})
+
+	test("the trainer's student reads 120 van 400 uur; a row without a total shows no figure", async ({
+		page,
+		request,
+	}) => {
+		// @e2e portal-contribution-contract::the-trainers-students
+		await open(
+			page,
+			request,
+			cardsSetup({ titleFields: ['trainingCompanyName'] }),
+		)
+		const cards = page
+			.getByTestId('mijn-progress-cards')
+			.locator('.pq-progress-cards__card')
+		await expect(cards).toHaveCount(2)
+		const korenaar = cards.filter({ hasText: 'Bakkerij De Korenaar' })
+		await expect(korenaar.locator('.pq-progress-cards__figure')).toHaveText(
+			'120 van 400 uur',
+		)
+		await expect(korenaar.locator('.pq-progress-cards__bar')).toHaveAttribute(
+			'aria-hidden',
+			'true',
+		)
+		const garage = cards.filter({ hasText: 'Garage Van Dijk' })
+		await expect(garage.locator('.pq-progress-cards__figure')).toHaveCount(0)
+	})
+
+	test('a card over a schema with no name, title or givenName is named by its titleFields', async ({
+		page,
+		request,
+	}) => {
+		// @e2e portal-contribution-contract::a-card-over-a-schema-with-no-name-title-or-givenname
+		await open(
+			page,
+			request,
+			cardsSetup({ titleFields: ['trainingCompanyName'] }),
+		)
+		const titles = page
+			.getByTestId('mijn-progress-cards')
+			.locator('.pq-progress-cards__title')
+		await expect(titles).toHaveText(['Bakkerij De Korenaar', 'Garage Van Dijk'])
+	})
+
+	test('without titleFields such a card shows no empty heading', async ({
+		page,
+		request,
+	}) => {
+		// @e2e portal-contribution-contract::a-card-over-a-schema-with-no-name-title-or-givenname
+		await open(page, request, cardsSetup({}))
+		const cards = page
+			.getByTestId('mijn-progress-cards')
+			.locator('.pq-progress-cards__card')
+		await expect(cards).toHaveCount(2)
+		await expect(cards.first().locator('.pq-progress-cards__figure')).toHaveText(
+			'120 van 400 uur',
+		)
+		await expect(
+			page
+				.getByTestId('mijn-progress-cards')
+				.locator('.pq-progress-cards__title'),
+		).toHaveCount(0)
+	})
+})
