@@ -29,6 +29,16 @@ import { resolveBlocks } from '../src/site/pages/collections/pageBlocks.js'
 import { instance } from './support/page-instance.mjs'
 import { loadSfc, renderSfc } from './support/render-sfc.mjs'
 
+// The caller hands the adapter the store that keeps the bearer (the site keeps
+// it per tab); the adapter has no default store since the legacy localStorage
+// bearer was removed. This one reads the window stub each test sets up.
+const bearerStore = {
+	getToken: () => globalThis.window.localStorage.getItem('portaliq_token'),
+	setToken: (token) => (token
+		? globalThis.window.localStorage.setItem('portaliq_token', token)
+		: globalThis.window.localStorage.removeItem('portaliq_token')),
+}
+
 const MESSAGES = [
 	{
 		id: 'q1',
@@ -78,7 +88,7 @@ test('the API asks the scoped messages route of the open case', async () => {
 			json: async () => ({ label: 'Berichten', messages: MESSAGES }),
 		}
 	}
-	const api = createPortalApi({ apiBase: '/apps/portaliq/portal/api' })
+	const api = createPortalApi({ apiBase: '/apps/portaliq/portal/api' }, bearerStore)
 
 	const answer = await api.fetchCaseMessages(ZAKEN, 'case 1')
 
@@ -97,7 +107,7 @@ test('a refused or failed messages read is null, not a case without messages', a
 		status: 404,
 		json: async () => ({ error: 'not_found' }),
 	})
-	const api = createPortalApi({ apiBase: '/apps/portaliq/portal/api' })
+	const api = createPortalApi({ apiBase: '/apps/portaliq/portal/api' }, bearerStore)
 
 	assert.equal(await api.fetchCaseMessages(ZAKEN, 'x'), null)
 })

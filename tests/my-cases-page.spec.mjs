@@ -20,6 +20,16 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createPortalApi } from '../src/shared/portalApi.js'
 import { buildNav, shellSections } from '../src/shared/portalNav.js'
 
+// The caller hands the adapter the store that keeps the bearer (the site keeps
+// it per tab); the adapter has no default store since the legacy localStorage
+// bearer was removed. This one reads the window stub each test sets up.
+const bearerStore = {
+	getToken: () => globalThis.window.localStorage.getItem('portaliq_token'),
+	setToken: (token) => (token
+		? globalThis.window.localStorage.setItem('portaliq_token', token)
+		: globalThis.window.localStorage.removeItem('portaliq_token')),
+}
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const { splitCases, caseTarget, caseTitle, caseStatus } = await import(
 	pathToFileURL(join(ROOT, 'src', 'shared', 'myCases.js')).href
@@ -98,7 +108,7 @@ test('fetchMyCases reads the merged list with the bearer, and names a mandate on
 		status: 200,
 		body: { cases: CASES, mandates: [], activeMandate: null },
 	})
-	const api = createPortalApi({ apiBase: '/apps/portaliq/portal/api' })
+	const api = createPortalApi({ apiBase: '/apps/portaliq/portal/api' }, bearerStore)
 
 	const own = await api.fetchMyCases()
 	assert.equal(calls[0].url, '/apps/portaliq/portal/api/my-cases')
@@ -116,7 +126,7 @@ test('fetchMyCases reads the merged list with the bearer, and names a mandate on
 
 test('a refused list comes back as a refusal, never as an empty list', async () => {
 	answer({ ok: false, status: 409, body: { error: 'group_too_large', bound: 50 } })
-	const api = createPortalApi({ apiBase: '/apps/portaliq/portal/api' })
+	const api = createPortalApi({ apiBase: '/apps/portaliq/portal/api' }, bearerStore)
 
 	const refused = await api.fetchMyCases('mandate-1')
 	assert.equal(refused.ok, false)
