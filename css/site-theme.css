@@ -4308,6 +4308,20 @@ body:has(.pq-plain__header) .pq-site__skip {
 	line-height: 1.2;
 }
 
+/* The masthead name over its subtitle, "MijnOverheid" over "voorbeeld"
+ * (board rijkshuisstijl/PtHeader): 19px bold over 13px. */
+.pq-site .pq-site__emblem-stack {
+	display: flex;
+	flex-direction: column;
+	line-height: 1.2;
+}
+
+.pq-site .pq-site__emblem-subtitle {
+	color: var(--nldesign-website-emblem-subtitle-color, var(--utrecht-document-color));
+	font-size: 0.8125rem;
+	font-weight: normal;
+}
+
 .pq-site .pq-site__emblem-language {
 	color: var(--utrecht-link-color);
 	font-weight: 600;
