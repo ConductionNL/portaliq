@@ -94,15 +94,16 @@ class NextcloudAccountProvisioner implements NextcloudAccountProvisionerInterfac
 	 * @param string $uid          The Nextcloud user id; becomes the subjectRef.
 	 * @param string $portal       The slug of a published portal that offers the `nextcloud` mode.
 	 * @param string $audience     The audience the account belongs to.
-	 * @param string $organisation The tenant; must be the portal's.
+	 * @param string $organisation The tenant; must be the portal's. '' takes the portal's organisation.
 	 * @param string $email        A contact address, or ''.
 	 * @param string $displayName  The name to greet the person by, or ''.
 	 *
 	 * @return array{subjectRef: string, status: string, isNew: bool}|string The account, or a refusal word:
 	 *         `refused`, `unknown_user`, `unknown_portal`, `portal_mismatch`, `mode_not_offered`,
-	 *         `conflict`, `not_active` or `unavailable`.
+	 *         `conflict`, `not_active`, `no_organisation` or `unavailable`.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-an-app-provisions-a-nextcloud-account/specs/portal-identity-space/spec.md#requirement-an-app-may-provision-an-active-account-for-a-nextcloud-user
+	 * @spec openspec/changes/an-app-provisions-on-the-portals-organisation/specs/portal-identity-space/spec.md#requirement-an-app-may-leave-the-organisation-to-the-portal
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) -- one parameter per field
 	 * of the account asked for, as on the provision event it answers.
@@ -116,6 +117,17 @@ class NextcloudAccountProvisioner implements NextcloudAccountProvisionerInterfac
 		string $email = '',
 		string $displayName = '',
 	): array|string {
+		if ($organisation === '' && $portal !== '') {
+			$organisation = $this->portalOrganisation(slug: $portal);
+			if ($organisation === null) {
+				return 'unknown_portal';
+			}
+
+			if ($organisation === '') {
+				return 'no_organisation';
+			}
+		}
+
 		$asked = $this->askRefusal(required: [$appId, $uid, $portal, $audience, $organisation], uid: $uid);
 		if ($asked !== null) {
 			return $asked;
@@ -245,6 +257,29 @@ class NextcloudAccountProvisioner implements NextcloudAccountProvisionerInterfac
 
 		return $refusal;
 	}//end portalRefusal()
+
+	/**
+	 * The organisation of the published portal with this slug, read fresh
+	 * when the memoised list does not have the portal or has it unbound.
+	 *
+	 * @param string $slug The portal's slug.
+	 *
+	 * @return string|null The organisation, '' for a portal without one, null when no portal has the slug.
+	 *
+	 * @spec openspec/changes/an-app-provisions-on-the-portals-organisation/specs/portal-identity-space/spec.md#requirement-an-app-may-leave-the-organisation-to-the-portal
+	 */
+	private function portalOrganisation(string $slug): ?string {
+		$portal = self::bySlug(rows: $this->portals->allPublishedPortals(), slug: $slug);
+		if ($portal === null || trim((string)($portal['organisation'] ?? '')) === '') {
+			$portal = self::bySlug(rows: $this->portals->freshPublishedPortals(), slug: $slug);
+		}
+
+		if ($portal === null) {
+			return null;
+		}
+
+		return trim((string)($portal['organisation'] ?? ''));
+	}//end portalOrganisation()
 
 	/**
 	 * The portal with this slug, or null.

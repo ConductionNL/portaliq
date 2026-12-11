@@ -64,7 +64,8 @@ class PortalAccountProvisionRequestedEvent extends Event {
 	 *
 	 * @param string $appId The dispatching app, taken from its own context.
 	 * @param string $audience The external audience the account belongs to.
-	 * @param string $organisation The tenant slug.
+	 * @param string $organisation The tenant slug. With `$nextcloudUid` it may be
+	 *                             '', and the portal's organisation is taken.
 	 * @param string $identityType One of the register's identityType enum, or ''.
 	 * @param string $identityRef The identity reference, or ''.
 	 * @param string $email A contact address, or ''.
