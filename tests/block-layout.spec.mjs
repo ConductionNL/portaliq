@@ -546,3 +546,34 @@ test('a block may stand without its heading and a highlight button may be the se
 	assert.equal(ministry.blocks[0].label, '')
 	assert.equal(ministry.blocks[0].button, 'secondary')
 })
+
+// board rijkshuisstijl/PtOverview writes the count after the links to all
+// messages and all cases: 'Alle berichten (14)', 'Alle zaken (5)'.
+test('an inbox or cases block may count its all-link; only true, on those two types', () => {
+	const page = {
+		id: 'overzicht',
+		blocks: [
+			{ type: 'inbox', collection: 'berichten', display: 'list', label: 'Berichten' },
+			{ type: 'cases', collection: 'mijnZaken', label: 'Lopende zaken' },
+			{ type: 'tasks', collection: 'vragenAanU', label: 'Wat u nog moet doen' },
+		],
+	}
+	const on = withBlockLayout(
+		page,
+		[
+			{ type: 'inbox', collection: 'berichten', allCount: true },
+			{ type: 'cases', collection: 'mijnZaken', allCount: true },
+			{ type: 'tasks', collection: 'vragenAanU', allCount: true },
+		],
+		'dossiq',
+		'nl',
+	)
+	const of = (laid, type) => laid.blocks.find((block) => block.type === type)
+	assert.deepEqual(['inbox', 'cases', 'tasks'].map((type) => of(on, type).allCount), [true, true, undefined])
+	const loose = withBlockLayout(page, [{ type: 'inbox', collection: 'berichten', allCount: 'yes' }], 'dossiq', 'nl')
+	assert.equal(loose.blocks[0].allCount, undefined)
+	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
+	const ministry = withBlockLayout(page, site.portal.blockLayout, 'dossiq', 'nl')
+	assert.equal(of(ministry, 'inbox').allCount, true)
+	assert.equal(of(ministry, 'cases').allCount, true)
+})

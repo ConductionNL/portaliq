@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.213.0"
+        "version": "0.214.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.213.0",
+                "version": "0.214.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2972,7 +2972,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.97.0",
+                "version": "0.98.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -4675,6 +4675,11 @@
                                     "type": "boolean",
                                     "description": "A cases block only: true lists open cases only, false lists the closed cases too, after the open ones, each with how it ended. Empty: as the app wrote the block.",
                                     "example": false
+                                },
+                                "allCount": {
+                                    "type": "boolean",
+                                    "description": "An inbox or cases block only: true writes how many there are after the link to all of them (board rijkshuisstijl/PtOverview: 'Alle berichten (14)', 'Alle zaken (5)'): every message of the block's inbox, every case of its collection. Empty: the link alone, as before.",
+                                    "example": true
                                 },
                                 "button": {
                                     "type": "string",

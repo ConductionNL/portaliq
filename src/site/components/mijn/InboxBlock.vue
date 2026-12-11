@@ -41,7 +41,7 @@
 				:href="allHref"
 				data-testid="mijn-inbox-all"
 				@click="openAll"
-				>{{ tr('All messages') }}</a
+				>{{ allText }}</a
 			>
 		</div>
 		<component
@@ -169,7 +169,7 @@
 			</ul>
 			<p class="utrecht-paragraph pq-inbox-block__all">
 				<a class="utrecht-link" :href="allHref" @click="openAll">
-					{{ tr('All messages') }}
+					{{ allText }}
 				</a>
 			</p>
 		</template>
@@ -190,7 +190,13 @@ import {
 } from '../../pages/inbox/inbox.js'
 import { messageRoute, senderOf } from '../../pages/inbox/message.js'
 import { dayInWords } from './cases.js'
-import { inboxRows, mijnTranslator, receivedInWords, siteHref } from './rows.js'
+import {
+	inboxCount,
+	inboxRows,
+	mijnTranslator,
+	receivedInWords,
+	siteHref,
+} from './rows.js'
 
 import '@utrecht/button-css/dist/index.css'
 
@@ -310,6 +316,22 @@ export default {
 		 */
 		allHref() {
 			return siteHref(INBOX_ROUTE)
+		},
+
+		/**
+		 * "Alle berichten", with how many there are once they are read when the
+		 * portal asks for it (`allCount`, board rijkshuisstijl/PtOverview:
+		 * "Alle berichten (14)").
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-count-the-link-to-all-messages-or-all-cases
+		 */
+		allText() {
+			const text = this.tr('All messages')
+			if (this.block?.allCount !== true || !Array.isArray(this.aboutTheRecord)) {
+				return text
+			}
+			return `${text} (${inboxCount(this.aboutTheRecord, this.block, this.app)})`
 		},
 
 		/**

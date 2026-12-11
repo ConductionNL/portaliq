@@ -308,6 +308,34 @@ class PortalBlockLayoutTest extends TestCase {
 	}//end testAnEntryMayDropItsHeadingAndATasksButtonMayBeSecondary()
 
 	/**
+	 * An inbox or cases block may write its count after the link to all of
+	 * them; only true is kept, on those two block types only (board
+	 * rijkshuisstijl/PtOverview: 'Alle berichten (14)', 'Alle zaken (5)').
+	 *
+	 * @return void
+	 */
+	public function testAnInboxOrCasesEntryMayCountItsAllLink(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'inbox', 'collection' => 'berichten', 'allCount' => true],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'allCount' => true],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'allCount' => 'yes', 'order' => 1],
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'allCount' => true, 'order' => 2],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'inbox', 'collection' => 'berichten', 'allCount' => true],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'allCount' => true],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'order' => 1],
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'order' => 2],
+			],
+			actual: $layout,
+		);
+	}//end testAnInboxOrCasesEntryMayCountItsAllLink()
+
+	/**
 	 * A documents block may leave out its add button; only false on a documents block is kept (record-cards).
 	 *
 	 * @return void
