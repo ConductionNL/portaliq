@@ -140,6 +140,10 @@ interface Setup {
 	withdrawal?: Record<string, unknown>
 	/** A change to the site answer, as another portal would declare it. */
 	portalPatch?: (portal: Record<string, unknown>) => Record<string, unknown>
+	/** Give dossiq's greeting block today's date (it leaves the date out). */
+	greetingDate?: boolean
+	/** What the session answer carries besides the name (salutation, previous sign-in). */
+	session?: Record<string, unknown>
 	lang?: 'en'
 }
 
@@ -205,7 +209,7 @@ async function open(
 		}
 		const response = await route.fetch()
 		const json = response.ok() ? await response.json() : {}
-		await route.fulfill({ response, json: { ...json, displayName: 'Esther van Dam' } })
+		await route.fulfill({ response, json: { ...json, displayName: 'Esther van Dam', ...(setup.session || {}) } })
 	})
 	// dossiq's own contribution, with the unread count the inbox reader gives.
 	await page.route('**/portal/api/contributions', async (route) => {
@@ -215,6 +219,17 @@ async function open(
 			(json.contributions || []).some((c: { app: string }) => c.app === 'dossiq'),
 			'dossiq must be enabled on the instance (ci-seed.sh enables it)',
 		).toBeTruthy()
+		if (setup.greetingDate) {
+			for (const c of json.contributions || []) {
+				for (const p of c.pages || []) {
+					for (const b of p.blocks || []) {
+						if (b && b.type === 'greeting') {
+							b.showDate = true
+						}
+					}
+				}
+			}
+		}
 		await route.fulfill({ response, json: { ...json, unreadCount: setup.unread ?? 0 } })
 	})
 	await page.route('**/portal/api/inbox', (route) =>
@@ -860,5 +875,137 @@ test.describe('a portal without notes', () => {
 			await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
 		}
 		await expect(page.getByTestId('record-head-actions').getByRole('button')).toHaveCount(2)
+	})
+})
+
+/**
+ * A message of the Berichtenbox, numbered.
+ *
+ * @param i The number.
+ * @return The message.
+ */
+function messageNo(i: number): Record<string, unknown> {
+	const day = String(28 - i).padStart(2, '0')
+	return {
+		id: `m-n${i}`,
+		subject: `Bericht nummer ${i}`,
+		receivedAt: `2026-11-${day}T09:00:00+01:00`,
+		read: true,
+		senderRole: 'Ministerie van Voorbeeldzaken',
+		_source: SOURCE,
+	}
+}
+
+/**
+ * A case of Lopende zaken, numbered.
+ *
+ * @param i The number.
+ * @return The case.
+ */
+function caseNo(i: number): Record<string, unknown> {
+	return {
+		id: `c-n${i}`,
+		identifier: `MVZ-2026-20${String(i).padStart(2, '0')}`,
+		title: `Zaak nummer ${i}`,
+		statusPublicLabel: 'In behandeling',
+		startDate: `2026-11-${String(10 + i).padStart(2, '0')}`,
+		portalTurn: 'us',
+		isFinalStatus: i === 5,
+	}
+}
+
+test.describe('the counted links to all messages and all cases', () => {
+	test('Esther has 14 messages and 5 cases: Alle berichten (14) and Alle zaken (5)', async ({ page, request }) => {
+		// @e2e portal-contribution-contract::the-ministrys-overview-counts-its-messages-and-its-cases-as-board-rijkshuisstijlptoverview
+		const messages = Array.from({ length: 14 }, (_, i) => messageNo(i + 1))
+		const cases = Array.from({ length: 5 }, (_, i) => caseNo(i + 1))
+		await openOverview(page, request, { messages, cases })
+		const inbox = page.getByTestId('mijn-inbox-block')
+		const casesBlock = page.getByTestId('mijn-cases-block')
+		await expect(inbox.getByRole('link', { name: /^Alle berichten/ })).toHaveText('Alle berichten (14)')
+		await expect(casesBlock.getByRole('link', { name: /^Alle zaken/ })).toHaveText('Alle zaken (5)')
+		// The count is of them all, not of the rows on screen.
+		expect(await inbox.getByText(/^Bericht nummer \d+$/).count()).toBeLessThan(14)
+	})
+
+	test('a portal that does not ask for the count reads the link alone', async ({ page, request }) => {
+		// @e2e portal-contribution-contract::a-portal-that-does-not-ask-for-the-count
+		const messages = Array.from({ length: 14 }, (_, i) => messageNo(i + 1))
+		const cases = Array.from({ length: 5 }, (_, i) => caseNo(i + 1))
+		await openOverview(page, request, {
+			messages,
+			cases,
+			portalPatch: (portal) => ({
+				...portal,
+				blockLayout: ((portal.blockLayout as Array<Record<string, unknown>>) || []).map((entry) => {
+					const { allCount: _drop, ...rest } = entry
+					return rest
+				}),
+			}),
+		})
+		await expect(page.getByTestId('mijn-inbox-block').getByRole('link', { name: /^Alle berichten/ })).toHaveText(
+			'Alle berichten',
+		)
+		await expect(page.getByTestId('mijn-cases-block').getByRole('link', { name: /^Alle zaken/ })).toHaveText(
+			'Alle zaken',
+		)
+	})
+})
+
+test.describe('the greeting by salutation and the previous sign-in', () => {
+	const ESTHER = {
+		salutation: 'mevrouw Van Dam',
+		salutations: { nl: 'mevrouw Van Dam', en: 'Ms Van Dam' },
+		previousLoginAt: '2026-11-28T19:12:00+01:00',
+	}
+
+	test('Welkom, mevrouw Van Dam under Laatst ingelogd op 28 november 2026 om 19:12; in English too', async ({
+		page,
+		request,
+	}) => {
+		// @e2e portal-contribution-contract::the-ministrys-overview-welcomes-esther-as-board-rijkshuisstijlptoverview
+		await openOverview(page, request, { session: ESTHER })
+		const greeting = page.getByTestId('mijn-greeting')
+		await expect(greeting.getByRole('heading', { level: 1 })).toHaveText('Welkom, mevrouw Van Dam')
+		await expect(greeting).toContainText('Laatst ingelogd op 28 november 2026 om 19:12')
+		// Not today's date.
+		await expect(greeting).not.toContainText('2 december 2026')
+
+		await page.goto(`${SITE_PATH}?portal=${PORTAL}&route=${encodeURIComponent('/mijn')}&lang=en`)
+		await expect(greeting.getByRole('heading', { level: 1 })).toHaveText('Welcome, Ms Van Dam')
+		await expect(greeting).toContainText('Last signed in on 28 November 2026 at 19:12')
+	})
+
+	test('no salutation and no earlier sign-in: the hour and the first name under today', async ({ page, request }) => {
+		// @e2e portal-contribution-contract::no-salutation-and-no-earlier-sign-in
+		// dossiq's own greeting leaves today's date out, so it draws no line at all.
+		await openOverview(page, request, { session: { salutation: '', salutations: null, previousLoginAt: null } })
+		await expect(page.getByTestId('mijn-greeting').getByRole('heading', { level: 1 })).toHaveText('Goedemorgen, Esther')
+		await expect(page.getByTestId('mijn-greeting-date')).toHaveCount(0)
+		// A greeting that carries the date reads today's date over it.
+		await openOverview(page, request, {
+			greetingDate: true,
+			session: { salutation: '', salutations: null, previousLoginAt: null },
+		})
+		const greeting = page.getByTestId('mijn-greeting')
+		// 10:00 on the fixed clock.
+		await expect(greeting.getByRole('heading', { level: 1 })).toHaveText('Goedemorgen, Esther')
+		await expect(page.getByTestId('mijn-greeting-date')).toHaveText('Woensdag 2 december 2026')
+		await expect(greeting).not.toContainText('Laatst ingelogd')
+	})
+})
+
+test.describe('a case read under a mandate', () => {
+	test('the head draws no buttons', async ({ page, request }) => {
+		// @e2e portal-contribution-contract::under-a-mandate
+		const mandated = { ...WOO, _mandate: { id: 'md-0', label: 'J. van Dam' } }
+		await open(page, request, `/mijn/dossiq/mijnZaken/${WOO.id}`, { cases: [mandated, SUBSIDY] })
+		const head = page.getByTestId('record-head')
+		await expect(head).toBeVisible()
+		await expect(head.getByRole('heading', { level: 1 })).toHaveText(WOO.title)
+		await expect(page.getByTestId('record-head-actions')).toHaveCount(0)
+		await expect(page.getByRole('button', { name: 'Vraag stellen' })).toHaveCount(0)
+		await expect(page.getByRole('button', { name: 'Verzoek aanvullen' })).toHaveCount(0)
+		await expect(page.getByRole('button', { name: 'Bericht sturen' })).toHaveCount(0)
 	})
 })
