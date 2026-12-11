@@ -209,6 +209,12 @@ class PortalBlockLayout {
 			$out['heading'] = false;
 		}
 
+		// The count after an inbox or cases block's all-link (board
+		// rijkshuisstijl/PtOverview: 'Alle berichten (14)', 'Alle zaken (5)').
+		if (($type === 'inbox' || $type === 'cases') && ($entry['allCount'] ?? null) === true) {
+			$out['allCount'] = true;
+		}
+
 		return array_merge($out, $this->typed(entry: $entry, type: $type));
 	}//end drawing()
 

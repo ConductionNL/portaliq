@@ -3838,19 +3838,24 @@ SHALL read in words in the page language. A head with nothing left to show, an e
 collection, and a page no entry names SHALL draw the eyebrow as before.
 
 #### Scenario: The ministry's case head as board rijkshuisstijl/PtCase
-- **GIVEN** portal `mijnoverheid-voorbeeld` words dossiq's `mijnZaken` head: badge `statusPublicLabel`, meta "Ministerie van Voorbeeldzaken · zaaknummer {identifier}", intro "Ingediend op {startDate}. U krijgt uiterlijk {deadline} een besluit."
-- **WHEN** Esther van Dam opens MVZ-2026-1187
-- **THEN** "In behandeling" stands as a badge beside "Ministerie van Voorbeeldzaken · zaaknummer MVZ-2026-1187" over the case's title
+- **GIVEN** portal `mijnoverheid-voorbeeld` words dossiq's `mijnZaken` head: badge `statusPublicLabel`, meta "{organisationPublicName} · zaaknummer {identifier} · {caseTypeName}", intro "Ingediend op {startDate}. U krijgt uiterlijk {deadline} een besluit."
+- **WHEN** Esther van Dam opens MVZ-2026-1187, a Woo-verzoek of Ministerie van Voorbeeldzaken
+- **THEN** "In behandeling" stands as a badge beside "Ministerie van Voorbeeldzaken · zaaknummer MVZ-2026-1187 · Woo-verzoek" over the case's title
 - **AND** under the title: "Ingediend op 4 november 2026. U krijgt uiterlijk 30 december 2026 een besluit."
 
-#### Scenario: In English
-- **WHEN** the page is in English
-- **THEN** the meta line reads "Ministry of Example Affairs · case number MVZ-2026-1187" and the intro "Submitted on 4 November 2026. You will get a decision by 30 December 2026."
+#### Scenario: A case without a case type name
+- **GIVEN** the same head, and a case whose `caseTypeName` is empty
+- **WHEN** Esther opens MVZ-2026-1187
+- **THEN** the meta line reads "Ministerie van Voorbeeldzaken · zaaknummer MVZ-2026-1187", without the case type part
 
-#### Scenario: The overview keeps one column
-- **GIVEN** the tasks entry names page `mijnZaken`
+#### Scenario: In English
+- **WHEN** the page is in English, on a case whose `caseTypeName` is empty
+- **THEN** the meta line reads "Ministerie van Voorbeeldzaken · case number MVZ-2026-1187" and the intro "Submitted on 4 November 2026. You will get a decision by 30 December 2026."
+
+#### Scenario: The overview does not draw the case page's notes
+- **GIVEN** the tasks entry and the "Uw rechten" note name the case page `mijnZaken`, and the notes "Uw gegevens", "Machtigingen" and "Instellingen" stand aside beside a cases block
 - **WHEN** Esther opens the overview, whose tasks list is a block of the same type and collection
-- **THEN** the overview draws one column, without "Uw rechten"
+- **THEN** the overview's side column holds "Uw gegevens", "Machtigingen" and "Instellingen", without "Uw rechten", "Termijn" or "Wie ziet deze zaak"
 
 #### Scenario: A portal without a layout
 - **GIVEN** a portal without `blockLayout` and without notes placed aside
@@ -3888,6 +3893,26 @@ server keeps `heading` on any entry and `button` on a tasks entry only.
 #### Scenario: A portal that says neither
 - **GIVEN** a tasks entry without `heading` and `button`
 - **THEN** the block keeps the app's heading and its highlight's primary button
+
+### Requirement: A portal may count the link to all messages or all cases
+
+An `inbox` or `cases` entry of `blockLayout` MAY say `allCount: true`: the block's link to all of
+them ("Alle berichten", "Alle zaken") then reads how many there are after it, in brackets. An inbox
+block counts every message of its inbox collection (every message for a block without one), not only
+the rows on screen; a cases block counts every case of its collection the resident has, open or
+closed, not only the cards on screen. While the block is still reading, or could not read, the link
+reads without a count. Only a boolean `true` on an inbox or cases entry changes it; the server keeps
+`allCount` on those two entry types only.
+
+#### Scenario: The ministry's overview counts its messages and its cases as board rijkshuisstijl/PtOverview
+- **GIVEN** portal `mijnoverheid-voorbeeld` places dossiq's `berichten` inbox block and `mijnZaken` cases block on the overview with `allCount: true`
+- **AND** Esther van Dam has 14 messages and 5 cases, of which the blocks show 3 and 2
+- **WHEN** she opens Overzicht
+- **THEN** the link beside "Berichtenbox" reads "Alle berichten (14)" and the link beside "Lopende zaken" reads "Alle zaken (5)"
+
+#### Scenario: A portal that does not ask for the count
+- **GIVEN** an inbox or cases entry without `allCount`
+- **THEN** its link reads "Alle berichten" or "Alle zaken" alone, as before
 
 ### Requirement: A record head may carry buttons that open a call to action of the page
 

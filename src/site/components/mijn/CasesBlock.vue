@@ -28,7 +28,7 @@
 				:href="allHref"
 				data-testid="mijn-cases-all"
 				@click="openAll"
-				>{{ tr('All cases') }}</a
+				>{{ allText }}</a
 			>
 		</div>
 		<component
@@ -77,7 +77,7 @@
 				v-if="shown.more && allRoute && !showAllLink"
 				class="utrecht-paragraph">
 				<a class="utrecht-link" :href="allHref" @click="openAll">{{
-					tr('All cases')
+					allText
 				}}</a>
 			</p>
 		</template>
@@ -215,6 +215,22 @@ export default {
 		 */
 		showAllLink() {
 			return this.block?.showAll === true && this.allRoute !== ''
+		},
+
+		/**
+		 * "Alle zaken", with how many cases the collection holds for the
+		 * resident when the portal asks for it (`allCount`, board
+		 * rijkshuisstijl/PtOverview: "Alle zaken (5)"); not while loading.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-count-the-link-to-all-messages-or-all-cases
+		 */
+		allText() {
+			const text = this.tr('All cases')
+			if (this.block?.allCount !== true || this.loading || this.failed) {
+				return text
+			}
+			return `${text} (${(this.rows || []).filter(Boolean).length})`
 		},
 
 		/**

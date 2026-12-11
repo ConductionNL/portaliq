@@ -419,7 +419,8 @@
 				"labels": {
 					"en": "Message box"
 				},
-				"line": "{senderRole} · {day}"
+				"line": "{senderRole} · {day}",
+				"allCount": true
 			},
 			{
 				"type": "cases",
@@ -433,6 +434,7 @@
 					"en": "Open cases"
 				},
 				"open": false,
+				"allCount": true,
 				"line": "{organisationPublicName} · {identifier} · ingediend {startDate}",
 				"lines": {
 					"en": "{organisationPublicName} · {identifier} · submitted {startDate}"
