@@ -14,7 +14,10 @@
 <template>
 	<div class="pq-greeting" data-testid="mijn-greeting">
 		<div class="pq-greeting__text">
-			<p v-if="block.showDate !== false" class="pq-greeting__date">
+			<p
+				v-if="today"
+				class="pq-greeting__date"
+				data-testid="mijn-greeting-date">
 				{{ today }}
 			</p>
 			<h1
@@ -193,15 +196,20 @@ export default {
 		},
 
 		/**
-		 * @return {string} "Maandag 5 oktober 2026", or "Laatst ingelogd op 28 november 2026 om 19:12" for a portal that names the previous sign-in.
+		 * @return {string} "Maandag 5 oktober 2026", "Laatst ingelogd op 28 november 2026 om 19:12" for a portal that names the previous sign-in, or '' for a block without its date.
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		today() {
 			const previous = this.dateLine === 'lastLogin'
 				? lastLoginLineOf(this.session, formatTag(this.locale), this.tr)
 				: ''
+			// The previous sign-in is the portal's own line: it shows over an
+			// app's greeting that leaves today's date out (dossiq's overview).
 			if (previous !== '') {
 				return previous
+			}
+			if (this.block.showDate === false) {
+				return ''
 			}
 			const text = new Intl.DateTimeFormat(
 				formatTag(this.locale),

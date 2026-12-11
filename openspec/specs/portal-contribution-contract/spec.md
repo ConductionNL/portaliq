@@ -3921,7 +3921,8 @@ A portal MAY set `greetingSalutation` true: the greeting that opens the own area
 mevrouw Van Dam", "Welcome, Ms Van Dam"); a person whose account has no salutation keeps the
 greeting by the hour. A portal MAY set `greetingDateLine` to `lastLogin`: the line over the greeting
 then names the previous sign-in the session serves ("Laatst ingelogd op 28 november 2026 om 19:12",
-"Last signed in on 28 November 2026 at 19:12"); without one it shows today's date. Unset, both keep
+"Last signed in on 28 November 2026 at 19:12"), also over an app's greeting block that leaves today's
+date out (`showDate` false); without one the line is today's date, or none for such a block. Unset, both keep
 today's greeting and date. The salutation is left untranslated by the browser, like a first name.
 
 #### Scenario: The ministry's overview welcomes Esther as board rijkshuisstijl/PtOverview
