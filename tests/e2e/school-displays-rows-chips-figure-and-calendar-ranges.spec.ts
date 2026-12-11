@@ -1020,3 +1020,68 @@ test.describe('cards with a progress figure', () => {
 		).toHaveCount(0)
 	})
 })
+
+test('a page with a badge on its own collection counts the parent evenings to book in the menu', async ({
+	page,
+	request,
+}) => {
+	// @e2e portal-contribution-contract::a-count-of-parent-evenings-to-book
+	await open(page, request, {
+		collections: [
+			{
+				id: 'parentConferenceTasks',
+				schema: 'conference-invite',
+				kind: 'tasks',
+				label: 'Gesprekken',
+				fields: ['summary', 'deadline'],
+			},
+		],
+		pages: [
+			{
+				id: 'oudergesprekken',
+				label: 'Oudergesprekken',
+				badge: {
+					collection: 'parentConferenceTasks',
+					label: '{count} om te doen',
+				},
+				blocks: [
+					{
+						type: 'tasks',
+						collection: 'parentConferenceTasks',
+						titleFields: ['summary'],
+					},
+				],
+			},
+			{ id: 'school', label: 'School', blocks: [] },
+		],
+		rows: {
+			'conference-invite': [
+				{
+					id: 'inv-1',
+					summary: 'Oudergesprek groep 6 van Vera',
+					deadline: '2026-12-18',
+				},
+				{
+					id: 'inv-2',
+					summary: 'Oudergesprek groep 3 van Sami',
+					deadline: '2026-12-19',
+				},
+			],
+		},
+		route: '/mijn/learniq/school',
+	})
+
+	const menu = page.getByTestId('site-resident-menu')
+	const entry = menu.getByRole('link', { name: /Oudergesprekken/ })
+	await expect(entry).toHaveCount(1)
+	const badge = entry.getByTestId('site-resident-menu-badge')
+	await expect(badge).toHaveCount(1)
+	await expect(badge.locator('[aria-hidden="true"]')).toHaveText('2')
+	await expect(badge.locator('.pq-resident-menu__sr')).toHaveText('2 om te doen')
+	// The page without a badge carries none.
+	await expect(
+		menu
+			.getByRole('link', { name: /^School/ })
+			.getByTestId('site-resident-menu-badge'),
+	).toHaveCount(0)
+})
