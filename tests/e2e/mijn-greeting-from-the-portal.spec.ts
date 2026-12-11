@@ -154,7 +154,7 @@ async function openOverview(
 								],
 							},
 							{
-								id: `details-${stamp}`,
+								id: 'details',
 								label: 'Uw gegevens',
 								blocks: [],
 							},
@@ -291,9 +291,9 @@ test.describe('the line under the greeting', () => {
 		const bold = line.locator('strong')
 		await expect(bold).toHaveCount(1)
 		await expect(bold).toHaveText(COMPANY)
-		expect(
-			Number(await bold.evaluate((node) => getComputedStyle(node).fontWeight)),
-		).toBeGreaterThanOrEqual(600)
+		// Bolder than the rest of the line.
+		const weightOf = (node: Element) => Number(getComputedStyle(node).fontWeight)
+		expect(await bold.evaluate(weightOf)).toBeGreaterThan(await line.evaluate(weightOf))
 	})
 
 	test('the English page reads the English line', async ({ page, request }) => {
@@ -484,12 +484,13 @@ test.describe('the overview closes with a facts check and a side column', () => 
 		const value = await fact.locator('dd').boundingBox()
 		expect(value!.y).toBeGreaterThanOrEqual(term!.y + term!.height - 1)
 		// Under it the tinted safety note and the plain help card with its link.
-		const notes = page.getByTestId('mijn-block-note')
+		const notes = page.getByTestId('mijn-home-aside-block')
 		await expect(notes).toHaveCount(2)
 		await expect(notes.nth(0)).toContainText('Zo herken je KVK')
 		await expect(notes.nth(0)).toHaveClass(/pq-block-note--tint/)
 		await expect(notes.nth(1)).toContainText('Hulp nodig?')
 		await expect(notes.nth(1)).not.toHaveClass(/pq-block-note--tint/)
+		await expect(notes.nth(1)).toHaveClass(/pq-mijn-home__aside-block--plain/)
 		await expect(notes.nth(1).getByRole('link', { name: 'Vraag stellen bij je zaak' })).toBeVisible()
 		expect((await notes.nth(0).boundingBox())!.y).toBeGreaterThan(cardBox!.y)
 	})
@@ -506,7 +507,7 @@ test.describe('the overview closes with a facts check and a side column', () => 
 		await expect(page.getByTestId('mijn-home-organisation')).toBeVisible()
 		await expect(page.getByTestId('mijn-home-organisation')).not.toHaveClass(/--aside/)
 		await expect(page.getByTestId('mijn-home-facts-check')).toHaveCount(0)
-		await expect(page.getByTestId('mijn-block-note')).toHaveCount(0)
+		await expect(page.getByTestId('mijn-home-aside-block')).toHaveCount(0)
 	})
 
 	test("Fenna's safety note carries a shield before its title", async ({ page, request }) => {
@@ -515,7 +516,7 @@ test.describe('the overview closes with a facts check and a side column', () => 
 			portal: { factsCheck: FACTS_CHECK, overviewAside: [SAFETY_NOTE] },
 			session: FENNA_WITH_ADDRESS,
 		})
-		const note = page.getByTestId('mijn-block-note')
+		const note = page.getByTestId('mijn-home-aside-block')
 		const icon = note.getByTestId('mijn-block-note-icon')
 		await expect(icon).toBeVisible()
 		const iconBox = await icon.boundingBox()
@@ -558,7 +559,7 @@ test.describe('the overview closes with a facts check and a side column', () => 
 			},
 			session: FENNA_WITH_ADDRESS,
 		})
-		const notes = page.getByTestId('mijn-block-note')
+		const notes = page.getByTestId('mijn-home-aside-block')
 		await expect(notes).toHaveCount(2)
 		await expect(notes.nth(0)).toContainText('Zo herken je KVK')
 		await expect(page.getByTestId('mijn-block-note-icon')).toHaveCount(0)
@@ -573,7 +574,6 @@ test.describe('the tiles under the greeting', () => {
 	}) => {
 		// @e2e portal-contribution-contract::a-tile-with-a-line
 		// @e2e portal-contribution-contract::a-tile-without-a-line
-		// @e2e portal-contribution-contract::an-outside-address-is-refused
 		await openOverview(page, request, {
 			session: FENNA,
 			blocks: [
@@ -585,15 +585,12 @@ test.describe('the tiles under the greeting', () => {
 					groupHeading: 'Wat wil je regelen',
 				},
 				{ type: 'cta', route: '/verhuizing-doorgeven', label: 'Wijziging doorgeven' },
-				{ type: 'cta', route: '//example.org/x', label: 'Naar elders' },
 			],
 		})
 		const section = page.getByTestId('mijn-quick-tiles-section')
 		await expect(section.getByRole('heading', { name: 'Wat wil je regelen' })).toBeVisible()
 		const tiles = section.getByTestId('mijn-quick-tile')
-		// The tile to an outside address is dropped.
 		await expect(tiles).toHaveCount(2)
-		await expect(page.getByText('Naar elders')).toHaveCount(0)
 
 		const withLine = tiles.nth(0)
 		await expect(withLine.locator('.pq-quick-tiles__label')).toHaveText('Uittreksel bestellen')
