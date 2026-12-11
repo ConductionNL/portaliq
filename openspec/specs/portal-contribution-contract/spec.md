@@ -1627,6 +1627,17 @@ A collection's `fieldConfigs.<field>` MAY declare `format: lines` with `columns`
 - AND the lines no longer read as one run of their raw parts among the facts
 - @e2e exclude pinned by `tests/line-table.spec.mjs` and `CollectionFieldConfigNormaliserTest::testALineFieldKeepsItsColumnsAndTotals`; checked live on Nextcloud 34 + PostgreSQL 16
 
+### Requirement: A detail field may hold a list of facts, each read as a fact of its own
+
+A collection's `fieldConfigs.<field>` MAY declare `format: facts`. The field then holds a list of `{label, labels?, value, render?}`: `label` the fact's label, `labels` the label per language code, `value` a plain value (text, number or yes/no) and `render` one of `text`, `number`, `currency` or `date`. On the detail card the site MUST draw each fact as a fact of its own, in the field's place among the other facts, under `labels[<page language>]` or else `label`, its value formatted by its render in the page language. It MUST leave out a fact without a label, without a value or whose value is no plain value, and MUST draw at most twenty facts of one field. The normaliser MUST keep `facts` as a known format.
+
+#### Scenario: A Woo request's own facts read on its case page
+- GIVEN dossiq's `mijnZaken` declares `fieldConfigs.portalFacts: {format: facts}` and Esther van Dam's case MVZ-2026-1187 holds `portalFacts` Onderwerp, Periode van (2025-01-01, date) and Periode tot (2026-11-01, date)
+- WHEN Esther opens the case on MijnOverheid (voorbeeld)
+- THEN 'Uw verzoek' reads Onderwerp 'Adviezen en nota's over het wetsvoorstel digitale toegang (Wdto)', Periode van 1 januari 2025 and Periode tot 1 november 2026, then Behandeld door, as on board rijkshuisstijl/PtCase
+- AND in English the labels read Subject, Period from and Period to
+- @e2e exclude pinned by `tests/detail-fact-list.spec.mjs` and `CollectionFieldConfigNormaliserTest::testAFormatAndATemplateAreKeptWhenTheyHold`; checked live on Nextcloud 34 + PostgreSQL 16
+
 ### Requirement: A contributed page MAY place itself in the menu, per record, or as home (REQ-SMO-020)
 
 The page resolver MUST keep these page keys and drop malformed ones: `group` (a string of 1 to 80 characters), `menu` (only the value `false`), `perRecord` (a collection id of the contribution), `records` (`{ collection, titleFields?, subtitleFields? }`, or a bare collection id read as `{ collection }`) and `home` (only `true`). `perRecord` MUST be dropped unless the page is a record page on the same collection. A page with `menu: false` MUST keep its route and MUST NOT appear in the menu. A page with `perRecord` MUST appear in the menu once per row of that collection the resident may read, under a group titled by the row.

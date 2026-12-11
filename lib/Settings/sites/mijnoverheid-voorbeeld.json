@@ -247,7 +247,9 @@
 				"label": "Uw verzoek",
 				"labels": {
 					"en": "Your request"
-				}
+				},
+				"display": "pairs",
+				"omit": ["identifier", "title", "statusPublicLabel", "statusPublicDescription", "startDate", "plannedDecisionDate", "deadline", "receivedAt", "termStartsAt", "receivedOutsideWorkingHours"]
 			},
 			{
 				"type": "documents",
