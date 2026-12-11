@@ -3838,19 +3838,24 @@ SHALL read in words in the page language. A head with nothing left to show, an e
 collection, and a page no entry names SHALL draw the eyebrow as before.
 
 #### Scenario: The ministry's case head as board rijkshuisstijl/PtCase
-- **GIVEN** portal `mijnoverheid-voorbeeld` words dossiq's `mijnZaken` head: badge `statusPublicLabel`, meta "Ministerie van Voorbeeldzaken · zaaknummer {identifier}", intro "Ingediend op {startDate}. U krijgt uiterlijk {deadline} een besluit."
-- **WHEN** Esther van Dam opens MVZ-2026-1187
-- **THEN** "In behandeling" stands as a badge beside "Ministerie van Voorbeeldzaken · zaaknummer MVZ-2026-1187" over the case's title
+- **GIVEN** portal `mijnoverheid-voorbeeld` words dossiq's `mijnZaken` head: badge `statusPublicLabel`, meta "{organisationPublicName} · zaaknummer {identifier} · {caseTypeName}", intro "Ingediend op {startDate}. U krijgt uiterlijk {deadline} een besluit."
+- **WHEN** Esther van Dam opens MVZ-2026-1187, a Woo-verzoek of Ministerie van Voorbeeldzaken
+- **THEN** "In behandeling" stands as a badge beside "Ministerie van Voorbeeldzaken · zaaknummer MVZ-2026-1187 · Woo-verzoek" over the case's title
 - **AND** under the title: "Ingediend op 4 november 2026. U krijgt uiterlijk 30 december 2026 een besluit."
 
-#### Scenario: In English
-- **WHEN** the page is in English
-- **THEN** the meta line reads "Ministry of Example Affairs · case number MVZ-2026-1187" and the intro "Submitted on 4 November 2026. You will get a decision by 30 December 2026."
+#### Scenario: A case without a case type name
+- **GIVEN** the same head, and a case whose `caseTypeName` is empty
+- **WHEN** Esther opens MVZ-2026-1187
+- **THEN** the meta line reads "Ministerie van Voorbeeldzaken · zaaknummer MVZ-2026-1187", without the case type part
 
-#### Scenario: The overview keeps one column
-- **GIVEN** the tasks entry names page `mijnZaken`
+#### Scenario: In English
+- **WHEN** the page is in English, on a case whose `caseTypeName` is empty
+- **THEN** the meta line reads "Ministerie van Voorbeeldzaken · case number MVZ-2026-1187" and the intro "Submitted on 4 November 2026. You will get a decision by 30 December 2026."
+
+#### Scenario: The overview does not draw the case page's notes
+- **GIVEN** the tasks entry and the "Uw rechten" note name the case page `mijnZaken`, and the notes "Uw gegevens", "Machtigingen" and "Instellingen" stand aside beside a cases block
 - **WHEN** Esther opens the overview, whose tasks list is a block of the same type and collection
-- **THEN** the overview draws one column, without "Uw rechten"
+- **THEN** the overview's side column holds "Uw gegevens", "Machtigingen" and "Instellingen", without "Uw rechten", "Termijn" or "Wie ziet deze zaak"
 
 #### Scenario: A portal without a layout
 - **GIVEN** a portal without `blockLayout` and without notes placed aside

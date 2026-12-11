@@ -360,6 +360,7 @@ test.describe('the overview as board rijkshuisstijl/PtOverview', () => {
 		request,
 	}) => {
 		// @e2e portal-contribution-contract::the-ministrys-overview-as-board-rijkshuisstijlptoverview
+		// @e2e portal-contribution-contract::the-overview-does-not-draw-the-case-pages-notes
 		await openOverview(page, request)
 		const greeting = page.getByTestId('mijn-greeting')
 		const tasks = page.getByTestId('mijn-tasks-block')
@@ -389,6 +390,10 @@ test.describe('the overview as board rijkshuisstijl/PtOverview', () => {
 			expect(await placeOf(n)).toBe('aside')
 			await expect(n.getByTestId('mijn-block-note-link')).toHaveText(link)
 			expect((await n.boundingBox())!.x).toBeGreaterThan(casesBox!.x + casesBox!.width - 1)
+		}
+		// The case page's notes stay on the case page.
+		for (const title of ['Uw rechten', 'Termijn', 'Wie ziet deze zaak']) {
+			await expect(note(page, title)).toHaveCount(0)
 		}
 		// The top runs across the width: the greeting is wider than the main column.
 		expect((await greeting.boundingBox())!.width).toBeGreaterThan(casesBox!.width)
@@ -586,6 +591,8 @@ test.describe('the side-column notes on the overview', () => {
 test.describe('the case page as board rijkshuisstijl/PtCase', () => {
 	test('the head: badge, meta line and intro over and under the title', async ({ page, request }) => {
 		// @e2e portal-contribution-contract::the-ministrys-case-head-as-board-rijkshuisstijlptcase
+		// @e2e portal-contribution-contract::a-case-without-a-case-type-name
+		// WOO names no caseTypeName, so the meta line ends at the case number.
 		await openCase(page, request)
 		const head = page.getByTestId('record-head')
 		await expect(head.getByTestId('record-head-badge')).toHaveText('In behandeling')

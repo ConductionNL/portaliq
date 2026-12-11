@@ -65,6 +65,15 @@ test('the ministry portal words its case head, nl and en, and the page draws it'
 	// The organisation is the case's own (dossiq organisationPublicName), so a case at another organisation names that one.
 	assert.equal(filledHead(head, { ...CASE, organisationPublicName: 'Ministerie van Voorbeeldzaken' }, 'nl').meta, 'Ministerie van Voorbeeldzaken · zaaknummer MVZ-2026-1187')
 	assert.equal(filledHead(head, { ...CASE, organisationPublicName: 'Gemeente Zuiddrecht' }, 'en').meta, 'Gemeente Zuiddrecht · case number MVZ-2026-1187')
+	// The case type ends the line as board PtCase (dossiq caseTypeName); a case without one leaves the part out.
+	assert.equal(
+		filledHead(head, { ...CASE, organisationPublicName: 'Ministerie van Voorbeeldzaken', caseTypeName: 'Woo-verzoek' }, 'nl').meta,
+		'Ministerie van Voorbeeldzaken · zaaknummer MVZ-2026-1187 · Woo-verzoek',
+	)
+	assert.equal(
+		filledHead(head, { ...CASE, organisationPublicName: 'Ministerie van Voorbeeldzaken', caseTypeName: 'Woo-verzoek' }, 'en').meta,
+		'Ministerie van Voorbeeldzaken · case number MVZ-2026-1187 · Woo-verzoek',
+	)
 	// A case that names none reads its number alone.
 	assert.equal(filledHead(head, CASE, 'nl').meta, 'zaaknummer MVZ-2026-1187')
 	assert.equal(filledHead(head, CASE, 'en').intro.join(' '), 'Submitted on 4 November 2026. You will get a decision by 30 December 2026.')
