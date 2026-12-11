@@ -83,9 +83,27 @@
 				<span v-if="row.sub">{{ row.sub }}</span>
 			</li>
 		</ul>
+		<!-- A line may hold links of its own ("op elk moment [intrekken]
+		     (action:withdraw)", board rijkshuisstijl/PtCase "Uw rechten"):
+		     an in-site route, or a call to action of the page when the page
+		     offers it; otherwise the words read plain. -->
 		<ul v-else-if="note.lines && note.lines.length > 1" class="pq-block-note__lines">
-			<li v-for="(line, i) in note.lines" :key="i">
-				{{ line }}
+			<li v-for="(parts, i) in lineRows" :key="i">
+				<template v-for="(part, p) in parts" :key="p">
+					<a
+						v-if="part.route"
+						class="utrecht-link"
+						:href="hrefOf(part.route)"
+						data-testid="mijn-block-note-inline-link"
+						@click="goTo($event, part.route)">{{ part.text }}</a>
+					<button
+						v-else-if="part.action && offers(part.action)"
+						type="button"
+						class="pq-block-note__inline-action"
+						data-testid="mijn-block-note-inline-action"
+						@click="$emit('action', part.action)">{{ part.text }}</button>
+					<template v-else>{{ part.text }}</template>
+				</template>
 			</li>
 		</ul>
 		<p
@@ -97,6 +115,23 @@
 			<template v-if="note.parts && note.parts.length">
 				<template v-for="(part, i) in note.parts" :key="i">
 					<strong v-if="part.strong" data-testid="mijn-block-note-strong">{{ part.text }}</strong>
+					<template v-else>{{ part.text }}</template>
+				</template>
+			</template>
+			<template v-else-if="textParts">
+				<template v-for="(part, p) in textParts" :key="p">
+					<a
+						v-if="part.route"
+						class="utrecht-link"
+						:href="hrefOf(part.route)"
+						data-testid="mijn-block-note-inline-link"
+						@click="goTo($event, part.route)">{{ part.text }}</a>
+					<button
+						v-else-if="part.action && offers(part.action)"
+						type="button"
+						class="pq-block-note__inline-action"
+						data-testid="mijn-block-note-inline-action"
+						@click="$emit('action', part.action)">{{ part.text }}</button>
 					<template v-else>{{ part.text }}</template>
 				</template>
 			</template>
@@ -127,6 +162,7 @@
 
 <script>
 import icons from '../../lib/menuIcons.js'
+import { lineParts } from './blockNotes.js'
 import { siteHref } from './rows.js'
 
 /**
@@ -142,6 +178,8 @@ export default {
 		aside: { type: Boolean, default: false },
 		/** The heading level of the title in the side column. */
 		level: { type: Number, default: 2 },
+		/** The calls to action the page can open now: a line's `action:` link to another reads as its words. */
+		actions: { type: Array, default: () => [] },
 	},
 
 	emits: ['navigate', 'action'],
@@ -155,6 +193,20 @@ export default {
 		},
 
 		/**
+		 * @return {Array<Array<{text: string, route?: string, action?: string}>>} Each line as parts.
+		 */
+		lineRows() {
+			return (this.note.lines || []).map((line) => lineParts(line) || [{ text: line }])
+		},
+
+		/**
+		 * @return {Array<{text: string, route?: string, action?: string}>|null} The one-line text as parts, or null without links.
+		 */
+		textParts() {
+			return lineParts(this.note.text)
+		},
+
+		/**
 		 * @return {string} The path data of the note's icon, or '' for none or an unknown name.
 		 */
 		iconPath() {
@@ -164,6 +216,39 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * @param {string} route An in-site route.
+		 * @return {string} Its address.
+		 */
+		hrefOf(route) {
+			return siteHref(route)
+		},
+
+		/**
+		 * Whether the page can open this call to action now.
+		 *
+		 * @param {string} action The action.
+		 * @return {boolean}
+		 */
+		offers(action) {
+			return this.actions.includes(action)
+		},
+
+		/**
+		 * A plain click on a line's link stays in the site.
+		 *
+		 * @param {MouseEvent} event The click.
+		 * @param {string} route The route.
+		 * @return {void}
+		 */
+		goTo(event, route) {
+			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
+				return
+			}
+			event?.preventDefault?.()
+			this.$emit('navigate', route)
+		},
+
 		/**
 		 * A plain click on the link stays in the site.
 		 *
@@ -249,6 +334,26 @@ export default {
 	padding-block-start: 0.625rem;
 	border-block-start: 1px solid
 		var(--thematiq-website-border-subtle, var(--nldesign-color-border-subtle, color-mix(in srgb, currentColor 12%, transparent)));
+}
+
+.pq-block-note__inline-action {
+	padding: 0;
+	margin: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	color: var(--utrecht-link-color, LinkText);
+	text-decoration: var(--utrecht-link-text-decoration, underline);
+	cursor: pointer;
+}
+
+.pq-block-note__inline-action:hover {
+	color: var(--utrecht-link-hover-color, var(--utrecht-link-color, LinkText));
+}
+
+.pq-block-note__inline-action:focus-visible {
+	outline: var(--utrecht-focus-outline-width, 2px) var(--utrecht-focus-outline-style, solid) var(--utrecht-focus-outline-color, currentColor);
+	outline-offset: 2px;
 }
 
 .pq-block-note__lines {

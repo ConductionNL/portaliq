@@ -3635,6 +3635,19 @@ page stays generic.
 - **THEN** that line stands under "Machtigingen en toestemmingen", as board zuidwaard/PtAccount, and reads "An authorisation you withdraw stops from that moment. What has already been applied for continues." in English
 - @e2e exclude pinned by `tests/block-notes.spec.mjs`
 
+
+#### Scenario: A line links inside its sentence
+- **GIVEN** a note line holds `[words](/route)` with an in-site route, or `[words](action:name)`
+- **WHEN** the note is drawn
+- **THEN** the words are a link that opens that route in the site, or a link-styled button that opens that call to action of the page: a head button's action, or what the case screen offers (`withdraw`, while the case may be withdrawn, also when its `citizenCase` block says `withdraw: false`)
+- **AND** a link to anything else, or an action the page cannot open now, reads as its words alone
+
+#### Scenario: Uw rechten links as board rijkshuisstijl/PtCase
+- **GIVEN** portal `mijnoverheid-voorbeeld`'s "Uw rechten" reads "Dan kunt u de organisatie [in gebreke stellen](/veelgestelde-vragen)." and "U kunt uw verzoek op elk moment [intrekken](action:withdraw)."
+- **WHEN** Esther van Dam opens MVZ-2026-1187
+- **THEN** "in gebreke stellen" opens the frequently asked questions, which answer "Wat kan ik doen als een besluit te laat is?", and "intrekken" opens the withdraw confirmation, though no "Aanvraag intrekken" button stands on the page
+- **AND** in English the same links read "notice of default" and "withdraw"
+- @e2e exclude pinned by `tests/block-notes.spec.mjs`
 ### Requirement: A portal may lay out the blocks an app contributes
 
 A portal MAY name `blockLayout`, at most twenty-four entries. An entry names its block by `type` and

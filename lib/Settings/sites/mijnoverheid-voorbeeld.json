@@ -417,11 +417,11 @@
 				"type": "steps",
 				"place": "aside",
 				"title": "Uw rechten",
-				"text": "Blijft een besluit uit na de termijn? Dan kunt u de organisatie in gebreke stellen.\nTegen een besluit kunt u binnen zes weken bezwaar maken.\nU kunt uw verzoek intrekken zolang er geen besluit is.",
+				"text": "Blijft een besluit uit na de termijn? Dan kunt u de organisatie [in gebreke stellen](/veelgestelde-vragen).\nTegen een besluit kunt u binnen zes weken bezwaar maken.\nU kunt uw verzoek op elk moment [intrekken](action:withdraw).",
 				"translations": {
 					"en": {
 						"title": "Your rights",
-						"text": "No decision after the term? Then you can give the organisation notice of default.\nYou can object to a decision within six weeks.\nYou can withdraw your request as long as there is no decision."
+						"text": "No decision after the term? Then you can give the organisation [notice of default](/veelgestelde-vragen).\nYou can object to a decision within six weeks.\nYou can [withdraw](action:withdraw) your request at any time."
 					}
 				}
 			},
@@ -1169,6 +1169,10 @@
 								{
 									"title": "Kan ik zaken regelen voor iemand anders?",
 									"text": "Ja, met een machtiging. Boven in het menu kiest u dan voor wie u kijkt."
+								},
+								{
+									"title": "Wat kan ik doen als een besluit te laat is?",
+									"text": "Elke organisatie heeft een termijn om te beslissen. Is die voorbij, dan kunt u de organisatie schriftelijk in gebreke stellen: u vraagt alsnog binnen twee weken te beslissen. Gebeurt dat niet, dan kunt u een dwangsom krijgen of beroep instellen bij de rechter."
 								},
 								{
 									"title": "Is dit een echte website van de overheid?",
@@ -2115,6 +2119,10 @@
 								{
 									"title": "Can I handle matters for someone else?",
 									"text": "Yes, with an authorisation. At the top of the menu you then choose whose matters you are viewing."
+								},
+								{
+									"title": "What can I do when a decision is late?",
+									"text": "Every organisation has a term to decide. Once it has passed, you can give the organisation notice of default in writing: you ask it to decide within two weeks after all. If it does not, you may receive a penalty payment or appeal to the court."
 								},
 								{
 									"title": "Is this a real government website?",
