@@ -191,6 +191,10 @@ export default {
 				this.$nextTick(() => this.focusSummary())
 				return
 			}
+			// A statement the binding puts on this step is accepted before moving on.
+			if (typeof this.stepStatementsAccepted === 'function' && !this.stepStatementsAccepted()) {
+				return
+			}
 			const target = await nextTarget(this)
 			if (target === null) {
 				return

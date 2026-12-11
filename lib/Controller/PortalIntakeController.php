@@ -38,6 +38,7 @@ use OCA\Portaliq\Kernel\Contracts\DestinationLookupInterface;
 use OCA\Portaliq\Kernel\Contracts\FormConfirmationMailerInterface;
 use OCA\Portaliq\Kernel\Contracts\FormStatementsInterface;
 use OCA\Portaliq\Kernel\Contracts\OnBehalfFillingInterface;
+use OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalActionForwarderInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalAddressLookupInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalApplicantPrefillInterface;
@@ -148,6 +149,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @param PortalFormFetchInterface|null $fetches Runs the fetches a form step declares through integriq (data-lookups-and-checks-in-forms T05).
 	 * @param CaseCosign|null $caseCosign Writes the co-signer onto the case the submit creates (cosign-waits-on-the-case).
 	 * @param AccountRecordChoices|null $accountRecords Offers the resident's own records as choices in a form.
+	 * @param PortalAccountServiceInterface|null $accounts Finds the resident's portal account, for the name a statement may carry.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -177,6 +179,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 		?PortalFormFetchInterface $fetches = null,
 		private readonly ?CaseCosign $caseCosign = null,
 		private readonly ?AccountRecordChoices $accountRecords = null,
+		private readonly ?PortalAccountServiceInterface $accounts = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->checks       = new PortalSubmissionChecks(
@@ -410,6 +413,13 @@ class PortalIntakeController extends Controller implements PortalProtected {
 		$render['yiviAttributes'] = $this->prefill->yiviRequest(binding: $binding);
 
 		$render['statements'] = $this->checks->askedStatements(render: $render, site: $site);
+		// The applicant's own name, for a statement such as "Ik dien het verzoek in als {name}";
+		// never an employee's, who fills the form in for someone else.
+		$render['applicantName'] = '';
+		if ($employee === null) {
+			$render['applicantName'] = $this->applicantName(subject: $subject);
+		}
+
 		$render['steps']      = $this->checks->stepsForTheBrowser(steps: (array)($render['steps'] ?? []));
 
 		if (($render['settings']['challenge'] ?? false) === true) {
@@ -1072,6 +1082,32 @@ class PortalIntakeController extends Controller implements PortalProtected {
 
 		return $this->accountRecords->filled(render: $render, subject: $subject);
 	}//end withAccountRecords()
+
+	/**
+	 * The signed-in resident's own name from their portal account, or ''
+	 * without a session, an account or a name that is one (never the
+	 * reference or a number, as the header's rule).
+	 *
+	 * @param array<string, mixed>|null $subject The signed-in subject, if any.
+	 *
+	 * @return string The name, or ''.
+	 *
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-form-may-open-with-a-step-0-beside-cards-as-its-board-draws-it
+	 */
+	private function applicantName(?array $subject): string {
+		$subjectRef = (string)($subject['subjectRef'] ?? '');
+		if ($subjectRef === '' || $this->accounts === null) {
+			return '';
+		}
+
+		$account = $this->accounts->findBySubjectRef(subjectRef: $subjectRef);
+		$name    = trim((string)($account['displayName'] ?? ''));
+		if ($name === '' || $name === $subjectRef || $name === trim((string)($account['identityRef'] ?? '')) || ctype_digit($name) === true) {
+			return '';
+		}
+
+		return $name;
+	}//end applicantName()
 
 	/**
 	 * The subject behind the bearer, or null.

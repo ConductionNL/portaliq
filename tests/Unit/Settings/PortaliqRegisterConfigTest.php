@@ -336,7 +336,9 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.8.0: `destinationRules` (REQ-FGV-002, rewritten onto the direct submit). Additive.
 		// 0.9.0: `journeyRef`, the journey the form's drafts are runs of (intake-conditional-questions-and-drafts T06). Additive.
 		// 0.10.0: `translations`, the form's words per language (form-in-reader-language). Additive.
-		$this->assertSame(expected: '0.10.0', actual: self::$register['components']['schemas']['portalFormBinding']['version']);
+		// 0.11.0: `progress: line`, `progressFrom`, `aside`, `stepButtons`, `helpLink` and a statement's `step`
+		// (board rijkshuisstijl/PtForm, a form that opens with a step 0 beside cards). Additive.
+		$this->assertSame(expected: '0.11.0', actual: self::$register['components']['schemas']['portalFormBinding']['version']);
 		$this->assertSame(expected: 'uuid', actual: self::$register['components']['schemas']['portalFormBinding']['properties']['journeyRef']['format']);
 		$this->assertSame(
 			expected: 'array',
@@ -581,8 +583,9 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// line, Contact after Behandeld door). Additive; without them the app's order, each fact on its own.
 		$this->assertSame(expected: 'array', actual: $blockItem['fieldOrder']['type']);
 		$this->assertSame(expected: ['field', 'facts', 'label', 'template'], actual: $blockItem['joinFacts']['items']['required']);
-		// 0.211.0 (portal 0.95.0): `fieldOrder`'s label part excludes control characters as \x00-\x1f; the
-		// \u0000-\u001f spelling of 0.210.0 is no PCRE regex, so OpenRegister refused every portal write.
+		// 0.211.0 (portal 0.95.0): a statement wording's `links` and `translations` (board rijkshuisstijl/PtForm: 'privacyverklaring'
+		// links, the wording in English). Additive; without them a statement reads as before.
+		$this->assertSame(expected: 'array', actual: self::$register['components']['schemas']['portal']['properties']['statementTexts']['properties']['privacy']['properties']['links']['type']);
 		$this->assertSame(expected: '0.95.0', actual: self::$register['components']['schemas']['portal']['version']);
 		// 0.117.0 (portalPage 0.11.0): a collection's `messages` provider and the `messages` block with its `askAction` and `askLabel` (capability-rows-said-and-planned T07). Additive; moved past 0.116.0 (portal-identity-from-the-admin) at merge time.
 		$this->assertContains(needle: 'messages', haystack: self::$register['components']['schemas']['portalPage']['properties']['pages']['items']['properties']['blocks']['items']['properties']['type']['enum']);
@@ -642,8 +645,9 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.206.0 (portal 0.92.0): `inboxSplit` layout keys (inbox-split-record-filters). Additive.
 		// 0.207.0 (page 0.11.0): `body.trail`, the crumbs a page names above itself (board frankendesk/PtService). Additive.
 		// 0.208.0 (page 0.12.0): `body.columnGap`, the room between a page's columns (board rijkshuisstijl/PtStart). Additive.
+		// 0.209.0 (portal 0.93.0): recordHeads `back` and the citizenCase block's `withdraw` (board rijkshuisstijl/PtCase). Additive.
 		// 0.210.0 (portal 0.94.0): a detail block's `fieldOrder` and `joinFacts` (board rijkshuisstijl/PtCase). Additive.
-		// 0.211.0 (portal 0.95.0): `fieldOrder`'s pattern spelled as a PCRE regex (\x00-\x1f, not \u0000-\u001f).
+		// 0.211.0 (portal 0.95.0, portalFormBinding 0.11.0): a form that opens with a step 0 beside cards (board rijkshuisstijl/PtForm). Written as 0.210.0 (portal 0.94.0) on its branch; moved past development's 0.210.0 at merge time. Additive.
 		$this->assertSame(expected: '0.211.0', actual: self::$register['info']['version']);
 		$this->assertSame(expected: '0.211.0', actual: self::$register['components']['registers']['portaliq']['version']);
 		$this->assertSame(expected: 160, actual: self::$register['components']['schemas']['page']['properties']['body']['properties']['columnGap']['maximum']);
@@ -801,8 +805,6 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame(['admin'], self::$register['components']['schemas']['portalTrafficRecording']['authorization']['read']);
 		$this->assertContains('portalTrafficRecording', self::$register['components']['registers']['portaliq']['schemas']);
 		$this->assertSame(expected: '0.12.0', actual: self::$register['components']['schemas']['page']['version']);
-		// 0.211.0 (portal 0.95.0): `fieldOrder`'s label part excludes control characters as \x00-\x1f; the
-		// \u0000-\u001f spelling of 0.210.0 is no PCRE regex, so OpenRegister refused every portal write.
 		$this->assertSame(expected: '0.95.0', actual: self::$register['components']['schemas']['portal']['version']);
 		$this->assertSame('string', self::$register['components']['schemas']['portal']['properties']['greetingLines']['additionalProperties']['type']);
 		$this->assertSame('string', self::$register['components']['schemas']['portal']['properties']['residentMenu']['properties']['cardLabels']['additionalProperties']['type']);
@@ -1652,7 +1654,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 	 * Every `pattern` in the register compiles the way OpenRegister's validator
 	 * (opis/json-schema) compiles it: as a PCRE regex with the u flag, without \Z.
 	 * One pattern that does not refuses every write to its schema (0.210.0 spelled
-	 * a range as \u0000-\u001f, and no portal could be written).
+	 * a range as \u0000-\u001f, and no portal could be written until 0.211.0).
 	 *
 	 * @return void
 	 */
