@@ -684,6 +684,12 @@ A `kind: inbox` collection MAY declare `messageFields`, a map from the inbox's f
 - **WHEN** the resident reads their inbox
 - **THEN** the row carries `body` and `receivedAt` from those fields, sorts by that date, and is unread
 
+#### Scenario: A message names its record's title beside its number
+- **GIVEN** an inbox collection declaring `aboutField: caseReference` and `aboutTitleField: caseTitle`
+- **AND** a message with `caseReference` LM-2026-00871 and `caseTitle` Verhuizing doorgeven
+- **WHEN** the resident reads their inbox
+- **THEN** the row carries `about` LM-2026-00871 and `aboutTitle` Verhuizing doorgeven, and the open message reads "hoort bij LM-2026-00871, Verhuizing doorgeven"
+
 #### Scenario: A malformed declaration is dropped
 - **GIVEN** a collection declaring `messageFields` with a value that is not a plain field name
 - **WHEN** portaliq normalises the contribution
