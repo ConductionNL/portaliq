@@ -775,3 +775,83 @@ test.describe("the case head's buttons", () => {
 		])
 	})
 })
+
+test.describe('links inside a note line', () => {
+	/**
+	 * Give Uw rechten one more line, as another portal might word it.
+	 *
+	 * @param line The extra line.
+	 * @return The site patch.
+	 */
+	const withRightsLine = (line: string) => (portal: Record<string, unknown>) => ({
+		...portal,
+		blockNotes: (portal.blockNotes as Array<Record<string, unknown>>).map((entry) =>
+			entry.title === 'Uw rechten'
+				? { ...entry, text: `${entry.text}\n${line}`, translations: {} }
+				: entry,
+		),
+	})
+
+	test('an in-site route is a link, withdraw opens the case screen\'s confirmation, an outside link reads as its words', async ({
+		page,
+		request,
+	}) => {
+		// @e2e portal-contribution-contract::a-line-links-inside-its-sentence
+		await openCase(page, request, {
+			portalPatch: withRightsLine('Lees ook [elders](https://example.com/rechten) over uw rechten.'),
+		})
+		const rights = note(page, 'Uw rechten')
+
+		// The outside link reads as its words alone.
+		await expect(rights).toContainText('Lees ook elders over uw rechten.')
+		await expect(rights.getByRole('link', { name: 'elders' })).toHaveCount(0)
+		await expect(rights.locator('a[href*="example.com"]')).toHaveCount(0)
+
+		// withdraw: a link-styled button, also while the citizenCase block says withdraw: false.
+		await expect(page.getByTestId('case-withdraw')).toHaveCount(0)
+		const withdraw = rights.getByTestId('mijn-block-note-inline-action')
+		await expect(withdraw).toHaveText('intrekken')
+		await withdraw.click()
+		const confirm = page.getByTestId('case-withdraw-confirm')
+		await expect(confirm).toBeVisible()
+		await expect(confirm).toContainText('Weet u het zeker?')
+		await page.getByTestId('case-withdraw-cancel').click()
+		await expect(confirm).toHaveCount(0)
+
+		// The in-site route opens in the site.
+		const link = rights.getByTestId('mijn-block-note-inline-link')
+		await expect(link).toHaveText('in gebreke stellen')
+		await link.click()
+		await expect(page).toHaveURL(/veelgestelde-vragen/)
+		await expect(page.getByTestId('record-head')).toHaveCount(0)
+	})
+
+	test('an action the page cannot open now reads as its words', async ({ page, request }) => {
+		await openCase(page, request, {
+			withdrawal: { declared: true, open: false, reason: 'Er is al een besluit genomen.' },
+		})
+		const rights = note(page, 'Uw rechten')
+		await expect(rights).toContainText('U kunt uw verzoek op elk moment intrekken.')
+		await expect(rights.getByTestId('mijn-block-note-inline-action')).toHaveCount(0)
+		// The in-site link stays a link.
+		await expect(rights.getByTestId('mijn-block-note-inline-link')).toHaveText('in gebreke stellen')
+	})
+})
+
+test.describe('a portal without notes', () => {
+	test('every block draws as before: no side column, no note', async ({ page, request }) => {
+		// @e2e portal-contribution-contract::a-portal-without-notes
+		await openCase(page, request, {
+			portalPatch: (portal) => {
+				const { blockNotes: _n, ...rest } = portal
+				return rest
+			},
+		})
+		await expect(page.getByTestId('mijn-block-note')).toHaveCount(0)
+		// The blocks the layout places are all still there.
+		for (const heading of ['Stappen', 'Uw verzoek', 'Documenten', 'Verloop']) {
+			await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
+		}
+		await expect(page.getByTestId('record-head-actions').getByRole('button')).toHaveCount(2)
+	})
+})
