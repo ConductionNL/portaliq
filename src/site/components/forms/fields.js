@@ -249,6 +249,8 @@ export const DUTCH = Object.freeze({
 	doneHelpCall:
 		'Een vraag over uw verzoek? Noem uw kenmerk als u ons belt op {phone}.',
 	statementRequired: 'Vink deze verklaring aan voordat u verstuurt.',
+	stepStatementRequired: 'Vink deze verklaring aan om verder te gaan.',
+	cardsLabel: 'Meer over dit formulier',
 	decisionDown: 'Er is een storing bij een koppeling. Uw antwoorden zijn bewaard.',
 	retry: 'Opnieuw proberen',
 	sendFailed:
@@ -333,6 +335,8 @@ export const ENGLISH = Object.freeze({
 	doneHelpCall:
 		'A question about your request? Mention your reference when you call us on {phone}.',
 	statementRequired: 'Tick this statement before you send.',
+	stepStatementRequired: 'Tick this statement to go on.',
+	cardsLabel: 'More about this form',
 	decisionDown: 'A connection has a fault. Your answers are kept.',
 	retry: 'Try again',
 	sendFailed:

@@ -75,6 +75,38 @@ class PortalFormBindingResolverTest extends TestCase {
 		$this->assertSame(expected: 'steps', actual: $odd['settings']['progress']);
 	}//end testTheRenderSaysHowAFormInPartsShowsItsProgress()
 
+	/**
+	 * Board rijkshuisstijl/PtForm: the parts on a numbered line from 0, cards
+	 * beside the form, each step's button words, and no help link at the title.
+	 *
+	 * @return void
+	 */
+	public function testTheRenderCarriesTheLineTheCardsAndTheStepButtons(): void {
+		$this->seedForm(audience: 'client', fields: [['name' => 'postcode', 'order' => 1]]);
+		$resolver = $this->resolver();
+
+		$cards = [['title' => 'En dan?', 'items' => ['U krijgt een zaaknummer.'], 'ordered' => true]];
+		$own   = $resolver->render(binding: $this->binding(extra: [
+			'progress' => 'line',
+			'progressFrom' => 0,
+			'aside' => $cards,
+			'stepButtons' => ['start' => ['next' => 'Start: uw verzoek']],
+			'helpLink' => false,
+		]));
+		$plain = $resolver->render(binding: $this->binding(extra: ['progressFrom' => 7, 'aside' => ['not' => 'a list']]));
+
+		$this->assertSame(expected: 'line', actual: $own['settings']['progress']);
+		$this->assertSame(expected: 0, actual: $own['settings']['progressFrom']);
+		$this->assertSame(expected: $cards, actual: $own['settings']['aside']);
+		$this->assertSame(expected: ['start' => ['next' => 'Start: uw verzoek']], actual: $own['settings']['stepButtons']);
+		$this->assertFalse(condition: $own['settings']['helpLink']);
+
+		$this->assertSame(expected: 1, actual: $plain['settings']['progressFrom']);
+		$this->assertNull(actual: $plain['settings']['aside']);
+		$this->assertNull(actual: $plain['settings']['stepButtons']);
+		$this->assertTrue(condition: $plain['settings']['helpLink']);
+	}//end testTheRenderCarriesTheLineTheCardsAndTheStepButtons()
+
 	public function testTheFieldsComeInTheFormsOwnOrder(): void {
 		$this->seedForm(audience: 'client', fields: [
 			['name' => 'toelichting', 'order' => 3],

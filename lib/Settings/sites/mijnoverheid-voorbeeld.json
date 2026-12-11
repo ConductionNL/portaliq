@@ -190,12 +190,46 @@
 		},
 		"statementTexts": {
 			"truth": {
-				"text": "Ik dien dit verzoek in voor mezelf, niet namens iemand anders, en wat ik heb ingevuld is juist.",
-				"version": "2026-12-03"
+				"text": "Ik dien het verzoek in als {name}, niet namens iemand anders. Namens iemand anders indienen",
+				"version": "2026-12-11",
+				"links": [
+					{
+						"text": "Namens iemand anders indienen",
+						"href": "/mijn/access"
+					}
+				],
+				"translations": {
+					"en": {
+						"text": "I submit the request as {name}, not on behalf of someone else. Submit on behalf of someone else",
+						"links": [
+							{
+								"text": "Submit on behalf of someone else",
+								"href": "/mijn/access"
+							}
+						]
+					}
+				}
 			},
 			"privacy": {
 				"text": "Ik heb de privacyverklaring gelezen en begrijp hoe mijn gegevens worden gebruikt.",
-				"version": "2026-12-03"
+				"version": "2026-12-03",
+				"links": [
+					{
+						"text": "privacyverklaring",
+						"href": "/privacyverklaring"
+					}
+				],
+				"translations": {
+					"en": {
+						"text": "I have read the privacy statement and understand how my data is used.",
+						"links": [
+							{
+								"text": "privacy statement",
+								"href": "/privacyverklaring"
+							}
+						]
+					}
+				}
 			}
 		},
 		"recordHeads": [
@@ -1323,13 +1357,35 @@
 			"locale": "nl",
 			"body": {
 				"type": "grid",
+				"trail": [
+					{
+						"label": "Overzicht",
+						"route": "/mijn"
+					},
+					{
+						"label": "Iets aanvragen of melden",
+						"route": "/aangesloten-organisaties"
+					}
+				],
 				"widgets": [
+					{
+						"id": "mo-woo-nl-01-lead",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Met een verzoek op grond van de Wet open overheid (Woo) vraagt u een organisatie om documenten openbaar te maken. U kiest hier bij welke organisatie u het verzoek indient. Daarna vult u in waar het over gaat.",
+							"lead": true
+						}
+					},
 					{
 						"id": "mo-woo-nl-02-intakeform",
 						"widgetKey": "intakeForm",
 						"slot": "body",
 						"gridX": 0,
-						"gridY": 0,
+						"gridY": 1,
 						"gridWidth": 12,
 						"gridHeight": 6,
 						"props": {
@@ -2269,16 +2325,38 @@
 			"locale": "en",
 			"body": {
 				"type": "grid",
+				"trail": [
+					{
+						"label": "Overview",
+						"route": "/mijn"
+					},
+					{
+						"label": "Apply for or report something",
+						"route": "/aangesloten-organisaties"
+					}
+				],
 				"widgets": [
+					{
+						"id": "mo-woo-en-00-lead",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "With a request under the Open Government Act (Woo) you ask an organisation to make documents public. Here you choose which organisation you submit the request to. Then you fill in what it is about.",
+							"lead": true
+						}
+					},
 					{
 						"id": "mo-woo-en-01-note",
 						"widgetKey": "nlParagraph",
 						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 12,
+						"gridY": 1,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "You may write your request in English. Need help? Call 088 000 0000 (example number) on weekdays from 8.00 to 18.00."
+							"text": "You may write your request in English."
 						}
 					},
 					{
@@ -2286,12 +2364,12 @@
 						"widgetKey": "intakeForm",
 						"slot": "body",
 						"gridX": 0,
-						"gridY": 1,
+						"gridY": 2,
 						"gridWidth": 12,
 						"gridHeight": 6,
 						"props": {
 							"route": "/woo-verzoek-indienen",
-							"hideFormName": false
+							"hideFormName": true
 						}
 					}
 				]

@@ -327,7 +327,7 @@
 		<form
 			v-else-if="state === 'form'"
 			class="pq-intake-form__form"
-			:class="{ 'pq-intake-form__form--tasks': tasksLayout }"
+			:class="{ 'pq-intake-form__form--tasks': tasksLayout, 'pq-intake-form__form--cards': cardsLayout }"
 			:data-portaliq-form="trafficFormId"
 			novalidate
 			@submit.prevent="onSubmit">
@@ -365,7 +365,7 @@
 					@restore="onDraftRestore" />
 				<!-- The form's title with "Hulp nodig?" to its right (board FormHelp). -->
 				<div
-					v-if="(render.formName && !hideFormName && !tasksLayout) || offersHelp"
+					v-if="(render.formName && !hideFormName && !tasksLayout) || showsHelpLink"
 					class="pq-intake-form__header">
 					<h2
 						v-if="render.formName && !hideFormName"
@@ -373,7 +373,7 @@
 						{{ render.formName }}
 					</h2>
 					<FormHelp
-						v-if="offersHelp"
+						v-if="showsHelpLink"
 						class="pq-intake-form__help"
 						:portalHelp="portalHelp"
 						:formHelp="formHelp"
@@ -381,8 +381,14 @@
 				</div>
 
 				<template v-if="hasSteps">
+					<FormStepLine
+						v-if="lineProgress"
+						:steps="flow"
+						:current="stepIndex"
+						:from="progressFrom"
+						:label="text.progress" />
 					<FormProgress
-						v-if="!tasksLayout"
+						v-else-if="!tasksLayout"
 						:steps="flow"
 						:current="stepIndex"
 						idBase="pq-intake-progress"
@@ -690,7 +696,9 @@
 				<StatementsBlock
 					v-if="statementsShown"
 					v-model="accepted"
-					:statements="render.statements"
+					:statements="shownStatements"
+					:name="applicantName"
+					:hideHeading="hasSteps && !onReview"
 					:errors="statementErrors" />
 
 				<div class="pq-intake-form__buttons">
@@ -707,7 +715,7 @@
 						type="submit"
 						class="utrecht-button utrecht-button--primary-action"
 						data-testid="intake-form-next">
-						{{ text.nextStep }}
+						{{ stepButtons.next || text.nextStep }}
 					</button>
 					<button
 						v-else
@@ -725,6 +733,14 @@
 						:values="values"
 						:signedIn="signedInForDrafts"
 						:initialCode="draftCode" />
+					<!-- A step may name its own way back out, "Terug naar het overzicht" (binding setting `stepButtons`). -->
+					<a
+						v-if="stepButtons.back"
+						class="utrecht-link pq-intake-form__way-back"
+						:href="stepButtons.back.href"
+						data-testid="intake-form-way-back">
+						{{ stepButtons.back.label }}
+					</a>
 				</div>
 
 				<div
@@ -805,6 +821,12 @@
 					{{ formError }}
 				</p>
 			</div>
+			<!-- Cards beside the form, at every step (binding setting `aside`, board rijkshuisstijl/PtForm). -->
+			<FormAside
+				v-if="cardsLayout"
+				class="pq-intake-form__cards"
+				:cards="asideCardList"
+				:label="text.cardsLabel" />
 		</form>
 	</section>
 </template>
@@ -822,8 +844,10 @@ import EmailCodeField from './forms/EmailCodeField.vue'
 import ErrorSummary from './forms/ErrorSummary.vue'
 import FamilyMembers from './forms/FamilyMembers.vue'
 import FieldShell from './forms/FieldShell.vue'
+import FormAside from './forms/FormAside.vue'
 import FormIntro from './forms/FormIntro.vue'
 import FormProgress from './forms/FormProgress.vue'
+import FormStepLine from './forms/FormStepLine.vue'
 import FormTaskList from './forms/FormTaskList.vue'
 import FormUnavailable from './forms/FormUnavailable.vue'
 import IntakeFileField from './forms/IntakeFileField.vue'
@@ -856,7 +880,7 @@ import {
 	myCasesAddress,
 	overviewAddress,
 } from '../lib/myCasesAddress.js'
-import { routeOfLocation } from '../lib/siteAddress.js'
+import { addressOfRoute, routeOfLocation } from '../lib/siteAddress.js'
 import { addressLine, addressProblem } from './forms/address.js'
 import { calculatedValues } from './forms/calculate.js'
 import {
@@ -890,6 +914,7 @@ import { inLanguage } from './forms/formLanguage.js'
 import { groupCountErrors, itemLines } from './forms/group.js'
 import { ICON_PATHS, statusTone } from './forms/icons.js'
 import { identityWords, yiviAttributeName } from './forms/identityWords.js'
+import { asideCards, linkAddress, statementsHere } from './forms/linkedText.js'
 import { locationAnswer } from './forms/locationAnswer.js'
 import { feeAmount, paymentView, returnedReference } from './forms/payment.js'
 import stepFlow from './forms/stepFlow.js'
@@ -1162,7 +1187,9 @@ export default {
 		ChoiceCards,
 		DateInputGroup,
 		FamilyMembers,
+		FormAside,
 		FormIntro,
+		FormStepLine,
 		StatementsBlock,
 		ErrorSummary,
 		FieldShell,
@@ -1578,11 +1605,121 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
 		 */
 		statementsShown() {
-			return (
-				Array.isArray(this.render.statements)
-				&& this.render.statements.length > 0
-				&& (!this.hasSteps || this.onReview)
+			return this.shownStatements.length > 0
+		},
+
+		/**
+		 * The statements on this screen: those the binding puts on the current
+		 * step, else (on the review or a one-page form) the rest.
+		 *
+		 * @return {Array<object>} The statements.
+		 *
+		 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-form-may-open-with-a-step-0-beside-cards-as-its-board-draws-it
+		 */
+		shownStatements() {
+			const onAStep = this.hasSteps && !this.onReview
+			return statementsHere(
+				this.render.statements,
+				onAStep ? String(this.currentStep?.id ?? '') : null,
+				this.hasSteps ? this.flow.map((step) => String(step.id ?? '')) : [],
 			)
+		},
+
+		/**
+		 * The signed-in applicant's name, for "Ik dien het verzoek in als {name}".
+		 *
+		 * @return {string} The name, or ''.
+		 *
+		 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-form-may-open-with-a-step-0-beside-cards-as-its-board-draws-it
+		 */
+		applicantName() {
+			return String(this.render.applicantName || '').trim()
+		},
+
+		/**
+		 * The cards beside the form (binding setting `aside`).
+		 *
+		 * @return {Array<object>} The cleaned cards.
+		 *
+		 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-form-may-open-with-a-step-0-beside-cards-as-its-board-draws-it
+		 */
+		asideCardList() {
+			return asideCards(this.render?.settings?.aside)
+		},
+
+		/**
+		 * The form stands in a card with cards beside it; the task list keeps its own layout.
+		 *
+		 * @return {boolean} Whether it does.
+		 *
+		 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-form-may-open-with-a-step-0-beside-cards-as-its-board-draws-it
+		 */
+		cardsLayout() {
+			return !this.tasksLayout && this.asideCardList.length > 0
+		},
+
+		/**
+		 * The parts on one numbered line (binding setting `progress: line`).
+		 *
+		 * @return {boolean} Whether they are.
+		 *
+		 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-form-may-open-with-a-step-0-beside-cards-as-its-board-draws-it
+		 */
+		lineProgress() {
+			return this.hasSteps && this.render?.settings?.progress === 'line'
+		},
+
+		/**
+		 * The first part's number on the line: 0 when the binding says so, else 1.
+		 *
+		 * @return {number} 0 or 1.
+		 *
+		 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-form-may-open-with-a-step-0-beside-cards-as-its-board-draws-it
+		 */
+		progressFrom() {
+			return this.render?.settings?.progressFrom === 0 ? 0 : 1
+		},
+
+		/**
+		 * The current step's own button words: `next` for "Volgende stap" and a
+		 * `back` link out of the form (binding setting `stepButtons`).
+		 *
+		 * @return {{next?: string, back?: {label: string, href: string}}} The words.
+		 *
+		 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-form-may-open-with-a-step-0-beside-cards-as-its-board-draws-it
+		 */
+		stepButtons() {
+			if (!this.hasSteps || this.onReview) {
+				return {}
+			}
+			const own = this.render?.settings?.stepButtons?.[String(this.currentStep?.id ?? '')]
+			if (!own || typeof own !== 'object') {
+				return {}
+			}
+			const out = {}
+			if (typeof own.next === 'string' && own.next.trim() !== '') {
+				out.next = own.next.trim()
+			}
+			const back = own.back
+			if (back && typeof back === 'object' && String(back.label || '').trim() !== '' && /^(\/|https?:\/\/|\?|#)/u.test(String(back.href || ''))) {
+				out.back = {
+					label: String(back.label).trim(),
+					href: linkAddress(String(back.href), (route) => addressOfRoute(route, globalThis.location?.href ?? '', runtimeConfig()).toString()),
+				}
+			}
+			return out
+		},
+
+		/**
+		 * "Hulp nodig?" at the form's title, unless the binding turns it off
+		 * because a card beside the form already offers help.
+		 *
+		 * @return {boolean} Whether it shows.
+		 *
+		 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-form-may-open-with-a-step-0-beside-cards-as-its-board-draws-it
+		 */
+		showsHelpLink() {
+			return this.offersHelp && this.render?.settings?.helpLink !== false
 		},
 
 		/**
@@ -1722,7 +1859,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
 		 */
 		stepHeadingText() {
-			if (this.tasksLayout) {
+			if (this.tasksLayout || this.lineProgress) {
 				return this.currentStep.title
 			}
 			return stepHeading(
@@ -2570,6 +2707,22 @@ export default {
 		 *
 		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
 		 */
+		/**
+		 * On a step that asks statements: whether the required ones are
+		 * ticked; else each gets its error and the step stays.
+		 *
+		 * @return {boolean} Whether the step may be left.
+		 *
+		 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-form-may-open-with-a-step-0-beside-cards-as-its-board-draws-it
+		 */
+		stepStatementsAccepted() {
+			const missing = missingStatements(this.shownStatements, this.accepted)
+			this.statementErrors = Object.fromEntries(
+				missing.map((key) => [key, this.text.stepStatementRequired]),
+			)
+			return missing.length === 0
+		},
+
 		onSubmit() {
 			if (this.hasSteps && !this.onReview) {
 				return this.nextStep()
@@ -2969,6 +3122,68 @@ export default {
 /* Board FormFields: the form is one column the fields fill, 880px at most. */
 .pq-intake-form__form {
 	max-inline-size: 55rem;
+}
+
+/* The form in a card with cards beside it (binding setting `aside`, board rijkshuisstijl/PtForm). */
+.pq-intake-form__form--cards {
+	display: grid;
+	gap: 24px;
+	max-inline-size: none;
+}
+
+.pq-intake-form__form--cards .pq-intake-form__main {
+	background: var(--utrecht-document-background-color, #fff);
+	border: 1px solid var(--nldesign-color-border, #d7dbe0);
+	border-radius: var(--nldesign-website-border-radius, 0);
+	box-sizing: border-box;
+	min-inline-size: 0;
+	padding: 28px;
+}
+
+.pq-intake-form__form--cards .pq-intake-form__step-heading {
+	margin-block-start: 0;
+}
+
+.pq-intake-form__form--cards .pq-intake-form__step-note {
+	background: var(--nldesign-website-tint-background-color, #eef2f7);
+	margin-block: 20px;
+	padding: 20px;
+}
+
+.pq-intake-form__form--cards .pq-intake-form__buttons {
+	align-items: center;
+	border-block-start: 1px solid var(--nldesign-color-border, #d7dbe0);
+	column-gap: 32px;
+	margin-block-start: 24px;
+	padding-block-start: 24px;
+}
+
+/* The organisation as radio cards across the card, the name bold over its line, the chosen one on the tint. */
+.pq-intake-form__form--cards :deep(.pq-choice-card) {
+	max-inline-size: none;
+}
+
+.pq-intake-form__form--cards :deep(.pq-choice-card__label) {
+	font-weight: var(--utrecht-typography-weight-scale-bold, 700);
+}
+
+.pq-intake-form__form--cards :deep(.pq-choice-card__description) {
+	font-size: 0.875rem;
+}
+
+.pq-intake-form__form--cards :deep(.pq-choice-card--checked) {
+	background: var(--nldesign-website-tint-background-color, #eef2f7);
+}
+
+.pq-intake-form__way-back {
+	font-weight: var(--utrecht-typography-weight-scale-bold, 600);
+}
+
+@media (min-width: 64rem) {
+	.pq-intake-form__form--cards {
+		align-items: start;
+		grid-template-columns: minmax(0, 1fr) 360px;
+	}
 }
 
 /* The task-list layout (board frankendesk/PtForm): the parts beside the form. */
