@@ -61,6 +61,7 @@
 			}
 		},
 		"accountLabel": "MijnOverheid",
+		"ownAreaBreadcrumb": false,
 		"regions": {
 			"header": [
 				{
@@ -223,7 +224,25 @@
 						"meta": "{organisationPublicName} · case number {identifier}",
 						"intro": "Submitted on {startDate}. You will get a decision by {deadline}."
 					}
-				}
+				},
+				"trail": [
+					{
+						"label": "Overzicht",
+						"labels": {
+							"en": "Overview"
+						},
+						"route": "/mijn"
+					},
+					{
+						"label": "Lopende zaken",
+						"labels": {
+							"en": "Open cases"
+						},
+						"route": "/mijn/cases"
+					}
+				],
+				"trailCurrent": "{identifier}",
+				"back": false
 			}
 		],
 		"blockLayout": [
@@ -276,7 +295,16 @@
 				"collection": "vragenAanU",
 				"app": "dossiq",
 				"page": "mijnZaken",
-				"place": "aside"
+				"place": "aside",
+				"hidden": true
+			},
+			{
+				"type": "citizenCase",
+				"collection": "mijnZaken",
+				"blockDisplay": "actions",
+				"app": "dossiq",
+				"page": "mijnZaken",
+				"withdraw": false
 			},
 			{
 				"type": "greeting",

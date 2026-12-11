@@ -200,6 +200,25 @@ class PortalRecordHeadsTest extends TestCase {
 	}//end testAHeadKeepsItsTrailAndFoot()
 
 	/**
+	 * A head may drop the page's own way back; only an explicit false does.
+	 *
+	 * @return void
+	 */
+	public function testAHeadMayDropTheWayBack(): void {
+		$heads = new PortalRecordHeads();
+		$out   = $heads->project(heads: [['collection' => 'mijnZaken', 'meta' => 'Zaak', 'back' => false]]);
+		$this->assertFalse(condition: $out[0]['back']);
+		$kept = $heads->project(heads: [['collection' => 'mijnZaken', 'meta' => 'Zaak', 'back' => 'no']]);
+		$this->assertArrayNotHasKey(key: 'back', array: $kept[0], message: 'only a boolean false drops it');
+		$alone = $heads->project(heads: [['collection' => 'mijnZaken', 'back' => false]]);
+		$this->assertSame(
+			expected: [['collection' => 'mijnZaken', 'back' => false]],
+			actual: $alone,
+			message: 'a head that only drops the way back still stands'
+		);
+	}//end testAHeadMayDropTheWayBack()
+
+	/**
 	 * The shell serves the portal's heads to the site.
 	 *
 	 * @return void

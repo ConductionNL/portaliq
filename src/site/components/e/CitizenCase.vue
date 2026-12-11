@@ -721,7 +721,10 @@ export default {
 		},
 
 		withdrawal() {
-			return withdrawalView(this.data?.withdrawal, this.caseRow)
+			// A portal that words the right to withdraw elsewhere draws no
+			// button here (blockLayout `withdraw: false`); the state stays.
+			const view = withdrawalView(this.data?.withdrawal, this.caseRow)
+			return view.kind === 'button' && this.block?.withdraw === false ? { ...view, kind: 'none' } : view
 		},
 
 		/** The open tasks whose `caseField` names this case. */

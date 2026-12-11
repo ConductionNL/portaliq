@@ -3831,6 +3831,20 @@ collection, and a page no entry names SHALL draw the eyebrow as before.
 - **GIVEN** a portal without `blockLayout` and without notes placed aside
 - **THEN** every page draws as before
 
+### Requirement: A portal may drop a button it words elsewhere on a record page
+
+A record head MAY say `back: false`: the open record then draws no way back of the page's own
+("Terug naar Mijn zaken"), because its `trail` is the way back. A `citizenCase` block in
+`blockLayout` MAY say `withdraw: false`: the case screen then draws no withdraw button, while its
+questions, fields and a withdrawn or closed state stay. Only a boolean `false` changes either; a
+portal that says neither draws both buttons as before.
+
+#### Scenario: The ministry's case page as board rijkshuisstijl/PtCase
+- **GIVEN** portal `mijnoverheid-voorbeeld` names the trail Overzicht > Lopende zaken with `trailCurrent` "{identifier}", `back: false`, and its `citizenCase` block `withdraw: false`
+- **WHEN** Esther van Dam opens MVZ-2026-1187
+- **THEN** the crumbs read "Overzicht > Lopende zaken > MVZ-2026-1187" and no "Terug naar Mijn zaken" or "Aanvraag intrekken" button stands on the page
+- **AND** "Uw rechten" still says she can withdraw her request
+
 ### Requirement: A record head may carry buttons that open a call to action of the page
 
 An entry of `recordHeads` MAY carry `buttons`, at most three, each with an `action`, a `label`, an

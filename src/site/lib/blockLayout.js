@@ -176,6 +176,11 @@ export function laidOut(block, entry, locale) {
 	if (block.type === 'documents' && entry.upload === false) {
 		changed.upload = false
 	}
+	// A case block without its withdraw button (board rijkshuisstijl/PtCase
+	// words the right to withdraw inside Uw rechten).
+	if (block.type === 'citizenCase' && entry.withdraw === false) {
+		changed.withdraw = false
+	}
 	// A detail block that opens on the first row meeting a condition until
 	// the resident picks one (zuidwaard/PtInvoices opens on the open invoice).
 	// A collection table drawn as a list reads its rows this way

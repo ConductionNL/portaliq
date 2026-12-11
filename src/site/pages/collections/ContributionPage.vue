@@ -133,9 +133,10 @@
 				{{ recordName }}
 			</h2>
 			<!-- The way back, unless the portal's own links under the record
-			     are the way back (recordHeads `foot`). -->
+			     are the way back (recordHeads `foot`) or the portal says its
+			     trail is (recordHeads `back: false`, board rijkshuisstijl/PtCase). -->
 			<button
-				v-if="recordRows.length > 1 && !switching && ownFoot.length === 0"
+				v-if="recordRows.length > 1 && !switching && ownFoot.length === 0 && ownBack"
 				type="button"
 				class="utrecht-button utrecht-button--secondary-action"
 				data-testid="record-back"
@@ -1444,6 +1445,21 @@ export default {
 				'foot',
 				this.lang,
 			)
+		},
+
+		/**
+		 * Whether the open record keeps the page's own way back: not when
+		 * the portal's head says `back: false`.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md
+		 */
+		ownBack() {
+			const head = recordHeadFor(this.portal?.recordHeads, {
+				app: this.currentContribution?.app || '',
+				collection: this.recordPage?.collection || '',
+			})
+			return !(head && head.back === false)
 		},
 
 		ownHeadButtons() {

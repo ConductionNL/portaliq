@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.207.0"
+        "version": "0.208.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.207.0",
+                "version": "0.208.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2972,7 +2972,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.92.0",
+                "version": "0.93.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -4279,6 +4279,11 @@
                                     "description": "The trail's last crumb, filled from the record. Empty: the record's name.",
                                     "example": "{identifier}"
                                 },
+                                "back": {
+                                    "type": "boolean",
+                                    "default": true,
+                                    "description": "Whether the open record carries the page's own way back to the list (Terug naar ...). false leaves it out where the trail is the way back (board rijkshuisstijl/PtCase draws none); `foot` replaces it as well."
+                                },
                                 "foot": {
                                     "type": "array",
                                     "maxItems": 4,
@@ -4650,6 +4655,11 @@
                                 "upload": {
                                     "type": "boolean",
                                     "description": "A documents block only: false leaves out its add button, so the block lists the documents only. Empty: as the app wrote the block.",
+                                    "example": false
+                                },
+                                "withdraw": {
+                                    "type": "boolean",
+                                    "description": "A citizenCase block only: false leaves out its withdraw button, where the portal words the right to withdraw elsewhere (board rijkshuisstijl/PtCase links it inside Uw rechten). The resident's questions and fields stay. Empty: as the app wrote the block.",
                                     "example": false
                                 },
                                 "reached": {
