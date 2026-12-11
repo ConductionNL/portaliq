@@ -22,6 +22,8 @@ const SOUND = {
 	fields: [],
 	defaultSize: { gridWidth: 12, gridHeight: 2 },
 	scope: 'public',
+	description: 'Een korte melding bovenaan de pagina.',
+	sampleContent: {},
 }
 
 test('a sound meta has no problem, also when signed in only', () => {
@@ -45,6 +47,8 @@ test('every problem of a broken meta, in order', () => {
 		'nlX: fields is not a list',
 		'nlX: defaultSize is not two whole numbers',
 		'nlX: scope undefined is neither public nor signedIn',
+		'nlX: description is empty',
+		'nlX: sampleContent is not an object',
 	])
 	assert.deepEqual(
 		metaProblems({ ...SOUND, key: 'other', group: 'misc', label: '  ', nlds: 3, scope: 'all' }, 'nlAlert'),
@@ -62,4 +66,15 @@ test('each size that is not two whole numbers', () => {
 	for (const defaultSize of [null, { gridWidth: 1.5, gridHeight: 2 }, { gridWidth: 2, gridHeight: '2' }, {}]) {
 		assert.deepEqual(metaProblems({ ...SOUND, defaultSize }, 'nlAlert'), ['nlAlert: defaultSize is not two whole numbers'])
 	}
+})
+
+test('the gallery line and the sample content', () => {
+	assert.deepEqual(metaProblems({ ...SOUND, description: ' ', sampleContent: [] }, 'nlAlert'), [
+		'nlAlert: description is empty',
+		'nlAlert: sampleContent is not an object',
+	])
+	assert.deepEqual(
+		metaProblems({ ...SOUND, fields: [{ name: 'title' }], sampleContent: { title: 'x', sampleItems: [], body: 'y' } }, 'nlAlert'),
+		['nlAlert: sampleContent.body is not one of its fields'],
+	)
 })

@@ -98,7 +98,9 @@ test('the signed-in area and a shared dossier open without a CMS read', async ()
 	assert.deepEqual(stateOf(account), {
 		page: null, error: null, routeParam: '', loading: false, signInNeeded: false, subject: null,
 		statementAuthored: true, sharedDossierTitle: 'Oud dossier',
-		steps: ['followAccountRoute', ['applyDocumentTitle', false]],
+		// A Mijn page is edited in place, so the editing probe asks once per
+		// visit (mijn-pages-on-grid REQ-MPG-006); the probe is not a CMS read.
+		steps: ['followAccountRoute', ['applyDocumentTitle', false], ['refreshEditingContext', false]],
 	})
 	const dossier = shell()
 	await dossier.loadRoute('/gedeeld-dossier/abc')
