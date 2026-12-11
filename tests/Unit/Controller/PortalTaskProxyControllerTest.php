@@ -24,7 +24,6 @@ use OCA\Portaliq\Service\PortalFileWriter;
 use OCA\Portaliq\Service\PortalInboxReader;
 use OCA\Portaliq\Service\PortalObjectReader;
 use OCA\Portaliq\Service\PortalObjectWriter;
-use OCA\Portaliq\Service\PortalSchemaReader;
 use OCA\Portaliq\Service\PortalSessionService;
 use OCA\Portaliq\Kernel\Support\BearerSessionResolver;
 use OCA\Portaliq\Service\PortalTaskGateway;
@@ -804,7 +803,6 @@ class PortalTaskProxyControllerTest extends TestCase {
 			$this->createMock(PortalObjectWriter::class),
 			$this->createMock(PortalFileWriter::class),
 			$this->createMock(PortalFileReader::class),
-			$this->createMock(PortalSchemaReader::class),
 			$inboxReader,
 			$this->createMock(PortalAuditHook::class),
 			$this->createMock(PortalActionForwarder::class),

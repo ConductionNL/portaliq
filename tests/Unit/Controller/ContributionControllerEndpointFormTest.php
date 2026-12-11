@@ -284,7 +284,6 @@ class ContributionControllerEndpointFormTest extends TestCase {
 			writer: $writer,
 			fileWriter: $this->createMock(originalClassName: PortalFileWriter::class),
 			fileReader: $this->createMock(originalClassName: PortalFileReader::class),
-			schemaReader: $schemas,
 			inboxReader: $this->createMock(originalClassName: PortalInboxReader::class),
 			auditHook: $this->createMock(originalClassName: PortalAuditHook::class),
 			forwarder: $this->forwarder(status: $status, body: $body),

@@ -36,8 +36,8 @@ portal-contribution registry. Employees stay internal.
 > Portaliq's *internal* admin surface (managing contributions + tenant config).
 > The *public* site is a separate **Vue 3 + NL Design System** renderer
 > (`src/site/`, built by `webpack.site.js` with `npm run build:site`), served at
-> `/site` by a `#[PublicPage]` template: the tilburg-woo-ui pattern for an
-> external white-label surface. Residents sign in there too. The old React portal
+> `/site` by a `#[PublicPage]` template as an external white-label surface.
+> Residents sign in there too. The old React portal
 > at `/portal` is retired: that address now redirects to `/site`, and its API
 > under `/portal/api/*` stays. The template docs below describe the Vue admin side.
 

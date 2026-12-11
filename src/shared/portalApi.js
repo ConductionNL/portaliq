@@ -3,26 +3,21 @@
 // Portal data + auth adapter (Phase 3 — ADR-063 frontend merge).
 //
 // The single seam between the portal frontend and the SUBJECT-SCOPED
-// `/portal/api/*` surface. It mirrors the shape of the tilburg-woo `object.store`
-// operations the schema-driven engine needs — fetchCollection / fetchObject /
-// createObject / updateObject — but every call goes to Portaliq's per-subject,
-// server-authorised endpoints instead of the unscoped `/openregister/api/*`, and
-// the response shapes are normalised to plain arrays/objects the renderers use.
+// `/portal/api/*` surface: fetchCollection / fetchObject / createObject /
+// updateObject and the rest go to Portaliq's per-subject, server-authorised
+// endpoints instead of the unscoped `/openregister/api/*`, and the response
+// shapes are normalised to plain arrays/objects the renderers use.
 //
-// Written for the retired React portal and used by the Vue site renderer
-// (src/site) and the embed frame: it imports nothing, so node tests cover the
-// one implementation the bundles run.
+// Used by the Vue site renderer (src/site) and the embed frame: it imports
+// nothing, so node tests cover the one implementation the bundles run.
 //
 // Auth: the portal session is a bearer minted at the auth edge (`/portal/api/
-// session`). The default store below is the React portal's localStorage key;
-// the site keeps the bearer per tab in sessionStorage and hands its own store
-// in (src/site/lib/authApi.js, which also takes over an old localStorage
-// bearer once). The server derives subjectRef/audience/
+// session`). The caller hands in the store that keeps it; the site keeps the
+// bearer per tab in sessionStorage (src/site/lib/authApi.js). Without a store
+// the adapter sends no bearer. The server derives subjectRef/audience/
 // organisation from the bearer — the client never sends them. Every method fails
 // closed: a non-2xx or a network error yields an empty/`null` result, never a
 // throw the UI has to guard.
-
-const TOKEN_KEY = 'portaliq_token'
 
 /**
  * The mandate the resident acts under, as a query part of a create, or none.
@@ -79,33 +74,6 @@ function writeRefusal(status, refusal) {
 		error: typeof refusal?.error === 'string' ? refusal.error : '',
 		errors: objectOr(refusal?.errors),
 		invalid: objectOr(refusal?.invalid),
-	}
-}
-
-/**
- *
- */
-export function getToken() {
-	try {
-		return window.localStorage.getItem(TOKEN_KEY) || null
-	} catch {
-		return null
-	}
-}
-
-/**
- *
- * @param token
- */
-export function setToken(token) {
-	try {
-		if (token) {
-			window.localStorage.setItem(TOKEN_KEY, token)
-		} else {
-			window.localStorage.removeItem(TOKEN_KEY)
-		}
-	} catch {
-		/* storage unavailable — session simply won't persist */
 	}
 }
 
@@ -440,7 +408,7 @@ function descriptionOf(row, field) {
  * picked up without re-creating the adapter.
  *
  * @param {object} config Runtime portal config: `{ apiBase, audience }`.
- * @param {object} [store] Where the bearer lives; localStorage when omitted.
+ * @param {object} [store] Where the bearer lives; without one no bearer is sent.
  * @param {() => (string|null)} [store.getToken] Read the bearer.
  * @param {(token: string|null) => void} [store.setToken] Store or forget the bearer.
  * @return {object} The bound portal API adapter.
@@ -481,8 +449,8 @@ export async function staffMessaging(method, path, body = null, session = {}) {
 
 export function createPortalApi(config, store = {}) {
 	const base = config.apiBase
-	const readToken = store.getToken || getToken
-	const writeToken = store.setToken || setToken
+	const readToken = store.getToken || (() => null)
+	const writeToken = store.setToken || (() => {})
 
 	/**
 	 * The Authorization header for the current bearer, or none.
@@ -2346,32 +2314,4 @@ export function createPortalApi(config, store = {}) {
 			return `${base}/session/oidc/start?org=${encodeURIComponent(org)}&provider=${encodeURIComponent(provider)}`
 		},
 	}
-}
-
-/**
- * Pick up the bearer minted by an OIDC callback redirect (portal-oidc-broker-
- * login): the token travels in the URL FRAGMENT (`#token=...`), never a query
- * string, so it is never sent to the server and never appears in a log.
- * Stores it via `setToken()` and strips the fragment from the visible URL
- * (history.replaceState) so the bearer never lingers in browser history.
- * A no-op (returns false) when there is no `#token=` fragment.
- *
- * @return {boolean} Whether a token was picked up.
- * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-the-bearer-reaches-the-browser-in-the-fragment-and-leaves-the-address-req-see-003
- */
-export function consumeOidcCallbackFragment() {
-	const hash = window.location.hash || ''
-	const match = hash.match(/^#token=(.+)$/)
-	if (!match) {
-		return false
-	}
-
-	const token = decodeURIComponent(match[1])
-	setToken(token)
-
-	const url = new URL(window.location.href)
-	url.hash = ''
-	window.history.replaceState(null, '', url.toString())
-
-	return true
 }

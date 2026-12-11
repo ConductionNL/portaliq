@@ -40,9 +40,9 @@ through that block or the public content API.
 
 The site SHALL adopt a `#token=` fragment, strip it from the address, keep the
 bearer in one store, and read the session from `/portal/api/session`. The
-shared portal API adapter SHALL read that same store. A bearer kept by the React
-portal under localStorage `portaliq_token` SHALL be adopted once or the resident
-SHALL be asked to sign in again; it SHALL NOT be ignored silently.
+shared portal API adapter SHALL read that same store and SHALL send no bearer
+when it is given none. The site SHALL NOT read, copy or remove a bearer from
+localStorage.
 
 #### Scenario: A callback fragment signs the resident in
 - **GIVEN** a browser landing on `/site?portal=wilgenboom#token=abc`

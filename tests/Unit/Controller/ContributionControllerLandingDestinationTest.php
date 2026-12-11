@@ -274,7 +274,6 @@ class ContributionControllerLandingDestinationTest extends TestCase {
 			writer: $writer,
 			fileWriter: $this->createMock(PortalFileWriter::class),
 			fileReader: $this->createMock(PortalFileReader::class),
-			schemaReader: $schemas,
 			inboxReader: $this->createMock(PortalInboxReader::class),
 			auditHook: $this->createMock(PortalAuditHook::class),
 			forwarder: $this->createMock(PortalActionForwarder::class),

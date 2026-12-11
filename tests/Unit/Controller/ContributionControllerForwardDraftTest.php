@@ -24,7 +24,6 @@ use OCA\Portaliq\Service\PortalFileWriter;
 use OCA\Portaliq\Service\PortalInboxReader;
 use OCA\Portaliq\Service\PortalObjectReader;
 use OCA\Portaliq\Service\PortalObjectWriter;
-use OCA\Portaliq\Service\PortalSchemaReader;
 use OCA\Portaliq\Service\PortalSessionService;
 use OCA\Portaliq\Service\RequestedPortal;
 use OCA\Portaliq\Service\RequiredFieldsGuard;
@@ -166,7 +165,6 @@ class ContributionControllerForwardDraftTest extends TestCase {
 			writer: $this->createMock(originalClassName: PortalObjectWriter::class),
 			fileWriter: $this->createMock(originalClassName: PortalFileWriter::class),
 			fileReader: $this->createMock(originalClassName: PortalFileReader::class),
-			schemaReader: $this->createMock(originalClassName: PortalSchemaReader::class),
 			inboxReader: $this->createMock(originalClassName: PortalInboxReader::class),
 			auditHook: $this->createMock(originalClassName: PortalAuditHook::class),
 			forwarder: $forwarder,

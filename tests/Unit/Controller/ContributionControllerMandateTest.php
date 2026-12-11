@@ -296,7 +296,6 @@ class ContributionControllerMandateTest extends TestCase {
 			($writer ?? $this->createMock(PortalObjectWriter::class)),
 			$this->createMock(PortalFileWriter::class),
 			$this->createMock(PortalFileReader::class),
-			$schemas,
 			$this->createMock(PortalInboxReader::class),
 			$this->createMock(PortalAuditHook::class),
 			new PortalActionForwarder($request, new InstanceLoopback($clientService, $urls, $this->createMock(InternalBaseUrl::class), $this->createMock(LoggerInterface::class)), $assertions),

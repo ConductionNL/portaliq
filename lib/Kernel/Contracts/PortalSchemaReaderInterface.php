@@ -45,7 +45,7 @@ interface PortalSchemaReaderInterface {
 	 * @return array<string, mixed>|null The schema as an array (with `properties`),
 	 *                                   or null when unavailable/not found.
 	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#scoped-schema-introspection
+	 * @spec exclude Shared OpenRegister schema lookup; the requirements it serves sit on its callers.
 	 */
 	public function readSchema(string $slug): ?array;
 
