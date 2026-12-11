@@ -279,6 +279,15 @@ const HOST_PROPS = {
 		organisationNames: organisationFacetNames(vm.organisation).organization || {},
 	}),
 
+	// A note learns whether someone is signed in and their name, after the
+	// authored props, so a start card can say who is signed in (board
+	// frankendesk/PtService) and a page cannot claim a session or a name.
+	nlNote: (vm, props) => ({
+		...props,
+		signedIn: vm.signedIn === true,
+		signedInName: vm.signedIn === true ? String(vm.signedInName || '') : '',
+	}),
+
 	// The subject page takes its subject from the route, after the authored
 	// props (home-and-theme-landing-pages REQ-HTL-002).
 	nlSubjectLanding: (vm, props) => ({ ...props, routeParam: vm.routeParam }),
@@ -714,6 +723,12 @@ export default {
 			default: '',
 		},
 
+		/** The signed-in visitor's name, '' without a session; handed to a note after the authored props. */
+		signedInName: {
+			type: String,
+			default: '',
+		},
+
 		/**
 		 * The site record's `publications`, `{errorReports, withheldNotices}`
 		 * (publication-error-reports-and-withheld-notices).
@@ -948,6 +963,7 @@ export default {
 			return {
 				portal: this.portal,
 				signedIn: this.signedIn,
+				signedInName: this.signedInName,
 				audience: this.audience,
 				signInRoutes: this.signInRoutes,
 				routeParam: this.routeParam,

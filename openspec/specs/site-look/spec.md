@@ -396,3 +396,40 @@ same. A set that does not opt in MUST see no change.
 #### Scenario: A set without the opt-in
 - **WHEN** the zuiddrecht set does not opt in
 - **THEN** the lockup band keeps the header colour and the header element stays transparent
+
+### Requirement: A description list may stand as fact boxes
+
+A description list (`nlDescriptionList`) with `display: "facts"` MUST draw each row as a small box on the set's primary-light tint, the term small and muted above the description, up to four boxes a row and one a row on a phone. Rows without a term MUST be left out, as in every display.
+
+#### Scenario: Verhuizing doorgeven in short
+@e2e exclude Unit-tested in node: tests/service-page-cards.spec.mjs; live NC34+PG16 screenshot nl+en in the PR
+- GIVEN Mijn Lindenmark's service page /verhuizing-doorgeven (board frankendesk/PtService)
+- WHEN a visitor opens it
+- THEN "Voor wie", "Kosten", "Invullen" and "Verwerking" stand as four boxes in one row under the lead, each with its value under it
+
+### Requirement: A note may be a card with a list and a line for the signed-in visitor
+
+A note (`nlNote`) with `tone: "card"` MUST draw as a card with a rule on the document ground, and with `tone: "tint"` as a card on the set's primary-light tint. A toned note MAY list lines under its text (`items`): a string is a line, `{label, href}` a link (a link without a followable address keeps its words), numbered with `ordered`, at most twelve. With `display: "action"` the buttons MUST stand first, the first one filled, and the text beside them. A note MAY carry `textSignedIn` and `buttonsSignedIn`: a visitor with a portal session MUST read those instead, `{name}` being their name; without a session, or when `{name}` is asked and the session carries no name, the note MUST read `text` and `buttons`. Whether a session is there and the name MUST come from the host after the authored props, so a page cannot claim either.
+
+#### Scenario: Start de aanvraag
+@e2e exclude Unit-tested in node: tests/service-page-cards.spec.mjs; live NC34+PG16 screenshot nl+en in the PR
+- GIVEN Mijn Lindenmark's service page /verhuizing-doorgeven and Noor Lindqvist signed in
+- WHEN she opens it
+- THEN the start card shows the filled button "Start de aanvraag" with "U bent ingelogd als Noor Lindqvist. U kunt tussendoor opslaan." beside it
+- AND signed out it shows "Inloggen en de aanvraag starten" with "U logt eerst in. U kunt tussendoor opslaan."
+
+#### Scenario: Voordat u begint and Zo werkt het
+@e2e exclude Unit-tested in node: tests/service-page-cards.spec.mjs
+- GIVEN the same page
+- WHEN a visitor opens it
+- THEN "Voordat u begint" is a card with three bulleted lines, "Zo werkt het" a card with four numbered steps, and the aside's "Veelgestelde vragen" a card of three links
+
+### Requirement: A page may name its own trail
+
+A grid page MAY name the crumbs above itself in `body.trail`, each `{label, route}` with an in-site route ('/...'), at most five. The page's trail MUST then read those crumbs followed by the page's own title, in place of the trail derived from its route. A crumb without words or with an address outside the site MUST be left out; a page whose trail keeps no crumb, and a page with a subject on screen, MUST keep the trail derived from its route.
+
+#### Scenario: Verhuizing doorgeven under Alle diensten
+@e2e exclude Unit-tested in node: tests/service-page-cards.spec.mjs and PHPUnit CmsReaderTest; live NC34+PG16 check in the PR
+- GIVEN Mijn Lindenmark's service page /verhuizing-doorgeven, which names "Alle diensten" and "Wonen en verhuizen"
+- WHEN a visitor opens it
+- THEN the trail reads "Alle diensten › Wonen en verhuizen › Verhuizing doorgeven", both crumbs leading to /diensten

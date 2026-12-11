@@ -603,7 +603,7 @@ class CmsReader implements CmsReaderInterface {
 	 * @param array  $row          The stored page.
 	 * @param string $organisation The serving portal's organisation, for shared blocks.
 	 *
-	 * @return array `widgets`, `aside` and `bands` when asked for, `regions` and `unknownRegions`.
+	 * @return array `widgets`, `aside`, `bands` and `trail` when asked for, `regions` and `unknownRegions`.
 	 */
 	private function shapeGrid(array $row, string $organisation): array {
 		$body = (array)($row['body'] ?? []);
@@ -624,7 +624,7 @@ class CmsReader implements CmsReaderInterface {
 		// is reported, not dropped silently. An empty map stays an object.
 		$grouped = $this->regions->group(widgets: $widgets);
 
-		return ['widgets' => $widgets] + $this->shapeAside(body: $body) + $this->shapeBands(body: $body) + [
+		return ['widgets' => $widgets] + $this->shapeAside(body: $body) + $this->shapeBands(body: $body) + $this->shapeTrail(body: $body) + [
 			'regions'        => $this->regions->forJson(regions: $grouped['regions']),
 			'unknownRegions' => $grouped['unknownRegions'],
 		];
@@ -681,6 +681,45 @@ class CmsReader implements CmsReaderInterface {
 
 		return ['bands' => $bands];
 	}//end shapeBands()
+
+	/**
+	 * The crumbs a page names above itself, when it names any (board
+	 * frankendesk/PtService): each `label` and in-site `route` as strings, at
+	 * most five; the site checks the words and the route again.
+	 *
+	 * @param array $body The stored body.
+	 *
+	 * @return array `['trail' => ...]`, or nothing.
+	 *
+	 * @spec openspec/specs/site-look/spec.md#requirement-a-page-may-name-its-own-trail
+	 */
+	private function shapeTrail(array $body): array {
+		$trail = [];
+		foreach ((array)($body['trail'] ?? []) as $crumb) {
+			if (is_array($crumb) === false || is_string($crumb['label'] ?? null) === false
+				|| is_string($crumb['route'] ?? null) === false
+			) {
+				continue;
+			}
+
+			$label = trim($crumb['label']);
+			$route = trim($crumb['route']);
+			if ($label === '' || str_starts_with($route, '/') === false || str_starts_with($route, '//') === true) {
+				continue;
+			}
+
+			$trail[] = ['label' => $label, 'route' => $route];
+			if (count($trail) === 5) {
+				break;
+			}
+		}
+
+		if ($trail === []) {
+			return [];
+		}
+
+		return ['trail' => $trail];
+	}//end shapeTrail()
 
 	/**
 	 * Hits and misses of the content cache since it was first used.
