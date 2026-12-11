@@ -491,15 +491,22 @@ export default {
 	min-block-size: var(--nldesign-website-note-action-min-height, 2.5rem);
 }
 
-/* In the side column: a section on the subtle ground, as the boards draw "Uw rechten". */
+/* In the side column: a section on the subtle ground, as the boards draw "Uw rechten".
+   A theme may draw it as a framed panel instead (board rijkshuisstijl/PtOverview:
+   white, a 1px hairline): --nldesign-website-note-aside-background and
+   --nldesign-website-note-aside-border-width, the edge in the panel colour. */
 .pq-block-note--aside {
 	margin: 0;
 	gap: 0.75rem;
 	padding: 1.5rem;
-	border-block-start: 0;
+	border: var(--nldesign-website-note-aside-border-width, 0) solid
+		var(--nldesign-website-account-panel-border-color, var(--utrecht-color-grey-90, #e6e6e6));
 	background: var(
-		--nldesign-color-background-subtle,
-		color-mix(in srgb, currentColor 5%, transparent)
+		--nldesign-website-note-aside-background,
+		var(
+			--nldesign-color-background-subtle,
+			color-mix(in srgb, currentColor 5%, transparent)
+		)
 	);
 }
 
