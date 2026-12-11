@@ -1308,6 +1308,22 @@ A grid page body MAY declare `aside` with a `width` (160 to 640 pixels) and a `g
 - WHEN it is drawn
 - THEN every run uses the 12-column grid as before
 
+### Requirement: A page may name the room between its columns
+
+A grid page body MAY declare `columnGap`, a whole number of pixels from 0 to 160. The site MUST then put that room between the columns of every run of the page's grid in place of the set's own gap; the rows MUST keep the set's gap, and a run drawn as a main column beside a fixed-width aside MUST keep the aside's gap. A value outside the range, or one that is no number, MUST be ignored, and a page without `columnGap` MUST lay out as before.
+
+#### Scenario: MijnOverheid voorbeeld start page
+@e2e exclude Unit test in node: tests/site-grid.spec.mjs; PHPUnit CmsReaderTest
+- GIVEN the start page of MijnOverheid (voorbeeld) declares `columnGap: 40`
+- WHEN it is drawn on a wide screen
+- THEN "Aangesloten organisaties" and "Neem contact met ons op" stand 40px apart, as board rijkshuisstijl/PtStart draws them
+
+#### Scenario: A page without a column gap
+@e2e exclude Unit test in node: tests/site-grid.spec.mjs
+- GIVEN a grid page that declares no `columnGap`
+- WHEN it is drawn
+- THEN its columns keep the set's gap
+
 ### Requirement: The page answer carries the page's help text
 
 The content API's page answer (`GET /api/content/page`) SHALL carry `helpText`: the page's help text, trimmed and capped
