@@ -266,6 +266,54 @@ class NextcloudAccountProvisionerTest extends TestCase {
 	}//end testAPortalWrittenEarlierInTheRequestIsReadFresh()
 
 	/**
+	 * An app that names the portal but not its organisation gets the account
+	 * in the portal's organisation.
+	 *
+	 * @spec openspec/changes/an-app-provisions-on-the-portals-organisation/specs/portal-identity-space/spec.md#requirement-an-app-may-leave-the-organisation-to-the-portal
+	 *
+	 * @return void
+	 */
+	public function testWithoutAnOrganisationThePortalsIsTaken(): void {
+		$this->writer->expects($this->once())
+			->method('createObject')
+			->with(
+				$this->anything(),
+				$this->anything(),
+				$this->anything(),
+				$this->anything(),
+				$this->identicalTo(value: 'academie'),
+				$this->callback(callback: static fn (array $data): bool => $data['organisation'] === 'academie')
+			)
+			->willReturn(['uuid' => 'a1']);
+
+		$event = $this->dispatch(overrides: ['organisation' => '']);
+
+		$this->assertSame(expected: '', actual: $event->getRefusal());
+		$this->assertSame(expected: 'active', actual: $event->getStatus());
+	}//end testWithoutAnOrganisationThePortalsIsTaken()
+
+	/**
+	 * Without an organisation, a portal that is unknown or bound to none is
+	 * refused, and a portal bound since the memoised read is read fresh.
+	 *
+	 * @spec openspec/changes/an-app-provisions-on-the-portals-organisation/specs/portal-identity-space/spec.md#requirement-an-app-may-leave-the-organisation-to-the-portal
+	 *
+	 * @return void
+	 */
+	public function testWithoutAnOrganisationAnUnboundPortalIsRefused(): void {
+		$this->writer->expects($this->once())->method('createObject')->willReturn(['uuid' => 'a1']);
+
+		$this->assertSame(expected: 'unknown_portal', actual: $this->dispatch(overrides: ['organisation' => '', 'portal' => 'elders'])->getRefusal());
+		$this->assertSame(
+			expected: 'no_organisation',
+			actual: $this->dispatch(overrides: ['organisation' => ''], portal: array_merge(self::PORTAL, ['organisation' => '']))->getRefusal()
+		);
+
+		$bound = $this->dispatch(overrides: ['organisation' => ''], memo: [array_merge(self::PORTAL, ['organisation' => ''])]);
+		$this->assertSame(expected: '', actual: $bound->getRefusal(), message: 'a portal bound after the first read');
+	}//end testWithoutAnOrganisationAnUnboundPortalIsRefused()
+
+	/**
 	 * Without a Nextcloud user id the event provisions a pending account as before.
 	 *
 	 * @return void
