@@ -5028,6 +5028,30 @@ body:has(.pq-plain__header) .pq-site__skip {
 }
 
 /*
+ * THE FOOTER'S SPACE ABOVE AND BELOW ITS COLUMNS (board rijkshuisstijl/PtFooter:
+ * 40 above, 32 below). A portal may name them:
+ *
+ *   --nldesign-website-footer-padding-block-start   above the columns
+ *   --nldesign-website-footer-padding-block-end     below the columns
+ *
+ * Each falls back to the vendored row space (elephant, cat below 768px), so a
+ * portal without them keeps its footer. The lockup rule below still sets the
+ * space above under a lockup header. (The selector names the band by its
+ * classes alone, so it stays apart from the restated vendored rule above.)
+ */
+.pq-site .ac-footer .pq-footer__band.pq-footer__band--content {
+	padding-block: var(--nldesign-website-footer-padding-block-start, var(--tilburg-space-row-elephant))
+		var(--nldesign-website-footer-padding-block-end, var(--tilburg-space-row-elephant));
+}
+
+@media screen and (max-width: 768px) {
+	.pq-site .ac-footer .pq-footer__band.pq-footer__band--content {
+		padding-block: var(--nldesign-website-footer-padding-block-start, var(--tilburg-space-row-cat))
+			var(--nldesign-website-footer-padding-block-end, var(--tilburg-space-row-cat));
+	}
+}
+
+/*
  * THE FOOTER UNDER A LOCKUP HEADER (mijn-kvk-footer, board kvk/PtFooter).
  * A portal that sets its name as a lockup may name its footer's measures:
  *

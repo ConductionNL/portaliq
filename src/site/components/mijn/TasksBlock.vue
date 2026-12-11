@@ -479,16 +479,26 @@ export default {
 	align-items: center;
 	justify-content: space-between;
 	gap: 1rem;
-	padding: 1.25rem 1.5rem;
-	border: 1px solid
-		var(--nldesign-color-accent, var(--nldesign-color-border, currentcolor));
+	padding: var(--nldesign-website-account-highlight-padding, 1.25rem 1.5rem);
+	/* A theme may draw the card as an alert with a bar on its start edge
+	   (board rijkshuisstijl/PtOverview: a warm wash, no frame, a 4px amber
+	   bar). Without these tokens the card keeps its accent frame. */
+	border: var(--nldesign-website-account-highlight-border-width, 1px) solid
+		var(
+			--nldesign-website-account-highlight-border-color,
+			var(--nldesign-color-accent, var(--nldesign-color-border, currentcolor))
+		);
+	border-inline-start-width: var(
+		--nldesign-website-account-highlight-border-start-width,
+		var(--nldesign-website-account-highlight-border-width, 1px)
+	);
 	border-radius: var(
 		--nldesign-website-border-radius-large,
 		var(--utrecht-border-radius-md, 0.75rem)
 	);
 	background: var(
-		--nldesign-color-accent-light,
-		var(--nldesign-color-primary-light, transparent)
+		--nldesign-website-account-highlight-background,
+		var(--nldesign-color-accent-light, var(--nldesign-color-primary-light, transparent))
 	);
 }
 
@@ -496,14 +506,20 @@ export default {
    warning wash for something the resident must send, an info wash for
    something to read; the title a step larger. */
 .pq-tasks-block__highlight--warning {
-	border-color: color-mix(
-		in srgb,
-		var(--nldesign-color-warning, #e17000) 40%,
-		var(--nldesign-color-background, #fff)
+	border-color: var(
+		--nldesign-website-account-highlight-warning-border-color,
+		color-mix(
+			in srgb,
+			var(--nldesign-color-warning, #e17000) 40%,
+			var(--nldesign-color-background, #fff)
+		)
 	);
 	background: var(
-		--nldesign-component-status-badge-warning-background-color,
-		rgba(var(--nldesign-color-warning-rgb, 225, 112, 0), 0.12)
+		--nldesign-website-account-highlight-warning-background,
+		var(
+			--nldesign-component-status-badge-warning-background-color,
+			rgba(var(--nldesign-color-warning-rgb, 225, 112, 0), 0.12)
+		)
 	);
 }
 
