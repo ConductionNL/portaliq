@@ -270,7 +270,7 @@ export function overviewAsideFor(blocks, locale) {
 				label: link?.label || '',
 				route: link?.route || '',
 				tone: block?.tone === 'tint' ? 'tint' : '',
-				icon: /^[A-Z][A-Za-z0-9]{1,48}$/.test(String(block?.icon || '')) ? block.icon : '',
+				icon: typeof block?.icon === 'string' && /^[A-Z][A-Za-z0-9]{1,48}$/.test(block.icon) ? block.icon : '',
 			}
 		})
 		.filter(({ title, text }) => title !== '' && text !== '')
