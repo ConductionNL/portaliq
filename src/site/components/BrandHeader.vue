@@ -350,7 +350,7 @@
 					<ul class="ac-breadcrumb__list">
 						<li
 							v-for="(crumb, index) in breadcrumbs"
-							:key="crumb.route"
+							:key="`${index}-${crumb.route}`"
 							class="ac-breadcrumb__item">
 							<a
 								v-if="index < breadcrumbs.length - 1"

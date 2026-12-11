@@ -887,6 +887,41 @@ class CmsReaderTest extends TestCase {
 	}//end testAGridPageServesItsRowBands()
 
 	/**
+	 * A grid page serves the trail it names above itself, leaving out a crumb
+	 * without words or with an address outside the site; a page without one
+	 * serves none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/site-look/spec.md#requirement-a-page-may-name-its-own-trail
+	 */
+	public function testAGridPageServesItsOwnTrail(): void {
+		$trail = [
+			['label' => ' Alle diensten ', 'route' => '/diensten'],
+			['label' => '', 'route' => '/leeg'],
+			['label' => 'Elders', 'route' => 'https://example.org/'],
+			['label' => 'Ook elders', 'route' => '//example.org/'],
+			'x',
+			['label' => 'Wonen en verhuizen', 'route' => '/diensten'],
+		];
+		$this->withRows(
+			rows: [
+				['title' => 'Verhuizing doorgeven', 'route' => '/verhuizing-doorgeven', 'body' => ['type' => 'grid', 'trail' => $trail, 'widgets' => []]],
+				['title' => 'Over', 'route' => '/over', 'body' => ['type' => 'grid', 'widgets' => []]],
+			]
+		);
+
+		$service = $this->reader->page(portal: 'open-tilburg', route: '/verhuizing-doorgeven', locale: 'nl', audience: 'anonymous');
+		$over    = $this->reader->page(portal: 'open-tilburg', route: '/over', locale: 'nl', audience: 'anonymous');
+
+		$this->assertSame(
+			expected: [['label' => 'Alle diensten', 'route' => '/diensten'], ['label' => 'Wonen en verhuizen', 'route' => '/diensten']],
+			actual: $service['body']['trail']
+		);
+		$this->assertArrayNotHasKey(key: 'trail', array: $over['body']);
+	}//end testAGridPageServesItsOwnTrail()
+
+	/**
 	 * A grid page without widgets serves `regions` as an empty JSON object,
 	 * and a markdown page still carries the regions it clears.
 	 *

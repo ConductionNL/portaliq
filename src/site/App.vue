@@ -683,6 +683,7 @@ import {
 } from './lib/contributionApi.js'
 import { isCosignRoute } from './lib/cosignRoute.js'
 import {
+	authoredTrail,
 	crumbLabel,
 	pageTitlesByRoute,
 	signInCrumbs,
@@ -1108,6 +1109,19 @@ export default {
 			if (ownLabel !== null) {
 				return this.homeAndHereCrumbs(ownLabel)
 			}
+			// A page that names its own place in the site (board
+			// frankendesk/PtService) keeps that trail; with a subject on
+			// screen the route's own trail stands.
+			const named = this.subject
+				? null
+				: authoredTrail(
+					this.page && this.page.body,
+					{ route: this.route, label: this.page && this.page.title },
+					(route) => this.hrefForRoute(route),
+				)
+			if (named !== null) {
+				return named
+			}
 			const crumbs = [
 				{ route: '/', label: this.t('Home'), href: this.hrefForRoute('/') },
 			]
@@ -1259,6 +1273,8 @@ export default {
 				portal: this.site.slug || '',
 				signedIn: this.session !== null,
 				audience: this.session?.audience || '',
+				// A note's line for the signed-in visitor names them (board frankendesk/PtService).
+				signedInName: this.residentName,
 				searchInsideDocuments: this.site.searchInsideDocuments !== false,
 				// "Fout melden" and the withdrawal notice, both opt-in
 				// (publication-error-reports-and-withheld-notices).

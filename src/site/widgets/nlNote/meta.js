@@ -28,9 +28,26 @@ export const metaOf = {
 		{
 			name: 'tone',
 			kind: 'string',
-			label: 'Ondergrond: geen, subtle of inverse',
+			label: 'Ondergrond: geen, subtle, inverse, card of tint',
 		},
 		{ name: 'buttons', kind: 'json', label: 'Knoppen (label, href)' },
+		{ name: 'items', kind: 'json', label: 'Regels (tekst, of label en href)' },
+		{ name: 'ordered', kind: 'boolean', label: 'Genummerd' },
+		{
+			name: 'display',
+			kind: 'string',
+			label: 'Weergave: leeg, of action (knop met de tekst ernaast)',
+		},
+		{
+			name: 'textSignedIn',
+			kind: 'text',
+			label: 'Tekst als iemand is ingelogd ({name} is de naam)',
+		},
+		{
+			name: 'buttonsSignedIn',
+			kind: 'json',
+			label: 'Knoppen als iemand is ingelogd (label, href)',
+		},
 	],
 	defaultSize: { gridWidth: 6, gridHeight: 2 },
 	scope: 'public',

@@ -1644,11 +1644,25 @@
 		{
 			"route": "/verhuizing-doorgeven",
 			"title": "Verhuizing doorgeven",
-			"summary": "Nieuw adres binnen Lindenmark, voor uzelf en wie met u meeverhuist.",
+			"summary": "Verhuist u binnen Lindenmark? Geef uw nieuwe adres door, uiterlijk vijf dagen na de verhuizing.",
 			"status": "published",
 			"locale": "nl",
 			"body": {
 				"type": "grid",
+				"aside": {
+					"width": 360,
+					"gap": 24
+				},
+				"trail": [
+					{
+						"label": "Alle diensten",
+						"route": "/diensten"
+					},
+					{
+						"label": "Wonen en verhuizen",
+						"route": "/diensten"
+					}
+				],
 				"widgets": [
 					{
 						"id": "ml-verhuizing-doorgeven-01",
@@ -1670,8 +1684,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Nieuw adres binnen Lindenmark, voor uzelf en wie met u meeverhuist.",
-							"lead": true
+							"text": "Verhuist u binnen Lindenmark? Geef uw nieuwe adres door, uiterlijk vijf dagen na de verhuizing. Wie met u meeverhuist geeft u in dezelfde aanvraag op. Het ministerie werkt uw inschrijving bij en geeft uw nieuwe adres door aan de organisaties die het mogen weten."
 						}
 					},
 					{
@@ -1680,12 +1693,13 @@
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 8,
-						"gridHeight": 2,
+						"gridHeight": 1,
 						"props": {
+							"display": "facts",
 							"items": [
 								{
 									"term": "Voor wie",
-									"description": "Iedereen die binnen Lindenmark verhuist, ook voor gezinsleden die meeverhuizen."
+									"description": "Inwoners van Lindenmark"
 								},
 								{
 									"term": "Kosten",
@@ -1693,71 +1707,146 @@
 								},
 								{
 									"term": "Invullen",
-									"description": "5 minuten"
+									"description": "Ongeveer 5 minuten"
 								},
 								{
 									"term": "Verwerking",
-									"description": "Verwerkt in 1 werkdag"
+									"description": "1 werkdag"
 								}
 							]
 						}
 					},
 					{
 						"id": "ml-verhuizing-doorgeven-04",
-						"widgetKey": "nlHeading",
+						"widgetKey": "nlNote",
 						"gridX": 0,
-						"gridY": 4,
+						"gridY": 3,
 						"gridWidth": 8,
-						"gridHeight": 1,
+						"gridHeight": 2,
 						"props": {
-							"text": "Voordat u begint",
-							"level": 2
+							"tone": "card",
+							"heading": "Voordat u begint",
+							"items": [
+								"Uw nieuwe adres en de verhuisdatum.",
+								"Een huurovereenkomst, koopakte of toestemming van de hoofdbewoner. Als uw verhuurder is aangesloten, halen wij dit voor u op.",
+								"Wie meeverhuist: wij tonen de gezinsleden uit het bevolkingsregister, u vinkt aan."
+							]
 						}
 					},
 					{
 						"id": "ml-verhuizing-doorgeven-05",
-						"widgetKey": "nlParagraph",
+						"widgetKey": "nlNote",
 						"gridX": 0,
 						"gridY": 5,
 						"gridWidth": 8,
-						"gridHeight": 1,
+						"gridHeight": 2,
 						"props": {
-							"text": "Houd uw persoonsnummer bij de hand. Gegevens die het ministerie al heeft, vullen wij voor u in."
+							"tone": "card",
+							"heading": "Zo werkt het",
+							"items": [
+								"U vult vier onderdelen in. Wat wij al weten staat klaar, met de bron erbij.",
+								"U controleert uw antwoorden en dient de aanvraag in. U krijgt direct een ontvangstbewijs met een zaaknummer.",
+								"Team Bevolkingsregister controleert de aanvraag, meestal binnen één werkdag. Mist er iets, dan ziet u dat als eerste in uw overzicht.",
+								"U krijgt het besluit en de bevestiging van uw inschrijving als document, en een bericht zodra ze er zijn."
+							],
+							"ordered": true
 						}
 					},
 					{
 						"id": "ml-verhuizing-doorgeven-06",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 6,
-						"gridWidth": 8,
-						"gridHeight": 1,
-						"props": {
-							"text": "Om de aanvraag te starten logt u in. Wat u invult wordt bewaard, u kunt later verdergaan."
-						}
-					},
-					{
-						"id": "ml-verhuizing-doorgeven-07",
-						"widgetKey": "nlButtonLink",
+						"widgetKey": "nlNote",
 						"gridX": 0,
 						"gridY": 7,
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"label": "Inloggen en de aanvraag starten",
-							"href": "/verhuizing-doorgeven/aanvragen"
+							"tone": "tint",
+							"heading": "Wie krijgt uw nieuwe adres",
+							"text": "De belastingdienst van Lindenmark, uw zorgverzekeraar en het pensioenfonds, als de wet dat toestaat. U ziet bij Mijn gegevens wie uw adres heeft gebruikt."
 						}
 					},
 					{
-						"id": "ml-verhuizing-doorgeven-08",
-						"widgetKey": "nlLink",
+						"id": "ml-verhuizing-doorgeven-07",
+						"widgetKey": "nlNote",
 						"gridX": 0,
 						"gridY": 8,
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"label": "Alle diensten",
-							"href": "/diensten"
+							"tone": "card",
+							"display": "action",
+							"buttons": [
+								{
+									"label": "Inloggen en de aanvraag starten",
+									"href": "/verhuizing-doorgeven/aanvragen"
+								}
+							],
+							"buttonsSignedIn": [
+								{
+									"label": "Start de aanvraag",
+									"href": "/verhuizing-doorgeven/aanvragen"
+								}
+							],
+							"text": "U logt eerst in. U kunt tussendoor opslaan.",
+							"textSignedIn": "U bent ingelogd als {name}. U kunt tussendoor opslaan."
+						}
+					},
+					{
+						"id": "ml-verhuizing-doorgeven-08",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "card",
+							"heading": "Liever aan het loket?",
+							"text": "Kom langs op Burgerplein 1 in Lindenstad met uw identiteitsbewijs en het huur- of koopbewijs. Maak eerst een afspraak.",
+							"buttons": [
+								{
+									"label": "Afspraak maken",
+									"href": "/loketten-en-openingstijden"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-verhuizing-doorgeven-09",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "card",
+							"heading": "Veelgestelde vragen",
+							"items": [
+								{
+									"label": "Ik verhuis naar het buitenland",
+									"href": "/veelgestelde-vragen"
+								},
+								{
+									"label": "Mijn kind verhuist naar de andere ouder",
+									"href": "/veelgestelde-vragen"
+								},
+								{
+									"label": "Ik heb nog geen huurovereenkomst",
+									"href": "/veelgestelde-vragen"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-verhuizing-doorgeven-10",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 4,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "card",
+							"heading": "Regels",
+							"text": "Wet op het bevolkingsregister van Lindenmark, artikel 12 (fictief). Te laat doorgeven kan een boete geven van ten hoogste 200 euro."
 						}
 					}
 				]
@@ -3258,6 +3347,39 @@
 						"props": {
 							"text": "Waar vind ik het besluit? In uw portaal onder Documenten, en bij de zaak zelf."
 						}
+					},
+					{
+						"id": "ml-veelgestelde-vragen-06",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Verhuist u naar het buitenland? Dan geeft u dat aan het loket door, uiterlijk vijf dagen voor uw vertrek. Dat kan niet met deze aanvraag."
+						}
+					},
+					{
+						"id": "ml-veelgestelde-vragen-07",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Verhuist uw kind naar de andere ouder? Die ouder geeft de verhuizing door. Hebben jullie samen het gezag, dan vragen wij u om toestemming."
+						}
+					},
+					{
+						"id": "ml-veelgestelde-vragen-08",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Nog geen huurovereenkomst? U kunt de aanvraag toch indienen. Wij vragen de verhuurder om een bevestiging, of u stuurt het bewijs later na."
+						}
 					}
 				]
 			}
@@ -3780,11 +3902,25 @@
 		{
 			"route": "/verhuizing-doorgeven",
 			"title": "Report a move",
-			"summary": "A new address within Lindenmark, for yourself and whoever moves with you.",
+			"summary": "Moving within Lindenmark? Report your new address, at the latest five days after the move.",
 			"status": "published",
 			"locale": "en",
 			"body": {
 				"type": "grid",
+				"aside": {
+					"width": 360,
+					"gap": 24
+				},
+				"trail": [
+					{
+						"label": "All services",
+						"route": "/diensten"
+					},
+					{
+						"label": "Housing and moving",
+						"route": "/diensten"
+					}
+				],
 				"widgets": [
 					{
 						"id": "ml-verhuizing-doorgeven-en-01",
@@ -3806,8 +3942,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "A new address within Lindenmark, for yourself and whoever moves with you.",
-							"lead": true
+							"text": "Moving within Lindenmark? Report your new address, at the latest five days after the move. You add who moves with you in the same application. The ministry updates your registration and passes your new address on to the organisations allowed to know it."
 						}
 					},
 					{
@@ -3816,12 +3951,13 @@
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 8,
-						"gridHeight": 2,
+						"gridHeight": 1,
 						"props": {
+							"display": "facts",
 							"items": [
 								{
 									"term": "For whom",
-									"description": "Anyone moving within Lindenmark, also for family members who move along."
+									"description": "Residents of Lindenmark"
 								},
 								{
 									"term": "Cost",
@@ -3829,71 +3965,146 @@
 								},
 								{
 									"term": "Filling in",
-									"description": "5 minutes"
+									"description": "About 5 minutes"
 								},
 								{
 									"term": "Processing",
-									"description": "Processed in 1 working day"
+									"description": "1 working day"
 								}
 							]
 						}
 					},
 					{
 						"id": "ml-verhuizing-doorgeven-en-04",
-						"widgetKey": "nlHeading",
+						"widgetKey": "nlNote",
 						"gridX": 0,
-						"gridY": 4,
+						"gridY": 3,
 						"gridWidth": 8,
-						"gridHeight": 1,
+						"gridHeight": 2,
 						"props": {
-							"text": "Before you start",
-							"level": 2
+							"tone": "card",
+							"heading": "Before you start",
+							"items": [
+								"Your new address and the date of the move.",
+								"A tenancy agreement, deed of purchase or permission from the main occupant. If your landlord is connected, we fetch it for you.",
+								"Who moves with you: we show the family members from the population register, you tick them."
+							]
 						}
 					},
 					{
 						"id": "ml-verhuizing-doorgeven-en-05",
-						"widgetKey": "nlParagraph",
+						"widgetKey": "nlNote",
 						"gridX": 0,
 						"gridY": 5,
 						"gridWidth": 8,
-						"gridHeight": 1,
+						"gridHeight": 2,
 						"props": {
-							"text": "Keep your personal number at hand. Details the ministry already has, we fill in for you."
+							"tone": "card",
+							"heading": "How it works",
+							"items": [
+								"You fill in four parts. What we already know is filled in, with its source.",
+								"You check your answers and submit the application. You get a receipt with a case number straight away.",
+								"Team Population Register checks the application, usually within one working day. If something is missing, you see it first on your overview.",
+								"You get the decision and the confirmation of your registration as a document, and a message as soon as they are there."
+							],
+							"ordered": true
 						}
 					},
 					{
 						"id": "ml-verhuizing-doorgeven-en-06",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 6,
-						"gridWidth": 8,
-						"gridHeight": 1,
-						"props": {
-							"text": "To start the application, log in. What you fill in is saved, so you can continue later."
-						}
-					},
-					{
-						"id": "ml-verhuizing-doorgeven-en-07",
-						"widgetKey": "nlButtonLink",
+						"widgetKey": "nlNote",
 						"gridX": 0,
 						"gridY": 7,
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"label": "Log in and start the application",
-							"href": "/verhuizing-doorgeven/aanvragen"
+							"tone": "tint",
+							"heading": "Who gets your new address",
+							"text": "The Lindenmark tax office, your health insurer and the pension fund, where the law allows it. Under My details you see who used your address."
 						}
 					},
 					{
-						"id": "ml-verhuizing-doorgeven-en-08",
-						"widgetKey": "nlLink",
+						"id": "ml-verhuizing-doorgeven-en-07",
+						"widgetKey": "nlNote",
 						"gridX": 0,
 						"gridY": 8,
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"label": "All services",
-							"href": "/diensten"
+							"tone": "card",
+							"display": "action",
+							"buttons": [
+								{
+									"label": "Log in and start the application",
+									"href": "/verhuizing-doorgeven/aanvragen"
+								}
+							],
+							"buttonsSignedIn": [
+								{
+									"label": "Start the application",
+									"href": "/verhuizing-doorgeven/aanvragen"
+								}
+							],
+							"text": "You log in first. You can save along the way.",
+							"textSignedIn": "You are logged in as {name}. You can save along the way."
+						}
+					},
+					{
+						"id": "ml-verhuizing-doorgeven-en-08",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "card",
+							"heading": "Rather at the desk?",
+							"text": "Come to Burgerplein 1 in Lindenstad with your proof of identity and the tenancy or purchase proof. Make an appointment first.",
+							"buttons": [
+								{
+									"label": "Make an appointment",
+									"href": "/loketten-en-openingstijden"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-verhuizing-doorgeven-en-09",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "card",
+							"heading": "Frequently asked questions",
+							"items": [
+								{
+									"label": "I am moving abroad",
+									"href": "/veelgestelde-vragen"
+								},
+								{
+									"label": "My child moves to the other parent",
+									"href": "/veelgestelde-vragen"
+								},
+								{
+									"label": "I do not have a tenancy agreement yet",
+									"href": "/veelgestelde-vragen"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-verhuizing-doorgeven-en-10",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 4,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "card",
+							"heading": "Rules",
+							"text": "Lindenmark Population Register Act, article 12 (fictitious). Reporting too late can lead to a fine of at most 200 euros."
 						}
 					}
 				]
@@ -5394,6 +5605,39 @@
 						"props": {
 							"text": "Where do I find the decision? In your portal under Documents, and with the case itself."
 						}
+					},
+					{
+						"id": "ml-veelgestelde-vragen-en-06",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Moving abroad? Then you report it at the desk, at the latest five days before you leave. This application cannot do that."
+						}
+					},
+					{
+						"id": "ml-veelgestelde-vragen-en-07",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Is your child moving to the other parent? That parent reports the move. If you share custody, we ask for your consent."
+						}
+					},
+					{
+						"id": "ml-veelgestelde-vragen-en-08",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "No tenancy agreement yet? You can still submit the application. We ask the landlord for a confirmation, or you send the proof later."
+						}
 					}
 				]
 			}
@@ -5916,14 +6160,28 @@
 		{
 			"route": "/verhuizing-doorgeven",
 			"title": "Déclarer un déménagement",
-			"summary": "Une nouvelle adresse au Lindenmark, pour vous et pour ceux qui déménagent avec vous.",
+			"summary": "Vous déménagez à Lindenmark ? Déclarez votre nouvelle adresse, au plus tard cinq jours après le déménagement.",
 			"status": "published",
 			"locale": "fr",
 			"body": {
 				"type": "grid",
+				"aside": {
+					"width": 360,
+					"gap": 24
+				},
+				"trail": [
+					{
+						"label": "Tous les services",
+						"route": "/diensten"
+					},
+					{
+						"label": "Logement et déménagement",
+						"route": "/diensten"
+					}
+				],
 				"widgets": [
 					{
-						"id": "ml-verhuizing-doorgeven-en-01",
+						"id": "ml-verhuizing-doorgeven-fr-01",
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
@@ -5935,29 +6193,29 @@
 						}
 					},
 					{
-						"id": "ml-verhuizing-doorgeven-en-02",
+						"id": "ml-verhuizing-doorgeven-fr-02",
 						"widgetKey": "nlParagraph",
 						"gridX": 0,
 						"gridY": 1,
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Une nouvelle adresse au Lindenmark, pour vous et pour ceux qui déménagent avec vous.",
-							"lead": true
+							"text": "Vous déménagez à Lindenmark ? Déclarez votre nouvelle adresse, au plus tard cinq jours après le déménagement. Vous indiquez dans la même demande qui déménage avec vous. Le ministère met à jour votre inscription et transmet votre nouvelle adresse aux organismes autorisés à la connaître."
 						}
 					},
 					{
-						"id": "ml-verhuizing-doorgeven-en-03",
+						"id": "ml-verhuizing-doorgeven-fr-03",
 						"widgetKey": "nlDescriptionList",
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 8,
-						"gridHeight": 2,
+						"gridHeight": 1,
 						"props": {
+							"display": "facts",
 							"items": [
 								{
 									"term": "Pour qui",
-									"description": "Toute personne qui déménage au Lindenmark, aussi pour les membres de la famille qui déménagent avec elle."
+									"description": "Habitants de Lindenmark"
 								},
 								{
 									"term": "Coût",
@@ -5965,71 +6223,146 @@
 								},
 								{
 									"term": "Remplir",
-									"description": "5 minutes"
+									"description": "Environ 5 minutes"
 								},
 								{
 									"term": "Traitement",
-									"description": "Traité en 1 jour ouvrable"
+									"description": "1 jour ouvrable"
 								}
 							]
 						}
 					},
 					{
-						"id": "ml-verhuizing-doorgeven-en-04",
-						"widgetKey": "nlHeading",
+						"id": "ml-verhuizing-doorgeven-fr-04",
+						"widgetKey": "nlNote",
 						"gridX": 0,
-						"gridY": 4,
+						"gridY": 3,
 						"gridWidth": 8,
-						"gridHeight": 1,
+						"gridHeight": 2,
 						"props": {
-							"text": "Avant de commencer",
-							"level": 2
+							"tone": "card",
+							"heading": "Avant de commencer",
+							"items": [
+								"Votre nouvelle adresse et la date du déménagement.",
+								"Un contrat de bail, un acte d’achat ou l’accord de l’occupant principal. Si votre bailleur est connecté, nous le récupérons pour vous.",
+								"Qui déménage avec vous : nous affichons les membres de la famille du registre de la population, vous les cochez."
+							]
 						}
 					},
 					{
-						"id": "ml-verhuizing-doorgeven-en-05",
-						"widgetKey": "nlParagraph",
+						"id": "ml-verhuizing-doorgeven-fr-05",
+						"widgetKey": "nlNote",
 						"gridX": 0,
 						"gridY": 5,
 						"gridWidth": 8,
-						"gridHeight": 1,
+						"gridHeight": 2,
 						"props": {
-							"text": "Gardez votre numéro personnel à portée de main. Les données que le ministère possède déjà, nous les remplissons pour vous."
+							"tone": "card",
+							"heading": "Comment ça marche",
+							"items": [
+								"Vous remplissez quatre parties. Ce que nous savons déjà est prérempli, avec sa source.",
+								"Vous vérifiez vos réponses et envoyez la demande. Vous recevez aussitôt un accusé de réception avec un numéro de dossier.",
+								"L’équipe Registre de la population vérifie la demande, en général en un jour ouvrable. S’il manque quelque chose, vous le voyez en premier dans votre aperçu.",
+								"Vous recevez la décision et la confirmation de votre inscription sous forme de document, et un message dès qu’elles sont disponibles."
+							],
+							"ordered": true
 						}
 					},
 					{
-						"id": "ml-verhuizing-doorgeven-en-06",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 6,
-						"gridWidth": 8,
-						"gridHeight": 1,
-						"props": {
-							"text": "Pour commencer la demande, connectez-vous. Ce que vous remplissez est enregistré, vous pouvez donc continuer plus tard."
-						}
-					},
-					{
-						"id": "ml-verhuizing-doorgeven-en-07",
-						"widgetKey": "nlButtonLink",
+						"id": "ml-verhuizing-doorgeven-fr-06",
+						"widgetKey": "nlNote",
 						"gridX": 0,
 						"gridY": 7,
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"label": "Se connecter et commencer la demande",
-							"href": "/verhuizing-doorgeven/aanvragen"
+							"tone": "tint",
+							"heading": "Qui reçoit votre nouvelle adresse",
+							"text": "L’administration fiscale de Lindenmark, votre assureur santé et la caisse de retraite, si la loi le permet. Dans Mes données, vous voyez qui a utilisé votre adresse."
 						}
 					},
 					{
-						"id": "ml-verhuizing-doorgeven-en-08",
-						"widgetKey": "nlLink",
+						"id": "ml-verhuizing-doorgeven-fr-07",
+						"widgetKey": "nlNote",
 						"gridX": 0,
 						"gridY": 8,
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"label": "Tous les services",
-							"href": "/diensten"
+							"tone": "card",
+							"display": "action",
+							"buttons": [
+								{
+									"label": "Se connecter et commencer la demande",
+									"href": "/verhuizing-doorgeven/aanvragen"
+								}
+							],
+							"buttonsSignedIn": [
+								{
+									"label": "Commencer la demande",
+									"href": "/verhuizing-doorgeven/aanvragen"
+								}
+							],
+							"text": "Vous vous connectez d’abord. Vous pouvez enregistrer en cours de route.",
+							"textSignedIn": "Vous êtes connecté en tant que {name}. Vous pouvez enregistrer en cours de route."
+						}
+					},
+					{
+						"id": "ml-verhuizing-doorgeven-fr-08",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "card",
+							"heading": "Plutôt au guichet ?",
+							"text": "Passez au Burgerplein 1 à Lindenstad avec votre pièce d’identité et la preuve de location ou d’achat. Prenez d’abord rendez-vous.",
+							"buttons": [
+								{
+									"label": "Prendre rendez-vous",
+									"href": "/loketten-en-openingstijden"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-verhuizing-doorgeven-fr-09",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "card",
+							"heading": "Questions fréquentes",
+							"items": [
+								{
+									"label": "Je déménage à l’étranger",
+									"href": "/veelgestelde-vragen"
+								},
+								{
+									"label": "Mon enfant déménage chez l’autre parent",
+									"href": "/veelgestelde-vragen"
+								},
+								{
+									"label": "Je n’ai pas encore de contrat de bail",
+									"href": "/veelgestelde-vragen"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-verhuizing-doorgeven-fr-10",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 4,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "card",
+							"heading": "Règles",
+							"text": "Loi sur le registre de la population de Lindenmark, article 12 (fictif). Une déclaration tardive peut entraîner une amende de 200 euros au maximum."
 						}
 					}
 				]
@@ -7530,6 +7863,39 @@
 						"props": {
 							"text": "Où trouver la décision ? Dans votre portail sous Documents, et dans le dossier lui-même."
 						}
+					},
+					{
+						"id": "ml-veelgestelde-vragen-en-06",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Vous partez à l’étranger ? Déclarez-le au guichet, au plus tard cinq jours avant votre départ. Cette demande ne le permet pas."
+						}
+					},
+					{
+						"id": "ml-veelgestelde-vragen-en-07",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Votre enfant déménage chez l’autre parent ? C’est ce parent qui déclare le déménagement. Si vous exercez l’autorité ensemble, nous vous demandons votre accord."
+						}
+					},
+					{
+						"id": "ml-veelgestelde-vragen-en-08",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Pas encore de contrat de bail ? Vous pouvez tout de même envoyer la demande. Nous demandons une confirmation au bailleur, ou vous envoyez la preuve plus tard."
+						}
 					}
 				]
 			}
@@ -8052,14 +8418,28 @@
 		{
 			"route": "/verhuizing-doorgeven",
 			"title": "Umzug melden",
-			"summary": "Eine neue Adresse in Lindenmark, für Sie und alle, die mit Ihnen umziehen.",
+			"summary": "Sie ziehen innerhalb von Lindenmark um? Melden Sie Ihre neue Adresse spätestens fünf Tage nach dem Umzug.",
 			"status": "published",
 			"locale": "de",
 			"body": {
 				"type": "grid",
+				"aside": {
+					"width": 360,
+					"gap": 24
+				},
+				"trail": [
+					{
+						"label": "Alle Leistungen",
+						"route": "/diensten"
+					},
+					{
+						"label": "Wohnen und Umziehen",
+						"route": "/diensten"
+					}
+				],
 				"widgets": [
 					{
-						"id": "ml-verhuizing-doorgeven-en-01",
+						"id": "ml-verhuizing-doorgeven-de-01",
 						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 0,
@@ -8071,29 +8451,29 @@
 						}
 					},
 					{
-						"id": "ml-verhuizing-doorgeven-en-02",
+						"id": "ml-verhuizing-doorgeven-de-02",
 						"widgetKey": "nlParagraph",
 						"gridX": 0,
 						"gridY": 1,
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Eine neue Adresse in Lindenmark, für Sie und alle, die mit Ihnen umziehen.",
-							"lead": true
+							"text": "Sie ziehen innerhalb von Lindenmark um? Melden Sie Ihre neue Adresse spätestens fünf Tage nach dem Umzug. Wer mit Ihnen umzieht, geben Sie im selben Antrag an. Das Ministerium aktualisiert Ihre Eintragung und gibt Ihre neue Adresse an die Stellen weiter, die sie kennen dürfen."
 						}
 					},
 					{
-						"id": "ml-verhuizing-doorgeven-en-03",
+						"id": "ml-verhuizing-doorgeven-de-03",
 						"widgetKey": "nlDescriptionList",
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 8,
-						"gridHeight": 2,
+						"gridHeight": 1,
 						"props": {
+							"display": "facts",
 							"items": [
 								{
 									"term": "Für wen",
-									"description": "Alle, die innerhalb von Lindenmark umziehen, auch für Familienmitglieder, die mit umziehen."
+									"description": "Einwohner von Lindenmark"
 								},
 								{
 									"term": "Kosten",
@@ -8101,71 +8481,146 @@
 								},
 								{
 									"term": "Ausfüllen",
-									"description": "5 Minuten"
+									"description": "Etwa 5 Minuten"
 								},
 								{
 									"term": "Bearbeitung",
-									"description": "Bearbeitet in 1 Werktag"
+									"description": "1 Werktag"
 								}
 							]
 						}
 					},
 					{
-						"id": "ml-verhuizing-doorgeven-en-04",
-						"widgetKey": "nlHeading",
+						"id": "ml-verhuizing-doorgeven-de-04",
+						"widgetKey": "nlNote",
 						"gridX": 0,
-						"gridY": 4,
+						"gridY": 3,
 						"gridWidth": 8,
-						"gridHeight": 1,
+						"gridHeight": 2,
 						"props": {
-							"text": "Bevor Sie beginnen",
-							"level": 2
+							"tone": "card",
+							"heading": "Bevor Sie beginnen",
+							"items": [
+								"Ihre neue Adresse und das Umzugsdatum.",
+								"Einen Mietvertrag, Kaufvertrag oder die Zustimmung des Hauptbewohners. Ist Ihr Vermieter angeschlossen, holen wir ihn für Sie ab.",
+								"Wer mit umzieht: Wir zeigen die Familienmitglieder aus dem Melderegister, Sie haken sie an."
+							]
 						}
 					},
 					{
-						"id": "ml-verhuizing-doorgeven-en-05",
-						"widgetKey": "nlParagraph",
+						"id": "ml-verhuizing-doorgeven-de-05",
+						"widgetKey": "nlNote",
 						"gridX": 0,
 						"gridY": 5,
 						"gridWidth": 8,
-						"gridHeight": 1,
+						"gridHeight": 2,
 						"props": {
-							"text": "Halten Sie Ihre persönliche Nummer bereit. Daten, die das Ministerium schon hat, füllen wir für Sie aus."
+							"tone": "card",
+							"heading": "So funktioniert es",
+							"items": [
+								"Sie füllen vier Teile aus. Was wir schon wissen, ist vorausgefüllt, mit der Quelle.",
+								"Sie prüfen Ihre Antworten und reichen den Antrag ein. Sie erhalten sofort eine Eingangsbestätigung mit Vorgangsnummer.",
+								"Das Team Melderegister prüft den Antrag, meist innerhalb eines Werktags. Fehlt etwas, sehen Sie das zuerst in Ihrer Übersicht.",
+								"Sie erhalten den Bescheid und die Bestätigung Ihrer Eintragung als Dokument, und eine Nachricht, sobald sie da sind."
+							],
+							"ordered": true
 						}
 					},
 					{
-						"id": "ml-verhuizing-doorgeven-en-06",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 6,
-						"gridWidth": 8,
-						"gridHeight": 1,
-						"props": {
-							"text": "Um den Antrag zu beginnen, melden Sie sich an. Was Sie ausfüllen, wird gespeichert, sodass Sie später weitermachen können."
-						}
-					},
-					{
-						"id": "ml-verhuizing-doorgeven-en-07",
-						"widgetKey": "nlButtonLink",
+						"id": "ml-verhuizing-doorgeven-de-06",
+						"widgetKey": "nlNote",
 						"gridX": 0,
 						"gridY": 7,
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"label": "Anmelden und Antrag beginnen",
-							"href": "/verhuizing-doorgeven/aanvragen"
+							"tone": "tint",
+							"heading": "Wer Ihre neue Adresse erhält",
+							"text": "Das Finanzamt von Lindenmark, Ihre Krankenversicherung und die Pensionskasse, soweit das Gesetz es erlaubt. Unter Meine Daten sehen Sie, wer Ihre Adresse verwendet hat."
 						}
 					},
 					{
-						"id": "ml-verhuizing-doorgeven-en-08",
-						"widgetKey": "nlLink",
+						"id": "ml-verhuizing-doorgeven-de-07",
+						"widgetKey": "nlNote",
 						"gridX": 0,
 						"gridY": 8,
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"label": "Alle Leistungen",
-							"href": "/diensten"
+							"tone": "card",
+							"display": "action",
+							"buttons": [
+								{
+									"label": "Anmelden und den Antrag starten",
+									"href": "/verhuizing-doorgeven/aanvragen"
+								}
+							],
+							"buttonsSignedIn": [
+								{
+									"label": "Antrag starten",
+									"href": "/verhuizing-doorgeven/aanvragen"
+								}
+							],
+							"text": "Sie melden sich zuerst an. Sie können zwischendurch speichern.",
+							"textSignedIn": "Sie sind angemeldet als {name}. Sie können zwischendurch speichern."
+						}
+					},
+					{
+						"id": "ml-verhuizing-doorgeven-de-08",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "card",
+							"heading": "Lieber am Schalter?",
+							"text": "Kommen Sie zum Burgerplein 1 in Lindenstad, mit Ausweis und Miet- oder Kaufnachweis. Vereinbaren Sie zuerst einen Termin.",
+							"buttons": [
+								{
+									"label": "Termin vereinbaren",
+									"href": "/loketten-en-openingstijden"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-verhuizing-doorgeven-de-09",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "card",
+							"heading": "Häufige Fragen",
+							"items": [
+								{
+									"label": "Ich ziehe ins Ausland",
+									"href": "/veelgestelde-vragen"
+								},
+								{
+									"label": "Mein Kind zieht zum anderen Elternteil",
+									"href": "/veelgestelde-vragen"
+								},
+								{
+									"label": "Ich habe noch keinen Mietvertrag",
+									"href": "/veelgestelde-vragen"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-verhuizing-doorgeven-de-10",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 4,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "card",
+							"heading": "Regeln",
+							"text": "Gesetz über das Melderegister von Lindenmark, Artikel 12 (fiktiv). Eine verspätete Meldung kann ein Bußgeld von höchstens 200 Euro nach sich ziehen."
 						}
 					}
 				]
@@ -9665,6 +10120,39 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Wo finde ich die Entscheidung? In Ihrem Portal unter Dokumente und beim Vorgang selbst."
+						}
+					},
+					{
+						"id": "ml-veelgestelde-vragen-en-06",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Sie ziehen ins Ausland? Dann melden Sie das am Schalter, spätestens fünf Tage vor Ihrer Abreise. Mit diesem Antrag geht das nicht."
+						}
+					},
+					{
+						"id": "ml-veelgestelde-vragen-en-07",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Zieht Ihr Kind zum anderen Elternteil? Dieser Elternteil meldet den Umzug. Haben Sie das Sorgerecht gemeinsam, bitten wir Sie um Ihre Zustimmung."
+						}
+					},
+					{
+						"id": "ml-veelgestelde-vragen-en-08",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Noch kein Mietvertrag? Sie können den Antrag trotzdem einreichen. Wir bitten den Vermieter um eine Bestätigung, oder Sie reichen den Nachweis später nach."
 						}
 					}
 				]

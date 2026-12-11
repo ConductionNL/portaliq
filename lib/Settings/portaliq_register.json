@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.206.0"
+        "version": "0.207.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.206.0",
+                "version": "0.207.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -7103,7 +7103,7 @@
             "page": {
                 "slug": "page",
                 "icon": "FileDocument",
-                "version": "0.10.0",
+                "version": "0.11.0",
                 "title": "Page",
                 "configuration": {
                     "objectNameField": "title",
@@ -7253,6 +7253,36 @@
                                     "width": 340,
                                     "gap": 56
                                 }
+                            },
+                            "trail": {
+                                "title": "Trail",
+                                "type": "array",
+                                "description": "For a grid body: the crumbs above the page, read in place of the trail derived from its route, followed by the page's own title. Each crumb has words and an in-site route ('/...'); at most five; a crumb without either is left out.",
+                                "maxItems": 5,
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "label": {
+                                            "title": "Words",
+                                            "type": "string"
+                                        },
+                                        "route": {
+                                            "title": "Route",
+                                            "type": "string",
+                                            "pattern": "^/(?!/)"
+                                        }
+                                    },
+                                    "required": [
+                                        "label",
+                                        "route"
+                                    ]
+                                },
+                                "example": [
+                                    {
+                                        "label": "Alle diensten",
+                                        "route": "/diensten"
+                                    }
+                                ]
                             },
                             "bands": {
                                 "title": "Rows on a band",
@@ -7432,6 +7462,36 @@
                                     "width": 340,
                                     "gap": 56
                                 }
+                            },
+                            "trail": {
+                                "title": "Trail",
+                                "type": "array",
+                                "description": "For a grid body: the crumbs above the page, read in place of the trail derived from its route, followed by the page's own title. Each crumb has words and an in-site route ('/...'); at most five; a crumb without either is left out.",
+                                "maxItems": 5,
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "label": {
+                                            "title": "Words",
+                                            "type": "string"
+                                        },
+                                        "route": {
+                                            "title": "Route",
+                                            "type": "string",
+                                            "pattern": "^/(?!/)"
+                                        }
+                                    },
+                                    "required": [
+                                        "label",
+                                        "route"
+                                    ]
+                                },
+                                "example": [
+                                    {
+                                        "label": "Alle diensten",
+                                        "route": "/diensten"
+                                    }
+                                ]
                             },
                             "bands": {
                                 "title": "Rows on a band",
