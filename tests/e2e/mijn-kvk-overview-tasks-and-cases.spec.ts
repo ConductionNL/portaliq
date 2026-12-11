@@ -56,7 +56,9 @@ const ZAKEN = {
 	steps: { provider: 'caseSteps' },
 	// The words of whose turn it is, which the contributing app declares.
 	fieldConfigs: {
-		portalTurn: { valueLabels: { applicant: 'Wacht op jou', us: 'KVK is aan zet' } },
+		portalTurn: {
+			valueLabels: { applicant: 'Wacht op jou', us: 'KVK is aan zet' },
+		},
 	},
 	fields: [
 		'identifier',
@@ -119,7 +121,10 @@ const LEASE = {
 	state: 'open',
 	kind: 'aanvulling',
 	missingItems: [
-		{ item: 'Voor je nevenvestiging hebben we een bewijs van het adres nodig.', received: false },
+		{
+			item: 'Voor je nevenvestiging hebben we een bewijs van het adres nodig.',
+			received: false,
+		},
 	],
 	caseIdentifier: 'HR-2026-0431',
 	caseTitle: 'Nevenvestiging',
@@ -158,6 +163,10 @@ interface Setup {
 	facts?: Record<string, unknown>
 	/** CSS for :root, as a set declares its tokens. */
 	css?: string
+	/** Another portal than mijn-kvk, opened as a resident. */
+	portal?: string
+	/** Give a request a page of its own, so each task row carries a button. */
+	taskPage?: boolean
 }
 
 /**
@@ -173,7 +182,13 @@ async function openOverview(
 	request: APIRequestContext,
 	setup: Setup = {},
 ): Promise<void> {
-	const token = await devLogin(request, `subject-kvk-home-${Date.now()}`, 'business', 'dev-org')
+	const portal = setup.portal || 'mijn-kvk'
+	const token = await devLogin(
+		request,
+		`subject-kvk-home-${Date.now()}`,
+		portal === 'mijn-kvk' ? 'business' : 'resident',
+		'dev-org',
+	)
 	await seedSiteSession(page, token)
 	await page.clock.install({ time: new Date(2026, 11, 6, 10, 0, 0) })
 
@@ -213,9 +228,27 @@ async function openOverview(
 							{
 								id: 'mijnZaken',
 								label: 'Je zaak',
-								record: { collection: 'mijnZaken', heading: 'record', under: 'cases' },
+								record: {
+									collection: 'mijnZaken',
+									heading: 'record',
+									under: 'cases',
+								},
 								blocks: [],
 							},
+							...(setup.taskPage
+								? [
+										{
+											id: 'vraag',
+											label: 'Je vraag',
+											record: {
+												collection: 'vragenAanU',
+												heading: 'record',
+												under: 'overzicht',
+											},
+											blocks: [],
+										},
+									]
+								: []),
 						],
 					},
 				],
@@ -238,7 +271,9 @@ async function openOverview(
 		}),
 	)
 	await page.route('**/portal/api/collections/dossiq/request?*', (route) =>
-		route.fulfill({ json: { objects: setup.requests || [LEASE, POST, NO_DAY] } }),
+		route.fulfill({
+			json: { objects: setup.requests || [LEASE, POST, NO_DAY] },
+		}),
 	)
 
 	if (setup.css) {
@@ -251,8 +286,14 @@ async function openOverview(
 		}, setup.css)
 	}
 
-	await page.goto(`${SITE_PATH}?portal=mijn-kvk&route=${encodeURIComponent('/mijn')}`)
-	await expect(page.getByTestId('mijn-greeting-line')).toBeVisible()
+	await page.goto(
+		`${SITE_PATH}?portal=${portal}&route=${encodeURIComponent('/mijn')}`,
+	)
+	await expect(
+		page.getByTestId(
+			portal === 'mijn-kvk' ? 'mijn-greeting-line' : 'mijn-tasks-block',
+		),
+	).toBeVisible()
 }
 
 test.describe('the counted greeting line', () => {
@@ -285,11 +326,17 @@ test.describe('the requests as dated rows', () => {
 		// @e2e portal-contribution-contract::fennas-lease-request
 		await openOverview(page, request)
 		const block = page.getByTestId('mijn-tasks-block')
-		await expect(block.getByRole('heading', { name: 'Wat moet je regelen' })).toBeVisible()
-		const row = block.getByTestId('mijn-task-row').filter({ hasText: 'Stuur het huurcontract van Marktplein 4 mee' })
+		await expect(
+			block.getByRole('heading', { name: 'Wat moet je regelen' }),
+		).toBeVisible()
+		const row = block
+			.getByTestId('mijn-task-row')
+			.filter({ hasText: 'Stuur het huurcontract van Marktplein 4 mee' })
 		await expect(row.locator('.pq-tasks-block__date-day')).toHaveText('10')
 		await expect(row.locator('.pq-tasks-block__date-month')).toHaveText('dec')
-		await expect(row.locator('.pq-tasks-block__badge')).toHaveText('Wacht op jou')
+		await expect(row.locator('.pq-tasks-block__badge')).toHaveText(
+			'Wacht op jou',
+		)
 		await expect(row.locator('.pq-tasks-block__row-body')).toHaveText(
 			'Voor je nevenvestiging hebben we een bewijs van het adres nodig.',
 		)
@@ -297,7 +344,10 @@ test.describe('the requests as dated rows', () => {
 			'Zaak HR-2026-0431 · Nevenvestiging · uiterlijk 10 december',
 		)
 		// The first row's button, when the row opens somewhere, is the primary one.
-		const button = block.getByTestId('mijn-task-row').first().locator('.pq-tasks-block__row-button')
+		const button = block
+			.getByTestId('mijn-task-row')
+			.first()
+			.locator('.pq-tasks-block__row-button')
 		if (await button.count()) {
 			await expect(button).toHaveClass(/utrecht-button--primary-action/)
 		}
@@ -310,14 +360,26 @@ test.describe('the requests as dated rows', () => {
 		// @e2e portal-contribution-contract::fennas-post-preference-has-no-date
 		await openOverview(page, request)
 		const rows = page.getByTestId('mijn-task-row')
-		const post = rows.filter({ hasText: 'Kies hoe je post van KVK wilt ontvangen' })
-		await expect(post.locator('.pq-tasks-block__date')).toHaveClass(/pq-tasks-block__date--none/)
+		const post = rows.filter({
+			hasText: 'Kies hoe je post van KVK wilt ontvangen',
+		})
+		await expect(post.locator('.pq-tasks-block__date')).toHaveClass(
+			/pq-tasks-block__date--none/,
+		)
 		await expect(post.locator('.pq-tasks-block__date-day')).toHaveText('–')
-		await expect(post.locator('.pq-tasks-block__date-month')).toHaveText('Geen datum')
+		await expect(post.locator('.pq-tasks-block__date-month')).toHaveText(
+			'Geen datum',
+		)
 		await expect(post.locator('.pq-tasks-block__badge')).toHaveText('Geen haast')
-		await expect(post.locator('.pq-tasks-block__row-meta')).toHaveText('Zaak HR-2026-0412 · Inschrijving')
-		const lease = rows.filter({ hasText: 'Stuur het huurcontract van Marktplein 4 mee' })
-		await expect(lease.locator('.pq-tasks-block__date')).not.toHaveClass(/pq-tasks-block__date--none/)
+		await expect(post.locator('.pq-tasks-block__row-meta')).toHaveText(
+			'Zaak HR-2026-0412 · Inschrijving',
+		)
+		const lease = rows.filter({
+			hasText: 'Stuur het huurcontract van Marktplein 4 mee',
+		})
+		await expect(lease.locator('.pq-tasks-block__date')).not.toHaveClass(
+			/pq-tasks-block__date--none/,
+		)
 		await expect(lease.locator('.pq-tasks-block__date-day')).toHaveText('10')
 	})
 
@@ -327,13 +389,21 @@ test.describe('the requests as dated rows', () => {
 	}) => {
 		// @e2e portal-contribution-contract::a-task-without-a-due-day
 		await openOverview(page, request)
-		const row = page.getByTestId('mijn-task-row').filter({ hasText: 'Controleer je handelsnaam' })
+		const row = page
+			.getByTestId('mijn-task-row')
+			.filter({ hasText: 'Controleer je handelsnaam' })
 		const tile = row.locator('.pq-tasks-block__date')
 		await expect(tile.locator('.pq-tasks-block__date-day')).toHaveText('–')
-		await expect(tile.locator('.pq-tasks-block__date-month')).toHaveText('Geen datum')
-		expect(await tile.evaluate((node) => getComputedStyle(node).borderTopStyle)).toBe('dashed')
+		await expect(tile.locator('.pq-tasks-block__date-month')).toHaveText(
+			'Geen datum',
+		)
+		expect(
+			await tile.evaluate((node) => getComputedStyle(node).borderTopStyle),
+		).toBe('dashed')
 		await expect(row.locator('.pq-tasks-block__badge')).toHaveText('Geen haast')
-		await expect(row.locator('.pq-tasks-block__row-meta')).not.toContainText('uiterlijk')
+		await expect(row.locator('.pq-tasks-block__row-meta')).not.toContainText(
+			'uiterlijk',
+		)
 	})
 })
 
@@ -342,8 +412,12 @@ test.describe('the cases as tiles', () => {
 		// @e2e portal-contribution-contract::fennas-branch-office-case
 		await openOverview(page, request)
 		const block = page.getByTestId('mijn-cases-block')
-		await expect(block.getByRole('heading', { name: 'Waar staan je zaken' })).toBeVisible()
-		const tile = block.locator('[data-display="tile"]').filter({ hasText: 'HR-2026-0431' })
+		await expect(
+			block.getByRole('heading', { name: 'Waar staan je zaken' }),
+		).toBeVisible()
+		const tile = block
+			.locator('[data-display="tile"]')
+			.filter({ hasText: 'HR-2026-0431' })
 		await expect(tile).toHaveCount(1)
 		const head = tile.locator('.pq-case-card__tile-head')
 		const tag = head.getByTestId('mijn-data-badge')
@@ -358,11 +432,15 @@ test.describe('the cases as tiles', () => {
 		const n2 = await number.boundingBox()
 		const ti = await title.boundingBox()
 		expect(n2 && ti && n2.y < ti.y).toBeTruthy()
-		await expect(tile.locator('.pq-case-card__tile-step-label')).toHaveText('Stap 2 van 4')
+		await expect(tile.locator('.pq-case-card__tile-step-label')).toHaveText(
+			'Stap 2 van 4',
+		)
 		const segments = tile.locator('.pq-case-card__segment')
 		await expect(segments).toHaveCount(4)
 		const states = await segments.evaluateAll((nodes) =>
-			nodes.map((node) => node.className.replace(/.*pq-case-card__segment--/, '')),
+			nodes.map((node) =>
+				node.className.replace(/.*pq-case-card__segment--/, ''),
+			),
 		)
 		expect(states[0]).toBe('done')
 		expect(states[1]).not.toBe('done')
@@ -372,7 +450,10 @@ test.describe('the cases as tiles', () => {
 })
 
 test.describe('a closed case as a tile', () => {
-	test('all five segments are done and the note says how it ended', async ({ page, request }) => {
+	test('all five segments are done and the note says how it ended', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::a-closed-case
 		const ENDED = {
 			id: 'c-398',
@@ -408,15 +489,22 @@ test.describe('a closed case as a tile', () => {
 		const segments = tile.locator('.pq-case-card__segment')
 		await expect(segments).toHaveCount(5)
 		const states = await segments.evaluateAll((nodes) =>
-			nodes.map((node) => node.className.replace(/.*pq-case-card__segment--/, '')),
+			nodes.map((node) =>
+				node.className.replace(/.*pq-case-card__segment--/, ''),
+			),
 		)
 		expect(states).toEqual(['done', 'done', 'done', 'done', 'done'])
-		await expect(tile.locator('.pq-case-card__tile-note')).toHaveText('Verwerkt op 21 november')
+		await expect(tile.locator('.pq-case-card__tile-note')).toHaveText(
+			'Verwerkt op 21 november',
+		)
 	})
 })
 
 test.describe('the organisation under the greeting and in its card', () => {
-	test("Fenna's registration date closes the organisation card", async ({ page, request }) => {
+	test("Fenna's registration date closes the organisation card", async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::fennas-registration-date
 		await openOverview(page, request, { facts: { registeredOn: '2026-12-03' } })
 		const card = page.getByTestId('mijn-home-organisation')
@@ -434,17 +522,25 @@ test.describe('the organisation under the greeting and in its card', () => {
 		await expect(card).not.toContainText('Ingeschreven op')
 	})
 
-	test("the organisation button's label takes the kvk set's colour", async ({ page, request }) => {
+	test("the organisation button's label takes the kvk set's colour", async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::the-kvk-set
 		await openOverview(page, request, {
 			css: ':root { --nldesign-website-account-greeting-organisation-color: #343434; color: rgb(0, 0, 128); }',
 		})
 		const button = page.getByTestId('mijn-greeting-organisation')
 		await expect(button).toContainText('Bakkerij De Gouden Korst')
-		expect(await button.evaluate((node) => getComputedStyle(node).color)).toBe('rgb(52, 52, 52)')
+		expect(await button.evaluate((node) => getComputedStyle(node).color)).toBe(
+			'rgb(52, 52, 52)',
+		)
 	})
 
-	test('a set without the token keeps the inherited colour', async ({ page, request }) => {
+	test('a set without the token keeps the inherited colour', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::a-set-without-the-token
 		// mijn-kvk's own theme now names the token (#343434); `initial` makes
 		// it unset again, as in a set that does not name it.
@@ -483,7 +579,8 @@ test.describe('the greeting on a phone', () => {
 				expect(button.x + button.width).toBeLessThanOrEqual(390)
 			}
 			const apart =
-				second.y >= first.y + first.height - 1 || second.x >= first.x + first.width - 1
+				second.y >= first.y + first.height - 1
+				|| second.x >= first.x + first.width - 1
 			expect(apart, 'the two buttons do not overlap').toBe(true)
 		}
 		const widths = await page.evaluate(() => ({
@@ -508,7 +605,9 @@ test.describe('the greeting buttons beside a capped text', () => {
 		// The counted sentence is there, and the line wraps to two lines.
 		await expect(line).toContainText('wacht op jou')
 		const lineBox = await line.boundingBox()
-		const lineHeight = parseFloat(await line.evaluate((node) => getComputedStyle(node).lineHeight))
+		const lineHeight = parseFloat(
+			await line.evaluate((node) => getComputedStyle(node).lineHeight),
+		)
 		expect(lineBox!.height).toBeGreaterThan(lineHeight * 1.5)
 		expect(lineBox!.width).toBeLessThanOrEqual(800)
 
@@ -516,7 +615,9 @@ test.describe('the greeting buttons beside a capped text', () => {
 		await expect(buttons).toHaveCount(2)
 		const first = await buttons.nth(0).boundingBox()
 		const second = await buttons.nth(1).boundingBox()
-		const organisation = await page.getByTestId('mijn-greeting-organisation').boundingBox()
+		const organisation = await page
+			.getByTestId('mijn-greeting-organisation')
+			.boundingBox()
 		// Beside the text, on one row, 48 high.
 		for (const button of [first!, second!]) {
 			expect(button.x).toBeGreaterThan(lineBox!.x + lineBox!.width - 1)
@@ -525,11 +626,112 @@ test.describe('the greeting buttons beside a capped text', () => {
 		}
 		expect(Math.abs(first!.y - second!.y)).toBeLessThan(2)
 		// Bottom-aligned with the organisation button under the line.
-		expect(Math.abs(first!.y + first!.height - (organisation!.y + organisation!.height))).toBeLessThan(2)
+		expect(
+			Math.abs(
+				first!.y + first!.height - (organisation!.y + organisation!.height),
+			),
+		).toBeLessThan(2)
 		const widths = await page.evaluate(() => ({
 			page: document.documentElement.scrollWidth,
 			screen: window.innerWidth,
 		}))
 		expect(widths.page).toBeLessThanOrEqual(widths.screen)
+	})
+})
+
+test.describe('task rows and buttons in a theme without the tokens', () => {
+	test('the zuiddrecht set draws the task rows and their buttons as before', async ({
+		page,
+		request,
+	}) => {
+		// @e2e portal-contribution-contract::a-theme-without-the-tokens
+		// Zuiddrecht's set names none of the --nldesign-website-account-task-*
+		// tokens and not --nldesign-website-account-button-plain, so every
+		// measure is its fallback and the buttons keep their Utrecht face.
+		await openOverview(page, request, { portal: 'zuiddrecht', taskPage: true })
+		const block = page.getByTestId('mijn-tasks-block')
+		const row = block
+			.getByTestId('mijn-task-row')
+			.filter({ hasText: 'Stuur het huurcontract van Marktplein 4 mee' })
+		const measures = await row.evaluate((node) => {
+			const style = (selector: string) =>
+				getComputedStyle(node.querySelector(selector) as Element)
+			const tile = (
+				node.querySelector('.pq-tasks-block__date') as Element
+			).getBoundingClientRect()
+			return {
+				badge: [
+					style('.pq-tasks-block__badge').fontSize,
+					style('.pq-tasks-block__badge').fontWeight,
+				],
+				tile: [Math.round(tile.width), Math.round(tile.height)],
+				title: style('.pq-tasks-block__row-title').fontWeight,
+				meta: style('.pq-tasks-block__row-meta').opacity,
+			}
+		})
+		expect(measures).toEqual({
+			badge: ['13px', '700'],
+			tile: [88, 64],
+			title: '700',
+			meta: '0.7',
+		})
+
+		const buttons = block.locator('.pq-tasks-block__row-button')
+		await expect(buttons).toHaveCount(3)
+		await expect(buttons.first()).toHaveClass(/utrecht-button--primary-action/)
+		await expect(buttons.nth(1)).toHaveClass(/utrecht-button--secondary-action/)
+		const faces = await buttons.evaluateAll((nodes) =>
+			nodes.map((node) => {
+				const style = getComputedStyle(node)
+				return {
+					underline: style.textDecorationLine,
+					weight: style.fontWeight,
+					// What the Utrecht button itself asks for in this theme.
+					utrechtWeight: style
+						.getPropertyValue('--utrecht-button-font-weight')
+						.trim(),
+				}
+			}),
+		)
+		for (const face of faces) {
+			// No plain face: the underline stays and the weight is Utrecht's, not 500.
+			expect(face.underline).toBe('underline')
+			if (face.utrechtWeight) {
+				expect(face.weight).toBe(
+					String(Number(face.utrechtWeight) || face.utrechtWeight),
+				)
+			}
+			expect(face.weight).not.toBe('500')
+		}
+	})
+
+	test('the same page with the plain face switched on loses the underline (the check can fail)', async ({
+		page,
+		request,
+	}) => {
+		// @e2e portal-contribution-contract::a-theme-without-the-tokens
+		await openOverview(page, request, {
+			portal: 'zuiddrecht',
+			taskPage: true,
+			css: ':root { --nldesign-website-account-button-plain: on; --nldesign-website-account-task-badge-font-size: 15px; }',
+		})
+		const block = page.getByTestId('mijn-tasks-block')
+		const button = block.locator('.pq-tasks-block__row-button').first()
+		await expect(button).toBeVisible()
+		expect(
+			await button.evaluate(
+				(node) => getComputedStyle(node).textDecorationLine,
+			),
+		).toBe('none')
+		expect(
+			await button.evaluate((node) => getComputedStyle(node).fontWeight),
+		).toBe('500')
+		const badge = block
+			.getByTestId('mijn-task-row')
+			.first()
+			.locator('.pq-tasks-block__badge')
+		expect(await badge.evaluate((node) => getComputedStyle(node).fontSize)).toBe(
+			'15px',
+		)
 	})
 })
