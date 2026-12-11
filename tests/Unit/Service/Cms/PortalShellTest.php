@@ -320,6 +320,24 @@ class PortalShellTest extends TestCase {
 	}//end testTheOwnAreaKeepsItsTrailUnlessThePortalSaysFalse()
 
 	/**
+	 * A portal may greet by salutation and name the previous sign-in; unset, neither.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-greet-by-salutation-and-name-the-previous-sign-in
+	 *
+	 * @return void
+	 */
+	public function testTheGreetingMayUseTheSalutationAndThePreviousSignIn(): void {
+		$shell = new PortalShell();
+
+		$this->assertFalse(condition: $shell->project(portal: [])['greetingSalutation']);
+		$this->assertFalse(condition: $shell->project(portal: ['greetingSalutation' => 'yes'])['greetingSalutation']);
+		$this->assertTrue(condition: $shell->project(portal: ['greetingSalutation' => true])['greetingSalutation']);
+		$this->assertSame(expected: 'today', actual: $shell->project(portal: [])['greetingDateLine']);
+		$this->assertSame(expected: 'today', actual: $shell->project(portal: ['greetingDateLine' => 'tomorrow'])['greetingDateLine']);
+		$this->assertSame(expected: 'lastLogin', actual: $shell->project(portal: ['greetingDateLine' => 'lastLogin'])['greetingDateLine']);
+	}//end testTheGreetingMayUseTheSalutationAndThePreviousSignIn()
+
+	/**
 	 * The greeting line's bold values and the organisation button reach the site, cleaned.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-name-the-organisation-under-the-greeting

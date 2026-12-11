@@ -138,6 +138,10 @@ class PortalShell {
 			// How the greeting and its date are written (greeting-punctuation-and-date-case, board kvk/PtHome).
 			'greetingComma'  => (($portal['greetingComma'] ?? true) !== false),
 			'greetingDateCapitalised' => (($portal['greetingDateCapitalised'] ?? true) !== false),
+			// Greet by the session's salutation and name the previous sign-in over it
+			// (board rijkshuisstijl/PtOverview: 'Laatst ingelogd op ...', 'Welkom, mevrouw Van Dam').
+			'greetingSalutation' => (($portal['greetingSalutation'] ?? false) === true),
+			'greetingDateLine' => ((($portal['greetingDateLine'] ?? '') === 'lastLogin') ? 'lastLogin' : 'today'),
 			// The line's values in bold and the organisation button under it
 			// (greeting-intro-and-organisation-chooser, board kvk/PtHome).
 			'greetingLineStrong' => $this->placeholderNames(names: ($portal['greetingLineStrong'] ?? null)),

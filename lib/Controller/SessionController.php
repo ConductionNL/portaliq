@@ -360,6 +360,10 @@ class SessionController extends Controller {
 				'organisationName' => $this->organisationNameOf(account: $account),
 				// Change greeting-line-names-the-account: what the company's claims say, for a line the portal words.
 				'organisationFacts' => $this->organisationFactsOf(account: $account),
+				// Board rijkshuisstijl/PtOverview: 'Laatst ingelogd op ...' and 'Welkom, mevrouw Van Dam'.
+				'previousLoginAt' => $this->previousLoginOf(account: $account),
+				'salutation' => $this->salutationOf(value: ($account['salutation'] ?? null)),
+				'salutations' => $this->salutationsOf(account: $account),
 			] + $this->session->sessionTimes(subject: $subject)
 		);
 	}//end index()
@@ -389,6 +393,70 @@ class SessionController extends Controller {
 
 		return $name;
 	}//end displayNameOf()
+
+	/**
+	 * When the person signed in before this sign-in, or '' when unknown.
+	 *
+	 * @param array<string, mixed>|null $account The person's portal account, or null.
+	 *
+	 * @return string The ISO 8601 time, or ''.
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-login-keeps-the-time-of-the-sign-in-before-it
+	 */
+	private function previousLoginOf(?array $account): string {
+		$value = trim((string)($account['previousLoginAt'] ?? ''));
+		if ($value === '' || strtotime($value) === false) {
+			return '';
+		}
+
+		return $value;
+	}//end previousLoginOf()
+
+	/**
+	 * A salutation as served: trimmed, at most 100 characters, '' for a value
+	 * that is no text or only digits (a number is never a way to address someone).
+	 *
+	 * @param mixed $value The account's salutation.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-session-serves-the-persons-salutation
+	 */
+	private function salutationOf(mixed $value): string {
+		if (is_string($value) === false) {
+			return '';
+		}
+
+		$text = mb_substr(trim($value), 0, 100);
+
+		return ctype_digit($text) === true ? '' : $text;
+	}//end salutationOf()
+
+	/**
+	 * The salutation per language (`en` => 'Ms Van Dam'), empty ones left out.
+	 *
+	 * @param array<string, mixed>|null $account The person's portal account, or null.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-session-serves-the-persons-salutation
+	 */
+	private function salutationsOf(?array $account): array {
+		$values = ($account['salutations'] ?? null);
+		if (is_array($values) === false) {
+			return [];
+		}
+
+		$served = [];
+		foreach ($values as $language => $value) {
+			$text = $this->salutationOf(value: $value);
+			if (is_string($language) === true && preg_match('/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/', $language) === 1 && $text !== '') {
+				$served[$language] = $text;
+			}
+		}
+
+		return $served;
+	}//end salutationsOf()
 
 	/**
 	 * The company the signed-in person acts for, or '' when none is known.
@@ -1215,6 +1283,9 @@ class SessionController extends Controller {
 		if ($issued === null) {
 			return new JSONResponse(['error' => 'not_configured'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
+
+		// The Nextcloud way in is a sign-in too: stamp it, so the next one can name it.
+		$this->accounts->stampLogin(account: $account);
 
 		return $issued;
 	}//end nextcloudSession()

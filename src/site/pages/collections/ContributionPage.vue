@@ -226,6 +226,8 @@
 				:actions="portal?.greetingActions || []"
 				:comma="portal?.greetingComma !== false"
 				:dateCapitalised="portal?.greetingDateCapitalised !== false"
+				:salutation="portal?.greetingSalutation === true"
+				:dateLine="portal?.greetingDateLine || 'today'"
 				:lineStrong="portal?.greetingLineStrong || []"
 				:organisation="greetingOrganisation"
 				:t="tr"

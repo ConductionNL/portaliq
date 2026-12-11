@@ -1049,6 +1049,39 @@ class SessionControllerTest extends TestCase {
 	}//end testIndexServesTheCompanysClaims()
 
 	/**
+	 * The session serves the person's salutation and the sign-in before this
+	 * one; a number, an empty value, a bad language key or no time is left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-session-serves-the-persons-salutation
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-login-keeps-the-time-of-the-sign-in-before-it
+	 */
+	public function testIndexServesTheSalutationAndThePreviousSignIn(): void {
+		$session = $this->createMock(PortalSessionService::class);
+		$session->method('resolveFromBearer')->willReturn(self::SUBJECT);
+		$cases = [
+			'esther' => [
+				['salutation' => ' mevrouw Van Dam ', 'salutations' => ['en' => 'Ms Van Dam', 'de' => ' ', 'bad key' => 'x', 'fr' => '12'], 'previousLoginAt' => '2026-11-28T19:12:00+01:00'],
+				['mevrouw Van Dam', ['en' => 'Ms Van Dam'], '2026-11-28T19:12:00+01:00'],
+			],
+			'a number and no time' => [['salutation' => '123456782', 'previousLoginAt' => 'gisteren'], ['', [], '']],
+			'no account' => [null, ['', [], '']],
+		];
+		foreach ($cases as $label => [$account, [$salutation, $salutations, $previous]]) {
+			$accounts = $this->createMock(PortalAccountService::class);
+			$accounts->method('findBySubjectRef')->willReturn($account === null ? null : $account + ['subjectRef' => 's1']);
+
+			$data = $this->controller(session: $session, accounts: $accounts)->index()->getData();
+
+			$this->assertSame($salutation, $data['salutation'], $label);
+			$this->assertSame($salutations, $data['salutations'], $label);
+			$this->assertSame($previous, $data['previousLoginAt'], $label);
+		}
+
+	}//end testIndexServesTheSalutationAndThePreviousSignIn()
+
+	/**
 	 * An OIDC sign-in for an account an app invited as `employer` keeps that
 	 * audience, whatever the claim map proposes.
 	 *
