@@ -203,7 +203,7 @@
 				"collection": "mijnZaken",
 				"app": "dossiq",
 				"badgeField": "statusPublicLabel",
-				"meta": "{organisationPublicName} · zaaknummer {identifier}",
+				"meta": "{organisationPublicName} · zaaknummer {identifier} · {caseTypeName}",
 				"intro": "Ingediend op {startDate}. U krijgt uiterlijk {deadline} een besluit.",
 				"buttons": [
 					{
@@ -221,7 +221,7 @@
 				],
 				"translations": {
 					"en": {
-						"meta": "{organisationPublicName} · case number {identifier}",
+						"meta": "{organisationPublicName} · case number {identifier} · {caseTypeName}",
 						"intro": "Submitted on {startDate}. You will get a decision by {deadline}."
 					}
 				},
