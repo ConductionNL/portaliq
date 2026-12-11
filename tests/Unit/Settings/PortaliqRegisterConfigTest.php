@@ -1649,4 +1649,34 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertNotContains(needle: 'organisationType', haystack: ($portal['required'] ?? []));
 		$this->assertNotContains(needle: 'organisationTypeLabel', haystack: ($portal['required'] ?? []));
 	}//end testThePortalDeclaresItsOrganisationType()
+
+	/**
+	 * Every `pattern` in the register compiles the way OpenRegister's validator
+	 * (opis/json-schema) compiles it: as a PCRE regex with the u flag, without \Z.
+	 * One pattern that does not refuses every write to its schema (0.210.0 spelled
+	 * a range as \u0000-\u001f, and no portal could be written until 0.211.0).
+	 *
+	 * @return void
+	 */
+	public function testEveryPatternIsARegexOpenRegisterAccepts(): void {
+		$bad = [];
+		$walk = function (mixed $node, string $path) use (&$walk, &$bad): void {
+			if (is_array($node) === false) {
+				return;
+			}
+
+			foreach ($node as $key => $value) {
+				if ($key === 'pattern' && is_string($value) === true
+					&& (str_contains($value, '\\Z') === true || @preg_match("\x07{$value}\x07u", '') === false)
+				) {
+					$bad[] = $path . '/pattern: ' . $value;
+				}
+
+				$walk($value, $path . '/' . $key);
+			}
+		};
+		$walk(self::$register, '');
+
+		$this->assertSame(expected: [], actual: $bad);
+	}//end testEveryPatternIsARegexOpenRegisterAccepts()
 }//end class
