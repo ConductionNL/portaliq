@@ -34,6 +34,38 @@ class FormStatementsTest extends TestCase {
 		$this->assertSame([], $this->statements()->asked(null, $this->site()));
 	}//end testOnlyTheDeclaredStatementsAreAskedWithThePortalsWording()
 
+	/**
+	 * A statement may name the step it is asked on, the words that link and its wording in another language (board rijkshuisstijl/PtForm).
+	 *
+	 * @return void
+	 */
+	public function testAStatementCarriesItsStepItsLinksAndItsTranslations(): void {
+		$site = ['statementTexts' => [
+			'privacy' => [
+				'text' => 'Ik heb de privacyverklaring gelezen.',
+				'version' => '3',
+				'links' => [['text' => 'privacyverklaring', 'href' => '/privacyverklaring'], ['text' => 'kwaad', 'href' => 'javascript:alert(1)'], 'los'],
+				'translations' => [
+					'en' => ['text' => 'I have read the privacy statement.', 'links' => [['text' => 'privacy statement', 'href' => '/privacyverklaring']]],
+					'Not a language' => ['text' => 'x'],
+					'de' => ['text' => ''],
+				],
+			],
+		]];
+
+		$asked = $this->statements()->asked(['privacy' => ['required' => true, 'step' => 'voordat-u-begint']], $site);
+
+		$this->assertSame('voordat-u-begint', $asked[0]['step']);
+		$this->assertSame([['text' => 'privacyverklaring', 'href' => '/privacyverklaring']], $asked[0]['links']);
+		$this->assertSame(
+			['en' => ['text' => 'I have read the privacy statement.', 'links' => [['text' => 'privacy statement', 'href' => '/privacyverklaring']]]],
+			$asked[0]['translations']
+		);
+
+		$plain = $this->statements()->asked(['truth' => ['required' => true, 'step' => '  ']], $this->site());
+		$this->assertSame(['key', 'required', 'text', 'version'], array_keys($plain[0]));
+	}//end testAStatementCarriesItsStepItsLinksAndItsTranslations()
+
 	public function testARequiredStatementThatIsNotTickedIsAnError(): void {
 		$statements = $this->statements();
 		$asked = $statements->asked(['truth' => ['required' => true], 'privacy' => ['required' => true]], $this->site());

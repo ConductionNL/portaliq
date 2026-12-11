@@ -378,6 +378,12 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 			'addressLookup' => (($binding['addressLookup'] ?? false) === true),
 			// A form in parts shows them as a task list beside it (board frankendesk/PtForm).
 			'progress' => $this->progressOf(binding: $binding),
+			// The first part's number on the numbered line: 0 when the form opens with "Voordat u begint" (board rijkshuisstijl/PtForm).
+			'progressFrom' => $this->progressFromOf(binding: $binding),
+			// Cards beside the form, each step's own button words, and whether "Hulp nodig?" shows at the title.
+			'aside' => $this->listOrNull(value: ($binding['aside'] ?? null)),
+			'stepButtons' => $this->arrayOrNull(value: ($binding['stepButtons'] ?? null)),
+			'helpLink' => (($binding['helpLink'] ?? true) !== false),
 			'prefillFromEarlierCases' => (($binding['prefillFromEarlierCases'] ?? false) === true),
 			'challenge' => (($binding['challenge'] ?? false) === true),
 			// The form shows "Voor medewerkers" (resident-identity-in-forms T06).
@@ -406,12 +412,47 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	 * @spec openspec/changes/archive/2026-12-05-form-task-list/specs/portal-intake-form/spec.md#requirement-a-form-in-parts-may-show-its-parts-as-a-task-list-beside-the-form
 	 */
 	private function progressOf(array $binding): string {
-		if (($binding['progress'] ?? '') === 'tasks') {
-			return 'tasks';
+		$progress = ($binding['progress'] ?? '');
+		if ($progress === 'tasks' || $progress === 'line') {
+			return $progress;
 		}
 
 		return 'steps';
 	}//end progressOf()
+
+	/**
+	 * The first part's number on the numbered line: 0 when the binding says so, else 1.
+	 *
+	 * @param array<string, mixed> $binding The binding.
+	 *
+	 * @return int 0 or 1.
+	 *
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-form-may-open-with-a-step-0-beside-cards-as-its-board-draws-it
+	 */
+	private function progressFromOf(array $binding): int {
+		if (($binding['progressFrom'] ?? 1) === 0) {
+			return 0;
+		}
+
+		return 1;
+	}//end progressFromOf()
+
+	/**
+	 * A list as declared, or null when the value is no non-empty list.
+	 *
+	 * @param mixed $value The declared value.
+	 *
+	 * @return array<int, mixed>|null
+	 *
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-form-may-open-with-a-step-0-beside-cards-as-its-board-draws-it
+	 */
+	private function listOrNull(mixed $value): ?array {
+		if (is_array($value) === false || $value === [] || array_is_list($value) === false) {
+			return null;
+		}
+
+		return $value;
+	}//end listOrNull()
 
 	/**
 	 * The render of a binding whose form lives elsewhere.

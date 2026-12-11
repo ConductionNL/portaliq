@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.210.0"
+        "version": "0.211.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.210.0",
+                "version": "0.211.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2972,7 +2972,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.94.0",
+                "version": "0.95.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3030,6 +3030,18 @@
                                         "title": "Version",
                                         "type": "string",
                                         "description": "The version of this wording."
+                                    },
+                                    "links": {
+                                        "title": "Links",
+                                        "type": "array",
+                                        "description": "Words of the text that link, such as 'privacyverklaring': the first occurrence of `text` links to `href` (site-relative or http(s)). `{name}` in the text is the signed-in applicant's name.",
+                                        "items": {"type": "object", "properties": {"text": {"type": "string"}, "href": {"type": "string"}}}
+                                    },
+                                    "translations": {
+                                        "title": "Translations",
+                                        "type": "object",
+                                        "description": "The wording in another language, by language code: `{en: {text, links}}`. The version stays this wording's.",
+                                        "additionalProperties": {"type": "object", "properties": {"text": {"type": "string"}, "links": {"type": "array", "items": {"type": "object"}}}}
                                     }
                                 }
                             },
@@ -3047,6 +3059,18 @@
                                         "title": "Version",
                                         "type": "string",
                                         "description": "The version of this wording."
+                                    },
+                                    "links": {
+                                        "title": "Links",
+                                        "type": "array",
+                                        "description": "Words of the text that link, such as 'privacyverklaring': the first occurrence of `text` links to `href` (site-relative or http(s)). `{name}` in the text is the signed-in applicant's name.",
+                                        "items": {"type": "object", "properties": {"text": {"type": "string"}, "href": {"type": "string"}}}
+                                    },
+                                    "translations": {
+                                        "title": "Translations",
+                                        "type": "object",
+                                        "description": "The wording in another language, by language code: `{en: {text, links}}`. The version stays this wording's.",
+                                        "additionalProperties": {"type": "object", "properties": {"text": {"type": "string"}, "links": {"type": "array", "items": {"type": "object"}}}}
                                     }
                                 }
                             }
@@ -4698,7 +4722,7 @@
                                     "maxItems": 20,
                                     "items": {
                                         "type": "string",
-                                        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,79}(:[^\\u0000-\\u001f]{1,80})?$"
+                                        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,79}(:[^\\x00-\\x1f]{1,80})?$"
                                     },
                                     "description": "A detail block only: the fields it draws first, in this order; `<field>:<label>` names one fact of a field of facts (format facts) by the label it is stored under. Fields not named follow in their own order (board rijkshuisstijl/PtCase: Contact after Behandeld door). Empty: the app's order, as before.",
                                     "example": [
@@ -10777,7 +10801,7 @@
                     ]
                 },
                 "icon": "FormSelect",
-                "version": "0.10.0",
+                "version": "0.11.0",
                 "title": "Portal Form Binding",
                 "description": "What a portal form page is bound to (portal-intake-form-as-an-object REQ-PIFO-001): a case type tuple, an audience, an optional form name, and the intake settings. The page keeps no field list of its own; the fields, their order and their presets come from the published form at render time, so a form edited in buildiq reaches the portal with no portal change.",
                 "type": "object",
@@ -11064,9 +11088,57 @@
                     "progress": {
                         "title": "Progress",
                         "type": "string",
-                        "enum": ["steps", "tasks"],
-                        "description": "How a form in parts shows its progress: 'steps' (default) the progress list above the form, 'tasks' a task list beside it with each part's state as a tag (Klaar, Bezig, Nog doen).",
+                        "enum": ["steps", "tasks", "line"],
+                        "description": "How a form in parts shows its progress: 'steps' (default) the progress list above the form, 'tasks' a task list beside it with each part's state as a tag (Klaar, Bezig, Nog doen), 'line' the parts on one line, each a number in a square and its title, the current one filled.",
                         "example": "tasks"
+                    },
+                    "progressFrom": {
+                        "title": "First part's number",
+                        "type": "integer",
+                        "enum": [0, 1],
+                        "description": "The number of the first part on the 'line' progress: 1 (default), or 0 when the first part is 'Voordat u begint'.",
+                        "example": 0
+                    },
+                    "aside": {
+                        "title": "Cards beside the form",
+                        "type": "array",
+                        "description": "Cards drawn beside the form at every step, the form then standing in a card of its own: what you need, what happens next, where to look first, where to get help. Each has a title, a text and/or lines; `ordered` numbers the lines, `tone: tint` puts the card on the site's tint, and `links` turns the first occurrence of each text into a link.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "title": {"title": "Card title", "type": "string", "description": "The card's heading."},
+                                "text": {"title": "Card text", "type": "string", "description": "The card's text."},
+                                "items": {"title": "Card lines", "type": "array", "description": "The card's lines.", "items": {"type": "string"}},
+                                "ordered": {"title": "Numbered", "type": "boolean", "description": "Whether the lines are numbered."},
+                                "tone": {"title": "Tone", "type": "string", "enum": ["plain", "tint"], "description": "'plain' (default) a bordered card, 'tint' the site's tint."},
+                                "links": {
+                                    "title": "Links",
+                                    "type": "array",
+                                    "description": "Words of the text or lines that link: the first occurrence of `text` links to `href` (site-relative or http(s)).",
+                                    "items": {"type": "object", "properties": {"text": {"type": "string"}, "href": {"type": "string"}}}
+                                }
+                            }
+                        },
+                        "example": [{"title": "En dan?", "items": ["U krijgt direct een ontvangstbevestiging."], "ordered": true}]
+                    },
+                    "stepButtons": {
+                        "title": "Step button words",
+                        "type": "object",
+                        "description": "Per step id, the step's own words: `next` for its 'Volgende stap' button and `back` ({label, href}) for a link out of the form beside it, such as 'Terug naar het overzicht'.",
+                        "additionalProperties": {
+                            "type": "object",
+                            "properties": {
+                                "next": {"type": "string"},
+                                "back": {"type": "object", "properties": {"label": {"type": "string"}, "href": {"type": "string"}}}
+                            }
+                        },
+                        "example": {"voordat-u-begint": {"next": "Start: uw verzoek", "back": {"label": "Terug naar het overzicht", "href": "/"}}}
+                    },
+                    "helpLink": {
+                        "title": "Help link at the title",
+                        "type": "boolean",
+                        "description": "Whether 'Hulp nodig?' shows at the form's title (default true); false when a card beside the form offers the help.",
+                        "example": false
                     },
                     "addressLookup": {
                         "title": "Address lookup",
@@ -11166,6 +11238,11 @@
                                         "title": "Required",
                                         "type": "boolean",
                                         "description": "Whether the form cannot be sent without it."
+                                    },
+                                    "step": {
+                                        "title": "Step",
+                                        "type": "string",
+                                        "description": "The id of the step it is asked on, which cannot be left without it when required; absent, or a step the form lacks, means the review step."
                                     }
                                 }
                             },
@@ -11178,6 +11255,11 @@
                                         "title": "Required",
                                         "type": "boolean",
                                         "description": "Whether the form cannot be sent without it."
+                                    },
+                                    "step": {
+                                        "title": "Step",
+                                        "type": "string",
+                                        "description": "The id of the step it is asked on, which cannot be left without it when required; absent, or a step the form lacks, means the review step."
                                     }
                                 }
                             }
