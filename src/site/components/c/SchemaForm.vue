@@ -1422,6 +1422,10 @@ export default {
 			// Sent: the next answers on this form are a new submission.
 			this.submissionKey = newSubmissionKey()
 
+			// The sentence as it stood when sent, read before the answers are
+			// cleared: read after, the confirmation lost it.
+			const sentence = this.summaryText
+
 			// A saved draft was the record itself: the server sent it, so there is nothing left to delete.
 			this.draftId = ''
 			this.values = this.startValues()
@@ -1439,7 +1443,7 @@ export default {
 				return
 			}
 			if (this.action.confirmation && result.failed.length === 0) {
-				this.confirm(result.object)
+				this.confirm(result.object, sentence)
 				return
 			}
 			if (result.failed.length === 0) {
@@ -1504,14 +1508,16 @@ export default {
 		 * filled from the answer, and put focus on its heading.
 		 *
 		 * @param {object|null} answer What the app answered.
+		 * @param {string} sentence The answers in one sentence as sent.
 		 * @return {void}
 		 *
 		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-create-or-endpoint-action-may-word-its-own-confirmation-req-smf-022
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
 		 */
-		confirm(answer) {
+		confirm(answer, sentence = this.summaryText) {
 			this.confirmed = {
 				// The sentence as it stood when the resident sent it.
-				summary: this.summaryText,
+				summary: sentence,
 				body: confirmationText(this.action.confirmation.body, answer),
 				next: confirmationText(this.action.confirmation.next, answer),
 			}

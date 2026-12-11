@@ -149,6 +149,10 @@ const LINE = 'Je bent ingelogd voor Bakkerij De Gouden Korst, KVK-nummer 9041273
 
 interface Setup {
 	cases?: Array<Record<string, unknown>>
+	/** The overview's blocks, when not mijn-kvk's own. */
+	blocks?: Array<Record<string, unknown>>
+	/** The steps every case answers. */
+	steps?: Array<Record<string, unknown>>
 	requests?: Array<Record<string, unknown>>
 	/** More company facts in the session. */
 	facts?: Record<string, unknown>
@@ -199,7 +203,12 @@ async function openOverview(
 						collections: [ZAKEN, VRAGEN],
 						actions: [],
 						pages: [
-							{ id: 'overzicht', label: 'Overzicht', home: true, blocks: OVERVIEW_BLOCKS },
+							{
+								id: 'overzicht',
+								label: 'Overzicht',
+								home: true,
+								blocks: setup.blocks || OVERVIEW_BLOCKS,
+							},
 							// The case page a tile's title opens.
 							{
 								id: 'mijnZaken',
@@ -219,7 +228,7 @@ async function openOverview(
 	await page.route('**/portal/api/collections/dossiq/case/*/steps?*', (route) =>
 		route.fulfill({
 			json: {
-				steps: [
+				steps: setup.steps || [
 					{ label: 'Ontvangen', state: 'done' },
 					{ label: 'Aanvullen', state: 'current' },
 					{ label: 'Beoordeling', state: 'todo' },
@@ -362,6 +371,50 @@ test.describe('the cases as tiles', () => {
 	})
 })
 
+test.describe('a closed case as a tile', () => {
+	test('all five segments are done and the note says how it ended', async ({ page, request }) => {
+		// @e2e portal-contribution-contract::a-closed-case
+		const ENDED = {
+			id: 'c-398',
+			identifier: 'HR-2026-0398',
+			title: 'Wijziging handelsnaam',
+			caseTypeTitle: 'Wijziging',
+			statusPublicLabel: 'Afgerond',
+			resultPublicLabel: 'Verwerkt',
+			portalTurn: 'us',
+			isFinalStatus: true,
+			endDate: '2026-11-21',
+		}
+		await openOverview(page, request, {
+			cases: [ENDED],
+			// mijn-kvk's tiles with the closed cases too: its own block shows open ones only.
+			blocks: OVERVIEW_BLOCKS.map((block) =>
+				block.type === 'cases' ? { ...block, open: false } : block,
+			),
+			// The steps as the case left them: a closed case draws every step done.
+			steps: [
+				{ label: 'Ontvangen', state: 'done' },
+				{ label: 'Beoordeling', state: 'done' },
+				{ label: 'Aanvullen', state: 'done' },
+				{ label: 'Besluit', state: 'current' },
+				{ label: 'Verzonden', state: 'todo' },
+			],
+		})
+		const tile = page
+			.getByTestId('mijn-cases-block')
+			.locator('[data-display="tile"]')
+			.filter({ hasText: 'HR-2026-0398' })
+		await expect(tile).toHaveCount(1)
+		const segments = tile.locator('.pq-case-card__segment')
+		await expect(segments).toHaveCount(5)
+		const states = await segments.evaluateAll((nodes) =>
+			nodes.map((node) => node.className.replace(/.*pq-case-card__segment--/, '')),
+		)
+		expect(states).toEqual(['done', 'done', 'done', 'done', 'done'])
+		await expect(tile.locator('.pq-case-card__tile-note')).toHaveText('Verwerkt op 21 november')
+	})
+})
+
 test.describe('the organisation under the greeting and in its card', () => {
 	test("Fenna's registration date closes the organisation card", async ({ page, request }) => {
 		// @e2e portal-contribution-contract::fennas-registration-date
@@ -393,7 +446,11 @@ test.describe('the organisation under the greeting and in its card', () => {
 
 	test('a set without the token keeps the inherited colour', async ({ page, request }) => {
 		// @e2e portal-contribution-contract::a-set-without-the-token
-		await openOverview(page, request)
+		// mijn-kvk's own theme now names the token (#343434); `initial` makes
+		// it unset again, as in a set that does not name it.
+		await openOverview(page, request, {
+			css: ':root { --nldesign-website-account-greeting-organisation-color: initial; }',
+		})
 		const button = page.getByTestId('mijn-greeting-organisation')
 		await expect(button).toBeVisible()
 		const colours = await button.evaluate((node) => ({

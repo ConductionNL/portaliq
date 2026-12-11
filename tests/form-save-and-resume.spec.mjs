@@ -140,6 +140,25 @@ test('Mijn zaken lists each live draft as an unfinished form that opens it', asy
 	assert.match(html, /Saved on 8 oktober 2026\. Not sent yet\./)
 	assert.match(html, /data-testid="unfinished-form-open"[^>]*>\s*Finish the form/)
 	assert.equal(formRoute({ app: 'dossiq', action: 'startWoo' }), '/mijn/dossiq/startWoo')
+	// The page that carries the form wins: the own area has no route of its own for an action.
+	const carried = {
+		contributions: [
+			{ app: 'learniq', pages: [{ id: 'regelen', blocks: [{ type: 'action', action: 'startWoo' }] }] },
+			{
+				app: 'dossiq',
+				pages: [
+					{ id: 'overzicht', blocks: [{ type: 'tasks' }] },
+					{ id: 'woo', blocks: [{ type: 'cta', action: 'startWoo' }] },
+				],
+			},
+		],
+	}
+	assert.equal(formRoute({ app: 'dossiq', action: 'startWoo' }, carried), '/mijn/dossiq/woo')
+	assert.equal(formRoute({ app: 'dossiq', action: 'other' }, carried), '/mijn/dossiq/other')
+	assert.equal(
+		formRoute({ app: 'dossiq', action: 'startWoo' }, carried.contributions),
+		'/mijn/dossiq/woo',
+	)
 
 	const none = await renderSfc('src/site/components/forms/UnfinishedForms.vue', {
 		api: {},
