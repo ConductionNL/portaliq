@@ -268,7 +268,7 @@ import { addEdit, removeEdit } from '../../pages/e/detailsEdits.js'
 import { siteHref } from '../mijn/rows.js'
 import { detailFields, formatCell, rowIdOf, templated } from './cells.js'
 import { detailNotes, filled } from './detailNotes.js'
-import { factEntries, isFactListFieldOf } from './factList.js'
+import { factEntries, isFactListFieldOf, joinedFacts, orderedFields } from './factList.js'
 import { isLineFieldOf, lineTable } from './lineTable.js'
 
 let uploadCounter = 0
@@ -366,6 +366,10 @@ export default {
 		link: { type: Object, default: null },
 		/** The fields this card leaves out (blockLayout `omit`), so a fact a side note shows reads once. */
 		omit: { type: Array, default: () => [] },
+		/** The fields (and facts, `<field>:<label>`) drawn first, in this order (blockLayout `fieldOrder`). */
+		fieldOrder: { type: Array, default: () => [] },
+		/** Facts read as one, `{field, facts, label, template}` (blockLayout `joinFacts`). */
+		joinFacts: { type: Array, default: () => [] },
 	},
 
 	emits: ['edit', 'action', 'navigate'],
@@ -459,7 +463,7 @@ export default {
 			// `false` reads "No" and 0 reads "0", so only a value that is
 			// really absent is left out.
 			const context = { locale: this.locale, t: this.t }
-			return detailFields(this.collection, row)
+			const entries = detailFields(this.collection, row)
 				.filter((field) => !isLineFieldOf(this.collection, field.field))
 				.filter((field) => !this.omit.includes(field.field))
 				// A field of facts reads as one fact each, in its place among
@@ -474,6 +478,9 @@ export default {
 						}), field.template, row),
 					}])
 				.filter((field) => field.text !== '')
+			// Facts the block reads as one, and the block's order (board
+			// rijkshuisstijl/PtCase: Periode on one line, Contact last).
+			return orderedFields(joinedFacts(entries, this.joinFacts), this.fieldOrder)
 		},
 
 		/**

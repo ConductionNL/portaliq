@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.209.0"
+        "version": "0.210.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.209.0",
+                "version": "0.210.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2972,7 +2972,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.93.0",
+                "version": "0.94.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -4691,6 +4691,40 @@
                                     "description": "A detail block only: the fields it leaves out, such as the team a side note already shows (board kvk/PtStatus). Empty: every field, as before.",
                                     "example": [
                                         "assignedGroupPublicName"
+                                    ]
+                                },
+                                "fieldOrder": {
+                                    "type": "array",
+                                    "maxItems": 20,
+                                    "items": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,79}(:[^\\u0000-\\u001f]{1,80})?$"
+                                    },
+                                    "description": "A detail block only: the fields it draws first, in this order; `<field>:<label>` names one fact of a field of facts (format facts) by the label it is stored under. Fields not named follow in their own order (board rijkshuisstijl/PtCase: Contact after Behandeld door). Empty: the app's order, as before.",
+                                    "example": [
+                                        "portalFacts",
+                                        "assignedGroupPublicName",
+                                        "portalFacts:Contact"
+                                    ]
+                                },
+                                "joinFacts": {
+                                    "type": "array",
+                                    "maxItems": 5,
+                                    "items": {
+                                        "type": "object",
+                                        "required": ["field", "facts", "label", "template"],
+                                        "properties": {
+                                            "field": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,79}$", "description": "The field of facts."},
+                                            "facts": {"type": "array", "minItems": 2, "maxItems": 4, "items": {"type": "string", "maxLength": 120}, "description": "The facts read as one, by the label they are stored under, in the template's order."},
+                                            "label": {"type": "string", "maxLength": 120, "description": "The joined fact's label."},
+                                            "labels": {"type": "object", "description": "The label per language ('en')."},
+                                            "template": {"type": "string", "maxLength": 120, "description": "The joined fact's text: {1}, {2} ... the facts' texts."},
+                                            "templates": {"type": "object", "description": "The template per language ('en')."}
+                                        }
+                                    },
+                                    "description": "A detail block only: facts of a field of facts it reads as one, in the place of the first (board rijkshuisstijl/PtCase 'Periode 1 januari 2025 tot 1 november 2026'). A join one of whose facts is missing joins nothing. Empty: every fact on its own, as before.",
+                                    "example": [
+                                        {"field": "portalFacts", "facts": ["Periode van", "Periode tot"], "label": "Periode", "labels": {"en": "Period"}, "template": "{1} tot {2}", "templates": {"en": "{1} to {2}"}}
                                     ]
                                 },
                                 "doneWhen": {
