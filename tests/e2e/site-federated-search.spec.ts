@@ -715,3 +715,59 @@ test.describe('the results filter by kind (search-filter-by-kind)', () => {
 		)
 	})
 })
+
+test.describe('the search says what it found (live region)', () => {
+	// @e2e portal-federated-search::a-search-finds-nothing
+	test('a term with no results reads "Zoekresultaten geladen. Geen resultaten gevonden." and focus stays in the search field', async ({
+		page,
+	}) => {
+		await stubCatalogue(page)
+		await openSearchPage(page)
+
+		await search(page, 'zandkasteel')
+
+		const status = page.getByTestId('federated-search-status')
+		await expect(status).toHaveAttribute('aria-live', 'polite')
+		await expect(status).toContainText(
+			'Zoekresultaten geladen. Geen resultaten gevonden.',
+		)
+		await expect(page.getByTestId('federated-search-result')).toHaveCount(0)
+		await expect(page.locator('#pq-federated-search')).toBeFocused()
+	})
+
+	// @e2e portal-federated-search::a-search-finds-twelve-results
+	test('a term with twelve results names twelve in the live region', async ({
+		page,
+	}) => {
+		await stubCatalogue(page)
+		// Registered after the corpus stub, so it answers first; other terms fall through.
+		await page.route(FEDERATION, async (route: Route) => {
+			const url = new URL(route.request().url())
+			if (
+				url.searchParams.has('_fields')
+				|| url.searchParams.get('_search') !== 'speeltuin'
+			) {
+				await route.fallback()
+				return
+			}
+			const results = Array.from({ length: 12 }, (_, i) => ({
+				id: `e2e-pfs-twelve-${i}`,
+				name: `Speeltuin wijk ${i + 1}`,
+				summary: 'Onderhoud van de speeltuin.',
+				publicationDate: '2026-06-01T09:00:00+00:00',
+				resultType: 'publication',
+				'@self': { id: `e2e-pfs-twelve-${i}`, schema: 'publication' },
+			}))
+			await route.fulfill({
+				json: { results, total: 12, page: 1, pages: 1, facets: {} },
+			})
+		})
+		await openSearchPage(page)
+
+		await search(page, 'speeltuin')
+
+		await expect(page.getByTestId('federated-search-status')).toContainText(
+			'Zoekresultaten geladen. 12 resultaten gevonden.',
+		)
+	})
+})
