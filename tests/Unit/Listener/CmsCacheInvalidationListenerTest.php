@@ -30,6 +30,7 @@ use OCA\Portaliq\Service\PublishedPortals;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -285,6 +286,179 @@ class CmsCacheInvalidationListenerTest extends TestCase {
 
 		$this->listener->handle(new ObjectUpdatedEvent($this->entity(data: ['portal' => 'gemeente', 'kind' => 'image', 'title' => 'Stadhuis'])));
 	}//end testAMediaWriteInvalidatesItsPortal()
+
+
+	/**
+	 * A listener whose schema mapper answers the given owner for schema 42.
+	 *
+	 * @param array{application: string, slug: string}|null $owner The owner, or null for a lookup that fails.
+	 * @param int                                           $finds Counts the mapper's find() calls.
+	 *
+	 * @return CmsCacheInvalidationListener The listener.
+	 */
+	private function listenerWithOwner(?array $owner, int &$finds=0): CmsCacheInvalidationListener {
+		$mapper = new class ($owner, $finds) {
+			/**
+			 * @param array{application: string, slug: string}|null $owner The owner.
+			 * @param int                                           $finds The call count.
+			 */
+			public function __construct(private readonly ?array $owner, private int &$finds) {
+			}
+
+			/**
+			 * @param mixed $id The schema id.
+			 *
+			 * @return object The schema.
+			 */
+			public function find(mixed $id, array $extend=[], ?bool $published=null, bool $rbac=true): object {
+				$this->finds++;
+				if ($this->owner === null) {
+					throw new RuntimeException('not found');
+				}
+
+				$owner = $this->owner;
+
+				return new class ($owner) {
+					/**
+					 * @param array{application: string, slug: string} $owner The owner.
+					 */
+					public function __construct(private readonly array $owner) {
+					}
+
+					/**
+					 * @return string
+					 */
+					public function getApplication(): string {
+						return $this->owner['application'];
+					}
+
+					/**
+					 * @return string
+					 */
+					public function getSlug(): string {
+						return $this->owner['slug'];
+					}
+				};
+			}
+		};
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($mapper);
+
+		return new CmsCacheInvalidationListener(
+			reader: $this->reader,
+			logger: $this->createMock(LoggerInterface::class),
+			container: $container
+		);
+	}//end listenerWithOwner()
+
+
+	/**
+	 * An entity of schema 42 with the given data.
+	 *
+	 * @param array $data The object's data.
+	 *
+	 * @return ObjectEntity&MockObject The double.
+	 */
+	private function entityOfSchema42(array $data): ObjectEntity {
+		$entity = $this->entity(data: $data);
+		$entity->method('getSchema')->willReturn('42');
+
+		return $entity;
+	}//end entityOfSchema42()
+
+
+	/**
+	 * A portaliq schema the cache never reads (a sign-in state) leaves the cache alone.
+	 *
+	 * @return void
+	 */
+	public function testAPortaliqSchemaOutsideTheCmsLeavesTheCacheAlone(): void {
+		if (class_exists(ObjectCreatedEvent::class) === false) {
+			$this->markTestSkipped('OpenRegister is not installed in this environment.');
+		}
+
+		$this->reader->expects($this->never())->method('invalidate');
+
+		$this->listenerWithOwner(owner: ['application' => 'portaliq', 'slug' => 'portalOidcState'])
+			->handle(new ObjectCreatedEvent($this->entityOfSchema42(data: ['portal' => 'gemeente'])));
+	}//end testAPortaliqSchemaOutsideTheCmsLeavesTheCacheAlone()
+
+
+	/**
+	 * Another app's object with a slug leaves the cache alone, even when its schema is called page.
+	 *
+	 * @return void
+	 */
+	public function testAnotherAppsObjectLeavesTheCacheAlone(): void {
+		if (class_exists(ObjectUpdatedEvent::class) === false) {
+			$this->markTestSkipped('OpenRegister is not installed in this environment.');
+		}
+
+		$this->reader->expects($this->never())->method('invalidate');
+
+		$this->listenerWithOwner(owner: ['application' => 'opencatalogi', 'slug' => 'page'])
+			->handle(new ObjectUpdatedEvent($this->entityOfSchema42(data: ['slug' => 'home'])));
+	}//end testAnotherAppsObjectLeavesTheCacheAlone()
+
+
+	/**
+	 * Every CMS schema of portaliq still drops its portal's cache.
+	 *
+	 * @return void
+	 */
+	public function testEveryCmsSchemaStillInvalidates(): void {
+		if (class_exists(ObjectCreatedEvent::class) === false) {
+			$this->markTestSkipped('OpenRegister is not installed in this environment.');
+		}
+
+		$schemas = CmsCacheInvalidationListener::cmsSchemas();
+		$this->reader->expects($this->exactly(count($schemas)))->method('invalidate')->with(portal: 'gemeente');
+
+		foreach ($schemas as $slug) {
+			$this->listenerWithOwner(owner: ['application' => 'PortalIQ', 'slug' => strtoupper($slug)])
+				->handle(new ObjectCreatedEvent($this->entityOfSchema42(data: ['portal' => 'gemeente'])));
+		}
+	}//end testEveryCmsSchemaStillInvalidates()
+
+
+	/**
+	 * An owner that cannot be read keeps the invalidation: stale content is the worse failure.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownOwnerStillInvalidates(): void {
+		if (class_exists(ObjectCreatedEvent::class) === false) {
+			$this->markTestSkipped('OpenRegister is not installed in this environment.');
+		}
+
+		$this->reader->expects($this->exactly(2))->method('invalidate')->with(portal: 'gemeente');
+
+		$this->listenerWithOwner(owner: null)
+			->handle(new ObjectCreatedEvent($this->entityOfSchema42(data: ['portal' => 'gemeente'])));
+		$this->listenerWithOwner(owner: ['application' => '', 'slug' => 'portalOidcState'])
+			->handle(new ObjectCreatedEvent($this->entityOfSchema42(data: ['portal' => 'gemeente'])));
+	}//end testAnUnknownOwnerStillInvalidates()
+
+
+	/**
+	 * A write without a portal never asks for its schema: the check costs such a write nothing.
+	 *
+	 * @return void
+	 */
+	public function testAWriteWithoutAPortalDoesNotReadTheSchema(): void {
+		if (class_exists(ObjectCreatedEvent::class) === false) {
+			$this->markTestSkipped('OpenRegister is not installed in this environment.');
+		}
+
+		$finds = 0;
+		$this->reader->expects($this->never())->method('invalidate');
+
+		$this->listenerWithOwner(owner: ['application' => 'portaliq', 'slug' => 'portalAccount'], finds: $finds)
+			->handle(new ObjectCreatedEvent($this->entityOfSchema42(data: ['email' => 'a@example.org'])));
+
+		$this->assertSame(0, $finds);
+	}//end testAWriteWithoutAPortalDoesNotReadTheSchema()
 
 
 }//end class
