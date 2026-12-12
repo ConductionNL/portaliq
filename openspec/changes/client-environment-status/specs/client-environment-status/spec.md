@@ -101,13 +101,10 @@ commonground/PtStart ("Opslag en gebruikers", "Bijna vol", "Uitbreiden").
 
 ### Requirement: The client sees the next maintenance window and can agree or ask to move it (REQ-CES-007)
 
-The portal MUST show the next planned maintenance: date and time, what changes, how long the
-environment is not reachable, and a link to the runbook when there is one. The client MUST be able
-to agree to it or ask to move it. Each of those MUST answer or open a ticket in the support flow
-(`client-support-contract`); the portal MUST NOT change the plan itself. Board: conduction/PtHome
-("Volgende stap"), conduction/PtEnvironment ("Onderhoudsvenster", "Verzet"),
-commonground/PtStart ("Volgende update", "Verplaatsen"), commonground/PtEnvironment (tab Updates,
-"Akkoord", "Verplaatsen").
+The portal MUST show the next planned maintenance: date and time, what changes, the downtime and
+the runbook link when there is one. Agreeing or asking to move it MUST go through a ticket in
+`client-support-contract`; the portal MUST NOT change the plan itself. Boards: conduction/PtHome,
+conduction/PtEnvironment, commonground/PtStart, commonground/PtEnvironment.
 
 #### Scenario: The client asks to move an update
 @e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
