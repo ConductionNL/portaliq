@@ -2010,10 +2010,11 @@ that fails either rule SHALL be dropped, not escaped.
 #### Scenario: A valid override paints
 
 - **GIVEN** a portal on the `conduction-new` set with
-  `tokens: {"--nldesign-header-link-color": "#f36c21"}`
+  `tokens: {"--nldesign-website-nav-text-color": "#f36c21"}`
 - **WHEN** the site renders
-- **THEN** the header's navigation links compute that colour and every other
-  token keeps the set's value
+- **THEN** the header's menu items compute that colour (the item of the page
+  on screen keeps its own current colour) and every other token keeps the
+  set's value
 
 #### Scenario: A value that closes the rule is dropped
 

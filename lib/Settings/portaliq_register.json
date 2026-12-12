@@ -6730,7 +6730,7 @@
                             "type": "string"
                         },
                         "example": {
-                            "--nldesign-header-link-color": "#f36c21"
+                            "--nldesign-website-nav-text-color": "#f36c21"
                         }
                     },
                     "assistant": {
