@@ -24,7 +24,6 @@ namespace OCA\Portaliq\Listener;
 
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Service\PortalSlugLookup;
 use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
 use OCP\EventDispatcher\Event;
@@ -107,15 +106,18 @@ class PagePortalGuardListener implements IEventListener {
 	 * @spec openspec/changes/archive/2026-11-25-portal-cms-admin-ui/specs/portaliq-cms/spec.md#requirement-publishing-must-refuse-content-that-would-render-broken
 	 */
 	private function isPage(string $schema): bool {
+		if ($schema === '') {
+			return false;
+		}
+
 		try {
-			$page = $this->container->get('OCA\\OpenRegister\\Db\\SchemaMapper')
-				->findByApplicationAndSlug(slug: 'page', application: AppIdentity::APP_ID);
+			$page = SchemaIdMemo::idOf(mapper: $this->container->get('OCA\\OpenRegister\\Db\\SchemaMapper'), slug: 'page');
 		} catch (Throwable $e) {
 			$this->logger->warning('Portaliq: page portal guard could not read the schema', ['reason' => $e->getMessage()]);
 			return false;
 		}
 
-		return $page !== null && $schema !== '' && $schema === (string)$page->getId();
+		return $page !== null && $schema === $page;
 	}//end isPage()
 
 	/**

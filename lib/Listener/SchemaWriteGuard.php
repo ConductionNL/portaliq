@@ -22,7 +22,6 @@ namespace OCA\Portaliq\Listener;
 
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\Portaliq\Kernel\AppIdentity;
 use OCP\EventDispatcher\Event;
 use Throwable;
 
@@ -66,18 +65,17 @@ trait SchemaWriteGuard {
 	 * @spec exclude shared schema recognition of the schema guards
 	 */
 	private function guardsSchema(string $schema): bool {
+		if ($schema === '') {
+			return false;
+		}
+
 		try {
-			$guarded = $this->container->get('OCA\\OpenRegister\\Db\\SchemaMapper')
-				->findByApplicationAndSlug(slug: self::GUARDED_SCHEMA, application: AppIdentity::APP_ID);
+			$guarded = SchemaIdMemo::idOf(mapper: $this->container->get('OCA\\OpenRegister\\Db\\SchemaMapper'), slug: self::GUARDED_SCHEMA);
 		} catch (Throwable $e) {
 			$this->logger->warning('Portaliq: ' . self::GUARD_NAME . ' could not read the schema', ['reason' => $e->getMessage()]);
 			return false;
 		}
 
-		if ($guarded === null || $schema === '') {
-			return false;
-		}
-
-		return $schema === (string)$guarded->getId();
+		return $guarded !== null && $schema === $guarded;
 	}//end guardsSchema()
 }//end trait
