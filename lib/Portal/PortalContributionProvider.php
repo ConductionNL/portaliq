@@ -105,6 +105,22 @@ class PortalContributionProvider implements IPortalContributionProvider {
 	private readonly FormSubmitActions $formActions;
 
 	/**
+	 * The remembered reads by schema, with the write generation they were made in.
+	 *
+	 * @var array<string, array{generation: int, at: int, rows: array<int, array<string, mixed>>}>
+	 */
+	private array $reads = [];
+
+	/**
+	 * How long a read is kept at most, in nanoseconds. A web request ends
+	 * well within it; a long-running process (a background job worker)
+	 * still sees another process's writes after at most this long.
+	 *
+	 * @var integer
+	 */
+	private const READ_KEPT_NS = 1000000000;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ScopedCollectionReaderInterface $objectReader Reads `portalPage`/`form`
@@ -359,14 +375,7 @@ class PortalContributionProvider implements IPortalContributionProvider {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function activePortalPages(): array {
-		return $this->objectReader->readCollection(
-			register: self::REGISTER,
-			schema: self::SCHEMA,
-			scopeField: '',
-			subjectRef: '',
-			limit: 200,
-			filter: ['status' => 'active']
-		);
+		return $this->activeRows(schema: self::SCHEMA);
 	}//end activePortalPages()
 
 	/**
@@ -378,15 +387,43 @@ class PortalContributionProvider implements IPortalContributionProvider {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function activeForms(): array {
-		return $this->objectReader->readCollection(
+		return $this->activeRows(schema: self::FORM_SCHEMA);
+	}//end activeForms()
+
+	/**
+	 * The ACTIVE rows of one of portaliq's configuration schemas, read once
+	 * until the next object write (ContributionReadGeneration).
+	 *
+	 * One aggregate asks this provider for its audiences once per question
+	 * and for each audience's contribution, and the change-rule index builds
+	 * an aggregate on every object create of any app. Each question used to
+	 * read the same rows again. A read is kept for at most READ_KEPT_NS, so
+	 * a long-running process sees other processes' writes too.
+	 *
+	 * @param string $schema The schema slug: `portalPage` or `form`.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function activeRows(string $schema): array {
+		$generation = ContributionReadGeneration::current();
+		$now        = hrtime(true);
+		$kept       = ($this->reads[$schema] ?? null);
+		if ($kept !== null && $kept['generation'] === $generation && ($now - $kept['at']) < self::READ_KEPT_NS) {
+			return $kept['rows'];
+		}
+
+		$rows = $this->objectReader->readCollection(
 			register: self::REGISTER,
-			schema: self::FORM_SCHEMA,
+			schema: $schema,
 			scopeField: '',
 			subjectRef: '',
 			limit: 200,
 			filter: ['status' => 'active']
 		);
-	}//end activeForms()
+		$this->reads[$schema] = ['generation' => $generation, 'at' => $now, 'rows' => $rows];
+
+		return $rows;
+	}//end activeRows()
 
 	/**
 	 * Convert every active `form` object into ONE synthesised `anonymous:
