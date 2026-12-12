@@ -910,3 +910,58 @@ test.describe('the address carries the search', () => {
 		}
 	})
 })
+
+test.describe('the results can be ordered', () => {
+	// @e2e portal-federated-search::newest-first
+	test('choosing "Datum - nieuw naar oud" for "subsidie" asks newest first, draws it so, and the address carries the order', async ({ page }) => {
+		const dated = [
+			{ name: 'Subsidie sportclubs 2024', date: '2024-03-01' },
+			{ name: 'Subsidie buurthuizen 2026', date: '2026-05-01' },
+			{ name: 'Subsidie cultuur 2025', date: '2025-09-01' },
+		]
+		const searches: Request[] = []
+		await page.route(FEDERATION, async (route: Route) => {
+			const url = new URL(route.request().url())
+			if (url.searchParams.has('_fields')) {
+				await route.fulfill({ json: { results: [], total: 0, page: 1, pages: 1, facets: {} } })
+				return
+			}
+			searches.push(route.request())
+			const direction = url.searchParams.get('_order[publicationDate]')
+			const rows = [...dated]
+			if (direction !== null) {
+				rows.sort((a, b) => (direction === 'DESC' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)))
+			}
+			await route.fulfill({
+				json: {
+					results: rows.map((row, i) => ({
+						id: `e2e-sort-${i}`,
+						name: row.name,
+						publicationDate: `${row.date}T09:00:00+00:00`,
+						resultType: 'publication',
+						'@self': { id: `e2e-sort-${row.date}`, schema: 'publication' },
+					})),
+					total: rows.length,
+					page: 1,
+					pages: 1,
+					facets: {},
+				},
+			})
+		})
+		await openSearchPage(page)
+		await search(page, 'subsidie')
+
+		const ordered = page.waitForResponse((response) =>
+			new URL(response.url()).searchParams.get('_order[publicationDate]') === 'DESC',
+		)
+		await page.getByTestId('federated-search-sort').selectOption('publicationDate:DESC')
+		await ordered
+
+		expect(lastSearch(searches).get('_order[publicationDate]')).toBe('DESC')
+		await expect(page.getByTestId('federated-search-result')).toHaveCount(3)
+		await expect(page.getByTestId('federated-search-result').nth(0)).toContainText('Subsidie buurthuizen 2026')
+		await expect(page.getByTestId('federated-search-result').nth(1)).toContainText('Subsidie cultuur 2025')
+		await expect(page.getByTestId('federated-search-result').nth(2)).toContainText('Subsidie sportclubs 2024')
+		await expect.poll(() => new URL(page.url()).searchParams.get('_sort')).toBe('publicationDate:DESC')
+	})
+})
