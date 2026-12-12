@@ -139,7 +139,7 @@ test.describe('site-mijn-switching', () => {
 		}
 	})
 
-	// @e2e site-mijn-omgeving::a-guardian-switches-child-main-dc-html
+	// @e2e site-mijn-omgeving::a-guardian-switches-child-maindchtml
 	test('the guardian switches child: the route names the child and the page shows it', async ({
 		page,
 		request,
@@ -220,7 +220,7 @@ test.describe('site-mijn-switching', () => {
 		)
 	})
 
-	// @e2e site-mijn-omgeving::linda-acts-for-her-father-huisstijl-namensbalk
+	// @e2e site-mijn-omgeving::linda-acts-for-her-father-huisstijlnamensbalk
 	test('Linda acts for her father: one bar with "Wissel naar" on Mijn zaken and Mijn overzicht, on a phone', async ({
 		page,
 		request,
