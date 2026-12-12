@@ -92,7 +92,7 @@ class HostRootRedirect implements HostRootRedirectInterface {
 	 * @spec openspec/changes/archive/2026-12-02-portal-host-root-redirect/specs/portal-settings/spec.md#requirement-any-other-host-must-keep-nextclouds-own-root-req-hrr-002
 	 */
 	public function target(IRequest $request): ?string {
-		if ($this->isBareAddress(request: $request) === false) {
+		if (self::isBareAddress(request: $request) === false) {
 			return null;
 		}
 
@@ -114,11 +114,17 @@ class HostRootRedirect implements HostRootRedirectInterface {
 	 * The script name rules out `cron.php`, `status.php`, `remote.php` and
 	 * the console, which give an empty path info too.
 	 *
+	 * Static and public so the app's boot() can ask it before it builds
+	 * this service: nearly every request is not the bare address, and none
+	 * of those should pay for the portal reader behind the redirect.
+	 *
 	 * @param IRequest $request The request.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-portal-host-root-redirect/specs/portal-settings/spec.md#requirement-any-other-host-must-keep-nextclouds-own-root-req-hrr-002
 	 */
-	private function isBareAddress(IRequest $request): bool {
+	public static function isBareAddress(IRequest $request): bool {
 		if (in_array($request->getMethod(), ['GET', 'HEAD'], true) === false) {
 			return false;
 		}

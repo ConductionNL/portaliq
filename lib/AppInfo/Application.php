@@ -185,6 +185,14 @@ class Application extends App implements IBootstrap {
 	 */
 	public function boot(IBootContext $context): void {
 		$container = $context->getAppContainer();
-		$container->get(HostRootRedirect::class)->handle(request: $container->get(IRequest::class));
+		$request   = $container->get(IRequest::class);
+		// Only the bare address of the instance can be redirected; every
+		// other request (an API call, another app's page) leaves boot here
+		// without building the redirect and the portal reader behind it.
+		if (HostRootRedirect::isBareAddress(request: $request) === false) {
+			return;
+		}
+
+		$container->get(HostRootRedirect::class)->handle(request: $request);
 	}//end boot()
 }//end class
