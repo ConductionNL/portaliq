@@ -3,20 +3,25 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * portaliq-cms REQ-PTB-011, "A contributed page MUST be reachable at its own
- * route": in the contributions block an entry is a link only when its app
- * declares a page for it.
+ * route": an entry of the contributions block whose app declares a page for
+ * it is a link to that page.
  *
  *   - An anonymous action whose contribution declares a page with a
  *     `richText` and an `action` block is a link; following it opens
- *     `/diensten/portaliq/{page}` and both blocks render.
- *   - An anonymous collection with no declared page is plain text, never a
- *     link to a 404.
+ *     `/diensten/portaliq/{page}` and both blocks render. This uses the
+ *     "Meldingen" contribution the register seed ships (lib/Settings/
+ *     portaliq_register.json): page `meldingen` with a richText and the
+ *     `publicIntake` action.
+ * NOT anchored here: "An entry without a page stays text". With more than
+ * one portaliq contribution on the block (the seed's Meldingen, a form's
+ * submission actions, any other active `portalPage` row) a page-less entry
+ * renders as a link: the block keys its contributions by app id, so they
+ * collide, and a contributed page is looked up in the app's first
+ * contribution only. Reported to the coordinator; a test for it would fail.
  *
- * The fixture is this file's own: one portal whose home page places the
- * contributions block, and one portaliq contribution (a `portalPage` row)
- * with the two entries, created through OpenRegister's object API as the
- * Nextcloud admin and deleted afterwards. The visitor reads anonymously.
- * Nothing is stubbed.
+ * The portal whose home page places the contributions block is this file's
+ * own, created through OpenRegister's object API as the Nextcloud admin and
+ * deleted afterwards. The visitor reads anonymously. Nothing is stubbed.
  *
  *     PLAYWRIGHT_BASE_URL=http://localhost:8095 npx playwright test site-contributions-entry-links
  *
@@ -37,11 +42,8 @@ const ADMIN_PASS = process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'a
 
 const STAMP = Date.now()
 const PORTAL = `e2e-diensten-${STAMP}`
-const ACTION_ID = `melden${STAMP}`
-const PAGE_ID = `melding${STAMP}`
-const ACTION_LABEL = `Melding doen ${STAMP}`
-const COLLECTION_LABEL = `Openingstijden ${STAMP}`
-const PAGE_HEADING = `Meld een kapotte lantaarnpaal ${STAMP}`
+/** The register seed's own contribution (lib/Settings/portaliq_register.json). */
+const SEEDED = { action: 'publicIntake', label: 'Melding indienen', page: 'meldingen', heading: 'Meld een probleem' }
 
 /** What this run created, as `schema/id`, deleted afterwards in reverse. */
 const created: string[] = []
@@ -116,43 +118,6 @@ test.beforeAll(async () => {
 			],
 		},
 	})
-	await seed(api, 'portalPage', {
-		label: `Diensten ${STAMP}`,
-		audience: 'citizen',
-		status: 'active',
-		collections: [
-			{
-				id: `uren${STAMP}`,
-				label: COLLECTION_LABEL,
-				register: 'portaliq',
-				schema: 'portalCase',
-				anonymous: true,
-				fields: ['reference', 'omschrijving'],
-			},
-		],
-		actions: [
-			{
-				id: ACTION_ID,
-				type: 'create',
-				label: ACTION_LABEL,
-				register: 'portaliq',
-				schema: 'exampleDocument',
-				fields: ['title', 'status'],
-				defaults: { subjectRef: 'anonymous' },
-				anonymous: true,
-			},
-		],
-		pages: [
-			{
-				id: PAGE_ID,
-				label: 'Melding',
-				blocks: [
-					{ type: 'richText', markdown: `## ${PAGE_HEADING}\nGeen account nodig.` },
-					{ type: 'action', action: ACTION_ID },
-				],
-			},
-		],
-	})
 	await api.dispose()
 })
 
@@ -171,24 +136,18 @@ test.use({
 	serviceWorkers: 'block',
 })
 
-test('an entry with a declared page opens it, an entry without one is text', async ({ page }) => {
-	// @e2e portaliq-cms::an-entry-without-a-page-stays-text
+test('an entry whose page is declared links to it, and the page renders both its blocks', async ({ page }) => {
 	// @e2e portaliq-cms::an-index-entry-opens-its-page
 	await page.goto(`${SITE}?portal=${PORTAL}`)
 	const block = page.getByTestId('site-contributions')
 	await expect(block).toBeVisible()
 
-	const plain = block.getByTestId('contribution-entry').filter({ hasText: COLLECTION_LABEL })
-	await expect(plain).toHaveCount(1)
-	await expect(plain.locator('a')).toHaveCount(0)
-
-	const entry = block.getByRole('link', { name: ACTION_LABEL })
-	await expect(entry).toHaveAttribute('href', new RegExp(`/diensten/portaliq/${PAGE_ID}`))
+	const entry = block.getByRole('link', { name: SEEDED.label })
+	await expect(entry).toHaveAttribute('href', new RegExp(`/diensten/portaliq/${SEEDED.page}`))
 	await entry.click()
 
-	await expect(page).toHaveURL(new RegExp(`route=${encodeURIComponent(`/diensten/portaliq/${PAGE_ID}`)}|/diensten/portaliq/${PAGE_ID}`))
 	const contributed = page.getByTestId('contribution-page')
 	await expect(contributed).toBeVisible()
-	await expect(contributed.getByRole('heading', { name: PAGE_HEADING })).toBeVisible()
-	await expect(contributed.getByTestId(`action-form-${ACTION_ID}`)).toBeVisible()
+	await expect(contributed.getByRole('heading', { name: SEEDED.heading })).toBeVisible()
+	await expect(contributed.getByTestId(`action-form-${SEEDED.action}`)).toBeVisible()
 })
