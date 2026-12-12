@@ -31,7 +31,6 @@ use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\PortalAdminGrantsInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalAdminWriteGateInterface;
 use OCA\Portaliq\Service\Tenancy\PortalAdminGroups;
@@ -175,9 +174,9 @@ class PortalAdminListener implements IEventListener {
 				$mapper = $this->container->get('OCA\\OpenRegister\\Db\\SchemaMapper');
 				$slugs  = [];
 				foreach (array_keys(PortalAdminGrantsInterface::GATED) as $slug) {
-					$schema = $mapper->findByApplicationAndSlug(slug: $slug, application: AppIdentity::APP_ID);
-					if ($schema !== null) {
-						$slugs[(string)$schema->getId()] = $slug;
+					$id = (new SchemaIdMemo())->idOf(mapper: $mapper, slug: $slug);
+					if ($id !== null) {
+						$slugs[$id] = $slug;
 					}
 				}
 

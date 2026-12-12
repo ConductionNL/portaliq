@@ -113,32 +113,12 @@
                 "creating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "portalFormBinding",
-                                "portaliq"
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "updating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "portalFormBinding",
-                                "portaliq"
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "deleting": {
                     "stopped": false,
@@ -241,32 +221,12 @@
                 "creating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "portalFormBinding",
-                                "portaliq"
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "updating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "portalFormBinding",
-                                "portaliq"
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "deleting": {
                     "stopped": false,
@@ -369,32 +329,12 @@
                 "creating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "portalFormBinding",
-                                "portaliq"
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "updating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "portalFormBinding",
-                                "portaliq"
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "deleting": {
                     "stopped": false,
@@ -529,48 +469,12 @@
                 "creating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "portalFormBinding",
-                                "portaliq"
-                            ]
-                        },
-                        {
-                            "warning": [
-                                "Portaliq: binding guard could not read the schema",
-                                {
-                                    "reason": "mapper down"
-                                }
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "updating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "portalFormBinding",
-                                "portaliq"
-                            ]
-                        },
-                        {
-                            "warning": [
-                                "Portaliq: binding guard could not read the schema",
-                                {
-                                    "reason": "mapper down"
-                                }
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "deleting": {
                     "stopped": false,
@@ -679,32 +583,12 @@
                 "creating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "glossaryTerm",
-                                "portaliq"
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "updating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "glossaryTerm",
-                                "portaliq"
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "deleting": {
                     "stopped": false,
@@ -807,32 +691,12 @@
                 "creating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "glossaryTerm",
-                                "portaliq"
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "updating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "glossaryTerm",
-                                "portaliq"
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "deleting": {
                     "stopped": false,
@@ -935,32 +799,12 @@
                 "creating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "glossaryTerm",
-                                "portaliq"
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "updating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "glossaryTerm",
-                                "portaliq"
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "deleting": {
                     "stopped": false,
@@ -1095,48 +939,12 @@
                 "creating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "glossaryTerm",
-                                "portaliq"
-                            ]
-                        },
-                        {
-                            "warning": [
-                                "Portaliq: glossary guard could not read the schema",
-                                {
-                                    "reason": "mapper down"
-                                }
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "updating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "glossaryTerm",
-                                "portaliq"
-                            ]
-                        },
-                        {
-                            "warning": [
-                                "Portaliq: glossary guard could not read the schema",
-                                {
-                                    "reason": "mapper down"
-                                }
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "deleting": {
                     "stopped": false,
@@ -1245,32 +1053,12 @@
                 "creating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "portalNotice",
-                                "portaliq"
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "updating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "portalNotice",
-                                "portaliq"
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "deleting": {
                     "stopped": false,
@@ -1373,32 +1161,12 @@
                 "creating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "portalNotice",
-                                "portaliq"
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "updating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "portalNotice",
-                                "portaliq"
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "deleting": {
                     "stopped": false,
@@ -1501,32 +1269,12 @@
                 "creating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "portalNotice",
-                                "portaliq"
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "updating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "portalNotice",
-                                "portaliq"
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "deleting": {
                     "stopped": false,
@@ -1661,48 +1409,12 @@
                 "creating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "portalNotice",
-                                "portaliq"
-                            ]
-                        },
-                        {
-                            "warning": [
-                                "Portaliq: notice write guard could not read the schema",
-                                {
-                                    "reason": "mapper down"
-                                }
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "updating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "portalNotice",
-                                "portaliq"
-                            ]
-                        },
-                        {
-                            "warning": [
-                                "Portaliq: notice write guard could not read the schema",
-                                {
-                                    "reason": "mapper down"
-                                }
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "deleting": {
                     "stopped": false,
@@ -1839,47 +1551,17 @@
                 "creating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "media",
-                                "portaliq"
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "updating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "media",
-                                "portaliq"
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "deleting": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "media",
-                                "portaliq"
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "other": {
                     "stopped": false,
@@ -1997,47 +1679,17 @@
                 "creating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "media",
-                                "portaliq"
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "updating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "media",
-                                "portaliq"
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "deleting": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "media",
-                                "portaliq"
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "other": {
                     "stopped": false,
@@ -2155,47 +1807,17 @@
                 "creating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "media",
-                                "portaliq"
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "updating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "media",
-                                "portaliq"
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "deleting": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "media",
-                                "portaliq"
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "other": {
                     "stopped": false,
@@ -2361,71 +1983,17 @@
                 "creating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "media",
-                                "portaliq"
-                            ]
-                        },
-                        {
-                            "warning": [
-                                "Portaliq: media write guard could not read the schema",
-                                {
-                                    "reason": "mapper down"
-                                }
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "updating": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "media",
-                                "portaliq"
-                            ]
-                        },
-                        {
-                            "warning": [
-                                "Portaliq: media write guard could not read the schema",
-                                {
-                                    "reason": "mapper down"
-                                }
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "deleting": {
                     "stopped": false,
                     "errors": [],
-                    "log": [
-                        {
-                            "get": "OCA\\OpenRegister\\Db\\SchemaMapper"
-                        },
-                        {
-                            "lookup": [
-                                "media",
-                                "portaliq"
-                            ]
-                        },
-                        {
-                            "warning": [
-                                "Portaliq: media write guard could not read the schema",
-                                {
-                                    "reason": "mapper down"
-                                }
-                            ]
-                        }
-                    ]
+                    "log": []
                 },
                 "other": {
                     "stopped": false,
