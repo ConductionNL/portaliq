@@ -502,6 +502,46 @@ class PortalBlockLayoutTest extends TestCase {
 	}//end testADetailEntryMayOrderAndJoinItsFacts()
 
 	/**
+	 * A join keeps only its text facts, and per-language labels or templates
+	 * stored as anything but a map are left out rather than read.
+	 *
+	 * @return void
+	 */
+	public function testAJoinDropsFactsThatAreNotTextAndLanguageTextsThatAreNotAMap(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				[
+					'type'       => 'detail',
+					'collection' => 'mijnZaken',
+					'joinFacts'  => [
+						[
+							'field'     => 'portalFacts',
+							'facts'     => ['Periode van', 7, ['nested'], 'Periode tot'],
+							'label'     => 'Periode',
+							'labels'    => 'Period',
+							'template'  => '{1} tot {2}',
+							'templates' => null,
+						],
+					],
+				],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				[
+					'type'       => 'detail',
+					'collection' => 'mijnZaken',
+					'joinFacts'  => [
+						['field' => 'portalFacts', 'facts' => ['Periode van', 'Periode tot'], 'label' => 'Periode', 'template' => '{1} tot {2}'],
+					],
+				],
+			],
+			actual: $layout,
+		);
+	}//end testAJoinDropsFactsThatAreNotTextAndLanguageTextsThatAreNotAMap()
+
+	/**
 	 * A steps block may draw only the reached steps with a count line; on
 	 * another type, or as anything but true, `reached` is dropped
 	 * (steps-reached-and-count, board kvk/PtStatus).
