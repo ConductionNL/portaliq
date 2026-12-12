@@ -14,7 +14,7 @@
  *   "Portals" kicker, named by its title, Cancel before the primary.
  */
 
-import type { APIRequestContext, Locator, Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 
