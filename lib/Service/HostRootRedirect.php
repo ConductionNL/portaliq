@@ -92,7 +92,7 @@ class HostRootRedirect implements HostRootRedirectInterface {
 	 * @spec openspec/changes/archive/2026-12-02-portal-host-root-redirect/specs/portal-settings/spec.md#requirement-any-other-host-must-keep-nextclouds-own-root-req-hrr-002
 	 */
 	public function target(IRequest $request): ?string {
-		if (self::isBareAddress(request: $request) === false) {
+		if ((new BareAddressRequest())->matches(request: $request) === false) {
 			return null;
 		}
 
@@ -103,45 +103,4 @@ class HostRootRedirect implements HostRootRedirectInterface {
 			return null;
 		}
 	}//end target()
-
-	/**
-	 * Whether the request is the bare address of the instance, asked for as
-	 * a page.
-	 *
-	 * Core answers the same requests at the same point: an empty path info
-	 * (which `/`, `/index.php` and `/index.php/` all give) through
-	 * `index.php`, and not a JSON or XML client, which core answers with 404.
-	 * The script name rules out `cron.php`, `status.php`, `remote.php` and
-	 * the console, which give an empty path info too.
-	 *
-	 * Static and public so the app's boot() can ask it before it builds
-	 * this service: nearly every request is not the bare address, and none
-	 * of those should pay for the portal reader behind the redirect.
-	 *
-	 * @param IRequest $request The request.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/archive/2026-12-02-portal-host-root-redirect/specs/portal-settings/spec.md#requirement-any-other-host-must-keep-nextclouds-own-root-req-hrr-002
-	 */
-	public static function isBareAddress(IRequest $request): bool {
-		if (in_array($request->getMethod(), ['GET', 'HEAD'], true) === false) {
-			return false;
-		}
-
-		$script = $request->getScriptName();
-		if ($script !== 'index.php' && str_ends_with($script, '/index.php') === false) {
-			return false;
-		}
-
-		try {
-			if ($request->getRawPathInfo() !== '') {
-				return false;
-			}
-		} catch (Throwable) {
-			return false;
-		}
-
-		return in_array($request->getHeader('Accept'), ['application/json', 'application/xml'], true) === false;
-	}//end isBareAddress()
 }//end class

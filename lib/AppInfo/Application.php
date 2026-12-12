@@ -47,6 +47,7 @@ use OCA\Portaliq\Middleware\PortalAuthMiddleware;
 use OCA\Portaliq\Middleware\PublicApiCorsMiddleware;
 use OCA\Portaliq\Notification\Notifier;
 use OCA\Portaliq\Notification\PublicationReportNotifier;
+use OCA\Portaliq\Service\BareAddressRequest;
 use OCA\Portaliq\Service\HostRootRedirect;
 use OCA\Portaliq\Service\ServiceRegistrar;
 use OCP\AppFramework\App;
@@ -189,7 +190,7 @@ class Application extends App implements IBootstrap {
 		// Only the bare address of the instance can be redirected; every
 		// other request (an API call, another app's page) leaves boot here
 		// without building the redirect and the portal reader behind it.
-		if (HostRootRedirect::isBareAddress(request: $request) === false) {
+		if ((new BareAddressRequest())->matches(request: $request) === false) {
 			return;
 		}
 
