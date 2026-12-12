@@ -7,24 +7,33 @@ that rule: every block below names the app that owns the data and the API Portal
 
 ## Who owns what
 
+Stackiq owns a client's environment data (Ruben, 12 Dec 2026; stackiq changes
+`client-environment-installation`, `environment-health-and-backups`,
+`environment-maintenance-windows`, `environment-status-feed`). Integriq feeds it from the Argo
+platform, from operator-run instances (cloud.conduction.nl on AIO) and from self-hosted clients.
+Every stackiq collection below is declared for the `client` audience with `scopeClaim`
+`pipelinq.clientId` on the field `client`, so it serves both portals from one client list.
+
 | Block (board) | Data | Owner | API Portaliq reads | Exists today |
 | --- | --- | --- | --- | --- |
-| Environment facts (conduction/PtEnvironment, commonground/PtEnvironment) | address, test address, Nextcloud version, package, location, client since | platform environment inventory | contribution collection `clientEnvironments` | **no** (Q1) |
-| Health checks (commonground/PtStart) | per service: state, short text, last check | platform monitoring | contribution collection `clientEnvironmentChecks` | **no** (Q2) |
-| Availability (conduction/PtEnvironment, PtHome tile) | uptime % per period, day states, incidents | platform monitoring | same collection, a period summary | **no** (Q2) |
-| Apps and versions (conduction/PtEnvironment, PtHomeMkb, commonground/PtEnvironment) | installed app, installed version, state | platform inventory | `clientEnvironments` row, `apps` list | **no** (Q1) |
+| Environment facts (conduction/PtEnvironment, commonground/PtEnvironment) | address, test address, Nextcloud version, package, location, client since | stackiq `environment` | `stackiq:clientEnvironments` | specified (stackiq REQ-CEI-001, REQ-ESF-005) |
+| Health checks (commonground/PtStart) | per service: state, short text, last check | stackiq `environmentCheck` | `stackiq:clientEnvironmentChecks` | specified (REQ-EHB-001, 002) |
+| Availability (conduction/PtEnvironment, PtHome tile) | uptime % per day and period, incidents | stackiq `availabilityDay` | `stackiq:clientEnvironmentAvailability` | specified (REQ-EHB-003) |
+| Apps and versions (conduction/PtEnvironment, PtHomeMkb, commonground/PtEnvironment) | installed app, installed version, enabled | stackiq `environment.apps` | `stackiq:clientEnvironments` row | specified (REQ-CEI-002) |
 | Latest available version | newest release per app and Nextcloud version | Nextcloud app store | `https://apps.nextcloud.com/api/v1/apps.json` (public), cached | yes |
 | Apps in the package, on or off (commonground/PtEnvironment) | which apps a package offers | the plan catalogue | see `client-plan-order` | **no** (Q1 of that change) |
-| Storage and licences in use (conduction/PtEnvironment, commonground/PtStart) | used | platform inventory | `clientEnvironments` row | **no** (Q1) |
+| Storage and licences in use (conduction/PtEnvironment, commonground/PtStart) | used | stackiq `environment` | `stackiq:clientEnvironments` row | specified (REQ-CEI-004) |
 | Storage and licences contracted | contracted | shillinq subscription of the client | `shillinq:subscriptions` | yes, fields to verify (Q4) |
-| Maintenance window (PtHome, PtEnvironment, commonground/PtStart, PtEnvironment Updates) | date, time, what changes, downtime, runbook | operator's maintenance plan | contribution collection `clientMaintenance` | **no** (Q3) |
-| Back-ups (conduction/PtEnvironment, commonground/PtEnvironment) | schedule, retention, location, last runs, last restore test | platform back-up service | `clientEnvironments` row | **no** (Q2) |
-| Recent changes (conduction/PtEnvironment) | label, date, tone | platform change log | `clientMaintenance` history | **no** (Q3) |
-| Domain and sign-in (commonground/PtEnvironment) | custom domain, certificate end, identity provider, group sync, second-step rule | platform tenant settings | `clientEnvironments` row | **no** (Q1) |
+| Maintenance window (PtHome, PtEnvironment, commonground/PtStart, PtEnvironment Updates) | date, time, what changes, downtime, runbook, agreement | stackiq `maintenanceWindow` with an environment | `stackiq:clientMaintenance` | specified (stackiq REQ-MSR-005 to 008) |
+| Back-ups (conduction/PtEnvironment, commonground/PtEnvironment) | schedule, retention, location, last runs, last restore test | stackiq: policy on `environment`, runs in `backupRun` | `stackiq:clientEnvironments` row and `stackiq:clientEnvironmentBackups` | specified (REQ-EHB-005) |
+| Recent changes (conduction/PtEnvironment) | label, date, tone | stackiq `environmentEvent` | `stackiq:clientEnvironmentEvents` | specified (REQ-CEI-003, REQ-EHB-004, REQ-MSR-008) |
+| Domain and sign-in (commonground/PtEnvironment) | custom domain, certificate end, identity provider, group sync, second-step rule | stackiq `environment` | `stackiq:clientEnvironments` row | specified (REQ-CEI-004) |
 | Agree, move, restore, change settings | a ticket | pipelinq | `pipelinq:clientRequests` create action | yes |
 
-The collection names in this table are proposals for the contributing app. They are not Portaliq
-schemas: Portaliq stays a thin client.
+Every stackiq row carries a freshness stamp and reads as stale past its limit (stackiq
+REQ-ESF-003). Portaliq shows a stale row as "not available right now" with its time (REQ-CES-011).
+The `hostingParty` field is in the projection for mijn.conduction.nl; the `mijn-commonground` site
+does not render it, because commonground.nu surfaces never name an operator or hosting partner.
 
 ## Decisions
 
@@ -39,20 +48,18 @@ schemas: Portaliq stays a thin client.
 
 ## Open questions
 
-- **Q1. Who owns the environment inventory?** No fleet app records a client's environment (address,
-  versions, apps, storage, users, domain, sign-in). Candidates: the Argo platform
-  (platform.commonground.nu, Nextcloud-base) exposing it, stackiq (it models installations of
-  software per organisation), or a new small register. Each answer changes which app contributes
-  `clientEnvironments`. Nothing is built on these blocks until this is decided.
-- **Q2. Where do health, availability and back-up results come from?** The boards show uptime to two
-  decimals, per-service checks and back-up runs. That needs a monitoring source the portal can read
-  per client. None is known. For the AIO instance at cloud.conduction.nl there is no per-client
-  monitoring at all.
-- **Q3. Who plans maintenance?** The upgrade of 18 December is a plan with a runbook, a date, the apps
-  that go along and a downtime. Candidates: planninq (planning) or a pipelinq record per client.
+- **Q1. Who owns the environment inventory?** Closed 12 Dec 2026: stackiq installations, fed by
+  integriq (see "Who owns what").
+- **Q2. Where do health, availability and back-up results come from?** Partly closed: stackiq
+  stores them; integriq reads the Argo platform and probes `status.php` and the certificate of each
+  instance. Still open in stackiq `environment-status-feed`: the platform API shape (stackiq Q4)
+  and back-up status on Nextcloud AIO (stackiq Q11). Until then those services read "unknown" and
+  the portal says so.
+- **Q3. Who plans maintenance?** Closed 12 Dec 2026: stackiq, on `maintenanceWindow` per
+  environment. Agreeing or moving stays a pipelinq ticket; stackiq records it on the window.
 - **Q4. Does the shillinq subscription carry contracted licences and storage?** The tiles compare in
   use against contracted ("212 van 250 licenties", "1,84 van 2 TB"). To verify against shillinq's
   subscription schema.
-- **Q5. Self-hosted clients.** conduction/PtHomeMkb shows a client that hosts Nextcloud itself. Its
-  installed versions can only come from the client's own instance. Does it report them (a push from
-  the client's Nextcloud), or does the portal show only the newest versions and the release notes?
+- **Q5. Self-hosted clients.** Partly closed: stackiq accepts a version report from the client's
+  instance with a per-environment token (stackiq REQ-ESF-004) and otherwise knows only the public
+  `status.php` version. What sends the report on the client's side is open (stackiq Q5).
