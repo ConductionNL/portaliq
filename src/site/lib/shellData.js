@@ -135,16 +135,23 @@ export function menusWithAddresses(menus, addressOf) {
 /**
  * The legal strip's menu: the highest position of 2 or more, or null.
  *
- * Position is a contract: 0 is the header, 1 a footer column, 2 or higher
- * the legal strip.
+ * Position is a contract: 0 is the header, every other menu a footer
+ * column. Only when the portal has two or more footer menus does the one
+ * with the highest position, at 2 or above, become the legal strip; a
+ * portal with one footer menu keeps it as a column (REQ-CRG-007).
  *
  * @param {Array} menus The portal's menus.
  * @return {object|null} The legal strip's menu.
  *
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-content-api-must-be-sufficient-without-the-built-in-renderer
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-header-footer-and-legal-menus-follow-one-position-field-req-crg-007
  */
 export function subFooterMenuOf(menus) {
-	const strip = (menus || []).filter((menu) => (menu.position || 0) >= 2)
+	const footer = (menus || []).filter((menu) => (menu.position || 0) !== 0)
+	if (footer.length < 2) {
+		return null
+	}
+	const strip = footer.filter((menu) => (menu.position || 0) >= 2)
 	if (strip.length === 0) {
 		return null
 	}

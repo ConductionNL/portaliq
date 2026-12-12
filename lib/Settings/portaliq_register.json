@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.200.0"
+        "version": "0.217.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.200.0",
+                "version": "0.217.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -38,7 +38,6 @@
                     "portalTrafficEvent",
                     "portalTrafficRecording",
                     "form",
-                    "landingPageSubmission",
                     "portalCaseType",
                     "portalCase",
                     "portalReport",
@@ -54,7 +53,6 @@
                     "portalEmailLink",
                     "portalAccessRequest",
                     "portalFormBinding",
-                    "portalIntakeSubmission",
                     "changeProposal",
                     "portalPoll",
                     "portalPollResponse",
@@ -77,13 +75,13 @@
                     "portalAvailabilityOutage",
                     "media",
                     "portalNotice",
-                    "portalDraft",
                     "portalAction",
                     "portalMailTemplate",
                     "portalMailLog",
                     "portalFaq",
                     "portalFinder",
                     "sharedBlock",
+                    "portalPageGrid",
                     "accessibilityMeasurement",
                     "article",
                     "publicationErrorReport"
@@ -867,7 +865,7 @@
                     ]
                 },
                 "icon": "AccountKey",
-                "version": "0.19.0",
+                "version": "0.20.0",
                 "configuration": {
                     "linkedTypes": [
                         "calendar"
@@ -885,7 +883,7 @@
                     "audience": {
                         "title": "Audience",
                         "type": "string",
-                        "description": "Which external audience this account belongs to. Open string set (contract v2 A2) — e.g. supplier, client, citizen, organisation, student, parent, external-employee, data-subject, signer, participant, vendor-org. Not enum-constrained so new audiences need no schema change.",
+                        "description": "Which external audience this account belongs to. Open string set (contract v2 A2): e.g. supplier, client, citizen, organisation, student, parent, external-employee, data-subject, signer, participant, vendor-org. Not enum-constrained so new audiences need no schema change.",
                         "example": "supplier"
                     },
                     "identityType": {
@@ -1044,7 +1042,7 @@
                     "needsAlternativeContact": {
                         "title": "Needs alternative contact",
                         "type": "boolean",
-                        "description": "portal-notifications-dispatch (WMEBV notificatieplicht fallback, ~Awb 2:11): set true by NotificationDispatchJob after N consecutive failed out-of-band notification attempts for this account — signals an operator must reach the subject by another channel. Reset to false on the next successful dispatch.",
+                        "description": "portal-notifications-dispatch (WMEBV notificatieplicht fallback, ~Awb 2:11): set true by NotificationDispatchJob after N consecutive failed out-of-band notification attempts for this account, signals an operator must reach the subject by another channel. Reset to false on the next successful dispatch.",
                         "example": false
                     },
                     "lastLoginAt": {
@@ -1053,10 +1051,35 @@
                         "format": "date-time",
                         "description": "Timestamp of the most recent successful login."
                     },
+                    "previousLoginAt": {
+                        "title": "Previous login at",
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "When the person signed in before the most recent login: the lastLoginAt a new login replaced. A portal may name it over its greeting (Laatst ingelogd op ...)."
+                    },
+                    "salutation": {
+                        "title": "Salutation",
+                        "type": "string",
+                        "maxLength": 100,
+                        "description": "How a portal that greets by salutation addresses the person, in the portal's own language.",
+                        "example": "mevrouw Van Dam"
+                    },
+                    "salutations": {
+                        "title": "Salutation per language",
+                        "type": "object",
+                        "description": "The salutation in the site's other languages, by language code.",
+                        "additionalProperties": {
+                            "type": "string",
+                            "maxLength": 100
+                        },
+                        "example": {
+                            "en": "Ms Van Dam"
+                        }
+                    },
                     "claims": {
                         "title": "Claims",
                         "type": "object",
-                        "description": "Server-managed per-app claim map linking this account to domain identities: {appId: {claimName: uuid}} (ADR-046 contract v2, A4). Written only by Portaliq server code / admin tooling — never accepted from a client. Collections select a claim via scopeClaim.",
+                        "description": "Server-managed per-app claim map linking this account to domain identities: {appId: {claimName: uuid}} (ADR-046 contract v2, A4). Written only by Portaliq server code / admin tooling, never accepted from a client. Collections select a claim via scopeClaim.",
                         "example": {
                             "pipelinq": {
                                 "linkedContactId": "00000000-0000-0000-0000-000000000000"
@@ -1259,7 +1282,7 @@
                     "audience": {
                         "title": "Audience",
                         "type": "string",
-                        "description": "The external audience of this session. Open string set (contract v2 A2) — not enum-constrained so new audiences need no schema change.",
+                        "description": "The external audience of this session. Open string set (contract v2 A2). Not enum-constrained so new audiences need no schema change.",
                         "example": "supplier"
                     },
                     "organisation": {
@@ -1296,7 +1319,7 @@
                         "title": "Origin authentication time",
                         "type": "string",
                         "format": "date-time",
-                        "description": "The ORIGINAL login this session descends from (portal-session-hardening-v2). Carried unchanged across every refresh rotation, so it records when the subject actually authenticated rather than when the current token was minted — `issuedAt` moves on each rotation, this does not. PortalSessionService has always written it; until schema 0.3.0 it was not declared here, so OpenRegister's MagicMapper discarded it on every single session mint and the stored row silently lost the origin timestamp.",
+                        "description": "The ORIGINAL login this session descends from (portal-session-hardening-v2). Carried unchanged across every refresh rotation, so it records when the subject actually authenticated rather than when the current token was minted: `issuedAt` moves on each rotation, this does not. PortalSessionService has always written it; until schema 0.3.0 it was not declared here, so OpenRegister's MagicMapper discarded it on every single session mint and the stored row silently lost the origin timestamp.",
                         "example": "2026-08-04T05:27:24+00:00"
                     },
                     "revoked": {
@@ -1436,20 +1459,20 @@
                     "nature": {
                         "title": "Aard",
                         "type": "string",
-                        "description": "WMEBV art 2:10 (2027 readiness): the nature of the message/decision. Optional — rendered only when the contributing app supplies it; absent means no such field renders.",
+                        "description": "WMEBV art 2:10 (2027 readiness): the nature of the message/decision. Optional. Rendered only when the contributing app supplies it; absent means no such field renders.",
                         "example": "Beschikking"
                     },
                     "rechtsgevolg": {
                         "title": "Rechtsgevolg",
                         "type": "string",
-                        "description": "WMEBV art 2:10 (2027 readiness): the legal effect of the message/decision. Optional — rendered only when supplied.",
+                        "description": "WMEBV art 2:10 (2027 readiness): the legal effect of the message/decision. Optional. Rendered only when supplied.",
                         "example": "De aanvraag is toegewezen."
                     },
                     "term": {
                         "title": "Termijn",
                         "type": "string",
                         "format": "date-time",
-                        "description": "WMEBV art 2:10 (2027 readiness): the deadline associated with the message/decision (e.g. an objection period). Optional — rendered only when supplied."
+                        "description": "WMEBV art 2:10 (2027 readiness): the deadline associated with the message/decision (e.g. an objection period). Optional. Rendered only when supplied."
                     },
                     "referenceId": {
                         "title": "Reference id",
@@ -1460,7 +1483,7 @@
                     "dataCopy": {
                         "title": "Data copy",
                         "type": "object",
-                        "description": "WMEBV ontvangstbevestiging (wmebv-submission-receipts): a copy of the WHITELISTED submitted field data — the subject's right to a copy of what they submitted. Present only on a receipt message; never contains a non-whitelisted or raw client field.",
+                        "description": "WMEBV ontvangstbevestiging (wmebv-submission-receipts): a copy of the WHITELISTED submitted field data: the subject's right to a copy of what they submitted. Present only on a receipt message; never contains a non-whitelisted or raw client field.",
                         "example": {
                             "title": "Voorbeeldaanvraag"
                         }
@@ -1663,7 +1686,7 @@
                     "payloadCopy": {
                         "title": "Payload copy",
                         "type": "object",
-                        "description": "A copy of the WHITELISTED submitted field data — the same map the domain create persisted, never the raw client body.",
+                        "description": "A copy of the WHITELISTED submitted field data: the same map the domain create persisted, never the raw client body.",
                         "example": {
                             "title": "Voorbeeldaanvraag"
                         }
@@ -1683,7 +1706,7 @@
                     "deliveryStatus": {
                         "title": "Delivery status",
                         "type": "string",
-                        "description": "The receipt's retriability signal: `delivered` once the receipt message was written, `failed` when the receipt/log side-effect threw (retriable — the domain create itself is never lost).",
+                        "description": "The receipt's retriability signal: `delivered` once the receipt message was written, `failed` when the receipt/log side-effect threw (retriable; the domain create itself is never lost).",
                         "enum": [
                             "pending",
                             "delivered",
@@ -1898,7 +1921,7 @@
                     "state": {
                         "title": "State",
                         "type": "string",
-                        "description": "The OIDC `state` parameter — the single-use lookup key for this row (CSRF guard).",
+                        "description": "The OIDC `state` parameter: the single-use lookup key for this row (CSRF guard).",
                         "example": "9f8e7d6c0000400080000000000000009f8e7d6c00004000800000000000"
                     },
                     "nonce": {
@@ -1958,7 +1981,7 @@
                         "title": "Expires at",
                         "type": "string",
                         "format": "date-time",
-                        "description": "When this row becomes unusable — a TTL bound on the whole start→callback round trip, independent of `used`."
+                        "description": "When this row becomes unusable: a TTL bound on the whole start→callback round trip, independent of `used`."
                     },
                     "silent": {
                         "title": "Silent sign-in",
@@ -2004,13 +2027,13 @@
                     "audience": {
                         "title": "Audience",
                         "type": "string",
-                        "description": "Which external audience this contribution serves. Open string set (contract v2 A2), same vocabulary as portalAccount.audience — e.g. supplier, client, citizen. Not enum-constrained.",
+                        "description": "Which external audience this contribution serves. Open string set (contract v2 A2), same vocabulary as portalAccount.audience: e.g. supplier, client, citizen. Not enum-constrained.",
                         "example": "citizen"
                     },
                     "minTrust": {
                         "title": "Minimum trust",
                         "type": "string",
-                        "description": "Contribution-level default minimum trust (low|substantial|high, contract v2 A3). Absent defaults to low. Individual collections/actions may override with their own minTrust. Mutually exclusive with an entry's own `anonymous: true` — the normaliser drops `anonymous` on an entry that also declares a non-low minTrust.",
+                        "description": "Contribution-level default minimum trust (low|substantial|high, contract v2 A3). Absent defaults to low. Individual collections/actions may override with their own minTrust. Mutually exclusive with an entry's own `anonymous: true`: the normaliser drops `anonymous` on an entry that also declares a non-low minTrust.",
                         "enum": [
                             "low",
                             "substantial",
@@ -2049,7 +2072,7 @@
                                 "register": {
                                     "title": "Register",
                                     "type": "string",
-                                    "description": "The OpenRegister register slug the collection reads from. A plain string, not an OR object relation — this selects a (register, schema) pair, it does not reference a specific object instance (ADR-062's $ref/format:uuid relation dialect applies to same-register object foreign keys, not cross-register schema selectors).",
+                                    "description": "The OpenRegister register slug the collection reads from. A plain string, not an OR object relation: this selects a (register, schema) pair, it does not reference a specific object instance (ADR-062's $ref/format:uuid relation dialect applies to same-register object foreign keys, not cross-register schema selectors).",
                                     "example": "openbuild"
                                 },
                                 "schema": {
@@ -2061,7 +2084,7 @@
                                 "scopeField": {
                                     "title": "Scope field",
                                     "type": "string",
-                                    "description": "The property rows are scoped by (contract v2). Omit or leave absent on an anonymous collection — there is no subject to scope by.",
+                                    "description": "The property rows are scoped by (contract v2). Omit or leave absent on an anonymous collection. There is no subject to scope by.",
                                     "example": "subjectRef"
                                 },
                                 "scopeClaim": {
@@ -2169,7 +2192,7 @@
                                 "filesDownload": {
                                     "title": "Files download",
                                     "type": "boolean",
-                                    "description": "Opt IN to the scoped file-download block (portal-document-download). Fail-closed on the same terms as filesUpload — a collection that has not declared it 404s with the identical body a missing file returns, so the flag is never an existence oracle. Default false.",
+                                    "description": "Opt IN to the scoped file-download block (portal-document-download). Fail-closed on the same terms as filesUpload. A collection that has not declared it 404s with the identical body a missing file returns, so the flag is never an existence oracle. Default false.",
                                     "example": false
                                 },
                                 "fieldConfigs": {
@@ -2342,7 +2365,7 @@
                                 "register": {
                                     "title": "Register",
                                     "type": "string",
-                                    "description": "Target register for create/update. Plain string schema-selector, not an OR relation — see the collections.register note.",
+                                    "description": "Target register for create/update. Plain string schema-selector, not an OR relation. See the collections.register note.",
                                     "example": "openbuild"
                                 },
                                 "schema": {
@@ -2407,7 +2430,7 @@
                                 "anonymous": {
                                     "title": "Anonymous",
                                     "type": "boolean",
-                                    "description": "When true and type=create, this action is reachable via POST /portal/api/collections/{register}/{schema} with NO bearer session — the write is unowned (no subjectRef/organisation stamped). Mutually exclusive with a non-low minTrust on the SAME entry (fail-closed: the normaliser drops anonymous when both are set, falling back to requiring authentication). Default false.",
+                                    "description": "When true and type=create, this action is reachable via POST /portal/api/collections/{register}/{schema} with NO bearer session. The write is unowned (no subjectRef/organisation stamped). Mutually exclusive with a non-low minTrust on the SAME entry (fail-closed: the normaliser drops anonymous when both are set, falling back to requiring authentication). Default false.",
                                     "example": true
                                 },
                                 "submitLabel": {
@@ -2974,7 +2997,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.90.0",
+                "version": "0.100.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3032,6 +3055,18 @@
                                         "title": "Version",
                                         "type": "string",
                                         "description": "The version of this wording."
+                                    },
+                                    "links": {
+                                        "title": "Links",
+                                        "type": "array",
+                                        "description": "Words of the text that link, such as 'privacyverklaring': the first occurrence of `text` links to `href` (site-relative or http(s)). `{name}` in the text is the signed-in applicant's name.",
+                                        "items": {"type": "object", "properties": {"text": {"type": "string"}, "href": {"type": "string"}}}
+                                    },
+                                    "translations": {
+                                        "title": "Translations",
+                                        "type": "object",
+                                        "description": "The wording in another language, by language code: `{en: {text, links}}`. The version stays this wording's.",
+                                        "additionalProperties": {"type": "object", "properties": {"text": {"type": "string"}, "links": {"type": "array", "items": {"type": "object"}}}}
                                     }
                                 }
                             },
@@ -3049,6 +3084,18 @@
                                         "title": "Version",
                                         "type": "string",
                                         "description": "The version of this wording."
+                                    },
+                                    "links": {
+                                        "title": "Links",
+                                        "type": "array",
+                                        "description": "Words of the text that link, such as 'privacyverklaring': the first occurrence of `text` links to `href` (site-relative or http(s)). `{name}` in the text is the signed-in applicant's name.",
+                                        "items": {"type": "object", "properties": {"text": {"type": "string"}, "href": {"type": "string"}}}
+                                    },
+                                    "translations": {
+                                        "title": "Translations",
+                                        "type": "object",
+                                        "description": "The wording in another language, by language code: `{en: {text, links}}`. The version stays this wording's.",
+                                        "additionalProperties": {"type": "object", "properties": {"text": {"type": "string"}, "links": {"type": "array", "items": {"type": "object"}}}}
                                     }
                                 }
                             }
@@ -3238,7 +3285,7 @@
                                         "widgetKey": {
                                             "title": "Widget key",
                                             "type": "string",
-                                            "description": "Registry key identifying the widget component. Resolved against nc-vue's communal dashboardWidgetRegistry — the SAME catalog LaunchPad and OpenBuild consume. Only entries flagged public render at a public origin; anything else renders an inert placeholder.",
+                                            "description": "Registry key identifying the widget component. Resolved against nc-vue's communal dashboardWidgetRegistry: the SAME catalog LaunchPad and OpenBuild consume. Only entries flagged public render at a public origin; anything else renders an inert placeholder.",
                                             "example": "markdown"
                                         },
                                         "gridX": {
@@ -3293,7 +3340,7 @@
                                         "widgetKey": {
                                             "title": "Widget key",
                                             "type": "string",
-                                            "description": "Registry key identifying the widget component. Resolved against nc-vue's communal dashboardWidgetRegistry — the SAME catalog LaunchPad and OpenBuild consume. Only entries flagged public render at a public origin; anything else renders an inert placeholder.",
+                                            "description": "Registry key identifying the widget component. Resolved against nc-vue's communal dashboardWidgetRegistry: the SAME catalog LaunchPad and OpenBuild consume. Only entries flagged public render at a public origin; anything else renders an inert placeholder.",
                                             "example": "markdown"
                                         },
                                         "gridX": {
@@ -3348,7 +3395,7 @@
                                         "widgetKey": {
                                             "title": "Widget key",
                                             "type": "string",
-                                            "description": "Registry key identifying the widget component. Resolved against nc-vue's communal dashboardWidgetRegistry — the SAME catalog LaunchPad and OpenBuild consume. Only entries flagged public render at a public origin; anything else renders an inert placeholder.",
+                                            "description": "Registry key identifying the widget component. Resolved against nc-vue's communal dashboardWidgetRegistry: the SAME catalog LaunchPad and OpenBuild consume. Only entries flagged public render at a public origin; anything else renders an inert placeholder.",
                                             "example": "markdown"
                                         },
                                         "gridX": {
@@ -3403,7 +3450,7 @@
                                         "widgetKey": {
                                             "title": "Widget key",
                                             "type": "string",
-                                            "description": "Registry key identifying the widget component. Resolved against nc-vue's communal dashboardWidgetRegistry — the SAME catalog LaunchPad and OpenBuild consume. Only entries flagged public render at a public origin; anything else renders an inert placeholder.",
+                                            "description": "Registry key identifying the widget component. Resolved against nc-vue's communal dashboardWidgetRegistry: the SAME catalog LaunchPad and OpenBuild consume. Only entries flagged public render at a public origin; anything else renders an inert placeholder.",
                                             "example": "markdown"
                                         },
                                         "gridX": {
@@ -3458,7 +3505,7 @@
                                         "widgetKey": {
                                             "title": "Widget key",
                                             "type": "string",
-                                            "description": "Registry key identifying the widget component. Resolved against nc-vue's communal dashboardWidgetRegistry — the SAME catalog LaunchPad and OpenBuild consume. Only entries flagged public render at a public origin; anything else renders an inert placeholder.",
+                                            "description": "Registry key identifying the widget component. Resolved against nc-vue's communal dashboardWidgetRegistry: the SAME catalog LaunchPad and OpenBuild consume. Only entries flagged public render at a public origin; anything else renders an inert placeholder.",
                                             "example": "markdown"
                                         },
                                         "gridX": {
@@ -3529,7 +3576,7 @@
                     "domains": {
                         "title": "Domains",
                         "type": "array",
-                        "description": "Hostnames this portal answers on. A request is routed by its Host header; an unknown host resolves to NO portal and returns 404 — there is deliberately no default or first-match fallback, because that is exactly how a multi-tenant host serves one tenant's content under another tenant's domain.",
+                        "description": "Hostnames this portal answers on. A request is routed by its Host header; an unknown host resolves to NO portal and returns 404. There is deliberately no default or first-match fallback, because that is exactly how a multi-tenant host serves one tenant's content under another tenant's domain.",
                         "items": {
                             "type": "object",
                             "required": [
@@ -3693,7 +3740,22 @@
                             "downloadIconPath": {"type": "string", "maxLength": 2000, "pattern": "^[MmLlHhVvCcSsQqTtAaZz0-9 ,.eE-]*$", "description": "An SVG path on a 24 px grid drawn before the label of the open message's download button. Empty draws the label alone."},
                             "settingsIconPath": {"type": "string", "maxLength": 2000, "pattern": "^[MmLlHhVvCcSsQqTtAaZz0-9 ,.eE-]*$", "description": "An SVG path on a 24 px grid drawn before the notice settings toggle above the split inbox. Empty draws the label alone."},
                             "downloadAtEnd": {"type": "boolean", "description": "True: the open message's download button stands again at its end, before Markeer als ongelezen. Empty or false shows it at the top only."},
-                            "compactFileButtons": {"type": "boolean", "description": "True: Openen and Downloaden on an attachment take the set's compact button height (--pq-inbox-split-file-button-height, 40px when unset). Empty or false keeps the set's button height."}
+                            "compactFileButtons": {"type": "boolean", "description": "True: Openen and Downloaden on an attachment take the set's compact button height (--pq-inbox-split-file-button-height, 40px when unset). Empty or false keeps the set's button height."},
+                            "listTitle": {"type": "string", "maxLength": 80, "description": "The list's own heading, with {count} and {unread} (board frankendesk/PtMessages: Postvak ({count})). Empty keeps the heading for screen readers only."},
+                            "listTitles": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}},
+                            "listUnread": {"type": "string", "maxLength": 80, "description": "The muted text beside the list's heading, with {count} and {unread} ({unread} ongelezen)."},
+                            "listUnreads": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}},
+                            "tabs": {"type": "array", "items": {"type": "string", "enum": ["all", "unread", "files"]}, "maxItems": 3, "description": "Which fixed tabs the list shows, in this order. Empty shows all three."},
+                            "tabNames": {"type": "object", "properties": {"all": {"type": "string", "maxLength": 80}, "unread": {"type": "string", "maxLength": 80}, "files": {"type": "string", "maxLength": 80}}, "additionalProperties": false, "description": "The portal's own name for a fixed tab (Alles, Ongelezen). Empty keeps Alle, Nieuw, Met bijlage."},
+                            "tabNamesByLanguage": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}}, "description": "tabNames per language tag."},
+                            "recordTabs": {"type": "boolean", "description": "True: after the fixed tabs, one per record that has an unread message (its case number), showing that record's messages."},
+                            "tabCounts": {"type": "boolean", "description": "False: the tabs carry no count. Empty or true shows it."},
+                            "tabStyle": {"type": "string", "enum": ["", "pills"], "description": "pills: the tabs are round filters that wrap, the chosen one filled. Empty keeps the underlined tabs."},
+                            "itemSender": {"type": "boolean", "description": "True: a listed message's line starts with its sender (Team Bevolkingsregister · LM-2026-00871 · vandaag 10:12)."},
+                            "fromLine": {"type": "boolean", "description": "True: the open message is headed by one line, Van <sender> · <moment> · hoort bij <the record, linked>, instead of the sender, received line, top buttons and facts."},
+                            "bodyBubble": {"type": "boolean", "description": "True: the open message's text stands in a tinted bubble."},
+                            "reply": {"type": "boolean", "description": "True: a message its app lets the resident answer carries the answer form in the open message (Uw antwoord, Document toevoegen, Verstuur antwoord)."},
+                            "endActions": {"type": "boolean", "description": "False: no read buttons at the end of the open message. Empty or true shows them."}
                         },
                         "example": {"intro": "Je hebt {count} berichten, {unread} zijn nieuw.", "senderMark": "KVK"}
                     },
@@ -3750,6 +3812,18 @@
                         "description": "The text of one button in the header that opens the visitor's own area, where they choose how to sign in. Empty shows a link for each way to sign in instead.",
                         "example": "Mijn Wilgenboom"
                     },
+                    "accountLabels": {
+                        "title": "Button to the own area, per language",
+                        "type": "object",
+                        "description": "The text of that button in another language of the site, by language code (en, en-GB). A language without its own text reads accountLabel.",
+                        "additionalProperties": {
+                            "type": "string",
+                            "maxLength": 300
+                        },
+                        "example": {
+                            "en": "Log in"
+                        }
+                    },
                     "ownAreaBreadcrumb": {
                         "title": "Breadcrumb in the own area",
                         "type": "boolean",
@@ -3767,6 +3841,22 @@
                         "type": "boolean",
                         "description": "Whether the date over the greeting starts with a capital (Donderdag 3 december 2026). Off writes it as the language does (donderdag 3 december 2026).",
                         "default": true
+                    },
+                    "greetingSalutation": {
+                        "title": "Greet by salutation",
+                        "type": "boolean",
+                        "description": "Whether the greeting that opens the own area welcomes the person by the salutation on their account (Welkom, mevrouw Van Dam) instead of by the hour and first name. An account without a salutation keeps the greeting by the hour.",
+                        "default": false
+                    },
+                    "greetingDateLine": {
+                        "title": "Line over the greeting",
+                        "type": "string",
+                        "description": "What the line over the greeting says: today's date, or when the person last signed in before this time (Laatst ingelogd op 28 november 2026 om 19:12). Without an earlier sign-in it shows today's date.",
+                        "enum": [
+                            "today",
+                            "lastLogin"
+                        ],
+                        "default": "today"
                     },
                     "greetingLineStrong": {
                         "title": "Bold values in the line under the greeting",
@@ -3793,12 +3883,12 @@
                     "greetingCounts": {
                         "title": "Counted sentence after the greeting line",
                         "type": "array",
-                        "description": "Clauses the site counts over the cases on the overview and adds as one sentence after the line under the greeting, joined the way the page language joins a list (Je inschrijving is vandaag afgerond en één zaak wacht op jou.). `count` is closedToday (cases closed today) or yourTurn (open cases that wait on the signed-in person, by the cases block's yourTurn); `one` is the wording for one, `other` for more, with {count} for the number; `labels` gives both in another language of the site, by language code. A clause whose count is zero is left out; empty shows no sentence.",
+                        "description": "Clauses the site counts over the cases on the overview and adds as one sentence after the line under the greeting, joined the way the page language joins a list (Je inschrijving is vandaag afgerond en één zaak wacht op jou.). `count` is closedToday (cases closed today), unread (the signed-in person's unread messages, board rijkshuisstijl/PtOverview: U heeft 2 nieuwe berichten en 1 zaak die op u wacht.) or yourTurn (open cases that wait on the signed-in person, by the cases block's yourTurn); `one` is the wording for one, `other` for more, with {count} for the number; `labels` gives both in another language of the site, by language code. A clause whose count is zero is left out; empty shows no sentence.",
                         "maxItems": 2,
                         "items": {
                             "type": "object",
                             "properties": {
-                                "count": {"type": "string", "enum": ["closedToday", "yourTurn"]},
+                                "count": {"type": "string", "enum": ["closedToday", "yourTurn", "unread"]},
                                 "one": {"type": "string", "maxLength": 120},
                                 "other": {"type": "string", "maxLength": 120},
                                 "labels": {"type": "object", "additionalProperties": {"type": "object", "properties": {"one": {"type": "string", "maxLength": 120}, "other": {"type": "string", "maxLength": 120}}}}
@@ -4266,6 +4356,11 @@
                                     "description": "The trail's last crumb, filled from the record. Empty: the record's name.",
                                     "example": "{identifier}"
                                 },
+                                "back": {
+                                    "type": "boolean",
+                                    "default": true,
+                                    "description": "Whether the open record carries the page's own way back to the list (Terug naar ...). false leaves it out where the trail is the way back (board rijkshuisstijl/PtCase draws none); `foot` replaces it as well."
+                                },
                                 "foot": {
                                     "type": "array",
                                     "maxItems": 4,
@@ -4357,6 +4452,29 @@
                                             "intro": "Submitted on {startDate}. You will get a decision by {deadline}."
                                         }
                                     }
+                                }
+                            }
+                        }
+                    },
+                    "previewAccounts": {
+                        "title": "Preview accounts",
+                        "type": "array",
+                        "maxItems": 24,
+                        "description": "The portal accounts a page editor may preview a Mijn page as, besides the example residents of an installed example set (mijn-pages-on-grid REQ-MPG-009). `account` is the portal account's id, `role` the role the edit mode names beside the name (\"eigenaar\"). The preview reads under that account's scope, read only, and every preview is in the audit trail. Empty offers the example residents only.",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                                "account"
+                            ],
+                            "properties": {
+                                "account": {
+                                    "type": "string",
+                                    "maxLength": 64
+                                },
+                                "role": {
+                                    "type": "string",
+                                    "maxLength": 80
                                 }
                             }
                         }
@@ -4601,10 +4719,26 @@
                                     "description": "Leave the block out of the page.",
                                     "example": false
                                 },
+                                "heading": {
+                                    "type": "boolean",
+                                    "description": "False draws the block without its heading, where the portal places it under another one (board rijkshuisstijl/PtOverview draws the to-do card under the greeting). A tasks block without a heading shows only while it has rows. Empty: as the app wrote the block.",
+                                    "example": false
+                                },
                                 "open": {
                                     "type": "boolean",
                                     "description": "A cases block only: true lists open cases only, false lists the closed cases too, after the open ones, each with how it ended. Empty: as the app wrote the block.",
                                     "example": false
+                                },
+                                "allCount": {
+                                    "type": "boolean",
+                                    "description": "An inbox or cases block only: true writes how many there are after the link to all of them (board rijkshuisstijl/PtOverview: 'Alle berichten (14)', 'Alle zaken (5)'): every message of the block's inbox, every case of its collection. Empty: the link alone, as before.",
+                                    "example": true
+                                },
+                                "button": {
+                                    "type": "string",
+                                    "enum": ["secondary"],
+                                    "description": "A tasks block only: secondary draws the button on a highlight card as the secondary one (board rijkshuisstijl/PtOverview: 'Document toevoegen' white with an edge). Empty: the primary button, as before.",
+                                    "example": "secondary"
                                 },
                                 "drafts": {
                                     "type": "boolean",
@@ -4614,6 +4748,11 @@
                                 "upload": {
                                     "type": "boolean",
                                     "description": "A documents block only: false leaves out its add button, so the block lists the documents only. Empty: as the app wrote the block.",
+                                    "example": false
+                                },
+                                "withdraw": {
+                                    "type": "boolean",
+                                    "description": "A citizenCase block only: false leaves out its withdraw button, where the portal words the right to withdraw elsewhere (board rijkshuisstijl/PtCase links it inside Uw rechten). The resident's questions and fields stay. Empty: as the app wrote the block.",
                                     "example": false
                                 },
                                 "reached": {
@@ -4645,6 +4784,40 @@
                                     "description": "A detail block only: the fields it leaves out, such as the team a side note already shows (board kvk/PtStatus). Empty: every field, as before.",
                                     "example": [
                                         "assignedGroupPublicName"
+                                    ]
+                                },
+                                "fieldOrder": {
+                                    "type": "array",
+                                    "maxItems": 20,
+                                    "items": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,79}(:[^\\x00-\\x1f]{1,80})?$"
+                                    },
+                                    "description": "A detail block only: the fields it draws first, in this order; `<field>:<label>` names one fact of a field of facts (format facts) by the label it is stored under. Fields not named follow in their own order (board rijkshuisstijl/PtCase: Contact after Behandeld door). Empty: the app's order, as before.",
+                                    "example": [
+                                        "portalFacts",
+                                        "assignedGroupPublicName",
+                                        "portalFacts:Contact"
+                                    ]
+                                },
+                                "joinFacts": {
+                                    "type": "array",
+                                    "maxItems": 5,
+                                    "items": {
+                                        "type": "object",
+                                        "required": ["field", "facts", "label", "template"],
+                                        "properties": {
+                                            "field": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,79}$", "description": "The field of facts."},
+                                            "facts": {"type": "array", "minItems": 2, "maxItems": 4, "items": {"type": "string", "maxLength": 120}, "description": "The facts read as one, by the label they are stored under, in the template's order."},
+                                            "label": {"type": "string", "maxLength": 120, "description": "The joined fact's label."},
+                                            "labels": {"type": "object", "description": "The label per language ('en')."},
+                                            "template": {"type": "string", "maxLength": 120, "description": "The joined fact's text: {1}, {2} ... the facts' texts."},
+                                            "templates": {"type": "object", "description": "The template per language ('en')."}
+                                        }
+                                    },
+                                    "description": "A detail block only: facts of a field of facts it reads as one, in the place of the first (board rijkshuisstijl/PtCase 'Periode 1 januari 2025 tot 1 november 2026'). A join one of whose facts is missing joins nothing. Empty: every fact on its own, as before.",
+                                    "example": [
+                                        {"field": "portalFacts", "facts": ["Periode van", "Periode tot"], "label": "Periode", "labels": {"en": "Period"}, "template": "{1} tot {2}", "templates": {"en": "{1} to {2}"}}
                                     ]
                                 },
                                 "doneWhen": {
@@ -5239,7 +5412,7 @@
                     "authentication": {
                         "title": "Authentication",
                         "type": "object",
-                        "description": "How visitors to THIS portal authenticate (ADR-086 §8). Absent or unparseable configuration fails closed to public READ-ONLY — never to an authenticated-looking session, and never granting write.",
+                        "description": "How visitors to THIS portal authenticate (ADR-086 §8). Absent or unparseable configuration fails closed to public READ-ONLY, never to an authenticated-looking session, and never granting write.",
                         "properties": {
                             "modes": {
                                 "title": "Modes",
@@ -5568,6 +5741,31 @@
                                                 "type": "string",
                                                 "description": "Where the link goes."
                                             }
+                                        }
+                                    },
+                                    "linkSent": {
+                                        "title": "After a sign-in link is asked for",
+                                        "type": "object",
+                                        "description": "The page the portal shows after Send me a sign-in link, in place of the one sentence under the form: a heading, an intro, the steps, help when no mail comes, a card with the address the link went to and a button to send it again after a minute, tiles and a line for staff. It shows the same page for a known and an unknown address. Empty keeps the sentence.",
+                                        "properties": {
+                                            "title": {"type": "string", "description": "The heading, such as Kijk in je mail."},
+                                            "intro": {"type": "string", "description": "One or two sentences under the heading."},
+                                            "steps": {"type": "array", "description": "The numbered steps, each a title and a text.", "items": {"type": "object", "properties": {"title": {"type": "string"}, "text": {"type": "string"}}}},
+                                            "help": {"type": "object", "description": "What to do when no mail comes.", "properties": {"title": {"type": "string"}, "text": {"type": "string"}}},
+                                            "card": {
+                                                "type": "object",
+                                                "description": "The card beside the steps. sentLine may name {time}, the time the link was asked for; resendWait names {time}, the wait left.",
+                                                "properties": {
+                                                    "title": {"type": "string"},
+                                                    "sentLine": {"type": "string"},
+                                                    "resend": {"type": "string"},
+                                                    "resendWait": {"type": "string"},
+                                                    "otherAddress": {"type": "string"},
+                                                    "note": {"type": "string"}
+                                                }
+                                            },
+                                            "tiles": {"type": "array", "description": "Tiles under the steps, each a title, a text and one link.", "items": {"type": "object", "properties": {"title": {"type": "string"}, "text": {"type": "string"}, "link": {"type": "object", "properties": {"label": {"type": "string"}, "href": {"type": "string"}}}}}},
+                                            "staffLink": {"type": "object", "description": "A line for staff with a link to where they work.", "properties": {"text": {"type": "string"}, "label": {"type": "string"}, "href": {"type": "string"}}}
                                         }
                                     },
                                     "panel": {
@@ -6996,7 +7194,7 @@
                                 "items": {
                                     "title": "Sub-items",
                                     "type": "array",
-                                    "description": "One level of sub-items. A sub-item MUST NOT declare its own `items` — three-level nesting is rejected.",
+                                    "description": "One level of sub-items. A sub-item MUST NOT declare its own `items`. Three-level nesting is rejected.",
                                     "items": {
                                         "type": "object",
                                         "not": {
@@ -7059,7 +7257,7 @@
                     "portal": {
                         "title": "Portal",
                         "type": "string",
-                        "description": "The portal this menu belongs to. REQUIRED — an unscoped content object cannot be served, because resolution starts from the site.",
+                        "description": "The portal this menu belongs to. REQUIRED. An unscoped content object cannot be served, because resolution starts from the site.",
                         "example": "open-tilburg"
                     }
                 }
@@ -7067,7 +7265,7 @@
             "page": {
                 "slug": "page",
                 "icon": "FileDocument",
-                "version": "0.9.0",
+                "version": "0.12.0",
                 "title": "Page",
                 "configuration": {
                     "objectNameField": "title",
@@ -7122,7 +7320,7 @@
                     "status": {
                         "title": "Status",
                         "type": "string",
-                        "description": "Lifecycle status. An unpublished page is not served, and its absence is indistinguishable from a route that does not exist — no existence oracle.",
+                        "description": "Lifecycle status. An unpublished page is not served, and its absence is indistinguishable from a route that does not exist, no existence oracle.",
                         "enum": [
                             "draft",
                             "published"
@@ -7218,6 +7416,44 @@
                                     "gap": 56
                                 }
                             },
+                            "trail": {
+                                "title": "Trail",
+                                "type": "array",
+                                "description": "For a grid body: the crumbs above the page, read in place of the trail derived from its route, followed by the page's own title. Each crumb has words and an in-site route ('/...'); at most five; a crumb without either is left out.",
+                                "maxItems": 5,
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "label": {
+                                            "title": "Words",
+                                            "type": "string"
+                                        },
+                                        "route": {
+                                            "title": "Route",
+                                            "type": "string",
+                                            "pattern": "^/(?!/)"
+                                        }
+                                    },
+                                    "required": [
+                                        "label",
+                                        "route"
+                                    ]
+                                },
+                                "example": [
+                                    {
+                                        "label": "Alle diensten",
+                                        "route": "/diensten"
+                                    }
+                                ]
+                            },
+                            "columnGap": {
+                                "title": "Room between columns",
+                                "type": "integer",
+                                "description": "For a grid body: the room between its columns in pixels (0 to 160), in place of the set's own gap; rows keep the set's gap and a main column beside an aside keeps the aside's gap. Another value is ignored.",
+                                "minimum": 0,
+                                "maximum": 160,
+                                "example": 40
+                            },
                             "bands": {
                                 "title": "Rows on a band",
                                 "type": "array",
@@ -7260,7 +7496,7 @@
                             "markdown": {
                                 "title": "Markdown",
                                 "type": "string",
-                                "description": "Markdown SOURCE for a markdown body. Served as source, never converted to HTML by the API — a consumer that renders markdown itself needs no parsing step, and no fidelity is lost to a round-trip.",
+                                "description": "Markdown SOURCE for a markdown body. Served as source, never converted to HTML by the API. A consumer that renders markdown itself needs no parsing step, and no fidelity is lost to a round-trip.",
                                 "example": "## Over ons\n\nWij zijn ..."
                             },
                             "articleRef": {
@@ -7272,7 +7508,7 @@
                             "widgets": {
                                 "title": "Widgets",
                                 "type": "array",
-                                "description": "Widget placements for a grid body, in the canonical manifest-v2 widgetEntry shape. gridX + gridWidth must not exceed 12 — a constraint JSON Schema cannot express over siblings, enforced at render time with the existing canonical message.",
+                                "description": "Widget placements for a grid body, in the canonical manifest-v2 widgetEntry shape. gridX + gridWidth must not exceed 12: a constraint JSON Schema cannot express over siblings, enforced at render time with the existing canonical message.",
                                 "items": {
                                     "type": "object",
                                     "required": [
@@ -7292,7 +7528,7 @@
                                         "widgetKey": {
                                             "title": "Widget key",
                                             "type": "string",
-                                            "description": "Registry key identifying the widget component. Resolved against nc-vue's communal dashboardWidgetRegistry — the SAME catalog LaunchPad and OpenBuild consume. Only entries flagged public render at a public origin; anything else renders an inert placeholder.",
+                                            "description": "Registry key identifying the widget component. Resolved against nc-vue's communal dashboardWidgetRegistry: the SAME catalog LaunchPad and OpenBuild consume. Only entries flagged public render at a public origin; anything else renders an inert placeholder.",
                                             "example": "markdown"
                                         },
                                         "slot": {
@@ -7357,7 +7593,7 @@
                     "draftBody": {
                         "title": "Draft body",
                         "type": "object",
-                        "description": "UNPUBLISHED work in progress on this page's content, in exactly the shape of `body`. The content API projects `body` and never this field, so a draft is invisible to every consumer until it is published — publishing promotes this into `body` and clears it, discarding clears it and leaves `body` untouched.",
+                        "description": "UNPUBLISHED work in progress on this page's content, in exactly the shape of `body`. The content API projects `body` and never this field, so a draft is invisible to every consumer until it is published. Publishing promotes this into `body` and clears it, discarding clears it and leaves `body` untouched.",
                         "required": [
                             "type"
                         ],
@@ -7396,6 +7632,36 @@
                                     "width": 340,
                                     "gap": 56
                                 }
+                            },
+                            "trail": {
+                                "title": "Trail",
+                                "type": "array",
+                                "description": "For a grid body: the crumbs above the page, read in place of the trail derived from its route, followed by the page's own title. Each crumb has words and an in-site route ('/...'); at most five; a crumb without either is left out.",
+                                "maxItems": 5,
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "label": {
+                                            "title": "Words",
+                                            "type": "string"
+                                        },
+                                        "route": {
+                                            "title": "Route",
+                                            "type": "string",
+                                            "pattern": "^/(?!/)"
+                                        }
+                                    },
+                                    "required": [
+                                        "label",
+                                        "route"
+                                    ]
+                                },
+                                "example": [
+                                    {
+                                        "label": "Alle diensten",
+                                        "route": "/diensten"
+                                    }
+                                ]
                             },
                             "bands": {
                                 "title": "Rows on a band",
@@ -7439,13 +7705,13 @@
                             "markdown": {
                                 "title": "Markdown",
                                 "type": "string",
-                                "description": "Markdown SOURCE for a markdown body. Served as source, never converted to HTML by the API — a consumer that renders markdown itself needs no parsing step, and no fidelity is lost to a round-trip.",
+                                "description": "Markdown SOURCE for a markdown body. Served as source, never converted to HTML by the API. A consumer that renders markdown itself needs no parsing step, and no fidelity is lost to a round-trip.",
                                 "example": "## Over ons\n\nWij zijn ..."
                             },
                             "widgets": {
                                 "title": "Widgets",
                                 "type": "array",
-                                "description": "Widget placements for a grid body, in the canonical manifest-v2 widgetEntry shape. gridX + gridWidth must not exceed 12 — a constraint JSON Schema cannot express over siblings, enforced at render time with the existing canonical message.",
+                                "description": "Widget placements for a grid body, in the canonical manifest-v2 widgetEntry shape. gridX + gridWidth must not exceed 12: a constraint JSON Schema cannot express over siblings, enforced at render time with the existing canonical message.",
                                 "items": {
                                     "type": "object",
                                     "required": [
@@ -7465,7 +7731,7 @@
                                         "widgetKey": {
                                             "title": "Widget key",
                                             "type": "string",
-                                            "description": "Registry key identifying the widget component. Resolved against nc-vue's communal dashboardWidgetRegistry — the SAME catalog LaunchPad and OpenBuild consume. Only entries flagged public render at a public origin; anything else renders an inert placeholder.",
+                                            "description": "Registry key identifying the widget component. Resolved against nc-vue's communal dashboardWidgetRegistry: the SAME catalog LaunchPad and OpenBuild consume. Only entries flagged public render at a public origin; anything else renders an inert placeholder.",
                                             "example": "markdown"
                                         },
                                         "slot": {
@@ -7530,8 +7796,14 @@
                     "portal": {
                         "title": "Portal",
                         "type": "string",
-                        "description": "The portal this page belongs to. REQUIRED — content is always resolved within a site.",
-                        "example": "open-tilburg"
+                        "description": "The portal this page belongs to, by its slug. REQUIRED. Content is always resolved within a site. The form offers the existing portals to choose from, and a save naming a portal that does not exist is refused.",
+                        "example": "open-tilburg",
+                        "x-options-from": {
+                            "register": "portaliq",
+                            "schema": "portal",
+                            "valueField": "slug",
+                            "labelField": "title"
+                        }
                     },
                     "parent": {
                         "title": "Parent page",
@@ -7550,8 +7822,12 @@
             "glossaryTerm": {
                 "slug": "glossaryTerm",
                 "icon": "BookAlphabet",
-                "version": "0.2.0",
+                "version": "0.2.1",
                 "title": "Glossary Term",
+                "configuration": {
+                    "objectNameField": "term",
+                    "objectDescriptionField": "definition"
+                },
                 "authorization": {
                     "read": [
                         {
@@ -7603,7 +7879,7 @@
                     "source": {
                         "title": "Source",
                         "type": "string",
-                        "description": "Where the definition comes from — a statute, a standard, or a published vocabulary.",
+                        "description": "Where the definition comes from: a statute, a standard, or a published vocabulary.",
                         "example": "Wet open overheid, artikel 4.1"
                     },
                     "relations": {
@@ -7619,7 +7895,7 @@
                     "portal": {
                         "title": "Portal",
                         "type": "string",
-                        "description": "The portal this term belongs to. REQUIRED — a relation to a term on another portal is rejected.",
+                        "description": "The portal this term belongs to. REQUIRED. A relation to a term on another portal is rejected.",
                         "example": "open-tilburg"
                     }
                 }
@@ -9146,7 +9422,7 @@
                     "sourceApp": {
                         "title": "Source app",
                         "type": "string",
-                        "description": "The contributing app that requested this form via LandingPageRequestedEvent — used to resolve the consumer event class a submission is relayed to.",
+                        "description": "The contributing app that requested this form via LandingPageRequestedEvent, used to resolve the consumer event class a submission is relayed to.",
                         "example": "pipelinq"
                     },
                     "externalReference": {
@@ -9158,7 +9434,7 @@
                     "campaign": {
                         "title": "Campaign",
                         "type": "object",
-                        "description": "The UTM campaign/source/medium the requesting app declared at creation time — distinct from the per-submission utmFirstTouch/utmLastTouch, which are what the VISITOR actually arrived through.",
+                        "description": "The UTM campaign/source/medium the requesting app declared at creation time: distinct from the per-submission utmFirstTouch/utmLastTouch, which are what the VISITOR actually arrived through.",
                         "properties": {
                             "campaign": {
                                 "title": "Campaign",
@@ -9300,184 +9576,6 @@
                             "draft"
                         ],
                         "example": "active"
-                    }
-                }
-            },
-            "landingPageSubmission": {
-                "slug": "landingPageSubmission",
-                "icon": "FileCheckOutline",
-                "version": "0.1.0",
-                "title": "Landing Page Submission",
-                "authorization": {
-                    "read": [
-                        "portaliq-medewerkers"
-                    ],
-                    "create": [],
-                    "update": [],
-                    "delete": [],
-                    "export": [
-                        "portaliq-medewerkers"
-                    ]
-                },
-                "description": "One anonymous visitor submission of a landing-page form (landing-page-provisioning). Never publicly (anonymously) readable — matching portalSubmission's own convention, an authenticated (staff) user may read it via the generic objects API. Unlike portalSubmission, this schema carries no subjectRef/organisation, because a landing-page visitor is not an authenticated portal account; reusing portalSubmission would either weaken its required fields for every other WMEBV consumer or stamp a fake subject onto an anonymous row. submittedAt and nonce are server-stamped; utmFirstTouch/utmLastTouch/referrer are client-observed advisory attribution data, not authorization-relevant (ADR-005).",
-                "type": "object",
-                "required": [
-                    "formId",
-                    "pageId",
-                    "portal",
-                    "sourceApp",
-                    "submittedAt",
-                    "nonce"
-                ],
-                "properties": {
-                    "formId": {
-                        "title": "Form id",
-                        "type": "string",
-                        "description": "The form this submission was made through.",
-                        "example": "00000000-0000-0000-0000-000000000000"
-                    },
-                    "pageId": {
-                        "title": "Page id",
-                        "type": "string",
-                        "example": "00000000-0000-0000-0000-000000000000",
-                        "description": "The bound page’s id."
-                    },
-                    "pageRoute": {
-                        "title": "Page route",
-                        "type": "string",
-                        "example": "/campagne/webinar-ai-2026q4",
-                        "description": "The bound page’s route, copied from the form at submission time."
-                    },
-                    "portal": {
-                        "title": "Portal",
-                        "type": "string",
-                        "example": "open-tilburg",
-                        "description": "The portal the page belongs to."
-                    },
-                    "sourceApp": {
-                        "title": "Source app",
-                        "type": "string",
-                        "description": "Copied from the bound form; used to resolve the consumer event class the submission is relayed to.",
-                        "example": "pipelinq"
-                    },
-                    "externalReference": {
-                        "title": "External reference",
-                        "type": "string",
-                        "example": "pipelinq:campaign:00000000-0000-0000-0000-000000000000",
-                        "description": "Copied unchanged from the bound form."
-                    },
-                    "campaign": {
-                        "title": "Campaign",
-                        "type": "object",
-                        "description": "Copied from the bound form’s own campaign block.",
-                        "properties": {
-                            "campaign": {
-                                "title": "Campaign",
-                                "type": "string",
-                                "description": "Copied from the bound form’s own campaign block."
-                            },
-                            "source": {
-                                "title": "Source",
-                                "type": "string",
-                                "description": "Copied from the bound form’s own campaign block."
-                            },
-                            "medium": {
-                                "title": "Medium",
-                                "type": "string",
-                                "description": "Copied from the bound form’s own campaign block."
-                            }
-                        }
-                    },
-                    "values": {
-                        "title": "Values",
-                        "type": "object",
-                        "description": "The whitelisted visible-field values the visitor submitted — only ids declared on the bound form’s fields[] ever appear here.",
-                        "additionalProperties": true,
-                        "example": {
-                            "name": "J. de Vries",
-                            "email": "JANE.DOE@EXAMPLE.COM"
-                        }
-                    },
-                    "utmFirstTouch": {
-                        "title": "UTM first touch",
-                        "type": "object",
-                        "properties": {
-                            "campaign": {
-                                "title": "Campaign",
-                                "type": "string",
-                                "description": "The utm_campaign query parameter, if present."
-                            },
-                            "source": {
-                                "title": "Source",
-                                "type": "string",
-                                "description": "The utm_source query parameter, if present."
-                            },
-                            "medium": {
-                                "title": "Medium",
-                                "type": "string",
-                                "description": "The utm_medium query parameter, if present."
-                            },
-                            "term": {
-                                "title": "Term",
-                                "type": "string",
-                                "description": "The utm_term query parameter, if present."
-                            },
-                            "content": {
-                                "title": "Content",
-                                "type": "string",
-                                "description": "The utm_content query parameter, if present."
-                            }
-                        },
-                        "description": "Campaign parameters captured client-side at the visitor’s first landing on this page, within the same browser session."
-                    },
-                    "utmLastTouch": {
-                        "title": "UTM last touch",
-                        "type": "object",
-                        "properties": {
-                            "campaign": {
-                                "title": "Campaign",
-                                "type": "string",
-                                "description": "The utm_campaign query parameter, if present."
-                            },
-                            "source": {
-                                "title": "Source",
-                                "type": "string",
-                                "description": "The utm_source query parameter, if present."
-                            },
-                            "medium": {
-                                "title": "Medium",
-                                "type": "string",
-                                "description": "The utm_medium query parameter, if present."
-                            },
-                            "term": {
-                                "title": "Term",
-                                "type": "string",
-                                "description": "The utm_term query parameter, if present."
-                            },
-                            "content": {
-                                "title": "Content",
-                                "type": "string",
-                                "description": "The utm_content query parameter, if present."
-                            }
-                        },
-                        "description": "Campaign parameters captured client-side at the visitor’s most recent landing on this page, within the same browser session."
-                    },
-                    "referrer": {
-                        "title": "Referrer",
-                        "type": "string",
-                        "description": "document.referrer captured at first touch, client-observed.",
-                        "example": "https://www.linkedin.com/"
-                    },
-                    "submittedAt": {
-                        "title": "Submitted at",
-                        "type": "string",
-                        "format": "date-time",
-                        "description": "Server-stamped, never client-supplied (ADR-005)."
-                    },
-                    "nonce": {
-                        "title": "Nonce",
-                        "type": "string",
-                        "description": "Server-generated (ISecureRandom), replay-resistance only — never client-supplied."
                     }
                 }
             },
@@ -10776,7 +10874,7 @@
                     ]
                 },
                 "icon": "FormSelect",
-                "version": "0.10.0",
+                "version": "0.11.0",
                 "title": "Portal Form Binding",
                 "description": "What a portal form page is bound to (portal-intake-form-as-an-object REQ-PIFO-001): a case type tuple, an audience, an optional form name, and the intake settings. The page keeps no field list of its own; the fields, their order and their presets come from the published form at render time, so a form edited in buildiq reaches the portal with no portal change.",
                 "type": "object",
@@ -11063,9 +11161,57 @@
                     "progress": {
                         "title": "Progress",
                         "type": "string",
-                        "enum": ["steps", "tasks"],
-                        "description": "How a form in parts shows its progress: 'steps' (default) the progress list above the form, 'tasks' a task list beside it with each part's state as a tag (Klaar, Bezig, Nog doen).",
+                        "enum": ["steps", "tasks", "line"],
+                        "description": "How a form in parts shows its progress: 'steps' (default) the progress list above the form, 'tasks' a task list beside it with each part's state as a tag (Klaar, Bezig, Nog doen), 'line' the parts on one line, each a number in a square and its title, the current one filled.",
                         "example": "tasks"
+                    },
+                    "progressFrom": {
+                        "title": "First part's number",
+                        "type": "integer",
+                        "enum": [0, 1],
+                        "description": "The number of the first part on the 'line' progress: 1 (default), or 0 when the first part is 'Voordat u begint'.",
+                        "example": 0
+                    },
+                    "aside": {
+                        "title": "Cards beside the form",
+                        "type": "array",
+                        "description": "Cards drawn beside the form at every step, the form then standing in a card of its own: what you need, what happens next, where to look first, where to get help. Each has a title, a text and/or lines; `ordered` numbers the lines, `tone: tint` puts the card on the site's tint, and `links` turns the first occurrence of each text into a link.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "title": {"title": "Card title", "type": "string", "description": "The card's heading."},
+                                "text": {"title": "Card text", "type": "string", "description": "The card's text."},
+                                "items": {"title": "Card lines", "type": "array", "description": "The card's lines.", "items": {"type": "string"}},
+                                "ordered": {"title": "Numbered", "type": "boolean", "description": "Whether the lines are numbered."},
+                                "tone": {"title": "Tone", "type": "string", "enum": ["plain", "tint"], "description": "'plain' (default) a bordered card, 'tint' the site's tint."},
+                                "links": {
+                                    "title": "Links",
+                                    "type": "array",
+                                    "description": "Words of the text or lines that link: the first occurrence of `text` links to `href` (site-relative or http(s)).",
+                                    "items": {"type": "object", "properties": {"text": {"type": "string"}, "href": {"type": "string"}}}
+                                }
+                            }
+                        },
+                        "example": [{"title": "En dan?", "items": ["U krijgt direct een ontvangstbevestiging."], "ordered": true}]
+                    },
+                    "stepButtons": {
+                        "title": "Step button words",
+                        "type": "object",
+                        "description": "Per step id, the step's own words: `next` for its 'Volgende stap' button and `back` ({label, href}) for a link out of the form beside it, such as 'Terug naar het overzicht'.",
+                        "additionalProperties": {
+                            "type": "object",
+                            "properties": {
+                                "next": {"type": "string"},
+                                "back": {"type": "object", "properties": {"label": {"type": "string"}, "href": {"type": "string"}}}
+                            }
+                        },
+                        "example": {"voordat-u-begint": {"next": "Start: uw verzoek", "back": {"label": "Terug naar het overzicht", "href": "/"}}}
+                    },
+                    "helpLink": {
+                        "title": "Help link at the title",
+                        "type": "boolean",
+                        "description": "Whether 'Hulp nodig?' shows at the form's title (default true); false when a card beside the form offers the help.",
+                        "example": false
                     },
                     "addressLookup": {
                         "title": "Address lookup",
@@ -11165,6 +11311,11 @@
                                         "title": "Required",
                                         "type": "boolean",
                                         "description": "Whether the form cannot be sent without it."
+                                    },
+                                    "step": {
+                                        "title": "Step",
+                                        "type": "string",
+                                        "description": "The id of the step it is asked on, which cannot be left without it when required; absent, or a step the form lacks, means the review step."
                                     }
                                 }
                             },
@@ -11177,6 +11328,11 @@
                                         "title": "Required",
                                         "type": "boolean",
                                         "description": "Whether the form cannot be sent without it."
+                                    },
+                                    "step": {
+                                        "title": "Step",
+                                        "type": "string",
+                                        "description": "The id of the step it is asked on, which cannot be left without it when required; absent, or a step the form lacks, means the review step."
                                     }
                                 }
                             }
@@ -11316,198 +11472,6 @@
                         ],
                         "description": "Only a published binding renders.",
                         "example": "published"
-                    }
-                }
-            },
-            "portalIntakeSubmission": {
-                "slug": "portalIntakeSubmission",
-                "authorization": {
-                    "read": [
-                        "portaliq-medewerkers"
-                    ],
-                    "export": [
-                        "portaliq-medewerkers"
-                    ]
-                },
-                "icon": "FormSelect",
-                "version": "0.6.0",
-                "title": "Portal Intake Submission",
-                "description": "A submitted intake form, acknowledged with a reference before the case exists (REQ-PIFO-005). The state on this row is the truth the reference page reads: `queued`, `registered` or `failed`. The page never says a case exists before one does.",
-                "type": "object",
-                "required": [
-                    "reference",
-                    "portal",
-                    "state"
-                ],
-                "properties": {
-                    "reference": {
-                        "title": "Reference",
-                        "type": "string",
-                        "description": "What the citizen was given to come back with.",
-                        "example": "AANVRAAG-7F3K9Q"
-                    },
-                    "portal": {
-                        "title": "Portal",
-                        "type": "string",
-                        "description": "The portal it was submitted on.",
-                        "example": "gemeente-x"
-                    },
-                    "route": {
-                        "title": "Route",
-                        "type": "string",
-                        "description": "The form page it came from.",
-                        "example": "aanvragen/verhuizing"
-                    },
-                    "subjectRef": {
-                        "title": "Subject reference",
-                        "type": "string",
-                        "description": "The portal identity that submitted, when there was one. Empty for an anonymous submission.",
-                        "example": ""
-                    },
-                    "origin": {
-                        "title": "Origin",
-                        "type": "string",
-                        "description": "The origin an embedded submission was framed on (embedded-intake-form REQ-EIF-003). Empty when submitted on the portal itself.",
-                        "example": "https://www.gemeente-x.nl"
-                    },
-                    "answers": {
-                        "title": "Answers",
-                        "type": "object",
-                        "description": "What was submitted, as validated against the form's schema.",
-                        "example": {
-                            "postcode": "1234 AB"
-                        }
-                    },
-                    "state": {
-                        "title": "State",
-                        "type": "string",
-                        "enum": [
-                            "queued",
-                            "registered",
-                            "failed",
-                            "awaiting-cosign",
-                            "not-cosigned"
-                        ],
-                        "description": "Where the submission has got to. `failed` is shown to the citizen with what to do, never hidden.",
-                        "example": "queued"
-                    },
-                    "failureReason": {
-                        "title": "Failure reason",
-                        "type": "string",
-                        "description": "Why the create failed, for the administrator's list.",
-                        "example": "The case app refused the create."
-                    },
-                    "caseId": {
-                        "title": "Case id",
-                        "type": "string",
-                        "description": "The case created from this submission, once one exists.",
-                        "example": ""
-                    },
-                    "externalReference": {
-                        "title": "External reference",
-                        "type": "string",
-                        "description": "The reference the receiving app minted, such as a Woo request's `WOO-2026-1A2B3C`. Set only once the submission is registered.",
-                        "example": "WOO-2026-1A2B3C"
-                    },
-                    "dueAt": {
-                        "title": "Due at",
-                        "type": "string",
-                        "format": "date-time",
-                        "description": "The statutory due date the receiving app armed, such as a Woo request's decision term. Set only when a term runs, so the reference page never quotes a deadline nobody started.",
-                        "example": "2026-11-02T09:00:00+00:00"
-                    },
-                    "submittedAt": {
-                        "title": "Submitted at",
-                        "type": "string",
-                        "format": "date-time",
-                        "description": "When it was submitted.",
-                        "example": "2026-09-18T09:00:00+00:00"
-                    },
-                    "statements": {
-                        "title": "Accepted statements",
-                        "type": "array",
-                        "description": "The statements the resident accepted when sending: the key, the version of the text and the moment.",
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "key": {
-                                    "title": "Statement key",
-                                    "type": "string",
-                                    "description": "`truth` or `privacy`."
-                                },
-                                "textVersion": {
-                                    "title": "Text version",
-                                    "type": "string",
-                                    "description": "The version of the statement text the resident saw."
-                                },
-                                "acceptedAt": {
-                                    "title": "Accepted at",
-                                    "type": "string",
-                                    "format": "date-time",
-                                    "description": "When the statement was accepted."
-                                }
-                            }
-                        }
-                    },
-                    "computed": {
-                        "title": "Calculated and decided fields",
-                        "type": "array",
-                        "description": "The names of the fields the portal worked out or a decision filled, as against answers the resident typed. Delivery marks them computed.",
-                        "items": {
-                            "type": "string"
-                        }
-                    },
-                    "decisions": {
-                        "title": "Decisions",
-                        "type": "object",
-                        "widget": "json",
-                        "description": "The outcome the rule engine gave for each decided step, by step id, asked again when the form was sent."
-                    },
-                    "filledBy": {
-                        "title": "Filled in by",
-                        "type": "object",
-                        "widget": "json",
-                        "description": "The employee who filled the form in for the applicant: uid and display name. Empty when the applicant filled it in."
-                    },
-                    "applicant": {
-                        "title": "Applicant",
-                        "type": "object",
-                        "widget": "json",
-                        "description": "Who the request is for when an employee filled it in: a kind (bsn, kvk or named) and the value."
-                    },
-                    "cosign": {
-                        "title": "Co-signature",
-                        "type": "object",
-                        "widget": "json",
-                        "description": "The co-signature the form asked for: state (awaiting, signed, refused or expired), the co-signer address, the time and the co-signer subject."
-                    },
-                    "verifiedEmails": {
-                        "title": "Verified e-mail addresses",
-                        "type": "array",
-                        "widget": "json",
-                        "description": "The e-mail addresses the resident verified with a code before sending, each with the time."
-                    },
-                    "confirmationMailState": {
-                        "title": "Confirmation mail state",
-                        "type": "string",
-                        "enum": [
-                            "sent",
-                            "failed"
-                        ],
-                        "description": "Whether the confirmation mail went out. Failed lists the submission under Bevestiging mislukt."
-                    },
-                    "paymentIntentId": {
-                        "title": "Payment intent",
-                        "type": "string",
-                        "description": "The id of the payment the case app created for this request. The payment state is read from this record, never from the address the resident returns on.",
-                        "example": ""
-                    },
-                    "registeredAt": {
-                        "title": "Registered at",
-                        "type": "string",
-                        "format": "date-time",
-                        "description": "When the case was created.",
-                        "example": ""
                     }
                 }
             },
@@ -11856,6 +11820,114 @@
                     }
                 }
             },
+            "portalPageGrid": {
+                "slug": "portalPageGrid",
+                "icon": "ViewGridOutline",
+                "version": "0.2.0",
+                "configuration": {
+                    "uniqueConstraints": [
+                        {
+                            "name": "onePerPage",
+                            "properties": [
+                                "portal",
+                                "app",
+                                "page"
+                            ],
+                            "action": "refuse"
+                        }
+                    ]
+                },
+                "title": "Portal page grid",
+                "authorization": {
+                    "read": [
+                        "portaliq-medewerkers"
+                    ],
+                    "export": [
+                        "portaliq-medewerkers"
+                    ]
+                },
+                "description": "The grid layout of one contribution page (a Mijn page) on one portal: which of the contribution's blocks show where, beside what. At most one per portal, app and page; it is never written into the app's `portalPage` nor into the `portal`, so re-provisioning keeps the layout. Writes are governed by the page editor groups (REQ-MPG-007); residents read it only through the portal API.",
+                "type": "object",
+                "required": [
+                    "portal",
+                    "app",
+                    "page"
+                ],
+                "properties": {
+                    "portal": {
+                        "title": "Portal",
+                        "type": "string",
+                        "description": "The slug of the portal this layout belongs to.",
+                        "example": "zuiddrecht"
+                    },
+                    "app": {
+                        "title": "App",
+                        "type": "string",
+                        "description": "The id of the app whose contribution holds the page.",
+                        "example": "dossiq"
+                    },
+                    "page": {
+                        "title": "Page",
+                        "type": "string",
+                        "description": "The contribution page's key within the app's contribution.",
+                        "example": "mijn-zaken"
+                    },
+                    "body": {
+                        "title": "Body",
+                        "type": "object",
+                        "description": "The published grid, `{type: 'grid', widgets}`, in the stored widget shape of a `page` body: `{id, widgetKey, slot?, gridX, gridY, gridWidth, gridHeight, props?}`. The portal API hands the site this and never `draftBody`.",
+                        "required": [
+                            "type"
+                        ],
+                        "properties": {
+                            "type": {
+                                "title": "Body type",
+                                "type": "string",
+                                "description": "Always `grid`: a Mijn page is laid out on the shared 12-column grid.",
+                                "enum": [
+                                    "grid"
+                                ],
+                                "example": "grid"
+                            },
+                            "widgets": {
+                                "title": "Widgets",
+                                "type": "array",
+                                "description": "The placed widgets. A `mijn<Type>` widget names the contribution's block it shows in `props.block`.",
+                                "items": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "draftBody": {
+                        "title": "Draft body",
+                        "type": "object",
+                        "description": "UNPUBLISHED work in progress on this page's grid, in exactly the shape of `body`. Never served to the site. Publishing promotes it into `body` and clears it; discarding clears it and leaves `body` untouched.",
+                        "required": [
+                            "type"
+                        ],
+                        "properties": {
+                            "type": {
+                                "title": "Body type",
+                                "type": "string",
+                                "description": "Always `grid`: a Mijn page is laid out on the shared 12-column grid.",
+                                "enum": [
+                                    "grid"
+                                ],
+                                "example": "grid"
+                            },
+                            "widgets": {
+                                "title": "Widgets",
+                                "type": "array",
+                                "description": "The placed widgets. A `mijn<Type>` widget names the contribution's block it shows in `props.block`.",
+                                "items": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
             "sharedBlock": {
                 "slug": "sharedBlock",
                 "icon": "ViewDashboardOutline",
@@ -12196,7 +12268,7 @@
                     "audience": {
                         "title": "Audience",
                         "type": "string",
-                        "description": "Which portal audience this poll is addressed to. Open string set, matching portalAccount.audience (contract v2 A2) — e.g. parent.",
+                        "description": "Which portal audience this poll is addressed to. Open string set, matching portalAccount.audience (contract v2 A2): e.g. parent.",
                         "example": "parent"
                     },
                     "organisation": {
@@ -12624,7 +12696,7 @@
                     "target": {
                         "title": "Target",
                         "type": "object",
-                        "description": "Audience this item is targeted at. At least one of schoolRef/groupRefs/childRefs MUST be present; NewsAudienceMatcher treats them as an OR — any match includes the item.",
+                        "description": "Audience this item is targeted at. At least one of schoolRef/groupRefs/childRefs MUST be present; NewsAudienceMatcher treats them as an OR. Any match includes the item.",
                         "properties": {
                             "schoolRef": {
                                 "title": "School",
@@ -12710,7 +12782,7 @@
                         "items": {
                             "type": "string"
                         },
-                        "description": "References/URLs to attached photos. Withheld from every read when any targeted child's photo consent is not granted (NewsPhotoConsentGate) — the item's title/body still deliver.",
+                        "description": "References/URLs to attached photos. Withheld from every read when any targeted child's photo consent is not granted (NewsPhotoConsentGate). The item's title/body still deliver.",
                         "example": []
                     },
                     "readReceipts": {
@@ -12817,7 +12889,7 @@
                         "title": "Sent at",
                         "type": "string",
                         "format": "date-time",
-                        "description": "Null until sent. Stamped server-side by NewsletterController::send — never client-writable. A send is refused (this stays null) when the resolved audience is zero (NewsletterPreflightService)."
+                        "description": "Null until sent. Stamped server-side by NewsletterController::send, never client-writable. A send is refused (this stays null) when the resolved audience is zero (NewsletterPreflightService)."
                     },
                     "archived": {
                         "title": "Archived",
@@ -14343,72 +14415,6 @@
                         "format": "date-time",
                         "example": "2026-10-06T14:02:00+02:00",
                         "description": "When the last change was saved. Stamped by portaliq on every write."
-                    }
-                }
-            },
-            "portalDraft": {
-                "slug": "portalDraft",
-                "icon": "FormSelect",
-                "version": "0.1.0",
-                "title": "Portal draft",
-                "authorization": {
-                    "read": [
-                        "admin"
-                    ],
-                    "create": [],
-                    "update": [],
-                    "delete": [],
-                    "export": [
-                        "admin"
-                    ]
-                },
-                "description": "The half-filled answers of a create or endpoint action, kept for the signed-in resident who typed them (site-multi-step-forms). Read and written only through portaliq's own draft routes, scoped to the subject, never sent to the contributing app. Removed when the action is sent and by the purge job after the retention the action declared. File answers are not kept.",
-                "type": "object",
-                "required": [
-                    "kind",
-                    "subjectRef",
-                    "actionKey",
-                    "expiresAt"
-                ],
-                "properties": {
-                    "kind": {
-                        "title": "Kind",
-                        "type": "string",
-                        "description": "Always `draft`; lets the purge job find every draft.",
-                        "example": "draft"
-                    },
-                    "subjectRef": {
-                        "title": "Subject reference",
-                        "type": "string",
-                        "description": "The signed-in resident the draft belongs to.",
-                        "example": "subject-1"
-                    },
-                    "actionKey": {
-                        "title": "Action",
-                        "type": "string",
-                        "description": "The contributing app and the action, as `app/action`.",
-                        "example": "dossiq/woo-request"
-                    },
-                    "answers": {
-                        "title": "Answers",
-                        "type": "object",
-                        "description": "The visible answers so far, without files.",
-                        "example": {
-                            "omschrijving": "Alle stukken over de rotonde"
-                        }
-                    },
-                    "step": {
-                        "title": "Step",
-                        "type": "string",
-                        "description": "The id of the step the resident reached.",
-                        "example": "step-2"
-                    },
-                    "expiresAt": {
-                        "title": "Expires at",
-                        "type": "string",
-                        "format": "date-time",
-                        "description": "When the purge job deletes the draft.",
-                        "example": "2026-11-01T12:00:00+00:00"
                     }
                 }
             },

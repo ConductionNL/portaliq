@@ -40,9 +40,9 @@ through that block or the public content API.
 
 The site SHALL adopt a `#token=` fragment, strip it from the address, keep the
 bearer in one store, and read the session from `/portal/api/session`. The
-shared portal API adapter SHALL read that same store. A bearer kept by the React
-portal under localStorage `portaliq_token` SHALL be adopted once or the resident
-SHALL be asked to sign in again; it SHALL NOT be ignored silently.
+shared portal API adapter SHALL read that same store and SHALL send no bearer
+when it is given none. The site SHALL NOT read, copy or remove a bearer from
+localStorage.
 
 #### Scenario: A callback fragment signs the resident in
 - **GIVEN** a browser landing on `/site?portal=wilgenboom#token=abc`
@@ -658,7 +658,6 @@ A site component that gives a link the `utrecht-button-link` classes MUST import
 - WHEN a visitor who is not signed in opens the site
 - THEN "Inloggen met DigiD" in the page body draws as the theme's primary button
 - AND its colour is not the browser's rgb(0, 0, 238)
-- @e2e exclude pinned by `tests/ways-in-screens.spec.mjs` ("a button link ships its stylesheet, so a sign-in link never falls back to browser blue"); checked live on the Wilgenboom portal
 
 ### Requirement: The account pages speak the page's language
 
@@ -669,7 +668,6 @@ Every account page (my cases, access to cases, my details, my account, contacts,
 - WHEN they open "Toegang tot zaken"
 - THEN the introduction reads "Wie zaken voor u mag regelen, en voor wie u zaken regelt."
 - AND the DigiD note reads "Machtigen via DigiD Machtigen"
-- @e2e exclude pinned by `tests/account-pages-language.spec.mjs`; the live check on the rehearsal follows the merge
 
 ### Requirement: A mandate is named by its party
 
@@ -679,14 +677,12 @@ A mandate's `label` MUST be the name of the party it acts for, as the holder rea
 - GIVEN Linda Bakker holds the example mandate for Henk Bakker
 - WHEN she chooses to act for him
 - THEN the bar reads "U regelt nu zaken voor Henk Bakker"
-- @e2e exclude pinned by `tests/account-pages-language.spec.mjs` "an example mandate is named by its party, not by a sentence"
 
 ### Requirement: A date and time reads to the minute
 
 A `datetime` cell in a collection and a date on an inbox message SHALL read as the day and the time to the minute in the page's language, without seconds.
 
 #### Scenario: A meeting on the Vergaderkalender
-@e2e exclude formatting rule; covered by tests/date-times-to-the-minute.spec.mjs
 - **GIVEN** a meeting at 19:30 on 24 September 2026
 - **WHEN** a resident reads the Vergaderkalender in Dutch
 - **THEN** the date column reads "24-9-2026, 19:30"
@@ -756,3 +752,31 @@ the resident is editing, sending or confirming. At 0 the page MUST read once.
 - GIVEN a portal without caseRefreshSeconds
 - WHEN a resident opens a case page
 - THEN the case is read once
+
+### Requirement: An open record page follows its record when the portal asks for it
+
+A portal MAY set `caseRefreshSeconds`. When it is above 0 a record page MUST read
+its record collection again at that interval (at least 5 seconds), in place,
+without a loading state, so the record head, its status badge and the blocks over
+the open record show a status the handler sets without a reload. It MUST NOT read
+while the tab is hidden or the resident is sending something on the page. A failed
+read MUST keep what the page shows. A steps block MUST read its steps again when
+the open record's revision changes. At 0 the page MUST read once.
+
+#### Scenario: The handler moves the case
+
+- GIVEN portal mijn-kvk with caseRefreshSeconds 15 and a business on its case's record page
+- WHEN the clerk moves the case to "In behandeling"
+- THEN within 15 seconds the record head's badge and the steps block show the new status without a reload
+
+#### Scenario: A read fails
+
+- GIVEN a record page that follows its record
+- WHEN a read of the record collection fails
+- THEN the page keeps the record, its head and its steps as they were
+
+#### Scenario: A portal without the setting
+
+- GIVEN a portal without caseRefreshSeconds
+- WHEN a resident opens a record page
+- THEN the record collection is read once

@@ -68,7 +68,7 @@ class SettingsController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/settings-management/spec.md#REQ-CFG-001
-	 * @spec openspec/changes/instance-loopback-self-calls/specs/instance-loopback/spec.md#requirement-an-administrator-can-name-the-internal-address
+	 * @spec openspec/specs/instance-loopback/spec.md#requirement-an-administrator-can-name-the-internal-address
 	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#1
 	 */
 	public function index(): JSONResponse {
@@ -144,7 +144,7 @@ class SettingsController extends Controller {
 	 *       above), which would widen the route to delegated settings admins.
 	 *
 	 * @spec openspec/specs/settings-management/spec.md#REQ-CFG-002
-	 * @spec openspec/changes/instance-loopback-self-calls/specs/instance-loopback/spec.md#requirement-an-administrator-can-name-the-internal-address
+	 * @spec openspec/specs/instance-loopback/spec.md#requirement-an-administrator-can-name-the-internal-address
 	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#1
 	 */
 	public function update(): JSONResponse {

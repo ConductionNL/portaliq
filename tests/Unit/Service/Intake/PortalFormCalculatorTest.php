@@ -129,4 +129,8 @@ class PortalFormCalculatorTest extends TestCase {
 		}
 
 	}//end testTheServerAgreesWithTheSharedFixtures()
+
+	public function testAFieldThatIsNoListIsSkippedWhenNamingUnknownOperations(): void {
+		$this->assertSame([], (new PortalFormCalculator())->unknownOperations(fields: ['broken', null]));
+	}//end testAFieldThatIsNoListIsSkippedWhenNamingUnknownOperations()
 }//end class

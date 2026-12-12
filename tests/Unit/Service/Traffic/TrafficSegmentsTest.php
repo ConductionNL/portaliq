@@ -268,4 +268,19 @@ class TrafficSegmentsTest extends TestCase {
 		$this->assertFalse($segments->matches(segment: $converted, session: $this->session([['name' => 'page_view', 'pagePath' => '/x', 'params' => []]]), goals: $goals));
 		$this->assertFalse($segments->matches(segment: $converted, session: $this->session([]), goals: $goals));
 	}//end testEveryVisitorTypeAndGoalIsAsRecorded()
+
+	/**
+	 * A condition that is not an object never holds, a session whose events
+	 * are not a list carries no dimension, and a non-object event is skipped.
+	 *
+	 * @return void
+	 */
+	public function testMalformedConditionsAndEventsHoldNothing(): void {
+		$segments = new TrafficSegments();
+		$desktop  = $this->segment('deviceType', 'is', 'desktop');
+
+		$this->assertFalse($segments->matches(segment: ['conditions' => ['not a condition']], session: $this->session([['deviceType' => 'desktop']])));
+		$this->assertFalse($segments->matches(segment: $desktop, session: ['visitor' => 'h1', 'events' => 'not a list']));
+		$this->assertTrue($segments->matches(segment: $desktop, session: $this->session(['not an event', ['deviceType' => 'desktop']])));
+	}//end testMalformedConditionsAndEventsHoldNothing()
 }//end class

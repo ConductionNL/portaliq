@@ -476,4 +476,8 @@ class TrafficPathsTest extends TestCase {
 		$this->assertSame([], $explorer['links']);
 		$this->assertSame([[], [], []], array_column($explorer['columns'], 'nodes'));
 	}//end testNothingFoldedIsEmptySteps()
+
+	public function testASessionWhoseEventsAreNoListHasNoPath(): void {
+		$this->assertSame([], (new TrafficPaths())->sequence(session: ['events' => 'broken']));
+	}//end testASessionWhoseEventsAreNoListHasNoPath()
 }//end class

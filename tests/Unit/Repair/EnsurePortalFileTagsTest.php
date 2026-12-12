@@ -39,6 +39,17 @@ class EnsurePortalFileTagsTest extends TestCase {
 	}//end tag()
 
 	/**
+	 * The step names what it does in the upgrade output.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesWhatItDoes(): void {
+		$step = new EnsurePortalFileTags(tags: $this->createMock(originalClassName: ISystemTagManager::class));
+
+		$this->assertSame('Create the file tags portal uploads carry', $step->getName());
+	}//end testTheStepNamesWhatItDoes()
+
+	/**
 	 * A missing tag is created, user visible and assignable.
 	 *
 	 * @return void

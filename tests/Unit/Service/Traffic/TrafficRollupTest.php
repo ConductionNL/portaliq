@@ -345,6 +345,23 @@ class TrafficRollupTest extends TestCase {
 
 
 	/**
+	 * A definition option that is not a list counts as no definitions.
+	 *
+	 * @return void
+	 */
+	public function testADefinitionThatIsNotAListCountsAsNone(): void {
+		$record = $this->rollup(
+			events: [$this->event(at: '2026-09-04T10:00:00.000Z', path: '/contact')],
+			options: ['goals' => 'contact', 'funnels' => 7]
+		);
+
+		$this->assertSame([], $record['goals']);
+		$this->assertSame(0.0, $record['conversionRate']);
+		$this->assertSame([], $record['funnels']);
+	}//end testADefinitionThatIsNotAListCountsAsNone()
+
+
+	/**
 	 * Without definitions the outcome fields are empty, never absent.
 	 *
 	 * @return void

@@ -13,9 +13,26 @@
 export const metaOf = {
 	key: 'nlSteps',
 	group: 'content',
-	label: 'Stappen',
+	label: 'Steps',
 	nlds: 'Progress List',
 	synonyms: ['zo werkt het', 'stappenplan', 'voortgang', 'steps'],
+	description: 'The steps of a process, with where you are now.',
+	sampleContent: {
+		heading: 'Zo gaat het',
+		steps: [
+			{
+				label: 'Aanvraag',
+				state: 'done',
+			},
+			{
+				label: 'Beoordeling',
+				state: 'current',
+			},
+			{
+				label: 'Besluit',
+			},
+		],
+	},
 	fields: [
 		{ name: 'heading', kind: 'string', label: 'Kop' },
 		{

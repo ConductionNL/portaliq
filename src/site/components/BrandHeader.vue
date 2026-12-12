@@ -72,6 +72,9 @@
 						@navigate="$emit('navigate', $event)"
 						@signout="$emit('signout')"
 						@toggleMenu="menuOpen = !menuOpen" />
+					<!-- The buildiq square beside the signed-in pill, for an
+					     editor only (REQ-PGW-004). -->
+					<slot v-if="$slots.beheer" name="beheer" />
 				</div>
 			</div>
 		</div>
@@ -95,7 +98,15 @@
 					<span class="pq-site__emblem-band pq-site__emblem-band--small" aria-hidden="true">
 						<span class="con-logo-container header" />
 					</span>
-					<span class="pq-site__emblem-name" data-testid="site-title">{{ title || '…' }}</span>
+					<!-- With a subtitle the masthead name stands over it on two
+					     lines, "MijnOverheid" over "voorbeeld" (board rijkshuisstijl/PtHeader). -->
+					<span v-if="subtitleText" class="pq-site__emblem-stack">
+						<span class="pq-site__emblem-name" data-testid="site-title">{{ mastheadText }}</span>
+						<span class="pq-site__emblem-subtitle" data-testid="site-header-subtitle">{{
+							subtitleText
+						}}</span>
+					</span>
+					<span v-else class="pq-site__emblem-name" data-testid="site-title">{{ title || '…' }}</span>
 				</a>
 			</div>
 			<div class="pq-site__emblem-middle">
@@ -141,6 +152,7 @@
 						{{ signOutLabel }}
 					</button>
 				</template>
+				<slot v-if="$slots.beheer" name="beheer" />
 			</div>
 		</div>
 
@@ -310,6 +322,8 @@
 						{{ signinFailedMessage }}
 					</p>
 				</div>
+				<!-- The buildiq square, here when the header has no utility row. -->
+				<slot v-if="$slots.beheer && !beheerInUtilityRow" name="beheer" />
 			</div>
 		</div>
 
@@ -344,7 +358,7 @@
 					<ul class="ac-breadcrumb__list">
 						<li
 							v-for="(crumb, index) in breadcrumbs"
-							:key="crumb.route"
+							:key="`${index}-${crumb.route}`"
 							class="ac-breadcrumb__item">
 							<a
 								v-if="index < breadcrumbs.length - 1"
@@ -477,6 +491,14 @@ export default {
 		 * none with a wordmark logo (logoOnly). Board frankendesk/PtHeader.
 		 */
 		subtitle: { type: [String, Object], default: '' },
+		/**
+		 * The name over the subtitle in the emblem masthead when it differs
+		 * from the portal's name, as text or per language ({nl, en}): the
+		 * wordmark "MijnOverheid" over "voorbeeld" for the portal
+		 * "MijnOverheid (voorbeeld)". Empty shows the portal's name. Board
+		 * rijkshuisstijl/PtHeader.
+		 */
+		mastheadName: { type: [String, Object], default: '' },
 		/** Whether the masthead shows the logo alone, the name for screen readers only. */
 		logoOnly: { type: Boolean, default: false },
 		/**
@@ -603,6 +625,15 @@ export default {
 		},
 
 		/**
+		 * Whether the buildiq square sits in the utility row (REQ-PGW-004).
+		 *
+		 * @return {boolean} True when the utility row draws the tools.
+		 */
+		beheerInUtilityRow() {
+			return Boolean(this.utilityBar && this.designed && !this.emblem)
+		},
+
+		/**
 		 * The utility bar's bold first word in the page's language.
 		 *
 		 * @return {string}
@@ -666,6 +697,18 @@ export default {
 			return this.logoOnly
 				? ''
 				: inLanguage(this.subtitle, this.languages?.current)
+		},
+
+		/**
+		 * The emblem masthead's name in the page's language: the authored
+		 * `mastheadName`, else the portal's name.
+		 *
+		 * @return {string}
+		 *
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-hang-its-logo-on-a-band-in-the-primary-colour
+		 */
+		mastheadText() {
+			return inLanguage(this.mastheadName, this.languages?.current) || this.title || '…'
 		},
 
 		/**

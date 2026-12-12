@@ -68,4 +68,32 @@ class FormConfirmationSummaryTest extends TestCase {
 
 		$this->assertSame([['label' => 'ISDE-subsidie erbij', 'value' => '✓']], $lines);
 	}//end testATickShowsOnlyWhenTicked()
+
+	/**
+	 * A place reads as its address, a list answer of another type and an
+	 * empty answer are left out, and a plain option shows the words its
+	 * field declares for it.
+	 *
+	 * @return void
+	 */
+	public function testPlacesListsAndOptionWords(): void {
+		$fields = [
+			['name' => 'plek', 'label' => 'Locatie', 'type' => 'location'],
+			['name' => 'lijst', 'label' => 'Lijst', 'type' => 'checkboxes'],
+			['name' => 'leeg', 'label' => 'Leeg', 'type' => 'text'],
+			['name' => 'keuze', 'label' => 'Keuze', 'type' => 'radio', 'optionLabels' => ['ja' => ' Ja, graag ']],
+		];
+
+		$lines = (new FormConfirmationSummary())->build($fields, [
+			'plek' => ['address' => ' Markt 1, Utrecht ', 'lat' => 52.1],
+			'lijst' => ['a', 'b'],
+			'leeg' => null,
+			'keuze' => 'ja',
+		]);
+
+		$this->assertSame([
+			['label' => 'Locatie', 'value' => 'Markt 1, Utrecht'],
+			['label' => 'Keuze', 'value' => 'Ja, graag'],
+		], $lines);
+	}//end testPlacesListsAndOptionWords()
 }

@@ -149,7 +149,7 @@ test.describe('site-mijn-omgeving-live', () => {
 		}
 	})
 
-	// @e2e site-mijn-omgeving::sanne-s-overview-in-dossiqoverview-dc-html
+	// @e2e site-mijn-omgeving::sannes-overview-in-dossiqoverviewdchtml
 	test('/mijn opens the home: greeting, what is still to do, case cards, new messages', async ({
 		page,
 		request,

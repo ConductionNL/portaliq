@@ -1,5 +1,30 @@
 {
     "translations": {
+        "Hidden in the standard layout": "Hidden in the standard layout",
+        "Blocks of this page": "Blocks of this page",
+        "Hidden blocks": "Hidden blocks",
+        "Restore the standard layout": "Restore the standard layout",
+        "Restore the standard layout?": "Restore the standard layout?",
+        "This page was converted from blocks to the grid.": "This page was converted from blocks to the grid.",
+        "Until you publish, visitors see the old layout.": "Until you publish, visitors see the old layout.",
+        "The grid of this page is deleted, its draft too. Residents see the page as the blocks lay it out.": "The grid of this page is deleted, its draft too. Residents see the page as the blocks lay it out.",
+        "The standard layout could not be restored.": "The standard layout could not be restored.",
+        "The standard layout is back. Residents see the page as the blocks lay it out.": "The standard layout is back. Residents see the page as the blocks lay it out.",
+        "Edit page": "Edit page",
+        "You are editing {page}": "You are editing {page}",
+        "Discard": "Discard",
+        "Discard the draft?": "Discard the draft?",
+        "Your changes and the saved draft are discarded. Visitors keep seeing the published page.": "Your changes and the saved draft are discarded. Visitors keep seeing the published page.",
+        "Draft": "Draft",
+        "_Draft · %n change_::_Draft · %n changes_": [
+            "Draft · %n change",
+            "Draft · %n changes"
+        ],
+        "Not on a public page": "Not on a public page",
+        "at the top": "at the top",
+        "main, {n}": "main, {n}",
+        "aside, {n}": "aside, {n}",
+        "{label} ({app}) · was: {place}": "{label} ({app}) · was: {place}",
         "Choose media": "Choose media",
         "A part with a text shows \"Hulp bij deze pagina\" under its heading; a part without shows nothing.": "A part with a text shows \"Hulp bij deze pagina\" under its heading; a part without shows nothing.",
         "An e-mail address looks like info@example.nl.": "An e-mail address looks like info@example.nl.",
@@ -257,8 +282,6 @@
         "Edit this page": "Edit this page",
         "Editing": "Editing",
         "Stop editing": "Stop editing",
-        "You have unsaved changes. Save the draft first, or stop editing and lose them.": "You have unsaved changes. Save the draft first, or stop editing and lose them.",
-        "Stop editing and lose the changes": "Stop editing and lose the changes",
         "Add a widget": "Add a widget",
         "Pick a widget, or drag one onto the page. You can move and resize it afterwards.": "Pick a widget, or drag one onto the page. You can move and resize it afterwards.",
         "Parent page": "Parent page",
@@ -732,7 +755,13 @@
         "Your data is ready": "Your data is ready",
         "You asked %1$s for everything it holds about you. Open the link and sign in: your browser saves one zip file.": "You asked %1$s for everything it holds about you. Open the link and sign in: your browser saves one zip file.",
         "The link works once, for 7 days, and only when you are signed in.": "The link works once, for 7 days, and only when you are signed in.",
-        "Download your data": "Download your data"
+        "Download your data": "Download your data",
+        "View as": "View as",
+        "Sample content": "Sample content",
+        "Viewed as {name}": "Viewed as {name}",
+        "Viewed as {name}, {role}": "Viewed as {name}, {role}",
+        "Each widget shows the data of {name}.": "Each widget shows the data of {name}.",
+        "This page cannot be previewed as this account.": "This page cannot be previewed as this account."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

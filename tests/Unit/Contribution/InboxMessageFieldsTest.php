@@ -202,6 +202,27 @@ class InboxMessageFieldsTest extends TestCase {
 	}//end testApplyCopiesTheExtraFields()
 
 	/**
+	 * The record's own title travels beside its number, so the open message
+	 * reads 'hoort bij LM-2026-00871, Verhuizing doorgeven' (board
+	 * frankendesk/PtMessages); a malformed name is dropped.
+	 *
+	 * @spec openspec/changes/archive/2026-12-11-inbox-row-names-its-record-title/tasks.md#t1
+	 *
+	 * @return void
+	 */
+	public function testTheRecordTitleTravelsBesideItsNumber(): void {
+		$fields     = new InboxMessageFields();
+		$collection = $fields->normalise(collection: ['kind' => 'inbox', 'aboutField' => 'caseReference', 'aboutTitleField' => 'caseTitle']);
+		$row        = $fields->apply(row: ['caseReference' => 'LM-2026-00871', 'caseTitle' => 'Verhuizing doorgeven'], collection: $collection);
+
+		$this->assertSame('LM-2026-00871', $row['about']);
+		$this->assertSame('Verhuizing doorgeven', $row['aboutTitle']);
+		$this->assertArrayNotHasKey('aboutTitleField', $fields->normalise(collection: ['kind' => 'inbox', 'aboutTitleField' => 'case title']));
+		$this->assertArrayNotHasKey('aboutTitleField', $fields->normalise(collection: ['kind' => 'cases', 'aboutTitleField' => 'caseTitle']));
+		$this->assertArrayNotHasKey('aboutTitle', $fields->apply(row: ['caseReference' => 'LM-2026-00871'], collection: $collection), 'no title field on the row, no title');
+	}//end testTheRecordTitleTravelsBesideItsNumber()
+
+	/**
 	 * An action that leaves the portal is not served.
 	 *
 	 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1

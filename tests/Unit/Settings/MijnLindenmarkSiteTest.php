@@ -200,7 +200,9 @@ class MijnLindenmarkSiteTest extends TestCase {
 			$this->assertSame(expected: $routes['nl'], actual: $routes[$locale], message: $locale);
 		}
 
-		$this->assertCount(expectedCount: 17, haystack: $routes['nl']);
+		// 17, plus three services board frankendesk/PtCatalogue lists: Vestigen vanuit het
+		// buitenland, Briefadres aanvragen, Document kwijt of gestolen.
+		$this->assertCount(expectedCount: 20, haystack: $routes['nl']);
 
 		$menus = [];
 		foreach ($this->site()['menus'] as $menu) {

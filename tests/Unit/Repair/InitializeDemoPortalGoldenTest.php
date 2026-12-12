@@ -121,6 +121,21 @@ class InitializeDemoPortalGoldenTest extends TestCase {
 	}//end trace()
 
 	/**
+	 * The repair step names what it does in the upgrade output.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesItself(): void {
+		$step = new InitializeDemoPortal(
+			writer: $this->createMock(originalClassName: PortalObjectWriter::class),
+			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
+
+		$this->assertSame('Provision the demo portal with search when demo_portal=yes', $step->getName());
+	}//end testTheStepNamesItself()
+
+	/**
 	 * The scenarios by name.
 	 *
 	 * @return array<string, array<string, mixed>>

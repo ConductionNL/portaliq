@@ -247,7 +247,7 @@ class PortalAccountSelfControllerTest extends TestCase {
 		$session->method('resolveFromBearer')->willReturn($subject);
 
 		$this->doubles = [
-			'selfService' => $this->double(PortalSelfServiceService::class, ['updateDetails', 'confirmEmail', 'removeAccount', 'details']),
+			'selfService' => $this->double(PortalSelfServiceService::class, ['updateDetails', 'confirmEmail', 'removeAccount', 'details', 'notificationPreferences', 'updateNotificationPreferences']),
 			'accessRequests' => $this->double(PortalAccessRequestService::class, ['request', 'madeBy']),
 			'mailer' => $this->double(PortalIdentityMailer::class, ['send']),
 		];
@@ -470,4 +470,83 @@ class PortalAccountSelfControllerTest extends TestCase {
 		$again->updateNotificationPreferences(preferences: ['messageBox' => ['enabled' => 'yes']]);
 		$this->assertSame(['enabled' => false], $written[0]['data']['notificationPreferences']['messageBox'], 'a non-boolean changes nothing');
 	}//end testTheMessageBoxChoiceOnlyWhenOffered()
+	/**
+	 * A link the service does not accept is 403 `link_not_valid`.
+	 *
+	 * @return void
+	 */
+	public function testAnInvalidConfirmationLinkIsForbidden(): void {
+		$controller = $this->controller(subject: null);
+		$this->doubles['selfService']->expects($this->once())->method('confirmEmail')->with('stale', null, null)->willReturn(null);
+
+		$response = $controller->confirmEmail(token: 'stale');
+
+		$this->assertSame([Http::STATUS_FORBIDDEN, ['error' => 'link_not_valid']], [$response->getStatus(), $response->getData()]);
+	}//end testAnInvalidConfirmationLinkIsForbidden()
+
+	/**
+	 * The bearer's own account is removed; a refusal is 400.
+	 *
+	 * @return void
+	 */
+	public function testRemoveAccountRemovesTheBearersOwn(): void {
+		$controller = $this->controller(subject: ['subjectRef' => 'subject-1', 'organisation' => 'gemeente-x']);
+		$this->doubles['selfService']->expects($this->once())->method('removeAccount')->with('subject-1')->willReturn(true);
+		$response = $controller->removeAccount();
+		$this->assertSame([Http::STATUS_OK, ['removed' => true]], [$response->getStatus(), $response->getData()]);
+
+		$refused = $this->controller(subject: ['subjectRef' => 'subject-1']);
+		$this->doubles['selfService']->method('removeAccount')->willReturn(false);
+		$response = $refused->removeAccount();
+		$this->assertSame([Http::STATUS_BAD_REQUEST, ['error' => 'refused']], [$response->getStatus(), $response->getData()]);
+	}//end testRemoveAccountRemovesTheBearersOwn()
+
+	/**
+	 * An access request is recorded as the bearer's; one without a reason is 400.
+	 *
+	 * @return void
+	 */
+	public function testRequestAccessIsRecordedForTheBearer(): void {
+		$controller = $this->controller(subject: ['subjectRef' => 'subject-1', 'organisation' => 'gemeente-x']);
+		$this->doubles['accessRequests']->expects($this->once())->method('request')
+			->with('subject-1', 'gemeente-x', 'party-9', 'mijn moeder')
+			->willReturn(['id' => 'r1']);
+		$response = $controller->requestAccess(onBehalfOf: 'party-9', reason: 'mijn moeder');
+		$this->assertSame([Http::STATUS_OK, ['state' => 'pending']], [$response->getStatus(), $response->getData()]);
+
+		$noReason = $this->controller(subject: ['subjectRef' => 'subject-1', 'organisation' => 'gemeente-x']);
+		$this->doubles['accessRequests']->method('request')->willReturn(null);
+		$response = $noReason->requestAccess();
+		$this->assertSame([Http::STATUS_BAD_REQUEST, ['error' => 'reason_required']], [$response->getStatus(), $response->getData()]);
+	}//end testRequestAccessIsRecordedForTheBearer()
+
+	/**
+	 * The bearer reads only their own requests.
+	 *
+	 * @return void
+	 */
+	public function testMyAccessRequestsAreTheBearersOwn(): void {
+		$controller = $this->controller(subject: ['subjectRef' => 'subject-1', 'organisation' => 'gemeente-x']);
+		$this->doubles['accessRequests']->expects($this->once())->method('madeBy')->with('subject-1')->willReturn([['id' => 'r1']]);
+
+		$this->assertSame(['requests' => [['id' => 'r1']]], $controller->myAccessRequests()->getData());
+	}//end testMyAccessRequestsAreTheBearersOwn()
+
+	/**
+	 * Preferences of a caller without an account are 404; a refused change is 400.
+	 *
+	 * @return void
+	 */
+	public function testPreferencesWithoutAnAccountAreRefused(): void {
+		$controller = $this->controller(subject: ['subjectRef' => 'subject-1', 'organisation' => 'gemeente-x']);
+		$this->doubles['selfService']->method('notificationPreferences')->willReturn(null);
+		$this->doubles['selfService']->expects($this->once())->method('updateNotificationPreferences')
+			->with('subject-1', ['news' => ['email' => true]])->willReturn(null);
+
+		$read = $controller->notificationPreferences();
+		$this->assertSame([Http::STATUS_NOT_FOUND, ['error' => 'not_found']], [$read->getStatus(), $read->getData()]);
+
+		$saved = $controller->updateNotificationPreferences(preferences: ['news' => ['email' => true]]);
+		$this->assertSame([Http::STATUS_BAD_REQUEST, ['error' => 'refused']], [$saved->getStatus(), $saved->getData()]);
+	}//end testPreferencesWithoutAnAccountAreRefused()
 }//end class

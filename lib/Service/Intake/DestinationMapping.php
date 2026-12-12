@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md
+ * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\Portaliq\Kernel\Contracts\DestinationMappingInterface;
  * the property that holds the subject and any fixed values are the
  * binding's configuration.
  *
- * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md
+ * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The total is the sum of small private steps; each method stays under the method thresholds.
  */
@@ -78,7 +78,7 @@ class DestinationMapping implements DestinationMappingInterface {
 	 *
 	 * @return array{register: string, schema: string}|null
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-form-binding-names-its-destination-and-is-valid-against-it-req-pifo-007
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-form-binding-names-its-destination-and-is-valid-against-it-req-pifo-007
 	 */
 	public function destinationOf(array $binding): ?array {
 		$pair = $this->declaredPair(binding: $binding);
@@ -141,7 +141,7 @@ class DestinationMapping implements DestinationMappingInterface {
 	 *
 	 * @return array{fields: array<int, array<string, mixed>>, fixed: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-submission-is-validated-against-its-destinations-schema-before-anything-is-stored-req-pifo-004
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-submission-is-validated-against-its-destinations-schema-before-anything-is-stored-req-pifo-004
 	 */
 	public function mappingFor(array $binding, array $fields, ?array $schema, string $subjectRef = '', array $server = []): array {
 		$destination = (array)($binding['destination'] ?? []);
@@ -166,7 +166,7 @@ class DestinationMapping implements DestinationMappingInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-submission-is-validated-against-its-destinations-schema-before-anything-is-stored-req-pifo-004
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-submission-is-validated-against-its-destinations-schema-before-anything-is-stored-req-pifo-004
 	 */
 	private function fixedValues(array $binding, array $properties, string $subjectRef, array $server): array {
 		$destination = (array)($binding['destination'] ?? []);
@@ -237,7 +237,7 @@ class DestinationMapping implements DestinationMappingInterface {
 	 *
 	 * @return array<int, mixed>
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-submission-is-validated-against-its-destinations-schema-before-anything-is-stored-req-pifo-004
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-submission-is-validated-against-its-destinations-schema-before-anything-is-stored-req-pifo-004
 	 */
 	private function destinationFields(array $fields, array $properties): array {
 		return array_values(
@@ -310,7 +310,7 @@ class DestinationMapping implements DestinationMappingInterface {
 	 *
 	 * @return array<string, string> Message per field name.
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-submission-is-validated-against-its-destinations-schema-before-anything-is-stored-req-pifo-004
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-submission-is-validated-against-its-destinations-schema-before-anything-is-stored-req-pifo-004
 	 */
 	public function fieldErrors(array $findings, array $mapping): array {
 		$byProperty = $this->fieldsByProperty(mapping: $mapping);

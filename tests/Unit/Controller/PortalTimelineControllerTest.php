@@ -283,6 +283,46 @@ class PortalTimelineControllerTest extends TestCase {
 	}//end testACaseSeenUnderAMandateIsProvenByTheMandatedReader()
 
 	/**
+	 * The appointments of the owner's case are served under their label,
+	 * held to title, location, start and end; a failed read is a 502.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-case-appointments-in-the-side-column/specs/portal-contribution-contract/spec.md#requirement-one-records-appointments-are-served-to-the-person-it-is-about
+	 */
+	public function testTheAppointmentsOfTheOwnersCaseAreServedAndAFailedReadIsA502(): void {
+		$collection = self::COLLECTION + ['appointments' => ['label' => 'Afspraken', 'provider' => 'caseAppointments']];
+		$controller = $this->controller(collection: $collection);
+		$this->doubles['timelines']->expects($this->once())
+			->method('entries')
+			->with($this->equalTo('dossiq'), $this->equalTo('caseAppointments'), $this->equalTo('case-1'))
+			->willReturn(
+				[
+					['title' => 'Intake', 'location' => 'Stadhuis', 'start' => '2026-12-10T09:00', 'end' => '2026-12-10T10:00', 'secret' => 'x'],
+					['title' => '', 'start' => '2026-12-11T09:00'],
+					'not an appointment',
+				]
+			);
+
+		$response = $controller->appointments(register: 'dossiq', schema: 'case', id: 'case-1');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame('Afspraken', $response->getData()['label']);
+		$this->assertCount(1, $response->getData()['appointments']);
+		$this->assertSame('Intake', $response->getData()['appointments'][0]['title']);
+		$this->assertArrayNotHasKey('secret', $response->getData()['appointments'][0]);
+
+		$failing = $this->controller(collection: $collection);
+		$this->doubles['timelines']->method('entries')->willReturn(null);
+		$failed = $failing->appointments(register: 'dossiq', schema: 'case', id: 'case-1');
+		$this->assertSame([Http::STATUS_BAD_GATEWAY, ['error' => 'appointments_unavailable']], [$failed->getStatus(), $failed->getData()]);
+
+		$none = $this->controller();
+		$this->doubles['timelines']->expects($this->never())->method('entries');
+		$this->assertSame(Http::STATUS_NOT_FOUND, $none->appointments(register: 'dossiq', schema: 'case', id: 'case-1')->getStatus());
+	}//end testTheAppointmentsOfTheOwnersCaseAreServedAndAFailedReadIsA502()
+
+	/**
 	 * The controller over doubles.
 	 *
 	 * @param array<string, mixed>|null $subject The subject behind the bearer.

@@ -205,4 +205,19 @@ class PortalCatalogueCostsTest extends TestCase {
 		$this->assertNull($topics[0]['entries'][0]['fee']);
 
 	}//end testWithoutAFeeReaderNoEntryCarriesAFee()
+
+
+	/**
+	 * Another route's binding, published first, does not lend the entry its fee.
+	 *
+	 * @return void
+	 */
+	public function testAnotherRoutesBindingIsPassedOver(): void {
+		$this->caseTypes['ander']    = ['portalFee' => ['amount' => '99', 'currency' => 'EUR', 'payAction' => 'pay-leges']];
+		$this->caseTypes['parkeren'] = ['portalFee' => ['amount' => '38.5', 'currency' => 'EUR', 'payAction' => 'pay-leges']];
+		$this->seedRow('portalFormBinding', ['portal' => 'gemeente-x', 'route' => 'aanvragen/ander', 'status' => 'published', 'typeRegister' => 'zaken', 'typeSchema' => 'zaaktype', 'typeId' => 'ander']);
+		$this->seedEntryWithBinding('aanvragen/parkeren', 'parkeren');
+
+		$this->assertSame('38.50', $this->onlyEntry()['fee']['amount'] ?? null);
+	}//end testAnotherRoutesBindingIsPassedOver()
 }//end class

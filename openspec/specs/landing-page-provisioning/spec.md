@@ -80,45 +80,33 @@ NOT create a `form` or a `page` object for a request that fails validation.
 
 ### Requirement: A landing page's form is submittable with no portal session
 
-An active `form` object MUST be reachable through Portaliq's existing anonymous contribution-create path (`ContributionController::createAnonymous()`, `POST /portal/api/collections/{register}/{schema}`) with NO new HTTP route. Portaliq's built-in `PortalContributionProvider` MUST synthesise one `anonymous: true`, `type: create` action per active `form` object into the existing anonymous aggregate, whitelisting the form's own declared field ids plus the fixed tracking fields `utmFirstTouch`, `utmLastTouch`, `referrer`, and stamping `formId`/`pageId`/`pageRoute`/`portal`/`sourceApp`/`externalReference` as server-side `defaults` a client can never override. A form whose destination names an `endpoint` is forwarded to that endpoint (REQ-LFE-001) instead of being written as an object.
+An active landing-page form SHALL declare the contributing app's destination (for pipelinq: `lead`). An anonymous visitor's submit SHALL create that object through OpenRegister's submit service in the same request, with `formId`, `pageId`, `pageRoute`, `portal`, `sourceApp` and the tracking fields stamped as server-side values a client cannot override.
 
 #### Scenario: A visitor submits the landing page's form anonymously
-- **GIVEN** an active `form` object created by a prior `LandingPageRequestedEvent`
-- **WHEN** an anonymous visitor `POST`s their field values (plus observed UTM/referrer) to the anonymous create endpoint for `portaliq`/`landingPageSubmission`
-- **THEN** the form's destination object is created carrying the whitelisted values and the stamped `defaults`, or, for an endpoint destination, the endpoint receives them
-- e2e: `site-form-submission.spec.ts`
+- GIVEN an active landing-page form into pipelinq `lead`
+- WHEN an anonymous visitor posts their values with observed UTM and referrer
+- THEN a pipelinq lead exists before the response returns, carrying the values and the stamped fields
+- AND no object is written in portaliq
+- @e2e site-form-submission.spec.ts
 
 #### Scenario: A field not declared on the form is dropped, never persisted
+- GIVEN a form declaring fields `name` and `email` only
+- WHEN a visitor's body also includes `isAdmin: true`
+- THEN the created lead holds no `isAdmin`
+- @e2e exclude whitelist invariant, covered by PHPUnit
 
-- GIVEN an active `form` object declaring fields `name` and `email` only
-- WHEN a visitor's submission body also includes `isAdmin: true`
-- THEN the created `landingPageSubmission.values` contains only `name` and `email` — `isAdmin` never reaches the write
-- @e2e exclude whitelist invariant — covered by PHPUnit (`ContributionController`'s existing whitelist path, reused unchanged); the load-bearing half is a negative on the wire, not decidable by a browser assertion
+#### Scenario: A submit the destination refuses stores nothing
+- GIVEN an active landing-page form whose destination says `email` is an email address
+- WHEN a visitor posts `email: not-an-email-address`
+- THEN the answer is 422 and names the `email` field
+- AND no destination object and no object in portaliq is written
+- @e2e site-form-submission.spec.ts
 
-### Requirement: A submission is relayed to the contributing app as a fail-safe, not a fail-closed, cross-app event
-
-After a `landingPageSubmission` write succeeds, Portaliq MUST attempt to
-notify the contributing app named by the submission's `sourceApp` by
-resolving and dispatching `OCA\{StudlyApp}\Event\LandingPageFormSubmittedEvent`
-via `class_exists()`. When that class does not exist (the consumer app is not
-installed, or has not shipped its own event class yet), Portaliq MUST log and
-continue — it MUST NOT throw, MUST NOT fail the visitor's request, and MUST
-NOT retry synchronously. The visitor-facing write's success is never
-contingent on this notification.
-
-#### Scenario: The consumer app is installed and defines the event class
-
-- GIVEN a `landingPageSubmission` whose `sourceApp` is `pipelinq`, and `\OCA\Pipelinq\Event\LandingPageFormSubmittedEvent` exists
-- WHEN the submission write succeeds
-- THEN Portaliq dispatches that event carrying the submission's values, UTM first/last touch, referrer, `submittedAt`, and `nonce`
-- @e2e exclude cross-app dispatch contract — covered by `LandingPageSubmissionDispatchListenerTest` using a fixture consumer class; no distinct UI flow
-
-#### Scenario: The consumer app's event class does not exist yet
-
-- GIVEN a `landingPageSubmission` whose `sourceApp` names an app with no `LandingPageFormSubmittedEvent` class
-- WHEN the submission write succeeds
-- THEN the visitor's request still returns success, a warning is logged, and no exception propagates
-- @e2e exclude fail-safe invariant — covered by PHPUnit; deliberately not a UI-observable difference (the visitor sees the same success either way)
+#### Scenario: A form without a destination cannot be submitted
+- GIVEN an active landing-page form whose requesting app named no destination
+- WHEN the anonymous form actions are built
+- THEN that form offers no submit action and the gap is logged for an administrator
+- @e2e exclude configuration gap, covered by PHPUnit
 
 ### Requirement: UTM capture is first-party, portal-scoped, and honest about being advisory
 
@@ -143,7 +131,6 @@ same submission.
 A form field MAY declare `optionLabels`, an object from stored option to the words shown. The form block SHALL show those words and SHALL send the stored option, and SHALL show the stored option where no words are declared.
 
 #### Scenario: A Dutch site offers English stored types
-@e2e exclude A rendering rule; tests/site-form-option-labels.spec.mjs mounts the block and asserts the shown words and the sent value.
 
 - **GIVEN** a select field with options `Supplier` and `Municipality` and optionLabels `Leverancier` and `Gemeente`
 - **WHEN** a visitor opens the form and chooses Leverancier
@@ -154,7 +141,6 @@ A form field MAY declare `optionLabels`, an object from stored option to the wor
 A form field with options MAY declare `display: cards`. The form block SHALL then draw each option as a radio card instead of a select, with the option's words as the card's title and its explanation as a second line. An option MAY be a stored value, with its words from `optionLabels` and its explanation from `optionDescriptions`, or an object with `value`, `label` and `description`. The form SHALL send the stored value.
 
 #### Scenario: A resident chooses the organisation a request goes to
-@e2e exclude A rendering rule; tests/choice-card-field.spec.mjs mounts the block and asserts the cards, their second lines and the sent value.
 
 - **GIVEN** a field `organisatie` with `display: cards` and the options Ministerie van Voorbeeldzaken and Dienst Voorbeeldregelingen, each with an explanation
 - **WHEN** a resident opens the form
@@ -166,7 +152,6 @@ A form field with options MAY declare `display: cards`. The form block SHALL the
 A form field with options MAY declare `display: radios`. The form block SHALL then draw the field as a fieldset whose legend is the question, with one radio button per option and the option's words (`optionLabels`, or an option object's `label`) beside it. The form SHALL send the stored value.
 
 #### Scenario: A visitor says how the home is heated now
-@e2e exclude A rendering rule; tests/quote-form-fields.spec.mjs mounts the block and asserts the fieldset, the radios and their words.
 
 - **GIVEN** the Zuidwaard quote form's field `verwarming` with `display: radios` and four options
 - **WHEN** a visitor opens the form
@@ -178,7 +163,6 @@ A form field with options MAY declare `display: radios`. The form block SHALL th
 A form field MAY declare `type: checkbox`. The form block SHALL draw one checkbox with the field's label as the sentence beside it, without the "(niet verplicht)" suffix, and start it unticked. The answer SHALL be true or false; the server SHALL accept any value for it and store it as a boolean, the review SHALL show "Ja" (English "Yes") for a ticked box, and the confirmation mail SHALL leave an unticked box out.
 
 #### Scenario: A visitor asks for the ISDE amount too
-@e2e exclude A rendering and storing rule; tests/quote-form-fields.spec.mjs asserts the checkbox and its label, tests/Unit/Service/Intake/PortalFieldChecksTest.php the stored boolean.
 
 - **GIVEN** the Zuidwaard quote form's field `isde` of type checkbox
 - **WHEN** a visitor ticks it and sends the form
@@ -189,7 +173,6 @@ A form field MAY declare `type: checkbox`. The form block SHALL draw one checkbo
 A form step MAY declare `note: {title, text, items}`. While that step is open, the form block SHALL show the note under the step's questions: the title as a heading, the text as a paragraph and the items as a bulleted list (board zuidwaard/PtQuote, "Goed om te weten"). A note with no words SHALL not be shown.
 
 #### Scenario: Good to know under the first step
-@e2e exclude A rendering rule; tests/quote-form-fields.spec.mjs asserts the note's heading and lines on the first step and its absence on the review.
 
 - **GIVEN** the Zuidwaard quote form whose first step has a note "Goed om te weten" with four lines
 - **WHEN** a visitor is on that step
@@ -201,7 +184,6 @@ A form step MAY declare `note: {title, text, items}`. While that step is open, t
 A published form's binding MAY carry `translations`, by language code, with the form's words in that language: `formName`, `confirmationText`, `confirmation` (`title`, `body`, `next` with `title` and `text` per step), `intro`, `fields` by name (`label`, `description`, `placeholder`, `optionLabels`, `optionDescriptions`) and `steps` by id (`title`, `description`, `note`); the form MAY carry the same, and the binding's words win. The render SHALL carry them as text only. On a page whose language has a translation (its own code, else its primary subtag) the form block SHALL show those words, and words the translation leaves out SHALL stay as written; a translated `next` replaces the steps whole. The form layer's own words (step progress, buttons, review, error summary, the optional suffix, the confirmation panel) SHALL be English on an English page and Dutch otherwise; a label a host passes to the block keeps its own words.
 
 #### Scenario: The quote form on Mijn Zuidwaard in English
-@e2e exclude A rendering rule; tests/form-in-reader-language.spec.mjs asserts the overlay and the word sets, tests/Unit/Service/Intake/FormTranslationsTest.php the cleaned render.
 
 - **GIVEN** the Zuidwaard quote form's binding with `translations.en`
 - **WHEN** a visitor opens /offerte-aanvragen in English
@@ -209,7 +191,6 @@ A published form's binding MAY carry `translations`, by language code, with the 
 - **AND** in Dutch it reads as written
 
 #### Scenario: The move form on Mijn Lindenmark confirms in English
-@e2e exclude A rendering rule; tests/form-in-reader-language.spec.mjs asserts the confirmation overlay and that the Lindenmark form keeps no Dutch word in English.
 
 - **GIVEN** Mijn Lindenmark's "Verhuizing doorgeven" binding with `translations.en.confirmation`
 - **WHEN** Noor Lindqvist sends the form from /verhuizing-doorgeven/aanvragen in English
@@ -221,7 +202,6 @@ A published form's binding MAY carry `translations`, by language code, with the 
 A landing-page form's submission SHALL send its campaign fields (`utmFirstTouch`, `utmLastTouch`, `referrer`) only to a destination schema that declares them, so a destination without them does not refuse the whole submission.
 
 #### Scenario: A registration reaches a schema without campaign fields
-@e2e exclude A mapping rule; tests/Unit/Service/Intake/DestinationMappingTest.php asserts the fields sent to a destination with and without them.
 
 - **GIVEN** the registration form whose destination is stackiq's organisation schema, which has no campaign fields
 - **WHEN** a visitor sends it

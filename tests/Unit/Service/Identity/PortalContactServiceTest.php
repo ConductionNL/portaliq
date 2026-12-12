@@ -69,6 +69,13 @@ class PortalContactServiceTest extends TestCase {
 	private int $seq = 0;
 
 	/**
+	 * Whether the store refuses to create a row.
+	 *
+	 * @var bool
+	 */
+	private bool $createFails = false;
+
+	/**
 	 * The service, wired to the in-memory store.
 	 *
 	 * @return PortalContactService
@@ -86,7 +93,11 @@ class PortalContactServiceTest extends TestCase {
 		);
 		$writer = $this->createMock(PortalObjectWriter::class);
 		$writer->method('createObject')->willReturnCallback(
-			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, array $data): array {
+			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, array $data): ?array {
+				if ($this->createFails === true) {
+					return null;
+				}
+
 				$id = 'r' . (++$this->seq);
 				return ($this->rows[$id] = ($data + ['id' => $id, $scopeField => $subjectRef, 'organisation' => $organisation]));
 			}
@@ -195,6 +206,69 @@ class PortalContactServiceTest extends TestCase {
 		$this->assertSame('sent', $service->resend(subject: $this->subject(), id: $id));
 		$this->assertCount(1, $this->rows);
 	}//end testAMailThatFailedLeavesTheInvitationToResend()
+
+	/**
+	 * Resending an invitation that is not the resident's own finds nothing.
+	 *
+	 * @return void
+	 */
+	public function testResendingAnUnknownInvitationFindsNothing(): void {
+		$this->assertSame('not_found', $this->service()->resend(subject: $this->subject(), id: 'nope'));
+		$this->assertSame([], $this->mails);
+	}//end testResendingAnUnknownInvitationFindsNothing()
+
+	/**
+	 * An approval request to an account has no link: resending only restamps it.
+	 *
+	 * @return void
+	 */
+	public function testResendingARequestToAnAccountOnlyRestampsIt(): void {
+		$this->rows['x'] = ['id' => 'x', 'owner' => 'a', 'organisation' => 'org-1', 'state' => 'invited', 'email' => '', 'contactRef' => 'b'];
+		$now             = new DateTimeImmutable('2026-10-08T10:00:00+00:00');
+
+		$this->assertSame('sent', $this->service()->resend(subject: $this->subject(), id: 'x', now: $now));
+		$this->assertSame($now->format(DATE_ATOM), $this->rows['x']['sentAt']);
+		$this->assertSame([], $this->mails);
+	}//end testResendingARequestToAnAccountOnlyRestampsIt()
+
+	/**
+	 * A request to an account the store does not write fails and creates no other side.
+	 *
+	 * @return void
+	 */
+	public function testARequestTheStoreDoesNotWriteFails(): void {
+		$this->accounts[] = ['email' => 'b@example.nl', 'status' => 'active', 'subjectRef' => 'b'];
+		$this->createFails = true;
+
+		$this->assertSame('failed', $this->service()->invite(subject: $this->subject(), email: 'b@example.nl', message: ''));
+		$this->assertSame([], $this->rows);
+	}//end testARequestTheStoreDoesNotWriteFails()
+
+	/**
+	 * A mailed invitation the store does not write fails before any mail leaves.
+	 *
+	 * @return void
+	 */
+	public function testAMailedInvitationTheStoreDoesNotWriteFailsWithoutMail(): void {
+		$this->createFails = true;
+
+		$this->assertSame('failed', $this->service()->invite(subject: $this->subject(), email: 'x@example.nl', message: ''));
+		$this->assertSame([], $this->mails);
+	}//end testAMailedInvitationTheStoreDoesNotWriteFailsWithoutMail()
+
+	/**
+	 * Withdrawing an invitation with no other side ends only the resident's own row.
+	 *
+	 * @return void
+	 */
+	public function testWithdrawingAnInvitationWithoutACounterpartEndsOnlyThatRow(): void {
+		$this->rows['x'] = ['id' => 'x', 'owner' => 'a', 'organisation' => 'org-1', 'state' => 'invited', 'email' => 'x@example.nl', 'contactRef' => ''];
+		$this->rows['y'] = ['id' => 'y', 'owner' => '', 'organisation' => 'org-1', 'state' => 'requested', 'contactRef' => 'a'];
+
+		$this->assertSame('sent', $this->service()->withdraw(subject: $this->subject(), id: 'x'));
+		$this->assertSame('withdrawn', $this->rows['x']['state']);
+		$this->assertSame('requested', $this->rows['y']['state']);
+	}//end testWithdrawingAnInvitationWithoutACounterpartEndsOnlyThatRow()
 
 	/**
 	 * Approving sets both rows approved; declining reads as not accepted for the requester only.

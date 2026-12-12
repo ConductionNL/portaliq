@@ -13,9 +13,28 @@
 export const metaOf = {
 	key: 'nlQuickTasks',
 	group: 'nav',
-	label: 'Direct regelen',
+	label: 'Do it now',
 	nlds: 'Link List, Card',
 	synonyms: ['taken', 'snel naar', 'regelen', 'tegels', 'veelgevraagd', 'tiles'],
+	description: 'Tiles with the tasks visitors come to do most often.',
+	sampleContent: {
+		heading: 'Direct regelen',
+		columns: 3,
+		items: [
+			{
+				label: 'Verhuizing doorgeven',
+				href: '/verhuizing',
+			},
+			{
+				label: 'Afspraak maken',
+				href: '/afspraak',
+			},
+			{
+				label: 'Melding doen',
+				href: '/melding',
+			},
+		],
+	},
 	fields: [
 		{ name: 'heading', kind: 'string', label: 'Kop' },
 		{

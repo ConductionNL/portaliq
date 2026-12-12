@@ -35,7 +35,7 @@ use OCA\Portaliq\Contribution\CreateBody;
  * @uses   \OCA\Portaliq\Contribution\EndpointDraftSchema
  * @uses   \OCA\Portaliq\Contribution\FieldMap
  *
- * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
+ * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
  */
 class ActionDraftTest extends TestCase {
 
@@ -115,6 +115,34 @@ class ActionDraftTest extends TestCase {
 			$this->drafts()->bodyOf(match: ['action' => self::ACTION + ['scopeClaim' => 'missing'], 'app' => 'dossiq'], subject: ['subjectRef' => 'sub-1'], answers: [])
 		);
 	}//end testTheBodyHoldsDeclaredAnswersDefaultsAndTheCreatesStamps()
+
+	/**
+	 * REQ-SMF-021: a field the resident left blank arrives as "", which the
+	 * destination refuses as no date or no list; it is a missing answer and
+	 * stays out of the draft, while a real answer goes in.
+	 *
+	 * @return void
+	 */
+	public function testABlankAnswerIsAMissingAnswer(): void {
+		$action = self::ACTION;
+		$action['fields'][] = 'kinds';
+		$action['fieldConfigs']['kinds'] = ['valueType' => 'array', 'widget' => 'choices'];
+
+		$body = $this->drafts()->bodyOf(
+			match: ['action' => $action, 'app' => 'dossiq'],
+			subject: ['subjectRef' => 'sub-1', 'organisation' => 'org-1'],
+			answers: ['title' => 'Windparken', 'description' => '', 'kinds' => '']
+		);
+		$this->assertSame(['title' => 'Windparken', 'caseType' => 'ct-1', 'labels' => ['a'], 'subjectRef' => 'sub-1', 'organisation' => 'org-1'], $body);
+
+		$chosen = $this->drafts()->bodyOf(
+			match: ['action' => $action, 'app' => 'dossiq'],
+			subject: ['subjectRef' => 'sub-1', 'organisation' => 'org-1'],
+			answers: ['kinds' => ['besluiten'], 'description' => '0']
+		);
+		$this->assertSame(['besluiten'], $chosen['kinds']);
+		$this->assertSame('0', $chosen['description']);
+	}//end testABlankAnswerIsAMissingAnswer()
 
 	/**
 	 * endpoint-forward-draft-schema T2: an endpoint action that declares

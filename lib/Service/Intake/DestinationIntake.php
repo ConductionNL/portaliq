@@ -4,8 +4,8 @@
  * Portaliq Destination Intake
  *
  * One bound form, submitted into its destination or checked against it. The
- * intake controller, the embed controller and the drain all go through here,
- * so a form is judged and written the same way on every path.
+ * intake controller and the embed controller both go through here, so a form
+ * is judged and written the same way on every path.
  *
  * @category Service
  * @package  OCA\Portaliq\Service\Intake
@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md
+ * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCA\Portaliq\Kernel\DestinationRefusal;
 /**
  * Submits a bound form into its destination, or checks the binding.
  *
- * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md
+ * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md
  */
 class DestinationIntake implements DestinationIntakeInterface {
 	/**
@@ -80,7 +80,7 @@ class DestinationIntake implements DestinationIntakeInterface {
 	 *         `errors` holds a message per field for a 422; `code` names a submit
 	 *         the destination did not answer (REQ-FGV-003).
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-the-case-is-created-in-the-request-and-the-citizen-gets-its-reference-at-once-req-pifo-005
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-the-case-is-created-in-the-request-and-the-citizen-gets-its-reference-at-once-req-pifo-005
 	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
 	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-each-form-names-where-its-submissions-go-req-fgv-002
 	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-closed-destination-is-written-as-portaliq-for-the-portals-organisation-req-pcd-001
@@ -200,7 +200,7 @@ class DestinationIntake implements DestinationIntakeInterface {
 	 *
 	 * @return array{body: array<string, mixed>, status: int}
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-submission-is-validated-against-its-destinations-schema-before-anything-is-stored-req-pifo-004
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-submission-is-validated-against-its-destinations-schema-before-anything-is-stored-req-pifo-004
 	 */
 	public static function refusal(?array $submitted): array {
 		return (new DestinationRefusal())->forSubmission(submitted: $submitted);
@@ -218,7 +218,7 @@ class DestinationIntake implements DestinationIntakeInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The findings; empty when the binding may be published.
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-form-binding-names-its-destination-and-is-valid-against-it-req-pifo-007
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-form-binding-names-its-destination-and-is-valid-against-it-req-pifo-007
 	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-each-form-names-where-its-submissions-go-req-fgv-002
 	 */
 	public function check(array $binding, array $render): array {
@@ -244,7 +244,7 @@ class DestinationIntake implements DestinationIntakeInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The findings.
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-form-binding-names-its-destination-and-is-valid-against-it-req-pifo-007
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-form-binding-names-its-destination-and-is-valid-against-it-req-pifo-007
 	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-binding-onto-a-closed-destination-is-checked-as-portal-system-req-pcd-003
 	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-an-endpoint-destination-is-checked-and-drained-as-such-req-lfe-003
 	 */

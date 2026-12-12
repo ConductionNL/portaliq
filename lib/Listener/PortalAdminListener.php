@@ -31,7 +31,6 @@ use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\PortalAdminGrantsInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalAdminWriteGateInterface;
 use OCA\Portaliq\Service\Tenancy\PortalAdminGroups;
@@ -54,7 +53,7 @@ use Throwable;
 class PortalAdminListener implements IEventListener {
 
 	/**
-	 * Schema id to slug for the schemas PortalAdminGrants knows, once per request.
+	 * Schema id to slug for the schemas the write gate checks, once per request.
 	 *
 	 * @var array<string, string>|null
 	 */
@@ -163,7 +162,7 @@ class PortalAdminListener implements IEventListener {
 	}//end grant()
 
 	/**
-	 * The slug of the row's schema when PortalAdminGrants knows it, else null.
+	 * The slug of the row's schema when the write gate checks it, else null.
 	 *
 	 * @param object $entity The row.
 	 *
@@ -173,11 +172,17 @@ class PortalAdminListener implements IEventListener {
 		if ($this->slugs === null) {
 			try {
 				$mapper = $this->container->get('OCA\\OpenRegister\\Db\\SchemaMapper');
-				$slugs  = [];
-				foreach (array_keys(PortalAdminGrantsInterface::SCHEMAS) as $slug) {
-					$schema = $mapper->findByApplicationAndSlug(slug: $slug, application: AppIdentity::APP_ID);
-					if ($schema !== null) {
-						$slugs[(string)$schema->getId()] = $slug;
+				// Another app's object is none of the gated portaliq schemas;
+				// the map is then built by a later write that needs it.
+				if ((new SchemaIdMemo())->isForeign(mapper: $mapper, schemaId: (string)$entity->getSchema()) === true) {
+					return null;
+				}
+
+				$slugs = [];
+				foreach (array_keys(PortalAdminGrantsInterface::GATED) as $slug) {
+					$id = (new SchemaIdMemo())->idOf(mapper: $mapper, slug: $slug);
+					if ($id !== null) {
+						$slugs[$id] = $slug;
 					}
 				}
 

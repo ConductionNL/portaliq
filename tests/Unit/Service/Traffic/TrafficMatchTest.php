@@ -98,6 +98,18 @@ class TrafficMatchTest extends TestCase {
 
 
 	/**
+	 * A location without a path has the empty path, so no prefix holds.
+	 *
+	 * @return void
+	 */
+	public function testALocationWithoutAPathMatchesNoPrefix(): void {
+		$this->assertFalse($this->match->matches(['pathPrefix' => '/aanvragen'], ['name' => 'page_view', 'pageLocation' => 'https://gemeente.nl']));
+		$this->assertTrue($this->match->matches(['pathPrefix' => ''], ['name' => 'page_view', 'pageLocation' => 'https://gemeente.nl']));
+		$this->assertFalse($this->match->matches(['fileExtension' => 'pdf'], ['name' => 'file_download', 'linkUrl' => 'https://gemeente.nl']));
+	}//end testALocationWithoutAPathMatchesNoPrefix()
+
+
+	/**
 	 * Path equality ignores a trailing slash on either side, except the root.
 	 *
 	 * @return void

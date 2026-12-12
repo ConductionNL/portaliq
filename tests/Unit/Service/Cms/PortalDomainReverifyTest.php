@@ -143,6 +143,21 @@ class PortalDomainReverifyTest extends TestCase {
 	}//end testOnlyRecordVerifiedDomainsAreRechecked()
 
 	/**
+	 * A miss that cannot be written is no result: the caller learns the save failed.
+	 *
+	 * @return void
+	 */
+	public function testAFailedSaveIsNull(): void {
+		$reader = $this->createMock(PortalObjectReader::class);
+		$reader->method('readCollection')->willReturn([self::portal()]);
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->expects($this->once())->method('updateObject')->willReturn(null);
+		$verifier = new PortalDomainVerifier($reader, $writer, $this->createMock(LoggerInterface::class), static fn (string $name): array => []);
+
+		$this->assertNull($verifier->reverify(slug: 'open-tilburg'));
+	}//end testAFailedSaveIsNull()
+
+	/**
 	 * An unknown portal is null and looks nothing up.
 	 *
 	 * @return void

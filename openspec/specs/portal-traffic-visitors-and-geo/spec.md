@@ -187,7 +187,6 @@ otherwise the aggregation step derives the session from the visitor hash and
 the portal's inactivity window.
 
 #### Scenario: Two pages viewed in order
-@e2e exclude covered by TrafficSessioniserTest::testACookielessVisitorsEventsFormOneOrderedSession
 - **WHEN** a visitor views `/` and then `/begrippen` in one session
 - **THEN** the two events share a session (explicit id, or the same visitor hash within the window) and carry increasing sequence numbers
 - **AND** the entrance, the exit and the transition between them are derivable
@@ -232,13 +231,11 @@ the portal. The collector drops a posted client id for a portal that did not
 switch persistence on.
 
 #### Scenario: The default mode stores nothing in the browser
-@e2e exclude covered by tests/e2e/traffic-analytics.spec.ts, still tagged `portal-traffic-analytics::the-default-mode-stores-nothing-in-the-browser`
 - **WHEN** a portal measures traffic with the default configuration
 - **THEN** the served client sends page views and stores no cookie, no local storage key and no session storage key
 - **AND** the stored event carries a visitor hash and no client id
 
 #### Scenario: A stale client sends an id the portal does not persist
-@e2e exclude covered by TrafficEventValidatorTest::testAClientIdIsDroppedUnlessThePortalPersistsIds
 - **WHEN** an event carries a `clientId` for a portal whose `persistClientId` is off
 - **THEN** the event is stored without it
 
@@ -258,7 +255,6 @@ location. The address and the user agent are discarded in the same request.
 A client that posts one of these fields directly has it ignored.
 
 #### Scenario: A client posts a region
-@e2e exclude covered by TrafficEventValidatorTest::testADerivedDimensionFromTheClientIsIgnored
 - **WHEN** an event carries `region` from the client
 - **THEN** the stored record's region is the one derived on the server, or empty
 
@@ -276,7 +272,6 @@ rate-limit. It MUST NOT be written to any event record, log line or aggregate.
 - **AND** the derived region is no finer than the level the portal configured
 
 #### Scenario: A bot is not a visitor
-@e2e exclude covered by tests/e2e/traffic-analytics.spec.ts, still tagged `portal-traffic-analytics::a-bot-is-not-a-visitor`
 - **WHEN** the user agent identifies a crawler
 - **THEN** the event is refused with the reason `bot`, and counted
 

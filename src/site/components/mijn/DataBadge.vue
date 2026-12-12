@@ -125,6 +125,15 @@ export default {
 	);
 }
 
+/* The neutral tone (a closed case's tag): a theme may give it a ground of its
+   own, board rijkshuisstijl/PtOverview's green Afgerond; then the edge is the
+   ground's. Without the tokens the outlined badge it was. */
+.pq-data-badge.nl-data-badge--neutral {
+	border-color: var(--nldesign-website-badge-neutral-background-color, currentcolor);
+	background-color: var(--nldesign-website-badge-neutral-background-color, transparent);
+	color: var(--nldesign-website-badge-neutral-color, inherit);
+}
+
 /* The info tone the Den Haag package does not have: the set's status badge
    info tint, else its primary light. */
 .pq-data-badge.nl-data-badge--info {

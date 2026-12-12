@@ -13,9 +13,23 @@
 export const metaOf = {
 	key: 'nlFigures',
 	group: 'mijn',
-	label: 'Cijfers',
+	label: 'Figures',
 	nlds: 'Data Summary',
 	synonyms: ['kengetallen', 'overzicht', 'aantallen', 'kpi', 'figures'],
+	description: 'A few figures in a row.',
+	sampleContent: {
+		label: 'Cijfers',
+		items: [
+			{
+				value: '3',
+				label: 'Open zaken',
+			},
+			{
+				value: '1',
+				label: 'Taak',
+			},
+		],
+	},
 	fields: [
 		{ name: 'label', kind: 'string', label: 'Kop' },
 		{ name: 'app', kind: 'string', label: 'App' },

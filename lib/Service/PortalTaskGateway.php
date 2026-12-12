@@ -526,7 +526,7 @@ class PortalTaskGateway implements PortalTaskGatewayInterface {
 	 *
 	 * @return IResponse
 	 *
-	 * @spec openspec/changes/instance-loopback-self-calls/specs/instance-loopback/spec.md#requirement-every-call-to-this-instance-goes-through-one-loopback-service
+	 * @spec openspec/specs/instance-loopback/spec.md#requirement-every-call-to-this-instance-goes-through-one-loopback-service
 	 */
 	private function send(string $method, string $url, array $options): IResponse {
 		return $this->loopback->request(method: $method, path: $url, options: $options);

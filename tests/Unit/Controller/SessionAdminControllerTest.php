@@ -89,6 +89,28 @@ class SessionAdminControllerTest extends TestCase {
 		$this->assertSame(['links' => 2, 'revoked' => 1, 'failed' => 0, 'complete' => true], $response->getData());
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $controller->revokeAccount('', 'academie')->getStatus());
 	}//end testRevokeAccountVoidsTheLinksAndTheSessionsOfOneAccount()
+
+	public function testRevokeOrganisationWithoutAnOrganisationIsRefused(): void {
+		$session = $this->createMock(PortalSessionService::class);
+		$session->expects($this->never())->method('revokeAllForOrganisation');
+
+		$response = (new SessionAdminController($this->createMock(IRequest::class), $session, $this->createMock(IUserSession::class)))->revokeOrganisation('');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['error' => 'organisation_required'], $response->getData());
+	}//end testRevokeOrganisationWithoutAnOrganisationIsRefused()
+
+	public function testAnIncompleteAccountRevokeIsAnErrorThatStillCountsTheLinks(): void {
+		$session = $this->createMock(PortalSessionService::class);
+		$session->method('revokeAllForOrganisation')->willReturn(['revoked' => 0, 'failed' => 1, 'complete' => false]);
+		$users = $this->createMock(IUserSession::class);
+		$users->method('getUser')->willReturn(null);
+
+		$response = (new SessionAdminController($this->createMock(IRequest::class), $session, $users))->revokeAccount('email:tom', 'academie');
+
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
+		$this->assertSame(['error' => 'revoke_incomplete', 'links' => 0, 'revoked' => 0, 'failed' => 1, 'complete' => false], $response->getData());
+	}//end testAnIncompleteAccountRevokeIsAnErrorThatStillCountsTheLinks()
 	/**
 	 * The controller over a session service whose one-session revoke answers `$found`.
 	 *

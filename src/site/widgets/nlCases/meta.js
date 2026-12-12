@@ -13,9 +13,15 @@
 export const metaOf = {
 	key: 'nlCases',
 	group: 'mijn',
-	label: 'Mijn zaken',
+	label: 'My cases',
 	nlds: 'Case Card',
 	synonyms: ['zaken', 'aanvragen', 'lopende zaken', 'cases'],
+	description: 'The cases of whoever is signed in.',
+	sampleContent: {
+		label: 'Mijn zaken',
+		openOnly: true,
+		limit: 3,
+	},
 	fields: [
 		{ name: 'label', kind: 'string', label: 'Kop' },
 		{ name: 'app', kind: 'string', label: 'App' },

@@ -17,6 +17,7 @@
 import { createApp } from 'vue'
 import App from './App.vue'
 import { loadMarkdownRenderer } from './components/MarkdownBlock.vue'
+import { registerPortalPaymentSteps } from './journey/registerPaymentSteps.js'
 import { authBaseFrom } from './lib/authApi.js'
 import { resolveApiBase, runtimeConfig } from './lib/contentApi.js'
 import { registerSiteServiceWorker } from './lib/pwa.js'
@@ -89,6 +90,10 @@ if (element) {
 	// content request rather than after it; a failure is retried by the
 	// first markdown block that renders.
 	loadMarkdownRenderer().catch(() => {})
+	// The `payment` step of an intake journey goes through the portal's own
+	// forward, never to the provider from the browser (leges-step-in-the-
+	// portal-journey, decision 7 Dec 2026 option (b)).
+	registerPortalPaymentSteps()
 	createApp(App, { portalSlug: config.portal || '' }).mount(element)
 
 	// Installability (site-reaches-portal-parity REQ-SRP-045): the worker that

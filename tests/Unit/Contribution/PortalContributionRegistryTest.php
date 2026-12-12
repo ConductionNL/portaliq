@@ -379,6 +379,43 @@ class PortalContributionRegistryTest extends TestCase {
 	}//end testACollectionDroppedForTrustIsNamedUnderStepUp()
 
 	/**
+	 * A non-array entry is dropped by the trust filter, and a dropped
+	 * collection whose label is not a string is named with an empty label.
+	 */
+	public function testTheTrustFilterDropsNonArrayEntriesAndBlanksAForeignLabel(): void {
+		$provider = new class {
+
+			public function getAudiences(): array {
+				return ['citizen'];
+			}
+
+			public function getContribution(array $subject): array {
+				return [
+					'label' => 'Raad',
+					'collections' => [
+						'not an entry',
+						['id' => 'secret', 'label' => ['nl' => 'Geheim'], 'register' => 'decidiq', 'schema' => 'agendaItem', 'minTrust' => 'high', 'scopeClaim' => 'x'],
+						['id' => 'open', 'label' => 'Open', 'register' => 'decidiq', 'schema' => 'open', 'scopeClaim' => 'x'],
+					],
+					'actions' => [7],
+				];
+			}
+		};
+		$registry = new PortalContributionRegistry(
+			$this->appManager(['portaliq']),
+			$this->anyContainer($provider),
+			$this->createMock(LoggerInterface::class)
+		);
+
+		$low = $registry->aggregateFor(['audience' => 'citizen', 'trust' => 'low']);
+
+		$this->assertSame([['app' => 'portaliq', 'collection' => 'secret', 'label' => '', 'minTrust' => 'high']], $low['stepUp']);
+		$this->assertSame(['open'], array_column($low['contributions'][0]['collections'], 'id'));
+		$this->assertSame([], $low['contributions'][0]['actions']);
+
+	}//end testTheTrustFilterDropsNonArrayEntriesAndBlanksAForeignLabel()
+
+	/**
 	 * portal-page-provisioning (task 6.2): `aggregateAnonymous()` keeps only
 	 * `anonymous: true` entries and drops every private sibling in the SAME
 	 * contribution — a contribution mixing a private collection with one

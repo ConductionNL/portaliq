@@ -25,6 +25,14 @@ class PortalRegistrationPolicyServiceTest extends TestCase {
 
 	}//end testAPortalThatSaysNothingDoesNotOfferRegistration()
 
+	public function testARegistrationThatIsNoMapIsOff(): void {
+		$policy = new PortalRegistrationPolicyService();
+		$site = ['authentication' => ['registration' => 'approval']];
+
+		$this->assertSame('off', $policy->policy(site: $site));
+		$this->assertSame('registration_off', $policy->decide(site: $site, email: 'ans@gemeente-x.nl')['reason']);
+	}
+
 	public function testUnderApprovalTheAccountWaits(): void {
 		$policy = new PortalRegistrationPolicyService();
 

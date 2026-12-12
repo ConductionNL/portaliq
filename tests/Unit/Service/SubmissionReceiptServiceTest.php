@@ -9,6 +9,7 @@ use OCA\Portaliq\Service\Notifications\PortalNoticeLanguage;
 use OCA\Portaliq\Service\PortalObjectWriter;
 use OCA\Portaliq\Service\PortalResolver;
 use OCA\Portaliq\Service\SubmissionReceiptService;
+use OCA\Portaliq\Tests\Unit\Support\FunctionShadow;
 use DateTimeInterface;
 use DateTimeZone;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -751,4 +752,38 @@ class SubmissionReceiptServiceTest extends TestCase {
 		);
 	}//end testTheCopyIsAWhitelistAndLeaksNothingElseFromTheSeamRow()
 
+	/**
+	 * Clear the function answers.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * Without randomness the receipt still gets a sixteen-digit reference id, not an error.
+	 *
+	 * @return void
+	 */
+	public function testWithoutRandomnessTheReferenceIdFallsBackToDigits(): void {
+		FunctionShadow::answer('random_bytes', static function (int $length): string {
+			throw new \Random\RandomException('no entropy');
+		});
+		$writes = [];
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->method('createObject')->willReturnCallback(
+			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, array $data) use (&$writes) {
+				$writes[] = $data;
+				return (['@self' => ['id' => $schema . '-id']] + $data);
+			}
+		);
+
+		$service = new SubmissionReceiptService($writer, $this->language(), $this->timeFactory(), $this->createMock(LoggerInterface::class), $this->createMock(NotificationDispatchService::class));
+		$service->record('s1', 'org-1', 'portaliq', 'createExample', ['title' => 'Voorbeeld']);
+
+		$this->assertMatchesRegularExpression('/^WMEBV-[0-9]{16,}$/', $writes[0]['referenceId']);
+		$this->assertSame($writes[0]['referenceId'], $writes[1]['receiptMessageRef']);
+	}//end testWithoutRandomnessTheReferenceIdFallsBackToDigits()
 }//end class

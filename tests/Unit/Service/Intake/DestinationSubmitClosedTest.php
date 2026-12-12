@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Portaliq\Service\Intake\DestinationRules
  * @uses   \OCA\Portaliq\Service\Intake\VisibleWhenComparison
  * @uses   \OCA\Portaliq\Service\Intake\VisibleWhenLocal
+ * @uses \OCA\Portaliq\Service\Intake\DestinationAnswerFit
  */
 class DestinationSubmitClosedTest extends TestCase {
 

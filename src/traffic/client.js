@@ -372,8 +372,8 @@ function linksAccounts(traffic) {
 
 /**
  * The portal session bearer, ONLY for a portal that links accounts
- * (Ruben, decision 6). The built-in portal keeps its session token in
- * local storage; a batch that carries it lets the collector attach the
+ * (Ruben, decision 6). The site keeps its session token per tab in
+ * session storage; a batch that carries it lets the collector attach the
  * account's pseudonymous reference. sendBeacon cannot carry a header,
  * so such a batch goes by fetch. Every other portal never reads the
  * token at all.
@@ -387,7 +387,7 @@ function linkedBearer(win, traffic) {
 		return ''
 	}
 	try {
-		return String(win.localStorage.getItem('portaliq_token') || '')
+		return String(win.sessionStorage.getItem('portaliq.session.token') || '')
 	} catch {
 		return ''
 	}

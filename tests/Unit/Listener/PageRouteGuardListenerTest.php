@@ -99,6 +99,27 @@ class PageRouteGuardListenerTest extends TestCase {
 	}
 
 	/**
+	 * A page that names no portal, or not as text, has no routes to clash
+	 * with: the portal's pages are never read.
+	 *
+	 * @return void
+	 */
+	public function testAPageWithoutAPortalIsLeftAlone(): void {
+		if (class_exists(ObjectEntity::class) === false) {
+			$this->markTestSkipped('OpenRegister is not installed in this environment.');
+		}
+
+		$reader = $this->createMock(CmsReaderInterface::class);
+		$reader->expects($this->never())->method('rowsForCheck');
+
+		foreach (['', ['open-tilburg']] as $portal) {
+			$event = new ObjectCreatingEvent($this->page('p-new', ['route' => '/over-ons', 'portal' => $portal]));
+			$this->listener($reader)->handle($event);
+			$this->assertFalse($event->isPropagationStopped());
+		}
+	}
+
+	/**
 	 * A page entity of the guarded schema.
 	 *
 	 * @param string $uuid The page's uuid.
@@ -118,9 +139,11 @@ class PageRouteGuardListenerTest extends TestCase {
 	/**
 	 * The listener over portaliq's page schema, with one stored page on /over-ons.
 	 *
+	 * @param CmsReaderInterface|null $reader The page reader, or null for one stored page.
+	 *
 	 * @return PageRouteGuardListener The listener.
 	 */
-	private function listener(): PageRouteGuardListener {
+	private function listener(?CmsReaderInterface $reader = null): PageRouteGuardListener {
 		$schema = new Schema();
 		$schema->setId(self::PAGE_SCHEMA);
 		$schemas = $this->getMockBuilder(SchemaMapper::class)->disableOriginalConstructor()->onlyMethods(['findByApplicationAndSlug'])->getMock();
@@ -128,9 +151,11 @@ class PageRouteGuardListenerTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($schemas);
 
-		$reader = $this->createMock(CmsReaderInterface::class);
-		$reader->method('rowsForCheck')->with('open-tilburg', 'page')
-			->willReturn([['id' => 'p-about', 'route' => '/over-ons', 'status' => 'published']]);
+		if ($reader === null) {
+			$reader = $this->createMock(CmsReaderInterface::class);
+			$reader->method('rowsForCheck')->with('open-tilburg', 'page')
+				->willReturn([['id' => 'p-about', 'route' => '/over-ons', 'status' => 'published']]);
+		}
 
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []) => vsprintf($text, $params));

@@ -257,7 +257,7 @@ class LandingPageProvisioningServiceTest extends TestCase {
 	 * submit-creates-the-case-directly 3.2: the requesting app's destination
 	 * travels onto the form; without one the form carries none.
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/landing-page-provisioning/spec.md#requirement-a-landing-pages-form-is-submittable-with-no-portal-session
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/landing-page-provisioning/spec.md#requirement-a-landing-pages-form-is-submittable-with-no-portal-session
 	 */
 	public function testTheRequestingAppsDestinationTravelsOntoTheForm(): void {
 		$this->willResolvePortal(['slug' => 'open-tilburg', 'status' => 'published', 'domains' => []]);
@@ -294,7 +294,7 @@ class LandingPageProvisioningServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/landing-page-provisioning/spec.md#requirement-a-landing-pages-form-is-submittable-with-no-portal-session
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/landing-page-provisioning/spec.md#requirement-a-landing-pages-form-is-submittable-with-no-portal-session
 	 */
 	public function testADestinationWithoutRenamesOrFixedValuesCarriesNoEmptyMap(): void {
 		$this->willResolvePortal(portalRow: ['slug' => 'open-tilburg', 'status' => 'published', 'domains' => []]);

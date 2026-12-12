@@ -106,4 +106,29 @@ class PortalOverviewAsideTest extends TestCase {
 
 		$this->assertCount(PortalOverviewAside::MAX_BLOCKS, (new PortalOverviewAside())->project(blocks: $blocks));
 	}//end testAtMostFourBlocks()
+
+	/**
+	 * A block keeps its texts per language and its link's labels per
+	 * language; a title that is not text leaves the block out.
+	 *
+	 * @return void
+	 */
+	public function testTextsAndLinkLabelsPerLanguage(): void {
+		$blocks = (new PortalOverviewAside())->project(
+			blocks: [
+				['title' => ['Niet'], 'text' => 'x'],
+				[
+					'title' => 'Hulp',
+					'text' => 'Bel ons.',
+					'texts' => ['en' => 'Call us.', 'xx-yyy' => 'no', 'de' => ['nein']],
+					'link' => ['label' => 'Vraag', 'route' => '/mijn/cases', 'labels' => ['en' => 'Ask']],
+				],
+			]
+		);
+
+		$this->assertSame(
+			[['title' => 'Hulp', 'text' => 'Bel ons.', 'texts' => ['en' => 'Call us.'], 'link' => ['label' => 'Vraag', 'route' => '/mijn/cases', 'labels' => ['en' => 'Ask']]]],
+			$blocks
+		);
+	}//end testTextsAndLinkLabelsPerLanguage()
 }//end class

@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service;
 
+use OCA\Portaliq\Service\Connection\ConnectionReporter;
 use OCA\Portaliq\Service\PageEditorService;
 use OCA\Portaliq\Service\SettingsService;
 use OCA\Portaliq\Service\Traffic\Geo\GeoRefreshService;
@@ -93,6 +94,7 @@ class SettingsServiceTest extends TestCase {
 		?object $configService = null,
 		bool $orInstalled = true,
 		string $appPath = '/nonexistent/portaliq',
+		?ConnectionReporter $reporter = null,
 	): SettingsService {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
@@ -133,7 +135,8 @@ class SettingsServiceTest extends TestCase {
 			$this->createMock(LoggerInterface::class),
 			($pageEditor ?? $this->editor()),
 			new GeoSettings($appConfig),
-			$this->geoRefresh()
+			$this->geoRefresh(),
+			$reporter
 		);
 	}//end service()
 
@@ -200,6 +203,42 @@ class SettingsServiceTest extends TestCase {
 		$this->assertSame('portaliq', $settings['register']);
 		$this->assertSame('portaliq', $this->stored['register']);
 	}//end testAWritePersistsTheRegisterBinding()
+
+
+	/**
+	 * A geography block is stored through GeoSettings and reported, with the
+	 * stored settings and the database status, never the licence key.
+	 *
+	 * @return void
+	 */
+	public function testAGeographyWriteIsStoredAndReported(): void {
+		$reporter = $this->createMock(ConnectionReporter::class);
+		$reporter->expects($this->once())->method('geoSettingsSaved')
+			->with(
+				$this->callback(fn (array $settings): bool => $settings['maxmindAccountId'] === '123' && $settings['maxmindLicenseKeySet'] === true && isset($settings['maxmindLicenseKey']) === false),
+				['provider' => 'dbip', 'present' => false, 'path' => null, 'metadata' => []]
+			)
+			->willReturn(true);
+
+		$this->service(reporter: $reporter)->updateSettings(
+			[SettingsService::GEO_KEY => ['maxmindAccountId' => ' 123 ', 'maxmindLicenseKey' => 'secret']]
+		);
+
+		$this->assertSame('123', $this->stored[GeoSettings::KEY_ACCOUNT_ID]);
+	}//end testAGeographyWriteIsStoredAndReported()
+
+
+	/**
+	 * A geography value that is not a block is ignored and not reported.
+	 *
+	 * @return void
+	 */
+	public function testAMalformedGeographyIsIgnored(): void {
+		$reporter = $this->createMock(ConnectionReporter::class);
+		$reporter->expects($this->never())->method('geoSettingsSaved');
+
+		$this->service(reporter: $reporter)->updateSettings([SettingsService::GEO_KEY => 'dbip']);
+	}//end testAMalformedGeographyIsIgnored()
 
 
 	/**

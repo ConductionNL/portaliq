@@ -102,6 +102,20 @@ class ItemListConfigNormaliserTest extends TestCase {
 	}//end testRemoveActionNotOnTheRows()
 
 	/**
+	 * A remove action on the rows that no declared action defines is dropped.
+	 *
+	 * @return void
+	 */
+	public function testRemoveActionThatIsNotDeclared(): void {
+		$out = (new ItemListConfigNormaliser())->resolve(
+			collections: [$this->dossiers(['provider' => 'dossierItems', 'removeAction' => 'removeCollectionItem'])],
+			actions: ['junk', $this->remove(['id' => 'somethingElse'])]
+		);
+
+		self::assertSame(['label' => '', 'provider' => 'dossierItems'], $out[0]['itemList']);
+	}//end testRemoveActionThatIsNotDeclared()
+
+	/**
 	 * A bad provider drops the whole declaration.
 	 *
 	 * @return void

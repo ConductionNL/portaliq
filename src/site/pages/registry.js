@@ -77,6 +77,9 @@ const BUILT_IN = {
 	tasks: inboxPages.tasks,
 	messages: inboxPages.messages,
 	news: inboxPages.news,
+	// A published journey, run through the portal's proxy
+	// (leges-step-in-the-portal-journey task 4); `page.journey` names it.
+	journey: () => import('../journey/JourneyPage.vue'),
 }
 
 // Slice e's own case fills slice b's `citizenCase` place on a contribution page.

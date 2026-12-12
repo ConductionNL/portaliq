@@ -90,7 +90,7 @@ test('the MijnOverheid (voorbeeld) Woo form reads in English on the English page
 		formName: binding.formName,
 		fields: form.fields,
 		steps: form.steps,
-		settings: { confirmationText: binding.confirmationText, intro: binding.intro },
+		settings: { confirmationText: binding.confirmationText, aside: binding.aside, stepButtons: binding.stepButtons },
 		translations: binding.translations,
 	}
 
@@ -98,15 +98,16 @@ test('the MijnOverheid (voorbeeld) Woo form reads in English on the English page
 	const shown = [
 		english.formName,
 		english.settings.confirmationText,
-		english.settings.intro.lead,
-		...english.settings.intro.blocks.flatMap((block) => [block.title, block.text || '', ...(block.items || [])]),
-		...english.steps.map((step) => step.title),
+		// Step 0 'Voordat u begint' with its note and the cards beside the form (board rijkshuisstijl/PtForm).
+		...english.settings.aside.flatMap((card) => [card.title, card.text || '', ...(card.items || [])]),
+		...Object.values(english.settings.stepButtons).flatMap((own) => [own.next || '', own.back?.label || '']),
+		...english.steps.flatMap((step) => [step.title, step.note?.title || '', ...(step.note?.items || [])]),
 		...english.fields.flatMap((field) => [field.label, field.description || '', ...Object.values(field.optionDescriptions || {})]),
 	].join(' ')
-	for (const dutch of ['verzoek indienen', 'Goed om te weten', 'Uw ', 'Welke', 'Lopende zaken', 'Berichtenbox', 'beleid']) {
+	for (const dutch of ['verzoek indienen', 'Goed om te weten', 'Voordat u begint', 'Dit heeft u nodig', 'Terug naar', 'Uw ', 'Welke', 'Lopende zaken', 'Berichtenbox', 'beleid']) {
 		assert.equal(shown.includes(dutch), false, dutch)
 	}
-	assert.equal(english.settings.intro.enabled, true)
+	assert.equal(english.settings.aside[1].ordered, true, 'a card keeps its numbering in English')
 	assert.equal(english.fields.find((field) => field.name === 'organisatie').optionLabels['ministerie-van-voorbeeldzaken'], 'Ministry of Example Affairs')
 	assert.deepEqual(inLanguage(render, 'nl'), render)
 })

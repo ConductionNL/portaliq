@@ -99,6 +99,12 @@ class SpellingSuggesterTest extends TestCase {
 		$this->assertSame('bonen', $suggester->suggest(portal: 'zuiddrecht', term: 'boden')['suggestion']);
 	}
 
+	public function testAnEqualTieGoesToTheAlphabeticallyFirstWord(): void {
+		$suggester = $this->suggester(list: ['bonen' => 4, 'bomen' => 4], totals: ['bonen' => 1, 'bomen' => 1]);
+
+		$this->assertSame('bomen', $suggester->suggest(portal: 'zuiddrecht', term: 'boden')['suggestion']);
+	}
+
 	public function testAKnownWordIsKeptAndOnlyTheUnknownOneChanges(): void {
 		$suggester = $this->suggester(
 			list: ['vergunning' => 5, 'terras' => 2],

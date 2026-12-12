@@ -36,6 +36,7 @@ use Psr\Log\NullLogger;
  * The listener fills the journey of a binding being written, and only of a binding.
  *
  * @covers \OCA\Portaliq\Listener\BindingJourneyRefListener
+ * @uses \OCA\Portaliq\Listener\SchemaIdMemo
  *
  * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
  */

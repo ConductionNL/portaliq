@@ -133,4 +133,21 @@ class SignedInPublicationReadTest extends TestCase {
 			actual: $this->reads(settings: self::configured(), throws: true)->read(id: 'pub-1', subject: ['trust' => 'high'])['status']
 		);
 	}//end testAFailedCallIsNotFound()
+
+
+	public function testAnAnswerThatIsNoObjectIsNotFound(): void {
+		$this->assertSame(
+			expected: 404,
+			actual: $this->reads(settings: self::configured(), body: 'pub-1')->read(id: 'pub-1', subject: ['trust' => 'high'])['status']
+		);
+	}//end testAnAnswerThatIsNoObjectIsNotFound()
+
+	public function testAMalformedSelfStillMatchesByUuid(): void {
+		$body = ['@self' => 'broken', 'uuid' => 'pub-1', 'title' => 'Verslag'];
+
+		$this->assertSame(
+			expected: ['status' => 200, 'body' => $body],
+			actual: $this->reads(settings: self::configured(), body: $body)->read(id: 'pub-1', subject: ['trust' => 'high'])
+		);
+	}//end testAMalformedSelfStillMatchesByUuid()
 }//end class

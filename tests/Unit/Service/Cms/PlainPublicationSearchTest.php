@@ -176,4 +176,18 @@ class PlainPublicationSearchTest extends TestCase {
 	private function search(PlainPublicationReader $reader): PlainPublicationSearch {
 		return new PlainPublicationSearch($reader, PlainTestWords::for($this), new PlainDates());
 	}//end search()
+
+	public function testAnUntitledResultWithoutAnIdIsNamedAndNotLinkedAndThePageSizeIsCapped(): void {
+		$reader = $this->reader();
+		$reader->expects($this->once())->method('search')
+			->with(PlainPublicationSearch::DEFAULT_ENDPOINT, '', 1, 100)
+			->willReturn(['state' => 'ok', 'total' => 1, 'results' => [
+				['id' => '', 'title' => '', 'date' => '', 'summary' => ''],
+			]]);
+
+		$block = $this->search(reader: $reader)->build(['pageSize' => 5000], '/zoeken', '', 1, new PlainAddress('/index.php/apps/portaliq/site', ''), 'nl');
+
+		$this->assertSame('Untitled', $block['results'][0]['title']);
+		$this->assertSame('', $block['results'][0]['href']);
+	}//end testAnUntitledResultWithoutAnIdIsNamedAndNotLinkedAndThePageSizeIsCapped()
 }//end class

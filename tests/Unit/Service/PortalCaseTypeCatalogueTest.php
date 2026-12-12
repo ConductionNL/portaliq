@@ -92,6 +92,32 @@ class PortalCaseTypeCatalogueTest extends TestCase {
 		$this->assertSame([], $this->rows[$uuid]['hiddenCaseTypes']);
 	}//end testSavingWritesOnlyThePortalsList()
 
+	/**
+	 * A cases collection without a usable case type source adds nothing, and
+	 * a bound case type the reader cannot name is listed by its id.
+	 *
+	 * @return void
+	 */
+	public function testAnIncompleteSourceAddsNothingAndAnUnnamedTypeShowsItsId(): void {
+		$this->seedPortal(hidden: []);
+		$this->seedRow('portalFormBinding', [
+			'portal' => 'mijn-alkmaar',
+			'route' => 'aanvragen/kap',
+			'status' => 'published',
+			'typeRegister' => 'dossiq',
+			'typeSchema' => 'caseType',
+			'typeId' => 'kapvergunning',
+		]);
+		$catalogue = $this->catalogue(collections: [
+			['id' => 'cases', 'kind' => 'cases', 'register' => 'dossiq', 'schema' => 'case'],
+			['id' => 'more', 'kind' => 'cases', 'register' => 'dossiq', 'schema' => 'case', 'caseTypeSource' => ['register' => 'dossiq', 'schema' => '']],
+		]);
+
+		$listed = $catalogue->listFor(portal: $catalogue->portalBySlug(slug: 'mijn-alkmaar'));
+
+		$this->assertSame([['register' => 'dossiq', 'schema' => 'caseType', 'typeId' => 'kapvergunning', 'label' => 'kapvergunning', 'shown' => true]], $listed);
+	}//end testAnIncompleteSourceAddsNothingAndAnUnnamedTypeShowsItsId()
+
 	public function testAnUnknownPortalIsNotFound(): void {
 		$this->assertNull($this->catalogue()->portalBySlug(slug: 'nergens'));
 		$this->assertNull($this->catalogue()->portalBySlug(slug: ''));
@@ -132,7 +158,7 @@ class PortalCaseTypeCatalogueTest extends TestCase {
 	 *
 	 * @return PortalCaseTypeCatalogue
 	 */
-	private function catalogue(): PortalCaseTypeCatalogue {
+	private function catalogue(?array $collections = null): PortalCaseTypeCatalogue {
 		$registry = $this->getMockBuilder(PortalContributionRegistry::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['servedAudiences', 'aggregateFor'])
@@ -141,10 +167,10 @@ class PortalCaseTypeCatalogueTest extends TestCase {
 		$registry->method('aggregateFor')->willReturn([
 			'contributions' => [[
 				'app' => 'dossiq',
-				'collections' => [
+				'collections' => ($collections ?? [
 					['id' => 'cases', 'kind' => 'cases', 'register' => 'dossiq', 'schema' => 'case', 'caseTypeSource' => ['register' => 'dossiq', 'schema' => 'caseType', 'labelField' => 'title']],
 					['id' => 'notes', 'kind' => 'inbox', 'register' => 'dossiq', 'schema' => 'note', 'caseTypeSource' => ['register' => 'x', 'schema' => 'y']],
-				],
+				]),
 			]],
 		]);
 

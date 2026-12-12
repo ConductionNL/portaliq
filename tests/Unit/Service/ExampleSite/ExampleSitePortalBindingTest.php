@@ -57,6 +57,13 @@ class ExampleSitePortalBindingTest extends TestCase {
 		$this->assertArrayNotHasKey('bindsDefaultOrganisation', $site['portal']);
 	}//end testAnUnresolvedDefaultKeepsTheDeclaredOrganisation()
 
+	public function testASiteWithoutAPortalComesBackUnchanged(): void {
+		$site = ['slug' => 'kvk', 'portal' => 'not a map'];
+
+		$this->assertSame($site, $this->binding(slug: 'default-organisation')->bound(site: $site));
+		$this->assertSame(['slug' => 'kvk'], $this->binding(slug: 'default-organisation')->bound(site: ['slug' => 'kvk']));
+	}//end testASiteWithoutAPortalComesBackUnchanged()
+
 	public function testALogoAssetBecomesTheLogoAddress(): void {
 		$site = $this->binding(slug: 'default-organisation')->bound(site: $this->site(['logoAsset' => 'example-sites/kvk-logo.svg']));
 

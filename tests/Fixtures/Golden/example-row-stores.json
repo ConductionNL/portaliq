@@ -135,6 +135,14 @@
         "resident get a": null,
         "resident get b": null
     },
+    "not a list": {
+        "site available": true,
+        "resident available": true,
+        "site find": [],
+        "resident find": [],
+        "resident get a": null,
+        "resident get b": null
+    },
     "idOf | empty": {
         "site": "",
         "resident": ""

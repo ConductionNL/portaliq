@@ -272,6 +272,27 @@ class ActivitySignupServiceTest extends TestCase {
 	}//end testAWithdrawalPromotesTheLongestWaitingChild()
 
 	/**
+	 * A withdrawal the store cannot save is unavailable and promotes nobody;
+	 * promoting over unreadable sign-ups promotes nobody either.
+	 *
+	 * @return void
+	 */
+	public function testAFailedWithdrawalOrUnreadableSignupsPromoteNobody(): void {
+		$signups = [
+			['id' => 's-lars', 'activityRef' => 'activity-1', 'childRef' => 'child-devries-lars', 'guardianRef' => 'guardian-anna-devries', 'status' => 'confirmed', 'signedUpAt' => '2026-09-02T10:00:00+00:00'],
+			['id' => 's-eva', 'activityRef' => 'activity-1', 'childRef' => 'child-bakker-eva', 'status' => 'waitlisted', 'signedUpAt' => '2026-09-04T10:00:00+00:00'],
+		];
+		$store = $this->store($this->activity(['capacity' => 1]), $signups);
+		$store->failSaves = true;
+
+		$this->assertSame(ActivitySignupService::REASON_UNAVAILABLE, $this->service($store)->withdraw('guardian-anna-devries', 'activity-1', 'child-devries-lars'));
+		$this->assertSame('confirmed', $store->where(ActivityStore::SIGNUP, 'childRef', 'child-devries-lars')[0]['status']);
+		$this->assertSame('waitlisted', $store->where(ActivityStore::SIGNUP, 'childRef', 'child-bakker-eva')[0]['status'], 'nobody is promoted');
+
+		$this->assertSame(0, $this->service($this->unreadableSignups())->promote($this->activity()));
+	}//end testAFailedWithdrawalOrUnreadableSignupsPromoteNobody()
+
+	/**
 	 * An activity needing consent refuses a sign-up without the current text,
 	 * or with an older one, before any write; the exact text is kept on the
 	 * sign-up with who agreed and when. No consent needed, no record.

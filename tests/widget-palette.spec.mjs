@@ -15,12 +15,12 @@
 //   node --test tests/widget-palette.spec.mjs
 
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { cellFromDrop, GRID_COLUMNS } from '../src/editor/geometry.js'
-import { addWidget, addWidgetAt } from '../src/editor/gridModel.js'
+import { addWidget, addWidgetAt, moveRows } from '../src/editor/gridModel.js'
 import {
 	DUTCH_LABELS,
 	matchesQuery,
@@ -258,45 +258,60 @@ function code(path) {
 		.replace(/^\s*\/\/.*$/gm, '')
 }
 
-test('the palette is a non-modal panel, so nothing of it is over the canvas', () => {
-	const panel = code('src/editor/WidgetPalettePanel.vue')
-
-	// The backdrop came from NcDialog. A dialog is how this regresses.
-	assert.doesNotMatch(panel, /NcDialog|NcModal/, 'the palette is a dialog again')
-	assert.doesNotMatch(panel, /aria-modal/, 'a modal palette walls off the grid')
-
-	// What it is instead: a labelled region, in the DOM only while it is open.
-	assert.match(panel, /<aside[\s\S]*?v-if="open"/)
-	assert.match(panel, /role="region"/)
-	assert.match(panel, /id="widget-palette"/)
-	assert.match(panel, /data-testid="widget-palette"/)
-})
-
-test('the panel sits in the editor pane row, beside the canvas', () => {
+test('the editor mounts the shared page editor, which brings the picker and its drop outline; no host mounts one', () => {
 	const editor = code('src/editor/PageGridEditor.vue')
 
-	// It is INSIDE the pane row and BEFORE the canvas. A palette rendered after
-	// the editor is under the grid, not beside it.
+	// One picker for every page builder (pages-on-shared-widget-gallery D4),
+	// now inside the kit's page editor (page-grid-on-the-shared-page-editor
+	// REQ-PIE-013): it collapses to a tray while a card is dragged, so nothing
+	// of it covers the canvas (REQ-SNW-004), and the kit's outline takes the drop.
 	const panes = editor.indexOf('page-grid-editor__panes')
-	const panel = editor.indexOf('<WidgetPalettePanel')
-	const canvas = editor.indexOf('data-testid="designer-canvas"')
-	assert.ok(panes > -1 && panel > panes, 'the palette is in the editor pane row')
-	assert.ok(panel < canvas, 'the palette column comes before the canvas')
+	const kit = editor.indexOf('<CnPageEditor')
+	assert.ok(panes > -1 && kit > panes, 'the kit editor is in the editor')
+	assert.match(editor, /:catalogue="pickerCards"/)
+	assert.match(editor, /:kinds="pickerKinds"/)
+	assert.match(editor, /:sections="pickerSections"/)
+	assert.match(editor, /:includeRegistry="false"/)
+	assert.match(editor, /:hostAdds="true"/)
+	assert.match(editor, /@add="onPickerAdd"/)
+	// The kit owns the picker, the outline and the grid now.
+	assert.doesNotMatch(editor, /<CnWidgetPicker|<CnWidgetDropOutline|<CnDashboardGrid/)
+	assert.doesNotMatch(editor, /WidgetPalettePanel|paletteDrag|PALETTE_DRAG_TYPE/)
+	// The host's button and the kit's picker stay one state.
+	assert.match(editor, /instance\.\$watch\('pickerOpen'/)
+	assert.match(editor, /kit\.openPicker\(\)/)
 
-	// NO HOST MOUNTS IT. Both hosts used to, and both put it over the page; a
-	// host can only say whether it is open. That is what keeps the panel's
-	// position a property of the editor rather than of whoever embeds it.
+	// NO HOST MOUNTS IT: a host only says whether it is open, and its button
+	// says it opens a dialog.
 	for (const host of [
 		'src/views/PageLayoutDesigner.vue',
 		'src/editor/SiteEditMode.vue',
 	]) {
 		const text = code(host)
-		assert.doesNotMatch(text, /WidgetPalette/, `${host} mounts the palette itself`)
+		assert.doesNotMatch(text, /WidgetPalette|CnWidgetPicker/, `${host} mounts a picker itself`)
 		assert.match(text, /v-model:paletteOpen="paletteOpen"/, host)
+		assert.match(text, /:aria-expanded="paletteOpen"/, host)
+		assert.match(text, /aria-haspopup="dialog"/, host)
 	}
+})
 
-	// And the portal edit mode still asks for the public widgets only.
-	assert.match(code('src/editor/SiteEditMode.vue'), /<PageGridEditor[\s\S]*?publicOnly/)
+test('the old palette and its drag type are gone', () => {
+	assert.equal(existsSync(join(ROOT, 'src/editor/WidgetPalettePanel.vue')), false)
+	assert.equal(existsSync(join(ROOT, 'src/editor/paletteDrag.js')), false)
+})
+
+test('a placed card goes to the picker\'s spot, the page making the room it asks for', () => {
+	const editor = code('src/editor/PageGridEditor.vue')
+	const place = editor.slice(editor.indexOf('place(card, spot) {'))
+	// A greyed card is never placed.
+	assert.match(place, /if \(!card \|\| card\.unavailable \|\| !spot\) \{\s*return/)
+	// Top moves every widget down; taken cells push the widgets below down.
+	assert.match(place, /spot\.makeRoom === 'all'[\s\S]*?shiftedDownBy\(spot, this\.state\.widgets\)/)
+	assert.match(place, /else if \(spot\.makeRoom\)[\s\S]*?pushedBy\(spot, this\.state\.widgets\)/)
+	// A Mijn block card places its block's widget with its reference (mijn-pages-on-grid REQ-MPG-006).
+	assert.match(place, /this\.editor\.addWidgetAt\(card\.widgetKey \|\| card\.type, \{ gridX: spot\.x, gridY: spot\.y \}, moves, card\.props \|\| null\)\s*this\.configureNewWidget\(\)/)
+	// A drop on the kit's outline arrives as the same add (hostAdds).
+	assert.match(editor, /onPickerAdd\(\{ card, spot \}\) \{\s*this\.place\(card, spot\)/)
 })
 
 test('an empty canvas is big enough to drop on', () => {
@@ -310,50 +325,12 @@ test('an empty canvas is big enough to drop on', () => {
 	assert.ok(Number(height[1]) >= 120, `the canvas is ${height[1]}px tall when empty`)
 })
 
-test('the drag type is one module both sides read', () => {
-	// The canvas used to import PALETTE_DRAG_TYPE from the palette's .vue file,
-	// so the editor depended on the palette for a string and a rename of the
-	// palette broke the drop silently: `getData()` for a type nobody set answers
-	// an empty string, and the handler returns without placing anything.
-	const drag = source('src/editor/paletteDrag.js')
-	assert.match(drag, /export const PALETTE_DRAG_TYPE = '[^']+'/)
-
-	for (const file of [
-		'src/editor/PageGridEditor.vue',
-		'src/editor/WidgetPalettePanel.vue',
-	]) {
-		const text = code(file)
-		assert.match(text, /from '\.\/paletteDrag\.js'/, file)
-		assert.doesNotMatch(
-			text,
-			/PALETTE_DRAG_TYPE\s*=/,
-			`${file} declares its own copy of the type`,
-		)
-	}
-})
-
-test('a panel that traps nothing still answers the keyboard', () => {
-	const panel = code('src/editor/WidgetPalettePanel.vue')
-
-	// Escape closes it, and closing gives focus back. Without the second half an
-	// author who presses Escape is left with focus on nothing at all.
-	assert.match(panel, /@keydown\.esc[\s\S]{0,20}="close"/)
-	assert.match(panel, /this\.\$refs\.search\?\.focus\?\.\(\)/)
-	assert.match(panel, /opener\?\.isConnected/)
-
-	// The tile is still a button, so a click and Enter are the same act, and it
-	// still carries the drag.
-	assert.match(panel, /<button[\s\S]*?draggable="true"[\s\S]*?@dragstart="startDrag/)
-	assert.match(panel, /@click="choose\(entry\)"/)
-
-	// And the control that opens it says so, which is what a region needs
-	// instead of the announcement a dialog gets for free.
-	for (const host of [
-		'src/views/PageLayoutDesigner.vue',
-		'src/editor/SiteEditMode.vue',
-	]) {
-		const text = code(host)
-		assert.match(text, /:aria-expanded="paletteOpen"/, host)
-		assert.match(text, /aria-controls="widget-palette"/, host)
-	}
+test('making room moves the named placements to their new rows and nothing else', () => {
+	const widgets = [
+		{ id: 'a', widgetKey: 'markdown', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 2, props: {} },
+		{ id: 'b', widgetKey: 'heading', gridX: 0, gridY: 2, gridWidth: 6, gridHeight: 2, props: {} },
+	]
+	const moved = moveRows(widgets, [{ id: 'b', gridY: 5 }, { id: 'gone', gridY: 9 }])
+	assert.deepEqual(moved.map((w) => [w.id, w.gridY]), [['a', 0], ['b', 5]])
+	assert.equal(widgets[1].gridY, 2, 'the input is not changed')
 })

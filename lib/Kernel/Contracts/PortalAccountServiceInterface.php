@@ -191,6 +191,19 @@ interface PortalAccountServiceInterface {
 	): ?array;
 
 	/**
+	 * Stamp a sign-in that did not pass through findOrCreate(), such as the
+	 * Nextcloud way in: `lastLoginAt` now, the time it replaces as
+	 * `previousLoginAt`. Best-effort; a failed write never blocks the sign-in.
+	 *
+	 * @param array<string, mixed> $account The signed-in person's account row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-login-keeps-the-time-of-the-sign-in-before-it
+	 */
+	public function stampLogin(array $account): void;
+
+	/**
 	 * Withdraw a pending account, with the reason on the row (D6).
 	 *
 	 * Only a `pending` account can be voided: an active account is somebody's

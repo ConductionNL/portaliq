@@ -73,6 +73,26 @@ class PortalAdminWriteGateTest extends TestCase {
 		$this->assertSame(self::NOT_YOURS, $gate->refusal('page', ['portal' => 'zeist'], ['portal' => 'utrecht']));
 	}//end testAMemberCannotMoveContentToOrFromAnotherPortal()
 
+	public function testAMijnPageGridNeverReachesOrLeavesAnotherPortal(): void {
+		// mijn-pages-on-grid REQ-MPG-007: portalPageGrid is portal-scoped; one portal's people cannot write another's grid.
+		$gate = $this->gate(administers: ['zeist']);
+
+		$this->assertSame(self::NOT_YOURS, $gate->refusal('portalPageGrid', ['portal' => 'utrecht', 'app' => 'dossiq', 'page' => 'mijn-zaken']));
+		$this->assertSame(self::NOT_YOURS, $gate->refusal('portalPageGrid', ['portal' => 'utrecht'], ['portal' => 'zeist']));
+		$this->assertSame(self::NOT_YOURS, $gate->refusal('portalPageGrid', ['portal' => 'zeist'], ['portal' => 'utrecht']));
+		$this->assertSame(self::NOT_YOURS, $gate->refusal('portalPageGrid', ['portal' => '']));
+		$this->assertNull($gate->refusal('portalPageGrid', ['portal' => 'zeist'], ['portal' => 'zeist']));
+	}//end testAMijnPageGridNeverReachesOrLeavesAnotherPortal()
+
+	public function testTheGridIsGatedButGetsNoPortalAdministratorGrant(): void {
+		// The gate only refuses; who may write a grid is the page editor groups' rule alone (REQ-MPG-007).
+		$this->assertSame('portal', PortalAdminGrants::GATED['portalPageGrid']);
+		$this->assertArrayNotHasKey('portalPageGrid', PortalAdminGrants::SCHEMAS);
+		foreach (PortalAdminGrants::SCHEMAS as $slug => $field) {
+			$this->assertSame($field, PortalAdminGrants::GATED[$slug]);
+		}
+	}//end testTheGridIsGatedButGetsNoPortalAdministratorGrant()
+
 	public function testAMemberChangesTheirPortalButNotItsAdminGroups(): void {
 		$gate   = $this->gate(administers: ['zeist']);
 		$before = ['slug' => 'zeist', 'title' => 'Zeist', 'adminGroups' => ['zeist-beheer', 'zeist-redactie']];

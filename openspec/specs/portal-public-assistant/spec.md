@@ -76,7 +76,6 @@ removed personal details from your question."
 - **GIVEN** a question containing a valid citizen service number
 - **WHEN** it is sent
 - **THEN** the text forwarded to hermiq contains `[removed]` in its place and the visitor sees the notice
-- @e2e exclude Forwarded payload; pinned by PublicAssistantChannelTest
 
 ### Requirement: The assistant cannot act (REQ-SAP-005)
 
@@ -100,4 +99,3 @@ SHALL not be offered in the page designer and SHALL not render.
 - **GIVEN** a portal with `assistant.enabled` false
 - **WHEN** a page that places the widget is opened
 - **THEN** no assistant is shown
-- @e2e exclude Absence; pinned by WidgetGrid Vitest

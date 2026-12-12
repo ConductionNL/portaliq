@@ -24,7 +24,7 @@ use RuntimeException;
 /**
  * InstanceLoopback: the one way portaliq calls its own instance.
  *
- * @spec openspec/changes/instance-loopback-self-calls/specs/instance-loopback/spec.md#requirement-every-call-to-this-instance-goes-through-one-loopback-service
+ * @spec openspec/specs/instance-loopback/spec.md#requirement-every-call-to-this-instance-goes-through-one-loopback-service
  */
 class InstanceLoopbackTest extends TestCase {
 	/**
@@ -487,7 +487,7 @@ class InstanceLoopbackTest extends TestCase {
 	 * absolute URL and port 80 do not. The origin that answered is kept for
 	 * the rest of the request.
 	 *
-	 * @spec openspec/changes/instance-loopback-self-calls/specs/instance-loopback/spec.md#requirement-a-transport-failure-on-the-absolute-url-is-retried-on-the-addresses-this-server-answers-on
+	 * @spec openspec/specs/instance-loopback/spec.md#requirement-a-transport-failure-on-the-absolute-url-is-retried-on-the-addresses-this-server-answers-on
 	 *
 	 * @return void
 	 */
@@ -523,7 +523,7 @@ class InstanceLoopbackTest extends TestCase {
 	 * Each origin is tried in turn after a connect-phase failure, and the
 	 * warning names every one that failed.
 	 *
-	 * @spec openspec/changes/instance-loopback-self-calls/specs/instance-loopback/spec.md#requirement-a-transport-failure-on-the-absolute-url-is-retried-on-the-addresses-this-server-answers-on
+	 * @spec openspec/specs/instance-loopback/spec.md#requirement-a-transport-failure-on-the-absolute-url-is-retried-on-the-addresses-this-server-answers-on
 	 *
 	 * @return void
 	 */
@@ -553,7 +553,7 @@ class InstanceLoopbackTest extends TestCase {
 	 * A loopback origin that connected and then failed is not followed by
 	 * another one: the request may already have been applied.
 	 *
-	 * @spec openspec/changes/instance-loopback-self-calls/specs/instance-loopback/spec.md#requirement-a-transport-failure-on-the-absolute-url-is-retried-on-the-addresses-this-server-answers-on
+	 * @spec openspec/specs/instance-loopback/spec.md#requirement-a-transport-failure-on-the-absolute-url-is-retried-on-the-addresses-this-server-answers-on
 	 *
 	 * @return void
 	 */
@@ -577,4 +577,33 @@ class InstanceLoopbackTest extends TestCase {
 
 		$this->assertCount(2, $this->calls);
 	}//end testAnOriginThatTimedOutAfterConnectingEndsTheRetries()
+
+
+	/**
+	 * An absolute URL without a path reaches the configured address at its root.
+	 *
+	 * @return void
+	 */
+	public function testAnAbsoluteUrlWithoutAPathReachesTheRoot(): void {
+		$this->answer(fn () => $this->response(200));
+
+		$this->loopback(configured: 'http://app')->request('GET', '?a=1');
+
+		$this->assertSame('http://app/?a=1', $this->calls[0][1]);
+		$this->assertSame('localhost:8090', $this->calls[0][2]['headers']['Host']);
+	}//end testAnAbsoluteUrlWithoutAPathReachesTheRoot()
+
+	/**
+	 * An absolute URL that names no host adds no Host header.
+	 *
+	 * @return void
+	 */
+	public function testAnUrlWithoutAHostAddsNoHostHeader(): void {
+		$this->answer(fn () => $this->response(200));
+
+		$this->loopback(configured: 'http://app', base: '')->request('GET', '/index.php/apps/x');
+
+		$this->assertSame('http://app/index.php/apps/x', $this->calls[0][1]);
+		$this->assertArrayNotHasKey('headers', $this->calls[0][2]);
+	}//end testAnUrlWithoutAHostAddsNoHostHeader()
 }//end class

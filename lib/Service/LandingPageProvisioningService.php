@@ -309,7 +309,7 @@ class LandingPageProvisioningService implements LandingPageProvisioningServiceIn
 	 *
 	 * @return array<string, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/landing-page-provisioning/spec.md#requirement-a-landing-pages-form-is-submittable-with-no-portal-session
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/landing-page-provisioning/spec.md#requirement-a-landing-pages-form-is-submittable-with-no-portal-session
 	 */
 	private static function destinationOf(array $form): array {
 		$destination = (array)($form['destination'] ?? []);

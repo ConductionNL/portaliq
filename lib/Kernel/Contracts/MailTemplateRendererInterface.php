@@ -110,14 +110,6 @@ interface MailTemplateRendererInterface {
 				'link' => 'https://voorbeeld.nl/apps/portaliq/site?portal=gemeente&route=%2Fmede-ondertekenen#cosign=7RQ-K2M',
 			],
 		],
-		'form-cosign-ended' => [
-			'label' => 'A request was not co-signed',
-			'variables' => ['portal', 'reference'],
-			'sample' => [
-				'portal' => 'Gemeente Voorbeeld',
-				'reference' => 'AANVRAAG-7',
-			],
-		],
 		'form-failure-digest' => [
 			'label' => 'Form submits that failed',
 			'variables' => ['portal', 'count'],

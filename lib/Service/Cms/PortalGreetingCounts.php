@@ -37,10 +37,11 @@ namespace OCA\Portaliq\Service\Cms;
 class PortalGreetingCounts {
 
 	/**
-	 * What the site can count over the overview's cases: the cases closed
-	 * today, and the open cases that wait on the signed-in person.
+	 * What the site can count: over the overview's cases, the cases closed
+	 * today and the open cases that wait on the signed-in person; and the
+	 * person's unread messages (board rijkshuisstijl/PtOverview).
 	 */
-	public const COUNTS = ['closedToday', 'yourTurn'];
+	public const COUNTS = ['closedToday', 'yourTurn', 'unread'];
 
 	/**
 	 * The longest wording, in characters.

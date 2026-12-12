@@ -55,7 +55,7 @@ class PortalAudienceMediaControllerTest extends TestCase {
 	 *
 	 * @return PortalAudienceMediaController
 	 */
-	private function controller(?array $subject): PortalAudienceMediaController {
+	private function controller(?array $subject, mixed $pages=null): PortalAudienceMediaController {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getHeader')->willReturn('Bearer x');
 		$session = $this->createMock(originalClassName: PortalSessionServiceInterface::class);
@@ -69,7 +69,7 @@ class PortalAudienceMediaControllerTest extends TestCase {
 			],
 		];
 		$registry = $this->createMock(originalClassName: PortalContributionRegistryInterface::class);
-		$pages    = [['id' => 'documenten', 'blocks' => $blocks]];
+		$pages    = ($pages ?? [['id' => 'documenten', 'blocks' => $blocks]]);
 		$registry->method('aggregateFor')->willReturn(['contributions' => [['app' => 'learniq', 'pages' => $pages]]]);
 		$this->media = $this->createMock(originalClassName: AudienceMediaReader::class);
 
@@ -122,4 +122,19 @@ class PortalAudienceMediaControllerTest extends TestCase {
 		$none = $controller->open(register: 'school-media', schema: 'paper', id: 'letter5');
 		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $none->getStatus());
 	}//end testADeclaredGroupListsAndOpensThroughTheReader()
+
+	/**
+	 * A contribution whose pages are not a list names no group.
+	 *
+	 * @return void
+	 */
+	public function testPagesThatAreNotAListNameNothing(): void {
+		$controller = $this->controller(subject: ['subjectRef' => 'fatima', 'provider' => 'nextcloud'], pages: 'documenten');
+		$this->media->expects($this->never())->method('list');
+
+		$response = $controller->list(register: 'school-media', schema: 'paper');
+
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'not_found'], actual: $response->getData());
+	}//end testPagesThatAreNotAListNameNothing()
 }//end class

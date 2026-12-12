@@ -298,6 +298,8 @@ test('a published form marks optional fields, summarises a missed date and refus
 		getElementById: () => null,
 		// runtime-dom reads this when vue is first imported under a document.
 		createElement: () => ({}),
+		// @nextcloud/l10n reads the page locale from here when it is first imported.
+		documentElement: { dataset: {}, lang: 'nl' },
 	}
 	const form = await mountSfc(INTAKE, { route: 'afwezig', portal: 'school' })
 	await form.flush()
@@ -371,6 +373,8 @@ test('the landing page form marks optional fields and summarises a missed requir
 		title: '',
 		getElementById: () => null,
 		createElement: () => ({}),
+		// @nextcloud/l10n reads the page locale from here when it is first imported.
+		documentElement: { dataset: {}, lang: 'nl' },
 	}
 	const form = await mountSfc(LANDING, {
 		formId: 'lead',

@@ -251,4 +251,15 @@ class ActionAuthServiceTest extends TestCase {
 		$this->assertSame([], $this->service->getMatrix());
 		$this->assertSame([], $this->service->getMatrix());
 	}//end testTheStoredMatrixIsReadAsRecorded()
+
+	/**
+	 * The listed actions are the matrix keys that survive normalisation.
+	 *
+	 * @return void
+	 */
+	public function testGetActionsListsTheValidMatrixKeys(): void {
+		$this->setMatrix(['publish' => ['editors'], 'broken' => 'editors', 'delete' => []]);
+
+		$this->assertSame(['publish', 'delete'], $this->service->getActions());
+	}//end testGetActionsListsTheValidMatrixKeys()
 }//end class

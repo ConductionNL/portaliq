@@ -32,6 +32,7 @@ use OCA\Portaliq\Service\PortalFileReader;
 use OCA\Portaliq\Service\PortalFileWriter;
 use OCA\Portaliq\Service\PortalObjectReader;
 use OCA\Portaliq\Service\PortalObjectWriter;
+use OCP\AppFramework\Http\StreamResponse;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -75,6 +76,13 @@ class PortalActionServiceTest extends TestCase {
 	 */
 	private array $void = [];
 
+	/**
+	 * Whether every write and attachment fails, as a refusing store would.
+	 *
+	 * @var bool
+	 */
+	private bool $failWrites = false;
+
 	private static function scoped(mixed $stored, string $value): bool {
 		if (is_array($stored) === true) {
 			return in_array($value, $stored, true);
@@ -108,7 +116,11 @@ class PortalActionServiceTest extends TestCase {
 		);
 		$writer = $this->createMock(PortalObjectWriter::class);
 		$writer->method('createObject')->willReturnCallback(
-			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, array $data): array {
+			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, array $data): ?array {
+				if ($this->failWrites === true) {
+					return null;
+				}
+
 				$id  = 'o'.(++$this->seq);
 				$row = ([$scopeField => $subjectRef] + $data + ['id' => $id, 'organisation' => $organisation]);
 				$this->audit(id: $id, old: [], new: $row);
@@ -118,7 +130,7 @@ class PortalActionServiceTest extends TestCase {
 		$writer->method('updateObject')->willReturnCallback(
 			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, string $id, $data): ?array {
 				$existing = ($this->rows[$schema][$id] ?? null);
-				if ($existing === null || self::scoped($existing[$scopeField] ?? null, $subjectRef) === false) {
+				if ($this->failWrites === true || $existing === null || self::scoped($existing[$scopeField] ?? null, $subjectRef) === false) {
 					return null;
 				}
 
@@ -134,7 +146,7 @@ class PortalActionServiceTest extends TestCase {
 		$writer->method('deleteObject')->willReturnCallback(
 			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, string $id): bool {
 				$existing = ($this->rows[$schema][$id] ?? null);
-				if ($existing === null || self::scoped($existing[$scopeField] ?? null, $subjectRef) === false) {
+				if ($this->failWrites === true || $existing === null || self::scoped($existing[$scopeField] ?? null, $subjectRef) === false) {
 					return false;
 				}
 
@@ -155,12 +167,19 @@ class PortalActionServiceTest extends TestCase {
 		$fileWriter = $this->createMock(PortalFileWriter::class);
 		$fileWriter->method('attachFile')->willReturnCallback(
 			function (string $register, string $schema, string $id, string $fileName, string $content): array {
+				if ($this->failWrites === true) {
+					return [];
+				}
+
 				$this->attached[$fileName] = $id;
 				return ['id' => 'f-'.count($this->attached), 'name' => $fileName];
 			}
 		);
 		$fileReader = $this->createMock(PortalFileReader::class);
 		$fileReader->method('listFiles')->willReturn([]);
+		$fileReader->method('streamFile')->willReturnCallback(
+			static fn (string $register, string $schema, string $id, string $fileId): StreamResponse => new StreamResponse($id.'/'.$fileId)
+		);
 
 		$mapper = new class($this) {
 			public function __construct(private readonly PortalActionServiceTest $test) {
@@ -314,6 +333,92 @@ class PortalActionServiceTest extends TestCase {
 		$this->assertSame(['member', 'Schuldhulp op orde'], [$listed['role'], $listed['planTitle']]);
 
 		$this->assertSame('ok', $actions->delete($this->as('sanne'), $id, $planId));
+	}
+
+	/**
+	 * A store that refuses the write is a failure, never an ok: on create,
+	 * update, delete and attach.
+	 */
+	public function testARefusedWriteIsAFailure(): void {
+		[$actions] = $this->services();
+		$id = $actions->create($this->as('sanne'), ['title' => 'Bankafschriften uploaden'])['id'];
+		$this->failWrites = true;
+
+		$this->assertSame(['status' => 'failed', 'id' => ''], $actions->create($this->as('sanne'), ['title' => 'Nog een']));
+		$this->assertSame('failed', $actions->update($this->as('sanne'), $id, ['status' => 'done']));
+		$this->assertSame('failed', $actions->delete($this->as('sanne'), $id));
+		$this->assertSame('failed', $actions->attach($this->as('sanne'), $id, $this->upload('a.pdf', '%PDF-1.7 content')));
+		$this->assertSame('todo', $this->rows['portalAction'][$id]['status']);
+	}
+
+	/**
+	 * An unknown or empty id is not found for every route, and only the
+	 * action asked for is touched when there are more.
+	 */
+	public function testAnUnknownActionIsNotFound(): void {
+		[$actions] = $this->services();
+		$actions->create($this->as('sanne'), ['title' => 'Eerste']);
+		$second = $actions->create($this->as('sanne'), ['title' => 'Tweede'])['id'];
+
+		$this->assertSame('not_found', $actions->delete($this->as('sanne'), 'nope'));
+		$this->assertSame('not_found', $actions->update($this->as('sanne'), '', ['status' => 'done']));
+		$this->assertSame('not_found', $actions->attach($this->as('sanne'), 'nope', $this->upload('a.pdf', '%PDF-1.7 content')));
+		$this->assertNull($actions->file($this->as('sanne'), 'nope'));
+		$this->assertSame('ok', $actions->update($this->as('sanne'), $second, ['status' => 'done']));
+		$this->assertSame('done', $this->rows['portalAction'][$second]['status']);
+	}
+
+	/**
+	 * The attached file streams for whoever sees the action; without one there is nothing.
+	 */
+	public function testTheAttachedFileStreams(): void {
+		[$actions] = $this->services();
+		$id = $actions->create($this->as('sanne'), ['title' => 'Bankafschriften uploaden', 'assignee' => 'mark'])['id'];
+		$this->assertNull($actions->file($this->as('sanne'), $id));
+
+		$this->assertSame('ok', $actions->attach($this->as('sanne'), $id, $this->upload('juli.pdf', '%PDF-1.7 content')));
+		$this->assertInstanceOf(StreamResponse::class, $actions->file($this->as('mark'), $id));
+		$this->assertNull($actions->file($this->as('eva'), $id));
+	}
+
+	/**
+	 * Moving the end date clears the reminder, so a new one is sent; any other change keeps it.
+	 */
+	public function testMovingTheEndDateClearsTheReminder(): void {
+		[$actions] = $this->services();
+		$id = $actions->create($this->as('sanne'), ['title' => 'Bellen', 'endDate' => '2026-10-14'])['id'];
+		$this->rows['portalAction'][$id]['reminderSentAt'] = '2026-10-13T08:00:00+00:00';
+
+		$this->assertSame('ok', $actions->update($this->as('sanne'), $id, ['endDate' => '2026-10-14']));
+		$this->assertSame('2026-10-13T08:00:00+00:00', $this->rows['portalAction'][$id]['reminderSentAt']);
+		$this->assertSame('ok', $actions->update($this->as('sanne'), $id, ['endDate' => '2026-10-21']));
+		$this->assertNull($this->rows['portalAction'][$id]['reminderSentAt']);
+	}
+
+	/**
+	 * Once its plan is done an action is read-only: no edit, no attachment.
+	 */
+	public function testADonePlansActionIsReadOnly(): void {
+		[$actions, $plans] = $this->services();
+		$planId = $plans->start($this->as('sanne'), 'zuid', '', 'Schuldhulp op orde', ['c-mark'], '2026-09-01')['id'];
+		$this->assertSame('ok', $plans->addAction($this->as('sanne'), $planId, ['title' => 'Budgetcoach bellen']));
+		$id = array_key_last($this->rows['portalAction']);
+		$this->rows['portalPlan'][$planId]['status'] = 'done';
+
+		$this->assertSame('forbidden', $actions->update($this->as('sanne'), $id, ['status' => 'done'], $planId));
+		$this->assertSame('forbidden', $actions->attach($this->as('sanne'), $id, $this->upload('a.pdf', '%PDF-1.7 content'), $planId));
+		$this->assertSame('todo', $this->rows['portalAction'][$id]['status']);
+	}
+
+	/**
+	 * An action nobody is assigned to names nobody.
+	 */
+	public function testAnUnassignedActionNamesNobody(): void {
+		[$actions] = $this->services();
+		$this->rows['portalAction']['raw'] = ['id' => 'raw', 'owner' => 'sanne', 'title' => 'Zonder uitvoerder'];
+
+		$listed = $actions->overview($this->as('sanne'))['actions'][0];
+		$this->assertSame(['', ''], [$listed['assignee'], $listed['assigneeName']]);
 	}
 
 	/**

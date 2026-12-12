@@ -204,6 +204,17 @@ class PortalBlockLayout {
 			$out['hidden'] = true;
 		}
 
+		// A block without its heading (board rijkshuisstijl/PtOverview).
+		if (($entry['heading'] ?? null) === false) {
+			$out['heading'] = false;
+		}
+
+		// The count after an inbox or cases block's all-link (board
+		// rijkshuisstijl/PtOverview: 'Alle berichten (14)', 'Alle zaken (5)').
+		if (($type === 'inbox' || $type === 'cases') && ($entry['allCount'] ?? null) === true) {
+			$out['allCount'] = true;
+		}
+
 		return array_merge($out, $this->typed(entry: $entry, type: $type));
 	}//end drawing()
 
@@ -227,6 +238,11 @@ class PortalBlockLayout {
 			// The unfinished forms too (`drafts`, kept only as true), and the
 			// rows a checklist ticks (`doneWhen`, tasks-checklist-display).
 			$drafts = (($entry['drafts'] ?? null) === true) ? ['drafts' => true] : [];
+			// A highlight card's button as the secondary one (rijkshuisstijl/PtOverview).
+			if (($entry['button'] ?? null) === 'secondary') {
+				$drafts['button'] = 'secondary';
+			}
+
 			$done   = $this->opensRow(when: ($entry['doneWhen'] ?? null));
 			if ($done !== []) {
 				$drafts['doneWhen'] = $done['opensRow'];
@@ -240,6 +256,12 @@ class PortalBlockLayout {
 			return ['upload' => false];
 		}
 
+		// A case block without its withdraw button (board rijkshuisstijl/PtCase
+		// words the right to withdraw inside Uw rechten).
+		if ($type === 'citizenCase' && ($entry['withdraw'] ?? null) === false) {
+			return ['withdraw' => false];
+		}
+
 		// A steps block that draws only the steps reached so far, with a count
 		// line beside its heading (board kvk/PtStatus '5 van 5 stappen klaar').
 		if ($type === 'steps') {
@@ -250,7 +272,8 @@ class PortalBlockLayout {
 			return array_merge(
 				$this->opensRow(when: ($entry['opensRow'] ?? null)),
 				$this->headingLink(link: ($entry['link'] ?? null)),
-				$this->omitted(omit: ($entry['omit'] ?? null))
+				$this->omitted(omit: ($entry['omit'] ?? null)),
+				(new PortalBlockLayoutFacts())->forEntry(entry: $entry)
 			);
 		}
 

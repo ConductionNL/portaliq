@@ -146,4 +146,13 @@ class NewsGuardianControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 	}//end testArchiveFailsClosedWithoutAResolvedSubject()
+	public function testMarkReadFailsClosedWithoutAResolvedSubject(): void {
+		$readReceipts = $this->createMock(NewsReadReceiptService::class);
+		$readReceipts->expects($this->never())->method('markRead');
+
+		$response = $this->controller(null, readReceipts: $readReceipts)->markRead('n1');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		$this->assertSame(['error' => 'unauthorized'], $response->getData());
+	}//end testMarkReadFailsClosedWithoutAResolvedSubject()
 }//end class

@@ -121,6 +121,90 @@ class NewsAudienceOptionsTest extends TestCase {
 	}//end testAFailedReadOffersNothing()
 
 	/**
+	 * A registry that fails offers no choices and is logged.
+	 */
+	public function testAFailedRegistryOffersNothing(): void {
+		$registry = $this->createMock(PortalContributionRegistry::class);
+		$registry->method('aggregateFor')->willThrowException(new RuntimeException('manifest broken'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning');
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+
+		$this->assertSame(['schools' => [], 'groups' => []], (new NewsAudienceOptions($registry, $container, $logger))->options());
+	}//end testAFailedRegistryOffersNothing()
+
+	/**
+	 * A source that names no register, a collection without a schema, and a
+	 * schema entity without properties give no choices and read nothing.
+	 */
+	public function testAnIncompleteSourceReadsNothing(): void {
+		$contribution = [
+			'app' => 'learniq',
+			'guardianAudience' => [
+				'children' => 'parentChildren',
+				'schoolField' => 'schoolId',
+				'schoolOptions' => ['schema' => 'school', 'register' => ''],
+				'groups' => ['collection' => 'parentGroupMemberships', 'field' => 'cohortId'],
+			],
+			'collections' => [
+				['id' => 'parentGroupMemberships', 'register' => 'learniq'],
+			],
+		];
+		$os = $this->objectService(properties: [], rows: ['school' => [['id' => 's1']]]);
+
+		$this->assertSame(['schools' => [], 'groups' => []], (new NewsAudienceOptions($this->registry($contribution), $this->container($os), $this->createMock(LoggerInterface::class)))->options());
+		$this->assertSame([], $os->reads);
+
+		$bare = new class {
+			public function setRegister(string $register): self {
+				return $this;
+			}//end setRegister()
+
+			public function setSchema(string $schema): self {
+				return $this;
+			}//end setSchema()
+
+			public function getCurrentSchemaEntity(): object {
+				return new \stdClass();
+			}//end getCurrentSchemaEntity()
+		};
+		$this->assertSame(['schools' => [], 'groups' => []], (new NewsAudienceOptions($this->registry($this->learniq()), $this->container($bare), $this->createMock(LoggerInterface::class)))->options());
+	}//end testAnIncompleteSourceReadsNothing()
+
+	/**
+	 * A read that answers no list offers nothing.
+	 */
+	public function testAReadThatAnswersNoListOffersNothing(): void {
+		$contribution = $this->learniq();
+		$contribution['guardianAudience']['schoolOptions'] = ['schema' => 'school', 'register' => 'learniq'];
+		$os = new class {
+			public function setRegister(string $register): self {
+				return $this;
+			}//end setRegister()
+
+			public function setSchema(string $schema): self {
+				return $this;
+			}//end setSchema()
+
+			public function getCurrentSchemaEntity(): object {
+				throw new RuntimeException('no schema');
+			}//end getCurrentSchemaEntity()
+
+			/** @param array<string, mixed> $config */
+			public function findAll(array $config): ?array {
+				return null;
+			}//end findAll()
+		};
+
+		$this->assertSame(['schools' => [], 'groups' => []], (new NewsAudienceOptions($this->registry($contribution), $this->container($os), $this->createMock(LoggerInterface::class)))->options());
+
+		$absent = $this->createMock(ContainerInterface::class);
+		$absent->method('get')->willThrowException(new RuntimeException('OR not installed'));
+		$this->assertSame(['schools' => [], 'groups' => []], (new NewsAudienceOptions($this->registry($contribution), $absent, $this->createMock(LoggerInterface::class)))->options(), 'an explicit source without OpenRegister reads nothing');
+	}//end testAReadThatAnswersNoListOffersNothing()
+
+	/**
 	 * A fake ObjectService: schema properties per slug, rows per slug, and a
 	 * log of the reads with their access-rule flag.
 	 *

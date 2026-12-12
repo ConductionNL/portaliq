@@ -13,9 +13,17 @@
 export const metaOf = {
 	key: 'nlList',
 	group: 'content',
-	label: 'Opsomming',
+	label: 'Bulleted list',
 	nlds: 'Unordered List',
 	synonyms: ['lijst', 'opsomming', 'bullets', 'stappen', 'punten'],
+	description: 'A list with bullets or numbers.',
+	sampleContent: {
+		items: [
+			'Glas in de glasbak',
+			'Papier in de blauwe container',
+			'Restafval in de grijze container',
+		],
+	},
 	fields: [
 		{ name: 'items', kind: 'json', label: 'Regels' },
 		{ name: 'ordered', kind: 'boolean', label: 'Genummerd' },

@@ -1,0 +1,221 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The first grid of a contribution (Mijn) page, computed from its blocks and
+ * the portal's `blockLayout` in the old order (mijn-pages-on-grid REQ-MPG-005,
+ * design D6, board kvk/PtHomeEdit):
+ *
+ * - `top` blocks: rows across all 12 columns;
+ * - `main` blocks: rows across all 12 columns, stacked below;
+ * - `aside` blocks: the last four columns, stacked beside the last `main`
+ *   block, which then takes the first eight;
+ * - heights from each widget's default size;
+ * - `hidden` blocks are not placed; they are returned for "Verborgen blokken".
+ *
+ * Each widget's props name its block and carry the presentation its
+ * `blockLayout` entry gave it, so publishing changes nothing a resident sees
+ * but the arrangement. Plain functions without Vue, so node tests them.
+ */
+
+import { entryFor, laidOut, ordered, PLACES } from '../site/lib/blockLayout.js'
+import { mijnWidgetEntry, mijnWidgetType } from './mijnWidgetEntries.js'
+
+/** The columns of the shared grid. */
+export const GRID_COLUMNS = 12
+
+/** The columns of the side column. */
+export const ASIDE_COLUMNS = 4
+
+/** Presentation copied as the entry wrote it, per language where it has one. */
+const RAW_PRESENTATION = ['label', 'labels', 'line', 'lines', 'count', 'counts', 'rows']
+
+/** Presentation copied as the layout applied it to the block (validated). */
+const APPLIED_PRESENTATION = ['display', 'open', 'drafts', 'opensRow', 'reached', 'upload']
+
+/**
+ * The reference a widget keeps to its block: enough to find it back in the
+ * contribution, also when two blocks read one collection.
+ *
+ * @param {object} block The block as the app wrote it.
+ * @param {string} app The contributing app.
+ * @param {string} page The page id.
+ * @return {object} `{app, page, type, collection, blockDisplay?, blockTogether?}`.
+ */
+export function blockReference(block, app, page) {
+	const ref = {
+		app: String(app || ''),
+		page: String(page || ''),
+		type: String(block?.type || ''),
+		collection: String(block?.collection || ''),
+	}
+	if (typeof block?.display === 'string' && block.display !== '') {
+		ref.blockDisplay = block.display
+	}
+	if (block?.together === true) {
+		ref.blockTogether = true
+	}
+	return ref
+}
+
+/**
+ * The presentation props a block's `blockLayout` entry gives its widget.
+ *
+ * @param {object} applied The block with the entry applied.
+ * @param {object|null} entry The entry, null when none names the block.
+ * @return {object} The props.
+ */
+export function presentationOf(applied, entry) {
+	const props = {}
+	if (!entry) {
+		return props
+	}
+	for (const key of RAW_PRESENTATION) {
+		if (entry[key] !== undefined && entry[key] !== null && entry[key] !== '') {
+			props[key] = structuredClone(entry[key])
+		}
+	}
+	for (const key of APPLIED_PRESENTATION) {
+		if (entry[key] !== undefined && applied[key] !== undefined) {
+			props[key] = structuredClone(applied[key])
+		}
+	}
+	return props
+}
+
+/**
+ * The page's blocks with the layout applied, split in those placed (in the
+ * order a resident sees them) and those hidden.
+ *
+ * @param {object} page The contribution page.
+ * @param {Array<object>|null} layout The portal's `blockLayout`.
+ * @param {string} app The contributing app.
+ * @param {string} locale The page language.
+ * @return {{shown: Array<object>, hidden: Array<object>}} Each `{block, applied, entry, place}`.
+ */
+function sortedBlocks(page, layout, app, locale) {
+	const sources = new Map()
+	const all = (Array.isArray(page?.blocks) ? page.blocks : []).map((block) => {
+		const entry = entryFor(layout, block, String(app || ''), String(page?.id || ''))
+		const applied = entry ? laidOut(block, entry, locale) : { ...block }
+		sources.set(applied, { block, entry })
+		return applied
+	})
+	const describe = (applied) => ({
+		...sources.get(applied),
+		applied,
+		place: PLACES.includes(applied.place) ? applied.place : 'main',
+	})
+	return {
+		shown: ordered(all.filter((applied) => applied.hidden !== true)).map(describe),
+		hidden: all.filter((applied) => applied.hidden === true).map(describe),
+	}
+}
+
+/**
+ * One block as a widget (without geometry), or null for a type no widget is registered for.
+ *
+ * @param {object} item `{block, applied, entry}`.
+ * @param {string} app The contributing app.
+ * @param {string} page The page id.
+ * @return {{widgetKey: string, props: object, gridHeight: number}|null} The widget.
+ */
+function widgetOf(item, app, page) {
+	const registered = mijnWidgetEntry(item.block?.type)
+	if (!registered) {
+		return null
+	}
+	return {
+		widgetKey: mijnWidgetType(item.block.type),
+		props: {
+			block: blockReference(item.block, app, page),
+			...presentationOf(item.applied, item.entry),
+		},
+		gridHeight: registered.defaultSize.gridHeight,
+	}
+}
+
+/**
+ * The first grid of a contribution page.
+ *
+ * @param {object} page The contribution page (`id`, `blocks`).
+ * @param {Array<object>|null} layout The portal's `blockLayout`.
+ * @param {string} app The contributing app.
+ * @param {string} [locale] The page language.
+ * @return {{body: {type: string, widgets: Array<object>}, origins: Record<string, {place: string, index: number}>, hidden: Array<object>}}
+ *   The draft body; per widget id its old place (`index` counts from 1 within `main` and `aside`, 0 on `top`); the hidden blocks as widgets without geometry.
+ */
+export function firstGrid(page, layout, app, locale = '') {
+	const pageId = String(page?.id || '')
+	const { shown, hidden } = sortedBlocks(page, layout, app, locale)
+	const counts = { top: 0, main: 0, aside: 0 }
+	const placed = []
+	for (const item of shown) {
+		const widget = widgetOf(item, app, pageId)
+		if (!widget) {
+			continue
+		}
+		counts[item.place] += 1
+		placed.push({ ...widget, place: item.place, index: item.place === 'top' ? 0 : counts[item.place] })
+	}
+
+	const hasAside = placed.some((widget) => widget.place === 'aside')
+	const mains = placed.filter((widget) => widget.place === 'main')
+	const lastMain = mains[mains.length - 1]
+	const widgets = []
+	const origins = {}
+	let y = 0
+
+	const put = (widget, gridX, gridY, gridWidth) => {
+		const id = `${widget.widgetKey}-${widgets.length + 1}`
+		widgets.push({ id, widgetKey: widget.widgetKey, gridX, gridY, gridWidth, gridHeight: widget.gridHeight, props: widget.props })
+		origins[id] = { place: widget.place, index: widget.index }
+	}
+
+	for (const widget of placed.filter((one) => one.place === 'top')) {
+		put(widget, 0, y, GRID_COLUMNS)
+		y += widget.gridHeight
+	}
+	let asideY = y
+	for (const widget of mains) {
+		const besideAside = hasAside && widget === lastMain
+		if (besideAside) {
+			asideY = y
+		}
+		put(widget, 0, y, besideAside ? GRID_COLUMNS - ASIDE_COLUMNS : GRID_COLUMNS)
+		y += widget.gridHeight
+	}
+	for (const widget of placed.filter((one) => one.place === 'aside')) {
+		put(widget, GRID_COLUMNS - ASIDE_COLUMNS, asideY, ASIDE_COLUMNS)
+		asideY += widget.gridHeight
+	}
+
+	return {
+		body: { type: 'grid', widgets },
+		origins,
+		hidden: hidden
+			.map((item) => widgetOf(item, app, pageId))
+			.filter(Boolean)
+			.map(({ widgetKey, props }) => ({ widgetKey, props })),
+	}
+}
+
+/**
+ * The strip line of a converted widget: its block, its app and its old place,
+ * "Mijn zaken (dossiq) · was: hoofd, 2".
+ *
+ * @param {{place: string, index: number}} origin The widget's old place.
+ * @param {string} label The block's heading.
+ * @param {string} app The contributing app.
+ * @param {function(string, object=): string} tr The translator (`t('portaliq', ...)` with variables).
+ * @return {string} The line.
+ */
+export function originLine(origin, label, app, tr) {
+	const places = {
+		top: () => tr('at the top'),
+		main: () => tr('main, {n}', { n: origin.index }),
+		aside: () => tr('aside, {n}', { n: origin.index }),
+	}
+	const place = (places[origin?.place] || places.main)()
+	return tr('{label} ({app}) · was: {place}', { label, app, place })
+}

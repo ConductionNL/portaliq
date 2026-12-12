@@ -197,6 +197,42 @@ class MyCasesControllerTest extends TestCase {
 	}//end testTheSwitcherOffersEveryEntityTheMandateReaches()
 
 	/**
+	 * The roots the party tree was asked for.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $roots = [];
+
+	public function testAMandateNamingNoEntityReachesItsOrganisation(): void {
+		$controller = $this->controller(
+			subject: ['subjectRef' => 'employee-1', 'organisation' => 'gemeente-x', 'audience' => 'client', 'trust' => 'substantial'],
+			cases: $this->cases(),
+			rows: [],
+			mandates: [['label' => 'Gemeente', 'onBehalfOf' => '']]
+		);
+
+		$controller->index();
+
+		$this->assertSame(['gemeente-x'], $this->roots);
+
+	}//end testAMandateNamingNoEntityReachesItsOrganisation()
+
+	public function testARowKnownOnlyByItsEnvelopeIsListedOnce(): void {
+		$row = ['reference' => 'ZAAK-1', '@self' => ['uuid' => 'u-1'], '_source' => ['schema' => 'zaak']];
+		$other = ['reference' => 'ZAAK-2', '@self' => ['id' => 'u-2'], '_source' => ['schema' => 'zaak']];
+		$controller = $this->controller(
+			subject: ['subjectRef' => 'employee-1', 'organisation' => 'gemeente-x', 'audience' => 'client', 'trust' => 'substantial'],
+			cases: $this->cases(),
+			rows: [$row],
+			mandates: [['label' => 'Voorbeeld B.V.']],
+			mandatedRows: [$row, $other]
+		);
+
+		$this->assertSame(['ZAAK-1', 'ZAAK-2'], array_column($controller->index()->getData()['cases'], 'reference'));
+
+	}//end testARowKnownOnlyByItsEnvelopeIsListedOnce()
+
+	/**
 	 * The controller over doubles.
 	 *
 	 * @param array<string, mixed>|null $subject The resolved subject, or null.
@@ -243,7 +279,7 @@ class MyCasesControllerTest extends TestCase {
 		$mandateService->method('reachOf')->willReturn('organisation');
 		$mandateService->method('describe')->willReturnCallback(
 			static function (array $mandate): array {
-				return ['id' => 'mandate-1', 'label' => (string)($mandate['label'] ?? ''), 'organisation' => 'gemeente-x', 'onBehalfOf' => 'kvk-1', 'caseTypes' => []];
+				return ['id' => 'mandate-1', 'label' => (string)($mandate['label'] ?? ''), 'organisation' => 'gemeente-x', 'onBehalfOf' => (string)($mandate['onBehalfOf'] ?? 'kvk-1'), 'caseTypes' => []];
 			}
 		);
 
@@ -251,7 +287,13 @@ class MyCasesControllerTest extends TestCase {
 			->disableOriginalConstructor()
 			->onlyMethods(['entitiesFor'])
 			->getMock();
-		$tree->method('entitiesFor')->willReturn(($scope ?? ['entities' => ['kvk-1'], 'refused' => false, 'bound' => ['maxDepth' => 4, 'pageSize' => 100]]));
+		$tree->method('entitiesFor')->willReturnCallback(
+			function (string $root, bool $reachesDown) use ($scope): array {
+				$this->roots[] = $root;
+
+				return ($scope ?? ['entities' => ['kvk-1'], 'refused' => false, 'bound' => ['maxDepth' => 4, 'pageSize' => 100]]);
+			}
+		);
 
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(

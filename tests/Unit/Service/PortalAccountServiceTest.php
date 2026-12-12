@@ -60,6 +60,36 @@ class PortalAccountServiceTest extends TestCase {
 
 	}//end testANewAccountRowHasItsFieldsInOrder()
 
+	/**
+	 * A sign-in keeps the time it replaces as `previousLoginAt`; the first
+	 * sign-in writes only `lastLoginAt`.
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-login-keeps-the-time-of-the-sign-in-before-it
+	 */
+	public function testASignInKeepsTheTimeOfTheSignInBeforeIt(): void {
+		$writes = [];
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->method('updateObject')->willReturnCallback(
+			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, string $id, array|\Closure $data) use (&$writes) {
+				$writes[] = [$id, $data];
+				return $data;
+			}
+		);
+		$service = new PortalAccountService($this->createMock(PortalObjectReader::class), $writer, $this->createMock(ISecureRandom::class));
+
+		$service->stampLogin(account: ['id' => 'acc-1', 'lastLoginAt' => '2026-11-28T19:12:00+01:00']);
+		$service->stampLogin(account: ['id' => 'acc-2']);
+		$service->stampLogin(account: ['id' => 'acc-3', 'lastLoginAt' => ' ']);
+
+		$this->assertSame('acc-1', $writes[0][0]);
+		$this->assertSame(['lastLoginAt', 'previousLoginAt'], array_keys($writes[0][1]));
+		$this->assertSame('2026-11-28T19:12:00+01:00', $writes[0][1]['previousLoginAt']);
+		$this->assertNotFalse(strtotime($writes[0][1]['lastLoginAt']));
+		$this->assertSame(['lastLoginAt'], array_keys($writes[1][1]));
+		$this->assertSame(['lastLoginAt'], array_keys($writes[2][1]));
+
+	}//end testASignInKeepsTheTimeOfTheSignInBeforeIt()
+
 	public function testANewIdentityUsesAValidatedClaimOverrideWhenGiven(): void {
 		[$service] = $this->serviceWithStore();
 

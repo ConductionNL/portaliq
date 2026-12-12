@@ -32,10 +32,12 @@
 		</h1>
 
 		<!-- Forms the resident saved to finish later (REQ-FSR-003). -->
-		<UnfinishedForms v-if="session" :api="api" :t="t" :locale="locale || 'nl'" />
-
-		<!-- Requests that wait for a co-signer have no case yet (REQ-RIF-003). -->
-		<HeldRequests v-if="session" :api="api" :t="t" :locale="locale || 'nl'" />
+		<UnfinishedForms
+			v-if="session"
+			:api="api"
+			:t="t"
+			:locale="locale || 'nl'"
+			:contributions="contributions" />
 
 		<!-- What the case apps say above the list, as plain text (collection-intro). -->
 		<p
@@ -188,7 +190,6 @@
 
 <script>
 import { defineAsyncComponent } from 'vue'
-import HeldRequests from '../../components/forms/HeldRequests.vue'
 import UnfinishedForms from '../../components/forms/UnfinishedForms.vue'
 import ActingForBar from '../../components/mijn/ActingForBar.vue'
 import CaseCard from '../../components/mijn/CaseCard.vue'
@@ -223,7 +224,6 @@ export default {
 		),
 
 		CaseCard,
-		HeldRequests,
 		LoadError,
 		UnfinishedForms,
 	},

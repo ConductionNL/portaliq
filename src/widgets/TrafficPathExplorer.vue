@@ -875,7 +875,7 @@ export default {
 }
 
 .traffic-paths__drop {
-	fill: var(--color-error);
+	fill: var(--color-element-error, var(--color-error));
 }
 
 .traffic-paths__label {

@@ -58,6 +58,18 @@ class ReportCaseTypesNormaliserTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	public function testStopsAtOneHundredEntries(): void {
+		$entries = [];
+		for ($i = 0; $i < 105; $i++) {
+			$entries[] = ['id' => 'type-'.$i, 'label' => 'Type '.$i];
+		}
+
+		$kept = (new ReportCaseTypesNormaliser())->normalise($entries);
+
+		$this->assertCount(100, $kept);
+		$this->assertSame('type-99', $kept[99]['id']);
+	}
+
 	public function testAttachDropsTheKeyWhenNothingIsKept(): void {
 		$normaliser = new ReportCaseTypesNormaliser();
 

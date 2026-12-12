@@ -11,8 +11,9 @@
  * answers with the code becomes the holder (Ruben, 3 Dec 2026, option a).
  * The case app places the obligation, settles it and lapses it.
  *
- * A destination that does not declare `intakeObligations` keeps the older
- * portal hold (PortalCosign).
+ * A destination that does not declare `intakeObligations` cannot take a form
+ * that needs a co-signer: the submit is refused (the portal hold was removed
+ * once no request waited in it, submit-creates-the-case-directly 4.3).
  *
  * @category Service
  * @package  OCA\Portaliq\Service\Intake
@@ -26,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+ * @spec openspec/changes/archive/2026-12-07-cosign-waits-on-the-case/specs/portal-form-identity/spec.md
  */
 
 declare(strict_types=1);
@@ -41,9 +42,9 @@ use OCP\Security\ISecureRandom;
 /**
  * Writes the co-signer onto the case at submit and mails them the code.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) -- PortalCosignFlow::invitee, a pure reading of the form's fields shared with the portal hold.
+ * @SuppressWarnings(PHPMD.StaticAccess) -- PortalCosignFlow::invitee, a pure reading of the form's fields shared with the co-sign page.
  *
- * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+ * @spec openspec/changes/archive/2026-12-07-cosign-waits-on-the-case/specs/portal-form-identity/spec.md
  */
 class CaseCosign {
 
@@ -67,6 +68,27 @@ class CaseCosign {
 	 * @var string
 	 */
 	public const WAITING = 'awaiting-cosign';
+
+	/**
+	 * The entry's state until the co-signer answers.
+	 *
+	 * @var string
+	 */
+	public const AWAITING = 'awaiting';
+
+	/**
+	 * Days the co-signer has when the binding names none.
+	 *
+	 * @var int
+	 */
+	public const DEFAULT_DEADLINE_DAYS = 14;
+
+	/**
+	 * The characters a code is drawn from: no 0/O, 1/I, 2/Z, 5/S or 8/B to misread.
+	 *
+	 * @var string
+	 */
+	public const ALPHABET = 'ACDEFGHJKLMNPQRTUVWXY34679';
 
 	/**
 	 * Constructor.
@@ -97,7 +119,7 @@ class CaseCosign {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-cosign-waits-on-the-case/specs/portal-form-identity/spec.md
 	 */
 	public function accepts(array $binding, array $answers): bool {
 		$routed      = (new DestinationRules())->routed(binding: $binding, answers: $answers);
@@ -122,7 +144,7 @@ class CaseCosign {
 	 *         not declare `intakeObligations`; `errors` (a message per field) when the form names no co-signer
 	 *         address; else `entry`, `code`, `invitee` and `server`, the value the submit writes on the case.
 	 *
-	 * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-cosign-waits-on-the-case/specs/portal-form-identity/spec.md
 	 */
 	public function prepare(array $binding, array $render, array $answers, DateTimeImmutable $now): ?array {
 		if (($binding['cosign']['required'] ?? false) !== true || $this->accepts(binding: $binding, answers: $answers) === false) {
@@ -137,7 +159,7 @@ class CaseCosign {
 		$cosign = (array)($binding['cosign'] ?? []);
 		$days   = (int)($cosign['deadlineDays'] ?? 0);
 		if ($days <= 0) {
-			$days = PortalCosign::DEFAULT_DEADLINE_DAYS;
+			$days = self::DEFAULT_DEADLINE_DAYS;
 		}
 
 		$code  = $this->code();
@@ -146,7 +168,7 @@ class CaseCosign {
 			'holderName' => $invitee['name'],
 			'holderEmail' => $invitee['email'],
 			'dueAt' => $now->modify('+' . $days . ' days')->format('Y-m-d'),
-			'state' => PortalCosign::AWAITING,
+			'state' => self::AWAITING,
 			'claimDigest' => hash('sha256', (string)preg_replace('/[^A-Z0-9]/', '', $code)),
 		];
 		$title = trim((string)($cosign['title'] ?? ''));
@@ -167,7 +189,7 @@ class CaseCosign {
 	 *
 	 * @return bool Whether the mail went out.
 	 *
-	 * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-cosign-waits-on-the-case/specs/portal-form-identity/spec.md
 	 */
 	public function invite(array $site, array $render, array $prepared, string $caseId): bool {
 		return $this->mailer->invite(
@@ -195,7 +217,7 @@ class CaseCosign {
 	 *
 	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The answers, and the acknowledgement's waiting fields ([] for nobody).
 	 *
-	 * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-cosign-waits-on-the-case/specs/portal-form-identity/spec.md
 	 */
 	public function invited(array $site, array $render, ?array $prepared, array $submitted, array $answers): array {
 		if ($prepared === null || isset($prepared['entry']) === false) {
@@ -214,13 +236,13 @@ class CaseCosign {
 	 *
 	 * @return array{state: string, cosign: array<string, string>}
 	 *
-	 * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-cosign-waits-on-the-case/specs/portal-form-identity/spec.md
 	 */
 	public function waiting(array $prepared): array {
 		return [
 			'state' => self::WAITING,
 			'cosign' => [
-				'state' => PortalCosign::AWAITING,
+				'state' => self::AWAITING,
 				'name' => $prepared['entry']['holderName'],
 				'deadline' => $prepared['entry']['dueAt'],
 			],
@@ -244,12 +266,12 @@ class CaseCosign {
 	}//end kindOf()
 
 	/**
-	 * Six characters in two groups, such as `7RQ-K2M`, as PortalCosign draws them.
+	 * Six characters in two groups, such as `7RQ-K2M`, drawn from ALPHABET.
 	 *
 	 * @return string
 	 */
 	private function code(): string {
-		$raw = $this->random->generate(6, PortalCosign::ALPHABET);
+		$raw = $this->random->generate(6, self::ALPHABET);
 		return substr($raw, 0, 3) . '-' . substr($raw, 3, 3);
 	}//end code()
 }//end class

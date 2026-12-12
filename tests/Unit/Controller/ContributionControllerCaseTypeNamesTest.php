@@ -17,7 +17,6 @@ use OCA\Portaliq\Service\PortalFileWriter;
 use OCA\Portaliq\Service\PortalInboxReader;
 use OCA\Portaliq\Service\PortalObjectReader;
 use OCA\Portaliq\Service\PortalObjectWriter;
-use OCA\Portaliq\Service\PortalSchemaReader;
 use OCA\Portaliq\Service\PortalSessionService;
 use OCA\Portaliq\Service\SubmissionReceiptService;
 use OCP\IRequest;
@@ -144,7 +143,6 @@ class ContributionControllerCaseTypeNamesTest extends TestCase {
 			writer: $this->createMock(PortalObjectWriter::class),
 			fileWriter: $this->createMock(PortalFileWriter::class),
 			fileReader: $this->createMock(PortalFileReader::class),
-			schemaReader: $this->createMock(PortalSchemaReader::class),
 			inboxReader: $this->createMock(PortalInboxReader::class),
 			auditHook: $this->createMock(PortalAuditHook::class),
 			forwarder: $this->createMock(PortalActionForwarder::class),

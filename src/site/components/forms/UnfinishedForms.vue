@@ -59,6 +59,8 @@ export default {
 		t: { type: Function, required: true },
 		/** The page language. */
 		locale: { type: String, default: 'nl' },
+		/** The contributions aggregate (or its list): where each form lives. */
+		contributions: { type: [Object, Array], default: null },
 		/** Drafts handed in by a test; null reads them. */
 		initialDrafts: { type: Array, default: null },
 	},
@@ -93,7 +95,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-form-save-and-resume-dialogs/specs/site-forms/spec.md#requirement-the-own-area-lists-unfinished-forms-req-fsr-003
 		 */
 		hrefFor(draft) {
-			const route = formRoute(draft)
+			const route = formRoute(draft, this.contributions)
 			try {
 				return addressOfRoute(
 					route,

@@ -52,7 +52,6 @@ Granting a request SHALL record an active mandate for the asker on behalf of the
 
 #### Scenario: After a grant the cases appear
 
-@e2e exclude covered by PHPUnit PortalAccessRequestServiceTest::testAGrantRecordsTheMandateThatOpensTheCases and testAGrantWhoseMandateFailsLeavesTheRequestPending
 
 - **GIVEN** a pending request from a bookkeeper for company 87654321
 - **WHEN** a clerk grants it

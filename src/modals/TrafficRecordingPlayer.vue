@@ -714,7 +714,7 @@ export default {
 }
 
 .recording-player__cursor--click {
-	background: var(--color-error);
+	background: var(--color-element-error, var(--color-error));
 	transform: scale(1.6);
 }
 

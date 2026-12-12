@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Portaliq\Service\Intake\DestinationMapping
  *
- * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md
+ * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md
  */
 class DestinationMappingTest extends TestCase {
 

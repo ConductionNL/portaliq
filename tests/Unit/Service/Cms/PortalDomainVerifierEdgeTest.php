@@ -17,6 +17,7 @@ namespace OCA\Portaliq\Tests\Unit\Service\Cms;
 use OCA\Portaliq\Service\Cms\PortalDomainVerifier;
 use OCA\Portaliq\Service\PortalObjectReader;
 use OCA\Portaliq\Service\PortalObjectWriter;
+use OCA\Portaliq\Tests\Unit\Support\FunctionShadow;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -105,5 +106,51 @@ class PortalDomainVerifierEdgeTest extends TestCase {
 		$this->assertTrue($domain['verified']);
 		$this->assertArrayNotHasKey('certificateValidUntil', $domain);
 		$this->assertNotEmpty($domain['certificateCheckedAt']);
+	}
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}
+
+	/**
+	 * The verifier over the built-in DNS lookup (dns_get_record answered by the test).
+	 *
+	 * @param array<string, mixed> $row The portal row.
+	 *
+	 * @return PortalDomainVerifier
+	 */
+	private function verifierOverDns(array $row): PortalDomainVerifier {
+		$reader = $this->createMock(PortalObjectReader::class);
+		$reader->method('readCollection')->willReturn([$row]);
+
+		return new PortalDomainVerifier($reader, $this->writer, $this->logger, null, static fn (string $host): ?int => null);
+	}
+
+	public function testTheBuiltInLookupReadsTheTxtValuesOfTheRecord(): void {
+		$asked = [];
+		FunctionShadow::answer('dns_get_record', static function (string $name, int $type) use (&$asked): array {
+			$asked[] = [$name, $type];
+			return [['txt' => 'tok'], []];
+		});
+		$this->writer->expects($this->never())->method('updateObject');
+		$verifier = $this->verifierOverDns(['slug' => 'open-tilburg', 'domains' => [['hostname' => 'portal.example.com', 'verificationToken' => 'tok']]]);
+
+		// Found, but the row has no id to stamp: not reported verified.
+		$this->assertNull($verifier->verify('open-tilburg', 'portal.example.com'));
+		$this->assertSame([['_portaliq-verify.portal.example.com', DNS_TXT]], $asked);
+	}
+
+	public function testAFailedBuiltInLookupIsPendingNotARemovedRecord(): void {
+		FunctionShadow::answer('dns_get_record', static function (string $name, int $type): mixed {
+			trigger_error('dns lookup failed', E_USER_WARNING);
+			return false;
+		});
+		$this->writer->expects($this->never())->method('updateObject');
+		$this->logger->expects($this->once())->method('info')
+			->with('Portaliq: domain record lookup failed', ['reason' => 'TXT lookup failed for _portaliq-verify.portal.example.com']);
+		$verifier = $this->verifierOverDns(['id' => 'p1', 'slug' => 'open-tilburg', 'domains' => [['hostname' => 'portal.example.com', 'verificationToken' => 'tok']]]);
+
+		$this->assertSame(PortalDomainVerifier::PENDING, $verifier->verify('open-tilburg', 'portal.example.com'));
 	}
 }

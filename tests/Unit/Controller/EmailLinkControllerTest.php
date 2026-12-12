@@ -349,6 +349,58 @@ class EmailLinkControllerTest extends TestCase {
 	}//end testASessionThatCannotBeMadeAnswersUnavailable()
 
 	/**
+	 * Something that is no address is refused before anything is counted or queued.
+	 *
+	 * @return void
+	 */
+	public function testSomethingThatIsNoAddressIsRefused(): void {
+		$response = $this->controller()->request(email: 'not an address');
+
+		$this->assertSame([Http::STATUS_BAD_REQUEST, ['error' => 'invalid_email']], [$response->getStatus(), $response->getData()]);
+		$this->assertSame([], $this->queued);
+	}//end testSomethingThatIsNoAddressIsRefused()
+
+	/**
+	 * An account withdrawn before the page opens: the page says the link is
+	 * not valid and hands out no value to press the button with.
+	 *
+	 * @return void
+	 */
+	public function testAWithdrawnAccountGetsNoPage(): void {
+		$token = $this->issue(cookie: 'browser-a');
+		foreach ($this->rows as $id => $row) {
+			if (($row['_schema'] ?? '') === 'portalAccount') {
+				$this->rows[$id]['status'] = 'suspended';
+			}
+		}
+
+		$response = $this->controller()->describe(token: $token);
+
+		$this->assertSame([Http::STATUS_FORBIDDEN, ['error' => 'link_not_valid']], [$response->getStatus(), $response->getData()]);
+		$this->assertSame([], $this->cache);
+	}//end testAWithdrawnAccountGetsNoPage()
+
+	/**
+	 * A link spent meanwhile: the page value is dropped and the refusal throttled.
+	 *
+	 * @return void
+	 */
+	public function testALinkSpentMeanwhileDropsThePageValue(): void {
+		$token        = $this->issue(cookie: 'browser-a');
+		$this->cookie = 'browser-a';
+		$page         = $this->controller()->describe(token: $token)->getData();
+		$this->assertCount(1, $this->cache);
+		$this->tokens()->spend(token: $token, cookieHash: hash('sha256', 'browser-a'), addressHash: '');
+
+		$response = $this->controller()->redeem(token: $token, nonce: $page['nonce']);
+
+		$this->assertSame('link_used', $response->getData()['error']);
+		$this->assertTrue($response->isThrottled());
+		$this->assertSame([], $this->cache);
+		$this->assertSame([], $this->minted);
+	}//end testALinkSpentMeanwhileDropsThePageValue()
+
+	/**
 	 * A link of Tom's, issued for the browser holding `$cookie`.
 	 *
 	 * @param string $cookie The browser's cookie.

@@ -84,6 +84,14 @@ class SchemaTenancyCensusTest extends TestCase {
 
 	}//end testAParentIsDeclaredAndTheGlobalOnesAreNamed()
 
+	public function testAMijnPageGridIsKeptPerPortal(): void {
+		// mijn-pages-on-grid REQ-MPG-002: a grid is one portal's layout, never shared between portals.
+		$this->assertSame(SchemaTenancy::PORTAL, SchemaTenancy::scopeOf('portalPageGrid'));
+		$this->assertSame(SchemaTenancy::MAP['page']['scope'], SchemaTenancy::MAP['portalPageGrid']['scope']);
+		$this->assertContains('portal', self::$schemas['portalPageGrid']['required']);
+
+	}//end testAMijnPageGridIsKeptPerPortal()
+
 	public function testAGlobalSchemaStatesItsReason(): void {
 		foreach (SchemaTenancy::MAP as $slug => $entry) {
 			if ($entry['scope'] === SchemaTenancy::GLOBAL) {

@@ -228,4 +228,53 @@ class OidcStateStoreServiceTest extends TestCase {
 		return new OidcStateStoreService($writer, $reader);
 	}//end serviceWithStore()
 
+	/**
+	 * A broker row needs a state; without one nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testABrokerRowWithoutAStateIsRefusedWithoutAWrite(): void {
+		$store   = [];
+		$service = $this->serviceWithStore($store);
+
+		$this->assertFalse($service->createBroker(state: '', org: 'o', provider: 'p', returnTo: '/portal'));
+		$this->assertSame([], $store);
+	}//end testABrokerRowWithoutAStateIsRefusedWithoutAWrite()
+
+	/**
+	 * A state whose expiry is missing or unreadable fails closed.
+	 *
+	 * @return void
+	 */
+	public function testAMissingOrUnreadableExpiryFailsClosed(): void {
+		foreach (['', 'not a date at all'] as $expiresAt) {
+			$store   = [];
+			$service = $this->serviceWithStore($store);
+			$service->create(state: 'state-1', nonce: 'n', codeVerifier: 'v', org: 'o', provider: 'digid', returnTo: '/portal');
+			$store['uuid-1']['expiresAt'] = $expiresAt;
+
+			$this->assertNull($service->consume(state: 'state-1'), 'expiresAt: '.$expiresAt);
+			$this->assertFalse($store['uuid-1']['used'], 'a state that fails closed is not marked used');
+		}
+	}//end testAMissingOrUnreadableExpiryFailsClosed()
+
+	/**
+	 * A state that cannot be marked used — no identifier, or the write
+	 * fails — is never handed out.
+	 *
+	 * @return void
+	 */
+	public function testAStateThatCannotBeMarkedUsedIsNotHandedOut(): void {
+		$store   = [];
+		$service = $this->serviceWithStore($store);
+		$service->create(state: 'state-1', nonce: 'n', codeVerifier: 'v', org: 'o', provider: 'digid', returnTo: '/portal');
+		$row = $store['uuid-1'];
+		unset($row['uuid']);
+		$store = ['anonymous' => $row];
+
+		$this->assertNull($service->consume(state: 'state-1'), 'a row without an identifier');
+
+		$store = ['uuid-9' => (['uuid' => 'uuid-gone'] + $row)];
+		$this->assertNull($service->consume(state: 'state-1'), 'the used-mark write fails');
+	}//end testAStateThatCannotBeMarkedUsedIsNotHandedOut()
 }//end class

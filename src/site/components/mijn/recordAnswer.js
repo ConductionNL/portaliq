@@ -61,3 +61,39 @@ export async function loadRecordAnswer(block, read) {
 	block.failed = !answer || !Array.isArray(answer[read.list])
 	block.answer = block.failed ? null : answer
 }
+
+/**
+ * The open record's revision: changes when the record is saved again, so a
+ * block can read its answer again when the page follows the record.
+ *
+ * @param {object|null} row The record.
+ * @return {string} Its `@self` updated time or version, else its status, or ''.
+ * @spec openspec/specs/site-portal-parity/spec.md#requirement-an-open-record-page-follows-its-record-when-the-portal-asks-for-it
+ */
+export function recordRevisionOf(row) {
+	const self = row?.['@self'] || {}
+	return String(self.updated || self.version || row?.status || '')
+}
+
+/**
+ * Read the open record's answer again in place: the answer on screen stays
+ * until a good one replaces it, and a failed read keeps it.
+ *
+ * @param {object} block The block: `recordId`, `collection`, `record`, `answer`.
+ * @param {{api: object|null, fetch: string, list: string}} read The api, its read and the list a good answer carries.
+ * @return {Promise<boolean>} Whether a fresh answer landed.
+ * @spec openspec/specs/site-portal-parity/spec.md#requirement-an-open-record-page-follows-its-record-when-the-portal-asks-for-it
+ */
+export async function refreshRecordAnswer(block, read) {
+	const id = block.recordId
+	if (!id || !block.collection) {
+		return false
+	}
+	const answer = await answerFor(block, { api: read.api, id, fetch: read.fetch })
+	if (id !== block.recordId || !answer || !Array.isArray(answer[read.list])) {
+		return false
+	}
+	block.answer = answer
+	block.failed = false
+	return true
+}

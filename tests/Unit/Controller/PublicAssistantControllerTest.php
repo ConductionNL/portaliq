@@ -88,4 +88,18 @@ class PublicAssistantControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $controller->ask(question: 'Hallo')->getStatus());
 
 	}//end testWithoutHermiqTheRouteIsUnavailable()
+
+	public function testANamedPortalIsResolvedByItsSlug(): void {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getHeader')->willReturn('');
+		$portals = $this->createMock(PortalResolver::class);
+		$portals->expects($this->once())->method('resolve')->with($request, 'zuid')->willReturn(['slug' => 'zuid', 'assistant' => ['enabled' => true]]);
+		$channel = $this->createMock(PublicAssistantChannel::class);
+		$channel->method('ask')->willReturn(['status' => 'answered', 'answer' => 'Ja.', 'sources' => [['title' => 'A', 'url' => '/a', 'type' => 'page']], 'removed' => false, 'conversationId' => 'c']);
+
+		$response = (new PublicAssistantController($request, $portals, new PublicSourceScope(), $channel))->ask(portal: 'zuid', question: 'Hallo');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+
+	}//end testANamedPortalIsResolvedByItsSlug()
 }//end class

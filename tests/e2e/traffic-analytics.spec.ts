@@ -492,8 +492,17 @@ test.describe('traffic analytics: the rollup and the Traffic page', () => {
 		await expect(page.getByTestId('traffic-tile-page-views')).toBeVisible({
 			timeout: 30_000,
 		})
-		const views = await page.getByTestId('traffic-tile-page-views').innerText()
-		expect(views.match(/\d+/)?.[0] ?? '0').not.toBe('0')
+		// The card shows its loading state until the report is in, then the
+		// number: wait for the number rather than read the tile once.
+		await expect
+			.poll(
+				async () =>
+					(await page.getByTestId('traffic-tile-page-views').innerText()).match(
+						/\d+/,
+					)?.[0] ?? '0',
+				{ timeout: 15_000 },
+			)
+			.not.toBe('0')
 		await expect(page.getByTestId('traffic-daily-chart')).toBeVisible()
 		await expect(page.getByTestId('traffic-not-measured')).toHaveCount(0)
 		// No sensitive switch is on for the seeded portal: no warning card.

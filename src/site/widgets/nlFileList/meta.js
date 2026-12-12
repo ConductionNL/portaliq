@@ -13,9 +13,20 @@
 export const metaOf = {
 	key: 'nlFileList',
 	group: 'content',
-	label: 'Bestanden',
+	label: 'Files',
 	nlds: 'File',
 	synonyms: ['downloads', 'documenten', 'bijlagen', 'files'],
+	description: 'Files to download, each with a short line.',
+	sampleContent: {
+		heading: 'Bestanden',
+		files: [
+			{
+				label: 'Aanvraagformulier',
+				href: '#',
+				line: 'PDF, 120 kB',
+			},
+		],
+	},
 	fields: [
 		{ name: 'heading', kind: 'string', label: 'Kop' },
 		{ name: 'files', kind: 'json', label: 'Bestanden (label, href, line)' },

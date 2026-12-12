@@ -134,6 +134,25 @@ export function asideOf(body) {
 }
 
 /**
+ * The room between a grid page's columns, when its body declares one
+ * (`columnGap`, 0 to 160 pixels; board rijkshuisstijl/PtStart: 40 between
+ * the organisations panel and the contact column). Rows keep the set's gap.
+ *
+ * @param {object|null} body The page body.
+ * @return {number|null} The gap in pixels, or null for the set's own gap.
+ *
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-name-the-room-between-its-columns
+ */
+export function columnGapOf(body) {
+	const raw = body && typeof body === 'object' ? body.columnGap : undefined
+	if (raw === undefined || raw === null || raw === '') {
+		return null
+	}
+	const gap = Number(raw)
+	return Number.isFinite(gap) && gap >= 0 && gap <= 160 ? gap : null
+}
+
+/**
  * Whether a run is a main column beside an aside: something starts at the
  * left edge narrower than the page, something ends at the right edge
  * starting further in, and every other widget is full width.

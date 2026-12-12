@@ -56,7 +56,8 @@ export function inspectorModeFor(key, { registry, isPublic, fields }) {
 }
 
 /**
- * The placement handed to a shared form, in the shape `CnAddWidgetModal` uses.
+ * The placement handed to a shared form, in the shape the kit's settings window
+ * (`CnWidgetSettingsModal`) and `CnAddWidgetModal` use.
  *
  * @param {object} widget The placement.
  * @return {{type: string, content: object}} The form's editing widget.

@@ -152,4 +152,156 @@ class PushSubscriptionControllerTest extends TestCase {
 		$this->assertFalse($objectService->saved['active']);
 		$this->assertSame('sub-1', $objectService->uuid, 'the subscription of this endpoint is the one switched off');
 	}//end testUnsubscribeDeactivatesAnExistingSubscription()
+
+	/**
+	 * A store whose findAll answers $rows verbatim and whose save may throw.
+	 *
+	 * @param mixed $rows       What findAll returns.
+	 * @param bool  $saveThrows Whether saveObject throws.
+	 * @param bool  $findThrows Whether findAll throws.
+	 */
+	private function rawObjectService(mixed $rows, bool $saveThrows = false, bool $findThrows = false): object {
+		return new class($rows, $saveThrows, $findThrows) {
+			public ?string $uuid = null;
+
+			/**
+			 * @var array<string,mixed>
+			 */
+			public array $saved = [];
+
+			public int $saves = 0;
+
+			public function __construct(
+				private mixed $rows,
+				private bool $saveThrows,
+				private bool $findThrows,
+			) {
+			}//end __construct()
+
+			public function setRegister(string $register): self {
+				return $this;
+			}//end setRegister()
+
+			public function setSchema(string $schema): self {
+				return $this;
+			}//end setSchema()
+
+			public function findAll(array $config, bool $_rbac = true, bool $_multitenancy = true): mixed {
+				if ($this->findThrows === true) {
+					throw new RuntimeException('store down');
+				}
+
+				return $this->rows;
+			}//end findAll()
+
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				$this->saves++;
+				if ($this->saveThrows === true) {
+					throw new RuntimeException('save failed');
+				}
+
+				$this->saved = $object;
+				$this->uuid  = $options->uuid;
+				return $object;
+			}//end saveObject()
+		};
+	}//end rawObjectService()
+
+	/**
+	 * A controller whose container has no ObjectService.
+	 *
+	 * @param array<string,mixed>|null $subject The resolved subject.
+	 */
+	private function controllerWithoutStore(?array $subject): PushSubscriptionController {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getHeader')->willReturn('Bearer token');
+		$session = $this->createMock(BearerSessionResolver::class);
+		$session->method('resolveFromBearer')->willReturn($subject);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new RuntimeException('no service'));
+
+		return new PushSubscriptionController($request, $session, $container, $this->createMock(LoggerInterface::class));
+	}//end controllerWithoutStore()
+
+	public function testSubscribeAnswersServerErrorWithoutAnObjectService(): void {
+		$response = $this->controllerWithoutStore(['subjectRef' => 'g'])->subscribe('https://fcm.googleapis.com/x');
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame(['error' => 'server_error'], $response->getData());
+	}//end testSubscribeAnswersServerErrorWithoutAnObjectService()
+
+	public function testSubscribeAnswersServerErrorWhenTheSaveFails(): void {
+		$store    = $this->rawObjectService([], saveThrows: true);
+		$response = $this->controller(['subjectRef' => 'g'], $store)->subscribe('https://fcm.googleapis.com/x');
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame(1, $store->saves);
+	}//end testSubscribeAnswersServerErrorWhenTheSaveFails()
+
+	public function testSubscribeSavesAFreshRowWhenTheLookupFails(): void {
+		$store    = $this->rawObjectService([], findThrows: true);
+		$response = $this->controller(['subjectRef' => 'g'], $store)->subscribe('https://fcm.googleapis.com/x');
+
+		$this->assertSame(Http::STATUS_NO_CONTENT, $response->getStatus());
+		$this->assertNull($store->uuid);
+	}//end testSubscribeSavesAFreshRowWhenTheLookupFails()
+
+	public function testSubscribeSavesAFreshRowWhenThePageIsNotAList(): void {
+		$store    = $this->rawObjectService('not a list');
+		$response = $this->controller(['subjectRef' => 'g'], $store)->subscribe('https://fcm.googleapis.com/x');
+
+		$this->assertSame(Http::STATUS_NO_CONTENT, $response->getStatus());
+		$this->assertNull($store->uuid);
+	}//end testSubscribeSavesAFreshRowWhenThePageIsNotAList()
+
+	public function testSubscribeReusesTheIdFromTheSelfEnvelopeAndSkipsNonRows(): void {
+		$endpoint = 'https://fcm.googleapis.com/x';
+		$entity   = new class($endpoint) implements \JsonSerializable {
+			public function __construct(
+				private string $endpoint,
+			) {
+			}//end __construct()
+
+			public function jsonSerialize(): array {
+				return ['subjectRef' => 'g', 'endpoint' => $this->endpoint, '@self' => ['id' => 'sub-self']];
+			}//end jsonSerialize()
+		};
+		$store    = $this->rawObjectService(['scalar', ['subjectRef' => 'other', 'endpoint' => $endpoint, 'id' => 'x'], $entity]);
+		$response = $this->controller(['subjectRef' => 'g'], $store)->subscribe($endpoint);
+
+		$this->assertSame(Http::STATUS_NO_CONTENT, $response->getStatus());
+		$this->assertSame('sub-self', $store->uuid);
+	}//end testSubscribeReusesTheIdFromTheSelfEnvelopeAndSkipsNonRows()
+
+	public function testSubscribeSavesAFreshRowWhenTheMatchHasNoId(): void {
+		$endpoint = 'https://fcm.googleapis.com/x';
+		$store    = $this->rawObjectService([['subjectRef' => 'g', 'endpoint' => $endpoint, '@self' => 'nope']]);
+		$response = $this->controller(['subjectRef' => 'g'], $store)->subscribe($endpoint);
+
+		$this->assertSame(Http::STATUS_NO_CONTENT, $response->getStatus());
+		$this->assertNull($store->uuid);
+	}//end testSubscribeSavesAFreshRowWhenTheMatchHasNoId()
+
+	public function testUnsubscribeFailsClosedWithoutAResolvedSubject(): void {
+		$store    = $this->rawObjectService([]);
+		$response = $this->controller(null, $store)->unsubscribe('https://fcm.googleapis.com/x');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		$this->assertSame(0, $store->saves);
+	}//end testUnsubscribeFailsClosedWithoutAResolvedSubject()
+
+	public function testUnsubscribeAnswersServerErrorWithoutAnObjectService(): void {
+		$response = $this->controllerWithoutStore(['subjectRef' => 'g'])->unsubscribe('https://fcm.googleapis.com/x');
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+	}//end testUnsubscribeAnswersServerErrorWithoutAnObjectService()
+
+	public function testUnsubscribeAnswersServerErrorWhenTheSaveFails(): void {
+		$endpoint = 'https://fcm.googleapis.com/x';
+		$store    = $this->rawObjectService([['id' => 'sub-1', 'subjectRef' => 'g', 'endpoint' => $endpoint]], saveThrows: true);
+		$response = $this->controller(['subjectRef' => 'g'], $store)->unsubscribe($endpoint);
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame(1, $store->saves);
+	}//end testUnsubscribeAnswersServerErrorWhenTheSaveFails()
 }//end class

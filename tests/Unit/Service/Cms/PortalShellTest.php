@@ -320,6 +320,24 @@ class PortalShellTest extends TestCase {
 	}//end testTheOwnAreaKeepsItsTrailUnlessThePortalSaysFalse()
 
 	/**
+	 * A portal may greet by salutation and name the previous sign-in; unset, neither.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-greet-by-salutation-and-name-the-previous-sign-in
+	 *
+	 * @return void
+	 */
+	public function testTheGreetingMayUseTheSalutationAndThePreviousSignIn(): void {
+		$shell = new PortalShell();
+
+		$this->assertFalse(condition: $shell->project(portal: [])['greetingSalutation']);
+		$this->assertFalse(condition: $shell->project(portal: ['greetingSalutation' => 'yes'])['greetingSalutation']);
+		$this->assertTrue(condition: $shell->project(portal: ['greetingSalutation' => true])['greetingSalutation']);
+		$this->assertSame(expected: 'today', actual: $shell->project(portal: [])['greetingDateLine']);
+		$this->assertSame(expected: 'today', actual: $shell->project(portal: ['greetingDateLine' => 'tomorrow'])['greetingDateLine']);
+		$this->assertSame(expected: 'lastLogin', actual: $shell->project(portal: ['greetingDateLine' => 'lastLogin'])['greetingDateLine']);
+	}//end testTheGreetingMayUseTheSalutationAndThePreviousSignIn()
+
+	/**
 	 * The greeting line's bold values and the organisation button reach the site, cleaned.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-name-the-organisation-under-the-greeting
@@ -368,6 +386,22 @@ class PortalShellTest extends TestCase {
 		$this->assertSame(expected: ['en' => 'This is how we know you.'], actual: $out['detailsIntros']);
 		$this->assertSame(expected: '', actual: $shell->project(portal: [])['detailsIntro']);
 	}//end testTheDetailsIntroIsTextPerLanguage()
+
+	/**
+	 * The own area's label is trimmed text, per language only with a language code.
+	 *
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-word-the-sites-own-strings
+	 *
+	 * @return void
+	 */
+	public function testTheAccountLabelIsTextPerLanguage(): void {
+		$shell = new PortalShell();
+		$out   = $shell->project(portal: ['accountLabel' => ' Inloggen ', 'accountLabels' => ['en' => 'Log in', 'x y' => 'no', 'de' => ['x']]]);
+
+		$this->assertSame(expected: 'Inloggen', actual: $out['accountLabel']);
+		$this->assertSame(expected: ['en' => 'Log in'], actual: $out['accountLabels']);
+		$this->assertSame(expected: [], actual: $shell->project(portal: [])['accountLabels']);
+	}//end testTheAccountLabelIsTextPerLanguage()
 
 	/**
 	 * The kinds My details sums up are known kinds only, each once, in the portal's order.
@@ -530,4 +564,32 @@ class PortalShellTest extends TestCase {
 
 		$this->assertSame(expected: ['label' => 'Contact us', 'href' => '/contact'], actual: $footer['translations']['en']['cta']);
 	}//end testATranslatedFooterButtonKeepsTheSitesAddress()
+	/**
+	 * Malformed authored values fall back to the empty shape instead of
+	 * failing: a cases layout, a header search, a contact line, widget props
+	 * and a list of footer links that are not arrays.
+	 *
+	 * @return void
+	 */
+	public function testMalformedAuthoredValuesFallBackToTheEmptyShape(): void {
+		$shell = new PortalShell();
+
+		$this->assertSame([], $shell->project(portal: ['myCases' => 'rows'])['myCases']);
+		$this->assertSame(['display' => 'folders'], $shell->project(portal: ['myCases' => ['display' => 'folders']])['myCases']);
+		$this->assertSame(
+			['enabled' => false, 'label' => '', 'placeholder' => '', 'route' => '/zoeken'],
+			$shell->headerSearch(portal: ['headerSearch' => 'yes'])
+		);
+
+		$footer = $shell->footer(portal: ['footer' => [
+			'socials' => 'not a list',
+			'contact' => ['title' => 'Contact', 'lines' => ['a bare string', ['text' => 'Wilgenlaan 12']]],
+		]]);
+		$this->assertSame([], $footer['socials']);
+		$this->assertSame([['text' => 'Wilgenlaan 12']], $footer['contact']['lines']);
+
+		$regions = $shell->regions(portal: ['regions' => ['hero' => [['widgetKey' => 'hero', 'props' => 'x']]]]);
+		$this->assertSame([], $regions['hero'][0]['props']);
+		$this->assertSame('hero-0', $regions['hero'][0]['id']);
+	}//end testMalformedAuthoredValuesFallBackToTheEmptyShape()
 }//end class

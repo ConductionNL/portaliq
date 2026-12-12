@@ -68,11 +68,36 @@ const site = {
 					// cost the visitor twice its length. The JavaScript keeps
 					// its own external .map.
 					{ loader: 'css-loader', options: { sourceMap: isDev } },
+					// THE SHEETS LOSE THEIR LAYOUT WHITESPACE. style-loader puts
+					// every sheet inside the JavaScript as a string, which terser
+					// cannot shorten, so the indentation and plain comments of
+					// the Utrecht sheets and of every scoped style travelled to
+					// each first visit. scripts/css-whitespace-loader.js takes out
+					// only that (licence comments and quoted text stay) and runs
+					// first, before css-loader makes the sheet a string. First the
+					// embed's alone (#3974); the site entry since site-content S18
+					// read 415 KiB against its 400 KiB with nextcloud-vue dev.73
+					// and marked 18.4.
+					path.join(__dirname, 'scripts', 'css-whitespace-loader.js'),
 				],
 			},
 			{
 				test: /\.(png|jpe?g|gif|svg|woff2?)$/,
 				type: 'asset/inline',
+			},
+			// THE BUILDIQ SQUARE STAYS OUT OF THE VISITOR'S ENTRY. The site
+			// loads it on demand (SiteBuildiqSquare, only for a session that
+			// may edit), but nextcloud-vue's `public` barrel re-exports it and
+			// the library declares every `.vue` side-effectful, so the barrel
+			// import of the entry's own blocks (WidgetGrid, HeroBlock,
+			// FooterColumns) kept it there: about 5 KiB of every first visit
+			// (site-content S18). Only the component module itself is marked
+			// free of side effects; its style part (a query on the same file)
+			// still loads with it in the lazy chunk.
+			{
+				test: /[\\/]@conduction[\\/]nextcloud-vue[\\/]src[\\/]public[\\/]components[\\/]CnBuildiqSquare\.vue$/,
+				resourceQuery: { not: [/type=/] },
+				sideEffects: false,
 			},
 		],
 	},
@@ -258,6 +283,12 @@ const embed = {
 		chunkFilename: 'portaliq-embed-[name].js',
 		uniqueName: 'portaliqEmbed',
 	},
+	// The embed's CSS travels inside its JavaScript, and css-loader does not
+	// minify: the layout whitespace and the plain comments of the Utrecht
+	// sheets were 6,552 B of this entry (172,026 B -> 165,474 B on webpack
+	// 5.111.1). The site's own `.css` rule runs scripts/css-whitespace-loader.js,
+	// so the embed shares the site's rules as they are.
+	module: site.module,
 	performance: {
 		hints: isDev ? false : 'error',
 		// 164 KiB, was 160: nextcloud-vue 2.81's token resolver (resolveFilterTokens,
@@ -287,6 +318,45 @@ const embed = {
 }
 
 /**
+ * THE JOURNEY IS ITS OWN BUNDLE TOO (leges-step-in-the-portal-journey task 4).
+ *
+ * A journey page mounts nextcloud-vue's CnJourney, which renders with
+ * @nextcloud/vue: as a lazy chunk of the site it measured 1.28 MiB, with one
+ * module (@nextcloud/vue's l10n chunk, 504 KiB) above the site's 433 KiB
+ * asset limit on its own. Like the editor it is a separate bundle with its own
+ * Vue, loaded with a script tag only when a resident opens a journey page in
+ * the signed-in area (`src/site/journey/loadJourneyBundle.js`); the visitor's
+ * entry and its chunks stay exactly as they were. Own chunk prefix and runtime
+ * global, for the reason the editor gives above.
+ *
+ * No size budget, as the editor: only a signed-in resident who opens a journey
+ * loads it, never a first visit.
+ */
+const journey = {
+	...site,
+	entry: {
+		'portaliq-journey': path.join(__dirname, 'src', 'journey', 'journeyMain.js'),
+	},
+	output: {
+		...site.output,
+		chunkFilename: 'portaliq-journey-[name].js',
+		uniqueName: 'portaliqJourney',
+	},
+	// CnJourney mounts @nextcloud/vue components, which read these build-time
+	// globals (see the editor above).
+	plugins: [
+		...site.plugins,
+		new webpack.DefinePlugin({
+			appName: JSON.stringify('portaliq'),
+			appVersion: JSON.stringify(require('./package.json').version),
+		}),
+	],
+	performance: {
+		hints: false,
+	},
+}
+
+/**
  * THE SERVICE WORKER SHIPS IN js/ AS WELL (parent-pwa-installability).
  *
  * src/shared/serviceWorker.js is hand-written, unbundled JavaScript that
@@ -298,7 +368,7 @@ const embed = {
  * This copies the file byte for byte into js/, which the package carries,
  * under a name the admin build's `clean.keep` keeps. It is an asset, not an
  * entry: bundling it would wrap it in the webpack runtime. Only the site
- * build emits it; the editor and the embed builds share js/ and need it once.
+ * build emits it; the editor, the embed and the journey builds share js/ and need it once.
  */
 const SERVICE_WORKER_SOURCE = path.join(
 	__dirname,
@@ -332,8 +402,8 @@ class ServiceWorkerAsset {
 	}
 }
 
-// A new array, assigned after the editor and the embed copied theirs, so only
+// A new array, assigned after the editor, the embed and the journey copied theirs, so only
 // the site compilation carries the plugin.
 site.plugins = [...site.plugins, new ServiceWorkerAsset()]
 
-module.exports = [site, editor, embed]
+module.exports = [site, editor, embed, journey]

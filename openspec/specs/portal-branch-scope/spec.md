@@ -36,7 +36,6 @@ the branch.
 - **THEN** only the cases of branch 000012345678 are listed
 
 #### Scenario: An app without a branch field shows nothing to a restricted session
-@e2e exclude Same reason; tests/Unit/Controller/ContributionControllerTest.php asserts the fail-closed answer.
 - **GIVEN** a session restricted to a branch and a case collection that declares no `branchField`
 - **WHEN** the manager opens the page of that collection
 - **THEN** it lists no cases

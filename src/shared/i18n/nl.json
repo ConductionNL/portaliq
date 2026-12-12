@@ -669,5 +669,14 @@
 	"E-mail about a change on a case is off.": "E-mail bij een wijziging in een zaak staat uit.",
 	"News is on.": "Nieuws staat aan.",
 	"News is off.": "Nieuws staat uit.",
-	"You change this under Messages.": "Aanpassen kan bij Berichten."
+	"You change this under Messages.": "Aanpassen kan bij Berichten.",
+	"Build with buildiq": "Bouwen met buildiq",
+	"Manage page": "Pagina beheren",
+	"Edit page": "Pagina bewerken",
+	"Add widget… (while editing)": "Widget toevoegen… (bij bewerken)",
+	"Add widget…": "Widget toevoegen…",
+	"Pages…": "Pagina’s…",
+	"Menu…": "Menu…",
+	"Open in the admin environment": "In de beheeromgeving openen",
+	"Save draft": "Concept opslaan"
 }

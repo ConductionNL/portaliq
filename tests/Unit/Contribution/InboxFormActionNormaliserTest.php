@@ -86,4 +86,9 @@ class InboxFormActionNormaliserTest extends TestCase {
 		$this->assertArrayNotHasKey('choiceSubmitLabel', $out['b']);
 		$this->assertArrayNotHasKey('choiceSubmitLabel', $out['c']);
 	}//end testAChoiceSubmitLabelNeedsItsPlace()
+
+	public function testAnEntryThatIsNoCollectionIsLeftAsItIs(): void {
+		$out = (new InboxFormActionNormaliser())->resolve(collections: ['broken'], actions: self::ACTIONS);
+		$this->assertSame(['broken'], $out);
+	}//end testAnEntryThatIsNoCollectionIsLeftAsItIs()
 }//end class

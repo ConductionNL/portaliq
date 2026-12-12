@@ -13,9 +13,13 @@
 export const metaOf = {
 	key: 'nlRecordSwitcher',
 	group: 'mijn',
-	label: 'Kies voor wie',
+	label: 'Choose for whom',
 	nlds: 'Radio Group, Avatar',
 	synonyms: ['wisselen', 'kinderen', 'voor wie', 'switcher'],
+	description: 'Choose who you act for, when you have more than one role.',
+	sampleContent: {
+		label: 'Kies voor wie',
+	},
 	fields: [
 		{ name: 'label', kind: 'string', label: 'Vraag' },
 		{ name: 'app', kind: 'string', label: 'App' },

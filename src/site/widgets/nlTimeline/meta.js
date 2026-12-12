@@ -13,9 +13,13 @@
 export const metaOf = {
 	key: 'nlTimeline',
 	group: 'mijn',
-	label: 'Wat er is gebeurd',
+	label: 'What happened',
 	nlds: 'Contact Timeline',
 	synonyms: ['tijdlijn', 'geschiedenis', 'verloop', 'timeline'],
+	description: 'What happened, from newest to oldest.',
+	sampleContent: {
+		label: 'Wat er is gebeurd',
+	},
 	fields: [
 		{ name: 'label', kind: 'string', label: 'Kop' },
 		{ name: 'app', kind: 'string', label: 'App' },

@@ -30,6 +30,7 @@ use OCA\Portaliq\Tests\Unit\Service\Intake\Fakes\JourneyRunFake;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
@@ -248,4 +249,86 @@ class FormRunDraftsTest extends TestCase {
 			actual: $this->drafts(container: $signIn->container())->save(binding: self::BINDING, render: self::RENDER, answers: [], subjectRef: '')
 		);
 	}//end testARefusalKeepsItsStatus()
+
+	/**
+	 * A container that hands out the given run service.
+	 *
+	 * @param mixed $service The run service.
+	 *
+	 * @return ContainerInterface
+	 */
+	private function containerOf(mixed $service): ContainerInterface {
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturn(value: $service);
+
+		return $container;
+	}//end containerOf()
+
+	/**
+	 * A failure that is no OpenRegister refusal is 503 and logged; a status outside 4xx/5xx is no refusal either.
+	 *
+	 * @return void
+	 */
+	public function testAFailureWithoutARefusalStatusIs503(): void {
+		foreach ([new RuntimeException(message: 'database gone'), JourneyRunFake::refusal(status: 302)] as $failure) {
+			$service = new class($failure) {
+				public function __construct(private readonly \Throwable $failure) {
+				}
+
+				public function start(string $journeyId, $submitter): array {
+					throw $this->failure;
+				}
+			};
+			$logger  = $this->createMock(originalClassName: LoggerInterface::class);
+			$logger->expects($this->once())->method('error');
+			$drafts = new FormRunDrafts(container: $this->containerOf(service: $service), logger: $logger, lifetime: $this->lifetime());
+
+			$this->assertSame(
+				expected: ['ok' => false, 'status' => 503, 'error' => 'drafts_unavailable'],
+				actual: $drafts->save(binding: self::BINDING, render: self::RENDER, answers: [], subjectRef: '')
+			);
+		}
+	}//end testAFailureWithoutARefusalStatusIs503()
+
+	/**
+	 * A resume that fails for another reason than 404 is logged and reads as nothing.
+	 *
+	 * @return void
+	 */
+	public function testAResumeThatFailsIsLoggedAndReadsAsNothing(): void {
+		$runs   = new JourneyRunFake(refuseWith: 500);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning');
+		$drafts = new FormRunDrafts(container: $runs->container(), logger: $logger, lifetime: $this->lifetime());
+
+		$this->assertNull(actual: $drafts->resume(binding: self::BINDING, render: self::RENDER, code: 'code-1'));
+	}//end testAResumeThatFailsIsLoggedAndReadsAsNothing()
+
+	/**
+	 * A run service answering no run reads as nothing.
+	 *
+	 * @return void
+	 */
+	public function testAResumeAnsweringNoRunReadsAsNothing(): void {
+		$service = new class {
+			public function resume(string $journeyId, ?string $runId, ?string $token, $submitter): ?array {
+				return null;
+			}
+		};
+
+		$this->assertNull(actual: $this->drafts(container: $this->containerOf(service: $service))->own(binding: self::BINDING, render: self::RENDER, subjectRef: 'bsn:999993653'));
+	}//end testAResumeAnsweringNoRunReadsAsNothing()
+
+	/**
+	 * A subject reference an owner cannot carry, or a container answering no service, saves nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnUnownableSubjectOrNoServiceIsUnavailable(): void {
+		$runs = new JourneyRunFake();
+
+		$this->assertSame(expected: 503, actual: $this->drafts(container: $runs->container())->save(binding: self::BINDING, render: self::RENDER, answers: [], subjectRef: "bsn:\x01")['status']);
+		$this->assertSame(expected: [], actual: $runs->saves);
+		$this->assertSame(expected: 503, actual: $this->drafts(container: $this->containerOf(service: 'not-a-service'))->save(binding: self::BINDING, render: self::RENDER, answers: [], subjectRef: '')['status']);
+	}//end testAnUnownableSubjectOrNoServiceIsUnavailable()
 }//end class

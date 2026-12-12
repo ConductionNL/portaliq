@@ -844,6 +844,136 @@ class WaitingAccountInvitationTest extends TestCase {
 
 	}//end testTheSecureSourceIsAskedForTheRightLengthAndAlphabet()
 
+	public function testAnEmptySecretFromTheSecureSourceMintsNoLink(): void {
+		$waiting = $this->seedWaiting();
+		$random  = $this->createMock(ISecureRandom::class);
+		$random->method('generate')->willReturn('');
+
+		$this->assertNull($this->service(random: $random)->issue(subjectRef: 'waiting-1', appId: 'learniq'));
+		$this->assertArrayNotHasKey('claimTokenHash', $this->rows[$waiting]);
+
+	}//end testAnEmptySecretFromTheSecureSourceMintsNoLink()
+
+	public function testALinkTheStoreDoesNotWriteIsNotHandedOut(): void {
+		$waiting = $this->seedWaiting();
+		$this->afterRead = function () use ($waiting): bool {
+			unset($this->rows[$waiting]);
+			return false;
+		};
+
+		$this->assertNull($this->service()->issue(subjectRef: 'waiting-1', appId: 'learniq'));
+
+	}//end testALinkTheStoreDoesNotWriteIsNotHandedOut()
+
+	public function testACodeTheStoreDoesNotWriteIsNotHandedOut(): void {
+		$waiting = $this->seedWaiting();
+		$this->afterRead = function () use ($waiting): bool {
+			unset($this->rows[$waiting]);
+			return false;
+		};
+
+		$this->assertNull($this->service()->issueCode(subjectRef: 'waiting-1', appId: 'learniq'));
+
+	}//end testACodeTheStoreDoesNotWriteIsNotHandedOut()
+
+	public function testARedeemWhileTheCallersOwnAccountIsLockedAnswersBusy(): void {
+		$waiting = $this->seedWaiting();
+		$account = $this->seedSignedIn();
+		$service = $this->service();
+		$issued  = $service->issue(subjectRef: 'waiting-1', appId: 'learniq');
+		$this->held['portaliq/claim/' . $account] = true;
+
+		$this->assertSame(WaitingAccountInvitation::BUSY, $service->redeem(subject: $this->subject(), secret: $issued['token']));
+		$this->assertSame('pending', $this->rows[$waiting]['status']);
+		$this->assertSame([], $this->audited);
+
+	}//end testARedeemWhileTheCallersOwnAccountIsLockedAnswersBusy()
+
+	public function testAnAccountThatStopsReceivingWhileWaitingForItsLockCannotReceive(): void {
+		$waiting = $this->seedWaiting();
+		$account = $this->seedSignedIn();
+		$service = $this->service();
+		$issued  = $service->issue(subjectRef: 'waiting-1', appId: 'learniq');
+		$this->beforeLock = function () use ($account): void {
+			$this->rows[$account]['status'] = 'blocked';
+		};
+
+		$this->assertSame(WaitingAccountInvitation::CANNOT_RECEIVE, $service->redeem(subject: $this->subject(), secret: $issued['token']));
+		$this->assertSame('pending', $this->rows[$waiting]['status']);
+		$this->assertSame([], $this->held, 'The lock is given back.');
+
+	}//end testAnAccountThatStopsReceivingWhileWaitingForItsLockCannotReceive()
+
+	public function testASecretTheStoreDoesNotSpendJoinsNothing(): void {
+		$waiting = $this->seedWaiting();
+		$account = $this->seedSignedIn();
+		$issued  = $this->service()->issue(subjectRef: 'waiting-1', appId: 'learniq');
+		$writer  = $this->getMockBuilder(\OCA\Portaliq\Service\PortalObjectWriter::class)->disableOriginalConstructor()->onlyMethods(['updateObject'])->getMock();
+		$writer->expects($this->once())
+			->method('updateObject')
+			->with($this->anything(), $this->anything(), '', '', '', $waiting, ['claimTokenHash' => '', 'claimCodeHash' => ''])
+			->willReturn(null);
+
+		$result = $this->claim($writer)->claim(
+			account: $this->rows[$account],
+			waitingId: $waiting,
+			secret: $issued['token'],
+			moment: new DateTimeImmutable(),
+			lookup: new \OCA\Portaliq\Service\Identity\PortalAccountLookup(reader: $this->fakeReader()),
+			subject: $this->subject()
+		);
+
+		$this->assertSame(WaitingAccountInvitation::NOT_VALID, $result);
+		$this->assertSame('pending', $this->rows[$waiting]['status']);
+		$this->assertArrayNotHasKey('claims', $this->rows[$account]);
+
+	}//end testASecretTheStoreDoesNotSpendJoinsNothing()
+
+	public function testASpentSecretWhoseJoinIsNotWrittenIsNotValid(): void {
+		$waiting = $this->seedWaiting();
+		$account = $this->seedSignedIn();
+		$issued  = $this->service()->issue(subjectRef: 'waiting-1', appId: 'learniq');
+		$fake    = $this->fakeWriter();
+		$calls   = 0;
+		$writer  = $this->getMockBuilder(\OCA\Portaliq\Service\PortalObjectWriter::class)->disableOriginalConstructor()->onlyMethods(['updateObject'])->getMock();
+		$writer->method('updateObject')->willReturnCallback(
+			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, string $id, array $data) use ($fake, &$calls): ?array {
+				$calls++;
+				if ($calls === 1) {
+					return $fake->updateObject($register, $schema, $scopeField, $subjectRef, $organisation, $id, $data);
+				}
+
+				return null;
+			}
+		);
+
+		$result = $this->claim($writer)->claim(
+			account: $this->rows[$account],
+			waitingId: $waiting,
+			secret: $issued['token'],
+			moment: new DateTimeImmutable(),
+			lookup: new \OCA\Portaliq\Service\Identity\PortalAccountLookup(reader: $this->fakeReader()),
+			subject: $this->subject()
+		);
+
+		$this->assertSame(WaitingAccountInvitation::NOT_VALID, $result);
+		$this->assertSame('', $this->rows[$waiting]['claimTokenHash'], 'the secret is spent first');
+		$this->assertSame('pending', $this->rows[$waiting]['status']);
+		$this->assertGreaterThan(1, $calls);
+
+	}//end testASpentSecretWhoseJoinIsNotWrittenIsNotValid()
+
+	/**
+	 * The claim step over a given writer and the fake store.
+	 *
+	 * @param \OCA\Portaliq\Service\PortalObjectWriter $writer The writer.
+	 *
+	 * @return WaitingAccountClaim
+	 */
+	private function claim(\OCA\Portaliq\Service\PortalObjectWriter $writer): WaitingAccountClaim {
+		return new WaitingAccountClaim($writer, new WaitingAccountSecret($this->fakeReader(), $this->fakeConfig()), $this->createMock(AudienceMove::class));
+	}//end claim()
+
 	/**
 	 * A random double: a predictable code when asked for the code alphabet,
 	 * the trait's predictable secrets otherwise.

@@ -46,7 +46,7 @@ interface DestinationLookupInterface {
 	 *
 	 * @return array{object: array<string, mixed>, binding: array<string, mixed>, schema: array<string, mixed>}|null
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#4.2
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#4.2
 	 */
 	public function find(string $portal, string $reference, string $subjectRef = ''): ?array;
 
@@ -60,7 +60,7 @@ interface DestinationLookupInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-the-case-is-created-in-the-request-and-the-citizen-gets-its-reference-at-once-req-pifo-005
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-the-case-is-created-in-the-request-and-the-citizen-gets-its-reference-at-once-req-pifo-005
 	 */
 	public function statusOf(array $found, string $reference): array;
 }//end interface

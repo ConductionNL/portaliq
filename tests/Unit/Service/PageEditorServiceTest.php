@@ -98,6 +98,8 @@ class PageEditorServiceTest extends TestCase {
 		array $memberships = [],
 		?string $uid = 'editor',
 		bool $withMapper = true,
+		?object $mapper = null,
+		?LoggerInterface $logger = null,
 	): PageEditorService {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
@@ -127,7 +129,7 @@ class PageEditorServiceTest extends TestCase {
 
 		$container = $this->createMock(ContainerInterface::class);
 		if ($withMapper === true) {
-			$container->method('get')->willReturn($this->schemaMapper());
+			$container->method('get')->willReturn($mapper ?? $this->schemaMapper());
 		} else {
 			$container->method('get')->willThrowException(new \RuntimeException('no OpenRegister'));
 		}
@@ -137,7 +139,7 @@ class PageEditorServiceTest extends TestCase {
 			$groupManager,
 			$session,
 			$container,
-			$this->createMock(LoggerInterface::class)
+			$logger ?? $this->createMock(LoggerInterface::class)
 		);
 	}//end service()
 
@@ -179,7 +181,7 @@ class PageEditorServiceTest extends TestCase {
 			 * @return object|null The schema double.
 			 */
 			public function findByApplicationAndSlug(string $slug, string $application): ?object {
-				if (in_array($slug, ['page', 'media', 'menu', 'portalNotice', 'sharedBlock'], true) === false || $application !== 'portaliq') {
+				if (in_array($slug, ['page', 'media', 'menu', 'portalNotice', 'sharedBlock', 'portalPageGrid'], true) === false || $application !== 'portaliq') {
 					return null;
 				}
 
@@ -476,6 +478,85 @@ class PageEditorServiceTest extends TestCase {
 
 
 	/**
+	 * The editor groups reach the Mijn page grid schema's writes, and they
+	 * read it beside the staff group (mijn-pages-on-grid REQ-MPG-007).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-writes-to-a-mijn-pages-grid-must-be-governed-by-the-editor-groups-req-mpg-007
+	 */
+	public function testTheEditorGroupsReachTheMijnPageGrid(): void {
+		$this->seedRead = ['portaliq-medewerkers'];
+		$this->service(isAdmin: true)->setEditorGroups(['redactie', 'communicatie']);
+
+		foreach (['create', 'update', 'delete'] as $action) {
+			$this->assertSame(['redactie', 'communicatie'], $this->writtenBySlug['portalPageGrid'][$action] ?? null, $action);
+		}
+
+		$this->assertSame(['portaliq-medewerkers', 'redactie', 'communicatie'], $this->writtenBySlug['portalPageGrid']['read']);
+	}//end testTheEditorGroupsReachTheMijnPageGrid()
+
+
+	/**
+	 * A group the setting no longer names leaves the Mijn page grid's read
+	 * rule; the staff group stays and is not added twice (REQ-MPG-007).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-writes-to-a-mijn-pages-grid-must-be-governed-by-the-editor-groups-req-mpg-007
+	 */
+	public function testAFormerEditorGroupLeavesTheMijnPageGridRead(): void {
+		$this->seedRead = ['portaliq-medewerkers', 'oud'];
+		$this->service(isAdmin: true)->applyToSchema(['redactie', 'portaliq-medewerkers'], ['oud']);
+
+		$this->assertSame(['portaliq-medewerkers', 'redactie'], $this->writtenBySlug['portalPageGrid']['read']);
+		foreach (['create', 'update', 'delete'] as $action) {
+			$this->assertSame(['redactie', 'portaliq-medewerkers'], $this->writtenBySlug['portalPageGrid'][$action], $action);
+		}
+	}//end testAFormerEditorGroupLeavesTheMijnPageGridRead()
+
+
+	/**
+	 * A portal's administrators get no grant on a Mijn page grid of their own:
+	 * only the editor groups write it (REQ-MPG-007).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-writes-to-a-mijn-pages-grid-must-be-governed-by-the-editor-groups-req-mpg-007
+	 */
+	public function testAPortalAdministratorGrantDoesNotWriteTheMijnPageGrid(): void {
+		$grant = ['group' => 'zeist-beheer', 'match' => ['portal' => 'zeist']];
+		$this->seedWrites = ['create' => [$grant], 'update' => [$grant], 'delete' => [$grant]];
+
+		$this->service(isAdmin: true)->setEditorGroups(['redactie']);
+
+		$this->assertSame(['redactie'], $this->writtenBySlug['portalPageGrid']['update']);
+		$this->assertSame(['redactie', $grant], $this->written['update'], 'the page schema keeps the grant');
+	}//end testAPortalAdministratorGrantDoesNotWriteTheMijnPageGrid()
+
+
+	/**
+	 * Clearing the editor groups leaves the Mijn page grid to administrators
+	 * only: empty write rules (REQ-MPG-007).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-writes-to-a-mijn-pages-grid-must-be-governed-by-the-editor-groups-req-mpg-007
+	 */
+	public function testClearingTheSettingClosesTheMijnPageGrid(): void {
+		$service = $this->service(isAdmin: true);
+		$service->setEditorGroups(['redactie']);
+		$service->setEditorGroups([]);
+
+		foreach (['create', 'update', 'delete'] as $action) {
+			$this->assertSame([], $this->writtenBySlug['portalPageGrid'][$action], $action);
+		}
+
+		$this->assertNotContains('redactie', $this->writtenBySlug['portalPageGrid']['read']);
+	}//end testClearingTheSettingClosesTheMijnPageGrid()
+
+
+	/**
 	 * The public read rule survives a write of the editor groups.
 	 *
 	 * Rewriting `read` here would take every published page off the air for
@@ -746,4 +827,115 @@ class PageEditorServiceTest extends TestCase {
 		[$actions, $user] = $this->actions(isAdmin: true, memberships: []);
 		$this->assertTrue($actions->can(user: $user, action: 'portal.provision'));
 	}//end testAnAdministratorKeepsBothRights()
+
+
+	/**
+	 * A page schema not yet imported, or a mapper that throws, reports failure.
+	 *
+	 * @return void
+	 */
+	public function testTheSchemaWriteReportsAMissingSchemaAndAFailingMapper(): void {
+		$empty = new class {
+			public function findByApplicationAndSlug(string $slug, string $application): ?object {
+				return null;
+			}
+		};
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('Portaliq: editor groups saved but the page schema is not imported yet');
+		$this->assertFalse($this->service(mapper: $empty, logger: $logger)->applyToSchema(['redacteuren']));
+
+		$throwing = new class {
+			public function findByApplicationAndSlug(string $slug, string $application): ?object {
+				throw new \RuntimeException('mapper down');
+			}
+		};
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with('Portaliq: failed to write the page schema authorization', ['reason' => 'mapper down']);
+		$this->assertFalse($this->service(mapper: $throwing, logger: $logger)->applyToSchema(['redacteuren']));
+	}//end testTheSchemaWriteReportsAMissingSchemaAndAFailingMapper()
+
+
+	/**
+	 * A schema whose authorization is not an array starts from an empty block;
+	 * without a grid schema only the page and its followers are written.
+	 *
+	 * @return void
+	 */
+	public function testANonArrayAuthorizationStartsEmptyAndAMissingGridIsSkipped(): void {
+		$mapper = new class {
+			/** @var array<string, mixed> */
+			public array $updated = [];
+
+			public function findByApplicationAndSlug(string $slug, string $application): ?object {
+				if ($slug !== 'page') {
+					return null;
+				}
+
+				return new class {
+					public mixed $authorization = 'corrupt';
+
+					public function getAuthorization(): mixed {
+						return $this->authorization;
+					}
+
+					public function setAuthorization(?array $authorization): void {
+						$this->authorization = $authorization;
+					}
+				};
+			}
+
+			public function update(object $entity): object {
+				$this->updated[] = $entity->getAuthorization();
+				return $entity;
+			}
+		};
+
+		$this->assertTrue($this->service(mapper: $mapper)->applyToSchema(['redacteuren']));
+		$this->assertCount(1, $mapper->updated);
+		$this->assertSame(['redacteuren'], $mapper->updated[0]['create']);
+		$this->assertArrayNotHasKey(0, $mapper->updated[0], 'the corrupt value is not kept');
+	}//end testANonArrayAuthorizationStartsEmptyAndAMissingGridIsSkipped()
+
+
+	/**
+	 * A grid schema whose authorization is not an array gets the editor groups on a fresh block.
+	 *
+	 * @return void
+	 */
+	public function testAGridWithANonArrayAuthorizationGetsAFreshBlock(): void {
+		$mapper = new class {
+			/** @var array<string, mixed> */
+			public array $updated = [];
+
+			public function findByApplicationAndSlug(string $slug, string $application): ?object {
+				if ($slug !== 'page' && $slug !== 'portalPageGrid') {
+					return null;
+				}
+
+				return new class($slug) {
+					public mixed $authorization = 'corrupt';
+
+					public function __construct(public string $slug) {
+					}
+
+					public function getAuthorization(): mixed {
+						return $this->authorization;
+					}
+
+					public function setAuthorization(?array $authorization): void {
+						$this->authorization = $authorization;
+					}
+				};
+			}
+
+			public function update(object $entity): object {
+				$this->updated[$entity->slug] = $entity->getAuthorization();
+				return $entity;
+			}
+		};
+
+		$this->assertTrue($this->service(mapper: $mapper)->applyToSchema(['redacteuren']));
+		$this->assertSame(['redacteuren'], $mapper->updated['portalPageGrid']['update']);
+		$this->assertSame(['redacteuren'], $mapper->updated['portalPageGrid']['read']);
+	}//end testAGridWithANonArrayAuthorizationGetsAFreshBlock()
 }//end class

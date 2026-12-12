@@ -451,4 +451,18 @@ class DisplayKeysTest extends TestCase {
 		$tooDeep = (new DisplayKeys())->keys(block: ['display' => 'rows', 'titleTemplate' => '{invoiceLines.0.a.b.c}'], collection: $collection);
 		$this->assertArrayNotHasKey(key: 'titleTemplate', array: $tooDeep);
 	}//end testADatedRowsSentenceMayNameAPathIntoAField()
+
+	/**
+	 * Status labels without one usable word are no status labels; the usable
+	 * ones are kept trimmed.
+	 *
+	 * @return void
+	 */
+	public function testStatusLabelsWithoutAUsableWordAreDropped(): void {
+		$none = (new DisplayKeys())->keys(block: ['display' => 'rows', 'statusLabels' => ['open' => '  ', '' => 'Leeg', 'x' => 7]], collection: null);
+		$this->assertArrayNotHasKey('statusLabels', $none);
+
+		$some = (new DisplayKeys())->keys(block: ['display' => 'cards', 'statusLabels' => ['open' => ' Open ', 'shut' => '']], collection: null);
+		$this->assertSame(['open' => 'Open'], $some['statusLabels']);
+	}//end testStatusLabelsWithoutAUsableWordAreDropped()
 }//end class

@@ -224,6 +224,41 @@ class PortalFamilyMembersTest extends TestCase {
 	}//end testAFamilyLookupThatIsDownAnswersNull()
 
 	/**
+	 * A family lookup that throws reads as an upstream service that is down.
+	 *
+	 * @return void
+	 */
+	public function testAFamilyLookupThatThrowsIsLoggedAsUpstreamDown(): void {
+		$accounts = $this->getMockBuilder(className: PortalAccountLookup::class)
+			->disableOriginalConstructor()
+			->onlyMethods(methods: ['bySubjectRef'])
+			->getMock();
+		$accounts->method('bySubjectRef')->willReturn(['identityType' => 'digid', 'identityRef' => '111222333']);
+		$provider = new class {
+			/**
+			 * The family lookup, failing.
+			 *
+			 * @param string   $bsn             The BSN.
+			 * @param string[] $relations       The relations asked for.
+			 * @param bool     $sameAddressOnly Only relatives at the same address.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function lookupFamily(string $bsn, array $relations, bool $sameAddressOnly): array {
+				throw new \RuntimeException('connection refused');
+			}
+		};
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturn($provider);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('Portaliq: family members cannot be read', ['cause' => 'upstream_service_down']);
+
+		$members = new PortalFamilyMembers(accounts: $accounts, container: $container, formats: new DutchFormats(), logger: $logger);
+
+		$this->assertNull(actual: $members->forSubject(subjectRef: 'sub-1'));
+	}//end testAFamilyLookupThatThrowsIsLoggedAsUpstreamDown()
+
+	/**
 	 * A lookupByBsn answer for one person living at an address.
 	 *
 	 * @param array<string, mixed> $address The verblijfadres.

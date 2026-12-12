@@ -112,7 +112,7 @@ class PortalTaskGatewayTest extends TestCase {
 	 * credentials. Before, every call failed with cURL error 7 and the
 	 * resident read "Uw taken konden niet worden geladen".
 	 *
-	 * @spec openspec/changes/instance-loopback-self-calls/specs/instance-loopback/spec.md#requirement-every-call-to-this-instance-goes-through-one-loopback-service
+	 * @spec openspec/specs/instance-loopback/spec.md#requirement-every-call-to-this-instance-goes-through-one-loopback-service
 	 */
 	public function testAnUnreachablePublicAddressFallsBackToTheLoopback(): void {
 		$urls = [];
@@ -232,6 +232,40 @@ class PortalTaskGatewayTest extends TestCase {
 		$this->assertSame('application/pdf', $fileParts[0]['headers']['Content-Type']);
 		$this->assertIsResource($fileParts[0]['contents']);
 	}//end testACompletionAttachesReadableFilesAndSkipsUnreadableOnes()
+
+	/**
+	 * An upload that reports itself readable but will not open is skipped,
+	 * not sent half-made.
+	 */
+	public function testAReadableUploadThatWillNotOpenIsSkipped(): void {
+		stream_wrapper_register('ptgnoopen', UnopenableUploadStream::class);
+		set_error_handler(static fn (int $errno, string $errstr): bool => str_contains($errstr, 'ptgnoopen://'), E_WARNING);
+
+		$captured = [];
+		$client   = $this->createMock(IClient::class);
+		$client->method('post')->willReturnCallback(
+			function (string $url, array $options) use (&$captured) {
+				$captured = $options;
+
+				return $this->response(status: 200, body: '{"uuid": "t-1"}');
+			}
+		);
+
+		try {
+			$this->assertTrue(is_readable('ptgnoopen://upload'), 'the wrapper must pass the readability check');
+			$answer = $this->gateway(client: $client)->completeTask(
+				subject: self::SUBJECT,
+				uuid: 't-1',
+				files: [['name' => 'locked.pdf', 'type' => 'application/pdf', 'tmp_name' => 'ptgnoopen://upload', 'size' => 1]]
+			);
+		} finally {
+			restore_error_handler();
+			stream_wrapper_unregister('ptgnoopen');
+		}
+
+		$this->assertSame(200, $answer['status']);
+		$this->assertSame([], array_values(array_filter($captured['multipart'], static fn (array $part): bool => $part['name'] === 'files[]')));
+	}//end testAReadableUploadThatWillNotOpenIsSkipped()
 
 	/**
 	 * A non-JSON (or empty) seam body degrades to an empty array while the
@@ -363,6 +397,60 @@ class PortalTaskGatewayTest extends TestCase {
 	}//end testAvailabilityAlsoNeedsARoutableSeam()
 
 	/**
+	 * A raise needs the seam to be available at all.
+	 */
+	public function testCanRaiseIsFalseWhenTheSeamIsUnavailable(): void {
+		$this->assertFalse($this->gateway(openregisterInstalled: false)->canRaise());
+	}//end testCanRaiseIsFalseWhenTheSeamIsUnavailable()
+
+	/**
+	 * An openregister whose route table lacks the create route answers a raise
+	 * unavailable and says so in the log; with the route it can raise.
+	 */
+	public function testCanRaiseNeedsTheCreateRoute(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with($this->stringContains('Partner asks announced unavailable'));
+
+		$this->assertFalse($this->gateway(logger: $logger, routeTableKnowsCreate: false)->canRaise());
+		$this->assertTrue($this->gateway()->canRaise());
+	}//end testCanRaiseNeedsTheCreateRoute()
+
+	/**
+	 * A task with no addressee is not raised and no call is made.
+	 */
+	public function testCreateTaskWithoutASubjectRefForwardsNothing(): void {
+		$client = $this->createMock(IClient::class);
+		$client->expects($this->never())->method('post');
+
+		$this->assertNull($this->gateway(client: $client)->createTask(handler: self::SUBJECT, subjectRef: '', task: ['title' => 'x']));
+	}//end testCreateTaskWithoutASubjectRefForwardsNothing()
+
+	/**
+	 * A raised task posts the addressee and the task as JSON, as the handler.
+	 */
+	public function testCreateTaskPostsTheAddresseeAndTheTask(): void {
+		$captured = [];
+		$client = $this->createMock(IClient::class);
+		$client->method('post')->willReturnCallback(
+			function (string $url, array $options) use (&$captured) {
+				$captured = ['url' => $url, 'options' => $options];
+
+				return $this->response(status: 201, body: '{"uuid": "t-9"}');
+			}
+		);
+
+		$answer = $this->gateway(client: $client)->createTask(handler: self::SUBJECT, subjectRef: 'partner-1', task: ['title' => 'Stuur de akte']);
+
+		$this->assertSame(201, $answer['status']);
+		$this->assertSame('t-9', $answer['body']['uuid']);
+		$this->assertSame('https://cloud.example/index.php/apps/openregister/api/portal-tasks/create', $captured['url']);
+		$this->assertSame('minted-assertion', $captured['options']['headers']['X-Portal-Subject']);
+		$parts = array_column($captured['options']['multipart'], 'contents', 'name');
+		$this->assertSame('partner-1', $parts['subjectRef']);
+		$this->assertSame('{"title":"Stuur de akte"}', $parts['task']);
+	}//end testCreateTaskPostsTheAddresseeAndTheTask()
+
+	/**
 	 * Build the gateway around a mocked transport.
 	 *
 	 * @param IClient|null $client The HTTP client mock.
@@ -372,6 +460,7 @@ class PortalTaskGatewayTest extends TestCase {
 	 * @param bool $routeTableKnowsTheSeam Whether linkToRoute() resolves the seam
 	 *                                     routes (false = openregister absent or
 	 *                                     older than the seam).
+	 * @param bool $routeTableKnowsCreate Whether the create route resolves.
 	 */
 	private function gateway(
 		?IClient $client = null,
@@ -379,6 +468,7 @@ class PortalTaskGatewayTest extends TestCase {
 		bool $openregisterInstalled = true,
 		?LoggerInterface $logger = null,
 		bool $routeTableKnowsTheSeam = true,
+		bool $routeTableKnowsCreate = true,
 	): PortalTaskGateway {
 		$clientService = $this->createMock(IClientService::class);
 		$clientService->method('newClient')->willReturn($client ?? $this->createMock(IClient::class));
@@ -397,7 +487,11 @@ class PortalTaskGatewayTest extends TestCase {
 		// path never adds `index.php`, so the seam call hit the webserver's 404.
 		if ($routeTableKnowsTheSeam === true) {
 			$urlGenerator->method('linkToRoute')->willReturnCallback(
-				static function (string $route, array $arguments = []): string {
+				static function (string $route, array $arguments = []) use ($routeTableKnowsCreate): string {
+					if ($route === 'openregister.portalTask.create') {
+						return ($routeTableKnowsCreate === true) ? '/index.php/apps/openregister/api/portal-tasks/create' : '';
+					}
+
 					$uuid = (string)($arguments['uuid'] ?? '');
 					unset($arguments['uuid']);
 					$path = match ($route) {
@@ -451,4 +545,34 @@ class PortalTaskGatewayTest extends TestCase {
 
 		return $response;
 	}//end response()
+}//end class
+
+/**
+ * A stream that says it is a readable file and then refuses to open.
+ */
+final class UnopenableUploadStream {
+	/**
+	 * The stream context PHP sets.
+	 *
+	 * @var resource|null
+	 */
+	public $context;
+
+	/**
+	 * Refuse to open.
+	 *
+	 * @return bool
+	 */
+	public function stream_open(string $path, string $mode, int $options, ?string &$openedPath): bool {
+		return false;
+	}//end stream_open()
+
+	/**
+	 * A readable regular file.
+	 *
+	 * @return array<string, int>
+	 */
+	public function url_stat(string $path, int $flags): array {
+		return ['mode' => 0100444, 'size' => 1];
+	}//end url_stat()
 }//end class

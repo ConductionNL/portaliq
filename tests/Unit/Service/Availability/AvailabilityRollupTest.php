@@ -117,4 +117,41 @@ class AvailabilityRollupTest extends TestCase {
 		);
 		$this->assertNull($rollup->lastCheckAt(days: []));
 	}//end testTheLastCheckIsFoundOnTheLatestDay()
+
+	/**
+	 * A day without a last check, or with one that cannot be read, is passed over.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableLastCheckIsPassedOver(): void {
+		$rollup = new AvailabilityRollup();
+
+		$this->assertSame(
+			'2026-09-28T23:55:00+00:00',
+			$rollup->lastCheckAt(days: [
+				'2026-09-28' => ['lastCheckAt' => '2026-09-28T23:55:00+00:00'],
+				'2026-09-29' => ['lastCheckAt' => 'not a time'],
+				'2026-09-30' => [],
+			])?->format(DATE_ATOM)
+		);
+	}//end testAnUnreadableLastCheckIsPassedOver()
+
+	/**
+	 * An open outage whose start cannot be read lasts zero minutes rather than failing the run.
+	 *
+	 * @return void
+	 */
+	public function testAnOutageWithAnUnreadableStartLastsNoMinutes(): void {
+		$result = (new AvailabilityRollup())->record(
+			portal: 'open-tilburg',
+			checkedAt: new DateTimeImmutable('2026-09-29T10:05:00+00:00'),
+			status: AvailabilityRollup::DOWN,
+			cause: 'site-error',
+			days: [],
+			openOutage: ['portal' => 'open-tilburg', 'startedAt' => 'garbage', 'cause' => 'site-error', 'durationMinutes' => 7]
+		);
+
+		$this->assertSame(0, $result['open']['durationMinutes']);
+		$this->assertSame('garbage', $result['open']['startedAt']);
+	}//end testAnOutageWithAnUnreadableStartLastsNoMinutes()
 }//end class

@@ -209,7 +209,7 @@ test('a Woo request in steps: progress, per-step checks, the review round trip a
 		title: 'Woo',
 		getElementById: () => null,
 		createElement: () => ({}),
-		documentElement: { lang: 'nl' },
+		documentElement: { dataset: {}, lang: 'nl' },
 	}
 	const sent = []
 	const send = async (body) => {
@@ -342,7 +342,7 @@ test('a step whose fields are all hidden is skipped, and a refusal on send opens
 		title: 'Woo',
 		getElementById: () => null,
 		createElement: () => ({}),
-		documentElement: { lang: 'nl' },
+		documentElement: { dataset: {}, lang: 'nl' },
 	}
 	const action = wooAction({
 		fields: ['collectionId', 'onderwerp'],
@@ -406,7 +406,7 @@ test('an attached Woo action runs the same steps and forwards through the row ac
 		title: 'Dossier',
 		getElementById: () => null,
 		createElement: () => ({}),
-		documentElement: { lang: 'nl' },
+		documentElement: { dataset: {}, lang: 'nl' },
 	}
 	const calls = []
 	const api = {
@@ -471,7 +471,7 @@ test('a refusal of an attached Woo action lands on its field, not as a failure',
 		title: 'Dossier',
 		getElementById: () => null,
 		createElement: () => ({}),
-		documentElement: { lang: 'nl' },
+		documentElement: { dataset: {}, lang: 'nl' },
 	}
 	const api = {
 		fetchOptions: async () => [],
@@ -573,6 +573,8 @@ test('a published form in steps: the review, then the confirmation heading takes
 		querySelector: () => null,
 		getElementById: () => null,
 		createElement: () => ({}),
+		// @nextcloud/l10n reads the page locale from here when it is first imported.
+		documentElement: { dataset: {}, lang: 'nl' },
 	}
 	const form = await mountSfc(INTAKE, { route: 'afval', portal: 'gemeente' })
 	await form.flush()

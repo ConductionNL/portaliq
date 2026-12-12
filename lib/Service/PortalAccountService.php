@@ -479,8 +479,7 @@ class PortalAccountService implements PortalAccountServiceInterface {
 				'status' => self::STATUS_ACTIVE,
 				'identityType' => $run->identityType,
 				'identityRef' => $run->identityRef,
-				'lastLoginAt' => (new DateTimeImmutable())->format(DATE_ATOM),
-			]
+			] + $this->loginStamp(existing: $existing)
 		);
 	}//end activate()
 
@@ -494,8 +493,45 @@ class PortalAccountService implements PortalAccountServiceInterface {
 	 * @return void
 	 */
 	private function touchLastLogin(array $existing): void {
-		$this->update(account: $existing, data: ['lastLoginAt' => (new DateTimeImmutable())->format(DATE_ATOM)]);
+		$this->update(account: $existing, data: $this->loginStamp(existing: $existing));
 	}//end touchLastLogin()
+
+	/**
+	 * Stamp a sign-in that did not pass through findOrCreate(), such as the
+	 * Nextcloud way in: the same `lastLoginAt` / `previousLoginAt` pair.
+	 * Best-effort, like touchLastLogin().
+	 *
+	 * @param array<string, mixed> $account The signed-in person's account row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-login-keeps-the-time-of-the-sign-in-before-it
+	 */
+	public function stampLogin(array $account): void {
+		$this->touchLastLogin(existing: $account);
+	}//end stampLogin()
+
+	/**
+	 * The fields a sign-in writes: `lastLoginAt` now, and the time it
+	 * replaces as `previousLoginAt`, so a portal can say when the person
+	 * last signed in before this time. Without an earlier sign-in only
+	 * `lastLoginAt` is written.
+	 *
+	 * @param array<string, mixed> $existing The account row before the sign-in.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-login-keeps-the-time-of-the-sign-in-before-it
+	 */
+	private function loginStamp(array $existing): array {
+		$stamp = ['lastLoginAt' => (new DateTimeImmutable())->format(DATE_ATOM)];
+		$previous = $existing['lastLoginAt'] ?? null;
+		if (is_string($previous) === true && trim($previous) !== '') {
+			$stamp['previousLoginAt'] = trim($previous);
+		}
+
+		return $stamp;
+	}//end loginStamp()
 
 	/**
 	 * Write `$data` onto an account row this service itself already located.

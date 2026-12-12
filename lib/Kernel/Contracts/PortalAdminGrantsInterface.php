@@ -51,6 +51,16 @@ interface PortalAdminGrantsInterface {
 	];
 
 	/**
+	 * The schemas whose writes the portal write gate checks: the content above,
+	 * plus portal-scoped rows whose rules name other groups than the portal's
+	 * administrators (a Mijn page's grid is written by the page editors, REQ-MPG-007),
+	 * so a write never reaches or leaves another portal's row.
+	 *
+	 * @var array<string, string>
+	 */
+	public const GATED = self::SCHEMAS + ['portalPageGrid' => 'portal'];
+
+	/**
 	 * Write one portal's groups into the rules of every schema it owns.
 	 *
 	 * @param string             $slug         The portal slug; '' removes the grants of `$previousSlug` only.

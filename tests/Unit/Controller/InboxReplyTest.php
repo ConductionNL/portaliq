@@ -18,7 +18,6 @@ use OCA\Portaliq\Service\PortalFileWriter;
 use OCA\Portaliq\Service\PortalInboxReader;
 use OCA\Portaliq\Service\PortalObjectReader;
 use OCA\Portaliq\Service\PortalObjectWriter;
-use OCA\Portaliq\Service\PortalSchemaReader;
 use OCA\Portaliq\Service\PortalSessionService;
 use OCA\Portaliq\Kernel\Support\SubjectAssertionIssuer;
 use OCA\Portaliq\Service\SubmissionReceiptService;
@@ -64,13 +63,13 @@ class InboxReplyTest extends TestCase {
 	 *
 	 * @return ContributionController
 	 */
-	private function controller(array $collection=[], ?array $subject=self::SUBJECT, array $params=[]): ContributionController {
+	private function controller(array $collection=[], ?array $subject=self::SUBJECT, array $params=[], array $actionOverrides=[]): ContributionController {
 		$inbox = $collection + [
 			'id' => 'berichten', 'kind' => 'inbox', 'register' => 'dossiq', 'schema' => 'portaalBericht', 'scopeField' => 'recipientRef',
 			'fields' => ['subject', 'content', 'caseId'],
 			'reply' => ['action' => 'replyToMessage', 'carry' => ['caseId' => 'caseId'], 'subjectFrom' => 'subject'],
 		];
-		$action = [
+		$action = $actionOverrides + [
 			'id' => 'replyToMessage', 'type' => 'create', 'register' => 'dossiq', 'schema' => 'portaalBericht', 'scopeField' => 'senderRef',
 			'fields' => ['subject', 'content', 'caseId'], 'defaults' => ['direction' => 'citizen_to_handler'],
 		];
@@ -78,7 +77,7 @@ class InboxReplyTest extends TestCase {
 		$request->method('getHeader')->willReturn('Bearer t');
 		$request->method('getParam')->willReturnCallback(static fn (string $key, $default=null) => ($params[$key] ?? $default));
 		$registry = $this->createMock(PortalContributionRegistry::class);
-		$registry->method('aggregateFor')->willReturn(['contributions' => [['app' => 'dossiq', 'collections' => [$inbox], 'actions' => [$action]]]]);
+		$registry->method('aggregateFor')->willReturn(['contributions' => [['app' => 'other', 'actions' => [$action]], ['app' => 'dossiq', 'collections' => [$inbox], 'actions' => [$action]]]]);
 		$session = $this->createMock(PortalSessionService::class);
 		$session->method('resolveFromBearer')->willReturn($subject);
 		$this->reader = $this->createMock(PortalObjectReader::class);
@@ -96,7 +95,6 @@ class InboxReplyTest extends TestCase {
 			$this->writer,
 			$this->createMock(PortalFileWriter::class),
 			$this->createMock(PortalFileReader::class),
-			$this->createMock(PortalSchemaReader::class),
 			$this->createMock(PortalInboxReader::class),
 			$this->createMock(PortalAuditHook::class),
 			new PortalActionForwarder($request, new InstanceLoopback($this->createMock(IClientService::class), $urls, $this->createMock(InternalBaseUrl::class), $this->createMock(LoggerInterface::class)), $this->createMock(SubjectAssertionIssuer::class)),
@@ -189,4 +187,27 @@ class InboxReplyTest extends TestCase {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->reply('dossiq', 'portaalBericht', 'm1')->getStatus());
 
 	}//end testAReplyActionThatIsNotHeldIs404()
+	public function testAReplyActionAboveTheSessionTrustIs403(): void {
+		$controller = $this->controller(params: ['content' => 'x'], actionOverrides: ['minTrust' => 'substantial']);
+		$this->reader->method('readObject')->willReturn(['id' => 'm1']);
+		$this->writer->expects($this->never())->method('createObject');
+
+		$response = $controller->reply('dossiq', 'portaalBericht', 'm1');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame(['error' => 'forbidden'], $response->getData());
+
+	}//end testAReplyActionAboveTheSessionTrustIs403()
+
+	public function testAReplyMissingARequiredFieldAnswersTheRefusalUnnamed(): void {
+		$controller = $this->controller(params: ['subject' => 'Re'], actionOverrides: ['fieldConfigs' => ['content' => ['required' => true]]]);
+		$this->reader->method('readObject')->willReturn(['id' => 'm1', 'caseId' => 'Z/1']);
+		$this->writer->expects($this->never())->method('createObject');
+
+		$response = $controller->reply('dossiq', 'portaalBericht', 'm1');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertArrayNotHasKey('action', $response->getData());
+
+	}//end testAReplyMissingARequiredFieldAnswersTheRefusalUnnamed()
 }//end class

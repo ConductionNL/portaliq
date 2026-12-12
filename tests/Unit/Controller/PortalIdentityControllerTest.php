@@ -615,6 +615,19 @@ class PortalIdentityControllerTest extends TestCase {
 
 	}//end testWithoutAReferenceSessionNoCaseIsRead()
 
+	public function testAReferenceSessionWhoseCaseIsGoneIsNotFound(): void {
+		$controller = $this->controller(site: null);
+		$reference = ['subjectRef' => 'reference:abc', 'organisation' => 'gemeente-x', 'caseReference' => 'Z-2026-0042', 'register' => 'dossiq', 'schema' => 'case', 'jti' => 'jti-1'];
+		$this->doubles['sessions']->method('resolveReferenceFromBearer')->willReturn($reference);
+		$this->doubles['referenceCases']->expects($this->once())->method('read')->willReturn(null);
+
+		$response = $controller->referenceCase();
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'not_found'], $response->getData());
+
+	}//end testAReferenceSessionWhoseCaseIsGoneIsNotFound()
+
 	/**
 	 * gate-25, on `POST /portal/api/identity/invitation/accept`. An
 	 * invitation that is spent, expired or unknown is one refusal, and no
@@ -693,6 +706,27 @@ class PortalIdentityControllerTest extends TestCase {
 		$this->assertStringNotContainsString('activation-secret', (string)json_encode($data));
 
 	}//end testUnderActivationTheLinkIsMailedAndNeverAnswered()
+
+	/**
+	 * Under activation, an account that gets no activation link is mailed
+	 * nothing and answers the same.
+	 *
+	 * @return void
+	 */
+	public function testUnderActivationAnUnissuedLinkMailsNothing(): void {
+		$controller = $this->controller(site: ['slug' => 'gemeente-x', 'organisation' => 'gemeente-x']);
+		$this->doubles['policy']->method('isOffered')->willReturn(true);
+		$this->doubles['challenge']->method('accepts')->willReturn(true);
+		$this->doubles['policy']->method('decide')->willReturn(['accepted' => true, 'reason' => 'activation', 'status' => 'pending']);
+		$this->doubles['accounts']->method('provision')->willReturn(['subjectRef' => 'subject-1', 'isNew' => true, 'status' => 'pending']);
+		$this->doubles['activation']->expects($this->once())->method('issue')->with($this->equalTo('subject-1'))->willReturn(null);
+		$this->doubles['mailer']->expects($this->never())->method('send');
+
+		$data = $controller->register(email: 'ans@example.org')->getData();
+
+		$this->assertSame(['status' => 'pending', 'awaiting' => 'activation'], $data);
+
+	}//end testUnderActivationAnUnissuedLinkMailsNothing()
 
 	/**
 	 * Under approval nothing is mailed: staff activate the account.

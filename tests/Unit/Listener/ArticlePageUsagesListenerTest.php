@@ -41,7 +41,7 @@ class ArticlePageUsagesListenerTest extends TestCase {
 	/**
 	 * A listener over these stored pages.
 	 *
-	 * @param array<int, array<string, mixed>>|null $pages The pages; null makes the store throw.
+	 * @param array<int, mixed>|null $pages The pages; null makes the store throw.
 	 *
 	 * @return ArticlePageUsagesListener
 	 */
@@ -49,7 +49,7 @@ class ArticlePageUsagesListenerTest extends TestCase {
 		$test = $this;
 		$objects = new class ($pages, $test) {
 			/**
-			 * @param array<int, array<string, mixed>>|null $pages
+			 * @param array<int, mixed>|null $pages
 			 */
 			public function __construct(
 				private ?array $pages,
@@ -115,4 +115,37 @@ class ArticlePageUsagesListenerTest extends TestCase {
 		$this->listener([['id' => 'p1', 'body' => ['articleRef' => 'uuid-1']]])->handle(new Event());
 		$this->assertSame([], $this->asked, 'the store is not read for another event');
 	}//end testAnotherEventIsIgnored()
+	public function testAnEventNamingNoArticleReadsNothing(): void {
+		$event = new ArticleUsagesRequestedEvent(articleId: '', slug: '');
+		$this->listener([['id' => 'p1', 'body' => ['articleRef' => '']]])->handle($event);
+
+		$this->assertSame([], $this->asked, 'the store is not read for a nameless article');
+		$this->assertSame([], $event->getUsages());
+	}//end testAnEventNamingNoArticleReadsNothing()
+
+	public function testWithoutOpenRegisterNoUsagesAreAdded(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new RuntimeException('no openregister'));
+		$event = new ArticleUsagesRequestedEvent(articleId: 'uuid-1');
+
+		(new ArticlePageUsagesListener($container, $this->createMock(IURLGenerator::class), $this->createMock(LoggerInterface::class)))->handle($event);
+
+		$this->assertSame([], $event->getUsages());
+	}//end testWithoutOpenRegisterNoUsagesAreAdded()
+
+	public function testAStoredEntityIsReadThroughItsJsonForm(): void {
+		$entity = new class implements \JsonSerializable {
+			/**
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				return ['id' => 'p7', 'title' => 'Entiteit', 'body' => ['articleRef' => 'uuid-1']];
+			}//end jsonSerialize()
+		};
+		$event = new ArticleUsagesRequestedEvent(articleId: 'uuid-1');
+
+		$this->listener([$entity, 'junk'])->handle($event);
+
+		$this->assertSame([['id' => 'p7', 'title' => 'Entiteit', 'kind' => 'page', 'app' => 'portaliq', 'url' => '/index.php/apps/portaliq/pages/p7']], $event->getUsages());
+	}//end testAStoredEntityIsReadThroughItsJsonForm()
 }//end class

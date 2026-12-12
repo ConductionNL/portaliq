@@ -13,9 +13,13 @@
 export const metaOf = {
 	key: 'nlNewsArticle',
 	group: 'content',
-	label: 'Nieuwsbericht',
+	label: 'News article',
 	nlds: 'Heading, Paragraph, Image',
 	synonyms: ['nieuwsbericht', 'artikel', 'bericht', 'nieuws lezen'],
+	description: "One news article, on that article's page.",
+	sampleContent: {
+		backLabel: 'Terug naar het nieuws',
+	},
 	fields: [
 		{ name: 'kindLabel', kind: 'string', label: 'Label boven de titel' },
 		{ name: 'backLabel', kind: 'string', label: 'Tekst van de link terug' },

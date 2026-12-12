@@ -268,6 +268,7 @@ import { addEdit, removeEdit } from '../../pages/e/detailsEdits.js'
 import { siteHref } from '../mijn/rows.js'
 import { detailFields, formatCell, rowIdOf, templated } from './cells.js'
 import { detailNotes, filled } from './detailNotes.js'
+import { factEntries, isFactListFieldOf, joinedFacts, orderedFields } from './factList.js'
 import { isLineFieldOf, lineTable } from './lineTable.js'
 
 let uploadCounter = 0
@@ -365,6 +366,10 @@ export default {
 		link: { type: Object, default: null },
 		/** The fields this card leaves out (blockLayout `omit`), so a fact a side note shows reads once. */
 		omit: { type: Array, default: () => [] },
+		/** The fields (and facts, `<field>:<label>`) drawn first, in this order (blockLayout `fieldOrder`). */
+		fieldOrder: { type: Array, default: () => [] },
+		/** Facts read as one, `{field, facts, label, template}` (blockLayout `joinFacts`). */
+		joinFacts: { type: Array, default: () => [] },
 	},
 
 	emits: ['edit', 'action', 'navigate'],
@@ -457,18 +462,25 @@ export default {
 			// with no public team read "Behandeld door" over an empty line.
 			// `false` reads "No" and 0 reads "0", so only a value that is
 			// really absent is left out.
-			return detailFields(this.collection, row)
+			const context = { locale: this.locale, t: this.t }
+			const entries = detailFields(this.collection, row)
 				.filter((field) => !isLineFieldOf(this.collection, field.field))
 				.filter((field) => !this.omit.includes(field.field))
-				.map((field) => ({
-					...field,
-					text: templated(formatCell(row[field.field], field.render, {
-						locale: this.locale,
-						t: this.t,
-						valueLabels: field.valueLabels,
-					}), field.template, row),
-				}))
+				// A field of facts reads as one fact each, in its place among
+				// the others (board rijkshuisstijl/PtCase 'Uw verzoek').
+				.flatMap((field) => isFactListFieldOf(this.collection, field.field)
+					? factEntries(field.field, row[field.field], context)
+					: [{
+						...field,
+						text: templated(formatCell(row[field.field], field.render, {
+							...context,
+							valueLabels: field.valueLabels,
+						}), field.template, row),
+					}])
 				.filter((field) => field.text !== '')
+			// Facts the block reads as one, and the block's order (board
+			// rijkshuisstijl/PtCase: Periode on one line, Contact last).
+			return orderedFields(joinedFacts(entries, this.joinFacts), this.fieldOrder)
 		},
 
 		/**

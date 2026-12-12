@@ -70,4 +70,10 @@ class PortalRegionResolverTest extends TestCase {
 		$this->assertSame(['hero', 'aside'], $resolver->cleared(cleared: ['aside', 'hero', 'heder', 'hero']));
 		$this->assertSame([], $resolver->cleared(cleared: 'hero'));
 	}//end testClearedRegionsAreKnownNamesOnly()
+
+	public function testAnUnknownSlotThatIsNotTextIsReportedAsEmpty(): void {
+		$grouped = (new PortalRegionResolver())->group(widgets: [['slot' => ['x']], ['slot' => 7], ['slot' => 'main', 'widgetKey' => 'm']]);
+		$this->assertSame(['', '7'], $grouped['unknownRegions']);
+		$this->assertSame([['slot' => 'main', 'widgetKey' => 'm']], $grouped['regions']['main']);
+	}//end testAnUnknownSlotThatIsNotTextIsReportedAsEmpty()
 }//end class

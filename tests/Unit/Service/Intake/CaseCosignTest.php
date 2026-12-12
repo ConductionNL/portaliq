@@ -24,7 +24,6 @@ use DateTimeImmutable;
 use OCA\Portaliq\Service\Intake\CaseCosign;
 use OCA\Portaliq\Service\Intake\DestinationMapping;
 use OCA\Portaliq\Service\Intake\FormCosignMailer;
-use OCA\Portaliq\Service\Intake\PortalCosign;
 use OCA\Portaliq\Service\Intake\PortalCosignFlow;
 use OCA\Portaliq\Service\PortalDeepLinkBuilder;
 use OCA\Portaliq\Service\PortalSchemaReader;
@@ -43,7 +42,10 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Portaliq\Service\Intake\PortalCosignFlow
  * @uses   \OCA\Portaliq\Service\Intake\DestinationRules
  *
- * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+ * @spec openspec/changes/archive/2026-12-07-cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+ * @uses \OCA\Portaliq\Service\Intake\DestinationMapping
+ * @uses \OCA\Portaliq\Service\Intake\VisibleWhenComparison
+ * @uses \OCA\Portaliq\Service\Intake\VisibleWhenLocal
  */
 class CaseCosignTest extends TestCase {
 
@@ -94,7 +96,7 @@ class CaseCosignTest extends TestCase {
 			$prepared['entry']
 		);
 		$this->assertSame(['intakeObligations' => [$prepared['entry']]], $prepared['server']);
-		$this->assertSame(PortalCosign::hash(code: '7rq k3m'), $prepared['entry']['claimDigest'], 'the same digest the case app computes');
+		$this->assertSame(hash('sha256', '7RQK3M'), $prepared['entry']['claimDigest'], 'the same digest the case app computes');
 	}//end testTheCoSignerGoesOntoTheCaseWithTheDigestOfTheMailedCode()
 
 	public function testTheBindingNamesTheKindAndWhatIsAwaited(): void {
@@ -115,6 +117,23 @@ class CaseCosignTest extends TestCase {
 		$this->schema = ['properties' => ['title' => ['type' => 'string']]];
 		$this->assertNull($this->service()->prepare(binding: self::BINDING, render: self::RENDER, answers: self::ANSWERS, now: new DateTimeImmutable()));
 	}//end testNothingWaitsOnTheCaseWithoutACoSignerOrWithoutTheField()
+
+	public function testABindingWithoutADestinationAcceptsNoCoSigner(): void {
+		$binding = self::BINDING;
+		unset($binding['destination']);
+
+		$this->assertFalse($this->service()->accepts(binding: $binding, answers: self::ANSWERS));
+		$this->assertNull($this->service()->prepare(binding: $binding, render: self::RENDER, answers: self::ANSWERS, now: new DateTimeImmutable()));
+	}//end testABindingWithoutADestinationAcceptsNoCoSigner()
+
+	public function testWithoutADeadlineTheDefaultDaysApply(): void {
+		$binding = self::BINDING;
+		unset($binding['cosign']['deadlineDays']);
+
+		$entry = $this->service()->prepare(binding: $binding, render: self::RENDER, answers: self::ANSWERS, now: new DateTimeImmutable('2026-10-08T10:00:00+02:00'))['entry'];
+
+		$this->assertSame((new DateTimeImmutable('2026-10-08'))->modify('+' . CaseCosign::DEFAULT_DEADLINE_DAYS . ' days')->format('Y-m-d'), $entry['dueAt']);
+	}//end testWithoutADeadlineTheDefaultDaysApply()
 
 	public function testAFormWithoutTheCoSignersAddressNamesTheField(): void {
 		$answers = ['partner' => 'not-an-address'] + self::ANSWERS;
@@ -166,7 +185,7 @@ class CaseCosignTest extends TestCase {
 		$deepLinks = $this->createMock(PortalDeepLinkBuilder::class);
 		$deepLinks->method('forSite')->willReturn('https://portal.example/site');
 		$this->mailer = $this->createMock(FormCosignMailer::class);
-		$flow         = new PortalCosignFlow(cosign: $this->createMock(PortalCosign::class), mailer: $this->mailer, l10n: $l10n, deepLinks: $deepLinks);
+		$flow         = new PortalCosignFlow(deepLinks: $deepLinks);
 
 		return new CaseCosign(
 			mapping: new DestinationMapping(),

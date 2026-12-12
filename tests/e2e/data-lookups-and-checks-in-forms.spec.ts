@@ -387,7 +387,7 @@ test.describe('data-lookups-and-checks-in-forms', () => {
 		}
 	})
 
-	// @e2e portal-form-data::sanne-s-address
+	// @e2e portal-form-data::sannes-address
 	test("Sanne's address: street and town are filled in and stay editable", async ({
 		browser,
 	}) => {

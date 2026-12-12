@@ -177,4 +177,17 @@ class ContactInvitationLinkTest extends TestCase {
 		$this->assertSame('failed', $link->accept(subject: ['subjectRef' => 'n', 'organisation' => 'org-1'], token: 'secret', displayName: 'Nina', now: $now));
 		$this->assertSame([], $this->approvedOf('n'), 'no half link');
 	}//end testRefusalsAndAFailedWrite()
+
+
+	/**
+	 * An activated account without a reference joins nothing and reads nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnAccountWithoutAReferenceJoinsNothing(): void {
+		$this->rows['inv']['contactRef'] = '';
+
+		$this->assertSame(0, $this->link()->joinOnActivation(account: ['subjectRef' => '', 'organisation' => 'org-1']));
+		$this->assertSame('invited', $this->rows['inv']['state']);
+	}//end testAnAccountWithoutAReferenceJoinsNothing()
 }//end class

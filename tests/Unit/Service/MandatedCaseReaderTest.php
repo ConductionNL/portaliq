@@ -97,6 +97,23 @@ class MandatedCaseReaderTest extends TestCase {
 	}//end testOnlyANotYoursRefusalBecomesTheReadOnlyScreen()
 
 	/**
+	 * A mandate that names no one it acts for acts for its organisation, and
+	 * a row found by its `@self` id opens.
+	 *
+	 * @spec openspec/specs/portal-my-cases/spec.md#requirement-you-choose-whom-you-act-for-req-cmc-004
+	 */
+	public function testAMandateWithoutAPartyActsForItsOrganisationAndASelfIdMatches(): void {
+		$mandate = ['uuid' => 'mandate-1', 'subjectRef' => 'employee-1', 'organisation' => 'kvk-1', 'onBehalfOf' => '', 'label' => 'Kvk één', 'status' => 'active'];
+		$row = ['@self' => ['id' => 'zaak-9'], 'reference' => 'ZAAK-9', 'requesterOrganisation' => 'kvk-1'];
+
+		$case = $this->reader(mandate: $mandate, row: $row)->read(subject: self::SUBJECT, mandateId: 'mandate-1', register: 'dossiq', schema: 'case', id: 'zaak-9');
+
+		$this->assertNotNull($case);
+		$this->assertSame('ZAAK-9', $case['reference']);
+		$this->assertContains('kvk-1', $this->readBy, 'read for the organisation');
+	}//end testAMandateWithoutAPartyActsForItsOrganisationAndASelfIdMatches()
+
+	/**
 	 * The reader over one dossiq case collection that declares its party
 	 * field, one held mandate for the company, and the company's one case.
 	 *
@@ -104,19 +121,19 @@ class MandatedCaseReaderTest extends TestCase {
 	 *
 	 * @return MandatedCaseReader
 	 */
-	private function reader(?array $scope = null): MandatedCaseReader {
+	private function reader(?array $scope = null, ?array $mandate = null, ?array $row = null): MandatedCaseReader {
 		$objects = $this->getMockBuilder(PortalObjectReader::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['readCollection'])
 			->getMock();
 		$objects->method('readCollection')->willReturnCallback(
-			function (string $register, string $schema, string $scopeField, string $subjectRef): array {
+			function (string $register, string $schema, string $scopeField, string $subjectRef) use ($row): array {
 				$this->readBy[] = $subjectRef;
 				if ($scopeField !== 'requesterOrganisation' || $subjectRef !== 'kvk-1') {
 					return [];
 				}
 
-				return [['id' => 'zaak-9', 'reference' => 'ZAAK-9', 'caseType' => 'vergunning', 'requesterOrganisation' => 'kvk-1']];
+				return [($row ?? ['id' => 'zaak-9', 'reference' => 'ZAAK-9', 'caseType' => 'vergunning', 'requesterOrganisation' => 'kvk-1'])];
 			}
 		);
 
@@ -125,14 +142,14 @@ class MandatedCaseReaderTest extends TestCase {
 			->onlyMethods(['mandatesFor'])
 			->getMock();
 		$mandates->method('mandatesFor')->willReturn([
-			[
+			($mandate ?? [
 				'uuid' => 'mandate-1',
 				'subjectRef' => 'employee-1',
 				'organisation' => 'gemeente-x',
 				'onBehalfOf' => 'kvk-1',
 				'label' => 'Bakkerij Jansen BV',
 				'status' => 'active',
-			],
+			]),
 		]);
 
 		$tree = $this->getMockBuilder(PortalPartyTreeResolver::class)

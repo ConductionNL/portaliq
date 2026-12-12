@@ -7,7 +7,9 @@
 	Terms and what they mean, as "In het kort" reads them (design D1 row 24),
 	or side by side as board rijkshuisstijl/PtStart's contact block draws them
 	(`display: columns`): the term bold, the description, a smaller note under
-	it, and a link inside the description where it says `{link}`.
+	it, and a link inside the description where it says `{link}`. As fact
+	boxes (`display: facts`, board frankendesk/PtService) each row is a small
+	tinted box, the term small and muted above the value, up to four a row.
 -->
 <template>
 	<dl
@@ -52,7 +54,7 @@ export default {
 	props: {
 		/** The rows: `{term, description, note, link: {label, href}}`. */
 		items: { type: Array, default: () => [] },
-		/** `list` (stacked) or `columns` (side by side). */
+		/** `list` (stacked), `columns` (side by side) or `facts` (tinted boxes). */
 		display: { type: String, default: 'list' },
 	},
 
@@ -69,8 +71,9 @@ export default {
 		},
 
 		/**
-		 * @return {string} `list` or `columns`.
+		 * @return {string} `list`, `columns` or `facts`.
 		 * @spec openspec/specs/site-look/spec.md#requirement-a-description-list-may-stand-in-columns-with-a-note-and-a-link
+		 * @spec openspec/specs/site-look/spec.md#requirement-a-description-list-may-stand-as-fact-boxes
 		 */
 		safeDisplay() {
 			return descriptionDisplay(this.display)
@@ -120,6 +123,38 @@ export default {
 
 .nl-description-list--columns .utrecht-data-list__item-value {
 	margin: 0;
+}
+
+/* Fact boxes (board frankendesk/PtService): up to four a row, one box per
+   row on a phone; the term small and muted, the value set heavier. */
+.nl-description-list--facts {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+	gap: 0.75rem;
+	margin: 0;
+}
+
+.nl-description-list--facts .utrecht-data-list__item {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	margin: 0;
+	padding: 0.875rem 1rem;
+	border: 0;
+	border-radius: var(--nldesign-website-tile-border-radius, 0);
+	background: var(--nldesign-color-primary-light, var(--nldesign-color-background-darker, Canvas));
+}
+
+.nl-description-list--facts .utrecht-data-list__item-key {
+	font-size: 0.75rem;
+	font-weight: 400;
+	color: var(--nldesign-color-text-muted, inherit);
+}
+
+.nl-description-list--facts .utrecht-data-list__item-value {
+	margin: 0;
+	font-size: 0.9375rem;
+	font-weight: 600;
 }
 
 /* The link stays in its sentence, where a bare `.utrecht-link` rule from the

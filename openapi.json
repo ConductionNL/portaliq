@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "Portaliq",
-        "version": "0.2.43-unstable.20261205203654",
+        "version": "0.3.0-dev.0",
         "description": "The JSON API of Portaliq, the portal app for Nextcloud: portals and their pages, content, news, events and activities, messages and newsletters, proposals and polls, invitations and access requests, staff tools, traffic insight and the settings behind them. The records themselves are stored in OpenRegister and read and written through its API; this document covers the endpoints Portaliq adds on top.\n\nEvery path is served under `/api/v1/`, the version this document describes. The unversioned `/api/` paths keep working, are deprecated, and name their `/api/v1/` successor in a `Link` header next to a `Deprecation` header. Errors are RFC 9457 problem details (`application/problem+json`), and every response carries an `API-Version` header. Paths that implement an external standard keep the formats of that standard and are not described here.",
         "contact": {
             "name": "Conduction B.V.",
@@ -66,6 +66,10 @@
         {
             "name": "cms-editor",
             "description": "Answers \"may I edit what I am looking at, and where\"."
+        },
+        {
+            "name": "cms-preview",
+            "description": "What a page editor may preview a Mijn page as."
         },
         {
             "name": "content",
@@ -1512,6 +1516,120 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
+        "/cms/preview-accounts": {
+            "get": {
+                "operationId": "cms-preview-preview-accounts",
+                "summary": "The accounts the serving portal offers its page editors to preview a Mijn page as",
+                "description": "The accounts the serving portal offers its page editors to preview a Mijn page as: the example residents and the portal's previewAccounts, each with its id, name, role and kind. Needs a page editor; anyone else gets 403.",
+                "tags": [
+                    "cms-preview"
+                ],
+                "parameters": [
+                    {
+                        "name": "portal",
+                        "in": "query",
+                        "required": false,
+                        "description": "Explicit portal slug, for a consumer not using the host.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
+        "/cms/preview": {
+            "get": {
+                "operationId": "cms-preview-preview",
+                "summary": "A Mijn page as an offered preview account sees it",
+                "description": "A Mijn page as one of the accounts /cms/preview-accounts offers sees it: the page, its published grid arranged for that account and the rows of the page's collections. Read only (no action, no read mark) and recorded in the audit trail as preview. Needs a page editor (403 otherwise); an account the portal does not offer answers 404 like an unknown one.",
+                "tags": [
+                    "cms-preview"
+                ],
+                "parameters": [
+                    {
+                        "name": "account",
+                        "in": "query",
+                        "required": true,
+                        "description": "The offered account's id, from /cms/preview-accounts.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "app",
+                        "in": "query",
+                        "required": true,
+                        "description": "The contributing app.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": true,
+                        "description": "The contribution page's id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "portal",
+                        "in": "query",
+                        "required": false,
+                        "description": "Explicit portal slug, for a consumer not using the host.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             }

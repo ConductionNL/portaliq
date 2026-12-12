@@ -70,7 +70,7 @@ interface PortalIntakePaymentsInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#3.3
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#3.3
 	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
 	 */
 	public function statusWithPayment(string $reference, string $portal, string $subjectRef = '', ?array $subject = null): ?array;

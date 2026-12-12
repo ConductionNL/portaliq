@@ -19,11 +19,16 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\Traffic;
 
 use OCA\Portaliq\Service\Traffic\TrafficLogParser;
+use OCA\Portaliq\Service\Traffic\UserAgentClassifier;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Sample lines: a page view in both formats, and every reason to skip.
  */
+#[CoversClass(TrafficLogParser::class)]
+#[UsesClass(UserAgentClassifier::class)]
 class TrafficLogParserTest extends TestCase {
 
 	private const CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36';
@@ -138,4 +143,52 @@ class TrafficLogParserTest extends TestCase {
 		$this->assertSame('2026-09-04T08:00:00.000Z', $view['timestamp']);
 		$this->assertNull((new TrafficLogParser())->parse(line: '{"bad json', format: 'json'));
 	}//end testAJsonLineWithSeparateMethodAndPath()
+
+	/**
+	 * An empty or whitespace line is skipped before any format is tried.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyLineIsSkipped(): void {
+		$this->assertNull((new TrafficLogParser())->parse(line: '', format: 'combined'));
+		$this->assertNull((new TrafficLogParser())->parse(line: "  \n", format: 'json'));
+	}//end testAnEmptyLineIsSkipped()
+
+
+	/**
+	 * A JSON line with a path but no method or request line is read as a GET.
+	 *
+	 * @return void
+	 */
+	public function testAJsonLineWithoutAMethodIsAGet(): void {
+		$line = json_encode([
+			'ip' => '198.51.100.4',
+			'time' => '2026-09-04T08:00:00Z',
+			'uri' => '/nieuws',
+			'status' => 200,
+			'agent' => self::CHROME,
+		]);
+
+		$view = (new TrafficLogParser())->parse(line: (string)$line, format: 'json');
+
+		$this->assertSame('/nieuws', $view['path']);
+		$this->assertSame('2026-09-04T08:00:00.000Z', $view['timestamp']);
+	}//end testAJsonLineWithoutAMethodIsAGet()
+
+
+	/**
+	 * A JSON line without any target, without a time, or with a time that
+	 * does not parse is skipped.
+	 *
+	 * @return void
+	 */
+	public function testAJsonLineWithoutTargetOrReadableTimeIsSkipped(): void {
+		$base = ['ip' => '198.51.100.4', 'time' => '2026-09-04T08:00:00Z', 'path' => '/contact', 'status' => 200, 'ua' => self::CHROME];
+		$parser = new TrafficLogParser();
+
+		$this->assertNotNull($parser->parse(line: (string)json_encode($base), format: 'json'));
+		$this->assertNull($parser->parse(line: (string)json_encode(array_merge($base, ['path' => '  '])), format: 'json'));
+		$this->assertNull($parser->parse(line: (string)json_encode(array_merge($base, ['time' => ' '])), format: 'json'));
+		$this->assertNull($parser->parse(line: (string)json_encode(array_merge($base, ['time' => 'not a moment at all'])), format: 'json'));
+	}//end testAJsonLineWithoutTargetOrReadableTimeIsSkipped()
 }//end class

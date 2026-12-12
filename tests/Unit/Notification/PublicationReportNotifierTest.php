@@ -139,4 +139,14 @@ class PublicationReportNotifierTest extends TestCase {
 	public function testItsIdIsItsOwn(): void {
 		$this->assertSame(expected: 'portaliq-publication-reports', actual: $this->notifier()->getID());
 	}//end testItsIdIsItsOwn()
+
+
+	/**
+	 * Its name, for the notification settings.
+	 *
+	 * @return void
+	 */
+	public function testItsNameIsTranslated(): void {
+		$this->assertSame(expected: 'Error reports on publications', actual: $this->notifier()->getName());
+	}//end testItsNameIsTranslated()
 }//end class

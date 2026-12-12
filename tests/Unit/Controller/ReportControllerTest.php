@@ -597,4 +597,47 @@ class ReportControllerTest extends TestCase {
 			->getMock();
 	}//end double()
 
+
+	public function testAnAnswerTheThreadDoesNotTakeIsRefused(): void {
+		$controller = $this->controller();
+		$this->doubles['threads']->method('openByCode')->willReturn($this->storedReport());
+		$this->doubles['threads']->expects($this->once())->method('write')->with('report-1', 'reporter', '')->willReturn(false);
+
+		$response = $controller->answer(code: 'MELD-7Q2X', body: '');
+
+		$this->assertSame([Http::STATUS_BAD_REQUEST, ['error' => 'not_written']], [$response->getStatus(), $response->getData()]);
+	}//end testAnAnswerTheThreadDoesNotTakeIsRefused()
+
+	public function testAHandlerReplyTheThreadDoesNotTakeIsRefusedAndAcknowledgesNothing(): void {
+		$controller = $this->controller();
+		$this->doubles['reader']->method('readObjectAsUser')->willReturn($this->storedReport());
+		$this->doubles['threads']->method('write')->willReturn(false);
+		$this->doubles['threads']->expects($this->never())->method('acknowledge');
+
+		$response = $controller->reply(id: 'report-1', body: 'Dank.', visibleToReporter: true);
+
+		$this->assertSame([Http::STATUS_BAD_REQUEST, ['error' => 'not_written']], [$response->getStatus(), $response->getData()]);
+	}//end testAHandlerReplyTheThreadDoesNotTakeIsRefusedAndAcknowledgesNothing()
+
+	public function testADecisionOnARequestWhoseReportIsGoneIsNotFound(): void {
+		$controller = $this->controller();
+		$this->doubles['reader']->method('readObject')->willReturn(['reportRef' => 'report-weg']);
+		$this->doubles['reader']->method('readObjectAsUser')->willReturn(null);
+		$this->doubles['reveals']->expects($this->never())->method('decide');
+
+		$response = $controller->decideReveal(id: 'request-1', allow: true);
+
+		$this->assertSame([Http::STATUS_NOT_FOUND, ['error' => 'report_not_found']], [$response->getStatus(), $response->getData()]);
+	}//end testADecisionOnARequestWhoseReportIsGoneIsNotFound()
+
+	public function testAnUnknownOrUnnamedReportIsNotFoundAndAnEmptyIdReadsNothing(): void {
+		$controller = $this->controller();
+		$this->doubles['reader']->expects($this->once())->method('readObjectAsUser')
+			->with($this->anything(), $this->anything(), 'report-weg')
+			->willReturn(null);
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->show(id: '')->getStatus());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->show(id: 'report-weg')->getStatus());
+	}//end testAnUnknownOrUnnamedReportIsNotFoundAndAnEmptyIdReadsNothing()
+
 }//end class

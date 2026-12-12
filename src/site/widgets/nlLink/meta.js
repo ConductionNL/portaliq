@@ -18,9 +18,15 @@ export const metaOf = {
 	label: 'Link',
 	nlds: 'Link',
 	synonyms: ['hyperlink', 'verwijzing', 'koppeling', 'anchor'],
+	description: 'One link to another page.',
+	sampleContent: {
+		label: 'Bekijk de openingstijden',
+		href: '/contact',
+		chevron: true,
+	},
 	fields: [
-		{ name: 'label', kind: 'string', label: 'Tekst' },
-		{ name: 'href', kind: 'string', label: 'Adres' },
+		{ name: 'label', required: true, kind: 'string', label: 'Tekst' },
+		{ name: 'href', required: true, kind: 'string', label: 'Adres' },
 		{ name: 'chevron', kind: 'boolean', label: 'Pijltje ervoor' },
 	],
 	defaultSize: { gridWidth: 3, gridHeight: 1 },

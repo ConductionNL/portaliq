@@ -104,6 +104,22 @@ class OwnSessionsTest extends TestCase {
 
 	}//end testSignOutEverywhereOnAnUnreadableStoreIsIncomplete()
 
+	public function testAStringRevokedFlagAnUnreadableExpiryAndAStrayDeviceAreReadSafely(): void {
+		$future = gmdate(DATE_ATOM, time() + 900);
+		$this->rows = [
+			['device' => 'not-a-device', 'revoked' => 'no'] + $this->row('u-tablet', 'wilma', 'zuidwaard', 'jti-tablet', '2026-12-01T10:00:00+00:00', $future, []),
+			['revoked' => ' Yes '] + $this->row('u-yes', 'wilma', 'zuidwaard', 'jti-yes', '2026-12-01T10:00:00+00:00', $future, []),
+			['revoked' => '1'] + $this->row('u-one', 'wilma', 'zuidwaard', 'jti-one', '2026-12-01T10:00:00+00:00', $future, []),
+			$this->row('u-garbled', 'wilma', 'zuidwaard', 'jti-garbled', '2026-12-01T10:00:00+00:00', 'not a date', []),
+		];
+
+		$list = $this->sessions()->listFor(subject: self::WILMA);
+
+		$this->assertSame(['u-tablet'], array_column($list, 'id'));
+		$this->assertSame(['kind' => '', 'system' => '', 'browser' => ''], $list[0]['device']);
+
+	}//end testAStringRevokedFlagAnUnreadableExpiryAndAStrayDeviceAreReadSafely()
+
 	/**
 	 * One session row.
 	 *

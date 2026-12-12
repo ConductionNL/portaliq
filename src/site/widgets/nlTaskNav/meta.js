@@ -13,9 +13,29 @@
 export const metaOf = {
 	key: 'nlTaskNav',
 	group: 'nav',
-	label: 'Stappen om te doen',
+	label: 'Steps to take',
 	nlds: 'Task Navigation',
 	synonyms: ['stappen', 'taken', 'voortgang', 'wat moet ik nog doen', 'checklist'],
+	description: 'The steps of a task, with what is already done.',
+	sampleContent: {
+		items: [
+			{
+				label: 'Gegevens',
+				href: '#',
+				state: 'done',
+			},
+			{
+				label: 'Controleren',
+				href: '#',
+				state: 'current',
+			},
+			{
+				label: 'Versturen',
+				href: '#',
+				state: 'todo',
+			},
+		],
+	},
 	fields: [
 		{ name: 'items', kind: 'json', label: 'Stappen (tekst, adres, staat)' },
 	],

@@ -259,4 +259,23 @@ class BrokerSessionControllerTest extends TestCase {
 		$this->assertSame('https://portal.example/apps/portaliq/site#signin=failed', $failed->getRedirectURL());
 		$this->assertStringNotContainsString('/apps/portaliq/portal', $failed->getRedirectURL());
 	}//end testLoginsAndFailuresLandOnTheSiteNotThePortal()
+
+
+	/**
+	 * A resolved portal that names no organisation starts the login for none.
+	 *
+	 * @return void
+	 */
+	public function testAPortalWithoutAnOrganisationStartsForNone(): void {
+		$portals = $this->createMock(PortalResolver::class);
+		$portals->method('resolve')->willReturn(['slug' => 'venray', 'organisation' => null]);
+		$login = $this->getMockBuilder(BrokerLogin::class)->disableOriginalConstructor()->onlyMethods(['start', 'complete'])->getMock();
+		$login->expects($this->once())->method('start')
+			->with('', 'digid', '/apps/portaliq/site?portal=venray', $this->anything(), 'venray')
+			->willReturn(null);
+
+		$response = $this->controller(login: $login, portals: $portals)->start(provider: 'digid', portal: 'venray');
+
+		$this->assertSame('https://portal.example/apps/portaliq/site?portal=venray#signin=failed', $response->getRedirectURL());
+	}//end testAPortalWithoutAnOrganisationStartsForNone()
 }//end class

@@ -191,6 +191,26 @@ class PortalTenantContextTest extends TestCase {
 	}//end testWithoutTheOrganisationLookupThePlainServiceIsUsed()
 
 	/**
+	 * A lookup that resolves to something other than the organisation
+	 * config service is unavailable, so the plain service is used.
+	 *
+	 * @return void
+	 */
+	public function testALookupOfTheWrongTypeUsesThePlainService(): void {
+		$objectService = new ActingObjectService();
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => ($id === self::OS ? $objectService : new stdClass())
+		);
+
+		$context = new PortalTenantContext(container: $container, logger: new NullLogger());
+
+		$this->assertSame(expected: $objectService, actual: $context->objectServiceFor(organisation: 'gemeente-a'));
+		$this->assertSame(expected: 'ran', actual: $context->runFor(organisation: 'gemeente-a', operation: static fn (): string => 'ran'));
+		$this->assertNull(actual: $objectService->actingFor);
+	}//end testALookupOfTheWrongTypeUsesThePlainService()
+
+	/**
 	 * Auuid acts for that organisation without alookup.
 	 *
 	 * @return void
@@ -220,6 +240,37 @@ class PortalTenantContextTest extends TestCase {
 
 		$this->assertSame(expected: ['gemeente-a' => 1, 'onbekend' => 1], actual: $this->lookups);
 	}//end testASlugIsLookedUpOncePerContext()
+
+	/**
+	 * runFor runs the operation acting for the organisation a known slug names.
+	 *
+	 * @return void
+	 */
+	public function testRunForActsForAKnownSlugsOrganisation(): void {
+		$objectService = new ActingObjectService();
+		$seen = $this->context(objectService: $objectService)->runFor(
+			organisation: 'gemeente-a',
+			operation: static fn (): ?string => $objectService->actingFor
+		);
+
+		$this->assertSame(expected: 'uuid-a', actual: $seen);
+		$this->assertNull(actual: $objectService->actingFor, message: 'the context is left after the operation');
+	}//end testRunForActsForAKnownSlugsOrganisation()
+
+	/**
+	 * runFor runs the operation as it is for a slug that names no organisation.
+	 *
+	 * @return void
+	 */
+	public function testRunForRunsAsItIsForAnUnknownSlug(): void {
+		$objectService = new ActingObjectService();
+		$seen = $this->context(objectService: $objectService)->runFor(
+			organisation: 'onbekend',
+			operation: static fn (): string => 'ran:'.($objectService->actingFor ?? 'nobody')
+		);
+
+		$this->assertSame(expected: 'ran:nobody', actual: $seen);
+	}//end testRunForRunsAsItIsForAnUnknownSlug()
 
 	/**
 	 * A context over the object service and a lookup that knows `gemeente-a`

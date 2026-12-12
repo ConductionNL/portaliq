@@ -112,6 +112,17 @@ class PortalFeeTest extends TestCase {
 		$this->assertSame(expected: '25.00', actual: $onlyAction['amount'], message: 'a case type that only names the pay action takes the form\'s amount');
 	}//end testAFormFeeWithoutAPayActionIsNoFee()
 
+	public function testAFormAmountAsTextIsReadAndAnyOtherShapeIsNoFee(): void {
+		$binding  = ['typeRegister' => 'dossiq', 'typeSchema' => 'zaaktype', 'typeId' => 't1'];
+		$caseType = ['portalFee' => ['amount' => '38.50', 'payAction' => 'create-payment']];
+
+		$text = $this->fee(caseType: $caseType)->forBinding(binding: $binding, form: ['fee' => ['amount' => '19.95']]);
+		$this->assertSame(expected: '19.95', actual: $text['amount']);
+		$this->assertNull(actual: $this->fee(caseType: $caseType)->forBinding(binding: $binding, form: ['fee' => ['amount' => ['19.95']]]));
+		$this->assertNull(actual: $this->fee()->normalise(declared: 'create-payment'));
+		$this->assertNull(actual: $this->fee()->forBinding(binding: $binding), message: 'an unknown case type is no fee');
+	}//end testAFormAmountAsTextIsReadAndAnyOtherShapeIsNoFee()
+
 	public function testAFeeMakesTheFormNeedASessionAtSubstantial(): void {
 		$level = new PortalFormTrustLevel();
 

@@ -103,6 +103,67 @@ class LinkedRecordTest extends TestCase {
 		$this->assertSame(expected: ['a' => 1], actual: LinkedRecord::dataOf(entity: $none));
 	}//end testAMomentGivenAsTextIsKeptAndNoMomentAddsNone()
 
+	public function testANamespaceThatIsNotAListIsPassedOver(): void {
+		$records = new LinkedRecord(container: $this->emptyContainer());
+
+		$this->assertSame(
+			expected: ['register' => 'r', 'schema' => 's', 'id' => 'i'],
+			actual: $records->linkOf(account: ['claims' => ['broken' => 'text', 'dossiq' => ['objectRegister' => 'r', 'objectSchema' => 's', 'objectId' => 'i']]])
+		);
+		$this->assertNull(actual: $records->linkOf(account: ['claims' => 'text']));
+	}//end testANamespaceThatIsNotAListIsPassedOver()
+
+	public function testTheRecordIsReadUnscopedAndUnrenderedThroughOpenRegister(): void {
+		$service = new class {
+			/**
+			 * @var array<string,mixed>
+			 */
+			public array $asked = [];
+
+			public function find(string $id, object $options, bool $_rbac = true, bool $_multitenancy = true): object {
+				$this->asked = ['id' => $id, 'register' => $options->register, 'schema' => $options->schema, 'render' => $options->render, 'rbac' => $_rbac, 'multi' => $_multitenancy];
+				return new class {
+					public function getObject(): array {
+						return ['tradeName' => 'Bakkerij', '@self' => ['created' => '2026-01-02T03:04:05+00:00']];
+					}
+				};
+			}
+		};
+
+		$data = (new LinkedRecord(container: $this->containerWith($service)))->read(link: ['register' => 'r', 'schema' => 's', 'id' => 'i']);
+
+		$this->assertSame(expected: ['tradeName' => 'Bakkerij', '_updated' => '2026-01-02T03:04:05+00:00'], actual: $data);
+		$this->assertSame(expected: ['id' => 'i', 'register' => 'r', 'schema' => 's', 'render' => false, 'rbac' => false, 'multi' => false], actual: $service->asked);
+	}//end testTheRecordIsReadUnscopedAndUnrenderedThroughOpenRegister()
+
+	public function testARecordThatCannotBeFoundReadsAsNull(): void {
+		$service = new class {
+			public function find(string $id, object $options, bool $_rbac = true, bool $_multitenancy = true): object {
+				throw new RuntimeException('gone');
+			}
+		};
+
+		$this->assertNull(actual: (new LinkedRecord(container: $this->containerWith($service)))->read(link: ['register' => 'r', 'schema' => 's', 'id' => 'i']));
+		$this->assertNull(actual: (new LinkedRecord(container: $this->containerWith(new \stdClass())))->read(link: ['register' => 'r', 'schema' => 's', 'id' => 'i']));
+	}//end testARecordThatCannotBeFoundReadsAsNull()
+
+	public function testAnEntityWhoseObjectIsNotAListHasNoData(): void {
+		$entity = new class {
+			public function getObject(): string {
+				return 'text';
+			}
+		};
+
+		$this->assertNull(actual: LinkedRecord::dataOf(entity: $entity));
+	}//end testAnEntityWhoseObjectIsNotAListHasNoData()
+
+	private function containerWith(object $service): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($service);
+
+		return $container;
+	}//end containerWith()
+
 	private function emptyContainer(): ContainerInterface {
 		return new class implements ContainerInterface {
 			public function get(string $id): mixed {

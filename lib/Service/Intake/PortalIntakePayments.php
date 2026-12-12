@@ -19,7 +19,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
- * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#3.3
+ * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#3.3
  * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
  */
 
@@ -44,7 +44,7 @@ use OCA\Portaliq\Kernel\Contracts\PortalFeeInterface;
  * `destination.paymentField` names the property its state is read from.
  *
  * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
- * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#3.3
+ * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#3.3
  */
 class PortalIntakePayments implements PortalIntakePaymentsInterface {
 	/**
@@ -216,7 +216,7 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#3.3
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#3.3
 	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
 	 */
 	public function statusWithPayment(string $reference, string $portal, string $subjectRef = '', ?array $subject = null): ?array {
@@ -242,7 +242,7 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 	 *
 	 * @return array{state: string}|null
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#3.3
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#3.3
 	 */
 	public function paymentOf(array $found): ?array {
 		$field = trim((string)($found['binding']['destination']['paymentField'] ?? ''));

@@ -62,16 +62,21 @@ final class ListenerRegistrar {
 	 * @spec exclude Structural composition root, no functional requirement.
 	 */
 	public function register(IRegistrationContext $context): void {
+		// First, so every later listener of the same write reads the
+		// contribution provider's pages and forms afresh.
+		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class, ObjectDeletedEvent::class] as $event) {
+			$context->registerEventListener($event, ContributionReadsResetListener::class);
+		}
+
 		$this->registerCmsListeners(context: $context);
 		$this->registerRecordChangeListener(context: $context);
 		$this->registerBindingJourney(context: $context);
 
 		// Landing-page-provisioning (ADR-041, contribution-landing-page-action):
 		// a same-instance cross-app command letting a contributing app ask
-		// Portaliq to provision a draft landing page + form, and the fail-safe
-		// relay of a visitor's submission back to that app.
+		// Portaliq to provision a draft landing page + form. A visitor's answer
+		// goes straight into the app's own destination (submit-creates-the-case-directly).
 		$context->registerEventListener(LandingPageRequestedEvent::class, LandingPageRequestedEventListener::class);
-		$context->registerEventListener(ObjectCreatedEvent::class, LandingPageSubmissionDispatchListener::class);
 
 		// The identity space (portal-identity-space, ADR-041): an app asks for
 		// a portal account before its owner has ever logged in, and links its
@@ -153,10 +158,7 @@ final class ListenerRegistrar {
 			$context->registerEventListener($event, BindingDestinationGuardListener::class);
 		}
 
-		// A page takes no route its portal already has in that language (portal-cms-admin-ui).
-		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
-			$context->registerEventListener($event, PageRouteGuardListener::class);
-		}
+		$this->registerPageGuards(context: $context);
 
 		// A notice ends after it starts (operate-maintenance-notice REQ-OMN-003).
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
@@ -200,6 +202,24 @@ final class ListenerRegistrar {
 			$context->registerEventListener($event, BindingJourneyRefListener::class);
 		}
 	}//end registerBindingJourney()
+
+	/**
+	 * A page takes no route its portal already has in that language, and names
+	 * a portal that exists (portal-cms-admin-ui): both guards check every
+	 * create and update.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-portal-cms-admin-ui/specs/portaliq-cms/spec.md#requirement-publishing-must-refuse-content-that-would-render-broken
+	 */
+	private function registerPageGuards(IRegistrationContext $context): void {
+		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
+			$context->registerEventListener($event, PageRouteGuardListener::class);
+			$context->registerEventListener($event, PagePortalGuardListener::class);
+		}
+	}//end registerPageGuards()
 
 	/**
 	 * Error reports on publications need an existing owner

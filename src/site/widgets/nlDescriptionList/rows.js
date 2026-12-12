@@ -6,8 +6,11 @@
 
 import { authoredLink } from '../../components/mijn/links.js'
 
-/** The ways a description list may draw: `list` (stacked) or `columns`. */
-export const DESCRIPTION_DISPLAYS = ['list', 'columns']
+/**
+ * The ways a description list may draw: `list` (stacked), `columns`, or
+ * `facts` (each row a small tinted box, the term small above the value).
+ */
+export const DESCRIPTION_DISPLAYS = ['list', 'columns', 'facts']
 
 /**
  * A description as the parts it reads in: text, then the link, then text.
@@ -66,8 +69,9 @@ export function descriptionRows(items) {
 
 /**
  * @param {string} display The authored display.
- * @return {string} `list` or `columns`.
+ * @return {string} `list`, `columns` or `facts`.
  * @spec openspec/specs/site-look/spec.md#requirement-a-description-list-may-stand-in-columns-with-a-note-and-a-link
+ * @spec openspec/specs/site-look/spec.md#requirement-a-description-list-may-stand-as-fact-boxes
  */
 export function descriptionDisplay(display) {
 	return DESCRIPTION_DISPLAYS.includes(display) ? display : 'list'

@@ -158,6 +158,39 @@ class MandatedFilingTest extends TestCase {
 		$this->assertSame(['title' => 'x'], $filing->stamp(action: $action, data: ['title' => 'x'], party: 'kvk:12345678'));
 	}//end testAnActionWithoutAPartyFieldIgnoresTheMandate()
 
+	/**
+	 * A mandate held for an organisation rather than on behalf of a party
+	 * files for that organisation; one naming neither refuses an entity it
+	 * was asked to act for, without asking the tree.
+	 *
+	 * @return void
+	 */
+	public function testTheOrganisationStandsInForAMissingParty(): void {
+		$treeCall = null;
+		$filing   = $this->filing(held: [['id' => 'm1', 'organisation' => '12345678'], ['id' => 'm2']], treeCall: $treeCall);
+
+		$this->assertSame('kvk:12345678', $filing->partyFor(action: self::ACTION, subject: self::SUBJECT, mandateId: 'm1'));
+		$this->assertSame(['root' => '12345678', 'reachesDown' => false], $treeCall);
+
+		$treeCall = null;
+		$this->assertRefused($filing->partyFor(action: self::ACTION, subject: self::SUBJECT, mandateId: 'm2', actingFor: 'kvk:12345678'));
+		$this->assertNull($treeCall);
+	}//end testTheOrganisationStandsInForAMissingParty()
+
+	/**
+	 * Defaults that are not a map, or a case type that is not text, name no
+	 * case type: a broad mandate still covers it, a narrow one refuses it.
+	 *
+	 * @return void
+	 */
+	public function testMalformedDefaultsNameNoCaseType(): void {
+		$broad  = $this->filing(held: [['id' => 'm1', 'onBehalfOf' => 'kvk:12345678']]);
+		$narrow = $this->filing(held: [['id' => 'm1', 'onBehalfOf' => 'kvk:12345678', 'caseTypes' => ['bezwaar']]]);
+
+		$this->assertSame('kvk:12345678', $broad->partyFor(action: ['partyField' => 'portalParty', 'defaults' => 'bezwaar'], subject: self::SUBJECT, mandateId: 'm1'));
+		$this->assertRefused($narrow->partyFor(action: ['partyField' => 'portalParty', 'defaults' => ['caseType' => ['bezwaar']]], subject: self::SUBJECT, mandateId: 'm1'));
+	}//end testMalformedDefaultsNameNoCaseType()
+
 	private function assertRefused(mixed $answer): void {
 		$this->assertInstanceOf(JSONResponse::class, $answer);
 		$this->assertSame(403, $answer->getStatus());

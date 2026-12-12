@@ -22,6 +22,7 @@ use OCA\Portaliq\Command\TrafficImportLog;
 use OCA\Portaliq\Command\TrafficToken;
 use OCA\Portaliq\Service\Traffic\TrafficLogImporter;
 use OCA\Portaliq\Service\Traffic\TrafficServerToken;
+use OCA\Portaliq\Tests\Unit\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
@@ -88,4 +89,53 @@ class TrafficReportingCommandsTest extends TestCase {
 		$this->assertStringContainsString('Cannot read', $output->fetch());
 		unlink($file);
 	}//end testTheImportCommandReportsAndRefuses()
+
+	/**
+	 * Every refusal reason the importer counted is reported on its own line.
+	 *
+	 * @return void
+	 */
+	public function testTheImportCommandReportsEachRefusalReason(): void {
+		$importer = $this->createMock(TrafficLogImporter::class);
+		$importer->method('import')->willReturn(
+			['lines' => 4, 'views' => 3, 'skipped' => 1, 'duplicates' => 0, 'accepted' => 1, 'refused' => ['too_old' => 2, 'rate_limited' => 1]]
+		);
+		$file = tempnam(sys_get_temp_dir(), 'log');
+		file_put_contents($file, "x\n");
+
+		$output = new BufferedOutput();
+		$code   = (new TrafficImportLog($importer))->run(new ArrayInput(['portal' => 'open-tilburg', 'file' => $file]), $output);
+		unlink($file);
+
+		$this->assertSame(0, $code);
+		$text = $output->fetch();
+		$this->assertStringContainsString('Refused (too_old): 2', $text);
+		$this->assertStringContainsString('Refused (rate_limited): 1', $text);
+	}//end testTheImportCommandReportsEachRefusalReason()
+
+	/**
+	 * A file of `-` reads the log from standard input.
+	 *
+	 * @return void
+	 */
+	public function testADashReadsTheLogFromStandardInput(): void {
+		$opened = [];
+		FunctionShadow::answer('fopen', static function (string $path, string $mode) use (&$opened): mixed {
+			$opened[] = $path;
+			return \fopen('php://memory', 'r');
+		});
+		$importer = $this->createMock(TrafficLogImporter::class);
+		$importer->expects($this->once())->method('import')->willReturn(
+			['lines' => 0, 'views' => 0, 'skipped' => 0, 'duplicates' => 0, 'accepted' => 0, 'refused' => []]
+		);
+
+		try {
+			$code = (new TrafficImportLog($importer))->run(new ArrayInput(['portal' => 'open-tilburg', 'file' => '-']), new BufferedOutput());
+		} finally {
+			FunctionShadow::reset();
+		}
+
+		$this->assertSame(0, $code);
+		$this->assertSame(['php://stdin'], $opened);
+	}//end testADashReadsTheLogFromStandardInput()
 }//end class

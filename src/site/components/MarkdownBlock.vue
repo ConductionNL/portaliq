@@ -182,6 +182,17 @@ export default {
 		},
 	},
 
+	watch: {
+		/**
+		 * A block placed empty in the editor gets its markdown later.
+		 *
+		 * @return {void}
+		 */
+		source() {
+			this.askForRenderer()
+		},
+	},
+
 	/**
 	 * Ask for the renderer when a block with markdown appears; boot has
 	 * usually started it already.
@@ -190,13 +201,7 @@ export default {
 	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/tasks.md#task-1-stop-shipping-the-design-systems-css-twice
 	 */
 	created() {
-		if (
-			this.source
-			&& renderer.value === null
-			&& typeof window !== 'undefined'
-		) {
-			loadMarkdownRenderer().catch(() => {})
-		}
+		this.askForRenderer()
 	},
 
 	/**
@@ -211,6 +216,21 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Fetch the renderer once this block has markdown and nobody has yet.
+		 *
+		 * @return {void}
+		 */
+		askForRenderer() {
+			if (
+				this.source
+				&& renderer.value === null
+				&& typeof window !== 'undefined'
+			) {
+				loadMarkdownRenderer().catch(() => {})
+			}
+		},
+
 		/**
 		 * Tag rendered markdown with the design system's typography classes.
 		 *

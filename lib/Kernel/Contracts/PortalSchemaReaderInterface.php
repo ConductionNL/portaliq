@@ -45,7 +45,7 @@ interface PortalSchemaReaderInterface {
 	 * @return array<string, mixed>|null The schema as an array (with `properties`),
 	 *                                   or null when unavailable/not found.
 	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#scoped-schema-introspection
+	 * @spec exclude Shared OpenRegister schema lookup; the requirements it serves sit on its callers.
 	 */
 	public function readSchema(string $slug): ?array;
 
@@ -57,7 +57,7 @@ interface PortalSchemaReaderInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-form-binding-names-its-destination-and-is-valid-against-it-req-pifo-007
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-form-binding-names-its-destination-and-is-valid-against-it-req-pifo-007
 	 */
 	public function withSlugRefs(array $schema): array;
 }//end interface

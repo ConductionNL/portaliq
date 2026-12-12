@@ -89,6 +89,21 @@ class PortalHomePageTest extends TestCase {
 	}//end testAPageAtAnotherRouteIsNeverAHomePage()
 
 	/**
+	 * An integer id is read as text, and a row with no usable id is reported
+	 * without one.
+	 *
+	 * @return void
+	 */
+	public function testAnIntegerIdIsReadAndNoIdIsNull(): void {
+		$numbered = PortalHomePage::classify(rows: [['id' => '', 'uuid' => 42, 'route' => '/', 'status' => 'published']]);
+		$nameless = PortalHomePage::classify(rows: [['id' => ['x'], 'route' => '/', 'status' => 'published']]);
+
+		$this->assertSame('42', $numbered['pageId']);
+		$this->assertSame('published', $nameless['state']);
+		$this->assertNull($nameless['pageId']);
+	}//end testAnIntegerIdIsReadAndNoIdIsNull()
+
+	/**
 	 * The read asks OpenRegister for this portal's pages at the root route and
 	 * nothing wider. A filter naming a property the rows do not carry matches
 	 * nothing and says nothing, so the arguments are asserted, not assumed.

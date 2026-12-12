@@ -58,6 +58,13 @@ class PortalIntakeDraftControllerTest extends TestCase {
 	private JourneyRunFake $runs;
 
 	/**
+	 * The portal slugs the resolver was asked for.
+	 *
+	 * @var array<int, string|null>
+	 */
+	private array $resolvedSlugs = [];
+
+	/**
 	 * A fresh run service.
 	 *
 	 * @return void
@@ -74,11 +81,16 @@ class PortalIntakeDraftControllerTest extends TestCase {
 	 *
 	 * @return PortalIntakeDraftController
 	 */
-	private function controller(?array $subject, string $journeyRef = 'journey-1'): PortalIntakeDraftController {
+	private function controller(?array $subject, string $journeyRef = 'journey-1', ?array $site = ['slug' => 'zuid']): PortalIntakeDraftController {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getHeader')->willReturn(value: 'Bearer x');
 		$portals = $this->createMock(originalClassName: PortalResolverInterface::class);
-		$portals->method('resolve')->willReturn(value: ['slug' => 'zuid']);
+		$portals->method('resolve')->willReturnCallback(
+			callback: function (IRequest $request, ?string $portalSlug = null) use ($site): ?array {
+				$this->resolvedSlugs[] = $portalSlug;
+				return $site;
+			}
+		);
 		$bindings = $this->createMock(originalClassName: PortalFormBindingResolverInterface::class);
 		$binding  = ['route' => 'melding', 'journeyRef' => $journeyRef, 'destination' => ['register' => 'dossiq', 'schema' => 'case']];
 		$bindings->method('bindingFor')->willReturnCallback(
@@ -177,4 +189,17 @@ class PortalIntakeDraftControllerTest extends TestCase {
 		$this->assertSame(expected: 409, actual: $this->controller(subject: null, journeyRef: '')->save(route: 'melding')->getStatus());
 		$this->assertSame(expected: [], actual: $this->runs->runs);
 	}//end testAFormWithoutDraftsSavesNothing()
+
+	public function testOwnOnAnUnknownFormOrPortalIsNotFoundAndTheSlugIsPassedOn(): void {
+		$subject = ['subjectRef' => 'bsn:999993653'];
+
+		$unknownRoute  = $this->controller(subject: $subject)->own(route: 'elders', portal: 'zuid');
+		$unknownPortal = $this->controller(subject: $subject, site: null)->own(route: 'melding');
+
+		foreach ([$unknownRoute, $unknownPortal] as $response) {
+			$this->assertSame(expected: [404, ['error' => 'form_not_found']], actual: [$response->getStatus(), $response->getData()]);
+		}
+
+		$this->assertSame(expected: ['zuid', null], actual: $this->resolvedSlugs);
+	}//end testOwnOnAnUnknownFormOrPortalIsNotFoundAndTheSlugIsPassedOn()
 }//end class

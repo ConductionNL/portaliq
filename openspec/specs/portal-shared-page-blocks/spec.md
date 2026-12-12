@@ -24,7 +24,6 @@ of widgets in the same shape as a page's grid body.
 - **GIVEN** an editor of the organisation `gemeente-voorbeeld`, which owns two portals
 - **WHEN** the editor opens Shared blocks in the portaliq admin and creates "Contact and opening hours" with one text widget
 - **THEN** the block is listed under Shared blocks with status draft and no portal
-- @e2e exclude covered by tests/e2e/site-shared-page-blocks.spec.ts once T05 lands
 
 ### Requirement: A page shows a shared block it places (REQ-SPB-002)
 
@@ -53,7 +52,6 @@ the same.
 - **GIVEN** a page of a portal of `gemeente-noord` whose body names a block of `gemeente-voorbeeld`
 - **WHEN** a visitor opens that page through the content API
 - **THEN** the placement carries no widgets and is marked unavailable, exactly as for a block that does not exist
-- @e2e exclude refusal at the read seam; pinned by CmsReaderTest
 
 ### Requirement: An edit to a block clears the cached pages of its organisation (REQ-SPB-004)
 

@@ -61,12 +61,16 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 	 * The extra message fields a collection names at its top level, and the
 	 * row key each one is served under. `threadField` names the field that
 	 * holds the id of the message that opened the conversation.
+	 * `aboutTitleField` names the field with the record's own title, so the
+	 * open message reads 'hoort bij LM-2026-00871, Verhuizing doorgeven'
+	 * (board frankendesk/PtMessages).
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-1
 	 */
 	public const EXTRA = [
 		'senderRoleField' => 'senderRole',
 		'aboutField'      => 'about',
+		'aboutTitleField' => 'aboutTitle',
 		'aboutLinkField'  => 'aboutLink',
 		'actionField'     => 'action',
 		'tabField'        => 'tab',
@@ -153,7 +157,7 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 
 	/**
 	 * Keep the plain field names of `senderRoleField`, `aboutField`,
-	 * `aboutLinkField`, `actionField`, `tabField`, `threadField`,
+	 * `aboutTitleField`, `aboutLinkField`, `actionField`, `tabField`, `threadField`,
 	 * `recordField` and `recordCollection` on an inbox collection; drop each malformed one, and
 	 * all of them anywhere else.
 	 *

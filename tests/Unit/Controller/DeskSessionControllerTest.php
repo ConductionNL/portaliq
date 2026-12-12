@@ -56,6 +56,10 @@ class DeskSessionControllerTest extends TestCase {
 
 	private ?array $binding = ['portal' => 'gemeente-x', 'route' => 'woo', 'staffMayFill' => true];
 
+	private ?array $site = ['slug' => 'gemeente-x', 'organisation' => 'org-x', 'authentication' => ['deskGroup' => 'balie']];
+
+	private array $resolvedSlugs = [];
+
 	protected function setUp(): void {
 		$this->session = $this->createMock(PortalSessionServiceInterface::class);
 		$user = $this->createMock(IUser::class);
@@ -154,6 +158,16 @@ class DeskSessionControllerTest extends TestCase {
 		$this->assertSame([Http::STATUS_SERVICE_UNAVAILABLE, ['error' => 'not_configured']], [$response->getStatus(), $response->getData()]);
 	}//end testNoSessionMintedIsServiceUnavailable()
 
+	public function testAPortalThatDoesNotResolveIsNotFound(): void {
+		$this->site = null;
+		$this->session->expects($this->never())->method('issueSession');
+
+		$response = $this->controller()->start(portal: '', route: 'woo');
+
+		$this->assertSame([Http::STATUS_NOT_FOUND, ['error' => 'portal_not_found']], [$response->getStatus(), $response->getData()]);
+		$this->assertSame([null], $this->resolvedSlugs, 'an empty portal resolves from the host, not by an empty slug');
+	}//end testAPortalThatDoesNotResolveIsNotFound()
+
 	/**
 	 * The controller over the doubles.
 	 *
@@ -168,7 +182,12 @@ class DeskSessionControllerTest extends TestCase {
 		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $path): string => 'https://nc.example' . $path);
 		$urls->method('linkToRoute')->willReturnCallback(static fn (string $route, array $args): string => '/login?redirect_url=' . rawurlencode($args['redirect_url']));
 		$portals = $this->createMock(PortalResolverInterface::class);
-		$portals->method('resolve')->willReturn(['slug' => 'gemeente-x', 'organisation' => 'org-x', 'authentication' => ['deskGroup' => 'balie']]);
+		$portals->method('resolve')->willReturnCallback(
+			function (IRequest $request, ?string $portalSlug = null): ?array {
+				$this->resolvedSlugs[] = $portalSlug;
+				return $this->site;
+			}
+		);
 		$bindings = $this->createMock(PortalFormBindingResolverInterface::class);
 		$bindings->method('bindingFor')->willReturn($this->binding);
 		$groups = $this->createMock(IGroupManager::class);

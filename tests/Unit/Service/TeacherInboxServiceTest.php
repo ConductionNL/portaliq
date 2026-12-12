@@ -66,4 +66,26 @@ class TeacherInboxServiceTest extends TestCase {
 
 		$this->assertSame([], $service->inboxFor(''));
 	}//end testReturnsEmptyForAnEmptyStaffRef()
+	public function testAThreadIsFoundByUuidOrEnvelopeAndOneWithoutAnIdCountsNothing(): void {
+		$messaging = $this->createMock(GuardianMessagingLeafInterface::class);
+		$messaging->method('listThreads')->willReturn([
+			['uuid' => 'u1', 'kind' => 'direct'],
+			['@self' => ['uuid' => 'e1'], 'kind' => 'direct'],
+			['@self' => ['id' => 'e2'], 'kind' => 'direct'],
+			['@self' => 'broken', 'kind' => 'group', 'groupRef' => ''],
+			['id' => 'gone', 'kind' => 'direct'],
+		]);
+		$messaging->expects($this->exactly(4))->method('listMessages')
+			->willReturnCallback(static fn (string $threadId, string $subjectRef, bool $isStaff): ?array => match ($threadId) {
+				'u1' => [['readBy' => 'not a list']],
+				'e1' => [['readBy' => ['staff-1']], []],
+				'e2' => [],
+				default => null,
+			});
+
+		$inbox = (new TeacherInboxService($messaging))->inboxFor('staff-1');
+
+		$this->assertSame([1, 1, 0, 0, 0], array_column($inbox['direct'], 'unreadCount'));
+		$this->assertSame(['direct'], array_keys($inbox), 'a group thread without a group ref is direct');
+	}//end testAThreadIsFoundByUuidOrEnvelopeAndOneWithoutAnIdCountsNothing()
 }//end class

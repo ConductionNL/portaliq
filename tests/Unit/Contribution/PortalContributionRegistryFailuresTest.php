@@ -49,6 +49,7 @@ use RuntimeException;
 #[UsesClass(\OCA\Portaliq\Contribution\TimedTaskConfigNormaliser::class)]
 #[UsesClass(\OCA\Portaliq\Kernel\Support\SessionTrust::class)]
 #[UsesClass(\OCA\Portaliq\Contribution\StartTileCollector::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Contribution\InboxFormActionNormaliser::class)]
 class PortalContributionRegistryFailuresTest extends TestCase {
 
 	/**

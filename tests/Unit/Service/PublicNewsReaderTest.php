@@ -111,6 +111,18 @@ class PublicNewsReaderTest extends TestCase {
 		];
 	}//end row()
 
+	public function testAllForListsEveryPublicItemOfThePortalNewestFirst(): void {
+		$reader = $this->reader([
+			$this->row(['id' => 'old', 'publishedAt' => '2026-09-01T09:00:00+00:00']),
+			$this->row(['id' => 'new', 'publishedAt' => '2026-10-05T09:00:00+00:00']),
+			$this->row(['id' => 'draft', 'status' => 'draft']),
+			$this->row(['id' => 'other', 'portal' => 'vaartveld']),
+		]);
+
+		$this->assertSame(['new', 'old'], array_column($reader->allFor('wilgenboom'), 'id'));
+		$this->assertSame([], $reader->allFor('nowhere'));
+	}//end testAllForListsEveryPublicItemOfThePortalNewestFirst()
+
 	public function testOnlyPublicPublishedItemsOfThisPortalAreListed(): void {
 		$reader = $this->reader([
 			$this->row(),

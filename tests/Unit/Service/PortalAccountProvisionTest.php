@@ -425,6 +425,29 @@ class PortalAccountProvisionTest extends TestCase {
 	}//end testAPendingSelfRegistrationIsApprovedAndNothingElseIs()
 
 	/**
+	 * No subject reference, or a write that does not land, creates no
+	 * account: a sign-in and a provisioning both answer null.
+	 *
+	 * @return void
+	 */
+	public function testNoSubjectReferenceOrAFailedWriteCreatesNoAccount(): void {
+		$this->assertNull($this->service()->findOrCreate(identityType: 'digid', identityRef: 'bsn-1', organisation: 'gemeente-x', audience: 'client', subjectRefOverride: ''));
+		$this->assertSame([], $this->store);
+
+		$reader = $this->getMockBuilder(PortalObjectReader::class)->disableOriginalConstructor()->onlyMethods(['readCollection'])->getMock();
+		$reader->method('readCollection')->willReturn([]);
+		$writer = $this->getMockBuilder(PortalObjectWriter::class)->disableOriginalConstructor()->onlyMethods(['createObject'])->getMock();
+		$writer->expects($this->once())->method('createObject')->willReturn(null);
+		$random = $this->createMock(ISecureRandom::class);
+		$random->method('generate')->willReturnOnConsecutiveCalls('', 'minted-ref');
+		$service = new PortalAccountService($reader, $writer, $random);
+
+		$this->assertNull($service->provision(audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-1'), 'nothing minted');
+		$this->assertNull($service->provision(audience: 'client', organisation: 'gemeente-x', identityType: 'digid', identityRef: 'bsn-1'), 'write failed');
+
+	}//end testNoSubjectReferenceOrAFailedWriteCreatesNoAccount()
+
+	/**
 	 * The row in the store, when there is exactly one.
 	 *
 	 * @return array<string, mixed>

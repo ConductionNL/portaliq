@@ -85,6 +85,24 @@ class AttachedActionResolverTest extends TestCase {
 	}//end testAttachesToTheNamedSchemaOnly()
 
 	/**
+	 * Entries that are not a contribution, or not a collection, are passed
+	 * through untouched while the well-formed ones still get the action.
+	 *
+	 * @return void
+	 */
+	public function testMalformedEntriesArePassedThrough(): void {
+		$contributions   = $this->contributions(action: $this->ask());
+		$contributions[0]['collections'][] = 'not-a-collection';
+		$contributions[] = 'not-a-contribution';
+
+		$out = (new AttachedActionResolver())->resolve(contributions: $contributions);
+
+		self::assertSame('not-a-contribution', $out[2]);
+		self::assertSame('not-a-collection', $out[0]['collections'][2]);
+		self::assertSame('askAboutDossier', $out[0]['collections'][0]['attachedActions'][0]['id'] ?? null);
+	}//end testMalformedEntriesArePassedThrough()
+
+	/**
 	 * An attached action that runs in steps carries its steps, draft and
 	 * confirmation to the renderer (site-multi-step-forms REQ-SMF-020).
 	 *

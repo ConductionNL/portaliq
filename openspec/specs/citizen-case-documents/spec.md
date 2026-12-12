@@ -35,13 +35,11 @@ A case collection MAY declare `documents: {label, provider}`, where `provider` n
 - **GIVEN** a document published on someone else's case
 - **WHEN** a resident requests it through their own session
 - **THEN** the portal answers 404, as for a document that does not exist
-- @e2e exclude pinned by CitizenCaseControllerTest::testForeignCaseIs404
 
 #### Scenario: A guessed id is refused
 - **GIVEN** a resident's own case
 - **WHEN** they request a document id the case app did not return for that case
 - **THEN** the portal answers 404
-- @e2e exclude pinned by CitizenCaseControllerTest::testUnlistedIdIs404
 
 ### Requirement: The decision is shown first (REQ-CDC-003)
 

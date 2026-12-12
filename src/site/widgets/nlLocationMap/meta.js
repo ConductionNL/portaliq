@@ -14,7 +14,7 @@
 export const metaOf = {
 	key: 'nlLocationMap',
 	group: 'content',
-	label: 'Locaties op een kaart',
+	label: 'Locations on a map',
 	nlds: 'Heading, Link List',
 	synonyms: [
 		'kaart',
@@ -25,6 +25,20 @@ export const metaOf = {
 		'openingstijden',
 		'route',
 	],
+	description: 'Places on a map, with a list beside it.',
+	sampleContent: {
+		heading: 'Locaties',
+		allLabel: 'Alle locaties',
+		locations: [
+			{
+				name: 'Stadskantoor',
+				address: 'Markt 1',
+				category: 'Balie',
+				lat: 52.09,
+				lon: 5.12,
+			},
+		],
+	},
 	fields: [
 		{
 			name: 'heading',

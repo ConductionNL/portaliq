@@ -16,9 +16,25 @@
 export const metaOf = {
 	key: 'nlPublicTable',
 	group: 'content',
-	label: 'Tabel uit een app',
+	label: 'Table from an app',
 	nlds: 'Table',
 	synonyms: ['tabel', 'rooster', 'toetsrooster', 'overzicht', 'app', 'gegevens'],
+	description: 'A table with public data from an app.',
+	sampleContent: {
+		caption: 'Diensten',
+		columns: [
+			{
+				key: 'service',
+				label: 'Dienst',
+			},
+			{
+				key: 'state',
+				label: 'Status',
+			},
+		],
+		display: 'boxed',
+		emptyLabel: 'Er zijn nog geen gegevens.',
+	},
 	fields: [
 		{ name: 'caption', kind: 'string', label: 'Wat de tabel toont' },
 		{

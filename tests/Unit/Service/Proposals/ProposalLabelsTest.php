@@ -36,6 +36,13 @@ class ProposalLabelsTest extends TestCase {
 		$this->assertSame(expected: 'untitled', actual: $fields[1]['title'], message: 'no title: the key');
 		$this->assertSame(expected: 'not-a-field', actual: $fields[2], message: 'anything else passes untouched');
 
+		$skipped = $this->labels(schema: ['properties' => ['broken' => 'string', 'description' => ['title' => 'Omschrijving']]]);
+		$this->assertSame(
+			expected: [['property' => 'broken', 'title' => 'broken'], ['property' => 'description', 'title' => 'Omschrijving']],
+			actual: $skipped->withTitles(fields: [['property' => 'broken'], ['property' => 'description']], schema: 'case'),
+			message: 'a property that is not an object gives no title'
+		);
+
 	}//end testAChangedFieldTakesItsSchemaTitle()
 
 	/**

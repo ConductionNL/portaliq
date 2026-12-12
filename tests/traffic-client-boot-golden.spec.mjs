@@ -143,7 +143,7 @@ function browser(setup) {
 		},
 	}
 	if (setup.token) {
-		win.localStorage.items.portaliq_token = setup.token
+		win.sessionStorage.items['portaliq.session.token'] = setup.token
 	}
 	const fire = (target, name, event) => (target === 'doc' ? docListeners : winListeners)[name]?.forEach((h) => h(event))
 	return { win, seen, fire, marker, nodes }
@@ -391,7 +391,7 @@ test('a linked account whose token storage refuses goes by beacon without a bear
 	const b = browser({ site, token: 'tok' })
 	boot(b.win)
 	await settle()
-	b.win.localStorage.refuse = true
+	b.win.sessionStorage.refuse = true
 	b.fire('win', 'pagehide')
 	assert.equal(b.seen.beacons.length, 1)
 	assert.equal(b.seen.requests.filter((r) => r[0] === 'fetch').length, 1, 'only the site record is fetched')

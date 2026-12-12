@@ -136,7 +136,7 @@ class MinistryWooFormTest extends TestCase {
 	}//end testTheSitePlacesTheFormInBothLanguages()
 
 	/**
-	 * The English page reads the form in English: every step, field, option and intro block has its words.
+	 * The English page reads the form in English: every step and its note, field, option, card beside the form and step button has its words.
 	 *
 	 * @return void
 	 */
@@ -149,7 +149,18 @@ class MinistryWooFormTest extends TestCase {
 		$this->assertNotSame(expected: '', actual: ($english['formName'] ?? ''));
 		$this->assertNotSame(expected: '', actual: ($english['confirmationText'] ?? ''));
 		$this->assertSame(expected: array_column($form['steps'], 'id'), actual: array_keys($english['steps']));
-		$this->assertCount(expectedCount: count($binding['intro']['blocks']), haystack: $english['intro']['blocks']);
+		// The cards beside the form, line for line, and each step's own button words (board rijkshuisstijl/PtForm).
+		$this->assertCount(expectedCount: count($binding['aside']), haystack: $english['aside']);
+		foreach ($binding['aside'] as $index => $card) {
+			$this->assertCount(expectedCount: count($card['items'] ?? []), haystack: ($english['aside'][$index]['items'] ?? []), message: $card['title']);
+		}
+
+		$this->assertSame(expected: array_keys($binding['stepButtons']), actual: array_keys($english['stepButtons']));
+		foreach ($form['steps'] as $step) {
+			if (isset($step['note']['items']) === true) {
+				$this->assertCount(expectedCount: count($step['note']['items']), haystack: $english['steps'][$step['id']]['note']['items'], message: $step['id']);
+			}
+		}
 
 		foreach ($form['fields'] as $field) {
 			$words = $english['fields'][$field['name']];

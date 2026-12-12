@@ -300,6 +300,10 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'cmsEditor#editingContext', 'url' => '/api/cms/editing-context', 'verb' => 'GET'],
         // What would render broken if a portal's content went out as it is (portal-cms-admin-ui).
         ['name' => 'cmsEditor#publishCheck', 'url' => '/api/cms/publish-check', 'verb' => 'GET'],
+        // The accounts a page editor may preview a Mijn page as (mijn-pages-on-grid REQ-MPG-009).
+        ['name' => 'cmsPreview#previewAccounts', 'url' => '/api/cms/preview-accounts', 'verb' => 'GET'],
+        // A Mijn page read as one of those accounts: read only, audited (REQ-MPG-009).
+        ['name' => 'cmsPreview#preview', 'url' => '/api/cms/preview', 'verb' => 'GET'],
         // The TXT record a portal's domains publish, and the check that reads it (portal-cms-admin-ui).
         // The "New portal" dialog on the Portals page, instance admins only
         // (operate-portals-per-organisation T07).
@@ -450,14 +454,18 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'portalCosign#open', 'url' => '/portal/api/cosign', 'verb' => 'GET'],
         ['name' => 'portalCosign#sign', 'url' => '/portal/api/cosign/sign', 'verb' => 'POST'],
         ['name' => 'portalCosign#refuse', 'url' => '/portal/api/cosign/refuse', 'verb' => 'POST'],
-        // Mijn zaken: the resident's own requests that wait for a co-signer (resident-identity-in-forms T04).
-        ['name' => 'portalCosign#held', 'url' => '/portal/api/cosign/held', 'verb' => 'GET'],
         ['name' => 'portalIntake#status', 'url' => '/portal/api/intake/status', 'verb' => 'GET'],
         // Save and continue later (intake-conditional-questions-and-drafts T06): the answers so far as an
         // OpenRegister journey run of the binding's journeyRef; saving creates no case.
         ['name' => 'portalIntakeDraft#save', 'url' => '/portal/api/intake/drafts', 'verb' => 'POST'],
         ['name' => 'portalIntakeDraft#own', 'url' => '/portal/api/intake/drafts', 'verb' => 'GET'],
         ['name' => 'portalIntakeDraft#resume', 'url' => '/portal/api/intake/drafts/resume', 'verb' => 'POST'],
+        // A published journey run by a signed-in resident (leges-step-in-the-portal-journey 4): the
+        // portal-session proxy of OpenRegister's journey-run API that a portal page mounts CnJourney on.
+        ['name' => 'portalJourneyRun#journey', 'url' => '/portal/api/journeys/{journeyId}', 'verb' => 'GET'],
+        ['name' => 'portalJourneyRun#answer', 'url' => '/portal/api/journeys/{journeyId}/runs/answer', 'verb' => 'POST'],
+        ['name' => 'portalJourneyRun#save', 'url' => '/portal/api/journeys/{journeyId}/runs/save', 'verb' => 'POST'],
+        ['name' => 'portalJourneyRun#resume', 'url' => '/portal/api/journeys/{journeyId}/runs/resume', 'verb' => 'GET'],
 
         // The citizen's own identity (portal-identity-and-the-organisations-cases):
         // the challenge this portal runs itself, the one-time reference link
@@ -629,10 +637,6 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // declare `filesDownload: true`. Registered before the /portal/{path}
         // catch-all; the {fileId} segment makes this distinct from the upload route.
         ['name' => 'contribution#downloadFile', 'url' => '/portal/api/collections/{register}/{schema}/{id}/files/{fileId}', 'verb' => 'GET'],
-        // Schema definition by slug (gated to the subject's manifest) for the
-        // schema-driven frontend engine (ADR-063). The store fetches a schema by
-        // slug; the adapter maps /openregister/api/schemas/{slug} here.
-        ['name' => 'contribution#schema', 'url' => '/portal/api/schema/{schema}', 'verb' => 'GET'],
         // Forward a declared endpoint action server-to-server with a signed
         // X-Portal-Subject assertion (contract-v2 T8, ADR-046 A6). Guarded by
         // PortalAuthMiddleware; registered before the /portal/{path} catch-all.

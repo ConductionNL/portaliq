@@ -2416,6 +2416,60 @@
 				"assignee": "{{cast:pieter.uid}}",
 				"state": "open"
 			}
+		},
+		{
+			"key": "mailsjabloon-woo-portaal-ontvangen",
+			"register": "dossiq",
+			"schema": "emailTemplate",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "woo-verzoek",
+						"version": 2
+					}
+				}
+			},
+			"verbatimFields": [
+				"subject",
+				"body"
+			],
+			"data": {
+				"caseType": "{{lookup:caseType}}",
+				"name": "Ontvangstbevestiging Woo-verzoek",
+				"subject": "Uw Woo-verzoek {{zaakNummer}} is ontvangen",
+				"body": "Geachte {{contactNaam}},\n\nWij hebben uw Woo-verzoek ontvangen. Het zaaknummer is {{zaakNummer}}; u volgt het verzoek in Mijn Zuiddrecht.\n\nMet vriendelijke groet,\n\nTeam Woo en informatie\nGemeente Zuiddrecht",
+				"messageCategory": "case-update",
+				"version": 1,
+				"isActive": true
+			}
+		},
+		{
+			"key": "mailsjabloon-woo-portaal-status",
+			"register": "dossiq",
+			"schema": "emailTemplate",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "woo-verzoek",
+						"version": 2
+					}
+				}
+			},
+			"verbatimFields": [
+				"subject",
+				"body"
+			],
+			"data": {
+				"caseType": "{{lookup:caseType}}",
+				"name": "Statusbericht Woo-verzoek",
+				"subject": "Uw Woo-verzoek {{zaakNummer}} heeft een nieuwe status",
+				"body": "Geachte {{contactNaam}},\n\nDe status van uw Woo-verzoek {{zaakNummer}} is veranderd. In Mijn Zuiddrecht ziet u waar het verzoek nu staat.\n\nMet vriendelijke groet,\n\nTeam Woo en informatie\nGemeente Zuiddrecht",
+				"messageCategory": "case-update",
+				"version": 1,
+				"isActive": true
+			}
 		}
 	],
 	"tasks": [
@@ -2938,6 +2992,15 @@
 						"id": "stap",
 						"type": "openregister.link-object",
 						"name": "Documenten uit het dossier aan de zaak koppelen",
+						"config": {
+							"register": "dossiq",
+							"schema": "caseDocument",
+							"data": {
+								"case": "{{runtime:uuid}}",
+								"document": "{{runtime:document}}",
+								"title": "Document uit het dossier van de verzoeker"
+							}
+						},
 						"position": {
 							"x": 40,
 							"y": 160
@@ -3001,6 +3064,9 @@
 						"id": "stap",
 						"type": "dossiq.sendMessage",
 						"name": "Ontvangstbevestiging naar de verzoeker",
+						"config": {
+							"emailTemplate": "{{object:mailsjabloon-woo-portaal-ontvangen.id}}"
+						},
 						"position": {
 							"x": 40,
 							"y": 160
@@ -3064,6 +3130,9 @@
 						"id": "stap",
 						"type": "dossiq.sendMessage",
 						"name": "Statusbericht naar de inwoner",
+						"config": {
+							"emailTemplate": "{{object:mailsjabloon-woo-portaal-status.id}}"
+						},
 						"position": {
 							"x": 40,
 							"y": 160

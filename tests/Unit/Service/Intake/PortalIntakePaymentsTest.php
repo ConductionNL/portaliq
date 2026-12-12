@@ -25,7 +25,7 @@ use PHPUnit\Framework\TestCase;
  * Paying for a request whose case already exists (decision 181), and reading
  * the payment state from that case (submit-creates-the-case-directly 3.3).
  *
- * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#3.3
+ * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#3.3
  */
 #[CoversClass(PortalIntakePayments::class)]
 #[UsesClass(PortalFee::class)]

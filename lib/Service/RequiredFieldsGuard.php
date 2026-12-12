@@ -69,6 +69,11 @@ class RequiredFieldsGuard implements RequiredFieldsGuardInterface {
 
 		$missing = [];
 		foreach ((array)($action['fields'] ?? []) as $field) {
+			// Only a name can key a config; an array entry would throw.
+			if (is_string($field) === false && is_int($field) === false) {
+				continue;
+			}
+
 			$config = ($configs[$field] ?? null);
 			if ($this->isCheckedField(field: $field, config: $config) === true && $this->isEmpty(value: ($body[$field] ?? null)) === true) {
 				$missing[$field] = $this->requiredMessage(config: $config);

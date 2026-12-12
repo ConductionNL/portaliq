@@ -366,6 +366,11 @@ function widgetLinksOf(page, widget) {
 	for (const column of Array.isArray(props.columns) ? props.columns : []) {
 		links.push(...entryLinksOf(column?.links, (entry) => `${where} column "${column.title}" "${entry.label}"`))
 	}
+	// A link list drawn as an index keeps its links in groups (board
+	// frankendesk/PtCatalogue).
+	for (const group of Array.isArray(props.groups) ? props.groups : []) {
+		links.push(...entryLinksOf(group?.links, (entry) => `${where} group "${group.heading}" "${entry.label}"`))
+	}
 	return links
 }
 
@@ -861,7 +866,12 @@ test('the own area carries the name the portal gives it', async () => {
 	// The site's one translator is the named one.
 	assert.match(
 		read('src/site/App.vue'),
-		/withAreaName\(\s*withPortalTexts\(\s*createTranslator\(this\.locale\),\s*this\.site\?\.texts,\s*this\.locale,?\s*\),\s*this\.site\?\.accountLabel,?\s*\)/,
+		/withAreaName\(\s*withPortalTexts\(\s*createTranslator\(this\.locale\),\s*this\.site\?\.texts,\s*this\.locale,?\s*\),\s*this\.accountLabel,?\s*\)/,
+	)
+	// That name in the page language: accountLabels, else accountLabel.
+	assert.match(
+		read('src/site/App.vue'),
+		/accountLabel\(\) \{\s*return portalTextIn\(this\.site\?\.accountLabel, this\.site\?\.accountLabels, this\.locale\)/,
 	)
 })
 

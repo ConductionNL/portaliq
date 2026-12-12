@@ -63,7 +63,7 @@ class FormStatements implements FormStatementsInterface {
 	 * @param mixed                $declared The binding's `statements`.
 	 * @param array<string, mixed> $site     The portal.
 	 *
-	 * @return array<int, array{key: string, required: bool, text: string, version: string}>
+	 * @return array<int, array<string, mixed>>
 	 *
 	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
 	 */
@@ -79,17 +79,103 @@ class FormStatements implements FormStatementsInterface {
 				continue;
 			}
 
-			$entry = (array)($texts[$key] ?? []);
-			$out[] = [
+			$entry     = (array)($texts[$key] ?? []);
+			$statement = [
 				'key' => $key,
 				'required' => (($declared[$key]['required'] ?? false) === true),
 				'text' => trim((string)($entry['text'] ?? '')),
 				'version' => trim((string)($entry['version'] ?? '')),
 			];
+			// The step it is asked on, else the review; the words that link,
+			// such as "privacyverklaring" (board rijkshuisstijl/PtForm).
+			$step = trim((string)($declared[$key]['step'] ?? ''));
+			if ($step !== '') {
+				$statement['step'] = $step;
+			}
+
+			$links = $this->links(declared: ($entry['links'] ?? null));
+			if ($links !== []) {
+				$statement['links'] = $links;
+			}
+
+			$translations = $this->translations(declared: ($entry['translations'] ?? null));
+			if ($translations !== []) {
+				$statement['translations'] = $translations;
+			}
+
+			$out[] = $statement;
 		}
 
 		return $out;
 	}//end asked()
+
+	/**
+	 * The words of a statement that link: each a text and a site-relative or
+	 * http(s) address; anything else is dropped.
+	 *
+	 * @param mixed $declared The portal's `links` of the statement.
+	 *
+	 * @return array<int, array{text: string, href: string}>
+	 *
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-form-may-open-with-a-step-0-beside-cards-as-its-board-draws-it
+	 */
+	private function links(mixed $declared): array {
+		if (is_array($declared) === false) {
+			return [];
+		}
+
+		$out = [];
+		foreach ($declared as $link) {
+			if (is_array($link) === false) {
+				continue;
+			}
+
+			$text = trim((string)($link['text'] ?? ''));
+			$href = trim((string)($link['href'] ?? ''));
+			if ($text !== '' && preg_match('#^(/|https?://|\?|\#)#', $href) === 1) {
+				$out[] = ['text' => $text, 'href' => $href];
+			}
+		}
+
+		return $out;
+	}//end links()
+
+	/**
+	 * A statement's wording in other languages, by language code: each a text
+	 * and its links. The version stays the portal's one wording's.
+	 *
+	 * @param mixed $declared The portal's `translations` of the statement.
+	 *
+	 * @return array<string, array{text: string, links?: array<int, array{text: string, href: string}>}>
+	 *
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-form-may-open-with-a-step-0-beside-cards-as-its-board-draws-it
+	 */
+	private function translations(mixed $declared): array {
+		if (is_array($declared) === false) {
+			return [];
+		}
+
+		$out = [];
+		foreach ($declared as $lang => $words) {
+			if (is_array($words) === false) {
+				continue;
+			}
+
+			$code = strtolower(trim((string)$lang));
+			$text = trim((string)($words['text'] ?? ''));
+			if ($text === '' || preg_match('/^[a-z]{2,3}(-[a-z0-9]{2,8})?$/', $code) !== 1) {
+				continue;
+			}
+
+			$out[$code] = ['text' => $text];
+			$links      = $this->links(declared: ($words['links'] ?? null));
+			if ($links !== []) {
+				$out[$code]['links'] = $links;
+			}
+		}
+
+		return $out;
+	}//end translations()
 
 	/**
 	 * Check what the resident accepted against what the form asks.

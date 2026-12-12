@@ -864,6 +864,29 @@ class CmsReaderTest extends TestCase {
 	}//end testAGridPageServesItsAsideColumn()
 
 	/**
+	 * A grid page serves the room between its columns it names, as whole
+	 * pixels; a page that names none, or no number, serves none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-name-the-room-between-its-columns
+	 */
+	public function testAGridPageServesTheRoomBetweenItsColumns(): void {
+		$this->withRows(
+			rows: [
+				['title' => 'Home', 'route' => '/', 'body' => ['type' => 'grid', 'columnGap' => '40', 'widgets' => []]],
+				['title' => 'Over', 'route' => '/over', 'body' => ['type' => 'grid', 'columnGap' => 'wide', 'widgets' => []]],
+			]
+		);
+
+		$home = $this->reader->page(portal: 'open-tilburg', route: '/', locale: 'nl', audience: 'anonymous');
+		$over = $this->reader->page(portal: 'open-tilburg', route: '/over', locale: 'nl', audience: 'anonymous');
+
+		$this->assertSame(expected: 40, actual: $home['body']['columnGap']);
+		$this->assertArrayNotHasKey(key: 'columnGap', array: $over['body'], message: 'a gap that is no number is not served');
+	}//end testAGridPageServesTheRoomBetweenItsColumns()
+
+	/**
 	 * A grid page serves the rows it paints on a band, and leaves out a band
 	 * that names no rows; a page without bands serves none.
 	 *
@@ -885,6 +908,64 @@ class CmsReaderTest extends TestCase {
 		$this->assertSame(expected: [['from' => 0, 'to' => 4, 'tone' => 'primary-light']], actual: $home['body']['bands']);
 		$this->assertArrayNotHasKey(key: 'bands', array: $over['body']);
 	}//end testAGridPageServesItsRowBands()
+
+	/**
+	 * A grid page serves the trail it names above itself, leaving out a crumb
+	 * without words or with an address outside the site; a page without one
+	 * serves none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/site-look/spec.md#requirement-a-page-may-name-its-own-trail
+	 */
+	public function testAGridPageServesItsOwnTrail(): void {
+		$trail = [
+			['label' => ' Alle diensten ', 'route' => '/diensten'],
+			['label' => '', 'route' => '/leeg'],
+			['label' => 'Elders', 'route' => 'https://example.org/'],
+			['label' => 'Ook elders', 'route' => '//example.org/'],
+			'x',
+			['label' => 'Wonen en verhuizen', 'route' => '/diensten'],
+		];
+		$this->withRows(
+			rows: [
+				['title' => 'Verhuizing doorgeven', 'route' => '/verhuizing-doorgeven', 'body' => ['type' => 'grid', 'trail' => $trail, 'widgets' => []]],
+				['title' => 'Over', 'route' => '/over', 'body' => ['type' => 'grid', 'widgets' => []]],
+			]
+		);
+
+		$service = $this->reader->page(portal: 'open-tilburg', route: '/verhuizing-doorgeven', locale: 'nl', audience: 'anonymous');
+		$over    = $this->reader->page(portal: 'open-tilburg', route: '/over', locale: 'nl', audience: 'anonymous');
+
+		$this->assertSame(
+			expected: [['label' => 'Alle diensten', 'route' => '/diensten'], ['label' => 'Wonen en verhuizen', 'route' => '/diensten']],
+			actual: $service['body']['trail']
+		);
+		$this->assertArrayNotHasKey(key: 'trail', array: $over['body']);
+	}//end testAGridPageServesItsOwnTrail()
+
+	/**
+	 * A trail serves at most five crumbs, the first five that are kept.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/site-look/spec.md#requirement-a-page-may-name-its-own-trail
+	 */
+	public function testATrailServesAtMostFiveCrumbs(): void {
+		$trail = array_map(static fn (int $n): array => ['label' => 'Stap ' . $n, 'route' => '/stap-' . $n], range(1, 7));
+		$this->withRows(
+			rows: [
+				['title' => 'Diep', 'route' => '/diep', 'body' => ['type' => 'grid', 'trail' => $trail, 'widgets' => []]],
+			]
+		);
+
+		$page = $this->reader->page(portal: 'open-tilburg', route: '/diep', locale: 'nl', audience: 'anonymous');
+
+		$this->assertSame(
+			expected: ['/stap-1', '/stap-2', '/stap-3', '/stap-4', '/stap-5'],
+			actual: array_column(array: $page['body']['trail'], column_key: 'route')
+		);
+	}//end testATrailServesAtMostFiveCrumbs()
 
 	/**
 	 * A grid page without widgets serves `regions` as an empty JSON object,
@@ -1380,4 +1461,60 @@ class CmsReaderTest extends TestCase {
 
 		$this->assertSame(self::MENU, json_encode($this->reader->menus(portal: 'open-tilburg', locale: 'nl', audience: 'anonymous')));
 	}//end testTheMenuShapeIsServedAsRecorded()
+	/**
+	 * Cached page summaries, glossary terms and FAQ entries are served without a query,
+	 * and an unreadable cache entry reads as nothing.
+	 *
+	 * @return void
+	 */
+	public function testCachedPagesAndGlossaryAreServedFromTheCache(): void {
+		$hits = [
+			'open-tilburg|pages||nl|anonymous'    => json_encode([['title' => 'cached page']]),
+			'open-tilburg|glossary||nl|anonymous' => json_encode([['term' => 'cached term']]),
+			'broken|pages||nl|anonymous'          => '{not json',
+			'open-tilburg|faq||nl|anonymous'      => json_encode([['question' => 'Q1', 'answer' => 'A', 'topic' => 'afval', 'pages' => ['/afval']], ['question' => 'Q2', 'answer' => 'B', 'topic' => 'parkeren', 'pages' => []]]),
+		];
+		$this->cache->method('get')->willReturnCallback(static fn (string $key): mixed => ($hits[$key] ?? null));
+		$this->container->expects($this->never())->method('get');
+
+		$this->assertSame([['title' => 'cached page']], $this->reader->pages(portal: 'open-tilburg', locale: 'nl', audience: 'anonymous'));
+		$this->assertSame([['term' => 'cached term']], $this->reader->glossary(portal: 'open-tilburg', locale: 'nl', audience: 'anonymous'));
+		$this->assertSame([], $this->reader->pages(portal: 'broken', locale: 'nl', audience: 'anonymous'));
+		$this->assertSame(['Q1'], array_column($this->reader->faq(portal: 'open-tilburg', locale: 'nl', audience: 'anonymous', page: '/afval'), 'question'));
+		$this->assertSame(['Q2'], array_column($this->reader->faq(portal: 'open-tilburg', locale: 'nl', audience: 'anonymous', topic: 'parkeren'), 'question'));
+	}//end testCachedPagesAndGlossaryAreServedFromTheCache()
+
+	/**
+	 * The publish check reads only page, menu and glossary rows.
+	 *
+	 * @return void
+	 */
+	public function testRowsForCheckReadsOnlyTheEditableSchemas(): void {
+		$this->container->expects($this->never())->method('get');
+
+		$this->assertSame([], $this->reader->rowsForCheck(portal: 'open-tilburg', schema: 'portal'));
+	}//end testRowsForCheckReadsOnlyTheEditableSchemas()
+
+	/**
+	 * A known schema returns its rows, drafts included.
+	 *
+	 * @return void
+	 */
+	public function testRowsForCheckReturnsTheSchemasRows(): void {
+		$this->withRows(rows: [['title' => 'Draft', 'published' => false]]);
+
+		$this->assertSame([['title' => 'Draft', 'published' => false]], $this->reader->rowsForCheck(portal: 'open-tilburg', schema: 'menu'));
+	}//end testRowsForCheckReturnsTheSchemasRows()
+
+	/**
+	 * The shell is the portal shell's projection of the portal.
+	 *
+	 * @return void
+	 */
+	public function testShellIsThePortalShellsProjection(): void {
+		$portal = ['inboxTabs' => true, 'accountLabel' => 'Mijn zaken'];
+
+		$this->assertEquals((new \OCA\Portaliq\Service\Cms\PortalShell())->project(portal: $portal), $this->reader->shell(portal: $portal));
+		$this->assertTrue($this->reader->shell(portal: $portal)['inboxTabs']);
+	}//end testShellIsThePortalShellsProjection()
 }//end class

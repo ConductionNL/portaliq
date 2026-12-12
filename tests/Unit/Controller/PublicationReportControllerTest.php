@@ -352,6 +352,34 @@ class PublicationReportControllerTest extends TestCase {
 	}//end testOnlyTheOwnerClosesAndOnlyAsHandledOrNotApplicable()
 
 	/**
+	 * A report the store did not take answers 502, and a call without a
+	 * portal slug lets the resolver pick the portal from the request.
+	 *
+	 * @return void
+	 */
+	public function testAReportThatIsNotStoredAnswers502(): void {
+		$reports = $this->getMockBuilder(\OCA\Portaliq\Service\Publication\PublicationReportService::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['submit'])
+			->getMock();
+		$reports->expects($this->once())->method('submit')->willReturn(['outcome' => \OCA\Portaliq\Service\Publication\PublicationReportService::FAILED]);
+		$portals = $this->createMock(PortalResolverInterface::class);
+		$portals->expects($this->once())->method('resolve')->with($this->anything(), null)->willReturn(PublicationReportFixture::portal());
+		$controller = new PublicationReportController(
+			request: $this->createMock(IRequest::class),
+			reports: $reports,
+			portals: $portals,
+			userSession: $this->createMock(IUserSession::class),
+			l10n: $this->createMock(IL10N::class)
+		);
+
+		$response = $controller->create(publication: self::PUBLISHED, description: 'Fout');
+
+		$this->assertSame(expected: Http::STATUS_BAD_GATEWAY, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'not_stored'], actual: $response->getData());
+	}//end testAReportThatIsNotStoredAnswers502()
+
+	/**
 	 * A report of another portal is not found: the writer refuses it.
 	 *
 	 * @return void

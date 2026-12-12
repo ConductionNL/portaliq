@@ -87,6 +87,35 @@ test('a signed-in resident sees the emblem beside the name, their initials, the 
 	assert.match(html, /ac-header__navigation-secondary/)
 })
 
+test('a subtitle sets the masthead name over it on two lines', async () => {
+	const signedIn = {
+		...BOARD,
+		session: { displayName: 'Esther van Dam' },
+		accountLink: { route: '/mijn', href: '/site/mijn', label: 'MijnOverheid' },
+	}
+	const html = await renderSfc(
+		'src/site/components/BrandHeader.vue',
+		{
+			...signedIn,
+			mastheadName: 'MijnOverheid',
+			subtitle: { nl: 'voorbeeld', en: 'example' },
+			languages: { ...BOARD.languages, current: 'en' },
+		},
+		STUBS,
+	)
+	assert.match(
+		html,
+		/pq-site__emblem-stack"><span class="pq-site__emblem-name" data-testid="site-title">MijnOverheid<\/span><span class="pq-site__emblem-subtitle" data-testid="site-header-subtitle">example<\/span>/,
+	)
+	const plain = await renderSfc('src/site/components/BrandHeader.vue', signedIn, STUBS)
+	assert.doesNotMatch(plain, /pq-site__emblem-stack/)
+	assert.match(plain, /data-testid="site-title">MijnOverheid \(voorbeeld\)</)
+	const site = JSON.parse(readFileSync(join(ROOT, 'lib/Settings/sites/mijnoverheid-voorbeeld.json'), 'utf8'))
+	const header = site.portal.regions.header[0]
+	assert.equal(header.props.mastheadName, 'MijnOverheid')
+	assert.deepEqual(header.props.subtitle, { nl: 'voorbeeld', en: 'example' })
+})
+
 test('the other shapes keep their masthead', async () => {
 	const html = await renderSfc('src/site/components/BrandHeader.vue', { ...BOARD, variant: 'double', utilityLabel: '' }, STUBS)
 	assert.match(html, /ac-header__navigation-main/)

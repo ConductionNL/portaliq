@@ -250,7 +250,7 @@ class FormConfirmationMailer implements FormConfirmationMailerInterface {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#2.4
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#2.4
 	 */
 	private function momentLines(IL10N $l10n, array $moments): array {
 		$lines    = [];

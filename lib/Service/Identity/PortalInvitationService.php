@@ -661,10 +661,14 @@ class PortalInvitationService implements PortalInvitationServiceInterface {
 	 * @return bool Whether the row was written.
 	 */
 	private function markState(array $row, string $state, array $extra = []): bool {
-		$id = (string)($row['uuid'] ?? $row['id'] ?? '');
-		if ($id === '') {
-			$self = (array)($row['@self'] ?? []);
-			$id = (string)($self['uuid'] ?? $self['id'] ?? '');
+		$self = (array)($row['@self'] ?? []);
+		$id = '';
+		// The first non-empty key, as the lookup reads it; `??` would stop at ''.
+		foreach ([$row['uuid'] ?? null, $row['id'] ?? null, $self['uuid'] ?? null, $self['id'] ?? null] as $candidate) {
+			if (is_scalar($candidate) === true && (string)$candidate !== '') {
+				$id = (string)$candidate;
+				break;
+			}
 		}
 
 		if ($id === '') {

@@ -13,9 +13,11 @@
 export const metaOf = {
 	key: 'nlSeparator',
 	group: 'layout',
-	label: 'Scheidingslijn',
+	label: 'Separator',
 	nlds: 'Separator',
 	synonyms: ['lijn', 'scheiding', 'streep', 'witruimte'],
+	description: 'A line between two parts of the page.',
+	sampleContent: {},
 	fields: [],
 	defaultSize: { gridWidth: 12, gridHeight: 1 },
 	scope: 'public',

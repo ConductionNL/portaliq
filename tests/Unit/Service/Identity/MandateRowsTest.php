@@ -105,7 +105,7 @@ class MandateRowsTest extends TestCase {
 	 */
 	public function testListing(): void {
 		$mandates = [
-			['uuid' => 'm1', 'organisation' => 'zuid', 'onBehalfOf' => 'abc', 'holder' => 'kvk:12345678', 'label' => 'L', 'caseTypes' => ['a'], 'expiresAt' => '2030-01-01', 'status' => 'active'],
+			['uuid' => 'm1', 'organisation' => 'zuid', 'onBehalfOf' => 'abc', 'holder' => 'kvk:12345678', 'label' => 'L', 'caseTypes' => ['a'], 'expiresAt' => '2030-01-01', 'status' => 'active', 'reach' => 'tree'],
 			['uuid' => 'm2', 'organisation' => 'zuid', 'onBehalfOf' => 'subject:abc', 'subjectRef' => 'h', 'expiresAt' => '2020-01-01'],
 			['uuid' => 'm3', 'organisation' => 'zuid', 'onBehalfOf' => 'subject:abc', 'status' => 'revoked'],
 			['uuid' => 'm4', 'organisation' => 'zuid', 'onBehalfOf' => 'subject:zzz'],
@@ -138,6 +138,7 @@ class MandateRowsTest extends TestCase {
 		$held = $listing->held(['kvk:12345678', 'subject:h'], 'zuid', $now);
 		$this->assertSame(['m1'], array_column($held, 'id'));
 		$this->assertSame('subject:abc', $held[0]['onBehalfOf']);
+		$this->assertSame('tree', $held[0]['reach'], 'a mandate over the party tree says so');
 		$this->assertSame([], $listing->held(['subject:nobody'], 'zuid', $now));
 	}//end testListing()
 

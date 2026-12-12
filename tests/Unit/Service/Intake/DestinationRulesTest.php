@@ -41,6 +41,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Portaliq\Service\Intake\VisibleWhenLocal
  *
  * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-each-form-names-where-its-submissions-go-req-fgv-002
+ * @uses \OCA\Portaliq\Service\Intake\DestinationAnswerFit
  */
 class DestinationRulesTest extends TestCase {
 

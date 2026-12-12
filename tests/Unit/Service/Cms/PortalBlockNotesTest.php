@@ -338,4 +338,22 @@ class PortalBlockNotesTest extends TestCase {
 		$this->assertSame(expected: [['collection' => 'clientInstallations', 'text' => 'A note.']], actual: $shell['blockNotes']);
 		$this->assertSame(expected: [], actual: (new PortalShell())->project(portal: [])['blockNotes']);
 	}//end testTheShellServesTheNotes()
+
+	/**
+	 * A side note may stand above the blocks placed there.
+	 *
+	 * @return void
+	 */
+	public function testASideNoteMayStandAtTheTop(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				['collection' => 'zaken', 'place' => 'aside', 'at' => 'top', 'text' => 'Termijn.'],
+				['collection' => 'zaken', 'place' => 'aside', 'at' => 'bottom', 'text' => 'Afspraak.'],
+			],
+		);
+
+		$this->assertSame('top', $notes[0]['at']);
+		$this->assertSame('aside', $notes[0]['place']);
+		$this->assertArrayNotHasKey(key: 'at', array: $notes[1]);
+	}//end testASideNoteMayStandAtTheTop()
 }//end class

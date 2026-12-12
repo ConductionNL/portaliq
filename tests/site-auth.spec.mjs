@@ -18,13 +18,10 @@
 // tests/manifest-v2.spec.js — this app has no JS test runner, and adding one
 // for three functions would be a bigger change than the thing being tested.
 
-import { consumeOidcCallbackFragment, getToken } from '../src/shared/portalApi.js'
 import {
-	adoptLegacyToken,
 	adoptSessionToken,
 	authBaseFrom,
 	clearSessionToken,
-	LEGACY_TOKEN_KEY,
 	SIGNIN_FAILED_MESSAGE,
 	signInRoutes,
 	takeSigninFailed,
@@ -257,118 +254,20 @@ assertEqual(
 	'Inloggen is niet gelukt. Probeer het opnieuw of kies een andere manier.',
 )
 
-// site-reaches-portal-parity REQ-SRP-002: a bearer the retired React portal
-// left in localStorage `portaliq_token` is taken once, into this tab's store,
-// and removed from localStorage, so it never outlives the tab again.
-console.log('adoptLegacyToken')
-const legacy = fakeWindow('')
-const local = new Map([[LEGACY_TOKEN_KEY, 'old-bearer']])
-const localStorage = {
+// site-reaches-portal-parity REQ-SRP-002: the site reads its bearer only from
+// a `#token=` fragment or this tab's store. A bearer left in localStorage under
+// `portaliq_token` is neither adopted nor touched.
+console.log('localStorage bearer')
+const stale = fakeWindow('')
+const local = new Map([['portaliq_token', 'old-bearer']])
+window.localStorage = {
 	getItem: (k) => (local.has(k) ? local.get(k) : null),
 	setItem: (k, v) => local.set(k, v),
 	removeItem: (k) => local.delete(k),
 }
-window.localStorage = localStorage
-assertEqual('the old key is portaliq_token', LEGACY_TOKEN_KEY, 'portaliq_token')
-assertEqual(
-	'a bearer under the old key is adopted',
-	adoptSessionToken(),
-	'old-bearer',
-)
-assertEqual(
-	"into this tab's store",
-	legacy.store.get('portaliq.session.token'),
-	'old-bearer',
-)
-assertEqual('and removed from localStorage', local.has(LEGACY_TOKEN_KEY), false)
-assertEqual('a later read keeps it', adoptSessionToken(), 'old-bearer')
-clearSessionToken()
-assertEqual(
-	'after signing out nothing comes back from the old key',
-	adoptSessionToken(),
-	'',
-)
-
-const both = fakeWindow('#token=fresh')
-window.localStorage = localStorage
-local.set(LEGACY_TOKEN_KEY, 'old-bearer')
-assertEqual(
-	'a bearer in the fragment wins over the old key',
-	adoptSessionToken(),
-	'fresh',
-)
-assertEqual(
-	'the tab stores the fresh one',
-	both.store.get('portaliq.session.token'),
-	'fresh',
-)
-assertEqual(
-	'and the old key is gone all the same',
-	local.has(LEGACY_TOKEN_KEY),
-	false,
-)
-window.location.hash = ''
-assertEqual('the tab keeps its own bearer', adoptSessionToken(), 'fresh')
-
-fakeWindow('')
-window.localStorage = {
-	getItem: () => {
-		throw new Error('blocked')
-	},
-}
-assertEqual(
-	'blocked storage adopts nothing and throws nothing',
-	adoptLegacyToken(),
-	'',
-)
-delete globalThis.window
-
-// signin-eherkenning-eidas-and-the-token-fragment REQ-SEE-003: the shared
-// portal client reads `#token=` once, keeps the bearer, and replaces the
-// address with one without the fragment; a load without it adopts nothing.
-console.log('consumeOidcCallbackFragment')
-
-/**
- * Install a minimal browser window at the given address for the portal client.
- *
- * @param {string} href The full address, fragment included.
- * @return {{store: Map, replaced: Array}} What the window recorded.
- */
-function fakePortalWindow(href) {
-	const store = new Map()
-	const replaced = []
-	const url = new URL(href)
-	globalThis.window = {
-		location: { href, hash: url.hash },
-		localStorage: {
-			getItem: (k) => (store.has(k) ? store.get(k) : null),
-			setItem: (k, v) => store.set(k, v),
-			removeItem: (k) => store.delete(k),
-		},
-		history: {
-			replaceState: (_s, _t, next) => {
-				replaced.push(next)
-				window.location.href = next
-				window.location.hash = new URL(next).hash
-			},
-		},
-	}
-	return { store, replaced }
-}
-
-const portalSignedIn = fakePortalWindow('https://portal.example/apps/portaliq/site?portal=zuiddrecht#token=abc%2F123')
-assertEqual('a bearer in the fragment is adopted', consumeOidcCallbackFragment(), true)
-assertEqual('and kept', getToken(), 'abc/123')
-assertEqual('and the address loses the fragment, keeping its query', portalSignedIn.replaced, [
-	'https://portal.example/apps/portaliq/site?portal=zuiddrecht',
-])
-assertEqual('a second read adopts nothing more', consumeOidcCallbackFragment(), false)
-assertEqual('and leaves the address alone', portalSignedIn.replaced.length, 1)
-
-const portalNoToken = fakePortalWindow('https://portal.example/apps/portaliq/site?portal=zuiddrecht&token=leaked#section-2')
-assertEqual('a load without a #token= fragment adopts nothing', consumeOidcCallbackFragment(), false)
-assertEqual('not even a token in the query string', getToken(), null)
-assertEqual('and the address is not rewritten', portalNoToken.replaced, [])
+assertEqual('a bearer in localStorage is not adopted', adoptSessionToken(), '')
+assertEqual("nor copied into this tab's store", stale.store.size, 0)
+assertEqual('and localStorage is left as it was', local.get('portaliq_token'), 'old-bearer')
 delete globalThis.window
 
 if (failures > 0) {

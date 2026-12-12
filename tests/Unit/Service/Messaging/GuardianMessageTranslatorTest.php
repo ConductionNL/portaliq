@@ -181,4 +181,18 @@ class GuardianMessageTranslatorTest extends TestCase {
 		$this->assertSame([], $this->asked);
 		$this->assertSame([$message], $result);
 	}
+
+	public function testAStoredEntryWithoutATitleKeepsItWhenNoTitleCanBeAdded(): void {
+		$cached  = ['targetLanguage' => 'tr', 'text' => 'Kayıtlı çeviri', 'translatedByAi' => true, 'sourceLanguage' => 'nl'];
+		$withoutId = ['senderRef' => 'teacher-1', 'body' => 'Bericht', 'title' => 'Kop', 'translations' => [$cached]];
+
+		$result = $this->translator()->forReader([$withoutId], 'guardian-1', 'tr', 'newsItem', 'title');
+		$this->assertSame([], $this->asked, 'a row without an id is never stored back, so nobody is asked');
+		$this->assertSame($cached, $result[0]['translation']);
+
+		$unlabelled = $this->translator(null)->forReader([$this->message('m1', ['title' => 'Kop', 'translations' => [$cached]])], 'guardian-1', 'tr', 'newsItem', 'title');
+		$this->assertSame([['text' => 'Kop', 'language' => 'tr', 'ref' => 'portaliq:newsItem:m1']], $this->asked);
+		$this->assertSame([], $this->saved, 'an unlabelled answer stores nothing');
+		$this->assertSame($cached, $unlabelled[0]['translation']);
+	}
 }

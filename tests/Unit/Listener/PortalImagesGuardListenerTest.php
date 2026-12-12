@@ -37,6 +37,7 @@ use Psr\Log\NullLogger;
  * schemas' objects alone.
  *
  * @covers \OCA\Portaliq\Listener\PortalImagesGuardListener
+ * @uses \OCA\Portaliq\Listener\SchemaIdMemo
  *
  * @spec openspec/specs/portaliq-cms/spec.md
  * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/tasks.md#t12

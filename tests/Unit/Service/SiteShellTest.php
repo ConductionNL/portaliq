@@ -52,7 +52,7 @@ class SiteShellTest extends TestCase {
 	 *
 	 * @return array{0: SiteShell, 1: array<string, \PHPUnit\Framework\MockObject\MockObject>}
 	 */
-	private function shell(array $params, string $accept, ?array $portal, bool $resolverThrows=false, bool $orgThrows=false, array $headers=[], ?SiteIcon $siteIcon=null, ?SiteOrganisationInterface $organisation=null, ?array $houseConfig=null, array $heroSets=[]): array {
+	private function shell(array $params, string $accept, ?array $portal, bool $resolverThrows=false, bool $orgThrows=false, array $headers=[], ?SiteIcon $siteIcon=null, ?SiteOrganisationInterface $organisation=null, ?array $houseConfig=null, array $heroSets=[], bool $noticesThrow=false): array {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, $default = null) => ($params[$key] ?? $default));
 		$request->method('getHeader')->willReturnCallback(static fn (string $name): string => ($name === 'Accept-Language' ? $accept : ($headers[$name] ?? '')));
@@ -92,7 +92,11 @@ class SiteShellTest extends TestCase {
 		$head = $this->createMock(SiteHead::class);
 		$head->method('for')->willReturn(['title' => 'Head']);
 		$notices = $this->createMock(PortalNoticeReader::class);
-		$notices->method('active')->willReturn([['id' => 'n1']]);
+		if ($noticesThrow === true) {
+			$notices->method('active')->willThrowException(new \RuntimeException('notices down'));
+		} else {
+			$notices->method('active')->willReturn([['id' => 'n1']]);
+		}
 		$config = $this->createMock(PortalRuntimeConfigResolver::class);
 		$config->method('resolvePortal')->willReturn($portal);
 		$config->method('runtimeConfigFor')->willReturn(['devLogin' => true, 'silentSignIn' => 'digid', 'waysIn' => ['digid']]);
@@ -331,4 +335,45 @@ class SiteShellTest extends TestCase {
 		$this->assertSame('', $none->templateParams()['themeHeroGround']);
 	}//end testTheShellSaysHowTheSetDrawsItsHero()
 
+
+	/**
+	 * A failing notice reader leaves the signed-in notices empty instead of breaking the shell.
+	 *
+	 * @return void
+	 */
+	public function testFailingPortalNoticesDegradeToNone(): void {
+		[$shell, $mocks] = $this->shell(['portal' => 'zuid'], 'nl', ['slug' => 'zuid'], noticesThrow: true);
+		$mocks['notices']->expects($this->atLeastOnce())->method('active');
+
+		$params = $shell->templateParams();
+
+		$this->assertSame([], $params['portalConfig']['portalNotices']);
+	}//end testFailingPortalNoticesDegradeToNone()
+
+	/**
+	 * The plain request survives a failing resolver and reads a numeric page number.
+	 *
+	 * @return void
+	 */
+	public function testPlainRequestDegradesAndReadsThePage(): void {
+		[$shell] = $this->shell(['_page' => '3', '_search' => 'zon'], 'nl', null, true);
+
+		$plain = $shell->plainRequest();
+
+		$this->assertNull($plain['portal']);
+		$this->assertSame(3, $plain['page']);
+		$this->assertSame('zon', $plain['query']);
+	}//end testPlainRequestDegradesAndReadsThePage()
+
+	/**
+	 * A page number of zero is lifted to the first page; a non-numeric one is ignored.
+	 *
+	 * @return void
+	 */
+	public function testPlainRequestClampsThePage(): void {
+		[$shell] = $this->shell(['_page' => '0'], 'nl', ['slug' => 'zuid']);
+		$this->assertSame(1, $shell->plainRequest()['page']);
+		[$shell] = $this->shell(['_page' => 'x2'], 'nl', ['slug' => 'zuid']);
+		$this->assertSame(1, $shell->plainRequest()['page']);
+	}//end testPlainRequestClampsThePage()
 }//end class

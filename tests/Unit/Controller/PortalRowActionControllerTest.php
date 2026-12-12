@@ -366,6 +366,35 @@ class PortalRowActionControllerTest extends TestCase {
 	}//end testAFieldsWhitelistIsForwardedAndTheStampWins()
 
 	/**
+	 * A `fields` entry that is not a name is skipped, not read as a param.
+	 *
+	 * @return void
+	 */
+	public function testANonStringFieldEntryIsSkipped(): void {
+		$response = $this->createMock(IResponse::class);
+		$response->method('getStatusCode')->willReturn(200);
+
+		$action = $this->pay(['fields' => [7, 'consent']]);
+		$forwarder = $this->createMock(PortalActionForwarder::class);
+		$forwarder->method('isForwardable')->willReturn(true);
+		$forwarder->expects($this->once())->method('forward')
+			->with($action, self::SUBJECT, ['consent' => true, 'invoiceId' => self::INVOICE_ID])
+			->willReturn($response);
+		$forwarder->method('decodeBody')->willReturn(['status' => 'done']);
+
+		$result = $this->controller(
+			collection: $this->salesInvoices(),
+			action: $action,
+			reader: $this->readerReturning($this->invoice()),
+			forwarder: $forwarder,
+			params: ['collection' => 'salesInvoices', 'consent' => true],
+		)->forward('shillinq', 'ARInvoice', self::INVOICE_ID, 'pay');
+
+		$this->assertSame(200, $result->getStatus());
+		$this->assertSame(['status' => 'done'], $result->getData());
+	}//end testANonStringFieldEntryIsSkipped()
+
+	/**
 	 * An action that declares `files` forwards the resident's uploads beside the fields (REQ-RAF-001).
 	 *
 	 * @return void

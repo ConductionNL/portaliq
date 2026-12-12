@@ -121,4 +121,33 @@ class ObjectAccountControllerTest extends TestCase {
 		$this->assertSame(['available' => true, 'portal' => 'mijn-kvk'], $this->controller()->availability()->getData());
 		$this->assertSame(['available' => false, 'portal' => ''], $this->controller()->availability()->getData());
 	}//end testAvailabilityNeedsAPortalAndTheRight()
+
+
+	/**
+	 * An existing account without a fresh password says to use its own password.
+	 *
+	 * @return void
+	 */
+	public function testAnExistingAccountNamesNoPassword(): void {
+		$this->service->method('provision')->willReturn(
+			['subjectRef' => 'fenna@example.org', 'loginName' => 'fenna@example.org', 'initialPassword' => '', 'organisationName' => 'Bakkerij', 'isNew' => false, 'status' => 'active']
+		);
+
+		$message = $this->controller()->create(email: 'fenna@example.org')->getData()['message'];
+
+		$this->assertSame('Bakkerij can now sign in to the portal as fenna@example.org, with the password of that account.', $message);
+	}//end testAnExistingAccountNamesNoPassword()
+
+	/**
+	 * A conflicting address answers the conflict sentence.
+	 *
+	 * @return void
+	 */
+	public function testAConflictNamesTheOtherAccount(): void {
+		$this->service->method('provision')->willReturn('conflict');
+
+		$response = $this->controller()->create(email: 'fenna@example.org');
+
+		$this->assertSame('Another portal account already uses this e-mail address.', $response->getData()['message']);
+	}//end testAConflictNamesTheOtherAccount()
 }//end class

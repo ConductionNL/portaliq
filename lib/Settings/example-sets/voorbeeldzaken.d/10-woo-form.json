@@ -1,6 +1,6 @@
 {
 	"set": "voorbeeldzaken",
-	"$comment": "The Woo request form on MijnOverheid (voorbeeld), board rijkshuisstijl/PtForm: a signed-in resident opens with 'Voordat u begint' (what is good to know, what you need, what happens next, where to look first), chooses the organisation the request goes to as radio cards with a line under each, says what the request is about and for which period, gives an e-mail address, checks the answers and accepts the truth and privacy statements. The submit files a dossiq case of the ministry's generic case type woo-verzoek (version 2, from `occ dossiq:package:install`), the answers in the case's intakeAnswers, the resident as portalSubject, so it shows under Lopende zaken. The form is a buildiq registrationForm bound on the portal by a portalFormBinding at /woo-verzoek-indienen, the site's page that places it. Both are optional: without buildiq, or before the case type exists, the set still installs. Procedure is configuration: no code knows this form.",
+	"$comment": "The Woo request form on MijnOverheid (voorbeeld), board rijkshuisstijl/PtForm: a signed-in resident opens at step 0 'Voordat u begint' of a numbered step line (progress line from 0): chooses the organisation the request goes to as radio cards with a line under each, reads 'Goed om te weten' as the step's note and ticks the two statements the board puts there (submitting as themselves, the privacy statement), then 'Start: uw verzoek' or 'Terug naar het overzicht'; beside the form the cards 'Dit heeft u nodig', 'En dan?', 'Al eerder openbaar?' (tint) and 'Hulp nodig?'. On step 1 it says what the request is about and for which period, gives an e-mail address, checks the answers and accepts the truth and privacy statements. The submit files a dossiq case of the ministry's generic case type woo-verzoek (version 2, from `occ dossiq:package:install`), the answers in the case's intakeAnswers, the resident as portalSubject, so it shows under Lopende zaken. The form is a buildiq registrationForm bound on the portal by a portalFormBinding at /woo-verzoek-indienen, the site's page that places it. Both are optional: without buildiq, or before the case type exists, the set still installs. Procedure is configuration: no code knows this form.",
 	"objects": [
 		{
 			"key": "formulier-woo-verzoek-mijnoverheid",
@@ -30,10 +30,26 @@
 				"status": "published",
 				"steps": [
 					{
+						"id": "voordat-u-begint",
+						"title": "Voordat u begint",
+						"fields": [
+							"organisatie"
+						],
+						"note": {
+							"title": "Goed om te weten",
+							"items": [
+								"Het invullen duurt ongeveer 10 minuten. U kunt tussendoor opslaan.",
+								"De organisatie beslist binnen vier weken. Die termijn kan eenmaal met twee weken worden verlengd.",
+								"U hoeft niet te zeggen waarom u de documenten wilt. Een verzoek is gratis.",
+								"Uw naam en adres gaan mee met het verzoek. Ze worden niet openbaar gemaakt.",
+								"U volgt het verzoek daarna bij Lopende zaken en krijgt post in uw Berichtenbox."
+							]
+						}
+					},
+					{
 						"id": "uw-verzoek",
 						"title": "Uw verzoek",
 						"fields": [
-							"organisatie",
 							"onderwerp",
 							"periode"
 						]
@@ -126,48 +142,14 @@
 				"formSchema": "registrationForm",
 				"intakeKind": "hosted",
 				"minTrust": "low",
-				"intro": {
-					"enabled": true,
-					"lead": "Met een verzoek op grond van de Wet open overheid (Woo) vraagt u een organisatie om documenten openbaar te maken. U kiest bij welke organisatie u het verzoek indient. Daarna vult u in waar het over gaat.",
-					"blocks": [
-						{
-							"title": "Goed om te weten",
-							"items": [
-								"Het invullen duurt ongeveer 10 minuten.",
-								"De organisatie beslist binnen vier weken. Die termijn kan eenmaal met twee weken worden verlengd.",
-								"U hoeft niet te zeggen waarom u de documenten wilt. Een verzoek is gratis.",
-								"Uw naam en adres gaan mee met het verzoek. Ze worden niet openbaar gemaakt.",
-								"U volgt het verzoek daarna bij Lopende zaken en krijgt post in uw Berichtenbox."
-							]
-						},
-						{
-							"title": "Dit heeft u nodig",
-							"items": [
-								"Een omschrijving van de documenten die u zoekt, zo precies mogelijk",
-								"De periode waar het over gaat",
-								"Een e-mailadres voor de ontvangstbevestiging"
-							]
-						},
-						{
-							"title": "En dan?",
-							"items": [
-								"U krijgt direct een ontvangstbevestiging met een zaaknummer.",
-								"De organisatie verzamelt en beoordeelt de documenten.",
-								"U ontvangt het besluit in uw Berichtenbox, met de documenten."
-							]
-						},
-						{
-							"title": "Al eerder openbaar?",
-							"text": "Veel documenten zijn al gepubliceerd. Zoek eerst op open.overheid.nl, dan hoeft u misschien geen verzoek te doen."
-						}
-					]
-				},
 				"statements": {
 					"truth": {
-						"required": true
+						"required": true,
+						"step": "voordat-u-begint"
 					},
 					"privacy": {
-						"required": true
+						"required": true,
+						"step": "voordat-u-begint"
 					}
 				},
 				"destination": {
@@ -185,42 +167,20 @@
 					"en": {
 						"formName": "Submit a Woo request",
 						"confirmationText": "We have received your Woo request. You can find it under Open cases. The decision comes to your Message box within four weeks.",
-						"intro": {
-							"lead": "With a request under the Open Government Act (Woo) you ask an organisation to make documents public. You choose which organisation you send the request to. Then you fill in what it is about.",
-							"blocks": [
-								{
+						"steps": {
+							"voordat-u-begint": {
+								"title": "Before you start",
+								"note": {
 									"title": "Good to know",
 									"items": [
-										"Filling this in takes about 10 minutes.",
+										"Filling this in takes about 10 minutes. You can save in between.",
 										"The organisation decides within four weeks. That period can be extended once by two weeks.",
 										"You do not have to say why you want the documents. A request is free of charge.",
 										"Your name and address go with the request. They are not made public.",
 										"You then follow the request under Open cases and receive post in your Message box."
 									]
-								},
-								{
-									"title": "What you need",
-									"items": [
-										"A description of the documents you are looking for, as precise as possible",
-										"The period it is about",
-										"An e-mail address for the acknowledgement of receipt"
-									]
-								},
-								{
-									"title": "And then?",
-									"items": [
-										"You immediately receive an acknowledgement of receipt with a case number.",
-										"The organisation collects and assesses the documents.",
-										"You receive the decision in your Message box, with the documents."
-									]
-								},
-								{
-									"title": "Already public?",
-									"text": "Many documents have already been published. Search open.overheid.nl first, then you may not need to make a request."
 								}
-							]
-						},
-						"steps": {
+							},
 							"uw-verzoek": {
 								"title": "Your request"
 							},
@@ -255,10 +215,108 @@
 								"label": "Your e-mail address",
 								"description": "For the acknowledgement of receipt. The decision comes to your Message box."
 							}
+						},
+						"aside": [
+							{
+								"title": "What you need",
+								"items": [
+									"A description of the documents you are looking for, as precise as possible",
+									"The period it is about",
+									"An e-mail address or your Message box for the answer"
+								]
+							},
+							{
+								"title": "And then?",
+								"items": [
+									"You immediately receive an acknowledgement of receipt with a case number.",
+									"The organisation collects and assesses the documents.",
+									"You receive the decision in your Message box, with the documents."
+								]
+							},
+							{
+								"title": "Already public?",
+								"text": "Many documents have already been published. Search open.overheid.nl first, then you may not need to make a request.",
+								"links": [
+									{
+										"text": "open.overheid.nl",
+										"href": "https://open.overheid.nl"
+									}
+								]
+							},
+							{
+								"title": "Need help?",
+								"text": "Call 088 000 0000 (example number) on working days from 8.00 to 18.00, or ask for help at a Digital Government Information Point in the library.",
+								"links": [
+									{
+										"text": "Digital Government Information Point",
+										"href": "https://www.digitaleoverheid.nl/informatiepunt-digitale-overheid/"
+									}
+								]
+							}
+						],
+						"stepButtons": {
+							"voordat-u-begint": {
+								"next": "Start: your request",
+								"back": {
+									"label": "Back to the overview"
+								}
+							}
 						}
 					}
 				},
-				"status": "published"
+				"status": "published",
+				"progress": "line",
+				"progressFrom": 0,
+				"helpLink": false,
+				"aside": [
+					{
+						"title": "Dit heeft u nodig",
+						"items": [
+							"Een omschrijving van de documenten die u zoekt, zo precies mogelijk",
+							"De periode waar het over gaat",
+							"Een e-mailadres of uw Berichtenbox voor het antwoord"
+						]
+					},
+					{
+						"title": "En dan?",
+						"ordered": true,
+						"items": [
+							"U krijgt direct een ontvangstbevestiging met een zaaknummer.",
+							"De organisatie verzamelt en beoordeelt de documenten.",
+							"U ontvangt het besluit in uw Berichtenbox, met de documenten."
+						]
+					},
+					{
+						"title": "Al eerder openbaar?",
+						"tone": "tint",
+						"text": "Veel documenten zijn al gepubliceerd. Zoek eerst op open.overheid.nl, dan hoeft u misschien geen verzoek te doen.",
+						"links": [
+							{
+								"text": "open.overheid.nl",
+								"href": "https://open.overheid.nl"
+							}
+						]
+					},
+					{
+						"title": "Hulp nodig?",
+						"text": "Bel 088 000 0000 (voorbeeldnummer) op werkdagen van 8.00 tot 18.00 uur, of vraag hulp bij een Informatiepunt Digitale Overheid in de bibliotheek.",
+						"links": [
+							{
+								"text": "Informatiepunt Digitale Overheid",
+								"href": "https://www.digitaleoverheid.nl/informatiepunt-digitale-overheid/"
+							}
+						]
+					}
+				],
+				"stepButtons": {
+					"voordat-u-begint": {
+						"next": "Start: uw verzoek",
+						"back": {
+							"label": "Terug naar het overzicht",
+							"href": "/mijn"
+						}
+					}
+				}
 			}
 		}
 	]

@@ -210,4 +210,63 @@ class ActionReminderServiceTest extends TestCase {
 		$info = (string)file_get_contents(__DIR__ . '/../../../appinfo/info.xml');
 		$this->assertStringContainsString('OCA\Portaliq\BackgroundJob\ActionReminderJob', $info, 'the job is registered');
 	}
+
+	/**
+	 * An unreadable action list, an action without an id and a failed save
+	 * each send nothing and say why in the log.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableOrUnsavableActionsSendNothing(): void {
+		$none = $this->createMock(ContainerInterface::class);
+		$none->method('get')->willThrowException(new RuntimeException('no OpenRegister'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('Portaliq: action reminders not read', ['reason' => 'no OpenRegister']);
+		$this->assertSame(0, (new ActionReminderService(container: $none, logger: $logger))->remindDue('2026-10-11'));
+
+		$this->assertSame(0, $this->failingService(rows: null)->remindDue('2026-10-11'), 'a read that answers no rows');
+
+		$withoutId = self::action();
+		unset($withoutId['id']);
+		$this->assertSame(0, $this->failingService(rows: [$withoutId])->remindDue('2026-10-11'));
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('Portaliq: action reminder failed', ['reason' => 'locked']);
+		$this->assertSame(0, $this->failingService(rows: [self::action()], logger: $logger)->remindDue('2026-10-11'));
+	}//end testUnreadableOrUnsavableActionsSendNothing()
+
+	/**
+	 * A service over a store that answers these rows and refuses every save.
+	 *
+	 * @param array<int, array<string, mixed>>|null $rows   What findAll answers.
+	 * @param LoggerInterface|null                  $logger The logger.
+	 *
+	 * @return ActionReminderService
+	 */
+	private function failingService(?array $rows, ?LoggerInterface $logger = null): ActionReminderService {
+		$store = new class ($rows) {
+			public function __construct(private ?array $rows) {
+			}
+
+			public function setRegister(string $register): self {
+				return $this;
+			}
+
+			public function setSchema(string $schema): self {
+				return $this;
+			}
+
+			public function findAll(array $config, bool $_rbac = true, bool $_multitenancy = true): ?array {
+				return $this->rows;
+			}
+
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				throw new RuntimeException('locked');
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($store);
+
+		return new ActionReminderService(container: $container, logger: ($logger ?? $this->createMock(LoggerInterface::class)));
+	}//end failingService()
 }

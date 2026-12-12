@@ -108,6 +108,17 @@ class PortalPartyTreeResolverTest extends TestCase {
 		);
 	}//end testTheTreeCarriesNamesAndLevelsFromOne()
 
+	public function testAnEmptyRootHasNoTreeAndReadsNothing(): void {
+		$this->answer = self::group();
+
+		$tree = $this->resolver()->treeFor(root: '', bounds: ['maxDepth' => 2]);
+
+		$this->assertSame([], $tree['nodes']);
+		$this->assertFalse($tree['refused']);
+		$this->assertSame(2, $tree['bound']['maxDepth']);
+		$this->assertSame([], $this->calls, 'no source is read for an empty root');
+	}//end testAnEmptyRootHasNoTreeAndReadsNothing()
+
 	public function testNoTreeRecordedReachesTheCompanyAlone(): void {
 		$this->answer = null;
 

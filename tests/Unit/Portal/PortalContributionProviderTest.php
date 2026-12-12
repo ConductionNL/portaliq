@@ -252,7 +252,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * destination it names, with its tracking values as server values; a form
 	 * naming no destination is not submittable and is logged.
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/landing-page-provisioning/spec.md#requirement-a-landing-pages-form-is-submittable-with-no-portal-session
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/landing-page-provisioning/spec.md#requirement-a-landing-pages-form-is-submittable-with-no-portal-session
 	 */
 	public function testALandingFormSubmitsIntoTheDestinationItNames(): void {
 		$forms = [

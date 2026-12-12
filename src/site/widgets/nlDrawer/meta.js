@@ -13,9 +13,15 @@
 export const metaOf = {
 	key: 'nlDrawer',
 	group: 'feedback',
-	label: 'Zijpaneel',
+	label: 'Side panel',
 	nlds: 'Drawer',
 	synonyms: ['zijpaneel', 'lade', 'uitschuiven', 'paneel', 'zijkant'],
+	description: 'A button that opens a panel at the side.',
+	sampleContent: {
+		buttonLabel: 'Meer uitleg',
+		heading: 'Uitleg',
+		text: 'Hier staat de uitleg.',
+	},
 	fields: [
 		{ name: 'buttonLabel', kind: 'string', label: 'Tekst op de knop' },
 		{ name: 'heading', kind: 'string', label: 'Kop in het paneel' },

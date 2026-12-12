@@ -76,7 +76,6 @@ and the body as written. A guardian message SHALL be unchanged.
 - GIVEN a news item whose labelled translation carries a title
 - WHEN the News page renders it
 - THEN the heading shows the translated title with its language, one notice appears, and the original shows title and body
-- @e2e exclude rendered component; covered by `tests/news-title-and-newsletter-translation.spec.mjs`
 
 ### Requirement: The newsletter archive shows its items as the News page does
 
@@ -105,7 +104,6 @@ item component, with the same translation and notice.
 - GIVEN an archive with one newsletter holding a translated item and one with none for the reader
 - WHEN the News page renders
 - THEN a newsletters section shows the item with the AI notice and says the other has no items for the reader
-- @e2e exclude rendered component; covered by `tests/news-title-and-newsletter-translation.spec.mjs`
 
 ### Requirement: A newsletter keeps its title translations next to the original
 
@@ -153,7 +151,6 @@ notice and a button that shows the original title.
 - GIVEN a newsletter whose labelled translation carries an Arabic title
 - WHEN the News page renders the archive
 - THEN the heading shows the Arabic title with its language, one notice appears, and the button shows the original title
-- @e2e exclude rendered component; covered by `tests/newsletter-title-translation.spec.mjs`
 
 #### Scenario: The register declares the field
 

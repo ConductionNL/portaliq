@@ -339,21 +339,44 @@
 				</button>
 			</div>
 			<div v-if="recordView.actions.length" class="pq-record-details__actions">
-				<a
-					v-for="(action, index) in recordView.actions"
-					:key="'action-' + index"
-					class="utrecht-button pq-record-details__button" :class="[action.tone === 'secondary' ? 'utrecht-button--secondary-action' : 'utrecht-button--primary-action']"
-					:href="action.href || hrefOf(action.route)"
-					data-testid="record-details-action"
-					@click="follow($event, action)">
-					<svg
-						v-if="action.icon === 'download'"
-						viewBox="0 0 24 24"
-						aria-hidden="true"
-						focusable="false"><path d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z" /></svg>{{ action.label }}</a>
+				<template v-for="(action, index) in recordView.actions" :key="'action-' + index">
+					<!-- 'Exporteren als bestand' (board frankendesk/PtMyData):
+					     asks for everything as one file, as the export row does. -->
+					<button
+						v-if="action.do === 'exportAll'"
+						type="button"
+						class="utrecht-button pq-record-details__button" :class="buttonClasses(action)"
+						data-testid="record-details-export"
+						:disabled="exportState === 'asking'"
+						@click="askExport">
+						<svg
+							v-if="action.icon === 'download'"
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+							focusable="false"><path d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z" /></svg>{{ action.label }}
+					</button>
+					<a
+						v-else
+						class="utrecht-button pq-record-details__button" :class="buttonClasses(action)"
+						:href="action.href || hrefOf(action.route)"
+						data-testid="record-details-action"
+						@click="follow($event, action)">
+						<svg
+							v-if="action.icon === 'download'"
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+							focusable="false"><path d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z" /></svg>{{ action.label }}</a>
+				</template>
 			</div>
 		</div>
-		<div class="pq-record-details__columns">
+		<p
+			v-if="exportLine"
+			class="utrecht-paragraph pq-details__export-status"
+			role="status"
+			data-testid="record-details-export-status">
+			{{ exportLine }}
+		</p>
+		<div class="pq-record-details__columns" :class="{ 'pq-record-details__columns--even': recordView.columns === 'even' }">
 			<div
 				v-for="column in ['main', 'aside']"
 				:key="column"
@@ -388,11 +411,21 @@
 					</p>
 					<dl
 						v-if="section.rows.length"
-						class="pq-record-card__rows"
+						class="pq-record-card__rows" :class="{ 'pq-record-card__rows--ends': section.rowEnds }"
 						:style="section.labelWidth ? { '--_pq-record-label': section.labelWidth + 'px' } : null">
 						<div v-for="(row, at) in section.rows" :key="at" class="pq-record-card__row">
 							<dt>{{ row.label }}</dt>
 							<dd>{{ row.value }}</dd>
+							<!-- Where the value comes from, or its 'wijzig' (board
+							     frankendesk/PtMyData). -->
+							<dd v-if="section.rowEnds" class="pq-record-card__row-end" data-testid="record-details-row-end">
+								<span v-if="row.meta" class="pq-record-details__meta">{{ row.meta }}</span>
+								<a
+									v-if="row.link"
+									class="pq-record-card__row-link"
+									:href="row.link.href || hrefOf(row.link.route)"
+									@click="follow($event, row.link)">{{ row.link.label }}</a>
+							</dd>
 						</div>
 					</dl>
 					<div v-if="section.notice" class="pq-record-card__notice" data-testid="record-details-notice">
@@ -533,10 +566,18 @@ export default {
 		 * @spec openspec/changes/details-from-linked-record/specs/registered-details/spec.md
 		 */
 		recordView() {
-			if (this.details?.available !== true || this.details?.kind !== 'record') {
+			if (this.details?.available !== true) {
 				return null
 			}
-			return recordPage(this.portal?.detailsRecord, this.details.record, readerLocale(this.locale))
+			if (this.details.kind === 'record') {
+				return recordPage(this.portal?.detailsRecord, this.details.record, readerLocale(this.locale))
+			}
+			// A resident's own BRP record in the same cards, when the portal
+			// says so (`detailsRecord.person`, board frankendesk/PtMyData).
+			if (this.details.kind === 'person' && this.portal?.detailsRecord?.person === true) {
+				return recordPage(this.portal.detailsRecord, this.details.person, readerLocale(this.locale))
+			}
+			return null
 		},
 
 		/**
@@ -815,6 +856,20 @@ export default {
 		 */
 		hrefOf(route) {
 			return siteHref(route)
+		},
+
+		/**
+		 * The classes of a head button by its tone: primary, secondary, or
+		 * danger (outlined in the danger colour, board frankendesk/PtMyData).
+		 *
+		 * @param {{tone: string}} action The button.
+		 * @return {Array<string>}
+		 */
+		buttonClasses(action) {
+			if (action.tone === 'danger') {
+				return ['utrecht-button--secondary-action', 'utrecht-button--danger']
+			}
+			return [action.tone === 'secondary' ? 'utrecht-button--secondary-action' : 'utrecht-button--primary-action']
 		},
 	},
 }

@@ -155,11 +155,15 @@ class ContentControllerTest extends TestCase {
 	 *
 	 * @return ContentController The controller.
 	 */
-	private function controller(string $authorization = '', ?PublicAssistantChannel $assistant = null): ContentController {
+	private function controller(string $authorization = '', ?PublicAssistantChannel $assistant = null, string $acceptLanguage = ''): ContentController {
 		$this->request->method('getHeader')->willReturnCallback(
-			static function (string $name) use ($authorization): string {
+			static function (string $name) use ($authorization, $acceptLanguage): string {
 				if ($name === 'Authorization') {
 					return $authorization;
+				}
+
+				if ($name === 'Accept-Language') {
+					return $acceptLanguage;
 				}
 
 				return '';
@@ -346,6 +350,21 @@ class ContentControllerTest extends TestCase {
 		$this->assertSame('/apps/portaliq/logo/zuid.svg', $data['logo']);
 		$this->assertSame('', $data['heroImage']);
 	}//end testSiteNeverSendsAnUnresolvedReference()
+
+
+	/**
+	 * An image field that is not text is sent as no image.
+	 *
+	 * @return void
+	 */
+	public function testSiteSendsANonTextImageAsNone(): void {
+		$this->resolver->method('resolve')->willReturn([...$this->portal(), 'logo' => ['media:logo'], 'heroImage' => 7]);
+
+		$data = $this->controller()->site()->getData();
+
+		$this->assertSame('', $data['logo']);
+		$this->assertSame('', $data['heroImage']);
+	}//end testSiteSendsANonTextImageAsNone()
 
 
 	/**
@@ -646,6 +665,68 @@ class ContentControllerTest extends TestCase {
 
 
 	/**
+	 * A request that names no locale is served in the browser's language when
+	 * the portal declares it, a regional tag as its declared language.
+	 *
+	 * @return void
+	 */
+	public function testWithoutALocaleTheBrowsersLanguageIsServed(): void {
+		$this->resolver->method('resolve')->willReturn($this->portal());
+		$this->reader->expects($this->once())
+			->method('menus')
+			->with(portal: 'open-tilburg', locale: 'en', audience: 'anonymous')
+			->willReturn([]);
+
+		$this->controller(acceptLanguage: 'en-GB,en;q=0.9')->menus(portal: 'open-tilburg');
+	}//end testWithoutALocaleTheBrowsersLanguageIsServed()
+
+
+	/**
+	 * A browser language the portal does not declare gets the portal's default.
+	 *
+	 * @return void
+	 */
+	public function testAnUndeclaredBrowserLanguageGetsTheDefault(): void {
+		$this->resolver->method('resolve')->willReturn($this->portal());
+		$this->reader->expects($this->once())
+			->method('menus')
+			->with(portal: 'open-tilburg', locale: 'nl', audience: 'anonymous')
+			->willReturn([]);
+
+		$this->controller(acceptLanguage: 'fr-FR')->menus(portal: 'open-tilburg');
+	}//end testAnUndeclaredBrowserLanguageGetsTheDefault()
+
+
+	/**
+	 * A portal with `defaultLocaleWins` serves its first locale to any browser.
+	 *
+	 * @return void
+	 */
+	public function testDefaultLocaleWinsOverTheBrowser(): void {
+		$this->resolver->method('resolve')->willReturn([...$this->portal(), 'defaultLocaleWins' => true]);
+		$this->reader->expects($this->once())
+			->method('menus')
+			->with(portal: 'open-tilburg', locale: 'nl', audience: 'anonymous')
+			->willReturn([]);
+
+		$this->controller(acceptLanguage: 'en-GB')->menus(portal: 'open-tilburg');
+	}//end testDefaultLocaleWinsOverTheBrowser()
+
+
+	/**
+	 * A public answer that may follow the browser's language says so to caches.
+	 *
+	 * @return void
+	 */
+	public function testAPublicAnswerVariesOnTheBrowsersLanguage(): void {
+		$this->resolver->method('resolve')->willReturn($this->portal());
+		$this->reader->method('menus')->willReturn([]);
+
+		$this->assertSame('Accept-Language', $this->controller()->menus()->getHeaders()['Vary']);
+	}//end testAPublicAnswerVariesOnTheBrowsersLanguage()
+
+
+	/**
 	 * The page read is told both the requested locale and the portal's
 	 * default, so a route with no English page falls back to the Dutch one
 	 * rather than to whichever row comes first (#703).
@@ -693,6 +774,27 @@ class ContentControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 		$this->assertSame(['error' => 'not_found'], $response->getData());
 	}//end testAMissingPageIsTheSameNotFound()
+
+
+	/**
+	 * A product finder the portal does not hold is the same not-found, and
+	 * one it holds is answered with the trimmed id asked.
+	 *
+	 * @return void
+	 */
+	public function testAFinderIsReadOrTheSameNotFound(): void {
+		$this->resolver->method('resolve')->willReturn($this->portal());
+		$this->reader->method('finder')->willReturnCallback(
+			static fn (string $portal, string $id, string $locale, string $audience): ?array => ($id === 'f-1' ? ['id' => 'f-1', 'title' => 'Wat past bij u?'] : null)
+		);
+
+		$missing = $this->controller()->finder(finder: 'nope');
+		$found   = $this->controller()->finder(finder: ' f-1 ');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $missing->getStatus());
+		$this->assertSame(['error' => 'not_found'], $missing->getData());
+		$this->assertSame(['finder' => ['id' => 'f-1', 'title' => 'Wat past bij u?']], $found->getData());
+	}//end testAFinderIsReadOrTheSameNotFound()
 
 
 	/**

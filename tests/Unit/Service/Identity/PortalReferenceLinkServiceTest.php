@@ -6,6 +6,8 @@ namespace OCA\Portaliq\Tests\Unit\Service\Identity;
 
 use DateTimeImmutable;
 use OCA\Portaliq\Service\Identity\PortalReferenceLinkService;
+use OCA\Portaliq\Service\PortalObjectWriter;
+use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -104,6 +106,69 @@ class PortalReferenceLinkServiceTest extends TestCase {
 		$this->assertNull($service->redeem(token: ''));
 
 	}//end testAnUnknownSecretIsRefusedLikeAUsedOne()
+
+	/**
+	 * A random source that answers nothing issues no link and stores nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptySecretIssuesNoLink(): void {
+		$random = $this->createMock(ISecureRandom::class);
+		$random->method('generate')->willReturn('');
+		$service = new PortalReferenceLinkService($this->fakeReader(), $this->fakeWriter(), $random);
+
+		$this->assertNull($service->issue(caseType: $this->melding(), caseReference: 'ZAAK-1', email: 'ans@example.org', organisation: 'gemeente-x'));
+		$this->assertSame([], $this->storedRows('portalReferenceLink'));
+
+	}//end testAnEmptySecretIssuesNoLink()
+
+	/**
+	 * A link whose row could not be stored is never handed out.
+	 *
+	 * @return void
+	 */
+	public function testALinkThatWasNotStoredIsNotIssued(): void {
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->expects($this->once())->method('createObject')->willReturn(null);
+		$service = new PortalReferenceLinkService($this->fakeReader(), $writer, $this->fakeRandom());
+
+		$this->assertNull($service->issue(caseType: $this->melding(), caseReference: 'ZAAK-1', email: 'ans@example.org', organisation: 'gemeente-x'));
+
+	}//end testALinkThatWasNotStoredIsNotIssued()
+
+	/**
+	 * A live row without any identifier, and a row whose `used` write does
+	 * not land, both admit nobody: otherwise the same link would work twice.
+	 *
+	 * @return void
+	 */
+	public function testALinkThatCannotBeSpentAdmitsNobody(): void {
+		$future = (new DateTimeImmutable('+1 hour'))->format(DATE_ATOM);
+		$this->rows['no-id'] = ['_schema' => 'portalReferenceLink', 'tokenHash' => hash('sha256', 'no-id-secret'), 'state' => 'sent', 'expiresAt' => $future, 'caseReference' => 'ZAAK-1'];
+		$this->rows['ghost'] = ['_schema' => 'portalReferenceLink', 'uuid' => 'gone', 'tokenHash' => hash('sha256', 'ghost-secret'), 'state' => 'sent', 'expiresAt' => $future, 'caseReference' => 'ZAAK-2'];
+		$service = $this->service();
+
+		$this->assertNull($service->redeem(token: 'no-id-secret'));
+		$this->assertNull($service->redeem(token: 'ghost-secret'));
+		$this->assertSame('sent', $this->rows['ghost']['state']);
+
+	}//end testALinkThatCannotBeSpentAdmitsNobody()
+
+	/**
+	 * The nominal expiry is the link lifetime from now.
+	 *
+	 * @return void
+	 */
+	public function testTheNominalExpiryMatchesAnIssuedLink(): void {
+		$service = $this->service();
+		$issued  = $service->issue(caseType: $this->melding(), caseReference: 'ZAAK-1', email: 'ans@example.org', organisation: 'gemeente-x');
+
+		$nominal = new DateTimeImmutable($service->nominalExpiry());
+
+		$this->assertGreaterThan(new DateTimeImmutable(), $nominal);
+		$this->assertLessThanOrEqual(2, abs($nominal->getTimestamp() - (new DateTimeImmutable($issued['expiresAt']))->getTimestamp()));
+
+	}//end testTheNominalExpiryMatchesAnIssuedLink()
 
 	/**
 	 * A case type admitting the reference route.

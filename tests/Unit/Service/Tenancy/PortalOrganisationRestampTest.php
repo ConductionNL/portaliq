@@ -281,6 +281,38 @@ class PortalOrganisationRestampTest extends TestCase {
 	}//end testItListsAsTheSystemPageByPage()
 
 	/**
+	 * A schema with more rows than the walk reads is reported as only partly handled.
+	 *
+	 * @return void
+	 */
+	public function testASchemaWithMoreRowsThanTheWalkReadsIsReported(): void {
+		$objectService = new class extends ActingObjectService {
+			/**
+			 * Every page of portalAccount is full.
+			 *
+			 * @param array $config The config.
+			 * @param bool $_rbac The _rbac.
+			 * @param bool $_multitenancy The _multitenancy.
+			 *
+			 * @return array
+			 */
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
+				if ($this->schema !== 'portalAccount') {
+					return [];
+				}
+
+				return array_fill(0, (int)$config['limit'], ['@self' => ['id' => 'acc', 'organisation' => 'uuid-a'], 'organisation' => 'gemeente-a']);
+			}
+		};
+		$this->objectService = $objectService;
+
+		$report = $this->restamp()->report();
+
+		$this->assertSame(expected: ['portalAccount' => 'More than 100000 rows: only the first were handled.'], actual: $report['unreadable']);
+		$this->assertSame(expected: 100000, actual: $report['organisations']['gemeente-a']['already']);
+	}//end testASchemaWithMoreRowsThanTheWalkReadsIsReported()
+
+	/**
 	 * Arow in another real organisation is listed and never moved.
 	 *
 	 * @return void
@@ -365,6 +397,34 @@ class PortalOrganisationRestampTest extends TestCase {
 			$this->assertSame(expected: [], actual: $objectService->calls);
 		}
 	}//end testWithoutTheMapperNothingIsReadOrWritten()
+
+	/**
+	 * A mapper that is not an object counts as no mapper.
+	 *
+	 * @return void
+	 */
+	public function testAMapperThatIsNotAnObjectIsNoMapper(): void {
+		$objectService = $this->objectService;
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static function (string $id) use ($objectService): mixed {
+				if ($id === self::OS) {
+					return $objectService;
+				}
+
+				return 'not a mapper';
+			}
+		);
+		$restamp = new PortalOrganisationRestamp(container: $container, organisations: $this->organisations(), logger: new NullLogger());
+
+		try {
+			$restamp->apply();
+			$this->fail(message: 'the run must refuse');
+		} catch (RuntimeException $e) {
+			$this->assertSame(expected: 'OpenRegister is not available, so nothing was read or written.', actual: $e->getMessage());
+			$this->assertSame(expected: [], actual: $objectService->calls);
+		}
+	}//end testAMapperThatIsNotAnObjectIsNoMapper()
 
 	/**
 	 * The restamp over the object service, a recording mapper and the lookup.

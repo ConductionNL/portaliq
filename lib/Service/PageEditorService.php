@@ -104,6 +104,14 @@ class PageEditorService implements PageEditorServiceInterface {
 	private const SHARED_BLOCK_SLUG = 'sharedBlock';
 
 	/**
+	 * The grid of a Mijn page (mijn-pages-on-grid REQ-MPG-007): its writes
+	 * are the editor groups exactly, with no portal administrators' grants,
+	 * and its read rule is never touched (residents read it only through the
+	 * portal API).
+	 */
+	private const GRID_SLUG = 'portalPageGrid';
+
+	/**
 	 * The actions the editor groups are granted on that schema.
 	 *
 	 * `read` is deliberately absent: it carries the public rule that serves
@@ -304,6 +312,7 @@ class PageEditorService implements PageEditorServiceInterface {
 
 		$this->grantWrites(mapper: $mapper, schema: $schema, groups: $groups, previous: $previous);
 		$this->governFollowers(mapper: $mapper, groups: $groups, previous: $previous);
+		$this->governGrid(mapper: $mapper, groups: $groups, previous: $previous);
 
 		return true;
 	}//end governSchemas()
@@ -333,6 +342,43 @@ class PageEditorService implements PageEditorServiceInterface {
 			}
 		}
 	}//end governFollowers()
+
+	/**
+	 * Write the editor groups into the Mijn page grid schema's create, update
+	 * and delete rules, and add them to its read rule: a portal's
+	 * administrators get no grant of their own. The editor groups read the
+	 * grid because OpenRegister finds an object under its read rule before it
+	 * updates or deletes it. With no editor groups only administrators write
+	 * (REQ-MPG-007).
+	 *
+	 * @param object        $mapper   The OpenRegister schema mapper.
+	 * @param array<string> $groups   The editor groups.
+	 * @param array<string> $previous The groups configured before, which leave the read rule.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-writes-to-a-mijn-pages-grid-must-be-governed-by-the-editor-groups-req-mpg-007
+	 */
+	private function governGrid(object $mapper, array $groups, array $previous): void {
+		$schema = $mapper->findByApplicationAndSlug(slug: self::GRID_SLUG, application: AppIdentity::APP_ID);
+		if ($schema === null) {
+			return;
+		}
+
+		$authorization = ($schema->getAuthorization() ?? []);
+		if (is_array($authorization) === false) {
+			$authorization = [];
+		}
+
+		foreach (self::WRITE_ACTIONS as $action) {
+			$authorization[$action] = array_values($groups);
+		}
+
+		$authorization['read'] = $this->readRule(rules: (array)($authorization['read'] ?? []), groups: $groups, previous: $previous);
+
+		$schema->setAuthorization($authorization);
+		$mapper->update($schema);
+	}//end governGrid()
 
 	/**
 	 * Write the editor groups into one schema's write rules, and add them to `read`.

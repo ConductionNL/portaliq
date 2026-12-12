@@ -215,13 +215,14 @@
  * AA on white. Text and outline carry the meaning together with the words.
  */
 .pq-site .utrecht-button--secondary-action.utrecht-button--danger {
+	/* A set without the dark error colour (frankendesk) takes its error colour. */
 	--_utrecht-button-hint-color: var(
 		--utrecht-button-secondary-action-danger-color,
-		var(--nldesign-color-error-hover, currentcolor)
+		var(--nldesign-color-error-hover, var(--nldesign-color-error, currentcolor))
 	);
 	--_utrecht-button-hint-border-color: var(
 		--utrecht-button-secondary-action-danger-border-color,
-		var(--nldesign-color-error-hover, currentcolor)
+		var(--nldesign-color-error-hover, var(--nldesign-color-error, currentcolor))
 	);
 }
 
@@ -2074,6 +2075,8 @@ body:has(.pq-site) {
 	border-radius: var(--nldesign-website-border-radius, 0);
 	background: transparent;
 	font-weight: 700;
+	/* A button, not a link: no underline (board rijkshuisstijl/PtStart, "Ik ben nieuw"). */
+	text-decoration: none;
 }
 
 /*
@@ -4021,6 +4024,18 @@ body:has(.pq-site) {
 	min-inline-size: 0;
 }
 
+/* A part that draws as if it were not there (`display: contents`) hands its
+   blocks to this row as flex items of their own: each takes the full line
+   too, so a portal's note stands under the card it belongs to and not beside
+   it (board zuidwaard/PtAccount, the e-mail note under Contactgegevens). */
+.pq-site:has(.pq-site__header--designed)
+	.pq-contribution-page:has(> .pq-record__head)
+	> .pq-contribution-page__part--all
+	> :not(.pq-action-block) {
+	flex: 0 0 100%;
+	min-inline-size: 0;
+}
+
 .pq-site:has(.pq-site__header--designed)
 	.pq-contribution-page:has(> .pq-record__head)
 	> .pq-action-block {
@@ -4202,12 +4217,23 @@ body:has(.pq-plain__header) .pq-site__skip {
 	color: var(--utrecht-document-color);
 }
 
-.pq-site .pq-site__header--emblem .pq-site__utility {
+/* The example note's band (board rijkshuisstijl/PtHeader, PtStart: a pale
+   yellow band with a darker yellow rule). Two header classes, so the generic
+   utility ground further down does not paint it over; a set may name the
+   band's ground and rule. */
+.pq-site .pq-site__header.pq-site__header--emblem .pq-site__utility {
 	background-color: var(
-		--utrecht-alert-warning-background-color,
-		var(--utrecht-page-background-color)
+		--nldesign-website-utility-background-color,
+		var(
+			--utrecht-alert-warning-background-color,
+			var(--utrecht-page-background-color)
+		)
 	);
-	border-block-end: 1px solid var(--nldesign-color-warning, currentColor);
+	border-block-end: 1px solid
+		var(
+			--nldesign-website-utility-border-color,
+			var(--nldesign-color-warning, currentColor)
+		);
 	color: var(--utrecht-document-color);
 	font-family: inherit;
 	font-size: 0.875rem;
@@ -4292,6 +4318,20 @@ body:has(.pq-plain__header) .pq-site__skip {
 	font-size: 1.1875rem;
 	font-weight: 700;
 	line-height: 1.2;
+}
+
+/* The masthead name over its subtitle, "MijnOverheid" over "voorbeeld"
+ * (board rijkshuisstijl/PtHeader): 19px bold over 13px. */
+.pq-site .pq-site__emblem-stack {
+	display: flex;
+	flex-direction: column;
+	line-height: 1.2;
+}
+
+.pq-site .pq-site__emblem-subtitle {
+	color: var(--nldesign-website-emblem-subtitle-color, var(--utrecht-document-color));
+	font-size: 0.8125rem;
+	font-weight: normal;
 }
 
 .pq-site .pq-site__emblem-language {
@@ -5014,6 +5054,30 @@ body:has(.pq-plain__header) .pq-site__skip {
 }
 
 /*
+ * THE FOOTER'S SPACE ABOVE AND BELOW ITS COLUMNS (board rijkshuisstijl/PtFooter:
+ * 40 above, 32 below). A portal may name them:
+ *
+ *   --nldesign-website-footer-padding-block-start   above the columns
+ *   --nldesign-website-footer-padding-block-end     below the columns
+ *
+ * Each falls back to the vendored row space (elephant, cat below 768px), so a
+ * portal without them keeps its footer. The lockup rule below still sets the
+ * space above under a lockup header. (The selector names the band by its
+ * classes alone, so it stays apart from the restated vendored rule above.)
+ */
+.pq-site .ac-footer .pq-footer__band.pq-footer__band--content {
+	padding-block: var(--nldesign-website-footer-padding-block-start, var(--tilburg-space-row-elephant))
+		var(--nldesign-website-footer-padding-block-end, var(--tilburg-space-row-elephant));
+}
+
+@media screen and (max-width: 768px) {
+	.pq-site .ac-footer .pq-footer__band.pq-footer__band--content {
+		padding-block: var(--nldesign-website-footer-padding-block-start, var(--tilburg-space-row-cat))
+			var(--nldesign-website-footer-padding-block-end, var(--tilburg-space-row-cat));
+	}
+}
+
+/*
  * THE FOOTER UNDER A LOCKUP HEADER (mijn-kvk-footer, board kvk/PtFooter).
  * A portal that sets its name as a lockup may name its footer's measures:
  *
@@ -5253,6 +5317,9 @@ body:has(.pq-plain__header) .pq-site__skip {
 	.pq-site .pq-account .utrecht-button-link--secondary-action {
 		border-width: var(--nldesign-website-account-button-border-width, 2px);
 		font-weight: var(--nldesign-website-account-button-font-weight, 500);
+		/* Board rijkshuisstijl/PtOverview sets its buttons in 15px; without
+		   the token the size the Utrecht button had. */
+		font-size: var(--nldesign-website-account-button-font-size, var(--utrecht-button-font-size));
 		text-decoration-line: none;
 	}
 }
@@ -5860,6 +5927,71 @@ body:has(.pq-plain__header) .pq-site__skip {
 	color: var(--nldesign-color-primary, currentcolor);
 }
 
+/* The split inbox as board frankendesk/PtMessages draws it
+   (inbox-split-record-filters): the list's own heading with the unread count
+   beside it, the tabs as round filters (`tabStyle: pills`), the open message
+   headed by one line (Van … · moment · hoort bij <the case>), its text in a
+   tinted bubble (`bodyBubble`) and the answer form under it. */
+.pq-inbox-split__list-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 12px 12px 4px;
+}
+
+.pq-inbox-split__list-title {
+	margin: 0;
+	font-size: 1rem;
+	font-weight: 700;
+}
+
+.pq-inbox-split__list-unread {
+	color: var(--_pq-split-muted);
+	font-size: 0.8125rem;
+}
+
+.pq-inbox-split__tabs--pills {
+	flex-wrap: wrap;
+	gap: 6px;
+	padding: 4px 12px 8px;
+	border-block-end: 0;
+}
+
+.pq-inbox-split__tabs--pills .pq-inbox-split__tab {
+	block-size: auto;
+	min-block-size: 32px;
+	padding: 4px 12px;
+	border: 1px solid var(--_pq-split-border);
+	border-radius: 999px;
+	font-size: 0.875rem;
+}
+
+.pq-inbox-split__tabs--pills .pq-inbox-split__tab[aria-selected='true'] {
+	border-color: var(--_pq-split-action);
+	background: var(--_pq-split-action);
+	color: var(--nldesign-color-action-text, var(--nldesign-color-background, Canvas));
+}
+
+.pq-inbox-split__from-line.utrecht-paragraph {
+	margin: 0;
+	color: var(--_pq-split-muted);
+	font-size: 0.8125rem;
+}
+
+.pq-inbox-split__body--bubble {
+	box-sizing: border-box;
+	max-inline-size: none;
+	padding: 16px;
+	border-radius: 8px;
+	background: var(--_pq-split-line);
+}
+
+.pq-inbox-split__open .pq-inbox-reply--compact {
+	padding-block-start: 16px;
+	border-block-start: 1px solid var(--_pq-split-border);
+}
+
 /* My details drawn from the linked record (details-from-linked-record, board
    kvk/PtCompany): a head with a muted line, the title, a sentence, the
    organisation button and the buttons; then a main and a side column of
@@ -5980,6 +6112,11 @@ body:has(.pq-plain__header) .pq-site__skip {
 	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
 	gap: 20px;
 	align-items: start;
+}
+
+/* Two equal columns (detailsRecord.columns 'even', board frankendesk/PtMyData). */
+.pq-record-details__columns--even {
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 
 @media (max-width: 960px) {
@@ -6108,6 +6245,32 @@ body:has(.pq-plain__header) .pq-site__skip {
 .pq-record-card__row > dd {
 	font-weight: 500;
 	white-space: pre-line;
+}
+
+/* Rows that end in a muted source line or a link (board frankendesk/PtMyData). */
+.pq-record-card__rows--ends {
+	grid-template-columns: var(--_pq-record-label, 220px) minmax(0, 1fr) auto;
+}
+
+.pq-record-details__column--aside .pq-record-card__rows--ends {
+	--_pq-record-label: 180px;
+}
+
+.pq-record-card__row > dd.pq-record-card__row-end {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 4px 8px;
+	padding-inline-start: 16px;
+	font-size: 0.8125rem;
+	font-weight: 400;
+	text-align: end;
+	white-space: normal;
+}
+
+.pq-record-card__row > dd.pq-record-card__row-end .pq-record-details__meta {
+	font-size: inherit;
 }
 
 .pq-record-card__notice {

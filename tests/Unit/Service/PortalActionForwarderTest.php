@@ -7,6 +7,7 @@ namespace OCA\Portaliq\Tests\Unit\Service;
 use OCA\Portaliq\Service\InstanceLoopback;
 use OCA\Portaliq\Service\PortalActionForwarder;
 use OCA\Portaliq\Kernel\Support\SubjectAssertionIssuer;
+use OCA\Portaliq\Tests\Unit\Support\FunctionShadow;
 use OCP\Http\Client\IResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
@@ -58,7 +59,7 @@ class PortalActionForwarderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/instance-loopback-self-calls/specs/instance-loopback/spec.md#requirement-every-call-to-this-instance-goes-through-one-loopback-service
+	 * @spec openspec/specs/instance-loopback/spec.md#requirement-every-call-to-this-instance-goes-through-one-loopback-service
 	 */
 	public function testTheForwardGoesThroughTheInstanceLoopback(): void {
 		$request = $this->createMock(IRequest::class);
@@ -301,4 +302,141 @@ class PortalActionForwarderTest extends TestCase {
 
 		$this->assertSame('{"collectionId":"c-1"}', $forwarder->body());
 	}//end testTheRawBodyIsRelayedWhenTheRequestHidesGetContent()
+
+	/**
+	 * A response body is decoded to its JSON object; an empty, non-string or
+	 * non-JSON body decodes to nothing.
+	 *
+	 * @return void
+	 */
+	public function testAResponseBodyDecodesToItsObjectOrToNothing(): void {
+		$cases = [
+			['{"ok":true,"id":"r-1"}', ['ok' => true, 'id' => 'r-1']],
+			['', []],
+			['not json', []],
+			['"a string"', []],
+		];
+		foreach ($cases as [$body, $expected]) {
+			$response = $this->createMock(IResponse::class);
+			$response->method('getBody')->willReturn($body);
+			$this->assertSame($expected, $this->forwarder()->decodeBody($response), 'body: '.$body);
+		}
+
+		$stream = $this->createMock(IResponse::class);
+		$stream->method('getBody')->willReturn(fopen('php://memory', 'rb'));
+		$this->assertSame([], $this->forwarder()->decodeBody($stream));
+	}//end testAResponseBodyDecodesToItsObjectOrToNothing()
+
+	/**
+	 * A request that offers getContent() relays that content; one whose
+	 * content is not a string falls back to the raw input stream.
+	 *
+	 * @return void
+	 */
+	public function testTheRequestContentIsRelayedWhenTheRequestOffersIt(): void {
+		$this->assertSame('{"from":"request"}', $this->bodyOf(content: '{"from":"request"}'));
+		$this->assertSame('raw', $this->bodyOf(content: fopen('php://memory', 'rb')));
+	}//end testTheRequestContentIsRelayedWhenTheRequestOffersIt()
+
+	/**
+	 * The body a forwarder over a request answering this content relays.
+	 *
+	 * @param mixed $content What the request's getContent() answers.
+	 *
+	 * @return string
+	 */
+	private function bodyOf(mixed $content): string {
+		$request = $this->createMock(ContentRequest::class);
+		$request->method('getContent')->willReturn($content);
+
+		$forwarder = new class(
+			$request,
+			$this->createMock(InstanceLoopback::class),
+			$this->createMock(SubjectAssertionIssuer::class),
+		) extends PortalActionForwarder {
+			protected function rawInput(): string {
+				return 'raw';
+			}
+
+			public function body(): string {
+				return $this->requestBody();
+			}
+		};
+
+		return $forwarder->body();
+	}//end bodyOf()
+
+	/**
+	 * Clear the function answers.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * A forwarder whose own input-stream and file readers are callable.
+	 *
+	 * @return PortalActionForwarder
+	 */
+	private function readers(): PortalActionForwarder {
+		return new class(
+			$this->createMock(IRequest::class),
+			$this->createMock(InstanceLoopback::class),
+			$this->createMock(SubjectAssertionIssuer::class),
+		) extends PortalActionForwarder {
+			public function input(): string {
+				return $this->rawInput();
+			}
+
+			public function handle(string $path): mixed {
+				return $this->open(path: $path);
+			}
+		};
+	}//end readers()
+
+	/**
+	 * The input stream is read as it is, and a failed read is the empty body.
+	 *
+	 * @return void
+	 */
+	public function testTheInputStreamIsReadAndAFailedReadIsEmpty(): void {
+		FunctionShadow::answer('file_get_contents', static fn (string $path): mixed => $path === 'php://input' ? '{"a":1}' : \file_get_contents($path));
+		$this->assertSame('{"a":1}', $this->readers()->input());
+
+		FunctionShadow::answer('file_get_contents', static fn (string $path): mixed => false);
+		$this->assertSame('', $this->readers()->input());
+	}//end testTheInputStreamIsReadAndAFailedReadIsEmpty()
+
+	/**
+	 * A readable upload that still fails to open is left out (null), not sent empty.
+	 *
+	 * @return void
+	 */
+	public function testAReadableUploadThatFailsToOpenIsNull(): void {
+		$path = (string)tempnam(sys_get_temp_dir(), 'pq-fwd');
+		try {
+			$this->assertIsResource($this->readers()->handle($path));
+
+			FunctionShadow::answer('fopen', static fn (string $file, string $mode): mixed => false);
+			$this->assertNull($this->readers()->handle($path));
+		} finally {
+			unlink($path);
+		}
+	}//end testAReadableUploadThatFailsToOpenIsNull()
 }//end class
+
+/**
+ * A request that offers its raw content, as Nextcloud's own Request does.
+ */
+interface ContentRequest extends IRequest {
+
+	/**
+	 * The raw request content.
+	 *
+	 * @return mixed
+	 */
+	public function getContent(): mixed;
+}//end interface

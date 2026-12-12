@@ -213,8 +213,11 @@ for (const { file, fragment } of fragments) {
 				assert.equal(typeof lookup.schema, 'string', `${object.key}: lookup ${name} names a schema`)
 				assert.ok(Object.keys(lookup.where || {}).length > 0, `${object.key}: lookup ${name} asks for something`)
 			}
+			// The loader leaves verbatimFields as declared: a mail template's own {{zaakNummer}} is not the set's.
+			const verbatim = new Set(object.verbatimFields || [])
+			const filled = Object.fromEntries(Object.entries(object.data).filter(([key]) => !verbatim.has(key)))
 			const texts = [
-				...strings(object.data, `${object.key}.data`),
+				...strings(filled, `${object.key}.data`),
 				...strings(object.lookups || {}, `${object.key}.lookups`),
 			]
 			for (const [path, text] of texts) {

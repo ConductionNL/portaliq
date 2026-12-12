@@ -13,9 +13,23 @@
 export const metaOf = {
 	key: 'nlLinkList',
 	group: 'nav',
-	label: 'Lijst met links',
+	label: 'List of links',
 	nlds: 'Link List',
 	synonyms: ['links', 'verwijzingen', 'menu', 'handige links', 'doorverwijzingen'],
+	description: 'A row of links one below the other, with a heading.',
+	sampleContent: {
+		heading: 'Meer over afval',
+		links: [
+			{
+				label: 'Ophaaldagen',
+				href: '/afval',
+			},
+			{
+				label: 'Grofvuil aanmelden',
+				href: '/grofvuil',
+			},
+		],
+	},
 	fields: [
 		{ name: 'heading', kind: 'string', label: 'Kop boven de lijst' },
 		{ name: 'intro', kind: 'text', label: 'Regel onder de kop' },
@@ -24,8 +38,23 @@ export const metaOf = {
 		{
 			name: 'display',
 			kind: 'string',
-			label: 'Weergave: plain, card, tinted, inverse of accent',
+			label: 'Weergave: plain, card, tinted, inverse, accent of grid (kaarten met zoeken)',
 		},
+		{
+			name: 'groups',
+			kind: 'json',
+			label: 'Bij grid: groepen met een kop en links (heading, links)',
+		},
+		{ name: 'columns', kind: 'number', label: 'Bij grid: kaarten per rij (2 tot 4)' },
+		{ name: 'searchLabel', kind: 'string', label: 'Bij grid: label van het zoekveld' },
+		{ name: 'searchPlaceholder', kind: 'string', label: 'Voorbeeld in het zoekveld' },
+		{
+			name: 'topics',
+			kind: 'json',
+			label: 'Bij grid: onderwerpknoppen (id, label); een link noemt de zijne in topics',
+		},
+		{ name: 'topicsLabel', kind: 'string', label: 'Naam van de onderwerpknoppen' },
+		{ name: 'allLabel', kind: 'string', label: 'Tekst van de knop die alles toont' },
 	],
 	defaultSize: { gridWidth: 4, gridHeight: 3 },
 	scope: 'public',

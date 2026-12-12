@@ -31,7 +31,6 @@ rendered by the client.
 - **GIVEN** a notice in `draft` with a window that contains now
 - **WHEN** a visitor opens the site
 - **THEN** the notice is not shown
-- @e2e exclude Server filter; pinned by PortalNoticeReaderTest::testDraftIsNotActive
 
 ### Requirement: A visitor can close a notice for the visit (REQ-OMN-002)
 
@@ -73,9 +72,7 @@ The Mededelingen tab of a portal's page SHALL list that portal's notices with qu
 - **WHEN** Pieter opens its Mededelingen tab
 - **THEN** he reads Alles 14 and the other filters with their counts, and six notices on the first page
 - **AND** the DigiD notice leads with a warning tile and reads "Waarschuwing · toont op Mijn omgeving"
-- @e2e exclude the list is manifest configuration over nc-vue's index-list; covered by tests/portal-notices-tab-as-a-list.spec.mjs and nc-vue's notice-list-in-a-tab tests
 
 #### Scenario: the header on the notices tab
 - **GIVEN** Pieter on the Mededelingen tab
 - **THEN** the header offers Website bekijken and the primary Nieuwe mededeling, and names the portal's pages
-- @e2e exclude covered by tests/portal-notices-tab-as-a-list.spec.mjs

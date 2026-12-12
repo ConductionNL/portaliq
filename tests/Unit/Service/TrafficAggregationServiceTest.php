@@ -336,6 +336,32 @@ class TrafficAggregationServiceTest extends TestCase {
 
 
 	/**
+	 * A day's rewrite updates the first stored record of each segment: a row
+	 * without a uuid and a second row of the same segment are neither
+	 * written over nor removed.
+	 *
+	 * @return void
+	 */
+	public function testARewriteUpdatesTheFirstRecordOfASegmentOnly(): void {
+		$this->daily[''] = ['portal' => 'open-tilburg', 'date' => '2026-09-04', 'segment' => '', 'pageViews' => 1];
+		$this->daily['first'] = ['portal' => 'open-tilburg', 'date' => '2026-09-04', 'segment' => '', 'pageViews' => 2];
+		$this->daily['second'] = ['portal' => 'open-tilburg', 'date' => '2026-09-04', 'segment' => '', 'pageViews' => 3];
+
+		$written = $this->service()->writeDay(
+			slug: 'open-tilburg',
+			date: '2026-09-04',
+			records: ['' => ['portal' => 'open-tilburg', 'date' => '2026-09-04', 'segment' => '', 'pageViews' => 7]]
+		);
+
+		$this->assertTrue($written);
+		$this->assertSame(7, $this->daily['first']['pageViews']);
+		$this->assertSame(1, $this->daily['']['pageViews']);
+		$this->assertSame(3, $this->daily['second']['pageViews']);
+		$this->assertCount(3, $this->daily);
+	}//end testARewriteUpdatesTheFirstRecordOfASegmentOnly()
+
+
+	/**
 	 * A late batch names its own day: an event for last week received
 	 * after the watermark lands in last week's rollup, not today's.
 	 *

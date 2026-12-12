@@ -46,6 +46,13 @@ class ReportListsControllerTest extends TestCase {
 	private array $rows = [];
 
 	/**
+	 * The scope values the reader was asked for.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $readScopes = [];
+
+	/**
 	 * Set up the stored rows.
 	 *
 	 * @return void
@@ -88,6 +95,13 @@ class ReportListsControllerTest extends TestCase {
 	 *
 	 * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-handlers-see-reports-through-the-projection-only-req-irp-004
 	 */
+	public function testAPublishedPortalWithoutASlugIsPassedOver(): void {
+		$data = $this->controller(groups: ['meldpunt'], published: [['slug' => ''], ['name' => 'naamloos'], ['slug' => 'zuiddrecht']])->index()->getData();
+
+		$this->assertSame(expected: ['r-2', 'r-1'], actual: array_column(array: $data['results'], column_key: 'id'));
+		$this->assertNotContains(needle: '', haystack: $this->readScopes);
+	}//end testAPublishedPortalWithoutASlugIsPassedOver()
+
 	public function testIndexListsOnlyHandledCaseTypesAndNeverTheContact(): void {
 		$data = $this->controller(groups: ['meldpunt'])->index()->getData();
 
@@ -154,15 +168,16 @@ class ReportListsControllerTest extends TestCase {
 	 *
 	 * @return ReportController
 	 */
-	private function controller(array $groups, bool $signedIn = true): ReportController {
+	private function controller(array $groups, bool $signedIn = true, array $published = [['slug' => 'zuiddrecht']]): ReportController {
 		$rows = $this->rows;
 
 		$portals = $this->createMock(originalClassName: PortalResolver::class);
-		$portals->method('allPublishedPortals')->willReturn(value: [['slug' => 'zuiddrecht']]);
+		$portals->method('allPublishedPortals')->willReturn(value: $published);
 
 		$reader = $this->createMock(originalClassName: PortalObjectReader::class);
 		$reader->method('readCollection')->willReturnCallback(
-			static function (string $register, string $schema, string $scopeField, string $subjectRef) use ($rows): array {
+			function (string $register, string $schema, string $scopeField, string $subjectRef) use ($rows): array {
+				$this->readScopes[] = $subjectRef;
 				$matches = static fn (array $row): bool => ($row[$scopeField] ?? null) === $subjectRef;
 				return array_values(array_filter(array: $rows[$schema], callback: $matches));
 			}

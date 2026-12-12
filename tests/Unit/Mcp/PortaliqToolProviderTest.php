@@ -558,4 +558,145 @@ class PortaliqToolProviderTest extends TestCase {
 
 		$this->assertSame(1, $result['revoked']);
 	}//end testAnAuditOutageDoesNotBlockTheAction()
+	/**
+	 * Every admin tool refuses a non-admin before it reads or writes.
+	 *
+	 * @return void
+	 */
+	public function testTheAdminToolsRefuseANonAdmin(): void {
+		$this->signIn(uid: 'clerk', admin: false);
+		$this->traffic->expects($this->never())->method('dailyBetween');
+		$this->objects->expects($this->never())->method('save');
+
+		$provider = $this->provider();
+		$this->assertSame('forbidden', $provider->invokeTool('portaliq.trafficSummary', ['portal' => 'site'])['error']);
+		$this->assertSame('forbidden', $provider->invokeTool('portaliq.sendPortalMessage', ['subjectRef' => 'x', 'organisation' => 'a', 'subject' => 's', 'body' => 'b'])['error']);
+	}//end testTheAdminToolsRefuseANonAdmin()
+
+	/**
+	 * Every editor tool refuses a caller who may not edit content.
+	 *
+	 * @return void
+	 */
+	public function testTheEditorToolsRefuseANonEditor(): void {
+		$this->signIn(uid: 'clerk', admin: false);
+		$this->editors->method('mayEdit')->willReturn(false);
+		$this->objects->expects($this->never())->method('find');
+
+		$provider = $this->provider();
+		$this->assertSame('forbidden', $provider->invokeTool('portaliq.updatePageRegions', ['portal' => 'site', 'regions' => ['header' => []]])['error']);
+		$this->assertSame('forbidden', $provider->invokeTool('portaliq.publishPortalPage', ['id' => 'p1'])['error']);
+	}//end testTheEditorToolsRefuseANonEditor()
+
+	/**
+	 * The traffic summary refuses a portal that is no slug, and reads the
+	 * last 30 days when no period is named.
+	 *
+	 * @return void
+	 */
+	public function testTheTrafficSummaryChecksThePortalAndDefaultsToThirtyDays(): void {
+		$this->signIn(uid: 'admin', admin: true);
+		$this->numbers->method('fold')->willReturn([]);
+		$this->traffic->expects($this->once())->method('dailyBetween')->with('site')->willReturn([]);
+
+		$provider = $this->provider();
+		$bad = $provider->invokeTool('portaliq.trafficSummary', ['portal' => '../etc']);
+		$this->assertSame(['error' => 'invalid_argument', 'message' => 'portal must be a portal slug.'], $bad);
+		$this->assertSame('invalid_argument', $provider->invokeTool('portaliq.trafficSummary', ['portal' => ['site']])['error'], 'a non-string portal is no slug');
+
+		$result = $provider->invokeTool('portaliq.trafficSummary', ['portal' => 'site']);
+		$this->assertSame(30, $result['days']);
+		$this->assertSame([0, 0, 0, 0], [$result['pageViews'], $result['sessions'], $result['visitors'], $result['engagedSessions']]);
+		$this->assertSame(29 * 86400, strtotime($result['to']) - strtotime($result['from']));
+	}//end testTheTrafficSummaryChecksThePortalAndDefaultsToThirtyDays()
+
+	/**
+	 * A content edit whose save fails is save_failed.
+	 *
+	 * @return void
+	 */
+	public function testAFailedContentSaveIsAnError(): void {
+		$this->signIn(uid: 'editor', admin: false);
+		$this->editors->method('mayEdit')->willReturn(true);
+		$this->objects->method('find')->willReturn(['title' => 'Main']);
+		$this->objects->method('save')->willReturn(null);
+		$this->auditor->expects($this->never())->method('record');
+
+		$this->assertSame('save_failed', $this->provider()->invokeTool('portaliq.updatePortalContent', ['schema' => 'menu', 'id' => 'm1', 'fields' => ['title' => 'Other']])['error']);
+	}//end testAFailedContentSaveIsAnError()
+
+	/**
+	 * A region update of an unknown portal is not found; a failed save is save_failed.
+	 *
+	 * @return void
+	 */
+	public function testARegionUpdateOfAnUnknownPortalOrAFailedSave(): void {
+		$this->signIn(uid: 'editor', admin: false);
+		$this->editors->method('mayEdit')->willReturn(true);
+		$this->objects->method('find')->willReturnOnConsecutiveCalls(null, ['slug' => 'site']);
+		$this->objects->expects($this->once())->method('save')->willReturn(null);
+
+		$provider = $this->provider();
+		$this->assertSame('not_found', $provider->invokeTool('portaliq.updatePageRegions', ['portal' => 'ghost', 'regions' => ['header' => []]])['error']);
+		$this->assertSame('save_failed', $provider->invokeTool('portaliq.updatePageRegions', ['portal' => 'site', 'regions' => ['header' => []]])['error']);
+	}//end testARegionUpdateOfAnUnknownPortalOrAFailedSave()
+
+	/**
+	 * A theme needs a portal and a theme, and a known portal.
+	 *
+	 * @return void
+	 */
+	public function testAThemeNeedsAKnownPortalAndATheme(): void {
+		$this->signIn(uid: 'admin', admin: true);
+		$this->themes->method('portalBySlug')->with('ghost')->willReturn(null);
+		$this->themes->expects($this->never())->method('choose');
+
+		$provider = $this->provider();
+		$this->assertSame(['error' => 'invalid_argument', 'message' => 'portal and theme are required.'], $provider->invokeTool('portaliq.applyTheme', ['portal' => 'site']));
+		$this->assertSame('not_found', $provider->invokeTool('portaliq.applyTheme', ['portal' => 'ghost', 'theme' => 'dark'])['error']);
+	}//end testAThemeNeedsAKnownPortalAndATheme()
+
+	/**
+	 * Publishing needs an id and a page the caller can see.
+	 *
+	 * @return void
+	 */
+	public function testPublishingNeedsAVisiblePage(): void {
+		$this->signIn(uid: 'editor', admin: false);
+		$this->editors->method('mayEdit')->willReturn(true);
+		$this->objects->expects($this->once())->method('find')->with('page', 'p9')->willReturn(null);
+		$this->objects->expects($this->never())->method('save');
+
+		$provider = $this->provider();
+		$this->assertSame(['error' => 'invalid_argument', 'message' => 'id is required.'], $provider->invokeTool('portaliq.publishPortalPage', ['id' => '  ']));
+		$this->assertSame('not_found', $provider->invokeTool('portaliq.publishPortalPage', ['id' => 'p9'])['error']);
+	}//end testPublishingNeedsAVisiblePage()
+
+	/**
+	 * A message whose save answers no id is save_failed and not audited.
+	 *
+	 * @return void
+	 */
+	public function testAMessageSavedWithoutAnIdIsAnError(): void {
+		$this->signIn(uid: 'admin', admin: true);
+		$this->objects->method('save')->willReturn(['title' => 'no id']);
+		$this->auditor->expects($this->never())->method('record');
+
+		$this->assertSame('save_failed', $this->provider()->invokeTool('portaliq.sendPortalMessage', ['subjectRef' => 'x', 'organisation' => 'a', 'subject' => 's', 'body' => 'b'])['error']);
+	}//end testAMessageSavedWithoutAnIdIsAnError()
+
+	/**
+	 * Revoking needs an organisation.
+	 *
+	 * @return void
+	 */
+	public function testRevokingNeedsAnOrganisation(): void {
+		$this->signIn(uid: 'admin', admin: true);
+		$this->sessions->expects($this->never())->method('revokeAllForOrganisation');
+
+		$this->assertSame(
+			['error' => 'invalid_argument', 'message' => 'organisation is required.'],
+			$this->provider()->invokeTool('portaliq.revokeOrganisationSessions', ['organisation' => ''])
+		);
+	}//end testRevokingNeedsAnOrganisation()
 }//end class

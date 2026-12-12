@@ -13,12 +13,23 @@
 export const metaOf = {
 	key: 'nlImage',
 	group: 'content',
-	label: 'Afbeelding',
+	label: 'Image',
 	nlds: 'Image',
 	synonyms: ['afbeelding', 'foto', 'plaatje', 'beeld', 'illustratie'],
+	description: 'An image with a description.',
+	sampleContent: {
+		src: '',
+		alt: 'Het stadskantoor',
+		caption: 'Het stadskantoor aan de Markt',
+	},
 	fields: [
-		{ name: 'src', kind: 'string', label: 'Adres van de afbeelding' },
-		{ name: 'alt', kind: 'string', label: 'Wat er te zien is' },
+		{
+			name: 'src',
+			required: true,
+			kind: 'string',
+			label: 'Adres van de afbeelding',
+		},
+		{ name: 'alt', required: true, kind: 'string', label: 'Wat er te zien is' },
 		{ name: 'caption', kind: 'string', label: 'Onderschrift' },
 	],
 	defaultSize: { gridWidth: 6, gridHeight: 4 },

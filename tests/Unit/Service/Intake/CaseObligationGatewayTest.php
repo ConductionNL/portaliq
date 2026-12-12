@@ -36,7 +36,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Portaliq\Service\Intake\CaseObligationGateway
  *
- * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+ * @spec openspec/changes/archive/2026-12-07-cosign-waits-on-the-case/specs/portal-form-identity/spec.md
  */
 class CaseObligationGatewayTest extends TestCase {
 

@@ -49,6 +49,12 @@ export default {
 		overlap: { type: Boolean, default: false },
 		/** The serving portal, from the host. */
 		portal: { type: String, default: '' },
+		/**
+		 * Tiles to draw in place of reading them, shaped as the start tiles
+		 * endpoint answers (`[{label, route}]`). A gallery miniature hands
+		 * them in: nothing is read.
+		 */
+		sampleTiles: { type: Array, default: null },
 	},
 
 	emits: ['navigate'],
@@ -81,8 +87,13 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-picker-miniature-draws-sample-content-never-an-error-or-an-empty-state
 		 */
 		async load() {
+			if (this.sampleTiles) {
+				this.tiles = this.sampleTiles
+				return
+			}
 			this.tiles = await fetchStartTiles(
 				this.portal,
 				(url, options) =>

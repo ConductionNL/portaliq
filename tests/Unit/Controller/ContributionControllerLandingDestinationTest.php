@@ -9,7 +9,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/submit-creates-the-case-directly/specs/landing-page-provisioning/spec.md#requirement-a-landing-pages-form-is-submittable-with-no-portal-session
+ * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/landing-page-provisioning/spec.md#requirement-a-landing-pages-form-is-submittable-with-no-portal-session
  */
 
 declare(strict_types=1);
@@ -104,6 +104,11 @@ use OCA\Portaliq\Service\WriteRefusal;
  * @uses   \OCA\Portaliq\Kernel\LocalEndpoint
  * @uses   \OCA\Portaliq\Contribution\DateRangeKeys
  * @uses   \OCA\Portaliq\Service\Intake\EndpointFormSubmit
+ * @uses \OCA\Portaliq\Contribution\ChoiceSubmitLabelKey
+ * @uses \OCA\Portaliq\Contribution\CreateFollowUpKeys
+ * @uses \OCA\Portaliq\Contribution\InboxFormActionNormaliser
+ * @uses \OCA\Portaliq\Contribution\SessionPartyField
+ * @uses \OCA\Portaliq\Service\Intake\DestinationAnswerFit
  */
 class ContributionControllerLandingDestinationTest extends TestCase {
 
@@ -269,7 +274,6 @@ class ContributionControllerLandingDestinationTest extends TestCase {
 			writer: $writer,
 			fileWriter: $this->createMock(PortalFileWriter::class),
 			fileReader: $this->createMock(PortalFileReader::class),
-			schemaReader: $schemas,
 			inboxReader: $this->createMock(PortalInboxReader::class),
 			auditHook: $this->createMock(PortalAuditHook::class),
 			forwarder: $this->createMock(PortalActionForwarder::class),

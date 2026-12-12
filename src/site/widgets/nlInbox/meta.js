@@ -13,9 +13,14 @@
 export const metaOf = {
 	key: 'nlInbox',
 	group: 'mijn',
-	label: 'Nieuwste berichten',
+	label: 'Latest messages',
 	nlds: 'Task List, Data Badge',
 	synonyms: ['berichten', 'inbox', 'post', 'messages'],
+	description: 'The latest messages of whoever is signed in.',
+	sampleContent: {
+		label: 'Nieuwste berichten',
+		limit: 3,
+	},
 	fields: [
 		{ name: 'label', kind: 'string', label: 'Kop' },
 		{ name: 'app', kind: 'string', label: 'App (leeg: alle berichten)' },

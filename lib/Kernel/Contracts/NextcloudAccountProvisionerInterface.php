@@ -44,13 +44,13 @@ interface NextcloudAccountProvisionerInterface {
 	 * @param string $uid          The Nextcloud user id; becomes the subjectRef.
 	 * @param string $portal       The slug of a published portal that offers the `nextcloud` mode.
 	 * @param string $audience     The audience the account belongs to.
-	 * @param string $organisation The tenant; must be the portal's.
+	 * @param string $organisation The tenant; must be the portal's. '' takes the portal's organisation.
 	 * @param string $email        A contact address, or ''.
 	 * @param string $displayName  The name to greet the person by, or ''.
 	 *
 	 * @return array{subjectRef: string, status: string, isNew: bool}|string The account, or a refusal word:
 	 *         `refused`, `unknown_user`, `unknown_portal`, `portal_mismatch`, `mode_not_offered`,
-	 *         `conflict`, `not_active` or `unavailable`.
+	 *         `conflict`, `not_active`, `no_organisation` or `unavailable`.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-an-app-provisions-a-nextcloud-account/specs/portal-identity-space/spec.md#requirement-an-app-may-provision-an-active-account-for-a-nextcloud-user
 	 *

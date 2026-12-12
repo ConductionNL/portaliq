@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+ * @spec openspec/changes/archive/2026-12-07-cosign-waits-on-the-case/specs/portal-form-identity/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\IL10N;
 /**
  * Opens and settles an obligation on a case for the signed-in co-signer.
  *
- * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+ * @spec openspec/changes/archive/2026-12-07-cosign-waits-on-the-case/specs/portal-form-identity/spec.md
  */
 class CaseObligationGateway {
 
@@ -77,7 +77,7 @@ class CaseObligationGateway {
 	 *
 	 * @return array{status: int, body: array<string, mixed>}|null Null when the case app did not answer.
 	 *
-	 * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-cosign-waits-on-the-case/specs/portal-form-identity/spec.md
 	 */
 	public function open(array $subject, array $claim): ?array {
 		return $this->call(verb: 'open', subject: $subject, body: self::claimOf(claim: $claim));
@@ -92,7 +92,7 @@ class CaseObligationGateway {
 	 *
 	 * @return array{status: int, body: array<string, mixed>}|null Null when the case app did not answer.
 	 *
-	 * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-cosign-waits-on-the-case/specs/portal-form-identity/spec.md
 	 */
 	public function settle(array $subject, array $claim, string $answer): ?array {
 		return $this->call(verb: 'settle', subject: $subject, body: self::claimOf(claim: $claim) + ['answer' => $answer]);
@@ -107,7 +107,7 @@ class CaseObligationGateway {
 	 *
 	 * @return array{ok: bool, reason: string, submission: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-cosign-waits-on-the-case/specs/portal-form-identity/spec.md
 	 */
 	public function review(array $subject, array $claim): array {
 		$answered = $this->open(subject: $subject, claim: $claim);
@@ -146,7 +146,7 @@ class CaseObligationGateway {
 	 *
 	 * @return array{ok: bool, reason: string, reference: string}
 	 *
-	 * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-cosign-waits-on-the-case/specs/portal-form-identity/spec.md
 	 */
 	public function answer(array $subject, array $claim, string $answer): array {
 		$answered = $this->settle(subject: $subject, claim: $claim, answer: $answer);

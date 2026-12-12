@@ -263,7 +263,6 @@ class RegisterAuthorizationTest extends TestCase {
 			'portalMessage',
 			'portalAuditEntry',
 			'portalOidcState',
-			'portalIntakeSubmission',
 		];
 
 		$offenders = [];

@@ -297,6 +297,12 @@ export default {
 		recordParam: { type: String, default: '' },
 		/** `{list(app, list), record(app, list, id)}` (test seam); the public routes otherwise. */
 		apiOverride: { type: Object, default: null },
+		/**
+		 * List entries to draw in place of reading the list, shaped as the
+		 * list endpoint answers (`[{id, title, subtitle}]`). A gallery
+		 * miniature hands them in: nothing is read and no record is opened.
+		 */
+		sampleEntries: { type: Array, default: null },
 	},
 
 	data() {
@@ -452,8 +458,12 @@ export default {
 
 		/**
 		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-picker-miniature-draws-sample-content-never-an-error-or-an-empty-state
 		 */
 		recordId() {
+			if (this.sampleEntries) {
+				return ''
+			}
 			if (this.recordParam) {
 				return this.recordParam
 			}
@@ -526,8 +536,14 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when read.
 		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-picker-miniature-draws-sample-content-never-an-error-or-an-empty-state
 		 */
 		async load() {
+			if (this.sampleEntries) {
+				this.entries = this.sampleEntries
+				this.state = 'ready'
+				return
+			}
 			this.state = 'loading'
 			try {
 				const api = this.apiOverride || {

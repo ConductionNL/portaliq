@@ -61,12 +61,18 @@
 			}
 		},
 		"accountLabel": "MijnOverheid",
+		"ownAreaBreadcrumb": false,
 		"regions": {
 			"header": [
 				{
 					"id": "header",
 					"widgetKey": "brandHeader",
 					"props": {
+						"mastheadName": "MijnOverheid",
+						"subtitle": {
+							"nl": "voorbeeld",
+							"en": "example"
+						},
 						"utilityLabel": {
 							"nl": "Voorbeeld",
 							"en": "Example"
@@ -79,6 +85,8 @@
 				}
 			]
 		},
+		"greetingSalutation": true,
+		"greetingDateLine": "lastLogin",
 		"greetingActions": [
 			{
 				"label": "Iets aanvragen of melden",
@@ -92,6 +100,30 @@
 				"route": "/mijn/details",
 				"labels": {
 					"en": "View your details"
+				}
+			}
+		],
+		"greetingCounts": [
+			{
+				"count": "unread",
+				"one": "u heeft {count} nieuw bericht",
+				"other": "u heeft {count} nieuwe berichten",
+				"labels": {
+					"en": {
+						"one": "you have {count} new message",
+						"other": "you have {count} new messages"
+					}
+				}
+			},
+			{
+				"count": "yourTurn",
+				"one": "{count} zaak die op u wacht",
+				"other": "{count} zaken die op u wachten",
+				"labels": {
+					"en": {
+						"one": "{count} case waiting for you",
+						"other": "{count} cases waiting for you"
+					}
 				}
 			}
 		],
@@ -189,12 +221,46 @@
 		},
 		"statementTexts": {
 			"truth": {
-				"text": "Ik dien dit verzoek in voor mezelf, niet namens iemand anders, en wat ik heb ingevuld is juist.",
-				"version": "2026-12-03"
+				"text": "Ik dien het verzoek in als {name}, niet namens iemand anders. Namens iemand anders indienen",
+				"version": "2026-12-11",
+				"links": [
+					{
+						"text": "Namens iemand anders indienen",
+						"href": "/mijn/access"
+					}
+				],
+				"translations": {
+					"en": {
+						"text": "I submit the request as {name}, not on behalf of someone else. Submit on behalf of someone else",
+						"links": [
+							{
+								"text": "Submit on behalf of someone else",
+								"href": "/mijn/access"
+							}
+						]
+					}
+				}
 			},
 			"privacy": {
 				"text": "Ik heb de privacyverklaring gelezen en begrijp hoe mijn gegevens worden gebruikt.",
-				"version": "2026-12-03"
+				"version": "2026-12-03",
+				"links": [
+					{
+						"text": "privacyverklaring",
+						"href": "/privacyverklaring"
+					}
+				],
+				"translations": {
+					"en": {
+						"text": "I have read the privacy statement and understand how my data is used.",
+						"links": [
+							{
+								"text": "privacy statement",
+								"href": "/privacyverklaring"
+							}
+						]
+					}
+				}
 			}
 		},
 		"recordHeads": [
@@ -202,7 +268,7 @@
 				"collection": "mijnZaken",
 				"app": "dossiq",
 				"badgeField": "statusPublicLabel",
-				"meta": "{organisationPublicName} · zaaknummer {identifier}",
+				"meta": "{organisationPublicName} · zaaknummer {identifier} · {caseTypeName}",
 				"intro": "Ingediend op {startDate}. U krijgt uiterlijk {deadline} een besluit.",
 				"buttons": [
 					{
@@ -220,10 +286,28 @@
 				],
 				"translations": {
 					"en": {
-						"meta": "{organisationPublicName} · case number {identifier}",
+						"meta": "{organisationPublicName} · case number {identifier} · {caseTypeName}",
 						"intro": "Submitted on {startDate}. You will get a decision by {deadline}."
 					}
-				}
+				},
+				"trail": [
+					{
+						"label": "Overzicht",
+						"labels": {
+							"en": "Overview"
+						},
+						"route": "/mijn"
+					},
+					{
+						"label": "Lopende zaken",
+						"labels": {
+							"en": "Open cases"
+						},
+						"route": "/mijn/cases"
+					}
+				],
+				"trailCurrent": "{identifier}",
+				"back": false
 			}
 		],
 		"blockLayout": [
@@ -247,13 +331,31 @@
 				"label": "Uw verzoek",
 				"labels": {
 					"en": "Your request"
-				}
+				},
+				"display": "pairs",
+				"omit": ["identifier", "title", "statusPublicLabel", "statusPublicDescription", "startDate", "plannedDecisionDate", "deadline", "receivedAt", "termStartsAt", "receivedOutsideWorkingHours"],
+				"fieldOrder": ["portalFacts", "assignedGroupPublicName", "portalFacts:Contact"],
+				"joinFacts": [
+					{
+						"field": "portalFacts",
+						"facts": ["Periode van", "Periode tot"],
+						"label": "Periode",
+						"labels": {
+							"en": "Period"
+						},
+						"template": "{1} tot {2}",
+						"templates": {
+							"en": "{1} to {2}"
+						}
+					}
+				]
 			},
 			{
 				"type": "documents",
 				"collection": "mijnZaken",
 				"app": "dossiq",
 				"page": "mijnZaken",
+				"upload": false,
 				"label": "Documenten",
 				"labels": {
 					"en": "Documents"
@@ -274,7 +376,16 @@
 				"collection": "vragenAanU",
 				"app": "dossiq",
 				"page": "mijnZaken",
-				"place": "aside"
+				"place": "aside",
+				"hidden": true
+			},
+			{
+				"type": "citizenCase",
+				"collection": "mijnZaken",
+				"blockDisplay": "actions",
+				"app": "dossiq",
+				"page": "mijnZaken",
+				"withdraw": false
 			},
 			{
 				"type": "greeting",
@@ -288,7 +399,9 @@
 				"collection": "vragenAanU",
 				"app": "dossiq",
 				"page": "overzicht",
-				"place": "top"
+				"place": "top",
+				"heading": false,
+				"button": "secondary"
 			},
 			{
 				"type": "cta",
@@ -308,7 +421,8 @@
 				"labels": {
 					"en": "Message box"
 				},
-				"line": "{senderRole} · {day}"
+				"line": "{senderRole} · {day}",
+				"allCount": true
 			},
 			{
 				"type": "cases",
@@ -322,6 +436,7 @@
 					"en": "Open cases"
 				},
 				"open": false,
+				"allCount": true,
 				"line": "{organisationPublicName} · {identifier} · ingediend {startDate}",
 				"lines": {
 					"en": "{organisationPublicName} · {identifier} · submitted {startDate}"
@@ -386,11 +501,11 @@
 				"type": "steps",
 				"place": "aside",
 				"title": "Uw rechten",
-				"text": "Blijft een besluit uit na de termijn? Dan kunt u de organisatie in gebreke stellen.\nTegen een besluit kunt u binnen zes weken bezwaar maken.\nU kunt uw verzoek intrekken zolang er geen besluit is.",
+				"text": "Blijft een besluit uit na de termijn? Dan kunt u de organisatie [in gebreke stellen](/veelgestelde-vragen).\nTegen een besluit kunt u binnen zes weken bezwaar maken.\nU kunt uw verzoek op elk moment [intrekken](action:withdraw).",
 				"translations": {
 					"en": {
 						"title": "Your rights",
-						"text": "No decision after the term? Then you can give the organisation notice of default.\nYou can object to a decision within six weeks.\nYou can withdraw your request as long as there is no decision."
+						"text": "No decision after the term? Then you can give the organisation [notice of default](/veelgestelde-vragen).\nYou can object to a decision within six weeks.\nYou can [withdraw](action:withdraw) your request at any time."
 					}
 				}
 			},
@@ -465,7 +580,50 @@
 			"--nldesign-component-step-bar-todo-color": "#cbd5e1",
 			"--utrecht-unordered-list-font-size": "var(--utrecht-paragraph-font-size, var(--utrecht-document-font-size))",
 			"--utrecht-ordered-list-font-size": "var(--utrecht-paragraph-font-size, var(--utrecht-document-font-size))",
-			"--nldesign-site-page-end-space": "3.5rem"
+			"--nldesign-site-page-end-space": "3.5rem",
+			"--nldesign-website-utility-background-color": "#ffe8a3",
+			"--nldesign-website-utility-border-color": "#e0b000",
+			"--nldesign-website-emblem-subtitle-color": "#334155",
+			"--nldesign-website-border-radius-large": "0",
+			"--nldesign-website-account-ground": "on",
+			"--nldesign-website-account-ground-color": "#f8fafc",
+			"--nldesign-website-account-panel-background": "#fff",
+			"--nldesign-website-account-panel-border-color": "#cbd5e1",
+			"--nldesign-website-account-panel-border-width": "1px",
+			"--nldesign-website-account-panel-padding": "24px",
+			"--nldesign-website-account-panel-radius": "0",
+			"--nldesign-website-account-block-background": "#fff",
+			"--nldesign-website-account-block-border-width": "1px",
+			"--nldesign-website-account-block-padding": "24px",
+			"--nldesign-website-note-aside-background": "#fff",
+			"--nldesign-website-note-aside-border-width": "1px",
+			"--nldesign-website-account-highlight-warning-background": "#fff1d6",
+			"--nldesign-website-account-highlight-warning-border-color": "#c47a00",
+			"--nldesign-website-account-highlight-border-width": "0",
+			"--nldesign-website-account-highlight-border-start-width": "4px",
+			"--nldesign-website-account-highlight-padding": "16px 20px",
+			"--nldesign-website-account-button-plain": "on",
+			"--nldesign-website-account-button-border-width": "1px",
+			"--nldesign-website-account-button-font-weight": "700",
+			"--nldesign-website-account-button-min-height": "44px",
+			"--nldesign-website-account-button-padding-block": "0",
+			"--nldesign-website-account-button-padding-inline": "18px",
+			"--nldesign-website-account-button-radius": "0",
+			"--nldesign-website-account-button-font-size": "0.9375rem",
+			"--nldesign-website-account-greeting-last-login-font-size": "0.8125rem",
+			"--nldesign-website-account-greeting-last-login-color": "#334155",
+			"--nldesign-website-account-row-title-text-decoration-line": "none",
+			"--nldesign-website-badge-border-radius": "2px",
+			"--nldesign-website-badge-font-size": "0.8125rem",
+			"--nldesign-website-badge-padding-inline": "9px",
+			"--nldesign-component-status-badge-info-background-color": "#e8f0f8",
+			"--nldesign-component-status-badge-info-color": "#154273",
+			"--nldesign-component-status-badge-warning-background-color": "#fff1d6",
+			"--nldesign-component-status-badge-warning-color": "#7a4a00",
+			"--nldesign-website-badge-neutral-background-color": "#e3f1e6",
+			"--nldesign-website-badge-neutral-color": "#1e6b34",
+			"--nldesign-website-footer-padding-block-start": "40px",
+			"--nldesign-website-footer-padding-block-end": "32px"
 		}
 	},
 	"forms": [],
@@ -730,6 +888,7 @@
 			"locale": "nl",
 			"body": {
 				"type": "grid",
+				"columnGap": 40,
 				"widgets": [
 					{
 						"id": "mo-start-01-hero",
@@ -744,7 +903,7 @@
 							"subtitle": "voorbeeld",
 							"headingLevel": 1,
 							"notice": {
-								"lead": "Nieuw: lopende zaken van de gemeente",
+								"lead": "2 december 2026 | Nieuw: lopende zaken van de gemeente",
 								"text": "U ziet nu ook de zaken die u bij een aangesloten gemeente heeft lopen, met de stappen en de termijn.",
 								"linkLabel": "Lees meer",
 								"linkHref": "/over-deze-site"
@@ -1136,6 +1295,10 @@
 									"text": "Ja, met een machtiging. Boven in het menu kiest u dan voor wie u kijkt."
 								},
 								{
+									"title": "Wat kan ik doen als een besluit te laat is?",
+									"text": "Elke organisatie heeft een termijn om te beslissen. Is die voorbij, dan kunt u de organisatie schriftelijk in gebreke stellen: u vraagt alsnog binnen twee weken te beslissen. Gebeurt dat niet, dan kunt u een dwangsom krijgen of beroep instellen bij de rechter."
+								},
+								{
 									"title": "Is dit een echte website van de overheid?",
 									"text": "Nee. Dit is een voorbeeld van Conduction naar het model van MijnOverheid. Alle personen, organisaties en zaken zijn verzonnen."
 								}
@@ -1288,13 +1451,35 @@
 			"locale": "nl",
 			"body": {
 				"type": "grid",
+				"trail": [
+					{
+						"label": "Overzicht",
+						"route": "/mijn"
+					},
+					{
+						"label": "Iets aanvragen of melden",
+						"route": "/aangesloten-organisaties"
+					}
+				],
 				"widgets": [
+					{
+						"id": "mo-woo-nl-01-lead",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Met een verzoek op grond van de Wet open overheid (Woo) vraagt u een organisatie om documenten openbaar te maken. U kiest hier bij welke organisatie u het verzoek indient. Daarna vult u in waar het over gaat.",
+							"lead": true
+						}
+					},
 					{
 						"id": "mo-woo-nl-02-intakeform",
 						"widgetKey": "intakeForm",
 						"slot": "body",
 						"gridX": 0,
-						"gridY": 0,
+						"gridY": 1,
 						"gridWidth": 12,
 						"gridHeight": 6,
 						"props": {
@@ -1675,6 +1860,7 @@
 			"locale": "en",
 			"body": {
 				"type": "grid",
+				"columnGap": 40,
 				"widgets": [
 					{
 						"id": "mo-start-01-hero-en",
@@ -1689,7 +1875,7 @@
 							"subtitle": "example",
 							"headingLevel": 1,
 							"notice": {
-								"lead": "New: open cases from your municipality",
+								"lead": "2 December 2026 | New: open cases from your municipality",
 								"text": "You now also see your open cases at a connected municipality, with their steps and deadline.",
 								"linkLabel": "Read more",
 								"linkHref": "/over-deze-site"
@@ -2081,6 +2267,10 @@
 									"text": "Yes, with an authorisation. At the top of the menu you then choose whose matters you are viewing."
 								},
 								{
+									"title": "What can I do when a decision is late?",
+									"text": "Every organisation has a term to decide. Once it has passed, you can give the organisation notice of default in writing: you ask it to decide within two weeks after all. If it does not, you may receive a penalty payment or appeal to the court."
+								},
+								{
 									"title": "Is this a real government website?",
 									"text": "No. This is an example by Conduction, modelled on MijnOverheid. All people, organisations and cases are made up."
 								}
@@ -2233,16 +2423,38 @@
 			"locale": "en",
 			"body": {
 				"type": "grid",
+				"trail": [
+					{
+						"label": "Overview",
+						"route": "/mijn"
+					},
+					{
+						"label": "Apply for or report something",
+						"route": "/aangesloten-organisaties"
+					}
+				],
 				"widgets": [
+					{
+						"id": "mo-woo-en-00-lead",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "With a request under the Open Government Act (Woo) you ask an organisation to make documents public. Here you choose which organisation you submit the request to. Then you fill in what it is about.",
+							"lead": true
+						}
+					},
 					{
 						"id": "mo-woo-en-01-note",
 						"widgetKey": "nlParagraph",
 						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 12,
+						"gridY": 1,
+						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "You may write your request in English. Need help? Call 088 000 0000 (example number) on weekdays from 8.00 to 18.00."
+							"text": "You may write your request in English."
 						}
 					},
 					{
@@ -2250,12 +2462,12 @@
 						"widgetKey": "intakeForm",
 						"slot": "body",
 						"gridX": 0,
-						"gridY": 1,
+						"gridY": 2,
 						"gridWidth": 12,
 						"gridHeight": 6,
 						"props": {
 							"route": "/woo-verzoek-indienen",
-							"hideFormName": false
+							"hideFormName": true
 						}
 					}
 				]

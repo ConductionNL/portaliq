@@ -1076,3 +1076,39 @@ test('"Alle zaken" never opens the case page without a case: a record page witho
 	// A case still opens on its own address on the record page.
 	assert.match(withCases, /\/mijn\/dossiq\/mijnZaken\//)
 })
+
+// board rijkshuisstijl/PtOverview: "Alle berichten (14)" / "Alle zaken (5)",
+// counted over everything, not only the rows on screen (allCount).
+test('a block the portal asks to count writes how many there are after its all-link', async () => {
+	const messages = Array.from({ length: 4 }, (_, index) => ({
+		id: `m${index}`,
+		subject: `Bericht ${index}`,
+		receivedAt: '2026-09-28T11:00:00',
+		read: true,
+	}))
+	const inbox = (allCount) => renderComponent(InboxBlock, {
+		block: { type: 'inbox', display: 'list', label: 'Berichtenbox', limit: 2, ...(allCount ? { allCount } : {}) },
+		initialMessages: messages,
+		locale: 'nl',
+		today: TODAY,
+	})
+	const counted = await inbox(true)
+	assert.match(counted, /data-testid="mijn-inbox-all"[^>]*>Alle berichten \(4\)</)
+	assert.equal((counted.match(/mijn-inbox-plain-row/g) || []).length, 2)
+	assert.match(await inbox(false), /data-testid="mijn-inbox-all"[^>]*>Alle berichten</)
+
+	const cases = (extra) => renderComponent(CasesBlock, {
+		collection: ZAKEN,
+		rows: [WOO, PARKEREN],
+		app: 'dossiq',
+		nav: NAV,
+		locale: 'nl',
+		today: TODAY,
+		initialSteps: {},
+		block: { type: 'cases', collection: 'mijnZaken', display: 'compact', showAll: true, label: 'Lopende zaken', limit: 1, allCount: true },
+		...extra,
+	})
+	assert.match(await cases({}), /data-testid="mijn-cases-all"[^>]*>Alle zaken \(2\)</)
+	assert.match(await cases({ loading: true }), /data-testid="mijn-cases-all"[^>]*>Alle zaken</)
+	assert.doesNotMatch(await cases({ loading: true }), /Alle zaken \(/)
+})

@@ -236,4 +236,56 @@ class StaffObjectStoreTest extends TestCase {
 
 		$this->assertNull($store->find(schema: 'page', id: 'p1'));
 	}//end testWithoutOpenRegisterTheStoreAnswersNull()
+
+	/**
+	 * A failed read is null and logged with the schema and the reason.
+	 *
+	 * @return void
+	 */
+	public function testAFailedReadIsNullAndLogged(): void {
+		$this->context->method('apply')->willReturn(true);
+		$this->objectService->answer = new RuntimeException('hidden');
+		$this->logger->expects($this->once())->method('warning')->with('Portaliq: staff tool read failed', ['schema' => 'page', 'reason' => 'hidden']);
+
+		$this->assertNull($this->store()->find(schema: 'page', id: 'p1'));
+		$this->assertSame('p1', $this->objectService->calls['find']['id']);
+	}//end testAFailedReadIsNullAndLogged()
+
+
+	/**
+	 * A save on a schema the context cannot point at writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testASaveOnAnUnknownSchemaWritesNothing(): void {
+		$this->context->method('apply')->willReturn(false);
+
+		$this->assertNull($this->store()->save(schema: 'nope', object: ['title' => 'x']));
+		$this->assertSame([], $this->objectService->calls);
+	}//end testASaveOnAnUnknownSchemaWritesNothing()
+
+
+	/**
+	 * An answer that is neither an array nor serialises to one is null.
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerThatIsNoRowIsNull(): void {
+		$this->context->method('apply')->willReturn(true);
+		$this->objectService->answer = new class {
+			/**
+			 * Serialises to a scalar, not a row.
+			 *
+			 * @return string
+			 */
+			public function jsonSerialize(): string {
+				return 'p1';
+			}//end jsonSerialize()
+		};
+
+		$this->assertNull($this->store()->find(schema: 'page', id: 'p1'));
+
+		$this->objectService->answer = 'p1';
+		$this->assertNull($this->store()->save(schema: 'page', object: ['title' => 'x']));
+	}//end testAnAnswerThatIsNoRowIsNull()
 }//end class

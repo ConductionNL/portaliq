@@ -226,6 +226,62 @@ function noteIn(note, locale) {
 	return lines.length > 1 ? { ...shaped, lines } : shaped
 }
 
+/** A link inside a note's line: `[words](/route)` or `[words](action:name)`. */
+const INLINE_LINK = /\[([^\]\n]+)\]\(([^)\s]+)\)/g
+
+/**
+ * A note's line as parts, its inline links resolved ("U kunt uw verzoek op elk
+ * moment [intrekken](action:withdraw)."): `{text}` for words, `{text, route}`
+ * for an in-site link and `{text, action}` for a call to action of the page.
+ * A link to anything else reads as its words. Null when the line holds no
+ * link markup, so it draws as plain text.
+ *
+ * @param {string} line The line.
+ * @return {Array<{text: string, route?: string, action?: string}>|null} The parts.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block
+ */
+export function lineParts(line) {
+	const text = String(line || '')
+	const parts = []
+	let at = 0
+	let matched = false
+	for (const match of text.matchAll(INLINE_LINK)) {
+		matched = true
+		if (match.index > at) {
+			parts.push({ text: text.slice(at, match.index) })
+		}
+		const words = match[1]
+		const target = match[2]
+		const action = target.startsWith('action:') ? target.slice('action:'.length) : ''
+		if (action !== '' && ACTION.test(action)) {
+			parts.push({ text: words, action })
+		} else if (action === '' && IN_SITE.test(target)) {
+			parts.push({ text: words, route: target })
+		} else {
+			parts.push({ text: words })
+		}
+		at = match.index + match[0].length
+	}
+	if (!matched) {
+		return null
+	}
+	if (at < text.length) {
+		parts.push({ text: text.slice(at) })
+	}
+	return parts
+}
+
+/**
+ * A line as it reads without its links: `[intrekken](action:withdraw)` reads
+ * "intrekken".
+ *
+ * @param {string} line The line.
+ * @return {string} The words.
+ */
+export function lineWords(line) {
+	return String(line || '').replace(INLINE_LINK, '$1')
+}
+
 const PLACEHOLDER = /\{([A-Za-z_][A-Za-z0-9_]*)\}/g
 const DAY = 24 * 60 * 60 * 1000
 

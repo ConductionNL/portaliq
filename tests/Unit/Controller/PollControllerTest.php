@@ -111,6 +111,70 @@ class PollControllerTest extends TestCase {
 	}//end testAnUnknownOptionAnswersUnprocessable()
 
 	/**
+	 * A refused create answers 422 for too few options and 400 otherwise,
+	 * with the service's refusal as the body.
+	 *
+	 * @return void
+	 */
+	public function testARefusedCreateAnswersItsStatus(): void {
+		$controller = $this->controller(user: $this->user('clerk-anna'), subject: null);
+		$this->doubles['polls']->method('create')->willReturnOnConsecutiveCalls(['error' => 'needs_two_options'], ['error' => 'bad_audience']);
+
+		$tooFew = $controller->create(question: 'Welke datum?');
+		$this->assertSame(expected: Http::STATUS_UNPROCESSABLE_ENTITY, actual: $tooFew->getStatus());
+		$this->assertSame(expected: ['error' => 'needs_two_options'], actual: $tooFew->getData());
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $controller->create(question: 'Welke datum?')->getStatus());
+
+	}//end testARefusedCreateAnswersItsStatus()
+
+	/**
+	 * A caller with no session answers nothing.
+	 *
+	 * @return void
+	 */
+	public function testACallerWithNoSessionAnswersNothing(): void {
+		$controller = $this->controller(user: null, subject: null);
+		$this->doubles['polls']->expects($this->never())->method('respond');
+
+		$response = $controller->respond(id: 'poll-1', optionId: 'a');
+		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());
+		$this->assertSame(expected: ['authenticated' => false], actual: $response->getData());
+
+	}//end testACallerWithNoSessionAnswersNothing()
+
+	/**
+	 * An answer is recorded for the resolved subject and returned.
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerIsRecordedForTheSubject(): void {
+		$subject = ['audience' => 'parent', 'organisation' => 'gemeente-x', 'subjectRef' => 'guardian-1'];
+		$controller = $this->controller(user: null, subject: $subject);
+		$this->doubles['polls']->expects($this->once())->method('respond')
+			->with($this->equalTo(value: 'poll-1'), $this->equalTo(value: 'a'), $this->equalTo(value: $subject))
+			->willReturn(['response' => ['optionId' => 'a']]);
+
+		$response = $controller->respond(id: 'poll-1', optionId: 'a');
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: ['response' => ['optionId' => 'a']], actual: $response->getData());
+
+	}//end testAnAnswerIsRecordedForTheSubject()
+
+	/**
+	 * A missing poll answers 404 and any other refusal 400.
+	 *
+	 * @return void
+	 */
+	public function testAMissingPollAnswersNotFoundAndOtherRefusalsBadRequest(): void {
+		$controller = $this->controller(user: null, subject: ['audience' => 'parent', 'organisation' => 'gemeente-x', 'subjectRef' => 'guardian-1']);
+		$this->doubles['polls']->method('respond')->willReturnOnConsecutiveCalls(['error' => 'not_found'], ['error' => 'invalid']);
+
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $controller->respond(id: 'poll-9', optionId: 'a')->getStatus());
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $controller->respond(id: 'poll-1', optionId: '')->getStatus());
+
+	}//end testAMissingPollAnswersNotFoundAndOtherRefusalsBadRequest()
+
+	/**
 	 * The controller over doubles, all of which can only answer methods the
 	 * real classes have.
 	 *

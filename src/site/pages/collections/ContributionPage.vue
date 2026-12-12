@@ -133,9 +133,10 @@
 				{{ recordName }}
 			</h2>
 			<!-- The way back, unless the portal's own links under the record
-			     are the way back (recordHeads `foot`). -->
+			     are the way back (recordHeads `foot`) or the portal says its
+			     trail is (recordHeads `back: false`, board rijkshuisstijl/PtCase). -->
 			<button
-				v-if="recordRows.length > 1 && !switching && ownFoot.length === 0"
+				v-if="recordRows.length > 1 && !switching && ownFoot.length === 0 && ownBack"
 				type="button"
 				class="utrecht-button utrecht-button--secondary-action"
 				data-testid="record-back"
@@ -150,17 +151,25 @@
 			{{ tr('Open a name to see everything about it.') }}
 		</p>
 
+		<!-- On a page with a published grid the parts stand in its cells (mijn-pages-on-grid REQ-MPG-003). -->
+		<PartsFrame :grid="Boolean(pageGrid)">
 		<!-- The blocks in the parts the portal places them in (blockLayout):
 		     `top` across the width, then `main` beside an `aside` column. A
 		     page that places nothing is one part that draws as before
 		     (a-portal-lays-out-contributed-blocks). -->
 		<div
 			v-for="part in parts"
-			:key="part.place"
+			:key="part.key || part.place"
 			class="pq-contribution-page__part"
 			:class="`pq-contribution-page__part--${part.place}`"
+			:style="part.style"
 			:data-place="part.place"
 			data-testid="contribution-page-part">
+			<!-- A widget of the grid that names no block (mijn-pages-on-grid REQ-MPG-006). -->
+			<GridFreeWidget
+				v-if="part.widget"
+				:widget="part.widget"
+				:portal="String((portal && portal.slug) || '')" />
 			<!-- A side-column note that stands ABOVE the blocks placed there
 			     (`at: top`, board kvk/PtStatus "Termijn" over "Afspraak");
 			     without it a note stands under them, as before. -->
@@ -171,6 +180,7 @@
 					:note="withOpenableAction(note)"
 					aside
 					:level="sectionLevel"
+					:actions="openableActions"
 					@navigate="$emit('navigate', $event)"
 					@action="openFromAction" />
 			</template>
@@ -216,6 +226,8 @@
 				:actions="portal?.greetingActions || []"
 				:comma="portal?.greetingComma !== false"
 				:dateCapitalised="portal?.greetingDateCapitalised !== false"
+				:salutation="portal?.greetingSalutation === true"
+				:dateLine="portal?.greetingDateLine || 'today'"
 				:lineStrong="portal?.greetingLineStrong || []"
 				:organisation="greetingOrganisation"
 				:t="tr"
@@ -447,6 +459,8 @@
 					:display="item.block.display || ''"
 					:link="item.block.link || null"
 					:omit="item.block.omit || []"
+					:fieldOrder="item.block.fieldOrder || []"
+					:joinFacts="item.block.joinFacts || []"
 					:t="tr"
 					:locale="lang"
 					@navigate="$emit('navigate', $event)"
@@ -708,6 +722,7 @@
 				:app="currentContribution ? currentContribution.app || '' : ''"
 				:stepsOnPage="hasStepsBlock"
 				@stepAction="stepAction = $event"
+				@offers="caseOffers = $event"
 				@navigate="$emit('navigate', $event)" />
 
 			<SlotHost
@@ -753,10 +768,12 @@
 					:note="withOpenableAction(note)"
 					aside
 					:level="sectionLevel"
+					:actions="openableActions"
 					@navigate="$emit('navigate', $event)"
 					@action="openFromAction" />
 			</template>
 		</div>
+		</PartsFrame>
 		<!-- The portal's links under the record (recordHeads `foot`, board
 		     kvk/PtStatus "Terug naar het overzicht"), outlined. -->
 		<p
@@ -839,6 +856,7 @@ import {
 	pageParts,
 	withBlockLayout,
 } from '../../lib/blockLayout.js'
+import { freeWidgetParts, gridOf, gridParts, inReadingOrder, withPageGrid } from '../../lib/pageGrid.js'
 import { withOwnBlockWords } from '../../lib/portalTexts.js'
 import { filledHead, headButtons, headLinks, recordHeadFor, trailCurrentOf } from '../../lib/recordHead.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
@@ -853,6 +871,7 @@ import {
 } from './collectionLoader.js'
 import { hiddenWhenEmpty } from './hiddenWhenEmpty.js'
 import { resolveBlocks, withoutRecordWrites } from './pageBlocks.js'
+import PartsFrame from './PartsFrame.js'
 import { showsRecordSwitcher } from './recordSwitcher.js'
 import { collectionsTranslator, pageLocale } from './translate.js'
 
@@ -896,6 +915,9 @@ export default {
 	name: 'ContributionPage',
 
 	components: {
+		PartsFrame,
+		// On demand: only a grid with a widget that names no block loads it.
+		GridFreeWidget: defineAsyncComponent(() => import('./GridFreeWidget.vue')),
 		CalendarBlock,
 		CollectionTable,
 		// On demand: only a collection that opted in with `exportPdf` loads it.
@@ -931,6 +953,11 @@ export default {
 		BlockNote: defineAsyncComponent(mijnBlocks.blockNote),
 		CalendarTiles: defineAsyncComponent(mijnBlocks.calendarTiles),
 		TimetableDay: defineAsyncComponent(mijnBlocks.timetable),
+	},
+
+	inject: {
+		// The portal's `caseRefreshSeconds` (0 = read once), from the site shell.
+		siteCaseRefreshSeconds: { default: () => () => 0 },
 	},
 
 	// The shell hands every page the whole contract (session, portal, nav, …);
@@ -987,11 +1014,15 @@ export default {
 			// The limited tables a resident asked to see whole, by block index.
 			expanded: {},
 			loader: null,
+			// Reads the open record again while the portal asks for it.
+			followTimer: null,
 			// How often the resident asked about the open record, by messages block index.
 			messagesAsked: {},
 			// The case's button at the current step, handed from the case
 			// block to the steps block (case-page-tasks-decision-dates-and-next-step T08).
 			stepAction: null,
+			// What the case screen lets the page's own words open (`withdraw`).
+			caseOffers: {},
 			// The head button that opened its call to action's form, with a
 			// count so pressing it again reopens and refocuses the form.
 			headPick: null,
@@ -1039,6 +1070,18 @@ export default {
 		},
 
 		/**
+		 * The person's unread messages, as the contributions answer counts them
+		 * (the number the inbox menu item and its tile show).
+		 *
+		 * @return {number}
+		 */
+		unreadMessages() {
+			return Array.isArray(this.contributions)
+				? 0
+				: Number(this.contributions?.unreadCount) || 0
+		},
+
+		/**
 		 * The greeting line with the portal's counted sentence after it
 		 * (`greetingCounts`), counted over the page's first cases block:
 		 * "… KVK-nummer 90412736. Je inschrijving is vandaag afgerond en één
@@ -1050,18 +1093,17 @@ export default {
 		 */
 		greetingIntro() {
 			const cases = this.blocks.find((item) => item.kind === 'cases')
-			const counted = cases
-				? greetingCountsFor(
-					this.portal?.greetingCounts,
-					{
-						rows: this.rowsOf(cases),
-						collection: cases.collection || null,
-						yourTurn: cases.block?.yourTurn || [],
-						today: this.today || new Date(),
-					},
-					this.lang,
-				)
-				: ''
+			const counted = greetingCountsFor(
+				this.portal?.greetingCounts,
+				{
+					rows: cases ? this.rowsOf(cases) : [],
+					collection: cases?.collection || null,
+					yourTurn: cases?.block?.yourTurn || [],
+					today: this.today || new Date(),
+					unread: this.unreadMessages,
+				},
+				this.lang,
+			)
 			return [this.greetingLine, counted].filter((part) => part !== '').join(' ')
 		},
 
@@ -1113,17 +1155,29 @@ export default {
 			return accountPageTranslator(this.tr, this.lang)
 		},
 
+		/**
+		 * The page's published grid, or null: then it draws through blockLayout.
+		 *
+		 * @return {object|null}
+		 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-an-unconverted-page-must-render-through-blocklayout-a-converted-one-through-its-grid-req-mpg-003
+		 */
+		pageGrid() {
+			return gridOf(this.currentPage)
+		},
+
 		blocks() {
 			// The portal's own words for what the app wrote on the page (a je-portal's "je").
+			const worded = withOwnBlockWords(this.currentPage, this.portal?.texts, this.lang)
+			const app = this.currentContribution?.app || ''
+			// A converted page draws its grid's blocks with each widget's
+			// presentation, never also blockLayout (mijn-pages-on-grid REQ-MPG-003).
+			if (this.pageGrid) {
+				return resolveBlocks(withPageGrid(worded, this.pageGrid, app, this.lang), this.currentContribution)
+			}
 			// The portal's own layout of the app's blocks: display, heading and
 			// place (a-portal-lays-out-contributed-blocks).
 			return resolveBlocks(
-				withBlockLayout(
-					withOwnBlockWords(this.currentPage, this.portal?.texts, this.lang),
-					this.portal?.blockLayout,
-					this.currentContribution?.app || '',
-					this.lang,
-				),
+				withBlockLayout(worded, this.portal?.blockLayout, app, this.lang),
 				this.currentContribution,
 			)
 		},
@@ -1190,6 +1244,9 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 		 */
 		parts() {
+			if (this.pageGrid) {
+				return inReadingOrder([...gridParts(this.visibleBlocks), ...freeWidgetParts(this.pageGrid)])
+			}
 			return pageParts(this.visibleBlocks, this.asideNotes.length > 0)
 		},
 
@@ -1410,6 +1467,35 @@ export default {
 			)
 		},
 
+		/**
+		 * Whether the open record keeps the page's own way back: not when
+		 * the portal's head says `back: false`.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md
+		 */
+		ownBack() {
+			const head = recordHeadFor(this.portal?.recordHeads, {
+				app: this.currentContribution?.app || '',
+				collection: this.recordPage?.collection || '',
+			})
+			return !(head && head.back === false)
+		},
+
+		/**
+		 * The calls to action a note's line may open now: the head's buttons
+		 * and what the case screen offers.
+		 *
+		 * @return {Array<string>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block
+		 */
+		openableActions() {
+			return [
+				...this.ownHeadButtons.map((button) => button.action),
+				...Object.keys(this.caseOffers || {}),
+			]
+		},
+
 		ownHeadButtons() {
 			if (!this.recordHeads || !this.activeRecord) {
 				return []
@@ -1602,9 +1688,61 @@ export default {
 		}
 		this.loadPage()
 		this.loadRegisteredAddress()
+		this.startFollowing()
+	},
+
+	beforeUnmount() {
+		this.stopFollowing()
 	},
 
 	methods: {
+		/**
+		 * On a record page, read the record collection again every few seconds
+		 * when the portal asks for it (`caseRefreshSeconds`), so the record's
+		 * head, its steps and every block over the open record show a status
+		 * the handler sets without a reload.
+		 *
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-an-open-record-page-follows-its-record-when-the-portal-asks-for-it
+		 */
+		startFollowing() {
+			const seconds = Number(this.siteCaseRefreshSeconds()) || 0
+			if (seconds <= 0 || !this.recordPage || this.followTimer || this.initialData) {
+				return
+			}
+			this.followTimer = setInterval(() => this.followRecord(), Math.max(5, seconds) * 1000)
+		},
+
+		/** Stop reading the record again. */
+		stopFollowing() {
+			if (this.followTimer) {
+				clearInterval(this.followTimer)
+				this.followTimer = null
+			}
+		},
+
+		/**
+		 * Read the record collection again in place; skipped while the tab is
+		 * hidden or the resident is sending something on the page.
+		 *
+		 * @return {Promise<boolean>} Whether fresh rows landed.
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-an-open-record-page-follows-its-record-when-the-portal-asks-for-it
+		 */
+		async followRecord() {
+			if (
+				!this.loader
+				|| !this.recordPage
+				|| this.pending
+				|| this.busyRow
+				|| (typeof document !== 'undefined' && document.hidden)
+			) {
+				return false
+			}
+			const collection = (this.currentContribution?.collections || []).find(
+				(c) => c && c.id === this.recordPage.collection,
+			)
+			return collection ? this.loader.follow(collection) : false
+		},
+
 		/**
 		 * The person's registered address and masked BSN, asked only when one
 		 * of the portal's notes shows `{address}` or `{bsn}`; an answer
@@ -1910,6 +2048,12 @@ export default {
 			const button = this.ownHeadButtons.find((one) => one.action === action)
 			if (button) {
 				this.openFromHead(button)
+				return
+			}
+			// Else what the case screen offers ("intrekken" inside "Uw rechten").
+			const offered = this.caseOffers?.[action]
+			if (typeof offered === 'function') {
+				offered()
 			}
 		},
 
@@ -1956,9 +2100,7 @@ export default {
 		 */
 		tilesOf(item) {
 			const inbox = routeForNav({ special: 'inbox' })
-			const unread = Array.isArray(this.contributions)
-				? 0
-				: Number(this.contributions?.unreadCount) || 0
+			const unread = this.unreadMessages
 			return item.tiles
 				.map((block, i) => {
 					const target = this.tileTarget(block)
@@ -2817,6 +2959,28 @@ export default {
    draws as if it were not there. */
 .pq-contribution-page__part--all {
 	display: contents;
+}
+
+/* A converted page: its parts in the cells of its published grid, the same
+   12 columns and row unit as a public page, without GridStack
+   (mijn-pages-on-grid REQ-MPG-003). */
+.pq-contribution-page__grid {
+	display: grid;
+	grid-template-columns: repeat(12, minmax(0, 1fr));
+	grid-auto-rows: minmax(20px, auto);
+	gap: var(--nldesign-website-grid-gap, 8px);
+	align-items: start;
+}
+
+.pq-contribution-page__part--cell {
+	min-width: 0;
+}
+
+@media (max-width: 768px) {
+	/* On a phone every cell is full width, as on a public page. */
+	.pq-contribution-page__grid {
+		display: block;
+	}
 }
 
 /* With a side column: what stands before the parts and the top part run

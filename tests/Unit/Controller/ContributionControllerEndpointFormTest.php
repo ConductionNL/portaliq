@@ -99,6 +99,10 @@ use OCA\Portaliq\Service\WriteRefusal;
  * @uses   \OCA\Portaliq\Service\Intake\VisibleWhenComparison
  * @uses   \OCA\Portaliq\Service\Intake\VisibleWhenLocal
  * @uses   \OCA\Portaliq\Contribution\ProfilePrefillKey
+ * @uses \OCA\Portaliq\Contribution\ChoiceSubmitLabelKey
+ * @uses \OCA\Portaliq\Contribution\CreateFollowUpKeys
+ * @uses \OCA\Portaliq\Contribution\InboxFormActionNormaliser
+ * @uses \OCA\Portaliq\Contribution\SessionPartyField
  */
 class ContributionControllerEndpointFormTest extends TestCase {
 
@@ -280,7 +284,6 @@ class ContributionControllerEndpointFormTest extends TestCase {
 			writer: $writer,
 			fileWriter: $this->createMock(originalClassName: PortalFileWriter::class),
 			fileReader: $this->createMock(originalClassName: PortalFileReader::class),
-			schemaReader: $schemas,
 			inboxReader: $this->createMock(originalClassName: PortalInboxReader::class),
 			auditHook: $this->createMock(originalClassName: PortalAuditHook::class),
 			forwarder: $this->forwarder(status: $status, body: $body),

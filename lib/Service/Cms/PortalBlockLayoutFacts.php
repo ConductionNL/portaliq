@@ -1,0 +1,202 @@
+<?php
+
+/**
+ * Portaliq Portal Block Layout Facts
+ *
+ * The order a detail block draws its facts in (`fieldOrder`) and the facts
+ * it reads as one (`joinFacts`), as board rijkshuisstijl/PtCase draws 'Uw
+ * verzoek': Periode as one line ('1 januari 2025 tot 1 november 2026'),
+ * Contact after Behandeld door. A name is a field, or `<field>:<label>` for
+ * one fact of a field of facts (`format: facts`) by the label it is stored
+ * under. Each key is held to a fixed shape; anything else is left out.
+ *
+ * @category Service
+ * @package  OCA\Portaliq\Service\Cms
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-order-a-detail-blocks-facts-and-read-some-as-one
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Portaliq\Service\Cms;
+
+/**
+ * Holds a detail block's fieldOrder and joinFacts to a fixed shape.
+ *
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-order-a-detail-blocks-facts-and-read-some-as-one
+ */
+class PortalBlockLayoutFacts {
+
+	/**
+	 * A field name, optionally with one fact's stored label after a colon.
+	 */
+	public const NAME = '/^[A-Za-z_][A-Za-z0-9_]{0,79}(:[^\x00-\x1f\x7f]{1,80})?$/u';
+
+	/**
+	 * A field name alone.
+	 */
+	private const FIELD = '/^[A-Za-z_][A-Za-z0-9_]{0,79}$/';
+
+	/**
+	 * At most this many names in an order.
+	 */
+	private const MAX_ORDER = 20;
+
+	/**
+	 * At most this many joins in a block.
+	 */
+	private const MAX_JOINS = 5;
+
+	/**
+	 * A join reads two to this many facts as one.
+	 */
+	private const MAX_JOINED = 4;
+
+	/**
+	 * A label or a template is at most this long.
+	 */
+	private const TEXT_LENGTH = 120;
+
+	/**
+	 * The detail block's fieldOrder and joinFacts, each only when kept.
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 *
+	 * @return array<string, mixed> The fieldOrder and joinFacts.
+	 */
+	public function forEntry(array $entry): array {
+		$out   = [];
+		$order = $this->order(order: ($entry['fieldOrder'] ?? null));
+		if ($order !== []) {
+			$out['fieldOrder'] = $order;
+		}
+
+		$joins = [];
+		if (is_array($entry['joinFacts'] ?? null) === true) {
+			foreach ($entry['joinFacts'] as $join) {
+				$kept = $this->join(join: $join);
+				if ($kept !== []) {
+					$joins[] = $kept;
+				}
+			}
+		}
+
+		if ($joins !== []) {
+			$out['joinFacts'] = array_slice($joins, 0, self::MAX_JOINS);
+		}
+
+		return $out;
+	}//end forEntry()
+
+	/**
+	 * The names of a fieldOrder: each a field or `<field>:<label>`, once, at
+	 * most twenty.
+	 *
+	 * @param mixed $order The list as stored.
+	 *
+	 * @return array<int, string> The names.
+	 */
+	private function order(mixed $order): array {
+		if (is_array($order) === false) {
+			return [];
+		}
+
+		$names = [];
+		foreach ($order as $name) {
+			if (is_string($name) === true && preg_match(self::NAME, $name) === 1 && in_array($name, $names, true) === false) {
+				$names[] = $name;
+			}
+		}
+
+		return array_slice($names, 0, self::MAX_ORDER);
+	}//end order()
+
+	/**
+	 * One join: a field of facts, two to four of its facts by stored label,
+	 * the joined fact's label and a template holding `{1}` (per language in
+	 * `labels` and `templates`).
+	 *
+	 * @param mixed $join The join as stored.
+	 *
+	 * @return array<string, mixed> The join, or empty.
+	 */
+	private function join(mixed $join): array {
+		if (is_array($join) === false || is_array($join['facts'] ?? null) === false) {
+			return [];
+		}
+
+		$field    = $this->text(value: ($join['field'] ?? ''));
+		$label    = $this->text(value: ($join['label'] ?? ''));
+		$template = $this->text(value: ($join['template'] ?? ''));
+		$facts    = array_values(array_unique(array_filter(array_map(fn (mixed $fact): string => $this->text(value: $fact), $join['facts']))));
+		if (preg_match(self::FIELD, $field) !== 1 || $label === '' || str_contains($template, '{1}') === false
+			|| count($facts) < 2 || count($facts) > self::MAX_JOINED
+		) {
+			return [];
+		}
+
+		$out    = ['field' => $field, 'facts' => $facts, 'label' => $label, 'template' => $template];
+		$labels = $this->perLanguage(texts: ($join['labels'] ?? null), must: '');
+		if ($labels !== []) {
+			$out['labels'] = $labels;
+		}
+
+		$templates = $this->perLanguage(texts: ($join['templates'] ?? null), must: '{1}');
+		if ($templates !== []) {
+			$out['templates'] = $templates;
+		}
+
+		return $out;
+	}//end join()
+
+	/**
+	 * Texts per language ('en', 'en-GB'), each kept only when it holds `$must`.
+	 *
+	 * @param mixed  $texts The texts as stored.
+	 * @param string $must  What each text must hold ('' for anything).
+	 *
+	 * @return array<string, string> The texts.
+	 */
+	private function perLanguage(mixed $texts, string $must): array {
+		if (is_array($texts) === false) {
+			return [];
+		}
+
+		$out = [];
+		foreach ($texts as $locale => $text) {
+			$text = $this->text(value: $text);
+			if (is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1
+				&& $text !== '' && ($must === '' || str_contains($text, $must) === true)
+			) {
+				$out[$locale] = $text;
+			}
+		}
+
+		return $out;
+	}//end perLanguage()
+
+	/**
+	 * A scalar as trimmed text, '' when it is too long or no scalar.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string The text.
+	 */
+	private function text(mixed $value): string {
+		if (is_string($value) === false) {
+			return '';
+		}
+
+		$text = trim($value);
+		return (mb_strlen($text) > self::TEXT_LENGTH) ? '' : $text;
+	}//end text()
+}//end class

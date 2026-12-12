@@ -24,6 +24,7 @@ import {
 	asideOf,
 	asideStacks,
 	cellStyle,
+	columnGapOf,
 	isAsideRun,
 	liftHalvesRows,
 	rowBandsOf,
@@ -262,4 +263,14 @@ test('the grid paints a toned run edge to edge on its container and only the mai
 	const app = readFileSync(join(ROOT, 'src/site/App.vue'), 'utf8')
 	assert.match(app, /:widgets="regions\.main"\s+v-bind="gridContext"\s+:rowBands="pageRowBands"/)
 	assert.equal((app.match(/:rowBands=/g) || []).length, 1)
+})
+
+test('a page names the room between its columns, 0 to 160 pixels', () => {
+	assert.equal(columnGapOf({ columnGap: 40 }), 40)
+	assert.equal(columnGapOf({ columnGap: '24' }), 24)
+	assert.equal(columnGapOf({ columnGap: 0 }), 0)
+	assert.equal(columnGapOf({ columnGap: 200 }), null)
+	assert.equal(columnGapOf({ columnGap: 'wide' }), null)
+	assert.equal(columnGapOf({}), null)
+	assert.equal(columnGapOf(null), null)
 })

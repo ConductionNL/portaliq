@@ -13,11 +13,16 @@
 export const metaOf = {
 	key: 'nlHeading',
 	group: 'content',
-	label: 'Kop',
+	label: 'Heading',
 	nlds: 'Heading',
 	synonyms: ['titel', 'kop', 'heading', 'hoofdstuk', 'tussenkop'],
+	description: 'A heading above part of the page.',
+	sampleContent: {
+		text: 'Afval scheiden',
+		level: 2,
+	},
 	fields: [
-		{ name: 'text', kind: 'string', label: 'Tekst' },
+		{ name: 'text', required: true, kind: 'string', label: 'Tekst' },
 		{ name: 'level', kind: 'number', label: 'Niveau 1 tot 6' },
 	],
 	defaultSize: { gridWidth: 12, gridHeight: 1 },

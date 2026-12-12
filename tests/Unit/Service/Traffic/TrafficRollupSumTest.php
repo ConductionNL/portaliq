@@ -232,4 +232,36 @@ class TrafficRollupSumTest extends TestCase {
 		$this->assertSame([['term' => 'zwemmen', 'count' => 4], ['term' => 'parkeren', 'count' => 3]], $summed['zeroResultSearches']);
 		$this->assertSame(3, $summed['searchesWithoutCount']);
 	}//end testARollupPortalSumsItsMembers()
+
+	/**
+	 * A member whose maps, lists, pages and dimensions are malformed adds
+	 * nothing to them; its well-formed dimension still sums.
+	 *
+	 * @return void
+	 */
+	public function testMalformedShapesOfAMemberAddNothing(): void {
+		$clean  = $this->record('a');
+		$messy  = [
+			'portal' => 'b',
+			'events' => 'not a map',
+			'referrers' => 'not a list',
+			'transitions' => ['not a row', ['from' => '', 'to' => '']],
+			'pages' => ['not a row', ['path' => '  '], ['views' => 3]],
+			'customDimensions' => ['bad' => 'not a map', 'district' => ['north' => 2]],
+		];
+		$alone  = (new TrafficRollupSum())->sum(portal: 'rollup', date: '2026-09-04', members: ['a'], records: [$clean], aggregatedAt: 'now');
+		$summed = (new TrafficRollupSum())->sum(portal: 'rollup', date: '2026-09-04', members: ['a', 'b'], records: [$clean, $messy], aggregatedAt: 'now');
+
+		foreach (['events', 'referrers', 'transitions', 'pages'] as $key) {
+			$this->assertSame($alone[$key], $summed[$key], $key);
+		}
+
+		$this->assertSame(['north' => 2], $summed['customDimensions']['district']);
+		$this->assertArrayNotHasKey('bad', $summed['customDimensions']);
+		$messy['pages'] = 'not a list';
+		$messy['customDimensions'] = 'not a map';
+		$again = (new TrafficRollupSum())->sum(portal: 'rollup', date: '2026-09-04', members: ['a', 'b'], records: [$clean, $messy], aggregatedAt: 'now');
+		$this->assertSame($alone['pages'], $again['pages']);
+		$this->assertSame($alone['customDimensions'], $again['customDimensions']);
+	}//end testMalformedShapesOfAMemberAddNothing()
 }//end class

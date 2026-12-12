@@ -136,4 +136,17 @@ class ProductVariantsTest extends TestCase {
 		$this->assertSame(expected: '62.40', actual: $own['fee']['amount']);
 		$this->assertSame(expected: '62.40', actual: $plain['fee']['amount']);
 	}//end testTheFeeOfTheChosenVariant()
+
+	/**
+	 * An entry that is no list is left out, and so is one whose fields are
+	 * not text or numbers; a numeric price is read as written.
+	 *
+	 * @return void
+	 */
+	public function testNormaliseSkipsNonListsAndNonTextFields(): void {
+		$this->assertSame(
+			expected: [['id' => 'a', 'name' => 'A', 'amount' => '12.50', 'currency' => 'EUR', 'per' => '', 'description' => '']],
+			actual: ProductVariants::normalise(value: ['junk', ['id' => 'b', 'name' => ['B'], 'price' => '5'], ['id' => 'a', 'name' => 'A', 'price' => 12.5, 'description' => null]])
+		);
+	}//end testNormaliseSkipsNonListsAndNonTextFields()
 }//end class

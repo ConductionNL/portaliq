@@ -22,7 +22,6 @@ namespace OCA\Portaliq\Listener;
 
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\Portaliq\Kernel\AppIdentity;
 use OCP\EventDispatcher\Event;
 use Throwable;
 
@@ -40,7 +39,7 @@ trait SchemaWriteGuard {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-form-binding-names-its-destination-and-is-valid-against-it-req-pifo-007
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-form-binding-names-its-destination-and-is-valid-against-it-req-pifo-007
 	 * @spec openspec/changes/archive/2026-10-09-portal-cms-content-model/tasks.md#task-3
 	 * @spec openspec/specs/portal-notices/spec.md#requirement-page-editors-manage-notices-req-omn-003
 	 * @spec openspec/specs/site-page-seo-history-and-media/spec.md
@@ -66,18 +65,17 @@ trait SchemaWriteGuard {
 	 * @spec exclude shared schema recognition of the schema guards
 	 */
 	private function guardsSchema(string $schema): bool {
+		if ($schema === '') {
+			return false;
+		}
+
 		try {
-			$guarded = $this->container->get('OCA\\OpenRegister\\Db\\SchemaMapper')
-				->findByApplicationAndSlug(slug: self::GUARDED_SCHEMA, application: AppIdentity::APP_ID);
+			$mapper = $this->container->get('OCA\\OpenRegister\\Db\\SchemaMapper');
+
+			return (new SchemaIdMemo())->isSchema(mapper: $mapper, schemaId: $schema, slug: self::GUARDED_SCHEMA);
 		} catch (Throwable $e) {
 			$this->logger->warning('Portaliq: ' . self::GUARD_NAME . ' could not read the schema', ['reason' => $e->getMessage()]);
 			return false;
 		}
-
-		if ($guarded === null || $schema === '') {
-			return false;
-		}
-
-		return $schema === (string)$guarded->getId();
 	}//end guardsSchema()
 }//end trait

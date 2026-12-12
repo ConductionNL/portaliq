@@ -1049,6 +1049,39 @@ class SessionControllerTest extends TestCase {
 	}//end testIndexServesTheCompanysClaims()
 
 	/**
+	 * The session serves the person's salutation and the sign-in before this
+	 * one; a number, an empty value, a bad language key or no time is left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-session-serves-the-persons-salutation
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-login-keeps-the-time-of-the-sign-in-before-it
+	 */
+	public function testIndexServesTheSalutationAndThePreviousSignIn(): void {
+		$session = $this->createMock(PortalSessionService::class);
+		$session->method('resolveFromBearer')->willReturn(self::SUBJECT);
+		$cases = [
+			'esther' => [
+				['salutation' => ' mevrouw Van Dam ', 'salutations' => ['en' => 'Ms Van Dam', 'de' => ' ', 'bad key' => 'x', 'fr' => '12'], 'previousLoginAt' => '2026-11-28T19:12:00+01:00'],
+				['mevrouw Van Dam', ['en' => 'Ms Van Dam'], '2026-11-28T19:12:00+01:00'],
+			],
+			'a number and no time' => [['salutation' => '123456782', 'previousLoginAt' => 'gisteren'], ['', [], '']],
+			'no account' => [null, ['', [], '']],
+		];
+		foreach ($cases as $label => [$account, [$salutation, $salutations, $previous]]) {
+			$accounts = $this->createMock(PortalAccountService::class);
+			$accounts->method('findBySubjectRef')->willReturn($account === null ? null : $account + ['subjectRef' => 's1']);
+
+			$data = $this->controller(session: $session, accounts: $accounts)->index()->getData();
+
+			$this->assertSame($salutation, $data['salutation'], $label);
+			$this->assertSame($salutations, $data['salutations'], $label);
+			$this->assertSame($previous, $data['previousLoginAt'], $label);
+		}
+
+	}//end testIndexServesTheSalutationAndThePreviousSignIn()
+
+	/**
 	 * An OIDC sign-in for an account an app invited as `employer` keeps that
 	 * audience, whatever the claim map proposes.
 	 *
@@ -1882,4 +1915,50 @@ class SessionControllerTest extends TestCase {
 
 	}//end portalOffering()
 
+
+	/**
+	 * A broker-routed sign-in started on a site page carries that page along.
+	 *
+	 * @return void
+	 */
+	public function testOidcStartForwardsTheSitePageToTheBroker(): void {
+		$loginConfig = $this->createMock(OrganisationLoginConfig::class);
+		$loginConfig->method('loginRouteFor')->willReturnMap([['gemeente-x', 'digid', 'broker']]);
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->method('linkToRoute')->willReturnCallback(
+			static fn (string $route, array $parameters = []): string => $route === 'portaliq.portalPage.site' ? '/apps/portaliq/site' : '/'.$route.'?'.http_build_query($parameters)
+		);
+
+		$response = $this->controller(
+			session: $this->createMock(PortalSessionService::class),
+			urlGenerator: $urls,
+			loginConfig: $loginConfig
+		)->oidcStart(org: 'gemeente-x', provider: 'digid', returnTo: '/apps/portaliq/site?route=/mijn');
+
+		$this->assertSame(
+			'/portaliq.brokerSession.start?'.http_build_query(['org' => 'gemeente-x', 'provider' => 'digid', 'returnTo' => '/apps/portaliq/site?route=/mijn']),
+			$response->getRedirectURL()
+		);
+	}//end testOidcStartForwardsTheSitePageToTheBroker()
+
+	/**
+	 * An end-session endpoint that already carries a query is extended with `&`.
+	 *
+	 * @return void
+	 */
+	public function testLogoutExtendsABrokerLogoutUrlThatHasAQuery(): void {
+		$session = $this->createMock(PortalSessionService::class);
+		$session->method('resolveFromBearer')->willReturn(['organisation' => 'gemeente-x', 'provider' => 'digid'] + self::SUBJECT);
+		$orgConfig = $this->createMock(PortalOrganisationConfigService::class);
+		$orgConfig->method('resolveOidcConfig')->willReturn($this->oidcConfigFixture());
+		$oidc = $this->createMock(OidcClientService::class);
+		$oidc->method('discover')->willReturn(['end_session_endpoint' => 'https://broker.example/logout?realm=x'] + $this->discoveryFixture());
+		$urlGenerator = $this->createMock(IURLGenerator::class);
+		$urlGenerator->method('linkToRoute')->willReturn('/apps/portaliq/site');
+		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(fn (string $url) => 'https://portal.example' . $url);
+
+		$data = $this->controller(session: $session, orgConfig: $orgConfig, oidc: $oidc, urlGenerator: $urlGenerator)->logout()->getData();
+
+		$this->assertStringStartsWith('https://broker.example/logout?realm=x&client_id=rp-client-1&', $data['logoutUrl']);
+	}//end testLogoutExtendsABrokerLogoutUrlThatHasAQuery()
 }//end class

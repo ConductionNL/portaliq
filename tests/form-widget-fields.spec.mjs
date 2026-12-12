@@ -244,28 +244,24 @@ test("a started checkbox group must reach its minimum; an empty one is the requi
 	assert.deepEqual(minimumErrors(fields, { c: [] }), {})
 })
 
-test('the palette adds a field only with a form selected, and never by drag', () => {
-	const palette = source('src/editor/WidgetPalettePanel.vue')
-	assert.match(palette, /formFieldGroup\(this\.query, this\.formSelected\)/)
-	assert.match(palette, /:disabled="!group\.enabled"/)
-	assert.match(palette, /this\.\$emit\('chooseField', field\.key\)/)
-	const fieldButtons = palette.slice(
-		palette.indexOf('widget-palette-fields'),
-		palette.indexOf('</template>', palette.indexOf('widget-palette-fields')),
-	)
-	assert.doesNotMatch(fieldButtons, /draggable/)
+test('the picker offers no single field: Formulieren holds the form widgets', () => {
+	const editor = source('src/editor/PageGridEditor.vue')
+	assert.doesNotMatch(editor, /chooseField|addFormField|formSelected/)
+	assert.match(source('src/lib/widgetPalette.js'), /\{ group: 'forms', label: 'Formulieren' \}/)
 })
 
-test("the inspector edits a form's fields as a list and the palette adds to it", () => {
+test("the dialog edits a form's fields as a list", () => {
 	const editor = source('src/editor/PageGridEditor.vue')
-	assert.match(editor, /:formSelected="formSelected"/)
-	assert.match(editor, /@chooseField="addFormField"/)
-	assert.match(editor, /<FormFieldList/)
-	// A field from the palette goes through the same write as an inspector
-	// edit: onto the bound form row when there is one, else onto the widget
-	// (T11b, tests/form-row-fields.spec.mjs).
-	assert.match(editor, /this\.writeFormFields\(\s*addField\(this\.formFieldsShown, type, this\.formFieldInto\),?\s*\)/)
-	assert.match(editor, /if \(!this\.formRow\) \{\s*this\.editor\.setProp\('fields', list\)/)
+	// Fields are added in the form's dialog, through the same write as an
+	// edit there: onto the bound form row when there is one, else onto the
+	// widget (T11b, tests/form-row-fields.spec.mjs).
+	assert.match(editor, /<CnWidgetSettingsModal/)
+	const form = source('src/editor/FieldListForm.vue')
+	assert.match(form, /<FormRowFieldsControl/)
+	assert.match(form, /return this\.widgetKey === 'form' && field\.name === 'fields'/)
+	const control = source('src/editor/FormRowFieldsControl.vue')
+	assert.match(control, /<FormFieldList/)
+	assert.match(control, /if \(!this\.formRow\) \{\s*this\.\$emit\('update:fields', list\)/)
 	const catalogue = source('src/lib/pageWidgetCatalogue.js')
 	assert.match(
 		catalogue,
@@ -524,7 +520,7 @@ test('FormBlock draws a group as a fieldset with its legend and checks its field
 	assert.match(block, /:is="section\.group \? 'fieldset' : 'div'"/)
 	assert.match(block, /v-for="field in section\.fields"/)
 	assert.match(block, /utrecht-form-fieldset__legend/)
-	assert.match(block, /return answerFields\(this\.fields\)/)
+	assert.match(block, /return answerFields\(this\.declared\)/)
 	assert.match(block, /explainsOptional\(this\.answering\.map/)
 	assert.match(block, /v-if="!answering\.length"/)
 })
@@ -534,7 +530,7 @@ test('the inspector lists a group\'s fields under it and adds into the group', (
 	assert.match(list, /v-for="\(field, index\) in rows"/)
 	assert.match(list, /@click="\$emit\('add', field\.id\)"/)
 	assert.match(list, /:disabled="readonly \|\| field\.\$first"/)
-	const editor = source('src/editor/PageGridEditor.vue')
-	assert.match(editor, /@add="openFieldPalette"/)
-	assert.match(editor, /this\.formFieldInto = ''/)
+	const control = source('src/editor/FormRowFieldsControl.vue')
+	assert.match(control, /@add="openFieldChoice"/)
+	assert.match(control, /this\.addingInto = typeof into === 'string' \? into : ''/)
 })

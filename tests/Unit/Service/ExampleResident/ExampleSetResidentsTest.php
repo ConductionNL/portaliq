@@ -9,6 +9,7 @@ namespace OCA\Portaliq\Tests\Unit\Service\ExampleResident;
 
 use OCA\Portaliq\Service\ExampleResident\ExampleResidentStore;
 use OCA\Portaliq\Service\ExampleResident\ExampleSetResidents;
+use OCA\Portaliq\Tests\Unit\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -288,4 +289,31 @@ class ExampleSetResidentsTest extends TestCase {
 
 		rmdir($folder);
 	}//end testEveryFragmentAndResidentIsAsRecorded()
+
+
+	/**
+	 * A service under the record's name that cannot read a record counts as no record service.
+	 *
+	 * @return void
+	 */
+	public function testAServiceThatCannotReadIsNoRecordService(): void {
+		$residents = new ExampleSetResidents(container: $this->containerWith(records: new \stdClass()), store: $this->storeStandIn());
+
+		$this->assertFalse($residents->available());
+	}
+
+	/**
+	 * A fragment folder that cannot be listed declares nobody, so no portal has a resident.
+	 *
+	 * @return void
+	 */
+	public function testAFolderThatCannotBeListedDeclaresNobody(): void {
+		FunctionShadow::answer('glob', static fn (string $pattern, int $flags = 0): mixed => false);
+
+		try {
+			$this->assertSame([], $this->residents()->residentsOf(portal: 'zuiddrecht'));
+		} finally {
+			FunctionShadow::reset();
+		}
+	}
 }

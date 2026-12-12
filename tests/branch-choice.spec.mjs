@@ -19,6 +19,16 @@ import { createPortalApi } from '../src/shared/portalApi.js'
 import { instance } from './support/page-instance.mjs'
 import { loadSfc, renderSfc } from './support/render-sfc.mjs'
 
+// The caller hands the adapter the store that keeps the bearer (the site keeps
+// it per tab); the adapter has no default store since the legacy localStorage
+// bearer was removed. This one reads the window stub each test sets up.
+const bearerStore = {
+	getToken: () => globalThis.window.localStorage.getItem('portaliq_token'),
+	setToken: (token) => (token
+		? globalThis.window.localStorage.setItem('portaliq_token', token)
+		: globalThis.window.localStorage.removeItem('portaliq_token')),
+}
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const BASE = '/apps/portaliq/portal/api'
 const SWITCHER = 'src/site/components/BranchSwitcher.vue'
@@ -95,7 +105,7 @@ test('the branches are read with the bearer, and a failure reads as none', async
 		{ status: 200, body: { branch: '', restricted: false, branches: BRANCHES } },
 		{ status: 401, body: {} },
 	])
-	const api = createPortalApi({ apiBase: BASE })
+	const api = createPortalApi({ apiBase: BASE }, bearerStore)
 	assert.deepEqual(await api.fetchBranches(), {
 		branch: '',
 		restricted: false,
@@ -115,7 +125,7 @@ test('choosing a branch stores the new bearer, and a refusal stores nothing', as
 		{ status: 200, body: { token: 'token-2', branch: '000087654321' } },
 		{ status: 403, body: { error: 'branch_refused' } },
 	])
-	const api = createPortalApi({ apiBase: BASE })
+	const api = createPortalApi({ apiBase: BASE }, bearerStore)
 	assert.deepEqual(await api.chooseBranch('000087654321'), { ok: true })
 	assert.equal(calls[0].url, `${BASE}/session/branch`)
 	assert.equal(calls[0].init.method, 'POST')

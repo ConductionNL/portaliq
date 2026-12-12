@@ -121,6 +121,44 @@ function confirmationIn(confirmation, words) {
 }
 
 /**
+ * One card beside the form in the language: its title, text, lines and links.
+ *
+ * @param {object} card The card.
+ * @param {object|undefined} words The card's translated words.
+ * @return {object} The card.
+ */
+function cardIn(card, words) {
+	if (!card || typeof card !== 'object' || !words || typeof words !== 'object') {
+		return card
+	}
+	const out = withText(card, words, ['title', 'text'])
+	for (const key of ['items', 'links']) {
+		if (Array.isArray(words[key])) {
+			out[key] = words[key]
+		}
+	}
+	return out
+}
+
+/**
+ * One step's button words in the language: `next`, and the `back` link's label.
+ *
+ * @param {object} own The step's button words.
+ * @param {object|undefined} words Their translation.
+ * @return {object} The button words.
+ */
+function mergedButtons(own, words) {
+	if (!own || typeof own !== 'object' || !words || typeof words !== 'object') {
+		return own
+	}
+	const out = withText(own, words, ['next'])
+	if (own.back && typeof own.back === 'object' && words.back && typeof words.back === 'object') {
+		out.back = withText(own.back, words.back, ['label', 'href'])
+	}
+	return out
+}
+
+/**
  * The form's render in the page's language. Without a translation for that
  * language the render comes back as it is.
  *
@@ -147,6 +185,16 @@ export function inLanguage(render, lang) {
 	const settings = withText(render.settings || {}, words, ['confirmationText'])
 	if (words.intro && typeof words.intro === 'object' && render.settings && render.settings.intro) {
 		settings.intro = { ...render.settings.intro, ...words.intro }
+	}
+	// The cards beside the form and each step's button words (board rijkshuisstijl/PtForm).
+	if (Array.isArray(words.aside) && words.aside.length > 0 && render.settings && Array.isArray(render.settings.aside)) {
+		// A translation carries words only: each card keeps its own numbering and tone.
+		settings.aside = render.settings.aside.map((card, index) => cardIn(card, words.aside[index]))
+	}
+	if (words.stepButtons && typeof words.stepButtons === 'object' && render.settings && render.settings.stepButtons) {
+		settings.stepButtons = Object.fromEntries(
+			Object.entries(render.settings.stepButtons).map(([id, own]) => [id, mergedButtons(own, words.stepButtons[id])]),
+		)
 	}
 	if (words.confirmation && typeof words.confirmation === 'object') {
 		settings.confirmation = confirmationIn(settings.confirmation, words.confirmation)

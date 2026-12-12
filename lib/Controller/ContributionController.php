@@ -51,6 +51,7 @@ use OCA\Portaliq\Contribution\ActionChoice;
 use OCA\Portaliq\Contribution\ActionScopeResolver;
 use OCA\Portaliq\Contribution\FieldMap;
 use OCA\Portaliq\Contribution\SessionPartyField;
+use OCA\Portaliq\Contribution\SubjectCollectionRows;
 use OCA\Portaliq\Service\FirstOpenMark;
 use OCA\Portaliq\Service\Identity\MandatedFiling;
 use OCA\Portaliq\Contribution\RowActionFiles;
@@ -81,7 +82,6 @@ use OCA\Portaliq\Kernel\Contracts\PortalPdfExportInterface;
 use OCA\Portaliq\Kernel\Contracts\AccountExportInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalRateLimitInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalSchemaReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalTaskGatewayInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalUserDisplayNamesInterface;
@@ -89,7 +89,7 @@ use OCA\Portaliq\Kernel\Contracts\SubmissionReceiptServiceInterface;
 use OCA\Portaliq\Kernel\Support\PortalBranchScope;
 use OCA\Portaliq\Service\OnCaseCreate;
 use OCA\Portaliq\Service\NamedResident;
-use OCA\Portaliq\Service\CaseTypeColumns\ColumnOverrides;
+use OCA\Portaliq\Service\Cms\PortalPageGrids;
 use OCA\Portaliq\Service\PortalCrossRefGuard;
 use OCA\Portaliq\Service\PortalUserDisplayNames;
 use OCA\Portaliq\Kernel\Support\SessionTrust;
@@ -134,7 +134,7 @@ use OCA\Portaliq\Kernel\Contracts\PublicIndexKindsInterface;
  * fail-closed authorisation guards on an auth edge (ADR-005), one per attack
  * surface; collapsing them would trade auditability for a score.
  * @SuppressWarnings(PHPMD.ExcessiveParameterList)   -- one dependency per
- * distinct scoped OpenRegister capability (read/write/file/schema/inbox/audit),
+ * distinct scoped OpenRegister capability (read/write/file/inbox/audit),
  * ADR-022; folding them into a facade would hide which security boundary each
  * handler actually exercises.
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)     -- one handler per public
@@ -163,7 +163,6 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @param PortalObjectWriterInterface $writer Subject-scoped OR writer.
 	 * @param PortalFileWriterInterface $fileWriter Subject-scoped OR file attach.
 	 * @param PortalFileReaderInterface $fileReader Subject-scoped OR file list/download.
-	 * @param PortalSchemaReaderInterface $schemaReader Scoped OR schema-definition reader.
 	 * @param PortalInboxReaderInterface $inboxReader Cross-app inbox aggregation + unread count (portal-inbox-v2).
 	 * @param PortalAuditHookInterface $auditHook Fail-safe audit-record call site (download).
 	 * @param PortalActionForwarderInterface $forwarder Transport half of the A6 action forward
@@ -239,6 +238,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 *                                           names a mandate is refused.
 	 * @param AccountExportInterface|null $accountExport Packs everything the resident's screens read as one zip
 	 *                                                   behind a mailed one-time link. Absent answers 404.
+	 * @param PortalPageGrids|null        $pageGrids     The published grids of the serving portal's Mijn pages, read server-side.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -248,7 +248,6 @@ class ContributionController extends Controller implements PortalProtected {
 		private readonly PortalObjectWriterInterface $writer,
 		private readonly PortalFileWriterInterface $fileWriter,
 		private readonly PortalFileReaderInterface $fileReader,
-		private readonly PortalSchemaReaderInterface $schemaReader,
 		private readonly PortalInboxReaderInterface $inboxReader,
 		private readonly PortalAuditHookInterface $auditHook,
 		private readonly PortalActionForwarderInterface $forwarder,
@@ -284,6 +283,7 @@ class ContributionController extends Controller implements PortalProtected {
 		private readonly ?FormUploadGrantsInterface $uploadGrants = null,
 		private readonly ?MandatedFiling $mandatedFiling = null,
 		private readonly ?AccountExportInterface $accountExport = null,
+		private readonly ?PortalPageGrids $pageGrids = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -434,6 +434,7 @@ class ContributionController extends Controller implements PortalProtected {
 
 		$aggregate = $this->registry->aggregateFor($subject);
 		$aggregate = $this->withPortalNavigation(aggregate: $aggregate);
+		$aggregate = $this->withPageGrids(aggregate: $aggregate);
 		$aggregate = $this->withExportAvailability(aggregate: $aggregate);
 		$aggregate['unreadCount'] = $this->inboxReader->unreadCount(subject: $subject, aggregate: $aggregate);
 		// Announce the "Mijn taken" surface (portal-task-delivery) for
@@ -452,6 +453,28 @@ class ContributionController extends Controller implements PortalProtected {
 
 		return new JSONResponse($aggregate);
 	}//end index()
+
+	/**
+	 * Each converted contribution page with the published grid of the serving
+	 * portal, read server-side and arranged against what this resident gets
+	 * (mijn-pages-on-grid REQ-MPG-003, REQ-MPG-004). Without the reader the
+	 * pages render through blockLayout as before.
+	 *
+	 * @param array<string, mixed> $aggregate The aggregate after the portal's navigation.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-2
+	 */
+	private function withPageGrids(array $aggregate): array {
+		if ($this->pageGrids === null) {
+			return $aggregate;
+		}
+
+		// A request that names no portal reads as '' (no grids), not null: the
+		// aggregate of a resident outside any portal still answers 200.
+		return $this->pageGrids->withGrids(aggregate: $aggregate, portal: ($this->requestedPortal->slug(request: $this->request) ?? ''));
+	}//end withPageGrids()
 
 	/**
 	 * The portal's life domains with something for this resident
@@ -1447,43 +1470,12 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @spec openspec/changes/archive/2026-10-09-cases-export-own-data-pdf/tasks.md#t02
 	 */
 	private function screenRows(array $subject, array $match, string $register, string $schema): array {
-		$collection = $match['collection'];
-		// A session with no organisation reads nothing of an organisation-scoped schema
-		// (operate-portals-per-organisation REQ-OPO-002).
-		if ($this->withoutTenant(subject: $subject, schema: $schema) === true) {
-			return [];
-		}
-
-		$objects = $this->readRows(subject: $subject, match: $match, register: $register, schema: $schema);
-
-		// Change signin-eherkenning-branch D2: a branch session sees its branch only.
-		$objects = $this->branches->rows(subject: $subject, collection: $collection, rows: $objects);
-
-		// A row waits until its moment has passed on the server clock
-		// (site-school-blocks, `visibleFromField`).
-		$objects = $this->visibleFromGate->rows(rows: $objects, collection: $collection);
-
-		$hidden = ($this->caseTypes?->hiddenForCollection(request: $this->request, subject: $subject, collection: $collection) ?? []);
-		if ($hidden !== []) {
-			// A case of a type this portal does not show leaves the list
-			// (operate-show-per-case-type REQ-OSC-002).
-			$objects = array_values(
-				array_filter(
-					$objects,
-					fn ($row): bool => (is_array($row) === false || $this->caseTypes?->rowIsHidden(row: $row, collection: $collection, hidden: $hidden) !== true)
-				)
-			);
-		}
-
-		// A `render: "user"` column answers the user's name, never the user id
-		// (contribution-user-display-name).
-		$objects = $this->userNames->rows(rows: $objects, collection: $collection);
-
-		// A case card names its case's type, as Mijn zaken does
-		// (site-mijn-omgeving-components REQ-SMO-030).
-		$objects = ($this->typeNames?->stampRows(rows: $objects, collection: $collection) ?? $objects);
-
-		return $this->columnsFor(subject: $subject)->rows(rows: $objects, collection: $collection);
+		return $this->collectionRowsReader()->rows(
+			request: $this->request,
+			subject: $subject,
+			match: $match,
+			target: ['register' => $register, 'schema' => $schema]
+		);
 	}//end screenRows()
 
 	/**
@@ -1497,59 +1489,26 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @spec openspec/specs/portal-case-type-visibility/spec.md#requirement-a-case-row-reads-with-its-case-types-columns
 	 */
 	private function columnsFor(array $subject): ColumnOverridesInterface {
-		if ($this->caseTypes === null) {
-			return new ColumnOverrides(byType: [], types: null);
-		}
-
-		return $this->caseTypes->servingColumns(request: $this->request, subject: $subject);
+		return $this->collectionRowsReader()->columns(request: $this->request, subject: $subject);
 	}//end columnsFor()
 
 
 	/**
-	 * The collection's rows before the screen's passes: what the public may
-	 * read for a collection its app declares `anonymous`, else the rows the
-	 * subject owns.
+	 * The screen's row passes over this controller's own collaborators
+	 * (SubjectCollectionRows), shared with the Mijn page preview.
 	 *
-	 * @param array<string, mixed> $subject The resolved subject.
-	 * @param array{collection: array<string, mixed>, app: string} $match The subject's own collection.
-	 * @param string $register The register of the collection.
-	 * @param string $schema The schema of the collection.
-	 *
-	 * @return array<int, mixed> The rows.
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-anonymous-collection-shows-what-the-public-may-read
+	 * @return SubjectCollectionRows
 	 */
-	private function readRows(array $subject, array $match, string $register, string $schema): array {
-		$collection = $match['collection'];
-		if (($collection['anonymous'] ?? false) === true) {
-			return $this->reader->readPublicCollection(
-				register: $register,
-				schema: $schema,
-				organisation: (string)($subject['organisation'] ?? ''),
-				limit: 200,
-				fields: ($collection['fields'] ?? null),
-				filter: (array)($collection['filter'] ?? [])
-			);
-		}
-
-		return $this->reader->readCollection(
-			register: $register,
-			schema: $schema,
-			scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			organisation: (string)($subject['organisation'] ?? ''),
-			limit: 200,
-			scopeClaim: (string)($collection['scopeClaim'] ?? ''),
-			contributingApp: $match['app'],
-			via: ($collection['via'] ?? null),
-			audience: (string)($subject['audience'] ?? ''),
-			fields: ($collection['fields'] ?? null),
-			// Declared narrowing filter (e.g. a supertype discriminator such as
-			// pipelinq's `ticketType`). The reader applies it BEFORE the scope
-			// filter, so it can only ever subset the subject's own rows.
-			filter: (array)($collection['filter'] ?? [])
+	private function collectionRowsReader(): SubjectCollectionRows {
+		return new SubjectCollectionRows(
+			reader: $this->reader,
+			visibleFromGate: $this->visibleFromGate,
+			branches: $this->branches,
+			userNames: $this->userNames,
+			caseTypes: $this->caseTypes,
+			typeNames: $this->typeNames
 		);
-	}//end readRows()
+	}//end collectionRowsReader()
 
 
 	/**
@@ -2110,85 +2069,6 @@ class ContributionController extends Controller implements PortalProtected {
 	}//end ownsDownloadObject()
 
 	/**
-	 * Return an OpenRegister schema DEFINITION by slug, for the schema-driven
-	 * portal frontend (the tilburg-woo engine repointed at /portal/api). The
-	 * store fetches a schema by slug to build table headers + forms; the scoped
-	 * API answers it, gated so a subject may only introspect a schema their
-	 * manifest references (via a collection or an action, any register). RBAC is
-	 * bypassed in the reader (schemas are metadata, not subject data), and the
-	 * shape is OpenRegister's own (`properties` etc.) so the store consumes it
-	 * unchanged.
-	 *
-	 * @param string $schema The schema slug.
-	 *
-	 * @return JSONResponse The schema definition, or 401 / 403 / 404.
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#scoped-schema-introspection
-	 */
-	#[PublicPage]
-	#[NoCSRFRequired]
-	#[AnonRateLimit(limit: 120, period: 60)]
-	public function schema(string $schema): JSONResponse {
-		$subject = $this->subject();
-		if ($subject === null) {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
-		}
-
-		// The subject may only introspect a schema their manifest references.
-		if ($this->referencesSchema(subject: $subject, schema: $schema) === false) {
-			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
-		}
-
-		$definition = $this->schemaReader->readSchema(slug: $schema);
-		if ($definition === null) {
-			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
-		}
-
-		return new JSONResponse($definition);
-	}//end schema()
-
-	/**
-	 * Whether a collection or an action of the subject's own manifest names the schema.
-	 *
-	 * @param array<string, mixed> $subject The resolved subject.
-	 * @param string               $schema  The schema slug.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#scoped-schema-introspection
-	 */
-	private function referencesSchema(array $subject, string $schema): bool {
-		$aggregate = $this->registry->aggregateFor(subject: $subject);
-		foreach (($aggregate['contributions'] ?? []) as $contribution) {
-			if ($this->contributionNames(contribution: $contribution, schema: $schema) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end referencesSchema()
-
-	/**
-	 * Whether one contribution's collections or actions name the schema.
-	 *
-	 * @param mixed  $contribution The contribution.
-	 * @param string $schema       The schema slug.
-	 *
-	 * @return bool
-	 */
-	private function contributionNames(mixed $contribution, string $schema): bool {
-		foreach (['collections', 'actions'] as $section) {
-			foreach (($contribution[$section] ?? []) as $entry) {
-				if ((string)($entry['schema'] ?? '') === $schema) {
-					return true;
-				}
-			}
-		}
-
-		return false;
-	}//end contributionNames()
-
-	/**
 	 * Create an object in a collection, owned by the subject.
 	 *
 	 * Authorises against the subject's own contributions: there must be a
@@ -2508,7 +2388,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 *
 	 * @return array<string, mixed>|JSONResponse|null The sent object; the refusal; or null when there is no draft.
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
 	 */
 	private function sendLiveDraft(array $subject, array $action, string $stamp, array $data): array|JSONResponse|null {
 		$subjectRef = (string)($subject['subjectRef'] ?? '');
@@ -2760,7 +2640,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse The created object, or the refusal (422 per field, 403/404, 503).
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/landing-page-provisioning/spec.md#requirement-a-landing-pages-form-is-submittable-with-no-portal-session
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/landing-page-provisioning/spec.md#requirement-a-landing-pages-form-is-submittable-with-no-portal-session
 	 */
 	private function submitIntoDestination(array $action, array $answers): JSONResponse {
 		$submitted = $this->intakeSubmission(action: $action, answers: $answers);

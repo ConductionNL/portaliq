@@ -28,87 +28,132 @@
 		class="pq-site-editor"
 		data-testid="site-edit-mode"
 		:aria-label="t('portaliq', 'Edit this page')">
-		<header class="pq-site-editor__bar">
-			<p class="pq-site-editor__status" role="status">
-				<strong>{{ t('portaliq', 'Editing') }}</strong>
-				<span v-if="state.hasDraft">{{
-					t('portaliq', 'unpublished draft')
-				}}</span>
-				<span v-if="state.kind === 'markdown'">{{
-					t('portaliq', 'markdown page')
-				}}</span>
-			</p>
-			<div class="pq-site-editor__actions">
-				<!--
-					A DISCLOSURE, NOT A DIALOG OPENER. The palette is a panel
-					beside the canvas now, so this button shows and hides it and
-					says which through `aria-expanded`.
-				-->
-				<NcButton
-					data-testid="site-edit-add"
-					:disabled="state.loading || state.kind !== 'grid'"
-					:aria-expanded="paletteOpen"
-					aria-controls="widget-palette"
-					@click="paletteOpen = !paletteOpen">
-					{{ t('portaliq', 'Add widget') }}
-				</NcButton>
-				<NcButton
-					data-testid="site-edit-undo"
-					:disabled="!state.canUndo || state.saving"
-					:title="t('portaliq', 'Undo (Ctrl+Z)')"
-					@click="editor.undo()">
-					{{ t('portaliq', 'Undo') }}
-				</NcButton>
-				<NcButton
-					data-testid="site-edit-redo"
-					:disabled="!state.canRedo || state.saving"
-					:title="t('portaliq', 'Redo (Ctrl+Shift+Z)')"
-					@click="editor.redo()">
-					{{ t('portaliq', 'Redo') }}
-				</NcButton>
-				<NcButton
-					data-testid="site-edit-save"
-					:disabled="state.loading || state.saving"
-					@click="editor.saveDraft()">
-					{{ t('portaliq', 'Save draft') }}
-				</NcButton>
-				<NcButton
-					variant="primary"
-					data-testid="site-edit-publish"
-					:disabled="state.loading || state.saving"
-					@click="confirmingPublish = true">
-					{{ t('portaliq', 'Publish') }}
-				</NcButton>
-				<NcButton
-					v-if="state.hasDraft"
-					data-testid="site-edit-discard"
-					:disabled="state.loading || state.saving"
-					@click="editor.discard()">
-					{{ t('portaliq', 'Discard draft') }}
-				</NcButton>
-				<NcButton
-					data-testid="site-edit-history"
-					:disabled="state.loading"
-					@click="historyOpen = true">
-					{{ t('portaliq', 'History') }}
-				</NcButton>
-				<NcButton
-					data-testid="site-edit-pages"
-					:pressed="panel === 'pages'"
-					@click="toggle('pages')">
-					{{ t('portaliq', 'Pages') }}
-				</NcButton>
-				<NcButton
-					data-testid="site-edit-menu"
-					:pressed="panel === 'menu'"
-					@click="toggle('menu')">
-					{{ t('portaliq', 'Menu') }}
-				</NcButton>
-				<NcButton data-testid="site-edit-leave" @click="leave">
-					{{ t('portaliq', 'Stop editing') }}
-				</NcButton>
-			</div>
+		<!-- The edit bar of REQ-PGW-006 (boards portaliq/PtSiteEditMode,
+		     kvk/PtHomeEdit): launchpad's bar without its dashboard controls.
+		     Pages, Menu and Cancel are in the buildiq square. -->
+		<header
+			class="pq-site-editor__bar"
+			role="toolbar"
+			:aria-label="t('portaliq', 'Edit page')"
+			data-testid="site-edit-bar">
+			<svg
+				class="pq-site-editor__pencil"
+				viewBox="0 0 24 24"
+				width="20"
+				height="20"
+				aria-hidden="true"
+				focusable="false">
+				<path fill="currentColor" d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z" />
+			</svg>
+			<strong class="pq-site-editor__title" data-testid="site-edit-title">{{
+				t('portaliq', 'You are editing {page}', { page: state.page?.title || '' })
+			}}</strong>
+			<span class="pq-site-editor__state" role="status" data-testid="site-edit-state">
+				<span class="pq-site-editor__dot" aria-hidden="true" />{{ draftState }}
+			</span>
+			<span class="pq-site-editor__spacer" />
+			<NcButton
+				data-testid="site-edit-undo"
+				:disabled="!state.canUndo || state.saving"
+				:title="t('portaliq', 'Undo (Ctrl+Z)')"
+				@click="editor.undo()">
+				{{ t('portaliq', 'Undo') }}
+			</NcButton>
+			<NcButton
+				data-testid="site-edit-redo"
+				:disabled="!state.canRedo || state.saving"
+				:title="t('portaliq', 'Redo (Ctrl+Shift+Z)')"
+				@click="editor.redo()">
+				{{ t('portaliq', 'Redo') }}
+			</NcButton>
+			<!-- Opens the widget picker; the disclosure says whether it is open. -->
+			<NcButton
+				data-testid="site-edit-add"
+				:disabled="state.loading || state.kind !== 'grid'"
+				:aria-expanded="paletteOpen"
+				aria-haspopup="dialog"
+				@click="paletteOpen = !paletteOpen">
+				{{ t('portaliq', 'Add widget') }}
+			</NcButton>
+			<NcButton
+				data-testid="site-edit-save"
+				:disabled="state.loading || state.saving"
+				@click="editor.saveDraft()">
+				{{ t('portaliq', 'Save draft') }}
+			</NcButton>
+			<NcButton
+				data-testid="site-edit-discard"
+				:disabled="state.loading || state.saving || (!state.hasDraft && !state.dirty)"
+				@click="confirmingDiscard = true">
+				{{ t('portaliq', 'Discard') }}
+			</NcButton>
+			<NcButton
+				variant="primary"
+				data-testid="site-edit-publish"
+				:disabled="state.loading || state.saving"
+				@click="confirmingPublish = true">
+				{{ t('portaliq', 'Publish') }}
+			</NcButton>
 		</header>
+		<!-- The page's versions, below the bar: the board's six actions stay six. -->
+		<p class="pq-site-editor__line">
+			<NcButton
+				v-if="!mijn"
+				variant="tertiary"
+				data-testid="site-edit-history"
+				:disabled="state.loading"
+				@click="historyOpen = true">
+				{{ t('portaliq', 'History') }}
+			</NcButton>
+			<!-- A Mijn page back to its blocks (REQ-MPG-005). -->
+			<NcButton
+				v-else
+				variant="tertiary"
+				data-testid="site-edit-restore-layout"
+				:disabled="state.loading || state.saving || converting"
+				@click="confirmingRestore = true">
+				{{ t('portaliq', 'Restore the standard layout') }}
+			</NcButton>
+			<!-- The page as an offered account sees it (REQ-MPG-006, REQ-MPG-009). -->
+			<template v-if="mijn && previewAccounts.length > 0">
+				<label class="pq-site-editor__preview" data-testid="site-edit-preview">
+					{{ t('portaliq', 'View as') }}
+					<select
+						:value="previewAccount"
+						:disabled="state.loading || previewing"
+						data-testid="site-edit-preview-account"
+						@change="choosePreview($event.target.value)">
+						<option value="">{{ t('portaliq', 'Sample content') }}</option>
+						<option
+							v-for="account in previewAccounts"
+							:key="account.id"
+							:value="account.id">
+							{{ account.role ? `${account.name}, ${account.role}` : account.name }}
+						</option>
+					</select>
+				</label>
+				<span
+					v-if="viewedAs"
+					class="pq-site-editor__viewed-as"
+					role="status"
+					data-testid="site-edit-viewed-as">
+					<strong>{{ viewedAs }}</strong>
+					{{ t('portaliq', 'Each widget shows the data of {name}.', { name: previewRead.account.name }) }}
+				</span>
+			</template>
+		</p>
+		<NcNoteCard v-if="previewFailed" type="warning" data-testid="site-edit-preview-failed">
+			{{ t('portaliq', 'This page cannot be previewed as this account.') }}
+		</NcNoteCard>
+
+		<!-- A Mijn page not yet published on the grid (REQ-MPG-005). -->
+		<NcNoteCard
+			v-if="mijn && !state.loading && !state.page?.body"
+			type="info"
+			data-testid="site-edit-converted">
+			<p>{{ t('portaliq', 'This page was converted from blocks to the grid.') }}</p>
+			<p>{{ t('portaliq', 'Until you publish, visitors see the old layout.') }}</p>
+		</NcNoteCard>
 
 		<NcNoteCard v-if="state.error" type="error" data-testid="site-edit-error">
 			<p>{{ state.error }}</p>
@@ -121,22 +166,6 @@
 			type="success"
 			data-testid="site-edit-notice">
 			{{ state.notice }}
-		</NcNoteCard>
-		<NcNoteCard
-			v-else-if="leaving"
-			type="warning"
-			data-testid="site-edit-unsaved">
-			<p>
-				{{
-					t(
-						'portaliq',
-						'You have unsaved changes. Save the draft first, or stop editing and lose them.',
-					)
-				}}
-			</p>
-			<NcButton @click="leave(true)">
-				{{ t('portaliq', 'Stop editing and lose the changes') }}
-			</NcButton>
 		</NcNoteCard>
 		<NcNoteCard v-else-if="state.dirty" type="warning">
 			{{ t('portaliq', 'Unsaved changes. Save the draft to keep them.') }}
@@ -159,64 +188,117 @@
 			:loadCatalogueKinds="loadCatalogueKinds"
 			:excludedPaths="excludedPaths"
 			:formRows="formRows"
+			:mijnPage="mijnPage"
+			:language="editorLanguage"
 			publicOnly />
 
-		<PageHistoryDialog
-			v-model:open="historyOpen"
-			:pageId="pageId"
+		<CnPageHistoryDialog
+			:open="historyOpen"
+			:pageName="state.page?.title || ''"
+			:load="loadHistory"
 			:busy="state.saving"
-			@restore="restore" />
-		<PublishPageDialog
-			v-if="confirmingPublish"
+			published
+			@restore="restore"
+			@close="historyOpen = false" />
+		<!-- Leaving with unsaved changes asks the page builder's question
+		     (nextcloud-vue CnPageLeaveDialog, board LpEdit): Do not save,
+		     Keep editing or Save. -->
+		<CnPageLeaveDialog
+			:open="leaving"
+			:pageName="state.page?.title || ''"
+			data-testid="site-edit-leave"
+			@choose="onLeaveChoice" />
+		<CnPublishPageDialog
+			:open="confirmingPublish"
+			:pageName="state.page?.title || ''"
+			:public="!mijn"
 			:address="publicAddress"
 			@close="publish" />
+		<CnConfirmDialog
+			v-if="confirmingDiscard"
+			:dialogTitle="t('portaliq', 'Discard the draft?')"
+			:message="t('portaliq', 'Your changes and the saved draft are discarded. Visitors keep seeing the published page.')"
+			:confirmLabel="t('portaliq', 'Discard')"
+			variant="error"
+			data-testid="site-edit-discard-confirm"
+			@confirm="discard"
+			@close="confirmingDiscard = false" />
+		<CnConfirmDialog
+			v-if="confirmingRestore"
+			:dialogTitle="t('portaliq', 'Restore the standard layout?')"
+			:message="t('portaliq', 'The grid of this page is deleted, its draft too. Residents see the page as the blocks lay it out.')"
+			:confirmLabel="t('portaliq', 'Restore the standard layout')"
+			variant="error"
+			data-testid="site-edit-restore-confirm"
+			@confirm="restoreLayout"
+			@close="confirmingRestore = false" />
 	</section>
 </template>
 
 <script>
+import { CnConfirmDialog, CnPageHistoryDialog, CnPageLeaveDialog, CnPublishPageDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
-import { register, translate } from '@nextcloud/l10n'
+import { register, translate, translatePlural } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import { reactive } from 'vue'
-import PageHistoryDialog from '../dialogs/PageHistoryDialog.vue'
-import PublishPageDialog from '../dialogs/PublishPageDialog.vue'
 import PageGridEditor from './PageGridEditor.vue'
 import SiteMenuPanel from './SiteMenuPanel.vue'
 import SitePagesPanel from './SitePagesPanel.vue'
+import { pageHistoryLoader } from '../lib/pageHistory.js'
 import { defaultSizeFor } from '../lib/pageWidgetCatalogue.js'
 import { fetchCatalogueKinds } from '../site/lib/publicCatalogue.js'
+import { libraryEntries } from './editorLanguage.js'
 import {
+	conflictFailure,
 	createFormRowFields,
 	createPageEditor,
 	createPageSaver,
+	isConflict,
 	kindsFrom,
 } from './index.js'
 import { instanceUrl } from './instanceUrl.js'
+import { blockTitles, createMijnGridSaver, mijnFirstGrid } from './mijnEditing.js'
+import { createPreviewReader, previewLine } from './mijnPreview.js'
 import { loadExcludedPaths } from './reportExclusion.js'
+import { signedInLanguage } from './signedInLanguage.js'
 
 import 'gridstack/dist/gridstack.css'
 import '@conduction/nextcloud-vue/css/index.css'
 
 /**
- * Load the app's Dutch catalogue into the translator.
+ * Load the Dutch catalogues of the app and of nextcloud-vue into the
+ * translator, when the editor's Nextcloud language is Dutch.
  *
  * The site is a standalone document: Nextcloud's layout, which normally
- * delivers the app's translations, is not on it. So the editor brings its own,
- * as a chunk of its own, and only for a Dutch page: English is the source text.
+ * delivers the translations, is not on it. So the editor brings its own, as a
+ * chunk of its own, and only for a Dutch editor: English is the source text.
+ * The library's catalogue comes along, or every label nextcloud-vue draws in
+ * the editor (the widget picker, the publish and history dialogs) stays English.
  *
- * @return {Promise<void>} Resolves when registered.
+ * @return {Promise<string>} The editor's language, once registered.
  *
- * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-an-editor-must-be-able-to-edit-a-page-in-place-on-the-portal-req-pie-006
+ * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-portal-editor-speaks-the-editors-nextcloud-language
  */
 async function loadCatalogue() {
-	const lang = String(document.documentElement.lang || 'nl').toLowerCase()
-	if (!lang.startsWith('nl')) {
-		return
+	const lang = await signedInLanguage(document.documentElement.lang || 'nl')
+	if (lang !== 'nl') {
+		return lang
 	}
-	const catalogue = await import(
-		/* webpackChunkName: "site-editor-nl" */ '../../l10n/nl.json'
+	const [own, library, english] = await Promise.all([
+		import(/* webpackChunkName: "site-editor-nl" */ '../../l10n/source/nl.json'),
+		import(
+			/* webpackChunkName: "site-editor-nl" */ '@conduction/nextcloud-vue/l10n/nl.json'
+		),
+		import(
+			/* webpackChunkName: "site-editor-nl" */ '@conduction/nextcloud-vue/l10n/en.json'
+		),
+	])
+	register('portaliq', (own.default || own).translations || {})
+	register(
+		'nextcloud-vue',
+		libraryEntries(library.default || library, english.default || english),
 	)
-	register('portaliq', (catalogue.default || catalogue).translations || {})
+	return lang
 }
 
 export default {
@@ -227,21 +309,44 @@ export default {
 		NcLoadingIcon,
 		NcNoteCard,
 		PageGridEditor,
-		PageHistoryDialog,
-		PublishPageDialog,
+		CnConfirmDialog,
+		CnPageHistoryDialog,
+		CnPageLeaveDialog,
+		CnPublishPageDialog,
 		SiteMenuPanel,
 		SitePagesPanel,
 	},
 
 	props: {
-		/** The page object's id, from the editing context. */
+		/** The page object's id, from the editing context; '' on a Mijn page. */
 		pageId: {
 			type: String,
-			required: true,
+			default: '',
 		},
 
 		/** The portal slug, for the pages and the menu panels. */
 		portal: {
+			type: String,
+			default: '',
+		},
+
+		/**
+		 * The Mijn page being edited, from the editing context: `{app, page,
+		 * grid, outline}`; null on a public page (mijn-pages-on-grid REQ-MPG-006).
+		 */
+		mijn: {
+			type: Object,
+			default: null,
+		},
+
+		/** The portal's blockLayout, for a Mijn page's first grid. */
+		blockLayout: {
+			type: Array,
+			default: () => [],
+		},
+
+		/** A panel to open at once (`pages` or `menu`), chosen in the buildiq square. */
+		initialPanel: {
 			type: String,
 			default: '',
 		},
@@ -250,7 +355,32 @@ export default {
 	emits: ['leave', 'saved'],
 
 	data() {
+		const lang = String(document.documentElement.lang || 'nl').toLowerCase()
+		// A Mijn page's first grid, from its blocks and blockLayout (REQ-MPG-005).
+		const first = this.mijn ? mijnFirstGrid(this.mijn, this.blockLayout, lang) : null
+		const saver = this.mijn
+			? createMijnGridSaver({
+				mijn: this.mijn,
+				portal: this.portal,
+				firstDraft: () => structuredClone(first.body),
+				get: (url, config) => axios.get(url, config),
+				post: (url, payload) => axios.post(url, payload),
+				put: (url, payload, config) => axios.put(url, payload, config),
+				del: (url, config) => axios.delete(url, config),
+				instanceUrl,
+			})
+			: createPageSaver({
+				get: (url) => axios.get(url),
+				put: (url, payload, config) => axios.put(url, payload, config),
+				url: (id) =>
+					instanceUrl(
+						`/apps/openregister/api/objects/portaliq/page/${encodeURIComponent(id)}`,
+					),
+			})
 		return {
+			first,
+			saver,
+			titleOf: blockTitles(this.mijn),
 			// The bound form row a form widget's field list edits (T11b, option b).
 			formRows: createFormRowFields({
 				get: (url) => axios.get(url),
@@ -262,14 +392,7 @@ export default {
 			}),
 
 			editor: createPageEditor({
-				saver: createPageSaver({
-					get: (url) => axios.get(url),
-					put: (url, payload, config) => axios.put(url, payload, config),
-					url: (id) =>
-						instanceUrl(
-							`/apps/openregister/api/objects/portaliq/page/${encodeURIComponent(id)}`,
-						),
-				}),
+				saver,
 				pageId: this.pageId,
 				t: translate,
 				reactive,
@@ -277,11 +400,30 @@ export default {
 			}),
 
 			ready: false,
+			// The signed-in editor's language once read; the picker's cards read in it.
+			editorLanguage: '',
 			paletteOpen: false,
 			historyOpen: false,
 			confirmingPublish: false,
+			confirmingDiscard: false,
+			confirmingRestore: false,
+			// Whether the Mijn page has no stored grid yet.
+			converting: false,
+			// The accounts the portal offers to preview a Mijn page as, the
+			// chosen one ('' for sample content) and the page read as it.
+			previewAccounts: [],
+			previewAccount: '',
+			previewRead: null,
+			previewing: false,
+			previewFailed: false,
+			previewReader: createPreviewReader(
+				async (url) => (await axios.get(url)).data,
+				(path) => instanceUrl('/apps/portaliq' + path),
+				this.portal,
+			),
+
 			leaving: false,
-			panel: '',
+			panel: ['pages', 'menu'].includes(this.initialPanel) ? this.initialPanel : '',
 
 			/**
 			 * The portal's `traffic.excludedPaths`, or null until read and
@@ -308,6 +450,51 @@ export default {
 		},
 
 		/**
+		 * The bar's state: "Concept · n wijzigingen", or "Concept" with none
+		 * (REQ-PGW-006).
+		 *
+		 * @return {string} The state.
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-portal-edit-bar-must-be-launchpads-edit-bar-without-its-dashboard-controls-req-pgw-006
+		 */
+		draftState() {
+			const count = this.state.changes || 0
+			if (count === 0) {
+				return translate('portaliq', 'Draft')
+			}
+			return translatePlural('portaliq', 'Draft · %n change', 'Draft · %n changes', count)
+		},
+
+		/**
+		 * The Mijn page for the shared grid editor, or null on a public page.
+		 *
+		 * @return {object|null} `{app, first, titleOf, published}`.
+		 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-an-editor-must-be-able-to-convert-a-mijn-page-by-editing-it-req-mpg-005
+		 */
+		mijnPage() {
+			if (!this.mijn) {
+				return null
+			}
+			return {
+				app: this.mijn.app,
+				first: this.first,
+				titleOf: this.titleOf,
+				published: Boolean(this.state.page?.body),
+				preview: this.previewRead,
+			}
+		},
+
+		/**
+		 * "Bekeken als {name}, {role}" while the page is previewed as an
+		 * account, else '' (REQ-MPG-006).
+		 *
+		 * @return {string} The line.
+		 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-be-editable-in-place-previewed-as-a-chosen-account-or-with-sample-content-req-mpg-006
+		 */
+		viewedAs() {
+			return previewLine(this.previewRead?.account || null, translate)
+		},
+
+		/**
 		 * @return {object} The editor's state.
 		 *
 		 * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-an-editor-must-be-able-to-edit-a-page-in-place-on-the-portal-req-pie-006
@@ -318,7 +505,8 @@ export default {
 	},
 
 	/**
-	 * Bring the Dutch catalogue, then load the page into the editor.
+	 * Bring the Dutch catalogues, then load the page into the editor. The
+	 * editor's language also names the picker's cards.
 	 *
 	 * @return {Promise<void>} Resolves when the page is loaded.
 	 *
@@ -326,13 +514,17 @@ export default {
 	 */
 	async mounted() {
 		try {
-			await loadCatalogue()
+			this.editorLanguage = await loadCatalogue()
 		} catch {
 			// Without the catalogue the editor speaks English. That is a worse
 			// editor, not a broken one, so it still opens.
 		}
 		this.ready = true
 		await this.editor.load()
+		this.converting = this.mijn ? this.saver.converting() : false
+		if (this.mijn) {
+			this.previewAccounts = await this.previewReader.accounts().catch(() => [])
+		}
 		this.excludedPaths = await loadExcludedPaths(
 			(url, config) => axios.get(url, config),
 			instanceUrl('/apps/openregister/api/objects/portaliq/portal'),
@@ -341,6 +533,31 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Preview the Mijn page as an offered account, or back to sample
+		 * content for ''. The server reads it read only and audits it.
+		 *
+		 * @param {string} id The offered account's id, '' for none.
+		 * @return {Promise<void>} Resolves when read.
+		 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-preview-account-must-be-one-the-portal-offers-for-preview-read-only-and-logged-req-mpg-009
+		 */
+		async choosePreview(id) {
+			this.previewAccount = id
+			this.previewFailed = false
+			if (id === '') {
+				this.previewRead = null
+				return
+			}
+			this.previewing = true
+			const read = await this.previewReader.read(id, this.mijn.app, this.mijn.page)
+			this.previewing = false
+			if (this.previewAccount !== id) {
+				return
+			}
+			this.previewRead = read
+			this.previewFailed = read === null
+		},
+
 		/**
 		 * The kinds the apps declare for this portal's public index, for the
 		 * blocks that read one.
@@ -379,6 +596,70 @@ export default {
 		},
 
 		/**
+		 * Run a choice from the site's buildiq square in edit mode
+		 * (pages-on-shared-widget-gallery REQ-PGW-004): Concept opslaan saves
+		 * the draft, Widget toevoegen… opens the picker, Pagina's… and Menu…
+		 * open their panel, Annuleren leaves (asking first with unsaved changes).
+		 *
+		 * @param {string} key The action's key.
+		 * @return {void}
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
+		 */
+		/**
+		 * Discard the draft once confirmed; the published page stays (REQ-PGW-006).
+		 *
+		 * @return {Promise<void>} Resolves when discarded or refused.
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-portal-edit-bar-must-be-launchpads-edit-bar-without-its-dashboard-controls-req-pgw-006
+		 */
+		async discard() {
+			this.confirmingDiscard = false
+			await this.editor.discard()
+		},
+
+		/**
+		 * "Standaardindeling herstellen": delete the Mijn page's grid, checked
+		 * against the version loaded, and open the first grid again
+		 * (mijn-pages-on-grid REQ-MPG-005).
+		 *
+		 * @return {Promise<void>} Resolves when deleted or refused.
+		 * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-an-editor-must-be-able-to-convert-a-mijn-page-by-editing-it-req-mpg-005
+		 */
+		async restoreLayout() {
+			this.confirmingRestore = false
+			try {
+				await this.saver.remove(this.state.version)
+			} catch (error) {
+				if (isConflict(error)) {
+					Object.assign(this.state, conflictFailure(translate, error))
+				} else {
+					this.state.error = translate('portaliq', 'The standard layout could not be restored.')
+					this.state.conflict = null
+				}
+				return
+			}
+			await this.editor.load()
+			this.converting = this.saver.converting()
+			this.state.notice = translate('portaliq', 'The standard layout is back. Residents see the page as the blocks lay it out.')
+			this.$emit('saved')
+		},
+
+		command(key) {
+			if (key === 'save') {
+				if (!this.state.loading && !this.state.saving) {
+					this.editor.saveDraft()
+				}
+			} else if (key === 'add') {
+				if (!this.state.loading && this.state.kind === 'grid') {
+					this.paletteOpen = true
+				}
+			} else if (key === 'pages' || key === 'menu') {
+				this.panel = key
+			} else if (key === 'cancel') {
+				this.leave()
+			}
+		},
+
+		/**
 		 * Publish once the editor confirmed that anyone may read the page,
 		 * and tell the site to show the published page again. Cancelled, the
 		 * page stays as it is.
@@ -409,14 +690,50 @@ export default {
 		 *
 		 * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-an-editor-must-be-able-to-edit-a-page-in-place-on-the-portal-req-pie-006
 		 */
+		/**
+		 * The history the kit's dialog reads: this page's published versions.
+		 *
+		 * @return {Promise<Array>} The versions, newest first.
+		 * @spec openspec/specs/site-page-seo-history-and-media/spec.md
+		 */
+		loadHistory() {
+			return pageHistoryLoader({
+				get: (url) => axios.get(url),
+				// The public site carries no webroot for generateUrl.
+				url: (path, params) => instanceUrl('/apps/portaliq' + path.replace('{id}', encodeURIComponent(String(params?.id ?? '')))),
+			}, this.pageId)()
+		},
+
 		async restore(version) {
 			this.historyOpen = false
 			await this.editor.restore(version)
 		},
 
 		/**
-		 * Leave edit mode. With unsaved changes the first press asks; the
-		 * second, explicit one leaves and drops them.
+		 * The answer to Save changes?: Do not save leaves and drops the
+		 * changes, Keep editing stays, Save writes the draft and leaves once
+		 * it is saved (a refused save keeps the editor open with its error).
+		 *
+		 * @param {string} choice `discard`, `keep` or `save`.
+		 * @return {Promise<void>}
+		 *
+		 * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-an-editor-must-be-able-to-edit-a-page-in-place-on-the-portal-req-pie-006
+		 */
+		async onLeaveChoice(choice) {
+			this.leaving = false
+			if (choice === 'discard') {
+				this.leave(true)
+			} else if (choice === 'save') {
+				await this.editor.saveDraft()
+				if (!this.state.dirty) {
+					this.leave(true)
+				}
+			}
+		},
+
+		/**
+		 * Leave edit mode. With unsaved changes it asks first (Save
+		 * changes?); a forced leave drops them.
 		 *
 		 * @param {boolean} force Leave even with unsaved changes.
 		 * @return {void}
@@ -435,55 +752,82 @@ export default {
 </script>
 
 <style scoped>
+.pq-site-editor__preview {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--default-grid-baseline, 4px);
+	margin-inline-start: calc(2 * var(--default-grid-baseline, 4px));
+}
+
+.pq-site-editor__viewed-as {
+	margin-inline-start: calc(2 * var(--default-grid-baseline, 4px));
+	color: var(--color-text-maxcontrast);
+}
+
 .pq-site-editor {
 	padding: 24px 24px 64px;
 	margin: 0 auto;
 	max-width: 1280px;
 }
 
-/* The bar as the editor boards draw it: one tinted row in the portal's deep
-   primary, the label first, outlined 40px buttons, "Stop editing" at the end. */
+/* The bar as boards portaliq/PtSiteEditMode and kvk/PtHomeEdit draw it: one
+   band in the portal's deep primary, the pencil and "Je bewerkt …" first, the
+   draft state as a chip, then white outlined 40px buttons with Publiceren
+   filled white. Square corners, as in every demo style. */
 .pq-site-editor__bar {
-	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 8px;
-	margin-bottom: 16px;
-	padding: 12px 16px;
-	border: 2px solid var(--nldesign-color-primary-hover, #234a78);
-	border-radius: 6px;
-	background: var(--nldesign-color-primary-light, #eaf0f7);
 	position: sticky;
 	top: 0;
 	z-index: 10;
-}
-
-.pq-site-editor__status {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
-	gap: 8px;
-	margin: 0;
-	color: var(--nldesign-color-primary-hover, #234a78);
+	gap: 12px;
+	padding: 12px 28px;
+	background: var(--nldesign-color-primary-hover, #234a78);
+	color: var(--color-primary-element-text, #ffffff);
 }
 
-.pq-site-editor__status strong {
-	margin-inline-end: 8px;
-	font-size: 17px;
+.pq-site-editor__pencil {
+	flex: none;
 }
 
-/* The buttons are items of the bar itself, so the last one can sit at its end. */
-.pq-site-editor__actions {
-	display: contents;
+.pq-site-editor__title {
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.pq-site-editor__state {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 10px;
+	background: rgba(255, 255, 255, 0.16);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.pq-site-editor__dot {
+	width: 8px;
+	height: 8px;
+	background: var(--nldesign-color-warning, #f0b400);
+}
+
+.pq-site-editor__spacer {
+	flex: 1;
 }
 
 .pq-site-editor__bar .button-vue {
 	height: 40px;
 	min-height: 40px;
 	padding: 0 14px;
-	border: 1px solid var(--nldesign-color-primary, #3669a5);
-	border-radius: 4px;
-	background: var(--color-main-background);
-	color: var(--nldesign-color-primary-hover, #234a78);
+	border: 1px solid currentColor;
+	border-radius: 0;
+	background: transparent;
+	color: var(--color-primary-element-text, #ffffff);
+}
+
+.pq-site-editor__bar .button-vue:disabled {
+	opacity: 0.55;
 }
 
 .pq-site-editor__bar .button-vue :deep(.button-vue__wrapper),
@@ -496,21 +840,14 @@ export default {
 .pq-site-editor__bar .button-vue--primary {
 	padding: 0 16px;
 	border-color: transparent;
-	background: var(--nldesign-color-primary, #3669a5);
-	color: var(--color-primary-element-text);
+	background: var(--color-primary-element-text, #ffffff);
+	color: var(--nldesign-color-primary-hover, #234a78);
 }
 
-.pq-site-editor__bar .button-vue[aria-pressed='true'] {
-	border-color: var(--nldesign-color-primary-hover, #234a78);
-	background: var(--nldesign-color-primary-hover, #234a78);
-	color: var(--color-primary-element-text);
-}
-
-.pq-site-editor__bar .button-vue[data-testid='site-edit-leave'] {
-	margin-inline-start: auto;
-	border-color: transparent;
-	background: transparent;
-	text-decoration: underline;
+.pq-site-editor__line {
+	display: flex;
+	justify-content: flex-end;
+	margin: 8px 0 16px;
 }
 
 .pq-site-editor__loading {
@@ -599,6 +936,7 @@ body {
 	--border-radius-element: 8px;
 	--border-radius-large: 10px;
 	--border-radius-container: 12px;
+	--border-radius-pill: var(--border-radius-container);
 	--default-clickable-area: 34px;
 	--clickable-area-small: 24px;
 	--default-grid-baseline: 4px;

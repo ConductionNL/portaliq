@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The origins InstanceLoopback retries on.
  *
- * @spec openspec/changes/instance-loopback-self-calls/specs/instance-loopback/spec.md#requirement-a-transport-failure-on-the-absolute-url-is-retried-on-the-addresses-this-server-answers-on
+ * @spec openspec/specs/instance-loopback/spec.md#requirement-a-transport-failure-on-the-absolute-url-is-retried-on-the-addresses-this-server-answers-on
  */
 class LoopbackOriginsTest extends TestCase {
 	/**
@@ -77,4 +77,13 @@ class LoopbackOriginsTest extends TestCase {
 		$this->assertSame(['http://nc.local:8080', 'http://127.0.0.1'], $this->origins([], 'http://NC.local:8080/nextcloud')->candidates('https://cloud.example/x'));
 		$this->assertSame(['http://127.0.0.1'], $this->origins(['SERVER_ADDR' => 'web', 'SERVER_PORT' => '99999'], 'ftp://x')->candidates('https://cloud.example/x'));
 	}//end testWithoutAWebServerOnlyTheConfiguredAndLocalOriginsRemain()
+
+	/**
+	 * A CLI URL PHP cannot parse is ignored like any other non-http one.
+	 *
+	 * @return void
+	 */
+	public function testAnUnparsableCliUrlIsIgnored(): void {
+		$this->assertSame(['http://127.0.0.1'], $this->origins([], 'http:///broken')->candidates('https://cloud.example/x'));
+	}//end testAnUnparsableCliUrlIsIgnored()
 }//end class

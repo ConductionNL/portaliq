@@ -37,7 +37,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/instance-loopback-self-calls/specs/instance-loopback/spec.md#requirement-every-call-to-this-instance-goes-through-one-loopback-service
+ * @spec openspec/specs/instance-loopback/spec.md#requirement-every-call-to-this-instance-goes-through-one-loopback-service
  */
 
 declare(strict_types=1);
@@ -56,7 +56,7 @@ use Throwable;
  * Sends a request to this instance, with a configured address, the absolute
  * URL and a loopback fallback.
  *
- * @spec openspec/changes/instance-loopback-self-calls/specs/instance-loopback/spec.md#requirement-every-call-to-this-instance-goes-through-one-loopback-service
+ * @spec openspec/specs/instance-loopback/spec.md#requirement-every-call-to-this-instance-goes-through-one-loopback-service
  */
 class InstanceLoopback {
 	/**
@@ -116,7 +116,7 @@ class InstanceLoopback {
 	 *
 	 * @throws Throwable When no address answered (the first transport failure).
 	 *
-	 * @spec openspec/changes/instance-loopback-self-calls/specs/instance-loopback/spec.md#requirement-a-transport-failure-on-the-absolute-url-is-retried-on-the-addresses-this-server-answers-on
+	 * @spec openspec/specs/instance-loopback/spec.md#requirement-a-transport-failure-on-the-absolute-url-is-retried-on-the-addresses-this-server-answers-on
 	 */
 	public function request(string $method, string $path, array $options = []): IResponse {
 		$absolute = $this->urlGenerator->getAbsoluteURL($path);
@@ -149,7 +149,7 @@ class InstanceLoopback {
 	 *
 	 * @throws Throwable Any failure that is not a connect-phase one.
 	 *
-	 * @spec openspec/changes/instance-loopback-self-calls/specs/instance-loopback/spec.md#requirement-a-transport-failure-on-the-absolute-url-is-retried-on-the-addresses-this-server-answers-on
+	 * @spec openspec/specs/instance-loopback/spec.md#requirement-a-transport-failure-on-the-absolute-url-is-retried-on-the-addresses-this-server-answers-on
 	 */
 	private function sendAbsolute(string $method, string $absolute, array $options): IResponse {
 		try {
@@ -177,7 +177,7 @@ class InstanceLoopback {
 	 *
 	 * @throws Throwable The original failure when no loopback origin answers.
 	 *
-	 * @spec openspec/changes/instance-loopback-self-calls/specs/instance-loopback/spec.md#requirement-a-transport-failure-on-the-absolute-url-is-retried-on-the-addresses-this-server-answers-on
+	 * @spec openspec/specs/instance-loopback/spec.md#requirement-a-transport-failure-on-the-absolute-url-is-retried-on-the-addresses-this-server-answers-on
 	 */
 	private function retryOnLoopback(LoopbackRetry $retry): IResponse {
 		foreach ($this->loopbackOrigins(absolute: $retry->absolute) as $origin) {
@@ -401,7 +401,7 @@ class InstanceLoopback {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/instance-loopback-self-calls/specs/instance-loopback/spec.md#requirement-a-real-http-answer-is-never-retried
+	 * @spec openspec/specs/instance-loopback/spec.md#requirement-a-real-http-answer-is-never-retried
 	 */
 	private function isConnectPhaseFailure(Throwable $failure): bool {
 		if (method_exists($failure, 'getResponse') === true && $failure->getResponse() !== null) {

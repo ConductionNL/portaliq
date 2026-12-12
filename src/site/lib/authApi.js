@@ -71,17 +71,13 @@ export function adoptSessionToken() {
 		return ''
 	}
 
-	// The React portal's bearer leaves localStorage on the first read,
-	// whichever bearer this tab ends up with (REQ-SRP-002).
-	const legacy = adoptLegacyToken()
-
 	const hash = String(window.location.hash || '')
 	const match = hash.match(/[#&]token=([^&]+)/)
 	if (match) {
 		return takeLinkToken(match[1])
 	}
 
-	return tabToken(legacy)
+	return tabToken()
 }
 
 /**
@@ -116,82 +112,15 @@ function keepTabToken(token) {
 }
 
 /**
- * The bearer this tab keeps, else the given fallback.
+ * The bearer this tab keeps, or ''.
  *
- * @param {string} fallback The bearer to answer without one, or ''.
  * @return {string} The bearer.
  */
-function tabToken(fallback) {
+function tabToken() {
 	try {
-		return window.sessionStorage.getItem(TOKEN_KEY) || fallback
-	} catch {
-		return fallback
-	}
-}
-
-/**
- * Where the retired React portal kept its bearer: localStorage, for every tab.
- */
-export const LEGACY_TOKEN_KEY = 'portaliq_token'
-
-/**
- * Take the bearer the React portal left in localStorage, once
- * (site-reaches-portal-parity REQ-SRP-002).
- *
- * A resident who signed in on `/portal` before it moved to the site still has
- * a valid bearer under the old key. Ignoring it would sign them out in
- * silence; keeping both stores would leave a bearer in localStorage that
- * outlives every tab. So it moves: into this tab's store, and out of
- * localStorage, whether or not it still works. A bearer that has expired then
- * reads as signed out, and the sign-in screen says what to do.
- *
- * @return {string} The adopted bearer, or ''.
- *
- * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-site-must-adopt-and-keep-one-bearer-for-the-resident-req-srp-002
- */
-export function adoptLegacyToken() {
-	let legacy
-	try {
-		legacy = takeLegacyToken()
+		return window.sessionStorage.getItem(TOKEN_KEY) || ''
 	} catch {
 		return ''
-	}
-
-	if (legacy) {
-		keepUnlessHeld(legacy)
-	}
-
-	return legacy
-}
-
-/**
- * Take the old bearer out of localStorage; throws where the browser refuses
- * the store.
- *
- * @return {string} The old bearer, or ''.
- */
-function takeLegacyToken() {
-	const legacy = window.localStorage.getItem(LEGACY_TOKEN_KEY) || ''
-	if (legacy) {
-		window.localStorage.removeItem(LEGACY_TOKEN_KEY)
-	}
-	return legacy
-}
-
-/**
- * Keep the old bearer for this tab, unless the tab already holds one: that
- * one is newer.
- *
- * @param {string} legacy The old bearer.
- * @return {void}
- */
-function keepUnlessHeld(legacy) {
-	try {
-		if (!window.sessionStorage.getItem(TOKEN_KEY)) {
-			window.sessionStorage.setItem(TOKEN_KEY, legacy)
-		}
-	} catch {
-		// No session storage: the bearer lasts this page view.
 	}
 }
 

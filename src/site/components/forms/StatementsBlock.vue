@@ -11,7 +11,7 @@
 -->
 <template>
 	<fieldset class="pq-statements" data-testid="form-statements">
-		<legend class="utrecht-heading-3">
+		<legend class="utrecht-heading-3" :class="{ 'pq-statements__legend--hidden': hideHeading }">
 			{{ words.heading }}
 		</legend>
 		<div
@@ -26,7 +26,11 @@
 					:aria-invalid="errors[statement.key] ? 'true' : 'false'"
 					:data-testid="`statement-${statement.key}`"
 					@change="toggle(statement.key)" />
-				<span>{{ statement.text || words.noText }}</span>
+				<span v-if="statement.text"><LinkedText
+					:text="wordsOf(statement).text"
+					:links="wordsOf(statement).links"
+					:name="name" /></span>
+				<span v-else>{{ words.noText }}</span>
 			</label>
 			<p
 				v-if="errors[statement.key]"
@@ -40,6 +44,7 @@
 </template>
 
 <script>
+import LinkedText from './LinkedText.vue'
 import { pageLocale } from '../../pages/inbox/translate.js'
 import { toggleRef } from './family.js'
 
@@ -56,6 +61,8 @@ const WORDS = {
 export default {
 	name: 'StatementsBlock',
 
+	components: { LinkedText },
+
 	props: {
 		/** The statements the form asks: `[{key, required, text, version}]`. */
 		statements: { type: Array, default: () => [] },
@@ -63,6 +70,10 @@ export default {
 		modelValue: { type: Array, default: () => [] },
 		/** The error per statement key. */
 		errors: { type: Object, default: () => ({}) },
+		/** The applicant's name for a statement's `{name}`. */
+		name: { type: String, default: '' },
+		/** "Verklaringen" is only read out, not shown, as on a step (board rijkshuisstijl/PtForm). */
+		hideHeading: { type: Boolean, default: false },
 		/** The reader's locale; the page language when empty. */
 		locale: { type: String, default: '' },
 	},
@@ -81,6 +92,22 @@ export default {
 
 	methods: {
 		/**
+		 * A statement's text and links in the page language, else the portal's own.
+		 *
+		 * @param {object} statement The statement.
+		 * @return {{text: string, links: Array}} The words.
+		 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-form-may-open-with-a-step-0-beside-cards-as-its-board-draws-it
+		 */
+		wordsOf(statement) {
+			const lang = pageLocale(this.locale)
+			const own = statement.translations && statement.translations[lang]
+			if (own && typeof own.text === 'string' && own.text !== '') {
+				return { text: own.text, links: Array.isArray(own.links) ? own.links : [] }
+			}
+			return { text: statement.text, links: Array.isArray(statement.links) ? statement.links : [] }
+		},
+
+		/**
 		 * @param {string} key The statement ticked or unticked.
 		 * @return {void}
 		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
@@ -91,3 +118,37 @@ export default {
 	},
 }
 </script>
+
+<style scoped>
+.pq-statements {
+	border: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+}
+
+/* On a step the statements stand without a heading; the legend is still read out. */
+.pq-statements__legend--hidden {
+	block-size: 1px;
+	clip-path: inset(50%);
+	inline-size: 1px;
+	overflow: hidden;
+	position: absolute;
+	white-space: nowrap;
+}
+
+.pq-statements__item label {
+	align-items: flex-start;
+	display: flex;
+	gap: 12px;
+}
+
+.pq-statements__item input {
+	block-size: 22px;
+	flex: none;
+	inline-size: 22px;
+	margin: 0;
+}
+</style>

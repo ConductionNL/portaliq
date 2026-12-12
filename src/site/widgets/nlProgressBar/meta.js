@@ -13,9 +13,15 @@
 export const metaOf = {
 	key: 'nlProgressBar',
 	group: 'feedback',
-	label: 'Voortgangsbalk',
+	label: 'Progress bar',
 	nlds: 'Progress Bar',
 	synonyms: ['voortgang', 'balk', 'percentage', 'hoe ver', 'stand'],
+	description: 'A bar that shows how far along something is.',
+	sampleContent: {
+		value: 3,
+		max: 5,
+		label: 'Stap 3 van 5',
+	},
 	fields: [
 		{ name: 'value', kind: 'number', label: 'Waarde' },
 		{ name: 'max', kind: 'number', label: 'Maximum' },

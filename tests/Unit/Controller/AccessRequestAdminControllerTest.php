@@ -149,6 +149,50 @@ class AccessRequestAdminControllerTest extends TestCase {
 
 	}//end testAGrantWhoseMandateFailedDoesNotReadGranted()
 
+	public function testWithoutASignedInUserNothingIsReached(): void {
+		$requests = $this->requests();
+		$requests->expects($this->never())->method('forOwner');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$controller = new AccessRequestAdminController(
+			$this->createMock(IRequest::class),
+			$requests,
+			$this->getMockBuilder(ActionAuthService::class)->disableOriginalConstructor()->onlyMethods(['requireAction'])->getMock(),
+			$session,
+			$this->getMockBuilder(PublishedPortals::class)->disableOriginalConstructor()->onlyMethods(['allPublishedPortals'])->getMock()
+		);
+
+		$response = $controller->index(organisation: 'gemeente-x');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		$this->assertSame(['error' => 'not_authenticated'], $response->getData());
+
+	}//end testWithoutASignedInUserNothingIsReached()
+
+	public function testAnAnsweredRequestAnswersConflictAndALostSessionNamesNobody(): void {
+		$requests = $this->requests();
+		$requests->expects($this->once())
+			->method('grant')
+			->with($this->equalTo('req-1'), $this->equalTo('gemeente-x'), $this->equalTo(''))
+			->willReturn(PortalAccessRequestService::OUTCOME_NOT_PENDING);
+		$user = $this->createMock(IUser::class);
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturnOnConsecutiveCalls($user, null);
+		$controller = new AccessRequestAdminController(
+			$this->createMock(IRequest::class),
+			$requests,
+			$this->getMockBuilder(ActionAuthService::class)->disableOriginalConstructor()->onlyMethods(['requireAction'])->getMock(),
+			$session,
+			$this->getMockBuilder(PublishedPortals::class)->disableOriginalConstructor()->onlyMethods(['allPublishedPortals'])->getMock()
+		);
+
+		$response = $controller->grant(id: 'req-1', organisation: 'gemeente-x');
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertSame(['error' => 'not_pending'], $response->getData());
+
+	}//end testAnAnsweredRequestAnswersConflictAndALostSessionNamesNobody()
+
 	/**
 	 * The controller over doubles of the real classes.
 	 *

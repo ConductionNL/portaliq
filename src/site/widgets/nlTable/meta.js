@@ -13,9 +13,19 @@
 export const metaOf = {
 	key: 'nlTable',
 	group: 'content',
-	label: 'Tabel',
+	label: 'Table',
 	nlds: 'Table',
 	synonyms: ['tabel', 'overzicht', 'rijen', 'kolommen', 'gegevens'],
+	description: 'A table with column headings and rows you fill in yourself.',
+	sampleContent: {
+		caption: 'Ophaaldagen',
+		columns: ['Container', 'Ophalen'],
+		rows: [
+			['Groen', 'Om de week'],
+			['Blauw', 'Elke vier weken'],
+		],
+		display: 'boxed',
+	},
 	fields: [
 		{ name: 'caption', kind: 'string', label: 'Wat de tabel toont' },
 		{ name: 'columns', kind: 'json', label: 'Kolomkoppen' },

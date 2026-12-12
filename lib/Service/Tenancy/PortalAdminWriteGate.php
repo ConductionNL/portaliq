@@ -72,7 +72,7 @@ class PortalAdminWriteGate implements PortalAdminWriteGateInterface {
 	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t11
 	 */
 	public function refusal(string $schema, array $row, ?array $before = null): ?string {
-		$field = (PortalAdminGrants::SCHEMAS[$schema] ?? null);
+		$field = (PortalAdminGrants::GATED[$schema] ?? null);
 		if ($this->isExempt(field: $field) === true) {
 			return null;
 		}

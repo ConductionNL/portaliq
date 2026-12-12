@@ -26,10 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Controller;
 
-use DateTimeImmutable;
 use OCA\Portaliq\Auth\PortalProtected;
 use OCA\Portaliq\Kernel\AppIdentity;
-use OCA\Portaliq\Kernel\Contracts\PortalCosignInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
 use OCA\Portaliq\Kernel\Support\SessionTrust;
@@ -55,6 +53,20 @@ class PortalCosignController extends Controller implements PortalProtected {
 	public const MIN_TRUST = 'substantial';
 
 	/**
+	 * The state a co-signed request reaches.
+	 *
+	 * @var string
+	 */
+	public const SIGNED = 'signed';
+
+	/**
+	 * The state a refused request reaches.
+	 *
+	 * @var string
+	 */
+	public const REFUSED = 'refused';
+
+	/**
 	 * The HTTP status for each reason the core refuses.
 	 *
 	 * @var array<string, int>
@@ -67,26 +79,17 @@ class PortalCosignController extends Controller implements PortalProtected {
 	];
 
 	/**
-	 * The header the site names its portal in (RequestedPortalInterface::HEADER).
-	 *
-	 * @var string
-	 */
-	private const PORTAL_HEADER = 'X-Portaliq-Portal';
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                      $request The request.
 	 * @param PortalResolverInterface       $portals Resolves the portal being visited.
 	 * @param PortalSessionServiceInterface $session Reads the co-signer's session.
-	 * @param PortalCosignInterface         $cosign  Opens and signs.
-	 * @param PortalCosignFlow              $flow    Refuses and tells the submitter.
+	 * @param PortalCosignFlow              $flow    Reads and answers on the case.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly PortalResolverInterface $portals,
 		private readonly PortalSessionServiceInterface $session,
-		private readonly PortalCosignInterface $cosign,
 		private readonly PortalCosignFlow $flow,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -97,28 +100,19 @@ class PortalCosignController extends Controller implements PortalProtected {
 	 *
 	 * @param string $code   The code from the invitation.
 	 * @param string $portal The portal's slug; empty resolves it from the host.
-	 * @param string $case   The case that waits, for a request the case holds; '' for one the portal holds.
+	 * @param string $case   The case that waits; a link without one (the removed portal hold) is unknown.
 	 * @param string $kind   The obligation kind on that case.
 	 *
 	 * @return JSONResponse `{submission}`, or the refusal with its reason.
 	 *
 	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
-	 * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-cosign-waits-on-the-case/specs/portal-form-identity/spec.md
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 10, period: 60)]
 	public function open(string $code = '', string $portal = '', string $case = '', string $kind = ''): JSONResponse {
-		if ($case !== '') {
-			return $this->onTheCase(portal: $portal, claim: ['case' => $case, 'kind' => $kind, 'code' => $code], answer: '');
-		}
-
-		$checked = $this->checked(code: $code, portal: $portal);
-		if ($checked instanceof JSONResponse) {
-			return $checked;
-		}
-
-		return new JSONResponse(['submission' => $checked['submission']]);
+		return $this->onTheCase(portal: $portal, claim: ['case' => $case, 'kind' => $kind, 'code' => $code], answer: '');
 	}//end open()
 
 	/**
@@ -127,7 +121,7 @@ class PortalCosignController extends Controller implements PortalProtected {
 	 * @param string $code      The code from the invitation.
 	 * @param bool   $confirmed Whether "Ik heb de aanvraag gelezen en onderteken mee." is ticked.
 	 * @param string $portal    The portal's slug; empty resolves it from the host.
-	 * @param string $case      The case that waits, for a request the case holds; '' for one the portal holds.
+	 * @param string $case      The case that waits; a link without one (the removed portal hold) is unknown.
 	 * @param string $kind      The obligation kind on that case.
 	 *
 	 * @return JSONResponse `{state: signed, reference}`, or the refusal.
@@ -142,31 +136,15 @@ class PortalCosignController extends Controller implements PortalProtected {
 			return new JSONResponse(['error' => 'not_confirmed'], Http::STATUS_BAD_REQUEST);
 		}
 
-		if ($case !== '') {
-			return $this->onTheCase(portal: $portal, claim: ['case' => $case, 'kind' => $kind, 'code' => $code], answer: 'sign');
-		}
-
-		$checked = $this->checked(code: $code, portal: $portal);
-		if ($checked instanceof JSONResponse) {
-			return $checked;
-		}
-
-		$signed = $this->cosign->sign(
-			code: $code,
-			subjectRef: $checked['subjectRef'],
-			levelOfAssurance: $checked['trust'],
-			now: new DateTimeImmutable()
-		);
-
-		return $this->answered(result: $signed, state: PortalCosignInterface::SIGNED);
+		return $this->onTheCase(portal: $portal, claim: ['case' => $case, 'kind' => $kind, 'code' => $code], answer: 'sign');
 	}//end sign()
 
 	/**
-	 * Refuse to co-sign: the request is not delivered and the submitter is told.
+	 * Refuse to co-sign: the case app records it and the case shows it to the submitter.
 	 *
 	 * @param string $code   The code from the invitation.
 	 * @param string $portal The portal's slug; empty resolves it from the host.
-	 * @param string $case   The case that waits, for a request the case holds; '' for one the portal holds.
+	 * @param string $case   The case that waits; a link without one (the removed portal hold) is unknown.
 	 * @param string $kind   The obligation kind on that case.
 	 *
 	 * @return JSONResponse `{state: refused, reference}`, or the refusal.
@@ -177,90 +155,8 @@ class PortalCosignController extends Controller implements PortalProtected {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 10, period: 60)]
 	public function refuse(string $code = '', string $portal = '', string $case = '', string $kind = ''): JSONResponse {
-		if ($case !== '') {
-			return $this->onTheCase(portal: $portal, claim: ['case' => $case, 'kind' => $kind, 'code' => $code], answer: 'refuse');
-		}
-
-		$checked = $this->checked(code: $code, portal: $portal);
-		if ($checked instanceof JSONResponse) {
-			return $checked;
-		}
-
-		$refused = $this->flow->refuse(site: $checked['site'], code: $code, subjectRef: $checked['subjectRef'], now: new DateTimeImmutable());
-
-		return $this->answered(result: $refused, state: PortalCosignInterface::REFUSED);
+		return $this->onTheCase(portal: $portal, claim: ['case' => $case, 'kind' => $kind, 'code' => $code], answer: 'refuse');
 	}//end refuse()
-
-	/**
-	 * The signed-in resident's own requests that wait for a co-signer or were not co-signed, for Mijn zaken.
-	 *
-	 * Such a request has no case until it is co-signed and delivered, so this
-	 * is where Mijn zaken reads "Wacht op mede-ondertekening door {naam}".
-	 * Any session of the resident will do: it lists only their own requests.
-	 *
-	 * @param string $portal The portal's slug; empty reads the `X-Portaliq-Portal` header, else the host.
-	 *
-	 * @return JSONResponse `{requests}`, 401 without a session, 404 without a portal.
-	 *
-	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
-	 */
-	#[PublicPage]
-	#[NoCSRFRequired]
-	#[AnonRateLimit(limit: 60, period: 60)]
-	public function held(string $portal = ''): JSONResponse {
-		// The site names its portal in the header, as for every other portal
-		// read; `?portal=` is the older spelling. Without either, the host decides.
-		$slug = trim($this->request->getHeader(self::PORTAL_HEADER));
-		if ($portal !== '') {
-			$slug = $portal;
-		}
-
-		if ($slug === '') {
-			$slug = null;
-		}
-
-		$site = $this->portals->resolve(request: $this->request, portalSlug: $slug);
-		if ($site === null) {
-			return new JSONResponse(['error' => 'portal_not_found'], Http::STATUS_NOT_FOUND);
-		}
-
-		$subject    = $this->session->resolveFromBearer($this->request->getHeader('Authorization'));
-		$subjectRef = (string)($subject['subjectRef'] ?? '');
-		if ($subjectRef === '') {
-			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
-		}
-
-		return new JSONResponse(['requests' => $this->cosign->heldBy(subjectRef: $subjectRef, portal: (string)($site['slug'] ?? ''))]);
-	}//end held()
-
-	/**
-	 * The portal, a co-signer signed in at the needed level, and a request of this portal the code opens.
-	 *
-	 * @param string $code   The code.
-	 * @param string $portal The portal's slug.
-	 *
-	 * @return array{site: array<string, mixed>, subjectRef: string, trust: string, submission: array<string, mixed>}|JSONResponse
-	 */
-	private function checked(string $code, string $portal): array|JSONResponse {
-		$signedIn = $this->signedIn(portal: $portal);
-		if ($signedIn instanceof JSONResponse) {
-			return $signedIn;
-		}
-
-		['site' => $site, 'subjectRef' => $subjectRef, 'trust' => $trust] = $signedIn;
-		$opened = $this->cosign->open(code: $code, subjectRef: $subjectRef, now: new DateTimeImmutable());
-		if ($opened['ok'] === false) {
-			return self::refusal(reason: $opened['reason']);
-		}
-
-		if (($opened['submission']['portal'] ?? '') !== (string)($site['slug'] ?? '')) {
-			return self::refusal(reason: 'unknown');
-		}
-
-		unset($opened['submission']['portal']);
-
-		return ['site' => $site, 'subjectRef' => $subjectRef, 'trust' => $trust, 'submission' => $opened['submission']];
-	}//end checked()
 
 	/**
 	 * Read, sign or refuse a request that waits on its case: the case app
@@ -272,12 +168,16 @@ class PortalCosignController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{submission}` or `{state, reference}`, or the refusal.
 	 *
-	 * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-cosign-waits-on-the-case/specs/portal-form-identity/spec.md
 	 */
 	private function onTheCase(string $portal, array $claim, string $answer): JSONResponse {
 		$signedIn = $this->signedIn(portal: $portal);
 		if ($signedIn instanceof JSONResponse) {
 			return $signedIn;
+		}
+
+		if ($claim['case'] === '') {
+			return self::refusal(reason: 'unknown');
 		}
 
 		if ($answer === '') {
@@ -289,9 +189,9 @@ class PortalCosignController extends Controller implements PortalProtected {
 			return new JSONResponse(['submission' => $read['submission']]);
 		}
 
-		$state = PortalCosignInterface::REFUSED;
+		$state = self::REFUSED;
 		if ($answer === 'sign') {
-			$state = PortalCosignInterface::SIGNED;
+			$state = self::SIGNED;
 		}
 
 		return $this->answered(result: $this->flow->onCase(subject: $signedIn['subject'], claim: $claim, answer: $answer), state: $state);

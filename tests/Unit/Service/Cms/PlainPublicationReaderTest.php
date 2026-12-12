@@ -214,6 +214,44 @@ class PlainPublicationReaderTest extends TestCase {
 	}//end testAThemeIsReadByName()
 
 	/**
+	 * A blank id is not found without a call; a publication whose documents
+	 * cannot be read still shows, with no documents.
+	 *
+	 * @return void
+	 */
+	public function testABlankIdIsNotFoundAndUnreadableDocumentsAreNone(): void {
+		$reader = $this->reader(answers: [
+			['status' => 200, 'body' => ['id' => 'p1', 'title' => 'Woo-besluit']],
+			['status' => 404, 'body' => ['error' => 'Not found']],
+		]);
+
+		$this->assertSame(['state' => 'not-found'], $reader->publication(self::ENDPOINT, '   '));
+		$this->assertSame([], $this->calls);
+
+		$found = $reader->publication(self::ENDPOINT, 'p1');
+		$this->assertSame('ok', $found['state']);
+		$this->assertSame([], $found['documents']);
+		$this->assertSame(self::ENDPOINT . '/p1/attachments', $this->calls[1]['path']);
+	}//end testABlankIdIsNotFoundAndUnreadableDocumentsAreNone()
+
+	/**
+	 * An app manager that fails reads as opencatalogi being absent.
+	 *
+	 * @return void
+	 */
+	public function testAFailingAppCheckIsUnavailable(): void {
+		$loopback = $this->createMock(InstanceLoopback::class);
+		$loopback->expects($this->never())->method('request');
+		$apps = $this->createMock(IAppManager::class);
+		$apps->method('isEnabledForUser')->willThrowException(new RuntimeException('app store down'));
+
+		$reader = new PlainPublicationReader($loopback, $apps);
+
+		$this->assertSame(['state' => 'unavailable', 'total' => 0, 'results' => []], $reader->search(self::ENDPOINT, 'afval', 1, 10));
+		$this->assertSame('', $reader->themeName('/index.php/apps/opencatalogi/api/themes', 't1'));
+	}//end testAFailingAppCheckIsUnavailable()
+
+	/**
 	 * A reader over a loopback double that answers in order and records each
 	 * call, against the real InstanceLoopback signature.
 	 *

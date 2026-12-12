@@ -592,6 +592,67 @@ class PortalOrganisationConfigServiceTest extends TestCase {
 		$this->assertSame([], $this->routedService(overrides: $overrides, oidcSecret: 'oidc-secret')->resolve('gemeente-x')['oidcProviders']);
 	}//end testUnconfiguredBrokerRouteHidesTheProvider()
 
+	public function testAnOrganisationWithoutANameReadsAsTheNeutralName(): void {
+		$mapper = new class {
+			public function findBySlug(string $slug) {
+				return new class {
+					public function getUuid() {
+						return 'org-uuid-2';
+					}
+
+					public function getName() {
+						return null;
+					}
+				};
+			}
+		};
+
+		$config = $this->service(mapper: $mapper)->resolve('naamloos');
+
+		$this->assertSame('Portaliq', $config['organisationName']);
+		$this->assertSame('org-uuid-2', $config['organisationId']);
+	}//end testAnOrganisationWithoutANameReadsAsTheNeutralName()
+
+	public function testAMalformedOrNonObjectOverrideFallsBackToTheDefaults(): void {
+		foreach (['{not json', '"utrecht"'] as $json) {
+			$config = $this->service(mapper: $this->oneOrganisation(), overridesJson: $json)->resolve('gemeente-x');
+			$this->assertSame('Gemeente X', $config['organisationName']);
+			$this->assertSame('default', $config['theme'], $json);
+			$this->assertSame([], $config['allowedEmbedOrigins'], $json);
+		}
+	}//end testAMalformedOrNonObjectOverrideFallsBackToTheDefaults()
+
+	public function testAMapperAnsweringNoObjectFindsNoOrganisation(): void {
+		$mapper = new class {
+			public function findBySlug(string $slug) {
+				return null;
+			}
+		};
+
+		$this->assertNull($this->service(mapper: $mapper)->findOrganisationBySlug('gemeente-x'));
+		$this->assertNull($this->service(mapper: $mapper)->resolveOidcConfig('gemeente-x', 'digid'), 'an unknown organisation has no broker config');
+	}//end testAMapperAnsweringNoObjectFindsNoOrganisation()
+
+	public function testAContainerAnsweringNoObjectHasNoMapper(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn('not-a-mapper');
+		$service = new PortalOrganisationConfigService($container, $this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class), new OidcClaimMapperService());
+
+		$this->assertNull($service->findOrganisationBySlug('gemeente-x'));
+	}//end testAContainerAnsweringNoObjectHasNoMapper()
+
+	public function testTheOidcClientSecretIsStoredAsASensitiveEntry(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->expects($this->once())->method('setValueString')
+			->with('portaliq', 'oidc_secret_org-uuid-1_digid', 's3cret', false, true)
+			->willReturn(true);
+		$service = new PortalOrganisationConfigService($this->createMock(ContainerInterface::class), $appConfig, $this->createMock(LoggerInterface::class), new OidcClaimMapperService());
+
+		$this->assertTrue($service->setOidcClientSecret('org-uuid-1', 'digid', 's3cret'));
+		$this->assertFalse($service->setOidcClientSecret('', 'digid', 's3cret'));
+		$this->assertFalse($service->setOidcClientSecret('org-uuid-1', 'facebook', 's3cret'));
+	}//end testTheOidcClientSecretIsStoredAsASensitiveEntry()
+
 	/**
 	 * An organisation mapper that resolves every slug to one organisation.
 	 *

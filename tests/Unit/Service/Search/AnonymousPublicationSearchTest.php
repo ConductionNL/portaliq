@@ -103,4 +103,15 @@ class AnonymousPublicationSearchTest extends TestCase {
 
 		$this->assertSame(['results' => [], 'total' => 0], (new AnonymousPublicationSearch($loopback))->search(term: 'a'));
 	}
+
+
+	public function testAStreamedBodyAnswersNothing(): void {
+		$loopback = $this->createMock(InstanceLoopback::class);
+		$response = $this->createMock(IResponse::class);
+		$response->method('getStatusCode')->willReturn(200);
+		$response->method('getBody')->willReturn(fopen('php://memory', 'r'));
+		$loopback->method('request')->willReturn($response);
+
+		$this->assertSame(['results' => [], 'total' => 0], (new AnonymousPublicationSearch($loopback))->search(term: 'a'));
+	}
 }

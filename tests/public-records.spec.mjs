@@ -278,9 +278,10 @@ test('the page editor picks a list from the anonymous contributions (T3)', () =>
 
 	const catalogue = readFileSync('src/lib/pageWidgetCatalogue.js', 'utf8')
 	assert.match(catalogue, /publicRecords: \{ list: 'recordList' \}/, 'the list field is a picker')
+	// The dialog's form offers the lists the editor loaded.
 	const editor = readFileSync('src/editor/PageGridEditor.vue', 'utf8')
-	assert.match(editor, /field\.kind === 'recordList'\s*&& recordLists\.length > 0/, 'a picker when lists are known, the text input otherwise')
-	assert.match(editor, /recordListChoice\(this\.recordLists, value\)/)
+	assert.match(editor, /recordLists: this\.recordLists/)
+	assert.match(readFileSync('src/editor/fieldListForm.js', 'utf8'), /recordListChoice\(/)
 	const designer = readFileSync('src/views/PageLayoutDesigner.vue', 'utf8')
 	assert.match(designer, /:loadRecordLists="loadRecordLists"/)
 	assert.match(designer, /\/apps\/portaliq\/api\/content\/contributions/)

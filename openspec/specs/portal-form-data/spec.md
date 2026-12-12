@@ -87,6 +87,5 @@ A field whose `options.collection` names a collection a contributing app offers 
 - **AND** choosing a card sends that installation's id
 
 #### Scenario: Someone else's installation
-@e2e exclude PHPUnit AccountRecordChoicesTest
 - **WHEN** a submit names an installation that is not one of the account's own
 - **THEN** the field answers "Choose one of the options offered." and nothing is written

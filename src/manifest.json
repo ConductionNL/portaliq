@@ -3615,6 +3615,10 @@
               "limit": 25,
               "rowRoute": "PageDetail",
               "viewAllRoute": "Pages",
+              "viewAllQuery": {
+                "portal": "@object.slug"
+              },
+              "addLabel": "Add page",
               "emptyText": "This portal has no pages yet",
               "selectable": true
             }

@@ -90,3 +90,40 @@ export function signInCrumbs(route, t, hrefFor) {
 		{ route, label: t('Log in'), href: hrefFor(route) },
 	]
 }
+
+/** The most crumbs a page may name above itself. */
+export const MAX_TRAIL = 5
+
+/**
+ * The trail a page names above itself (`body.trail`, board
+ * frankendesk/PtService: "Alle diensten / Wonen en verhuizen / Verhuizing
+ * doorgeven"), followed by the page on screen. A service page need not sit
+ * under its index in the route tree, so its place in the site is said, not
+ * derived. Each crumb is `{label, route}`; one without words or without an
+ * in-site route ('/...') is left out. Null when the page names no usable
+ * trail, so the route's own trail stands.
+ *
+ * @param {object|null} body The page body.
+ * @param {object} here The page on screen.
+ * @param {string} here.route The route on screen.
+ * @param {string} here.label The page's title.
+ * @param {function(string): string} hrefFor The href of a route.
+ * @return {Array<{route: string, label: string, href: string}>|null}
+ * @spec openspec/specs/site-look/spec.md#requirement-a-page-may-name-its-own-trail
+ */
+export function authoredTrail(body, here, hrefFor) {
+	const trail = body && typeof body === 'object' && Array.isArray(body.trail) ? body.trail : []
+	const crumbs = trail
+		.map((crumb) => ({
+			route: String(crumb?.route ?? '').trim(),
+			label: String(crumb?.label ?? '').trim(),
+		}))
+		.filter((crumb) => crumb.label !== '' && crumb.route.startsWith('/') && !crumb.route.startsWith('//'))
+		.slice(0, MAX_TRAIL)
+		.map((crumb) => ({ ...crumb, href: hrefFor(crumb.route) }))
+	const label = String(here?.label ?? '').trim()
+	if (crumbs.length === 0 || label === '') {
+		return null
+	}
+	return [...crumbs, { route: here.route, label, href: hrefFor(here.route) }]
+}

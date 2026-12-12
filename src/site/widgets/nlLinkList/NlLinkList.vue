@@ -32,6 +32,90 @@
 		<p v-if="intro" class="utrecht-paragraph nl-link-list__intro">
 			{{ intro }}
 		</p>
+		<!-- As an index (board frankendesk/PtCatalogue): a search field, a
+		     button per topic, then the links as cards in groups under their
+		     own heading. The narrowing happens here; nothing is sent. -->
+		<template v-if="isIndex">
+			<form
+				v-if="searchLabel"
+				class="nl-link-list__search"
+				role="search"
+				data-testid="nl-link-list-search"
+				@submit.prevent>
+				<label class="nl-link-list__hidden" :for="`${headingId}-q`">
+					{{ searchLabel }}
+				</label>
+				<input
+					:id="`${headingId}-q`"
+					v-model="query"
+					class="utrecht-textbox nl-link-list__input"
+					type="search"
+					:placeholder="searchPlaceholder">
+			</form>
+			<div
+				v-if="safeTopics.length > 0"
+				class="nl-link-list__topics"
+				role="group"
+				:aria-label="topicsLabel || say('topics')"
+				data-testid="nl-link-list-topics">
+				<button
+					v-for="choice in topicChoices"
+					:key="choice.id"
+					type="button"
+					class="nl-link-list__topic"
+					:aria-pressed="topic === choice.id ? 'true' : 'false'"
+					@click="topic = choice.id">
+					{{ choice.label }}
+				</button>
+			</div>
+			<p class="nl-link-list__hidden" role="status" aria-live="polite">
+				{{ resultCount }}
+			</p>
+			<p
+				v-if="groupsShown.length === 0"
+				class="utrecht-paragraph"
+				data-testid="nl-link-list-none">
+				{{ say('none') }}
+			</p>
+			<section
+				v-for="(group, groupIndex) in groupsShown"
+				:key="group.key"
+				class="nl-link-list__group"
+				:aria-labelledby="group.heading ? `${headingId}-g${groupIndex}` : undefined"
+				data-testid="nl-link-list-group">
+				<h2
+					v-if="group.heading"
+					:id="`${headingId}-g${groupIndex}`"
+					class="utrecht-heading-3 nl-link-list__group-heading">
+					{{ group.heading }}
+				</h2>
+				<ul
+					class="nl-link-list__cards"
+					:style="{ '--nl-link-list-columns': columnCount }">
+					<li v-for="(link, index) in group.links" :key="index">
+						<a
+							class="nl-link-list__card"
+							:href="link.href"
+							data-testid="nl-link-list-card"
+							@click="open($event, link)">
+							<strong class="nl-link-list__card-title">{{ link.label }}</strong>
+							<span
+								v-if="link.description"
+								class="nl-link-list__card-text">{{ link.description }}</span>
+							<span
+								v-if="link.facts.length > 0"
+								class="nl-link-list__card-facts"
+								data-testid="nl-link-list-card-facts">
+								<span
+									v-for="(fact, factIndex) in link.facts"
+									:key="factIndex">{{ fact }}</span>
+							</span>
+						</a>
+					</li>
+				</ul>
+			</section>
+		</template>
+		<template v-else>
 		<ul
 			v-if="safeItems.length > 0"
 			class="nl-link-list__items"
@@ -76,13 +160,22 @@
 				</ul>
 			</li>
 		</ul>
+		</template>
 	</component>
 </template>
 
 <script>
 import { authoredLink, staysInSite } from '../../components/mijn/links.js'
+import { pageLocale } from '../../pages/inbox/translate.js'
 import { listLines } from '../nlList/lines.js'
 import { linkFacts } from './facts.js'
+import {
+	gridColumns,
+	groupsInView,
+	linkTopics,
+	topicList,
+} from './linkIndex.js'
+import strings from './strings.js'
 
 import '@utrecht/link-list-css/dist/index.css'
 import '@utrecht/link-css/dist/index.css'
@@ -117,6 +210,27 @@ export default {
 		 * rijkshuisstijl/PtStart, "Aangesloten organisaties").
 		 */
 		items: { type: Array, default: () => [] },
+		/**
+		 * With display `grid`: the links in groups, each `{heading, links}`,
+		 * drawn under their own heading (board frankendesk/PtCatalogue).
+		 * Without groups the `links` form one group without a heading.
+		 */
+		groups: { type: Array, default: () => [] },
+		/** With display `grid`: the number of cards per row, 2 to 4. */
+		columns: { type: Number, default: 3 },
+		/** With display `grid`: the search field's label; none, no field. */
+		searchLabel: { type: String, default: '' },
+		/** The example in the search field. */
+		searchPlaceholder: { type: String, default: '' },
+		/**
+		 * With display `grid`: a button per topic, each `{id, label}`; a
+		 * link names its topics in `topics: [id]`. A first button shows all.
+		 */
+		topics: { type: Array, default: () => [] },
+		/** The name of the topic buttons, read out by a screen reader. */
+		topicsLabel: { type: String, default: '' },
+		/** The label of the button that shows all; the page language's word when empty. */
+		allLabel: { type: String, default: '' },
 	},
 
 	emits: ['navigate'],
@@ -133,6 +247,10 @@ export default {
 		return {
 			/** The id of the heading that names this list's landmark. */
 			headingId: `nl-link-list-${instances}`,
+			/** What the visitor typed in an index's search field. */
+			query: '',
+			/** The chosen topic of an index, '' for all. */
+			topic: '',
 		}
 	},
 
@@ -151,7 +269,7 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-as-a-card-on-the-primary-colour
 		 */
 		safeDisplay() {
-			return ['plain', 'card', 'tinted', 'inverse', 'accent'].includes(
+			return ['plain', 'card', 'tinted', 'inverse', 'accent', 'grid'].includes(
 				this.display,
 			)
 				? this.display
@@ -184,13 +302,102 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
 		 */
 		safeLinks() {
-			return (this.links || [])
+			return this.linksOf(this.links)
+		},
+
+		/**
+		 * Whether the list draws as an index of cards (board
+		 * frankendesk/PtCatalogue).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-as-an-index-of-cards-with-search-and-topics
+		 */
+		isIndex() {
+			return this.safeDisplay === 'grid'
+		},
+
+		/** @return {number} The cards per row. */
+		columnCount() {
+			return gridColumns(this.columns)
+		},
+
+		/**
+		 * The groups with their usable links; without groups the links form
+		 * one group without a heading.
+		 *
+		 * @return {Array<{key: string, heading: string, links: Array<object>}>} The groups.
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-as-an-index-of-cards-with-search-and-topics
+		 */
+		safeGroups() {
+			const groups = Array.isArray(this.groups) && this.groups.length > 0
+				? this.groups
+				: [{ heading: '', links: this.links }]
+			return groups
+				.filter((group) => group && typeof group === 'object')
+				.map((group, index) => ({
+					key: `g${index}`,
+					heading: String(group.heading || '').trim(),
+					links: this.linksOf(group.links),
+				}))
+				.filter((group) => group.links.length > 0)
+		},
+
+		/** @return {Array<{id: string, label: string}>} The authored topics. */
+		safeTopics() {
+			return topicList(this.topics)
+		},
+
+		/** @return {Array<{id: string, label: string}>} 'All' first, then the topics. */
+		topicChoices() {
+			return [
+				{ id: '', label: this.allLabel || this.say('all') },
+				...this.safeTopics,
+			]
+		},
+
+		/**
+		 * @return {Array<object>} The groups with the links that match the search and topic.
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-as-an-index-of-cards-with-search-and-topics
+		 */
+		groupsShown() {
+			return groupsInView(this.safeGroups, this.query, this.topic)
+		},
+
+		/** @return {string} How many links are in view, for a screen reader. */
+		resultCount() {
+			const count = this.groupsShown.reduce(
+				(sum, group) => sum + group.links.length,
+				0,
+			)
+			if (count === 0) {
+				return this.say('none')
+			}
+			return count === 1
+				? this.say('one')
+				: this.say('many').replace('{count}', String(count))
+		},
+	},
+
+	methods: {
+		/**
+		 * The links that have both a text and an address inside this site or on
+		 * the web. A half-filled row is left out rather than rendered as a link
+		 * to nowhere.
+		 *
+		 * @param {unknown} links The authored links.
+		 * @return {Array<object>} The links.
+		 * @spec openspec/changes/example-site-zuiddrecht/specs/example-site/spec.md#requirement-a-link-in-a-link-list-or-a-button-link-must-open-the-page-wherever-the-site-is-served
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
+		 */
+		linksOf(links) {
+			return (Array.isArray(links) ? links : [])
 				.filter((link) => link && String(link.href || '').trim() !== '')
 				.map((link) => ({
 					authored: authoredLink(link.href),
 					label: String(link.label || link.href).trim(),
 					description: String(link.description || '').trim(),
 					facts: linkFacts(link.facts),
+					topics: linkTopics(link.topics),
 				}))
 				.filter((link) => link.authored !== null)
 				.map((link) => ({
@@ -199,11 +406,19 @@ export default {
 					label: link.label,
 					description: link.description,
 					facts: link.facts,
+					topics: link.topics,
 				}))
 		},
-	},
 
-	methods: {
+		/**
+		 * @param {string} key A string key.
+		 * @return {string} The words in the page language.
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-as-an-index-of-cards-with-search-and-topics
+		 */
+		say(key) {
+			return (strings[pageLocale()] || strings.en)[key]
+		},
+
 		/**
 		 * A plain click on a page of this site stays in the site. The address
 		 * on the link is the site's own for that route, so a new tab opens the
@@ -455,5 +670,153 @@ export default {
 
 .nl-link-list .utrecht-link-list {
 	margin-block-start: 0;
+}
+/* An index of cards (board frankendesk/PtCatalogue): a search field, a pill
+   per topic, then a grid of cards per group. Tokens only. */
+.nl-link-list--grid {
+	display: flex;
+	flex-direction: column;
+	gap: 1.5rem;
+}
+
+.nl-link-list__hidden {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.nl-link-list__search {
+	max-inline-size: 45rem;
+}
+
+.nl-link-list .nl-link-list__input {
+	inline-size: 100%;
+	max-inline-size: none;
+	min-block-size: 2.75rem;
+	box-sizing: border-box;
+}
+
+.nl-link-list__topics {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.nl-link-list__topic {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: 2.25rem;
+	padding: 0 0.875rem;
+	border: 1px solid
+		var(--nldesign-color-border, var(--utrecht-color-grey-80, currentcolor));
+	border-radius: 999px;
+	background: var(--nldesign-color-background, Canvas);
+	color: var(--nldesign-color-text, CanvasText);
+	font: inherit;
+	font-size: 0.875rem;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.nl-link-list__topic:hover {
+	border-color: var(--nldesign-color-primary, currentcolor);
+}
+
+.nl-link-list__topic[aria-pressed='true'] {
+	border-color: var(--nldesign-color-primary, CanvasText);
+	background: var(--nldesign-color-primary, CanvasText);
+	color: var(--nldesign-color-primary-text, Canvas);
+}
+
+.nl-link-list__group {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}
+
+.nl-link-list .nl-link-list__group-heading {
+	margin: 0;
+}
+
+.nl-link-list__cards {
+	display: grid;
+	grid-template-columns: repeat(var(--nl-link-list-columns, 3), minmax(0, 1fr));
+	gap: 1rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.nl-link-list__cards > li {
+	display: flex;
+	margin: 0;
+	padding: 0;
+}
+
+.nl-link-list__cards > li::before {
+	content: none;
+}
+
+@media (max-width: 48rem) {
+	.nl-link-list__cards {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.nl-link-list__card {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 0.5rem;
+	padding: 1.25rem;
+	box-sizing: border-box;
+	border: 1px solid
+		var(
+			--nldesign-website-card-border-color,
+			var(--nldesign-color-border, var(--utrecht-color-grey-80, currentcolor))
+		);
+	border-radius: var(--nldesign-website-border-radius, 4px);
+	background: var(--nldesign-color-background, Canvas);
+	color: var(--nldesign-color-text, CanvasText);
+	text-decoration: none;
+}
+
+.nl-link-list__card:hover {
+	border-color: var(--nldesign-color-primary, currentcolor);
+}
+
+.nl-link-list__card:focus-visible {
+	outline: 2px solid var(--nldesign-color-primary, currentcolor);
+	outline-offset: 2px;
+}
+
+.nl-link-list__card-title {
+	font-size: 1.0625rem;
+	font-weight: 600;
+	color: var(
+		--nldesign-color-primary-hover,
+		var(--nldesign-color-primary, LinkText)
+	);
+}
+
+.nl-link-list__card:hover .nl-link-list__card-title {
+	text-decoration-line: underline;
+}
+
+.nl-link-list__card-text {
+	font-size: 0.875rem;
+	line-height: 1.5;
+}
+
+.nl-link-list__card-facts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem 0.75rem;
+	margin-block-start: 0.25rem;
+	font-size: 0.8125rem;
+	color: var(--nldesign-color-text-muted, var(--utrecht-document-color, inherit));
 }
 </style>

@@ -44,6 +44,7 @@
 </template>
 
 <script>
+import { announceLinkSent } from '../lib/linkSent.js'
 import {
 	emailLinkSentText,
 	wayInRefusalText,
@@ -109,6 +110,10 @@ export default {
 				this.portal,
 			).requestEmailLink(this.email)
 			this.busy = false
+			// A portal with a status page shows it in place of the page (board zuidwaard/PtSignIn).
+			if (answer.ok) {
+				announceLinkSent(globalThis.window, this.email)
+			}
 			this.outcome = answer.ok
 				? { role: 'status', text: this.say(emailLinkSentText()) }
 				: { role: 'alert', text: this.say(wayInRefusalText(answer.error)) }

@@ -71,4 +71,26 @@ final class ArticleSlugTextTest extends TestCase {
 
 		$this->assertSame(expected: str_repeat('a', 254), actual: $slug);
 	}//end testASlugIsAtMost255Characters()
+
+	/**
+	 * Bytes iconv cannot read are slugged as they are, keeping their ASCII
+	 * letters, instead of losing the whole value.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableBytesFallBackToTheRawValue(): void {
+		$notices = [];
+		set_error_handler(static function (int $errno, string $errstr) use (&$notices): bool {
+			$notices[] = $errstr;
+			return true;
+		});
+		try {
+			$slug = (new ArticleSlugText())->slugOf(value: "Ab\xffCd");
+		} finally {
+			restore_error_handler();
+		}
+
+		$this->assertSame(expected: 'ab-cd', actual: $slug);
+		$this->assertNotSame(expected: [], actual: $notices);
+	}//end testUnreadableBytesFallBackToTheRawValue()
 }//end class

@@ -65,4 +65,8 @@ class VisibleFromGateTest extends TestCase {
 		$this->assertContains('visibleFrom', $byId['cijfers']['fields'], 'a field the projection would drop is added, so no row shows early');
 		$this->assertArrayNotHasKey('visibleFromField', $byId['fout']);
 	}//end testTheNormaliserProjectsTheFieldSoTheGateCanReadIt()
+
+	public function testARowThatIsNotAnArrayIsNeverHeldBack(): void {
+		$this->assertTrue((new VisibleFromGate())->isVisible('not a row', 'visibleFrom', 0));
+	}//end testARowThatIsNotAnArrayIsNeverHeldBack()
 }//end class

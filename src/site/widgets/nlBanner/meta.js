@@ -13,9 +13,16 @@
 export const metaOf = {
 	key: 'nlBanner',
 	group: 'feedback',
-	label: 'Meldingsbalk',
+	label: 'Notice bar',
 	nlds: 'Notification Banner',
 	synonyms: ['balk', 'storingsmelding', 'bovenaan', 'onderhoud', 'mededeling'],
+	description: 'A full-width bar with an announcement.',
+	sampleContent: {
+		kind: 'notice',
+		lead: 'Let op',
+		text: 'Zaterdag is het stadskantoor open van 9:00 tot 13:00 uur.',
+		band: true,
+	},
 	fields: [
 		{
 			name: 'kind',

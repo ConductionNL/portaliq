@@ -29,8 +29,9 @@
  *   `dossiq.woo_assessment_schema` to it (`SchemaSlugMap`), so
  *   `POST /woo/assessment` no longer answers 400. Publish and assessment
  *   read a case's documents through `WooCaseDocuments`: the
- *   informatieobjecten a case upload writes, and still the `document` rows
- *   carrying `case`, which is what these steps write.
+ *   informatieobjecten a case upload writes, joined to the case by a
+ *   `zaakinformatieobject` row, which is what these steps write
+ *   (`caseDocument()`; dossiq's `document` schema has no `case`).
  * - Set `WOO_E2E_SKIP_DOSSIQ_PUBLISH=1` on an instance whose dossiq is older
  *   than #3230. J1 then writes the publication dossiq's publish would write
  *   directly in OpenRegister, so J2 to J6 still run on a real, public
@@ -179,6 +180,32 @@ async function createObject(
 	const object = await json(res, `create ${register}/${schema}`)
 	state.created.push({ register, schema, id: idOf(object) })
 	return object
+}
+
+/**
+ * Put a document on a case the way dossiq's case upload does: the document
+ * row, and a `zaakinformatieobject` row joining it to the case. dossiq finds
+ * a case's documents through that join (`DisclosureCaseDocuments::idsFor`);
+ * its `document` schema has no `case` property, so a `case` on the document
+ * row is dropped on save and the case reads as having no documents
+ * ("This case has no documents yet", 422 on the decision).
+ *
+ * @param caseId The case.
+ * @param title The document title.
+ * @param text The file content.
+ */
+async function caseDocument(caseId: string, title: string, text: string): Promise<any> {
+	const document = await createObject('dossiq', 'document', {
+		title,
+		fileName: 'besluit.txt',
+		format: 'text/plain',
+		content: Buffer.from(text).toString('base64'),
+	})
+	await createObject('dossiq', 'zaakinformatieobject', {
+		case: caseId,
+		informatieobject: idOf(document),
+	})
+	return document
 }
 
 /**
@@ -523,13 +550,7 @@ test.describe.serial('the Woo citizen journey across four apps', () => {
 				},
 			})
 			const caseId = idOf(wooCase)
-			const document = await createObject('dossiq', 'document', {
-				title: `Besluit ${TOKEN_WORD}`,
-				case: caseId,
-				fileName: 'besluit.txt',
-				format: 'text/plain',
-				content: Buffer.from(`Besluit ${TOKEN_WORD}`).toString('base64'),
-			})
+			const document = await caseDocument(caseId, `Besluit ${TOKEN_WORD}`, `Besluit ${TOKEN_WORD}`)
 			await json(
 				await admin().post(
 					`/index.php/apps/dossiq/api/cases/${caseId}/woo/assessment`,
@@ -936,13 +957,7 @@ test.describe.serial('the Woo citizen journey across four apps', () => {
 			!RUN_DOSSIQ_PUBLISH,
 			'WOO_E2E_SKIP_DOSSIQ_PUBLISH is set: this dossiq is older than #3230 (see the file header)',
 		)
-		const document = await createObject('dossiq', 'document', {
-			title: `Besluit ${TOKEN_WORD}`,
-			case: state.caseFromDossier,
-			fileName: 'besluit.txt',
-			format: 'text/plain',
-			content: Buffer.from('Besluit').toString('base64'),
-		})
+		const document = await caseDocument(state.caseFromDossier, `Besluit ${TOKEN_WORD}`, 'Besluit')
 		await json(
 			await admin().post(
 				`/index.php/apps/dossiq/api/cases/${state.caseFromDossier}/woo/assessment`,

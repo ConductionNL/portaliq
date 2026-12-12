@@ -119,6 +119,8 @@ class PortalShell {
 			'inboxSplit'     => $this->inboxSplit(split: ($portal['inboxSplit'] ?? null)),
 			'headerSearch'   => $this->headerSearch(portal: $portal),
 			'accountLabel'   => $this->text(value: ($portal['accountLabel'] ?? '')),
+			// That label in the site's other languages (board kvk/PtStart: "Inloggen", "Log in").
+			'accountLabels'  => $this->greetingLines(lines: ($portal['accountLabels'] ?? null)),
 			// The line under the overview's greeting, with the company's claims as {placeholders}
 			// (greeting-line-names-the-account); the site fills it from the session.
 			'greetingLine'   => mb_substr($this->text(value: ($portal['greetingLine'] ?? '')), 0, 300),
@@ -138,6 +140,10 @@ class PortalShell {
 			// How the greeting and its date are written (greeting-punctuation-and-date-case, board kvk/PtHome).
 			'greetingComma'  => (($portal['greetingComma'] ?? true) !== false),
 			'greetingDateCapitalised' => (($portal['greetingDateCapitalised'] ?? true) !== false),
+			// Greet by the session's salutation and name the previous sign-in over it
+			// (board rijkshuisstijl/PtOverview: 'Laatst ingelogd op ...', 'Welkom, mevrouw Van Dam').
+			'greetingSalutation' => (($portal['greetingSalutation'] ?? false) === true),
+			'greetingDateLine' => ((($portal['greetingDateLine'] ?? '') === 'lastLogin') ? 'lastLogin' : 'today'),
 			// The line's values in bold and the organisation button under it
 			// (greeting-intro-and-organisation-chooser, board kvk/PtHome).
 			'greetingLineStrong' => $this->placeholderNames(names: ($portal['greetingLineStrong'] ?? null)),
@@ -744,7 +750,8 @@ class PortalShell {
 		$out['downloadAtEnd']      = (($split['downloadAtEnd'] ?? false) === true);
 		$out['compactFileButtons'] = (($split['compactFileButtons'] ?? false) === true);
 
-		return $out;
+		// The list head, tabs and open message layout (inbox-split-record-filters).
+		return $out + (new PortalInboxSplitLayout())->project(split: $split);
 	}//end inboxSplit()
 
 	/**

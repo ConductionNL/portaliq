@@ -37,4 +37,15 @@ class DerivedCatalogueFacetsTest extends TestCase {
 
 		$this->assertSame($items, (new DerivedCatalogueFacets())->apply(items: $items, params: []));
 	}//end testNoFacetAskedLeavesTheItemsAlone()
+
+	/**
+	 * A facet label that is not text asks for nothing.
+	 *
+	 * @return void
+	 */
+	public function testALabelThatIsNotTextAsksForNothing(): void {
+		$items = [['id' => 'a', 'title' => 'A', 'kind' => 'Vergunning']];
+
+		$this->assertSame($items, (new DerivedCatalogueFacets())->apply(items: $items, params: ['kindFacet' => ['Soort'], 'audienceFacet' => 5]));
+	}//end testALabelThatIsNotTextAsksForNothing()
 }//end class

@@ -170,6 +170,17 @@ class MessageTranslationClientTest extends TestCase {
 		$this->assertSame([], $engine->calls);
 	}
 
+	public function testAnEngineTheContainerCannotBuildIsNoTranslationAndIsLogged(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->once())->method('get')->with(FakeTranslationEngine::class)->willThrowException(new RuntimeException('hermiq disabled'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('info')->with('Portaliq: hermiq translation engine not resolvable', ['reason' => 'hermiq disabled']);
+
+		$client = new MessageTranslationClient($container, $logger, FakeTranslationEngine::class);
+
+		$this->assertNull($client->translate('Hallo', 'tr', 'ref'));
+	}
+
 	public function testTheDefaultEngineIsHermiqsByName(): void {
 		$this->assertSame('OCA\\Hermiq\\Service\\MessageTranslationEngine', MessageTranslationClient::ENGINE_CLASS);
 	}

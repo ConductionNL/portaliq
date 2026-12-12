@@ -189,6 +189,26 @@ class BearerSessionResolverTest extends TestCase {
 	}//end testAnAdmittedSessionsCompanyIsKeptForTheRequest()
 
 	/**
+	 * A live reference session resolves to its reference, and one that lacks
+	 * a field (here the case number) resolves to nothing.
+	 *
+	 * @return void
+	 */
+	public function testALiveReferenceSessionNeedsEveryField(): void {
+		$jwt = new PortalJwtService(signingSecret: self::SECRET);
+		$whole = $jwt->createReferenceSession(subjectRef: 'reference:abc', organisation: 'org-1', caseReference: 'Z-1', register: 'dossiq', schema: 'case', jti: 'ref');
+		$blank = $jwt->createReferenceSession(subjectRef: 'reference:abc', organisation: 'org-1', caseReference: '', register: 'dossiq', schema: 'case', jti: 'ref');
+		$resolver = $this->resolver(rows: ['ref' => ['jti' => 'ref']]);
+
+		$this->assertSame(
+			['subjectRef' => 'reference:abc', 'organisation' => 'org-1', 'caseReference' => 'Z-1', 'register' => 'dossiq', 'schema' => 'case', 'jti' => 'ref'],
+			$resolver->resolveReferenceFromBearer('Bearer ' . $whole)
+		);
+		$this->assertNull($resolver->resolveReferenceFromBearer('Bearer ' . $blank));
+
+	}//end testALiveReferenceSessionNeedsEveryField()
+
+	/**
 	 * A resolver over recorded session rows, keyed by jti.
 	 *
 	 * @param array<string, array<string, mixed>> $rows   The recorded sessions.

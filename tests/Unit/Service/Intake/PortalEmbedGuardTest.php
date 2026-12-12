@@ -27,6 +27,13 @@ class PortalEmbedGuardTest extends TestCase {
 
 	}//end testAFormWithNoAllowedOriginsServesNobody()
 
+	public function testMalformedDeclarationsServeNobody(): void {
+		$guard = new PortalEmbedGuard();
+
+		$this->assertSame([], $guard->allowedOrigins(['allowedOrigins' => 'https://gemeente.nl']));
+		$this->assertSame([], $guard->allowedOrigins(['allowedOrigins' => ['http://:80', 42, '  ']]));
+	}
+
 	public function testOnlyTheDeclaredOriginMayFrameTheForm(): void {
 		$guard = new PortalEmbedGuard();
 		$binding = ['allowedOrigins' => ['https://www.gemeente.nl']];

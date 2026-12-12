@@ -67,7 +67,7 @@
 						data-testid="designer-add-widget"
 						:disabled="state.loading || state.kind !== 'grid'"
 						:aria-expanded="paletteOpen"
-						aria-controls="widget-palette"
+						aria-haspopup="dialog"
 						@click="paletteOpen = !paletteOpen">
 						<template #icon>
 							<Plus :size="20" />
@@ -119,6 +119,7 @@
 				<NcButton
 					v-if="state.hasDraft"
 					data-testid="designer-discard-draft"
+					class="designer__discard"
 					:disabled="state.loading || state.saving"
 					@click="editor.discard()">
 					<template #icon>
@@ -156,7 +157,7 @@
 				-->
 				<NcButton
 					v-if="page.route && !embedded"
-					:href="siteUrl"
+					:href="siteEditUrl"
 					data-testid="designer-view-on-site">
 					{{ t('portaliq', 'View on the site') }}
 				</NcButton>
@@ -201,19 +202,25 @@
 			:portal="page.portal || ''"
 			:pageTitle="page.title || ''"
 			@choose="useMedia" />
-		<PageHistoryDialog
-			v-model:open="historyOpen"
-			:pageId="pageId"
+		<CnPageHistoryDialog
+			:open="historyOpen"
+			:pageName="page.title || ''"
+			:load="loadHistory"
 			:busy="state.saving"
-			@restore="restoreVersion" />
-		<PublishPageDialog
-			v-if="confirmingPublish"
+			published
+			@restore="restoreVersion"
+			@close="historyOpen = false" />
+		<CnPublishPageDialog
+			:open="confirmingPublish"
+			:pageName="page.title || ''"
+			public
 			:address="siteUrl"
 			@close="publishConfirmed" />
 	</div>
 </template>
 
 <script>
+import { CnPageHistoryDialog, CnPublishPageDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
@@ -226,8 +233,6 @@ import Plus from 'vue-material-design-icons/Plus.vue'
 import Redo from 'vue-material-design-icons/Redo.vue'
 import Undo from 'vue-material-design-icons/Undo.vue'
 import MediaPickerDialog from '../dialogs/MediaPickerDialog.vue'
-import PageHistoryDialog from '../dialogs/PageHistoryDialog.vue'
-import PublishPageDialog from '../dialogs/PublishPageDialog.vue'
 import PageGridEditor from '../editor/PageGridEditor.vue'
 import {
 	blockToPage,
@@ -241,8 +246,10 @@ import {
 	reportCaseTypesFrom,
 } from '../editor/index.js'
 import { withMedia } from '../lib/mediaLibrary.js'
+import { pageHistoryLoader } from '../lib/pageHistory.js'
 import { pageSiteUrl } from '../lib/pageSiteUrl.js'
 import { defaultSizeFor } from '../lib/pageWidgetCatalogue.js'
+import { withEditParameter } from '../site/lib/buildiqSquareActions.js'
 
 export default {
 	name: 'PageLayoutDesigner',
@@ -257,8 +264,8 @@ export default {
 		MediaPickerDialog,
 		NcNoteCard,
 		PageGridEditor,
-		PageHistoryDialog,
-		PublishPageDialog,
+		CnPageHistoryDialog,
+		CnPublishPageDialog,
 		Plus,
 		Redo,
 		Undo,
@@ -355,6 +362,16 @@ export default {
 		 */
 		siteUrl() {
 			return pageSiteUrl(this.page, generateUrl)
+		},
+
+		/**
+		 * The page on the site, opening there in edit mode once (`cn_edit=1`).
+		 *
+		 * @return {string} The site URL with the edit parameter.
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-site-address-must-open-edit-mode-with-cn_edit1-req-pgw-005
+		 */
+		siteEditUrl() {
+			return withEditParameter(this.siteUrl)
 		},
 	},
 
@@ -517,6 +534,19 @@ export default {
 		 *
 		 * @spec openspec/specs/site-page-seo-history-and-media/spec.md
 		 */
+		/**
+		 * The history the kit's dialog reads: this page's published versions.
+		 *
+		 * @return {Promise<Array>} The versions, newest first.
+		 * @spec openspec/specs/site-page-seo-history-and-media/spec.md
+		 */
+		loadHistory() {
+			return pageHistoryLoader({
+				get: (url) => axios.get(url),
+				url: (path, params) => generateUrl('/apps/portaliq' + path, params),
+			}, this.pageId)()
+		},
+
 		async restoreVersion(version) {
 			this.historyOpen = false
 			await this.editor.restore(version)
@@ -541,6 +571,18 @@ export default {
 
 .designer__title {
 	margin: 0;
+}
+
+/* Standalone, the page sits beside Nextcloud's navigation toggle in the top
+   corner; the title starts after it instead of under it. */
+.designer__identity {
+	padding-inline-start: calc(var(--default-clickable-area, 34px) + 8px);
+}
+
+/* Board PtPage: Discard draft reads as a destructive action. */
+.designer__discard {
+	color: var(--color-error-text, var(--color-error)) !important;
+	border-color: var(--color-element-error, var(--color-error)) !important;
 }
 
 .designer__route {

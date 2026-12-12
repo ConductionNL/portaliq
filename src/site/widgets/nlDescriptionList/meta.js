@@ -13,16 +13,29 @@
 export const metaOf = {
 	key: 'nlDescriptionList',
 	group: 'content',
-	label: 'Gegevens op een rij',
+	label: 'Details in a row',
 	nlds: 'Description List',
 	synonyms: ['gegevens', 'kenmerken', 'overzicht', 'in het kort', 'feiten'],
+	description: 'Details as name and value, one below the other.',
+	sampleContent: {
+		items: [
+			{
+				term: 'Kosten',
+				description: '38,50 euro per jaar',
+			},
+			{
+				term: 'Doorlooptijd',
+				description: 'Vijf werkdagen',
+			},
+		],
+	},
 	fields: [
 		{
 			name: 'items',
 			kind: 'json',
 			label: 'Regels (term, uitleg, noot, link)',
 		},
-		{ name: 'display', kind: 'string', label: 'Weergave: list of columns' },
+		{ name: 'display', kind: 'string', label: 'Weergave: list, columns of facts' },
 	],
 	defaultSize: { gridWidth: 6, gridHeight: 3 },
 	scope: 'public',

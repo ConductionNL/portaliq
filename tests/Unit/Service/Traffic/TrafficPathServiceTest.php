@@ -335,4 +335,21 @@ class TrafficPathServiceTest extends TestCase {
 		$this->assertSame(['/b' => 1], $this->step(result: $second, step: 0));
 		$this->assertSame(['0' => 1], $this->step(result: $second, step: 1));
 	}//end testTheSameReadIsAnsweredFromTheCache()
+
+
+	/**
+	 * A cache entry that is not a fold is read past: the events are read again.
+	 *
+	 * @return void
+	 */
+	public function testACorruptCacheEntryIsReadAgain(): void {
+		$service = $this->service(days: ['2026-09-23' => $this->visit(day: '2026-09-23', id: 'a', paths: ['/a', '/b'])]);
+		$service->explore('open-tilburg', '2026-09-23', '2026-09-23', '', 'start', '', 1, []);
+		$this->cached = array_map(static fn (): string => '{"folded":"broken"}', $this->cached);
+
+		$again = $service->explore('open-tilburg', '2026-09-23', '2026-09-23', '', 'start', '', 1, []);
+
+		$this->assertCount(2, $this->asked, 'the events are read twice');
+		$this->assertSame(['/a' => 1], $this->step(result: $again, step: 0));
+	}//end testACorruptCacheEntryIsReadAgain()
 }//end class

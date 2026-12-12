@@ -60,4 +60,28 @@ class MessageStoreTest extends TestCase {
 		$this->assertSame(['threadRef' => 'thread-1'], $objectService->configs[1]['filters']);
 		$this->assertArrayNotHasKey('ids', $objectService->configs[1]);
 	}//end testFindAllHandsTheFiltersAndIdsToTheStore()
+	public function testAFailingReadIsLoggedAndAnswersNoRows(): void {
+		$objectService = new class {
+			public function setRegister(string $register): self {
+				return $this;
+			}
+
+			public function setSchema(string $schema): self {
+				return $this;
+			}
+
+			public function findAll(array $config, bool $_rbac = true, bool $_multitenancy = true): array {
+				throw new \RuntimeException('db down');
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($objectService);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('Portaliq: messaging read failed', ['schema' => 'messageThread', 'reason' => 'db down']);
+
+		$store = new MessageStore($container, $logger);
+
+		$this->assertSame([], $store->findAll('messageThread'));
+	}//end testAFailingReadIsLoggedAndAnswersNoRows()
 }//end class

@@ -37,44 +37,48 @@
 //
 // See: https://github.com/ConductionNL/hydra → openspec/architecture/adr-036-universal-widget-manifest.md
 
+import { lazyComponent } from '@conduction/nextcloud-vue'
 import StatusBadge from './cellRenderers/StatusBadge.vue'
-import ArticleContentSection from './components/articles/ArticleContentSection.vue'
-import ArticleUsageSection from './components/articles/ArticleUsageSection.vue'
 import EmailField from './formFields/EmailField.vue'
 import ExampleModal from './modals/ExampleModal.vue'
-import ArticleFormView from './views/articles/ArticleFormView.vue'
-import RecordConversationsView from './views/conversations/RecordConversationsView.vue'
 import FlowDetailSidebar from './views/flows/FlowDetailSidebar.vue'
-import PageLayoutDesigner from './views/PageLayoutDesigner.vue'
-import PageLayoutEditor from './widgets/PageLayoutEditor.vue'
-import PageTrafficFlow from './widgets/PageTrafficFlow.vue'
-import PortalAccessibility from './widgets/PortalAccessibility.vue'
-import PortalAccountPages from './widgets/PortalAccountPages.vue'
-import PortalAccountWithdraw from './widgets/PortalAccountWithdraw.vue'
-import PortalCaseTypes from './widgets/PortalCaseTypes.vue'
-import PortalHomePage from './widgets/PortalHomePage.vue'
-import PortalNavigation from './widgets/PortalNavigation.vue'
-import PortalRegistration from './widgets/PortalRegistration.vue'
-import PortalSearchRanking from './widgets/PortalSearchRanking.vue'
-import PortalSignin from './widgets/PortalSignin.vue'
-import PortalSummaryCard from './widgets/PortalSummaryCard.vue'
-import PortalTheme from './widgets/PortalTheme.vue'
-import PortalTrafficKpi from './widgets/PortalTrafficKpi.vue'
-import TrafficDaily from './widgets/TrafficDaily.vue'
-import TrafficDimensions from './widgets/TrafficDimensions.vue'
-import TrafficErrors from './widgets/TrafficErrors.vue'
-import TrafficExperiments from './widgets/TrafficExperiments.vue'
-import TrafficForms from './widgets/TrafficForms.vue'
-import TrafficFunnels from './widgets/TrafficFunnels.vue'
-import TrafficGoals from './widgets/TrafficGoals.vue'
-import TrafficHeatmap from './widgets/TrafficHeatmap.vue'
-import TrafficKpi from './widgets/TrafficKpi.vue'
-import TrafficOverview from './widgets/TrafficOverview.vue'
-import TrafficPages from './widgets/TrafficPages.vue'
-import TrafficPathExplorer from './widgets/TrafficPathExplorer.vue'
-import TrafficRecordings from './widgets/TrafficRecordings.vue'
-import TrafficSources from './widgets/TrafficSources.vue'
-import TrafficVisitors from './widgets/TrafficVisitors.vue'
+
+// Loaded when first drawn: the admin entry carried these, and through the page
+// designer the whole public site renderer, on every admin page (speed budget).
+const ArticleContentSection = lazyComponent(() => import('./components/articles/ArticleContentSection.vue'), 'ArticleContentSection')
+const ArticleUsageSection = lazyComponent(() => import('./components/articles/ArticleUsageSection.vue'), 'ArticleUsageSection')
+const ArticleFormView = lazyComponent(() => import('./views/articles/ArticleFormView.vue'), 'ArticleFormView')
+const RecordConversationsView = lazyComponent(() => import('./views/conversations/RecordConversationsView.vue'), 'RecordConversationsView')
+const PageLayoutDesigner = lazyComponent(() => import('./views/PageLayoutDesigner.vue'), 'PageLayoutDesigner')
+const PageLayoutEditor = lazyComponent(() => import('./widgets/PageLayoutEditor.vue'), 'PageLayoutEditor')
+const PageTrafficFlow = lazyComponent(() => import('./widgets/PageTrafficFlow.vue'), 'PageTrafficFlow')
+const PortalAccessibility = lazyComponent(() => import('./widgets/PortalAccessibility.vue'), 'PortalAccessibility')
+const PortalAccountPages = lazyComponent(() => import('./widgets/PortalAccountPages.vue'), 'PortalAccountPages')
+const PortalAccountWithdraw = lazyComponent(() => import('./widgets/PortalAccountWithdraw.vue'), 'PortalAccountWithdraw')
+const PortalCaseTypes = lazyComponent(() => import('./widgets/PortalCaseTypes.vue'), 'PortalCaseTypes')
+const PortalHomePage = lazyComponent(() => import('./widgets/PortalHomePage.vue'), 'PortalHomePage')
+const PortalNavigation = lazyComponent(() => import('./widgets/PortalNavigation.vue'), 'PortalNavigation')
+const PortalRegistration = lazyComponent(() => import('./widgets/PortalRegistration.vue'), 'PortalRegistration')
+const PortalSearchRanking = lazyComponent(() => import('./widgets/PortalSearchRanking.vue'), 'PortalSearchRanking')
+const PortalSignin = lazyComponent(() => import('./widgets/PortalSignin.vue'), 'PortalSignin')
+const PortalSummaryCard = lazyComponent(() => import('./widgets/PortalSummaryCard.vue'), 'PortalSummaryCard')
+const PortalTheme = lazyComponent(() => import('./widgets/PortalTheme.vue'), 'PortalTheme')
+const PortalTrafficKpi = lazyComponent(() => import('./widgets/PortalTrafficKpi.vue'), 'PortalTrafficKpi')
+const TrafficDaily = lazyComponent(() => import('./widgets/TrafficDaily.vue'), 'TrafficDaily')
+const TrafficDimensions = lazyComponent(() => import('./widgets/TrafficDimensions.vue'), 'TrafficDimensions')
+const TrafficErrors = lazyComponent(() => import('./widgets/TrafficErrors.vue'), 'TrafficErrors')
+const TrafficExperiments = lazyComponent(() => import('./widgets/TrafficExperiments.vue'), 'TrafficExperiments')
+const TrafficForms = lazyComponent(() => import('./widgets/TrafficForms.vue'), 'TrafficForms')
+const TrafficFunnels = lazyComponent(() => import('./widgets/TrafficFunnels.vue'), 'TrafficFunnels')
+const TrafficGoals = lazyComponent(() => import('./widgets/TrafficGoals.vue'), 'TrafficGoals')
+const TrafficHeatmap = lazyComponent(() => import('./widgets/TrafficHeatmap.vue'), 'TrafficHeatmap')
+const TrafficKpi = lazyComponent(() => import('./widgets/TrafficKpi.vue'), 'TrafficKpi')
+const TrafficOverview = lazyComponent(() => import('./widgets/TrafficOverview.vue'), 'TrafficOverview')
+const TrafficPages = lazyComponent(() => import('./widgets/TrafficPages.vue'), 'TrafficPages')
+const TrafficPathExplorer = lazyComponent(() => import('./widgets/TrafficPathExplorer.vue'), 'TrafficPathExplorer')
+const TrafficRecordings = lazyComponent(() => import('./widgets/TrafficRecordings.vue'), 'TrafficRecordings')
+const TrafficSources = lazyComponent(() => import('./widgets/TrafficSources.vue'), 'TrafficSources')
+const TrafficVisitors = lazyComponent(() => import('./widgets/TrafficVisitors.vue'), 'TrafficVisitors')
 
 // The Traffic page's widgets share one shape: a full-width panel on the
 // dashboard body. See the kind: "widget" block below for why they are

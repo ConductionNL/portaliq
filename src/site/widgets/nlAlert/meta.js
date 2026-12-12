@@ -13,9 +13,14 @@
 export const metaOf = {
 	key: 'nlAlert',
 	group: 'feedback',
-	label: 'Melding',
+	label: 'Alert',
 	nlds: 'Alert',
 	synonyms: ['melding', 'waarschuwing', 'let op', 'fout', 'gelukt', 'attentie'],
+	description: 'A message that stands out: information, a warning or an error.',
+	sampleContent: {
+		kind: 'warning',
+		text: 'Door de feestdagen schuiven de ophaaldagen een dag op.',
+	},
 	fields: [
 		{
 			name: 'kind',
@@ -24,7 +29,11 @@ export const metaOf = {
 		},
 		{ name: 'heading', kind: 'string', label: 'Kop' },
 		{ name: 'text', kind: 'text', label: 'Tekst (**vet** mag)' },
-		{ name: 'action', kind: 'json', label: 'Knop: {label, href, look}; look "link" is een tekstlink' },
+		{
+			name: 'action',
+			kind: 'json',
+			label: 'Knop: {label, href, look}; look "link" is een tekstlink',
+		},
 	],
 	defaultSize: { gridWidth: 12, gridHeight: 2 },
 	scope: 'public',

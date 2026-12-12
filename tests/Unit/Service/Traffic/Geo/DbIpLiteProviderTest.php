@@ -66,12 +66,16 @@ class DbIpLiteProviderTest extends TestCase {
 	 *
 	 * @return DbIpLiteProvider The provider.
 	 */
-	private function provider(array $answers): DbIpLiteProvider {
+	private function provider(array $answers, bool $noTemp = false): DbIpLiteProvider {
 		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturnCallback(
 			function (string $url, array $options) use ($answers): IResponse {
 				$this->requested[] = $url;
 				$answer = $answers[$url] ?? ['status' => 404];
+				if (isset($answer['throw']) === true) {
+					throw new RuntimeException($answer['throw']);
+				}
+
 				if (isset($answer['body']) === true) {
 					file_put_contents($options['sink'], $answer['body']);
 				}
@@ -87,7 +91,11 @@ class DbIpLiteProviderTest extends TestCase {
 
 		$temp = $this->createMock(ITempManager::class);
 		$temp->method('getTemporaryFile')->willReturnCallback(
-			function (): string {
+			function () use ($noTemp): string|false {
+				if ($noTemp === true) {
+					return false;
+				}
+
 				$path = (string)tempnam(sys_get_temp_dir(), 'dbip');
 				$this->files[] = $path;
 
@@ -155,4 +163,32 @@ class DbIpLiteProviderTest extends TestCase {
 		$this->expectExceptionMessage('2026-08');
 		$this->provider([])->fetch(targetPath: $target);
 	}//end testNoMonthAnsweringIsARefusal()
+
+	public function testADownloadThatThrowsNamesItsUrlAndReason(): void {
+		$target = (string)tempnam(sys_get_temp_dir(), 'out');
+		$this->files[] = $target;
+		$provider = $this->provider([
+			'https://download.db-ip.com/free/dbip-city-lite-2026-09.mmdb.gz' => ['throw' => 'connection reset'],
+		]);
+
+		try {
+			$provider->fetch(targetPath: $target);
+			$this->fail('a fetch where no month answers must throw');
+		} catch (RuntimeException $e) {
+			$this->assertStringContainsString('dbip-city-lite-2026-09.mmdb.gz: connection reset', $e->getMessage());
+			$this->assertStringContainsString('dbip-city-lite-2026-08.mmdb.gz answered 404', $e->getMessage());
+		}
+	}//end testADownloadThatThrowsNamesItsUrlAndReason()
+
+
+	public function testNoTemporaryFileIsARefusalBeforeAnyDownload(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('No temporary file');
+
+		try {
+			$this->provider([], noTemp: true)->fetch(targetPath: '/nonexistent/target');
+		} finally {
+			$this->assertSame([], $this->requested);
+		}
+	}//end testNoTemporaryFileIsARefusalBeforeAnyDownload()
 }//end class

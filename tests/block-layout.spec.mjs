@@ -396,6 +396,19 @@ test('a documents block may leave out its add button (record-cards)', () => {
 	assert.equal(kvk.blocks[0].label, 'Documenten')
 })
 
+// board rijkshuisstijl/PtCase words the right to withdraw inside Uw rechten, not as a button.
+test('a case block may leave out its withdraw button', () => {
+	const page = { id: 'mijnZaken', blocks: [{ type: 'citizenCase', collection: 'mijnZaken', display: 'actions' }] }
+	const off = withBlockLayout(page, [{ type: 'citizenCase', collection: 'mijnZaken', blockDisplay: 'actions', withdraw: false }], 'dossiq', 'nl')
+	assert.equal(off.blocks[0].withdraw, false)
+	// Only `false` changes it, and only on a case block.
+	const kept = withBlockLayout(page, [{ type: 'citizenCase', collection: 'mijnZaken', blockDisplay: 'actions', withdraw: 'no' }], 'dossiq', 'nl')
+	assert.equal(kept.blocks[0].withdraw, undefined)
+	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
+	const ministry = withBlockLayout(page, site.portal.blockLayout, 'dossiq', 'nl')
+	assert.equal(ministry.blocks[0].withdraw, false)
+})
+
 test('a detail block may draw its facts as pairs with one in-site heading link (board kvk/PtStatus)', () => {
 	const page = withBlockLayout(
 		{ id: 'mijnZaken', blocks: [{ type: 'detail', collection: 'mijnZaken' }] },
@@ -515,4 +528,52 @@ test('a tasks block may draw as a checklist whose done rows are ticked (board kv
 	assert.equal(rowIsDone({ state: 'answered' }, { field: 'state', in: ['answered'] }), true)
 	assert.equal(rowIsDone({ state: 'open' }, { field: 'state', in: ['answered'] }), false)
 	assert.equal(rowIsDone({ state: 'answered' }, undefined), false)
+})
+
+// board rijkshuisstijl/PtOverview draws the to-do card under the greeting
+// without a heading, its button white with an edge.
+test('a block may stand without its heading and a highlight button may be the secondary one', () => {
+	const page = { id: 'overzicht', blocks: [{ type: 'tasks', collection: 'vragenAanU', label: 'Wat u nog moet doen', display: 'highlight' }] }
+	const off = withBlockLayout(page, [{ type: 'tasks', collection: 'vragenAanU', heading: false, button: 'secondary' }], 'dossiq', 'nl')
+	assert.equal(off.blocks[0].label, '')
+	assert.equal(off.blocks[0].button, 'secondary')
+	// Only `false` and 'secondary' change them.
+	const kept = withBlockLayout(page, [{ type: 'tasks', collection: 'vragenAanU', heading: 'no', button: 'tertiary' }], 'dossiq', 'nl')
+	assert.equal(kept.blocks[0].label, 'Wat u nog moet doen')
+	assert.equal(kept.blocks[0].button, undefined)
+	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
+	const ministry = withBlockLayout(page, site.portal.blockLayout, 'dossiq', 'nl')
+	assert.equal(ministry.blocks[0].label, '')
+	assert.equal(ministry.blocks[0].button, 'secondary')
+})
+
+// board rijkshuisstijl/PtOverview writes the count after the links to all
+// messages and all cases: 'Alle berichten (14)', 'Alle zaken (5)'.
+test('an inbox or cases block may count its all-link; only true, on those two types', () => {
+	const page = {
+		id: 'overzicht',
+		blocks: [
+			{ type: 'inbox', collection: 'berichten', display: 'list', label: 'Berichten' },
+			{ type: 'cases', collection: 'mijnZaken', label: 'Lopende zaken' },
+			{ type: 'tasks', collection: 'vragenAanU', label: 'Wat u nog moet doen' },
+		],
+	}
+	const on = withBlockLayout(
+		page,
+		[
+			{ type: 'inbox', collection: 'berichten', allCount: true },
+			{ type: 'cases', collection: 'mijnZaken', allCount: true },
+			{ type: 'tasks', collection: 'vragenAanU', allCount: true },
+		],
+		'dossiq',
+		'nl',
+	)
+	const of = (laid, type) => laid.blocks.find((block) => block.type === type)
+	assert.deepEqual(['inbox', 'cases', 'tasks'].map((type) => of(on, type).allCount), [true, true, undefined])
+	const loose = withBlockLayout(page, [{ type: 'inbox', collection: 'berichten', allCount: 'yes' }], 'dossiq', 'nl')
+	assert.equal(loose.blocks[0].allCount, undefined)
+	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
+	const ministry = withBlockLayout(page, site.portal.blockLayout, 'dossiq', 'nl')
+	assert.equal(of(ministry, 'inbox').allCount, true)
+	assert.equal(of(ministry, 'cases').allCount, true)
 })

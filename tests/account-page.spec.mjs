@@ -18,6 +18,16 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createPortalApi } from '../src/shared/portalApi.js'
 import { buildNav, defaultNavKey } from '../src/shared/portalNav.js'
 
+// The caller hands the adapter the store that keeps the bearer (the site keeps
+// it per tab); the adapter has no default store since the legacy localStorage
+// bearer was removed. This one reads the window stub each test sets up.
+const bearerStore = {
+	getToken: () => globalThis.window.localStorage.getItem('portaliq_token'),
+	setToken: (token) => (token
+		? globalThis.window.localStorage.setItem('portaliq_token', token)
+		: globalThis.window.localStorage.removeItem('portaliq_token')),
+}
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
 const { consumeConfirmEmail, refusalText, promptDismissed, dismissPrompt } =
@@ -97,7 +107,7 @@ test('the api calls the own-account routes with the bearer and keeps the refusal
 		{ status: 200, body: { removed: true } },
 		{ status: 200, body: { updated: true } },
 	])
-	const api = createPortalApi({ apiBase: BASE })
+	const api = createPortalApi({ apiBase: BASE }, bearerStore)
 
 	assert.deepEqual(await api.getDetails(), DETAILS)
 	const added = await api.addContactAddress('email', 'b@example.nl')

@@ -402,6 +402,20 @@ class PortalResolverTest extends TestCase {
 		$this->assertNull($resolver->resolveForCollector($request, null));
 		$this->assertNull($resolver->resolveForCollector($request, ''));
 	}//end testTheCollectorFallsBackToTheSlugOnlyWhenTheHostResolvesNothing()
+
+	/**
+	 * Without any published portal the collector resolves nothing, even for a named slug.
+	 *
+	 * @return void
+	 */
+	public function testTheCollectorResolvesNothingWithoutPublishedPortals(): void {
+		$resolver = $this->resolverReturning([]);
+		$request = $this->createMock(IRequest::class);
+		$request->expects($this->never())->method('getServerHost');
+
+		$this->assertNull($resolver->resolveForCollector($request, 'open-venray'));
+	}//end testTheCollectorResolvesNothingWithoutPublishedPortals()
+
 	/**
 	 * The published portals are read from OpenRegister once per request.
 	 *

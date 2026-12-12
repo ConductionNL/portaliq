@@ -244,4 +244,32 @@ class TrafficExperimentsTest extends TestCase {
 		// the worst, 2 of 30 (z = 3.05, which would read 0.998).
 		$this->assertSame(0.993, $clear['confidence'], 'the best is tested against the second best');
 	}//end testAWinnerNeedsEnoughSessionsAndASignificantDifference()
+
+
+	/**
+	 * No conversions anywhere, or all sessions converting, leaves no spread
+	 * to test against: confidence 0. One variant alone names no winner.
+	 *
+	 * @return void
+	 */
+	public function testNoSpreadOrASingleVariantIsNoVerdict(): void {
+		$this->assertSame(0.0, $this->experiments->zTest(conversionsA: 0, sessionsA: 50, conversionsB: 0, sessionsB: 40), 'no conversions');
+		$this->assertSame(0.0, $this->experiments->zTest(conversionsA: 50, sessionsA: 50, conversionsB: 40, sessionsB: 40), 'every session converts');
+
+		$this->assertSame(['winner' => '', 'confidence' => 0.0], $this->experiments->verdict(variants: [['id' => 'a', 'sessions' => 500, 'conversions' => 400]]));
+		$this->assertSame(['winner' => '', 'confidence' => 0.0], $this->experiments->verdict(variants: []));
+	}//end testNoSpreadOrASingleVariantIsNoVerdict()
+	/**
+	 * The normal distribution below a negative score mirrors the one above it:
+	 * the z-test only ever asks for |z|, so the negative half is pinned here.
+	 *
+	 * @return void
+	 */
+	public function testTheNormalDistributionIsSymmetricAroundZero(): void {
+		$cdf = new \ReflectionMethod($this->experiments, 'normalCdf');
+
+		$this->assertEqualsWithDelta(0.025, $cdf->invoke($this->experiments, -1.96), 0.0001);
+		$this->assertEqualsWithDelta(1.0, $cdf->invoke($this->experiments, -1.0) + $cdf->invoke($this->experiments, 1.0), 0.000001);
+		$this->assertEqualsWithDelta(0.5, $cdf->invoke($this->experiments, 0.0), 0.000001);
+	}//end testTheNormalDistributionIsSymmetricAroundZero()
 }//end class

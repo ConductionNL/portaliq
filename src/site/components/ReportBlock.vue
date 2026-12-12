@@ -233,14 +233,19 @@ export default {
 		locale: { type: String, default: '' },
 		/** The report calls (test seam); built from the page's api base otherwise. */
 		apiOverride: { type: Object, default: null },
+		/**
+		 * A report to draw as typed, `{body, whenWhere}`. A gallery miniature
+		 * hands one in: nothing is filed or copied.
+		 */
+		sampleReport: { type: Object, default: null },
 	},
 
 	data() {
 		instances++
 		return {
 			uid: instances,
-			body: '',
-			whenWhere: '',
+			body: this.sampleReport?.body || '',
+			whenWhere: this.sampleReport?.whenWhere || '',
 			name: '',
 			reach: '',
 			trap: '',
@@ -302,8 +307,12 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when answered.
 		 * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-a-reporter-files-a-report-on-a-public-page-and-keeps-a-code-req-irp-001
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-picker-miniature-draws-sample-content-never-an-error-or-an-empty-state
 		 */
 		async send() {
+			if (this.sampleReport) {
+				return
+			}
 			this.problem = ''
 			if (this.body.trim() === '') {
 				this.problem = this.words.empty

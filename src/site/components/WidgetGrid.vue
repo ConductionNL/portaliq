@@ -279,6 +279,15 @@ const HOST_PROPS = {
 		organisationNames: organisationFacetNames(vm.organisation).organization || {},
 	}),
 
+	// A note learns whether someone is signed in and their name, after the
+	// authored props, so a start card can say who is signed in (board
+	// frankendesk/PtService) and a page cannot claim a session or a name.
+	nlNote: (vm, props) => ({
+		...props,
+		signedIn: vm.signedIn === true,
+		signedInName: vm.signedIn === true ? String(vm.signedInName || '') : '',
+	}),
+
 	// The subject page takes its subject from the route, after the authored
 	// props (home-and-theme-landing-pages REQ-HTL-002).
 	nlSubjectLanding: (vm, props) => ({ ...props, routeParam: vm.routeParam }),
@@ -585,6 +594,33 @@ export function publicWidgetFor(key) {
 	return Object.hasOwn(PUBLIC_WIDGETS, key) ? PUBLIC_WIDGETS[key] : null
 }
 
+/**
+ * The props a public origin hands a mounted widget, from its placement and the
+ * host's context (`hostContext()` names the fields a host may give).
+ *
+ * @param {object} widget The placement.
+ * @param {object} context The host's context; `portal` at least.
+ * @return {object} The component props.
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
+ */
+export function publicWidgetProps(widget, context) {
+	// `style` and `class` never reach a block (REQ-PTB-007).
+	const props = withoutStyling(widget.props)
+	const key = widget.widgetKey
+
+	if (Object.hasOwn(HOST_PROPS, key)) {
+		return HOST_PROPS[key](context, props)
+	}
+
+	// The start tiles (site-nlds-widget-palette T10), the product
+	// finder and the assistant read THIS portal and nothing else.
+	if (PORTAL_ONLY_WIDGETS.has(key)) {
+		return withPortal(context, props)
+	}
+
+	return props
+}
+
 export default {
 	name: 'WidgetGrid',
 
@@ -610,6 +646,15 @@ export default {
 		 */
 		aside: {
 			type: Object,
+			default: null,
+		},
+
+		/**
+		 * The room between the columns in pixels (`columnGapOf(page.body)`),
+		 * or null for the set's own gap; an aside run keeps the aside's gap.
+		 */
+		columnGap: {
+			type: Number,
 			default: null,
 		},
 
@@ -683,6 +728,12 @@ export default {
 
 		/** The session's audience, '' without a session; handed after the authored props. */
 		audience: {
+			type: String,
+			default: '',
+		},
+
+		/** The signed-in visitor's name, '' without a session; handed to a note after the authored props. */
+		signedInName: {
 			type: String,
 			default: '',
 		},
@@ -906,21 +957,7 @@ export default {
 		 * @spec openspec/specs/portal-federated-search/spec.md
 		 */
 		propsFor(widget) {
-			// `style` and `class` never reach a block (REQ-PTB-007).
-			const props = withoutStyling(widget.props)
-			const key = widget.widgetKey
-
-			if (Object.hasOwn(HOST_PROPS, key)) {
-				return HOST_PROPS[key](this.hostContext(), props)
-			}
-
-			// The start tiles (site-nlds-widget-palette T10), the product
-			// finder and the assistant read THIS portal and nothing else.
-			if (PORTAL_ONLY_WIDGETS.has(key)) {
-				return withPortal(this, props)
-			}
-
-			return props
+			return publicWidgetProps(widget, Object.hasOwn(HOST_PROPS, widget.widgetKey) ? this.hostContext() : this)
 		},
 
 		/**
@@ -935,6 +972,7 @@ export default {
 			return {
 				portal: this.portal,
 				signedIn: this.signedIn,
+				signedInName: this.signedInName,
 				audience: this.audience,
 				signInRoutes: this.signInRoutes,
 				routeParam: this.routeParam,
@@ -980,10 +1018,11 @@ export default {
 		 * @param {object} run A run of ordinary widgets.
 		 * @return {object|null} The style bindings.
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-give-its-aside-a-fixed-width
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-name-the-room-between-its-columns
 		 */
 		gridStyle(run) {
 			if (!this.asideRun(run)) {
-				return null
+				return this.columnGap === null ? null : { columnGap: `${this.columnGap}px` }
 			}
 			return {
 				gridTemplateColumns: `minmax(0, 1fr) ${this.aside.width}px`,

@@ -4,6 +4,7 @@ namespace Unit\Service;
 
 use OCA\Portaliq\Service\DemoDataService;
 use OCA\Portaliq\Service\PortalRegisterContext;
+use OCA\Portaliq\Tests\Unit\Support\FunctionShadow;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -35,6 +36,7 @@ class DemoDataServiceTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		$file = $this->descriptor();
 		if (is_file($file) === true) {
 			unlink($file);
@@ -461,6 +463,21 @@ class DemoDataServiceTest extends TestCase {
 		$this->assertSame(0, $this->service()->install()['objects']);
 	}
 
+	public function testADescriptorWithoutAComponentsBlockDeclaresNothing(): void {
+		file_put_contents($this->descriptor(), json_encode(['components' => ['registers' => []]]));
+		$importer = new class {
+			public function importFromApp(string $appId, array $data, string $version, bool $force): array {
+				return ['registers' => [1], 'objects' => []];
+			}
+		};
+		$this->container->method('get')->willReturn($importer);
+
+		$imported = $this->service()->install();
+
+		$this->assertSame(0, $imported['declared']);
+		$this->assertSame(0, $imported['objects']);
+	}
+
 	public function testTheShippedDescriptorDeclaresTheRealRegisterAndNoSchemaBlock(): void {
 		// 🔴 THE MOCK MUST NOT CARRY ITS OWN SCHEMA DEFINITIONS. Imported under
 		// this service's own configuration identity, OpenRegister resolves such
@@ -488,5 +505,20 @@ class DemoDataServiceTest extends TestCase {
 			$this->assertSame($realSlug, $object['@self']['register']);
 			$this->assertContains($object['@self']['schema'], $realSchemas);
 		}
+	}
+	/**
+	 * A descriptor that is there but fails to read offers only None, and refuses an install by name.
+	 *
+	 * @return void
+	 */
+	public function testADescriptorThatFailsToReadOffersNothingAndRefusesAnInstall(): void {
+		file_put_contents($this->descriptor(), json_encode(['components' => ['objects' => [['a' => 1]]]]));
+		FunctionShadow::answer('file_get_contents', static fn (string $path): mixed => false);
+
+		$this->assertSame(['none'], array_column($this->service()->listChoices(), 'id'));
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessageMatches('/could not be read/');
+		$this->service()->install();
 	}
 }

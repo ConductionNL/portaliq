@@ -55,6 +55,17 @@ class SuggestionWordListJobTest extends TestCase {
 		$this->assertSame(0, $job->rebuildAll());
 	}
 
+	public function testARunRebuildsEveryPublishedPortal(): void {
+		$portals = $this->createMock(PortalResolver::class);
+		$portals->expects($this->once())->method('allPublishedPortals')->willReturn([['slug' => 'zuiddrecht']]);
+		$words = $this->createMock(SuggestionWordList::class);
+		$words->method('build')->willReturn(['afval' => 3]);
+		$words->expects($this->once())->method('store')->with('zuiddrecht', ['afval' => 3]);
+
+		$job = new SuggestionWordListJob($this->createMock(ITimeFactory::class), $portals, $words);
+		(new \ReflectionMethod($job, 'run'))->invoke($job, null);
+	}
+
 	public function testTheJobRunsDaily(): void {
 		$job = new SuggestionWordListJob(
 			$this->createMock(ITimeFactory::class),

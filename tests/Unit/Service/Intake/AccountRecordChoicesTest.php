@@ -121,6 +121,50 @@ class AccountRecordChoicesTest extends TestCase {
 		$this->assertSame($plain, $render['fields'][0]);
 	}
 
+	public function testARenderWithoutFieldsIsReturnedAsItIs(): void {
+		$render = ['title' => 'Storing melden', 'fields' => 'none'];
+
+		$this->assertSame($render, $this->choices(rows: $this->rows())->filled(render: $render, subject: $this->subject()));
+		$this->assertSame(['title' => 'x'], $this->choices(rows: $this->rows())->filled(render: ['title' => 'x'], subject: $this->subject()));
+		$this->assertSame([], $this->reads);
+	}
+
+	public function testAFailingReadOffersNothingAndTakesNothing(): void {
+		$registry = $this->createMock(PortalContributionRegistryInterface::class);
+		$registry->method('aggregateFor')->willReturn(['contributions' => [['app' => 'planninq', 'collections' => [['id' => 'clientInstallations', 'register' => 'planninq', 'schema' => 'installation']]]]]);
+		$reader = $this->createMock(ScopedCollectionReaderInterface::class);
+		$reader->expects($this->once())->method('readCollection')->willThrowException(new \RuntimeException('down'));
+
+		$choices = new AccountRecordChoices(registry: $registry, reader: $reader, l10n: $this->createMock(IL10N::class));
+		$render  = $choices->filled(render: ['fields' => [$this->field()]], subject: $this->subject());
+
+		$this->assertSame([], $render['fields'][0]['options']);
+		$this->assertTrue($render['fields'][0]['referenceListEmpty']);
+	}
+
+	public function testACollectionAskingMoreTrustThanTheSessionHasOffersNothing(): void {
+		$registry = $this->createMock(PortalContributionRegistryInterface::class);
+		$registry->method('aggregateFor')->willReturn(['contributions' => [['app' => 'planninq', 'collections' => [['id' => 'clientInstallations', 'register' => 'planninq', 'schema' => 'installation', 'minTrust' => 'high']]]]]);
+		$reader = $this->createMock(ScopedCollectionReaderInterface::class);
+		$reader->expects($this->never())->method('readCollection');
+
+		$choices = new AccountRecordChoices(registry: $registry, reader: $reader, l10n: $this->createMock(IL10N::class));
+		$render  = $choices->filled(render: ['fields' => [$this->field()]], subject: $this->subject());
+
+		$this->assertSame([], $render['fields'][0]['options']);
+		$this->assertTrue($render['fields'][0]['referenceListEmpty']);
+	}
+
+	public function testARowWithoutAnIdIsLeftOutAndAnEmptyLabelFallsBackToTheId(): void {
+		$rows = [
+			['title' => 'Geen id', 'status' => 'in_use'],
+			['uuid' => 'inst-boiler', 'title' => '', 'address' => 'Dijkweg 14', 'installedOn' => '', 'status' => 'retired'],
+		];
+		$render = $this->choices(rows: $rows)->filled(render: ['fields' => [$this->field()]], subject: $this->subject());
+
+		$this->assertSame([['value' => 'inst-boiler', 'label' => 'inst-boiler', 'description' => 'Dijkweg 14']], $render['fields'][0]['options']);
+	}
+
 	private function choices(array $rows): AccountRecordChoices {
 		$registry = $this->createMock(PortalContributionRegistryInterface::class);
 		$registry->method('aggregateFor')->willReturn(

@@ -115,7 +115,7 @@ Every node test named here runs in `npm run check:specs`.
 | --- | --- | --- | --- | --- | --- |
 | a1 | Boot from runtime config | `src/site/main.js`, `lib/contentApi.js`, `templates/site.php` | `site-head.spec.mjs` | ported | A1 |
 | a2 | Bearer from `#token=`, one store per tab, session read | `lib/authApi.js` `adoptSessionToken` | `site-auth.spec.mjs` | ported | A9 |
-| a2 | The React portal's localStorage `portaliq_token` taken once | `lib/authApi.js` `adoptLegacyToken` | `site-auth.spec.mjs` (adoptLegacyToken) | newly ported | A9 |
+| a2 | The React portal's localStorage `portaliq_token` taken once | none | `site-auth.spec.mjs` (localStorage bearer) | dropped: the React portal is retired, so the site no longer reads a bearer from localStorage | A9 |
 | a3 | Sign-in screen, provider buttons, failed sign-in, "no login method", dev login and its refusal, 401 `authentication_required` | `components/AccountArea.vue`, `BrandHeader.vue`, `App.vue` (`signInNeeded`, `devLogin`) | `site-signed-in-shell.spec.mjs`, `broker-login.spec.mjs`, `site-auth.spec.mjs` | ported | A5, A6, A7, A8 |
 | a3 | A provider the organisation routes to the broker | The site links to `/session/oidc/start`; `SessionController::oidcStart` sends a broker-routed provider on to `/session/broker/start` | PHPUnit `SessionControllerTest` (broker start) | ported (on the server, not in the button as the React portal did) | A6 |
 | a4 | Silent sign-in once per browser session | `App.vue` with `shared/idleSession.js` `silentSignInUrl` | `idle-session.spec.mjs` | ported | A10 |

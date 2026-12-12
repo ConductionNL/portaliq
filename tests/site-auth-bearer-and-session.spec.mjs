@@ -3,9 +3,9 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // site-auth-bearer-and-session.spec.mjs: which bearer the site
-// (src/site/lib/authApi.js) adopts — from a sign-in link's fragment, this
-// tab's store, or the retired portal's localStorage, once — what it cleans up
-// after, and when reading or rotating the session answers and keeps a
+// (src/site/lib/authApi.js) adopts — from a sign-in link's fragment or this
+// tab's store — what it cleans up after, and when reading or rotating the
+// session answers and keeps a
 // bearer; pinned with allowed and refused outcomes before these were split
 // into named steps.
 //
@@ -15,10 +15,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-	adoptLegacyToken,
 	adoptSessionToken,
 	fetchSession,
-	LEGACY_TOKEN_KEY,
 	refreshSession,
 } from '../src/site/lib/authApi.js'
 
@@ -87,40 +85,19 @@ test('a sign-in link hands its bearer over, into this tab, and leaves the addres
 	assert.throws(() => adoptSessionToken(), URIError)
 })
 
-test('without a link the tab keeps its own bearer, else the adopted old one, else none', () => {
+test('without a link the tab keeps its own bearer, else none', () => {
 	browser({ session: storage({ [TOKEN_KEY]: 'tab' }) })
 	assert.equal(adoptSessionToken(), 'tab')
-	const old = browser({ local: storage({ [LEGACY_TOKEN_KEY]: 'old' }) })
-	assert.equal(adoptSessionToken(), 'old')
-	assert.deepEqual(old.localStorage.kept, {}, 'the old bearer leaves localStorage')
-	assert.deepEqual(old.sessionStorage.kept, { [TOKEN_KEY]: 'old' })
-	assert.deepEqual(old.replaced, [])
+	const old = browser({ local: storage({ portaliq_token: 'old' }) })
+	assert.equal(adoptSessionToken(), '', 'a bearer in localStorage is not adopted')
+	assert.deepEqual(old.localStorage.kept, { portaliq_token: 'old' }, 'nor removed')
+	assert.deepEqual(old.sessionStorage.kept, {})
 	browser({ hash: '#tokens=x' })
 	assert.equal(adoptSessionToken(), '')
-	browser({ session: storage({}, { get: true, set: true }), local: storage({ [LEGACY_TOKEN_KEY]: 'old' }) })
-	assert.equal(adoptSessionToken(), 'old', 'a refusing tab store falls back to the old bearer')
 	browser({ session: storage({}, { get: true }) })
 	assert.equal(adoptSessionToken(), '')
 	delete globalThis.window
 	assert.equal(adoptSessionToken(), '', 'no window, no bearer')
-})
-
-test('the old bearer moves once, and never over a bearer this tab holds', () => {
-	const held = browser({ session: storage({ [TOKEN_KEY]: 'new' }), local: storage({ [LEGACY_TOKEN_KEY]: 'old' }) })
-	assert.equal(adoptLegacyToken(), 'old')
-	assert.deepEqual(held.sessionStorage.kept, { [TOKEN_KEY]: 'new' })
-	assert.deepEqual(held.localStorage.kept, {})
-	assert.equal(adoptLegacyToken(), '', 'once')
-	browser({ local: storage({}, { get: true }) })
-	assert.equal(adoptLegacyToken(), '')
-	const noRemove = browser({ local: storage({ [LEGACY_TOKEN_KEY]: 'old' }, { remove: true }) })
-	assert.equal(adoptLegacyToken(), '', 'a bearer that cannot leave localStorage is not adopted')
-	assert.deepEqual(noRemove.sessionStorage.kept, {})
-	const noSession = browser({ local: storage({ [LEGACY_TOKEN_KEY]: 'old' }), session: storage({}, { get: true }) })
-	assert.equal(adoptLegacyToken(), 'old', 'without a tab store the bearer lasts the page view')
-	assert.deepEqual(noSession.localStorage.kept, {})
-	browser({ local: storage({ [LEGACY_TOKEN_KEY]: '' }) })
-	assert.equal(adoptLegacyToken(), '')
 })
 
 /**

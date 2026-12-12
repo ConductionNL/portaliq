@@ -19,6 +19,16 @@ import { test } from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createPortalApi } from '../src/shared/portalApi.js'
 
+// The caller hands the adapter the store that keeps the bearer (the site keeps
+// it per tab); the adapter has no default store since the legacy localStorage
+// bearer was removed. This one reads the window stub each test sets up.
+const bearerStore = {
+	getToken: () => globalThis.window.localStorage.getItem('portaliq_token'),
+	setToken: (token) => (token
+		? globalThis.window.localStorage.setItem('portaliq_token', token)
+		: globalThis.window.localStorage.removeItem('portaliq_token')),
+}
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const { withdrawalView, caseFieldNames, caseHasEnded } = await import(
 	pathToFileURL(join(ROOT, 'src', 'shared', 'withdrawal.js')).href
@@ -52,7 +62,7 @@ test('withdrawCitizenCase posts only the reason, with the bearer, to the withdra
 			}),
 		}
 	}
-	const api = createPortalApi({ apiBase: '/apps/portaliq/portal/api' })
+	const api = createPortalApi({ apiBase: '/apps/portaliq/portal/api' }, bearerStore)
 
 	const result = await api.withdrawCitizenCase(
 		COLLECTION,
@@ -84,7 +94,7 @@ test('a refusal comes back with the server sentence', async () => {
 			message: 'Deze aanvraag is al besloten.',
 		}),
 	})
-	const api = createPortalApi({ apiBase: '/apps/portaliq/portal/api' })
+	const api = createPortalApi({ apiBase: '/apps/portaliq/portal/api' }, bearerStore)
 
 	const result = await api.withdrawCitizenCase(COLLECTION, 'c1', '')
 

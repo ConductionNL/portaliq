@@ -290,6 +290,40 @@ class NextcloudAccountRegistrationTest extends TestCase {
 	}//end testTheBusinessGroupOpensNoRegistrationLink()
 
 	/**
+	 * Without a user id, no group is asked: there is no audience.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyUserIdHasNoAudience(): void {
+		$this->memberships[''] = ['inwoners'];
+		$this->assertSame('', $this->door()->audienceOf(portal: self::PORTAL, uid: ''));
+	}//end testAnEmptyUserIdHasNoAudience()
+
+	/**
+	 * A door built without a provisioner admits nobody, even a group member.
+	 *
+	 * @return void
+	 */
+	public function testADoorWithoutAProvisionerAdmitsNobody(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('sanne');
+
+		$this->assertFalse($this->door()->admitResident(portal: self::PORTAL, user: $user));
+	}//end testADoorWithoutAProvisionerAdmitsNobody()
+
+	/**
+	 * A registration block that is not a list, or a group that is not text, names no group.
+	 *
+	 * @return void
+	 */
+	public function testAMalformedRegistrationBlockNamesNoGroup(): void {
+		$door = $this->door();
+		$this->assertSame('', $door->businessGroup(portal: self::portalWith(['modes' => ['nextcloud'], 'registration' => 'inwoners'])), 'registration is text');
+		$this->assertSame('', $door->businessGroup(portal: self::portalWith(['modes' => ['nextcloud'], 'registration' => ['businessGroup' => 42]])), 'group is a number');
+		$this->assertSame('ondernemers', $door->businessGroup(portal: self::portalWith(['modes' => ['nextcloud'], 'registration' => ['businessGroup' => ' ondernemers ']])), 'control: trimmed text');
+	}//end testAMalformedRegistrationBlockNamesNoGroup()
+
+	/**
 	 * The session controller on the real door and the real provisioner.
 	 *
 	 * @param string                  $uid      The signed-in Nextcloud user.

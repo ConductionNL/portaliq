@@ -583,6 +583,22 @@ export default {
 
 <style scoped>
 /*
+ * The overview's message box and open cases as panels. A theme that sets
+ * --nldesign-website-account-block-border-width (and -padding, -background)
+ * frames them as board rijkshuisstijl/PtOverview does: white, a 1px
+ * hairline in the panel colour, 24px inside. Without the tokens they stay
+ * unframed, as before. Only on the overview: the same blocks elsewhere keep
+ * their own look.
+ */
+.pq-mijn-home__page :deep(:is(.pq-inbox-block, .pq-cases-block)) {
+	padding: var(--nldesign-website-account-block-padding, 0);
+	border: var(--nldesign-website-account-block-border-width, 0) solid
+		var(--nldesign-website-account-panel-border-color, var(--utrecht-color-grey-90, #e6e6e6));
+	border-radius: var(--nldesign-website-account-panel-radius, 0);
+	background: var(--nldesign-website-account-block-background, transparent);
+}
+
+/*
  * The closing row (overview-facts-check-and-aside). Every measure is a token
  * with a fallback, so a theme draws the panels as its boards want them; the
  * kvk set gives board kvk/PtHome's white, square, hairline-bordered panels.

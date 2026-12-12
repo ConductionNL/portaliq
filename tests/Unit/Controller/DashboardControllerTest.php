@@ -24,6 +24,7 @@ namespace OCA\Portaliq\Tests\Unit\Controller;
 
 use OCA\Portaliq\Controller\DashboardController;
 use OCA\Portaliq\Controller\PreferencesController;
+use OCA\Portaliq\Service\PageBootState;
 use OCA\Portaliq\Service\AdminMenuAccess;
 use OCA\Portaliq\Service\Identity\NextcloudRegistrationDoor;
 use OCP\AppFramework\Http;
@@ -53,6 +54,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Portaliq\Controller\DashboardController
  * @uses   \OCA\Portaliq\Controller\PreferencesController
+ * @uses   \OCA\Portaliq\Service\PageBootState
  */
 class DashboardControllerTest extends TestCase {
 
@@ -160,7 +162,13 @@ class DashboardControllerTest extends TestCase {
 		);
 		$preferences = new PreferencesController($this->createMock(IRequest::class), $config, $session);
 
-		(new DashboardController($this->createMock(IRequest::class), $this->access(staff: true), $state, null, null, null, $preferences))->page();
+		$controller = new DashboardController(
+			request: $this->createMock(originalClassName: IRequest::class),
+			access: $this->access(staff: true),
+			initialState: $state,
+			bootState: new PageBootState(preferences: $preferences)
+		);
+		$controller->page();
 
 		$this->assertArrayHasKey('walkthrough_preferences', $lazy);
 		$this->assertSame(['seen' => '3', 'progress' => null], $lazy['walkthrough_preferences']());
@@ -244,4 +252,46 @@ class DashboardControllerTest extends TestCase {
 		$this->assertInstanceOf(RedirectResponse::class, $response);
 		$this->assertSame('/apps/portaliq/portal/api/session/nextcloud?portal=zuiddrecht', $response->getRedirectURL());
 	}//end testAResidentIsStillSentToTheirPortal()
+
+	/**
+	 * With nobody signed in there is no way back to a portal: the staff check decides.
+	 *
+	 * @return void
+	 */
+	public function testWithoutASignedInUserNobodyIsSentToAPortal(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$residents = $this->createMock(NextcloudRegistrationDoor::class);
+		$residents->expects($this->never())->method('residentPortalOf');
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->expects($this->never())->method('linkToRoute');
+
+		$response = (new DashboardController($this->createMock(IRequest::class), $this->access(staff: false), null, $residents, $session, $urls))->page();
+
+		$this->assertInstanceOf(TemplateResponse::class, $response);
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+	}//end testWithoutASignedInUserNobodyIsSentToAPortal()
+
+	/**
+	 * A preferences read that fails carries nothing, so the shell asks the endpoint itself.
+	 *
+	 * @return void
+	 */
+	public function testAFailedPreferencesReadCarriesNoPreferences(): void {
+		$lazy  = [];
+		$state = $this->createMock(IInitialState::class);
+		$state->method('provideLazyInitialState')->willReturnCallback(
+			static function (string $key, \Closure $data) use (&$lazy): void {
+				$lazy[$key] = $data;
+			}
+		);
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$preferences = new PreferencesController($this->createMock(IRequest::class), $this->createMock(IConfig::class), $session);
+
+		(new DashboardController($this->createMock(IRequest::class), $this->access(staff: true), $state, null, null, null, new PageBootState(preferences: $preferences)))->page();
+
+		$this->assertArrayHasKey('walkthrough_preferences', $lazy);
+		$this->assertNull($lazy['walkthrough_preferences']());
+	}//end testAFailedPreferencesReadCarriesNoPreferences()
 }//end class

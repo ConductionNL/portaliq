@@ -13,7 +13,7 @@
 export const metaOf = {
 	key: 'nlDialog',
 	group: 'feedback',
-	label: 'Venster',
+	label: 'Dialog',
 	nlds: 'Dialog',
 	synonyms: [
 		'venster',
@@ -23,6 +23,13 @@ export const metaOf = {
 		'overlay',
 		'melding met knop',
 	],
+	description: 'A button that opens a window with text.',
+	sampleContent: {
+		buttonLabel: 'Lees de voorwaarden',
+		heading: 'Voorwaarden',
+		text: 'Je vergunning geldt een jaar.',
+		variant: 'dialog',
+	},
 	fields: [
 		{ name: 'buttonLabel', kind: 'string', label: 'Tekst op de knop' },
 		{ name: 'heading', kind: 'string', label: 'Kop in het venster' },

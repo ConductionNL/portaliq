@@ -49,9 +49,11 @@ class AccountExportStoreTest extends TestCase {
 	/**
 	 * The store on an in-memory folder.
 	 *
+	 * @param bool $absent Whether the folder does not exist yet, so it is made.
+	 *
 	 * @return AccountExportStore
 	 */
-	private function store(): AccountExportStore {
+	private function store(bool $absent=false): AccountExportStore {
 		$folder  = $this->createMock(originalClassName: ISimpleFolder::class);
 		$fileOf  = function (string $name): ISimpleFile {
 			$file = $this->createMock(originalClassName: ISimpleFile::class);
@@ -78,7 +80,12 @@ class AccountExportStoreTest extends TestCase {
 		$folder->method('getDirectoryListing')->willReturnCallback(fn (): array => array_map($fileOf, array_keys($this->files)));
 
 		$appData = $this->createMock(originalClassName: IAppData::class);
-		$appData->method('getFolder')->willReturn($folder);
+		if ($absent === true) {
+			$appData->expects($this->once())->method('getFolder')->with(AccountExportStore::FOLDER)->willThrowException(new NotFoundException(AccountExportStore::FOLDER));
+			$appData->expects($this->once())->method('newFolder')->with(AccountExportStore::FOLDER)->willReturn($folder);
+		} else {
+			$appData->method('getFolder')->willReturn($folder);
+		}
 
 		return new AccountExportStore(appData: $appData);
 	}//end store()
@@ -117,6 +124,58 @@ class AccountExportStoreTest extends TestCase {
 		$this->assertArrayNotHasKey(key: $old . '.zip', array: $this->files);
 		$this->assertCount(expectedCount: 2, haystack: $this->files);
 	}//end testAnExpiredZipIsPurgedOnTheNextPut()
+
+	/**
+	 * A zip whose link still works survives the purge, and an expired
+	 * record whose zip is already gone is removed without complaint.
+	 *
+	 * @return void
+	 */
+	public function testALiveZipSurvivesThePurgeAndAMissingZipIsNoError(): void {
+		$store = $this->store();
+		$live  = $store->put(subjectRef: 'wilma', zip: 'LIVE', now: 1000);
+		$this->files['orphan.json'] = (string)json_encode(['subject' => 'x', 'expires' => 500]);
+
+		$store->put(subjectRef: 'jan', zip: 'NEW', now: 1001);
+
+		$this->assertSame(expected: 'LIVE', actual: $this->files[$live . '.zip']);
+		$this->assertArrayHasKey(key: $live . '.json', array: $this->files);
+		$this->assertArrayNotHasKey(key: 'orphan.json', array: $this->files);
+		$this->assertCount(expectedCount: 4, haystack: $this->files);
+	}//end testALiveZipSurvivesThePurgeAndAMissingZipIsNoError()
+
+	/**
+	 * Without the folder yet, it is made on first use.
+	 *
+	 * @return void
+	 */
+	public function testAnAbsentFolderIsMade(): void {
+		$token = $this->store(absent: true)->put(subjectRef: 'wilma', zip: 'ZIP', now: 1000);
+
+		$this->assertSame(expected: 'ZIP', actual: $this->files[$token . '.zip']);
+	}//end testAnAbsentFolderIsMade()
+
+	/**
+	 * A part whose app or collection has no safe letters gets the fallback name.
+	 *
+	 * @return void
+	 */
+	public function testANameWithoutSafeLettersFallsBack(): void {
+		$bytes = (new AccountExportArchive())->build(
+			parts: [['app' => '../', 'collection' => '***', 'title' => 'Iets', 'rows' => []]],
+			generatedAt: '2026-12-05T19:00:00+00:00'
+		);
+
+		$path = (string)tempnam(sys_get_temp_dir(), 'pq-test-');
+		file_put_contents($path, $bytes);
+		$zip = new ZipArchive();
+		$this->assertTrue(condition: $zip->open($path));
+		$index = json_decode((string)$zip->getFromName('index.json'), true);
+		$zip->close();
+		unlink($path);
+
+		$this->assertSame(expected: ['app/collection.json'], actual: array_column($index['files'], 'file'));
+	}//end testANameWithoutSafeLettersFallsBack()
 
 	/**
 	 * The last ask counts for an hour.

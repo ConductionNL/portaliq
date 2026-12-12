@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md
+ * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
  * Reads a destination object by reference.
  *
  * Two ways in, and only two:
- * - an earlier reference (`AANVRAAG-…`, `WOO-…`) the drain copied onto the
+ * - an earlier reference (`AANVRAAG-…`, `WOO-…`) the old intake drain copied onto the
  *   object's `externalReference`. Those were random, so holding one is proof
  *   enough to read its state, as it was before (decision 181, Q10);
  * - the destination's own reference (the property marked
@@ -41,13 +41,18 @@ use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
  *   the binding's `destination.subjectField` holds. A case number counts up,
  *   so it is never enough on its own.
  *
- * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md
+ * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md
  */
 class DestinationLookup implements DestinationLookupInterface {
 	/**
-	 * The property the drain copies an earlier reference onto.
+	 * The property the old intake drain copied an earlier reference onto.
 	 */
 	public const EARLIER_REFERENCE = 'externalReference';
+
+	/**
+	 * The state a request reads once its destination object exists.
+	 */
+	public const STATE_REGISTERED = 'registered';
 
 	/**
 	 * How many of a subject's own rows the uuid reference is looked for in.
@@ -79,7 +84,7 @@ class DestinationLookup implements DestinationLookupInterface {
 	 *
 	 * @return array{object: array<string, mixed>, binding: array<string, mixed>, schema: array<string, mixed>}|null
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#4.2
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#4.2
 	 */
 	public function find(string $portal, string $reference, string $subjectRef = ''): ?array {
 		$reference = trim($reference);
@@ -107,7 +112,7 @@ class DestinationLookup implements DestinationLookupInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-the-case-is-created-in-the-request-and-the-citizen-gets-its-reference-at-once-req-pifo-005
+	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-the-case-is-created-in-the-request-and-the-citizen-gets-its-reference-at-once-req-pifo-005
 	 */
 	public function statusOf(array $found, string $reference): array {
 		$object       = $found['object'];
@@ -128,7 +133,7 @@ class DestinationLookup implements DestinationLookupInterface {
 
 		return [
 			'reference' => $reference,
-			'state' => PortalIntakeQueue::STATE_REGISTERED,
+			'state' => self::STATE_REGISTERED,
 			'caseId' => $own,
 			'externalReference' => (string)($object[self::EARLIER_REFERENCE] ?? ''),
 			'dueAt' => (string)($confirmation['deadline'] ?? ''),

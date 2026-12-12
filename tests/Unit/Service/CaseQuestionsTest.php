@@ -108,6 +108,17 @@ class CaseQuestionsTest extends TestCase {
 		$this->assertSame('beantwoordVraag', $found[0]['action']['id']);
 	}//end testAQuestionOnTheCaseUuidIsListedWithoutAnEmptyTerm()
 
+	public function testARowWithoutAnIdIsSkippedAndATermIsCarried(): void {
+		$found = $this->questions(rows: [
+			['case' => 'case-uuid-1', 'state' => 'open', 'summary' => 'Zonder id'],
+			['@self' => ['id' => 'v-2'], 'case' => 'case-uuid-1', 'state' => 'open', 'summary' => 'Met termijn', 'hersteltermijn' => '2026-12-31'],
+		])->forCase(subject: self::SUBJECT, contributions: $this->contributions(), app: 'dossiq', case: self::CASE);
+
+		$this->assertCount(1, $found);
+		$this->assertSame('v-2', $found[0]['id']);
+		$this->assertSame('2026-12-31', $found[0]['hersteltermijn']);
+	}
+
 	public function testAnAnsweredQuestionIsLeftOutEvenWhenTheActionHasNoRowCondition(): void {
 		$contributions = $this->contributions();
 		unset($contributions[0]['actions'][0]['rowWhen']);

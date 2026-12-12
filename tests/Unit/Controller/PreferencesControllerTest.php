@@ -273,4 +273,63 @@ class PreferencesControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 	}//end testSetPreferenceRejectsAKeyThatSanitisesToEmpty()
+
+	/**
+	 * A stored value reads back as its string, an unset one as null, and a
+	 * refused read (no user, bad key) as false so a caller can tell them apart.
+	 *
+	 * @return void
+	 */
+	public function testStoredValueTellsAValueAnUnsetKeyAndARefusedReadApart(): void {
+		$this->loginAs('alice');
+		$this->config->method('getUserValue')->willReturnCallback(
+			static fn (string $uid, string $app, string $key): string => ($key === 'pref_walkthrough' ? 'done' : '')
+		);
+
+		$this->assertSame('done', $this->controller->storedValue(key: 'walkthrough'));
+		$this->assertNull($this->controller->storedValue(key: 'never-set'));
+		$this->assertFalse($this->controller->storedValue(key: '!!!'));
+	}//end testStoredValueTellsAValueAnUnsetKeyAndARefusedReadApart()
+
+	/**
+	 * Without a signed-in user the stored value is a failed read.
+	 *
+	 * @return void
+	 */
+	public function testStoredValueWithoutAUserIsAFailedRead(): void {
+		$this->userSession->method('getUser')->willReturn(null);
+
+		$this->assertFalse($this->controller->storedValue(key: 'walkthrough'));
+	}//end testStoredValueWithoutAUserIsAFailedRead()
+
+	/**
+	 * Without a signed-in user a page carries no preferences.
+	 *
+	 * @return void
+	 */
+	public function testAllPreferencesWithoutAUserIsNull(): void {
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->config->expects($this->never())->method('getUserKeys');
+
+		$this->assertNull($this->controller->allPreferences());
+	}//end testAllPreferencesWithoutAUserIsNull()
+
+	/**
+	 * Only `pref_` keys with a value are carried, under the key without its prefix.
+	 *
+	 * @return void
+	 */
+	public function testAllPreferencesCarriesOnlyStoredPrefKeysWithoutThePrefix(): void {
+		$this->loginAs('alice');
+		$this->config->method('getUserKeys')->with('alice', 'portaliq')
+			->willReturn(['pref_walkthrough', 'pref_emptied', 'lastSeen']);
+		$this->config->method('getUserValue')->willReturnCallback(
+			static fn (string $uid, string $app, string $key): string => ['pref_walkthrough' => 'done', 'lastSeen' => '1'][$key] ?? ''
+		);
+
+		$all = $this->controller->allPreferences();
+
+		$this->assertSame(['walkthrough' => 'done'], (array)$all['values']);
+		$this->assertInstanceOf(\stdClass::class, $all['values']);
+	}//end testAllPreferencesCarriesOnlyStoredPrefKeysWithoutThePrefix()
 }//end class

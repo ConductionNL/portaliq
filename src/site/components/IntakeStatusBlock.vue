@@ -81,12 +81,22 @@ export default {
 			type: String,
 			default: 'Bekijk de status',
 		},
+
+		/**
+		 * A status to draw in place of a lookup, shaped as the status endpoint
+		 * answers (`{reference, state}`). A gallery miniature hands one in:
+		 * nothing is read, and a lookup does nothing.
+		 */
+		sampleStatus: {
+			type: Object,
+			default: null,
+		},
 	},
 
 	data() {
 		return {
-			reference: '',
-			view: null,
+			reference: this.sampleStatus ? String(this.sampleStatus.reference || '') : '',
+			view: this.sampleStatus ? statusView(this.sampleStatus) : null,
 			busy: false,
 			inputId: 'pq-intake-status-reference',
 		}
@@ -98,8 +108,12 @@ export default {
 	 * @return {void}
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-case-is-created-asynchronously-and-the-citizen-gets-a-reference-at-once-req-pifo-005
+	 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-picker-miniature-draws-sample-content-never-an-error-or-an-empty-state
 	 */
 	mounted() {
+		if (this.sampleStatus) {
+			return
+		}
 		const given = new URLSearchParams(window.location.search).get('reference')
 		if (given) {
 			this.reference = given
@@ -116,6 +130,9 @@ export default {
 		 * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-case-is-created-asynchronously-and-the-citizen-gets-a-reference-at-once-req-pifo-005
 		 */
 		async lookUp() {
+			if (this.sampleStatus) {
+				return
+			}
 			this.busy = true
 			try {
 				const status = await lookUpStatus(

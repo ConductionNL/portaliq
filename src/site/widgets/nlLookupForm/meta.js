@@ -13,7 +13,7 @@
 export const metaOf = {
 	key: 'nlLookupForm',
 	group: 'forms',
-	label: 'Opzoekformulier',
+	label: 'Lookup form',
 	nlds: 'Form Field, Button',
 	synonyms: [
 		'postcode',
@@ -22,6 +22,22 @@ export const metaOf = {
 		'afvalkalender',
 		'zoekformulier',
 	],
+	description: 'A form a visitor uses to look something up, without signing in.',
+	sampleContent: {
+		heading: 'Stand opzoeken',
+		fields: [
+			{
+				name: 'reference',
+				label: 'Nummer',
+			},
+			{
+				name: 'postcode',
+				label: 'Postcode',
+			},
+		],
+		buttonLabel: 'Opzoeken',
+		href: '/stand',
+	},
 	fields: [
 		{ name: 'heading', kind: 'string', label: 'Regel boven de velden' },
 		{

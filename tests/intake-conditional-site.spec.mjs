@@ -51,6 +51,8 @@ test('a hidden required question is not shown, not asked and not sent', async ()
 		querySelector: () => null,
 		getElementById: () => null,
 		createElement: () => ({}),
+		// @nextcloud/l10n reads the page locale from here when it is first imported.
+		documentElement: { dataset: {}, lang: 'nl' },
 	}
 	const form = await mountSfc(INTAKE, { route: 'afval', portal: 'gemeente' })
 	await form.flush()

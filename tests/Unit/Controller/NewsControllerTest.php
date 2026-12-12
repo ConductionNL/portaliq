@@ -504,4 +504,18 @@ class NewsControllerTest extends TestCase {
 		$controller->update('n1', 'T', 'B', ['schoolRef' => 's'], null, '', '', '');
 		$this->assertSame('', $objectService->saved['eventRef'], 'an empty event clears it');
 	}//end testAnEventRefIsStoredWhenPlainAndKeptWhenNotSent()
+
+	/**
+	 * Without an audience-options reader the audiences are two empty lists.
+	 *
+	 * @return void
+	 */
+	public function testAudiencesAreEmptyWithoutAnOptionsReader(): void {
+		$controller = new NewsController($this->createMock(IRequest::class), $this->authenticatedUserSession(), $this->createMock(ContainerInterface::class), $this->createMock(LoggerInterface::class), $this->staffActionAuth(NewsController::ACTION));
+
+		$response = $controller->audiences();
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['schools' => [], 'groups' => []], $response->getData());
+	}//end testAudiencesAreEmptyWithoutAnOptionsReader()
 }//end class

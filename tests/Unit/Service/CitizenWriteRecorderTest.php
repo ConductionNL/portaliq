@@ -392,4 +392,18 @@ class CitizenWriteRecorderTest extends TestCase {
 		$this->assertArrayNotHasKey('actingForLabel', $mandate);
 
 	}//end testAnOrdinaryWriteNamesNoEntityAndNoMandate()
+	/**
+	 * The moment of a write is now, in ISO 8601.
+	 *
+	 * @return void
+	 */
+	public function testNowIsTheCurrentMomentInIso8601(): void {
+		$before = time();
+		$now    = $this->recorder()->now();
+
+		$parsed = \DateTimeImmutable::createFromFormat(DATE_ATOM, $now);
+		$this->assertNotFalse($parsed, 'now() must be ISO 8601 (DATE_ATOM)');
+		$this->assertGreaterThanOrEqual($before, $parsed->getTimestamp());
+		$this->assertLessThanOrEqual(time(), $parsed->getTimestamp());
+	}//end testNowIsTheCurrentMomentInIso8601()
 }//end class

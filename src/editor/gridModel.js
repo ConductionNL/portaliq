@@ -58,17 +58,21 @@ export function normaliseWidgets(widgets) {
 /**
  * The placement as the page stores it, without anything a grid engine added.
  *
+ * A block nobody filled in yet has no props: the register refuses an empty
+ * `{}` there, which reaches it as an empty array, so the key is left out.
+ *
  * @param {object} widget A placement.
  * @return {object} The stored shape.
  * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-admin-designer-and-the-portal-edit-mode-must-share-one-editor-core-req-pie-002
  */
 export function storedWidget(widget) {
+	const props = JSON.parse(JSON.stringify(widget.props || {}))
 	return {
 		id: widget.id,
 		widgetKey: widget.widgetKey,
 		slot: widget.slot || 'body',
 		...cellOf(widget),
-		props: JSON.parse(JSON.stringify(widget.props || {})),
+		...(Object.keys(props).length > 0 ? { props } : {}),
 	}
 }
 
@@ -130,7 +134,7 @@ function bottomOf(widgets) {
  * The placements with one new widget appended, under the next free id.
  *
  * @param {Array<object>|null} widgets The placements.
- * @param {{key: string, geometry: {gridX: number, gridY: number, gridWidth: number, gridHeight: number}}} placed The widget key and where it goes.
+ * @param {{key: string, geometry: {gridX: number, gridY: number, gridWidth: number, gridHeight: number}, props?: object}} placed The widget key, where it goes and its first props.
  * @return {{widgets: Array<object>, id: string}} The new placements and the new id.
  */
 function withPlacement(widgets, placed) {
@@ -144,10 +148,56 @@ function withPlacement(widgets, placed) {
 				widgetKey: placed.key,
 				slot: 'body',
 				...placed.geometry,
-				props: {},
+				props: placed.props ? JSON.parse(JSON.stringify(placed.props)) : {},
 			},
 		],
 	}
+}
+
+/**
+ * Add a copy of a placement the page editor wrote (its Duplicate), with its
+ * own geometry and props and a fresh id (page-grid-on-the-shared-page-editor
+ * D1). The copy's id in the editor is not kept: the page names its widgets.
+ *
+ * @param {Array<object>} widgets The placements.
+ * @param {{widgetKey: string, gridX: number, gridY: number, gridWidth: number, gridHeight: number, props: object}} entry The written widget, in the stored shape.
+ * @return {{id: string, widgets: Array<object>}} The new id and placements.
+ * @spec openspec/changes/page-grid-on-the-shared-page-editor/specs/portal-page-designer/spec.md#requirement-the-layout-canvas-must-be-the-shared-page-editor-req-pie-013
+ */
+export function addCopiedWidget(widgets, entry) {
+	const width = Math.min(Math.max(Number(entry?.gridWidth) || 6, 1), GRID_COLUMNS)
+	const result = withPlacement(widgets, {
+		key: entry.widgetKey,
+		geometry: {
+			gridX: Math.min(Math.max(Math.round(Number(entry?.gridX) || 0), 0), GRID_COLUMNS - width),
+			gridY: Math.max(Math.round(Number(entry?.gridY) || 0), 0),
+			gridWidth: width,
+			gridHeight: Math.max(Number(entry?.gridHeight) || 4, 1),
+		},
+		props: entry?.props && typeof entry.props === 'object' ? entry.props : null,
+	})
+	if (typeof entry?.slot === 'string' && entry.slot !== '') {
+		result.widgets[result.widgets.length - 1].slot = entry.slot
+	}
+	return result
+}
+
+/**
+ * Move placements to new rows, which is how the page makes room for a widget
+ * placed on taken cells or at the top (nextcloud-vue `pushedBy` and
+ * `shiftedDownBy` compute the moves; pages-on-shared-widget-gallery
+ * REQ-SNW-002). A move for an unknown id changes nothing.
+ *
+ * @param {Array<object>} widgets The placements.
+ * @param {Array<{id: string, gridY: number}>} moves The new rows.
+ * @return {Array<object>} New placements.
+ * @spec openspec/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
+ */
+export function moveRows(widgets, moves) {
+	const rows = new Map((moves || []).map((move) => [String(move.id), Math.max(0, Math.round(Number(move.gridY) || 0))]))
+	return cloneWidgets(widgets).map((widget) =>
+		rows.has(String(widget.id)) ? { ...widget, gridY: rows.get(String(widget.id)) } : widget,
+	)
 }
 
 /**
@@ -163,17 +213,22 @@ function withPlacement(widgets, placed) {
  * @param {string} key The widget key.
  * @param {{gridWidth: number, gridHeight: number}} size The first size.
  * @param {{gridX: number, gridY: number}} cell Where it was dropped.
+ * @param {object|null} [props] The widget's first props (a Mijn block's reference and presentation), copied.
  * @return {{widgets: Array<object>, id: string}} The new placements and the new id.
  * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
  */
-export function addWidgetAt(widgets, key, size, cell) {
+export function addWidgetAt(widgets, key, size, cell, props = null) {
 	const x = Number(cell?.gridX)
 	const y = Number(cell?.gridY)
 	if (Number.isFinite(x) === false || Number.isFinite(y) === false) {
-		return addWidget(widgets, key, size)
+		const added = addWidget(widgets, key, size)
+		if (props) {
+			added.widgets[added.widgets.length - 1].props = JSON.parse(JSON.stringify(props))
+		}
+		return added
 	}
 
-	return withPlacement(widgets, { key, geometry: droppedGeometry(size, { x, y }) })
+	return withPlacement(widgets, { key, geometry: droppedGeometry(size, { x, y }), props })
 }
 
 /**

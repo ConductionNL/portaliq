@@ -19,7 +19,7 @@
 		:is="inline ? 'section' : 'div'"
 		:id="inline ? base : undefined"
 		class="pq-inbox-reply"
-		:class="{ 'pq-inbox-reply--page': inline }"
+		:class="{ 'pq-inbox-reply--page': inline, 'pq-inbox-reply--compact': compact }"
 		:aria-labelledby="inline ? `${base}-heading` : undefined"
 		data-testid="inbox-reply">
 		<button
@@ -35,7 +35,7 @@
 				v-if="inline"
 				:id="`${base}-heading`"
 				ref="heading"
-				class="utrecht-heading-2"
+				:class="compact ? 'sr-only' : 'utrecht-heading-2'"
 				tabindex="-1">
 				{{ words.replyOnPage }}
 			</h2>
@@ -48,19 +48,19 @@
 				{{ words.replyTo.split('{subject}').join(message.subject || '') }}
 			</h4>
 			<p
-				v-if="inline"
+				v-if="inline && !compact"
 				class="utrecht-paragraph pq-inbox-reply__reaches"
 				data-testid="inbox-reply-reaches">
 				{{ reaches }}
 			</p>
 			<div
-				v-for="question in questions"
+				v-for="question in shownQuestions"
 				:key="question.name"
 				class="pq-inbox-reply__question">
 				<label
 					class="utrecht-form-label"
 					:for="`${base}-${question.name}`"
-					>{{ question.label }}</label
+					>{{ compact && question.long ? words.yourAnswer : question.label }}</label
 				>
 				<textarea
 					v-if="question.long"
@@ -87,7 +87,9 @@
 				v-for="field in fileFieldsOf"
 				:key="field.name"
 				class="pq-inbox-reply__question">
-				<p :id="`${base}-${field.name}-label`" class="utrecht-form-label">
+				<p
+					:id="`${base}-${field.name}-label`"
+					:class="compact ? 'sr-only' : 'utrecht-form-label'">
 					{{ field.label }}
 				</p>
 				<FileUpload
@@ -96,7 +98,7 @@
 					:multiple="field.multiple"
 					:accept="field.accept"
 					:labelledBy="`${base}-${field.name}-label`"
-					:buttonLabel="words.chooseFile"
+					:buttonLabel="compact ? words.addDocument : words.chooseFile"
 					:limitText="limitText(field)"
 					:disabled="sending"
 					@pick="files = { ...files, [field.name]: $event }" />
@@ -114,7 +116,7 @@
 					class="utrecht-button utrecht-button--primary-action"
 					:disabled="sending"
 					data-testid="inbox-reply-send">
-					{{ inline ? words.sendReply : words.send }}
+					{{ compact ? words.sendAnswer : inline ? words.sendReply : words.send }}
 				</button>
 				<button
 					v-if="!inline"
@@ -158,6 +160,9 @@ const STRINGS = {
 		reachesCase: 'Uw reactie komt bij de behandelaar van zaak {number}.',
 		reachesSender: 'Uw reactie komt bij de afzender van dit bericht.',
 		sendReply: 'Reactie versturen',
+		yourAnswer: 'Uw antwoord',
+		sendAnswer: 'Verstuur antwoord',
+		addDocument: 'Document toevoegen',
 		chooseFile: 'Bestand kiezen',
 		largest: 'Grootste bestand: {size} MB',
 		couldNot: 'Uw antwoord kon niet worden verstuurd. Probeer het opnieuw.',
@@ -174,6 +179,9 @@ const STRINGS = {
 		reachesCase: 'Your reply reaches the handler of case {number}.',
 		reachesSender: 'Your reply reaches the sender of this message.',
 		sendReply: 'Send reply',
+		yourAnswer: 'Your answer',
+		sendAnswer: 'Send answer',
+		addDocument: 'Add a document',
 		chooseFile: 'Choose a file',
 		largest: 'Largest file: {size} MB',
 		couldNot: 'Your reply could not be sent. Try again.',
@@ -204,6 +212,13 @@ export default {
 		idBase: { type: String, default: 'pq-inbox-reply' },
 		/** The form stands open on the message's own page (board MessageDetail). */
 		inline: { type: Boolean, default: false },
+		/**
+		 * With `inline`: the form inside an open message (board
+		 * frankendesk/PtMessages): only the answer text, labelled "Uw
+		 * antwoord", the subject kept from the message, no line on who it
+		 * reaches, "Document toevoegen" and "Verstuur antwoord".
+		 */
+		compact: { type: Boolean, default: false },
 		/** The number of the case the message is about, '' for none. */
 		caseNumber: { type: String, default: '' },
 	},
@@ -235,6 +250,18 @@ export default {
 		 */
 		questions() {
 			return replyQuestions(this.reply)
+		},
+
+		/**
+		 * @return {Array<object>} The questions the form shows: in the compact form only the text itself.
+		 * @spec openspec/changes/archive/2026-12-10-inbox-split-record-filters/tasks.md#t3
+		 */
+		shownQuestions() {
+			if (!this.compact) {
+				return this.questions
+			}
+			const long = this.questions.filter((question) => question.long)
+			return long.length > 0 ? long.slice(0, 1) : this.questions
 		},
 
 		/**

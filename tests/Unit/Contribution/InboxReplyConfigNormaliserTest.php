@@ -78,4 +78,13 @@ class InboxReplyConfigNormaliserTest extends TestCase {
 		$this->assertArrayNotHasKey('reply', $out['collections'][1]);
 
 	}//end testTheWholeManifestKeepsTheReplyAndOwnMessagesDeclareNone()
+	public function testACollectionThatProjectsNothingOffersEveryField(): void {
+		$collections = $this->inbox(['action' => 'replyToMessage', 'carry' => ['caseId' => 'anyField'], 'subjectFrom' => 'title']);
+		unset($collections[0]['fields']);
+
+		$out = (new InboxReplyConfigNormaliser())->resolve(collections: $collections, actions: self::ACTIONS);
+
+		$this->assertSame(['action' => 'replyToMessage', 'carry' => ['caseId' => 'anyField'], 'subjectFrom' => 'title'], $out[0]['reply']);
+
+	}//end testACollectionThatProjectsNothingOffersEveryField()
 }//end class

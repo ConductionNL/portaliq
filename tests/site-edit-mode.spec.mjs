@@ -67,17 +67,21 @@ test('the site loads the editor as its own bundle, never in its entry', () => {
 	assert.doesNotMatch(loader, /^import /m, 'the loader in the entry imports nothing')
 	const main = read('src/editor/siteEditorMain.js')
 	assert.match(main, /window\.PortaliqSiteEditor = \{ mount \}/)
+	assert.match(main, /unmount\.command = /)
 	const config = read('webpack.site.js')
 	assert.match(config, /'portaliq-site-editor': path\.join\(\s*__dirname,\s*'src',\s*'editor',\s*'siteEditorMain\.js',?\s*\)/)
-	assert.match(config, /module\.exports = \[site, editor(, embed)?\]/)
+	assert.match(config, /module\.exports = \[site, editor(, embed)?(, journey)?\]/)
 })
 
-test('the edit control offers editing in place for a page, and the designer as a second way', () => {
-	const button = read('src/site/components/SiteEditButton.vue')
-	assert.match(button, /Deze pagina bewerken/)
-	assert.match(button, /emit: 'edit'/)
-	assert.match(button, /\$emit\(action\.emit/)
-	assert.match(button, /In de beheeromgeving openen/)
+test('the edit control is the shared buildiq square in the header, loaded on demand', () => {
+	const square = read('src/site/components/SiteBuildiqSquare.vue')
+	assert.match(square, /import \{ CnBuildiqSquare \} from '@conduction\/nextcloud-vue\/public'/)
+	assert.match(square, /buildiqSquareActions\(this\.context, this\.editing, this\.t\)/)
+	const app = read('src/site/App.vue')
+	assert.match(app, /#beheer>\s*<SiteBuildiqSquare/)
+	assert.match(app, /import\([^)]*'\.\/components\/SiteBuildiqSquare\.vue'\)/)
+	assert.doesNotMatch(app, /SiteEditButton/)
+	assert.match(read('src/site/components/BrandHeader.vue'), /<slot v-if="\$slots\.beheer" name="beheer" \/>/)
 })
 
 test('the portal edit mode is the shared editor with a public palette', () => {
@@ -85,8 +89,9 @@ test('the portal edit mode is the shared editor with a public palette', () => {
 	assert.match(mode, /createPageEditor\(/)
 	assert.match(mode, /<PageGridEditor/)
 	assert.match(mode, /<PageGridEditor[\s\S]*?publicOnly/)
-	assert.match(mode, /<PageHistoryDialog/)
-	for (const id of ['site-edit-save', 'site-edit-publish', 'site-edit-discard', 'site-edit-undo', 'site-edit-redo', 'site-edit-leave', 'site-edit-history']) {
+	assert.match(mode, /<CnPageHistoryDialog/)
+	assert.match(mode, /command\(key\) \{/)
+	for (const id of ['site-edit-save', 'site-edit-publish', 'site-edit-discard', 'site-edit-undo', 'site-edit-redo', 'site-edit-add', 'site-edit-history']) {
 		assert.match(mode, new RegExp(`data-testid="${id}"`), id)
 	}
 })
@@ -100,10 +105,10 @@ test('the editor reaches openregister under the instance root, not a guessed web
 	assert.match(read('src/editor/instanceUrl.js'), /instanceRootFrom\(resolveApiBase\(\)\)/)
 })
 
-test('the palette limited to public widgets offers only what the renderer mounts', async () => {
-	const palette = read('src/editor/WidgetPalettePanel.vue')
-	assert.match(palette, /publicOnly/)
-	assert.match(palette, /entry\.publicSafe/)
+test('the picker greys what the public renderer does not mount, from the renderer\'s own list', async () => {
+	const editor = read('src/editor/PageGridEditor.vue')
+	assert.match(editor, /portalCatalogue\(\{\s*catalogue: widgetCatalogue,\s*registry: dashboardWidgetRegistry,\s*publicKeys: publicWidgetKeys\(\),/)
+	assert.match(read('src/editor/portalCatalogue.js'), /t\('portaliq', 'Not on a public page'\)/)
 })
 
 // The budget is read from webpack.site.js, the one place it is set, so a raise
@@ -180,8 +185,8 @@ test('a fresh page read goes past the browser cache, an ordinary one does not', 
 
 test('the editor tells the site it published, and the site re-reads the page fresh', () => {
 	const main = read('src/editor/siteEditorMain.js')
-	assert.match(main, /function mount\(element, \{ pageId, portal, onLeave, onSaved \}\)/)
-	assert.match(main, /h\(SiteEditMode, \{ pageId, portal, onLeave, onSaved \}\)/)
+	assert.match(main, /function mount\(element, \{ pageId = '', portal, onLeave, onSaved, panel = '', mijn = null, blockLayout = \[\] \}\)/)
+	assert.match(main, /h\(SiteEditMode, \{ ref: mode, pageId: pageId \|\| '', portal, onLeave, onSaved, initialPanel: panel, mijn, blockLayout \}\)/)
 	const mode = read('src/editor/SiteEditMode.vue')
 	assert.match(mode, /this\.\$emit\('saved'\)/)
 	const app = read('src/site/App.vue')
@@ -271,4 +276,19 @@ test('the editor notices and the delete button read at AA contrast, from tokens 
 		const own = resolveColour(`var(--color-${kind}-text)`, tokens)
 		assert.ok(contrast(own, background) >= 4.5, `${kind}: --color-${kind}-text on --color-${kind}`)
 	}
+})
+
+test('the edit bar offers the six actions of REQ-PGW-006 and no dashboard controls', () => {
+	const mode = read('src/editor/SiteEditMode.vue')
+	const bar = mode.slice(mode.indexOf('data-testid="site-edit-bar"'), mode.indexOf('</header>'))
+	const order = ['site-edit-undo', 'site-edit-redo', 'site-edit-add', 'site-edit-save', 'site-edit-discard', 'site-edit-publish']
+	const at = order.map((id) => bar.indexOf(`data-testid="${id}"`))
+	assert.ok(at.every((index) => index > 0), 'every action is in the bar')
+	assert.deepEqual([...at].sort((a, b) => a - b), at, 'in the board order')
+	assert.equal((bar.match(/<NcButton/g) || []).length, 6, 'six actions, no more')
+	assert.match(bar, /variant="primary"\s+data-testid="site-edit-publish"/)
+	assert.doesNotMatch(bar, /Columns|Kolommen|Dashboard settings|Dashboardinstellingen|site-edit-leave|site-edit-pages/)
+	assert.match(bar, /You are editing \{page\}/)
+	assert.match(mode, /translatePlural\('portaliq', 'Draft · %n change', 'Draft · %n changes', count\)/)
+	assert.match(mode, /<CnConfirmDialog[\s\S]*?@confirm="discard"/)
 })

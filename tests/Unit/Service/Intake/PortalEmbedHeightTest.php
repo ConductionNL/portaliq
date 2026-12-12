@@ -189,4 +189,20 @@ class PortalEmbedHeightTest extends TestCase {
 		$this->assertStringNotContainsString('onload="alert(1)"', $snippet['iframe']);
 		$this->assertStringContainsString('&quot;', $snippet['iframe']);
 	}//end testTheTitleIsEscapedInTheSnippet()
+
+	/**
+	 * A frame URL without an origin leaves the listener's origin empty.
+	 *
+	 * @return void
+	 */
+	public function testAFrameUrlWithoutAnOriginGivesAnEmptyOrigin(): void {
+		$unparsable = $this->height->snippet(frameUrl: 'http:///x', title: 'Form');
+		$this->assertStringContainsString('if (event.origin !== "")', $unparsable['listener']);
+
+		$relative = $this->height->snippet(frameUrl: '/just/a/path', title: 'Form');
+		$this->assertStringContainsString('if (event.origin !== "")', $relative['listener']);
+
+		$ported = $this->height->snippet(frameUrl: 'HTTPS://Forms.Example.org:8443/f', title: 'Form');
+		$this->assertStringContainsString('if (event.origin !== "https://forms.example.org:8443")', $ported['listener']);
+	}//end testAFrameUrlWithoutAnOriginGivesAnEmptyOrigin()
 }//end class

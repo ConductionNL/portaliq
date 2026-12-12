@@ -147,4 +147,21 @@ class MailTemplateAdminControllerTest extends TestCase {
 		self::assertSame(409, $controller->resend(id: 'c')->getStatus());
 		self::assertSame(500, $controller->resend(id: 'd')->getStatus());
 	}//end testResend()
+	/**
+	 * Kinds lists every template key with its label and variables.
+	 *
+	 * @return void
+	 */
+	public function testKindsListsEveryTemplate(): void {
+		$data = $this->controller()->kinds()->getData();
+
+		$keys = array_column($data['kinds'], 'key');
+		$this->assertSame(array_keys(\OCA\Portaliq\Kernel\Contracts\MailTemplateRendererInterface::TEMPLATES), $keys);
+		$first = $data['kinds'][0];
+		$this->assertSame('reference-link', $first['key']);
+		$this->assertSame('Link to follow a case', $first['label']);
+		$this->assertSame(['portal', 'link'], $first['variables']);
+		$this->assertArrayNotHasKey('sample', $first);
+	}//end testKindsListsEveryTemplate()
+
 }//end class

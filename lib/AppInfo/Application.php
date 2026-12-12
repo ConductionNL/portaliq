@@ -42,10 +42,12 @@ use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\OpenRegister\Mcp\RegisterMcpToolProvidersEvent;
 use OCA\Portaliq\Listener\McpToolProvidersListener;
 use OCA\Portaliq\Middleware\ApiContractMiddleware;
+use OCA\Portaliq\Middleware\ParameterRangeMiddleware;
 use OCA\Portaliq\Middleware\PortalAuthMiddleware;
 use OCA\Portaliq\Middleware\PublicApiCorsMiddleware;
 use OCA\Portaliq\Notification\Notifier;
 use OCA\Portaliq\Notification\PublicationReportNotifier;
+use OCA\Portaliq\Service\BareAddressRequest;
 use OCA\Portaliq\Service\HostRootRedirect;
 use OCA\Portaliq\Service\ServiceRegistrar;
 use OCP\AppFramework\App;
@@ -128,6 +130,10 @@ class Application extends App implements IBootstrap {
 		// a traffic batch without a preflight (portal-traffic-analytics).
 		$context->registerMiddleware(PublicApiCorsMiddleware::class);
 
+		// Nextcloud range-checks every int parameter named `limit` (1..500) before
+		// the controller runs; out of range is a 400, not a bare 500 page.
+		$context->registerMiddleware(ParameterRangeMiddleware::class);
+
 		// Portal contributions are discovered by convention FQCN
 		// (OCA\{Namespace}\Portal\PortalContributionProvider) — see
 		// PortalContributionRegistry — so no per-provider registration is needed
@@ -180,6 +186,14 @@ class Application extends App implements IBootstrap {
 	 */
 	public function boot(IBootContext $context): void {
 		$container = $context->getAppContainer();
-		$container->get(HostRootRedirect::class)->handle(request: $container->get(IRequest::class));
+		$request   = $container->get(IRequest::class);
+		// Only the bare address of the instance can be redirected; every
+		// other request (an API call, another app's page) leaves boot here
+		// without building the redirect and the portal reader behind it.
+		if ((new BareAddressRequest())->matches(request: $request) === false) {
+			return;
+		}
+
+		$container->get(HostRootRedirect::class)->handle(request: $request);
 	}//end boot()
 }//end class

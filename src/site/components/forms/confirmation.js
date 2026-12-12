@@ -132,7 +132,7 @@ export function introView(intro) {
  * @param {string|undefined} value An ISO 8601 date or date-time.
  * @param {string} [locale] The reader's locale, Dutch unless the page says otherwise.
  * @return {string} Such as "24 november 2026".
- * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#2.4
+ * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#2.4
  */
 export function readableDay(value, locale = 'nl-NL') {
 	const text = String(value || '').trim()
@@ -166,7 +166,7 @@ export function readableDay(value, locale = 'nl-NL') {
  * @param {{receivedAt?: string, termStartsAt?: string, deadline?: string, receivedOutsideWorkingHours?: boolean}} moments The destination's confirmation.
  * @param {{receivedOn: string, termStartsOn: string, decisionBy: string, firstWorkingDay?: string, dateLocale?: string}} text The sentences, with `{date}`, and the locale the date is written in.
  * @return {string[]} The lines that can be said.
- * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#2.4
+ * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#2.4
  */
 export function momentLines(moments, text) {
 	const say = (value, sentence) => {

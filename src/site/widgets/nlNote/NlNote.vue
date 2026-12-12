@@ -14,20 +14,53 @@
 	real heading and its buttons under the text (board kvk/PtStart: "Nog geen
 	account?" on the subtle ground, "Hulp nodig?" on the primary colour).
 	Without one it is the plain Utrecht note it always was.
+
+	On the `card` ground (board frankendesk/PtService) it is a white card with
+	a rule: a list under the text (`items`, numbered with `ordered`, links
+	when a line has an `href`), and with `display: action` the buttons first
+	and the text beside them, where a signed-in visitor reads `textSignedIn`
+	("U bent ingelogd als {name}."). On the `tint` ground it is the same card
+	on the set's primary-light tint, without a rule.
 -->
 <template>
 	<aside
 		v-if="blockTone"
 		class="nl-note-block"
-		:class="`nl-note-block--${blockTone}`"
+		:class="[
+			`nl-note-block--${blockTone}`,
+			{ 'nl-note-block--action': action },
+		]"
 		data-testid="nl-note">
 		<h2 v-if="heading" class="utrecht-heading-3 nl-note-block__heading">
 			{{ heading }}
 		</h2>
-		<p v-if="text" class="utrecht-paragraph nl-note-block__text">
-			{{ text }}
+		<p
+			v-if="shownText && !action"
+			class="utrecht-paragraph nl-note-block__text">
+			{{ shownText }}
 		</p>
-		<div v-if="links.length > 0" class="nl-note-block__buttons">
+		<component
+			:is="ordered ? 'ol' : 'ul'"
+			v-if="lines.length > 0"
+			class="nl-note-block__list"
+			:class="{ 'nl-note-block__list--links': linksOnly }"
+			data-testid="nl-note-list">
+			<li v-for="(line, index) in lines" :key="index">
+				<a
+					v-if="line.link"
+					class="utrecht-link nl-note-block__link"
+					:href="line.link.href"
+					@click="open($event, line.link)"
+					>{{ line.label }}</a
+				>
+				<template v-else>
+					{{ line.label }}
+				</template>
+			</li>
+		</component>
+		<div
+			v-if="links.length > 0 || (action && shownText)"
+			class="nl-note-block__buttons">
 			<a
 				v-for="(link, index) in links"
 				:key="index"
@@ -37,26 +70,34 @@
 				@click="open($event, link)">
 				{{ link.label }}
 			</a>
+			<p
+				v-if="action && shownText"
+				class="utrecht-paragraph nl-note-block__beside"
+				data-testid="nl-note-beside">
+				{{ shownText }}
+			</p>
 		</div>
 	</aside>
 	<aside v-else class="utrecht-note" data-testid="nl-note">
 		<p v-if="heading" class="utrecht-heading-3">{{ heading }}</p>
-		<p class="utrecht-paragraph">{{ text }}</p>
+		<p class="utrecht-paragraph">{{ shownText }}</p>
 	</aside>
 </template>
 
 <script>
-import { authoredLink, staysInSite } from '../../components/mijn/links.js'
+import { staysInSite } from '../../components/mijn/links.js'
+import {
+	noteButtonsFor,
+	noteDisplay,
+	noteItems,
+	noteText,
+	noteTone,
+} from './noteParts.js'
 
 import '@utrecht/note-css/dist/index.css'
 import '@utrecht/heading-3-css/dist/index.css'
 import '@utrecht/paragraph-css/dist/index.css'
-
-/** The grounds a note may stand on. */
-const TONES = ['subtle', 'inverse']
-
-/** The most buttons one note carries. */
-const MAX_BUTTONS = 3
+import '@utrecht/link-css/dist/index.css'
 
 export default {
 	name: 'NlNote',
@@ -66,10 +107,24 @@ export default {
 		heading: { type: String, default: '' },
 		/** The text the visitor reads. */
 		text: { type: String, default: '' },
-		/** `subtle` or `inverse` for a block on a ground; empty for the plain note. */
+		/** The text a signed-in visitor reads instead; `{name}` is their name. */
+		textSignedIn: { type: String, default: '' },
+		/** `subtle`, `inverse`, `card` or `tint` for a block on a ground; empty for the plain note. */
 		tone: { type: String, default: '' },
+		/** `action`: the buttons first, the text beside them. */
+		display: { type: String, default: '' },
 		/** Buttons under the text on a toned note: `{label, href}`. */
 		buttons: { type: Array, default: () => [] },
+		/** The buttons a signed-in visitor gets instead. */
+		buttonsSignedIn: { type: Array, default: () => [] },
+		/** Lines under the text on a toned note: a string, or `{label, href}` for a link. */
+		items: { type: Array, default: () => [] },
+		/** Whether the lines are numbered. */
+		ordered: { type: Boolean, default: false },
+		/** Whether a portal session is there; handed by the host after the authored props. */
+		signedIn: { type: Boolean, default: false },
+		/** The signed-in visitor's name; handed by the host after the authored props. */
+		signedInName: { type: String, default: '' },
 	},
 
 	emits: ['navigate'],
@@ -78,9 +133,31 @@ export default {
 		/**
 		 * @return {string} The ground, or '' for the plain note.
 		 * @spec openspec/changes/archive/2026-12-05-portal-start-page-blocks/specs/portaliq-cms/spec.md#requirement-a-note-may-stand-on-a-ground-with-buttons
+		 * @spec openspec/specs/site-look/spec.md#requirement-a-note-may-be-a-card-with-a-list-and-a-line-for-the-signed-in-visitor
 		 */
 		blockTone() {
-			return TONES.includes(this.tone) ? this.tone : ''
+			return noteTone(this.tone)
+		},
+
+		/**
+		 * @return {boolean} Whether the buttons come first, the text beside them.
+		 * @spec openspec/specs/site-look/spec.md#requirement-a-note-may-be-a-card-with-a-list-and-a-line-for-the-signed-in-visitor
+		 */
+		action() {
+			return noteDisplay(this.display) === 'action'
+		},
+
+		/**
+		 * @return {string} The text for this visitor.
+		 * @spec openspec/specs/site-look/spec.md#requirement-a-note-may-be-a-card-with-a-list-and-a-line-for-the-signed-in-visitor
+		 */
+		shownText() {
+			return noteText({
+				text: this.text,
+				textSignedIn: this.textSignedIn,
+				signedIn: this.signedIn,
+				name: this.signedInName,
+			})
 		},
 
 		/**
@@ -88,14 +165,26 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-05-portal-start-page-blocks/specs/portaliq-cms/spec.md#requirement-a-note-may-stand-on-a-ground-with-buttons
 		 */
 		links() {
-			return (Array.isArray(this.buttons) ? this.buttons : [])
-				.map((button) => {
-					const link = authoredLink(button?.href)
-					const label = String(button?.label ?? '').trim()
-					return link && label ? { ...link, label } : null
-				})
-				.filter(Boolean)
-				.slice(0, MAX_BUTTONS)
+			return noteButtonsFor({
+				buttons: this.buttons,
+				buttonsSignedIn: this.buttonsSignedIn,
+				signedIn: this.signedIn,
+			})
+		},
+
+		/**
+		 * @return {Array<object>} The list lines.
+		 * @spec openspec/specs/site-look/spec.md#requirement-a-note-may-be-a-card-with-a-list-and-a-line-for-the-signed-in-visitor
+		 */
+		lines() {
+			return noteItems(this.items)
+		},
+
+		/**
+		 * @return {boolean} Whether every line is a link (drawn without bullets).
+		 */
+		linksOnly() {
+			return this.lines.length > 0 && this.lines.every((line) => line.link !== null)
 		},
 	},
 
@@ -183,6 +272,88 @@ export default {
 	border: 1px solid var(--nldesign-color-action, var(--nldesign-color-primary, currentcolor));
 	background: var(--utrecht-document-background-color, Canvas);
 	color: var(--nldesign-color-action, var(--nldesign-color-primary, currentcolor));
+}
+
+/* A white card with a rule (board frankendesk/PtService). */
+.nl-note-block--card {
+	padding: var(--nldesign-website-card-padding, 24px);
+	border: 1px solid var(--nldesign-color-border, var(--utrecht-document-color, CanvasText));
+	background: var(--utrecht-document-background-color, Canvas);
+	color: var(--utrecht-document-color, CanvasText);
+}
+
+.nl-note-block--tint {
+	padding: var(--nldesign-website-card-padding, 24px);
+	background: var(--nldesign-color-primary-light, var(--nldesign-color-background-darker, Canvas));
+	color: var(--utrecht-document-color, CanvasText);
+}
+
+.nl-note-block--card .nl-note-block__heading,
+.nl-note-block--tint .nl-note-block__heading {
+	font-size: 18px;
+	line-height: 24px;
+}
+
+.nl-note-block--tint .nl-note-block__text {
+	font-size: 14px;
+}
+
+.nl-note-block__list {
+	display: grid;
+	gap: 8px;
+	margin: 14px 0 0;
+	padding: 0 0 0 20px;
+	font-size: 15px;
+	line-height: 1.5;
+}
+
+ul.nl-note-block__list {
+	list-style: disc;
+}
+
+ol.nl-note-block__list {
+	list-style: decimal;
+}
+
+ul.nl-note-block__list--links {
+	padding: 0;
+	list-style: none;
+}
+
+/* The link stays a line of the list, where a bare `.utrecht-link` rule from
+   the shared app sheet makes it a flex box. */
+.nl-note-block__link {
+	display: inline;
+}
+
+/* On the card: outlined in the action colour, as on the subtle ground. */
+.nl-note-block--card .nl-note-block__button {
+	padding-inline: 20px;
+	border: 1px solid var(--nldesign-color-action, var(--nldesign-color-primary, currentcolor));
+	background: var(--utrecht-document-background-color, Canvas);
+	color: var(--nldesign-color-action, var(--nldesign-color-primary, currentcolor));
+}
+
+/* The action card: the first button filled, the text beside the buttons. */
+.nl-note-block--action .nl-note-block__buttons {
+	align-items: center;
+	gap: 12px;
+	margin-block-start: 0;
+}
+
+.nl-note-block--action .nl-note-block__heading + .nl-note-block__buttons {
+	margin-block-start: 14px;
+}
+
+.nl-note-block--action .nl-note-block__button:first-child {
+	background: var(--nldesign-color-action, var(--nldesign-color-primary, CanvasText));
+	color: var(--nldesign-color-action-text, var(--nldesign-color-primary-text, Canvas));
+}
+
+.nl-note-block__beside {
+	margin: 0;
+	font-size: 14px;
+	color: var(--nldesign-color-text-muted, inherit);
 }
 
 /* On the primary colour: a ghost button in the text colour. */

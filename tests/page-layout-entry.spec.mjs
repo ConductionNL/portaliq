@@ -13,7 +13,7 @@
 // Pages list or a page's detail page had to type `/pages/<id>/layout` into the
 // address bar (WOO-565). The one existing entry point was the PUBLIC site's
 // floating editing control (`CmsEditorController::designerUrl` →
-// `SiteEditButton`), which only helps a visitor already on the rendered site. Schema validation
+// `SiteBuildiqSquare`), which only helps a visitor already on the rendered site. Schema validation
 // cannot catch that — an orphan page is structurally valid — so the invariant
 // worth pinning is the JOIN: at least one action must target `PageLayout`,
 // from the page detail AND from the pages list.

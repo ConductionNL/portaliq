@@ -66,7 +66,6 @@ On a portal's Case types page, each case type MUST open "Kolommen in Mijn zaken"
 - THEN the portal stores `{field: "permitProof", render: "qr", linkLabel: "Toevoegen aan wallet"}` for that case type
 - AND the preview shows a QR code with "Toevoegen aan wallet" under it
 - AND the settings of the case type Afval stay as they were
-- @e2e exclude admin save, covered by PHPUnit `PortalCaseTypesControllerTest::testSavingOneTypesColumnsKeepsTheOtherTypes` and `node --test tests/case-type-columns.spec.mjs`
 
 #### Scenario: Back to the case app
 - GIVEN the case type Parkeervergunning binnenstad with stored column settings
@@ -83,4 +82,3 @@ For a `cases` collection, every case row the serving portal shows MUST carry the
 - WHEN she opens Mijn zaken
 - THEN the parking permit row shows "Toevoegen aan wallet" with a "Toon QR-code" button
 - AND the waste case row shows Vergunningsbewijs as the case app declares it
-- @e2e exclude server stamp and render, covered by PHPUnit `ColumnOverridesTest` and `node --test tests/case-type-columns.spec.mjs` ("one table draws a QR toggle on the set row and a link on the other")

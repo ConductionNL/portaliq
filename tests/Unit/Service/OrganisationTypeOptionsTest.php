@@ -211,4 +211,20 @@ final class OrganisationTypeOptionsTest extends TestCase {
 		self::assertNull($result['refusal']);
 		self::assertSame(['slug' => 'hhnk'], $result['portal']);
 	}//end testAnUnreadableSchemeStoresNoUuid()
+
+	public function testAConceptWithoutADutchLabelIsOfferedByItsUri(): void {
+		$repository = $this->createMock(ConceptRepository::class);
+		$repository->method('scheme')->willReturn(['uri' => self::SCHEME, 'title' => 'Organisatietypen', '@uuid' => self::SCHEME_ID]);
+		$repository->method('conceptsOf')->willReturn([
+			self::GEMEENTE => ['uri' => self::GEMEENTE, 'prefLabel' => ['nl' => '  ', 'en' => 'municipality']],
+			self::WATERSCHAP => ['prefLabel' => []],
+		]);
+
+		$options = $this->options(repository: $repository)->options();
+
+		self::assertSame(
+			[['value' => self::WATERSCHAP, 'label' => ''], ['value' => self::GEMEENTE, 'label' => self::GEMEENTE]],
+			$options['options']
+		);
+	}//end testAConceptWithoutADutchLabelIsOfferedByItsUri()
 }//end class

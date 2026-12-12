@@ -127,6 +127,8 @@ async function mountIntake(props) {
 		querySelector: () => null,
 		getElementById: () => null,
 		createElement: () => ({}),
+		// @nextcloud/l10n reads the page locale from here when it is first imported.
+		documentElement: { dataset: {}, lang: 'nl' },
 	}
 	const form = await mountSfc(INTAKE, { route: 'woo-verzoek', portal: 'zuiddrecht', ...props })
 	await settle(form)

@@ -138,6 +138,7 @@ class CollectionFieldConfigNormaliserTest extends TestCase {
 					'leges'    => ['label' => 'Te betalen', 'format' => 'eur'],
 					'adres'    => ['label' => 'Adres', 'format' => 'address'],
 					'iban'     => ['label' => 'Rekening', 'format' => 'iban', 'template' => '{value} · {ibanHolder}'],
+					'feiten'   => ['format' => 'facts'],
 					'other'    => ['label' => 'X', 'format' => 'html', 'template' => 'no value here'],
 				],
 			]
@@ -149,6 +150,7 @@ class CollectionFieldConfigNormaliserTest extends TestCase {
 				'leges'    => ['label' => 'Te betalen', 'format' => 'eur'],
 				'adres'    => ['label' => 'Adres', 'format' => 'address'],
 				'iban'     => ['label' => 'Rekening', 'format' => 'iban', 'template' => '{value} · {ibanHolder}'],
+				'feiten'   => ['format' => 'facts'],
 				'other'    => ['label' => 'X'],
 			],
 			actual: $normalised['fieldConfigs']

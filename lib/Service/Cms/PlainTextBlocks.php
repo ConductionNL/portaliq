@@ -141,10 +141,11 @@ class PlainTextBlocks {
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.4
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-as-an-index-of-cards-with-search-and-topics
 	 */
 	public function linksBlock(array $props, PlainAddress $address): ?array {
 		$links = [];
-		foreach ($this->listOf(value: $props['links'] ?? null) as $link) {
+		foreach ($this->authoredLinks(props: $props) as $link) {
 			if (is_array($link) === false) {
 				continue;
 			}
@@ -178,6 +179,28 @@ class PlainTextBlocks {
 			'links' => $links,
 		];
 	}//end linksBlock()
+
+	/**
+	 * The authored links of a link list: its own links, then the links of
+	 * each of its groups (a list drawn as an index of cards), so a page read
+	 * without JavaScript still lists every link.
+	 *
+	 * @param array<string, mixed> $props The props.
+	 *
+	 * @return array<int, mixed>
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-as-an-index-of-cards-with-search-and-topics
+	 */
+	private function authoredLinks(array $props): array {
+		$links = array_values($this->listOf(value: $props['links'] ?? null));
+		foreach ($this->listOf(value: $props['groups'] ?? null) as $group) {
+			if (is_array($group) === true) {
+				array_push($links, ...array_values($this->listOf(value: $group['links'] ?? null)));
+			}
+		}
+
+		return $links;
+	}//end authoredLinks()
 
 	/**
 	 * A prop as an array, or [] for anything that is not one.

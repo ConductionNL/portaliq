@@ -76,13 +76,11 @@ and SHALL render the notice of REQ-SHJ-005.
 - **THEN** the result list SHALL show that publication with its date, and its title SHALL link to its plain detail page
 
 #### Scenario: Paging works with JavaScript off
-<!-- @e2e exclude Unit level: PlainPublicationSearchTest serves a 25-row double; seeding 25 publications in CI adds time and no further proof. -->
 - **GIVEN** an endpoint that answers 25 results at page size 10
 - **WHEN** the plain search renders page 2
 - **THEN** it SHALL show the total 25, results 11 to 20, and links to pages 1 and 3
 
 #### Scenario: The server does not fetch a foreign endpoint
-<!-- @e2e exclude Unit level: PlainPublicationReaderTest asserts the loopback is never called; a browser cannot observe a call that was not made. -->
 - **GIVEN** a `federatedSearch` widget whose endpoint is `https://elders.example/api/publications`
 - **WHEN** the plain version is rendered
 - **THEN** no request SHALL be made to that address and the page SHALL show the notice with a link to the full page
@@ -113,7 +111,6 @@ the publications cannot be shown here right now and a link to the full page, and
 It SHALL NOT render an empty result list, a total of zero, or a "nothing found" text in that case.
 
 #### Scenario: opencatalogi is absent
-<!-- @e2e exclude Unit level: PlainPublicationReaderTest with the app manager reporting opencatalogi disabled; the CI e2e instance has it installed. -->
 - **GIVEN** opencatalogi is not installed
 - **WHEN** the plain version of `/zoeken` is rendered with `_search=afval`
 - **THEN** the page SHALL say the publications cannot be shown here right now, and SHALL NOT say that nothing was found

@@ -82,7 +82,7 @@
 				:logoLabel="t('Logo')"
 				:searchBox="headerSearch"
 				:searchLabel="t('Search')"
-				:accountLabel="site.accountLabel || ''"
+				:accountLabel="accountLabel"
 				:accountHref="hrefForRoute('/mijn')"
 				:hrefFor="hrefForRoute"
 				:menuLabel="t('Menu')"
@@ -95,6 +95,14 @@
 				     puts the chooser there (residentMenu.actingForInHeader,
 				     board rijkshuisstijl/PtOverview: 'Kies boven in het menu
 				     voor wie u kijkt'). -->
+				<!-- The buildiq square beside the signed-in pill, only for an
+				     editor (pages-on-shared-widget-gallery REQ-PGW-004). -->
+				<template v-if="editing" #beheer>
+					<SiteBuildiqSquare
+						:context="editing"
+						:editing="editingPage"
+						@action="onBuildiqAction" />
+				</template>
 				<template v-if="actingForInHeader" #account>
 					<ActingForBar
 						compact
@@ -219,6 +227,7 @@
 						&& !error
 						&& page
 						&& regions.hero.length
+						&& !linkSentShown
 					"
 					data-testid="site-region-hero"
 					:widgets="regions.hero"
@@ -256,6 +265,19 @@
 							:authBase="guestAuthBase"
 							:portal="site.slug || portalSlug" />
 
+						<!-- After "Send me a sign-in link", the portal's status page in
+				     place of the page (board zuidwaard/PtSignIn). -->
+						<EmailLinkSent
+							v-else-if="linkSentShown"
+							class="container"
+							:page="linkSentText"
+							:address="linkSent.address"
+							:at="linkSent.at"
+							:authBase="guestAuthBase"
+							:portal="site.slug || portalSlug"
+							@back="linkSent = null"
+							@resent="linkSent = { ...linkSent, at: $event }" />
+
 						<!-- A mailed way in (an activation, an invitation, one case by
 				     its number) opens before any page (identity-ways-in-screens). -->
 						<WayInLink
@@ -265,6 +287,17 @@
 							:portalName="site.title || ''"
 							:emailSignIn="waysIn.emailSignIn"
 							:t="waysInT" />
+
+						<!-- Edit mode on a Mijn page: the editor mounts in place of the
+				     signed-in area, without a resident session (mijn-pages-on-grid REQ-MPG-006). -->
+						<div
+							v-else-if="accountRoute && editMode && editing && editing.mijn"
+							data-testid="site-edit-host">
+							<p v-if="editorStatus" class="container" role="status">
+								{{ editorStatus }}
+							</p>
+							<div ref="editorHost" />
+						</div>
 
 						<!-- The signed-in area owns every `/mijn` route; no CMS page is
 				     read for it (src/shared/portalNav.js). -->
@@ -516,6 +549,7 @@
 				<aside
 					v-if="
 						!showSideMenu
+						&& !linkSentShown
 						&& !loading
 						&& !error
 						&& page
@@ -586,15 +620,16 @@
 		</template>
 
 		<!--
-			THE EDITING DOOR, and it is last in the document on purpose: it is
-			an addition for the few visitors who may edit, so it comes after
-			everything every visitor came for. It renders nothing at all until
-			the probe has said yes — see `refreshEditingContext`.
+			THE EDITING DOOR when the header region holds no brand header: the
+			same buildiq square, last in the document. It renders nothing at
+			all until the probe has said yes — see `refreshEditingContext`.
 		-->
-		<SiteEditButton
-			v-if="editing && !editMode"
-			:context="editing"
-			@edit="enterEditMode" />
+		<div v-if="editing && !headerHasBrandHeader" class="container pq-site__beheer">
+			<SiteBuildiqSquare
+				:context="editing"
+				:editing="editingPage"
+				@action="onBuildiqAction" />
+		</div>
 	</div>
 </template>
 
@@ -620,6 +655,7 @@ import {
 } from '../shared/portalNav.js'
 import { ContactPrompt } from './components/e/index.js'
 import { InstallBanner } from './components/f/index.js'
+import { portalTextIn } from './components/mijn/greeting.js'
 import {
 	authoredStatement,
 	isStatementRoute,
@@ -645,6 +681,7 @@ import {
 	takeSigninFailed,
 } from './lib/authApi.js'
 import { withoutStyling } from './lib/blockProps.js'
+import { asksForEditMode, withoutEditParameter } from './lib/buildiqSquareActions.js'
 import { captureLanding } from './lib/campaignTracking.js'
 import { runtimeConfig } from './lib/contentApi.js'
 import {
@@ -662,6 +699,7 @@ import {
 } from './lib/contributionApi.js'
 import { isCosignRoute } from './lib/cosignRoute.js'
 import {
+	authoredTrail,
 	crumbLabel,
 	pageTitlesByRoute,
 	signInCrumbs,
@@ -669,10 +707,11 @@ import {
 } from './lib/crumbWords.js'
 import { documentRouteOf } from './lib/documentRoute.js'
 import { editorBaseFrom, fetchEditingContext } from './lib/editorApi.js'
-import { asideOf, rowBandsOf } from './lib/gridPlacement.js'
+import { asideOf, columnGapOf, rowBandsOf } from './lib/gridPlacement.js'
 import { createIdleTracker, idlePreviewWanted } from './lib/idleTracker.js'
 import { instanceRootFrom } from './lib/instanceRoot.js'
 import { languageEntries, requestedLocale } from './lib/languageNav.js'
+import { LINK_SENT_EVENT, linkSentPage } from './lib/linkSent.js'
 import { loadSiteEditor } from './lib/loadSiteEditor.js'
 import { blocksOwnHeading } from './lib/pageHeading.js'
 import { loadPortalApi, portalApiLib } from './lib/portalApiLoader.js'
@@ -765,6 +804,10 @@ const PageArticleBlock = defineAsyncComponent(
 		),
 )
 
+// The page after "Send me a sign-in link" loads only once a link was asked for.
+const EmailLinkSent = defineAsyncComponent(
+	() => import(/* webpackChunkName: "ways-in" */ './components/EmailLinkSent.vue'),
+)
 const NotFoundPage = defineAsyncComponent(
 	() => import('./components/NotFoundPage.vue'),
 )
@@ -773,8 +816,8 @@ const NotFoundPage = defineAsyncComponent(
 const ContributionPage = defineAsyncComponent(
 	() => import('./components/ContributionPage.vue'),
 )
-const SiteEditButton = defineAsyncComponent(
-	() => import('./components/SiteEditButton.vue'),
+const SiteBuildiqSquare = defineAsyncComponent(
+	() => import(/* webpackChunkName: "buildiq-square" */ './components/SiteBuildiqSquare.vue'),
 )
 // The warning before an inactivity sign-out shows only once a session goes
 // idle, so it loads then and the site entry stays inside its size budget.
@@ -846,6 +889,7 @@ export default {
 		BrandHeader,
 		FooterColumns,
 		GuestActionPage,
+		EmailLinkSent,
 		WayInLink,
 		IdleWarningDialog,
 		InstallBanner,
@@ -859,7 +903,7 @@ export default {
 		DocumentPage,
 		AccessibilityStatementPage,
 		FederatedSearchBlock,
-		SiteEditButton,
+		SiteBuildiqSquare,
 		SiteNotices,
 		WidgetGrid,
 	},
@@ -883,7 +927,7 @@ export default {
 			// The own area's name and the contact page's route, for the
 			// actions of a form that is not available (FormNotAvailable).
 			siteAccountLabel: () =>
-				this.site?.accountLabel || this.ownAreaLink?.label || '',
+				this.accountLabel || this.ownAreaLink?.label || '',
 
 			siteContactRoute: () => this.site?.contactRoute || '',
 			siteHref: (route) => this.hrefForRoute(route),
@@ -955,6 +999,9 @@ export default {
 			guestLink: String(window.location.hash).startsWith('#guest/'),
 			// A mailed way in (`#activate=`, `#invitation=`, `#reference=`).
 			wayInLink: hasWayInLink(window.location),
+			// The address and moment a sign-in link was asked for, while the
+			// portal's status page shows (board zuidwaard/PtSignIn), or null.
+			linkSent: null,
 			// The browser's install offer, kept until the banner is in.
 			installOffer: null,
 			site: {},
@@ -1006,6 +1053,25 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The portal's status page after a sign-in link, in the page language, or null.
+		 *
+		 * @return {object|null}
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-the-portal-may-show-a-status-page-after-a-sign-in-link-is-asked-for
+		 */
+		linkSentText() {
+			return linkSentPage(this.site?.authentication, this.site?.locale)
+		},
+
+		/**
+		 * Whether the status page shows in place of the page.
+		 *
+		 * @return {boolean}
+		 */
+		linkSentShown() {
+			return this.linkSent !== null && this.linkSentText !== null
+		},
+
 		/**
 		 * Theme class for the resolved site.
 		 *
@@ -1059,6 +1125,10 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-body-must-be-either-a-widget-grid-or-markdown
 		 */
 		breadcrumbs() {
+			// The page after a sign-in link was asked for sits under Log in.
+			if (this.linkSentShown) {
+				return signInCrumbs('/mijn', this.t, this.hrefForRoute)
+			}
 			// A missing page is no place on the site to trail to (NotFound).
 			if (this.error && this.error.status === 404) {
 				return []
@@ -1086,6 +1156,19 @@ export default {
 			const ownLabel = this.ownRouteCrumbLabel()
 			if (ownLabel !== null) {
 				return this.homeAndHereCrumbs(ownLabel)
+			}
+			// A page that names its own place in the site (board
+			// frankendesk/PtService) keeps that trail; with a subject on
+			// screen the route's own trail stands.
+			const named = this.subject
+				? null
+				: authoredTrail(
+					this.page && this.page.body,
+					{ route: this.route, label: this.page && this.page.title },
+					(route) => this.hrefForRoute(route),
+				)
+			if (named !== null) {
+				return named
 			}
 			const crumbs = [
 				{ route: '/', label: this.t('Home'), href: this.hrefForRoute('/') },
@@ -1238,6 +1321,8 @@ export default {
 				portal: this.site.slug || '',
 				signedIn: this.session !== null,
 				audience: this.session?.audience || '',
+				// A note's line for the signed-in visitor names them (board frankendesk/PtService).
+				signedInName: this.residentName,
 				searchInsideDocuments: this.site.searchInsideDocuments !== false,
 				// "Fout melden" and the withdrawal notice, both opt-in
 				// (publication-error-reports-and-withheld-notices).
@@ -1254,6 +1339,8 @@ export default {
 				heroImage: this.site.heroImage || '',
 				// A fixed-width aside column (site-aside-column).
 				aside: asideOf(this.page && this.page.body),
+				// The room between the columns, when the page names it.
+				columnGap: columnGapOf(this.page && this.page.body),
 				// The Mijn omgeving widgets' data, only with a session
 				// (site-nlds-widget-palette REQ-SNW-012).
 				mijn: this.mijnContext,
@@ -1362,7 +1449,7 @@ export default {
 					)
 					: {},
 
-				area: this.site?.accountLabel || '',
+				area: this.accountLabel,
 			}
 		},
 
@@ -1460,7 +1547,18 @@ export default {
 		 * @return {boolean}
 		 */
 		editingPage() {
-			return Boolean(this.editMode && this.editing && this.editing.pageId)
+			return Boolean(this.editMode && this.editing && (this.editing.pageId || this.editing.mijn))
+		},
+
+		/**
+		 * Whether the header region draws the brand header, which carries the
+		 * buildiq square in its utility row.
+		 *
+		 * @return {boolean} True when a `brandHeader` block is in the header.
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
+		 */
+		headerHasBrandHeader() {
+			return (this.regions?.header || []).some((block) => block && block.widgetKey === 'brandHeader')
 		},
 
 		/**
@@ -1583,7 +1681,7 @@ export default {
 			}
 			return lib.residentBarMenu(
 				lib.residentMenuGroups(this.nav, this.residentMenuSource),
-				this.site?.accountLabel || this.t('My area'),
+				this.accountLabel || this.t('My area'),
 			)
 		},
 
@@ -1647,6 +1745,17 @@ export default {
 		},
 
 		/**
+		 * The portal's name for the own area in the page language:
+		 * `accountLabels[locale]`, else its language (`en` for `en-GB`), else `accountLabel`.
+		 *
+		 * @return {string} The label, or ''.
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-word-the-sites-own-strings
+		 */
+		accountLabel() {
+			return portalTextIn(this.site?.accountLabel, this.site?.accountLabels, this.locale)
+		},
+
+		/**
 		 * The site translator: English source strings, Dutch and English
 		 * bundles shared with `/portal` (src/shared/i18n).
 		 * The resident's own area reads under the name the portal gives its
@@ -1667,7 +1776,7 @@ export default {
 					this.site?.texts,
 					this.locale,
 				),
-				this.site?.accountLabel,
+				this.accountLabel,
 			)
 		},
 
@@ -2058,7 +2167,7 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-header-must-name-the-signed-in-person-never-their-reference
 		 */
 		accountPillLabel() {
-			const area = this.site?.accountLabel || this.t('My area')
+			const area = this.accountLabel || this.t('My area')
 			return pillLabel(this.session, { t: this.t, area })
 		},
 	},
@@ -2072,6 +2181,11 @@ export default {
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-portal-renderer-must-not-depend-on-nextcloud-globals
 	 */
 	watch: {
+		/** Going anywhere leaves the status page after a sign-in link. */
+		route() {
+			this.linkSent = null
+		},
+
 		locale: {
 			immediate: true,
 			/**
@@ -2148,6 +2262,7 @@ export default {
 		}
 		this.route = this.routeFromLocation()
 		window.addEventListener('popstate', this.onPopState)
+		window.addEventListener(LINK_SENT_EVENT, this.onLinkSent)
 		await this.loadSite()
 		captureLanding(this.site.slug || this.portalSlug)
 		await this.loadRoute(this.route)
@@ -2160,6 +2275,7 @@ export default {
 	 */
 	beforeUnmount() {
 		window.removeEventListener('popstate', this.onPopState)
+		window.removeEventListener(LINK_SENT_EVENT, this.onLinkSent)
 		window.removeEventListener('beforeinstallprompt', this.onInstallOffer)
 		this.idleTracker?.stop()
 	},
@@ -2190,6 +2306,20 @@ export default {
 		 */
 		routeFromLocation() {
 			return routeOfLocation(window.location, runtimeConfig())
+		},
+
+		/**
+		 * A sign-in link was asked for: show the portal's status page, when it wrote one.
+		 *
+		 * @param {CustomEvent} event `{detail: {address, at}}`.
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-the-portal-may-show-a-status-page-after-a-sign-in-link-is-asked-for
+		 */
+		onLinkSent(event) {
+			if (this.linkSentText === null) {
+				return
+			}
+			this.linkSent = { address: event.detail.address, at: event.detail.at }
+			window.scrollTo?.(0, 0)
 		},
 
 		/**
@@ -3241,6 +3371,9 @@ export default {
 			this.loading = false
 			this.followAccountRoute()
 			this.applyDocumentTitle()
+			// A Mijn page is edited in place by a page editor (mijn-pages-on-grid
+			// REQ-MPG-006); the probe asks once per visit for everyone else.
+			this.refreshEditingContext()
 		},
 
 		/**
@@ -3428,6 +3561,47 @@ export default {
 		},
 
 		/**
+		 * Run what the buildiq square's menu chose (REQ-PGW-004). Outside edit
+		 * mode "Pagina bewerken" opens it, and Pagina's… and Menu… open it with
+		 * that panel; in edit mode every choice goes to the editor.
+		 *
+		 * @param {string} key The action's key.
+		 * @return {Promise<void>} Resolves when the action ran.
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
+		 */
+		async onBuildiqAction(key) {
+			if (this.editMode) {
+				if (this.unmountEditor && typeof this.unmountEditor.command === 'function') {
+					this.unmountEditor.command(key)
+				}
+				return
+			}
+			if (key === 'edit') {
+				await this.enterEditMode()
+			} else if (key === 'pages' || key === 'menu') {
+				await this.enterEditMode(key)
+			}
+		},
+
+		/**
+		 * Open edit mode once for an address with `cn_edit=1`, then take the
+		 * parameter off the address so a reload does not open it again
+		 * (REQ-PGW-005). Only called once the editing context said yes.
+		 *
+		 * @return {Promise<void>} Resolves when edit mode is open, or at once.
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-site-address-must-open-edit-mode-with-cn_edit1-req-pgw-005
+		 */
+		async openEditModeFromAddress() {
+			if (typeof window === 'undefined' || !asksForEditMode(window.location.search)) {
+				return
+			}
+			window.history.replaceState(window.history.state, '', withoutEditParameter(window.location.href))
+			if (this.editing && (this.editing.pageId || this.editing.mijn)) {
+				await this.enterEditMode()
+			}
+		},
+
+		/**
 		 * Leave edit mode and read the page again.
 		 *
 		 * @return {Promise<void>} Resolves when the page is shown.
@@ -3472,11 +3646,15 @@ export default {
 		/**
 		 * Load the editor bundle and mount it where the page was.
 		 *
+		 * @param {string} [panel] A panel to open at once (`pages` or `menu`); a click event counts as none.
 		 * @return {Promise<void>} Resolves when the editor is mounted.
 		 *
 		 * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-an-editor-must-be-able-to-edit-a-page-in-place-on-the-portal-req-pie-006
 		 */
-		async enterEditMode() {
+		async enterEditMode(panel = '') {
+			if (this.editMode) {
+				return
+			}
 			this.editMode = true
 			this.editorStatus = 'De editor wordt geladen…'
 			try {
@@ -3486,10 +3664,14 @@ export default {
 					return
 				}
 				this.unmountEditor = editor.mount(this.$refs.editorHost, {
-					pageId: this.editing.pageId,
+					pageId: this.editing.pageId || '',
 					portal: (this.site && this.site.slug) || this.portalSlug || '',
+					// A Mijn page: its grid, outline and the portal's blockLayout (REQ-MPG-006).
+					mijn: this.editing.mijn || null,
+					blockLayout: (this.site && this.site.blockLayout) || [],
 					onLeave: () => this.leaveEditMode(),
 					onSaved: () => this.refreshShownPage(),
+					panel: typeof panel === 'string' ? panel : '',
 				})
 				this.editorStatus = ''
 			} catch {
@@ -3528,6 +3710,7 @@ export default {
 			}
 
 			this.editing = context
+			await this.openEditModeFromAddress()
 		},
 
 		/**

@@ -662,6 +662,15 @@ export default {
 			type: String,
 			default: '/mijn',
 		},
+
+		/**
+		 * A publication to draw in place of reading one. A gallery miniature
+		 * hands one in: nothing is read and no subject is told to the page.
+		 */
+		samplePublication: {
+			type: Object,
+			default: null,
+		},
 	},
 
 	emits: ['navigate', 'subject'],
@@ -877,6 +886,12 @@ export default {
 		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-a-malformed-federated-row-must-not-blank-the-list
 		 */
 		async load() {
+			if (this.samplePublication) {
+				this.publication = this.samplePublication
+				this.loading = false
+				this.error = false
+				return
+			}
 			if (!this.subjectId) {
 				this.loading = false
 				this.error = true

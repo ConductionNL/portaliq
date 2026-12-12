@@ -132,6 +132,7 @@ class ExampleRowStoresGoldenTest extends TestCase {
 			'arrays' => [['id' => 'a', 'route' => '/', '@self' => ['id' => 'a']], ['uuid' => 'b', 'route' => '/b']],
 			'mixed' => [['@self' => ['uuid' => 'a'], 'route' => '/'], $entity, $scalarEntity, 'text', 7, null, new stdClass()],
 			'id mismatch' => [['id' => 'z', '@self' => ['id' => 'z']]],
+			'not a list' => 'text',
 		];
 	}//end worlds()
 
@@ -230,13 +231,13 @@ class ExampleRowStoresGoldenTest extends TestCase {
 						throw $this->rows;
 					}
 
-					foreach ($this->rows as $row) {
+					foreach ((array)$this->rows as $row) {
 						if (is_array($row) === true && ($row['id'] ?? $row['uuid'] ?? $row['@self']['uuid'] ?? null) === $id) {
 							return $row;
 						}
 					}
 
-					return ($this->rows[1] ?? null);
+					return (is_array($this->rows) === true ? ($this->rows[1] ?? null) : null);
 				}
 			};
 		}

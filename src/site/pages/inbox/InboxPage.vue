@@ -135,11 +135,23 @@
 				class="pq-inbox-split"
 				data-testid="inbox-split">
 				<section class="pq-inbox-split__list" aria-labelledby="pq-inbox-split-list">
-					<h2 id="pq-inbox-split-list" class="sr-only">
+					<div
+						v-if="splitListTitle"
+						class="pq-inbox-split__list-head"
+						data-testid="inbox-list-head">
+						<h2 id="pq-inbox-split-list" class="pq-inbox-split__list-title">
+							{{ splitListTitle }}
+						</h2>
+						<span v-if="splitListUnread" class="pq-inbox-split__list-unread">{{
+							splitListUnread
+						}}</span>
+					</div>
+					<h2 v-else id="pq-inbox-split-list" class="sr-only">
 						{{ tr('All messages') }}
 					</h2>
 					<div
 						class="pq-inbox-split__tabs"
+						:class="{ 'pq-inbox-split__tabs--pills': splitConfig.tabStyle === 'pills' }"
 						role="tablist"
 						:aria-label="tr('Filter messages')"
 						@keydown="onSplitTabKey">
@@ -156,7 +168,9 @@
 							:data-testid="`inbox-tab-${tab.key}`"
 							@click="activeTab = tab.key">
 							{{ splitTabLabel(tab) }}
-							<span class="pq-inbox-split__count">{{ tab.count }}</span>
+							<span
+								v-if="splitConfig.tabCounts !== false"
+								class="pq-inbox-split__count">{{ tab.count }}</span>
 						</button>
 					</div>
 					<div
@@ -223,7 +237,7 @@
 					data-testid="inbox-split-open">
 					<div class="pq-inbox-split__head">
 						<p
-							v-if="chosen.senderRole || chosen._source?.label"
+							v-if="!splitFromLine && (chosen.senderRole || chosen._source?.label)"
 							class="utrecht-paragraph pq-inbox-split__from">
 							<span
 								v-if="splitConfig.senderMark"
@@ -236,13 +250,30 @@
 							{{ chosen.subject || '' }}
 						</h2>
 						<p
-							v-if="chosen.receivedAt"
+							v-if="splitFromLine"
+							class="utrecht-paragraph pq-inbox-split__from-line"
+							data-testid="inbox-split-from-line">
+							<span>{{ fromLineText(chosen) }}</span
+							><template v-if="aboutOf(chosen)">
+								· {{ tr('belongs to') }}
+								<a
+									v-if="openRouteOf(chosen)"
+									class="utrecht-link"
+									:href="hrefOf(openRouteOf(chosen))"
+									data-testid="inbox-split-about-link"
+									@click="onOpenClick($event, chosen.recordLink)"
+									>{{ aboutLine(chosen) }}</a
+								><span v-else>{{ aboutLine(chosen) }}</span>
+							</template>
+						</p>
+						<p
+							v-else-if="chosen.receivedAt"
 							class="utrecht-paragraph pq-inbox-split__received">
 							{{ tr('Received {moment}', { moment: moment(chosen.receivedAt) }) }}
 						</p>
 					</div>
 					<div
-						v-if="attachments(chosen).length > 0 || openRouteOf(chosen)"
+						v-if="!splitFromLine && (attachments(chosen).length > 0 || openRouteOf(chosen))"
 						class="pq-inbox-split__actions">
 						<button
 							v-if="attachments(chosen).length > 0"
@@ -269,13 +300,15 @@
 							{{ tr('Go to your case') }}
 						</a>
 					</div>
-					<dl v-if="aboutRows.length > 0" class="pq-inbox-split__meta">
+					<dl v-if="!splitFromLine && aboutRows.length > 0" class="pq-inbox-split__meta">
 						<template v-for="row in aboutRows" :key="row.key">
 							<dt>{{ row.label }}</dt>
 							<dd>{{ row.value }}</dd>
 						</template>
 					</dl>
-					<div class="pq-inbox-split__body">
+					<div
+						class="pq-inbox-split__body"
+						:class="{ 'pq-inbox-split__body--bubble': splitConfig.bodyBubble === true }">
 						<p
 							v-for="(paragraph, p) in paragraphs(chosen)"
 							:key="p"
@@ -351,7 +384,21 @@
 						</svg>
 						<span>{{ splitDetailNote }}</span>
 					</p>
-					<div class="pq-inbox-split__actions pq-inbox-split__actions--end">
+					<!-- The app lets the resident answer this message, in the
+					     open message itself (board frankendesk/PtMessages). -->
+					<InboxReply
+						v-if="splitConfig.reply === true && replyOf(chosen) && api"
+						:key="`split-reply-${idOf(chosen)}`"
+						:message="chosen"
+						:reply="replyOf(chosen)"
+						:api="api"
+						:locale="lang"
+						inline
+						compact
+						:idBase="`pq-inbox-split-reply-${idOf(chosen)}`" />
+					<div
+						v-if="splitConfig.endActions !== false"
+						class="pq-inbox-split__actions pq-inbox-split__actions--end">
 						<button
 							v-if="splitConfig.downloadAtEnd === true && attachments(chosen).length > 0"
 							type="button"
@@ -648,6 +695,7 @@ import { unreadIn } from '../../../shared/inboxUnread.js'
 import { deliveryLine } from '../../../shared/messageBox.js'
 import { siteHref } from '../../components/mijn/rows.js'
 import {
+	aboutOf,
 	actionOf,
 	attachmentsOf,
 	bodyParts,
@@ -830,7 +878,39 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
 		 */
 		splitTabList() {
-			return splitTabs(this.conversations)
+			return splitTabs(this.conversations, this.splitConfig)
+		},
+
+		/**
+		 * @return {boolean} Whether the open message heads with one line: sender, moment and the record it belongs to (board frankendesk/PtMessages).
+		 * @spec openspec/changes/archive/2026-12-10-inbox-split-record-filters/tasks.md#t2
+		 */
+		splitFromLine() {
+			return this.splitConfig?.fromLine === true
+		},
+
+		/**
+		 * @return {string} The list's own heading, with the counts filled in, or ''.
+		 * @spec openspec/changes/archive/2026-12-10-inbox-split-record-filters/tasks.md#t2
+		 */
+		splitListTitle() {
+			return withCounts(this.splitText('listTitle'), this.splitCounts)
+		},
+
+		/**
+		 * @return {string} The unread count beside the list's heading, or ''.
+		 * @spec openspec/changes/archive/2026-12-10-inbox-split-record-filters/tasks.md#t2
+		 */
+		splitListUnread() {
+			return withCounts(this.splitText('listUnread'), this.splitCounts)
+		},
+
+		/**
+		 * @return {{count: number, unread: number}} The numbers the split inbox's texts take.
+		 * @spec openspec/changes/archive/2026-12-10-inbox-split-record-filters/tasks.md#t2
+		 */
+		splitCounts() {
+			return { count: this.conversations.length, unread: unreadIn(this.conversations) }
 		},
 
 		/**
@@ -1015,6 +1095,10 @@ export default {
 		 */
 		readOnOpenId(id) {
 			if (id !== '' && this.chosen?.read !== true) {
+				// Keep this message open once it is read: without the pin the
+				// split opens the next unread one by itself and reads that too,
+				// until nothing is left unread (inbox-split-record-filters).
+				this.chosenId = rowId(this.chosen)
 				this.markRead(this.chosen)
 			}
 		},
@@ -1041,9 +1125,59 @@ export default {
 
 	methods: {
 		/**
+		 * The portal's own name for a fixed tab (`tabNames`, per language in
+		 * `tabNamesByLanguage`), or ''.
+		 *
+		 * @param {string} kind all, unread or files.
+		 * @return {string} The name, or ''.
+		 * @spec openspec/changes/archive/2026-12-10-inbox-split-record-filters/tasks.md#t2
+		 */
+		splitTabName(kind) {
+			const config = this.splitConfig || {}
+			const own = config.tabNamesByLanguage?.[this.lang]?.[kind]
+			if (typeof own === 'string' && own !== '') {
+				return own
+			}
+			const name = config.tabNames?.[kind]
+			return typeof name === 'string' ? name : ''
+		},
+
+		/**
+		 * The open message's line: from whom and when (board frankendesk/PtMessages).
+		 *
+		 * @param {object} message The message.
+		 * @return {string} 'Van Team Bevolkingsregister · vandaag 10:12'.
+		 * @spec openspec/changes/archive/2026-12-10-inbox-split-record-filters/tasks.md#t2
+		 */
+		fromLineText(message) {
+			const sender = message.senderRole || message._source?.label || ''
+			return [
+				sender !== '' ? this.tr('From {sender}', { sender }) : '',
+				this.listMoment(message.receivedAt),
+			]
+				.filter((part) => typeof part === 'string' && part !== '')
+				.join(' · ')
+		},
+
+		/**
+		 * The record the open message belongs to, with the record's own
+		 * title when the message names one (`aboutTitle`).
+		 *
+		 * @param {object} message The message.
+		 * @return {string} 'LM-2026-00871, Verhuizing doorgeven'.
+		 * @spec openspec/changes/archive/2026-12-10-inbox-split-record-filters/tasks.md#t2
+		 */
+		aboutLine(message) {
+			const title = typeof message.aboutTitle === 'string' ? message.aboutTitle.trim() : ''
+			return [aboutOf(message), title].filter((part) => part !== '').join(', ')
+		},
+
+		aboutOf,
+
+		/**
 		 * One of the portal's split texts in the page language.
 		 *
-		 * @param {string} key `intro`, `listNote` or `detailNote`.
+		 * @param {string} key `intro`, `listNote`, `detailNote`, `listTitle` or `listUnread`.
 		 * @return {string} The text, or ''.
 		 * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
 		 */
@@ -1073,6 +1207,13 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
 		 */
 		splitTabLabel(tab) {
+			if (tab.kind === 'record') {
+				return tab.value
+			}
+			const named = this.splitTabName(tab.kind)
+			if (named !== '') {
+				return named
+			}
 			if (tab.kind === 'unread') {
 				return this.tr('New')
 			}
@@ -1087,7 +1228,8 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
 		 */
 		itemMeta(message) {
-			return [message.about, this.listMoment(message.receivedAt)]
+			const sender = this.splitConfig?.itemSender === true ? message.senderRole : ''
+			return [sender, message.about, this.listMoment(message.receivedAt)]
 				.filter((part) => typeof part === 'string' && part !== '')
 				.join(' · ')
 		},

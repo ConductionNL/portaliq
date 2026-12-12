@@ -102,4 +102,21 @@ class PortalFormEmailCodeControllerTest extends TestCase {
 		$this->assertSame(400, $wrong->getStatus());
 		$this->assertSame('wrong', $wrong->getData()['error']);
 	}//end testOutcomesBecomeStatuses()
+
+
+	/**
+	 * A named portal is the one resolved.
+	 *
+	 * @return void
+	 */
+	public function testANamedPortalIsResolved(): void {
+		$request = $this->createMock(IRequest::class);
+		$portals = $this->createMock(PortalResolver::class);
+		$portals->expects($this->once())->method('resolve')->with($request, 'zuid')->willReturn(null);
+		$verification = $this->createMock(PortalEmailVerification::class);
+		$verification->expects($this->never())->method('request');
+		$controller = new PortalFormEmailCodeController($request, $portals, $this->createMock(PortalFormBindingResolver::class), $verification);
+
+		$this->assertSame(404, $controller->send('a', 'x@example.nl', 'zuid')->getStatus());
+	}//end testANamedPortalIsResolved()
 }//end class

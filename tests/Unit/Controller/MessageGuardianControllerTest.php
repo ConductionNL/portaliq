@@ -296,4 +296,77 @@ class MessageGuardianControllerTest extends TestCase {
 		$this->assertSame('Meester Daan', $threads[1]['staffName']);
 		$this->assertSame('Leerkracht', $threads[1]['staffRole']);
 	}//end testAResidentConversationShowsTheOtherPersonsName()
+
+	public function testThreadsFailsClosedWithoutAResolvedSubject(): void {
+		$messaging = $this->createMock(GuardianMessagingLeafInterface::class);
+		$messaging->expects($this->never())->method('listThreads');
+
+		$response = $this->controller(null, $messaging)->threads();
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		$this->assertSame(['error' => 'unauthorized'], $response->getData());
+	}//end testThreadsFailsClosedWithoutAResolvedSubject()
+
+	public function testAConversationTheLeafRefusesIs403(): void {
+		$messaging = $this->createMock(GuardianMessagingLeafInterface::class);
+		$messaging->expects($this->once())->method('createContactThread')->willReturn(null);
+
+		$response = $this->residentContactsController($messaging)->createThread(contactId: 'c-1', title: 'Vraag', body: 'Kijk je mee?');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame(['error' => 'forbidden'], $response->getData());
+	}//end testAConversationTheLeafRefusesIs403()
+
+	public function testMessagesFailsClosedWithoutAResolvedSubject(): void {
+		$messaging = $this->createMock(GuardianMessagingLeafInterface::class);
+		$messaging->expects($this->never())->method('listMessages');
+
+		$response = $this->controller(null, $messaging)->messages('thread-1');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+	}//end testMessagesFailsClosedWithoutAResolvedSubject()
+
+	public function testMessagesWithoutATranslatorComeBackAsStored(): void {
+		$rows      = [['id' => 'm1', 'body' => 'Hallo']];
+		$messaging = $this->createMock(GuardianMessagingLeafInterface::class);
+		$messaging->expects($this->once())->method('listMessages')->with('thread-1', 'guardian-1', false)->willReturn($rows);
+
+		$response = $this->controller(['subjectRef' => 'guardian-1'], $messaging)->messages('thread-1');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame($rows, $response->getData());
+	}//end testMessagesWithoutATranslatorComeBackAsStored()
+
+	public function testPostFailsClosedWithoutAResolvedSubject(): void {
+		$messaging = $this->createMock(GuardianMessagingLeafInterface::class);
+		$messaging->expects($this->never())->method('postMessage');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(null, $messaging)->post('thread-1', 'hi')->getStatus());
+	}//end testPostFailsClosedWithoutAResolvedSubject()
+
+	public function testPostReturns404WhenRefused(): void {
+		$messaging = $this->createMock(GuardianMessagingLeafInterface::class);
+		$messaging->expects($this->once())->method('postMessage')->with('thread-1', 'guardian-1', false, 'hi')->willReturn(false);
+
+		$response = $this->controller(['subjectRef' => 'guardian-1'], $messaging)->post('thread-1', 'hi');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'not_found'], $response->getData());
+	}//end testPostReturns404WhenRefused()
+
+	public function testMarkReadFailsClosedWithoutAResolvedSubject(): void {
+		$messaging = $this->createMock(GuardianMessagingLeafInterface::class);
+		$messaging->expects($this->never())->method('markThreadRead');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(null, $messaging)->markRead('thread-1')->getStatus());
+	}//end testMarkReadFailsClosedWithoutAResolvedSubject()
+
+	public function testMarkReadReturns204OnSuccess(): void {
+		$messaging = $this->createMock(GuardianMessagingLeafInterface::class);
+		$messaging->expects($this->once())->method('markThreadRead')->with('thread-1', 'guardian-1', false)->willReturn(true);
+
+		$response = $this->controller(['subjectRef' => 'guardian-1'], $messaging)->markRead('thread-1');
+
+		$this->assertSame(Http::STATUS_NO_CONTENT, $response->getStatus());
+	}//end testMarkReadReturns204OnSuccess()
 }//end class

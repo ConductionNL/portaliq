@@ -135,5 +135,6 @@ test('the side blocks speak the page language and keep only an in-site link', ()
 		[{ title: 'Y', text: 'z', label: '', route: '', tone: '', icon: '' }],
 	)
 	assert.equal(overviewAsideFor([{ title: 'T', text: 'x', icon: 'bad icon' }], 'nl')[0].icon, '')
+	assert.equal(overviewAsideFor([{ title: 'T', text: 'x', icon: ['ShieldCheck'] }], 'nl')[0].icon, '')
 	assert.deepEqual(overviewAsideFor(null, 'nl'), [])
 })

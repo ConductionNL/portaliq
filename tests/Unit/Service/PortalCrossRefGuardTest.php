@@ -280,4 +280,21 @@ class PortalCrossRefGuardTest extends TestCase {
 	private function guard(): PortalCrossRefGuard {
 		return new PortalCrossRefGuard(reader: $this->reader, logger: new NullLogger());
 	}//end guard()
+
+	/**
+	 * A list entry that is no string refuses, even beside the subject's own
+	 * reference.
+	 *
+	 * @return void
+	 */
+	public function testANonStringEntryInAListRefuses(): void {
+		$refused = $this->guard()->refusedField(
+			action: $this->action(),
+			data: ['tegenZaakId' => ['case-mine', ['id' => 'case-mine']]],
+			subject: $this->subject(),
+			app: 'dossiq'
+		);
+
+		$this->assertSame('tegenZaakId', $refused);
+	}//end testANonStringEntryInAListRefuses()
 }//end class

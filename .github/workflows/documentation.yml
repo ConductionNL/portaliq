@@ -8,9 +8,11 @@ name: Documentation
 # merged to development satisfied its review and published nothing.
 on:
   push:
-    branches: [development]
+    branches: [main]
   pull_request:
-    branches: [development]
+    branches: [main]
+  # Publishes without a push: merges with [skip ci] do not trigger the push.
+  workflow_dispatch:
 
 permissions:
   contents: read

@@ -16,6 +16,8 @@
 
 ---
 
+Mirror: https://codeberg.org/Conduction/portaliq (read-only; work and issues on GitHub)
+
 Portaliq is the fleet's shared external portal. Instead of every app building its
 own portal, Portaliq gives **clients** (citizens) and **suppliers** (companies)
 one integrated, white-label portal to see and act on their records across every
@@ -34,8 +36,8 @@ portal-contribution registry. Employees stay internal.
 > Portaliq's *internal* admin surface (managing contributions + tenant config).
 > The *public* site is a separate **Vue 3 + NL Design System** renderer
 > (`src/site/`, built by `webpack.site.js` with `npm run build:site`), served at
-> `/site` by a `#[PublicPage]` template: the tilburg-woo-ui pattern for an
-> external white-label surface. Residents sign in there too. The old React portal
+> `/site` by a `#[PublicPage]` template as an external white-label surface.
+> Residents sign in there too. The old React portal
 > at `/portal` is retired: that address now redirects to `/site`, and its API
 > under `/portal/api/*` stays. The template docs below describe the Vue admin side.
 
@@ -472,7 +474,8 @@ Canonical contract text: ADR-046 amendment 2026-07-06 + ADR-063 (hydra) + the
 ### Deploying the portal (production notes)
 
 - **Build every bundle.** `npm run build` produces the Vue admin bundle, the
-  site bundle (`js/portaliq-site.js`, with the embed frame's `portaliq-embed.js`)
+  site bundle (`js/portaliq-site.js`, with the embed frame's `portaliq-embed.js`,
+  the editor's `portaliq-site-editor.js` and the journey page's `portaliq-journey.js`)
   and the traffic client. They are gitignored, so a release that only runs the
   admin build serves an empty page at `/site`. `build:admin` and `build:site`
   build them one at a time.

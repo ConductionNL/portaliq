@@ -32,10 +32,17 @@ export function firstNameOf(session) {
  * @param {(key: string, vars?: object) => string} tr The translator.
  * @param {object} [options] How the portal words it.
  * @param {boolean} [options.comma] A comma between the salutation and the name (default true); false says "Goedemorgen Fenna".
+ * @param {boolean} [options.salutation] Greet by the session's salutation ("Welkom, mevrouw Van Dam") when it has one (default false).
+ * @param {string} [options.locale] The page language, for the salutation.
  * @return {string} The greeting.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-greet-by-salutation-and-name-the-previous-sign-in
  * @spec openspec/changes/archive/2026-12-06-greeting-punctuation-and-date-case/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-the-greeting-without-a-comma-and-the-date-in-lower-case
  */
 export function greetingFor(session, now, tr, options = {}) {
+	const salutation = options.salutation === true ? salutationOf(session, options.locale) : ''
+	if (salutation) {
+		return tr('Welcome, {name}', { name: salutation })
+	}
 	const hour = now.getHours()
 	const part = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'
 	const name = firstNameOf(session)
@@ -48,6 +55,45 @@ export function greetingFor(session, now, tr, options = {}) {
 		return tr(key)
 	}
 	return options.comma === false ? `${tr(key)} ${name}` : tr(`${key}, {name}`, { name })
+}
+
+/**
+ * The salutation the session gives in the page language ("mevrouw Van Dam",
+ * "Ms Van Dam"), or ''. `salutations[locale]`, else of its language, else
+ * `salutation`. A number or the subject reference is no salutation.
+ *
+ * @param {object|null} session The session.
+ * @param {string} [locale] The page language.
+ * @return {string} The salutation.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-greet-by-salutation-and-name-the-previous-sign-in
+ */
+export function salutationOf(session, locale = '') {
+	const value = portalTextIn(session?.salutation, session?.salutations, locale)
+	return value === '' || /^\d+$/.test(value) || value === session?.subjectRef ? '' : value
+}
+
+/**
+ * The line over the greeting that names the previous sign-in: "Laatst
+ * ingelogd op 28 november 2026 om 19:12", from the session's
+ * `previousLoginAt`. '' without one, or when it is no date.
+ *
+ * @param {object|null} session The session.
+ * @param {string} tag The language tag dates are written in, such as `nl-NL`.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @param {string} [timeZone] The time zone, for a test; the reader's own when unset.
+ * @return {string} The line, or ''.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-greet-by-salutation-and-name-the-previous-sign-in
+ */
+export function lastLoginLineOf(session, tag, tr, timeZone = undefined) {
+	const raw = String(session?.previousLoginAt || '').trim()
+	const at = raw === '' ? null : new Date(raw)
+	if (at === null || Number.isNaN(at.getTime())) {
+		return ''
+	}
+	const zone = timeZone ? { timeZone } : {}
+	const date = new Intl.DateTimeFormat(tag, { day: 'numeric', month: 'long', year: 'numeric', ...zone }).format(at)
+	const time = new Intl.DateTimeFormat(tag, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', ...zone }).format(at)
+	return tr('Last signed in on {date} at {time}', { date, time })
 }
 
 /**
@@ -270,7 +316,7 @@ export function overviewAsideFor(blocks, locale) {
 				label: link?.label || '',
 				route: link?.route || '',
 				tone: block?.tone === 'tint' ? 'tint' : '',
-				icon: /^[A-Z][A-Za-z0-9]{1,48}$/.test(String(block?.icon || '')) ? block.icon : '',
+				icon: typeof block?.icon === 'string' && /^[A-Z][A-Za-z0-9]{1,48}$/.test(block.icon) ? block.icon : '',
 			}
 		})
 		.filter(({ title, text }) => title !== '' && text !== '')
@@ -359,8 +405,11 @@ export function greetingOrganisationFor(organisation, session, locale) {
  * The counted sentence a portal adds after the greeting line
  * (`greetingCounts`, board kvk/PtHome: "Je inschrijving is vandaag afgerond
  * en één zaak wacht op jou."), counted over the overview's cases: per clause
- * `closedToday` (closed cases whose end date is today) or `yourTurn` (open
- * cases whose turn value is one of the cases block's `yourTurn`). A clause
+ * `closedToday` (closed cases whose end date is today), `yourTurn` (open
+ * cases whose turn value is one of the cases block's `yourTurn`) or `unread`
+ * (the person's unread messages, the count the inbox menu item shows; board
+ * rijkshuisstijl/PtOverview: "U heeft 2 nieuwe berichten en 1 zaak die op u
+ * wacht."). A clause
  * whose count is zero is left out; the rest are joined as the page language
  * joins a list, with a capital first and a full stop. '' without a clause.
  *
@@ -370,11 +419,12 @@ export function greetingOrganisationFor(organisation, session, locale) {
  * @param {object|null} cases.collection Their collection (`turnField`, `closedField`).
  * @param {Array<string>} cases.yourTurn The turn values at which the person must act.
  * @param {Date} cases.today Today.
+ * @param {number} cases.unread The person's unread messages.
  * @param {string} locale The page language.
  * @return {string} The sentence, or ''.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-add-a-counted-sentence-to-the-greeting-line
  */
-export function greetingCountsFor(clauses, { rows = [], collection = null, yourTurn = [], today = new Date() } = {}, locale = 'nl') {
+export function greetingCountsFor(clauses, { rows = [], collection = null, yourTurn = [], today = new Date(), unread = 0 } = {}, locale = 'nl') {
 	if (!Array.isArray(clauses) || clauses.length === 0) {
 		return ''
 	}
@@ -382,6 +432,7 @@ export function greetingCountsFor(clauses, { rows = [], collection = null, yourT
 	const counters = {
 		closedToday: () => all.filter((row) => isClosedCase(row, collection) && sameDay(row?.endDate ?? row?.closedAt, today)).length,
 		yourTurn: () => all.filter((row) => !isClosedCase(row, collection) && waitsOn(row, collection, yourTurn)).length,
+		unread: () => Math.max(0, Math.floor(Number(unread) || 0)),
 	}
 	const lang = String(locale || '')
 	const base = lang.split('-')[0]

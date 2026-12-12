@@ -13,9 +13,27 @@
 export const metaOf = {
 	key: 'nlLinkColumns',
 	group: 'nav',
-	label: 'Kolommen met links',
+	label: 'Link columns',
 	nlds: 'Link List, Heading',
 	synonyms: ['kolommen', 'bestuur', 'organisatie', 'band', 'linkgroepen'],
+	description: 'Links or short texts in columns side by side.',
+	sampleContent: {
+		heading: 'Zo werkt het',
+		columns: [
+			{
+				title: 'Aanvragen',
+				text: 'Vul het formulier in.',
+			},
+			{
+				title: 'Volgen',
+				text: 'Zie de stand van je aanvraag.',
+			},
+			{
+				title: 'Besluit',
+				text: 'Je krijgt bericht.',
+			},
+		],
+	},
 	fields: [
 		{ name: 'heading', kind: 'string', label: 'Kop boven de kolommen' },
 		{

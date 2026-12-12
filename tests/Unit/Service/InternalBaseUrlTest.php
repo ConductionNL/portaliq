@@ -16,7 +16,7 @@ use Psr\Log\LoggerInterface;
  * The internal address for calls to this instance: what it accepts, what it
  * refuses, and how the admin settings store and show it.
  *
- * @spec openspec/changes/instance-loopback-self-calls/specs/instance-loopback/spec.md#requirement-an-administrator-can-name-the-internal-address
+ * @spec openspec/specs/instance-loopback/spec.md#requirement-an-administrator-can-name-the-internal-address
  */
 class InternalBaseUrlTest extends TestCase {
 	/**

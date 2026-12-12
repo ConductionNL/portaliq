@@ -17,7 +17,7 @@ use RuntimeException;
  *
  * @covers \OCA\Portaliq\Service\Intake\DestinationSubmit
  *
- * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md
+ * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md
  */
 class DestinationSubmitTest extends TestCase {
 

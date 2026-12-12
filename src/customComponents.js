@@ -32,13 +32,6 @@
 
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
-import {
-	showConfirmation,
-	showError,
-	showInfo,
-	showSuccess,
-	showWarning,
-} from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import FormEmbedDialog from './dialogs/FormEmbedDialog.vue'
@@ -57,6 +50,13 @@ import { createConnectionHandlers } from './lib/connectionRegistry.js'
 import { spawnLookDialog } from './lib/dialogLook.js'
 import { createFormBindingEmbed } from './lib/formBindingEmbed.js'
 import { createFormBindingPreview } from './lib/formBindingPreview.js'
+import {
+	showConfirmation,
+	showError,
+	showInfo,
+	showSuccess,
+	showWarning,
+} from './lib/lazyDialogs.js'
 import { refreshList } from './lib/listRefresh.js'
 import {
 	createMailTemplateApi,

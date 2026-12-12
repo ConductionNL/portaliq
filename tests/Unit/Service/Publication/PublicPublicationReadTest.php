@@ -102,4 +102,21 @@ class PublicPublicationReadTest extends TestCase {
 		$read = new PublicPublicationRead(loopback: $loopback, logger: new NullLogger());
 		$this->assertSame(expected: ['status' => 404, 'body' => null], actual: $read->read(id: 'pub-1'));
 	}//end testAMalformedIdOrAFailedReadIsNotFound()
+
+	public function testABodyThatIsNoObjectIsNotFound(): void {
+		$fixture = new PublicationReportFixture(test: $this);
+		$fixture->publications['pub-1'] = [200, 'pub-1'];
+
+		$this->assertSame(expected: ['status' => 404, 'body' => null], actual: $this->read(fixture: $fixture)->read(id: 'pub-1'));
+	}//end testABodyThatIsNoObjectIsNotFound()
+
+	public function testTheIdIsReadFromItsSelfBlockAndAStraySelfIsIgnored(): void {
+		$fixture = new PublicationReportFixture(test: $this);
+		$fixture->publications['pub-1'] = [200, ['@self' => ['id' => 'pub-1'], 'title' => 'Besluit']];
+		$fixture->publications['pub-2'] = [200, ['@self' => 'pub-2', 'title' => 'Besluit']];
+		$read = $this->read(fixture: $fixture);
+
+		$this->assertSame(expected: 200, actual: $read->read(id: 'pub-1')['status']);
+		$this->assertSame(expected: ['status' => 404, 'body' => null], actual: $read->read(id: 'pub-2'));
+	}//end testTheIdIsReadFromItsSelfBlockAndAStraySelfIsIgnored()
 }//end class

@@ -1468,7 +1468,7 @@
 			},
 			"built": {
 				"state": "built",
-				"evidence": "src/site/lib/authApi.js adoptSessionToken() reads #token=... into the tab's session storage and strips it via history.replaceState; src/shared/portalApi.js consumeOidcCallbackFragment() does the same for the shared portal client; the edge redirects with #token= in SessionController, BrokerSessionController and ExampleResidentController [evidence repointed 2026-10-30 from the retired src/portal React shell to src/site and src/shared]",
+				"evidence": "src/site/lib/authApi.js adoptSessionToken() reads #token=... into the tab's session storage and strips it via history.replaceState; the shared portal client reads the bearer through the store the site hands it; the edge redirects with #token= in SessionController, BrokerSessionController and ExampleResidentController [evidence repointed 2026-10-30 from the retired src/portal React shell to src/site and src/shared]",
 				"reachedOn": "the site renderer calls adoptSessionToken() on every load after an OIDC, broker or Nextcloud redirect",
 				"owner": "ConductionNL/portaliq",
 				"note": "A code comment in authApi.js records that this WAS broken once (fragment redirected but nothing read it), now fixed and covered on both frontends.",

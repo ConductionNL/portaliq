@@ -171,9 +171,11 @@ test('both blocks ask for the picker on their source, the table on its columns',
 })
 
 test('the editor draws the picker only once kinds are known, and both hosts load them', () => {
+	// The dialog's form draws the picker; the editor loads the kinds and hands them in.
+	assert.match(read('src/editor/FieldListForm.vue'), /v-if="field\.picker && kindsShown\.length > 0"/)
 	const editor = read('src/editor/PageGridEditor.vue')
-	assert.match(editor, /v-if="field\.picker && catalogueKinds\.length > 0"/)
 	assert.match(editor, /this\.catalogueKinds = await this\.loadCatalogueKinds\(\)/)
+	assert.match(editor, /kinds: \{ get: \(\) => this\.catalogueKinds \}/)
 	assert.match(read('src/views/PageLayoutDesigner.vue'), /:loadCatalogueKinds="loadCatalogueKinds"/)
 	assert.match(read('src/views/PageLayoutDesigner.vue'), /\/apps\/portaliq\/api\/content\/catalogue\/kinds/)
 	assert.match(read('src/editor/SiteEditMode.vue'), /fetchCatalogueKinds\(this\.portal\)/)

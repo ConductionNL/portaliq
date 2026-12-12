@@ -325,4 +325,12 @@ class OidcClaimMapperServiceTest extends TestCase {
 
 	}//end testAMissingKvkClaimGivesNoCompany()
 
+
+	public function testMapClaimsFailsClosedWithoutAnAudienceMapping(): void {
+		$this->assertNull($this->mapper->mapClaims(['sub' => 'x'], ['identityType' => 'person', 'audienceMap' => '']));
+	}//end testMapClaimsFailsClosedWithoutAnAudienceMapping()
+
+	public function testANonArrayLoaMapMapsToLow(): void {
+		$this->assertSame('low', $this->mapper->mapLoaToTrust(['acr' => 'high'], ['loaMap' => 'high']));
+	}//end testANonArrayLoaMapMapsToLow()
 }//end class

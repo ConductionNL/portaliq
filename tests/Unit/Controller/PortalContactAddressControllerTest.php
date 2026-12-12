@@ -84,6 +84,43 @@ class PortalContactAddressControllerTest extends TestCase {
 
 	}//end testARefusalNamesItsReason()
 
+	public function testARefusedAddNamesItsReasonAndSendsNoMail(): void {
+		$controller = $this->controller(subject: ['subjectRef' => 'subject-1', 'organisation' => 'gemeente-x']);
+		$this->addresses->expects($this->once())->method('addAddress')
+			->with('subject-1', 'email', 'not-an-address')
+			->willReturn(['refusal' => 'invalid_email', 'value' => '', 'confirmationToken' => '']);
+		$this->mailer->expects($this->never())->method('send');
+
+		$refused = $controller->add(kind: 'email', value: 'not-an-address');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $refused->getStatus());
+		$this->assertSame(['error' => 'invalid_email'], $refused->getData());
+
+	}//end testARefusedAddNamesItsReasonAndSendsNoMail()
+
+	public function testRemoveAndPreferAnswerTheirKeyOnSuccess(): void {
+		$controller = $this->controller(subject: ['subjectRef' => 'subject-1']);
+		$this->addresses->expects($this->once())->method('removeAddress')->with('subject-1', 'phone', '+31612345678')->willReturn('');
+		$this->addresses->expects($this->once())->method('preferAddress')->with('subject-1', 'email', 'a@example.nl')->willReturn('');
+
+		$removed = $controller->remove(kind: 'phone', value: '+31612345678');
+		$this->assertSame(Http::STATUS_OK, $removed->getStatus());
+		$this->assertSame(['removed' => true], $removed->getData());
+		$this->assertSame(['preferred' => true], $controller->prefer(kind: 'email', value: 'a@example.nl')->getData());
+
+	}//end testRemoveAndPreferAnswerTheirKeyOnSuccess()
+
+	public function testARefusedChannelNamesItsReason(): void {
+		$controller = $this->controller(subject: ['subjectRef' => 'subject-1']);
+		$this->addresses->expects($this->once())->method('chooseChannel')->with('subject-1', 'pigeon')->willReturn('unknown_channel');
+
+		$refused = $controller->channel(channel: 'pigeon');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $refused->getStatus());
+		$this->assertSame(['error' => 'unknown_channel'], $refused->getData());
+
+	}//end testARefusedChannelNamesItsReason()
+
 	/**
 	 * The controller under test.
 	 *

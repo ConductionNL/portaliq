@@ -89,4 +89,16 @@ class PageRouteClaimTest extends TestCase {
 
 		$this->assertSame('', $claim->duplicate(['route' => '/over-ons', 'locale' => 'nl'], '', ['junk', ['route' => 5]]));
 	}
+
+	/**
+	 * A locale that is not text counts as no locale, on either side.
+	 *
+	 * @return void
+	 */
+	public function testALocaleThatIsNotTextIsNoLocale(): void {
+		$claim = new PageRouteClaim();
+
+		$this->assertSame('/', $claim->duplicate(['route' => '/', 'locale' => ['nl']], '', self::stored()));
+		$this->assertSame('', $claim->duplicate(['route' => '/over-ons', 'locale' => 7], '', self::stored()));
+	}
 }

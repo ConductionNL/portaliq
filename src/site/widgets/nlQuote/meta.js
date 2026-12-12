@@ -13,9 +13,14 @@
 export const metaOf = {
 	key: 'nlQuote',
 	group: 'content',
-	label: 'Citaat',
+	label: 'Quote',
 	nlds: 'Blockquote',
 	synonyms: ['citaat', 'quote', 'aanhaling', 'uitspraak'],
+	description: 'A quote with the name of who said it.',
+	sampleContent: {
+		text: 'Binnen een week had ik mijn vergunning.',
+		source: 'Een inwoner',
+	},
 	fields: [
 		{ name: 'text', kind: 'text', label: 'Citaat' },
 		{ name: 'source', kind: 'string', label: 'Van wie' },

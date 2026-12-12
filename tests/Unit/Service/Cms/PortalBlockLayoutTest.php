@@ -282,6 +282,60 @@ class PortalBlockLayoutTest extends TestCase {
 	}//end testATasksEntryMayDrawAsAChecklist()
 
 	/**
+	 * A block may stand without its heading, a tasks block's highlight button
+	 * may be the secondary one; only false and 'secondary' are kept, the
+	 * button on a tasks block only (board rijkshuisstijl/PtOverview).
+	 *
+	 * @return void
+	 */
+	public function testAnEntryMayDropItsHeadingAndATasksButtonMayBeSecondary(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'heading' => false, 'button' => 'secondary'],
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'heading' => 'no', 'button' => 'tertiary', 'order' => 1],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'heading' => false, 'button' => 'secondary', 'order' => 2],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'heading' => false, 'button' => 'secondary'],
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'order' => 1],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'order' => 2, 'heading' => false],
+			],
+			actual: $layout,
+		);
+	}//end testAnEntryMayDropItsHeadingAndATasksButtonMayBeSecondary()
+
+	/**
+	 * An inbox or cases block may write its count after the link to all of
+	 * them; only true is kept, on those two block types only (board
+	 * rijkshuisstijl/PtOverview: 'Alle berichten (14)', 'Alle zaken (5)').
+	 *
+	 * @return void
+	 */
+	public function testAnInboxOrCasesEntryMayCountItsAllLink(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'inbox', 'collection' => 'berichten', 'allCount' => true],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'allCount' => true],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'allCount' => 'yes', 'order' => 1],
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'allCount' => true, 'order' => 2],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'inbox', 'collection' => 'berichten', 'allCount' => true],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'allCount' => true],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'order' => 1],
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'order' => 2],
+			],
+			actual: $layout,
+		);
+	}//end testAnInboxOrCasesEntryMayCountItsAllLink()
+
+	/**
 	 * A documents block may leave out its add button; only false on a documents block is kept (record-cards).
 	 *
 	 * @return void
@@ -304,6 +358,30 @@ class PortalBlockLayoutTest extends TestCase {
 			actual: $layout,
 		);
 	}//end testADocumentsEntryMayLeaveOutItsAddButton()
+
+	/**
+	 * A case block may leave out its withdraw button; only false on a case block is kept (board rijkshuisstijl/PtCase).
+	 *
+	 * @return void
+	 */
+	public function testACaseEntryMayLeaveOutItsWithdrawButton(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'citizenCase', 'collection' => 'mijnZaken', 'withdraw' => false],
+				['type' => 'citizenCase', 'collection' => 'mijnZaken', 'withdraw' => 'no', 'order' => 1],
+				['type' => 'documents', 'collection' => 'mijnZaken', 'withdraw' => false, 'order' => 2],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'citizenCase', 'collection' => 'mijnZaken', 'withdraw' => false],
+				['type' => 'citizenCase', 'collection' => 'mijnZaken', 'order' => 1],
+				['type' => 'documents', 'collection' => 'mijnZaken', 'order' => 2],
+			],
+			actual: $layout,
+		);
+	}//end testACaseEntryMayLeaveOutItsWithdrawButton()
 
 	/**
 	 * A detail block may draw its facts as pairs and carry one in-site
@@ -366,6 +444,102 @@ class PortalBlockLayoutTest extends TestCase {
 			actual: $layout,
 		);
 	}//end testADetailEntryMayLeaveFieldsOut()
+
+	/**
+	 * A detail block may order its fields and facts and read some facts as
+	 * one; bad names, half joins and both keys on another type are dropped
+	 * (board rijkshuisstijl/PtCase: Periode on one line, Contact last).
+	 *
+	 * @return void
+	 */
+	public function testADetailEntryMayOrderAndJoinItsFacts(): void {
+		$join   = [
+			'field'     => 'portalFacts',
+			'facts'     => ['Periode van', 'Periode tot', 'Periode van'],
+			'label'     => 'Periode',
+			'labels'    => ['en' => 'Period', 'not a locale' => 'x'],
+			'template'  => '{1} tot {2}',
+			'templates' => ['en' => '{1} to {2}', 'de' => 'ohne Platz'],
+		];
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				[
+					'type'       => 'detail',
+					'collection' => 'mijnZaken',
+					'fieldOrder' => ['portalFacts', 'assignedGroupPublicName', 'portalFacts:Contact', 'portalFacts', 'not a field', "x:\n", 7],
+					'joinFacts'  => [
+						$join,
+						['field' => 'portalFacts', 'facts' => ['Alleen'], 'label' => 'Een', 'template' => '{1}'],
+						['field' => 'portalFacts', 'facts' => ['A', 'B'], 'label' => 'Geen plaats', 'template' => 'A en B'],
+						'not a join',
+					],
+				],
+				['type' => 'steps', 'collection' => 'mijnZaken', 'fieldOrder' => ['deadline'], 'joinFacts' => [$join], 'order' => 1],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				[
+					'type'       => 'detail',
+					'collection' => 'mijnZaken',
+					'fieldOrder' => ['portalFacts', 'assignedGroupPublicName', 'portalFacts:Contact'],
+					'joinFacts'  => [
+						[
+							'field'     => 'portalFacts',
+							'facts'     => ['Periode van', 'Periode tot'],
+							'label'     => 'Periode',
+							'template'  => '{1} tot {2}',
+							'labels'    => ['en' => 'Period'],
+							'templates' => ['en' => '{1} to {2}'],
+						],
+					],
+				],
+				['type' => 'steps', 'collection' => 'mijnZaken', 'order' => 1],
+			],
+			actual: $layout,
+		);
+	}//end testADetailEntryMayOrderAndJoinItsFacts()
+
+	/**
+	 * A join keeps only its text facts, and per-language labels or templates
+	 * stored as anything but a map are left out rather than read.
+	 *
+	 * @return void
+	 */
+	public function testAJoinDropsFactsThatAreNotTextAndLanguageTextsThatAreNotAMap(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				[
+					'type'       => 'detail',
+					'collection' => 'mijnZaken',
+					'joinFacts'  => [
+						[
+							'field'     => 'portalFacts',
+							'facts'     => ['Periode van', 7, ['nested'], 'Periode tot'],
+							'label'     => 'Periode',
+							'labels'    => 'Period',
+							'template'  => '{1} tot {2}',
+							'templates' => null,
+						],
+					],
+				],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				[
+					'type'       => 'detail',
+					'collection' => 'mijnZaken',
+					'joinFacts'  => [
+						['field' => 'portalFacts', 'facts' => ['Periode van', 'Periode tot'], 'label' => 'Periode', 'template' => '{1} tot {2}'],
+					],
+				],
+			],
+			actual: $layout,
+		);
+	}//end testAJoinDropsFactsThatAreNotTextAndLanguageTextsThatAreNotAMap()
 
 	/**
 	 * A steps block may draw only the reached steps with a count line; on
@@ -485,4 +659,23 @@ class PortalBlockLayoutTest extends TestCase {
 		$this->assertCount(expectedCount: 2, haystack: $layout, message: 'an unknown display alone changes nothing');
 		$this->assertArrayNotHasKey(key: 'rows', array: $layout[1], message: 'rows belong to a collection block only');
 	}//end testACollectionTableMayBeDrawnAsAList()
+
+	/**
+	 * An omit list without one field name is no omit at all, and the layout
+	 * keeps at most MAX entries.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyOmitIsDroppedAndTheLayoutIsCapped(): void {
+		$entries = [['type' => 'detail', 'collection' => 'mijnZaken', 'omit' => [7, 'not a field'], 'order' => 3]];
+		for ($i = 1; $i <= (PortalBlockLayout::MAX + 5); $i++) {
+			$entries[] = ['type' => 'list', 'collection' => 'c'.$i, 'order' => 1];
+		}
+
+		$layout = (new PortalBlockLayout())->project(layout: $entries);
+
+		$this->assertCount(PortalBlockLayout::MAX, $layout);
+		$this->assertSame(['type' => 'detail', 'collection' => 'mijnZaken', 'order' => 3], $layout[0]);
+		$this->assertSame('c'.(PortalBlockLayout::MAX - 1), $layout[(PortalBlockLayout::MAX - 1)]['collection']);
+	}//end testAnEmptyOmitIsDroppedAndTheLayoutIsCapped()
 }//end class
