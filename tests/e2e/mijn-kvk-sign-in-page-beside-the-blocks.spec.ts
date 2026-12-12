@@ -173,3 +173,34 @@ test.describe('the Mijn KVK sign-in page', () => {
 		}
 	})
 })
+
+test.describe('a sign-in page without blocks', () => {
+	test('each card\'s line stays inside the title\'s block (Zuiddrecht)', async ({ page }) => {
+		// @e2e portaliq-cms::a-page-without-blocks
+		// The Zuiddrecht example site's sign-in page names no blocks; its
+		// cards (Als inwoner, Namens een bedrijf, Met een account) each carry a line.
+		const site = '/index.php/apps/portaliq/site?portal=zuiddrecht'
+		const answer = await page.request.get(site)
+		test.skip(!(await answer.text()).includes('Zuiddrecht'), 'The zuiddrecht example site is not installed.')
+		await page.goto(`${site}&route=${encodeURIComponent('/mijn')}`)
+		await expect(page.getByTestId('site-signin-title')).toHaveText('Inloggen op Mijn Zuiddrecht')
+		await expect(page.getByTestId('site-signin-block')).toHaveCount(0)
+
+		const cards = page.getByTestId('site-signin-card')
+		const account = cards.filter({ has: page.getByRole('heading', { name: 'Met een account' }) })
+		await expect(account.locator('.pq-signin__card-text')).toHaveText('Voor wie publicaties volgt, dossiers bewaart of een vraag stelt. Geen DigiD nodig.')
+
+		expect(await cards.count()).toBeGreaterThan(0)
+		for (const card of await cards.all()) {
+			const lines = card.locator('.pq-signin__card-text')
+			if (await lines.count() === 0) {
+				continue
+			}
+			// Inside the head, beside the title: never the card's own row.
+			await expect(card.locator(':scope > .pq-signin__card-text')).toHaveCount(0)
+			const line = card.locator('.pq-signin__card-head .pq-signin__card-text')
+			await expect(line).toHaveCount(1)
+			expect(await line.evaluate((element) => element.previousElementSibling?.classList.contains('pq-signin__card-title'))).toBe(true)
+		}
+	})
+})
