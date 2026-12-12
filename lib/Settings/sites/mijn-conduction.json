@@ -1,5 +1,5 @@
 {
-	"$comment": "The client portal of Conduction at mijn.conduction.nl, after the boards conduction/PtHeader, PtFooter, PtSignIn, PtHome, PtTickets, PtDocuments, PtMessages and PtTeam (design-system main ed177448). Runs beside mijn-commonground on one instance (cloud.conduction.nl): see docs/operations/two-client-portals-on-one-instance.md. Read by ExampleSiteInstaller for `occ portaliq:example-site:install mijn-conduction`. The host is not claimed here: an operator adds and verifies mijn.conduction.nl on the portal. Tickets are pipelinq clientRequests, contracts pipelinq clientContracts, invoices shillinq salesInvoices, messages the portal inbox. The pages Omgeving and Team of the header, and the request for an app, wait for the changes client-environment-status, client-organisation-users and client-plan-order; until then the menu shows only what is built.",
+	"$comment": "The client portal of Conduction at mijn.conduction.nl, after the boards conduction/PtHeader, PtFooter, PtSignIn, PtHome, PtTickets, PtDocuments, PtMessages, PtEnvironment, PtCredentials and PtTeam (design-system main). Runs beside mijn-commonground on one instance (cloud.conduction.nl): see docs/operations/two-client-portals-on-one-instance.md. Read by ExampleSiteInstaller for `occ portaliq:example-site:install mijn-conduction`. The host is not claimed here: an operator adds and verifies mijn.conduction.nl on the portal. Tickets are pipelinq organisationRequests, contracts pipelinq contracts, invoices shillinq salesInvoices, messages the portal inbox. Omgeving holds stackiq's clientEnvironments and clientMaintenance and keepiq's credentialHandovers; a group shows once its app contributes the page, so the menu never names what is not there. clientLink links each account to its pipelinq contact by verified e-mail and stamps the client claims the stackiq, pipelinq and keepiq collections scope by; secondStepTrust lets a passed Nextcloud second step reveal handed-over credentials.",
 	"id": "mijn-conduction",
 	"name": "Mijn Conduction",
 	"description": "The client portal of Conduction: a client sees their tickets, documents, invoices and messages, in the conduction-new house style.",
@@ -22,6 +22,7 @@
 				"nextcloud"
 			],
 			"minTrust": "low",
+			"secondStepTrust": "substantial",
 			"modeLabels": {
 				"nextcloud": {
 					"title": "Met je e-mailadres",
@@ -60,6 +61,14 @@
 			}
 		},
 		"accountLabel": "Mijn Conduction",
+		"clientLink": {
+			"app": "pipelinq",
+			"register": "pipelinq",
+			"contactSchema": "contact",
+			"emailField": "email",
+			"clientField": "client",
+			"clientSchema": "client"
+		},
 		"help": {
 			"intro": "Hulp nodig?",
 			"phone": "085 303 6840",
@@ -84,7 +93,7 @@
 						"en": "Tickets"
 					},
 					"items": [
-						"pipelinq:clientRequests"
+						"pipelinq:organisationRequests"
 					]
 				},
 				{
@@ -93,7 +102,7 @@
 						"en": "Documents"
 					},
 					"items": [
-						"pipelinq:clientContracts",
+						"pipelinq:contracts",
 						"shillinq:salesInvoices"
 					]
 				},
@@ -107,9 +116,20 @@
 					]
 				},
 				{
-					"title": "Account en team",
+					"title": "Omgeving",
 					"titles": {
-						"en": "Account and team"
+						"en": "Environment"
+					},
+					"items": [
+						"stackiq:clientEnvironments",
+						"stackiq:clientMaintenance",
+						"keepiq:credentialHandovers"
+					]
+				},
+				{
+					"title": "Team",
+					"titles": {
+						"en": "Team"
 					},
 					"items": [
 						"details",
@@ -118,17 +138,29 @@
 				}
 			],
 			"labels": {
-				"pipelinq:clientRequests": {
+				"pipelinq:organisationRequests": {
 					"nl": "Tickets",
 					"en": "Tickets"
 				},
-				"pipelinq:clientContracts": {
+				"pipelinq:contracts": {
 					"nl": "Contracten",
 					"en": "Contracts"
 				},
 				"shillinq:salesInvoices": {
 					"nl": "Facturen",
 					"en": "Invoices"
+				},
+				"stackiq:clientEnvironments": {
+					"nl": "Je omgeving",
+					"en": "Your environment"
+				},
+				"stackiq:clientMaintenance": {
+					"nl": "Onderhoud en updates",
+					"en": "Maintenance and updates"
+				},
+				"keepiq:credentialHandovers": {
+					"nl": "Toegangsgegevens",
+					"en": "Access details"
 				}
 			},
 			"leaveOut": [
@@ -168,8 +200,8 @@
 				"shillinq:subscriptions",
 				"planninq:clientProjects",
 				"planninq:clientAppointments",
-				"pipelinq:clientComplaints",
-				"pipelinq:clientContactmoments"
+				"pipelinq:organisationComplaints",
+				"pipelinq:contactmoments"
 			]
 		},
 		"footer": {
