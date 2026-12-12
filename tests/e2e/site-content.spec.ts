@@ -295,6 +295,7 @@ test.describe('site renderer — content', () => {
 		await expect(page.getByTestId('site-page')).toBeVisible()
 	})
 
+	// @e2e site-portal-parity::the-tab-title
 	test('S22: the browser tab carries the PORTAL name, not the platform name', async ({
 		page,
 	}) => {
@@ -309,6 +310,13 @@ test.describe('site renderer — content', () => {
 		await page.goto(SITE)
 		await expect(page.getByTestId('site-title')).toHaveText('Open Tilburg')
 
+		await expect(page).toHaveTitle(/Open Tilburg/)
+		await expect(page).not.toHaveTitle(/Nextcloud/)
+
+		// Any site page, not only the home page: an inner page keeps the
+		// portal's name in its tab too.
+		await page.goto(`${SITE}?route=/over-ons`)
+		await expect(page.getByTestId('site-page')).toBeVisible()
 		await expect(page).toHaveTitle(/Open Tilburg/)
 		await expect(page).not.toHaveTitle(/Nextcloud/)
 	})
