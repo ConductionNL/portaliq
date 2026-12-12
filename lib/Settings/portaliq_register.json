@@ -5419,6 +5419,18 @@
                         "default": false,
                         "description": "When true, the site opens in its first locale whatever language the visitor's browser asks for; only the site's own language switch changes it. Off: the browser's language picks among the locales."
                     },
+                    "hiddenFields": {
+                        "title": "Hidden fields",
+                        "type": "object",
+                        "description": "Fields of contributed collections this portal leaves out, by `<app>:<collection>`: the server drops them from the rows, the record and the collection's field, column and detail lists, so they never reach the browser. At most 20 collections of 20 fields. mijn.commonground.nu hides `hostingParty` of stackiq's environments (client-environment-status).",
+                        "additionalProperties": {
+                            "type": "array",
+                            "items": {"type": "string"}
+                        },
+                        "example": {
+                            "stackiq:clientEnvironments": ["hostingParty"]
+                        }
+                    },
                     "clientLink": {
                         "title": "Client link",
                         "type": "object",

@@ -46,6 +46,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Controller;
 
 use OCA\Portaliq\Contribution\SensitiveActionKeys;
+use OCA\Portaliq\Contribution\PortalHiddenFields;
 use OCA\Portaliq\Service\AppStoreLines;
 use OCA\Portaliq\Contribution\EndpointDraftSchema;
 use OCA\Portaliq\Auth\PortalProtected;
@@ -439,6 +440,7 @@ class ContributionController extends Controller implements PortalProtected {
 		$aggregate = $this->registry->aggregateFor($subject);
 		$aggregate = $this->withPortalNavigation(aggregate: $aggregate);
 		$aggregate = $this->withPageGrids(aggregate: $aggregate);
+		$aggregate = $this->hiddenFields()->aggregate(aggregate: $aggregate);
 		$aggregate = $this->withExportAvailability(aggregate: $aggregate);
 		$aggregate['unreadCount'] = $this->inboxReader->unreadCount(subject: $subject, aggregate: $aggregate);
 		// Announce the "Mijn taken" surface (portal-task-delivery) for
@@ -1475,12 +1477,15 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @spec openspec/changes/archive/2026-10-09-cases-export-own-data-pdf/tasks.md#t02
 	 */
 	private function screenRows(array $subject, array $match, string $register, string $schema): array {
-		return $this->collectionRowsReader()->rows(
+		$rows = $this->collectionRowsReader()->rows(
 			request: $this->request,
 			subject: $subject,
 			match: $match,
 			target: ['register' => $register, 'schema' => $schema]
 		);
+
+		// A field the serving portal hides never leaves the server, in the list or its PDF.
+		return $this->hiddenFields()->rows(app: (string)$match['app'], collection: $match['collection'], rows: $rows);
 	}//end screenRows()
 
 	/**
@@ -1593,6 +1598,24 @@ class ContributionController extends Controller implements PortalProtected {
 	}//end object()
 
 	/**
+	 * The fields the serving portal leaves out of contributed collections
+	 * (client-environment-status: mijn.commonground.nu names no hosting party).
+	 *
+	 * @return PortalHiddenFields
+	 *
+	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md
+	 */
+	private function hiddenFields(): PortalHiddenFields {
+		if ($this->portals === null) {
+			return new PortalHiddenFields();
+		}
+
+		$slug = $this->requestedPortal->slug(request: $this->request);
+
+		return PortalHiddenFields::fromPortal(portal: $this->portals->resolve(request: $this->request, portalSlug: $slug));
+	}//end hiddenFields()
+
+	/**
 	 * The answer for one owned object: its files when the collection opts in,
 	 * and the user names the screen shows.
 	 *
@@ -1657,7 +1680,9 @@ class ContributionController extends Controller implements PortalProtected {
 			return null;
 		}
 
-		return $this->columnsFor(subject: $subject)->row(row: $object, collection: $collection);
+		$row = $this->columnsFor(subject: $subject)->row(row: $object, collection: $collection);
+
+		return $this->hiddenFields()->rows(app: (string)$match['app'], collection: $collection, rows: [$row])[0];
 	}//end screenRow()
 
 	/**
