@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Listener;
 
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Portaliq\Listener\BindingDestinationGuardListener;
 use OCA\Portaliq\Service\Intake\DestinationIntake;
 use OCA\Portaliq\Service\Intake\PortalFormBindingResolver;
@@ -46,6 +49,36 @@ class BindingDestinationGuardListenerTest extends TestCase {
 		$this->assertNull($this->guard(findings: [self::FINDING], checks: false)->refusalFor(schema: '99', binding: ['status' => 'published']));
 	}//end testAnotherSchemasWriteIsNotLookedAt()
 
+	/**
+	 * A creating event for a published binding with findings stops, carrying the findings.
+	 *
+	 * @return void
+	 */
+	public function testACreatingEventForAPublishedBindingWithFindingsIsStoppedWithThem(): void {
+		$this->requireOpenRegister();
+		$event = new ObjectCreatingEvent(object: $this->binding(status: 'published'));
+
+		$this->guard(findings: [self::FINDING])->handle(event: $event);
+
+		$this->assertTrue(condition: $event->isPropagationStopped());
+		$this->assertSame(expected: [self::FINDING], actual: $event->getErrors()['findings']);
+	}//end testACreatingEventForAPublishedBindingWithFindingsIsStoppedWithThem()
+
+	/**
+	 * An updating event to a published binding without findings goes ahead untouched.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdatingEventToAPublishedBindingWithoutFindingsGoesAhead(): void {
+		$this->requireOpenRegister();
+		$event = new ObjectUpdatingEvent(newObject: $this->binding(status: 'published'), oldObject: $this->binding(status: 'draft'));
+
+		$this->guard(findings: [])->handle(event: $event);
+
+		$this->assertFalse(condition: $event->isPropagationStopped());
+		$this->assertSame(expected: [], actual: $event->getErrors());
+	}//end testAnUpdatingEventToAPublishedBindingWithoutFindingsGoesAhead()
+
 	public function testTheGuardIsRegisteredOnTheCreatingAndUpdatingEvents(): void {
 		$source = (string)file_get_contents(__DIR__ . '/../../../lib/Listener/ListenerRegistrar.php');
 
@@ -54,6 +87,33 @@ class BindingDestinationGuardListenerTest extends TestCase {
 			$source
 		);
 	}//end testTheGuardIsRegisteredOnTheCreatingAndUpdatingEvents()
+
+	/**
+	 * Skip when OpenRegister's real event classes are not loadable here.
+	 *
+	 * @return void
+	 */
+	private function requireOpenRegister(): void {
+		if (class_exists(class: ObjectCreatingEvent::class) === false) {
+			$this->markTestSkipped(message: 'OpenRegister is not installed in this environment.');
+		}
+	}//end requireOpenRegister()
+
+	/**
+	 * A binding row on schema 17.
+	 *
+	 * @param string $status The binding's status.
+	 *
+	 * @return ObjectEntity
+	 */
+	private function binding(string $status): ObjectEntity {
+		$entity = new ObjectEntity();
+		$entity->setUuid('binding-1');
+		$entity->setSchema('17');
+		$entity->setObject(['status' => $status]);
+
+		return $entity;
+	}//end binding()
 
 	/**
 	 * The guard over a binding schema with id 17.
