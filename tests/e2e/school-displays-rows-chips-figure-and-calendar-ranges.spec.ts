@@ -759,6 +759,51 @@ test.describe('a text block filled from the record', () => {
 		lang,
 	})
 
+	test('a script tag in a richText block is drawn as text, never run', async ({
+		page,
+		request,
+	}) => {
+		// @e2e site-portal-parity::a-script-tag-in-markdown
+		const MARKDOWN = [
+			'# Over het vak',
+			'<script>window.__richTextRan = true</script>',
+			'<img src="x" onerror="window.__richTextRan = true">',
+		].join('\n')
+		await open(page, request, {
+			collections: [
+				{
+					id: 'subjects',
+					schema: 'subject',
+					kind: 'list',
+					label: 'Vakken',
+					fields: ['name'],
+				},
+			],
+			pages: [
+				{
+					id: 'uitleg',
+					label: 'Uitleg',
+					blocks: [{ type: 'richText', markdown: MARKDOWN }],
+				},
+			],
+			rows: { subject: [SUBJECT] },
+			route: '/mijn/learniq/uitleg',
+		})
+		const block = page.getByTestId('collections-richtext')
+		await expect(block.getByRole('heading', { name: 'Over het vak' })).toBeVisible()
+		// The tags are read as the words they are, and no element is made.
+		await expect(block).toContainText(
+			'<script>window.__richTextRan = true</script>',
+		)
+		await expect(block).toContainText('<img src="x"')
+		await expect(block.locator('script, img')).toHaveCount(0)
+		expect(
+			await page.evaluate(
+				() => (window as unknown as { __richTextRan?: boolean }).__richTextRan,
+			),
+		).toBeUndefined()
+	})
+
 	test('a value is placed as text: asterisks stay asterisks', async ({
 		page,
 		request,

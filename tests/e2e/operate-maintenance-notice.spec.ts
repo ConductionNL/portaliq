@@ -88,6 +88,7 @@ test.afterAll(async ({ request }) => {
 	}
 })
 
+// @e2e site-portal-parity::a-running-maintenance-notice
 test('visitors read the maintenance notice, and an expired one is gone', async ({
 	page,
 	request,
@@ -119,6 +120,23 @@ test('visitors read the maintenance notice, and an expired one is gone', async (
 	await expect(page.getByTestId('site-notices')).not.toContainText(
 		'This notice has ended.',
 	)
+
+	// Above the content: the notice band sits higher on the page than the
+	// page body, on the home page and on an inner page alike.
+	for (const route of ['', '&route=/over-ons']) {
+		await page.goto(`${APP}/site?portal=${ENABLED}${route}`)
+		const notices = page.getByTestId('site-notices')
+		const content = page.getByTestId('site-page')
+		await expect(notices).toContainText('Saturday from 22:00 to 02:00')
+		await expect(content).toBeVisible()
+		const noticeBox = await notices.boundingBox()
+		const contentBox = await content.boundingBox()
+		expect(noticeBox).not.toBeNull()
+		expect(contentBox).not.toBeNull()
+		expect(noticeBox!.y + noticeBox!.height).toBeLessThanOrEqual(
+			contentBox!.y + 1,
+		)
+	}
 })
 
 test('a closed notice stays closed while browsing, and a second one still shows', async ({
