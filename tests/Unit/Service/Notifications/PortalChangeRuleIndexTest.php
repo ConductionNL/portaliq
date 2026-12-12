@@ -226,9 +226,9 @@ class PortalChangeRuleIndexTest extends TestCase {
 	 */
 	private function contributions(array $audiences, array $contributions): void {
 		$this->registry->method('servedAudiences')->willReturn($audiences);
-		$this->registry->expects($this->exactly(count($audiences)))->method('aggregateFor')
+		$this->registry->expects($this->exactly(count($audiences)))->method('ruleContributionsFor')
 			->with($this->callback(static fn (array $subject): bool => $subject['trust'] === 'high' && $subject['subjectRef'] === '' && in_array($subject['audience'], $audiences, true)))
-			->willReturn(['contributions' => $contributions]);
+			->willReturn($contributions);
 	}//end contributions()
 
 	/**

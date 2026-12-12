@@ -83,6 +83,20 @@ interface PortalContributionRegistryInterface {
 	public function aggregateFor(array $subject): array;
 
 	/**
+	 * Every installed app's contribution for the subject, cut to what a
+	 * notification rule reads: trust-filtered, collections and notification
+	 * rules normalised exactly as in aggregateFor(), without the actions,
+	 * schema labels and pages of the portal screen.
+	 *
+	 * @param array<string, mixed> $subject The subject (audience and trust).
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-declared-change-reaches-the-residents-inbox-req-nap-002
+	 */
+	public function ruleContributionsFor(array $subject): array;
+
+	/**
 	 * Every audience an installed app's provider serves.
 	 *
 	 * The change-rule index asks each of these for its contributions without

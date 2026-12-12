@@ -141,6 +141,53 @@ class PortalContributionRegistry implements PortalContributionRegistryInterface 
 	}//end aggregateFor()
 
 	/**
+	 * Every installed app's contribution for the subject, cut to what a
+	 * notification rule reads: trust-filtered, collections normalised
+	 * (PortalManifestNormaliser::normaliseCollections) and notification rules
+	 * normalised. The change-rule index asks this on every object write of
+	 * any app, so it skips what aggregateFor() adds for the portal screen:
+	 * schema labels, actions and their row conditions, attached actions,
+	 * pages and the account's hidden pages (the index asks without a
+	 * subjectRef, so none are hidden there either).
+	 *
+	 * @param array<string, mixed> $subject The subject (audience and trust).
+	 *
+	 * @return array<int, array<string, mixed>> The contributions, in install order.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-declared-change-reaches-the-residents-inbox-req-nap-002
+	 */
+	public function ruleContributionsFor(array $subject): array {
+		$run = new AggregateRun(subject: $subject, trust: (new SessionTrust())->normaliseTrust(trust: ($subject['trust'] ?? '')));
+		foreach ($this->appManager->getInstalledApps() as $appId) {
+			$run->appId    = (string)$appId;
+			$run->provider = $this->contributingProvider(run: $run);
+			if ($run->provider === null) {
+				continue;
+			}
+
+			$contribution = $this->providedContribution(run: $run, provider: $run->provider);
+			if ($contribution === null) {
+				continue;
+			}
+
+			$filtered = $this->filterByTrust(contribution: $contribution, trust: $run->trust);
+			try {
+				$filtered = $this->normaliser->normaliseCollections(contribution: $filtered);
+			} catch (Throwable $e) {
+				$this->logger->error('Portaliq: manifest normalisation failed', ['app' => $run->appId, 'reason' => $e->getMessage()]);
+			}
+
+			$run->contributions[] = (new NotificationRuleNormaliser())->normaliseContribution(
+				contribution: $filtered,
+				appId: $run->appId,
+				logger: $this->logger
+			);
+		}//end foreach
+
+		return $run->contributions;
+	}//end ruleContributionsFor()
+
+	/**
 	 * Add one installed app's contribution to the aggregate, when the app
 	 * provides one for the subject's audience.
 	 *
