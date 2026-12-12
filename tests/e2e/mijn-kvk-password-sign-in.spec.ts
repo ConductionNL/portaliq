@@ -60,7 +60,7 @@ test('Fenna signs in on the Mijn KVK sign-in page and lands in Mijn KVK', async 
 	const password = account.initialPassword
 
 	// A visitor without any session yet, as in the movie.
-	const context = await browser.newContext()
+	const context = await browser.newContext({ locale: 'nl-NL' })
 	const page = await context.newPage()
 	const pageErrors: string[] = []
 	page.on('pageerror', (error) => pageErrors.push(error.message))
