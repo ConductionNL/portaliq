@@ -205,6 +205,14 @@
             "optional": false,
             "promoted": true,
             "acceptsReader": false
+        },
+        {
+            "name": "generation",
+            "position": 3,
+            "allowsNull": false,
+            "optional": true,
+            "promoted": true,
+            "acceptsReader": false
         }
     ],
     "OCA\\Portaliq\\Service\\Cms\\AccessibilityMeasurements": [
