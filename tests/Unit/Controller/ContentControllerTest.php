@@ -155,11 +155,15 @@ class ContentControllerTest extends TestCase {
 	 *
 	 * @return ContentController The controller.
 	 */
-	private function controller(string $authorization = '', ?PublicAssistantChannel $assistant = null): ContentController {
+	private function controller(string $authorization = '', ?PublicAssistantChannel $assistant = null, string $acceptLanguage = ''): ContentController {
 		$this->request->method('getHeader')->willReturnCallback(
-			static function (string $name) use ($authorization): string {
+			static function (string $name) use ($authorization, $acceptLanguage): string {
 				if ($name === 'Authorization') {
 					return $authorization;
+				}
+
+				if ($name === 'Accept-Language') {
+					return $acceptLanguage;
 				}
 
 				return '';
@@ -658,6 +662,68 @@ class ContentControllerTest extends TestCase {
 
 		$this->controller()->menus(portal: 'open-tilburg', locale: 'en');
 	}//end testASupportedLocaleIsHonoured()
+
+
+	/**
+	 * A request that names no locale is served in the browser's language when
+	 * the portal declares it, a regional tag as its declared language.
+	 *
+	 * @return void
+	 */
+	public function testWithoutALocaleTheBrowsersLanguageIsServed(): void {
+		$this->resolver->method('resolve')->willReturn($this->portal());
+		$this->reader->expects($this->once())
+			->method('menus')
+			->with(portal: 'open-tilburg', locale: 'en', audience: 'anonymous')
+			->willReturn([]);
+
+		$this->controller(acceptLanguage: 'en-GB,en;q=0.9')->menus(portal: 'open-tilburg');
+	}//end testWithoutALocaleTheBrowsersLanguageIsServed()
+
+
+	/**
+	 * A browser language the portal does not declare gets the portal's default.
+	 *
+	 * @return void
+	 */
+	public function testAnUndeclaredBrowserLanguageGetsTheDefault(): void {
+		$this->resolver->method('resolve')->willReturn($this->portal());
+		$this->reader->expects($this->once())
+			->method('menus')
+			->with(portal: 'open-tilburg', locale: 'nl', audience: 'anonymous')
+			->willReturn([]);
+
+		$this->controller(acceptLanguage: 'fr-FR')->menus(portal: 'open-tilburg');
+	}//end testAnUndeclaredBrowserLanguageGetsTheDefault()
+
+
+	/**
+	 * A portal with `defaultLocaleWins` serves its first locale to any browser.
+	 *
+	 * @return void
+	 */
+	public function testDefaultLocaleWinsOverTheBrowser(): void {
+		$this->resolver->method('resolve')->willReturn([...$this->portal(), 'defaultLocaleWins' => true]);
+		$this->reader->expects($this->once())
+			->method('menus')
+			->with(portal: 'open-tilburg', locale: 'nl', audience: 'anonymous')
+			->willReturn([]);
+
+		$this->controller(acceptLanguage: 'en-GB')->menus(portal: 'open-tilburg');
+	}//end testDefaultLocaleWinsOverTheBrowser()
+
+
+	/**
+	 * A public answer that may follow the browser's language says so to caches.
+	 *
+	 * @return void
+	 */
+	public function testAPublicAnswerVariesOnTheBrowsersLanguage(): void {
+		$this->resolver->method('resolve')->willReturn($this->portal());
+		$this->reader->method('menus')->willReturn([]);
+
+		$this->assertSame('Accept-Language', $this->controller()->menus()->getHeaders()['Vary']);
+	}//end testAPublicAnswerVariesOnTheBrowsersLanguage()
 
 
 	/**

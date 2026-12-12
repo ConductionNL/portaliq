@@ -388,6 +388,22 @@ class PortalShellTest extends TestCase {
 	}//end testTheDetailsIntroIsTextPerLanguage()
 
 	/**
+	 * The own area's label is trimmed text, per language only with a language code.
+	 *
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-word-the-sites-own-strings
+	 *
+	 * @return void
+	 */
+	public function testTheAccountLabelIsTextPerLanguage(): void {
+		$shell = new PortalShell();
+		$out   = $shell->project(portal: ['accountLabel' => ' Inloggen ', 'accountLabels' => ['en' => 'Log in', 'x y' => 'no', 'de' => ['x']]]);
+
+		$this->assertSame(expected: 'Inloggen', actual: $out['accountLabel']);
+		$this->assertSame(expected: ['en' => 'Log in'], actual: $out['accountLabels']);
+		$this->assertSame(expected: [], actual: $shell->project(portal: [])['accountLabels']);
+	}//end testTheAccountLabelIsTextPerLanguage()
+
+	/**
 	 * The kinds My details sums up are known kinds only, each once, in the portal's order.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-sum-up-the-residents-notice-choices-on-my-details

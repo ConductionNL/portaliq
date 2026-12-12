@@ -167,6 +167,9 @@
 			}
 		},
 		"accountLabel": "Inloggen",
+		"accountLabels": {
+			"en": "Log in"
+		},
 		"ownAreaBreadcrumb": false,
 		"regions": {
 			"header": [
@@ -1346,6 +1349,7 @@
 	"forms": [],
 	"menus": [
 		{
+			"locale": "nl",
 			"title": "Hoofdmenu",
 			"position": 0,
 			"items": [
@@ -1362,6 +1366,7 @@
 			]
 		},
 		{
+			"locale": "nl",
 			"title": "Snel naar",
 			"position": 1,
 			"items": [
@@ -1393,6 +1398,7 @@
 			]
 		},
 		{
+			"locale": "nl",
 			"title": "Over deze website",
 			"position": 1,
 			"items": [
@@ -1419,6 +1425,87 @@
 				{
 					"order": 5,
 					"name": "Status van de dienstverlening",
+					"link": "/"
+				}
+			]
+		},
+		{
+			"locale": "en",
+			"title": "Main menu",
+			"position": 0,
+			"items": [
+				{
+					"order": 1,
+					"name": "Home",
+					"link": "/"
+				},
+				{
+					"order": 2,
+					"name": "Mijn KVK",
+					"link": "/mijn"
+				}
+			]
+		},
+		{
+			"locale": "en",
+			"title": "Go to",
+			"position": 1,
+			"items": [
+				{
+					"order": 1,
+					"name": "Register",
+					"link": "/"
+				},
+				{
+					"order": 2,
+					"name": "Change",
+					"link": "/verhuizing-doorgeven"
+				},
+				{
+					"order": 3,
+					"name": "Order an extract",
+					"link": "/"
+				},
+				{
+					"order": 4,
+					"name": "UBO filing",
+					"link": "/"
+				},
+				{
+					"order": 5,
+					"name": "File annual accounts",
+					"link": "/"
+				}
+			]
+		},
+		{
+			"locale": "en",
+			"title": "About this website",
+			"position": 1,
+			"items": [
+				{
+					"order": 1,
+					"name": "Accessibility",
+					"link": "/toegankelijkheid"
+				},
+				{
+					"order": 2,
+					"name": "Privacy",
+					"link": "/"
+				},
+				{
+					"order": 3,
+					"name": "Cookies",
+					"link": "/"
+				},
+				{
+					"order": 4,
+					"name": "Report a vulnerability",
+					"link": "/"
+				},
+				{
+					"order": 5,
+					"name": "Service status",
 					"link": "/"
 				}
 			]
@@ -1676,6 +1763,262 @@
 							"tone": "subtle",
 							"heading": "In deze demo",
 							"text": "Bestellen kan in deze demo niet. Je uittreksels staan bij Berichten."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/",
+			"title": "Mijn KVK",
+			"summary": "Log in to Mijn KVK and arrange your organisation's business.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 4,
+						"tone": "primary-light"
+					}
+				],
+				"aside": {
+					"width": 440,
+					"gap": 48
+				},
+				"widgets": [
+					{
+						"id": "kvk-start-01-heading",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Log in to Mijn KVK",
+							"level": 1
+						}
+					},
+					{
+						"id": "kvk-start-02-intro",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "In Mijn KVK you view or change your organisation's details. You follow your registration, change or deregistration step by step, read messages from KVK and order extracts.",
+							"lead": true
+						}
+					},
+					{
+						"id": "kvk-start-03-points",
+						"widgetKey": "nlList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"display": "checks",
+							"items": [
+								"Where your case stands, step by step",
+								"Messages and documents from KVK in one place",
+								"Report a change in a few steps"
+							]
+						}
+					},
+					{
+						"id": "kvk-start-04-more",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Read more about Mijn KVK",
+							"href": "/mijn",
+							"chevron": true
+						}
+					},
+					{
+						"id": "kvk-start-05-signin",
+						"widgetKey": "nlSignIn",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Mijn KVK",
+							"display": "card",
+							"tone": "outline",
+							"intro": "Log in with the account KVK gave you when you registered. You then see your organisation's cases, messages and details.",
+							"buttonLabel": "Log in",
+							"note": "No account yet? KVK makes one for your organisation when you register.",
+							"noteLink": {
+								"label": "Read how it works",
+								"href": "/mijn"
+							}
+						}
+					},
+					{
+						"id": "kvk-start-06-tasks",
+						"widgetKey": "nlQuickTasks",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 12,
+						"gridHeight": 3,
+						"props": {
+							"heading": "Want to arrange something without logging in?",
+							"columns": 3,
+							"look": "tiles",
+							"items": [
+								{
+									"label": "Register a business",
+									"href": "/mijn",
+									"text": "Start the registration of a sole proprietorship, general partnership or private limited company (bv). You complete the registration at a KVK office."
+								},
+								{
+									"label": "Report a change",
+									"href": "/verhuizing-doorgeven",
+									"text": "A new address, an extra branch, a different trade name or a new officer."
+								},
+								{
+									"label": "Order an extract",
+									"href": "/uittreksel-bestellen",
+									"text": "A digitally certified extract of a business from the Business Register."
+								},
+								{
+									"label": "File annual accounts",
+									"href": "/mijn",
+									"text": "File the annual accounts of your bv, nv or foundation within the legal deadline."
+								},
+								{
+									"label": "File UBO information",
+									"href": "/mijn",
+									"text": "Register or change the ultimate beneficial owners (UBOs) of your organisation."
+								},
+								{
+									"label": "Deregister a business",
+									"href": "/mijn",
+									"text": "Close your business or a branch. You arrange the deregistration in a few steps."
+								}
+							]
+						}
+					},
+					{
+						"id": "kvk-start-07-account",
+						"widgetKey": "nlNote",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"props": {
+							"tone": "subtle",
+							"heading": "No account yet?",
+							"text": "When you register, KVK makes an account for your organisation. You get the login details by e-mail. Already registered, but no account yet? Call the KVK Advice Team.",
+							"buttons": [
+								{
+									"label": "Register a business",
+									"href": "/mijn"
+								}
+							]
+						}
+					},
+					{
+						"id": "kvk-start-08-help",
+						"widgetKey": "nlNote",
+						"gridX": 6,
+						"gridY": 7,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"props": {
+							"tone": "inverse",
+							"heading": "Need help?",
+							"text": "Call the KVK Advice Team on working days from 8.30 to 17.00, or ask your question in the chat. Questions about logging in are in the frequently asked questions.",
+							"buttons": [
+								{
+									"label": "Frequently asked questions",
+									"href": "/mijn"
+								},
+								{
+									"label": "Call or chat",
+									"href": "/mijn"
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/verhuizing-doorgeven",
+			"title": "Report a move",
+			"summary": "Report your business's new address. You then follow the change in My cases.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "kvk-verhuizing-01-intakeform",
+						"widgetKey": "intakeForm",
+						"slot": "body",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6,
+						"props": {
+							"route": "/verhuizing-doorgeven"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/uittreksel-bestellen",
+			"title": "Order an extract",
+			"summary": "Order a digitally certified extract from the Business Register.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "kvk-uittreksel-01-heading",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Order an extract",
+							"level": 1
+						}
+					},
+					{
+						"id": "kvk-uittreksel-02-intro",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "An extract shows what the Business Register records about a business. You order a digitally certified extract and then find it in your messages.",
+							"lead": true
+						}
+					},
+					{
+						"id": "kvk-uittreksel-03-note",
+						"widgetKey": "nlNote",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"tone": "subtle",
+							"heading": "In this demo",
+							"text": "Ordering is not possible in this demo. Your extracts are in Messages."
 						}
 					}
 				]

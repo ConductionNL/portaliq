@@ -119,6 +119,8 @@ class PortalShell {
 			'inboxSplit'     => $this->inboxSplit(split: ($portal['inboxSplit'] ?? null)),
 			'headerSearch'   => $this->headerSearch(portal: $portal),
 			'accountLabel'   => $this->text(value: ($portal['accountLabel'] ?? '')),
+			// That label in the site's other languages (board kvk/PtStart: "Inloggen", "Log in").
+			'accountLabels'  => $this->greetingLines(lines: ($portal['accountLabels'] ?? null)),
 			// The line under the overview's greeting, with the company's claims as {placeholders}
 			// (greeting-line-names-the-account); the site fills it from the session.
 			'greetingLine'   => mb_substr($this->text(value: ($portal['greetingLine'] ?? '')), 0, 300),

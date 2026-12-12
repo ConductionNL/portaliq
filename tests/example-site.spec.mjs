@@ -866,7 +866,12 @@ test('the own area carries the name the portal gives it', async () => {
 	// The site's one translator is the named one.
 	assert.match(
 		read('src/site/App.vue'),
-		/withAreaName\(\s*withPortalTexts\(\s*createTranslator\(this\.locale\),\s*this\.site\?\.texts,\s*this\.locale,?\s*\),\s*this\.site\?\.accountLabel,?\s*\)/,
+		/withAreaName\(\s*withPortalTexts\(\s*createTranslator\(this\.locale\),\s*this\.site\?\.texts,\s*this\.locale,?\s*\),\s*this\.accountLabel,?\s*\)/,
+	)
+	// That name in the page language: accountLabels, else accountLabel.
+	assert.match(
+		read('src/site/App.vue'),
+		/accountLabel\(\) \{\s*return portalTextIn\(this\.site\?\.accountLabel, this\.site\?\.accountLabels, this\.locale\)/,
 	)
 })
 

@@ -40,6 +40,7 @@ use OCA\Portaliq\Kernel\Contracts\PublicAssistantChannelInterface;
 use OCA\Portaliq\Kernel\Contracts\PublicSourceScopeInterface;
 use OCA\Portaliq\Kernel\Contracts\SiteOrganisationInterface;
 use OCA\Portaliq\Kernel\Contracts\TrafficConfigResolverInterface;
+use OCA\Portaliq\Service\PortalLocales;
 use OCA\Portaliq\Service\Theme\PortalHouseStyle;
 use OCA\Portaliq\Service\Cms\MediaReferenceCheck;
 use OCA\Portaliq\Service\Cms\MediaReferences;
@@ -578,25 +579,52 @@ class ContentController extends Controller {
 	/**
 	 * Resolve the locale for this request against the site's own set.
 	 *
+	 * A request that names no locale is served in the browser's language
+	 * (`Accept-Language`) when the portal declares it, as the site's document
+	 * language is; a portal with `defaultLocaleWins` serves its first locale.
+	 * A regional tag such as `en-GB` is served the declared `en`.
+	 *
 	 * @param array       $portal   The resolved portal.
 	 * @param string|null $requested The requested locale.
 	 *
 	 * @return string The locale to serve.
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-content-must-be-served-in-the-language-the-visitor-asked-for
 	 */
 	private function locale(array $portal, ?string $requested): string {
 		$locales = array_values((array)($portal['locales'] ?? []));
 		$default = $this->defaultLocale(portal: $portal);
 
 		if ($requested === null || $requested === '') {
-			return $default;
+			$requested = (new PortalLocales())->forBrowser(portal: $portal, locale: $this->browserLocale());
 		}
 
 		if (in_array($requested, $locales, true) === true) {
 			return $requested;
 		}
 
+		$base = strtolower(substr($requested, 0, 2));
+		foreach ($locales as $candidate) {
+			if (is_string($candidate) === true && strtolower($candidate) === $base) {
+				return $candidate;
+			}
+		}
+
 		return $default;
 	}//end locale()
+
+	/**
+	 * The first language range of the request's `Accept-Language`, or ''.
+	 *
+	 * @return string The browser's language.
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-content-must-be-served-in-the-language-the-visitor-asked-for
+	 */
+	private function browserLocale(): string {
+		$first = explode(',', (string)$this->request->getHeader('Accept-Language'))[0];
+
+		return trim(explode(';', $first)[0]);
+	}//end browserLocale()
 
 	/**
 	 * The portal's default locale: the first it declares, `nl` when none.
@@ -640,6 +668,7 @@ class ContentController extends Controller {
 		$response = new JSONResponse($payload);
 		if ($this->audience() === 'anonymous' && $this->userSession->getUser() === null) {
 			$response->addHeader('Cache-Control', 'public, max-age=300, must-revalidate');
+			$response->addHeader('Vary', 'Accept-Language');
 
 			return $response;
 		}
