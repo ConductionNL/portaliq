@@ -136,7 +136,8 @@ function pageRecord(
 					gridY: 2,
 					gridWidth: 12,
 					gridHeight: 3,
-					props: {},
+					// No props: the host supplies the terms, and an empty
+					// object is refused by the page schema.
 				},
 			],
 		},
