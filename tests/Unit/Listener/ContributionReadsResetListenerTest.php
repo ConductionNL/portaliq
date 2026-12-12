@@ -32,13 +32,13 @@ class ContributionReadsResetListenerTest extends TestCase {
 
 		$listener = new ContributionReadsResetListener();
 		$object   = $this->createMock(ObjectEntity::class);
-		$before   = ContributionReadGeneration::current();
+		$before   = (new ContributionReadGeneration())->current();
 
 		$listener->handle(new ObjectCreatedEvent($object));
 		$listener->handle(new ObjectUpdatedEvent($object, $object));
 		$listener->handle(new ObjectDeletedEvent($object));
 
-		$this->assertSame($before + 3, ContributionReadGeneration::current());
+		$this->assertSame($before + 3, (new ContributionReadGeneration())->current());
 	}//end testEveryObjectWriteMovesTheGenerationOn()
 
 	/**
@@ -47,10 +47,10 @@ class ContributionReadsResetListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherEventLeavesTheGenerationAlone(): void {
-		$before = ContributionReadGeneration::current();
+		$before = (new ContributionReadGeneration())->current();
 		(new ContributionReadsResetListener())->handle(new Event());
 
-		$this->assertSame($before, ContributionReadGeneration::current());
+		$this->assertSame($before, (new ContributionReadGeneration())->current());
 	}//end testAnotherEventLeavesTheGenerationAlone()
 
 	/**

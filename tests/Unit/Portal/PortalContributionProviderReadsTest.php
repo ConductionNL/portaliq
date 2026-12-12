@@ -58,7 +58,7 @@ class PortalContributionProviderReadsTest extends TestCase {
 		$this->assertSame(['citizen'], $provider->getAudiences());
 
 		$this->pages[] = ['id' => 2, 'audience' => 'supplier', 'status' => 'active'];
-		ContributionReadGeneration::advance();
+		(new ContributionReadGeneration())->advance();
 
 		$this->assertSame(['citizen', 'supplier'], $provider->getAudiences());
 		$this->assertSame(['portalPage' => 2, 'form' => 2], $this->readsBySchema);

@@ -128,11 +128,13 @@ class PortalContributionProvider implements IPortalContributionProvider {
 	 *                                         client call in this class).
 	 * @param ISecureRandom $random Mints each submission action's per-request nonce.
 	 * @param LoggerInterface $logger The logger.
+	 * @param ContributionReadGeneration $generation Moves on with every object write; a read is kept until it does.
 	 */
 	public function __construct(
 		private readonly ScopedCollectionReaderInterface $objectReader,
 		private readonly ISecureRandom $random,
 		private readonly LoggerInterface $logger,
+		private readonly ContributionReadGeneration $generation=new ContributionReadGeneration(),
 	) {
 		$this->formActions = new FormSubmitActions(random: $this->random, logger: $logger);
 	}//end __construct()
@@ -405,7 +407,7 @@ class PortalContributionProvider implements IPortalContributionProvider {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function activeRows(string $schema): array {
-		$generation = ContributionReadGeneration::current();
+		$generation = $this->generation->current();
 		$now        = hrtime(true);
 		$kept       = ($this->reads[$schema] ?? null);
 		if ($kept !== null && $kept['generation'] === $generation && ($now - $kept['at']) < self::READ_KEPT_NS) {

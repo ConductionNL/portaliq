@@ -30,6 +30,8 @@ namespace OCA\Portaliq\Portal;
  * counter stands still. The counter lives in the PHP process, so a new
  * request starts with no remembered read at all; within one request any
  * create, update or delete (of any object, in any register) moves it on.
+ * Every instance shares the one counter, so the listener and the provider
+ * agree whether or not the container hands them the same instance.
  *
  * @spec openspec/specs/portal-page-provisioning/spec.md#requirement-an-app-must-be-able-to-provision-a-portal-page-as-data
  */
@@ -49,7 +51,7 @@ final class ContributionReadGeneration {
 	 *
 	 * @spec openspec/specs/portal-page-provisioning/spec.md#requirement-an-app-must-be-able-to-provision-a-portal-page-as-data
 	 */
-	public static function current(): int {
+	public function current(): int {
 		return self::$generation;
 	}//end current()
 
@@ -60,7 +62,7 @@ final class ContributionReadGeneration {
 	 *
 	 * @spec openspec/specs/portal-page-provisioning/spec.md#requirement-an-app-must-be-able-to-provision-a-portal-page-as-data
 	 */
-	public static function advance(): void {
+	public function advance(): void {
 		self::$generation++;
 	}//end advance()
 }//end class

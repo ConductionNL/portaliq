@@ -31,13 +31,23 @@ use OCP\EventDispatcher\IEventListener;
  * Forgets the contribution provider's remembered page and form reads after
  * any object write, so a write is seen by the next read in the same request.
  *
- * It has no dependencies and does no I/O: it only moves a counter on.
+ * It does no I/O: it only moves a counter on.
  *
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/specs/portal-page-provisioning/spec.md#requirement-an-app-must-be-able-to-provision-a-portal-page-as-data
  */
 final class ContributionReadsResetListener implements IEventListener {
+
+	/**
+	 * Wire the listener.
+	 *
+	 * @param ContributionReadGeneration $generation The write counter.
+	 */
+	public function __construct(
+		private readonly ContributionReadGeneration $generation=new ContributionReadGeneration(),
+	) {
+	}//end __construct()
 
 	/**
 	 * Handle an OpenRegister object write.
@@ -51,7 +61,7 @@ final class ContributionReadsResetListener implements IEventListener {
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatedEvent || $event instanceof ObjectUpdatedEvent || $event instanceof ObjectDeletedEvent) {
-			ContributionReadGeneration::advance();
+			$this->generation->advance();
 		}
 	}//end handle()
 }//end class
