@@ -99,7 +99,7 @@
 		</div>
 		<div class="pq-rowaction__buttons">
 			<button
-				v-if="message === ''"
+				v-if="message === '' && revealed === null"
 				type="button"
 				class="utrecht-button utrecht-button--primary-action"
 				:disabled="busy"
@@ -112,9 +112,15 @@
 				class="utrecht-button utrecht-button--subtle"
 				:disabled="busy"
 				@click="$emit('close')">
-				{{ message === '' ? translate('Cancel') : translate('Close') }}
+				{{ message === '' && revealed === null ? translate('Cancel') : translate('Close') }}
 			</button>
 		</div>
+		<SensitiveReveal
+			v-if="revealed !== null"
+			:fields="revealed"
+			:seconds="revealSeconds"
+			:t="t"
+			@hidden="revealed = []" />
 		<p
 			class="utrecht-paragraph pq-rowaction__status"
 			role="status"
@@ -145,8 +151,10 @@
 
 <script>
 import ActionFields from '../../components/c/ActionFields.vue'
+import SensitiveReveal from './SensitiveReveal.vue'
 import { fileFields } from '../../../shared/fileFieldSubmit.js'
 import { rowInputsOf, rowNotice, runRowAction } from '../../../shared/rowAction.js'
+import { revealSeconds } from '../../../shared/sensitiveReveal.js'
 import {
 	fieldConfig,
 	fieldErrors,
@@ -211,7 +219,7 @@ function goTo(url) {
 export default {
 	name: 'RowActionConfirm',
 
-	components: { ActionFields },
+	components: { ActionFields, SensitiveReveal },
 
 	props: {
 		/** The resolved endpoint row action. */
@@ -242,6 +250,7 @@ export default {
 			errors: {},
 			files: [],
 			fileError: '',
+			revealed: null,
 		}
 	},
 
@@ -252,6 +261,10 @@ export default {
 
 		label() {
 			return this.action.label || this.action.id
+		},
+
+		revealSeconds() {
+			return revealSeconds(this.action)
 		},
 
 		notice() {
@@ -286,7 +299,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-case-actions-row-inputs-and-conditions/specs/portal-row-action-inputs/spec.md#requirement-a-row-action-collects-the-fields-it-declares-req-rai-001
 		 */
 		shownFields() {
-			return this.message === '' ? this.fieldAction.fields : []
+			return this.message === '' && this.revealed === null ? this.fieldAction.fields : []
 		},
 
 		/**
@@ -302,7 +315,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-case-actions-row-inputs-and-conditions/specs/portal-row-action-inputs/spec.md#requirement-a-row-action-collects-the-inputs-its-row-declares-req-rai-002
 		 */
 		shownInputs() {
-			return this.message === '' ? this.inputs : []
+			return this.message === '' && this.revealed === null ? this.inputs : []
 		},
 
 		/**
@@ -311,7 +324,7 @@ export default {
 		 */
 		fileSlot() {
 			const files = this.action.files
-			return this.message === '' && files && files.field ? files : null
+			return this.message === '' && this.revealed === null && files && files.field ? files : null
 		},
 
 		/**
@@ -368,6 +381,12 @@ export default {
 			// open (REQ-RAI-003).
 			if (outcome.errors) {
 				this.errors = this.said(outcome.errors)
+				return
+			}
+			// A value shown once stays in the reveal block only (keepiq portal-handover).
+			if (outcome.revealed) {
+				this.revealed = outcome.revealed
+				this.$emit('done')
 				return
 			}
 			this.message = doneMessage(this, outcome)

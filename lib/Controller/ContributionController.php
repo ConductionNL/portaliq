@@ -45,6 +45,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Controller;
 
+use OCA\Portaliq\Contribution\SensitiveActionKeys;
 use OCA\Portaliq\Contribution\EndpointDraftSchema;
 use OCA\Portaliq\Auth\PortalProtected;
 use OCA\Portaliq\Contribution\ActionChoice;
@@ -3373,7 +3374,14 @@ class ContributionController extends Controller implements PortalProtected {
 			$this->discardForwardedDraft(subject: $subject, action: $action);
 		}
 
-		return new JSONResponse($decoded, $status);
+		$answer = new JSONResponse($decoded, $status);
+		if (SensitiveActionKeys::isSensitive(action: $action) === true) {
+			// A value shown once is kept by no cache on the way (keepiq portal-handover).
+			$answer->addHeader('Cache-Control', 'no-store, max-age=0');
+			$answer->addHeader('Pragma', 'no-cache');
+		}
+
+		return $answer;
 	}//end forwardAndAnswer()
 
 	/**

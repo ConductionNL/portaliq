@@ -13,6 +13,8 @@
 // the row under the subject's scope and refuses a row outside `rowWhen`. These
 // helpers keep the screen honest, they are not the authority.
 
+import { revealedFields } from './sensitiveReveal.js'
+
 /**
  * Whether a resolved row action is an endpoint row action (forwarded to its
  * leaf app) rather than a `type: update` transition (a PATCH).
@@ -424,6 +426,9 @@ export async function runRowAction(
 			messageKey: outcomeKey({ ok: false, status: 0, body: {} }),
 		}
 	}
+	if (collection?.source?.app) {
+		return sourcedRowAction(api, { collection, rowId, action, answers })
+	}
 	const upload = uploadOf(action, files)
 	const result = upload
 		? await api.forwardRowAction(
@@ -435,6 +440,33 @@ export async function runRowAction(
 				upload,
 			)
 		: await api.forwardRowAction(collection, rowId, action.id, answers)
+	return rowActionOutcome(result)
+}
+
+/**
+ * Run a row action of a collection its app answers itself (`source`): the
+ * row is not in a register the portal can prove it against, so the row id
+ * goes to the app under the action's `rowField` and the app proves the row
+ * (keepiq portal-handover). A sensitive action's answer comes back as the
+ * values to reveal, never as a message.
+ *
+ * @param {object} api The portal api (forwardAction).
+ * @param {object} run What to run.
+ * @param {object} run.collection The sourced collection.
+ * @param {string} run.rowId The row's id.
+ * @param {object} run.action The row action.
+ * @param {object} run.answers What the dialog collected.
+ * @return {Promise<object>} The outcome, with `revealed` for a sensitive action that answered.
+ * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md
+ */
+async function sourcedRowAction(api, { collection, rowId, action, answers }) {
+	const result = await api.forwardAction(collection.source.app, action.id, { ...answers, [action.rowField]: rowId })
+	if (action.sensitive === true && result.ok) {
+		const revealed = revealedFields(result.body)
+		if (revealed.length > 0) {
+			return { redirect: null, messageKey: '', revealed }
+		}
+	}
 	return rowActionOutcome(result)
 }
 

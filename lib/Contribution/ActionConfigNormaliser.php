@@ -214,7 +214,9 @@ class ActionConfigNormaliser {
 		// The citizen write declaration (what-the-citizen-may-write-on-their-
 		// own-case). An absent normaliser drops the key, which closes the
 		// surface rather than opening it.
-		return ($this->citizenWrite ?? new CitizenWriteConfigNormaliser())->normaliseAction(action: $action);
+		$action = ($this->citizenWrite ?? new CitizenWriteConfigNormaliser())->normaliseAction(action: $action);
+		// A value shown once, never anonymous (keepiq portal-handover).
+		return (new SensitiveActionKeys())->apply(action: $action);
 	}//end shapeOffer()
 
 	/**

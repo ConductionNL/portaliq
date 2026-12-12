@@ -338,6 +338,22 @@ async function threadsIn(res, failed) {
  * @param {boolean} orNull Answer null instead of none.
  * @return {Array<object>|null} The objects.
  */
+/**
+ * The rows an endpoint action answered for a sourced collection, or null
+ * when the answer holds no list.
+ *
+ * @param {object|null} body The relayed answer.
+ * @return {Array<object>|null} The rows.
+ */
+export function sourcedRows(body) {
+	for (const key of ['objects', 'results', 'items']) {
+		if (body && Array.isArray(body[key])) {
+			return body[key].filter((row) => row && typeof row === 'object')
+		}
+	}
+	return null
+}
+
 function objectsIn(body, orNull) {
 	if (body && Array.isArray(body.objects)) {
 		return body.objects
@@ -701,6 +717,35 @@ export function createPortalApi(config, store = {}) {
 		} catch {
 			return []
 		}
+	}
+
+	/**
+	 * List a collection its app answers through one of its endpoint actions
+	 * (`source: {app, action}`) instead of OpenRegister: the app keeps rows
+	 * the portal never stores (keepiq portal-handover). The answer's
+	 * `objects`, `results` or `items` are the rows.
+	 *
+	 * @param {object} collection Manifest collection with `source`.
+	 * @param {boolean} orNull Answer null on a failed read.
+	 * @return {Promise<Array<object>|null>} The rows, or `[]` (null with `orNull`).
+	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md
+	 */
+	async function readSourced(collection, orNull) {
+		let rows
+		try {
+			const res = await fetch(
+				`${base}/actions/${encodeURIComponent(collection.source.app)}/${encodeURIComponent(collection.source.action)}`,
+				{
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...authHeaders() },
+					body: '{}',
+				},
+			)
+			rows = res.ok ? sourcedRows(await res.json().catch(() => null)) : null
+		} catch {
+			rows = null
+		}
+		return rows === null && !orNull ? [] : rows
 	}
 
 	return {
@@ -1438,6 +1483,9 @@ export function createPortalApi(config, store = {}) {
 		 * @return {Promise<Array<object>|null>} The collection's objects, or `[]` (null with `orNull`).
 		 */
 		async fetchCollection(collection, { orNull = false } = {}) {
+			if (collection?.source?.app && collection.source.action) {
+				return readSourced(collection, orNull)
+			}
 			let body
 			try {
 				body = await get(
