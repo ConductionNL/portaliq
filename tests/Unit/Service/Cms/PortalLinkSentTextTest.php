@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  * The page after "Send me a sign-in link" (board zuidwaard/PtSignIn): its text, never anything else.
  */
 #[CoversClass(PortalLinkSentText::class)]
-#[UsesClass(PortalSignInText::class)]
+#[CoversClass(PortalSignInText::class)]
 #[UsesClass(PortalSignInOverlay::class)]
 class PortalLinkSentTextTest extends TestCase {
 
