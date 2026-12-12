@@ -44,7 +44,6 @@ undeclared one. The account holder MUST NOT be able to change the list.
 - **GIVEN** the account of "Bakkerij De Kroon B.V." with pipelinq's invoices page hidden
 - **WHEN** the bakery's user opens the portal and then calls the invoices collection route directly
 - **THEN** the menu has no invoices page and the collection route refuses the request, while another client's account still sees and reads its invoices
-- @e2e exclude the direct API call is pinned by ContributionControllerTest; the menu half is covered by tests/e2e/operate-pages-per-portal-and-client.spec.ts
 
 #### Scenario: A client cannot unhide a page
 - **GIVEN** the same account

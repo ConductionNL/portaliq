@@ -73,7 +73,6 @@ app scoped its variants to `:root` as well: 25 text nodes below AA as shipped,
 - **WHEN** a visitor whose browser prefers dark opens the site
 - **THEN** the page links `css/tokens/dark/<id>.css` after the set
 - **AND** the page background on `:root` is the set's dark background, with no text below AA
-- @e2e exclude Run live by `npm run check:dark-surfaces` (tests/site-dark-surfaces.spec.mjs) against a seeded instance; the resolution is pinned by PortalThemeResolverTest::testTheDarkVariantResolvesWhenItAppliesOnRoot
 
 #### Scenario: A visitor who prefers light
 - **GIVEN** the same portal

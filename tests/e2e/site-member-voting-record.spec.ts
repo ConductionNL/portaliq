@@ -161,7 +161,7 @@ function councilPage(record = ''): string {
 }
 
 test.describe('site-member-voting-record', () => {
-	// e2e: site-council-records::the-communications-officer-builds-the-council-page
+	// @e2e site-council-records::the-communications-officer-builds-the-council-page
 	test('The communications officer builds the council page', async ({
 		browser,
 	}) => {
@@ -180,7 +180,7 @@ test.describe('site-member-voting-record', () => {
 		await page.context().close()
 	})
 
-	// e2e: site-council-records::a-resident-checks-how-her-councillor-voted
+	// @e2e site-council-records::a-resident-checks-how-her-councillor-voted
 	test('A resident checks how her councillor voted', async ({ browser }) => {
 		const page = await visitor(browser)
 		await page.goto(councilPage())
@@ -213,7 +213,7 @@ test.describe('site-member-voting-record', () => {
 		await page.context().close()
 	})
 
-	// e2e: site-council-records::a-resident-narrows-a-voting-record-to-one-meeting
+	// @e2e site-council-records::a-resident-narrows-a-voting-record-to-one-meeting
 	test('A resident narrows a voting record to one meeting', async ({
 		browser,
 	}) => {

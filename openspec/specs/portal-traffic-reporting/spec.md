@@ -221,7 +221,6 @@ rejects any event name, or any dimension key, the serving portal has not
 enabled.
 
 #### Scenario: An unlisted event is refused, not silently dropped
-@e2e exclude covered by tests/e2e/traffic-analytics.spec.ts, still tagged `portal-traffic-analytics::an-unlisted-event-is-refused-not-silently-dropped`
 - **WHEN** a client posts an event whose name the portal has not enabled
 - **THEN** the collector rejects the batch entry with a reason
 - **AND** the rejection is counted in a metric, so a misconfigured client is visible rather than merely ineffective
@@ -269,7 +268,6 @@ instance sent. They are accepted only through the PHP ingest entry point and
 refused from HTTP, whatever the portal enabled.
 
 #### Scenario: A browser claims a mail event
-@e2e exclude covered by tests/e2e/traffic-analytics.spec.ts, still tagged `portal-traffic-analytics::a-browser-claims-a-mail-event`
 - **WHEN** a client posts an `email_open` event over HTTP
 - **THEN** the event is refused with the reason `event-server-side-only`
 - **AND** the same event from a server-side caller is stored
@@ -305,12 +303,10 @@ reach the portal, the same posture as the portal itself.
 - **AND** the refusal is counted, so a flood is distinguishable from quiet
 
 #### Scenario: An oversized or malformed batch
-@e2e exclude covered by tests/e2e/traffic-analytics.spec.ts, still tagged `portal-traffic-analytics::an-oversized-or-malformed-batch`
 - **WHEN** a batch exceeds the size limit or fails validation
 - **THEN** it is refused whole, with a reason, and nothing partial is stored
 
 #### Scenario: An accepted batch answers without a body or a cookie
-@e2e exclude covered by tests/e2e/traffic-analytics.spec.ts, still tagged `portal-traffic-analytics::an-accepted-batch-answers-without-a-body-or-a-cookie`
 - **WHEN** a valid batch is posted anonymously
 - **THEN** the response is 204 with no body and no Set-Cookie header
 - **AND** a refused event inside it is counted under its reason on `/api/metrics`
@@ -329,12 +325,10 @@ The built-in site renderer loads the same file, so a statically built portal
 and a served one run the same bytes.
 
 #### Scenario: An anonymous request for the client
-@e2e exclude covered by tests/e2e/traffic-analytics.spec.ts, still tagged `portal-traffic-analytics::an-anonymous-request-for-the-client`
 - **WHEN** a visitor's browser requests `/api/traffic-client.js` with no session
 - **THEN** it receives the script as `application/javascript`, cacheable for an hour
 
 #### Scenario: The served site loads the client
-@e2e exclude covered by tests/e2e/traffic-analytics.spec.ts, still tagged `portal-traffic-analytics::the-served-site-loads-the-client`
 - **WHEN** a portal with measurement enabled is rendered by the built-in renderer
 - **THEN** the page carries the traffic script tag after the site bundle
 - **AND** a page view reaches the collector
@@ -348,7 +342,6 @@ The collector reflects the request origin on public responses under
 another origin can post a `text/plain` batch as a simple request.
 
 #### Scenario: A static site on its own domain posts a batch
-@e2e exclude covered by tests/e2e/traffic-analytics.spec.ts, still tagged `portal-traffic-analytics::a-static-site-on-its-own-domain-posts-a-batch`
 - **WHEN** a page on another origin posts to the collector
 - **THEN** the response carries `Access-Control-Allow-Origin` for that origin and `Vary: Origin`
 - **AND** never `Access-Control-Allow-Credentials`
@@ -362,7 +355,6 @@ the absolute `collector` URL, so a client sends only what the portal asked for
 and a static site knows where to post.
 
 #### Scenario: A client reads its configuration
-@e2e exclude covered by tests/e2e/traffic-analytics.spec.ts, still tagged `portal-traffic-analytics::a-client-reads-its-configuration`
 - **WHEN** a consumer requests the site record for a measuring portal
 - **THEN** the response carries `traffic.enabled`, the event and dimension lists, the consent posture and the sensitive switches
 - **AND** a `collector` URL
@@ -376,12 +368,10 @@ day and recomputes it idempotently from the raw events. Reports read those
 objects through OpenRegister's object API rather than a bespoke endpoint.
 
 #### Scenario: The job runs twice
-@e2e exclude covered by tests/e2e/traffic-analytics.spec.ts, still tagged `portal-traffic-analytics::the-job-runs-twice`
 - **WHEN** the aggregation job runs twice over the same raw events
 - **THEN** the day's counts are the same after the second run as after the first
 
 #### Scenario: A rollup exists after the job
-@e2e exclude covered by tests/e2e/traffic-analytics.spec.ts, still tagged `portal-traffic-analytics::a-rollup-exists-after-the-job`
 - **WHEN** events were accepted for a portal and the job has run
 - **THEN** a `portalTrafficDaily` object for that portal and day exists with a non-zero page view count
 
