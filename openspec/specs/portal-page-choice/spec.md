@@ -49,7 +49,6 @@ undeclared one. The account holder MUST NOT be able to change the list.
 - **GIVEN** the same account
 - **WHEN** its user sends `hiddenPages: []` through the self-service account update
 - **THEN** the list is unchanged
-- @e2e exclude whitelist seam; pinned by the self-service PATCH test
 
 ### Requirement: The administrator makes the portal choice on the portal's page (REQ-PGC-003)
 

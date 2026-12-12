@@ -82,13 +82,11 @@ form. Where an address investigation form is bound, the address block SHALL
 offer "Something wrong at this address?". An unbound link SHALL NOT render.
 
 #### Scenario: A bound correction form is offered
-@e2e exclude The link appears only beside a record, which needs a BRP source the CI instance lacks; tests/Unit/Service/Identity/PortalRegisteredDetailsLinksTest.php::testABoundAndPublishedFormBecomesALinkIntoThePortalSite and tests/registered-details.spec.mjs cover it.
 - **GIVEN** a portal whose `registeredDetails.correctionFormBinding` names a published form binding
 - **WHEN** a resident opens "My details"
 - **THEN** they see "Report an error in these details", and following it opens that form
 
 #### Scenario: No binding, no link
-@e2e exclude Same reason; tests/Unit/Service/Identity/PortalRegisteredDetailsLinksTest.php::testAnUnboundOrUnpublishedFormGivesNoLink and tests/registered-details.spec.mjs cover it.
 - **GIVEN** a portal with no correction form bound
 - **WHEN** a resident opens "My details"
 - **THEN** no correction link is shown

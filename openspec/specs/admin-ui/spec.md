@@ -118,7 +118,6 @@ portaliq's register and every schema in it SHALL grant read, create, update and 
 - **GIVEN** an editor group configured in the page editor setting
 - **WHEN** the setting is saved or the register is re-imported
 - **THEN** the group is in the `read` rule of page, media, menu, portalNotice and sharedBlock, and a group removed from the setting leaves it
-- @e2e exclude schema write; PHPUnit `PageEditorServiceTest::testARemovedEditorGroupLosesTheRead`
 
 #### Scenario: Portal paths keep working
 - **GIVEN** the closed register

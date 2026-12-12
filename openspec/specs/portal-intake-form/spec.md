@@ -40,7 +40,6 @@ prefill from earlier cases, a challenge, and the confirmation text.
 - **WHEN** an administrator opens the page in the CMS admin
 - **THEN** the admin surface states that the binding resolves to no form
 - **AND** the portal page renders a message and no fields, such as "Dit formulier is niet meer beschikbaar"
-- @e2e exclude A toast over an admin row action; pinned by FormBindingAdminControllerTest::testABindingThatResolvesToNoFormSaysSoInTheAdmin and tests/form-binding-preview.spec.mjs
 
 ### Requirement: Intake can point at an externally hosted start form (REQ-PIFO-002)
 
@@ -59,7 +58,6 @@ SHALL NOT proxy or embed that form.
 - **GIVEN** the same external binding
 - **WHEN** the request page is rendered
 - **THEN** no request is made to the external host by the portal
-- @e2e exclude Server-side absence of a call, observable only at the seam; covered by PHPUnit
 
 ### Requirement: The applicant block is prefilled from the signed-in identity only (REQ-PIFO-003)
 
@@ -84,7 +82,6 @@ indicate that a value was available.
 - **GIVEN** a signed-in citizen and a second portal identity in the same portal
 - **WHEN** the form is rendered
 - **THEN** no claim of the second identity appears in the response
-- @e2e exclude Scoping of the render payload; covered by PHPUnit
 
 ### Requirement: A submission is validated against its destination's schema before anything is stored (REQ-PIFO-004)
 
@@ -122,7 +119,6 @@ A valid submission SHALL create the case in the same request. The confirmation S
 - **WHEN** someone who is not the signed-in subject on that case asks the reference page for that number
 - **THEN** the page answers that the reference is not found
 - **AND** an earlier `AANVRAAG-` or `WOO-` reference, copied to `externalReference` by the drain, still finds the case for anyone who holds it
-- @e2e exclude Lookup rule; covered by PHPUnit (DestinationLookupTest)
 
 #### Scenario: The citizen is not held on the page
 - **GIVEN** a valid submission
@@ -387,7 +383,6 @@ portal cannot check. Change it to a condition on another answer."
 - **GIVEN** a binding whose form has a field with an `endpoint` condition
 - **WHEN** an administrator opens the binding preview
 - **THEN** the preview shows that sentence and the resident sees "This form is not available"
-- @e2e exclude Resolver branch; pinned by PortalFormBindingResolverTest::testNonLocalConditionResolvesToNoForm
 
 ### Requirement: A bound form can be filled in on a site page (REQ-ICQ-004)
 

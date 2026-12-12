@@ -658,7 +658,6 @@ the default order, and say "Sorting by relevance is not available here." once.
 - **GIVEN** an installation where OpenRegister has no trigram extension
 - **WHEN** a visitor searches for "parkeervergunning"
 - **THEN** the results come in the default order, "Beste match" is not offered, and the page says "Sorting by relevance is not available here."
-- @e2e exclude Needs an instance without pg_trgm; pinned by a Vitest test on the block with a response lacking `@self.relevance`
 
 ### Requirement: The match score is available to assistive technology only (REQ-SSR-003)
 
@@ -769,7 +768,6 @@ The search block SHALL let a visitor sort results by publication date, newest fi
 #### Scenario: Newest first
 - **WHEN** a visitor searching for "subsidie" chooses "Newest first"
 - **THEN** the results are ordered by publication date, newest first, and the page address carries that order
-@e2e exclude ordering is set by the test; node: tests/federated-search-sort-by-date.spec.mjs
 
 ### Requirement: A fresh install creates no portal
 
@@ -794,7 +792,6 @@ OpenCatalogi answers a publication with `audience: signedIn` with 404 to an anon
 - **AND** a resident signed in at level substantial
 - **WHEN** the resident opens a publication for readers at level substantial
 - **THEN** the publication is shown, read with the portal's key and `X-Reader-Assurance: substantial`
-@e2e exclude needs an opencatalogi consumer key with actForSignedInReaders; unit: tests/Unit/Service/Publication/SignedInPublicationReadTest.php, tests/Unit/Controller/SignedInPublicationControllerTest.php
 
 #### Scenario: A visitor without a session is asked to log in
 - **GIVEN** a page whose publication block is marked `signIn`

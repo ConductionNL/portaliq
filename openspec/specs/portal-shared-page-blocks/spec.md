@@ -52,7 +52,6 @@ the same.
 - **GIVEN** a page of a portal of `gemeente-noord` whose body names a block of `gemeente-voorbeeld`
 - **WHEN** a visitor opens that page through the content API
 - **THEN** the placement carries no widgets and is marked unavailable, exactly as for a block that does not exist
-- @e2e exclude refusal at the read seam; pinned by CmsReaderTest
 
 ### Requirement: An edit to a block clears the cached pages of its organisation (REQ-SPB-004)
 

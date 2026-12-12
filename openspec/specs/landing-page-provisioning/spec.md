@@ -163,7 +163,6 @@ A form field with options MAY declare `display: radios`. The form block SHALL th
 A form field MAY declare `type: checkbox`. The form block SHALL draw one checkbox with the field's label as the sentence beside it, without the "(niet verplicht)" suffix, and start it unticked. The answer SHALL be true or false; the server SHALL accept any value for it and store it as a boolean, the review SHALL show "Ja" (English "Yes") for a ticked box, and the confirmation mail SHALL leave an unticked box out.
 
 #### Scenario: A visitor asks for the ISDE amount too
-@e2e exclude A rendering and storing rule; tests/quote-form-fields.spec.mjs asserts the checkbox and its label, tests/Unit/Service/Intake/PortalFieldChecksTest.php the stored boolean.
 
 - **GIVEN** the Zuidwaard quote form's field `isde` of type checkbox
 - **WHEN** a visitor ticks it and sends the form
@@ -203,7 +202,6 @@ A published form's binding MAY carry `translations`, by language code, with the 
 A landing-page form's submission SHALL send its campaign fields (`utmFirstTouch`, `utmLastTouch`, `referrer`) only to a destination schema that declares them, so a destination without them does not refuse the whole submission.
 
 #### Scenario: A registration reaches a schema without campaign fields
-@e2e exclude A mapping rule; tests/Unit/Service/Intake/DestinationMappingTest.php asserts the fields sent to a destination with and without them.
 
 - **GIVEN** the registration form whose destination is stackiq's organisation schema, which has no campaign fields
 - **WHEN** a visitor sends it

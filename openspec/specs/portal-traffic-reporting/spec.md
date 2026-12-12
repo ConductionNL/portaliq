@@ -67,7 +67,6 @@ says "Roll-up of N portals".
 - **WHEN** the members' records are summed
 - **THEN** each member's numbers appear once, a shared page path is one row with both counts, and a member with no record is not an error
 
-@e2e exclude covered by TrafficRollupSumTest and TrafficAggregationServiceTest
 
 ### Requirement: A scheduled report MUST be sent once per period
 
@@ -243,7 +242,6 @@ Traffic events originate from the rendering client. The system MUST NOT derive
 page views from OpenRegister reads, HTTP access logs, or CMS API calls.
 
 #### Scenario: One page view causes several object reads
-@e2e exclude no read path writes a page view; only the collector stores one, covered by TrafficIngestServiceTest
 - **WHEN** rendering one page reads a portal, a menu and a page object
 - **THEN** exactly one `page_view` is recorded
 
@@ -388,7 +386,6 @@ Raw events are aggregated and then deleted on a schedule the portal configures.
 - **AND** the aggregates computed from them remain
 
 #### Scenario: Retention is not configured
-@e2e exclude covered by TrafficConfigResolverTest::testRetentionAndSessionWindowAlwaysHaveAValue; drawn on the board PtTraffic ("Paden zijn alleen voor de laatste 90 dagen bewaard")
 - **WHEN** a portal enables measurement without stating a retention period
 - **THEN** the shipped default applies and is visible in the admin UI
 

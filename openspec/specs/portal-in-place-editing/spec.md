@@ -59,7 +59,6 @@ is no Nextcloud session, the editing context SHALL answer `canEdit: false`.
 - **GIVEN** a visitor signed in with DigiD
 - **WHEN** the site asks the editing context
 - **THEN** it answers `canEdit: false` and no edit control is shown
-- @e2e exclude proven by tests/Unit/Controller/CmsEditorControllerTest.php testARefusalNamesNoPage (a visitor who fails mayEdit(), which every portal account does, gets canEdit false and no page)
 
 ### Requirement: Pages MUST form a tree an editor manages from the portal (REQ-PIE-010)
 
@@ -101,7 +100,6 @@ OpenRegister refuses a menu write by anyone else.
 - **GIVEN** the editor groups `redactie`
 - **WHEN** they are applied
 - **THEN** the `menu` schema's create, update and delete rules name `redactie`, and its read rules are unchanged
-- @e2e exclude proven by tests/Unit/Service/PageEditorServiceTest.php
 
 ### Requirement: The editor names a block by its widget's name
 
