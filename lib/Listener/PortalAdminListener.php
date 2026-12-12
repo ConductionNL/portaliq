@@ -172,7 +172,13 @@ class PortalAdminListener implements IEventListener {
 		if ($this->slugs === null) {
 			try {
 				$mapper = $this->container->get('OCA\\OpenRegister\\Db\\SchemaMapper');
-				$slugs  = [];
+				// Another app's object is none of the gated portaliq schemas;
+				// the map is then built by a later write that needs it.
+				if ((new SchemaIdMemo())->isForeign(mapper: $mapper, schemaId: (string)$entity->getSchema()) === true) {
+					return null;
+				}
+
+				$slugs = [];
 				foreach (array_keys(PortalAdminGrantsInterface::GATED) as $slug) {
 					$id = (new SchemaIdMemo())->idOf(mapper: $mapper, slug: $slug);
 					if ($id !== null) {

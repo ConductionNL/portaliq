@@ -70,12 +70,12 @@ trait SchemaWriteGuard {
 		}
 
 		try {
-			$guarded = (new SchemaIdMemo())->idOf(mapper: $this->container->get('OCA\\OpenRegister\\Db\\SchemaMapper'), slug: self::GUARDED_SCHEMA);
+			$mapper = $this->container->get('OCA\\OpenRegister\\Db\\SchemaMapper');
+
+			return (new SchemaIdMemo())->isSchema(mapper: $mapper, schemaId: $schema, slug: self::GUARDED_SCHEMA);
 		} catch (Throwable $e) {
 			$this->logger->warning('Portaliq: ' . self::GUARD_NAME . ' could not read the schema', ['reason' => $e->getMessage()]);
 			return false;
 		}
-
-		return $guarded !== null && $schema === $guarded;
 	}//end guardsSchema()
 }//end trait
