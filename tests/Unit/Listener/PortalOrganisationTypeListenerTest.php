@@ -24,6 +24,7 @@ use Psr\Log\NullLogger;
  * veto is the one its mapper honours and the label lands on the saved object.
  *
  * @covers \OCA\Portaliq\Listener\PortalOrganisationTypeListener
+ * @uses \OCA\Portaliq\Listener\SchemaIdMemo
  *
  * @spec openspec/specs/portaliq-cms/spec.md
  */

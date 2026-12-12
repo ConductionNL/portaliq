@@ -23,6 +23,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Portaliq\Service\HostRootRedirect
+ * @uses \OCA\Portaliq\Service\BareAddressRequest
  */
 class HostRootRedirectTest extends TestCase {
 

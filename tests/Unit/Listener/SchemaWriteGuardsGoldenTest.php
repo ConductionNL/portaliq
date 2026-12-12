@@ -53,6 +53,7 @@ use RuntimeException;
  * @covers \OCA\Portaliq\Listener\MediaWriteGuardListener
  * @covers \OCA\Portaliq\Listener\NoticeWriteGuardListener
  * @covers \OCA\Portaliq\Listener\SchemaWriteGuard
+ * @uses \OCA\Portaliq\Listener\SchemaIdMemo
  */
 class SchemaWriteGuardsGoldenTest extends TestCase {
 

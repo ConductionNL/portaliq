@@ -22,6 +22,7 @@ use OCA\Portaliq\Listener\PortalAdminListener;
 use OCA\Portaliq\Service\Tenancy\PortalAdminGroups;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
+use OCA\Portaliq\Listener\SchemaIdMemo;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -36,6 +37,7 @@ use RuntimeException;
  */
 #[CoversClass(PortalAdminListener::class)]
 #[UsesClass(PortalAdminGroups::class)]
+#[UsesClass(SchemaIdMemo::class)]
 class PortalAdminListenerTest extends TestCase {
 
 	/**
