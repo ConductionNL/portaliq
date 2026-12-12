@@ -295,7 +295,6 @@ source label. A result of this portal, carrying no `@self.directory` or the API'
 SHALL display no source, and the word `local` SHALL never be shown.
 
 #### Scenario: A federated row names its peer
-@e2e exclude Asserted on the rendered block in `tests/site-woo-pages.spec.mjs`; the dev rig has no second catalogue to federate with.
 - **GIVEN** results drawn from this portal and from `opencatalogi.nl`
 - **THEN** the row from `opencatalogi.nl` SHALL show "opencatalogi.nl" as its source
 - **AND** the row of this portal SHALL show no source
