@@ -557,8 +557,13 @@
 	padding-inline: var(--nldesign-website-nav-padding-inline, 14px);
 }
 
+/* A portal can colour its menu items with `--nldesign-website-nav-text-color`
+ * (portal tokens, REQ-PTB-002); no set defines it, so the text colour stays. */
 .pq-site .pq-site__header--designed .ac-c-navigation__label {
-	color: var(--nldesign-color-text, var(--tilburg-document-color));
+	color: var(
+		--nldesign-website-nav-text-color,
+		var(--nldesign-color-text, var(--tilburg-document-color))
+	);
 	font-size: 1.0625rem;
 	font-weight: 500;
 }
