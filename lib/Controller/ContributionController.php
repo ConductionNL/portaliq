@@ -46,6 +46,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Controller;
 
 use OCA\Portaliq\Contribution\SensitiveActionKeys;
+use OCA\Portaliq\Service\AppStoreLines;
 use OCA\Portaliq\Contribution\EndpointDraftSchema;
 use OCA\Portaliq\Auth\PortalProtected;
 use OCA\Portaliq\Contribution\ActionChoice;
@@ -240,6 +241,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @param AccountExportInterface|null $accountExport Packs everything the resident's screens read as one zip
 	 *                                                   behind a mailed one-time link. Absent answers 404.
 	 * @param PortalPageGrids|null        $pageGrids     The published grids of the serving portal's Mijn pages, read server-side.
+	 * @param AppStoreLines|null          $appStoreLines Marks installed apps against the app store (client-environment-status).
 	 */
 	public function __construct(
 		IRequest $request,
@@ -285,6 +287,7 @@ class ContributionController extends Controller implements PortalProtected {
 		private readonly ?MandatedFiling $mandatedFiling = null,
 		private readonly ?AccountExportInterface $accountExport = null,
 		private readonly ?PortalPageGrids $pageGrids = null,
+		private readonly ?AppStoreLines $appStoreLines = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -1420,6 +1423,7 @@ class ContributionController extends Controller implements PortalProtected {
 		}
 
 		$objects = $this->screenRows(subject: $subject, match: $match, register: $target['register'], schema: $target['schema']);
+		$objects = ($this->appStoreLines?->enrich(collection: $match['collection'], rows: $objects) ?? $objects);
 
 		return new JSONResponse(['register' => $target['register'], 'schema' => $target['schema'], 'objects' => $objects]);
 	}//end collectionRows()
