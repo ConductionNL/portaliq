@@ -192,6 +192,7 @@ test.describe('staff conversations page', () => {
 		await expect(thread.getByTestId('conversation-message')).toHaveCount(4)
 	})
 
+	// @e2e guardian-direct-messaging::filtering-on-one-pupil
 	test('Filtering on one pupil', async ({ page }) => {
 		await stubStaff(page, { threads: boardThreads() })
 		await page.goto('/apps/portaliq/conversations')
@@ -202,6 +203,7 @@ test.describe('staff conversations page', () => {
 		await expect(page.getByTestId('conversations-filter-unread')).toContainText('1')
 	})
 
+	// @e2e guardian-direct-messaging::nothing-yet
 	test('Nothing yet', async ({ page }) => {
 		await stubStaff(page, { threads: [] })
 		await page.goto('/apps/portaliq/conversations')
@@ -211,6 +213,7 @@ test.describe('staff conversations page', () => {
 		await expect(page.getByRole('textbox', { name: REPLY })).toHaveCount(0)
 	})
 
+	// @e2e guardian-direct-messaging::a-thread-the-teacher-is-not-party-to
 	test('A thread the teacher is not party to', async ({ page }) => {
 		await stubStaff(page, { threads: boardThreads() })
 		await page.goto('/apps/portaliq/conversations?thread=t-not-mine')

@@ -28,6 +28,7 @@ function site(portal: string, route = '/mijn') {
 }
 
 test.describe('identity-ways-in-screens', () => {
+	// @e2e portal-ways-in::registration-under-activation
 	test('Registration under activation', async ({ page }) => {
 		await page.goto(site('e2e-ways-in'))
 		const door = page.getByTestId('way-in-register')
@@ -51,18 +52,21 @@ test.describe('identity-ways-in-screens', () => {
 		await expect(page).not.toHaveURL(/#activate=/)
 	})
 
+	// @e2e portal-ways-in::registration-is-off
 	test('Registration is off', async ({ page }) => {
 		await page.goto(site('e2e-registration-off'))
 		await expect(page.getByTestId('site-account-signin')).toBeVisible()
 		await expect(page.getByTestId('way-in-register')).toHaveCount(0)
 	})
 
+	// @e2e portal-ways-in::no-e-mail-based-sign-in-no-registration
 	test('No e-mail based sign-in, no registration', async ({ page }) => {
 		await page.goto(site('e2e-digid-only'))
 		await expect(page.getByTestId('site-account-signin')).toBeVisible()
 		await expect(page.getByTestId('way-in-register')).toHaveCount(0)
 	})
 
+	// @e2e portal-ways-in::a-reference-link-arrives-by-mail
 	test('A reference link arrives by mail and opens one case read only', async ({
 		page,
 	}) => {

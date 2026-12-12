@@ -620,6 +620,7 @@ test.describe('operate-portals-per-organisation', () => {
 	})
 
 	// e2e: portal-tenancy::an-anonymous-visitor-sees-only-that-portals-content
+	// @e2e portal-tenancy::an-anonymous-visitor-sees-only-that-portals-content
 	test("An anonymous visitor sees only that portal's content", async ({
 		browser,
 	}) => {

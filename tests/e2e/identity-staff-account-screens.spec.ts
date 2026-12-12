@@ -48,6 +48,8 @@ test.describe('identity-staff-account-screens', () => {
 		await page.click('button[type=submit]')
 	})
 
+	// @e2e portal-account-administration::a-clerk-issues-an-account-at-the-desk
+	// @e2e portal-account-administration::a-duplicate-identity-is-refused
 	test('A clerk issues an account at the desk, and a duplicate identity is refused', async ({
 		page,
 	}) => {
@@ -136,6 +138,7 @@ test.describe('identity-staff-account-screens', () => {
 		)
 	})
 
+	// @e2e portal-account-administration::a-registration-is-approved
 	test('A registration is approved', async ({ page, request }) => {
 		const email = `new-${Date.now()}@example.org`
 		// `organisation` on the objects route filters OpenRegister's own

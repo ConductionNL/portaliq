@@ -155,6 +155,7 @@ test.describe('password-reset-from-the-sign-in-page', () => {
 		}
 	})
 
+	// @e2e portal-ways-in::a-forgotten-password
 	test("A forgotten password: the link opens Nextcloud's own login page", async ({
 		browser,
 	}) => {
@@ -196,6 +197,7 @@ test.describe('password-reset-from-the-sign-in-page', () => {
 		}
 	})
 
+	// @e2e portal-ways-in::a-digid-only-portal
 	test('A DigiD-only portal shows no "Wachtwoord vergeten"', async ({
 		browser,
 	}) => {
