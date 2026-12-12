@@ -89,6 +89,19 @@ class PortalLinkSentTextTest extends TestCase {
 
 
 	/**
+	 * A text stored as a list or a map is left out, not cast.
+	 *
+	 * @return void
+	 */
+	public function testATextThatIsNotAScalarIsLeftOut(): void {
+		$sent = (new PortalLinkSentText())->project(source: ['title' => 'T', 'intro' => ['We hebben', 'gestuurd'], 'card' => ['title' => 'C']]);
+
+		$this->assertSame(expected: 'T', actual: $sent['title']);
+		$this->assertArrayNotHasKey(key: 'intro', array: $sent);
+	}//end testATextThatIsNotAScalarIsLeftOut()
+
+
+	/**
 	 * At most six steps or tiles are shown.
 	 *
 	 * @return void

@@ -49,6 +49,7 @@ class FormStatementsTest extends TestCase {
 					'en' => ['text' => 'I have read the privacy statement.', 'links' => [['text' => 'privacy statement', 'href' => '/privacyverklaring']]],
 					'Not a language' => ['text' => 'x'],
 					'de' => ['text' => ''],
+					'fr' => new \ArrayObject(['text' => 'J\'ai lu la déclaration.']),
 				],
 			],
 		]];
