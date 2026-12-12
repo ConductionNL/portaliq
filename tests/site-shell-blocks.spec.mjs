@@ -225,6 +225,10 @@ test('menus split by position: 0 header, 1 footer column, 2 or higher the legal 
 	)
 	assert.equal(subFooterMenuOf(MENUS).title, 'Juridisch')
 	assert.equal(subFooterMenuOf(MENUS.slice(0, 2)), null)
+	// One footer menu stays a column, even at position 2 (REQ-CRG-007).
+	const lone = [MENUS[0], { ...MENUS[1], position: 2 }]
+	assert.equal(subFooterMenuOf(lone), null)
+	assert.deepEqual(footerMenusOf(lone).map((m) => m.title), ['Over ons'])
 	assert.deepEqual(legalLinksOf({}, MENUS), [
 		{ label: 'Privacy', href: '/privacy' },
 	])
