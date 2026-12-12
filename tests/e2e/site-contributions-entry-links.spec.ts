@@ -12,12 +12,12 @@
  *     "Meldingen" contribution the register seed ships (lib/Settings/
  *     portaliq_register.json): page `meldingen` with a richText and the
  *     `publicIntake` action.
- * NOT anchored here: "An entry without a page stays text". With more than
- * one portaliq contribution on the block (the seed's Meldingen, a form's
- * submission actions, any other active `portalPage` row) a page-less entry
- * renders as a link: the block keys its contributions by app id, so they
- * collide, and a contributed page is looked up in the app's first
- * contribution only. Reported to the coordinator; a test for it would fail.
+ *   - An entry whose contribution declares no page for it is plain text,
+ *     never a link to a 404, even beside the seed's Meldingen contribution
+ *     of the same app: this file adds an active landing-page `form` of its
+ *     portal, which the app folds into the contributions as a submission
+ *     action with no page (#4359 keys each contribution on its own, so its
+ *     entry cannot borrow Meldingen's link).
  *
  * The portal whose home page places the contributions block is this file's
  * own, created through OpenRegister's object API as the Nextcloud admin and
@@ -44,6 +44,8 @@ const STAMP = Date.now()
 const PORTAL = `e2e-diensten-${STAMP}`
 /** The register seed's own contribution (lib/Settings/portaliq_register.json). */
 const SEEDED = { action: 'publicIntake', label: 'Melding indienen', page: 'meldingen', heading: 'Meld een probleem' }
+/** This run's own page-less entry. */
+const PAGELESS_LABEL = `Aanmelden voor de nieuwsbrief ${STAMP}`
 
 /** What this run created, as `schema/id`, deleted afterwards in reverse. */
 const created: string[] = []
@@ -118,6 +120,19 @@ test.beforeAll(async () => {
 			],
 		},
 	})
+	// A landing-page form of this portal: the app folds its submission into
+	// the contributions as an action, and no contribution declares a page
+	// for it.
+	await seed(api, 'form', {
+		title: `Aanmelden ${STAMP}`,
+		portal: PORTAL,
+		sourceApp: 'portaliq',
+		pageRoute: `/campagne/e2e-${STAMP}`,
+		status: 'active',
+		submitLabel: PAGELESS_LABEL,
+		fields: [{ id: 'naam', type: 'text', label: 'Naam' }],
+		destination: { register: 'portaliq', schema: 'exampleDocument' },
+	})
 	await api.dispose()
 })
 
@@ -150,4 +165,21 @@ test('an entry whose page is declared links to it, and the page renders both its
 	await expect(contributed).toBeVisible()
 	await expect(contributed.getByRole('heading', { name: SEEDED.heading })).toBeVisible()
 	await expect(contributed.getByTestId(`action-form-${SEEDED.action}`)).toBeVisible()
+})
+
+test('an entry whose contribution declares no page is text, not a link', async ({ page }) => {
+	// @e2e portaliq-cms::an-entry-without-a-page-stays-text
+	await page.goto(`${SITE}?portal=${PORTAL}`)
+	const block = page.getByTestId('site-contributions')
+	await expect(block).toBeVisible()
+
+	const plain = block.getByTestId('contribution-entry').filter({ hasText: PAGELESS_LABEL })
+	await expect(plain).toHaveCount(1)
+	await expect(plain.locator('a')).toHaveCount(0)
+
+	// The control: the seed's entry with a page beside it is still a link.
+	await expect(block.getByRole('link', { name: SEEDED.label })).toHaveAttribute(
+		'href',
+		new RegExp(`/diensten/portaliq/${SEEDED.page}`),
+	)
 })

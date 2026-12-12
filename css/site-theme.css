@@ -568,6 +568,19 @@
 	font-weight: 500;
 }
 
+/* The same token on the plain header, whose items otherwise take the
+ * vendored `--conduction-primary-top-nav-color`; the item of the page on
+ * screen keeps its own rule. Without the token nothing changes. */
+.pq-site
+	.ac-header:not(.pq-site__header--designed)
+	.ac-c-navigation__link-container:not([aria-current])
+	.ac-c-navigation__label {
+	color: var(
+		--nldesign-website-nav-text-color,
+		var(--conduction-primary-top-nav-color, currentcolor)
+	);
+}
+
 /* The page on screen: bold, with a bar in the accent under it (in the
  * primary for a set without an accent). The section the page sits in is
  * marked the same way (`aria-current="true"`, site-page-layout): on

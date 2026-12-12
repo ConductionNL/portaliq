@@ -53,8 +53,14 @@ const SLUGS = {
 const OVERRIDE = '#f36c21'
 const CLOSES_THE_RULE = '#111; } body { display:none } .x {'
 
-/** The header menu item whose colour the override must set. */
+/** The header menu item of the page on screen, and one whose colour the override must set. */
 const MENU_ITEM = `Afval ${STAMP}`
+const OTHER_ITEM = `Contact ${STAMP}`
+/** The portal's override, as the browser reports a computed colour. */
+const OVERRIDE_RGB = 'rgb(243, 108, 33)'
+/** A token conduction-new declares as a plain colour, and the one the hostile value tried to replace, which reads it. */
+const SET_TOKEN = '--c-cobalt-900'
+const TEXT_TOKEN = '--nldesign-color-text'
 
 /** What this run created, as `schema/id`, deleted afterwards in reverse. */
 const created: string[] = []
@@ -136,7 +142,7 @@ test.beforeAll(async () => {
 	await seedPortal(api, SLUGS.vng, 'vng')
 	await seedPortal(api, SLUGS.tokens, 'conduction-new', {
 		tokens: {
-			'--nldesign-header-link-color': OVERRIDE,
+			'--nldesign-website-nav-text-color': OVERRIDE,
 			'--nldesign-color-text': CLOSES_THE_RULE,
 			'--evil-background': 'red',
 		},
@@ -145,7 +151,10 @@ test.beforeAll(async () => {
 		title: 'Hoofdmenu',
 		position: 0,
 		portal: SLUGS.tokens,
-		items: [{ order: 0, name: MENU_ITEM, link: '/' }],
+		items: [
+			{ order: 0, name: MENU_ITEM, link: '/' },
+			{ order: 1, name: OTHER_ITEM, link: '/contact' },
+		],
 	})
 	await seedPortal(api, SLUGS.child, 'frankendesk')
 	await api.dispose()
@@ -310,9 +319,7 @@ test('a value that closes the rule and an unknown token family are dropped, the 
 
 	// The control: the valid declaration beside them is served and wins at
 	// the root, so the dropped ones were filtered, not the whole block lost.
-	// (That the header's links paint in it is not asserted: no public site
-	// stylesheet reads --nldesign-header-link-color yet.)
-	expect((await rootToken(page, '--nldesign-header-link-color')).toLowerCase()).toBe(OVERRIDE)
+	expect((await rootToken(page, '--nldesign-website-nav-text-color')).toLowerCase()).toBe(OVERRIDE)
 	await expect(page.getByTestId('site-header').getByRole('link', { name: MENU_ITEM })).toBeVisible()
 
 	// Nothing of the hostile value or the foreign family reached the page.
@@ -330,6 +337,34 @@ test('a value that closes the rule and an unknown token family are dropped, the 
 	expect(await rootToken(page, '--evil-background')).toBe('')
 	expect(await page.evaluate(() => getComputedStyle(document.body).display)).not.toBe('none')
 	await expect(page.locator('.pq-markdown h1')).toBeVisible()
+})
+
+test('a valid override paints the header menu items, and every other token keeps the set\'s value', async ({
+	page,
+}) => {
+	// @e2e portaliq-cms::a-valid-override-paints
+	await open(page, SLUGS.tokens)
+
+	const header = page.getByTestId('site-header')
+	const other = header.getByRole('link', { name: OTHER_ITEM })
+	await expect(other).toBeVisible()
+	// The label inside the menu item is what the token colours.
+	const label = other.locator('.ac-c-navigation__label')
+	await expect(label).toHaveCSS('color', OVERRIDE_RGB)
+
+	// The item of the page on screen keeps its own current colour.
+	const current = header.getByRole('link', { name: MENU_ITEM }).locator('.ac-c-navigation__label')
+	await expect(current).toBeVisible()
+	expect(await current.evaluate((el) => getComputedStyle(el).color)).not.toBe(OVERRIDE_RGB)
+
+	// Every other token keeps the set's value: a plain colour of the set
+	// computes to what conduction-new.css declares, and the text colour the
+	// dropped declaration named still resolves through the set's own chain.
+	const want = await declared(page, 'conduction-new', SET_TOKEN)
+	expect(want, `conduction-new declares ${SET_TOKEN}`).not.toBe('')
+	expect((await rootToken(page, SET_TOKEN)).toLowerCase()).toBe(want.toLowerCase())
+	expect(await declared(page, 'conduction-new', TEXT_TOKEN)).toBe(`var(${SET_TOKEN})`)
+	expect((await rootToken(page, TEXT_TOKEN)).toLowerCase()).toBe(want.toLowerCase())
 })
 
 test('a set that extends another loads its parent first, so the child\'s primary colour wins', async ({
