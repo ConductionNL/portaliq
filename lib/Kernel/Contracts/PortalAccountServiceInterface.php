@@ -86,6 +86,21 @@ interface PortalAccountServiceInterface {
 	public function claim(string $subjectRef, string $appId, string $claimName, string $value): bool;
 
 	/**
+	 * Set several claims of one app namespace on an account in one write. A
+	 * null value removes that claim. Nothing is written when the claims
+	 * already read as asked.
+	 *
+	 * @param array<string, mixed>        $account The account to write on.
+	 * @param string                      $appId   The claim namespace.
+	 * @param array<string, string|null>  $values  The claims, by name.
+	 *
+	 * @return bool True when the account holds the claims as asked.
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md
+	 */
+	public function setClaims(array $account, string $appId, array $values): bool;
+
+	/**
 	 * The account a `subjectRef` belongs to, or null.
 	 *
 	 * Used by the `nextcloud` sign-in mode, where the Nextcloud user id IS the
