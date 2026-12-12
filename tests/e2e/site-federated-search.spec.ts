@@ -619,6 +619,8 @@ test.describe('an anonymous visitor searches federated publications', () => {
 
 	// REQ-PFS-CONTENT-001, scenario "A word in the body of a document finds it", portaliq's half;
 	// REQ-SFK-002, scenario "A document hit".
+	// @e2e portal-federated-search::a-word-in-the-body-of-a-document-finds-it
+	// @e2e portal-federated-search::a-document-hit
 	test('a word inside a document sends the content flag, and the hit links to the document and names its publication', async ({
 		page,
 	}) => {
@@ -648,6 +650,7 @@ test.describe('the results filter by kind (search-filter-by-kind)', () => {
 
 	// REQ-SFK-001, scenario "Only subjects"; REQ-SFK-002 (a subject links to /onderwerp/{slug} with its count).
 	// search-filter-by-kind task 2.2: search a seeded term, choose "Onderwerp", open the subject.
+	// @e2e portal-federated-search::only-subjects
 	test('choosing "Onderwerp" sends resultType=subject, writes it to the address, and the subject opens', async ({
 		page,
 	}) => {
@@ -693,6 +696,7 @@ test.describe('the results filter by kind (search-filter-by-kind)', () => {
 	})
 
 	// REQ-SFK-001, scenario "An older catalogue gets no dead filter".
+	// @e2e portal-federated-search::an-older-catalogue-gets-no-dead-filter
 	test('an endpoint that does not count the kinds gets no "Soort" filter', async ({
 		page,
 	}) => {

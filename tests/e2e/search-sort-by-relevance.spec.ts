@@ -445,6 +445,7 @@ test.describe('a misspelt search still finds, and a correction is offered', () =
 	test.setTimeout(180_000)
 
 	// REQ-SSR-004, scenario "A misspelt title is still found" (task T11).
+	// @e2e portal-federated-search::a-misspelt-title-is-still-found
 	test('REQ-SSR-004: "parkeervergunnig" in the default order sends _fuzzy and finds "Parkeervergunning bewoners"', async ({
 		page,
 	}) => {

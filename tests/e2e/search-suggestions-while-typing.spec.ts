@@ -245,6 +245,7 @@ test.afterAll(async () => {
 })
 
 test.describe('search-suggestions-while-typing', () => {
+	// @e2e portal-federated-search::three-suggestions
 	test('Three suggestions: typing and pausing lists the matching titles with their kind', async ({
 		page,
 	}) => {
@@ -263,6 +264,7 @@ test.describe('search-suggestions-while-typing', () => {
 		await expect(list.getByRole('option')).toHaveCount(2)
 	})
 
+	// @e2e portal-federated-search::two-characters
 	test('Two characters: no suggestion list opens', async ({ page }) => {
 		const seen = await stubCatalogue(page)
 		await openSearchPage(page)
@@ -274,6 +276,7 @@ test.describe('search-suggestions-while-typing', () => {
 		expect(seen.suggestions).toEqual([])
 	})
 
+	// @e2e portal-federated-search::the-search-source-is-down
 	test('The search source is down: no list and no error, and Zoeken still searches', async ({
 		page,
 	}) => {
@@ -294,6 +297,7 @@ test.describe('search-suggestions-while-typing', () => {
 		).toBeVisible()
 	})
 
+	// @e2e portal-federated-search::keyboard-only
 	test('Keyboard only: arrow down twice and Enter opens the second suggestion', async ({
 		page,
 	}) => {
@@ -338,6 +342,7 @@ test.describe('search-suggestions-while-typing', () => {
 		await expect(input).toHaveValue('fietspad')
 	})
 
+	// @e2e portal-federated-search::screen-reader
 	test('Screen reader: the live region announces "3 suggesties"', async ({
 		page,
 	}) => {
