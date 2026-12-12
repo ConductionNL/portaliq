@@ -260,7 +260,7 @@ test.describe('shared-plans-with-a-caseworker', () => {
 		)
 	})
 
-	// @e2e resident-plans::someone-else-s-plan
+	// @e2e resident-plans::someone-elses-plan
 	test("Someone else's plan: a resident who is not a participant is refused", async ({
 		request,
 	}) => {
