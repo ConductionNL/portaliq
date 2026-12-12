@@ -294,7 +294,7 @@ test.describe('embedded-intake-form', () => {
 		await expect(page.locator('#portaliq-embed')).not.toBeEmpty()
 	})
 
-	// @e2e embedded-intake-form::a-frame-on-another-site-gets-a-message
+	// @e2e embedded-intake-form::a-frame-on-another-site-shows-no-field
 	test('a frame on a page of another origin gets words, judged by its Referer', async ({
 		page,
 		request,
@@ -343,7 +343,8 @@ test.describe('embedded-intake-form', () => {
 		}
 	}
 
-	// @e2e embedded-intake-form::a-municipality-frames-the-form-on-its-own-site
+	// @e2e embedded-intake-form::a-frame-on-an-allowed-site-renders-the-form
+	// @e2e embedded-intake-form::a-frame-on-another-site-shows-no-field
 	test('a page on the allowed origin frames the form in a real browser, and a page elsewhere gets no field', async ({
 		page,
 		request,
