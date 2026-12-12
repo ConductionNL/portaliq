@@ -3,8 +3,9 @@
 ### Requirement: A client sees only the environments of the organisation they act for (REQ-CES-001)
 
 The portal MUST show a signed-in person the environments of the organisation they act for, and no
-other. It MUST read every environment block through the contributing app, scoped to that
-organisation, and MUST answer a request for another organisation's environment exactly as it answers
+other. It MUST read every environment block through stackiq's contribution, the owner of the
+environment data, scoped to that organisation's pipelinq client (claim `pipelinq.clientId`), and
+MUST answer a request for another organisation's environment exactly as it answers
 one for an environment that does not exist.
 
 #### Scenario: A person sees their own organisation's environment

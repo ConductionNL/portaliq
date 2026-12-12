@@ -29,7 +29,7 @@ commonground/PtEnvironment (design-system `screens-src/`, main at ed177448).
 
 - Portaliq: new signed-in page type and blocks, reading through a contribution. No feature code in
   this change: it is the spec the build follows.
-- Data: the environment inventory, health, availability, back-up and maintenance data have **no
-  source in the fleet today**. See design.md, open questions Q1 to Q5. The build MUST NOT start on
-  those blocks before Q1 is decided.
+- Data: stackiq owns the environment inventory, health, availability, back-up and maintenance
+  data (Ruben, 12 Dec 2026; stackiq `environment-status-feed`). See design.md for the collections
+  and the questions still open (Q2, Q4, Q5).
 - Depends on `client-support-contract` for the tickets an action opens.

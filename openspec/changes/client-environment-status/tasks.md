@@ -1,7 +1,7 @@
 # Tasks: client environment status
 
-- [ ] 0. Decide design.md Q1 (owner of the environment inventory) and Q2 (monitoring source). Nothing below that reads them starts before.
-- [ ] 1. Contribution contract: describe the collections `clientEnvironments`, `clientEnvironmentChecks` and `clientMaintenance` for the owning app, scoped by organisation (REQ-CES-001).
+- [x] 0. Decide design.md Q1 (owner of the environment inventory): stackiq, 12 Dec 2026. Q2 is partly open; blocks reading unanswered services show "unknown".
+- [ ] 1. Read the stackiq collections `clientEnvironments`, `clientEnvironmentChecks`, `clientEnvironmentAvailability`, `clientEnvironmentBackups`, `clientMaintenance` and `clientEnvironmentEvents`, scoped on `pipelinq.clientId` (REQ-CES-001; contract in stackiq `environment-status-feed`).
 - [ ] 2. Signed-in page type `environment` with the facts, apps, storage, availability, back-up, changes and domain blocks (REQ-CES-002 to REQ-CES-006, REQ-CES-008 to REQ-CES-010).
 - [ ] 3. App store reader for the newest version per app and Nextcloud version, cached, answering "cannot read" on failure (REQ-CES-005).
 - [ ] 4. Health block on the overview with the one-line summary (REQ-CES-003).
