@@ -258,7 +258,7 @@ test.describe('traffic outcomes: goals, funnels, forms, missing pages and dimens
 		expect(JSON.stringify(field)).not.toContain('Testpersoon')
 	})
 
-	// @e2e portal-traffic-outcomes::a-missing-route-sends-page_not_found
+	// @e2e portal-traffic-outcomes::a-missing-route-sends-pagenotfound
 	test('a missing route on the built-in site sends page_not_found, and the rollup and the page list it', async ({
 		page,
 		request,
