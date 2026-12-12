@@ -214,6 +214,7 @@ test.describe('portal-theme-application', () => {
 		}
 	})
 
+	// @e2e portaliq-cms::two-themed-sites-compute-different-colours
 	test('two sites on different themes compute different colours for the same element', async ({
 		browser,
 	}) => {
@@ -237,6 +238,7 @@ test.describe('portal-theme-application', () => {
 		).not.toEqual(b)
 	})
 
+	// @e2e portaliq-cms::the-token-actually-resolves
 	test('a theme token resolves, and not to the component fallback', async ({
 		browser,
 	}) => {
@@ -257,6 +259,7 @@ test.describe('portal-theme-application', () => {
 		await page.close()
 	})
 
+	// @e2e portaliq-cms::only-the-active-theme-is-loaded
 	test("only the active theme's token set is fetched", async ({ page }) => {
 		const sheets = await open(page, SLUGS.a)
 
@@ -268,6 +271,7 @@ test.describe('portal-theme-application', () => {
 		).toEqual([])
 	})
 
+	// @e2e portaliq-cms::the-unstyled-state-is-visibly-unstyled
 	test('a theme that does not resolve leaves the page visibly unthemed', async ({
 		page,
 	}) => {
@@ -282,6 +286,7 @@ test.describe('portal-theme-application', () => {
 		expect(await rootToken(page, '--nldesign-color-primary')).toBe('')
 	})
 
+	// @e2e portaliq-cms::the-rendered-dom-carries-the-classes
 	test('the rendered heading, links, paragraphs and table carry NL Design classes', async ({
 		page,
 	}) => {
