@@ -32,6 +32,8 @@ const ADMIN_PASS = process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'a
 const STAMP = Date.now()
 const INTRO = `Log in om uw zaken te zien ${STAMP}.`
 const SIGNED_IN_INTRO = `U bent ingelogd en uw zaken staan klaar ${STAMP}.`
+/** The intro of a card that wrote nothing for a signed-in visitor. */
+const PUBLICATION_INTRO = 'Log in om deze publicatie in uw eigen dossier te bewaren.'
 const ORGANISATION = process.env.PORTALIQ_E2E_ORG || 'dev-org'
 const AUDIENCE = process.env.PORTALIQ_E2E_AUDIENCE || 'citizen'
 /** The seeded portal the dev login signs into; the page is this file's own route on it. */
@@ -105,6 +107,20 @@ test.beforeAll(async () => {
 						signedInIntro: SIGNED_IN_INTRO,
 					},
 				},
+				{
+					id: 'bewaren',
+					widgetKey: 'nlSignIn',
+					slot: 'body',
+					gridX: 6,
+					gridY: 0,
+					gridWidth: 6,
+					gridHeight: 3,
+					props: {
+						display: 'card',
+						heading: 'Mijn dossier',
+						intro: PUBLICATION_INTRO,
+					},
+				},
 			],
 		},
 	})
@@ -143,4 +159,32 @@ test('a signed-in visitor reads the text the page wrote for them instead of the 
 	const card = page.getByTestId('widget-inloggen')
 	await expect(card.getByText(SIGNED_IN_INTRO)).toBeVisible()
 	await expect(card.getByText(INTRO)).toHaveCount(0)
+})
+
+test('a signed-in visitor sees no intro on a card that wrote none for them, and its button leads to their own area', async ({ page, request }) => {
+	// @e2e portaliq-cms::a-resident-opens-a-publication
+	const route = `${SITE}?portal=${PORTAL}&route=${encodeURIComponent(ROUTE)}`
+
+	// Signed out, the invitation stands on the card.
+	await page.goto(route)
+	const card = page.getByTestId('widget-bewaren')
+	await expect(card.getByText(PUBLICATION_INTRO)).toBeVisible()
+
+	const token = await devLogin(request, `bewaren-${STAMP}`, AUDIENCE, ORGANISATION)
+	await seedSiteSession(page, token)
+	await page.goto(route)
+	await expect(page.getByTestId('site-header').getByTestId('site-signout')).toBeVisible()
+
+	// No intro at all: the invitation to sign in is not repeated.
+	await expect(card.getByTestId('nl-sign-in')).toBeVisible()
+	await expect(card.getByText(PUBLICATION_INTRO)).toHaveCount(0)
+	await expect(card.locator('.nl-signin-card__intro')).toHaveCount(0)
+
+	// The one button goes to the visitor's own area, not to a way in.
+	const button = card.getByRole('link', { name: /Mijn dossier/ })
+	await expect(button).toHaveCount(1)
+	await expect(button).toHaveAttribute('href', /(route=%2Fmijn|\/mijn)$/)
+	await button.click()
+	await expect(page).toHaveURL(/(route=%2Fmijn|\/mijn)$/)
+	await expect(page.getByTestId('site-signin-title')).toHaveCount(0)
 })
