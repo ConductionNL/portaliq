@@ -26,8 +26,8 @@
 		</p>
 
 		<div
-			v-for="contribution in contributions"
-			:key="contribution.app"
+			v-for="(contribution, index) in contributions"
+			:key="`${index}-${contribution.app}`"
 			class="pq-contributions__app"
 			:data-testid="`contribution-${contribution.app}`"
 			:data-app="contribution.app">

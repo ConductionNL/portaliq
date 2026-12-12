@@ -168,3 +168,18 @@ test('an entry without a page stays text', () => {
 	assert.equal(entryRoute(CONTRIBUTION, { label: 'no id' }), null)
 	assert.equal(entryRoute({ app: 'x' }, { id: 'publicIntake' }), null)
 })
+
+test('a page in a second contribution of the same app resolves, and each entry links only to its own pages', () => {
+	const forms = {
+		app: 'portaliq',
+		actions: [{ id: 'aanvraag', label: 'Aanvraag', type: 'create' }],
+		pages: [{ id: 'aanvraag-pagina', blocks: [{ action: 'aanvraag' }] }],
+	}
+	const pageLess = { app: 'portaliq', collections: [{ id: 'mijn-zaken', label: 'Mijn zaken' }] }
+	const found = resolveContributionPage([CONTRIBUTION, forms], '/diensten/portaliq/aanvraag-pagina')
+	assert.ok(found)
+	assert.equal(found.contribution, forms)
+	assert.equal(resolveContributionPage([pageLess, CONTRIBUTION], '/diensten/portaliq/meldingen').contribution, CONTRIBUTION)
+	assert.equal(entryRoute(forms, forms.actions[0]), '/diensten/portaliq/aanvraag-pagina')
+	assert.equal(entryRoute(pageLess, pageLess.collections[0]), null)
+})
