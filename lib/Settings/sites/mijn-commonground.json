@@ -1,0 +1,545 @@
+{
+	"$comment": "The client portal of commonground.nu at mijn.commonground.nu, after the boards commonground/PtHeader, PtFooter, PtSignIn, PtStart, PtTickets and PtInvoices (design-system main ed177448). Runs beside mijn-conduction on one instance (cloud.conduction.nl): see docs/operations/two-client-portals-on-one-instance.md. Read by ExampleSiteInstaller for `occ portaliq:example-site:install mijn-commonground`. The host is not claimed here: an operator adds and verifies mijn.commonground.nu on the portal. The surface names no operator or hosting partner; its mark is powered by Conduction. The main menu links to the public commonground.nu site, which is built separately; its paths are the contract with that site. The pages Omgeving en apps, Gebruikers en groepen and Bestellen of uitbreiden of the header wait for the changes client-environment-status, client-organisation-users and client-plan-order; until then the menu shows only what is built. The theme set commonground lands with thematiq; until it does the portal renders unthemed and logs the missing theme.",
+	"id": "mijn-commonground",
+	"name": "Mijn commonground.nu",
+	"description": "The client portal of commonground.nu: a client sees their tickets, invoices and contract, in the commonground house style.",
+	"portal": {
+		"slug": "mijn-commonground",
+		"title": "Mijn commonground.nu",
+		"organisation": "conduction",
+		"bindsDefaultOrganisation": true,
+		"status": "published",
+		"kind": "site",
+		"theme": "commonground",
+		"domains": [],
+		"locales": [
+			"nl",
+			"en"
+		],
+		"authentication": {
+			"modes": [
+				"public",
+				"nextcloud"
+			],
+			"minTrust": "low",
+			"modeLabels": {
+				"nextcloud": {
+					"title": "Met je e-mailadres",
+					"text": "Werkt inloggen met je organisatie niet? Log dan in met je e-mailadres en wachtwoord.",
+					"button": "Inloggen",
+					"icon": "none",
+					"form": "password",
+					"userLabel": "E-mailadres",
+					"userPlaceholder": "naam@gemeente.nl",
+					"passwordLabel": "Wachtwoord",
+					"lostPasswordLabel": "Wachtwoord vergeten?"
+				}
+			},
+			"signInPage": {
+				"title": "Inloggen op Mijn commonground.nu",
+				"intro": "Je logt in met het account van je organisatie. Werkt dat niet, dan kun je verder met je e-mailadres."
+			},
+			"translations": {
+				"en": {
+					"modeLabels": {
+						"nextcloud": {
+							"title": "With your e-mail address",
+							"text": "Does logging in with your organisation not work? Then log in with your e-mail address and password.",
+							"button": "Log in",
+							"userLabel": "E-mail address",
+							"userPlaceholder": "name@municipality.nl",
+							"passwordLabel": "Password",
+							"lostPasswordLabel": "Forgot your password?"
+						}
+					},
+					"signInPage": {
+						"title": "Log in to Mijn commonground.nu",
+						"intro": "You log in with your organisation's account. If that does not work, you can go on with your e-mail address."
+					}
+				}
+			}
+		},
+		"accountLabel": "Mijn omgeving",
+		"accountLabels": {
+			"en": "My environment"
+		},
+		"help": {
+			"intro": "Hulp nodig?",
+			"hours": "Werkdagen van 8.00 tot 18.00 uur. Storingen meld je dag en nacht met een ticket.",
+			"email": "support@commonground.nu"
+		},
+		"residentMenu": {
+			"inHeader": true,
+			"groups": [
+				{
+					"title": "Overzicht",
+					"titles": {
+						"en": "Overview"
+					},
+					"items": [
+						"overview"
+					]
+				},
+				{
+					"title": "Tickets",
+					"titles": {
+						"en": "Tickets"
+					},
+					"items": [
+						"pipelinq:clientRequests"
+					]
+				},
+				{
+					"title": "Facturen en contract",
+					"titles": {
+						"en": "Invoices and contract"
+					},
+					"items": [
+						"shillinq:salesInvoices",
+						"pipelinq:clientContracts"
+					]
+				}
+			],
+			"labels": {
+				"pipelinq:clientRequests": {
+					"nl": "Tickets",
+					"en": "Tickets"
+				},
+				"pipelinq:clientContracts": {
+					"nl": "Contract",
+					"en": "Contract"
+				},
+				"shillinq:salesInvoices": {
+					"nl": "Facturen",
+					"en": "Invoices"
+				}
+			},
+			"leaveOut": [
+				"cases",
+				"tasks",
+				"access",
+				"decidiq:citizenReactions",
+				"decidiq:citizenVotes",
+				"decidiq:citizenBudgetProposals",
+				"decidiq:citizenNotifications",
+				"decidiq:citizenSubscriptions",
+				"decidiq:publicCalendar",
+				"decidiq:publicBroadcasts",
+				"decidiq:motionsOpenForAdvice",
+				"opencatalogi:dossiers",
+				"opencatalogi:zoekopdrachten",
+				"pipelinq:requests",
+				"pipelinq:complaints",
+				"pipelinq:questions",
+				"pipelinq:myQuestions",
+				"pipelinq:ownRequests",
+				"pipelinq:ownComplaints",
+				"pipelinq:customerLoyalty",
+				"pipelinq:customerBookings",
+				"pipelinq:quotes",
+				"pipelinq:leads",
+				"zaakafhandelapp:citizenZaken",
+				"zaakafhandelapp:citizenTaken",
+				"zaakafhandelapp:citizenBerichten",
+				"shillinq:invoices",
+				"shillinq:projectInvoices",
+				"shillinq:quotes",
+				"shillinq:salesOrders",
+				"shillinq:contracts",
+				"shillinq:paymentRequests",
+				"shillinq:requestPayments",
+				"shillinq:subscriptions",
+				"planninq:clientProjects",
+				"planninq:clientAppointments",
+				"pipelinq:clientComplaints",
+				"pipelinq:clientContactmoments"
+			]
+		},
+		"footer": {
+			"description": "Vraag over je omgeving, je gebruikers of je contract? Mail ons, we helpen je graag.",
+			"colophon": "Common Ground is het programma van de Vereniging van Nederlandse Gemeenten. commonground.nu wordt aangeboden door Conduction B.V. powered by Conduction",
+			"cta": {
+				"label": "Contact en openingstijden",
+				"href": "https://commonground.nu/contact"
+			},
+			"contact": {
+				"title": "Contact",
+				"lines": [
+					{
+						"text": "support@commonground.nu",
+						"href": "mailto:support@commonground.nu"
+					},
+					{
+						"text": "Werkdagen 8.00 tot 18.00 uur"
+					},
+					{
+						"text": "Storingen: 24 uur per dag"
+					}
+				]
+			},
+			"translations": {
+				"en": {
+					"description": "A question about your environment, your users or your contract? Mail us, we are happy to help.",
+					"colophon": "Common Ground is the programme of the Association of Netherlands Municipalities. commonground.nu is offered by Conduction B.V. powered by Conduction",
+					"cta": {
+						"label": "Contact and opening hours"
+					},
+					"contact": {
+						"title": "Contact",
+						"lines": [
+							{
+								"text": "support@commonground.nu",
+								"href": "mailto:support@commonground.nu"
+							},
+							{
+								"text": "Working days 8.00 to 18.00"
+							},
+							{
+								"text": "Outages: 24 hours a day"
+							}
+						]
+					}
+				}
+			}
+		}
+	},
+	"forms": [],
+	"menus": [
+		{
+			"locale": "nl",
+			"title": "Hoofdmenu",
+			"position": 0,
+			"items": [
+				{
+					"order": 1,
+					"name": "Wat je krijgt",
+					"link": "https://commonground.nu/wat-je-krijgt"
+				},
+				{
+					"order": 2,
+					"name": "De apps",
+					"link": "https://commonground.nu/apps"
+				},
+				{
+					"order": 3,
+					"name": "Pakketten",
+					"link": "https://commonground.nu/pakketten"
+				},
+				{
+					"order": 4,
+					"name": "Hoe het werkt",
+					"link": "https://commonground.nu/hoe-het-werkt"
+				},
+				{
+					"order": 5,
+					"name": "Vertrouwen",
+					"link": "https://commonground.nu/vertrouwen"
+				}
+			]
+		},
+		{
+			"locale": "nl",
+			"title": "Snel naar",
+			"position": 1,
+			"items": [
+				{
+					"order": 1,
+					"name": "Omgeving bestellen",
+					"link": "https://commonground.nu/pakketten"
+				},
+				{
+					"order": 2,
+					"name": "Facturen",
+					"link": "/mijn/shillinq/salesInvoices"
+				},
+				{
+					"order": 3,
+					"name": "De apps van DAWO",
+					"link": "https://commonground.nu/apps"
+				}
+			]
+		},
+		{
+			"locale": "nl",
+			"title": "Over deze website",
+			"position": 1,
+			"items": [
+				{
+					"order": 1,
+					"name": "Toegankelijkheid",
+					"link": "/toegankelijkheid"
+				},
+				{
+					"order": 2,
+					"name": "Privacy",
+					"link": "https://www.conduction.nl/privacy/"
+				},
+				{
+					"order": 3,
+					"name": "Open source",
+					"link": "https://github.com/ConductionNL"
+				}
+			]
+		},
+		{
+			"locale": "en",
+			"title": "Main menu",
+			"position": 0,
+			"items": [
+				{
+					"order": 1,
+					"name": "What you get",
+					"link": "https://commonground.nu/wat-je-krijgt"
+				},
+				{
+					"order": 2,
+					"name": "The apps",
+					"link": "https://commonground.nu/apps"
+				},
+				{
+					"order": 3,
+					"name": "Packages",
+					"link": "https://commonground.nu/pakketten"
+				},
+				{
+					"order": 4,
+					"name": "How it works",
+					"link": "https://commonground.nu/hoe-het-werkt"
+				},
+				{
+					"order": 5,
+					"name": "Trust",
+					"link": "https://commonground.nu/vertrouwen"
+				}
+			]
+		},
+		{
+			"locale": "en",
+			"title": "Go to",
+			"position": 1,
+			"items": [
+				{
+					"order": 1,
+					"name": "Order an environment",
+					"link": "https://commonground.nu/pakketten"
+				},
+				{
+					"order": 2,
+					"name": "Invoices",
+					"link": "/mijn/shillinq/salesInvoices"
+				},
+				{
+					"order": 3,
+					"name": "The apps of DAWO",
+					"link": "https://commonground.nu/apps"
+				}
+			]
+		},
+		{
+			"locale": "en",
+			"title": "About this website",
+			"position": 1,
+			"items": [
+				{
+					"order": 1,
+					"name": "Accessibility",
+					"link": "/toegankelijkheid"
+				},
+				{
+					"order": 2,
+					"name": "Privacy",
+					"link": "https://www.conduction.nl/privacy/"
+				},
+				{
+					"order": 3,
+					"name": "Open source",
+					"link": "https://github.com/ConductionNL"
+				}
+			]
+		}
+	],
+	"pages": [
+		{
+			"route": "/",
+			"title": "Mijn commonground.nu",
+			"summary": "Het portaal van je DAWO-omgeving: je gebruikers, je apps, je updates, je tickets en je contract op één plek.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 4,
+						"tone": "primary-light"
+					}
+				],
+				"widgets": [
+					{
+						"id": "mcg-start-01-heading",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 7,
+						"gridHeight": 1,
+						"props": {
+							"text": "Mijn commonground.nu",
+							"level": 1
+						}
+					},
+					{
+						"id": "mcg-start-02-lead",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 7,
+						"gridHeight": 1,
+						"props": {
+							"text": "Het portaal van je DAWO-omgeving. Eén plek voor je gebruikers, je apps, je updates, je tickets en je contract.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mcg-start-03-points",
+						"widgetKey": "nlList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 7,
+						"gridHeight": 1,
+						"props": {
+							"display": "checks",
+							"items": [
+								"Zie in één oogopslag of alles werkt.",
+								"Nodig collega's uit en beheer groepen.",
+								"Zet apps aan, volg updates, open een ticket."
+							]
+						}
+					},
+					{
+						"id": "mcg-start-04-powered",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 7,
+						"gridHeight": 1,
+						"props": {
+							"text": "powered by Conduction"
+						}
+					},
+					{
+						"id": "mcg-start-05-signin",
+						"widgetKey": "nlSignIn",
+						"gridX": 7,
+						"gridY": 0,
+						"gridWidth": 5,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Inloggen",
+							"display": "card",
+							"tone": "outline",
+							"intro": "Je logt in met het account van je organisatie. Werkt dat niet, dan kun je verder met je e-mailadres. Je account is beveiligd met een tweede stap.",
+							"buttonLabel": "Inloggen",
+							"note": "Nog geen omgeving? Vraag er een aan.",
+							"noteLink": {
+								"label": "Omgeving aanvragen",
+								"href": "https://commonground.nu/aanvragen"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/",
+			"title": "Mijn commonground.nu",
+			"summary": "The portal of your DAWO environment: your users, your apps, your updates, your tickets and your contract in one place.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 4,
+						"tone": "primary-light"
+					}
+				],
+				"widgets": [
+					{
+						"id": "mcg-start-01-heading",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 7,
+						"gridHeight": 1,
+						"props": {
+							"text": "Mijn commonground.nu",
+							"level": 1
+						}
+					},
+					{
+						"id": "mcg-start-02-lead",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 7,
+						"gridHeight": 1,
+						"props": {
+							"text": "The portal of your DAWO environment. One place for your users, your apps, your updates, your tickets and your contract.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mcg-start-03-points",
+						"widgetKey": "nlList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 7,
+						"gridHeight": 1,
+						"props": {
+							"display": "checks",
+							"items": [
+								"See at a glance whether everything works.",
+								"Invite colleagues and manage groups.",
+								"Turn apps on, follow updates, open a ticket."
+							]
+						}
+					},
+					{
+						"id": "mcg-start-04-powered",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 7,
+						"gridHeight": 1,
+						"props": {
+							"text": "powered by Conduction"
+						}
+					},
+					{
+						"id": "mcg-start-05-signin",
+						"widgetKey": "nlSignIn",
+						"gridX": 7,
+						"gridY": 0,
+						"gridWidth": 5,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Log in",
+							"display": "card",
+							"tone": "outline",
+							"intro": "You log in with your organisation's account. If that does not work, you can go on with your e-mail address. Your account is protected by a second step.",
+							"buttonLabel": "Log in",
+							"note": "No environment yet? Ask for one.",
+							"noteLink": {
+								"label": "Ask for an environment",
+								"href": "https://commonground.nu/aanvragen"
+							}
+						}
+					}
+				]
+			}
+		}
+	],
+	"news": [],
+	"glossary": []
+}
