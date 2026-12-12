@@ -24,7 +24,6 @@ of widgets in the same shape as a page's grid body.
 - **GIVEN** an editor of the organisation `gemeente-voorbeeld`, which owns two portals
 - **WHEN** the editor opens Shared blocks in the portaliq admin and creates "Contact and opening hours" with one text widget
 - **THEN** the block is listed under Shared blocks with status draft and no portal
-- @e2e exclude covered by tests/e2e/site-shared-page-blocks.spec.ts once T05 lands
 
 ### Requirement: A page shows a shared block it places (REQ-SPB-002)
 

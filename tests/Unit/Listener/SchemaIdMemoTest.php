@@ -28,10 +28,39 @@ class SchemaIdMemoTest extends TestCase {
 			/** @var array<int, array<string, string>> */
 			public array $asked = [];
 
+			/** @var array<string, array{0: string, 1: string}> Owner (application, slug) per schema id. */
+			public array $owners = [];
+
+			/** @var array<int, string> The ids find() was asked for. */
+			public array $found = [];
+
 			/**
 			 * @param array<string, int|null> $ids The id per slug.
 			 */
 			public function __construct(public array $ids) {
+			}
+
+			/**
+			 * The schema with the id, as OpenRegister's find() gives it.
+			 */
+			public function find(string|int $id, ?array $_extend = [], bool $_rbac = true, bool $_multitenancy = true): object {
+				$this->found[] = (string)$id;
+				if (isset($this->owners[(string)$id]) === false) {
+					throw new \RuntimeException('Schema not found');
+				}
+
+				return new class(...$this->owners[(string)$id]) {
+					public function __construct(private string $application, private string $slug) {
+					}
+
+					public function getApplication(): string {
+						return $this->application;
+					}
+
+					public function getSlug(): string {
+						return $this->slug;
+					}
+				};
 			}
 
 			/**
@@ -87,4 +116,39 @@ class SchemaIdMemoTest extends TestCase {
 		$this->assertSame('8', (new SchemaIdMemo())->idOf(mapper: $second, slug: 'portal'));
 		$this->assertCount(1, $second->asked);
 	}//end testAnotherMapperStartsEmpty()
+	public function testAnotherAppsSchemaIsAnsweredWithoutASlugLookup(): void {
+		$mapper = self::mapper(['portal' => 7]);
+		$mapper->owners['40'] = ['openregister', 'portal'];
+		$mapper->owners['41'] = ['portaliq', 'page'];
+
+		$this->assertFalse((new SchemaIdMemo())->isSchema(mapper: $mapper, schemaId: '40', slug: 'portal'));
+		$this->assertFalse((new SchemaIdMemo())->isSchema(mapper: $mapper, schemaId: '41', slug: 'portal'));
+		$this->assertSame([], $mapper->asked);
+		$this->assertTrue((new SchemaIdMemo())->isForeign(mapper: $mapper, schemaId: '40'));
+		$this->assertFalse((new SchemaIdMemo())->isForeign(mapper: $mapper, schemaId: '41'));
+	}//end testAnotherAppsSchemaIsAnsweredWithoutASlugLookup()
+
+	public function testAPossibleMatchIsStillComparedById(): void {
+		$mapper = self::mapper(['portal' => 7]);
+		$mapper->owners['7'] = ['portaliq', 'Portal'];
+		// A second portaliq row under the same slug is not the guarded one.
+		$mapper->owners['8'] = ['portaliq', 'portal'];
+
+		$this->assertTrue((new SchemaIdMemo())->isSchema(mapper: $mapper, schemaId: '7', slug: 'portal'));
+		$this->assertFalse((new SchemaIdMemo())->isSchema(mapper: $mapper, schemaId: '8', slug: 'portal'));
+		$this->assertCount(1, $mapper->asked);
+	}//end testAPossibleMatchIsStillComparedById()
+
+	public function testAnUnreadableSchemaFallsBackToTheSlugLookup(): void {
+		$mapper = self::mapper(['portal' => 7]);
+
+		$this->assertTrue((new SchemaIdMemo())->isSchema(mapper: $mapper, schemaId: '7', slug: 'portal'));
+		$this->assertFalse((new SchemaIdMemo())->isSchema(mapper: $mapper, schemaId: 'not-an-id', slug: 'portal'));
+		$this->assertFalse((new SchemaIdMemo())->isSchema(mapper: $mapper, schemaId: '', slug: 'portal'));
+		$this->assertFalse((new SchemaIdMemo())->isForeign(mapper: $mapper, schemaId: '9'));
+		// A schema with no owner recorded is left to the slug lookup too.
+		$mapper->owners['10'] = ['', 'portal'];
+		$this->assertFalse((new SchemaIdMemo())->isForeign(mapper: $mapper, schemaId: '10'));
+		$this->assertSame(['7', '9', '10'], $mapper->found);
+	}//end testAnUnreadableSchemaFallsBackToTheSlugLookup()
 }//end class

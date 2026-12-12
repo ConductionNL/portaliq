@@ -147,6 +147,25 @@ class PagePortalGuardListenerTest extends TestCase {
 	}
 
 	/**
+	 * An object without a schema is no page: on an unknown portal it is still left alone.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectWithoutASchemaIsLeftAlone(): void {
+		if (class_exists(class: ObjectEntity::class) === false) {
+			$this->markTestSkipped(message: 'OpenRegister is not installed in this environment.');
+		}
+
+		$entity = $this->page(portal: 'woo');
+		$entity->setSchema('');
+		$event = new ObjectCreatingEvent(object: $entity);
+
+		$this->listener()->handle(event: $event);
+
+		$this->assertFalse(condition: $event->isPropagationStopped());
+	}//end testAnObjectWithoutASchemaIsLeftAlone()
+
+	/**
 	 * An event that is neither the creating nor the updating event is not
 	 * looked at: the schema mapper is never asked.
 	 *

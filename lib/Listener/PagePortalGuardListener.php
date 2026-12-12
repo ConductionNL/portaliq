@@ -111,13 +111,11 @@ class PagePortalGuardListener implements IEventListener {
 		}
 
 		try {
-			$page = (new SchemaIdMemo())->idOf(mapper: $this->container->get('OCA\\OpenRegister\\Db\\SchemaMapper'), slug: 'page');
+			return (new SchemaIdMemo())->isSchema(mapper: $this->container->get('OCA\\OpenRegister\\Db\\SchemaMapper'), schemaId: $schema, slug: 'page');
 		} catch (Throwable $e) {
 			$this->logger->warning('Portaliq: page portal guard could not read the schema', ['reason' => $e->getMessage()]);
 			return false;
 		}
-
-		return $page !== null && $schema === $page;
 	}//end isPage()
 
 	/**

@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  * The page after "Send me a sign-in link" (board zuidwaard/PtSignIn): its text, never anything else.
  */
 #[CoversClass(PortalLinkSentText::class)]
-#[UsesClass(PortalSignInText::class)]
+#[CoversClass(PortalSignInText::class)]
 #[UsesClass(PortalSignInOverlay::class)]
 class PortalLinkSentTextTest extends TestCase {
 
@@ -86,6 +86,19 @@ class PortalLinkSentTextTest extends TestCase {
 		$this->assertNull(actual: $text->project(source: ['title' => 'Kijk in je mail']));
 		$this->assertNull(actual: $text->project(source: ['card' => ['title' => 'Inloglink gestuurd']]));
 	}//end testWithoutAHeadingOrACardTitleThereIsNoPage()
+
+
+	/**
+	 * A text stored as a list or a map is left out, not cast.
+	 *
+	 * @return void
+	 */
+	public function testATextThatIsNotAScalarIsLeftOut(): void {
+		$sent = (new PortalLinkSentText())->project(source: ['title' => 'T', 'intro' => ['We hebben', 'gestuurd'], 'card' => ['title' => 'C']]);
+
+		$this->assertSame(expected: 'T', actual: $sent['title']);
+		$this->assertArrayNotHasKey(key: 'intro', array: $sent);
+	}//end testATextThatIsNotAScalarIsLeftOut()
 
 
 	/**

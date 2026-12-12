@@ -4024,6 +4024,18 @@ body:has(.pq-site) {
 	min-inline-size: 0;
 }
 
+/* A part that draws as if it were not there (`display: contents`) hands its
+   blocks to this row as flex items of their own: each takes the full line
+   too, so a portal's note stands under the card it belongs to and not beside
+   it (board zuidwaard/PtAccount, the e-mail note under Contactgegevens). */
+.pq-site:has(.pq-site__header--designed)
+	.pq-contribution-page:has(> .pq-record__head)
+	> .pq-contribution-page__part--all
+	> :not(.pq-action-block) {
+	flex: 0 0 100%;
+	min-inline-size: 0;
+}
+
 .pq-site:has(.pq-site__header--designed)
 	.pq-contribution-page:has(> .pq-record__head)
 	> .pq-action-block {

@@ -62,6 +62,12 @@ final class ListenerRegistrar {
 	 * @spec exclude Structural composition root, no functional requirement.
 	 */
 	public function register(IRegistrationContext $context): void {
+		// First, so every later listener of the same write reads the
+		// contribution provider's pages and forms afresh.
+		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class, ObjectDeletedEvent::class] as $event) {
+			$context->registerEventListener($event, ContributionReadsResetListener::class);
+		}
+
 		$this->registerCmsListeners(context: $context);
 		$this->registerRecordChangeListener(context: $context);
 		$this->registerBindingJourney(context: $context);
