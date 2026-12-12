@@ -370,6 +370,7 @@ test.describe('a search with a term can be sorted by relevance', () => {
 	test.setTimeout(120_000)
 
 	// @e2e openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#scenario-a-visitor-gets-the-best-matches-first
+	// @e2e portal-federated-search::a-visitor-gets-the-best-matches-first
 	test('REQ-SSR-001: a search for "parkeervergunning" opens on "Beste match" with the matching publication first', async ({
 		page,
 	}) => {
@@ -397,6 +398,7 @@ test.describe('a search with a term can be sorted by relevance', () => {
 	})
 
 	// @e2e openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#scenario-no-term-no-relevance-option
+	// @e2e portal-federated-search::no-term-no-relevance-option
 	test('REQ-SSR-001: without a term "Beste match" is not among the options', async ({
 		page,
 	}) => {
@@ -419,6 +421,7 @@ test.describe('a search with a term can be sorted by relevance', () => {
 	})
 
 	// @e2e openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#scenario-a-screen-reader-user-hears-the-match
+	// @e2e portal-federated-search::a-screen-reader-user-hears-the-match
 	test('REQ-SSR-003: a ranked result link is described to assistive technology with its score, hidden from sight', async ({
 		page,
 	}) => {
