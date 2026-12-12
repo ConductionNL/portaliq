@@ -52,6 +52,7 @@ final class SchemaWriteGuardProbe {
  * open with a warning when the lookup is unavailable.
  *
  * @covers \OCA\Portaliq\Listener\SchemaWriteGuard
+ * @uses \OCA\Portaliq\Listener\SchemaIdMemo
  */
 class SchemaWriteGuardLookupTest extends TestCase {
 

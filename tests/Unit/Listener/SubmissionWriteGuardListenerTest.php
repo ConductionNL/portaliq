@@ -23,6 +23,7 @@ use Psr\Log\NullLogger;
  * the write; linking a form and the receipt's own fields still may.
  *
  * @covers \OCA\Portaliq\Listener\SubmissionWriteGuardListener
+ * @uses \OCA\Portaliq\Listener\SchemaIdMemo
  *
  * @spec openspec/specs/supplier-portal/spec.md#requirement-an-employee-can-link-a-submission-to-the-request-form-it-came-through
  */

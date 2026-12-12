@@ -49,6 +49,7 @@ use OCA\Portaliq\Service\Assistant\PublicSourceScope;
  * @uses   \OCA\Portaliq\Kernel\Support\BearerSessionResolver
  * @uses   \OCA\Portaliq\Auth\PortalAuthConfig
  * @uses   \OCA\Portaliq\Kernel\Support\SessionTrust
+ * @uses \OCA\Portaliq\Service\PortalLocales
  */
 class ContentControllerGateGoldenTest extends TestCase {
 

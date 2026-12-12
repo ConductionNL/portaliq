@@ -18,6 +18,7 @@ use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
 use OCP\EventDispatcher\Event;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use OCA\Portaliq\Listener\SchemaIdMemo;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -34,6 +35,7 @@ use RuntimeException;
  */
 #[CoversClass(PagePortalGuardListener::class)]
 #[UsesClass(PortalSlugLookup::class)]
+#[UsesClass(SchemaIdMemo::class)]
 class PagePortalGuardListenerTest extends TestCase {
 
 	private const PAGE_SCHEMA = 64;
