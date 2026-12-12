@@ -13,13 +13,11 @@ When decidiq is installed, the example site's meetings page MUST hold a public r
 - GIVEN decidiq published the agenda of the council meeting where the Lindelaan lighting was decided
 - WHEN a resident opens "Vergaderingen en stukken"
 - THEN she sees the meeting listed, can search for it with "Zoek een vergadering", and opening it shows the agenda
-- @e2e exclude pinned by `ExampleSiteCatalogueTest::testTheCouncilPagesReadDecidiqsPublishedRecords`; the block itself is covered by `tests/public-records.spec.mjs`
 
 #### Scenario: A site without decidiq
 - GIVEN an instance without decidiq
 - WHEN the example site is installed
 - THEN "Vergaderingen en stukken" shows its text and no page links to the decisions page
-- @e2e exclude pinned by `ExampleSiteCatalogueTest::testWithoutDecidiqTheCouncilPagesKeepTheirText`
 
 ### Requirement: An editor MUST be able to place a public record list on a site page (REQ-SCR-005)
 
@@ -52,7 +50,6 @@ With `?record=<id>` the block MUST show the record on the same page, laid out as
 - GIVEN a link to a person who is no longer listed
 - WHEN a visitor opens it
 - THEN the page says "Deze pagina bestaat niet (meer)." (the portal's not-found page, board NotFound) and answers 404
-- @e2e exclude pinned by `PublicRecordControllerTest::testAnUnlistedRecordIsNotFound`
 
 ### Requirement: A named reader MUST find confidential papers in the resident area (REQ-SCR-007)
 

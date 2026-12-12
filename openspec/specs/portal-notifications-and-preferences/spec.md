@@ -53,7 +53,6 @@ When OpenRegister reports an update to a record of a collection with a change ru
 - **GIVEN** the same rule
 - **WHEN** a handler changes only an internal note on the case
 - **THEN** no message is written and nothing is dispatched
-- @e2e exclude pinned by PortalRecordChangeListenerTest::testUnchangedFieldDoesNothing
 
 ### Requirement: A resident is not told about their own change (REQ-NAP-003)
 
@@ -63,7 +62,6 @@ A change portaliq writes on the resident's behalf SHALL NOT produce a change mes
 - **GIVEN** a rule on a field the resident may amend
 - **WHEN** the resident saves a correction from the case screen
 - **THEN** no change message appears in their own inbox
-- @e2e exclude pinned by PortalRecordChangeListenerTest::testResidentsOwnWriteIsNotReported
 
 ### Requirement: A case app's message triggers an e-mail (REQ-NAP-004)
 
@@ -89,7 +87,6 @@ A message or e-mail about a record SHALL carry a link that opens the portal on t
 - **GIVEN** a link to someone else's case
 - **WHEN** a resident follows it and signs in
 - **THEN** the case screen says the case is not theirs and shows none of its data
-- @e2e exclude pinned by tests/open-record.spec.mjs (rowFor reads only the resident's own scoped rows)
 
 ### Requirement: The e-mail says what kind of thing happened, and nothing more (REQ-NAP-006)
 
@@ -109,19 +106,16 @@ A resident SHALL be able to switch e-mail and push on or off separately for "Cha
 - **GIVEN** a resident who switched e-mail off for case changes
 - **WHEN** a handler changes their case status
 - **THEN** the inbox message is written and no e-mail is sent
-- @e2e exclude pinned by NotificationDispatchJobTest::testKindEmailOffSendsNoEmail
 
 #### Scenario: Push on for messages
 - **GIVEN** a resident with a registered device who switched push on for new messages
 - **WHEN** a handler writes to them
 - **THEN** a push arrives, unless their quiet hours hold it back
-- @e2e exclude pinned by NotificationDispatchJobTest::testKindPushOnSendsAPush
 
 #### Scenario: Another account's choices are out of reach
 - **GIVEN** a resident's session
 - **WHEN** they send preferences naming another account
 - **THEN** only their own account changes
-- @e2e exclude pinned by PortalAccountSelfControllerTest::testPreferencesAreTheCallersOwn
 
 ### Requirement: The choices live on the inbox page (REQ-NAP-008)
 
@@ -142,7 +136,6 @@ A change rule MAY declare `recipients` with a `field` of the record and a `claim
 - **WHEN** the teacher moves the booking from `booked` to `acknowledged`
 - **THEN** Fatima's inbox holds one new message about the booking, and the rule's key is dispatched for her account only
 - **AND** an account holding the same value under another app's claim, and a withdrawn account, are not told
-- @e2e exclude Needs a teacher action in learniq and a guardian portal session on one instance; pinned by ClaimAddressedChangeNoticeTest::testTheGuardianWhoseClaimTheRecordHoldsIsTold with OpenRegister's real events, and checked live on the primary-school instance (learniq claim-addressed booking notice)
 
 #### Scenario: Another family's guardian is not told
 - **GIVEN** an account holding the claim value on the record that the collection's scoped read refuses
@@ -154,7 +147,6 @@ A change rule MAY declare `recipients` with a `field` of the record and a `claim
 - **GIVEN** a booking without a `guardianRef`
 - **WHEN** it changes
 - **THEN** no account is looked for, no message is written and nothing is dispatched
-- @e2e exclude pinned by ClaimAddressedChangeNoticeTest::testNoClaimValueNoMessage
 
 ### Requirement: A change rule may say in its own words what happened (REQ-NAP-013)
 
@@ -164,19 +156,16 @@ A change rule MAY declare `messages`, a map from a new value of its field to a `
 - **GIVEN** the bookings rule with a Dutch message for `acknowledged` reading "De leerkracht heeft uw gesprekstijd bevestigd: {startsAt|datetime}, met {teacherName}."
 - **WHEN** the teacher acknowledges the booking for 13 October 2026 at 18:00 with J. de Vries, on a portal whose language is Dutch
 - **THEN** the message body reads "De leerkracht heeft uw gesprekstijd bevestigd: 13-10-2026 18:00, met J. de Vries."
-- @e2e exclude pinned by ClaimAddressedChangeNoticeTest::testTheGuardianWhoseClaimTheRecordHoldsIsTold
 
 #### Scenario: A decline carries the teacher's note
 - **GIVEN** a message for `declined` with `{declineNote}`
 - **WHEN** the teacher declines with the note "Ik ben ziek"
 - **THEN** the message body contains "Ik ben ziek"
-- @e2e exclude pinned by ClaimAddressedChangeNoticeTest::testADeclineCarriesTheTeachersNote
 
 #### Scenario: A value without words is not reported
 - **GIVEN** the same rule, with no message for `cancelled`
 - **WHEN** the booking moves to `cancelled`
 - **THEN** no message is written and nothing is dispatched
-- @e2e exclude pinned by ClaimAddressedChangeNoticeTest::testAValueWithoutAMessageIsNotReported
 
 #### Scenario: A placeholder on an unprojected field drops the rule
 - **GIVEN** a message whose body names a field the collection does not project
@@ -251,7 +240,6 @@ write only `read`, on the bearer's own notice.
 - **GIVEN** a case app that declares an inbox collection
 - **WHEN** the resident reads their inbox
 - **THEN** its messages and portaliq's own notices are in one list, newest first
-- @e2e exclude pinned by PortalInboxReaderTest::testAResidentSeesTheirOwnPortalMessagesAlongsideAContributedInbox
 
 ### Requirement: A receipt, a notification mail and a task notice are written in the portal's language only
 
@@ -261,7 +249,6 @@ The submission receipt (`SubmissionReceiptService`), the notification e-mail and
 - GIVEN the organisation's portal lists `en` as its first locale
 - WHEN a resident sends a form
 - THEN the receipt's subject reads "Confirmation of receipt, reference WMEBV-..." and carries no Dutch line
-- @e2e exclude pinned by `SubmissionReceiptServiceTest::testTheReceiptIsInThePortalsLanguageOnly`
 
 #### Scenario: The notification mail of a portal with no locale
 - GIVEN the organisation's portal names no locale
@@ -304,7 +291,6 @@ of loaded rows not marked read, also when notices arrived after sign-in.
 - **AND** a background job writes 6 more notices for them
 - **WHEN** they open the inbox
 - **THEN** the badge says 8
-- @e2e exclude the e2e drives the API, not a renderer; pinned by tests/inbox-unread.spec.mjs (React portal) and tests/site-inbox-pages.spec.mjs (Vue site)
 
 ### Requirement: The inbox does not repeat the open link in the text (REQ-NAP-012)
 
@@ -318,13 +304,11 @@ it. In a list line it SHALL keep the line's title. Every other address SHALL sta
 - **AND** its record link is that question, which a page of the resident shows
 - **WHEN** the resident opens the inbox
 - **THEN** the row reads "Er is een antwoord op uw vraag "X"." and has "Openen"
-- @e2e exclude the text is a pure function of the row; pinned by tests/inbox-open-link.spec.mjs
 
 #### Scenario: An address that leads elsewhere
 - **GIVEN** a notice whose address leads to another record or route than its "Open" button
 - **WHEN** the resident opens the inbox
 - **THEN** the body shows the address as written
-- @e2e exclude the text is a pure function of the row; pinned by tests/inbox-open-link.spec.mjs
 
 ### Requirement: The inbox shows other site addresses as named links (REQ-NAP-013)
 
@@ -339,13 +323,11 @@ address and "Bekijk de link" for any other. An address outside this site SHALL s
 - **GIVEN** the notice "Wij hebben het besluit ... gepubliceerd. Lees het besluit en de openbaar gemaakte documenten hier: <site>?route=/publicatie/<id>"
 - **WHEN** the resident opens the inbox
 - **THEN** the row reads "Wij hebben het besluit ... gepubliceerd." followed by the link "Bekijk de publicatie"
-- @e2e exclude the text is a pure function of the row; pinned by tests/inbox-open-link.spec.mjs
 
 #### Scenario: An address outside this site
 - **GIVEN** a notice body with an address on another origin, or outside `/apps/portaliq/site`
 - **WHEN** the resident opens the inbox
 - **THEN** the address shows as plain text and no link is made of it
-- @e2e exclude the text is a pure function of the row; pinned by tests/inbox-open-link.spec.mjs
 
 ### Requirement: Another app's notice with a declared rule key MUST be sent by email (REQ-WJE-006)
 
@@ -397,13 +379,11 @@ An inbox collection MAY name a sender role field, an about field with an optiona
 - **GIVEN** learniq projects sender role "Praktijkopleider, Bakker Techniek BV", about "Uren week 40" and action `{label: Uren aanpassen, href: /mijn/bpv-uren/2026-09-29}`
 - **WHEN** Milan opens the notice
 - **THEN** he reads the role line, "Over: Uren week 40", and the button "Uren aanpassen" that opens that day
-- @e2e exclude spec-only proposal; component asserted in `node --test`, flow in learniq's `tests/e2e/portal-design/esdoornveen.spec.ts`
 
 #### Scenario: An address outside the portal
 - **GIVEN** an action whose address is `https://example.org/pay`
 - **WHEN** the notice is opened
 - **THEN** no button is shown
-- @e2e exclude guard asserted in `node --test`
 
 ### Requirement: The inbox may be filtered by tabs and marked read at once
 
@@ -413,7 +393,6 @@ The inbox page MAY declare tabs: all, unread with its count, and one tab per dec
 - **GIVEN** Milan has two unread notices of six
 - **WHEN** he opens Berichten
 - **THEN** the tab reads "Ongelezen (2)" and shows those two
-- @e2e exclude spec-only proposal
 
 ### Requirement: A portal may draw a message's sender and record on one line
 
@@ -430,13 +409,11 @@ true, the page MUST keep the separate lines.
 - **WHEN** the employer opens Berichten
 - **THEN** under the notice's text one line reads 'Rob Maas, administratie · bij inschrijving I-2026-0412', the enrolment a link to its page
 - **AND** no 'Over: inschrijving I-2026-0412' line is shown
-- @e2e exclude rendering asserted in `node --test` (tests/site-inbox-fields.spec.mjs); live check recorded in the change's tasks
 
 #### Scenario: a portal without the setting
 - **GIVEN** a portal without `inboxFromLine`
 - **WHEN** a resident opens Berichten
 - **THEN** the sender and the 'Over:' line stay above the text
-- @e2e exclude asserted in `node --test`
 
 ### Requirement: An inbox shows a conversation once, with its earlier messages under the opened one
 
@@ -454,13 +431,11 @@ collection without `threadField` MUST read as before: every message its own row.
 - **THEN** the list shows that conversation once, by Kees's message of today
 - **AND** the tabs read "Alle (6)", "Nieuw (2)", "Over mijn project (4)" and "Facturen (1)"
 - **AND** opening it shows "Eerder in dit gesprek" with Kees on 1 December and Wilma on 30 November
-- @e2e exclude grouping asserted in `node --test` (tests/inbox-conversations.spec.mjs); live check recorded in pipelinq's client-messages-in-the-customer-portal T05
 
 #### Scenario: a collection without a thread field
 - **GIVEN** an inbox collection without `threadField`
 - **WHEN** a resident opens Berichten
 - **THEN** every message is its own row, and an opened message shows no earlier messages
-- @e2e exclude asserted in `node --test`
 
 ### Requirement: News reaches a resident only after they opt in (REQ-NAP-014)
 
@@ -488,7 +463,6 @@ There SHALL be no SMS choice while no SMS transport exists.
 - **GIVEN** no contribution on the portal declares a news rule
 - **WHEN** a resident opens the notification settings
 - **THEN** the settings show "Wijzigingen in uw zaken" and "Nieuwe berichten" only
-- @e2e exclude asserted in `node --test` (tests/news-choice.spec.mjs)
 
 ### Requirement: A portal may show its messages as a list beside the open message
 

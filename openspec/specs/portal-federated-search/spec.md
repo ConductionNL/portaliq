@@ -14,13 +14,11 @@ The worded part at the top of the site's publication page MUST show the title, t
 - WHEN a visitor opens its page on the site
 - THEN the page shows the summary, "Publicatiedatum", "Informatiecategorie: Woo-verzoeken en -besluiten" and the theme's name
 - AND no Plooi or retention label, no `infocat014` and no theme or organisation id appears
-- @e2e exclude pinned by `tests/publication-documents.spec.mjs` ("the publication page renders the summary and the visitor rows, no internal field")
 
 #### Scenario: The category filter names its categories
 - GIVEN the search answers with category buckets `infocat014` and `infocat016`
 - WHEN the filter column renders
 - THEN the checkboxes read "Woo-verzoeken en -besluiten" and "Beschikkingen"
-- @e2e exclude pinned by `tests/publication-documents.spec.mjs` ("the category filter shows names")
 
 ### Requirement: The publication page MUST end with an "All details" table of every stored property
 
@@ -42,26 +40,22 @@ Rows: `srch-detail-generic-properties` (portaliq matrix).
 - WHEN a visitor opens its page on the site
 - THEN the worded part shows "Informatiecategorie: Woo-verzoeken en -besluiten"
 - AND below it the "All details" table lists Woo category with `infocat014` and Source URL as a link to `https://example.org/besluit.pdf`
-- @e2e exclude pinned by `tests/publication-documents.spec.mjs` ("the publication page renders the summary and the visitor rows, no internal field")
 
 #### Scenario: A Dutch reader reads Dutch labels and names, not ids
 - GIVEN a publication of opencatalogi's publication schema on the Zuiddrecht site, with the site's organisation and two themes
 - WHEN a visitor reads its page in Dutch
 - THEN the "Alle gegevens" table labels the rows "Titel", "Samenvatting" and "Publicatiedatum" instead of "Title", "Summary" and "Publication date"
 - AND the organisation row reads "Gemeente Zuiddrecht" and the themes row the themes' names instead of their ids
-- @e2e exclude pinned by `tests/publication-documents.spec.mjs` ("the All details labels are the schema titles in the reader's language and related objects show their names")
 
 #### Scenario: The table spans the full grid below the article and the aside
 - GIVEN the Zuiddrecht publication page, whose article has an aside beside it
 - WHEN a visitor opens a publication
 - THEN "Alle gegevens" is a card of its own across the full width below both
-- @e2e exclude pinned by `tests/publication-documents.spec.mjs` ("a page can place the All details card as its own block across the grid") and `tests/site-woo-pages.spec.mjs`
 
 #### Scenario: Object metadata and empty values stay out of the table
 - GIVEN a publication whose `depublicationDate` is empty
 - WHEN a visitor opens its page
 - THEN the "All details" table has no row for `@self`, `id` or the depublication date
-- @e2e exclude pinned by `tests/publication-documents.spec.mjs` ("the All details table lists every stored property except metadata and empty values")
 
 ### Requirement: The save actions MUST show only to a signed-in resident who is offered them (REQ-WJE-001)
 
@@ -228,13 +222,11 @@ The federated search block MUST read its term from `_search`, or from `q` when o
 - GIVEN a link to `/zoeken?q=Lindelaan`
 - WHEN the resident opens it
 - THEN the search field holds "Lindelaan" and the results are for Lindelaan
-- @e2e exclude pinned by `tests/federated-search.spec.mjs` ("?q= opens the search for that term"); the block adopts `readSearchState()` on mount
 
 #### Scenario: She searches again
 - GIVEN the resident arrived with `?q=Lindelaan`
 - WHEN she searches for "fietspad"
 - THEN the address reads `q=fietspad` and reopening it shows the same search
-- @e2e exclude pinned by `tests/federated-search.spec.mjs` ("a visitor who came with q keeps q")
 
 ### Requirement: The organisation filter reads the organisation's name
 
@@ -246,7 +238,6 @@ The public site record MUST carry the id and the name of the portal's own organi
 - WHEN a visitor opens the Woo search
 - THEN the "Organisatie" filter reads "Gemeente Zuiddrecht (13)"
 - AND ticking it sends `organization=bacda7a4-…`
-- @e2e exclude pinned by `tests/publication-documents.spec.mjs` and `ContentControllerTest::testSiteNamesItsOrganisation`; the live check on the rehearsal follows the merge
 
 ### Requirement: The result page travels in the address (REQ-CRG-009)
 
@@ -256,7 +247,6 @@ The search block SHALL page its results by number, SHALL request the chosen page
 - **GIVEN** a search for "fietspad" with five pages of results
 - **WHEN** a visitor goes to page 3 and another visitor opens that page address
 - **THEN** the request carries `_page=3` and the second visitor sees page 3 of the same results
-- @e2e exclude the request shape is a pure URL build. Covered by `tests/federated-search.spec.mjs` ("sends the page", `_page`) and `tests/federated-search-reads-and-pages.spec.mjs` ("the search state reads every filter from the address").
 
 ### Requirement: The result count is announced (REQ-CRG-010)
 
@@ -265,12 +255,10 @@ When results load, the search block SHALL put the number of results, or that not
 #### Scenario: A search finds nothing
 - **WHEN** a visitor searches for a term with no results
 - **THEN** the live region reads "Zoekresultaten geladen. Geen resultaten gevonden." and focus stays in the search field
-- @e2e exclude the sentence is state the block computes from the loaded total, with no flow of its own beyond a search. Covered by `tests/federated-search.spec.mjs` (the live-region status, "and says so once in the live region").
 
 #### Scenario: A search finds twelve results
 - **WHEN** a visitor searches for a term with twelve results
 - **THEN** the live region names twelve results
-- @e2e exclude same as "A search finds nothing". Covered by `tests/federated-search.spec.mjs` (the counted live-region sentence).
 
 ### Requirement: The search box suggests publications while you type (REQ-SST-001)
 
@@ -812,4 +800,3 @@ OpenCatalogi answers a publication with `audience: signedIn` with 404 to an anon
 - **GIVEN** a page whose publication block is marked `signIn`
 - **WHEN** a visitor without a session opens a link to a sign-in publication
 - **THEN** the page says "Log in to read this publication" with a link to log in, not "Publication not found"
-@e2e exclude node: tests/signed-in-publication.spec.mjs

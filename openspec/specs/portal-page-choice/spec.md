@@ -80,7 +80,6 @@ action out is presentation only, not access control.
 - AND portal mijnoverheid-voorbeeld lists `dossiq:startParkeervergunningBewoners` and `dossiq:startBezoekersurenKopen` in `hiddenActions`
 - WHEN Esther van Dam opens her overview there
 - THEN "Wat kan ik regelen" offers neither action
-- @e2e exclude Aggregate filter; pinned by ActionChoiceTest and ActionChoiceTest::testAStartPageOfAHiddenActionGoesWithIt; checked live 2 Dec 2026
 
 #### Scenario: Another portal on the same instance still offers them
 

@@ -103,7 +103,6 @@ A portal MAY declare the sign-in mode `email-link`. A portal that does not decla
 - **GIVEN** Tom has an `email` portal account on the academy portal and the portal declares `email-link`
 - **WHEN** he enters his address, opens the mailed link within 15 minutes in the same browser and presses "Inloggen"
 - **THEN** he is signed in at assurance `low`, and the same link a second time answers that it was used
-- @e2e exclude spec-only proposal; the token rules asserted in PHPUnit
 
 #### Scenario: An account with a DigiD identity gets no link
 - **GIVEN** an account created by a DigiD login whose contact address is anna@example.nl

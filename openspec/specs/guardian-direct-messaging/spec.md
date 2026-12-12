@@ -162,7 +162,6 @@ On the messages page, a message the resident sent MUST show "Gelezen door {name}
 - GIVEN Fatima's message to juf Esra with `readAt` 5 October 2026 10:12
 - WHEN Fatima opens the conversation
 - THEN her message reads "Gelezen door Juf Esra op 5 oktober 2026, 10:12" under it
-- @e2e exclude pure function, covered by `node --test tests/site-messages-per-record.spec.mjs` ("her own message says when the other side read it")
 
 ### Requirement: The staff thread list names the resident, the record and what is unread
 

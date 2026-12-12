@@ -85,13 +85,11 @@ app scoped its variants to `:root` as well: 25 text nodes below AA as shipped,
 - **GIVEN** the theme app's `dark_variants` switch is off
 - **WHEN** the site renders
 - **THEN** no dark variant is linked
-- @e2e exclude pinned by PortalThemeResolverTest::testTheDarkVariantFollowsTheThemeAppSwitch
 
 #### Scenario: An older theme app whose variant applies on body alone
 - **GIVEN** an installed theme app whose dark variant has no `:root` scope
 - **WHEN** the site renders
 - **THEN** no dark variant is linked
-- @e2e exclude pinned by PortalThemeResolverTest::testABodyScopedDarkVariantIsNotLinked
 
 ### Requirement: An adopted theme MUST be contrast-checked against the surfaces the portal paints
 
@@ -161,7 +159,6 @@ House style widget then says so.
 - **WHEN** an administrator deletes the set in the theme app
 - **THEN** the portal shows without a house style
 - **AND** its House style widget says the theme app no longer offers the set
-- @e2e exclude pinned by PortalThemeChoiceTest::testATypedThemeTheAppDoesNotOfferIsNamedAsNotResolving
 
 A link to the source would let another instance change or remove what a live
 government portal looks like, at a moment nobody at that portal chose. The
@@ -174,7 +171,6 @@ is made, edited, shared and checked in one place.
 - **GIVEN** a custom set and no reachable `CustomTokenSetValidator`
 - **WHEN** a portal would link the set
 - **THEN** nothing is linked and the House style widget lists the set with the reason
-- @e2e exclude pinned by PortalCustomThemeSetsTest::testWithoutTheValidatorNothingIsLinked
 
 ### Requirement: A contrast verdict MUST say when nothing was measured
 
@@ -238,7 +234,6 @@ icon MAY keep that box.
 - **GIVEN** the Mijn Overheid example start page, whose hero notice ends in "Lees meer"
 - **WHEN** a visitor opens it at 1440 or 390 pixels wide
 - **THEN** "Lees meer" follows "met de stappen en de termijn." on the same line, not on a line of its own
-- @e2e exclude pinned by tests/site-look/inline-links.spec.mjs, measured live
 
 Measured on 5 Dec 2026 (Nextcloud 34, PostgreSQL 16): before, the link was a
 flex box on its own line and the notice was 90 px high; after, it is inline

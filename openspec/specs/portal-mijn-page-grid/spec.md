@@ -171,7 +171,6 @@ A second `portalPageGrid` for the same `portal`, `app` and `page` SHALL never be
 - **GIVEN** an editor who opened a Mijn page while it had no grid
 - **WHEN** another editor converts the page and the first then saves
 - **THEN** no write is sent, and the editor reads that the page already has a layout
-- @e2e exclude A race between two editors; covered by tests/mijn-grid-saver.spec.mjs
 
 ### Requirement: A preview account MUST be one the portal offers for preview, read only and logged (REQ-MPG-009)
 

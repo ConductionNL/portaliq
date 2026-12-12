@@ -11,7 +11,6 @@ On a portal with the designed header, `body` MUST read the set's document font, 
 MUST read the set's heading font unless a rule names that heading's own family.
 
 #### Scenario: Vaartveld
-@e2e exclude CSS checks in node: tests/site-look/designed-site-type.spec.mjs; measured on :8092 (proof run 2 instance)
 - GIVEN the vaartveld set, with Red Hat Text for text and Red Hat Display for headings
 - WHEN the home page renders
 - THEN `body` computes Red Hat Text and the hero heading Red Hat Display
@@ -24,7 +23,6 @@ status badge background for that kind. Each MUST read the Utrecht alert token fi
 side by side in the grid MUST be one height.
 
 #### Scenario: Two cards side by side
-@e2e exclude CSS rules checked in node: tests/site-look/content-blocks.spec.mjs; live screenshot on :8092 in the PR
 - GIVEN the meldingen "Online melden" and "Liever bellen?" in one grid row
 - WHEN the page renders
 - THEN both show as tinted cards of the same height with room around the text
@@ -35,7 +33,6 @@ A link list with a heading MUST be a `nav` named by its heading through an id un
 link list without a heading MUST NOT be a landmark. Each link MUST be at least 24px high.
 
 #### Scenario: Three link lists on one page
-@e2e exclude Rendered in node: tests/site-look/content-blocks.spec.mjs; axe on :8092 in the PR
 - GIVEN a home page with the link lists "Over onze school", "Praktisch" and "Meedoen"
 - WHEN axe checks the page
 - THEN it reports no `landmark-unique` and no `target-size` finding
@@ -49,19 +46,16 @@ box; else the submit button's word, for screen readers only. The plain hero's le
 a line of at most 40rem unless the set names another size.
 
 #### Scenario: A school hero with a search box
-@e2e exclude Rendered in node: tests/site-look/hero-heading.spec.mjs; live screenshot on :8092 in the PR
 - GIVEN the Esdoornveen home hero "Een vak leer je door het te doen" with a search box labelled "Zoek een opleiding"
 - WHEN the page renders
 - THEN the heading, the lead and the labelled search box all show
 
 #### Scenario: No label of its own
-@e2e exclude Rendered in node: tests/site-look/hero-heading.spec.mjs
 - GIVEN a hero "Wat wilt u regelen?" with a search box and no `searchLabel`
 - WHEN it renders
 - THEN the heading shows and the box is named "Zoeken" for screen readers, not by the heading again
 
 #### Scenario: The author hides the heading
-@e2e exclude Rendered in node: tests/site-look/hero-heading.spec.mjs
 - GIVEN a hero with a search box and `headingVisible: false`
 - WHEN it renders
 - THEN the heading is for screen readers only and its text labels the box, visibly
@@ -72,13 +66,11 @@ The renderer MUST NOT print its own page title when the page's hero or main regi
 a `publicationDetail` or an `nlHeading` at level 1.
 
 #### Scenario: A content page that opens with its own heading
-@e2e exclude Unit and source checks in node: tests/site-look/page-layout.spec.mjs; live screenshot on :8092 in the PR
 - GIVEN the wilgenboom page "Uw kind afwezig melden" whose first block is an `nlHeading` at level 1
 - WHEN it renders
 - THEN "Uw kind afwezig melden" shows once, as the page's only h1
 
 #### Scenario: A section heading
-@e2e exclude Unit check in node: tests/site-look/page-layout.spec.mjs
 - GIVEN a page whose first block is an `nlHeading` at level 2
 - WHEN it renders
 - THEN the renderer prints the page title as the h1 above it
@@ -90,7 +82,6 @@ is a section the route sits in (the route starts with the link and a slash, and 
 `/`) MUST carry `aria-current="true"` and the same visible mark as the current page.
 
 #### Scenario: A page inside a section
-@e2e exclude Rendered in node: tests/site-look/page-layout.spec.mjs; live screenshot on :8092 in the PR
 - GIVEN the wilgenboom menu with "Praktisch" at `/praktisch`
 - WHEN a visitor opens `/praktisch/afwezig-melden`
 - THEN "Praktisch" is bold with the accent bar and carries `aria-current="true"`, and "Home" carries none
@@ -102,7 +93,6 @@ on one row, however many there are. At 1024px and below it MUST wrap into two co
 on a phone.
 
 #### Scenario: Four columns after the brand
-@e2e exclude CSS checked in node: tests/site-look/page-layout.spec.mjs; live screenshot on :8092 in the PR
 - GIVEN a footer with a contact block and three menus, the last "Over deze website"
 - WHEN it renders at 1440px
 - THEN "Over deze website" stands beside the other columns, not under the logo
@@ -115,13 +105,11 @@ article, the event list and the catalogue MUST format their dates in that langua
 shell, the document's language MUST apply.
 
 #### Scenario: A Dutch page in an English browser
-@e2e exclude Rendered in node with an English document: tests/site-look/content-dates.spec.mjs
 - GIVEN the wilgenboom home page (locale `nl`) on a portal that declares `nl` and `en`, opened by a browser that asks for English
 - WHEN "Deze maand op school" and "Nieuws van school" render
 - THEN the tiles read "7 okt" and the news rows "2 oktober 2026"
 
 #### Scenario: A page outside the shell
-@e2e exclude Rendered in node: tests/site-look/content-dates.spec.mjs
 - GIVEN an event list rendered without the site shell in an English document
 - WHEN it renders
 - THEN its tiles read "Oct"
@@ -133,7 +121,6 @@ MUST render the label as text and only the words after it as the link. A line wi
 such label MUST link as a whole; a line without an address MUST be text.
 
 #### Scenario: De Wilgenboom's e-mail line
-@e2e exclude Render check in node: tests/site-look/home-boards.spec.mjs; live screenshot on :8092 in the PR
 - GIVEN the contact line "E-mail: [e-mailadres]" with `href: "mailto:info@example.org"`
 - WHEN the footer renders
 - THEN "E-mail: " is text and only "[e-mailadres]" is a link
@@ -144,7 +131,6 @@ A hero action with `style: "link"` MUST render as an underlined text link withou
 with `chevron: true` MUST show a chevron after its label. Any other value keeps today's button.
 
 #### Scenario: Vaartveld's hero
-@e2e exclude Render check in node: tests/site-look/home-boards.spec.mjs
 - GIVEN the actions "Kom kennismaken" with a chevron and "Lees wat er speelt op school" as a link
 - WHEN the hero renders
 - THEN the first is a button with a chevron and the second an underlined link beside it
@@ -156,7 +142,6 @@ when the set names none. A framed event list inside the hero aside card MUST dra
 own.
 
 #### Scenario: The academy's next course days
-@e2e exclude CSS checked in node: tests/site-look/home-boards.spec.mjs; live screenshot on :8092 in the PR
 - GIVEN the academy home with its course list in the hero aside, on the warmtepompacademie set
 - WHEN it renders
 - THEN the list sits in one white card and the months read "OKT", "NOV"
@@ -168,13 +153,11 @@ The portal record MAY carry `breadcrumb`, `menu` or `page`; anything else MUST r
 crumb MUST read the page's own title when it has one; the crumbs above it keep the menu's words.
 
 #### Scenario: "Nieuws en documenten" on a school portal
-@e2e exclude Unit checks in node and PHPUnit: tests/site-look/breadcrumb-words.spec.mjs, PortalShellTest; live screenshot on :8092 in the PR
 - GIVEN a portal with `breadcrumb: "page"` and a menu item "Nieuws" linking to `/zoeken`, the page titled "Nieuws en documenten"
 - WHEN a visitor opens `/zoeken`
 - THEN the breadcrumb reads "Home › Nieuws en documenten"
 
 #### Scenario: Zuiddrecht keeps the menu's words
-@e2e exclude Unit check in node: tests/site-look/breadcrumb-words.spec.mjs
 - GIVEN a portal without `breadcrumb`
 - WHEN a visitor opens a page the menu links to as "Afval"
 - THEN the last crumb reads "Afval"
@@ -185,7 +168,6 @@ When the own area is shown to a visitor who is not signed in, the breadcrumb MUS
 "Inloggen" ("Log in" in English).
 
 #### Scenario: Signed out on Mijn Wilgenboom
-@e2e exclude Unit check in node: tests/site-look/breadcrumb-words.spec.mjs; live screenshot on :8092 in the PR
 - GIVEN a visitor who is not signed in
 - WHEN they open `/mijn` on De Wilgenboom
 - THEN the breadcrumb reads "Home › Inloggen"
@@ -197,7 +179,6 @@ beside the mark, in the muted text colour; with two or more cards the line stays
 the title.
 
 #### Scenario: De Wilgenboom's DigiD card
-@e2e exclude CSS checked in node: tests/site-look/breadcrumb-words.spec.mjs; live screenshot on :8092 in the PR
 - GIVEN De Wilgenboom with DigiD as its only way in
 - WHEN the sign-in page renders
 - THEN "Met de DigiD-app of met een sms-code" stands under "Ouder of verzorger", beside the DigiD mark
@@ -213,7 +194,6 @@ list in the body whose every item opens with a bold label MUST render as a block
 values on the muted surface, not as bullets.
 
 #### Scenario: The Kinderboekenweek article on De Wilgenboom
-@e2e exclude Unit and render checks in node: tests/site-look/article-page.spec.mjs; live screenshot on :8092 in the PR
 - GIVEN the `/nieuws` page with an `nlNewsArticle` declaring `sectionHref: "/zoeken"` and `sectionLabel: "Nieuws en documenten"`, and a menu item "Nieuws" linking to `/zoeken`
 - WHEN a visitor opens `/nieuws/<id>` of "De Kinderboekenweek is begonnen"
 - THEN the only h1 is "De Kinderboekenweek is begonnen"
@@ -222,7 +202,6 @@ values on the muted surface, not as bullets.
 - AND "Wanneer", "Waar", "Meenemen" and "Helpen" show as labels beside their values in one grey block
 
 #### Scenario: An article that is not found
-@e2e exclude Unit check in node: tests/site-look/article-page.spec.mjs
 - GIVEN an id that is no public item of the portal
 - WHEN the article block has read it
 - THEN it tells no subject, and the breadcrumb keeps the route's own words
@@ -235,13 +214,11 @@ a chevron inside the melding, under the words when it has a heading and beside t
 as text. A `warning` and an `error` MUST show a mark before the words.
 
 #### Scenario: "Online melden" on De Wilgenboom
-@e2e exclude Render check in node: tests/site-look/callouts-steps-tables.spec.mjs; live screenshot on :8092 in the PR
 - GIVEN an `nlAlert` with heading "Online melden" and `action: {"label": "Afwezig melden", "href": "/mijn"}`
 - WHEN the content page renders
 - THEN "Afwezig melden" is a button with a chevron inside the tinted card, under its text
 
 #### Scenario: "Liever bellen?"
-@e2e exclude Render check in node: tests/site-look/callouts-steps-tables.spec.mjs
 - GIVEN an `nlAlert` with `kind: "plain"` and text "Bel **[telefoonnummer]**"
 - WHEN it renders
 - THEN it is a white card with a line, and "[telefoonnummer]" is bold
@@ -253,7 +230,6 @@ circles in the primary colour; of a plain line only the words up to the first co
 colon or full stop MUST be bold; of a `{title, text}` line the title.
 
 #### Scenario: Esdoornveen's "Zo werkt het"
-@e2e exclude Render check in node: tests/site-look/callouts-steps-tables.spec.mjs
 - GIVEN the line "Weer beter? Meld je beter in Mijn Esdoornveen."
 - WHEN the list renders with `display: numbered`
 - THEN "1" stands in a purple circle and only "Weer beter?" is bold
@@ -264,7 +240,6 @@ An `nlTable` with `rowHeaders` MUST render the first cell of each row as a bold 
 (`th scope="row"`); without it every body cell stays a data cell.
 
 #### Scenario: "Wat meldt u hoe?"
-@e2e exclude Render check in node: tests/site-look/callouts-steps-tables.spec.mjs
 - GIVEN the table with `rowHeaders: true`
 - WHEN it renders
 - THEN "Ziek", "Dokter of tandarts", "Te laat" are bold row headers
@@ -283,14 +258,12 @@ for a demo way and the placement's `buttonLabel`, else the card's button. The em
 does.
 
 #### Scenario: MijnOverheid (voorbeeld)'s start page
-@e2e exclude Config and helpers checked in node: tests/hero-centred.spec.mjs; live NC34+PG16 screenshot nl+en in the PR
 - GIVEN the ministry example site and the voorbeeldzaken set with example-resident sign-in on
 - WHEN a visitor opens the start page
 - THEN board rijkshuisstijl/PtStart's band shows: the notice "Nieuw: lopende zaken van de gemeente", "MijnOverheid", "voorbeeld", the lead, "DEMO Inloggen met DigiD", "Bekijk alle inlogmogelijkheden", "Ik ben nieuw" and the demo line
 - AND the DigiD button signs Esther van Dam in and opens her overview
 
 #### Scenario: A block a hero may not hold
-@e2e exclude Unit-tested in node: tests/hero-centred.spec.mjs
 - GIVEN a hero whose blocks name `hero` and `nlCases`
 - WHEN it renders
 - THEN neither renders inside it
@@ -305,13 +278,11 @@ underlined with a chevron after it (board rijkshuisstijl/PtStart, "Wat kunt u me
 MijnOverheid?"). Any other look MUST draw as before.
 
 #### Scenario: MijnOverheid (voorbeeld)'s three columns
-@e2e exclude Unit-tested in node: tests/start-page-lower-half.spec.mjs; live NC34+PG16 screenshot nl+en in the PR
 - GIVEN the ministry example site's start page
 - WHEN a visitor opens it
 - THEN "Berichtenbox", "Lopende zaken" and "Uw gegevens" stand side by side, each between two rules, with its text, three bullets and "Lees meer over ..." with a chevron
 
 #### Scenario: A column with an unfollowable more-link
-@e2e exclude Unit-tested in node: tests/start-page-lower-half.spec.mjs
 - GIVEN a column with only a title and `more.href` `javascript:alert(1)`
 - WHEN the band renders
 - THEN the column is left out
@@ -323,7 +294,6 @@ marked by a small square in the primary colour (board rijkshuisstijl/PtStart, "A
 organisaties", on the `tinted` display). Lines without text MUST be left out.
 
 #### Scenario: The connected organisations
-@e2e exclude Unit-tested in node: tests/start-page-lower-half.spec.mjs; live NC34+PG16 screenshot nl+en in the PR
 - GIVEN the ministry example site's start page
 - WHEN a visitor opens it
 - THEN a tinted panel "Aangesloten organisaties" lists the three organisations as plain lines and "Alle aangesloten organisaties" as the one link
@@ -337,7 +307,6 @@ words or a followable address MUST be left out together with its `{link}`. Any o
 draw as before.
 
 #### Scenario: Neem contact met ons op
-@e2e exclude Unit-tested in node: tests/start-page-lower-half.spec.mjs; live NC34+PG16 screenshot nl+en in the PR
 - GIVEN the ministry example site's start page
 - WHEN a visitor opens it
 - THEN "Telefoon" and "Contactformulier" stand side by side, the phone number with "werkdagen van 8.00 tot 18.00 uur" under it, "contactformulier" a link inside its sentence, and an outlined "Veelgestelde vragen" button under them
@@ -347,7 +316,6 @@ draw as before.
 A crumb for a route above the page on screen that no header menu names SHALL read the title of the page published at that route, in the visitor's language, and fall back to the route segment only when no page is published there. The site SHALL read the page titles only on a route that has such a crumb.
 
 #### Scenario: A service page that no menu names
-@e2e exclude Unit-tested in node: tests/site-look/breadcrumb-words.spec.mjs; live NC34+PG16 check in the PR
 - GIVEN Mijn Lindenmark's page /verhuizing-doorgeven/aanvragen, under the service page "Verhuizing doorgeven" that no menu names
 - WHEN a visitor opens it
 - THEN the trail reads "Home › Verhuizing doorgeven › …", not "Verhuizing-doorgeven"
@@ -402,7 +370,6 @@ same. A set that does not opt in MUST see no change.
 A description list (`nlDescriptionList`) with `display: "facts"` MUST draw each row as a small box on the set's primary-light tint, the term small and muted above the description, up to four boxes a row and one a row on a phone. Rows without a term MUST be left out, as in every display.
 
 #### Scenario: Verhuizing doorgeven in short
-@e2e exclude Unit-tested in node: tests/service-page-cards.spec.mjs; live NC34+PG16 screenshot nl+en in the PR
 - GIVEN Mijn Lindenmark's service page /verhuizing-doorgeven (board frankendesk/PtService)
 - WHEN a visitor opens it
 - THEN "Voor wie", "Kosten", "Invullen" and "Verwerking" stand as four boxes in one row under the lead, each with its value under it
@@ -412,14 +379,12 @@ A description list (`nlDescriptionList`) with `display: "facts"` MUST draw each 
 A note (`nlNote`) with `tone: "card"` MUST draw as a card with a rule on the document ground, and with `tone: "tint"` as a card on the set's primary-light tint. A toned note MAY list lines under its text (`items`): a string is a line, `{label, href}` a link (a link without a followable address keeps its words), numbered with `ordered`, at most twelve. With `display: "action"` the buttons MUST stand first, the first one filled, and the text beside them. A note MAY carry `textSignedIn` and `buttonsSignedIn`: a visitor with a portal session MUST read those instead, `{name}` being their name; without a session, or when `{name}` is asked and the session carries no name, the note MUST read `text` and `buttons`. Whether a session is there and the name MUST come from the host after the authored props, so a page cannot claim either.
 
 #### Scenario: Start de aanvraag
-@e2e exclude Unit-tested in node: tests/service-page-cards.spec.mjs; live NC34+PG16 screenshot nl+en in the PR
 - GIVEN Mijn Lindenmark's service page /verhuizing-doorgeven and Noor Lindqvist signed in
 - WHEN she opens it
 - THEN the start card shows the filled button "Start de aanvraag" with "U bent ingelogd als Noor Lindqvist. U kunt tussendoor opslaan." beside it
 - AND signed out it shows "Inloggen en de aanvraag starten" with "U logt eerst in. U kunt tussendoor opslaan."
 
 #### Scenario: Voordat u begint and Zo werkt het
-@e2e exclude Unit-tested in node: tests/service-page-cards.spec.mjs
 - GIVEN the same page
 - WHEN a visitor opens it
 - THEN "Voordat u begint" is a card with three bulleted lines, "Zo werkt het" a card with four numbered steps, and the aside's "Veelgestelde vragen" a card of three links
@@ -429,7 +394,6 @@ A note (`nlNote`) with `tone: "card"` MUST draw as a card with a rule on the doc
 A grid page MAY name the crumbs above itself in `body.trail`, each `{label, route}` with an in-site route ('/...'), at most five. The page's trail MUST then read those crumbs followed by the page's own title, in place of the trail derived from its route. A crumb without words or with an address outside the site MUST be left out; a page whose trail keeps no crumb, and a page with a subject on screen, MUST keep the trail derived from its route.
 
 #### Scenario: Verhuizing doorgeven under Alle diensten
-@e2e exclude Unit-tested in node: tests/service-page-cards.spec.mjs and PHPUnit CmsReaderTest; live NC34+PG16 check in the PR
 - GIVEN Mijn Lindenmark's service page /verhuizing-doorgeven, which names "Alle diensten" and "Wonen en verhuizen"
 - WHEN a visitor opens it
 - THEN the trail reads "Alle diensten › Wonen en verhuizen › Verhuizing doorgeven", both crumbs leading to /diensten

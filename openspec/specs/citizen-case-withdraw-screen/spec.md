@@ -42,7 +42,6 @@ Pressing "Aanvraag intrekken" SHALL open a confirmation step (board WithdrawCase
 - **GIVEN** a window that closed while the resident had the screen open
 - **WHEN** they confirm the withdrawal
 - **THEN** the screen shows the server's sentence and the request is unchanged
-- @e2e exclude a window closing mid-screen cannot be staged reliably in a browser; the refusal shape is pinned by tests/case-withdraw-screen.spec.mjs and the controller's 409 by the API spec withdrawing-your-own-case-from-the-portal.spec.ts
 
 ### Requirement: A withdrawn request stays readable and cannot be undone from the portal (REQ-WDS-003)
 
@@ -61,11 +60,9 @@ The case screen MUST list only the fields the writable set names, each with its 
 - GIVEN dossiq's `mijnZaken` page has a `collection`, a `detail` and a `citizenCase` block on `mijnZaken`
 - WHEN the resident opens the page without choosing a case
 - THEN the page shows "Kies een item." and not "Kies een zaak."
-- @e2e exclude pinned by `tests/site-collections.spec.mjs` ("a case screen under a detail card on its collection waits quietly for a case")
 
 #### Scenario: Only answers are listed
 - GIVEN a case whose writable set names `naam`
 - AND the case row also carries `status` and `identifier`
 - WHEN the case screen renders
 - THEN it lists `naam` only
-- @e2e exclude pinned by `tests/case-withdraw-screen.spec.mjs`

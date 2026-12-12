@@ -131,7 +131,6 @@ same submission.
 A form field MAY declare `optionLabels`, an object from stored option to the words shown. The form block SHALL show those words and SHALL send the stored option, and SHALL show the stored option where no words are declared.
 
 #### Scenario: A Dutch site offers English stored types
-@e2e exclude A rendering rule; tests/site-form-option-labels.spec.mjs mounts the block and asserts the shown words and the sent value.
 
 - **GIVEN** a select field with options `Supplier` and `Municipality` and optionLabels `Leverancier` and `Gemeente`
 - **WHEN** a visitor opens the form and chooses Leverancier
@@ -142,7 +141,6 @@ A form field MAY declare `optionLabels`, an object from stored option to the wor
 A form field with options MAY declare `display: cards`. The form block SHALL then draw each option as a radio card instead of a select, with the option's words as the card's title and its explanation as a second line. An option MAY be a stored value, with its words from `optionLabels` and its explanation from `optionDescriptions`, or an object with `value`, `label` and `description`. The form SHALL send the stored value.
 
 #### Scenario: A resident chooses the organisation a request goes to
-@e2e exclude A rendering rule; tests/choice-card-field.spec.mjs mounts the block and asserts the cards, their second lines and the sent value.
 
 - **GIVEN** a field `organisatie` with `display: cards` and the options Ministerie van Voorbeeldzaken and Dienst Voorbeeldregelingen, each with an explanation
 - **WHEN** a resident opens the form
@@ -154,7 +152,6 @@ A form field with options MAY declare `display: cards`. The form block SHALL the
 A form field with options MAY declare `display: radios`. The form block SHALL then draw the field as a fieldset whose legend is the question, with one radio button per option and the option's words (`optionLabels`, or an option object's `label`) beside it. The form SHALL send the stored value.
 
 #### Scenario: A visitor says how the home is heated now
-@e2e exclude A rendering rule; tests/quote-form-fields.spec.mjs mounts the block and asserts the fieldset, the radios and their words.
 
 - **GIVEN** the Zuidwaard quote form's field `verwarming` with `display: radios` and four options
 - **WHEN** a visitor opens the form
@@ -177,7 +174,6 @@ A form field MAY declare `type: checkbox`. The form block SHALL draw one checkbo
 A form step MAY declare `note: {title, text, items}`. While that step is open, the form block SHALL show the note under the step's questions: the title as a heading, the text as a paragraph and the items as a bulleted list (board zuidwaard/PtQuote, "Goed om te weten"). A note with no words SHALL not be shown.
 
 #### Scenario: Good to know under the first step
-@e2e exclude A rendering rule; tests/quote-form-fields.spec.mjs asserts the note's heading and lines on the first step and its absence on the review.
 
 - **GIVEN** the Zuidwaard quote form whose first step has a note "Goed om te weten" with four lines
 - **WHEN** a visitor is on that step
@@ -189,7 +185,6 @@ A form step MAY declare `note: {title, text, items}`. While that step is open, t
 A published form's binding MAY carry `translations`, by language code, with the form's words in that language: `formName`, `confirmationText`, `confirmation` (`title`, `body`, `next` with `title` and `text` per step), `intro`, `fields` by name (`label`, `description`, `placeholder`, `optionLabels`, `optionDescriptions`) and `steps` by id (`title`, `description`, `note`); the form MAY carry the same, and the binding's words win. The render SHALL carry them as text only. On a page whose language has a translation (its own code, else its primary subtag) the form block SHALL show those words, and words the translation leaves out SHALL stay as written; a translated `next` replaces the steps whole. The form layer's own words (step progress, buttons, review, error summary, the optional suffix, the confirmation panel) SHALL be English on an English page and Dutch otherwise; a label a host passes to the block keeps its own words.
 
 #### Scenario: The quote form on Mijn Zuidwaard in English
-@e2e exclude A rendering rule; tests/form-in-reader-language.spec.mjs asserts the overlay and the word sets, tests/Unit/Service/Intake/FormTranslationsTest.php the cleaned render.
 
 - **GIVEN** the Zuidwaard quote form's binding with `translations.en`
 - **WHEN** a visitor opens /offerte-aanvragen in English
@@ -197,7 +192,6 @@ A published form's binding MAY carry `translations`, by language code, with the 
 - **AND** in Dutch it reads as written
 
 #### Scenario: The move form on Mijn Lindenmark confirms in English
-@e2e exclude A rendering rule; tests/form-in-reader-language.spec.mjs asserts the confirmation overlay and that the Lindenmark form keeps no Dutch word in English.
 
 - **GIVEN** Mijn Lindenmark's "Verhuizing doorgeven" binding with `translations.en.confirmation`
 - **WHEN** Noor Lindqvist sends the form from /verhuizing-doorgeven/aanvragen in English

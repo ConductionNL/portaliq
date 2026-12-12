@@ -42,8 +42,6 @@ segment's records.
 - **WHEN** a segment carries a condition on a dimension this app does not know
 - **THEN** the segment is left out of the resolved configuration and no record is written for it
 
-@e2e exclude covered by TrafficSegmentsTest
-
 ### Requirement: A roll-up portal MUST sum its members and never count its own
 
 A roll-up portal MUST sum its members and never count its own.
@@ -123,8 +121,6 @@ app's Notifier.
 - **WHEN** a `below` or `changeAbove` alert is evaluated
 - **THEN** it reads the last complete day or week, and `changeAbove` stays quiet when the period before had nothing to compare with
 
-@e2e exclude covered by TrafficReportServiceTest
-
 ### Requirement: The daily records MUST be exportable
 
 The daily records MUST be exportable.
@@ -186,8 +182,6 @@ aggregation recomputes the days the views fall on.
 
 - **WHEN** a combined line and a JSON line are parsed
 - **THEN** each yields the address, agent, UTC timestamp, path without query and referrer, and every reason to skip is honoured
-
-@e2e exclude covered by TrafficLogParserTest
 
 ### Requirement: Script errors MUST be reported without the stack or the query string
 
@@ -290,12 +284,10 @@ minutes ahead, or older than seven days, is refused with a reason. A missing or
 unparseable timestamp becomes the time of receipt.
 
 #### Scenario: A skewed clock
-@e2e exclude covered by TrafficEventValidatorTest::testTheTimestampIsClampedToTheServerClock
 - **WHEN** an event is dated two minutes ahead of the server
 - **THEN** it is stored as occurring now
 
 #### Scenario: A replayed queue
-@e2e exclude covered by TrafficEventValidatorTest::testTheTimestampIsClampedToTheServerClock
 - **WHEN** an event is dated more than seven days ago
 - **THEN** it is refused with the reason `timestamp-out-of-range`
 
@@ -324,7 +316,6 @@ reach the portal, the same posture as the portal itself.
 - **AND** a refused event inside it is counted under its reason on `/api/metrics`
 
 #### Scenario: A pixel counts one event
-@e2e exclude covered by TrafficControllerTest::testThePixelIngestsOneEventAndAnswersAGif
 - **WHEN** a page that cannot run scripts requests `/api/traffic/pixel.gif` with a portal, an event name and a location
 - **THEN** one event goes through the same validation and the same rate limit as a posted batch
 - **AND** the answer is a 1x1 GIF that is never cached

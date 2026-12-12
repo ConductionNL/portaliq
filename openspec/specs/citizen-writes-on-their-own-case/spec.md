@@ -162,13 +162,11 @@ A case has ended when it carries `withdrawnAt`, or when the `closedField` its co
 - GIVEN the collection declares `closedField: isFinalStatus` and the case's status is final
 - WHEN the resident opens the case or sends a change
 - THEN nothing is writable, the change is refused with the neutral sentence, and no withdrawal is offered
-- @e2e exclude pinned by `CitizenCaseControllerTest::testACaseItsCollectionMarksClosedHasEnded`
 
 #### Scenario: A running case keeps its sentences
 - GIVEN a running case whose amendment window has closed
 - WHEN the resident opens it
 - THEN the screen shows the case type's sentence for the closed window
-- @e2e exclude pinned by `CitizenWritableSetResolverTest::testARunningCaseKeepsTheCaseTypesSentences`
 
 ### Requirement: The case screen receives only the fields its collection declares
 
@@ -186,7 +184,6 @@ The server MUST project the case it returns from the case screen's read, its ame
 - GIVEN the collection declares `fields: "title"`
 - WHEN the resident opens the case
 - THEN the case carries only `id` and `@self`
-- @e2e exclude pinned by `CitizenCaseControllerTest::testAMalformedDeclarationShowsOnlyTheIdentifiers`
 
 ### Requirement: A resident's writes on her own case are limited per case and per identity (REQ-CWL-001)
 
@@ -298,13 +295,11 @@ When a case has ended and the field its collection names as `outcome.labelField`
 - **GIVEN** an ended case whose `labelField` holds `3f1c2a9e-8b7d-4c1e-9a2b-5d6e7f8a9b0c`
 - **WHEN** the case page renders
 - **THEN** no outcome is shown
-- @e2e exclude Rendering rule; pinned by tests/case-outcome.spec.mjs
 
 #### Scenario: A running case has no outcome yet
 - **GIVEN** a running case
 - **WHEN** the resident opens it
 - **THEN** no "Uitkomst" heading is shown
-- @e2e exclude Rendering rule; pinned by tests/case-outcome.spec.mjs
 
 ### Requirement: A collection names the fields of its outcome (REQ-COC-002)
 
@@ -326,10 +321,8 @@ A `citizenCase` block that declares `display: outcome` SHALL render only the out
 - **WHEN** she opens the case
 - **THEN** "Uitkomst", "Deels openbaar gemaakt" and the explanation show above "Waar staat uw aanvraag?"
 - **AND** the block shows no status, documents or withdraw button
-- @e2e exclude Rendering rule; pinned by tests/zuiddrecht-resident-boards.spec.mjs and walked live (dossiq case-page-shows-the-outcome 2.1)
 
 #### Scenario: A running case
 - **GIVEN** a running case
 - **WHEN** a block with `display: outcome` renders
 - **THEN** it renders nothing
-- @e2e exclude Rendering rule; pinned by tests/zuiddrecht-resident-boards.spec.mjs
