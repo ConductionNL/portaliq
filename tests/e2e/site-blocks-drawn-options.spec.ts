@@ -98,6 +98,7 @@ test.beforeAll(async () => {
 		slug: PORTAL,
 		title: 'Gemeente Blokken',
 		status: 'published',
+		theme: 'zuiddrecht',
 		locales: ['nl'],
 		authentication: { modes: ['public', 'digid'] },
 	})
@@ -215,7 +216,7 @@ test('a "Let op" banner with a lead, a link and band runs edge to edge in the no
 	// @e2e portaliq-cms::the-zuiddrecht-let-op-strip
 	await open(page, BLOCKS)
 
-	const strip = page.getByTestId('nl-banner').filter({ hasText: 'Let op' })
+	const strip = page.locator('.nl-banner').filter({ hasText: 'Let op' })
 	await expect(strip).toBeVisible()
 	const width = await page.evaluate(() => document.documentElement.clientWidth)
 	const at = await box(strip)
@@ -241,7 +242,7 @@ test('a banner with only a kind, a text and a close button renders inside its gr
 	// @e2e portaliq-cms::a-schools-banner
 	await open(page, BLOCKS)
 
-	const banner = page.getByTestId('nl-banner').filter({ hasText: 'Morgen is de school' })
+	const banner = page.locator('.nl-banner').filter({ hasText: 'Morgen is de school' })
 	await expect(banner).toBeVisible()
 	const width = await page.evaluate(() => document.documentElement.clientWidth)
 	const at = await box(banner)
@@ -279,7 +280,7 @@ test('three lines with a title and a text as steps are an ordered list of three,
 		'Betaal de leges',
 		'Haal het document op',
 	])
-	await expect(items.locator('.nl-list-steps__line, .nl-list-steps__text').filter({ hasText: /werkdagen|minuten|iDEAL/ })).toHaveCount(3)
+	await expect(items.locator('.nl-list-steps__line')).toHaveText(['Het kost u tien minuten.', 'Met iDEAL of bij de balie.', 'Na vijf werkdagen.'])
 	await expect(items.locator('.nl-list-steps__number')).toHaveText(['1', '2', '3'])
 	// The numbers are drawn large: larger than the line under the title.
 	const sizes = await items.first().evaluate((element) => [
@@ -295,7 +296,7 @@ test('eight tasks in three columns, each one link; the script address is no tile
 	// @e2e portaliq-cms::a-path-that-is-not-path-data
 	await open(page, BLOCKS)
 
-	const tasks = page.getByTestId('nl-quick-tasks')
+	const tasks = page.locator('.nl-quick-tasks')
 	const tiles = tasks.getByTestId('nl-quick-task')
 	await expect(tiles).toHaveCount(8)
 	await expect(tasks).not.toContainText('Kwaadaardig')
@@ -303,7 +304,9 @@ test('eight tasks in three columns, each one link; the script address is no tile
 
 	const lefts = new Set<number>()
 	for (const tile of await tiles.all()) {
-		await expect(tile.getByRole('link')).toHaveCount(1)
+		// The tile IS the one link: an anchor with no link inside it.
+		expect(await tile.evaluate((element) => element.tagName)).toBe('A')
+		await expect(tile.locator('a')).toHaveCount(0)
 		lefts.add(Math.round((await box(tile)).x))
 	}
 	expect(lefts.size).toBe(3)
@@ -314,7 +317,7 @@ test('eight tasks in three columns, each one link; the script address is no tile
 	const drawn = await afval.locator('svg path').evaluateAll((paths) => paths.map((path) => path.getAttribute('d') || ''))
 	expect(drawn.join(' ')).not.toContain('<script>')
 	expect(drawn.join(' ')).not.toContain('M4 7h16')
-	await afval.getByRole('link').click()
+	await afval.click()
 	await expect(page).toHaveURL(/route=%2Fafval|route=\/afval/)
 	expect(await page.evaluate(() => (window as unknown as { stayed?: boolean }).stayed)).toBe(true)
 })
@@ -324,7 +327,7 @@ test('a dated list on 5 October shows 7, 9 and 29 October in that order, each as
 	await page.clock.setFixedTime(new Date('2026-10-05T10:00:00+02:00'))
 	await open(page, DATES)
 
-	const list = page.getByTestId('nl-event-list').filter({ hasText: 'Deze maand' })
+	const list = page.locator('.nl-event-list').filter({ hasText: 'Deze maand' })
 	const rows = list.getByTestId('nl-event-row')
 	await expect(rows).toHaveCount(3)
 	await expect(rows.locator('.nl-event-list__title')).toHaveText(['Schoolfoto', 'Studiedag', 'Ouderavond'])
@@ -341,7 +344,7 @@ test('a run of days without a date label reads "17 - 25 okt"', async ({ page }) 
 	await page.clock.setFixedTime(new Date('2026-10-05T10:00:00+02:00'))
 	await open(page, DATES)
 
-	const list = page.getByTestId('nl-event-list').filter({ hasText: 'Vakanties' })
+	const list = page.locator('.nl-event-list').filter({ hasText: 'Vakanties' })
 	await expect(list.locator('.nl-event-list__rows--labels')).toHaveCount(1)
 	await expect(list.getByTestId('nl-event-row').locator('.nl-event-list__label')).toHaveText('17 - 25 okt')
 })
@@ -352,7 +355,7 @@ test('the sign-in card offers only the portal\'s DigiD: its button starts it, an
 	// @e2e portaliq-cms::a-kind-the-portal-does-not-offer
 	await open(page, BLOCKS)
 
-	const card = page.getByTestId('nl-sign-in')
+	const card = page.locator('.nl-signin-card')
 	await expect(card).toBeVisible()
 	await expect(card).not.toContainText('Inloggen bij ons')
 	await expect(card.locator('a[href*="elders.example.org"]')).toHaveCount(0)

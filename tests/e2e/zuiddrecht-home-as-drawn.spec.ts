@@ -96,7 +96,7 @@ test('"Direct regelen" is a card of red strokes in three columns, and six bare r
 	// @e2e portaliq-cms::zuiddrecht-direct-regelen
 	await openZuiddrecht(page)
 
-	const tasks = page.getByTestId('nl-quick-tasks')
+	const tasks = page.locator('.nl-quick-tasks')
 	await expect(tasks.locator('.nl-quick-tasks__heading-wide')).toHaveText('Direct regelen')
 	await expect(tasks.locator('.nl-quick-tasks__heading-narrow')).toBeHidden()
 	const tiles = tasks.getByTestId('nl-quick-task')
@@ -161,7 +161,7 @@ test('"Online melden" and "Liever bellen?" stand as equal halves; the second is 
 
 	// Across the page, not beside the 340px aside: the news under them is
 	// narrower than the two halves together.
-	const news = await box(page.getByTestId('nl-news-list').first())
+	const news = await box(page.locator('.nl-news-list').first())
 	expect(right.x + right.width - left.x).toBeGreaterThan(news.width + 300)
 
 	// The amber notice: a coloured line along its start, no warning mark.
@@ -191,7 +191,7 @@ test('"Bestuur en organisatie" is a grey band edge to edge with three columns in
 	// @e2e portaliq-cms::bestuur-en-organisatie
 	await openZuiddrecht(page)
 
-	const band = page.getByTestId('nl-link-columns')
+	const band = page.locator('.nl-link-columns').filter({ hasText: 'Bestuur en organisatie' })
 	await expect(band.getByRole('heading', { name: 'Bestuur en organisatie' })).toBeVisible()
 	await expect(band).toHaveClass(/nl-link-columns--surface/)
 
@@ -200,9 +200,9 @@ test('"Bestuur en organisatie" is a grey band edge to edge with three columns in
 	expect(Math.round(outer.x)).toBe(0)
 	expect(Math.round(outer.width)).toBe(width)
 	const ground = await band.evaluate((element) => getComputedStyle(element).backgroundColor)
-	const page_ground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+	const pageGround = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
 	expect(ground).not.toMatch(/^(rgba\(0, 0, 0, 0\)|transparent)$/)
-	expect(ground).not.toBe(page_ground)
+	expect(ground).not.toBe(pageGround)
 
 	const inner = await box(band.locator('.nl-link-columns__inner'))
 	expect(inner.width).toBeLessThan(width)
@@ -230,8 +230,8 @@ test('the content page: a larger lead, a boxed table with a grey header row, a c
 	const table = page.locator('table').filter({ hasText: 'Restafval' })
 	await expect(table).toBeVisible()
 	const boxed = await table.evaluate((element) => {
-		const frame = element.closest('[class*="boxed"]') || element
-		const head = element.querySelector('thead tr, thead th') as Element
+		const frame = element
+		const head = element.querySelector('thead th') as Element
 		return {
 			radius: Number.parseFloat(getComputedStyle(frame).borderTopLeftRadius),
 			border: Number.parseFloat(getComputedStyle(frame).borderTopWidth),
@@ -249,7 +249,8 @@ test('the content page: a larger lead, a boxed table with a grey header row, a c
 	expect(boxed.head, 'a tinted header row').not.toMatch(/^(rgba\(0, 0, 0, 0\)|transparent|rgb\(255, 255, 255\))$/)
 	// The caption is kept for screen readers, not shown.
 	expect(boxed.caption).toMatch(/^absolute (0|1)$/)
-	await expect(table.getByRole('table', { name: 'Containers en ophaaldagen' }).or(page.getByRole('table', { name: 'Containers en ophaaldagen' }))).toHaveCount(1)
+	await expect(page.getByRole('table', { name: 'Containers en ophaaldagen' })).toHaveCount(1)
+	await expect(table).toHaveClass(/nl-table--boxed/)
 
 	const button = page.getByRole('link', { name: /Grof afval laten ophalen/ })
 	await expect(button).toBeVisible()
@@ -265,7 +266,7 @@ test('"Meer over afval" stands under a red line', async ({ page }) => {
 	// @e2e portaliq-cms::openbare-informatie-and-meer-over-afval
 	await openZuiddrecht(page, '/afval')
 
-	const list = page.getByTestId('nl-link-list').filter({ hasText: 'Meer over afval' })
+	const list = page.locator('.nl-link-list, [data-testid="nl-link-list"]').filter({ hasText: 'Meer over afval' })
 	await expect(list).toBeVisible()
 	const line = await list.evaluate((element) => {
 		const style = getComputedStyle(element)

@@ -171,17 +171,17 @@ test('the home page\'s news leads with the newest item and lists the other two a
 	// @e2e portaliq-cms::the-home-pages-news
 	await open(page)
 
-	const list = page.getByTestId('nl-news-list')
+	const list = page.locator('.nl-news-list')
 	const lead = list.getByTestId('nl-news-lead')
 	await expect(lead).toBeVisible()
 	await expect(lead.getByRole('link')).toHaveText('Fietspad krijgt licht')
-	await expect(lead.getByRole('link')).toHaveAttribute('href', new RegExp(`/nieuws/${ids.newest}`))
+	await expect(lead.getByRole('link')).toHaveAttribute('href', new RegExp(`(/|%2F)nieuws(/|%2F)${ids.newest}`))
 
 	const rows = list.getByTestId('nl-news-row')
 	await expect(rows).toHaveCount(2)
 	await expect(rows.getByRole('link')).toHaveText(['Afvalkalender 2027', 'Nieuwe speeltuin'])
-	await expect(rows.getByRole('link').first()).toHaveAttribute('href', new RegExp(`/nieuws/${ids.middle}`))
-	await expect(rows.getByRole('link').last()).toHaveAttribute('href', new RegExp(`/nieuws/${ids.oldest}`))
+	await expect(rows.getByRole('link').first()).toHaveAttribute('href', new RegExp(`(/|%2F)nieuws(/|%2F)${ids.middle}`))
+	await expect(rows.getByRole('link').last()).toHaveAttribute('href', new RegExp(`(/|%2F)nieuws(/|%2F)${ids.oldest}`))
 	await expect(list).not.toContainText('Nog geheim')
 })
 
@@ -189,8 +189,8 @@ test('beside the article of an item, the compact news list leaves that item out'
 	// @e2e portaliq-cms::related-news-beside-an-article
 	await open(page, `/nieuws/${ids.middle}`)
 
-	await expect(page.getByTestId('nl-news-article').getByRole('heading', { name: 'Afvalkalender 2027' })).toBeVisible()
-	const beside = page.getByTestId('nl-news-list').filter({ hasText: 'Meer nieuws' })
+	await expect(page.locator('.nl-news-article').getByRole('heading', { name: 'Afvalkalender 2027' })).toBeVisible()
+	const beside = page.locator('.nl-news-list').filter({ hasText: 'Meer nieuws' })
 	await expect(beside.getByTestId('nl-news-row')).toHaveCount(2)
 	await expect(beside).toContainText('Fietspad krijgt licht')
 	await expect(beside).toContainText('Nieuwe speeltuin')
@@ -201,7 +201,7 @@ test('a draft item\'s address says it is not on the website and links back to th
 	// @e2e portaliq-cms::an-item-that-is-not-public
 	await open(page, `/nieuws/${ids.draft}`)
 
-	const article = page.getByTestId('nl-news-article')
+	const article = page.locator('.nl-news-article')
 	await expect(article.getByTestId('nl-news-article-missing')).toBeVisible()
 	await expect(article).not.toContainText('Nog geheim')
 	const back = article.getByRole('link')
