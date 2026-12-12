@@ -62,7 +62,7 @@ final class SchemaIdMemo {
 	 *
 	 * @spec openspec/specs/portal-notices/spec.md#requirement-page-editors-manage-notices-req-omn-003
 	 */
-	public static function idOf(object $mapper, string $slug): ?string {
+	public function idOf(object $mapper, string $slug): ?string {
 		self::$found ??= new WeakMap();
 
 		$known = (self::$found[$mapper] ?? []);

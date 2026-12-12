@@ -174,7 +174,7 @@ class PortalAdminListener implements IEventListener {
 				$mapper = $this->container->get('OCA\\OpenRegister\\Db\\SchemaMapper');
 				$slugs  = [];
 				foreach (array_keys(PortalAdminGrantsInterface::GATED) as $slug) {
-					$id = SchemaIdMemo::idOf(mapper: $mapper, slug: $slug);
+					$id = (new SchemaIdMemo())->idOf(mapper: $mapper, slug: $slug);
 					if ($id !== null) {
 						$slugs[$id] = $slug;
 					}

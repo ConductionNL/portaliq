@@ -59,10 +59,10 @@ class SchemaIdMemoTest extends TestCase {
 	public function testAFoundSchemaIsAskedOncePerMapper(): void {
 		$mapper = self::mapper(['portal' => 7, 'page' => 9]);
 
-		$this->assertSame('7', SchemaIdMemo::idOf(mapper: $mapper, slug: 'portal'));
-		$this->assertSame('7', SchemaIdMemo::idOf(mapper: $mapper, slug: 'portal'));
-		$this->assertSame('9', SchemaIdMemo::idOf(mapper: $mapper, slug: 'page'));
-		$this->assertSame('9', SchemaIdMemo::idOf(mapper: $mapper, slug: 'page'));
+		$this->assertSame('7', (new SchemaIdMemo())->idOf(mapper: $mapper, slug: 'portal'));
+		$this->assertSame('7', (new SchemaIdMemo())->idOf(mapper: $mapper, slug: 'portal'));
+		$this->assertSame('9', (new SchemaIdMemo())->idOf(mapper: $mapper, slug: 'page'));
+		$this->assertSame('9', (new SchemaIdMemo())->idOf(mapper: $mapper, slug: 'page'));
 
 		$this->assertSame(
 			[['slug' => 'portal', 'application' => 'portaliq'], ['slug' => 'page', 'application' => 'portaliq']],
@@ -73,9 +73,9 @@ class SchemaIdMemoTest extends TestCase {
 	public function testAMissingSchemaIsAskedAgainSoALaterImportCounts(): void {
 		$mapper = self::mapper(['media' => null]);
 
-		$this->assertNull(SchemaIdMemo::idOf(mapper: $mapper, slug: 'media'));
+		$this->assertNull((new SchemaIdMemo())->idOf(mapper: $mapper, slug: 'media'));
 		$mapper->ids['media'] = 12;
-		$this->assertSame('12', SchemaIdMemo::idOf(mapper: $mapper, slug: 'media'));
+		$this->assertSame('12', (new SchemaIdMemo())->idOf(mapper: $mapper, slug: 'media'));
 		$this->assertCount(2, $mapper->asked);
 	}//end testAMissingSchemaIsAskedAgainSoALaterImportCounts()
 
@@ -83,8 +83,8 @@ class SchemaIdMemoTest extends TestCase {
 		$first  = self::mapper(['portal' => 7]);
 		$second = self::mapper(['portal' => 8]);
 
-		$this->assertSame('7', SchemaIdMemo::idOf(mapper: $first, slug: 'portal'));
-		$this->assertSame('8', SchemaIdMemo::idOf(mapper: $second, slug: 'portal'));
+		$this->assertSame('7', (new SchemaIdMemo())->idOf(mapper: $first, slug: 'portal'));
+		$this->assertSame('8', (new SchemaIdMemo())->idOf(mapper: $second, slug: 'portal'));
 		$this->assertCount(1, $second->asked);
 	}//end testAnotherMapperStartsEmpty()
 }//end class
