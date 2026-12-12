@@ -1383,7 +1383,7 @@ export default {
 }
 
 .pq-case-question__error {
-	color: var(--utrecht-feedback-danger-color, var(--color-error));
+	color: var(--utrecht-feedback-danger-color, var(--color-error-text, var(--color-error)));
 }
 
 .pq-case-next-step {
