@@ -189,6 +189,37 @@ class PortalIntakeControllerTest extends TestCase {
 	}//end testTheRenderCarriesThePrefillAndTheFormsFields()
 
 
+	/**
+	 * The applicant's name comes from their account's display name, never a blank, the subject ref, the identity ref or a number.
+	 *
+	 * @return void
+	 */
+	public function testTheRenderNamesTheApplicantByTheirAccountsDisplayName(): void {
+		$names = [
+			'Ans de Vries' => 'Ans de Vries',
+			'  ' => '',
+			'bsn:999993653' => '',
+			'999993653' => '',
+			'id-anna' => '',
+		];
+		foreach ($names as $displayName => $expected) {
+			$accounts = $this->createMock(originalClassName: \OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface::class);
+			$accounts->method('findBySubjectRef')->with('bsn:999993653')->willReturn(['displayName' => $displayName, 'identityRef' => 'id-anna']);
+			$controller = $this->controller(
+				render: $this->hostedForm(),
+				subject: ['subjectRef' => 'bsn:999993653', 'trust' => 'substantial'],
+				accounts: $accounts
+			);
+
+			$this->assertSame(
+				expected: $expected,
+				actual: $controller->form(route: 'aanvragen/verhuizing')->getData()['applicantName'],
+				message: 'display name ' . $displayName
+			);
+		}
+
+	}//end testTheRenderNamesTheApplicantByTheirAccountsDisplayName()
+
 	public function testAnUnknownReferenceIsNotFound(): void {
 		$controller = $this->controller(render: $this->hostedForm());
 		$this->doubles['lookup']->method('find')->willReturn(null);
@@ -399,6 +430,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * @param array<string, mixed> $site The portal resolved.
 	 * @param \OCA\Portaliq\Service\Intake\PortalFormAvailability|null $availability Whether the form is open.
 	 * @param \OCA\Portaliq\Service\Intake\OnBehalfFilling|null $onBehalf The desk employee filling the form in.
+	 * @param \OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface|null $accounts The resident's portal account, for the applicant's name.
 	 *
 	 * @return PortalIntakeController
 	 */
@@ -419,6 +451,7 @@ class PortalIntakeControllerTest extends TestCase {
 		?\OCA\Portaliq\Service\Intake\PortalFormFetch $fetches = null,
 		?\OCA\Portaliq\Service\Intake\CaseCosign $caseCosign = null,
 		?\OCA\Portaliq\Service\Intake\AccountRecordChoices $accountRecords = null,
+		?\OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface $accounts = null,
 	): PortalIntakeController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturn('');
@@ -486,7 +519,8 @@ class PortalIntakeControllerTest extends TestCase {
 			onBehalf: $onBehalf,
 			fetches: $fetches,
 			caseCosign: $caseCosign,
-			accountRecords: $accountRecords
+			accountRecords: $accountRecords,
+			accounts: $accounts
 		);
 	}//end controller()
 
