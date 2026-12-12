@@ -69,14 +69,19 @@ export function resolveContributionPage(contributions, route) {
 		return null
 	}
 
-	const contribution = (Array.isArray(contributions) ? contributions : []).find(
-		(c) => c && c.app === ref.appId,
-	)
-	const pages =
-		contribution && Array.isArray(contribution.pages) ? contribution.pages : []
-	const page = pages.find((pg) => pg && pg.id === ref.pageId)
-
-	return page ? { page, contribution } : null
+	// One app can serve several contributions (a portalPage row and the
+	// synthesised form submissions): the page may sit in any of them.
+	for (const contribution of Array.isArray(contributions) ? contributions : []) {
+		if (!contribution || contribution.app !== ref.appId) {
+			continue
+		}
+		const pages = Array.isArray(contribution.pages) ? contribution.pages : []
+		const page = pages.find((pg) => pg && pg.id === ref.pageId)
+		if (page) {
+			return { page, contribution }
+		}
+	}
+	return null
 }
 
 /**
