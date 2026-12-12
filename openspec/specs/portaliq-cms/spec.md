@@ -219,8 +219,13 @@ invalidated on a content write, not by expiry alone.
 ### Requirement: Content MUST be served in the language the visitor asked for
 
 A portal declares the `locales` it publishes in; the first is its default. A
-request's locale SHALL be resolved against that list, and an unknown or absent
-one SHALL become the default. A translation is a second content row with the
+request's locale SHALL be resolved against that list, a regional tag (`en-GB`)
+by its language (`en`), and an unknown one SHALL become the default. A request
+that names no locale SHALL be served in the browser's language
+(`Accept-Language`) when the portal declares it, as the document language is,
+and otherwise in the default; a portal with `defaultLocaleWins` serves its
+default to every browser. A publicly cacheable answer SHALL say it varies on
+`Accept-Language`. A translation is a second content row with the
 same identity and another `locale`; a row without a `locale` is written for
 every language.
 
@@ -235,6 +240,14 @@ requested locale when it has any, otherwise the rows in the default locale,
 and in both cases every row without a locale. The cached response SHALL stay
 keyed by the requested locale, so one language's content never fills
 another's cache slot.
+
+#### Scenario: A request without a locale follows the browser
+
+- **GIVEN** a portal with `locales: ["nl", "en"]`
+- **WHEN** a browser asking for `en-GB` reads the site, its menus or a page
+  without a `locale` parameter
+- **THEN** the English content is served
+- **AND** a browser asking for `fr-FR` is served the Dutch default
 
 #### Scenario: Two pages at one route each serve their own language
 

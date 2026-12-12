@@ -82,7 +82,7 @@
 				:logoLabel="t('Logo')"
 				:searchBox="headerSearch"
 				:searchLabel="t('Search')"
-				:accountLabel="site.accountLabel || ''"
+				:accountLabel="accountLabel"
 				:accountHref="hrefForRoute('/mijn')"
 				:hrefFor="hrefForRoute"
 				:menuLabel="t('Menu')"
@@ -655,6 +655,7 @@ import {
 } from '../shared/portalNav.js'
 import { ContactPrompt } from './components/e/index.js'
 import { InstallBanner } from './components/f/index.js'
+import { portalTextIn } from './components/mijn/greeting.js'
 import {
 	authoredStatement,
 	isStatementRoute,
@@ -926,7 +927,7 @@ export default {
 			// The own area's name and the contact page's route, for the
 			// actions of a form that is not available (FormNotAvailable).
 			siteAccountLabel: () =>
-				this.site?.accountLabel || this.ownAreaLink?.label || '',
+				this.accountLabel || this.ownAreaLink?.label || '',
 
 			siteContactRoute: () => this.site?.contactRoute || '',
 			siteHref: (route) => this.hrefForRoute(route),
@@ -1448,7 +1449,7 @@ export default {
 					)
 					: {},
 
-				area: this.site?.accountLabel || '',
+				area: this.accountLabel,
 			}
 		},
 
@@ -1680,7 +1681,7 @@ export default {
 			}
 			return lib.residentBarMenu(
 				lib.residentMenuGroups(this.nav, this.residentMenuSource),
-				this.site?.accountLabel || this.t('My area'),
+				this.accountLabel || this.t('My area'),
 			)
 		},
 
@@ -1744,6 +1745,17 @@ export default {
 		},
 
 		/**
+		 * The portal's name for the own area in the page language:
+		 * `accountLabels[locale]`, else its language (`en` for `en-GB`), else `accountLabel`.
+		 *
+		 * @return {string} The label, or ''.
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-word-the-sites-own-strings
+		 */
+		accountLabel() {
+			return portalTextIn(this.site?.accountLabel, this.site?.accountLabels, this.locale)
+		},
+
+		/**
 		 * The site translator: English source strings, Dutch and English
 		 * bundles shared with `/portal` (src/shared/i18n).
 		 * The resident's own area reads under the name the portal gives its
@@ -1764,7 +1776,7 @@ export default {
 					this.site?.texts,
 					this.locale,
 				),
-				this.site?.accountLabel,
+				this.accountLabel,
 			)
 		},
 
@@ -2155,7 +2167,7 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-header-must-name-the-signed-in-person-never-their-reference
 		 */
 		accountPillLabel() {
-			const area = this.site?.accountLabel || this.t('My area')
+			const area = this.accountLabel || this.t('My area')
 			return pillLabel(this.session, { t: this.t, area })
 		},
 	},
