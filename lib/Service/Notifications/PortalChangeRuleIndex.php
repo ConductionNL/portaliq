@@ -278,10 +278,10 @@ class PortalChangeRuleIndex implements PortalChangeRuleIndexInterface {
 	private function contributions(): array {
 		$contributions = [];
 		foreach ($this->registry->servedAudiences() as $audience) {
-			$aggregate = $this->registry->aggregateFor(
+			$sources = $this->registry->ruleContributionsFor(
 				subject: ['audience' => $audience, 'trust' => 'high', 'subjectRef' => '', 'organisation' => '']
 			);
-			foreach ((array)($aggregate['contributions'] ?? []) as $contribution) {
+			foreach ($sources as $contribution) {
 				if (is_array($contribution) === true) {
 					$contributions[] = $contribution;
 				}

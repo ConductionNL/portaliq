@@ -124,9 +124,9 @@ class ClaimAddressedChangeNoticeTest extends TestCase {
 
 		$registry = $this->createMock(PortalContributionRegistry::class);
 		$registry->method('servedAudiences')->willReturn(['parent']);
-		$registry->method('aggregateFor')->willReturn(['contributions' => [
+		$registry->method('ruleContributionsFor')->willReturn([
 			['app' => 'learniq', 'audience' => 'parent', 'collections' => [$this->bookings()], 'notifications' => [$rule]],
-		]]);
+		]);
 
 		$mapper = new class {
 			/**

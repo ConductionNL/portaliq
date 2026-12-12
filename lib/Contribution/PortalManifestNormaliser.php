@@ -181,4 +181,32 @@ class PortalManifestNormaliser {
 
 		return $contribution;
 	}//end normalise()
+
+	/**
+	 * Normalise only what a notification rule reads: the collections, through
+	 * the same collection validator and `visibleFromField` step as
+	 * normalise(). The later steps of normalise() (schema labels, actions, row
+	 * actions, timed tasks, item lists, inbox replies and form actions, pages)
+	 * only add presentation keys or drop their own key, never a collection or
+	 * its id, kind `inbox`, label, register, schema, scope, via, fields,
+	 * filter or message box, so a rule normalised against these collections
+	 * keeps or drops exactly what it would after normalise().
+	 *
+	 * The change-rule index asks this on every object write of any app; it
+	 * spares that write the schema reads of the labels and actions.
+	 *
+	 * @param array<string, mixed> $contribution The trust-filtered contribution.
+	 *
+	 * @return array<string, mixed> The contribution with normalised collections.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-declared-change-reaches-the-residents-inbox-req-nap-002
+	 */
+	public function normaliseCollections(array $contribution): array {
+		$collections = $this->collections->normaliseCollections(collections: (array)($contribution['collections'] ?? []));
+		$visibleFrom = new VisibleFromField();
+		$contribution['collections'] = array_map(static fn (array $collection): array => $visibleFrom->normalise(collection: $collection), $collections);
+		unset($contribution['servedAudiences']);
+
+		return $contribution;
+	}//end normaliseCollections()
 }//end class
