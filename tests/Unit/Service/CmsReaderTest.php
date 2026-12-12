@@ -945,6 +945,29 @@ class CmsReaderTest extends TestCase {
 	}//end testAGridPageServesItsOwnTrail()
 
 	/**
+	 * A trail serves at most five crumbs, the first five that are kept.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/site-look/spec.md#requirement-a-page-may-name-its-own-trail
+	 */
+	public function testATrailServesAtMostFiveCrumbs(): void {
+		$trail = array_map(static fn (int $n): array => ['label' => 'Stap ' . $n, 'route' => '/stap-' . $n], range(1, 7));
+		$this->withRows(
+			rows: [
+				['title' => 'Diep', 'route' => '/diep', 'body' => ['type' => 'grid', 'trail' => $trail, 'widgets' => []]],
+			]
+		);
+
+		$page = $this->reader->page(portal: 'open-tilburg', route: '/diep', locale: 'nl', audience: 'anonymous');
+
+		$this->assertSame(
+			expected: ['/stap-1', '/stap-2', '/stap-3', '/stap-4', '/stap-5'],
+			actual: array_column(array: $page['body']['trail'], column_key: 'route')
+		);
+	}//end testATrailServesAtMostFiveCrumbs()
+
+	/**
 	 * A grid page without widgets serves `regions` as an empty JSON object,
 	 * and a markdown page still carries the regions it clears.
 	 *
