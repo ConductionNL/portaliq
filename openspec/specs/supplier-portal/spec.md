@@ -1023,7 +1023,6 @@ A `portalSubmission` row whose `deliveryStatus` is `failed` or `pending` SHALL o
 - **AND** the row reads "Bevestigd" and its `submittedAt` is unchanged
 
 #### Scenario: A delivered row cannot be registered twice
-@e2e exclude covered by SubmissionAdminControllerTest::testADeliveredRowIsRefused and the manifest visibility test
 - **GIVEN** a submission with `deliveryStatus` `delivered`
 - **WHEN** Pieter opens its row menu
 - **THEN** the menu has no "Opnieuw registreren"

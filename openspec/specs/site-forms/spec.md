@@ -18,7 +18,6 @@ A field config of an action MUST keep a declared `input` of `date`, `datetime`, 
 An attached action's listing MUST carry its `optionsProviders`, and the forward MUST send a field answered with several choices as a list of the chosen values.
 
 #### Scenario: The Woo request on a dossier
-@e2e exclude PHP: tests/Unit/Contribution/AttachedActionResolverTest.php; Node: tests/attached-actions.spec.mjs
 - GIVEN dossiq's Woo request is attached to opencatalogi's dossier and declares the requester kind as choices
 - WHEN a resident opens it on her dossier
 - THEN the requester kind is asked as choices, and her chosen document kinds are sent as a list

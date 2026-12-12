@@ -13,7 +13,6 @@ A case collection MAY declare `documents: {label, provider}`, where `provider` n
 - **GIVEN** a case app whose documents method returns a decision letter and an information letter for a case
 - **WHEN** the resident opens that case in the portal
 - **THEN** the case screen lists both, and no other file from the case folder
-- @e2e exclude needs a case app with a documents method; pinned by CitizenCaseControllerTest::testShowListsTaggedUploadsOnly and ::testShowNeverReturnsAFileReference
 
 #### Scenario: A file reference never reaches the browser
 - **GIVEN** a published document stored in an OpenRegister object folder
@@ -29,7 +28,6 @@ A case collection MAY declare `documents: {label, provider}`, where `provider` n
 - **GIVEN** a resident whose case lists an information letter
 - **WHEN** they press it on the case screen
 - **THEN** the file downloads and the portal audit trail records a download
-- @e2e exclude needs a case app with a documents method; pinned by CitizenCaseControllerTest::testStreamsAPublishedDocument and ::testDownloadIsAudited
 
 #### Scenario: Another resident's document stays closed
 - **GIVEN** a document published on someone else's case
@@ -49,7 +47,6 @@ Entries the case app marks with `kind` `decision` SHALL be listed first on the c
 - **GIVEN** a decided case with a decision letter and three other documents
 - **WHEN** the resident opens the case
 - **THEN** the decision letter is first, under "Decision", with the decision date
-- @e2e exclude needs a case app with a documents method; pinned by CitizenCaseControllerTest::testShowNeverReturnsAFileReference (order) and tests/case-documents-screen.spec.mjs (groups)
 
 ### Requirement: The resident's own uploads stay visible, and nothing else from the folder (REQ-CDC-004)
 

@@ -150,7 +150,6 @@ When the portal SPA is served for a resolved portal and no `?org=` is given, the
 - GIVEN an instance without `debug` and without `dev_login_enabled`
 - WHEN a resident opens the portal login screen
 - THEN no dev login button is shown
-- @e2e exclude covered by PHPUnit `PortalRuntimeConfigResolverTest::testTheDevLoginIsOfferedOnlyWhereItIsEnabled` and node `tests/broker-login.spec.mjs`
 
 ### Requirement: A login returns to the portal it started from
 

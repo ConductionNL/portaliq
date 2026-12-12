@@ -1,0 +1,14 @@
+# Tasks: client support and contract
+
+- [ ] 0. pipelinq change for priority, target, paused clock, followers and "mark as solved" on `clientRequests` (design.md Q1). shillinq check of contract facts and UBL (Q2).
+- [ ] 1. Ticket list with tabs, filters, export and the promise per row (REQ-CSP-001).
+- [ ] 2. Ticket page: conversation, timeline, details, reply with a file, mark as solved (REQ-CSP-002).
+- [ ] 3. Clock as reported by pipelinq (REQ-CSP-003).
+- [ ] 4. Service-level block for the month (REQ-CSP-004), after Q1.
+- [ ] 5. Support hours and outage report from site configuration (REQ-CSP-005).
+- [ ] 6. Contract block and contract documents with signing (REQ-CSP-006), after Q2 and Q3.
+- [ ] 7. Invoices with PDF and UBL, yearly total and zip, cost per month with a table alternative, billing address (REQ-CSP-007).
+- [ ] 8. Document folders (REQ-CSP-008).
+- [ ] 9. Support hour budget (REQ-CSP-009), after Q4.
+- [ ] 10. Contact people on the overview (REQ-CSP-010), after Q5.
+- [ ] 11. Tests: PHPUnit for scoping and the folder grouping, Playwright per scenario; drop each `@e2e exclude` line as its test lands.
