@@ -96,3 +96,26 @@ test('Fenna signs in on the Mijn KVK sign-in page and lands in Mijn KVK', async 
 	await context.close()
 	await request.delete(`/ocs/v2.php/cloud/users/${encodeURIComponent(account.loginName)}`, { headers: adminHeaders })
 })
+
+test('a wrong password lands on the instance\'s own sign-in page, which says so', async ({ browser, request }) => {
+	// @e2e portaliq-cms::a-wrong-password
+	const start = await request.get(SITE)
+	test.skip(!(await start.text()).includes('Mijn KVK'), 'The mijn-kvk example site is not installed.')
+
+	const context = await browser.newContext({ locale: 'nl-NL' })
+	const page = await context.newPage()
+	await page.goto(`${SITE}&route=${encodeURIComponent('/mijn')}`)
+	const form = page.getByTestId('site-signin-password-form')
+	await expect(form).toBeVisible()
+	await page.getByTestId('site-signin-password-user').fill(ADMIN)
+	await page.getByTestId('site-signin-password-password').fill(`${ADMIN_PASS}-not-this-one`)
+	await form.getByRole('button', { name: 'Inloggen' }).click()
+
+	// The platform's own sign-in page, with its own message, as before.
+	await page.waitForURL((url) => url.pathname.endsWith('/login'))
+	await expect(page.locator('.login-form, form[name="login"], #login form').first()).toBeVisible()
+	await expect(page.getByText(/Verkeerde gebruikersnaam of wachtwoord|Wrong login or password/i).first()).toBeVisible()
+	await expect(page.getByTestId('site-signin-password-form')).toHaveCount(0)
+
+	await context.close()
+})
