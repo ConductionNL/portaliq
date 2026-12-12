@@ -117,6 +117,34 @@ class ActionDraftTest extends TestCase {
 	}//end testTheBodyHoldsDeclaredAnswersDefaultsAndTheCreatesStamps()
 
 	/**
+	 * REQ-SMF-021: a field the resident left blank arrives as "", which the
+	 * destination refuses as no date or no list; it is a missing answer and
+	 * stays out of the draft, while a real answer goes in.
+	 *
+	 * @return void
+	 */
+	public function testABlankAnswerIsAMissingAnswer(): void {
+		$action = self::ACTION;
+		$action['fields'][] = 'kinds';
+		$action['fieldConfigs']['kinds'] = ['valueType' => 'array', 'widget' => 'choices'];
+
+		$body = $this->drafts()->bodyOf(
+			match: ['action' => $action, 'app' => 'dossiq'],
+			subject: ['subjectRef' => 'sub-1', 'organisation' => 'org-1'],
+			answers: ['title' => 'Windparken', 'description' => '', 'kinds' => '']
+		);
+		$this->assertSame(['title' => 'Windparken', 'caseType' => 'ct-1', 'labels' => ['a'], 'subjectRef' => 'sub-1', 'organisation' => 'org-1'], $body);
+
+		$chosen = $this->drafts()->bodyOf(
+			match: ['action' => $action, 'app' => 'dossiq'],
+			subject: ['subjectRef' => 'sub-1', 'organisation' => 'org-1'],
+			answers: ['kinds' => ['besluiten'], 'description' => '0']
+		);
+		$this->assertSame(['besluiten'], $chosen['kinds']);
+		$this->assertSame('0', $chosen['description']);
+	}//end testABlankAnswerIsAMissingAnswer()
+
+	/**
 	 * endpoint-forward-draft-schema T2: an endpoint action that declares
 	 * `draftSchema` holds a draft there, stamped with its subject field.
 	 *

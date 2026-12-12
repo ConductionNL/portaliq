@@ -338,7 +338,12 @@ class ActionDraft implements ActionDraftInterface {
 	}//end draftScopeField()
 
 	/**
-	 * The declared, non-file answers that were sent and are not null.
+	 * The declared, non-file answers that were sent, without the empty ones.
+	 * An empty answer (null, or "" from a field the resident left blank) is a
+	 * missing answer, which a draft may have (REQ-SMF-021), not a wrong kind:
+	 * the destination would refuse "" as no date or no list. OpenRegister
+	 * merges a draft's answers over the stored ones, so a blank sent later
+	 * leaves an earlier answer in the draft.
 	 *
 	 * @param array<string, mixed> $action  The create action.
 	 * @param array<string, mixed> $answers The answers sent.
@@ -346,13 +351,16 @@ class ActionDraft implements ActionDraftInterface {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-draft-of-a-create-action-must-be-the-record-itself-in-status-draft-and-only-its-residents-req-smf-021
 	 */
 	private function keptAnswers(array $action, array $answers): array {
 		$kept = [];
 		foreach ((new ActionAnswerFields())->forAction(action: $action) as $field) {
-			if (array_key_exists($field, $answers) === true && $answers[$field] !== null) {
-				$kept[$field] = $answers[$field];
+			if (array_key_exists($field, $answers) === false || $answers[$field] === null || $answers[$field] === '') {
+				continue;
 			}
+
+			$kept[$field] = $answers[$field];
 		}
 
 		return $kept;
