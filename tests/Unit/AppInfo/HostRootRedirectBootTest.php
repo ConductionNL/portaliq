@@ -169,6 +169,42 @@ class HostRootRedirectBootTest extends TestCase {
 
 
 	/**
+	 * Any request that is not the bare address leaves boot without building
+	 * the redirect: an API call or another app's page pays for nothing here.
+	 *
+	 * @return void
+	 */
+	public function testAnotherRequestDoesNotBuildTheRedirect(): void {
+		foreach ([['POST', '/index.php', ''], ['GET', '/index.php', '/apps/openregister/api/objects/1/2'], ['GET', '/remote.php', '']] as [$method, $script, $path]) {
+			$request = $this->createMock(IRequest::class);
+			$request->method('getMethod')->willReturn($method);
+			$request->method('getScriptName')->willReturn($script);
+			$request->method('getRawPathInfo')->willReturn($path);
+			$request->method('getHeader')->willReturn('text/html');
+
+			$asked        = [];
+			$appContainer = $this->createMock(IAppContainer::class);
+			$appContainer->method('get')->willReturnCallback(
+				static function (string $id) use ($request, &$asked): object {
+					$asked[] = $id;
+					if ($id === IRequest::class) {
+						return $request;
+					}
+
+					throw new RuntimeException('boot built ' . $id);
+				}
+			);
+			$bootContext = $this->createMock(IBootContext::class);
+			$bootContext->method('getAppContainer')->willReturn($appContainer);
+
+			(new ReflectionClass(Application::class))->newInstanceWithoutConstructor()->boot($bootContext);
+
+			$this->assertSame([IRequest::class], $asked);
+		}
+	}//end testAnotherRequestDoesNotBuildTheRedirect()
+
+
+	/**
 	 * When the portals cannot be read, the answer is plain Nextcloud, never a
 	 * guessed portal.
 	 *
