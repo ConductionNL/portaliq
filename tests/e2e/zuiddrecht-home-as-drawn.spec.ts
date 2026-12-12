@@ -296,3 +296,38 @@ test('the postcode form opens /afval with the answers in the address, inside the
 	await expect(page).toHaveURL(/afval/)
 	expect(await page.evaluate(() => (window as unknown as { stayed?: boolean }).stayed)).toBe(true)
 })
+
+test('the plain hero\'s search box stands on the band: no coloured strip behind its label', async ({ page }) => {
+	// @e2e portaliq-cms::esdoornveens-search-on-a-white-hero
+	// The requirement holds for every plain hero with a search box
+	// (Esdoornveen's and Zuiddrecht's alike); the Zuiddrecht Home is the
+	// installed one.
+	await openZuiddrecht(page)
+
+	const hero = page.locator('.pq-hero--plain')
+	const label = hero.locator('label').filter({ hasText: 'Zoek op onderwerp' }).first()
+	await expect(label).toHaveText('Zoek op onderwerp, bijvoorbeeld paspoort of afval')
+
+	// From the label up to the band, nothing paints a ground of its own.
+	const grounds = await label.evaluate((element) => {
+		const found: string[] = []
+		let node: Element | null = element
+		while (node && !node.classList.contains('pq-hero--plain')) {
+			found.push(`${node.tagName.toLowerCase()}.${[...node.classList].join('.')}: ${getComputedStyle(node).backgroundColor}`)
+			node = node.parentElement
+		}
+		return found
+	})
+	expect(grounds.length).toBeGreaterThan(1)
+	for (const ground of grounds) {
+		expect(ground, 'transparent behind the label').toMatch(/: (rgba\(0, 0, 0, 0\)|transparent)$/)
+	}
+
+	// The label reads the set's label face; regular weight when the set names none.
+	const face = await label.evaluate((element) => {
+		const style = getComputedStyle(element)
+		return { weight: Number(style.fontWeight), size: Number.parseFloat(style.fontSize) }
+	})
+	expect(face.size).toBeGreaterThanOrEqual(16)
+	expect(face.weight).toBeLessThanOrEqual(400)
+})
