@@ -672,7 +672,7 @@ export default {
 }
 
 .portaliq-proposal-queue__state--error {
-	color: var(--color-error);
+	color: var(--color-error-text, var(--color-error));
 }
 
 .portaliq-proposal-queue__drift {

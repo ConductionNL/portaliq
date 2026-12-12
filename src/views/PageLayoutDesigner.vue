@@ -582,7 +582,7 @@ export default {
 /* Board PtPage: Discard draft reads as a destructive action. */
 .designer__discard {
 	color: var(--color-error-text, var(--color-error)) !important;
-	border-color: var(--color-error) !important;
+	border-color: var(--color-element-error, var(--color-error)) !important;
 }
 
 .designer__route {
