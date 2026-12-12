@@ -84,7 +84,6 @@ action out is presentation only, not access control.
 - GIVEN portal zuiddrecht without `hiddenActions`
 - WHEN Sanne de Vries opens her overview there
 - THEN both parking actions are offered as before
-- @e2e exclude Aggregate filter; pinned by ActionChoiceTest::testNothingListedChangesNothing
 
 ### Requirement: A portal may restate the blocks of a page it shows (REQ-PGC-005)
 
@@ -101,7 +100,6 @@ the app declares it. Saving a new order MUST keep the stored `blocks` of an entr
 - WHEN a business account opens /mijn on mijn-kvk
 - THEN the overview shows mijn-kvk's blocks
 - AND the same account's page on another portal shows dossiq's blocks
-- @e2e exclude Aggregate arrangement; pinned by PageChoiceTest::testMijnKvkRestatesTheDossiqOverview and PageChoiceTest::testAPortalRestatesThePageBlocks
 
 #### Scenario: Blocks that do not resolve
 

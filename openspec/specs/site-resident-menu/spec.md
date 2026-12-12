@@ -116,7 +116,6 @@ Without the key the menu MUST be built as before.
 - THEN the menu has no "Mijn zaken en verzoeken" group, and every other group is as before
 
 #### Scenario: Mijn Zuidwaard keeps the board's menu
-@e2e exclude PHPUnit PortalResidentMenuTest::testTheLimitsHold; the live menu checked on Mijn Zuidwaard
 - GIVEN mijn-zuidwaard's layout Overzicht, Mijn project, Afspraken, Facturen, Berichten, Mijn gegevens and a `leaveOut` of 28 names, among them shillinq's quotes, orders, contracts and payment pages and pipelinq's customer card and bookings
 - WHEN Wilma Brands opens her own area
 - THEN the menu holds those six groups only, in that order, as board zuidwaard/PtHeader draws it

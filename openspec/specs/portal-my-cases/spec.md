@@ -91,7 +91,6 @@ A `cases` collection MAY declare `statusLabelField`. The normaliser MUST keep it
 - WHEN the resident opens "Mijn zaken"
 - THEN the row shows "Ontvangen"
 - AND the row still carries the raw `status`
-- @e2e exclude pinned by `PortalCaseListReaderTest::testEachRowCarriesTheStatusWordsTheCollectionNames` and `tests/my-cases-page.spec.mjs`
 
 #### Scenario: A label field the rows never carry is dropped
 - GIVEN a `cases` collection with `fields: ["status"]` and `statusLabelField: "statusPublicLabel"`

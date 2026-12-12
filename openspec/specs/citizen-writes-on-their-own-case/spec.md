@@ -155,7 +155,6 @@ A case has ended when it carries `withdrawnAt`, or when the `closedField` its co
 - THEN the screen shows "Ingetrokken op" with the date and the status
 - AND it does not show "Wilt u iets aanvullen?"
 - AND it offers "Een vraag over deze zaak?" with "Bericht sturen", as a closed case does
-- @e2e exclude pinned by `CitizenWritableSetResolverTest::testAWithdrawnCaseHasEndedAndInvitesNothing` and the node test "site: an ended case shows its state, never an invitation to add to it"; the live check on :8090 is in the PR
 
 #### Scenario: A case closed by staff takes nothing more
 - GIVEN the collection declares `closedField: isFinalStatus` and the case's status is final
