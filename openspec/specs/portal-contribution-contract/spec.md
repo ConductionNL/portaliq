@@ -1169,7 +1169,6 @@ A contribution page MAY declare `record` with a `collection` id and optional `ti
 - AND a guardian with two children opens it
 - WHEN she picks Vera
 - THEN she sees a heading "Vera Hulstkamp", a button back to her children, and Vera's blocks
-- @e2e exclude rendered by `tests/record-page.spec.mjs`; the live walk through on the primary-school instance is learniq's `tests/e2e/po-parent-flows.spec.ts`
 
 #### Scenario: A record page whose collection is unknown keeps its blocks but loses `record`
 - GIVEN a page declaring `record: {collection: 'unknown'}`
@@ -2840,7 +2839,6 @@ A contribution MAY declare `publicRecords`, each entry with an `id`, a `label`, 
 - GIVEN decidiq declares `publicRecords` with `memberVotingRecords`, `listProvider: publicMembers`, `recordProvider: publicVotingRecord`
 - WHEN an anonymous visitor's site loads the aggregate
 - THEN it lists `memberVotingRecords` with its label and app, and no provider name
-- @e2e exclude pinned by `PublicRecordsNormaliserTest` and `PublicRecordControllerTest`; the rendered page is covered by `tests/e2e/site-member-voting-record.spec.ts`
 
 #### Scenario: A provider name that is a contract method is dropped
 - GIVEN an entry with `recordProvider: getContribution`
@@ -3141,7 +3139,6 @@ A collection block with `display: rows` MUST write a number in a row's status an
 - **AND** a grade row with value 6.9
 - **WHEN** the page renders in Dutch
 - **THEN** the row's status reads "6,9"
-- @e2e exclude render helper, covered by node tests/site-school-displays.spec.mjs; the rendered overview by learniq tests/e2e/portal-design/vaartveld.spec.ts
 
 #### Scenario: The same grade on an English page
 - **GIVEN** the same row
@@ -3158,7 +3155,6 @@ A collection block with `display: rows` MAY declare `overlineDateField` and `ove
 - **AND** a row due today for Nederlands
 - **WHEN** the page renders in Dutch
 - **THEN** the line above its title reads "Vandaag · Nederlands", the day reading "Vandaag" because it is today
-- @e2e exclude render helper, covered by node tests/site-school-displays.spec.mjs; the rendered overview by learniq tests/e2e/portal-design/vaartveld.spec.ts
 
 #### Scenario: Homework due on another day
 - **GIVEN** the same block and a row due on Friday 2 October of this year for Economie

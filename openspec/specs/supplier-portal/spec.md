@@ -386,7 +386,6 @@ failed.
 - **GIVEN** a `fieldConfigs` entry marking `required: true` on a field that IS in the schema's `required` set
 - **WHEN** the manifest is normalised
 - **THEN** the `required` flag is preserved
-- @e2e exclude positive-path normalisation, covered by PHPUnit (`PortalManifestNormaliserTest::testRequiredIsPreservedOnAGenuinelyMandatoryField`); the demo `createExample` action exercises this path live, asserted indirectly by `tests/e2e/wmebv-submission-receipts.spec.ts`
 
 #### Scenario: An action names a required field from its own list
 

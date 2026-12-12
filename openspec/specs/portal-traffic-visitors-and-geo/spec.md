@@ -231,7 +231,6 @@ the portal. The collector drops a posted client id for a portal that did not
 switch persistence on.
 
 #### Scenario: The default mode stores nothing in the browser
-@e2e exclude covered by tests/e2e/traffic-analytics.spec.ts, still tagged `portal-traffic-analytics::the-default-mode-stores-nothing-in-the-browser`
 - **WHEN** a portal measures traffic with the default configuration
 - **THEN** the served client sends page views and stores no cookie, no local storage key and no session storage key
 - **AND** the stored event carries a visitor hash and no client id
@@ -273,7 +272,6 @@ rate-limit. It MUST NOT be written to any event record, log line or aggregate.
 - **AND** the derived region is no finer than the level the portal configured
 
 #### Scenario: A bot is not a visitor
-@e2e exclude covered by tests/e2e/traffic-analytics.spec.ts, still tagged `portal-traffic-analytics::a-bot-is-not-a-visitor`
 - **WHEN** the user agent identifies a crawler
 - **THEN** the event is refused with the reason `bot`, and counted
 
