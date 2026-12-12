@@ -97,7 +97,6 @@ A `cases` collection MAY declare `statusLabelField`. The normaliser MUST keep it
 - GIVEN a `cases` collection with `fields: ["status"]` and `statusLabelField: "statusPublicLabel"`
 - WHEN the manifest is normalised
 - THEN the collection has no `statusLabelField`
-- @e2e exclude pinned by `PortalManifestNormaliserTest::testAStatusLabelFieldIsKeptOnlyWhenItNamesAProjectedField`
 
 ### Requirement: A case on "My cases" shows its status in words, never a code
 
@@ -107,13 +106,11 @@ Each case on the site's "My cases" page MUST show its status as the status's pub
 - GIVEN a case with `status: 3c0f5a00-...-b001` (the status type's uuid) and `statusPublicLabel: "Ontvangen"`
 - WHEN the resident opens "Mijn zaken"
 - THEN the row reads the title, "Dossiq" and "Ontvangen", and no uuid
-- @e2e exclude pinned by `tests/my-cases-page.spec.mjs` ("site: a case row shows the status label and no uuid")
 
 #### Scenario: A status known only by its uuid
 - GIVEN a case whose only status value is a uuid
 - WHEN the row renders
 - THEN it shows no status
-- @e2e exclude pinned by `tests/my-cases-page.spec.mjs` ("a case status reads as its public label, never as a uuid")
 
 ### Requirement: My cases MUST name each case's type (REQ-SMO-030)
 
@@ -133,14 +130,12 @@ For a `cases` collection that declares `caseTypeSource`, the case list MUST stam
 Mijn zaken MUST show the acting-for bar (REQ-SMO-008) to a resident who holds a mandate, with the options under "Wissel naar": themself by name, each party a mandate names, and everyone they act for. Choosing a party MUST list that party's cases and act for it for the rest of the session. Choosing everyone MUST list the resident's own cases and every mandate's, each case once. A resident without a mandate MUST NOT see the bar.
 
 #### Scenario: Linda chooses her father's cases
-@e2e exclude Node: tests/my-cases-parties.spec.mjs
 - GIVEN Linda holds a mandate from Henk de Vries
 - WHEN she opens Mijn zaken
 - THEN "Wissel naar" offers "Uzelf, Linda de Vries", "Henk de Vries" and "Iedereen voor wie u zaken regelt"
 - AND choosing "Henk de Vries" lists Henk's cases
 
 #### Scenario: Everyone lists every case once
-@e2e exclude Node: tests/my-cases-parties.spec.mjs
 - GIVEN Linda chooses "Iedereen voor wie u zaken regelt"
 - WHEN the list is read
 - THEN her own cases and Henk's stand in one list, each case once
@@ -154,7 +149,6 @@ A record page that shows a record read under a mandate SHALL NOT offer a write o
 - WHEN she opens Henk's case on its record page
 - THEN she reads its steps, details, documents and history
 - AND no add button, Bericht sturen, Bezwaar maken or Klacht indienen is offered
-- @e2e exclude page composition; covered by `tests/collection-loader.spec.mjs`
 
 ### Requirement: A case read under a mandate opens on its record page
 
@@ -166,20 +160,17 @@ When the page a case opens on is a record page, choosing a case that "My cases" 
 - WHEN she opens Henk's case from "Mijn zaken"
 - THEN the case page shows Henk's case, read under the mandate
 - AND where it stands and what happened are read under that mandate
-- @e2e exclude pinned by `tests/collection-loader.spec.mjs` "a record page opens a row picked under a mandate, and nothing else outside the list", `tests/mijn-cases.spec.mjs` and `PortalTimelineControllerTest::testACaseSeenUnderAMandateIsProvenByTheMandatedReader`; the live check on the rehearsal follows the merge
 
 #### Scenario: A foreign row without a mandate
 - GIVEN a record link to a case that is not in the resident's list and carries no mandate
 - WHEN the record page opens
 - THEN no case opens
-- @e2e exclude pinned by `tests/collection-loader.spec.mjs`
 
 ### Requirement: Everyone is the default and reads every active mandate (REQ-RR3-002)
 
 Mijn zaken SHALL open on "Iedereen voor wie u zaken regelt" unless the page is fixed to a mandate or the resident chose a party earlier in the session. Reading everyone SHALL read the resident's own cases first, SHALL learn the mandates held from that answer, and SHALL then read the cases of each mandate it names, listing each case once. Choosing everyone SHALL forget the party chosen on the page, so the next visit opens on everyone again.
 
 #### Scenario: Linda's first visit
-<!-- @e2e exclude Pinned by tests/my-cases-parties.spec.mjs ("without a choice Mijn zaken opens on everyone and reads every mandate the first answer names"). Live check: task 3.1. -->
 
 - **GIVEN** Linda holds a mandate from Henk and has not chosen a party this session
 - **WHEN** she opens Mijn zaken
@@ -233,13 +224,11 @@ The case page SHALL list the resident's open tasks whose `caseField` value equal
 An eHerkenning session that carries its company's KVK number SHALL also list, from every case collection that declares a party field (`mandateField`), the cases whose party is that company (`kvk:<number>` or the bare number), each once. Any other session SHALL list its own cases only, and a branch session its branch's cases only.
 
 #### Scenario: A colleague's case of the same company is listed
-@e2e exclude covered by PortalCaseListReaderTest
 - **GIVEN** two employees of KVK 12345678, and a case the first filed with `portalParty` "kvk:12345678"
 - **WHEN** the second signs in with eHerkenning for that company and opens Mijn zaken
 - **THEN** the case is on the list
 
 #### Scenario: A resident reads no company's cases
-@e2e exclude covered by PortalCaseListReaderTest
 - **GIVEN** a resident signed in with DigiD
 - **WHEN** they open Mijn zaken
 - **THEN** no collection is read by party

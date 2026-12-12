@@ -658,7 +658,6 @@ A site component that gives a link the `utrecht-button-link` classes MUST import
 - WHEN a visitor who is not signed in opens the site
 - THEN "Inloggen met DigiD" in the page body draws as the theme's primary button
 - AND its colour is not the browser's rgb(0, 0, 238)
-- @e2e exclude pinned by `tests/ways-in-screens.spec.mjs` ("a button link ships its stylesheet, so a sign-in link never falls back to browser blue"); checked live on the Wilgenboom portal
 
 ### Requirement: The account pages speak the page's language
 
@@ -669,7 +668,6 @@ Every account page (my cases, access to cases, my details, my account, contacts,
 - WHEN they open "Toegang tot zaken"
 - THEN the introduction reads "Wie zaken voor u mag regelen, en voor wie u zaken regelt."
 - AND the DigiD note reads "Machtigen via DigiD Machtigen"
-- @e2e exclude pinned by `tests/account-pages-language.spec.mjs`; the live check on the rehearsal follows the merge
 
 ### Requirement: A mandate is named by its party
 
@@ -679,14 +677,12 @@ A mandate's `label` MUST be the name of the party it acts for, as the holder rea
 - GIVEN Linda Bakker holds the example mandate for Henk Bakker
 - WHEN she chooses to act for him
 - THEN the bar reads "U regelt nu zaken voor Henk Bakker"
-- @e2e exclude pinned by `tests/account-pages-language.spec.mjs` "an example mandate is named by its party, not by a sentence"
 
 ### Requirement: A date and time reads to the minute
 
 A `datetime` cell in a collection and a date on an inbox message SHALL read as the day and the time to the minute in the page's language, without seconds.
 
 #### Scenario: A meeting on the Vergaderkalender
-@e2e exclude formatting rule; covered by tests/date-times-to-the-minute.spec.mjs
 - **GIVEN** a meeting at 19:30 on 24 September 2026
 - **WHEN** a resident reads the Vergaderkalender in Dutch
 - **THEN** the date column reads "24-9-2026, 19:30"

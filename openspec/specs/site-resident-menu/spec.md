@@ -14,14 +14,12 @@ The site's resident menu MUST put every contributed page that declares a `group`
 - AND dossiq's "Mijn uren" declares no group
 - WHEN a signed-in resident opens a `/mijn` page
 - THEN the menu shows "Mijn zaken en verzoeken" with both items, then "Dossiq" with "Mijn uren"
-- @e2e exclude pinned by `tests/site-resident-menu.spec.mjs` ("pages with the same group share one heading across apps")
 
 #### Scenario: Two items of one name are told apart
 - GIVEN dossiq contributes "Mijn afspraken" in the group "Mijn zaken en verzoeken"
 - AND the portal has its own "Mijn afspraken" under "Uw gegevens"
 - WHEN the menu renders
 - THEN dossiq's item reads "Mijn afspraken (Dossiq)" and the portal's keeps its name
-- @e2e exclude pinned by `tests/site-resident-menu.spec.mjs` ("two items of one name in a shared group are told apart by their app")
 
 ### Requirement: The blue bar must carry the website's pages only (REQ-SRM-001)
 
@@ -104,7 +102,6 @@ A page that declares `perRecord` MUST be named `<app>:<page>` in the resident me
 - AND the portal's layout Mijn Wilgenboom (`overview`, `inbox`), Mijn kinderen (`learniq:child`), Regelen (`learniq:conferences`), Van school (`news`)
 - WHEN the guardian opens her own area
 - THEN the menu reads Mijn Wilgenboom, Mijn kinderen with Vera and Sami and their sublines, then Regelen with "Oudergesprekken" and its count
-- @e2e exclude menu building is a pure function, covered by `node --test tests/resident-menu-badges.spec.mjs` ("a portal layout places a per-record page with all its rows"); the live wilgenboom menu by learniq's portal e2e once learniq declares the layout
 
 ### Requirement: A portal may leave items out of the resident menu
 
@@ -114,7 +111,6 @@ items out of the resident menu and drop a group that is then empty. `overview` M
 Without the key the menu MUST be built as before.
 
 #### Scenario: A school portal without "Mijn zaken en verzoeken"
-@e2e exclude Unit test in node: tests/site-look/resident-menu-leave-out.spec.mjs; PHPUnit PortalShellTest
 - GIVEN a portal with `residentMenu.leaveOut` `["cases", "tasks", "access"]`
 - WHEN a signed-in guardian opens the own area
 - THEN the menu has no "Mijn zaken en verzoeken" group, and every other group is as before
@@ -126,7 +122,6 @@ Without the key the menu MUST be built as before.
 - THEN the menu holds those six groups only, in that order, as board zuidwaard/PtHeader draws it
 
 #### Scenario: Nothing declared
-@e2e exclude Unit test in node: tests/site-look/resident-menu-leave-out.spec.mjs
 - GIVEN a portal without `residentMenu.leaveOut`
 - WHEN the menu is built
 - THEN it holds the "Mijn zaken en verzoeken" group as before
@@ -139,7 +134,6 @@ that row chosen, with the row's `records.subtitleFields` joined by " · " as a s
 `group` it MUST keep one group per row.
 
 #### Scenario: The children of a guardian
-@e2e exclude Rendered in node: tests/resident-menu-badges.spec.mjs
 - GIVEN a page "Mijn kind" in group "Mijn kinderen", per record of the children, subtitle fields cohort and teacher
 - WHEN the menu renders for Vera (Groep 7, Meester Daan) and Sami (Groep 4)
 - THEN "Mijn kinderen" holds "Vera" with "Groep 7 · Meester Daan" and "Sami" with "Groep 4"
@@ -152,13 +146,11 @@ more than 0, with `badge.label` (`{count}` replaced) as its text for screen read
 button MUST show the total of all counts.
 
 #### Scenario: Conferences to plan
-@e2e exclude Rendered in node: tests/resident-menu-badges.spec.mjs
 - GIVEN a page "Oudergesprekken" with a badge on a collection holding one row
 - WHEN the menu renders
 - THEN the entry shows "1" and reads "1 te plannen"
 
 #### Scenario: Rows not known yet
-@e2e exclude Rendered in node: tests/resident-menu-badges.spec.mjs
 - GIVEN the badge collection has not loaded
 - WHEN the menu renders
 - THEN the entry shows no count
@@ -170,7 +162,6 @@ When the portal declares `residentMenu.cardLabel` and the session acts for an or
 name. Otherwise it MUST show no card.
 
 #### Scenario: An employer
-@e2e exclude Rendered in node: tests/resident-menu-badges.spec.mjs; PortalShell projection by PHPUnit
 - GIVEN a portal with card label "U regelt het voor" and a session for Jansen Installatietechniek BV
 - WHEN the menu renders
 - THEN it opens with "U regelt het voor" and "Jansen Installatietechniek BV"
@@ -208,7 +199,6 @@ group declares one for it (else for that language without its region), and `titl
 Without `titles` the group MUST read as before.
 
 #### Scenario: Esther's menu in English
-@e2e exclude Static: tests/resident-menu-badges.spec.mjs builds the groups; PortalResidentMenuTest pins the projection; checked live on MijnOverheid (voorbeeld) as Esther van Dam
 - GIVEN the MijnOverheid (voorbeeld) groups, each with an English title (Overview, Message box, Open cases, Your details, Settings)
 - WHEN Esther opens her own area with English chosen
 - THEN the menu's group headings MUST read in English
@@ -225,20 +215,17 @@ out, so every link is on the page once. Signed out, or without the key, the site
 before.
 
 #### Scenario: MijnOverheid (voorbeeld) after board rijkshuisstijl/PtHeader
-@e2e exclude Unit test in node: tests/resident-menu-in-header.spec.mjs; the live bar checked on MijnOverheid (voorbeeld)
 - GIVEN the portal `mijnoverheid-voorbeeld` with `residentMenu.inHeader: true` and the groups Overzicht, Berichtenbox, Lopende zaken, Uw gegevens, Instellingen
 - WHEN Esther van Dam signs in and opens her overview
 - THEN the bar in the primary colour lists those five groups, Berichtenbox with her unread count
 - AND the overview has no menu column beside it
 
 #### Scenario: Signed out
-@e2e exclude Unit test in node: tests/resident-menu-in-header.spec.mjs
 - GIVEN the same portal
 - WHEN a visitor who is not signed in opens the start page
 - THEN the header shows no resident items
 
 #### Scenario: Nothing declared
-@e2e exclude PHPUnit PortalResidentMenuTest::testTheMenuInTheHeaderBarIsProjectedOnlyWhenTrue
 - GIVEN a portal without `residentMenu.inHeader`
 - WHEN a signed-in resident opens `/mijn`
 - THEN the bar shows the website's pages and the resident menu stands beside the content
@@ -251,7 +238,6 @@ A portal's `residentMenu` MAY declare `labels`: per item name of a contributed p
 - GIVEN mijn-zuidwaard's `residentMenu.labels` names `shillinq:salesInvoices` `{nl: Facturen, en: Invoices}`, and shillinq calls the page "Mijn rekeningen"
 - WHEN Wilma Brands opens her invoices
 - THEN the menu item, the page heading and the breadcrumb read "Facturen" (English: "Invoices"), as on board zuidwaard/PtInvoices
-- @e2e exclude pinned by `tests/portal-page-names.spec.mjs` and `PortalResidentMenuTest::testAPortalNamesAContributedPageItsOwnWay`; checked live on Nextcloud 34 + PostgreSQL 16
 
 ### Requirement: A portal may name a page that keeps out of the menu
 
@@ -262,7 +248,6 @@ A contributed page that declares `menu: false` MUST stay out of the resident men
 - WHEN Noor Lindqvist is signed in on Mijn Lindenmark
 - THEN the menu has "Documenten", as board frankendesk/PtHeader draws it
 - AND on a portal whose groups do not name it, no "Documenten" item appears
-- @e2e exclude pinned by `tests/site-resident-menu.spec.mjs`; checked live on Nextcloud 34 + PostgreSQL 16
 
 ### Requirement: A portal's layout may place a plain link
 A group in `residentMenu.groups` MAY hold, beside section and page names, a plain link

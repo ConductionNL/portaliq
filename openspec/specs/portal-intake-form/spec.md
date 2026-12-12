@@ -448,13 +448,11 @@ The catalogue read SHALL add to each entry the fee its binding's case type decla
 - **GIVEN** an entry whose case type declares no fee
 - **WHEN** the catalogue renders
 - **THEN** the entry shows no cost line
-- @e2e exclude Rendering rule; pinned by tests/intake-catalogue-costs.spec.mjs
 
 #### Scenario: Conditions as a list
 - **GIVEN** a publication with `conditions` ["U woont in de gemeente", "U heeft een auto op uw naam"]
 - **WHEN** the catalogue renders
 - **THEN** both lines are listed under the entry's summary
-- @e2e exclude Rendering rule; pinned by tests/intake-catalogue-costs.spec.mjs
 
 ### Requirement: A public form takes a submit without a session (REQ-PFS-001)
 
@@ -501,13 +499,11 @@ stamp nothing.
 A form binding's destination MAY declare `partyField`, a property of the destination. On a submit by a signed-in session the portal SHALL write the party that session files for into it: `kvk:<8 digits>` for an eHerkenning session carrying its company's number, else `subject:<subjectRef>`. It SHALL write nothing there for an anonymous visitor or for a desk employee filling in the form for an applicant.
 
 #### Scenario: A company's form files as the company
-@e2e exclude covered by PortalIntakeControllerTest
 - **GIVEN** a binding into dossiq's case with `partyField: portalParty`
 - **WHEN** an employee of KVK 12345678 signed in with eHerkenning submits the form
 - **THEN** the case's `portalParty` is "kvk:12345678"
 
 #### Scenario: The desk employee is not the party
-@e2e exclude covered by PortalIntakeControllerTest
 - **GIVEN** the same binding, allowing staff
 - **WHEN** a desk employee submits it for a resident
 - **THEN** the case carries no `portalParty` from the employee
@@ -517,7 +513,6 @@ A form binding's destination MAY declare `partyField`, a property of the destina
 A binding's destination MAY name `summaryAt`, a property of the destination. On submit, and in the check before a binding is published, each answer whose property the destination schema does not declare SHALL be left out of the mapping and written as a line "Label: answer" into `summaryAt`, an option as its words and a file answer as its file names. An answer whose property the schema declares SHALL be written as before. A file answer whose property is a file SHALL be sent as the data address of its first file, and one whose property is a list of files as the data addresses of all its files, so the destination stores them as files. Without `summaryAt` only the file rule applies.
 
 #### Scenario: A fault report becomes a work item
-@e2e exclude PHPUnit DestinationAnswerFitTest
 - **GIVEN** a form bound to planninq's task with `summaryAt: description`
 - **WHEN** Wilma reports "De omvormer geeft een foutmelding" with code "Grid fault 32" and a photo
 - **THEN** the task's installation is the one she chose, its photo is stored as a file of the task
@@ -536,7 +531,6 @@ then goes on to the part after it, not to the review. Without `tasks` the form k
 progress list above it (REQ-SMF-010).
 
 #### Scenario: board frankendesk/PtForm, part 3 of 4
-@e2e exclude node tests/form-task-list.spec.mjs, PHPUnit PortalFormBindingResolverTest, live T04
 
 - GIVEN Mijn Lindenmark's 'Verhuizing doorgeven' bound with `progress: tasks`
 - WHEN Noor is on part 3, 'Nieuw adres'
@@ -546,7 +540,6 @@ progress list above it (REQ-SMF-010).
 - AND the part is headed 'Onderdeel 3 van 4' and 'Nieuw adres'
 
 #### Scenario: back to a finished part
-@e2e exclude node tests/form-task-list.spec.mjs, live T04
 
 - GIVEN Noor on part 3
 - WHEN she chooses '1. Wie verhuist' in the list

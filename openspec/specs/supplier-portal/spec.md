@@ -648,7 +648,6 @@ any user input or confirmation.
 - **WHEN** the portal collects the action's declared fields
 - **THEN** it renders a labelled, keyboard-operable inline form, never
   `window.prompt()`
-- @e2e exclude a negative over the whole portal; pinned by tests/portal-live-regions.spec.mjs (no native prompt, alert or confirm anywhere in src/site or src/embed)
 
 ### Requirement: The signed-in portal MUST meet WCAG 2.2 AA
 
@@ -672,7 +671,6 @@ other message as a status.
 - **GIVEN** a resident who saves a change on their case
 - **WHEN** the portal says it was saved, or that it could not be
 - **THEN** the message sits in a status region, or an alert region for an error, so a screen reader reads it without the resident looking for it
-- @e2e exclude pinned by tests/portal-live-regions.spec.mjs over every site component
 
 ### Requirement: An inbox collection names its own message fields (REQ-IMF-001)
 
@@ -828,7 +826,6 @@ throttler. The site MUST offer the test sign-in button only while the switch is
 - **THEN** the call answers 404 and the page offers no test sign-in
 
 #### Scenario: The switch opens it
-@e2e exclude PHPUnit: tests/Unit/Controller/SessionControllerTest.php
 - **GIVEN** `dev_login_enabled` is `yes`
 - **WHEN** `POST /portal/api/session/dev-login` is called
 - **THEN** a session at trust `low` is issued
@@ -841,7 +838,6 @@ The admin app SHALL list every `portalSession` with its subject, audience, trust
 - **GIVEN** a session for `client` at trust `substantial` that an administrator revoked
 - **WHEN** a clerk opens Sessions in the admin app
 - **THEN** the row shows the subject, `client`, `substantial`, its issue and expiry time and that it was revoked, and no token
-- @e2e exclude a generic OpenRegister index page; no portaliq code draws it, and seeding a revoked session needs a live sign-in. Covered by `tests/list-pills.spec.mjs` ("sessions: Actief, Verlopen and Ingetrokken split the sessions without overlap") and `tests/session-row-actions.spec.mjs` ("the Sessions list carries both row actions, revoke only on a live session"); the `PortalSessions` page in `src/manifest.json` lists subjectRef, audience, trustLevel, issuedAt, expiresAt and revoked, and no token column.
 
 ### Requirement: Staff can browse and search every portal message (REQ-CRG-002)
 
@@ -890,31 +886,26 @@ The `portalSubmission` record written after a successful submission SHALL carry 
 - **AND** the Submissions list reads "Melding openbare ruimte"
 
 #### Scenario: An endpoint action's label is recorded
-@e2e exclude covered by ContributionControllerTest::testActionWithTypeCreateAndSuccessfulForwardTriggersReceiptRecord
 - **GIVEN** a `type: create` endpoint action with `label` "Grof afval laten ophalen"
 - **WHEN** the domain app answers 2xx to the forward
 - **THEN** the proof-log record carries `actionTitle` "Grof afval laten ophalen"
 
 #### Scenario: A completed task is recorded by the task's title
-@e2e exclude covered by PortalTaskProxyControllerTest::testACompletionIsRecordedByTheTasksTitle
 - **GIVEN** an open task whose "Mijn taken" title is "Stuur uw bewijsstuk"
 - **WHEN** the resident completes it
 - **THEN** the proof-log record has `actionId` "task.complete" and `actionTitle` "Stuur uw bewijsstuk"
 
 #### Scenario: An action without a label leaves the title out
-@e2e exclude covered by SubmissionReceiptServiceTest::testABlankTitleIsNotWritten
 - **GIVEN** a create action declared without a `label`, or with a blank one
 - **WHEN** it is submitted
 - **THEN** the proof-log record has no `actionTitle` key and the list shows the action id
 
 #### Scenario: The fallback record keeps the title
-@e2e exclude covered by SubmissionReceiptServiceTest::testTheFallbackRecordKeepsTheTitle
 - **GIVEN** a submission whose full proof-log write fails
 - **WHEN** the minimal fallback record is written
 - **THEN** it carries `deliveryStatus` "failed" and the same `actionTitle`
 
 #### Scenario: Earlier submissions are not rewritten
-@e2e exclude no write happens; the list's fallback is pinned by tests/submission-action-title.spec.mjs
 - **GIVEN** a `portalSubmission` record written before this change, without `actionTitle`
 - **WHEN** the app is updated
 - **THEN** the record is unchanged and the Submissions list shows its action id
@@ -993,7 +984,6 @@ Mark-read on a message with `readReceiptRequested: true` and no `readAt` SHALL w
 - **GIVEN** a message without a receipt request
 - **WHEN** the resident marks it read
 - **THEN** `read` is true and `readAt` stays empty
-- @e2e exclude pinned by `InboxMessageFieldsTest::testNoRequestWritesNoMoment`
 
 ### Requirement: The resident sees that a receipt was asked (REQ-IRR-003)
 
@@ -1013,7 +1003,6 @@ On the Portal Message page the "Gelezen" row SHALL show "nog niet" while the mes
 - **GIVEN** a message to R. Mulder with a receipt request, read at 09.14
 - **WHEN** a case handler opens the message page
 - **THEN** "Gelezen" shows "vandaag, 09.14", "Leesbevestiging" shows "gevraagd", and the history has "Gelezen door R. Mulder"
-- @e2e exclude manifest-rendered detail page, pinned by `tests/inbox-read-receipt.spec.mjs` reading the manifest; the live check is in the build PR
 
 ### Requirement: Staff see who read one sending (REQ-IRR-005)
 
@@ -1023,7 +1012,6 @@ Messages that share a `sendingRef` SHALL be one sending. The Portal Messages ind
 - **GIVEN** 24 messages with `sendingRef: "brief-groep-5b-2026-10-07"`, 18 of them read
 - **WHEN** a staff member follows "Alle ontvangers van deze verzending"
 - **THEN** the index lists the 24 recipients, each with its read moment or "nog niet", under "18 van 24 gelezen"
-- @e2e exclude manifest-rendered index, pinned by `tests/inbox-read-receipt.spec.mjs`; the live check is in the build PR
 
 #### Scenario: Another organisation's sending stays hidden
 - **GIVEN** a staff member of organisation A and a sending of organisation B
@@ -1050,13 +1038,11 @@ A `portalSubmission` row whose `deliveryStatus` is `failed` or `pending` SHALL o
 - **AND** a direct call to the endpoint answers 409 and writes nothing
 
 #### Scenario: A retry that fails leaves the row failed
-@e2e exclude covered by SubmissionReceiptServiceTest::testAFailedRetryKeepsTheRowFailed
 - **GIVEN** a failed submission whose receipt write throws again
 - **WHEN** Pieter chooses "Opnieuw registreren"
 - **THEN** the row still reads "Mislukt" and Pieter reads that the receipt could not be registered again
 
 #### Scenario: Someone outside the staff group is refused first
-@e2e exclude covered by SubmissionAdminControllerTest::testANonStaffCallerIsRefusedBeforeAnyRead
 - **GIVEN** a signed-in user who is not in `portaliq-medewerkers`
 - **WHEN** they call the register-again endpoint for any id
 - **THEN** the answer is 403 and no record is read or written
@@ -1066,14 +1052,12 @@ A `portalSubmission` row whose `deliveryStatus` is `failed` or `pending` SHALL o
 While Talk (`spreed`) is installed, every row of the Submissions list SHALL offer "Conversation in Talk". It SHALL start a Talk room linked to the submission through OpenRegister's Talk integration, named after the submitted action and its receipt reference, and open it. A submission that already has a linked room SHALL open that room instead of starting another. Without Talk the entry SHALL NOT show.
 
 #### Scenario: A conversation starts from the row
-@e2e exclude needs Talk on the test instance; covered by tests/submission-row-actions.spec.mjs ("a conversation starts from the row, linked to the submission, and opens")
 - **GIVEN** Talk is installed and the submission "Grof afval laten ophalen" has no linked room
 - **WHEN** Pieter chooses "Gesprek in Talk"
 - **THEN** a room named "Grof afval laten ophalen" with the submission's reference opens
 - **AND** the submission lists that room under its Talk links
 
 #### Scenario: The second time opens the same room
-@e2e exclude covered by tests/submission-row-actions.spec.mjs ("the second time opens the linked room and makes no second one")
 - **GIVEN** the submission already has a linked room
 - **WHEN** Pieter chooses "Gesprek in Talk" again
 - **THEN** that room opens and no second room is made
@@ -1083,14 +1067,12 @@ While Talk (`spreed`) is installed, every row of the Submissions list SHALL offe
 Every row of the Submissions list SHALL offer "Link a form". It SHALL open a dialog listing the request forms (`portalFormBinding`) of the submission's portal; choosing one SHALL store its id on the submission as `formBinding`. The action SHALL write no other field. A `portalSubmission` update that changes any proof field (`subjectRef`, `organisation`, `appId`, `actionId`, `actionTitle`, `payloadCopy`, `submittedAt`) SHALL be refused.
 
 #### Scenario: A form is linked
-@e2e exclude covered by tests/submission-row-actions.spec.mjs ("linking a form writes formBinding only and shows the list again") and the write-guard unit test
 - **GIVEN** the submission "Grof afval laten ophalen" without `formBinding` and the request form "Grof afval aanvragen" on its portal
 - **WHEN** Pieter chooses "Formulier koppelen" and picks "Grof afval aanvragen"
 - **THEN** the submission's `formBinding` is that form's id
 - **AND** its proof fields are unchanged
 
 #### Scenario: A proof field cannot be edited
-@e2e exclude covered by SubmissionWriteGuardListenerTest::testAProofFieldChangeIsRefused
 - **GIVEN** any submission
 - **WHEN** someone saves it with a different `payloadCopy`
 - **THEN** the save is refused and the record is unchanged
@@ -1100,13 +1082,11 @@ Every row of the Submissions list SHALL offer "Link a form". It SHALL open a dia
 The row menu of the Submissions list SHALL list, in this order: Edit, Link a form, Conversation in Talk (while Talk is installed) and Register again (on a failed or pending row), and nothing else. A submission is a proof of receipt: the list SHALL NOT offer Copy or Delete, neither in a row menu nor as an action on a selection. A submission SHALL leave the log only through the retention and archival rules.
 
 #### Scenario: The menu on a failed row
-@e2e exclude covered by tests/submission-row-actions.spec.mjs (manifest order)
 - **GIVEN** Talk is installed and a failed submission
 - **WHEN** Pieter opens its row menu
 - **THEN** it reads Bewerken, Formulier koppelen, Gesprek in Talk, Opnieuw registreren
 
 #### Scenario: A submission cannot be copied or deleted from the list
-@e2e exclude covered by tests/submission-row-actions.spec.mjs (showCopyAction, showDeleteAction, showMassCopy and showMassDelete are false)
 - **GIVEN** any submission on the Submissions list
 - **WHEN** Pieter opens its row menu, or selects rows and opens the list's Acties menu
 - **THEN** neither menu offers Kopiëren, Verwijderen, Selectie kopiëren or Selectie verwijderen

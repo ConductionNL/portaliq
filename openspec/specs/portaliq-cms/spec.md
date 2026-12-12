@@ -392,7 +392,6 @@ UNSTYLED rather than in another portal's brand.
 - **GIVEN** a portal whose theme names no shipped stylesheet
 - **THEN** no token stylesheet is emitted and the page renders with its own
   defaults
-- @e2e exclude unit-tested — `tests/Unit/Service/PortalThemeResolverTest.php`; a portal quietly wearing another municipality's colours renders perfectly and is invisible to a screenshot, so the refusal is asserted where the decision is made
 
 ### Requirement: The content API MUST be sufficient without the built-in renderer
 
@@ -875,13 +874,11 @@ Publishing a news item MUST set `publishedAt` to the server's current time, neve
 - GIVEN a published item
 - WHEN staff take it back
 - THEN it is a draft without `publishedAt`
-- @e2e exclude pinned by `NewsControllerTest::testPublishStampsTheMomentAndTakeBackClearsIt`
 
 #### Scenario: Existing news keeps its order
 - GIVEN items published before this change, without `publishedAt`
 - WHEN the app upgrades
 - THEN each gets its creation moment, and a second run changes nothing
-- @e2e exclude pinned by `BackfillNewsPublishedAtTest`
 
 #### Scenario: The parent sees when an item went out
 - GIVEN a published item with `publishedAt` 2026-10-03
@@ -908,13 +905,11 @@ The session endpoint MUST answer the portal account's display name as `displayNa
 - WHEN she signs in on the Dutch parent portal
 - THEN the account pill shows "Fatima Hulstkamp" with her initials
 - AND its accessible name reads "Ingelogd als Fatima Hulstkamp, naar Mijn Wilgenboom"
-- @e2e exclude pinned by `tests/site-signed-in-shell.spec.mjs` and `SessionControllerTest::testIndexNamesThePersonNeverTheReference`; live-checked on the primary-school instance
 
 #### Scenario: An account without a name
 - GIVEN a portal account without a display name
 - WHEN its holder signs in
 - THEN the account pill reads "Ingelogd" and shows no reference
-- @e2e exclude pinned by `tests/site-signed-in-shell.spec.mjs`
 
 ### Requirement: A menu block must show the portal's navigation in groups
 
@@ -926,13 +921,11 @@ The site MUST offer a public `siteNavigation` block that renders one vertical li
 - WHEN the page renders
 - THEN the menu shows her own items in the groups of the menu beside `/mijn`, and the site's pages under the menu title
 - AND the page on screen is marked as the current page
-- @e2e exclude pinned by `tests/site-navigation.spec.mjs` (groups and rendered block); live-checked on the primary-school instance
 
 #### Scenario: A phone
 - GIVEN the same page at phone width
 - WHEN it renders
 - THEN the groups are folded behind a "Menu" button that reports whether it is expanded
-- @e2e exclude pinned by `tests/site-navigation.spec.mjs` (the button and its `aria-controls`); live-checked at 390px on the primary-school instance
 
 ### Requirement: A page with a menu block must leave the header menu out
 
@@ -942,7 +935,6 @@ When the CMS page on screen carries a `siteNavigation` block in its side region 
 - GIVEN a page with the block in its side region
 - WHEN it renders
 - THEN the header shows no menu links and still shows the account pill and "Uitloggen"
-- @e2e exclude pinned by `tests/site-navigation.spec.mjs` (header rendered with and without its menu); live-checked on the primary-school instance
 
 ### Requirement: Staff write, change and publish news on a News screen
 
@@ -953,7 +945,6 @@ Portaliq's Nextcloud app MUST offer a News page where a signed-in staff member s
 - WHEN they open News, write a title and text, choose the whole school and save
 - THEN the item is listed as a draft for the whole school
 - AND when they publish it, a guardian of that school reads it in the portal
-- @e2e exclude live-checked on the primary-school instance (see the PR); the screen's calls and wiring are pinned by `tests/news-authoring.spec.mjs`, the routes by `NewsControllerTest`
 
 #### Scenario: A change keeps everything the server owns
 - GIVEN a published news item with read receipts
@@ -965,7 +956,6 @@ Portaliq's Nextcloud app MUST offer a News page where a signed-in staff member s
 - GIVEN staff choose "one or more groups" and pick none
 - WHEN they save
 - THEN the screen names what is missing and nothing is written
-- @e2e exclude pinned by `tests/news-authoring.spec.mjs` ("a form names what is missing") and `NewsControllerTest`
 
 ### Requirement: The school and group choices come from the school app
 
@@ -975,7 +965,6 @@ Portaliq's Nextcloud app MUST offer a News page where a signed-in staff member s
 - GIVEN learniq's `enrolment.cohortId` carries `$ref: Cohort`
 - WHEN a teacher opens the News dialog
 - THEN the groups they may read are offered by name
-- @e2e exclude pinned by `NewsAudienceOptionsTest::testGroupsFollowTheFieldReference`
 
 #### Scenario: No source means a reference field
 - GIVEN the school app declares no school source and the school field has no `$ref`
@@ -1144,13 +1133,11 @@ and its label MUST read the set's label weight and size, regular and 18px when t
 none.
 
 #### Scenario: The academy's course days fill themselves
-@e2e exclude Method checks in node: tests/site-look/hero-on-the-school-boards.spec.mjs
 - GIVEN the academy hero with `aside` `nlEventList` from the catalogue and no `portal` in its props
 - WHEN the home page renders
 - THEN the list reads the warmtepompacademie catalogue
 
 #### Scenario: Esdoornveen's search on a white hero
-@e2e exclude CSS check in node; screenshot on :8092 in the PR
 - GIVEN the Esdoornveen plain hero with a search box
 - WHEN the home page renders
 - THEN no coloured strip stands behind the label
@@ -1164,20 +1151,17 @@ The site MUST hand the language switch the serving portal's own `locales`, never
 - WHEN a page that places the language switch is shown
 - THEN the switch renders a link for "Nederlands" and one for "English"
 - AND the link for the language in effect is marked current
-- @e2e exclude pinned by `tests/language-nav.spec.mjs`, which renders the switch with the props the grid hands it
 
 #### Scenario: a placement cannot add a language
 - GIVEN a placement whose authored props name a locale the portal does not have
 - WHEN the grid hands the switch its props
 - THEN the switch offers only the portal's locales
-- @e2e exclude pinned by `tests/language-nav.spec.mjs`
 
 #### Scenario: the chosen language reaches the content
 - GIVEN a visitor opened the site with `?lang=en`
 - WHEN the site loads the portal, its menus, its glossary and the page
 - THEN each request carries `locale=en`
 - AND a link inside the site keeps `lang=en`
-- @e2e exclude pinned by `tests/language-nav.spec.mjs`, which records the request URLs
 
 ### Requirement: The publication blocks MUST serve a real publication register
 
@@ -1294,13 +1278,11 @@ the authored site, so a bookmarked link does not 404.
 The `nlSignIn` widget shown as a card MUST show its `intro` only to a visitor who is not signed in. To a signed-in visitor it MUST show `signedInIntro` when the placement wrote one, and no intro otherwise.
 
 #### Scenario: A resident opens a publication
-@e2e exclude Node: tests/site-school-blocks.spec.mjs
 - GIVEN a card with the intro "Log in om deze publicatie in uw eigen dossier te bewaren." and no `signedInIntro`
 - WHEN a signed-in visitor sees it
 - THEN the card MUST show no intro, and its button MUST lead to the visitor's own area
 
 #### Scenario: The page wrote a text for a signed-in visitor
-@e2e exclude Node: tests/site-school-blocks.spec.mjs
 - GIVEN a card with a `signedInIntro`
 - WHEN a signed-in visitor sees it
 - THEN the card MUST show that text instead of the intro
@@ -1310,13 +1292,11 @@ The `nlSignIn` widget shown as a card MUST show its `intro` only to a visitor wh
 A grid page body MAY declare `aside` with a `width` (160 to 640 pixels) and a `gap` (0 to 160, default 48). The site MUST draw such a run as a main column taking the rest of the width and an aside of that width: a run with a widget starting at the left edge narrower than the page, a widget ending at the right edge, and otherwise only full-width widgets. A full-width widget MUST span both columns. Any other run, a page without `aside`, and a phone-width screen MUST lay out as before.
 
 #### Scenario: Zuiddrecht Home
-@e2e exclude Unit test in node: tests/site-grid.spec.mjs; PHPUnit CmsReaderTest
 - GIVEN the Zuiddrecht Home declares `aside: {width: 340, gap: 56}`
 - WHEN the page is drawn on a wide screen
 - THEN "Mijn Zuiddrecht" and "Openbare informatie" are 340px wide beside the news, 56px apart
 
 #### Scenario: A page without an aside
-@e2e exclude Unit test in node: tests/site-grid.spec.mjs
 - GIVEN a grid page that declares no `aside`
 - WHEN it is drawn
 - THEN every run uses the 12-column grid as before
@@ -1326,13 +1306,11 @@ A grid page body MAY declare `aside` with a `width` (160 to 640 pixels) and a `g
 A grid page body MAY declare `columnGap`, a whole number of pixels from 0 to 160. The site MUST then put that room between the columns of every run of the page's grid in place of the set's own gap; the rows MUST keep the set's gap, and a run drawn as a main column beside a fixed-width aside MUST keep the aside's gap. A value outside the range, or one that is no number, MUST be ignored, and a page without `columnGap` MUST lay out as before.
 
 #### Scenario: MijnOverheid voorbeeld start page
-@e2e exclude Unit test in node: tests/site-grid.spec.mjs; PHPUnit CmsReaderTest
 - GIVEN the start page of MijnOverheid (voorbeeld) declares `columnGap: 40`
 - WHEN it is drawn on a wide screen
 - THEN "Aangesloten organisaties" and "Neem contact met ons op" stand 40px apart, as board rijkshuisstijl/PtStart draws them
 
 #### Scenario: A page without a column gap
-@e2e exclude Unit test in node: tests/site-grid.spec.mjs
 - GIVEN a grid page that declares no `columnGap`
 - WHEN it is drawn
 - THEN its columns keep the set's gap
@@ -1387,7 +1365,6 @@ A portal's menu with `position` 0 SHALL render in the header. Every other menu S
 - **GIVEN** menus at positions 0, 1, 2 and 3
 - **WHEN** a page renders
 - **THEN** the header shows menu 0, the footer shows menus 1 and 2 as columns, and menu 3 is the legal strip
-- @e2e exclude a pure split of the menu list. Covered by `tests/site-shell-blocks.spec.mjs` ("menus split by position: 0 header, 1 footer column, 2 or higher the legal strip"); one level of children by `CmsReaderTest::testMenusAreOrderedAndTruncatedToTwoLevels`.
 
 #### Scenario: One footer menu
 - **GIVEN** menus at positions 0 and 2
@@ -1415,20 +1392,17 @@ A new page SHALL start as a draft. Publishing SHALL be the only act that makes a
 - **THEN** a confirmation says "Iedereen kan deze pagina lezen, zonder in te loggen" and names the page's public address
 - **AND** after the editor confirms, a visitor who is not signed in reads the page at `/afval`
 - **AND** the page list shows `Afval en milieu` as public
-- @e2e exclude {specified only; task 1.3 adds the e2e}
 
 #### Scenario: An editor who does not confirm leaves the page private
 - **GIVEN** the same draft page
 - **WHEN** the editor chooses Publish and then cancels the confirmation
 - **THEN** the page stays a draft and `/afval` answers as a route that does not exist
-- @e2e exclude {specified only; task 1.3 adds the e2e}
 
 #### Scenario: An editor takes a public page back
 - **GIVEN** the published page `Afval en milieu`
 - **WHEN** the editor takes it back to draft
 - **THEN** `/afval` answers with the same status and body as a route that never existed
 - **AND** the page list shows it as a draft
-- @e2e exclude {specified only; task 1.3 adds the e2e}
 
 ### Requirement: A pupil may answer an event for herself, with the number of seats
 
@@ -1438,7 +1412,6 @@ An `event` MAY allow answers by the learner herself and MAY ask for seats. A sig
 - **GIVEN** the information evening of 3 November allows pupils to answer and asks seats, capacity 300
 - **WHEN** Noor answers yes with 2 seats
 - **THEN** one answer exists for Noor with 2 seats, and the seats taken rise by 2
-- @e2e exclude spec-only proposal; asserted in PHPUnit and learniq's `tests/e2e/portal-design/vaartveld.spec.ts`
 
 #### Scenario: Her father answers afterwards
 - **GIVEN** Noor answered yes with 2 seats
@@ -1454,7 +1427,6 @@ A `newsItem` MAY reference an event; the article MUST then show the event's when
 - **GIVEN** the article about the information evening
 - **WHEN** an anonymous visitor reads it
 - **THEN** the card reads "Je logt eerst in bij Mijn Vaartveld" with a sign-in button
-- @e2e exclude spec-only proposal
 
 ### Requirement: A pupil's own school and groups decide which events reach her
 
@@ -1471,7 +1443,6 @@ A signed-in pupil who reaches nothing as a guardian MUST read the published even
 - **GIVEN** an event published for another school
 - **WHEN** Noor opens the event feed or asks for that event
 - **THEN** it is not listed and the event read answers nothing
-- @e2e exclude asserted in PHPUnit
 
 #### Scenario: Her guardians' group threads stay theirs
 - **GIVEN** Noor reads her school's events through her own audience
@@ -1488,19 +1459,16 @@ narrow screen. Any other widget key and any other address MUST be ignored. Witho
 hero MUST lay out as before.
 
 #### Scenario: The academy's next course days
-@e2e exclude Unit test in node: tests/site-look/hero-aside.spec.mjs
 - GIVEN the Warmtepompacademie hero with `aside` `nlEventList` "Eerstvolgende cursusdagen"
 - WHEN the home page renders on a desktop
 - THEN the course days stand in a card beside the hero text
 
 #### Scenario: Esdoornveen's photo
-@e2e exclude Rendered in node: tests/site-look/hero-aside.spec.mjs
 - GIVEN the Esdoornveen hero with `asideImage` and an alternative text
 - WHEN the home page renders
 - THEN the photo stands beside the text, with that alternative text
 
 #### Scenario: Not a band, not a script
-@e2e exclude Unit and render tests in node: tests/site-look/hero-aside.spec.mjs
 - GIVEN an `aside` naming `hero`, or an `asideImage` with a `javascript:` address
 - WHEN the hero renders
 - THEN nothing is drawn beside the text
@@ -1514,20 +1482,17 @@ first fact as a label under the summary). A card with a link MUST end in a chevr
 MUST show filled in the primary colour, the other pages outlined.
 
 #### Scenario: "Nieuws en documenten" on De Wilgenboom
-@e2e exclude Render checks in node: tests/site-look/catalogue-boards.spec.mjs; live screenshot on :8092 in the PR
 - GIVEN the block with `kindFacet: "Soort"`, `audienceFacet: "Voor wie"`, `facetDisplay: {"Voor wie": "radio"}` and `labelHidden: true`
 - WHEN a visitor searches "ouderavond"
 - THEN "Filters" shows "Soort" as checkboxes and "Voor wie" as radios
 - AND the field has no visible label, and each linked result ends in a chevron
 
 #### Scenario: "Opleidingen" on Esdoornveen
-@e2e exclude Render check in node: tests/site-look/catalogue-boards.spec.mjs
 - GIVEN the block with `cardStyle: "meta"` and a programme with meta "Niveau 4", "BOL of BBL", "4 jaar"
 - WHEN it renders
 - THEN no "Opleiding" label stands above the title, and "Niveau 4" shows as a label before "BOL of BBL · 4 jaar" under the summary
 
 #### Scenario: "Cursusaanbod" on the Warmtepompacademie
-@e2e exclude Render check in node: tests/site-look/catalogue-boards.spec.mjs
 - GIVEN the block with `searchPlacement: "rail"` and `display: "dated"`
 - WHEN it renders
 - THEN the field and a magnifier button stand above the facets, and no fact repeats above a course title
@@ -1540,7 +1505,6 @@ The `nlEventList` block MAY declare a `source` naming an app, an index kind, cat
 - **GIVEN** an editor placed `nlPublicTable` with learniq's test schedule, filter 4 havo and toetsweek 1, columns day, time, subject, room
 - **WHEN** a visitor opens the page
 - **THEN** the table lists the 4 havo tests of 9 to 13 November, and a sitting moved by the roostermaker shows its new day after the index refreshes
-- @e2e exclude spec-only proposal; component asserted in `node --test`, page in learniq's `tests/e2e/portal-design/vaartveld.spec.ts`
 
 #### Scenario: Holidays and days off only
 - **GIVEN** a calendar block with categories holiday and day off, "dit schooljaar"
@@ -1752,7 +1716,6 @@ Publishing SHALL validate that every menu item's in-site link resolves to a
 page on the same website, and that a published website has a page at `/`.
 
 #### Scenario: A menu item pointing at nothing is refused
-@e2e exclude covered by CmsPublishValidatorTest
 
 - **GIVEN** a menu item linking to an in-site route with no page
 - **WHEN** the menu is published
@@ -1762,7 +1725,6 @@ page on the same website, and that a published website has a page at `/`.
   page that otherwise looked correct
 
 #### Scenario: A drafted target is distinguished from a missing one
-@e2e exclude covered by CmsPublishValidatorTest
 
 - **GIVEN** a menu item pointing at a page that exists but is still a draft
 - **WHEN** the menu is published
@@ -1771,7 +1733,6 @@ page on the same website, and that a published website has a page at `/`.
   the validation the obstacle instead of the guard
 
 #### Scenario: A site with no root page is refused
-@e2e exclude covered by CmsPublishValidatorTest
 
 - **GIVEN** a website with no published page at `/`
 - **WHEN** it is published
@@ -1938,7 +1899,6 @@ The side cards of a portal's page SHALL read as cards: the domain card SHALL lis
 - **WHEN** Pieter opens the portal
 - **THEN** the domain card reads Taal "Nederlands"
 - **AND** the administrators card reads "PJ Pieter Jansen, Hoofdredacteur"
-- @e2e exclude covered by tests/portal-side-cards-as-drawn.spec.mjs
 
 ### Requirement: A catalogue block searches and filters the portal's public catalogue
 
@@ -2349,7 +2309,6 @@ The portal's public content API SHALL answer a request from another site's brows
 #### Scenario: Another route stays closed
 - **WHEN** the same script calls a resident's own API route
 - **THEN** the answer carries no cross-origin header
-@e2e exclude Unit: tests/Unit/Middleware/PublicApiCorsMiddlewareTest.php
 
 ### Requirement: A visitor may look up one record by its reference and a postcode
 
@@ -2389,7 +2348,6 @@ sign-in card's colours) whose heading, intro, links and link descriptions are in
 colour, the links drawn as outlined buttons side by side that wrap on a narrow screen. Every other `display` value MUST render as before, and an unknown value MUST stay `plain`.
 
 #### Scenario: "Storing buiten kantoortijd?"
-@e2e exclude held in tests/site-board-columns.spec.mjs; live screenshot by demo-portals
 - GIVEN the Mijn Zuidwaard start page with "Storing buiten kantoortijd?" as `display: inverse`, an intro and two links
 - WHEN the page renders
 - THEN the heading, the intro and both links read light on the primary colour, the links as outlined buttons on one line as board zuidwaard/PtStart draws "Bel 0800 000 0000" and "Storing melden"
@@ -2552,7 +2510,6 @@ the strip MUST paint edge to edge with its text in the page's container, and the
 emit such a banner as a band. A banner that names none of this MUST render as before.
 
 #### Scenario: The Zuiddrecht "Let op" strip
-@e2e exclude held in tests/site-pixel-match.spec.mjs; live screenshot by the coordinator
 - GIVEN a banner with lead "Let op", a text, link "Bekijk de openingstijden" to `/contact`, kind `notice` and `band`
 - WHEN the home page renders
 - THEN the strip runs edge to edge in the notice colours with "Let op" bold, the text and the link, and no close button
@@ -2570,7 +2527,6 @@ with a label and a followable address, six at most, under the form; a plain clic
 the site MUST stay in the site. The default variant MUST keep the card.
 
 #### Scenario: Zuiddrecht home
-@e2e exclude held in tests/site-pixel-match.spec.mjs; live screenshot by the coordinator
 - GIVEN the hero with `variant: plain` and four popular links
 - WHEN the home page renders
 - THEN "Wat wilt u regelen?" is followed by the form and "Veel gezocht:" with four links
@@ -2590,7 +2546,6 @@ icons or card under `narrowHeading`, the first `narrowLimit` rows only; a wide s
 card. Without these props nothing changes.
 
 #### Scenario: Zuiddrecht "Direct regelen"
-@e2e exclude held in tests/site-pixel-match.spec.mjs; live screenshot by the coordinator
 - GIVEN eight tasks with their own `iconPath`, `iconStyle: plain`, three columns, `narrow: list`, `narrowHeading` "Veel gezocht" and `narrowLimit` 6
 - WHEN the home page renders at 1440 and at 390 pixels
 - THEN the wide page shows the card with red strokes in three columns, and the phone shows "Veel gezocht" over six bare rows
@@ -2607,7 +2562,6 @@ card. Without these props nothing changes.
 the heading and the links. `plain`, the default, MUST render as before.
 
 #### Scenario: "Openbare informatie" and "Meer over afval"
-@e2e exclude held in tests/site-pixel-match.spec.mjs; live screenshot by the coordinator
 - GIVEN the home's "Openbare informatie" with `display: card` and an intro, and the content page's "Meer over afval" with `display: accent`
 - WHEN the pages render
 - THEN the first is a bordered card reading heading, intro, link; the second has a red line above its heading
@@ -2621,7 +2575,6 @@ the page's container. The widget grid MUST emit it as a band. A column without a
 be left out.
 
 #### Scenario: "Bestuur en organisatie"
-@e2e exclude held in tests/site-pixel-match.spec.mjs; live screenshot by the coordinator
 - GIVEN three columns of three links on `tone: surface`
 - WHEN the home page renders
 - THEN a grey band runs edge to edge with the heading and three columns inside the container
@@ -2635,7 +2588,6 @@ parameters. A field without a name or a label MUST be left out; a width MUST be 
 With an address the site cannot follow, no form MUST render.
 
 #### Scenario: The postcode form
-@e2e exclude held in tests/site-pixel-match.spec.mjs; live screenshot by the coordinator
 - GIVEN fields `postcode` and `huisnummer` and the button "Toon mijn afvalkalender" to `/afval`
 - WHEN a visitor submits
 - THEN the site opens `/afval?postcode=…&huisnummer=…` without leaving the document
@@ -2649,7 +2601,6 @@ the words); `nlNewsList` MUST accept `leadPlaceholder` (words in the photo's pla
 has no photo). Each default MUST render as before.
 
 #### Scenario: The content page
-@e2e exclude held in tests/site-pixel-match.spec.mjs; live screenshot by the coordinator
 - GIVEN the content page with a lead paragraph, a boxed table without visible caption and a chevron button
 - WHEN it renders
 - THEN the intro is larger, the table is a bordered box with a grey header row and the button carries an arrow
@@ -2747,7 +2698,6 @@ and column 6, which no other placement of the run crosses, MUST render as two eq
 page, not as a main column and the aside.
 
 #### Scenario: "Liever bellen?" beside "Online melden" on the Zuiddrecht Home
-@e2e exclude Render and placement checked in node: tests/site-look/notice-and-halves.spec.mjs; live screenshot in the PR
 - GIVEN the Home declaration with "Online melden" (`kind: info`, gridX 0, width 6) and "Liever bellen?" (`kind: notice`, gridX 6, width 6, action `look: link`) in one row, and the page's 340px aside
 - WHEN the page renders
 - THEN the two stand as equal halves across the page, "Liever bellen?" is an amber card with an amber line and no mark, and "Alle manieren om contact op te nemen" is a text link
@@ -2762,7 +2712,6 @@ render as before. In the card the heading MUST be drawn at the size of a card ti
 it, and a long word in a count label MUST break at a syllable, not at any letter.
 
 #### Scenario: "Openbare informatie" on the Zuiddrecht Home
-@e2e exclude Rendered in node: tests/portal-counts.spec.mjs; live screenshot in the PR
 - GIVEN the Home declaration's counts with heading "Openbare informatie", the intro, `display: card`, `limit: 4`, the note and "Zoeken in Woo-publicaties"
 - WHEN the page renders with OpenCatalogi answering the counts
 - THEN one card in the aside holds the heading, the intro, four count tiles two to a row, the note and the link
@@ -2776,7 +2725,6 @@ the installed block's id, because the content API expands a placement by id. A s
 keep the block, and removing the site MUST delete the block it created.
 
 #### Scenario: "Contact en openingstijden" on the Zuiddrecht Home
-@e2e exclude Install checked in PHPUnit: ExampleSiteInstallerTest::testASharedBlockArrivesBeforeThePageThatPlacesIt; live screenshot in the PR
 - GIVEN the Zuiddrecht declaration with the shared block "Contact en openingstijden" and a Home placement with `blockKey: "Contact en openingstijden"`
 - WHEN an administrator installs the example site
 - THEN the block exists for organisation zuiddrecht, published, the Home placement names its id, and the Home aside shows the block under "Openbare informatie"
@@ -2789,7 +2737,6 @@ has none), the title as the link, the summary and the number of publications in 
 `display`, or with `cards`, it MUST render as before.
 
 #### Scenario: "Uitgelichte onderwerpen" on the Zuiddrecht Home
-@e2e exclude Rendered in node: tests/subject-landing.spec.mjs; live screenshot in the PR
 - GIVEN the Home declaration's featured subjects with `display: list` and opencatalogi featuring Parkeren, Afval and Wonen en leven
 - WHEN the page renders
 - THEN three rows stand under the heading, each with its image square, linked title, summary and publication count
@@ -2802,7 +2749,6 @@ no gap in the other. A full-width widget keeps its own row. Below the narrow bre
 stand one after the other, the main column first.
 
 #### Scenario: "Uitgelichte onderwerpen" under "Nieuws" on the Zuiddrecht Home
-@e2e exclude Placement checked in node: tests/site-grid.spec.mjs; live screenshot in the PR
 - GIVEN the Home's news in the main column and "Mijn Zuiddrecht", "Openbare informatie" and "Contact en openingstijden" in the aside
 - WHEN the page renders at 1440
 - THEN "Uitgelichte onderwerpen" starts right under the news list, while the aside's three cards stand under each other beside it

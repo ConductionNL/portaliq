@@ -77,13 +77,11 @@ password. When no session can be issued it SHALL answer 503 `not_configured`.
 - **AND** the session has audience `citizen`, role `citizen:read` and trust `low`
 
 #### Scenario: Somebody else holds the address
-@e2e exclude PHPUnit: tests/Unit/Service/Identity/NextcloudAccountRegistrationTest.php
 - **GIVEN** a resident whose e-mail address a waiting account in the portal's organisation already holds under another subjectRef
 - **WHEN** they sign in through the Nextcloud way in
 - **THEN** the answer is 403 `no_portal_account` and nothing is written
 
 #### Scenario: The session's trust stays low
-@e2e exclude PHPUnit: tests/Unit/Controller/SessionControllerTest.php
 - **GIVEN** an active portal account for the Nextcloud user
 - **WHEN** the session is issued
 - **THEN** its trust is `low`, so content with `minTrust: substantial` stays closed
@@ -119,13 +117,11 @@ Portaliq SHALL NOT receive, store or check a password.
 - **THEN** the account route's card shows "Account aanmaken" leading to the registration app's form
 
 #### Scenario: On a demo
-@e2e exclude Node: tests/nextcloud-registration-link.spec.mjs
 - **GIVEN** the same portal with the one-click demo switched on
 - **WHEN** the sign-in routes are built
 - **THEN** the account route still carries the registration address and leads to the account sign-in, and the demo cards follow it
 
 #### Scenario: The registration app fills another group, or is off
-@e2e exclude PHPUnit: tests/Unit/Service/Identity/NextcloudAccountRegistrationTest.php
 - **GIVEN** the registration app is disabled, or puts new users in `none` or another group
 - **WHEN** the site config is served
 - **THEN** `registerUrl` is `''` and no link is drawn
@@ -151,7 +147,6 @@ all resident groups, SHALL get the app page as before.
 - **THEN** she is redirected to `/portal/api/session/nextcloud?portal=gemeente`
 
 #### Scenario: Staff keep the app
-@e2e exclude PHPUnit: tests/Unit/Service/Identity/NextcloudAccountRegistrationTest.php
 - **GIVEN** a clerk outside every resident group, or an administrator who is also in `inwoners`
 - **WHEN** they open portaliq's app page
 - **THEN** the app page renders
@@ -176,13 +171,11 @@ NOT stop the membership change.
 - **THEN** `sanne`'s `core`/`defaultapp` is `portaliq`
 
 #### Scenario: Staff and own choices are left alone
-@e2e exclude PHPUnit: tests/Unit/Listener/ResidentLandingListenerTest.php
 - **GIVEN** a user added to a group no portal names, an administrator added to `inwoners`, and a resident who chose `files` as start page
 - **WHEN** the memberships are added
 - **THEN** no preference is written or changed
 
 #### Scenario: Leaving the resident group
-@e2e exclude PHPUnit: tests/Unit/Listener/ResidentLandingListenerTest.php
 - **GIVEN** `sanne` starts on `portaliq` and `linda` chose `files`
 - **WHEN** both leave `inwoners`
 - **THEN** `sanne`'s preference is gone and `linda`'s is still `files`
@@ -210,19 +203,16 @@ name the group: it is configuration.
 - **AND** on a portal that names no business group, `karin` is refused and nothing is written
 
 #### Scenario: A business contact on the workplace
-@e2e exclude PHPUnit: tests/Unit/Service/Identity/NextcloudAccountRegistrationTest.php
 - **GIVEN** `karin` is in `ondernemers`, which a published portal names as its business group
 - **WHEN** `karin` opens portaliq's app page
 - **THEN** she is sent to that portal's account route
 
 #### Scenario: Joining and leaving the business group
-@e2e exclude PHPUnit: tests/Unit/Listener/ResidentLandingListenerTest.php
 - **GIVEN** portal `zuiddrecht` offers `nextcloud` and names `ondernemers` as its business group
 - **WHEN** `karin` is added to `ondernemers`, and later removed
 - **THEN** her `core`/`defaultapp` is `portaliq`, and after the removal it is gone unless she is still in a group a portal names
 
 #### Scenario: The business group opens no registration link
-@e2e exclude PHPUnit: tests/Unit/Service/Identity/NextcloudAccountRegistrationTest.php
 - **GIVEN** the registration app puts new users in `ondernemers`, the portal's business group
 - **WHEN** the sign-in page is built
 - **THEN** there is no "Create an account" link

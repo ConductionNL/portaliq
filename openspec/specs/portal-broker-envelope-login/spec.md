@@ -113,7 +113,6 @@ The broker start SHALL resolve the `portal` it is given once. When `org` is empt
 - **GIVEN** no portal with slug `no-such-portal`
 - **WHEN** a broker login starts with `portal=no-such-portal`
 - **THEN** the stored return address is the plain portal address
-- @e2e exclude covered by PHPUnit `BrokerSessionControllerTest::testALoginStartedFromAPortalReturnsToIt`
 
 ### Requirement: A failed broker login shows its message on the portal it started from (REQ-BEL-008)
 
@@ -161,7 +160,6 @@ The SPA MUST send the serving portal's slug with a login start, and the OIDC sta
 - GIVEN a parent who starts DigiD on `/apps/portaliq/portal?portal=wilgenboom`
 - WHEN the broker sends her back
 - THEN she lands on `/apps/portaliq/portal?portal=wilgenboom` and the header shows the portal's title
-- @e2e exclude covered by PHPUnit `SessionControllerTest::testALoginStartedFromAPortalReturnsToIt`; checked live on the school portal
 
 ### Requirement: An eHerkenning sign-in is a business sign-in (REQ-SEE-001)
 
@@ -203,7 +201,6 @@ Every route that ends a sign-in with a session (OIDC callback, broker callback, 
 - **GIVEN** a resident who completed the DigiD sign-in
 - **WHEN** the browser lands on `/apps/portaliq/site?portal=zuiddrecht#token=abc`
 - **THEN** the site is signed in and the address reads `/apps/portaliq/site?portal=zuiddrecht`
-- @e2e exclude Browser history; pinned by tests/site-auth.spec.mjs
 
 #### Scenario: No token in a query string
 - **WHEN** any sign-in route redirects after success

@@ -71,13 +71,11 @@ Portaliq's Nextcloud app MUST show each menu entry only to a user whose role may
 - GIVEN `po-leerkracht-09`, a member of `instructors` and of no editor group or action grant
 - WHEN the teacher opens portaliq
 - THEN the menu shows Dashboard, News, Conversations and Documentation, and no Portals, Accounts, Invitations or Themes
-- @e2e exclude pinned by `tests/admin-menu-access.spec.mjs` (CnAppNav's own predicate evaluator on the real manifest) and `AdminMenuAccessTest`; live-checked on the primary-school instance
 
 #### Scenario: A typed address of a hidden page
 - GIVEN the same teacher
 - WHEN the teacher opens `/apps/portaliq/themes`
 - THEN the dashboard opens
-- @e2e exclude pinned by `tests/admin-menu-access.spec.mjs` ("a page hidden from the menu does not open by its address")
 
 ### Requirement: Saving from a list must keep the list where it was
 
@@ -87,7 +85,6 @@ After staff save, publish or take back a news item from the News page, the list 
 - GIVEN staff are on page 2 of the News list, sorted by title
 - WHEN they publish an item on that page
 - THEN the list still shows page 2, sorted by title, with the item published
-- @e2e exclude pinned by `tests/news-list-refresh.spec.mjs` (the fetch is replayed with the same page, sort and filters); live-checked on the primary-school instance
 
 ### Requirement: Only staff may open portaliq's Nextcloud app and read its register
 

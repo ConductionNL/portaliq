@@ -45,7 +45,6 @@ it SHALL keep its rest colours. The site theme's rest rule carries `!important` 
 hover rule SHALL carry the same weight.
 
 #### Scenario: a secondary button on hover
-@e2e exclude the hover colour only differs from the rest colour when a theme set from the theme app is active on the portal, which the e2e instance does not install; pinned by tests/site-secondary-button-hover.spec.mjs, which reads the site stylesheet
 
 - **GIVEN** a portal whose theme defines a hover step for the secondary button
 - **WHEN** a visitor points at a secondary button such as "Aanvraag intrekken"

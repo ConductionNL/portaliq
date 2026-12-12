@@ -122,19 +122,16 @@ When a person follows the confirmation link Portaliq mailed to an e-mail address
 - **GIVEN** the account holder's own session at trust `low`, or with no trust, or a session of the same subject in another organisation
 - **WHEN** the confirmation link is followed in that session
 - **THEN** the address is confirmed and the pending account stays `pending`
-- @e2e exclude covered by PHPUnit `PortalSelfServiceServiceTest::testTheJoinNeedsTheHoldersOwnSessionAtSubstantialTrust`
 
 #### Scenario: Another address joins nothing
 - **GIVEN** a signed-in account and a `pending` account on a different address
 - **WHEN** the person confirms her own address
 - **THEN** her address is confirmed and the pending account stays `pending`
-- @e2e exclude covered by PHPUnit `PortalSelfServiceServiceTest::testAConfirmationJoinsOnlyAVerifiedEmailOnlyWaitingAccountInTheSameOrganisation`
 
 #### Scenario: The address matches whatever its case
 - **GIVEN** a `pending` account for `ouder@example.org`
 - **WHEN** the person adds and confirms `Ouder@Example.ORG` in her own session
 - **THEN** the pending account is joined
-- @e2e exclude covered by PHPUnit `PortalSelfServiceServiceTest::testTheAddressIsMatchedWhateverItsCase`
 
 #### Scenario: A waiting account nobody may claim by address is left alone
 - **GIVEN** a `pending` account on the confirmed address that is unverified, sits on an identity reference, belongs to another organisation or is for another audience
@@ -146,7 +143,6 @@ When a person follows the confirmation link Portaliq mailed to an e-mail address
 - **GIVEN** a `pending` account for an address, and a confirmation link for that address that is expired, unknown or already used
 - **WHEN** the link is followed
 - **THEN** the answer is the one refusal every dead link gets and the pending account stays `pending`
-- @e2e exclude covered by PHPUnit `PortalSelfServiceServiceTest::testALinkThatAdmitsNobodyJoinsNothing`
 
 #### Scenario: A conflicting claim leaves the waiting account alone
 - **GIVEN** an account with `claims.learniq.guardianRef = guardian-1`
@@ -154,7 +150,6 @@ When a person follows the confirmation link Portaliq mailed to an e-mail address
 - **WHEN** the person confirms that address in her own session
 - **THEN** her account still reads `guardian-1` only, the pending account stays `pending` for its real holder, and the address is confirmed
 - **AND** a pending account whose `guardianRef` equals the one she holds is joined, and its other claims arrive
-- @e2e exclude covered by PHPUnit `PortalSelfServiceServiceTest::testAConflictingClaimLeavesTheWaitingAccountAlone`
 
 ### Requirement: The join at sign-in respects audience and held claims (REQ-PIS-010)
 
@@ -164,13 +159,11 @@ The join a sign-in with a verified address runs (REQ-PIS-005, portal-invitation-
 - **GIVEN** a supplier account in the organisation and a `pending` parent account with the supplier's verified address
 - **WHEN** the supplier signs in with that address
 - **THEN** the parent account stays `pending` and the supplier gains no claim
-- @e2e exclude covered by PHPUnit `PortalAccountProvisionTest::testASignInOfAnotherAudienceJoinsNothing`
 
 #### Scenario: A sign-in with a conflicting claim joins nothing
 - **GIVEN** a signed-in account with `claims.learniq.guardianRef = guardian-1` and a `pending` account with `guardian-2` on her verified address
 - **WHEN** she signs in with that address
 - **THEN** her account keeps `guardian-1` only and the pending account stays `pending`
-- @e2e exclude covered by PHPUnit `PortalAccountProvisionTest::testAJoinNeverOverwritesAClaimTheAccountAlreadyHolds`
 
 ### Requirement: A waiting account's invitation can be a code for a paper letter (REQ-PIS-009)
 
@@ -186,14 +179,12 @@ When `PortalAccountInvitationRequestedEvent` names the channel `letter`, Portali
 - **GIVEN** a guardian with no address of her own, and a waiting account with the address the school entered
 - **WHEN** she types the code from the letter
 - **THEN** her account carries that address with `verifiedEmail = false`; after a mailed link it would be `true`
-- @e2e exclude covered by PHPUnit `WaitingAccountInvitationTest::testACodeBringsTheAddressUnverifiedAndALinkVerified`
 
 #### Scenario: A guardian types the code from the school's letter
 - **GIVEN** a `pending` account carrying `claims.learniq.guardianRef` and the hash of a code
 - **AND** a guardian signed in at trust level substantial, on an account without claims
 - **WHEN** she types the code on "My account", in lower case and without dashes
 - **THEN** her own account carries `claims.learniq.guardianRef`, the pending account is `void`, the audit trail holds one `portaliq.claim` row, and the page reads her account again
-- @e2e exclude the code is handed over on paper; covered by PHPUnit `WaitingAccountInvitationTest::testTheCodeIsRedeemedHoweverItIsTyped`, `tests/claim-invitation.spec.mjs`, and checked live on a test instance
 
 #### Scenario: The code is printed by the app and never mailed
 - **GIVEN** a `pending` account learniq provisioned
@@ -205,7 +196,6 @@ When `PortalAccountInvitationRequestedEvent` names the channel `letter`, Portali
 - **GIVEN** a signed-in account that typed five wrong codes inside an hour
 - **WHEN** it types the right code, from any session
 - **THEN** the answer is `429` and the pending account stays `pending`
-- @e2e exclude covered by PHPUnit `WaitingAccountInvitationTest::testAWrongCodeCountsAndFiveLockTheAccount`
 
 #### Scenario: A wrong, an expired and a used code read the same
 - **GIVEN** a signed-in guardian on "My account"
@@ -217,7 +207,6 @@ When `PortalAccountInvitationRequestedEvent` names the channel `letter`, Portali
 - **GIVEN** a `pending` account with a code
 - **WHEN** the app asks for a mailed invitation for it
 - **THEN** the code no longer works and the link does
-- @e2e exclude covered by PHPUnit `WaitingAccountInvitationTest::testThereIsOneLiveSecretALinkEndsACodeAndACodeEndsALink`
 
 ### Requirement: The invitation fields are readable by administrators only (REQ-PIS-011)
 
@@ -227,7 +216,6 @@ The `portalAccount` fields `claimTokenHash`, `claimCodeHash`, `claimExpiresAt`, 
 - **GIVEN** a `portalAccount` with an invitation code and attempt count
 - **WHEN** a signed-in Nextcloud user outside the `admin` group reads it through the OpenRegister API
 - **THEN** the answer has none of the five `claim*` fields
-- @e2e exclude an OpenRegister read as a Nextcloud user; covered by PHPUnit `PortaliqRegisterConfigTest::testTheInvitationFieldsAreReadableByAdministratorsOnly` and checked live on a test instance with a non-admin user
 
 ### Requirement: An app has Portaliq mail the invitation of a waiting account (REQ-PIS-007)
 
@@ -243,13 +231,11 @@ Portaliq SHALL handle `PortalAccountInvitationRequestedEvent` by minting a one-t
 - **GIVEN** a `pending` account learniq provisioned
 - **WHEN** another app dispatches the event for it
 - **THEN** nothing is stored, nothing is mailed and the event answers `refused`
-- @e2e exclude covered by PHPUnit `WaitingAccountInvitationTest::testOnlyTheAppThatProvisionedAWaitingAccountMayInviteForIt`
 
 #### Scenario: The secret never reaches the app
 - **GIVEN** an invitation that was mailed
 - **WHEN** the app reads the event's answer
 - **THEN** it reads the result and the expiry, and no accessor returns the secret
-- @e2e exclude covered by PHPUnit `PortalAccountInvitationListenerTest::testTheSecretIsMailedToTheWaitingAccountsAddressAndNeverAnswered`
 
 ### Requirement: A signed-in person redeems an invitation and the waiting account joins theirs (REQ-PIS-008)
 
@@ -266,7 +252,6 @@ Portaliq SHALL offer `POST /portal/api/identity/invitation/redeem` to a portal s
 - **GIVEN** an invitation that was redeemed
 - **WHEN** anyone offers the same secret again
 - **THEN** the answer is the refusal every dead secret gets, and no account changes
-- @e2e exclude covered by PHPUnit `WaitingAccountInvitationTest::testTheSecretWorksOnce`
 
 #### Scenario: Wrong, expired and used cannot be told apart
 - **GIVEN** a signed-in session at trust level substantial
@@ -278,26 +263,22 @@ Portaliq SHALL offer `POST /portal/api/identity/invitation/redeem` to a portal s
 - **GIVEN** a portal session at trust level low
 - **WHEN** it offers a valid secret
 - **THEN** the answer is `403` with `trust_too_low` and the invitation is untouched
-- @e2e exclude covered by PHPUnit `PortalAccountClaimControllerTest::testASessionBelowSubstantialIsRefusedBeforeTheSecretIsLookedAt`
 
 #### Scenario: Two redeems of one secret join once
 - **GIVEN** an invitation forwarded to two people who are both signed in
 - **WHEN** both hand in the secret at the same moment, the second request running between the first one's read and its write
 - **THEN** exactly one account receives the claims, the waiting account is withdrawn once, one join is recorded, and the other request gets the dead-secret refusal
-- @e2e exclude a race on the server; covered by PHPUnit `WaitingAccountInvitationTest::testTwoRedeemsOfOneSecretJoinExactlyOnce` and `::testARedeemWhileTheWaitingAccountIsLockedChangesNothing`, and checked live on a test instance
 
 #### Scenario: A conflicting claim is refused before the secret is spent
 - **GIVEN** a signed-in account holding `claims.learniq.guardianRef = guardian-1`
 - **AND** an invitation whose waiting account carries `guardianRef = guardian-2`
 - **WHEN** she hands in that invitation's secret
 - **THEN** the answer is `409 invitation_conflict`, her claims are unchanged, the waiting account stays `pending` with its hash, and nothing is counted or recorded
-- @e2e exclude covered by PHPUnit `WaitingAccountInvitationTest::testAConflictingClaimIsRefusedBeforeTheSecretIsSpent` and checked live on a test instance
 
 #### Scenario: Another audience cannot take over the invitation
 - **GIVEN** a supplier account in the same organisation and a parent's invitation
 - **WHEN** the supplier hands in the parent's secret
 - **THEN** the answer is the dead-secret refusal and the invitation is not spent
-- @e2e exclude covered by PHPUnit `WaitingAccountInvitationTest::testAnAccountOfAnotherAudienceCannotTakeOverTheInvitation`
 
 #### Scenario: An account that cannot receive is told so
 - **GIVEN** a session whose own account is not active, has no identity reference, or sits in another organisation
@@ -316,13 +297,11 @@ Portaliq SHALL offer `POST /portal/api/identity/invitation/redeem` to a portal s
 - **GIVEN** a redeem that fails below the controller
 - **WHEN** the failure is handled
 - **THEN** the answer is `503 try_again`, the log names the exception class only, and the secret parameter is marked sensitive
-- @e2e exclude covered by PHPUnit `PortalAccountClaimControllerTest::testAFailureIsLoggedWithoutTheSecret`
 
 #### Scenario: The site keeps the invitation through the sign-in
 - **GIVEN** a visitor who opens the invitation link without a session
 - **WHEN** the page loads
 - **THEN** the secret is gone from the address bar, she is asked to sign in, and after the sign-in the site hands the secret back once
-- @e2e exclude covered by `tests/claim-invitation.spec.mjs`; the full round trip is checked live on a test instance
 
 ### Requirement: An invitation after a sign-in joins the account that signed in (REQ-PIS-005)
 
@@ -347,20 +326,17 @@ When a sign-in matches an account on `(identityType, identityRef, organisation)`
 - **AND** a `pending` account on a different, verified address
 - **WHEN** she signs in and the broker reports that other address
 - **THEN** her own address stays as it is and the claims still arrive
-- @e2e exclude covered by PHPUnit `PortalAccountProvisionTest::testTheJoinKeepsAnAddressTheAccountAlreadyHas`
 
 #### Scenario: An address nobody verified joins nothing
 - **GIVEN** a signed-in account and a `pending` account whose address was not verified
 - **WHEN** a sign-in reports that address as verified
 - **THEN** both accounts stay as they were
-- @e2e exclude covered by PHPUnit `PortalAccountProvisionTest::testAJoinNeedsAVerifiedAddressOnBothSidesAndTheSameOrganisation`
 
 #### Scenario: A claim already held is kept
 - **GIVEN** a signed-in account with `claims.learniq.guardianRef = guardian-1`
 - **AND** a `pending` account for her verified address with `claims.learniq.guardianRef = guardian-2`
 - **WHEN** she signs in with that verified address
 - **THEN** her account still reads `guardian-1` and gains any claim it lacked
-- @e2e exclude covered by PHPUnit `PortalAccountProvisionTest::testAJoinNeverOverwritesAClaimTheAccountAlreadyHolds`
 
 ### Requirement: An invitation joins a person's own unbound account and gives it the invitation's audience (REQ-PIS-012)
 
@@ -383,13 +359,11 @@ When the session that redeems an invitation's mailed link (REQ-PIS-008) holds an
 - **GIVEN** an unbound `client` account and a `pending` `parent` account with a code for a letter
 - **WHEN** the code is typed on "My account"
 - **THEN** the answer is the refusal every dead secret gets, the code is not spent, and no notice is mailed
-- @e2e exclude covered by PHPUnit `WaitingAccountInvitationTest::testACodeFromALetterNeverMovesAnAudience`
 
 #### Scenario: The organisation decides which audiences an unbound account may take on
 - **GIVEN** an organisation without `unboundAudiences`, and one that sets it to `participant`
 - **WHEN** an unbound account redeems a link for a `participant` invitation and for a `parent` invitation
 - **THEN** the first organisation lets only `parent` through, the second only `participant`, and `supplier` is never let through
-- @e2e exclude covered by PHPUnit `WaitingAccountInvitationTest::testTheAudiencesAnUnboundAccountMayTakeOnAreTheOrganisations`
 
 #### Scenario: The invited address hears that its invitation was accepted
 - **GIVEN** an audience move on 9 October 2026
@@ -472,19 +446,16 @@ subjectRef that is not active MUST be refused as `not_active`. No route MUST rea
 - THEN an active account with subjectRef `training-deelnemer-151` exists, and the event answers that subjectRef with status `active`
 
 #### Scenario: The install runs again
-@e2e exclude PHPUnit: tests/Unit/Service/Identity/NextcloudAccountProvisionerTest.php
 - GIVEN that account exists
 - WHEN the same event is dispatched again
 - THEN nothing is written and the same subjectRef is answered
 
 #### Scenario: Somebody else's account
-@e2e exclude PHPUnit: tests/Unit/Service/Identity/NextcloudAccountProvisionerTest.php
 - GIVEN an account with subjectRef `training-deelnemer-151` in organisation `gemeente-x`, or a waiting account in `academie` for the same address under a minted subjectRef
 - WHEN the event is dispatched
 - THEN it is refused as `conflict` and no account changes
 
 #### Scenario: A portal without the mode
-@e2e exclude PHPUnit: tests/Unit/Service/Identity/NextcloudAccountProvisionerTest.php
 - GIVEN a portal that offers only `digid`
 - WHEN the event names it
 - THEN it is refused as `mode_not_offered`
@@ -494,7 +465,6 @@ subjectRef that is not active MUST be refused as `not_active`. No route MUST rea
 The published-portal list is memoised for the request, and an occ command is one long request. Before the provisioner refuses an account as `unknown_portal` or `portal_mismatch` on the memoised list, it MUST read the published portals again and decide on that fresh read. An example-set load that creates or binds its portal and then gives its accounts MUST therefore give them in the same run.
 
 #### Scenario: A portal created earlier in the same occ run
-@e2e exclude PHPUnit: tests/Unit/Service/Identity/NextcloudAccountProvisionerTest.php
 - GIVEN the memoised list was read before the portal existed
 - WHEN an app asks for an account on that portal in the same request
 - THEN the portal is read fresh and the account is provisioned
@@ -660,7 +630,6 @@ MUST be handled as before.
 - THEN an active account in organisation `academie` is written and the event answers status `active`
 
 #### Scenario: A portal that is unknown or bound to no organisation
-@e2e exclude PHPUnit: tests/Unit/Service/Identity/NextcloudAccountProvisionerTest.php::testWithoutAnOrganisationAnUnboundPortalIsRefused
 - GIVEN no published portal with slug `elders`, and a published portal bound to no organisation
 - WHEN an app dispatches the event naming either portal and no organisation
 - THEN it is refused as `unknown_portal` and `no_organisation` respectively, and nothing is written

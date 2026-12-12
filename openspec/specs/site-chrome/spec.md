@@ -16,25 +16,21 @@ phone one menu button MUST open the menu bar and the search box and say whether 
 portal that declares neither MUST keep its header markup unchanged.
 
 #### Scenario: Signed out
-@e2e exclude Rendered in node: tests/site-chrome.spec.mjs; live screenshots under the lane folder
 - GIVEN a portal with `headerSearch.enabled` and `accountLabel` "Mijn academie"
 - WHEN a visitor opens any page signed out
 - THEN the header shows a search box named "Zoek een cursus" and one button "Mijn academie"
 
 #### Scenario: Signed in
-@e2e exclude Rendered in node: tests/site-chrome.spec.mjs
 - GIVEN the same portal and a session for Linda Jansen of Jansen Installatietechniek
 - WHEN the header renders
 - THEN it shows "LJ", "Linda Jansen", "Jansen Installatietechniek" and a sign-out control, and no account button
 
 #### Scenario: Nothing declared
-@e2e exclude Markup compared in node: tests/site-shell-blocks.spec.mjs (baseline header)
 - GIVEN a portal without `headerSearch` and `accountLabel`
 - WHEN the header renders
 - THEN its markup equals the header before this change
 
 #### Scenario: The content API serves the header keys
-@e2e exclude PHPUnit tests/Unit/Service/Cms/PortalShellTest.php
 - GIVEN a portal record with `headerSearch` and `accountLabel`
 - WHEN `/api/content/site` is read
 - THEN `headerSearch` has `enabled` true only for a boolean true, and a route that is not an in-site path reads `/zoeken`
@@ -48,13 +44,11 @@ image, else the three bands in their ratio. Without a stripe height nothing MUST
 current menu item MUST be bold with a bar in `--thematiq-accent-color`.
 
 #### Scenario: A school motif
-@e2e exclude Live screenshot per set under the lane folder; CSS contract in tests/site-chrome.spec.mjs
 - GIVEN a portal on `wilgenboom`
 - WHEN a page renders
 - THEN the twigs run under the menu bar and the light twigs over the footer
 
 #### Scenario: Zuiddrecht
-@e2e exclude Live screenshot under the lane folder
 - GIVEN a portal on `zuiddrecht`
 - WHEN a page renders
 - THEN a red line runs under the menu bar and red, blue, red bands 6 : 3 : 1 over the footer
@@ -68,13 +62,11 @@ bottom band MUST take `--thematiq-footer-legal-background-color` when the theme 
 other footer MUST keep its order.
 
 #### Scenario: A designed footer
-@e2e exclude Rendered in node: tests/site-chrome.spec.mjs; PHPUnit PortalShellTest and PortalThemeResolverTest
 - GIVEN a portal whose footer has a button and a contact column
 - WHEN the footer renders
 - THEN the brand column comes first, the contact column second, the menus after them
 
 #### Scenario: An existing footer
-@e2e exclude Rendered in node: tests/site-chrome.spec.mjs
 - GIVEN a footer without a button or contact column
 - WHEN it renders
 - THEN the menus come first and the brand column last, as before
@@ -87,12 +79,10 @@ A portal's `footer.ground` MAY be `light` (default `brand`) and its `footer.bran
 - GIVEN MijnOverheid (voorbeeld) sets `footer.ground: light` and `footer.brandColumn: false`
 - WHEN a visitor opens any page, in Dutch or in English
 - THEN the footer shows its four menu columns on a light ground under a rule in the primary colour, without bullets and without a brand column, and the statement on a band in the primary colour
-- @e2e exclude pinned by `tests/footer-look.spec.mjs` "a light footer without its brand column keeps its look in every language"
 
 #### Scenario: Any other footer
 - GIVEN a portal that sets neither key
 - THEN its footer keeps the brand ground and the brand column, and the content API serves the footer without `ground` and `brandColumn`
-- @e2e exclude pinned by `tests/footer-look.spec.mjs` "a footer that sets neither keeps the brand ground and the brand column" and `PortalShellTest::testAFooterServesItsLightGroundAndAHiddenBrandColumn`
 
 ### Requirement: A portal may hang its logo on a band in the primary colour
 
@@ -102,18 +92,15 @@ A portal's `headerVariant` MAY be `emblem`. Its masthead MUST then hang the port
 - GIVEN MijnOverheid (voorbeeld) with `headerVariant: emblem`, its crown as `logoAsset` and the note "Voorbeeld"
 - WHEN a visitor opens a Dutch page
 - THEN the crown hangs in the middle on the primary band, "English" stands at the end, the note "Voorbeeld ..." stands above, and no menu bar is drawn
-- @e2e exclude pinned by `tests/header-emblem.spec.mjs` "a visitor sees the emblem in the middle, the other language, the note, and no menu bar"
 
 #### Scenario: Esther van Dam signed in
 - WHEN the example resident signs in and opens her overview
 - THEN the crown stands at the start beside "MijnOverheid" over "voorbeeld", "ED Esther van Dam" and "Uitloggen" at the end, and the menu bar in the primary colour
-- @e2e exclude pinned by `tests/header-emblem.spec.mjs` "a signed-in resident sees the emblem beside the name, their initials, the sign-out and the menu bar"
 
 #### Scenario: The wordmark on two lines
 - GIVEN MijnOverheid (voorbeeld)'s `brandHeader` block with `mastheadName` "MijnOverheid" and `subtitle` {nl: "voorbeeld", en: "example"}
 - WHEN the example resident opens an English page signed in
 - THEN the masthead reads "MijnOverheid" in bold over "example", and a portal without a subtitle keeps its name on one line
-- @e2e exclude pinned by `tests/header-emblem.spec.mjs` "a subtitle sets the masthead name over it on two lines"
 
 ### Requirement: The sign-in page must offer each way in as a card for its role
 
@@ -124,7 +111,6 @@ line for staff; and the side panel when it holds a point. A portal that writes n
 the plain list of buttons.
 
 #### Scenario: Two roles
-@e2e exclude Rendered in node: tests/site-chrome.spec.mjs; live screenshot under the lane folder
 - GIVEN a portal with modes `nextcloud` and `digid`, each with a card
 - WHEN a visitor opens `/mijn` signed out
 - THEN two cards show, "Ik ben leerling" first with the primary button
@@ -136,7 +122,6 @@ the plain list of buttons.
 - THEN the page shows "Welkom" and one button per way in, as before
 
 #### Scenario: The content API drops what cannot be offered
-@e2e exclude PHPUnit tests/Unit/Service/Cms/PortalShellTest.php
 - GIVEN cards for `public` and for a mode with no text
 - WHEN `/api/content/site` is read
 - THEN neither card is served
@@ -152,13 +137,11 @@ language for a regional tag) MUST show those cards and that page text; any other
 site's own.
 
 #### Scenario: An English page
-@e2e exclude Node tests/sign-in-page-languages.spec.mjs; live screenshot under the lane folder
 - GIVEN MijnOverheid (voorbeeld) with an `en` translation of its DigiD card and page text
 - WHEN a visitor opens `/mijn` signed out with the page in English
 - THEN the page reads "Log in to MijnOverheid (example)" and the button "Log in with DigiD"
 
 #### Scenario: A part left out
-@e2e exclude PHPUnit tests/Unit/Service/Cms/PortalSignInTextTest.php
 - GIVEN a translation with only a card title and a staff-line label
 - WHEN `/api/content/site` is read
 - THEN that language keeps the site's own intro, card button and staff link
@@ -178,7 +161,6 @@ e-mail address" and any navigation MUST leave the page. A portal that writes no 
 one sentence under the form.
 
 #### Scenario: Mijn Zuidwaard after "Stuur mij een inloglink"
-@e2e exclude Node tests/email-link-sent.spec.mjs; board zuidwaard/PtSignIn
 - GIVEN Mijn Zuidwaard with the e-mail link switched on
 - WHEN a visitor types w.brands@voorbeeld.nl on the start page and asks for a link at 09:41
 - THEN the page reads "Kijk in je mail" with three steps and "Geen mail?", the card "Inloglink gestuurd"
@@ -187,7 +169,6 @@ one sentence under the form.
   sturen" after a minute
 
 #### Scenario: A portal without the page
-@e2e exclude PHPUnit tests/Unit/Service/Cms/PortalLinkSentTextTest.php
 - GIVEN a portal whose `linkSent` has no heading or no card title
 - WHEN `/api/content/site` is read
 - THEN it carries no `linkSent`, and the form keeps its one sentence
@@ -202,13 +183,11 @@ address keeps the site's address, and a key that is not a language code is dropp
 language (or its base language) MUST show that footer; any other language keeps the site's own.
 
 #### Scenario: An English page
-@e2e exclude Node tests/footer-languages.spec.mjs; live screenshot under the lane folder
 - GIVEN MijnOverheid (voorbeeld) with an `en` footer description and colophon
 - WHEN a visitor opens the site with the page in English
 - THEN the footer reads "MijnOverheid (example): mail, cases and details from the government in one place."
 
 #### Scenario: A button label translated
-@e2e exclude PHPUnit tests/Unit/Service/Cms/PortalShellTest.php
 - GIVEN a footer button `Contact` to `/contact` and an `en` button label only
 - WHEN `/api/content/site` is read
 - THEN the English footer's button reads "Contact us" and leads to `/contact`
@@ -224,14 +203,12 @@ portal's words for the page language (the full code, else its base language), fi
 `{placeholders}`, and the site's own words for every other string.
 
 #### Scenario: A je-portal asks for an e-mail address
-@e2e exclude Node tests/portal-texts.spec.mjs; PHPUnit tests/Unit/Service/Cms/PortalTextsTest.php
 - GIVEN Mijn Zuidwaard, which says "je", with its own Dutch for the add-an-e-mail prompt
 - WHEN Wilma signs in without an e-mail address on her account
 - THEN the prompt reads "Voeg een e-mailadres toe. Dan laten we je weten als er iets verandert."
 - AND on Zuiddrecht, which writes no `texts`, it still reads "Dan laten we u weten als er iets verandert." (board MyOverview)
 
 #### Scenario: Only text is served
-@e2e exclude PHPUnit tests/Unit/Service/Cms/PortalTextsTest.php
 - GIVEN `texts` with a key `dutch`, a number as a value and an empty value
 - WHEN `/api/content/site` is read
 - THEN none of them is served
@@ -277,7 +254,6 @@ the portal does not name, and every block of a portal without `texts`, MUST keep
 The contribution itself MUST NOT be changed.
 
 #### Scenario: A je-portal shows the case app's overview
-@e2e exclude Node tests/portal-texts.spec.mjs; checked live in the PR
 - GIVEN Mijn KVK, which says "je", with `texts.nl` giving "Wat u nog moet doen" as "Wat je nog moet doen" and "Lopende zaken van uw bedrijf" as "Lopende zaken van je bedrijf"
 - AND the case app's overview page whose blocks are labelled "Wat u nog moet doen" and "Lopende zaken van uw bedrijf"
 - WHEN Fenna reads her overview in Dutch

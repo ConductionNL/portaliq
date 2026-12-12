@@ -9,7 +9,6 @@ The Zuiddrecht example site: its organisation and fictitious contact details, an
 The shipped Zuiddrecht site MUST declare `organisation: zuiddrecht`, the slug of the OpenRegister organisation the Zuiddrecht example set creates and the organisation of the portal accounts it writes. Its texts MUST NOT hold the placeholders `[telefoonnummer]`, `[e-mailadres]` or `[adres]`; contact details MUST be fictitious (an e-mail address on `zuiddrecht.example`, a phone number marked as an example in the footer), except that a text about direct danger MUST name 112.
 
 #### Scenario: The shipped site
-@e2e exclude Node: tests/example-site.spec.mjs
 - GIVEN `lib/Settings/sites/zuiddrecht.json`
 - WHEN it is read
 - THEN its portal names organisation `zuiddrecht` and no text holds a bracketed placeholder
@@ -84,13 +83,11 @@ that exist.
 - THEN the portal, 3 menus, 33 pages and 4 news items exist, and the command exits 0
 
 #### Scenario: A second run
-@e2e exclude PHPUnit tests/Unit/Service/ExampleSite/ExampleSiteInstallerTest.php
 - GIVEN the site was installed and an editor changed the home page
 - WHEN the command runs again
 - THEN nothing is written and the changed home page is as the editor left it
 
 #### Scenario: An unknown site
-@e2e exclude PHPUnit tests/Unit/Command/ExampleSiteCommandsTest.php
 - GIVEN no declaration named `nergens`
 - WHEN the command runs with `nergens`
 - THEN it exits 1 and names `zuiddrecht`
@@ -104,13 +101,11 @@ named in the output and MUST end the command with exit code 2. The answer of the
 NOT be used as proof.
 
 #### Scenario: The register drops a key
-@e2e exclude PHPUnit tests/Unit/Service/ExampleSite/ExampleSiteInstallerTest.php
 - GIVEN a register whose portal schema does not know `headerSearch`
 - WHEN the site is installed
 - THEN the report names `portal zuiddrecht: headerSearch.label` among the lost keys and the command exits 2
 
 #### Scenario: A page does not arrive
-@e2e exclude PHPUnit tests/Unit/Service/ExampleSite/ExampleSiteInstallerTest.php
 - GIVEN a store that refuses one page
 - WHEN the site is installed
 - THEN the report counts 32 of 33 pages and names the route that is missing
@@ -123,13 +118,11 @@ a page after the recorded ones are gone. The record MUST be cleared afterwards, 
 starts clean.
 
 #### Scenario: Remove after install
-@e2e exclude PHPUnit tests/Unit/Service/ExampleSite/ExampleSiteInstallerTest.php
 - GIVEN the site was installed on a fresh instance
 - WHEN the administrator runs the remove command
 - THEN the portal, its menus, pages and news items are gone
 
 #### Scenario: Content of the organisation's own
-@e2e exclude PHPUnit tests/Unit/Service/ExampleSite/ExampleSiteInstallerTest.php
 - GIVEN an editor added a page to the installed portal
 - WHEN the administrator runs the remove command
 - THEN that page and the portal stay, and the output says why the portal was kept
@@ -143,7 +136,6 @@ takes. Every link to a page of the site, in a menu, a block or the portal record
 declared page or to the resident's own area. No text MUST hold an em-dash.
 
 #### Scenario: The Zuiddrecht declaration
-@e2e exclude Checked in node: tests/example-site.spec.mjs, in check:specs
 - GIVEN `lib/Settings/sites/zuiddrecht.json`
 - WHEN the check runs
 - THEN no unknown key, unknown widget, unknown prop or dead link is found
@@ -156,7 +148,6 @@ item MUST be drawn in the line under the menu bar, as high as that line, in
 was.
 
 #### Scenario: Zuiddrecht
-@e2e exclude CSS contract in tests/example-site.spec.mjs; live screenshot by the coordinator
 - GIVEN a portal on a set with a 5px red line and the two tokens (blue, in the line)
 - WHEN the page for "Afval" is open
 - THEN a blue piece of 5px sits in the red line under "Afval", and the item has no bar above the line
@@ -168,7 +159,6 @@ address for that route, and a plain click on it MUST stay in the site. Web, mail
 addresses MUST pass unchanged; anything else MUST NOT become a link.
 
 #### Scenario: A portal served through Nextcloud
-@e2e exclude Rendered in node: tests/example-site.spec.mjs
 - GIVEN the site at `/apps/portaliq/site?portal=zuiddrecht`
 - WHEN a link list holds `/afval`
 - THEN the link's address keeps `portal=zuiddrecht` and names the route `/afval`
@@ -180,7 +170,6 @@ area: the breadcrumb, the resident menu, the link in the header and the tab titl
 without one MUST keep "Mijn omgeving".
 
 #### Scenario: Mijn Zuiddrecht
-@e2e exclude Checked in node: tests/example-site.spec.mjs; rendered signed out in the lane's preview
 - GIVEN a portal with `accountLabel` "Mijn Zuiddrecht"
 - WHEN a visitor opens `/mijn`
 - THEN the breadcrumb reads "Home", "Mijn Zuiddrecht"
@@ -192,7 +181,6 @@ DigiD for a resident, eHerkenning for a company, each with the title, text and b
 Inloggen board, and the page's heading, introduction and notice.
 
 #### Scenario: The sign-in page
-@e2e exclude Checked in node: tests/example-site.spec.mjs; rendered in the lane's preview through the real shell projection
 - GIVEN the installed site
 - WHEN a visitor opens `/mijn` signed out
 - THEN the page reads "Inloggen op Mijn Zuiddrecht" with the cards "Als inwoner" and "Namens een bedrijf"

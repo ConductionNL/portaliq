@@ -37,4 +37,3 @@ The Zuiddrecht example site's `/contact` page SHALL carry the channel cards Bell
 #### Scenario: The question form finds its action
 - **WHEN** a signed-in resident opens `/contact/vraag` on an instance with pipelinq
 - **THEN** the block finds pipelinq's `askQuestion` among her contributions and shows the form
-- @e2e exclude content binding; covered by `tests/contact-form.spec.mjs`

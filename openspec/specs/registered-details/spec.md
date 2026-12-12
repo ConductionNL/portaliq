@@ -70,7 +70,6 @@ that fails SHALL still say so.
 - **THEN** they read "Uw gegevens uit de basisregistratie kunnen nu niet worden getoond." (board MyDetails) and the log holds the cause without the BSN
 
 #### Scenario: A customer portal's e-mail sign-in has no registration to miss
-@e2e exclude pinned by `tests/registered-details.spec.mjs`; checked live on Nextcloud 34 + PostgreSQL 16
 - **GIVEN** Mijn Zuidwaard, where Wilma Brands signs in with an e-mail link that carries no BSN or KvK number, and other apps add her installations, access notes and billing to Mijn gegevens
 - **WHEN** she opens Mijn gegevens
 - **THEN** no line says the portal cannot show registered details, as board zuidwaard/PtAccount; her sections follow the heading and its sentence

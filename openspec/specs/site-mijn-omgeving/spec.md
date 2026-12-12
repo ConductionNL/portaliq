@@ -56,7 +56,6 @@ A task or message row MUST be a list item with one link that names the row. A de
 - GIVEN Mijn Lindenmark, which reads nl, en, fr and de, and Noor acting for two parties
 - WHEN she opens her overview in French (or German)
 - THEN the mijn components read French (German): the chooser says "Passer à" and "Tous ceux pour qui vous agissez" ("Wechseln zu", "Alle, für die Sie handeln"), and their dates and times are written in that language; a language the components do not carry reads English, never Dutch
-- @e2e exclude pinned by `tests/mijn-components.spec.mjs`
 
 ### Requirement: A case's documents and history MUST render as file items and a contact timeline (REQ-SMO-005)
 
@@ -135,7 +134,6 @@ days of the current week stay in view, and MUST mark today's tile with `aria-cur
 Without that range the tiles MUST start at today.
 
 #### Scenario: A Thursday visitor
-@e2e exclude Rendered in node: tests/site-look/month-keeps-this-week.spec.mjs
 - GIVEN items on Thursday 1, Monday 5, Wednesday 7, Thursday 8 and Friday 9 October, and today Thursday 8 October
 - WHEN "Deze maand" renders with `range: month`
 - THEN it shows 5, 7, 8 and 9 October, with 8 October marked as today
@@ -149,7 +147,6 @@ A documents block with `eachRecord: true` MUST load its collection and draw one 
 - WHEN she opens "Rapporten en documenten"
 - THEN she sees a group "Vera" with "Groep 7" beside it and a group "Sami" with "Groep 4"
 - AND Vera's report reads "12 februari 2026 · PDF"
-- @e2e exclude page logic, covered by `node --test tests/site-documents-groups.spec.mjs` ("a page that is no record page draws a group per child the guardian may read", "a paper that is not a case's reads its day, type and size, without a sender")
 
 ### Requirement: The steps may draw the step that matters now as a highlight
 
@@ -159,7 +156,6 @@ step's name and its day (and time), its description, and a button that opens the
 belongs to the same contribution. When every step is done it MUST draw no card.
 
 #### Scenario: The next assessment
-@e2e exclude Rendered in node: tests/site-look/steps-highlight.spec.mjs; PHPUnit PortalBlockResolverTest
 - GIVEN the current step "Tussenbeoordeling" on 13 October 2026 at 10:00 with a description
 - WHEN the placement page renders the highlight
 - THEN the card reads "Volgende stap", "Tussenbeoordeling op dinsdag 13 oktober, 10.00 uur", the description and a button "Zelfbeoordeling afmaken"
@@ -173,20 +169,17 @@ When a resident chooses a row of a collection list, and another page of the same
 - AND its page `eaShare` is the record page of `eaSharedPortfolios`, out of the menu
 - WHEN the assessor chooses Sanne's row under "Met u gedeeld"
 - THEN the site opens `eaShare` on Sanne's share, with the entries it opens to him
-- @e2e exclude pure function, covered by `node --test tests/open-record.spec.mjs` ("a list row opens its collection's record page when that is another page of the app"); the live walk is learniq's mbo-assessor-flows spec
 
 #### Scenario: A quote's record page draws its facts with a detail block and still opens from the list
 - GIVEN pipelinq's `quote` page is the record page of `myQuotes`, with a `detail` block on `myQuotes` and the quote's lines
 - AND the page `quotes` lists `myQuotes`
 - WHEN Ahmed Benali chooses OFF-2026-0141 in the list
 - THEN `quote` opens on that quote's route, its name the page heading once, its facts, its lines and the accept form (board zuidwaard/PtQuoteAccept)
-- @e2e exclude covered by `node --test tests/open-record.spec.mjs` ("a record page that draws its record with a detail block is still the record page") and `tests/record-head.spec.mjs`; checked live on Nextcloud 34 + PostgreSQL 16
 
 #### Scenario: A list with its detail on the same page stays put
 - GIVEN a page lists a collection and shows the chosen row in a `detail` block
 - WHEN the resident chooses a row
 - THEN the row is marked on that page and the detail block shows it
-- @e2e exclude pure function, covered by `node --test tests/open-record.spec.mjs`
 
 ### Requirement: My tasks lists what the apps ask of the resident
 
@@ -198,14 +191,12 @@ When a resident chooses a row of a collection list, and another page of the same
 - WHEN she opens "Mijn taken"
 - THEN the request is listed with its deadline
 - AND choosing it opens the case it belongs to, where the request shows
-- @e2e exclude pinned by `tests/tasks-page.spec.mjs` "my tasks lists what an app asks beside the portal tasks, and is empty only when both are"; the live check on the rehearsal follows the merge
 
 #### Scenario: An answered request is no task
 - GIVEN `vragenAanU` declares `defaultFilters: {state: "open"}`
 - AND a request has `state: "answered"`
 - WHEN "Mijn taken" lists the tasks
 - THEN that request is not listed
-- @e2e exclude pinned by `tests/tasks-page.spec.mjs` "my tasks reads every collection an app shows in a tasks block, once"
 
 ### Requirement: The steps may draw as a row of bars
 
@@ -217,13 +208,11 @@ The bar's colour MUST NOT be the only sign of a step's state: the current step M
 steps MUST stay the process-steps list.
 
 #### Scenario: Milan's placement
-@e2e exclude Rendered in node: tests/site-look/steps-as-bars.spec.mjs; PHPUnit PortalBlockResolverTest
 - GIVEN the placement steps "Overeenkomst getekend" (done, 27 August, described "27 augustus 2026"), "Werkplan gemaakt" (done, 9 September), "Tussenbeoordeling" (current)
 - WHEN the steps block with `display: "bars"` renders
 - THEN three bars stand in a row, "27 augustus" appears once, "9 september" under the second, and the third is the current step
 
 #### Scenario: The current step shows its day
-@e2e exclude Rendered in node: tests/site-look/steps-as-bars.spec.mjs
 - GIVEN the current step "Tussenbeoordeling" on 1 December with the visit's narrative as its description
 - WHEN the steps block with `display: "bars"` renders
 - THEN "1 december" stands under its bar and the narrative does not
@@ -236,7 +225,6 @@ The documents block MAY declare `groupBy` with a row field; it MUST then render 
 - **GIVEN** learniq returns Vera's reports with group "Groep 7" and Sami's with group "Groep 4", and the school's paper schema holds the school guide, readable for the parents' group
 - **WHEN** Fatima opens Rapporten en documenten
 - **THEN** she reads the headings "Groep 7", "Groep 4" and "Van school", the guide under "Van school"
-- @e2e exclude component behaviour covered by `node --test tests/site-documents-groups.spec.mjs`; the page by learniq's `tests/e2e/portal-design/wilgenboom.spec.ts`
 
 #### Scenario: A paper for another group
 - **GIVEN** a letter in the school's paper schema whose object permissions admit the groep 5 parents' group only
@@ -252,7 +240,6 @@ The documents block MAY declare `note` (authored text, shown under the list), `b
 - **GIVEN** the employer's documents block declares a bundle download "Alle geldige certificaten downloaden"
 - **WHEN** Linda presses it
 - **THEN** one file is downloaded from learniq's bundle endpoint for her organisation
-- @e2e exclude spec-only proposal; asserted in learniq's proof run
 
 ### Requirement: The overview shows running cases and the newest messages (REQ-RSP-014)
 
@@ -272,7 +259,6 @@ A case card on Mijn zaken SHALL link to the case itself: the address is the case
 - GIVEN Sanne opened "Dakkapel Lindelaan 14" from Mijn zaken
 - WHEN she reloads the page, or sends the address to herself and opens it after signing in
 - THEN the address ends in the case's id and the case opens again, not the list of cases
-- @e2e exclude pinned by `tests/case-opens-on-its-route.spec.mjs`; the live check follows the merge
 
 ### Requirement: The header menu bar may run edge to edge
 A portal with the designed header SHALL read the optional tokens `--nldesign-website-nav-padding-inline`,
