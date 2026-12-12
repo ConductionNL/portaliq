@@ -36,6 +36,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Contribution;
 
+use Closure;
 use OCA\Portaliq\Kernel\Contracts\PortalAccountLookupInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalContributionRegistryInterface;
 use OCA\Portaliq\Kernel\Support\SessionTrust;
@@ -157,32 +158,15 @@ class PortalContributionRegistry implements PortalContributionRegistryInterface 
 	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-declared-change-reaches-the-residents-inbox-req-nap-002
 	 */
 	public function ruleContributionsFor(array $subject): array {
-		$run = new AggregateRun(subject: $subject, trust: (new SessionTrust())->normaliseTrust(trust: ($subject['trust'] ?? '')));
+		$rules  = new RuleContributionNormaliser(normaliser: $this->normaliser, logger: $this->logger);
+		$finish = fn (AggregateRun $run, array $contribution): array => $rules->normalise(
+			contribution: $this->filterByTrust(contribution: $contribution, trust: $run->trust),
+			appId: $run->appId
+		);
+		$run    = new AggregateRun(subject: $subject, trust: (new SessionTrust())->normaliseTrust(trust: ($subject['trust'] ?? '')));
 		foreach ($this->appManager->getInstalledApps() as $appId) {
-			$run->appId    = (string)$appId;
-			$run->provider = $this->contributingProvider(run: $run);
-			if ($run->provider === null) {
-				continue;
-			}
-
-			$contribution = $this->providedContribution(run: $run, provider: $run->provider);
-			if ($contribution === null) {
-				continue;
-			}
-
-			$filtered = $this->filterByTrust(contribution: $contribution, trust: $run->trust);
-			try {
-				$filtered = $this->normaliser->normaliseCollections(contribution: $filtered);
-			} catch (Throwable $e) {
-				$this->logger->error('Portaliq: manifest normalisation failed', ['app' => $run->appId, 'reason' => $e->getMessage()]);
-			}
-
-			$run->contributions[] = (new NotificationRuleNormaliser())->normaliseContribution(
-				contribution: $filtered,
-				appId: $run->appId,
-				logger: $this->logger
-			);
-		}//end foreach
+			$this->collectContribution(run: $run, appId: (string)$appId, finish: $finish);
+		}
 
 		return $run->contributions;
 	}//end ruleContributionsFor()
@@ -191,12 +175,16 @@ class PortalContributionRegistry implements PortalContributionRegistryInterface 
 	 * Add one installed app's contribution to the aggregate, when the app
 	 * provides one for the subject's audience.
 	 *
-	 * @param AggregateRun $run   The aggregate.
-	 * @param string       $appId The installed app.
+	 * @param AggregateRun $run    The aggregate.
+	 * @param string       $appId  The installed app.
+	 * @param Closure|null $finish Turns the provided contribution into the
+	 *                             one collected; null normalises it for the
+	 *                             portal screen (normalisedManifest() and
+	 *                             withNormalisedRules()).
 	 *
 	 * @return void
 	 */
-	private function collectContribution(AggregateRun $run, string $appId): void {
+	private function collectContribution(AggregateRun $run, string $appId, ?Closure $finish = null): void {
 		$run->appId    = $appId;
 		$run->provider = $this->contributingProvider(run: $run);
 		if ($run->provider === null) {
@@ -208,7 +196,11 @@ class PortalContributionRegistry implements PortalContributionRegistryInterface 
 			return;
 		}
 
-		$run->contributions[] = $this->withNormalisedRules(run: $run, contribution: $this->normalisedManifest(run: $run, contribution: $contribution));
+		$finish ??= fn (AggregateRun $run, array $contribution): array => $this->withNormalisedRules(
+			run: $run,
+			contribution: $this->normalisedManifest(run: $run, contribution: $contribution)
+		);
+		$run->contributions[] = $finish($run, $contribution);
 	}//end collectContribution()
 
 	/**
