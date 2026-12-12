@@ -865,7 +865,7 @@
                     ]
                 },
                 "icon": "AccountKey",
-                "version": "0.20.0",
+                "version": "0.21.0",
                 "configuration": {
                     "linkedTypes": [
                         "calendar"
@@ -1085,6 +1085,16 @@
                                 "linkedContactId": "00000000-0000-0000-0000-000000000000"
                             }
                         }
+                    },
+                    "clientRole": {
+                        "title": "Client role",
+                        "type": "string",
+                        "description": "The person's role for the client organisation they act for (client-organisation-users). Only an `administrator` receives and reveals handed-over credentials (keepiq) and, once built, manages the team. Absent reads as `member`. Set by staff; never from a request body.",
+                        "enum": [
+                            "administrator",
+                            "member"
+                        ],
+                        "example": "administrator"
                     },
                     "verifiedEmail": {
                         "title": "Verified email",

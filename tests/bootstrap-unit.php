@@ -225,6 +225,16 @@ foreach (['ConnectionStatusReportedEvent', 'ConnectionRefreshRequestedEvent', 'D
 
 unset($integriqStubEvent);
 
+foreach (['ClientContactsRequestedEvent', 'PortalHandoverNoticeEvent'] as $keepiqStubEvent) {
+	if (class_exists('\\OCP\\EventDispatcher\\Event') === true
+		&& class_exists('\\OCA\\Keepiq\\Event\\' . $keepiqStubEvent) === false
+	) {
+		require_once __DIR__ . '/Stubs/Keepiq/Event/' . $keepiqStubEvent . '.php';
+	}
+}
+
+unset($keepiqStubEvent);
+
 // OpenRegister's tree request and find options (PartyTreeSource builds them by
 // class name, so portaliq stays installable without OpenRegister). The stubs
 // mirror openregister's constructors on `main` and load only when absent.

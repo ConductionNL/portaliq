@@ -265,6 +265,16 @@ foreach (['ConnectionStatusReportedEvent', 'ConnectionRefreshRequestedEvent', 'D
 
 unset($integriqStubEvent);
 
+foreach (['ClientContactsRequestedEvent', 'PortalHandoverNoticeEvent'] as $keepiqStubEvent) {
+	if (class_exists('\\OCP\\EventDispatcher\\Event') === true
+		&& class_exists('\\OCA\\Keepiq\\Event\\' . $keepiqStubEvent) === false
+	) {
+		require_once __DIR__ . '/Stubs/Keepiq/Event/' . $keepiqStubEvent . '.php';
+	}
+}
+
+unset($keepiqStubEvent);
+
 // Nextcloud runtime doubles (OC, Doctrine DBAL constants) for a run without Nextcloud.
 require_once __DIR__ . '/Stubs/Nextcloud/runtime.php';
 
