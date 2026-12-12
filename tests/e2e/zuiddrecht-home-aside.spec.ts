@@ -134,6 +134,12 @@ async function stubCatalogue(page: Page): Promise<void> {
 async function openHome(page: Page): Promise<void> {
 	const answer = await page.request.get(SITE)
 	test.skip(!(await answer.text()).includes('Zuiddrecht'), 'The zuiddrecht example site is not installed.')
+	// The counts and the featured subjects are declared `requiresApp:
+	// opencatalogi`: the installer leaves them out where the catalogue app is
+	// not enabled (the CI job installs it through e2e-additional-apps).
+	const apps = await page.request.get('/ocs/v2.php/cloud/apps?filter=enabled&format=json', { headers: ADMIN })
+	const enabled = ((await apps.json())?.ocs?.data?.apps ?? []) as string[]
+	test.skip(!enabled.includes('opencatalogi'), 'opencatalogi is not enabled, so the Home carries no catalogue blocks.')
 	await stubCatalogue(page)
 	await page.goto(SITE)
 	await expect(page.getByTestId('site-header')).toBeVisible()
@@ -199,9 +205,11 @@ test('"Openbare informatie" is one card in the aside: heading, intro, four tiles
 	expect(Math.abs(c.y - d.y), 'the next two share a row').toBeLessThan(2)
 	expect(c.y).toBeGreaterThanOrEqual(a.y + a.height - 1)
 	expect(Math.round(c.x)).toBe(Math.round(a.x))
-	// Each tile is bordered.
-	const border = await tiles.first().evaluate((element) => Number.parseFloat(getComputedStyle(element).borderTopWidth))
-	expect(border).toBeGreaterThan(0)
+	// Each tile is bordered (the tile is its link).
+	for (const tile of await tiles.all()) {
+		const border = await tile.getByRole('link').evaluate((element) => Number.parseFloat(getComputedStyle(element).borderTopWidth))
+		expect(border).toBeGreaterThan(0)
+	}
 
 	const note = card.getByTestId('nl-portal-counts-note')
 	await expect(note).toContainText('De aantallen zijn live')
