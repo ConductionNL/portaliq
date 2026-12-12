@@ -846,7 +846,6 @@ The admin app SHALL list every `portalMessage` across all subjects, with the sub
 - **GIVEN** messages to several residents, one of them about case Z-2026-0042
 - **WHEN** a clerk opens Messages and searches for Z-2026-0042
 - **THEN** that message is listed with its subject, its read state and its received date, and opens to its full record
-- @e2e exclude a generic OpenRegister index and detail page (`PortalMessages`, `PortalMessageDetail` in `src/manifest.json`), searched by the shared list toolbar; nothing portaliq-specific to drive. No unit test pins the columns yet.
 
 ### Requirement: The staff dashboard counts unread portal messages (REQ-CRG-003)
 
@@ -856,7 +855,6 @@ The admin dashboard SHALL show a tile with the number of `portalMessage` objects
 - **GIVEN** three portal messages that no resident has read, and one that was read
 - **WHEN** a member of staff opens the dashboard
 - **THEN** the unread messages tile reads 3
-- @e2e exclude a generic stats-block count (`now-mijn` on the `Dashboard` page, entry "Unread messages" over `portalMessage` with `read: false`). No test pins the entry yet.
 
 ### Requirement: A submission receipt offers the answers as a PDF (REQ-CRG-005)
 
@@ -866,7 +864,6 @@ A receipt `portalMessage` written for a successful create SHALL offer a PDF that
 - **GIVEN** a resident who sent a Woo request and received a receipt with reference WMEBV-2026-0193
 - **WHEN** she opens the receipt in her inbox and chooses the PDF
 - **THEN** a PDF downloads with WMEBV-2026-0193, the moment of receipt and her answers
-- @e2e exclude rendering needs OpenRegister's office-server PDF conversion, which CI does not run. Covered by `SubmissionReceiptPdfTest::testTheOwnReceiptRendersItsReferenceMomentAndAnswers`, `SubmissionReceiptControllerTest::testTheOwnReceiptDownloads` and `tests/inbox-receipt-pdf.spec.mjs`.
 
 #### Scenario: Another resident asks for it
 - **WHEN** another signed-in resident requests that receipt's PDF
@@ -878,7 +875,6 @@ A receipt `portalMessage` written for a successful create SHALL offer a PDF that
 The `portalSubmission` record written after a successful submission SHALL carry `actionTitle`, the name of the submitted action as the resident read it when submitting: for a contributed create action, the `label` of the action declaration that authorised the submission; for a completed task, the task's title as shown in "Mijn taken" (`displayTitle`, else `title`). The title SHALL be stored as text in the language it was read in, never as a translation key. A title that is not a string or is blank after trimming SHALL NOT be written; a longer one SHALL be cut at 200 characters. The minimal fallback record SHALL carry the same title. Records written before this change SHALL NOT be rewritten; the Submissions list shows their action id.
 
 #### Scenario: A create action's label is recorded
-@e2e exclude the proof log is written server-side; covered by SubmissionReceiptServiceTest::testTheProofLogNamesTheActionByItsTitle and ContributionControllerTest::testSuccessfulCreatePassesTheActionsLabelAsItsTitle
 - **GIVEN** dossiq contributes a create action `{id: "meldingOpenbareRuimte", label: "Melding openbare ruimte"}` on a Dutch portal
 - **WHEN** Sanne submits it
 - **THEN** the `portalSubmission` record has `actionId` "meldingOpenbareRuimte" and `actionTitle` "Melding openbare ruimte"
@@ -961,7 +957,6 @@ A `portalMessage` MAY carry `readReceiptRequested` (boolean, default false), `re
 - **GIVEN** an app that writes a `portalMessage` with `readReceiptRequested: true` and `sendingRef: "brief-groep-5b-2026-10-07"`
 - **WHEN** the resident opens their inbox
 - **THEN** the message is listed with both values unchanged
-- @e2e exclude pinned by PHPUnit `PortalInboxReaderTest::testReceiptFieldsReachTheInboxRow`; no live sending app writes them yet
 
 #### Scenario: The resident cannot withdraw the request
 - **GIVEN** a message with `readReceiptRequested: true`
@@ -992,7 +987,6 @@ On the Berichten page a message with a receipt request SHALL show the line "Lees
 - **GIVEN** a parent with a class letter that asks for a receipt
 - **WHEN** she opens Berichten
 - **THEN** the letter's card shows "Leesbevestiging gevraagd"
-- @e2e exclude pinned by the node test in `tests/inbox-read-receipt.spec.mjs`; the live check is in the build PR
 
 ### Requirement: Staff see when a message was read (REQ-IRR-004)
 
@@ -1023,7 +1017,6 @@ Messages that share a `sendingRef` SHALL be one sending. The Portal Messages ind
 A `portalSubmission` row whose `deliveryStatus` is `failed` or `pending` SHALL offer "Register again" in its row menu on the Submissions list. Pressing it SHALL write the ontvangstbevestiging (`portalMessage`) for the record's own `subjectRef`, `organisation` and `payloadCopy`, set the record's `receiptMessageRef` to the new message and its `deliveryStatus` to `delivered`. The record's `submittedAt`, `payloadCopy`, `appId` and `actionId` SHALL NOT change. A write that fails SHALL leave `deliveryStatus` `failed` and tell the employee so. A `delivered` row SHALL NOT offer the action, and the endpoint SHALL refuse it with 409. Only a member of `portaliq-medewerkers` MAY call the endpoint; the check SHALL run before the record is read, and a record the caller cannot read SHALL answer 404.
 
 #### Scenario: A failed receipt is registered again
-@e2e exclude the receipt write is server-side; covered by SubmissionReceiptServiceTest::testRegisterAgainWritesTheReceiptAndMarksTheRowDelivered and SubmissionAdminControllerTest
 - **GIVEN** the submission "Grof afval laten ophalen" with `deliveryStatus` `failed` and no `receiptMessageRef`
 - **WHEN** Pieter opens its row menu and chooses "Opnieuw registreren"
 - **THEN** the resident's inbox holds the ontvangstbevestiging for that submission

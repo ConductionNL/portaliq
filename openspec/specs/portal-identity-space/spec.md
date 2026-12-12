@@ -116,7 +116,6 @@ When a person follows the confirmation link Portaliq mailed to an e-mail address
 - **GIVEN** an attacker who added the victim's address to the attacker's own account, and a `pending` account for that address carrying the victim's claims
 - **WHEN** the victim opens the confirmation link without a session, or in the victim's own session
 - **THEN** the address is confirmed on the attacker's account, the pending account stays `pending`, the attacker's account gains no claim and no join is recorded
-- @e2e exclude a security property of the server; covered by PHPUnit `PortalSelfServiceServiceTest::testAVictimOpeningAnAttackersConfirmationJoinsNothing` and checked live on a test instance
 
 #### Scenario: A low-trust or foreign session joins nothing
 - **GIVEN** the account holder's own session at trust `low`, or with no trust, or a session of the same subject in another organisation
@@ -201,7 +200,6 @@ When `PortalAccountInvitationRequestedEvent` names the channel `letter`, Portali
 - **GIVEN** a signed-in guardian on "My account"
 - **WHEN** she types a wrong code, an expired one, or one that was used
 - **THEN** she reads one sentence, that the code is not right or no longer valid
-- @e2e exclude covered by PHPUnit `WaitingAccountInvitationTest::testACodeWorksOnceAndExpiresLikeALink` and `tests/claim-invitation.spec.mjs`
 
 #### Scenario: A new link ends the code
 - **GIVEN** a `pending` account with a code

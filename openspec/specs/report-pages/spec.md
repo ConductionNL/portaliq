@@ -81,7 +81,6 @@ OpenRegister index.
 - **GIVEN** a report whose reporter left an email address
 - **WHEN** a handler opens the list and the detail
 - **THEN** no name, email address or phone number of the reporter is shown or returned
-- @e2e exclude Absence in every response body; pinned by ReportControllerTest::testIndexNeverReturnsContact
 
 ### Requirement: Only declared groups may handle reports (REQ-IRP-005)
 
@@ -115,4 +114,3 @@ confirmation, and SHALL NOT show them anywhere else afterwards.
 - **GIVEN** an instance administrator outside the custodian group
 - **WHEN** they open "Reveal requests"
 - **THEN** the list is empty and a decide call is refused
-- @e2e exclude Authorization refusal; pinned by RevealServiceTest and ReportControllerTest

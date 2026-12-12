@@ -169,7 +169,6 @@ A session minted from an eHerkenning sign-in, on the `oidc` and the `broker` rou
 - **GIVEN** an organisation whose eHerkenning provider is routed to the broker
 - **WHEN** a business user completes the eHerkenning sign-in
 - **THEN** the session's identity type is `eherkenning` and its audience is `supplier`
-- @e2e exclude Session claims; pinned by BrokerLoginTest and OidcClaimMapperServiceTest
 
 #### Scenario: A malformed branch number does not stop the sign-in
 - **GIVEN** an organisation whose claim map names the branch claim `vestigingsnummer`
@@ -185,7 +184,6 @@ A session minted from an eIDAS sign-in SHALL carry the identity type `eidas` and
 - **GIVEN** an organisation offering eIDAS on the broker route
 - **WHEN** a visitor completes an eIDAS sign-in with level `substantial` mapped to `substantial`
 - **THEN** the session's identity type is `eidas`, its audience is `client` and its trust is `substantial`
-- @e2e exclude Session claims; pinned by BrokerLoginTest and OidcClaimMapperServiceTest
 
 #### Scenario: An unmapped level stays low
 - **GIVEN** an eIDAS sign-in whose level the organisation's map does not name

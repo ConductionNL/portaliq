@@ -263,7 +263,6 @@ another's cache slot.
 - **GIVEN** a route with a Dutch and an English page, the English one stored first
 - **WHEN** the page is requested in a locale that has no page there
 - **THEN** the Dutch page, in the portal's default locale, is served
-- @e2e exclude unit-tested — `tests/Unit/Service/CmsReaderTest.php::testAnUntranslatedLocaleIsServedThePortalsDefault`
 
 #### Scenario: Content from before a second language keeps being served
 
@@ -271,7 +270,6 @@ another's cache slot.
 - **WHEN** a translation of the page is added in `en`
 - **THEN** the unmarked page is still served in Dutch and the translation in English
 - **AND** the unmarked menu and term are served in both languages
-- @e2e exclude unit-tested — `tests/Unit/Service/CmsReaderTest.php::testAPageWithoutALocaleIsStillServed`, `::testMenusAreServedInTheRequestedLanguage` and `::testGlossaryTermsAreServedInTheRequestedLanguage`
 
 ### Requirement: Markdown MUST NOT execute at a public origin
 
@@ -551,7 +549,6 @@ so it SHALL NOT be reachable without an administrator's session.
 - **WHEN** the administrator opens that portal's page
 - **THEN** the report says the home page is still a draft
 - **AND** it names the draft page, so the administrator can open and publish it
-- @e2e exclude asserted in PortalHomePageTest::testADraftAtTheRootIsADraftNotAnAbsence; the distinction is a classification over stored rows and a browser cannot see which of the two states produced a 404
 
 #### Scenario: A published page at the root clears the error
 
@@ -1334,12 +1331,10 @@ When a portal declares `authentication.minTrust` above `low`, every content read
 - **GIVEN** a portal with `minTrust: substantial` and a published page `/mijn-regelingen`
 - **WHEN** a caller without a session requests that page through the content API
 - **THEN** the answer carries no page body and says the trust is insufficient
-- @e2e exclude refusal path with no UI surface. Covered by `ContentControllerTest::testAPrivatePortalServesNoContentAnonymously` and `ContentControllerTest::testASessionBelowTheTrustFloorIsRefusedAsForbidden` (403 `insufficient_trust`, no body).
 
 #### Scenario: A resident signed in at substantial
 - **WHEN** a resident whose session trust is `substantial` requests the same page
 - **THEN** the page is returned
-- @e2e exclude needs a substantial-trust session on CI. Covered by `ContentControllerTest::testASessionMeetingTheTrustFloorIsServed`.
 
 ### Requirement: The glossary and the contributed services are blocks an editor places (REQ-CRG-006)
 
@@ -1370,7 +1365,6 @@ A portal's menu with `position` 0 SHALL render in the header. Every other menu S
 - **GIVEN** menus at positions 0 and 2
 - **WHEN** a page renders
 - **THEN** menu 2 is a footer column and there is no legal strip
-- @e2e exclude same split. `tests/site-shell-blocks.spec.mjs` asserts no legal strip for a list without a second footer menu (`subFooterMenuOf(MENUS.slice(0, 2))`); the exact 0-and-2 case has no test of its own yet.
 
 ### Requirement: The site fits a phone without scrolling sideways (REQ-CRG-008)
 
@@ -1437,7 +1431,6 @@ A signed-in pupil who reaches nothing as a guardian MUST read the published even
 - **AND** the information evening is published for her school
 - **WHEN** she opens the event feed
 - **THEN** the evening is listed and she may answer it for herself
-- @e2e exclude asserted in PHPUnit (`EventFeedReaderTest`, `LeafLearnerAudienceReaderTest`) and live through learniq's example-set-declares-its-events T3
 
 #### Scenario: Another school's event stays out
 - **GIVEN** an event published for another school

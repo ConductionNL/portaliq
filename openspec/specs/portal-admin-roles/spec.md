@@ -103,7 +103,6 @@ A member of a page editor group who is not an instance administrator SHALL be ab
 - **GIVEN** a group "Service desk" granted `portal.provision` and not listed as an editor group
 - **WHEN** a member of it saves a page
 - **THEN** the save is refused and the page is unchanged
-- @e2e exclude Authorization guard; pinned by PageEditorServiceTest
 
 ### Requirement: An administrator reads the rights per group (REQ-ARP-001)
 

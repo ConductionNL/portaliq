@@ -138,4 +138,3 @@ to the person it represents.
 - **GIVEN** an identity holding a mandate on behalf of "Slagerij Van der Berg"
 - **WHEN** they write on the slagerij's case from the case page, which names the mandate and no entity
 - **THEN** the write records the slagerij as the party acted for, with the mandate and its label
-- @e2e exclude a field on a server-side record; PHPUnit `CitizenCaseControllerTest::testAWriteNamingOnlyTheMandateActsForItsParty`

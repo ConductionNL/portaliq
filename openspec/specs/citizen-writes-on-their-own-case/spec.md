@@ -136,7 +136,6 @@ and SHALL NOT translate or rewrite the label it is given.
 - **GIVEN** a case whose status carries the label the case app chose
 - **WHEN** the case is rendered
 - **THEN** the text shown is the label from the contribution, unchanged
-- @e2e exclude Identity of the rendered string with the contribution payload; covered by PHPUnit
 
 ### Requirement: A case that has ended takes no changes and keeps the question to the handler
 
@@ -243,7 +242,6 @@ The portal SHALL count every amendment, added document and withdrawal a portal i
 - **THEN** `questions` is empty
 
 #### Scenario: A refused answer says so
-<!-- @e2e exclude Error mapping; proven by CitizenCaseQuestionTest (vitest), which renders a 404 from the forward. -->
 - **GIVEN** a question the handler closed a moment ago
 - **WHEN** the resident sends an answer
 - **THEN** the page says "Deze vraag is al afgehandeld." and reloads the case
@@ -275,7 +273,6 @@ The portal SHALL count every amendment, added document and withdrawal a portal i
 - e2e: `tests/e2e/woo-dossier-in-my-cases.spec.ts` "the case links to the publication"
 
 #### Scenario: A link to a foreign host is not shown
-<!-- @e2e exclude Allow-list; proven by CitizenCaseResultLinkTest::testAForeignHostIsDropped. -->
 - **GIVEN** a `resultLink` with url `http://example.com/x`
 - **WHEN** the case page is built
 - **THEN** no link is shown and one warning is logged

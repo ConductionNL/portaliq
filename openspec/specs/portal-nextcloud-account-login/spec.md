@@ -127,7 +127,6 @@ Portaliq SHALL NOT receive, store or check a password.
 - **THEN** `registerUrl` is `''` and no link is drawn
 
 #### Scenario: An e-mail link portal
-@e2e exclude PHPUnit and node: tests/Unit/Controller/ContentControllerTest.php and tests/nextcloud-registration-link.spec.mjs
 - **GIVEN** a portal whose modes are `["email-link"]` and that names a resident group
 - **WHEN** the site config is served
 - **THEN** `registerUrl` is `''` and the sign-in page shows no "Account aanmaken"
@@ -141,7 +140,6 @@ the route name and the portal's slug. An administrator, and every user outside
 all resident groups, SHALL get the app page as before.
 
 #### Scenario: Back from activation
-@e2e exclude PHPUnit through the real controller: tests/Unit/Service/Identity/NextcloudAccountRegistrationTest.php; the live hop from the registration app needs the tenant's `defaultapp` setting
 - **GIVEN** the resident `sanne` in group `inwoners` of portal `gemeente`
 - **WHEN** she opens portaliq's app page
 - **THEN** she is redirected to `/portal/api/session/nextcloud?portal=gemeente`

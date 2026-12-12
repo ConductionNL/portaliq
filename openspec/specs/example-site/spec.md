@@ -30,7 +30,6 @@ The Zuiddrecht example site SHALL have a page `/softwarecatalogus` that places t
 - **GIVEN** an instance without stackiq
 - **WHEN** the example site is installed
 - **THEN** it has no /softwarecatalogus page
-- @e2e exclude ExampleSiteCatalogue drops a page whose requiresApp is not installed; covered by its PHPUnit suite.
 
 ### Requirement: The example site shows the status of the services
 

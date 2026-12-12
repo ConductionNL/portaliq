@@ -13,7 +13,6 @@ A read or write that portaliq makes for a portal subject SHALL run inside OpenRe
 - **GIVEN** a resident of the portal of organisation `gemeente-a`
 - **WHEN** portaliq reads a collection, a page or one row for them, including the account claim and via reads it needs
 - **THEN** every OpenRegister call runs acting for the uuid of `gemeente-a`
-- @e2e exclude Context wiring; pinned by PortalReadsActForTheOrganisationTest
 
 #### Scenario: A resident creates, changes or deletes a row
 - **GIVEN** the same resident
@@ -39,7 +38,6 @@ For a change rule that names its recipients by an account claim, portaliq SHALL 
 - **GIVEN** a record of organisation `school-a` that holds a guardian reference
 - **WHEN** a claim-addressed rule looks for the accounts holding that reference
 - **THEN** the accounts are listed acting for `school-a`
-- @e2e exclude Context wiring; pinned by PortalAccountsByClaimOrganisationTest
 
 ### Requirement: Existing rows get their organisation from a reported dry run, then an explicit apply (REQ-PAO-004)
 
@@ -49,13 +47,11 @@ For a change rule that names its recipients by an account claim, portaliq SHALL 
 - **GIVEN** rows with a resolving slug and the default organisation, rows already restamped, and rows without a slug or with an unknown slug
 - **WHEN** the command runs without `--apply`
 - **THEN** it prints the counts per organisation and lists the unresolved rows, and no row is written
-- @e2e exclude Command over doubles; pinned by PortalOrganisationRestampTest and TenancyRestampTest
 
 #### Scenario: The apply restamps only what resolves
 - **GIVEN** the same rows
 - **WHEN** the command runs with `--apply`
 - **THEN** only the rows with a resolving slug that sit in the default organisation or in none get the organisation uuid, rows in another organisation are listed and not moved, and a failed write makes the command exit 1
-- @e2e exclude Command over doubles; pinned by PortalOrganisationRestampTest and TenancyRestampTest
 
 ### Requirement: Every schema declares how it is kept apart (REQ-OPO-001)
 

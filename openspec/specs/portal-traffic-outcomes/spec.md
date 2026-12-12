@@ -32,7 +32,6 @@ that met any goal.
 - **WHEN** goals of every type are evaluated against a session
 - **THEN** `page_reached` reads the page path, `event` the event name, `download` the downloaded file's extension, `form_submitted` the form id and `search` the search term
 
-@e2e exclude covered by TrafficGoalsTest, one test per type; the seeded portal carries one page-reached goal
 
 #### Scenario: A portal without goals says so and links to its settings
 

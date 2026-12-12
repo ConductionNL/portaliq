@@ -230,7 +230,6 @@ The documents block MAY declare `groupBy` with a row field; it MUST then render 
 - **GIVEN** a letter in the school's paper schema whose object permissions admit the groep 5 parents' group only
 - **WHEN** Fatima (groep 7 and groep 4) opens the page
 - **THEN** the letter is not shown
-- @e2e exclude OpenRegister's permission answer asserted in PHPUnit (`AudienceMediaReaderTest`)
 
 ### Requirement: The documents block may offer a note, a bundle download and an upload
 

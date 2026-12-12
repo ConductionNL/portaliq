@@ -184,7 +184,6 @@ A portal declares whether measurement runs before consent, and which events are
 permitted without it.
 
 #### Scenario: Consent has not been given
-@e2e exclude covered by TrafficConfigResolverTest::testConsentGatesEverythingNotExplicitlyExempted and TrafficIngestServiceTest::testOnlyTheBooleanTrueIsConsent; the visitor reads the posture on the board Cookieverklaring
 - **WHEN** a portal requires consent and the visitor has not given it
 - **THEN** only events on the pre-consent list are accepted
 - **AND** no client id is persisted in the visitor's browser

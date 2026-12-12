@@ -165,7 +165,6 @@ A second `portalPageGrid` for the same `portal`, `app` and `page` SHALL never be
 - **GIVEN** a Mijn page of dossiq on the portal `zuidwaard` whose `portalPageGrid` is stored
 - **WHEN** a page editor whose edit mode opened the page as unconverted saves, and the save creates a `portalPageGrid` for `zuidwaard`, `dossiq` and that page
 - **THEN** OpenRegister refuses the write, the stored grid is unchanged and still the only one, and the editor reads "This page already has a layout, so yours was not stored as a second one. Reload the page to edit that layout." with the reload offered
-- @e2e exclude Two editors racing a first save cannot be staged deterministically in the browser; covered by PHPUnit (the schema's constraint) and tests/mijn-grid-saver.spec.mjs (the refusal shown, never retried)
 
 #### Scenario: A grid created meanwhile is a conflict before any write
 - **GIVEN** an editor who opened a Mijn page while it had no grid
