@@ -33,6 +33,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Portaliq\Portal\PortalContributionProvider
  * @uses   \OCA\Portaliq\Portal\FormSubmitActions
  * @uses   \OCA\Portaliq\Service\RowIdLookup
+ * @uses   \OCA\Portaliq\Portal\ContributionReadGeneration
  */
 class PortalContributionProviderGoldenTest extends TestCase {
 
