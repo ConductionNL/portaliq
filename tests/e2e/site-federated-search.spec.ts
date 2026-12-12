@@ -771,3 +771,142 @@ test.describe('the search says what it found (live region)', () => {
 		)
 	})
 })
+
+/**
+ * A catalogue that answers any term with five pages of four rows named after
+ * the term and the page, so a test can read which term and page it was given.
+ *
+ * @param page the page
+ * @return the search requests the block sent
+ */
+async function echoCatalogue(page: Page): Promise<Request[]> {
+	const searches: Request[] = []
+	await page.route(FEDERATION, async (route: Route) => {
+		const url = new URL(route.request().url())
+		if (url.searchParams.has('_fields')) {
+			await route.fulfill({ json: { results: [], total: 0, page: 1, pages: 1, facets: {} } })
+			return
+		}
+		searches.push(route.request())
+		const term = url.searchParams.get('_search') ?? ''
+		const at = Number(url.searchParams.get('_page') ?? '1')
+		const results = Array.from({ length: 4 }, (_, i) => ({
+			id: `e2e-echo-${at}-${i}`,
+			name: `${term || 'alles'} pagina ${at} rij ${i + 1}`,
+			resultType: 'publication',
+			categories: ['infocat014'],
+			'@self': { id: `e2e-echo-${at}-${i}`, schema: 'publication' },
+		}))
+		await route.fulfill({
+			json: {
+				results,
+				total: 20,
+				page: at,
+				pages: 5,
+				facets: url.searchParams.has('_facets[categories][type]')
+					? { categories: { type: 'terms', buckets: [{ key: 'infocat014', label: 'infocat014', results: 20 }] } }
+					: {},
+			},
+		})
+	})
+	return searches
+}
+
+/** A search page with the period filter shown, for the period scenarios. */
+const PERIOD_ROUTE = '/e2e-federated-search-period'
+
+test.describe('the address carries the search', () => {
+	test.beforeAll(async () => {
+		const api = await adminApi()
+		for (const row of await pagesAt(api, PERIOD_ROUTE)) {
+			await api.delete(`${PAGES}/${idOf(row)}`)
+		}
+		await createPage(api, 'E2E federated search with a period', PERIOD_ROUTE, [
+			widget('e2e-federated-search-period', 'federatedSearch', { hidePeriod: false }),
+		])
+		await api.dispose()
+	})
+
+	// @e2e portal-federated-search::a-resident-follows-a-link-with-q
+	test('a link with ?q=Lindelaan fills the field and searches for Lindelaan', async ({ page }) => {
+		const searches = await echoCatalogue(page)
+		await page.goto(`${SITE}${SEARCH_ROUTE}?portal=${PORTAL}&q=Lindelaan`)
+
+		await expect(page.locator('#pq-federated-search')).toHaveValue('Lindelaan', { timeout: 60_000 })
+		await expect(page.getByTestId('federated-search-result').first()).toContainText('Lindelaan pagina 1')
+		expect(lastSearch(searches).get('_search')).toBe('Lindelaan')
+	})
+
+	// @e2e portal-federated-search::she-searches-again
+	test('searching again after ?q= writes q=fietspad, and reopening the address shows that search', async ({ page }) => {
+		await echoCatalogue(page)
+		await page.goto(`${SITE}${SEARCH_ROUTE}?portal=${PORTAL}&q=Lindelaan`)
+		await expect(page.locator('#pq-federated-search')).toHaveValue('Lindelaan', { timeout: 60_000 })
+
+		await search(page, 'fietspad')
+		await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe('fietspad')
+		expect(new URL(page.url()).searchParams.has('_search')).toBe(false)
+
+		const address = page.url()
+		const other = await page.context().newPage()
+		const searches = await echoCatalogue(other)
+		await other.goto(address)
+		await expect(other.locator('#pq-federated-search')).toHaveValue('fietspad', { timeout: 60_000 })
+		await expect(other.getByTestId('federated-search-result').first()).toContainText('fietspad pagina 1')
+		expect(lastSearch(searches).get('_search')).toBe('fietspad')
+		await other.close()
+	})
+
+	// @e2e portal-federated-search::a-visitor-shares-page-3
+	test('page 3 of a five-page search is asked with _page=3, and its address opens page 3 for another visitor', async ({ page, browser }) => {
+		const searches = await echoCatalogue(page)
+		await openSearchPage(page)
+		await search(page, 'fietspad')
+
+		await page.getByTestId('federated-search-page-3').click()
+		await expect(page.getByTestId('federated-search-result').first()).toContainText('fietspad pagina 3')
+		expect(lastSearch(searches).get('_page')).toBe('3')
+		await expect.poll(() => new URL(page.url()).searchParams.get('_page')).toBe('3')
+
+		const second = await browser.newContext({ storageState: { cookies: [], origins: [] } })
+		try {
+			const visitor = await second.newPage()
+			const theirs = await echoCatalogue(visitor)
+			await visitor.goto(page.url())
+			await expect(visitor.getByTestId('federated-search-result').first()).toContainText('fietspad pagina 3', { timeout: 60_000 })
+			expect(lastSearch(theirs).get('_page')).toBe('3')
+			expect(lastSearch(theirs).get('_search')).toBe('fietspad')
+		} finally {
+			await second.close()
+		}
+	})
+
+	// @e2e portal-federated-search::a-resident-looks-at-one-year
+	test('Van 2026-01-01 and Tot 2026-12-31 ask publicationDate from the first to the end of the last day', async ({ page }) => {
+		const searches = await echoCatalogue(page)
+		await page.goto(`${SITE}${PERIOD_ROUTE}?portal=${PORTAL}`)
+		await expect(page.getByTestId('federated-search-count')).toBeVisible({ timeout: 60_000 })
+		await search(page, 'fietspad')
+
+		await page.getByTestId('federated-search-period-from').fill('2026-01-01')
+		await page.getByTestId('federated-search-period-to').fill('2026-12-31')
+		await page.getByTestId('federated-search-period-to').press('Enter')
+
+		await expect.poll(() => lastSearch(searches).get('publicationDate[lte]')).toBe('2026-12-31T23:59:59Z')
+		expect(lastSearch(searches).get('publicationDate[gte]')).toBe('2026-01-01')
+	})
+
+	// @e2e portal-federated-search::a-typed-date-that-is-not-a-date
+	test('periodFrom=gisteren in the address sends no publicationDate[gte]', async ({ page }) => {
+		const searches = await echoCatalogue(page)
+		await page.goto(`${SITE}${PERIOD_ROUTE}?portal=${PORTAL}&q=fietspad&periodFrom=gisteren`)
+		await expect(page.getByTestId('federated-search-result').first()).toBeVisible({ timeout: 60_000 })
+
+		// The period filter is on this page, and the word did not reach it.
+		await expect(page.getByTestId('federated-search-period-from')).toHaveValue('')
+		expect(searches.length).toBeGreaterThan(0)
+		for (const sent of searches) {
+			expect(new URL(sent.url()).searchParams.has('publicationDate[gte]')).toBe(false)
+		}
+	})
+})
