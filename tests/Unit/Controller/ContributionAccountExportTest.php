@@ -55,6 +55,7 @@ use OCA\Portaliq\Service\SubmissionReceiptService;
 use OCA\Portaliq\Service\VisibleFromGate;
 use OCA\Portaliq\Service\WriteRefusal;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\Http\Client\IClientService;
 use OCP\IRequest;
 use OCP\IURLGenerator;
@@ -231,4 +232,24 @@ class ContributionAccountExportTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 	}//end testAnUnknownTokenIs404()
+
+	public function testAKnownTokenDownloadsTheZipOnce(): void {
+		if (class_exists(\Symfony\Component\HttpFoundation\HeaderUtils::class) === false) {
+			// DownloadResponse builds its Content-Disposition with Symfony's HeaderUtils,
+			// which a Nextcloud server ships and the bare unit vendor does not.
+			$this->markTestSkipped('symfony/http-foundation is not installed');
+		}
+
+		$export = $this->createMock(AccountExportInterface::class);
+		$export->expects($this->once())->method('take')->with(self::SUBJECT, 'tok')->willReturn('PK-zip-bytes');
+		$controller = $this->controller($export);
+
+		$response = $controller->downloadExport('tok');
+
+		$this->assertInstanceOf(DataDownloadResponse::class, $response);
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame('PK-zip-bytes', $response->render());
+		$this->assertSame('application/zip', $response->getHeaders()['Content-Type']);
+		$this->assertStringContainsString('export-' . gmdate('Y-m-d') . '.zip', $response->getHeaders()['Content-Disposition']);
+	}//end testAKnownTokenDownloadsTheZipOnce()
 }//end class
