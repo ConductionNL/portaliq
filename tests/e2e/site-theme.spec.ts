@@ -272,6 +272,7 @@ test.describe('portal-theme-application', () => {
 	})
 
 	// @e2e portaliq-cms::the-unstyled-state-is-visibly-unstyled
+	// @e2e portaliq-cms::an-unresolvable-theme-renders-unstyled-not-misbranded
 	test('a theme that does not resolve leaves the page visibly unthemed', async ({
 		page,
 	}) => {
@@ -284,6 +285,19 @@ test.describe('portal-theme-application', () => {
 		// No token set applies, so no theme's primary colour is defined: the
 		// page shows the neutral fallbacks, not a brand that looks right.
 		expect(await rootToken(page, '--nldesign-color-primary')).toBe('')
+	})
+
+	// @e2e portaliq-cms::no-theme-no-bridge
+	test('a theme that names no catalogued set links neither a token set nor the bridge', async ({
+		page,
+	}) => {
+		const sheets = await open(page, SLUGS.missing)
+
+		expect(sheets.filter((url) => url.includes('/css/tokens/'))).toEqual([])
+		expect(sheets.filter((url) => url.includes('public-bridge'))).toEqual([])
+		expect(
+			await page.locator('link[rel="stylesheet"][href*="public-bridge"]').count(),
+		).toBe(0)
 	})
 
 	// @e2e portaliq-cms::the-rendered-dom-carries-the-classes
