@@ -1033,7 +1033,6 @@ step of a row action; a row without it SHALL show no notice.
 - WHEN the guardian opens it, and when the guardian presses its pay button
 - THEN the sentence is shown as a notice in the detail card and in the confirm step
 - AND a contribution that is not voluntary shows no notice
-- @e2e exclude Rendered markup asserted by tests/row-action.spec.mjs::the confirm step shows the notice on a voluntary contribution, and none otherwise (the detail card renders the same rowNotice value); the normaliser half by tests/Unit/Contribution/RowActionResolverTest.php::testNoticeFieldIsKeptOnlyWhenWellFormed.
 
 ### Requirement: The portal MUST let a guardian pay a school contribution from its row
 
@@ -2072,7 +2071,6 @@ A `documents` block with `eachRecord: true` MAY declare `together: true`; any ot
 - WHEN she opens Facturen
 - THEN one card "Betaalbewijzen" lists "Betaalbewijs aanbetaling" and the invoice pdf of 2026-0917, and nothing of 2026-0944
 - AND opening the proof streams it through 2026-0917's own documents route
-- @e2e exclude covered by PHPUnit `ListBlockNormaliserTest::testDocumentsOfSomeRecordsInOneCard`, node `tests/site-documents-together.spec.mjs`, and the live check in the pull request
 
 #### Scenario: A malformed condition
 - GIVEN the same block with `rowWhen: {field: secret, in: [paid]}` where the collection does not project `secret`
@@ -2088,7 +2086,6 @@ The entry reader MUST keep an entry's `meta`, `status`, `statusTone` and `group`
 - GIVEN learniq answers a report with `isNew: true` and `meta: "Groep 6"`
 - WHEN the guardian's page lists it
 - THEN the row shows "Nieuw" and "Groep 6"
-- @e2e exclude reader output, covered by PHPUnit `PortalCaseDocumentReaderTest::testKeepsTheLineTheNewMarkAndTheStatus`
 
 ### Requirement: A lookup may be keyed on a field of the row
 
@@ -2115,7 +2112,6 @@ joined title fields when a place stays empty. A sentence without places MUST be 
 - THEN the card reads "Kies een tijd voor het oudergesprek van Sami"
 
 #### Scenario: A sentence without fields
-@e2e exclude pure function, covered by PHPUnit `TaskTitleTemplateTest`
 - GIVEN the template "Je uren van vandaag zijn nog niet geschreven"
 - WHEN the overview renders the task
 - THEN the card reads "Je uren van vandaag zijn nog niet geschreven"
@@ -3082,7 +3078,6 @@ A contribution SHALL be able to declare pages made of typed blocks: a data list,
 - **GIVEN** a contribution page with a rich text block, a collection block and an action block
 - **WHEN** a resident opens that page
 - **THEN** the text, the list and the form show in that order
-@e2e exclude block order is a resolver contract; Unit: tests/Unit/Contribution/PortalBlockResolverTest.php
 
 ### Requirement: A contribution says how its data reads (REQ-RSP-005)
 
@@ -3098,7 +3093,6 @@ A contribution SHALL be able to say, without portaliq code, which columns a coll
 - **GIVEN** an action whose field "type" names an options source
 - **WHEN** the resident opens the action form
 - **THEN** the dropdown lists the options that source answers
-@e2e exclude options source contract; Unit: tests/Unit/Contribution/ActionOptionsNormaliserProvidersTest.php
 
 ### Requirement: An anonymous visitor reads public contributed content (REQ-RSP-006)
 
@@ -3334,7 +3328,6 @@ block out, heading and empty text included; while its rows load, and without the
 MUST show as before.
 
 #### Scenario: Nothing waits for the school
-@e2e exclude Unit tests: tests/site-school-displays.spec.mjs, PHPUnit tests/Unit/Contribution/CollectionListKeysTest.php
 - GIVEN the guardian overview with "Wacht op de school" declaring `hideWhenEmpty` and no open request
 - WHEN the overview has loaded
 - THEN the page has no "Wacht op de school" heading and no "Hier staat nog niets."
@@ -3987,7 +3980,6 @@ A contributing app MAY hand, on a row, the words of its own fields in other lang
 - **WHEN** a resident opens the case on MijnOverheid (voorbeeld) in English
 - **THEN** the record head's badge reads "In progress"
 - **AND** in Dutch it reads "In behandeling", and neither page receives `portalTranslations`
-- @e2e exclude a projection rule over another app's field; covered by PHPUnit `PortalFieldProjectorReaderLanguageTest`
 
 ### Requirement: A collection may record when its owner first opened a record
 

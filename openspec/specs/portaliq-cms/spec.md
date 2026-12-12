@@ -665,7 +665,6 @@ limits").
 - GIVEN a role with `capacity: 2` and zero current sign-ups
 - WHEN a guardian signs up
 - THEN the sign-up is recorded and the role shows 1 of 2 taken
-- @e2e exclude backend capacity contract — covered by PHPUnit; no distinct
   UI ships a live capacity counter in this change
 
 #### Scenario: A sign-up is refused once the role is full
@@ -855,7 +854,6 @@ A contribution serving the `parent` audience MAY declare `guardianAudience` with
 - GIVEN a guardian whose children belong to another school
 - WHEN they open the news page
 - THEN the item is not listed
-- @e2e exclude matching rule unchanged, covered by PHPUnit `NewsAudienceMatcherTest`; the audience source is covered by `LeafGuardianAudienceReaderTest`
 
 ### Requirement: A news item carries the moment it was published
 
@@ -967,7 +965,6 @@ Portaliq's Nextcloud app MUST offer a News page where a signed-in staff member s
 - GIVEN the school app declares no school source and the school field has no `$ref`
 - WHEN a teacher chooses the whole school
 - THEN the dialog asks for the school's reference
-- @e2e exclude pinned by `NewsAudienceOptionsTest::testGroupsFollowTheFieldReference` (empty schools) and the dialog's fallback field
 
 ### Requirement: A NewsItem is authored per school, group or child, and tracks read receipts
 
@@ -2623,7 +2620,6 @@ language the visitor chose with the site's switch (`?lang=`) MUST win over the b
 - THEN `<html lang="nl">`, and the news dates print in Dutch
 
 #### Scenario: A Dutch demo with an English switch opens in Dutch
-@e2e exclude Static: tests/Unit/Service/PortalResolverTest.php and tests/Unit/Service/SiteShellTest.php
 - GIVEN Zuiddrecht with `locales: ["nl", "en"]` and `defaultLocaleWins: true`
 - WHEN a browser asking for `en-US` opens the site
 - THEN `<html lang="nl">` and the header shows the switch "Nederlands English"

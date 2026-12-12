@@ -106,13 +106,11 @@ portaliq's register and every schema in it SHALL grant read, create, update and 
 - **GIVEN** a Nextcloud account that is not a resident, not an administrator, not in the staff group, not an editor and holds no action
 - **WHEN** it opens `/apps/portaliq/`
 - **THEN** it gets a 403 and no access flags
-- @e2e exclude controller branch; PHPUnit `DashboardControllerTest::testAnAccountThatIsNotStaffIsRefused`
 
 #### Scenario: A resident is still sent to their portal
 - **GIVEN** a member of a portal's resident group
 - **WHEN** they open `/apps/portaliq/`
 - **THEN** they are redirected to that portal's account route
-- @e2e exclude controller branch; PHPUnit `DashboardControllerTest::testAResidentIsStillSentToTheirPortal`
 
 #### Scenario: An editor outside the staff group still reads the drafts they edit
 - **GIVEN** an editor group configured in the page editor setting

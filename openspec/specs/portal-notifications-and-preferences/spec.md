@@ -181,7 +181,6 @@ A resident MUST be able to delete one or several of their own inbox messages. Po
 - GIVEN a parent with a notice in Berichten
 - WHEN she presses "Verwijderen" and then "Ja, verwijderen"
 - THEN the notice is gone from her inbox and the page says "Het bericht is verwijderd."
-- @e2e exclude pinned by the node tests in `tests/inbox-delete.spec.mjs` and `ContributionControllerTest::testDeleteMessageRemovesTheResidentsOwnNotice`; the live check on :8090 is in the PR
 
 #### Scenario: Cancel deletes nothing
 - GIVEN the question is on the page
@@ -205,7 +204,6 @@ A resident MUST be able to delete one or several of their own inbox messages. Po
 - GIVEN an app's inbox collection without `deletable: true`
 - WHEN a parent sends a delete for one of its messages
 - THEN the answer is 403 and the page offers no delete for it
-- @e2e exclude pinned by `ContributionControllerTest::testDeleteMessageFromAnAppsInboxNeedsItsConsent` and `PortalInboxReaderTest::testEachRowSaysWhetherTheResidentMayDeleteIt`
 
 ### Requirement: Portaliq's own notices reach the resident's inbox (REQ-NAP-009)
 
