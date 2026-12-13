@@ -23,6 +23,23 @@ export const metaOf = {
 	sampleContent: {
 		backLabel: 'Alle onderwerpen',
 		backHref: '/onderwerpen',
+		sampleSubject: {
+			id: 'sample-subject',
+			title: 'Wonen en verbouwen',
+			description: 'Alles over vergunningen, bouwen en wonen in de gemeente.',
+		},
+		sampleAnswer: {
+			total: 1,
+			pages: 1,
+			results: [
+				{
+					id: 'sample-1',
+					title: 'Besluit omgevingsvergunning dakkapel',
+					summary: 'Het besluit en de tekeningen bij de aanvraag.',
+					publicationDate: '2026-11-02',
+				},
+			],
+		},
 	},
 	fields: [
 		{ name: 'backLabel', kind: 'string', label: 'Tekst van de link terug' },

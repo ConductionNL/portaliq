@@ -167,6 +167,27 @@ test.describe('the designer\'s widget picker', () => {
 	})
 
 	// @e2e portal-page-designer::the-search-in-publications-shows-sample-results
+	test('the search and topic page cards stay samples: a submit asks no federation, the topic reads no theme', async ({ page }) => {
+		const { picker, requests } = await openPicker(page)
+		const topic = picker.getByTestId('cn-widget-picker-card-nlSubjectLanding')
+		await topic.scrollIntoViewIfNeeded()
+		await expect(topic).toContainText('Wonen en verbouwen')
+		await expect(topic).toContainText('Besluit omgevingsvergunning dakkapel')
+		await expect(topic).not.toContainText(NOT_A_SAMPLE)
+		const search = picker.getByTestId('cn-widget-miniature-federatedSearch')
+		await search.scrollIntoViewIfNeeded()
+		await expect(search).toContainText('Besluit op Woo-verzoek over de sporthal')
+		await page.waitForLoadState('networkidle')
+		const before = requests.length
+		await search.locator('form').first().evaluate((form) => (form as HTMLFormElement).requestSubmit())
+		await page.waitForTimeout(1_000)
+		await page.waitForLoadState('networkidle')
+		await expect(search).toContainText('Besluit op Woo-verzoek over de sporthal')
+		expect(requests.filter((u) => /federation|\/api\/themes\//i.test(u)), 'requests a sample must not make').toEqual([])
+		expect(requests.slice(before).filter((u) => /federation/i.test(u)), 'a submitted sample must not search').toEqual([])
+	})
+
+	// @e2e portal-page-designer::the-search-in-publications-shows-sample-results
 	test('the search-in-publications card lists two sample publications without asking the federation', async ({ page }) => {
 		const { picker, requests } = await openPicker(page)
 		const card = picker.getByTestId('cn-widget-picker-card-federatedSearch')
