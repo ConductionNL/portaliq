@@ -21,7 +21,7 @@
  * very server read this change adds.
  *
  * THE ONE PRECONDITION. The catalogue rows are opencatalogi's publications,
- * kept in OpenRegister under register `opencatalogi`, schema `publication`.
+ * kept in OpenRegister under register `publication` (opencatalogi's own slug), schema `publication`.
  * The publication is seeded there through OpenRegister's object API. On an
  * instance without that register the seed is refused and the test SKIPS,
  * saying why, rather than passing on a stubbed answer.
@@ -148,7 +148,7 @@ test.describe('catalogue-entry-shows-costs-and-conditions', () => {
 		// "published" on create; it reaches "published" through the lifecycle
 		// (submit, approve, publish), which asks for a description and an
 		// organisation from "in_review" on (opencatalogi publication-lifecycle-on-or).
-		const publication = await seed('opencatalogi', 'publication', {
+		const publication = await seed('publication', 'publication', {
 			portal: SITE_PORTAL,
 			topic: TOPIC,
 			title: TITLE,
@@ -159,7 +159,7 @@ test.describe('catalogue-entry-shows-costs-and-conditions', () => {
 		})
 		test.skip(
 			publication === '',
-			'OpenRegister has no opencatalogi/publication register on this instance; '
+			'OpenRegister has no publication/publication register (opencatalogi) on this instance; '
 				+ 'the catalogue reads its entries there, so this scenario needs opencatalogi installed.',
 		)
 		for (const action of ['submit', 'approve', 'publish']) {
