@@ -9,6 +9,10 @@
  *   40px above and under them, and the grid keeps 8px between its cells.
  * - "The outline sign-in card's button takes the set's weight": on a site
  *   with a designed header, the outline card's button is set in 600.
+ * - "A set may size the start page's headings and colour its sign-in button":
+ *   a level-1 heading keeps the Utrecht heading size, the tiles heading 26px,
+ *   a list of checks the text colour around it and the outline card's button
+ *   the primary action colour.
  *
  * The `vng` set names none of these tokens (the test checks that first), so
  * it is the set this file uses. It writes its own portal and page and deletes
@@ -129,6 +133,41 @@ test.beforeAll(async ({ request }) => {
 					buttonLabel: 'Inloggen',
 				},
 			},
+			{
+				id: 'titel',
+				widgetKey: 'nlHeading',
+				gridX: 0,
+				gridY: 8,
+				gridWidth: 12,
+				gridHeight: 1,
+				props: { text: 'Welkom op de maten', level: 1 },
+			},
+			{
+				id: 'taken',
+				widgetKey: 'nlQuickTasks',
+				gridX: 0,
+				gridY: 9,
+				gridWidth: 12,
+				gridHeight: 3,
+				props: {
+					heading: 'Direct regelen',
+					columns: 3,
+					look: 'tiles',
+					items: [
+						{ label: 'Iets aanvragen', href: '/', text: 'Een aanvraag in een paar stappen.' },
+						{ label: 'Iets melden', href: '/', text: 'Een melding over de buurt.' },
+					],
+				},
+			},
+			{
+				id: 'vinkjes',
+				widgetKey: 'nlList',
+				gridX: 0,
+				gridY: 12,
+				gridWidth: 8,
+				gridHeight: 1,
+				props: { display: 'checks', items: ['Eerste vinkje', 'Tweede vinkje'] },
+			},
 		],
 	}
 	for (const [slug, designed] of [[PORTAL, true], [PLAIN, false]] as const) {
@@ -237,4 +276,101 @@ test('a set without the full-bleed option keeps the band on the page column, its
 		return probe ? getComputedStyle(probe).backgroundColor : ''
 	}, { y: column.y + column.height / 2 })
 	expect(edge, 'no element of its own paints the edge').toMatch(/^(rgba\(0, 0, 0, 0\)|transparent|rgb\(255, 255, 255\))$/)
+})
+
+test('without the start page tokens the headings, the list of checks and the sign-in button look as before', async ({ page }) => {
+	// @e2e portaliq-cms::a-set-without-the-start-page-tokens
+	await page.goto(`${SITE}?portal=${PORTAL}`)
+	await expect(page.locator('.pq-site__header--designed')).toHaveCount(1)
+
+	expect(await tokens(page, [
+		'--nldesign-website-heading-1-font-size',
+		'--nldesign-website-heading-2-font-size',
+		'--nldesign-website-color-text',
+		'--nldesign-website-signin-button-color',
+	]), 'the set names none of the tokens').toEqual(['', '', '', ''])
+
+	/** What the set's own (Utrecht) tokens resolve to inside the site. */
+	const before = await page.evaluate(() => {
+		const probe = document.createElement('div')
+		probe.style.fontSize = 'var(--utrecht-heading-1-font-size)'
+		probe.style.color = 'var(--utrecht-button-primary-action-background-color)'
+		probe.style.borderColor = 'var(--utrecht-button-primary-action-border-color)'
+		probe.style.borderStyle = 'solid'
+		document.querySelector('.pq-site')?.appendChild(probe)
+		const style = getComputedStyle(probe)
+		const values = { heading: style.fontSize, ground: style.color, edge: style.borderTopColor }
+		probe.remove()
+		return values
+	})
+
+	// The level-1 heading keeps the Utrecht heading size.
+	const heading = page.locator('[data-testid="nl-heading"].utrecht-heading-1', { hasText: 'Welkom op de maten' })
+	await expect(heading).toHaveCount(1)
+	expect(await heading.evaluate((element) => getComputedStyle(element).fontSize)).toBe(before.heading)
+
+	// The tiles heading keeps 26px.
+	const tiles = page.locator('.nl-quick-tasks--tiles')
+	await expect(tiles).toHaveCount(1)
+	await expect(tiles.locator('.nl-quick-tasks__heading')).toHaveText('Direct regelen')
+	expect(await tiles.locator('.nl-quick-tasks__heading').evaluate((element) => getComputedStyle(element).fontSize)).toBe('26px')
+
+	// The list of checks writes in the colour of what holds it.
+	const checks = page.locator('.nl-list-checks')
+	await expect(checks).toHaveCount(1)
+	await expect(checks).toContainText('Eerste vinkje')
+	const colours = await checks.evaluate((element) => [
+		getComputedStyle(element).color,
+		getComputedStyle(element.parentElement as Element).color,
+	])
+	expect(colours[0]).toBe(colours[1])
+
+	// The outline card's primary button keeps the primary action colour.
+	const button = page.locator('.nl-signin-card--outline .nl-signin-card__button.utrecht-button--primary-action')
+	await expect(button).toHaveText('Inloggen')
+	const paint = await button.evaluate((element) => {
+		const style = getComputedStyle(element)
+		return { ground: style.backgroundColor, edge: style.borderTopColor }
+	})
+	expect(before.ground, 'the set gives the primary action a colour').not.toMatch(/^(rgba\(0, 0, 0, 0\)|transparent)$/)
+	expect(paint.ground).toBe(before.ground)
+	expect(paint.edge).toBe(before.edge)
+})
+
+test('without the sign-in room tokens the sign-in page keeps the signed-in content\'s room', async ({ page }) => {
+	// @e2e portaliq-cms::a-set-without-the-sign-in-room-tokens
+	await page.goto(`${SITE}?portal=${PORTAL}&route=/mijn`)
+	const signin = page.getByTestId('site-account-signin')
+	await expect(signin).toBeVisible()
+
+	expect(await tokens(page, [
+		'--nldesign-website-account-signin-inset',
+		'--nldesign-website-account-signin-padding-block-start',
+	]), 'the set names neither token').toEqual(['', ''])
+
+	const content = page.locator('.pq-account__content').filter({ has: signin })
+	await expect(content).toHaveCount(1)
+	const room = await content.evaluate((element) => {
+		// What the signed-in content's own tokens give, 0 where the set names none.
+		const probe = document.createElement('div')
+		probe.style.paddingInline = 'var(--nldesign-website-account-content-inset, 0)'
+		probe.style.paddingBlockStart = 'var(--nldesign-website-account-content-padding-block-start, 0)'
+		element.parentElement?.appendChild(probe)
+		const want = getComputedStyle(probe)
+		const have = getComputedStyle(element)
+		const out = {
+			have: [have.paddingLeft, have.paddingRight, have.paddingTop],
+			want: [want.paddingLeft, want.paddingRight, want.paddingTop],
+		}
+		probe.remove()
+		return out
+	})
+	expect(room.have).toEqual(room.want)
+
+	// And when the signed-in content does have room, the sign-in page takes it.
+	await page.addStyleTag({ content: ':root { --nldesign-website-account-content-inset: 17px; --nldesign-website-account-content-padding-block-start: 9px; }' })
+	await expect.poll(() => content.evaluate((element) => {
+		const style = getComputedStyle(element)
+		return [style.paddingLeft, style.paddingRight, style.paddingTop]
+	})).toEqual(['17px', '17px', '9px'])
 })
