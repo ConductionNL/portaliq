@@ -735,3 +735,29 @@ test.describe('task rows and buttons in a theme without the tokens', () => {
 		)
 	})
 })
+
+test.describe('the sign-in page keeps its own edge', () => {
+	test.use({ locale: 'nl-NL' })
+
+	test("Mijn KVK's sign-in title stands on the header column, Fenna's overview 24px further in", async ({
+		page,
+		request,
+	}) => {
+		// @e2e portaliq-cms::mijn-kvks-sign-in-page-on-the-header-column
+		await page.goto(`${SITE_PATH}?portal=mijn-kvk&route=${encodeURIComponent('/mijn')}`)
+		const title = page.getByRole('heading', { level: 1, name: 'Inloggen bij Mijn KVK' })
+		await expect(title).toBeVisible()
+		expect(Math.round((await title.boundingBox())!.x)).toBe(114)
+		// The sign-in page takes the set's own room: inset 0, top room 0.
+		const signin = page.locator('.pq-account__content').filter({ has: page.getByTestId('site-account-signin') })
+		expect(await signin.evaluate((element) => {
+			const style = getComputedStyle(element)
+			return [style.paddingLeft, style.paddingTop]
+		})).toEqual(['0px', '0px'])
+
+		// Signed in, the overview keeps the signed-in content's inset of 24.
+		await openOverview(page, request)
+		const greeting = page.getByTestId('mijn-greeting-line')
+		expect(Math.round((await greeting.boundingBox())!.x)).toBe(138)
+	})
+})
