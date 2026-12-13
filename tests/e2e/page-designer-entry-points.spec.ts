@@ -15,6 +15,7 @@ import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseURL } from './base-url.ts'
+import { widgetMenu } from './kit-page-editor.ts'
 
 const BASE = resolveBaseURL()
 const CONTENT = `${BASE}/index.php/apps/portaliq/api/content`
@@ -274,6 +275,165 @@ test.describe('the layout designer: entry points, way back, discard', () => {
 		await expect(page.getByTestId('designer-has-draft')).toHaveCount(0)
 		await expect(item).toHaveAttribute('gs-x', '0')
 
+		await api.dispose()
+	})
+	// @e2e portal-page-designer::a-widget-added-from-the-palette-lands-below-the-page
+	test('a widget added from the palette lands at the first free spot below the page, selected', async ({ page }) => {
+		const api = await adminApi()
+		const wideRoute = '/e2e-designer-entry-wide'
+		const created = await api.post(OBJECTS, {
+			data: {
+				title: 'E2E designer wide fixture',
+				route: wideRoute,
+				portal: PORTAL,
+				status: 'published',
+				locale: 'nl',
+				summary: 'One full-width widget on rows 0 to 3.',
+				body: {
+					type: 'grid',
+					widgets: [{
+						id: 'wide-intro',
+						widgetKey: 'markdown',
+						slot: 'body',
+						gridX: 0,
+						gridY: 0,
+						gridWidth: 12,
+						gridHeight: 4,
+						props: { markdown: '## Breed' },
+					}],
+				},
+			},
+		})
+		expect(created.ok()).toBe(true)
+		const row = await created.json()
+		const wideId = row['@self']?.id ?? row.id
+
+		try {
+			await login(page)
+			const app = await spaBase(page)
+			await page.goto(`${BASE}${app}/pages/${wideId}/layout`)
+			await expect(page.getByTestId('designer-title')).toHaveText('E2E designer wide fixture', { timeout: 30_000 })
+
+			await page.getByTestId('designer-add-widget').click()
+			const picker = page.getByTestId('cn-widget-picker')
+			const card = picker.getByTestId('cn-widget-picker-card-markdown')
+			await card.click()
+			await expect(card).toHaveAttribute('aria-pressed', 'true')
+			await picker.getByTestId('cn-widget-picker-add').click()
+
+			const added = page.getByTestId('designer-widget-markdown-1')
+			await expect(added).toBeVisible()
+			const item = page.locator('.grid-stack-item', { has: added })
+			// Row 4, column 0: the first free spot under the full-width widget.
+			await expect(item).toHaveAttribute('gs-x', '0')
+			await expect(item).toHaveAttribute('gs-y', '4')
+			// The registry's default size (6 x 4), not the neighbour's.
+			await expect(item).toHaveAttribute('gs-w', '6')
+			await expect(item).toHaveAttribute('gs-h', '4')
+			await expect(added).toHaveAttribute('aria-pressed', 'true')
+			// The existing widget did not move.
+			const intro = page.locator('.grid-stack-item', { has: page.getByTestId('designer-widget-wide-intro') })
+			await expect(intro).toHaveAttribute('gs-y', '0')
+			await expect(intro).toHaveAttribute('gs-w', '12')
+		} finally {
+			await api.delete(`${OBJECTS}/${wideId}`)
+			await api.dispose()
+		}
+	})
+
+	// @e2e portal-page-designer::remove-asks-first
+	test('Remove in the designer asks in the shared dialog before the widget leaves the draft', async ({ page }) => {
+		const api = await adminApi()
+		await login(page)
+		const app = await spaBase(page)
+		await page.goto(`${BASE}${app}/pages/${pageId}/layout`)
+		await expect(page.getByTestId('designer-title')).toHaveText(TITLE, { timeout: 30_000 })
+		const widget = page.getByTestId('designer-widget-entry-intro')
+		await expect(widget).toBeVisible()
+
+		await widgetMenu(page, 'entry-intro', 'remove')
+		const dialog = page.getByTestId('cn-remove-widget-dialog')
+		await expect(dialog).toBeVisible()
+		await expect(dialog).toContainText('Remove widget?')
+		// Asking is not removing: the widget is still on the grid behind the dialog.
+		await expect(widget).toHaveCount(1)
+		// KEYBOARD, not a click: in the designer the widget's "…" menu stays
+		// open over the dialog and intercepts the pointer (NOTE queued).
+		await dialog.getByTestId('cn-remove-widget-cancel').press('Enter')
+		await expect(dialog).toHaveCount(0)
+		await expect(widget, 'Cancel keeps the widget').toBeVisible()
+		await expect(page.getByTestId('designer-unsaved')).toHaveCount(0)
+
+		// Close the menu the first Remove left open before opening it again.
+		const openMenu = page.locator('.v-popper__popper--shown')
+		if (await openMenu.count() > 0) {
+			await page.keyboard.press('Escape')
+			await expect(openMenu).toHaveCount(0)
+		}
+		await widgetMenu(page, 'entry-intro', 'remove')
+		await expect(dialog).toBeVisible()
+		await dialog.getByTestId('cn-remove-widget-confirm').press('Enter')
+		await expect(widget, 'Remove takes it off the grid').toHaveCount(0)
+		await page.getByTestId('designer-save-draft').click()
+		await expect(page.getByTestId('designer-has-draft')).toBeVisible()
+		// The store drops an empty list, so a grid draft with no widgets reads
+		// back as `{type: 'grid'}`.
+		const stored = await storedPage(api) as { draftBody: { type: string, widgets?: Array<{ id: string }> } }
+		expect(stored.draftBody.type).toBe('grid')
+		expect((stored.draftBody.widgets ?? []).some((w) => w.id === 'entry-intro')).toBe(false)
+		expect((await publishedWidgets(api)).map((w) => w.id)).toEqual(['entry-intro'])
+
+		// Leave the fixture as it was for the next test.
+		await page.getByTestId('designer-discard-draft').click()
+		await expect(page.getByTestId('designer-has-draft')).toHaveCount(0)
+		await api.dispose()
+	})
+
+	// @e2e portal-page-designer::moving-a-widget-changes-only-its-place
+	test('moving a widget changes only its place in the draft, and Undo puts it back', async ({ page }) => {
+		const api = await adminApi()
+		await login(page)
+		const app = await spaBase(page)
+		await page.goto(`${BASE}${app}/pages/${pageId}/layout`)
+		await expect(page.getByTestId('designer-title')).toHaveText(TITLE, { timeout: 30_000 })
+
+		const item = page.locator('.grid-stack-item', { has: page.getByTestId('designer-widget-entry-intro') })
+		await item.focus()
+		for (let i = 0; i < 6; i++) {
+			await page.keyboard.press('ArrowRight')
+		}
+		await expect(item).toHaveAttribute('gs-x', '6')
+
+		// Undo walks the move back to column 0 ...
+		const undo = page.getByTestId('designer-undo')
+		for (let i = 0; i < 6 && (await item.getAttribute('gs-x')) !== '0'; i++) {
+			await expect(undo).toBeEnabled()
+			await undo.click()
+		}
+		await expect(item).toHaveAttribute('gs-x', '0')
+		// ... and Redo brings it to column 6 again, for the draft to be read.
+		const redo = page.getByTestId('designer-redo')
+		for (let i = 0; i < 6 && (await item.getAttribute('gs-x')) !== '6'; i++) {
+			await expect(redo).toBeEnabled()
+			await redo.click()
+		}
+		await expect(item).toHaveAttribute('gs-x', '6')
+
+		await page.getByTestId('designer-save-draft').click()
+		await expect(page.getByTestId('designer-has-draft')).toBeVisible()
+		const stored = await storedPage(api) as { draftBody: { widgets: Array<Record<string, unknown>> } }
+		expect(stored.draftBody.widgets).toHaveLength(1)
+		const moved = stored.draftBody.widgets[0]
+		expect(moved.id).toBe('entry-intro')
+		expect(moved.gridX).toBe(6)
+		expect(moved.gridY).toBe(0)
+		expect(moved.gridWidth).toBe(6)
+		expect(moved.gridHeight).toBe(3)
+		expect(moved.widgetKey).toBe('markdown')
+		expect(moved.props).toEqual({ markdown: '## Entry\n\nEen testpagina.' })
+
+		await page.getByTestId('designer-discard-draft').click()
+		await expect(page.getByTestId('designer-has-draft')).toHaveCount(0)
 		await api.dispose()
 	})
 })
