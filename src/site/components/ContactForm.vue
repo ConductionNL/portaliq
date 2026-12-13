@@ -179,7 +179,8 @@ export default {
 		 */
 		words() {
 			const base = STRINGS[pageLocale(this.locale)] || STRINGS.en
-			const own = this.wording && typeof this.wording === 'object' ? this.wording : {}
+			const own =
+				this.wording && typeof this.wording === 'object' ? this.wording : {}
 			const words = { ...base }
 			for (const key of Object.keys(base)) {
 				if (typeof own[key] === 'string' && own[key].trim() !== '') {
