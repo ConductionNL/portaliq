@@ -35,6 +35,8 @@ namespace OCA\Portaliq\Service\Intake;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Form\FormSubmitter;
+use OCA\OpenRegister\Service\Form\JourneyRunLookup;
+use OCA\OpenRegister\Service\Form\JourneyStepInput;
 use OCA\OpenRegister\Service\Object\DraftOwner;
 use OCA\Portaliq\Kernel\Contracts\FormRunDraftsInterface;
 use Psr\Container\ContainerInterface;
@@ -129,11 +131,13 @@ class FormRunDrafts implements FormRunDraftsInterface {
 			}
 
 			$saved = $service->save(
-				journeyId: $journey,
-				stepId: $step,
-				answers: $this->visible->keptOf(render: $render, answers: $answers),
-				submitter: new FormSubmitter(subject: null, scope: $journey, draftId: $runId, owner: $submitter->owner),
-				token: $token
+				input: new JourneyStepInput(
+					journeyId: $journey,
+					stepId: $step,
+					answers: $this->visible->keptOf(render: $render, answers: $answers),
+					reference: $token
+				),
+				submitter: new FormSubmitter(subject: null, scope: $journey, draftId: $runId, owner: $submitter->owner)
 			);
 		} catch (Throwable $exception) {
 			return $this->refusalOf(exception: $exception);
@@ -208,7 +212,7 @@ class FormRunDrafts implements FormRunDraftsInterface {
 		}
 
 		try {
-			$run = $service->resume(journeyId: $journey, runId: null, token: $token, submitter: $submitter);
+			$run = $service->resume(run: new JourneyRunLookup(journeyId: $journey, token: $token), submitter: $submitter);
 		} catch (Throwable $exception) {
 			if (self::statusOf(exception: $exception) !== 404) {
 				$this->logger->warning('Portaliq: a saved form could not be read', ['reason' => $exception->getMessage()]);
@@ -241,7 +245,7 @@ class FormRunDrafts implements FormRunDraftsInterface {
 		}
 
 		try {
-			$run = $service->resume(journeyId: $journey, runId: null, token: $token, submitter: $submitter);
+			$run = $service->resume(run: new JourneyRunLookup(journeyId: $journey, token: $token), submitter: $submitter);
 		} catch (Throwable) {
 			// No run yet, or a code of no run: the save starts one.
 			return null;

@@ -180,7 +180,7 @@ test.describe('site-mijn-omgeving-live', () => {
 		)
 	})
 
-	// @e2e site-mijn-omgeving::old-routes-stay-the-menu-shrinks
+	// @e2e portal-contribution-contract::old-routes-stay-the-menu-shrinks
 	test('a menu: false page is not in the menu, and its route still opens it', async ({
 		page,
 		request,

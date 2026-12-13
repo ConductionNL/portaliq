@@ -442,6 +442,28 @@ class CmsCacheInvalidationListenerTest extends TestCase {
 
 
 	/**
+	 * A schema mapper the container cannot give keeps the invalidation too.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreachableSchemaMapperStillInvalidates(): void {
+		if (class_exists(ObjectCreatedEvent::class) === false) {
+			$this->markTestSkipped('OpenRegister is not installed in this environment.');
+		}
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new RuntimeException('no mapper'));
+		$this->reader->expects($this->once())->method('invalidate')->with(portal: 'gemeente');
+
+		(new CmsCacheInvalidationListener(
+			reader: $this->reader,
+			logger: $this->createMock(LoggerInterface::class),
+			container: $container
+		))->handle(new ObjectCreatedEvent($this->entityOfSchema42(data: ['portal' => 'gemeente'])));
+	}//end testAnUnreachableSchemaMapperStillInvalidates()
+
+
+	/**
 	 * A write without a portal never asks for its schema: the check costs such a write nothing.
 	 *
 	 * @return void

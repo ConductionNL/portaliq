@@ -143,6 +143,7 @@ test('without either height token the subtle note\'s outlined button and the inv
 	page,
 }) => {
 	// @e2e portaliq-cms::a-set-without-the-token-is-unchanged
+	// @e2e portaliq-cms::a-set-without-the-block-button-height
 	await page.goto(`${SITE}?portal=${PORTAL}`)
 
 	// The set really names neither token.

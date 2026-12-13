@@ -361,7 +361,7 @@ same. A set that does not opt in MUST see no change.
 - **WHEN** the kvk set opts in and Fenna opens Mijn KVK
 - **THEN** the header element carries the header colour and stands as one block on the grey ground
 
-#### Scenario: A set without the opt-in
+#### Scenario: A set without the header opt-in
 - **WHEN** the zuiddrecht set does not opt in
 - **THEN** the lockup band keeps the header colour and the header element stays transparent
 

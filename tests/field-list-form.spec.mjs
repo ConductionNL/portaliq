@@ -20,6 +20,7 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import {
 	controlOf,
+	formLacksDestination,
 	fromControlValue,
 	missingRequired,
 	selectOptions,
@@ -133,6 +134,15 @@ test('validate names the required fields left empty, and only those', () => {
 		[],
 	)
 	assert.deepEqual(missingRequired(metas.nlSeparator.fields, {}), [])
+})
+
+test('a form widget needs a bound form or fields of its own', () => {
+	assert.equal(formLacksDestination('form', {}), true)
+	assert.equal(formLacksDestination('form', { title: 'T', fields: [] }), true)
+	assert.equal(formLacksDestination('form', { formId: ' ' }), true)
+	assert.equal(formLacksDestination('form', { formId: 'f-1' }), false)
+	assert.equal(formLacksDestination('form', { fields: [{ id: 'name' }] }), false)
+	assert.equal(formLacksDestination('nlHeading', {}), false, 'only a form sends')
 })
 
 test('every sample content passes its own required check', () => {

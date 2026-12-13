@@ -147,7 +147,7 @@ async function routeTheCatalogue(page: Page): Promise<string[]> {
 }
 
 test.describe('dataset-views-on-the-public-page: the views on the publication page', () => {
-	// @e2e open-data-tables::a-reader-switches-a-chart-to-a-table
+	// @e2e portal-federated-search::a-reader-switches-a-chart-to-a-table
 	test('REQ-DSV-003: a reader switches a chart to a table', async ({ page }) => {
 		const asked = await routeTheCatalogue(page)
 		await page.goto(siteAddress(`/publicatie/${PUBLICATION_ID}`))

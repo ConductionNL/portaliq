@@ -20,6 +20,22 @@ The worded part at the top of the site's publication page MUST show the title, t
 - WHEN the filter column renders
 - THEN the checkboxes read "Woo-verzoeken en -besluiten" and "Beschikkingen"
 
+### Requirement: The publication page MUST show a published table's saved views (REQ-DSV-003)
+
+A publication that carries tables with saved views (opencatalogi
+dataset-views-on-the-public-page) SHALL show each view on its page in the saved
+order. A chart view SHALL offer a toggle that shows the same data as a table and
+back; a table view SHALL be a table from the start, without the toggle.
+
+#### Scenario: A reader switches a chart to a table
+
+- **GIVEN** a publication whose table has a bar view and a table view
+- **WHEN** a reader opens the publication page
+- **THEN** both views show, the bar view first, the bar view as a chart
+- **WHEN** the reader presses the bar view's toggle
+- **THEN** it shows the same data as a table, one row per group with its value,
+  and the toggle reads pressed; pressing it again shows the chart
+
 ### Requirement: The publication page MUST end with an "All details" table of every stored property
 
 Below the worded part, the publication page MUST show a table headed "All details" that lists

@@ -369,6 +369,28 @@ renderer's auth surface may be read as gating content.
 - **THEN** the page still renders its public content, signed out
 - @e2e `tests/e2e/site-content.spec.ts` (S21)
 
+### Requirement: The public site MUST read as the portal's own to a visitor who never signs in
+
+An anonymous visit SHALL be the ordinary state of a public portal: the session
+probe SHALL answer it without an error, and the page SHALL carry the portal's
+brand only, never the platform's.
+
+#### Scenario: An anonymous visitor is not an error
+
+- **GIVEN** a visitor without a credential
+- **WHEN** the site probes the session edge
+- **THEN** the probe answers 200 with `authenticated: false`
+- **AND** a bearer that is present and does not resolve still answers 401, so
+  the failure signal for an expired or tampered token stays
+- **AND** the page loads without a console error
+
+#### Scenario: The site wears no platform chrome
+
+- **GIVEN** an anonymous visitor on the public site
+- **THEN** no Nextcloud header renders and the page text does not name Nextcloud
+- **AND** the portal's page and navigation still render, so the page is whole
+  rather than blank
+
 ### Requirement: A portal's theme MUST change what a visitor sees
 
 The serving portal's `theme` SHALL resolve to a themiq token stylesheet that is
@@ -390,6 +412,58 @@ UNSTYLED rather than in another portal's brand.
 - **GIVEN** a portal whose theme names no shipped stylesheet
 - **THEN** no token stylesheet is emitted and the page renders with its own
   defaults
+
+These scenarios hold the NL Design System adoption to computed style and
+geometry, the only place its defects showed (`tests/e2e/site-design-system.spec.ts`).
+
+#### Scenario: The design system token layer is present
+
+- **GIVEN** the public site
+- **THEN** the `--utrecht-*` tokens the renderer's rules read resolve to values,
+  not to each declaration's own fallback, and the secondary navigation computes
+  the reference colour
+
+#### Scenario: The webfonts the app ships load
+
+- **GIVEN** the public site after `document.fonts.ready`
+- **THEN** every Roboto face it asks for loads and none errors
+- **AND** text set in it measures differently from the fallback face
+
+#### Scenario: A submenu opens as a dropdown without growing the navigation bar
+
+- **GIVEN** a navigation item with child items
+- **WHEN** its submenu opens
+- **THEN** the submenu is positioned absolutely and the navigation bar keeps
+  its reference height of 55px, open or closed
+
+#### Scenario: An open dropdown closes on navigation
+
+- **GIVEN** a submenu opened by activating its parent item
+- **WHEN** the visitor follows a link
+- **THEN** the dropdown is hidden and does not cover the content of the next page
+
+#### Scenario: Escape closes an open dropdown
+
+- **GIVEN** an open submenu
+- **WHEN** the visitor presses Escape
+- **THEN** the dropdown is hidden
+
+#### Scenario: The footer renders both bands
+
+- **GIVEN** the public site's footer
+- **THEN** it renders two bands with their own padding (96px and 28px) and
+  different backgrounds
+
+#### Scenario: Footer text is readable on its band
+
+- **GIVEN** a footer band
+- **THEN** its links compute a colour clearly distant from the band's background
+
+#### Scenario: Main content shares the navigation and footer column
+
+- **GIVEN** the public site
+- **THEN** the navigation, the main content and the footer start in the same
+  column
 
 ### Requirement: The content API MUST be sufficient without the built-in renderer
 
@@ -1285,7 +1359,7 @@ The `nlSignIn` widget shown as a card MUST show its `intro` only to a visitor wh
 
 A grid page body MAY declare `aside` with a `width` (160 to 640 pixels) and a `gap` (0 to 160, default 48). The site MUST draw such a run as a main column taking the rest of the width and an aside of that width: a run with a widget starting at the left edge narrower than the page, a widget ending at the right edge, and otherwise only full-width widgets. A full-width widget MUST span both columns. Any other run, a page without `aside`, and a phone-width screen MUST lay out as before.
 
-#### Scenario: Zuiddrecht Home
+#### Scenario: Zuiddrecht home aside has a fixed width
 - GIVEN the Zuiddrecht Home declares `aside: {width: 340, gap: 56}`
 - WHEN the page is drawn on a wide screen
 - THEN "Mijn Zuiddrecht" and "Openbare informatie" are 340px wide beside the news, 56px apart
@@ -1332,6 +1406,12 @@ When a portal declares `authentication.minTrust` above `low`, every content read
 #### Scenario: A resident signed in at substantial
 - **WHEN** a resident whose session trust is `substantial` requests the same page
 - **THEN** the page is returned
+
+#### Scenario: A portal that allows no anonymous mode serves no content
+- **GIVEN** a portal whose `authentication.modes` allow no anonymous visit
+- **WHEN** a caller without a session reads its menus, pages or contributions
+- **THEN** each read answers 401 without content, while a public portal's reads
+  answer 200 and its site read names its `authentication.modes`
 
 ### Requirement: The glossary and the contributed services are blocks an editor places (REQ-CRG-006)
 
@@ -1903,7 +1983,7 @@ A page MAY hold an `nlCatalogue` widget with `heading`, `intro`, `types`, `displ
 
 An `nlEventList` widget MAY declare `source: {types: [...]}`. It MUST then show the catalogue's upcoming dated items of those types, earliest first, instead of its authored items; when the read fails the authored items stay.
 
-#### Scenario: The academy's next course days
+#### Scenario: The academys course days fill from the catalogue
 - GIVEN an `nlEventList` with `source: {types: ["course"]}`
 - WHEN the home page opens
 - THEN the list shows the courses still to come with their first day
@@ -2295,7 +2375,7 @@ The portal's public content API SHALL answer a request from another site's brows
 #### Scenario: A municipal website reads a page
 - **WHEN** a script on another site requests a published page from the content API
 - **THEN** the answer carries the cross-origin headers and the page
-@e2e exclude a second origin is not available in a run; Unit: tests/Unit/Middleware/PublicApiCorsMiddlewareTest.php
+Browser: tests/e2e/site-public-api-cors.spec.ts (a page served at a second origin reads the page); Unit: tests/Unit/Middleware/PublicApiCorsMiddlewareTest.php
 
 #### Scenario: Another route stays closed
 - **WHEN** the same script calls a resident's own API route
@@ -2591,7 +2671,7 @@ the caption for screen readers only); `nlButtonLink` MUST accept `icon: chevron`
 the words); `nlNewsList` MUST accept `leadPlaceholder` (words in the photo's place while the lead
 has no photo). Each default MUST render as before.
 
-#### Scenario: The content page
+#### Scenario: The content page draws its options
 - GIVEN the content page with a lead paragraph, a boxed table without visible caption and a chevron button
 - WHEN it renders
 - THEN the intro is larger, the table is a bordered box with a grey header row and the button carries an arrow
@@ -2601,7 +2681,7 @@ has no photo). Each default MUST render as before.
 For a crumb whose route the header menu names, the breadcrumb MUST print that menu item's name
 instead of the page's title or the humanised path segment.
 
-#### Scenario: The content page
+#### Scenario: The content page breadcrumb reads like the menu
 - GIVEN the header menu names `/afval` "Afval" and the page there is titled "Afval scheiden en ophalen"
 - WHEN the breadcrumb is computed
 - THEN it reads "Home › Afval"
@@ -2908,7 +2988,7 @@ names none keeps the card as it was.
 The site SHALL read the room above and under rows on a band, the gap between grid cells and the
 gap in a stack of cells from set tokens, with 40px, 8px and 1rem as the defaults.
 
-#### Scenario: A set without the tokens
+#### Scenario: A set without the band and grid tokens
 - **GIVEN** a portal whose set names none of these tokens
 - **WHEN** a visitor opens a page with rows on a band
 - **THEN** the band keeps 40px above and under its rows and the cells keep their gaps
@@ -2946,7 +3026,7 @@ look's heading at `--nldesign-website-heading-2-font-size`, a list of checks in
 - **WHEN** a visitor opens the start page
 - **THEN** "Inloggen bij Mijn KVK" is 44px, each task name 20px and the "Inloggen" button purple
 
-#### Scenario: A set without the tokens
+#### Scenario: A set without the start page tokens
 - **GIVEN** a portal on a set that names none of these tokens
 - **WHEN** a visitor opens its start page
 - **THEN** the headings, the list and the button look as before
@@ -3017,7 +3097,7 @@ The buttons of a toned note and of a sign-in page block SHALL be as high as `--n
 - WHEN a visitor opens Mijn KVK's start page or sign-in page
 - THEN "Veelgestelde vragen" and "Bel of chat" in the help block are 48px high
 
-#### Scenario: A set without the token
+#### Scenario: A set without the block button height
 - GIVEN a set that does not set `--nldesign-website-block-button-height`
 - WHEN a visitor opens a page with a toned note or sign-in blocks
 - THEN their buttons are 44px high, as before
@@ -3045,7 +3125,7 @@ The site SHALL read the sign-in page's inline room and top room inside the own a
 - THEN the title "Inloggen bij Mijn KVK" starts at x 114 on a 1440px screen
 - AND Fenna's overview, once she is signed in, still starts at x 138
 
-#### Scenario: A set without the tokens
+#### Scenario: A set without the sign-in room tokens
 - GIVEN a set that names neither token
 - WHEN a visitor opens the sign-in page
 - THEN it keeps the signed-in content's room, as before
@@ -3071,7 +3151,7 @@ A resident page's own title SHALL stand on `--nldesign-website-account-title-lin
 - WHEN Fenna opens Berichten in Mijn KVK
 - THEN the title "Berichten" is 36px on a 43.2px line, 216px from the top of the page
 
-#### Scenario: A set without the token
+#### Scenario: A set without the own-area title line
 - GIVEN a set that does not set `--nldesign-website-account-title-line-height`
 - WHEN a resident opens Mijn zaken
 - THEN its title stands on the page title's line height, as before
@@ -3084,7 +3164,7 @@ On a site with a designed header, the button of an outline sign-in card SHALL be
 - WHEN a visitor opens Mijn KVK's start page
 - THEN "Inloggen" in the "Mijn KVK" card is set in 500
 
-#### Scenario: A set without the token
+#### Scenario: A set without the sign-in button weight
 - GIVEN a set that does not set `--nldesign-website-signin-button-font-weight`
 - WHEN a visitor opens a page with an outline sign-in card
 - THEN its button is set in 600, as before

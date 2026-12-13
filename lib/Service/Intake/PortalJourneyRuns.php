@@ -35,6 +35,8 @@ namespace OCA\Portaliq\Service\Intake;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Form\FormSubmitter;
+use OCA\OpenRegister\Service\Form\JourneyRunLookup;
+use OCA\OpenRegister\Service\Form\JourneyStepInput;
 use OCA\OpenRegister\Service\Object\DraftOwner;
 use OCA\Portaliq\Kernel\Contracts\PortalJourneyRunsInterface;
 use Psr\Container\ContainerInterface;
@@ -119,11 +121,8 @@ class PortalJourneyRuns implements PortalJourneyRunsInterface {
 			subjectRef: $subjectRef,
 			draftId: $draftId,
 			call: static fn (object $service, FormSubmitter $submitter): array => $service->answer(
-				journeyId: $journeyId,
-				stepId: $stepId,
-				answers: $answers,
-				submitter: self::withDraft(service: $service, submitter: $submitter, journeyId: $journeyId, stepId: $stepId, answers: $answers),
-				idempotencyKey: $idempotencyKey
+				input: new JourneyStepInput(journeyId: $journeyId, stepId: $stepId, answers: $answers, reference: $idempotencyKey),
+				submitter: self::withDraft(service: $service, submitter: $submitter, journeyId: $journeyId, stepId: $stepId, answers: $answers)
 			)
 		);
 
@@ -157,11 +156,8 @@ class PortalJourneyRuns implements PortalJourneyRunsInterface {
 			subjectRef: $subjectRef,
 			draftId: $draftId,
 			call: static fn (object $service, FormSubmitter $submitter): array => $service->save(
-				journeyId: $journeyId,
-				stepId: $stepId,
-				answers: $answers,
-				submitter: $submitter,
-				token: null
+				input: new JourneyStepInput(journeyId: $journeyId, stepId: $stepId, answers: $answers),
+				submitter: $submitter
 			)
 		);
 	}//end save()
@@ -182,9 +178,7 @@ class PortalJourneyRuns implements PortalJourneyRunsInterface {
 			journeyId: $journeyId,
 			subjectRef: $subjectRef,
 			call: static fn (object $service, FormSubmitter $submitter): array => $service->resume(
-				journeyId: $journeyId,
-				runId: $runId,
-				token: null,
+				run: new JourneyRunLookup(journeyId: $journeyId, runId: $runId),
 				submitter: $submitter
 			)
 		);
@@ -225,7 +219,10 @@ class PortalJourneyRuns implements PortalJourneyRunsInterface {
 			return $submitter;
 		}
 
-		$draft = $service->save(journeyId: $journeyId, stepId: $stepId, answers: $answers, submitter: $submitter, token: null);
+		$draft = $service->save(
+			input: new JourneyStepInput(journeyId: $journeyId, stepId: $stepId, answers: $answers),
+			submitter: $submitter
+		);
 		$id    = trim((string)($draft['id'] ?? ''));
 		if ($id === '') {
 			return $submitter;

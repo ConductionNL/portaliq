@@ -763,7 +763,7 @@ while the tab is hidden or the resident is sending something on the page. A fail
 read MUST keep what the page shows. A steps block MUST read its steps again when
 the open record's revision changes. At 0 the page MUST read once.
 
-#### Scenario: The handler moves the case
+#### Scenario: The handler moves the case under an open record page
 
 - GIVEN portal mijn-kvk with caseRefreshSeconds 15 and a business on its case's record page
 - WHEN the clerk moves the case to "In behandeling"
@@ -775,7 +775,7 @@ the open record's revision changes. At 0 the page MUST read once.
 - WHEN a read of the record collection fails
 - THEN the page keeps the record, its head and its steps as they were
 
-#### Scenario: A portal without the setting
+#### Scenario: A portal without the setting reads a record page once
 
 - GIVEN a portal without caseRefreshSeconds
 - WHEN a resident opens a record page

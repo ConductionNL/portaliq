@@ -22,13 +22,36 @@ const ADMIN = process.env.NC_ADMIN_USER || 'admin'
 const ADMIN_PASS = process.env.NC_ADMIN_PASS || 'admin'
 const SITE = '/index.php/apps/portaliq/site?portal=mijn-kvk'
 
+/**
+ * Where the visitor's browser opens Mijn KVK: the run's own origin, except on
+ * `localhost`. The e2e seed (fixtures/seed-cms.sh) gives the portal
+ * `open-tilburg` the verified domain `localhost`, so on that host Tilburg is
+ * the serving portal whatever `?portal=` names, and PortalSessionScope rightly
+ * refuses a session minted for mijn-kvk there: she lands back on the sign-in
+ * page. `127.0.0.1` is the same instance (Nextcloud always trusts it) on a
+ * host no portal claims, so mijn-kvk is served by its slug, as on a platform
+ * host without portal domains.
+ *
+ * @param baseURL The run's base URL.
+ * @return The origin the visitor's browser uses.
+ */
+function visitorOrigin(baseURL: string | undefined): string {
+	const url = new URL(baseURL || 'http://localhost')
+	if (url.hostname === 'localhost') {
+		url.hostname = '127.0.0.1'
+	}
+	return url.origin
+}
+
 const adminHeaders = {
 	Authorization: 'Basic ' + Buffer.from(`${ADMIN}:${ADMIN_PASS}`).toString('base64'),
 	'OCS-APIRequest': 'true',
 	Accept: 'application/json',
 }
 
-test('Fenna signs in on the Mijn KVK sign-in page and lands in Mijn KVK', async ({ browser, request }) => {
+test('Fenna signs in on the Mijn KVK sign-in page and lands in Mijn KVK', async ({ browser, request, baseURL }) => {
+	// @e2e portaliq-cms::fenna-signs-in-on-mijn-kvk
+	// @e2e portaliq-cms::a-visitor-without-a-session-signs-in
 	const start = await request.get(SITE)
 	test.skip(!(await start.text()).includes('Mijn KVK'), 'The mijn-kvk example site is not installed.')
 
@@ -65,7 +88,7 @@ test('Fenna signs in on the Mijn KVK sign-in page and lands in Mijn KVK', async 
 	const pageErrors: string[] = []
 	page.on('pageerror', (error) => pageErrors.push(error.message))
 
-	await page.goto(`${SITE}&route=${encodeURIComponent('/mijn')}`)
+	await page.goto(`${visitorOrigin(baseURL)}${SITE}&route=${encodeURIComponent('/mijn')}`)
 	const form = page.getByTestId('site-signin-password-form')
 	await expect(form).toBeVisible()
 	await page.getByTestId('site-signin-password-user').fill(email)
@@ -78,6 +101,8 @@ test('Fenna signs in on the Mijn KVK sign-in page and lands in Mijn KVK', async 
 	expect(post).toContain('requesttoken=')
 	expect(post).not.toMatch(/requesttoken=(&|$)/)
 	expect(post).toContain('timezone_offset=')
+	// The post carries the site's own origin, not `null`.
+	expect(await request0.headerValue('origin')).toBe(visitorOrigin(baseURL))
 	// The platform accepts the post: it sends her on to the account route,
 	// not back to its own sign-in page.
 	const answer = await request0.response()

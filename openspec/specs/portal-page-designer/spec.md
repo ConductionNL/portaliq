@@ -273,7 +273,7 @@ the page, keep the unsaved work on screen, and offer to reload.
 
 ### Requirement: An editor MUST be able to shape a text block without knowing markdown
 
-The configuration dialog of a "Tekst" block (`markdown`) SHALL show its text in a field labelled "Tekst", with a toolbar (`role="toolbar"`, with an accessible name) above the textarea. Portaliq SHALL register this form for `markdown` in its own bundles. The toolbar SHALL offer Kop, Vet, Cursief, Lijst and Link as real buttons, each with an accessible name. Each button SHALL write the markdown for its mark into the textarea at the selection: `## ` at the start of the line for Kop, `**text**` for Vet, `_text_` for Cursief, `- ` before every selected line for Lijst, and `[text](address)` for Link. Ctrl+B and Ctrl+I, or Cmd on a Mac, SHALL do what Vet and Cursief do. The toolbar SHALL be one Tab stop with a roving tabindex: Left and Right SHALL move the focus between the buttons and wrap around, and Home and End SHALL go to the first and the last button. Link SHALL ask for the address in the dialog, not in a browser prompt. After a button the focus SHALL return to the textarea with the selection on the changed text. The block SHALL keep storing markdown in `props.markdown` (REQ-ETT-001).
+The configuration dialog of a "Tekst" block (`markdown`) SHALL show its text in a field labelled "Tekst" once (one label, so its accessible name reads "Tekst", not "Tekst Tekst"), with a toolbar (`role="toolbar"`, with an accessible name) above the textarea. Portaliq SHALL register this form for `markdown` in its own bundles. The toolbar SHALL offer Kop, Vet, Cursief, Lijst and Link as real buttons, each with an accessible name. Each button SHALL write the markdown for its mark into the textarea at the selection: `## ` at the start of the line for Kop, `**text**` for Vet, `_text_` for Cursief, `- ` before every selected line for Lijst, and `[text](address)` for Link. Ctrl+B and Ctrl+I, or Cmd on a Mac, SHALL do what Vet and Cursief do. The toolbar SHALL be one Tab stop with a roving tabindex: Left and Right SHALL move the focus between the buttons and wrap around, and Home and End SHALL go to the first and the last button. Link SHALL ask for the address in the dialog, not in a browser prompt. After a button the focus SHALL return to the textarea with the selection on the changed text. The block SHALL keep storing markdown in `props.markdown` (REQ-ETT-001).
 
 #### Scenario: A heading without typing markdown
 - **GIVEN** a "Tekst" block's configuration dialog, with the line "Fietspad Lindelaan" in its text
@@ -353,7 +353,7 @@ The widget picker MUST show portaliq's public widgets under the kinds Alles, Inh
 #### Scenario: No widget is named by its key alone
 - **GIVEN** the public widgets on `development`
 - **WHEN** the picker renders
-- **THEN** `siteNavigation` reads "Menu" and `form` reads "Formulier", not "Site navigation" and "Form"
+- **THEN** `siteNavigation` reads "Menu van de site" and `form` reads "Formulier", not "Site navigation" and "Form"
 
 ### Requirement: An editor MUST be able to drag a widget from the palette onto the grid (REQ-SNW-002)
 

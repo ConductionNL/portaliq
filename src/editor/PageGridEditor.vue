@@ -205,6 +205,7 @@
 			v-if="configuring && configuringWidget"
 			:open="true"
 			:widget="configuringWidget"
+			:title="configuringTitle"
 			:pageName="pageTitle"
 			:appearance="false"
 			:deletable="false"
@@ -235,7 +236,7 @@ import {
 import { widgetLabel, widgetWidthLine } from '../lib/widgetLabels.js'
 import { applyEditPage, toEditPage } from './editCanvas.js'
 import { historyIntent } from './editHistory.js'
-import { missingRequired } from './fieldListForm.js'
+import { formLacksDestination, missingRequired } from './fieldListForm.js'
 import { originLine } from './mijnGrid.js'
 import {
 	BLOCKS_SECTION,
@@ -511,7 +512,7 @@ export default {
 		 * @spec openspec/changes/page-grid-on-the-shared-page-editor/specs/portal-page-designer/spec.md#requirement-the-layout-canvas-must-be-the-shared-page-editor-req-pie-013
 		 */
 		editPage() {
-			return toEditPage(this.state.widgets, 12)
+			return toEditPage(this.state.widgets, 12, (key) => this.labelOf(key))
 		},
 
 		/**
@@ -549,6 +550,24 @@ export default {
 				? this.state.widgets.find((w) => w.id === id)
 				: null
 			return placement ? formWidgetFor(placement) : null
+		},
+
+		/**
+		 * The dialog's title, with the widget's name as the canvas names it
+		 * ("Widgetinstellingen: Kop"); the kit's own falls back to the
+		 * registry's English name ("Heading").
+		 *
+		 * @return {string} The title, or '' when the dialog is closed.
+		 * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-editor-names-a-block-by-its-widgets-name
+		 */
+		configuringTitle() {
+			const widget = this.configuringWidget
+			if (!widget) {
+				return ''
+			}
+			return this.t('portaliq', 'Widget settings: {name}', {
+				name: this.labelOf(widget.type),
+			})
 		},
 
 		/**
@@ -841,6 +860,7 @@ export default {
 					formFor: this.formOf,
 					fieldsFor,
 					missingRequired,
+					lacksDestination: formLacksDestination,
 				})
 			) {
 				this.configuring = { id: placement.id, isNew: true }
