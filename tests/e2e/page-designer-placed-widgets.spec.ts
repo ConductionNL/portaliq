@@ -275,4 +275,136 @@ test.describe('placed widgets in the designer', () => {
 		expect(stored.draftBody.widgets).toEqual(stored.body.widgets)
 		expect(stored.draftBody.widgets.map(shape)).toEqual(WIDGETS.map(shape))
 	})
+	// @e2e portal-page-designer::a-date-field-in-a-contact-form
+	test('a date field added in a form\'s Configure draws a day, month and year group with its label as legend', async ({ page }) => {
+		await openDesigner(page)
+		const dialog = await openConfigure(page, 'placed-form')
+		await expect(dialog.getByTestId('designer-form-fields')).toContainText(/This form has no fields yet|Dit formulier heeft nog geen velden/)
+		await dialog.getByTestId('designer-form-field-add').click()
+		await dialog.getByTestId('form-row-fields-type').selectOption({ label: 'Datum' })
+		await dialog.getByTestId('form-row-fields-add').click()
+		const label = dialog.getByTestId('designer-form-field-date-label')
+		await expect(label).toBeVisible()
+		await label.fill('Geboortedatum')
+		await label.press('Tab')
+		await expect(dialog.getByTestId('designer-form-field-date')).toContainText('Geboortedatum')
+		await dialog.getByTestId('cn-widget-style-save').click()
+		await expect(dialog).toHaveCount(0)
+
+		// The canvas draws the form as the visitor gets it: one group for the
+		// date, named by its label, with a day, a month and a year.
+		const cell = page.getByTestId('designer-widget-placed-form')
+		const group = cell.getByRole('group', { name: 'Geboortedatum' })
+		await expect(group).toBeVisible()
+		await expect(group.locator('legend')).toContainText('Geboortedatum')
+		for (const part of [/^(Dag|Day)$/, /^(Maand|Month)$/, /^(Jaar|Year)$/]) {
+			await expect(group.getByLabel(part), `the group has a ${part} part`).toBeVisible()
+		}
+	})
+	// @e2e portal-page-designer::both-ways-in-place-the-same-widget
+	test('a heading dropped on the second row and one added from the picker get the same size, their own ids and no settings', async ({ page }) => {
+		const api = await adminApi()
+		/** Two pages with one widget in the first row: one per way in. */
+		const ids: string[] = []
+		try {
+			for (const way of ['drop', 'add']) {
+				const created = await api.post(OBJECTS, {
+					data: {
+						title: `E2E designer two ways ${way}`,
+						route: `${ROUTE}-${way}`,
+						portal: PORTAL,
+						status: 'published',
+						locale: 'nl',
+						summary: 'Fixture page for the designer placed-widgets e2e.',
+						body: { type: 'grid', widgets: [{ ...WIDGETS[0], id: 'first-row', props: { text: 'Eerste rij', level: 2 } }] },
+					},
+				})
+				expect(created.ok(), `creating the ${way} fixture failed: ${created.status()}`).toBe(true)
+				const row = await created.json()
+				ids.push(row['@self']?.id ?? row.id)
+			}
+
+			await openDesigner(page)
+			const app = new URL(page.url()).pathname.replace(/\/pages\/.*$/, '')
+			const placed: Placement[] = []
+			let nextRow = -1
+			for (const [index, way] of ['drop', 'add'].entries()) {
+				await page.goto(`${BASE}${app}/pages/${ids[index]}/layout`)
+				await expect(page.getByTestId('designer-title')).toHaveText(`E2E designer two ways ${way}`, { timeout: 30_000 })
+				const canvas = page.getByTestId('designer-canvas')
+				const first = page.getByTestId('designer-widget-first-row')
+				await expect(first).toBeVisible()
+				await page.getByTestId('designer-add-widget').click()
+				const picker = page.getByTestId('cn-widget-picker')
+				const card = picker.getByTestId('cn-widget-picker-card-nlHeading')
+				await card.scrollIntoViewIfNeeded()
+				await expect(card).toBeVisible()
+
+				if (way === 'drop') {
+					// The next row: just under the first widget, wherever the
+					// canvas draws its bottom (a heading is drawn two rows tall).
+					const item = page.locator('.grid-stack-item', { has: first })
+					const row = await item.boundingBox()
+					const box = await canvas.boundingBox()
+					expect(row && box, 'the canvas and its first row are on screen').toBeTruthy()
+					const [top, rows] = (await item.evaluate((e) => [e.getAttribute('gs-y'), e.getAttribute('gs-h')])).map((v) => Number(v ?? 1))
+					nextRow = top + rows
+					const x = box!.x + 40
+					const y = row!.y + row!.height + row!.height / rows / 2
+					await card.hover()
+					await page.mouse.down()
+					await page.mouse.move(x, y, { steps: 12 })
+					await expect(page.getByTestId('cn-widget-drop-outline')).toBeVisible()
+					await page.mouse.move(x + 2, y + 2, { steps: 2 })
+					await page.mouse.up()
+				} else {
+					await card.click()
+					await expect(card).toHaveAttribute('aria-pressed', 'true')
+					await picker.getByTestId('cn-widget-picker-add').click()
+				}
+
+				// The heading's text is required, so its settings open first:
+				// nothing is set on the new placement yet.
+				const dialog = page.getByTestId('designer-configure-dialog')
+				await expect(dialog).toBeVisible()
+				await expect(dialog.getByTestId('field-list-form-text')).toHaveValue('')
+				await expect(dialog.getByTestId('field-list-form-level')).toHaveValue('')
+				await dialog.getByTestId('field-list-form-text').fill(`Kop via ${way}`)
+				await dialog.getByTestId('cn-widget-style-save').click()
+				await expect(dialog).toHaveCount(0)
+				const leftPicker = page.getByTestId('cn-widget-picker')
+				if (await leftPicker.isVisible()) {
+					await page.keyboard.press('Escape')
+				}
+
+				await page.getByTestId('designer-save-draft').click()
+				await expect(page.getByTestId('designer-has-draft')).toBeVisible()
+				const stored = await (await api.get(`${OBJECTS}/${ids[index]}`)).json()
+				const headings = (stored.draftBody?.widgets ?? []).filter((w: Placement) => w.widgetKey === 'nlHeading' && w.id !== 'first-row')
+				expect(headings, `one heading placed by ${way}`).toHaveLength(1)
+				placed.push(headings[0])
+			}
+
+			const [dropped, added] = placed
+			// The drop landed on the row it was dropped on, under the first widget.
+			expect(nextRow, 'the first widget\'s bottom was read').toBeGreaterThan(0)
+			expect(dropped.gridY, 'the dropped heading is on the row under the first widget').toBe(nextRow)
+			// The same size both ways.
+			expect({ w: dropped.gridWidth, h: dropped.gridHeight }).toEqual({ w: added.gridWidth, h: added.gridHeight })
+			// Their own identifiers: a fresh id on each page, never the
+			// neighbour's (ids are per page, so both may read nlHeading-1).
+			for (const p of placed) {
+				expect(p.id).toMatch(/^nlHeading-\d+$/)
+				expect(p.id).not.toBe('first-row')
+			}
+			// Only what the dialog set: the text, nothing else carried over.
+			expect(dropped.props).toEqual({ text: 'Kop via drop' })
+			expect(added.props).toEqual({ text: 'Kop via add' })
+		} finally {
+			for (const id of ids) {
+				await api.delete(`${OBJECTS}/${id}`)
+			}
+			await api.dispose()
+		}
+	})
 })
