@@ -654,7 +654,6 @@ reference that does not resolve SHALL refuse the whole write with HTTP 403,
 the client left out SHALL refuse only when it is `required`.
 
 #### Scenario: A citizen names somebody else's case
-@e2e exclude {needs two citizen sessions against a live portal; asserted in tests/Unit/Service/PortalCrossRefGuardTest.php::testAReferenceOutsideTheSubjectsScopeRefuses}
 
 - **GIVEN** a create action declaring `tegenZaakId` as a reference to the
   citizen's own cases
