@@ -71,13 +71,11 @@ stay the page's address, so a move never changes a link.
 - **GIVEN** the portal edit mode on `/over-ons`
 - **WHEN** the editor creates "Contact" under it with route `/over-ons/contact`
 - **THEN** a draft page with that parent and route exists and is not served publicly
-- @e2e exclude proven by tests/site-page-tree.spec.mjs; live-checked on :8080 by the coordinator
 
 #### Scenario: A published page cannot be deleted from the portal
 - **GIVEN** a published page
 - **WHEN** the editor opens its actions
 - **THEN** delete is not offered
-- @e2e exclude proven by tests/site-page-tree.spec.mjs
 
 ### Requirement: An editor MUST be able to edit the portal's menu from the portal (REQ-PIE-011)
 
@@ -88,7 +86,6 @@ items of the portal's menu, and save them to the portal's `menu` object.
 - **GIVEN** the portal's menu with "Home" and "Over ons"
 - **WHEN** the editor adds "Contact" linking to `/over-ons/contact` and saves
 - **THEN** the menu object holds three items in that order
-- @e2e exclude proven by tests/site-page-tree.spec.mjs; live-checked on :8080 by the coordinator
 
 ### Requirement: Writes to the menu MUST be governed by the editor groups (REQ-PIE-012)
 

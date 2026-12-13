@@ -3131,7 +3131,6 @@ A collection block with `display: rows` MUST write a number in a row's status an
 - **GIVEN** the same row
 - **WHEN** the page renders in English
 - **THEN** the row's status reads "6.9"
-- @e2e exclude render helper, covered by node tests/site-school-displays.spec.mjs
 
 ### Requirement: A dated row may carry a line above its title
 
@@ -3147,7 +3146,6 @@ A collection block with `display: rows` MAY declare `overlineDateField` and `ove
 - **GIVEN** the same block and a row due on Friday 2 October of this year for Economie
 - **WHEN** the page renders in Dutch, then in English
 - **THEN** the line reads "Vrijdag 2 okt · Economie", then "Friday 2 Oct · Economie", with the year added only when it is not this year's
-- @e2e exclude render helper, covered by node tests/site-school-displays.spec.mjs
 
 ### Requirement: A rows block may name the words of its status
 
@@ -3157,7 +3155,6 @@ A collection block with `display: rows` or `cards` MAY declare `statusLabels`, a
 - **GIVEN** a rows block whose `statusField` is a lookup's name, with `statusLabels` `{submitted: "Ingeleverd"}` and `statusTones` `{submitted: "success"}`
 - **WHEN** a row's looked-up value is `submitted`
 - **THEN** its pill reads "Ingeleverd" in the success tone
-- @e2e exclude render helper, covered by node tests/site-school-displays.spec.mjs and PHPUnit DisplayKeysTest
 
 ### Requirement: A contribution may declare the board displays
 A contribution MAY declare, and the server MUST keep only when well formed: on a `cases` block
