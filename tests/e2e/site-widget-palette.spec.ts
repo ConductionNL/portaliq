@@ -409,7 +409,7 @@ test.describe('site-widget-palette', () => {
 		).toBeFocused({ timeout: BRIEFLY })
 	})
 
-	// @e2e site-nlds-widget-palette::keyboard-only
+	// @e2e portal-page-designer::keyboard-only
 	test('a widget can be placed with the keyboard alone', async ({
 		page,
 		request,

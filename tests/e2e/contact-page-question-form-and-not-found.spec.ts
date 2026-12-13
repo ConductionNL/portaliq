@@ -105,7 +105,7 @@ test.describe('contact-page-question-form-and-not-found', () => {
 		await expect(page.getByText('Langskomen').first()).toBeVisible()
 	})
 
-	// @e2e site-contact-question::signed-out
+	// @e2e site-contact::signed-out
 	test('signed out, the question form says to sign in and posts nothing', async ({
 		page,
 	}) => {
