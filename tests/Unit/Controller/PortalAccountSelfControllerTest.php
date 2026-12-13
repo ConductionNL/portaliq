@@ -521,6 +521,21 @@ class PortalAccountSelfControllerTest extends TestCase {
 	}//end testRequestAccessIsRecordedForTheBearer()
 
 	/**
+	 * A request with a reason that the store fails to keep is not blamed on
+	 * the reason: the page then says to try again, not to give a reason.
+	 *
+	 * @return void
+	 */
+	public function testAFailedWriteWithAReasonIsNotAMissingReason(): void {
+		$controller = $this->controller(subject: ['subjectRef' => 'subject-1', 'organisation' => 'gemeente-x']);
+		$this->doubles['accessRequests']->expects($this->once())->method('request')->willReturn(null);
+
+		$response = $controller->requestAccess(onBehalfOf: 'party-9', reason: 'mijn moeder');
+
+		$this->assertSame([Http::STATUS_SERVICE_UNAVAILABLE, ['error' => 'not_recorded']], [$response->getStatus(), $response->getData()]);
+	}//end testAFailedWriteWithAReasonIsNotAMissingReason()
+
+	/**
 	 * The bearer reads only their own requests.
 	 *
 	 * @return void
