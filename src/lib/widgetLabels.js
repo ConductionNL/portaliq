@@ -67,6 +67,7 @@ const PUBLIC_LABELS = {
 	nlNewsArticle: 'Nieuwsbericht',
 	nlNewsList: 'Nieuwslijst',
 	nlNote: 'Notitie',
+	nlOwnFacts: 'Feiten van je eigen gegevens',
 	nlParagraph: 'Alinea',
 	nlPortalCounts: 'Aantallen',
 	nlProductFinder: 'Productzoeker',

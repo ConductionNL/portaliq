@@ -178,6 +178,7 @@ class PlainHelpersTest extends TestCase {
 		// The two Mijn omgeving compositions (site-nlds-widget-palette T9).
 		$this->assertSame('Berichten', $labels->label('nlInbox'));
 		$this->assertSame('Kies voor wie', $labels->label('nlRecordSwitcher'));
+		$this->assertSame('Feiten van je eigen gegevens', $labels->label('nlOwnFacts'));
 		$this->assertSame('Some New Block', $labels->label('someNewBlock'));
 		$this->assertSame('My block', $labels->label('my_block'));
 		$this->assertSame('Blok', $labels->label(''));

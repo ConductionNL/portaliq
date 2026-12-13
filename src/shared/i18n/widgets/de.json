@@ -150,5 +150,7 @@
 	"Video": "Video",
 	"A video with a caption.": "Ein Video mit einer Beschriftung.",
 	"YouTube video": "YouTube-Video",
-	"A YouTube video, loaded only when the visitor presses play.": "Ein YouTube-Video, das erst lädt, wenn Besucher auf Abspielen drücken."
+	"A YouTube video, loaded only when the visitor presses play.": "Ein YouTube-Video, das erst lädt, wenn Besucher auf Abspielen drücken.",
+	"Facts of your own record": "Fakten Ihres eigenen Datensatzes",
+	"The facts of one of your own records, with links to open it.": "Die Fakten eines Ihrer eigenen Datensätze, mit Links zum Öffnen."
 }

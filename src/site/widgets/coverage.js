@@ -997,6 +997,11 @@ export const SITE_COMPOSITIONS = [
 		why: "For whom a page shows: a radio group over the signed-in visitor's own records (site-nlds-widget-palette T9).",
 	},
 	{
+		key: 'nlOwnFacts',
+		composes: ['Description List', 'Link'],
+		why: "The facts of one of the signed-in visitor's own records, each address with a link that opens it (client-environment-status task 2).",
+	},
+	{
 		key: 'nlQuickTasks',
 		composes: ['Link List', 'Card as Link'],
 		why: 'The tasks a portal is visited for, as one card of tiles ("Direct regelen").',
