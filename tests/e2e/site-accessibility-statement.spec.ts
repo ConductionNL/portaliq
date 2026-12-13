@@ -167,3 +167,52 @@ test('an audit with result B makes the status B and names the party, the date an
 	await expect(statement).toContainText('1 juni 2026')
 	await expect(statement.locator('a[href="https://example.org/toets-rapport.pdf"]')).toHaveCount(1)
 })
+
+test('a portal that publishes its own /toegankelijkheid page shows that page; one without keeps the generated statement', async ({ page, request }) => {
+	// @e2e portaliq-cms::an-authored-page-takes-the-route
+	const own = `${SLUG}-eigen`
+	const made: string[] = []
+	try {
+		for (const [schema, data] of [
+			['portal', { title: 'Proefgemeente Eigen Verklaring', slug: own, status: 'published', theme: 'vng', locales: ['nl'] }],
+			['page', {
+				title: 'Toegankelijkheidsverklaring',
+				route: '/toegankelijkheid',
+				portal: own,
+				status: 'published',
+				locale: 'nl',
+				body: {
+					type: 'grid',
+					widgets: [{
+						id: 'eigen-tekst',
+						widgetKey: 'nlParagraph',
+						gridX: 0,
+						gridY: 0,
+						gridWidth: 12,
+						gridHeight: 2,
+						props: { text: 'Onze eigen verklaring, door de redactie geschreven.' },
+					}],
+				},
+			}],
+		] as const) {
+			const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: HEADERS, data })
+			expect(res.ok(), `seeding the ${schema}: ${res.status()} ${(await res.text()).slice(0, 200)}`).toBeTruthy()
+			const body = await res.json()
+			made.unshift(`${schema}/${body['@self']?.id ?? body.id}`)
+		}
+
+		await page.goto(`${SITE}?portal=${own}&route=${encodeURIComponent('/toegankelijkheid')}`)
+		await expect(page.getByText('Onze eigen verklaring, door de redactie geschreven.')).toBeVisible()
+		await expect(page.getByRole('heading', { level: 1, name: 'Toegankelijkheidsverklaring' })).toBeVisible()
+		await expect(page.getByTestId('accessibility-statement')).toHaveCount(0)
+		await expect(page.getByTestId('site-breadcrumb')).toContainText('Toegankelijkheidsverklaring')
+
+		// The portal without such a page keeps the generated statement.
+		await openStatement(page)
+		await expect(page.getByTestId('accessibility-statement-status')).toBeVisible()
+	} finally {
+		for (const ref of made) {
+			await request.delete(`${OR_OBJECTS}/${ref}`, { headers: HEADERS })
+		}
+	}
+})
