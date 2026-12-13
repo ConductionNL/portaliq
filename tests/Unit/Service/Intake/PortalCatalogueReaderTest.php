@@ -8,6 +8,7 @@ use OCA\Portaliq\Service\CaseTypeVisibility;
 use OCA\Portaliq\Service\Intake\PortalCatalogueReader;
 use OCA\Portaliq\Service\Intake\PortalFormBindingResolver;
 use OCA\Portaliq\Service\PortalResolver;
+use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
 use OCA\Portaliq\Tests\Unit\Service\Identity\PortalIdentityStoreTrait;
 use PHPUnit\Framework\TestCase;
 use OCA\Portaliq\Contribution\FormStepsNormaliser;
@@ -50,6 +51,22 @@ class PortalCatalogueReaderTest extends TestCase {
 		$this->assertSame([], $reader->topicsFor(portal: 'gemeente-x'));
 
 	}//end testAWithdrawnEntryIsGoneWithNoPortalChange()
+
+	/**
+	 * The entries are opencatalogi's publications, in its register
+	 * 'publication' (lib/Settings/publication_register.json); no
+	 * opencatalogi release ships a register named 'opencatalogi'.
+	 */
+	public function testTheEntriesAreReadFromOpencatalogisPublicationRegister(): void {
+		$reader = $this->createMock(ScopedCollectionReaderInterface::class);
+		$reader->expects($this->once())->method('readCollection')->with(
+			$this->identicalTo('publication'),
+			$this->identicalTo('publication'),
+		)->willReturn([]);
+
+		$this->assertSame([], (new PortalCatalogueReader($reader))->topicsFor(portal: 'gemeente-x'));
+
+	}//end testTheEntriesAreReadFromOpencatalogisPublicationRegister()
 
 	public function testAnotherPortalsCatalogueIsNotListed(): void {
 		$this->seedEntry('Wonen', 'Verhuizing doorgeven', 'aanvragen/verhuizing', portal: 'gemeente-y');

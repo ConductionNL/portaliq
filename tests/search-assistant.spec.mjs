@@ -14,6 +14,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { computed } from 'vue'
 import { askAssistant, assistantUrl } from '../src/site/lib/assistantApi.js'
 import { assistantAvailable, setAssistantAvailable } from '../src/site/lib/assistantAvailable.js'
 import { loadSfc, renderSfc } from './support/render-sfc.mjs'
@@ -119,4 +120,24 @@ test('the widget is offered only while the portal turned it on', () => {
 	assert.match(grid, /\(key\) => key !== 'assistant' \|\| assistantAvailable\(\)/)
 	const app = readFileSync('src/site/App.vue', 'utf8')
 	assert.match(app, /setAssistantAvailable\(site\?\.assistantEnabled === true\)/)
+})
+
+test('the admin designer offers the card when the portal offers the assistant', () => {
+	// The flag is reactive, so a computed over it (the picker's cards) follows.
+	setAssistantAvailable(false)
+	const seen = computed(() => assistantAvailable())
+	assert.equal(seen.value, false)
+	setAssistantAvailable(true)
+	assert.equal(seen.value, true, 'a computed over the flag must follow it')
+	setAssistantAvailable(false)
+
+	// The admin designer reads the portal's site answer and sets the flag;
+	// before, only the public site (App.vue) did, so the card was never offered there.
+	const designer = readFileSync('src/views/PageLayoutDesigner.vue', 'utf8')
+	assert.match(designer, /api\/content\/site/)
+	assert.match(designer, /setAssistantAvailable\(data\?\.assistantEnabled === true\)\s*registerPortalWidgets\(\)/)
+
+	// A key that becomes public later is still registered.
+	const registry = readFileSync('src/editor/registerPortalWidgets.js', 'utf8')
+	assert.match(registry, /publicWidgetKeys\(\)\.filter\(\(key\) => !registered\.has\(key\)\)/)
 })

@@ -2505,7 +2505,6 @@ header MUST read the column's own label, else the field's label, else the field 
 words; it MUST NOT show the raw key.
 
 #### Scenario: A table without declared columns
-@e2e exclude PHPUnit tests/Unit/Contribution/CollectionSchemaLabelsTest.php and node tests/site-look/column-labels.spec.mjs; live after learniq titles are Dutch
 - GIVEN a grades collection on schema `grade-entry` whose property `courseName` has the title "Vak", projecting `courseName` and `value`, with no `columns`
 - WHEN the pupil opens the grades table
 - THEN the first header reads "Vak", not "courseName" or "Course name"

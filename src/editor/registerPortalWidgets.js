@@ -78,19 +78,22 @@ export function fieldListFormFor(key, fields) {
 	})
 }
 
-let registered = null
+const registered = new Set()
 
 /**
- * Register every public portal widget once.
+ * Register every public portal widget, each once. Called again once a key
+ * becomes public later (the assistant, when the designer has read that the
+ * portal offers it), it registers only the keys not registered yet.
  *
  * @return {Array<string>} The keys registered.
  */
 export function registerPortalWidgets() {
-	if (registered) {
-		return registered
+	const keys = publicWidgetKeys().filter((key) => !registered.has(key))
+	if (keys.length === 0) {
+		return [...registered]
 	}
 
-	const { entries } = portalWidgetEntries(publicWidgetKeys(), {
+	const { entries } = portalWidgetEntries(keys, {
 		metas,
 		fieldsFor,
 		defaultSizeFor,
@@ -111,8 +114,8 @@ export function registerPortalWidgets() {
 		})
 	}
 
-	registered = entries.map((entry) => entry.type)
-	return registered
+	keys.forEach((key) => registered.add(key))
+	return [...registered]
 }
 
 registerPortalWidgets()
