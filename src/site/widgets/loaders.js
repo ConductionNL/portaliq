@@ -79,6 +79,7 @@ export const loaders = {
 	nlCalendar: () => import('./nlCalendar/NlCalendar.vue'),
 	nlRecordSwitcher: () => import('./nlRecordSwitcher/NlRecordSwitcher.vue'),
 	nlOwnFacts: () => import('./nlOwnFacts/NlOwnFacts.vue'),
+	nlOwnHealth: () => import('./nlOwnHealth/NlOwnHealth.vue'),
 	nlSteps: () => import('./nlSteps/NlSteps.vue'),
 	nlFileList: () => import('./nlFileList/NlFileList.vue'),
 }
@@ -101,4 +102,5 @@ export const SIGNED_IN_WIDGETS = [
 	'nlCalendar',
 	'nlRecordSwitcher',
 	'nlOwnFacts',
+	'nlOwnHealth',
 ]

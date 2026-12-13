@@ -1002,6 +1002,11 @@ export const SITE_COMPOSITIONS = [
 		why: "The facts of one of the signed-in visitor's own records, each address with a link that opens it (client-environment-status task 2).",
 	},
 	{
+		key: 'nlOwnHealth',
+		composes: ['Data Badge'],
+		why: "One state per service of the signed-in visitor's own environment as data badges whose text carries the state, under a one-line summary (client-environment-status task 4).",
+	},
+	{
 		key: 'nlQuickTasks',
 		composes: ['Link List', 'Card as Link'],
 		why: 'The tasks a portal is visited for, as one card of tiles ("Direct regelen").',

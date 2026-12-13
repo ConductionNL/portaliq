@@ -92,6 +92,7 @@ class PlainWidgetLabels {
 		'nlNewsList'         => 'Nieuwslijst',
 		'nlNote'             => 'Notitie',
 		'nlOwnFacts'         => 'Feiten van je eigen gegevens',
+		'nlOwnHealth'        => 'Gezondheid van je omgeving',
 		'nlParagraph'        => 'Alinea',
 		'nlPortalCounts'     => 'Aantallen',
 		'nlProductFinder'    => 'Productzoeker',

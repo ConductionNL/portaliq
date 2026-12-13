@@ -152,5 +152,7 @@
 	"YouTube video": "Vidéo YouTube",
 	"A YouTube video, loaded only when the visitor presses play.": "Une vidéo YouTube, chargée seulement quand le visiteur lance la lecture.",
 	"Facts of your own record": "Faits de votre propre dossier",
-	"The facts of one of your own records, with links to open it.": "Les faits de l'un de vos propres dossiers, avec des liens pour l'ouvrir."
+	"The facts of one of your own records, with links to open it.": "Les faits de l'un de vos propres dossiers, avec des liens pour l'ouvrir.",
+	"Health of your environment": "Santé de votre environnement",
+	"One state per service of your own environment, the time of the last check and a one-line summary.": "Un état par service de votre propre environnement, l'heure de la dernière vérification et un résumé en une ligne."
 }

@@ -602,3 +602,68 @@ test("the own facts widget shows the facts of the visitor's own record, each add
 	assert.equal(linkHref('javascript:alert(1)'), '', 'only http(s) opens')
 	assert.equal(linkHref('not an address'), '')
 })
+
+test("the own health block states each service of the visitor's own environment and sums it up in one line (REQ-CES-003)", async () => {
+	const { environmentChecks, healthItems, healthSummary, isStale, lastCheck } = await import(
+		'../src/site/widgets/nlOwnHealth/health.js'
+	)
+	const tr = (key, vars) => {
+		let text = key
+		for (const [name, value] of Object.entries(vars || {})) {
+			text = text.split(`{${name}}`).join(String(value))
+		}
+		return text
+	}
+	const now = new Date('2026-12-12T09:20:00Z')
+	const rows = [
+		{ environment: 'env-1', service: 'mail', state: 'ok', text: '212 ms', checkedAt: '2026-12-12T09:12:00Z', expectedIntervalMinutes: 5 },
+		{ environment: 'env-1', service: 'workplace', state: 'ok', text: '', checkedAt: '2026-12-12T09:12:00Z', expectedIntervalMinutes: 5 },
+		{ environment: 'env-1', service: 'sign-in', state: 'ok', checkedAt: '2026-12-12T09:11:00Z', expectedIntervalMinutes: 5 },
+		{ environment: 'env-2', service: 'mail', state: 'failed', checkedAt: '2026-12-12T09:12:00Z' },
+	]
+
+	// Scenario: Everything works.
+	const checks = environmentChecks(rows, '')
+	assert.deepEqual(checks.map((row) => row.service), ['workplace', 'sign-in', 'mail'], 'board order, one environment')
+	const items = healthItems(checks, tr, 'nl-NL', now)
+	assert.deepEqual(items.map((item) => [item.name, item.tone, item.text]), [
+		['Workplace', 'success', 'Works'],
+		['Sign-in', 'success', 'Works'],
+		['Mail', 'success', '212 ms'],
+	])
+	assert.equal(healthSummary(items, tr).text, 'Everything works.')
+	assert.equal(lastCheck(checks), '2026-12-12T09:12:00.000Z', 'the newest check is the last check')
+
+	// Scenario: One service fails, named in the summary, its row in the failing tone.
+	const failing = environmentChecks(rows, 'env-2')
+	const failingItems = healthItems(failing, tr, 'nl-NL', now)
+	assert.equal(failingItems[0].tone, 'error')
+	assert.deepEqual(healthSummary(failingItems, tr), { text: 'Not working: Mail.', tone: 'error' })
+
+	// The route names an environment that is not the visitor's: nothing (REQ-CES-001).
+	assert.deepEqual(environmentChecks(rows, 'env-of-another-organisation'), [])
+
+	// Per service only the newest check counts.
+	const twice = environmentChecks([
+		{ environment: 'env-1', service: 'mail', state: 'failed', checkedAt: '2026-12-12T08:00:00Z' },
+		{ environment: 'env-1', service: 'mail', state: 'ok', checkedAt: '2026-12-12T09:00:00Z' },
+	], '')
+	assert.deepEqual(twice.map((row) => row.state), ['ok'])
+
+	// A stale check is not shown with its old state (REQ-CES-011).
+	const stale = { environment: 'env-1', service: 'backup', state: 'ok', checkedAt: '2026-12-12T07:00:00Z', expectedIntervalMinutes: 30 }
+	assert.equal(isStale(stale, now), true)
+	const staleItems = healthItems([stale], tr, 'nl-NL', now)
+	assert.deepEqual([staleItems[0].state, staleItems[0].tone, staleItems[0].text], ['unknown', 'neutral', 'Not available right now.'])
+	assert.equal(healthSummary(staleItems, tr).text, 'Could not be checked: Back-up.')
+	assert.equal(isStale({ checkedAt: '2026-12-12T07:00:00Z' }, now), false, 'no interval, no staleness on that ground')
+
+	// A warning is named when nothing fails; an unknown state reads unknown.
+	const warned = healthItems([
+		{ service: 'certificate', state: 'warning', text: 'Verloopt over 9 dagen' },
+		{ service: 'test-environment', state: 'nonsense' },
+	], tr, 'nl-NL', now)
+	assert.deepEqual(healthSummary(warned, tr), { text: 'Needs attention: Certificate.', tone: 'warning' })
+	assert.equal(warned[1].state, 'unknown')
+	assert.equal(healthSummary([], tr).text, '', 'no rows, no summary')
+})

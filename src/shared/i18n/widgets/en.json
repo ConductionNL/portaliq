@@ -152,5 +152,7 @@
 	"YouTube video": "YouTube video",
 	"A YouTube video, loaded only when the visitor presses play.": "A YouTube video, loaded only when the visitor presses play.",
 	"Facts of your own record": "Facts of your own record",
-	"The facts of one of your own records, with links to open it.": "The facts of one of your own records, with links to open it."
+	"The facts of one of your own records, with links to open it.": "The facts of one of your own records, with links to open it.",
+	"Health of your environment": "Health of your environment",
+	"One state per service of your own environment, the time of the last check and a one-line summary.": "One state per service of your own environment, the time of the last check and a one-line summary."
 }
