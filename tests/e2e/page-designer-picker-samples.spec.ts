@@ -1,0 +1,180 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The widget picker in the page layout designer: what its Formulieren kind
+ * holds, and the sample content a card's miniature draws for a widget that
+ * reads its data (portal-page-designer).
+ *
+ * THE FIXTURE IS THIS FILE'S OWN: a published page at `/e2e-designer-picker`
+ * in the seeded `open-tilburg` portal, created before and deleted after.
+ */
+
+import type { APIRequestContext, Locator, Page } from '@playwright/test'
+
+import { expect, request, test } from '@playwright/test'
+import { resolveBaseURL } from './base-url.ts'
+
+const BASE = resolveBaseURL()
+const OBJECTS = `${BASE}/index.php/apps/openregister/api/objects/portaliq/page`
+
+const ADMIN_USER = process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin'
+const ADMIN_PASS = process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin'
+
+const ROUTE = '/e2e-designer-picker'
+const PORTAL = 'open-tilburg'
+const TITLE = 'E2E designer picker fixture'
+const WIDGET = 'picker-intro'
+
+let pageId = ''
+
+/**
+ * An admin API context authenticated with Basic auth.
+ *
+ * @return the context; the caller disposes it
+ */
+async function adminApi(): Promise<APIRequestContext> {
+	const basic = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
+
+	return await request.newContext({
+		baseURL: BASE,
+		extraHTTPHeaders: {
+			'OCS-APIRequest': 'true',
+			Authorization: `Basic ${basic}`,
+			'Content-Type': 'application/json',
+		},
+	})
+}
+
+/**
+ * Sign in as the admin, open the fixture in the designer and open the picker,
+ * recording every request the page makes from then on.
+ *
+ * @param page the browser page
+ * @return the picker and the requested URLs
+ */
+async function openPicker(page: Page): Promise<{ picker: Locator, requests: string[] }> {
+	await page.goto('/index.php/login')
+	await page.locator('input[name="user"]').fill(ADMIN_USER)
+	await page.locator('input[name="password"]').fill(ADMIN_PASS)
+	await page.locator('button[type="submit"], input[type="submit"]').first().click()
+	await page.waitForSelector('#header, header.header', { timeout: 60_000 })
+
+	await page.goto(`${BASE}/index.php/apps/portaliq/`)
+	await expect(page.locator('#content > *').first()).toBeVisible({ timeout: 60_000 })
+	const app = new URL(page.url()).pathname.replace(/\/+$/, '')
+	await page.goto(`${BASE}${app}/pages/${pageId}/layout`)
+	await expect(page.getByTestId('designer-title')).toHaveText(TITLE, { timeout: 30_000 })
+
+	const requests: string[] = []
+	page.on('request', (r) => requests.push(r.url()))
+	await page.getByTestId('designer-add-widget').click()
+	const picker = page.getByTestId('cn-widget-picker')
+	await expect(picker.locator('.cn-widget-picker__card').first()).toBeVisible({ timeout: 30_000 })
+
+	return { picker, requests }
+}
+
+/** A load error or empty state a miniature must never show. */
+const NOT_A_SAMPLE = /not found|niet gevonden|could not|kon niet|geen resultaten|no results|went wrong|ging (iets )?mis/i
+
+test.beforeAll(async () => {
+	const api = await adminApi()
+	const existing = await api.get(`${OBJECTS}?_limit=500`)
+	if (existing.ok()) {
+		for (const row of (await existing.json()).results ?? []) {
+			if (row.route === ROUTE) {
+				await api.delete(`${OBJECTS}/${row['@self']?.id ?? row.id}`)
+			}
+		}
+	}
+	const created = await api.post(OBJECTS, {
+		data: {
+			title: TITLE,
+			route: ROUTE,
+			portal: PORTAL,
+			status: 'published',
+			locale: 'nl',
+			summary: 'Fixture page for the designer picker e2e.',
+			body: {
+				type: 'grid',
+				widgets: [{
+					id: WIDGET,
+					widgetKey: 'markdown',
+					slot: 'body',
+					gridX: 0,
+					gridY: 0,
+					gridWidth: 6,
+					gridHeight: 3,
+					props: { markdown: 'Een testpagina.' },
+				}],
+			},
+		},
+	})
+	expect(created.ok(), `creating the fixture failed: ${created.status()}`).toBe(true)
+	const row = await created.json()
+	pageId = row['@self']?.id ?? row.id
+	expect(pageId).toBeTruthy()
+	await api.dispose()
+})
+
+test.afterAll(async () => {
+	if (pageId === '') {
+		return
+	}
+	const api = await adminApi()
+	await api.delete(`${OBJECTS}/${pageId}`)
+	await api.dispose()
+})
+
+test.describe('the designer\'s widget picker', () => {
+	// @e2e portal-page-designer::no-form-selected
+	test('Formulieren holds form widgets, and no card adds a single field', async ({ page }) => {
+		const { picker } = await openPicker(page)
+		const kind = picker.getByRole('button', { name: /^Formulieren\b/ })
+		await kind.click()
+		await expect(kind).toHaveAttribute('aria-pressed', 'true')
+
+		const cards = picker.locator('[data-testid^="cn-widget-picker-card-"]')
+		await expect(cards.first()).toBeVisible()
+		const keys = (await cards.evaluateAll((els) => els.map((e) => e.getAttribute('data-testid') ?? '')))
+			.map((id) => id.replace('cn-widget-picker-card-', ''))
+		// The form widgets: the form, the intake blocks and the report.
+		for (const key of ['form', 'intakeForm', 'report']) {
+			expect(keys, `Formulieren lists ${key}`).toContain(key)
+		}
+		// The count on the kind is the number of cards it shows.
+		await expect(kind).toHaveAccessibleName(new RegExp(`\\b${keys.length}$`))
+		// No single field type (text, date, choice ...) is a card of its own.
+		const fieldTypes = ['text', 'textarea', 'email', 'date', 'number', 'select', 'radio', 'checkbox', 'file', 'phone', 'formField']
+		expect(keys.filter((k) => fieldTypes.includes(k) || /field$/i.test(k)), 'single fields among the cards').toEqual([])
+	})
+
+	// @e2e portal-page-designer::the-search-in-publications-shows-sample-results
+	test('the search-in-publications card lists two sample publications without asking the federation', async ({ page }) => {
+		const { picker, requests } = await openPicker(page)
+		const card = picker.getByTestId('cn-widget-picker-card-federatedSearch')
+		await card.scrollIntoViewIfNeeded()
+		await expect(card).toBeVisible()
+		await expect(card).toContainText('2 resultaten')
+		await expect(card).toContainText('Besluit op Woo-verzoek over de sporthal')
+		await expect(card).toContainText('Raadsvoorstel begroting 2027')
+		// The miniature is a picture inside a button, so its links are not
+		// links to assistive tech: count them by their text.
+		await expect(card.getByText(/^Lees meer over /)).toHaveCount(2)
+		await expect(card).not.toContainText(NOT_A_SAMPLE)
+		// Let a lazy miniature finish what it would load, then check the wire.
+		await page.waitForLoadState('networkidle')
+		expect(requests.filter((u) => /federat|\/api\/publications|\/api\/search/i.test(u)), 'requests a sample must not make').toEqual([])
+	})
+
+	// @e2e portal-page-designer::a-publications-page-shows-a-sample-publication
+	test('the publication card shows the sample publication\'s title, not "not found"', async ({ page }) => {
+		const { picker } = await openPicker(page)
+		const card = picker.getByTestId('cn-widget-picker-card-publicationDetail')
+		await card.scrollIntoViewIfNeeded()
+		await expect(card).toBeVisible()
+		await expect(card.getByText('Besluit op Woo-verzoek over de sporthal', { exact: true }).first()).toBeVisible()
+		await expect(card).not.toContainText(NOT_A_SAMPLE)
+	})
+})
