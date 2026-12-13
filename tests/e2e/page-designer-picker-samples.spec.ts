@@ -54,6 +54,22 @@ async function adminApi(): Promise<APIRequestContext> {
  * @return the picker and the requested URLs
  */
 async function openPicker(page: Page): Promise<{ picker: Locator, requests: string[] }> {
+	// The first-visit support dialog, setup wizard and tour are not under test
+	// (as dialog-shell.spec.ts); on a fresh install they cover the designer.
+	await page.addInitScript(() => {
+		const original = Storage.prototype.getItem
+		Storage.prototype.getItem = function getItem(key: string) {
+			if (typeof key === 'string') {
+				if (key.startsWith('cn-setup-wizard-dismissed:') || key.startsWith('cn-support-dialog-shown:')) {
+					return '1'
+				}
+				if (key.startsWith('cn-walkthrough-seen:')) {
+					return '999.0.0'
+				}
+			}
+			return original.call(this, key)
+		}
+	})
 	await page.goto('/index.php/login')
 	await page.locator('input[name="user"]').fill(ADMIN_USER)
 	await page.locator('input[name="password"]').fill(ADMIN_PASS)
@@ -151,6 +167,27 @@ test.describe('the designer\'s widget picker', () => {
 	})
 
 	// @e2e portal-page-designer::the-search-in-publications-shows-sample-results
+	test('the search and topic page cards stay samples: a submit asks no federation, the topic reads no theme', async ({ page }) => {
+		const { picker, requests } = await openPicker(page)
+		const topic = picker.getByTestId('cn-widget-picker-card-nlSubjectLanding')
+		await topic.scrollIntoViewIfNeeded()
+		await expect(topic).toContainText('Wonen en verbouwen')
+		await expect(topic).toContainText('Besluit omgevingsvergunning dakkapel')
+		await expect(topic).not.toContainText(NOT_A_SAMPLE)
+		const search = picker.getByTestId('cn-widget-miniature-federatedSearch')
+		await search.scrollIntoViewIfNeeded()
+		await expect(search).toContainText('Besluit op Woo-verzoek over de sporthal')
+		await page.waitForLoadState('networkidle')
+		const before = requests.length
+		await search.locator('form').first().evaluate((form) => (form as HTMLFormElement).requestSubmit())
+		await page.waitForTimeout(1_000)
+		await page.waitForLoadState('networkidle')
+		await expect(search).toContainText('Besluit op Woo-verzoek over de sporthal')
+		expect(requests.filter((u) => /federation|\/api\/themes\//i.test(u)), 'requests a sample must not make').toEqual([])
+		expect(requests.slice(before).filter((u) => /federation/i.test(u)), 'a submitted sample must not search').toEqual([])
+	})
+
+	// @e2e portal-page-designer::the-search-in-publications-shows-sample-results
 	test('the search-in-publications card lists two sample publications without asking the federation', async ({ page }) => {
 		const { picker, requests } = await openPicker(page)
 		const card = picker.getByTestId('cn-widget-picker-card-federatedSearch')
@@ -204,12 +241,41 @@ test.describe('the designer\'s widget picker', () => {
 		}
 	})
 	// @e2e portal-page-designer::a-form-intake-report-or-list-block-draws-its-sample
+	test('the assistant card is offered, with its sample, when the portal offers the assistant', async ({ page }) => {
+		// The designer reads the portal's site answer; hermiq is not part of
+		// this stack, so its `assistantEnabled` is stubbed on, the rest is real.
+		await page.route('**/apps/portaliq/api/content/site*', async (route) => {
+			const response = await route.fetch()
+			const body = await response.json()
+			await route.fulfill({ response, json: { ...body, assistantEnabled: true } })
+		})
+		const { picker } = await openPicker(page)
+		const card = picker.getByTestId('cn-widget-picker-card-assistant')
+		await card.scrollIntoViewIfNeeded()
+		await expect(card, 'assistant has a card').toBeVisible()
+		const miniature = card.getByTestId('cn-widget-miniature-assistant')
+		await expect(miniature).toHaveAttribute('data-state', 'ready')
+		await expect(miniature).toContainText('Grofvuil halen we op afspraak op, meestal binnen twee weken.')
+		await expect(miniature).not.toContainText(NOT_A_SAMPLE)
+	})
+
+	test('the assistant card is not offered while the portal does not offer the assistant', async ({ page }) => {
+		await page.route('**/apps/portaliq/api/content/site*', async (route) => {
+			const response = await route.fetch()
+			const body = await response.json()
+			await route.fulfill({ response, json: { ...body, assistantEnabled: false } })
+		})
+		const { picker } = await openPicker(page)
+		await expect(picker.getByTestId('cn-widget-picker-card-form')).toBeAttached()
+		await expect(picker.getByTestId('cn-widget-picker-card-assistant')).toHaveCount(0)
+	})
+
+	// @e2e portal-page-designer::a-form-intake-report-or-list-block-draws-its-sample
 	test('the form, intake, report, list and section cards draw their samples and send nothing, also when submitted', async ({ page }) => {
 		const { picker, requests } = await openPicker(page)
 		// What each miniature draws, from its sample (portalWidgetEntries.js).
-		// The assistant is left out: its card is offered only while the portal
-		// offers the assistant (assistantAvailable()), a flag only the public
-		// site shell sets, so the admin designer has no assistant card.
+		// The assistant is left out here: its card is offered only while the
+		// portal offers the assistant (the next test).
 		const samples: Record<string, string[]> = {
 			form: ['Naam', 'E-mailadres', 'Uw bericht', 'Versturen'],
 			intakeCatalogue: ['Aanvragen en meldingen', 'Wonen', 'Parkeervergunning', 'Extra container', 'Ondernemen', 'Terrasvergunning'],

@@ -57,6 +57,7 @@
 			<FederatedSearchBlock
 				:lockedFilters="{ themes: subject.id }"
 				:lockedLabels="{ themes: subject.title }"
+				:sampleAnswer="sampleAnswer"
 				@navigate="$emit('navigate', $event)" />
 		</template>
 	</article>
@@ -92,6 +93,13 @@ export default {
 		backHref: { type: String, default: '/' },
 		/** The subject's slug, from the route, from the host. */
 		routeParam: { type: String, default: '' },
+		/**
+		 * A subject to draw instead of reading one: the page designer's picker
+		 * miniature hands one in, so nothing is read from the address.
+		 */
+		sampleSubject: { type: Object, default: null },
+		/** Publications to list under a sample subject, never searched. */
+		sampleAnswer: { type: Object, default: null },
 	},
 
 	/**
@@ -113,6 +121,11 @@ export default {
 	 * @spec openspec/specs/portal-federated-search/spec.md
 	 */
 	async mounted() {
+		if (this.sampleSubject) {
+			this.subject = this.sampleSubject
+			this.state = 'ok'
+			return
+		}
 		const answer = await fetchSubject(this.slug())
 		this.subject = answer.subject
 		this.state = answer.state

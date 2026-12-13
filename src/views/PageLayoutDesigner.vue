@@ -245,10 +245,12 @@ import {
 	recordListsFrom,
 	reportCaseTypesFrom,
 } from '../editor/index.js'
+import { registerPortalWidgets } from '../editor/registerPortalWidgets.js'
 import { withMedia } from '../lib/mediaLibrary.js'
 import { pageHistoryLoader } from '../lib/pageHistory.js'
 import { pageSiteUrl } from '../lib/pageSiteUrl.js'
 import { defaultSizeFor } from '../lib/pageWidgetCatalogue.js'
+import { setAssistantAvailable } from '../site/lib/assistantAvailable.js'
 import { withEditParameter } from '../site/lib/buildiqSquareActions.js'
 
 export default {
@@ -377,6 +379,7 @@ export default {
 
 	async mounted() {
 		await this.editor.load()
+		await this.loadAssistantOffer()
 		// A shared block has no route of its own, so nothing to warn about.
 		if (!this.isBlock) {
 			this.excludedPaths = await loadExcludedPaths(
@@ -474,6 +477,27 @@ export default {
 		 */
 		async loadReportCaseTypes() {
 			return reportCaseTypesFrom(await this.contributionsAnswer())
+		},
+
+		/**
+		 * Offer the assistant card in the picker when this page's portal offers
+		 * the assistant, read from the same anonymous site answer the site
+		 * reads (its `assistantEnabled`). Without it the designer never knew,
+		 * so the card was never offered here. A failed read leaves it off.
+		 *
+		 * @return {Promise<void>} Resolves once read, or on a failed read.
+		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-palette-must-mark-widgets-that-cannot-render-on-a-public-page
+		 */
+		async loadAssistantOffer() {
+			try {
+				const { data } = await axios.get(generateUrl('/apps/portaliq/api/content/site'), {
+					params: this.page.portal ? { portal: this.page.portal } : {},
+				})
+				setAssistantAvailable(data?.assistantEnabled === true)
+				registerPortalWidgets()
+			} catch {
+				// Off: the card stays unoffered, as before.
+			}
 		},
 
 		/**

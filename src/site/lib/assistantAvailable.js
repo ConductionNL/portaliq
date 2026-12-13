@@ -5,9 +5,14 @@
  * Whether the portal offers the assistant (search-assistant-from-public-content).
  * Kept apart from the call itself so the page shell carries only this flag and
  * the call loads with the widget.
+ *
+ * A ref, so the page designer's picker (a computed over publicWidgetKeys())
+ * offers the card once the admin designer has read the portal's answer.
  */
 
-let available = false
+import { ref } from 'vue'
+
+const available = ref(false)
 
 /**
  * Remember whether the portal offers the assistant (the site record says so).
@@ -19,7 +24,7 @@ let available = false
  * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t05
  */
 export function setAssistantAvailable(enabled) {
-	available = enabled === true
+	available.value = enabled === true
 }
 
 /**
@@ -29,5 +34,5 @@ export function setAssistantAvailable(enabled) {
  * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t05
  */
 export function assistantAvailable() {
-	return available
+	return available.value
 }
