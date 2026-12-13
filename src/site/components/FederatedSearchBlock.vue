@@ -1418,6 +1418,12 @@ export default {
 		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-a-superseded-request-must-not-overwrite-newer-results
 		 */
 		async search() {
+			// A miniature keeps its sample: submitting it, paging or sorting
+			// asks the federation nothing.
+			if (this.sampleAnswer) {
+				this.showSample(this.sampleAnswer)
+				return
+			}
 			this.sequence++
 			const mine = this.sequence
 			this.loading = true

@@ -23,6 +23,29 @@ export const metaOf = {
 	sampleContent: {
 		backLabel: 'Alle onderwerpen',
 		backHref: '/onderwerpen',
+		sampleSubject: {
+			id: 'sample-subject',
+			title: 'Wonen en verbouwen',
+			summary: 'Vergunningen, bestemmingsplannen en besluiten over wonen.',
+			publications: {
+				total: 2,
+				pages: 1,
+				results: [
+					{
+						id: 'sample-1',
+						title: 'Besluit omgevingsvergunning dakkapel',
+						summary: 'Het besluit op de aanvraag en de tekeningen.',
+						publicationDate: '2026-11-04',
+					},
+					{
+						id: 'sample-2',
+						title: 'Bestemmingsplan Centrum, vastgesteld',
+						summary: 'Het plan zoals de raad het heeft vastgesteld.',
+						publicationDate: '2026-10-21',
+					},
+				],
+			},
+		},
 	},
 	fields: [
 		{ name: 'backLabel', kind: 'string', label: 'Tekst van de link terug' },

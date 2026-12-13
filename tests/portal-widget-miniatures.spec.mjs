@@ -89,6 +89,25 @@ test('the search block draws a handed-in answer and reads nothing', () => {
 	assert.doesNotMatch(show, /fetch|reportSearch|writeLocation/)
 })
 
+test('the topic page miniature draws its sample topic and reads nothing', async () => {
+	const { metas } = await import('../src/site/widgets/index.js')
+	const sample = metas.nlSubjectLanding.sampleContent.sampleSubject
+	assert.ok(sample.title && sample.publications.results.length > 0, 'a sample topic with publications')
+	const block = read('src/site/widgets/nlSubjectLanding/NlSubjectLanding.vue')
+	const mounted = block.slice(block.indexOf('\tasync mounted() {'))
+	const taken = mounted.indexOf('this.subject = this.sampleSubject')
+	assert.ok(taken > 0 && taken < mounted.indexOf('fetchSubject('), 'the sample returns before the topic is read')
+	assert.match(block, /:sampleAnswer="sampleSubject \? sampleSubject\.publications/, 'its search block draws the sample publications')
+})
+
+test('a submitted, paged or sorted search miniature keeps its sample and asks nothing', () => {
+	const block = read('src/site/components/FederatedSearchBlock.vue')
+	const search = block.slice(block.indexOf('\t\tasync search() {'))
+	const sample = search.indexOf('this.showSample(this.sampleAnswer)')
+	assert.ok(sample > 0 && sample < search.indexOf('fetch('), 'the sample returns before the request')
+	assert.ok(sample < search.indexOf('this.sequence++'), 'and before a request is counted')
+})
+
 test('the publication block draws a handed-in publication and reads nothing', () => {
 	const block = read('src/site/components/PublicationDetailBlock.vue')
 	const load = block.slice(block.indexOf('\t\tasync load() {'))

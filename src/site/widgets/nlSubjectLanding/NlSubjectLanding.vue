@@ -55,6 +55,7 @@
 				{{ say('publications') }}
 			</h2>
 			<FederatedSearchBlock
+				:sampleAnswer="sampleSubject ? sampleSubject.publications || { results: [] } : null"
 				:lockedFilters="{ themes: subject.id }"
 				:lockedLabels="{ themes: subject.title }"
 				@navigate="$emit('navigate', $event)" />
@@ -92,6 +93,11 @@ export default {
 		backHref: { type: String, default: '/' },
 		/** The subject's slug, from the route, from the host. */
 		routeParam: { type: String, default: '' },
+		/**
+		 * A subject a picker miniature draws instead of reading one, with
+		 * its publications as `publications` (a search answer).
+		 */
+		sampleSubject: { type: Object, default: null },
 	},
 
 	/**
@@ -108,11 +114,18 @@ export default {
 	},
 
 	/**
-	 * Read the subject once the page is shown.
+	 * Read the subject once the page is shown; a miniature draws its sample
+	 * and reads nothing.
 	 *
 	 * @spec openspec/specs/portal-federated-search/spec.md
+	 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-picker-miniature-draws-sample-content-never-an-error-or-an-empty-state
 	 */
 	async mounted() {
+		if (this.sampleSubject) {
+			this.subject = this.sampleSubject
+			this.state = 'ok'
+			return
+		}
 		const answer = await fetchSubject(this.slug())
 		this.subject = answer.subject
 		this.state = answer.state
