@@ -16,7 +16,7 @@ use RuntimeException;
  * ignores an `id` filter, so the read selects the row by id, and the row is
  * still verified against the scope value.
  *
- * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-collection-scoped-on-the-rows-own-id-reads-that-row
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-collection-scoped-on-the-rows-own-id-reads-that-row
  */
 class PortalObjectReaderOwnIdScopeTest extends TestCase {
 	private const OS = 'OCA\\OpenRegister\\Service\\ObjectService';
