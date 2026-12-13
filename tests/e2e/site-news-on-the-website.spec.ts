@@ -6,7 +6,11 @@
  * news list leads with the newest item, the article page leaves its own item
  * out of the list beside it, a draft item's address reads as not found with
  * a link back, and a browser asking for English on a Dutch portal still gets
- * a Dutch page with Dutch dates.
+ * a Dutch page with Dutch dates. What the website may show is the public
+ * read's choice: a whole-school item arrives with its title, intro, date and
+ * audience words and without its target, author or read receipts; an item
+ * about one child, and another portal's item, stay off; a photo from outside
+ * the portal's media library is not shown.
  *
  * The fixture is this file's own: a Dutch portal, three public news items, a
  * draft one and two pages, created through OpenRegister's object API as the
@@ -29,6 +33,8 @@ const ADMIN_PASS = process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'a
 
 const STAMP = Date.now()
 const PORTAL = `e2e-nieuws-${STAMP}`
+/** A second portal, whose news is not the first one's. */
+const OTHER = `e2e-nieuws-ander-${STAMP}`
 
 /** The ids of the rows this run created, by schema. */
 const created: Array<{ schema: string, id: string }> = []
@@ -105,6 +111,23 @@ test.beforeAll(async () => {
 	ids.middle = await seed(api, 'newsItem', newsItem('Afvalkalender 2027', '2026-09-28T09:00:00+02:00'))
 	ids.newest = await seed(api, 'newsItem', newsItem('Fietspad krijgt licht', '2026-10-02T09:00:00+02:00'))
 	ids.draft = await seed(api, 'newsItem', newsItem('Nog geheim', '2026-10-03T09:00:00+02:00', 'draft'))
+	ids.child = await seed(api, 'newsItem', {
+		...newsItem('Over één leerling', '2026-10-04T09:00:00+02:00'),
+		target: { childRefs: [`e2e-kind-${STAMP}`] },
+	})
+	await seed(api, 'portal', {
+		slug: OTHER,
+		title: 'Gemeente Elders',
+		status: 'published',
+		locales: ['nl'],
+		authentication: { modes: ['public'] },
+	})
+	ids.other = await seed(api, 'newsItem', {
+		...newsItem('Nieuws van elders', '2026-10-05T09:00:00+02:00'),
+		portal: OTHER,
+		target: { schoolRef: OTHER },
+		photoRefs: ['https://elders.example.org/foto.jpg'],
+	})
 	await seed(api, 'page', {
 		portal: PORTAL,
 		route: '/',
@@ -138,6 +161,17 @@ test.beforeAll(async () => {
 			],
 		},
 	})
+	await seed(api, 'page', {
+		portal: OTHER,
+		route: '/nieuws',
+		title: 'Nieuws',
+		status: 'published',
+		locale: 'nl',
+		body: {
+			type: 'grid',
+			widgets: [{ id: 'artikel', widgetKey: 'nlNewsArticle', gridX: 0, gridY: 0, gridWidth: 8, gridHeight: 3, props: { backLabel: 'Terug naar het nieuws' } }],
+		},
+	})
 	await api.dispose()
 })
 
@@ -161,9 +195,9 @@ test.use({
  * @param page the test's page
  * @param route the route
  */
-async function open(page: Page, route = '/'): Promise<void> {
+async function open(page: Page, route = '/', portal = PORTAL): Promise<void> {
 	const query = route === '/' ? '' : `&route=${encodeURIComponent(route)}`
-	await page.goto(`/index.php/apps/portaliq/site?portal=${PORTAL}${query}`)
+	await page.goto(`/index.php/apps/portaliq/site?portal=${portal}${query}`)
 	await expect(page.getByTestId('site-header')).toBeVisible()
 }
 
@@ -207,6 +241,60 @@ test('a draft item\'s address says it is not on the website and links back to th
 	const back = article.getByRole('link')
 	await expect(back).toHaveCount(1)
 	await expect(back).toHaveAttribute('href', /nieuws/)
+})
+
+test('a whole-school item reaches the website with its title, intro, date and audience words, and nothing staff-only', async ({ page }) => {
+	// @e2e portaliq-cms::a-whole-school-item-on-the-website
+	const read = page.waitForResponse((answer) => answer.url().includes('/api/content/news') && answer.request().method() === 'GET')
+	await open(page)
+	const answer = await read
+	expect(answer.status()).toBe(200)
+
+	const lead = page.getByTestId('nl-news-lead')
+	await expect(lead.getByRole('link')).toHaveText('Fietspad krijgt licht')
+	await expect(lead).toContainText('Fietspad krijgt licht: de eerste alinea.')
+	await expect(lead).toContainText('hele gemeente')
+	await expect(lead).toContainText('2 oktober 2026')
+
+	// What the browser was handed: no target, author or read receipts.
+	const text = await answer.text()
+	expect(text).toContain('Fietspad krijgt licht')
+	for (const word of ['target', 'authorRef', 'e2e-redactie', 'readReceipts', 'schoolRef', 'translations']) {
+		expect(text, `the public read carries no ${word}`).not.toContain(word)
+	}
+})
+
+test('an item about one child stays off the website, and its own address reads as not found', async ({ page }) => {
+	// @e2e portaliq-cms::an-item-about-one-child-stays-off-the-website
+	await open(page)
+	const list = page.locator('.nl-news-list')
+	await expect(list.getByTestId('nl-news-lead').getByRole('link')).toHaveText('Fietspad krijgt licht')
+	await expect(list).not.toContainText('Over één leerling')
+
+	await open(page, `/nieuws/${ids.child}`)
+	const article = page.locator('.nl-news-article')
+	await expect(article.getByTestId('nl-news-article-missing')).toBeVisible()
+	await expect(article).not.toContainText('Over één leerling')
+})
+
+test('another portal\'s public item is not this portal\'s news', async ({ page }) => {
+	// @e2e portaliq-cms::another-portals-item-is-not-this-portals-news
+	await open(page)
+	const list = page.locator('.nl-news-list')
+	await expect(list.getByTestId('nl-news-row')).toHaveCount(2)
+	await expect(list).not.toContainText('Nieuws van elders')
+
+	await open(page, `/nieuws/${ids.other}`)
+	await expect(page.locator('.nl-news-article').getByTestId('nl-news-article-missing')).toBeVisible()
+})
+
+test('a public item whose only photo is an address on another site shows no image', async ({ page }) => {
+	// @e2e portaliq-cms::a-photo-from-outside-the-library-is-not-shown
+	await open(page, `/nieuws/${ids.other}`, OTHER)
+	const article = page.locator('.nl-news-article')
+	await expect(article.getByRole('heading', { name: 'Nieuws van elders' })).toBeVisible()
+	await expect(article.locator('img')).toHaveCount(0)
+	await expect(page.locator('img[src*="elders.example.org"]')).toHaveCount(0)
 })
 
 test.describe('a browser asking for English', () => {
