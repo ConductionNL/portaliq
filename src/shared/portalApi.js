@@ -331,14 +331,6 @@ async function threadsIn(res, failed) {
 }
 
 /**
- * The objects a collection read answered: its list, else none (null with
- * `orNull`).
- *
- * @param {object|null|undefined} body The read's body.
- * @param {boolean} orNull Answer null instead of none.
- * @return {Array<object>|null} The objects.
- */
-/**
  * The rows an endpoint action answered for a sourced collection, or null
  * when the answer holds no list.
  *
@@ -354,6 +346,14 @@ export function sourcedRows(body) {
 	return null
 }
 
+/**
+ * The objects a collection read answered: its list, else none (null with
+ * `orNull`).
+ *
+ * @param {object|null|undefined} body The read's body.
+ * @param {boolean} orNull Answer null instead of none.
+ * @return {Array<object>|null} The objects.
+ */
 function objectsIn(body, orNull) {
 	if (body && Array.isArray(body.objects)) {
 		return body.objects
