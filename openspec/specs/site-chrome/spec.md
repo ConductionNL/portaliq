@@ -116,7 +116,6 @@ the plain list of buttons.
 - THEN two cards show, "Ik ben leerling" first with the primary button
 
 #### Scenario: Only modes
-@e2e exclude Source contract in tests/site-chrome.spec.mjs; tests/site-auth.spec.mjs keeps the plain routes
 - GIVEN a portal with only `modes`
 - WHEN a visitor opens `/mijn` signed out
 - THEN the page shows "Welkom" and one button per way in, as before
