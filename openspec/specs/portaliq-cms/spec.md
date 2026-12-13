@@ -953,7 +953,6 @@ Publishing a news item MUST set `publishedAt` to the server's current time, neve
 - GIVEN a published item with `publishedAt` 2026-10-03
 - WHEN the parent opens Nieuws
 - THEN the item says "Gepubliceerd op 3-10-2026"
-- @e2e exclude pinned by the node test "a news item says when it was published, and nothing while it has no date"
 
 ### Requirement: The header must never name a person by a number
 
