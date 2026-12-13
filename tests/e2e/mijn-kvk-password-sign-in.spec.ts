@@ -50,6 +50,8 @@ const adminHeaders = {
 }
 
 test('Fenna signs in on the Mijn KVK sign-in page and lands in Mijn KVK', async ({ browser, request, baseURL }) => {
+	// @e2e portaliq-cms::fenna-signs-in-on-mijn-kvk
+	// @e2e portaliq-cms::a-visitor-without-a-session-signs-in
 	const start = await request.get(SITE)
 	test.skip(!(await start.text()).includes('Mijn KVK'), 'The mijn-kvk example site is not installed.')
 
@@ -99,6 +101,8 @@ test('Fenna signs in on the Mijn KVK sign-in page and lands in Mijn KVK', async 
 	expect(post).toContain('requesttoken=')
 	expect(post).not.toMatch(/requesttoken=(&|$)/)
 	expect(post).toContain('timezone_offset=')
+	// The post carries the site's own origin, not `null`.
+	expect(await request0.headerValue('origin')).toBe(visitorOrigin(baseURL))
 	// The platform accepts the post: it sends her on to the account route,
 	// not back to its own sign-in page.
 	const answer = await request0.response()
