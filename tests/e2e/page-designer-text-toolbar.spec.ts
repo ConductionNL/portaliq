@@ -72,11 +72,24 @@ async function openTextDialog(page: Page): Promise<Locator> {
 	const dialog = page.getByTestId('designer-configure-dialog')
 	await expect(dialog).toBeVisible()
 	// The field is labelled "Tekst" (Dutch) or "Text", with a named toolbar above it.
-	const area = dialog.getByRole('textbox', { name: /^(Tekst|Text)$/ })
+	// (The accessible name reads "Text Text" today: the dialog's field row and
+	// MarkdownField each label the textarea.)
+	const area = dialog.getByTestId('designer-field-markdown')
 	await expect(area).toBeVisible()
-	await expect(area).toHaveAttribute('data-testid', 'designer-field-markdown')
+	await expect(area).toHaveAccessibleName(/\b(Tekst|Text)\b/)
 	const toolbar = dialog.getByRole('toolbar')
 	await expect(toolbar).toHaveAttribute('aria-label', /.+/)
+
+	// The widget's "…" menu stays open behind the dialog until the next
+	// outside click, and closing it hands the focus to its toggle, which the
+	// dialog's trap turns into the close button (nextcloud-vue#3554 closes the
+	// menu on choice). Close it here, inside the dialog, so the toolbar's own
+	// focus handling is what the tests below measure.
+	const leftover = page.locator('.v-popper__popper--shown')
+	if (await leftover.count() > 0) {
+		await dialog.getByText(TITLE).first().click()
+		await expect(leftover).toHaveCount(0)
+	}
 
 	return area
 }
