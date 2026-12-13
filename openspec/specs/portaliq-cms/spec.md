@@ -3187,3 +3187,118 @@ A note on the subtle ground SHALL draw its outlined buttons at
   `contribution-landing-page-action` change (delta:
   `openspec/changes/contribution-landing-page-action/specs/portaliq-cms/spec.md`);
   same sync discipline until that change archives.
+
+### Requirement: The header may carry a utility bar and one action (REQ-HUB-001)
+
+A `brandHeader` block MAY name `utilityLine` (text, or text per language), `action`
+(`{label, route}`, the label as text or per language) and `logoOnly`. A text per language SHALL
+read in the page's language, else in Dutch, else not at all. With a `utilityLine` the header
+SHALL draw a bar above the masthead with the line, and a designed header SHALL draw its languages
+and its way in there, once. An `action` whose route is an in-site route and whose label is not
+empty SHALL be drawn as one outlined button at the end of the masthead, linking to that route on
+this host; any other action SHALL draw nothing. With `logoOnly` the portal name SHALL be read by
+screen readers only. Without these props the header SHALL be drawn as before. On a phone, a
+designed `single` header SHALL fold its menu behind the Menu button.
+
+#### Scenario: The company header in English
+- **GIVEN** portal `mijn-zuidwaard` with `headerVariant` `single` and a header block with `utilityLine` `{nl: "Storing? Bel 0800 000 0000, …", en: "A fault? Call 0800 000 0000, …"}`, `action` `{label: {nl: "Offerte aanvragen", en: "Request a quote"}, route: "/offerte-aanvragen"}` and `logoOnly`
+- **WHEN** a visitor opens the site in English
+- **THEN** the bar above the masthead reads "A fault? Call 0800 000 0000, …" beside the languages and the way in
+- **AND** the masthead shows the logo, the menu and an outlined "Request a quote" to /offerte-aanvragen
+
+#### Scenario: An action off the site
+- **GIVEN** an `action` with route `https://example.org`
+- **THEN** no action is drawn
+
+### Requirement: The utility bar may carry the tools without a line
+
+A `brandHeader` block with `utilityTools: true` on a designed header SHALL draw the utility bar with
+the languages and the way in even when it names no line, and the masthead SHALL then not repeat
+them. With `otherLanguagesOnly: true` the bar SHALL name only the languages the page is not in. With
+`languageIcon: true` each language SHALL carry a small globe before its name, hidden from screen
+readers.
+Without these props the bar SHALL show only for a block that names a line, as before.
+
+#### Scenario: The Mijn KVK header for a visitor
+- **GIVEN** the `mijn-kvk` portal in Dutch and English with `utilityTools` and `otherLanguagesOnly`
+- **WHEN** a visitor opens the start page
+- **THEN** the grey bar above the logo shows "English" and "Inloggen", and the logo row shows neither
+
+#### Scenario: The other language with its globe
+- **GIVEN** the `mijn-kvk` header block with `languageIcon: true`
+- **WHEN** a visitor opens a Dutch page
+- **THEN** "English" in the grey bar has a globe before it, and a screen reader reads only "English"
+
+### Requirement: The brand stripe may run along the top of the header
+
+A `brandHeader` block with `stripePlacement: top` SHALL draw the set's brand stripe above the whole
+header and none under the menu bar, which SHALL close with a hairline in the border colour. Without
+it the stripe SHALL hang under the menu bar as before.
+
+#### Scenario: The stripe at the top
+- **GIVEN** a portal on a set with a 6px brand stripe and `stripePlacement: top`
+- **WHEN** a visitor opens any page
+- **THEN** the stripe is the first 6px of the page and the menu bar ends in a 1px line
+
+### Requirement: The header may set the portal's name as a lockup
+
+A `brandHeader` block with `lockup: true` SHALL draw the logo, a thin vertical rule and the portal's
+name as a label in the text colour, not in capitals, centred on one line. Without it the name SHALL
+render as before.
+
+#### Scenario: Mijn KVK beside the logo
+- **GIVEN** the `mijn-kvk` portal with `lockup`
+- **WHEN** a visitor opens the start page
+- **THEN** "Mijn KVK" stands after a thin rule beside the logo, in sentence case and smaller than the logo
+
+#### Scenario: Only the other language, still shown
+- **GIVEN** a portal with the locales `nl` and `en` and `otherLanguagesOnly`
+- **WHEN** a visitor opens a Dutch page
+- **THEN** the utility bar shows one link, "English", and no "Nederlands"
+
+### Requirement: The hero's popular links read on the band the set draws (REQ-HLR-001)
+
+When the portal's set, and every set it extends, declares no `--nldesign-hero-background-color`,
+the hero band is the primary colour, and the plain hero's popular label and links SHALL take
+the hero's own type colour (`--nldesign-hero-body-color`). When the set declares a hero ground,
+they SHALL keep the set's muted ink and primary link colour.
+
+#### Scenario: A municipal portal restyled to a set with a primary hero
+- **GIVEN** portal `zuiddrecht` wearing `rijkshuisstijl`, which declares no hero ground
+- **WHEN** a visitor opens the home page
+- **THEN** "Veel gezocht:" and its links are drawn in the hero's type colour on the blue band
+
+#### Scenario: A set with a light hero of its own
+- **GIVEN** portal `zuiddrecht` on its own set `zuiddrecht`, which declares a light hero ground
+- **THEN** the label stays muted ink and the links the primary colour
+
+### Requirement: A page may paint rows on a band of the theme (REQ-ROB-001)
+
+A grid page body MAY name `bands`, a list of `{from, to, tone}`. The site SHALL draw the main
+region's widgets whose `gridY` lies from `from` up to (not including) `to` as one run, painted
+from the left to the right edge of the window on the tone, with the widgets inside the page's
+container. The only tone is `primary-light`, which paints the set's `--nldesign-color-primary-light`.
+A band whose `from` and `to` are not whole numbers with `0 <= from < to`, or whose tone is
+another value, SHALL paint nothing. Other regions SHALL NOT draw a page's bands. Without
+`bands`, a page SHALL render as before.
+
+#### Scenario: A start page's welcome on a light band
+- **GIVEN** the start page of `mijn-zuidwaard` with `bands: [{from: 0, to: 4, tone: primary-light}]`
+- **AND** the welcome on rows 0 to 3 and the sign-in card on rows 0 to 3 beside it
+- **WHEN** a visitor opens the start page
+- **THEN** the welcome and the card stand on a band of `--nldesign-color-primary-light` that reaches both edges of the window
+- **AND** the services below row 4 stand on the page ground
+
+#### Scenario: A band with a tone the site does not know
+- **GIVEN** `bands: [{from: 0, to: 2, tone: red}]`
+- **THEN** the page renders as without bands
+
+### Requirement: A collection scoped on the row's own id reads that row
+
+A collection a contribution scopes on the row's own `id` (or `uuid`), without a join, MUST read the row whose id is the scope value: the read MUST select it by id, because OpenRegister ignores an `id` filter, and the row MUST still be verified against the scope value.
+
+#### Scenario: Her own profile by its id
+- **GIVEN** a collection on `learner-profile` scoped on `id` with the pupil's `learnerRef` claim
+- **WHEN** portaliq reads it for her
+- **THEN** her own profile is read, and no other profile
+- @e2e exclude asserted in PHPUnit (`PortalObjectReaderOwnIdScopeTest`) and live on 29 Nov 2026 (the read returned nothing before)
