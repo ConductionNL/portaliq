@@ -345,6 +345,40 @@ test.describe('site-widget-palette', () => {
 		).toBeVisible()
 	})
 
+	// @e2e portal-page-designer::cancel-on-a-new-widgets-first-dialog-removes-it
+	//
+	// A FORM CARD'S FIELDS ARE READ FROM FormBlock'S PROPS, so none is marked
+	// required and the first-dialog rule never fired: the form landed with
+	// nowhere to send to, and the visitor read "Dit formulier is niet
+	// beschikbaar.". A form without a bound form row and without fields of its
+	// own now opens the dialog, and Cancel there takes it off again.
+	test('a new form with nowhere to send to opens its dialog, and Cancel removes it', async ({
+		page,
+		request,
+	}) => {
+		await openDesigner(page, request)
+		const picker = await openPicker(page)
+		await picker.getByTestId('cn-widget-picker-search').fill('form')
+		const card = picker.getByTestId('cn-widget-picker-card-form')
+		await expect(card).toBeVisible({ timeout: BRIEFLY })
+		await card.click()
+		await picker.getByTestId('cn-widget-picker-add').click()
+
+		const canvas = page.getByTestId('designer-canvas')
+		await expect(canvas.locator('[data-widget-key="form"]')).toHaveCount(1, { timeout: BRIEFLY })
+		const dialog = page.getByTestId('designer-configure-dialog')
+		await expect(
+			dialog,
+			'a form placed with nowhere to send to must open its settings first',
+		).toBeVisible({ timeout: BRIEFLY })
+		await dialog.getByTestId('cn-widget-style-cancel').click()
+		await expect(dialog).toHaveCount(0)
+		await expect(
+			canvas.locator('[data-widget-key="form"]'),
+			'Cancel on the first dialog takes the new form off the page',
+		).toHaveCount(0)
+	})
+
 	// @e2e portal-page-designer::escape-closes-the-palette-and-gives-focus-back
 	// @e2e openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#escape-closes-the-palette-and-gives-focus-back
 	//
