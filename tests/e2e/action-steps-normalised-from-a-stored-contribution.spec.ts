@@ -10,7 +10,8 @@
  *   other fields go to the last step;
  * - a field the action has but no step names goes in a last step of its own;
  * - a field the server fills (a key of `defaults`, the `subjectField`) is
- *   never required, even when `requiredFields` names it.
+ *   never required, even when `requiredFields` names it;
+ * - a `requiredFields` that is text instead of a list is dropped whole.
  *
  * What is real: the zuiddrecht site, the dev sign-in, the contribution (a
  * portalPage stored in OpenRegister, run through the server's normaliser), the
@@ -44,6 +45,7 @@ const AUDIENCE = process.env.PORTALIQ_E2E_AUDIENCE || 'client'
 const STAMP = Date.now()
 const PAGE_LABEL = `Aanvraag ${STAMP}`
 const REQUIRED_PAGE_LABEL = `Melding ${STAMP}`
+const MALFORMED_PAGE_LABEL = `Contact ${STAMP}`
 
 /** The questions, by field. */
 const LABELS = {
@@ -124,6 +126,21 @@ async function seedContribution(request: APIRequestContext): Promise<void> {
 				subjectRef: { label: 'Uw kenmerk' },
 			},
 			submitLabel: 'Melding versturen',
+		}, {
+			// `requiredFields` as text, not a list: dropped whole.
+			id: `vragen-${STAMP}`,
+			type: 'create',
+			label: `Vraag stellen ${STAMP}`,
+			register: 'portaliq',
+			schema: 'portalCase',
+			scopeField: 'subjectRef',
+			fields: ['reference', 'toelichting'],
+			requiredFields: 'reference',
+			fieldConfigs: {
+				reference: { label: LABELS.reference },
+				toelichting: { label: LABELS.toelichting, size: 'large' },
+			},
+			submitLabel: 'Vraag versturen',
 		}],
 		pages: [{
 			id: `aanvraag-${STAMP}`,
@@ -133,6 +150,10 @@ async function seedContribution(request: APIRequestContext): Promise<void> {
 			id: `melding-${STAMP}`,
 			label: REQUIRED_PAGE_LABEL,
 			blocks: [{ type: 'action', action: `melden-${STAMP}` }],
+		}, {
+			id: `vraag-${STAMP}`,
+			label: MALFORMED_PAGE_LABEL,
+			blocks: [{ type: 'action', action: `vragen-${STAMP}` }],
 		}],
 	})
 }
@@ -220,6 +241,18 @@ test.describe('the steps of a stored contribution\'s form, normalised', () => {
 			const shell = form.getByTestId(`schema-field-${field}`)
 			await expect(shell).toContainText('(niet verplicht)')
 			await expect(shell.locator('input')).not.toHaveAttribute('aria-required', 'true')
+		}
+	})
+
+	test('a requiredFields that is no list is dropped whole', async ({ page, request }) => {
+		// @e2e portal-contribution-contract::a-malformed-list-is-dropped-whole
+		const form = await openForm(page, request, MALFORMED_PAGE_LABEL)
+
+		// No field is required from the text "reference": both read as optional.
+		for (const field of ['reference', 'toelichting']) {
+			const shell = form.getByTestId(`schema-field-${field}`)
+			await expect(shell).toContainText('(niet verplicht)')
+			await expect(shell.locator('input, textarea')).not.toHaveAttribute('aria-required', 'true')
 		}
 	})
 })
