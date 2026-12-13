@@ -1012,6 +1012,11 @@ export const SITE_COMPOSITIONS = [
 		why: "The availability of the signed-in visitor's own environment over a period: the figure, one mark per day and each incident written out with its date and duration (client-environment-status task 2, REQ-CES-004).",
 	},
 	{
+		key: 'nlOwnChanges',
+		composes: ['Data Badge'],
+		why: "The latest changes to the signed-in visitor's own environment, newest first, an incident marked apart by a data badge whose text says so (client-environment-status task 2, REQ-CES-009).",
+	},
+	{
 		key: 'nlQuickTasks',
 		composes: ['Link List', 'Card as Link'],
 		why: 'The tasks a portal is visited for, as one card of tiles ("Direct regelen").',

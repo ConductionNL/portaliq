@@ -156,5 +156,7 @@
 	"Health of your environment": "Santé de votre environnement",
 	"One state per service of your own environment, the time of the last check and a one-line summary.": "Un état par service de votre propre environnement, l'heure de la dernière vérification et un résumé en une ligne.",
 	"Availability of your environment": "Disponibilité de votre environnement",
-	"The availability of your own environment over a period, one mark per day and each incident.": "La disponibilité de votre propre environnement sur une période, un repère par jour et chaque incident."
+	"The availability of your own environment over a period, one mark per day and each incident.": "La disponibilité de votre propre environnement sur une période, un repère par jour et chaque incident.",
+	"Recent changes to your environment": "Dernières modifications de votre environnement",
+	"The latest changes to your own environment, newest first, incidents marked apart.": "Les dernières modifications de votre propre environnement, les plus récentes d'abord, les incidents signalés à part."
 }

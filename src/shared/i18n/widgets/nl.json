@@ -156,5 +156,7 @@
 	"Health of your environment": "Gezondheid van je omgeving",
 	"One state per service of your own environment, the time of the last check and a one-line summary.": "Per dienst van je eigen omgeving de staat, de tijd van de laatste controle en een samenvatting in één regel.",
 	"Availability of your environment": "Beschikbaarheid van je omgeving",
-	"The availability of your own environment over a period, one mark per day and each incident.": "De beschikbaarheid van je eigen omgeving over een periode, per dag een streepje en elke storing."
+	"The availability of your own environment over a period, one mark per day and each incident.": "De beschikbaarheid van je eigen omgeving over een periode, per dag een streepje en elke storing.",
+	"Recent changes to your environment": "Laatste wijzigingen in je omgeving",
+	"The latest changes to your own environment, newest first, incidents marked apart.": "De laatste wijzigingen in je eigen omgeving, nieuwste eerst, storingen apart gemarkeerd."
 }

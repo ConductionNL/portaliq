@@ -70,6 +70,7 @@ const PUBLIC_LABELS = {
 	nlOwnFacts: 'Feiten van je eigen gegevens',
 	nlOwnHealth: 'Gezondheid van je omgeving',
 	nlOwnAvailability: 'Beschikbaarheid van je omgeving',
+	nlOwnChanges: 'Laatste wijzigingen in je omgeving',
 	nlParagraph: 'Alinea',
 	nlPortalCounts: 'Aantallen',
 	nlProductFinder: 'Productzoeker',
