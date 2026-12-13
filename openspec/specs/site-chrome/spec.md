@@ -182,7 +182,7 @@ like the site's own: a part the translation leaves out keeps the site's own, a b
 address keeps the site's address, and a key that is not a language code is dropped. A page in that
 language (or its base language) MUST show that footer; any other language keeps the site's own.
 
-#### Scenario: An English page
+#### Scenario: An English page footer
 - GIVEN MijnOverheid (voorbeeld) with an `en` footer description and colophon
 - WHEN a visitor opens the site with the page in English
 - THEN the footer reads "MijnOverheid (example): mail, cases and details from the government in one place."

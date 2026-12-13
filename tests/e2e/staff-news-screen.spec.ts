@@ -189,3 +189,44 @@ test('"Change" on an item that is on the website keeps it there, with the new te
 		}
 	}
 })
+
+test('with no school source the dialog asks for the portal\'s reference, and saves the item for it', async ({ page, request }) => {
+	// @e2e portaliq-cms::no-source-means-a-reference-field
+	// The GIVEN: no contribution resolves a school source on this instance.
+	const audiences = await request.get(`${APP}/api/news/audiences`, { headers: HEADERS })
+	expect(audiences.ok(), `reading the audiences: ${audiences.status()}`).toBeTruthy()
+	const offered = await audiences.json()
+	test.skip((offered.schools ?? []).length > 0, 'A school app offers its schools here; this scenario needs none.')
+
+	const title = `Met referentie ${STAMP}`
+	const reference = `e2e-school-ref-${STAMP}`
+	await signIn(page)
+	await page.goto(`${APP}/news`)
+	await page.getByRole('button', { name: /^\s*(New news item|Nieuw nieuwsbericht)\s*$/ }).click()
+	const dialog = page.getByRole('dialog', { name: /New news item|Nieuw nieuwsbericht/ })
+	await expect(dialog).toBeVisible()
+	await dialog.getByRole('textbox', { name: 'Title' }).fill(title)
+	await dialog.getByRole('textbox', { name: 'Text' }).fill('Een bericht voor de hele school.')
+	await dialog.getByText('Everyone on the portal').click()
+
+	// No list to pick from: a reference field with its explanation instead.
+	await expect(dialog.getByTestId('news-item-school')).toHaveCount(0)
+	const field = dialog.getByRole('textbox', { name: 'Portal reference' })
+	await expect(field).toBeVisible()
+	await expect(dialog).toContainText('There is no list of portals to choose from. Enter the portal\'s reference.')
+
+	await field.fill(reference)
+	await dialog.getByRole('button', { name: 'Save' }).click()
+	await expect(dialog).toBeHidden({ timeout: 30_000 })
+
+	let stored: { id?: string, status?: string, target?: { schoolRef?: string } } = {}
+	await expect.poll(async () => {
+		const answer = await request.get(`${OR_OBJECTS}/newsItem?_search=${encodeURIComponent(title)}`, { headers: HEADERS })
+		const rows = ((await answer.json()).results ?? []).filter((row: { title?: string }) => row.title === title)
+		stored = rows[0] ?? {}
+		return rows.length
+	}, { timeout: 30_000 }).toBe(1)
+	created.push(String((stored as { '@self'?: { id?: string } })['@self']?.id ?? stored.id))
+	expect(stored.target?.schoolRef, 'the item is for the portal named by its reference').toBe(reference)
+	expect(stored.status).toBe('draft')
+})

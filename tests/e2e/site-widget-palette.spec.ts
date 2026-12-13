@@ -237,7 +237,7 @@ test.describe('site-widget-palette', () => {
 		}
 	})
 
-	// @e2e site-nlds-widget-palette::an-editor-looks-for-a-heading
+	// @e2e portal-page-designer::an-editor-looks-for-a-heading
 	//
 	// THE SHARED PICKER (nextcloud-vue CnWidgetPicker, pages-on-shared-widget-
 	// gallery) replaced the palette: its kinds are the groups, its search
@@ -275,7 +275,7 @@ test.describe('site-widget-palette', () => {
 		})
 	})
 
-	// @e2e site-nlds-widget-palette::a-heading-dropped-at-the-top
+	// @e2e portal-page-designer::a-heading-dropped-at-the-top
 	// @e2e portal-page-designer::the-grid-stays-reachable-while-the-palette-is-open
 	// @e2e openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#the-grid-stays-reachable-while-the-palette-is-open
 	//

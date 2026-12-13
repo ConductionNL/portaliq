@@ -637,7 +637,7 @@ test.describe('the case page as board rijkshuisstijl/PtCase', () => {
 		page,
 		request,
 	}) => {
-		// @e2e portal-contribution-contract::the-ministrys-case-page-as-board-rijkshuisstijlptcase
+		// @e2e portal-contribution-contract::the-ministrys-case-page-as-board-rijkshuisstijlptcase-lays-out-the-steps
 		await openCase(page, request)
 		const steps = page.getByTestId('mijn-steps-block')
 		expect(await placeOf(steps)).toBe('top')
@@ -673,7 +673,7 @@ test.describe('the case page as board rijkshuisstijl/PtCase', () => {
 		page,
 		request,
 	}) => {
-		// @e2e portal-contribution-contract::the-ministrys-case-page-as-board-rijkshuisstijlptcase
+		// @e2e portal-contribution-contract::the-ministrys-case-page-as-board-rijkshuisstijlptcase-names-the-trail
 		await openCase(page, request)
 		const trail = page.getByTestId('record-trail')
 		await expect(trail).toHaveText(/Overzicht\s*>?\s*Lopende zaken\s*>?\s*MVZ-2026-1187/)

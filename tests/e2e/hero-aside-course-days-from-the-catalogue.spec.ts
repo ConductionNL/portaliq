@@ -120,6 +120,7 @@ test.use({ storageState: { cookies: [], origins: [] }, locale: 'nl-NL', viewport
 test('the hero\'s course list reads its portal\'s catalogue and shows the courses still to come, earliest first', async ({ page }) => {
 	// @e2e portaliq-cms::the-academys-course-days-fill-themselves
 	// @e2e portaliq-cms::the-academys-next-course-days
+	// @e2e portaliq-cms::the-academys-course-days-fill-from-the-catalogue
 	const asked: Request[] = []
 	await page.route(/\/catalogue(\?|$)/, async (route: Route) => {
 		asked.push(route.request())
@@ -140,6 +141,9 @@ test('the hero\'s course list reads its portal\'s catalogue and shows the course
 	])
 	// The catalogue's courses in place of the authored item.
 	await expect(list).not.toContainText(AUTHORED)
+	// Each with its first day: 4 February and 18 March.
+	await expect(rows.nth(0)).toContainText('4 februari 2027')
+	await expect(rows.nth(1)).toContainText('18 maart 2027')
 
 	// The list asked the catalogue of the portal the host handed the hero,
 	// although its own props name none, for the upcoming courses.

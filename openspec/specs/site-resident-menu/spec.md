@@ -224,7 +224,7 @@ before.
 - WHEN a visitor who is not signed in opens the start page
 - THEN the header shows no resident items
 
-#### Scenario: Nothing declared
+#### Scenario: Nothing declared keeps the resident menu beside the content
 - GIVEN a portal without `residentMenu.inHeader`
 - WHEN a signed-in resident opens `/mijn`
 - THEN the bar shows the website's pages and the resident menu stands beside the content

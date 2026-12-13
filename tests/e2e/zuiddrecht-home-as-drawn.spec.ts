@@ -218,7 +218,9 @@ test('"Bestuur en organisatie" is a grey band edge to edge with three columns in
 })
 
 test('the content page: a larger lead, a boxed table with a grey header row, a chevron button, "Home › Afval"', async ({ page }) => {
-	// @e2e portaliq-cms::the-content-page
+	// @e2e portaliq-cms::the-content-page-draws-its-options
+	// @e2e portaliq-cms::the-content-page-breadcrumb-reads-like-the-menu
+	// @e2e site-look::zuiddrecht-keeps-the-menus-words
 	await openZuiddrecht(page, '/afval')
 
 	const lead = page.locator('p.utrecht-paragraph--lead').first()
@@ -330,4 +332,27 @@ test('the plain hero\'s search box stands on the band: no coloured strip behind 
 	})
 	expect(face.size).toBeGreaterThanOrEqual(16)
 	expect(face.weight).toBeLessThanOrEqual(400)
+})
+
+test('the Home aside is 340px wide beside the news, 56px from it', async ({ page }) => {
+	// @e2e portaliq-cms::zuiddrecht-home-aside-has-a-fixed-width
+	await openZuiddrecht(page)
+
+	const news = await box(page.getByTestId('widget-zd-home-04-nlnewslist'))
+	const signIn = page.getByTestId('widget-zd-home-05-nlsignin')
+	const counts = page.getByTestId('widget-zd-home-12-nlportalcounts')
+	await expect(signIn.getByRole('heading', { name: 'Mijn Zuiddrecht' })).toBeVisible()
+	await expect(counts.getByRole('heading', { name: 'Openbare informatie' })).toBeVisible()
+
+	for (const aside of [await box(signIn), await box(counts)]) {
+		expect(Math.round(aside.width), 'the aside is 340px wide').toBe(340)
+		expect(Math.round(aside.x - (news.x + news.width)), 'the aside stands 56px right of the news').toBe(56)
+	}
+	// "Mijn Zuiddrecht" opens the aside level with the news, "Openbare informatie" under it.
+	const first = await box(signIn)
+	expect(Math.abs(first.y - news.y), 'the aside starts beside the news').toBeLessThan(news.height)
+	expect((await box(counts)).y).toBeGreaterThan(first.y)
+	// The news takes the rest of the container: it is wider than the 7 of 12 columns would give.
+	const container = await box(page.getByTestId('widget-zd-home-04-nlnewslist').locator('xpath=ancestor::div[contains(concat(" ", @class, " "), " pq-grid ")][1]'))
+	expect(Math.round(news.width)).toBe(Math.round(container.width) - 340 - 56)
 })

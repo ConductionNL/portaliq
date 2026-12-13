@@ -211,11 +211,11 @@ footer and start page of the boards zuidwaard/PtHeader, PtFooter and PtStart, an
 menus and the start page link to. Every page SHALL say or link to the statement that the company
 is fictional, and every name, number and address in it SHALL be fictional.
 
-#### Scenario: Installing the site
+#### Scenario: Installing the customer portal site
 - **WHEN** an administrator runs `occ portaliq:example-site:install mijn-zuidwaard`
 - **THEN** the portal `mijn-zuidwaard`, its three menus and its 17 pages exist in Dutch and in English, and the list of installable sites names `mijn-zuidwaard`
 
-#### Scenario: A visitor opens the start page
+#### Scenario: A visitor opens the customer portal start page
 - **GIVEN** the site is installed
 - **WHEN** a visitor opens `/index.php/apps/portaliq/site?portal=mijn-zuidwaard`
 - **THEN** the page shows "Mijn Zuidwaard", the sign-in card with the note that the demo signs in as Wilma Brands, and the footer's example statement
@@ -282,7 +282,7 @@ board's copy (heading "Inloggen bij Mijn KVK", the intro, three points, a sign-i
 under "Wil je iets regelen zonder in te loggen?" and "Hulp nodig?"). Every name and number in it
 SHALL be fictional.
 
-#### Scenario: Installing the site
+#### Scenario: Installing the business portal site
 - **WHEN** an administrator runs `occ portaliq:example-site:install mijn-kvk`
 - **THEN** the portal `mijn-kvk` and its start page exist, and the list of installable sites names `mijn-kvk`
 

@@ -225,7 +225,8 @@ test.describe('the greeting a portal words', () => {
 	}) => {
 		// @e2e portal-contribution-contract::a-portal-without-buttons
 		// @e2e portal-contribution-contract::a-portal-without-a-line
-		// @e2e portal-contribution-contract::a-portal-without-the-keys-is-unchanged
+		// @e2e portal-contribution-contract::a-portal-without-the-greeting-keys-is-unchanged
+		// @e2e portal-contribution-contract::a-portal-without-the-greeting-wording-keys-is-unchanged
 		// @e2e portal-contribution-contract::without-the-key-nothing-is-added
 		await openOverview(page, request, { session: FENNA })
 		await expect(page.getByTestId('site-account-title')).toHaveText('Goedemorgen, Fenna')
@@ -499,7 +500,7 @@ test.describe('the overview closes with a facts check and a side column', () => 
 		page,
 		request,
 	}) => {
-		// @e2e portal-contribution-contract::a-portal-without-the-keys-is-unchanged
+		// @e2e portal-contribution-contract::a-portal-without-the-overview-close-keys-is-unchanged
 		await openOverview(page, request, {
 			portal: { organisationCard: ORGANISATION_CARD },
 			session: FENNA,
