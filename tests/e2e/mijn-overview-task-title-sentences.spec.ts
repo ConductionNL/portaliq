@@ -9,7 +9,9 @@
  * - a sentence without places is kept and titles every task of its block;
  * - a sentence with a place filled by a lookup keyed on a field of the row
  *   (`rowField`) reads the looked-up value: "Kies een tijd voor het
- *   oudergesprek van Sami".
+ *   oudergesprek van Sami";
+ * - a reports block (`display: rows`) titled by the same lookup reads "Sami"
+ *   for a report whose `caseType` holds Sami's key.
  *
  * The scenarios name learniq's conference tasks; the same declarations are
  * made here on a portalPage stored in OpenRegister (run through the server's
@@ -48,7 +50,7 @@ const STAMP = Date.now()
 const SUBJECT = `subject-sentences-${STAMP}`
 const SENTENCE = 'Je uren van vandaag zijn nog niet geschreven'
 const SAMI = `sami-${STAMP}`
-const BLOCKS = { plain: `Uren ${STAMP}`, conference: `Oudergesprek ${STAMP}` }
+const BLOCKS = { plain: `Uren ${STAMP}`, conference: `Oudergesprek ${STAMP}`, reports: `Meldingen ${STAMP}` }
 
 /** What this spec wrote, as `<schema>/<id>`, removed again afterwards. */
 const created: string[] = []
@@ -84,6 +86,7 @@ test.describe('task titles from a sentence on the overview', () => {
 	}) => {
 		// @e2e portal-contribution-contract::a-sentence-without-fields
 		// @e2e portal-contribution-contract::the-parent-teacher-conversation
+		// @e2e portal-contribution-contract::an-absence-report-names-the-child
 		await seed(request, 'portalPage', {
 			label: `Overzicht ${STAMP}`,
 			audience: AUDIENCE,
@@ -120,6 +123,19 @@ test.describe('task titles from a sentence on the overview', () => {
 					collection: `taken-${STAMP}`,
 					label: BLOCKS.conference,
 					titleTemplate: 'Kies een tijd voor het oudergesprek van {childName}',
+					lookups: [{
+						collection: `kinderen-${STAMP}`,
+						as: 'childName',
+						rowField: 'caseType',
+						matchField: 'reference',
+						valueField: 'omschrijving',
+					}],
+				}, {
+					type: 'collection',
+					collection: `taken-${STAMP}`,
+					label: BLOCKS.reports,
+					display: 'rows',
+					titleFields: ['childName'],
 					lookups: [{
 						collection: `kinderen-${STAMP}`,
 						as: 'childName',
@@ -164,5 +180,9 @@ test.describe('task titles from a sentence on the overview', () => {
 		await expect(conference.getByTestId('mijn-action-row').filter({
 			hasText: 'Kies een tijd voor het oudergesprek van Sami',
 		})).toHaveCount(1)
+
+		// The reports block, titled by the same lookup: the report reads "Sami".
+		const reports = page.getByRole('region', { name: BLOCKS.reports })
+		await expect(reports.getByRole('listitem').filter({ hasText: /^\s*Sami\s*$/ })).toHaveCount(1)
 	})
 })
