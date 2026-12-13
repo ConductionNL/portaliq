@@ -220,6 +220,7 @@ test('"Bestuur en organisatie" is a grey band edge to edge with three columns in
 test('the content page: a larger lead, a boxed table with a grey header row, a chevron button, "Home › Afval"', async ({ page }) => {
 	// @e2e portaliq-cms::the-content-page-draws-its-options
 	// @e2e portaliq-cms::the-content-page-breadcrumb-reads-like-the-menu
+	// @e2e site-look::zuiddrecht-keeps-the-menus-words
 	await openZuiddrecht(page, '/afval')
 
 	const lead = page.locator('p.utrecht-paragraph--lead').first()
