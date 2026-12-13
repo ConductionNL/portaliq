@@ -548,3 +548,57 @@ test('the steps and files widgets render what an author typed, and nothing unsaf
 	assert.match(files, /Folder/)
 	assert.doesNotMatch(files, /Kwaad/)
 })
+
+test("the own facts widget shows the facts of the visitor's own record, each address with a way in (REQ-CES-002)", async () => {
+	const { authoredFacts, factItems, factsRecord, linkHref } = await import(
+		'../src/site/widgets/nlOwnFacts/facts.js'
+	)
+	const facts = authoredFacts([
+		{ field: 'url', label: 'Adres', link: 'Open de omgeving' },
+		{ field: 'testUrl', label: 'Testomgeving', link: 'Open de testomgeving' },
+		{ field: 'nextcloudVersion', label: 'Nextcloud-versie' },
+		{ field: 'package' },
+		{ field: 'location', label: 'Locatie' },
+		{ label: 'no field' },
+		null,
+	])
+	assert.equal(facts.length, 5, 'a fact without a field is dropped')
+	assert.equal(facts[3].label, 'package', 'the label falls back to the field')
+
+	const rows = [
+		{
+			id: 'env-1',
+			url: 'noorderwaard.commonground.nu',
+			testUrl: 'https://test.noorderwaard.commonground.nu',
+			nextcloudVersion: '33.0.1',
+			package: { name: 'Gemeente' },
+			location: '',
+		},
+		{ id: 'env-2', url: 'zuiddrecht.conduction.cloud' },
+	]
+	const items = factItems(factsRecord(rows, ''), facts)
+	assert.deepEqual(
+		items.map((item) => [item.key, item.value]),
+		[
+			['url', 'noorderwaard.commonground.nu'],
+			['testUrl', 'https://test.noorderwaard.commonground.nu'],
+			['nextcloudVersion', '33.0.1'],
+			['package', 'Gemeente'],
+		],
+		'an empty fact is left out',
+	)
+	assert.equal(items[0].href, 'https://noorderwaard.commonground.nu')
+	assert.equal(items[0].linkLabel, 'Open de omgeving')
+	assert.equal(items[1].href, 'https://test.noorderwaard.commonground.nu')
+	assert.equal(items[2].slot, false, 'a fact without a link label opens nothing')
+
+	assert.equal(factsRecord(rows, 'env-2').id, 'env-2', 'the route picks the record')
+	assert.equal(
+		factsRecord(rows, 'env-of-another-organisation'),
+		null,
+		'a record that is not the visitor\'s is not found (REQ-CES-001)',
+	)
+	assert.equal(factsRecord([], ''), null)
+	assert.equal(linkHref('javascript:alert(1)'), '', 'only http(s) opens')
+	assert.equal(linkHref('not an address'), '')
+})

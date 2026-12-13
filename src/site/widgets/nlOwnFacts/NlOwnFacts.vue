@@ -1,0 +1,114 @@
+<!--
+  - SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+  - SPDX-License-Identifier: EUPL-1.2
+  -->
+
+<!--
+	The facts of one of the visitor's own records, on a CMS page
+	(client-environment-status task 2, REQ-CES-002): the row the route names,
+	else the first of the rows the shell's subject-scoped read answered for
+	the named collection, as a description list. A fact the placement marks
+	with a link label opens its address. A route naming a record that is not
+	the visitor's finds nothing and shows nothing (REQ-CES-001). Signed out the
+	widget shows a sign-in prompt and reads nothing (REQ-SNW-012).
+-->
+<template>
+	<div class="nl-own-facts" data-testid="nl-own-facts">
+		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
+		<template v-else-if="items.length > 0">
+			<h2 v-if="label" class="utrecht-heading-2">
+				{{ label }}
+			</h2>
+			<DescriptionList :items="items" itemTestid="nl-own-facts-item">
+				<template v-for="item in linkItems" :key="item.key" #[`value-${item.key}`]>
+					<span>
+						{{ item.value }}
+						<a
+							class="utrecht-link"
+							:href="item.href"
+							target="_blank"
+							rel="noopener noreferrer"
+							data-testid="nl-own-facts-link">{{ item.linkLabel }}</a>
+					</span>
+				</template>
+			</DescriptionList>
+		</template>
+		<p
+			v-else-if="failed"
+			class="utrecht-paragraph"
+			data-testid="nl-own-facts-failed">
+			{{ tr('Not available right now.') }}
+		</p>
+		<p
+			v-else-if="!loading"
+			class="utrecht-paragraph"
+			data-testid="nl-own-facts-none">
+			{{ tr('There is nothing to show here yet.') }}
+		</p>
+	</div>
+</template>
+
+<script>
+import DescriptionList from '../../components/mijn/DescriptionList.vue'
+import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
+import { mijnTranslator } from '../../components/mijn/rows.js'
+import ownRows from '../ownRowsMixin.js'
+import { authoredFacts, factItems, factsRecord } from './facts.js'
+
+import '@utrecht/link-css/dist/index.css'
+import '@utrecht/paragraph-css/dist/index.css'
+
+/**
+ * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-environment-page-states-the-facts-of-the-environment-req-ces-002
+ */
+export default {
+	name: 'NlOwnFacts',
+
+	components: { DescriptionList, SignInPrompt },
+
+	mixins: [ownRows],
+
+	props: {
+		/** The facts to show: `{field, label, link?}`, link being the label of a link that opens the value. */
+		fields: { type: Array, default: () => [] },
+	},
+
+	computed: {
+		/**
+		 * @return {object|null} The visitor's own row the facts are about.
+		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-a-client-sees-only-the-environments-of-the-organisation-they-act-for-req-ces-001
+		 */
+		record() {
+			return factsRecord(this.rows, this.routeParam)
+		},
+
+		/**
+		 * @return {Array<object>} The facts as description list items.
+		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-environment-page-states-the-facts-of-the-environment-req-ces-002
+		 */
+		items() {
+			return factItems(this.record, authoredFacts(this.fields))
+		},
+
+		/**
+		 * @return {Array<object>} The items that open their address.
+		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-environment-page-states-the-facts-of-the-environment-req-ces-002
+		 */
+		linkItems() {
+			return this.items.filter((item) => item.slot)
+		},
+
+		/**
+		 * @return {(key: string) => string} The translator.
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+		 */
+		tr() {
+			return mijnTranslator(
+				this.mijn?.t || null,
+				this.mijn?.locale || this.locale,
+			)
+		},
+	},
+}
+</script>
+

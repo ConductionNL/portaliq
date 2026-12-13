@@ -150,5 +150,7 @@
 	"Video": "Video",
 	"A video with a caption.": "A video with a caption.",
 	"YouTube video": "YouTube video",
-	"A YouTube video, loaded only when the visitor presses play.": "A YouTube video, loaded only when the visitor presses play."
+	"A YouTube video, loaded only when the visitor presses play.": "A YouTube video, loaded only when the visitor presses play.",
+	"Facts of your own record": "Facts of your own record",
+	"The facts of one of your own records, with links to open it.": "The facts of one of your own records, with links to open it."
 }

@@ -150,5 +150,7 @@
 	"Video": "Video",
 	"A video with a caption.": "Een video met een onderschrift.",
 	"YouTube video": "YouTube-video",
-	"A YouTube video, loaded only when the visitor presses play.": "Een YouTube-video, pas geladen als de bezoeker op afspelen drukt."
+	"A YouTube video, loaded only when the visitor presses play.": "Een YouTube-video, pas geladen als de bezoeker op afspelen drukt.",
+	"Facts of your own record": "Feiten van je eigen gegevens",
+	"The facts of one of your own records, with links to open it.": "De feiten van een van je eigen gegevens, met links om het te openen."
 }

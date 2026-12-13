@@ -18,6 +18,8 @@ export default {
 		'Sign in to see this.': 'Log in om dit te zien.',
 		'Sign in': 'Inloggen',
 		'There is nothing to show here yet.': 'Er is hier nog niets te zien.',
+		// client-environment-status task 2: a source that does not answer (REQ-CES-011)
+		'Not available right now.': 'Niet beschikbaar op dit moment.',
 		// capability-rows-said-and-planned T07: the messages on a case
 		Messages: 'Berichten',
 		'The messages could not be loaded.':
@@ -163,6 +165,8 @@ export default {
 		'Sign in to see this.': 'Sign in to see this.',
 		'Sign in': 'Sign in',
 		'There is nothing to show here yet.': 'There is nothing to show here yet.',
+		// client-environment-status task 2: a source that does not answer (REQ-CES-011)
+		'Not available right now.': 'Not available right now.',
 		// capability-rows-said-and-planned T07: the messages on a case
 		Messages: 'Messages',
 		'The messages could not be loaded.': 'The messages could not be loaded.',
@@ -302,6 +306,8 @@ export default {
 		'Sign in to see this.': 'Connectez-vous pour voir ceci.',
 		'Sign in': 'Se connecter',
 		'There is nothing to show here yet.': 'Il n\'y a encore rien à afficher ici.',
+		// client-environment-status task 2: a source that does not answer (REQ-CES-011)
+		'Not available right now.': 'Pas disponible pour le moment.',
 		Messages: 'Messages',
 		'The messages could not be loaded.': 'Les messages n\'ont pas pu être chargés.',
 		'There are no messages about this case yet.': 'Il n\'y a pas encore de messages sur ce dossier.',
@@ -425,6 +431,8 @@ export default {
 		'Sign in to see this.': 'Melden Sie sich an, um dies zu sehen.',
 		'Sign in': 'Anmelden',
 		'There is nothing to show here yet.': 'Hier gibt es noch nichts anzuzeigen.',
+		// client-environment-status task 2: a source that does not answer (REQ-CES-011)
+		'Not available right now.': 'Im Moment nicht verfügbar.',
 		Messages: 'Nachrichten',
 		'The messages could not be loaded.': 'Die Nachrichten konnten nicht geladen werden.',
 		'There are no messages about this case yet.': 'Zu diesem Vorgang gibt es noch keine Nachrichten.',
