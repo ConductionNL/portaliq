@@ -36,6 +36,9 @@ const PORTAL = `e2e-nieuws-${STAMP}`
 /** A second portal, whose news is not the first one's. */
 const OTHER = `e2e-nieuws-ander-${STAMP}`
 
+/** A school's portal whose news item carries the sign-up of its evening. */
+const SCHOOL = `e2e-vaartveld-${STAMP}`
+
 /** The ids of the rows this run created, by schema. */
 const created: Array<{ schema: string, id: string }> = []
 
@@ -114,6 +117,45 @@ test.beforeAll(async () => {
 	ids.child = await seed(api, 'newsItem', {
 		...newsItem('Over één leerling', '2026-10-04T09:00:00+02:00'),
 		target: { childRefs: [`e2e-kind-${STAMP}`] },
+	})
+	// The information evening: published, open for answers, seats asked;
+	// the item about it carries its sign-up.
+	await seed(api, 'portal', {
+		slug: SCHOOL,
+		title: 'Vaartveld',
+		status: 'published',
+		locales: ['nl'],
+		authentication: { modes: ['public'] },
+	})
+	await seed(api, 'page', {
+		portal: SCHOOL,
+		route: '/nieuws',
+		title: 'Nieuws',
+		status: 'published',
+		locale: 'nl',
+		body: {
+			type: 'grid',
+			widgets: [{ id: 'artikel', widgetKey: 'nlNewsArticle', gridX: 0, gridY: 0, gridWidth: 8, gridHeight: 3, props: { backLabel: 'Terug naar het nieuws', areaLabel: 'Mijn Vaartveld' } }],
+		},
+	})
+	const evening = await seed(api, 'schoolEvent', {
+		title: 'Informatieavond 3 november',
+		start: '2099-11-03T19:30:00+01:00',
+		end: '2099-11-03T21:30:00+01:00',
+		location: 'Aula',
+		status: 'published',
+		rsvpEnabled: true,
+		askSeats: true,
+		maxSeatsPerAnswer: 4,
+		capacity: 300,
+		signupDeadline: '2099-11-01',
+		target: { schoolRef: SCHOOL },
+	})
+	ids.evening = await seed(api, 'newsItem', {
+		...newsItem('Kom naar de informatieavond', '2026-09-01T09:00:00+02:00'),
+		portal: SCHOOL,
+		target: { schoolRef: SCHOOL },
+		eventRef: evening,
 	})
 	await seed(api, 'portal', {
 		slug: OTHER,
@@ -241,6 +283,23 @@ test('a draft item\'s address says it is not on the website and links back to th
 	const back = article.getByRole('link')
 	await expect(back).toHaveCount(1)
 	await expect(back).toHaveAttribute('href', /nieuws/)
+})
+
+test('signed out, the article of the information evening asks to log in to Mijn Vaartveld first, with a sign-in button', async ({ page }) => {
+	// @e2e portaliq-cms::signed-out
+	await open(page, `/nieuws/${ids.evening}`, SCHOOL)
+	await expect(page.getByRole('heading', { level: 1, name: 'Kom naar de informatieavond' })).toBeVisible()
+
+	const card = page.getByTestId('nl-news-article-event')
+	await expect(card).toBeVisible()
+	await expect(card).toHaveAttribute('aria-label', 'Informatieavond 3 november')
+	await expect(card).toContainText('Je logt eerst in bij Mijn Vaartveld.')
+	await expect(card).toContainText('Aula')
+	// No answer form for a visitor without a session: the button signs in.
+	await expect(card.getByTestId('nl-news-article-event-answer')).toHaveCount(0)
+	const button = card.getByTestId('nl-news-article-event-button')
+	await expect(button).toHaveText('Inloggen')
+	await expect(button).toHaveAttribute('href', /route=(%2F|\/)mijn$/)
 })
 
 test('a whole-school item reaches the website with its title, intro, date and audience words, and nothing staff-only', async ({ page }) => {
