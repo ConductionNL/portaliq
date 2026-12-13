@@ -353,7 +353,7 @@ The widget picker MUST show portaliq's public widgets under the kinds Alles, Inh
 #### Scenario: No widget is named by its key alone
 - **GIVEN** the public widgets on `development`
 - **WHEN** the picker renders
-- **THEN** `siteNavigation` reads "Menu" and `form` reads "Formulier", not "Site navigation" and "Form"
+- **THEN** `siteNavigation` reads "Menu van de site" and `form` reads "Formulier", not "Site navigation" and "Form"
 
 ### Requirement: An editor MUST be able to drag a widget from the palette onto the grid (REQ-SNW-002)
 
