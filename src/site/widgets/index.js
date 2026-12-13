@@ -68,6 +68,7 @@ import { metaOf as lookupFormMeta } from './nlLookupForm/meta.js'
 import { metaOf as newsArticleMeta } from './nlNewsArticle/meta.js'
 import { metaOf as newsListMeta } from './nlNewsList/meta.js'
 import { metaOf as noteMeta } from './nlNote/meta.js'
+import { metaOf as ownAvailabilityMeta } from './nlOwnAvailability/meta.js'
 import { metaOf as ownFactsMeta } from './nlOwnFacts/meta.js'
 import { metaOf as ownHealthMeta } from './nlOwnHealth/meta.js'
 import { metaOf as paragraphMeta } from './nlParagraph/meta.js'
@@ -172,6 +173,7 @@ export const metas = {
 	nlRecordSwitcher: recordSwitcherMeta,
 	nlOwnFacts: ownFactsMeta,
 	nlOwnHealth: ownHealthMeta,
+	nlOwnAvailability: ownAvailabilityMeta,
 	nlSteps: stepsMeta,
 	nlFileList: fileListMeta,
 }

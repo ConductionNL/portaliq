@@ -180,6 +180,7 @@ class PlainHelpersTest extends TestCase {
 		$this->assertSame('Kies voor wie', $labels->label('nlRecordSwitcher'));
 		$this->assertSame('Feiten van je eigen gegevens', $labels->label('nlOwnFacts'));
 		$this->assertSame('Gezondheid van je omgeving', $labels->label('nlOwnHealth'));
+		$this->assertSame('Beschikbaarheid van je omgeving', $labels->label('nlOwnAvailability'));
 		$this->assertSame('Some New Block', $labels->label('someNewBlock'));
 		$this->assertSame('My block', $labels->label('my_block'));
 		$this->assertSame('Blok', $labels->label(''));
