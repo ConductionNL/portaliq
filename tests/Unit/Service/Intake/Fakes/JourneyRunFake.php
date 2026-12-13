@@ -28,6 +28,8 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\Intake\Fakes;
 
 use OCA\OpenRegister\Service\Form\FormSubmitter;
+use OCA\OpenRegister\Service\Form\JourneyRunLookup;
+use OCA\OpenRegister\Service\Form\JourneyStepInput;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
@@ -142,16 +144,17 @@ final class JourneyRunFake {
 	/**
 	 * Answer a step: recorded, and committed as one written object.
 	 *
-	 * @param string               $journeyId      The journey.
-	 * @param string               $stepId         The step.
-	 * @param array<string, mixed> $answers        The answers.
-	 * @param FormSubmitter        $submitter      Who runs it.
-	 * @param string|null          $idempotencyKey The key.
+	 * @param JourneyStepInput $input     The journey, step, answers and Idempotency-Key.
+	 * @param FormSubmitter    $submitter Who runs it.
 	 *
 	 * @return array<string, mixed>
 	 */
-	public function answer(string $journeyId, string $stepId, array $answers, FormSubmitter $submitter, ?string $idempotencyKey = null): array {
+	public function answer(JourneyStepInput $input, FormSubmitter $submitter): array {
 		$this->refuseIfAsked();
+		$journeyId      = $input->journeyId;
+		$stepId         = $input->stepId;
+		$answers        = $input->answers;
+		$idempotencyKey = $input->reference;
 		$this->answers[] = [
 			'journey' => $journeyId,
 			'step' => $stepId,
@@ -173,16 +176,17 @@ final class JourneyRunFake {
 	/**
 	 * Save a run: an asserted owner's, or a token's (minted on the first save).
 	 *
-	 * @param string               $journeyId The journey.
-	 * @param string               $stepId    The step.
-	 * @param array<string, mixed> $answers   The answers.
-	 * @param FormSubmitter        $submitter Who runs it.
-	 * @param string|null          $token     The presented token.
+	 * @param JourneyStepInput $input     The journey, step, answers and presented token.
+	 * @param FormSubmitter    $submitter Who runs it.
 	 *
 	 * @return array{id: string, status: string, token?: string}
 	 */
-	public function save(string $journeyId, string $stepId, array $answers, FormSubmitter $submitter, ?string $token = null): array {
+	public function save(JourneyStepInput $input, FormSubmitter $submitter): array {
 		$this->refuseIfAsked();
+		$journeyId = $input->journeyId;
+		$stepId    = $input->stepId;
+		$answers   = $input->answers;
+		$token     = $input->reference;
 		$minted = null;
 		$owner  = $submitter->owner?->value();
 		if ($owner === null) {
@@ -217,23 +221,23 @@ final class JourneyRunFake {
 	/**
 	 * Resume the newest run of the token's or the asserted owner; any miss is the one 404.
 	 *
-	 * @param string        $journeyId The journey.
-	 * @param string|null   $runId     The run, or null for the newest.
-	 * @param string|null   $token     The presented token.
-	 * @param FormSubmitter $submitter Who resumes it.
+	 * @param JourneyRunLookup $run       The journey, the run (or null for the newest) and the presented token.
+	 * @param FormSubmitter    $submitter Who resumes it.
 	 *
 	 * @return array<string, mixed>
 	 */
-	public function resume(string $journeyId, ?string $runId, ?string $token, FormSubmitter $submitter): array {
+	public function resume(JourneyRunLookup $run, FormSubmitter $submitter): array {
 		$this->refuseIfAsked();
+		$journeyId = $run->journeyId;
+		$token     = $run->token;
 		$owner = $submitter->owner?->value();
 		if ($token !== null) {
 			$owner = self::tokenOwner(token: $token);
 		}
 
-		foreach (array_reverse(array: $this->runs, preserve_keys: true) as $id => $run) {
-			if ($owner !== null && $run['journey'] === $journeyId && $run['owner'] === $owner) {
-				return ['journey' => $journeyId, 'run' => $id, 'step' => 'form', 'fields' => [], 'answers' => $run['answers'], 'updatedAt' => $run['updatedAt']];
+		foreach (array_reverse(array: $this->runs, preserve_keys: true) as $id => $saved) {
+			if ($owner !== null && $saved['journey'] === $journeyId && $saved['owner'] === $owner) {
+				return ['journey' => $journeyId, 'run' => $id, 'step' => 'form', 'fields' => [], 'answers' => $saved['answers'], 'updatedAt' => $saved['updatedAt']];
 			}
 		}
 

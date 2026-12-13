@@ -181,6 +181,9 @@ foreach ([
 	'Service\\Object\\DiscardDraftRequest' => 'Service/Object/DiscardDraftRequest.php',
 	'Service\\Form\\FormSubmitter' => 'Service/Form/FormSubmitter.php',
 	'Service\\Form\\FormSubmission' => 'Service/Form/FormSubmission.php',
+	// What JourneyRunService::answer()/save()/resume() take (openregister main, 13 Dec 2026).
+	'Service\\Form\\JourneyStepInput' => 'Service/Form/JourneyStepInput.php',
+	'Service\\Form\\JourneyRunLookup' => 'Service/Form/JourneyRunLookup.php',
 	// What FormDestinationValidator::validate() takes (openregister main, 25 Nov 2026).
 	'Service\\Form\\FormDestination' => 'Service/Form/FormDestination.php',
 	// The concept register's reader (portal-identity-from-the-admin 3.1).
