@@ -177,4 +177,30 @@ test.describe('the designer\'s widget picker', () => {
 		await expect(card.getByText('Besluit op Woo-verzoek over de sporthal', { exact: true }).first()).toBeVisible()
 		await expect(card).not.toContainText(NOT_A_SAMPLE)
 	})
+
+	// @e2e portal-page-designer::a-layout-widget-draws-its-sample
+	test('the tabs, expandable text, site menu, shared block and contributions cards draw their samples', async ({ page }) => {
+		const { picker } = await openPicker(page)
+		// What each miniature draws, from its sample (portalWidgetEntries.js).
+		const samples: Record<string, string[]> = {
+			nlAccordion: ['Hoe lang duurt het?', 'Binnen vijf werkdagen.'],
+			siteNavigation: ['Afval', 'Ophaaldagen', 'Grofvuil'],
+			sharedBlock: ['Openingstijden', 'Maandag tot en met vrijdag van 9.00 tot 17.00 uur.'],
+			contributions: ['Regel het bij ons', 'Mijn zaken'],
+			nlTabs: ['Particulier', 'Voor inwoners.'],
+		}
+		for (const [key, words] of Object.entries(samples)) {
+			const card = picker.getByTestId(`cn-widget-picker-card-${key}`)
+			await card.scrollIntoViewIfNeeded()
+			await expect(card, `${key} has a card`).toBeVisible()
+			for (const word of words) {
+				await expect(card, `${key} draws its sample`).toContainText(word)
+			}
+			await expect(card).not.toContainText(NOT_A_SAMPLE)
+			// Not a blank frame: the miniature draws text of its own above the
+			// card's name and description.
+			const lines = (await card.innerText()).split('\n').map((l) => l.trim()).filter((l) => l !== '')
+			expect(lines.length, `${key}'s miniature is not blank: ${JSON.stringify(lines)}`).toBeGreaterThan(3)
+		}
+	})
 })
