@@ -710,3 +710,38 @@ test("the own availability block shows the period's figure, one mark per day and
 	assert.equal(periodUptime(days, rowsByDay([], '')), null, 'no figure at all is no figure')
 	assert.equal(rowsByDay(rows, 'env-of-another-organisation').size, 0, 'another organisation\'s environment finds nothing (REQ-CES-001)')
 })
+
+test("the own changes block lists the environment's latest changes newest first, an incident marked apart (REQ-CES-009)", async () => {
+	const { changeItems, isIncident, latestEvents } = await import(
+		'../src/site/widgets/nlOwnChanges/changes.js'
+	)
+	const tr = (key, vars) => {
+		let text = key
+		for (const [name, value] of Object.entries(vars || {})) {
+			text = text.split(`{${name}}`).join(String(value))
+		}
+		return text
+	}
+	const rows = [
+		{ id: 'e1', environment: 'env-1', type: 'incident', tone: 'incident', label: 'Storing werkplek', occurredAt: '2026-11-26T08:10:00Z', durationMinutes: 50 },
+		{ id: 'e2', environment: 'env-1', type: 'app-updated', tone: 'change', label: 'Mail bijgewerkt naar 5.13', occurredAt: '2026-12-05T02:00:00Z' },
+		{ id: 'e3', environment: 'env-2', type: 'app-installed', tone: 'change', label: 'Ander', occurredAt: '2026-12-10T02:00:00Z' },
+		{ id: 'e4', environment: 'env-1', type: 'setting-changed', occurredAt: '2026-11-01T02:00:00Z' },
+	]
+
+	// Scenario: An incident stands out among changes.
+	const events = latestEvents(rows, '', 5)
+	assert.deepEqual(events.map((row) => row.id), ['e2', 'e1', 'e4'], 'newest first, one environment')
+	const items = changeItems(events, tr, (value) => value.slice(0, 10))
+	assert.deepEqual(items.map((item) => [item.label, item.date, item.incident, item.duration]), [
+		['Mail bijgewerkt naar 5.13', '2026-12-05', false, ''],
+		['Storing werkplek', '2026-11-26', true, '50 min.'],
+		['Change', '2026-11-01', false, ''],
+	])
+
+	assert.deepEqual(latestEvents(rows, '', 1).map((row) => row.id), ['e2'], 'the limit holds')
+	assert.deepEqual(latestEvents(rows, 'env-of-another-organisation', 5), [], 'another organisation\'s environment finds nothing (REQ-CES-001)')
+	assert.equal(isIncident({ type: 'incident' }), true, 'without a tone the type decides')
+	assert.equal(isIncident({ type: 'incident', tone: 'change' }), false, 'the tone wins')
+	assert.equal(changeItems([{ type: 'incident', occurredAt: '2026-11-26T08:10:00Z', durationMinutes: null }], tr, (value) => value)[0].duration, '', 'an incident still running has no duration')
+})

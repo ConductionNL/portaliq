@@ -40,6 +40,10 @@ export default {
 		'Availability per day': 'Beschikbaarheid per dag',
 		'Outage on {date}': 'Storing op {date}',
 		'{minutes} min. down on {date}': '{minutes} min. storing op {date}',
+		// client-environment-status task 2: the changes block (REQ-CES-009)
+		'Incident': 'Storing',
+		'Change': 'Wijziging',
+		'{minutes} min.': '{minutes} min.',
 		// capability-rows-said-and-planned T07: the messages on a case
 		Messages: 'Berichten',
 		'The messages could not be loaded.':
@@ -207,6 +211,10 @@ export default {
 		'Availability per day': 'Availability per day',
 		'Outage on {date}': 'Outage on {date}',
 		'{minutes} min. down on {date}': '{minutes} min. down on {date}',
+		// client-environment-status task 2: the changes block (REQ-CES-009)
+		'Incident': 'Incident',
+		'Change': 'Change',
+		'{minutes} min.': '{minutes} min.',
 		// capability-rows-said-and-planned T07: the messages on a case
 		Messages: 'Messages',
 		'The messages could not be loaded.': 'The messages could not be loaded.',
@@ -368,6 +376,10 @@ export default {
 		'Availability per day': 'Disponibilité par jour',
 		'Outage on {date}': 'Panne le {date}',
 		'{minutes} min. down on {date}': '{minutes} min. de panne le {date}',
+		// client-environment-status task 2: the changes block (REQ-CES-009)
+		'Incident': 'Incident',
+		'Change': 'Modification',
+		'{minutes} min.': '{minutes} min.',
 		Messages: 'Messages',
 		'The messages could not be loaded.': 'Les messages n\'ont pas pu être chargés.',
 		'There are no messages about this case yet.': 'Il n\'y a pas encore de messages sur ce dossier.',
@@ -513,6 +525,10 @@ export default {
 		'Availability per day': 'Verfügbarkeit pro Tag',
 		'Outage on {date}': 'Störung am {date}',
 		'{minutes} min. down on {date}': '{minutes} Min. Störung am {date}',
+		// client-environment-status task 2: the changes block (REQ-CES-009)
+		'Incident': 'Störung',
+		'Change': 'Änderung',
+		'{minutes} min.': '{minutes} Min.',
 		Messages: 'Nachrichten',
 		'The messages could not be loaded.': 'Die Nachrichten konnten nicht geladen werden.',
 		'There are no messages about this case yet.': 'Zu diesem Vorgang gibt es noch keine Nachrichten.',

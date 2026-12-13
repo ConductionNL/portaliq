@@ -81,6 +81,7 @@ export const loaders = {
 	nlOwnFacts: () => import('./nlOwnFacts/NlOwnFacts.vue'),
 	nlOwnHealth: () => import('./nlOwnHealth/NlOwnHealth.vue'),
 	nlOwnAvailability: () => import('./nlOwnAvailability/NlOwnAvailability.vue'),
+	nlOwnChanges: () => import('./nlOwnChanges/NlOwnChanges.vue'),
 	nlSteps: () => import('./nlSteps/NlSteps.vue'),
 	nlFileList: () => import('./nlFileList/NlFileList.vue'),
 }
@@ -105,4 +106,5 @@ export const SIGNED_IN_WIDGETS = [
 	'nlOwnFacts',
 	'nlOwnHealth',
 	'nlOwnAvailability',
+	'nlOwnChanges',
 ]
