@@ -151,14 +151,14 @@ A portal domain SHALL accept `servedAtRoot`, a boolean, default false. The site 
 
 A portal domain SHALL accept `landingRoute`, a site route with a leading slash. When the request host matches that verified domain and the request names no page, the site MUST open that route. A named page MUST win over it. A value that is not a plain path (a scheme, `//`, a backslash, a query, a fragment, whitespace or a control character) MUST be ignored. One portal MAY carry several domains with different landing routes.
 
-#### Scenario: The host of the signed-in area
+#### Scenario: The host of the signed-in area opens its own landing page
 @e2e exclude Needs the proxy rule; covered by PHPUnit tests/Unit/Controller/PortalPageControllerHostRootTest.php
 - GIVEN a portal with the verified domains `www.gemeente.example` and `mijn.gemeente.example`, the second with `landingRoute: /mijn`
 - WHEN a visitor opens `https://mijn.gemeente.example/`
 - THEN the page `/mijn` of that portal is shown, which asks a signed-out visitor to sign in
 - AND `https://www.gemeente.example/` shows the home page
 
-#### Scenario: A landing route that leads elsewhere
+#### Scenario: A domain landing route that leads elsewhere shows the home page
 - GIVEN a domain whose `landingRoute` is `//evil.example`
 - WHEN a visitor opens the bare address of that host
 - THEN the home page is shown
@@ -178,7 +178,7 @@ A request on a host that matches no verified domain, and that names no published
 - WHEN a request arrives on that host
 - THEN the answer is 404 and no landing page is opened
 
-#### Scenario: A forged host header
+#### Scenario: A forged host header gets no site
 @e2e exclude PHPUnit tests/Unit/Controller/PortalPageControllerHostRootTest.php and tests/Unit/Service/PortalResolverTest.php
 - GIVEN Nextcloud resolves the request host as the workplace host
 - WHEN the request carries `Host: www.gemeente.example` from an untrusted client

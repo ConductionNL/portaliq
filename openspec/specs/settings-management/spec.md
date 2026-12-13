@@ -208,7 +208,7 @@ invariant observable through the API and through no page in this app.
 - THEN the system MUST delete the stored value
 - AND a subsequent read MUST return `{ "value": null }`
 
-#### Scenario: Anonymous caller
+#### Scenario: Anonymous caller cannot write a preference
 
 - GIVEN no user session
 - WHEN `PUT /api/preferences/{key}` is called

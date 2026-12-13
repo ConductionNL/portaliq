@@ -1285,7 +1285,7 @@ The `nlSignIn` widget shown as a card MUST show its `intro` only to a visitor wh
 
 A grid page body MAY declare `aside` with a `width` (160 to 640 pixels) and a `gap` (0 to 160, default 48). The site MUST draw such a run as a main column taking the rest of the width and an aside of that width: a run with a widget starting at the left edge narrower than the page, a widget ending at the right edge, and otherwise only full-width widgets. A full-width widget MUST span both columns. Any other run, a page without `aside`, and a phone-width screen MUST lay out as before.
 
-#### Scenario: Zuiddrecht Home
+#### Scenario: Zuiddrecht home aside has a fixed width
 - GIVEN the Zuiddrecht Home declares `aside: {width: 340, gap: 56}`
 - WHEN the page is drawn on a wide screen
 - THEN "Mijn Zuiddrecht" and "Openbare informatie" are 340px wide beside the news, 56px apart
@@ -1903,7 +1903,7 @@ A page MAY hold an `nlCatalogue` widget with `heading`, `intro`, `types`, `displ
 
 An `nlEventList` widget MAY declare `source: {types: [...]}`. It MUST then show the catalogue's upcoming dated items of those types, earliest first, instead of its authored items; when the read fails the authored items stay.
 
-#### Scenario: The academy's next course days
+#### Scenario: The academys course days fill from the catalogue
 - GIVEN an `nlEventList` with `source: {types: ["course"]}`
 - WHEN the home page opens
 - THEN the list shows the courses still to come with their first day
@@ -2591,7 +2591,7 @@ the caption for screen readers only); `nlButtonLink` MUST accept `icon: chevron`
 the words); `nlNewsList` MUST accept `leadPlaceholder` (words in the photo's place while the lead
 has no photo). Each default MUST render as before.
 
-#### Scenario: The content page
+#### Scenario: The content page draws its options
 - GIVEN the content page with a lead paragraph, a boxed table without visible caption and a chevron button
 - WHEN it renders
 - THEN the intro is larger, the table is a bordered box with a grey header row and the button carries an arrow
@@ -2601,7 +2601,7 @@ has no photo). Each default MUST render as before.
 For a crumb whose route the header menu names, the breadcrumb MUST print that menu item's name
 instead of the page's title or the humanised path segment.
 
-#### Scenario: The content page
+#### Scenario: The content page breadcrumb reads like the menu
 - GIVEN the header menu names `/afval` "Afval" and the page there is titled "Afval scheiden en ophalen"
 - WHEN the breadcrumb is computed
 - THEN it reads "Home › Afval"
