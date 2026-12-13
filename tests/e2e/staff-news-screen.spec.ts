@@ -9,6 +9,9 @@
  *   is written (no call to the staff authoring route, no item stored).
  * - "Taking an item back clears the moment": a published item is taken back
  *   with "Take back" in its row menu; it is a draft without `publishedAt`.
+ * - "Editing the text keeps the item on the website": staff change the text of
+ *   an item that is on a portal's website with "Change"; a visitor still reads
+ *   it, with the new text, on that portal.
  *
  * WHAT IS REAL. The screen is the admin app's News page; the published item is
  * written and published through the staff routes (POST /api/news, PUT
@@ -119,4 +122,70 @@ test('"Take back" turns a published item into a draft without publishedAt', asyn
 		const after = await (await request.get(`${OR_OBJECTS}/newsItem/${id}`, { headers: HEADERS })).json()
 		return [after.status, after.publishedAt ?? null]
 	}).toEqual(['draft', null])
+})
+
+test('"Change" on an item that is on the website keeps it there, with the new text', async ({ page, request, browser }) => {
+	// @e2e portaliq-cms::editing-the-text-keeps-the-item-on-the-website
+	const portal = `e2e-nieuws-wijzig-${STAMP}`
+	const title = `Op de website ${STAMP}`
+	const made: string[] = []
+	for (const [schema, data] of [
+		['portal', { slug: portal, title: 'Gemeente Wijzig', status: 'published', locales: ['nl'], authentication: { modes: ['public'] } }],
+		['page', {
+			portal,
+			route: '/',
+			title: 'Home',
+			status: 'published',
+			locale: 'nl',
+			body: { type: 'grid', widgets: [{ id: 'nieuws', widgetKey: 'nlNewsList', gridX: 0, gridY: 0, gridWidth: 8, gridHeight: 2, props: { heading: 'Nieuws', limit: 4, featured: true, articleRoute: '/nieuws' } }] },
+		}],
+		['newsItem', {
+			title,
+			body: 'De oude tekst.',
+			status: 'published',
+			public: true,
+			portal,
+			publishedAt: '2026-10-02T09:00:00+02:00',
+			audienceLabel: 'hele gemeente',
+			authorRef: 'e2e-redactie',
+			target: { schoolRef: portal },
+		}],
+	] as const) {
+		const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: HEADERS, data })
+		expect(res.ok(), `creating a ${schema}: ${res.status()} ${(await res.text()).slice(0, 200)}`).toBeTruthy()
+		const row = await res.json()
+		made.push(`${schema}/${row['@self']?.id ?? row.id}`)
+	}
+	const id = made[2].split('/')[1]
+
+	try {
+		await signIn(page)
+		await page.goto(`${APP}/news`)
+		await page.getByPlaceholder(/Search in this list|Zoek/).fill(title)
+		const row = page.getByRole('row').filter({ hasText: title })
+		await expect(row).toBeVisible({ timeout: 60_000 })
+		await row.getByRole('button', { name: /Actions|Acties/ }).click()
+		await page.getByRole('menuitem', { name: /^\s*(Change|Wijzigen)\s*$/ }).click()
+		const dialog = page.getByRole('dialog', { name: /Change news item|Nieuwsbericht wijzigen/ })
+		await expect(dialog).toBeVisible()
+		await dialog.getByRole('textbox', { name: 'Text' }).fill('De nieuwe tekst.')
+		await dialog.getByRole('button', { name: 'Save' }).click()
+		await expect(dialog).toBeHidden({ timeout: 30_000 })
+
+		const stored = await (await request.get(`${OR_OBJECTS}/newsItem/${id}`, { headers: HEADERS })).json()
+		expect(stored.body).toBe('De nieuwe tekst.')
+
+		// A visitor reads it on the same portal, with the new text.
+		const visitor = await browser.newContext({ storageState: { cookies: [], origins: [] }, locale: 'nl-NL' })
+		const site = await visitor.newPage()
+		await site.goto(`/index.php/apps/portaliq/site?portal=${portal}`)
+		const lead = site.getByTestId('nl-news-lead')
+		await expect(lead.getByRole('link')).toHaveText(title)
+		await expect(lead).toContainText('De nieuwe tekst.')
+		await visitor.close()
+	} finally {
+		for (const ref of made.reverse()) {
+			await request.delete(`${OR_OBJECTS}/${ref}`, { headers: HEADERS })
+		}
+	}
 })
