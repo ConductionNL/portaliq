@@ -2191,7 +2191,7 @@ On a record page a cta label MAY hold `{field}` for any field of the open record
 
 A cta block MAY declare `messageTo`, the name of a field of the open record that holds a staff member's reference. Opening such a cta on a record page MUST keep the open record and that staff member for the browser tab, and the messages page MUST, once, open its form with the matching contact chosen in "Aan" and the form in view. When no contact matches both, it MUST choose the record's contact if there is exactly one, and no one when the record offers several. When the record offers no contact at all, it MUST choose that staff member's contact on another of the resident's records (the first, when several offer them), and no one when none does. A `messageTo` that is not a plain field name MUST be dropped.
 
-#### Scenario: Bericht aan meester Daan
+#### Scenario: Bericht aan meester Daan opens the form with the teacher chosen
 - GIVEN Vera's page with a cta `route: /mijn/messages`, label "Bericht aan {teacherName}" and `messageTo: teacherRef`, and Vera's record with `teacherRef` meester Daan
 - WHEN her father presses "Bericht aan Meester Daan"
 - THEN the messages page opens with "Meester Daan, over Vera" chosen in "Aan"
@@ -3392,7 +3392,7 @@ NOT be drawn. The portal never holds a value.
 - **WHEN** a person whose account names no company opens the overview
 - **THEN** no card "Je organisatie" is drawn
 
-#### Scenario: The English page
+#### Scenario: The English page reads the organisation card
 - **WHEN** Fenna reads the overview in English
 - **THEN** the card reads "Your organisation" with "Name" and "KVK number"
 
@@ -3455,7 +3455,7 @@ page stays generic.
 - **WHEN** Wilma Brands opens /mijn
 - **THEN** under "Je installaties" stand "Onderhoudscontract", that text and the link "Vergelijk Basis en Zeker", which opens /onderhoudscontract in the site
 
-#### Scenario: In English
+#### Scenario: In English the block note reads its English text
 - **GIVEN** the note carries `translations.en`
 - **WHEN** the page is in English
 - **THEN** it reads "Maintenance contract" with the English text and "Compare Basis and Zeker"
@@ -3542,13 +3542,13 @@ text of several lines there reads as a short list. The steps as bars SHALL read 
 `--nldesign-component-step-bar-done-color`, `-current-color` and `-todo-color` when the portal's
 `tokens` set them, and their former colours otherwise.
 
-#### Scenario: The ministry's case page as board rijkshuisstijl/PtCase
+#### Scenario: The ministrys case page as board rijkshuisstijl/PtCase lays out the steps
 - **GIVEN** portal `mijnoverheid-voorbeeld` lays out dossiq's case page `mijnZaken`: the steps as bars across the top under "Stappen", the facts under "Uw verzoek", "Documenten", "Verloop", the case's tasks aside, and a note "Uw rechten" aside
 - **WHEN** Esther van Dam opens MVZ-2026-1187
 - **THEN** the steps stand as bars across the width, done green, current blue, to do grey
 - **AND** "Uw verzoek", "Documenten" and "Verloop" stand in the main column, "Uw taken bij deze zaak" and "Uw rechten" with its three rights as a list in the side column
 
-#### Scenario: In English
+#### Scenario: In English the contributed block headings
 - **WHEN** the page is in English
 - **THEN** the headings read "Steps", "Your request", "Documents", "History" and "Your rights"
 
@@ -3622,7 +3622,7 @@ gegevens") names the person.
 - **WHEN** Esther opens a case whose status is final
 - **THEN** "Termijn" shows no day count
 
-#### Scenario: In English
+#### Scenario: In English the side-column notes
 - **WHEN** the page is in English
 - **THEN** the notes read "Term", "Day 28 of 42", "by 17 December", "Who sees this case" and "requester (you)"
 
@@ -3682,7 +3682,7 @@ collection, and a page no entry names SHALL draw the eyebrow as before.
 - **WHEN** Esther opens MVZ-2026-1187
 - **THEN** the meta line reads "Ministerie van Voorbeeldzaken · zaaknummer MVZ-2026-1187", without the case type part
 
-#### Scenario: In English
+#### Scenario: In English the record head
 - **WHEN** the page is in English, on a case whose `caseTypeName` is empty
 - **THEN** the meta line reads "Ministerie van Voorbeeldzaken · case number MVZ-2026-1187" and the intro "Submitted on 4 November 2026. You will get a decision by 30 December 2026."
 
@@ -3703,7 +3703,7 @@ A record head MAY say `back: false`: the open record then draws no way back of t
 questions, fields and a withdrawn or closed state stay. Only a boolean `false` changes either; a
 portal that says neither draws both buttons as before.
 
-#### Scenario: The ministry's case page as board rijkshuisstijl/PtCase
+#### Scenario: The ministrys case page as board rijkshuisstijl/PtCase names the trail
 - **GIVEN** portal `mijnoverheid-voorbeeld` names the trail Overzicht > Lopende zaken with `trailCurrent` "{identifier}", `back: false`, and its `citizenCase` block `withdraw: false`
 - **WHEN** Esther van Dam opens MVZ-2026-1187
 - **THEN** the crumbs read "Overzicht > Lopende zaken > MVZ-2026-1187" and no "Terug naar Mijn zaken" or "Aanvraag intrekken" button stands on the page
@@ -3772,7 +3772,7 @@ today's greeting and date. The salutation is left untranslated by the browser, l
 - **AND** a resident whose account has no salutation and who signs in for the first time
 - **THEN** the heading greets by the hour and first name and the line over it is today's date
 
-#### Scenario: A portal without the keys is unchanged
+#### Scenario: A portal without the greeting keys is unchanged
 - **GIVEN** a portal without `greetingSalutation` and `greetingDateLine`
 - **THEN** the overview reads "Goedemorgen, <first name>" under today's date, as before
 
@@ -3795,7 +3795,7 @@ no such call to action (a record read under a mandate) SHALL draw no head button
 - **WHEN** she presses "Verzoek aanvullen"
 - **THEN** the message form opens under the heading "Verzoek aanvullen", asks for her message and attachments, and sends it about MVZ-2026-1187 with the subject "Aanvulling op mijn verzoek"
 
-#### Scenario: In English
+#### Scenario: In English the record head buttons
 - **WHEN** the page is in English
 - **THEN** the buttons read "Ask a question" and "Add to your request"
 
@@ -4203,7 +4203,7 @@ that sets none of these keys SHALL render its overview as before.
 - THEN "Je organisatie" stands right of the facts check, facts stacked label over value
 - AND under it "Zo herken je KVK" on the tinted surface and "Hulp nodig?" as a plain card with its link
 
-#### Scenario: a portal without the keys is unchanged
+#### Scenario: A portal without the overview close keys is unchanged
 - GIVEN a portal with an `organisationCard` without `placement` and no `factsCheck` or `overviewAside`
 - WHEN a resident opens `/mijn`
 - THEN the company card shows under the overview as a list, as before
@@ -4264,7 +4264,7 @@ A portal MAY set `greetingComma` false and `greetingDateCapitalised` false. Unse
 - THEN the heading reads "Goedemorgen Fenna"
 - AND the date over it reads "donderdag 3 december 2026"
 
-#### Scenario: A portal without the keys is unchanged
+#### Scenario: A portal without the greeting wording keys is unchanged
 - GIVEN a portal without either key
 - WHEN its resident opens /mijn in the morning
 - THEN the heading reads "Goedemorgen, <first name>" and the date starts with a capital
@@ -4349,7 +4349,7 @@ without these keys SHALL draw as before.
   heading and a light rule under each fact
 - AND "Al je gegevens" stands at the right of the heading and opens /mijn/details
 
-#### Scenario: A link out of the site is not drawn
+#### Scenario: A detail heading link out of the site is not drawn
 - GIVEN a detail entry with link route "//example.com"
 - WHEN the layout is normalised
 - THEN the block has no link
@@ -4376,7 +4376,7 @@ A tasks block with `display: rows` MAY list a dotted path in `textFields` (`miss
 ### Requirement: Task rows and own-area buttons may take their measures from the theme
 The task rows' panel, row, text, date and badge measures, and a task row button's height, MUST read the `--nldesign-website-account-task-*` tokens, each falling back to today's value. An own-area button MUST take a plain face (edge width, weight, no underline) only when the theme sets `--nldesign-website-account-button-plain: on`.
 
-#### Scenario: The kvk set
+#### Scenario: The kvk set gives task rows and buttons the board measures
 - GIVEN the kvk token set with the board's values
 - WHEN Fenna opens /mijn
 - THEN the badge "Wacht op jou" is 24px high, weight 500, #8a4b00 on #fff3e0
@@ -4505,7 +4505,7 @@ keys SHALL draw every step, as before.
 - THEN "Zo is het gegaan" lists the four reached steps only
 - AND "3 van 4 stappen klaar" stands at the right of the heading, 14px light and muted
 
-#### Scenario: Another portal is unchanged
+#### Scenario: Another portal draws every step
 - GIVEN zuiddrecht's portal, whose layout sets neither key
 - WHEN a resident opens a case
 - THEN every step of the case type is drawn, without a count line
@@ -4609,7 +4609,7 @@ dropped. A tasks block without these keys SHALL draw its action rows, as before.
 - AND a row whose state is answered
 - THEN that row's box is ticked and its title is struck through
 
-#### Scenario: Another portal is unchanged
+#### Scenario: Another portal draws its task action rows
 - GIVEN zuiddrecht's portal, whose layout sets neither key
 - WHEN a resident opens a case
 - THEN the tasks block draws its action rows, as before
@@ -4635,7 +4635,7 @@ a person or a term bar SHALL draw as a muted note (`--nldesign-website-note-sent
 - GIVEN a case without `assigneePublicName`
 - THEN the person note is not drawn
 
-#### Scenario: Another portal is unchanged
+#### Scenario: Another portal draws its notes without a person
 - GIVEN zuiddrecht's portal, whose notes set neither key
 - WHEN a resident opens a case
 - THEN its notes draw as before
@@ -4654,7 +4654,7 @@ be dropped.
 - THEN Termijn reads "Dag 9 van 14" with "uiterlijk 15 december" at the end of the line
 - AND the bar under it is filled for 9 of 14 parts
 
-#### Scenario: Another portal is unchanged
+#### Scenario: Another portal draws large figures
 - GIVEN zuiddrecht's portal, whose notes set no `figureDisplay`
 - THEN its figures draw large, as before
 
@@ -4670,7 +4670,7 @@ type `omit` SHALL be dropped. A detail block without `omit` SHALL show every fie
 - THEN "Wat KVK heeft vastgelegd" has no "Behandeld door" pair
 - AND the side note "Behandeld door" names the team under the handler
 
-#### Scenario: Another portal is unchanged
+#### Scenario: Another portal shows every detail field
 - GIVEN zuiddrecht's portal, whose layout sets no `omit`
 - WHEN a resident opens a case
 - THEN the detail block shows every field, as before
@@ -4686,7 +4686,7 @@ record cards a note's button SHALL draw as before.
 - THEN the "Behandeld door" card's 'Vraag stellen' button is 40px tall
 - AND the head's 'Vraag stellen' stays 44px
 
-#### Scenario: Another portal is unchanged
+#### Scenario: Another portal keeps the note button height
 - GIVEN the zuiddrecht set, which does not opt in to record cards
 - THEN its buttons keep their height
 
@@ -4762,7 +4762,7 @@ set's tint note type. A note without `tone`, or with `plain`, SHALL draw as befo
 - THEN the side column ends with that note on the light accent tint, its border the same colour
 - AND it reads "KVK geeft je inschrijving door aan de Belastingdienst." with the link "Wat je verder regelt als starter"
 
-#### Scenario: Another portal is unchanged
+#### Scenario: Another portal draws its notes off the tint
 - GIVEN zuiddrecht's portal, whose notes set no `tone`
 - THEN its notes draw as before
 

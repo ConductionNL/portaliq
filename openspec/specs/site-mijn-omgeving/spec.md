@@ -288,7 +288,7 @@ set SHALL leave the menu as it was.
 - THEN each menu item is 52 px high with its label centred, the items stand 4 px apart and "Overzicht"
   is marked by a 4 px purple inset shadow and no separate bar
 
-#### Scenario: a theme without the tokens is unchanged
+#### Scenario: A theme without the menu item tokens is unchanged
 - GIVEN a theme that sets none of the five tokens
 - WHEN a resident opens a page of the portal
 - THEN the menu items keep their padding, gap and 4 px bar, and a set with the in-line bar keeps it
@@ -307,7 +307,7 @@ The own area's closing row SHALL read the optional tokens
 - THEN "Klopt je inschrijving nog?" is 22/26.4, "Je organisatie", "Zo herken je KVK" and "Hulp nodig?"
   are 20/24, and "Zo herken je KVK" has a 1px edge in its tint
 
-#### Scenario: a theme without the tokens is unchanged
+#### Scenario: A theme without the closing row tokens is unchanged
 - GIVEN a theme that sets none of the tokens
 - WHEN a resident opens `/mijn`
 - THEN the closing row's titles, spacing and tinted blocks are as before
@@ -325,7 +325,7 @@ area as it was.
 - THEN each tile title is Ciutadella 20/24, "Goedemorgen" has a 43.2 px line box and the date line
   starts 48 px under the header
 
-#### Scenario: a theme without the tokens is unchanged
+#### Scenario: A theme without the own area face tokens is unchanged
 - GIVEN a theme that sets none of the three tokens
 - WHEN a resident opens `/mijn`
 - THEN the tiles, the greeting and the column's top edge are as before
@@ -342,7 +342,7 @@ A token that is not set SHALL leave the own area as it was.
 - THEN the greeting starts 24 px inside the header container, "Wijziging doorgeven" is a square
   #aa418c button 48 px high and "Uittreksel bestellen" is outlined in #aa418c
 
-#### Scenario: a theme without the tokens is unchanged
+#### Scenario: A theme without the own area inset tokens is unchanged
 - GIVEN a theme that sets none of the five tokens
 - WHEN a resident opens `/mijn`
 - THEN the content edge and the buttons are as before
@@ -359,7 +359,7 @@ A token that is not set SHALL leave the button link as `@utrecht/button-link-css
 - WHEN Fenna opens "Bevestiging van je inschrijving" in Berichten
 - THEN "Naar de zaak" is outlined 2px in #aa418c, square, weight 500, 24px inline padding
 
-#### Scenario: a theme without the tokens is unchanged
+#### Scenario: A theme without the own area button tokens is unchanged
 - GIVEN a theme that sets none of the own-area button tokens
 - WHEN a resident opens a message with "Ga naar je zaak"
 - THEN the button link is drawn as before
