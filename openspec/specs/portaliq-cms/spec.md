@@ -685,7 +685,6 @@ each child's photo consent is specified in learniq, change
 `school-activities-staff-side`, on board `learniq/LqActivities` (decision 286).
 
 #### Scenario: A guardian sees the photo consent on their own sign-up
-@e2e exclude {needs guardian consent fixtures on a live instance; asserted in tests/Unit/Service/ActivityRosterTest.php::testTheRosterShowsPhotoConsentWherePhotosAreTaken}
 
 - **GIVEN** an activity with `photosTaken: true` and a guardian's confirmed child without photo consent on file
 - **WHEN** the guardian reads their own sign-ups
