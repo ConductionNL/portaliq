@@ -172,4 +172,3 @@ A mandate that reaches down the party tree MUST show, under "Reikt tot", one lin
 - GIVEN no organisation is recorded below KVK 10000000
 - WHEN Tom opens "Toegang tot zaken"
 - THEN "Reikt tot" lists only the company
-- @e2e exclude {covered by PortalPartyTreeResolverTest and tests/mandates-page.spec.mjs}

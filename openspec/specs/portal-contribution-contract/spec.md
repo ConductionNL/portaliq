@@ -1289,7 +1289,7 @@ A create MUST be matched to the subject's `create` action by the id the client s
 - GIVEN two create actions on one schema, a request form and a complaint form with different `defaults`
 - WHEN a resident submits the complaint form
 - THEN the object is written with the complaint form's defaults and whitelist
-- @e2e exclude covered by PHPUnit `ContributionControllerTest::testCreateWritesThroughTheActionItNames` and `tests/create-names-its-action.spec.mjs`
+- @e2e exclude the THEN is which action's defaults and whitelist the stored object carries, which no portal page shows; PHPUnit `ContributionControllerTest::testCreateWritesThroughTheActionItNames`
 
 #### Scenario: An unknown action id is refused
 
@@ -1318,7 +1318,7 @@ An anonymous create (no portal session) MUST be matched the same way, among the 
 - GIVEN two active landing-page forms
 - WHEN a visitor submits the second one
 - THEN the submission is written with the second form's whitelist and `formId`
-- @e2e exclude covered by PHPUnit `ContributionControllerTest::testAnonymousCreateWritesThroughTheFormItNames` and `tests/create-names-its-action.spec.mjs` (FormBlock)
+- @e2e exclude the THEN is the stored submission's whitelist and `formId`, which no portal page shows; PHPUnit `ContributionControllerTest::testAnonymousCreateWritesThroughTheFormItNames`
 
 #### Scenario: An unknown or unnamed form is refused
 
@@ -2432,7 +2432,7 @@ A required field is never only a marker in the form. Portaliq MUST check every r
 - GIVEN a page that still holds an older manifest, so the form let `slotId` through empty
 - WHEN the server refuses with `errors: {slotId: ""}`
 - THEN the error summary links "Tijd is verplicht." and takes focus
-- @e2e exclude client mapping, covered by node test `tests/site-form-widgets.spec.mjs` ("the server refusal of an empty required field lands in the summary of an action form")
+- @e2e exclude the GIVEN is a page still holding an older manifest while the server already refuses the field; a browser run against one current server cannot produce that skew (client mapping in `tests/site-form-widgets.spec.mjs`)
 
 ### Requirement: A draft of a create action MUST be the record itself, in status draft, and only its resident's (REQ-SMF-021)
 
@@ -3046,7 +3046,6 @@ A public detail page MAY place an app action with `requiresSignIn`. For a visito
 - **WHEN** a resident who is signed in opens the page
 - **THEN** she reads "Dit kan alleen een werkgever. Je bent op een andere manier ingelogd, dus je kunt je hier niet inschrijven."
 - **AND** the page shows no count field and no button that performs the action
-- @e2e exclude asserted in node `tests/site-public-detail.spec.mjs` over the rendered widget
 
 ### Requirement: An app joins the portal by convention alone (REQ-RSP-003)
 
@@ -3175,21 +3174,19 @@ h1, the page label and the record's reference its eyebrow) and `under: cases` (t
 passes through Mijn zaken). A block or page that declares none of these MUST render as before.
 
 #### Scenario: The keys survive normalisation and nothing else does
-@e2e exclude Static: tests/Unit/Contribution/BoardKeysTest.php and tests/zuiddrecht-resident-boards.spec.mjs
+@e2e exclude A normalisation rule on the contribution payload with no page of its own: tests/Unit/Contribution/BoardKeysTest.php
 - GIVEN a contribution whose blocks declare the keys above, some well formed and some not
 - WHEN the contribution is normalised
 - THEN each well formed key MUST be on its block or page
 - AND a malformed one (an unknown display, a tone outside the two, a non-boolean flag, a non-string turn value) MUST be dropped
 
 #### Scenario: A compact case card reads the resident's turn
-@e2e exclude Static: tests/zuiddrecht-resident-boards.spec.mjs renders the card
 - GIVEN a `cases` block with `display: compact` and `yourTurn: ['applicant']` on a collection with `turnField: portalTurn` and the value labelled "Wacht op u"
 - WHEN a row with `portalTurn: applicant` is rendered
 - THEN the tag MUST read "Wacht op u" in the warning tone
 - AND a row at another turn MUST carry its status in the info tone
 
 #### Scenario: Every moved control keeps a route
-@e2e exclude Static: tests/zuiddrecht-resident-boards.spec.mjs
 - GIVEN the Zuiddrecht pages as dossiq declares them with the keys above
 - WHEN the overview and the case page render
 - THEN Bezwaar maken, Klacht indienen, Mijn wijziging opslaan and Aanvraag intrekken MUST be on the case page
@@ -3247,7 +3244,6 @@ markup they rendered before the keys existed: the Den Haag folder card, action r
 the site's own menu groups with icons, folder cards on Mijn zaken, the page label as h1.
 
 #### Scenario: The school blocks keep their markup
-@e2e exclude Static: tests/zuiddrecht-resident-boards.spec.mjs renders each block without the keys
 - GIVEN a `cases`, `tasks`, `inbox`, `documents`, `detail` and `citizenCase` block without the keys
 - WHEN each is rendered
 - THEN none MUST carry a compact, row, list, tone or actions class
@@ -3890,7 +3886,6 @@ A collection block with `display: rows` MAY declare `headLink` with `label`, `pa
 - **AND** a resident who is not offered shillinq's salesInvoices page
 - **WHEN** the page renders
 - **THEN** the heading stands alone, without a link
-- @e2e exclude covered by node tests/open-record.spec.mjs
 
 ### Requirement: A create action may name the field that holds the session's party
 

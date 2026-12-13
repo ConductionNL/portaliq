@@ -963,7 +963,6 @@ The site header MUST name a signed-in resident by their portal account's display
 - GIVEN a portal account whose `displayName` is `999993653`, its identity number
 - WHEN the resident signs in on the site
 - THEN the session's `displayName` is empty and the account pill reads "Ingelogd"
-- @e2e exclude pinned by `SessionControllerTest::testIndexNamesThePersonNeverTheReference` and `tests/site-signed-in-shell.spec.mjs` ("the header says who is signed in")
 
 ### Requirement: The header must name the signed-in person, never their reference
 

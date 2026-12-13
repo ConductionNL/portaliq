@@ -45,7 +45,6 @@ the same language picker as the messages page.
 - GIVEN a feed item with a labelled Arabic translation of a Dutch body
 - WHEN the news item renders
 - THEN the Arabic text shows, the notice names Dutch, and a button controls the hidden original
-- @e2e exclude rendered in `tests/news-item-translation.spec.mjs`
 
 ### Requirement: A news title is translated with its body
 
