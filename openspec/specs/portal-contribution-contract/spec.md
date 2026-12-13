@@ -775,14 +775,12 @@ upload endpoint. When a file does not attach, the form SHALL keep the created
 record and SHALL name the files that did not attach.
 
 #### Scenario: The form renders a picker, not a text box
-@e2e exclude {rendered with react-dom/server in tests/schema-form-file-field.spec.mjs::renders a file input for a file field; no contribution on the e2e instance declares a `type: file` field, so a live portal has no such form to render}
 
 - **GIVEN** an action whose `attachmentRefs` is a file field with `multiple: true` and `accept: [".pdf"]`
 - **WHEN** the form renders
 - **THEN** `attachmentRefs` SHALL be an `<input type="file" multiple accept=".pdf">` with its label
 
 #### Scenario: Create first, then upload each file
-@e2e exclude {the submit flow is driven against a fake api in tests/schema-form-file-field.spec.mjs::creates then uploads each file and names a failed one}
 
 - **GIVEN** two picked files and a create that succeeds
 - **WHEN** the second upload fails
