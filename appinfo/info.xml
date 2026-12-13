@@ -202,13 +202,4 @@
         <admin>OCA\Portaliq\Settings\PortaliqAdmin</admin>
         <admin-section>OCA\Portaliq\Sections\SettingsSection</admin-section>
     </settings>
-
-    <navigations>
-        <navigation>
-            <id>portaliq</id>
-            <name>Portaliq</name>
-            <route>portaliq.dashboard.page</route>
-            <icon>app.svg</icon>
-        </navigation>
-    </navigations>
 </info>
