@@ -85,7 +85,7 @@ function createsOf(page: Page): Request[] {
 }
 
 test.describe('contact-page-question-form-and-not-found', () => {
-	// @e2e site-not-found::a-mistyped-address
+	// @e2e site-chrome::a-mistyped-address
 	test('a missing route offers the homepage, the resident area and Contact, and Contact opens the contact page', async ({
 		page,
 	}) => {
@@ -121,7 +121,7 @@ test.describe('contact-page-question-form-and-not-found', () => {
 		expect(creates).toHaveLength(0)
 	})
 
-	// @e2e site-contact-question::a-signed-in-resident-asks-a-question
+	// @e2e site-contact::a-signed-in-resident-asks-a-question
 	test('a signed-in resident sends a question and is told where to find it', async ({
 		page,
 		request,
