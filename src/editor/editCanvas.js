@@ -29,12 +29,28 @@ const GEOMETRY = ['gridX', 'gridY', 'gridWidth', 'gridHeight']
 /**
  * The controller's widgets as the editor's page.
  *
+ * Each widget carries its author-facing name as `title` when `nameOf` is
+ * given: the editor names a widget's actions menu and its remove dialog by
+ * `title`, and falls back to the type, the widget's CODE ('Acties voor
+ * nlHeading'). A stored manifest-v2 widget has no top-level `title`, so
+ * `foldEditPage` drops it again from what the editor writes back.
+ *
  * @param {Array<object>} widgets The controller's widgets (`{ id, widgetKey, slot, gridX, ..., props }`).
  * @param {number} [columns] The page's column count.
+ * @param {(key: string) => string} [nameOf] The name an author reads for a widget key.
  * @return {{version: number, columns: number, widgets: Array<object>}} The page as `cnPage` v1.
  */
-export function toEditPage(widgets, columns = 12) {
-	return toCnPage({ widgets: JSON.parse(JSON.stringify(Array.isArray(widgets) ? widgets : [])), columns }, FORMAT)
+export function toEditPage(widgets, columns = 12, nameOf = null) {
+	const page = toCnPage({ widgets: JSON.parse(JSON.stringify(Array.isArray(widgets) ? widgets : [])), columns }, FORMAT)
+	if (typeof nameOf === 'function') {
+		page.widgets.forEach((widget) => {
+			const name = nameOf(widget.type)
+			if (typeof name === 'string' && name !== '') {
+				widget.title = name
+			}
+		})
+	}
+	return page
 }
 
 /**
@@ -64,7 +80,10 @@ export function foldEditPage(widgets, page) {
 			result.layout.push(geometry)
 			return
 		}
-		result.added.push(JSON.parse(JSON.stringify(widget)))
+		const added = JSON.parse(JSON.stringify(widget))
+		// The name toEditPage lent the editor, not a stored key.
+		delete added.title
+		result.added.push(added)
 	})
 	before.forEach((widget) => {
 		if (!seen.has(String(widget.id))) {
