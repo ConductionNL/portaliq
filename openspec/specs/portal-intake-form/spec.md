@@ -99,10 +99,12 @@ The portal SHALL send a submission to its destination through OpenRegister's sub
 - **THEN** no submit reaches the destination and nothing is stored
 - @e2e exclude Ordering at the seam; covered by PHPUnit
 
-#### Scenario: A value only the destination refuses comes back on its field
-- **GIVEN** a destination property with an enum the form's own check does not know
-- **WHEN** a citizen submits a value outside it
-- **THEN** the response is 422 and that field shows the destination's message
+#### Scenario: A destination constraint the form does not carry stops the publish, not the citizen
+- **GIVEN** a destination property with an enum, or a tighter constraint, that the bound form's own field does not carry
+- **WHEN** an administrator publishes the binding
+- **THEN** the publish is refused and the preview names that property as `enum-unconstrained` or `constraint-looser` (REQ-PIFO-007)
+- **AND** tightening the destination under an already published binding has the binding unpublished (REQ-PIFO-007, "The destination schema changes under a published binding"), so no citizen submits a value only the destination refuses
+- @e2e exclude publish-time refusal in OpenRegister's form destination validator; PHPUnit `FormDestinationValidatorDestinationBehaviourTest`, `FormDestinationValidatorFieldFindingsGoldenTest` (openregister); the portal's preview wording in `tests/form-binding-preview.spec.mjs`
 
 ### Requirement: The case is created in the request and the citizen gets its reference at once (REQ-PIFO-005)
 
@@ -127,10 +129,11 @@ A valid submission SHALL create the case in the same request. The confirmation S
 - e2e: `tests/e2e/portal-intake-form-as-an-object.spec.ts`
 
 #### Scenario: A failed create is visible, not silent
-- **GIVEN** a submission the destination refuses
+- **GIVEN** a submission OpenRegister's submit service refuses (a published binding's destination can only refuse what the form itself checks, such as a missing required answer, because a looser form is never published)
 - **WHEN** it is posted
-- **THEN** the form shows why on each refused field and keeps the answers
+- **THEN** the submit is refused (400) with an error on each refused field, and the form keeps the answers
 - **AND** nothing is stored, so there is no failed entry for an administrator to chase
+- e2e: `tests/e2e/portal-intake-form-as-an-object.spec.ts` (a missing answer is a field error)
 
 #### Scenario: A destination that is down refuses, it does not queue
 - **GIVEN** the destination app is unavailable
