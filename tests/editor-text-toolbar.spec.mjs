@@ -212,6 +212,9 @@ test('the text field keeps its test id, a labelled toolbar and real buttons', ()
 		'utf8',
 	)
 	assert.match(form, /<MarkdownField\s+v-else-if="controlOf\(field\) === 'markdown'"/)
+	// The form labels the textarea; a label of the field's own doubled the
+	// accessible name ("Text Text", cov-pw-d4 13 Dec).
+	assert.doesNotMatch(source, /<label :for="id">/)
 
 	const catalogue = readFileSync(
 		join(ROOT, 'src', 'lib', 'pageWidgetCatalogue.js'),
