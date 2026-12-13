@@ -45,7 +45,7 @@ const STAMP = Date.now()
 const SUBJECT = `subject-per-record-${STAMP}`
 const VERA = `Vera ${STAMP}`
 const SAM = `Sam ${STAMP}`
-const PAGES = { absence: `Afwezigheid ${STAMP}`, grades: `Cijfers ${STAMP}` }
+const PAGES = { absence: `Afwezigheid ${STAMP}`, grades: `Cijfers ${STAMP}`, child: `Over het kind ${STAMP}` }
 
 /** What this spec wrote, as `<schema>/<id>`, removed again afterwards. */
 const created: string[] = []
@@ -104,6 +104,7 @@ test.describe('a page per record in the menu', () => {
 		request,
 	}) => {
 		// @e2e portal-contribution-contract::a-perrecord-on-another-collection-is-dropped
+		// @e2e portal-contribution-contract::a-childs-page-under-mijn-kinderen
 		const base = { subjectRef: SUBJECT, organisation: ORGANISATION }
 		await seed(request, 'portalCase', { ...base, reference: VERA, caseType: 'kind' })
 		await seed(request, 'portalCase', { ...base, reference: SAM, caseType: 'kind' })
@@ -144,6 +145,12 @@ test.describe('a page per record in the menu', () => {
 				record: { collection: kinderen, titleFields: ['reference'] },
 				perRecord: cijfers,
 				blocks: [{ type: 'richText', markdown: 'Cijfers van het gekozen kind.' }],
+			}, {
+				id: `kind-${STAMP}`,
+				label: PAGES.child,
+				perRecord: kinderen,
+				records: { collection: kinderen, titleFields: ['reference'] },
+				blocks: [{ type: 'richText', markdown: 'Alles over dit kind.' }],
 			}],
 		})
 
@@ -160,5 +167,13 @@ test.describe('a page per record in the menu', () => {
 		await expect(links(page, PAGES.grades)).toHaveCount(1)
 		await expect(group(page, VERA).getByTestId('site-resident-menu-link').filter({ hasText: PAGES.grades })).toHaveCount(0)
 		await expect(group(page, SAM).getByTestId('site-resident-menu-link').filter({ hasText: PAGES.grades })).toHaveCount(0)
+
+		// Vera's own page from the menu: her name, and no list to choose a child.
+		await group(page, VERA).getByTestId('site-resident-menu-link').filter({ hasText: PAGES.child }).click()
+		const main = page.getByTestId('contribution-page')
+		await expect(main).toContainText('Alles over dit kind.', { timeout: 30_000 })
+		await expect(main).toContainText(VERA)
+		await expect(main).not.toContainText(SAM)
+		await expect(page.getByTestId('record-switcher')).toHaveCount(0)
 	})
 })
