@@ -27,4 +27,3 @@ The Zuiddrecht set SHALL give `woo-fietspad` a planned series "Kwartaaloverzicht
 - **GIVEN** the set is installed
 - **WHEN** a handler opens the Lindelaan case's Gerelateerd tab
 - **THEN** Gepland vervolg SHALL show "Kwartaaloverzicht Woo-verzoeken" with "Reeks · volgende op 1 jan · 3 zaken eerder geopend"
-- @e2e exclude Seed data shape; covered by PHPUnit ZuiddrechtLindelaanPlannedSeriesTest
