@@ -154,5 +154,7 @@
 	"Facts of your own record": "Feiten van je eigen gegevens",
 	"The facts of one of your own records, with links to open it.": "De feiten van een van je eigen gegevens, met links om het te openen.",
 	"Health of your environment": "Gezondheid van je omgeving",
-	"One state per service of your own environment, the time of the last check and a one-line summary.": "Per dienst van je eigen omgeving de staat, de tijd van de laatste controle en een samenvatting in één regel."
+	"One state per service of your own environment, the time of the last check and a one-line summary.": "Per dienst van je eigen omgeving de staat, de tijd van de laatste controle en een samenvatting in één regel.",
+	"Availability of your environment": "Beschikbaarheid van je omgeving",
+	"The availability of your own environment over a period, one mark per day and each incident.": "De beschikbaarheid van je eigen omgeving over een periode, per dag een streepje en elke storing."
 }

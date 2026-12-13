@@ -1007,6 +1007,11 @@ export const SITE_COMPOSITIONS = [
 		why: "One state per service of the signed-in visitor's own environment as data badges whose text carries the state, under a one-line summary (client-environment-status task 4).",
 	},
 	{
+		key: 'nlOwnAvailability',
+		composes: ['Paragraph'],
+		why: "The availability of the signed-in visitor's own environment over a period: the figure, one mark per day and each incident written out with its date and duration (client-environment-status task 2, REQ-CES-004).",
+	},
+	{
 		key: 'nlQuickTasks',
 		composes: ['Link List', 'Card as Link'],
 		why: 'The tasks a portal is visited for, as one card of tiles ("Direct regelen").',

@@ -667,3 +667,46 @@ test("the own health block states each service of the visitor's own environment 
 	assert.equal(warned[1].state, 'unknown')
 	assert.equal(healthSummary([], tr).text, '', 'no rows, no summary')
 })
+
+test("the own availability block shows the period's figure, one mark per day and each incident on its day (REQ-CES-004)", async () => {
+	const { dayMarks, percentFormat, periodDays, periodIncidents, periodUptime, rowsByDay } = await import(
+		'../src/site/widgets/nlOwnAvailability/availability.js'
+	)
+	const tr = (key) => key
+	const now = new Date('2026-12-12T10:00:00Z')
+	const days = periodDays(30, now)
+	assert.equal(days.length, 30)
+	assert.equal(days[0], '2026-11-13')
+	assert.equal(days[29], '2026-12-12', 'the period ends today')
+	assert.equal(periodDays(90, now).length, 90, 'the overview tile reads 90 days')
+
+	const rows = [
+		{ environment: 'env-1', date: '2026-11-25', uptimePercent: 100, downMinutes: 0, incidents: [] },
+		{
+			environment: 'env-1',
+			date: '2026-11-26',
+			uptimePercent: 96.53,
+			downMinutes: 50,
+			incidents: [{ startedAt: '2026-11-26T08:10:00Z', minutes: 50, text: 'Werkplek' }],
+		},
+		{ environment: 'env-1', date: '2026-10-01', uptimePercent: 0, downMinutes: 1440, incidents: [{ startedAt: '2026-10-01T00:00:00Z', minutes: 1440 }] },
+		{ environment: 'env-2', date: '2026-11-27', uptimePercent: 50 },
+	]
+	const byDay = rowsByDay(rows, '')
+	assert.equal(byDay.has('2026-11-27'), false, 'one environment only')
+
+	// Scenario: An incident shows on its day.
+	const percent = percentFormat('nl-NL')
+	const marks = dayMarks(days, byDay, percent, (day) => day, tr)
+	const mark = (day) => marks.find((entry) => entry.day === day)
+	assert.equal(mark('2026-11-26').tone, 'error')
+	assert.equal(mark('2026-11-26').label, '2026-11-26: 96,53%')
+	assert.equal(mark('2026-11-25').tone, 'success')
+	assert.equal(mark('2026-12-01').tone, 'neutral', 'a day without a figure is not called up')
+	const incidents = periodIncidents(days, byDay)
+	assert.deepEqual(incidents.map((incident) => [incident.day, incident.minutes, incident.text]), [['2026-11-26', 50, 'Werkplek']], 'an incident outside the period is left out')
+
+	assert.equal(percent(periodUptime(days, byDay)), '98,27%', 'the mean of the days with a figure')
+	assert.equal(periodUptime(days, rowsByDay([], '')), null, 'no figure at all is no figure')
+	assert.equal(rowsByDay(rows, 'env-of-another-organisation').size, 0, 'another organisation\'s environment finds nothing (REQ-CES-001)')
+})

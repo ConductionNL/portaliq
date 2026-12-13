@@ -36,6 +36,10 @@ export default {
 		'Needs attention': 'Vraagt aandacht',
 		'Does not work': 'Werkt niet',
 		'Unknown': 'Onbekend',
+		// client-environment-status task 2: the availability block (REQ-CES-004)
+		'Availability per day': 'Beschikbaarheid per dag',
+		'Outage on {date}': 'Storing op {date}',
+		'{minutes} min. down on {date}': '{minutes} min. storing op {date}',
 		// capability-rows-said-and-planned T07: the messages on a case
 		Messages: 'Berichten',
 		'The messages could not be loaded.':
@@ -199,6 +203,10 @@ export default {
 		'Needs attention': 'Needs attention',
 		'Does not work': 'Does not work',
 		'Unknown': 'Unknown',
+		// client-environment-status task 2: the availability block (REQ-CES-004)
+		'Availability per day': 'Availability per day',
+		'Outage on {date}': 'Outage on {date}',
+		'{minutes} min. down on {date}': '{minutes} min. down on {date}',
 		// capability-rows-said-and-planned T07: the messages on a case
 		Messages: 'Messages',
 		'The messages could not be loaded.': 'The messages could not be loaded.',
@@ -356,6 +364,10 @@ export default {
 		'Needs attention': 'Demande de l\'attention',
 		'Does not work': 'Ne fonctionne pas',
 		'Unknown': 'Inconnu',
+		// client-environment-status task 2: the availability block (REQ-CES-004)
+		'Availability per day': 'Disponibilité par jour',
+		'Outage on {date}': 'Panne le {date}',
+		'{minutes} min. down on {date}': '{minutes} min. de panne le {date}',
 		Messages: 'Messages',
 		'The messages could not be loaded.': 'Les messages n\'ont pas pu être chargés.',
 		'There are no messages about this case yet.': 'Il n\'y a pas encore de messages sur ce dossier.',
@@ -497,6 +509,10 @@ export default {
 		'Needs attention': 'Braucht Aufmerksamkeit',
 		'Does not work': 'Funktioniert nicht',
 		'Unknown': 'Unbekannt',
+		// client-environment-status task 2: the availability block (REQ-CES-004)
+		'Availability per day': 'Verfügbarkeit pro Tag',
+		'Outage on {date}': 'Störung am {date}',
+		'{minutes} min. down on {date}': '{minutes} Min. Störung am {date}',
 		Messages: 'Nachrichten',
 		'The messages could not be loaded.': 'Die Nachrichten konnten nicht geladen werden.',
 		'There are no messages about this case yet.': 'Zu diesem Vorgang gibt es noch keine Nachrichten.',

@@ -69,6 +69,7 @@ const PUBLIC_LABELS = {
 	nlNote: 'Notitie',
 	nlOwnFacts: 'Feiten van je eigen gegevens',
 	nlOwnHealth: 'Gezondheid van je omgeving',
+	nlOwnAvailability: 'Beschikbaarheid van je omgeving',
 	nlParagraph: 'Alinea',
 	nlPortalCounts: 'Aantallen',
 	nlProductFinder: 'Productzoeker',

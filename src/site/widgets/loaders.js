@@ -80,6 +80,7 @@ export const loaders = {
 	nlRecordSwitcher: () => import('./nlRecordSwitcher/NlRecordSwitcher.vue'),
 	nlOwnFacts: () => import('./nlOwnFacts/NlOwnFacts.vue'),
 	nlOwnHealth: () => import('./nlOwnHealth/NlOwnHealth.vue'),
+	nlOwnAvailability: () => import('./nlOwnAvailability/NlOwnAvailability.vue'),
 	nlSteps: () => import('./nlSteps/NlSteps.vue'),
 	nlFileList: () => import('./nlFileList/NlFileList.vue'),
 }
@@ -103,4 +104,5 @@ export const SIGNED_IN_WIDGETS = [
 	'nlRecordSwitcher',
 	'nlOwnFacts',
 	'nlOwnHealth',
+	'nlOwnAvailability',
 ]

@@ -154,5 +154,7 @@
 	"Facts of your own record": "Fakten Ihres eigenen Datensatzes",
 	"The facts of one of your own records, with links to open it.": "Die Fakten eines Ihrer eigenen Datensätze, mit Links zum Öffnen.",
 	"Health of your environment": "Zustand Ihrer Umgebung",
-	"One state per service of your own environment, the time of the last check and a one-line summary.": "Ein Zustand je Dienst Ihrer eigenen Umgebung, die Zeit der letzten Prüfung und eine Zusammenfassung in einer Zeile."
+	"One state per service of your own environment, the time of the last check and a one-line summary.": "Ein Zustand je Dienst Ihrer eigenen Umgebung, die Zeit der letzten Prüfung und eine Zusammenfassung in einer Zeile.",
+	"Availability of your environment": "Verfügbarkeit Ihrer Umgebung",
+	"The availability of your own environment over a period, one mark per day and each incident.": "Die Verfügbarkeit Ihrer eigenen Umgebung über einen Zeitraum, eine Markierung je Tag und jede Störung."
 }

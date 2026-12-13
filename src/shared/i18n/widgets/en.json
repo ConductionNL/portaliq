@@ -154,5 +154,7 @@
 	"Facts of your own record": "Facts of your own record",
 	"The facts of one of your own records, with links to open it.": "The facts of one of your own records, with links to open it.",
 	"Health of your environment": "Health of your environment",
-	"One state per service of your own environment, the time of the last check and a one-line summary.": "One state per service of your own environment, the time of the last check and a one-line summary."
+	"One state per service of your own environment, the time of the last check and a one-line summary.": "One state per service of your own environment, the time of the last check and a one-line summary.",
+	"Availability of your environment": "Availability of your environment",
+	"The availability of your own environment over a period, one mark per day and each incident.": "The availability of your own environment over a period, one mark per day and each incident."
 }
