@@ -20,7 +20,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { missingRequired } from '../src/editor/fieldListForm.js'
+import { formLacksDestination, missingRequired } from '../src/editor/fieldListForm.js'
 import {
 	createEditHistory,
 	createPageEditor,
@@ -605,6 +605,19 @@ test('a new widget opens its dialog only with a form and an empty required field
 		'a key without a form never opens it',
 	)
 	assert.equal(configuresOnAdd(null, lookups({}, required)), false)
+})
+
+test('a new form widget with nowhere to send to opens its dialog', () => {
+	const lookups = {
+		formFor: () => ({}),
+		fieldsFor: () => [{ name: 'title', kind: 'string' }, { name: 'formId', kind: 'string' }],
+		missingRequired,
+		lacksDestination: formLacksDestination,
+	}
+	assert.equal(configuresOnAdd({ widgetKey: 'form', props: {} }, lookups), true)
+	assert.equal(configuresOnAdd({ widgetKey: 'form', props: { formId: 'f-1' } }, lookups), false)
+	const source = readFileSync(join(ROOT, 'src', 'editor', 'PageGridEditor.vue'), 'utf8')
+	assert.match(source, /lacksDestination: formLacksDestination/)
 })
 
 test('the editor configures through the kit settings window, with no inspector', () => {
