@@ -158,5 +158,7 @@
 	"Availability of your environment": "Disponibilité de votre environnement",
 	"The availability of your own environment over a period, one mark per day and each incident.": "La disponibilité de votre propre environnement sur une période, un repère par jour et chaque incident.",
 	"Recent changes to your environment": "Dernières modifications de votre environnement",
-	"The latest changes to your own environment, newest first, incidents marked apart.": "Les dernières modifications de votre propre environnement, les plus récentes d'abord, les incidents signalés à part."
+	"The latest changes to your own environment, newest first, incidents marked apart.": "Les dernières modifications de votre propre environnement, les plus récentes d'abord, les incidents signalés à part.",
+	"Apps in your environment": "Applications de votre environnement",
+	"The apps installed in your own environment with their version, the newest version and a state.": "Les applications installées dans votre propre environnement, avec leur version, la version la plus récente et un état."
 }

@@ -158,5 +158,7 @@
 	"Availability of your environment": "Beschikbaarheid van je omgeving",
 	"The availability of your own environment over a period, one mark per day and each incident.": "De beschikbaarheid van je eigen omgeving over een periode, per dag een streepje en elke storing.",
 	"Recent changes to your environment": "Laatste wijzigingen in je omgeving",
-	"The latest changes to your own environment, newest first, incidents marked apart.": "De laatste wijzigingen in je eigen omgeving, nieuwste eerst, storingen apart gemarkeerd."
+	"The latest changes to your own environment, newest first, incidents marked apart.": "De laatste wijzigingen in je eigen omgeving, nieuwste eerst, storingen apart gemarkeerd.",
+	"Apps in your environment": "Apps in je omgeving",
+	"The apps installed in your own environment with their version, the newest version and a state.": "De apps die in je eigen omgeving staan, met hun versie, de nieuwste versie en een status."
 }
