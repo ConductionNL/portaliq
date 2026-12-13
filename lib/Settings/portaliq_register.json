@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.218.0"
+        "version": "0.219.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.218.0",
+                "version": "0.219.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -3007,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.101.0",
+                "version": "0.102.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3137,6 +3137,16 @@
                                 "type": "boolean",
                                 "description": "Whether the footer shows the column with the portal's logo, name and footer text. Off leaves only the menu columns. Empty shows it.",
                                 "example": false
+                            },
+                            "layout": {
+                                "title": "Footer layout",
+                                "type": "string",
+                                "description": "How the footer is laid out: `columns` (the default) as link columns over a legal band, `bar` as one light row with the logo, the footer menus' links in a line and the colophon, as the client portal boards draw it.",
+                                "enum": [
+                                    "columns",
+                                    "bar"
+                                ],
+                                "example": "bar"
                             },
                             "colophon": {
                                 "title": "Colophon",

@@ -502,6 +502,23 @@ class PortalShellTest extends TestCase {
 		$this->assertArrayNotHasKey(key: 'brandColumn', array: $odd);
 	}//end testAFooterServesItsLightGroundAndAHiddenBrandColumn()
 
+	/**
+	 * A footer drawn as one row is served as authored, the same in every language; any other layout is not served.
+	 *
+	 * @spec openspec/changes/conduction-portal-footer-bar/specs/site-chrome/spec.md#requirement-a-portal-may-draw-its-footer-as-one-light-row
+	 */
+	public function testAFooterServesItsBarLayout(): void {
+		$footer = (new PortalShell())->footer(portal: ['footer' => ['layout' => 'bar', 'translations' => ['en' => ['colophon' => 'Example.']]]]);
+		$this->assertSame(expected: 'bar', actual: $footer['layout']);
+		$this->assertArrayNotHasKey(key: 'layout', array: $footer['translations']['en']);
+
+		$columns = (new PortalShell())->footer(portal: ['footer' => ['layout' => 'columns']]);
+		$this->assertArrayNotHasKey(key: 'layout', array: $columns);
+
+		$odd = (new PortalShell())->footer(portal: ['footer' => ['layout' => 'stack']]);
+		$this->assertArrayNotHasKey(key: 'layout', array: $odd);
+	}//end testAFooterServesItsBarLayout()
+
 	public function testThePortalsRegionsKeepAPresentEmptyKeyAndDropStyling(): void {
 		$regions = (new PortalShell())->regions(portal: ['regions' => [
 			'footer'  => [],

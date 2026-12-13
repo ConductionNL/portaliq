@@ -184,9 +184,9 @@ export function footerMenusOf(menus) {
  * renders without a guard per list.
  *
  * @param {object} site The public site record.
- * @return {object} `{description, colophon, socials, legalLinks, badges, cta, contact, ground?, brandColumn?}`;
- *   `cta` is `{label, href}` or null, `contact` is `{title, lines}` or null; `ground: 'light'` and
- *   `brandColumn: false` only when the portal set them.
+ * @return {object} `{description, colophon, socials, legalLinks, badges, cta, contact, ground?, brandColumn?, layout?}`;
+ *   `cta` is `{label, href}` or null, `contact` is `{title, lines}` or null; `ground: 'light'`,
+ *   `brandColumn: false` and `layout: 'bar'` only when the portal set them.
  *
  * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
  * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
@@ -207,6 +207,7 @@ export function footerContentOf(site) {
 		// other footer stays as it was.
 		...(footer.ground === 'light' ? { ground: 'light' } : {}),
 		...(footer.brandColumn === false ? { brandColumn: false } : {}),
+		...(footer.layout === 'bar' ? { layout: 'bar' } : {}),
 	}
 }
 
@@ -392,10 +393,43 @@ export function footerIn(footer, locale) {
 	}
 	// How the footer stands on the page is the same in every language.
 	const look = {}
-	for (const key of ['ground', 'brandColumn']) {
+	for (const key of ['ground', 'brandColumn', 'layout']) {
 		if (key in own) {
 			look[key] = own[key]
 		}
 	}
 	return { ...look, ...block }
+}
+
+/**
+ * The links of a footer drawn as one row: every menu's items in order, then
+ * each legal link whose address no menu already carries.
+ *
+ * @param {Array<object>} menus      The footer menus, `{title, items: [{name, link}]}`.
+ * @param {Array<object>} legalLinks `{label, href}` legal links.
+ * @return {Array<{label: string, href: string}>} The links, without one that names nothing or leads nowhere.
+ *
+ * @spec openspec/changes/conduction-portal-footer-bar/specs/site-chrome/spec.md#requirement-a-portal-may-draw-its-footer-as-one-light-row
+ */
+export function footerBarLinks(menus, legalLinks) {
+	const links = []
+	const seen = new Set()
+	const add = (label, href) => {
+		const text = String(label || '').trim()
+		const address = String(href || '').trim()
+		if (text === '' || address === '' || seen.has(address)) {
+			return
+		}
+		seen.add(address)
+		links.push({ label: text, href: address })
+	}
+	for (const menu of Array.isArray(menus) ? menus : []) {
+		for (const item of Array.isArray(menu?.items) ? menu.items : []) {
+			add(item?.name, item?.link)
+		}
+	}
+	for (const link of Array.isArray(legalLinks) ? legalLinks : []) {
+		add(link?.label, link?.href)
+	}
+	return links
 }
