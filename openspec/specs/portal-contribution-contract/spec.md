@@ -3888,7 +3888,6 @@ A collection block with `display: rows` MAY declare `headLink` with `label`, `pa
 - **WHEN** the client opens Mijn project
 - **THEN** "Facturen" stands beside the heading "Geld en subsidie"
 - **AND** a click on it opens the client's invoices page
-- @e2e exclude lookup and wiring covered by node tests/open-record.spec.mjs; the rendered card verified live on Mijn Zuidwaard (board zuidwaard/PtProject)
 
 #### Scenario: A page the resident is not offered
 - **GIVEN** the same block
