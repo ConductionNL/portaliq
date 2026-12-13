@@ -136,6 +136,25 @@ export function missingRequired(fields, content) {
 }
 
 /**
+ * Whether a `form` placement has nowhere to send to: no bound form row
+ * (`formId`) and no fields of its own. The visitor then sees "Dit formulier
+ * is niet beschikbaar.", so the designer treats it as unfinished: the first
+ * dialog opens on it and Cancel removes it (REQ-PIE-003).
+ *
+ * @param {string} widgetKey The widget key.
+ * @param {object} content The placement's props.
+ * @return {boolean} True for a `form` without a destination.
+ * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-widget-with-a-shared-configuration-form-must-be-configured-through-it-req-pie-003
+ */
+export function formLacksDestination(widgetKey, content) {
+	if (widgetKey !== 'form') {
+		return false
+	}
+	const values = content || {}
+	return !isFilled(values.formId) && !isFilled(values.fields)
+}
+
+/**
  * A content with its empty values left out, so a form stores what the
  * inspector stored: only the props an author set.
  *

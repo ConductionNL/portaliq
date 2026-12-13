@@ -109,6 +109,7 @@ import MarkdownField from './MarkdownField.vue'
 import PublicSourcePicker from './PublicSourcePicker.vue'
 import {
 	controlOf,
+	formLacksDestination,
 	fromControlValue,
 	missingRequired,
 	selectOptions,
@@ -292,6 +293,12 @@ export default {
 				const field = this.fields.find((entry) => entry.name === name)
 				problems.push(
 					this.t('portaliq', 'Fill in {field}.', { field: this.labelOf(field) }),
+				)
+			}
+
+			if (formLacksDestination(this.widgetKey, this.content)) {
+				problems.push(
+					this.t('portaliq', 'Add a field, or enter the id of the form to send to.'),
 				)
 			}
 

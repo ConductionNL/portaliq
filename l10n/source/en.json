@@ -4076,7 +4076,8 @@
         "Viewed as {name}": "Viewed as {name}",
         "Viewed as {name}, {role}": "Viewed as {name}, {role}",
         "Each widget shows the data of {name}.": "Each widget shows the data of {name}.",
-        "This page cannot be previewed as this account.": "This page cannot be previewed as this account."
+        "This page cannot be previewed as this account.": "This page cannot be previewed as this account.",
+        "Add a field, or enter the id of the form to send to.": "Add a field, or enter the id of the form to send to."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

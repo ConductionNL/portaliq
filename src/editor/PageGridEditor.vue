@@ -235,7 +235,7 @@ import {
 import { widgetLabel, widgetWidthLine } from '../lib/widgetLabels.js'
 import { applyEditPage, toEditPage } from './editCanvas.js'
 import { historyIntent } from './editHistory.js'
-import { missingRequired } from './fieldListForm.js'
+import { formLacksDestination, missingRequired } from './fieldListForm.js'
 import { originLine } from './mijnGrid.js'
 import {
 	BLOCKS_SECTION,
@@ -841,6 +841,7 @@ export default {
 					formFor: this.formOf,
 					fieldsFor,
 					missingRequired,
+					lacksDestination: formLacksDestination,
 				})
 			) {
 				this.configuring = { id: placement.id, isNew: true }

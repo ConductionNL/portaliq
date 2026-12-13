@@ -4161,7 +4161,8 @@ OC.L10N.register(
         "Viewed as {name}": "Bekeken als {name}",
         "Viewed as {name}, {role}": "Bekeken als {name}, {role}",
         "Each widget shows the data of {name}.": "Elke widget toont de gegevens van {name}.",
-        "This page cannot be previewed as this account.": "Deze pagina kan niet bekeken worden als dit account."
+        "This page cannot be previewed as this account.": "Deze pagina kan niet bekeken worden als dit account.",
+        "Add a field, or enter the id of the form to send to.": "Voeg een veld toe, of vul het id in van het formulier waar het naartoe gaat."
     },
     "nplurals=2; plural=(n != 1);"
 )
