@@ -2908,7 +2908,7 @@ names none keeps the card as it was.
 The site SHALL read the room above and under rows on a band, the gap between grid cells and the
 gap in a stack of cells from set tokens, with 40px, 8px and 1rem as the defaults.
 
-#### Scenario: A set without the tokens
+#### Scenario: A set without the band and grid tokens
 - **GIVEN** a portal whose set names none of these tokens
 - **WHEN** a visitor opens a page with rows on a band
 - **THEN** the band keeps 40px above and under its rows and the cells keep their gaps
@@ -2946,7 +2946,7 @@ look's heading at `--nldesign-website-heading-2-font-size`, a list of checks in
 - **WHEN** a visitor opens the start page
 - **THEN** "Inloggen bij Mijn KVK" is 44px, each task name 20px and the "Inloggen" button purple
 
-#### Scenario: A set without the tokens
+#### Scenario: A set without the start page tokens
 - **GIVEN** a portal on a set that names none of these tokens
 - **WHEN** a visitor opens its start page
 - **THEN** the headings, the list and the button look as before
@@ -3017,7 +3017,7 @@ The buttons of a toned note and of a sign-in page block SHALL be as high as `--n
 - WHEN a visitor opens Mijn KVK's start page or sign-in page
 - THEN "Veelgestelde vragen" and "Bel of chat" in the help block are 48px high
 
-#### Scenario: A set without the token
+#### Scenario: A set without the block button height
 - GIVEN a set that does not set `--nldesign-website-block-button-height`
 - WHEN a visitor opens a page with a toned note or sign-in blocks
 - THEN their buttons are 44px high, as before
@@ -3045,7 +3045,7 @@ The site SHALL read the sign-in page's inline room and top room inside the own a
 - THEN the title "Inloggen bij Mijn KVK" starts at x 114 on a 1440px screen
 - AND Fenna's overview, once she is signed in, still starts at x 138
 
-#### Scenario: A set without the tokens
+#### Scenario: A set without the sign-in room tokens
 - GIVEN a set that names neither token
 - WHEN a visitor opens the sign-in page
 - THEN it keeps the signed-in content's room, as before
@@ -3071,7 +3071,7 @@ A resident page's own title SHALL stand on `--nldesign-website-account-title-lin
 - WHEN Fenna opens Berichten in Mijn KVK
 - THEN the title "Berichten" is 36px on a 43.2px line, 216px from the top of the page
 
-#### Scenario: A set without the token
+#### Scenario: A set without the own-area title line
 - GIVEN a set that does not set `--nldesign-website-account-title-line-height`
 - WHEN a resident opens Mijn zaken
 - THEN its title stands on the page title's line height, as before
@@ -3084,7 +3084,7 @@ On a site with a designed header, the button of an outline sign-in card SHALL be
 - WHEN a visitor opens Mijn KVK's start page
 - THEN "Inloggen" in the "Mijn KVK" card is set in 500
 
-#### Scenario: A set without the token
+#### Scenario: A set without the sign-in button weight
 - GIVEN a set that does not set `--nldesign-website-signin-button-font-weight`
 - WHEN a visitor opens a page with an outline sign-in card
 - THEN its button is set in 600, as before
