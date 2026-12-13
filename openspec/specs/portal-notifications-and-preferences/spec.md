@@ -186,13 +186,11 @@ A resident MUST be able to delete one or several of their own inbox messages. Po
 - GIVEN the question is on the page
 - WHEN the parent presses "Annuleren"
 - THEN nothing is deleted
-- @e2e exclude pinned by the node test "deleting one message asks first on the page, and Cancel deletes nothing"
 
 #### Scenario: Several messages at once
 - GIVEN three notices
 - WHEN the parent chooses "Alles selecteren", "Verwijderen (3 geselecteerd)" (board Berichten) and confirms
 - THEN all three are deleted and the unread count follows
-- @e2e exclude pinned by the node test "deleting the selected messages removes them, updates the count and says so"
 
 #### Scenario: Another resident's message is never deleted
 - GIVEN a message id that belongs to another resident, or is shared with one

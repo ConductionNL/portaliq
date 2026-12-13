@@ -135,7 +135,6 @@ be withdrawable from the same surface via
 - **GIVEN** a queued proposal the guardian made, shown in their own proposals list
 - **WHEN** the guardian withdraws it
 - **THEN** `POST /portal/api/proposals/{id}/withdraw` is called and the list no longer offers a withdraw action on it
-- @e2e exclude frontend/backend already covered — `ProposalService::withdraw()` PHPUnit, this scenario asserts the button's presence follows state
 
 ### Requirement: A colleague who may read a record proposes from the queue widget (REQ-CPC-001)
 
