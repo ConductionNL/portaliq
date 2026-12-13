@@ -49,7 +49,7 @@ class PublicSourceScope implements PublicSourceScopeInterface {
 	 *
 	 * @var array<string, string>
 	 */
-	public const REGISTERS = ['page' => 'portaliq', 'glossaryTerm' => 'portaliq', 'publication' => 'opencatalogi'];
+	public const REGISTERS = ['page' => 'portaliq', 'glossaryTerm' => 'portaliq', 'publication' => 'publication'];
 
 	/**
 	 * The most routes a portal may leave out.
