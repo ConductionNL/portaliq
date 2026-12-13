@@ -203,4 +203,85 @@ test.describe('the designer\'s widget picker', () => {
 			expect(lines.length, `${key}'s miniature is not blank: ${JSON.stringify(lines)}`).toBeGreaterThan(3)
 		}
 	})
+	// @e2e portal-page-designer::a-form-intake-report-or-list-block-draws-its-sample
+	test('the form, intake, report, list and section cards draw their samples and send nothing, also when submitted', async ({ page }) => {
+		const { picker, requests } = await openPicker(page)
+		// What each miniature draws, from its sample (portalWidgetEntries.js).
+		// The assistant is left out: its card is offered only while the portal
+		// offers the assistant (assistantAvailable()), a flag only the public
+		// site shell sets, so the admin designer has no assistant card.
+		const samples: Record<string, string[]> = {
+			form: ['Naam', 'E-mailadres', 'Uw bericht', 'Versturen'],
+			intakeCatalogue: ['Aanvragen en meldingen', 'Wonen', 'Parkeervergunning', 'Extra container', 'Ondernemen', 'Terrasvergunning'],
+			intakeForm: ['Extra container aanvragen', 'Adres', 'Soort container', 'Toelichting'],
+			intakeStatus: ['AV-2026-0142'],
+			contactForm: ['Stel uw vraag, wij antwoorden binnen vijf werkdagen.', 'Onderwerp', 'Uw vraag'],
+			publicRecords: ['Overzichten', 'Stemmingen 2026', '24 stemmingen', 'Ingekomen stukken', 'Moties en amendementen'],
+			report: ['Zag u iets dat niet in orde is? Meld het hier, ook zonder account.', 'U krijgt een code om uw melding te volgen.', 'Wij reageren binnen tien werkdagen.'],
+			reportThread: ['Lantaarnpaal brandt niet', 'In behandeling', 'De lantaarnpaal brandt al een week niet.', 'Dank u. Een monteur komt deze week langs.'],
+			section: ['Over de gemeente', 'Een band over de hele breedte, met een kop en een korte tekst.'],
+		}
+		for (const [key, words] of Object.entries(samples)) {
+			const card = picker.getByTestId(`cn-widget-picker-card-${key}`)
+			await card.scrollIntoViewIfNeeded()
+			await expect(card, `${key} has a card`).toBeVisible()
+			const miniature = card.getByTestId(`cn-widget-miniature-${key}`)
+			// The miniature draws the widget, not the card's icon.
+			await expect(miniature, `${key} draws a miniature`).toHaveAttribute('data-state', 'ready')
+			for (const word of words) {
+				await expect(miniature, `${key} draws its sample`).toContainText(word)
+			}
+			await expect(miniature).not.toContainText(NOT_A_SAMPLE)
+		}
+		await page.waitForLoadState('networkidle')
+
+		// Submit every form these miniatures draw. The miniature is inert to the
+		// pointer, so submit it the way a script would; a sample must still
+		// read, store, report or send nothing.
+		const before = requests.length
+		const miniatures = Object.keys(samples).map((key) => `[data-testid="cn-widget-miniature-${key}"] form`).join(', ')
+		const submitted = await picker.locator(miniatures).evaluateAll((forms) => {
+			for (const form of forms as HTMLFormElement[]) {
+				form.requestSubmit()
+			}
+			return forms.length
+		})
+		expect(submitted, 'miniature forms submitted').toBeGreaterThanOrEqual(6)
+		await page.waitForTimeout(1_000)
+		await page.waitForLoadState('networkidle')
+		const sent = requests.slice(before).filter((u) => !/\.(js|mjs|css|svg|png|woff2?)(\?|$)/.test(u))
+		expect(sent, 'requests a submitted sample must not make').toEqual([])
+		expect(requests.filter((u) => /\/api\/(intake|forms?|reports?|contact|submissions?|records)\b/i.test(u)), 'reads a sample must not make').toEqual([])
+		// No miniature turned into a sent or failed state.
+		for (const key of Object.keys(samples)) {
+			await expect(picker.getByTestId(`cn-widget-miniature-${key}`)).not.toContainText(/verzonden|is sent|has been sent|could not be sent|kon niet worden verzonden/i)
+		}
+	})
+
+	// @e2e portal-page-designer::a-widget-that-reads-its-data-draws-a-sample-instead
+	test('the language choice, publication counts and start tiles cards draw their samples without a request', async ({ page }) => {
+		const { picker, requests } = await openPicker(page)
+		const samples: Record<string, string[]> = {
+			nlLanguageNav: ['Nederlands', 'English'],
+			nlPortalCounts: ['Openbare informatie', '128', 'Besluiten', '46', 'Rapporten', '312', 'Vergaderstukken', '9', 'Convenanten'],
+			nlStartTiles: ['Waar ben je naar op zoek?', 'Parkeervergunning aanvragen', 'Verhuizing doorgeven', 'Afvalpas aanvragen'],
+		}
+		for (const [key, words] of Object.entries(samples)) {
+			const card = picker.getByTestId(`cn-widget-picker-card-${key}`)
+			await card.scrollIntoViewIfNeeded()
+			await expect(card, `${key} has a card`).toBeVisible()
+			const miniature = card.getByTestId(`cn-widget-miniature-${key}`)
+			await expect(miniature, `${key} draws a miniature`).toHaveAttribute('data-state', 'ready')
+			for (const word of words) {
+				await expect(miniature, `${key} draws its sample`).toContainText(word)
+			}
+			// Never an empty state.
+			await expect(miniature).not.toContainText(NOT_A_SAMPLE)
+			await expect(miniature).not.toContainText(/nog niets|nothing yet|no tiles|geen tegels|geen publicaties|no publications/i)
+		}
+		await page.waitForLoadState('networkidle')
+		// The counts read the federation search, the tiles the content API, the language
+		// choice the portal's locales: none of them asks.
+		expect(requests.filter((u) => /federation\/publications|start-tiles|locales|languages/i.test(u)), 'requests a sample must not make').toEqual([])
+	})
 })
