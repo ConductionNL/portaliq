@@ -147,7 +147,17 @@ final class PortalHiddenFields {
 			return $rows;
 		}
 
-		return array_map(static fn (mixed $row): mixed => is_array($row) === true ? array_diff_key($row, array_flip($fields)) : $row, $rows);
+		$hidden = array_flip($fields);
+		return array_map(
+			static function (mixed $row) use ($hidden): mixed {
+				if (is_array($row) === false) {
+					return $row;
+				}
+
+				return array_diff_key($row, $hidden);
+			},
+			$rows
+		);
 	}//end rows()
 
 	/**
@@ -185,7 +195,11 @@ final class PortalHiddenFields {
 
 		if (is_array($entry) === true) {
 			$named = ($entry['field'] ?? $entry['key'] ?? null);
-			return is_string($named) === true ? $named : null;
+			if (is_string($named) === true) {
+				return $named;
+			}
+
+			return null;
 		}
 
 		return null;

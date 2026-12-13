@@ -86,6 +86,10 @@ final class CollectionAppStoreKey {
 	 * @return string|null
 	 */
 	private static function name(mixed $value): ?string {
-		return (is_string($value) === true && preg_match(self::NAME, $value) === 1) ? $value : null;
+		if (is_string($value) === true && preg_match(self::NAME, $value) === 1) {
+			return $value;
+		}
+
+		return null;
 	}//end name()
 }//end class

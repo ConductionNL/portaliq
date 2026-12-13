@@ -85,7 +85,10 @@ class ClientContactsListener implements IEventListener {
 	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md
 	 */
 	public function handle(Event $event): void {
-		if (is_a($event, self::EVENT) === false || method_exists($event, 'getClientId') === false || method_exists($event, 'setContacts') === false) {
+		if (is_a($event, self::EVENT) === false
+			|| method_exists($event, 'getClientId') === false
+			|| method_exists($event, 'setContacts') === false
+		) {
 			return;
 		}
 
@@ -96,7 +99,12 @@ class ClientContactsListener implements IEventListener {
 
 		$only = [];
 		if (method_exists($event, 'getSubjectRefs') === true) {
-			$only = array_values(array_filter((array)$event->getSubjectRefs(), static fn (mixed $ref): bool => is_string($ref) === true && $ref !== ''));
+			$only = array_values(
+				array_filter(
+					(array)$event->getSubjectRefs(),
+					static fn (mixed $ref): bool => is_string($ref) === true && $ref !== ''
+				)
+			);
 		}
 
 		try {
@@ -122,13 +130,18 @@ class ClientContactsListener implements IEventListener {
 				continue;
 			}
 
+			$lastActive = null;
+			if (is_string($account['lastLoginAt'] ?? null) === true) {
+				$lastActive = $account['lastLoginAt'];
+			}
+
 			$role   = self::roleOf(account: $account);
 			$rows[] = [
 				'subjectRef'      => $subjectRef,
 				'name'            => trim((string)($account['displayName'] ?? '')),
 				'role'            => $role,
 				'isAdministrator' => $role === self::ADMINISTRATOR,
-				'lastActive'      => (is_string($account['lastLoginAt'] ?? null) === true) ? $account['lastLoginAt'] : null,
+				'lastActive'      => $lastActive,
 			];
 		}
 
@@ -143,6 +156,10 @@ class ClientContactsListener implements IEventListener {
 	 * @return string
 	 */
 	public static function roleOf(array $account): string {
-		return (($account['clientRole'] ?? null) === self::ADMINISTRATOR) ? self::ADMINISTRATOR : 'member';
+		if (($account['clientRole'] ?? null) === self::ADMINISTRATOR) {
+			return self::ADMINISTRATOR;
+		}
+
+		return 'member';
 	}//end roleOf()
 }//end class

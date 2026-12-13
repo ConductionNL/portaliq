@@ -71,7 +71,13 @@ class AppStoreLines {
 
 			$newest = $this->store->newest(nextcloudVersion: (string)($row[$config['platformField']] ?? ''));
 			$rows[$index][$config['field']] = array_map(
-				static fn (mixed $line): mixed => is_array($line) === true ? self::marked(line: $line, newest: $newest, config: $config) : $line,
+				static function (mixed $line) use ($newest, $config): mixed {
+					if (is_array($line) === false) {
+						return $line;
+					}
+
+					return self::marked(line: $line, newest: $newest, config: $config);
+				},
 				$row[$config['field']]
 			);
 		}
@@ -99,7 +105,10 @@ class AppStoreLines {
 		}
 
 		$installed = (string)($line[$config['installedKey']] ?? '');
-		$state     = ($installed !== '' && version_compare($available, $installed, '>') === true) ? 'update' : 'current';
+		$state     = 'current';
+		if ($installed !== '' && version_compare($available, $installed, '>') === true) {
+			$state = 'update';
+		}
 
 		return $line + ['availableVersion' => $available, 'availableVersionState' => $state];
 	}//end marked()

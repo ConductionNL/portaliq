@@ -65,7 +65,11 @@ final class EndpointCollectionSource {
 
 			$declared = $collection[self::KEY];
 			unset($collection[self::KEY]);
-			$actionId = (is_array($declared) === true) ? ($declared['action'] ?? null) : null;
+			$actionId = null;
+			if (is_array($declared) === true) {
+				$actionId = ($declared['action'] ?? null);
+			}
+
 			if ($app !== '' && is_string($actionId) === true && $this->readable(actions: $actions, id: $actionId) === true) {
 				$collection[self::KEY] = ['app' => $app, 'action' => $actionId];
 			}

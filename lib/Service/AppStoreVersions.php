@@ -98,7 +98,11 @@ class AppStoreVersions {
 		$key  = 'appstore-newest-' . $platform;
 		$kept = $this->cache()->get($key);
 		if (is_array($kept) === true) {
-			return ($kept['failed'] ?? false) === true ? null : (array)($kept['versions'] ?? []);
+			if (($kept['failed'] ?? false) === true) {
+				return null;
+			}
+
+			return (array)($kept['versions'] ?? []);
 		}
 
 		$versions = $this->read(platform: $platform);
@@ -144,13 +148,21 @@ class AppStoreVersions {
 	public static function newestOf(array $apps): array {
 		$newest = [];
 		foreach ($apps as $app) {
-			$id = (is_array($app) === true) ? ($app['id'] ?? null) : null;
+			$id = null;
+			if (is_array($app) === true) {
+				$id = ($app['id'] ?? null);
+			}
+
 			if (is_string($id) === false || $id === '') {
 				continue;
 			}
 
 			foreach ((array)($app['releases'] ?? []) as $release) {
-				$version = (is_array($release) === true) ? ($release['version'] ?? null) : null;
+				$version = null;
+				if (is_array($release) === true) {
+					$version = ($release['version'] ?? null);
+				}
+
 				if (is_string($version) === false || ($release['isNightly'] ?? false) === true || str_contains($version, '-') === true) {
 					continue;
 				}
