@@ -731,7 +731,9 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
             'name' => 'retiredBundle#redirect',
             'url' => '/woo/{path}',
             'verb' => 'GET',
-            'requirements' => ['path' => '.+'],
+            // '.*', not '.+': the bundle's own root '/woo/' (with its slash)
+            // must redirect too, not fall through to the admin catch-all.
+            'requirements' => ['path' => '.*'],
             'defaults' => ['path' => ''],
             'postfix' => 'path',
         ],
