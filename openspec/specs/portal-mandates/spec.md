@@ -166,7 +166,6 @@ A mandate that reaches down the party tree MUST show, under "Reikt tot", one lin
 - AND Tom holds a mandate for KVK 10000000 with reach `tree`
 - WHEN Tom opens "Toegang tot zaken"
 - THEN "Reikt tot" lists the company at "niveau 1, de organisatie van de machtiging" and the two others at "niveau 2, eronder"
-- @e2e exclude {the tree needs a party schema with a parent recorded; covered by MandateControllerTest and tests/mandates-page.spec.mjs}
 
 #### Scenario: Without a recorded tree only the company is listed
 - GIVEN no organisation is recorded below KVK 10000000
