@@ -206,3 +206,35 @@ test('without the sign-in button weight the outline card\'s button is set in 600
 	await expect(button).toHaveText('Inloggen')
 	expect(await button.evaluate((element) => getComputedStyle(element).fontWeight)).toBe('600')
 })
+
+test('a set without the full-bleed option keeps the band on the page column, its ground reaching the edge by its shadow', async ({ page }) => {
+	// @e2e portaliq-cms::another-set
+	await page.goto(`${SITE}?portal=${PLAIN}`)
+	await expect(page.getByTestId('site-header')).toBeVisible()
+
+	expect(await tokens(page, ['--nldesign-website-band-full-bleed'])).toEqual([''])
+
+	const band = page.locator('[data-row-band="primary-light"]')
+	await expect(band).toHaveCount(1)
+	const width = await page.evaluate(() => document.documentElement.clientWidth)
+	const column = await box(band)
+	expect(column.width, 'the band is the page column, not the page').toBeLessThan(width - 40)
+	expect(column.x).toBeGreaterThan(20)
+
+	const paint = await band.evaluate((element) => {
+		const style = getComputedStyle(element)
+		return { ground: style.backgroundColor, shadow: style.boxShadow, clip: style.clipPath }
+	})
+	expect(paint.ground).not.toMatch(/^(rgba\(0, 0, 0, 0\)|transparent)$/)
+	// The shadow is a spread in the band's own ground, clipped to its height.
+	expect(paint.shadow).toContain(paint.ground)
+	expect(paint.shadow).not.toBe('none')
+	expect(paint.clip).toMatch(/^inset\(0(px)? -/)
+
+	// What the shadow paints at the viewport's left edge, beside the band.
+	const edge = await page.evaluate(({ y }) => {
+		const probe = document.elementFromPoint(2, y)
+		return probe ? getComputedStyle(probe).backgroundColor : ''
+	}, { y: column.y + column.height / 2 })
+	expect(edge, 'no element of its own paints the edge').toMatch(/^(rgba\(0, 0, 0, 0\)|transparent|rgb\(255, 255, 255\))$/)
+})
