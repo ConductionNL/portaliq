@@ -165,6 +165,23 @@ class PageMenuKeysTest extends TestCase {
 		}
 	}//end testABadgeNamesACollectionOfTheContribution()
 
+	/**
+	 * A badge may count only the rows whose field holds a named value: keepiq
+	 * counts the handovers that wait. A malformed `where` is dropped, the
+	 * count stays.
+	 *
+	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md
+	 */
+	public function testABadgeMayCountOnlyTheRowsItNames(): void {
+		$pages = $this->pages([$this->page(['badge' => ['collection' => 'parentGrades', 'where' => ['status' => 'sent', 'kind' => ['a', 'b'], 'bad field' => 'x', 'nested' => [['x']], 'empty' => []]]])]);
+		$this->assertSame(['collection' => 'parentGrades', 'where' => ['status' => ['sent'], 'kind' => ['a', 'b']]], $pages[0]['badge']);
+
+		foreach ([['sent'], 'sent', ['status' => ['x' => 'sent']]] as $bad) {
+			$pages = $this->pages([$this->page(['badge' => ['collection' => 'parentGrades', 'where' => $bad]])]);
+			$this->assertSame(['collection' => 'parentGrades'], $pages[0]['badge'], (string)json_encode($bad));
+		}
+	}//end testABadgeMayCountOnlyTheRowsItNames()
+
 	public function testAHomeSectionIsKeptOnlyWhenTrueAndNeverBesideHome(): void {
 		$this->assertTrue($this->pages([$this->page(['homeSection' => true])])[0]['homeSection']);
 		$this->assertArrayNotHasKey('homeSection', $this->pages([$this->page(['homeSection' => 'yes'])])[0]);

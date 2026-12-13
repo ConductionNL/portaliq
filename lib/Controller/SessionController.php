@@ -68,6 +68,8 @@ use OCP\IUserSession;
 use OCA\Portaliq\Kernel\Contracts\ContactAddressValuesInterface;
 use OCA\Portaliq\Kernel\Contracts\RequestedPortalInterface;
 use OCA\Portaliq\Kernel\Contracts\SiteReturnAddressInterface;
+use OCA\Portaliq\Service\Identity\ClientContactLink;
+use OCA\Portaliq\Service\Identity\NextcloudSecondStep;
 
 /**
  * Public auth-edge endpoints for the portal SPA.
@@ -274,6 +276,8 @@ class SessionController extends Controller {
 	 * @param OrganisationLoginConfigInterface|null $loginConfig The route per provider
 	 *                                                  (signin-integriq-broker-login).
 	 * @param NextcloudRegistrationDoorInterface|null $residents Admits a resident's first account (REQ-NCL-003).
+	 * @param ClientContactLink|null $clientLink Stamps the client claims from the contact person (client-organisation-users).
+	 * @param NextcloudSecondStep|null $secondStep The trust a passed second step earns (client-organisation-users).
 	 */
 	public function __construct(
 		IRequest $request,
@@ -292,6 +296,8 @@ class SessionController extends Controller {
 		private readonly SiteReturnAddressInterface $siteReturnAddress,
 		private readonly ?OrganisationLoginConfigInterface $loginConfig = null,
 		private readonly ?NextcloudRegistrationDoorInterface $residents = null,
+		private readonly ?ClientContactLink $clientLink = null,
+		private readonly ?NextcloudSecondStep $secondStep = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -1279,7 +1285,12 @@ class SessionController extends Controller {
 			return new JSONResponse(['error' => 'no_portal_account'], Http::STATUS_FORBIDDEN);
 		}
 
-		$issued = $this->issueNextcloudSession(uid: $uid, account: $account, portal: (string)($site['slug'] ?? ''));
+		// A client's account reads its client claims from its contact person
+		// before the session is minted (client-organisation-users).
+		$account = ($this->clientLink?->refresh(portal: $site, account: $account) ?? $account);
+		$trust   = ($this->secondStep?->trustFor(portal: $site, user: $this->userSession->getUser()) ?? NextcloudSecondStep::LOW);
+
+		$issued = $this->issueNextcloudSession(uid: $uid, account: $account, portal: (string)($site['slug'] ?? ''), trust: $trust);
 		if ($issued === null) {
 			return new JSONResponse(['error' => 'not_configured'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
@@ -1296,12 +1307,14 @@ class SessionController extends Controller {
 	 * @param string               $uid     The signed-in Nextcloud user.
 	 * @param array<string, mixed> $account The user's active portal account.
 	 * @param string               $portal  The portal the user signs in on; the session is bound to it.
+	 * @param string               $trust   `low`, or `substantial` after a second step the portal accepts.
 	 *
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-session-must-be-scoped-to-the-portal-that-minted-it
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md
 	 */
-	private function issueNextcloudSession(string $uid, array $account, string $portal = ''): ?array {
+	private function issueNextcloudSession(string $uid, array $account, string $portal = '', string $trust = NextcloudSecondStep::LOW): ?array {
 		$audience = (string)($account['audience'] ?? 'client');
 		return $this->session->issueSession(
 			subjectRef: $uid,
@@ -1310,8 +1323,9 @@ class SessionController extends Controller {
 			// A username and password on this instance is an eIDAS-'low'
 			// assurance, the same as dev-login and deliberately BELOW DigiD:
 			// a portal gating on trust must not be fooled by the fact that
-			// this login felt more effortful.
-			trust: 'low',
+			// this login felt more effortful. Only a passed second step on a
+			// portal that accepts it raises it (NextcloudSecondStep).
+			trust: $trust,
 			roles: [$audience . ':read'],
 			// The way in, so a media group can ask OpenRegister as this
 			// account (documents-grouped-per-record task 3).

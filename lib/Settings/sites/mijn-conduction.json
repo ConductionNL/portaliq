@@ -1,5 +1,5 @@
 {
-	"$comment": "The client portal of Conduction at mijn.conduction.nl, after the boards conduction/PtHeader, PtFooter, PtSignIn, PtHome, PtTickets, PtDocuments, PtMessages and PtTeam (design-system main ed177448). Runs beside mijn-commonground on one instance (cloud.conduction.nl): see docs/operations/two-client-portals-on-one-instance.md. Read by ExampleSiteInstaller for `occ portaliq:example-site:install mijn-conduction`. The host is not claimed here: an operator adds and verifies mijn.conduction.nl on the portal. Tickets are pipelinq clientRequests, contracts pipelinq clientContracts, invoices shillinq salesInvoices, messages the portal inbox. The pages Omgeving and Team of the header, and the request for an app, wait for the changes client-environment-status, client-organisation-users and client-plan-order; until then the menu shows only what is built.",
+	"$comment": "The client portal of Conduction at mijn.conduction.nl, after the boards conduction/PtHeader, PtFooter, PtSignIn, PtHome, PtTickets, PtDocuments, PtMessages, PtEnvironment, PtCredentials, PtRequest and PtTeam (design-system main). Runs beside mijn-commonground on one instance (cloud.conduction.nl): see docs/operations/two-client-portals-on-one-instance.md. Read by ExampleSiteInstaller for `occ portaliq:example-site:install mijn-conduction`. The host is not claimed here: an operator adds and verifies mijn.conduction.nl on the portal. Tickets are pipelinq organisationRequests, contracts pipelinq contracts, invoices shillinq salesInvoices, messages the portal inbox. Een app of omgeving aanvragen (/aanvragen) writes the request as a pipelinq ticket through createRequest, category Sales; there is no platform order API. Omgeving holds stackiq's clientEnvironments and clientMaintenance and keepiq's credentialHandovers; a group shows once its app contributes the page, so the menu never names what is not there. clientLink links each account to its pipelinq contact by verified e-mail and stamps the client claims the stackiq, pipelinq and keepiq collections scope by; secondStepTrust lets a passed Nextcloud second step reveal handed-over credentials.",
 	"id": "mijn-conduction",
 	"name": "Mijn Conduction",
 	"description": "The client portal of Conduction: a client sees their tickets, documents, invoices and messages, in the conduction-new house style.",
@@ -22,6 +22,7 @@
 				"nextcloud"
 			],
 			"minTrust": "low",
+			"secondStepTrust": "substantial",
 			"modeLabels": {
 				"nextcloud": {
 					"title": "Met je e-mailadres",
@@ -60,6 +61,14 @@
 			}
 		},
 		"accountLabel": "Mijn Conduction",
+		"clientLink": {
+			"app": "pipelinq",
+			"register": "pipelinq",
+			"contactSchema": "contact",
+			"emailField": "email",
+			"clientField": "client",
+			"clientSchema": "client"
+		},
 		"help": {
 			"intro": "Hulp nodig?",
 			"phone": "085 303 6840",
@@ -84,7 +93,14 @@
 						"en": "Tickets"
 					},
 					"items": [
-						"pipelinq:clientRequests"
+						"pipelinq:organisationRequests",
+						{
+							"name": "App of omgeving aanvragen",
+							"names": {
+								"en": "Ask for an app or environment"
+							},
+							"link": "/aanvragen"
+						}
 					]
 				},
 				{
@@ -93,7 +109,7 @@
 						"en": "Documents"
 					},
 					"items": [
-						"pipelinq:clientContracts",
+						"pipelinq:contracts",
 						"shillinq:salesInvoices"
 					]
 				},
@@ -107,9 +123,20 @@
 					]
 				},
 				{
-					"title": "Account en team",
+					"title": "Omgeving",
 					"titles": {
-						"en": "Account and team"
+						"en": "Environment"
+					},
+					"items": [
+						"stackiq:clientEnvironments",
+						"stackiq:clientMaintenance",
+						"keepiq:credentialHandovers"
+					]
+				},
+				{
+					"title": "Team",
+					"titles": {
+						"en": "Team"
 					},
 					"items": [
 						"details",
@@ -118,17 +145,29 @@
 				}
 			],
 			"labels": {
-				"pipelinq:clientRequests": {
+				"pipelinq:organisationRequests": {
 					"nl": "Tickets",
 					"en": "Tickets"
 				},
-				"pipelinq:clientContracts": {
+				"pipelinq:contracts": {
 					"nl": "Contracten",
 					"en": "Contracts"
 				},
 				"shillinq:salesInvoices": {
 					"nl": "Facturen",
 					"en": "Invoices"
+				},
+				"stackiq:clientEnvironments": {
+					"nl": "Je omgeving",
+					"en": "Your environment"
+				},
+				"stackiq:clientMaintenance": {
+					"nl": "Onderhoud en updates",
+					"en": "Maintenance and updates"
+				},
+				"keepiq:credentialHandovers": {
+					"nl": "Toegangsgegevens",
+					"en": "Access details"
 				}
 			},
 			"leaveOut": [
@@ -168,8 +207,8 @@
 				"shillinq:subscriptions",
 				"planninq:clientProjects",
 				"planninq:clientAppointments",
-				"pipelinq:clientComplaints",
-				"pipelinq:clientContactmoments"
+				"pipelinq:organisationComplaints",
+				"pipelinq:contactmoments"
 			]
 		},
 		"footer": {
@@ -459,6 +498,152 @@
 							"noteLink": {
 								"label": "Mail info@conduction.nl",
 								"href": "mailto:info@conduction.nl"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/aanvragen",
+			"title": "Een app of omgeving aanvragen",
+			"summary": "Vraag een app of een omgeving aan. Je aanvraag wordt een ticket.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-request-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Vraag een app of omgeving aan",
+							"level": 1
+						}
+					},
+					{
+						"id": "mc-request-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Zet in je aanvraag welke app of omgeving je wilt, vanaf wanneer en waarvoor je hem gaat gebruiken. Je aanvraag wordt een ticket. Je consultant neemt binnen twee werkdagen contact op met een plan en een datum.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-request-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Een app in je omgeving kost niets extra. De implementatie gaat op offerte. We beginnen pas na jouw akkoord."
+						}
+					},
+					{
+						"id": "mc-request-04",
+						"widgetKey": "contactForm",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 6,
+						"props": {
+							"app": "pipelinq",
+							"action": "createRequest",
+							"intro": "Wat vraag je aan?",
+							"questionsRoute": "/mijn/pipelinq/organisationRequests",
+							"preset": {
+								"category": "Sales"
+							},
+							"initial": {
+								"title": "Aanvraag: "
+							},
+							"wording": {
+								"signIn": "Log in om een app of omgeving aan te vragen.",
+								"missing": "Je kunt nu niets aanvragen vanuit het portaal. Mail info@conduction.nl, dan regelen we het.",
+								"sent": "Je aanvraag staat als ticket klaar. Je consultant neemt contact met je op.",
+								"questions": "Naar je tickets"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/aanvragen",
+			"title": "Ask for an app or environment",
+			"summary": "Ask for an app or an environment. Your request becomes a ticket.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-request-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Ask for an app or environment",
+							"level": 1
+						}
+					},
+					{
+						"id": "mc-request-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Put in your request which app or environment you want, from when and what you will use it for. Your request becomes a ticket. Your consultant contacts you within two working days with a plan and a date.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-request-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "An app in your environment costs nothing extra. Implementation is quoted. We only start once you agree."
+						}
+					},
+					{
+						"id": "mc-request-04",
+						"widgetKey": "contactForm",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 6,
+						"props": {
+							"app": "pipelinq",
+							"action": "createRequest",
+							"intro": "What do you ask for?",
+							"questionsRoute": "/mijn/pipelinq/organisationRequests",
+							"preset": {
+								"category": "Sales"
+							},
+							"initial": {
+								"title": "Request: "
+							},
+							"wording": {
+								"signIn": "Log in to ask for an app or environment.",
+								"missing": "You cannot ask for anything from the portal right now. Mail info@conduction.nl and we sort it out.",
+								"sent": "Your request is a ticket now. Your consultant contacts you.",
+								"questions": "Go to your tickets"
 							}
 						}
 					}

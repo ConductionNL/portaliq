@@ -180,7 +180,8 @@ function rowsBadge({ entry, ctx }) {
 
 /**
  * The rows a page's `badge` counts, or null when it declares none or they
- * are not known yet.
+ * are not known yet. A badge's `where` keeps only the rows whose field holds
+ * one of its values: the handovers that wait, not every handover.
  *
  * @param {object} entry A navigation entry.
  * @param {Record<string, Array<object>>} recordRows The known rows.
@@ -193,7 +194,17 @@ export function badgeRows(entry, recordRows) {
 		return null
 	}
 	const rows = recordRows?.[`${entry.contribution?.app || ''}:${collection}`]
-	return Array.isArray(rows) ? rows : null
+	if (!Array.isArray(rows)) {
+		return null
+	}
+	const where = entry.page.badge.where
+	if (!where || typeof where !== 'object') {
+		return rows
+	}
+	const fields = Object.entries(where).filter(([, values]) => Array.isArray(values))
+	return rows.filter((row) =>
+		fields.every(([field, values]) => values.includes(row?.[field])),
+	)
 }
 
 /**

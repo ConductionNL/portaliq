@@ -67,6 +67,8 @@
 			:action="resolved"
 			:api="api"
 			:t="translate"
+			:preset="preset"
+			:initial="initial"
 			@submitted="state = 'sent'" />
 	</div>
 </template>
@@ -137,6 +139,21 @@ export default {
 		signedIn: { type: Boolean, default: false },
 		/** The portal's sign-in routes, supplied by the host. */
 		ways: { type: Array, default: () => [] },
+		/**
+		 * The block's own lines in place of the question wording, by key
+		 * (signIn, loading, missing, sent, questions): an order page that
+		 * writes a ticket says so in its own words (client-plan-order).
+		 * A key that is no text keeps the default line.
+		 */
+		wording: { type: Object, default: () => ({}) },
+		/**
+		 * Values the form sends and does not ask, by field: an order page
+		 * files its ticket under one category. The action's whitelist on the
+		 * server still decides what is kept.
+		 */
+		preset: { type: Object, default: () => ({}) },
+		/** Values the form starts from and the reader may change, by field. */
+		initial: { type: Object, default: () => ({}) },
 		/** The reader's locale; the page language when empty. */
 		locale: { type: String, default: '' },
 		/** The portal api (test seam); built from the page's session otherwise. */
@@ -161,7 +178,16 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-contact-page-question-form-and-not-found/tasks.md#t01
 		 */
 		words() {
-			return STRINGS[pageLocale(this.locale)] || STRINGS.en
+			const base = STRINGS[pageLocale(this.locale)] || STRINGS.en
+			const own =
+				this.wording && typeof this.wording === 'object' ? this.wording : {}
+			const words = { ...base }
+			for (const key of Object.keys(base)) {
+				if (typeof own[key] === 'string' && own[key].trim() !== '') {
+					words[key] = own[key]
+				}
+			}
+			return words
 		},
 
 		/**

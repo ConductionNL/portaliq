@@ -1,5 +1,5 @@
 {
-	"$comment": "The client portal of commonground.nu at mijn.commonground.nu, after the boards commonground/PtHeader, PtFooter, PtSignIn, PtStart, PtTickets and PtInvoices (design-system main ed177448). Runs beside mijn-conduction on one instance (cloud.conduction.nl): see docs/operations/two-client-portals-on-one-instance.md. Read by ExampleSiteInstaller for `occ portaliq:example-site:install mijn-commonground`. The host is not claimed here: an operator adds and verifies mijn.commonground.nu on the portal. The surface names no operator or hosting partner; its mark is powered by Conduction. The main menu links to the public commonground.nu site, which is built separately; its paths are the contract with that site. The pages Omgeving en apps, Gebruikers en groepen and Bestellen of uitbreiden of the header wait for the changes client-environment-status, client-organisation-users and client-plan-order; until then the menu shows only what is built. The theme set commonground lands with thematiq; until it does the portal renders unthemed and logs the missing theme.",
+	"$comment": "The client portal of commonground.nu at mijn.commonground.nu, after the boards commonground/PtHeader, PtFooter, PtSignIn, PtStart, PtEnvironment, PtCredentials, PtUsers, PtTickets, PtInvoices and PtOrder (design-system main). Runs beside mijn-conduction on one instance (cloud.conduction.nl): see docs/operations/two-client-portals-on-one-instance.md. Read by ExampleSiteInstaller for `occ portaliq:example-site:install mijn-commonground`. The host is not claimed here: an operator adds and verifies mijn.commonground.nu on the portal. The surface names no operator or hosting partner; its mark is powered by Conduction, and hiddenFields keeps stackiq's hostingParty on the server. The main menu links to the public commonground.nu site, which is built separately; its paths are the contract with that site. Omgeving en apps holds stackiq's clientEnvironments and clientMaintenance and keepiq's credentialHandovers; a group shows once its app contributes the page. Gebruikers en groepen has no source yet (client-organisation-users Q1): its page says so and sends the client to a ticket. Bestellen of uitbreiden has no catalogue yet (client-plan-order Q1): its form writes the order as a pipelinq ticket through createRequest, category Sales, and shows no price. clientLink and secondStepTrust as on mijn-conduction: both portals share Conduction's client list in pipelinq. The theme set commonground lands with thematiq; until it does the portal renders unthemed and logs the missing theme.",
 	"id": "mijn-commonground",
 	"name": "Mijn commonground.nu",
 	"description": "The client portal of commonground.nu: a client sees their tickets, invoices and contract, in the commonground house style.",
@@ -22,6 +22,7 @@
 				"nextcloud"
 			],
 			"minTrust": "low",
+			"secondStepTrust": "substantial",
 			"modeLabels": {
 				"nextcloud": {
 					"title": "Met je e-mailadres",
@@ -63,6 +64,19 @@
 		"accountLabels": {
 			"en": "My environment"
 		},
+		"clientLink": {
+			"app": "pipelinq",
+			"register": "pipelinq",
+			"contactSchema": "contact",
+			"emailField": "email",
+			"clientField": "client",
+			"clientSchema": "client"
+		},
+		"hiddenFields": {
+			"stackiq:clientEnvironments": [
+				"hostingParty"
+			]
+		},
 		"help": {
 			"intro": "Hulp nodig?",
 			"hours": "Werkdagen van 8.00 tot 18.00 uur. Storingen meld je dag en nacht met een ticket.",
@@ -81,12 +95,38 @@
 					]
 				},
 				{
+					"title": "Omgeving en apps",
+					"titles": {
+						"en": "Environment and apps"
+					},
+					"items": [
+						"stackiq:clientEnvironments",
+						"stackiq:clientMaintenance",
+						"keepiq:credentialHandovers"
+					]
+				},
+				{
+					"title": "Gebruikers en groepen",
+					"titles": {
+						"en": "Users and groups"
+					},
+					"items": [
+						{
+							"name": "Gebruikers en groepen",
+							"names": {
+								"en": "Users and groups"
+							},
+							"link": "/gebruikers-en-groepen"
+						}
+					]
+				},
+				{
 					"title": "Tickets",
 					"titles": {
 						"en": "Tickets"
 					},
 					"items": [
-						"pipelinq:clientRequests"
+						"pipelinq:organisationRequests"
 					]
 				},
 				{
@@ -96,22 +136,49 @@
 					},
 					"items": [
 						"shillinq:salesInvoices",
-						"pipelinq:clientContracts"
+						"pipelinq:contracts"
+					]
+				},
+				{
+					"title": "Bestellen of uitbreiden",
+					"titles": {
+						"en": "Order or extend"
+					},
+					"items": [
+						{
+							"name": "Bestellen of uitbreiden",
+							"names": {
+								"en": "Order or extend"
+							},
+							"link": "/bestellen"
+						}
 					]
 				}
 			],
 			"labels": {
-				"pipelinq:clientRequests": {
+				"pipelinq:organisationRequests": {
 					"nl": "Tickets",
 					"en": "Tickets"
 				},
-				"pipelinq:clientContracts": {
+				"pipelinq:contracts": {
 					"nl": "Contract",
 					"en": "Contract"
 				},
 				"shillinq:salesInvoices": {
 					"nl": "Facturen",
 					"en": "Invoices"
+				},
+				"stackiq:clientEnvironments": {
+					"nl": "Je omgeving",
+					"en": "Your environment"
+				},
+				"stackiq:clientMaintenance": {
+					"nl": "Updates",
+					"en": "Updates"
+				},
+				"keepiq:credentialHandovers": {
+					"nl": "Toegangsgegevens",
+					"en": "Access details"
 				}
 			},
 			"leaveOut": [
@@ -151,8 +218,8 @@
 				"shillinq:subscriptions",
 				"planninq:clientProjects",
 				"planninq:clientAppointments",
-				"pipelinq:clientComplaints",
-				"pipelinq:clientContactmoments"
+				"pipelinq:organisationComplaints",
+				"pipelinq:contactmoments"
 			]
 		},
 		"footer": {
@@ -533,6 +600,272 @@
 							"noteLink": {
 								"label": "Ask for an environment",
 								"href": "https://commonground.nu/aanvragen"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/gebruikers-en-groepen",
+			"title": "Gebruikers en groepen",
+			"summary": "Gebruikers, groepen en licenties van je werkplek.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "cg-users-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Gebruikers en groepen",
+							"level": 1
+						}
+					},
+					{
+						"id": "cg-users-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Hier zie en beheer je straks de gebruikers, groepen en licenties van je werkplek. Dat kan nog niet vanuit dit portaal: het portaal kan je werkplek nog niet lezen.",
+							"lead": true
+						}
+					},
+					{
+						"id": "cg-users-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Wil je iemand uitnodigen, een licentie intrekken of een groep wijzigen? Maak een ticket. Het platformteam regelt het en laat je weten wanneer het klaar is."
+						}
+					},
+					{
+						"id": "cg-users-04",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Maak een ticket",
+							"href": "/mijn/pipelinq/organisationRequests",
+							"kind": "primary"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/gebruikers-en-groepen",
+			"title": "Users and groups",
+			"summary": "Users, groups and licences of your workplace.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "cg-users-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Users and groups",
+							"level": 1
+						}
+					},
+					{
+						"id": "cg-users-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "This is where you will see and manage the users, groups and licences of your workplace. You cannot do that from this portal yet: the portal cannot read your workplace yet.",
+							"lead": true
+						}
+					},
+					{
+						"id": "cg-users-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Want to invite someone, revoke a licence or change a group? Open a ticket. The platform team takes care of it and tells you when it is done."
+						}
+					},
+					{
+						"id": "cg-users-04",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Open a ticket",
+							"href": "/mijn/pipelinq/organisationRequests",
+							"kind": "primary"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/bestellen",
+			"title": "Bestellen of uitbreiden",
+			"summary": "Meer opslag, meer licenties, een app of een tweede omgeving.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "cg-order-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Bestellen of uitbreiden",
+							"level": 1
+						}
+					},
+					{
+						"id": "cg-order-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Meer opslag, meer licenties, een app erbij of een tweede omgeving? Vraag het hier aan. Je aanvraag wordt een ticket. Het platformteam stuurt je een voorstel en zet de wijziging pas door als je akkoord geeft.",
+							"lead": true
+						}
+					},
+					{
+						"id": "cg-order-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Prijzen en bestellen met een klik volgen later in dit portaal. Zet in je aanvraag wat je wilt, vanaf wanneer en je inkoopnummer als je dat hebt."
+						}
+					},
+					{
+						"id": "cg-order-04",
+						"widgetKey": "contactForm",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 6,
+						"props": {
+							"app": "pipelinq",
+							"action": "createRequest",
+							"intro": "Wat wil je aanpassen aan je omgeving?",
+							"questionsRoute": "/mijn/pipelinq/organisationRequests",
+							"preset": {
+								"category": "Sales"
+							},
+							"initial": {
+								"title": "Bestelling: "
+							},
+							"wording": {
+								"signIn": "Log in om iets te bestellen.",
+								"missing": "Je kunt nu niets bestellen vanuit het portaal. Mail support@commonground.nu, dan regelen we het.",
+								"sent": "Je aanvraag staat als ticket klaar. Je krijgt een voorstel in dat ticket.",
+								"questions": "Naar je tickets"
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/bestellen",
+			"title": "Order or extend",
+			"summary": "More storage, more licences, an app or a second environment.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "cg-order-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Order or extend",
+							"level": 1
+						}
+					},
+					{
+						"id": "cg-order-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "More storage, more licences, an extra app or a second environment? Ask for it here. Your request becomes a ticket. The platform team sends you a proposal and only makes the change once you agree.",
+							"lead": true
+						}
+					},
+					{
+						"id": "cg-order-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Prices and one-click ordering come later in this portal. Put in your request what you want, from when, and your purchase order number if you have one."
+						}
+					},
+					{
+						"id": "cg-order-04",
+						"widgetKey": "contactForm",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 6,
+						"props": {
+							"app": "pipelinq",
+							"action": "createRequest",
+							"intro": "What do you want to change in your environment?",
+							"questionsRoute": "/mijn/pipelinq/organisationRequests",
+							"preset": {
+								"category": "Sales"
+							},
+							"initial": {
+								"title": "Order: "
+							},
+							"wording": {
+								"signIn": "Log in to order.",
+								"missing": "You cannot order from the portal right now. Mail support@commonground.nu and we sort it out.",
+								"sent": "Your request is a ticket now. You get a proposal in that ticket.",
+								"questions": "Go to your tickets"
 							}
 						}
 					}

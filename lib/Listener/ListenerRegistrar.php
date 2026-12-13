@@ -85,6 +85,12 @@ final class ListenerRegistrar {
 		$context->registerEventListener(PortalAccountProvisionRequestedEvent::class, PortalAccountProvisionListener::class);
 		$context->registerEventListener(PortalAccountClaimRequestedEvent::class, PortalAccountClaimListener::class);
 		$context->registerEventListener(PortalAccountInvitationRequestedEvent::class, PortalAccountInvitationListener::class);
+
+		// keepiq's client handover (client-organisation-users): who acts for a
+		// client and in which role, and the content-free notice that something
+		// waits. Registered by class name, so keepiq is no dependency.
+		$context->registerEventListener(ClientContactsListener::EVENT, ClientContactsListener::class);
+		$context->registerEventListener(HandoverNoticeListener::EVENT, HandoverNoticeListener::class);
 		$this->registerResidentLanding(context: $context);
 	}//end register()
 

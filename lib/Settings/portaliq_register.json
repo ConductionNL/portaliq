@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.217.0"
+        "version": "0.218.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.217.0",
+                "version": "0.218.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -865,7 +865,7 @@
                     ]
                 },
                 "icon": "AccountKey",
-                "version": "0.20.0",
+                "version": "0.21.0",
                 "configuration": {
                     "linkedTypes": [
                         "calendar"
@@ -1085,6 +1085,16 @@
                                 "linkedContactId": "00000000-0000-0000-0000-000000000000"
                             }
                         }
+                    },
+                    "clientRole": {
+                        "title": "Client role",
+                        "type": "string",
+                        "description": "The person's role for the client organisation they act for (client-organisation-users). Only an `administrator` receives and reveals handed-over credentials (keepiq) and, once built, manages the team. Absent reads as `member`. Set by staff; never from a request body.",
+                        "enum": [
+                            "administrator",
+                            "member"
+                        ],
+                        "example": "administrator"
                     },
                     "verifiedEmail": {
                         "title": "Verified email",
@@ -2997,7 +3007,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.100.0",
+                "version": "0.101.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -5409,6 +5419,40 @@
                         "default": false,
                         "description": "When true, the site opens in its first locale whatever language the visitor's browser asks for; only the site's own language switch changes it. Off: the browser's language picks among the locales."
                     },
+                    "hiddenFields": {
+                        "title": "Hidden fields",
+                        "type": "object",
+                        "description": "Fields of contributed collections this portal leaves out, by `<app>:<collection>`: the server drops them from the rows, the record and the collection's field, column and detail lists, so they never reach the browser. At most 20 collections of 20 fields. mijn.commonground.nu hides `hostingParty` of stackiq's environments (client-environment-status).",
+                        "additionalProperties": {
+                            "type": "array",
+                            "items": {"type": "string"}
+                        },
+                        "example": {
+                            "stackiq:clientEnvironments": ["hostingParty"]
+                        }
+                    },
+                    "clientLink": {
+                        "title": "Client link",
+                        "type": "object",
+                        "description": "Where the operator keeps the contact persons of its clients. At a `nextcloud` sign-in the account is linked to the one contact whose address is the account's verified e-mail, and `contactId`, `clientId`, `clientOrganisation` and `organisationName` are written in the claim namespace `app`. No single match removes them (client-organisation-users; keepiq REQ-COS-007).",
+                        "properties": {
+                            "app": {"type": "string", "description": "The claim namespace, the app that owns the contacts."},
+                            "register": {"type": "string", "description": "The register of contacts and clients."},
+                            "contactSchema": {"type": "string", "description": "The schema of a contact person."},
+                            "emailField": {"type": "string", "description": "The contact field holding the e-mail address."},
+                            "clientField": {"type": "string", "description": "The contact field holding the client's id."},
+                            "clientSchema": {"type": "string", "description": "The schema of a client, read for its name. Optional."},
+                            "nameField": {"type": "string", "description": "The client field holding its name. Default name."}
+                        },
+                        "example": {
+                            "app": "pipelinq",
+                            "register": "pipelinq",
+                            "contactSchema": "contact",
+                            "emailField": "email",
+                            "clientField": "client",
+                            "clientSchema": "client"
+                        }
+                    },
                     "authentication": {
                         "title": "Authentication",
                         "type": "object",
@@ -5446,6 +5490,15 @@
                                     "high"
                                 ],
                                 "example": "low"
+                            },
+                            "secondStepTrust": {
+                                "title": "Trust after a second step",
+                                "type": "string",
+                                "description": "The trust a `nextcloud` sign-in earns when the person passed a second step on Nextcloud in this browser session (an enabled provider other than backup codes, and no app password). Absent: a Nextcloud sign-in stays `low` (client-organisation-users).",
+                                "enum": [
+                                    "substantial"
+                                ],
+                                "example": "substantial"
                             },
                             "requiresIdentifiedIntake": {
                                 "title": "Sign-in for every form",

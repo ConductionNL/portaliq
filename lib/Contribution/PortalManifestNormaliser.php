@@ -171,6 +171,9 @@ class PortalManifestNormaliser {
 		// create actions.
 		$collections = (new InboxFormActionNormaliser())->resolve(collections: $collections, actions: $actions);
 
+		// A collection read through one of its endpoint actions (keepiq portal-handover).
+		$collections = (new EndpointCollectionSource())->resolve(collections: $collections, actions: $actions, app: (string)($contribution['app'] ?? ''));
+
 		$contribution['collections'] = $collections;
 		$contribution['actions'] = $actions;
 		$contribution['pages'] = $this->pages->normalisePages(

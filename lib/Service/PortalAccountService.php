@@ -395,6 +395,46 @@ class PortalAccountService implements PortalAccountServiceInterface {
 	}//end claim()
 
 	/**
+	 * Set several claims of one app namespace in one write; null removes one.
+	 *
+	 * @param array<string, mixed>       $account The account to write on.
+	 * @param string                     $appId   The claim namespace.
+	 * @param array<string, string|null> $values  The claims, by name.
+	 *
+	 * @return bool True when the account holds the claims as asked.
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md
+	 */
+	public function setClaims(array $account, string $appId, array $values): bool {
+		if ($appId === '') {
+			return false;
+		}
+
+		$claims    = (array)($account['claims'] ?? []);
+		$appClaims = (array)($claims[$appId] ?? []);
+		$next      = $appClaims;
+		foreach ($values as $name => $value) {
+			if ($value === null || $value === '') {
+				unset($next[$name]);
+				continue;
+			}
+
+			$next[$name] = $value;
+		}
+
+		if ($next === $appClaims) {
+			return true;
+		}
+
+		$claims[$appId] = $next;
+		if ($next === []) {
+			unset($claims[$appId]);
+		}
+
+		return $this->update(account: $account, data: ['claims' => $claims]);
+	}//end setClaims()
+
+	/**
 	 * Withdraw a pending account, with the reason on the row (D6).
 	 *
 	 * Only a `pending` account can be voided: an active account is somebody's

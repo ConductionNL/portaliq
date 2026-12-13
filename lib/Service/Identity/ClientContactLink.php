@@ -1,0 +1,236 @@
+<?php
+
+/**
+ * Portaliq ClientContactLink
+ *
+ * Links a client's portal account to the contact person the operator keeps
+ * for that client, and stamps the client claims on the account from it
+ * (client-organisation-users; keepiq REQ-COS-007). The portal names where the
+ * contacts live in `clientLink`; nothing here knows a register or a schema.
+ *
+ * The match is the account's own e-mail address, and only when that address
+ * was verified out of band: an address the person typed themselves never
+ * links them to a client. Exactly one contact must carry the address and
+ * name a client; anything else removes the client claims, so an account whose
+ * contact left or moved never keeps reading the old client's data.
+ *
+ * @category Service
+ * @package  OCA\Portaliq\Service\Identity
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Portaliq\Service\Identity;
+
+use OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface;
+use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
+use Psr\Log\LoggerInterface;
+use Throwable;
+
+/**
+ * Stamps the client claims on a portal account from its contact person.
+ *
+ * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md
+ */
+class ClientContactLink {
+
+	/**
+	 * The claims this link writes, all in the configured app's namespace.
+	 */
+	public const CLAIMS = ['contactId', 'clientId', 'clientOrganisation', 'organisationName'];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ScopedCollectionReaderInterface $reader   Finds the contact by address.
+	 * @param PortalAccountServiceInterface   $accounts Writes the claims.
+	 * @param LinkedRecord                    $records  Reads the client for its name.
+	 * @param LoggerInterface                 $logger   Records why a link failed.
+	 */
+	public function __construct(
+		private readonly ScopedCollectionReaderInterface $reader,
+		private readonly PortalAccountServiceInterface $accounts,
+		private readonly LinkedRecord $records,
+		private readonly LoggerInterface $logger,
+	) {
+	}//end __construct()
+
+	/**
+	 * Bring the account's client claims in line with its contact person.
+	 *
+	 * @param array<string, mixed> $portal  The portal signed in to.
+	 * @param array<string, mixed> $account The signed-in account.
+	 *
+	 * @return array<string, mixed> The account as it now reads.
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md
+	 */
+	public function refresh(array $portal, array $account): array {
+		$config = ClientLinkConfig::fromPortal(portal: $portal);
+		if ($config === null) {
+			return $account;
+		}
+
+		$values = $this->claimsFor(config: $config, account: $account);
+		try {
+			$written = $this->accounts->setClaims(account: $account, appId: $config->app, values: $values);
+		} catch (Throwable $failure) {
+			$this->logger->warning('Portaliq could not write the client claims', ['exception' => $failure]);
+			return $account;
+		}
+
+		if ($written === false) {
+			return $account;
+		}
+
+		$claims = (array)($account['claims'] ?? []);
+		$claims[$config->app] = array_filter(
+			array_replace((array)($claims[$config->app] ?? []), $values),
+			static fn (mixed $value): bool => $value !== null && $value !== ''
+		);
+		$account['claims'] = $claims;
+
+		return $account;
+	}//end refresh()
+
+	/**
+	 * The claim values for the account: the contact's and its client's, or
+	 * all null when no single contact with a client matches.
+	 *
+	 * @param ClientLinkConfig     $config  Where the contacts live.
+	 * @param array<string, mixed> $account The account.
+	 *
+	 * @return array<string, string|null>
+	 */
+	public function claimsFor(ClientLinkConfig $config, array $account): array {
+		$none    = array_fill_keys(self::CLAIMS, null);
+		$contact = $this->contactOf(config: $config, account: $account);
+		if ($contact === null) {
+			return $none;
+		}
+
+		$client = self::reference(value: ($contact[$config->clientField] ?? null));
+		$id     = $this->idOf(row: $contact);
+		if ($client === '' || $id === '') {
+			return $none;
+		}
+
+		return [
+			'contactId'          => $id,
+			'clientId'           => $client,
+			'clientOrganisation' => $client,
+			'organisationName'   => $this->clientName(config: $config, client: $client),
+		];
+	}//end claimsFor()
+
+	/**
+	 * The one contact whose address is the account's verified address, or null.
+	 *
+	 * @param ClientLinkConfig     $config  Where the contacts live.
+	 * @param array<string, mixed> $account The account.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function contactOf(ClientLinkConfig $config, array $account): ?array {
+		$email = trim((string)($account['email'] ?? ''));
+		if ($email === '' || ($account['verifiedEmail'] ?? false) !== true) {
+			return null;
+		}
+
+		try {
+			$rows = $this->reader->readCollection(
+				register: $config->register,
+				schema: $config->contactSchema,
+				scopeField: $config->emailField,
+				subjectRef: $email,
+				organisation: (string)($account['organisation'] ?? ''),
+				limit: 3
+			);
+		} catch (Throwable $failure) {
+			$this->logger->warning('Portaliq could not read the contact persons', ['exception' => $failure]);
+			return null;
+		}
+
+		$matches = array_values(array_filter(
+			$rows,
+			static fn (mixed $row): bool => is_array($row) === true
+				&& strcasecmp(trim((string)($row[$config->emailField] ?? '')), $email) === 0
+		));
+
+		if (count($matches) !== 1) {
+			return null;
+		}
+
+		return $matches[0];
+	}//end contactOf()
+
+	/**
+	 * The client's display name, or null when it cannot be read.
+	 *
+	 * @param ClientLinkConfig $config Where the clients live.
+	 * @param string           $client The client's id.
+	 *
+	 * @return string|null
+	 */
+	private function clientName(ClientLinkConfig $config, string $client): ?string {
+		if ($config->clientSchema === '') {
+			return null;
+		}
+
+		$row  = $this->records->read(link: ['register' => $config->register, 'schema' => $config->clientSchema, 'id' => $client]);
+		$name = trim((string)($row[$config->nameField] ?? ''));
+		if ($name === '') {
+			return null;
+		}
+
+		return mb_substr($name, 0, 200);
+	}//end clientName()
+
+	/**
+	 * A row's own id.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return string
+	 */
+	private function idOf(array $row): string {
+		$self = (array)($row['@self'] ?? []);
+		foreach ([($row['uuid'] ?? null), ($row['id'] ?? null), ($self['uuid'] ?? null), ($self['id'] ?? null)] as $candidate) {
+			if ((is_string($candidate) === true || is_int($candidate) === true) && (string)$candidate !== '') {
+				return (string)$candidate;
+			}
+		}
+
+		return '';
+	}//end idOf()
+
+	/**
+	 * The id a relation field holds: a plain id, or an object with one.
+	 *
+	 * @param mixed $value The field value.
+	 *
+	 * @return string
+	 */
+	private static function reference(mixed $value): string {
+		if (is_array($value) === true) {
+			$value = ($value['id'] ?? $value['uuid'] ?? '');
+		}
+
+		if (is_string($value) === false) {
+			return '';
+		}
+
+		return trim($value);
+	}//end reference()
+}//end class

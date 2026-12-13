@@ -115,6 +115,8 @@ class CollectionConfigNormaliser {
 		$collection = (new CollectionFieldConfigNormaliser())->normalise(collection: $collection);
 		// The sums under its table (board zuidwaard/PtInvoices).
 		$collection = (new CollectionSumsKey())->normalise(collection: $collection);
+		// Installed apps marked against the app store (client-environment-status REQ-CES-005).
+		$collection = (new CollectionAppStoreKey())->normalise(collection: $collection);
 		// The sentence above its table (board zuidwaard/PtInvoices).
 		$collection = (new CollectionLeadKey())->normalise(collection: $collection);
 		// The notes under one record's card (board zuidwaard/PtInvoices).

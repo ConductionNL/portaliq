@@ -260,6 +260,7 @@ function linksOf(site) {
 		...menuLinksOf(site),
 		...footerLinksOf(site.portal.footer || {}),
 		...headerLinksOf(site.portal),
+		...residentMenuLinksOf(site.portal),
 		...site.pages.flatMap((page) =>
 			(page.body.widgets || []).flatMap((widget) => widgetLinksOf(page, widget)),
 		),
@@ -329,6 +330,20 @@ function headerLinksOf(portal) {
 		href: portal.headerSearch.route || '/zoeken',
 		where: 'header search',
 	}]
+}
+
+/**
+ * The in-site links of the resident menu's link items (`{name, link}`).
+ *
+ * @param {object} portal The portal.
+ * @return {Array<{href: string, where: string}>} The links.
+ */
+function residentMenuLinksOf(portal) {
+	return (portal.residentMenu?.groups || []).flatMap((group) =>
+		(group.items || [])
+			.filter((item) => item && typeof item === 'object' && typeof item.link === 'string')
+			.map((item) => ({ href: item.link, where: `resident menu "${group.title}" item "${item.name}"` })),
+	)
 }
 
 /**
