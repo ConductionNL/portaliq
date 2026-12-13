@@ -22,6 +22,7 @@
  * @spec openspec/specs/site-look/spec.md#requirement-a-description-list-may-stand-in-columns-with-a-note-and-a-link
  */
 import type { Page } from '@playwright/test'
+
 import { expect, test } from '@playwright/test'
 
 const SITE = '/index.php/apps/portaliq/site?portal=mijnoverheid-voorbeeld'
