@@ -118,7 +118,7 @@ async function openConfigure(page: Page, id: string): Promise<Locator> {
 	await expect(dialog).toBeVisible()
 	const leftover = page.locator('.v-popper__popper--shown')
 	if (await leftover.count() > 0) {
-		await dialog.getByText(TITLE).first().click()
+		await dialog.getByTestId('cn-dialog-eyebrow').click()
 		await expect(leftover).toHaveCount(0)
 	}
 
@@ -404,6 +404,62 @@ test.describe('placed widgets in the designer', () => {
 			for (const id of ids) {
 				await api.delete(`${OBJECTS}/${id}`)
 			}
+			await api.dispose()
+		}
+	})
+	// @e2e portal-page-designer::existing-pages-keep-working
+	test('a text block written before the toolbar shows its markdown in the textarea and renders it on the site', async ({ page, browser }) => {
+		const api = await adminApi()
+		const route = `${ROUTE}-older-text`
+		// Stored the way a page was written before the toolbar: a plain
+		// markdown string on the `markdown` prop.
+		const markdown = '## Afval scheiden\n\nGooi glas in de **glasbak** en papier in de *papierbak*.\n\n- Glas\n- Papier\n\nZie [de afvalkalender](https://example.org/afval).'
+		const created = await api.post(OBJECTS, {
+			data: {
+				title: 'E2E designer older text',
+				route,
+				portal: PORTAL,
+				status: 'published',
+				locale: 'nl',
+				summary: 'Fixture page for the designer placed-widgets e2e.',
+				body: { type: 'grid', widgets: [{ id: 'older-text', widgetKey: 'markdown', slot: 'body', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 4, props: { markdown } }] },
+			},
+		})
+		expect(created.ok(), `creating the fixture failed: ${created.status()}`).toBe(true)
+		const row = await created.json()
+		const id = row['@self']?.id ?? row.id
+		try {
+			// In the editor: the same markdown in the textarea.
+			await openDesigner(page)
+			const app = new URL(page.url()).pathname.replace(/\/pages\/.*$/, '')
+			await page.goto(`${BASE}${app}/pages/${id}/layout`)
+			await expect(page.getByTestId('designer-title')).toHaveText('E2E designer older text', { timeout: 30_000 })
+			const dialog = await openConfigure(page, 'older-text')
+			await expect(dialog.getByTestId('designer-field-markdown')).toHaveValue(markdown)
+			await dialog.getByTestId('cn-widget-style-cancel').click()
+			await expect(dialog).toHaveCount(0)
+
+			// On the site, for a visitor: rendered, not shown as markdown.
+			const visitor = await browser.newContext()
+			try {
+				const site = await visitor.newPage()
+				await site.goto(`${BASE}/index.php/apps/portaliq/site?route=${encodeURIComponent(route)}&portal=${PORTAL}`)
+				await expect(site.getByRole('heading', { name: 'Afval scheiden', level: 2 })).toBeVisible({ timeout: 30_000 })
+				await expect(site.locator('strong', { hasText: 'glasbak' })).toBeVisible()
+				await expect(site.locator('em', { hasText: 'papierbak' })).toBeVisible()
+				await expect(site.getByRole('listitem').filter({ hasText: /^Glas$/ })).toBeVisible()
+				await expect(site.getByRole('listitem').filter({ hasText: /^Papier$/ })).toBeVisible()
+				await expect(site.getByRole('link', { name: 'de afvalkalender' })).toHaveAttribute('href', 'https://example.org/afval')
+				await expect(site.getByText('**glasbak**')).toHaveCount(0)
+			} finally {
+				await visitor.close()
+			}
+
+			// The stored prop did not change by being opened.
+			const stored = await (await api.get(`${OBJECTS}/${id}`)).json()
+			expect(stored.body.widgets[0].props).toEqual({ markdown })
+		} finally {
+			await api.delete(`${OBJECTS}/${id}`)
 			await api.dispose()
 		}
 	})
