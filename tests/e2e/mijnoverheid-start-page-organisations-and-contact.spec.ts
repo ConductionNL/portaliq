@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * site-look, the lower half of the MijnOverheid (voorbeeld) start page
+ * site-look, the MijnOverheid (voorbeeld) start page below its hero
  * (board rijkshuisstijl/PtStart):
  *
  * - "The connected organisations": a tinted panel "Aangesloten organisaties"
@@ -12,6 +12,10 @@
  *   by side, the phone number with "werkdagen van 8.00 tot 18.00 uur" under
  *   it, "contactformulier" a link inside its sentence, and an outlined
  *   "Veelgestelde vragen" button under them.
+ * - "MijnOverheid (voorbeeld)'s three columns": "Berichtenbox", "Lopende
+ *   zaken" and "Uw gegevens" side by side, each between two rules, with its
+ *   text, three bullets and a bold, underlined "Lees meer over ..." with a
+ *   chevron.
  *
  * Real example site: `occ portaliq:example-site:install mijnoverheid-voorbeeld`
  * (tests/e2e/ci-seed.sh). Skips when the site is not installed.
@@ -100,4 +104,43 @@ test('"Neem contact met ons op" stands its two ways side by side with a note, an
 	const outline = await faq.evaluate((el) => ({ width: parseFloat(getComputedStyle(el).borderTopWidth), style: getComputedStyle(el).borderTopStyle }))
 	expect(outline.width).toBeGreaterThanOrEqual(1)
 	expect(outline.style).toBe('solid')
+})
+
+test('"Berichtenbox", "Lopende zaken" and "Uw gegevens" stand side by side between rules, each with a bold more-link', async ({ page }) => {
+	// @e2e site-look::mijnoverheid-voorbeelds-three-columns
+	await openStart(page)
+	const band = page.getByTestId('widget-mo-start-06-what')
+	const columns = band.locator('.nl-link-columns__column')
+	await expect(columns).toHaveCount(3)
+	const titles = ['Berichtenbox', 'Lopende zaken', 'Uw gegevens']
+	const boxes = []
+	for (const [index, title] of titles.entries()) {
+		const column = columns.nth(index)
+		await expect(column.getByRole('heading', { name: title })).toBeVisible()
+		await expect(column.locator('.nl-link-columns__text')).toContainText('Bijvoorbeeld')
+		await expect(column.locator('.nl-link-columns__items li')).toHaveCount(3)
+		const more = column.getByTestId('nl-link-column-more')
+		await expect(more).toHaveText(/^Lees meer over /)
+		await expect(more.locator('svg.nl-link-columns__chevron')).toHaveCount(1)
+		const look = await column.evaluate((el) => {
+			const style = getComputedStyle(el)
+			const link = getComputedStyle(el.querySelector('.nl-link-columns__more')!)
+			return {
+				above: `${style.borderTopStyle} ${parseFloat(style.borderTopWidth)}`,
+				below: `${style.borderBottomStyle} ${parseFloat(style.borderBottomWidth)}`,
+				weight: Number(link.fontWeight),
+				underline: link.textDecorationLine,
+			}
+		})
+		expect(look.above, `${title}: a rule above`).toMatch(/^solid [1-9]/)
+		expect(look.below, `${title}: a rule below`).toMatch(/^solid [1-9]/)
+		expect(look.weight, `${title}: the more-link is bold`).toBeGreaterThanOrEqual(600)
+		expect(look.underline, `${title}: the more-link is underlined`).toContain('underline')
+		boxes.push((await column.boundingBox())!)
+	}
+	// One row, left to right.
+	expect(Math.abs(boxes[0].y - boxes[1].y)).toBeLessThan(2)
+	expect(Math.abs(boxes[1].y - boxes[2].y)).toBeLessThan(2)
+	expect(boxes[1].x).toBeGreaterThan(boxes[0].x + boxes[0].width - 1)
+	expect(boxes[2].x).toBeGreaterThan(boxes[1].x + boxes[1].width - 1)
 })
