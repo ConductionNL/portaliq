@@ -1,0 +1,208 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * A set that names none of the website measures keeps the site's own
+ * defaults (portaliq-cms):
+ *
+ * - "A set may name the band's room and the grid's gaps": rows on a band keep
+ *   40px above and under them, and the grid keeps 8px between its cells.
+ * - "The outline sign-in card's button takes the set's weight": on a site
+ *   with a designed header, the outline card's button is set in 600.
+ *
+ * The `vng` set names none of these tokens (the test checks that first), so
+ * it is the set this file uses. It writes its own portal and page and deletes
+ * them afterwards. Needs the theme app (thematiq) with its `vng` set.
+ *
+ *     PLAYWRIGHT_BASE_URL=http://localhost:8080 npx playwright test site-set-without-website-tokens
+ *
+ * @spec openspec/specs/portaliq-cms/spec.md
+ */
+import type { APIRequestContext, Locator, Page } from '@playwright/test'
+
+import { expect, test } from '@playwright/test'
+
+const SITE = '/index.php/apps/portaliq/site'
+const OR_OBJECTS = '/index.php/apps/openregister/api/objects/portaliq'
+const ADMIN_USER = process.env.ADMIN_USER ?? 'admin'
+const ADMIN_PASS = process.env.ADMIN_PASSWORD ?? 'admin'
+const ADMIN = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
+const HEADERS = { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true', Accept: 'application/json' }
+
+const STAMP = Date.now()
+const PORTAL = `e2e-maten-${STAMP}`
+/** The same page under a plain header, whose grid keeps its own row gap. */
+const PLAIN = `e2e-maten-plain-${STAMP}`
+
+/** What this run created, as `schema/id`, deleted afterwards in reverse. */
+const created: string[] = []
+
+test.use({
+	storageState: { cookies: [], origins: [] },
+	viewport: { width: 1440, height: 1200 },
+	serviceWorkers: 'block',
+})
+test.describe.configure({ mode: 'serial' })
+
+/**
+ * Create one portaliq object and remember it for cleanup.
+ *
+ * @param request the request fixture
+ * @param schema the portaliq schema
+ * @param data the object
+ */
+async function seed(request: APIRequestContext, schema: string, data: Record<string, unknown>): Promise<void> {
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: HEADERS, data })
+	expect(res.ok(), `creating a ${schema}: ${res.status()} ${(await res.text()).slice(0, 200)}`).toBeTruthy()
+	const row = await res.json()
+	created.push(`${schema}/${row['@self']?.id ?? row.id}`)
+}
+
+/**
+ * A text block in one cell.
+ *
+ * @param id the widget id
+ * @param x its column
+ * @param y its row
+ * @param width its width in columns
+ * @param text its text
+ * @return the placement
+ */
+function text(id: string, x: number, y: number, width: number, text: string): Record<string, unknown> {
+	return {
+		id,
+		widgetKey: 'nlParagraph',
+		gridX: x,
+		gridY: y,
+		gridWidth: width,
+		gridHeight: 2,
+		props: { text },
+	}
+}
+
+/**
+ * The element's box, failing when it is not laid out.
+ *
+ * @param locator the element
+ */
+async function box(locator: Locator): Promise<{ x: number, y: number, width: number, height: number }> {
+	const found = await locator.boundingBox()
+	expect(found, 'the element is laid out').not.toBeNull()
+	return found as { x: number, y: number, width: number, height: number }
+}
+
+/**
+ * The values the set gives the named custom properties on the page's root.
+ *
+ * @param page the page
+ * @param names the custom properties
+ * @return the values, '' where the set names none
+ */
+function tokens(page: Page, names: string[]): Promise<string[]> {
+	return page.evaluate((list) => {
+		const root = getComputedStyle(document.documentElement)
+		return list.map((name) => root.getPropertyValue(name).trim())
+	}, names)
+}
+
+test.beforeAll(async ({ request }) => {
+	const set = await request.get('/apps/thematiq/css/tokens/vng.css')
+	test.skip(!set.ok(), 'thematiq carries no vng set.')
+
+	const body = {
+		type: 'grid',
+		bands: [{ from: 0, to: 2, tone: 'primary-light' }],
+		widgets: [
+			text('band-links', 0, 0, 6, 'Links op de band.'),
+			text('band-rechts', 6, 0, 6, 'Rechts op de band.'),
+			{
+				id: 'inloggen',
+				widgetKey: 'nlSignIn',
+				gridX: 0,
+				gridY: 4,
+				gridWidth: 4,
+				gridHeight: 4,
+				props: {
+					display: 'card',
+					tone: 'outline',
+					heading: 'Mijn omgeving',
+					buttonLabel: 'Inloggen',
+				},
+			},
+		],
+	}
+	for (const [slug, designed] of [[PORTAL, true], [PLAIN, false]] as const) {
+		await seed(request, 'portal', {
+			title: `Maten ${STAMP}`,
+			slug,
+			status: 'published',
+			domains: [],
+			theme: 'vng',
+			locales: ['nl'],
+			authentication: { modes: ['public'] },
+			// A label for the own area gives the site its designed header.
+			...(designed ? { accountLabel: 'Mijn omgeving' } : {}),
+		})
+		await seed(request, 'page', { title: 'Welkom', route: '/', portal: slug, status: 'published', locale: 'nl', body })
+	}
+})
+
+test.afterAll(async ({ request }) => {
+	for (const ref of created.splice(0).reverse()) {
+		await request.delete(`${OR_OBJECTS}/${ref}`, { headers: HEADERS })
+	}
+})
+
+test('without the band and grid tokens a band keeps 40px above and under its rows and cells keep 8px between them', async ({ page }) => {
+	// @e2e portaliq-cms::a-set-without-the-band-and-grid-tokens
+	await page.goto(`${SITE}?portal=${PLAIN}`)
+	await expect(page.getByTestId('site-header')).toBeVisible()
+	await expect(page.locator('.pq-site__header--designed')).toHaveCount(0)
+
+	expect(await tokens(page, [
+		'--nldesign-website-band-padding-block-start',
+		'--nldesign-website-band-padding-block-end',
+		'--nldesign-website-grid-gap',
+	]), 'the set names none of the tokens').toEqual(['', '', ''])
+
+	const band = page.locator('[data-row-band="primary-light"]')
+	await expect(band).toHaveCount(1)
+	const left = band.getByText('Links op de band.')
+	const right = band.getByText('Rechts op de band.')
+	await expect(left).toBeVisible()
+	await expect(right).toBeVisible()
+
+	const room = await band.evaluate((element) => {
+		const style = getComputedStyle(element)
+		return [style.paddingTop, style.paddingBottom]
+	})
+	expect(room).toEqual(['40px', '40px'])
+
+	const grid = band.locator('.pq-grid').first()
+	const gaps = await grid.evaluate((element) => {
+		const style = getComputedStyle(element)
+		return [style.rowGap, style.columnGap]
+	})
+	expect(gaps).toEqual(['8px', '8px'])
+
+	// The two cells stand side by side with the gap between them.
+	const cells = grid.locator(':scope > .pq-grid__stack, :scope > .pq-grid__cell')
+	const first = await box(cells.nth(0))
+	const second = await box(cells.nth(1))
+	expect(Math.abs(first.y - second.y), 'one row').toBeLessThan(2)
+	expect(Math.round(second.x - (first.x + first.width))).toBe(8)
+})
+
+test('without the sign-in button weight the outline card\'s button is set in 600', async ({ page }) => {
+	// @e2e portaliq-cms::a-set-without-the-sign-in-button-weight
+	await page.goto(`${SITE}?portal=${PORTAL}`)
+	await expect(page.locator('.pq-site__header--designed')).toHaveCount(1)
+
+	expect(await tokens(page, ['--nldesign-website-signin-button-font-weight'])).toEqual([''])
+
+	const card = page.locator('.nl-signin-card--outline')
+	await expect(card).toHaveCount(1)
+	const button = card.locator('.utrecht-button.nl-signin-card__button')
+	await expect(button).toHaveText('Inloggen')
+	expect(await button.evaluate((element) => getComputedStyle(element).fontWeight)).toBe('600')
+})
