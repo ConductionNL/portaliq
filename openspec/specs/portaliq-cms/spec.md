@@ -369,6 +369,28 @@ renderer's auth surface may be read as gating content.
 - **THEN** the page still renders its public content, signed out
 - @e2e `tests/e2e/site-content.spec.ts` (S21)
 
+### Requirement: The public site MUST read as the portal's own to a visitor who never signs in
+
+An anonymous visit SHALL be the ordinary state of a public portal: the session
+probe SHALL answer it without an error, and the page SHALL carry the portal's
+brand only, never the platform's.
+
+#### Scenario: An anonymous visitor is not an error
+
+- **GIVEN** a visitor without a credential
+- **WHEN** the site probes the session edge
+- **THEN** the probe answers 200 with `authenticated: false`
+- **AND** a bearer that is present and does not resolve still answers 401, so
+  the failure signal for an expired or tampered token stays
+- **AND** the page loads without a console error
+
+#### Scenario: The site wears no platform chrome
+
+- **GIVEN** an anonymous visitor on the public site
+- **THEN** no Nextcloud header renders and the page text does not name Nextcloud
+- **AND** the portal's page and navigation still render, so the page is whole
+  rather than blank
+
 ### Requirement: A portal's theme MUST change what a visitor sees
 
 The serving portal's `theme` SHALL resolve to a themiq token stylesheet that is
@@ -390,6 +412,58 @@ UNSTYLED rather than in another portal's brand.
 - **GIVEN** a portal whose theme names no shipped stylesheet
 - **THEN** no token stylesheet is emitted and the page renders with its own
   defaults
+
+These scenarios hold the NL Design System adoption to computed style and
+geometry, the only place its defects showed (`tests/e2e/site-design-system.spec.ts`).
+
+#### Scenario: The design system token layer is present
+
+- **GIVEN** the public site
+- **THEN** the `--utrecht-*` tokens the renderer's rules read resolve to values,
+  not to each declaration's own fallback, and the secondary navigation computes
+  the reference colour
+
+#### Scenario: The webfonts the app ships load
+
+- **GIVEN** the public site after `document.fonts.ready`
+- **THEN** every Roboto face it asks for loads and none errors
+- **AND** text set in it measures differently from the fallback face
+
+#### Scenario: A submenu opens as a dropdown without growing the navigation bar
+
+- **GIVEN** a navigation item with child items
+- **WHEN** its submenu opens
+- **THEN** the submenu is positioned absolutely and the navigation bar keeps
+  its reference height of 55px, open or closed
+
+#### Scenario: An open dropdown closes on navigation
+
+- **GIVEN** a submenu opened by activating its parent item
+- **WHEN** the visitor follows a link
+- **THEN** the dropdown is hidden and does not cover the content of the next page
+
+#### Scenario: Escape closes an open dropdown
+
+- **GIVEN** an open submenu
+- **WHEN** the visitor presses Escape
+- **THEN** the dropdown is hidden
+
+#### Scenario: The footer renders both bands
+
+- **GIVEN** the public site's footer
+- **THEN** it renders two bands with their own padding (96px and 28px) and
+  different backgrounds
+
+#### Scenario: Footer text is readable on its band
+
+- **GIVEN** a footer band
+- **THEN** its links compute a colour clearly distant from the band's background
+
+#### Scenario: Main content shares the navigation and footer column
+
+- **GIVEN** the public site
+- **THEN** the navigation, the main content and the footer start in the same
+  column
 
 ### Requirement: The content API MUST be sufficient without the built-in renderer
 
@@ -1332,6 +1406,12 @@ When a portal declares `authentication.minTrust` above `low`, every content read
 #### Scenario: A resident signed in at substantial
 - **WHEN** a resident whose session trust is `substantial` requests the same page
 - **THEN** the page is returned
+
+#### Scenario: A portal that allows no anonymous mode serves no content
+- **GIVEN** a portal whose `authentication.modes` allow no anonymous visit
+- **WHEN** a caller without a session reads its menus, pages or contributions
+- **THEN** each read answers 401 without content, while a public portal's reads
+  answer 200 and its site read names its `authentication.modes`
 
 ### Requirement: The glossary and the contributed services are blocks an editor places (REQ-CRG-006)
 
