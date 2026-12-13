@@ -158,3 +158,55 @@ test('the example contact page binds to the question action pipelinq contributes
 	assert.equal(block.props.app, 'pipelinq')
 	assert.equal(block.props.action, 'askQuestion')
 })
+
+// client-plan-order: an order page writes its order as a ticket through the
+// same block, in its own words, with a category it does not ask.
+test('a page may give the block its own lines; a line that is no text keeps the default', async () => {
+	const screen = await loadSfc(FORM)
+	const words = screen.computed.words.call({
+		locale: 'nl',
+		wording: { sent: 'Je aanvraag staat als ticket klaar.', missing: '', questions: 42 },
+	})
+	assert.equal(words.sent, 'Je aanvraag staat als ticket klaar.')
+	assert.equal(words.missing, 'U kunt nu geen vraag stellen. Probeer het later opnieuw.')
+	assert.equal(words.questions, 'Naar Mijn vragen')
+	const html = await renderSfc(FORM, {
+		signedIn: false,
+		locale: 'nl',
+		wording: { signIn: 'Log in om iets te bestellen.' },
+		apiOverride: {},
+	})
+	assert.match(html, /Log in om iets te bestellen\./)
+})
+
+test('the block hands its preset and starting values to the schema form', () => {
+	const source = readFileSync(FORM, 'utf8')
+	assert.match(source, /:preset="preset"/)
+	assert.match(source, /:initial="initial"/)
+})
+
+test('both client portals order through pipelinq createRequest, filed under Sales, without a price', () => {
+	const cases = [
+		['lib/Settings/sites/mijn-commonground.json', '/bestellen'],
+		['lib/Settings/sites/mijn-conduction.json', '/aanvragen'],
+	]
+	for (const [file, route] of cases) {
+		const site = JSON.parse(readFileSync(file, 'utf8'))
+		const pages = site.pages.filter((entry) => entry.route === route)
+		assert.deepEqual(pages.map((entry) => entry.locale).sort(), ['en', 'nl'], `${route} in both languages`)
+		for (const page of pages) {
+			const block = page.body.widgets.find((widget) => widget.widgetKey === 'contactForm')
+			assert.ok(block, `${file} ${route} ${page.locale} has the form`)
+			assert.equal(block.props.app, 'pipelinq')
+			assert.equal(block.props.action, 'createRequest')
+			assert.deepEqual(block.props.preset, { category: 'Sales' })
+			assert.equal(block.props.questionsRoute, '/mijn/pipelinq/organisationRequests')
+			const text = JSON.stringify(page)
+			assert.doesNotMatch(text, /€|\bEUR\b/, 'no price before the catalogue exists')
+			assert.doesNotMatch(text, /—/, 'no em-dash')
+		}
+	}
+	const conduction = JSON.parse(readFileSync('lib/Settings/sites/mijn-conduction.json', 'utf8'))
+	const tickets = conduction.portal.residentMenu.groups.find((group) => group.title === 'Tickets')
+	assert.ok(tickets.items.some((item) => item?.link === '/aanvragen'), 'the request page is in the menu')
+})
