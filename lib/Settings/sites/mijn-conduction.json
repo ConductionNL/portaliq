@@ -12,6 +12,9 @@
 		"kind": "site",
 		"theme": "conduction-new",
 		"ownAreaBreadcrumb": false,
+		"tokens": {
+			"--nldesign-color-page-background": "#eef2f8"
+		},
 		"texts": {
 			"nl": {
 				"You wrote": "Je schreef",

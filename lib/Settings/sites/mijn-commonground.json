@@ -15,7 +15,8 @@
 		"logoAsset": "example-sites/commonground-logo.svg",
 		"tokens": {
 			"--nldesign-color-header-background": "#ffffff",
-			"--nldesign-color-header-text": "#262d30"
+			"--nldesign-color-header-text": "#262d30",
+			"--nldesign-color-page-background": "#f5f7fa"
 		},
 		"texts": {
 			"nl": {

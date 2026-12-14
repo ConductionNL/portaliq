@@ -52,3 +52,12 @@ test('mijn-commonground draws its header white with its on-light logo', () => {
 	assert.equal(portal.logoAsset, 'example-sites/commonground-logo.svg')
 	assert.ok(readFileSync(new URL('../img/example-sites/commonground-logo.svg', import.meta.url), 'utf8').includes('<svg'))
 })
+
+// The page ground under the signed-in pages is the boards' own: cobalt-50 on
+// conduction/PtHome, #f5f7fa on commonground/PtStart (REQ-PTB-001 reads it).
+test('the client portals lay their pages on the boards\' ground', () => {
+	const ground = { 'mijn-conduction': '#eef2f8', 'mijn-commonground': '#f5f7fa' }
+	for (const [site, colour] of Object.entries(ground)) {
+		assert.equal(read(`lib/Settings/sites/${site}.json`).portal.tokens['--nldesign-color-page-background'], colour, site)
+	}
+})
