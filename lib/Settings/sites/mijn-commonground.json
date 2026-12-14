@@ -59,7 +59,9 @@
 				"Your task has been submitted. Thank you.": "Je taak is ingediend. Dank je wel.",
 				"Your answer has been sent.": "Je antwoord is verstuurd.",
 				"Go to your case": "Naar je zaak",
-				"This message does not exist or is not for you.": "Dit bericht bestaat niet of is niet voor jou."
+				"This message does not exist or is not for you.": "Dit bericht bestaat niet of is niet voor jou.",
+				"U hoeft nu niets te doen.": "Je hoeft nu niets te doen.",
+				"U heeft nog geen berichten.": "Je hebt nog geen berichten."
 			}
 		},
 		"regions": {
