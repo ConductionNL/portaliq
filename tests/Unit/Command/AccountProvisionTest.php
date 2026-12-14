@@ -49,7 +49,7 @@ class AccountProvisionTest extends TestCase {
 	 *
 	 * @return array{0: int, 1: string} The exit code and the output.
 	 */
-	private function run(array $options, array|string $answer = ['subjectRef' => 'fatima', 'status' => 'active', 'isNew' => true], bool $known = true): array {
+	private function runCommand(array $options, array|string $answer = ['subjectRef' => 'fatima', 'status' => 'active', 'isNew' => true], bool $known = true): array {
 		$provisioner = new class ($this->asks, $answer) implements NextcloudAccountProvisionerInterface {
 			/**
 			 * Constructor.
@@ -90,7 +90,7 @@ class AccountProvisionTest extends TestCase {
 		$code   = (new AccountProvision($provisioner, $users))->run(new ArrayInput($options), $output);
 
 		return [$code, $output->fetch()];
-	}//end run()
+	}//end runCommand()
 
 	/**
 	 * With --verified-email the user's address is passed as verified, as a client of the portal.
@@ -98,7 +98,7 @@ class AccountProvisionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAVouchedClientIsProvisioned(): void {
-		[$code, $text] = $this->run(['--portal' => 'mijn-conduction', '--uid' => 'fatima', '--verified-email' => true]);
+		[$code, $text] = $this->runCommand(['--portal' => 'mijn-conduction', '--uid' => 'fatima', '--verified-email' => true]);
 
 		$this->assertSame(0, $code);
 		$this->assertStringContainsString('created', $text);
@@ -123,7 +123,7 @@ class AccountProvisionTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutTheOptionTheAddressIsUnverified(): void {
-		[$code] = $this->run(['--portal' => 'mijn-conduction', '--uid' => 'fatima', '--email' => 'fatima@client.example', '--audience' => 'supplier']);
+		[$code] = $this->runCommand(['--portal' => 'mijn-conduction', '--uid' => 'fatima', '--email' => 'fatima@client.example', '--audience' => 'supplier']);
 
 		$this->assertSame(0, $code);
 		$this->assertFalse($this->asks[0]['verifiedEmail']);
@@ -137,7 +137,7 @@ class AccountProvisionTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusalIsNamed(): void {
-		[$code, $text] = $this->run(['--portal' => 'mijn-conduction', '--uid' => 'fatima', '--verified-email' => true], 'conflict');
+		[$code, $text] = $this->runCommand(['--portal' => 'mijn-conduction', '--uid' => 'fatima', '--verified-email' => true], 'conflict');
 
 		$this->assertSame(1, $code);
 		$this->assertStringContainsString('conflict', $text);
@@ -149,7 +149,7 @@ class AccountProvisionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnExistingAccountSucceeds(): void {
-		[$code, $text] = $this->run(['--portal' => 'mijn-conduction', '--uid' => 'fatima'], ['subjectRef' => 'fatima', 'status' => 'active', 'isNew' => false]);
+		[$code, $text] = $this->runCommand(['--portal' => 'mijn-conduction', '--uid' => 'fatima'], ['subjectRef' => 'fatima', 'status' => 'active', 'isNew' => false]);
 
 		$this->assertSame(0, $code);
 		$this->assertStringContainsString('already existed', $text);
@@ -161,10 +161,10 @@ class AccountProvisionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownUserOrMissingPortalIsRefused(): void {
-		[$code] = $this->run(['--portal' => 'mijn-conduction', '--uid' => 'nobody'], known: false);
+		[$code] = $this->runCommand(['--portal' => 'mijn-conduction', '--uid' => 'nobody'], known: false);
 		$this->assertSame(1, $code);
 
-		[$code] = $this->run(['--uid' => 'fatima']);
+		[$code] = $this->runCommand(['--uid' => 'fatima']);
 		$this->assertSame(1, $code);
 
 		$this->assertSame([], $this->asks);

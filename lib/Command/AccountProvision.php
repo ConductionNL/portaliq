@@ -74,9 +74,9 @@ class AccountProvision extends Command {
 		$this->setName(name: 'portaliq:account:provision');
 		$this->setDescription(description: 'Give a Nextcloud user an active portal account on a portal that offers the Nextcloud way in');
 		$this->addOption(name: 'portal', mode: InputOption::VALUE_REQUIRED, description: 'The portal slug, for example mijn-conduction');
-		$this->addOption(name: 'uid', mode: InputOption::VALUE_REQUIRED, description: 'The Nextcloud user id; it becomes the account\'s subjectRef');
+		$this->addOption(name: 'uid', mode: InputOption::VALUE_REQUIRED, description: 'The Nextcloud user id, the account\'s subjectRef');
 		$this->addOption(name: 'audience', mode: InputOption::VALUE_REQUIRED, description: 'The account\'s audience', default: 'client');
-		$this->addOption(name: 'email', mode: InputOption::VALUE_REQUIRED, description: 'The address to store; the user\'s Nextcloud address when left out');
+		$this->addOption(name: 'email', mode: InputOption::VALUE_REQUIRED, description: 'The address to store, else the user\'s Nextcloud address');
 		$this->addOption(
 			name: 'verified-email',
 			mode: InputOption::VALUE_NONE,
