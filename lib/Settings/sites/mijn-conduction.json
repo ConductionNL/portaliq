@@ -11,11 +11,15 @@
 		"status": "published",
 		"kind": "site",
 		"theme": "conduction-new",
+		"logoAsset": "example-sites/conduction-emblem.svg",
 		"ownAreaBreadcrumb": false,
 		"pageHeads": {"inbox": {"eyebrow": "Berichten", "lede": "Gesprekken met je team bij Conduction. Tickets hebben hun eigen gesprek.", "translations": {"en": {"eyebrow": "Messages", "lede": "Conversations with your team at Conduction. Tickets have their own conversation."}}}, "pipelinq:contracts": {"eyebrow": "Documenten", "lede": "Je contract, de SLA, de verwerkersovereenkomst en elke factuur. Altijd de laatste versie.", "translations": {"en": {"eyebrow": "Documents", "lede": "Your contract, the SLA, the data processing agreement and every invoice. Always the latest version."}}}},
 		"headerTools": { "accountMenu": true, "notifications": "/mijn/inbox" },
 		"tokens": {
-			"--nldesign-color-page-background": "#eef2f8"
+			"--nldesign-color-page-background": "#eef2f8",
+			"--conduction-logo-header-block-size": "36px",
+			"--conduction-logo-header-inline-size": "31px",
+			"--nldesign-website-lockup-gap": "12px"
 		},
 		"texts": {
 			"nl": {
