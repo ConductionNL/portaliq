@@ -12,6 +12,7 @@
 // made-up limit (REQ-CES-011). The rows come from the shell's subject-scoped
 // read only (REQ-CES-001).
 
+import { dateLocale } from '../../components/mijn/dates.js'
 import { bigSize } from '../nlOwnBackups/backups.js'
 
 /** Above this share of the contract a line takes the warning tone (REQ-CES-006). */
@@ -91,14 +92,14 @@ export function contractedFigures(contractRows, environment, fields = {}) {
 }
 
 /**
- * A count in words with the grouping of the page language: "1.250", "1,250".
+ * A count in words with the grouping of the page language.
  *
  * @param {number} value The count.
  * @param {string} locale The page language.
  * @return {string} The words.
  */
 function countText(value, locale) {
-	return new Intl.NumberFormat(String(locale).startsWith('en') ? 'en-GB' : 'nl-NL', { maximumFractionDigits: 0 }).format(value)
+	return new Intl.NumberFormat(dateLocale(locale), { maximumFractionDigits: 0 }).format(value)
 }
 
 /**

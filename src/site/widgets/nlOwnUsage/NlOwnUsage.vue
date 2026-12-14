@@ -180,7 +180,7 @@ export default {
 	align-items: center;
 	gap: 0.25rem 0.75rem;
 	padding-block: 0.5rem;
-	border-block-end: 1px solid var(--nldesign-website-record-pairs-rule-color, color-mix(in srgb, CanvasText 6%, Canvas));
+	border-block-end: 1px solid var(--nldesign-website-record-pairs-rule-color, GrayText);
 }
 
 .pq-usage__title {
@@ -206,6 +206,6 @@ export default {
 }
 
 .pq-usage__row--warning .pq-usage__fill {
-	background: var(--denhaag-data-badge-warning-background-color, #b35900);
+	background: var(--denhaag-data-badge-warning-background-color, Mark);
 }
 </style>
