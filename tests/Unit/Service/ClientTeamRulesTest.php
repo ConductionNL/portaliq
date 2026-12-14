@@ -87,4 +87,17 @@ class ClientTeamRulesTest extends TestCase {
 		$this->assertTrue($this->rules->keepsAnAdministrator($team, 'bram', 'administrator'));
 		$this->assertTrue($this->rules->keepsAnAdministrator($team, 'bram', null));
 	}
+
+	public function testTeamViewListsPeopleWithRoleAndSeatsInUse(): void {
+		$team = [
+			['subjectRef' => 'fatima', 'displayName' => 'Fatima', 'clientRole' => 'administrator', 'lastLoginAt' => '2026-12-14T08:00:00+00:00'],
+			['subjectRef' => 'bram', 'displayName' => 'Bram'],
+		];
+		$view = $this->rules->teamView($team, 10);
+		$this->assertSame(2, $view['seats']['inUse']);
+		$this->assertSame(10, $view['seats']['limit']);
+		$this->assertSame('administrator', $view['people'][0]['role']);
+		$this->assertSame('member', $view['people'][1]['role']);
+		$this->assertSame('', $view['people'][1]['lastActive']);
+	}
 }
