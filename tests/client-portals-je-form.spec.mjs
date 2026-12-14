@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 //
 // The client portals Mijn Conduction and Mijn commonground.nu address the
-// reader as "je" (Conduction voice). portaliq's own overview words use the
+// reader as "je" (Conduction voice). portaliq's own overview and inbox words use the
 // formal "u" that residents read, so both sites word them again in
 // `portal.texts.nl` (site-level copy overrides). Municipal portals keep "u".
 
@@ -10,15 +10,18 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import mijnStrings from '../src/site/components/mijn/strings.js'
+import inboxStrings from '../src/site/pages/inbox/strings.js'
 
 const read = (path) => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'))
 const formal = /(^|[^\p{L}])(u|uw|U|Uw)(?=[^\p{L}]|$)/u
 
 for (const site of ['mijn-conduction', 'mijn-commonground']) {
-	test(`${site} words every formal overview default with "je"`, () => {
+	test(`${site} words every formal overview and inbox default with "je"`, () => {
 		const texts = read(`lib/Settings/sites/${site}.json`).portal.texts?.nl ?? {}
-		for (const [key, value] of Object.entries(mijnStrings.nl)) {
-			if (!formal.test(value)) {
+		// The inbox's school-only lines (AI translation notices) never show on these sites.
+		const shown = { ...mijnStrings.nl, ...inboxStrings.nl }
+		for (const [key, value] of Object.entries(shown)) {
+			if (!formal.test(value) || /school/i.test(key)) {
 				continue
 			}
 			assert.ok(key in texts, `${site} does not word "${key}" (default "${value}")`)

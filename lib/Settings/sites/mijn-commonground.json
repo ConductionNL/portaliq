@@ -36,7 +36,24 @@
 				"Everyone you act for": "Iedereen voor wie je zaken regelt",
 				"Wat u nog moet doen": "Wat je nog moet doen",
 				"Your tasks could not be loaded.": "Je taken konden niet worden geladen.",
-				"{name} has been added to your case.": "{name} is toegevoegd aan je zaak."
+				"{name} has been added to your case.": "{name} is toegevoegd aan je zaak.",
+				"Changes on your cases": "Wijzigingen in je zaken",
+				"Delete this message? You cannot undo this.": "Dit bericht verwijderen? Dit kun je niet ongedaan maken.",
+				"Delete {count} messages? You cannot undo this.": "{count} berichten verwijderen? Dit kun je niet ongedaan maken.",
+				"No open tasks.": "Je hebt geen open taken.",
+				"This newsletter has no items for you.": "Deze nieuwsbrief heeft geen berichten voor jou.",
+				"This task does not exist or is not yours.": "Deze taak bestaat niet of is niet van jou.",
+				"The form for this task is not available to you right now.": "Het formulier voor deze taak is nu niet voor jou beschikbaar.",
+				"You": "Jij",
+				"You can add at most 1 file.": "Je kunt maximaal 1 bestand toevoegen.",
+				"You can add at most {count} files.": "Je kunt maximaal {count} bestanden toevoegen.",
+				"Your choices are saved.": "Je keuzes zijn opgeslagen.",
+				"Your choices could not be saved. Try again.": "Je keuzes zijn niet opgeslagen. Probeer het opnieuw.",
+				"Your language choice could not be saved.": "Je taalkeuze kon niet worden opgeslagen.",
+				"Your task has been submitted. Thank you.": "Je taak is ingediend. Dank je wel.",
+				"Your answer has been sent.": "Je antwoord is verstuurd.",
+				"Go to your case": "Naar je zaak",
+				"This message does not exist or is not for you.": "Dit bericht bestaat niet of is niet voor jou."
 			}
 		},
 		"regions": {
