@@ -146,6 +146,8 @@ class ExampleSiteCatalogue implements ExampleSiteCatalogueInterface {
 	/**
 	 * The file with this id, parsed, when it names itself by that id.
 	 *
+	 * The id is matched against a slug pattern before it reaches the path.
+	 *
 	 * @param string $id The site's id.
 	 *
 	 * @return array<string, mixed>|null
@@ -156,9 +158,13 @@ class ExampleSiteCatalogue implements ExampleSiteCatalogueInterface {
 		}
 
 		// The id was matched against a slug pattern above: no path or URL can pass.
-		/** @psalm-taint-escape file */
-		/** @psalm-taint-escape ssrf */
+		// phpcs:disable Squiz.Commenting.InlineComment.DocBlock -- psalm reads taint escapes only from a doc block.
+		/**
+		 * @psalm-taint-escape file
+		 * @psalm-taint-escape ssrf
+		 */
 		$file = $this->folder() . '/' . $id . '.json';
+		// phpcs:enable Squiz.Commenting.InlineComment.DocBlock
 		if (is_file($file) === false) {
 			return null;
 		}
