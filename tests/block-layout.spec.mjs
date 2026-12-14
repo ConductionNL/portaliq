@@ -577,3 +577,66 @@ test('an inbox or cases block may count its all-link; only true, on those two ty
 	assert.equal(of(ministry, 'inbox').allCount, true)
 	assert.equal(of(ministry, 'cases').allCount, true)
 })
+
+// board conduction/PtTickets: the ticket list first, the new-ticket form behind 'Nieuw ticket'.
+test('an action block may keep its form behind its button', () => {
+	const page = { id: 'organisationRequests', blocks: [{ type: 'action', action: 'createRequest' }] }
+	const behind = withBlockLayout(page, [{ type: 'action', page: 'organisationRequests', behindButton: true, label: 'Nieuw ticket' }], 'pipelinq', 'nl')
+	assert.equal(behind.blocks[0].behindButton, true)
+	assert.equal(behind.blocks[0].label, 'Nieuw ticket')
+	// Only `true` changes it, and only on an action block.
+	const kept = withBlockLayout(page, [{ type: 'action', page: 'organisationRequests', behindButton: 'yes' }], 'pipelinq', 'nl')
+	assert.equal(kept.blocks[0].behindButton, undefined)
+	const other = withBlockLayout({ id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }] }, [{ type: 'collection', collection: 'clientRequests', behindButton: true }], 'pipelinq', 'nl')
+	assert.equal(other.blocks[0].behindButton, undefined)
+	for (const site of ['mijn-conduction', 'mijn-commonground']) {
+		const layout = JSON.parse(read(`lib/Settings/sites/${site}.json`)).portal.blockLayout
+		assert.equal(withBlockLayout(page, layout, 'pipelinq', 'nl').blocks[0].behindButton, true, site)
+	}
+})
+
+// Board conduction/PtTickets: tabs over the ticket list (Open, Wacht op jou,
+// Opgelost, Alles), each with its count.
+test('a collection table takes tabs over one field, each with its count', async () => {
+	const { activeTab, rowsInTab, tabCounts, tabsIn } = await import('../src/site/lib/blockLayout.js')
+	const entry = {
+		type: 'collection',
+		collection: 'clientRequests',
+		tabs: {
+			field: 'status',
+			items: [
+				{ id: 'open', label: 'Open', in: ['new', 'open'] },
+				{ id: 'waiting', label: 'Wacht op jou', labels: { en: 'Waiting for you' }, in: ['awaiting_customer'] },
+				{ id: 'all', label: 'Alles' },
+				{ id: 'all', label: 'Twice' },
+				{ label: 'No id' },
+			],
+		},
+	}
+	const page = withBlockLayout({ id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }] }, [entry], 'pipelinq', 'en')
+	const tabs = page.blocks[0].tabs
+	assert.deepEqual(tabs.items.map((tab) => [tab.id, tab.label]), [['open', 'Open'], ['waiting', 'Waiting for you'], ['all', 'Alles']])
+
+	const rows = [{ status: 'open' }, { status: 'new' }, { status: 'awaiting_customer' }, { status: 'closed' }]
+	assert.deepEqual(tabCounts(tabs, rows).map((tab) => tab.count), [2, 1, 4])
+	assert.equal(rowsInTab(tabs, rows).length, 2, 'the first tab shows when none is chosen')
+	assert.deepEqual(rowsInTab(tabs, rows, 'waiting'), [{ status: 'awaiting_customer' }])
+	assert.equal(rowsInTab(tabs, rows, 'gone').length, 2, 'an unknown tab falls back to the first')
+	assert.equal(rowsInTab(undefined, rows).length, 4, 'a table without tabs shows every row')
+	assert.equal(activeTab(tabs, 'all'), 'all')
+	assert.equal(activeTab(tabs, 'gone'), 'open')
+
+	assert.equal(tabsIn({ items: [{ id: 'a', label: 'A' }] }, 'nl'), null, 'tabs name a field')
+	assert.equal(tabsIn({ field: 'status', items: [] }, 'nl'), null, 'tabs need a valid tab')
+	const action = withBlockLayout({ id: 'p', blocks: [{ type: 'action', action: 'x' }] }, [{ type: 'action', tabs: entry.tabs }], 'pipelinq', 'nl')
+	assert.equal(action.blocks[0].tabs, undefined, 'only a collection table takes tabs')
+})
+
+for (const site of ['mijn-conduction', 'mijn-commonground']) {
+	test(`${site} draws the ticket list with the board's tabs`, () => {
+		const layout = JSON.parse(read(`lib/Settings/sites/${site}.json`)).portal.blockLayout
+		const page = withBlockLayout({ id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }] }, layout, 'pipelinq', 'nl')
+		assert.deepEqual(page.blocks[0].tabs.items.map((tab) => tab.label), ['Open', 'Wacht op jou', 'Opgelost', 'Alles'])
+		assert.equal(page.blocks[0].tabs.field, 'status')
+	})
+}

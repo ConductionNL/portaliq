@@ -52,3 +52,31 @@ test('mijn-commonground draws its header white with its on-light logo', () => {
 	assert.equal(portal.logoAsset, 'example-sites/commonground-logo.svg')
 	assert.ok(readFileSync(new URL('../img/example-sites/commonground-logo.svg', import.meta.url), 'utf8').includes('<svg'))
 })
+
+// Board conduction/PtTickets (and commonground/PtTickets): the ticket list is
+// the first thing on the page and the new-ticket form comes after it, worded
+// with "je". pipelinq contributes intro text, the form, then the list, in the
+// formal "u" every tenant shares, so these sites lay that page out themselves.
+const organisationRequests = {
+	id: 'organisationRequests',
+	blocks: [
+		{ type: 'richText', markdown: 'Dien een verzoek in namens uw organisatie of bekijk de status van haar lopende verzoeken.' },
+		{ type: 'action', action: 'createRequest' },
+		{ type: 'collection', collection: 'clientRequests' },
+	],
+}
+
+for (const site of ['mijn-conduction', 'mijn-commonground']) {
+	test(`${site} puts the ticket list first and the new-ticket form after it`, async () => {
+		const { withBlockLayout } = await import('../src/site/lib/blockLayout.js')
+		const layout = read(`lib/Settings/sites/${site}.json`).portal.blockLayout
+		const page = withBlockLayout(organisationRequests, layout, 'pipelinq', 'nl')
+		assert.deepEqual(page.blocks.map((block) => block.type), ['collection', 'action'])
+		assert.equal(page.blocks[0].label, 'Je tickets')
+		assert.equal(page.blocks[1].label, 'Nieuw ticket')
+		assert.equal(withBlockLayout(organisationRequests, layout, 'pipelinq', 'en').blocks[1].label, 'New ticket')
+		for (const block of page.blocks) {
+			assert.doesNotMatch(block.label, formal)
+		}
+	})
+}

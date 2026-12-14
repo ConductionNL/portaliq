@@ -539,6 +539,82 @@
 			}
 		],
 		"greetingLine": "{organisationName}"
+,
+		"blockLayout": [
+			{
+				"type": "richText",
+				"app": "pipelinq",
+				"page": "organisationRequests",
+				"hidden": true
+			},
+			{
+				"type": "collection",
+				"collection": "clientRequests",
+				"app": "pipelinq",
+				"page": "organisationRequests",
+				"order": 1,
+				"label": "Je tickets",
+				"labels": {
+					"en": "Your tickets"
+				},
+				"tabs": {
+					"field": "status",
+					"items": [
+						{
+							"id": "open",
+							"label": "Open",
+							"labels": {
+								"en": "Open"
+							},
+							"in": [
+								"new",
+								"open",
+								"in_progress"
+							]
+						},
+						{
+							"id": "waiting",
+							"label": "Wacht op jou",
+							"labels": {
+								"en": "Waiting for you"
+							},
+							"in": [
+								"awaiting_customer"
+							]
+						},
+						{
+							"id": "resolved",
+							"label": "Opgelost",
+							"labels": {
+								"en": "Resolved"
+							},
+							"in": [
+								"resolved",
+								"closed"
+							]
+						},
+						{
+							"id": "all",
+							"label": "Alles",
+							"labels": {
+								"en": "All"
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "action",
+				"app": "pipelinq",
+				"page": "organisationRequests",
+				"order": 2,
+				"behindButton": true,
+				"label": "Nieuw ticket",
+				"labels": {
+					"en": "New ticket"
+				}
+			}
+		]
 	},
 	"forms": [],
 	"menus": [
