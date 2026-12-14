@@ -25,7 +25,10 @@ export function pageHeadFor(heads, entry, locale) {
 	if (!head || typeof head !== 'object') {
 		return null
 	}
-	const all = head.translations && typeof head.translations === 'object' ? head.translations : {}
+	const all =
+		head.translations && typeof head.translations === 'object'
+			? head.translations
+			: {}
 	const lang = String(locale || '')
 	const own = all[lang] || all[lang.split('-')[0]] || {}
 	const pick = (key) => String(own[key] || head[key] || '').trim()

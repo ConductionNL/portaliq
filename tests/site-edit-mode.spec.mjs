@@ -79,7 +79,7 @@ test('the edit control is the shared buildiq square in the header, loaded on dem
 	assert.match(square, /buildiqSquareActions\(this\.context, this\.editing, this\.t\)/)
 	const app = read('src/site/App.vue')
 	assert.match(app, /#beheer>\s*<SiteBuildiqSquare/)
-	assert.match(app, /import\([^)]*'\.\/components\/SiteBuildiqSquare\.vue'\)/)
+	assert.match(app, /import\(\s*[^)]*'\.\/components\/SiteBuildiqSquare\.vue',?\s*\)/)
 	assert.doesNotMatch(app, /SiteEditButton/)
 	assert.match(read('src/site/components/BrandHeader.vue'), /<slot v-if="\$slots\.beheer" name="beheer" \/>/)
 })
@@ -185,8 +185,8 @@ test('a fresh page read goes past the browser cache, an ordinary one does not', 
 
 test('the editor tells the site it published, and the site re-reads the page fresh', () => {
 	const main = read('src/editor/siteEditorMain.js')
-	assert.match(main, /function mount\(element, \{ pageId = '', portal, onLeave, onSaved, panel = '', mijn = null, blockLayout = \[\] \}\)/)
-	assert.match(main, /h\(SiteEditMode, \{ ref: mode, pageId: pageId \|\| '', portal, onLeave, onSaved, initialPanel: panel, mijn, blockLayout \}\)/)
+	assert.match(main, /function\s*mount\(\s*element,\s*\{\s*pageId\s*=\s*'',\s*portal,\s*onLeave,\s*onSaved,\s*panel\s*=\s*'',\s*mijn\s*=\s*null,\s*blockLayout\s*=\s*\[\s*,?\s*\]\s*,?\s*\},?\s*\)/)
+	assert.match(main, /h\(\s*SiteEditMode,\s*\{\s*ref:\s*mode,\s*pageId:\s*pageId\s*\|\|\s*'',\s*portal,\s*onLeave,\s*onSaved,\s*initialPanel:\s*panel,\s*mijn,\s*blockLayout\s*,?\s*\},?\s*\)/)
 	const mode = read('src/editor/SiteEditMode.vue')
 	assert.match(mode, /this\.\$emit\('saved'\)/)
 	const app = read('src/site/App.vue')
@@ -289,6 +289,6 @@ test('the edit bar offers the six actions of REQ-PGW-006 and no dashboard contro
 	assert.match(bar, /variant="primary"\s+data-testid="site-edit-publish"/)
 	assert.doesNotMatch(bar, /Columns|Kolommen|Dashboard settings|Dashboardinstellingen|site-edit-leave|site-edit-pages/)
 	assert.match(bar, /You are editing \{page\}/)
-	assert.match(mode, /translatePlural\('portaliq', 'Draft · %n change', 'Draft · %n changes', count\)/)
+	assert.match(mode, /translatePlural\(\s*'portaliq',\s*'Draft\s*·\s*%n\s*change',\s*'Draft\s*·\s*%n\s*changes',\s*count,?\s*\)/)
 	assert.match(mode, /<CnConfirmDialog[\s\S]*?@confirm="discard"/)
 })

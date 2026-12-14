@@ -8,12 +8,7 @@
  */
 
 import { expect, test } from '@playwright/test'
-import {
-	accountLink,
-	devLogin,
-	seedSiteSession,
-	siteAddress,
-} from './portal-nav.ts'
+import { accountLink, devLogin, seedSiteSession, siteAddress } from './portal-nav.ts'
 
 const ORGANISATION = 'dev-org'
 const OR_OBJECTS_BASE = '/apps/openregister/api/objects'

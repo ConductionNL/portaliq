@@ -16,7 +16,8 @@ export const metaOf = {
 	label: 'Apps in your environment',
 	nlds: 'Data Badge',
 	synonyms: ['apps', 'versies', 'updates', 'omgeving', 'applicaties'],
-	description: 'The apps installed in your own environment with their version, the newest version and a state.',
+	description:
+		'The apps installed in your own environment with their version, the newest version and a state.',
 	sampleContent: {
 		label: 'Apps',
 		app: 'stackiq',

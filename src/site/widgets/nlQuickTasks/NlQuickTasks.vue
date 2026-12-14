@@ -63,20 +63,25 @@
 						</span>
 						<span v-if="look === 'tiles'" class="nl-quick-tasks__text">
 							<span class="nl-quick-tasks__name">
-								<span class="nl-quick-tasks__label">{{ task.label }}</span>
+								<span class="nl-quick-tasks__label">{{
+									task.label
+								}}</span>
 								<svg
 									class="nl-quick-tasks__chevron"
 									viewBox="0 0 24 24"
 									aria-hidden="true"
 									focusable="false">
-									<path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" />
+									<path
+										d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" />
 								</svg>
 							</span>
 							<span v-if="task.text" class="nl-quick-tasks__line">{{
 								task.text
 							}}</span>
 						</span>
-						<span v-else class="nl-quick-tasks__label">{{ task.label }}</span>
+						<span v-else class="nl-quick-tasks__label">{{
+							task.label
+						}}</span>
 						<svg
 							v-if="look !== 'tiles'"
 							class="nl-quick-tasks__arrow"

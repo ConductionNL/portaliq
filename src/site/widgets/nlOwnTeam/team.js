@@ -19,7 +19,9 @@ export function lastActive(value, locale) {
 	if (Number.isNaN(time)) {
 		return ''
 	}
-	return new Intl.DateTimeFormat(locale || 'nl', { dateStyle: 'medium' }).format(new Date(time))
+	return new Intl.DateTimeFormat(locale || 'nl', { dateStyle: 'medium' }).format(
+		new Date(time),
+	)
 }
 
 /**
@@ -31,7 +33,10 @@ export function lastActive(value, locale) {
  * @return {string} At most two capitals.
  */
 export function initialsOf(name) {
-	const words = String(name ?? '').trim().split(/\s+/).filter((word) => /\p{L}/u.test(word))
+	const words = String(name ?? '')
+		.trim()
+		.split(/\s+/)
+		.filter((word) => /\p{L}/u.test(word))
 	if (words.length === 0) {
 		return ''
 	}
@@ -91,5 +96,8 @@ export function inviteMessage(result, tr) {
 		invalid_email: 'Enter a valid e-mail address.',
 		mail_not_sent: 'The invitation could not be mailed. Try again later.',
 	}
-	return { ok: result === 'invited', text: tr(texts[result] || 'The invitation could not be sent.') }
+	return {
+		ok: result === 'invited',
+		text: tr(texts[result] || 'The invitation could not be sent.'),
+	}
 }

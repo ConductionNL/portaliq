@@ -9,7 +9,14 @@
 // environment is never among them (REQ-CES-001).
 
 /** The services in the order the board lists them (stackiq `environmentCheck.service`). */
-export const SERVICES = ['workplace', 'sign-in', 'mail', 'backup', 'test-environment', 'certificate']
+export const SERVICES = [
+	'workplace',
+	'sign-in',
+	'mail',
+	'backup',
+	'test-environment',
+	'certificate',
+]
 
 /** The English name of each service, the key the translator looks up. */
 export const SERVICE_NAMES = {
@@ -30,7 +37,12 @@ export const STATE_TEXTS = {
 }
 
 /** The data badge tone of each state: the text always carries the meaning too. */
-const TONES = { ok: 'success', warning: 'warning', failed: 'error', unknown: 'neutral' }
+const TONES = {
+	ok: 'success',
+	warning: 'warning',
+	failed: 'error',
+	unknown: 'neutral',
+}
 
 /**
  * A stored date-time as a Date, or null.
@@ -79,9 +91,10 @@ export function environmentChecks(rows, routeParam) {
 	if (!Array.isArray(rows) || rows.length === 0) {
 		return []
 	}
-	const wanted = String(routeParam || '') !== ''
-		? String(routeParam)
-		: String(rows.find((row) => row && row.environment)?.environment ?? '')
+	const wanted =
+		String(routeParam || '') !== ''
+			? String(routeParam)
+			: String(rows.find((row) => row && row.environment)?.environment ?? '')
 	const newest = new Map()
 	for (const row of rows) {
 		if (!row || typeof row.service !== 'string' || row.service === '') {
@@ -92,7 +105,9 @@ export function environmentChecks(rows, routeParam) {
 		}
 		const held = newest.get(row.service)
 		const time = toTime(row.checkedAt)?.getTime() ?? -Infinity
-		const heldTime = held ? toTime(held.checkedAt)?.getTime() ?? -Infinity : null
+		const heldTime = held
+			? (toTime(held.checkedAt)?.getTime() ?? -Infinity)
+			: null
 		if (!held || time > heldTime) {
 			newest.set(row.service, row)
 		}
@@ -101,7 +116,10 @@ export function environmentChecks(rows, routeParam) {
 		const at = SERVICES.indexOf(service)
 		return at === -1 ? SERVICES.length : at
 	}
-	return [...newest.values()].sort((a, b) => rank(a.service) - rank(b.service) || a.service.localeCompare(b.service))
+	return [...newest.values()].sort(
+		(a, b) =>
+			rank(a.service) - rank(b.service) || a.service.localeCompare(b.service),
+	)
 }
 
 /**
@@ -165,7 +183,9 @@ export function healthItems(checks, tr, locale, now) {
 		}
 		return {
 			key: row.service,
-			name: SERVICE_NAMES[row.service] ? tr(SERVICE_NAMES[row.service]) : row.service,
+			name: SERVICE_NAMES[row.service]
+				? tr(SERVICE_NAMES[row.service])
+				: row.service,
 			state,
 			tone: TONES[state],
 			text,
@@ -189,18 +209,32 @@ export function healthSummary(items, tr) {
 	if (items.length === 0) {
 		return { text: '', tone: 'neutral' }
 	}
-	const named = (state) => items.filter((item) => item.state === state).map((item) => item.name)
+	const named = (state) =>
+		items.filter((item) => item.state === state).map((item) => item.name)
 	const failed = named('failed')
 	if (failed.length > 0) {
-		return { text: tr('Not working: {services}.', { services: failed.join(', ') }), tone: 'error' }
+		return {
+			text: tr('Not working: {services}.', { services: failed.join(', ') }),
+			tone: 'error',
+		}
 	}
 	const warning = named('warning')
 	if (warning.length > 0) {
-		return { text: tr('Needs attention: {services}.', { services: warning.join(', ') }), tone: 'warning' }
+		return {
+			text: tr('Needs attention: {services}.', {
+				services: warning.join(', '),
+			}),
+			tone: 'warning',
+		}
 	}
 	const unknown = named('unknown')
 	if (unknown.length > 0) {
-		return { text: tr('Could not be checked: {services}.', { services: unknown.join(', ') }), tone: 'neutral' }
+		return {
+			text: tr('Could not be checked: {services}.', {
+				services: unknown.join(', '),
+			}),
+			tone: 'neutral',
+		}
 	}
 	return { text: tr('Everything works.'), tone: 'success' }
 }

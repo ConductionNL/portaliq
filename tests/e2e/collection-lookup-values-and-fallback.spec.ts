@@ -66,8 +66,14 @@ async function seed(
 	schema: string,
 	data: Record<string, unknown>,
 ): Promise<string> {
-	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: ADMIN, data })
-	expect(res.ok(), `OpenRegister must store the ${schema}: ${await res.text()}`).toBeTruthy()
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+		headers: ADMIN,
+		data,
+	})
+	expect(
+		res.ok(),
+		`OpenRegister must store the ${schema}: ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	const id = (body.id ?? body['@self']?.id) as string
 	created.push(`${schema}/${id}`)
@@ -84,17 +90,19 @@ test.describe('a homework table labelled from the submissions', () => {
 	test('handed in, handed in late, and open', async ({ page, request }) => {
 		// @e2e portal-contribution-contract::homework-shows-whether-the-child-handed-it-in
 		const base = { subjectRef: SUBJECT, organisation: ORGANISATION }
-		const assignment = (reference: string) => seed(request, 'portalCase', { ...base, reference, caseType: 'opdracht' })
+		const assignment = (reference: string) =>
+			seed(request, 'portalCase', { ...base, reference, caseType: 'opdracht' })
 		const onTime = await assignment(ASSIGNMENTS.onTime)
 		const late = await assignment(ASSIGNMENTS.late)
 		await assignment(ASSIGNMENTS.open)
-		const submission = (forAssignment: string, how: string) => seed(request, 'portalCase', {
-			...base,
-			reference: `Inlevering ${STAMP}`,
-			caseType: 'inlevering',
-			againstCaseId: forAssignment,
-			termNote: how,
-		})
+		const submission = (forAssignment: string, how: string) =>
+			seed(request, 'portalCase', {
+				...base,
+				reference: `Inlevering ${STAMP}`,
+				caseType: 'inlevering',
+				againstCaseId: forAssignment,
+				termNote: how,
+			})
 		await submission(onTime, 'on_time')
 		await submission(late, 'late')
 
@@ -102,56 +110,80 @@ test.describe('a homework table labelled from the submissions', () => {
 			label: `School ${STAMP}`,
 			audience: AUDIENCE,
 			status: 'active',
-			collections: [{
-				id: `opdrachten-${STAMP}`,
-				kind: 'cases',
-				label: 'Opdrachten',
-				register: 'portaliq',
-				schema: 'portalCase',
-				scopeField: 'subjectRef',
-				fields: ['reference', 'caseType'],
-				filter: { caseType: 'opdracht' },
-				columns: [{ field: 'reference', label: 'Opdracht' }, { field: 'status', label: 'Ingeleverd?' }],
-			}, {
-				id: `inleveringen-${STAMP}`,
-				kind: 'cases',
-				label: 'Inleveringen',
-				register: 'portaliq',
-				schema: 'portalCase',
-				scopeField: 'subjectRef',
-				fields: ['reference', 'againstCaseId', 'termNote'],
-				filter: { caseType: 'inlevering' },
-			}],
-			pages: [{
-				id: `huiswerk-${STAMP}`,
-				label: PAGE_LABEL,
-				blocks: [{
-					type: 'collection',
-					collection: `opdrachten-${STAMP}`,
-					lookups: [{
-						as: 'status',
-						collection: `inleveringen-${STAMP}`,
-						matchField: 'againstCaseId',
-						valueField: 'termNote',
-						values: { on_time: 'Ingeleverd', late: 'Te laat ingeleverd' },
-						fallback: 'Open',
-					}],
-				}],
-			}],
+			collections: [
+				{
+					id: `opdrachten-${STAMP}`,
+					kind: 'cases',
+					label: 'Opdrachten',
+					register: 'portaliq',
+					schema: 'portalCase',
+					scopeField: 'subjectRef',
+					fields: ['reference', 'caseType'],
+					filter: { caseType: 'opdracht' },
+					columns: [
+						{ field: 'reference', label: 'Opdracht' },
+						{ field: 'status', label: 'Ingeleverd?' },
+					],
+				},
+				{
+					id: `inleveringen-${STAMP}`,
+					kind: 'cases',
+					label: 'Inleveringen',
+					register: 'portaliq',
+					schema: 'portalCase',
+					scopeField: 'subjectRef',
+					fields: ['reference', 'againstCaseId', 'termNote'],
+					filter: { caseType: 'inlevering' },
+				},
+			],
+			pages: [
+				{
+					id: `huiswerk-${STAMP}`,
+					label: PAGE_LABEL,
+					blocks: [
+						{
+							type: 'collection',
+							collection: `opdrachten-${STAMP}`,
+							lookups: [
+								{
+									as: 'status',
+									collection: `inleveringen-${STAMP}`,
+									matchField: 'againstCaseId',
+									valueField: 'termNote',
+									values: {
+										on_time: 'Ingeleverd',
+										late: 'Te laat ingeleverd',
+									},
+									fallback: 'Open',
+								},
+							],
+						},
+					],
+				},
+			],
 		})
 
 		const token = await devLogin(request, SUBJECT, AUDIENCE, ORGANISATION)
 		await seedSiteSession(page, token)
 		await page.goto(siteAddress())
-		const link = page.getByTestId('site-resident-menu-link').filter({ hasText: PAGE_LABEL }).first()
+		const link = page
+			.getByTestId('site-resident-menu-link')
+			.filter({ hasText: PAGE_LABEL })
+			.first()
 		await expect(link).toBeVisible({ timeout: 30_000 })
 		await link.click()
 
 		const rows = page.locator('main table tbody tr')
 		await expect(rows).toHaveCount(3, { timeout: 30_000 })
-		await expect(rows.filter({ hasText: ASSIGNMENTS.onTime })).toContainText(/Ingeleverd$/)
-		await expect(rows.filter({ hasText: ASSIGNMENTS.late })).toContainText('Te laat ingeleverd')
-		await expect(rows.filter({ hasText: ASSIGNMENTS.open })).toContainText('Open')
+		await expect(rows.filter({ hasText: ASSIGNMENTS.onTime })).toContainText(
+			/Ingeleverd$/,
+		)
+		await expect(rows.filter({ hasText: ASSIGNMENTS.late })).toContainText(
+			'Te laat ingeleverd',
+		)
+		await expect(rows.filter({ hasText: ASSIGNMENTS.open })).toContainText(
+			'Open',
+		)
 		await expect(page.locator('main table')).not.toContainText('on_time')
 	})
 })

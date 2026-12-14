@@ -45,10 +45,28 @@ export function buildiqSquareActions(context, editing, t = (key) => key) {
 	if (onPage) {
 		actions.push({ key: 'edit', label: t('Edit page') })
 	}
-	actions.push({ key: 'add', label: t('Add widget… (while editing)'), disabled: true })
-	actions.push(onPage ? { key: 'pages', label: t('Pages…') } : linkOrNothing('pages', t('Pages…'), context.pagesUrl))
-	actions.push(onPage ? { key: 'menu', label: t('Menu…') } : linkOrNothing('menu', t('Menu…'), context.pagesUrl))
-	actions.push(linkOrNothing('designer', t('Open in the admin environment'), context.designerUrl))
+	actions.push({
+		key: 'add',
+		label: t('Add widget… (while editing)'),
+		disabled: true,
+	})
+	actions.push(
+		onPage
+			? { key: 'pages', label: t('Pages…') }
+			: linkOrNothing('pages', t('Pages…'), context.pagesUrl),
+	)
+	actions.push(
+		onPage
+			? { key: 'menu', label: t('Menu…') }
+			: linkOrNothing('menu', t('Menu…'), context.pagesUrl),
+	)
+	actions.push(
+		linkOrNothing(
+			'designer',
+			t('Open in the admin environment'),
+			context.designerUrl,
+		),
+	)
 	return actions.filter(Boolean)
 }
 

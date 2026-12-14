@@ -319,10 +319,16 @@ export function shellSections({ session, contributions, threads, news }) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-message-button-opens-the-form-with-its-teacher-chosen
  */
 function namesContacts(contributions) {
-	const list = Array.isArray(contributions?.contributions) ? contributions.contributions : []
+	const list = Array.isArray(contributions?.contributions)
+		? contributions.contributions
+		: []
 	return list.some((contribution) =>
-		(Array.isArray(contribution?.collections) ? contribution.collections : []).some(
-			(collection) => collection?.contacts && typeof collection.contacts === 'object',
+		(Array.isArray(contribution?.collections)
+			? contribution.collections
+			: []
+		).some(
+			(collection) =>
+				collection?.contacts && typeof collection.contacts === 'object',
 		),
 	)
 }

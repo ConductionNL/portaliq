@@ -20,12 +20,18 @@
 			<span class="pq-changes__label">{{ item.label }}</span>
 			<DataBadge
 				v-if="item.incident"
-				:text="item.duration ? `${incidentText} · ${item.duration}` : incidentText"
+				:text="
+					item.duration
+						? `${incidentText} · ${item.duration}`
+						: incidentText
+				"
 				state="error" />
 			<time
 				v-if="item.date"
 				class="pq-changes__date"
-				:datetime="item.datetime">{{ item.date }}</time>
+				:datetime="item.datetime"
+				>{{ item.date }}</time
+			>
 		</li>
 	</ul>
 </template>
@@ -63,7 +69,11 @@ export default {
 	align-items: center;
 	gap: 0.25rem 0.75rem;
 	padding-block: 0.5rem;
-	border-block-end: 1px solid var(--nldesign-website-record-pairs-rule-color, color-mix(in srgb, CanvasText 6%, Canvas));
+	border-block-end: 1px solid
+		var(
+			--nldesign-website-record-pairs-rule-color,
+			color-mix(in srgb, CanvasText 6%, Canvas)
+		);
 }
 
 .pq-changes__label {

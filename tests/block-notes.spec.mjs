@@ -78,7 +78,7 @@ test('Mijn Zuidwaard places the maintenance contract under the installations, nl
 
 test('the page draws the note under a collection block or a detail card', () => {
 	const page = read('src/site/pages/collections/ContributionPage.vue')
-	assert.match(page, /<BlockNote\s+v-if="\(item.kind === 'table' \|\| item.kind === 'detail'\) && blockNoteOf\(item\)"/)
+	assert.match(page, /<BlockNote\s+v-if="\s*\(\s*item.kind\s*===\s*'table'\s*\|\|\s*item.kind\s*===\s*'detail',?\s*\)\s*&&\s*blockNoteOf\(\s*item,?\s*\)\s*"/)
 	assert.match(page, /this\.portal\?\.blockNotes/)
 	const shell = read('lib/Service/Cms/PortalShell.php')
 	assert.match(shell, /'blockNotes'\s+=> \$this->blockNotes->project/)
@@ -296,7 +296,7 @@ test('the page passes the mandates held to its side-column notes, and the note d
 	const page = read('src/site/pages/collections/ContributionPage.vue')
 	assert.match(page, /actingFor\.mandates/)
 	assert.match(page, /noteForRecord\(note, this\.activeRecord, \{\s*locale: this\.lang,\s*viewer,\s*mandates,/)
-	assert.match(read('src/site/components/mijn/BlockNote.vue'), /<strong v-if="part\.strong"/)
+	assert.match(read('src/site/components/mijn/BlockNote.vue'), /<strong\s*v-if="\s*part\.strong\s*"/)
 })
 
 // Uw gegevens names the registered address (board rijkshuisstijl/PtOverview).
@@ -466,7 +466,7 @@ test('a line\'s action opens what the case screen offers, also without its withd
 	const screen = read('src/site/components/e/CitizenCase.vue')
 	// The confirmation hangs on what may be withdrawn, not on the drawn button.
 	assert.match(screen, /v-if="withdrawalOffer\.kind === 'button' && confirming"/)
-	assert.match(screen, /\$emit\('offers', kind === 'button' \? \{ withdraw: \(\) => this\.openWithdraw\(\) \} : \{\}\)/)
+	assert.match(screen, /\$emit\(\s*'offers',\s*kind\s*===\s*'button'\s*\?\s*\{\s*withdraw:\s*\(\s*,?\s*\)\s*=>\s*this\.openWithdraw\(\s*,?\s*\)\s*,?\s*\}\s*:\s*\{\s*,?\s*\},?\s*\)/)
 })
 
 // A note's button may open a form an action block keeps behind its button
@@ -485,10 +485,10 @@ test('a note action opens a head button first, then a form behind a button, else
 
 test('the page opens a form behind a button from a note, and the block opens it', () => {
 	const page = read('src/site/pages/collections/ContributionPage.vue')
-	assert.match(page, /item\.kind === 'action' && item\.block\?\.behindButton === true && item\.block\?\.action/)
+	assert.match(page, /item\.kind\s*===\s*'action'\s*&&\s*item\.block\?\.behindButton\s*===\s*true\s*&&\s*item\.block\?\.action/)
 	assert.match(page, /noteActionOpens\(note\.action, this\.noteActionTargets\) !== ''/)
-	assert.match(page, /noteActionOpens\(action, this\.noteActionTargets\) === 'form'\) \{\s*this\.headPick = \{ key: '', action,/)
-	assert.match(page, /:opening="item\.kind === 'cta' \|\| \(item\.block && item\.block\.behindButton\) \? openingFor\(item\) : null"/)
+	assert.match(page, /noteActionOpens\(\s*action,\s*this\.noteActionTargets,?\s*\)\s*===\s*'form',?\s*\)\s*\{\s*this\.headPick\s*=\s*\{\s*key:\s*'',\s*action,/)
+	assert.match(page, /:opening="\s*item\.kind\s*===\s*'cta'\s*\|\|\s*\(\s*item\.block\s*&&\s*item\.block\.behindButton,?\s*\)\s*\?\s*openingFor\(\s*item,?\s*\)\s*:\s*null\s*"/)
 	const block = read('src/site/components/c/ActionBlock.vue')
 	assert.match(block, /v-if="!block\.behindButton \|\| open"[^>]*ref="form"/)
 })

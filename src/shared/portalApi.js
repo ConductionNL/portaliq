@@ -446,16 +446,21 @@ function descriptionOf(row, field) {
  */
 export async function staffMessaging(method, path, body = null, session = {}) {
 	try {
-		const res = await fetch(`${session.appRoot || ''}/api/staff/messages${path}`, {
-			method,
-			credentials: 'same-origin',
-			headers: {
-				Accept: 'application/json',
-				...(body ? { 'Content-Type': 'application/json' } : {}),
-				...(session.requestToken ? { requesttoken: session.requestToken } : {}),
+		const res = await fetch(
+			`${session.appRoot || ''}/api/staff/messages${path}`,
+			{
+				method,
+				credentials: 'same-origin',
+				headers: {
+					Accept: 'application/json',
+					...(body ? { 'Content-Type': 'application/json' } : {}),
+					...(session.requestToken
+						? { requesttoken: session.requestToken }
+						: {}),
+				},
+				...(body ? { body: JSON.stringify(body) } : {}),
 			},
-			...(body ? { body: JSON.stringify(body) } : {}),
-		})
+		)
 		const data = await res.json().catch(() => null)
 		return { ok: res.ok, status: res.status, data }
 	} catch {
@@ -737,7 +742,11 @@ export function createPortalApi(config, store = {}) {
 				`${base}/actions/${encodeURIComponent(collection.source.app)}/${encodeURIComponent(collection.source.action)}`,
 				{
 					method: 'POST',
-					headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...authHeaders() },
+					headers: {
+						'Content-Type': 'application/json',
+						Accept: 'application/json',
+						...authHeaders(),
+					},
 					body: '{}',
 				},
 			)
@@ -849,10 +858,18 @@ export function createPortalApi(config, store = {}) {
 		 */
 		async fetchTeam() {
 			const res = await fetch(`${base}/team`, {
-				headers: { Accept: 'application/json', ...portalHeader, ...authHeaders() },
+				headers: {
+					Accept: 'application/json',
+					...portalHeader,
+					...authHeaders(),
+				},
 			})
 			const body = await res.json().catch(() => null)
-			return { ok: res.ok && body !== null, status: res.status, team: res.ok ? body : null }
+			return {
+				ok: res.ok && body !== null,
+				status: res.status,
+				team: res.ok ? body : null,
+			}
 		},
 
 		/**
@@ -863,11 +880,19 @@ export function createPortalApi(config, store = {}) {
 		 * @return {Promise<{ok: boolean, status: number}>}
 		 */
 		async changeTeamRole(subjectRef, role) {
-			const res = await fetch(`${base}/team/${encodeURIComponent(subjectRef)}/role`, {
-				method: 'PATCH',
-				headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...portalHeader, ...authHeaders() },
-				body: JSON.stringify({ role }),
-			}).catch(() => null)
+			const res = await fetch(
+				`${base}/team/${encodeURIComponent(subjectRef)}/role`,
+				{
+					method: 'PATCH',
+					headers: {
+						'Content-Type': 'application/json',
+						Accept: 'application/json',
+						...portalHeader,
+						...authHeaders(),
+					},
+					body: JSON.stringify({ role }),
+				},
+			).catch(() => null)
 			return { ok: res?.ok === true, status: res?.status ?? 0 }
 		},
 
@@ -878,10 +903,17 @@ export function createPortalApi(config, store = {}) {
 		 * @return {Promise<{ok: boolean, status: number}>}
 		 */
 		async withdrawTeamMember(subjectRef) {
-			const res = await fetch(`${base}/team/${encodeURIComponent(subjectRef)}`, {
-				method: 'DELETE',
-				headers: { Accept: 'application/json', ...portalHeader, ...authHeaders() },
-			}).catch(() => null)
+			const res = await fetch(
+				`${base}/team/${encodeURIComponent(subjectRef)}`,
+				{
+					method: 'DELETE',
+					headers: {
+						Accept: 'application/json',
+						...portalHeader,
+						...authHeaders(),
+					},
+				},
+			).catch(() => null)
 			return { ok: res?.ok === true, status: res?.status ?? 0 }
 		},
 
@@ -895,11 +927,20 @@ export function createPortalApi(config, store = {}) {
 		async inviteTeamMember(email, role) {
 			const res = await fetch(`${base}/team/invitations`, {
 				method: 'POST',
-				headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...portalHeader, ...authHeaders() },
+				headers: {
+					'Content-Type': 'application/json',
+					Accept: 'application/json',
+					...portalHeader,
+					...authHeaders(),
+				},
 				body: JSON.stringify({ email, role }),
 			}).catch(() => null)
 			const body = res ? await res.json().catch(() => null) : null
-			return { ok: res?.ok === true, status: res?.status ?? 0, result: typeof body?.result === 'string' ? body.result : '' }
+			return {
+				ok: res?.ok === true,
+				status: res?.status ?? 0,
+				result: typeof body?.result === 'string' ? body.result : '',
+			}
 		},
 
 		/**
@@ -1794,7 +1835,11 @@ export function createPortalApi(config, store = {}) {
 		 */
 		async createObject(action, data) {
 			const id = action && typeof action.id === 'string' ? action.id : ''
-			const query = `${id !== '' ? `&actionId=${encodeURIComponent(id)}` : ''}${actingForQuery()}`.replace(/^&/, '?')
+			const query =
+				`${id !== '' ? `&actionId=${encodeURIComponent(id)}` : ''}${actingForQuery()}`.replace(
+					/^&/,
+					'?',
+				)
 			return send(
 				'POST',
 				`${col(action.register, action.schema)}${query}`,

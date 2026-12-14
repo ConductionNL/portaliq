@@ -56,7 +56,10 @@ export function kindsFrom(own, context) {
  * @param {(key: string, content: object) => boolean} [lookups.lacksDestination] Whether the content names nowhere to send to.
  * @return {boolean} True when the dialog opens.
  */
-export function configuresOnAdd(placement, { formFor, fieldsFor, missingRequired, lacksDestination }) {
+export function configuresOnAdd(
+	placement,
+	{ formFor, fieldsFor, missingRequired, lacksDestination },
+) {
 	if (!placement || !formFor(placement.widgetKey)) {
 		return false
 	}
@@ -65,5 +68,8 @@ export function configuresOnAdd(placement, { formFor, fieldsFor, missingRequired
 	if (missingRequired(fields, content).length > 0) {
 		return true
 	}
-	return typeof lacksDestination === 'function' && lacksDestination(placement.widgetKey, content)
+	return (
+		typeof lacksDestination === 'function'
+		&& lacksDestination(placement.widgetKey, content)
+	)
 }

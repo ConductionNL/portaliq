@@ -691,7 +691,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t08
 		 */
 		pageStepAction() {
-			const button = this.outcomeOnly && this.data && !this.outcome ? this.nextStep.button : null
+			const button =
+				this.outcomeOnly && this.data && !this.outcome
+					? this.nextStep.button
+					: null
 			if (!button) {
 				return null
 			}
@@ -730,7 +733,9 @@ export default {
 			// button here (blockLayout `withdraw: false`); the state stays,
 			// and the page's own words may still open the confirmation.
 			const view = this.withdrawalOffer
-			return view.kind === 'button' && this.block?.withdraw === false ? { ...view, kind: 'none' } : view
+			return view.kind === 'button' && this.block?.withdraw === false
+				? { ...view, kind: 'none' }
+				: view
 		},
 
 		/** The open tasks whose `caseField` names this case. */
@@ -828,7 +833,10 @@ export default {
 		'withdrawalOffer.kind': {
 			immediate: true,
 			handler(kind) {
-				this.$emit('offers', kind === 'button' ? { withdraw: () => this.openWithdraw() } : {})
+				this.$emit(
+					'offers',
+					kind === 'button' ? { withdraw: () => this.openWithdraw() } : {},
+				)
 			},
 		},
 
@@ -969,7 +977,10 @@ export default {
 			if (seconds <= 0 || this.initialData !== null) {
 				return
 			}
-			this.followTimer = setInterval(() => this.refresh(), Math.max(5, seconds) * 1000)
+			this.followTimer = setInterval(
+				() => this.refresh(),
+				Math.max(5, seconds) * 1000,
+			)
 		},
 
 		/** Stop reading the case again. */
@@ -1002,8 +1013,17 @@ export default {
 				return
 			}
 			const id = this.caseId
-			const data = await this.api.fetchCitizenCase(this.collection, id, this.mandateId)
-			if (id !== this.caseId || !data || this.loading || Object.keys(this.draft).length > 0) {
+			const data = await this.api.fetchCitizenCase(
+				this.collection,
+				id,
+				this.mandateId,
+			)
+			if (
+				id !== this.caseId
+				|| !data
+				|| this.loading
+				|| Object.keys(this.draft).length > 0
+			) {
 				return
 			}
 			this.data = data
@@ -1136,8 +1156,8 @@ export default {
 			const id = String(task?.id || '')
 			const target = id
 				? globalThis.document?.querySelector?.(
-					`[data-question-id="${globalThis.CSS?.escape ? CSS.escape(id) : id}"]`,
-				)
+						`[data-question-id="${globalThis.CSS?.escape ? CSS.escape(id) : id}"]`,
+					)
 				: null
 			if (!target) {
 				return
@@ -1328,7 +1348,9 @@ export default {
 		 */
 		closeWithdraw() {
 			this.confirming = false
-			this.$nextTick(() => (this.$refs.withdrawButton || this.withdrawOpener)?.focus?.())
+			this.$nextTick(() =>
+				(this.$refs.withdrawButton || this.withdrawOpener)?.focus?.(),
+			)
 		},
 
 		/**
@@ -1383,7 +1405,10 @@ export default {
 }
 
 .pq-case-question__error {
-	color: var(--utrecht-feedback-danger-color, var(--color-error-text, var(--color-error)));
+	color: var(
+		--utrecht-feedback-danger-color,
+		var(--color-error-text, var(--color-error))
+	);
 }
 
 .pq-case-next-step {

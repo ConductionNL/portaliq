@@ -23,6 +23,13 @@ export default {
 		if (!this.grid) {
 			return parts
 		}
-		return h('div', { class: 'pq-contribution-page__grid', 'data-testid': 'contribution-page-grid' }, parts)
+		return h(
+			'div',
+			{
+				class: 'pq-contribution-page__grid',
+				'data-testid': 'contribution-page-grid',
+			},
+			parts,
+		)
 	},
 }

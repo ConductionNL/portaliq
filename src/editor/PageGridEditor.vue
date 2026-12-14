@@ -74,9 +74,7 @@
 				`v-model:paletteOpen`, because the host owns the button and says
 				so with `aria-expanded`; there is no edit bar (the hosts draw theirs).
 			-->
-			<section
-				class="page-grid-editor__canvas"
-				data-testid="designer-canvas">
+			<section class="page-grid-editor__canvas" data-testid="designer-canvas">
 				<CnPageEditor
 					:ref="bindPageEditor"
 					:page="editPage"
@@ -109,9 +107,9 @@
 								:class="{
 									'page-grid-editor__cell--selected':
 										item.id === state.selectedId,
-									'page-grid-editor__cell--warned': !isPublic(
-										item.widgetKey,
-									) && !isMijnBlock(item.widgetKey),
+									'page-grid-editor__cell--warned':
+										!isPublic(item.widgetKey)
+										&& !isMijnBlock(item.widgetKey),
 								}"
 								role="button"
 								tabindex="-1"
@@ -246,15 +244,15 @@ import {
 	originOf,
 } from './mijnPicker.js'
 import { previewRowsFor } from './mijnPreview.js'
-import { MIJN_BLOCK_TYPES, mijnWidgetEntry, mijnWidgetType } from './mijnWidgetEntries.js'
+import {
+	MIJN_BLOCK_TYPES,
+	mijnWidgetEntry,
+	mijnWidgetType,
+} from './mijnWidgetEntries.js'
 import { portalCatalogue, portalKinds } from './portalCatalogue.js'
 import { reportPageIsCounted } from './reportExclusion.js'
 import { configuresOnAdd, WIDGET_FORM_CONTEXT } from './widgetFormContext.js'
-import {
-	formWidgetFor,
-	propsFromFormContent,
-	sharedFormFor,
-} from './widgetForms.js'
+import { formWidgetFor, propsFromFormContent, sharedFormFor } from './widgetForms.js'
 import { widgetWords } from './widgetNames.js'
 
 // Every public portal widget in the shared registry, with its form (REQ-PGW-001).
@@ -546,9 +544,7 @@ export default {
 		 */
 		configuringWidget() {
 			const id = this.configuring?.id
-			const placement = id
-				? this.state.widgets.find((w) => w.id === id)
-				: null
+			const placement = id ? this.state.widgets.find((w) => w.id === id) : null
 			return placement ? formWidgetFor(placement) : null
 		},
 
@@ -616,7 +612,10 @@ export default {
 				return null
 			}
 			return [
-				{ id: BLOCKS_SECTION, label: this.t('portaliq', 'Blocks of this page') },
+				{
+					id: BLOCKS_SECTION,
+					label: this.t('portaliq', 'Blocks of this page'),
+				},
 				{ id: HIDDEN_SECTION, label: this.t('portaliq', 'Hidden blocks') },
 			]
 		},
@@ -628,7 +627,6 @@ export default {
 			return portalKinds()
 		},
 	},
-
 
 	watch: {
 		/**
@@ -720,7 +718,12 @@ export default {
 				moves = pushedBy(spot, this.state.widgets)
 			}
 			// A Mijn block card places its block's widget with its reference.
-			this.editor.addWidgetAt(card.widgetKey || card.type, { gridX: spot.x, gridY: spot.y }, moves, card.props || null)
+			this.editor.addWidgetAt(
+				card.widgetKey || card.type,
+				{ gridX: spot.x, gridY: spot.y },
+				moves,
+				card.props || null,
+			)
 			this.configureNewWidget()
 		},
 
@@ -769,9 +772,12 @@ export default {
 		moveFocusWithPicker(open) {
 			if (open) {
 				const active = document.activeElement
-				this.pickerOpener = active && active !== document.body ? active : null
+				this.pickerOpener =
+					active && active !== document.body ? active : null
 				this.$nextTick(() => {
-					const search = document.querySelector('[data-testid="cn-widget-picker-search"] input, input[data-testid="cn-widget-picker-search"]')
+					const search = document.querySelector(
+						'[data-testid="cn-widget-picker-search"] input, input[data-testid="cn-widget-picker-search"]',
+					)
 					search?.focus()
 				})
 				return
@@ -779,7 +785,10 @@ export default {
 			const opener = this.pickerOpener
 			this.pickerOpener = null
 			const active = document.activeElement
-			const lost = !active || active === document.body || !active.isConnected
+			const lost =
+				!active
+				|| active === document.body
+				|| !active.isConnected
 				|| Boolean(active.closest?.('[data-testid="cn-widget-picker"]'))
 			if (opener?.isConnected && lost) {
 				this.$nextTick(() => opener.focus())
@@ -806,7 +815,9 @@ export default {
 		 * @return {Array<object>} The placement.
 		 */
 		placementsOf(cell) {
-			const placement = this.state.widgets.find((w) => String(w.id) === String(cell?.id))
+			const placement = this.state.widgets.find(
+				(w) => String(w.id) === String(cell?.id),
+			)
 			return placement ? [placement] : []
 		},
 
@@ -1031,7 +1042,10 @@ export default {
 		 * @return {boolean} True on a Mijn page for a `mijn<Type>` key.
 		 */
 		isMijnBlock(key) {
-			return Boolean(this.mijnPage) && MIJN_BLOCK_TYPES.some((type) => mijnWidgetType(type) === key)
+			return (
+				Boolean(this.mijnPage)
+				&& MIJN_BLOCK_TYPES.some((type) => mijnWidgetType(type) === key)
+			)
 		},
 
 		/**
@@ -1046,11 +1060,20 @@ export default {
 			if (!this.mijnPage || this.mijnPage.published) {
 				return ''
 			}
-			const origin = originOf(item, this.mijnPage.first, this.mijnPage.first?.origins)
+			const origin = originOf(
+				item,
+				this.mijnPage.first,
+				this.mijnPage.first?.origins,
+			)
 			if (!origin) {
 				return ''
 			}
-			return originLine(origin, this.mijnPage.titleOf(item.props.block), this.mijnPage.app, (text, vars) => this.t('portaliq', text, vars))
+			return originLine(
+				origin,
+				this.mijnPage.titleOf(item.props.block),
+				this.mijnPage.app,
+				(text, vars) => this.t('portaliq', text, vars),
+			)
 		},
 
 		/**
@@ -1082,10 +1105,16 @@ export default {
 				// Sample content in the block's real shape; no data request (REQ-MPG-006).
 				return {
 					block: props.block || {},
-					label: typeof props.label === 'string' && props.label !== '' ? props.label : this.mijnPage.titleOf(props.block || {}),
+					label:
+						typeof props.label === 'string' && props.label !== ''
+							? props.label
+							: this.mijnPage.titleOf(props.block || {}),
+
 					// Previewed as an account: that account's rows (REQ-MPG-009).
-					sample: previewRowsFor(this.mijnPage.preview, props.block)
-						?? (mijnWidgetEntry(props.block?.type)?.sampleContent?.sample || []),
+					sample:
+						previewRowsFor(this.mijnPage.preview, props.block)
+						?? (mijnWidgetEntry(props.block?.type)?.sampleContent?.sample
+							|| []),
 				}
 			}
 			return props

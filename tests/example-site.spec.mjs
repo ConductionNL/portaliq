@@ -893,7 +893,7 @@ test('the own area carries the name the portal gives it', async () => {
 	// That name in the page language: accountLabels, else accountLabel.
 	assert.match(
 		read('src/site/App.vue'),
-		/accountLabel\(\) \{\s*return portalTextIn\(this\.site\?\.accountLabel, this\.site\?\.accountLabels, this\.locale\)/,
+		/accountLabel\(\s*,?\s*\)\s*\{\s*return\s*portalTextIn\(\s*this\.site\?\.accountLabel,\s*this\.site\?\.accountLabels,\s*this\.locale,?\s*\)/,
 	)
 })
 

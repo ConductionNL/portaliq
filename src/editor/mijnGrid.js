@@ -28,10 +28,25 @@ export const GRID_COLUMNS = 12
 export const ASIDE_COLUMNS = 4
 
 /** Presentation copied as the entry wrote it, per language where it has one. */
-const RAW_PRESENTATION = ['label', 'labels', 'line', 'lines', 'count', 'counts', 'rows']
+const RAW_PRESENTATION = [
+	'label',
+	'labels',
+	'line',
+	'lines',
+	'count',
+	'counts',
+	'rows',
+]
 
 /** Presentation copied as the layout applied it to the block (validated). */
-const APPLIED_PRESENTATION = ['display', 'open', 'drafts', 'opensRow', 'reached', 'upload']
+const APPLIED_PRESENTATION = [
+	'display',
+	'open',
+	'drafts',
+	'opensRow',
+	'reached',
+	'upload',
+]
 
 /**
  * The reference a widget keeps to its block: enough to find it back in the
@@ -96,7 +111,12 @@ export function presentationOf(applied, entry) {
 function sortedBlocks(page, layout, app, locale) {
 	const sources = new Map()
 	const all = (Array.isArray(page?.blocks) ? page.blocks : []).map((block) => {
-		const entry = entryFor(layout, block, String(app || ''), String(page?.id || ''))
+		const entry = entryFor(
+			layout,
+			block,
+			String(app || ''),
+			String(page?.id || ''),
+		)
 		const applied = entry ? laidOut(block, entry, locale) : { ...block }
 		sources.set(applied, { block, entry })
 		return applied
@@ -107,7 +127,9 @@ function sortedBlocks(page, layout, app, locale) {
 		place: PLACES.includes(applied.place) ? applied.place : 'main',
 	})
 	return {
-		shown: ordered(all.filter((applied) => applied.hidden !== true)).map(describe),
+		shown: ordered(all.filter((applied) => applied.hidden !== true)).map(
+			describe,
+		),
 		hidden: all.filter((applied) => applied.hidden === true).map(describe),
 	}
 }
@@ -156,7 +178,11 @@ export function firstGrid(page, layout, app, locale = '') {
 			continue
 		}
 		counts[item.place] += 1
-		placed.push({ ...widget, place: item.place, index: item.place === 'top' ? 0 : counts[item.place] })
+		placed.push({
+			...widget,
+			place: item.place,
+			index: item.place === 'top' ? 0 : counts[item.place],
+		})
 	}
 
 	const hasAside = placed.some((widget) => widget.place === 'aside')
@@ -168,7 +194,15 @@ export function firstGrid(page, layout, app, locale = '') {
 
 	const put = (widget, gridX, gridY, gridWidth) => {
 		const id = `${widget.widgetKey}-${widgets.length + 1}`
-		widgets.push({ id, widgetKey: widget.widgetKey, gridX, gridY, gridWidth, gridHeight: widget.gridHeight, props: widget.props })
+		widgets.push({
+			id,
+			widgetKey: widget.widgetKey,
+			gridX,
+			gridY,
+			gridWidth,
+			gridHeight: widget.gridHeight,
+			props: widget.props,
+		})
 		origins[id] = { place: widget.place, index: widget.index }
 	}
 

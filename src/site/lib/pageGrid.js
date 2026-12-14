@@ -15,7 +15,17 @@ import { laidOut } from './blockLayout.js'
 import { cellStyle } from './gridPlacement.js'
 
 /** What blockLayout may say that a grid decides instead. */
-const LAYOUT_ONLY = ['place', 'order', 'hidden', 'type', 'collection', 'app', 'page', 'blockDisplay', 'blockTogether']
+const LAYOUT_ONLY = [
+	'place',
+	'order',
+	'hidden',
+	'type',
+	'collection',
+	'app',
+	'page',
+	'blockDisplay',
+	'blockTogether',
+]
 
 /**
  * The page's published grid, or null when it has none (or a malformed one).
@@ -45,13 +55,22 @@ export function namesBlock(ref, block, app, pageId) {
 	if (!ref || !block || ref.app !== app || ref.page !== pageId) {
 		return false
 	}
-	if (ref.type !== block.type || String(ref.collection || '') !== String(block.collection || '')) {
+	if (
+		ref.type !== block.type
+		|| String(ref.collection || '') !== String(block.collection || '')
+	) {
 		return false
 	}
-	if (ref.blockDisplay !== undefined && ref.blockDisplay !== String(block.display || '')) {
+	if (
+		ref.blockDisplay !== undefined
+		&& ref.blockDisplay !== String(block.display || '')
+	) {
 		return false
 	}
-	return ref.blockTogether === undefined || Boolean(ref.blockTogether) === (block.together === true)
+	return (
+		ref.blockTogether === undefined
+		|| Boolean(ref.blockTogether) === (block.together === true)
+	)
 }
 
 /**
@@ -84,11 +103,24 @@ export function withPageGrid(page, grid, app, locale) {
 	const used = new Set()
 	const placed = []
 	const widgets = [...grid.widgets]
-		.filter((widget) => widget && typeof widget === 'object' && widget.props?.block)
-		.sort((a, b) => (Number(a.gridY) || 0) - (Number(b.gridY) || 0) || (Number(a.gridX) || 0) - (Number(b.gridX) || 0))
+		.filter(
+			(widget) => widget && typeof widget === 'object' && widget.props?.block,
+		)
+		.sort(
+			(a, b) =>
+				(Number(a.gridY) || 0) - (Number(b.gridY) || 0)
+				|| (Number(a.gridX) || 0) - (Number(b.gridX) || 0),
+		)
 	for (const widget of widgets) {
 		const index = blocks.findIndex(
-			(block, i) => !used.has(i) && namesBlock(widget.props.block, block, String(app || ''), String(page?.id || '')),
+			(block, i) =>
+				!used.has(i)
+				&& namesBlock(
+					widget.props.block,
+					block,
+					String(app || ''),
+					String(page?.id || ''),
+				),
 		)
 		if (index < 0) {
 			continue
@@ -101,7 +133,10 @@ export function withPageGrid(page, grid, app, locale) {
 			gridWidth: widget.gridWidth,
 			gridHeight: widget.gridHeight,
 		}
-		placed.push({ ...laidOut(blocks[index], presentationEntry(widget.props), locale), cell })
+		placed.push({
+			...laidOut(blocks[index], presentationEntry(widget.props), locale),
+			cell,
+		})
 	}
 	return { ...page, blocks: placed }
 }
@@ -139,19 +174,33 @@ export function gridParts(items) {
 export function freeWidgetParts(grid) {
 	const widgets = Array.isArray(grid?.widgets) ? grid.widgets : []
 	return widgets
-		.filter((widget) => widget && typeof widget === 'object'
-			&& !widget.props?.block
-			&& typeof widget.widgetKey === 'string'
-			&& !widget.widgetKey.startsWith('mijn'))
+		.filter(
+			(widget) =>
+				widget
+				&& typeof widget === 'object'
+				&& !widget.props?.block
+				&& typeof widget.widgetKey === 'string'
+				&& !widget.widgetKey.startsWith('mijn'),
+		)
 		.map((widget, n) => {
 			const id = String(widget.id || `widget-${n}`)
-			const cell = { id, gridX: widget.gridX, gridY: widget.gridY, gridWidth: widget.gridWidth, gridHeight: widget.gridHeight }
+			const cell = {
+				id,
+				gridX: widget.gridX,
+				gridY: widget.gridY,
+				gridWidth: widget.gridWidth,
+				gridHeight: widget.gridHeight,
+			}
 			return {
 				place: 'cell',
 				key: `cell-${id}`,
 				style: cellStyle(cell),
 				cell,
-				widget: { id, widgetKey: widget.widgetKey, props: widget.props || {} },
+				widget: {
+					id,
+					widgetKey: widget.widgetKey,
+					props: widget.props || {},
+				},
 				items: [],
 			}
 		})
@@ -165,7 +214,10 @@ export function freeWidgetParts(grid) {
  * @return {Array<object>} The parts, sorted.
  */
 export function inReadingOrder(parts) {
-	const at = (part) => (part.cell ? [Number(part.cell.gridY) || 0, Number(part.cell.gridX) || 0] : [Infinity, 0])
+	const at = (part) =>
+		part.cell
+			? [Number(part.cell.gridY) || 0, Number(part.cell.gridX) || 0]
+			: [Infinity, 0]
 	return parts
 		.map((part, n) => ({ part, n }))
 		.sort((a, b) => {

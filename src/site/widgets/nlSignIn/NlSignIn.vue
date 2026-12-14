@@ -98,7 +98,8 @@
 					class="utrecht-link nl-signin-card__note-link"
 					:href="noteAnchor.href"
 					data-testid="nl-sign-in-note-link"
-					@click="openNote">{{ noteAnchor.label }}</a
+					@click="openNote"
+					>{{ noteAnchor.label }}</a
 				></template
 			>
 		</p>
@@ -637,7 +638,8 @@ export default {
 		var(
 				--nldesign-website-signin-intro-gap,
 				var(--nldesign-website-signin-card-gap, 0.875rem)
-			) - var(--nldesign-website-signin-card-gap, 0.875rem)
+			) -
+			var(--nldesign-website-signin-card-gap, 0.875rem)
 	);
 }
 
@@ -646,7 +648,8 @@ export default {
 		var(
 				--nldesign-website-signin-note-gap,
 				var(--nldesign-website-signin-card-gap, 0.875rem)
-			) - var(--nldesign-website-signin-card-gap, 0.875rem)
+			) -
+			var(--nldesign-website-signin-card-gap, 0.875rem)
 	);
 }
 

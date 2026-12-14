@@ -30,7 +30,11 @@ function wordsIn(head, locale) {
 	const lang = String(locale || '')
 	const own = all[lang] || all[lang.split('-')[0]] || {}
 	const pick = (key) => String(own[key] || head[key] || '').trim()
-	return { meta: pick('meta'), intro: pick('intro'), trailCurrent: pick('trailCurrent') }
+	return {
+		meta: pick('meta'),
+		intro: pick('intro'),
+		trailCurrent: pick('trailCurrent'),
+	}
 }
 
 /**
@@ -81,7 +85,9 @@ export function filledLine(line, record, locale) {
 		.filter(Boolean)
 		.map((part) =>
 			NAMES_A_FIELD.test(part)
-				? fillTemplate(`${part}.`, record, { locale }).map((filled) => filled.replace(/\.$/, ''))[0]
+				? fillTemplate(`${part}.`, record, { locale }).map((filled) =>
+						filled.replace(/\.$/, ''),
+					)[0]
 				: part,
 		)
 		.filter((part) => typeof part === 'string' && part !== '')
@@ -170,7 +176,8 @@ export function headButtons(head, locale, actions) {
 		.filter((button) => button.label !== '')
 		.map((button, i, all) => ({
 			...button,
-			primary: !button.secondary && all.findIndex((one) => !one.secondary) === i,
+			primary:
+				!button.secondary && all.findIndex((one) => !one.secondary) === i,
 		}))
 }
 
@@ -188,10 +195,20 @@ export function headLinks(head, key, locale) {
 	const links = head && Array.isArray(head[key]) ? head[key] : []
 	const lang = String(locale || '')
 	return links
-		.filter((link) => link && typeof link === 'object' && typeof link.route === 'string' && link.route.startsWith('/') && !link.route.startsWith('//'))
+		.filter(
+			(link) =>
+				link
+				&& typeof link === 'object'
+				&& typeof link.route === 'string'
+				&& link.route.startsWith('/')
+				&& !link.route.startsWith('//'),
+		)
 		.map((link) => {
-			const labels = link.labels && typeof link.labels === 'object' ? link.labels : {}
-			const label = String(labels[lang] || labels[lang.split('-')[0]] || link.label || '').trim()
+			const labels =
+				link.labels && typeof link.labels === 'object' ? link.labels : {}
+			const label = String(
+				labels[lang] || labels[lang.split('-')[0]] || link.label || '',
+			).trim()
 			return { label, route: link.route }
 		})
 		.filter((link) => link.label !== '')

@@ -79,9 +79,12 @@ export function contractedFigures(contractRows, environment, fields = {}) {
 	}
 	const wanted = String(environment?.subscription ?? '')
 	const rows = contractRows.filter((row) => row && typeof row === 'object')
-	const row = wanted !== ''
-		? rows.find((candidate) => idOf(candidate) === wanted)
-		: (rows.length === 1 ? rows[0] : undefined)
+	const row =
+		wanted !== ''
+			? rows.find((candidate) => idOf(candidate) === wanted)
+			: rows.length === 1
+				? rows[0]
+				: undefined
 	if (!row) {
 		return none
 	}
@@ -99,7 +102,9 @@ export function contractedFigures(contractRows, environment, fields = {}) {
  * @return {string} The words.
  */
 function countText(value, locale) {
-	return new Intl.NumberFormat(dateLocale(locale), { maximumFractionDigits: 0 }).format(value)
+	return new Intl.NumberFormat(dateLocale(locale), {
+		maximumFractionDigits: 0,
+	}).format(value)
 }
 
 /**
@@ -119,13 +124,23 @@ function line({ key, title, used, contracted, text }, tr) {
 		return null
 	}
 	if (contracted === null || contracted <= 0) {
-		return { key, title, figure: tr('{used} in use', { used: text(used) }), share: null, percent: '', warning: false }
+		return {
+			key,
+			title,
+			figure: tr('{used} in use', { used: text(used) }),
+			share: null,
+			percent: '',
+			warning: false,
+		}
 	}
 	const share = used / contracted
 	return {
 		key,
 		title,
-		figure: tr('{used} of {contracted}', { used: text(used), contracted: text(contracted) }),
+		figure: tr('{used} of {contracted}', {
+			used: text(used),
+			contracted: text(contracted),
+		}),
 		share: Math.min(1, share),
 		percent: `${Math.round(share * 100)}%`,
 		warning: share > WARNING_SHARE,
@@ -147,20 +162,26 @@ export function usageLines(environment, contracted, tr, locale = 'nl') {
 		return []
 	}
 	return [
-		line({
-			key: 'storage',
-			title: tr('Storage'),
-			used: amount(environment.storageUsedBytes),
-			contracted: contracted?.storage ?? null,
-			text: (value) => bigSize(value, locale) || '0 GB',
-		}, tr),
-		line({
-			key: 'users',
-			title: tr('Users'),
-			used: amount(environment.usersTotal),
-			contracted: contracted?.licences ?? null,
-			text: (value) => countText(value, locale),
-		}, tr),
+		line(
+			{
+				key: 'storage',
+				title: tr('Storage'),
+				used: amount(environment.storageUsedBytes),
+				contracted: contracted?.storage ?? null,
+				text: (value) => bigSize(value, locale) || '0 GB',
+			},
+			tr,
+		),
+		line(
+			{
+				key: 'users',
+				title: tr('Users'),
+				used: amount(environment.usersTotal),
+				contracted: contracted?.licences ?? null,
+				text: (value) => countText(value, locale),
+			},
+			tr,
+		),
 	].filter((item) => item !== null)
 }
 

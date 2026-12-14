@@ -105,7 +105,9 @@ export function registerPortalWidgets() {
 		registerDashboardWidget(type, {
 			...(library || {}),
 			...gallery,
-			renderer: library?.renderer || portalWidgetRenderer(type, publicWidgetFor(type)),
+			renderer:
+				library?.renderer
+				|| portalWidgetRenderer(type, publicWidgetFor(type)),
 			form: fieldListFormFor(type, fields),
 			defaultContent: library?.defaultContent || {},
 			public: true,

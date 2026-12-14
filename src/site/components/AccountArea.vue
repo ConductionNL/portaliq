@@ -167,7 +167,9 @@
 				<!-- The portal's eyebrow and lede around the title (pageHeads,
 				     boards conduction/PtDocuments, PtMessages). -->
 				<p
-					v-if="!ownsHeading && !pageTitled && pageHead && pageHead.eyebrow"
+					v-if="
+						!ownsHeading && !pageTitled && pageHead && pageHead.eyebrow
+					"
 					class="pq-account__eyebrow"
 					data-testid="site-account-eyebrow">
 					{{ pageHead.eyebrow }}
@@ -391,7 +393,11 @@ export default {
 		 */
 		menuCard() {
 			const menu = this.portal?.residentMenu
-			const label = portalTextIn(menu?.cardLabel, menu?.cardLabels, this.locale)
+			const label = portalTextIn(
+				menu?.cardLabel,
+				menu?.cardLabels,
+				this.locale,
+			)
 			const title = this.session?.organisationName
 			return label && title ? { label, title } : null
 		},
@@ -405,8 +411,8 @@ export default {
 		 */
 		signInPageText() {
 			return (
-				authenticationIn(this.portal?.authentication, this.locale)
-					.signInPage || {}
+				authenticationIn(this.portal?.authentication, this.locale).signInPage
+				|| {}
 			)
 		},
 

@@ -20,9 +20,9 @@
 			safeDisplay === 'plain'
 				? null
 				: [
-					`nl-link-list nl-link-list--${safeDisplay}`,
-					{ 'nl-link-list--tile': isTile },
-				]
+						`nl-link-list nl-link-list--${safeDisplay}`,
+						{ 'nl-link-list--tile': isTile },
+					]
 		"
 		:aria-labelledby="heading ? headingId : undefined"
 		data-testid="nl-link-list">
@@ -50,7 +50,7 @@
 					v-model="query"
 					class="utrecht-textbox nl-link-list__input"
 					type="search"
-					:placeholder="searchPlaceholder">
+					:placeholder="searchPlaceholder" />
 			</form>
 			<div
 				v-if="safeTopics.length > 0"
@@ -81,7 +81,9 @@
 				v-for="(group, groupIndex) in groupsShown"
 				:key="group.key"
 				class="nl-link-list__group"
-				:aria-labelledby="group.heading ? `${headingId}-g${groupIndex}` : undefined"
+				:aria-labelledby="
+					group.heading ? `${headingId}-g${groupIndex}` : undefined
+				"
 				data-testid="nl-link-list-group">
 				<h2
 					v-if="group.heading"
@@ -98,17 +100,23 @@
 							:href="link.href"
 							data-testid="nl-link-list-card"
 							@click="open($event, link)">
-							<strong class="nl-link-list__card-title">{{ link.label }}</strong>
+							<strong class="nl-link-list__card-title">{{
+								link.label
+							}}</strong>
 							<span
 								v-if="link.description"
-								class="nl-link-list__card-text">{{ link.description }}</span>
+								class="nl-link-list__card-text"
+								>{{ link.description }}</span
+							>
 							<span
 								v-if="link.facts.length > 0"
 								class="nl-link-list__card-facts"
 								data-testid="nl-link-list-card-facts">
 								<span
 									v-for="(fact, factIndex) in link.facts"
-									:key="factIndex">{{ fact }}</span>
+									:key="factIndex"
+									>{{ fact }}</span
+								>
 							</span>
 						</a>
 					</li>
@@ -116,50 +124,53 @@
 			</section>
 		</template>
 		<template v-else>
-		<ul
-			v-if="safeItems.length > 0"
-			class="nl-link-list__items"
-			data-testid="nl-link-list-items">
-			<li
-				v-for="(item, index) in safeItems"
-				:key="index"
-				class="nl-link-list__line">
-				{{ item.title }}
-			</li>
-		</ul>
-		<ul class="utrecht-link-list">
-			<li
-				v-for="(link, index) in safeLinks"
-				:key="index"
-				class="utrecht-link-list__item">
-				<a
-					class="utrecht-link utrecht-link-list__link"
-					:href="link.href"
-					@click="open($event, link)"
-					>{{ link.label
-					}}<svg
-						v-if="isTile"
-						class="nl-link-list__chevron"
-						viewBox="0 0 24 24"
-						aria-hidden="true"
-						focusable="false">
-						<path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" /></svg
-				></a>
-				<span v-if="link.description" class="utrecht-link-list__description">
-					{{ link.description }}
-				</span>
-				<!-- The link's facts, such as a service's cost, time to fill in
+			<ul
+				v-if="safeItems.length > 0"
+				class="nl-link-list__items"
+				data-testid="nl-link-list-items">
+				<li
+					v-for="(item, index) in safeItems"
+					:key="index"
+					class="nl-link-list__line">
+					{{ item.title }}
+				</li>
+			</ul>
+			<ul class="utrecht-link-list">
+				<li
+					v-for="(link, index) in safeLinks"
+					:key="index"
+					class="utrecht-link-list__item">
+					<a
+						class="utrecht-link utrecht-link-list__link"
+						:href="link.href"
+						@click="open($event, link)"
+						>{{ link.label
+						}}<svg
+							v-if="isTile"
+							class="nl-link-list__chevron"
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+							focusable="false">
+							<path
+								d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" /></svg
+					></a>
+					<span
+						v-if="link.description"
+						class="utrecht-link-list__description">
+						{{ link.description }}
+					</span>
+					<!-- The link's facts, such as a service's cost, time to fill in
 				     and how long the answer takes (board frankendesk/PtStart). -->
-				<ul
-					v-if="link.facts.length > 0"
-					class="nl-link-list__facts"
-					data-testid="nl-link-list-facts">
-					<li v-for="(fact, factIndex) in link.facts" :key="factIndex">
-						{{ fact }}
-					</li>
-				</ul>
-			</li>
-		</ul>
+					<ul
+						v-if="link.facts.length > 0"
+						class="nl-link-list__facts"
+						data-testid="nl-link-list-facts">
+						<li v-for="(fact, factIndex) in link.facts" :key="factIndex">
+							{{ fact }}
+						</li>
+					</ul>
+				</li>
+			</ul>
 		</template>
 	</component>
 </template>
@@ -169,12 +180,7 @@ import { authoredLink, staysInSite } from '../../components/mijn/links.js'
 import { pageLocale } from '../../pages/inbox/translate.js'
 import { listLines } from '../nlList/lines.js'
 import { linkFacts } from './facts.js'
-import {
-	gridColumns,
-	groupsInView,
-	linkTopics,
-	topicList,
-} from './linkIndex.js'
+import { gridColumns, groupsInView, linkTopics, topicList } from './linkIndex.js'
 import strings from './strings.js'
 
 import '@utrecht/link-list-css/dist/index.css'
@@ -329,9 +335,10 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-as-an-index-of-cards-with-search-and-topics
 		 */
 		safeGroups() {
-			const groups = Array.isArray(this.groups) && this.groups.length > 0
-				? this.groups
-				: [{ heading: '', links: this.links }]
+			const groups =
+				Array.isArray(this.groups) && this.groups.length > 0
+					? this.groups
+					: [{ heading: '', links: this.links }]
 			return groups
 				.filter((group) => group && typeof group === 'object')
 				.map((group, index) => ({

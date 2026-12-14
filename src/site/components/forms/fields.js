@@ -339,8 +339,7 @@ export const ENGLISH = Object.freeze({
 	cardsLabel: 'More about this form',
 	decisionDown: 'A connection has a fault. Your answers are kept.',
 	retry: 'Try again',
-	sendFailed:
-		'Sending did not work. Your answers are still in this form.',
+	sendFailed: 'Sending did not work. Your answers are still in this form.',
 	errorCode: 'Error code: {code}. Mention this code when you call us.',
 	fetchDownTitle: 'There is a fault',
 	fetchDown:
@@ -572,7 +571,8 @@ export function timeDays(options, locale) {
 	const timed = []
 	const loose = []
 	for (const option of Array.isArray(options) ? options : []) {
-		const at = typeof option?.startsAt === 'string' ? new Date(option.startsAt) : null
+		const at =
+			typeof option?.startsAt === 'string' ? new Date(option.startsAt) : null
 		if (at && !Number.isNaN(at.getTime())) {
 			timed.push({ option, at })
 		} else if (option) {
@@ -614,7 +614,8 @@ export function chosenTimeWords(options, value, locale) {
 	const option = (Array.isArray(options) ? options : []).find(
 		(o) => o && String(o.value) === String(value),
 	)
-	const at = typeof option?.startsAt === 'string' ? new Date(option.startsAt) : null
+	const at =
+		typeof option?.startsAt === 'string' ? new Date(option.startsAt) : null
 	if (!at || Number.isNaN(at.getTime())) {
 		return ''
 	}
@@ -633,7 +634,8 @@ function timeOf(option, label) {
 	return {
 		value: String(option.value),
 		label,
-		description: typeof option.description === 'string' ? option.description : '',
+		description:
+			typeof option.description === 'string' ? option.description : '',
 	}
 }
 
@@ -767,10 +769,12 @@ export function optionLabel(field, option) {
  * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-choice-field-may-show-its-options-as-cards
  */
 export function showsChoiceCards(field) {
-	return Boolean(field)
+	return (
+		Boolean(field)
 		&& field.display === 'cards'
 		&& Array.isArray(field.options)
 		&& field.options.length > 0
+	)
 }
 
 /**
@@ -815,10 +819,12 @@ export function choiceCardOptions(field) {
  * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-choice-field-may-show-its-options-as-a-radio-list
  */
 export function showsRadios(field) {
-	return Boolean(field)
+	return (
+		Boolean(field)
 		&& field.display === 'radios'
 		&& Array.isArray(field.options)
 		&& field.options.length > 0
+	)
 }
 
 /**

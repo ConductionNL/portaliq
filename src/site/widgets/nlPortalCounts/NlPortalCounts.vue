@@ -44,7 +44,10 @@
 				</a>
 			</li>
 		</ul>
-		<p v-if="note" class="nl-portal-counts__note" data-testid="nl-portal-counts-note">
+		<p
+			v-if="note"
+			class="nl-portal-counts__note"
+			data-testid="nl-portal-counts-note">
 			{{ note }}
 		</p>
 		<a
@@ -221,7 +224,10 @@ export default {
 	border: 1px solid
 		var(
 			--nldesign-website-card-border-color,
-			var(--nldesign-color-border-dark, var(--utrecht-color-grey-80, currentcolor))
+			var(
+				--nldesign-color-border-dark,
+				var(--utrecht-color-grey-80, currentcolor)
+			)
 		);
 	border-radius: var(
 		--nldesign-website-border-radius-large,
@@ -246,9 +252,15 @@ export default {
 	border: 1px solid
 		var(
 			--nldesign-website-card-border-color,
-			var(--nldesign-color-border-dark, var(--utrecht-color-grey-80, currentcolor))
+			var(
+				--nldesign-color-border-dark,
+				var(--utrecht-color-grey-80, currentcolor)
+			)
 		);
-	border-radius: var(--nldesign-website-border-radius, var(--utrecht-border-radius-sm, 0.375rem));
+	border-radius: var(
+		--nldesign-website-border-radius,
+		var(--utrecht-border-radius-sm, 0.375rem)
+	);
 }
 
 .nl-portal-counts--card .nl-portal-counts__number {

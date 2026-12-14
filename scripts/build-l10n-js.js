@@ -150,7 +150,9 @@ function localeNames() {
 		.map((f) => f.slice(0, -5))
 		.sort()
 	if (locales.length === 0) {
-		console.error('l10n/source/ holds no <locale>.json catalogue to generate from')
+		console.error(
+			'l10n/source/ holds no <locale>.json catalogue to generate from',
+		)
 		process.exit(1)
 	}
 	return locales
@@ -240,12 +242,19 @@ function backendEntries(translations, backendKeys) {
 function buildBackend(run, locale) {
 	const backendFile = path.join(L10N_DIR, `${locale}.json`)
 	const doc = readCatalogue(locale)
-	const keys = new Set(run.backendKeys(Object.keys(doc.translations), run.literals))
+	const keys = new Set(
+		run.backendKeys(Object.keys(doc.translations), run.literals),
+	)
 	const entries = backendEntries(doc.translations, keys)
-	const rendered = JSON.stringify({ ...doc, translations: entries }, null, 4) + '\n'
-	const current = fs.existsSync(backendFile) ? fs.readFileSync(backendFile, 'utf8') : null
+	const rendered =
+		JSON.stringify({ ...doc, translations: entries }, null, 4) + '\n'
+	const current = fs.existsSync(backendFile)
+		? fs.readFileSync(backendFile, 'utf8')
+		: null
 	if (current === rendered) {
-		console.log(`  ✓ l10n/${locale}.json up to date (${Object.keys(entries).length} keys)`)
+		console.log(
+			`  ✓ l10n/${locale}.json up to date (${Object.keys(entries).length} keys)`,
+		)
 		return
 	}
 	if (run.check) {
@@ -253,7 +262,9 @@ function buildBackend(run, locale) {
 		return
 	}
 	fs.writeFileSync(backendFile, rendered)
-	console.log(`  ✎ l10n/${locale}.json written (${Object.keys(entries).length} keys)`)
+	console.log(
+		`  ✎ l10n/${locale}.json written (${Object.keys(entries).length} keys)`,
+	)
 }
 
 /**
@@ -310,7 +321,9 @@ function main() {
 	if (run.stale.length > 0) {
 		console.error('')
 		console.error(`Stale generated catalogue: ${run.stale.join(', ')}`)
-		console.error('Edit l10n/source/<locale>.json only, then run `npm run l10n:build` and commit the result.')
+		console.error(
+			'Edit l10n/source/<locale>.json only, then run `npm run l10n:build` and commit the result.',
+		)
 		process.exit(1)
 	}
 }
@@ -319,4 +332,10 @@ if (require.main === module) {
 	main()
 }
 
-module.exports = { backendEntries, browserEntries, isIdentity, renderJs, SOURCE_LOCALE }
+module.exports = {
+	backendEntries,
+	browserEntries,
+	isIdentity,
+	renderJs,
+	SOURCE_LOCALE,
+}

@@ -37,8 +37,16 @@ export function domainItems(row, tr, formatDay) {
 	const candidates = [
 		['domain', tr('Address of the workplace'), factText(row.domain)],
 		['aliases', tr('Other addresses'), factText(row.aliases)],
-		['certificateEnds', tr('Certificate valid until'), formatDay(row.certificateEnds)],
-		['identityProvider', tr('Identity provider'), factText(row.identityProvider)],
+		[
+			'certificateEnds',
+			tr('Certificate valid until'),
+			formatDay(row.certificateEnds),
+		],
+		[
+			'identityProvider',
+			tr('Identity provider'),
+			factText(row.identityProvider),
+		],
 		['groupSync', tr('Group synchronisation'), factText(row.groupSync)],
 		['adminSecondStep', tr('Second step for administrators'), secondText],
 	]

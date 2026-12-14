@@ -194,7 +194,11 @@ async function createObject(
  * @param title The document title.
  * @param text The file content.
  */
-async function caseDocument(caseId: string, title: string, text: string): Promise<any> {
+async function caseDocument(
+	caseId: string,
+	title: string,
+	text: string,
+): Promise<any> {
 	const document = await createObject('dossiq', 'document', {
 		title,
 		fileName: 'besluit.txt',
@@ -550,7 +554,11 @@ test.describe.serial('the Woo citizen journey across four apps', () => {
 				},
 			})
 			const caseId = idOf(wooCase)
-			const document = await caseDocument(caseId, `Besluit ${TOKEN_WORD}`, `Besluit ${TOKEN_WORD}`)
+			const document = await caseDocument(
+				caseId,
+				`Besluit ${TOKEN_WORD}`,
+				`Besluit ${TOKEN_WORD}`,
+			)
 			await json(
 				await admin().post(
 					`/index.php/apps/dossiq/api/cases/${caseId}/woo/assessment`,
@@ -957,7 +965,11 @@ test.describe.serial('the Woo citizen journey across four apps', () => {
 			!RUN_DOSSIQ_PUBLISH,
 			'WOO_E2E_SKIP_DOSSIQ_PUBLISH is set: this dossiq is older than #3230 (see the file header)',
 		)
-		const document = await caseDocument(state.caseFromDossier, `Besluit ${TOKEN_WORD}`, 'Besluit')
+		const document = await caseDocument(
+			state.caseFromDossier,
+			`Besluit ${TOKEN_WORD}`,
+			'Besluit',
+		)
 		await json(
 			await admin().post(
 				`/index.php/apps/dossiq/api/cases/${state.caseFromDossier}/woo/assessment`,

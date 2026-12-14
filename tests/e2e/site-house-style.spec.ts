@@ -31,7 +31,11 @@ const APP_CONFIG = '/ocs/v2.php/apps/provisioning_api/api/v1/config/apps'
 const ADMIN_USER = process.env.ADMIN_USER ?? 'admin'
 const ADMIN_PASS = process.env.ADMIN_PASSWORD ?? 'admin'
 const ADMIN = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
-const HEADERS = { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true', Accept: 'application/json' }
+const HEADERS = {
+	Authorization: `Basic ${ADMIN}`,
+	'OCS-APIRequest': 'true',
+	Accept: 'application/json',
+}
 
 const KVK = 'mijn-kvk'
 const BARE = `phs-bare-${Date.now()}`
@@ -51,14 +55,22 @@ test.describe.configure({ mode: 'serial' })
  * @param key the key
  * @return the value, or null when it is not set
  */
-async function readConfig(request: APIRequestContext, app: string, key: string): Promise<string | null> {
-	const res = await request.get(`${APP_CONFIG}/${app}?format=json`, { headers: HEADERS })
+async function readConfig(
+	request: APIRequestContext,
+	app: string,
+	key: string,
+): Promise<string | null> {
+	const res = await request.get(`${APP_CONFIG}/${app}?format=json`, {
+		headers: HEADERS,
+	})
 	expect(res.ok(), `reading ${app}'s keys: ${res.status()}`).toBeTruthy()
 	const keys: string[] = (await res.json()).ocs.data.data ?? []
 	if (!keys.includes(key)) {
 		return null
 	}
-	const value = await request.get(`${APP_CONFIG}/${app}/${key}?format=json`, { headers: HEADERS })
+	const value = await request.get(`${APP_CONFIG}/${app}/${key}?format=json`, {
+		headers: HEADERS,
+	})
 	return String((await value.json()).ocs.data.data ?? '')
 }
 
@@ -70,11 +82,25 @@ async function readConfig(request: APIRequestContext, app: string, key: string):
  * @param key the key
  * @param value the value, or null to delete it
  */
-async function writeConfig(request: APIRequestContext, app: string, key: string, value: string | null): Promise<void> {
-	const res = value === null
-		? await request.delete(`${APP_CONFIG}/${app}/${key}`, { headers: HEADERS })
-		: await request.post(`${APP_CONFIG}/${app}/${key}`, { headers: HEADERS, form: { value } })
-	expect(res.ok(), `writing ${app} ${key}=${value}: ${res.status()} ${(await res.text()).slice(0, 200)}`).toBeTruthy()
+async function writeConfig(
+	request: APIRequestContext,
+	app: string,
+	key: string,
+	value: string | null,
+): Promise<void> {
+	const res =
+		value === null
+			? await request.delete(`${APP_CONFIG}/${app}/${key}`, {
+					headers: HEADERS,
+				})
+			: await request.post(`${APP_CONFIG}/${app}/${key}`, {
+					headers: HEADERS,
+					form: { value },
+				})
+	expect(
+		res.ok(),
+		`writing ${app} ${key}=${value}: ${res.status()} ${(await res.text()).slice(0, 200)}`,
+	).toBeTruthy()
 }
 
 /**
@@ -84,9 +110,14 @@ async function writeConfig(request: APIRequestContext, app: string, key: string,
  * @param slug the portal
  * @return the set names
  */
-async function linkedSets(request: APIRequestContext, slug: string): Promise<string[]> {
+async function linkedSets(
+	request: APIRequestContext,
+	slug: string,
+): Promise<string[]> {
 	const html = await (await request.get(`${SITE}?portal=${slug}`)).text()
-	return [...html.matchAll(/href="[^"]*\/css\/tokens\/([a-z0-9-]+)\.css/g)].map((m) => m[1])
+	return [...html.matchAll(/href="[^"]*\/css\/tokens\/([a-z0-9-]+)\.css/g)].map(
+		(m) => m[1],
+	)
 }
 
 /**
@@ -98,24 +129,46 @@ async function linkedSets(request: APIRequestContext, slug: string): Promise<str
  */
 async function headerLogo(page: Page, slug: string): Promise<string> {
 	await page.goto(`${SITE}?portal=${slug}`)
-	const logo = page.getByTestId('site-header').locator('.con-logo-container').first()
+	const logo = page
+		.getByTestId('site-header')
+		.locator('.con-logo-container')
+		.first()
 	await expect(logo).toBeAttached()
-	await expect.poll(() => logo.evaluate((element) => getComputedStyle(element).backgroundImage)).toContain('url(')
+	await expect
+		.poll(() =>
+			logo.evaluate((element) => getComputedStyle(element).backgroundImage),
+		)
+		.toContain('url(')
 	return logo.evaluate((element) => getComputedStyle(element).backgroundImage)
 }
 
 test.beforeAll(async ({ request }) => {
 	const kvk = await request.get(`${SITE}?portal=${KVK}`)
-	test.skip(!(await kvk.text()).includes('tokens/kvk.css'), 'The mijn-kvk example site is not installed.')
+	test.skip(
+		!(await kvk.text()).includes('tokens/kvk.css'),
+		'The mijn-kvk example site is not installed.',
+	)
 
 	before.tokenSet = await readConfig(request, 'thematiq', 'token_set')
-	before.follows = await readConfig(request, 'portaliq', 'theme_follows_house_style')
+	before.follows = await readConfig(
+		request,
+		'portaliq',
+		'theme_follows_house_style',
+	)
 
 	const res = await request.post(`${OR_OBJECTS}/portal`, {
 		headers: HEADERS,
-		data: { title: 'Huisstijlproef', slug: BARE, status: 'published', locales: ['nl'] },
+		data: {
+			title: 'Huisstijlproef',
+			slug: BARE,
+			status: 'published',
+			locales: ['nl'],
+		},
 	})
-	expect(res.ok(), `seeding the portal: ${res.status()} ${(await res.text()).slice(0, 200)}`).toBeTruthy()
+	expect(
+		res.ok(),
+		`seeding the portal: ${res.status()} ${(await res.text()).slice(0, 200)}`,
+	).toBeTruthy()
 	const body = await res.json()
 	state.bare = String(body.id ?? body.uuid ?? body['@self']?.id)
 })
@@ -123,14 +176,24 @@ test.beforeAll(async ({ request }) => {
 test.afterAll(async ({ request }) => {
 	if ('tokenSet' in before) {
 		await writeConfig(request, 'thematiq', 'token_set', before.tokenSet)
-		await writeConfig(request, 'portaliq', 'theme_follows_house_style', before.follows)
+		await writeConfig(
+			request,
+			'portaliq',
+			'theme_follows_house_style',
+			before.follows,
+		)
 	}
 	if (state.bare) {
-		await request.delete(`${OR_OBJECTS}/portal/${state.bare}`, { headers: HEADERS })
+		await request.delete(`${OR_OBJECTS}/portal/${state.bare}`, {
+			headers: HEADERS,
+		})
 	}
 })
 
-test('the instance asks every portal to follow: mijn-kvk wears rijkshuisstijl and its logo', async ({ page, request }) => {
+test('the instance asks every portal to follow: mijn-kvk wears rijkshuisstijl and its logo', async ({
+	page,
+	request,
+}) => {
 	// @e2e portaliq-cms::the-instance-asks-every-portal-to-follow
 	await writeConfig(request, 'thematiq', 'token_set', 'rijkshuisstijl')
 	await writeConfig(request, 'portaliq', 'theme_follows_house_style', '1')
@@ -144,7 +207,10 @@ test('the instance asks every portal to follow: mijn-kvk wears rijkshuisstijl an
 	expect(logo).not.toContain('kvk-logo')
 })
 
-test('a portal keeps its own set without the switch: kvk.css and the KVK logo', async ({ page, request }) => {
+test('a portal keeps its own set without the switch: kvk.css and the KVK logo', async ({
+	page,
+	request,
+}) => {
 	// @e2e portaliq-cms::a-portal-keeps-its-own-set-without-the-switch
 	await writeConfig(request, 'thematiq', 'token_set', 'rijkshuisstijl')
 	await writeConfig(request, 'portaliq', 'theme_follows_house_style', null)
@@ -153,7 +219,9 @@ test('a portal keeps its own set without the switch: kvk.css and the KVK logo', 
 	expect(await headerLogo(page, KVK)).toContain('/example-sites/kvk-logo.svg')
 })
 
-test('a portal without a set takes the house style: zuiddrecht.css', async ({ request }) => {
+test('a portal without a set takes the house style: zuiddrecht.css', async ({
+	request,
+}) => {
 	// @e2e portaliq-cms::a-portal-without-a-set
 	await writeConfig(request, 'portaliq', 'theme_follows_house_style', null)
 	await writeConfig(request, 'thematiq', 'token_set', 'zuiddrecht')
@@ -161,7 +229,10 @@ test('a portal without a set takes the house style: zuiddrecht.css', async ({ re
 	expect(await linkedSets(request, BARE)).toEqual(['zuiddrecht'])
 })
 
-test('no house style: with the stock set every portal renders as without one', async ({ page, request }) => {
+test('no house style: with the stock set every portal renders as without one', async ({
+	page,
+	request,
+}) => {
 	// @e2e portaliq-cms::no-house-style
 	await writeConfig(request, 'thematiq', 'token_set', null)
 	await writeConfig(request, 'portaliq', 'theme_follows_house_style', '1')
@@ -172,6 +243,8 @@ test('no house style: with the stock set every portal renders as without one', a
 	await writeConfig(request, 'thematiq', 'token_set', 'nextcloud')
 	expect(await linkedSets(request, KVK)).toEqual(kvkWithout)
 	expect(await linkedSets(request, BARE)).toEqual(bareWithout)
-	expect((await (await request.get(`${CONTENT_SITE}?portal=${KVK}`)).json()).theme).toBe('kvk')
+	expect(
+		(await (await request.get(`${CONTENT_SITE}?portal=${KVK}`)).json()).theme,
+	).toBe('kvk')
 	expect(await headerLogo(page, KVK)).toContain('/example-sites/kvk-logo.svg')
 })

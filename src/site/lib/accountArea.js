@@ -159,7 +159,11 @@ export function accountCrumbs(entry, t, hrefFor, here = {}) {
 				: { route, label: entry.crumb || entry.label, href: hrefFor(route) },
 		)
 		if (entry.special === 'inbox' && opensOneMessage(route, here)) {
-			crumbs.push({ route: here.route, label: t('Message'), href: hrefFor(here.route) })
+			crumbs.push({
+				route: here.route,
+				label: t('Message'),
+				href: hrefFor(here.route),
+			})
 		}
 	}
 	return crumbs

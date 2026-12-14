@@ -95,7 +95,10 @@ export default {
 
 	data() {
 		return {
-			reference: this.sampleStatus ? String(this.sampleStatus.reference || '') : '',
+			reference: this.sampleStatus
+				? String(this.sampleStatus.reference || '')
+				: '',
+
 			view: this.sampleStatus ? statusView(this.sampleStatus) : null,
 			busy: false,
 			inputId: 'pq-intake-status-reference',

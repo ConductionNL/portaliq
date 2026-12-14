@@ -327,7 +327,10 @@
 		<form
 			v-else-if="state === 'form'"
 			class="pq-intake-form__form"
-			:class="{ 'pq-intake-form__form--tasks': tasksLayout, 'pq-intake-form__form--cards': cardsLayout }"
+			:class="{
+				'pq-intake-form__form--tasks': tasksLayout,
+				'pq-intake-form__form--cards': cardsLayout,
+			}"
 			:data-portaliq-form="trafficFormId"
 			novalidate
 			@submit.prevent="onSubmit">
@@ -365,7 +368,10 @@
 					@restore="onDraftRestore" />
 				<!-- The form's title with "Hulp nodig?" to its right (board FormHelp). -->
 				<div
-					v-if="(render.formName && !hideFormName && !tasksLayout) || showsHelpLink"
+					v-if="
+						(render.formName && !hideFormName && !tasksLayout)
+						|| showsHelpLink
+					"
 					class="pq-intake-form__header">
 					<h2
 						v-if="render.formName && !hideFormName"
@@ -510,7 +516,9 @@
 						:id="elementId(field)"
 						v-model="values[field.name]"
 						:multiple="field.multiple === true"
-						:accept="typeof field.accept === 'string' ? field.accept : ''"
+						:accept="
+							typeof field.accept === 'string' ? field.accept : ''
+						"
 						:ownLimit="helpOf(field) !== ''"
 						:required="field.required === true"
 						:invalid="!!errors[field.name]"
@@ -554,19 +562,34 @@
 							:key="option.value"
 							class="utrecht-form-field utrecht-form-field--radio pq-radio-list__item">
 							<input
-								:id="index === 0 ? elementId(field) : `${elementId(field)}-${index}`"
+								:id="
+									index === 0
+										? elementId(field)
+										: `${elementId(field)}-${index}`
+								"
 								v-model="values[field.name]"
 								class="utrecht-radio-button utrecht-radio-button--html-input"
-								:class="{ 'utrecht-radio-button--invalid': !!errors[field.name] }"
+								:class="{
+									'utrecht-radio-button--invalid':
+										!!errors[field.name],
+								}"
 								type="radio"
 								:name="elementId(field)"
 								:value="option.value"
-								:aria-required="field.required === true ? 'true' : undefined"
-								:aria-invalid="errors[field.name] ? 'true' : undefined"
+								:aria-required="
+									field.required === true ? 'true' : undefined
+								"
+								:aria-invalid="
+									errors[field.name] ? 'true' : undefined
+								"
 								:aria-describedby="describedBy"
 								:data-testid="`intake-field-${field.name}-${option.value}`" />
 							<label
-								:for="index === 0 ? elementId(field) : `${elementId(field)}-${index}`"
+								:for="
+									index === 0
+										? elementId(field)
+										: `${elementId(field)}-${index}`
+								"
 								class="utrecht-form-label utrecht-form-label--radio">
 								{{ option.label }}
 							</label>
@@ -578,11 +601,13 @@
 						:id="elementId(field)"
 						v-model="values[field.name]"
 						class="utrecht-checkbox utrecht-checkbox--html-input"
-						:class="{ 'utrecht-checkbox--invalid': !!errors[field.name] }"
+						:class="{
+							'utrecht-checkbox--invalid': !!errors[field.name],
+						}"
 						type="checkbox"
 						:aria-invalid="errors[field.name] ? 'true' : undefined"
 						:aria-describedby="describedBy"
-						:data-testid="`intake-field-${field.name}`">
+						:data-testid="`intake-field-${field.name}`" />
 					<!-- A product's variants with their price as radio cards (board PtFormPrice, REQ-DIF-006); the server fills the options from the catalogue.
 					     A choice field with `display: cards` draws its options the same way, each with its explanation (board rijkshuisstijl/PtForm). -->
 					<ChoiceCards
@@ -598,7 +623,9 @@
 						:invalid="!!errors[field.name]"
 						:selectPlaceholder="selectPlaceholder" />
 					<select
-						v-else-if="Array.isArray(field.options) && field.options.length"
+						v-else-if="
+							Array.isArray(field.options) && field.options.length
+						"
 						:id="elementId(field)"
 						v-model="values[field.name]"
 						class="utrecht-select"
@@ -630,19 +657,21 @@
 						:data-testid="`intake-field-${field.name}`" />
 
 					<!-- An amount in euro with the board's euro sign before the box (FormFields). -->
-					<span
-						v-else-if="isAmount(field)"
-						class="pq-intake-form__amount">
+					<span v-else-if="isAmount(field)" class="pq-intake-form__amount">
 						<span
 							:id="`${elementId(field)}-currency`"
-							class="pq-intake-form__currency">€</span>
+							class="pq-intake-form__currency"
+							>€</span
+						>
 						<input
 							:id="elementId(field)"
 							v-model="values[field.name]"
 							class="utrecht-textbox pq-intake-form__amount-input"
 							type="text"
 							inputmode="decimal"
-							:aria-required="field.required === true ? 'true' : undefined"
+							:aria-required="
+								field.required === true ? 'true' : undefined
+							"
 							:aria-invalid="errors[field.name] ? 'true' : 'false'"
 							:aria-labelledby="`${elementId(field)}-label`"
 							:aria-describedby="
@@ -661,7 +690,9 @@
 							:class="`pq-intake-form__input--${inputOf(field).width}`"
 							:type="inputType(field)"
 							:inputmode="inputOf(field).inputmode"
-							:aria-required="field.required === true ? 'true' : undefined"
+							:aria-required="
+								field.required === true ? 'true' : undefined
+							"
 							:aria-invalid="errors[field.name] ? 'true' : 'false'"
 							:aria-labelledby="`${elementId(field)}-label`"
 							:aria-describedby="describedBy"
@@ -682,7 +713,9 @@
 						{{ currentStep.note.text }}
 					</p>
 					<ul
-						v-if="currentStep.note.items && currentStep.note.items.length"
+						v-if="
+							currentStep.note.items && currentStep.note.items.length
+						"
 						class="utrecht-unordered-list">
 						<li
 							v-for="item in currentStep.note.items"
@@ -891,12 +924,7 @@ import {
 	phoneHelpLine,
 	readableDay,
 } from './forms/confirmation.js'
-import {
-	inputOf,
-	isAmount,
-	isPlate,
-	requiredFlags,
-} from './forms/fieldKinds.js'
+import { inputOf, isAmount, isPlate, requiredFlags } from './forms/fieldKinds.js'
 import {
 	choiceCardOptions,
 	explainsOptional,
@@ -1030,27 +1058,34 @@ const BLOCK_LABELS = {
 	nl: {
 		submitLabel: 'Versturen',
 		loadingLabel: 'Formulier laden…',
-		notFoundLabel: 'Dit formulier bestaat niet (meer). Kies een aanvraag uit de lijst.',
-		noFormLabel: 'Dit formulier is nu niet beschikbaar. Probeer het later opnieuw.',
-		signInLabel: 'Voor dit formulier moet u eerst inloggen. Log in en open het formulier opnieuw.',
+		notFoundLabel:
+			'Dit formulier bestaat niet (meer). Kies een aanvraag uit de lijst.',
+		noFormLabel:
+			'Dit formulier is nu niet beschikbaar. Probeer het later opnieuw.',
+		signInLabel:
+			'Voor dit formulier moet u eerst inloggen. Log in en open het formulier opnieuw.',
 		externalLabel: 'U vult dit formulier in op de website van',
 		startLabel: 'Naar het formulier',
 		doneLabel: 'Bedankt, wij hebben uw aanvraag ontvangen.',
 		referenceLabel: 'Uw kenmerk:',
-		keepReferenceLabel: 'Bewaar dit kenmerk. Hiermee kunt u later zien hoe het met uw aanvraag staat.',
+		keepReferenceLabel:
+			'Bewaar dit kenmerk. Hiermee kunt u later zien hoe het met uw aanvraag staat.',
 		selectPlaceholder: 'Maak een keuze',
 	},
 	en: {
 		submitLabel: 'Send',
 		loadingLabel: 'Loading the form…',
-		notFoundLabel: 'This form does not exist (any more). Choose a request from the list.',
+		notFoundLabel:
+			'This form does not exist (any more). Choose a request from the list.',
 		noFormLabel: 'This form is not available right now. Please try again later.',
-		signInLabel: 'You need to log in for this form. Log in and open the form again.',
+		signInLabel:
+			'You need to log in for this form. Log in and open the form again.',
 		externalLabel: 'You fill in this form on the website of',
 		startLabel: 'To the form',
 		doneLabel: 'Thank you, we have received your request.',
 		referenceLabel: 'Your reference:',
-		keepReferenceLabel: 'Keep this reference. With it you can see later how your request is doing.',
+		keepReferenceLabel:
+			'Keep this reference. With it you can see later how your request is doing.',
 		selectPlaceholder: 'Choose one',
 	},
 }
@@ -1692,7 +1727,10 @@ export default {
 			if (!this.hasSteps || this.onReview) {
 				return {}
 			}
-			const own = this.render?.settings?.stepButtons?.[String(this.currentStep?.id ?? '')]
+			const own =
+				this.render?.settings?.stepButtons?.[
+					String(this.currentStep?.id ?? '')
+				]
 			if (!own || typeof own !== 'object') {
 				return {}
 			}
@@ -1701,10 +1739,21 @@ export default {
 				out.next = own.next.trim()
 			}
 			const back = own.back
-			if (back && typeof back === 'object' && String(back.label || '').trim() !== '' && /^(\/|https?:\/\/|\?|#)/u.test(String(back.href || ''))) {
+			if (
+				back
+				&& typeof back === 'object'
+				&& String(back.label || '').trim() !== ''
+				&& /^(\/|https?:\/\/|\?|#)/u.test(String(back.href || ''))
+			) {
 				out.back = {
 					label: String(back.label).trim(),
-					href: linkAddress(String(back.href), (route) => addressOfRoute(route, globalThis.location?.href ?? '', runtimeConfig()).toString()),
+					href: linkAddress(String(back.href), (route) =>
+						addressOfRoute(
+							route,
+							globalThis.location?.href ?? '',
+							runtimeConfig(),
+						).toString(),
+					),
 				}
 			}
 			return out
@@ -1948,7 +1997,10 @@ export default {
 			const area = String(this.siteAccountLabel() || '').trim()
 			return area === ''
 				? null
-				: { label: this.text.toArea.replace('{area}', area), href: this.siteHref('/mijn') }
+				: {
+						label: this.text.toArea.replace('{area}', area),
+						href: this.siteHref('/mijn'),
+					}
 		},
 
 		/**
@@ -1972,7 +2024,9 @@ export default {
 		 * @spec openspec/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-opens-the-case-the-submission-became-req-fci-004
 		 */
 		caseHref() {
-			return this.myCasesHref ? caseAddress(this.myCasesHref, this.caseLink) : ''
+			return this.myCasesHref
+				? caseAddress(this.myCasesHref, this.caseLink)
+				: ''
 		},
 
 		/**
@@ -2007,8 +2061,7 @@ export default {
 		 */
 		explainOptional() {
 			return (
-				!this.onReview
-				&& explainsOptional(requiredFlags(this.shownFields))
+				!this.onReview && explainsOptional(requiredFlags(this.shownFields))
 			)
 		},
 
@@ -2186,7 +2239,10 @@ export default {
 					this.bindingRoute,
 				)
 				// The form's own words in the page's language, where it carries them.
-				this.render = inLanguage(view.render, globalThis.document?.documentElement?.lang)
+				this.render = inLanguage(
+					view.render,
+					globalThis.document?.documentElement?.lang,
+				)
 				this.values = initialValues(this.render.fields, this.render.prefill)
 				this.state =
 					view.state === 'form' && introView(view.render.settings?.intro)
@@ -2273,12 +2329,13 @@ export default {
 				this.reference = outcome.reference
 				this.submissionKey = ''
 				// The form's confirmation in the page's language wins over the server's (Dutch) one.
-				this.confirmationText
-					= this.render.translations && this.render.settings?.confirmationText
+				this.confirmationText =
+					this.render.translations
+					&& this.render.settings?.confirmationText
 						? this.render.settings.confirmationText
 						: outcome.confirmationText
-				this.confirmation
-					= this.render.translations && this.render.settings?.confirmation
+				this.confirmation =
+					this.render.translations && this.render.settings?.confirmation
 						? this.render.settings.confirmation
 						: outcome.confirmation
 				this.mailedTo = outcome.mailedTo
@@ -2815,7 +2872,10 @@ export default {
 			if (this.isDate(field)) {
 				return this.text.dateHint
 			}
-			if (field.type === 'addressNL' && this.render.settings?.addressLookup === true) {
+			if (
+				field.type === 'addressNL'
+				&& this.render.settings?.addressLookup === true
+			) {
 				return this.text.addressHint
 			}
 			return field.type === 'time' ? this.text.timeHint : ''
@@ -3209,7 +3269,10 @@ export default {
 }
 
 .pq-intake-form__part {
-	color: var(--thematiq-website-text-muted, var(--nldesign-color-text-muted, inherit));
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
+	);
 	font-size: 0.8125rem;
 	margin-block: 0 4px;
 }
@@ -3287,7 +3350,10 @@ export default {
 
 .pq-intake-form__currency {
 	align-items: center;
-	background: var(--nldesign-color-background-subtle, var(--utrecht-color-grey-90, Canvas));
+	background: var(
+		--nldesign-color-background-subtle,
+		var(--utrecht-color-grey-90, Canvas)
+	);
 	border: var(--utrecht-textbox-border-width, 2px) solid
 		var(--utrecht-textbox-border-color, currentcolor);
 	border-inline-end: 0;

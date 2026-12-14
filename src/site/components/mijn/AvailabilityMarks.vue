@@ -12,7 +12,9 @@
 -->
 <template>
 	<div class="pq-availability">
-		<p class="utrecht-paragraph pq-availability__figure" data-testid="nl-own-availability-figure">
+		<p
+			class="utrecht-paragraph pq-availability__figure"
+			data-testid="nl-own-availability-figure">
 			{{ figure }}
 		</p>
 		<ol
@@ -86,7 +88,10 @@ export default {
 }
 
 .pq-availability__mark--success {
-	background: var(--nldesign-color-success, var(--nl-data-badge-success-color, Highlight));
+	background: var(
+		--nldesign-color-success,
+		var(--nl-data-badge-success-color, Highlight)
+	);
 }
 
 .pq-availability__mark--error {

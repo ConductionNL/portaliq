@@ -28,12 +28,15 @@ export function installedApps(rows, routeParam, field) {
 	}
 	const usable = rows.filter((row) => row && typeof row === 'object')
 	const wanted = String(routeParam || '')
-	const row = wanted !== ''
-		? usable.find((candidate) => String(candidate.id ?? '') === wanted)
-		: usable[0]
+	const row =
+		wanted !== ''
+			? usable.find((candidate) => String(candidate.id ?? '') === wanted)
+			: usable[0]
 	const apps = row ? row[field || 'apps'] : null
 	return Array.isArray(apps)
-		? apps.filter((line) => line && typeof line === 'object' && line.enabled !== false)
+		? apps.filter(
+				(line) => line && typeof line === 'object' && line.enabled !== false,
+			)
 		: []
 }
 
@@ -51,7 +54,9 @@ export function appItems(apps, tr, dayText) {
 	return apps.map((line, index) => {
 		const id = String(line.appId ?? '')
 		const own = typeof line.name === 'string' ? line.name.trim() : ''
-		const found = line.availableVersionState === 'current' || line.availableVersionState === 'update'
+		const found =
+			line.availableVersionState === 'current'
+			|| line.availableVersionState === 'update'
 		let available = ''
 		if (line.availableVersionState === 'unreadable') {
 			available = tr('Cannot be read right now.')
@@ -62,7 +67,10 @@ export function appItems(apps, tr, dayText) {
 		let tone = 'neutral'
 		if (line.state === 'planned') {
 			const day = typeof line.plannedFor === 'string' ? line.plannedFor : ''
-			state = day !== '' ? tr('Planned {date}', { date: dayText(day) }) : tr('Planned')
+			state =
+				day !== ''
+					? tr('Planned {date}', { date: dayText(day) })
+					: tr('Planned')
 			tone = 'info'
 		} else if (line.state === 'trial') {
 			state = tr('Trial')

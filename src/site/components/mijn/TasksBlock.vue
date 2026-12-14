@@ -80,7 +80,11 @@
 				<a
 					v-if="entry.route"
 					class="utrecht-button pq-tasks-block__highlight-button"
-					:class="block.button === 'secondary' ? 'utrecht-button--secondary-action' : 'utrecht-button--primary-action'"
+					:class="
+						block.button === 'secondary'
+							? 'utrecht-button--secondary-action'
+							: 'utrecht-button--primary-action'
+					"
 					:href="hrefOf(entry.route)"
 					@click.prevent="open(entry)">
 					{{ buttonOf(entry) }}
@@ -102,8 +106,12 @@
 				<div
 					class="pq-tasks-block__date"
 					:class="{ 'pq-tasks-block__date--none': !entry.dated.dated }">
-					<span class="pq-tasks-block__date-day">{{ entry.dated.day }}</span>
-					<span class="pq-tasks-block__date-month">{{ entry.dated.month }}</span>
+					<span class="pq-tasks-block__date-day">{{
+						entry.dated.day
+					}}</span>
+					<span class="pq-tasks-block__date-month">{{
+						entry.dated.month
+					}}</span>
 				</div>
 				<div class="pq-tasks-block__row-text">
 					<p class="pq-tasks-block__row-title">
@@ -125,7 +133,11 @@
 				<a
 					v-if="entry.route"
 					class="utrecht-button pq-tasks-block__row-button"
-					:class="index === 0 ? 'utrecht-button--primary-action' : 'utrecht-button--secondary-action'"
+					:class="
+						index === 0
+							? 'utrecht-button--primary-action'
+							: 'utrecht-button--secondary-action'
+					"
 					:href="hrefOf(entry.route)"
 					@click.prevent="open(entry)">
 					{{ buttonOf(entry) }}
@@ -164,14 +176,21 @@
 				</span>
 				<div class="pq-tasks-block__check-text">
 					<p class="pq-tasks-block__check-title">
-						<span v-if="entry.done" class="sr-only">{{ tr('Done') }}: </span>{{ entry.title }}
+						<span v-if="entry.done" class="sr-only"
+							>{{ tr('Done') }}: </span
+						>{{ entry.title }}
 					</p>
-					<p v-if="lineOf(entry) || entry.route" class="pq-tasks-block__check-line">
-						<template v-if="lineOf(entry)">{{ lineOf(entry) }} </template><a
+					<p
+						v-if="lineOf(entry) || entry.route"
+						class="pq-tasks-block__check-line">
+						<template v-if="lineOf(entry)">{{ lineOf(entry) }} </template
+						><a
 							v-if="entry.route"
 							class="utrecht-link"
 							:href="hrefOf(entry.route)"
-							@click.prevent="open(entry)">{{ buttonOf(entry) }}</a>
+							@click.prevent="open(entry)"
+							>{{ buttonOf(entry) }}</a
+						>
 					</p>
 				</div>
 			</li>
@@ -364,10 +383,19 @@ export default {
 						this.tr,
 						this.locale,
 					),
-					done: this.block.display === 'checklist' && rowIsDone(entry.row, this.block.doneWhen),
-					dated: this.block.display === 'rows'
-						? datedTaskParts(entry, this.block, this.today || new Date(), this.tr, this.locale)
-						: null,
+					done:
+						this.block.display === 'checklist'
+						&& rowIsDone(entry.row, this.block.doneWhen),
+					dated:
+						this.block.display === 'rows'
+							? datedTaskParts(
+									entry,
+									this.block,
+									this.today || new Date(),
+									this.tr,
+									this.locale,
+								)
+							: null,
 				}
 			})
 		},
@@ -499,7 +527,10 @@ export default {
 	);
 	background: var(
 		--nldesign-website-account-highlight-background,
-		var(--nldesign-color-accent-light, var(--nldesign-color-primary-light, transparent))
+		var(
+			--nldesign-color-accent-light,
+			var(--nldesign-color-primary-light, transparent)
+		)
 	);
 }
 
@@ -575,9 +606,15 @@ export default {
 	padding: var(--nldesign-website-account-task-panel-padding-block, 0)
 		var(--nldesign-website-account-panel-padding, 1.5rem);
 	border: var(--nldesign-website-account-panel-border-width, 1px) solid
-		var(--nldesign-website-account-panel-border-color, var(--utrecht-color-grey-90, #e6e6e6));
+		var(
+			--nldesign-website-account-panel-border-color,
+			var(--utrecht-color-grey-90, #e6e6e6)
+		);
 	border-radius: var(--nldesign-website-account-panel-radius, 0);
-	background: var(--nldesign-website-account-panel-background, var(--utrecht-document-background-color, Canvas));
+	background: var(
+		--nldesign-website-account-panel-background,
+		var(--utrecht-document-background-color, Canvas)
+	);
 	list-style: none;
 }
 
@@ -605,7 +642,10 @@ export default {
 	border-block-start: 1px solid
 		var(
 			--nldesign-website-account-task-divider-color,
-			var(--nldesign-website-account-panel-border-color, var(--utrecht-color-grey-90, #e6e6e6))
+			var(
+				--nldesign-website-account-panel-border-color,
+				var(--utrecht-color-grey-90, #e6e6e6)
+			)
 		);
 }
 
@@ -618,7 +658,10 @@ export default {
 	inline-size: var(--nldesign-website-account-task-date-size, 5.5rem);
 	block-size: var(--nldesign-website-account-task-date-height, 4rem);
 	border: 1px solid
-		var(--nldesign-website-account-panel-border-color, var(--utrecht-color-grey-90, #e6e6e6));
+		var(
+			--nldesign-website-account-panel-border-color,
+			var(--utrecht-color-grey-90, #e6e6e6)
+		);
 	border-radius: var(--nldesign-website-account-panel-radius, 0);
 }
 
@@ -750,7 +793,10 @@ export default {
 	border-block-start: 1px solid
 		var(
 			--nldesign-website-account-task-divider-color,
-			var(--nldesign-website-account-panel-border-color, var(--utrecht-color-grey-90, #e6e6e6))
+			var(
+				--nldesign-website-account-panel-border-color,
+				var(--utrecht-color-grey-90, #e6e6e6)
+			)
 		);
 }
 

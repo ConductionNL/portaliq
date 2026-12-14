@@ -296,7 +296,9 @@ test.describe('portal-theme-application', () => {
 		expect(sheets.filter((url) => url.includes('/css/tokens/'))).toEqual([])
 		expect(sheets.filter((url) => url.includes('public-bridge'))).toEqual([])
 		expect(
-			await page.locator('link[rel="stylesheet"][href*="public-bridge"]').count(),
+			await page
+				.locator('link[rel="stylesheet"][href*="public-bridge"]')
+				.count(),
 		).toBe(0)
 	})
 

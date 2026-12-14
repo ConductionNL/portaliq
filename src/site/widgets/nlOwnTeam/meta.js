@@ -15,12 +15,19 @@ export const metaOf = {
 	group: 'mijn',
 	label: 'Team of your organisation',
 	nlds: 'Data Badge',
-	synonyms: ['team', 'gebruikers', 'collega\'s', 'rollen', 'licenties', 'users', 'seats'],
-	description: 'The people of your organisation with access to the portal, their role, last activity and the seats in use.',
-	sampleContent: { label: 'Team' },
-	fields: [
-		{ name: 'label', kind: 'string', label: 'Kop' },
+	synonyms: [
+		'team',
+		'gebruikers',
+		"collega's",
+		'rollen',
+		'licenties',
+		'users',
+		'seats',
 	],
+	description:
+		'The people of your organisation with access to the portal, their role, last activity and the seats in use.',
+	sampleContent: { label: 'Team' },
+	fields: [{ name: 'label', kind: 'string', label: 'Kop' }],
 	defaultSize: { gridWidth: 6, gridHeight: 4 },
 	scope: 'signedIn',
 }

@@ -31,7 +31,11 @@ const OR_OBJECTS = '/index.php/apps/openregister/api/objects/portaliq'
 const ADMIN_USER = process.env.ADMIN_USER ?? 'admin'
 const ADMIN_PASS = process.env.ADMIN_PASSWORD ?? 'admin'
 const ADMIN = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
-const HEADERS = { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true', Accept: 'application/json' }
+const HEADERS = {
+	Authorization: `Basic ${ADMIN}`,
+	'OCS-APIRequest': 'true',
+	Accept: 'application/json',
+}
 
 const STAMP = Date.now()
 /** What this run created, as newsItem ids, deleted afterwards. */
@@ -59,23 +63,35 @@ test.afterAll(async ({ request }) => {
 	}
 })
 
-test('a save with "One or more groups" and no group names what is missing and writes nothing', async ({ page, request }) => {
+test('a save with "One or more groups" and no group names what is missing and writes nothing', async ({
+	page,
+	request,
+}) => {
 	// @e2e portaliq-cms::a-save-without-an-audience-is-refused
 	const title = `Zonder publiek ${STAMP}`
 	const writes: string[] = []
 	page.on('request', (req) => {
-		if (req.method() !== 'GET' && /\/apps\/portaliq\/api\/news(\/|$|\?)/.test(req.url())) {
+		if (
+			req.method() !== 'GET'
+			&& /\/apps\/portaliq\/api\/news(\/|$|\?)/.test(req.url())
+		) {
 			writes.push(`${req.method()} ${req.url()}`)
 		}
 	})
 
 	await signIn(page)
 	await page.goto(`${APP}/news`)
-	await page.getByRole('button', { name: /^\s*(New news item|Nieuw nieuwsbericht)\s*$/ }).click()
-	const dialog = page.getByRole('dialog', { name: /New news item|Nieuw nieuwsbericht/ })
+	await page
+		.getByRole('button', { name: /^\s*(New news item|Nieuw nieuwsbericht)\s*$/ })
+		.click()
+	const dialog = page.getByRole('dialog', {
+		name: /New news item|Nieuw nieuwsbericht/,
+	})
 	await expect(dialog).toBeVisible()
 	await dialog.getByRole('textbox', { name: 'Title' }).fill(title)
-	await dialog.getByRole('textbox', { name: 'Text' }).fill('Een bericht dat nergens heen kan.')
+	await dialog
+		.getByRole('textbox', { name: 'Text' })
+		.fill('Een bericht dat nergens heen kan.')
 	await dialog.getByText('One or more groups').click()
 	await dialog.getByRole('button', { name: 'Save' }).click()
 
@@ -85,26 +101,45 @@ test('a save with "One or more groups" and no group names what is missing and wr
 	await expect(dialog, 'the dialog stays open to correct it').toBeVisible()
 	expect(writes, 'nothing was sent to the authoring routes').toEqual([])
 
-	const stored = await request.get(`${OR_OBJECTS}/newsItem?_search=${encodeURIComponent(title)}`, { headers: HEADERS })
+	const stored = await request.get(
+		`${OR_OBJECTS}/newsItem?_search=${encodeURIComponent(title)}`,
+		{ headers: HEADERS },
+	)
 	expect(stored.ok()).toBeTruthy()
-	const rows = ((await stored.json()).results ?? []).filter((row: { title?: string }) => row.title === title)
+	const rows = ((await stored.json()).results ?? []).filter(
+		(row: { title?: string }) => row.title === title,
+	)
 	expect(rows, 'no news item was stored').toHaveLength(0)
 })
 
-test('"Take back" turns a published item into a draft without publishedAt', async ({ page, request }) => {
+test('"Take back" turns a published item into a draft without publishedAt', async ({
+	page,
+	request,
+}) => {
 	// @e2e portaliq-cms::taking-an-item-back-clears-the-moment
 	const title = `Terug te nemen ${STAMP}`
 	const made = await request.post(`${APP}/api/news`, {
 		headers: HEADERS,
-		data: { title, body: 'Dit bericht gaat terug naar concept.', target: { schoolRef: `e2e-school-${STAMP}` } },
+		data: {
+			title,
+			body: 'Dit bericht gaat terug naar concept.',
+			target: { schoolRef: `e2e-school-${STAMP}` },
+		},
 	})
-	expect(made.ok(), `writing the item: ${made.status()} ${(await made.text()).slice(0, 200)}`).toBeTruthy()
+	expect(
+		made.ok(),
+		`writing the item: ${made.status()} ${(await made.text()).slice(0, 200)}`,
+	).toBeTruthy()
 	const item = await made.json()
 	const id = String(item['@self']?.id ?? item.id ?? item.uuid)
 	created.push(id)
-	const published = await request.put(`${APP}/api/news/${id}/publish`, { headers: HEADERS })
+	const published = await request.put(`${APP}/api/news/${id}/publish`, {
+		headers: HEADERS,
+	})
 	expect(published.ok(), `publishing the item: ${published.status()}`).toBeTruthy()
-	const before = await (await request.get(`${OR_OBJECTS}/newsItem/${id}`, { headers: HEADERS })).json()
+	const before = await (
+		await request.get(`${OR_OBJECTS}/newsItem/${id}`, { headers: HEADERS })
+	).json()
 	expect(before.status).toBe('published')
 	expect(before.publishedAt, 'publishing stamped the moment').toBeTruthy()
 
@@ -118,41 +153,90 @@ test('"Take back" turns a published item into a draft without publishedAt', asyn
 	await page.getByRole('menuitem', { name: /Take back|Terugnemen/ }).click()
 
 	await expect(row).toContainText(/Draft|Concept/, { timeout: 30_000 })
-	await expect.poll(async () => {
-		const after = await (await request.get(`${OR_OBJECTS}/newsItem/${id}`, { headers: HEADERS })).json()
-		return [after.status, after.publishedAt ?? null]
-	}).toEqual(['draft', null])
+	await expect
+		.poll(async () => {
+			const after = await (
+				await request.get(`${OR_OBJECTS}/newsItem/${id}`, {
+					headers: HEADERS,
+				})
+			).json()
+			return [after.status, after.publishedAt ?? null]
+		})
+		.toEqual(['draft', null])
 })
 
-test('"Change" on an item that is on the website keeps it there, with the new text', async ({ page, request, browser }) => {
+test('"Change" on an item that is on the website keeps it there, with the new text', async ({
+	page,
+	request,
+	browser,
+}) => {
 	// @e2e portaliq-cms::editing-the-text-keeps-the-item-on-the-website
 	const portal = `e2e-nieuws-wijzig-${STAMP}`
 	const title = `Op de website ${STAMP}`
 	const made: string[] = []
 	for (const [schema, data] of [
-		['portal', { slug: portal, title: 'Gemeente Wijzig', status: 'published', locales: ['nl'], authentication: { modes: ['public'] } }],
-		['page', {
-			portal,
-			route: '/',
-			title: 'Home',
-			status: 'published',
-			locale: 'nl',
-			body: { type: 'grid', widgets: [{ id: 'nieuws', widgetKey: 'nlNewsList', gridX: 0, gridY: 0, gridWidth: 8, gridHeight: 2, props: { heading: 'Nieuws', limit: 4, featured: true, articleRoute: '/nieuws' } }] },
-		}],
-		['newsItem', {
-			title,
-			body: 'De oude tekst.',
-			status: 'published',
-			public: true,
-			portal,
-			publishedAt: '2026-10-02T09:00:00+02:00',
-			audienceLabel: 'hele gemeente',
-			authorRef: 'e2e-redactie',
-			target: { schoolRef: portal },
-		}],
+		[
+			'portal',
+			{
+				slug: portal,
+				title: 'Gemeente Wijzig',
+				status: 'published',
+				locales: ['nl'],
+				authentication: { modes: ['public'] },
+			},
+		],
+		[
+			'page',
+			{
+				portal,
+				route: '/',
+				title: 'Home',
+				status: 'published',
+				locale: 'nl',
+				body: {
+					type: 'grid',
+					widgets: [
+						{
+							id: 'nieuws',
+							widgetKey: 'nlNewsList',
+							gridX: 0,
+							gridY: 0,
+							gridWidth: 8,
+							gridHeight: 2,
+							props: {
+								heading: 'Nieuws',
+								limit: 4,
+								featured: true,
+								articleRoute: '/nieuws',
+							},
+						},
+					],
+				},
+			},
+		],
+		[
+			'newsItem',
+			{
+				title,
+				body: 'De oude tekst.',
+				status: 'published',
+				public: true,
+				portal,
+				publishedAt: '2026-10-02T09:00:00+02:00',
+				audienceLabel: 'hele gemeente',
+				authorRef: 'e2e-redactie',
+				target: { schoolRef: portal },
+			},
+		],
 	] as const) {
-		const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: HEADERS, data })
-		expect(res.ok(), `creating a ${schema}: ${res.status()} ${(await res.text()).slice(0, 200)}`).toBeTruthy()
+		const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+			headers: HEADERS,
+			data,
+		})
+		expect(
+			res.ok(),
+			`creating a ${schema}: ${res.status()} ${(await res.text()).slice(0, 200)}`,
+		).toBeTruthy()
 		const row = await res.json()
 		made.push(`${schema}/${row['@self']?.id ?? row.id}`)
 	}
@@ -165,18 +249,27 @@ test('"Change" on an item that is on the website keeps it there, with the new te
 		const row = page.getByRole('row').filter({ hasText: title })
 		await expect(row).toBeVisible({ timeout: 60_000 })
 		await row.getByRole('button', { name: /Actions|Acties/ }).click()
-		await page.getByRole('menuitem', { name: /^\s*(Change|Wijzigen)\s*$/ }).click()
-		const dialog = page.getByRole('dialog', { name: /Change news item|Nieuwsbericht wijzigen/ })
+		await page
+			.getByRole('menuitem', { name: /^\s*(Change|Wijzigen)\s*$/ })
+			.click()
+		const dialog = page.getByRole('dialog', {
+			name: /Change news item|Nieuwsbericht wijzigen/,
+		})
 		await expect(dialog).toBeVisible()
 		await dialog.getByRole('textbox', { name: 'Text' }).fill('De nieuwe tekst.')
 		await dialog.getByRole('button', { name: 'Save' }).click()
 		await expect(dialog).toBeHidden({ timeout: 30_000 })
 
-		const stored = await (await request.get(`${OR_OBJECTS}/newsItem/${id}`, { headers: HEADERS })).json()
+		const stored = await (
+			await request.get(`${OR_OBJECTS}/newsItem/${id}`, { headers: HEADERS })
+		).json()
 		expect(stored.body).toBe('De nieuwe tekst.')
 
 		// A visitor reads it on the same portal, with the new text.
-		const visitor = await browser.newContext({ storageState: { cookies: [], origins: [] }, locale: 'nl-NL' })
+		const visitor = await browser.newContext({
+			storageState: { cookies: [], origins: [] },
+			locale: 'nl-NL',
+		})
 		const site = await visitor.newPage()
 		await site.goto(`/index.php/apps/portaliq/site?portal=${portal}`)
 		const lead = site.getByTestId('nl-news-lead')
@@ -190,43 +283,78 @@ test('"Change" on an item that is on the website keeps it there, with the new te
 	}
 })
 
-test('with no school source the dialog asks for the portal\'s reference, and saves the item for it', async ({ page, request }) => {
+test("with no school source the dialog asks for the portal's reference, and saves the item for it", async ({
+	page,
+	request,
+}) => {
 	// @e2e portaliq-cms::no-source-means-a-reference-field
 	// The GIVEN: no contribution resolves a school source on this instance.
-	const audiences = await request.get(`${APP}/api/news/audiences`, { headers: HEADERS })
-	expect(audiences.ok(), `reading the audiences: ${audiences.status()}`).toBeTruthy()
+	const audiences = await request.get(`${APP}/api/news/audiences`, {
+		headers: HEADERS,
+	})
+	expect(
+		audiences.ok(),
+		`reading the audiences: ${audiences.status()}`,
+	).toBeTruthy()
 	const offered = await audiences.json()
-	test.skip((offered.schools ?? []).length > 0, 'A school app offers its schools here; this scenario needs none.')
+	test.skip(
+		(offered.schools ?? []).length > 0,
+		'A school app offers its schools here; this scenario needs none.',
+	)
 
 	const title = `Met referentie ${STAMP}`
 	const reference = `e2e-school-ref-${STAMP}`
 	await signIn(page)
 	await page.goto(`${APP}/news`)
-	await page.getByRole('button', { name: /^\s*(New news item|Nieuw nieuwsbericht)\s*$/ }).click()
-	const dialog = page.getByRole('dialog', { name: /New news item|Nieuw nieuwsbericht/ })
+	await page
+		.getByRole('button', { name: /^\s*(New news item|Nieuw nieuwsbericht)\s*$/ })
+		.click()
+	const dialog = page.getByRole('dialog', {
+		name: /New news item|Nieuw nieuwsbericht/,
+	})
 	await expect(dialog).toBeVisible()
 	await dialog.getByRole('textbox', { name: 'Title' }).fill(title)
-	await dialog.getByRole('textbox', { name: 'Text' }).fill('Een bericht voor de hele school.')
+	await dialog
+		.getByRole('textbox', { name: 'Text' })
+		.fill('Een bericht voor de hele school.')
 	await dialog.getByText('Everyone on the portal').click()
 
 	// No list to pick from: a reference field with its explanation instead.
 	await expect(dialog.getByTestId('news-item-school')).toHaveCount(0)
 	const field = dialog.getByRole('textbox', { name: 'Portal reference' })
 	await expect(field).toBeVisible()
-	await expect(dialog).toContainText('There is no list of portals to choose from. Enter the portal\'s reference.')
+	await expect(dialog).toContainText(
+		"There is no list of portals to choose from. Enter the portal's reference.",
+	)
 
 	await field.fill(reference)
 	await dialog.getByRole('button', { name: 'Save' }).click()
 	await expect(dialog).toBeHidden({ timeout: 30_000 })
 
-	let stored: { id?: string, status?: string, target?: { schoolRef?: string } } = {}
-	await expect.poll(async () => {
-		const answer = await request.get(`${OR_OBJECTS}/newsItem?_search=${encodeURIComponent(title)}`, { headers: HEADERS })
-		const rows = ((await answer.json()).results ?? []).filter((row: { title?: string }) => row.title === title)
-		stored = rows[0] ?? {}
-		return rows.length
-	}, { timeout: 30_000 }).toBe(1)
-	created.push(String((stored as { '@self'?: { id?: string } })['@self']?.id ?? stored.id))
-	expect(stored.target?.schoolRef, 'the item is for the portal named by its reference').toBe(reference)
+	let stored: { id?: string; status?: string; target?: { schoolRef?: string } } =
+		{}
+	await expect
+		.poll(
+			async () => {
+				const answer = await request.get(
+					`${OR_OBJECTS}/newsItem?_search=${encodeURIComponent(title)}`,
+					{ headers: HEADERS },
+				)
+				const rows = ((await answer.json()).results ?? []).filter(
+					(row: { title?: string }) => row.title === title,
+				)
+				stored = rows[0] ?? {}
+				return rows.length
+			},
+			{ timeout: 30_000 },
+		)
+		.toBe(1)
+	created.push(
+		String((stored as { '@self'?: { id?: string } })['@self']?.id ?? stored.id),
+	)
+	expect(
+		stored.target?.schoolRef,
+		'the item is for the portal named by its reference',
+	).toBe(reference)
 	expect(stored.status).toBe('draft')
 })

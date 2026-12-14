@@ -34,9 +34,10 @@ export function latestEvents(rows, routeParam, limit) {
 	if (!Array.isArray(rows)) {
 		return []
 	}
-	const wanted = String(routeParam || '') !== ''
-		? String(routeParam)
-		: String(rows.find((row) => row && row.environment)?.environment ?? '')
+	const wanted =
+		String(routeParam || '') !== ''
+			? String(routeParam)
+			: String(rows.find((row) => row && row.environment)?.environment ?? '')
 	return rows
 		.filter((row) => row && typeof row === 'object')
 		.filter((row) => wanted === '' || String(row.environment ?? '') === wanted)
@@ -75,16 +76,23 @@ export function changeItems(events, tr, dayText) {
 		const incident = isIncident(row)
 		const own = typeof row.label === 'string' ? row.label.trim() : ''
 		const minutes = Number(row.durationMinutes)
-		const day = typeof row.occurredAt === 'string' ? row.occurredAt.slice(0, 10) : ''
+		const day =
+			typeof row.occurredAt === 'string' ? row.occurredAt.slice(0, 10) : ''
 		return {
 			key: String(row.id ?? `${row.occurredAt ?? ''}-${index}`),
 			label: own !== '' ? own : tr(incident ? 'Incident' : 'Change'),
 			date: day !== '' ? dayText(row.occurredAt) : '',
 			datetime: day,
 			incident,
-			duration: incident && row.durationMinutes !== null && row.durationMinutes !== undefined && Number.isFinite(minutes)
-				? tr('{minutes} min.', { minutes: Math.max(0, Math.trunc(minutes)) })
-				: '',
+			duration:
+				incident
+				&& row.durationMinutes !== null
+				&& row.durationMinutes !== undefined
+				&& Number.isFinite(minutes)
+					? tr('{minutes} min.', {
+							minutes: Math.max(0, Math.trunc(minutes)),
+						})
+					: '',
 		}
 	})
 }

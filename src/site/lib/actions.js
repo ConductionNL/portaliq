@@ -155,9 +155,7 @@ const FILE_TYPES = ['pdf', 'jpg', 'jpeg', 'png']
  * @spec openspec/changes/archive/2026-11-25-personal-action-list/tasks.md#t03
  */
 export function actionWords(locale) {
-	return readsEnglish(locale)
-		? WORDS.en
-		: WORDS.nl
+	return readsEnglish(locale) ? WORDS.en : WORDS.nl
 }
 
 /**

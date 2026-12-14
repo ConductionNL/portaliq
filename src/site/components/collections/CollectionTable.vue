@@ -40,7 +40,9 @@
 				v-for="(entry, rowIndex) in listEntries"
 				:key="keyOf(entry.row, rowIndex)"
 				class="pq-collection-table__item"
-				:class="{ 'pq-collection-table__item--current': isCurrent(entry.row) }"
+				:class="{
+					'pq-collection-table__item--current': isCurrent(entry.row),
+				}"
 				:aria-current="isCurrent(entry.row) ? 'true' : undefined"
 				data-testid="collection-list-row">
 				<span class="pq-collection-table__item-text">
@@ -52,14 +54,27 @@
 						@click="select(entry.row)">
 						{{ entry.title || t('Open') }}
 					</button>
-					<strong v-else class="pq-collection-table__item-title">{{ entry.title }}</strong>
-					<span v-if="entry.subtitle" class="pq-collection-table__item-meta">{{ entry.subtitle }}</span>
+					<strong v-else class="pq-collection-table__item-title">{{
+						entry.title
+					}}</strong>
+					<span
+						v-if="entry.subtitle"
+						class="pq-collection-table__item-meta"
+						>{{ entry.subtitle }}</span
+					>
 				</span>
 				<span
 					v-if="entry.amount || entry.status"
 					class="pq-collection-table__item-end">
-					<strong v-if="entry.amount" class="pq-collection-table__item-amount">{{ entry.amount }}</strong>
-					<DataBadge v-if="entry.status" :text="entry.status" :state="entry.tone" />
+					<strong
+						v-if="entry.amount"
+						class="pq-collection-table__item-amount"
+						>{{ entry.amount }}</strong
+					>
+					<DataBadge
+						v-if="entry.status"
+						:text="entry.status"
+						:state="entry.tone" />
 				</span>
 			</li>
 		</ul>
@@ -200,7 +215,13 @@
 import DataBadge from '../mijn/DataBadge.vue'
 import QrValue from './QrValue.vue'
 import { unavailableReason } from '../../../shared/rowAction.js'
-import { amountOf, statusText, subtitleOf, titled, toneOf } from '../mijn/displays.js'
+import {
+	amountOf,
+	statusText,
+	subtitleOf,
+	titled,
+	toneOf,
+} from '../mijn/displays.js'
 import {
 	badgeModifier,
 	deriveColumns,
@@ -282,11 +303,14 @@ export default {
 			const first = this.columns[0]
 			return this.objects.map((row) => ({
 				row,
-				title: titled(row, layout, this.collection, this.locale)
+				title:
+					titled(row, layout, this.collection, this.locale)
 					|| (first ? this.cellText(row, first) : ''),
 				subtitle: subtitleOf(row, layout, this.collection, this.locale),
 				amount: amountOf(row, layout, this.locale),
-				status: layout.statusField ? statusText(row, layout, this.collection, this.locale) : '',
+				status: layout.statusField
+					? statusText(row, layout, this.collection, this.locale)
+					: '',
 				tone: toneOf(row, layout),
 			}))
 		},
@@ -502,7 +526,10 @@ export default {
 }
 
 .pq-collection-table__item-meta {
-	color: var(--thematiq-website-text-muted, var(--nldesign-color-text-muted, inherit));
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
+	);
 	font-size: 0.875rem;
 }
 
@@ -628,7 +655,8 @@ export default {
 		gap: var(--utrecht-space-inline-sm, 0.5rem);
 	}
 
-	.pq-collection-table .utrecht-table__cell[data-label]:not([data-label=''])::before {
+	.pq-collection-table
+		.utrecht-table__cell[data-label]:not([data-label=''])::before {
 		content: attr(data-label);
 		color: var(--color-text-maxcontrast, #545454);
 	}

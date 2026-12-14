@@ -34,15 +34,22 @@
 						:href="item.href || undefined"
 						@click="open($event, item)">
 						<span class="pq-own-tiles__label">{{ item.label }}</span>
-						<DataBadge v-if="item.state" :text="item.state" state="neutral" />
+						<DataBadge
+							v-if="item.state"
+							:text="item.state"
+							state="neutral" />
 						<span
 							v-if="item.number !== ''"
 							class="pq-own-tiles__number"
-							data-testid="nl-own-tile-number">{{ item.number }}</span>
+							data-testid="nl-own-tile-number"
+							>{{ item.number }}</span
+						>
 						<span
 							v-if="item.note"
 							class="pq-own-tiles__note"
-							data-testid="nl-own-tile-note">{{ item.note }}</span>
+							data-testid="nl-own-tile-note"
+							>{{ item.note }}</span
+						>
 					</component>
 				</li>
 			</ul>
@@ -102,7 +109,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
 		 */
 		promptProps() {
-			return { label: this.label, signInRoutes: this.signInRoutes, locale: this.locale }
+			return {
+				label: this.label,
+				signInRoutes: this.signInRoutes,
+				locale: this.locale,
+			}
 		},
 
 		/**
@@ -118,7 +129,12 @@ export default {
 		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-overview-shows-one-tile-per-subject-each-from-its-own-source-req-ces-013
 		 */
 		items() {
-			return tileItems(this.authored, this.answers, this.tr, dateLocale(this.mijn?.locale || this.locale))
+			return tileItems(
+				this.authored,
+				this.answers,
+				this.tr,
+				dateLocale(this.mijn?.locale || this.locale),
+			)
 		},
 
 		/**
@@ -126,7 +142,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
 		 */
 		tr() {
-			return mijnTranslator(this.mijn?.t || null, this.mijn?.locale || this.locale)
+			return mijnTranslator(
+				this.mijn?.t || null,
+				this.mijn?.locale || this.locale,
+			)
 		},
 	},
 
@@ -159,10 +178,18 @@ export default {
 				return
 			}
 			const answers = {}
-			await Promise.all(tileSources(this.authored).map(async (source) => {
-				const collection = ownCollection(this.mijn, source.app, source.collection)
-				answers[source.id] = collection ? await ownRows(this.mijn, collection) : null
-			}))
+			await Promise.all(
+				tileSources(this.authored).map(async (source) => {
+					const collection = ownCollection(
+						this.mijn,
+						source.app,
+						source.collection,
+					)
+					answers[source.id] = collection
+						? await ownRows(this.mijn, collection)
+						: null
+				}),
+			)
 			this.answers = answers
 		},
 

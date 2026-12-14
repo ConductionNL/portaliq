@@ -91,13 +91,19 @@ export function lineTable(collection, field, row, context) {
 	}
 	const columns = columnsOf(config)
 	const rows = lines.map((line) =>
-		columns.map((column) => cellText(line[column.field], column.render, context)),
+		columns.map((column) =>
+			cellText(line[column.field], column.render, context),
+		),
 	)
 	const totals = (Array.isArray(config.totals) ? config.totals : [])
 		.filter((total) => total && typeof total.field === 'string')
 		.map((total) => ({
 			label: typeof total.label === 'string' ? total.label : '',
-			text: cellText(row[total.field], renderOf(total.render || 'currency'), context),
+			text: cellText(
+				row[total.field],
+				renderOf(total.render || 'currency'),
+				context,
+			),
 			emphasis: total.emphasis === true,
 		}))
 		.filter((total) => total.text !== '')

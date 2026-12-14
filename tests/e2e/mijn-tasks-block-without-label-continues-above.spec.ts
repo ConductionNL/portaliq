@@ -48,7 +48,10 @@ const STAMP = Date.now()
 const HEADING = `Wat u nog moet doen ${STAMP}`
 const BUSY = `subject-busy-${STAMP}`
 const IDLE = `subject-idle-${STAMP}`
-const TASKS = { conversation: `Kies een gesprekstijd ${STAMP}`, slip: `Toestemming schoolreis ${STAMP}` }
+const TASKS = {
+	conversation: `Kies een gesprekstijd ${STAMP}`,
+	slip: `Toestemming schoolreis ${STAMP}`,
+}
 
 /** What this spec wrote, as `<schema>/<id>`, removed again afterwards. */
 const created: string[] = []
@@ -65,8 +68,14 @@ async function seed(
 	schema: string,
 	data: Record<string, unknown>,
 ): Promise<void> {
-	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: ADMIN, data })
-	expect(res.ok(), `OpenRegister must store the ${schema}: ${await res.text()}`).toBeTruthy()
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+		headers: ADMIN,
+		data,
+	})
+	expect(
+		res.ok(),
+		`OpenRegister must store the ${schema}: ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	created.push(`${schema}/${(body.id ?? body['@self']?.id) as string}`)
 }
@@ -104,21 +113,43 @@ async function seedOnce(request: APIRequestContext): Promise<void> {
 		label: `Overzicht ${STAMP}`,
 		audience: AUDIENCE,
 		status: 'active',
-		collections: [collection('gesprekken', 'gesprek'), collection('toestemmingen', 'toestemming')],
-		pages: [{
-			id: `overzicht-${STAMP}`,
-			label: `Overzicht ${STAMP}`,
-			home: true,
-			menu: false,
-			blocks: [
-				{ type: 'tasks', collection: `gesprekken-${STAMP}`, label: HEADING, titleFields: ['reference'] },
-				{ type: 'tasks', collection: `toestemmingen-${STAMP}`, titleFields: ['reference'] },
-			],
-		}],
+		collections: [
+			collection('gesprekken', 'gesprek'),
+			collection('toestemmingen', 'toestemming'),
+		],
+		pages: [
+			{
+				id: `overzicht-${STAMP}`,
+				label: `Overzicht ${STAMP}`,
+				home: true,
+				menu: false,
+				blocks: [
+					{
+						type: 'tasks',
+						collection: `gesprekken-${STAMP}`,
+						label: HEADING,
+						titleFields: ['reference'],
+					},
+					{
+						type: 'tasks',
+						collection: `toestemmingen-${STAMP}`,
+						titleFields: ['reference'],
+					},
+				],
+			},
+		],
 	})
 	const base = { subjectRef: BUSY, organisation: ORGANISATION }
-	await seed(request, 'portalCase', { ...base, reference: TASKS.conversation, caseType: 'gesprek' })
-	await seed(request, 'portalCase', { ...base, reference: TASKS.slip, caseType: 'toestemming' })
+	await seed(request, 'portalCase', {
+		...base,
+		reference: TASKS.conversation,
+		caseType: 'gesprek',
+	})
+	await seed(request, 'portalCase', {
+		...base,
+		reference: TASKS.slip,
+		caseType: 'toestemming',
+	})
 }
 
 /**
@@ -128,12 +159,18 @@ async function seedOnce(request: APIRequestContext): Promise<void> {
  * @param request The request fixture.
  * @param subjectRef The guardian.
  */
-async function openOverview(page: Page, request: APIRequestContext, subjectRef: string): Promise<void> {
+async function openOverview(
+	page: Page,
+	request: APIRequestContext,
+	subjectRef: string,
+): Promise<void> {
 	await seedOnce(request)
 	const token = await devLogin(request, subjectRef, AUDIENCE, ORGANISATION)
 	await seedSiteSession(page, token)
 	await page.goto(siteAddress())
-	await expect(page.getByRole('heading', { name: HEADING })).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByRole('heading', { name: HEADING })).toBeVisible({
+		timeout: 30_000,
+	})
 }
 
 test.describe('a tasks block without a label', () => {
@@ -145,11 +182,16 @@ test.describe('a tasks block without a label', () => {
 		}
 	})
 
-	test('reads under the heading above it: one heading, both tasks', async ({ page, request }) => {
+	test('reads under the heading above it: one heading, both tasks', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::the-conversations-and-the-permission-slips-under-one-heading
 		await openOverview(page, request, BUSY)
 		const main = page.locator('main')
-		await expect(main.getByText(TASKS.conversation)).toBeVisible({ timeout: 30_000 })
+		await expect(main.getByText(TASKS.conversation)).toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(main.getByText(TASKS.slip)).toBeVisible({ timeout: 30_000 })
 		await expect(page.getByRole('heading', { name: HEADING })).toHaveCount(1)
 
@@ -157,15 +199,22 @@ test.describe('a tasks block without a label', () => {
 		const headings = await main.locator('h2, h3').allInnerTexts()
 		const at = headings.indexOf(HEADING)
 		expect(at).toBeGreaterThanOrEqual(0)
-		expect(headings.slice(at + 1).filter((text) => text.trim() !== '')).toEqual([])
+		expect(headings.slice(at + 1).filter((text) => text.trim() !== '')).toEqual(
+			[],
+		)
 		await expect(main.getByText('U hoeft nu niets te doen')).toHaveCount(0)
 	})
 
-	test('shows nothing when it has no rows: no second empty sentence', async ({ page, request }) => {
+	test('shows nothing when it has no rows: no second empty sentence', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::no-permission-slip-to-answer
 		await openOverview(page, request, IDLE)
 		const main = page.locator('main')
-		await expect(main.getByText('U hoeft nu niets te doen', { exact: false })).toHaveCount(1, { timeout: 30_000 })
+		await expect(
+			main.getByText('U hoeft nu niets te doen', { exact: false }),
+		).toHaveCount(1, { timeout: 30_000 })
 		await expect(page.getByRole('heading', { name: HEADING })).toHaveCount(1)
 	})
 })

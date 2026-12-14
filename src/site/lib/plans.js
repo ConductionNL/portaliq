@@ -236,9 +236,7 @@ const WORDS = {
  * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
  */
 export function planWords(locale) {
-	return readsEnglish(locale)
-		? WORDS.en
-		: WORDS.nl
+	return readsEnglish(locale) ? WORDS.en : WORDS.nl
 }
 
 /**
@@ -620,11 +618,7 @@ export function sizeText(bytes, locale) {
 		return `${Math.max(1, Math.round(size / 1024))} kB`
 	}
 	const megabytes = (size / (1024 * 1024)).toFixed(1)
-	return `${
-		readsEnglish(locale)
-			? megabytes
-			: megabytes.replace('.', ',')
-	} MB`
+	return `${readsEnglish(locale) ? megabytes : megabytes.replace('.', ',')} MB`
 }
 
 /**

@@ -24,9 +24,15 @@ export function inLanguage(value, locale = '') {
 	if (value === null || typeof value !== 'object' || Array.isArray(value)) {
 		return ''
 	}
-	const language = String(locale || '').toLowerCase().split(/[-_]/)[0]
+	const language = String(locale || '')
+		.toLowerCase()
+		.split(/[-_]/)[0]
 	for (const key of [language, 'nl']) {
-		if (key !== '' && typeof value[key] === 'string' && value[key].trim() !== '') {
+		if (
+			key !== ''
+			&& typeof value[key] === 'string'
+			&& value[key].trim() !== ''
+		) {
 			return value[key].trim()
 		}
 	}

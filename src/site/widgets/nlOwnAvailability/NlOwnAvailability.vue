@@ -140,9 +140,13 @@ export default {
 		incidentItems() {
 			return periodIncidents(this.period, this.byDay).map((incident) => {
 				const date = longDate(incident.day, this.pageLocale)
-				const line = incident.minutes === null
-					? this.tr('Outage on {date}', { date })
-					: this.tr('{minutes} min. down on {date}', { minutes: incident.minutes, date })
+				const line =
+					incident.minutes === null
+						? this.tr('Outage on {date}', { date })
+						: this.tr('{minutes} min. down on {date}', {
+								minutes: incident.minutes,
+								date,
+							})
 				return {
 					key: incident.key,
 					day: incident.day,
