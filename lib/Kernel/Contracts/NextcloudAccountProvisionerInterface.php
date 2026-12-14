@@ -47,6 +47,8 @@ interface NextcloudAccountProvisionerInterface {
 	 * @param string $organisation The tenant; must be the portal's. '' takes the portal's organisation.
 	 * @param string $email        A contact address, or ''.
 	 * @param string $displayName  The name to greet the person by, or ''.
+	 * @param bool   $verifiedEmail True only when an operator vouches for the address out of band
+	 *                              (occ portaliq:account:provision); an app's event never sets it.
 	 *
 	 * @return array{subjectRef: string, status: string, isNew: bool}|string The account, or a refusal word:
 	 *         `refused`, `unknown_user`, `unknown_portal`, `portal_mismatch`, `mode_not_offered`,
@@ -56,6 +58,9 @@ interface NextcloudAccountProvisionerInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) -- one parameter per field
 	 * of the account asked for, as on the provision event it answers.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) -- `verifiedEmail` is a field
+	 * of the row, carried as is; only the operator's command sets it.
 	 */
 	public function provision(
 		string $appId,
@@ -65,5 +70,6 @@ interface NextcloudAccountProvisionerInterface {
 		string $organisation,
 		string $email = '',
 		string $displayName = '',
+		bool $verifiedEmail = false,
 	): array|string;
 }//end interface
