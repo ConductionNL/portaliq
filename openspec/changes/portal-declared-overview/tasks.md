@@ -5,17 +5,17 @@
 
 ## 2. Declared overview
 
-- [ ] 2.1 `PortalOverview` projector in PHP (allowed block types, app, collection, labels per
+- [x] 2.1 `PortalOverview` projector in PHP (allowed block types, app, collection, labels per
       language), projected by `PortalShell` as `overview`; PHPUnit tests.
 - [x] 2.2 `home.js`: `declaredOverviewOf(portal, contributions)` resolves each block to its
       contribution; node tests.
-- [ ] 2.3 `MijnHome.vue` renders the declared overview when present.
+- [x] 2.3 `MijnHome.vue` renders the declared overview when present.
 
 ## 3. Figures block
 
 - [x] 3.1 `figures.js`: the value of a figure from a collection count, a filtered count or a
       field; the empty value when the source is absent or fails; node tests.
-- [ ] 3.2 `FiguresBlock.vue`, display `overEdge`, Den Haag CSS, tokens only.
+- [x] 3.2 `FiguresBlock.vue`, display `overEdge`, Den Haag CSS, tokens only.
 
 ## 4. Greeting band
 
