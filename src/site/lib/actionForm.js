@@ -199,7 +199,10 @@ export function withActionForm(action, form) {
 		.map((step) =>
 			step.review === true
 				? step
-				: { ...step, fields: step.fields.filter((f) => declared.includes(f)) },
+				: {
+						...step,
+						fields: step.fields.filter((f) => declared.includes(f)),
+					},
 		)
 		.filter((step) => step.review === true || step.fields.length > 0)
 	if (steps.some((step) => step.review !== true)) {
@@ -227,7 +230,9 @@ export function withActionForm(action, form) {
 			if (shaped.length > 0) {
 				const rest = known.filter(
 					(option) =>
-						!shaped.some((s) => s.value === String(option && option.value)),
+						!shaped.some(
+							(s) => s.value === String(option && option.value),
+						),
 				)
 				providers[field] = {
 					...providers[field],

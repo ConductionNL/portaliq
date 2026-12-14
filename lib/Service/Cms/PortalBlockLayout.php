@@ -295,7 +295,7 @@ class PortalBlockLayout {
 	 * @param array<string, mixed> $entry The entry as stored.
 	 * @param string               $type  The block type.
 	 *
-	 * @return array<string, mixed> The rows, tabs or behindButton, each only when kept.
+	 * @return array<string, mixed> The rows, tabs, behindButton or form, each only when kept.
 	 */
 	private function ticketList(array $entry, string $type): array {
 		if ($type === 'collection') {
@@ -306,11 +306,17 @@ class PortalBlockLayout {
 			);
 		}
 
-		if ($type === 'action' && ($entry['behindButton'] ?? null) === true) {
-			return ['behindButton' => true];
+		if ($type !== 'action') {
+			return [];
 		}
 
-		return [];
+		// An action block's form in the portal's own steps and words (board conduction/PtRequest).
+		$form = (new PortalBlockLayoutForm())->forEntry(entry: $entry);
+		if (($entry['behindButton'] ?? null) === true) {
+			return array_merge(['behindButton' => true], $form);
+		}
+
+		return $form;
 	}//end ticketList()
 
 	/**

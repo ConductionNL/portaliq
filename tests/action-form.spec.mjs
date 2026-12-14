@@ -36,11 +36,44 @@ const ACTION = {
 	},
 }
 
+// The options pipelinq's createRequest offers (PortalContributionProvider).
+const ACTION_FROM_PIPELINQ = {
+	...ACTION,
+	optionsProviders: {
+		category: {
+			type: 'static',
+			options: [
+				'Support',
+				'Facturatie',
+				'Technisch',
+				'Accountbeheer',
+				'Sales',
+				'Integratie',
+			].map((value) => ({ value, label: value })),
+		},
+	},
+}
+
 const FORM = {
 	steps: [
-		{ id: 'what', title: 'Wat wil je', titles: { en: 'What you want' }, fields: ['category', 'secret'] },
-		{ id: 'details', title: 'Details', description: 'Vertel wat je nodig hebt.', fields: ['title', 'description'] },
-		{ id: 'confirm', title: 'Bevestig', titles: { en: 'Confirm' }, review: true },
+		{
+			id: 'what',
+			title: 'Wat wil je',
+			titles: { en: 'What you want' },
+			fields: ['category', 'secret'],
+		},
+		{
+			id: 'details',
+			title: 'Details',
+			description: 'Vertel wat je nodig hebt.',
+			fields: ['title', 'description'],
+		},
+		{
+			id: 'confirm',
+			title: 'Bevestig',
+			titles: { en: 'Confirm' },
+			review: true,
+		},
 		{ id: 'bad id', title: 'x', fields: ['title'] },
 		{ id: 'empty', title: '', fields: ['title'] },
 	],
@@ -50,13 +83,21 @@ const FORM = {
 			labels: { en: 'What are you asking for?' },
 			widget: 'choices',
 			options: [
-				{ value: 'Sales', label: 'Een app erbij', labels: { en: 'An extra app' }, text: 'In je huidige omgeving.' },
+				{
+					value: 'Sales',
+					label: 'Een app erbij',
+					labels: { en: 'An extra app' },
+					text: 'In je huidige omgeving.',
+				},
 				{ value: 'Invented', label: 'Niet van de app' },
 				{ value: 'Integratie', label: 'Een koppeling' },
 				{ value: '', label: 'Leeg' },
 			],
 		},
-		title: { placeholder: 'Waar gaat het over?', placeholders: { en: 'What is it about?' } },
+		title: {
+			placeholder: 'Waar gaat het over?',
+			placeholders: { en: 'What is it about?' },
+		},
 		secret: { label: 'Niet gedeclareerd' },
 		description: { widget: 'html' },
 	},
@@ -71,9 +112,16 @@ test('the form keeps well formed steps and fields in the page language', () => {
 	assert.equal(nl.steps[1].description, 'Vertel wat je nodig hebt.')
 	assert.equal(nl.steps[2].review, true)
 	assert.equal(nl.fields.category.widget, 'choices')
-	assert.equal(nl.fields.category.options[0].description, 'In je huidige omgeving.')
+	assert.equal(
+		nl.fields.category.options[0].description,
+		'In je huidige omgeving.',
+	)
 	assert.equal(nl.fields.category.options.length, 3)
-	assert.equal(nl.fields.description, undefined, 'an unknown widget alone is no field')
+	assert.equal(
+		nl.fields.description,
+		undefined,
+		'an unknown widget alone is no field',
+	)
 
 	const en = actionFormIn(FORM, 'en-GB')
 	assert.equal(en.steps[0].title, 'What you want')
@@ -82,7 +130,10 @@ test('the form keeps well formed steps and fields in the page language', () => {
 	assert.equal(en.fields.title.placeholder, 'What is it about?')
 
 	assert.equal(actionFormIn(null, 'nl'), null)
-	assert.equal(actionFormIn({ steps: [{ id: 'r', title: 'R', review: true }] }, 'nl'), null)
+	assert.equal(
+		actionFormIn({ steps: [{ id: 'r', title: 'R', review: true }] }, 'nl'),
+		null,
+	)
 })
 
 test('the overlay shapes only what the action declares', () => {
@@ -92,8 +143,15 @@ test('the overlay shapes only what the action declares', () => {
 	assert.equal(drawn.fieldConfigs.secret, undefined)
 	assert.equal(drawn.fieldConfigs.category.label, 'Wat vraag je aan?')
 	assert.equal(drawn.fieldConfigs.category.widget, 'choices')
-	assert.deepEqual(drawn.fieldConfigs.category.choiceOptions, ['Sales', 'Integratie'])
-	assert.equal(drawn.fieldConfigs.title.required, true, 'the action keeps its own rules')
+	assert.deepEqual(drawn.fieldConfigs.category.choiceOptions, [
+		'Sales',
+		'Integratie',
+	])
+	assert.equal(
+		drawn.fieldConfigs.title.required,
+		true,
+		'the action keeps its own rules',
+	)
 	assert.equal(drawn.fieldConfigs.title.placeholder, 'Waar gaat het over?')
 	assert.deepEqual(
 		drawn.optionsProviders.category.options.map((o) => o.value),
@@ -101,7 +159,11 @@ test('the overlay shapes only what the action declares', () => {
 		'no invented value, the action keeps every value it offers',
 	)
 	assert.equal(drawn.optionsProviders.category.options[0].label, 'Een app erbij')
-	assert.equal(ACTION.fieldConfigs.category.label, 'Categorie', 'the action is not changed')
+	assert.equal(
+		ACTION.fieldConfigs.category.label,
+		'Categorie',
+		'the action is not changed',
+	)
 	assert.equal(withActionForm(ACTION, null), ACTION)
 	assert.equal(withActionForm(null, actionFormIn(FORM, 'nl')), null)
 })
@@ -115,7 +177,13 @@ test('a block layout entry hands the form to the action block only', () => {
 		],
 	}
 	const layout = [
-		{ type: 'action', collection: '', app: 'pipelinq', page: 'organisationRequests', form: FORM },
+		{
+			type: 'action',
+			collection: '',
+			app: 'pipelinq',
+			page: 'organisationRequests',
+			form: FORM,
+		},
 		{ type: 'collection', collection: 'clientRequests', form: FORM },
 	]
 	const blocks = withBlockLayout(page, layout, 'pipelinq', 'nl').blocks
@@ -127,7 +195,8 @@ test('a block layout entry hands the form to the action block only', () => {
 
 test('Mijn Conduction walks the new-ticket form in the board steps', () => {
 	for (const site of ['mijn-conduction', 'mijn-commonground']) {
-		const layout = JSON.parse(read(`lib/Settings/sites/${site}.json`)).portal.blockLayout
+		const layout = JSON.parse(read(`lib/Settings/sites/${site}.json`)).portal
+			.blockLayout
 		const entry = layout.find((e) => e.type === 'action' && e.form)
 		assert.ok(entry, site)
 		const form = actionFormIn(entry.form, 'nl')
@@ -140,20 +209,11 @@ test('Mijn Conduction walks the new-ticket form in the board steps', () => {
 		assert.equal(drawn.fieldConfigs.category.widget, 'choices', site)
 		assert.ok(drawn.fieldConfigs.category.choiceOptions.length > 0, site)
 		for (const words of [JSON.stringify(entry.form)]) {
-			assert.doesNotMatch(words, /\bu\b|\buw\b|—/, `${site}: the voice is je, no em-dashes`)
+			assert.doesNotMatch(
+				words,
+				/\bu\b|\buw\b|—/,
+				`${site}: the voice is je, no em-dashes`,
+			)
 		}
 	}
 })
-
-// The options pipelinq's createRequest offers (PortalContributionProvider).
-const ACTION_FROM_PIPELINQ = {
-	...ACTION,
-	optionsProviders: {
-		category: {
-			type: 'static',
-			options: ['Support', 'Facturatie', 'Technisch', 'Accountbeheer', 'Sales', 'Integratie'].map(
-				(value) => ({ value, label: value }),
-			),
-		},
-	},
-}
