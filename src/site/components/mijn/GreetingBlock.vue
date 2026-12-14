@@ -12,8 +12,19 @@
 	the page.
 -->
 <template>
-	<div class="pq-greeting" data-testid="mijn-greeting">
+	<div
+		class="pq-greeting"
+		:class="{ 'pq-greeting--band': block.display === 'band' }"
+		data-testid="mijn-greeting">
 		<div class="pq-greeting__text">
+			<!-- A declared band's eyebrow, filled from the session (portal-declared-overview). -->
+			<p
+				v-if="eyebrow"
+				class="pq-greeting__eyebrow"
+				translate="no"
+				data-testid="mijn-greeting-eyebrow">
+				{{ eyebrow }}
+			</p>
 			<p
 				v-if="today"
 				class="pq-greeting__date"
@@ -120,7 +131,7 @@
 import NoTranslate from '../NoTranslate.vue'
 import { formatTag } from '../../../shared/readingLanguage.js'
 import { markAround } from '../../lib/markAround.js'
-import { dateLineOf, firstNameOf, greetingActionsFor, greetingFor, greetingLinePartsFor, lastLoginLineOf, salutationOf } from './greeting.js'
+import { dateLineOf, firstNameOf, greetingActionsFor, greetingEyebrowFor, greetingFor, greetingLinePartsFor, lastLoginLineOf, salutationOf } from './greeting.js'
 import { mijnTranslator, siteHref } from './rows.js'
 
 /**
@@ -245,6 +256,14 @@ export default {
 			}
 			const route = this.block.route || this.route
 			return route ? { route, href: siteHref(route) } : null
+		},
+
+		/**
+		 * @return {string} The band's eyebrow ("Gemeente Zuiddrecht"), or ''.
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-open-its-overview-on-a-greeting-band
+		 */
+		eyebrow() {
+			return greetingEyebrowFor(this.block, this.session, this.locale)
 		},
 
 		/**
@@ -415,5 +434,51 @@ h1.pq-greeting__title {
 	flex-wrap: wrap;
 	gap: 0.625rem;
 	min-inline-size: 0;
+}
+
+/* A declared greeting band (portal-declared-overview, boards conduction/PtHome,
+   commonground/PtStart): the greeting on the portal's primary colour, edge to
+   edge without widening the page (the shadow and the clip draw the bleed), with
+   room at the bottom for a figures row drawn over its lower edge. */
+.pq-greeting--band {
+	--pq-greeting-band-ink: var(--nldesign-color-primary-text, #fff);
+	--pq-greeting-band-soft: color-mix(in srgb, var(--pq-greeting-band-ink) 86%, transparent);
+	align-items: flex-end;
+	margin-block-end: 0;
+	padding-block: var(--nldesign-website-account-greeting-band-padding-top, 2.5rem)
+		calc(var(--pq-figures-overlap, 2.5rem) + 2rem);
+	color: var(--pq-greeting-band-ink);
+	background: var(--nldesign-color-primary, #21468b);
+	box-shadow: 0 0 0 100vmax var(--nldesign-color-primary, #21468b);
+	clip-path: inset(0 -100vmax);
+}
+
+.pq-greeting--band .pq-greeting__title {
+	color: var(--pq-greeting-band-ink);
+}
+
+.pq-greeting--band .pq-greeting__date,
+.pq-greeting--band .pq-greeting__line {
+	color: var(--pq-greeting-band-soft);
+}
+
+.pq-greeting__eyebrow {
+	margin: 0 0 var(--nldesign-website-account-greeting-gap, 0.625rem);
+	font-family: var(--nldesign-website-eyebrow-font-family, ui-monospace, monospace);
+	font-size: 0.6875rem;
+	font-weight: 500;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--nldesign-color-primary, currentColor);
+}
+
+.pq-greeting--band .pq-greeting__eyebrow {
+	color: var(--pq-greeting-band-soft);
+}
+
+.pq-greeting--band .utrecht-button--secondary-action {
+	color: var(--pq-greeting-band-ink);
+	background: transparent;
+	border-color: var(--pq-greeting-band-ink);
 }
 </style>

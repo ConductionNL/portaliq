@@ -4503,7 +4503,7 @@
                         "title": "Declared overview",
                         "type": "array",
                         "maxItems": 16,
-                        "description": "The portal's own start page in the own area (`/mijn`), drawn instead of the overview composed from contributed home pages: an ordered list of blocks. `greeting`, `figures`, `tasks` and `inbox` are drawn by the portal itself; `collection` and `detail` name the `app` and `collection` they read and stand only when that app contributes. `label`/`labels` head a block, `display` and `place` (top, main, aside) lay it out, `limit` caps its rows. A `figures` block lists `figures`, each with a `label`, a calm `empty` value (per language in `empties`), a `note`, a `state` and an optional `source` (`app`, `collection`, and a `field` or a `where` of `field` and `in` values). Empty keeps the composed overview.",
+                        "description": "The portal's own start page in the own area (`/mijn`), drawn instead of the overview composed from contributed home pages: an ordered list of blocks. `greeting`, `figures`, `tasks` and `inbox` are drawn by the portal itself; `collection` and `detail` name the `app` and `collection` they read and stand only when that app contributes. `label`/`labels` head a block, `display` and `place` (top, main, aside) lay it out, `limit` caps its rows. A `greeting` with `display` `band` opens the page on the primary colour, with an `eyebrow` (per language in `eyebrows`, the session's company claims as {placeholders}) and `showDate` false to leave the date out. A `figures` block lists `figures`, each with a `label`, a calm `empty` value (per language in `empties`), a `note`, a `state` and an optional `source` (`app`, `collection`, and a `field` or a `where` of `field` and `in` values). Empty keeps the composed overview.",
                         "items": {
                             "type": "object",
                             "required": [
@@ -4518,6 +4518,9 @@
                                 "display": {"type": "string", "maxLength": 40},
                                 "place": {"type": "string", "enum": ["top", "main", "aside"]},
                                 "limit": {"type": "integer", "minimum": 1, "maximum": 50},
+                                "eyebrow": {"type": "string", "maxLength": 120},
+                                "eyebrows": {"type": "object"},
+                                "showDate": {"type": "boolean"},
                                 "figures": {
                                     "type": "array",
                                     "maxItems": 6,

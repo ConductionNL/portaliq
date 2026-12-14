@@ -41,3 +41,26 @@ empty value for it and MUST NOT show an error or a zero.
 - **AND** three of the organisation's tickets are open
 - **WHEN** the overview renders
 - **THEN** the figure shows 3
+
+### Requirement: A portal may open its overview on a greeting band
+
+A declared `greeting` block with `display: band` MUST draw the greeting edge to edge on the
+portal's primary colour, with room at its lower edge for a figures row drawn over it. Its
+`eyebrow` (per language in `eyebrows`) MUST show over the greeting, filled from the session's
+company claims like the greeting line; an eyebrow with a placeholder that has no value MUST NOT
+show. `showDate: false` MUST leave today's date out. The buttons beside it MUST be the portal's
+`greetingActions`.
+
+#### Scenario: The band names the client's organisation
+
+- **GIVEN** the greeting band's eyebrow is "{organisationName}"
+- **AND** Fatima signs in for Gemeente Zuiddrecht
+- **WHEN** the overview renders before noon
+- **THEN** the band shows "Gemeente Zuiddrecht" over "Goedemorgen, Fatima" and no date
+
+#### Scenario: Without the company, no half eyebrow
+
+- **GIVEN** the greeting band's eyebrow is "{organisationName}"
+- **AND** the session names no organisation
+- **WHEN** the overview renders
+- **THEN** the band shows no eyebrow

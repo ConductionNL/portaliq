@@ -406,7 +406,10 @@
 		},
 		"overview": [
 			{
-				"type": "greeting"
+				"type": "greeting",
+				"display": "band",
+				"eyebrow": "{organisationName}",
+				"showDate": false
 			},
 			{
 				"type": "figures",
@@ -535,6 +538,22 @@
 			{
 				"type": "inbox",
 				"place": "aside"
+			}
+		],
+		"greetingActions": [
+			{
+				"label": "Nieuw ticket",
+				"route": "/mijn/pipelinq/organisationRequests",
+				"labels": {
+					"en": "New ticket"
+				}
+			},
+			{
+				"label": "Vraag een app aan",
+				"route": "/aanvragen",
+				"labels": {
+					"en": "Request an app"
+				}
 			}
 		]
 	},

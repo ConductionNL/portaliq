@@ -508,3 +508,24 @@ function sameDay(value, today) {
 	const moment = new Date(text)
 	return !Number.isNaN(moment.getTime()) && day(moment) === day(today)
 }
+
+/**
+ * The eyebrow a declared greeting band carries over the greeting ("Gemeente
+ * Zuiddrecht"), in the page language: `eyebrows[locale]`, its language, then
+ * `eyebrow`, filled from what the session says about the company like the
+ * greeting line. '' without an eyebrow or when a placeholder has no value.
+ *
+ * @param {object|null} block The greeting block.
+ * @param {object|null} session The session.
+ * @param {string} locale The page language.
+ * @return {string} The eyebrow, or ''.
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-open-its-overview-on-a-greeting-band
+ */
+export function greetingEyebrowFor(block, session, locale) {
+	const lang = String(locale || '')
+	const base = lang.split('-')[0]
+	const texts =
+		block?.eyebrows && typeof block.eyebrows === 'object' ? block.eyebrows : {}
+	const template = texts[lang] || texts[base] || block?.eyebrow || ''
+	return greetingLineFor(String(template), session)
+}

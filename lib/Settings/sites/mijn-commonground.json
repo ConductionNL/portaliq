@@ -391,7 +391,13 @@
 		},
 		"overview": [
 			{
-				"type": "greeting"
+				"type": "greeting",
+				"display": "band",
+				"eyebrow": "Overzicht",
+				"eyebrows": {
+					"en": "Overview"
+				},
+				"showDate": false
 			},
 			{
 				"type": "figures",
@@ -515,7 +521,24 @@
 				"type": "inbox",
 				"place": "aside"
 			}
-		]
+		],
+		"greetingActions": [
+			{
+				"label": "Ticket aanmaken",
+				"route": "/mijn/pipelinq/organisationRequests",
+				"labels": {
+					"en": "Create a ticket"
+				}
+			},
+			{
+				"label": "Gebruiker uitnodigen",
+				"route": "/gebruikers-en-groepen",
+				"labels": {
+					"en": "Invite a user"
+				}
+			}
+		],
+		"greetingLine": "{organisationName}"
 	},
 	"forms": [],
 	"menus": [
