@@ -1836,7 +1836,11 @@ export default {
 			// A portal may name a contributed page its own way (residentMenu.labels).
 			return this.residentMenuLib.withPortalNames(
 				buildNav(
-					this.account.contributions.contributions,
+					// A portal may count a contributed page (residentMenu.badges).
+					this.residentMenuLib.withPortalBadges(
+						this.account.contributions.contributions,
+						this.site?.residentMenu?.badges,
+					),
 					this.t,
 					shellSections({ session: this.session, ...this.account }),
 				),
@@ -2693,7 +2697,10 @@ export default {
 			this.followAccountRoute()
 			this.recordRows = this.residentMenuLib
 				? await this.residentMenuLib.loadPerRecordRows(
-					contributions?.contributions,
+					this.residentMenuLib.withPortalBadges(
+						contributions?.contributions,
+						this.site?.residentMenu?.badges,
+					),
 					this.api,
 				)
 				: {}
