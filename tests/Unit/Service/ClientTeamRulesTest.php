@@ -90,7 +90,7 @@ class ClientTeamRulesTest extends TestCase {
 
 	public function testTeamViewListsPeopleWithRoleAndSeatsInUse(): void {
 		$team = [
-			['subjectRef' => 'fatima', 'displayName' => 'Fatima', 'clientRole' => 'administrator', 'lastLoginAt' => '2026-12-14T08:00:00+00:00'],
+			['subjectRef' => 'fatima', 'displayName' => 'Fatima', 'email' => 'f.elidrissi@zuiddrecht.nl', 'clientRole' => 'administrator', 'lastLoginAt' => '2026-12-14T08:00:00+00:00'],
 			['subjectRef' => 'bram', 'displayName' => 'Bram'],
 		];
 		$view = $this->rules->teamView($team, 10);
@@ -99,6 +99,8 @@ class ClientTeamRulesTest extends TestCase {
 		$this->assertSame('administrator', $view['people'][0]['role']);
 		$this->assertSame('member', $view['people'][1]['role']);
 		$this->assertSame('', $view['people'][1]['lastActive']);
+		$this->assertSame('f.elidrissi@zuiddrecht.nl', $view['people'][0]['email']);
+		$this->assertSame('', $view['people'][1]['email']);
 	}
 
 	public function testOpenInvitationsCountAgainstTheSeats(): void {

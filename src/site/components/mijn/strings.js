@@ -86,6 +86,14 @@ export default {
 			'Alleen een beheerder ziet het team.',
 		'Make administrator': 'Maak beheerder',
 		'Make member': 'Maak lid',
+		// board conduction/PtTeam: the team table's heads and what each role may
+		Name: 'Naam',
+		May: 'Mag',
+		'Last active': 'Laatst actief',
+		Action: 'Actie',
+		'Everything, the team too': 'Alles, ook het team',
+		'Everything except the team': 'Alles behalve het team',
+		'Not signed in yet': 'Nog niet ingelogd',
 		'Withdraw access': 'Toegang intrekken',
 		'The change could not be saved.': 'De wijziging kon niet worden opgeslagen.',
 		// client-organisation-users task 3: invite a colleague (REQ-COU-003)
@@ -316,6 +324,14 @@ export default {
 			'Only an administrator sees the team.',
 		'Make administrator': 'Make administrator',
 		'Make member': 'Make member',
+		// board conduction/PtTeam: the team table's heads and what each role may
+		Name: 'Name',
+		May: 'May',
+		'Last active': 'Last active',
+		Action: 'Action',
+		'Everything, the team too': 'Everything, the team too',
+		'Everything except the team': 'Everything except the team',
+		'Not signed in yet': 'Not signed in yet',
 		'Withdraw access': 'Withdraw access',
 		'The change could not be saved.': 'The change could not be saved.',
 		// client-organisation-users task 3: invite a colleague (REQ-COU-003)
@@ -538,6 +554,14 @@ export default {
 			"Seul un administrateur voit l'équipe.",
 		'Make administrator': 'Nommer administrateur',
 		'Make member': 'Nommer membre',
+		// board conduction/PtTeam: the team table's heads and what each role may
+		Name: 'Nom',
+		May: 'Peut',
+		'Last active': 'Dernière activité',
+		Action: 'Action',
+		'Everything, the team too': "Tout, l'équipe aussi",
+		'Everything except the team': "Tout sauf l'équipe",
+		'Not signed in yet': 'Pas encore connecté',
 		'Withdraw access': "Retirer l'accès",
 		'The change could not be saved.':
 			"La modification n'a pas pu être enregistrée.",
@@ -767,6 +791,14 @@ export default {
 			'Nur ein Administrator sieht das Team.',
 		'Make administrator': 'Zum Administrator machen',
 		'Make member': 'Zum Mitglied machen',
+		// board conduction/PtTeam: the team table's heads and what each role may
+		Name: 'Name',
+		May: 'Darf',
+		'Last active': 'Zuletzt aktiv',
+		Action: 'Aktion',
+		'Everything, the team too': 'Alles, auch das Team',
+		'Everything except the team': 'Alles außer dem Team',
+		'Not signed in yet': 'Noch nicht angemeldet',
 		'Withdraw access': 'Zugang entziehen',
 		'The change could not be saved.':
 			'Die Änderung konnte nicht gespeichert werden.',
