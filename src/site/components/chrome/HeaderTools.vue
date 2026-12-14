@@ -135,10 +135,7 @@
 						<a
 							role="menuitem"
 							:href="accountLink.href"
-							@click.prevent="
-								accountMenuOpen = false
-								$emit('navigate', accountLink.route)
-							"
+							@click.prevent="openAccountLink"
 							>{{ accountLink.label }}</a
 						>
 					</li>
@@ -147,10 +144,7 @@
 							type="button"
 							role="menuitem"
 							data-testid="site-signout"
-							@click="
-								accountMenuOpen = false
-								$emit('signout')
-							">
+							@click="signOut">
 							{{ signOutLabel }}
 						</button>
 					</li>
@@ -333,6 +327,26 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Closes the account menu and opens the account page.
+		 *
+		 * @return {void}
+		 */
+		openAccountLink() {
+			this.accountMenuOpen = false
+			this.$emit('navigate', this.accountLink.route)
+		},
+
+		/**
+		 * Closes the account menu and signs out.
+		 *
+		 * @return {void}
+		 */
+		signOut() {
+			this.accountMenuOpen = false
+			this.$emit('signout')
+		},
+
 		/**
 		 * The search input's keys go to the suggestion list first.
 		 *
