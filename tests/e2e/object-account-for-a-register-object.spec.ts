@@ -132,7 +132,7 @@ async function setConfiguredPortal(admin: APIRequestContext, value: string): Pro
 	expect(res.ok(), `setting object_account_portal: ${res.status()}`).toBeTruthy()
 }
 
-test.describe('portal-identity-space: an account for a register object', () => {
+test.describe('portal-identity-space: an account for a register object, and the clerk\'s button', () => {
 	test.describe.configure({ mode: 'serial' })
 
 	test.beforeAll(async () => {
@@ -170,6 +170,7 @@ test.describe('portal-identity-space: an account for a register object', () => {
 	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
 	 */
 	test('without the right: 403 forbidden and nothing is read or written', async () => {
+		// @e2e openspec/specs/portal-identity-space/spec.md#scenario-without-the-right
 		const reader = await api(READER_USER, READER_PASS)
 		const admin = await api(ADMIN_USER, ADMIN_PASS)
 		const email = `e2e-noright-${STAMP}@example.org`
@@ -191,6 +192,7 @@ test.describe('portal-identity-space: an account for a register object', () => {
 	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
 	 */
 	test('an object the clerk cannot read: 404 unknown_object and no user or account', async () => {
+		// @e2e openspec/specs/portal-identity-space/spec.md#scenario-an-object-the-clerk-cannot-read
 		const admin = await api(ADMIN_USER, ADMIN_PASS)
 		const email = `e2e-noobject-${STAMP}@example.org`
 		try {
@@ -216,6 +218,7 @@ test.describe('portal-identity-space: an account for a register object', () => {
 	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
 	 */
 	test('the provisioner refuses: 409 mode_not_offered and the user this call created is deleted', async () => {
+		// @e2e openspec/specs/portal-identity-space/spec.md#scenario-the-provisioner-refuses
 		const admin = await api(ADMIN_USER, ADMIN_PASS)
 		const email = `e2e-nomode-${STAMP}@example.org`
 		usersMade.push(email)
@@ -236,6 +239,7 @@ test.describe('portal-identity-space: an account for a register object', () => {
 	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
 	 */
 	test('a new business account: user, active account, claims and the initial password', async () => {
+		// @e2e openspec/specs/portal-identity-space/spec.md#scenario-a-new-business-account
 		const admin = await api(ADMIN_USER, ADMIN_PASS)
 		const email = `Fenna-${STAMP}@Example.org`
 		const uid = email.toLowerCase()
@@ -277,6 +281,7 @@ test.describe('portal-identity-space: an account for a register object', () => {
 	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
 	 */
 	test('the user already exists: no password is set or returned', async () => {
+		// @e2e openspec/specs/portal-identity-space/spec.md#scenario-the-user-already-exists
 		const admin = await api(ADMIN_USER, ADMIN_PASS)
 		const uid = `e2e-existing-${STAMP}@example.org`
 		usersMade.push(uid)
@@ -299,15 +304,12 @@ test.describe('portal-identity-space: an account for a register object', () => {
 			await admin.dispose()
 		}
 	})
-})
-
-test.describe('portal-identity-space: the clerk\'s button shows only where a portal is named', () => {
-	test.describe.configure({ mode: 'serial' })
 
 	/**
 	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-clerks-button-shows-only-where-a-portal-is-named-req-pis-obj-002
 	 */
 	test('no portal named: available is false', async () => {
+		// @e2e openspec/specs/portal-identity-space/spec.md#scenario-no-portal-named
 		const admin = await api(ADMIN_USER, ADMIN_PASS)
 		try {
 			await setConfiguredPortal(admin, '')
@@ -323,6 +325,7 @@ test.describe('portal-identity-space: the clerk\'s button shows only where a por
 	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-clerks-button-shows-only-where-a-portal-is-named-req-pis-obj-002
 	 */
 	test('the named portal: available for a clerk, not for a user without the right, and a create without portal uses it', async () => {
+		// @e2e openspec/specs/portal-identity-space/spec.md#scenario-the-kvk-deployment
 		const admin = await api(ADMIN_USER, ADMIN_PASS)
 		const reader = await api(READER_USER, READER_PASS)
 		const uid = `e2e-named-${STAMP}@example.org`
