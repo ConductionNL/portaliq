@@ -15,6 +15,8 @@
 //
 // @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 
+import { actionFormIn } from './actionForm.js'
+
 /** Where a block may stand. `main` is where every block stands by default. */
 export const PLACES = ['top', 'main', 'aside']
 
@@ -220,6 +222,13 @@ export function laidOut(block, entry, locale) {
 	// 'Nieuw ticket'). Only a boolean true.
 	if (block.type === 'action' && entry.behindButton === true) {
 		changed.behindButton = true
+	}
+	// An action block's form in the portal's own steps and words (board
+	// conduction/PtRequest: 'Wat wil je', 'Details', 'Bevestig', the kind of
+	// request as choice cards). Only shapes what the action declares.
+	const form = block.type === 'action' ? actionFormIn(entry.form, locale) : null
+	if (form) {
+		changed.form = form
 	}
 	// A detail block that opens on the first row meeting a condition until
 	// the resident picks one (zuidwaard/PtInvoices opens on the open invoice).
