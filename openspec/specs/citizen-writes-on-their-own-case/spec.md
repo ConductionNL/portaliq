@@ -147,7 +147,6 @@ A case has ended when it carries `withdrawnAt`, or when the `closedField` its co
 - THEN the screen shows "Deze zaak is afgerond op 14 oktober 2026." with the status and the decision to download
 - AND it shows "Een vraag over deze zaak?" with a message field and "Bericht sturen"
 - AND it does not show "Wilt u iets aanvullen?" or a way to add a document or withdraw
-- @e2e exclude the question block is drawn on portaliq/ZaakAfgerond; pinned by the node test for the ended case once the site renders it
 
 #### Scenario: A withdrawn Woo request takes no more changes
 - GIVEN a resident withdrew their Woo request in the portal
@@ -256,7 +255,6 @@ The portal SHALL count every amendment, added document and withdrawal a portal i
 - e2e: `tests/e2e/woo-dossier-in-my-cases.spec.ts` "a paused term shows the sentence"
 
 #### Scenario: Markup in the sentence stays text
-<!-- @e2e exclude Escaping; proven by casePage.spec.js termNoteRows, which renders "<b>x</b>" as literal text. -->
 - **GIVEN** a `termNote` that contains `<b>`
 - **WHEN** the case page renders it
 - **THEN** the angle brackets show as text

@@ -47,7 +47,7 @@ both.
 - **GIVEN** widgets at `gridX` 0 and 6 with width 6, and one at `gridX` 10 with width 6
 - **WHEN** the renderer's cell style and the editor's placement are computed
 - **THEN** both put the first two side by side and clamp the third inside 12 columns
-- @e2e exclude proven by tests/site-edit-mode.spec.mjs "renderer and editor agree on geometry"
+- @e2e exclude a geometry computation compared across two code paths (renderer cell style against editor placement); no single page shows both: `tests/site-edit-mode.spec.mjs`
 
 ### Requirement: Editing MUST be reserved to Nextcloud editors on the Nextcloud origin (REQ-PIE-009)
 

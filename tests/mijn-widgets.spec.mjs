@@ -548,3 +548,335 @@ test('the steps and files widgets render what an author typed, and nothing unsaf
 	assert.match(files, /Folder/)
 	assert.doesNotMatch(files, /Kwaad/)
 })
+
+test("the own facts widget shows the facts of the visitor's own record, each address with a way in (REQ-CES-002)", async () => {
+	const { authoredFacts, factItems, factsRecord, linkHref } = await import(
+		'../src/site/widgets/nlOwnFacts/facts.js'
+	)
+	const facts = authoredFacts([
+		{ field: 'url', label: 'Adres', link: 'Open de omgeving' },
+		{ field: 'testUrl', label: 'Testomgeving', link: 'Open de testomgeving' },
+		{ field: 'nextcloudVersion', label: 'Nextcloud-versie' },
+		{ field: 'package' },
+		{ field: 'location', label: 'Locatie' },
+		{ label: 'no field' },
+		null,
+	])
+	assert.equal(facts.length, 5, 'a fact without a field is dropped')
+	assert.equal(facts[3].label, 'package', 'the label falls back to the field')
+
+	const rows = [
+		{
+			id: 'env-1',
+			url: 'noorderwaard.commonground.nu',
+			testUrl: 'https://test.noorderwaard.commonground.nu',
+			nextcloudVersion: '33.0.1',
+			package: { name: 'Gemeente' },
+			location: '',
+		},
+		{ id: 'env-2', url: 'zuiddrecht.conduction.cloud' },
+	]
+	const items = factItems(factsRecord(rows, ''), facts)
+	assert.deepEqual(
+		items.map((item) => [item.key, item.value]),
+		[
+			['url', 'noorderwaard.commonground.nu'],
+			['testUrl', 'https://test.noorderwaard.commonground.nu'],
+			['nextcloudVersion', '33.0.1'],
+			['package', 'Gemeente'],
+		],
+		'an empty fact is left out',
+	)
+	assert.equal(items[0].href, 'https://noorderwaard.commonground.nu')
+	assert.equal(items[0].linkLabel, 'Open de omgeving')
+	assert.equal(items[1].href, 'https://test.noorderwaard.commonground.nu')
+	assert.equal(items[2].slot, false, 'a fact without a link label opens nothing')
+
+	assert.equal(factsRecord(rows, 'env-2').id, 'env-2', 'the route picks the record')
+	assert.equal(
+		factsRecord(rows, 'env-of-another-organisation'),
+		null,
+		'a record that is not the visitor\'s is not found (REQ-CES-001)',
+	)
+	assert.equal(factsRecord([], ''), null)
+	assert.equal(linkHref('javascript:alert(1)'), '', 'only http(s) opens')
+	assert.equal(linkHref('not an address'), '')
+})
+
+test("the own health block states each service of the visitor's own environment and sums it up in one line (REQ-CES-003)", async () => {
+	const { environmentChecks, healthItems, healthSummary, isStale, lastCheck } = await import(
+		'../src/site/widgets/nlOwnHealth/health.js'
+	)
+	const tr = (key, vars) => {
+		let text = key
+		for (const [name, value] of Object.entries(vars || {})) {
+			text = text.split(`{${name}}`).join(String(value))
+		}
+		return text
+	}
+	const now = new Date('2026-12-12T09:20:00Z')
+	const rows = [
+		{ environment: 'env-1', service: 'mail', state: 'ok', text: '212 ms', checkedAt: '2026-12-12T09:12:00Z', expectedIntervalMinutes: 5 },
+		{ environment: 'env-1', service: 'workplace', state: 'ok', text: '', checkedAt: '2026-12-12T09:12:00Z', expectedIntervalMinutes: 5 },
+		{ environment: 'env-1', service: 'sign-in', state: 'ok', checkedAt: '2026-12-12T09:11:00Z', expectedIntervalMinutes: 5 },
+		{ environment: 'env-2', service: 'mail', state: 'failed', checkedAt: '2026-12-12T09:12:00Z' },
+	]
+
+	// Scenario: Everything works.
+	const checks = environmentChecks(rows, '')
+	assert.deepEqual(checks.map((row) => row.service), ['workplace', 'sign-in', 'mail'], 'board order, one environment')
+	const items = healthItems(checks, tr, 'nl-NL', now)
+	assert.deepEqual(items.map((item) => [item.name, item.tone, item.text]), [
+		['Workplace', 'success', 'Works'],
+		['Sign-in', 'success', 'Works'],
+		['Mail', 'success', '212 ms'],
+	])
+	assert.equal(healthSummary(items, tr).text, 'Everything works.')
+	assert.equal(lastCheck(checks), '2026-12-12T09:12:00.000Z', 'the newest check is the last check')
+
+	// Scenario: One service fails, named in the summary, its row in the failing tone.
+	const failing = environmentChecks(rows, 'env-2')
+	const failingItems = healthItems(failing, tr, 'nl-NL', now)
+	assert.equal(failingItems[0].tone, 'error')
+	assert.deepEqual(healthSummary(failingItems, tr), { text: 'Not working: Mail.', tone: 'error' })
+
+	// The route names an environment that is not the visitor's: nothing (REQ-CES-001).
+	assert.deepEqual(environmentChecks(rows, 'env-of-another-organisation'), [])
+
+	// Per service only the newest check counts.
+	const twice = environmentChecks([
+		{ environment: 'env-1', service: 'mail', state: 'failed', checkedAt: '2026-12-12T08:00:00Z' },
+		{ environment: 'env-1', service: 'mail', state: 'ok', checkedAt: '2026-12-12T09:00:00Z' },
+	], '')
+	assert.deepEqual(twice.map((row) => row.state), ['ok'])
+
+	// A stale check is not shown with its old state (REQ-CES-011).
+	const stale = { environment: 'env-1', service: 'backup', state: 'ok', checkedAt: '2026-12-12T07:00:00Z', expectedIntervalMinutes: 30 }
+	assert.equal(isStale(stale, now), true)
+	const staleItems = healthItems([stale], tr, 'nl-NL', now)
+	assert.deepEqual([staleItems[0].state, staleItems[0].tone, staleItems[0].text], ['unknown', 'neutral', 'Not available right now.'])
+	assert.equal(healthSummary(staleItems, tr).text, 'Could not be checked: Back-up.')
+	assert.equal(isStale({ checkedAt: '2026-12-12T07:00:00Z' }, now), false, 'no interval, no staleness on that ground')
+
+	// A warning is named when nothing fails; an unknown state reads unknown.
+	const warned = healthItems([
+		{ service: 'certificate', state: 'warning', text: 'Verloopt over 9 dagen' },
+		{ service: 'test-environment', state: 'nonsense' },
+	], tr, 'nl-NL', now)
+	assert.deepEqual(healthSummary(warned, tr), { text: 'Needs attention: Certificate.', tone: 'warning' })
+	assert.equal(warned[1].state, 'unknown')
+	assert.equal(healthSummary([], tr).text, '', 'no rows, no summary')
+})
+
+test("the own availability block shows the period's figure, one mark per day and each incident on its day (REQ-CES-004)", async () => {
+	const { dayMarks, percentFormat, periodDays, periodIncidents, periodUptime, rowsByDay } = await import(
+		'../src/site/widgets/nlOwnAvailability/availability.js'
+	)
+	const tr = (key) => key
+	const now = new Date('2026-12-12T10:00:00Z')
+	const days = periodDays(30, now)
+	assert.equal(days.length, 30)
+	assert.equal(days[0], '2026-11-13')
+	assert.equal(days[29], '2026-12-12', 'the period ends today')
+	assert.equal(periodDays(90, now).length, 90, 'the overview tile reads 90 days')
+
+	const rows = [
+		{ environment: 'env-1', date: '2026-11-25', uptimePercent: 100, downMinutes: 0, incidents: [] },
+		{
+			environment: 'env-1',
+			date: '2026-11-26',
+			uptimePercent: 96.53,
+			downMinutes: 50,
+			incidents: [{ startedAt: '2026-11-26T08:10:00Z', minutes: 50, text: 'Werkplek' }],
+		},
+		{ environment: 'env-1', date: '2026-10-01', uptimePercent: 0, downMinutes: 1440, incidents: [{ startedAt: '2026-10-01T00:00:00Z', minutes: 1440 }] },
+		{ environment: 'env-2', date: '2026-11-27', uptimePercent: 50 },
+	]
+	const byDay = rowsByDay(rows, '')
+	assert.equal(byDay.has('2026-11-27'), false, 'one environment only')
+
+	// Scenario: An incident shows on its day.
+	const percent = percentFormat('nl-NL')
+	const marks = dayMarks(days, byDay, percent, (day) => day, tr)
+	const mark = (day) => marks.find((entry) => entry.day === day)
+	assert.equal(mark('2026-11-26').tone, 'error')
+	assert.equal(mark('2026-11-26').label, '2026-11-26: 96,53%')
+	assert.equal(mark('2026-11-25').tone, 'success')
+	assert.equal(mark('2026-12-01').tone, 'neutral', 'a day without a figure is not called up')
+	const incidents = periodIncidents(days, byDay)
+	assert.deepEqual(incidents.map((incident) => [incident.day, incident.minutes, incident.text]), [['2026-11-26', 50, 'Werkplek']], 'an incident outside the period is left out')
+
+	assert.equal(percent(periodUptime(days, byDay)), '98,27%', 'the mean of the days with a figure')
+	assert.equal(periodUptime(days, rowsByDay([], '')), null, 'no figure at all is no figure')
+	assert.equal(rowsByDay(rows, 'env-of-another-organisation').size, 0, 'another organisation\'s environment finds nothing (REQ-CES-001)')
+})
+
+test("the own changes block lists the environment's latest changes newest first, an incident marked apart (REQ-CES-009)", async () => {
+	const { changeItems, isIncident, latestEvents } = await import(
+		'../src/site/widgets/nlOwnChanges/changes.js'
+	)
+	const tr = (key, vars) => {
+		let text = key
+		for (const [name, value] of Object.entries(vars || {})) {
+			text = text.split(`{${name}}`).join(String(value))
+		}
+		return text
+	}
+	const rows = [
+		{ id: 'e1', environment: 'env-1', type: 'incident', tone: 'incident', label: 'Storing werkplek', occurredAt: '2026-11-26T08:10:00Z', durationMinutes: 50 },
+		{ id: 'e2', environment: 'env-1', type: 'app-updated', tone: 'change', label: 'Mail bijgewerkt naar 5.13', occurredAt: '2026-12-05T02:00:00Z' },
+		{ id: 'e3', environment: 'env-2', type: 'app-installed', tone: 'change', label: 'Ander', occurredAt: '2026-12-10T02:00:00Z' },
+		{ id: 'e4', environment: 'env-1', type: 'setting-changed', occurredAt: '2026-11-01T02:00:00Z' },
+	]
+
+	// Scenario: An incident stands out among changes.
+	const events = latestEvents(rows, '', 5)
+	assert.deepEqual(events.map((row) => row.id), ['e2', 'e1', 'e4'], 'newest first, one environment')
+	const items = changeItems(events, tr, (value) => value.slice(0, 10))
+	assert.deepEqual(items.map((item) => [item.label, item.date, item.incident, item.duration]), [
+		['Mail bijgewerkt naar 5.13', '2026-12-05', false, ''],
+		['Storing werkplek', '2026-11-26', true, '50 min.'],
+		['Change', '2026-11-01', false, ''],
+	])
+
+	assert.deepEqual(latestEvents(rows, '', 1).map((row) => row.id), ['e2'], 'the limit holds')
+	assert.deepEqual(latestEvents(rows, 'env-of-another-organisation', 5), [], 'another organisation\'s environment finds nothing (REQ-CES-001)')
+	assert.equal(isIncident({ type: 'incident' }), true, 'without a tone the type decides')
+	assert.equal(isIncident({ type: 'incident', tone: 'change' }), false, 'the tone wins')
+	assert.equal(changeItems([{ type: 'incident', occurredAt: '2026-11-26T08:10:00Z', durationMinutes: null }], tr, (value) => value)[0].duration, '', 'an incident still running has no duration')
+})
+
+test('the own apps block lists the installed apps with version, newest version and state (REQ-CES-005)', async () => {
+	const { appItems, installedApps } = await import('../src/site/widgets/nlOwnApps/apps.js')
+	const tr = (key, vars) => {
+		let text = key
+		for (const [name, value] of Object.entries(vars || {})) {
+			text = text.split(`{${name}}`).join(String(value))
+		}
+		return text
+	}
+	const rows = [
+		{
+			id: 'env-1',
+			apps: [
+				{ appId: 'dossiq', name: 'Dossiq', installedVersion: '2.4.1', availableVersion: '2.5.0', availableVersionState: 'update', state: 'planned', plannedFor: '2026-12-18', usage: 'Dossiers van het team' },
+				{ appId: 'mail', installedVersion: '5.12.0', availableVersion: '5.12.0', availableVersionState: 'current' },
+				{ appId: 'old', installedVersion: '1.0.0', enabled: false },
+			],
+		},
+		{ id: 'env-2', apps: [{ appId: 'other', installedVersion: '1.0.0' }] },
+	]
+
+	// Scenario: An app has an update planned.
+	const items = appItems(installedApps(rows, '', 'apps'), tr, (value) => value)
+	assert.deepEqual(items.map((item) => [item.name, item.installed, item.available, item.state, item.tone]), [
+		['Dossiq', '2.4.1', '2.5.0', 'Planned 2026-12-18', 'info'],
+		['mail', '5.12.0', '5.12.0', 'Up to date', 'success'],
+	], 'an app switched off is left out')
+	assert.equal(items[0].usage, 'Dossiers van het team')
+
+	// Scenario: The app store does not answer.
+	const unread = appItems([{ appId: 'dossiq', installedVersion: '2.4.1', availableVersion: null, availableVersionState: 'unreadable' }], tr, (value) => value)[0]
+	assert.equal(unread.installed, '2.4.1', 'the installed version still shows')
+	assert.equal(unread.available, 'Cannot be read right now.')
+	assert.equal(unread.state, '')
+
+	assert.equal(appItems([{ appId: 'x', installedVersion: '1.0', availableVersionState: 'update', availableVersion: '1.1' }], tr, (v) => v)[0].state, 'Update ready')
+	assert.deepEqual(installedApps(rows, 'env-of-another-organisation', 'apps'), [], 'another organisation\'s environment finds nothing (REQ-CES-001)')
+	assert.deepEqual(installedApps(null, '', 'apps'), [])
+})
+
+test('the own back-ups block lists the latest runs and the last restore test, a failed run marked apart (REQ-CES-008)', async () => {
+	const { backupItems, backupRuns, bigSize } = await import('../src/site/widgets/nlOwnBackups/backups.js')
+	const tr = (key) => key
+	const rows = [
+		{ id: 'b1', environment: 'env-1', kind: 'daily', startedAt: '2026-12-12T02:00:00+01:00', result: 'succeeded', sizeBytes: 418000000000 },
+		{ id: 'b2', environment: 'env-1', kind: 'daily', startedAt: '2026-12-11T02:00:00+01:00', result: 'failed' },
+		{ id: 'b3', environment: 'env-1', kind: 'restore-test', startedAt: '2026-11-20T10:00:00+01:00', result: 'succeeded' },
+		{ id: 'b4', environment: 'env-2', kind: 'daily', startedAt: '2026-12-12T03:00:00+01:00', result: 'succeeded' },
+	]
+
+	// Scenario: A restore becomes a ticket needs the last back-up: it is shown newest first.
+	const runs = backupRuns(rows, '')
+	assert.deepEqual(runs.map((row) => row.id), ['b1', 'b2', 'b3'], 'newest first, one environment')
+	const shown = backupItems(runs, 5, tr, (value) => value.slice(0, 10), 'nl')
+	assert.deepEqual(shown.runs.map((item) => [item.kind, item.when, item.result, item.tone, item.size]), [
+		['Daily back-up', '2026-12-12', 'Succeeded', 'success', '418 GB'],
+		['Daily back-up', '2026-12-11', 'Failed', 'error', ''],
+	], 'the restore test is not a back-up row')
+	assert.deepEqual([shown.restoreTest.when, shown.restoreTest.result], ['2026-11-20', 'Succeeded'], 'the last restore test stands apart')
+	assert.equal(backupItems(runs, 1, tr, (value) => value).runs.length, 1, 'the limit holds')
+	assert.equal(backupItems([], 5, tr, (value) => value).restoreTest, null, 'no restore test, none shown')
+	assert.deepEqual(backupRuns(rows, 'env-of-another-organisation'), [], 'another organisation\'s environment finds nothing (REQ-CES-001)')
+	assert.equal(bigSize(1800000000000, 'nl'), '1,8 TB')
+	assert.equal(bigSize(1800000000000, 'en'), '1.8 TB')
+	assert.equal(bigSize(0, 'nl'), '')
+})
+
+test('the own domain block lists the address, certificate end and sign-in settings, leaving out what is missing (REQ-CES-010)', async () => {
+	const { domainItems, domainRecord } = await import('../src/site/widgets/nlOwnDomain/domain.js')
+	const tr = (key) => key
+	const day = (value) => (typeof value === 'string' ? value.slice(0, 10) : '')
+	const rows = [
+		{ id: 'env-1', domain: 'werkplek.noorderwaard.nl', aliases: ['www.noorderwaard.nl'], certificateEnds: '2027-03-01T00:00:00Z', identityProvider: 'Entra ID', adminSecondStep: true },
+		{ id: 'env-2', domain: 'andere.example' },
+	]
+
+	const items = domainItems(domainRecord(rows, ''), tr, day)
+	assert.deepEqual(items.map((item) => item.key), ['domain', 'aliases', 'certificateEnds', 'identityProvider', 'adminSecondStep'])
+	assert.equal(items[0].value, 'werkplek.noorderwaard.nl')
+	assert.equal(items.at(-1).value, 'Required')
+	assert.equal(domainItems({ adminSecondStep: false }, tr, day)[0].value, 'Not required')
+	assert.deepEqual(domainItems(null, tr, day), [])
+	assert.deepEqual(domainItems({ domain: '' }, tr, day), [], 'an empty value is never shown as an example')
+})
+
+test('the own usage block shows storage and users against the contract, above 90% almost full with a link to extend (REQ-CES-006)', async () => {
+	const { contractedFigures, extendHref, usageEnvironment, usageLines } = await import('../src/site/widgets/nlOwnUsage/usage.js')
+	const tr = (key, vars = {}) => Object.entries(vars).reduce((text, [name, value]) => text.split(`{${name}}`).join(String(value)), key)
+	const environments = [
+		{ id: 'env-1', subscription: 'sub-1', storageUsedBytes: 1840000000000, usersTotal: 212 },
+		{ id: 'env-2', subscription: 'sub-2', storageUsedBytes: 612000000000, usersTotal: 40 },
+	]
+	const subscriptions = [
+		{ id: 'sub-1', storageBytes: 2000000000000, licences: 250 },
+		{ id: 'sub-2', storageBytes: 1000000000000, licences: 50 },
+	]
+	const fields = { storageField: 'storageBytes', licencesField: 'licences' }
+
+	// Scenario: Storage is almost full: 1,84 TB of 2 TB is 92% in the warning tone.
+	const environment = usageEnvironment(environments, '')
+	const lines = usageLines(environment, contractedFigures(subscriptions, environment, fields), tr, 'nl')
+	assert.deepEqual(lines.map((line) => [line.key, line.figure, line.percent, line.warning]), [
+		['storage', '1,8 TB of 2,0 TB', '92%', true],
+		['users', '212 of 250', '85%', false],
+	])
+	assert.equal(lines[0].share, 0.92)
+
+	// The route's environment reads its own subscription.
+	const second = usageEnvironment(environments, 'env-2')
+	assert.deepEqual(usageLines(second, contractedFigures(subscriptions, second, fields), tr, 'en').map((line) => [line.figure, line.warning]), [
+		['612 GB of 1.0 TB', false],
+		['40 of 50', false],
+	])
+
+	// No contracted figure: the number in use only, no share, never a warning (REQ-CES-011).
+	const bare = usageLines(environment, contractedFigures(null, environment, fields), tr, 'nl')
+	assert.deepEqual(bare.map((line) => [line.figure, line.percent, line.share, line.warning]), [
+		['1,8 TB in use', '', null, false],
+		['212 in use', '', null, false],
+	])
+	assert.deepEqual(contractedFigures(subscriptions, { subscription: 'sub-of-another-organisation' }, fields), { storage: null, licences: null }, 'a subscription that is not the visitor\'s finds nothing')
+	assert.deepEqual(contractedFigures([subscriptions[0]], { id: 'env-x' }, fields), { storage: 2000000000000, licences: 250 }, 'without a link the only subscription counts')
+	assert.deepEqual(contractedFigures(subscriptions, { id: 'env-x' }, fields), { storage: null, licences: null }, 'without a link, two subscriptions are not guessed between')
+	assert.deepEqual(contractedFigures(subscriptions, environment, {}), { storage: null, licences: null }, 'no field names, no contracted figures')
+
+	assert.equal(usageEnvironment(environments, 'env-of-another-organisation'), null, 'another organisation\'s environment finds nothing (REQ-CES-001)')
+	assert.deepEqual(usageLines(null, { storage: null, licences: null }, tr), [])
+	assert.deepEqual(usageLines({ id: 'env-3', usersTotal: 3 }, { storage: 10, licences: null }, tr, 'nl').map((line) => line.key), ['users'], 'a line without an in-use figure is left out')
+
+	assert.equal(extendHref('/bestellen'), '/bestellen')
+	assert.equal(extendHref('https://mijn.example.nl/bestellen'), 'https://mijn.example.nl/bestellen')
+	assert.equal(extendHref('javascript:alert(1)'), '')
+	assert.equal(extendHref('//elsewhere.example'), '')
+})
