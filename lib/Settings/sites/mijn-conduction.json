@@ -12,6 +12,9 @@
 		"kind": "site",
 		"theme": "conduction-new",
 		"ownAreaBreadcrumb": false,
+		"tokens": {
+			"--nldesign-color-page-background": "#eef2f8"
+		},
 		"texts": {
 			"nl": {
 				"You wrote": "Je schreef",
@@ -404,9 +407,143 @@
 				}
 			}
 		},
+		"overview": [
+			{
+				"type": "greeting"
+			},
+			{
+				"type": "figures",
+				"display": "overEdge",
+				"place": "top",
+				"figures": [
+					{
+						"key": "uptime",
+						"label": "Omgeving",
+						"labels": {
+							"en": "Environment"
+						},
+						"empty": "Nog niet gemeten",
+						"empties": {
+							"en": "Not measured yet"
+						},
+						"note": "uptime in de laatste 90 dagen",
+						"notes": {
+							"en": "uptime in the last 90 days"
+						}
+					},
+					{
+						"key": "tickets",
+						"label": "Tickets",
+						"labels": {
+							"en": "Tickets"
+						},
+						"empty": "Geen open tickets",
+						"empties": {
+							"en": "No open tickets"
+						},
+						"note": "open tickets",
+						"notes": {
+							"en": "open tickets"
+						},
+						"source": {
+							"app": "pipelinq",
+							"collection": "clientRequests",
+							"where": {
+								"field": "status",
+								"in": [
+									"new",
+									"open",
+									"in_progress",
+									"awaiting_customer"
+								]
+							}
+						}
+					},
+					{
+						"key": "invoices",
+						"label": "Facturen",
+						"labels": {
+							"en": "Invoices"
+						},
+						"empty": "Geen open facturen",
+						"empties": {
+							"en": "No open invoices"
+						},
+						"note": "open facturen",
+						"notes": {
+							"en": "open invoices"
+						},
+						"source": {
+							"app": "shillinq",
+							"collection": "salesInvoices",
+							"where": {
+								"field": "status",
+								"in": [
+									"open",
+									"sent",
+									"overdue"
+								]
+							}
+						}
+					},
+					{
+						"key": "nextUpdate",
+						"label": "Volgende update",
+						"labels": {
+							"en": "Next update"
+						},
+						"empty": "Nog niet gepland",
+						"empties": {
+							"en": "Not planned yet"
+						},
+						"note": "van je omgeving",
+						"notes": {
+							"en": "of your environment"
+						},
+						"source": {
+							"app": "stackiq",
+							"collection": "clientEnvironments",
+							"field": "nextUpdate"
+						}
+					}
+				]
+			},
+			{
+				"type": "collection",
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"label": "Je omgeving",
+				"labels": {
+					"en": "Your environment"
+				},
+				"display": "list",
+				"place": "main"
+			},
+			{
+				"type": "collection",
+				"app": "pipelinq",
+				"collection": "clientRequests",
+				"label": "Open tickets",
+				"labels": {
+					"en": "Open tickets"
+				},
+				"display": "table",
+				"place": "main",
+				"limit": 5
+			},
+			{
+				"type": "tasks",
+				"place": "aside"
+			},
+			{
+				"type": "inbox",
+				"place": "aside"
+			}
+		],
 		"blockLayout": [
 			{
 				"type": "richText",
+				"collection": "",
 				"app": "pipelinq",
 				"page": "organisationRequests",
 				"hidden": true
@@ -469,6 +606,7 @@
 			},
 			{
 				"type": "action",
+				"collection": "",
 				"app": "pipelinq",
 				"page": "organisationRequests",
 				"order": 2,
