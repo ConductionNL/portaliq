@@ -129,3 +129,23 @@ export function figureSources(figures) {
 	}
 	return [...seen.values()]
 }
+
+/**
+ * The collection a figure's source reads, from the contributions aggregate:
+ * the collection of that id in the contribution of that app, or null when
+ * the app does not contribute or has no such collection.
+ *
+ * @param {{app: string, collection: string}|null} source The source.
+ * @param {Array<object>|null} contributions The contributions.
+ * @return {object|null} The collection.
+ */
+export function figureCollectionOf(source, contributions) {
+	if (!source || !source.collection) {
+		return null
+	}
+	const contribution = (Array.isArray(contributions) ? contributions : [])
+		.find((one) => one?.app === source.app)
+	const collection = (contribution?.collections || [])
+		.find((one) => one?.id === source.collection)
+	return collection || null
+}

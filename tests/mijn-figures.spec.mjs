@@ -112,3 +112,17 @@ test('a declared overview keeps its order and drops an app that does not contrib
 	assert.equal(declaredOverviewOf(null, contributions), null)
 	assert.equal(declaredOverviewOf([], contributions), null)
 })
+
+test('a figure reads the collection of the app it names, or nothing', async () => {
+	const { figureCollectionOf } = await import('../src/site/components/mijn/figures.js')
+	const requests = { id: 'clientRequests', endpoint: '/x' }
+	const contributions = [
+		{ app: 'pipelinq', collections: [requests] },
+		{ app: 'stackiq', collections: [{ id: 'clientEnvironments' }] },
+	]
+	assert.equal(figureCollectionOf({ app: 'pipelinq', collection: 'clientRequests' }, contributions), requests)
+	assert.equal(figureCollectionOf({ app: 'shillinq', collection: 'clientRequests' }, contributions), null)
+	assert.equal(figureCollectionOf({ app: 'stackiq', collection: 'clientRequests' }, contributions), null)
+	assert.equal(figureCollectionOf(null, contributions), null)
+	assert.equal(figureCollectionOf({ app: 'pipelinq', collection: 'clientRequests' }, null), null)
+})

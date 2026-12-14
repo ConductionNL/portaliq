@@ -106,7 +106,7 @@ class PortalOverviewTest extends TestCase {
 		$blocks  = (new PortalOverview())->project(overview: array_fill(0, 30, ['type' => 'figures', 'figures' => $figures]));
 
 		$this->assertCount(PortalOverview::MAX, $blocks);
-		$this->assertCount(PortalOverview::MAX_FIGURES, $blocks[0]['figures']);
+		$this->assertCount(\OCA\Portaliq\Service\Cms\PortalOverviewFigures::MAX_FIGURES, $blocks[0]['figures']);
 	}//end testAtMostMaxBlocksAndFiguresReachTheSite()
 
 	public function testAnOverviewThatIsNoListIsEmpty(): void {
