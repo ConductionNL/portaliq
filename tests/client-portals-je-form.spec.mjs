@@ -1,0 +1,35 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+//
+// The client portals Mijn Conduction and Mijn commonground.nu address the
+// reader as "je" (Conduction voice). portaliq's own overview words use the
+// formal "u" that residents read, so both sites word them again in
+// `portal.texts.nl` (site-level copy overrides). Municipal portals keep "u".
+
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import mijnStrings from '../src/site/components/mijn/strings.js'
+
+const read = (path) => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'))
+const formal = /(^|[^\p{L}])(u|uw|U|Uw)(?=[^\p{L}]|$)/u
+
+for (const site of ['mijn-conduction', 'mijn-commonground']) {
+	test(`${site} words every formal overview default with "je"`, () => {
+		const texts = read(`lib/Settings/sites/${site}.json`).portal.texts?.nl ?? {}
+		for (const [key, value] of Object.entries(mijnStrings.nl)) {
+			if (!formal.test(value)) {
+				continue
+			}
+			assert.ok(key in texts, `${site} does not word "${key}" (default "${value}")`)
+			assert.doesNotMatch(texts[key], formal, `${site} still says "u" for "${key}"`)
+		}
+		for (const value of Object.values(texts)) {
+			assert.doesNotMatch(value, formal)
+		}
+	})
+}
+
+test('the municipal defaults keep the formal "u"', () => {
+	assert.equal(mijnStrings.nl['What you still have to do'], 'Wat u nog moet doen')
+})
