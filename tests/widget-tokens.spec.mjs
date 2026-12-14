@@ -272,6 +272,13 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// client-environment-status task 8 (REQ-CES-013): the overview's tiles
 		// as a grid of bordered links with a number; layout and theme tokens only.
 		'nlOwnTiles',
+		// client-environment-status task 2 (REQ-CES-005): the installed apps as
+		// rows with a state badge, which no Utrecht component draws; layout and
+		// theme tokens only.
+		'nlOwnApps',
+		// client-environment-status task 2 (REQ-CES-008): the back-up runs as rows
+		// with a result badge and the restore test apart; layout and theme tokens only.
+		'nlOwnBackups',
 	]
 
 	for (const { key, source } of components()) {

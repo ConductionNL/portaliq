@@ -145,3 +145,46 @@ export function detailsLeadsAndRest(sections) {
 		rest: list.filter((entry) => entry.page?.detailsLead !== true),
 	}
 }
+
+/** The blocks a portal-declared overview draws itself, without an app. */
+export const OVERVIEW_OWN_BLOCKS = ['greeting', 'figures', 'tasks', 'inbox']
+
+/**
+ * The portal's own overview (`portal.overview`), resolved against the apps
+ * that contribute: each block with the contribution it reads, in the order
+ * the portal declares. A block of an app that does not contribute stays out;
+ * a block the portal draws itself (greeting, figures, tasks, inbox) needs no
+ * app. Null when the portal declares no overview, so /mijn stays as it is.
+ *
+ * @param {Array<object>|null} overview The portal's `overview`.
+ * @param {Array<object>|null} contributions The contributions aggregate.
+ * @return {Array<{key: string, block: object, contribution: object|null}>|null} The blocks, or null.
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+ */
+export function declaredOverviewOf(overview, contributions) {
+	if (!Array.isArray(overview) || overview.length === 0) {
+		return null
+	}
+	const byApp = new Map(
+		(Array.isArray(contributions) ? contributions : [])
+			.filter((contribution) => typeof contribution?.app === 'string')
+			.map((contribution) => [contribution.app, contribution]),
+	)
+	return overview
+		.map((block, i) => {
+			if (!block || typeof block.type !== 'string') {
+				return null
+			}
+			const app = typeof block.app === 'string' ? block.app : ''
+			if (app === '') {
+				return OVERVIEW_OWN_BLOCKS.includes(block.type)
+					? { key: `__overview__:${i}`, block, contribution: null }
+					: null
+			}
+			const contribution = byApp.get(app)
+			return contribution
+				? { key: `__overview__:${i}:${app}`, block, contribution }
+				: null
+		})
+		.filter(Boolean)
+}
