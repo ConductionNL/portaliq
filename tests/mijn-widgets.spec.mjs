@@ -810,6 +810,9 @@ test('the own back-ups block lists the latest runs and the last restore test, a 
 	assert.deepEqual(backupRuns(rows, 'env-of-another-organisation'), [], 'another organisation\'s environment finds nothing (REQ-CES-001)')
 	assert.equal(bigSize(1800000000000, 'nl'), '1,8 TB')
 	assert.equal(bigSize(1800000000000, 'en'), '1.8 TB')
+	assert.equal(bigSize(1800000000000, 'de'), '1,8 TB', 'German reads its own mark, not Dutch by default')
+	assert.equal(bigSize(1800000000000, 'en-GB'), '1.8 TB')
+	assert.equal(bigSize(418000000000, 'fr'), '418 GB')
 	assert.equal(bigSize(0, 'nl'), '')
 })
 

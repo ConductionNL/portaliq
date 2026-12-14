@@ -20,60 +20,133 @@
 		-->
 		<!-- A home page that opens with a greeting block says this itself,
 		     with the date and one call to action (site-school-blocks). -->
-		<h1
-			v-if="!homeGreets"
-			id="site-account-title"
-			class="utrecht-heading-2"
-			data-testid="site-account-title">
-			{{ greeting }}
-		</h1>
+		<!-- The portal's own overview (portal-declared-overview): its blocks in
+		     its order, instead of the overview composed from home pages. -->
+		<template v-if="declaredOverview">
+			<template v-for="(item, i) in declaredOverview" :key="item.key">
+				<FiguresBlock
+					v-if="item.block.type === 'figures'"
+					:block="item.block"
+					:contributions="contributions?.contributions || []"
+					:api="api"
+					:locale="locale" />
+				<section
+					v-else
+					class="pq-mijn-home__page pq-mijn-home__declared"
+					:class="`pq-mijn-home__declared--${item.block.type}`"
+					data-page="__overview__"
+					data-testid="mijn-home-declared">
+					<ContributionPage
+						:entry="overviewEntryOf(item)"
+						:session="session"
+						:portal="portal"
+						:homeHeading="item.block.type === 'greeting' && i === 0"
+						:api="api"
+						:contributions="contributions"
+						:nav="nav"
+						:t="t"
+						:locale="locale"
+						@navigate="$emit('navigate', $event)" />
+				</section>
+			</template>
+		</template>
 
-		<section
-			v-if="showTasks"
-			class="pq-mijn-home__tasks"
-			aria-labelledby="pq-mijn-home-tasks"
-			data-testid="mijn-home-tasks">
-			<h2 id="pq-mijn-home-tasks" class="utrecht-heading-3">
-				{{ tr('What you still have to do') }}
-			</h2>
-			<Skeleton
-				v-if="tasks === null && !tasksFailed"
-				:label="tr('Loading')"
-				:rows="2" />
-			<LoadError
-				v-else-if="tasksFailed"
-				:text="tr('Your tasks could not be loaded.')"
-				:retryLabel="tr('Try again')"
-				@retry="loadTasks" />
-			<EmptyState
-				v-else-if="tasks.length === 0"
-				:text="tr('You have nothing to do right now.')" />
-			<ul v-else class="pq-mijn-home__list">
-				<ActionRow
-					v-for="task in tasks"
-					:key="task.uuid"
-					:title="task.displayTitle || task.title || ''"
-					:route="tasksRoute"
-					:badges="badgesOf(task)"
-					@open="openTask(task)" />
-			</ul>
-		</section>
+		<template v-else>
+			<h1
+				v-if="!homeGreets"
+				id="site-account-title"
+				class="utrecht-heading-2"
+				data-testid="site-account-title">
+				{{ greeting }}
+			</h1>
 
-		<template v-if="homeEntries.length > 0">
 			<section
-				v-for="entry in homeEntries"
-				:key="entry.key"
-				class="pq-mijn-home__page"
-				:data-page="entry.page.id"
-				data-testid="mijn-home-page">
-				<h2 v-if="homeEntries.length > 1" class="utrecht-heading-3">
-					{{ appNameOf(entry) }}
+				v-if="showTasks"
+				class="pq-mijn-home__tasks"
+				aria-labelledby="pq-mijn-home-tasks"
+				data-testid="mijn-home-tasks">
+				<h2 id="pq-mijn-home-tasks" class="utrecht-heading-3">
+					{{ tr('What you still have to do') }}
 				</h2>
+				<Skeleton
+					v-if="tasks === null && !tasksFailed"
+					:label="tr('Loading')"
+					:rows="2" />
+				<LoadError
+					v-else-if="tasksFailed"
+					:text="tr('Your tasks could not be loaded.')"
+					:retryLabel="tr('Try again')"
+					@retry="loadTasks" />
+				<EmptyState
+					v-else-if="tasks.length === 0"
+					:text="tr('You have nothing to do right now.')" />
+				<ul v-else class="pq-mijn-home__list">
+					<ActionRow
+						v-for="task in tasks"
+						:key="task.uuid"
+						:title="task.displayTitle || task.title || ''"
+						:route="tasksRoute"
+						:badges="badgesOf(task)"
+						@open="openTask(task)" />
+				</ul>
+			</section>
+
+			<template v-if="homeEntries.length > 0">
+				<section
+					v-for="entry in homeEntries"
+					:key="entry.key"
+					class="pq-mijn-home__page"
+					:data-page="entry.page.id"
+					data-testid="mijn-home-page">
+					<h2 v-if="homeEntries.length > 1" class="utrecht-heading-3">
+						{{ appNameOf(entry) }}
+					</h2>
+					<ContributionPage
+						:entry="entry"
+						:session="session"
+						:portal="portal"
+						:homeHeading="homeGreets && entry === homeEntries[0]"
+						:api="api"
+						:contributions="contributions"
+						:nav="nav"
+						:t="t"
+						:locale="locale"
+						@navigate="$emit('navigate', $event)" />
+				</section>
+			</template>
+
+			<template v-else>
+				<ContributionPage
+					v-for="overview in caseOverviews"
+					:key="overview.key"
+					:entry="overview"
+					:api="api"
+					:contributions="contributions"
+					:nav="nav"
+					:t="t"
+					:locale="locale"
+					@navigate="$emit('navigate', $event)" />
+				<InboxBlock
+					:block="{ type: 'inbox', limit: 2, label: tr('New messages') }"
+					:api="api"
+					:nav="nav"
+					:level="2"
+					:t="t"
+					:locale="locale"
+					@navigate="$emit('navigate', $event)" />
+			</template>
+
+			<!-- Another app's part of the overview: its blocks, no app heading. -->
+			<section
+				v-for="entry in homeSections"
+				:key="entry.key"
+				class="pq-mijn-home__page pq-mijn-home__section"
+				:data-page="entry.page.id"
+				data-testid="mijn-home-section">
 				<ContributionPage
 					:entry="entry"
 					:session="session"
 					:portal="portal"
-					:homeHeading="homeGreets && entry === homeEntries[0]"
 					:api="api"
 					:contributions="contributions"
 					:nav="nav"
@@ -81,47 +154,8 @@
 					:locale="locale"
 					@navigate="$emit('navigate', $event)" />
 			</section>
-		</template>
 
-		<template v-else>
-			<ContributionPage
-				v-for="overview in caseOverviews"
-				:key="overview.key"
-				:entry="overview"
-				:api="api"
-				:contributions="contributions"
-				:nav="nav"
-				:t="t"
-				:locale="locale"
-				@navigate="$emit('navigate', $event)" />
-			<InboxBlock
-				:block="{ type: 'inbox', limit: 2, label: tr('New messages') }"
-				:api="api"
-				:nav="nav"
-				:level="2"
-				:t="t"
-				:locale="locale"
-				@navigate="$emit('navigate', $event)" />
 		</template>
-
-		<!-- Another app's part of the overview: its blocks, no app heading. -->
-		<section
-			v-for="entry in homeSections"
-			:key="entry.key"
-			class="pq-mijn-home__page pq-mijn-home__section"
-			:data-page="entry.page.id"
-			data-testid="mijn-home-section">
-			<ContributionPage
-				:entry="entry"
-				:session="session"
-				:portal="portal"
-				:api="api"
-				:contributions="contributions"
-				:nav="nav"
-				:t="t"
-				:locale="locale"
-				@navigate="$emit('navigate', $event)" />
-		</section>
 
 		<!-- The overview's closing row (overview-facts-check-and-aside, board
 		     kvk/PtHome): the facts the company checks, each with its change
@@ -258,6 +292,7 @@ import ActionRow from './ActionRow.vue'
 import BlockNote from './BlockNote.vue'
 import DescriptionList from './DescriptionList.vue'
 import EmptyState from './EmptyState.vue'
+import FiguresBlock from './FiguresBlock.vue'
 import InboxBlock from './InboxBlock.vue'
 import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
@@ -269,6 +304,7 @@ import {
 import { organisationCardFor, overviewAsideFor } from './greeting.js'
 import {
 	caseOverviewsOf,
+	declaredOverviewOf,
 	homeEntriesOf,
 	homeGreets,
 	homeListsTasks,
@@ -291,6 +327,7 @@ export default {
 		),
 
 		EmptyState,
+		FiguresBlock,
 		InboxBlock,
 		LoadError,
 		Skeleton,
@@ -413,6 +450,20 @@ export default {
 		},
 
 		/**
+		 * The portal's own overview, its blocks resolved against the apps
+		 * that contribute, or null when the portal declares none.
+		 *
+		 * @return {Array<object>|null}
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+		 */
+		declaredOverview() {
+			return declaredOverviewOf(
+				this.portal?.overview,
+				this.contributions?.contributions,
+			)
+		},
+
+		/**
 		 * @return {Array<object>} The home pages.
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-mijn-must-open-on-what-the-resident-still-has-to-do-req-smo-007
 		 */
@@ -486,6 +537,22 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * One block of the declared overview as a page entry, so the
+		 * contribution page draws it as it draws a contributed block.
+		 *
+		 * @param {{key: string, block: object, contribution: object|null}} item The block.
+		 * @return {object} The entry.
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+		 */
+		overviewEntryOf(item) {
+			return {
+				key: item.key,
+				page: { id: '__overview__', blocks: [item.block] },
+				contribution: item.contribution,
+			}
+		},
+
 		/**
 		 * Read the portal's open tasks, soonest deadline first; a failed read
 		 * says so.
