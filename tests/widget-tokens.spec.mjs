@@ -272,6 +272,11 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// client-environment-status task 8 (REQ-CES-013): the overview's tiles
 		// as a grid of bordered links with a number; layout and theme tokens only.
 		'nlOwnTiles',
+		// client-environment-status task 2 (REQ-CES-005, REQ-CES-008): the
+		// environment's apps and its backup runs as ruled rows; layout and theme
+		// tokens only, as nlOwnUsage and nlOwnTeam.
+		'nlOwnApps',
+		'nlOwnBackups',
 	]
 
 	for (const { key, source } of components()) {
