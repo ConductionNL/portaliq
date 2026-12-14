@@ -7011,3 +7011,20 @@ body:has(.pq-plain__header) .pq-site__skip {
 		background-color: var(--denhaag-step-marker-connector-checked-outline-color, var(--nldesign-color-primary, currentcolor));
 	}
 }
+
+/* The portal's eyebrow and lede around an own-area page's title (pageHeads,
+   boards conduction/PtDocuments and PtMessages). */
+.pq-account__eyebrow {
+	margin-block: 0 4px;
+	color: var(--nldesign-color-text-muted, GrayText);
+	font-size: 0.8125rem;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.pq-account__lede {
+	max-inline-size: 64ch;
+	margin-block: 4px 24px;
+	color: var(--nldesign-color-text-muted, CanvasText);
+	font-size: 1.0625rem;
+}
