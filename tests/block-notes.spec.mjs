@@ -468,3 +468,27 @@ test('a line\'s action opens what the case screen offers, also without its withd
 	assert.match(screen, /v-if="withdrawalOffer\.kind === 'button' && confirming"/)
 	assert.match(screen, /\$emit\('offers', kind === 'button' \? \{ withdraw: \(\) => this\.openWithdraw\(\) \} : \{\}\)/)
 })
+
+// A note's button may open a form an action block keeps behind its button
+// (board conduction/PtTickets: "Meld een storing" opens "Nieuw ticket").
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-person
+
+const { noteActionOpens } = await import('../src/site/components/mijn/blockNotes.js')
+
+test('a note action opens a head button first, then a form behind a button, else nothing', () => {
+	assert.equal(noteActionOpens('replyToMessage', { head: ['replyToMessage'], forms: ['replyToMessage'] }), 'head')
+	assert.equal(noteActionOpens('createRequest', { head: [], forms: ['createRequest'] }), 'form')
+	assert.equal(noteActionOpens('createRequest', { head: ['other'], forms: [] }), '')
+	assert.equal(noteActionOpens('', { head: [''], forms: [''] }), '')
+	assert.equal(noteActionOpens('createRequest', null), '')
+})
+
+test('the page opens a form behind a button from a note, and the block opens it', () => {
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	assert.match(page, /item\.kind === 'action' && item\.block\?\.behindButton === true && item\.block\?\.action/)
+	assert.match(page, /noteActionOpens\(note\.action, this\.noteActionTargets\) !== ''/)
+	assert.match(page, /noteActionOpens\(action, this\.noteActionTargets\) === 'form'\) \{\s*this\.headPick = \{ key: '', action,/)
+	assert.match(page, /:opening="item\.kind === 'cta' \|\| \(item\.block && item\.block\.behindButton\) \? openingFor\(item\) : null"/)
+	const block = read('src/site/components/c/ActionBlock.vue')
+	assert.match(block, /v-if="!block\.behindButton \|\| open"[^>]*ref="form"/)
+})

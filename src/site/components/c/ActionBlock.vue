@@ -30,6 +30,7 @@
 			<div
 				v-if="!block.behindButton || open"
 				:id="block.behindButton ? `pq-action-form-${resolved.id}` : null"
+				ref="form"
 				:class="{ 'pq-action-block__form': block.behindButton }">
 				<h2 v-if="headed" class="utrecht-heading-2">
 					{{ resolved.label || resolved.id }}

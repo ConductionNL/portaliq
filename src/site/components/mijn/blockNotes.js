@@ -226,6 +226,32 @@ function noteIn(note, locale) {
 	return lines.length > 1 ? { ...shaped, lines } : shaped
 }
 
+/**
+ * What a note's button opens: `head` when a head button of the record page
+ * opens the same call to action, `form` when an action block on the page
+ * keeps that form behind its button (board conduction/PtTickets "Meld een
+ * storing" opens "Nieuw ticket"), or '' when the page cannot open it now,
+ * so the note draws no button.
+ *
+ * @param {string} action The note's action.
+ * @param {{head?: Array<string>, forms?: Array<string>}} page The actions the head buttons open and the actions whose forms wait behind a button.
+ * @return {''|'head'|'form'} What opens it.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-person
+ */
+export function noteActionOpens(action, page) {
+	const name = String(action || '')
+	if (name === '') {
+		return ''
+	}
+	if (Array.isArray(page?.head) && page.head.includes(name)) {
+		return 'head'
+	}
+	if (Array.isArray(page?.forms) && page.forms.includes(name)) {
+		return 'form'
+	}
+	return ''
+}
+
 /** A link inside a note's line: `[words](/route)` or `[words](action:name)`. */
 const INLINE_LINK = /\[([^\]\n]+)\]\(([^)\s]+)\)/g
 

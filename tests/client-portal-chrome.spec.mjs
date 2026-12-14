@@ -88,3 +88,24 @@ for (const site of ['mijn-conduction', 'mijn-commonground']) {
 		}
 	})
 }
+
+for (const site of ['mijn-conduction', 'mijn-commonground']) {
+	test(`${site} puts its agreements and outage card beside the ticket list`, async () => {
+		const { asideNotesFor } = await import('../src/site/components/mijn/blockNotes.js')
+		const notes = read(`lib/Settings/sites/${site}.json`).portal.blockNotes
+		const where = { app: 'pipelinq', blocks: [{ type: 'collection', collection: 'clientRequests' }, { type: 'action', collection: '' }] }
+		for (const locale of ['nl', 'en']) {
+			const aside = asideNotesFor(notes, where, locale)
+			assert.equal(aside.length, 2)
+			assert.equal(aside[0].display, 'rows')
+			assert.ok(aside[0].lines.length >= 2)
+			for (const line of aside[0].lines) {
+				assert.match(line, / \| /)
+			}
+		}
+		for (const note of asideNotesFor(notes, where, 'nl')) {
+			assert.doesNotMatch(`${note.title} ${note.text}`, formal)
+		}
+		assert.deepEqual(asideNotesFor(notes, { app: 'pipelinq', blocks: [{ type: 'collection', collection: 'other' }] }, 'nl'), [])
+	})
+}
