@@ -217,7 +217,6 @@
 </template>
 
 <script>
-import { eyebrowLine } from '../widgets/nlHeading/eyebrow.js'
 import { defineAsyncComponent, markRaw } from 'vue'
 import PlaceholderPage from '../pages/PlaceholderPage.vue'
 import ResidentMenu from './ResidentMenu.vue'
@@ -233,6 +232,7 @@ import { pageHeadFor } from '../lib/pageHead.js'
 import { menuCurrentRoute } from '../lib/residentMenu.js'
 import { authenticationIn } from '../lib/signInText.js'
 import { isFormPage, pageOwnsHeading, sitePageLoader } from '../pages/registry.js'
+import { eyebrowLine } from '../widgets/nlHeading/eyebrow.js'
 import { personOf } from './chrome/person.js'
 import { portalTextIn } from './mijn/greeting.js'
 

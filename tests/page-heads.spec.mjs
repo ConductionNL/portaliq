@@ -12,18 +12,31 @@ import { pageHeadFor } from '../src/site/lib/pageHead.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 const heads = {
-	inbox: { eyebrow: 'Berichten', lede: 'Gesprekken met je team.', translations: { en: { lede: 'Conversations with your team.' } } },
+	inbox: {
+		eyebrow: 'Berichten',
+		lede: 'Gesprekken met je team.',
+		translations: { en: { lede: 'Conversations with your team.' } },
+	},
 	'pipelinq:contracts': { lede: 'Je contract.' },
 	empty: { eyebrow: '  ' },
 }
 
 test('a special section finds its head by its section, an app page by its key', () => {
-	assert.deepEqual(pageHeadFor(heads, { key: '__inbox__', special: 'inbox' }, 'nl'), { eyebrow: 'Berichten', lede: 'Gesprekken met je team.' })
-	assert.deepEqual(pageHeadFor(heads, { key: 'pipelinq:contracts' }, 'nl'), { eyebrow: '', lede: 'Je contract.' })
+	assert.deepEqual(
+		pageHeadFor(heads, { key: '__inbox__', special: 'inbox' }, 'nl'),
+		{ eyebrow: 'Berichten', lede: 'Gesprekken met je team.' },
+	)
+	assert.deepEqual(pageHeadFor(heads, { key: 'pipelinq:contracts' }, 'nl'), {
+		eyebrow: '',
+		lede: 'Je contract.',
+	})
 })
 
 test('the page language wins per word, by locale or by language', () => {
-	assert.deepEqual(pageHeadFor(heads, { special: 'inbox' }, 'en-GB'), { eyebrow: 'Berichten', lede: 'Conversations with your team.' })
+	assert.deepEqual(pageHeadFor(heads, { special: 'inbox' }, 'en-GB'), {
+		eyebrow: 'Berichten',
+		lede: 'Conversations with your team.',
+	})
 })
 
 test('no heads, no entry, an unknown page or only blanks give null', () => {
@@ -42,9 +55,19 @@ test('AccountArea draws the eyebrow above the title and the lede under it', () =
 })
 
 const formal = /(^|[^\p{L}])(u|uw|U|Uw)(?=[^\p{L}]|$)/u
-for (const [site, keys] of [['mijn-conduction', ['inbox', 'pipelinq:contracts']], ['mijn-commonground', ['shillinq:salesInvoices']]]) {
+for (const [site, keys] of [
+	[
+		'mijn-conduction',
+		['inbox', 'pipelinq:contracts', 'pipelinq:organisationRequests'],
+	],
+	[
+		'mijn-commonground',
+		['shillinq:salesInvoices', 'pipelinq:organisationRequests'],
+	],
+]) {
 	test(`${site} words its page heads with "je", in Dutch and English`, () => {
-		const own = JSON.parse(read(`lib/Settings/sites/${site}.json`)).portal.pageHeads
+		const own = JSON.parse(read(`lib/Settings/sites/${site}.json`)).portal
+			.pageHeads
 		assert.deepEqual(Object.keys(own), keys)
 		for (const head of Object.values(own)) {
 			assert.ok(head.lede && head.translations.en.lede)
@@ -53,3 +76,32 @@ for (const [site, keys] of [['mijn-conduction', ['inbox', 'pipelinq:contracts']]
 		}
 	})
 }
+
+test('an own-area eyebrow names the signed-in organisation as the boards draw it', () => {
+	const vue = readFileSync(
+		new URL('../src/site/components/AccountArea.vue', import.meta.url),
+		'utf8',
+	)
+	assert.match(
+		vue,
+		/eyebrowLine\(\s*head\.eyebrow,\s*this\.session\?\.organisationName/,
+	)
+	const conduction = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	).portal.pageHeads
+	assert.equal(conduction.inbox.eyebrow, 'Berichten · {organisationName}')
+	assert.equal(
+		conduction['pipelinq:organisationRequests'].eyebrow,
+		'Support · {organisationName}',
+	)
+	const commonground = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-commonground.json', import.meta.url),
+			'utf8',
+		),
+	).portal.pageHeads
+	assert.equal(commonground['pipelinq:organisationRequests'].eyebrow, 'Tickets')
+})

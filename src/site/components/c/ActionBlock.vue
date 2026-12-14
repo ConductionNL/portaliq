@@ -105,6 +105,7 @@
 import ActionButton from './ActionButton.vue'
 import SchemaForm from './SchemaForm.vue'
 import { redirectTarget } from '../../../shared/rowAction.js'
+import { withActionForm } from '../../lib/actionForm.js'
 import { forwardApi } from '../../lib/residentActions.js'
 import { residentAuthBase, residentToken } from '../../lib/residentSession.js'
 import { siteHref } from '../mijn/rows.js'
@@ -183,13 +184,21 @@ export default {
 			return title === '' || title !== label
 		},
 
+		/**
+		 * The block's action, with the portal's own steps and words laid over
+		 * it when the block carries a `form` (board conduction/PtRequest).
+		 *
+		 * @return {object|null}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+		 */
 		resolved() {
-			return (
+			return withActionForm(
 				this.action
-				|| ((this.contribution && this.contribution.actions) || []).find(
-					(a) => a && a.id === this.block.action,
-				)
-				|| null
+					|| ((this.contribution && this.contribution.actions) || []).find(
+						(a) => a && a.id === this.block.action,
+					)
+					|| null,
+				this.block.form,
 			)
 		},
 

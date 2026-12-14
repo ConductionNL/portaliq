@@ -13,8 +13,42 @@
 		"theme": "conduction-new",
 		"logoAsset": "example-sites/conduction-emblem.svg",
 		"ownAreaBreadcrumb": false,
-		"pageHeads": {"inbox": {"eyebrow": "Berichten · {organisationName}", "lede": "Gesprekken met je team bij Conduction. Tickets hebben hun eigen gesprek.", "translations": {"en": {"eyebrow": "Messages · {organisationName}", "lede": "Conversations with your team at Conduction. Tickets have their own conversation."}}}, "pipelinq:contracts": {"eyebrow": "Documenten", "lede": "Je contract, de SLA, de verwerkersovereenkomst en elke factuur. Altijd de laatste versie.", "translations": {"en": {"eyebrow": "Documents", "lede": "Your contract, the SLA, the data processing agreement and every invoice. Always the latest version."}}}, "pipelinq:organisationRequests": {"eyebrow": "Support · {organisationName}", "translations": {"en": {"eyebrow": "Support · {organisationName}"}}}},
-		"headerTools": { "accountMenu": true, "notifications": "/mijn/inbox" },
+		"pageHeads": {
+			"inbox": {
+				"eyebrow": "Berichten · {organisationName}",
+				"lede": "Gesprekken met je team bij Conduction. Tickets hebben hun eigen gesprek.",
+				"translations": {
+					"en": {
+						"eyebrow": "Messages · {organisationName}",
+						"lede": "Conversations with your team at Conduction. Tickets have their own conversation."
+					}
+				}
+			},
+			"pipelinq:contracts": {
+				"eyebrow": "Documenten",
+				"lede": "Je contract, de SLA, de verwerkersovereenkomst en elke factuur. Altijd de laatste versie.",
+				"translations": {
+					"en": {
+						"eyebrow": "Documents",
+						"lede": "Your contract, the SLA, the data processing agreement and every invoice. Always the latest version."
+					}
+				}
+			},
+			"pipelinq:organisationRequests": {
+				"eyebrow": "Support · {organisationName}",
+				"lede": "Je vragen, storingen en wensen aan Conduction, met de reactietijd uit je SLA.",
+				"translations": {
+					"en": {
+						"eyebrow": "Support · {organisationName}",
+						"lede": "Your questions, incidents and requests to Conduction, with the response time from your SLA."
+					}
+				}
+			}
+		},
+		"headerTools": {
+			"accountMenu": true,
+			"notifications": "/mijn/inbox"
+		},
 		"tokens": {
 			"--nldesign-color-page-background": "#eef2f8",
 			"--conduction-logo-header-block-size": "36px",
@@ -640,6 +674,111 @@
 				"label": "Nieuw ticket",
 				"labels": {
 					"en": "New ticket"
+				},
+				"form": {
+					"steps": [
+						{
+							"id": "what",
+							"title": "Wat wil je",
+							"titles": {
+								"en": "What you want"
+							},
+							"description": "Drie stappen. Je consultant neemt binnen twee werkdagen contact op met een plan en een datum.",
+							"descriptions": {
+								"en": "Three steps. Your consultant gets in touch within two working days with a plan and a date."
+							},
+							"fields": [
+								"category"
+							]
+						},
+						{
+							"id": "details",
+							"title": "Details",
+							"titles": {
+								"en": "Details"
+							},
+							"fields": [
+								"title",
+								"description"
+							]
+						},
+						{
+							"id": "confirm",
+							"title": "Bevestig",
+							"titles": {
+								"en": "Confirm"
+							},
+							"review": true
+						}
+					],
+					"fields": {
+						"category": {
+							"label": "Wat vraag je aan?",
+							"labels": {
+								"en": "What are you asking for?"
+							},
+							"widget": "choices",
+							"otherLabel": "Iets anders",
+							"otherLabels": {
+								"en": "Something else"
+							},
+							"options": [
+								{
+									"value": "Sales",
+									"label": "Een app erbij",
+									"labels": {
+										"en": "An extra app"
+									},
+									"text": "In je huidige omgeving, met jouw gegevens en huisstijl.",
+									"texts": {
+										"en": "In your current environment, with your data and house style."
+									}
+								},
+								{
+									"value": "Technisch",
+									"label": "Een extra omgeving",
+									"labels": {
+										"en": "An extra environment"
+									},
+									"text": "Test of acceptatie, los van productie.",
+									"texts": {
+										"en": "Test or acceptance, apart from production."
+									}
+								},
+								{
+									"value": "Accountbeheer",
+									"label": "Meer ruimte",
+									"labels": {
+										"en": "More room"
+									},
+									"text": "Gebruikers, opslag of een hogere SLA.",
+									"texts": {
+										"en": "Users, storage or a higher SLA."
+									}
+								}
+							]
+						},
+						"title": {
+							"label": "Onderwerp",
+							"labels": {
+								"en": "Subject"
+							},
+							"placeholder": "Waar gaat het over?",
+							"placeholders": {
+								"en": "What is it about?"
+							}
+						},
+						"description": {
+							"label": "Waarvoor ga je het gebruiken?",
+							"labels": {
+								"en": "What will you use it for?"
+							},
+							"help": "Dit helpt je consultant om de juiste stappen voor te stellen.",
+							"helps": {
+								"en": "This helps your consultant suggest the right steps."
+							}
+						}
+					}
 				}
 			}
 		],

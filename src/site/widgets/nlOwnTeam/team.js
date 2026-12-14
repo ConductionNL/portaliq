@@ -58,7 +58,7 @@ export function initialsOf(name) {
  * @param {object|null} team The reader's answer, `{people, seats}`.
  * @param {(key: string, vars?: object) => string} tr The translator.
  * @param {string} locale The page language.
- * @return {Array<{key: string, name: string, email: string, initials: string, role: string, may: string, active: string}>} One line per person.
+ * @return {Array<{key: string, name: string, email: string, initials: string, role: string, may: string, active: string, self: boolean}>} One line per person; `self` marks the visitor's own row.
  */
 export function teamLines(team, tr, locale) {
 	const people = Array.isArray(team?.people) ? team.people : []
@@ -74,6 +74,7 @@ export function teamLines(team, tr, locale) {
 			roleKey,
 			subjectRef: String(person.subjectRef || ''),
 			active: lastActive(person.lastActive, locale),
+			self: person.self === true,
 		}
 	})
 }
