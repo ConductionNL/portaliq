@@ -10,6 +10,8 @@
 // of the environment row (`nlOwnFacts`). The rows come from the shell's
 // subject-scoped read only (REQ-CES-001).
 
+import { dateLocale } from '../../components/mijn/dates.js'
+
 /**
  * A stored date-time as epoch milliseconds, or -Infinity.
  *
@@ -64,30 +66,13 @@ export function bigSize(bytes, locale = 'nl') {
 		value /= 1000
 		unit += 1
 	}
-	const decimals = unit >= 2 && value < 10 ? 1 : 0
-	const number = decimals === 1 ? value : Math.max(1, Math.round(value))
-	return `${inLanguage(number, decimals, locale)} ${units[unit]}`
-}
-
-/**
- * A number with the decimal mark of the page language, through Intl; the
- * plain number when the language is not one Intl knows.
- *
- * @param {number} value The number.
- * @param {number} decimals The digits after the mark.
- * @param {string} locale The page language.
- * @return {string} The number in words.
- */
-function inLanguage(value, decimals, locale) {
-	try {
-		return new Intl.NumberFormat(String(locale || 'nl'), {
-			minimumFractionDigits: decimals,
-			maximumFractionDigits: decimals,
-			useGrouping: false,
-		}).format(value)
-	} catch {
-		return value.toFixed(decimals)
-	}
+	const digits = unit >= 2 && value < 10 ? 1 : 0
+	const text = new Intl.NumberFormat(dateLocale(locale), {
+		useGrouping: false,
+		minimumFractionDigits: digits,
+		maximumFractionDigits: digits,
+	}).format(digits === 1 ? value : Math.max(1, Math.round(value)))
+	return `${text} ${units[unit]}`
 }
 
 /**
