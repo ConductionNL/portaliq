@@ -17,7 +17,43 @@
 		The legal band always names someone: the portal's colophon, or its
 		title when it has none.
 	-->
+	<!--
+		THE BAR (`layout: bar`, board conduction/PtFooter): one light row with
+		the logo, every footer menu's links in a line, and the colophon in
+		capitals. No columns and no legal band of its own: the legal links
+		stand in the same line.
+	-->
 	<footer
+		v-if="content.layout === 'bar'"
+		class="ac-footer pq-site__footer pq-footer--bar"
+		data-testid="site-footer">
+		<h2 class="sr-only">{{ landmarkLabel }}</h2>
+		<div class="container pq-footer__bar">
+			<span class="pq-footer__bar-logo" aria-hidden="true">
+				<span class="con-logo-container footer" />
+			</span>
+			<nav
+				v-if="barLinks.length"
+				class="pq-footer__bar-links"
+				:aria-label="landmarkLabel"
+				data-testid="site-footer-menu">
+				<ul>
+					<li v-for="link in barLinks" :key="link.href + link.label">
+						<a
+							:href="addressFor(link.href)"
+							:target="isExternal(link.href) ? '_blank' : undefined"
+							:rel="isExternal(link.href) ? 'noopener noreferrer' : undefined"
+							@click="onLink($event, link.href)">{{ link.label }}</a>
+					</li>
+				</ul>
+			</nav>
+			<p class="pq-footer__bar-colophon" data-testid="site-footer-colophon">
+				{{ content.colophon || title }}
+			</p>
+		</div>
+	</footer>
+	<footer
+		v-else
 		class="ac-footer pq-site__footer"
 		:class="{ 'pq-footer--light': content.ground === 'light' }"
 		data-testid="site-footer">
@@ -183,7 +219,7 @@
 <script>
 import { CnSiteIcon } from '@conduction/nextcloud-vue/public'
 import { contactLineParts } from '../lib/footerLine.js'
-import { footerContentOf, linkAddress } from '../lib/shellData.js'
+import { footerBarLinks, footerContentOf, linkAddress } from '../lib/shellData.js'
 
 // The button links' classes need their stylesheet, or the browser draws its own blue link.
 import '@utrecht/button-link-css/dist/index.css'
@@ -225,6 +261,18 @@ export default {
 	emits: ['navigate'],
 
 	computed: {
+		/**
+		 * The bar's links in one line: every footer menu's items in order,
+		 * then the legal links no menu already carries.
+		 *
+		 * @return {Array<{label: string, href: string}>} The links.
+		 *
+		 * @spec openspec/changes/conduction-portal-footer-bar/specs/site-chrome/spec.md#requirement-a-portal-may-draw-its-footer-as-one-light-row
+		 */
+		barLinks() {
+			return footerBarLinks(this.menus, this.legalLinks)
+		},
+
 		/**
 		 * Whether the footer is a designed one: it carries a button or a
 		 * contact column (site-chrome-follows-the-design).

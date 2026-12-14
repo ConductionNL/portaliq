@@ -4223,6 +4223,67 @@ body:has(.pq-plain__header) .pq-site__skip {
 }
 
 /*
+ * THE BAR FOOTER (`footer.layout: bar`). One light row under a thin rule in
+ * the set's border colour: the logo, the links in a line, the colophon in
+ * capitals at the end. Board conduction/PtFooter (72px, 32px between the
+ * parts, 24px between the links). Every colour comes from the set.
+ */
+.pq-site .ac-footer.pq-footer--bar {
+	background-color: var(--utrecht-page-background-color, var(--tilburg-color-white));
+	background-image: none;
+	border-block-start: 1px solid var(--utrecht-separator-color, var(--nldesign-color-primary-light, currentColor));
+	color: var(--utrecht-document-color);
+	padding: 0;
+}
+
+.pq-site .ac-footer.pq-footer--bar::before {
+	block-size: 0;
+}
+
+.pq-site .pq-footer--bar .pq-footer__bar {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px 32px;
+	min-block-size: 72px;
+}
+
+.pq-site .pq-footer--bar .pq-footer__bar-logo .con-logo-container {
+	block-size: 28px;
+	inline-size: 24px;
+	margin: 0;
+}
+
+.pq-site .pq-footer--bar .pq-footer__bar-links ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 24px;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.pq-site .pq-footer--bar .pq-footer__bar-links a {
+	color: var(--utrecht-document-color);
+	font-size: 14px;
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.pq-site .pq-footer--bar .pq-footer__bar-links a:hover {
+	color: var(--utrecht-link-hover-color, var(--utrecht-link-color));
+}
+
+.pq-site .pq-footer--bar .pq-footer__bar-colophon {
+	color: var(--utrecht-document-secondary-color, var(--utrecht-document-color));
+	font-family: var(--thematiq-font-family-mono, ui-monospace, monospace);
+	font-size: 11px;
+	letter-spacing: 0.08em;
+	margin: 0 0 0 auto;
+	text-transform: uppercase;
+}
+
+/*
  * THE EMBLEM HEADER (`headerVariant: emblem`). The logo hangs from the top of
  * the page on a band in the primary colour: 54px wide and 100px tall in the
  * middle for a visitor, 76px tall at the start beside the portal's name for a

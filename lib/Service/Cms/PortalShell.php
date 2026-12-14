@@ -328,7 +328,7 @@ class PortalShell {
 	 *
 	 * @param array<string, mixed> $portal The portal record.
 	 *
-	 * @return array<string, mixed> `{description, colophon, socials, legalLinks, badges, cta, contact, ground?, brandColumn?, translations?}`;
+	 * @return array<string, mixed> `{description, colophon, socials, legalLinks, badges, cta, contact, ground?, brandColumn?, layout?, translations?}`;
 	 *                              each list holds `{label, href}` entries, `translations` the same parts per language.
 	 *
 	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
@@ -356,11 +356,12 @@ class PortalShell {
 	/**
 	 * How the footer stands on the page, the same in every language: `ground`
 	 * only when it is `light`, `brandColumn` only when the portal turned the
-	 * brand column off. A footer that sets neither keeps its shape.
+	 * brand column off, `layout` only when it is `bar` (one light row, board
+	 * conduction/PtFooter). A footer that sets none of them keeps its shape.
 	 *
 	 * @param array<array-key, mixed> $footer The authored footer.
 	 *
-	 * @return array<string, mixed> `{ground?: 'light', brandColumn?: false}`.
+	 * @return array<string, mixed> `{ground?: 'light', brandColumn?: false, layout?: 'bar'}`.
 	 *
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-stand-its-footer-on-a-light-ground-with-only-its-menu-columns
 	 */
@@ -372,6 +373,10 @@ class PortalShell {
 
 		if (($footer['brandColumn'] ?? null) === false) {
 			$look['brandColumn'] = false;
+		}
+
+		if (($footer['layout'] ?? null) === 'bar') {
+			$look['layout'] = 'bar';
 		}
 
 		return $look;

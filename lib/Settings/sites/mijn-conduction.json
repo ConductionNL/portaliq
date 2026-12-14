@@ -227,7 +227,8 @@
 		},
 		"footer": {
 			"description": "Vraag over je omgeving, je tickets of je contract? Bel of mail ons, we helpen je graag.",
-			"colophon": "Conduction B.V.",
+			"layout": "bar",
+			"colophon": "Conduction B.V. · KVK 72640124 · Amsterdam",
 			"cta": {
 				"label": "Naar support",
 				"href": "https://www.conduction.nl/support/"
