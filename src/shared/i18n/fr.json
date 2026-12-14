@@ -685,5 +685,9 @@
 	"Pages…": "Pages…",
 	"Menu…": "Menu…",
 	"Open in the admin environment": "Ouvrir dans l’environnement de gestion",
-	"Save draft": "Enregistrer le brouillon"
+	"Save draft": "Enregistrer le brouillon",
+	"Notifications": "Notifications",
+	"Notifications, {count} new": "Notifications, {count} nouvelles",
+	"Help": "Aide",
+	"Menu of {name}": "Menu de {name}"
 }

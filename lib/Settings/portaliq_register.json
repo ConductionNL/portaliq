@@ -3844,6 +3844,16 @@
                             "en": "Log in"
                         }
                     },
+                    "headerTools": {
+                        "title": "Header tools while signed in",
+                        "type": "object",
+                        "description": "What a designed header draws beside the signed-in person: accountMenu (the person chip opens a menu with the own area and signing out, instead of a separate sign-out link), notifications (route of the bell, which shows the inbox's unread count) and help (route of the help button).",
+                        "properties": {
+                            "accountMenu": { "type": "boolean", "default": false },
+                            "notifications": { "type": "string" },
+                            "help": { "type": "string" }
+                        }
+                    },
                     "ownAreaBreadcrumb": {
                         "title": "Breadcrumb in the own area",
                         "type": "boolean",

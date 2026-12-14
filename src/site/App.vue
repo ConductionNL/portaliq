@@ -77,6 +77,8 @@
 				:signinFailedMessage="signinFailed ? signinFailedMessage : ''"
 				:registerLabel="t('Register')"
 				:signOutLabel="t('Sign out')"
+				:headerTools="headerTools"
+				:accountMenuLabel="t('Menu of {name}')"
 				:userMenuLabel="t('User menu')"
 				:breadcrumbLabel="t('Breadcrumb')"
 				:logoLabel="t('Logo')"
@@ -653,6 +655,7 @@ import {
 	routeForNav,
 	shellSections,
 } from '../shared/portalNav.js'
+import { headerToolsOf } from './components/chrome/headerActions.js'
 import { ContactPrompt } from './components/e/index.js'
 import { InstallBanner } from './components/f/index.js'
 import { portalTextIn } from './components/mijn/greeting.js'
@@ -1992,6 +1995,19 @@ export default {
 		 */
 		accountEntry() {
 			return navEntryForRoute(this.nav, this.route)
+		},
+
+		/**
+		 * The bell, help and account menu the portal declares in `headerTools`
+		 * (boards conduction/PtHeader, commonground/PtHeader).
+		 *
+		 * @return {{accountMenu: boolean, actions: Array}} The header's signed-in tools.
+		 */
+		headerTools() {
+			return headerToolsOf(this.site?.headerTools, {
+				t: this.t,
+				unread: this.unreadCount,
+			})
 		},
 
 		/**
