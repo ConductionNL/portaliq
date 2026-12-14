@@ -373,6 +373,21 @@
 						<span class="pq-contribution-page__tab-count">{{ tab.count }}</span>
 					</button>
 				</div>
+				<!-- A search field over the rows (blockLayout `search`, board
+				     conduction/PtTickets 'Zoek in tickets'). -->
+				<div
+					v-if="item.block.search && groupsOf(item).length === 0"
+					class="pq-contribution-page__search"
+					role="search">
+					<input
+						type="search"
+						class="utrecht-textbox utrecht-textbox--html-input pq-contribution-page__search-input"
+						:aria-label="item.block.search.label"
+						:placeholder="item.block.search.label"
+						:value="searchQueries[item.index] || ''"
+						data-testid="contribution-page-search"
+						@input="searchTable(item, $event.target.value)">
+				</div>
 				<!-- The list as a PDF, when its collection opted in (cases-export-own-data-pdf). -->
 				<PdfDownloadButton
 					v-if="item.collection.exportPdf === true"
@@ -879,6 +894,7 @@ import {
 	openingRow,
 	pageParts,
 	rowsInTab,
+	rowsMatching,
 	tabCounts,
 	withBlockLayout,
 } from '../../lib/blockLayout.js'
@@ -1041,6 +1057,8 @@ export default {
 			expanded: {},
 			// The tab each table with tabs shows, by block index.
 			chosenTabs: {},
+			// What the resident typed in a table's search field, per block.
+			searchQueries: {},
 			loader: null,
 			// Reads the open record again while the portal asks for it.
 			followTimer: null,
@@ -2286,7 +2304,10 @@ export default {
 		 */
 		tableWindow(item) {
 			const sort = listOrder(item.block, item.collection)
-			const rows = rowsInTab(item.block.tabs, this.rowsOf(item), this.chosenTabs[item.index])
+			const rows = rowsMatching(
+				rowsInTab(item.block.tabs, this.rowsOf(item), this.chosenTabs[item.index]),
+				item.block.search ? this.searchQueries[item.index] || '' : '',
+			)
 			if (this.expanded[item.index]) {
 				return {
 					// Without the rows a highlight already shows (collection-skip).
@@ -2315,6 +2336,19 @@ export default {
 		 */
 		tabOf(item) {
 			return activeTab(item.block.tabs, this.chosenTabs[item.index])
+		},
+
+		/**
+		 * Show the rows of a table that match what the resident typed, from
+		 * its first rows.
+		 *
+		 * @param {object} item The table block.
+		 * @param {string} query What the resident typed.
+		 * @return {void}
+		 */
+		searchTable(item, query) {
+			this.searchQueries = { ...this.searchQueries, [item.index]: String(query || '') }
+			this.expanded = { ...this.expanded, [item.index]: false }
 		},
 
 		/**
@@ -2883,6 +2917,15 @@ export default {
 <style scoped>
 /* Tabs above a table, each with its count (board conduction/PtTickets): a
    row of text buttons, the chosen one underlined in the portal's accent. */
+.pq-contribution-page__search {
+	margin-block: 0 var(--nldesign-spacing-md, 12px);
+}
+
+.pq-contribution-page__search-input {
+	inline-size: 100%;
+	max-inline-size: 360px;
+}
+
 .pq-contribution-page__tabs {
 	display: flex;
 	flex-wrap: wrap;
