@@ -36,3 +36,19 @@ for (const site of ['mijn-conduction', 'mijn-commonground']) {
 test('the municipal defaults keep the formal "u"', () => {
 	assert.equal(mijnStrings.nl['What you still have to do'], 'Wat u nog moet doen')
 })
+
+// Boards conduction/PtHeader and commonground/PtHeader draw no trail above the
+// signed-in pages, and the white commonground bar keeps its ink legible.
+test('the client portals draw their signed-in pages without a breadcrumb', () => {
+	for (const site of ['mijn-conduction', 'mijn-commonground']) {
+		assert.equal(read(`lib/Settings/sites/${site}.json`).portal.ownAreaBreadcrumb, false, site)
+	}
+})
+
+test('mijn-commonground draws its header white with its on-light logo', () => {
+	const portal = read('lib/Settings/sites/mijn-commonground.json').portal
+	assert.equal(portal.tokens['--nldesign-color-header-background'], '#ffffff')
+	assert.equal(portal.tokens['--nldesign-color-header-text'], '#262d30')
+	assert.equal(portal.logoAsset, 'example-sites/commonground-logo.svg')
+	assert.ok(readFileSync(new URL('../img/example-sites/commonground-logo.svg', import.meta.url), 'utf8').includes('<svg'))
+})

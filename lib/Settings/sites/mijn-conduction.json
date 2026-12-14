@@ -11,6 +11,7 @@
 		"status": "published",
 		"kind": "site",
 		"theme": "conduction-new",
+		"ownAreaBreadcrumb": false,
 		"texts": {
 			"nl": {
 				"You wrote": "Je schreef",

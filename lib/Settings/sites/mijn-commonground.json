@@ -11,6 +11,7 @@
 		"status": "published",
 		"kind": "site",
 		"theme": "commonground",
+		"ownAreaBreadcrumb": false,
 		"logoAsset": "example-sites/commonground-logo.svg",
 		"tokens": {
 			"--nldesign-color-header-background": "#ffffff",
