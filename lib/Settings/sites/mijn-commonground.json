@@ -451,6 +451,12 @@
 							}
 						}
 					]
+				},
+				"search": {
+					"label": "Zoek een ticket",
+					"labels": {
+						"en": "Find a ticket"
+					}
 				}
 			},
 			{

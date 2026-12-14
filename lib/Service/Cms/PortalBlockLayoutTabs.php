@@ -154,8 +154,10 @@ class PortalBlockLayoutTabs {
 	 * @param mixed $labels The labels as stored.
 	 *
 	 * @return array<string, string> The labels.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 	 */
-	private function labels(mixed $labels): array {
+	public function labels(mixed $labels): array {
 		if (is_array($labels) === false) {
 			return [];
 		}
@@ -195,8 +197,10 @@ class PortalBlockLayoutTabs {
 	 * @param mixed $value The value.
 	 *
 	 * @return string The text, or ''.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 	 */
-	private function text(mixed $value): string {
+	public function text(mixed $value): string {
 		if (is_scalar($value) === false) {
 			return '';
 		}

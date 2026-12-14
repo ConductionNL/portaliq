@@ -466,6 +466,12 @@
 							}
 						}
 					]
+				},
+				"search": {
+					"label": "Zoek in tickets",
+					"labels": {
+						"en": "Search tickets"
+					}
 				}
 			},
 			{

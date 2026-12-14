@@ -4542,6 +4542,14 @@
                                     "type": "boolean",
                                     "description": "An action block's form waits behind its button: the block shows its label as a primary button and opens the form when pressed (board conduction/PtTickets)."
                                 },
+                                "search": {
+                                    "type": "object",
+                                    "description": "A search field over a collection table (board conduction/PtTickets 'Zoek in tickets'): `label` is its placeholder, per language in `labels`. It filters the table's rows on their own words; the tabs keep counting every row.",
+                                    "properties": {
+                                        "label": {"type": "string", "maxLength": 80},
+                                        "labels": {"type": "object"}
+                                    }
+                                },
                                 "tabs": {
                                     "type": "object",
                                     "description": "Tabs over a collection table, each with its count (board conduction/PtTickets): `field` names the rows' field, `items` up to six tabs, each an `id`, a `label` (per language in `labels`) and the field values it holds (`in`); a tab without `in` shows every row. The first tab shows until the resident picks another.",
