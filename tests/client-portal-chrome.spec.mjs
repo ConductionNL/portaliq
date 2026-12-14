@@ -1,0 +1,54 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+//
+// The client portals Mijn Conduction and Mijn commonground.nu address the
+// reader as "je" (Conduction voice). portaliq's own overview and inbox words use the
+// formal "u" that residents read, so both sites word them again in
+// `portal.texts.nl` (site-level copy overrides). Municipal portals keep "u".
+
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import mijnStrings from '../src/site/components/mijn/strings.js'
+import inboxStrings from '../src/site/pages/inbox/strings.js'
+
+const read = (path) => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'))
+const formal = /(^|[^\p{L}])(u|uw|U|Uw)(?=[^\p{L}]|$)/u
+
+for (const site of ['mijn-conduction', 'mijn-commonground']) {
+	test(`${site} words every formal overview and inbox default with "je"`, () => {
+		const texts = read(`lib/Settings/sites/${site}.json`).portal.texts?.nl ?? {}
+		// The inbox's school-only lines (AI translation notices) never show on these sites.
+		const shown = { ...mijnStrings.nl, ...inboxStrings.nl }
+		for (const [key, value] of Object.entries(shown)) {
+			if (!formal.test(value) || /school/i.test(key)) {
+				continue
+			}
+			assert.ok(key in texts, `${site} does not word "${key}" (default "${value}")`)
+			assert.doesNotMatch(texts[key], formal, `${site} still says "u" for "${key}"`)
+		}
+		for (const value of Object.values(texts)) {
+			assert.doesNotMatch(value, formal)
+		}
+	})
+}
+
+test('the municipal defaults keep the formal "u"', () => {
+	assert.equal(mijnStrings.nl['What you still have to do'], 'Wat u nog moet doen')
+})
+
+// Boards conduction/PtHeader and commonground/PtHeader draw no trail above the
+// signed-in pages, and the white commonground bar keeps its ink legible.
+test('the client portals draw their signed-in pages without a breadcrumb', () => {
+	for (const site of ['mijn-conduction', 'mijn-commonground']) {
+		assert.equal(read(`lib/Settings/sites/${site}.json`).portal.ownAreaBreadcrumb, false, site)
+	}
+})
+
+test('mijn-commonground draws its header white with its on-light logo', () => {
+	const portal = read('lib/Settings/sites/mijn-commonground.json').portal
+	assert.equal(portal.tokens['--nldesign-color-header-background'], '#ffffff')
+	assert.equal(portal.tokens['--nldesign-color-header-text'], '#262d30')
+	assert.equal(portal.logoAsset, 'example-sites/commonground-logo.svg')
+	assert.ok(readFileSync(new URL('../img/example-sites/commonground-logo.svg', import.meta.url), 'utf8').includes('<svg'))
+})

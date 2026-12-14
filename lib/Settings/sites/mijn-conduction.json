@@ -11,6 +11,54 @@
 		"status": "published",
 		"kind": "site",
 		"theme": "conduction-new",
+		"ownAreaBreadcrumb": false,
+		"texts": {
+			"nl": {
+				"You wrote": "Je schreef",
+				"Finish your application {name}": "Maak je aanvraag {name} af",
+				"You have nothing to do right now.": "Je hoeft nu niets te doen.",
+				"You have no messages yet.": "Je hebt nog geen berichten.",
+				"Nothing has changed on your records lately.": "Er is de laatste tijd niets veranderd aan je zaken.",
+				"Your messages could not be loaded.": "Je berichten konden niet worden geladen.",
+				"Your conversations could not be loaded.": "Je gesprekken konden niet worden geladen.",
+				"Your appointments could not be loaded.": "Je afspraken konden niet worden geladen.",
+				"Your cases could not be loaded.": "Je zaken konden niet worden geladen.",
+				"What you still have to do could not be loaded.": "Wat je nog moet doen kon niet worden geladen.",
+				"Where your case stands could not be loaded.": "Waar je zaak staat kon niet worden geladen.",
+				"You have no running cases.": "Je hebt geen lopende zaken.",
+				"You have no cases yet.": "Je hebt nog geen zaken.",
+				"What you still have to do": "Wat je nog moet doen",
+				"From you": "Van jou",
+				"Read the conditions and accept them before you download this document.": "Lees de voorwaarden en ga ermee akkoord voordat je dit document downloadt.",
+				"On whose behalf you act": "Namens wie je werkt",
+				"You are now acting for {party}.": "Je regelt nu zaken voor {party}.",
+				"You are now handling your own affairs.": "Je regelt nu je eigen zaken.",
+				"You now see the cases of everyone you act for.": "Je ziet nu de zaken van iedereen voor wie je zaken regelt.",
+				"Everyone you act for": "Iedereen voor wie je zaken regelt",
+				"Wat u nog moet doen": "Wat je nog moet doen",
+				"Your tasks could not be loaded.": "Je taken konden niet worden geladen.",
+				"{name} has been added to your case.": "{name} is toegevoegd aan je zaak.",
+				"Changes on your cases": "Wijzigingen in je zaken",
+				"Delete this message? You cannot undo this.": "Dit bericht verwijderen? Dit kun je niet ongedaan maken.",
+				"Delete {count} messages? You cannot undo this.": "{count} berichten verwijderen? Dit kun je niet ongedaan maken.",
+				"No open tasks.": "Je hebt geen open taken.",
+				"This newsletter has no items for you.": "Deze nieuwsbrief heeft geen berichten voor jou.",
+				"This task does not exist or is not yours.": "Deze taak bestaat niet of is niet van jou.",
+				"The form for this task is not available to you right now.": "Het formulier voor deze taak is nu niet voor jou beschikbaar.",
+				"You": "Jij",
+				"You can add at most 1 file.": "Je kunt maximaal 1 bestand toevoegen.",
+				"You can add at most {count} files.": "Je kunt maximaal {count} bestanden toevoegen.",
+				"Your choices are saved.": "Je keuzes zijn opgeslagen.",
+				"Your choices could not be saved. Try again.": "Je keuzes zijn niet opgeslagen. Probeer het opnieuw.",
+				"Your language choice could not be saved.": "Je taalkeuze kon niet worden opgeslagen.",
+				"Your task has been submitted. Thank you.": "Je taak is ingediend. Dank je wel.",
+				"Your answer has been sent.": "Je antwoord is verstuurd.",
+				"Go to your case": "Naar je zaak",
+				"This message does not exist or is not for you.": "Dit bericht bestaat niet of is niet voor jou.",
+				"U hoeft nu niets te doen.": "Je hoeft nu niets te doen.",
+				"U heeft nog geen berichten.": "Je hebt nog geen berichten."
+			}
+		},
 		"regions": {
 			"header": [
 				{
@@ -354,24 +402,6 @@
 						]
 					}
 				}
-			}
-		},
-		"texts": {
-			"nl": {
-				"What you still have to do": "Wat je nog moet doen",
-				"Wat u nog moet doen": "Wat je nog moet doen",
-				"You have nothing to do right now.": "Je hoeft nu niets te doen.",
-				"U hoeft nu niets te doen.": "Je hoeft nu niets te doen.",
-				"You have no messages yet.": "Je hebt nog geen berichten.",
-				"U heeft nog geen berichten.": "Je hebt nog geen berichten.",
-				"Your tasks could not be loaded.": "Je taken konden niet worden geladen.",
-				"Your cases could not be loaded.": "Je zaken konden niet worden geladen.",
-				"You have no running cases.": "Je hebt geen lopende zaken.",
-				"You have no cases yet.": "Je hebt nog geen zaken.",
-				"Your messages could not be loaded.": "Je berichten konden niet worden geladen.",
-				"What you still have to do could not be loaded.": "Wat je nog moet doen kon niet worden geladen.",
-				"You wrote": "Je schreef",
-				"From you": "Van jou"
 			}
 		}
 	},
