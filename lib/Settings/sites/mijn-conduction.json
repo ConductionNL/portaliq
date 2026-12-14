@@ -18,7 +18,7 @@
 					"widgetKey": "brandHeader",
 					"props": {
 						"lockup": true,
-						"lockupRule": false,
+						"lockupWithoutRule": true,
 						"eyebrow": "Conduction"
 					}
 				}

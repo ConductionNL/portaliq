@@ -164,7 +164,7 @@
 					<!-- A product lockup (board kvk/PtHeader): a thin rule between
 					     the logo and the portal's name, the name set as a label. -->
 					<span
-						v-if="lockup && lockupRule"
+						v-if="lockup && !lockupWithoutRule"
 						class="pq-site__lockup-rule"
 						aria-hidden="true"
 						data-testid="site-header-lockup-rule" />
@@ -524,8 +524,8 @@ export default {
 		stripePlacement: { type: String, default: '' },
 		/** The logo, a thin rule and the portal's name as a label (board kvk/PtHeader). */
 		lockup: { type: Boolean, default: false },
-		/** Whether the lockup draws its rule; false sets the name right beside the logo (board conduction/PtHeader). */
-		lockupRule: { type: Boolean, default: true },
+		/** The lockup without its rule: the name right beside the logo (board conduction/PtHeader). */
+		lockupWithoutRule: { type: Boolean, default: false },
 		/**
 		 * A small label over the portal's name, per language ({nl, en}) or one
 		 * text, such as the organisation over "Mijn Conduction" (board

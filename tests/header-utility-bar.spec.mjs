@@ -100,6 +100,30 @@ test('Mijn Zuidwaard configures the board header in both languages, the quote ou
 	assert.match(app, /:hrefFor="hrefForRoute"/)
 })
 
+test('a label stands over the portal name, and the lockup may drop its rule', async () => {
+	// board conduction/PtHeader: a small 'Conduction' over 'Mijn Conduction', no rule.
+	const props = {
+		title: 'Mijn Conduction',
+		variant: 'single',
+		lockup: true,
+		lockupWithoutRule: true,
+		eyebrow: { nl: 'Conduction', en: 'Conduction' },
+		languages: LANGUAGES,
+	}
+	const html = await renderSfc('src/site/components/BrandHeader.vue', props, STUBS)
+	assert.match(
+		html,
+		/<span class="(pq-site__title-stack(--eyebrow)? ?){2}"><span class="pq-site__eyebrow" data-testid="site-header-eyebrow">Conduction<\/span><span class="logo-text" data-testid="site-title">\s*Mijn Conduction\s*<\/span>/,
+	)
+	assert.doesNotMatch(html, /site-header-lockup-rule/)
+	const ruled = await renderSfc('src/site/components/BrandHeader.vue', { ...props, lockupWithoutRule: false }, STUBS)
+	assert.match(ruled, /site-header-lockup-rule/)
+	const plain = await renderSfc('src/site/components/BrandHeader.vue', { ...props, eyebrow: '' }, STUBS)
+	assert.doesNotMatch(plain, /site-header-eyebrow|pq-site__title-stack/)
+	const wordmark = await renderSfc('src/site/components/BrandHeader.vue', { ...props, logoOnly: true }, STUBS)
+	assert.doesNotMatch(wordmark, /site-header-eyebrow/)
+})
+
 test('a subtitle stands under the portal name in the page language, never with a wordmark', async () => {
 	// board frankendesk/PtHeader: 'Ministerie van Burgerzaken en Binnenland' under 'Mijn Lindenmark'.
 	const props = {
@@ -111,7 +135,7 @@ test('a subtitle stands under the portal name in the page language, never with a
 	const html = await renderSfc('src/site/components/BrandHeader.vue', props, STUBS)
 	assert.match(
 		html,
-		/<span class="pq-site__title-stack"><span class="logo-text" data-testid="site-title">\s*Mijn Lindenmark\s*<\/span><span class="pq-site__subtitle" data-testid="site-header-subtitle">Ministry of Civil Affairs and the Interior<\/span>/,
+		/<span class="pq-site__title-stack">(<!---->)?<span class="logo-text" data-testid="site-title">\s*Mijn Lindenmark\s*<\/span><span class="pq-site__subtitle" data-testid="site-header-subtitle">Ministry of Civil Affairs and the Interior<\/span>/,
 	)
 	const nl = await renderSfc('src/site/components/BrandHeader.vue', { ...props, languages: { ...LANGUAGES, current: 'nl' } }, STUBS)
 	assert.match(nl, /site-header-subtitle">Ministerie van Burgerzaken en Binnenland</)
