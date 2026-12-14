@@ -90,3 +90,25 @@ test('a source needs a collection, and each collection is read once', () => {
 		{ app: 'shillinq', collection: 'salesInvoices' },
 	])
 })
+
+test('a declared overview keeps its order and drops an app that does not contribute', async () => {
+	const { declaredOverviewOf } = await import('../src/site/components/mijn/home.js')
+	const contributions = [{ app: 'pipelinq' }, { app: 'stackiq' }]
+	const blocks = declaredOverviewOf([
+		{ type: 'greeting' },
+		{ type: 'figures', figures: [] },
+		{ type: 'collection', app: 'stackiq', collection: 'clientEnvironments' },
+		{ type: 'collection', app: 'shillinq', collection: 'salesInvoices' },
+		{ type: 'collection', app: 'pipelinq', collection: 'clientRequests' },
+		{ type: 'collection' },
+		null,
+	], contributions)
+	assert.deepEqual(blocks.map((b) => [b.block.type, b.contribution?.app ?? null]), [
+		['greeting', null],
+		['figures', null],
+		['collection', 'stackiq'],
+		['collection', 'pipelinq'],
+	])
+	assert.equal(declaredOverviewOf(null, contributions), null)
+	assert.equal(declaredOverviewOf([], contributions), null)
+})

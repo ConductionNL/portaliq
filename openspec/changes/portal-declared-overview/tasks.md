@@ -7,7 +7,7 @@
 
 - [ ] 2.1 `PortalOverview` projector in PHP (allowed block types, app, collection, labels per
       language), projected by `PortalShell` as `overview`; PHPUnit tests.
-- [ ] 2.2 `home.js`: `declaredOverviewOf(portal, contributions)` resolves each block to its
+- [x] 2.2 `home.js`: `declaredOverviewOf(portal, contributions)` resolves each block to its
       contribution; node tests.
 - [ ] 2.3 `MijnHome.vue` renders the declared overview when present.
 
