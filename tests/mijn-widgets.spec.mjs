@@ -745,3 +745,88 @@ test("the own changes block lists the environment's latest changes newest first,
 	assert.equal(isIncident({ type: 'incident', tone: 'change' }), false, 'the tone wins')
 	assert.equal(changeItems([{ type: 'incident', occurredAt: '2026-11-26T08:10:00Z', durationMinutes: null }], tr, (value) => value)[0].duration, '', 'an incident still running has no duration')
 })
+
+test('the own apps block lists the installed apps with version, newest version and state (REQ-CES-005)', async () => {
+	const { appItems, installedApps } = await import('../src/site/widgets/nlOwnApps/apps.js')
+	const tr = (key, vars) => {
+		let text = key
+		for (const [name, value] of Object.entries(vars || {})) {
+			text = text.split(`{${name}}`).join(String(value))
+		}
+		return text
+	}
+	const rows = [
+		{
+			id: 'env-1',
+			apps: [
+				{ appId: 'dossiq', name: 'Dossiq', installedVersion: '2.4.1', availableVersion: '2.5.0', availableVersionState: 'update', state: 'planned', plannedFor: '2026-12-18', usage: 'Dossiers van het team' },
+				{ appId: 'mail', installedVersion: '5.12.0', availableVersion: '5.12.0', availableVersionState: 'current' },
+				{ appId: 'old', installedVersion: '1.0.0', enabled: false },
+			],
+		},
+		{ id: 'env-2', apps: [{ appId: 'other', installedVersion: '1.0.0' }] },
+	]
+
+	// Scenario: An app has an update planned.
+	const items = appItems(installedApps(rows, '', 'apps'), tr, (value) => value)
+	assert.deepEqual(items.map((item) => [item.name, item.installed, item.available, item.state, item.tone]), [
+		['Dossiq', '2.4.1', '2.5.0', 'Planned 2026-12-18', 'info'],
+		['mail', '5.12.0', '5.12.0', 'Up to date', 'success'],
+	], 'an app switched off is left out')
+	assert.equal(items[0].usage, 'Dossiers van het team')
+
+	// Scenario: The app store does not answer.
+	const unread = appItems([{ appId: 'dossiq', installedVersion: '2.4.1', availableVersion: null, availableVersionState: 'unreadable' }], tr, (value) => value)[0]
+	assert.equal(unread.installed, '2.4.1', 'the installed version still shows')
+	assert.equal(unread.available, 'Cannot be read right now.')
+	assert.equal(unread.state, '')
+
+	assert.equal(appItems([{ appId: 'x', installedVersion: '1.0', availableVersionState: 'update', availableVersion: '1.1' }], tr, (v) => v)[0].state, 'Update ready')
+	assert.deepEqual(installedApps(rows, 'env-of-another-organisation', 'apps'), [], 'another organisation\'s environment finds nothing (REQ-CES-001)')
+	assert.deepEqual(installedApps(null, '', 'apps'), [])
+})
+
+test('the own back-ups block lists the latest runs and the last restore test, a failed run marked apart (REQ-CES-008)', async () => {
+	const { backupItems, backupRuns, bigSize } = await import('../src/site/widgets/nlOwnBackups/backups.js')
+	const tr = (key) => key
+	const rows = [
+		{ id: 'b1', environment: 'env-1', kind: 'daily', startedAt: '2026-12-12T02:00:00+01:00', result: 'succeeded', sizeBytes: 418000000000 },
+		{ id: 'b2', environment: 'env-1', kind: 'daily', startedAt: '2026-12-11T02:00:00+01:00', result: 'failed' },
+		{ id: 'b3', environment: 'env-1', kind: 'restore-test', startedAt: '2026-11-20T10:00:00+01:00', result: 'succeeded' },
+		{ id: 'b4', environment: 'env-2', kind: 'daily', startedAt: '2026-12-12T03:00:00+01:00', result: 'succeeded' },
+	]
+
+	// Scenario: A restore becomes a ticket needs the last back-up: it is shown newest first.
+	const runs = backupRuns(rows, '')
+	assert.deepEqual(runs.map((row) => row.id), ['b1', 'b2', 'b3'], 'newest first, one environment')
+	const shown = backupItems(runs, 5, tr, (value) => value.slice(0, 10), 'nl')
+	assert.deepEqual(shown.runs.map((item) => [item.kind, item.when, item.result, item.tone, item.size]), [
+		['Daily back-up', '2026-12-12', 'Succeeded', 'success', '418 GB'],
+		['Daily back-up', '2026-12-11', 'Failed', 'error', ''],
+	], 'the restore test is not a back-up row')
+	assert.deepEqual([shown.restoreTest.when, shown.restoreTest.result], ['2026-11-20', 'Succeeded'], 'the last restore test stands apart')
+	assert.equal(backupItems(runs, 1, tr, (value) => value).runs.length, 1, 'the limit holds')
+	assert.equal(backupItems([], 5, tr, (value) => value).restoreTest, null, 'no restore test, none shown')
+	assert.deepEqual(backupRuns(rows, 'env-of-another-organisation'), [], 'another organisation\'s environment finds nothing (REQ-CES-001)')
+	assert.equal(bigSize(1800000000000, 'nl'), '1,8 TB')
+	assert.equal(bigSize(1800000000000, 'en'), '1.8 TB')
+	assert.equal(bigSize(0, 'nl'), '')
+})
+
+test('the own domain block lists the address, certificate end and sign-in settings, leaving out what is missing (REQ-CES-010)', async () => {
+	const { domainItems, domainRecord } = await import('../src/site/widgets/nlOwnDomain/domain.js')
+	const tr = (key) => key
+	const day = (value) => (typeof value === 'string' ? value.slice(0, 10) : '')
+	const rows = [
+		{ id: 'env-1', domain: 'werkplek.noorderwaard.nl', aliases: ['www.noorderwaard.nl'], certificateEnds: '2027-03-01T00:00:00Z', identityProvider: 'Entra ID', adminSecondStep: true },
+		{ id: 'env-2', domain: 'andere.example' },
+	]
+
+	const items = domainItems(domainRecord(rows, ''), tr, day)
+	assert.deepEqual(items.map((item) => item.key), ['domain', 'aliases', 'certificateEnds', 'identityProvider', 'adminSecondStep'])
+	assert.equal(items[0].value, 'werkplek.noorderwaard.nl')
+	assert.equal(items.at(-1).value, 'Required')
+	assert.equal(domainItems({ adminSecondStep: false }, tr, day)[0].value, 'Not required')
+	assert.deepEqual(domainItems(null, tr, day), [])
+	assert.deepEqual(domainItems({ domain: '' }, tr, day), [], 'an empty value is never shown as an example')
+})
