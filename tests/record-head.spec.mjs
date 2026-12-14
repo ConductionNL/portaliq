@@ -110,7 +110,7 @@ test('the ministry case head carries board PtCase\'s two buttons, and a head but
 	assert.deepEqual(headButtons(head, 'en', ['replyToMessage']).map((b) => b.label), ['Ask a question', 'Add to your request'])
 	const page = read('src/site/pages/collections/ContributionPage.vue')
 	assert.match(page, /data-testid="record-head-actions"/)
-	assert.match(page, /:opening="item\.kind === 'cta' \? openingFor\(item\) : null"/)
+	assert.match(page, /:opening="item\.kind === 'cta'(?: \|\| \(item\.block && item\.block\.behindButton\))? \? openingFor\(item\) : null"/)
 	assert.match(page, /headOpens: true/)
 	const block = read('src/site/components/c/ActionBlock.vue')
 	assert.match(block, /v-if="!block\.headOpens"/)

@@ -12,6 +12,7 @@
 		"kind": "site",
 		"theme": "commonground",
 		"ownAreaBreadcrumb": false,
+		"headerTools": { "accountMenu": true, "notifications": "/mijn/inbox" },
 		"logoAsset": "example-sites/commonground-logo.svg",
 		"tokens": {
 			"--nldesign-color-header-background": "#ffffff",
@@ -302,6 +303,19 @@
 					"en": "Access details"
 				}
 			},
+			"badges": {
+				"pipelinq:organisationRequests": {
+					"collection": "clientRequests",
+					"where": {
+						"status": [
+							"new",
+							"open",
+							"in_progress",
+							"awaiting_customer"
+						]
+					}
+				}
+			},
 			"leaveOut": [
 				"cases",
 				"tasks",
@@ -579,6 +593,12 @@
 							}
 						}
 					]
+				},
+				"search": {
+					"label": "Zoek een ticket",
+					"labels": {
+						"en": "Find a ticket"
+					}
 				}
 			},
 			{
@@ -591,6 +611,42 @@
 				"label": "Nieuw ticket",
 				"labels": {
 					"en": "New ticket"
+				}
+			}
+		],
+		"blockNotes": [
+			{
+				"app": "pipelinq",
+				"collection": "clientRequests",
+				"type": "collection",
+				"place": "aside",
+				"display": "rows",
+				"title": "Reactietijden",
+				"text": "Afspraak | 4 uur op werkdagen\nStoring | 15 minuten, dag en nacht",
+				"translations": {
+					"en": {
+						"title": "Response times",
+						"text": "Agreement | 4 hours on working days\nOutage | 15 minutes, day and night"
+					}
+				}
+			},
+			{
+				"app": "pipelinq",
+				"collection": "clientRequests",
+				"type": "collection",
+				"place": "aside",
+				"title": "Storing?",
+				"text": "Een storing meld je dag en nacht met een ticket. Die krijgt meteen iemand.",
+				"link": {
+					"label": "Storing melden"
+				},
+				"action": "createRequest",
+				"translations": {
+					"en": {
+						"title": "Outage?",
+						"text": "Report an outage day and night with a ticket. Someone picks it up right away.",
+						"label": "Report an outage"
+					}
 				}
 			}
 		]
@@ -1068,7 +1124,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Bestellen of uitbreiden",
+							"text": "Pas je omgeving aan",
 							"level": 1
 						}
 					},
@@ -1080,7 +1136,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Meer opslag, meer licenties, een app erbij of een tweede omgeving? Vraag het hier aan. Je aanvraag wordt een ticket. Het platformteam stuurt je een voorstel en zet de wijziging pas door als je akkoord geeft.",
+							"text": "Meer licenties, meer opslag, een app of een tweede omgeving. Zet hier wat je wilt. Je aanvraag wordt een ticket en het platformteam stuurt je een voorstel. We zetten de wijziging pas door als je akkoord geeft.",
 							"lead": true
 						}
 					},
@@ -1092,7 +1148,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Prijzen en bestellen met een klik volgen later in dit portaal. Zet in je aanvraag wat je wilt, vanaf wanneer en je inkoopnummer als je dat hebt."
+							"text": "Zet in je aanvraag wat je wilt, vanaf wanneer en je inkoopnummer als je dat hebt."
 						}
 					},
 					{
@@ -1120,6 +1176,51 @@
 								"questions": "Naar je tickets"
 							}
 						}
+					},
+					{
+						"id": "cg-order-05",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 3,
+						"props": {
+							"tone": "card",
+							"heading": "Wat kun je aanvragen?",
+							"items": [
+								{
+									"text": "Meer licenties"
+								},
+								{
+									"text": "Meer opslag"
+								},
+								{
+									"text": "Een app of optie erbij"
+								},
+								{
+									"text": "Een tweede omgeving, met een eigen adres en eigen gebruikers"
+								}
+							]
+						}
+					},
+					{
+						"id": "cg-order-06",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 3,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "tint",
+							"heading": "Liever eerst een offerte?",
+							"text": "Voor je inkoopdossier maken we een offerte en een bijlage bij je overeenkomst. Zet in je aanvraag dat je een offerte wilt.",
+							"buttons": [
+								{
+									"label": "Naar je tickets",
+									"href": "/mijn/pipelinq/organisationRequests"
+								}
+							]
+						}
 					}
 				]
 			}
@@ -1141,7 +1242,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Order or extend",
+							"text": "Change your environment",
 							"level": 1
 						}
 					},
@@ -1153,7 +1254,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "More storage, more licences, an extra app or a second environment? Ask for it here. Your request becomes a ticket. The platform team sends you a proposal and only makes the change once you agree.",
+							"text": "More licences, more storage, an app or a second environment. Tell us what you want here. Your request becomes a ticket and the platform team sends you a proposal. We only make the change once you agree.",
 							"lead": true
 						}
 					},
@@ -1165,7 +1266,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Prices and one-click ordering come later in this portal. Put in your request what you want, from when, and your purchase order number if you have one."
+							"text": "Say in your request what you want, from when, and your purchase order number if you have one."
 						}
 					},
 					{
@@ -1192,6 +1293,51 @@
 								"sent": "Your request is a ticket now. You get a proposal in that ticket.",
 								"questions": "Go to your tickets"
 							}
+						}
+					},
+					{
+						"id": "cg-order-05",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 3,
+						"props": {
+							"tone": "card",
+							"heading": "What can you request?",
+							"items": [
+								{
+									"text": "More licences"
+								},
+								{
+									"text": "More storage"
+								},
+								{
+									"text": "An extra app or option"
+								},
+								{
+									"text": "A second environment, with its own address and its own users"
+								}
+							]
+						}
+					},
+					{
+						"id": "cg-order-06",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 3,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "tint",
+							"heading": "Rather have a quote first?",
+							"text": "For your purchasing file we make a quote and an annex to your agreement. Say in your request that you want a quote.",
+							"buttons": [
+								{
+									"label": "To your tickets",
+									"href": "/mijn/pipelinq/organisationRequests"
+								}
+							]
 						}
 					}
 				]

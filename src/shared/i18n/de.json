@@ -685,5 +685,9 @@
 	"Pages…": "Seiten…",
 	"Menu…": "Menü…",
 	"Open in the admin environment": "In der Verwaltungsumgebung öffnen",
-	"Save draft": "Entwurf speichern"
+	"Save draft": "Entwurf speichern",
+	"Notifications": "Benachrichtigungen",
+	"Notifications, {count} new": "Benachrichtigungen, {count} neu",
+	"Help": "Hilfe",
+	"Menu of {name}": "Menü von {name}"
 }

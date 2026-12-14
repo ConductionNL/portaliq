@@ -640,3 +640,57 @@ for (const site of ['mijn-conduction', 'mijn-commonground']) {
 		assert.equal(page.blocks[0].tabs.field, 'status')
 	})
 }
+
+// A search field over a collection table (board conduction/PtTickets 'Zoek in tickets').
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+
+const { searchIn, rowsMatching } = await import('../src/site/lib/blockLayout.js')
+
+test('a search field takes its words in the page language, or is left out', () => {
+	assert.deepEqual(searchIn({ label: 'Zoek in tickets', labels: { en: 'Search tickets' } }, 'en'), { label: 'Search tickets' })
+	assert.deepEqual(searchIn({ label: 'Zoek in tickets' }, 'nl'), { label: 'Zoek in tickets' })
+	assert.equal(searchIn({ label: '' }, 'nl'), null)
+	assert.equal(searchIn(true, 'nl'), null)
+	const page = withBlockLayout(
+		{ id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }, { type: 'action', action: 'createRequest' }] },
+		[
+			{ type: 'collection', collection: 'clientRequests', search: { label: 'Zoek in tickets' } },
+			{ type: 'action', search: { label: 'Zoek' } },
+		],
+		'pipelinq',
+		'nl',
+	)
+	assert.deepEqual(page.blocks.find((block) => block.type === 'collection').search, { label: 'Zoek in tickets' })
+	assert.equal(page.blocks.find((block) => block.type === 'action').search, undefined)
+})
+
+test('a search keeps the rows that hold every word, ignoring case and accents', () => {
+	const rows = [
+		{ id: 'T-2026-0871', title: 'Woo-publicatie blijft hangen', status: 'awaiting_customer', count: 3 },
+		{ id: 'T-2026-0866', title: 'Koppeling met het zaaksysteem geeft 502', status: 'open', nested: { title: 'woo' } },
+		{ id: 'T-2026-0859', title: 'Extra opslag voor het documentenregister', status: 'new' },
+	]
+	assert.deepEqual(rowsMatching(rows, ''), rows)
+	assert.deepEqual(rowsMatching(rows, '  ').map((row) => row.id), rows.map((row) => row.id))
+	assert.deepEqual(rowsMatching(rows, 'woo').map((row) => row.id), ['T-2026-0871'])
+	assert.deepEqual(rowsMatching(rows, 'KOPPELING 502').map((row) => row.id), ['T-2026-0866'])
+	assert.deepEqual(rowsMatching(rows, '0859').map((row) => row.id), ['T-2026-0859'])
+	assert.deepEqual(rowsMatching(rows, 'koppeling opslag'), [])
+	assert.deepEqual(rowsMatching([{ title: 'Publicatie geëxporteerd' }], 'geexporteerd').length, 1)
+	assert.deepEqual(rowsMatching(null, 'x'), [])
+})
+
+test('the page draws the search field over its table and filters the rows it shows', () => {
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	assert.match(page, /v-if="item\.block\.search && groupsOf\(item\)\.length === 0"/)
+	assert.match(page, /rowsMatching\(\s*rowsInTab\(/)
+	assert.match(page, /@input="searchTable\(item, \$event\.target\.value\)"/)
+})
+
+for (const [site, label] of [['mijn-conduction', 'Zoek in tickets'], ['mijn-commonground', 'Zoek een ticket']]) {
+	test(`${site} searches its ticket list`, () => {
+		const layout = JSON.parse(read(`lib/Settings/sites/${site}.json`)).portal.blockLayout
+		const page = withBlockLayout({ id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }] }, layout, 'pipelinq', 'nl')
+		assert.equal(page.blocks[0].search.label, label)
+	})
+}

@@ -297,7 +297,8 @@ class PortalBlockLayout {
 		if ($type === 'collection') {
 			return array_merge(
 				(new PortalBlockLayoutRows())->forEntry(entry: $entry),
-				(new PortalBlockLayoutTabs())->forEntry(entry: $entry)
+				(new PortalBlockLayoutTabs())->forEntry(entry: $entry),
+				(new PortalBlockLayoutSearch())->forEntry(entry: $entry)
 			);
 		}
 

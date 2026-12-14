@@ -373,6 +373,21 @@
 						<span class="pq-contribution-page__tab-count">{{ tab.count }}</span>
 					</button>
 				</div>
+				<!-- A search field over the rows (blockLayout `search`, board
+				     conduction/PtTickets 'Zoek in tickets'). -->
+				<div
+					v-if="item.block.search && groupsOf(item).length === 0"
+					class="pq-contribution-page__search"
+					role="search">
+					<input
+						type="search"
+						class="utrecht-textbox utrecht-textbox--html-input pq-contribution-page__search-input"
+						:aria-label="item.block.search.label"
+						:placeholder="item.block.search.label"
+						:value="searchQueries[item.index] || ''"
+						data-testid="contribution-page-search"
+						@input="searchTable(item, $event.target.value)">
+				</div>
 				<!-- The list as a PDF, when its collection opted in (cases-export-own-data-pdf). -->
 				<PdfDownloadButton
 					v-if="item.collection.exportPdf === true"
@@ -769,7 +784,7 @@
 				:t="tr"
 				:locale="lang"
 				:portalHelp="(portal && portal.help) || null"
-				:opening="item.kind === 'cta' ? openingFor(item) : null"
+				:opening="item.kind === 'cta' || (item.block && item.block.behindButton) ? openingFor(item) : null"
 				@closed="headFormClosed"
 				@created="(object, written) => afterWrite(written || item.action)" />
 
@@ -863,6 +878,7 @@ import {
 	actionNoteFor,
 	asideNotesFor,
 	blockNoteFor,
+	noteActionOpens,
 	noteForRecord,
 	notesAsk,
 } from '../../components/mijn/blockNotes.js'
@@ -878,6 +894,7 @@ import {
 	openingRow,
 	pageParts,
 	rowsInTab,
+	rowsMatching,
 	tabCounts,
 	withBlockLayout,
 } from '../../lib/blockLayout.js'
@@ -1040,6 +1057,8 @@ export default {
 			expanded: {},
 			// The tab each table with tabs shows, by block index.
 			chosenTabs: {},
+			// What the resident typed in a table's search field, per block.
+			searchQueries: {},
 			loader: null,
 			// Reads the open record again while the portal asks for it.
 			followTimer: null,
@@ -1521,6 +1540,22 @@ export default {
 				...this.ownHeadButtons.map((button) => button.action),
 				...Object.keys(this.caseOffers || {}),
 			]
+		},
+
+		/**
+		 * The calls to action a note's button can open on this page: those a
+		 * head button opens, and those whose form waits behind an action
+		 * block's button.
+		 *
+		 * @return {{head: Array<string>, forms: Array<string>}}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-person
+		 */
+		noteActionTargets() {
+			const forms = this.parts
+				.flatMap((part) => part.items)
+				.filter((item) => item.kind === 'action' && item.block?.behindButton === true && item.block?.action)
+				.map((item) => String(item.block.action))
+			return { head: this.ownHeadButtons.map((button) => button.action), forms }
 		},
 
 		ownHeadButtons() {
@@ -2056,7 +2091,7 @@ export default {
 		 * @return {object} The note, its action kept only when it can open.
 		 */
 		withOpenableAction(note) {
-			if (!note?.action || this.ownHeadButtons.some((button) => button.action === note.action)) {
+			if (!note?.action || noteActionOpens(note.action, this.noteActionTargets) !== '') {
 				return note
 			}
 			return { ...note, action: '' }
@@ -2075,6 +2110,12 @@ export default {
 			const button = this.ownHeadButtons.find((one) => one.action === action)
 			if (button) {
 				this.openFromHead(button)
+				return
+			}
+			// An action block that keeps this form behind its button opens it
+			// (board conduction/PtTickets "Meld een storing" opens "Nieuw ticket").
+			if (noteActionOpens(action, this.noteActionTargets) === 'form') {
+				this.headPick = { key: '', action, label: '', n: (this.headPick?.n || 0) + 1 }
 				return
 			}
 			// Else what the case screen offers ("intrekken" inside "Uw rechten").
@@ -2263,7 +2304,10 @@ export default {
 		 */
 		tableWindow(item) {
 			const sort = listOrder(item.block, item.collection)
-			const rows = rowsInTab(item.block.tabs, this.rowsOf(item), this.chosenTabs[item.index])
+			const rows = rowsMatching(
+				rowsInTab(item.block.tabs, this.rowsOf(item), this.chosenTabs[item.index]),
+				item.block.search ? this.searchQueries[item.index] || '' : '',
+			)
 			if (this.expanded[item.index]) {
 				return {
 					// Without the rows a highlight already shows (collection-skip).
@@ -2292,6 +2336,19 @@ export default {
 		 */
 		tabOf(item) {
 			return activeTab(item.block.tabs, this.chosenTabs[item.index])
+		},
+
+		/**
+		 * Show the rows of a table that match what the resident typed, from
+		 * its first rows.
+		 *
+		 * @param {object} item The table block.
+		 * @param {string} query What the resident typed.
+		 * @return {void}
+		 */
+		searchTable(item, query) {
+			this.searchQueries = { ...this.searchQueries, [item.index]: String(query || '') }
+			this.expanded = { ...this.expanded, [item.index]: false }
 		},
 
 		/**
@@ -2860,6 +2917,15 @@ export default {
 <style scoped>
 /* Tabs above a table, each with its count (board conduction/PtTickets): a
    row of text buttons, the chosen one underlined in the portal's accent. */
+.pq-contribution-page__search {
+	margin-block: 0 var(--nldesign-spacing-md, 12px);
+}
+
+.pq-contribution-page__search-input {
+	inline-size: 100%;
+	max-inline-size: 360px;
+}
+
 .pq-contribution-page__tabs {
 	display: flex;
 	flex-wrap: wrap;

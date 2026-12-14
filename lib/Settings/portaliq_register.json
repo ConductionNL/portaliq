@@ -3844,6 +3844,16 @@
                             "en": "Log in"
                         }
                     },
+                    "headerTools": {
+                        "title": "Header tools while signed in",
+                        "type": "object",
+                        "description": "What a designed header draws beside the signed-in person: accountMenu (the person chip opens a menu with the own area and signing out, instead of a separate sign-out link), notifications (route of the bell, which shows the inbox's unread count) and help (route of the help button).",
+                        "properties": {
+                            "accountMenu": { "type": "boolean", "default": false },
+                            "notifications": { "type": "string" },
+                            "help": { "type": "string" }
+                        }
+                    },
                     "ownAreaBreadcrumb": {
                         "title": "Breadcrumb in the own area",
                         "type": "boolean",
@@ -4596,6 +4606,14 @@
                                 "behindButton": {
                                     "type": "boolean",
                                     "description": "An action block's form waits behind its button: the block shows its label as a primary button and opens the form when pressed (board conduction/PtTickets)."
+                                },
+                                "search": {
+                                    "type": "object",
+                                    "description": "A search field over a collection table (board conduction/PtTickets 'Zoek in tickets'): `label` is its placeholder, per language in `labels`. It filters the table's rows on their own words; the tabs keep counting every row.",
+                                    "properties": {
+                                        "label": {"type": "string", "maxLength": 80},
+                                        "labels": {"type": "object"}
+                                    }
                                 },
                                 "tabs": {
                                     "type": "object",
@@ -5455,6 +5473,27 @@
                                     "shillinq:salesInvoices": {
                                         "nl": "Facturen",
                                         "en": "Invoices"
+                                    }
+                                }
+                            },
+                            "badges": {
+                                "title": "Item counts",
+                                "type": "object",
+                                "description": "A count beside a contributed page in the menu, by item name (app:page), for a page whose app declares none: the rows of the app's collection (collection), optionally only those whose field holds one of the listed values (where), read out with label ({count} open by default). A page that declares its own count keeps it. In a header menu a group's title carries the sum of its items' counts. Empty counts nothing extra.",
+                                "additionalProperties": {
+                                    "type": "object",
+                                    "required": ["collection"],
+                                    "properties": {
+                                        "collection": {"type": "string", "maxLength": 120},
+                                        "where": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}},
+                                        "label": {"type": "string", "maxLength": 120}
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "example": {
+                                    "pipelinq:organisationRequests": {
+                                        "collection": "clientRequests",
+                                        "where": {"status": ["new", "open", "in_progress", "awaiting_customer"]}
                                     }
                                 }
                             },

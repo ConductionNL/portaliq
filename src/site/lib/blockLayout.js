@@ -202,6 +202,12 @@ export function laidOut(block, entry, locale) {
 	if (tabs) {
 		changed.tabs = tabs
 	}
+	// A search field over a collection table (board conduction/PtTickets
+	// 'Zoek in tickets'): its placeholder in the page language.
+	const search = block.type === 'collection' ? searchIn(entry.search, locale) : null
+	if (search) {
+		changed.search = search
+	}
 	// An action block whose form waits behind its button (board
 	// conduction/PtTickets: the ticket list first, the form behind
 	// 'Nieuw ticket'). Only a boolean true.
@@ -636,4 +642,48 @@ export function rowsInTab(tabs, rows, chosen) {
  */
 export function activeTab(tabs, chosen) {
 	return (tabs.items.find((item) => item.id === chosen) || tabs.items[0]).id
+}
+
+/**
+ * A collection table's search field from a layout entry's `search`
+ * (`{label, labels}`): `{label}` in the page language, or null when the
+ * entry asks for none or names no words.
+ *
+ * @param {object|undefined} raw The entry's `search`.
+ * @param {string} locale The page language.
+ * @return {{label: string}|null} The search field.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+ */
+export function searchIn(raw, locale) {
+	if (!raw || typeof raw !== 'object') {
+		return null
+	}
+	const label = labelIn(raw, locale)
+	return label === '' ? null : { label }
+}
+
+/**
+ * The rows whose own words hold every word of the query, ignoring case and
+ * accents: each of a row's text and number fields counts, so the search
+ * needs no field names. An empty query keeps every row.
+ *
+ * @param {Array<object>} rows The rows.
+ * @param {string} query What the resident typed.
+ * @return {Array<object>} The rows that match.
+ */
+export function rowsMatching(rows, query) {
+	const all = Array.isArray(rows) ? rows : []
+	const fold = (text) => String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+	const words = fold(query || '').split(/\s+/).filter((word) => word !== '')
+	if (words.length === 0) {
+		return all
+	}
+	return all.filter((row) => {
+		const text = fold(
+			Object.values(row && typeof row === 'object' ? row : {})
+				.filter((value) => typeof value === 'string' || typeof value === 'number')
+				.join(' '),
+		)
+		return words.every((word) => text.includes(word))
+	})
 }

@@ -980,6 +980,92 @@ body:has(.pq-site) {
 	text-underline-offset: 3px;
 }
 
+/* The bell, help and account menu of boards conduction/PtHeader and commonground/PtHeader. */
+.pq-header-tools__action {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 44px;
+	block-size: 44px;
+	border-radius: var(--nldesign-website-border-radius, 6px);
+	color: var(--nldesign-color-primary, currentcolor);
+}
+
+.pq-header-tools__action:hover {
+	background-color: var(--nldesign-color-background-hover, Canvas);
+}
+
+.pq-header-tools__action svg {
+	inline-size: 22px;
+	block-size: 22px;
+}
+
+.pq-header-tools__count {
+	position: absolute;
+	inset-block-start: 3px;
+	inset-inline-end: 3px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-inline-size: 18px;
+	block-size: 18px;
+	padding-inline: 4px;
+	box-sizing: border-box;
+	border-radius: 999px;
+	background-color: var(--nldesign-color-primary, Highlight);
+	color: var(--nldesign-color-primary-text, HighlightText);
+	font-size: 0.6875rem;
+	font-weight: 700;
+}
+
+.pq-header-tools__account-menu {
+	position: relative;
+}
+
+.pq-header-tools__account-menu > .pq-header-tools__chip {
+	border: 0;
+	background: transparent;
+	font: inherit;
+	cursor: pointer;
+}
+
+.pq-header-tools__chevron {
+	inline-size: 16px;
+	block-size: 16px;
+}
+
+.pq-header-tools__menu-list {
+	position: absolute;
+	inset-block-start: calc(100% + 4px);
+	inset-inline-end: 0;
+	z-index: 20;
+	min-inline-size: 200px;
+	margin: 0;
+	padding: 4px;
+	list-style: none;
+	border: 1px solid var(--nldesign-color-border, GrayText);
+	border-radius: var(--nldesign-website-border-radius, 6px);
+	background-color: var(--nldesign-color-background, Canvas);
+}
+
+.pq-header-tools__menu-list :is(a, button) {
+	display: block;
+	inline-size: 100%;
+	padding: 10px 12px;
+	border: 0;
+	background: transparent;
+	color: var(--nldesign-color-text, CanvasText);
+	font: inherit;
+	text-align: start;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.pq-header-tools__menu-list :is(a, button):hover {
+	background-color: var(--nldesign-color-background-hover, Canvas);
+}
+
 .pq-header-tools__menu {
 	display: none;
 	align-items: center;
