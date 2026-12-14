@@ -47,10 +47,12 @@ test('the account menu replaces the separate sign-out button in HeaderTools', ()
 })
 
 for (const site of ['mijn-conduction', 'mijn-commonground']) {
-	test(`${site} declares the bell, help and the account menu`, () => {
+	// No help button yet: neither site has a help page to open (its help
+	// lives in the footer and beside every form).
+	test(`${site} declares the bell on the inbox and the account menu`, () => {
 		const portal = JSON.parse(read(`lib/Settings/sites/${site}.json`)).portal
 		const tools = headerToolsOf(portal.headerTools, { unread: 2 })
 		assert.equal(tools.accountMenu, true)
-		assert.deepEqual(tools.actions.map((a) => a.kind), ['notifications', 'help'])
+		assert.deepEqual(tools.actions.map((a) => [a.kind, a.route]), [['notifications', '/mijn/inbox']])
 	})
 }

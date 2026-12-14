@@ -77,6 +77,8 @@
 				:signinFailedMessage="signinFailed ? signinFailedMessage : ''"
 				:registerLabel="t('Register')"
 				:signOutLabel="t('Sign out')"
+				:headerTools="headerTools"
+				:accountMenuLabel="t('Menu of {name}')"
 				:userMenuLabel="t('User menu')"
 				:breadcrumbLabel="t('Breadcrumb')"
 				:logoLabel="t('Logo')"
@@ -636,6 +638,7 @@
 <script>
 import { defineAsyncComponent, markRaw } from 'vue'
 import BrandHeader from './components/BrandHeader.vue'
+import { headerToolsOf } from './components/chrome/headerActions.js'
 import FooterColumns from './components/FooterColumns.vue'
 import MarkdownBlock from './components/MarkdownBlock.vue'
 import WidgetGrid from './components/WidgetGrid.vue'
@@ -1988,6 +1991,19 @@ export default {
 		 */
 		accountEntry() {
 			return navEntryForRoute(this.nav, this.route)
+		},
+
+		/**
+		 * The bell, help and account menu the portal declares in `headerTools`
+		 * (boards conduction/PtHeader, commonground/PtHeader).
+		 *
+		 * @return {{accountMenu: boolean, actions: Array}} The header's signed-in tools.
+		 */
+		headerTools() {
+			return headerToolsOf(this.site?.headerTools, {
+				t: this.t,
+				unread: this.unreadCount,
+			})
 		},
 
 		/**

@@ -12,6 +12,7 @@
 		"kind": "site",
 		"theme": "commonground",
 		"ownAreaBreadcrumb": false,
+		"headerTools": { "accountMenu": true, "notifications": "/mijn/inbox" },
 		"logoAsset": "example-sites/commonground-logo.svg",
 		"tokens": {
 			"--nldesign-color-header-background": "#ffffff",

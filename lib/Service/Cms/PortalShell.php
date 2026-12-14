@@ -164,6 +164,8 @@ class PortalShell {
 			'breadcrumb'     => $this->breadcrumb(portal: $portal),
 			// The own area without a trail (boards kvk/PtHome and the other Mijn KVK pages).
 			'ownAreaBreadcrumb' => (($portal['ownAreaBreadcrumb'] ?? true) !== false),
+			// The bell, help button and account menu of a signed-in header (boards conduction/PtHeader).
+			'headerTools'    => $this->headerTools(tools: ($portal['headerTools'] ?? null)),
 			'residentMenu'   => $this->residentMenu->project(portal: $portal),
 			// How Mijn zaken draws its list (zuiddrecht-resident-pages-match-the-boards).
 			'myCases'        => $this->myCases(portal: $portal),
@@ -818,4 +820,29 @@ class PortalShell {
 
 		return trim((string)$value);
 	}//end text()
+
+	/**
+	 * The signed-in header's tools: whether the person chip opens a menu, and the routes of the
+	 * bell and help buttons. Only routes (starting with "/") pass; anything else is left out.
+	 *
+	 * @param mixed $tools The portal's `headerTools`.
+	 *
+	 * @return array<string, bool|string>|null The tools, or null when the portal declares none.
+	 */
+	private function headerTools(mixed $tools): ?array {
+		if (is_array($tools) === false) {
+			return null;
+		}
+
+		$out = ['accountMenu' => (($tools['accountMenu'] ?? false) === true)];
+		foreach (['notifications', 'help'] as $kind) {
+			$route = ($tools[$kind] ?? null);
+			if (is_string($route) === true && str_starts_with($route, '/') === true) {
+				$out[$kind] = $route;
+			}
+		}
+
+		return $out;
+	}//end headerTools()
+
 }//end class

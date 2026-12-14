@@ -65,6 +65,10 @@
 						:pillLabel="pillLabel"
 						:signedInLabel="signedInLabel"
 						:signOutLabel="signOutLabel"
+						:actions="headerTools.actions"
+						:accountMenu="headerTools.accountMenu"
+						:accountMenuLabel="accountMenuLabel"
+						:hrefFor="hrefFor"
 						:hasMenu="showNavigation && menus.length > 0"
 						:menuOpen="menuOpen"
 						:menuLabel="menuLabel"
@@ -258,6 +262,10 @@
 						:pillLabel="pillLabel"
 						:signedInLabel="signedInLabel"
 						:signOutLabel="signOutLabel"
+						:actions="headerTools.actions"
+						:accountMenu="headerTools.accountMenu"
+						:accountMenuLabel="accountMenuLabel"
+						:hrefFor="hrefFor"
 						:hasMenu="showNavigation && menus.length > 0"
 						:menuOpen="menuOpen"
 						:menuLabel="menuLabel"
@@ -460,6 +468,10 @@ export default {
 		registerLabel: { type: String, default: 'Registreren' },
 		/** The sign-out control's label. */
 		signOutLabel: { type: String, default: 'Uitloggen' },
+		/** `{accountMenu, actions}` from headerToolsOf(): the bell, help and account menu. */
+		headerTools: { type: Object, default: () => ({ accountMenu: false, actions: [] }) },
+		/** The account menu button's accessible name; {name} is the person. */
+		accountMenuLabel: { type: String, default: 'Menu van {name}' },
 		/** The account navigation's accessible name. */
 		userMenuLabel: { type: String, default: 'Gebruikersmenu' },
 		/** The breadcrumb landmark's accessible name. */
