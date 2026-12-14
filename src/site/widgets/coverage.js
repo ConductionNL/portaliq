@@ -1032,6 +1032,11 @@ export const SITE_COMPOSITIONS = [
 		why: "Storage and users in use in the signed-in visitor's own environment against the contract, above 90% an 'Almost full' data badge whose text says it and a link to extend (client-environment-status task 2, REQ-CES-006).",
 	},
 	{
+		key: 'nlOwnTiles',
+		composes: ['Card as Link', 'Data Badge'],
+		why: "The overview's row of tiles, each a link with a state in a data badge, a number read from the app that owns it and a short note; which tiles and in which order is site configuration (client-environment-status task 8, REQ-CES-013).",
+	},
+	{
 		key: 'nlOwnTeam',
 		composes: ['Data Badge'],
 		why: "The people of the signed-in visitor's own organisation with their role in a data badge, last activity and the seats in use (client-organisation-users task 2, REQ-COU-002).",

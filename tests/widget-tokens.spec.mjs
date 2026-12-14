@@ -269,6 +269,9 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// client-organisation-users task 2 (REQ-COU-002): the team as rows with a
 		// role badge; layout and theme tokens only.
 		'nlOwnTeam',
+		// client-environment-status task 8 (REQ-CES-013): the overview's tiles
+		// as a grid of bordered links with a number; layout and theme tokens only.
+		'nlOwnTiles',
 	]
 
 	for (const { key, source } of components()) {

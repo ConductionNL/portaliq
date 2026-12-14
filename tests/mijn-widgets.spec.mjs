@@ -919,3 +919,45 @@ test('the own team block says what came of an invitation (REQ-COU-003)', async (
 	assert.equal(inviteMessage('mail_not_sent', tr).ok, false)
 	assert.deepEqual(inviteMessage('', tr), { ok: false, text: 'The invitation could not be sent.' }, 'an unknown answer never reads as sent')
 })
+
+test('the overview tiles read each number from the app that owns it, in the order the site configures, and a silent source says so (REQ-CES-013)', async () => {
+	const { authoredTiles, tileItems, tileSources, MAX_TILES } = await import('../src/site/widgets/nlOwnTiles/tiles.js')
+	const tr = (key) => key
+	const conduction = authoredTiles([
+		{ label: 'Omgeving', app: 'stackiq', collection: 'clientEnvironments', value: 'availability', stateField: 'state', note: 'Beschikbaarheid deze maand', href: '/omgeving' },
+		{ label: 'Tickets', app: 'pipelinq', collection: 'clientRequests', where: { status: 'open' }, state: 'Open', note: 'Wachten op ons', href: '/tickets' },
+		{ label: 'Facturen', app: 'shillinq', collection: 'clientInvoices', where: { paid: false }, note: 'Nog te betalen', href: '/facturen' },
+		{ label: '', app: 'x', collection: 'y' },
+		{ label: 'No source', note: 'dropped' },
+	])
+	const commonground = authoredTiles([
+		{ label: 'Tickets', app: 'pipelinq', collection: 'clientRequests', where: { status: 'open' }, href: '/tickets' },
+		{ label: 'Omgeving', app: 'stackiq', collection: 'clientEnvironments', value: 'availability', href: 'javascript:alert(1)' },
+	])
+
+	// Scenario: Two portals, two rows of tiles, one code path.
+	assert.deepEqual(conduction.map((tile) => tile.label), ['Omgeving', 'Tickets', 'Facturen'], 'a tile without label or source is left out')
+	assert.deepEqual(commonground.map((tile) => tile.label), ['Tickets', 'Omgeving'], 'each portal keeps its own order')
+	assert.deepEqual(tileSources([...conduction, ...commonground]).map((source) => source.id), ['stackiq:clientEnvironments', 'pipelinq:clientRequests', 'shillinq:clientInvoices'], 'each source is read once')
+
+	const answers = {
+		'stackiq:clientEnvironments': [{ id: 'env-1', availability: 99.95, state: 'Draait' }],
+		'pipelinq:clientRequests': [{ status: 'open' }, { status: 'closed' }, { status: 'open' }, { status: 'open' }],
+		// shillinq did not answer.
+	}
+	const items = tileItems(conduction, answers, tr, 'nl')
+	assert.deepEqual(items.map((item) => [item.label, item.state, item.number, item.note, item.absent]), [
+		['Omgeving', 'Draait', '99,95', 'Beschikbaarheid deze maand', false],
+		['Tickets', 'Open', '3', 'Wachten op ons', false],
+		['Facturen', '', '', 'Not available right now.', true],
+	])
+	assert.equal(items[2].route, '/facturen', 'a silent tile keeps its link')
+	assert.equal(items[0].route, '/omgeving')
+	assert.equal(tileItems(commonground, answers, tr, 'en')[1].href, '', 'an unsafe address is no link')
+	assert.equal(tileItems(commonground, answers, tr, 'en')[0].number, '3')
+	assert.equal(tileItems(conduction, { ...answers, 'pipelinq:clientRequests': [] }, tr, 'nl')[1].number, '0', 'no rows is zero, not absent')
+	assert.equal(tileItems(conduction, { ...answers, 'pipelinq:clientRequests': null }, tr, 'nl')[1].absent, true, 'a failed read is absent')
+
+	assert.deepEqual(authoredTiles(null), [])
+	assert.equal(authoredTiles(Array.from({ length: 12 }, (_, index) => ({ label: `T${index}`, app: 'a', collection: 'c' }))).length, MAX_TILES)
+})
