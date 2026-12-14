@@ -803,6 +803,7 @@ export default {
 	background: var(--nldesign-color-background-subtle, var(--utrecht-color-grey-95, #f4f5f7));
 	font-size: 0.875rem;
 }
+
 .pq-site__utility-row {
 	display: flex;
 	flex-wrap: wrap;
@@ -811,15 +812,18 @@ export default {
 	gap: 4px 16px;
 	min-block-size: 36px;
 }
+
 .pq-site__utility-line {
 	margin: 0;
 }
+
 .pq-site__utility-tools {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 8px;
 }
+
 .pq-site__header-action {
 	white-space: nowrap;
 }
@@ -834,9 +838,11 @@ export default {
 	font-size: inherit;
 	font-weight: 700;
 }
+
 .pq-site__utility-tools :deep(.pq-site__header-languages .utrecht-alternate-lang-nav__link) {
 	min-block-size: 36px;
 }
+
 .pq-site__utility-tools :deep(.pq-header-tools__menu) {
 	border: 0;
 	background: transparent;
