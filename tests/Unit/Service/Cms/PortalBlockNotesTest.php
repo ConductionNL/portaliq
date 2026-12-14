@@ -370,7 +370,11 @@ class PortalBlockNotesTest extends TestCase {
 
 			$this->assertCount(expectedCount: 2, haystack: $notes, message: $site);
 			foreach ($notes as $note) {
-				$this->assertSame(expected: ['pipelinq', 'clientRequests', 'collection', 'aside'], actual: [$note['app'], $note['collection'], $note['type'], $note['place']], message: $site);
+				$this->assertSame(
+					expected: ['pipelinq', 'clientRequests', 'collection', 'aside'],
+					actual: [$note['app'], $note['collection'], $note['type'], $note['place']],
+					message: $site,
+				);
 				$this->assertArrayHasKey(key: 'en', array: $note['translations'], message: $site);
 				$this->assertDoesNotMatchRegularExpression(pattern: '/\b(u|uw)\b/i', string: $note['text'], message: $site);
 			}
