@@ -41,7 +41,13 @@ class PortalBlockLayoutFormTest extends TestCase {
 			entry: [
 				'form' => [
 					'steps'  => [
-						['id' => 'what', 'title' => ' Wat wil je ', 'titles' => ['en' => 'What you want', 'english' => 'x'], 'fields' => ['category', 'bad name', 3], 'extra' => 1],
+						[
+							'id'     => 'what',
+							'title'  => ' Wat wil je ',
+							'titles' => ['en' => 'What you want', 'english' => 'x'],
+							'fields' => ['category', 'bad name', 3],
+							'extra'  => 1,
+						],
 						['id' => 'confirm', 'title' => 'Bevestig', 'review' => true, 'fields' => ['title']],
 						['id' => 'no title', 'title' => 'x', 'fields' => ['title']],
 						['id' => 'empty', 'title' => 'Leeg', 'fields' => []],
@@ -82,7 +88,8 @@ class PortalBlockLayoutFormTest extends TestCase {
 			],
 			actual: $out,
 		);
-		$this->assertSame(expected: [], actual: (new PortalBlockLayoutForm())->forEntry(entry: ['form' => ['steps' => 'x', 'fields' => ['a', 'b']]]));
+		$none = ['form' => ['steps' => 'x', 'fields' => ['a', 'b']]];
+		$this->assertSame(expected: [], actual: (new PortalBlockLayoutForm())->forEntry(entry: $none));
 		$this->assertSame(expected: [], actual: (new PortalBlockLayoutForm())->forEntry(entry: []));
 	}//end testAFormKeepsItsStepsAndWords()
 
@@ -95,7 +102,7 @@ class PortalBlockLayoutFormTest extends TestCase {
 		$form = ['steps' => [['id' => 'a', 'title' => 'A', 'fields' => ['title']]]];
 		$out  = (new PortalBlockLayout())->project(
 			layout: [
-				['type' => 'collection', 'collection' => 'x', 'form' => $form],
+				['type' => 'collection', 'collection' => 'x', 'label' => 'Lijst', 'form' => $form],
 				['type' => 'action', 'collection' => '', 'behindButton' => true, 'form' => $form],
 			],
 		);

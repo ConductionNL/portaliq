@@ -139,7 +139,12 @@ class PortalBlockLayoutForm {
 				continue;
 			}
 
-			$fields = array_values(array_filter(is_array($step['fields'] ?? null) === true ? $step['fields'] : [], fn (mixed $name): bool => $this->isId(value: $name)));
+			$names = [];
+			if (is_array($step['fields'] ?? null) === true) {
+				$names = $step['fields'];
+			}
+
+			$fields = array_values(array_filter($names, fn (mixed $name): bool => $this->isId(value: $name)));
 			if ($fields !== []) {
 				$out[] = array_merge($kept, ['fields' => array_slice($fields, 0, 30)]);
 			}
