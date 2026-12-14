@@ -917,6 +917,11 @@ test('the own team block lists the people with role, last activity and seats in 
 	// Board conduction/PtTeam: the address under the name and what each role may.
 	assert.deepEqual(lines.map((line) => line.email), ['s.dewit@example.nl', ''])
 	assert.deepEqual(lines.map((line) => line.may), ['Everything, the team too', 'Everything except the team'])
+
+	// Board conduction/PtTeam: the visitor's own row is marked, only when the reader says so.
+	assert.deepEqual(lines.map((line) => line.self), [false, false])
+	const own = teamLines({ people: [{ subjectRef: 'a1', name: 'Sanne', self: true }, { subjectRef: 'b2', self: 'yes' }] }, tr, 'en')
+	assert.deepEqual(own.map((line) => line.self), [true, false])
 })
 
 test('the own team block marks a person with their initials (board conduction/PtTeam)', async () => {

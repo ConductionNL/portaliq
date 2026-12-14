@@ -12,8 +12,22 @@
 		"kind": "site",
 		"theme": "commonground",
 		"ownAreaBreadcrumb": false,
-		"pageHeads": {"shillinq:salesInvoices": {"eyebrow": "Facturen en contract", "lede": "Je factuur komt op de eerste werkdag van de maand als e-factuur (UBL) en pdf.", "translations": {"en": {"eyebrow": "Invoices and contract", "lede": "Your invoice arrives on the first working day of the month as an e-invoice (UBL) and a pdf."}}}},
-		"headerTools": { "accountMenu": true, "notifications": "/mijn/inbox" },
+		"pageHeads": {
+			"shillinq:salesInvoices": {
+				"eyebrow": "Facturen en contract",
+				"lede": "Je factuur komt op de eerste werkdag van de maand als e-factuur (UBL) en pdf.",
+				"translations": {
+					"en": {
+						"eyebrow": "Invoices and contract",
+						"lede": "Your invoice arrives on the first working day of the month as an e-invoice (UBL) and a pdf."
+					}
+				}
+			}
+		},
+		"headerTools": {
+			"accountMenu": true,
+			"notifications": "/mijn/inbox"
+		},
 		"logoAsset": "example-sites/commonground-logo.svg",
 		"tokens": {
 			"--nldesign-color-header-background": "#ffffff",
@@ -612,6 +626,111 @@
 				"label": "Nieuw ticket",
 				"labels": {
 					"en": "New ticket"
+				},
+				"form": {
+					"steps": [
+						{
+							"id": "what",
+							"title": "Wat wil je",
+							"titles": {
+								"en": "What you want"
+							},
+							"description": "Drie stappen. We nemen binnen twee werkdagen contact op met een plan en een datum.",
+							"descriptions": {
+								"en": "Three steps. We get in touch within two working days with a plan and a date."
+							},
+							"fields": [
+								"category"
+							]
+						},
+						{
+							"id": "details",
+							"title": "Details",
+							"titles": {
+								"en": "Details"
+							},
+							"fields": [
+								"title",
+								"description"
+							]
+						},
+						{
+							"id": "confirm",
+							"title": "Bevestig",
+							"titles": {
+								"en": "Confirm"
+							},
+							"review": true
+						}
+					],
+					"fields": {
+						"category": {
+							"label": "Wat vraag je aan?",
+							"labels": {
+								"en": "What are you asking for?"
+							},
+							"widget": "choices",
+							"otherLabel": "Iets anders",
+							"otherLabels": {
+								"en": "Something else"
+							},
+							"options": [
+								{
+									"value": "Sales",
+									"label": "Een app erbij",
+									"labels": {
+										"en": "An extra app"
+									},
+									"text": "In je huidige omgeving, met jouw gegevens en huisstijl.",
+									"texts": {
+										"en": "In your current environment, with your data and house style."
+									}
+								},
+								{
+									"value": "Technisch",
+									"label": "Een extra omgeving",
+									"labels": {
+										"en": "An extra environment"
+									},
+									"text": "Test of acceptatie, los van productie.",
+									"texts": {
+										"en": "Test or acceptance, apart from production."
+									}
+								},
+								{
+									"value": "Accountbeheer",
+									"label": "Meer ruimte",
+									"labels": {
+										"en": "More room"
+									},
+									"text": "Gebruikers, opslag of een hogere SLA.",
+									"texts": {
+										"en": "Users, storage or a higher SLA."
+									}
+								}
+							]
+						},
+						"title": {
+							"label": "Onderwerp",
+							"labels": {
+								"en": "Subject"
+							},
+							"placeholder": "Waar gaat het over?",
+							"placeholders": {
+								"en": "What is it about?"
+							}
+						},
+						"description": {
+							"label": "Waarvoor ga je het gebruiken?",
+							"labels": {
+								"en": "What will you use it for?"
+							},
+							"help": "Dit helpt je consultant om de juiste stappen voor te stellen.",
+							"helps": {
+								"en": "This helps your consultant suggest the right steps."
+							}
+						}
+					}
 				}
 			}
 		],

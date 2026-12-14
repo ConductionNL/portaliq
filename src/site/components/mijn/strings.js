@@ -94,6 +94,7 @@ export default {
 		'Everything, the team too': 'Alles, ook het team',
 		'Everything except the team': 'Alles behalve het team',
 		'Not signed in yet': 'Nog niet ingelogd',
+		"That's you": 'Dat ben jij',
 		'Withdraw access': 'Toegang intrekken',
 		'The change could not be saved.': 'De wijziging kon niet worden opgeslagen.',
 		// client-organisation-users task 3: invite a colleague (REQ-COU-003)
@@ -332,6 +333,7 @@ export default {
 		'Everything, the team too': 'Everything, the team too',
 		'Everything except the team': 'Everything except the team',
 		'Not signed in yet': 'Not signed in yet',
+		"That's you": "That's you",
 		'Withdraw access': 'Withdraw access',
 		'The change could not be saved.': 'The change could not be saved.',
 		// client-organisation-users task 3: invite a colleague (REQ-COU-003)
@@ -562,6 +564,7 @@ export default {
 		'Everything, the team too': "Tout, l'équipe aussi",
 		'Everything except the team': "Tout sauf l'équipe",
 		'Not signed in yet': 'Pas encore connecté',
+		"That's you": "C'est vous",
 		'Withdraw access': "Retirer l'accès",
 		'The change could not be saved.':
 			"La modification n'a pas pu être enregistrée.",
@@ -799,6 +802,7 @@ export default {
 		'Everything, the team too': 'Alles, auch das Team',
 		'Everything except the team': 'Alles außer dem Team',
 		'Not signed in yet': 'Noch nicht angemeldet',
+		"That's you": 'Das bist du',
 		'Withdraw access': 'Zugang entziehen',
 		'The change could not be saved.':
 			'Die Änderung konnte nicht gespeichert werden.',
