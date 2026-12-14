@@ -209,7 +209,18 @@ class ClientTeamService {
 		}
 
 		$actorRef   = (string)($actor['subjectRef'] ?? '');
-		$subjectRef = $this->accounts->provisionClientColleague(email: trim($email), organisation: $tenant, clientOrganisation: $organisation, role: $role, invitedBy: $actorRef);
+		$newRole    = ClientTeamRules::MEMBER;
+		if ($role === ClientTeamRules::ADMINISTRATOR) {
+			$newRole = ClientTeamRules::ADMINISTRATOR;
+		}
+
+		$subjectRef = $this->accounts->provisionClientColleague(
+			email: trim($email),
+			organisation: $tenant,
+			clientOrganisation: $organisation,
+			role: $role,
+			invitedBy: $actorRef
+		);
 		if ($subjectRef === null) {
 			return ['result' => self::FAILED, 'subjectRef' => ''];
 		}
@@ -221,7 +232,7 @@ class ClientTeamService {
 			register: 'portaliq',
 			schema: 'portalAccount',
 			id: $subjectRef,
-			detail: ['invited' => true, 'clientRole.to' => $role === ClientTeamRules::ADMINISTRATOR ? ClientTeamRules::ADMINISTRATOR : ClientTeamRules::MEMBER]
+			detail: ['invited' => true, 'clientRole.to' => $newRole]
 		);
 
 		return ['result' => self::INVITED, 'subjectRef' => $subjectRef];
