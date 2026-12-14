@@ -159,6 +159,8 @@ class PortalShell {
 			// The portal's own notes under a block an app contributes (an offer, a contract).
 			'blockNotes'     => $this->blockNotes->project(notes: ($portal['blockNotes'] ?? null)),
 			'blockLayout'    => $this->blockLayout->project(layout: ($portal['blockLayout'] ?? null)),
+			// The portal's own overview on /mijn: greeting band, figures and app blocks (portal-declared-overview).
+			'overview'       => (new PortalOverview())->project(overview: ($portal['overview'] ?? null)),
 			// The portal's own head over an open record: status badge, meta line, intro.
 			'recordHeads'    => (new PortalRecordHeads())->project(heads: ($portal['recordHeads'] ?? null)),
 			'breadcrumb'     => $this->breadcrumb(portal: $portal),

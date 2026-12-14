@@ -16,7 +16,8 @@
 		"logoAsset": "example-sites/commonground-logo.svg",
 		"tokens": {
 			"--nldesign-color-header-background": "#ffffff",
-			"--nldesign-color-header-text": "#262d30"
+			"--nldesign-color-header-text": "#262d30",
+			"--nldesign-color-page-background": "#f5f7fa"
 		},
 		"texts": {
 			"nl": {
@@ -390,9 +391,137 @@
 				}
 			}
 		},
+		"overview": [
+			{
+				"type": "greeting"
+			},
+			{
+				"type": "figures",
+				"display": "overEdge",
+				"place": "top",
+				"figures": [
+					{
+						"key": "availability",
+						"label": "Beschikbaarheid",
+						"labels": {
+							"en": "Availability"
+						},
+						"empty": "Nog niet gemeten",
+						"empties": {
+							"en": "Not measured yet"
+						},
+						"note": "beschikbaar deze maand",
+						"notes": {
+							"en": "available this month"
+						}
+					},
+					{
+						"key": "users",
+						"label": "Gebruikers",
+						"labels": {
+							"en": "Users"
+						},
+						"empty": "Nog niet bekend",
+						"empties": {
+							"en": "Not known yet"
+						},
+						"note": "gebruikers actief",
+						"notes": {
+							"en": "active users"
+						}
+					},
+					{
+						"key": "storage",
+						"label": "Opslag",
+						"labels": {
+							"en": "Storage"
+						},
+						"empty": "Nog niet bekend",
+						"empties": {
+							"en": "Not known yet"
+						},
+						"note": "opslag in gebruik",
+						"notes": {
+							"en": "storage in use"
+						}
+					},
+					{
+						"key": "apps",
+						"label": "Apps",
+						"labels": {
+							"en": "Apps"
+						},
+						"empty": "Nog niet bekend",
+						"empties": {
+							"en": "Not known yet"
+						},
+						"note": "apps aan",
+						"notes": {
+							"en": "apps on"
+						}
+					},
+					{
+						"key": "tickets",
+						"label": "Tickets",
+						"labels": {
+							"en": "Tickets"
+						},
+						"empty": "Geen open tickets",
+						"empties": {
+							"en": "No open tickets"
+						},
+						"note": "open tickets",
+						"notes": {
+							"en": "open tickets"
+						},
+						"source": {
+							"app": "pipelinq",
+							"collection": "clientRequests",
+							"where": {
+								"field": "status",
+								"in": [
+									"new",
+									"open",
+									"in_progress",
+									"awaiting_customer"
+								]
+							}
+						}
+					}
+				]
+			},
+			{
+				"type": "collection",
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"label": "Gezondheid van je omgeving",
+				"labels": {
+					"en": "Health of your environment"
+				},
+				"display": "tiles",
+				"place": "main"
+			},
+			{
+				"type": "collection",
+				"app": "pipelinq",
+				"collection": "clientRequests",
+				"label": "Open tickets",
+				"labels": {
+					"en": "Open tickets"
+				},
+				"display": "table",
+				"place": "main",
+				"limit": 5
+			},
+			{
+				"type": "inbox",
+				"place": "aside"
+			}
+		],
 		"blockLayout": [
 			{
 				"type": "richText",
+				"collection": "",
 				"app": "pipelinq",
 				"page": "organisationRequests",
 				"hidden": true
@@ -455,6 +584,7 @@
 			},
 			{
 				"type": "action",
+				"collection": "",
 				"app": "pipelinq",
 				"page": "organisationRequests",
 				"order": 2,
