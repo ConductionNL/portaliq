@@ -812,3 +812,21 @@ test('the own back-ups block lists the latest runs and the last restore test, a 
 	assert.equal(bigSize(1800000000000, 'en'), '1.8 TB')
 	assert.equal(bigSize(0, 'nl'), '')
 })
+
+test('the own domain block lists the address, certificate end and sign-in settings, leaving out what is missing (REQ-CES-010)', async () => {
+	const { domainItems, domainRecord } = await import('../src/site/widgets/nlOwnDomain/domain.js')
+	const tr = (key) => key
+	const day = (value) => (typeof value === 'string' ? value.slice(0, 10) : '')
+	const rows = [
+		{ id: 'env-1', domain: 'werkplek.noorderwaard.nl', aliases: ['www.noorderwaard.nl'], certificateEnds: '2027-03-01T00:00:00Z', identityProvider: 'Entra ID', adminSecondStep: true },
+		{ id: 'env-2', domain: 'andere.example' },
+	]
+
+	const items = domainItems(domainRecord(rows, ''), tr, day)
+	assert.deepEqual(items.map((item) => item.key), ['domain', 'aliases', 'certificateEnds', 'identityProvider', 'adminSecondStep'])
+	assert.equal(items[0].value, 'werkplek.noorderwaard.nl')
+	assert.equal(items.at(-1).value, 'Required')
+	assert.equal(domainItems({ adminSecondStep: false }, tr, day)[0].value, 'Not required')
+	assert.deepEqual(domainItems(null, tr, day), [])
+	assert.deepEqual(domainItems({ domain: '' }, tr, day), [], 'an empty value is never shown as an example')
+})
