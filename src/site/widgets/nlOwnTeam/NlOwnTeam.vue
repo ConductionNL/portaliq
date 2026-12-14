@@ -15,15 +15,17 @@
 	<div class="nl-own-team" data-testid="nl-own-team">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
 		<template v-else-if="lines.length > 0">
-			<h2 v-if="label" class="utrecht-heading-2">
-				{{ label }}
-			</h2>
-			<p
-				v-if="seats"
-				class="utrecht-paragraph"
-				data-testid="nl-own-team-seats">
-				{{ seats }}
-			</p>
+			<div class="pq-team__head">
+				<h2 v-if="label" class="utrecht-heading-2 pq-team__title">
+					{{ label }}
+				</h2>
+				<span
+					v-if="seats"
+					class="pq-team__chip"
+					data-testid="nl-own-team-seats"
+					>{{ seats }}</span
+				>
+			</div>
 			<p
 				v-if="actionFailed"
 				class="utrecht-paragraph"
@@ -351,6 +353,31 @@ export default {
 </script>
 
 <style scoped>
+/* Board conduction/PtTeam: the card's heading with the seats in use as a
+   chip on the right. */
+.pq-team__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+	margin-block-end: 0.75rem;
+}
+
+.pq-team__title {
+	margin: 0;
+}
+
+.pq-team__chip {
+	padding: 0.25rem 0.75rem;
+	border-radius: 999px;
+	background-color: var(--utrecht-data-badge-background-color, Canvas);
+	color: var(--utrecht-data-badge-color, CanvasText);
+	font-size: 0.8125rem;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
 /* Board conduction/PtTeam: a table with Name, Role, May, Last active and
    Action, mono capitals in the heads and a rule under every row. */
 .pq-team__scroll {
