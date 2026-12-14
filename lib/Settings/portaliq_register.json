@@ -5458,6 +5458,27 @@
                                     }
                                 }
                             },
+                            "badges": {
+                                "title": "Item counts",
+                                "type": "object",
+                                "description": "A count beside a contributed page in the menu, by item name (app:page), for a page whose app declares none: the rows of the app's collection (collection), optionally only those whose field holds one of the listed values (where), read out with label ({count} open by default). A page that declares its own count keeps it. In a header menu a group's title carries the sum of its items' counts. Empty counts nothing extra.",
+                                "additionalProperties": {
+                                    "type": "object",
+                                    "required": ["collection"],
+                                    "properties": {
+                                        "collection": {"type": "string", "maxLength": 120},
+                                        "where": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}},
+                                        "label": {"type": "string", "maxLength": 120}
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "example": {
+                                    "pipelinq:organisationRequests": {
+                                        "collection": "clientRequests",
+                                        "where": {"status": ["new", "open", "in_progress", "awaiting_customer"]}
+                                    }
+                                }
+                            },
                             "inHeader": {
                                 "title": "Menu in the header bar",
                                 "type": "boolean",

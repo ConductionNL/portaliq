@@ -95,6 +95,15 @@
 							<div class="ac-c-navigation__label">
 								{{ child.name }}
 							</div>
+							<span
+								v-if="child.badge"
+								class="pq-menu__badge"
+								data-testid="site-menu-badge">
+								<span aria-hidden="true">{{ child.badge }}</span>
+								<span class="pq-menu__sr">{{
+									child.badgeLabel || child.badge
+								}}</span>
+							</span>
 						</a>
 					</li>
 				</ul>

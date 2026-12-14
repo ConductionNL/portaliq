@@ -311,6 +311,19 @@
 					"en": "Access details"
 				}
 			},
+			"badges": {
+				"pipelinq:organisationRequests": {
+					"collection": "clientRequests",
+					"where": {
+						"status": [
+							"new",
+							"open",
+							"in_progress",
+							"awaiting_customer"
+						]
+					}
+				}
+			},
 			"leaveOut": [
 				"cases",
 				"tasks",
