@@ -65,6 +65,7 @@ class PortalOverview {
 	 * The displays a block may take, per block type.
 	 */
 	public const DISPLAYS = [
+		'greeting'   => ['band'],
 		'figures'    => ['row', 'overEdge'],
 		'collection' => ['list', 'table', 'tiles'],
 		'detail'     => ['pairs'],
@@ -130,6 +131,10 @@ class PortalOverview {
 		}
 
 		$one = [...$one, ...$this->figures->wording(entry: $block, field: 'label'), ...$this->options(block: $block, type: $one['type'])];
+		if ($one['type'] === 'greeting') {
+			return [...$one, ...$this->greeting(block: $block)];
+		}
+
 		if ($one['type'] !== 'figures') {
 			return $one;
 		}
@@ -172,6 +177,26 @@ class PortalOverview {
 
 		return ['type' => $type, 'app' => $app, 'collection' => $collection];
 	}//end head()
+
+	/**
+	 * What a greeting band adds: the eyebrow over the greeting, per language,
+	 * with the session's claims as {placeholders} (the site fills them), and
+	 * `showDate: false` for a band that leaves today's date out.
+	 *
+	 * @param array<mixed> $block The entry.
+	 *
+	 * @return array<string, mixed> The eyebrow and the date option.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-open-its-overview-on-a-greeting-band
+	 */
+	private function greeting(array $block): array {
+		$out = $this->figures->wording(entry: $block, field: 'eyebrow');
+		if (($block['showDate'] ?? true) === false) {
+			$out['showDate'] = false;
+		}
+
+		return $out;
+	}//end greeting()
 
 	/**
 	 * A block's display, place and limit, each only when valid.

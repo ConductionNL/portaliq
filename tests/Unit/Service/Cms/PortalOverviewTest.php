@@ -148,4 +148,34 @@ class PortalOverviewTest extends TestCase {
 			}
 		}
 	}//end testTheClientPortalsDeclareTheirBoardsOverview()
+	/**
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-open-its-overview-on-a-greeting-band
+	 */
+	public function testAGreetingBandKeepsItsEyebrowAndLeavesTheDateOut(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				[
+					'type'     => 'greeting',
+					'display'  => 'band',
+					'eyebrow'  => ' {organisationName} ',
+					'eyebrows' => ['en' => '{organisationName}', 'xx-yyy' => 'no', 'de' => ''],
+					'showDate' => false,
+				],
+			]
+		);
+
+		$this->assertSame(
+			[['type' => 'greeting', 'display' => 'band', 'eyebrow' => '{organisationName}', 'eyebrows' => ['en' => '{organisationName}'], 'showDate' => false]],
+			$blocks
+		);
+	}//end testAGreetingBandKeepsItsEyebrowAndLeavesTheDateOut()
+
+	public function testAGreetingTakesNoOtherDisplayAndKeepsItsDateByDefault(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [['type' => 'greeting', 'display' => 'overEdge', 'showDate' => 'no', 'eyebrow' => ['x']]]
+		);
+
+		$this->assertSame([['type' => 'greeting']], $blocks);
+	}//end testAGreetingTakesNoOtherDisplayAndKeepsItsDateByDefault()
+
 }//end class
