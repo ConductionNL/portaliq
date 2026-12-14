@@ -257,8 +257,16 @@ class PageChoice implements PageChoiceInterface {
 	private function restated(mixed $navigation): array {
 		$out  = [];
 		$seen = [];
-		foreach ((is_array($navigation) === true ? $navigation : []) as $entry) {
-			$page = (is_array($entry) === true ? ($entry['page'] ?? null) : null);
+		if (is_array($navigation) === false) {
+			return $out;
+		}
+
+		foreach ($navigation as $entry) {
+			$page = null;
+			if (is_array($entry) === true) {
+				$page = ($entry['page'] ?? null);
+			}
+
 			if (is_string($page) === false || isset($seen[$page]) === true) {
 				continue;
 			}
@@ -272,6 +280,13 @@ class PageChoice implements PageChoiceInterface {
 		return $out;
 	}//end restated()
 
+	/**
+	 * The pages a navigation lists, each with whether it is hidden; the first entry of a page wins.
+	 *
+	 * @param mixed $navigation The navigation as sent.
+	 *
+	 * @return array<string, bool> Hidden per listed page.
+	 */
 	private function listed(mixed $navigation): array {
 		$out = [];
 		if (is_array($navigation) === false) {

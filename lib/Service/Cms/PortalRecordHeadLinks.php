@@ -120,7 +120,11 @@ class PortalRecordHeadLinks {
 		$one    = ['label' => $label, 'route' => $route];
 		$labels = [];
 		$own    = ($link['labels'] ?? null);
-		foreach ((is_array($own) === true ? $own : []) as $locale => $word) {
+		if (is_array($own) === false) {
+			$own = [];
+		}
+
+		foreach ($own as $locale => $word) {
 			$text = $this->text(value: $word, length: self::LABEL_LENGTH);
 			if (is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1 && $text !== '') {
 				$labels[$locale] = $text;

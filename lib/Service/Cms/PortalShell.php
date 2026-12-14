@@ -143,7 +143,10 @@ class PortalShell {
 			// Greet by the session's salutation and name the previous sign-in over it
 			// (board rijkshuisstijl/PtOverview: 'Laatst ingelogd op ...', 'Welkom, mevrouw Van Dam').
 			'greetingSalutation' => (($portal['greetingSalutation'] ?? false) === true),
-			'greetingDateLine' => ((($portal['greetingDateLine'] ?? '') === 'lastLogin') ? 'lastLogin' : 'today'),
+			'greetingDateLine' => match ($portal['greetingDateLine'] ?? '') {
+				'lastLogin' => 'lastLogin',
+				default     => 'today',
+			},
 			// The line's values in bold and the organisation button under it
 			// (greeting-intro-and-organisation-chooser, board kvk/PtHome).
 			'greetingLineStrong' => $this->placeholderNames(names: ($portal['greetingLineStrong'] ?? null)),
@@ -751,12 +754,12 @@ class PortalShell {
 			$out[$key] = $this->svgPath(value: ($split[$key] ?? ''));
 		}
 
-		// inbox-mark-unread: opt-in, off unless the portal says true.
+		// Inbox-mark-unread: opt-in, off unless the portal says true.
 		$out['readOnOpen'] = (($split['readOnOpen'] ?? false) === true);
 		$out['markUnread'] = (($split['markUnread'] ?? false) === true);
-		// inbox-open-file: an Open button beside Download, opt-in.
+		// Inbox-open-file: an Open button beside Download, opt-in.
 		$out['openFiles'] = (($split['openFiles'] ?? false) === true);
-		// inbox-message-details: the letter's download again at the end, and
+		// Inbox-message-details: the letter's download again at the end, and
 		// the attachment's buttons at the set's compact height; opt-in.
 		$out['downloadAtEnd']      = (($split['downloadAtEnd'] ?? false) === true);
 		$out['compactFileButtons'] = (($split['compactFileButtons'] ?? false) === true);

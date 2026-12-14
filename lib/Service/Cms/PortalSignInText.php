@@ -234,7 +234,7 @@ class PortalSignInText {
 	private function withUnavailable(array $kept, array $page): array {
 		$source  = $page['unavailable'] ?? null;
 		$card    = $this->texts(source: $source, keys: ['title', 'text', 'note']);
-		$buttons = $this->buttons(source: (is_array($source) === true ? ($source['buttons'] ?? null) : null), keys: ['label', 'icon']);
+		$buttons = $this->buttons(source: $this->part(source: $source, key: 'buttons'), keys: ['label', 'icon']);
 		if ($buttons !== []) {
 			$card['buttons'] = $buttons;
 		}
@@ -261,12 +261,12 @@ class PortalSignInText {
 		$blocks = [];
 		foreach ((array)($page['blocks'] ?? []) as $source) {
 			$block   = $this->texts(source: $source, keys: ['tone', 'title', 'text']);
-			$buttons = $this->buttons(source: (is_array($source) === true ? ($source['buttons'] ?? null) : null), keys: ['label', 'href']);
+			$buttons = $this->buttons(source: $this->part(source: $source, key: 'buttons'), keys: ['label', 'href']);
 			if ($buttons !== []) {
 				$block['buttons'] = $buttons;
 			}
 
-			$link = $this->texts(source: (is_array($source) === true ? ($source['link'] ?? null) : null), keys: ['label', 'href']);
+			$link = $this->texts(source: $this->part(source: $source, key: 'link'), keys: ['label', 'href']);
 			if (($link['label'] ?? '') !== '' && $this->followable(href: ($link['href'] ?? '')) === true) {
 				$block['link'] = $link;
 			}
@@ -445,4 +445,20 @@ class PortalSignInText {
 
 		return trim((string)$value);
 	}//end text()
+
+	/**
+	 * One part of a sign-in text source, null when the source is not a map.
+	 *
+	 * @param mixed  $source The source.
+	 * @param string $key    The part.
+	 *
+	 * @return mixed The part, or null.
+	 */
+	private function part(mixed $source, string $key): mixed {
+		if (is_array($source) === false) {
+			return null;
+		}
+
+		return ($source[$key] ?? null);
+	}//end part()
 }//end class

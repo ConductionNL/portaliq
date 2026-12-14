@@ -237,7 +237,11 @@ class PortalBlockLayout {
 		if ($type === 'tasks') {
 			// The unfinished forms too (`drafts`, kept only as true), and the
 			// rows a checklist ticks (`doneWhen`, tasks-checklist-display).
-			$drafts = (($entry['drafts'] ?? null) === true) ? ['drafts' => true] : [];
+			$drafts = [];
+			if (($entry['drafts'] ?? null) === true) {
+				$drafts = ['drafts' => true];
+			}
+
 			// A highlight card's button as the secondary one (rijkshuisstijl/PtOverview).
 			if (($entry['button'] ?? null) === 'secondary') {
 				$drafts['button'] = 'secondary';
