@@ -1027,6 +1027,11 @@ export const SITE_COMPOSITIONS = [
 		why: "The latest back-up runs of the signed-in visitor's own environment and the last restore test, the result in a data badge whose text says it (client-environment-status task 2, REQ-CES-008).",
 	},
 	{
+		key: 'nlOwnDomain',
+		composes: ['Description List'],
+		why: "The address, certificate end and sign-in settings of the signed-in visitor's own environment as a description list (client-environment-status task 2, REQ-CES-010).",
+	},
+	{
 		key: 'nlQuickTasks',
 		composes: ['Link List', 'Card as Link'],
 		why: 'The tasks a portal is visited for, as one card of tiles ("Direct regelen").',

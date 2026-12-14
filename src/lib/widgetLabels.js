@@ -73,6 +73,7 @@ const PUBLIC_LABELS = {
 	nlOwnChanges: 'Laatste wijzigingen in je omgeving',
 	nlOwnApps: 'Apps in je omgeving',
 	nlOwnBackups: 'Back-ups van je omgeving',
+	nlOwnDomain: 'Domein en inloggen van je omgeving',
 	nlParagraph: 'Alinea',
 	nlPortalCounts: 'Aantallen',
 	nlProductFinder: 'Productzoeker',
