@@ -76,6 +76,13 @@ export default {
 		'{used} of {contracted}': '{used} van {contracted}',
 		'Almost full': 'Bijna vol',
 		'Extend': 'Uitbreiden',
+		// client-organisation-users task 2: the team block (REQ-COU-002)
+		'Administrator': 'Beheerder',
+		'Member': 'Lid',
+		'Last active {date}': 'Laatst actief {date}',
+		'{used} of {limit} seats in use': '{used} van {limit} plekken in gebruik',
+		'{used} seats in use': '{used} plekken in gebruik',
+		'Only an administrator sees the team.': 'Alleen een beheerder ziet het team.',
 		// capability-rows-said-and-planned T07: the messages on a case
 		Messages: 'Berichten',
 		'The messages could not be loaded.':
@@ -279,6 +286,13 @@ export default {
 		'{used} of {contracted}': '{used} of {contracted}',
 		'Almost full': 'Almost full',
 		'Extend': 'Extend',
+		// client-organisation-users task 2: the team block (REQ-COU-002)
+		'Administrator': 'Administrator',
+		'Member': 'Member',
+		'Last active {date}': 'Last active {date}',
+		'{used} of {limit} seats in use': '{used} of {limit} seats in use',
+		'{used} seats in use': '{used} seats in use',
+		'Only an administrator sees the team.': 'Only an administrator sees the team.',
 		// capability-rows-said-and-planned T07: the messages on a case
 		Messages: 'Messages',
 		'The messages could not be loaded.': 'The messages could not be loaded.',
@@ -476,6 +490,13 @@ export default {
 		'{used} of {contracted}': '{used} sur {contracted}',
 		'Almost full': 'Presque plein',
 		'Extend': 'Étendre',
+		// client-organisation-users task 2: the team block (REQ-COU-002)
+		'Administrator': 'Administrateur',
+		'Member': 'Membre',
+		'Last active {date}': 'Dernière activité {date}',
+		'{used} of {limit} seats in use': '{used} places utilisées sur {limit}',
+		'{used} seats in use': '{used} places utilisées',
+		'Only an administrator sees the team.': 'Seul un administrateur voit l\'équipe.',
 		Messages: 'Messages',
 		'The messages could not be loaded.': 'Les messages n\'ont pas pu être chargés.',
 		'There are no messages about this case yet.': 'Il n\'y a pas encore de messages sur ce dossier.',
@@ -657,6 +678,13 @@ export default {
 		'{used} of {contracted}': '{used} von {contracted}',
 		'Almost full': 'Fast voll',
 		'Extend': 'Erweitern',
+		// client-organisation-users task 2: the team block (REQ-COU-002)
+		'Administrator': 'Administrator',
+		'Member': 'Mitglied',
+		'Last active {date}': 'Zuletzt aktiv {date}',
+		'{used} of {limit} seats in use': '{used} von {limit} Plätzen belegt',
+		'{used} seats in use': '{used} Plätze belegt',
+		'Only an administrator sees the team.': 'Nur ein Administrator sieht das Team.',
 		Messages: 'Nachrichten',
 		'The messages could not be loaded.': 'Die Nachrichten konnten nicht geladen werden.',
 		'There are no messages about this case yet.': 'Zu diesem Vorgang gibt es noch keine Nachrichten.',

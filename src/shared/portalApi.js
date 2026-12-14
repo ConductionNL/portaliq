@@ -842,6 +842,20 @@ export function createPortalApi(config, store = {}) {
 		},
 
 		/**
+		 * The client's own team with roles and seats; only the client
+		 * administrator may read it (client-organisation-users REQ-COU-002).
+		 *
+		 * @return {Promise<{ok: boolean, status: number, team: object|null}>}
+		 */
+		async fetchTeam() {
+			const res = await fetch(`${base}/team`, {
+				headers: { Accept: 'application/json', ...portalHeader, ...authHeaders() },
+			})
+			const body = await res.json().catch(() => null)
+			return { ok: res.ok && body !== null, status: res.status, team: res.ok ? body : null }
+		},
+
+		/**
 		 * One portal task's detail through the proxy.
 		 *
 		 * @param {string} uuid The task uuid.
