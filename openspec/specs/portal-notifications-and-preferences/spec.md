@@ -230,7 +230,7 @@ write only `read`, on the bearer's own notice.
 - **GIVEN** a notice written for another resident
 - **WHEN** a resident reads their inbox
 - **THEN** that notice is not in it
-- @e2e exclude pinned by PortalInboxReaderTest::testAnotherSubjectsPortalMessageNeverAppears; the per-row check is PortalObjectReader's own
+- e2e: `tests/e2e/portal-inbox-other-resident.spec.ts`; the per-row check is also pinned by PortalInboxReaderTest::testAnotherSubjectsPortalMessageNeverAppears
 
 #### Scenario: A contributed inbox still merges
 - **GIVEN** a case app that declares an inbox collection
