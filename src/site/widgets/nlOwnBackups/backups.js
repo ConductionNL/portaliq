@@ -10,6 +10,8 @@
 // of the environment row (`nlOwnFacts`). The rows come from the shell's
 // subject-scoped read only (REQ-CES-001).
 
+import { dateLocale } from '../../components/mijn/dates.js'
+
 /**
  * A stored date-time as epoch milliseconds, or -Infinity.
  *
@@ -64,8 +66,13 @@ export function bigSize(bytes, locale = 'nl') {
 		value /= 1000
 		unit += 1
 	}
-	const text = unit >= 2 && value < 10 ? value.toFixed(1) : String(Math.max(1, Math.round(value)))
-	return `${String(locale).startsWith('en') ? text : text.replace('.', ',')} ${units[unit]}`
+	const digits = unit >= 2 && value < 10 ? 1 : 0
+	const text = new Intl.NumberFormat(dateLocale(locale), {
+		useGrouping: false,
+		minimumFractionDigits: digits,
+		maximumFractionDigits: digits,
+	}).format(digits === 1 ? value : Math.max(1, Math.round(value)))
+	return `${text} ${units[unit]}`
 }
 
 /**
