@@ -11,7 +11,7 @@
 /**
  * Whether a value is a route the shell can open: a path starting with "/".
  *
- * @param {*} value The declared value.
+ * @param {unknown} value The declared value.
  * @return {boolean} True for a route.
  */
 function isRoute(value) {

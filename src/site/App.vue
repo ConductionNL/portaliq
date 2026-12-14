@@ -638,7 +638,6 @@
 <script>
 import { defineAsyncComponent, markRaw } from 'vue'
 import BrandHeader from './components/BrandHeader.vue'
-import { headerToolsOf } from './components/chrome/headerActions.js'
 import FooterColumns from './components/FooterColumns.vue'
 import MarkdownBlock from './components/MarkdownBlock.vue'
 import WidgetGrid from './components/WidgetGrid.vue'
@@ -656,6 +655,7 @@ import {
 	routeForNav,
 	shellSections,
 } from '../shared/portalNav.js'
+import { headerToolsOf } from './components/chrome/headerActions.js'
 import { ContactPrompt } from './components/e/index.js'
 import { InstallBanner } from './components/f/index.js'
 import { portalTextIn } from './components/mijn/greeting.js'
