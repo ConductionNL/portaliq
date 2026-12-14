@@ -1022,6 +1022,11 @@ export const SITE_COMPOSITIONS = [
 		why: "The apps installed in the signed-in visitor's own environment with installed and newest version and a state in a data badge whose text says it (client-environment-status task 2, REQ-CES-005).",
 	},
 	{
+		key: 'nlOwnBackups',
+		composes: ['Data Badge'],
+		why: "The latest back-up runs of the signed-in visitor's own environment and the last restore test, the result in a data badge whose text says it (client-environment-status task 2, REQ-CES-008).",
+	},
+	{
 		key: 'nlQuickTasks',
 		composes: ['Link List', 'Card as Link'],
 		why: 'The tasks a portal is visited for, as one card of tiles ("Direct regelen").',

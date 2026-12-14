@@ -785,3 +785,30 @@ test('the own apps block lists the installed apps with version, newest version a
 	assert.deepEqual(installedApps(rows, 'env-of-another-organisation', 'apps'), [], 'another organisation\'s environment finds nothing (REQ-CES-001)')
 	assert.deepEqual(installedApps(null, '', 'apps'), [])
 })
+
+test('the own back-ups block lists the latest runs and the last restore test, a failed run marked apart (REQ-CES-008)', async () => {
+	const { backupItems, backupRuns, bigSize } = await import('../src/site/widgets/nlOwnBackups/backups.js')
+	const tr = (key) => key
+	const rows = [
+		{ id: 'b1', environment: 'env-1', kind: 'daily', startedAt: '2026-12-12T02:00:00+01:00', result: 'succeeded', sizeBytes: 418000000000 },
+		{ id: 'b2', environment: 'env-1', kind: 'daily', startedAt: '2026-12-11T02:00:00+01:00', result: 'failed' },
+		{ id: 'b3', environment: 'env-1', kind: 'restore-test', startedAt: '2026-11-20T10:00:00+01:00', result: 'succeeded' },
+		{ id: 'b4', environment: 'env-2', kind: 'daily', startedAt: '2026-12-12T03:00:00+01:00', result: 'succeeded' },
+	]
+
+	// Scenario: A restore becomes a ticket needs the last back-up: it is shown newest first.
+	const runs = backupRuns(rows, '')
+	assert.deepEqual(runs.map((row) => row.id), ['b1', 'b2', 'b3'], 'newest first, one environment')
+	const shown = backupItems(runs, 5, tr, (value) => value.slice(0, 10), 'nl')
+	assert.deepEqual(shown.runs.map((item) => [item.kind, item.when, item.result, item.tone, item.size]), [
+		['Daily back-up', '2026-12-12', 'Succeeded', 'success', '418 GB'],
+		['Daily back-up', '2026-12-11', 'Failed', 'error', ''],
+	], 'the restore test is not a back-up row')
+	assert.deepEqual([shown.restoreTest.when, shown.restoreTest.result], ['2026-11-20', 'Succeeded'], 'the last restore test stands apart')
+	assert.equal(backupItems(runs, 1, tr, (value) => value).runs.length, 1, 'the limit holds')
+	assert.equal(backupItems([], 5, tr, (value) => value).restoreTest, null, 'no restore test, none shown')
+	assert.deepEqual(backupRuns(rows, 'env-of-another-organisation'), [], 'another organisation\'s environment finds nothing (REQ-CES-001)')
+	assert.equal(bigSize(1800000000000, 'nl'), '1,8 TB')
+	assert.equal(bigSize(1800000000000, 'en'), '1.8 TB')
+	assert.equal(bigSize(0, 'nl'), '')
+})

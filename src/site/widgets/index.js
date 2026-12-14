@@ -70,6 +70,7 @@ import { metaOf as newsListMeta } from './nlNewsList/meta.js'
 import { metaOf as noteMeta } from './nlNote/meta.js'
 import { metaOf as ownAppsMeta } from './nlOwnApps/meta.js'
 import { metaOf as ownAvailabilityMeta } from './nlOwnAvailability/meta.js'
+import { metaOf as ownBackupsMeta } from './nlOwnBackups/meta.js'
 import { metaOf as ownChangesMeta } from './nlOwnChanges/meta.js'
 import { metaOf as ownFactsMeta } from './nlOwnFacts/meta.js'
 import { metaOf as ownHealthMeta } from './nlOwnHealth/meta.js'
@@ -178,6 +179,7 @@ export const metas = {
 	nlOwnAvailability: ownAvailabilityMeta,
 	nlOwnChanges: ownChangesMeta,
 	nlOwnApps: ownAppsMeta,
+	nlOwnBackups: ownBackupsMeta,
 	nlSteps: stepsMeta,
 	nlFileList: fileListMeta,
 }
