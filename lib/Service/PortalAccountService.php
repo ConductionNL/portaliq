@@ -435,6 +435,60 @@ class PortalAccountService implements PortalAccountServiceInterface {
 	}//end setClaims()
 
 	/**
+	 * The active accounts of one client organisation.
+	 *
+	 * @param string $clientOrganisation The client organisation.
+	 * @param string $organisation       The portal tenant.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md
+	 */
+	public function clientTeam(string $clientOrganisation, string $organisation): array {
+		return $this->lookup()->byClientOrganisation(clientOrganisation: $clientOrganisation, organisation: $organisation);
+	}//end clientTeam()
+
+	/**
+	 * Write the client role of an account (administrator or member).
+	 *
+	 * @param array<string, mixed> $account The account to write on.
+	 * @param string               $role    The role; anything but administrator is stored as member.
+	 *
+	 * @return bool True when the account holds the role as asked.
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md
+	 */
+	public function setClientRole(array $account, string $role): bool {
+		if ($role !== 'administrator') {
+			$role = 'member';
+		}
+
+		if (($account['clientRole'] ?? '') === $role) {
+			return true;
+		}
+
+		return $this->update(account: $account, data: ['clientRole' => $role]);
+	}//end setClientRole()
+
+	/**
+	 * Withdraw an active account's access: the row becomes `void` with the reason on it.
+	 *
+	 * @param array<string, mixed> $account The account to withdraw.
+	 * @param string               $reason  Why, kept on the row.
+	 *
+	 * @return bool True when the account is withdrawn.
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-changes-a-role-or-withdraws-access-req-cou-004
+	 */
+	public function withdraw(array $account, string $reason): bool {
+		if (($account['status'] ?? self::STATUS_ACTIVE) === self::STATUS_VOID) {
+			return true;
+		}
+
+		return $this->update(account: $account, data: ['status' => self::STATUS_VOID, 'voidReason' => $reason]);
+	}//end withdraw()
+
+	/**
 	 * Withdraw a pending account, with the reason on the row (D6).
 	 *
 	 * Only a `pending` account can be voided: an active account is somebody's
