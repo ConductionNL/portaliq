@@ -11,6 +11,11 @@
 		"status": "published",
 		"kind": "site",
 		"theme": "commonground",
+		"logoAsset": "example-sites/commonground-logo.svg",
+		"tokens": {
+			"--nldesign-color-header-background": "#ffffff",
+			"--nldesign-color-header-text": "#262d30"
+		},
 		"texts": {
 			"nl": {
 				"You wrote": "Je schreef",
