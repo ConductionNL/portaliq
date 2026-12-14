@@ -19,7 +19,8 @@
 			"--nldesign-color-page-background": "#eef2f8",
 			"--conduction-logo-header-block-size": "36px",
 			"--conduction-logo-header-inline-size": "31px",
-			"--nldesign-website-lockup-gap": "12px"
+			"--nldesign-website-lockup-gap": "12px",
+			"--pq-heading-eyebrow-mark-color": "#f36c21"
 		},
 		"texts": {
 			"nl": {
@@ -1241,7 +1242,8 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Team van je organisatie",
-							"level": 1
+							"level": 1,
+							"eyebrow": "Account en team · {organisationName}"
 						}
 					},
 					{
@@ -1288,7 +1290,8 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Your organisation's team",
-							"level": 1
+							"level": 1,
+							"eyebrow": "Account and team · {organisationName}"
 						}
 					},
 					{

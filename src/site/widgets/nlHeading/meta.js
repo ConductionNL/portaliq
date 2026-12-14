@@ -24,6 +24,7 @@ export const metaOf = {
 	fields: [
 		{ name: 'text', required: true, kind: 'string', label: 'Tekst' },
 		{ name: 'level', kind: 'number', label: 'Niveau 1 tot 6' },
+		{ name: 'eyebrow', kind: 'string', label: 'Regel boven de kop' },
 	],
 	defaultSize: { gridWidth: 12, gridHeight: 1 },
 	scope: 'public',
