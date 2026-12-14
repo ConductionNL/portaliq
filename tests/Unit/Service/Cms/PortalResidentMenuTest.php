@@ -198,4 +198,49 @@ class PortalResidentMenuTest extends TestCase {
 		);
 		$this->assertArrayNotHasKey(key: 'labels', array: (new PortalResidentMenu())->project(portal: ['residentMenu' => ['labels' => 'x']]));
 	}//end testAPortalNamesAContributedPageItsOwnWay()
+
+	/**
+	 * A portal's counts of contributed pages keep only `app:page` names with
+	 * a usable collection, a `where` of plain values and a plain label.
+	 *
+	 * @return void
+	 */
+	public function testAPortalCountsAContributedPage(): void {
+		$project = (new PortalResidentMenu())->project(
+			portal: [
+				'residentMenu' => [
+					'badges' => [
+						'pipelinq:organisationRequests' => [
+							'collection' => ' clientRequests ',
+							'where'      => [
+								'status'   => ['new', ' open ', '', ['x']],
+								'bad key!' => ['a'],
+								'kind'     => 'not a list',
+								'empty'    => [],
+							],
+							'label'      => ' {count} open ',
+							'extra'      => 'dropped',
+						],
+						'pipelinq:contracts'            => ['collection' => ''],
+						'shillinq:salesInvoices'        => ['collection' => 'bad id!'],
+						'inbox'                         => ['collection' => 'threads'],
+						'keepiq:credentialHandovers'    => 'not a count',
+						'stackiq:clientEnvironments'    => ['collection' => 'clientEnvironments'],
+					],
+				],
+			]
+		);
+		$this->assertSame(
+			expected: [
+				'pipelinq:organisationRequests' => [
+					'collection' => 'clientRequests',
+					'where'      => ['status' => ['new', 'open']],
+					'label'      => '{count} open',
+				],
+				'stackiq:clientEnvironments'    => ['collection' => 'clientEnvironments'],
+			],
+			actual: $project['badges']
+		);
+		$this->assertArrayNotHasKey(key: 'badges', array: (new PortalResidentMenu())->project(portal: ['residentMenu' => ['badges' => 'x']]));
+	}//end testAPortalCountsAContributedPage()
 }//end class
