@@ -20,6 +20,7 @@
 		class="pq-signin"
 		:class="{
 			'pq-signin--with-panel': panel,
+			'pq-signin--split': split,
 			'pq-signin--with-blocks': blocks.length > 0,
 			'pq-signin--ground': page.ground === 'primary-light',
 		}"
@@ -245,14 +246,26 @@
 			</p>
 		</div>
 
+		<!-- In the split layout (signInPage.layout "split") the panel is the
+		     brand half of the page, before the form, with a label over its
+		     title, a lead, the points, and a line of marks at its foot
+		     (boards conduction/PtSignIn, commonground/PtSignIn). -->
 		<aside
 			v-else-if="panel"
 			class="pq-signin__panel"
+			:class="panel.tone ? 'pq-signin__panel--' + panel.tone : ''"
 			:aria-label="panel.title || undefined"
 			data-testid="site-signin-panel">
+			<p v-if="panel.eyebrow" class="pq-signin__panel-eyebrow" data-testid="site-signin-panel-eyebrow">
+				<span class="pq-signin__panel-hex" aria-hidden="true" />
+				{{ panel.eyebrow }}
+			</p>
 			<h2 v-if="panel.title" class="utrecht-heading-3 pq-signin__panel-title">
 				{{ panel.title }}
 			</h2>
+			<p v-if="panel.text" class="pq-signin__panel-text" data-testid="site-signin-panel-text">
+				{{ panel.text }}
+			</p>
 			<ul class="pq-signin__points">
 				<li
 					v-for="point in panel.items"
@@ -273,6 +286,15 @@
 					</span>
 				</li>
 			</ul>
+			<ul v-if="badges.length" class="pq-signin__badges" data-testid="site-signin-panel-badges">
+				<li v-for="badge in badges" :key="badge" class="pq-signin__badge">
+					<span class="pq-signin__panel-hex" aria-hidden="true" />
+					{{ badge }}
+				</li>
+			</ul>
+			<p v-if="panel.poweredBy" class="pq-signin__powered" data-testid="site-signin-panel-powered">
+				{{ panel.poweredBy }}
+			</p>
 		</aside>
 	</div>
 </template>
@@ -374,6 +396,22 @@ export default {
 			return panel && Array.isArray(panel.items) && panel.items.length > 0
 				? panel
 				: null
+		},
+
+		/**
+		 * The split layout: the panel as the brand half of the page and the
+		 * ways in on a card beside it. Only with a panel to show.
+		 *
+		 * @return {boolean}
+		 */
+		split() {
+			return this.page.layout === 'split' && this.panel !== null && this.blocks.length === 0
+		},
+
+		/** @return {Array<string>} The marks at the panel's foot. */
+		badges() {
+			const badges = this.panel?.badges
+			return Array.isArray(badges) ? badges.filter((badge) => typeof badge === 'string' && badge !== '') : []
 		},
 	},
 

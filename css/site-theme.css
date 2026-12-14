@@ -1553,6 +1553,151 @@ body:has(.pq-site) {
 }
 
 /*
+ * THE SPLIT SIGN-IN PAGE (signInPage.layout "split", boards
+ * conduction/PtSignIn and commonground/PtSignIn): the panel is the brand
+ * half of the page, the ways in stand on a white card on a light ground.
+ * A set colours the panel with the tokens below; `tone: "accent"` takes the
+ * set's accent instead of its primary colour.
+ */
+.pq-signin--split {
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 0;
+	align-items: stretch;
+	padding-block: 0;
+	background-color: var(--nldesign-website-signin-ground, var(--nldesign-color-background-subtle, Canvas));
+}
+
+.pq-signin--split .pq-signin__panel {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	order: -1;
+	padding: 56px 72px;
+	border-radius: 0;
+	background-color: var(
+		--nldesign-website-signin-panel-background,
+		var(--nldesign-color-primary, var(--nldesign-color-footer-background))
+	);
+	color: var(--nldesign-website-signin-panel-color, var(--nldesign-color-primary-text, Canvas));
+}
+
+.pq-signin--split .pq-signin__panel--accent {
+	background-color: var(
+		--nldesign-website-signin-panel-accent-background,
+		var(--thematiq-accent-color, var(--nldesign-color-secondary, var(--nldesign-color-primary)))
+	);
+	color: var(
+		--nldesign-website-signin-panel-accent-color,
+		var(--thematiq-accent-text-color, var(--nldesign-color-primary))
+	);
+}
+
+.pq-signin--split .pq-signin__panel-title.utrecht-heading-3 {
+	margin: 0;
+	font-size: var(--nldesign-website-signin-panel-title-size, 2.75rem);
+	line-height: 1.1;
+}
+
+.pq-signin__panel-eyebrow {
+	position: relative;
+	z-index: 1;
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	font-family: var(--nldesign-website-eyebrow-font-family, 'IBM Plex Mono', monospace);
+	font-size: 0.75rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	opacity: 0.9;
+}
+
+.pq-signin__panel-hex {
+	display: inline-block;
+	flex: none;
+	inline-size: 10px;
+	block-size: 12px;
+	background-color: var(--nldesign-website-signin-panel-hex, currentcolor);
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+.pq-signin__panel-text {
+	position: relative;
+	z-index: 1;
+	margin: 0;
+	font-size: 1.125rem;
+	line-height: 1.55;
+	opacity: 0.9;
+}
+
+.pq-signin__badges {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 24px;
+	margin: auto 0 0;
+	padding: 24px 0 0;
+	list-style: none;
+	font-family: var(--nldesign-website-eyebrow-font-family, 'IBM Plex Mono', monospace);
+	font-size: 0.6875rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.pq-signin__badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.pq-signin__powered {
+	position: relative;
+	z-index: 1;
+	margin: auto 0 0;
+	padding-block-start: 24px;
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+.pq-signin__badges + .pq-signin__powered {
+	margin-block-start: 0;
+}
+
+.pq-signin--split .pq-signin__main {
+	align-self: center;
+	justify-self: center;
+	box-sizing: border-box;
+	inline-size: min(440px, calc(100% - 64px));
+	margin-block: 56px;
+	padding: 40px;
+	border: 1px solid var(--nldesign-color-border, currentcolor);
+	border-radius: var(--nldesign-website-signin-card-radius, 10px);
+	background-color: var(--nldesign-color-background, Canvas);
+}
+
+.pq-signin--split .pq-signin__title.utrecht-heading-1 {
+	font-size: 1.75rem;
+}
+
+.pq-signin--split .pq-signin__card {
+	padding: 0;
+	border: 0;
+	box-shadow: none;
+	background: none;
+}
+
+@media (max-width: 1023px) {
+	.pq-signin--split {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.pq-signin--split .pq-signin__panel {
+		padding: 40px 24px;
+	}
+}
+
+/*
  * THE RESIDENT MENU AS THE SCHOOL DESIGNS DRAW IT
  * (resident-menu-badges-and-cards, G-05, G-06).
  *
