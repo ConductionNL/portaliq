@@ -1,0 +1,55 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+//
+// The client portal boards draw every own-area page with an eyebrow above
+// its title and a lede under it (conduction/PtDocuments, PtMessages,
+// commonground/PtInvoices). A portal words them in `pageHeads`.
+
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { pageHeadFor } from '../src/site/lib/pageHead.js'
+
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+const heads = {
+	inbox: { eyebrow: 'Berichten', lede: 'Gesprekken met je team.', translations: { en: { lede: 'Conversations with your team.' } } },
+	'pipelinq:contracts': { lede: 'Je contract.' },
+	empty: { eyebrow: '  ' },
+}
+
+test('a special section finds its head by its section, an app page by its key', () => {
+	assert.deepEqual(pageHeadFor(heads, { key: '__inbox__', special: 'inbox' }, 'nl'), { eyebrow: 'Berichten', lede: 'Gesprekken met je team.' })
+	assert.deepEqual(pageHeadFor(heads, { key: 'pipelinq:contracts' }, 'nl'), { eyebrow: '', lede: 'Je contract.' })
+})
+
+test('the page language wins per word, by locale or by language', () => {
+	assert.deepEqual(pageHeadFor(heads, { special: 'inbox' }, 'en-GB'), { eyebrow: 'Berichten', lede: 'Conversations with your team.' })
+})
+
+test('no heads, no entry, an unknown page or only blanks give null', () => {
+	assert.equal(pageHeadFor(null, { special: 'inbox' }, 'nl'), null)
+	assert.equal(pageHeadFor(heads, null, 'nl'), null)
+	assert.equal(pageHeadFor(heads, { key: 'shillinq:salesInvoices' }, 'nl'), null)
+	assert.equal(pageHeadFor(heads, { key: 'empty' }, 'nl'), null)
+})
+
+test('AccountArea draws the eyebrow above the title and the lede under it', () => {
+	const vue = read('src/site/components/AccountArea.vue')
+	const eyebrow = vue.indexOf('data-testid="site-account-eyebrow"')
+	const title = vue.indexOf('data-testid="site-account-title"', eyebrow)
+	const lede = vue.indexOf('data-testid="site-account-lede"', title)
+	assert.ok(eyebrow > 0 && title > eyebrow && lede > title)
+})
+
+const formal = /(^|[^\p{L}])(u|uw|U|Uw)(?=[^\p{L}]|$)/u
+for (const [site, keys] of [['mijn-conduction', ['inbox', 'pipelinq:contracts']], ['mijn-commonground', ['shillinq:salesInvoices']]]) {
+	test(`${site} words its page heads with "je", in Dutch and English`, () => {
+		const own = JSON.parse(read(`lib/Settings/sites/${site}.json`)).portal.pageHeads
+		assert.deepEqual(Object.keys(own), keys)
+		for (const head of Object.values(own)) {
+			assert.ok(head.lede && head.translations.en.lede)
+			assert.doesNotMatch(head.lede, formal)
+			assert.doesNotMatch(head.lede, /—/)
+		}
+	})
+}

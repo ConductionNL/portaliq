@@ -164,6 +164,14 @@
 			</template>
 
 			<template v-else-if="entry">
+				<!-- The portal's eyebrow and lede around the title (pageHeads,
+				     boards conduction/PtDocuments, PtMessages). -->
+				<p
+					v-if="!ownsHeading && !pageTitled && pageHead && pageHead.eyebrow"
+					class="pq-account__eyebrow"
+					data-testid="site-account-eyebrow">
+					{{ pageHead.eyebrow }}
+				</p>
 				<h1
 					v-if="!ownsHeading && !pageTitled"
 					id="site-account-title"
@@ -171,6 +179,12 @@
 					data-testid="site-account-title">
 					{{ entry.label }}
 				</h1>
+				<p
+					v-if="!ownsHeading && !pageTitled && pageHead && pageHead.lede"
+					class="utrecht-paragraph pq-account__lede"
+					data-testid="site-account-lede">
+					{{ pageHead.lede }}
+				</p>
 				<PageHelp
 					v-if="sectionHelpText && !pageTitled"
 					:text="sectionHelpText" />
@@ -212,6 +226,7 @@ import {
 	routeForNav,
 } from '../../shared/portalNav.js'
 import { sectionOf } from '../lib/help.js'
+import { pageHeadFor } from '../lib/pageHead.js'
 import { menuCurrentRoute } from '../lib/residentMenu.js'
 import { authenticationIn } from '../lib/signInText.js'
 import { isFormPage, pageOwnsHeading, sitePageLoader } from '../pages/registry.js'
@@ -340,6 +355,15 @@ export default {
 				nav: this.nav,
 				contributions: this.contributions,
 			})
+		},
+
+		/**
+		 * The portal's eyebrow and lede for the page on screen (pageHeads), or null.
+		 *
+		 * @return {{eyebrow: string, lede: string}|null} The words.
+		 */
+		pageHead() {
+			return pageHeadFor(this.portal?.pageHeads, this.entry, this.locale)
 		},
 
 		/**

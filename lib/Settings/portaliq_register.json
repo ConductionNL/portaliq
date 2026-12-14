@@ -3854,6 +3854,19 @@
                             "help": { "type": "string" }
                         }
                     },
+                    "pageHeads": {
+                        "title": "Words around an own-area page's title",
+                        "type": "object",
+                        "description": "Per page of the own area, keyed by its section (inbox, details) or app:page key: an eyebrow above the title and a lede under it, with translations per language ({en: {eyebrow, lede}}).",
+                        "additionalProperties": {
+                            "type": "object",
+                            "properties": {
+                                "eyebrow": { "type": "string" },
+                                "lede": { "type": "string" },
+                                "translations": { "type": "object" }
+                            }
+                        }
+                    },
                     "ownAreaBreadcrumb": {
                         "title": "Breadcrumb in the own area",
                         "type": "boolean",

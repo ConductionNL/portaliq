@@ -319,6 +319,35 @@ class PortalShellTest extends TestCase {
 	}//end testTheHeaderToolsPassOnlyRoutesAndATrueAccountMenu()
 
 	/**
+	 * The page heads keep trimmed eyebrows and ledes per page key, and their translations.
+	 *
+	 * @return void
+	 */
+	public function testThePageHeadsKeepOnlyTrimmedWordsPerPage(): void {
+		$shell = new PortalShell();
+
+		$this->assertSame(expected: [], actual: $shell->project(portal: [])['pageHeads']);
+		$this->assertSame(
+			expected: [
+				'inbox' => [
+					'eyebrow'      => 'Berichten',
+					'lede'         => 'Gesprekken.',
+					'translations' => ['en' => ['lede' => 'Conversations.']],
+				],
+			],
+			actual: $shell->project(
+				portal: [
+					'pageHeads' => [
+						'inbox' => ['eyebrow' => ' Berichten ', 'lede' => 'Gesprekken.', 'extra' => 'x', 'translations' => ['en' => ['lede' => 'Conversations.'], 'de' => ['lede' => ' ']]],
+						'blank' => ['eyebrow' => ''],
+						0       => ['lede' => 'No key.'],
+					],
+				]
+			)['pageHeads']
+		);
+	}//end testThePageHeadsKeepOnlyTrimmedWordsPerPage()
+
+	/**
 	 * The own area keeps its trail unless the portal says false.
 	 *
 	 * @spec openspec/changes/own-area-without-trail/specs/site-navigation/spec.md#requirement-a-portal-may-show-its-own-area-without-a-breadcrumb
