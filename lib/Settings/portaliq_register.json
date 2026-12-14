@@ -5886,11 +5886,17 @@
                                             "staffLink": {"type": "object", "description": "A line for staff with a link to where they work.", "properties": {"text": {"type": "string"}, "label": {"type": "string"}, "href": {"type": "string"}}}
                                         }
                                     },
+                                    "layout": {"title": "Layout", "type": "string", "description": "split draws the side panel beside the sign-in cards on a wide screen, as the client portals' boards do. Empty keeps the cards alone."},
                                     "panel": {
                                         "title": "Side panel",
                                         "type": "object",
                                         "description": "A panel beside the cards with what the visitor finds after signing in.",
                                         "properties": {
+                                            "eyebrow": {"title": "Eyebrow", "type": "string", "description": "A short line above the panel's heading, such as the portal's name."},
+                                            "text": {"title": "Text", "type": "string", "description": "One or two sentences under the panel's heading."},
+                                            "tone": {"title": "Tone", "type": "string", "description": "The panel's colour: accent draws it on the set's accent ground. Empty keeps the primary ground."},
+                                            "badges": {"title": "Badges", "type": "array", "description": "Short labels under the points, such as the standards the portal meets.", "items": {"type": "string"}},
+                                            "poweredBy": {"title": "Powered by", "type": "string", "description": "The line at the panel's foot, such as powered by Conduction."},
                                             "title": {
                                                 "title": "Heading",
                                                 "type": "string",
