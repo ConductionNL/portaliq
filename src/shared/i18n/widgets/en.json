@@ -162,5 +162,7 @@
 	"Apps in your environment": "Apps in your environment",
 	"The apps installed in your own environment with their version, the newest version and a state.": "The apps installed in your own environment with their version, the newest version and a state.",
 	"Back-ups of your environment": "Back-ups of your environment",
-	"The latest back-up runs of your own environment and the last restore test, each with its result.": "The latest back-up runs of your own environment and the last restore test, each with its result."
+	"The latest back-up runs of your own environment and the last restore test, each with its result.": "The latest back-up runs of your own environment and the last restore test, each with its result.",
+	"Storage and users of your environment": "Storage and users of your environment",
+	"Storage and users in use in your own environment, against what your contract holds.": "Storage and users in use in your own environment, against what your contract holds."
 }

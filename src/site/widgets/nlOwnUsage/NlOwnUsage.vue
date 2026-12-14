@@ -1,0 +1,211 @@
+<!--
+  - SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+  - SPDX-License-Identifier: EUPL-1.2
+  -->
+
+<!--
+	Storage and users in use in one of the visitor's own environments, against
+	the contract, on a CMS page (client-environment-status task 2,
+	REQ-CES-006). In use comes from the visitor's own `clientEnvironments` row
+	(stackiq); contracted storage and licences from an optional second
+	collection (the client's subscription, design.md Q4) with the field names
+	the placement gives. Above 90% of the contract a line takes the warning
+	tone, says "Almost full" and links to extending. Without a contracted
+	figure a line shows the number in use only. A failed read says "Not
+	available right now." (REQ-CES-011). Signed out the widget shows a sign-in
+	prompt and reads nothing (REQ-SNW-012).
+-->
+<template>
+	<div class="nl-own-usage" data-testid="nl-own-usage">
+		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
+		<template v-else-if="lines.length > 0">
+			<h2 v-if="label" class="utrecht-heading-2">
+				{{ label }}
+			</h2>
+			<ul class="pq-usage">
+				<li
+					v-for="item in lines"
+					:key="item.key"
+					class="pq-usage__row"
+					:class="{ 'pq-usage__row--warning': item.warning }"
+					data-testid="nl-own-usage-row">
+					<span class="pq-usage__title">{{ item.title }}</span>
+					<span class="pq-usage__figure">{{ item.figure }}</span>
+					<span v-if="item.percent" class="pq-usage__meta">{{ item.percent }}</span>
+					<DataBadge v-if="item.warning" :text="tr('Almost full')" state="warning" />
+					<a
+						v-if="item.warning && extendLink"
+						class="utrecht-link pq-usage__extend"
+						:href="extendLink"
+						data-testid="nl-own-usage-extend">{{ tr('Extend') }}</a>
+					<span
+						v-if="item.share !== null"
+						class="pq-usage__bar"
+						aria-hidden="true">
+						<span class="pq-usage__fill" :style="{ inlineSize: `${Math.round(item.share * 100)}%` }" />
+					</span>
+				</li>
+			</ul>
+		</template>
+		<p
+			v-else-if="failed"
+			class="utrecht-paragraph"
+			data-testid="nl-own-usage-failed">
+			{{ tr('Not available right now.') }}
+		</p>
+		<p
+			v-else-if="!loading"
+			class="utrecht-paragraph"
+			data-testid="nl-own-usage-none">
+			{{ tr('There is nothing to show here yet.') }}
+		</p>
+	</div>
+</template>
+
+<script>
+import DataBadge from '../../components/mijn/DataBadge.vue'
+import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
+import { mijnTranslator } from '../../components/mijn/rows.js'
+import { ownCollection, ownRows } from '../ownData.js'
+import ownRowsMixin from '../ownRowsMixin.js'
+import { contractedFigures, extendHref, usageEnvironment, usageLines } from './usage.js'
+
+import '@utrecht/paragraph-css/dist/index.css'
+
+/**
+ * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-storage-and-licences-in-use-against-the-contract-req-ces-006
+ */
+export default {
+	name: 'NlOwnUsage',
+
+	components: { DataBadge, SignInPrompt },
+
+	mixins: [ownRowsMixin],
+
+	props: {
+		/** The app whose collection holds the client's subscription (contracted figures), or ''. */
+		contractApp: { type: String, default: '' },
+		/** That collection's id, or ''. */
+		contractCollection: { type: String, default: '' },
+		/** The subscription field with the contracted storage in bytes. */
+		storageField: { type: String, default: '' },
+		/** The subscription field with the contracted number of licences. */
+		licencesField: { type: String, default: '' },
+		/** Where "Extend" leads (`client-plan-order`): a path on this site or an http(s) address. */
+		extendHref: { type: String, default: '' },
+	},
+
+	data() {
+		return { contractRows: null }
+	},
+
+	computed: {
+		/**
+		 * @return {Array<object>} The storage and users lines.
+		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-storage-and-licences-in-use-against-the-contract-req-ces-006
+		 */
+		lines() {
+			const environment = usageEnvironment(this.rows, this.routeParam)
+			const contracted = contractedFigures(this.contractRows, environment, {
+				storageField: this.storageField,
+				licencesField: this.licencesField,
+			})
+			return usageLines(environment, contracted, this.tr, this.mijn?.locale || this.locale)
+		},
+
+		/**
+		 * @return {string} The address "Extend" opens, or '' when none is safe.
+		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-storage-and-licences-in-use-against-the-contract-req-ces-006
+		 */
+		extendLink() {
+			return extendHref(this.extendHref)
+		},
+
+		/**
+		 * @return {(key: string, vars?: object) => string} The translator.
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+		 */
+		tr() {
+			return mijnTranslator(
+				this.mijn?.t || null,
+				this.mijn?.locale || this.locale,
+			)
+		},
+	},
+
+	watch: {
+		/**
+		 * Read the contract again when the shell's contributions change.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-storage-and-licences-in-use-against-the-contract-req-ces-006
+		 */
+		'mijn.contributions': function () {
+			this.loadContract()
+		},
+	},
+
+	mounted() {
+		this.loadContract()
+	},
+
+	methods: {
+		/**
+		 * Read the client's subscription rows when the placement names them;
+		 * a failed or absent read leaves the contracted figures out.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-storage-and-licences-in-use-against-the-contract-req-ces-006
+		 */
+		async loadContract() {
+			const collection = this.signedIn && this.contractApp && this.contractCollection
+				? ownCollection(this.mijn, this.contractApp, this.contractCollection)
+				: null
+			this.contractRows = collection ? await ownRows(this.mijn, collection) : null
+		},
+	},
+}
+</script>
+
+<style scoped>
+.pq-usage {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pq-usage__row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.25rem 0.75rem;
+	padding-block: 0.5rem;
+	border-block-end: 1px solid var(--nldesign-website-record-pairs-rule-color, color-mix(in srgb, CanvasText 6%, Canvas));
+}
+
+.pq-usage__title {
+	flex: 1 1 8rem;
+}
+
+.pq-usage__meta {
+	color: var(--utrecht-document-muted-color, inherit);
+	font-size: 0.875rem;
+}
+
+.pq-usage__bar {
+	display: block;
+	flex: 1 0 100%;
+	block-size: 0.375rem;
+	background: color-mix(in srgb, CanvasText 8%, Canvas);
+}
+
+.pq-usage__fill {
+	display: block;
+	block-size: 100%;
+	background: var(--utrecht-link-color, CanvasText);
+}
+
+.pq-usage__row--warning .pq-usage__fill {
+	background: var(--denhaag-data-badge-warning-background-color, #b35900);
+}
+</style>

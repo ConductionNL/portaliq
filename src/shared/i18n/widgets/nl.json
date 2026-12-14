@@ -162,5 +162,7 @@
 	"Apps in your environment": "Apps in je omgeving",
 	"The apps installed in your own environment with their version, the newest version and a state.": "De apps die in je eigen omgeving staan, met hun versie, de nieuwste versie en een status.",
 	"Back-ups of your environment": "Back-ups van je omgeving",
-	"The latest back-up runs of your own environment and the last restore test, each with its result.": "De laatste back-ups van je eigen omgeving en de laatste terugzettest, elk met het resultaat."
+	"The latest back-up runs of your own environment and the last restore test, each with its result.": "De laatste back-ups van je eigen omgeving en de laatste terugzettest, elk met het resultaat.",
+	"Storage and users of your environment": "Opslag en gebruikers van je omgeving",
+	"Storage and users in use in your own environment, against what your contract holds.": "Opslag en gebruikers in gebruik in je eigen omgeving, naast wat je contract biedt."
 }

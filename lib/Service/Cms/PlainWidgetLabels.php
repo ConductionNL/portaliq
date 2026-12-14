@@ -97,6 +97,7 @@ class PlainWidgetLabels {
 		'nlOwnChanges'       => 'Laatste wijzigingen in je omgeving',
 		'nlOwnApps'          => 'Apps in je omgeving',
 		'nlOwnBackups'       => 'Back-ups van je omgeving',
+		'nlOwnUsage'         => 'Opslag en gebruikers van je omgeving',
 		'nlParagraph'        => 'Alinea',
 		'nlPortalCounts'     => 'Aantallen',
 		'nlProductFinder'    => 'Productzoeker',
