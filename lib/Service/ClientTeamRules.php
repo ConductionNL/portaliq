@@ -124,7 +124,7 @@ class ClientTeamRules {
 	}//end keepsAnAdministrator()
 
 	/**
-	 * The team as the team page shows it: name, role and last activity per
+	 * The team as the team page shows it: name, e-mail address, role and last activity per
 	 * person, and the seats in use against the seats available (null when
 	 * the contract's seat limit is not known). Open invitations count against
 	 * the seats, as they do at invite time.
@@ -143,6 +143,7 @@ class ClientTeamRules {
 			$people[] = [
 				'subjectRef' => (string)($account['subjectRef'] ?? ''),
 				'name'       => (string)($account['displayName'] ?? ''),
+				'email'      => (string)($account['email'] ?? ''),
 				'role'       => $this->roleOf(account: $account),
 				'lastActive' => (string)($account['lastLoginAt'] ?? ''),
 			];

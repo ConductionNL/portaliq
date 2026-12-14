@@ -31,46 +31,92 @@
 				data-testid="nl-own-team-action-failed">
 				{{ tr('The change could not be saved.') }}
 			</p>
-			<ul class="pq-team">
-				<li
-					v-for="item in lines"
-					:key="item.key"
-					class="pq-team__row"
-					data-testid="nl-own-team-row">
-					<span
-						v-if="item.initials"
-						class="pq-team__initials"
-						aria-hidden="true"
-						data-testid="nl-own-team-initials"
-						>{{ item.initials }}</span
-					>
-					<span class="pq-team__name">{{ item.name }}</span>
-					<DataBadge :text="item.role" state="info" />
-					<span v-if="item.active" class="pq-team__meta">{{
-						tr('Last active {date}', { date: item.active })
-					}}</span>
-					<button
-						v-if="item.subjectRef"
-						type="button"
-						class="pq-team__action"
-						data-testid="nl-own-team-role"
-						@click="changeRole(item)">
-						{{
-							item.roleKey === 'administrator'
-								? tr('Make member')
-								: tr('Make administrator')
-						}}
-					</button>
-					<button
-						v-if="item.subjectRef"
-						type="button"
-						class="pq-team__action"
-						data-testid="nl-own-team-withdraw"
-						@click="withdraw(item)">
-						{{ tr('Withdraw access') }}
-					</button>
-				</li>
-			</ul>
+			<div class="pq-team__scroll">
+				<table class="pq-team" data-testid="nl-own-team-table">
+					<thead>
+						<tr>
+							<th scope="col" class="pq-team__th">
+								{{ tr('Name') }}
+							</th>
+							<th scope="col" class="pq-team__th">
+								{{ tr('Role') }}
+							</th>
+							<th scope="col" class="pq-team__th">
+								{{ tr('May') }}
+							</th>
+							<th scope="col" class="pq-team__th">
+								{{ tr('Last active') }}
+							</th>
+							<th scope="col" class="pq-team__th pq-team__th--end">
+								{{ tr('Action') }}
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr
+							v-for="item in lines"
+							:key="item.key"
+							class="pq-team__row"
+							data-testid="nl-own-team-row">
+							<td class="pq-team__td">
+								<span class="pq-team__who">
+									<span
+										v-if="item.initials"
+										class="pq-team__initials"
+										aria-hidden="true"
+										data-testid="nl-own-team-initials"
+										>{{ item.initials }}</span
+									>
+									<span class="pq-team__person">
+										<strong class="pq-team__name">{{
+											item.name
+										}}</strong>
+										<span
+											v-if="item.email"
+											class="pq-team__email"
+											data-testid="nl-own-team-email"
+											>{{ item.email }}</span
+										>
+									</span>
+								</span>
+							</td>
+							<td class="pq-team__td">
+								<DataBadge :text="item.role" state="info" />
+							</td>
+							<td
+								class="pq-team__td pq-team__meta"
+								data-testid="nl-own-team-may">
+								{{ item.may }}
+							</td>
+							<td class="pq-team__td pq-team__nowrap">
+								{{ item.active || tr('Not signed in yet') }}
+							</td>
+							<td class="pq-team__td pq-team__td--end">
+								<button
+									v-if="item.subjectRef"
+									type="button"
+									class="pq-team__action"
+									data-testid="nl-own-team-role"
+									@click="changeRole(item)">
+									{{
+										item.roleKey === 'administrator'
+											? tr('Make member')
+											: tr('Make administrator')
+									}}
+								</button>
+								<button
+									v-if="item.subjectRef"
+									type="button"
+									class="pq-team__action"
+									data-testid="nl-own-team-withdraw"
+									@click="withdraw(item)">
+									{{ tr('Withdraw access') }}
+								</button>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
 			<form
 				class="pq-team__invite"
 				data-testid="nl-own-team-invite"
@@ -305,24 +351,66 @@ export default {
 </script>
 
 <style scoped>
-.pq-team {
-	margin: 0;
-	padding: 0;
-	list-style: none;
+/* Board conduction/PtTeam: a table with Name, Role, May, Last active and
+   Action, mono capitals in the heads and a rule under every row. */
+.pq-team__scroll {
+	overflow-x: auto;
 }
 
-.pq-team__row {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 0.25rem 0.75rem;
-	padding-block: 0.5rem;
+.pq-team {
+	inline-size: 100%;
+	border-collapse: collapse;
+}
+
+.pq-team__th {
+	padding: 0.75rem 1rem;
 	border-block-end: 1px solid
 		var(--nldesign-website-record-pairs-rule-color, currentcolor);
+	color: var(--utrecht-document-muted-color, inherit);
+	font-family: var(--utrecht-code-font-family, inherit);
+	font-size: 0.6875rem;
+	font-weight: 500;
+	letter-spacing: 0.08em;
+	text-align: start;
+	text-transform: uppercase;
+	white-space: nowrap;
 }
 
-.pq-team__name {
-	flex: 1 1 8rem;
+.pq-team__td {
+	padding: 0.75rem 1rem;
+	border-block-end: 1px solid
+		var(--nldesign-website-record-pairs-rule-color, currentcolor);
+	vertical-align: middle;
+}
+
+.pq-team__row:last-child > .pq-team__td {
+	border-block-end: 0;
+}
+
+.pq-team__th--end,
+.pq-team__td--end {
+	text-align: end;
+}
+
+.pq-team__nowrap {
+	white-space: nowrap;
+}
+
+.pq-team__who {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.pq-team__person {
+	display: flex;
+	flex-direction: column;
+}
+
+.pq-team__email {
+	color: var(--utrecht-document-muted-color, inherit);
+	font-family: var(--utrecht-code-font-family, inherit);
+	font-size: 0.75rem;
 }
 
 /* The round mark of board conduction/PtTeam: a hexagon with the initials,
