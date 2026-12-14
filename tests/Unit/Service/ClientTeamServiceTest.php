@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OCA\Portaliq\Tests\Unit\Service;
+
+use OCA\Portaliq\Service\AuditTrailService;
+use OCA\Portaliq\Service\ClientTeamRules;
+use OCA\Portaliq\Service\ClientTeamService;
+use OCA\Portaliq\Service\PortalAccountService;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Tests of the client team role change.
+ */
+class ClientTeamServiceTest extends TestCase {
+	private PortalAccountService&MockObject $accounts;
+
+	private AuditTrailService&MockObject $audit;
+
+	private ClientTeamService $service;
+
+	protected function setUp(): void {
+		$this->accounts = $this->createMock(PortalAccountService::class);
+		$this->audit    = $this->createMock(AuditTrailService::class);
+		$this->service  = new ClientTeamService(new ClientTeamRules(), $this->accounts, $this->audit);
+	}
+
+	private function admin(string $ref = 'a1'): array {
+		return ['subjectRef' => $ref, 'clientOrganisation' => 'zuiddrecht', 'clientRole' => 'administrator'];
+	}
+
+	private function member(string $ref = 'm1'): array {
+		return ['subjectRef' => $ref, 'clientOrganisation' => 'zuiddrecht', 'clientRole' => 'member'];
+	}
+
+	public function testAMemberMayNotChangeRoles(): void {
+		$this->accounts->expects($this->never())->method('setClientRole');
+		$result = $this->service->changeRole($this->member(), 'zuiddrecht', [$this->admin(), $this->member()], 'a1', 'member');
+		$this->assertSame(ClientTeamService::FORBIDDEN, $result);
+	}
+
+	public function testUnknownPersonIsNotFound(): void {
+		$result = $this->service->changeRole($this->admin(), 'zuiddrecht', [$this->admin()], 'zzz', 'member');
+		$this->assertSame(ClientTeamService::NOT_FOUND, $result);
+	}
+
+	public function testTheLastAdministratorCannotBeDemoted(): void {
+		$this->accounts->expects($this->never())->method('setClientRole');
+		$result = $this->service->changeRole($this->admin(), 'zuiddrecht', [$this->admin(), $this->member()], 'a1', 'member');
+		$this->assertSame(ClientTeamService::LAST_ADMINISTRATOR, $result);
+	}
+
+	public function testPromotionWritesAndAudits(): void {
+		$this->accounts->expects($this->once())->method('setClientRole')->willReturn(true);
+		$this->audit->expects($this->once())->method('record');
+		$result = $this->service->changeRole($this->admin(), 'zuiddrecht', [$this->admin(), $this->member()], 'm1', 'administrator');
+		$this->assertSame(ClientTeamService::CHANGED, $result);
+	}
+
+	public function testAFailedWriteIsNotAudited(): void {
+		$this->accounts->method('setClientRole')->willReturn(false);
+		$this->audit->expects($this->never())->method('record');
+		$result = $this->service->changeRole($this->admin(), 'zuiddrecht', [$this->admin(), $this->member()], 'm1', 'administrator');
+		$this->assertSame(ClientTeamService::FAILED, $result);
+	}
+}

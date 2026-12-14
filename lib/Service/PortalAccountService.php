@@ -435,6 +435,25 @@ class PortalAccountService implements PortalAccountServiceInterface {
 	}//end setClaims()
 
 	/**
+	 * Write the client role of an account (administrator or member).
+	 *
+	 * @param array<string, mixed> $account The account to write on.
+	 * @param string               $role    The role; anything but administrator is stored as member.
+	 *
+	 * @return bool True when the account holds the role as asked.
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md
+	 */
+	public function setClientRole(array $account, string $role): bool {
+		$role = ($role === 'administrator') ? 'administrator' : 'member';
+		if (($account['clientRole'] ?? '') === $role) {
+			return true;
+		}
+
+		return $this->update(account: $account, data: ['clientRole' => $role]);
+	}//end setClientRole()
+
+	/**
 	 * Withdraw a pending account, with the reason on the row (D6).
 	 *
 	 * Only a `pending` account can be voided: an active account is somebody's
