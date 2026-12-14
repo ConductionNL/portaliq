@@ -179,6 +179,10 @@
         <!-- operate-portals-per-organisation: the draft portal of one
              organisation, in one step. -->
         <command>OCA\Portaliq\Command\PortalProvision</command>
+        <!-- client-portal-provisioned-accounts: an operator gives a Nextcloud
+             user their active portal account, optionally with an address
+             they vouch for, so a client portal admits its clients. -->
+        <command>OCA\Portaliq\Command\AccountProvision</command>
         <!-- portal-acts-for-its-organisation: give existing rows their
              OpenRegister organisation; a dry run unless apply is given. -->
         <command>OCA\Portaliq\Command\TenancyRestamp</command>
