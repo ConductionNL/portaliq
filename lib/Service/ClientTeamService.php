@@ -85,7 +85,10 @@ class ClientTeamService {
 			return self::NOT_FOUND;
 		}
 
-		$newRole = ($newRole === ClientTeamRules::ADMINISTRATOR) ? ClientTeamRules::ADMINISTRATOR : ClientTeamRules::MEMBER;
+		if ($newRole !== ClientTeamRules::ADMINISTRATOR) {
+			$newRole = ClientTeamRules::MEMBER;
+		}
+
 		if ($this->rules->keepsAnAdministrator(team: $team, subject: $subject, newRole: $newRole) === false) {
 			return self::LAST_ADMINISTRATOR;
 		}

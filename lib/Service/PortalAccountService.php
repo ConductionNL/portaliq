@@ -445,7 +445,10 @@ class PortalAccountService implements PortalAccountServiceInterface {
 	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md
 	 */
 	public function setClientRole(array $account, string $role): bool {
-		$role = ($role === 'administrator') ? 'administrator' : 'member';
+		if ($role !== 'administrator') {
+			$role = 'member';
+		}
+
 		if (($account['clientRole'] ?? '') === $role) {
 			return true;
 		}
