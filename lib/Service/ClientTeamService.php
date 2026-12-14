@@ -42,6 +42,12 @@ class ClientTeamService {
 
 	public const FAILED = 'failed';
 
+	public const NO_SEAT = 'no_seat';
+
+	public const MAY_INVITE = 'may_invite';
+
+	public const INVITED = 'invited';
+
 	/**
 	 * Constructor.
 	 *
@@ -152,6 +158,85 @@ class ClientTeamService {
 
 		return self::CHANGED;
 	}//end withdraw()
+
+	/**
+	 * Whether the actor may invite a colleague now: the role gate, then the seat check.
+	 * Seats in use count people with access plus open invitations; the limit is read by
+	 * the caller from the client's subscription. Sending the invitation is the caller's step.
+	 *
+	 * @param array<string, mixed> $actor        The acting portal account.
+	 * @param string               $organisation The client organisation acted for.
+	 * @param int                  $seatsInUse   People with access plus open invitations.
+	 * @param int                  $seatLimit    The seats the subscription allows.
+	 *
+	 * @return string MAY_INVITE, FORBIDDEN or NO_SEAT.
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-invites-a-colleague-req-cou-003
+	 */
+	public function mayInvite(array $actor, string $organisation, int $seatsInUse, int $seatLimit): string {
+		if ($this->rules->mayManage(actor: $actor, organisation: $organisation) === false) {
+			return self::FORBIDDEN;
+		}
+
+		if ($this->rules->seatIsFree(inUse: $seatsInUse, limit: $seatLimit) === false) {
+			return self::NO_SEAT;
+		}
+
+		return self::MAY_INVITE;
+	}//end mayInvite()
+
+	/**
+	 * Invite a colleague: the role gate, the seat check, then the waiting account.
+	 * Sending the one-time secret by mail is the caller's next step, through the
+	 * existing invitation flow, with the subjectRef returned here.
+	 *
+	 * @param array<string, mixed> $actor        The acting portal account.
+	 * @param string               $organisation The client organisation acted for.
+	 * @param string               $tenant       The portal tenant.
+	 * @param string               $email        The colleague's address.
+	 * @param string               $role         The role the colleague gets.
+	 * @param int                  $seatsInUse   People with access plus open invitations.
+	 * @param int                  $seatLimit    The seats the subscription allows.
+	 *
+	 * @return array{result: string, subjectRef: string} INVITED with the new subjectRef, else the refusal and ''.
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-invites-a-colleague-req-cou-003
+	 */
+	public function invite(array $actor, string $organisation, string $tenant, string $email, string $role, int $seatsInUse, int $seatLimit): array {
+		$may = $this->mayInvite(actor: $actor, organisation: $organisation, seatsInUse: $seatsInUse, seatLimit: $seatLimit);
+		if ($may !== self::MAY_INVITE) {
+			return ['result' => $may, 'subjectRef' => ''];
+		}
+
+		$actorRef   = (string)($actor['subjectRef'] ?? '');
+		$newRole    = ClientTeamRules::MEMBER;
+		if ($role === ClientTeamRules::ADMINISTRATOR) {
+			$newRole = ClientTeamRules::ADMINISTRATOR;
+		}
+
+		$subjectRef = $this->accounts->provisionClientColleague(
+			email: trim($email),
+			organisation: $tenant,
+			clientOrganisation: $organisation,
+			role: $role,
+			invitedBy: $actorRef
+		);
+		if ($subjectRef === null) {
+			return ['result' => self::FAILED, 'subjectRef' => ''];
+		}
+
+		$this->audit->record(
+			verb: 'create',
+			subjectRef: $actorRef,
+			organisation: $organisation,
+			register: 'portaliq',
+			schema: 'portalAccount',
+			id: $subjectRef,
+			detail: ['invited' => true, 'clientRole.to' => $newRole]
+		);
+
+		return ['result' => self::INVITED, 'subjectRef' => $subjectRef];
+	}//end invite()
 
 	/**
 	 * The team member with this subjectRef, or null.

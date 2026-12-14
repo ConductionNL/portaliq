@@ -153,6 +153,13 @@
 						"en": "Team"
 					},
 					"items": [
+						{
+							"name": "Gebruikers en rollen",
+							"names": {
+								"en": "Users and roles"
+							},
+							"link": "/team"
+						},
 						"details",
 						"account"
 					]
@@ -806,6 +813,100 @@
 								"sent": "Your request is a ticket now. We tell you in that ticket when it is back.",
 								"questions": "Go to your tickets"
 							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/team",
+			"title": "Team van je organisatie",
+			"summary": "Wie van je organisatie toegang heeft tot het portaal, met rol en licenties.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-team-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Team van je organisatie",
+							"level": 1
+						}
+					},
+					{
+						"id": "mc-team-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Wie van je organisatie toegang heeft, welke rol die heeft en hoeveel plekken in gebruik zijn. Alleen een beheerder ziet en wijzigt dit.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-team-03",
+						"widgetKey": "nlOwnTeam",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 6,
+						"props": {
+							"label": "Team"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/team",
+			"title": "Your organisation's team",
+			"summary": "Who in your organisation has access to the portal, with role and seats.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mc-team-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Your organisation's team",
+							"level": 1
+						}
+					},
+					{
+						"id": "mc-team-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Who in your organisation has access, their role and how many seats are in use. Only an administrator sees and changes this.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mc-team-en-03",
+						"widgetKey": "nlOwnTeam",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 6,
+						"props": {
+							"label": "Team"
 						}
 					}
 				]

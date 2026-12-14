@@ -504,6 +504,7 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // Actor and organisation from the bearer only.
         ['name' => 'clientTeam#list', 'url' => '/portal/api/team', 'verb' => 'GET'],
         ['name' => 'clientTeam#changeRole', 'url' => '/portal/api/team/{subjectRef}/role', 'verb' => 'PATCH'],
+        ['name' => 'clientTeam#invite', 'url' => '/portal/api/team/invitations', 'verb' => 'POST'],
         ['name' => 'clientTeam#withdraw', 'url' => '/portal/api/team/{subjectRef}', 'verb' => 'DELETE'],
         // The resident's saved draft of a create or endpoint action
         // (site-multi-step-forms T8). Subject from the bearer only.

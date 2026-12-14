@@ -30,6 +30,8 @@ namespace OCA\Portaliq\Controller;
 use OCA\Portaliq\Auth\PortalProtected;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\BearerSessionResolverInterface;
+use OCA\Portaliq\Kernel\Contracts\PortalIdentityMailerInterface;
+use OCA\Portaliq\Kernel\Contracts\WaitingAccountInvitationInterface;
 use OCA\Portaliq\Service\ClientTeamRules;
 use OCA\Portaliq\Service\ClientTeamService;
 use OCA\Portaliq\Service\PortalAccountService;
@@ -39,6 +41,7 @@ use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IAppConfig;
 use OCP\IRequest;
 
 /**
@@ -56,6 +59,8 @@ class ClientTeamController extends Controller implements PortalProtected {
 		ClientTeamService::NOT_FOUND          => Http::STATUS_NOT_FOUND,
 		ClientTeamService::LAST_ADMINISTRATOR => Http::STATUS_CONFLICT,
 		ClientTeamService::FAILED             => Http::STATUS_INTERNAL_SERVER_ERROR,
+		ClientTeamService::NO_SEAT            => Http::STATUS_CONFLICT,
+		ClientTeamService::INVITED            => Http::STATUS_OK,
 	];
 
 	/**
@@ -65,12 +70,18 @@ class ClientTeamController extends Controller implements PortalProtected {
 	 * @param BearerSessionResolverInterface $session  Resolves the bearer to a subject.
 	 * @param PortalAccountService           $accounts Reads the acting account and the team.
 	 * @param ClientTeamService              $team     Decides and writes the role change.
+	 * @param WaitingAccountInvitationInterface $invitations Issues the secret of an invited colleague.
+	 * @param PortalIdentityMailerInterface  $mailer   Mails the secret.
+	 * @param IAppConfig                     $config   Holds the seat limit until it is read from the subscription.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly BearerSessionResolverInterface $session,
 		private readonly PortalAccountService $accounts,
 		private readonly ClientTeamService $team,
+		private readonly WaitingAccountInvitationInterface $invitations,
+		private readonly PortalIdentityMailerInterface $mailer,
+		private readonly IAppConfig $config,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -95,7 +106,15 @@ class ClientTeamController extends Controller implements PortalProtected {
 			return $this->answer(result: ClientTeamService::FORBIDDEN);
 		}
 
-		return new JSONResponse(data: (new ClientTeamRules())->teamView(team: $context['team'], limit: null));
+		$organisation = $context['clientOrganisation'];
+
+		return new JSONResponse(
+			data: (new ClientTeamRules())->teamView(
+				team: $context['team'],
+				limit: $this->seatLimit(clientOrganisation: $organisation),
+				invited: $this->accounts->openClientInvitations(clientOrganisation: $organisation, organisation: $context['tenant'])
+			)
+		);
 	}//end list()
 
 	/**
@@ -156,6 +175,80 @@ class ClientTeamController extends Controller implements PortalProtected {
 			)
 		);
 	}//end withdraw()
+
+	/**
+	 * Invite a colleague into the bearer's client team: gate, seat check, waiting account, mail.
+	 *
+	 * @param string $email The colleague's address.
+	 * @param string $role  The role: administrator or member.
+	 *
+	 * @return JSONResponse `{result}` with 200, 401, 403, 409, 500 or 503 (mail not sent).
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-invites-a-colleague-req-cou-003
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 10, period: 60)]
+	public function invite(string $email = '', string $role = ''): JSONResponse {
+		$context = $this->context();
+		if ($context instanceof JSONResponse) {
+			return $context;
+		}
+
+		if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+			return new JSONResponse(data: ['result' => 'invalid_email'], statusCode: Http::STATUS_BAD_REQUEST);
+		}
+
+		$organisation = $context['clientOrganisation'];
+		$tenant       = $context['tenant'];
+		$invited      = $this->team->invite(
+			actor: $context['actor'],
+			organisation: $organisation,
+			tenant: $tenant,
+			email: $email,
+			role: $role,
+			seatsInUse: (count($context['team']) + $this->accounts->openClientInvitations(clientOrganisation: $organisation, organisation: $tenant)),
+			seatLimit: $this->seatLimit(clientOrganisation: $organisation)
+		);
+		if ($invited['result'] !== ClientTeamService::INVITED) {
+			return $this->answer(result: $invited['result']);
+		}
+
+		$issued = $this->invitations->issue(subjectRef: $invited['subjectRef'], appId: 'portaliq');
+		$sent   = false;
+		if ($issued !== null) {
+			$sent = $this->mailer->send(
+				template: PortalIdentityMailerInterface::TEMPLATE_ACCOUNT_INVITATION,
+				email: $issued['email'],
+				secret: $issued['token'],
+				organisation: $issued['organisation']
+			);
+		}
+
+		if ($sent === false) {
+			return new JSONResponse(data: ['result' => 'mail_not_sent'], statusCode: Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+
+		return $this->answer(result: ClientTeamService::INVITED);
+	}//end invite()
+
+	/**
+	 * The seats the client's subscription allows: the app setting `clientSeatLimit` (per
+	 * client organisation as `clientSeatLimit.<organisation>` first), until the
+	 * subscription itself is the source. 0 means none: nobody can be invited.
+	 *
+	 * @param string $clientOrganisation The client organisation.
+	 *
+	 * @return int
+	 */
+	private function seatLimit(string $clientOrganisation): int {
+		$own = $this->config->getValueInt(AppIdentity::APP_ID, 'clientSeatLimit.' . $clientOrganisation, -1);
+		if ($own >= 0) {
+			return $own;
+		}
+
+		return $this->config->getValueInt(AppIdentity::APP_ID, 'clientSeatLimit', 0);
+	}//end seatLimit()
 
 	/**
 	 * The acting account, its client organisation, the tenant and the team, all from the bearer.

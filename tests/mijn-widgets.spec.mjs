@@ -880,3 +880,42 @@ test('the own usage block shows storage and users against the contract, above 90
 	assert.equal(extendHref('javascript:alert(1)'), '')
 	assert.equal(extendHref('//elsewhere.example'), '')
 })
+
+test('the own team block lists the people with role, last activity and seats in use (REQ-COU-002)', async () => {
+	const { lastActive, seatsText, teamLines } = await import('../src/site/widgets/nlOwnTeam/team.js')
+	const tr = (key, vars = {}) => Object.entries(vars).reduce((text, [name, value]) => text.split(`{${name}}`).join(String(value)), key)
+	const team = {
+		people: [
+			{ subjectRef: 'a1', name: 'Sanne de Wit', role: 'administrator', lastActive: '2026-12-10T09:30:00Z' },
+			{ subjectRef: 'b2', name: 'Jaap Bakker', role: 'member', lastActive: '' },
+		],
+		seats: { inUse: 2, limit: 5 },
+	}
+
+	// Scenario: the administrator sees every person with a role and the seats.
+	const lines = teamLines(team, tr, 'en')
+	assert.deepEqual(lines.map((line) => [line.key, line.name, line.role]), [
+		['a1', 'Sanne de Wit', 'Administrator'],
+		['b2', 'Jaap Bakker', 'Member'],
+	])
+	assert.notEqual(lines[0].active, '')
+	assert.equal(lines[1].active, '', 'a person who never signed in shows no date')
+	assert.equal(seatsText(team, tr), '2 of 5 seats in use')
+
+	// An unknown limit shows the seats in use only, never a made-up limit.
+	assert.equal(seatsText({ people: [], seats: { inUse: 3, limit: null } }, tr), '3 seats in use')
+	assert.equal(seatsText(null, tr), '')
+	assert.deepEqual(teamLines(null, tr, 'nl'), [])
+	assert.equal(lastActive('not a date', 'nl'), '')
+})
+
+test('the own team block says what came of an invitation (REQ-COU-003)', async () => {
+	const { inviteMessage } = await import('../src/site/widgets/nlOwnTeam/team.js')
+	const tr = (key) => key
+	assert.deepEqual(inviteMessage('invited', tr), { ok: true, text: 'The invitation has been sent.' })
+	assert.deepEqual(inviteMessage('no_seat', tr), { ok: false, text: 'There is no free seat for another colleague.' })
+	assert.equal(inviteMessage('forbidden', tr).text, 'Only an administrator invites colleagues.')
+	assert.equal(inviteMessage('invalid_email', tr).text, 'Enter a valid e-mail address.')
+	assert.equal(inviteMessage('mail_not_sent', tr).ok, false)
+	assert.deepEqual(inviteMessage('', tr), { ok: false, text: 'The invitation could not be sent.' }, 'an unknown answer never reads as sent')
+})

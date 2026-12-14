@@ -58,7 +58,7 @@ class ClientTeamRules {
 			return false;
 		}
 
-		return $this->roleOf($actor) === self::ADMINISTRATOR;
+		return $this->roleOf(account: $actor) === self::ADMINISTRATOR;
 	}//end mayManage()
 
 	/**
@@ -115,7 +115,7 @@ class ClientTeamRules {
 				continue;
 			}
 
-			if ($this->roleOf($account) === self::ADMINISTRATOR) {
+			if ($this->roleOf(account: $account) === self::ADMINISTRATOR) {
 				return true;
 			}
 		}
@@ -126,16 +126,18 @@ class ClientTeamRules {
 	/**
 	 * The team as the team page shows it: name, role and last activity per
 	 * person, and the seats in use against the seats available (null when
-	 * the contract's seat limit is not known).
+	 * the contract's seat limit is not known). Open invitations count against
+	 * the seats, as they do at invite time.
 	 *
-	 * @param list<array<string, mixed>> $team  The accounts of the organisation with access.
-	 * @param int|null                   $limit The seats available, null when unknown.
+	 * @param list<array<string, mixed>> $team    The accounts of the organisation with access.
+	 * @param int|null                   $limit   The seats available, null when unknown.
+	 * @param int                        $invited The open invitations of the organisation.
 	 *
-	 * @return array{people: list<array<string, string>>, seats: array{inUse: int, limit: int|null}}
+	 * @return array{people: list<array<string, string>>, seats: array{inUse: int, invited: int, limit: int|null}}
 	 *
 	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-sees-the-portal-team-against-the-seats-req-cou-002
 	 */
-	public function teamView(array $team, ?int $limit): array {
+	public function teamView(array $team, ?int $limit, int $invited=0): array {
 		$people = [];
 		foreach ($team as $account) {
 			$people[] = [
@@ -146,6 +148,8 @@ class ClientTeamRules {
 			];
 		}
 
-		return ['people' => $people, 'seats' => ['inUse' => count($people), 'limit' => $limit]];
+		$invited = max(0, $invited);
+
+		return ['people' => $people, 'seats' => ['inUse' => (count($people) + $invited), 'invited' => $invited, 'limit' => $limit]];
 	}//end teamView()
 }//end class

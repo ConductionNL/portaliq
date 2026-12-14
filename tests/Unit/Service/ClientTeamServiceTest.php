@@ -70,6 +70,19 @@ class ClientTeamServiceTest extends TestCase {
 		$this->assertSame(ClientTeamService::FAILED, $result);
 	}
 
+	public function testAMemberMayNotInvite(): void {
+		$this->assertSame(ClientTeamService::FORBIDDEN, $this->service->mayInvite($this->member(), 'zuiddrecht', 1, 5));
+	}
+
+	public function testNoFreeSeatRefusesTheInvitation(): void {
+		$this->assertSame(ClientTeamService::NO_SEAT, $this->service->mayInvite($this->admin(), 'zuiddrecht', 5, 5));
+		$this->assertSame(ClientTeamService::NO_SEAT, $this->service->mayInvite($this->admin(), 'zuiddrecht', 0, 0));
+	}
+
+	public function testAFreeSeatAllowsTheInvitation(): void {
+		$this->assertSame(ClientTeamService::MAY_INVITE, $this->service->mayInvite($this->admin(), 'zuiddrecht', 1, 5));
+	}
+
 	public function testWithdrawingEndsTheSessionsAndAudits(): void {
 		$this->accounts->expects($this->once())->method('withdraw')->willReturn(true);
 		$this->sessions->expects($this->once())->method('revokeAll')->with('conduction', 'a1', 'm1');
@@ -103,5 +116,31 @@ class ClientTeamServiceTest extends TestCase {
 		$this->audit->expects($this->never())->method('record');
 		$result = $this->service->withdraw($this->admin(), 'zuiddrecht', [$this->admin(), $this->member()], 'm1', 'conduction');
 		$this->assertSame(ClientTeamService::FAILED, $result);
+	}
+
+	public function testAnInvitationProvisionsAWaitingAccountAndAudits(): void {
+		$this->accounts->expects($this->once())->method('provisionClientColleague')->willReturn('n1');
+		$this->audit->expects($this->once())->method('record');
+		$r = $this->service->invite($this->admin(), 'zuiddrecht', 'conduction', 'x@example.org', 'member', 1, 3);
+		$this->assertSame(['result' => ClientTeamService::INVITED, 'subjectRef' => 'n1'], $r);
+	}
+
+	public function testNoSeatLeftProvisionsNothing(): void {
+		$this->accounts->expects($this->never())->method('provisionClientColleague');
+		$r = $this->service->invite($this->admin(), 'zuiddrecht', 'conduction', 'x@example.org', 'member', 3, 3);
+		$this->assertSame(ClientTeamService::NO_SEAT, $r['result']);
+	}
+
+	public function testAMemberMayNotProvisionAnInvitation(): void {
+		$this->accounts->expects($this->never())->method('provisionClientColleague');
+		$r = $this->service->invite($this->member(), 'zuiddrecht', 'conduction', 'x@example.org', 'member', 1, 3);
+		$this->assertSame(ClientTeamService::FORBIDDEN, $r['result']);
+	}
+
+	public function testAFailedProvisionIsNotAudited(): void {
+		$this->accounts->method('provisionClientColleague')->willReturn(null);
+		$this->audit->expects($this->never())->method('record');
+		$r = $this->service->invite($this->admin(), 'zuiddrecht', 'conduction', 'x@example.org', 'member', 1, 3);
+		$this->assertSame(ClientTeamService::FAILED, $r['result']);
 	}
 }

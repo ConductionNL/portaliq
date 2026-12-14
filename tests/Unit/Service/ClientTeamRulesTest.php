@@ -100,4 +100,12 @@ class ClientTeamRulesTest extends TestCase {
 		$this->assertSame('member', $view['people'][1]['role']);
 		$this->assertSame('', $view['people'][1]['lastActive']);
 	}
+
+	public function testOpenInvitationsCountAgainstTheSeats(): void {
+		$view = $this->rules->teamView([['subjectRef' => 'fatima', 'clientRole' => 'administrator']], 3, 2);
+		$this->assertSame(3, $view['seats']['inUse']);
+		$this->assertSame(2, $view['seats']['invited']);
+		$this->assertSame(3, $view['seats']['limit']);
+		$this->assertSame(0, $this->rules->teamView([], null, -4)['seats']['inUse']);
+	}
 }

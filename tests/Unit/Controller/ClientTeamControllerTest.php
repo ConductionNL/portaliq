@@ -6,6 +6,8 @@ namespace OCA\Portaliq\Tests\Unit\Controller;
 
 use OCA\Portaliq\Controller\ClientTeamController;
 use OCA\Portaliq\Kernel\Contracts\BearerSessionResolverInterface;
+use OCA\Portaliq\Kernel\Contracts\PortalIdentityMailerInterface;
+use OCA\Portaliq\Kernel\Contracts\WaitingAccountInvitationInterface;
 use OCA\Portaliq\Service\AuditTrailService;
 use OCA\Portaliq\Service\ClientTeamRules;
 use OCA\Portaliq\Service\ClientTeamService;
@@ -13,6 +15,7 @@ use OCA\Portaliq\Service\Identity\PortalAccountLookup;
 use OCA\Portaliq\Service\PortalAccountService;
 use OCA\Portaliq\Service\PortalSessionRevoker;
 use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
+use OCP\IAppConfig;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -27,19 +30,31 @@ class ClientTeamControllerTest extends TestCase {
 
 	private AuditTrailService&MockObject $audit;
 
+	private WaitingAccountInvitationInterface&MockObject $invitations;
+
+	private PortalIdentityMailerInterface&MockObject $mailer;
+
+	private IAppConfig&MockObject $config;
+
 	private ClientTeamController $controller;
 
 	protected function setUp(): void {
 		$this->session  = $this->createMock(BearerSessionResolverInterface::class);
 		$this->accounts = $this->createMock(PortalAccountService::class);
 		$this->audit    = $this->createMock(AuditTrailService::class);
+		$this->invitations = $this->createMock(WaitingAccountInvitationInterface::class);
+		$this->mailer      = $this->createMock(PortalIdentityMailerInterface::class);
+		$this->config      = $this->createMock(IAppConfig::class);
 		$request        = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturn('Bearer token');
 		$this->controller = new ClientTeamController(
 			$request,
 			$this->session,
 			$this->accounts,
-			new ClientTeamService(new ClientTeamRules(), $this->accounts, $this->audit, $this->createMock(PortalSessionRevoker::class))
+			new ClientTeamService(new ClientTeamRules(), $this->accounts, $this->audit, $this->createMock(PortalSessionRevoker::class)),
+			$this->invitations,
+			$this->mailer,
+			$this->config
 		);
 	}
 
@@ -102,6 +117,22 @@ class ClientTeamControllerTest extends TestCase {
 		$this->assertSame([], (new PortalAccountLookup(reader: $reader))->byClientOrganisation('', 'conduction'));
 	}
 
+	public function testTheTeamReaderReportsTheSeatLimitAndOpenInvitations(): void {
+		$admin = $this->account('a1', 'administrator');
+		$this->signedInAs($admin, [$admin, $this->account('m1', 'member')]);
+		$this->accounts->method('openClientInvitations')->willReturn(1);
+		$this->config->method('getValueInt')->willReturnCallback(static fn (string $app, string $key, int $default): int => $key === 'clientSeatLimit.zuiddrecht' ? 5 : $default);
+		$response = $this->controller->list();
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['inUse' => 3, 'invited' => 1, 'limit' => 5], $response->getData()['seats']);
+	}
+
+	public function testAMemberCannotReadTheTeam(): void {
+		$member = $this->account('m1', 'member');
+		$this->signedInAs($member, [$this->account('a1', 'administrator'), $member]);
+		$this->assertSame(403, $this->controller->list()->getStatus());
+	}
+
 	public function testAnAdministratorWithdrawsAMember(): void {
 		$admin = $this->account('a1', 'administrator');
 		$this->signedInAs($admin, [$admin, $this->account('m1', 'member')]);
@@ -119,5 +150,45 @@ class ClientTeamControllerTest extends TestCase {
 	public function testWithdrawWithoutABearerIsUnauthorised(): void {
 		$this->session->method('resolveFromBearer')->willReturn(null);
 		$this->assertSame(401, $this->controller->withdraw('m1')->getStatus());
+	}
+
+	public function testAnAdministratorInvitesAColleagueAndTheSecretIsMailed(): void {
+		$admin = $this->account('a1', 'administrator');
+		$this->signedInAs($admin, [$admin]);
+		$this->accounts->method('openClientInvitations')->willReturn(0);
+		$this->config->method('getValueInt')->willReturn(3);
+		$this->accounts->expects($this->once())->method('provisionClientColleague')->willReturn('n1');
+		$this->invitations->expects($this->once())->method('issue')->willReturn(['token' => 't', 'email' => 'x@example.org', 'organisation' => 'conduction', 'expiresAt' => 'later']);
+		$this->mailer->expects($this->once())->method('send')->willReturn(true);
+		$response = $this->controller->invite('x@example.org', 'member');
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['result' => ClientTeamService::INVITED], $response->getData());
+	}
+
+	public function testWithoutASeatLimitNobodyIsInvited(): void {
+		$admin = $this->account('a1', 'administrator');
+		$this->signedInAs($admin, [$admin]);
+		$this->accounts->method('openClientInvitations')->willReturn(0);
+		$this->config->method('getValueInt')->willReturnCallback(static fn (string $app, string $key, int $default): int => $default === -1 ? -1 : 0);
+		$this->accounts->expects($this->never())->method('provisionClientColleague');
+		$this->assertSame(409, $this->controller->invite('x@example.org', 'member')->getStatus());
+	}
+
+	public function testAnInvalidAddressIsRefusedBeforeAnything(): void {
+		$admin = $this->account('a1', 'administrator');
+		$this->signedInAs($admin, [$admin]);
+		$this->accounts->expects($this->never())->method('provisionClientColleague');
+		$this->assertSame(400, $this->controller->invite('not-an-address', 'member')->getStatus());
+	}
+
+	public function testAMailThatDoesNotLeaveIsAServiceError(): void {
+		$admin = $this->account('a1', 'administrator');
+		$this->signedInAs($admin, [$admin]);
+		$this->accounts->method('openClientInvitations')->willReturn(0);
+		$this->config->method('getValueInt')->willReturn(3);
+		$this->accounts->method('provisionClientColleague')->willReturn('n1');
+		$this->invitations->method('issue')->willReturn(['token' => 't', 'email' => 'x@example.org', 'organisation' => 'conduction', 'expiresAt' => 'later']);
+		$this->mailer->method('send')->willReturn(false);
+		$this->assertSame(503, $this->controller->invite('x@example.org', 'member')->getStatus());
 	}
 }

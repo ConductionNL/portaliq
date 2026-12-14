@@ -449,6 +449,58 @@ class PortalAccountService implements PortalAccountServiceInterface {
 	}//end clientTeam()
 
 	/**
+	 * Provision the waiting account of a colleague a client administrator invites:
+	 * pending, no identity yet, in the client organisation with the chosen role.
+	 *
+	 * @param string $email              The colleague's address.
+	 * @param string $organisation       The portal tenant.
+	 * @param string $clientOrganisation The client organisation the colleague joins.
+	 * @param string $role               administrator or member.
+	 * @param string $invitedBy          The subjectRef of the inviting administrator.
+	 *
+	 * @return string|null The subjectRef of the waiting account, or null when it was refused or failed.
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-invites-a-colleague-req-cou-003
+	 */
+	public function provisionClientColleague(string $email, string $organisation, string $clientOrganisation, string $role, string $invitedBy): ?string {
+		$provisioned = $this->provision(audience: 'client', organisation: $organisation, email: $email, provisionedBy: 'portaliq');
+		if ($provisioned === null || $provisioned['isNew'] === false) {
+			return null;
+		}
+
+		$account = $this->findBySubjectRef(subjectRef: $provisioned['subjectRef']);
+		if ($account === null) {
+			return null;
+		}
+
+		$clientRole = 'member';
+		if ($role === 'administrator') {
+			$clientRole = 'administrator';
+		}
+
+		$data = ['clientOrganisation' => $clientOrganisation, 'clientRole' => $clientRole, 'invitedBy' => $invitedBy];
+		if ($this->update(account: $account, data: $data) === false) {
+			return null;
+		}
+
+		return $provisioned['subjectRef'];
+	}//end provisionClientColleague()
+
+	/**
+	 * The open invitations of one client organisation.
+	 *
+	 * @param string $clientOrganisation The client organisation.
+	 * @param string $organisation       The portal tenant.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-invites-a-colleague-req-cou-003
+	 */
+	public function openClientInvitations(string $clientOrganisation, string $organisation): int {
+		return $this->lookup()->openInvitations(clientOrganisation: $clientOrganisation, organisation: $organisation);
+	}//end openClientInvitations()
+
+	/**
 	 * Write the client role of an account (administrator or member).
 	 *
 	 * @param array<string, mixed> $account The account to write on.

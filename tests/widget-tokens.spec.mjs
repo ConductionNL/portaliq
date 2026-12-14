@@ -266,6 +266,9 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// against the contract, each with a share bar, which no Utrecht component
 		// draws. Layout and theme tokens only.
 		'nlOwnUsage',
+		// client-organisation-users task 2 (REQ-COU-002): the team as rows with a
+		// role badge; layout and theme tokens only.
+		'nlOwnTeam',
 	]
 
 	for (const { key, source } of components()) {
