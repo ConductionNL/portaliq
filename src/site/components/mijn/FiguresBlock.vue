@@ -45,9 +45,9 @@
 <script>
 import {
 	figureCollectionOf,
+	figuresIn,
 	figureSources,
 	figureValueOf,
-	figuresIn,
 } from './figures.js'
 
 /**
@@ -120,7 +120,7 @@ export default {
 				if (!collection) {
 					return
 				}
-				let answer = null
+				let answer
 				try {
 					answer = await this.api.fetchCollection(collection, { orNull: true })
 				} catch {

@@ -4499,6 +4499,61 @@
                             }
                         }
                     },
+                    "overview": {
+                        "title": "Declared overview",
+                        "type": "array",
+                        "maxItems": 16,
+                        "description": "The portal's own start page in the own area (`/mijn`), drawn instead of the overview composed from contributed home pages: an ordered list of blocks. `greeting`, `figures`, `tasks` and `inbox` are drawn by the portal itself; `collection` and `detail` name the `app` and `collection` they read and stand only when that app contributes. `label`/`labels` head a block, `display` and `place` (top, main, aside) lay it out, `limit` caps its rows. A `figures` block lists `figures`, each with a `label`, a calm `empty` value (per language in `empties`), a `note`, a `state` and an optional `source` (`app`, `collection`, and a `field` or a `where` of `field` and `in` values). Empty keeps the composed overview.",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "type"
+                            ],
+                            "properties": {
+                                "type": {"type": "string", "enum": ["greeting", "figures", "tasks", "inbox", "collection", "detail"]},
+                                "app": {"type": "string", "maxLength": 80},
+                                "collection": {"type": "string", "maxLength": 80},
+                                "label": {"type": "string", "maxLength": 120},
+                                "labels": {"type": "object"},
+                                "display": {"type": "string", "maxLength": 40},
+                                "place": {"type": "string", "enum": ["top", "main", "aside"]},
+                                "limit": {"type": "integer", "minimum": 1, "maximum": 50},
+                                "figures": {
+                                    "type": "array",
+                                    "maxItems": 6,
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "key": {"type": "string", "maxLength": 80},
+                                            "label": {"type": "string", "maxLength": 120},
+                                            "labels": {"type": "object"},
+                                            "empty": {"type": "string", "maxLength": 120},
+                                            "empties": {"type": "object"},
+                                            "note": {"type": "string", "maxLength": 200},
+                                            "notes": {"type": "object"},
+                                            "state": {"type": "string", "maxLength": 80},
+                                            "states": {"type": "object"},
+                                            "source": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "app": {"type": "string", "maxLength": 80},
+                                                    "collection": {"type": "string", "maxLength": 80},
+                                                    "field": {"type": "string", "maxLength": 80},
+                                                    "where": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "field": {"type": "string", "maxLength": 80},
+                                                            "in": {"type": "array", "items": {"type": "string"}}
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "blockLayout": {
                         "title": "Layout of contributed blocks",
                         "type": "array",

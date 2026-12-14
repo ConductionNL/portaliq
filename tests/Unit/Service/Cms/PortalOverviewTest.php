@@ -113,4 +113,39 @@ class PortalOverviewTest extends TestCase {
 		$this->assertSame([], (new PortalOverview())->project(overview: ['type' => 'greeting']));
 		$this->assertSame([], (new PortalOverview())->project(overview: 'greeting'));
 	}//end testAnOverviewThatIsNoListIsEmpty()
+
+	/**
+	 * The client portals declare their boards' overviews (PtHome, PtStart): every block and
+	 * every figure reaches the site as written, so nothing in the site files is silently dropped.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+	 *
+	 * @return void
+	 */
+	public function testTheClientPortalsDeclareTheirBoardsOverview(): void {
+		$expected = [
+			'mijn-conduction'   => [
+				['greeting', 'figures', 'collection', 'collection', 'tasks', 'inbox'],
+				['Omgeving', 'Tickets', 'Facturen', 'Volgende update'],
+			],
+			'mijn-commonground' => [
+				['greeting', 'figures', 'collection', 'collection', 'inbox'],
+				['Beschikbaarheid', 'Gebruikers', 'Opslag', 'Apps', 'Tickets'],
+			],
+		];
+		foreach ($expected as $site => [$types, $labels]) {
+			$file   = dirname(path: __DIR__, levels: 4).'/lib/Settings/sites/'.$site.'.json';
+			$raw    = json_decode(json: (string) file_get_contents(filename: $file), associative: true)['portal']['overview'];
+			$blocks = (new PortalOverview())->project(overview: $raw);
+
+			$this->assertSame(expected: $raw, actual: $blocks, message: $site.': the projection keeps the overview whole');
+			$this->assertSame(expected: $types, actual: array_column(array: $blocks, column_key: 'type'), message: $site);
+			$figureLabels = array_column(array: $blocks[1]['figures'], column_key: 'label');
+			$this->assertSame(expected: $labels, actual: $figureLabels, message: $site);
+			foreach ($blocks[1]['figures'] as $figure) {
+				$message = $site.' '.$figure['label'].' has a calm empty value';
+				$this->assertNotSame(expected: '', actual: ($figure['empty'] ?? ''), message: $message);
+			}
+		}
+	}//end testTheClientPortalsDeclareTheirBoardsOverview()
 }//end class

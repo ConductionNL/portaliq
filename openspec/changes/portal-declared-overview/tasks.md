@@ -23,8 +23,8 @@
 
 ## 5. The two portals
 
-- [ ] 5.1 mijn-conduction: band, four figures (uptime, tickets, invoices, next update),
+- [x] 5.1 mijn-conduction: band, four figures (uptime, tickets, invoices, next update),
       Je omgeving, next step, open tickets, messages (boards PtHome, PtHomeMkb).
-- [ ] 5.2 mijn-commonground: band, five figures (availability, users, storage, apps, tickets),
+- [x] 5.2 mijn-commonground: band, five figures (availability, users, storage, apps, tickets),
       health tiles, open tickets, next update (board PtStart).
 - [ ] 5.3 Render both in the conduction demo and compare with the boards.

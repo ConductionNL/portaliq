@@ -14,9 +14,9 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
 	DEFAULT_EMPTY,
+	figuresIn,
 	figureSources,
 	figureValueOf,
-	figuresIn,
 	sourceOf,
 } from '../src/site/components/mijn/figures.js'
 
