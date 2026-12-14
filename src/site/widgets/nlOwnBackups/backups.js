@@ -35,9 +35,10 @@ export function backupRuns(rows, routeParam) {
 	if (!Array.isArray(rows)) {
 		return []
 	}
-	const wanted = String(routeParam || '') !== ''
-		? String(routeParam)
-		: String(rows.find((row) => row && row.environment)?.environment ?? '')
+	const wanted =
+		String(routeParam || '') !== ''
+			? String(routeParam)
+			: String(rows.find((row) => row && row.environment)?.environment ?? '')
 	return rows
 		.filter((row) => row && typeof row === 'object')
 		.filter((row) => wanted === '' || String(row.environment ?? '') === wanted)
@@ -54,7 +55,12 @@ export function backupRuns(rows, routeParam) {
  */
 export function bigSize(bytes, locale = 'nl') {
 	const size = Number(bytes)
-	if (bytes === null || bytes === undefined || !Number.isFinite(size) || size <= 0) {
+	if (
+		bytes === null
+		|| bytes === undefined
+		|| !Number.isFinite(size)
+		|| size <= 0
+	) {
 		return ''
 	}
 	const units = ['kB', 'MB', 'GB', 'TB']
@@ -104,8 +110,8 @@ function inLanguage(value, decimals, locale) {
  */
 export function backupItems(runs, limit, tr, whenText, locale = 'nl') {
 	const kinds = {
-		'daily': 'Daily back-up',
-		'database': 'Database back-up',
+		daily: 'Daily back-up',
+		database: 'Database back-up',
 		'offsite-copy': 'Copy elsewhere',
 		'restore-test': 'Restore test',
 	}
@@ -115,12 +121,16 @@ export function backupItems(runs, limit, tr, whenText, locale = 'nl') {
 		running: ['Running', 'info'],
 	}
 	const item = (row, index) => {
-		const kind = typeof row.kind === 'string' && kinds[row.kind] ? row.kind : 'daily'
+		const kind =
+			typeof row.kind === 'string' && kinds[row.kind] ? row.kind : 'daily'
 		const result = results[row.result] || ['Unknown', 'neutral']
 		return {
 			key: String(row.id ?? `${row.startedAt ?? ''}-${index}`),
 			kind: tr(kinds[kind]),
-			when: typeof row.startedAt === 'string' && row.startedAt !== '' ? whenText(row.startedAt) : '',
+			when:
+				typeof row.startedAt === 'string' && row.startedAt !== ''
+					? whenText(row.startedAt)
+					: '',
 			result: tr(result[0]),
 			tone: result[1],
 			size: bigSize(row.sizeBytes, locale),

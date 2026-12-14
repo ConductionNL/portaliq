@@ -69,7 +69,8 @@
 					viewBox="0 0 24 24"
 					aria-hidden="true"
 					focusable="false">
-					<path d="M12,18H6V14H12M21,14V12L20,7H4L3,12V14H4V20H14V14H18V20H20V14M20,4H4V6H20V4Z" />
+					<path
+						d="M12,18H6V14H12M21,14V12L20,7H4L3,12V14H4V20H14V14H18V20H20V14M20,4H4V6H20V4Z" />
 				</svg>
 				<span translate="no">{{ organisation.label }}</span>
 				<svg
@@ -77,7 +78,8 @@
 					viewBox="0 0 24 24"
 					aria-hidden="true"
 					focusable="false">
-					<path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z" />
+					<path
+						d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z" />
 				</svg>
 			</button>
 		</div>
@@ -102,7 +104,8 @@
 			<a
 				v-for="action in portalActions"
 				:key="action.route"
-				class="utrecht-button" :class="[
+				class="utrecht-button"
+				:class="[
 					action.primary
 						? 'utrecht-button--primary-action'
 						: 'utrecht-button--secondary-action',
@@ -120,7 +123,15 @@
 import NoTranslate from '../NoTranslate.vue'
 import { formatTag } from '../../../shared/readingLanguage.js'
 import { markAround } from '../../lib/markAround.js'
-import { dateLineOf, firstNameOf, greetingActionsFor, greetingFor, greetingLinePartsFor, lastLoginLineOf, salutationOf } from './greeting.js'
+import {
+	dateLineOf,
+	firstNameOf,
+	greetingActionsFor,
+	greetingFor,
+	greetingLinePartsFor,
+	lastLoginLineOf,
+	salutationOf,
+} from './greeting.js'
 import { mijnTranslator, siteHref } from './rows.js'
 
 /**
@@ -192,7 +203,9 @@ export default {
 		 * @spec openspec/changes/personal-data-left-untranslated/specs/site-chrome/spec.md#requirement-browser-translation-leaves-names-and-personal-data-alone-req-pdu-001
 		 */
 		marked() {
-			const salutation = this.salutation ? salutationOf(this.session, this.locale) : ''
+			const salutation = this.salutation
+				? salutationOf(this.session, this.locale)
+				: ''
 			return markAround(this.words, salutation || firstNameOf(this.session))
 		},
 
@@ -220,10 +233,12 @@ export default {
 			if (this.block.showDate === false) {
 				return ''
 			}
-			const text = new Intl.DateTimeFormat(
-				formatTag(this.locale),
-				{ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' },
-			).format(this.now || new Date())
+			const text = new Intl.DateTimeFormat(formatTag(this.locale), {
+				weekday: 'long',
+				day: 'numeric',
+				month: 'long',
+				year: 'numeric',
+			}).format(this.now || new Date())
 			return dateLineOf(text, this.dateCapitalised)
 		},
 
@@ -327,12 +342,18 @@ export default {
 /* The previous sign-in is a meta line on board rijkshuisstijl/PtOverview
    (13px, #334155). Without the tokens it keeps the date's own style. */
 .pq-greeting__date--last-login {
-	font-size: var(--nldesign-website-account-greeting-last-login-font-size, inherit);
+	font-size: var(
+		--nldesign-website-account-greeting-last-login-font-size,
+		inherit
+	);
 	color: var(
 		--nldesign-website-account-greeting-last-login-color,
 		var(
 			--thematiq-website-text-muted,
-			var(--nldesign-color-text-muted, var(--utrecht-document-color, CanvasText))
+			var(
+				--nldesign-color-text-muted,
+				var(--utrecht-document-color, CanvasText)
+			)
 		)
 	);
 }
@@ -368,19 +389,29 @@ h1.pq-greeting__title {
 	inline-size: fit-content;
 	align-items: center;
 	gap: 0.5rem;
-	min-block-size: var(--nldesign-website-account-greeting-organisation-height, 36px);
+	min-block-size: var(
+		--nldesign-website-account-greeting-organisation-height,
+		36px
+	);
 	margin-block-start: var(--nldesign-website-account-greeting-gap, 0.375rem);
 	padding: 0 0.75rem;
-	border: 1px solid var(
-		--nldesign-website-account-greeting-organisation-border-color,
-		var(--nldesign-color-border, #bebebe)
-	);
+	border: 1px solid
+		var(
+			--nldesign-website-account-greeting-organisation-border-color,
+			var(--nldesign-color-border, #bebebe)
+		);
 	border-radius: var(--nldesign-website-account-greeting-organisation-radius, 0);
-	background: var(--nldesign-website-account-greeting-organisation-background, Canvas);
+	background: var(
+		--nldesign-website-account-greeting-organisation-background,
+		Canvas
+	);
 	/* A set may name the label's colour (board kvk/PtHome: #343434). */
 	color: var(--nldesign-website-account-greeting-organisation-color, currentColor);
 	font: inherit;
-	font-size: var(--nldesign-website-account-greeting-organisation-font-size, 0.875rem);
+	font-size: var(
+		--nldesign-website-account-greeting-organisation-font-size,
+		0.875rem
+	);
 	cursor: pointer;
 }
 

@@ -154,7 +154,6 @@
 					:locale="locale"
 					@navigate="$emit('navigate', $event)" />
 			</section>
-
 		</template>
 
 		<!-- The overview's closing row (overview-facts-check-and-aside, board
@@ -277,7 +276,9 @@
 					:note="block"
 					aside
 					:level="2"
-					:class="{ 'pq-mijn-home__aside-block--plain': block.tone !== 'tint' }"
+					:class="{
+						'pq-mijn-home__aside-block--plain': block.tone !== 'tint',
+					}"
 					class="pq-mijn-home__aside-block"
 					data-testid="mijn-home-aside-block"
 					@navigate="$emit('navigate', $event)" />
@@ -445,8 +446,10 @@ export default {
 		 * @spec openspec/changes/overview-facts-check-and-aside/specs/portal-contribution-contract/spec.md
 		 */
 		closingAside() {
-			return Boolean(this.organisationCard?.aside)
+			return (
+				Boolean(this.organisationCard?.aside)
 				|| this.overviewAside.length > 0
+			)
 		},
 
 		/**
@@ -660,7 +663,10 @@ export default {
 .pq-mijn-home__page :deep(:is(.pq-inbox-block, .pq-cases-block)) {
 	padding: var(--nldesign-website-account-block-padding, 0);
 	border: var(--nldesign-website-account-block-border-width, 0) solid
-		var(--nldesign-website-account-panel-border-color, var(--utrecht-color-grey-90, #e6e6e6));
+		var(
+			--nldesign-website-account-panel-border-color,
+			var(--utrecht-color-grey-90, #e6e6e6)
+		);
 	border-radius: var(--nldesign-website-account-panel-radius, 0);
 	background: var(--nldesign-website-account-block-background, transparent);
 }
@@ -672,7 +678,10 @@ export default {
  */
 .pq-mijn-home__closing {
 	display: grid;
-	gap: var(--nldesign-website-account-closing-gap, var(--utrecht-space-block-lg, 1.5rem));
+	gap: var(
+		--nldesign-website-account-closing-gap,
+		var(--utrecht-space-block-lg, 1.5rem)
+	);
 	align-items: start;
 }
 
@@ -689,7 +698,10 @@ export default {
 .pq-mijn-home__closing-main,
 .pq-mijn-home__closing-aside {
 	display: grid;
-	gap: var(--nldesign-website-account-closing-gap, var(--utrecht-space-block-lg, 1.5rem));
+	gap: var(
+		--nldesign-website-account-closing-gap,
+		var(--utrecht-space-block-lg, 1.5rem)
+	);
 	min-width: 0;
 }
 
@@ -697,9 +709,15 @@ export default {
 .pq-mijn-home__aside-block--plain {
 	padding: var(--nldesign-website-account-panel-padding, 1.5rem);
 	border: var(--nldesign-website-account-panel-border-width, 1px) solid
-		var(--nldesign-website-account-panel-border-color, var(--utrecht-color-grey-90, #e6e6e6));
+		var(
+			--nldesign-website-account-panel-border-color,
+			var(--utrecht-color-grey-90, #e6e6e6)
+		);
 	border-radius: var(--nldesign-website-account-panel-radius, 0);
-	background: var(--nldesign-website-account-panel-background, var(--utrecht-document-background-color, Canvas));
+	background: var(
+		--nldesign-website-account-panel-background,
+		var(--utrecht-document-background-color, Canvas)
+	);
 }
 
 .pq-mijn-home__aside-block {
@@ -713,7 +731,10 @@ export default {
 		var(--nldesign-website-account-aside-tint, transparent);
 	background: var(
 		--nldesign-website-account-aside-tint,
-		var(--nldesign-color-background-subtle, color-mix(in srgb, currentColor 5%, transparent))
+		var(
+			--nldesign-color-background-subtle,
+			color-mix(in srgb, currentColor 5%, transparent)
+		)
 	);
 }
 
@@ -737,18 +758,33 @@ export default {
  * side column.
  */
 .pq-mijn-home__check .pq-mijn-home__panel-head h2 {
-	font-size: var(--nldesign-website-account-check-title-font-size, var(--utrecht-heading-3-font-size));
-	line-height: var(--nldesign-website-account-check-title-line-height, var(--utrecht-heading-3-line-height));
+	font-size: var(
+		--nldesign-website-account-check-title-font-size,
+		var(--utrecht-heading-3-font-size)
+	);
+	line-height: var(
+		--nldesign-website-account-check-title-line-height,
+		var(--utrecht-heading-3-line-height)
+	);
 }
 
 .pq-mijn-home__closing-aside h2,
 .pq-mijn-home__closing-aside :deep(h2) {
-	font-size: var(--nldesign-website-account-aside-title-font-size, var(--utrecht-heading-3-font-size));
-	line-height: var(--nldesign-website-account-aside-title-line-height, var(--utrecht-heading-3-line-height));
+	font-size: var(
+		--nldesign-website-account-aside-title-font-size,
+		var(--utrecht-heading-3-font-size)
+	);
+	line-height: var(
+		--nldesign-website-account-aside-title-line-height,
+		var(--utrecht-heading-3-line-height)
+	);
 }
 
 .pq-mijn-home__check > .pq-mijn-home__intro {
-	margin-block-start: var(--nldesign-website-account-check-intro-gap, var(--utrecht-space-block-sm, 0.75rem));
+	margin-block-start: var(
+		--nldesign-website-account-check-intro-gap,
+		var(--utrecht-space-block-sm, 0.75rem)
+	);
 }
 
 .pq-mijn-home__panel-link {
@@ -769,7 +805,10 @@ export default {
 	gap: var(--utrecht-space-inline-md, 1rem);
 	padding-block: 0.75rem;
 	border-block-start: 1px solid
-		var(--nldesign-website-account-panel-border-color, var(--utrecht-color-grey-90, #e6e6e6));
+		var(
+			--nldesign-website-account-panel-border-color,
+			var(--utrecht-color-grey-90, #e6e6e6)
+		);
 }
 
 .pq-mijn-home__check-row dd {
@@ -793,7 +832,11 @@ export default {
 .pq-mijn-home__terms {
 	display: grid;
 	gap: var(--nldesign-website-account-aside-gap, 0.75rem);
-	margin-block: var(--nldesign-website-account-aside-gap, var(--utrecht-space-block-sm, 0.75rem)) 0;
+	margin-block: var(
+			--nldesign-website-account-aside-gap,
+			var(--utrecht-space-block-sm, 0.75rem)
+		)
+		0;
 }
 
 .pq-mijn-home__term dt {

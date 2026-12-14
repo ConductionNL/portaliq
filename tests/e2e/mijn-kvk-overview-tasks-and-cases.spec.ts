@@ -744,16 +744,25 @@ test.describe('the sign-in page keeps its own edge', () => {
 		request,
 	}) => {
 		// @e2e portaliq-cms::mijn-kvks-sign-in-page-on-the-header-column
-		await page.goto(`${SITE_PATH}?portal=mijn-kvk&route=${encodeURIComponent('/mijn')}`)
-		const title = page.getByRole('heading', { level: 1, name: 'Inloggen bij Mijn KVK' })
+		await page.goto(
+			`${SITE_PATH}?portal=mijn-kvk&route=${encodeURIComponent('/mijn')}`,
+		)
+		const title = page.getByRole('heading', {
+			level: 1,
+			name: 'Inloggen bij Mijn KVK',
+		})
 		await expect(title).toBeVisible()
 		expect(Math.round((await title.boundingBox())!.x)).toBe(114)
 		// The sign-in page takes the set's own room: inset 0, top room 0.
-		const signin = page.locator('.pq-account__content').filter({ has: page.getByTestId('site-account-signin') })
-		expect(await signin.evaluate((element) => {
-			const style = getComputedStyle(element)
-			return [style.paddingLeft, style.paddingTop]
-		})).toEqual(['0px', '0px'])
+		const signin = page
+			.locator('.pq-account__content')
+			.filter({ has: page.getByTestId('site-account-signin') })
+		expect(
+			await signin.evaluate((element) => {
+				const style = getComputedStyle(element)
+				return [style.paddingLeft, style.paddingTop]
+			}),
+		).toEqual(['0px', '0px'])
 
 		// Signed in, the overview keeps the signed-in content's inset of 24.
 		await openOverview(page, request)
@@ -762,7 +771,7 @@ test.describe('the sign-in page keeps its own edge', () => {
 	})
 })
 
-test.describe('own-area page titles take the set\'s own-area title line', () => {
+test.describe("own-area page titles take the set's own-area title line", () => {
 	test.use({ locale: 'nl-NL' })
 
 	/**
@@ -772,8 +781,14 @@ test.describe('own-area page titles take the set\'s own-area title line', () => 
 	 * @param route The own-area route.
 	 * @param portal The portal.
 	 */
-	async function openOwn(page: Page, route: string, portal = 'mijn-kvk'): Promise<void> {
-		await page.goto(`${SITE_PATH}?portal=${portal}&route=${encodeURIComponent(route)}`)
+	async function openOwn(
+		page: Page,
+		route: string,
+		portal = 'mijn-kvk',
+	): Promise<void> {
+		await page.goto(
+			`${SITE_PATH}?portal=${portal}&route=${encodeURIComponent(route)}`,
+		)
 	}
 
 	test("Mijn KVK's Berichten: the title is 36px on a 43.2px line, 216px from the top", async ({
@@ -783,7 +798,11 @@ test.describe('own-area page titles take the set\'s own-area title line', () => 
 		// @e2e portaliq-cms::mijn-kvks-berichten
 		await openOverview(page, request)
 		await openOwn(page, '/mijn/inbox')
-		const title = page.getByRole('heading', { level: 1, name: 'Berichten', exact: true })
+		const title = page.getByRole('heading', {
+			level: 1,
+			name: 'Berichten',
+			exact: true,
+		})
 		await expect(title).toBeVisible()
 		const style = await title.evaluate((element) => {
 			const computed = getComputedStyle(element)
@@ -808,17 +827,22 @@ test.describe('own-area page titles take the set\'s own-area title line', () => 
 		// @e2e portaliq-cms::a-set-without-the-own-area-title-line
 		await openOverview(page, request, { portal: 'zuiddrecht' })
 		await openOwn(page, '/mijn/cases', 'zuiddrecht')
-		const title = page.locator('.pq-account__content > h1, .pq-cases > h1, #pq-account-title').first()
+		const title = page
+			.locator('.pq-account__content > h1, .pq-cases > h1, #pq-account-title')
+			.first()
 		await expect(title).toBeVisible()
 		const lines = await title.evaluate((element) => {
 			const probe = document.createElement('div')
 			// What the page title's line gives in the title's own context.
-			probe.style.lineHeight = 'var(--nldesign-website-page-title-line-height, var(--utrecht-heading-1-line-height, normal))'
+			probe.style.lineHeight =
+				'var(--nldesign-website-page-title-line-height, var(--utrecht-heading-1-line-height, normal))'
 			probe.style.fontSize = getComputedStyle(element).fontSize
 			element.parentElement!.appendChild(probe)
 			const want = getComputedStyle(probe).lineHeight
 			probe.remove()
-			const token = getComputedStyle(element).getPropertyValue('--nldesign-website-account-title-line-height').trim()
+			const token = getComputedStyle(element)
+				.getPropertyValue('--nldesign-website-account-title-line-height')
+				.trim()
 			return { have: getComputedStyle(element).lineHeight, want, token }
 		})
 		expect(lines.token, 'the set names no own-area title line').toBe('')

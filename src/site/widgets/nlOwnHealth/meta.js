@@ -16,7 +16,8 @@ export const metaOf = {
 	label: 'Health of your environment',
 	nlds: 'Data Badge',
 	synonyms: ['gezondheid', 'status', 'controle', 'omgeving', 'health'],
-	description: 'One state per service of your own environment, the time of the last check and a one-line summary.',
+	description:
+		'One state per service of your own environment, the time of the last check and a one-line summary.',
 	sampleContent: {
 		label: 'Gezondheid van je omgeving',
 		app: 'stackiq',

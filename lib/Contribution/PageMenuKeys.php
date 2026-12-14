@@ -141,7 +141,8 @@ class PageMenuKeys {
 	 * @param mixed              $declared      The declared value.
 	 * @param array<int, string> $collectionIds The contribution's collection ids.
 	 *
-	 * @return array<string, array{collection: string, label?: string, where?: array<string, array<int, string|int|float|bool>>}> `['badge' => ...]`, or [] to drop it.
+	 * @return array<string, array{collection: string, label?: string, where?: array<string, array<int, string|int|float|bool>>}>
+	 *     `['badge' => ...]`, or [] to drop it.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-may-show-a-count-in-its-menu-entry
 	 */
@@ -187,7 +188,10 @@ class PageMenuKeys {
 				continue;
 			}
 
-			$values = is_array($values) === true ? $values : [$values];
+			if (is_array($values) === false) {
+				$values = [$values];
+			}
+
 			$kept   = array_values(array_filter($values, static fn ($value): bool => is_scalar($value) === true));
 			if ($kept !== [] && count($kept) === count($values) && array_is_list($values) === true) {
 				$out[$field] = $kept;

@@ -169,7 +169,10 @@ export function addCopiedWidget(widgets, entry) {
 	const result = withPlacement(widgets, {
 		key: entry.widgetKey,
 		geometry: {
-			gridX: Math.min(Math.max(Math.round(Number(entry?.gridX) || 0), 0), GRID_COLUMNS - width),
+			gridX: Math.min(
+				Math.max(Math.round(Number(entry?.gridX) || 0), 0),
+				GRID_COLUMNS - width,
+			),
 			gridY: Math.max(Math.round(Number(entry?.gridY) || 0), 0),
 			gridWidth: width,
 			gridHeight: Math.max(Number(entry?.gridHeight) || 4, 1),
@@ -194,9 +197,16 @@ export function addCopiedWidget(widgets, entry) {
  * @spec openspec/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
  */
 export function moveRows(widgets, moves) {
-	const rows = new Map((moves || []).map((move) => [String(move.id), Math.max(0, Math.round(Number(move.gridY) || 0))]))
+	const rows = new Map(
+		(moves || []).map((move) => [
+			String(move.id),
+			Math.max(0, Math.round(Number(move.gridY) || 0)),
+		]),
+	)
 	return cloneWidgets(widgets).map((widget) =>
-		rows.has(String(widget.id)) ? { ...widget, gridY: rows.get(String(widget.id)) } : widget,
+		rows.has(String(widget.id))
+			? { ...widget, gridY: rows.get(String(widget.id)) }
+			: widget,
 	)
 }
 
@@ -223,12 +233,18 @@ export function addWidgetAt(widgets, key, size, cell, props = null) {
 	if (Number.isFinite(x) === false || Number.isFinite(y) === false) {
 		const added = addWidget(widgets, key, size)
 		if (props) {
-			added.widgets[added.widgets.length - 1].props = JSON.parse(JSON.stringify(props))
+			added.widgets[added.widgets.length - 1].props = JSON.parse(
+				JSON.stringify(props),
+			)
 		}
 		return added
 	}
 
-	return withPlacement(widgets, { key, geometry: droppedGeometry(size, { x, y }), props })
+	return withPlacement(widgets, {
+		key,
+		geometry: droppedGeometry(size, { x, y }),
+		props,
+	})
 }
 
 /**

@@ -39,7 +39,10 @@ export default {
 
 		/** @return {object} The props the public renderer hands it. */
 		props() {
-			return publicWidgetProps(this.widget, { portal: this.portal, signedIn: true })
+			return publicWidgetProps(this.widget, {
+				portal: this.portal,
+				signedIn: true,
+			})
 		},
 	},
 }

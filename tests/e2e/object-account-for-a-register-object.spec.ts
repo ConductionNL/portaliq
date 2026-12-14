@@ -73,7 +73,11 @@ async function api(user: string, pass: string): Promise<APIRequestContext> {
  * @param modes the modes it offers
  * @return the portal's id
  */
-async function createPortal(admin: APIRequestContext, slug: string, modes: string[]): Promise<string> {
+async function createPortal(
+	admin: APIRequestContext,
+	slug: string,
+	modes: string[],
+): Promise<string> {
 	const created = await admin.post(`${OR_OBJECTS}/portal`, {
 		data: {
 			slug,
@@ -84,7 +88,10 @@ async function createPortal(admin: APIRequestContext, slug: string, modes: strin
 			authentication: { modes },
 		},
 	})
-	expect(created.ok(), `creating portal ${slug}: ${created.status()} ${await created.text()}`).toBeTruthy()
+	expect(
+		created.ok(),
+		`creating portal ${slug}: ${created.status()} ${await created.text()}`,
+	).toBeTruthy()
 	const body = await created.json()
 	const id = String(body.id ?? body.uuid ?? body['@self']?.id ?? '')
 	expect(id, `portal ${slug} has an id`).not.toBe('')
@@ -100,7 +107,9 @@ async function createPortal(admin: APIRequestContext, slug: string, modes: strin
  * @return true when it exists
  */
 async function userExists(admin: APIRequestContext, uid: string): Promise<boolean> {
-	const res = await admin.get(`${OCS_USERS}/${encodeURIComponent(uid)}?format=json`)
+	const res = await admin.get(
+		`${OCS_USERS}/${encodeURIComponent(uid)}?format=json`,
+	)
 	return res.status() === 200
 }
 
@@ -111,11 +120,18 @@ async function userExists(admin: APIRequestContext, uid: string): Promise<boolea
  * @param subjectRef the subject
  * @return the account rows
  */
-async function accountsOf(admin: APIRequestContext, subjectRef: string): Promise<Array<Record<string, unknown>>> {
-	const res = await admin.get(`${OR_OBJECTS}/portalAccount`, { params: { subjectRef, _limit: '20' } })
+async function accountsOf(
+	admin: APIRequestContext,
+	subjectRef: string,
+): Promise<Array<Record<string, unknown>>> {
+	const res = await admin.get(`${OR_OBJECTS}/portalAccount`, {
+		params: { subjectRef, _limit: '20' },
+	})
 	expect(res.ok(), `reading portalAccount: ${res.status()}`).toBeTruthy()
 	const body = await res.json()
-	const rows = (body.results ?? body.objects ?? []) as Array<Record<string, unknown>>
+	const rows = (body.results ?? body.objects ?? []) as Array<
+		Record<string, unknown>
+	>
 	return rows.filter((row) => String(row.subjectRef ?? '') === subjectRef)
 }
 
@@ -125,14 +141,18 @@ async function accountsOf(admin: APIRequestContext, subjectRef: string): Promise
  * @param admin the admin context
  * @param value the slug, or '' to clear it
  */
-async function setConfiguredPortal(admin: APIRequestContext, value: string): Promise<void> {
-	const res = value === ''
-		? await admin.delete(APP_CONFIG)
-		: await admin.post(APP_CONFIG, { form: { value } })
+async function setConfiguredPortal(
+	admin: APIRequestContext,
+	value: string,
+): Promise<void> {
+	const res =
+		value === ''
+			? await admin.delete(APP_CONFIG)
+			: await admin.post(APP_CONFIG, { form: { value } })
 	expect(res.ok(), `setting object_account_portal: ${res.status()}`).toBeTruthy()
 }
 
-test.describe('portal-identity-space: an account for a register object, and the clerk\'s button', () => {
+test.describe("portal-identity-space: an account for a register object, and the clerk's button", () => {
 	test.describe.configure({ mode: 'serial' })
 
 	test.beforeAll(async () => {
@@ -176,12 +196,21 @@ test.describe('portal-identity-space: an account for a register object, and the 
 		const email = `e2e-noright-${STAMP}@example.org`
 		try {
 			const res = await reader.post(FOR_OBJECT, {
-				data: { register: 'portaliq', schema: 'portal', objectId, portal: NC_PORTAL, email },
+				data: {
+					register: 'portaliq',
+					schema: 'portal',
+					objectId,
+					portal: NC_PORTAL,
+					email,
+				},
 			})
 			expect(res.status()).toBe(403)
 			expect((await res.json()).error).toBe('forbidden')
 			expect(await userExists(admin, email), 'no user is written').toBe(false)
-			expect(await accountsOf(admin, email), 'no account is written').toHaveLength(0)
+			expect(
+				await accountsOf(admin, email),
+				'no account is written',
+			).toHaveLength(0)
 		} finally {
 			await reader.dispose()
 			await admin.dispose()
@@ -208,7 +237,10 @@ test.describe('portal-identity-space: an account for a register object, and the 
 			expect(res.status()).toBe(404)
 			expect((await res.json()).error).toBe('unknown_object')
 			expect(await userExists(admin, email), 'no user is written').toBe(false)
-			expect(await accountsOf(admin, email), 'no account is written').toHaveLength(0)
+			expect(
+				await accountsOf(admin, email),
+				'no account is written',
+			).toHaveLength(0)
 		} finally {
 			await admin.dispose()
 		}
@@ -224,11 +256,20 @@ test.describe('portal-identity-space: an account for a register object, and the 
 		usersMade.push(email)
 		try {
 			const res = await admin.post(FOR_OBJECT, {
-				data: { register: 'portaliq', schema: 'portal', objectId, portal: DIGID_PORTAL, email },
+				data: {
+					register: 'portaliq',
+					schema: 'portal',
+					objectId,
+					portal: DIGID_PORTAL,
+					email,
+				},
 			})
 			expect(res.status()).toBe(409)
 			expect((await res.json()).error).toBe('mode_not_offered')
-			expect(await userExists(admin, email), 'the user this call created is deleted').toBe(false)
+			expect(
+				await userExists(admin, email),
+				'the user this call created is deleted',
+			).toBe(false)
 			expect(await accountsOf(admin, email)).toHaveLength(0)
 		} finally {
 			await admin.dispose()
@@ -261,14 +302,25 @@ test.describe('portal-identity-space: an account for a register object, and the 
 			expect(String(answer.initialPassword)).not.toBe('')
 			expect(answer.organisationName).toBe(OBJECT_TITLE)
 
-			const user = await admin.get(`${OCS_USERS}/${encodeURIComponent(uid)}?format=json`)
-			expect(user.status(), 'a Nextcloud user with the lower-cased address as id').toBe(200)
+			const user = await admin.get(
+				`${OCS_USERS}/${encodeURIComponent(uid)}?format=json`,
+			)
+			expect(
+				user.status(),
+				'a Nextcloud user with the lower-cased address as id',
+			).toBe(200)
 			expect((await user.json()).ocs.data.email).toBe(uid)
 
 			const accounts = await accountsOf(admin, uid)
 			expect(accounts).toHaveLength(1)
 			expect(accounts[0].status).toBe('active')
-			const claims = ((accounts[0].claims ?? {}) as Record<string, Record<string, unknown>>).portaliq ?? {}
+			const claims =
+				(
+					(accounts[0].claims ?? {}) as Record<
+						string,
+						Record<string, unknown>
+					>
+				).portaliq ?? {}
 			expect(claims.organisationName).toBe(OBJECT_TITLE)
 			expect(claims.objectId).toBe(objectId)
 			expect(claims.portalSlug, 'a mapped claimFields value').toBe(NC_PORTAL)
@@ -287,18 +339,36 @@ test.describe('portal-identity-space: an account for a register object, and the 
 		usersMade.push(uid)
 		try {
 			const made = await admin.post(`${OCS_USERS}?format=json`, {
-				form: { userid: uid, password: `Existing-pw-${STAMP}!`, displayName: 'Fenna Bestaand', email: uid },
+				form: {
+					userid: uid,
+					password: `Existing-pw-${STAMP}!`,
+					displayName: 'Fenna Bestaand',
+					email: uid,
+				},
 			})
 			expect(made.ok(), `creating ${uid}: ${made.status()}`).toBeTruthy()
 
 			const res = await admin.post(FOR_OBJECT, {
-				data: { register: 'portaliq', schema: 'portal', objectId, portal: NC_PORTAL, email: uid, displayName: 'Iemand Anders' },
+				data: {
+					register: 'portaliq',
+					schema: 'portal',
+					objectId,
+					portal: NC_PORTAL,
+					email: uid,
+					displayName: 'Iemand Anders',
+				},
 			})
 			expect(res.status(), await res.text()).toBe(200)
 			expect((await res.json()).initialPassword).toBe('')
 
-			const user = await (await admin.get(`${OCS_USERS}/${encodeURIComponent(uid)}?format=json`)).json()
-			expect(user.ocs.data.displayname, 'the name is unchanged').toBe('Fenna Bestaand')
+			const user = await (
+				await admin.get(
+					`${OCS_USERS}/${encodeURIComponent(uid)}?format=json`,
+				)
+			).json()
+			expect(user.ocs.data.displayname, 'the name is unchanged').toBe(
+				'Fenna Bestaand',
+			)
 			expect(user.ocs.data.email, 'the address is unchanged').toBe(uid)
 		} finally {
 			await admin.dispose()
@@ -332,23 +402,42 @@ test.describe('portal-identity-space: an account for a register object, and the 
 		usersMade.push(uid)
 		try {
 			await setConfiguredPortal(admin, NC_PORTAL)
-			expect(await (await admin.get(FOR_OBJECT)).json()).toEqual({ available: true, portal: NC_PORTAL })
-			expect(await (await reader.get(FOR_OBJECT)).json()).toEqual({ available: false, portal: '' })
+			expect(await (await admin.get(FOR_OBJECT)).json()).toEqual({
+				available: true,
+				portal: NC_PORTAL,
+			})
+			expect(await (await reader.get(FOR_OBJECT)).json()).toEqual({
+				available: false,
+				portal: '',
+			})
 
 			const res = await admin.post(FOR_OBJECT, {
-				data: { register: 'portaliq', schema: 'portal', objectId, email: uid },
+				data: {
+					register: 'portaliq',
+					schema: 'portal',
+					objectId,
+					email: uid,
+				},
 			})
 			expect(res.status(), await res.text()).toBe(200)
 			const accounts = await accountsOf(admin, uid)
 			expect(accounts).toHaveLength(1)
-			expect(accounts[0].organisation, 'written in the named portal\'s organisation').toBe('dev-org')
+			expect(
+				accounts[0].organisation,
+				"written in the named portal's organisation",
+			).toBe('dev-org')
 
 			// With no portal named, the same create without `portal` has none to use.
 			await setConfiguredPortal(admin, '')
 			const other = `e2e-unnamed-${STAMP}@example.org`
 			usersMade.push(other)
 			const refused = await admin.post(FOR_OBJECT, {
-				data: { register: 'portaliq', schema: 'portal', objectId, email: other },
+				data: {
+					register: 'portaliq',
+					schema: 'portal',
+					objectId,
+					email: other,
+				},
 			})
 			expect(refused.ok(), 'no named portal, no account').toBe(false)
 			expect(await accountsOf(admin, other)).toHaveLength(0)

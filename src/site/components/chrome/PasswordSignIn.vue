@@ -29,7 +29,9 @@
 		data-testid="site-signin-password-form"
 		@submit="send">
 		<div class="pq-password-signin__field">
-			<label class="pq-password-signin__label" :for="`${id}-user`">{{ userLabel }}</label>
+			<label class="pq-password-signin__label" :for="`${id}-user`">{{
+				userLabel
+			}}</label>
 			<input
 				:id="`${id}-user`"
 				v-model="user"
@@ -41,10 +43,12 @@
 				spellcheck="false"
 				required
 				:placeholder="userPlaceholder || undefined"
-				data-testid="site-signin-password-user">
+				data-testid="site-signin-password-user" />
 		</div>
 		<div class="pq-password-signin__field">
-			<label class="pq-password-signin__label" :for="`${id}-password`">{{ passwordLabel }}</label>
+			<label class="pq-password-signin__label" :for="`${id}-password`">{{
+				passwordLabel
+			}}</label>
 			<input
 				:id="`${id}-password`"
 				class="pq-password-signin__input"
@@ -52,12 +56,12 @@
 				type="password"
 				autocomplete="current-password"
 				required
-				data-testid="site-signin-password-password">
+				data-testid="site-signin-password-password" />
 		</div>
-		<input type="hidden" name="requesttoken" :value="token">
-		<input type="hidden" name="redirect_url" :value="redirectUrl">
-		<input type="hidden" name="timezone" :value="timezone">
-		<input type="hidden" name="timezone_offset" :value="timezoneOffset">
+		<input type="hidden" name="requesttoken" :value="token" />
+		<input type="hidden" name="redirect_url" :value="redirectUrl" />
+		<input type="hidden" name="timezone" :value="timezone" />
+		<input type="hidden" name="timezone_offset" :value="timezoneOffset" />
 		<div class="pq-password-signin__row">
 			<button
 				type="submit"

@@ -83,16 +83,20 @@ export default {
 		/** @return {string} The block's own label, for the region. */
 		label() {
 			const lang = String(this.locale || '').split('-')[0]
-			return this.block?.labels?.[this.locale]
+			return (
+				this.block?.labels?.[this.locale]
 				|| this.block?.labels?.[lang]
 				|| this.block?.label
 				|| ''
+			)
 		},
 
 		/** @return {Array<object>} The figures with their values. */
 		shown() {
 			return this.figures.map((figure) => {
-				const key = figure.source ? `${figure.source.app}:${figure.source.collection}` : ''
+				const key = figure.source
+					? `${figure.source.app}:${figure.source.collection}`
+					: ''
 				const rows = this.rows[key]
 				const { value, known } = figureValueOf(
 					figure,
@@ -114,20 +118,27 @@ export default {
 			if (typeof this.api?.fetchCollection !== 'function') {
 				return
 			}
-			await Promise.all(figureSources(this.figures).map(async (source) => {
-				const key = `${source.app}:${source.collection}`
-				const collection = figureCollectionOf(source, this.contributions)
-				if (!collection) {
-					return
-				}
-				let answer
-				try {
-					answer = await this.api.fetchCollection(collection, { orNull: true })
-				} catch {
-					answer = null
-				}
-				this.rows = { ...this.rows, [key]: Array.isArray(answer) ? answer : 'failed' }
-			}))
+			await Promise.all(
+				figureSources(this.figures).map(async (source) => {
+					const key = `${source.app}:${source.collection}`
+					const collection = figureCollectionOf(source, this.contributions)
+					if (!collection) {
+						return
+					}
+					let answer
+					try {
+						answer = await this.api.fetchCollection(collection, {
+							orNull: true,
+						})
+					} catch {
+						answer = null
+					}
+					this.rows = {
+						...this.rows,
+						[key]: Array.isArray(answer) ? answer : 'failed',
+					}
+				}),
+			)
 		},
 	},
 }
@@ -155,9 +166,11 @@ export default {
 	display: flex;
 	flex-direction: column;
 	gap: var(--utrecht-space-row-2xs, 0.25rem);
-	padding: var(--utrecht-space-block-md, 1rem) var(--utrecht-space-inline-md, 1.25rem);
+	padding: var(--utrecht-space-block-md, 1rem)
+		var(--utrecht-space-inline-md, 1.25rem);
 	background: var(--utrecht-document-background-color, #fff);
-	border: var(--utrecht-border-width-sm, 1px) solid var(--utrecht-color-grey-90, #e5e7eb);
+	border: var(--utrecht-border-width-sm, 1px) solid
+		var(--utrecht-color-grey-90, #e5e7eb);
 	border-radius: var(--utrecht-border-radius-md, 0.5rem);
 	box-shadow: var(--pq-figures-shadow, 0 1px 3px rgb(0 0 0 / 8%));
 }

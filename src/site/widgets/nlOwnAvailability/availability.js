@@ -8,7 +8,6 @@
 // `clientEnvironmentAvailability` rows (`availabilityDay`). The rows come from
 // the shell's subject-scoped read only (REQ-CES-001).
 
-
 /**
  * A day as `YYYY-MM-DD` in UTC, the way stackiq counts days.
  *
@@ -52,9 +51,10 @@ export function rowsByDay(rows, routeParam) {
 	if (!Array.isArray(rows)) {
 		return byDay
 	}
-	const wanted = String(routeParam || '') !== ''
-		? String(routeParam)
-		: String(rows.find((row) => row && row.environment)?.environment ?? '')
+	const wanted =
+		String(routeParam || '') !== ''
+			? String(routeParam)
+			: String(rows.find((row) => row && row.environment)?.environment ?? '')
 	for (const row of rows) {
 		if (!row || typeof row.date !== 'string') {
 			continue
@@ -75,7 +75,10 @@ export function rowsByDay(rows, routeParam) {
  */
 function uptime(row) {
 	const value = Number(row?.uptimePercent)
-	return row && row.uptimePercent !== null && row.uptimePercent !== '' && Number.isFinite(value)
+	return row
+		&& row.uptimePercent !== null
+		&& row.uptimePercent !== ''
+		&& Number.isFinite(value)
 		? Math.min(100, Math.max(0, value))
 		: null
 }
@@ -88,7 +91,9 @@ function uptime(row) {
  */
 function incidentsOf(row) {
 	return Array.isArray(row?.incidents)
-		? row.incidents.filter((incident) => incident && typeof incident.startedAt === 'string')
+		? row.incidents.filter(
+				(incident) => incident && typeof incident.startedAt === 'string',
+			)
 		: []
 }
 
@@ -110,10 +115,19 @@ export function dayMarks(days, byDay, percent, dayText, tr) {
 		const row = byDay.get(day)
 		const value = uptime(row)
 		if (value === null) {
-			return { day, tone: 'neutral', label: `${dayText(day)}: ${tr('Unknown')}` }
+			return {
+				day,
+				tone: 'neutral',
+				label: `${dayText(day)}: ${tr('Unknown')}`,
+			}
 		}
-		const down = value < 100 || Number(row.downMinutes) > 0 || incidentsOf(row).length > 0
-		return { day, tone: down ? 'error' : 'success', label: `${dayText(day)}: ${percent(value)}` }
+		const down =
+			value < 100 || Number(row.downMinutes) > 0 || incidentsOf(row).length > 0
+		return {
+			day,
+			tone: down ? 'error' : 'success',
+			label: `${dayText(day)}: ${percent(value)}`,
+		}
 	})
 }
 
@@ -127,7 +141,9 @@ export function dayMarks(days, byDay, percent, dayText, tr) {
  * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-availability-over-a-period-req-ces-004
  */
 export function periodUptime(days, byDay) {
-	const values = days.map((day) => uptime(byDay.get(day))).filter((value) => value !== null)
+	const values = days
+		.map((day) => uptime(byDay.get(day)))
+		.filter((value) => value !== null)
 	if (values.length === 0) {
 		return null
 	}
@@ -152,7 +168,10 @@ export function periodIncidents(days, byDay) {
 				key: `${day}-${incident.startedAt}`,
 				day,
 				startedAt: incident.startedAt,
-				minutes: Number.isFinite(minutes) && incident.minutes !== null ? Math.max(0, Math.trunc(minutes)) : null,
+				minutes:
+					Number.isFinite(minutes) && incident.minutes !== null
+						? Math.max(0, Math.trunc(minutes))
+						: null,
 				text: typeof incident.text === 'string' ? incident.text.trim() : '',
 			})
 		}
@@ -168,6 +187,9 @@ export function periodIncidents(days, byDay) {
  * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-availability-over-a-period-req-ces-004
  */
 export function percentFormat(tag) {
-	const format = new Intl.NumberFormat(tag, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+	const format = new Intl.NumberFormat(tag, {
+		minimumFractionDigits: 2,
+		maximumFractionDigits: 2,
+	})
 	return (value) => `${format.format(value)}%`
 }

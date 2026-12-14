@@ -106,9 +106,12 @@
 					v-if="boardTag"
 					:text="boardTag.text"
 					:state="card.closed ? 'success' : boardTag.state" />
-				<span v-if="card.number" class="pq-case-card__tile-number" translate="no">{{
-					card.number
-				}}</span>
+				<span
+					v-if="card.number"
+					class="pq-case-card__tile-number"
+					translate="no"
+					>{{ card.number }}</span
+				>
 			</span>
 			<p class="pq-case-card__title pq-case-card__title--tile">
 				<a
@@ -125,11 +128,17 @@
 					{{ card.title }}</button
 				><span v-else>{{ card.title }}</span>
 			</p>
-			<span v-if="card.typeName" class="pq-case-card__tile-meta">{{ card.typeName }}</span>
+			<span v-if="card.typeName" class="pq-case-card__tile-meta">{{
+				card.typeName
+			}}</span>
 			<span v-if="card.position || tileNote" class="pq-case-card__tile-steps">
 				<span v-if="card.position" class="pq-case-card__tile-step">
-					<span class="pq-case-card__tile-step-label">{{ card.position.text }}</span>
-					<span v-if="tileStepName" class="pq-case-card__tile-meta">{{ tileStepName }}</span>
+					<span class="pq-case-card__tile-step-label">{{
+						card.position.text
+					}}</span>
+					<span v-if="tileStepName" class="pq-case-card__tile-meta">{{
+						tileStepName
+					}}</span>
 				</span>
 				<span
 					v-if="segments.length"
@@ -140,7 +149,9 @@
 						:key="index"
 						:class="`pq-case-card__segment pq-case-card__segment--${state}`"
 				/></span>
-				<span v-if="tileNote" class="pq-case-card__tile-note">{{ tileNote }}</span>
+				<span v-if="tileNote" class="pq-case-card__tile-note">{{
+					tileNote
+				}}</span>
 			</span>
 		</div>
 
@@ -416,7 +427,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-06-case-tile-display/specs/portal-contribution-contract/spec.md#requirement-a-cases-block-may-draw-its-cases-as-tiles
 		 */
 		tileNote() {
-			const note = this.card.closed ? this.card.outcome || '' : this.card.readyBy || ''
+			const note = this.card.closed
+				? this.card.outcome || ''
+				: this.card.readyBy || ''
 			return note ? note.charAt(0).toUpperCase() + note.slice(1) : ''
 		},
 
@@ -846,9 +859,15 @@ export default {
 	min-block-size: var(--nldesign-website-account-case-tile-min-height, 12.25rem);
 	padding: var(--nldesign-website-account-case-tile-padding, 1.25rem);
 	border: var(--nldesign-website-account-panel-border-width, 1px) solid
-		var(--nldesign-website-account-panel-border-color, var(--nldesign-color-border, #d9d9d9));
+		var(
+			--nldesign-website-account-panel-border-color,
+			var(--nldesign-color-border, #d9d9d9)
+		);
 	border-radius: var(--nldesign-website-account-panel-radius, 0);
-	background: var(--nldesign-website-account-panel-background, var(--nldesign-color-background, #fff));
+	background: var(
+		--nldesign-website-account-panel-background,
+		var(--nldesign-color-background, #fff)
+	);
 	color: var(--nldesign-color-text, inherit);
 }
 
@@ -920,19 +939,31 @@ export default {
 .pq-case-card__segment {
 	flex: 1;
 	block-size: var(--nldesign-website-account-case-segment-height, 6px);
-	background: var(--nldesign-website-account-case-segment-todo-color, var(--nldesign-color-border, #d9d9d9));
+	background: var(
+		--nldesign-website-account-case-segment-todo-color,
+		var(--nldesign-color-border, #d9d9d9)
+	);
 }
 
 .pq-case-card__segment--done {
-	background: var(--nldesign-website-account-case-segment-done-color, var(--nldesign-color-success, #39870c));
+	background: var(
+		--nldesign-website-account-case-segment-done-color,
+		var(--nldesign-color-success, #39870c)
+	);
 }
 
 .pq-case-card__segment--current {
-	background: var(--nldesign-website-account-case-segment-current-color, var(--nldesign-color-primary, currentcolor));
+	background: var(
+		--nldesign-website-account-case-segment-current-color,
+		var(--nldesign-color-primary, currentcolor)
+	);
 }
 
 .pq-case-card__segment--turn {
-	background: var(--nldesign-website-account-case-segment-turn-color, var(--nldesign-color-accent, var(--nldesign-color-primary, currentcolor)));
+	background: var(
+		--nldesign-website-account-case-segment-turn-color,
+		var(--nldesign-color-accent, var(--nldesign-color-primary, currentcolor))
+	);
 }
 
 .pq-case-card__tile-note {
@@ -953,18 +984,33 @@ export default {
 }
 
 .pq-case-card--tile .pq-data-badge.nl-data-badge--warning {
-	background-color: var(--nldesign-website-account-task-badge-warning-background, var(--nldesign-component-status-badge-warning-background-color, #fff4de));
-	color: var(--nldesign-website-account-task-badge-warning-color, var(--nldesign-component-status-badge-warning-color, #7a4f00));
+	background-color: var(
+		--nldesign-website-account-task-badge-warning-background,
+		var(--nldesign-component-status-badge-warning-background-color, #fff4de)
+	);
+	color: var(
+		--nldesign-website-account-task-badge-warning-color,
+		var(--nldesign-component-status-badge-warning-color, #7a4f00)
+	);
 }
 
 .pq-case-card--tile .pq-data-badge.nl-data-badge--info {
-	background-color: var(--nldesign-website-account-task-badge-info-background, var(--nldesign-component-status-badge-info-background-color, #e6f2f5));
+	background-color: var(
+		--nldesign-website-account-task-badge-info-background,
+		var(--nldesign-component-status-badge-info-background-color, #e6f2f5)
+	);
 	color: var(--nldesign-website-account-task-badge-info-color, inherit);
 }
 
 .pq-case-card--tile .pq-data-badge.nl-data-badge--success {
-	background-color: var(--nldesign-website-account-task-badge-success-background, var(--nldesign-component-status-badge-success-background-color, #e7f4ea));
-	color: var(--nldesign-website-account-task-badge-success-color, var(--nldesign-component-status-badge-success-color, inherit));
+	background-color: var(
+		--nldesign-website-account-task-badge-success-background,
+		var(--nldesign-component-status-badge-success-background-color, #e7f4ea)
+	);
+	color: var(
+		--nldesign-website-account-task-badge-success-color,
+		var(--nldesign-component-status-badge-success-color, inherit)
+	);
 }
 
 /* The row: the number over the title, the tag, the due day; three columns
@@ -1026,7 +1072,10 @@ export default {
 .pq-case-card--lined .pq-case-card__title--board .pq-case-card__link {
 	color: inherit;
 	/* As the lined inbox row: a theme may leave the line to hover and focus. */
-	text-decoration-line: var(--nldesign-website-account-row-title-text-decoration-line, underline);
+	text-decoration-line: var(
+		--nldesign-website-account-row-title-text-decoration-line,
+		underline
+	);
 }
 
 .pq-case-card--lined .pq-case-card__title--board .pq-case-card__link:hover,

@@ -197,6 +197,10 @@ class PortalBlockLayoutFacts {
 		}
 
 		$text = trim($value);
-		return (mb_strlen($text) > self::TEXT_LENGTH) ? '' : $text;
+		if (mb_strlen($text) > self::TEXT_LENGTH) {
+			return '';
+		}
+
+		return $text;
 	}//end text()
 }//end class

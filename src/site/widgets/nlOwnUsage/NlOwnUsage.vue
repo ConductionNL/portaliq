@@ -31,18 +31,29 @@
 					data-testid="nl-own-usage-row">
 					<span class="pq-usage__title">{{ item.title }}</span>
 					<span class="pq-usage__figure">{{ item.figure }}</span>
-					<span v-if="item.percent" class="pq-usage__meta">{{ item.percent }}</span>
-					<DataBadge v-if="item.warning" :text="tr('Almost full')" state="warning" />
+					<span v-if="item.percent" class="pq-usage__meta">{{
+						item.percent
+					}}</span>
+					<DataBadge
+						v-if="item.warning"
+						:text="tr('Almost full')"
+						state="warning" />
 					<a
 						v-if="item.warning && extendLink"
 						class="utrecht-link pq-usage__extend"
 						:href="extendLink"
-						data-testid="nl-own-usage-extend">{{ tr('Extend') }}</a>
+						data-testid="nl-own-usage-extend"
+						>{{ tr('Extend') }}</a
+					>
 					<span
 						v-if="item.share !== null"
 						class="pq-usage__bar"
 						aria-hidden="true">
-						<span class="pq-usage__fill" :style="{ inlineSize: `${Math.round(item.share * 100)}%` }" />
+						<span
+							class="pq-usage__fill"
+							:style="{
+								inlineSize: `${Math.round(item.share * 100)}%`,
+							}" />
 					</span>
 				</li>
 			</ul>
@@ -68,7 +79,12 @@ import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import { mijnTranslator } from '../../components/mijn/rows.js'
 import { ownCollection, ownRows } from '../ownData.js'
 import ownRowsMixin from '../ownRowsMixin.js'
-import { contractedFigures, extendHref, usageEnvironment, usageLines } from './usage.js'
+import {
+	contractedFigures,
+	extendHref,
+	usageEnvironment,
+	usageLines,
+} from './usage.js'
 
 import '@utrecht/paragraph-css/dist/index.css'
 
@@ -110,7 +126,12 @@ export default {
 				storageField: this.storageField,
 				licencesField: this.licencesField,
 			})
-			return usageLines(environment, contracted, this.tr, this.mijn?.locale || this.locale)
+			return usageLines(
+				environment,
+				contracted,
+				this.tr,
+				this.mijn?.locale || this.locale,
+			)
 		},
 
 		/**
@@ -158,10 +179,17 @@ export default {
 		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-storage-and-licences-in-use-against-the-contract-req-ces-006
 		 */
 		async loadContract() {
-			const collection = this.signedIn && this.contractApp && this.contractCollection
-				? ownCollection(this.mijn, this.contractApp, this.contractCollection)
+			const collection =
+				this.signedIn && this.contractApp && this.contractCollection
+					? ownCollection(
+							this.mijn,
+							this.contractApp,
+							this.contractCollection,
+						)
+					: null
+			this.contractRows = collection
+				? await ownRows(this.mijn, collection)
 				: null
-			this.contractRows = collection ? await ownRows(this.mijn, collection) : null
 		},
 	},
 }
@@ -180,7 +208,8 @@ export default {
 	align-items: center;
 	gap: 0.25rem 0.75rem;
 	padding-block: 0.5rem;
-	border-block-end: 1px solid var(--nldesign-website-record-pairs-rule-color, currentcolor);
+	border-block-end: 1px solid
+		var(--nldesign-website-record-pairs-rule-color, currentcolor);
 }
 
 .pq-usage__title {
@@ -206,6 +235,9 @@ export default {
 }
 
 .pq-usage__row--warning .pq-usage__fill {
-	background: var(--denhaag-data-badge-warning-background-color, var(--utrecht-link-color, CanvasText));
+	background: var(
+		--denhaag-data-badge-warning-background-color,
+		var(--utrecht-link-color, CanvasText)
+	);
 }
 </style>

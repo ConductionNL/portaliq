@@ -201,7 +201,9 @@ export function badgeRows(entry, recordRows) {
 	if (!where || typeof where !== 'object') {
 		return rows
 	}
-	const fields = Object.entries(where).filter(([, values]) => Array.isArray(values))
+	const fields = Object.entries(where).filter(([, values]) =>
+		Array.isArray(values),
+	)
 	return rows.filter((row) =>
 		fields.every(([field, values]) => values.includes(row?.[field])),
 	)
@@ -452,7 +454,9 @@ function contributedGroups(ctx) {
 				{ ...itemFor(entry, ctx), source: appNameOf(entry) },
 				// A step-up entry (locked) has no page: it goes by `app:collection`,
 				// so a portal's layout and leaveOut reach it too.
-				entry.page ? `${ownerOf(entry).app}:${entry.page.id || ''}` : `${ownerOf(entry).app}:${entry.stepUp?.collection || ''}`,
+				entry.page
+					? `${ownerOf(entry).app}:${entry.page.id || ''}`
+					: `${ownerOf(entry).app}:${entry.stepUp?.collection || ''}`,
 			),
 		)
 	}
@@ -900,7 +904,10 @@ export function linkItem(declared, { hrefFor, locale = '' }) {
 	if (!route.startsWith('/') || route.startsWith('//')) {
 		return null
 	}
-	const name = groupTitleIn({ title: declared.name, titles: declared.names }, locale)
+	const name = groupTitleIn(
+		{ title: declared.name, titles: declared.names },
+		locale,
+	)
 	if (name === '') {
 		return null
 	}
@@ -1224,17 +1231,23 @@ export function residentBarMenu(groups, title) {
 				name: item.name,
 				link: item.link,
 				href: item.href,
-				...(item.badge ? { badge: item.badge, badgeLabel: item.badgeLabel } : {}),
+				...(item.badge
+					? { badge: item.badge, badgeLabel: item.badgeLabel }
+					: {}),
 			}))
 			// The group's title carries the sum of its items' counts (board
 			// conduction/PtHeader: Tickets 3), each item keeps its own.
 			const counted = group.items.filter((item) => Number(item.badge) > 0)
 			if (counted.length > 0) {
-				const total = counted.reduce((sum, item) => sum + Number(item.badge), 0)
+				const total = counted.reduce(
+					(sum, item) => sum + Number(item.badge),
+					0,
+				)
 				entry.badge = String(total)
-				entry.badgeLabel = counted.length === 1
-					? counted[0].badgeLabel || String(total)
-					: String(total)
+				entry.badgeLabel =
+					counted.length === 1
+						? counted[0].badgeLabel || String(total)
+						: String(total)
 			}
 			return entry
 		})
@@ -1242,7 +1255,13 @@ export function residentBarMenu(groups, title) {
 	// is that sibling's neighbour in the bar, not its section: it marks only
 	// its own page.
 	for (const entry of items) {
-		if (items.some((other) => other !== entry && String(other.link || '').startsWith(`${entry.link}/`))) {
+		if (
+			items.some(
+				(other) =>
+					other !== entry
+					&& String(other.link || '').startsWith(`${entry.link}/`),
+			)
+		) {
 			entry.exact = true
 		}
 	}
@@ -1272,9 +1291,10 @@ export function withPortalBadges(contributions, badges) {
 		}
 		let changed = false
 		const pages = contribution.pages.map((page) => {
-			const badge = page && Object.hasOwn(badges, `${contribution.app}:${page.id}`)
-				? badges[`${contribution.app}:${page.id}`]
-				: null
+			const badge =
+				page && Object.hasOwn(badges, `${contribution.app}:${page.id}`)
+					? badges[`${contribution.app}:${page.id}`]
+					: null
 			if (
 				!badge
 				|| typeof badge !== 'object'
@@ -1312,7 +1332,8 @@ export function withPortalNames(nav, labels, locale = '') {
 	const lang = String(locale || '')
 	const base = lang.split('-')[0]
 	return nav.map((entry) => {
-		const names = entry && Object.hasOwn(labels, entry.key) ? labels[entry.key] : null
+		const names =
+			entry && Object.hasOwn(labels, entry.key) ? labels[entry.key] : null
 		if (!names || typeof names !== 'object') {
 			return entry
 		}

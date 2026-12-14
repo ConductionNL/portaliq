@@ -110,7 +110,7 @@ test('the ministry case head carries board PtCase\'s two buttons, and a head but
 	assert.deepEqual(headButtons(head, 'en', ['replyToMessage']).map((b) => b.label), ['Ask a question', 'Add to your request'])
 	const page = read('src/site/pages/collections/ContributionPage.vue')
 	assert.match(page, /data-testid="record-head-actions"/)
-	assert.match(page, /:opening="item\.kind === 'cta'(?: \|\| \(item\.block && item\.block\.behindButton\))? \? openingFor\(item\) : null"/)
+	assert.match(page, /:opening="\s*item\.kind\s*===\s*'cta'(?:\s*\|\|\s*\(\s*item\.block\s*&&\s*item\.block\.behindButton,?\s*\))?\s*\?\s*openingFor\(\s*item,?\s*\)\s*:\s*null\s*"/)
 	assert.match(page, /headOpens: true/)
 	const block = read('src/site/components/c/ActionBlock.vue')
 	assert.match(block, /v-if="!block\.headOpens"/)
@@ -155,7 +155,7 @@ test('a head carries a trail and a foot of in-site links, in the page language',
 	assert.match(page, /data-testid="record-trail"/)
 	assert.match(page, /data-testid="record-foot"/)
 	// The portal's foot is the way back: the head's own back button stays out.
-	assert.match(page, /v-if="recordRows\.length > 1 && !switching && ownFoot\.length === 0 && ownBack"/)
+	assert.match(page, /v-if="\s*recordRows\.length\s*>\s*1\s*&&\s*!switching\s*&&\s*ownFoot\.length\s*===\s*0\s*&&\s*ownBack\s*"/)
 	// A head may say its trail is the way back (`back: false`, board rijkshuisstijl/PtCase).
 	assert.match(page, /return !\(head && head\.back === false\)/)
 	const ministry = JSON.parse(readFileSync(new URL('../lib/Settings/sites/mijnoverheid-voorbeeld.json', import.meta.url), 'utf8'))

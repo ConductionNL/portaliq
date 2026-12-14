@@ -25,8 +25,8 @@
 				aria-hidden="true"
 				focusable="false"
 				data-testid="notification-settings-icon">
-				<path :d="iconPath" fill="currentColor" />
-			</svg>{{ t('Notification settings') }}
+				<path :d="iconPath" fill="currentColor" /></svg
+			>{{ t('Notification settings') }}
 		</summary>
 		<form @submit.prevent="save">
 			<table class="utrecht-table pq-notification-settings__table">
@@ -120,7 +120,6 @@ export const KINDS = [
 	{ key: 'message.created', label: 'New messages' },
 	{ key: 'news', label: 'News' },
 ]
-
 
 /**
  * @spec openspec/specs/site-portal-parity/spec.md#requirement-notification-choices-must-be-settable-per-kind-req-srp-031

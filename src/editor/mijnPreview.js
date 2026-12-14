@@ -14,7 +14,15 @@
  * The fields a row is named by, in order, when its collection names none. A
  * case is named by its `reference`, as the resident's case cards name it.
  */
-const ROW_TITLE_FIELDS = ['title', 'name', 'subject', 'label', 'reference', 'omschrijving', 'id']
+const ROW_TITLE_FIELDS = [
+	'title',
+	'name',
+	'subject',
+	'label',
+	'reference',
+	'omschrijving',
+	'id',
+]
 
 /**
  * The edit mode's line for the chosen account: "Bekeken als {name}, {role}",

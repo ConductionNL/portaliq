@@ -303,7 +303,9 @@ export function detailFields(collection, row) {
 			linkLabel: column.linkLabel,
 			valueLabels: column.valueLabels || config.valueLabels,
 			declared: declared.length > 0,
-			...(typeof config.template === 'string' ? { template: config.template } : {}),
+			...(typeof config.template === 'string'
+				? { template: config.template }
+				: {}),
 		}
 	})
 }
@@ -322,7 +324,11 @@ export function detailFields(collection, row) {
  * @spec openspec/changes/archive/2026-12-05-a-detail-field-names-an-account-and-its-holder/tasks.md#task-2
  */
 export function templated(text, template, row = null) {
-	if (text === '' || typeof template !== 'string' || !template.includes('{value}')) {
+	if (
+		text === ''
+		|| typeof template !== 'string'
+		|| !template.includes('{value}')
+	) {
 		return text
 	}
 	const parts = template.split('{value}')
@@ -354,7 +360,12 @@ function placesFilled(words, row) {
 	let missing = false
 	const out = words.replace(TEMPLATE_PLACE, (_, field) => {
 		const value = row?.[field]
-		if (value === null || value === undefined || value === '' || typeof value === 'object') {
+		if (
+			value === null
+			|| value === undefined
+			|| value === ''
+			|| typeof value === 'object'
+		) {
 			missing = true
 			return ''
 		}
@@ -364,7 +375,12 @@ function placesFilled(words, row) {
 }
 
 /** The render kind a field config's `format` asks for, when the column names none. */
-const FORMAT_RENDERS = Object.freeze({ 'nl-licence-plate': 'nl-licence-plate', eur: 'currency', address: 'address', iban: 'iban' })
+const FORMAT_RENDERS = Object.freeze({
+	'nl-licence-plate': 'nl-licence-plate',
+	eur: 'currency',
+	address: 'address',
+	iban: 'iban',
+})
 
 /**
  * The render kind of a field's `format` (`fieldConfigs.<field>.format`): a

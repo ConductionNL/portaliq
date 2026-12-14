@@ -41,7 +41,13 @@ export function valueAt(record, path) {
 export function textIn(source, key, locale) {
 	const map = source?.[key + 's']
 	const lang = String(locale || '').split('-')[0]
-	if (map && typeof map === 'object' && !Array.isArray(map) && typeof map[lang] === 'string' && map[lang].trim() !== '') {
+	if (
+		map
+		&& typeof map === 'object'
+		&& !Array.isArray(map)
+		&& typeof map[lang] === 'string'
+		&& map[lang].trim() !== ''
+	) {
 		return map[lang].trim()
 	}
 	const own = source?.[key]
@@ -67,13 +73,18 @@ export function momentInWords(value, locale, now = new Date()) {
 	const lang = String(locale || 'nl').split('-')[0]
 	const dutch = lang === 'nl'
 	const pad = (n) => String(n).padStart(2, '0')
-	const time = dutch ? `${pad(when.getHours())}.${pad(when.getMinutes())} uur` : `${pad(when.getHours())}:${pad(when.getMinutes())}`
+	const time = dutch
+		? `${pad(when.getHours())}.${pad(when.getMinutes())} uur`
+		: `${pad(when.getHours())}:${pad(when.getMinutes())}`
 	if (when.toDateString() === now.toDateString()) {
 		return `${dutch ? 'vandaag' : 'today'}, ${time}`
 	}
 	let day
 	try {
-		day = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long' }).format(when)
+		day = new Intl.DateTimeFormat(lang, {
+			day: 'numeric',
+			month: 'long',
+		}).format(when)
 	} catch {
 		day = value.slice(0, 10)
 	}
@@ -96,9 +107,17 @@ export function momentInWords(value, locale, now = new Date()) {
  */
 function asText(value, format, locale, now) {
 	if (Array.isArray(value)) {
-		return value.map((item) => asText(item, format, locale, now)).filter((item) => item !== '').join('\n')
+		return value
+			.map((item) => asText(item, format, locale, now))
+			.filter((item) => item !== '')
+			.join('\n')
 	}
-	if (value === null || value === undefined || typeof value === 'object' || value === false) {
+	if (
+		value === null
+		|| value === undefined
+		|| typeof value === 'object'
+		|| value === false
+	) {
 		return ''
 	}
 	const text = String(value).trim()
@@ -112,7 +131,12 @@ function asText(value, format, locale, now) {
 		return text.toLocaleLowerCase(locale || 'nl')
 	}
 	if (format === 'initials') {
-		return text.split(/\s+/).filter((part) => /^\p{Lu}/u.test(part)).map((part) => part[0]).join('').slice(0, 2)
+		return text
+			.split(/\s+/)
+			.filter((part) => /^\p{Lu}/u.test(part))
+			.map((part) => part[0])
+			.join('')
+			.slice(0, 2)
 	}
 	if (format === 'age') {
 		return ageFrom(text, now)
@@ -157,8 +181,12 @@ function languageName(code, locale) {
 		return code
 	}
 	try {
-		const name = new Intl.DisplayNames([locale || 'nl'], { type: 'language' }).of(code)
-		return name ? name.charAt(0).toLocaleUpperCase(locale || 'nl') + name.slice(1) : code
+		const name = new Intl.DisplayNames([locale || 'nl'], {
+			type: 'language',
+		}).of(code)
+		return name
+			? name.charAt(0).toLocaleUpperCase(locale || 'nl') + name.slice(1)
+			: code
 	} catch {
 		return code
 	}
@@ -180,14 +208,17 @@ export function filledFrom(template, record, locale = 'nl', now = new Date()) {
 	const text = String(template || '')
 	let asked = 0
 	let given = 0
-	const out = text.replace(/\{([A-Za-z0-9_.@]+)(?:\|(date|moment|lower|initials|age|language|masked|postcode))?\}/g, (whole, path, format) => {
-		asked++
-		const value = asText(valueAt(record, path), format || '', locale, now)
-		if (value !== '') {
-			given++
-		}
-		return value
-	})
+	const out = text.replace(
+		/\{([A-Za-z0-9_.@]+)(?:\|(date|moment|lower|initials|age|language|masked|postcode))?\}/g,
+		(whole, path, format) => {
+			asked++
+			const value = asText(valueAt(record, path), format || '', locale, now)
+			if (value !== '') {
+				given++
+			}
+			return value
+		},
+	)
 	if (asked > 0 && given === 0) {
 		return ''
 	}
@@ -211,7 +242,12 @@ function linkOf(link, locale) {
 	if (label === '' || (route === '' && href === '')) {
 		return null
 	}
-	return { label, route, href, icon: typeof link.icon === 'string' ? link.icon : '' }
+	return {
+		label,
+		route,
+		href,
+		icon: typeof link.icon === 'string' ? link.icon : '',
+	}
 }
 
 /**
@@ -228,10 +264,21 @@ function actionOf(action, locale) {
 	if (!action || typeof action !== 'object') {
 		return null
 	}
-	const tone = ['secondary', 'danger'].includes(action.tone) ? action.tone : 'primary'
+	const tone = ['secondary', 'danger'].includes(action.tone)
+		? action.tone
+		: 'primary'
 	if (action.do === 'exportAll') {
 		const label = textIn(action, 'label', locale)
-		return label === '' ? null : { label, route: '', href: '', icon: typeof action.icon === 'string' ? action.icon : '', tone, do: 'exportAll' }
+		return label === ''
+			? null
+			: {
+					label,
+					route: '',
+					href: '',
+					icon: typeof action.icon === 'string' ? action.icon : '',
+					tone,
+					do: 'exportAll',
+				}
 	}
 	const link = linkOf(action, locale)
 	return link ? { ...link, tone, do: '' } : null
@@ -254,20 +301,37 @@ function itemsOf(list, record, locale, now) {
 	}
 	// `where` keeps the items whose paths hold the given values
 	// ({"relation": "child"}: the children of a family).
-	const where = list.where && typeof list.where === 'object' ? Object.entries(list.where) : []
-	return items.filter((item) => item && typeof item === 'object'
-		&& where.every(([path, value]) => valueAt(item, path) === value)).map((item) => {
-		const fill = (key) => filledFrom(textIn(list, key, locale), item, locale, now)
-		const tone = list.tone || (list.badgeTone ? valueAt(item, list.badgeTone) : '')
-		return {
-			code: fill('code'),
-			mark: fill('mark'),
-			title: fill('title'),
-			text: fill('text'),
-			badge: fill('badge'),
-			tone: typeof tone === 'string' ? tone : (tone === true ? 'info' : 'done'),
-		}
-	}).filter((item) => item.title !== '' || item.code !== '')
+	const where =
+		list.where && typeof list.where === 'object'
+			? Object.entries(list.where)
+			: []
+	return items
+		.filter(
+			(item) =>
+				item
+				&& typeof item === 'object'
+				&& where.every(([path, value]) => valueAt(item, path) === value),
+		)
+		.map((item) => {
+			const fill = (key) =>
+				filledFrom(textIn(list, key, locale), item, locale, now)
+			const tone =
+				list.tone || (list.badgeTone ? valueAt(item, list.badgeTone) : '')
+			return {
+				code: fill('code'),
+				mark: fill('mark'),
+				title: fill('title'),
+				text: fill('text'),
+				badge: fill('badge'),
+				tone:
+					typeof tone === 'string'
+						? tone
+						: tone === true
+							? 'info'
+							: 'done',
+			}
+		})
+		.filter((item) => item.title !== '' || item.code !== '')
 }
 
 /**
@@ -283,28 +347,41 @@ export function sectionOf(section, record, locale, now) {
 	if (!section || typeof section !== 'object') {
 		return null
 	}
-	const fill = (source, key) => filledFrom(textIn(source, key, locale), record, locale, now)
+	const fill = (source, key) =>
+		filledFrom(textIn(source, key, locale), record, locale, now)
 	// A row may carry a muted line at its end (`meta`: where the value comes
 	// from, board frankendesk/PtMyData) and a link (`link`: "wijzig").
 	const rows = (Array.isArray(section.rows) ? section.rows : [])
 		.map((row) => {
-			const out = { label: textIn(row, 'label', locale), value: fill(row, 'value') }
+			const out = {
+				label: textIn(row, 'label', locale),
+				value: fill(row, 'value'),
+			}
 			const meta = fill(row, 'meta')
 			const link = linkOf(row.link, locale)
-			return { ...out, ...(meta !== '' ? { meta } : {}), ...(link ? { link } : {}) }
+			return {
+				...out,
+				...(meta !== '' ? { meta } : {}),
+				...(link ? { link } : {}),
+			}
 		})
 		.filter((row) => row.label !== '' && row.value !== '')
 	const notes = (Array.isArray(section.notes) ? section.notes : [])
-		.map((note) => ({ title: fill(note, 'title'), text: fill(note, 'text'), link: linkOf(note.link, locale) }))
+		.map((note) => ({
+			title: fill(note, 'title'),
+			text: fill(note, 'text'),
+			link: linkOf(note.link, locale),
+		}))
 		.filter((note) => note.title !== '' || note.text !== '')
-	const notice = section.notice && typeof section.notice === 'object'
-		? {
-			title: fill(section.notice, 'title'),
-			text: fill(section.notice, 'text'),
-			badge: fill(section.notice, 'badge'),
-			link: linkOf(section.notice.link, locale),
-		}
-		: null
+	const notice =
+		section.notice && typeof section.notice === 'object'
+			? {
+					title: fill(section.notice, 'title'),
+					text: fill(section.notice, 'text'),
+					badge: fill(section.notice, 'badge'),
+					link: linkOf(section.notice.link, locale),
+				}
+			: null
 	const out = {
 		title: fill(section, 'title'),
 		tone: section.tone === 'tint' ? 'tint' : '',
@@ -322,11 +399,23 @@ export function sectionOf(section, record, locale, now) {
 		notes,
 		notice: notice && notice.title !== '' ? notice : null,
 		// `notes` holds the note cards, so the line's translations sit in `noteTranslations`.
-		note: filledFrom(textIn({ note: section.note, notes: section.noteTranslations }, 'note', locale), record, locale, now),
+		note: filledFrom(
+			textIn(
+				{ note: section.note, notes: section.noteTranslations },
+				'note',
+				locale,
+			),
+			record,
+			locale,
+			now,
+		),
 		link: linkOf(section.link, locale),
 	}
-	const empty = rows.length + out.items.length + out.people.length + notes.length === 0
-		&& out.text === '' && out.note === '' && out.notice === null
+	const empty =
+		rows.length + out.items.length + out.people.length + notes.length === 0
+		&& out.text === ''
+		&& out.note === ''
+		&& out.notice === null
 	return out.title === '' || empty ? null : out
 }
 
@@ -341,12 +430,18 @@ export function sectionOf(section, record, locale, now) {
  * @return {object|null} Null when the portal sets no `detailsRecord`.
  */
 export function recordPage(config, record, locale = 'nl', now = new Date()) {
-	if (!config || typeof config !== 'object' || !record || typeof record !== 'object') {
+	if (
+		!config
+		|| typeof config !== 'object'
+		|| !record
+		|| typeof record !== 'object'
+	) {
 		return null
 	}
-	const sections = (list) => (Array.isArray(list) ? list : [])
-		.map((section) => sectionOf(section, record, locale, now))
-		.filter(Boolean)
+	const sections = (list) =>
+		(Array.isArray(list) ? list : [])
+			.map((section) => sectionOf(section, record, locale, now))
+			.filter(Boolean)
 	return {
 		meta: filledFrom(textIn(config, 'meta', locale), record, locale, now),
 		title: filledFrom(textIn(config, 'title', locale), record, locale, now),

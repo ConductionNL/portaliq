@@ -172,10 +172,10 @@ test('the Zuiddrecht Home draws "Online melden" and "Liever bellen?" as the boar
 // @spec openspec/changes/archive/2026-12-03-site-matches-the-zuiddrecht-boards/tasks.md
 test('on a designed site a notice closes with a small underlined "× ..." control, still a button', () => {
 	const css = readFileSync(new URL('../../css/site-theme.css', import.meta.url), 'utf8')
-	const rule = css.match(/\.pq-site:has\(\.pq-site__header--designed\) \.nl-banner \[data-testid="nl-banner-close"\] \{([^}]*)\}/)
+	const rule = css.match(/\.pq-site:has\(\.pq-site__header--designed\) \.nl-banner \[data-testid=['"]nl-banner-close['"]\] \{([^}]*)\}/)
 	assert.ok(rule, 'the close control has its own rule on a designed site')
 	assert.match(rule[1], /border: 0;/)
 	assert.match(rule[1], /background: none;/)
 	assert.match(rule[1], /text-decoration: underline;/)
-	assert.match(css, /\[data-testid="nl-banner-close"\]::before \{[^}]*content: "\\00d7" \/ "";/, 'the cross is decoration with empty alternative text')
+	assert.match(css, /\[data-testid=['"]nl-banner-close['"]\]::before \{[^}]*content: (['"])\\00d7\1 \/ (['"])\2;/, 'the cross is decoration with empty alternative text')
 })

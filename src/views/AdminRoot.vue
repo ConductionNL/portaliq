@@ -98,7 +98,12 @@
 					class="portaliq-admin-settings__hint"
 					role="status">
 					{{
-						n('portaliq', 'Revoked %n session.', 'Revoked %n sessions.', revokeResult)
+						n(
+							'portaliq',
+							'Revoked %n session.',
+							'Revoked %n sessions.',
+							revokeResult,
+						)
 					}}
 				</p>
 			</NcSettingsSection>

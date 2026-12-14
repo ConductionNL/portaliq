@@ -98,7 +98,9 @@ export function linkAddress(link, addressOf, here = globalThis.location?.href) {
  * @spec openspec/specs/site-navigation/spec.md#requirement-a-menu-link-may-switch-the-page-to-another-language
  */
 export function languageOfLink(link) {
-	const match = /^\?lang=([a-z]{2,3}(?:-[a-z0-9]{2,8})?)$/i.exec(String(link || ''))
+	const match = /^\?lang=([a-z]{2,3}(?:-[a-z0-9]{2,8})?)$/i.exec(
+		String(link || ''),
+	)
 	return match ? match[1].toLowerCase() : ''
 }
 

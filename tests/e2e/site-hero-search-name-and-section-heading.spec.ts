@@ -63,9 +63,16 @@ async function adminApi(): Promise<APIRequestContext> {
  * @param schema the portaliq schema
  * @param data the object
  */
-async function seed(api: APIRequestContext, schema: string, data: Record<string, unknown>): Promise<void> {
+async function seed(
+	api: APIRequestContext,
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<void> {
 	const res = await api.post(`${OBJECTS}/${schema}`, { data })
-	expect(res.ok(), `creating a ${schema} failed: ${res.status()} ${await res.text()}`).toBe(true)
+	expect(
+		res.ok(),
+		`creating a ${schema} failed: ${res.status()} ${await res.text()}`,
+	).toBe(true)
 	const row = await res.json()
 	created.push(`${schema}/${row['@self']?.id ?? row.id}`)
 }
@@ -77,8 +84,19 @@ async function seed(api: APIRequestContext, schema: string, data: Record<string,
  * @param title the page title
  * @param widgets the placements
  */
-function gridPage(route: string, title: string, widgets: object[]): Record<string, unknown> {
-	return { portal: PORTAL, route, title, status: 'published', locale: 'nl', body: { type: 'grid', widgets } }
+function gridPage(
+	route: string,
+	title: string,
+	widgets: object[],
+): Record<string, unknown> {
+	return {
+		portal: PORTAL,
+		route,
+		title,
+		status: 'published',
+		locale: 'nl',
+		body: { type: 'grid', widgets },
+	}
 }
 
 /**
@@ -102,16 +120,32 @@ test.beforeAll(async () => {
 		locales: ['nl'],
 		authentication: { modes: ['public'] },
 	})
-	await seed(api, 'page', gridPage('/', 'Home', [
-		placed('held', 'hero', 0, { title: QUESTION, search: true }),
-	]))
-	await seed(api, 'page', gridPage('/verborgen', 'Verborgen kop', [
-		placed('held', 'hero', 0, { title: QUESTION, search: true, headingVisible: false }),
-	]))
-	await seed(api, 'page', gridPage('/sectie', 'Wonen en leven', [
-		placed('kop', 'nlHeading', 0, { text: 'Afval en milieu', level: 2 }),
-		placed('tekst', 'markdown', 1, { markdown: 'Alles over afval.' }),
-	]))
+	await seed(
+		api,
+		'page',
+		gridPage('/', 'Home', [
+			placed('held', 'hero', 0, { title: QUESTION, search: true }),
+		]),
+	)
+	await seed(
+		api,
+		'page',
+		gridPage('/verborgen', 'Verborgen kop', [
+			placed('held', 'hero', 0, {
+				title: QUESTION,
+				search: true,
+				headingVisible: false,
+			}),
+		]),
+	)
+	await seed(
+		api,
+		'page',
+		gridPage('/sectie', 'Wonen en leven', [
+			placed('kop', 'nlHeading', 0, { text: 'Afval en milieu', level: 2 }),
+			placed('tekst', 'markdown', 1, { markdown: 'Alles over afval.' }),
+		]),
+	)
 	await api.dispose()
 })
 
@@ -136,11 +170,15 @@ test.use({
  * @param route the route
  */
 async function open(page: Page, route: string): Promise<void> {
-	await page.goto(`/index.php/apps/portaliq/site?portal=${PORTAL}&route=${encodeURIComponent(route)}`)
+	await page.goto(
+		`/index.php/apps/portaliq/site?portal=${PORTAL}&route=${encodeURIComponent(route)}`,
+	)
 	await expect(page.getByTestId('site-header')).toBeVisible()
 }
 
-test('a hero search without a label of its own is named "Zoeken" for screen readers, the heading shows once', async ({ page }) => {
+test('a hero search without a label of its own is named "Zoeken" for screen readers, the heading shows once', async ({
+	page,
+}) => {
 	// @e2e site-look::no-label-of-its-own
 	await open(page, '/')
 	const hero = page.getByTestId('widget-held')
@@ -153,15 +191,25 @@ test('a hero search without a label of its own is named "Zoeken" for screen read
 	const label = hero.locator(`label[for="${await box.getAttribute('id')}"]`)
 	await expect(label).toHaveCount(1)
 	await expect(label).not.toBeInViewport({ ratio: 0.5 })
-	expect(await label.evaluate((element) => {
-		const box = element.getBoundingClientRect()
-		return box.width <= 1 || box.height <= 1 || getComputedStyle(element).clip !== 'auto' || getComputedStyle(element).clipPath !== 'none'
-	}), 'the label is hidden from sight').toBe(true)
+	expect(
+		await label.evaluate((element) => {
+			const box = element.getBoundingClientRect()
+			return (
+				box.width <= 1
+				|| box.height <= 1
+				|| getComputedStyle(element).clip !== 'auto'
+				|| getComputedStyle(element).clipPath !== 'none'
+			)
+		}),
+		'the label is hidden from sight',
+	).toBe(true)
 	// The question is read once, as the heading.
 	await expect(hero.getByText(QUESTION, { exact: true })).toHaveCount(1)
 })
 
-test('with the heading hidden, the heading is for screen readers only and its text labels the box, visibly', async ({ page }) => {
+test('with the heading hidden, the heading is for screen readers only and its text labels the box, visibly', async ({
+	page,
+}) => {
 	// @e2e site-look::the-author-hides-the-heading
 	await open(page, '/verborgen')
 	const hero = page.getByTestId('widget-held')
@@ -175,10 +223,14 @@ test('with the heading hidden, the heading is for screen readers only and its te
 	await expect(label).toBeVisible()
 	await expect(label).toHaveText(QUESTION)
 	const seen = await label.boundingBox()
-	expect(seen && seen.width > 20 && seen.height > 8, 'the label is drawn').toBe(true)
+	expect(seen && seen.width > 20 && seen.height > 8, 'the label is drawn').toBe(
+		true,
+	)
 })
 
-test('a page that opens with a level-2 heading gets its title as the h1 above it', async ({ page }) => {
+test('a page that opens with a level-2 heading gets its title as the h1 above it', async ({
+	page,
+}) => {
 	// @e2e site-look::a-section-heading
 	await open(page, '/sectie')
 	const main = page.locator('#pq-main')
@@ -187,6 +239,13 @@ test('a page that opens with a level-2 heading gets its title as the h1 above it
 	await expect(h1).toHaveText('Wonen en leven')
 	const h2 = main.getByRole('heading', { level: 2, name: 'Afval en milieu' })
 	await expect(h2).toBeVisible()
-	const above = await h1.evaluate((first, second) => Boolean(first.compareDocumentPosition(second as Node) & Node.DOCUMENT_POSITION_FOLLOWING), await h2.elementHandle())
+	const above = await h1.evaluate(
+		(first, second) =>
+			Boolean(
+				first.compareDocumentPosition(second as Node)
+				& Node.DOCUMENT_POSITION_FOLLOWING,
+			),
+		await h2.elementHandle(),
+	)
 	expect(above, 'the title stands above the section heading').toBe(true)
 })

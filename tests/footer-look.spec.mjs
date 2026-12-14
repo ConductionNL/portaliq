@@ -38,7 +38,7 @@ test('a light footer without its brand column keeps its look in every language',
 test('the footer block leaves the brand column out and marks the light ground', () => {
 	const vue = read('src/site/components/FooterColumns.vue')
 	assert.match(vue, /'pq-footer--light': content\.ground === 'light'/)
-	assert.match(vue, /const brand = this\.content\.brandColumn !== false\s*\?/)
+	assert.match(vue, /const\s*brand\s*=\s*this\.content\.brandColumn\s*!==\s*false\s*\?/)
 	const css = read('css/site-theme.css')
 	assert.match(css, /\.ac-footer\.pq-footer--light > \.pq-footer__band--content \{[^}]*border-block-start: 4px solid var\(--nldesign-color-primary\)/)
 	assert.match(css, /\.ac-footer\.pq-footer--light > \.pq-footer__band--content ul \{[^}]*list-style: none/)

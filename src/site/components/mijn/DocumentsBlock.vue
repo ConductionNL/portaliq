@@ -585,7 +585,11 @@ export default {
 				const download = this.isCase
 					? this.api?.downloadCitizenDocument
 					: this.api?.downloadCollectionDocument
-				result = await download?.(this.collection, this.recordOf(entry), entry)
+				result = await download?.(
+					this.collection,
+					this.recordOf(entry),
+					entry,
+				)
 			} catch {
 				result = null
 			}

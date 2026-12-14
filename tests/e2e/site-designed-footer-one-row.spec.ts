@@ -59,9 +59,16 @@ async function adminApi(): Promise<APIRequestContext> {
  * @param schema the portaliq schema
  * @param data the object
  */
-async function seed(api: APIRequestContext, schema: string, data: Record<string, unknown>): Promise<void> {
+async function seed(
+	api: APIRequestContext,
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<void> {
 	const res = await api.post(`${OBJECTS}/${schema}`, { data })
-	expect(res.ok(), `creating a ${schema} failed: ${res.status()} ${await res.text()}`).toBe(true)
+	expect(
+		res.ok(),
+		`creating a ${schema} failed: ${res.status()} ${await res.text()}`,
+	).toBe(true)
 	const row = await res.json()
 	created.push(`${schema}/${row['@self']?.id ?? row.id}`)
 }
@@ -73,8 +80,19 @@ async function seed(api: APIRequestContext, schema: string, data: Record<string,
  * @param title the page title
  * @param widgets the placements
  */
-function gridPage(route: string, title: string, widgets: object[]): Record<string, unknown> {
-	return { portal: PORTAL, route, title, status: 'published', locale: 'nl', body: { type: 'grid', widgets } }
+function gridPage(
+	route: string,
+	title: string,
+	widgets: object[],
+): Record<string, unknown> {
+	return {
+		portal: PORTAL,
+		route,
+		title,
+		status: 'published',
+		locale: 'nl',
+		body: { type: 'grid', widgets },
+	}
 }
 
 /**
@@ -99,7 +117,13 @@ test.beforeAll(async () => {
 		authentication: { modes: ['public'] },
 		footer: {
 			description: 'De gemeente voor iedereen.',
-			contact: { title: 'Contact', lines: [{ text: 'Dorpsstraat 1' }, { text: '14 0000', href: 'tel:140000' }] },
+			contact: {
+				title: 'Contact',
+				lines: [
+					{ text: 'Dorpsstraat 1' },
+					{ text: '14 0000', href: 'tel:140000' },
+				],
+			},
 		},
 	})
 	await seed(api, 'menu', {
@@ -113,7 +137,9 @@ test.beforeAll(async () => {
 			portal: PORTAL,
 			title,
 			position: index + 1,
-			items: [{ order: 1, name: `${title} eerste link`, link: `/voet-${index}` }],
+			items: [
+				{ order: 1, name: `${title} eerste link`, link: `/voet-${index}` },
+			],
 		})
 	}
 	// The menu with the highest position is the legal strip, not a column.
@@ -123,7 +149,13 @@ test.beforeAll(async () => {
 		position: MENUS.length + 1,
 		items: [{ order: 1, name: 'Privacy', link: '/privacy' }],
 	})
-	await seed(api, 'page', gridPage('/', 'Home', [placed('tekst', 'markdown', 0, { markdown: 'Welkom.' })]))
+	await seed(
+		api,
+		'page',
+		gridPage('/', 'Home', [
+			placed('tekst', 'markdown', 0, { markdown: 'Welkom.' }),
+		]),
+	)
 	await api.dispose()
 })
 
@@ -143,21 +175,35 @@ test.use({ storageState: { cookies: [], origins: [] }, locale: 'nl-NL' })
  * @param page the test's page
  * @param width the viewport width
  */
-async function footerAt(page: Page, width: number): Promise<{ brand: DOMRect, last: DOMRect, contact: DOMRect }> {
+async function footerAt(
+	page: Page,
+	width: number,
+): Promise<{ brand: DOMRect; last: DOMRect; contact: DOMRect }> {
 	await page.setViewportSize({ width, height: 900 })
-	await page.goto(`/index.php/apps/portaliq/site?portal=${PORTAL}&route=${encodeURIComponent('/')}`)
+	await page.goto(
+		`/index.php/apps/portaliq/site?portal=${PORTAL}&route=${encodeURIComponent('/')}`,
+	)
 	const footer = page.getByTestId('site-footer')
-	await expect(footer.getByRole('link', { name: 'Over deze website eerste link' })).toBeVisible()
+	await expect(
+		footer.getByRole('link', { name: 'Over deze website eerste link' }),
+	).toBeVisible()
 	await expect(footer.locator('.pq-footer__band--designed')).toHaveCount(1)
 	return await footer.evaluate((root) => {
 		const columnOf = (el: Element | null): DOMRect => {
 			let node = el as HTMLElement | null
-			while (node && node.parentElement && !node.parentElement.classList.contains('ac-footer__container')) {
+			while (
+				node
+				&& node.parentElement
+				&& !node.parentElement.classList.contains('ac-footer__container')
+			) {
 				node = node.parentElement
 			}
 			return (node as HTMLElement).getBoundingClientRect().toJSON()
 		}
-		const lastLink = [...root.querySelectorAll('a')].find((a) => a.textContent?.trim() === 'Over deze website eerste link') ?? null
+		const lastLink =
+			[...root.querySelectorAll('a')].find(
+				(a) => a.textContent?.trim() === 'Over deze website eerste link',
+			) ?? null
 		return {
 			brand: columnOf(root.querySelector('.ac-footer__logo')),
 			last: columnOf(lastLink),
@@ -166,7 +212,9 @@ async function footerAt(page: Page, width: number): Promise<{ brand: DOMRect, la
 	})
 }
 
-test('at 1440px "Over deze website" stands beside the other columns, not under the logo', async ({ page }) => {
+test('at 1440px "Over deze website" stands beside the other columns, not under the logo', async ({
+	page,
+}) => {
 	// @e2e site-look::four-columns-after-the-brand
 	const { brand, last, contact } = await footerAt(page, 1440)
 	// One row: the last menu starts where the brand starts, to its right.
@@ -176,7 +224,9 @@ test('at 1440px "Over deze website" stands beside the other columns, not under t
 	expect(last.left).toBeGreaterThan(contact.left)
 })
 
-test('at 1024px the same footer wraps, so the last menu sits below the brand', async ({ page }) => {
+test('at 1024px the same footer wraps, so the last menu sits below the brand', async ({
+	page,
+}) => {
 	const { brand, last } = await footerAt(page, 1024)
 	expect(last.top).toBeGreaterThanOrEqual(brand.bottom)
 })

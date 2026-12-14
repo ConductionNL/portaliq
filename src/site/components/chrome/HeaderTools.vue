@@ -70,12 +70,16 @@
 				:data-kind="action.kind"
 				@click.prevent="$emit('navigate', action.route)">
 				<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-					<path :d="action.kind === 'help' ? HELP : BELL" fill="currentColor" />
+					<path
+						:d="action.kind === 'help' ? HELP : BELL"
+						fill="currentColor" />
 				</svg>
 				<span
 					v-if="action.count"
 					class="pq-header-tools__count"
-					aria-hidden="true">{{ action.count }}</span>
+					aria-hidden="true"
+					>{{ action.count }}</span
+				>
 			</a>
 			<div
 				v-if="accountMenu"
@@ -88,19 +92,31 @@
 					aria-haspopup="menu"
 					:aria-expanded="String(accountMenuOpen)"
 					aria-controls="pq-account-menu"
-					:aria-label="person ? accountMenuLabel.replace('{name}', person.name) : null"
+					:aria-label="
+						person
+							? accountMenuLabel.replace('{name}', person.name)
+							: null
+					"
 					data-testid="site-own-area"
 					@click="accountMenuOpen = !accountMenuOpen">
 					<span
 						v-if="person"
 						class="pq-header-tools__initials"
-						aria-hidden="true">{{ person.initials }}</span>
+						aria-hidden="true"
+						>{{ person.initials }}</span
+					>
 					<span class="pq-header-tools__who">
-						<span class="pq-header-tools__name" data-testid="site-auth-subject">{{ person ? person.name : signedInLabel }}</span>
+						<span
+							class="pq-header-tools__name"
+							data-testid="site-auth-subject"
+							>{{ person ? person.name : signedInLabel }}</span
+						>
 						<span
 							v-if="person && person.subline"
 							class="pq-header-tools__subline"
-							data-testid="site-auth-subline">{{ person.subline }}</span>
+							data-testid="site-auth-subline"
+							>{{ person.subline }}</span
+						>
 					</span>
 					<svg
 						class="pq-header-tools__chevron"
@@ -119,14 +135,24 @@
 						<a
 							role="menuitem"
 							:href="accountLink.href"
-							@click.prevent="accountMenuOpen = false; $emit('navigate', accountLink.route)">{{ accountLink.label }}</a>
+							@click.prevent="
+								accountMenuOpen = false
+								$emit('navigate', accountLink.route)
+							"
+							>{{ accountLink.label }}</a
+						>
 					</li>
 					<li role="none">
 						<button
 							type="button"
 							role="menuitem"
 							data-testid="site-signout"
-							@click="accountMenuOpen = false; $emit('signout')">{{ signOutLabel }}</button>
+							@click="
+								accountMenuOpen = false
+								$emit('signout')
+							">
+							{{ signOutLabel }}
+						</button>
 					</li>
 				</ul>
 			</div>

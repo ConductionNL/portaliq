@@ -21,7 +21,8 @@ export function platformAddresses(href) {
 		login: `${root}/login`,
 		token: `${root}/csrftoken`,
 		// The platform only follows a path on its own host.
-		redirect: address.startsWith('/') && !address.startsWith('//') ? address : '',
+		redirect:
+			address.startsWith('/') && !address.startsWith('//') ? address : '',
 	}
 }
 

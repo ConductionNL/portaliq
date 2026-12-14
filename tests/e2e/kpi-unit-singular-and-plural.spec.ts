@@ -40,7 +40,12 @@ const STAMP = Date.now()
 const SUBJECT = `subject-units-${STAMP}`
 const PAGE_LABEL = `Afwezigheid ${STAMP}`
 /** The figure of each block's one row; `null` is a row that holds none. */
-const FIGURES: Record<string, string | null> = { een: '1', nul: '0', vijf: '5', geen: null }
+const FIGURES: Record<string, string | null> = {
+	een: '1',
+	nul: '0',
+	vijf: '5',
+	geen: null,
+}
 
 /** What this spec wrote, as `<schema>/<id>`, removed again afterwards. */
 const created: string[] = []
@@ -57,8 +62,14 @@ async function seed(
 	schema: string,
 	data: Record<string, unknown>,
 ): Promise<void> {
-	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: ADMIN, data })
-	expect(res.ok(), `OpenRegister must store the ${schema}: ${await res.text()}`).toBeTruthy()
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+		headers: ADMIN,
+		data,
+	})
+	expect(
+		res.ok(),
+		`OpenRegister must store the ${schema}: ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	created.push(`${schema}/${(body.id ?? body['@self']?.id) as string}`)
 }
@@ -71,17 +82,23 @@ async function seed(
  * @return The value line.
  */
 function valueOf(page: Page, key: string): Locator {
-	return page.getByTestId('kpi-block').filter({ hasText: `Dagen ${key}` }).locator('.pq-kpi__value')
+	return page
+		.getByTestId('kpi-block')
+		.filter({ hasText: `Dagen ${key}` })
+		.locator('.pq-kpi__value')
 }
 
-test.describe('a figure card\'s unit, one or other', () => {
+test.describe("a figure card's unit, one or other", () => {
 	test.afterAll(async ({ request }) => {
 		for (const ref of created.splice(0).reverse()) {
 			await request.delete(`${OR_OBJECTS}/${ref}`, { headers: ADMIN })
 		}
 	})
 
-	test('"1 dag", and "dagen" beside 0, 5 and no figure', async ({ page, request }) => {
+	test('"1 dag", and "dagen" beside 0, 5 and no figure', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::one-day-reads-singular
 		// @e2e portal-contribution-contract::any-other-figure-reads-plural
 		const keys = Object.keys(FIGURES)
@@ -99,16 +116,24 @@ test.describe('a figure card\'s unit, one or other', () => {
 				fields: ['reference', 'termNote'],
 				filter: { caseType: `${key}-${STAMP}` },
 			})),
-			pages: [{
-				id: `afwezig-${STAMP}`,
-				label: PAGE_LABEL,
-				blocks: keys.map((key) => ({
-					type: 'kpi',
-					collection: `${key}-${STAMP}`,
-					label: `Dagen ${key}`,
-					cards: [{ field: 'termNote', label: 'Afwezig', unit: { one: 'dag', other: 'dagen' } }],
-				})),
-			}],
+			pages: [
+				{
+					id: `afwezig-${STAMP}`,
+					label: PAGE_LABEL,
+					blocks: keys.map((key) => ({
+						type: 'kpi',
+						collection: `${key}-${STAMP}`,
+						label: `Dagen ${key}`,
+						cards: [
+							{
+								field: 'termNote',
+								label: 'Afwezig',
+								unit: { one: 'dag', other: 'dagen' },
+							},
+						],
+					})),
+				},
+			],
 		})
 		for (const key of keys) {
 			const figure = FIGURES[key]
@@ -124,14 +149,21 @@ test.describe('a figure card\'s unit, one or other', () => {
 		const token = await devLogin(request, SUBJECT, AUDIENCE, ORGANISATION)
 		await seedSiteSession(page, token)
 		await page.goto(siteAddress())
-		const link = page.getByTestId('site-resident-menu-link').filter({ hasText: PAGE_LABEL }).first()
+		const link = page
+			.getByTestId('site-resident-menu-link')
+			.filter({ hasText: PAGE_LABEL })
+			.first()
 		await expect(link).toBeVisible({ timeout: 30_000 })
 		await link.click()
-		await expect(page.getByTestId('kpi-card')).toHaveCount(keys.length, { timeout: 30_000 })
+		await expect(page.getByTestId('kpi-card')).toHaveCount(keys.length, {
+			timeout: 30_000,
+		})
 
 		await expect(valueOf(page, 'een')).toHaveText(/^\s*1\s*dag\s*$/)
 		await expect(valueOf(page, 'nul')).toHaveText(/^\s*0\s*dagen\s*$/)
 		await expect(valueOf(page, 'vijf')).toHaveText(/^\s*5\s*dagen\s*$/)
-		await expect(valueOf(page, 'geen').locator('.pq-kpi__unit')).toHaveText('dagen')
+		await expect(valueOf(page, 'geen').locator('.pq-kpi__unit')).toHaveText(
+			'dagen',
+		)
 	})
 })

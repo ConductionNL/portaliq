@@ -59,23 +59,35 @@
 					:aria-pressed="button.pressed ? 'true' : 'false'"
 					:data-testid="`conversations-filter-${button.key}`"
 					@click="filter = button.key">
-					{{ button.label }}<span class="record-conversations__filter-count">{{ button.count }}</span>
+					{{ button.label
+					}}<span class="record-conversations__filter-count">{{
+						button.count
+					}}</span>
 				</button>
 				<span class="record-conversations__spacer" />
-				<label for="record-conversations-record" class="record-conversations__record-label">{{ tr('About') }}</label>
+				<label
+					for="record-conversations-record"
+					class="record-conversations__record-label"
+					>{{ tr('About') }}</label
+				>
 				<select
 					id="record-conversations-record"
 					v-model="record"
 					class="record-conversations__record"
 					data-testid="conversations-record">
-					<option v-for="option in records" :key="option.key" :value="option.key">
+					<option
+						v-for="option in records"
+						:key="option.key"
+						:value="option.key">
 						{{ option.label }}
 					</option>
 				</select>
 			</div>
 
 			<div class="record-conversations__panel">
-				<nav class="record-conversations__list" :aria-label="tr('Conversations')">
+				<nav
+					class="record-conversations__list"
+					:aria-label="tr('Conversations')">
 					<div class="record-conversations__search">
 						<NcTextField
 							v-model="query"
@@ -88,33 +100,72 @@
 						</NcTextField>
 					</div>
 					<ul class="record-conversations__rows">
-						<li v-for="row in rows" :key="row.id" class="record-conversations__row-item">
+						<li
+							v-for="row in rows"
+							:key="row.id"
+							class="record-conversations__row-item">
 							<router-link
 								:to="{ query: { ...$route.query, thread: row.id } }"
 								class="record-conversations__row"
-								:class="{ 'record-conversations__row--current': row.id === openId }"
-								:aria-current="row.id === openId ? 'page' : undefined"
+								:class="{
+									'record-conversations__row--current':
+										row.id === openId,
+								}"
+								:aria-current="
+									row.id === openId ? 'page' : undefined
+								"
 								data-testid="conversation-row">
-								<span class="record-conversations__avatar" aria-hidden="true">{{ row.initials }}</span>
+								<span
+									class="record-conversations__avatar"
+									aria-hidden="true"
+									>{{ row.initials }}</span
+								>
 								<span class="record-conversations__row-body">
 									<span class="record-conversations__row-top">
-										<span class="record-conversations__name" :class="{ 'record-conversations__name--unread': row.unread > 0 }">{{ row.name }}</span>
-										<span class="record-conversations__when">{{ row.when }}</span>
+										<span
+											class="record-conversations__name"
+											:class="{
+												'record-conversations__name--unread':
+													row.unread > 0,
+											}"
+											>{{ row.name }}</span
+										>
+										<span class="record-conversations__when">{{
+											row.when
+										}}</span>
 									</span>
-									<span v-if="row.record" class="record-conversations__about">{{ row.record }}</span>
-									<span class="record-conversations__subject" :class="{ 'record-conversations__subject--unread': row.unread > 0 }">{{ row.subject }}</span>
+									<span
+										v-if="row.record"
+										class="record-conversations__about"
+										>{{ row.record }}</span
+									>
+									<span
+										class="record-conversations__subject"
+										:class="{
+											'record-conversations__subject--unread':
+												row.unread > 0,
+										}"
+										>{{ row.subject }}</span
+									>
 									<span class="record-conversations__preview-row">
-										<span class="record-conversations__preview">{{ row.preview }}</span>
+										<span
+											class="record-conversations__preview"
+											>{{ row.preview }}</span
+										>
 										<span
 											v-if="row.unread > 0"
 											class="record-conversations__badge"
 											:aria-label="row.unreadLabel"
-											data-testid="conversation-unread">{{ row.unread }}</span>
+											data-testid="conversation-unread"
+											>{{ row.unread }}</span
+										>
 									</span>
 								</span>
 							</router-link>
 						</li>
-						<li v-if="rows.length === 0" class="record-conversations__none">
+						<li
+							v-if="rows.length === 0"
+							class="record-conversations__none">
 							{{ tr('No conversations match.') }}
 						</li>
 					</ul>
@@ -143,7 +194,13 @@
 import { getCurrentUser, getRequestToken } from '@nextcloud/auth'
 import { getLanguage, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcEmptyContent, NcLoadingIcon, NcNoteCard, NcTextField } from '@nextcloud/vue'
+import {
+	NcButton,
+	NcEmptyContent,
+	NcLoadingIcon,
+	NcNoteCard,
+	NcTextField,
+} from '@nextcloud/vue'
 import CheckAllIcon from 'vue-material-design-icons/CheckAll.vue'
 import ForumOutlineIcon from 'vue-material-design-icons/ForumOutline.vue'
 import MagnifyIcon from 'vue-material-design-icons/Magnify.vue'
@@ -186,7 +243,11 @@ export default {
 			record: '',
 			query: '',
 			me: getCurrentUser()?.uid || '',
-			session: { appRoot: generateUrl('/apps/portaliq'), requestToken: getRequestToken() || '' },
+			session: {
+				appRoot: generateUrl('/apps/portaliq'),
+				requestToken: getRequestToken() || '',
+			},
+
 			clock: { now: new Date(), locale: getLanguage() },
 		}
 	},
@@ -213,7 +274,9 @@ export default {
 		 * @return {Array<object>} The listed threads with unread messages.
 		 */
 		unreadListed() {
-			return this.listed.filter((thread) => Number(thread?.summary?.unread) > 0)
+			return this.listed.filter(
+				(thread) => Number(thread?.summary?.unread) > 0,
+			)
 		},
 
 		/**
@@ -221,7 +284,9 @@ export default {
 		 * @return {Array<object>} The rows of the list.
 		 */
 		rows() {
-			return this.listed.map((thread) => threadRow(thread, this.tr, this.clock))
+			return this.listed.map((thread) =>
+				threadRow(thread, this.tr, this.clock),
+			)
 		},
 
 		/**
@@ -277,7 +342,10 @@ export default {
 		 * @return {object|null} The opened thread as the list has it.
 		 */
 		openThread() {
-			return this.threads.find((thread) => threadId(thread) === this.openId) || null
+			return (
+				this.threads.find((thread) => threadId(thread) === this.openId)
+				|| null
+			)
 		},
 	},
 
@@ -306,7 +374,12 @@ export default {
 		 */
 		async load() {
 			this.loading = true
-			const result = await staffMessaging('GET', '/threads', null, this.session)
+			const result = await staffMessaging(
+				'GET',
+				'/threads',
+				null,
+				this.session,
+			)
 			this.loading = false
 			this.loadFailed = !result.ok || !Array.isArray(result.data)
 			this.threads = this.loadFailed ? [] : result.data
@@ -322,9 +395,14 @@ export default {
 		 * @return {void}
 		 */
 		updateSummary(id, change) {
-			this.threads = this.threads.map((thread) => (threadId(thread) === id
-				? { ...thread, summary: { ...(thread.summary || {}), ...change } }
-				: thread))
+			this.threads = this.threads.map((thread) =>
+				threadId(thread) === id
+					? {
+							...thread,
+							summary: { ...(thread.summary || {}), ...change },
+						}
+					: thread,
+			)
 			setConversationsCounter(this.threads)
 		},
 
@@ -348,7 +426,11 @@ export default {
 		 * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-the-staff-conversations-page-shows-the-staff-members-record-threads-and-lets-them-reply
 		 */
 		onReplied(id, message) {
-			this.updateSummary(id, { lastBody: message.body, lastSentAt: message.sentAt, lastFromMe: true })
+			this.updateSummary(id, {
+				lastBody: message.body,
+				lastSentAt: message.sentAt,
+				lastFromMe: true,
+			})
 		},
 
 		/**
@@ -361,7 +443,12 @@ export default {
 			this.markingAll = true
 			for (const thread of this.unreadListed) {
 				const id = threadId(thread)
-				const result = await staffMessaging('POST', `/threads/${encodeURIComponent(id)}/read`, {}, this.session)
+				const result = await staffMessaging(
+					'POST',
+					`/threads/${encodeURIComponent(id)}/read`,
+					{},
+					this.session,
+				)
 				if (result.ok) {
 					this.updateSummary(id, { unread: 0 })
 				}
@@ -457,8 +544,13 @@ export default {
 	font-size: 12px;
 }
 
-.record-conversations__filter[aria-pressed='true'] .record-conversations__filter-count {
-	background: color-mix(in srgb, var(--color-main-background) 22%, var(--color-main-text));
+.record-conversations__filter[aria-pressed='true']
+	.record-conversations__filter-count {
+	background: color-mix(
+		in srgb,
+		var(--color-main-background) 22%,
+		var(--color-main-text)
+	);
 	color: var(--color-main-background);
 }
 

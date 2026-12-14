@@ -35,7 +35,7 @@ test('every registry widget and custom page outside the small eager set is a laz
 		}
 		assert.match(
 			registry,
-			new RegExp(`^const ${name} = lazyComponent\\(\\(\\) => import\\('\\./[^']+\\.vue'\\), '${name}'\\)$`, 'm'),
+			new RegExp(`^const ${name} = lazyComponent\\(\\s*\\(\\) => import\\('\\./[^']+\\.vue'\\),\\s*'${name}',?\\s*\\)$`, 'm'),
 			`${name} loads when first drawn`,
 		)
 	}

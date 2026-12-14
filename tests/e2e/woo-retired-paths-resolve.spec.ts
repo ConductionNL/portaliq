@@ -41,7 +41,10 @@ const RECORD = join(
 	'..',
 	'openspec/changes/archive/2026-12-02-retire-the-vendored-woo-bundle/bundle-routes.json',
 )
-const record = JSON.parse(readFileSync(RECORD, 'utf8')) as { site: string, routes: BundleRoute[] }
+const record = JSON.parse(readFileSync(RECORD, 'utf8')) as {
+	site: string
+	routes: BundleRoute[]
+}
 const PORTAL = record.site
 
 test.use({
@@ -67,23 +70,37 @@ function destination(route: BundleRoute): string {
 	return '/mijn'
 }
 
-test('every path the WOO bundle served resolves on the authored portal, and none ends on not-found', async ({ page, request }) => {
+test('every path the WOO bundle served resolves on the authored portal, and none ends on not-found', async ({
+	page,
+	request,
+}) => {
 	// @e2e portaliq-cms::a-previously-served-path-still-resolves
 	expect(record.routes, 'the enumerated set, not a sample').toHaveLength(47)
 
 	// A real publication, so the detail address opens a real detail.
-	const found = await request.get('/index.php/apps/opencatalogi/api/federation/publications?_limit=1')
+	const found = await request.get(
+		'/index.php/apps/opencatalogi/api/federation/publications?_limit=1',
+	)
 	expect(found.ok(), 'opencatalogi answers its public publications').toBeTruthy()
 	const publication = String((await found.json()).results?.[0]?.id ?? '')
-	expect(publication, 'the open-publicaties register holds a publication').not.toBe('')
+	expect(
+		publication,
+		'the open-publicaties register holds a publication',
+	).not.toBe('')
 
 	const misses: string[] = []
 	for (const route of record.routes) {
-		const path = route.path === '*'
-			? '/een-adres-dat-nooit-bestond'
-			: route.path
-				.replace(':id', route.path.startsWith('/publicatie') ? publication : 'e2e-1')
-				.replace(':type', 'applicaties')
+		const path =
+			route.path === '*'
+				? '/een-adres-dat-nooit-bestond'
+				: route.path
+						.replace(
+							':id',
+							route.path.startsWith('/publicatie')
+								? publication
+								: 'e2e-1',
+						)
+						.replace(':type', 'applicaties')
 		const address = `/index.php/apps/portaliq/woo${path}`
 		const answer = await page.goto(address)
 		const status = answer?.status() ?? 0
@@ -94,24 +111,46 @@ test('every path the WOO bundle served resolves on the authored portal, and none
 			misses.push(`${route.path}: HTTP ${status} at ${landed.pathname}`)
 			continue
 		}
-		if (landed.searchParams.get('portal') !== PORTAL || !landed.pathname.includes('/apps/portaliq/site')) {
-			misses.push(`${route.path}: landed on ${landed.pathname}${landed.search}, not the ${PORTAL} site`)
+		if (
+			landed.searchParams.get('portal') !== PORTAL
+			|| !landed.pathname.includes('/apps/portaliq/site')
+		) {
+			misses.push(
+				`${route.path}: landed on ${landed.pathname}${landed.search}, not the ${PORTAL} site`,
+			)
 			continue
 		}
-		await expect(page.getByTestId('site-header'), `${route.path} renders the site`).toBeVisible()
-		const siteRoute = decodeURIComponent(landed.pathname.replace(/^.*\/apps\/portaliq\/site/, '')) || '/'
-		if (want !== '*' && !(siteRoute === want || siteRoute.startsWith(`${want}/`))) {
-			misses.push(`${route.path}: landed on ${siteRoute}, the record says ${want}`)
+		await expect(
+			page.getByTestId('site-header'),
+			`${route.path} renders the site`,
+		).toBeVisible()
+		const siteRoute =
+			decodeURIComponent(
+				landed.pathname.replace(/^.*\/apps\/portaliq\/site/, ''),
+			) || '/'
+		if (
+			want !== '*'
+			&& !(siteRoute === want || siteRoute.startsWith(`${want}/`))
+		) {
+			misses.push(
+				`${route.path}: landed on ${siteRoute}, the record says ${want}`,
+			)
 			continue
 		}
 		if (want === '*') {
 			// The bundle's own catch-all: the site's not-found page, as before.
-			await expect(page.getByTestId('not-found-code'), 'the catch-all shows not-found').toBeVisible()
+			await expect(
+				page.getByTestId('not-found-code'),
+				'the catch-all shows not-found',
+			).toBeVisible()
 			continue
 		}
 		// The site settles its route from the content API before it draws a heading.
-		await expect(page.locator('#pq-main').getByRole('heading').first(), `${route.path} draws its page`).toBeVisible()
-		if (await page.getByTestId('not-found-code').count() > 0) {
+		await expect(
+			page.locator('#pq-main').getByRole('heading').first(),
+			`${route.path} draws its page`,
+		).toBeVisible()
+		if ((await page.getByTestId('not-found-code').count()) > 0) {
 			misses.push(`${route.path}: ends on the not-found page`)
 		}
 	}

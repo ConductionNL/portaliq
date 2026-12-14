@@ -38,7 +38,8 @@ const BUSINESS_PORTAL = `e2e-objacc-business-${STAMP}`
 const PLAIN_PORTAL = `e2e-objacc-plain-${STAMP}`
 
 const CLAIM_FIELDS = {
-	address: '{address.streetName} {address.houseNumber}, {address.postcode} {address.place}',
+	address:
+		'{address.streetName} {address.houseNumber}, {address.postcode} {address.place}',
 	activity: '{activityCodes.0.code} {activityCodes.0.description}',
 	partners: { path: 'officers.*.name', where: { role: 'Vennoot' } },
 }
@@ -59,7 +60,11 @@ async function adminApi(): Promise<APIRequestContext> {
 	const basic = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
 	return await request.newContext({
 		baseURL: BASE,
-		extraHTTPHeaders: { 'OCS-APIRequest': 'true', Authorization: `Basic ${basic}`, Accept: 'application/json' },
+		extraHTTPHeaders: {
+			'OCS-APIRequest': 'true',
+			Authorization: `Basic ${basic}`,
+			Accept: 'application/json',
+		},
 	})
 }
 
@@ -71,9 +76,16 @@ async function adminApi(): Promise<APIRequestContext> {
  * @param data the row
  * @return the id
  */
-async function create(admin: APIRequestContext, url: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	admin: APIRequestContext,
+	url: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const res = await admin.post(url, { data })
-	expect(res.ok(), `creating at ${url}: ${res.status()} ${await res.text()}`).toBeTruthy()
+	expect(
+		res.ok(),
+		`creating at ${url}: ${res.status()} ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	const id = String(body.id ?? body['@self']?.id ?? '')
 	expect(id).not.toBe('')
@@ -87,11 +99,18 @@ async function create(admin: APIRequestContext, url: string, data: Record<string
  * @param subjectRef the subject
  * @return the account
  */
-async function accountOf(admin: APIRequestContext, subjectRef: string): Promise<Record<string, unknown>> {
-	const res = await admin.get(`${OR_API}/objects/portaliq/portalAccount`, { params: { subjectRef, _limit: '20' } })
+async function accountOf(
+	admin: APIRequestContext,
+	subjectRef: string,
+): Promise<Record<string, unknown>> {
+	const res = await admin.get(`${OR_API}/objects/portaliq/portalAccount`, {
+		params: { subjectRef, _limit: '20' },
+	})
 	expect(res.ok()).toBeTruthy()
 	const body = await res.json()
-	const rows = ((body.results ?? []) as Array<Record<string, unknown>>).filter((row) => row.subjectRef === subjectRef)
+	const rows = ((body.results ?? []) as Array<Record<string, unknown>>).filter(
+		(row) => row.subjectRef === subjectRef,
+	)
 	expect(rows, `one account for ${subjectRef}`).toHaveLength(1)
 	return rows[0]
 }
@@ -114,7 +133,14 @@ async function provision(
 	const email = `e2e-objacc-${usersMade.length}-${STAMP}@example.org`
 	usersMade.push(email)
 	const res = await admin.post(FOR_OBJECT, {
-		data: { register: REGISTER, schema: SCHEMA, objectId, portal, email, ...extra },
+		data: {
+			register: REGISTER,
+			schema: SCHEMA,
+			objectId,
+			portal,
+			email,
+			...extra,
+		},
 	})
 	expect(res.status(), await res.text()).toBe(200)
 	return await accountOf(admin, email)
@@ -127,10 +153,13 @@ async function provision(
  * @return the claims
  */
 function claimsOf(account: Record<string, unknown>): Record<string, unknown> {
-	return ((account.claims ?? {}) as Record<string, Record<string, unknown>>).portaliq ?? {}
+	return (
+		((account.claims ?? {}) as Record<string, Record<string, unknown>>).portaliq
+		?? {}
+	)
 }
 
-test.describe('portal-identity-space: an object account\'s audience and composed claims', () => {
+test.describe("portal-identity-space: an object account's audience and composed claims", () => {
 	test.describe.configure({ mode: 'serial' })
 
 	test.beforeAll(async () => {
@@ -151,22 +180,42 @@ test.describe('portal-identity-space: an object account\'s audience and composed
 				slug: REGISTER,
 				schemas: [Number(schemaId)],
 			})
-			groenwerk = await create(admin, `${OR_API}/objects/${REGISTER}/${SCHEMA}`, {
-				tradeName: 'Groenwerk Van Dijk & Zn. VOF',
-				address: { streetName: 'Polderweg', houseNumber: '5', postcode: '8021 PD', place: 'Zwolle' },
-				activityCodes: [{ code: '81301', description: 'Hoveniers' }],
-				officers: [
-					{ name: 'Gerrit van Dijk', role: 'Vennoot' },
-					{ name: 'Mila van Dijk', role: 'Vennoot' },
-					{ name: 'Joost Klerk', role: 'Procuratiehouder' },
-				],
-			})
-			bakkerij = await create(admin, `${OR_API}/objects/${REGISTER}/${SCHEMA}`, {
-				tradeName: 'Bakkerij De Gouden Korst',
-				address: { streetName: 'Kerkstraat', houseNumber: '12', postcode: '1234 AB', place: 'Lindenmark' },
-				activityCodes: [{ code: '10711', description: 'Brood- en banketbakkerijen' }],
-				officers: [{ name: 'Fenna de Bakker', role: 'Eigenaar' }],
-			})
+			groenwerk = await create(
+				admin,
+				`${OR_API}/objects/${REGISTER}/${SCHEMA}`,
+				{
+					tradeName: 'Groenwerk Van Dijk & Zn. VOF',
+					address: {
+						streetName: 'Polderweg',
+						houseNumber: '5',
+						postcode: '8021 PD',
+						place: 'Zwolle',
+					},
+					activityCodes: [{ code: '81301', description: 'Hoveniers' }],
+					officers: [
+						{ name: 'Gerrit van Dijk', role: 'Vennoot' },
+						{ name: 'Mila van Dijk', role: 'Vennoot' },
+						{ name: 'Joost Klerk', role: 'Procuratiehouder' },
+					],
+				},
+			)
+			bakkerij = await create(
+				admin,
+				`${OR_API}/objects/${REGISTER}/${SCHEMA}`,
+				{
+					tradeName: 'Bakkerij De Gouden Korst',
+					address: {
+						streetName: 'Kerkstraat',
+						houseNumber: '12',
+						postcode: '1234 AB',
+						place: 'Lindenmark',
+					},
+					activityCodes: [
+						{ code: '10711', description: 'Brood- en banketbakkerijen' },
+					],
+					officers: [{ name: 'Fenna de Bakker', role: 'Eigenaar' }],
+				},
+			)
 			for (const [slug, registration] of [
 				[BUSINESS_PORTAL, { businessAudience: 'business' }],
 				[PLAIN_PORTAL, undefined],
@@ -176,7 +225,9 @@ test.describe('portal-identity-space: an object account\'s audience and composed
 					title: `Objectaccount ${slug}`,
 					status: 'published',
 					organisation: 'dev-org',
-					authentication: registration ? { modes: ['nextcloud'], registration } : { modes: ['nextcloud'] },
+					authentication: registration
+						? { modes: ['nextcloud'], registration }
+						: { modes: ['nextcloud'] },
 				})
 				cleanup.push(`${OR_API}/objects/portaliq/portal/${id}`)
 			}
@@ -189,10 +240,21 @@ test.describe('portal-identity-space: an object account\'s audience and composed
 		const admin = await adminApi()
 		try {
 			for (const uid of usersMade) {
-				const res = await admin.get(`${OR_API}/objects/portaliq/portalAccount`, { params: { subjectRef: uid } })
-				const rows = res.ok() ? (((await res.json()).results ?? []) as Array<Record<string, unknown>>) : []
-				for (const row of rows.filter((candidate) => candidate.subjectRef === uid)) {
-					await admin.delete(`${OR_API}/objects/portaliq/portalAccount/${String(row.id)}`)
+				const res = await admin.get(
+					`${OR_API}/objects/portaliq/portalAccount`,
+					{ params: { subjectRef: uid } },
+				)
+				const rows = res.ok()
+					? (((await res.json()).results ?? []) as Array<
+							Record<string, unknown>
+						>)
+					: []
+				for (const row of rows.filter(
+					(candidate) => candidate.subjectRef === uid,
+				)) {
+					await admin.delete(
+						`${OR_API}/objects/portaliq/portalAccount/${String(row.id)}`,
+					)
 				}
 				await admin.delete(`${OCS_USERS}/${encodeURIComponent(uid)}`)
 			}
@@ -217,7 +279,9 @@ test.describe('portal-identity-space: an object account\'s audience and composed
 		// @e2e openspec/specs/portal-identity-space/spec.md#scenario-the-portal-names-a-business-audience
 		const admin = await adminApi()
 		try {
-			expect((await provision(admin, groenwerk, BUSINESS_PORTAL)).audience).toBe('business')
+			expect(
+				(await provision(admin, groenwerk, BUSINESS_PORTAL)).audience,
+			).toBe('business')
 		} finally {
 			await admin.dispose()
 		}
@@ -227,31 +291,45 @@ test.describe('portal-identity-space: an object account\'s audience and composed
 		// @e2e openspec/specs/portal-identity-space/spec.md#scenario-the-portal-names-none
 		const admin = await adminApi()
 		try {
-			expect((await provision(admin, groenwerk, PLAIN_PORTAL)).audience).toBe('supplier')
+			expect((await provision(admin, groenwerk, PLAIN_PORTAL)).audience).toBe(
+				'supplier',
+			)
 		} finally {
 			await admin.dispose()
 		}
 	})
 
-	test('the ask names an audience: it wins over the portal\'s', async () => {
+	test("the ask names an audience: it wins over the portal's", async () => {
 		// @e2e openspec/specs/portal-identity-space/spec.md#scenario-the-ask-names-an-audience
 		const admin = await adminApi()
 		try {
-			expect((await provision(admin, groenwerk, BUSINESS_PORTAL, { audience: 'supplier' })).audience).toBe('supplier')
+			expect(
+				(
+					await provision(admin, groenwerk, BUSINESS_PORTAL, {
+						audience: 'supplier',
+					})
+				).audience,
+			).toBe('supplier')
 		} finally {
 			await admin.dispose()
 		}
 	})
 
-	test('Groenwerk\'s card: address, activity and partners are composed from the object', async () => {
+	test("Groenwerk's card: address, activity and partners are composed from the object", async () => {
 		// @e2e openspec/specs/portal-identity-space/spec.md#scenario-groenwerks-card
 		const admin = await adminApi()
 		try {
-			const claims = claimsOf(await provision(admin, groenwerk, BUSINESS_PORTAL, { claimFields: CLAIM_FIELDS }))
+			const claims = claimsOf(
+				await provision(admin, groenwerk, BUSINESS_PORTAL, {
+					claimFields: CLAIM_FIELDS,
+				}),
+			)
 			expect(claims.organisationName).toBe('Groenwerk Van Dijk & Zn. VOF')
 			expect(claims.address).toBe('Polderweg 5, 8021 PD Zwolle')
 			expect(claims.activity).toBe('81301 Hoveniers')
-			expect(claims.partners, 'only the officers whose role is Vennoot').toBe('Gerrit van Dijk, Mila van Dijk')
+			expect(claims.partners, 'only the officers whose role is Vennoot').toBe(
+				'Gerrit van Dijk, Mila van Dijk',
+			)
 		} finally {
 			await admin.dispose()
 		}
@@ -261,7 +339,11 @@ test.describe('portal-identity-space: an object account\'s audience and composed
 		// @e2e openspec/specs/portal-identity-space/spec.md#scenario-a-sole-trader-has-no-partners
 		const admin = await adminApi()
 		try {
-			const claims = claimsOf(await provision(admin, bakkerij, BUSINESS_PORTAL, { claimFields: CLAIM_FIELDS }))
+			const claims = claimsOf(
+				await provision(admin, bakkerij, BUSINESS_PORTAL, {
+					claimFields: CLAIM_FIELDS,
+				}),
+			)
 			expect(claims.address).toBe('Kerkstraat 12, 1234 AB Lindenmark')
 			expect(claims).not.toHaveProperty('partners')
 		} finally {

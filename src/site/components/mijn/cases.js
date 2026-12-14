@@ -83,10 +83,7 @@ export function dayInWords(value, today, locale, withYear = false) {
 	if (withYear || date.getFullYear() !== (today || new Date()).getFullYear()) {
 		options.year = 'numeric'
 	}
-	return date.toLocaleDateString(
-		formatTag(locale, CARRIED),
-		options,
-	)
+	return date.toLocaleDateString(formatTag(locale, CARRIED), options)
 }
 
 /**

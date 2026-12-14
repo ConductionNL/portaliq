@@ -40,7 +40,10 @@ const HERO = {
 	gridY: 0,
 	gridWidth: 12,
 	gridHeight: 2,
-	props: { title: 'Welkom in de wijk', subtitle: 'Alles over uw buurt op één plek' },
+	props: {
+		title: 'Welkom in de wijk',
+		subtitle: 'Alles over uw buurt op één plek',
+	},
 }
 
 /**
@@ -88,11 +91,15 @@ async function adminApi(): Promise<APIRequestContext> {
  */
 async function servedWidgets(): Promise<Array<Record<string, any>>> {
 	const api = await adminApi()
-	const response = await api.get(`${CONTENT}/page?route=${encodeURIComponent(ROUTE)}&portal=${PORTAL}`)
+	const response = await api.get(
+		`${CONTENT}/page?route=${encodeURIComponent(ROUTE)}&portal=${PORTAL}`,
+	)
 	expect(response.status(), 'the fixture page must be publicly readable').toBe(200)
 	const body = (await response.json()).body ?? {}
 	await api.dispose()
-	const regions = Object.values(body.regions ?? {}).flat() as Array<Record<string, any>>
+	const regions = Object.values(body.regions ?? {}).flat() as Array<
+		Record<string, any>
+	>
 	const all = [...(body.widgets ?? []), ...regions]
 	// One entry per id: the API may serve a widget both flat and by region.
 	return [...new Map(all.map((widget) => [widget.id, widget])).values()]
@@ -123,11 +130,19 @@ test.beforeAll(async () => {
 			summary: 'Fixture page: a hero and three main widgets.',
 			body: {
 				type: 'grid',
-				widgets: [HERO, mainWidget('blok-een', 0), mainWidget('blok-twee', 2), mainWidget('blok-drie', 4)],
+				widgets: [
+					HERO,
+					mainWidget('blok-een', 0),
+					mainWidget('blok-twee', 2),
+					mainWidget('blok-drie', 4),
+				],
 			},
 		},
 	})
-	expect(created.ok(), `creating the fixture page failed: ${created.status()} ${await created.text()}`).toBe(true)
+	expect(
+		created.ok(),
+		`creating the fixture page failed: ${created.status()} ${await created.text()}`,
+	).toBe(true)
 	const row = await created.json()
 	pageId = row['@self']?.id ?? row.id
 	await api.dispose()
@@ -141,7 +156,9 @@ test.afterAll(async () => {
 	}
 })
 
-test('an editor moves a main widget and publishes: the hero is served as it was, the moved widget in its new cell', async ({ page }) => {
+test('an editor moves a main widget and publishes: the hero is served as it was, the moved widget in its new cell', async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::publishing-a-layout-keeps-the-pages-hero
 	const before = await servedWidgets()
 	const heroBefore = before.find((widget) => widget.id === HERO.id)
@@ -155,7 +172,9 @@ test('an editor moves a main widget and publishes: the hero is served as it was,
 	await expect(page.getByTestId('designer-widget-blok-twee')).toBeVisible()
 	await expect(page.getByTestId(`designer-widget-${HERO.id}`)).toHaveCount(0)
 
-	const item = page.locator('.grid-stack-item', { has: page.getByTestId('designer-widget-blok-twee') })
+	const item = page.locator('.grid-stack-item', {
+		has: page.getByTestId('designer-widget-blok-twee'),
+	})
 	await item.focus()
 	await page.keyboard.press('ArrowRight')
 	await expect(item).toHaveAttribute('gs-x', '1')
@@ -167,12 +186,23 @@ test('an editor moves a main widget and publishes: the hero is served as it was,
 	const after = await servedWidgets()
 	const hero = after.find((widget) => widget.id === HERO.id)
 	expect(hero, 'the hero is still served').toBeTruthy()
-	for (const key of ['widgetKey', 'slot', 'gridX', 'gridY', 'gridWidth', 'gridHeight']) {
+	for (const key of [
+		'widgetKey',
+		'slot',
+		'gridX',
+		'gridY',
+		'gridWidth',
+		'gridHeight',
+	]) {
 		expect(hero![key], `the hero keeps its ${key}`).toEqual(heroBefore![key])
 	}
 	expect(hero!.props).toEqual(HERO.props)
 
 	const moved = after.find((widget) => widget.id === 'blok-twee')
 	expect(moved!.gridX, 'the moved widget stands in its new column').toBe(1)
-	expect(after.filter((widget) => ['blok-een', 'blok-drie'].includes(widget.id)).map((widget) => widget.gridX)).toEqual([0, 0])
+	expect(
+		after
+			.filter((widget) => ['blok-een', 'blok-drie'].includes(widget.id))
+			.map((widget) => widget.gridX),
+	).toEqual([0, 0])
 })

@@ -784,7 +784,9 @@ async function echoCatalogue(page: Page): Promise<Request[]> {
 	await page.route(FEDERATION, async (route: Route) => {
 		const url = new URL(route.request().url())
 		if (url.searchParams.has('_fields')) {
-			await route.fulfill({ json: { results: [], total: 0, page: 1, pages: 1, facets: {} } })
+			await route.fulfill({
+				json: { results: [], total: 0, page: 1, pages: 1, facets: {} },
+			})
 			return
 		}
 		searches.push(route.request())
@@ -804,7 +806,18 @@ async function echoCatalogue(page: Page): Promise<Request[]> {
 				page: at,
 				pages: 5,
 				facets: url.searchParams.has('_facets[categories][type]')
-					? { categories: { type: 'terms', buckets: [{ key: 'infocat014', label: 'infocat014', results: 20 }] } }
+					? {
+							categories: {
+								type: 'terms',
+								buckets: [
+									{
+										key: 'infocat014',
+										label: 'infocat014',
+										results: 20,
+									},
+								],
+							},
+						}
 					: {},
 			},
 		})
@@ -822,58 +835,87 @@ test.describe('the address carries the search', () => {
 			await api.delete(`${PAGES}/${idOf(row)}`)
 		}
 		await createPage(api, 'E2E federated search with a period', PERIOD_ROUTE, [
-			widget('e2e-federated-search-period', 'federatedSearch', { hidePeriod: false }),
+			widget('e2e-federated-search-period', 'federatedSearch', {
+				hidePeriod: false,
+			}),
 		])
 		await api.dispose()
 	})
 
 	// @e2e portal-federated-search::a-resident-follows-a-link-with-q
-	test('a link with ?q=Lindelaan fills the field and searches for Lindelaan', async ({ page }) => {
+	test('a link with ?q=Lindelaan fills the field and searches for Lindelaan', async ({
+		page,
+	}) => {
 		const searches = await echoCatalogue(page)
 		await page.goto(`${SITE}${SEARCH_ROUTE}?portal=${PORTAL}&q=Lindelaan`)
 
-		await expect(page.locator('#pq-federated-search')).toHaveValue('Lindelaan', { timeout: 60_000 })
-		await expect(page.getByTestId('federated-search-result').first()).toContainText('Lindelaan pagina 1')
+		await expect(page.locator('#pq-federated-search')).toHaveValue('Lindelaan', {
+			timeout: 60_000,
+		})
+		await expect(
+			page.getByTestId('federated-search-result').first(),
+		).toContainText('Lindelaan pagina 1')
 		expect(lastSearch(searches).get('_search')).toBe('Lindelaan')
 	})
 
 	// @e2e portal-federated-search::she-searches-again
-	test('searching again after ?q= writes q=fietspad, and reopening the address shows that search', async ({ page }) => {
+	test('searching again after ?q= writes q=fietspad, and reopening the address shows that search', async ({
+		page,
+	}) => {
 		await echoCatalogue(page)
 		await page.goto(`${SITE}${SEARCH_ROUTE}?portal=${PORTAL}&q=Lindelaan`)
-		await expect(page.locator('#pq-federated-search')).toHaveValue('Lindelaan', { timeout: 60_000 })
+		await expect(page.locator('#pq-federated-search')).toHaveValue('Lindelaan', {
+			timeout: 60_000,
+		})
 
 		await search(page, 'fietspad')
-		await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe('fietspad')
+		await expect
+			.poll(() => new URL(page.url()).searchParams.get('q'))
+			.toBe('fietspad')
 		expect(new URL(page.url()).searchParams.has('_search')).toBe(false)
 
 		const address = page.url()
 		const other = await page.context().newPage()
 		const searches = await echoCatalogue(other)
 		await other.goto(address)
-		await expect(other.locator('#pq-federated-search')).toHaveValue('fietspad', { timeout: 60_000 })
-		await expect(other.getByTestId('federated-search-result').first()).toContainText('fietspad pagina 1')
+		await expect(other.locator('#pq-federated-search')).toHaveValue('fietspad', {
+			timeout: 60_000,
+		})
+		await expect(
+			other.getByTestId('federated-search-result').first(),
+		).toContainText('fietspad pagina 1')
 		expect(lastSearch(searches).get('_search')).toBe('fietspad')
 		await other.close()
 	})
 
 	// @e2e portal-federated-search::a-visitor-shares-page-3
-	test('page 3 of a five-page search is asked with _page=3, and its address opens page 3 for another visitor', async ({ page, browser }) => {
+	test('page 3 of a five-page search is asked with _page=3, and its address opens page 3 for another visitor', async ({
+		page,
+		browser,
+	}) => {
 		const searches = await echoCatalogue(page)
 		await openSearchPage(page)
 		await search(page, 'fietspad')
 
 		await page.getByTestId('federated-search-page-3').click()
-		await expect(page.getByTestId('federated-search-result').first()).toContainText('fietspad pagina 3')
+		await expect(
+			page.getByTestId('federated-search-result').first(),
+		).toContainText('fietspad pagina 3')
 		expect(lastSearch(searches).get('_page')).toBe('3')
-		await expect.poll(() => new URL(page.url()).searchParams.get('_page')).toBe('3')
+		await expect
+			.poll(() => new URL(page.url()).searchParams.get('_page'))
+			.toBe('3')
 
-		const second = await browser.newContext({ storageState: { cookies: [], origins: [] } })
+		const second = await browser.newContext({
+			storageState: { cookies: [], origins: [] },
+		})
 		try {
 			const visitor = await second.newPage()
 			const theirs = await echoCatalogue(visitor)
 			await visitor.goto(page.url())
-			await expect(visitor.getByTestId('federated-search-result').first()).toContainText('fietspad pagina 3', { timeout: 60_000 })
+			await expect(
+				visitor.getByTestId('federated-search-result').first(),
+			).toContainText('fietspad pagina 3', { timeout: 60_000 })
 			expect(lastSearch(theirs).get('_page')).toBe('3')
 			expect(lastSearch(theirs).get('_search')).toBe('fietspad')
 		} finally {
@@ -882,38 +924,56 @@ test.describe('the address carries the search', () => {
 	})
 
 	// @e2e portal-federated-search::a-resident-looks-at-one-year
-	test('Van 2026-01-01 and Tot 2026-12-31 ask publicationDate from the first to the end of the last day', async ({ page }) => {
+	test('Van 2026-01-01 and Tot 2026-12-31 ask publicationDate from the first to the end of the last day', async ({
+		page,
+	}) => {
 		const searches = await echoCatalogue(page)
 		await page.goto(`${SITE}${PERIOD_ROUTE}?portal=${PORTAL}`)
-		await expect(page.getByTestId('federated-search-count')).toBeVisible({ timeout: 60_000 })
+		await expect(page.getByTestId('federated-search-count')).toBeVisible({
+			timeout: 60_000,
+		})
 		await search(page, 'fietspad')
 
 		await page.getByTestId('federated-search-period-from').fill('2026-01-01')
 		await page.getByTestId('federated-search-period-to').fill('2026-12-31')
 		await page.getByTestId('federated-search-period-to').press('Enter')
 
-		await expect.poll(() => lastSearch(searches).get('publicationDate[lte]')).toBe('2026-12-31T23:59:59Z')
+		await expect
+			.poll(() => lastSearch(searches).get('publicationDate[lte]'))
+			.toBe('2026-12-31T23:59:59Z')
 		expect(lastSearch(searches).get('publicationDate[gte]')).toBe('2026-01-01')
 	})
 
 	// @e2e portal-federated-search::a-typed-date-that-is-not-a-date
-	test('periodFrom=gisteren in the address sends no publicationDate[gte]', async ({ page }) => {
+	test('periodFrom=gisteren in the address sends no publicationDate[gte]', async ({
+		page,
+	}) => {
 		const searches = await echoCatalogue(page)
-		await page.goto(`${SITE}${PERIOD_ROUTE}?portal=${PORTAL}&q=fietspad&periodFrom=gisteren`)
-		await expect(page.getByTestId('federated-search-result').first()).toBeVisible({ timeout: 60_000 })
+		await page.goto(
+			`${SITE}${PERIOD_ROUTE}?portal=${PORTAL}&q=fietspad&periodFrom=gisteren`,
+		)
+		await expect(
+			page.getByTestId('federated-search-result').first(),
+		).toBeVisible({ timeout: 60_000 })
 
 		// The period filter is on this page, and the word did not reach it.
-		await expect(page.getByTestId('federated-search-period-from')).toHaveValue('')
+		await expect(page.getByTestId('federated-search-period-from')).toHaveValue(
+			'',
+		)
 		expect(searches.length).toBeGreaterThan(0)
 		for (const sent of searches) {
-			expect(new URL(sent.url()).searchParams.has('publicationDate[gte]')).toBe(false)
+			expect(
+				new URL(sent.url()).searchParams.has('publicationDate[gte]'),
+			).toBe(false)
 		}
 	})
 })
 
 test.describe('the results can be ordered', () => {
 	// @e2e portal-federated-search::newest-first
-	test('choosing "Datum - nieuw naar oud" for "subsidie" asks newest first, draws it so, and the address carries the order', async ({ page }) => {
+	test('choosing "Datum - nieuw naar oud" for "subsidie" asks newest first, draws it so, and the address carries the order', async ({
+		page,
+	}) => {
 		const dated = [
 			{ name: 'Subsidie sportclubs 2024', date: '2024-03-01' },
 			{ name: 'Subsidie buurthuizen 2026', date: '2026-05-01' },
@@ -923,14 +983,20 @@ test.describe('the results can be ordered', () => {
 		await page.route(FEDERATION, async (route: Route) => {
 			const url = new URL(route.request().url())
 			if (url.searchParams.has('_fields')) {
-				await route.fulfill({ json: { results: [], total: 0, page: 1, pages: 1, facets: {} } })
+				await route.fulfill({
+					json: { results: [], total: 0, page: 1, pages: 1, facets: {} },
+				})
 				return
 			}
 			searches.push(route.request())
 			const direction = url.searchParams.get('_order[publicationDate]')
 			const rows = [...dated]
 			if (direction !== null) {
-				rows.sort((a, b) => (direction === 'DESC' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)))
+				rows.sort((a, b) =>
+					direction === 'DESC'
+						? b.date.localeCompare(a.date)
+						: a.date.localeCompare(b.date),
+				)
 			}
 			await route.fulfill({
 				json: {
@@ -939,7 +1005,10 @@ test.describe('the results can be ordered', () => {
 						name: row.name,
 						publicationDate: `${row.date}T09:00:00+00:00`,
 						resultType: 'publication',
-						'@self': { id: `e2e-sort-${row.date}`, schema: 'publication' },
+						'@self': {
+							id: `e2e-sort-${row.date}`,
+							schema: 'publication',
+						},
 					})),
 					total: rows.length,
 					page: 1,
@@ -951,17 +1020,29 @@ test.describe('the results can be ordered', () => {
 		await openSearchPage(page)
 		await search(page, 'subsidie')
 
-		const ordered = page.waitForResponse((response) =>
-			new URL(response.url()).searchParams.get('_order[publicationDate]') === 'DESC',
+		const ordered = page.waitForResponse(
+			(response) =>
+				new URL(response.url()).searchParams.get('_order[publicationDate]')
+				=== 'DESC',
 		)
-		await page.getByTestId('federated-search-sort').selectOption('publicationDate:DESC')
+		await page
+			.getByTestId('federated-search-sort')
+			.selectOption('publicationDate:DESC')
 		await ordered
 
 		expect(lastSearch(searches).get('_order[publicationDate]')).toBe('DESC')
 		await expect(page.getByTestId('federated-search-result')).toHaveCount(3)
-		await expect(page.getByTestId('federated-search-result').nth(0)).toContainText('Subsidie buurthuizen 2026')
-		await expect(page.getByTestId('federated-search-result').nth(1)).toContainText('Subsidie cultuur 2025')
-		await expect(page.getByTestId('federated-search-result').nth(2)).toContainText('Subsidie sportclubs 2024')
-		await expect.poll(() => new URL(page.url()).searchParams.get('_sort')).toBe('publicationDate:DESC')
+		await expect(
+			page.getByTestId('federated-search-result').nth(0),
+		).toContainText('Subsidie buurthuizen 2026')
+		await expect(
+			page.getByTestId('federated-search-result').nth(1),
+		).toContainText('Subsidie cultuur 2025')
+		await expect(
+			page.getByTestId('federated-search-result').nth(2),
+		).toContainText('Subsidie sportclubs 2024')
+		await expect
+			.poll(() => new URL(page.url()).searchParams.get('_sort'))
+			.toBe('publicationDate:DESC')
 	})
 })

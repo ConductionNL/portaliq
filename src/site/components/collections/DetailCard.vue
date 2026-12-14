@@ -47,7 +47,9 @@
 				class="utrecht-link pq-detail__link"
 				data-testid="detail-card-link"
 				:href="linkHref"
-				@click.prevent="$emit('navigate', link.route)">{{ link.label }}</a>
+				@click.prevent="$emit('navigate', link.route)"
+				>{{ link.label }}</a
+			>
 		</div>
 		<!-- The fields as a description list (site-mijn-omgeving-components
 		     REQ-SMO-005, design D2). -->
@@ -85,7 +87,9 @@
 							:key="column.field"
 							scope="col"
 							class="utrecht-table__header-cell"
-							:class="{ 'pq-detail__num': c > 0 && column.render !== 'text' }">
+							:class="{
+								'pq-detail__num': c > 0 && column.render !== 'text',
+							}">
 							{{ column.label }}
 						</th>
 					</tr>
@@ -100,7 +104,10 @@
 							v-for="(cell, c) in cells"
 							:key="c"
 							class="utrecht-table__cell"
-							:class="{ 'pq-detail__num': c > 0 && table.columns[c].render !== 'text' }">
+							:class="{
+								'pq-detail__num':
+									c > 0 && table.columns[c].render !== 'text',
+							}">
 							{{ cell }}
 						</td>
 					</tr>
@@ -129,8 +136,12 @@
 			v-if="offeredCard"
 			class="pq-detail__action"
 			data-testid="detail-card-action">
-			<div v-if="offeredCard.label || offeredCard.text" class="pq-detail__action-head">
-				<h3 v-if="offeredCard.label" class="utrecht-heading-4 pq-detail__action-label">
+			<div
+				v-if="offeredCard.label || offeredCard.text"
+				class="pq-detail__action-head">
+				<h3
+					v-if="offeredCard.label"
+					class="utrecht-heading-4 pq-detail__action-label">
 					{{ offeredCard.label }}
 				</h3>
 				<span v-if="offeredCard.text" class="pq-detail__action-text">
@@ -145,7 +156,10 @@
 					@click="$emit('action', offeredCard.action, detailRow)">
 					{{ offeredCard.button }}
 				</button>
-				<span v-if="actionNote" class="pq-detail__action-text" data-testid="detail-card-action-note">
+				<span
+					v-if="actionNote"
+					class="pq-detail__action-text"
+					data-testid="detail-card-action-note">
 					{{ actionNote }}
 				</span>
 			</div>
@@ -268,7 +282,12 @@ import { addEdit, removeEdit } from '../../pages/e/detailsEdits.js'
 import { siteHref } from '../mijn/rows.js'
 import { detailFields, formatCell, rowIdOf, templated } from './cells.js'
 import { detailNotes, filled } from './detailNotes.js'
-import { factEntries, isFactListFieldOf, joinedFacts, orderedFields } from './factList.js'
+import {
+	factEntries,
+	isFactListFieldOf,
+	joinedFacts,
+	orderedFields,
+} from './factList.js'
 import { isLineFieldOf, lineTable } from './lineTable.js'
 
 let uploadCounter = 0
@@ -404,7 +423,9 @@ export default {
 			if (!this.editAction || !this.detailRow) {
 				return null
 			}
-			return offersRowAction(this.editAction, this.detailRow) ? this.editAction : null
+			return offersRowAction(this.editAction, this.detailRow)
+				? this.editAction
+				: null
 		},
 
 		/**
@@ -416,7 +437,12 @@ export default {
 		 */
 		offeredCard() {
 			const card = this.cardAction
-			if (!card || !card.action || !this.detailRow || !offersRowAction(card.action, this.detailRow)) {
+			if (
+				!card
+				|| !card.action
+				|| !this.detailRow
+				|| !offersRowAction(card.action, this.detailRow)
+			) {
 				return null
 			}
 			const button = filled(card.buttonTemplate || '', this.detailRow, {
@@ -426,7 +452,12 @@ export default {
 			if (button === '') {
 				return null
 			}
-			return { action: card.action, label: card.label || '', text: card.text || '', button }
+			return {
+				action: card.action,
+				label: card.label || '',
+				text: card.text || '',
+				button,
+			}
 		},
 
 		/**
@@ -435,7 +466,9 @@ export default {
 		 * @return {string}
 		 */
 		editAriaLabel() {
-			return this.label ? this.t('Change {label}', { label: this.label }) : this.t('Change')
+			return this.label
+				? this.t('Change {label}', { label: this.label })
+				: this.t('Change')
 		},
 
 		linkHref() {
@@ -468,19 +501,30 @@ export default {
 				.filter((field) => !this.omit.includes(field.field))
 				// A field of facts reads as one fact each, in its place among
 				// the others (board rijkshuisstijl/PtCase 'Uw verzoek').
-				.flatMap((field) => isFactListFieldOf(this.collection, field.field)
-					? factEntries(field.field, row[field.field], context)
-					: [{
-						...field,
-						text: templated(formatCell(row[field.field], field.render, {
-							...context,
-							valueLabels: field.valueLabels,
-						}), field.template, row),
-					}])
+				.flatMap((field) =>
+					isFactListFieldOf(this.collection, field.field)
+						? factEntries(field.field, row[field.field], context)
+						: [
+								{
+									...field,
+									text: templated(
+										formatCell(row[field.field], field.render, {
+											...context,
+											valueLabels: field.valueLabels,
+										}),
+										field.template,
+										row,
+									),
+								},
+							],
+				)
 				.filter((field) => field.text !== '')
 			// Facts the block reads as one, and the block's order (board
 			// rijkshuisstijl/PtCase: Periode on one line, Contact last).
-			return orderedFields(joinedFacts(entries, this.joinFacts), this.fieldOrder)
+			return orderedFields(
+				joinedFacts(entries, this.joinFacts),
+				this.fieldOrder,
+			)
 		},
 
 		/**
@@ -516,7 +560,9 @@ export default {
 			const row = this.detailRow || {}
 			const context = { locale: this.locale, t: this.t }
 			return detailFields(this.collection, row)
-				.map((field) => lineTable(this.collection, field.field, row, context))
+				.map((field) =>
+					lineTable(this.collection, field.field, row, context),
+				)
 				.filter((table) => table !== null)
 		},
 
@@ -543,7 +589,10 @@ export default {
 			immediate: true,
 			handler(action) {
 				if (action) {
-					addEdit(this.pqDetailsEdits, { el: this.$el || null, open: this.openEdit })
+					addEdit(this.pqDetailsEdits, {
+						el: this.$el || null,
+						open: this.openEdit,
+					})
 				} else {
 					removeEdit(this.pqDetailsEdits, this.openEdit)
 				}
@@ -563,7 +612,9 @@ export default {
 		this.readFull()
 		this.readTimeline()
 		// The offer registered before the card had an element: give it its place.
-		const offer = this.pqDetailsEdits?.offers.find((o) => o.open === this.openEdit)
+		const offer = this.pqDetailsEdits?.offers.find(
+			(o) => o.open === this.openEdit,
+		)
 		if (offer) {
 			offer.el = this.$el
 		}
@@ -700,7 +751,10 @@ export default {
 	margin-inline-start: auto;
 	font-size: var(--nldesign-website-record-link-font-size, 0.9375rem);
 	font-weight: var(--nldesign-website-record-link-font-weight, 500);
-	text-decoration-line: var(--nldesign-website-record-link-text-decoration-line, none);
+	text-decoration-line: var(
+		--nldesign-website-record-link-text-decoration-line,
+		none
+	);
 }
 
 .pq-detail__fields {

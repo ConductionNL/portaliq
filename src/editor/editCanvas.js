@@ -21,7 +21,10 @@
  * @spec openspec/changes/page-grid-on-the-shared-page-editor/specs/portal-page-designer/spec.md#requirement-the-layout-canvas-must-be-the-shared-page-editor-req-pie-013
  */
 
-import { fromCnPage, toCnPage } from '@conduction/nextcloud-vue/dist/esm/utils/cnPage.js'
+import {
+	fromCnPage,
+	toCnPage,
+} from '@conduction/nextcloud-vue/dist/esm/utils/cnPage.js'
 
 const FORMAT = 'manifest-v2'
 const GEOMETRY = ['gridX', 'gridY', 'gridWidth', 'gridHeight']
@@ -41,7 +44,15 @@ const GEOMETRY = ['gridX', 'gridY', 'gridWidth', 'gridHeight']
  * @return {{version: number, columns: number, widgets: Array<object>}} The page as `cnPage` v1.
  */
 export function toEditPage(widgets, columns = 12, nameOf = null) {
-	const page = toCnPage({ widgets: JSON.parse(JSON.stringify(Array.isArray(widgets) ? widgets : [])), columns }, FORMAT)
+	const page = toCnPage(
+		{
+			widgets: JSON.parse(
+				JSON.stringify(Array.isArray(widgets) ? widgets : []),
+			),
+			columns,
+		},
+		FORMAT,
+	)
 	if (typeof nameOf === 'function') {
 		page.widgets.forEach((widget) => {
 			const name = nameOf(widget.type)

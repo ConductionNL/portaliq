@@ -26,17 +26,12 @@
 	<aside
 		v-if="blockTone"
 		class="nl-note-block"
-		:class="[
-			`nl-note-block--${blockTone}`,
-			{ 'nl-note-block--action': action },
-		]"
+		:class="[`nl-note-block--${blockTone}`, { 'nl-note-block--action': action }]"
 		data-testid="nl-note">
 		<h2 v-if="heading" class="utrecht-heading-3 nl-note-block__heading">
 			{{ heading }}
 		</h2>
-		<p
-			v-if="shownText && !action"
-			class="utrecht-paragraph nl-note-block__text">
+		<p v-if="shownText && !action" class="utrecht-paragraph nl-note-block__text">
 			{{ shownText }}
 		</p>
 		<component
@@ -184,7 +179,10 @@ export default {
 		 * @return {boolean} Whether every line is a link (drawn without bullets).
 		 */
 		linksOnly() {
-			return this.lines.length > 0 && this.lines.every((line) => line.link !== null)
+			return (
+				this.lines.length > 0
+				&& this.lines.every((line) => line.link !== null)
+			)
 		},
 	},
 
@@ -215,7 +213,10 @@ export default {
 }
 
 .nl-note-block--subtle {
-	background: var(--nldesign-color-background-darker, var(--nldesign-color-primary-light, Canvas));
+	background: var(
+		--nldesign-color-background-darker,
+		var(--nldesign-color-primary-light, Canvas)
+	);
 	color: var(--utrecht-document-color, CanvasText);
 }
 
@@ -269,7 +270,8 @@ export default {
 		var(--nldesign-website-block-button-height, 44px)
 	);
 	padding-inline: 20px;
-	border: 1px solid var(--nldesign-color-action, var(--nldesign-color-primary, currentcolor));
+	border: 1px solid
+		var(--nldesign-color-action, var(--nldesign-color-primary, currentcolor));
 	background: var(--utrecht-document-background-color, Canvas);
 	color: var(--nldesign-color-action, var(--nldesign-color-primary, currentcolor));
 }
@@ -277,14 +279,18 @@ export default {
 /* A white card with a rule (board frankendesk/PtService). */
 .nl-note-block--card {
 	padding: var(--nldesign-website-card-padding, 24px);
-	border: 1px solid var(--nldesign-color-border, var(--utrecht-document-color, CanvasText));
+	border: 1px solid
+		var(--nldesign-color-border, var(--utrecht-document-color, CanvasText));
 	background: var(--utrecht-document-background-color, Canvas);
 	color: var(--utrecht-document-color, CanvasText);
 }
 
 .nl-note-block--tint {
 	padding: var(--nldesign-website-card-padding, 24px);
-	background: var(--nldesign-color-primary-light, var(--nldesign-color-background-darker, Canvas));
+	background: var(
+		--nldesign-color-primary-light,
+		var(--nldesign-color-background-darker, Canvas)
+	);
 	color: var(--utrecht-document-color, CanvasText);
 }
 
@@ -329,7 +335,8 @@ ul.nl-note-block__list--links {
 /* On the card: outlined in the action colour, as on the subtle ground. */
 .nl-note-block--card .nl-note-block__button {
 	padding-inline: 20px;
-	border: 1px solid var(--nldesign-color-action, var(--nldesign-color-primary, currentcolor));
+	border: 1px solid
+		var(--nldesign-color-action, var(--nldesign-color-primary, currentcolor));
 	background: var(--utrecht-document-background-color, Canvas);
 	color: var(--nldesign-color-action, var(--nldesign-color-primary, currentcolor));
 }
@@ -346,8 +353,14 @@ ul.nl-note-block__list--links {
 }
 
 .nl-note-block--action .nl-note-block__button:first-child {
-	background: var(--nldesign-color-action, var(--nldesign-color-primary, CanvasText));
-	color: var(--nldesign-color-action-text, var(--nldesign-color-primary-text, Canvas));
+	background: var(
+		--nldesign-color-action,
+		var(--nldesign-color-primary, CanvasText)
+	);
+	color: var(
+		--nldesign-color-action-text,
+		var(--nldesign-color-primary-text, Canvas)
+	);
 }
 
 .nl-note-block__beside {

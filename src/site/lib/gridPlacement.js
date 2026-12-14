@@ -45,9 +45,11 @@ export function runsFor(widgets, isBand, rowBands = []) {
 		if (last && last.band === false && (last.tone || '') === tone) {
 			last.widgets.push(widget)
 		} else {
-			out.push(tone === ''
-				? { band: false, widgets: [widget], rowOffset: 0 }
-				: { band: false, widgets: [widget], rowOffset: 0, tone })
+			out.push(
+				tone === ''
+					? { band: false, widgets: [widget], rowOffset: 0 }
+					: { band: false, widgets: [widget], rowOffset: 0, tone },
+			)
 		}
 	}
 
@@ -227,14 +229,30 @@ export function liftHalvesRows(runs) {
 			continue
 		}
 		const cells = run.widgets.map((widget) => ({ widget, cell: cellOf(widget) }))
-		const cuts = [...new Set(cells.flatMap(({ cell }) => [cell.gridY, cell.gridY + cell.gridHeight]))]
+		const cuts = [
+			...new Set(
+				cells.flatMap(({ cell }) => [
+					cell.gridY,
+					cell.gridY + cell.gridHeight,
+				]),
+			),
+		]
 			.sort((a, b) => a - b)
 			// A cut is free when no widget starts above it and ends below it.
-			.filter((y) => !cells.some(({ cell }) => cell.gridY < y && cell.gridY + cell.gridHeight > y))
+			.filter(
+				(y) =>
+					!cells.some(
+						({ cell }) =>
+							cell.gridY < y && cell.gridY + cell.gridHeight > y,
+					),
+			)
 		const segments = []
 		for (let index = 0; index < cuts.length - 1; index++) {
 			const widgets = cells
-				.filter(({ cell }) => cell.gridY >= cuts[index] && cell.gridY < cuts[index + 1])
+				.filter(
+					({ cell }) =>
+						cell.gridY >= cuts[index] && cell.gridY < cuts[index + 1],
+				)
 				.map(({ widget }) => widget)
 			if (widgets.length > 0) {
 				segments.push({ widgets, halves: isHalvesRow(widgets) })
@@ -250,7 +268,10 @@ export function liftHalvesRows(runs) {
 			if (last && !last.halves && !segment.halves) {
 				last.widgets.push(...segment.widgets)
 			} else {
-				merged.push({ widgets: [...segment.widgets], halves: segment.halves })
+				merged.push({
+					widgets: [...segment.widgets],
+					halves: segment.halves,
+				})
 			}
 		}
 		for (const segment of merged) {
@@ -303,7 +324,12 @@ export function asideCellStyle(widget, rowOffset = 0) {
 export function asideStacks(widgets) {
 	const ordered = (widgets || [])
 		.map((widget, index) => ({ widget, cell: cellOf(widget), index }))
-		.sort((a, b) => a.cell.gridY - b.cell.gridY || a.cell.gridX - b.cell.gridX || a.index - b.index)
+		.sort(
+			(a, b) =>
+				a.cell.gridY - b.cell.gridY
+				|| a.cell.gridX - b.cell.gridX
+				|| a.index - b.index,
+		)
 	const pieces = []
 	let main = null
 	let aside = null
@@ -313,9 +339,16 @@ export function asideStacks(widgets) {
 			return
 		}
 		row += 1
-		for (const [column, list] of [['1', main], ['2', aside]]) {
+		for (const [column, list] of [
+			['1', main],
+			['2', aside],
+		]) {
 			if (list !== null) {
-				pieces.push({ gridColumn: column, gridRow: `${row} / span 1`, widgets: list })
+				pieces.push({
+					gridColumn: column,
+					gridRow: `${row} / span 1`,
+					widgets: list,
+				})
 			}
 		}
 		main = null
@@ -326,7 +359,11 @@ export function asideStacks(widgets) {
 		if (cell.gridWidth >= 12) {
 			close()
 			row += 1
-			pieces.push({ gridColumn: '1 / -1', gridRow: `${row} / span 1`, widgets: [widget] })
+			pieces.push({
+				gridColumn: '1 / -1',
+				gridRow: `${row} / span 1`,
+				widgets: [widget],
+			})
 		} else if (cell.gridX === 0) {
 			main = [...(main || []), widget]
 		} else {
@@ -359,15 +396,24 @@ export const ROW_BAND_TONES = ['primary-light']
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-paint-rows-on-a-band-of-the-theme-req-rob-001
  */
 export function rowBandsOf(body) {
-	const bands = body && typeof body === 'object' && Array.isArray(body.bands) ? body.bands : []
+	const bands =
+		body && typeof body === 'object' && Array.isArray(body.bands)
+			? body.bands
+			: []
 	return bands
 		.map((band) => ({
 			from: Number(band?.from),
 			to: Number(band?.to),
 			tone: typeof band?.tone === 'string' ? band.tone : '',
 		}))
-		.filter((band) => Number.isInteger(band.from) && Number.isInteger(band.to)
-			&& band.from >= 0 && band.to > band.from && ROW_BAND_TONES.includes(band.tone))
+		.filter(
+			(band) =>
+				Number.isInteger(band.from)
+				&& Number.isInteger(band.to)
+				&& band.from >= 0
+				&& band.to > band.from
+				&& ROW_BAND_TONES.includes(band.tone),
+		)
 }
 
 /**
@@ -381,6 +427,8 @@ export function rowBandsOf(body) {
  */
 export function toneOfRow(rowBands, gridY) {
 	const row = Math.max(0, Number(gridY) || 0)
-	const band = (rowBands || []).find((candidate) => row >= candidate.from && row < candidate.to)
+	const band = (rowBands || []).find(
+		(candidate) => row >= candidate.from && row < candidate.to,
+	)
 	return band ? band.tone : ''
 }

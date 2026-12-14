@@ -93,12 +93,19 @@ export function filled(text, row, context) {
  * @return {Array<{label: string, text: string}>}
  */
 export function detailNotes(collection, row, context) {
-	const notes = Array.isArray(collection?.detailNotes) ? collection.detailNotes : []
+	const notes = Array.isArray(collection?.detailNotes)
+		? collection.detailNotes
+		: []
 	if (!row) {
 		return []
 	}
 	return notes
-		.filter((note) => note && typeof note.textTemplate === 'string' && holds(row, note.where))
+		.filter(
+			(note) =>
+				note
+				&& typeof note.textTemplate === 'string'
+				&& holds(row, note.where),
+		)
 		.map((note) => ({
 			label: typeof note.label === 'string' ? note.label : '',
 			text: filled(note.textTemplate, row, context),

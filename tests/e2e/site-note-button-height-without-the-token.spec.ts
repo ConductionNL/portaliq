@@ -66,7 +66,10 @@ async function seed(
 	data: Record<string, unknown>,
 ): Promise<void> {
 	const res = await api.post(`${OBJECTS}/${schema}`, { data })
-	expect(res.ok(), `creating a ${schema} failed: ${res.status()} ${await res.text()}`).toBe(true)
+	expect(
+		res.ok(),
+		`creating a ${schema} failed: ${res.status()} ${await res.text()}`,
+	).toBe(true)
 	const row = await res.json()
 	const id = row['@self']?.id ?? row.id
 	expect(id, `a created ${schema} must report an id`).toBeTruthy()
@@ -82,7 +85,12 @@ async function seed(
  * @param label the button's label
  * @return the widget
  */
-function note(id: string, tone: string, y: number, label: string): Record<string, unknown> {
+function note(
+	id: string,
+	tone: string,
+	y: number,
+	label: string,
+): Record<string, unknown> {
 	return {
 		id,
 		widgetKey: 'nlNote',
@@ -139,7 +147,7 @@ test.afterAll(async () => {
 
 test.use({ storageState: { cookies: [], origins: [] }, serviceWorkers: 'block' })
 
-test('without either height token the subtle note\'s outlined button and the inverse one are 44px', async ({
+test("without either height token the subtle note's outlined button and the inverse one are 44px", async ({
 	page,
 }) => {
 	// @e2e portaliq-cms::a-set-without-the-token-is-unchanged
@@ -151,7 +159,9 @@ test('without either height token the subtle note\'s outlined button and the inv
 		const root = getComputedStyle(document.documentElement)
 		return [
 			root.getPropertyValue('--nldesign-website-block-button-height').trim(),
-			root.getPropertyValue('--nldesign-website-block-button-outlined-height').trim(),
+			root
+				.getPropertyValue('--nldesign-website-block-button-outlined-height')
+				.trim(),
 		]
 	})
 	expect(tokens).toEqual(['', ''])
@@ -162,7 +172,9 @@ test('without either height token the subtle note\'s outlined button and the inv
 	await expect(inverse).toHaveText('Bel of chat')
 
 	// Outlined on the subtle ground: the edge is drawn, and counts.
-	expect(await subtle.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('solid')
+	expect(await subtle.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe(
+		'solid',
+	)
 	expect((await subtle.boundingBox())?.height).toBe(44)
 	expect((await inverse.boundingBox())?.height).toBe(44)
 })

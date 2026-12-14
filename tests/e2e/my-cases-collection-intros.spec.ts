@@ -60,8 +60,14 @@ async function seed(
 	schema: string,
 	data: Record<string, unknown>,
 ): Promise<void> {
-	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: ADMIN, data })
-	expect(res.ok(), `OpenRegister must store the ${schema}: ${await res.text()}`).toBeTruthy()
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+		headers: ADMIN,
+		data,
+	})
+	expect(
+		res.ok(),
+		`OpenRegister must store the ${schema}: ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	created.push(`${schema}/${(body.id ?? body['@self']?.id) as string}`)
 }
@@ -92,7 +98,10 @@ test.describe('the intros above My cases', () => {
 		}
 	})
 
-	test('a blank intro is dropped and markup reads as typed', async ({ page, request }) => {
+	test('a blank intro is dropped and markup reads as typed', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::an-empty-or-non-text-intro-is-dropped
 		// @e2e portal-contribution-contract::markup-in-an-intro-shows-as-typed
 		const subjectRef = `subject-intro-${STAMP}`
@@ -105,11 +114,13 @@ test.describe('the intros above My cases', () => {
 				casesCollection('leeg', '   '),
 				casesCollection('opmaak', MARKUP),
 			],
-			pages: [{
-				id: `zaken-${STAMP}`,
-				label: `Zaken ${STAMP}`,
-				blocks: [{ type: 'cases', collection: `lopend-${STAMP}` }],
-			}],
+			pages: [
+				{
+					id: `zaken-${STAMP}`,
+					label: `Zaken ${STAMP}`,
+					blocks: [{ type: 'cases', collection: `lopend-${STAMP}` }],
+				},
+			],
 		})
 		await seed(request, 'portalCase', {
 			subjectRef,
@@ -121,8 +132,12 @@ test.describe('the intros above My cases', () => {
 		await page.goto(siteAddress('/mijn/cases'))
 
 		const intros = page.getByTestId('my-cases-intro')
-		await expect(intros.filter({ hasText: SENTENCE })).toHaveText(SENTENCE, { timeout: 30_000 })
-		await expect(page.getByTestId('my-cases-row').first()).toContainText(`Kapvergunning ${STAMP}`)
+		await expect(intros.filter({ hasText: SENTENCE })).toHaveText(SENTENCE, {
+			timeout: 30_000,
+		})
+		await expect(page.getByTestId('my-cases-row').first()).toContainText(
+			`Kapvergunning ${STAMP}`,
+		)
 
 		// Two intros, the sentence and the markup: the blank one left no paragraph.
 		await expect(intros).toHaveCount(2)

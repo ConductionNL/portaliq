@@ -382,7 +382,9 @@ test.describe('site-shared-page-blocks', () => {
 		await configure.getByTestId('cn-widget-style-save').click()
 		await expect(configure).toHaveCount(0)
 		await expect(
-			page.getByTestId('designer-canvas').locator('[data-widget-key="sharedBlock"]'),
+			page
+				.getByTestId('designer-canvas')
+				.locator('[data-widget-key="sharedBlock"]'),
 		).toBeVisible()
 		await page.getByTestId('designer-save-draft').click()
 

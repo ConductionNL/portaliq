@@ -50,17 +50,37 @@
 			:aria-label="tr('Breadcrumb')"
 			data-testid="record-trail">
 			<ol class="pq-record__trail-list">
-				<template v-for="(crumb, c) in ownTrail" :key="`${c}-${crumb.label}`">
-					<li v-if="c > 0" class="pq-record__trail-chevron" aria-hidden="true">
-						<svg width="16" height="16" viewBox="0 0 24 24" focusable="false"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" fill="currentColor" /></svg>
+				<template
+					v-for="(crumb, c) in ownTrail"
+					:key="`${c}-${crumb.label}`">
+					<li
+						v-if="c > 0"
+						class="pq-record__trail-chevron"
+						aria-hidden="true">
+						<svg
+							width="16"
+							height="16"
+							viewBox="0 0 24 24"
+							focusable="false">
+							<path
+								d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"
+								fill="currentColor" />
+						</svg>
 					</li>
 					<li class="pq-record__trail-item">
 						<a
 							v-if="crumb.route"
 							class="utrecht-link"
 							:href="hrefOf(crumb.route)"
-							@click.prevent="$emit('navigate', crumb.route)">{{ crumb.label }}</a>
-						<span v-else aria-current="page" class="pq-record__trail-current">{{ crumb.label }}</span>
+							@click.prevent="$emit('navigate', crumb.route)"
+							>{{ crumb.label }}</a
+						>
+						<span
+							v-else
+							aria-current="page"
+							class="pq-record__trail-current"
+							>{{ crumb.label }}</span
+						>
 					</li>
 				</template>
 			</ol>
@@ -81,7 +101,12 @@
 					v-if="ownHead && (ownHead.badge || ownHead.meta)"
 					class="pq-record__meta"
 					data-testid="record-head-meta">
-					<span v-if="ownHead.badge" class="pq-record__badge" data-testid="record-head-badge">{{ ownHead.badge }}</span>
+					<span
+						v-if="ownHead.badge"
+						class="pq-record__badge"
+						data-testid="record-head-badge"
+						>{{ ownHead.badge }}</span
+					>
 					<span v-if="ownHead.meta">{{ ownHead.meta }}</span>
 				</p>
 				<p v-else class="pq-record__eyebrow" data-testid="record-eyebrow">
@@ -115,8 +140,14 @@
 					:ref="`headButton-${button.key}`"
 					type="button"
 					class="utrecht-button"
-					:class="button.primary ? 'utrecht-button--primary-action' : 'utrecht-button--secondary-action'"
-					:aria-expanded="String(Boolean(headPick && headPick.key === button.key))"
+					:class="
+						button.primary
+							? 'utrecht-button--primary-action'
+							: 'utrecht-button--secondary-action'
+					"
+					:aria-expanded="
+						String(Boolean(headPick && headPick.key === button.key))
+					"
 					:data-testid="`record-head-button-${button.action}`"
 					@click="openFromHead(button)">
 					{{ button.label }}
@@ -136,7 +167,12 @@
 			     are the way back (recordHeads `foot`) or the portal says its
 			     trail is (recordHeads `back: false`, board rijkshuisstijl/PtCase). -->
 			<button
-				v-if="recordRows.length > 1 && !switching && ownFoot.length === 0 && ownBack"
+				v-if="
+					recordRows.length > 1
+					&& !switching
+					&& ownFoot.length === 0
+					&& ownBack
+				"
 				type="button"
 				class="utrecht-button utrecht-button--secondary-action"
 				data-testid="record-back"
@@ -153,663 +189,723 @@
 
 		<!-- On a page with a published grid the parts stand in its cells (mijn-pages-on-grid REQ-MPG-003). -->
 		<PartsFrame :grid="Boolean(pageGrid)">
-		<!-- The blocks in the parts the portal places them in (blockLayout):
+			<!-- The blocks in the parts the portal places them in (blockLayout):
 		     `top` across the width, then `main` beside an `aside` column. A
 		     page that places nothing is one part that draws as before
 		     (a-portal-lays-out-contributed-blocks). -->
-		<div
-			v-for="part in parts"
-			:key="part.key || part.place"
-			class="pq-contribution-page__part"
-			:class="`pq-contribution-page__part--${part.place}`"
-			:style="part.style"
-			:data-place="part.place"
-			data-testid="contribution-page-part">
-			<!-- A widget of the grid that names no block (mijn-pages-on-grid REQ-MPG-006). -->
-			<GridFreeWidget
-				v-if="part.widget"
-				:widget="part.widget"
-				:portal="String((portal && portal.slug) || '')" />
-			<!-- A side-column note that stands ABOVE the blocks placed there
+			<div
+				v-for="part in parts"
+				:key="part.key || part.place"
+				class="pq-contribution-page__part"
+				:class="`pq-contribution-page__part--${part.place}`"
+				:style="part.style"
+				:data-place="part.place"
+				data-testid="contribution-page-part">
+				<!-- A widget of the grid that names no block (mijn-pages-on-grid REQ-MPG-006). -->
+				<GridFreeWidget
+					v-if="part.widget"
+					:widget="part.widget"
+					:portal="String((portal && portal.slug) || '')" />
+				<!-- A side-column note that stands ABOVE the blocks placed there
 			     (`at: top`, board kvk/PtStatus "Termijn" over "Afspraak");
 			     without it a note stands under them, as before. -->
-			<template v-if="part.place === 'aside'">
-				<BlockNote
-					v-for="(note, n) in asideNotesOnTop"
-					:key="`aside-note-top-${n}`"
-					:note="withOpenableAction(note)"
-					aside
-					:level="sectionLevel"
-					:actions="openableActions"
-					@navigate="$emit('navigate', $event)"
-					@action="openFromAction" />
-			</template>
-		<template v-for="item in part.items" :key="item.index">
-			<RichTextBlock
-				v-if="item.kind === 'richText'"
-				:markdown="item.block.markdown || ''" />
+				<template v-if="part.place === 'aside'">
+					<BlockNote
+						v-for="(note, n) in asideNotesOnTop"
+						:key="`aside-note-top-${n}`"
+						:note="withOpenableAction(note)"
+						aside
+						:level="sectionLevel"
+						:actions="openableActions"
+						@navigate="$emit('navigate', $event)"
+						@action="openFromAction" />
+				</template>
+				<template v-for="item in part.items" :key="item.index">
+					<RichTextBlock
+						v-if="item.kind === 'richText'"
+						:markdown="item.block.markdown || ''" />
 
-			<!-- A text filled from the open record, as text (REQ-SMO-027). -->
-			<div
-				v-else-if="item.kind === 'template'"
-				class="pq-contribution-page__template"
-				:class="
-					toneOfTemplate(item)
-						? `pq-contribution-page__template--${toneOfTemplate(item)}`
-						: ''
-				"
-				data-testid="contribution-page-template">
-				<p
-					v-for="(sentence, s) in templateOf(item)"
-					:key="s"
-					class="utrecht-paragraph">
-					{{ sentence }}
-				</p>
-			</div>
+					<!-- A text filled from the open record, as text (REQ-SMO-027). -->
+					<div
+						v-else-if="item.kind === 'template'"
+						class="pq-contribution-page__template"
+						:class="
+							toneOfTemplate(item)
+								? `pq-contribution-page__template--${toneOfTemplate(item)}`
+								: ''
+						"
+						data-testid="contribution-page-template">
+						<p
+							v-for="(sentence, s) in templateOf(item)"
+							:key="s"
+							class="utrecht-paragraph">
+							{{ sentence }}
+						</p>
+					</div>
 
-			<!-- Quick tiles: cta blocks that open a page or a route (REQ-SMO-024). -->
-			<QuickTiles
-				v-else-if="item.kind === 'tiles'"
-				:tiles="tilesOf(item)"
-				:heading="item.heading || ''"
-				:lead="item.lead || ''"
-				@open="openTile" />
+					<!-- Quick tiles: cta blocks that open a page or a route (REQ-SMO-024). -->
+					<QuickTiles
+						v-else-if="item.kind === 'tiles'"
+						:tiles="tilesOf(item)"
+						:heading="item.heading || ''"
+						:lead="item.lead || ''"
+						@open="openTile" />
 
-			<!-- The overview's opening (site-school-blocks). -->
-			<GreetingBlock
-				v-else-if="item.kind === 'greeting'"
-				:block="item.block"
-				:session="session"
-				:route="item.block.page ? tileTarget(item.block).route || '' : ''"
-				:pageHeading="homeHeading && item.index === firstGreetingIndex"
-				:line="greetingIntro"
-				:actions="portal?.greetingActions || []"
-				:comma="portal?.greetingComma !== false"
-				:dateCapitalised="portal?.greetingDateCapitalised !== false"
-				:salutation="portal?.greetingSalutation === true"
-				:dateLine="portal?.greetingDateLine || 'today'"
-				:lineStrong="portal?.greetingLineStrong || []"
-				:organisation="greetingOrganisation"
-				:t="tr"
-				:locale="lang"
-				@navigate="$emit('navigate', $event)">
-				<template v-if="item.action" #action>
+					<!-- The overview's opening (site-school-blocks). -->
+					<GreetingBlock
+						v-else-if="item.kind === 'greeting'"
+						:block="item.block"
+						:session="session"
+						:route="
+							item.block.page ? tileTarget(item.block).route || '' : ''
+						"
+						:pageHeading="
+							homeHeading && item.index === firstGreetingIndex
+						"
+						:line="greetingIntro"
+						:actions="portal?.greetingActions || []"
+						:comma="portal?.greetingComma !== false"
+						:dateCapitalised="portal?.greetingDateCapitalised !== false"
+						:salutation="portal?.greetingSalutation === true"
+						:dateLine="portal?.greetingDateLine || 'today'"
+						:lineStrong="portal?.greetingLineStrong || []"
+						:organisation="greetingOrganisation"
+						:t="tr"
+						:locale="lang"
+						@navigate="$emit('navigate', $event)">
+						<template v-if="item.action" #action>
+							<SlotHost
+								name="action"
+								:block="{
+									type: 'cta',
+									action: item.block.action,
+									label: item.block.label,
+								}"
+								:action="item.action"
+								:contribution="currentContribution"
+								:api="api"
+								:t="tr"
+								:locale="lang"
+								@created="
+									(object, written) =>
+										afterWrite(written || item.action)
+								" />
+						</template>
+					</GreetingBlock>
+
+					<!-- A list or a figure whose read failed (a 429, a 5xx) says so in
+			     one sentence with a retry, never an empty block
+			     (portal-subject-rate-limit). -->
+					<LoadError
+						v-else-if="
+							(item.kind === 'table' || item.kind === 'kpi')
+							&& loadedOf(item.collection).failed === true
+						"
+						:text="tr('The items could not be loaded.')"
+						:retryLabel="tr('Try again')"
+						@retry="reload(item.collection)" />
+
+					<!-- Rows as cards with a progress figure (REQ-SMO-028), and the
+			     status, note and coming-up parts (site-school-blocks), under
+			     the block's own heading ("Mijn kinderen") like any other
+			     collection block (REQ-SMO-028, a cards block keeps its heading). -->
+					<section
+						v-else-if="
+							item.kind === 'table' && item.block.display === 'cards'
+						"
+						class="pq-contribution-page__cards"
+						:aria-labelledby="
+							showsHeading(item) ? headingId(item) : undefined
+						"
+						:data-collection="item.collection.id"
+						data-testid="contribution-page-cards">
+						<component
+							:is="`h${sectionLevel}`"
+							v-if="showsHeading(item)"
+							:id="headingId(item)"
+							class="utrecht-heading-3">
+							{{ headingOf(item) }}
+						</component>
+						<ProgressCards
+							:rows="tableWindow(item).rows"
+							:block="item.block"
+							:collection="item.collection"
+							:titleFields="item.collection.titleFields || []"
+							:statusRows="
+								item.block.status
+									? loadedOf({ id: item.block.status.collection })
+									: null
+							"
+							:today="today || undefined"
+							:t="tr"
+							:locale="lang" />
+					</section>
+
+					<!-- Dated rows, bars and mark chips (site-school-blocks). -->
+					<template
+						v-else-if="
+							item.kind === 'table'
+							&& displayComponent(item.block.display)
+						">
+						<component
+							:is="displayComponent(item.block.display)"
+							:rows="tableWindow(item).rows"
+							:block="item.block"
+							:collection="item.collection"
+							:label="item.block.label || item.collection.label || ''"
+							:level="sectionLevel"
+							:loading="loadedOf(item.collection).loading"
+							:t="tr"
+							:locale="lang"
+							v-bind="rowsProps(item)" />
+						<!-- A dated row's action takes the same step as the table's. -->
+						<SlotHost
+							v-if="pendingHere(item)"
+							:key="pendingKey"
+							name="rowAction"
+							:dialog="pending.dialog"
+							:action="pending.action"
+							:viewAction="item.viewAction"
+							:collection="item.collection"
+							:row="pending.row"
+							:api="api"
+							:t="tr"
+							:locale="lang"
+							@done="afterWrite(item.collection)"
+							@close="pending = null" />
+					</template>
+
+					<div
+						v-else-if="item.kind === 'table'"
+						class="pq-contribution-page__collection"
+						:data-collection="item.collection.id"
+						data-testid="contribution-page-collection">
+						<!-- One heading per title: a collection named like the page it
+				     is on is already titled by the shell's h1, whose id it then
+				     takes as its label. -->
+						<component
+							:is="`h${sectionLevel}`"
+							v-if="showsHeading(item)"
+							:id="headingId(item)"
+							class="utrecht-heading-3">
+							{{ headingOf(item) }}
+						</component>
+						<!-- The collection's own intro, as plain text (collection-intro). -->
+						<p
+							v-if="introOf(item.collection)"
+							class="utrecht-paragraph pq-contribution-page__intro"
+							data-testid="contribution-page-collection-intro">
+							{{ introOf(item.collection) }}
+						</p>
+						<!-- Tabs over one field of the rows, each with its count
+				     (blockLayout `tabs`, board conduction/PtTickets). -->
+						<div
+							v-if="item.block.tabs && groupsOf(item).length === 0"
+							class="pq-contribution-page__tabs"
+							role="tablist"
+							:aria-labelledby="labelOf(item)"
+							data-testid="contribution-page-tabs">
+							<button
+								v-for="tab in tabsOf(item)"
+								:key="tab.id"
+								type="button"
+								role="tab"
+								class="pq-contribution-page__tab"
+								:class="{
+									'pq-contribution-page__tab--active':
+										tab.id === tabOf(item),
+								}"
+								:aria-selected="
+									tab.id === tabOf(item) ? 'true' : 'false'
+								"
+								:data-testid="`contribution-page-tab-${tab.id}`"
+								@click="chooseTab(item, tab.id)">
+								{{ tab.label }}
+								<span class="pq-contribution-page__tab-count">{{
+									tab.count
+								}}</span>
+							</button>
+						</div>
+						<!-- A search field over the rows (blockLayout `search`, board
+				     conduction/PtTickets 'Zoek in tickets'). -->
+						<div
+							v-if="item.block.search && groupsOf(item).length === 0"
+							class="pq-contribution-page__search"
+							role="search">
+							<input
+								type="search"
+								class="utrecht-textbox utrecht-textbox--html-input pq-contribution-page__search-input"
+								:aria-label="item.block.search.label"
+								:placeholder="item.block.search.label"
+								:value="searchQueries[item.index] || ''"
+								data-testid="contribution-page-search"
+								@input="searchTable(item, $event.target.value)" />
+						</div>
+						<!-- The list as a PDF, when its collection opted in (cases-export-own-data-pdf). -->
+						<PdfDownloadButton
+							v-if="item.collection.exportPdf === true"
+							:collection="item.collection"
+							:api="api"
+							:locale="lang" />
+						<!-- A collection that declares groupByField shows one table per
+				     child, each named by its own heading
+				     (collection-group-by-field). -->
+						<template
+							v-for="group in groupsOf(item)"
+							:key="group.value || '_rest'">
+							<h3
+								:id="groupHeadingId(item, group)"
+								class="utrecht-heading-4 pq-contribution-page__group"
+								data-testid="contribution-page-group">
+								{{ group.label || tr('Other') }}
+							</h3>
+							<CollectionTable
+								:collection="item.collection"
+								:objects="group.rows"
+								:loading="loadedOf(item.collection).loading"
+								:selectable="true"
+								:selectedRow="selectedOf(item.collection)"
+								:rowActions="item.tableActions"
+								:offers="offers"
+								:busyRow="busyRow"
+								:labelledby="groupHeadingId(item, group)"
+								:t="tr"
+								:locale="lang"
+								:rowsLayout="listLayoutOf(item)"
+								@select="select(item.collection, $event)"
+								@rowAction="
+									(action, row) => onRowAction(item, action, row)
+								" />
+						</template>
+						<CollectionTable
+							v-if="groupsOf(item).length === 0"
+							:collection="item.collection"
+							:objects="tableWindow(item).rows"
+							:loading="loadedOf(item.collection).loading"
+							:selectable="true"
+							:selectedRow="selectedOf(item.collection)"
+							:rowActions="item.tableActions"
+							:offers="offers"
+							:busyRow="busyRow"
+							:labelledby="labelOf(item)"
+							:t="tr"
+							:locale="lang"
+							:rowsLayout="listLayoutOf(item)"
+							@select="select(item.collection, $event)"
+							@rowAction="
+								(action, row) => onRowAction(item, action, row)
+							" />
+						<!-- A block that shows its first rows (`limit`) leads to all of
+				     them: the collection's own page, else the rest here
+				     (site-mijn-omgeving-components REQ-SMO-021). -->
+						<p
+							v-if="
+								groupsOf(item).length === 0 && tableWindow(item).more
+							"
+							class="utrecht-paragraph pq-contribution-page__more"
+							data-testid="contribution-page-more">
+							<a
+								v-if="allRouteOf(item)"
+								class="utrecht-link"
+								:href="hrefOf(allRouteOf(item))"
+								@click.prevent="$emit('navigate', allRouteOf(item))"
+								>{{ seeAll(item) }}</a
+							>
+							<button
+								v-else
+								type="button"
+								class="utrecht-button utrecht-button--subtle"
+								@click="
+									expanded = { ...expanded, [item.index]: true }
+								">
+								{{ seeAll(item) }}
+							</button>
+						</p>
+						<!-- Sign and decline get their own step, every other endpoint
+				     row action the plain confirm step: slice c fills it. -->
+						<SlotHost
+							v-if="pendingHere(item)"
+							:key="pendingKey"
+							name="rowAction"
+							:dialog="pending.dialog"
+							:action="pending.action"
+							:viewAction="item.viewAction"
+							:collection="item.collection"
+							:row="pending.row"
+							:api="api"
+							:t="tr"
+							:locale="lang"
+							@done="afterWrite(item.collection)"
+							@close="pending = null" />
+					</div>
+
+					<template v-else-if="item.kind === 'detail'">
+						<DetailCard
+							:collection="item.collection"
+							:row="detailRow(item)"
+							:quietWhenEmpty="item.quietWhenEmpty === true"
+							:api="api"
+							:proposeAction="item.proposeAction"
+							:editAction="item.editAction || null"
+							:cardAction="item.cardAction || null"
+							:actionNote="actionNoteOf(item)"
+							:label="item.block.label || ''"
+							:level="sectionLevel"
+							:showTimeline="item.block.timeline !== false"
+							:display="item.block.display || ''"
+							:link="item.block.link || null"
+							:omit="item.block.omit || []"
+							:fieldOrder="item.block.fieldOrder || []"
+							:joinFacts="item.block.joinFacts || []"
+							:t="tr"
+							:locale="lang"
+							@navigate="$emit('navigate', $event)"
+							@edit="(action, row) => onRowAction(item, action, row)"
+							@action="
+								(action, row) => onRowAction(item, action, row)
+							" />
+						<!-- The card's edit link opens the same form a table row's does. -->
+						<SlotHost
+							v-if="pendingHere(item)"
+							:key="pendingKey"
+							name="rowAction"
+							:dialog="pending.dialog"
+							:action="pending.action"
+							:collection="item.collection"
+							:row="pending.row"
+							:api="api"
+							:t="tr"
+							:locale="lang"
+							@done="afterWrite(item.collection)"
+							@close="pending = null" />
+					</template>
+
+					<!-- One figure as a segmented bar (site-school-blocks). -->
+					<SegmentedFigure
+						v-else-if="
+							item.kind === 'kpi' && item.block.display === 'segmented'
+						"
+						:row="kpiRow(item)"
+						:block="item.block"
+						:label="item.block.label || ''"
+						:level="sectionLevel"
+						:loading="loadedOf(item.collection).loading"
+						:t="tr"
+						:locale="lang" />
+
+					<KpiCards
+						v-else-if="item.kind === 'kpi'"
+						:cards="item.block.cards || []"
+						:row="kpiRow(item)"
+						:loading="loadedOf(item.collection).loading"
+						:label="item.block.label || ''"
+						:caption="item.block.caption || null"
+						:level="sectionLevel"
+						:t="tr"
+						:locale="lang" />
+
+					<!-- One day as a timetable (calendar-timetable-display). -->
+					<TimetableDay
+						v-else-if="
+							item.kind === 'calendar'
+							&& item.block.display === 'timetable'
+						"
+						:items="calendarOf(item)"
+						:range="item.block.range || 'day'"
+						:firstLabel="item.block.firstLabel || ''"
+						:loading="calendarLoading(item)"
+						:label="item.block.label || ''"
+						:level="sectionLevel"
+						:today="today || undefined"
+						:t="tr"
+						:locale="lang" />
+
+					<!-- The same items as date tiles (site-school-blocks). -->
+					<CalendarTiles
+						v-else-if="
+							item.kind === 'calendar'
+							&& item.block.display === 'tiles'
+						"
+						:items="calendarOf(item)"
+						:range="item.block.range || ''"
+						:loading="calendarLoading(item)"
+						:label="item.block.label || ''"
+						:level="sectionLevel"
+						:today="today || undefined"
+						:t="tr"
+						:locale="lang" />
+
+					<CalendarBlock
+						v-else-if="item.kind === 'calendar'"
+						:items="calendarOf(item)"
+						:loading="calendarLoading(item)"
+						:label="item.block.label || ''"
+						:level="sectionLevel"
+						:today="today || undefined"
+						:t="tr"
+						:locale="lang" />
+
+					<NewsBlock
+						v-else-if="item.kind === 'news'"
+						:api="api"
+						:limit="item.block.limit || 3"
+						:label="item.block.label || ''"
+						:level="sectionLevel"
+						:record="activeRecord"
+						:contribution="currentContribution"
+						:groups="openRecordGroups"
+						:initialFeed="initialFeed"
+						:t="tr"
+						:locale="lang"
+						@navigate="$emit('navigate', $event)" />
+
+					<!-- What the resident still has to do and their newest messages
+			     (site-mijn-omgeving-components), loaded on demand. -->
+					<TasksBlock
+						v-else-if="item.kind === 'tasks'"
+						:block="item.block"
+						:collection="item.collection"
+						:rows="rowsOf(item)"
+						:loading="loadedOf(item.collection).loading"
+						:failed="loadedOf(item.collection).failed === true"
+						:app="
+							currentContribution ? currentContribution.app || '' : ''
+						"
+						:nav="nav"
+						:level="sectionLevel"
+						:t="tr"
+						:locale="lang"
+						:today="today || undefined"
+						:api="api"
+						@navigate="$emit('navigate', $event)"
+						@retry="reload(item.collection)" />
+
+					<CasesBlock
+						v-else-if="item.kind === 'cases'"
+						:block="item.block"
+						:collection="item.collection"
+						:rows="rowsOf(item)"
+						:loading="loadedOf(item.collection).loading"
+						:failed="loadedOf(item.collection).failed === true"
+						:api="api"
+						:app="
+							currentContribution ? currentContribution.app || '' : ''
+						"
+						:nav="nav"
+						:level="sectionLevel"
+						:t="tr"
+						:locale="lang"
+						:today="today || undefined"
+						@navigate="$emit('navigate', $event)"
+						@retry="reload(item.collection)" />
+
+					<StepsBlock
+						v-else-if="item.kind === 'steps'"
+						:block="item.block"
+						:collection="item.collection"
+						:record="activeRecord"
+						:api="api"
+						:level="sectionLevel"
+						:route="
+							item.block.page ? tileTarget(item.block).route || '' : ''
+						"
+						:stepAction="stepAction"
+						:t="tr"
+						:locale="lang"
+						:today="today || undefined"
+						@navigate="$emit('navigate', $event)" />
+
+					<!-- The appointments marked for the person the record is about
+			     (case-appointments-in-the-side-column, board kvk/PtStatus
+			     'Afspraak'). -->
+					<AppointmentsBlock
+						v-else-if="item.kind === 'appointments'"
+						:block="item.block"
+						:collection="item.collection"
+						:record="activeRecord"
+						:api="api"
+						:level="sectionLevel"
+						:t="tr"
+						:locale="lang"
+						:today="today || undefined" />
+
+					<!-- One card with the papers of every record (or of those its
+			     rowWhen names), board zuidwaard/PtInvoices 'Betaalbewijzen'. -->
+					<DocumentsBlock
+						v-else-if="
+							item.kind === 'documents'
+							&& item.block.eachRecord
+							&& item.block.together
+						"
+						:block="item.block"
+						:collection="item.collection"
+						:records="togetherRowsOf(item)"
+						:api="api"
+						:level="sectionLevel"
+						:t="tr"
+						:locale="lang" />
+
+					<!-- One group per record the subject may read (documents-for-each-record). -->
+					<template
+						v-else-if="
+							item.kind === 'documents' && item.block.eachRecord
+						">
+						<DocumentsBlock
+							v-for="row in loadedOf(item.collection).objects"
+							:key="`${item.index}-${eachRowKey(row)}`"
+							:block="eachRecordBlockOf(item.block, row)"
+							:collection="item.collection"
+							:record="row"
+							:api="api"
+							:level="sectionLevel"
+							:t="tr"
+							:locale="lang" />
+					</template>
+
+					<!-- The open record's papers, or on a page with a detail block
+			     the papers of the row that detail shows. -->
+					<DocumentsBlock
+						v-else-if="item.kind === 'documents'"
+						:block="item.block"
+						:collection="item.collection"
+						:record="detailRow(item)"
+						:api="api"
+						:level="sectionLevel"
+						:t="tr"
+						:locale="lang" />
+
+					<TimelineBlock
+						v-else-if="item.kind === 'timeline'"
+						:block="item.block"
+						:collection="item.collection"
+						:record="activeRecord"
+						:api="api"
+						:level="sectionLevel"
+						:t="tr"
+						:locale="lang" />
+
+					<!-- The messages about the open case, with the question about it
+			     above them (capability-rows-said-and-planned T07). -->
+					<template v-else-if="item.kind === 'messages'">
+						<SlotHost
+							v-if="item.action && askBlock(item)"
+							name="action"
+							:block="withTitle(askBlock(item))"
+							:action="item.action"
+							:contribution="currentContribution"
+							:api="api"
+							:t="tr"
+							:locale="lang"
+							:portalHelp="(portal && portal.help) || null"
+							@created="
+								(object, written) => afterAsk(item, written)
+							" />
+						<MessagesBlock
+							:block="item.block"
+							:collection="item.collection"
+							:record="activeRecord"
+							:api="api"
+							:level="sectionLevel"
+							:t="tr"
+							:locale="lang"
+							:reloadKey="messagesAsked[item.index] || 0" />
+					</template>
+
+					<InboxBlock
+						v-else-if="item.kind === 'inbox'"
+						:block="item.block"
+						:record="activeRecord"
+						:api="api"
+						:app="
+							currentContribution ? currentContribution.app || '' : ''
+						"
+						:nav="nav"
+						:level="sectionLevel"
+						:t="tr"
+						:locale="lang"
+						:today="today || undefined"
+						@navigate="$emit('navigate', $event)" />
+
 					<SlotHost
+						v-else-if="item.kind === 'citizenCase'"
+						name="citizenCase"
+						:block="item.block"
+						:collection="item.collection"
+						:quietWhenEmpty="item.quietWhenEmpty === true"
+						:row="selected[item.collection.id] || null"
+						:api="api"
+						:t="caseTr"
+						:locale="lang"
+						:taskCollections="caseTaskCollections"
+						:nav="nav"
+						:app="
+							currentContribution ? currentContribution.app || '' : ''
+						"
+						:stepsOnPage="hasStepsBlock"
+						@stepAction="stepAction = $event"
+						@offers="caseOffers = $event"
+						@navigate="$emit('navigate', $event)" />
+
+					<SlotHost
+						v-else-if="item.kind === 'timedTask'"
+						name="timedTask"
+						:block="item.block"
+						:collection="item.collection"
+						:app="
+							currentContribution ? currentContribution.app || '' : ''
+						"
+						:attempts="loadedOf(item.collection).objects"
+						:api="api"
+						:t="tr"
+						:locale="lang"
+						@changed="afterWrite(item.collection)" />
+
+					<SlotHost
+						v-else-if="item.kind === 'action' || item.kind === 'cta'"
 						name="action"
-						:block="{
-							type: 'cta',
-							action: item.block.action,
-							label: item.block.label,
-						}"
+						:block="withTitle(item.block)"
 						:action="item.action"
 						:contribution="currentContribution"
 						:api="api"
 						:t="tr"
 						:locale="lang"
+						:portalHelp="(portal && portal.help) || null"
+						:opening="
+							item.kind === 'cta'
+							|| (item.block && item.block.behindButton)
+								? openingFor(item)
+								: null
+						"
+						@closed="headFormClosed"
 						@created="
 							(object, written) => afterWrite(written || item.action)
 						" />
-				</template>
-			</GreetingBlock>
 
-			<!-- A list or a figure whose read failed (a 429, a 5xx) says so in
-			     one sentence with a retry, never an empty block
-			     (portal-subject-rate-limit). -->
-			<LoadError
-				v-else-if="
-					(item.kind === 'table' || item.kind === 'kpi')
-					&& loadedOf(item.collection).failed === true
-				"
-				:text="tr('The items could not be loaded.')"
-				:retryLabel="tr('Try again')"
-				@retry="reload(item.collection)" />
-
-			<!-- Rows as cards with a progress figure (REQ-SMO-028), and the
-			     status, note and coming-up parts (site-school-blocks), under
-			     the block's own heading ("Mijn kinderen") like any other
-			     collection block (REQ-SMO-028, a cards block keeps its heading). -->
-			<section
-				v-else-if="item.kind === 'table' && item.block.display === 'cards'"
-				class="pq-contribution-page__cards"
-				:aria-labelledby="showsHeading(item) ? headingId(item) : undefined"
-				:data-collection="item.collection.id"
-				data-testid="contribution-page-cards">
-				<component
-					:is="`h${sectionLevel}`"
-					v-if="showsHeading(item)"
-					:id="headingId(item)"
-					class="utrecht-heading-3">
-					{{ headingOf(item) }}
-				</component>
-				<ProgressCards
-					:rows="tableWindow(item).rows"
-					:block="item.block"
-					:collection="item.collection"
-					:titleFields="item.collection.titleFields || []"
-					:statusRows="
-						item.block.status
-							? loadedOf({ id: item.block.status.collection })
-							: null
-					"
-					:today="today || undefined"
-					:t="tr"
-					:locale="lang" />
-			</section>
-
-			<!-- Dated rows, bars and mark chips (site-school-blocks). -->
-			<template
-				v-else-if="
-					item.kind === 'table' && displayComponent(item.block.display)
-				">
-				<component
-					:is="displayComponent(item.block.display)"
-					:rows="tableWindow(item).rows"
-					:block="item.block"
-					:collection="item.collection"
-					:label="item.block.label || item.collection.label || ''"
-					:level="sectionLevel"
-					:loading="loadedOf(item.collection).loading"
-					:t="tr"
-					:locale="lang"
-					v-bind="rowsProps(item)" />
-				<!-- A dated row's action takes the same step as the table's. -->
-				<SlotHost
-					v-if="pendingHere(item)"
-					:key="pendingKey"
-					name="rowAction"
-					:dialog="pending.dialog"
-					:action="pending.action"
-					:viewAction="item.viewAction"
-					:collection="item.collection"
-					:row="pending.row"
-					:api="api"
-					:t="tr"
-					:locale="lang"
-					@done="afterWrite(item.collection)"
-					@close="pending = null" />
-			</template>
-
-			<div
-				v-else-if="item.kind === 'table'"
-				class="pq-contribution-page__collection"
-				:data-collection="item.collection.id"
-				data-testid="contribution-page-collection">
-				<!-- One heading per title: a collection named like the page it
-				     is on is already titled by the shell's h1, whose id it then
-				     takes as its label. -->
-				<component
-					:is="`h${sectionLevel}`"
-					v-if="showsHeading(item)"
-					:id="headingId(item)"
-					class="utrecht-heading-3">
-					{{ headingOf(item) }}
-				</component>
-				<!-- The collection's own intro, as plain text (collection-intro). -->
-				<p
-					v-if="introOf(item.collection)"
-					class="utrecht-paragraph pq-contribution-page__intro"
-					data-testid="contribution-page-collection-intro">
-					{{ introOf(item.collection) }}
-				</p>
-				<!-- Tabs over one field of the rows, each with its count
-				     (blockLayout `tabs`, board conduction/PtTickets). -->
-				<div
-					v-if="item.block.tabs && groupsOf(item).length === 0"
-					class="pq-contribution-page__tabs"
-					role="tablist"
-					:aria-labelledby="labelOf(item)"
-					data-testid="contribution-page-tabs">
-					<button
-						v-for="tab in tabsOf(item)"
-						:key="tab.id"
-						type="button"
-						role="tab"
-						class="pq-contribution-page__tab"
-						:class="{ 'pq-contribution-page__tab--active': tab.id === tabOf(item) }"
-						:aria-selected="tab.id === tabOf(item) ? 'true' : 'false'"
-						:data-testid="`contribution-page-tab-${tab.id}`"
-						@click="chooseTab(item, tab.id)">
-						{{ tab.label }}
-						<span class="pq-contribution-page__tab-count">{{ tab.count }}</span>
-					</button>
-				</div>
-				<!-- A search field over the rows (blockLayout `search`, board
-				     conduction/PtTickets 'Zoek in tickets'). -->
-				<div
-					v-if="item.block.search && groupsOf(item).length === 0"
-					class="pq-contribution-page__search"
-					role="search">
-					<input
-						type="search"
-						class="utrecht-textbox utrecht-textbox--html-input pq-contribution-page__search-input"
-						:aria-label="item.block.search.label"
-						:placeholder="item.block.search.label"
-						:value="searchQueries[item.index] || ''"
-						data-testid="contribution-page-search"
-						@input="searchTable(item, $event.target.value)">
-				</div>
-				<!-- The list as a PDF, when its collection opted in (cases-export-own-data-pdf). -->
-				<PdfDownloadButton
-					v-if="item.collection.exportPdf === true"
-					:collection="item.collection"
-					:api="api"
-					:locale="lang" />
-				<!-- A collection that declares groupByField shows one table per
-				     child, each named by its own heading
-				     (collection-group-by-field). -->
-				<template
-					v-for="group in groupsOf(item)"
-					:key="group.value || '_rest'">
-					<h3
-						:id="groupHeadingId(item, group)"
-						class="utrecht-heading-4 pq-contribution-page__group"
-						data-testid="contribution-page-group">
-						{{ group.label || tr('Other') }}
-					</h3>
-					<CollectionTable
-						:collection="item.collection"
-						:objects="group.rows"
-						:loading="loadedOf(item.collection).loading"
-						:selectable="true"
-						:selectedRow="selectedOf(item.collection)"
-						:rowActions="item.tableActions"
-						:offers="offers"
-						:busyRow="busyRow"
-						:labelledby="groupHeadingId(item, group)"
-						:t="tr"
-						:locale="lang"
-						:rowsLayout="listLayoutOf(item)"
-						@select="select(item.collection, $event)"
-						@rowAction="
-							(action, row) => onRowAction(item, action, row)
-						" />
-				</template>
-				<CollectionTable
-					v-if="groupsOf(item).length === 0"
-					:collection="item.collection"
-					:objects="tableWindow(item).rows"
-					:loading="loadedOf(item.collection).loading"
-					:selectable="true"
-					:selectedRow="selectedOf(item.collection)"
-					:rowActions="item.tableActions"
-					:offers="offers"
-					:busyRow="busyRow"
-					:labelledby="labelOf(item)"
-					:t="tr"
-					:locale="lang"
-					:rowsLayout="listLayoutOf(item)"
-					@select="select(item.collection, $event)"
-					@rowAction="(action, row) => onRowAction(item, action, row)" />
-				<!-- A block that shows its first rows (`limit`) leads to all of
-				     them: the collection's own page, else the rest here
-				     (site-mijn-omgeving-components REQ-SMO-021). -->
-				<p
-					v-if="groupsOf(item).length === 0 && tableWindow(item).more"
-					class="utrecht-paragraph pq-contribution-page__more"
-					data-testid="contribution-page-more">
-					<a
-						v-if="allRouteOf(item)"
-						class="utrecht-link"
-						:href="hrefOf(allRouteOf(item))"
-						@click.prevent="$emit('navigate', allRouteOf(item))"
-						>{{ seeAll(item) }}</a
-					>
-					<button
-						v-else
-						type="button"
-						class="utrecht-button utrecht-button--subtle"
-						@click="expanded = { ...expanded, [item.index]: true }">
-						{{ seeAll(item) }}
-					</button>
-				</p>
-				<!-- Sign and decline get their own step, every other endpoint
-				     row action the plain confirm step: slice c fills it. -->
-				<SlotHost
-					v-if="pendingHere(item)"
-					:key="pendingKey"
-					name="rowAction"
-					:dialog="pending.dialog"
-					:action="pending.action"
-					:viewAction="item.viewAction"
-					:collection="item.collection"
-					:row="pending.row"
-					:api="api"
-					:t="tr"
-					:locale="lang"
-					@done="afterWrite(item.collection)"
-					@close="pending = null" />
-			</div>
-
-			<template v-else-if="item.kind === 'detail'">
-				<DetailCard
-					:collection="item.collection"
-					:row="detailRow(item)"
-					:quietWhenEmpty="item.quietWhenEmpty === true"
-					:api="api"
-					:proposeAction="item.proposeAction"
-					:editAction="item.editAction || null"
-					:cardAction="item.cardAction || null"
-					:actionNote="actionNoteOf(item)"
-					:label="item.block.label || ''"
-					:level="sectionLevel"
-					:showTimeline="item.block.timeline !== false"
-					:display="item.block.display || ''"
-					:link="item.block.link || null"
-					:omit="item.block.omit || []"
-					:fieldOrder="item.block.fieldOrder || []"
-					:joinFacts="item.block.joinFacts || []"
-					:t="tr"
-					:locale="lang"
-					@navigate="$emit('navigate', $event)"
-					@edit="(action, row) => onRowAction(item, action, row)"
-					@action="(action, row) => onRowAction(item, action, row)" />
-				<!-- The card's edit link opens the same form a table row's does. -->
-				<SlotHost
-					v-if="pendingHere(item)"
-					:key="pendingKey"
-					name="rowAction"
-					:dialog="pending.dialog"
-					:action="pending.action"
-					:collection="item.collection"
-					:row="pending.row"
-					:api="api"
-					:t="tr"
-					:locale="lang"
-					@done="afterWrite(item.collection)"
-					@close="pending = null" />
-			</template>
-
-			<!-- One figure as a segmented bar (site-school-blocks). -->
-			<SegmentedFigure
-				v-else-if="item.kind === 'kpi' && item.block.display === 'segmented'"
-				:row="kpiRow(item)"
-				:block="item.block"
-				:label="item.block.label || ''"
-				:level="sectionLevel"
-				:loading="loadedOf(item.collection).loading"
-				:t="tr"
-				:locale="lang" />
-
-			<KpiCards
-				v-else-if="item.kind === 'kpi'"
-				:cards="item.block.cards || []"
-				:row="kpiRow(item)"
-				:loading="loadedOf(item.collection).loading"
-				:label="item.block.label || ''"
-				:caption="item.block.caption || null"
-				:level="sectionLevel"
-				:t="tr"
-				:locale="lang" />
-
-			<!-- One day as a timetable (calendar-timetable-display). -->
-			<TimetableDay
-				v-else-if="
-					item.kind === 'calendar' && item.block.display === 'timetable'
-				"
-				:items="calendarOf(item)"
-				:range="item.block.range || 'day'"
-				:firstLabel="item.block.firstLabel || ''"
-				:loading="calendarLoading(item)"
-				:label="item.block.label || ''"
-				:level="sectionLevel"
-				:today="today || undefined"
-				:t="tr"
-				:locale="lang" />
-
-			<!-- The same items as date tiles (site-school-blocks). -->
-			<CalendarTiles
-				v-else-if="
-					item.kind === 'calendar' && item.block.display === 'tiles'
-				"
-				:items="calendarOf(item)"
-				:range="item.block.range || ''"
-				:loading="calendarLoading(item)"
-				:label="item.block.label || ''"
-				:level="sectionLevel"
-				:today="today || undefined"
-				:t="tr"
-				:locale="lang" />
-
-			<CalendarBlock
-				v-else-if="item.kind === 'calendar'"
-				:items="calendarOf(item)"
-				:loading="calendarLoading(item)"
-				:label="item.block.label || ''"
-				:level="sectionLevel"
-				:today="today || undefined"
-				:t="tr"
-				:locale="lang" />
-
-			<NewsBlock
-				v-else-if="item.kind === 'news'"
-				:api="api"
-				:limit="item.block.limit || 3"
-				:label="item.block.label || ''"
-				:level="sectionLevel"
-				:record="activeRecord"
-				:contribution="currentContribution"
-				:groups="openRecordGroups"
-				:initialFeed="initialFeed"
-				:t="tr"
-				:locale="lang"
-				@navigate="$emit('navigate', $event)" />
-
-			<!-- What the resident still has to do and their newest messages
-			     (site-mijn-omgeving-components), loaded on demand. -->
-			<TasksBlock
-				v-else-if="item.kind === 'tasks'"
-				:block="item.block"
-				:collection="item.collection"
-				:rows="rowsOf(item)"
-				:loading="loadedOf(item.collection).loading"
-				:failed="loadedOf(item.collection).failed === true"
-				:app="currentContribution ? currentContribution.app || '' : ''"
-				:nav="nav"
-				:level="sectionLevel"
-				:t="tr"
-				:locale="lang"
-				:today="today || undefined"
-				:api="api"
-				@navigate="$emit('navigate', $event)"
-				@retry="reload(item.collection)" />
-
-			<CasesBlock
-				v-else-if="item.kind === 'cases'"
-				:block="item.block"
-				:collection="item.collection"
-				:rows="rowsOf(item)"
-				:loading="loadedOf(item.collection).loading"
-				:failed="loadedOf(item.collection).failed === true"
-				:api="api"
-				:app="currentContribution ? currentContribution.app || '' : ''"
-				:nav="nav"
-				:level="sectionLevel"
-				:t="tr"
-				:locale="lang"
-				:today="today || undefined"
-				@navigate="$emit('navigate', $event)"
-				@retry="reload(item.collection)" />
-
-			<StepsBlock
-				v-else-if="item.kind === 'steps'"
-				:block="item.block"
-				:collection="item.collection"
-				:record="activeRecord"
-				:api="api"
-				:level="sectionLevel"
-				:route="item.block.page ? tileTarget(item.block).route || '' : ''"
-				:stepAction="stepAction"
-				:t="tr"
-				:locale="lang"
-				:today="today || undefined"
-				@navigate="$emit('navigate', $event)" />
-
-			<!-- The appointments marked for the person the record is about
-			     (case-appointments-in-the-side-column, board kvk/PtStatus
-			     'Afspraak'). -->
-			<AppointmentsBlock
-				v-else-if="item.kind === 'appointments'"
-				:block="item.block"
-				:collection="item.collection"
-				:record="activeRecord"
-				:api="api"
-				:level="sectionLevel"
-				:t="tr"
-				:locale="lang"
-				:today="today || undefined" />
-
-			<!-- One card with the papers of every record (or of those its
-			     rowWhen names), board zuidwaard/PtInvoices 'Betaalbewijzen'. -->
-			<DocumentsBlock
-				v-else-if="item.kind === 'documents' && item.block.eachRecord && item.block.together"
-				:block="item.block"
-				:collection="item.collection"
-				:records="togetherRowsOf(item)"
-				:api="api"
-				:level="sectionLevel"
-				:t="tr"
-				:locale="lang" />
-
-			<!-- One group per record the subject may read (documents-for-each-record). -->
-			<template v-else-if="item.kind === 'documents' && item.block.eachRecord">
-				<DocumentsBlock
-					v-for="row in loadedOf(item.collection).objects"
-					:key="`${item.index}-${eachRowKey(row)}`"
-					:block="eachRecordBlockOf(item.block, row)"
-					:collection="item.collection"
-					:record="row"
-					:api="api"
-					:level="sectionLevel"
-					:t="tr"
-					:locale="lang" />
-			</template>
-
-			<!-- The open record's papers, or on a page with a detail block
-			     the papers of the row that detail shows. -->
-			<DocumentsBlock
-				v-else-if="item.kind === 'documents'"
-				:block="item.block"
-				:collection="item.collection"
-				:record="detailRow(item)"
-				:api="api"
-				:level="sectionLevel"
-				:t="tr"
-				:locale="lang" />
-
-			<TimelineBlock
-				v-else-if="item.kind === 'timeline'"
-				:block="item.block"
-				:collection="item.collection"
-				:record="activeRecord"
-				:api="api"
-				:level="sectionLevel"
-				:t="tr"
-				:locale="lang" />
-
-			<!-- The messages about the open case, with the question about it
-			     above them (capability-rows-said-and-planned T07). -->
-			<template v-else-if="item.kind === 'messages'">
-				<SlotHost
-					v-if="item.action && askBlock(item)"
-					name="action"
-					:block="withTitle(askBlock(item))"
-					:action="item.action"
-					:contribution="currentContribution"
-					:api="api"
-					:t="tr"
-					:locale="lang"
-					:portalHelp="(portal && portal.help) || null"
-					@created="(object, written) => afterAsk(item, written)" />
-				<MessagesBlock
-					:block="item.block"
-					:collection="item.collection"
-					:record="activeRecord"
-					:api="api"
-					:level="sectionLevel"
-					:t="tr"
-					:locale="lang"
-					:reloadKey="messagesAsked[item.index] || 0" />
-			</template>
-
-			<InboxBlock
-				v-else-if="item.kind === 'inbox'"
-				:block="item.block"
-				:record="activeRecord"
-				:api="api"
-				:app="currentContribution ? currentContribution.app || '' : ''"
-				:nav="nav"
-				:level="sectionLevel"
-				:t="tr"
-				:locale="lang"
-				:today="today || undefined"
-				@navigate="$emit('navigate', $event)" />
-
-			<SlotHost
-				v-else-if="item.kind === 'citizenCase'"
-				name="citizenCase"
-				:block="item.block"
-				:collection="item.collection"
-				:quietWhenEmpty="item.quietWhenEmpty === true"
-				:row="selected[item.collection.id] || null"
-				:api="api"
-				:t="caseTr"
-				:locale="lang"
-				:taskCollections="caseTaskCollections"
-				:nav="nav"
-				:app="currentContribution ? currentContribution.app || '' : ''"
-				:stepsOnPage="hasStepsBlock"
-				@stepAction="stepAction = $event"
-				@offers="caseOffers = $event"
-				@navigate="$emit('navigate', $event)" />
-
-			<SlotHost
-				v-else-if="item.kind === 'timedTask'"
-				name="timedTask"
-				:block="item.block"
-				:collection="item.collection"
-				:app="currentContribution ? currentContribution.app || '' : ''"
-				:attempts="loadedOf(item.collection).objects"
-				:api="api"
-				:t="tr"
-				:locale="lang"
-				@changed="afterWrite(item.collection)" />
-
-			<SlotHost
-				v-else-if="item.kind === 'action' || item.kind === 'cta'"
-				name="action"
-				:block="withTitle(item.block)"
-				:action="item.action"
-				:contribution="currentContribution"
-				:api="api"
-				:t="tr"
-				:locale="lang"
-				:portalHelp="(portal && portal.help) || null"
-				:opening="item.kind === 'cta' || (item.block && item.block.behindButton) ? openingFor(item) : null"
-				@closed="headFormClosed"
-				@created="(object, written) => afterWrite(written || item.action)" />
-
-			<!-- The portal's own note under a contributed block ("Onderhoudscontract"
+					<!-- The portal's own note under a contributed block ("Onderhoudscontract"
 			     under "Je installaties", the direct-debit line under a detail
 			     card); it shows only where its block shows. -->
-			<BlockNote
-				v-if="(item.kind === 'table' || item.kind === 'detail') && blockNoteOf(item)"
-				:note="blockNoteOf(item)"
-				@navigate="$emit('navigate', $event)" />
-		</template>
-			<!-- The portal's notes for the side column ("Uw rechten"), under
+					<BlockNote
+						v-if="
+							(item.kind === 'table' || item.kind === 'detail')
+							&& blockNoteOf(item)
+						"
+						:note="blockNoteOf(item)"
+						@navigate="$emit('navigate', $event)" />
+				</template>
+				<!-- The portal's notes for the side column ("Uw rechten"), under
 			     the blocks it places there. -->
-			<template v-if="part.place === 'aside'">
-				<BlockNote
-					v-for="(note, n) in asideNotesUnder"
-					:key="`aside-note-${n}`"
-					:note="withOpenableAction(note)"
-					aside
-					:level="sectionLevel"
-					:actions="openableActions"
-					@navigate="$emit('navigate', $event)"
-					@action="openFromAction" />
-			</template>
-		</div>
+				<template v-if="part.place === 'aside'">
+					<BlockNote
+						v-for="(note, n) in asideNotesUnder"
+						:key="`aside-note-${n}`"
+						:note="withOpenableAction(note)"
+						aside
+						:level="sectionLevel"
+						:actions="openableActions"
+						@navigate="$emit('navigate', $event)"
+						@action="openFromAction" />
+				</template>
+			</div>
 		</PartsFrame>
 		<!-- The portal's links under the record (recordHeads `foot`, board
 		     kvk/PtStatus "Terug naar het overzicht"), outlined. -->
@@ -822,7 +918,9 @@
 				:key="link.route"
 				class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--secondary-action"
 				:href="hrefOf(link.route)"
-				@click.prevent="$emit('navigate', link.route)">{{ link.label }}</a>
+				@click.prevent="$emit('navigate', link.route)"
+				>{{ link.label }}</a
+			>
 		</p>
 	</section>
 </template>
@@ -884,7 +982,12 @@ import {
 } from '../../components/mijn/blockNotes.js'
 import { askBlockOf } from '../../components/mijn/caseMessages.js'
 import { eachRecordBlock, togetherRows } from '../../components/mijn/documents.js'
-import { greetingCountsFor, greetingLineFor, greetingOrganisationFor, portalTextIn } from '../../components/mijn/greeting.js'
+import {
+	greetingCountsFor,
+	greetingLineFor,
+	greetingOrganisationFor,
+	portalTextIn,
+} from '../../components/mijn/greeting.js'
 import { blocks as mijnBlocks } from '../../components/mijn/index.js'
 import { mijnTranslator, siteHref } from '../../components/mijn/rows.js'
 import { fillTemplate, recordLabel } from '../../components/mijn/template.js'
@@ -898,9 +1001,21 @@ import {
 	tabCounts,
 	withBlockLayout,
 } from '../../lib/blockLayout.js'
-import { freeWidgetParts, gridOf, gridParts, inReadingOrder, withPageGrid } from '../../lib/pageGrid.js'
+import {
+	freeWidgetParts,
+	gridOf,
+	gridParts,
+	inReadingOrder,
+	withPageGrid,
+} from '../../lib/pageGrid.js'
 import { withOwnBlockWords } from '../../lib/portalTexts.js'
-import { filledHead, headButtons, headLinks, recordHeadFor, trailCurrentOf } from '../../lib/recordHead.js'
+import {
+	filledHead,
+	headButtons,
+	headLinks,
+	recordHeadFor,
+	trailCurrentOf,
+} from '../../lib/recordHead.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
@@ -1110,7 +1225,11 @@ export default {
 		 */
 		greetingLine() {
 			return greetingLineFor(
-				portalTextIn(this.portal?.greetingLine, this.portal?.greetingLines, this.lang),
+				portalTextIn(
+					this.portal?.greetingLine,
+					this.portal?.greetingLines,
+					this.lang,
+				),
 				this.session,
 			)
 		},
@@ -1150,7 +1269,9 @@ export default {
 				},
 				this.lang,
 			)
-			return [this.greetingLine, counted].filter((part) => part !== '').join(' ')
+			return [this.greetingLine, counted]
+				.filter((part) => part !== '')
+				.join(' ')
 		},
 
 		/**
@@ -1160,7 +1281,11 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-name-the-organisation-under-the-greeting
 		 */
 		greetingOrganisation() {
-			return greetingOrganisationFor(this.portal?.greetingOrganisation, this.session, this.lang)
+			return greetingOrganisationFor(
+				this.portal?.greetingOrganisation,
+				this.session,
+				this.lang,
+			)
 		},
 
 		currentPage() {
@@ -1213,12 +1338,19 @@ export default {
 
 		blocks() {
 			// The portal's own words for what the app wrote on the page (a je-portal's "je").
-			const worded = withOwnBlockWords(this.currentPage, this.portal?.texts, this.lang)
+			const worded = withOwnBlockWords(
+				this.currentPage,
+				this.portal?.texts,
+				this.lang,
+			)
 			const app = this.currentContribution?.app || ''
 			// A converted page draws its grid's blocks with each widget's
 			// presentation, never also blockLayout (mijn-pages-on-grid REQ-MPG-003).
 			if (this.pageGrid) {
-				return resolveBlocks(withPageGrid(worded, this.pageGrid, app, this.lang), this.currentContribution)
+				return resolveBlocks(
+					withPageGrid(worded, this.pageGrid, app, this.lang),
+					this.currentContribution,
+				)
 			}
 			// The portal's own layout of the app's blocks: display, heading and
 			// place (a-portal-lays-out-contributed-blocks).
@@ -1235,30 +1367,39 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 		 */
 		asideNotes() {
-			const viewer = String(this.session?.displayName || this.session?.name || '').trim()
+			const viewer = String(
+				this.session?.displayName || this.session?.name || '',
+			).trim()
 			// Whom the person acts for ("Machtigingen"), from the mandates the
 			// site learned at sign-in.
-			const mandates = (actingFor.mandates || []).map((mandate) => mandate?.label || '')
-			return asideNotesFor(
-				this.portal?.blockNotes,
-				{
-					app: this.currentContribution?.app || '',
-					blocks: this.visibleBlocks.map((item) => ({
-						type: item.block?.type || '',
-						collection: item.collection?.id || item.block?.collection || '',
-					})),
-				},
-				this.lang,
+			const mandates = (actingFor.mandates || []).map(
+				(mandate) => mandate?.label || '',
 			)
-				// A note filled from the open record: the term, who sees the case.
-				.map((note) => noteForRecord(note, this.activeRecord, {
-					locale: this.lang,
-					viewer,
-					mandates,
-					address: this.registeredAddress,
-					bsn: this.registeredBsn,
-				}))
-				.filter((note) => note !== null)
+			return (
+				asideNotesFor(
+					this.portal?.blockNotes,
+					{
+						app: this.currentContribution?.app || '',
+						blocks: this.visibleBlocks.map((item) => ({
+							type: item.block?.type || '',
+							collection:
+								item.collection?.id || item.block?.collection || '',
+						})),
+					},
+					this.lang,
+				)
+					// A note filled from the open record: the term, who sees the case.
+					.map((note) =>
+						noteForRecord(note, this.activeRecord, {
+							locale: this.lang,
+							viewer,
+							mandates,
+							address: this.registeredAddress,
+							bsn: this.registeredBsn,
+						}),
+					)
+					.filter((note) => note !== null)
+			)
 		},
 
 		/**
@@ -1291,7 +1432,10 @@ export default {
 		 */
 		parts() {
 			if (this.pageGrid) {
-				return inReadingOrder([...gridParts(this.visibleBlocks), ...freeWidgetParts(this.pageGrid)])
+				return inReadingOrder([
+					...gridParts(this.visibleBlocks),
+					...freeWidgetParts(this.pageGrid),
+				])
 			}
 			return pageParts(this.visibleBlocks, this.asideNotes.length > 0)
 		},
@@ -1489,7 +1633,8 @@ export default {
 			if (links.length === 0) {
 				return []
 			}
-			const current = trailCurrentOf(head, this.activeRecord, this.lang) || this.recordName
+			const current =
+				trailCurrentOf(head, this.activeRecord, this.lang) || this.recordName
 			return current ? [...links, { label: current, route: '' }] : links
 		},
 
@@ -1553,9 +1698,17 @@ export default {
 		noteActionTargets() {
 			const forms = this.parts
 				.flatMap((part) => part.items)
-				.filter((item) => item.kind === 'action' && item.block?.behindButton === true && item.block?.action)
+				.filter(
+					(item) =>
+						item.kind === 'action'
+						&& item.block?.behindButton === true
+						&& item.block?.action,
+				)
 				.map((item) => String(item.block.action))
-			return { head: this.ownHeadButtons.map((button) => button.action), forms }
+			return {
+				head: this.ownHeadButtons.map((button) => button.action),
+				forms,
+			}
 		},
 
 		ownHeadButtons() {
@@ -1568,7 +1721,10 @@ export default {
 			})
 			const actions = this.parts
 				.flatMap((part) => part.items)
-				.filter((item) => item.kind === 'cta' && item.action && item.block?.action)
+				.filter(
+					(item) =>
+						item.kind === 'cta' && item.action && item.block?.action,
+				)
 				.map((item) => String(item.block.action))
 			return headButtons(head, this.lang, actions)
 		},
@@ -1768,10 +1924,18 @@ export default {
 		 */
 		startFollowing() {
 			const seconds = Number(this.siteCaseRefreshSeconds()) || 0
-			if (seconds <= 0 || !this.recordPage || this.followTimer || this.initialData) {
+			if (
+				seconds <= 0
+				|| !this.recordPage
+				|| this.followTimer
+				|| this.initialData
+			) {
 				return
 			}
-			this.followTimer = setInterval(() => this.followRecord(), Math.max(5, seconds) * 1000)
+			this.followTimer = setInterval(
+				() => this.followRecord(),
+				Math.max(5, seconds) * 1000,
+			)
 		},
 
 		/** Stop reading the record again. */
@@ -1816,7 +1980,10 @@ export default {
 		 */
 		async loadRegisteredAddress() {
 			const notes = this.portal?.blockNotes
-			if (!(notesAsk(notes, 'address') || notesAsk(notes, 'bsn')) || typeof this.api?.fetchRegisteredDetails !== 'function') {
+			if (
+				!(notesAsk(notes, 'address') || notesAsk(notes, 'bsn'))
+				|| typeof this.api?.fetchRegisteredDetails !== 'function'
+			) {
 				return
 			}
 			const details = await this.api.fetchRegisteredDetails()
@@ -1976,11 +2143,11 @@ export default {
 						: null,
 					nextRows: block.next
 						? narrowToRecord(
-							this.loadedOf({ id: block.next.collection }).objects,
-							block.next,
-							this.activeRecord,
-							this.scopeGroups,
-						)
+								this.loadedOf({ id: block.next.collection }).objects,
+								block.next,
+								this.activeRecord,
+								this.scopeGroups,
+							)
 						: [],
 				},
 				this.today || new Date(),
@@ -2091,7 +2258,10 @@ export default {
 		 * @return {object} The note, its action kept only when it can open.
 		 */
 		withOpenableAction(note) {
-			if (!note?.action || noteActionOpens(note.action, this.noteActionTargets) !== '') {
+			if (
+				!note?.action
+				|| noteActionOpens(note.action, this.noteActionTargets) !== ''
+			) {
 				return note
 			}
 			return { ...note, action: '' }
@@ -2115,7 +2285,12 @@ export default {
 			// An action block that keeps this form behind its button opens it
 			// (board conduction/PtTickets "Meld een storing" opens "Nieuw ticket").
 			if (noteActionOpens(action, this.noteActionTargets) === 'form') {
-				this.headPick = { key: '', action, label: '', n: (this.headPick?.n || 0) + 1 }
+				this.headPick = {
+					key: '',
+					action,
+					label: '',
+					n: (this.headPick?.n || 0) + 1,
+				}
 				return
 			}
 			// Else what the case screen offers ("intrekken" inside "Uw rechten").
@@ -2134,7 +2309,8 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
 		 */
 		openingFor(item) {
-			return this.headPick && this.headPick.action === String(item.block?.action || '')
+			return this.headPick
+				&& this.headPick.action === String(item.block?.action || '')
 				? this.headPick
 				: null
 		},
@@ -2180,7 +2356,8 @@ export default {
 						route: target.route,
 						carriesRecord: target.carriesRecord,
 						count,
-						countLabel: count > 0 ? this.tr('{count} unread', { count }) : '',
+						countLabel:
+							count > 0 ? this.tr('{count} unread', { count }) : '',
 						block,
 					}
 				})
@@ -2305,7 +2482,11 @@ export default {
 		tableWindow(item) {
 			const sort = listOrder(item.block, item.collection)
 			const rows = rowsMatching(
-				rowsInTab(item.block.tabs, this.rowsOf(item), this.chosenTabs[item.index]),
+				rowsInTab(
+					item.block.tabs,
+					this.rowsOf(item),
+					this.chosenTabs[item.index],
+				),
 				item.block.search ? this.searchQueries[item.index] || '' : '',
 			)
 			if (this.expanded[item.index]) {
@@ -2347,7 +2528,10 @@ export default {
 		 * @return {void}
 		 */
 		searchTable(item, query) {
-			this.searchQueries = { ...this.searchQueries, [item.index]: String(query || '') }
+			this.searchQueries = {
+				...this.searchQueries,
+				[item.index]: String(query || ''),
+			}
 			this.expanded = { ...this.expanded, [item.index]: false }
 		},
 
@@ -2684,7 +2868,9 @@ export default {
 		 */
 		listLayoutOf(item) {
 			const rows = item.block?.rows
-			return item.block?.display === 'list' && rows && typeof rows === 'object' ? rows : null
+			return item.block?.display === 'list' && rows && typeof rows === 'object'
+				? rows
+				: null
 		},
 
 		rowsProps(item) {
@@ -2712,11 +2898,15 @@ export default {
 				props.rowActions = item.tableActions
 				props.offers = this.offers
 				props.busyRow = this.busyRow
-				props.onRowAction = (action, row) => this.onRowAction(item, action, row)
+				props.onRowAction = (action, row) =>
+					this.onRowAction(item, action, row)
 			}
 			// The list of a record page opens the record a resident picks,
 			// as the table's row does ("Wiskunde A" opens that subject).
-			if (this.recordPage && item.collection?.id === this.recordPage.collection) {
+			if (
+				this.recordPage
+				&& item.collection?.id === this.recordPage.collection
+			) {
 				props.selectable = true
 				props.onSelect = (row) => this.select(item.collection, row)
 			}
@@ -2814,9 +3004,12 @@ export default {
 		 * @return {boolean}
 		 */
 		pendingHere(item) {
-			return Boolean(this.pending)
+			return (
+				Boolean(this.pending)
 				&& this.pending.collectionId === item.collection?.id
-				&& (this.pending.index === undefined || this.pending.index === item.index)
+				&& (this.pending.index === undefined
+					|| this.pending.index === item.index)
+			)
 		},
 
 		/**
@@ -2985,18 +3178,36 @@ export default {
 }
 
 .pq-contribution-page__template--success {
-	border-color: var(--nldesign-component-status-badge-success-color, var(--nl-data-badge-success-color, currentcolor));
-	background-color: var(--nldesign-component-status-badge-success-background-color, var(--nl-data-badge-success-background-color, transparent));
+	border-color: var(
+		--nldesign-component-status-badge-success-color,
+		var(--nl-data-badge-success-color, currentcolor)
+	);
+	background-color: var(
+		--nldesign-component-status-badge-success-background-color,
+		var(--nl-data-badge-success-background-color, transparent)
+	);
 }
 
 .pq-contribution-page__template--warning {
-	border-color: var(--nldesign-component-status-badge-warning-color, var(--nl-data-badge-warning-color, currentcolor));
-	background-color: var(--nldesign-component-status-badge-warning-background-color, var(--nl-data-badge-warning-background-color, transparent));
+	border-color: var(
+		--nldesign-component-status-badge-warning-color,
+		var(--nl-data-badge-warning-color, currentcolor)
+	);
+	background-color: var(
+		--nldesign-component-status-badge-warning-background-color,
+		var(--nl-data-badge-warning-background-color, transparent)
+	);
 }
 
 .pq-contribution-page__template--error {
-	border-color: var(--nldesign-component-status-badge-error-color, var(--nl-data-badge-error-color, currentcolor));
-	background-color: var(--nldesign-component-status-badge-error-background-color, var(--nl-data-badge-error-background-color, transparent));
+	border-color: var(
+		--nldesign-component-status-badge-error-color,
+		var(--nl-data-badge-error-color, currentcolor)
+	);
+	background-color: var(
+		--nldesign-component-status-badge-error-background-color,
+		var(--nl-data-badge-error-background-color, transparent)
+	);
 }
 
 .pq-contribution-page__template--success .utrecht-paragraph,
@@ -3087,7 +3298,8 @@ export default {
    16px chevrons, the record's own crumb muted. A set may pull it up into the
    page's top padding (--nldesign-website-record-trail-offset). */
 .pq-record__trail {
-	margin-block: var(--nldesign-website-record-trail-offset, 0) var(--utrecht-space-block-md, 1rem);
+	margin-block: var(--nldesign-website-record-trail-offset, 0)
+		var(--utrecht-space-block-md, 1rem);
 	font-size: var(--nldesign-website-record-trail-font-size, 0.9375rem);
 }
 
@@ -3103,11 +3315,17 @@ export default {
 
 .pq-record__trail-chevron {
 	display: inline-flex;
-	color: var(--thematiq-website-text-muted, var(--nldesign-color-text-muted, currentcolor));
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, currentcolor)
+	);
 }
 
 .pq-record__trail-current {
-	color: var(--thematiq-website-text-muted, var(--nldesign-color-text-muted, inherit));
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
+	);
 }
 
 /* The links under the record, on one line. */
@@ -3176,7 +3394,10 @@ export default {
 		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
 	}
 
-	.pq-contribution-page--columns > :not(.pq-contribution-page__part--main):not(.pq-contribution-page__part--aside) {
+	.pq-contribution-page--columns
+		> :not(.pq-contribution-page__part--main):not(
+			.pq-contribution-page__part--aside
+		) {
 		grid-column: 1 / -1;
 	}
 

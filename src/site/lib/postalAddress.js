@@ -21,7 +21,10 @@
 function partOf(address, keys) {
 	for (const key of keys) {
 		const value = address[key]
-		if ((typeof value === 'string' || typeof value === 'number') && String(value).trim() !== '') {
+		if (
+			(typeof value === 'string' || typeof value === 'number')
+			&& String(value).trim() !== ''
+		) {
 			return String(value).trim()
 		}
 	}
@@ -56,12 +59,18 @@ export function addressLine(address) {
 		partOf(address, ['street', 'streetName']),
 		partOf(address, ['houseNumber', 'number'])
 			+ partOf(address, ['houseNumberAddition', 'addition', 'houseLetter']),
-	].filter(Boolean).join(' ')
+	]
+		.filter(Boolean)
+		.join(' ')
 	const place = [
 		postcodeText(partOf(address, ['postcode', 'postalCode', 'zip'])),
 		partOf(address, ['city', 'locality', 'town']),
-	].filter(Boolean).join(' ')
+	]
+		.filter(Boolean)
+		.join(' ')
 	const country = partOf(address, ['country'])
-	const abroad = country !== '' && !['NL', 'NLD', 'Nederland', 'Netherlands'].includes(country)
+	const abroad =
+		country !== ''
+		&& !['NL', 'NLD', 'Nederland', 'Netherlands'].includes(country)
 	return [street, place, abroad ? country : ''].filter(Boolean).join(', ')
 }

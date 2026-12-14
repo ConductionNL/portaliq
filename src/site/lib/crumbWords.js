@@ -23,7 +23,14 @@
  * @return {string}
  * @spec openspec/changes/archive/2026-11-29-site-breadcrumb-follows-the-school-boards/specs/site-look/spec.md#requirement-a-portal-chooses-the-words-of-the-last-crumb
  */
-export function crumbLabel({ fromRoute, fromMenu, isLast, pageTitle, choice, fromPage = '' }) {
+export function crumbLabel({
+	fromRoute,
+	fromMenu,
+	isLast,
+	pageTitle,
+	choice,
+	fromPage = '',
+}) {
 	if (isLast && choice === 'page' && String(pageTitle || '').trim() !== '') {
 		return String(pageTitle).trim()
 	}
@@ -45,7 +52,9 @@ export function crumbLabel({ fromRoute, fromMenu, isLast, pageTitle, choice, fro
  * @return {Array<string>} The routes, outermost first.
  */
 export function unnamedParentRoutes(route, labelFor) {
-	const segments = String(route || '/').split('/').filter(Boolean)
+	const segments = String(route || '/')
+		.split('/')
+		.filter(Boolean)
 	const routes = []
 	for (let index = 1; index < segments.length; index++) {
 		const parent = `/${segments.slice(0, index).join('/')}`
@@ -112,13 +121,21 @@ export const MAX_TRAIL = 5
  * @spec openspec/specs/site-look/spec.md#requirement-a-page-may-name-its-own-trail
  */
 export function authoredTrail(body, here, hrefFor) {
-	const trail = body && typeof body === 'object' && Array.isArray(body.trail) ? body.trail : []
+	const trail =
+		body && typeof body === 'object' && Array.isArray(body.trail)
+			? body.trail
+			: []
 	const crumbs = trail
 		.map((crumb) => ({
 			route: String(crumb?.route ?? '').trim(),
 			label: String(crumb?.label ?? '').trim(),
 		}))
-		.filter((crumb) => crumb.label !== '' && crumb.route.startsWith('/') && !crumb.route.startsWith('//'))
+		.filter(
+			(crumb) =>
+				crumb.label !== ''
+				&& crumb.route.startsWith('/')
+				&& !crumb.route.startsWith('//'),
+		)
 		.slice(0, MAX_TRAIL)
 		.map((crumb) => ({ ...crumb, href: hrefFor(crumb.route) }))
 	const label = String(here?.label ?? '').trim()
