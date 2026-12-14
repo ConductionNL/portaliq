@@ -287,6 +287,49 @@ class PortalAccountLookup implements PortalAccountLookupInterface {
 	}//end claimablePendingAsked()
 
 	/**
+	 * The active accounts of one client organisation: its team.
+	 *
+	 * Pending and withdrawn rows are left out: only a person with access counts
+	 * for the role change and for the last-administrator guard.
+	 *
+	 * @param string $clientOrganisation The client organisation (the account's `clientOrganisation`).
+	 * @param string $organisation       The portal tenant to constrain to.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-changes-a-role-or-withdraws-access-req-cou-004
+	 */
+	public function byClientOrganisation(string $clientOrganisation, string $organisation): array {
+		if ($clientOrganisation === '') {
+			return [];
+		}
+
+		$rows = $this->reader->readCollection(
+			register: self::REGISTER,
+			schema: self::SCHEMA,
+			scopeField: 'clientOrganisation',
+			subjectRef: $clientOrganisation,
+			organisation: $organisation,
+			limit: 500
+		);
+
+		$team = [];
+		foreach ($rows as $row) {
+			if ((string)($row['clientOrganisation'] ?? '') !== $clientOrganisation) {
+				continue;
+			}
+
+			if (($row['status'] ?? self::STATUS_ACTIVE) !== self::STATUS_ACTIVE) {
+				continue;
+			}
+
+			$team[] = $row;
+		}
+
+		return $team;
+	}//end byClientOrganisation()
+
+	/**
 	 * A row's identifier, wherever OpenRegister put it.
 	 *
 	 * The shape differs by path: flat `uuid`/`id` on some, inside `@self` on

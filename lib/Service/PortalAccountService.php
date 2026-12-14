@@ -435,6 +435,20 @@ class PortalAccountService implements PortalAccountServiceInterface {
 	}//end setClaims()
 
 	/**
+	 * The active accounts of one client organisation.
+	 *
+	 * @param string $clientOrganisation The client organisation.
+	 * @param string $organisation       The portal tenant.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md
+	 */
+	public function clientTeam(string $clientOrganisation, string $organisation): array {
+		return $this->lookup()->byClientOrganisation(clientOrganisation: $clientOrganisation, organisation: $organisation);
+	}//end clientTeam()
+
+	/**
 	 * Write the client role of an account (administrator or member).
 	 *
 	 * @param array<string, mixed> $account The account to write on.
