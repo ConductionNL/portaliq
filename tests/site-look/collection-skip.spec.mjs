@@ -49,7 +49,7 @@ test('the whole list, when opened, still leaves the first row out', () => {
 	// the rows the highlight already shows.
 	assert.match(
 		source,
-		/const rows = rowsInTab\(item\.block\.tabs, this\.rowsOf\(item\), this\.chosenTabs\[item\.index\]\)/,
+		/const rows = (?:rowsMatching\(\s*)?rowsInTab\(item\.block\.tabs, this\.rowsOf\(item\), this\.chosenTabs\[item\.index\]\)/,
 	)
 	assert.match(
 		source,
