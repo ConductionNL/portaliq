@@ -129,7 +129,7 @@ export default {
 	align-items: center;
 	gap: 0.25rem 0.75rem;
 	padding-block: 0.5rem;
-	border-block-end: 1px solid var(--nldesign-website-record-pairs-rule-color, color-mix(in srgb, CanvasText 6%, Canvas));
+	border-block-end: 1px solid var(--nldesign-website-record-pairs-rule-color, currentcolor);
 }
 
 .pq-backups__test {

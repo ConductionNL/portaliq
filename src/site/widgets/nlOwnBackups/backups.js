@@ -64,8 +64,30 @@ export function bigSize(bytes, locale = 'nl') {
 		value /= 1000
 		unit += 1
 	}
-	const text = unit >= 2 && value < 10 ? value.toFixed(1) : String(Math.max(1, Math.round(value)))
-	return `${String(locale).startsWith('en') ? text : text.replace('.', ',')} ${units[unit]}`
+	const decimals = unit >= 2 && value < 10 ? 1 : 0
+	const number = decimals === 1 ? value : Math.max(1, Math.round(value))
+	return `${inLanguage(number, decimals, locale)} ${units[unit]}`
+}
+
+/**
+ * A number with the decimal mark of the page language, through Intl; the
+ * plain number when the language is not one Intl knows.
+ *
+ * @param {number} value The number.
+ * @param {number} decimals The digits after the mark.
+ * @param {string} locale The page language.
+ * @return {string} The number in words.
+ */
+function inLanguage(value, decimals, locale) {
+	try {
+		return new Intl.NumberFormat(String(locale || 'nl'), {
+			minimumFractionDigits: decimals,
+			maximumFractionDigits: decimals,
+			useGrouping: false,
+		}).format(value)
+	} catch {
+		return value.toFixed(decimals)
+	}
 }
 
 /**
