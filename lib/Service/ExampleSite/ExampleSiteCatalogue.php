@@ -151,8 +151,15 @@ class ExampleSiteCatalogue implements ExampleSiteCatalogueInterface {
 	 * @return array<string, mixed>|null
 	 */
 	private function decoded(string $id): ?array {
+		if (preg_match('/^[a-z0-9][a-z0-9-]{0,39}$/', $id) !== 1) {
+			return null;
+		}
+
+		// The id was matched against a slug pattern above: no path or URL can pass.
+		/** @psalm-taint-escape file */
+		/** @psalm-taint-escape ssrf */
 		$file = $this->folder() . '/' . $id . '.json';
-		if (preg_match('/^[a-z0-9][a-z0-9-]{0,39}$/', $id) !== 1 || is_file($file) === false) {
+		if (is_file($file) === false) {
 			return null;
 		}
 
