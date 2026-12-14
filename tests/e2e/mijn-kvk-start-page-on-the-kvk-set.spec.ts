@@ -38,9 +38,14 @@ test.use({
  */
 async function openStartPage(page: Page): Promise<void> {
 	const answer = await page.request.get(SITE)
-	test.skip(!(await answer.text()).includes('Mijn KVK'), 'The mijn-kvk example site is not installed.')
+	test.skip(
+		!(await answer.text()).includes('Mijn KVK'),
+		'The mijn-kvk example site is not installed.',
+	)
 	await page.goto(SITE)
-	await expect(page.getByRole('heading', { level: 1, name: 'Inloggen bij Mijn KVK' })).toBeVisible()
+	await expect(
+		page.getByRole('heading', { level: 1, name: 'Inloggen bij Mijn KVK' }),
+	).toBeVisible()
 }
 
 /**
@@ -50,7 +55,10 @@ async function openStartPage(page: Page): Promise<void> {
  * @param property the property, in CSS spelling
  */
 function css(locator: Locator, property: string): Promise<string> {
-	return locator.evaluate((element, name) => getComputedStyle(element).getPropertyValue(name), property)
+	return locator.evaluate(
+		(element, name) => getComputedStyle(element).getPropertyValue(name),
+		property,
+	)
 }
 
 /**
@@ -83,24 +91,37 @@ async function height(locator: Locator): Promise<number> {
 }
 
 test.describe('the Mijn KVK start page on the kvk set', () => {
-	test('the header shows the KVK logo and the footer the white mark under its three columns', async ({ page }) => {
+	test('the header shows the KVK logo and the footer the white mark under its three columns', async ({
+		page,
+	}) => {
 		// @e2e portaliq-cms::mijn-kvk-shows-its-own-logo
 		// @e2e portaliq-cms::a-visitor-reads-the-footer
 		// @e2e portaliq-cms::the-white-kvk-mark-on-the-petrol-footer
 		await openStartPage(page)
 
 		// The portal's own logo, not the mark the token set draws.
-		const headerLogo = page.getByTestId('site-header').locator('.con-logo-container').first()
+		const headerLogo = page
+			.getByTestId('site-header')
+			.locator('.con-logo-container')
+			.first()
 		await expect(headerLogo).toBeVisible()
-		expect(await css(headerLogo, 'background-image')).toMatch(/img\/example-sites\/kvk-logo\.svg"?\)$/)
+		expect(await css(headerLogo, 'background-image')).toMatch(
+			/img\/example-sites\/kvk-logo\.svg"?\)$/,
+		)
 
 		// The footer: the brand column with its line and button, then the
 		// three columns of board kvk/PtFooter.
 		const footer = page.getByTestId('site-footer')
 		await expect(footer).toBeVisible()
-		await expect(footer.getByRole('heading', { name: 'Contact', exact: true })).toBeVisible()
-		await expect(footer.getByRole('heading', { name: 'Snel naar' })).toBeVisible()
-		await expect(footer.getByRole('heading', { name: 'Over deze website' })).toBeVisible()
+		await expect(
+			footer.getByRole('heading', { name: 'Contact', exact: true }),
+		).toBeVisible()
+		await expect(
+			footer.getByRole('heading', { name: 'Snel naar' }),
+		).toBeVisible()
+		await expect(
+			footer.getByRole('heading', { name: 'Over deze website' }),
+		).toBeVisible()
 		await expect(footer.getByText('Contact en openingstijden')).toBeVisible()
 		const brand = footer.locator('.ac-footer__logo').first()
 		const contact = footer.getByRole('heading', { name: 'Contact', exact: true })
@@ -113,10 +134,14 @@ test.describe('the Mijn KVK start page on the kvk set', () => {
 		// The white KVK mark from logoInverseAsset on the dark band.
 		const footerLogo = footer.locator('.con-logo-container.footer')
 		await expect(footerLogo).toBeVisible()
-		expect(await css(footerLogo, 'background-image')).toMatch(/img\/example-sites\/kvk-logo-light\.svg"?\)$/)
+		expect(await css(footerLogo, 'background-image')).toMatch(
+			/img\/example-sites\/kvk-logo-light\.svg"?\)$/,
+		)
 	})
 
-	test('the band is edge to edge with the title on the header column, the lead at the website measures', async ({ page }) => {
+	test('the band is edge to edge with the title on the header column, the lead at the website measures', async ({
+		page,
+	}) => {
 		// @e2e portaliq-cms::the-mijn-kvk-start-page
 		// @e2e portaliq-cms::mijn-kvks-start-page-lead
 		await openStartPage(page)
@@ -128,26 +153,38 @@ test.describe('the Mijn KVK start page on the kvk set', () => {
 		expect(Math.round(bandBox!.width)).toBe(1440)
 		expect(await css(band, 'box-shadow')).toBe('none')
 
-		const title = page.getByRole('heading', { level: 1, name: 'Inloggen bij Mijn KVK' })
+		const title = page.getByRole('heading', {
+			level: 1,
+			name: 'Inloggen bij Mijn KVK',
+		})
 		expect(Math.round((await title.boundingBox())!.x)).toBe(114)
 
 		const lead = page.locator('.utrecht-paragraph--lead').first()
-		await expect(lead).toContainText('In Mijn KVK bekijk of wijzig je de gegevens van je organisatie.')
+		await expect(lead).toContainText(
+			'In Mijn KVK bekijk of wijzig je de gegevens van je organisatie.',
+		)
 		expect(await css(lead, 'font-size')).toBe('18px')
 		expect(await css(lead, 'font-weight')).toBe('300')
 		expect(await css(lead, 'max-width')).toBe('600px')
 		expect((await lead.boundingBox())!.width).toBeLessThanOrEqual(600)
 	})
 
-	test('the title is 44px, each task name 20px and the sign-in button purple in 500', async ({ page }) => {
+	test('the title is 44px, each task name 20px and the sign-in button purple in 500', async ({
+		page,
+	}) => {
 		// @e2e portaliq-cms::kvks-start-page
 		// @e2e portaliq-cms::mijn-kvks-start-page
 		await openStartPage(page)
 
-		const title = page.getByRole('heading', { level: 1, name: 'Inloggen bij Mijn KVK' })
+		const title = page.getByRole('heading', {
+			level: 1,
+			name: 'Inloggen bij Mijn KVK',
+		})
 		expect(await css(title, 'font-size')).toBe('44px')
 
-		const names = page.getByTestId('nl-quick-tasks').locator('.nl-quick-tasks__label')
+		const names = page
+			.getByTestId('nl-quick-tasks')
+			.locator('.nl-quick-tasks__label')
 		await expect(names).toHaveCount(6)
 		for (const name of await names.all()) {
 			expect(await css(name, 'font-size')).toBe('20px')
@@ -159,11 +196,15 @@ test.describe('the Mijn KVK start page on the kvk set', () => {
 		await expect(button).toBeVisible()
 		// KVK purple, #aa418c, from --nldesign-website-signin-button-color.
 		expect(await css(button, 'background-color')).toBe('rgb(170, 65, 140)')
-		expect(await css(button, 'background-color')).toBe(await tokenColour(card, '--nldesign-website-signin-button-color'))
+		expect(await css(button, 'background-color')).toBe(
+			await tokenColour(card, '--nldesign-website-signin-button-color'),
+		)
 		expect(await css(button, 'font-weight')).toBe('500')
 	})
 
-	test('the list of ticks, the chevron link and the note link of the sign-in card', async ({ page }) => {
+	test('the list of ticks, the chevron link and the note link of the sign-in card', async ({
+		page,
+	}) => {
 		// @e2e portaliq-cms::a-start-page-lists-what-waits-after-signing-in
 		// @e2e portaliq-cms::a-start-pages-read-more-link
 		// @e2e portaliq-cms::the-note-leads-to-how-an-account-is-made
@@ -197,13 +238,21 @@ test.describe('the Mijn KVK start page on the kvk set', () => {
 		expect(await css(chevron, 'fill')).toBe(await css(more, 'color'))
 
 		const note = page.getByTestId('nl-sign-in').locator('.nl-signin-card__note')
-		await expect(note).toContainText('Nog geen account? Bij je inschrijving maakt KVK er een aan voor je organisatie.')
+		await expect(note).toContainText(
+			'Nog geen account? Bij je inschrijving maakt KVK er een aan voor je organisatie.',
+		)
 		const noteLink = page.getByTestId('nl-sign-in-note-link')
 		await expect(noteLink).toHaveText('Lees hoe dat werkt')
 		// The link ends the note.
-		expect(await note.evaluate((element) => element.lastElementChild?.textContent?.trim())).toBe('Lees hoe dat werkt')
+		expect(
+			await note.evaluate((element) =>
+				element.lastElementChild?.textContent?.trim(),
+			),
+		).toBe('Lees hoe dat werkt')
 		await noteLink.click()
-		await expect(page.getByTestId('site-signin-title')).toHaveText('Inloggen bij Mijn KVK')
+		await expect(page.getByTestId('site-signin-title')).toHaveText(
+			'Inloggen bij Mijn KVK',
+		)
 	})
 
 	test('six tasks as tiles in two rows of three', async ({ page }) => {
@@ -231,7 +280,9 @@ test.describe('the Mijn KVK start page on the kvk set', () => {
 		expect(columns).toHaveLength(3)
 	})
 
-	test('the help block on the primary colour with 48px ghost buttons, the outlined button 44px', async ({ page }) => {
+	test('the help block on the primary colour with 48px ghost buttons, the outlined button 44px', async ({
+		page,
+	}) => {
 		// @e2e portaliq-cms::a-help-block-on-the-primary-colour
 		// @e2e portaliq-cms::mijn-kvks-help-block
 		// @e2e portaliq-cms::mijn-kvks-nog-geen-account-button-is-44-px-high
@@ -239,9 +290,15 @@ test.describe('the Mijn KVK start page on the kvk set', () => {
 
 		const help = page.getByTestId('nl-note').filter({ hasText: 'Hulp nodig?' })
 		await expect(help).toHaveClass(/nl-note-block--inverse/)
-		await expect(help.getByRole('heading', { level: 2, name: 'Hulp nodig?' })).toBeVisible()
-		await expect(help.locator('.nl-note-block__text')).toContainText('Bel het KVK Adviesteam')
-		expect(await css(help, 'background-color')).toBe(await tokenColour(help, '--nldesign-color-primary'))
+		await expect(
+			help.getByRole('heading', { level: 2, name: 'Hulp nodig?' }),
+		).toBeVisible()
+		await expect(help.locator('.nl-note-block__text')).toContainText(
+			'Bel het KVK Adviesteam',
+		)
+		expect(await css(help, 'background-color')).toBe(
+			await tokenColour(help, '--nldesign-color-primary'),
+		)
 		expect(await css(help, 'background-color')).not.toBe('rgba(0, 0, 0, 0)')
 
 		const faq = help.getByRole('link', { name: 'Veelgestelde vragen' })
@@ -253,8 +310,12 @@ test.describe('the Mijn KVK start page on the kvk set', () => {
 			expect(await height(ghost)).toBe(48)
 		}
 
-		const account = page.getByTestId('nl-note').filter({ hasText: 'Nog geen account?' })
+		const account = page
+			.getByTestId('nl-note')
+			.filter({ hasText: 'Nog geen account?' })
 		await expect(account).toHaveClass(/nl-note-block--subtle/)
-		expect(await height(account.getByRole('link', { name: 'Bedrijf inschrijven' }))).toBe(44)
+		expect(
+			await height(account.getByRole('link', { name: 'Bedrijf inschrijven' })),
+		).toBe(44)
 	})
 })

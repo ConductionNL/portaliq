@@ -257,7 +257,7 @@ test('the rows on a band form a run of their own tone; without bands the runs ar
 
 test('the grid paints a toned run edge to edge on its container and only the main region gets the bands', () => {
 	const grid = readFileSync(join(ROOT, 'src/site/components/WidgetGrid.vue'), 'utf8')
-	assert.match(grid, /runsFor\(this\.widgets, \(key, widget\) => this\.isBand\(key, widget\), this\.rowBands\)/)
+	assert.match(grid, /runsFor\(\s*this\.widgets,\s*\(key, widget\) => this\.isBand\(key, widget\),\s*this\.rowBands,?\s*\)/)
 	assert.match(grid, /pq-row-band--\$\{run\.tone\}/)
 	assert.match(grid, /\.pq-row-band--primary-light \{[^}]*var\(--nldesign-color-primary-light/)
 	const app = readFileSync(join(ROOT, 'src/site/App.vue'), 'utf8')

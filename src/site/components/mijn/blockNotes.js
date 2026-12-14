@@ -165,7 +165,10 @@ function noteIn(note, locale) {
 	const linked = words.label !== '' && IN_SITE.test(route)
 	// A button that opens a call to action of the page ("Vraag stellen")
 	// instead of a link, when the note names one and has no in-site route.
-	const action = !linked && words.label !== '' && ACTION.test(String(note.action || '')) ? String(note.action) : ''
+	const action =
+		!linked && words.label !== '' && ACTION.test(String(note.action || ''))
+			? String(note.action)
+			: ''
 	const lines = words.text
 		.split('\n')
 		.map((line) => line.trim())
@@ -278,7 +281,9 @@ export function lineParts(line) {
 		}
 		const words = match[1]
 		const target = match[2]
-		const action = target.startsWith('action:') ? target.slice('action:'.length) : ''
+		const action = target.startsWith('action:')
+			? target.slice('action:'.length)
+			: ''
 		if (action !== '' && ACTION.test(action)) {
 			parts.push({ text: words, action })
 		} else if (action === '' && IN_SITE.test(target)) {
@@ -360,7 +365,10 @@ export function termValues(record, term, today, locale) {
 	}
 	// A record that has ended (its `endedField` is filled) has no running term.
 	const ended = term.endedField ? record[String(term.endedField)] : undefined
-	if (ended === true || (typeof ended === 'string' && ended.trim() !== '' && ended !== 'false')) {
+	if (
+		ended === true
+		|| (typeof ended === 'string' && ended.trim() !== '' && ended !== 'false')
+	) {
 		return {}
 	}
 	const from = (Array.isArray(term.from) ? term.from : [term.from])
@@ -419,7 +427,12 @@ function filledLine(line, values, locale) {
 	let empty = false
 	const filled = String(line || '').replace(PLACEHOLDER, (_, name) => {
 		const value = values[name]
-		if (value === undefined || value === null || typeof value === 'object' || String(value).trim() === '') {
+		if (
+			value === undefined
+			|| value === null
+			|| typeof value === 'object'
+			|| String(value).trim() === ''
+		) {
 			empty = true
 			return ''
 		}
@@ -468,7 +481,10 @@ function filledPersonLine(line, values, locale) {
  * @return {string} The initials, upper case.
  */
 export function initialsOf(name) {
-	const words = String(name || '').trim().split(/\s+/).filter((word) => /\p{L}/u.test(word))
+	const words = String(name || '')
+		.trim()
+		.split(/\s+/)
+		.filter((word) => /\p{L}/u.test(word))
 	if (words.length === 0) {
 		return ''
 	}
@@ -493,12 +509,27 @@ export function initialsOf(name) {
  * @return {object|null} The note to draw.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-note-in-the-side-column-may-be-filled-from-the-open-record
  */
-export function noteForRecord(note, record, { locale = 'nl', viewer = '', mandates = [], address = '', bsn = '', today = new Date() } = {}) {
+export function noteForRecord(
+	note,
+	record,
+	{
+		locale = 'nl',
+		viewer = '',
+		mandates = [],
+		address = '',
+		bsn = '',
+		today = new Date(),
+	} = {},
+) {
 	if (!note) {
 		return null
 	}
 	if (note.fromRecord !== true) {
-		return noteForViewer(note, viewerValues(viewer, mandates, locale, address, bsn), locale)
+		return noteForViewer(
+			note,
+			viewerValues(viewer, mandates, locale, address, bsn),
+			locale,
+		)
 	}
 	if (!record) {
 		return null
@@ -510,7 +541,11 @@ export function noteForRecord(note, record, { locale = 'nl', viewer = '', mandat
 	}
 	const lines = String(note.text || '')
 		.split('\n')
-		.map((line) => (note.display === 'person' ? filledPersonLine(line.trim(), values, locale) : filledLine(line.trim(), values, locale)))
+		.map((line) =>
+			note.display === 'person'
+				? filledPersonLine(line.trim(), values, locale)
+				: filledLine(line.trim(), values, locale),
+		)
 		.filter((line) => line !== null && line !== '')
 	const figure = note.figure ? filledLine(note.figure, values, locale) : null
 	if (lines.length === 0 && !figure) {
@@ -534,7 +569,9 @@ export function noteForRecord(note, record, { locale = 'nl', viewer = '', mandat
 	}
 	if (figure) {
 		out.figure = figure
-		const figureNote = note.figureNote ? filledLine(note.figureNote, values, locale) : null
+		const figureNote = note.figureNote
+			? filledLine(note.figureNote, values, locale)
+			: null
 		if (figureNote) {
 			out.figureNote = figureNote
 		}
@@ -575,7 +612,9 @@ export function viewerValues(viewer, mandates, locale, address = '', bsn = '') {
 		.filter((label, i, all) => label !== '' && all.indexOf(label) === i)
 	let list = labels.join(', ')
 	if (labels.length > 1 && typeof Intl.ListFormat === 'function') {
-		list = new Intl.ListFormat(intlLocale(locale), { type: 'conjunction' }).format(labels)
+		list = new Intl.ListFormat(intlLocale(locale), {
+			type: 'conjunction',
+		}).format(labels)
 	}
 	return {
 		viewer: String(viewer || '').trim(),
@@ -599,7 +638,12 @@ export function notesAsk(notes, name) {
 		return false
 	}
 	const wanted = `{${name}}`
-	return notes.some((note) => note && typeof note === 'object' && JSON.stringify(note).includes(wanted))
+	return notes.some(
+		(note) =>
+			note
+			&& typeof note === 'object'
+			&& JSON.stringify(note).includes(wanted),
+	)
 }
 
 /**
@@ -670,7 +714,11 @@ function partsOf(line, values, emphasis) {
 			parts.push({ text: line.slice(at, match.index) })
 		}
 		const value = String(values[match[1]] ?? '')
-		parts.push(emphasis.includes(match[1]) ? { text: value, strong: true } : { text: value })
+		parts.push(
+			emphasis.includes(match[1])
+				? { text: value, strong: true }
+				: { text: value },
+		)
 		at = match.index + match[0].length
 	}
 	if (at < line.length) {
@@ -710,7 +758,9 @@ function withLineShape(out, display, lines) {
 		}
 		out.text = lines.filter((one) => one !== line).join(' ')
 	} else if (display === 'terms') {
-		out.terms = lines.filter((line) => line.includes(' | ')).map(split)
+		out.terms = lines
+			.filter((line) => line.includes(' | '))
+			.map(split)
 			.map(({ head, sub }) => ({ term: head, value: sub }))
 		const sentences = lines.filter((line) => !line.includes(' | '))
 		out.text = sentences.join('\n')

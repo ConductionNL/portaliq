@@ -45,12 +45,20 @@
 					v-if="row.tile"
 					class="pq-appointments-block__tile"
 					data-testid="mijn-appointment-tile">
-					<span class="pq-appointments-block__month" aria-hidden="true">{{ row.tile.month }}</span>
-					<span class="pq-appointments-block__day" aria-hidden="true">{{ row.tile.day }}</span>
+					<span class="pq-appointments-block__month" aria-hidden="true">{{
+						row.tile.month
+					}}</span>
+					<span class="pq-appointments-block__day" aria-hidden="true">{{
+						row.tile.day
+					}}</span>
 				</span>
 				<span class="pq-appointments-block__words">
-					<strong class="pq-appointments-block__title">{{ row.title }}</strong>
-					<span v-if="row.line" class="pq-appointments-block__line">{{ row.line }}</span>
+					<strong class="pq-appointments-block__title">{{
+						row.title
+					}}</strong>
+					<span v-if="row.line" class="pq-appointments-block__line">{{
+						row.line
+					}}</span>
 					<span
 						v-if="row.badge"
 						class="pq-appointments-block__badge"
@@ -254,7 +262,10 @@ export default {
 	padding: var(--nldesign-website-appointment-day-padding, 4px) 0;
 	color: var(
 		--nldesign-website-appointment-day-color,
-		var(--nldesign-website-heading-color, var(--utrecht-heading-color, CanvasText))
+		var(
+			--nldesign-website-heading-color,
+			var(--utrecht-heading-color, CanvasText)
+		)
 	);
 	font-size: var(--nldesign-website-appointment-day-font-size, 24px);
 	font-weight: var(--nldesign-website-appointment-day-font-weight, 700);
@@ -276,7 +287,10 @@ export default {
 .pq-appointments-block__line {
 	color: var(
 		--nldesign-website-appointment-line-color,
-		var(--nldesign-website-account-task-meta-color, var(--nldesign-website-color-text-muted, inherit))
+		var(
+			--nldesign-website-account-task-meta-color,
+			var(--nldesign-website-color-text-muted, inherit)
+		)
 	);
 	font-size: var(--nldesign-website-appointment-line-font-size, 14px);
 	font-weight: var(--nldesign-website-appointment-line-font-weight, 300);
@@ -293,7 +307,10 @@ export default {
 .pq-appointments-block__badge--past {
 	background: var(
 		--nldesign-website-appointment-badge-past-background,
-		var(--nldesign-website-account-task-badge-success-background, var(--nldesign-color-primary-light, transparent))
+		var(
+			--nldesign-website-account-task-badge-success-background,
+			var(--nldesign-color-primary-light, transparent)
+		)
 	);
 	color: var(
 		--nldesign-website-appointment-badge-past-color,

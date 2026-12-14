@@ -75,7 +75,10 @@ function fieldIn(field, words) {
 		out.optionLabels = withMap(field.optionLabels, words.optionLabels)
 	}
 	if (words.optionDescriptions) {
-		out.optionDescriptions = withMap(field.optionDescriptions, words.optionDescriptions)
+		out.optionDescriptions = withMap(
+			field.optionDescriptions,
+			words.optionDescriptions,
+		)
 	}
 	return out
 }
@@ -95,7 +98,9 @@ function stepIn(step, words) {
 	if (words.note && typeof words.note === 'object') {
 		out.note = withText(step.note || {}, words.note, ['title', 'text'])
 		if (Array.isArray(words.note.items)) {
-			out.note.items = words.note.items.filter((item) => typeof item === 'string' && item !== '')
+			out.note.items = words.note.items.filter(
+				(item) => typeof item === 'string' && item !== '',
+			)
 		}
 	}
 	return out
@@ -152,7 +157,12 @@ function mergedButtons(own, words) {
 		return own
 	}
 	const out = withText(own, words, ['next'])
-	if (own.back && typeof own.back === 'object' && words.back && typeof words.back === 'object') {
+	if (
+		own.back
+		&& typeof own.back === 'object'
+		&& words.back
+		&& typeof words.back === 'object'
+	) {
 		out.back = withText(own.back, words.back, ['label', 'href'])
 	}
 	return out
@@ -176,28 +186,51 @@ export function inLanguage(render, lang) {
 	const fields = words.fields || {}
 	const steps = words.steps || {}
 	const out = withText(render, words, ['formName'])
-	out.fields = (Array.isArray(render.fields) ? render.fields : []).map(
-		(field) => fieldIn(field, fields[field && field.name]),
+	out.fields = (Array.isArray(render.fields) ? render.fields : []).map((field) =>
+		fieldIn(field, fields[field && field.name]),
 	)
-	out.steps = (Array.isArray(render.steps) ? render.steps : []).map(
-		(step) => stepIn(step, steps[step && step.id]),
+	out.steps = (Array.isArray(render.steps) ? render.steps : []).map((step) =>
+		stepIn(step, steps[step && step.id]),
 	)
 	const settings = withText(render.settings || {}, words, ['confirmationText'])
-	if (words.intro && typeof words.intro === 'object' && render.settings && render.settings.intro) {
+	if (
+		words.intro
+		&& typeof words.intro === 'object'
+		&& render.settings
+		&& render.settings.intro
+	) {
 		settings.intro = { ...render.settings.intro, ...words.intro }
 	}
 	// The cards beside the form and each step's button words (board rijkshuisstijl/PtForm).
-	if (Array.isArray(words.aside) && words.aside.length > 0 && render.settings && Array.isArray(render.settings.aside)) {
+	if (
+		Array.isArray(words.aside)
+		&& words.aside.length > 0
+		&& render.settings
+		&& Array.isArray(render.settings.aside)
+	) {
 		// A translation carries words only: each card keeps its own numbering and tone.
-		settings.aside = render.settings.aside.map((card, index) => cardIn(card, words.aside[index]))
+		settings.aside = render.settings.aside.map((card, index) =>
+			cardIn(card, words.aside[index]),
+		)
 	}
-	if (words.stepButtons && typeof words.stepButtons === 'object' && render.settings && render.settings.stepButtons) {
+	if (
+		words.stepButtons
+		&& typeof words.stepButtons === 'object'
+		&& render.settings
+		&& render.settings.stepButtons
+	) {
 		settings.stepButtons = Object.fromEntries(
-			Object.entries(render.settings.stepButtons).map(([id, own]) => [id, mergedButtons(own, words.stepButtons[id])]),
+			Object.entries(render.settings.stepButtons).map(([id, own]) => [
+				id,
+				mergedButtons(own, words.stepButtons[id]),
+			]),
 		)
 	}
 	if (words.confirmation && typeof words.confirmation === 'object') {
-		settings.confirmation = confirmationIn(settings.confirmation, words.confirmation)
+		settings.confirmation = confirmationIn(
+			settings.confirmation,
+			words.confirmation,
+		)
 	}
 	out.settings = settings
 	return out

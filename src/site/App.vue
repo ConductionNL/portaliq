@@ -293,7 +293,9 @@
 						<!-- Edit mode on a Mijn page: the editor mounts in place of the
 				     signed-in area, without a resident session (mijn-pages-on-grid REQ-MPG-006). -->
 						<div
-							v-else-if="accountRoute && editMode && editing && editing.mijn"
+							v-else-if="
+								accountRoute && editMode && editing && editing.mijn
+							"
 							data-testid="site-edit-host">
 							<p v-if="editorStatus" class="container" role="status">
 								{{ editorStatus }}
@@ -626,7 +628,9 @@
 			same buildiq square, last in the document. It renders nothing at
 			all until the probe has said yes — see `refreshEditingContext`.
 		-->
-		<div v-if="editing && !headerHasBrandHeader" class="container pq-site__beheer">
+		<div
+			v-if="editing && !headerHasBrandHeader"
+			class="container pq-site__beheer">
 			<SiteBuildiqSquare
 				:context="editing"
 				:editing="editingPage"
@@ -756,7 +760,10 @@ import {
 import { menuRouteOf, subjectCrumbs, subjectOf } from './lib/subjectTrail.js'
 import { isSurveyRoute, surveyAnchor } from './lib/surveyRoute.js'
 import { hasWayInLink, waysInFrom } from './lib/waysInBoot.js'
-import { loadWaysInTranslator, waysInTranslatorLib } from './lib/waysInTranslatorLoader.js'
+import {
+	loadWaysInTranslator,
+	waysInTranslatorLib,
+} from './lib/waysInTranslatorLoader.js'
 import { openRecordEntry } from './pages/collections/index.js'
 import { confirmEmailFromLink, contactPromptWanted } from './pages/e/index.js'
 import { TASK_STORAGE_KEY } from './pages/inbox/taskStorage.js'
@@ -796,7 +803,10 @@ const AccountArea = defineAsyncComponent(() =>
 // The acting-for chooser in the header, only for a portal that puts it there
 // and a signed-in resident (residentMenu.actingForInHeader).
 const ActingForBar = defineAsyncComponent(
-	() => import(/* webpackChunkName: "account" */ './components/mijn/ActingForBar.vue'),
+	() =>
+		import(
+			/* webpackChunkName: "account" */ './components/mijn/ActingForBar.vue'
+		),
 )
 
 // A page names an article only on campaign pages; its block loads then.
@@ -820,7 +830,10 @@ const ContributionPage = defineAsyncComponent(
 	() => import('./components/ContributionPage.vue'),
 )
 const SiteBuildiqSquare = defineAsyncComponent(
-	() => import(/* webpackChunkName: "buildiq-square" */ './components/SiteBuildiqSquare.vue'),
+	() =>
+		import(
+			/* webpackChunkName: "buildiq-square" */ './components/SiteBuildiqSquare.vue'
+		),
 )
 // The warning before an inactivity sign-out shows only once a session goes
 // idle, so it loads then and the site entry stays inside its size budget.
@@ -867,10 +880,9 @@ const GuestActionPage = defineAsyncComponent(
 // when the address carries one.
 // With the ways-in translator it is handed (`waysInT`), which loads beside it.
 const WayInLink = defineAsyncComponent(() =>
-	Promise.all([
-		import('./components/WayInLink.vue'),
-		loadWaysInTranslator(),
-	]).then(([component]) => component),
+	Promise.all([import('./components/WayInLink.vue'), loadWaysInTranslator()]).then(
+		([component]) => component,
+	),
 )
 
 /**
@@ -1144,7 +1156,12 @@ export default {
 				// Signed out, the own area is the sign-in page.
 				if (!this.session) {
 					// A sign-in page that says `breadcrumb: false` stands without a trail (board kvk/PtSignIn).
-					if (authenticationIn(this.site?.authentication, this.site?.locale).signInPage?.breadcrumb === false) {
+					if (
+						authenticationIn(
+							this.site?.authentication,
+							this.site?.locale,
+						).signInPage?.breadcrumb === false
+					) {
 						return []
 					}
 					return signInCrumbs(this.route, this.t, this.hrefForRoute)
@@ -1166,10 +1183,10 @@ export default {
 			const named = this.subject
 				? null
 				: authoredTrail(
-					this.page && this.page.body,
-					{ route: this.route, label: this.page && this.page.title },
-					(route) => this.hrefForRoute(route),
-				)
+						this.page && this.page.body,
+						{ route: this.route, label: this.page && this.page.title },
+						(route) => this.hrefForRoute(route),
+					)
 			if (named !== null) {
 				return named
 			}
@@ -1447,9 +1464,9 @@ export default {
 				// From the menu's own chunk: this source is read only with it.
 				themeCases: this.residentMenuLib
 					? this.residentMenuLib.themeCaseCounts(
-						this.account?.contributions?.contributions,
-						this.recordRows,
-					)
+							this.account?.contributions?.contributions,
+							this.recordRows,
+						)
 					: {},
 
 				area: this.accountLabel,
@@ -1472,7 +1489,10 @@ export default {
 					// `/mijn` (site-resident-menu), so both menus read alike.
 					residentGroups:
 						this.session && this.nav.length > 0 && this.residentMenuLib
-							? this.residentMenuLib.residentMenuGroups(this.nav, this.residentMenuSource)
+							? this.residentMenuLib.residentMenuGroups(
+									this.nav,
+									this.residentMenuSource,
+								)
 							: [],
 					menus: menusWithAddresses(
 						headerMenusOf(this.menus),
@@ -1550,7 +1570,11 @@ export default {
 		 * @return {boolean}
 		 */
 		editingPage() {
-			return Boolean(this.editMode && this.editing && (this.editing.pageId || this.editing.mijn))
+			return Boolean(
+				this.editMode
+				&& this.editing
+				&& (this.editing.pageId || this.editing.mijn),
+			)
 		},
 
 		/**
@@ -1561,7 +1585,9 @@ export default {
 		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
 		 */
 		headerHasBrandHeader() {
-			return (this.regions?.header || []).some((block) => block && block.widgetKey === 'brandHeader')
+			return (this.regions?.header || []).some(
+				(block) => block && block.widgetKey === 'brandHeader',
+			)
 		},
 
 		/**
@@ -1755,7 +1781,11 @@ export default {
 		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-word-the-sites-own-strings
 		 */
 		accountLabel() {
-			return portalTextIn(this.site?.accountLabel, this.site?.accountLabels, this.locale)
+			return portalTextIn(
+				this.site?.accountLabel,
+				this.site?.accountLabels,
+				this.locale,
+			)
 		},
 
 		/**
@@ -1833,7 +1863,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 */
 		nav() {
-			if (!this.session || !this.account.contributions || !this.residentMenuLib) {
+			if (
+				!this.session
+				|| !this.account.contributions
+				|| !this.residentMenuLib
+			) {
 				return []
 			}
 			// A portal may name a contributed page its own way (residentMenu.labels).
@@ -2673,7 +2707,9 @@ export default {
 				return
 			}
 			try {
-				const lib = await import(/* webpackChunkName: "resident-menu" */ './lib/residentMenu.js')
+				const lib = await import(
+					/* webpackChunkName: "resident-menu" */ './lib/residentMenu.js'
+				)
 				this.residentMenuLib = markRaw({ ...lib })
 			} catch {
 				// The page still renders; only the own menu stays away until
@@ -2713,12 +2749,12 @@ export default {
 			this.followAccountRoute()
 			this.recordRows = this.residentMenuLib
 				? await this.residentMenuLib.loadPerRecordRows(
-					this.residentMenuLib.withPortalBadges(
-						contributions?.contributions,
-						this.site?.residentMenu?.badges,
-					),
-					this.api,
-				)
+						this.residentMenuLib.withPortalBadges(
+							contributions?.contributions,
+							this.site?.residentMenu?.badges,
+						),
+						this.api,
+					)
 				: {}
 			// The count beside "My tasks", from the same reads that page lists:
 			// the portal's tasks and what the apps ask in their tasks blocks.
@@ -2746,18 +2782,26 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 		 */
 		async myTasksCount(contributions) {
-			if (shellSections({ session: this.session, ...this.account }).tasks !== true) {
+			if (
+				shellSections({ session: this.session, ...this.account }).tasks
+				!== true
+			) {
 				return 0
 			}
-			const portal = typeof this.api.fetchTasks === 'function' && this.residentMenuLib
-				? this.residentMenuLib.openTaskCount(await this.api.fetchTasks().catch(() => null))
-				: 0
+			const portal =
+				typeof this.api.fetchTasks === 'function' && this.residentMenuLib
+					? this.residentMenuLib.openTaskCount(
+							await this.api.fetchTasks().catch(() => null),
+						)
+					: 0
 			// The tasks page's own chunk: the shell's entry stays as small as it was.
-			const { contributedTaskCount } = await import('./pages/inbox/contributedTasks.js')
+			const { contributedTaskCount } =
+				await import('./pages/inbox/contributedTasks.js')
 			const apps = await contributedTaskCount(
 				contributions,
 				typeof this.api.fetchCollection === 'function'
-					? (collection, options) => this.api.fetchCollection(collection, options)
+					? (collection, options) =>
+							this.api.fetchCollection(collection, options)
 					: null,
 			).catch(() => 0)
 			return portal + apps
@@ -3489,12 +3533,17 @@ export default {
 			const unnamed = unnamedParentRoutes(route, (parent) =>
 				menuLabelFor(this.menus, parent),
 			)
-			if (unnamed.length === 0 || this.parentTitlesLocale === this.chosenLocale) {
+			if (
+				unnamed.length === 0
+				|| this.parentTitlesLocale === this.chosenLocale
+			) {
 				return
 			}
 			const locale = this.chosenLocale
 			try {
-				const titles = pageTitlesByRoute(await fetchPages(this.portalSlug, locale))
+				const titles = pageTitlesByRoute(
+					await fetchPages(this.portalSlug, locale),
+				)
 				this.parentTitles = titles
 				this.parentTitlesLocale = locale
 			} catch {
@@ -3594,7 +3643,10 @@ export default {
 		 */
 		async onBuildiqAction(key) {
 			if (this.editMode) {
-				if (this.unmountEditor && typeof this.unmountEditor.command === 'function') {
+				if (
+					this.unmountEditor
+					&& typeof this.unmountEditor.command === 'function'
+				) {
 					this.unmountEditor.command(key)
 				}
 				return
@@ -3615,10 +3667,17 @@ export default {
 		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-site-address-must-open-edit-mode-with-cn_edit1-req-pgw-005
 		 */
 		async openEditModeFromAddress() {
-			if (typeof window === 'undefined' || !asksForEditMode(window.location.search)) {
+			if (
+				typeof window === 'undefined'
+				|| !asksForEditMode(window.location.search)
+			) {
 				return
 			}
-			window.history.replaceState(window.history.state, '', withoutEditParameter(window.location.href))
+			window.history.replaceState(
+				window.history.state,
+				'',
+				withoutEditParameter(window.location.href),
+			)
 			if (this.editing && (this.editing.pageId || this.editing.mijn)) {
 				await this.enterEditMode()
 			}

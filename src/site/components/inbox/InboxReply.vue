@@ -19,7 +19,10 @@
 		:is="inline ? 'section' : 'div'"
 		:id="inline ? base : undefined"
 		class="pq-inbox-reply"
-		:class="{ 'pq-inbox-reply--page': inline, 'pq-inbox-reply--compact': compact }"
+		:class="{
+			'pq-inbox-reply--page': inline,
+			'pq-inbox-reply--compact': compact,
+		}"
 		:aria-labelledby="inline ? `${base}-heading` : undefined"
 		data-testid="inbox-reply">
 		<button
@@ -60,7 +63,9 @@
 				<label
 					class="utrecht-form-label"
 					:for="`${base}-${question.name}`"
-					>{{ compact && question.long ? words.yourAnswer : question.label }}</label
+					>{{
+						compact && question.long ? words.yourAnswer : question.label
+					}}</label
 				>
 				<textarea
 					v-if="question.long"
@@ -116,7 +121,13 @@
 					class="utrecht-button utrecht-button--primary-action"
 					:disabled="sending"
 					data-testid="inbox-reply-send">
-					{{ compact ? words.sendAnswer : inline ? words.sendReply : words.send }}
+					{{
+						compact
+							? words.sendAnswer
+							: inline
+								? words.sendReply
+								: words.send
+					}}
 				</button>
 				<button
 					v-if="!inline"
@@ -269,9 +280,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-10-09-inbox-reply-with-attachments/tasks.md#t05
 		 */
 		words() {
-			return STRINGS[
-				readsEnglish(this.locale) ? 'en' : 'nl'
-			]
+			return STRINGS[readsEnglish(this.locale) ? 'en' : 'nl']
 		},
 
 		/**

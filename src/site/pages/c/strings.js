@@ -32,7 +32,8 @@ export default {
 		Copied: 'Gekopieerd',
 		'Hide now': 'Verberg nu',
 		'Hides in {time}': 'Verdwijnt over {time}',
-		'Hidden. It is not shown again here.': 'Verborgen. Het wordt hier niet opnieuw getoond.',
+		'Hidden. It is not shown again here.':
+			'Verborgen. Het wordt hier niet opnieuw getoond.',
 		Send: 'Versturen',
 		Sign: 'Ondertekenen',
 		'Decline to sign': 'Ondertekenen weigeren',

@@ -60,16 +60,21 @@ export default {
 		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-the-domain-and-sign-in-settings-and-asks-to-change-them-req-ces-010
 		 */
 		items() {
-			const format = new Intl.DateTimeFormat(dateLocale(this.mijn?.locale || this.locale), {
-				day: 'numeric',
-				month: 'long',
-				year: 'numeric',
-			})
+			const format = new Intl.DateTimeFormat(
+				dateLocale(this.mijn?.locale || this.locale),
+				{
+					day: 'numeric',
+					month: 'long',
+					year: 'numeric',
+				},
+			)
 			return domainItems(
 				domainRecord(this.rows, this.routeParam),
 				this.tr,
 				(value) => {
-					const date = new Date(typeof value === 'string' ? value : Number.NaN)
+					const date = new Date(
+						typeof value === 'string' ? value : Number.NaN,
+					)
 					return Number.isNaN(date.getTime()) ? '' : format.format(date)
 				},
 			)

@@ -60,7 +60,10 @@ export function appointmentLine(appointment, locale = 'nl') {
 	}
 	const language = textLanguage(locale, LANGUAGES)
 	const tag = formatTag(language, LANGUAGES)
-	const day = new Intl.DateTimeFormat(tag, { day: 'numeric', month: 'long' }).format(date)
+	const day = new Intl.DateTimeFormat(tag, {
+		day: 'numeric',
+		month: 'long',
+	}).format(date)
 	let when = day
 	if (timed(appointment?.start, date)) {
 		const hh = String(date.getHours()).padStart(2, '0')
@@ -89,7 +92,9 @@ export function appointmentTile(appointment, locale = 'nl') {
 		String(date.getDate()).padStart(2, '0'),
 	].join('-')
 	return {
-		month: new Intl.DateTimeFormat(tag, { month: 'short' }).format(date).replace('.', ''),
+		month: new Intl.DateTimeFormat(tag, { month: 'short' })
+			.format(date)
+			.replace('.', ''),
 		day: String(date.getDate()),
 		datetime,
 	}
@@ -122,7 +127,10 @@ export function appointmentBadge(appointment, tr, today = new Date()) {
  * @param {{tr: (key: string) => string, locale?: string, today?: Date}} context The translator, the page language and now.
  * @return {Array<object>} The rows.
  */
-export function appointmentRows(appointments, { tr, locale = 'nl', today = new Date() } = {}) {
+export function appointmentRows(
+	appointments,
+	{ tr, locale = 'nl', today = new Date() } = {},
+) {
 	return (Array.isArray(appointments) ? appointments : [])
 		.filter((one) => String(one?.title || '').trim() !== '')
 		.map((one, index) => ({

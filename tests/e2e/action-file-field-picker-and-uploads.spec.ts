@@ -67,8 +67,14 @@ async function seed(
 	schema: string,
 	data: Record<string, unknown>,
 ): Promise<void> {
-	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: ADMIN, data })
-	expect(res.ok(), `OpenRegister must store the ${schema}: ${await res.text()}`).toBeTruthy()
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+		headers: ADMIN,
+		data,
+	})
+	expect(
+		res.ok(),
+		`OpenRegister must store the ${schema}: ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	created.push(`${schema}/${(body.id ?? body['@self']?.id) as string}`)
 }
@@ -86,29 +92,45 @@ async function openForm(page: Page, request: APIRequestContext): Promise<Locator
 			label: `Inleveren ${STAMP}`,
 			audience: AUDIENCE,
 			status: 'active',
-			actions: [{
-				id: ACTION,
-				type: 'create',
-				label: `Nieuw werk ${STAMP}`,
-				register: 'portaliq',
-				schema: 'portalCase',
-				scopeField: 'subjectRef',
-				subjectField: 'subjectRef',
-				fields: ['reference', 'termNote'],
-				fieldConfigs: {
-					reference: { label: 'Titel' },
-					termNote: { label: 'Bijlage', type: 'file', multiple: true, accept: ['.pdf'] },
+			actions: [
+				{
+					id: ACTION,
+					type: 'create',
+					label: `Nieuw werk ${STAMP}`,
+					register: 'portaliq',
+					schema: 'portalCase',
+					scopeField: 'subjectRef',
+					subjectField: 'subjectRef',
+					fields: ['reference', 'termNote'],
+					fieldConfigs: {
+						reference: { label: 'Titel' },
+						termNote: {
+							label: 'Bijlage',
+							type: 'file',
+							multiple: true,
+							accept: ['.pdf'],
+						},
+					},
+					confirmation: { title: `Wij hebben je werk ontvangen ${STAMP}` },
+					submitLabel: 'Inleveren',
 				},
-				confirmation: { title: `Wij hebben je werk ontvangen ${STAMP}` },
-				submitLabel: 'Inleveren',
-			}],
-			pages: [{ id: ACTION, label: PAGE_LABEL, blocks: [{ type: 'action', action: ACTION }] }],
+			],
+			pages: [
+				{
+					id: ACTION,
+					label: PAGE_LABEL,
+					blocks: [{ type: 'action', action: ACTION }],
+				},
+			],
 		})
 	}
 	const token = await devLogin(request, SUBJECT, AUDIENCE, ORGANISATION)
 	await seedSiteSession(page, token)
 	await page.goto(siteAddress())
-	const link = page.getByTestId('site-resident-menu-link').filter({ hasText: PAGE_LABEL }).first()
+	const link = page
+		.getByTestId('site-resident-menu-link')
+		.filter({ hasText: PAGE_LABEL })
+		.first()
 	await expect(link).toBeVisible({ timeout: 30_000 })
 	await link.click()
 	const form = page.getByTestId('schema-form')
@@ -116,23 +138,35 @@ async function openForm(page: Page, request: APIRequestContext): Promise<Locator
 	return form
 }
 
-test.describe('a file field on an app\'s form', () => {
+test.describe("a file field on an app's form", () => {
 	test.describe.configure({ mode: 'serial' })
 
 	test.afterAll(async ({ request }) => {
 		for (const ref of created.splice(0).reverse()) {
 			await request.delete(`${OR_OBJECTS}/${ref}`, { headers: ADMIN })
 		}
-		const res = await request.get(`${OR_OBJECTS}/portalCase?subjectRef=${SUBJECT}&_limit=20`, { headers: ADMIN })
+		const res = await request.get(
+			`${OR_OBJECTS}/portalCase?subjectRef=${SUBJECT}&_limit=20`,
+			{ headers: ADMIN },
+		)
 		if (res.ok()) {
-			for (const row of ((await res.json()).results ?? []) as Array<Record<string, unknown>>) {
-				const id = (row.id ?? (row['@self'] as Record<string, unknown> | undefined)?.id) as string
-				await request.delete(`${OR_OBJECTS}/portalCase/${id}`, { headers: ADMIN })
+			for (const row of ((await res.json()).results ?? []) as Array<
+				Record<string, unknown>
+			>) {
+				const id = (row.id
+					?? (row['@self'] as Record<string, unknown> | undefined)
+						?.id) as string
+				await request.delete(`${OR_OBJECTS}/portalCase/${id}`, {
+					headers: ADMIN,
+				})
 			}
 		}
 	})
 
-	test('the field is a labelled file picker, not a text box', async ({ page, request }) => {
+	test('the field is a labelled file picker, not a text box', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::the-form-renders-a-picker-not-a-text-box
 		const form = await openForm(page, request)
 		const picker = form.getByTestId('schema-field-termNote').locator('input')
@@ -140,36 +174,62 @@ test.describe('a file field on an app\'s form', () => {
 		await expect(picker).toHaveAttribute('type', 'file')
 		await expect(picker).toHaveAttribute('multiple', '')
 		await expect(picker).toHaveAttribute('accept', '.pdf')
-		await expect(form.getByTestId('schema-field-termNote')).toContainText('Bijlage')
+		await expect(form.getByTestId('schema-field-termNote')).toContainText(
+			'Bijlage',
+		)
 	})
 
-	test('the record is made first, each file goes to it, and a refused one is named', async ({ page, request }) => {
+	test('the record is made first, each file goes to it, and a refused one is named', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::create-first-then-upload-each-file
 		const form = await openForm(page, request)
 		const sent: Request[] = []
 		page.on('request', (req) => {
-			if (req.method() === 'POST' && req.url().includes('/portal/api/collections/portaliq/portalCase')) {
+			if (
+				req.method() === 'POST'
+				&& req.url().includes('/portal/api/collections/portaliq/portalCase')
+			) {
 				sent.push(req)
 			}
 		})
 		await form.getByLabel('Titel').fill(`Werkstuk ${STAMP}`)
-		await form.getByTestId('schema-field-termNote').locator('input').setInputFiles([
-			{ name: 'notities.txt', mimeType: 'text/plain', buffer: Buffer.from('Mijn aantekeningen.') },
-			{ name: 'essay.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%%EOF\n') },
-		])
+		await form
+			.getByTestId('schema-field-termNote')
+			.locator('input')
+			.setInputFiles([
+				{
+					name: 'notities.txt',
+					mimeType: 'text/plain',
+					buffer: Buffer.from('Mijn aantekeningen.'),
+				},
+				{
+					name: 'essay.pdf',
+					mimeType: 'application/pdf',
+					buffer: Buffer.from('%PDF-1.4\n%%EOF\n'),
+				},
+			])
 		await form.getByTestId('schema-form-submit').click()
 
 		// The record is kept, and the file that did not attach is named.
 		const contribution = page.getByTestId('contribution-page')
-		await expect(contribution).toContainText('Opgeslagen, maar deze bestanden zijn niet toegevoegd: notities.txt', { timeout: 30_000 })
+		await expect(contribution).toContainText(
+			'Opgeslagen, maar deze bestanden zijn niet toegevoegd: notities.txt',
+			{ timeout: 30_000 },
+		)
 		await expect(contribution).not.toContainText('essay.pdf')
 
 		// The create came first, without the file field; both uploads went to the record it made.
 		await expect.poll(() => sent.length).toBe(3)
 		const create = sent[0]
 		expect(create.url()).toContain(`actionId=${ACTION}`)
-		expect(Object.keys((create.postDataJSON() ?? {}) as Record<string, unknown>)).not.toContain('termNote')
-		const id = ((await (await create.response())?.json()) as { object: { id: string } }).object.id
+		expect(
+			Object.keys((create.postDataJSON() ?? {}) as Record<string, unknown>),
+		).not.toContain('termNote')
+		const id = (
+			(await (await create.response())?.json()) as { object: { id: string } }
+		).object.id
 		for (const upload of sent.slice(1)) {
 			expect(upload.url()).toContain(`/portalCase/${id}/fields/termNote`)
 		}

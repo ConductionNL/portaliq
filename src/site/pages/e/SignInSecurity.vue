@@ -32,10 +32,18 @@
 				v-if="byEmailLink"
 				class="utrecht-paragraph"
 				data-testid="signin-email-link-intro">
-				{{ t('You sign in with a link we send to your e-mail address. There is no password to forget or to steal. A link works for 15 minutes and once.') }}
+				{{
+					t(
+						'You sign in with a link we send to your e-mail address. There is no password to forget or to steal. A link works for 15 minutes and once.',
+					)
+				}}
 			</p>
 			<p class="utrecht-paragraph">
-				{{ t('These are the devices you are signed in on. Sign out on a device you no longer use.') }}
+				{{
+					t(
+						'These are the devices you are signed in on. Sign out on a device you no longer use.',
+					)
+				}}
 			</p>
 			<ul class="pq-signin-security__devices" data-testid="signin-devices">
 				<li
@@ -51,13 +59,17 @@
 					<span
 						v-if="row.current"
 						class="pq-signin-security__this"
-						data-testid="signin-device-this">{{ t('This device') }}</span>
+						data-testid="signin-device-this"
+						>{{ t('This device') }}</span
+					>
 					<button
 						v-else
 						type="button"
 						class="utrecht-button utrecht-button--subtle"
 						:disabled="busy"
-						:aria-label="t('Sign out on {device}', { device: title(row) })"
+						:aria-label="
+							t('Sign out on {device}', { device: title(row) })
+						"
 						data-testid="signin-device-signout"
 						@click="signOut(row)">
 						{{ t('Sign out') }}
@@ -80,7 +92,11 @@
 					@click="signOutEverywhere">
 					{{ t('Sign out everywhere') }}
 				</button>
-				<span class="pq-signin-security__meta">{{ t('Is there a device you do not recognise? Sign out everywhere and call us.') }}</span>
+				<span class="pq-signin-security__meta">{{
+					t(
+						'Is there a device you do not recognise? Sign out everywhere and call us.',
+					)
+				}}</span>
 			</p>
 		</template>
 	</section>
@@ -110,7 +126,12 @@ export default {
 	emits: ['removed'],
 
 	data() {
-		return { devices: this.initialDevices, busy: false, notice: null, live: true }
+		return {
+			devices: this.initialDevices,
+			busy: false,
+			notice: null,
+			live: true,
+		}
 	},
 
 	computed: {
@@ -166,8 +187,14 @@ export default {
 			const device = this.title(row)
 			const answer = await this.api.signOutDevice(row.id)
 			this.notice = answer?.ok
-				? { role: 'status', text: this.t('{device} is signed out.', { device }) }
-				: { role: 'alert', text: this.t('The device could not be signed out.') }
+				? {
+						role: 'status',
+						text: this.t('{device} is signed out.', { device }),
+					}
+				: {
+						role: 'alert',
+						text: this.t('The device could not be signed out.'),
+					}
 			await this.load()
 			this.busy = false
 		},
@@ -186,7 +213,10 @@ export default {
 				this.$emit('removed')
 				return
 			}
-			this.notice = { role: 'alert', text: this.t('Not every device could be signed out. Try again.') }
+			this.notice = {
+				role: 'alert',
+				text: this.t('Not every device could be signed out. Try again.'),
+			}
 			await this.load()
 			this.busy = false
 		},

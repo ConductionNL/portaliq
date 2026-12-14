@@ -16,7 +16,8 @@ export const metaOf = {
 	label: 'Recent changes to your environment',
 	nlds: 'Data Badge',
 	synonyms: ['wijzigingen', 'storingen', 'updates', 'omgeving', 'changes'],
-	description: 'The latest changes to your own environment, newest first, incidents marked apart.',
+	description:
+		'The latest changes to your own environment, newest first, incidents marked apart.',
 	sampleContent: {
 		label: 'Laatste wijzigingen',
 		app: 'stackiq',

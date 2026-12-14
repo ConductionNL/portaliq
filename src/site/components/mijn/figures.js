@@ -22,7 +22,8 @@ export const DEFAULT_EMPTY = '–'
  */
 function textIn(text, texts, locale) {
 	const lang = String(locale || '')
-	const all = texts && typeof texts === 'object' && !Array.isArray(texts) ? texts : {}
+	const all =
+		texts && typeof texts === 'object' && !Array.isArray(texts) ? texts : {}
 	const own = all[lang] ?? all[lang.split('-')[0]]
 	if (typeof own === 'string' && own !== '') {
 		return own
@@ -45,11 +46,12 @@ export function sourceOf(source) {
 	if (collection === '') {
 		return null
 	}
-	const where = source.where
+	const where =
+		source.where
 		&& typeof source.where.field === 'string'
 		&& Array.isArray(source.where.in)
-		? { field: source.where.field, in: source.where.in.map(String) }
-		: null
+			? { field: source.where.field, in: source.where.in.map(String) }
+			: null
 	return {
 		app: typeof source.app === 'string' ? source.app : '',
 		collection,
@@ -71,9 +73,13 @@ export function figuresIn(figures, locale) {
 		.map((figure, i) => {
 			const label = textIn(figure?.label, figure?.labels, locale)
 			return {
-				key: typeof figure?.key === 'string' && figure.key !== '' ? figure.key : `figure-${i}`,
+				key:
+					typeof figure?.key === 'string' && figure.key !== ''
+						? figure.key
+						: `figure-${i}`,
 				label,
-				empty: textIn(figure?.empty, figure?.empties, locale) || DEFAULT_EMPTY,
+				empty:
+					textIn(figure?.empty, figure?.empties, locale) || DEFAULT_EMPTY,
 				note: textIn(figure?.note, figure?.notes, locale),
 				state: textIn(figure?.state, figure?.states, locale),
 				source: sourceOf(figure?.source),
@@ -108,7 +114,9 @@ export function figureValueOf(figure, rows, failed = false) {
 			: empty
 	}
 	const matching = source.where
-		? rows.filter((row) => source.where.in.includes(String(row?.[source.where.field] ?? '')))
+		? rows.filter((row) =>
+				source.where.in.includes(String(row?.[source.where.field] ?? '')),
+			)
 		: rows
 	return { value: String(matching.length), known: true }
 }
@@ -124,7 +132,10 @@ export function figureSources(figures) {
 	for (const figure of Array.isArray(figures) ? figures : []) {
 		const source = figure?.source
 		if (source) {
-			seen.set(`${source.app}:${source.collection}`, { app: source.app, collection: source.collection })
+			seen.set(`${source.app}:${source.collection}`, {
+				app: source.app,
+				collection: source.collection,
+			})
 		}
 	}
 	return [...seen.values()]
@@ -143,9 +154,11 @@ export function figureCollectionOf(source, contributions) {
 	if (!source || !source.collection) {
 		return null
 	}
-	const contribution = (Array.isArray(contributions) ? contributions : [])
-		.find((one) => one?.app === source.app)
-	const collection = (contribution?.collections || [])
-		.find((one) => one?.id === source.collection)
+	const contribution = (Array.isArray(contributions) ? contributions : []).find(
+		(one) => one?.app === source.app,
+	)
+	const collection = (contribution?.collections || []).find(
+		(one) => one?.id === source.collection,
+	)
 	return collection || null
 }

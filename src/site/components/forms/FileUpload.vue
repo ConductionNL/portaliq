@@ -18,36 +18,38 @@
 			@dragover="over"
 			@dragleave="dragging = false"
 			@drop="drop">
-			<span v-if="dropText" class="pq-file-upload__drop-text">{{ dropText }}</span>
-		<input
-			:id="id"
-			ref="input"
-			:key="inputKey"
-			type="file"
-			class="pq-file-upload__input"
-			:multiple="multiple"
-			:accept="accept || undefined"
-			:disabled="disabled"
-			:aria-required="required ? 'true' : undefined"
-			:aria-invalid="invalid ? 'true' : undefined"
-			:aria-labelledby="`${labelledBy} ${id}-button`.trim()"
-			:aria-describedby="describedByAll"
-			@change="pick($event.target.files)" />
-		<label
-			:id="`${id}-button`"
-			:for="id"
-			class="utrecht-button utrecht-button--secondary-action pq-file-upload__button"
-			data-testid="file-upload-button">
-			<svg
-				v-if="dropText"
-				class="pq-file-upload__icon"
-				viewBox="0 0 24 24"
-				aria-hidden="true"
-				focusable="false">
-				<path d="M9,16V10H5L12,3L19,10H15V16H9M5,20V18H19V20H5Z" />
-			</svg>
-			{{ buttonLabel }}
-		</label>
+			<span v-if="dropText" class="pq-file-upload__drop-text">{{
+				dropText
+			}}</span>
+			<input
+				:id="id"
+				ref="input"
+				:key="inputKey"
+				type="file"
+				class="pq-file-upload__input"
+				:multiple="multiple"
+				:accept="accept || undefined"
+				:disabled="disabled"
+				:aria-required="required ? 'true' : undefined"
+				:aria-invalid="invalid ? 'true' : undefined"
+				:aria-labelledby="`${labelledBy} ${id}-button`.trim()"
+				:aria-describedby="describedByAll"
+				@change="pick($event.target.files)" />
+			<label
+				:id="`${id}-button`"
+				:for="id"
+				class="utrecht-button utrecht-button--secondary-action pq-file-upload__button"
+				data-testid="file-upload-button">
+				<svg
+					v-if="dropText"
+					class="pq-file-upload__icon"
+					viewBox="0 0 24 24"
+					aria-hidden="true"
+					focusable="false">
+					<path d="M9,16V10H5L12,3L19,10H15V16H9M5,20V18H19V20H5Z" />
+				</svg>
+				{{ buttonLabel }}
+			</label>
 		</div>
 		<p
 			v-if="limitText"

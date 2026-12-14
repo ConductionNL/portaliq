@@ -22,7 +22,10 @@ export const EMAIL_LINK = 'email-link'
  * @spec openspec/changes/archive/2026-12-05-sign-out-on-a-device/specs/portal-ways-in/spec.md#requirement-a-resident-sees-where-they-are-signed-in-and-signs-a-device-out-req-iwi-015
  */
 export function signedInByEmailLink(devices) {
-	return Array.isArray(devices) && devices.some((row) => row.current && row.way === EMAIL_LINK)
+	return (
+		Array.isArray(devices)
+		&& devices.some((row) => row.current && row.way === EMAIL_LINK)
+	)
 }
 
 /** The English source string of each device kind. */
@@ -44,9 +47,10 @@ const KINDS = {
  */
 export function deviceTitle(device, t) {
 	const kind = KINDS[device?.kind]
-	const detail = device?.kind === 'phone'
-		? device?.system || device?.browser
-		: device?.browser || device?.system
+	const detail =
+		device?.kind === 'phone'
+			? device?.system || device?.browser
+			: device?.browser || device?.system
 	if (!kind) {
 		return detail ? `${t('Unknown device')}, ${detail}` : t('Unknown device')
 	}
@@ -70,13 +74,17 @@ function moment(value, locale, t, today) {
 	const date = new Date(time)
 	let clock
 	try {
-		clock = new Intl.DateTimeFormat(locale || 'nl', { hour: '2-digit', minute: '2-digit' }).format(date)
+		clock = new Intl.DateTimeFormat(locale || 'nl', {
+			hour: '2-digit',
+			minute: '2-digit',
+		}).format(date)
 	} catch {
 		clock = date.toISOString().slice(11, 16)
 	}
-	const day = date.toDateString() === today.toDateString()
-		? t('today')
-		: dayInYear(value, locale, today)
+	const day =
+		date.toDateString() === today.toDateString()
+			? t('today')
+			: dayInYear(value, locale, today)
 	return `${day} ${clock}`
 }
 
@@ -95,7 +103,10 @@ export function deviceMeta(row, t, locale, today = new Date()) {
 	const when = moment(row?.lastActive, locale, t, today)
 	const date = dayInYear(row?.signedIn, locale, today)
 	if (when && date && row?.way === EMAIL_LINK) {
-		return t('Last active {when} · signed in with the link of {date}', { when, date })
+		return t('Last active {when} · signed in with the link of {date}', {
+			when,
+			date,
+		})
 	}
 	if (when && date) {
 		return t('Last active {when} · signed in on {date}', { when, date })

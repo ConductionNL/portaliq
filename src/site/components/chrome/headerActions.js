@@ -26,7 +26,12 @@ function isRoute(value) {
  * @return {{accountMenu: boolean, actions: Array<{kind: string, route: string, label: string, count: string}>}} The tools.
  */
 export function headerToolsOf(config, ctx) {
-	const t = ctx?.t || ((text, vars) => String(text).replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m)))
+	const t =
+		ctx?.t
+		|| ((text, vars) =>
+			String(text).replace(/\{(\w+)\}/g, (m, k) =>
+				vars && k in vars ? vars[k] : m,
+			))
 	const tools = { accountMenu: false, actions: [] }
 	if (!config || typeof config !== 'object') {
 		return tools
@@ -37,14 +42,20 @@ export function headerToolsOf(config, ctx) {
 		tools.actions.push({
 			kind: 'notifications',
 			route: config.notifications,
-			label: unread > 0
-				? t('Notifications, {count} new', { count: unread })
-				: t('Notifications'),
+			label:
+				unread > 0
+					? t('Notifications, {count} new', { count: unread })
+					: t('Notifications'),
 			count: unread > 0 ? String(unread) : '',
 		})
 	}
 	if (isRoute(config.help)) {
-		tools.actions.push({ kind: 'help', route: config.help, label: t('Help'), count: '' })
+		tools.actions.push({
+			kind: 'help',
+			route: config.help,
+			label: t('Help'),
+			count: '',
+		})
 	}
 	return tools
 }

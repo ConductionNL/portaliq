@@ -460,7 +460,10 @@ export async function runRowAction(
  * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md
  */
 async function sourcedRowAction(api, { collection, rowId, action, answers }) {
-	const result = await api.forwardAction(collection.source.app, action.id, { ...answers, [action.rowField]: rowId })
+	const result = await api.forwardAction(collection.source.app, action.id, {
+		...answers,
+		[action.rowField]: rowId,
+	})
 	if (action.sensitive === true && result.ok) {
 		const revealed = revealedFields(result.body)
 		if (revealed.length > 0) {

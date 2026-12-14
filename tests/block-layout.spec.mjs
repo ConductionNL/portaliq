@@ -379,7 +379,7 @@ test('the Berichtenbox rows take the line "sender · day", a square while unread
 	const inbox = read('src/site/components/mijn/InboxBlock.vue')
 	assert.match(inbox, /v-else-if="plain && lined"/)
 	assert.match(inbox, /'pq-inbox-block__dot--unread': entry\.unread/)
-	assert.match(inbox, /<span v-if="entry\.unread" class="sr-only">/)
+	assert.match(inbox, /<span\s*v-if="\s*entry\.unread\s*"\s*class="\s*sr-only\s*"\s*>\s*/)
 })
 
 // board kvk/PtStatus lists the case's documents without an add button.

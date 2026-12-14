@@ -154,7 +154,10 @@ async function openProposals(page: Page): Promise<void> {
 				}
 				return false
 			},
-			{ message: 'the case page lists Proposals as a tab or under More', timeout: 30_000 },
+			{
+				message: 'the case page lists Proposals as a tab or under More',
+				timeout: 30_000,
+			},
 		)
 		.toBe(true)
 }

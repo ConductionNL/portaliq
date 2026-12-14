@@ -34,7 +34,11 @@ test.describe.configure({ mode: 'serial' })
 test.beforeAll(async ({ request }) => {
 	const res = await request.post(`${OR_OBJECTS}/glossaryTerm`, {
 		headers: HEADERS,
-		data: { term: TERM, definition: 'Een term voor de dialog-shell e2e.', portal: 'dialog-shell-e2e' },
+		data: {
+			term: TERM,
+			definition: 'Een term voor de dialog-shell e2e.',
+			portal: 'dialog-shell-e2e',
+		},
 	})
 	expect(res.ok(), await res.text()).toBeTruthy()
 	const body = await res.json()
@@ -43,7 +47,9 @@ test.beforeAll(async ({ request }) => {
 
 test.afterAll(async ({ request }) => {
 	if (termId) {
-		await request.delete(`${OR_OBJECTS}/glossaryTerm/${termId}`, { headers: HEADERS })
+		await request.delete(`${OR_OBJECTS}/glossaryTerm/${termId}`, {
+			headers: HEADERS,
+		})
 	}
 })
 
@@ -60,7 +66,10 @@ async function openAs(page: Page, path: string): Promise<void> {
 		const original = Storage.prototype.getItem
 		Storage.prototype.getItem = function getItem(key: string) {
 			if (typeof key === 'string') {
-				if (key.startsWith('cn-setup-wizard-dismissed:') || key.startsWith('cn-support-dialog-shown:')) {
+				if (
+					key.startsWith('cn-setup-wizard-dismissed:')
+					|| key.startsWith('cn-support-dialog-shown:')
+				) {
 					return '1'
 				}
 				if (key.startsWith('cn-walkthrough-seen:')) {
@@ -90,18 +99,32 @@ async function expectHeaderLine(dialog: Locator, title: string): Promise<void> {
 	const heading = dialog.locator('[id^="cn-dialog-title"]').first()
 	await expect(heading).toHaveText(title)
 	const titleBox = (await heading.boundingBox())!
-	const closeBox = (await dialog.locator('[data-testid="cn-dialog-close"]').first().boundingBox())!
+	const closeBox = (await dialog
+		.locator('[data-testid="cn-dialog-close"]')
+		.first()
+		.boundingBox())!
 	const closeMiddle = closeBox.y + closeBox.height / 2
-	expect(closeMiddle, 'close on the title line').toBeGreaterThanOrEqual(titleBox.y - 12)
-	expect(closeMiddle, 'close on the title line').toBeLessThanOrEqual(titleBox.y + titleBox.height + 12)
-	expect(closeBox.x, 'close right of the title').toBeGreaterThan(titleBox.x + titleBox.width)
+	expect(closeMiddle, 'close on the title line').toBeGreaterThanOrEqual(
+		titleBox.y - 12,
+	)
+	expect(closeMiddle, 'close on the title line').toBeLessThanOrEqual(
+		titleBox.y + titleBox.height + 12,
+	)
+	expect(closeBox.x, 'close right of the title').toBeGreaterThan(
+		titleBox.x + titleBox.width,
+	)
 }
 
-test('the Glossary delete is a danger confirm on the shell: header line, Cancel first and focused, Escape closes', async ({ page }) => {
+test('the Glossary delete is a danger confirm on the shell: header line, Cancel first and focused, Escape closes', async ({
+	page,
+}) => {
 	await openAs(page, '/glossary')
 	const row = page.locator('tr', { hasText: TERM })
 	await expect(row).toBeVisible({ timeout: 30_000 })
-	await row.getByRole('button', { name: /actions/i }).first().click()
+	await row
+		.getByRole('button', { name: /actions/i })
+		.first()
+		.click()
 	await page.getByRole('menuitem', { name: 'Delete' }).click()
 
 	const confirm = page.getByRole('dialog', { name: 'Delete item', exact: true })
@@ -110,7 +133,9 @@ test('the Glossary delete is a danger confirm on the shell: header line, Cancel 
 
 	const cancel = confirm.getByRole('button', { name: 'Cancel' })
 	const remove = confirm.locator('[data-testid="cn-delete-dialog-confirm"]')
-	expect((await cancel.boundingBox())!.x, 'Cancel left of Delete').toBeLessThan((await remove.boundingBox())!.x)
+	expect((await cancel.boundingBox())!.x, 'Cancel left of Delete').toBeLessThan(
+		(await remove.boundingBox())!.x,
+	)
 
 	// A danger confirm opens on its safe answer.
 	await expect(cancel).toBeFocused()
@@ -120,12 +145,16 @@ test('the Glossary delete is a danger confirm on the shell: header line, Cancel 
 	await expect(row).toBeVisible()
 })
 
-test('New portal draws the shell: kicker, header line, named by its title, Cancel before the primary', async ({ page }) => {
+test('New portal draws the shell: kicker, header line, named by its title, Cancel before the primary', async ({
+	page,
+}) => {
 	await openAs(page, '/portals')
 	await page.getByRole('button', { name: 'New portal' }).click()
 	const dialog = page.getByRole('dialog', { name: 'New portal', exact: true })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
-	await expect(dialog.locator('[data-testid="cn-dialog-eyebrow"]')).toHaveText('Portals')
+	await expect(dialog.locator('[data-testid="cn-dialog-eyebrow"]')).toHaveText(
+		'Portals',
+	)
 	await expectHeaderLine(dialog, 'New portal')
 
 	const buttons = dialog.locator('.dialog__actions button')

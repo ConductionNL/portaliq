@@ -201,14 +201,16 @@ interface Layout {
  * @return the measured layout
  */
 async function measure(page: Page, route: string): Promise<Layout> {
-	await page.goto(
-		`${SITE}?portal=${PORTAL}&route=${encodeURIComponent(route)}`,
-	)
+	await page.goto(`${SITE}?portal=${PORTAL}&route=${encodeURIComponent(route)}`)
 	await expect(page.getByText('Blok breed.')).toBeVisible()
 	await expect(page.getByText('Blok smal.')).toBeVisible()
 	return await page.evaluate(() => {
-		const wide = document.querySelector('[data-testid="widget-breed"]') as HTMLElement
-		const narrow = document.querySelector('[data-testid="widget-smal"]') as HTMLElement
+		const wide = document.querySelector(
+			'[data-testid="widget-breed"]',
+		) as HTMLElement
+		const narrow = document.querySelector(
+			'[data-testid="widget-smal"]',
+		) as HTMLElement
 		const grid = wide.closest('.pq-grid') as HTMLElement
 		const style = getComputedStyle(grid)
 		// The set's own gap, resolved where the grid resolves it.
@@ -270,9 +272,7 @@ test('a portal with menus 0 and 2 has one footer column and no legal strip', asy
 	page,
 }) => {
 	// @e2e portaliq-cms::one-footer-menu
-	await page.goto(
-		`${SITE}?portal=${PORTAL}&route=${encodeURIComponent(PLAIN)}`,
-	)
+	await page.goto(`${SITE}?portal=${PORTAL}&route=${encodeURIComponent(PLAIN)}`)
 	await expect(page.getByText('Blok breed.')).toBeVisible()
 
 	const header = page.getByRole('banner')
@@ -282,15 +282,21 @@ test('a portal with menus 0 and 2 has one footer column and no legal strip', asy
 	const columns = page.getByTestId('site-footer-menu')
 	await expect(columns).toHaveCount(1)
 	await expect(columns.first()).toContainText('Organisatie')
-	await expect(columns.first().getByRole('link', { name: 'Organisatie een' })).toBeVisible()
-	await expect(columns.first().getByRole('link', { name: 'Organisatie twee' })).toBeVisible()
+	await expect(
+		columns.first().getByRole('link', { name: 'Organisatie een' }),
+	).toBeVisible()
+	await expect(
+		columns.first().getByRole('link', { name: 'Organisatie twee' }),
+	).toBeVisible()
 
 	// No menu becomes the legal strip. What is left under the footer is the
 	// accessibility statement link every portal carries (REQ-SAS-002), and
 	// nothing of menu 2.
 	const strip = page.getByTestId('site-subfooter-menu')
 	await expect(strip.getByRole('link')).toHaveCount(1)
-	await expect(strip.getByRole('link', { name: /toegankelijkheid|accessibility/i })).toBeVisible()
+	await expect(
+		strip.getByRole('link', { name: /toegankelijkheid|accessibility/i }),
+	).toBeVisible()
 	await expect(strip.getByText('Organisatie een')).toHaveCount(0)
 	await expect(strip.getByText('Organisatie twee')).toHaveCount(0)
 	await expect(page.getByTestId('site-footer')).not.toContainText('Kop een')

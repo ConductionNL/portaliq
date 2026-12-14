@@ -79,7 +79,10 @@ async function seed(
 	data: Record<string, unknown>,
 ): Promise<void> {
 	const res = await api.post(`${OBJECTS}/${schema}`, { data })
-	expect(res.ok(), `creating a ${schema} failed: ${res.status()} ${await res.text()}`).toBe(true)
+	expect(
+		res.ok(),
+		`creating a ${schema} failed: ${res.status()} ${await res.text()}`,
+	).toBe(true)
 	const row = await res.json()
 	const id = row['@self']?.id ?? row.id
 	expect(id, `a created ${schema} must report an id`).toBeTruthy()
@@ -93,7 +96,11 @@ async function seed(
  * @param slug its slug
  * @param theme the set it names, '' for none
  */
-async function seedPortal(api: APIRequestContext, slug: string, theme: string): Promise<void> {
+async function seedPortal(
+	api: APIRequestContext,
+	slug: string,
+	theme: string,
+): Promise<void> {
 	await seed(api, 'portal', {
 		title: `Portaal ${slug}`,
 		slug,
@@ -134,7 +141,11 @@ async function seedHeroPage(
 					gridY: 0,
 					gridWidth: 12,
 					gridHeight: 3,
-					props: { title: HERO_TITLE, subtitle: 'Mbo-opleidingen in de regio.', ...extra },
+					props: {
+						title: HERO_TITLE,
+						subtitle: 'Mbo-opleidingen in de regio.',
+						...extra,
+					},
 				},
 			],
 		},
@@ -152,7 +163,10 @@ test.beforeAll(async () => {
 			portal: slug,
 			status: 'published',
 			locale: 'nl',
-			body: { type: 'markdown', markdown: '# Welkom bij de gemeente\n\nHier regelt u uw zaken.' },
+			body: {
+				type: 'markdown',
+				markdown: '# Welkom bij de gemeente\n\nHier regelt u uw zaken.',
+			},
 		})
 	}
 
@@ -190,13 +204,15 @@ test.use({
  */
 async function sheetLinks(page: Page): Promise<string[]> {
 	return page.evaluate(() =>
-		[...document.querySelectorAll('link[rel="stylesheet"]')].map((link) =>
-			new URL((link as HTMLLinkElement).href).pathname,
+		[...document.querySelectorAll('link[rel="stylesheet"]')].map(
+			(link) => new URL((link as HTMLLinkElement).href).pathname,
 		),
 	)
 }
 
-test('the example gemeente set draws its heading and text in Source Sans 3', async ({ page }) => {
+test('the example gemeente set draws its heading and text in Source Sans 3', async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::the-example-gemeente-is-drawn-in-source-sans-3
 	const faces: string[] = []
 	page.on('response', (res) => {
@@ -210,30 +226,43 @@ test('the example gemeente set draws its heading and text in Source Sans 3', asy
 	expect(await sheetLinks(page)).toContain('/apps/thematiq/css/fonts.css')
 
 	const families = await page.evaluate(() => ({
-		heading: getComputedStyle(document.querySelector('.pq-markdown h1') as Element).fontFamily,
-		text: getComputedStyle(document.querySelector('.pq-markdown p') as Element).fontFamily,
+		heading: getComputedStyle(
+			document.querySelector('.pq-markdown h1') as Element,
+		).fontFamily,
+		text: getComputedStyle(document.querySelector('.pq-markdown p') as Element)
+			.fontFamily,
 	}))
 	expect(families.heading).toMatch(/^"?Source Sans 3"?/)
 	expect(families.text).toMatch(/^"?Source Sans 3"?/)
 
 	// Not the fallback: the face itself is loaded, from the theme app.
 	await page.evaluate(() => document.fonts.ready)
-	expect(await page.evaluate(() => document.fonts.check('16px "Source Sans 3"'))).toBe(true)
-	await expect.poll(() => faces.length, { message: 'a Source Sans 3 file is fetched' }).toBeGreaterThan(0)
+	expect(
+		await page.evaluate(() => document.fonts.check('16px "Source Sans 3"')),
+	).toBe(true)
+	await expect
+		.poll(() => faces.length, { message: 'a Source Sans 3 file is fetched' })
+		.toBeGreaterThan(0)
 	expect(faces.every((url) => url.includes('/apps/thematiq/'))).toBe(true)
 })
 
-test('a portal whose theme does not resolve links no bundled faces', async ({ page }) => {
+test('a portal whose theme does not resolve links no bundled faces', async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::no-bundled-faces-no-link
 	await page.goto(`${SITE}?portal=${SLUGS.missing}`)
 	await expect(page.locator('.pq-markdown h1')).toBeVisible()
 	const links = await sheetLinks(page)
-	expect(links.filter((path) => path.endsWith('/apps/thematiq/css/fonts.css'))).toEqual([])
+	expect(
+		links.filter((path) => path.endsWith('/apps/thematiq/css/fonts.css')),
+	).toEqual([])
 	// The control: the site's own font sheet is still there.
 	expect(links).toContain('/apps/portaliq/css/nlds/nlds-fonts.css')
 })
 
-test('a hero photo stands beside the text with its alternative text', async ({ page }) => {
+test('a hero photo stands beside the text with its alternative text', async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::esdoornveens-photo
 	await page.goto(`${SITE}?portal=${SLUGS.hero}&route=/foto`)
 	const hero = page.getByTestId('widget-held')
@@ -253,12 +282,17 @@ test('a hero photo stands beside the text with its alternative text', async ({ p
 	expect(image!.y).toBeLessThan(title!.y + title!.height + 200)
 })
 
-test('an aside naming hero, or a javascript: photo, draws nothing beside the text', async ({ page }) => {
+test('an aside naming hero, or a javascript: photo, draws nothing beside the text', async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::not-a-band-not-a-script
 	for (const route of ['/geen-band', '/geen-script']) {
 		await page.goto(`${SITE}?portal=${SLUGS.hero}&route=${route}`)
 		const hero = page.getByTestId('widget-held')
-		await expect(hero.getByRole('heading', { name: HERO_TITLE }), route).toBeVisible()
+		await expect(
+			hero.getByRole('heading', { name: HERO_TITLE }),
+			route,
+		).toBeVisible()
 		await expect(hero.locator('.pq-hero__aside'), route).toHaveCount(0)
 		await expect(hero, route).not.toHaveClass(/pq-hero--aside/)
 		await expect(page.locator('img[src^="javascript:"]'), route).toHaveCount(0)

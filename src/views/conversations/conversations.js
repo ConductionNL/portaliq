@@ -48,7 +48,9 @@ function movedAt(thread) {
  * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-the-staff-conversations-page-shows-the-staff-members-record-threads-and-lets-them-reply
  */
 export function newestFirst(threads) {
-	return (threads || []).slice().sort((a, b) => movedAt(b).localeCompare(movedAt(a)))
+	return (threads || [])
+		.slice()
+		.sort((a, b) => movedAt(b).localeCompare(movedAt(a)))
 }
 
 /**
@@ -161,7 +163,11 @@ export function listedThreads(threads, choice = {}) {
  */
 export function filterButtons(threads, choice, tr) {
 	const pool = chosen(threads, choice)
-	const labels = { all: tr('All'), unread: tr('Unread'), waiting: tr('Waiting for your reply') }
+	const labels = {
+		all: tr('All'),
+		unread: tr('Unread'),
+		waiting: tr('Waiting for your reply'),
+	}
 	const current = FILTERS.includes(choice?.filter) ? choice.filter : 'all'
 	return FILTERS.map((key) => ({
 		key,
@@ -196,7 +202,10 @@ export function recordChoices(threads, tr) {
 	}
 	return [
 		{ key: '', label: tr('All records ({count})', { count: records.size }) },
-		...[...records].map(([key, record]) => ({ key, label: `${record.label} (${record.count})` })),
+		...[...records].map(([key, record]) => ({
+			key,
+			label: `${record.label} (${record.count})`,
+		})),
 	]
 }
 
@@ -228,7 +237,9 @@ function startOf(text) {
 	const line = String(text || '')
 		.replace(/\s+/g, ' ')
 		.trim()
-	return line.length > SUBJECT_WIDTH ? `${line.slice(0, SUBJECT_WIDTH - 1)}…` : line
+	return line.length > SUBJECT_WIDTH
+		? `${line.slice(0, SUBJECT_WIDTH - 1)}…`
+		: line
 }
 
 /**
@@ -256,7 +267,10 @@ export function threadSubject(thread, messages = []) {
  * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-the-staff-conversations-page-shows-the-staff-members-record-threads-and-lets-them-reply
  */
 export function threadName(thread) {
-	return String(thread?.residentName || '').trim() || String(thread?.recordLabel || '').trim()
+	return (
+		String(thread?.residentName || '').trim()
+		|| String(thread?.recordLabel || '').trim()
+	)
 }
 
 /**
@@ -285,7 +299,12 @@ export function previewOf(summary, tr) {
  * @return {string}
  */
 function dayKey(date, timeZone) {
-	return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(date)
+	return new Intl.DateTimeFormat('en-CA', {
+		timeZone,
+		year: 'numeric',
+		month: '2-digit',
+		day: '2-digit',
+	}).format(date)
 }
 
 /**
@@ -309,7 +328,10 @@ function dateOf(iso) {
  * @return {string}
  */
 function format(date, parts, clock) {
-	return new Intl.DateTimeFormat(clock?.locale || 'en', { ...parts, timeZone: clock?.timeZone })
+	return new Intl.DateTimeFormat(clock?.locale || 'en', {
+		...parts,
+		timeZone: clock?.timeZone,
+	})
 		.format(date)
 		.replace(/\.(?=\s|,|$)/g, '')
 }
@@ -348,7 +370,13 @@ export function whenLabel(iso, tr, clock = {}) {
 	}
 	const ago = daysAgo(date, clock)
 	if (ago === 0) {
-		return tr('today {time}', { time: format(date, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }, clock) })
+		return tr('today {time}', {
+			time: format(
+				date,
+				{ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' },
+				clock,
+			),
+		})
 	}
 	if (ago === 1) {
 		return tr('yesterday')
@@ -370,7 +398,11 @@ export function momentLabel(iso, tr, clock = {}) {
 	if (!date) {
 		return ''
 	}
-	const time = format(date, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }, clock)
+	const time = format(
+		date,
+		{ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' },
+		clock,
+	)
 	if (daysAgo(date, clock) === 0) {
 		return tr('today, {time}', { time })
 	}
@@ -386,7 +418,9 @@ export function momentLabel(iso, tr, clock = {}) {
  */
 function dateLabel(iso, clock) {
 	const date = dateOf(iso)
-	return date ? format(date, { day: 'numeric', month: 'short', year: 'numeric' }, clock) : ''
+	return date
+		? format(date, { day: 'numeric', month: 'short', year: 'numeric' }, clock)
+		: ''
 }
 
 /**
@@ -426,10 +460,13 @@ export function threadRow(thread, tr, clock = {}) {
 export function pageSummary(threads, tr) {
 	const all = threads || []
 	const unread = all.reduce((sum, thread) => sum + unreadOf(thread), 0)
-	return tr('{unread} unread in {total} conversations · residents write to you about one of their records, you reply here', {
-		unread,
-		total: all.length,
-	})
+	return tr(
+		'{unread} unread in {total} conversations · residents write to you about one of their records, you reply here',
+		{
+			unread,
+			total: all.length,
+		},
+	)
 }
 
 /**
@@ -442,7 +479,10 @@ export function pageSummary(threads, tr) {
  * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-the-staff-conversations-page-shows-the-staff-members-record-threads-and-lets-them-reply
  */
 export function listFooter(shown, total, tr) {
-	return tr('{shown} of {total} conversations · newest first · a conversation always starts with a resident', { shown, total })
+	return tr(
+		'{shown} of {total} conversations · newest first · a conversation always starts with a resident',
+		{ shown, total },
+	)
 }
 
 /**
@@ -455,7 +495,9 @@ export function listFooter(shown, total, tr) {
 export function emptyWords(tr) {
 	return {
 		title: tr('No conversations yet'),
-		text: tr('No resident has written to you yet. When a resident writes to you about one of their records, the conversation shows here.'),
+		text: tr(
+			'No resident has written to you yet. When a resident writes to you about one of their records, the conversation shows here.',
+		),
 	}
 }
 
@@ -479,7 +521,9 @@ export function notFoundWords(tr) {
 function oldestFirst(messages) {
 	return (messages || [])
 		.slice()
-		.sort((a, b) => String(a?.sentAt || '').localeCompare(String(b?.sentAt || '')))
+		.sort((a, b) =>
+			String(a?.sentAt || '').localeCompare(String(b?.sentAt || '')),
+		)
 }
 
 /**
@@ -493,7 +537,10 @@ function oldestFirst(messages) {
  * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-the-staff-conversations-page-shows-the-staff-members-record-threads-and-lets-them-reply
  */
 export function threadByline(thread, messages, tr, clock = {}) {
-	const started = dateLabel(thread?.createdAt || oldestFirst(messages)[0]?.sentAt || '', clock)
+	const started = dateLabel(
+		thread?.createdAt || oldestFirst(messages)[0]?.sentAt || '',
+		clock,
+	)
 	const parts = [
 		threadName(thread),
 		started ? tr('started on {date}', { date: started }) : '',
@@ -524,12 +571,25 @@ export function threadItems(messages, me, residentName, tr, clock = {}) {
 		const date = dateOf(message?.sentAt)
 		const key = date ? dayKey(date, clock.timeZone) : ''
 		const mine = String(message?.senderRef || '') === me
-		const unread = !mine && !(Array.isArray(message?.readBy) && message.readBy.includes(me))
+		const unread =
+			!mine && !(Array.isArray(message?.readBy) && message.readBy.includes(me))
 		if (unread && !marked) {
 			marked = true
-			items.push({ type: 'new', key: `new-${items.length}`, label: tr('New since your last visit') })
+			items.push({
+				type: 'new',
+				key: `new-${items.length}`,
+				label: tr('New since your last visit'),
+			})
 		} else if (key && key !== day && !marked) {
-			items.push({ type: 'day', key: `day-${key}`, label: format(date, { weekday: 'long', day: 'numeric', month: 'long' }, clock) })
+			items.push({
+				type: 'day',
+				key: `day-${key}`,
+				label: format(
+					date,
+					{ weekday: 'long', day: 'numeric', month: 'long' },
+					clock,
+				),
+			})
 		}
 		day = key || day
 		items.push(messageItem(message, mine, residentName, tr, clock, items.length))
@@ -550,16 +610,29 @@ export function threadItems(messages, me, residentName, tr, clock = {}) {
  */
 function messageItem(message, mine, residentName, tr, clock, index) {
 	const moment = momentLabel(message?.sentAt, tr, clock)
-	const who = mine ? tr('You') : String(residentName || '').trim() || tr('Resident')
+	const who = mine
+		? tr('You')
+		: String(residentName || '').trim() || tr('Resident')
 	const readAt = mine ? String(message?.readAt || '') : ''
 	return {
 		type: 'message',
-		key: String(message?.id || message?.uuid || message?.['@self']?.id || `message-${index}`),
+		key: String(
+			message?.id
+				|| message?.uuid
+				|| message?.['@self']?.id
+				|| `message-${index}`,
+		),
 		mine,
 		text: String(message?.body || ''),
 		initials: mine ? '' : initialsOf(who),
 		meta: [who, moment].filter(Boolean).join(' · '),
-		read: readAt && residentName ? tr('Read by {name} on {moment}', { name: residentName, moment: momentLabel(readAt, tr, clock) }) : '',
+		read:
+			readAt && residentName
+				? tr('Read by {name} on {moment}', {
+						name: residentName,
+						moment: momentLabel(readAt, tr, clock),
+					})
+				: '',
 	}
 }
 

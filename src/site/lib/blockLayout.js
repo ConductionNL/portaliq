@@ -65,8 +65,7 @@ export function rowsIn(rows, locale) {
  * @return {string} The text, or ''.
  */
 function labelIn(entry, locale, one = 'label', many = 'labels') {
-	const all =
-		entry[many] && typeof entry[many] === 'object' ? entry[many] : {}
+	const all = entry[many] && typeof entry[many] === 'object' ? entry[many] : {}
 	const lang = String(locale || '')
 	const own = all[lang] || all[lang.split('-')[0]]
 	return String((typeof own === 'string' && own) || entry[one] || '').trim()
@@ -138,7 +137,10 @@ export function laidOut(block, entry, locale) {
 	}
 	// The count after an inbox or cases block's all-link (board
 	// rijkshuisstijl/PtOverview: 'Alle berichten (14)', 'Alle zaken (5)').
-	if ((block.type === 'inbox' || block.type === 'cases') && entry.allCount === true) {
+	if (
+		(block.type === 'inbox' || block.type === 'cases')
+		&& entry.allCount === true
+	) {
 		changed.allCount = true
 	}
 	// One line under each item, filled from its record by the block.
@@ -174,7 +176,10 @@ export function laidOut(block, entry, locale) {
 	// The rows a checklist draws ticked: those whose `doneWhen.field` holds
 	// one of `doneWhen.in` (tasks-checklist-display).
 	if (block.type === 'tasks' && validRowWhen(entry.doneWhen)) {
-		changed.doneWhen = { field: entry.doneWhen.field, in: [...entry.doneWhen.in] }
+		changed.doneWhen = {
+			field: entry.doneWhen.field,
+			in: [...entry.doneWhen.in],
+		}
 	}
 	// A steps block that draws only the steps reached so far (done or
 	// current), and a count line beside its heading with `{done}` and
@@ -182,7 +187,8 @@ export function laidOut(block, entry, locale) {
 	if (block.type === 'steps' && entry.reached === true) {
 		changed.reached = true
 	}
-	const count = block.type === 'steps' ? labelIn(entry, locale, 'count', 'counts') : ''
+	const count =
+		block.type === 'steps' ? labelIn(entry, locale, 'count', 'counts') : ''
 	if (count !== '') {
 		changed.count = count
 	}
@@ -204,7 +210,8 @@ export function laidOut(block, entry, locale) {
 	}
 	// A search field over a collection table (board conduction/PtTickets
 	// 'Zoek in tickets'): its placeholder in the page language.
-	const search = block.type === 'collection' ? searchIn(entry.search, locale) : null
+	const search =
+		block.type === 'collection' ? searchIn(entry.search, locale) : null
 	if (search) {
 		changed.search = search
 	}
@@ -222,7 +229,10 @@ export function laidOut(block, entry, locale) {
 		changed.rows = rowsIn(entry.rows, locale) || {}
 	}
 	if (block.type === 'detail' && validRowWhen(entry.opensRow)) {
-		changed.opensRow = { field: entry.opensRow.field, in: [...entry.opensRow.in] }
+		changed.opensRow = {
+			field: entry.opensRow.field,
+			in: [...entry.opensRow.in],
+		}
 	}
 	// One in-site link beside a detail block's heading (board kvk/PtStatus
 	// 'Al je gegevens'); a route out of the site is left out.
@@ -263,8 +273,15 @@ function isOrderName(name) {
 	const colon = name.indexOf(':')
 	const field = colon < 0 ? name : name.slice(0, colon)
 	const label = colon < 0 ? null : [...name.slice(colon + 1)]
-	return /^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(field)
-		&& (label === null || (label.length >= 1 && label.length <= 80 && label.every((c) => c.charCodeAt(0) > 0x1f && c.charCodeAt(0) !== 0x7f)))
+	return (
+		/^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(field)
+		&& (label === null
+			|| (label.length >= 1
+				&& label.length <= 80
+				&& label.every(
+					(c) => c.charCodeAt(0) > 0x1f && c.charCodeAt(0) !== 0x7f,
+				)))
+	)
 }
 
 /**
@@ -295,8 +312,13 @@ export function fieldOrderIn(order) {
  */
 function inLanguage(texts, fallback, locale) {
 	const lang = String(locale || '')
-	const own = texts && typeof texts === 'object' ? (texts[lang] || texts[lang.split('-')[0]]) : ''
-	return String(typeof own === 'string' && own.trim() !== '' ? own : fallback || '').trim()
+	const own =
+		texts && typeof texts === 'object'
+			? texts[lang] || texts[lang.split('-')[0]]
+			: ''
+	return String(
+		typeof own === 'string' && own.trim() !== '' ? own : fallback || '',
+	).trim()
 }
 
 /**
@@ -325,10 +347,22 @@ export function joinFactsIn(joins, locale) {
 		const name = String(join.label || '').trim()
 		const template = inLanguage(join.templates, join.template, locale)
 		const field = String(join.field || '')
-		if (!/^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(field) || name === '' || !template.includes('{1}') || facts.length < 2 || facts.length > 4) {
+		if (
+			!/^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(field)
+			|| name === ''
+			|| !template.includes('{1}')
+			|| facts.length < 2
+			|| facts.length > 4
+		) {
 			continue
 		}
-		out.push({ field, facts, name, label: inLanguage(join.labels, name, locale), template })
+		out.push({
+			field,
+			facts,
+			name,
+			label: inLanguage(join.labels, name, locale),
+			template,
+		})
 	}
 	return out.slice(0, 5)
 }
@@ -366,7 +400,9 @@ export function stepsCount(template, steps) {
 		return ''
 	}
 	const done = steps.filter((step) => step?.state === 'done').length
-	return text.replace(/\{done\}/g, String(done)).replace(/\{total\}/g, String(steps.length))
+	return text
+		.replace(/\{done\}/g, String(done))
+		.replace(/\{total\}/g, String(steps.length))
 }
 
 /**
@@ -381,7 +417,11 @@ export function omittedFields(omit) {
 		return []
 	}
 	return omit
-		.filter((name) => typeof name === 'string' && /^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(name))
+		.filter(
+			(name) =>
+				typeof name === 'string'
+				&& /^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(name),
+		)
 		.filter((name, i, all) => all.indexOf(name) === i)
 		.slice(0, 20)
 }
@@ -407,7 +447,9 @@ export function headingLinkIn(link, locale) {
 	}
 	const lang = String(locale || '')
 	const labels = link.labels && typeof link.labels === 'object' ? link.labels : {}
-	const label = String(labels[lang] || labels[lang.split('-')[0]] || link.label || '').trim()
+	const label = String(
+		labels[lang] || labels[lang.split('-')[0]] || link.label || '',
+	).trim()
 	return label === '' ? null : { label, route: link.route }
 }
 
@@ -515,7 +557,12 @@ export function withBlockLayout(page, layout, app, locale) {
 		return page
 	}
 	const blocks = page.blocks.map((block) => {
-		const entry = entryFor(layout, block, String(app || ''), String(page.id || ''))
+		const entry = entryFor(
+			layout,
+			block,
+			String(app || ''),
+			String(page.id || ''),
+		)
 		return entry ? laidOut(block, entry, locale) : block
 	})
 	return {
@@ -557,8 +604,7 @@ export function pageParts(items, asideNotes = false) {
 		items: list.filter((item) => placeOf(item) === place),
 	}))
 	return parts.filter(
-		(part) =>
-			part.items.length > 0 || (part.place === 'aside' && asideNotes),
+		(part) => part.items.length > 0 || (part.place === 'aside' && asideNotes),
 	)
 }
 
@@ -574,18 +620,31 @@ export function pageParts(items, asideNotes = false) {
  * @return {{field: string, items: Array<{id: string, label: string, in: Array<string>|null}>}|null}
  */
 export function tabsIn(raw, locale) {
-	if (!raw || typeof raw !== 'object' || typeof raw.field !== 'string' || raw.field === '') {
+	if (
+		!raw
+		|| typeof raw !== 'object'
+		|| typeof raw.field !== 'string'
+		|| raw.field === ''
+	) {
 		return null
 	}
 	const seen = new Set()
 	const items = (Array.isArray(raw.items) ? raw.items : [])
-		.filter((item) => item && typeof item === 'object' && typeof item.id === 'string' && item.id !== '')
+		.filter(
+			(item) =>
+				item
+				&& typeof item === 'object'
+				&& typeof item.id === 'string'
+				&& item.id !== '',
+		)
 		.map((item) => ({
 			id: item.id,
 			label: labelIn(item, locale),
 			in: Array.isArray(item.in) ? item.in.map(String) : null,
 		}))
-		.filter((item) => item.label !== '' && !seen.has(item.id) && seen.add(item.id))
+		.filter(
+			(item) => item.label !== '' && !seen.has(item.id) && seen.add(item.id),
+		)
 		.slice(0, 6)
 	return items.length === 0 ? null : { field: raw.field, items }
 }
@@ -612,7 +671,10 @@ function inTab(row, field, tab) {
  */
 export function tabCounts(tabs, rows) {
 	const all = Array.isArray(rows) ? rows : []
-	return tabs.items.map((tab) => ({ ...tab, count: all.filter((row) => inTab(row, tabs.field, tab)).length }))
+	return tabs.items.map((tab) => ({
+		...tab,
+		count: all.filter((row) => inTab(row, tabs.field, tab)).length,
+	}))
 }
 
 /**
@@ -673,15 +735,24 @@ export function searchIn(raw, locale) {
  */
 export function rowsMatching(rows, query) {
 	const all = Array.isArray(rows) ? rows : []
-	const fold = (text) => String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-	const words = fold(query || '').split(/\s+/).filter((word) => word !== '')
+	const fold = (text) =>
+		String(text)
+			.normalize('NFD')
+			.replace(/[\u0300-\u036f]/g, '')
+			.toLowerCase()
+	const words = fold(query || '')
+		.split(/\s+/)
+		.filter((word) => word !== '')
 	if (words.length === 0) {
 		return all
 	}
 	return all.filter((row) => {
 		const text = fold(
 			Object.values(row && typeof row === 'object' ? row : {})
-				.filter((value) => typeof value === 'string' || typeof value === 'number')
+				.filter(
+					(value) =>
+						typeof value === 'string' || typeof value === 'number',
+				)
 				.join(' '),
 		)
 		return words.every((word) => text.includes(word))

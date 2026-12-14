@@ -63,8 +63,14 @@ async function seed(
 	schema: string,
 	data: Record<string, unknown>,
 ): Promise<void> {
-	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: ADMIN, data })
-	expect(res.ok(), `OpenRegister must store the ${schema}: ${await res.text()}`).toBeTruthy()
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+		headers: ADMIN,
+		data,
+	})
+	expect(
+		res.ok(),
+		`OpenRegister must store the ${schema}: ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	created.push(`${schema}/${(body.id ?? body['@self']?.id) as string}`)
 }
@@ -79,30 +85,47 @@ async function seedOnce(request: APIRequestContext): Promise<void> {
 		return
 	}
 	const work = `werk-${STAMP}`
-	const common = { register: 'portaliq', schema: 'portalCase', scopeField: 'subjectRef' }
+	const common = {
+		register: 'portaliq',
+		schema: 'portalCase',
+		scopeField: 'subjectRef',
+	}
 	await seed(request, 'portalPage', {
 		label: `Inleveren ${STAMP}`,
 		audience: AUDIENCE,
 		status: 'active',
-		collections: [{
-			id: work,
-			kind: 'cases',
-			label: 'Werk',
-			...common,
-			fields: ['reference', 'toelichting'],
-		}],
-		actions: [{
-			id: `inleveren-${STAMP}`,
-			type: 'create',
-			label: `Nieuw werk ${STAMP}`,
-			...common,
-			fields: ['reference'],
-			fieldConfigs: { reference: { label: 'Titel' } },
-			followUp: { action: `aanvullen-${STAMP}`, collection: work, skipLabel: SKIP, note: NOTE },
-			submitLabel: 'Inleveren',
-		}],
+		collections: [
+			{
+				id: work,
+				kind: 'cases',
+				label: 'Werk',
+				...common,
+				fields: ['reference', 'toelichting'],
+			},
+		],
+		actions: [
+			{
+				id: `inleveren-${STAMP}`,
+				type: 'create',
+				label: `Nieuw werk ${STAMP}`,
+				...common,
+				fields: ['reference'],
+				fieldConfigs: { reference: { label: 'Titel' } },
+				followUp: {
+					action: `aanvullen-${STAMP}`,
+					collection: work,
+					skipLabel: SKIP,
+					note: NOTE,
+				},
+				submitLabel: 'Inleveren',
+			},
+		],
 		pages: [
-			{ id: `inleveren-${STAMP}`, label: PAGES.create, blocks: [{ type: 'action', action: `inleveren-${STAMP}` }] },
+			{
+				id: `inleveren-${STAMP}`,
+				label: PAGES.create,
+				blocks: [{ type: 'action', action: `inleveren-${STAMP}` }],
+			},
 		],
 	})
 }
@@ -114,12 +137,19 @@ async function seedOnce(request: APIRequestContext): Promise<void> {
  * @param request The request fixture.
  * @param label The page's menu label.
  */
-async function openPage(page: Page, request: APIRequestContext, label: string): Promise<void> {
+async function openPage(
+	page: Page,
+	request: APIRequestContext,
+	label: string,
+): Promise<void> {
 	await seedOnce(request)
 	const token = await devLogin(request, SUBJECT, AUDIENCE, ORGANISATION)
 	await seedSiteSession(page, token)
 	await page.goto(siteAddress())
-	const link = page.getByTestId('site-resident-menu-link').filter({ hasText: label }).first()
+	const link = page
+		.getByTestId('site-resident-menu-link')
+		.filter({ hasText: label })
+		.first()
 	await expect(link).toBeVisible({ timeout: 30_000 })
 	await link.click()
 }
@@ -131,7 +161,10 @@ test.describe('a follow-up belongs to a create action only', () => {
 		}
 	})
 
-	test('the create carries its follow-up: the second button and its note', async ({ page, request }) => {
+	test('the create carries its follow-up: the second button and its note', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::a-hand-in-declares-its-follow-up
 		await openPage(page, request, PAGES.create)
 		const form = page.getByTestId('schema-form')

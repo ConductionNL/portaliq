@@ -68,7 +68,10 @@ async function seed(
 	data: Record<string, unknown>,
 ): Promise<void> {
 	const res = await api.post(`${OBJECTS}/${schema}`, { data })
-	expect(res.ok(), `creating a ${schema} failed: ${res.status()} ${await res.text()}`).toBe(true)
+	expect(
+		res.ok(),
+		`creating a ${schema} failed: ${res.status()} ${await res.text()}`,
+	).toBe(true)
 	const row = await res.json()
 	const id = row['@self']?.id ?? row.id
 	expect(id, `a created ${schema} must report an id`).toBeTruthy()
@@ -140,11 +143,16 @@ test('a term typed in the header search is what the catalogue block asks the ser
 	// @e2e portaliq-cms::searching-from-the-header
 	await page.goto(`${SITE}?portal=${PORTAL}`)
 	const header = page.getByTestId('site-header')
-	const box = header.getByRole('searchbox').or(header.locator('.pq-header-tools__search input')).first()
+	const box = header
+		.getByRole('searchbox')
+		.or(header.locator('.pq-header-tools__search input'))
+		.first()
 	await expect(box).toBeVisible()
 
 	const asked = page.waitForResponse(
-		(res) => /\/catalogue\?/.test(res.url()) && new URL(res.url()).searchParams.get('search') === TERM,
+		(res) =>
+			/\/catalogue\?/.test(res.url())
+			&& new URL(res.url()).searchParams.get('search') === TERM,
 	)
 	await box.fill(TERM)
 	await box.press('Enter')
@@ -160,7 +168,11 @@ test('a term typed in the header search is what the catalogue block asks the ser
 	const total = Number((await answer.json()).total ?? 0)
 	const block = page.getByTestId('nl-catalogue')
 	await expect(block.getByTestId('nl-catalogue-count')).toHaveText(
-		total === 1 ? `1 resultaat voor "${TERM}"` : `${total} resultaten voor "${TERM}"`,
+		total === 1
+			? `1 resultaat voor "${TERM}"`
+			: `${total} resultaten voor "${TERM}"`,
 	)
-	await expect(block.getByTestId('nl-catalogue-search').locator('input').first()).toHaveValue(TERM)
+	await expect(
+		block.getByTestId('nl-catalogue-search').locator('input').first(),
+	).toHaveValue(TERM)
 })

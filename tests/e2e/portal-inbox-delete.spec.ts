@@ -86,7 +86,9 @@ test.describe('portal-notifications-and-preferences: deleting inbox messages', (
 		)
 
 		// Cancel: nothing is deleted.
-		await confirm.getByRole('button', { name: oneOf('Annuleren', 'Cancel') }).click()
+		await confirm
+			.getByRole('button', { name: oneOf('Annuleren', 'Cancel') })
+			.click()
 		await expect(confirm).toHaveCount(0)
 		await expect(rows).toHaveCount(2)
 

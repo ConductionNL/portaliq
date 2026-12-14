@@ -72,8 +72,7 @@ export function inputOf(field) {
 	} else if (field?.format === 'bsn') {
 		inputmode = 'numeric'
 	}
-	const width
-		= WIDTHS[field?.format] || WIDTHS[field?.type] || 'default'
+	const width = WIDTHS[field?.format] || WIDTHS[field?.type] || 'default'
 	return { type, inputmode, width }
 }
 

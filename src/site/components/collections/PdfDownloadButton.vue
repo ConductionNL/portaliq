@@ -76,9 +76,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-10-09-cases-export-own-data-pdf/tasks.md#t07
 		 */
 		words() {
-			return STRINGS[
-				readsEnglish(this.locale) ? 'en' : 'nl'
-			]
+			return STRINGS[readsEnglish(this.locale) ? 'en' : 'nl']
 		},
 	},
 

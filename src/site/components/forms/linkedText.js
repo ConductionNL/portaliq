@@ -59,8 +59,13 @@ export function cleanLinks(links) {
 	}
 	return links
 		.filter((link) => link && typeof link === 'object')
-		.map((link) => ({ text: String(link.text || '').trim(), href: String(link.href || '').trim() }))
-		.filter((link) => link.text !== '' && /^(\/|https?:\/\/|#|\?)/u.test(link.href))
+		.map((link) => ({
+			text: String(link.text || '').trim(),
+			href: String(link.href || '').trim(),
+		}))
+		.filter(
+			(link) => link.text !== '' && /^(\/|https?:\/\/|#|\?)/u.test(link.href),
+		)
 }
 
 /**
@@ -75,10 +80,14 @@ export function linkedParts(text, links, name = '') {
 	const full = withoutNameHole(String(text || ''), String(name || '').trim())
 	let parts = [{ text: full }]
 	for (const link of cleanLinks(links)) {
-		parts = parts.flatMap((part) => splitOnce(part, link.text, { href: link.href }))
+		parts = parts.flatMap((part) =>
+			splitOnce(part, link.text, { href: link.href }),
+		)
 	}
 	if (name) {
-		parts = parts.flatMap((part) => splitAll(part, '{name}', { text: String(name).trim(), strong: true }))
+		parts = parts.flatMap((part) =>
+			splitAll(part, '{name}', { text: String(name).trim(), strong: true }),
+		)
 	}
 	return parts.filter((part) => part.text !== '')
 }
@@ -119,7 +128,9 @@ function splitAll(part, needle, instead) {
 		return [part]
 	}
 	const pieces = part.text.split(needle)
-	return pieces.flatMap((piece, index) => (index === 0 ? [{ text: piece }] : [{ ...instead }, { text: piece }]))
+	return pieces.flatMap((piece, index) =>
+		index === 0 ? [{ text: piece }] : [{ ...instead }, { text: piece }],
+	)
 }
 
 /**
@@ -138,12 +149,18 @@ export function asideCards(aside) {
 		.map((card) => ({
 			title: String(card.title || '').trim(),
 			text: String(card.text || '').trim(),
-			items: Array.isArray(card.items) ? card.items.filter((item) => typeof item === 'string' && item.trim() !== '') : [],
+			items: Array.isArray(card.items)
+				? card.items.filter(
+						(item) => typeof item === 'string' && item.trim() !== '',
+					)
+				: [],
 			ordered: card.ordered === true,
 			tone: card.tone === 'tint' ? 'tint' : 'plain',
 			links: cleanLinks(card.links),
 		}))
-		.filter((card) => card.title !== '' || card.text !== '' || card.items.length > 0)
+		.filter(
+			(card) => card.title !== '' || card.text !== '' || card.items.length > 0,
+		)
 }
 
 /**
@@ -162,7 +179,9 @@ export function statementsHere(statements, stepId, stepIds = []) {
 		return []
 	}
 	if (stepId === null) {
-		return statements.filter((statement) => !statement.step || !stepIds.includes(statement.step))
+		return statements.filter(
+			(statement) => !statement.step || !stepIds.includes(statement.step),
+		)
 	}
 	return statements.filter((statement) => statement.step === stepId)
 }

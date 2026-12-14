@@ -39,8 +39,13 @@ export function isFactListFieldOf(collection, field) {
  * @return {string}
  */
 function labelOf(fact, locale) {
-	const language = String(locale || '').toLowerCase().split(/[-_]/)[0]
-	const own = fact.labels && typeof fact.labels === 'object' ? fact.labels[language] : undefined
+	const language = String(locale || '')
+		.toLowerCase()
+		.split(/[-_]/)[0]
+	const own =
+		fact.labels && typeof fact.labels === 'object'
+			? fact.labels[language]
+			: undefined
 	const label = typeof own === 'string' && own.trim() !== '' ? own : fact.label
 	return typeof label === 'string' ? label.trim() : ''
 }
@@ -59,9 +64,16 @@ function longDate(value, locale) {
 	if (!match) {
 		return String(value)
 	}
-	const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])))
+	const date = new Date(
+		Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])),
+	)
 	try {
-		return new Intl.DateTimeFormat(locale || 'nl', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date)
+		return new Intl.DateTimeFormat(locale || 'nl', {
+			day: 'numeric',
+			month: 'long',
+			year: 'numeric',
+			timeZone: 'UTC',
+		}).format(date)
 	} catch {
 		return String(value)
 	}
@@ -92,11 +104,21 @@ export function factEntries(field, value, { locale, t }) {
 			continue
 		}
 		const render = RENDERS.has(fact.render) ? fact.render : 'text'
-		const text = render === 'date' ? longDate(raw, locale) : formatCell(raw, render, { locale, t })
+		const text =
+			render === 'date'
+				? longDate(raw, locale)
+				: formatCell(raw, render, { locale, t })
 		if (text === '') {
 			continue
 		}
-		entries.push({ field: `${field}.${entries.length}`, of: field, name: String(fact.label || '').trim(), label, text, render })
+		entries.push({
+			field: `${field}.${entries.length}`,
+			of: field,
+			name: String(fact.label || '').trim(),
+			label,
+			text,
+			render,
+		})
 	}
 	return entries
 }
@@ -115,12 +137,24 @@ export function factEntries(field, value, { locale, t }) {
 export function joinedFacts(entries, joins) {
 	let out = entries
 	for (const join of Array.isArray(joins) ? joins : []) {
-		const parts = join.facts.map((name) => out.find((entry) => entry.of === join.field && entry.name === name))
+		const parts = join.facts.map((name) =>
+			out.find((entry) => entry.of === join.field && entry.name === name),
+		)
 		if (parts.some((part) => !part)) {
 			continue
 		}
-		const text = join.template.replace(/\{(\d)\}/g, (place, n) => parts[Number(n) - 1]?.text ?? place)
-		const joined = { field: parts[0].field, of: join.field, name: join.name, label: join.label, text, render: 'text' }
+		const text = join.template.replace(
+			/\{(\d)\}/g,
+			(place, n) => parts[Number(n) - 1]?.text ?? place,
+		)
+		const joined = {
+			field: parts[0].field,
+			of: join.field,
+			name: join.name,
+			label: join.label,
+			text,
+			render: 'text',
+		}
 		out = out.flatMap((entry) => {
 			if (entry === parts[0]) {
 				return [joined]

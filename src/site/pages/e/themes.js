@@ -134,7 +134,10 @@ function metaParts(row, collection) {
 			const shown = shownValue(value, config)
 			// A template writes the value inside its own words ("Nog {value}
 			// bezoekersuren over", board ThemeOverview) in place of the label.
-			if (typeof config.template === 'string' && config.template.includes('{value}')) {
+			if (
+				typeof config.template === 'string'
+				&& config.template.includes('{value}')
+			) {
 				return config.template.replace('{value}', shown).trim()
 			}
 			return `${metaLabel(collection, field)} ${shown}`.trim()
@@ -436,7 +439,10 @@ export function themesToList(themes) {
 export function themeCaseViews(rows, collection, reading) {
 	return runningCaseRows(rows, collection).map((row) => {
 		const id = String(row.id ?? row.uuid ?? '')
-		const card = caseCard(row, collection, { ...reading, steps: reading?.steps?.[id] || null })
+		const card = caseCard(row, collection, {
+			...reading,
+			steps: reading?.steps?.[id] || null,
+		})
 		const waits = Boolean(card.yourTurn && card.turn)
 		return {
 			id,
@@ -446,7 +452,9 @@ export function themeCaseViews(rows, collection, reading) {
 			tone: waits ? 'warning' : 'info',
 			line: [
 				card.number ? `${card.numberLabel} ${card.number}` : '',
-				card.position ? reading.tr('step {current} of {total}', card.position) : '',
+				card.position
+					? reading.tr('step {current} of {total}', card.position)
+					: '',
 				waits ? '' : card.turn,
 			]
 				.filter((part) => typeof part === 'string' && part !== '')
@@ -477,12 +485,17 @@ export async function themeCaseSteps(api, entries) {
 		.filter((entry) => entry?.collection?.steps)
 		.flatMap((entry) =>
 			runningCaseRows(entry.rows, entry.collection)
-				.map((row) => ({ collection: entry.collection, id: String(row.id ?? row.uuid ?? '') }))
+				.map((row) => ({
+					collection: entry.collection,
+					id: String(row.id ?? row.uuid ?? ''),
+				}))
 				.filter(({ id }) => id !== ''),
 		)
 	await Promise.all(
 		wanted.map(async ({ collection, id }) => {
-			const answer = await Promise.resolve(api.fetchSteps(collection, id)).catch(() => null)
+			const answer = await Promise.resolve(
+				api.fetchSteps(collection, id),
+			).catch(() => null)
 			steps[id] = Array.isArray(answer?.steps) ? answer.steps : null
 		}),
 	)
@@ -502,7 +515,9 @@ export async function themeCaseSteps(api, entries) {
  */
 export function themeCasesHeading(entries) {
 	const labels = new Set(
-		(entries || []).map((entry) => String(entry?.collection?.label ?? '').trim()),
+		(entries || []).map((entry) =>
+			String(entry?.collection?.label ?? '').trim(),
+		),
 	)
 	if (labels.size !== 1) {
 		return ''
@@ -518,8 +533,9 @@ export function themeCasesHeading(entries) {
  * @return {string} Its field.
  */
 function firstColumn(collection, render) {
-	const column = (Array.isArray(collection?.columns) ? collection.columns : [])
-		.find((entry) => entry?.render === render && typeof entry.field === 'string')
+	const column = (
+		Array.isArray(collection?.columns) ? collection.columns : []
+	).find((entry) => entry?.render === render && typeof entry.field === 'string')
 	return column ? column.field : ''
 }
 
@@ -535,10 +551,15 @@ function firstColumn(collection, render) {
  * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
  */
 export function taskFields(collection) {
-	const named = (key) => (Array.isArray(collection?.[key]) && typeof collection[key][0] === 'string' ? collection[key][0] : '')
+	const named = (key) =>
+		Array.isArray(collection?.[key]) && typeof collection[key][0] === 'string'
+			? collection[key][0]
+			: ''
 	return {
 		title: named('titleFields') || firstColumn(collection, 'text') || 'title',
-		due: (typeof collection?.dueField === 'string' && collection.dueField) || firstColumn(collection, 'date'),
+		due:
+			(typeof collection?.dueField === 'string' && collection.dueField)
+			|| firstColumn(collection, 'date'),
 	}
 }
 
@@ -561,15 +582,26 @@ export function taskFields(collection) {
  */
 export function taskView(row, collection, locale = 'nl') {
 	const fields = taskFields(collection)
-	const text = (value) => (value === null || value === undefined ? '' : String(value))
-	const subtitles = Array.isArray(collection?.subtitleFields) ? collection.subtitleFields : []
+	const text = (value) =>
+		value === null || value === undefined ? '' : String(value)
+	const subtitles = Array.isArray(collection?.subtitleFields)
+		? collection.subtitleFields
+		: []
 	return {
 		title: text(row?.[fields.title] ?? row?.title ?? row?.name),
 		sub: subtitles
 			.map((field) => [field, row?.[field]])
-			.filter(([, value]) => (typeof value === 'string' && value.trim() !== '') || typeof value === 'number')
+			.filter(
+				([, value]) =>
+					(typeof value === 'string' && value.trim() !== '')
+					|| typeof value === 'number',
+			)
 			.map(([field, value]) => {
-				const shown = shownValue(value, collection?.fieldConfigs?.[field], locale)
+				const shown = shownValue(
+					value,
+					collection?.fieldConfigs?.[field],
+					locale,
+				)
 				// A template writes the value inside its own words: dossiq's case
 				// number reads "zaak 2026-0061" (board ThemeOverview).
 				const template = collection?.fieldConfigs?.[field]?.template
@@ -599,9 +631,13 @@ export function actionRoute(entry, contributions) {
 	if (id === '') {
 		return ''
 	}
-	const contribution = (Array.isArray(contributions) ? contributions : []).find((candidate) => candidate?.app === entry.app)
+	const contribution = (Array.isArray(contributions) ? contributions : []).find(
+		(candidate) => candidate?.app === entry.app,
+	)
 	const page = (contribution?.pages || []).find((candidate) =>
-		(candidate?.blocks || []).some((block) => block?.type === 'action' && block.action === id),
+		(candidate?.blocks || []).some(
+			(block) => block?.type === 'action' && block.action === id,
+		),
 	)
 	return page?.id ? routeForNav({ contribution: { app: entry.app }, page }) : ''
 }
@@ -623,9 +659,15 @@ export function offerTarget(entry, products, contributions) {
 	if (!entry?.action || actionRoute(entry, contributions) !== '') {
 		return null
 	}
-	const held = (Array.isArray(products) ? products : []).flatMap((product) => (product.rows || [])
-		.filter((row) => rowActions(row, product, [entry]).length > 0)
-		.map((row) => ({ product, row, id: String(row?.id ?? row?.uuid ?? '') })))
+	const held = (Array.isArray(products) ? products : []).flatMap((product) =>
+		(product.rows || [])
+			.filter((row) => rowActions(row, product, [entry]).length > 0)
+			.map((row) => ({
+				product,
+				row,
+				id: String(row?.id ?? row?.uuid ?? ''),
+			})),
+	)
 	return held.length === 1 && held[0].id !== '' ? held[0] : null
 }
 
@@ -667,18 +709,26 @@ export function themeYourTurn(entry, contributions) {
 	if (!entry?.collection) {
 		return []
 	}
-	const contribution = (Array.isArray(contributions) ? contributions : []).find((candidate) => candidate?.app === entry.app)
+	const contribution = (Array.isArray(contributions) ? contributions : []).find(
+		(candidate) => candidate?.app === entry.app,
+	)
 	const collections = contribution?.collections || []
 	const sameData = (name) => {
 		const target = collections.find((candidate) => candidate?.id === name)
-		return Boolean(target)
+		return (
+			Boolean(target)
 			&& target.register === entry.collection.register
 			&& target.schema === entry.collection.schema
+		)
 	}
 	const turns = new Set()
 	for (const page of contribution?.pages || []) {
 		for (const block of page?.blocks || []) {
-			if (block?.type === 'cases' && Array.isArray(block.yourTurn) && sameData(block.collection)) {
+			if (
+				block?.type === 'cases'
+				&& Array.isArray(block.yourTurn)
+				&& sameData(block.collection)
+			) {
 				block.yourTurn.forEach((value) => turns.add(String(value)))
 			}
 		}
@@ -703,19 +753,25 @@ export function recordRoute(entry, id, contributions) {
 	if (!id || !entry?.collection) {
 		return ''
 	}
-	const contribution = (Array.isArray(contributions) ? contributions : []).find((candidate) => candidate?.app === entry.app)
+	const contribution = (Array.isArray(contributions) ? contributions : []).find(
+		(candidate) => candidate?.app === entry.app,
+	)
 	const collections = contribution?.collections || []
 	const sameData = (name) => {
 		const target = collections.find((candidate) => candidate?.id === name)
-		return Boolean(target)
+		return (
+			Boolean(target)
 			&& target.register === entry.collection.register
 			&& target.schema === entry.collection.schema
+		)
 	}
 	const page = (contribution?.pages || []).find((candidate) => {
 		const record = candidate?.record || candidate?.records
 		return typeof record?.collection === 'string' && sameData(record.collection)
 	})
-	return page?.id ? `${routeForNav({ contribution: { app: entry.app }, page })}/${encodeURIComponent(id)}` : ''
+	return page?.id
+		? `${routeForNav({ contribution: { app: entry.app }, page })}/${encodeURIComponent(id)}`
+		: ''
 }
 
 /** The states of a portal task that leave nothing to do. */
@@ -743,7 +799,9 @@ export function themePortalTasks(tasks, cases, tr = null) {
 	const line = (item) => {
 		const title = String(item.title || '')
 		const number = String(item.number || '')
-		return number !== '' && typeof tr === 'function' ? tr('{title}, case {number}', { title, number }) : title
+		return number !== '' && typeof tr === 'function'
+			? tr('{title}, case {number}', { title, number })
+			: title
 	}
 	const titles = new Map(
 		(Array.isArray(cases) ? cases : [])

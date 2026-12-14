@@ -18,7 +18,10 @@
 			<h2 v-if="label" class="utrecht-heading-2">
 				{{ label }}
 			</h2>
-			<p v-if="seats" class="utrecht-paragraph" data-testid="nl-own-team-seats">
+			<p
+				v-if="seats"
+				class="utrecht-paragraph"
+				data-testid="nl-own-team-seats">
 				{{ seats }}
 			</p>
 			<p
@@ -38,17 +41,25 @@
 						v-if="item.initials"
 						class="pq-team__initials"
 						aria-hidden="true"
-						data-testid="nl-own-team-initials">{{ item.initials }}</span>
+						data-testid="nl-own-team-initials"
+						>{{ item.initials }}</span
+					>
 					<span class="pq-team__name">{{ item.name }}</span>
 					<DataBadge :text="item.role" state="info" />
-					<span v-if="item.active" class="pq-team__meta">{{ tr('Last active {date}', { date: item.active }) }}</span>
+					<span v-if="item.active" class="pq-team__meta">{{
+						tr('Last active {date}', { date: item.active })
+					}}</span>
 					<button
 						v-if="item.subjectRef"
 						type="button"
 						class="pq-team__action"
 						data-testid="nl-own-team-role"
 						@click="changeRole(item)">
-						{{ item.roleKey === 'administrator' ? tr('Make member') : tr('Make administrator') }}
+						{{
+							item.roleKey === 'administrator'
+								? tr('Make member')
+								: tr('Make administrator')
+						}}
 					</button>
 					<button
 						v-if="item.subjectRef"
@@ -60,7 +71,10 @@
 					</button>
 				</li>
 			</ul>
-			<form class="pq-team__invite" data-testid="nl-own-team-invite" @submit.prevent="invite">
+			<form
+				class="pq-team__invite"
+				data-testid="nl-own-team-invite"
+				@submit.prevent="invite">
 				<label class="pq-team__field">
 					<span>{{ tr('E-mail address of your colleague') }}</span>
 					<input
@@ -68,13 +82,17 @@
 						type="email"
 						required
 						autocomplete="off"
-						data-testid="nl-own-team-invite-email">
+						data-testid="nl-own-team-invite-email" />
 				</label>
 				<label class="pq-team__field">
 					<span>{{ tr('Role') }}</span>
-					<select v-model="inviteRole" data-testid="nl-own-team-invite-role">
+					<select
+						v-model="inviteRole"
+						data-testid="nl-own-team-invite-role">
 						<option value="member">{{ tr('Member') }}</option>
-						<option value="administrator">{{ tr('Administrator') }}</option>
+						<option value="administrator">
+							{{ tr('Administrator') }}
+						</option>
 					</select>
 				</label>
 				<button
@@ -135,7 +153,15 @@ export default {
 	mixins: [ownRowsMixin],
 
 	data() {
-		return { team: null, forbidden: false, actionFailed: false, inviteEmail: '', inviteRole: 'member', inviting: false, inviteNote: null }
+		return {
+			team: null,
+			forbidden: false,
+			actionFailed: false,
+			inviteEmail: '',
+			inviteRole: 'member',
+			inviting: false,
+			inviteNote: null,
+		}
 	},
 
 	computed: {
@@ -196,7 +222,8 @@ export default {
 			if (!shell || typeof shell.api.changeTeamRole !== 'function') {
 				return
 			}
-			const next = item.roleKey === 'administrator' ? 'member' : 'administrator'
+			const next =
+				item.roleKey === 'administrator' ? 'member' : 'administrator'
 			const answer = await shell.api.changeTeamRole(item.subjectRef, next)
 			this.actionFailed = answer.ok !== true
 			await this.loadTeam()
@@ -227,11 +254,18 @@ export default {
 		 */
 		async invite() {
 			const shell = ownShell(this.mijn)
-			if (!shell || typeof shell.api.inviteTeamMember !== 'function' || this.inviting) {
+			if (
+				!shell
+				|| typeof shell.api.inviteTeamMember !== 'function'
+				|| this.inviting
+			) {
 				return
 			}
 			this.inviting = true
-			const answer = await shell.api.inviteTeamMember(this.inviteEmail.trim(), this.inviteRole)
+			const answer = await shell.api.inviteTeamMember(
+				this.inviteEmail.trim(),
+				this.inviteRole,
+			)
 			this.inviting = false
 			this.inviteNote = inviteMessage(answer.result, this.tr)
 			if (this.inviteNote.ok) {
@@ -283,7 +317,8 @@ export default {
 	align-items: center;
 	gap: 0.25rem 0.75rem;
 	padding-block: 0.5rem;
-	border-block-end: 1px solid var(--nldesign-website-record-pairs-rule-color, currentcolor);
+	border-block-end: 1px solid
+		var(--nldesign-website-record-pairs-rule-color, currentcolor);
 }
 
 .pq-team__name {

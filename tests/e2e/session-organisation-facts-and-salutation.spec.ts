@@ -47,7 +47,11 @@ async function adminApi(): Promise<APIRequestContext> {
 	const basic = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
 	return await request.newContext({
 		baseURL: BASE,
-		extraHTTPHeaders: { 'OCS-APIRequest': 'true', Authorization: `Basic ${basic}`, Accept: 'application/json' },
+		extraHTTPHeaders: {
+			'OCS-APIRequest': 'true',
+			Authorization: `Basic ${basic}`,
+			Accept: 'application/json',
+		},
 	})
 }
 
@@ -59,7 +63,10 @@ async function adminApi(): Promise<APIRequestContext> {
  * @param fields the account fields under test
  * @return the session answer
  */
-async function sessionOf(subjectRef: string, fields: Record<string, unknown>): Promise<Record<string, unknown>> {
+async function sessionOf(
+	subjectRef: string,
+	fields: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
 	const admin = await adminApi()
 	const visitor = await request.newContext({ baseURL: BASE })
 	let id = ''
@@ -75,17 +82,25 @@ async function sessionOf(subjectRef: string, fields: Record<string, unknown>): P
 				...fields,
 			},
 		})
-		expect(made.ok(), `writing the account: ${made.status()} ${await made.text()}`).toBeTruthy()
+		expect(
+			made.ok(),
+			`writing the account: ${made.status()} ${await made.text()}`,
+		).toBeTruthy()
 		const body = await made.json()
 		id = String(body.id ?? body['@self']?.id ?? '')
 
 		const login = await visitor.post(`${PORTAL_API}/session/dev-login`, {
 			data: { subjectRef, audience: 'supplier', organisation: ORGANISATION },
 		})
-		expect(login.ok(), 'dev-login must be enabled (see tests/e2e/ci-seed.sh)').toBeTruthy()
+		expect(
+			login.ok(),
+			'dev-login must be enabled (see tests/e2e/ci-seed.sh)',
+		).toBeTruthy()
 		const { token } = await login.json()
 
-		const session = await visitor.get(`${PORTAL_API}/session`, { headers: { Authorization: `Bearer ${token}` } })
+		const session = await visitor.get(`${PORTAL_API}/session`, {
+			headers: { Authorization: `Bearer ${token}` },
+		})
 		expect(session.status()).toBe(200)
 		const answer = await session.json()
 		expect(answer.authenticated).toBe(true)
@@ -101,15 +116,23 @@ async function sessionOf(subjectRef: string, fields: Record<string, unknown>): P
 }
 
 test.describe('portal-identity-space: what the session serves of the account', () => {
-	test('a business account: organisationFacts are the company\'s claims and nothing of another namespace', async () => {
+	test("a business account: organisationFacts are the company's claims and nothing of another namespace", async () => {
 		// @e2e openspec/specs/portal-identity-space/spec.md#scenario-a-business-account
 		const answer = await sessionOf(`e2e-facts-${STAMP}`, {
 			claims: {
-				portaliq: { organisationName: '  Bakkerij De Gouden Korst ', kvkNumber: '90012345', empty: '', 'bad key': 'x' },
+				portaliq: {
+					organisationName: '  Bakkerij De Gouden Korst ',
+					kvkNumber: '90012345',
+					empty: '',
+					'bad key': 'x',
+				},
 				other: { secret: 'x' },
 			},
 		})
-		expect(answer.organisationFacts).toEqual({ organisationName: 'Bakkerij De Gouden Korst', kvkNumber: '90012345' })
+		expect(answer.organisationFacts).toEqual({
+			organisationName: 'Bakkerij De Gouden Korst',
+			kvkNumber: '90012345',
+		})
 	})
 
 	test('no company: organisationFacts is empty', async () => {
@@ -118,10 +141,14 @@ test.describe('portal-identity-space: what the session serves of the account', (
 			claims: { portaliq: { kvkNumber: '90012345' } },
 		})
 		const facts = answer.organisationFacts
-		expect(Array.isArray(facts) ? facts.length : Object.keys(facts as object).length).toBe(0)
+		expect(
+			Array.isArray(facts)
+				? facts.length
+				: Object.keys(facts as object).length,
+		).toBe(0)
 	})
 
-	test('Esther\'s salutation: salutation and salutations per language', async () => {
+	test("Esther's salutation: salutation and salutations per language", async () => {
 		// @e2e openspec/specs/portal-identity-space/spec.md#scenario-esthers-salutation
 		const answer = await sessionOf(`e2e-salutation-${STAMP}`, {
 			salutation: ' mevrouw Van Dam ',
@@ -131,11 +158,15 @@ test.describe('portal-identity-space: what the session serves of the account', (
 		expect(answer.salutations).toEqual({ en: 'Ms Van Dam' })
 	})
 
-	test('an account without one: salutation \'\' and salutations {}', async () => {
+	test("an account without one: salutation '' and salutations {}", async () => {
 		// @e2e openspec/specs/portal-identity-space/spec.md#scenario-an-account-without-one
 		const answer = await sessionOf(`e2e-nosalutation-${STAMP}`, {})
 		expect(answer.salutation).toBe('')
 		const salutations = answer.salutations
-		expect(Array.isArray(salutations) ? salutations.length : Object.keys(salutations as object).length).toBe(0)
+		expect(
+			Array.isArray(salutations)
+				? salutations.length
+				: Object.keys(salutations as object).length,
+		).toBe(0)
 	})
 })

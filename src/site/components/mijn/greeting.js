@@ -39,7 +39,8 @@ export function firstNameOf(session) {
  * @spec openspec/changes/archive/2026-12-06-greeting-punctuation-and-date-case/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-the-greeting-without-a-comma-and-the-date-in-lower-case
  */
 export function greetingFor(session, now, tr, options = {}) {
-	const salutation = options.salutation === true ? salutationOf(session, options.locale) : ''
+	const salutation =
+		options.salutation === true ? salutationOf(session, options.locale) : ''
 	if (salutation) {
 		return tr('Welcome, {name}', { name: salutation })
 	}
@@ -54,7 +55,9 @@ export function greetingFor(session, now, tr, options = {}) {
 	if (!name) {
 		return tr(key)
 	}
-	return options.comma === false ? `${tr(key)} ${name}` : tr(`${key}, {name}`, { name })
+	return options.comma === false
+		? `${tr(key)} ${name}`
+		: tr(`${key}, {name}`, { name })
 }
 
 /**
@@ -69,7 +72,9 @@ export function greetingFor(session, now, tr, options = {}) {
  */
 export function salutationOf(session, locale = '') {
 	const value = portalTextIn(session?.salutation, session?.salutations, locale)
-	return value === '' || /^\d+$/.test(value) || value === session?.subjectRef ? '' : value
+	return value === '' || /^\d+$/.test(value) || value === session?.subjectRef
+		? ''
+		: value
 }
 
 /**
@@ -91,8 +96,18 @@ export function lastLoginLineOf(session, tag, tr, timeZone = undefined) {
 		return ''
 	}
 	const zone = timeZone ? { timeZone } : {}
-	const date = new Intl.DateTimeFormat(tag, { day: 'numeric', month: 'long', year: 'numeric', ...zone }).format(at)
-	const time = new Intl.DateTimeFormat(tag, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', ...zone }).format(at)
+	const date = new Intl.DateTimeFormat(tag, {
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric',
+		...zone,
+	}).format(at)
+	const time = new Intl.DateTimeFormat(tag, {
+		hour: '2-digit',
+		minute: '2-digit',
+		hourCycle: 'h23',
+		...zone,
+	}).format(at)
 	return tr('Last signed in on {date} at {time}', { date, time })
 }
 
@@ -107,7 +122,9 @@ export function lastLoginLineOf(session, tag, tr, timeZone = undefined) {
  */
 export function dateLineOf(text, capitalised = true) {
 	const value = String(text ?? '')
-	return capitalised === false ? value : value.charAt(0).toUpperCase() + value.slice(1)
+	return capitalised === false
+		? value
+		: value.charAt(0).toUpperCase() + value.slice(1)
 }
 
 /**
@@ -121,7 +138,8 @@ export function dateLineOf(text, capitalised = true) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-greeting-line-and-the-menu-card-follow-the-page-language-req-gl-003
  */
 export function portalTextIn(text, texts, locale) {
-	const map = texts && typeof texts === 'object' && !Array.isArray(texts) ? texts : {}
+	const map =
+		texts && typeof texts === 'object' && !Array.isArray(texts) ? texts : {}
 	const lang = String(locale || '')
 	const base = lang.split('-')[0]
 	const own = String(map[lang] || map[base] || '').trim()
@@ -316,7 +334,11 @@ export function overviewAsideFor(blocks, locale) {
 				label: link?.label || '',
 				route: link?.route || '',
 				tone: block?.tone === 'tint' ? 'tint' : '',
-				icon: typeof block?.icon === 'string' && /^[A-Z][A-Za-z0-9]{1,48}$/.test(block.icon) ? block.icon : '',
+				icon:
+					typeof block?.icon === 'string'
+					&& /^[A-Z][A-Za-z0-9]{1,48}$/.test(block.icon)
+						? block.icon
+						: '',
 			}
 		})
 		.filter(({ title, text }) => title !== '' && text !== '')
@@ -349,7 +371,9 @@ export function greetingLinePartsFor(line, session, names) {
 			: {}),
 	}
 	const values = (Array.isArray(names) ? names : [])
-		.map((name) => (Object.hasOwn(facts, name) ? String(facts[name] ?? '').trim() : ''))
+		.map((name) =>
+			Object.hasOwn(facts, name) ? String(facts[name] ?? '').trim() : '',
+		)
 		.filter((value) => value !== '')
 		.sort((a, b) => b.length - a.length)
 	const parts = []
@@ -424,14 +448,34 @@ export function greetingOrganisationFor(organisation, session, locale) {
  * @return {string} The sentence, or ''.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-add-a-counted-sentence-to-the-greeting-line
  */
-export function greetingCountsFor(clauses, { rows = [], collection = null, yourTurn = [], today = new Date(), unread = 0 } = {}, locale = 'nl') {
+export function greetingCountsFor(
+	clauses,
+	{
+		rows = [],
+		collection = null,
+		yourTurn = [],
+		today = new Date(),
+		unread = 0,
+	} = {},
+	locale = 'nl',
+) {
 	if (!Array.isArray(clauses) || clauses.length === 0) {
 		return ''
 	}
 	const all = (Array.isArray(rows) ? rows : []).filter(Boolean)
 	const counters = {
-		closedToday: () => all.filter((row) => isClosedCase(row, collection) && sameDay(row?.endDate ?? row?.closedAt, today)).length,
-		yourTurn: () => all.filter((row) => !isClosedCase(row, collection) && waitsOn(row, collection, yourTurn)).length,
+		closedToday: () =>
+			all.filter(
+				(row) =>
+					isClosedCase(row, collection)
+					&& sameDay(row?.endDate ?? row?.closedAt, today),
+			).length,
+		yourTurn: () =>
+			all.filter(
+				(row) =>
+					!isClosedCase(row, collection)
+					&& waitsOn(row, collection, yourTurn),
+			).length,
 		unread: () => Math.max(0, Math.floor(Number(unread) || 0)),
 	}
 	const lang = String(locale || '')
@@ -443,9 +487,14 @@ export function greetingCountsFor(clauses, { rows = [], collection = null, yourT
 			if (count === 0) {
 				return ''
 			}
-			const labels = clause?.labels && typeof clause.labels === 'object' ? clause.labels : {}
+			const labels =
+				clause?.labels && typeof clause.labels === 'object'
+					? clause.labels
+					: {}
 			const wording = labels[lang] || labels[base] || clause
-			const text = String((count === 1 ? wording?.one : wording?.other) || wording?.one || '').trim()
+			const text = String(
+				(count === 1 ? wording?.one : wording?.other) || wording?.one || '',
+			).trim()
 			return text.replace(/\{count\}/g, String(count))
 		})
 		.filter((text) => text !== '')
@@ -453,7 +502,8 @@ export function greetingCountsFor(clauses, { rows = [], collection = null, yourT
 		return ''
 	}
 	const joined = listOf(parts, base || 'nl')
-	const sentence = joined.charAt(0).toLocaleUpperCase(base || 'nl') + joined.slice(1)
+	const sentence =
+		joined.charAt(0).toLocaleUpperCase(base || 'nl') + joined.slice(1)
 	return /[.!?]$/.test(sentence) ? sentence : `${sentence}.`
 }
 
@@ -466,7 +516,10 @@ export function greetingCountsFor(clauses, { rows = [], collection = null, yourT
  */
 function listOf(parts, locale) {
 	try {
-		return new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(parts)
+		return new Intl.ListFormat(locale, {
+			style: 'long',
+			type: 'conjunction',
+		}).format(parts)
 	} catch {
 		return parts.join(', ')
 	}
@@ -482,10 +535,12 @@ function listOf(parts, locale) {
  */
 function waitsOn(row, collection, yourTurn) {
 	const value = collection?.turnField ? row?.[collection.turnField] : undefined
-	return Array.isArray(yourTurn)
+	return (
+		Array.isArray(yourTurn)
 		&& value !== undefined
 		&& value !== null
 		&& yourTurn.map(String).includes(String(value))
+	)
 }
 
 /**
@@ -496,11 +551,16 @@ function waitsOn(row, collection, yourTurn) {
  * @return {boolean}
  */
 function sameDay(value, today) {
-	if (typeof value !== 'string' || value.trim() === '' || !(today instanceof Date)) {
+	if (
+		typeof value !== 'string'
+		|| value.trim() === ''
+		|| !(today instanceof Date)
+	) {
 		return false
 	}
 	const pad = (number) => String(number).padStart(2, '0')
-	const day = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+	const day = (date) =>
+		`${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 	const text = value.trim()
 	if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
 		return text === day(today)

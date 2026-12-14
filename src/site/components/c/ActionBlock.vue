@@ -268,9 +268,10 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
 		 */
 		formPreset() {
-			const own = this.opening?.preset && typeof this.opening.preset === 'object'
-				? this.opening.preset
-				: null
+			const own =
+				this.opening?.preset && typeof this.opening.preset === 'object'
+					? this.opening.preset
+					: null
 			if (!own) {
 				return this.recordPreset
 			}
@@ -333,7 +334,10 @@ export default {
 			}
 			this.open = true
 			this.$nextTick(() => {
-				this.$refs.form?.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
+				this.$refs.form?.scrollIntoView?.({
+					block: 'start',
+					behavior: 'smooth',
+				})
 				this.$refs.formHeading?.focus?.({ preventScroll: true })
 			})
 		},

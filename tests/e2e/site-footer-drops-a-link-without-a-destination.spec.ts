@@ -31,7 +31,10 @@ const ADMIN_PASS = process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'a
 
 const STAMP = Date.now()
 const PORTAL = `e2e-voettekst-${STAMP}`
-const COMPLETE = { label: 'Mastodon', href: `https://social.example.org/@gemeente-${STAMP}` }
+const COMPLETE = {
+	label: 'Mastodon',
+	href: `https://social.example.org/@gemeente-${STAMP}`,
+}
 const WITHOUT_HREF = { label: `Zonder adres ${STAMP}` }
 
 /** What this run created, as `schema/id`, deleted afterwards in reverse. */
@@ -109,7 +112,9 @@ test.afterAll(async () => {
 	await api.dispose()
 })
 
-test('a social link without a destination is absent from the footer', async ({ browser }) => {
+test('a social link without a destination is absent from the footer', async ({
+	browser,
+}) => {
 	// @e2e portaliq-cms::a-link-without-a-destination-is-dropped
 	const context = await browser.newContext({
 		storageState: { cookies: [], origins: [] },
@@ -117,11 +122,15 @@ test('a social link without a destination is absent from the footer', async ({ b
 	})
 	const page = await context.newPage()
 	await page.goto(`${SITE}?portal=${PORTAL}`)
-	await expect(page.getByTestId('site-footer-description')).toHaveText('De gemeente voor iedereen.')
+	await expect(page.getByTestId('site-footer-description')).toHaveText(
+		'De gemeente voor iedereen.',
+	)
 
 	const socials = page.getByTestId('site-footer-socials')
 	await expect(socials.getByRole('link')).toHaveCount(1)
-	await expect(socials.getByRole('link', { name: COMPLETE.label })).toHaveAttribute('href', COMPLETE.href)
+	await expect(
+		socials.getByRole('link', { name: COMPLETE.label }),
+	).toHaveAttribute('href', COMPLETE.href)
 	await expect(page.getByText(WITHOUT_HREF.label)).toHaveCount(0)
 
 	await context.close()

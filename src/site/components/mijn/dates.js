@@ -139,7 +139,8 @@ export function weekdayDay(value, locale, now = new Date()) {
 	const month = new Intl.DateTimeFormat(lang, { month: 'short' })
 		.format(date)
 		.replace(/\.$/, '')
-	const year = date.getFullYear() === now.getFullYear() ? '' : ` ${date.getFullYear()}`
+	const year =
+		date.getFullYear() === now.getFullYear() ? '' : ` ${date.getFullYear()}`
 	const text = `${weekday} ${date.getDate()} ${month}${year}`
 	return text.charAt(0).toUpperCase() + text.slice(1)
 }
@@ -165,7 +166,8 @@ export function fullDay(value, locale, options = {}) {
 	const lang = dateLocale(locale)
 	const weekday = new Intl.DateTimeFormat(lang, { weekday: 'long' }).format(date)
 	const month = new Intl.DateTimeFormat(lang, { month: 'long' }).format(date)
-	const year = date.getFullYear() === now.getFullYear() ? '' : ` ${date.getFullYear()}`
+	const year =
+		date.getFullYear() === now.getFullYear() ? '' : ` ${date.getFullYear()}`
 	const text = `${weekday} ${date.getDate()} ${month}${year}`
 	// English writes its weekday with a capital everywhere; Dutch only at the start.
 	if (options.lower && lang !== 'en-GB') {
@@ -183,8 +185,10 @@ export function fullDay(value, locale, options = {}) {
  */
 export function isToday(value, now = new Date()) {
 	const date = toDate(value)
-	return Boolean(date)
+	return (
+		Boolean(date)
 		&& date.getFullYear() === now.getFullYear()
 		&& date.getMonth() === now.getMonth()
 		&& date.getDate() === now.getDate()
+	)
 }

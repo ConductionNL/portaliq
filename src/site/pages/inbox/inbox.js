@@ -108,12 +108,15 @@ export function formatListMoment(value, locale, words, now = new Date()) {
 		return String(value)
 	}
 	const tag = formatTag(locale)
-	const dayOf = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+	const dayOf = (d) =>
+		new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
 	const days = Math.round((dayOf(now) - dayOf(date)) / 86400000)
 	if (days === 0 || days === 1) {
 		const hours = String(date.getHours()).padStart(2, '0')
 		const minutes = String(date.getMinutes()).padStart(2, '0')
-		const time = tag.startsWith('nl') ? `${hours}.${minutes}` : `${hours}:${minutes}`
+		const time = tag.startsWith('nl')
+			? `${hours}.${minutes}`
+			: `${hours}:${minutes}`
 		return (days === 0 ? words.today : words.yesterday).replace('{time}', time)
 	}
 	return date.toLocaleDateString(tag, {
@@ -860,15 +863,17 @@ function isOnOrigin(href, origin) {
  * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-draw-a-messages-sender-and-record-on-one-line
  */
 export function senderRecordLine(message, tr) {
-	const sender = typeof message?.senderRole === 'string' ? message.senderRole.trim() : ''
+	const sender =
+		typeof message?.senderRole === 'string' ? message.senderRole.trim() : ''
 	const record = typeof message?.about === 'string' ? message.about.trim() : ''
 	if (record === '') {
 		return sender === '' ? null : { before: sender, record: '', after: '' }
 	}
 	const mark = '\u0000'
-	const line = sender === ''
-		? tr('About: {value}', { value: mark })
-		: tr('{sender} · regarding {record}', { sender, record: mark })
+	const line =
+		sender === ''
+			? tr('About: {value}', { value: mark })
+			: tr('{sender} · regarding {record}', { sender, record: mark })
 	const at = line.indexOf(mark)
 	if (at < 0) {
 		return { before: line, record: '', after: '' }
@@ -948,15 +953,24 @@ export function messagesOnTab(messages, key) {
 export function formActionOf(message, aggregate) {
 	const id = message?._source?.formAction
 	const app = message?._source?.appId
-	if (typeof id !== 'string' || id === '' || typeof app !== 'string' || app === '') {
+	if (
+		typeof id !== 'string'
+		|| id === ''
+		|| typeof app !== 'string'
+		|| app === ''
+	) {
 		return null
 	}
-	const list = Array.isArray(aggregate?.contributions) ? aggregate.contributions : []
+	const list = Array.isArray(aggregate?.contributions)
+		? aggregate.contributions
+		: []
 	const contribution = list.find((c) => c && c.app === app)
 	const action = (contribution?.actions || []).find(
 		(a) => a && a.id === id && a.type === 'create',
 	)
-	return action ? { action: withOnlyFields(action, message._source.formFields), app } : null
+	return action
+		? { action: withOnlyFields(action, message._source.formFields), app }
+		: null
 }
 
 /**
@@ -973,11 +987,17 @@ function withOnlyFields(action, only) {
 	if (!Array.isArray(only) || only.length === 0) {
 		return action
 	}
-	const required = new Set(Array.isArray(action.requiredFields) ? action.requiredFields : [])
+	const required = new Set(
+		Array.isArray(action.requiredFields) ? action.requiredFields : [],
+	)
 	const configs = { ...(action.fieldConfigs || {}) }
 	for (const field of action.fields || []) {
 		const config = configs[field] || {}
-		if (!only.includes(field) && !required.has(field) && config.required !== true) {
+		if (
+			!only.includes(field)
+			&& !required.has(field)
+			&& config.required !== true
+		) {
 			configs[field] = { ...config, visible: false }
 		}
 	}
@@ -1031,7 +1051,11 @@ export function conversationsOf(messages) {
 	for (const message of list) {
 		const key = conversationKeyOf(message)
 		const held = newest.get(key)
-		if (key === '' || held === undefined || receivedMs(message) > receivedMs(held)) {
+		if (
+			key === ''
+			|| held === undefined
+			|| receivedMs(message) > receivedMs(held)
+		) {
 			newest.set(key === '' ? Symbol('alone') : key, message)
 		}
 	}
@@ -1080,12 +1104,18 @@ export function splitTabs(messages, config = null) {
 	const wanted = Array.isArray(config?.tabs)
 		? config.tabs.filter((key) => Object.hasOwn(counts, key))
 		: []
-	const tabs = (wanted.length > 0 ? wanted : ['all', 'unread', 'files'])
-		.map((key) => ({ key, kind: key, count: counts[key] }))
+	const tabs = (wanted.length > 0 ? wanted : ['all', 'unread', 'files']).map(
+		(key) => ({ key, kind: key, count: counts[key] }),
+	)
 	if (config?.recordTabs === true) {
 		for (const value of unreadRecords(list)) {
 			const key = `about:${value}`
-			tabs.push({ key, kind: 'record', value, count: messagesOnTab(list, key).length })
+			tabs.push({
+				key,
+				kind: 'record',
+				value,
+				count: messagesOnTab(list, key).length,
+			})
 		}
 	}
 	return tabs
@@ -1189,5 +1219,9 @@ export function detailRowsOf(message) {
 				&& typeof row.value === 'string'
 				&& row.value !== '',
 		)
-		.map((row, i) => ({ key: `detail-${i}`, label: row.label, value: row.value }))
+		.map((row, i) => ({
+			key: `detail-${i}`,
+			label: row.label,
+			value: row.value,
+		}))
 }

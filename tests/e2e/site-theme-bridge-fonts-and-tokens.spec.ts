@@ -96,7 +96,10 @@ async function seed(
 	data: Record<string, unknown>,
 ): Promise<void> {
 	const res = await api.post(`${OBJECTS}/${schema}`, { data })
-	expect(res.ok(), `creating a ${schema} failed: ${res.status()} ${await res.text()}`).toBe(true)
+	expect(
+		res.ok(),
+		`creating a ${schema} failed: ${res.status()} ${await res.text()}`,
+	).toBe(true)
 	const row = await res.json()
 	const id = row['@self']?.id ?? row.id
 	expect(id, `a created ${schema} must report an id`).toBeTruthy()
@@ -190,8 +193,8 @@ async function open(page: Page, slug: string): Promise<void> {
  */
 async function sheetLinks(page: Page): Promise<string[]> {
 	return page.evaluate(() =>
-		[...document.querySelectorAll('link[rel="stylesheet"]')].map((link) =>
-			new URL((link as HTMLLinkElement).href).pathname,
+		[...document.querySelectorAll('link[rel="stylesheet"]')].map(
+			(link) => new URL((link as HTMLLinkElement).href).pathname,
 		),
 	)
 }
@@ -205,7 +208,9 @@ async function sheetLinks(page: Page): Promise<string[]> {
  */
 function at(links: string[], suffix: string): number {
 	const index = links.findIndex((path) => path.endsWith(suffix))
-	expect(index, `${suffix} is linked: ${links.join(', ')}`).toBeGreaterThanOrEqual(0)
+	expect(index, `${suffix} is linked: ${links.join(', ')}`).toBeGreaterThanOrEqual(
+		0,
+	)
 	return index
 }
 
@@ -218,7 +223,10 @@ function at(links: string[], suffix: string): number {
  */
 async function rootToken(page: Page, name: string): Promise<string> {
 	return page.evaluate(
-		(property) => getComputedStyle(document.documentElement).getPropertyValue(property).trim(),
+		(property) =>
+			getComputedStyle(document.documentElement)
+				.getPropertyValue(property)
+				.trim(),
 		name,
 	)
 }
@@ -253,20 +261,24 @@ test('the bridge stands after the vendored sheets and site-theme.css, directly b
 	expect(at(links, '/css/tokens/vng.css')).toBe(bridge + 1)
 })
 
-test('every --utrecht-* role the vng set declares computes to the set\'s value with the bridge linked', async ({
+test("every --utrecht-* role the vng set declares computes to the set's value with the bridge linked", async ({
 	page,
 }) => {
 	// @e2e portaliq-cms::a-set-with-its-own-component-roles-keeps-them
 	await open(page, SLUGS.vng)
 	expect(await sheetLinks(page)).toEqual(
-		expect.arrayContaining([expect.stringMatching(/\/css\/public-bridge\.css$/)]),
+		expect.arrayContaining([
+			expect.stringMatching(/\/css\/public-bridge\.css$/),
+		]),
 	)
 
 	// Each role's declared text, resolved on a probe the way the set means
 	// it, against what the root actually computes. A bridge rule that won
 	// over the set would show here as a difference.
 	const differences = await page.evaluate(() => {
-		const sheet = [...document.styleSheets].find((s) => (s.href || '').includes('/css/tokens/vng.css'))
+		const sheet = [...document.styleSheets].find((s) =>
+			(s.href || '').includes('/css/tokens/vng.css'),
+		)
 		if (!sheet) {
 			return ['the vng sheet is not loaded']
 		}
@@ -286,7 +298,9 @@ test('every --utrecht-* role the vng set declares computes to the set\'s value w
 		const out: string[] = []
 		for (const name of roles) {
 			probe.style.setProperty('--e2e-probe', rule.style.getPropertyValue(name))
-			const expected = getComputedStyle(probe).getPropertyValue('--e2e-probe').trim()
+			const expected = getComputedStyle(probe)
+				.getPropertyValue('--e2e-probe')
+				.trim()
 			const actual = root.getPropertyValue(name).trim()
 			if (expected !== actual) {
 				out.push(`${name}: set ${expected}, computed ${actual}`)
@@ -298,7 +312,7 @@ test('every --utrecht-* role the vng set declares computes to the set\'s value w
 	expect(differences).toEqual([])
 })
 
-test('the theme app\'s faces are linked after nlds-fonts.css and before the uploaded fonts and the set', async ({
+test("the theme app's faces are linked after nlds-fonts.css and before the uploaded fonts and the set", async ({
 	page,
 }) => {
 	// @e2e portaliq-cms::order-of-the-font-stylesheets
@@ -319,8 +333,12 @@ test('a value that closes the rule and an unknown token family are dropped, the 
 
 	// The control: the valid declaration beside them is served and wins at
 	// the root, so the dropped ones were filtered, not the whole block lost.
-	expect((await rootToken(page, '--nldesign-website-nav-text-color')).toLowerCase()).toBe(OVERRIDE)
-	await expect(page.getByTestId('site-header').getByRole('link', { name: MENU_ITEM })).toBeVisible()
+	expect(
+		(await rootToken(page, '--nldesign-website-nav-text-color')).toLowerCase(),
+	).toBe(OVERRIDE)
+	await expect(
+		page.getByTestId('site-header').getByRole('link', { name: MENU_ITEM }),
+	).toBeVisible()
 
 	// Nothing of the hostile value or the foreign family reached the page.
 	// The portal's own block is the one style element that carries the
@@ -335,11 +353,13 @@ test('a value that closes the rule and an unknown token family are dropped, the 
 	expect(styles.join('\n')).not.toMatch(/body\s*\{\s*display\s*:\s*none/)
 	expect(styles.join('\n')).not.toContain('--evil-background')
 	expect(await rootToken(page, '--evil-background')).toBe('')
-	expect(await page.evaluate(() => getComputedStyle(document.body).display)).not.toBe('none')
+	expect(
+		await page.evaluate(() => getComputedStyle(document.body).display),
+	).not.toBe('none')
 	await expect(page.locator('.pq-markdown h1')).toBeVisible()
 })
 
-test('a valid override paints the header menu items, and every other token keeps the set\'s value', async ({
+test("a valid override paints the header menu items, and every other token keeps the set's value", async ({
 	page,
 }) => {
 	// @e2e portaliq-cms::a-valid-override-paints
@@ -353,9 +373,13 @@ test('a valid override paints the header menu items, and every other token keeps
 	await expect(label).toHaveCSS('color', OVERRIDE_RGB)
 
 	// The item of the page on screen keeps its own current colour.
-	const current = header.getByRole('link', { name: MENU_ITEM }).locator('.ac-c-navigation__label')
+	const current = header
+		.getByRole('link', { name: MENU_ITEM })
+		.locator('.ac-c-navigation__label')
 	await expect(current).toBeVisible()
-	expect(await current.evaluate((el) => getComputedStyle(el).color)).not.toBe(OVERRIDE_RGB)
+	expect(await current.evaluate((el) => getComputedStyle(el).color)).not.toBe(
+		OVERRIDE_RGB,
+	)
 
 	// Every other token keeps the set's value: a plain colour of the set
 	// computes to what conduction-new.css declares, and the text colour the
@@ -363,22 +387,30 @@ test('a valid override paints the header menu items, and every other token keeps
 	const want = await declared(page, 'conduction-new', SET_TOKEN)
 	expect(want, `conduction-new declares ${SET_TOKEN}`).not.toBe('')
 	expect((await rootToken(page, SET_TOKEN)).toLowerCase()).toBe(want.toLowerCase())
-	expect(await declared(page, 'conduction-new', TEXT_TOKEN)).toBe(`var(${SET_TOKEN})`)
-	expect((await rootToken(page, TEXT_TOKEN)).toLowerCase()).toBe(want.toLowerCase())
+	expect(await declared(page, 'conduction-new', TEXT_TOKEN)).toBe(
+		`var(${SET_TOKEN})`,
+	)
+	expect((await rootToken(page, TEXT_TOKEN)).toLowerCase()).toBe(
+		want.toLowerCase(),
+	)
 })
 
-test('a set that extends another loads its parent first, so the child\'s primary colour wins', async ({
+test("a set that extends another loads its parent first, so the child's primary colour wins", async ({
 	page,
 }) => {
 	// @e2e portaliq-cms::the-child-wins-a-shared-token
 	await open(page, SLUGS.child)
 	const links = await sheetLinks(page)
-	expect(at(links, '/css/tokens/lasuite.css')).toBeLessThan(at(links, '/css/tokens/frankendesk.css'))
+	expect(at(links, '/css/tokens/lasuite.css')).toBeLessThan(
+		at(links, '/css/tokens/frankendesk.css'),
+	)
 
 	const child = await declared(page, 'frankendesk', '--nldesign-color-primary')
 	const parent = await declared(page, 'lasuite', '--nldesign-color-primary')
 	expect(child).not.toBe('')
 	expect(parent).not.toBe('')
 	expect(child.toLowerCase()).not.toBe(parent.toLowerCase())
-	expect((await rootToken(page, '--nldesign-color-primary')).toLowerCase()).toBe(child.toLowerCase())
+	expect((await rootToken(page, '--nldesign-color-primary')).toLowerCase()).toBe(
+		child.toLowerCase(),
+	)
 })

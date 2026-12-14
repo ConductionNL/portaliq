@@ -110,7 +110,8 @@ export const PORTAL_BLOCKS = {
 	federatedSearch: {
 		kind: 'nav',
 		displayName: 'Search in publications',
-		description: 'Search the public publications of your organisation and others.',
+		description:
+			'Search the public publications of your organisation and others.',
 		synonyms: ['zoeken', 'woo', 'publicaties'],
 		sampleContent: {
 			title: 'Zoek in publicaties',
@@ -145,7 +146,8 @@ export const PORTAL_BLOCKS = {
 			samplePublication: {
 				id: 'sample-publication',
 				title: 'Besluit op Woo-verzoek over de sporthal',
-				summary: 'Het besluit op het verzoek, met de documenten die openbaar zijn gemaakt.',
+				summary:
+					'Het besluit op het verzoek, met de documenten die openbaar zijn gemaakt.',
 				publicationDate: '2026-11-02',
 			},
 		},
@@ -176,14 +178,26 @@ export const PORTAL_BLOCKS = {
 				{
 					topic: 'Wonen',
 					entries: [
-						{ route: 'sample-parking', title: 'Parkeervergunning', summary: 'Parkeren in uw eigen straat.' },
-						{ route: 'sample-container', title: 'Extra container', summary: 'Een tweede container voor uw afval.' },
+						{
+							route: 'sample-parking',
+							title: 'Parkeervergunning',
+							summary: 'Parkeren in uw eigen straat.',
+						},
+						{
+							route: 'sample-container',
+							title: 'Extra container',
+							summary: 'Een tweede container voor uw afval.',
+						},
 					],
 				},
 				{
 					topic: 'Ondernemen',
 					entries: [
-						{ route: 'sample-terrace', title: 'Terrasvergunning', summary: 'Een terras voor uw zaak.' },
+						{
+							route: 'sample-terrace',
+							title: 'Terrasvergunning',
+							summary: 'Een terras voor uw zaak.',
+						},
 					],
 				},
 			],
@@ -198,8 +212,18 @@ export const PORTAL_BLOCKS = {
 			sampleRender: {
 				formName: 'Extra container aanvragen',
 				fields: [
-					{ name: 'address', label: 'Adres', type: 'text', required: true },
-					{ name: 'kind', label: 'Soort container', type: 'text', required: true },
+					{
+						name: 'address',
+						label: 'Adres',
+						type: 'text',
+						required: true,
+					},
+					{
+						name: 'kind',
+						label: 'Soort container',
+						type: 'text',
+						required: true,
+					},
 					{ name: 'note', label: 'Toelichting', type: 'textarea' },
 				],
 			},
@@ -235,7 +259,8 @@ export const PORTAL_BLOCKS = {
 	assistant: {
 		kind: 'nav',
 		displayName: 'Ask the assistant',
-		description: 'A visitor asks a question and gets an answer from the public texts.',
+		description:
+			'A visitor asks a question and gets an answer from the public texts.',
 		synonyms: ['assistent', 'vraag', 'zoekhulp'],
 		sampleContent: {
 			sampleReply: {
@@ -256,9 +281,21 @@ export const PORTAL_BLOCKS = {
 		sampleContent: {
 			title: 'Overzichten',
 			sampleEntries: [
-				{ id: 'sample-1', title: 'Stemmingen 2026', subtitle: '24 stemmingen' },
-				{ id: 'sample-2', title: 'Ingekomen stukken', subtitle: '58 stukken' },
-				{ id: 'sample-3', title: 'Moties en amendementen', subtitle: '12 moties' },
+				{
+					id: 'sample-1',
+					title: 'Stemmingen 2026',
+					subtitle: '24 stemmingen',
+				},
+				{
+					id: 'sample-2',
+					title: 'Ingekomen stukken',
+					subtitle: '58 stukken',
+				},
+				{
+					id: 'sample-3',
+					title: 'Moties en amendementen',
+					subtitle: '12 moties',
+				},
 			],
 		},
 	},
@@ -269,7 +306,10 @@ export const PORTAL_BLOCKS = {
 		synonyms: ['melding', 'klacht', 'openbare ruimte'],
 		sampleContent: {
 			intro: 'Zag u iets dat niet in orde is? Meld het hier, ook zonder account.',
-			expectations: ['U krijgt een code om uw melding te volgen.', 'Wij reageren binnen tien werkdagen.'],
+			expectations: [
+				'U krijgt een code om uw melding te volgen.',
+				'Wij reageren binnen tien werkdagen.',
+			],
 			sampleReport: {
 				body: 'De lantaarnpaal bij het speelveld brandt al een week niet.',
 				whenWhere: 'Sinds maandag, bij het speelveld',
@@ -290,8 +330,16 @@ export const PORTAL_BLOCKS = {
 				},
 				facts: [{ key: 'status', kind: 'status', value: 'In behandeling' }],
 				messages: [
-					{ author: 'reporter', body: 'De lantaarnpaal brandt al een week niet.', writtenAt: '2026-11-30T09:12:00Z' },
-					{ author: 'organisation', body: 'Dank u. Een monteur komt deze week langs.', writtenAt: '2026-12-01T10:30:00Z' },
+					{
+						author: 'reporter',
+						body: 'De lantaarnpaal brandt al een week niet.',
+						writtenAt: '2026-11-30T09:12:00Z',
+					},
+					{
+						author: 'organisation',
+						body: 'Dank u. Een monteur komt deze week langs.',
+						writtenAt: '2026-12-01T10:30:00Z',
+					},
 				],
 				terms: [],
 			},
@@ -300,7 +348,8 @@ export const PORTAL_BLOCKS = {
 	hero: {
 		kind: 'content',
 		displayName: 'Opening banner',
-		description: 'The wide band at the top of a page, with a title, text and buttons.',
+		description:
+			'The wide band at the top of a page, with a title, text and buttons.',
 		synonyms: ['hero', 'banner', 'kop', 'beeld'],
 		sampleContent: { title: 'Welkom', subtitle: 'Regel het online' },
 	},
@@ -360,8 +409,14 @@ export const PORTAL_BLOCKS = {
 		sampleContent: {
 			title: 'Begrippen',
 			terms: [
-				{ term: 'Bestemmingsplan', definition: 'Wat er op een plek gebouwd mag worden.' },
-				{ term: 'Woo', definition: 'De wet die regelt wat de overheid openbaar maakt.' },
+				{
+					term: 'Bestemmingsplan',
+					definition: 'Wat er op een plek gebouwd mag worden.',
+				},
+				{
+					term: 'Woo',
+					definition: 'De wet die regelt wat de overheid openbaar maakt.',
+				},
 			],
 		},
 	},
@@ -376,7 +431,11 @@ export const PORTAL_BLOCKS = {
  * @return {boolean} True for an object with at least one field.
  */
 export function hasSample(sample) {
-	return Boolean(sample) && typeof sample === 'object' && Object.keys(sample).length > 0
+	return (
+		Boolean(sample)
+		&& typeof sample === 'object'
+		&& Object.keys(sample).length > 0
+	)
 }
 
 /**
@@ -389,10 +448,7 @@ export function hasSample(sample) {
  * @param {function(string): {gridWidth: number, gridHeight: number}} lookups.defaultSizeFor A key's first size.
  * @return {{type: string, kind: string, displayName: string, description: string, synonyms: Array<string>, defaultSize: object, sampleContent: object, fields: Array<object>, icon: string}|null} The entry, or null for a key nobody described.
  */
-export function portalWidgetEntry(
-	key,
-	{ metas, fieldsFor, defaultSizeFor },
-) {
+export function portalWidgetEntry(key, { metas, fieldsFor, defaultSizeFor }) {
 	const meta = metas[key]
 	if (meta) {
 		const synonyms = [...meta.synonyms]

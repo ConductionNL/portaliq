@@ -45,7 +45,9 @@ function valueAtPath(row, path) {
 	}
 	return path.split('.').reduce((value, key) => {
 		if (Array.isArray(value)) {
-			return value.map((item) => (item && typeof item === 'object' ? item[key] : undefined))
+			return value.map((item) =>
+				item && typeof item === 'object' ? item[key] : undefined,
+			)
 		}
 		return value && typeof value === 'object' ? value[key] : undefined
 	}, row)
@@ -67,7 +69,9 @@ export function datedTaskParts(entry, block, today, tr, locale) {
 	const date = entry?.due ? new Date(entry.due) : null
 	const dated = Boolean(date) && !Number.isNaN(date.getTime())
 	const month = dated
-		? date.toLocaleDateString(formatTag(locale), { month: 'short' }).replace(/\.$/, '')
+		? date
+				.toLocaleDateString(formatTag(locale), { month: 'short' })
+				.replace(/\.$/, '')
 		: tr('No date')
 
 	const text = (Array.isArray(block?.textFields) ? block.textFields : [])
@@ -82,7 +86,9 @@ export function datedTaskParts(entry, block, today, tr, locale) {
 			if (!value) {
 				return ''
 			}
-			return typeof formats[field] === 'string' ? formats[field].replace('{value}', value) : value
+			return typeof formats[field] === 'string'
+				? formats[field].replace('{value}', value)
+				: value
 		})
 		.filter(Boolean)
 	if (block?.dueInLine === true && dated) {
@@ -94,7 +100,9 @@ export function datedTaskParts(entry, block, today, tr, locale) {
 
 	let badge = null
 	const soonDays = Number.isInteger(block?.soonDays) ? block.soonDays : SOON_DAYS
-	const daysLeft = dated ? Math.ceil((date.getTime() - today.getTime()) / 86400000) : Number.POSITIVE_INFINITY
+	const daysLeft = dated
+		? Math.ceil((date.getTime() - today.getTime()) / 86400000)
+		: Number.POSITIVE_INFINITY
 	if (block?.badgeSoon && daysLeft <= soonDays) {
 		badge = { label: block.badgeSoon, tone: 'warning' }
 	} else if (block?.badgeLater && daysLeft > soonDays) {

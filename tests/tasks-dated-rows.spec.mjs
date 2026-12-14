@@ -82,7 +82,7 @@ test('a task due past soonDays takes the later badge; no badge texts give no bad
 test('the tasks block draws the rows display with the first button primary', () => {
 	const vue = readFileSync(new URL('../src/site/components/mijn/TasksBlock.vue', import.meta.url), 'utf8')
 	assert.match(vue, /block\.display === 'rows'/)
-	assert.match(vue, /index === 0 \? 'utrecht-button--primary-action' : 'utrecht-button--secondary-action'/)
+	assert.match(vue, /index\s*===\s*0\s*\?\s*'utrecht-button--primary-action'\s*:\s*'utrecht-button--secondary-action'/)
 })
 
 test('a text field may name a key inside a list of rows (task-rows-measures)', () => {

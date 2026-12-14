@@ -14,7 +14,9 @@
 		class="nl-featured-subjects"
 		:class="{ 'nl-featured-subjects--list': isList }"
 		data-testid="nl-featured-subjects">
-		<h2 v-if="heading" :class="isList ? 'utrecht-heading-3' : 'utrecht-heading-2'">
+		<h2
+			v-if="heading"
+			:class="isList ? 'utrecht-heading-3' : 'utrecht-heading-2'">
 			{{ heading }}
 		</h2>
 		<p v-if="state === 'loading'" class="utrecht-paragraph" role="status">
@@ -242,7 +244,10 @@ export default {
 }
 
 .nl-featured-subjects__image--none {
-	background: var(--nldesign-color-surface-muted, var(--utrecht-color-grey-90, Canvas));
+	background: var(
+		--nldesign-color-surface-muted,
+		var(--utrecht-color-grey-90, Canvas)
+	);
 }
 
 .nl-featured-subjects--list .nl-featured-subjects__title {

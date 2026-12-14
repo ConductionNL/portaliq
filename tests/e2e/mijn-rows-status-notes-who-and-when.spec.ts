@@ -79,8 +79,14 @@ async function seed(
 	schema: string,
 	data: Record<string, unknown>,
 ): Promise<void> {
-	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: ADMIN, data })
-	expect(res.ok(), `OpenRegister must store the ${schema}: ${await res.text()}`).toBeTruthy()
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+		headers: ADMIN,
+		data,
+	})
+	expect(
+		res.ok(),
+		`OpenRegister must store the ${schema}: ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	created.push(`${schema}/${(body.id ?? body['@self']?.id) as string}`)
 }
@@ -95,36 +101,56 @@ async function seedReports(request: APIRequestContext): Promise<void> {
 		label: `Meldingen ${STAMP}`,
 		audience: AUDIENCE,
 		status: 'active',
-		collections: [{
-			id: `afwezig-${STAMP}`,
-			kind: 'cases',
-			label: 'Afwezigheid',
-			register: 'portaliq',
-			schema: 'portalCase',
-			scopeField: 'subjectRef',
-			fields: ['reference', 'status', 'termNote', 'closedAt', 'resultPublicLabel', 'withdrawnAt'],
-			fieldConfigs: { status: { valueLabels: { approved: 'Goedgekeurd', submitted: 'Ingediend' } } },
-		}],
-		pages: [{
-			id: `afwezig-${STAMP}`,
-			label: PAGE_LABEL,
-			blocks: [{
-				type: 'collection',
-				collection: `afwezig-${STAMP}`,
-				display: 'rows',
-				titleFields: ['reference'],
-				statusField: 'status',
-				statusNoteField: 'termNote',
-				statusNoteAtField: 'closedAt',
-				statusNotes: {
-					submitted: {
-						field: 'resultPublicLabel',
-						atField: 'withdrawnAt',
-						template: 'Gezien door {name} om {time} uur',
+		collections: [
+			{
+				id: `afwezig-${STAMP}`,
+				kind: 'cases',
+				label: 'Afwezigheid',
+				register: 'portaliq',
+				schema: 'portalCase',
+				scopeField: 'subjectRef',
+				fields: [
+					'reference',
+					'status',
+					'termNote',
+					'closedAt',
+					'resultPublicLabel',
+					'withdrawnAt',
+				],
+				fieldConfigs: {
+					status: {
+						valueLabels: {
+							approved: 'Goedgekeurd',
+							submitted: 'Ingediend',
+						},
 					},
 				},
-			}],
-		}],
+			},
+		],
+		pages: [
+			{
+				id: `afwezig-${STAMP}`,
+				label: PAGE_LABEL,
+				blocks: [
+					{
+						type: 'collection',
+						collection: `afwezig-${STAMP}`,
+						display: 'rows',
+						titleFields: ['reference'],
+						statusField: 'status',
+						statusNoteField: 'termNote',
+						statusNoteAtField: 'closedAt',
+						statusNotes: {
+							submitted: {
+								field: 'resultPublicLabel',
+								atField: 'withdrawnAt',
+								template: 'Gezien door {name} om {time} uur',
+							},
+						},
+					},
+				],
+			},
+		],
 	})
 	const base = { subjectRef: SUBJECT, organisation: ORGANISATION }
 	await seed(request, 'portalCase', {
@@ -166,7 +192,10 @@ async function seedReports(request: APIRequestContext): Promise<void> {
  * @return The lines.
  */
 async function linesOf(row: Locator): Promise<string[]> {
-	return (await row.innerText()).split('\n').map((line) => line.trim()).filter((line) => line !== '')
+	return (await row.innerText())
+		.split('\n')
+		.map((line) => line.trim())
+		.filter((line) => line !== '')
 }
 
 /**
@@ -180,7 +209,7 @@ function rowTitled(page: Page, title: string): Locator {
 	return page.getByTestId('mijn-date-row').filter({ hasText: title })
 }
 
-test.describe('the line under a row\'s status', () => {
+test.describe("the line under a row's status", () => {
 	test.afterAll(async ({ request }) => {
 		for (const ref of created.splice(0).reverse()) {
 			await request.delete(`${OR_OBJECTS}/${ref}`, { headers: ADMIN })
@@ -198,10 +227,15 @@ test.describe('the line under a row\'s status', () => {
 		const token = await devLogin(request, SUBJECT, AUDIENCE, ORGANISATION)
 		await seedSiteSession(page, token)
 		await page.goto(siteAddress())
-		const link = page.getByTestId('site-resident-menu-link').filter({ hasText: PAGE_LABEL }).first()
+		const link = page
+			.getByTestId('site-resident-menu-link')
+			.filter({ hasText: PAGE_LABEL })
+			.first()
 		await expect(link).toBeVisible({ timeout: 30_000 })
 		await link.click()
-		await expect(page.getByTestId('mijn-date-row')).toHaveCount(4, { timeout: 30_000 })
+		await expect(page.getByTestId('mijn-date-row')).toHaveCount(4, {
+			timeout: 30_000,
+		})
 
 		// Approved: the name, the day and month, and the time.
 		expect(await linesOf(rowTitled(page, TITLES.approved))).toEqual([
@@ -222,6 +256,9 @@ test.describe('the line under a row\'s status', () => {
 			'Gezien door Juf Esra om 8.12 uur',
 		])
 		// Submitted, nobody has seen it: no line, not even who decides.
-		expect(await linesOf(rowTitled(page, TITLES.unseen))).toEqual([TITLES.unseen, 'Ingediend'])
+		expect(await linesOf(rowTitled(page, TITLES.unseen))).toEqual([
+			TITLES.unseen,
+			'Ingediend',
+		])
 	})
 })

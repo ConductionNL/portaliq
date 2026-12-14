@@ -136,9 +136,7 @@ const WORDS = {
  * @spec openspec/changes/intake-report-pages/tasks.md#t10
  */
 export function reportWords(locale) {
-	return readsEnglish(locale)
-		? WORDS.en
-		: WORDS.nl
+	return readsEnglish(locale) ? WORDS.en : WORDS.nl
 }
 
 /**

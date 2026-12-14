@@ -63,7 +63,9 @@
 			<!-- One button beside the heading that opens the first card's
 			     'Change' (board zuidwaard/PtAccount, 'Gegevens wijzigen'); only
 			     while a card on the page offers one. -->
-			<div v-if="offersExport || edits.offers.length > 0" class="pq-details__actions">
+			<div
+				v-if="offersExport || edits.offers.length > 0"
+				class="pq-details__actions">
 				<!-- 'Alles downloaden' (board zuidwaard/PtAccount): while a card's
 				     row offers the export (download-everything-we-hold). -->
 				<button
@@ -227,9 +229,13 @@
 					class="utrecht-link"
 					:href="hrefOf(inboxRoute)"
 					data-testid="details-notices-link"
-					@click.prevent="navigate(inboxRoute)">{{ t('Messages') }}</a>
+					@click.prevent="navigate(inboxRoute)"
+					>{{ t('Messages') }}</a
+				>
 			</div>
-			<p class="utrecht-paragraph pq-details-notices__text" data-testid="details-notices-text">
+			<p
+				class="utrecht-paragraph pq-details-notices__text"
+				data-testid="details-notices-text">
 				{{ noticeLines.join(' ') }}
 			</p>
 		</section>
@@ -246,7 +252,10 @@
 				{{ card.title }}
 			</h2>
 			<ul v-if="card.rows.length" class="pq-details-card__rows">
-				<li v-for="(row, at) in card.rows" :key="at" data-testid="details-card-row">
+				<li
+					v-for="(row, at) in card.rows"
+					:key="at"
+					data-testid="details-card-row">
 					<a
 						v-if="row.route"
 						class="pq-details-card__row"
@@ -254,7 +263,9 @@
 						@click.prevent="navigate(row.route)">
 						<span class="pq-details-card__text">
 							<strong>{{ row.title }}</strong>
-							<span v-if="row.meta" class="pq-details-card__meta">{{ row.meta }}</span>
+							<span v-if="row.meta" class="pq-details-card__meta">{{
+								row.meta
+							}}</span>
 						</span>
 						<svg
 							class="pq-details-card__chevron"
@@ -262,7 +273,8 @@
 							height="18"
 							viewBox="0 0 24 24"
 							aria-hidden="true">
-							<path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" />
+							<path
+								d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" />
 						</svg>
 					</a>
 					<button
@@ -274,7 +286,9 @@
 						@click="askExport">
 						<span class="pq-details-card__text">
 							<strong>{{ row.title }}</strong>
-							<span class="pq-details-card__meta">{{ exportLine || row.meta }}</span>
+							<span class="pq-details-card__meta">{{
+								exportLine || row.meta
+							}}</span>
 						</span>
 						<svg
 							class="pq-details-card__chevron"
@@ -282,13 +296,16 @@
 							height="18"
 							viewBox="0 0 24 24"
 							aria-hidden="true">
-							<path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" />
+							<path
+								d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" />
 						</svg>
 					</button>
 					<span v-else class="pq-details-card__row">
 						<span class="pq-details-card__text">
 							<strong>{{ row.title }}</strong>
-							<span v-if="row.meta" class="pq-details-card__meta">{{ row.meta }}</span>
+							<span v-if="row.meta" class="pq-details-card__meta">{{
+								row.meta
+							}}</span>
 						</span>
 					</span>
 				</li>
@@ -297,11 +314,14 @@
 				v-if="card.before || card.link || card.after"
 				class="utrecht-paragraph pq-details-card__meta"
 				data-testid="details-card-text">
-				{{ card.before }}<a
+				{{ card.before
+				}}<a
 					v-if="card.link"
 					class="utrecht-link"
 					:href="hrefOf(card.link.route)"
-					@click.prevent="navigate(card.link.route)">{{ card.link.label }}</a>{{ card.after }}
+					@click.prevent="navigate(card.link.route)"
+					>{{ card.link.label }}</a
+				>{{ card.after }}
 			</p>
 		</section>
 	</section>
@@ -315,12 +335,19 @@
 		data-testid="record-details">
 		<div class="pq-record-details__head">
 			<div class="pq-record-details__heading">
-				<span v-if="recordView.meta" class="pq-record-details__meta" data-testid="record-details-meta">{{ recordView.meta }}</span>
+				<span
+					v-if="recordView.meta"
+					class="pq-record-details__meta"
+					data-testid="record-details-meta"
+					>{{ recordView.meta }}</span
+				>
 				<!-- The same id as the person/company page, so the set's title line applies. -->
 				<h1 id="pq-details-title" class="utrecht-heading-2" translate="no">
 					{{ recordView.title || t('My details') }}
 				</h1>
-				<p v-if="recordView.intro" class="utrecht-paragraph pq-record-details__intro">
+				<p
+					v-if="recordView.intro"
+					class="utrecht-paragraph pq-record-details__intro">
 					{{ recordView.intro }}
 				</p>
 				<button
@@ -330,22 +357,27 @@
 					data-testid="record-details-organisation"
 					@click="navigate(recordOrganisation.route)">
 					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-						<path d="M12,18H6V14H12M21,14V12L20,7H4L3,12V14H4V20H14V14H18V20H20V14M20,4H4V6H20V4Z" />
+						<path
+							d="M12,18H6V14H12M21,14V12L20,7H4L3,12V14H4V20H14V14H18V20H20V14M20,4H4V6H20V4Z" />
 					</svg>
 					<span translate="no">{{ recordOrganisation.label }}</span>
 					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-						<path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z" />
+						<path
+							d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z" />
 					</svg>
 				</button>
 			</div>
 			<div v-if="recordView.actions.length" class="pq-record-details__actions">
-				<template v-for="(action, index) in recordView.actions" :key="'action-' + index">
+				<template
+					v-for="(action, index) in recordView.actions"
+					:key="'action-' + index">
 					<!-- 'Exporteren als bestand' (board frankendesk/PtMyData):
 					     asks for everything as one file, as the export row does. -->
 					<button
 						v-if="action.do === 'exportAll'"
 						type="button"
-						class="utrecht-button pq-record-details__button" :class="buttonClasses(action)"
+						class="utrecht-button pq-record-details__button"
+						:class="buttonClasses(action)"
 						data-testid="record-details-export"
 						:disabled="exportState === 'asking'"
 						@click="askExport">
@@ -353,11 +385,15 @@
 							v-if="action.icon === 'download'"
 							viewBox="0 0 24 24"
 							aria-hidden="true"
-							focusable="false"><path d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z" /></svg>{{ action.label }}
+							focusable="false">
+							<path
+								d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z" /></svg
+						>{{ action.label }}
 					</button>
 					<a
 						v-else
-						class="utrecht-button pq-record-details__button" :class="buttonClasses(action)"
+						class="utrecht-button pq-record-details__button"
+						:class="buttonClasses(action)"
 						:href="action.href || hrefOf(action.route)"
 						data-testid="record-details-action"
 						@click="follow($event, action)">
@@ -365,7 +401,11 @@
 							v-if="action.icon === 'download'"
 							viewBox="0 0 24 24"
 							aria-hidden="true"
-							focusable="false"><path d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z" /></svg>{{ action.label }}</a>
+							focusable="false">
+							<path
+								d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z" /></svg
+						>{{ action.label }}</a
+					>
 				</template>
 			</div>
 		</div>
@@ -376,97 +416,184 @@
 			data-testid="record-details-export-status">
 			{{ exportLine }}
 		</p>
-		<div class="pq-record-details__columns" :class="{ 'pq-record-details__columns--even': recordView.columns === 'even' }">
+		<div
+			class="pq-record-details__columns"
+			:class="{
+				'pq-record-details__columns--even': recordView.columns === 'even',
+			}">
 			<div
 				v-for="column in ['main', 'aside']"
 				:key="column"
-				class="pq-record-details__column" :class="['pq-record-details__column--' + column]">
+				class="pq-record-details__column"
+				:class="['pq-record-details__column--' + column]">
 				<section
 					v-for="(section, index) in recordView[column]"
 					:key="column + index"
-					class="pq-record-card" :class="[section.tone ? 'pq-record-card--' + section.tone : '']"
+					class="pq-record-card"
+					:class="[section.tone ? 'pq-record-card--' + section.tone : '']"
 					:aria-labelledby="'pq-record-' + column + index"
 					data-testid="record-details-card">
 					<div class="pq-record-card__head">
-						<h2 :id="'pq-record-' + column + index" class="utrecht-heading-3">
+						<h2
+							:id="'pq-record-' + column + index"
+							class="utrecht-heading-3">
 							{{ section.title }}
 						</h2>
 						<a
 							v-if="section.action"
 							class="pq-record-card__action"
-							:href="section.action.href || hrefOf(section.action.route)"
+							:href="
+								section.action.href || hrefOf(section.action.route)
+							"
 							@click="follow($event, section.action)">
 							<svg
 								v-if="section.action.icon === 'edit'"
 								viewBox="0 0 24 24"
 								aria-hidden="true"
-								focusable="false"><path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z" /></svg>{{ section.action.label }}</a>
+								focusable="false">
+								<path
+									d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z" /></svg
+							>{{ section.action.label }}</a
+						>
 					</div>
 					<p v-if="section.lead" class="pq-record-card__lead">
 						<strong>{{ section.lead }}</strong>
-						<span v-if="section.leadMeta" class="pq-record-details__meta">{{ section.leadMeta }}</span>
+						<span
+							v-if="section.leadMeta"
+							class="pq-record-details__meta"
+							>{{ section.leadMeta }}</span
+						>
 					</p>
 					<p v-if="section.text" class="pq-record-card__text">
 						{{ section.text }}
 					</p>
 					<dl
 						v-if="section.rows.length"
-						class="pq-record-card__rows" :class="{ 'pq-record-card__rows--ends': section.rowEnds }"
-						:style="section.labelWidth ? { '--_pq-record-label': section.labelWidth + 'px' } : null">
-						<div v-for="(row, at) in section.rows" :key="at" class="pq-record-card__row">
+						class="pq-record-card__rows"
+						:class="{ 'pq-record-card__rows--ends': section.rowEnds }"
+						:style="
+							section.labelWidth
+								? { '--_pq-record-label': section.labelWidth + 'px' }
+								: null
+						">
+						<div
+							v-for="(row, at) in section.rows"
+							:key="at"
+							class="pq-record-card__row">
 							<dt>{{ row.label }}</dt>
 							<dd>{{ row.value }}</dd>
 							<!-- Where the value comes from, or its 'wijzig' (board
 							     frankendesk/PtMyData). -->
-							<dd v-if="section.rowEnds" class="pq-record-card__row-end" data-testid="record-details-row-end">
-								<span v-if="row.meta" class="pq-record-details__meta">{{ row.meta }}</span>
+							<dd
+								v-if="section.rowEnds"
+								class="pq-record-card__row-end"
+								data-testid="record-details-row-end">
+								<span
+									v-if="row.meta"
+									class="pq-record-details__meta"
+									>{{ row.meta }}</span
+								>
 								<a
 									v-if="row.link"
 									class="pq-record-card__row-link"
 									:href="row.link.href || hrefOf(row.link.route)"
-									@click="follow($event, row.link)">{{ row.link.label }}</a>
+									@click="follow($event, row.link)"
+									>{{ row.link.label }}</a
+								>
 							</dd>
 						</div>
 					</dl>
-					<div v-if="section.notice" class="pq-record-card__notice" data-testid="record-details-notice">
+					<div
+						v-if="section.notice"
+						class="pq-record-card__notice"
+						data-testid="record-details-notice">
 						<span class="pq-record-card__notice-text">
 							<strong>{{ section.notice.title }}</strong>
-							<span v-if="section.notice.text" class="pq-record-details__meta">{{ section.notice.text }}</span>
+							<span
+								v-if="section.notice.text"
+								class="pq-record-details__meta"
+								>{{ section.notice.text }}</span
+							>
 						</span>
 						<span class="pq-record-card__notice-end">
-							<span v-if="section.notice.badge" class="pq-record-badge pq-record-badge--waiting">{{ section.notice.badge }}</span>
+							<span
+								v-if="section.notice.badge"
+								class="pq-record-badge pq-record-badge--waiting"
+								>{{ section.notice.badge }}</span
+							>
 							<a
 								v-if="section.notice.link"
-								:href="section.notice.link.href || hrefOf(section.notice.link.route)"
-								@click="follow($event, section.notice.link)">{{ section.notice.link.label }}</a>
+								:href="
+									section.notice.link.href
+									|| hrefOf(section.notice.link.route)
+								"
+								@click="follow($event, section.notice.link)"
+								>{{ section.notice.link.label }}</a
+							>
 						</span>
 					</div>
 					<ul v-if="section.items.length" class="pq-record-card__items">
-						<li v-for="(item, at) in section.items" :key="at" class="pq-record-card__item">
+						<li
+							v-for="(item, at) in section.items"
+							:key="at"
+							class="pq-record-card__item">
 							<span class="pq-record-card__code">{{ item.code }}</span>
 							<span class="pq-record-card__item-text">
-								<span class="pq-record-card__item-title">{{ item.title }}</span>
-								<span v-if="item.text" class="pq-record-details__meta">{{ item.text }}</span>
+								<span class="pq-record-card__item-title">{{
+									item.title
+								}}</span>
+								<span
+									v-if="item.text"
+									class="pq-record-details__meta"
+									>{{ item.text }}</span
+								>
 							</span>
-							<span v-if="item.badge" class="pq-record-badge" :class="['pq-record-badge--' + item.tone]">{{ item.badge }}</span>
+							<span
+								v-if="item.badge"
+								class="pq-record-badge"
+								:class="['pq-record-badge--' + item.tone]"
+								>{{ item.badge }}</span
+							>
 						</li>
 					</ul>
 					<ul v-if="section.people.length" class="pq-record-card__people">
-						<li v-for="(entry, at) in section.people" :key="at" class="pq-record-card__person">
-							<span class="pq-record-card__mark" aria-hidden="true">{{ entry.mark }}</span>
+						<li
+							v-for="(entry, at) in section.people"
+							:key="at"
+							class="pq-record-card__person">
+							<span class="pq-record-card__mark" aria-hidden="true">{{
+								entry.mark
+							}}</span>
 							<span class="pq-record-card__item-text">
 								<strong translate="no">{{ entry.title }}</strong>
-								<span v-if="entry.text" class="pq-record-details__meta">{{ entry.text }}</span>
+								<span
+									v-if="entry.text"
+									class="pq-record-details__meta"
+									>{{ entry.text }}</span
+								>
 							</span>
-							<span v-if="entry.badge" class="pq-record-badge" :class="['pq-record-badge--' + entry.tone]">{{ entry.badge }}</span>
+							<span
+								v-if="entry.badge"
+								class="pq-record-badge"
+								:class="['pq-record-badge--' + entry.tone]"
+								>{{ entry.badge }}</span
+							>
 						</li>
 					</ul>
-					<div v-for="(note, at) in section.notes" :key="'note-' + at" class="pq-record-card__note">
+					<div
+						v-for="(note, at) in section.notes"
+						:key="'note-' + at"
+						class="pq-record-card__note">
 						<strong v-if="note.title">{{ note.title }}</strong>
-						<span>{{ note.text }} <a
-							v-if="note.link"
-							:href="note.link.href || hrefOf(note.link.route)"
-							@click="follow($event, note.link)">{{ note.link.label }}</a></span>
+						<span
+							>{{ note.text }}
+							<a
+								v-if="note.link"
+								:href="note.link.href || hrefOf(note.link.route)"
+								@click="follow($event, note.link)"
+								>{{ note.link.label }}</a
+							></span
+						>
 					</div>
 					<p v-if="section.note" class="pq-record-card__note-line">
 						{{ section.note }}
@@ -475,7 +602,9 @@
 						v-if="section.link"
 						class="pq-record-card__link"
 						:href="section.link.href || hrefOf(section.link.route)"
-						@click="follow($event, section.link)">{{ section.link.label }}</a>
+						@click="follow($event, section.link)"
+						>{{ section.link.label }}</a
+					>
 				</section>
 			</div>
 		</div>
@@ -494,15 +623,26 @@ import { defineAsyncComponent } from 'vue'
 import { tabStorage, takeDownloadToken } from '../../../shared/downloadLink.js'
 import { offersNews } from '../../../shared/newsChoice.js'
 import { routeForNav } from '../../../shared/portalNav.js'
-import { greetingOrganisationFor, portalTextIn } from '../../components/mijn/greeting.js'
-import { detailsLeadsAndRest, detailsSectionsOf } from '../../components/mijn/home.js'
+import {
+	greetingOrganisationFor,
+	portalTextIn,
+} from '../../components/mijn/greeting.js'
+import {
+	detailsLeadsAndRest,
+	detailsSectionsOf,
+} from '../../components/mijn/home.js'
 import { siteHref } from '../../components/mijn/rows.js'
 import { createDetailsEdits, firstEdit } from './detailsEdits.js'
 import { EXPORT_LINES, exportStateOf } from './detailsExport.js'
 import { calendarDate, readerLocale } from './format.js'
 import { noticeSentences } from './noticeSummary.js'
 import { recordPage } from './recordDetails.js'
-import { addressLines, detailsCardsIn, reasonText, showsUnavailable } from './registeredDetails.js'
+import {
+	addressLines,
+	detailsCardsIn,
+	reasonText,
+	showsUnavailable,
+} from './registeredDetails.js'
 
 /** Where the resident changes their notice choices. */
 const INBOX_ROUTE = routeForNav({ special: 'inbox' })
@@ -512,7 +652,10 @@ export default {
 
 	components: {
 		// On demand: only a page another app adds loads it.
-		ContributionPage: defineAsyncComponent(() => import('../collections/ContributionPage.vue')),
+		ContributionPage: defineAsyncComponent(
+			() => import('../collections/ContributionPage.vue'),
+		),
+
 		SignInSecurity: defineAsyncComponent(() => import('./SignInSecurity.vue')),
 	},
 
@@ -570,12 +713,23 @@ export default {
 				return null
 			}
 			if (this.details.kind === 'record') {
-				return recordPage(this.portal?.detailsRecord, this.details.record, readerLocale(this.locale))
+				return recordPage(
+					this.portal?.detailsRecord,
+					this.details.record,
+					readerLocale(this.locale),
+				)
 			}
 			// A resident's own BRP record in the same cards, when the portal
 			// says so (`detailsRecord.person`, board frankendesk/PtMyData).
-			if (this.details.kind === 'person' && this.portal?.detailsRecord?.person === true) {
-				return recordPage(this.portal.detailsRecord, this.details.person, readerLocale(this.locale))
+			if (
+				this.details.kind === 'person'
+				&& this.portal?.detailsRecord?.person === true
+			) {
+				return recordPage(
+					this.portal.detailsRecord,
+					this.details.person,
+					readerLocale(this.locale),
+				)
 			}
 			return null
 		},
@@ -590,7 +744,11 @@ export default {
 			if (this.portal?.detailsRecord?.organisation !== true) {
 				return null
 			}
-			return greetingOrganisationFor(this.portal?.greetingOrganisation, this.session, readerLocale(this.locale))
+			return greetingOrganisationFor(
+				this.portal?.greetingOrganisation,
+				this.session,
+				readerLocale(this.locale),
+			)
 		},
 
 		/**
@@ -626,7 +784,10 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-its-own-cards-at-the-end-of-my-details
 		 */
 		cards() {
-			return detailsCardsIn(this.portal?.detailsCards, readerLocale(this.locale))
+			return detailsCardsIn(
+				this.portal?.detailsCards,
+				readerLocale(this.locale),
+			)
 		},
 
 		/**
@@ -636,7 +797,9 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-sum-up-the-residents-notice-choices-on-my-details
 		 */
 		noticeKinds() {
-			return Array.isArray(this.portal?.detailsNotices) ? this.portal.detailsNotices : []
+			return Array.isArray(this.portal?.detailsNotices)
+				? this.portal.detailsNotices
+				: []
 		},
 
 		/**
@@ -647,8 +810,16 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-sum-up-the-residents-notice-choices-on-my-details
 		 */
 		noticeLines() {
-			const keys = noticeSentences(this.noticeKinds, this.notices, offersNews(this.contributions))
-			return keys.length ? [...keys, 'You change this under Messages.'].map((key) => this.t(key)) : []
+			const keys = noticeSentences(
+				this.noticeKinds,
+				this.notices,
+				offersNews(this.contributions),
+			)
+			return keys.length
+				? [...keys, 'You change this under Messages.'].map((key) =>
+						this.t(key),
+					)
+				: []
 		},
 
 		links() {
@@ -667,7 +838,8 @@ export default {
 		 * @spec openspec/specs/registered-details/spec.md#requirement-an-unavailable-source-says-so-req-ird-003
 		 */
 		showsReason() {
-			const sections = this.detailsSections.lead.length + this.detailsSections.rest.length
+			const sections =
+				this.detailsSections.lead.length + this.detailsSections.rest.length
 			return showsUnavailable(this.details, sections)
 		},
 
@@ -695,7 +867,9 @@ export default {
 		residentsLine() {
 			const count = this.person.residentsAtAddress
 			if (!Number.isInteger(count)) {
-				return this.t('The number of residents at this address is not available.')
+				return this.t(
+					'The number of residents at this address is not available.',
+				)
 			}
 			return count === 1
 				? this.t('1 person is registered at this address.')
@@ -725,7 +899,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-05-download-everything-we-hold/tasks.md#3
 		 */
 		offersExport() {
-			return this.cards.some((card) => card.rows.some((row) => row.action === 'exportAll'))
+			return this.cards.some((card) =>
+				card.rows.some((row) => row.action === 'exportAll'),
+			)
 		},
 
 		/**
@@ -780,7 +956,11 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-sum-up-the-residents-notice-choices-on-my-details
 		 */
 		async readNotices() {
-			if (this.notices !== null || this.noticeKinds.length === 0 || !this.api.fetchNotificationPreferences) {
+			if (
+				this.notices !== null
+				|| this.noticeKinds.length === 0
+				|| !this.api.fetchNotificationPreferences
+			) {
 				return
 			}
 			const answer = await this.api.fetchNotificationPreferences()
@@ -869,7 +1049,11 @@ export default {
 			if (action.tone === 'danger') {
 				return ['utrecht-button--secondary-action', 'utrecht-button--danger']
 			}
-			return [action.tone === 'secondary' ? 'utrecht-button--secondary-action' : 'utrecht-button--primary-action']
+			return [
+				action.tone === 'secondary'
+					? 'utrecht-button--secondary-action'
+					: 'utrecht-button--primary-action',
+			]
 		},
 	},
 }
@@ -978,7 +1162,8 @@ export default {
 }
 
 .pq-details-card__rows > li + li {
-	border-block-start: 1px solid var(--thematiq-website-border, var(--nldesign-color-border, #d8dbe0));
+	border-block-start: 1px solid
+		var(--thematiq-website-border, var(--nldesign-color-border, #d8dbe0));
 }
 
 .pq-details-card__row {

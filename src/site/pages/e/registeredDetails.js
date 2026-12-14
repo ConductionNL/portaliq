@@ -56,7 +56,9 @@ export function addressLine(details) {
 	if (!details || details.available !== true || details.kind !== 'person') {
 		return ''
 	}
-	return addressLines(details.person?.address).filter((line) => line !== '').join(', ')
+	return addressLines(details.person?.address)
+		.filter((line) => line !== '')
+		.join(', ')
 }
 
 /**
@@ -117,30 +119,52 @@ export function detailsCardsIn(cards, locale) {
 	const lang = String(locale || '')
 	const base = lang.split('-')[0]
 	return cards
-		.filter((card) => card && typeof card === 'object' && String(card.title || '') !== '')
+		.filter(
+			(card) =>
+				card && typeof card === 'object' && String(card.title || '') !== '',
+		)
 		.map((card) => {
-			const all = card.translations && typeof card.translations === 'object' ? card.translations : {}
+			const all =
+				card.translations && typeof card.translations === 'object'
+					? card.translations
+					: {}
 			const own = all[lang] || all[base] || {}
-			const rows = (Array.isArray(card.rows) ? card.rows : []).map((row, index) => {
-				const words = (Array.isArray(own.rows) && own.rows[index]) || {}
-				return {
-					title: String(words.title || row.title || ''),
-					meta: String(words.meta || row.meta || ''),
-					route: String(row.route || ''),
-					action: row.action === 'exportAll' ? 'exportAll' : '',
-				}
-			})
+			const rows = (Array.isArray(card.rows) ? card.rows : []).map(
+				(row, index) => {
+					const words = (Array.isArray(own.rows) && own.rows[index]) || {}
+					return {
+						title: String(words.title || row.title || ''),
+						meta: String(words.meta || row.meta || ''),
+						route: String(row.route || ''),
+						action: row.action === 'exportAll' ? 'exportAll' : '',
+					}
+				},
+			)
 			const raw = String(own.text || card.text || '')
-			const link = card.link && card.link.route
-				? { label: String(own.label || card.link.label || ''), route: String(card.link.route) }
-				: null
+			const link =
+				card.link && card.link.route
+					? {
+							label: String(own.label || card.link.label || ''),
+							route: String(card.link.route),
+						}
+					: null
 			// A line that names a link the card does not have reads without it.
-			const text = link ? raw : raw.replace('{link}', '').replace(/\s+([.,;:!?])/g, '$1').trim()
+			const text = link
+				? raw
+				: raw
+						.replace('{link}', '')
+						.replace(/\s+([.,;:!?])/g, '$1')
+						.trim()
 			const at = link ? text.indexOf('{link}') : -1
 			return {
 				title: String(own.title || card.title),
 				rows,
-				before: at >= 0 ? text.slice(0, at) : (link ? text + (text ? ' ' : '') : text),
+				before:
+					at >= 0
+						? text.slice(0, at)
+						: link
+							? text + (text ? ' ' : '')
+							: text,
 				link,
 				after: at >= 0 ? text.slice(at + '{link}'.length) : '',
 			}

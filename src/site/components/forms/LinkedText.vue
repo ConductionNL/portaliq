@@ -8,10 +8,15 @@
 	nothing in the configuration becomes markup.
 -->
 <template>
-	<span class="pq-linked-text"><template v-for="(part, index) in parts" :key="index"><a
-		v-if="part.href"
-		class="utrecht-link"
-		:href="addressOf(part.href)">{{ part.text }}</a><strong v-else-if="part.strong">{{ part.text }}</strong><template v-else>{{ part.text }}</template></template></span>
+	<span class="pq-linked-text"
+		><template v-for="(part, index) in parts" :key="index"
+			><a v-if="part.href" class="utrecht-link" :href="addressOf(part.href)">{{
+				part.text
+			}}</a
+			><strong v-else-if="part.strong">{{ part.text }}</strong
+			><template v-else>{{ part.text }}</template></template
+		></span
+	>
 </template>
 
 <script>
@@ -51,7 +56,13 @@ export default {
 		 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-form-may-open-with-a-step-0-beside-cards-as-its-board-draws-it
 		 */
 		addressOf(href) {
-			return linkAddress(href, (route) => addressOfRoute(route, globalThis.location?.href ?? '', runtimeConfig()).toString())
+			return linkAddress(href, (route) =>
+				addressOfRoute(
+					route,
+					globalThis.location?.href ?? '',
+					runtimeConfig(),
+				).toString(),
+			)
 		},
 	},
 }

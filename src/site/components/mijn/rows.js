@@ -80,10 +80,7 @@ function dayInWords(day, today, locale) {
 	if (day.getFullYear() !== today.getFullYear()) {
 		options.year = 'numeric'
 	}
-	return day.toLocaleDateString(
-		formatTag(pageLanguage(locale), CARRIED),
-		options,
-	)
+	return day.toLocaleDateString(formatTag(pageLanguage(locale), CARRIED), options)
 }
 
 /**
@@ -348,7 +345,10 @@ export function taskRows(rows, block, collection, today) {
 					.join(' ')
 				|| collection?.label
 				|| '',
-			due: dueField && row[dueField] && !undated(row) ? String(row[dueField]) : '',
+			due:
+				dueField && row[dueField] && !undated(row)
+					? String(row[dueField])
+					: '',
 			row,
 		}))
 	const time = (entry) => {
@@ -405,8 +405,10 @@ export function inboxCount(messages, block, app) {
 	const wanted = block?.collection || ''
 	return (Array.isArray(messages) ? messages : [])
 		.filter(Boolean)
-		.filter((message) => !wanted || isFromInbox(message, { collection: wanted, app }))
-		.length
+		.filter(
+			(message) =>
+				!wanted || isFromInbox(message, { collection: wanted, app }),
+		).length
 }
 
 /**

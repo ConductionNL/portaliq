@@ -63,10 +63,14 @@ async function openTextDialog(page: Page): Promise<Locator> {
 	await page.waitForSelector('#header, header.header', { timeout: 60_000 })
 
 	await page.goto(`${BASE}/index.php/apps/portaliq/`)
-	await expect(page.locator('#content > *').first()).toBeVisible({ timeout: 60_000 })
+	await expect(page.locator('#content > *').first()).toBeVisible({
+		timeout: 60_000,
+	})
 	const app = new URL(page.url()).pathname.replace(/\/+$/, '')
 	await page.goto(`${BASE}${app}/pages/${pageId}/layout`)
-	await expect(page.getByTestId('designer-title')).toHaveText(TITLE, { timeout: 30_000 })
+	await expect(page.getByTestId('designer-title')).toHaveText(TITLE, {
+		timeout: 30_000,
+	})
 
 	await configureWidget(page, WIDGET)
 	const dialog = page.getByTestId('designer-configure-dialog')
@@ -86,7 +90,7 @@ async function openTextDialog(page: Page): Promise<Locator> {
 	// menu on choice). Close it here, inside the dialog, so the toolbar's own
 	// focus handling is what the tests below measure.
 	const leftover = page.locator('.v-popper__popper--shown')
-	if (await leftover.count() > 0) {
+	if ((await leftover.count()) > 0) {
 		await dialog.getByText(TITLE).first().click()
 		await expect(leftover).toHaveCount(0)
 	}
@@ -102,12 +106,20 @@ async function openTextDialog(page: Page): Promise<Locator> {
  * @param start selection start
  * @param end selection end
  */
-async function setText(area: Locator, value: string, start: number, end: number): Promise<void> {
+async function setText(
+	area: Locator,
+	value: string,
+	start: number,
+	end: number,
+): Promise<void> {
 	await area.fill(value)
-	await area.evaluate((el: HTMLTextAreaElement, [s, e]) => {
-		el.focus()
-		el.setSelectionRange(s as number, e as number)
-	}, [start, end])
+	await area.evaluate(
+		(el: HTMLTextAreaElement, [s, e]) => {
+			el.focus()
+			el.setSelectionRange(s as number, e as number)
+		},
+		[start, end],
+	)
 }
 
 /**
@@ -116,7 +128,9 @@ async function setText(area: Locator, value: string, start: number, end: number)
  * @param area the textarea
  * @return the state
  */
-async function textState(area: Locator): Promise<{ value: string, selected: string, focused: boolean }> {
+async function textState(
+	area: Locator,
+): Promise<{ value: string; selected: string; focused: boolean }> {
 	return await area.evaluate((el: HTMLTextAreaElement) => ({
 		value: el.value,
 		selected: el.value.slice(el.selectionStart, el.selectionEnd),
@@ -144,20 +158,24 @@ test.beforeAll(async () => {
 			summary: 'Fixture page for the text toolbar e2e.',
 			body: {
 				type: 'grid',
-				widgets: [{
-					id: WIDGET,
-					widgetKey: 'markdown',
-					slot: 'body',
-					gridX: 0,
-					gridY: 0,
-					gridWidth: 6,
-					gridHeight: 3,
-					props: { markdown: 'Een testpagina.' },
-				}],
+				widgets: [
+					{
+						id: WIDGET,
+						widgetKey: 'markdown',
+						slot: 'body',
+						gridX: 0,
+						gridY: 0,
+						gridWidth: 6,
+						gridHeight: 3,
+						props: { markdown: 'Een testpagina.' },
+					},
+				],
 			},
 		},
 	})
-	expect(created.ok(), `creating the fixture failed: ${created.status()}`).toBe(true)
+	expect(created.ok(), `creating the fixture failed: ${created.status()}`).toBe(
+		true,
+	)
 	const row = await created.json()
 	pageId = row['@self']?.id ?? row.id
 	expect(pageId).toBeTruthy()
@@ -175,7 +193,9 @@ test.afterAll(async () => {
 
 test.describe('the text block toolbar in the designer', () => {
 	// @e2e portal-page-designer::a-heading-without-typing-markdown
-	test('Kop turns the line with the cursor into a heading, stored as markdown', async ({ page }) => {
+	test('Kop turns the line with the cursor into a heading, stored as markdown', async ({
+		page,
+	}) => {
 		const area = await openTextDialog(page)
 		const text = 'Inleiding\nFietspad Lindelaan\nSlot'
 		// Cursor in the middle of the second line, nothing selected.
@@ -196,15 +216,21 @@ test.describe('the text block toolbar in the designer', () => {
 		await expect(page.getByTestId('designer-has-draft')).toBeVisible()
 		const api = await adminApi()
 		const stored = await (await api.get(`${OBJECTS}/${pageId}`)).json()
-		const widget = (stored.draftBody?.widgets ?? []).find((w: { id: string }) => w.id === WIDGET)
-		expect(widget?.props?.markdown).toBe('Inleiding\n## Fietspad Lindelaan\nSlot')
+		const widget = (stored.draftBody?.widgets ?? []).find(
+			(w: { id: string }) => w.id === WIDGET,
+		)
+		expect(widget?.props?.markdown).toBe(
+			'Inleiding\n## Fietspad Lindelaan\nSlot',
+		)
 		await page.getByTestId('designer-discard-draft').click()
 		await expect(page.getByTestId('designer-has-draft')).toHaveCount(0)
 		await api.dispose()
 	})
 
 	// @e2e portal-page-designer::bold-and-italic-from-the-keyboard
-	test('Ctrl+B and Ctrl+I wrap the selected word and keep it selected', async ({ page }) => {
+	test('Ctrl+B and Ctrl+I wrap the selected word and keep it selected', async ({
+		page,
+	}) => {
 		const area = await openTextDialog(page)
 		await setText(area, 'Fietspad Lindelaan', 0, 'Fietspad'.length)
 		await page.keyboard.press('Control+b')
@@ -214,7 +240,11 @@ test.describe('the text block toolbar in the designer', () => {
 		expect(state.focused).toBe(true)
 
 		const from = state.value.indexOf('Lindelaan')
-		await area.evaluate((el: HTMLTextAreaElement, [s, e]) => el.setSelectionRange(s as number, e as number), [from, from + 'Lindelaan'.length])
+		await area.evaluate(
+			(el: HTMLTextAreaElement, [s, e]) =>
+				el.setSelectionRange(s as number, e as number),
+			[from, from + 'Lindelaan'.length],
+		)
 		await page.keyboard.press('Control+i')
 		state = await textState(area)
 		expect(state.value).toBe('**Fietspad** _Lindelaan_')
@@ -222,9 +252,13 @@ test.describe('the text block toolbar in the designer', () => {
 	})
 
 	// @e2e portal-page-designer::the-toolbar-is-one-tab-stop-and-the-arrows-move-along-it
-	test('Left on Kop wraps to Link, which becomes the toolbar\'s only Tab stop', async ({ page }) => {
+	test("Left on Kop wraps to Link, which becomes the toolbar's only Tab stop", async ({
+		page,
+	}) => {
 		await openTextDialog(page)
-		const toolbar = page.getByTestId('designer-configure-dialog').getByRole('toolbar')
+		const toolbar = page
+			.getByTestId('designer-configure-dialog')
+			.getByRole('toolbar')
 		const buttons = toolbar.getByRole('button')
 		await expect(buttons).toHaveCount(5)
 		const heading = page.getByTestId('designer-text-heading')
@@ -256,7 +290,9 @@ test.describe('the text block toolbar in the designer', () => {
 	})
 
 	// @e2e portal-page-designer::a-list-from-several-lines
-	test('Lijst prefixes the selected lines with text and leaves the empty one empty', async ({ page }) => {
+	test('Lijst prefixes the selected lines with text and leaves the empty one empty', async ({
+		page,
+	}) => {
 		const area = await openTextDialog(page)
 		const text = 'Afval\n\nParkeren'
 		await setText(area, text, 0, text.length)
@@ -269,7 +305,9 @@ test.describe('the text block toolbar in the designer', () => {
 	})
 
 	// @e2e portal-page-designer::a-link-asks-for-its-address-in-the-panel
-	test('Link asks for the address inline and writes [words](address), with no browser prompt', async ({ page }) => {
+	test('Link asks for the address inline and writes [words](address), with no browser prompt', async ({
+		page,
+	}) => {
 		const prompts: string[] = []
 		page.on('dialog', async (dialog) => {
 			prompts.push(dialog.type())
@@ -290,7 +328,9 @@ test.describe('the text block toolbar in the designer', () => {
 
 		await expect(form).toHaveCount(0)
 		const state = await textState(area)
-		expect(state.value).toBe('Lees [de afvalkalender](https://www.tilburg.nl/afval) voor uw straat.')
+		expect(state.value).toBe(
+			'Lees [de afvalkalender](https://www.tilburg.nl/afval) voor uw straat.',
+		)
 		expect(state.focused).toBe(true)
 		expect(prompts, 'no browser prompt, alert or confirm').toEqual([])
 	})

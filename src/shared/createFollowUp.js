@@ -55,5 +55,8 @@ export async function runFollowUp(api, action, id) {
 		schema: action.schema,
 	}
 	const result = await api.forwardRowAction(collection, id, followUp.action, {})
-	return { ok: Boolean(result && result.ok), status: (result && result.status) || 0 }
+	return {
+		ok: Boolean(result && result.ok),
+		status: (result && result.status) || 0,
+	}
 }

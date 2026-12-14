@@ -44,8 +44,20 @@ const AUTHORED = `Een geschreven cursusdag ${STAMP}`
 
 /** Two courses still to come, answered out of order. */
 const COURSES = [
-	{ id: 'c2', title: 'Hybride warmtepompen in bestaande bouw', date: '2027-03-18', type: 'course', meta: ['Utrecht'] },
-	{ id: 'c1', title: 'Basiscursus warmtepomp installeren', date: '2027-02-04', type: 'course', meta: ['Houten'] },
+	{
+		id: 'c2',
+		title: 'Hybride warmtepompen in bestaande bouw',
+		date: '2027-03-18',
+		type: 'course',
+		meta: ['Utrecht'],
+	},
+	{
+		id: 'c1',
+		title: 'Basiscursus warmtepomp installeren',
+		date: '2027-02-04',
+		type: 'course',
+		meta: ['Houten'],
+	},
 ]
 
 /** What this run created, as `schema/id`, deleted afterwards. */
@@ -60,7 +72,11 @@ async function adminApi(): Promise<APIRequestContext> {
 	const basic = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
 	return await request.newContext({
 		baseURL: BASE,
-		extraHTTPHeaders: { 'OCS-APIRequest': 'true', Authorization: `Basic ${basic}`, 'Content-Type': 'application/json' },
+		extraHTTPHeaders: {
+			'OCS-APIRequest': 'true',
+			Authorization: `Basic ${basic}`,
+			'Content-Type': 'application/json',
+		},
 	})
 }
 
@@ -101,7 +117,10 @@ test.beforeAll(async () => {
 			},
 		},
 	})
-	expect(res.ok(), `creating the page failed: ${res.status()} ${await res.text()}`).toBe(true)
+	expect(
+		res.ok(),
+		`creating the page failed: ${res.status()} ${await res.text()}`,
+	).toBe(true)
 	const row = await res.json()
 	created.push(`page/${row['@self']?.id ?? row.id}`)
 	await api.dispose()
@@ -115,24 +134,44 @@ test.afterAll(async () => {
 	await api.dispose()
 })
 
-test.use({ storageState: { cookies: [], origins: [] }, locale: 'nl-NL', viewport: { width: 1440, height: 1000 } })
+test.use({
+	storageState: { cookies: [], origins: [] },
+	locale: 'nl-NL',
+	viewport: { width: 1440, height: 1000 },
+})
 
-test('the hero\'s course list reads its portal\'s catalogue and shows the courses still to come, earliest first', async ({ page }) => {
+test("the hero's course list reads its portal's catalogue and shows the courses still to come, earliest first", async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::the-academys-course-days-fill-themselves
 	// @e2e portaliq-cms::the-academys-next-course-days
 	// @e2e portaliq-cms::the-academys-course-days-fill-from-the-catalogue
 	const asked: Request[] = []
 	await page.route(/\/catalogue(\?|$)/, async (route: Route) => {
 		asked.push(route.request())
-		await route.fulfill({ json: { items: COURSES, total: COURSES.length, page: 1, pages: 1, facets: [] } })
+		await route.fulfill({
+			json: {
+				items: COURSES,
+				total: COURSES.length,
+				page: 1,
+				pages: 1,
+				facets: [],
+			},
+		})
 	})
 
-	await page.goto(`${SITE}?portal=${SITE_PORTAL}&route=${encodeURIComponent(ROUTE)}`)
+	await page.goto(
+		`${SITE}?portal=${SITE_PORTAL}&route=${encodeURIComponent(ROUTE)}`,
+	)
 	const hero = page.getByTestId('widget-academie-hero')
-	await expect(hero.getByRole('heading', { name: 'Leer werken met warmtepompen' })).toBeVisible()
+	await expect(
+		hero.getByRole('heading', { name: 'Leer werken met warmtepompen' }),
+	).toBeVisible()
 
 	const list = hero.getByTestId('nl-event-list')
-	await expect(list.getByRole('heading', { name: 'Volgende cursusdagen' })).toBeVisible()
+	await expect(
+		list.getByRole('heading', { name: 'Volgende cursusdagen' }),
+	).toBeVisible()
 	const rows = list.getByTestId('nl-event-row')
 	await expect(rows).toHaveCount(2)
 	await expect(rows.locator('.nl-event-list__title')).toHaveText([
@@ -157,8 +196,12 @@ test('when the catalogue read fails, the authored item stays', async ({ page }) 
 	await page.route(/\/catalogue(\?|$)/, async (route: Route) => {
 		await route.fulfill({ status: 500, json: { error: 'down' } })
 	})
-	await page.goto(`${SITE}?portal=${SITE_PORTAL}&route=${encodeURIComponent(ROUTE)}`)
-	const list = page.getByTestId('widget-academie-hero').getByTestId('nl-event-list')
+	await page.goto(
+		`${SITE}?portal=${SITE_PORTAL}&route=${encodeURIComponent(ROUTE)}`,
+	)
+	const list = page
+		.getByTestId('widget-academie-hero')
+		.getByTestId('nl-event-list')
 	await expect(list.getByTestId('nl-event-row')).toHaveCount(1)
 	await expect(list).toContainText(AUTHORED)
 })

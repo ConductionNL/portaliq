@@ -51,7 +51,10 @@ export function dayInYear(value, locale, today = new Date()) {
 		return longDate(value, locale)
 	}
 	try {
-		return new Intl.DateTimeFormat(locale || 'nl', { day: 'numeric', month: 'long' }).format(date)
+		return new Intl.DateTimeFormat(locale || 'nl', {
+			day: 'numeric',
+			month: 'long',
+		}).format(date)
 	} catch {
 		return date.toISOString().slice(0, 10)
 	}

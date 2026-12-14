@@ -25,16 +25,31 @@ export function draftRows(drafts, tr, locale = 'nl') {
 	}
 	return drafts
 		.filter((draft) => draft && draft.app && draft.action)
-		.sort((a, b) => String(a.updatedAt || '').localeCompare(String(b.updatedAt || '')))
+		.sort((a, b) =>
+			String(a.updatedAt || '').localeCompare(String(b.updatedAt || '')),
+		)
 		.map((draft) => {
 			const day = fullDay(draft.updatedAt, locale).replace(/ \d{4}$/, '')
-			const meta = [day ? tr('Draft, saved on {date}', { date: day }) : tr('Draft')]
-			if (Number.isInteger(draft.parts) && draft.parts > 0 && Number.isInteger(draft.partsDone)) {
-				meta.push(tr('{done} of {total} parts filled in', { done: draft.partsDone, total: draft.parts }))
+			const meta = [
+				day ? tr('Draft, saved on {date}', { date: day }) : tr('Draft'),
+			]
+			if (
+				Number.isInteger(draft.parts)
+				&& draft.parts > 0
+				&& Number.isInteger(draft.partsDone)
+			) {
+				meta.push(
+					tr('{done} of {total} parts filled in', {
+						done: draft.partsDone,
+						total: draft.parts,
+					}),
+				)
 			}
 			return {
 				id: `draft:${draft.app}:${draft.action}`,
-				title: tr('Finish your application {name}', { name: draft.label || draft.action }),
+				title: tr('Finish your application {name}', {
+					name: draft.label || draft.action,
+				}),
 				meta: meta.join(' · '),
 				route: formRoute(draft),
 				badge: { text: tr('Draft'), state: 'info' },

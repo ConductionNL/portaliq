@@ -1435,9 +1435,10 @@ export default {
 			this.reportFailed(result.id, result.failed)
 			// The submit button runs the create's follow-up on the new record;
 			// the second button left it out (create-action-follow-up).
-			const followed = followUp && this.followUp !== null && result.failed.length === 0
-				? await this.followUpOn(result.id)
-				: true
+			const followed =
+				followUp && this.followUp !== null && result.failed.length === 0
+					? await this.followUpOn(result.id)
+					: true
 			this.$emit('submitted', result.object, this.action)
 			if (!followed) {
 				return

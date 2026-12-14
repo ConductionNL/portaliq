@@ -112,7 +112,11 @@
 				class="utrecht-button utrecht-button--subtle"
 				:disabled="busy"
 				@click="$emit('close')">
-				{{ message === '' && revealed === null ? translate('Cancel') : translate('Close') }}
+				{{
+					message === '' && revealed === null
+						? translate('Cancel')
+						: translate('Close')
+				}}
 			</button>
 		</div>
 		<SensitiveReveal
@@ -299,7 +303,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-case-actions-row-inputs-and-conditions/specs/portal-row-action-inputs/spec.md#requirement-a-row-action-collects-the-fields-it-declares-req-rai-001
 		 */
 		shownFields() {
-			return this.message === '' && this.revealed === null ? this.fieldAction.fields : []
+			return this.message === '' && this.revealed === null
+				? this.fieldAction.fields
+				: []
 		},
 
 		/**
@@ -324,7 +330,12 @@ export default {
 		 */
 		fileSlot() {
 			const files = this.action.files
-			return this.message === '' && this.revealed === null && files && files.field ? files : null
+			return this.message === ''
+				&& this.revealed === null
+				&& files
+				&& files.field
+				? files
+				: null
 		},
 
 		/**

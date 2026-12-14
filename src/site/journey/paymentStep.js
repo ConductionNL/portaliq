@@ -172,7 +172,11 @@ export async function askPaymentStep(input, fetchImpl = fetch) {
 	if (input.token) {
 		headers.Authorization = `Bearer ${input.token}`
 	}
-	return fetchAnswer(url, { method: 'POST', headers, body: JSON.stringify(body) }, fetchImpl)
+	return fetchAnswer(
+		url,
+		{ method: 'POST', headers, body: JSON.stringify(body) },
+		fetchImpl,
+	)
 }
 
 /**
@@ -188,7 +192,10 @@ function requestAmount(request, locale) {
 	if (!request) {
 		return ''
 	}
-	return feeAmount({ amount: String(request.amount ?? ''), currency: request.currency }, locale)
+	return feeAmount(
+		{ amount: String(request.amount ?? ''), currency: request.currency },
+		locale,
+	)
 }
 
 /**

@@ -115,10 +115,13 @@
 				<span class="pq-inbox-block__recent-words">
 					<a
 						class="utrecht-link pq-inbox-block__plain-title"
-						:class="{ 'pq-inbox-block__plain-title--unread': entry.unread }"
+						:class="{
+							'pq-inbox-block__plain-title--unread': entry.unread,
+						}"
 						:href="hrefOf(entry.route)"
 						@click="openRow($event, entry)"
-						><span v-if="entry.unread" class="sr-only">{{ tr('New') }}: </span
+						><span v-if="entry.unread" class="sr-only"
+							>{{ tr('New') }}: </span
 						>{{ entry.title }}</a
 					>
 					<span
@@ -328,7 +331,10 @@ export default {
 		 */
 		allText() {
 			const text = this.tr('All messages')
-			if (this.block?.allCount !== true || !Array.isArray(this.aboutTheRecord)) {
+			if (
+				this.block?.allCount !== true
+				|| !Array.isArray(this.aboutTheRecord)
+			) {
 				return text
 			}
 			return `${text} (${inboxCount(this.aboutTheRecord, this.block, this.app)})`
@@ -403,7 +409,11 @@ export default {
 					route: own || recordAt || INBOX_ROUTE,
 					day: this.dayOf(message.receivedAt),
 					line: this.lined
-						? filledLine(this.block.line, { ...message, day: this.dayOf(message.receivedAt) }, this.locale)
+						? filledLine(
+								this.block.line,
+								{ ...message, day: this.dayOf(message.receivedAt) },
+								this.locale,
+							)
 						: '',
 				}
 			})
@@ -671,7 +681,10 @@ export default {
 	color: inherit;
 	/* A theme may draw the row's title without its line, the line on hover
 	   and focus (board rijkshuisstijl/PtOverview); default underlined. */
-	text-decoration-line: var(--nldesign-website-account-row-title-text-decoration-line, underline);
+	text-decoration-line: var(
+		--nldesign-website-account-row-title-text-decoration-line,
+		underline
+	);
 }
 
 .pq-inbox-block__plain--lined .pq-inbox-block__plain-title:hover,

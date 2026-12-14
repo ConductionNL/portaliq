@@ -66,5 +66,5 @@ test('a cards block is headed by its label too ("Mijn kinderen")', () => {
 	assert.match(cards, /class="pq-contribution-page__cards"/)
 	assert.match(cards, /v-if="showsHeading\(item\)"/)
 	assert.match(cards, /\{\{ headingOf\(item\) \}\}/)
-	assert.match(cards, /:aria-labelledby="showsHeading\(item\) \? headingId\(item\) : undefined"/)
+	assert.match(cards, /:aria-labelledby="\s*showsHeading\(item\) \? headingId\(item\) : undefined\s*"/)
 })

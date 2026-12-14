@@ -16,7 +16,8 @@ export const metaOf = {
 	label: 'Back-ups of your environment',
 	nlds: 'Data Badge',
 	synonyms: ['back-ups', 'backups', 'terugzetten', 'omgeving', 'restore'],
-	description: 'The latest back-up runs of your own environment and the last restore test, each with its result.',
+	description:
+		'The latest back-up runs of your own environment and the last restore test, each with its result.',
 	sampleContent: {
 		label: 'Back-ups',
 		app: 'stackiq',
