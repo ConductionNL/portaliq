@@ -135,10 +135,7 @@
 						<a
 							role="menuitem"
 							:href="accountLink.href"
-							@click.prevent="
-								accountMenuOpen = false
-								$emit('navigate', accountLink.route)
-							"
+							@click.prevent="openAccountLink"
 							>{{ accountLink.label }}</a
 						>
 					</li>
@@ -147,10 +144,7 @@
 							type="button"
 							role="menuitem"
 							data-testid="site-signout"
-							@click="
-								accountMenuOpen = false
-								$emit('signout')
-							">
+							@click="signOutFromMenu">
 							{{ signOutLabel }}
 						</button>
 					</li>
@@ -333,6 +327,22 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Close the account menu and go to the account page. A method, not an
+		 * inline two-statement handler: prettier (semi: false) splits one over
+		 * lines without semicolons, which the Vue template compiler cannot parse.
+		 */
+		openAccountLink() {
+			this.accountMenuOpen = false
+			this.$emit('navigate', this.accountLink.route)
+		},
+
+		/** Close the account menu and sign out (see openAccountLink). */
+		signOutFromMenu() {
+			this.accountMenuOpen = false
+			this.$emit('signout')
+		},
+
 		/**
 		 * The search input's keys go to the suggestion list first.
 		 *
