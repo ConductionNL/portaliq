@@ -11,20 +11,40 @@
 		<!-- An action block's form: a create or update action, or an endpoint
 		     action that needs input, sent to the app's endpoint
 		     (site-action-forms). -->
+		<!-- A portal may keep the form behind a button with the block's label
+		     (`behindButton`, board conduction/PtTickets 'Nieuw ticket'); its
+		     cancel then closes it again instead of leaving the page. -->
 		<template v-if="isForm || isEndpointForm">
-			<h2 v-if="headed" class="utrecht-heading-2">
-				{{ resolved.label || resolved.id }}
-			</h2>
-			<SchemaForm
-				:action="resolved"
-				:api="api"
-				:t="t"
-				:app="(contribution && contribution.app) || ''"
-				:send="isForm ? null : sendForward"
-				cancellable
-				:portalHelp="portalHelp"
-				@cancel="leave"
-				@submitted="(object) => $emit('created', object, resolved)" />
+			<div v-if="block.behindButton" class="pq-action-button">
+				<button
+					ref="opener"
+					type="button"
+					class="utrecht-button utrecht-button--primary-action"
+					:aria-expanded="String(open)"
+					:aria-controls="`pq-action-form-${resolved.id}`"
+					:data-testid="`action-open-${resolved.id}`"
+					@click="open = !open">
+					{{ block.label || resolved.label || resolved.id }}
+				</button>
+			</div>
+			<div
+				v-if="!block.behindButton || open"
+				:id="block.behindButton ? `pq-action-form-${resolved.id}` : null"
+				:class="{ 'pq-action-block__form': block.behindButton }">
+				<h2 v-if="headed" class="utrecht-heading-2">
+					{{ resolved.label || resolved.id }}
+				</h2>
+				<SchemaForm
+					:action="resolved"
+					:api="api"
+					:t="t"
+					:app="(contribution && contribution.app) || ''"
+					:send="isForm ? null : sendForward"
+					cancellable
+					:portalHelp="portalHelp"
+					@cancel="block.behindButton ? close() : leave()"
+					@submitted="(object) => $emit('created', object, resolved)" />
+			</div>
 		</template>
 		<!-- A call to action whose action needs input: a button that opens the
 		     form instead of sending nothing (site-action-forms). One that

@@ -577,3 +577,20 @@ test('an inbox or cases block may count its all-link; only true, on those two ty
 	assert.equal(of(ministry, 'inbox').allCount, true)
 	assert.equal(of(ministry, 'cases').allCount, true)
 })
+
+// board conduction/PtTickets: the ticket list first, the new-ticket form behind 'Nieuw ticket'.
+test('an action block may keep its form behind its button', () => {
+	const page = { id: 'organisationRequests', blocks: [{ type: 'action', action: 'createRequest' }] }
+	const behind = withBlockLayout(page, [{ type: 'action', page: 'organisationRequests', behindButton: true, label: 'Nieuw ticket' }], 'pipelinq', 'nl')
+	assert.equal(behind.blocks[0].behindButton, true)
+	assert.equal(behind.blocks[0].label, 'Nieuw ticket')
+	// Only `true` changes it, and only on an action block.
+	const kept = withBlockLayout(page, [{ type: 'action', page: 'organisationRequests', behindButton: 'yes' }], 'pipelinq', 'nl')
+	assert.equal(kept.blocks[0].behindButton, undefined)
+	const other = withBlockLayout({ id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }] }, [{ type: 'collection', collection: 'clientRequests', behindButton: true }], 'pipelinq', 'nl')
+	assert.equal(other.blocks[0].behindButton, undefined)
+	for (const site of ['mijn-conduction', 'mijn-commonground']) {
+		const layout = JSON.parse(read(`lib/Settings/sites/${site}.json`)).portal.blockLayout
+		assert.equal(withBlockLayout(page, layout, 'pipelinq', 'nl').blocks[0].behindButton, true, site)
+	}
+})

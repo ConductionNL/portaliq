@@ -196,6 +196,12 @@ export function laidOut(block, entry, locale) {
 	if (block.type === 'citizenCase' && entry.withdraw === false) {
 		changed.withdraw = false
 	}
+	// An action block whose form waits behind its button (board
+	// conduction/PtTickets: the ticket list first, the form behind
+	// 'Nieuw ticket'). Only a boolean true.
+	if (block.type === 'action' && entry.behindButton === true) {
+		changed.behindButton = true
+	}
 	// A detail block that opens on the first row meeting a condition until
 	// the resident picks one (zuidwaard/PtInvoices opens on the open invoice).
 	// A collection table drawn as a list reads its rows this way

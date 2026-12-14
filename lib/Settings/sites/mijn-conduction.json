@@ -427,6 +427,7 @@
 				"app": "pipelinq",
 				"page": "organisationRequests",
 				"order": 2,
+				"behindButton": true,
 				"label": "Nieuw ticket",
 				"labels": {
 					"en": "New ticket"
