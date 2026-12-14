@@ -1,0 +1,249 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+//
+// A portal's own steps and words for the form of an action an app contributes
+// (`blockLayout` entry `form` on an `action` block). The app declares what may be
+// filled in (`fields`, its options); the portal decides how the form walks
+// through it: the steps with their titles, each field's question, help line and
+// placeholder, and choice cards with a line under each option (board
+// conduction/PtRequest: 'Wat wil je', 'Details', 'Bevestig'). A portal never adds
+// a field or an option value: the overlay only shapes what the action declares,
+// so the server keeps checking the same answers. Plain functions without Vue, so
+// node tests them.
+//
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+
+/** At most this many steps, fields and options per field. */
+const MAX_STEPS = 8
+const MAX_FIELDS = 30
+const MAX_OPTIONS = 12
+
+/** The field widgets a portal may ask for. */
+const WIDGETS = ['choices']
+
+/** A step or field id: letters, digits, `_` and `-`. */
+const ID = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/
+
+/**
+ * The words of `one` in the page language from `many`, else `one` itself.
+ *
+ * @param {object} raw The object.
+ * @param {string} locale The page language.
+ * @param {string} one The plain key.
+ * @param {string} many The per-language key.
+ * @return {string} The words, trimmed; '' when there are none.
+ */
+function wordsIn(raw, locale, one, many) {
+	const all = raw[many] && typeof raw[many] === 'object' ? raw[many] : {}
+	const lang = String(locale || '')
+	const own = all[lang] || all[lang.split('-')[0]]
+	const words = typeof own === 'string' && own.trim() !== '' ? own : raw[one]
+	return typeof words === 'string' ? words.trim() : ''
+}
+
+/**
+ * One step of the portal's form in the page language, or null when it is not one.
+ *
+ * @param {unknown} raw The stored step.
+ * @param {string} locale The page language.
+ * @return {object|null} `{id, title, description?, fields}` or `{id, title, review: true}`.
+ */
+function stepIn(raw, locale) {
+	if (!raw || typeof raw !== 'object' || !ID.test(String(raw.id || ''))) {
+		return null
+	}
+	const title = wordsIn(raw, locale, 'title', 'titles')
+	if (title === '') {
+		return null
+	}
+	const step = { id: raw.id, title }
+	const description = wordsIn(raw, locale, 'description', 'descriptions')
+	if (description !== '') {
+		step.description = description
+	}
+	if (raw.review === true) {
+		return { ...step, review: true }
+	}
+	const fields = (Array.isArray(raw.fields) ? raw.fields : []).filter(
+		(field) => typeof field === 'string' && ID.test(field),
+	)
+	return fields.length === 0 ? null : { ...step, fields }
+}
+
+/**
+ * One option's words in the page language, or null without a value and label.
+ *
+ * @param {unknown} raw The stored option.
+ * @param {string} locale The page language.
+ * @return {{value: string, label: string, description?: string}|null} The option.
+ */
+function optionIn(raw, locale) {
+	if (!raw || typeof raw !== 'object' || typeof raw.value !== 'string') {
+		return null
+	}
+	const label = wordsIn(raw, locale, 'label', 'labels')
+	if (raw.value === '' || label === '') {
+		return null
+	}
+	const description = wordsIn(raw, locale, 'text', 'texts')
+	return description === ''
+		? { value: raw.value, label }
+		: { value: raw.value, label, description }
+}
+
+/**
+ * One field's words and widget in the page language.
+ *
+ * @param {unknown} raw The stored field.
+ * @param {string} locale The page language.
+ * @return {object|null} `{label?, help?, placeholder?, otherLabel?, widget?, options?}`, or null when empty.
+ */
+function fieldIn(raw, locale) {
+	if (!raw || typeof raw !== 'object') {
+		return null
+	}
+	const out = {}
+	for (const [one, many] of [
+		['label', 'labels'],
+		['help', 'helps'],
+		['placeholder', 'placeholders'],
+		['otherLabel', 'otherLabels'],
+	]) {
+		const words = wordsIn(raw, locale, one, many)
+		if (words !== '') {
+			out[one] = words
+		}
+	}
+	if (WIDGETS.includes(raw.widget)) {
+		out.widget = raw.widget
+	}
+	const options = (Array.isArray(raw.options) ? raw.options : [])
+		.slice(0, MAX_OPTIONS)
+		.map((option) => optionIn(option, locale))
+		.filter(Boolean)
+	if (options.length > 0) {
+		out.options = options
+	}
+	return Object.keys(out).length === 0 ? null : out
+}
+
+/**
+ * The entry's `form` in the page language: its steps (at least one with fields)
+ * and its field words. Null when it holds neither.
+ *
+ * @param {unknown} raw The layout entry's `form`.
+ * @param {string} locale The page language.
+ * @return {{steps: Array<object>, fields: Record<string, object>}|null} The form.
+ */
+export function actionFormIn(raw, locale) {
+	if (!raw || typeof raw !== 'object') {
+		return null
+	}
+	const steps = (Array.isArray(raw.steps) ? raw.steps : [])
+		.slice(0, MAX_STEPS)
+		.map((step) => stepIn(step, locale))
+		.filter(Boolean)
+	const fields = {}
+	const stored =
+		raw.fields && typeof raw.fields === 'object' && !Array.isArray(raw.fields)
+			? raw.fields
+			: {}
+	for (const name of Object.keys(stored).slice(0, MAX_FIELDS)) {
+		const field = ID.test(name) ? fieldIn(stored[name], locale) : null
+		if (field) {
+			fields[name] = field
+		}
+	}
+	const walks = steps.some((step) => step.review !== true)
+	if (!walks && Object.keys(fields).length === 0) {
+		return null
+	}
+	return { steps: walks ? steps : [], fields }
+}
+
+/**
+ * The static options an action offers for one field, or null.
+ *
+ * @param {object} action The action.
+ * @param {string} field The field.
+ * @return {Array<object>|null} The options.
+ */
+function offered(action, field) {
+	const provider = ((action && action.optionsProviders) || {})[field]
+	return provider && provider.type === 'static' && Array.isArray(provider.options)
+		? provider.options
+		: null
+}
+
+/**
+ * The action with the portal's form laid over it: its steps, each naming only
+ * fields the action declares, and its field configs with the portal's words.
+ * Choice cards relabel and describe only option values the action offers, in
+ * the portal's order; the action's other options stay out of the cards. The
+ * action itself is not changed; without a form it comes back as it is.
+ *
+ * @param {object|null} action The contribution's action.
+ * @param {{steps: Array<object>, fields: Record<string, object>}|null|undefined} form The block's form.
+ * @return {object|null} The action to draw.
+ */
+export function withActionForm(action, form) {
+	if (!action || typeof action !== 'object' || !form) {
+		return action
+	}
+	const declared = (Array.isArray(action.fields) ? action.fields : []).filter(
+		(field) => typeof field === 'string',
+	)
+	const out = { ...action }
+
+	const steps = (form.steps || [])
+		.map((step) =>
+			step.review === true
+				? step
+				: {
+						...step,
+						fields: step.fields.filter((f) => declared.includes(f)),
+					},
+		)
+		.filter((step) => step.review === true || step.fields.length > 0)
+	if (steps.some((step) => step.review !== true)) {
+		out.steps = steps
+	}
+
+	const configs = { ...(action.fieldConfigs || {}) }
+	const providers = { ...(action.optionsProviders || {}) }
+	for (const [field, words] of Object.entries(form.fields || {})) {
+		if (!declared.includes(field)) {
+			continue
+		}
+		const config = { ...(configs[field] || {}) }
+		for (const key of ['label', 'help', 'placeholder', 'otherLabel', 'widget']) {
+			if (words[key]) {
+				config[key] = words[key]
+			}
+		}
+		const known = offered(action, field)
+		if (known && Array.isArray(words.options)) {
+			const values = known.map((option) => String(option && option.value))
+			const shaped = words.options.filter((option) =>
+				values.includes(option.value),
+			)
+			if (shaped.length > 0) {
+				const rest = known.filter(
+					(option) =>
+						!shaped.some(
+							(s) => s.value === String(option && option.value),
+						),
+				)
+				providers[field] = {
+					...providers[field],
+					options: [...shaped.map((s) => ({ ...s })), ...rest],
+				}
+				config.choiceOptions = shaped.map((s) => s.value)
+			}
+		}
+		configs[field] = config
+	}
+	out.fieldConfigs = configs
+	out.optionsProviders = providers
+	return out
+}
