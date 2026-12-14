@@ -47,6 +47,7 @@ interface NextcloudAccountProvisionerInterface {
 	 * @param string $organisation The tenant; must be the portal's. '' takes the portal's organisation.
 	 * @param string $email        A contact address, or ''.
 	 * @param string $displayName  The name to greet the person by, or ''.
+	 * @param bool   $verifiedEmail True only when an operator checked the address out of band.
 	 *
 	 * @return array{subjectRef: string, status: string, isNew: bool}|string The account, or a refusal word:
 	 *         `refused`, `unknown_user`, `unknown_portal`, `portal_mismatch`, `mode_not_offered`,
@@ -65,5 +66,6 @@ interface NextcloudAccountProvisionerInterface {
 		string $organisation,
 		string $email = '',
 		string $displayName = '',
+		bool $verifiedEmail = false,
 	): array|string;
 }//end interface

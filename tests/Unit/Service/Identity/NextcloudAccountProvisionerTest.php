@@ -150,6 +150,55 @@ class NextcloudAccountProvisionerTest extends TestCase {
 	}//end testANewAccountIsActiveUnderTheUserId()
 
 	/**
+	 * An operator who vouches for the address gets it stored verified; the
+	 * event path above keeps it unverified (operator-provisions-a-portal-account).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/operator-provisions-a-portal-account/specs/portal-nextcloud-account-login/spec.md#requirement-an-operator-may-provision-the-account-of-a-nextcloud-user-req-ncl-009
+	 */
+	public function testAVouchedAddressIsStoredVerified(): void {
+		$this->writer->expects($this->once())
+			->method('createObject')
+			->with(
+				$this->anything(),
+				$this->anything(),
+				$this->anything(),
+				$this->anything(),
+				$this->identicalTo('academie'),
+				$this->callback(
+					static fn (array $data): bool => $data['subjectRef'] === 'fatima'
+						&& $data['status'] === 'active'
+						&& $data['provisionedBy'] === 'occ'
+						&& $data['email'] === 'fatima@example.org'
+						&& $data['verifiedEmail'] === true
+				)
+			)
+			->willReturn(['uuid' => 'a1']);
+
+		$reader = $this->createMock(PortalObjectReader::class);
+		$reader->method('readCollection')->willReturn([]);
+		$users = $this->createMock(IUserManager::class);
+		$users->method('userExists')->willReturn(true);
+		$portals = $this->createMock(PublishedPortals::class);
+		$portals->method('allPublishedPortals')->willReturn([self::PORTAL]);
+		$portals->method('freshPublishedPortals')->willReturn([self::PORTAL]);
+
+		$result = (new NextcloudAccountProvisioner($reader, $this->writer, $users, $portals))->provision(
+			appId: 'occ',
+			uid: 'fatima',
+			portal: 'warmtepompacademie',
+			audience: 'client',
+			organisation: '',
+			email: 'fatima@example.org',
+			displayName: 'Fatima',
+			verifiedEmail: true
+		);
+
+		$this->assertSame(['subjectRef' => 'fatima', 'status' => 'active', 'isNew' => true], $result);
+	}//end testAVouchedAddressIsStoredVerified()
+
+	/**
 	 * Without an address the account is written without one, and a write
 	 * that fails answers unavailable.
 	 *

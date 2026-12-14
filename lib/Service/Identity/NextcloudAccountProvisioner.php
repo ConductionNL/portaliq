@@ -97,6 +97,7 @@ class NextcloudAccountProvisioner implements NextcloudAccountProvisionerInterfac
 	 * @param string $organisation The tenant; must be the portal's. '' takes the portal's organisation.
 	 * @param string $email        A contact address, or ''.
 	 * @param string $displayName  The name to greet the person by, or ''.
+	 * @param bool   $verifiedEmail True only when an operator checked the address out of band.
 	 *
 	 * @return array{subjectRef: string, status: string, isNew: bool}|string The account, or a refusal word:
 	 *         `refused`, `unknown_user`, `unknown_portal`, `portal_mismatch`, `mode_not_offered`,
@@ -107,6 +108,9 @@ class NextcloudAccountProvisioner implements NextcloudAccountProvisionerInterfac
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) -- one parameter per field
 	 * of the account asked for, as on the provision event it answers.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) -- `verifiedEmail` is a field
+	 * of the written row, not a mode: nothing here branches on it.
 	 */
 	public function provision(
 		string $appId,
@@ -116,6 +120,7 @@ class NextcloudAccountProvisioner implements NextcloudAccountProvisionerInterfac
 		string $organisation,
 		string $email = '',
 		string $displayName = '',
+		bool $verifiedEmail = false,
 	): array|string {
 		if ($organisation === '' && $portal !== '') {
 			$organisation = $this->portalOrganisation(slug: $portal);
@@ -159,7 +164,8 @@ class NextcloudAccountProvisioner implements NextcloudAccountProvisionerInterfac
 			audience: $audience,
 			organisation: $organisation,
 			email: $email,
-			displayName: $displayName
+			displayName: $displayName,
+			verifiedEmail: $verifiedEmail
 		);
 	}//end provision()
 
@@ -358,10 +364,12 @@ class NextcloudAccountProvisioner implements NextcloudAccountProvisionerInterfac
 	 * @param string $organisation The tenant.
 	 * @param string $email        A contact address, or ''.
 	 * @param string $displayName  The name, or ''.
+	 * @param bool   $verifiedEmail True only when an operator checked the address out of band.
 	 *
 	 * @return array{subjectRef: string, status: string, isNew: bool}|string
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) -- the fields of the row it writes.
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) -- `verifiedEmail` is written as given, never branched on.
 	 */
 	private function create(
 		string $appId,
@@ -370,6 +378,7 @@ class NextcloudAccountProvisioner implements NextcloudAccountProvisionerInterfac
 		string $organisation,
 		string $email,
 		string $displayName,
+		bool $verifiedEmail = false,
 	): array|string {
 		$data = [
 			'subjectRef'    => $uid,
@@ -381,10 +390,13 @@ class NextcloudAccountProvisioner implements NextcloudAccountProvisionerInterfac
 			'provisionedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
 		];
 		if ($email !== '') {
-			// Not verified: the app says where to write, not that the person
-			// proved the address.
+			// Unverified unless the caller vouches for it: an app says where to
+			// write, not that the person proved the address. Only an operator
+			// who checked it out of band (occ portaliq:account:provision
+			// --verified-email) passes true; the user's own Nextcloud address
+			// is never proof, because the user can change it.
 			$data['email'] = $email;
-			$data['verifiedEmail'] = false;
+			$data['verifiedEmail'] = $verifiedEmail;
 		}
 
 		$created = $this->writer->createObject(
