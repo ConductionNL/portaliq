@@ -45,8 +45,14 @@ test('the whole list, when opened, still leaves the first row out', () => {
 		join(ROOT, 'src/site/pages/collections/ContributionPage.vue'),
 		'utf8',
 	)
+	// The opened list is the tab's rows (collection tabs), sorted, without
+	// the rows the highlight already shows.
 	assert.match(
 		source,
-		/rows: skipRows\(sortRows\(this\.rowsOf\(item\), sort\), item\.block\)/,
+		/const rows = rowsInTab\(item\.block\.tabs, this\.rowsOf\(item\), this\.chosenTabs\[item\.index\]\)/,
+	)
+	assert.match(
+		source,
+		/rows: skipRows\(sortRows\(rows, sort\), item\.block\)/,
 	)
 })
