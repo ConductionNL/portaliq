@@ -22,6 +22,16 @@
 						"lede": "Your invoice arrives on the first working day of the month as an e-invoice (UBL) and a pdf."
 					}
 				}
+			},
+			"pipelinq:organisationRequests": {
+				"eyebrow": "Tickets",
+				"lede": "Op werkdagen antwoorden we binnen vier uur. Een storing meld je dag en nacht: die krijgt meteen iemand.",
+				"translations": {
+					"en": {
+						"eyebrow": "Tickets",
+						"lede": "On working days we answer within four hours. Report an outage day and night: someone picks it up at once."
+					}
+				}
 			}
 		},
 		"headerTools": {

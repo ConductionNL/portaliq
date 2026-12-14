@@ -232,6 +232,7 @@ import { pageHeadFor } from '../lib/pageHead.js'
 import { menuCurrentRoute } from '../lib/residentMenu.js'
 import { authenticationIn } from '../lib/signInText.js'
 import { isFormPage, pageOwnsHeading, sitePageLoader } from '../pages/registry.js'
+import { eyebrowLine } from '../widgets/nlHeading/eyebrow.js'
 import { personOf } from './chrome/person.js'
 import { portalTextIn } from './mijn/greeting.js'
 
@@ -365,7 +366,18 @@ export default {
 		 * @return {{eyebrow: string, lede: string}|null} The words.
 		 */
 		pageHead() {
-			return pageHeadFor(this.portal?.pageHeads, this.entry, this.locale)
+			const head = pageHeadFor(this.portal?.pageHeads, this.entry, this.locale)
+			// The eyebrow may name the signed-in organisation (board
+			// conduction/PtMessages 'Berichten · Gemeente Zuiddrecht').
+			return head && head.eyebrow
+				? {
+						...head,
+						eyebrow: eyebrowLine(
+							head.eyebrow,
+							this.session?.organisationName || '',
+						),
+					}
+				: head
 		},
 
 		/**
