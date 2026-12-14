@@ -71,6 +71,7 @@ const PUBLIC_LABELS = {
 	nlOwnHealth: 'Gezondheid van je omgeving',
 	nlOwnAvailability: 'Beschikbaarheid van je omgeving',
 	nlOwnChanges: 'Laatste wijzigingen in je omgeving',
+	nlOwnApps: 'Apps in je omgeving',
 	nlParagraph: 'Alinea',
 	nlPortalCounts: 'Aantallen',
 	nlProductFinder: 'Productzoeker',

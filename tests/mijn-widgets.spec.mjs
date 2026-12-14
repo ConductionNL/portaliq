@@ -745,3 +745,43 @@ test("the own changes block lists the environment's latest changes newest first,
 	assert.equal(isIncident({ type: 'incident', tone: 'change' }), false, 'the tone wins')
 	assert.equal(changeItems([{ type: 'incident', occurredAt: '2026-11-26T08:10:00Z', durationMinutes: null }], tr, (value) => value)[0].duration, '', 'an incident still running has no duration')
 })
+
+test('the own apps block lists the installed apps with version, newest version and state (REQ-CES-005)', async () => {
+	const { appItems, installedApps } = await import('../src/site/widgets/nlOwnApps/apps.js')
+	const tr = (key, vars) => {
+		let text = key
+		for (const [name, value] of Object.entries(vars || {})) {
+			text = text.split(`{${name}}`).join(String(value))
+		}
+		return text
+	}
+	const rows = [
+		{
+			id: 'env-1',
+			apps: [
+				{ appId: 'dossiq', name: 'Dossiq', installedVersion: '2.4.1', availableVersion: '2.5.0', availableVersionState: 'update', state: 'planned', plannedFor: '2026-12-18', usage: 'Dossiers van het team' },
+				{ appId: 'mail', installedVersion: '5.12.0', availableVersion: '5.12.0', availableVersionState: 'current' },
+				{ appId: 'old', installedVersion: '1.0.0', enabled: false },
+			],
+		},
+		{ id: 'env-2', apps: [{ appId: 'other', installedVersion: '1.0.0' }] },
+	]
+
+	// Scenario: An app has an update planned.
+	const items = appItems(installedApps(rows, '', 'apps'), tr, (value) => value)
+	assert.deepEqual(items.map((item) => [item.name, item.installed, item.available, item.state, item.tone]), [
+		['Dossiq', '2.4.1', '2.5.0', 'Planned 2026-12-18', 'info'],
+		['mail', '5.12.0', '5.12.0', 'Up to date', 'success'],
+	], 'an app switched off is left out')
+	assert.equal(items[0].usage, 'Dossiers van het team')
+
+	// Scenario: The app store does not answer.
+	const unread = appItems([{ appId: 'dossiq', installedVersion: '2.4.1', availableVersion: null, availableVersionState: 'unreadable' }], tr, (value) => value)[0]
+	assert.equal(unread.installed, '2.4.1', 'the installed version still shows')
+	assert.equal(unread.available, 'Cannot be read right now.')
+	assert.equal(unread.state, '')
+
+	assert.equal(appItems([{ appId: 'x', installedVersion: '1.0', availableVersionState: 'update', availableVersion: '1.1' }], tr, (v) => v)[0].state, 'Update ready')
+	assert.deepEqual(installedApps(rows, 'env-of-another-organisation', 'apps'), [], 'another organisation\'s environment finds nothing (REQ-CES-001)')
+	assert.deepEqual(installedApps(null, '', 'apps'), [])
+})
