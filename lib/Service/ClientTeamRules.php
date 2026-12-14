@@ -122,4 +122,30 @@ class ClientTeamRules {
 
 		return $newRole === self::ADMINISTRATOR;
 	}//end keepsAnAdministrator()
+
+	/**
+	 * The team as the team page shows it: name, role and last activity per
+	 * person, and the seats in use against the seats available (null when
+	 * the contract's seat limit is not known).
+	 *
+	 * @param list<array<string, mixed>> $team  The accounts of the organisation with access.
+	 * @param int|null                   $limit The seats available, null when unknown.
+	 *
+	 * @return array{people: list<array<string, string>>, seats: array{inUse: int, limit: int|null}}
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-sees-the-portal-team-against-the-seats-req-cou-002
+	 */
+	public function teamView(array $team, ?int $limit): array {
+		$people = [];
+		foreach ($team as $account) {
+			$people[] = [
+				'subjectRef' => (string)($account['subjectRef'] ?? ''),
+				'name'       => (string)($account['displayName'] ?? ''),
+				'role'       => $this->roleOf(account: $account),
+				'lastActive' => (string)($account['lastLoginAt'] ?? ''),
+			];
+		}
+
+		return ['people' => $people, 'seats' => ['inUse' => count($people), 'limit' => $limit]];
+	}//end teamView()
 }//end class
