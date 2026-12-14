@@ -351,6 +351,28 @@
 					data-testid="contribution-page-collection-intro">
 					{{ introOf(item.collection) }}
 				</p>
+				<!-- Tabs over one field of the rows, each with its count
+				     (blockLayout `tabs`, board conduction/PtTickets). -->
+				<div
+					v-if="item.block.tabs && groupsOf(item).length === 0"
+					class="pq-contribution-page__tabs"
+					role="tablist"
+					:aria-labelledby="labelOf(item)"
+					data-testid="contribution-page-tabs">
+					<button
+						v-for="tab in tabsOf(item)"
+						:key="tab.id"
+						type="button"
+						role="tab"
+						class="pq-contribution-page__tab"
+						:class="{ 'pq-contribution-page__tab--active': tab.id === tabOf(item) }"
+						:aria-selected="tab.id === tabOf(item) ? 'true' : 'false'"
+						:data-testid="`contribution-page-tab-${tab.id}`"
+						@click="chooseTab(item, tab.id)">
+						{{ tab.label }}
+						<span class="pq-contribution-page__tab-count">{{ tab.count }}</span>
+					</button>
+				</div>
 				<!-- The list as a PDF, when its collection opted in (cases-export-own-data-pdf). -->
 				<PdfDownloadButton
 					v-if="item.collection.exportPdf === true"
@@ -852,8 +874,11 @@ import { mijnTranslator, siteHref } from '../../components/mijn/rows.js'
 import { fillTemplate, recordLabel } from '../../components/mijn/template.js'
 import { TODAY_FIELDS, todayValues } from '../../components/mijn/todayLine.js'
 import {
+	activeTab,
 	openingRow,
 	pageParts,
+	rowsInTab,
+	tabCounts,
 	withBlockLayout,
 } from '../../lib/blockLayout.js'
 import { freeWidgetParts, gridOf, gridParts, inReadingOrder, withPageGrid } from '../../lib/pageGrid.js'
@@ -1013,6 +1038,8 @@ export default {
 			target: this.openRecord,
 			// The limited tables a resident asked to see whole, by block index.
 			expanded: {},
+			// The tab each table with tabs shows, by block index.
+			chosenTabs: {},
 			loader: null,
 			// Reads the open record again while the portal asks for it.
 			followTimer: null,
@@ -2236,14 +2263,47 @@ export default {
 		 */
 		tableWindow(item) {
 			const sort = listOrder(item.block, item.collection)
+			const rows = rowsInTab(item.block.tabs, this.rowsOf(item), this.chosenTabs[item.index])
 			if (this.expanded[item.index]) {
 				return {
 					// Without the rows a highlight already shows (collection-skip).
-					rows: skipRows(sortRows(this.rowsOf(item), sort), item.block),
+					rows: skipRows(sortRows(rows, sort), item.block),
 					more: false,
 				}
 			}
-			return windowRows(this.rowsOf(item), { ...item.block, sort })
+			return windowRows(rows, { ...item.block, sort })
+		},
+
+		/**
+		 * A table's tabs with the number of rows in each.
+		 *
+		 * @param {object} item The table block.
+		 * @return {Array<object>}
+		 */
+		tabsOf(item) {
+			return tabCounts(item.block.tabs, this.rowsOf(item))
+		},
+
+		/**
+		 * The id of the tab a table shows.
+		 *
+		 * @param {object} item The table block.
+		 * @return {string}
+		 */
+		tabOf(item) {
+			return activeTab(item.block.tabs, this.chosenTabs[item.index])
+		},
+
+		/**
+		 * Show another tab of a table, from its first rows.
+		 *
+		 * @param {object} item The table block.
+		 * @param {string} id The tab's id.
+		 * @return {void}
+		 */
+		chooseTab(item, id) {
+			this.chosenTabs = { ...this.chosenTabs, [item.index]: id }
+			this.expanded = { ...this.expanded, [item.index]: false }
 		},
 
 		/**
@@ -2798,6 +2858,52 @@ export default {
 </script>
 
 <style scoped>
+/* Tabs above a table, each with its count (board conduction/PtTickets): a
+   row of text buttons, the chosen one underlined in the portal's accent. */
+.pq-contribution-page__tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 24px;
+	margin: 0 0 16px;
+	border-bottom: 1px solid var(--utrecht-color-grey-80, #d0d5dd);
+}
+
+.pq-contribution-page__tab {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 0 2px;
+	margin-bottom: -1px;
+	border: 0;
+	border-bottom: 2px solid transparent;
+	background: none;
+	color: var(--utrecht-document-color, inherit);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.pq-contribution-page__tab--active {
+	border-bottom-color: var(--utrecht-link-color, currentcolor);
+	color: var(--utrecht-link-color, inherit);
+}
+
+.pq-contribution-page__tab:focus-visible {
+	outline: 2px solid var(--utrecht-focus-outline-color, currentcolor);
+	outline-offset: 2px;
+}
+
+.pq-contribution-page__tab-count {
+	min-width: 24px;
+	padding: 0 8px;
+	border-radius: 999px;
+	background: var(--utrecht-color-grey-90, #eef0f3);
+	font-size: 13px;
+	line-height: 22px;
+	text-align: center;
+}
+
 /* A text block that says where the record stands today wears that day's tone
    (board wilgenboom/Detail: the green line), in the set's status colours. */
 .pq-contribution-page__template--success,
