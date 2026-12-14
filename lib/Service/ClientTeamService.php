@@ -232,7 +232,7 @@ class ClientTeamService {
 			register: 'portaliq',
 			schema: 'portalAccount',
 			id: $subjectRef,
-			detail: ['invited' => true, 'clientRole.to' => $newRole]
+			detail: ['invited' => 'true', 'clientRole.to' => $newRole]
 		);
 
 		return ['result' => self::INVITED, 'subjectRef' => $subjectRef];
