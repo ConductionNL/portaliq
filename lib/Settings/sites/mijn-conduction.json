@@ -478,6 +478,42 @@
 					"en": "New ticket"
 				}
 			}
+		],
+		"blockNotes": [
+			{
+				"app": "pipelinq",
+				"collection": "clientRequests",
+				"type": "collection",
+				"place": "aside",
+				"display": "rows",
+				"title": "Je afspraken",
+				"text": "Eerste reactie | < 4 uur\nOplossing P1 | < 8 uur\nOplossing P2 | < 2 dagen\nBeschikbaarheid | 99,9%",
+				"translations": {
+					"en": {
+						"title": "Your agreements",
+						"text": "First response | < 4 hours\nP1 resolved | < 8 hours\nP2 resolved | < 2 days\nAvailability | 99.9%"
+					}
+				}
+			},
+			{
+				"app": "pipelinq",
+				"collection": "clientRequests",
+				"type": "collection",
+				"place": "aside",
+				"title": "Storing? Bel direct.",
+				"text": "Buiten kantoortijd bereik je de storingsdienst via 085 303 6840. Een P1 pakken we binnen een uur op.",
+				"link": {
+					"label": "Meld een storing"
+				},
+				"action": "createRequest",
+				"translations": {
+					"en": {
+						"title": "Outage? Call right away.",
+						"text": "Outside office hours you reach the on-call team on 085 303 6840. We pick up a P1 within an hour.",
+						"label": "Report an outage"
+					}
+				}
+			}
 		]
 	},
 	"forms": [],

@@ -356,4 +356,29 @@ class PortalBlockNotesTest extends TestCase {
 		$this->assertSame('aside', $notes[0]['place']);
 		$this->assertArrayNotHasKey(key: 'at', array: $notes[1]);
 	}//end testASideNoteMayStandAtTheTop()
+	/**
+	 * The client portals' ticket list carries its side column (boards
+	 * conduction/PtTickets and commonground/PtTickets): the agreements as
+	 * rows, then the outage card whose button opens the new-ticket form.
+	 *
+	 * @return void
+	 */
+	public function testTheClientPortalsPutTheirTicketSideColumnBesideTheList(): void {
+		foreach (['mijn-conduction' => 'Je afspraken', 'mijn-commonground' => 'Reactietijden'] as $site => $agreements) {
+			$file  = json_decode((string) file_get_contents(__DIR__.'/../../../../lib/Settings/sites/'.$site.'.json'), true);
+			$notes = (new PortalBlockNotes())->project(notes: $file['portal']['blockNotes']);
+
+			$this->assertCount(expectedCount: 2, haystack: $notes, message: $site);
+			foreach ($notes as $note) {
+				$this->assertSame(expected: ['pipelinq', 'clientRequests', 'collection', 'aside'], actual: [$note['app'], $note['collection'], $note['type'], $note['place']], message: $site);
+				$this->assertArrayHasKey(key: 'en', array: $note['translations'], message: $site);
+				$this->assertDoesNotMatchRegularExpression(pattern: '/\b(u|uw)\b/i', string: $note['text'], message: $site);
+			}
+
+			$this->assertSame(expected: [$agreements, 'rows'], actual: [$notes[0]['title'], $notes[0]['display']], message: $site);
+			$this->assertSame(expected: 'createRequest', actual: $notes[1]['action'], message: $site);
+			$this->assertSame(expected: 'Report an outage', actual: $notes[1]['translations']['en']['label'], message: $site);
+		}
+	}//end testTheClientPortalsPutTheirTicketSideColumnBesideTheList()
+
 }//end class

@@ -463,6 +463,42 @@
 					"en": "New ticket"
 				}
 			}
+		],
+		"blockNotes": [
+			{
+				"app": "pipelinq",
+				"collection": "clientRequests",
+				"type": "collection",
+				"place": "aside",
+				"display": "rows",
+				"title": "Reactietijden",
+				"text": "Afspraak | 4 uur op werkdagen\nStoring | 15 minuten, dag en nacht",
+				"translations": {
+					"en": {
+						"title": "Response times",
+						"text": "Agreement | 4 hours on working days\nOutage | 15 minutes, day and night"
+					}
+				}
+			},
+			{
+				"app": "pipelinq",
+				"collection": "clientRequests",
+				"type": "collection",
+				"place": "aside",
+				"title": "Storing?",
+				"text": "Een storing meld je dag en nacht met een ticket. Die krijgt meteen iemand.",
+				"link": {
+					"label": "Storing melden"
+				},
+				"action": "createRequest",
+				"translations": {
+					"en": {
+						"title": "Outage?",
+						"text": "Report an outage day and night with a ticket. Someone picks it up right away.",
+						"label": "Report an outage"
+					}
+				}
+			}
 		]
 	},
 	"forms": [],
