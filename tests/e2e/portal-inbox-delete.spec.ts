@@ -18,9 +18,9 @@ import {
 	accountLink,
 	devLogin,
 	oneOf,
-	someOf,
 	seedSiteSession,
 	siteAddress,
+	someOf,
 } from './portal-nav.ts'
 
 const ORGANISATION = 'dev-org'
