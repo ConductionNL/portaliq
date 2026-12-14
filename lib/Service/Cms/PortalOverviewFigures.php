@@ -1,0 +1,227 @@
+<?php
+
+/**
+ * Portaliq Portal Overview Figures
+ *
+ * The key figures of a `figures` block in a portal-declared overview, held to
+ * a fixed shape: each a label, a calm empty value, a note and a state (each
+ * optionally per language) and an optional source, the collection of an app
+ * it reads: a count, a filtered count (`where`) or one field of the first
+ * row. A figure without a label is left out; a source without app or
+ * collection is dropped, so the figure shows its empty value. Also holds the
+ * text and identifier rules the overview's blocks share.
+ *
+ * @category Service
+ * @package  OCA\Portaliq\Service\Cms
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Portaliq\Service\Cms;
+
+/**
+ * Holds a figures block's figures to a fixed shape.
+ *
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
+ */
+class PortalOverviewFigures {
+
+	/**
+	 * At most this many figures in one figures block.
+	 */
+	public const MAX_FIGURES = 6;
+
+	/**
+	 * At most this many values in a figure's `where.in`.
+	 */
+	private const MAX_WHERE_VALUES = 20;
+
+	/**
+	 * The longest text, in characters.
+	 */
+	private const TEXT_LENGTH = 120;
+
+	/**
+	 * The longest identifier (app, collection, field, key), in characters.
+	 */
+	private const ID_LENGTH = 64;
+
+	/**
+	 * A figures block's figures, well formed: a figure without a label is
+	 * left out.
+	 *
+	 * @param mixed $figures The block's `figures`.
+	 *
+	 * @return array<int, array<string, mixed>> The figures.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
+	 */
+	public function project(mixed $figures): array {
+		if (is_array($figures) === false || array_is_list($figures) === false) {
+			return [];
+		}
+
+		$out = [];
+		foreach ($figures as $figure) {
+			if (is_array($figure) === false) {
+				continue;
+			}
+
+			$label = $this->wording(entry: $figure, field: 'label');
+			if ($label === []) {
+				continue;
+			}
+
+			$one = [];
+			$key = $this->identifier(value: ($figure['key'] ?? ''));
+			if ($key !== '') {
+				$one['key'] = $key;
+			}
+
+			$one = [
+				...$one,
+				...$label,
+				...$this->wording(entry: $figure, field: 'empty', plural: 'empties'),
+				...$this->wording(entry: $figure, field: 'note'),
+				...$this->wording(entry: $figure, field: 'state'),
+			];
+
+			$source = $this->source(source: ($figure['source'] ?? null));
+			if ($source !== null) {
+				$one['source'] = $source;
+			}
+
+			$out[] = $one;
+			if (count($out) >= self::MAX_FIGURES) {
+				break;
+			}
+		}
+
+		return $out;
+	}//end project()
+
+	/**
+	 * A figure's source, `{app, collection, field?, where?}`, or null
+	 * without app or collection.
+	 *
+	 * @param mixed $source The figure's `source`.
+	 *
+	 * @return array<string, mixed>|null The source.
+	 */
+	private function source(mixed $source): ?array {
+		if (is_array($source) === false) {
+			return null;
+		}
+
+		$app        = $this->identifier(value: ($source['app'] ?? ''));
+		$collection = $this->identifier(value: ($source['collection'] ?? ''));
+		if ($app === '' || $collection === '') {
+			return null;
+		}
+
+		$out   = ['app' => $app, 'collection' => $collection];
+		$field = $this->identifier(value: ($source['field'] ?? ''));
+		if ($field !== '') {
+			$out['field'] = $field;
+		}
+
+		$where = ($source['where'] ?? null);
+		if (is_array($where) === true && is_array(($where['in'] ?? null)) === true) {
+			$whereField = $this->identifier(value: ($where['field'] ?? ''));
+			$values     = array_values(
+				array_filter(
+					array_map(fn (mixed $value): string => $this->text(value: $value), $where['in']),
+					static fn (string $value): bool => $value !== ''
+				)
+			);
+			if ($whereField !== '' && $values !== []) {
+				$out['where'] = ['field' => $whereField, 'in' => array_slice($values, 0, self::MAX_WHERE_VALUES)];
+			}
+		}
+
+		return $out;
+	}//end source()
+
+	/**
+	 * A text and its wording per language: `{<field>, <field>s}`, the plural
+	 * key mapping a language code to a text. [] when neither is given.
+	 *
+	 * @param array<mixed> $entry  The entry.
+	 * @param string       $field  The text's key.
+	 * @param string|null  $plural The key of the wording per language (default `<field>s`).
+	 *
+	 * @return array<string, mixed> The wording.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
+	 */
+	public function wording(array $entry, string $field, ?string $plural=null): array {
+		$plural = ($plural ?? $field.'s');
+		$out    = [];
+		$text   = $this->text(value: ($entry[$field] ?? ''));
+		if ($text !== '') {
+			$out[$field] = $text;
+		}
+
+		$per = ($entry[$plural] ?? null);
+		if (is_array($per) === false) {
+			return $out;
+		}
+
+		$languages = [];
+		foreach ($per as $locale => $value) {
+			$value = $this->text(value: $value);
+			if (is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1 && $value !== '') {
+				$languages[$locale] = $value;
+			}
+		}
+
+		if ($languages !== []) {
+			$out[$plural] = $languages;
+		}
+
+		return $out;
+	}//end wording()
+
+	/**
+	 * An identifier: letters, digits, dot, dash or underscore, else ''.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string The identifier.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
+	 */
+	public function identifier(mixed $value): string {
+		if (is_string($value) === false || preg_match('/^[A-Za-z0-9._-]{1,'.self::ID_LENGTH.'}$/', $value) !== 1) {
+			return '';
+		}
+
+		return $value;
+	}//end identifier()
+
+	/**
+	 * A scalar as trimmed text of at most TEXT_LENGTH characters, else ''.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string The text.
+	 */
+	private function text(mixed $value): string {
+		if (is_scalar($value) === false || is_bool($value) === true) {
+			return '';
+		}
+
+		return mb_substr(trim((string)$value), 0, self::TEXT_LENGTH);
+	}//end text()
+}//end class
