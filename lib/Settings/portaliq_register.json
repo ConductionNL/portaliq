@@ -4593,6 +4593,30 @@
                                     "description": "The display the app gave the block, when two blocks of one type stand on one collection (the messages as a list and as recent changes). Empty: any display.",
                                     "example": "recent"
                                 },
+                                "behindButton": {
+                                    "type": "boolean",
+                                    "description": "An action block's form waits behind its button: the block shows its label as a primary button and opens the form when pressed (board conduction/PtTickets)."
+                                },
+                                "tabs": {
+                                    "type": "object",
+                                    "description": "Tabs over a collection table, each with its count (board conduction/PtTickets): `field` names the rows' field, `items` up to six tabs, each an `id`, a `label` (per language in `labels`) and the field values it holds (`in`); a tab without `in` shows every row. The first tab shows until the resident picks another.",
+                                    "properties": {
+                                        "field": {"type": "string", "maxLength": 80},
+                                        "items": {
+                                            "type": "array",
+                                            "maxItems": 6,
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {"type": "string", "maxLength": 80},
+                                                    "label": {"type": "string", "maxLength": 80},
+                                                    "labels": {"type": "object"},
+                                                    "in": {"type": "array", "maxItems": 20, "items": {"type": "string"}}
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
                                 "rows": {
                                     "title": "How the rows of a table drawn as a list read",
                                     "type": "object",
