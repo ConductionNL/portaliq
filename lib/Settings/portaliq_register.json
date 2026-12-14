@@ -4499,6 +4499,61 @@
                             }
                         }
                     },
+                    "overview": {
+                        "title": "Declared overview",
+                        "type": "array",
+                        "maxItems": 16,
+                        "description": "The portal's own start page in the own area (`/mijn`), drawn instead of the overview composed from contributed home pages: an ordered list of blocks. `greeting`, `figures`, `tasks` and `inbox` are drawn by the portal itself; `collection` and `detail` name the `app` and `collection` they read and stand only when that app contributes. `label`/`labels` head a block, `display` and `place` (top, main, aside) lay it out, `limit` caps its rows. A `figures` block lists `figures`, each with a `label`, a calm `empty` value (per language in `empties`), a `note`, a `state` and an optional `source` (`app`, `collection`, and a `field` or a `where` of `field` and `in` values). Empty keeps the composed overview.",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "type"
+                            ],
+                            "properties": {
+                                "type": {"type": "string", "enum": ["greeting", "figures", "tasks", "inbox", "collection", "detail"]},
+                                "app": {"type": "string", "maxLength": 80},
+                                "collection": {"type": "string", "maxLength": 80},
+                                "label": {"type": "string", "maxLength": 120},
+                                "labels": {"type": "object"},
+                                "display": {"type": "string", "maxLength": 40},
+                                "place": {"type": "string", "enum": ["top", "main", "aside"]},
+                                "limit": {"type": "integer", "minimum": 1, "maximum": 50},
+                                "figures": {
+                                    "type": "array",
+                                    "maxItems": 6,
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "key": {"type": "string", "maxLength": 80},
+                                            "label": {"type": "string", "maxLength": 120},
+                                            "labels": {"type": "object"},
+                                            "empty": {"type": "string", "maxLength": 120},
+                                            "empties": {"type": "object"},
+                                            "note": {"type": "string", "maxLength": 200},
+                                            "notes": {"type": "object"},
+                                            "state": {"type": "string", "maxLength": 80},
+                                            "states": {"type": "object"},
+                                            "source": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "app": {"type": "string", "maxLength": 80},
+                                                    "collection": {"type": "string", "maxLength": 80},
+                                                    "field": {"type": "string", "maxLength": 80},
+                                                    "where": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "field": {"type": "string", "maxLength": 80},
+                                                            "in": {"type": "array", "items": {"type": "string"}}
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "blockLayout": {
                         "title": "Layout of contributed blocks",
                         "type": "array",
@@ -4537,6 +4592,30 @@
                                     "maxLength": 80,
                                     "description": "The display the app gave the block, when two blocks of one type stand on one collection (the messages as a list and as recent changes). Empty: any display.",
                                     "example": "recent"
+                                },
+                                "behindButton": {
+                                    "type": "boolean",
+                                    "description": "An action block's form waits behind its button: the block shows its label as a primary button and opens the form when pressed (board conduction/PtTickets)."
+                                },
+                                "tabs": {
+                                    "type": "object",
+                                    "description": "Tabs over a collection table, each with its count (board conduction/PtTickets): `field` names the rows' field, `items` up to six tabs, each an `id`, a `label` (per language in `labels`) and the field values it holds (`in`); a tab without `in` shows every row. The first tab shows until the resident picks another.",
+                                    "properties": {
+                                        "field": {"type": "string", "maxLength": 80},
+                                        "items": {
+                                            "type": "array",
+                                            "maxItems": 6,
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {"type": "string", "maxLength": 80},
+                                                    "label": {"type": "string", "maxLength": 80},
+                                                    "labels": {"type": "object"},
+                                                    "in": {"type": "array", "maxItems": 20, "items": {"type": "string"}}
+                                                }
+                                            }
+                                        }
+                                    }
                                 },
                                 "rows": {
                                     "title": "How the rows of a table drawn as a list read",
@@ -5852,11 +5931,17 @@
                                             "staffLink": {"type": "object", "description": "A line for staff with a link to where they work.", "properties": {"text": {"type": "string"}, "label": {"type": "string"}, "href": {"type": "string"}}}
                                         }
                                     },
+                                    "layout": {"title": "Layout", "type": "string", "description": "split draws the side panel beside the sign-in cards on a wide screen, as the client portals' boards do. Empty keeps the cards alone."},
                                     "panel": {
                                         "title": "Side panel",
                                         "type": "object",
                                         "description": "A panel beside the cards with what the visitor finds after signing in.",
                                         "properties": {
+                                            "eyebrow": {"title": "Eyebrow", "type": "string", "description": "A short line above the panel's heading, such as the portal's name."},
+                                            "text": {"title": "Text", "type": "string", "description": "One or two sentences under the panel's heading."},
+                                            "tone": {"title": "Tone", "type": "string", "description": "The panel's colour: accent draws it on the set's accent ground. Empty keeps the primary ground."},
+                                            "badges": {"title": "Badges", "type": "array", "description": "Short labels under the points, such as the standards the portal meets.", "items": {"type": "string"}},
+                                            "poweredBy": {"title": "Powered by", "type": "string", "description": "The line at the panel's foot, such as powered by Conduction."},
                                             "title": {
                                                 "title": "Heading",
                                                 "type": "string",
