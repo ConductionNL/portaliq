@@ -55,3 +55,22 @@ export function seatsText(team, tr) {
 		? tr('{used} of {limit} seats in use', { used: inUse, limit })
 		: tr('{used} seats in use', { used: inUse })
 }
+
+/**
+ * The line the block shows after an invitation (client-organisation-users
+ * REQ-COU-003), from the result the server answers.
+ *
+ * @param {string} result `invited`, `no_seat`, `forbidden`, `invalid_email`, `mail_not_sent` or anything else.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @return {{ok: boolean, text: string}} Whether it worked and what to say.
+ */
+export function inviteMessage(result, tr) {
+	const texts = {
+		invited: 'The invitation has been sent.',
+		no_seat: 'There is no free seat for another colleague.',
+		forbidden: 'Only an administrator invites colleagues.',
+		invalid_email: 'Enter a valid e-mail address.',
+		mail_not_sent: 'The invitation could not be mailed. Try again later.',
+	}
+	return { ok: result === 'invited', text: tr(texts[result] || 'The invitation could not be sent.') }
+}

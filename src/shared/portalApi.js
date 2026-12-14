@@ -886,6 +886,23 @@ export function createPortalApi(config, store = {}) {
 		},
 
 		/**
+		 * Invite a colleague into the client's team (client-organisation-users REQ-COU-003).
+		 *
+		 * @param {string} email The colleague's address.
+		 * @param {string} role `administrator` or `member`.
+		 * @return {Promise<{ok: boolean, status: number, result: string}>}
+		 */
+		async inviteTeamMember(email, role) {
+			const res = await fetch(`${base}/team/invitations`, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...portalHeader, ...authHeaders() },
+				body: JSON.stringify({ email, role }),
+			}).catch(() => null)
+			const body = res ? await res.json().catch(() => null) : null
+			return { ok: res?.ok === true, status: res?.status ?? 0, result: typeof body?.result === 'string' ? body.result : '' }
+		},
+
+		/**
 		 * One portal task's detail through the proxy.
 		 *
 		 * @param {string} uuid The task uuid.

@@ -908,3 +908,14 @@ test('the own team block lists the people with role, last activity and seats in 
 	assert.deepEqual(teamLines(null, tr, 'nl'), [])
 	assert.equal(lastActive('not a date', 'nl'), '')
 })
+
+test('the own team block says what came of an invitation (REQ-COU-003)', async () => {
+	const { inviteMessage } = await import('../src/site/widgets/nlOwnTeam/team.js')
+	const tr = (key) => key
+	assert.deepEqual(inviteMessage('invited', tr), { ok: true, text: 'The invitation has been sent.' })
+	assert.deepEqual(inviteMessage('no_seat', tr), { ok: false, text: 'There is no free seat for another colleague.' })
+	assert.equal(inviteMessage('forbidden', tr).text, 'Only an administrator invites colleagues.')
+	assert.equal(inviteMessage('invalid_email', tr).text, 'Enter a valid e-mail address.')
+	assert.equal(inviteMessage('mail_not_sent', tr).ok, false)
+	assert.deepEqual(inviteMessage('', tr), { ok: false, text: 'The invitation could not be sent.' }, 'an unknown answer never reads as sent')
+})

@@ -55,6 +55,38 @@
 					</button>
 				</li>
 			</ul>
+			<form class="pq-team__invite" data-testid="nl-own-team-invite" @submit.prevent="invite">
+				<label class="pq-team__field">
+					<span>{{ tr('E-mail address of your colleague') }}</span>
+					<input
+						v-model="inviteEmail"
+						type="email"
+						required
+						autocomplete="off"
+						data-testid="nl-own-team-invite-email">
+				</label>
+				<label class="pq-team__field">
+					<span>{{ tr('Role') }}</span>
+					<select v-model="inviteRole" data-testid="nl-own-team-invite-role">
+						<option value="member">{{ tr('Member') }}</option>
+						<option value="administrator">{{ tr('Administrator') }}</option>
+					</select>
+				</label>
+				<button
+					type="submit"
+					class="pq-team__action"
+					:disabled="inviting"
+					data-testid="nl-own-team-invite-submit">
+					{{ tr('Invite') }}
+				</button>
+				<p
+					v-if="inviteNote"
+					class="utrecht-paragraph"
+					:role="inviteNote.ok ? 'status' : 'alert'"
+					data-testid="nl-own-team-invite-note">
+					{{ inviteNote.text }}
+				</p>
+			</form>
 		</template>
 		<p
 			v-else-if="forbidden"
@@ -83,7 +115,7 @@ import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import { mijnTranslator } from '../../components/mijn/rows.js'
 import { ownShell } from '../ownData.js'
 import ownRowsMixin from '../ownRowsMixin.js'
-import { seatsText, teamLines } from './team.js'
+import { inviteMessage, seatsText, teamLines } from './team.js'
 
 import '@utrecht/paragraph-css/dist/index.css'
 
@@ -98,7 +130,7 @@ export default {
 	mixins: [ownRowsMixin],
 
 	data() {
-		return { team: null, forbidden: false, actionFailed: false }
+		return { team: null, forbidden: false, actionFailed: false, inviteEmail: '', inviteRole: 'member', inviting: false, inviteNote: null }
 	},
 
 	computed: {
@@ -183,6 +215,27 @@ export default {
 		},
 
 		/**
+		 * Invite a colleague; the server checks the role, the seats and the address.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-invites-a-colleague-req-cou-003
+		 */
+		async invite() {
+			const shell = ownShell(this.mijn)
+			if (!shell || typeof shell.api.inviteTeamMember !== 'function' || this.inviting) {
+				return
+			}
+			this.inviting = true
+			const answer = await shell.api.inviteTeamMember(this.inviteEmail.trim(), this.inviteRole)
+			this.inviting = false
+			this.inviteNote = inviteMessage(answer.result, this.tr)
+			if (this.inviteNote.ok) {
+				this.inviteEmail = ''
+				await this.loadTeam()
+			}
+		},
+
+		/**
 		 * Read the team through the shell's api; 403 means the visitor is no administrator.
 		 *
 		 * @return {Promise<void>}
@@ -235,6 +288,20 @@ export default {
 .pq-team__action {
 	min-block-size: 44px;
 	padding-inline: 0.75rem;
+}
+
+.pq-team__invite {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 0.5rem 0.75rem;
+	margin-block-start: 1rem;
+}
+
+.pq-team__field {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
 }
 
 .pq-team__meta {
