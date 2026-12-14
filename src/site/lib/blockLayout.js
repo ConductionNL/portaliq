@@ -196,6 +196,12 @@ export function laidOut(block, entry, locale) {
 	if (block.type === 'citizenCase' && entry.withdraw === false) {
 		changed.withdraw = false
 	}
+	// A collection table with tabs over one field, each with its count
+	// (board conduction/PtTickets: Open, Wacht op jou, Opgelost, Alles).
+	const tabs = block.type === 'collection' ? tabsIn(entry.tabs, locale) : null
+	if (tabs) {
+		changed.tabs = tabs
+	}
 	// An action block whose form waits behind its button (board
 	// conduction/PtTickets: the ticket list first, the form behind
 	// 'Nieuw ticket'). Only a boolean true.
@@ -548,4 +554,86 @@ export function pageParts(items, asideNotes = false) {
 		(part) =>
 			part.items.length > 0 || (part.place === 'aside' && asideNotes),
 	)
+}
+
+/**
+ * The tabs a collection table draws over one of its fields, in the page
+ * language: `{field, items: [{id, label, in}]}`, where `in` lists the field's
+ * values of the tab, or is null for a tab that shows every row ("Alles").
+ * Null when the entry names no field or no valid tab; a tab without an id or
+ * a label is left out. At most six tabs.
+ *
+ * @param {unknown} raw The layout entry's `tabs`.
+ * @param {string} locale The page language.
+ * @return {{field: string, items: Array<{id: string, label: string, in: Array<string>|null}>}|null}
+ */
+export function tabsIn(raw, locale) {
+	if (!raw || typeof raw !== 'object' || typeof raw.field !== 'string' || raw.field === '') {
+		return null
+	}
+	const seen = new Set()
+	const items = (Array.isArray(raw.items) ? raw.items : [])
+		.filter((item) => item && typeof item === 'object' && typeof item.id === 'string' && item.id !== '')
+		.map((item) => ({
+			id: item.id,
+			label: labelIn(item, locale),
+			in: Array.isArray(item.in) ? item.in.map(String) : null,
+		}))
+		.filter((item) => item.label !== '' && !seen.has(item.id) && seen.add(item.id))
+		.slice(0, 6)
+	return items.length === 0 ? null : { field: raw.field, items }
+}
+
+/**
+ * Whether a row belongs in a tab: every row for a tab without values,
+ * otherwise a row whose field holds one of them.
+ *
+ * @param {object} row The row.
+ * @param {string} field The tabs' field.
+ * @param {{in: Array<string>|null}} tab The tab.
+ * @return {boolean}
+ */
+function inTab(row, field, tab) {
+	return tab.in === null || tab.in.includes(String(row?.[field] ?? ''))
+}
+
+/**
+ * The tabs with the number of rows in each, for the counts beside their labels.
+ *
+ * @param {{field: string, items: Array<object>}} tabs The block's tabs.
+ * @param {Array<object>} rows The collection's rows.
+ * @return {Array<{id: string, label: string, in: Array<string>|null, count: number}>}
+ */
+export function tabCounts(tabs, rows) {
+	const all = Array.isArray(rows) ? rows : []
+	return tabs.items.map((tab) => ({ ...tab, count: all.filter((row) => inTab(row, tabs.field, tab)).length }))
+}
+
+/**
+ * The rows of the chosen tab; the first tab when none (or an unknown one) is
+ * chosen. Without tabs, all rows.
+ *
+ * @param {{field: string, items: Array<object>}|null|undefined} tabs The block's tabs.
+ * @param {Array<object>} rows The collection's rows.
+ * @param {string} [chosen] The id of the chosen tab.
+ * @return {Array<object>}
+ */
+export function rowsInTab(tabs, rows, chosen) {
+	const all = Array.isArray(rows) ? rows : []
+	if (!tabs || !Array.isArray(tabs.items) || tabs.items.length === 0) {
+		return all
+	}
+	const tab = tabs.items.find((item) => item.id === chosen) || tabs.items[0]
+	return all.filter((row) => inTab(row, tabs.field, tab))
+}
+
+/**
+ * The id of the tab a table shows: the chosen one when it exists, else the first.
+ *
+ * @param {{items: Array<object>}} tabs The block's tabs.
+ * @param {string} [chosen] The id of the chosen tab.
+ * @return {string}
+ */
+export function activeTab(tabs, chosen) {
+	return (tabs.items.find((item) => item.id === chosen) || tabs.items[0]).id
 }

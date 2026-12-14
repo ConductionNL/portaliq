@@ -405,6 +405,51 @@
 				"label": "Je tickets",
 				"labels": {
 					"en": "Your tickets"
+				},
+				"tabs": {
+					"field": "status",
+					"items": [
+						{
+							"id": "open",
+							"label": "Open",
+							"labels": {
+								"en": "Open"
+							},
+							"in": [
+								"new",
+								"open",
+								"in_progress"
+							]
+						},
+						{
+							"id": "waiting",
+							"label": "Wacht op jou",
+							"labels": {
+								"en": "Waiting for you"
+							},
+							"in": [
+								"awaiting_customer"
+							]
+						},
+						{
+							"id": "resolved",
+							"label": "Opgelost",
+							"labels": {
+								"en": "Resolved"
+							},
+							"in": [
+								"resolved",
+								"closed"
+							]
+						},
+						{
+							"id": "all",
+							"label": "Alles",
+							"labels": {
+								"en": "All"
+							}
+						}
+					]
 				}
 			},
 			{
