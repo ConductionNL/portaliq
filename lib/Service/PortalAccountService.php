@@ -471,6 +471,24 @@ class PortalAccountService implements PortalAccountServiceInterface {
 	}//end setClientRole()
 
 	/**
+	 * Withdraw an active account's access: the row becomes `void` with the reason on it.
+	 *
+	 * @param array<string, mixed> $account The account to withdraw.
+	 * @param string               $reason  Why, kept on the row.
+	 *
+	 * @return bool True when the account is withdrawn.
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-changes-a-role-or-withdraws-access-req-cou-004
+	 */
+	public function withdraw(array $account, string $reason): bool {
+		if (($account['status'] ?? self::STATUS_ACTIVE) === self::STATUS_VOID) {
+			return true;
+		}
+
+		return $this->update(account: $account, data: ['status' => self::STATUS_VOID, 'voidReason' => $reason]);
+	}//end withdraw()
+
+	/**
 	 * Withdraw a pending account, with the reason on the row (D6).
 	 *
 	 * Only a `pending` account can be voided: an active account is somebody's

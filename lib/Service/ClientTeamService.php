@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service;
 
 /**
- * Changes the role of a person in the client's team.
+ * Changes the role of a person in the client's team, or withdraws their access.
  *
  * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-changes-a-role-or-withdraws-access-req-cou-004
  */
@@ -48,11 +48,13 @@ class ClientTeamService {
 	 * @param ClientTeamRules      $rules    The role gate and guards.
 	 * @param PortalAccountService $accounts Writes the role.
 	 * @param AuditTrailService    $audit    Records the change.
+	 * @param PortalSessionRevoker $sessions Ends a withdrawn person's sessions.
 	 */
 	public function __construct(
 		private readonly ClientTeamRules $rules,
 		private readonly PortalAccountService $accounts,
 		private readonly AuditTrailService $audit,
+		private readonly PortalSessionRevoker $sessions,
 	) {
 	}//end __construct()
 
@@ -74,13 +76,7 @@ class ClientTeamService {
 			return self::FORBIDDEN;
 		}
 
-		$target = null;
-		foreach ($team as $account) {
-			if ((string)($account['subjectRef'] ?? '') === $subject) {
-				$target = $account;
-			}
-		}
-
+		$target = $this->memberOf(team: $team, subject: $subject);
 		if ($target === null) {
 			return self::NOT_FOUND;
 		}
@@ -110,4 +106,68 @@ class ClientTeamService {
 
 		return self::CHANGED;
 	}//end changeRole()
+
+	/**
+	 * Withdraw one person's access: the account is withdrawn and its portal sessions end.
+	 *
+	 * @param array<string, mixed>       $actor        The acting portal account.
+	 * @param string                     $organisation The client organisation acted for.
+	 * @param list<array<string, mixed>> $team         The accounts of the organisation with access.
+	 * @param string                     $subject      The subjectRef of the person withdrawn.
+	 * @param string                     $tenant       The portal tenant the sessions belong to.
+	 *
+	 * @return string One of the class constants.
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-changes-a-role-or-withdraws-access-req-cou-004
+	 */
+	public function withdraw(array $actor, string $organisation, array $team, string $subject, string $tenant): string {
+		if ($this->rules->mayManage(actor: $actor, organisation: $organisation) === false) {
+			return self::FORBIDDEN;
+		}
+
+		$target = $this->memberOf(team: $team, subject: $subject);
+		if ($target === null) {
+			return self::NOT_FOUND;
+		}
+
+		if ($this->rules->keepsAnAdministrator(team: $team, subject: $subject, newRole: null) === false) {
+			return self::LAST_ADMINISTRATOR;
+		}
+
+		$actorRef = (string)($actor['subjectRef'] ?? '');
+		if ($this->accounts->withdraw(account: $target, reason: 'withdrawn by client administrator ' . $actorRef) === false) {
+			return self::FAILED;
+		}
+
+		$this->sessions->revokeAll(organisation: $tenant, admin: $actorRef, subjectRef: $subject);
+		$this->audit->record(
+			verb: 'update',
+			subjectRef: $actorRef,
+			organisation: $organisation,
+			register: 'portaliq',
+			schema: 'portalAccount',
+			id: $subject,
+			detail: ['status.from' => 'active', 'status.to' => 'void']
+		);
+
+		return self::CHANGED;
+	}//end withdraw()
+
+	/**
+	 * The team member with this subjectRef, or null.
+	 *
+	 * @param list<array<string, mixed>> $team    The team.
+	 * @param string                     $subject The subjectRef.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function memberOf(array $team, string $subject): ?array {
+		foreach ($team as $account) {
+			if ((string)($account['subjectRef'] ?? '') === $subject) {
+				return $account;
+			}
+		}
+
+		return null;
+	}//end memberOf()
 }//end ClientTeamService

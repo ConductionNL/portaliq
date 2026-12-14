@@ -3,9 +3,10 @@
 /**
  * Portaliq Client Team Controller
  *
- * The client administrator changes the role of a person in their own team.
+ * The client administrator changes the role of a person in their own team, or
+ * withdraws their access.
  * The acting account and its organisation come from the bearer, never from
- * the request; the request names only the person changed and the new role.
+ * the request; the request names only the person and, for a role change, the new role.
  *
  * @category Controller
  * @package  OCA\Portaliq\Controller
@@ -87,6 +88,57 @@ class ClientTeamController extends Controller implements PortalProtected {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 20, period: 60)]
 	public function changeRole(string $subjectRef, string $role = ''): JSONResponse {
+		$context = $this->context();
+		if ($context instanceof JSONResponse) {
+			return $context;
+		}
+
+		return $this->answer(
+			result: $this->team->changeRole(
+				actor: $context['actor'],
+				organisation: $context['clientOrganisation'],
+				team: $context['team'],
+				subject: $subjectRef,
+				newRole: $role
+			)
+		);
+	}//end changeRole()
+
+	/**
+	 * Withdraw one person's access to the bearer's client team; their sessions end.
+	 *
+	 * @param string $subjectRef The person withdrawn.
+	 *
+	 * @return JSONResponse `{result}` with 200, 401, 403, 404, 409 or 500.
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-changes-a-role-or-withdraws-access-req-cou-004
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 20, period: 60)]
+	public function withdraw(string $subjectRef): JSONResponse {
+		$context = $this->context();
+		if ($context instanceof JSONResponse) {
+			return $context;
+		}
+
+		return $this->answer(
+			result: $this->team->withdraw(
+				actor: $context['actor'],
+				organisation: $context['clientOrganisation'],
+				team: $context['team'],
+				subject: $subjectRef,
+				tenant: $context['tenant']
+			)
+		);
+	}//end withdraw()
+
+	/**
+	 * The acting account, its client organisation, the tenant and the team, all from the bearer.
+	 *
+	 * @return array{actor: array<string, mixed>, clientOrganisation: string, tenant: string, team: list<array<string, mixed>>}|JSONResponse
+	 */
+	private function context(): array|JSONResponse {
 		$subject = $this->session->resolveFromBearer($this->request->getHeader('Authorization'));
 		if ($subject === null) {
 			return new JSONResponse(data: ['authenticated' => false], statusCode: Http::STATUS_UNAUTHORIZED);
@@ -94,23 +146,28 @@ class ClientTeamController extends Controller implements PortalProtected {
 
 		$actor = $this->accounts->findBySubjectRef(subjectRef: (string)($subject['subjectRef'] ?? ''));
 		if ($actor === null) {
-			return new JSONResponse(data: ['result' => ClientTeamService::FORBIDDEN], statusCode: Http::STATUS_FORBIDDEN);
+			return $this->answer(result: ClientTeamService::FORBIDDEN);
 		}
 
 		$clientOrganisation = (string)($actor['clientOrganisation'] ?? '');
-		$members = $this->accounts->clientTeam(
-			clientOrganisation: $clientOrganisation,
-			organisation: (string)($subject['organisation'] ?? '')
-		);
+		$tenant = (string)($subject['organisation'] ?? '');
 
-		$result = $this->team->changeRole(
-			actor: $actor,
-			organisation: $clientOrganisation,
-			team: $members,
-			subject: $subjectRef,
-			newRole: $role
-		);
+		return [
+			'actor' => $actor,
+			'clientOrganisation' => $clientOrganisation,
+			'tenant' => $tenant,
+			'team' => $this->accounts->clientTeam(clientOrganisation: $clientOrganisation, organisation: $tenant),
+		];
+	}//end context()
 
+	/**
+	 * The response for an outcome.
+	 *
+	 * @param string $result One of ClientTeamService's outcomes.
+	 *
+	 * @return JSONResponse
+	 */
+	private function answer(string $result): JSONResponse {
 		return new JSONResponse(data: ['result' => $result], statusCode: self::STATUS[$result]);
-	}//end changeRole()
+	}//end answer()
 }//end class

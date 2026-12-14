@@ -8,6 +8,7 @@ use OCA\Portaliq\Service\AuditTrailService;
 use OCA\Portaliq\Service\ClientTeamRules;
 use OCA\Portaliq\Service\ClientTeamService;
 use OCA\Portaliq\Service\PortalAccountService;
+use OCA\Portaliq\Service\PortalSessionRevoker;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -19,12 +20,15 @@ class ClientTeamServiceTest extends TestCase {
 
 	private AuditTrailService&MockObject $audit;
 
+	private PortalSessionRevoker&MockObject $sessions;
+
 	private ClientTeamService $service;
 
 	protected function setUp(): void {
 		$this->accounts = $this->createMock(PortalAccountService::class);
 		$this->audit    = $this->createMock(AuditTrailService::class);
-		$this->service  = new ClientTeamService(new ClientTeamRules(), $this->accounts, $this->audit);
+		$this->sessions = $this->createMock(PortalSessionRevoker::class);
+		$this->service  = new ClientTeamService(new ClientTeamRules(), $this->accounts, $this->audit, $this->sessions);
 	}
 
 	private function admin(string $ref = 'a1'): array {
@@ -63,6 +67,41 @@ class ClientTeamServiceTest extends TestCase {
 		$this->accounts->method('setClientRole')->willReturn(false);
 		$this->audit->expects($this->never())->method('record');
 		$result = $this->service->changeRole($this->admin(), 'zuiddrecht', [$this->admin(), $this->member()], 'm1', 'administrator');
+		$this->assertSame(ClientTeamService::FAILED, $result);
+	}
+
+	public function testWithdrawingEndsTheSessionsAndAudits(): void {
+		$this->accounts->expects($this->once())->method('withdraw')->willReturn(true);
+		$this->sessions->expects($this->once())->method('revokeAll')->with('conduction', 'a1', 'm1');
+		$this->audit->expects($this->once())->method('record');
+		$result = $this->service->withdraw($this->admin(), 'zuiddrecht', [$this->admin(), $this->member()], 'm1', 'conduction');
+		$this->assertSame(ClientTeamService::CHANGED, $result);
+	}
+
+	public function testTheLastAdministratorCannotWithdrawThemself(): void {
+		$this->accounts->expects($this->never())->method('withdraw');
+		$this->sessions->expects($this->never())->method('revokeAll');
+		$result = $this->service->withdraw($this->admin(), 'zuiddrecht', [$this->admin(), $this->member()], 'a1', 'conduction');
+		$this->assertSame(ClientTeamService::LAST_ADMINISTRATOR, $result);
+	}
+
+	public function testAnAdministratorMayLeaveWhenAnotherStays(): void {
+		$this->accounts->method('withdraw')->willReturn(true);
+		$result = $this->service->withdraw($this->admin(), 'zuiddrecht', [$this->admin(), $this->admin('a2')], 'a1', 'conduction');
+		$this->assertSame(ClientTeamService::CHANGED, $result);
+	}
+
+	public function testAMemberMayNotWithdrawAnyone(): void {
+		$this->accounts->expects($this->never())->method('withdraw');
+		$result = $this->service->withdraw($this->member(), 'zuiddrecht', [$this->admin(), $this->member()], 'a1', 'conduction');
+		$this->assertSame(ClientTeamService::FORBIDDEN, $result);
+	}
+
+	public function testAFailedWithdrawalKeepsTheSessions(): void {
+		$this->accounts->method('withdraw')->willReturn(false);
+		$this->sessions->expects($this->never())->method('revokeAll');
+		$this->audit->expects($this->never())->method('record');
+		$result = $this->service->withdraw($this->admin(), 'zuiddrecht', [$this->admin(), $this->member()], 'm1', 'conduction');
 		$this->assertSame(ClientTeamService::FAILED, $result);
 	}
 }

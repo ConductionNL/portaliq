@@ -11,6 +11,7 @@ use OCA\Portaliq\Service\ClientTeamRules;
 use OCA\Portaliq\Service\ClientTeamService;
 use OCA\Portaliq\Service\Identity\PortalAccountLookup;
 use OCA\Portaliq\Service\PortalAccountService;
+use OCA\Portaliq\Service\PortalSessionRevoker;
 use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -38,7 +39,7 @@ class ClientTeamControllerTest extends TestCase {
 			$request,
 			$this->session,
 			$this->accounts,
-			new ClientTeamService(new ClientTeamRules(), $this->accounts, $this->audit)
+			new ClientTeamService(new ClientTeamRules(), $this->accounts, $this->audit, $this->createMock(PortalSessionRevoker::class))
 		);
 	}
 
@@ -99,5 +100,24 @@ class ClientTeamControllerTest extends TestCase {
 		$team = (new PortalAccountLookup(reader: $reader))->byClientOrganisation('zuiddrecht', 'conduction');
 		$this->assertSame(['a1', 'n1'], array_column($team, 'subjectRef'));
 		$this->assertSame([], (new PortalAccountLookup(reader: $reader))->byClientOrganisation('', 'conduction'));
+	}
+
+	public function testAnAdministratorWithdrawsAMember(): void {
+		$admin = $this->account('a1', 'administrator');
+		$this->signedInAs($admin, [$admin, $this->account('m1', 'member')]);
+		$this->accounts->expects($this->once())->method('withdraw')->willReturn(true);
+		$this->assertSame(200, $this->controller->withdraw('m1')->getStatus());
+	}
+
+	public function testTheLastAdministratorCannotWithdrawThemself(): void {
+		$admin = $this->account('a1', 'administrator');
+		$this->signedInAs($admin, [$admin]);
+		$this->accounts->expects($this->never())->method('withdraw');
+		$this->assertSame(409, $this->controller->withdraw('a1')->getStatus());
+	}
+
+	public function testWithdrawWithoutABearerIsUnauthorised(): void {
+		$this->session->method('resolveFromBearer')->willReturn(null);
+		$this->assertSame(401, $this->controller->withdraw('m1')->getStatus());
 	}
 }
