@@ -71,10 +71,11 @@ import { metaOf as noteMeta } from './nlNote/meta.js'
 import { metaOf as ownAppsMeta } from './nlOwnApps/meta.js'
 import { metaOf as ownAvailabilityMeta } from './nlOwnAvailability/meta.js'
 import { metaOf as ownBackupsMeta } from './nlOwnBackups/meta.js'
-import { metaOf as ownDomainMeta } from './nlOwnDomain/meta.js'
 import { metaOf as ownChangesMeta } from './nlOwnChanges/meta.js'
+import { metaOf as ownDomainMeta } from './nlOwnDomain/meta.js'
 import { metaOf as ownFactsMeta } from './nlOwnFacts/meta.js'
 import { metaOf as ownHealthMeta } from './nlOwnHealth/meta.js'
+import { metaOf as ownUsageMeta } from './nlOwnUsage/meta.js'
 import { metaOf as paragraphMeta } from './nlParagraph/meta.js'
 import { metaOf as portalCountsMeta } from './nlPortalCounts/meta.js'
 import { metaOf as productFinderMeta } from './nlProductFinder/meta.js'
@@ -181,6 +182,7 @@ export const metas = {
 	nlOwnChanges: ownChangesMeta,
 	nlOwnApps: ownAppsMeta,
 	nlOwnBackups: ownBackupsMeta,
+	nlOwnUsage: ownUsageMeta,
 	nlOwnDomain: ownDomainMeta,
 	nlSteps: stepsMeta,
 	nlFileList: fileListMeta,
