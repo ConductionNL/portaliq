@@ -70,6 +70,19 @@ class ClientTeamServiceTest extends TestCase {
 		$this->assertSame(ClientTeamService::FAILED, $result);
 	}
 
+	public function testAMemberMayNotInvite(): void {
+		$this->assertSame(ClientTeamService::FORBIDDEN, $this->service->mayInvite($this->member(), 'zuiddrecht', 1, 5));
+	}
+
+	public function testNoFreeSeatRefusesTheInvitation(): void {
+		$this->assertSame(ClientTeamService::NO_SEAT, $this->service->mayInvite($this->admin(), 'zuiddrecht', 5, 5));
+		$this->assertSame(ClientTeamService::NO_SEAT, $this->service->mayInvite($this->admin(), 'zuiddrecht', 0, 0));
+	}
+
+	public function testAFreeSeatAllowsTheInvitation(): void {
+		$this->assertSame(ClientTeamService::MAY_INVITE, $this->service->mayInvite($this->admin(), 'zuiddrecht', 1, 5));
+	}
+
 	public function testWithdrawingEndsTheSessionsAndAudits(): void {
 		$this->accounts->expects($this->once())->method('withdraw')->willReturn(true);
 		$this->sessions->expects($this->once())->method('revokeAll')->with('conduction', 'a1', 'm1');

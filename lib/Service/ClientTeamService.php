@@ -42,6 +42,10 @@ class ClientTeamService {
 
 	public const FAILED = 'failed';
 
+	public const NO_SEAT = 'no_seat';
+
+	public const MAY_INVITE = 'may_invite';
+
 	/**
 	 * Constructor.
 	 *
@@ -152,6 +156,32 @@ class ClientTeamService {
 
 		return self::CHANGED;
 	}//end withdraw()
+
+	/**
+	 * Whether the actor may invite a colleague now: the role gate, then the seat check.
+	 * Seats in use count people with access plus open invitations; the limit is read by
+	 * the caller from the client's subscription. Sending the invitation is the caller's step.
+	 *
+	 * @param array<string, mixed> $actor        The acting portal account.
+	 * @param string               $organisation The client organisation acted for.
+	 * @param int                  $seatsInUse   People with access plus open invitations.
+	 * @param int                  $seatLimit    The seats the subscription allows.
+	 *
+	 * @return string MAY_INVITE, FORBIDDEN or NO_SEAT.
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-invites-a-colleague-req-cou-003
+	 */
+	public function mayInvite(array $actor, string $organisation, int $seatsInUse, int $seatLimit): string {
+		if ($this->rules->mayManage(actor: $actor, organisation: $organisation) === false) {
+			return self::FORBIDDEN;
+		}
+
+		if ($this->rules->seatIsFree(inUse: $seatsInUse, limit: $seatLimit) === false) {
+			return self::NO_SEAT;
+		}
+
+		return self::MAY_INVITE;
+	}//end mayInvite()
 
 	/**
 	 * The team member with this subjectRef, or null.
