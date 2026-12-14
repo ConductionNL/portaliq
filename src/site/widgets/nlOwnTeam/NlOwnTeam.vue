@@ -21,6 +21,13 @@
 			<p v-if="seats" class="utrecht-paragraph" data-testid="nl-own-team-seats">
 				{{ seats }}
 			</p>
+			<p
+				v-if="actionFailed"
+				class="utrecht-paragraph"
+				role="alert"
+				data-testid="nl-own-team-action-failed">
+				{{ tr('The change could not be saved.') }}
+			</p>
 			<ul class="pq-team">
 				<li
 					v-for="item in lines"
@@ -30,6 +37,22 @@
 					<span class="pq-team__name">{{ item.name }}</span>
 					<DataBadge :text="item.role" state="info" />
 					<span v-if="item.active" class="pq-team__meta">{{ tr('Last active {date}', { date: item.active }) }}</span>
+					<button
+						v-if="item.subjectRef"
+						type="button"
+						class="pq-team__action"
+						data-testid="nl-own-team-role"
+						@click="changeRole(item)">
+						{{ item.roleKey === 'administrator' ? tr('Make member') : tr('Make administrator') }}
+					</button>
+					<button
+						v-if="item.subjectRef"
+						type="button"
+						class="pq-team__action"
+						data-testid="nl-own-team-withdraw"
+						@click="withdraw(item)">
+						{{ tr('Withdraw access') }}
+					</button>
 				</li>
 			</ul>
 		</template>
@@ -75,7 +98,7 @@ export default {
 	mixins: [ownRowsMixin],
 
 	data() {
-		return { team: null, forbidden: false }
+		return { team: null, forbidden: false, actionFailed: false }
 	},
 
 	computed: {
@@ -125,6 +148,41 @@ export default {
 
 	methods: {
 		/**
+		 * Flip a colleague between administrator and member, then read the team again.
+		 *
+		 * @param {{subjectRef: string, roleKey: string}} item The team line.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-sees-the-portal-team-against-the-seats-req-cou-002
+		 */
+		async changeRole(item) {
+			const shell = ownShell(this.mijn)
+			if (!shell || typeof shell.api.changeTeamRole !== 'function') {
+				return
+			}
+			const next = item.roleKey === 'administrator' ? 'member' : 'administrator'
+			const answer = await shell.api.changeTeamRole(item.subjectRef, next)
+			this.actionFailed = answer.ok !== true
+			await this.loadTeam()
+		},
+
+		/**
+		 * Withdraw a colleague's access, then read the team again.
+		 *
+		 * @param {{subjectRef: string}} item The team line.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-sees-the-portal-team-against-the-seats-req-cou-002
+		 */
+		async withdraw(item) {
+			const shell = ownShell(this.mijn)
+			if (!shell || typeof shell.api.withdrawTeamMember !== 'function') {
+				return
+			}
+			const answer = await shell.api.withdrawTeamMember(item.subjectRef)
+			this.actionFailed = answer.ok !== true
+			await this.loadTeam()
+		},
+
+		/**
 		 * Read the team through the shell's api; 403 means the visitor is no administrator.
 		 *
 		 * @return {Promise<void>}
@@ -172,6 +230,11 @@ export default {
 
 .pq-team__name {
 	flex: 1 1 8rem;
+}
+
+.pq-team__action {
+	min-block-size: 44px;
+	padding-inline: 0.75rem;
 }
 
 .pq-team__meta {

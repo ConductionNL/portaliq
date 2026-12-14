@@ -856,6 +856,36 @@ export function createPortalApi(config, store = {}) {
 		},
 
 		/**
+		 * Change a colleague's role (client-organisation-users REQ-COU-003).
+		 *
+		 * @param {string} subjectRef The colleague's subject reference.
+		 * @param {string} role `administrator` or `member`.
+		 * @return {Promise<{ok: boolean, status: number}>}
+		 */
+		async changeTeamRole(subjectRef, role) {
+			const res = await fetch(`${base}/team/${encodeURIComponent(subjectRef)}/role`, {
+				method: 'PATCH',
+				headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...portalHeader, ...authHeaders() },
+				body: JSON.stringify({ role }),
+			}).catch(() => null)
+			return { ok: res?.ok === true, status: res?.status ?? 0 }
+		},
+
+		/**
+		 * Withdraw a colleague's access (client-organisation-users REQ-COU-004).
+		 *
+		 * @param {string} subjectRef The colleague's subject reference.
+		 * @return {Promise<{ok: boolean, status: number}>}
+		 */
+		async withdrawTeamMember(subjectRef) {
+			const res = await fetch(`${base}/team/${encodeURIComponent(subjectRef)}`, {
+				method: 'DELETE',
+				headers: { Accept: 'application/json', ...portalHeader, ...authHeaders() },
+			}).catch(() => null)
+			return { ok: res?.ok === true, status: res?.status ?? 0 }
+		},
+
+		/**
 		 * One portal task's detail through the proxy.
 		 *
 		 * @param {string} uuid The task uuid.

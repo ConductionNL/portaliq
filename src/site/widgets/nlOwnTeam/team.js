@@ -34,6 +34,8 @@ export function teamLines(team, tr, locale) {
 		key: String(person.subjectRef || index),
 		name: String(person.name || ''),
 		role: tr(ROLE_LABELS[person.role] || ROLE_LABELS.member),
+		roleKey: person.role === 'administrator' ? 'administrator' : 'member',
+		subjectRef: String(person.subjectRef || ''),
 		active: lastActive(person.lastActive, locale),
 	}))
 }
