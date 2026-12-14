@@ -11,6 +11,17 @@
 		"status": "published",
 		"kind": "site",
 		"theme": "commonground",
+		"regions": {
+			"header": [
+				{
+					"id": "brand-header",
+					"widgetKey": "brandHeader",
+					"props": {
+						"lockup": true
+					}
+				}
+			]
+		},
 		"domains": [],
 		"locales": [
 			"nl",

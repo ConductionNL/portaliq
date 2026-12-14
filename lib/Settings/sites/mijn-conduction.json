@@ -11,6 +11,19 @@
 		"status": "published",
 		"kind": "site",
 		"theme": "conduction-new",
+		"regions": {
+			"header": [
+				{
+					"id": "brand-header",
+					"widgetKey": "brandHeader",
+					"props": {
+						"lockup": true,
+						"lockupRule": false,
+						"eyebrow": "Conduction"
+					}
+				}
+			]
+		},
 		"domains": [],
 		"locales": [
 			"nl",

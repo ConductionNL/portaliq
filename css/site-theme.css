@@ -4624,6 +4624,33 @@ body:has(.pq-plain__header) .pq-site__skip {
 	text-transform: none;
 }
 
+/* A label over the name (board conduction/PtHeader): the label small, in
+ * capitals and the set's link colour, the name under it bold. Only a header
+ * that names a label gets these rules, so no other portal changes. */
+.pq-site .ac-header__logo .pq-site__eyebrow {
+	font-family: var(--nldesign-website-eyebrow-font-family, 'IBM Plex Mono', monospace);
+	font-size: var(--nldesign-website-eyebrow-font-size, 11px);
+	font-weight: normal;
+	letter-spacing: 0.08em;
+	line-height: 1.15;
+	text-transform: uppercase;
+	color: var(--nldesign-website-eyebrow-color, var(--nldesign-color-link, inherit));
+	white-space: nowrap;
+}
+
+.pq-site .pq-site__header--lockup .ac-header__logo .pq-site__title-stack--eyebrow .logo-text,
+.pq-site .pq-site__header--designed.pq-site__header--lockup .ac-header__logo .pq-site__title-stack--eyebrow .logo-text {
+	font-size: var(--nldesign-website-lockup-font-size, 17px);
+	font-weight: 700;
+	line-height: 1.15;
+	letter-spacing: -0.01em;
+	white-space: nowrap;
+}
+
+.pq-site .pq-site__header--lockup .ac-header__logo .pq-site__title-stack--eyebrow {
+	gap: 0;
+}
+
 /* The utility bar's ground and the room between its tools. */
 .pq-site .pq-site__header .pq-site__utility {
 	background-color: var(
