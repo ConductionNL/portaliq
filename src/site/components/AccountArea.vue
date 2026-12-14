@@ -217,6 +217,7 @@
 </template>
 
 <script>
+import { eyebrowLine } from '../widgets/nlHeading/eyebrow.js'
 import { defineAsyncComponent, markRaw } from 'vue'
 import PlaceholderPage from '../pages/PlaceholderPage.vue'
 import ResidentMenu from './ResidentMenu.vue'
@@ -365,7 +366,18 @@ export default {
 		 * @return {{eyebrow: string, lede: string}|null} The words.
 		 */
 		pageHead() {
-			return pageHeadFor(this.portal?.pageHeads, this.entry, this.locale)
+			const head = pageHeadFor(this.portal?.pageHeads, this.entry, this.locale)
+			// The eyebrow may name the signed-in organisation (board
+			// conduction/PtMessages 'Berichten · Gemeente Zuiddrecht').
+			return head && head.eyebrow
+				? {
+						...head,
+						eyebrow: eyebrowLine(
+							head.eyebrow,
+							this.session?.organisationName || '',
+						),
+					}
+				: head
 		},
 
 		/**

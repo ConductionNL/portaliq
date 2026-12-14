@@ -12,7 +12,7 @@
 		"kind": "site",
 		"theme": "commonground",
 		"ownAreaBreadcrumb": false,
-		"pageHeads": {"shillinq:salesInvoices": {"eyebrow": "Facturen en contract", "lede": "Je factuur komt op de eerste werkdag van de maand als e-factuur (UBL) en pdf.", "translations": {"en": {"eyebrow": "Invoices and contract", "lede": "Your invoice arrives on the first working day of the month as an e-invoice (UBL) and a pdf."}}}},
+		"pageHeads": {"shillinq:salesInvoices": {"eyebrow": "Facturen en contract", "lede": "Je factuur komt op de eerste werkdag van de maand als e-factuur (UBL) en pdf.", "translations": {"en": {"eyebrow": "Invoices and contract", "lede": "Your invoice arrives on the first working day of the month as an e-invoice (UBL) and a pdf."}}}, "pipelinq:organisationRequests": {"eyebrow": "Tickets", "translations": {"en": {"eyebrow": "Tickets"}}}},
 		"headerTools": { "accountMenu": true, "notifications": "/mijn/inbox" },
 		"logoAsset": "example-sites/commonground-logo.svg",
 		"tokens": {
