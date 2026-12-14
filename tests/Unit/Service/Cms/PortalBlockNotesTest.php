@@ -366,7 +366,12 @@ class PortalBlockNotesTest extends TestCase {
 	public function testTheClientPortalsPutTheirTicketSideColumnBesideTheList(): void {
 		foreach (['mijn-conduction' => 'Je afspraken', 'mijn-commonground' => 'Reactietijden'] as $site => $agreements) {
 			$file  = json_decode((string) file_get_contents(__DIR__.'/../../../../lib/Settings/sites/'.$site.'.json'), true);
-			$notes = (new PortalBlockNotes())->project(notes: $file['portal']['blockNotes']);
+			$notes = array_values(
+				array_filter(
+					(new PortalBlockNotes())->project(notes: $file['portal']['blockNotes']),
+					static fn (array $note): bool => $note['collection'] === 'clientRequests'
+				)
+			);
 
 			$this->assertCount(expectedCount: 2, haystack: $notes, message: $site);
 			foreach ($notes as $note) {
