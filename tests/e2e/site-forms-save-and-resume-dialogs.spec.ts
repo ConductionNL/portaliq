@@ -2,21 +2,22 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * site-forms REQ-FSR-001 and REQ-FSR-002: saving a form first asks in a
- * dialog what saving does, and reopening a form with a live draft asks
- * before it fills anything in.
+ * site-forms REQ-FSR-001 to REQ-FSR-003: saving a form first asks in a
+ * dialog what saving does, reopening a form with a live draft asks before
+ * it fills anything in, and Mijn zaken lists the unfinished form.
  *
  * What is real: the Zuiddrecht example site (`occ portaliq:example-site:install
  * zuiddrecht`, done by ci-seed.sh), the signed-in shell, the dev login, the
  * site's form, its save dialog and its resume dialog.
- * What is routed: the contributions answer (dossiq's Woo request, a create
- * that keeps drafts for 30 days) and the drafts endpoint, so each test
+ * What is routed: dossiq's Woo request added to the contributions answer (a
+ * create that keeps drafts for 30 days) and the drafts endpoint, so each test
  * reads what the form sent and nothing is written on the instance.
  *
  *     PLAYWRIGHT_BASE_URL=http://localhost:8080 npx playwright test site-forms-save-and-resume-dialogs
  *
  * @spec openspec/specs/site-forms/spec.md#requirement-saving-a-form-first-says-what-saving-does-req-fsr-001
  * @spec openspec/specs/site-forms/spec.md#requirement-reopening-a-form-asks-before-it-continues-req-fsr-002
+ * @spec openspec/specs/site-forms/spec.md#requirement-the-own-area-lists-unfinished-forms-req-fsr-003
  */
 import type { APIRequestContext, Page, Route } from '@playwright/test'
 
@@ -69,20 +70,32 @@ interface Drafts {
  * @param page The page.
  * @param request The request fixture.
  * @param live The draft the drafts endpoint answers, or null for none.
+ * @param listed The live drafts Mijn zaken lists.
+ * @param target The in-site route to open.
  * @return The calls the form made on the drafts endpoint.
  */
 async function openForm(
 	page: Page,
 	request: APIRequestContext,
 	live: Record<string, unknown> | null,
+	listed: Array<Record<string, unknown>> = [],
+	target = `/mijn/${APP}/${PAGE_ID}`,
 ): Promise<Drafts> {
 	const token = await devLogin(request, `subject-drafts-${Date.now()}`, AUDIENCE, ORGANISATION)
 	await seedSiteSession(page, token)
 
-	await page.route('**/portal/api/contributions', (route: Route) =>
-		route.fulfill({
+	// The instance's own contributions, with dossiq's Woo request added.
+	await page.route('**/portal/api/contributions', async (route: Route) => {
+		const real = await route.fetch()
+		const body = ((await real.json().catch(() => ({}))) ?? {}) as { contributions?: Array<{ app?: string }> }
+		const own = Array.isArray(body.contributions) ? body.contributions.filter((c) => c.app !== APP) : []
+		await route.fulfill({
 			json: {
+				...body,
+				// Mijn zaken is offered once an app lists cases.
+				cases: { ...((body as { cases?: object }).cases ?? {}), enabled: true },
 				contributions: [
+					...own,
 					{
 						app: APP,
 						collections: [],
@@ -97,8 +110,8 @@ async function openForm(
 					},
 				],
 			},
-		}),
-	)
+		})
+	})
 	const calls: Drafts['calls'] = []
 	await page.route('**/portal/api/drafts/**', async (route: Route) => {
 		const method = route.request().method()
@@ -116,6 +129,7 @@ async function openForm(
 		}
 		await route.fulfill({ status: 200, json: {} })
 	})
+	await page.route('**/portal/api/drafts', (route: Route) => route.fulfill({ json: { drafts: listed } }))
 	// Nothing is created on the instance.
 	await page.route('**/portal/api/collections/**', (route: Route) =>
 		route.request().method() === 'GET' ? route.fallback() : route.fulfill({ status: 201, json: { object: { id: 'o-1' } } }),
@@ -123,9 +137,8 @@ async function openForm(
 
 	const start = new URLSearchParams({ portal: PORTAL, route: '/mijn' })
 	await page.goto(`${SITE_PATH}?${start.toString()}`)
-	const params = new URLSearchParams({ portal: PORTAL, route: `/mijn/${APP}/${PAGE_ID}` })
+	const params = new URLSearchParams({ portal: PORTAL, route: target })
 	await page.goto(`${SITE_PATH}?${params.toString()}`)
-	await expect(page.getByTestId('schema-form')).toBeVisible()
 	return { calls }
 }
 
@@ -133,6 +146,7 @@ test.describe('site forms: the save and resume dialogs', () => {
 	// @e2e site-forms::save-and-stop
 	test('"Opslaan en stoppen" saves the draft and leaves the form as cancelling does', async ({ page, request }) => {
 		const drafts = await openForm(page, request, null)
+		await expect(page.getByTestId('schema-form')).toBeVisible()
 		const form = page.getByTestId('schema-form')
 		await form.getByLabel('Waar gaat uw verzoek over?').fill('Bomenkap in het park')
 
@@ -174,5 +188,36 @@ test.describe('site forms: the save and resume dialogs', () => {
 		await expect.poll(() => drafts.calls.filter((c) => c.method === 'DELETE').length).toBe(1)
 		await expect(form.getByLabel('Waar gaat uw verzoek over?')).toHaveValue('')
 		await expect(form.getByLabel('Welke informatie wilt u hebben?')).toHaveValue('')
+	})
+
+	// @e2e site-forms::a-saved-woo-verzoek
+	test('Mijn zaken shows the saved Woo-verzoek as an unfinished form that opens it', async ({ page, request }) => {
+		await openForm(
+			page,
+			request,
+			null,
+			[
+				{
+					app: APP,
+					action: WOO_CREATE.id,
+					label: 'Woo-verzoek',
+					updatedAt: '2026-12-10T09:30:00+01:00',
+					expiresAt: '2027-01-09T09:30:00+01:00',
+				},
+			],
+			'/mijn/cases',
+		)
+
+		const card = page.getByTestId('unfinished-form')
+		await expect(card).toHaveCount(1)
+		await expect(card).toContainText('Onvoltooid formulier')
+		await expect(card).toContainText('Woo-verzoek')
+		await expect(card).toContainText('10 december 2026')
+
+		const open = card.getByTestId('unfinished-form-open')
+		await expect(open).toHaveText('Formulier afmaken')
+		await open.click()
+		await expect(page).toHaveURL(/route=%2Fmijn%2Fdossiq%2Fregelen/)
+		await expect(page.getByTestId('schema-form')).toBeVisible()
 	})
 })
