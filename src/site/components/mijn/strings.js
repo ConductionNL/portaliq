@@ -69,6 +69,13 @@ export default {
 		'Succeeded': 'Gelukt',
 		'Failed': 'Mislukt',
 		'Running': 'Bezig',
+		// client-environment-status task 2: the storage and users block (REQ-CES-006)
+		'Storage': 'Opslag',
+		'Users': 'Gebruikers',
+		'{used} in use': '{used} in gebruik',
+		'{used} of {contracted}': '{used} van {contracted}',
+		'Almost full': 'Bijna vol',
+		'Extend': 'Uitbreiden',
 		// capability-rows-said-and-planned T07: the messages on a case
 		Messages: 'Berichten',
 		'The messages could not be loaded.':
@@ -265,6 +272,13 @@ export default {
 		'Succeeded': 'Succeeded',
 		'Failed': 'Failed',
 		'Running': 'Running',
+		// client-environment-status task 2: the storage and users block (REQ-CES-006)
+		'Storage': 'Storage',
+		'Users': 'Users',
+		'{used} in use': '{used} in use',
+		'{used} of {contracted}': '{used} of {contracted}',
+		'Almost full': 'Almost full',
+		'Extend': 'Extend',
 		// capability-rows-said-and-planned T07: the messages on a case
 		Messages: 'Messages',
 		'The messages could not be loaded.': 'The messages could not be loaded.',
@@ -455,6 +469,13 @@ export default {
 		'Succeeded': 'Réussie',
 		'Failed': 'Échouée',
 		'Running': 'En cours',
+		// client-environment-status task 2: the storage and users block (REQ-CES-006)
+		'Storage': 'Stockage',
+		'Users': 'Utilisateurs',
+		'{used} in use': '{used} utilisés',
+		'{used} of {contracted}': '{used} sur {contracted}',
+		'Almost full': 'Presque plein',
+		'Extend': 'Étendre',
 		Messages: 'Messages',
 		'The messages could not be loaded.': 'Les messages n\'ont pas pu être chargés.',
 		'There are no messages about this case yet.': 'Il n\'y a pas encore de messages sur ce dossier.',
@@ -629,6 +650,13 @@ export default {
 		'Succeeded': 'Erfolgreich',
 		'Failed': 'Fehlgeschlagen',
 		'Running': 'Läuft',
+		// client-environment-status task 2: the storage and users block (REQ-CES-006)
+		'Storage': 'Speicher',
+		'Users': 'Benutzer',
+		'{used} in use': '{used} belegt',
+		'{used} of {contracted}': '{used} von {contracted}',
+		'Almost full': 'Fast voll',
+		'Extend': 'Erweitern',
 		Messages: 'Nachrichten',
 		'The messages could not be loaded.': 'Die Nachrichten konnten nicht geladen werden.',
 		'There are no messages about this case yet.': 'Zu diesem Vorgang gibt es noch keine Nachrichten.',

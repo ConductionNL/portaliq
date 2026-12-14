@@ -830,3 +830,53 @@ test('the own domain block lists the address, certificate end and sign-in settin
 	assert.deepEqual(domainItems(null, tr, day), [])
 	assert.deepEqual(domainItems({ domain: '' }, tr, day), [], 'an empty value is never shown as an example')
 })
+
+test('the own usage block shows storage and users against the contract, above 90% almost full with a link to extend (REQ-CES-006)', async () => {
+	const { contractedFigures, extendHref, usageEnvironment, usageLines } = await import('../src/site/widgets/nlOwnUsage/usage.js')
+	const tr = (key, vars = {}) => Object.entries(vars).reduce((text, [name, value]) => text.split(`{${name}}`).join(String(value)), key)
+	const environments = [
+		{ id: 'env-1', subscription: 'sub-1', storageUsedBytes: 1840000000000, usersTotal: 212 },
+		{ id: 'env-2', subscription: 'sub-2', storageUsedBytes: 612000000000, usersTotal: 40 },
+	]
+	const subscriptions = [
+		{ id: 'sub-1', storageBytes: 2000000000000, licences: 250 },
+		{ id: 'sub-2', storageBytes: 1000000000000, licences: 50 },
+	]
+	const fields = { storageField: 'storageBytes', licencesField: 'licences' }
+
+	// Scenario: Storage is almost full: 1,84 TB of 2 TB is 92% in the warning tone.
+	const environment = usageEnvironment(environments, '')
+	const lines = usageLines(environment, contractedFigures(subscriptions, environment, fields), tr, 'nl')
+	assert.deepEqual(lines.map((line) => [line.key, line.figure, line.percent, line.warning]), [
+		['storage', '1,8 TB of 2,0 TB', '92%', true],
+		['users', '212 of 250', '85%', false],
+	])
+	assert.equal(lines[0].share, 0.92)
+
+	// The route's environment reads its own subscription.
+	const second = usageEnvironment(environments, 'env-2')
+	assert.deepEqual(usageLines(second, contractedFigures(subscriptions, second, fields), tr, 'en').map((line) => [line.figure, line.warning]), [
+		['612 GB of 1.0 TB', false],
+		['40 of 50', false],
+	])
+
+	// No contracted figure: the number in use only, no share, never a warning (REQ-CES-011).
+	const bare = usageLines(environment, contractedFigures(null, environment, fields), tr, 'nl')
+	assert.deepEqual(bare.map((line) => [line.figure, line.percent, line.share, line.warning]), [
+		['1,8 TB in use', '', null, false],
+		['212 in use', '', null, false],
+	])
+	assert.deepEqual(contractedFigures(subscriptions, { subscription: 'sub-of-another-organisation' }, fields), { storage: null, licences: null }, 'a subscription that is not the visitor\'s finds nothing')
+	assert.deepEqual(contractedFigures([subscriptions[0]], { id: 'env-x' }, fields), { storage: 2000000000000, licences: 250 }, 'without a link the only subscription counts')
+	assert.deepEqual(contractedFigures(subscriptions, { id: 'env-x' }, fields), { storage: null, licences: null }, 'without a link, two subscriptions are not guessed between')
+	assert.deepEqual(contractedFigures(subscriptions, environment, {}), { storage: null, licences: null }, 'no field names, no contracted figures')
+
+	assert.equal(usageEnvironment(environments, 'env-of-another-organisation'), null, 'another organisation\'s environment finds nothing (REQ-CES-001)')
+	assert.deepEqual(usageLines(null, { storage: null, licences: null }, tr), [])
+	assert.deepEqual(usageLines({ id: 'env-3', usersTotal: 3 }, { storage: 10, licences: null }, tr, 'nl').map((line) => line.key), ['users'], 'a line without an in-use figure is left out')
+
+	assert.equal(extendHref('/bestellen'), '/bestellen')
+	assert.equal(extendHref('https://mijn.example.nl/bestellen'), 'https://mijn.example.nl/bestellen')
+	assert.equal(extendHref('javascript:alert(1)'), '')
+	assert.equal(extendHref('//elsewhere.example'), '')
+})

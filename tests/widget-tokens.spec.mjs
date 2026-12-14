@@ -262,6 +262,10 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// link's text, which Utrecht's link does not draw; the plain link keeps
 		// the Utrecht CSS. Layout and currentcolor only.
 		'nlLink',
+		// client-environment-status task 2 (REQ-CES-006): storage and users in use
+		// against the contract, each with a share bar, which no Utrecht component
+		// draws. Layout and theme tokens only.
+		'nlOwnUsage',
 	]
 
 	for (const { key, source } of components()) {
