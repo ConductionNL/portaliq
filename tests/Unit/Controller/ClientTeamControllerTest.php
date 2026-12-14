@@ -117,6 +117,22 @@ class ClientTeamControllerTest extends TestCase {
 		$this->assertSame([], (new PortalAccountLookup(reader: $reader))->byClientOrganisation('', 'conduction'));
 	}
 
+	public function testTheTeamReaderReportsTheSeatLimitAndOpenInvitations(): void {
+		$admin = $this->account('a1', 'administrator');
+		$this->signedInAs($admin, [$admin, $this->account('m1', 'member')]);
+		$this->accounts->method('openClientInvitations')->willReturn(1);
+		$this->config->method('getValueInt')->willReturnCallback(static fn (string $app, string $key, int $default): int => $key === 'clientSeatLimit.zuiddrecht' ? 5 : $default);
+		$response = $this->controller->list();
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['inUse' => 3, 'invited' => 1, 'limit' => 5], $response->getData()['seats']);
+	}
+
+	public function testAMemberCannotReadTheTeam(): void {
+		$member = $this->account('m1', 'member');
+		$this->signedInAs($member, [$this->account('a1', 'administrator'), $member]);
+		$this->assertSame(403, $this->controller->list()->getStatus());
+	}
+
 	public function testAnAdministratorWithdrawsAMember(): void {
 		$admin = $this->account('a1', 'administrator');
 		$this->signedInAs($admin, [$admin, $this->account('m1', 'member')]);

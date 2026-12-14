@@ -106,7 +106,15 @@ class ClientTeamController extends Controller implements PortalProtected {
 			return $this->answer(result: ClientTeamService::FORBIDDEN);
 		}
 
-		return new JSONResponse(data: (new ClientTeamRules())->teamView(team: $context['team'], limit: null));
+		$organisation = $context['clientOrganisation'];
+
+		return new JSONResponse(
+			data: (new ClientTeamRules())->teamView(
+				team: $context['team'],
+				limit: $this->seatLimit(clientOrganisation: $organisation),
+				invited: $this->accounts->openClientInvitations(clientOrganisation: $organisation, organisation: $context['tenant'])
+			)
+		);
 	}//end list()
 
 	/**
