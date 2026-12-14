@@ -164,19 +164,29 @@
 					<!-- A product lockup (board kvk/PtHeader): a thin rule between
 					     the logo and the portal's name, the name set as a label. -->
 					<span
-						v-if="lockup"
+						v-if="lockup && !lockupWithoutRule"
 						class="pq-site__lockup-rule"
 						aria-hidden="true"
 						data-testid="site-header-lockup-rule" />
 					<!-- With a subtitle the name stands over it, such as the
 					     ministry under the portal's name (board frankendesk/PtHeader). -->
-					<span v-if="subtitleText" class="pq-site__title-stack">
+					<!-- A small label over the name, such as the organisation over
+					     "Mijn Conduction" (board conduction/PtHeader). -->
+					<span
+						v-if="subtitleText || eyebrowText"
+						class="pq-site__title-stack"
+						:class="{ 'pq-site__title-stack--eyebrow': Boolean(eyebrowText) }">
+						<span
+							v-if="eyebrowText"
+							class="pq-site__eyebrow"
+							data-testid="site-header-eyebrow">{{ eyebrowText }}</span>
 						<span class="logo-text" data-testid="site-title">
 							{{ title || '…' }}
 						</span>
-						<span class="pq-site__subtitle" data-testid="site-header-subtitle">{{
-							subtitleText
-						}}</span>
+						<span
+							v-if="subtitleText"
+							class="pq-site__subtitle"
+							data-testid="site-header-subtitle">{{ subtitleText }}</span>
 					</span>
 					<span
 						v-else
@@ -514,6 +524,14 @@ export default {
 		stripePlacement: { type: String, default: '' },
 		/** The logo, a thin rule and the portal's name as a label (board kvk/PtHeader). */
 		lockup: { type: Boolean, default: false },
+		/** The lockup without its rule: the name right beside the logo (board conduction/PtHeader). */
+		lockupWithoutRule: { type: Boolean, default: false },
+		/**
+		 * A small label over the portal's name, per language ({nl, en}) or one
+		 * text, such as the organisation over "Mijn Conduction" (board
+		 * conduction/PtHeader). None with a wordmark logo (logoOnly).
+		 */
+		eyebrow: { type: [String, Object], default: '' },
 		/** The utility bar names only the languages the page is not in ("English" on a Dutch page). */
 		otherLanguagesOnly: { type: Boolean, default: false },
 		/** A small globe before each language in the utility bar (board kvk/PtHeader). */
@@ -697,6 +715,18 @@ export default {
 			return this.logoOnly
 				? ''
 				: inLanguage(this.subtitle, this.languages?.current)
+		},
+
+		/**
+		 * The label over the portal's name in the current language, none with
+		 * a wordmark logo.
+		 *
+		 * @return {string}
+		 */
+		eyebrowText() {
+			return this.logoOnly
+				? ''
+				: inLanguage(this.eyebrow, this.languages?.current)
 		},
 
 		/**

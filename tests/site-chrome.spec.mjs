@@ -414,3 +414,35 @@ test('a designed header lists two or more portal languages before the search; on
 		'an undesigned header keeps its markup',
 	)
 })
+
+test('a split sign-in page sets the panel as the brand half with a label, a lead, marks and a powered-by line', async () => {
+	const page = {
+		title: 'Inloggen op Mijn Conduction',
+		layout: 'split',
+		panel: {
+			tone: 'accent',
+			eyebrow: 'Mijn Conduction',
+			title: 'Je omgeving op één plek.',
+			text: 'Het portaal voor klanten.',
+			items: [{ title: 'Vraag hulp.', text: 'Een ticket.' }],
+			badges: ['ISO 27001', '', 'NEN 7510'],
+			poweredBy: 'powered by Conduction',
+		},
+	}
+	const routes = [{ mode: 'nextcloud', label: 'Inloggen', href: '/a', card: { title: 'Met je e-mailadres' } }]
+	const html = await renderSfc('src/site/components/chrome/SignInPage.vue', { routes, page })
+	assert.match(html, /pq-signin--split/)
+	assert.match(html, /pq-signin__panel pq-signin__panel--accent|pq-signin__panel--accent pq-signin__panel/)
+	assert.match(html, /data-testid="site-signin-panel-eyebrow">[\s\S]*Mijn Conduction/)
+	assert.match(html, /data-testid="site-signin-panel-text">\s*Het portaal voor klanten\./)
+	assert.equal((html.match(/class="pq-signin__badge"/g) || []).length, 2, 'empty marks are left out')
+	assert.match(html, /data-testid="site-signin-panel-powered">\s*powered by Conduction/)
+	assert.match(html, /site-signin-card/, 'the ways in stay as they were')
+
+	const plain = await renderSfc('src/site/components/chrome/SignInPage.vue', { routes, page: { ...page, layout: undefined } })
+	assert.doesNotMatch(plain, /pq-signin--split/)
+	assert.match(plain, /pq-signin--with-panel/)
+
+	const empty = await renderSfc('src/site/components/chrome/SignInPage.vue', { routes, page: { layout: 'split' } })
+	assert.doesNotMatch(empty, /pq-signin--split/, 'no split without a panel')
+})

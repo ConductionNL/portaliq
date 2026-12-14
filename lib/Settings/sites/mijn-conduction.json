@@ -11,6 +11,19 @@
 		"status": "published",
 		"kind": "site",
 		"theme": "conduction-new",
+		"regions": {
+			"header": [
+				{
+					"id": "brand-header",
+					"widgetKey": "brandHeader",
+					"props": {
+						"lockup": true,
+						"lockupWithoutRule": true,
+						"eyebrow": "Conduction"
+					}
+				}
+			]
+		},
 		"domains": [],
 		"locales": [
 			"nl",
@@ -38,7 +51,35 @@
 			},
 			"signInPage": {
 				"title": "Inloggen op Mijn Conduction",
-				"intro": "Gebruik het account van je organisatie of je e-mailadres."
+				"intro": "Gebruik het account van je organisatie of je e-mailadres.",
+				"layout": "split",
+				"panel": {
+					"eyebrow": "Mijn Conduction",
+					"title": "Je omgeving, je tickets en je afspraken op één plek.",
+					"text": "Het portaal voor klanten van Conduction. Zie wat er draait, vraag hulp en volg elke afspraak.",
+					"items": [
+						{
+							"title": "Zie wat er draait.",
+							"text": "Apps, versies, updates en uptime van je omgeving.",
+							"icon": "ViewDashboardOutline"
+						},
+						{
+							"title": "Vraag hulp.",
+							"text": "Een ticket met een afspraak over de reactietijd, altijd zichtbaar.",
+							"icon": "MessageTextOutline"
+						},
+						{
+							"title": "Alles op papier.",
+							"text": "Contract, SLA, verwerkersovereenkomst en facturen in één map.",
+							"icon": "FileDocumentOutline"
+						}
+					],
+					"badges": [
+						"ISO 27001",
+						"NEN 7510",
+						"Gehost in Nederland"
+					]
+				}
 			},
 			"translations": {
 				"en": {
@@ -55,7 +96,35 @@
 					},
 					"signInPage": {
 						"title": "Log in to Mijn Conduction",
-						"intro": "Use your organisation's account or your e-mail address."
+						"intro": "Use your organisation's account or your e-mail address.",
+						"layout": "split",
+						"panel": {
+							"eyebrow": "Mijn Conduction",
+							"title": "Your environment, your tickets and your agreements in one place.",
+							"text": "The portal for clients of Conduction. See what runs, ask for help and follow every agreement.",
+							"items": [
+								{
+									"title": "See what runs.",
+									"text": "Apps, versions, updates and uptime of your environment.",
+									"icon": "ViewDashboardOutline"
+								},
+								{
+									"title": "Ask for help.",
+									"text": "A ticket with an agreed response time, always in view.",
+									"icon": "MessageTextOutline"
+								},
+								{
+									"title": "Everything on paper.",
+									"text": "Contract, SLA, data processing agreement and invoices in one folder.",
+									"icon": "FileDocumentOutline"
+								}
+							],
+							"badges": [
+								"ISO 27001",
+								"NEN 7510",
+								"Hosted in the Netherlands"
+							]
+						}
 					}
 				}
 			}

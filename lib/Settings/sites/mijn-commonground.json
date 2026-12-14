@@ -11,6 +11,17 @@
 		"status": "published",
 		"kind": "site",
 		"theme": "commonground",
+		"regions": {
+			"header": [
+				{
+					"id": "brand-header",
+					"widgetKey": "brandHeader",
+					"props": {
+						"lockup": true
+					}
+				}
+			]
+		},
 		"domains": [],
 		"locales": [
 			"nl",
@@ -38,7 +49,28 @@
 			},
 			"signInPage": {
 				"title": "Inloggen op Mijn commonground.nu",
-				"intro": "Je logt in met het account van je organisatie. Werkt dat niet, dan kun je verder met je e-mailadres."
+				"intro": "Je logt in met het account van je organisatie. Werkt dat niet, dan kun je verder met je e-mailadres.",
+				"layout": "split",
+				"panel": {
+					"tone": "accent",
+					"title": "Mijn commonground.nu",
+					"text": "Het portaal van je DAWO-omgeving. Eén plek voor je gebruikers, je apps, je updates, je tickets en je contract.",
+					"items": [
+						{
+							"title": "Zie in één oogopslag of alles werkt.",
+							"icon": "CheckboxMarkedOutline"
+						},
+						{
+							"title": "Nodig collega's uit en beheer groepen.",
+							"icon": "AccountMultiple"
+						},
+						{
+							"title": "Zet apps aan, volg updates, open een ticket.",
+							"icon": "ViewDashboardOutline"
+						}
+					],
+					"poweredBy": "powered by Conduction"
+				}
 			},
 			"translations": {
 				"en": {
@@ -55,7 +87,28 @@
 					},
 					"signInPage": {
 						"title": "Log in to Mijn commonground.nu",
-						"intro": "You log in with your organisation's account. If that does not work, you can go on with your e-mail address."
+						"intro": "You log in with your organisation's account. If that does not work, you can go on with your e-mail address.",
+						"layout": "split",
+						"panel": {
+							"tone": "accent",
+							"title": "Mijn commonground.nu",
+							"text": "The portal of your DAWO environment. One place for your users, your apps, your updates, your tickets and your contract.",
+							"items": [
+								{
+									"title": "See at a glance whether everything works.",
+									"icon": "CheckboxMarkedOutline"
+								},
+								{
+									"title": "Invite colleagues and manage groups.",
+									"icon": "AccountMultiple"
+								},
+								{
+									"title": "Turn apps on, follow updates, open a ticket.",
+									"icon": "ViewDashboardOutline"
+								}
+							],
+							"poweredBy": "powered by Conduction"
+						}
 					}
 				}
 			}
