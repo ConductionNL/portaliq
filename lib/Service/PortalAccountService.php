@@ -487,6 +487,20 @@ class PortalAccountService implements PortalAccountServiceInterface {
 	}//end provisionClientColleague()
 
 	/**
+	 * The open invitations of one client organisation.
+	 *
+	 * @param string $clientOrganisation The client organisation.
+	 * @param string $organisation       The portal tenant.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-invites-a-colleague-req-cou-003
+	 */
+	public function openClientInvitations(string $clientOrganisation, string $organisation): int {
+		return $this->lookup()->openInvitations(clientOrganisation: $clientOrganisation, organisation: $organisation);
+	}//end openClientInvitations()
+
+	/**
 	 * Write the client role of an account (administrator or member).
 	 *
 	 * @param array<string, mixed> $account The account to write on.

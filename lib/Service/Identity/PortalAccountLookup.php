@@ -330,6 +330,40 @@ class PortalAccountLookup implements PortalAccountLookupInterface {
 	}//end byClientOrganisation()
 
 	/**
+	 * How many invitations of one client organisation are still open (pending accounts).
+	 *
+	 * @param string $clientOrganisation The client organisation.
+	 * @param string $organisation       The portal tenant.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-invites-a-colleague-req-cou-003
+	 */
+	public function openInvitations(string $clientOrganisation, string $organisation): int {
+		if ($clientOrganisation === '') {
+			return 0;
+		}
+
+		$rows = $this->reader->readCollection(
+			register: self::REGISTER,
+			schema: self::SCHEMA,
+			scopeField: 'clientOrganisation',
+			subjectRef: $clientOrganisation,
+			organisation: $organisation,
+			limit: 500
+		);
+
+		$open = 0;
+		foreach ($rows as $row) {
+			if ((string)($row['clientOrganisation'] ?? '') === $clientOrganisation && ($row['status'] ?? '') === self::STATUS_PENDING) {
+				$open++;
+			}
+		}
+
+		return $open;
+	}//end openInvitations()
+
+	/**
 	 * A row's identifier, wherever OpenRegister put it.
 	 *
 	 * The shape differs by path: flat `uuid`/`id` on some, inside `@self` on
