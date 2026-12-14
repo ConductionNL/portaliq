@@ -435,7 +435,11 @@ class SessionController extends Controller {
 
 		$text = mb_substr(trim($value), 0, 100);
 
-		return ctype_digit($text) === true ? '' : $text;
+		if (ctype_digit($text) === true) {
+			return '';
+		}
+
+		return $text;
 	}//end salutationOf()
 
 	/**

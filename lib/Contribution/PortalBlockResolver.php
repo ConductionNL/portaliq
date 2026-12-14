@@ -73,7 +73,19 @@ class PortalBlockResolver {
 	/**
 	 * The block types a normaliser of their own resolves.
 	 */
-	private const OWN_RULES_BLOCK_TYPES = ['kpi', 'calendar', 'news', 'tasks', 'inbox', 'cases', 'steps', 'documents', 'timeline', 'messages', 'appointments'];
+	private const OWN_RULES_BLOCK_TYPES = [
+		'kpi',
+		'calendar',
+		'news',
+		'tasks',
+		'inbox',
+		'cases',
+		'steps',
+		'documents',
+		'timeline',
+		'messages',
+		'appointments',
+	];
 
 	/**
 	 * Filter a page's blocks to the registry with resolvable references.
