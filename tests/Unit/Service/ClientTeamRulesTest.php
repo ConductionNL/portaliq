@@ -101,6 +101,20 @@ class ClientTeamRulesTest extends TestCase {
 		$this->assertSame('', $view['people'][1]['lastActive']);
 		$this->assertSame('f.elidrissi@zuiddrecht.nl', $view['people'][0]['email']);
 		$this->assertSame('', $view['people'][1]['email']);
+		$this->assertFalse($view['people'][0]['self']);
+	}
+
+	public function testTeamViewMarksTheVisitorsOwnRow(): void {
+		$team = [
+			['subjectRef' => 'fatima', 'clientRole' => 'administrator'],
+			['subjectRef' => 'bram'],
+			['displayName' => 'No reference'],
+		];
+		$view = $this->rules->teamView($team, null, 0, 'fatima');
+		$this->assertTrue($view['people'][0]['self']);
+		$this->assertFalse($view['people'][1]['self']);
+		$this->assertFalse($view['people'][2]['self']);
+		$this->assertFalse($this->rules->teamView($team, null, 0, '')['people'][2]['self']);
 	}
 
 	public function testOpenInvitationsCountAgainstTheSeats(): void {

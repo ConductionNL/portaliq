@@ -63,6 +63,9 @@
 									<span
 										v-if="item.initials"
 										class="pq-team__initials"
+										:class="{
+											'pq-team__initials--self': item.self,
+										}"
 										aria-hidden="true"
 										data-testid="nl-own-team-initials"
 										>{{ item.initials }}</span
@@ -92,8 +95,14 @@
 								{{ item.active || tr('Not signed in yet') }}
 							</td>
 							<td class="pq-team__td pq-team__td--end">
+								<span
+									v-if="item.self"
+									class="pq-team__self"
+									data-testid="nl-own-team-self"
+									>{{ tr("That's you") }}</span
+								>
 								<button
-									v-if="item.subjectRef"
+									v-if="item.subjectRef && !item.self"
 									type="button"
 									class="pq-team__action"
 									data-testid="nl-own-team-role"
@@ -105,7 +114,7 @@
 									}}
 								</button>
 								<button
-									v-if="item.subjectRef"
+									v-if="item.subjectRef && !item.self"
 									type="button"
 									class="pq-team__action"
 									data-testid="nl-own-team-withdraw"
@@ -427,6 +436,23 @@ export default {
 	color: var(--utrecht-data-badge-color, CanvasText);
 	font-size: 0.75rem;
 	font-weight: var(--utrecht-heading-font-weight, 700);
+}
+
+/* Board conduction/PtTeam: the visitor's own row has the dark mark and
+   "Dat ben jij" in place of the actions. */
+.pq-team__initials--self {
+	background-color: var(
+		--utrecht-button-primary-action-background-color,
+		CanvasText
+	);
+	color: var(--utrecht-button-primary-action-color, Canvas);
+}
+
+.pq-team__self {
+	color: var(--utrecht-document-muted-color, inherit);
+	font-size: 0.875rem;
+	font-weight: 600;
+	white-space: nowrap;
 }
 
 .pq-team__action {
