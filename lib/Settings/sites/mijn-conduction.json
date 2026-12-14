@@ -355,6 +355,24 @@
 					}
 				}
 			}
+		},
+		"texts": {
+			"nl": {
+				"What you still have to do": "Wat je nog moet doen",
+				"Wat u nog moet doen": "Wat je nog moet doen",
+				"You have nothing to do right now.": "Je hoeft nu niets te doen.",
+				"U hoeft nu niets te doen.": "Je hoeft nu niets te doen.",
+				"You have no messages yet.": "Je hebt nog geen berichten.",
+				"U heeft nog geen berichten.": "Je hebt nog geen berichten.",
+				"Your tasks could not be loaded.": "Je taken konden niet worden geladen.",
+				"Your cases could not be loaded.": "Je zaken konden niet worden geladen.",
+				"You have no running cases.": "Je hebt geen lopende zaken.",
+				"You have no cases yet.": "Je hebt nog geen zaken.",
+				"Your messages could not be loaded.": "Je berichten konden niet worden geladen.",
+				"What you still have to do could not be loaded.": "Wat je nog moet doen kon niet worden geladen.",
+				"You wrote": "Je schreef",
+				"From you": "Van jou"
+			}
 		}
 	},
 	"forms": [],
