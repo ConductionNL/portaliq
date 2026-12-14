@@ -95,13 +95,13 @@ class HandoverNoticeListener implements IEventListener {
 			}
 		}
 
-		$kind   = $event->getKind();
-		$client = $event->getClientOrganisationId();
+		$kind   = call_user_func([$event, 'getKind']);
+		$client = call_user_func([$event, 'getClientOrganisationId']);
 		if (in_array($kind, self::KINDS, true) === false || is_string($client) === false || $client === '') {
 			return;
 		}
 
-		foreach (array_unique(array_filter((array)$event->getRecipientSubjectRefs(), 'is_string')) as $subjectRef) {
+		foreach (array_unique(array_filter((array)call_user_func([$event, 'getRecipientSubjectRefs']), 'is_string')) as $subjectRef) {
 			$this->notify(subjectRef: $subjectRef, client: $client, kind: $kind);
 		}
 	}//end handle()
