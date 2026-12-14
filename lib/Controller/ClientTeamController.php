@@ -32,6 +32,7 @@ use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\BearerSessionResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalIdentityMailerInterface;
 use OCA\Portaliq\Kernel\Contracts\WaitingAccountInvitationInterface;
+use OCA\Portaliq\Service\ClientTeamRules;
 use OCA\Portaliq\Service\ClientTeamService;
 use OCA\Portaliq\Service\PortalAccountService;
 use OCP\AppFramework\Controller;
@@ -84,6 +85,29 @@ class ClientTeamController extends Controller implements PortalProtected {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * The bearer's client team with roles, last activity and seats; for the client administrator only.
+	 *
+	 * @return JSONResponse `{people, seats}` with 200, or `{result}` with 401 or 403.
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-sees-the-portal-team-against-the-seats-req-cou-002
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 60, period: 60)]
+	public function list(): JSONResponse {
+		$context = $this->context();
+		if ($context instanceof JSONResponse) {
+			return $context;
+		}
+
+		if ((new ClientTeamRules())->mayManage(actor: $context['actor'], organisation: $context['clientOrganisation']) === false) {
+			return $this->answer(result: ClientTeamService::FORBIDDEN);
+		}
+
+		return new JSONResponse(data: (new ClientTeamRules())->teamView(team: $context['team'], limit: null));
+	}//end list()
 
 	/**
 	 * Change the role of one person in the bearer's client team.
