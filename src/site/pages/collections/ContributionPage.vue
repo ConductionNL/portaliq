@@ -769,7 +769,7 @@
 				:t="tr"
 				:locale="lang"
 				:portalHelp="(portal && portal.help) || null"
-				:opening="item.kind === 'cta' ? openingFor(item) : null"
+				:opening="item.kind === 'cta' || (item.block && item.block.behindButton) ? openingFor(item) : null"
 				@closed="headFormClosed"
 				@created="(object, written) => afterWrite(written || item.action)" />
 
@@ -863,6 +863,7 @@ import {
 	actionNoteFor,
 	asideNotesFor,
 	blockNoteFor,
+	noteActionOpens,
 	noteForRecord,
 	notesAsk,
 } from '../../components/mijn/blockNotes.js'
@@ -1523,6 +1524,22 @@ export default {
 			]
 		},
 
+		/**
+		 * The calls to action a note's button can open on this page: those a
+		 * head button opens, and those whose form waits behind an action
+		 * block's button.
+		 *
+		 * @return {{head: Array<string>, forms: Array<string>}}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-a-person
+		 */
+		noteActionTargets() {
+			const forms = this.parts
+				.flatMap((part) => part.items)
+				.filter((item) => item.kind === 'action' && item.block?.behindButton === true && item.block?.action)
+				.map((item) => String(item.block.action))
+			return { head: this.ownHeadButtons.map((button) => button.action), forms }
+		},
+
 		ownHeadButtons() {
 			if (!this.recordHeads || !this.activeRecord) {
 				return []
@@ -2056,7 +2073,7 @@ export default {
 		 * @return {object} The note, its action kept only when it can open.
 		 */
 		withOpenableAction(note) {
-			if (!note?.action || this.ownHeadButtons.some((button) => button.action === note.action)) {
+			if (!note?.action || noteActionOpens(note.action, this.noteActionTargets) !== '') {
 				return note
 			}
 			return { ...note, action: '' }
@@ -2075,6 +2092,12 @@ export default {
 			const button = this.ownHeadButtons.find((one) => one.action === action)
 			if (button) {
 				this.openFromHead(button)
+				return
+			}
+			// An action block that keeps this form behind its button opens it
+			// (board conduction/PtTickets "Meld een storing" opens "Nieuw ticket").
+			if (noteActionOpens(action, this.noteActionTargets) === 'form') {
+				this.headPick = { key: '', action, label: '', n: (this.headPick?.n || 0) + 1 }
 				return
 			}
 			// Else what the case screen offers ("intrekken" inside "Uw rechten").
