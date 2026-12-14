@@ -63,7 +63,7 @@ interface FormStatementsInterface {
 	 * @param mixed                $declared The binding's `statements`.
 	 * @param array<string, mixed> $site     The portal.
 	 *
-	 * @return array<int, array{key: string, required: bool, text: string, version: string}>
+	 * @return array<int, array<string, mixed>>
 	 *
 	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
 	 */
