@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: EUPL-1.2
+// Copyright (C) 2026 Conduction B.V.
+//
+// mijn-figures.spec.mjs: the figures block of a portal-declared overview
+// (portal-declared-overview): a figure counts a collection's rows, counts
+// the rows that match a filter or shows one field, and without a source or
+// on a failed read shows the portal's calm empty value, never an error or 0.
+//
+// Usage:
+//   node --test tests/mijn-figures.spec.mjs
+
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import {
+	DEFAULT_EMPTY,
+	figureSources,
+	figureValueOf,
+	figuresIn,
+	sourceOf,
+} from '../src/site/components/mijn/figures.js'
+
+const tickets = [
+	{ id: 'T-1', status: 'open' },
+	{ id: 'T-2', status: 'waiting' },
+	{ id: 'T-3', status: 'closed' },
+	{ id: 'T-4', status: 'open' },
+]
+
+test('a figure without a source shows the empty value', () => {
+	const [figure] = figuresIn([{ label: 'Uptime', empty: 'Nog niet gemeten' }], 'nl')
+	assert.deepEqual(figureValueOf(figure, null), { value: 'Nog niet gemeten', known: false })
+	assert.deepEqual(figureValueOf(figure, tickets), { value: 'Nog niet gemeten', known: false })
+})
+
+test('a figure counts the rows that match its filter', () => {
+	const [figure] = figuresIn([{
+		label: 'Open tickets',
+		source: { app: 'pipelinq', collection: 'clientRequests', where: { field: 'status', in: ['open', 'waiting'] } },
+	}], 'nl')
+	assert.deepEqual(figureValueOf(figure, tickets), { value: '3', known: true })
+})
+
+test('a figure without a filter counts every row, and zero rows is a real zero', () => {
+	const [figure] = figuresIn([{ label: 'Tickets', source: { collection: 'clientRequests' } }], 'nl')
+	assert.equal(figureValueOf(figure, tickets).value, '4')
+	assert.deepEqual(figureValueOf(figure, []), { value: '0', known: true })
+})
+
+test('a failed read or unknown rows show the empty value, not zero', () => {
+	const [figure] = figuresIn([{ label: 'Facturen', empty: 'Nog niet bekend', source: { collection: 'salesInvoices' } }], 'nl')
+	assert.equal(figureValueOf(figure, [], true).value, 'Nog niet bekend')
+	assert.equal(figureValueOf(figure, null).value, 'Nog niet bekend')
+})
+
+test('a field figure shows the first row\'s value, else the empty value', () => {
+	const [figure] = figuresIn([{ label: 'Versie', source: { collection: 'clientEnvironments', field: 'version' } }], 'nl')
+	assert.equal(figureValueOf(figure, [{ version: '31.0.4' }]).value, '31.0.4')
+	assert.equal(figureValueOf(figure, [{ version: '' }]).value, DEFAULT_EMPTY)
+	assert.equal(figureValueOf(figure, [{ version: 99.9 }]).value, '99.9')
+})
+
+test('labels, notes and empty values follow the page language', () => {
+	const [figure] = figuresIn([{
+		label: 'Beschikbaarheid', labels: { en: 'Availability' },
+		empty: 'Nog niet bekend', empties: { en: 'Not known yet' },
+		note: 'deze maand', notes: { en: 'this month' },
+	}], 'en-GB')
+	assert.equal(figure.label, 'Availability')
+	assert.equal(figure.empty, 'Not known yet')
+	assert.equal(figure.note, 'this month')
+})
+
+test('a figure without a label is left out, and keys are stable', () => {
+	const figures = figuresIn([{ label: '' }, { label: 'A' }, { key: 'b', label: 'B' }], 'nl')
+	assert.deepEqual(figures.map((f) => f.key), ['figure-1', 'b'])
+})
+
+test('a source needs a collection, and each collection is read once', () => {
+	assert.equal(sourceOf({ app: 'pipelinq' }), null)
+	assert.equal(sourceOf(['x']), null)
+	const figures = figuresIn([
+		{ label: 'A', source: { app: 'pipelinq', collection: 'clientRequests' } },
+		{ label: 'B', source: { app: 'pipelinq', collection: 'clientRequests', where: { field: 'status', in: ['open'] } } },
+		{ label: 'C', source: { app: 'shillinq', collection: 'salesInvoices' } },
+		{ label: 'D' },
+	], 'nl')
+	assert.deepEqual(figureSources(figures), [
+		{ app: 'pipelinq', collection: 'clientRequests' },
+		{ app: 'shillinq', collection: 'salesInvoices' },
+	])
+})

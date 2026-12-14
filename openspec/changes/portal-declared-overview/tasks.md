@@ -13,7 +13,7 @@
 
 ## 3. Figures block
 
-- [ ] 3.1 `figures.js`: the value of a figure from a collection count, a filtered count or a
+- [x] 3.1 `figures.js`: the value of a figure from a collection count, a filtered count or a
       field; the empty value when the source is absent or fails; node tests.
 - [ ] 3.2 `FiguresBlock.vue`, display `overEdge`, Den Haag CSS, tokens only.
 
