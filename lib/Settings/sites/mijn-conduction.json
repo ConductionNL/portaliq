@@ -478,6 +478,22 @@
 					"en": "New ticket"
 				}
 			}
+		],
+		"blockNotes": [
+			{
+				"app": "shillinq",
+				"collection": "salesInvoices",
+				"type": "collection",
+				"place": "aside",
+				"title": "Mis je een document?",
+				"text": "Vraag het via een ticket, we zetten het hier neer.",
+				"translations": {
+					"en": {
+						"title": "Missing a document?",
+						"text": "Ask for it with a ticket and we put it here."
+					}
+				}
+			}
 		]
 	},
 	"forms": [],

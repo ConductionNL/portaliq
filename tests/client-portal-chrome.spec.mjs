@@ -80,3 +80,14 @@ for (const site of ['mijn-conduction', 'mijn-commonground']) {
 		}
 	})
 }
+
+test('mijn-conduction asks for a missing document beside its invoices (board conduction/PtDocuments)', async () => {
+	const { asideNotesFor } = await import('../src/site/components/mijn/blockNotes.js')
+	const notes = read('lib/Settings/sites/mijn-conduction.json').portal.blockNotes
+	const where = { app: 'shillinq', blocks: [{ type: 'collection', collection: 'salesInvoices' }] }
+	const [nl] = asideNotesFor(notes, where, 'nl')
+	assert.equal(nl.title, 'Mis je een document?')
+	assert.doesNotMatch(`${nl.title} ${nl.text}`, formal)
+	assert.equal(asideNotesFor(notes, where, 'en')[0].title, 'Missing a document?')
+	assert.deepEqual(asideNotesFor(notes, { app: 'pipelinq', blocks: [{ type: 'collection', collection: 'salesInvoices' }] }, 'nl'), [])
+})
