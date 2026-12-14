@@ -23,16 +23,35 @@ export function lastActive(value, locale) {
 }
 
 /**
+ * A person's initials for the round mark before the name (board
+ * conduction/PtTeam): the first letter of the first and the last word, so
+ * "Fatima el Idrissi" reads FI; one word gives one letter, no name none.
+ *
+ * @param {unknown} name The display name.
+ * @return {string} At most two capitals.
+ */
+export function initialsOf(name) {
+	const words = String(name ?? '').trim().split(/\s+/).filter((word) => /\p{L}/u.test(word))
+	if (words.length === 0) {
+		return ''
+	}
+	const first = words[0].match(/\p{L}/u)[0]
+	const last = words.length > 1 ? words[words.length - 1].match(/\p{L}/u)[0] : ''
+	return `${first}${last}`.toLocaleUpperCase()
+}
+
+/**
  * @param {object|null} team The reader's answer, `{people, seats}`.
  * @param {(key: string, vars?: object) => string} tr The translator.
  * @param {string} locale The page language.
- * @return {Array<{key: string, name: string, role: string, active: string}>} One line per person.
+ * @return {Array<{key: string, name: string, initials: string, role: string, active: string}>} One line per person.
  */
 export function teamLines(team, tr, locale) {
 	const people = Array.isArray(team?.people) ? team.people : []
 	return people.map((person, index) => ({
 		key: String(person.subjectRef || index),
 		name: String(person.name || ''),
+		initials: initialsOf(person.name),
 		role: tr(ROLE_LABELS[person.role] || ROLE_LABELS.member),
 		roleKey: person.role === 'administrator' ? 'administrator' : 'member',
 		subjectRef: String(person.subjectRef || ''),

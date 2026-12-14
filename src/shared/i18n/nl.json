@@ -685,5 +685,9 @@
 	"Pages…": "Pagina’s…",
 	"Menu…": "Menu…",
 	"Open in the admin environment": "In de beheeromgeving openen",
-	"Save draft": "Concept opslaan"
+	"Save draft": "Concept opslaan",
+	"Notifications": "Meldingen",
+	"Notifications, {count} new": "Meldingen, {count} nieuw",
+	"Help": "Hulp",
+	"Menu of {name}": "Menu van {name}"
 }

@@ -41,7 +41,7 @@ class PortalResidentMenu {
 	 *
 	 * @param array<string, mixed> $portal The portal record.
 	 *
-	 * @return array<string, mixed> `{cardLabel?, cardLabels?, groups?, leaveOut?, labels?, inHeader?, actingForInHeader?}`.
+	 * @return array<string, mixed> `{cardLabel?, cardLabels?, groups?, leaveOut?, labels?, badges?, inHeader?, actingForInHeader?}`.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-greeting-line-and-the-menu-card-follow-the-page-language-req-gl-003
 	 *
@@ -65,6 +65,8 @@ class PortalResidentMenu {
 				'leaveOut'  => $this->leaveOut(declared: ($menu['leaveOut'] ?? [])),
 				// A contributed page under the portal's own name, per language.
 				'labels'    => $this->labels(declared: ($menu['labels'] ?? null)),
+				// A count beside a contributed page whose app declares none.
+				'badges'    => $this->badges(declared: ($menu['badges'] ?? null)),
 			],
 			static fn ($part): bool => $part !== '' && $part !== []
 		);
@@ -260,6 +262,88 @@ class PortalResidentMenu {
 
 		return $out;
 	}//end labels()
+
+	/**
+	 * The counts a portal declares for contributed pages, by item name
+	 * (`app:page`, at most 20): a collection id, optionally a `where` of
+	 * field names to lists of plain values, and a read-out label. An entry
+	 * without a collection is left out.
+	 *
+	 * @param mixed $declared The portal's `badges`.
+	 *
+	 * @return array<string, array{collection: string, where?: array<string, array<int, string>>, label?: string}>
+	 *
+	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-menu-entry-may-show-the-count-of-a-collection
+	 */
+	private function badges(mixed $declared): array {
+		if (is_array($declared) === false) {
+			return [];
+		}
+
+		$out = [];
+		foreach (array_slice($declared, 0, 20, true) as $name => $badge) {
+			if (is_string($name) === false || str_contains($name, ':') === false || $this->isName(item: $name) === false || is_array($badge) === false) {
+				continue;
+			}
+
+			$collection = $this->text(value: ($badge['collection'] ?? ''));
+			if (preg_match('/^[A-Za-z0-9_-]{1,120}$/', $collection) !== 1) {
+				continue;
+			}
+
+			$one   = ['collection' => $collection];
+			$where = $this->where(declared: ($badge['where'] ?? null));
+			if ($where !== []) {
+				$one['where'] = $where;
+			}
+
+			$label = $this->text(value: ($badge['label'] ?? ''));
+			if ($label !== '') {
+				$one['label'] = mb_substr($label, 0, 120);
+			}
+
+			$out[$name] = $one;
+		}
+
+		return $out;
+	}//end badges()
+
+	/**
+	 * A count's filter: field names to lists of plain values, at most 5
+	 * fields of 20 values; anything else is left out.
+	 *
+	 * @param mixed $declared The count's `where`.
+	 *
+	 * @return array<string, array<int, string>>
+	 *
+	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-menu-entry-may-show-the-count-of-a-collection
+	 */
+	private function where(mixed $declared): array {
+		if (is_array($declared) === false) {
+			return [];
+		}
+
+		$out = [];
+		foreach (array_slice($declared, 0, 5, true) as $field => $values) {
+			if (is_string($field) === false || preg_match('/^[A-Za-z0-9_]{1,80}$/', $field) !== 1 || is_array($values) === false) {
+				continue;
+			}
+
+			$kept = [];
+			foreach (array_slice($values, 0, 20) as $value) {
+				$text = $this->text(value: $value);
+				if ($text !== '') {
+					$kept[] = $text;
+				}
+			}
+
+			if ($kept !== []) {
+				$out[$field] = $kept;
+			}
+		}
+
+		return $out;
+	}//end where()
 
 	/**
 	 * Whether a value is an item name: a section, `app:page`, or a theme's

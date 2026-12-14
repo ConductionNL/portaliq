@@ -810,6 +810,9 @@ test('the own back-ups block lists the latest runs and the last restore test, a 
 	assert.deepEqual(backupRuns(rows, 'env-of-another-organisation'), [], 'another organisation\'s environment finds nothing (REQ-CES-001)')
 	assert.equal(bigSize(1800000000000, 'nl'), '1,8 TB')
 	assert.equal(bigSize(1800000000000, 'en'), '1.8 TB')
+	assert.equal(bigSize(1800000000000, 'de'), '1,8 TB', 'German reads its own mark, not Dutch by default')
+	assert.equal(bigSize(1800000000000, 'en-GB'), '1.8 TB')
+	assert.equal(bigSize(418000000000, 'fr'), '418 GB')
 	assert.equal(bigSize(0, 'nl'), '')
 })
 
@@ -907,6 +910,20 @@ test('the own team block lists the people with role, last activity and seats in 
 	assert.equal(seatsText(null, tr), '')
 	assert.deepEqual(teamLines(null, tr, 'nl'), [])
 	assert.equal(lastActive('not a date', 'nl'), '')
+
+	// Board conduction/PtTeam: each person's initials in the mark before the name.
+	assert.deepEqual(lines.map((line) => line.initials), ['SW', 'JB'])
+})
+
+test('the own team block marks a person with their initials (board conduction/PtTeam)', async () => {
+	const { initialsOf } = await import('../src/site/widgets/nlOwnTeam/team.js')
+	assert.equal(initialsOf('Fatima el Idrissi'), 'FI')
+	assert.equal(initialsOf('  bram  '), 'B')
+	assert.equal(initialsOf('Özlem  Çelik'), 'ÖÇ')
+	assert.equal(initialsOf('Jan (extern)'), 'JE')
+	assert.equal(initialsOf('- Anna -'), 'A')
+	assert.equal(initialsOf(''), '')
+	assert.equal(initialsOf(null), '')
 })
 
 test('the own team block says what came of an invitation (REQ-COU-003)', async () => {

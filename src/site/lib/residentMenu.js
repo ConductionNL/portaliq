@@ -1224,7 +1224,18 @@ export function residentBarMenu(groups, title) {
 				name: item.name,
 				link: item.link,
 				href: item.href,
+				...(item.badge ? { badge: item.badge, badgeLabel: item.badgeLabel } : {}),
 			}))
+			// The group's title carries the sum of its items' counts (board
+			// conduction/PtHeader: Tickets 3), each item keeps its own.
+			const counted = group.items.filter((item) => Number(item.badge) > 0)
+			if (counted.length > 0) {
+				const total = counted.reduce((sum, item) => sum + Number(item.badge), 0)
+				entry.badge = String(total)
+				entry.badgeLabel = counted.length === 1
+					? counted[0].badgeLabel || String(total)
+					: String(total)
+			}
 			return entry
 		})
 	// An entry whose address holds a sibling's ("/mijn" above "/mijn/inbox")
@@ -1236,6 +1247,48 @@ export function residentBarMenu(groups, title) {
 		}
 	}
 	return items.length > 0 ? { title, items } : null
+}
+
+/**
+ * The contributions with the counts a portal declares for contributed pages
+ * (`residentMenu.badges`): a page the portal names as `app:page` counts the
+ * rows of the collection it gives (`collection`, optional `where` and
+ * `label`), as a page's own `badge` does. A page that declares its own badge
+ * keeps it. Board conduction/PtHeader counts the open tickets beside Tickets
+ * without pipelinq declaring a badge.
+ *
+ * @param {Array<object>|null|undefined} contributions The contributions.
+ * @param {Record<string, {collection: string, where?: object, label?: string}>|null|undefined} badges The portal's counts, by item name.
+ * @return {Array<object>|null|undefined} The contributions; a counted page is a copy.
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-menu-entry-may-show-the-count-of-a-collection
+ */
+export function withPortalBadges(contributions, badges) {
+	if (!badges || typeof badges !== 'object' || !Array.isArray(contributions)) {
+		return contributions
+	}
+	return contributions.map((contribution) => {
+		if (!contribution || !Array.isArray(contribution.pages)) {
+			return contribution
+		}
+		let changed = false
+		const pages = contribution.pages.map((page) => {
+			const badge = page && Object.hasOwn(badges, `${contribution.app}:${page.id}`)
+				? badges[`${contribution.app}:${page.id}`]
+				: null
+			if (
+				!badge
+				|| typeof badge !== 'object'
+				|| typeof badge.collection !== 'string'
+				|| badge.collection === ''
+				|| page.badge
+			) {
+				return page
+			}
+			changed = true
+			return { ...page, badge: { ...badge } }
+		})
+		return changed ? { ...contribution, pages } : contribution
+	})
 }
 
 /**

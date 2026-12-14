@@ -300,6 +300,25 @@ class PortalShellTest extends TestCase {
 	}//end testTheInboxFromLineIsOnOnlyWhenThePortalSaysTrue()
 
 	/**
+	 * The header tools pass only a true account menu and routes (boards conduction/PtHeader, commonground/PtHeader).
+	 *
+	 * @return void
+	 */
+	public function testTheHeaderToolsPassOnlyRoutesAndATrueAccountMenu(): void {
+		$shell = new PortalShell();
+
+		$this->assertNull(actual: $shell->project(portal: [])['headerTools']);
+		$this->assertSame(
+			expected: ['accountMenu' => true, 'notifications' => '/mijn/inbox'],
+			actual: $shell->project(portal: ['headerTools' => ['accountMenu' => true, 'notifications' => '/mijn/inbox', 'help' => 'https://example.org']])['headerTools']
+		);
+		$this->assertSame(
+			expected: ['accountMenu' => false, 'help' => '/hulp'],
+			actual: $shell->project(portal: ['headerTools' => ['accountMenu' => 'yes', 'help' => '/hulp']])['headerTools']
+		);
+	}//end testTheHeaderToolsPassOnlyRoutesAndATrueAccountMenu()
+
+	/**
 	 * The page heads keep trimmed eyebrows and ledes per page key, and their translations.
 	 *
 	 * @return void

@@ -205,6 +205,10 @@ const blockComponents = {
 	sharedBlock: 'src/site/components/SharedBlock.vue',
 }
 const widgetProps = {}
+// The widgets that need a signed-in visitor (`scope: signedIn`, the own-area
+// widgets such as nlOwnTeam). WidgetGrid renders them like the public ones;
+// a site may place them only when its portal signs visitors in.
+const signedInWidgetProps = {}
 for (const [key, path] of Object.entries(blockComponents)) {
 	assert.match(
 		publicMap,
@@ -242,6 +246,8 @@ for (const dir of readdirSync(new URL('src/site/widgets/', root))) {
 		)
 		if (metaOf.scope === 'public') {
 			widgetProps[metaOf.key] = metaOf.fields.map((field) => field.name)
+		} else if (metaOf.scope === 'signedIn') {
+			signedInWidgetProps[metaOf.key] = metaOf.fields.map((field) => field.name)
 		}
 	}
 }
@@ -583,6 +589,7 @@ for (const { file, site } of sites) {
 			for (const widget of page.body.widgets) {
 				const where = `page ${page.route} widget ${widget.id}`
 				const known = widgetProps[widget.widgetKey]
+					|| (site.portal?.authentication ? signedInWidgetProps[widget.widgetKey] : undefined)
 				if (!known) {
 					problems.push(
 						`${where}: ${widget.widgetKey} is not a public widget`,

@@ -34,6 +34,11 @@
 					:key="item.key"
 					class="pq-team__row"
 					data-testid="nl-own-team-row">
+					<span
+						v-if="item.initials"
+						class="pq-team__initials"
+						aria-hidden="true"
+						data-testid="nl-own-team-initials">{{ item.initials }}</span>
 					<span class="pq-team__name">{{ item.name }}</span>
 					<DataBadge :text="item.role" state="info" />
 					<span v-if="item.active" class="pq-team__meta">{{ tr('Last active {date}', { date: item.active }) }}</span>
@@ -283,6 +288,22 @@ export default {
 
 .pq-team__name {
 	flex: 1 1 8rem;
+}
+
+/* The round mark of board conduction/PtTeam: a hexagon with the initials,
+   in the data badge's colours. */
+.pq-team__initials {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	inline-size: 2.25rem;
+	block-size: 2.5625rem;
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	background-color: var(--utrecht-data-badge-background-color, Canvas);
+	color: var(--utrecht-data-badge-color, CanvasText);
+	font-size: 0.75rem;
+	font-weight: var(--utrecht-heading-font-weight, 700);
 }
 
 .pq-team__action {
