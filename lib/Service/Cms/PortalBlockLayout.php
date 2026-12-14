@@ -277,13 +277,36 @@ class PortalBlockLayout {
 			);
 		}
 
-		// A collection table drawn as a list: how its rows read (board zuidwaard/PtInvoices).
+		// A collection table drawn as a list: how its rows read (board zuidwaard/PtInvoices),
+		// and the tabs over it; an action block's form behind its button.
+		return $this->ticketList(entry: $entry, type: $type);
+	}//end typed()
+
+	/**
+	 * A collection table's rows read as a list and its tabs with their counts, or an
+	 * action block whose form waits behind its button (board conduction/PtTickets:
+	 * the list first, with Open, Wacht op jou, Opgelost and Alles, the form behind
+	 * 'Nieuw ticket').
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 * @param string               $type  The block type.
+	 *
+	 * @return array<string, mixed> The rows, tabs or behindButton, each only when kept.
+	 */
+	private function ticketList(array $entry, string $type): array {
 		if ($type === 'collection') {
-			return (new PortalBlockLayoutRows())->forEntry(entry: $entry);
+			return array_merge(
+				(new PortalBlockLayoutRows())->forEntry(entry: $entry),
+				(new PortalBlockLayoutTabs())->forEntry(entry: $entry)
+			);
+		}
+
+		if ($type === 'action' && ($entry['behindButton'] ?? null) === true) {
+			return ['behindButton' => true];
 		}
 
 		return [];
-	}//end typed()
+	}//end ticketList()
 
 	/**
 	 * A detail block's `opensRow`: the field and the values of the row it

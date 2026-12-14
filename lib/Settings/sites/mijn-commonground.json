@@ -392,6 +392,7 @@
 		"blockLayout": [
 			{
 				"type": "richText",
+				"collection": "",
 				"app": "pipelinq",
 				"page": "organisationRequests",
 				"hidden": true
@@ -454,6 +455,7 @@
 			},
 			{
 				"type": "action",
+				"collection": "",
 				"app": "pipelinq",
 				"page": "organisationRequests",
 				"order": 2,
