@@ -3259,7 +3259,7 @@ export default {
 		 *
 		 * @param {object} item The messages item.
 		 * @return {boolean}
-		 * @spec openspec/changes/portal-ticket-reply-form-open/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-may-keep-its-reply-form-open-under-the-conversation
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-may-keep-its-reply-form-open-under-the-conversation
 		 */
 		askBelow(item) {
 			return item.block?.askOpen === true
@@ -3271,7 +3271,7 @@ export default {
 		 *
 		 * @param {object} item The messages item.
 		 * @return {object|null}
-		 * @spec openspec/changes/portal-ticket-conversation-on-the-list/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-on-a-list-page-follows-the-picked-row
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-on-a-list-page-follows-the-picked-row
 		 */
 		messagesRecord(item) {
 			return this.recordPage ? this.activeRecord : this.detailRow(item)

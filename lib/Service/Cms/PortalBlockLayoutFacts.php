@@ -73,7 +73,7 @@ class PortalBlockLayoutFacts {
 	 *
 	 * @return array<string, mixed> The fieldOrder, joinFacts, kindRoutes and apartFields.
 	 *
-	 * @spec openspec/changes/detail-link-rows/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
 	 */
 	public function forEntry(array $entry): array {
 		$out   = [];
@@ -119,7 +119,7 @@ class PortalBlockLayoutFacts {
 	 *
 	 * @return array<string, string> The kept routes.
 	 *
-	 * @spec openspec/changes/detail-link-rows/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
 	 */
 	private function kindRoutes(mixed $routes): array {
 		if (is_array($routes) === false || array_is_list($routes) === true) {
