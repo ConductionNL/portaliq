@@ -78,6 +78,7 @@ const PUBLIC_LABELS = {
 	nlOwnTeam: 'Team van je organisatie',
 	nlOwnDomain: 'Domein en inloggen van je omgeving',
 	nlOwnNotices: 'Je meldingen',
+	nlOwnAccount: 'Je eigen account',
 	nlParagraph: 'Alinea',
 	nlPortalCounts: 'Aantallen',
 	nlProductFinder: 'Productzoeker',

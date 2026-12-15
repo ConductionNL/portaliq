@@ -89,6 +89,7 @@ export const loaders = {
 	nlOwnTeam: () => import('./nlOwnTeam/NlOwnTeam.vue'),
 	nlOwnDomain: () => import('./nlOwnDomain/NlOwnDomain.vue'),
 	nlOwnNotices: () => import('./nlOwnNotices/NlOwnNotices.vue'),
+	nlOwnAccount: () => import('./nlOwnAccount/NlOwnAccount.vue'),
 	nlSteps: () => import('./nlSteps/NlSteps.vue'),
 	nlFileList: () => import('./nlFileList/NlFileList.vue'),
 }
@@ -121,4 +122,5 @@ export const SIGNED_IN_WIDGETS = [
 	'nlOwnTeam',
 	'nlOwnDomain',
 	'nlOwnNotices',
+	'nlOwnAccount',
 ]

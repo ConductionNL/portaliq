@@ -1471,10 +1471,21 @@
 						}
 					},
 					{
+						"id": "mc-team-account",
+						"widgetKey": "nlOwnAccount",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 3,
+						"props": {
+							"label": "Je account"
+						}
+					},
+					{
 						"id": "mc-team-03",
 						"widgetKey": "nlOwnTeam",
 						"gridX": 0,
-						"gridY": 2,
+						"gridY": 5,
 						"gridWidth": 8,
 						"gridHeight": 6,
 						"props": {
@@ -1485,7 +1496,7 @@
 						"id": "mc-team-notices",
 						"widgetKey": "nlOwnNotices",
 						"gridX": 0,
-						"gridY": 8,
+						"gridY": 11,
 						"gridWidth": 4,
 						"gridHeight": 3,
 						"props": {
@@ -1530,10 +1541,21 @@
 						}
 					},
 					{
+						"id": "mc-team-en-account",
+						"widgetKey": "nlOwnAccount",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 3,
+						"props": {
+							"label": "Your account"
+						}
+					},
+					{
 						"id": "mc-team-en-03",
 						"widgetKey": "nlOwnTeam",
 						"gridX": 0,
-						"gridY": 2,
+						"gridY": 5,
 						"gridWidth": 8,
 						"gridHeight": 6,
 						"props": {
@@ -1544,7 +1566,7 @@
 						"id": "mc-team-en-notices",
 						"widgetKey": "nlOwnNotices",
 						"gridX": 0,
-						"gridY": 8,
+						"gridY": 11,
 						"gridWidth": 4,
 						"gridHeight": 3,
 						"props": {
