@@ -454,6 +454,63 @@ class PortalBlockNotesTest extends TestCase {
 
 
 	/**
+	 * A widget prop may be a list of plain entries (board
+	 * commonground/PtInvoices "Je contract": the facts of nlOwnFacts with a
+	 * label per language and a render); deeper values and odd entries are
+	 * dropped, and at most twelve entries are kept.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+	 */
+	public function testAWidgetPropMayBeAListOfPlainEntries(): void {
+		$many  = array_fill(0, 20, ['field' => 'title']);
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'collection' => 'salesInvoices',
+					'place'      => 'aside',
+					'title'      => 'Je contract',
+					'widget'     => [
+						'widgetKey' => 'nlOwnFacts',
+						'props'     => [
+							'collection' => 'clientContracts',
+							'fields'     => [
+								[
+									'field'  => 'startDate',
+									'label'  => 'Sinds',
+									'labels' => ['en' => 'Since', 'bad key' => 'x', 'fr' => ['deep']],
+									'render' => 'date',
+									'deep'   => [['x']],
+								],
+								'not an entry',
+								['bad key' => 'x'],
+							],
+							'many'       => $many,
+						],
+					],
+				],
+			],
+		);
+
+		$props = $notes[0]['widget']['props'];
+		$this->assertSame(
+			expected: [
+				[
+					'field'  => 'startDate',
+					'label'  => 'Sinds',
+					'labels' => ['en' => 'Since'],
+					'render' => 'date',
+				],
+			],
+			actual: $props['fields']
+		);
+		$this->assertCount(expectedCount: 12, haystack: $props['many']);
+		$this->assertSame(expected: 'clientContracts', actual: $props['collection']);
+	}//end testAWidgetPropMayBeAListOfPlainEntries()
+
+
+	/**
 	 * A side-column note may draw several live widgets in order (board
 	 * commonground/PtTickets "Storingen en onderhoud": the environment's
 	 * state, then the next planned maintenance): the first three entries,

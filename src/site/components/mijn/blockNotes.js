@@ -22,6 +22,18 @@ const ACTION = /^[A-Za-z][A-Za-z0-9_]{0,63}$/
 const VIEWER_VALUES = ['viewer', 'mandates', 'address']
 
 /**
+ * A note's link written as `link: {label, route}`, or an empty object.
+ *
+ * @param {object} note The note.
+ * @return {{label?: string, route?: string}} The link.
+ */
+function linkOf(note) {
+	return note.link && typeof note.link === 'object' && !Array.isArray(note.link)
+		? note.link
+		: {}
+}
+
+/**
  * The words of a note in the page language: `translations[locale]` (or its
  * language, `en` for `en-GB`) wins per word over the note's own.
  *
@@ -37,10 +49,12 @@ function wordsIn(note, locale) {
 	const lang = String(locale || '')
 	const own = all[lang] || all[lang.split('-')[0]] || {}
 	const pick = (key) => String(own[key] || note[key] || '').trim()
+	// A link may also be written as `link: {label, route}`, as the site files do.
+	const link = linkOf(note)
 	return {
 		title: pick('title'),
 		text: pick('text'),
-		label: pick('label'),
+		label: pick('label') || String(link.label || '').trim(),
 		figure: pick('figure'),
 		figureNote: pick('figureNote'),
 		emptyText: pick('emptyText'),
@@ -227,7 +241,7 @@ function noteIn(note, locale) {
 	if (words.text === '' && widgets.length === 0) {
 		return null
 	}
-	const route = String(note.route || '').trim()
+	const route = String(note.route || linkOf(note).route || '').trim()
 	const linked = words.label !== '' && IN_SITE.test(route)
 	// A button that opens a call to action of the page ("Vraag stellen")
 	// instead of a link, when the note names one and has no in-site route.
