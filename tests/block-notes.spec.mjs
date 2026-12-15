@@ -492,3 +492,105 @@ test('the page opens a form behind a button from a note, and the block opens it'
 	const block = read('src/site/components/c/ActionBlock.vue')
 	assert.match(block, /v-if="!block\.behindButton \|\| open"[^>]*ref="form"/)
 })
+
+// A side-column note may draw a live widget under its title (board
+// commonground/PtTickets "Storingen en onderhoud": the environment's state).
+// @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+test('an aside note keeps a public widget, by key and props', async () => {
+	const { asideNotesFor, noteWidgetOf } = await import('../src/site/components/mijn/blockNotes.js')
+	const note = {
+		app: 'pipelinq',
+		collection: 'clientRequests',
+		type: 'collection',
+		place: 'aside',
+		title: 'Storingen en onderhoud',
+		widget: { widgetKey: 'nlOwnHealth', props: { app: 'stackiq', collection: 'clientEnvironmentChecks', summaryOnly: true } },
+	}
+	const where = { app: 'pipelinq', blocks: [{ type: 'collection', collection: 'clientRequests' }] }
+	const [shown] = asideNotesFor([note], where, 'nl')
+	assert.deepEqual(shown.widget, {
+		id: 'note-nlOwnHealth',
+		widgetKey: 'nlOwnHealth',
+		props: { app: 'stackiq', collection: 'clientEnvironmentChecks', summaryOnly: true },
+	})
+	assert.equal(shown.title, 'Storingen en onderhoud')
+	// Without a widget the same note has no text and is not drawn.
+	assert.deepEqual(asideNotesFor([{ ...note, widget: undefined }], where, 'nl'), [])
+	// An editor-only or unknown-shaped key draws nothing.
+	assert.equal(noteWidgetOf({ widget: { widgetKey: 'mijnCases' } }), null)
+	assert.equal(noteWidgetOf({ widget: { widgetKey: '' } }), null)
+	assert.equal(noteWidgetOf({ widget: ['nlOwnHealth'] }), null)
+	assert.deepEqual(noteWidgetOf({ widget: { widgetKey: 'nlOwnChanges', props: [1] } }).props, {})
+})
+
+test('mijn-commonground puts the environment state beside the tickets', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+	const note = site.portal.blockNotes.find((one) => one.title === 'Storingen en onderhoud')
+	assert.ok(note, 'the note is configured')
+	assert.equal(note.place, 'aside')
+	assert.equal(note.collection, 'clientRequests')
+	assert.equal(note.widget[0].widgetKey, 'nlOwnHealth')
+	assert.equal(note.widget[0].props.summaryOnly, true)
+	assert.equal(note.widget[1].widgetKey, 'nlOwnMaintenance')
+	assert.equal(note.widget[1].props.collection, 'clientMaintenance')
+	assert.equal(note.translations.en.title, 'Outages and maintenance')
+})
+
+test('the side column hands the note its widget', () => {
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	assert.match(page, /<GridFreeWidget\s+v-for="widget in note\.widgets \|\| \[\]"/)
+	assert.match(read('src/site/components/mijn/BlockNote.vue'), /<slot \/>/)
+})
+
+// A side-column note may draw several live widgets in order (board
+// commonground/PtTickets "Storingen en onderhoud": the state, then the next
+// planned maintenance).
+// @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+test('an aside note keeps a list of at most three widgets, in order', async () => {
+	const { asideNotesFor, noteWidgetsOf } = await import('../src/site/components/mijn/blockNotes.js')
+	const health = { widgetKey: 'nlOwnHealth', props: { summaryOnly: true } }
+	const next = { widgetKey: 'nlOwnMaintenance', props: { app: 'stackiq', collection: 'clientMaintenance' } }
+	const note = {
+		app: 'pipelinq',
+		collection: 'clientRequests',
+		type: 'collection',
+		place: 'aside',
+		title: 'Storingen en onderhoud',
+		widget: [health, { widgetKey: 'mijnCases' }, next],
+	}
+	const where = { app: 'pipelinq', blocks: [{ type: 'collection', collection: 'clientRequests' }] }
+	const [shown] = asideNotesFor([note], where, 'nl')
+	assert.deepEqual(shown.widgets.map((one) => one.widgetKey), ['nlOwnHealth', 'nlOwnMaintenance'])
+	assert.equal(shown.widget.widgetKey, 'nlOwnHealth')
+	// One widget still comes as a list of one.
+	assert.deepEqual(noteWidgetsOf({ widget: health }).map((one) => one.id), ['note-nlOwnHealth'])
+	// At most three; the same widget twice gets its own id.
+	assert.deepEqual(
+		noteWidgetsOf({ widget: [health, health, next, next] }).map((one) => one.id),
+		['note-nlOwnHealth', 'note-nlOwnHealth-2', 'note-nlOwnMaintenance'],
+	)
+	assert.deepEqual(noteWidgetsOf({ widget: [] }), [])
+	assert.deepEqual(noteWidgetsOf({}), [])
+})
+
+test('Mijn commonground.nu tickets: "Zelf oplossen" is three links to pages the site has (board commonground/PtTickets)', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+	const note = site.portal.blockNotes.find((n) => n.title === 'Zelf oplossen')
+	assert.ok(note, 'the note is configured')
+	assert.equal(note.app, 'pipelinq')
+	assert.equal(note.collection, 'clientRequests')
+	const pages = new Set(site.pages.map((page) => page.route))
+	const areas = new Set(Object.keys(site.portal.residentMenu.labels).map((key) => `/mijn/${key.replace(':', '/')}`))
+	for (const text of [note.text, note.translations.en.text]) {
+		const lines = text.split('\n')
+		assert.equal(lines.length, 3)
+		for (const line of lines) {
+			const parts = lineParts(line)
+			assert.equal(parts.length, 1, line)
+			assert.ok(parts[0].route, line)
+			assert.ok(pages.has(parts[0].route) || areas.has(parts[0].route), `${parts[0].route} is a page of the site`)
+		}
+	}
+	assert.equal(lineWords(note.text.split('\n')[0]), 'Een bestand terugzetten uit de back-up')
+	assert.equal(lineWords(note.translations.en.text.split('\n')[2]), 'Turn an app on or off')
+})

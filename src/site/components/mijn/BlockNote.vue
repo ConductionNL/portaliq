@@ -66,6 +66,10 @@
 			data-testid="mijn-block-note-bar">
 			<span :style="{ inlineSize: `${Math.round(note.progress * 100)}%` }" />
 		</span>
+		<!-- What the page draws inside the note, such as the live widget a
+		     note names (`widget`, board commonground/PtTickets "Storingen en
+		     onderhoud"): under the title, above the text. -->
+		<slot />
 		<!-- A person (display `person`, board kvk/PtStatus "Behandeld door"):
 		     a square tile with their initials, the name and the line under it. -->
 		<div
