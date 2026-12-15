@@ -365,7 +365,7 @@ class PortalBlockNotesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheClientPortalsPutTheirTicketSideColumnBesideTheList(): void {
-		$counts = ['mijn-conduction' => 3, 'mijn-commonground' => 2];
+		$counts = ['mijn-conduction' => 3, 'mijn-commonground' => 3];
 		foreach (['mijn-conduction' => 'Je afspraken', 'mijn-commonground' => 'Reactietijden'] as $site => $agreements) {
 			$file  = json_decode((string) file_get_contents(__DIR__.'/../../../../lib/Settings/sites/'.$site.'.json'), true);
 			$notes = array_values(
@@ -387,10 +387,10 @@ class PortalBlockNotesTest extends TestCase {
 			}
 
 			$this->assertSame(expected: [$agreements, 'rows'], actual: [$notes[0]['title'], $notes[0]['display']], message: $site);
-			$outage = $notes[(count($notes) - 1)];
-			$this->assertSame(expected: 'createRequest', actual: $outage['action'], message: $site);
-			$this->assertSame(expected: 'Report an outage', actual: $outage['translations']['en']['label'], message: $site);
-			if ($counts[$site] === 3) {
+			$outages = array_values(array_filter($notes, static fn (array $note): bool => ($note['action'] ?? '') === 'createRequest'));
+			$this->assertCount(expectedCount: 1, haystack: $outages, message: $site);
+			$this->assertSame(expected: 'Report an outage', actual: $outages[0]['translations']['en']['label'], message: $site);
+			if ($site === 'mijn-conduction') {
 				$this->assertSame(expected: ['Deze maand', 'terms'], actual: [$notes[1]['title'], $notes[1]['display']], message: $site);
 				$this->assertSame(expected: ['reported', 'resolved', 'replyTime'], actual: array_keys($notes[1]['counts']), message: $site);
 			}

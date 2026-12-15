@@ -14,6 +14,21 @@
 
 export default {
 	nl: {
+		// board conduction/PtTeam: the notice switches
+		'A new message': 'Een nieuw bericht',
+		'By e-mail, as soon as it arrives': 'Per e-mail, zodra het binnenkomt',
+		'A change on your request': 'Een wijziging in je verzoek',
+		'By e-mail, when its status changes': 'Per e-mail, als de status verandert',
+		News: 'Nieuws',
+		'Releases and news, at most once a month':
+			'Releases en nieuws, hooguit eens per maand',
+		'Your choices are saved.': 'Je keuzes zijn bewaard.',
+		'Your choices could not be saved. Try again.':
+			'Je keuzes konden niet worden bewaard. Probeer het opnieuw.',
+		// board conduction/PtTeam: the own account card
+		'E-mail address': 'E-mailadres',
+		"Comes from your organisation's account.":
+			'Komt uit het account van je organisatie.',
 		// site-nlds-widget-palette T9: a Mijn omgeving widget, signed out
 		'Sign in to see this.': 'Log in om dit te zien.',
 		'Sign in': 'Inloggen',
@@ -254,6 +269,21 @@ export default {
 		'{value} of {total} {label}': '{value} van {total} {label}',
 	},
 	en: {
+		// board conduction/PtTeam: the notice switches
+		'A new message': 'A new message',
+		'By e-mail, as soon as it arrives': 'By e-mail, as soon as it arrives',
+		'A change on your request': 'A change on your request',
+		'By e-mail, when its status changes': 'By e-mail, when its status changes',
+		News: 'News',
+		'Releases and news, at most once a month':
+			'Releases and news, at most once a month',
+		'Your choices are saved.': 'Your choices are saved.',
+		'Your choices could not be saved. Try again.':
+			'Your choices could not be saved. Try again.',
+		// board conduction/PtTeam: the own account card
+		'E-mail address': 'E-mail address',
+		"Comes from your organisation's account.":
+			"Comes from your organisation's account.",
 		'Sign in to see this.': 'Sign in to see this.',
 		'Sign in': 'Sign in',
 		'There is nothing to show here yet.': 'There is nothing to show here yet.',
@@ -485,6 +515,21 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	fr: {
+		// board conduction/PtTeam: the notice switches
+		'A new message': 'Un nouveau message',
+		'By e-mail, as soon as it arrives': 'Par e-mail, dès son arrivée',
+		'A change on your request': 'Un changement de votre demande',
+		'By e-mail, when its status changes': 'Par e-mail, quand son statut change',
+		News: 'Actualités',
+		'Releases and news, at most once a month':
+			'Versions et actualités, au plus une fois par mois',
+		'Your choices are saved.': 'Vos choix sont enregistrés.',
+		'Your choices could not be saved. Try again.':
+			"Vos choix n'ont pas pu être enregistrés. Réessayez.",
+		// board conduction/PtTeam: the own account card
+		'E-mail address': 'Adresse e-mail',
+		"Comes from your organisation's account.":
+			'Vient du compte de votre organisation.',
 		'Sign in to see this.': 'Connectez-vous pour voir ceci.',
 		'Sign in': 'Se connecter',
 		'There is nothing to show here yet.': "Il n'y a encore rien à afficher ici.",
@@ -722,6 +767,22 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	de: {
+		// board conduction/PtTeam: the notice switches
+		'A new message': 'Eine neue Nachricht',
+		'By e-mail, as soon as it arrives': 'Per E-Mail, sobald sie eintrifft',
+		'A change on your request': 'Eine Änderung an Ihrer Anfrage',
+		'By e-mail, when its status changes':
+			'Per E-Mail, wenn sich der Status ändert',
+		News: 'Neuigkeiten',
+		'Releases and news, at most once a month':
+			'Releases und Neuigkeiten, höchstens einmal im Monat',
+		'Your choices are saved.': 'Ihre Auswahl ist gespeichert.',
+		'Your choices could not be saved. Try again.':
+			'Ihre Auswahl konnte nicht gespeichert werden. Versuchen Sie es erneut.',
+		// board conduction/PtTeam: the own account card
+		'E-mail address': 'E-Mail-Adresse',
+		"Comes from your organisation's account.":
+			'Kommt aus dem Konto Ihrer Organisation.',
 		'Sign in to see this.': 'Melden Sie sich an, um dies zu sehen.',
 		'Sign in': 'Anmelden',
 		'There is nothing to show here yet.': 'Hier gibt es noch nichts anzuzeigen.',
