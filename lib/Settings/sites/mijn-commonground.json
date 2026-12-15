@@ -799,6 +799,43 @@
 						"label": "Report an outage"
 					}
 				}
+			},
+			{
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"place": "aside",
+				"title": "Toegangsgegevens",
+				"text": "Sleutels en wachtwoorden krijg je alleen hier, nooit per mail of chat.",
+				"link": {
+					"label": "Bekijk je toegangsgegevens",
+					"route": "/mijn/keepiq/credentialHandovers"
+				},
+				"translations": {
+					"en": {
+						"title": "Access details",
+						"text": "You only get keys and passwords here, never by mail or chat.",
+						"label": "View your access details"
+					}
+				}
+			},
+			{
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"place": "aside",
+				"display": "rows",
+				"title": "Back-ups",
+				"text": "Bewaard | 30 dagen, 12 weken, 12 maanden\nLocatie | tweede datacenter, Nederland",
+				"link": {
+					"label": "Een bestand of map terugzetten",
+					"route": "/terugzetten"
+				},
+				"translations": {
+					"en": {
+						"title": "Back-ups",
+						"text": "Kept | 30 days, 12 weeks, 12 months\nLocation | second data centre, the Netherlands",
+						"label": "Restore a file or folder"
+					}
+				}
 			}
 		]
 	},

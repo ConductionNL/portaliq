@@ -58,7 +58,12 @@ const formal = /(^|[^\p{L}])(u|uw|U|Uw)(?=[^\p{L}]|$)/u
 for (const [site, keys] of [
 	[
 		'mijn-conduction',
-		['inbox', 'pipelinq:contracts', 'pipelinq:organisationRequests'],
+		[
+			'inbox',
+			'pipelinq:contracts',
+			'pipelinq:organisationRequests',
+			'stackiq:clientEnvironments',
+		],
 	],
 	[
 		'mijn-commonground',
