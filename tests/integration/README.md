@@ -128,3 +128,15 @@ newman run tests/integration/portaliq-api-read.postman_collection.json \
 
 The variable names (`base_url`, `admin_user`, `admin_password`) match what the CI
 workflow passes.
+
+## portaliq-api-guardian
+
+The guardian-facing portal routes (news, events, activities and direct messages, all
+`PortalProtected`) called with a real resident session from dev-login, which the run
+switches on and puts back. Per route: a forged bearer is refused (401, nothing
+returned), the resident gets 200 and the recorded shape (an empty list for a resident
+outside every audience, the empty contact list), unknown ids answer 404 `not_found`
+(RSVP, sign-up, mark read, activity sign-up and withdraw, thread messages, post and
+read), and a thread with no recipient answers 403. The resident's signed-out bearer then
+opens no feed. Seeded events, news items and threads are not created here: they need a
+guardian-to-child link that dev-login does not give.
