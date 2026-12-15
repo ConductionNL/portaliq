@@ -126,7 +126,12 @@ class ClientContactLink {
 		$client = self::reference(value: ($contact[$config->clientField] ?? null));
 		$id     = $this->idOf(row: $contact);
 		if ($client === '' || $id === '') {
-			$this->noLink(reason: $client === '' ? 'the contact names no client' : 'the contact has no id', config: $config);
+			$reason = 'the contact has no id';
+			if ($client === '') {
+				$reason = 'the contact names no client';
+			}
+
+			$this->noLink(reason: $reason, config: $config);
 			return $none;
 		}
 
@@ -149,7 +154,12 @@ class ClientContactLink {
 	private function contactOf(ClientLinkConfig $config, array $account): ?array {
 		$email = trim((string)($account['email'] ?? ''));
 		if ($email === '' || ($account['verifiedEmail'] ?? false) !== true) {
-			$this->noLink(reason: $email === '' ? 'the account has no address' : 'the account address is not verified', config: $config);
+			$reason = 'the account address is not verified';
+			if ($email === '') {
+				$reason = 'the account has no address';
+			}
+
+			$this->noLink(reason: $reason, config: $config);
 			return null;
 		}
 
@@ -174,7 +184,12 @@ class ClientContactLink {
 		));
 
 		if (count($matches) !== 1) {
-			$this->noLink(reason: count($matches) === 0 ? 'no contact carries the address' : 'more than one contact carries the address', config: $config);
+			$reason = 'more than one contact carries the address';
+			if ($matches === []) {
+				$reason = 'no contact carries the address';
+			}
+
+			$this->noLink(reason: $reason, config: $config);
 			return null;
 		}
 
