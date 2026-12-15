@@ -91,6 +91,9 @@ class ClientContactLink {
 		}
 
 		if ($written === false) {
+			// The claims stayed as they were: say so, or a client whose data
+			// never reaches the portal leaves no trace of why (env-portal-data-r5).
+			$this->logger->warning('Portaliq could not store the client claims on the account', ['portal' => (string)($portal['slug'] ?? '')]);
 			return $account;
 		}
 
@@ -123,6 +126,7 @@ class ClientContactLink {
 		$client = self::reference(value: ($contact[$config->clientField] ?? null));
 		$id     = $this->idOf(row: $contact);
 		if ($client === '' || $id === '') {
+			$this->noLink(reason: $client === '' ? 'the contact names no client' : 'the contact has no id', config: $config);
 			return $none;
 		}
 
@@ -145,6 +149,7 @@ class ClientContactLink {
 	private function contactOf(ClientLinkConfig $config, array $account): ?array {
 		$email = trim((string)($account['email'] ?? ''));
 		if ($email === '' || ($account['verifiedEmail'] ?? false) !== true) {
+			$this->noLink(reason: $email === '' ? 'the account has no address' : 'the account address is not verified', config: $config);
 			return null;
 		}
 
@@ -169,11 +174,29 @@ class ClientContactLink {
 		));
 
 		if (count($matches) !== 1) {
+			$this->noLink(reason: count($matches) === 0 ? 'no contact carries the address' : 'more than one contact carries the address', config: $config);
 			return null;
 		}
 
 		return $matches[0];
 	}//end contactOf()
+
+	/**
+	 * Record why an account links to no client. Every step of the link fails
+	 * closed to "no client", which on the portal reads as an empty overview;
+	 * this line names the step, without the address itself.
+	 *
+	 * @param string           $reason Which step found no link.
+	 * @param ClientLinkConfig $config Where the contacts live.
+	 *
+	 * @return void
+	 */
+	private function noLink(string $reason, ClientLinkConfig $config): void {
+		$this->logger->info(
+			'Portaliq links the account to no client: '.$reason,
+			['register' => $config->register, 'schema' => $config->contactSchema, 'emailField' => $config->emailField]
+		);
+	}//end noLink()
 
 	/**
 	 * The client's display name, or null when it cannot be read.
