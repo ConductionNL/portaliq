@@ -4269,6 +4269,54 @@
                                     "description": "Where a side-column note stands among the blocks placed there: by default under them, or `top`, above them (board kvk/PtStatus \"Termijn\" over \"Afspraak\").",
                                     "example": "top"
                                 },
+                                "counts": {
+                                    "type": "object",
+                                    "title": "Counts",
+                                    "description": "Placeholders a side-column note counts over the rows of its collection on the page: each name maps to `{where?: {field, in}, since?: {field, period: month}}` and `{name}` in the text becomes the number. While the rows are unknown the note is not drawn (board conduction/PtTickets \"Deze maand\").",
+                                    "maxProperties": 8,
+                                    "additionalProperties": {
+                                        "type": "object",
+                                        "properties": {
+                                            "where": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "field": {
+                                                        "type": "string"
+                                                    },
+                                                    "in": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        },
+                                                        "maxItems": 12
+                                                    }
+                                                }
+                                            },
+                                            "since": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "field": {
+                                                        "type": "string"
+                                                    },
+                                                    "period": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "month"
+                                                        ]
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "example": {
+                                        "reported": {
+                                            "since": {
+                                                "field": "occurredAt",
+                                                "period": "month"
+                                            }
+                                        }
+                                    }
+                                },
                                 "figureNote": {
                                     "type": "string",
                                     "maxLength": 80,
