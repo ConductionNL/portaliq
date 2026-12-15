@@ -58,6 +58,22 @@ class PortalOverviewFigures {
 	private const ID_LENGTH = 64;
 
 	/**
+	 * How a field figure folds the rows: `mean` averages a number field,
+	 * `soonest` takes the earliest date still to come.
+	 */
+	private const AGGREGATES = ['mean', 'soonest'];
+
+	/**
+	 * The most decimals a `mean` figure shows.
+	 */
+	private const MAX_DECIMALS = 3;
+
+	/**
+	 * The longest suffix after a `mean` figure ('%'), in characters.
+	 */
+	private const SUFFIX_LENGTH = 8;
+
+	/**
 	 * A figures block's figures, well formed: a figure without a label is
 	 * left out.
 	 *
@@ -113,8 +129,9 @@ class PortalOverviewFigures {
 	}//end project()
 
 	/**
-	 * A figure's source, `{app, collection, field?, where?}`, or null
-	 * without app or collection.
+	 * A figure's source, `{app, collection, field?, aggregate?, decimals?,
+	 * suffix?, where?}`, or null without app or collection. `aggregate`
+	 * (mean, soonest) only stands beside a field.
 	 *
 	 * @param mixed $source The figure's `source`.
 	 *
@@ -135,6 +152,7 @@ class PortalOverviewFigures {
 		$field = $this->identifier(value: ($source['field'] ?? ''));
 		if ($field !== '') {
 			$out['field'] = $field;
+			$out = [...$out, ...$this->aggregate(source: $source)];
 		}
 
 		$where = ($source['where'] ?? null);
@@ -153,6 +171,41 @@ class PortalOverviewFigures {
 
 		return $out;
 	}//end source()
+
+	/**
+	 * A field figure's fold: `{aggregate, decimals?, suffix?}`, or [] when
+	 * it names none the portal knows. `decimals` and `suffix` only go with
+	 * `mean`.
+	 *
+	 * @param array<mixed> $source The figure's `source`.
+	 *
+	 * @return array<string, mixed> The fold.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
+	 */
+	private function aggregate(array $source): array {
+		$aggregate = $this->identifier(value: ($source['aggregate'] ?? ''));
+		if (in_array($aggregate, self::AGGREGATES, true) === false) {
+			return [];
+		}
+
+		$out = ['aggregate' => $aggregate];
+		if ($aggregate !== 'mean') {
+			return $out;
+		}
+
+		$decimals = ($source['decimals'] ?? null);
+		if (is_int($decimals) === true) {
+			$out['decimals'] = max(0, min(self::MAX_DECIMALS, $decimals));
+		}
+
+		$suffix = $this->text(value: ($source['suffix'] ?? ''));
+		if ($suffix !== '') {
+			$out['suffix'] = mb_substr($suffix, 0, self::SUFFIX_LENGTH);
+		}
+
+		return $out;
+	}//end aggregate()
 
 	/**
 	 * A text and its wording per language: `{<field>, <field>s}`, the plural
