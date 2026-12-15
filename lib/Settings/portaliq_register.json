@@ -4305,6 +4305,27 @@
                                                         ]
                                                     }
                                                 }
+                                            },
+                                            "average": {
+                                                "type": "object",
+                                                "description": "Shows the mean time from the row's `from` moment to its `to` moment over the counted rows (\"1u 40\"), '–' when no row holds both.",
+                                                "properties": {
+                                                    "from": {
+                                                        "type": "string"
+                                                    },
+                                                    "to": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            },
+                                            "mean": {
+                                                "type": "object",
+                                                "description": "Shows the mean of the row's numeric `field` over the counted rows, one decimal (\"4,8\"), '–' when no row holds a number.",
+                                                "properties": {
+                                                    "field": {
+                                                        "type": "string"
+                                                    }
+                                                }
                                             }
                                         }
                                     },

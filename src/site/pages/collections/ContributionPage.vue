@@ -1022,8 +1022,8 @@ import {
 	blockNoteFor,
 	noteActionOpens,
 	noteForRecord,
-	noteWithCounts,
 	notesAsk,
+	noteWithCounts,
 } from '../../components/mijn/blockNotes.js'
 import { askBlockForRow, askBlockOf } from '../../components/mijn/caseMessages.js'
 import { eachRecordBlock, togetherRows } from '../../components/mijn/documents.js'
@@ -1434,7 +1434,7 @@ export default {
 					this.lang,
 				)
 					// A note counting the rows of its collection on the page ("Deze maand").
-					.map((note) => noteWithCounts(note, this.countedRowsOf(note)))
+					.map((note) => noteWithCounts(note, this.countedRowsOf(note), new Date(), this.lang))
 					.filter((note) => note !== null)
 					// A note filled from the open record: the term, who sees the case.
 					.map((note) =>
