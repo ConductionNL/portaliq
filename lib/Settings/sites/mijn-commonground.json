@@ -379,7 +379,11 @@
 				"planninq:clientProjects",
 				"planninq:clientAppointments",
 				"pipelinq:organisationComplaints",
-				"pipelinq:contactmoments"
+				"pipelinq:contactmoments",
+				"stackiq:clientEnvironmentChecks",
+				"stackiq:clientEnvironmentAvailability",
+				"stackiq:clientEnvironmentBackups",
+				"stackiq:clientEnvironmentEvents"
 			]
 		},
 		"footer": {
