@@ -170,5 +170,11 @@
 	"Team of your organisation": "Team van je organisatie",
 	"The people of your organisation with access to the portal, their role, last activity and the seats in use.": "De mensen van je organisatie met toegang tot het portaal, hun rol, laatste activiteit en de gebruikte plekken.",
 	"Domain and sign-in of your environment": "Domein en inloggen van je omgeving",
-	"The address, certificate end and sign-in settings of your own environment.": "Het adres, de einddatum van het certificaat en de inloginstellingen van je eigen omgeving."
+	"The address, certificate end and sign-in settings of your own environment.": "Het adres, de einddatum van het certificaat en de inloginstellingen van je eigen omgeving.",
+	"Your own account": "Je eigen account",
+	"The signed-in person: initials, name, the organisation they act for and the e-mail address of their account.": "De ingelogde persoon: initialen, naam, de organisatie waarvoor die optreedt en het e-mailadres van het account.",
+	"Your notices": "Je meldingen",
+	"Per kind of notice a switch: does the signed-in person get an e-mail for it.": "Per soort melding een schakelaar: krijgt de ingelogde persoon er een e-mail over.",
+	"Next planned maintenance": "Volgend gepland onderhoud",
+	"The next planned maintenance of your own environment in one line: when, what changes and how long it is down.": "Het volgende geplande onderhoud van je eigen omgeving in één regel: wanneer, wat er verandert en hoe lang hij uit de lucht is."
 }
