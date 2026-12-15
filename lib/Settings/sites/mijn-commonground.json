@@ -771,28 +771,6 @@
 				"collection": "clientRequests",
 				"type": "collection",
 				"place": "aside",
-				"title": "Storingen en onderhoud",
-				"text": "Gepland onderhoud en eerdere storingen zie je bij [je omgeving](/mijn/stackiq/clientEnvironments).",
-				"widget": {
-					"widgetKey": "nlOwnHealth",
-					"props": {
-						"app": "stackiq",
-						"collection": "clientEnvironmentChecks",
-						"summaryOnly": true
-					}
-				},
-				"translations": {
-					"en": {
-						"title": "Outages and maintenance",
-						"text": "Planned maintenance and earlier outages are on [your environment](/mijn/stackiq/clientEnvironments)."
-					}
-				}
-			},
-			{
-				"app": "pipelinq",
-				"collection": "clientRequests",
-				"type": "collection",
-				"place": "aside",
 				"display": "rows",
 				"title": "Reactietijden",
 				"text": "Afspraak | 4 uur op werkdagen\nStoring | 15 minuten, dag en nacht",
@@ -819,6 +797,28 @@
 						"title": "Outage?",
 						"text": "Report an outage day and night with a ticket. Someone picks it up right away.",
 						"label": "Report an outage"
+					}
+				}
+			},
+			{
+				"app": "pipelinq",
+				"collection": "clientRequests",
+				"type": "collection",
+				"place": "aside",
+				"title": "Storingen en onderhoud",
+				"text": "Gepland onderhoud en eerdere storingen zie je bij [je omgeving](/mijn/stackiq/clientEnvironments).",
+				"widget": {
+					"widgetKey": "nlOwnHealth",
+					"props": {
+						"app": "stackiq",
+						"collection": "clientEnvironmentChecks",
+						"summaryOnly": true
+					}
+				},
+				"translations": {
+					"en": {
+						"title": "Outages and maintenance",
+						"text": "Planned maintenance and earlier outages are on [your environment](/mijn/stackiq/clientEnvironments)."
 					}
 				}
 			},
