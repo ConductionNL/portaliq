@@ -165,7 +165,9 @@ export function noteWidgetOf(note) {
 		return null
 	}
 	const props =
-		widget.props && typeof widget.props === 'object' && !Array.isArray(widget.props)
+		widget.props
+		&& typeof widget.props === 'object'
+		&& !Array.isArray(widget.props)
 			? widget.props
 			: {}
 	return { id: `note-${key}`, widgetKey: key, props }
