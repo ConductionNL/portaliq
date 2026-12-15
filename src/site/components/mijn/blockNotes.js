@@ -22,6 +22,18 @@ const ACTION = /^[A-Za-z][A-Za-z0-9_]{0,63}$/
 const VIEWER_VALUES = ['viewer', 'mandates', 'address']
 
 /**
+ * A note's link written as `link: {label, route}`, or an empty object.
+ *
+ * @param {object} note The note.
+ * @return {{label?: string, route?: string}} The link.
+ */
+function linkOf(note) {
+	return note.link && typeof note.link === 'object' && !Array.isArray(note.link)
+		? note.link
+		: {}
+}
+
+/**
  * The words of a note in the page language: `translations[locale]` (or its
  * language, `en` for `en-GB`) wins per word over the note's own.
  *
@@ -37,10 +49,12 @@ function wordsIn(note, locale) {
 	const lang = String(locale || '')
 	const own = all[lang] || all[lang.split('-')[0]] || {}
 	const pick = (key) => String(own[key] || note[key] || '').trim()
+	// A link may also be written as `link: {label, route}`, as the site files do.
+	const link = linkOf(note)
 	return {
 		title: pick('title'),
 		text: pick('text'),
-		label: pick('label'),
+		label: pick('label') || String(link.label || '').trim(),
 		figure: pick('figure'),
 		figureNote: pick('figureNote'),
 		emptyText: pick('emptyText'),
@@ -145,7 +159,72 @@ export function asideNotesFor(notes, where, locale) {
 }
 
 /**
- * One note in the page language, or null without a text. A text of several
+ * The live widget a side-column note draws under its title (`widget`,
+ * board commonground/PtTickets "Storingen en onderhoud": the environment's
+ * state from stackiq), as a free placement `{id, widgetKey, props}`, or
+ * null. Only a public site widget: a key that names an editor-only `mijn`
+ * block, or no key, draws nothing; the props are the widget's own fields.
+ *
+ * @param {object} note The note.
+ * @return {{id: string, widgetKey: string, props: object}|null} The placement.
+ * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+ */
+export function noteWidgetOf(note) {
+	return placementOf(note?.widget)
+}
+
+/**
+ * Every live widget a side-column note draws under its title, in order:
+ * `widget` as one widget or as a list of at most three (board
+ * commonground/PtTickets "Storingen en onderhoud": the environment's state,
+ * then the next planned maintenance). Ill-formed entries are dropped.
+ *
+ * @param {object} note The note.
+ * @return {Array<{id: string, widgetKey: string, props: object}>} The placements.
+ * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+ */
+export function noteWidgetsOf(note) {
+	const given = note?.widget
+	const list = Array.isArray(given) ? given.slice(0, 3) : [given]
+	const seen = new Set()
+	return list
+		.map((one) => placementOf(one))
+		.filter((one) => one !== null)
+		.map((one) => {
+			let id = one.id
+			for (let n = 2; seen.has(id); n++) {
+				id = `${one.id}-${n}`
+			}
+			seen.add(id)
+			return { ...one, id }
+		})
+}
+
+/**
+ * One widget as a free placement, or null.
+ *
+ * @param {unknown} widget The widget.
+ * @return {{id: string, widgetKey: string, props: object}|null} The placement.
+ */
+function placementOf(widget) {
+	if (!widget || typeof widget !== 'object' || Array.isArray(widget)) {
+		return null
+	}
+	const key = typeof widget.widgetKey === 'string' ? widget.widgetKey.trim() : ''
+	if (!/^nl[A-Z]\w*$/.test(key)) {
+		return null
+	}
+	const props =
+		widget.props
+		&& typeof widget.props === 'object'
+		&& !Array.isArray(widget.props)
+			? widget.props
+			: {}
+	return { id: `note-${key}`, widgetKey: key, props }
+}
+
+/**
+ * One note in the page language, or null without a text or a widget. A text of several
  * lines also comes as `lines` (absent otherwise), one per non-empty line, so a note can read
  * as a short list ("Uw rechten").
  *
@@ -158,10 +237,11 @@ function noteIn(note, locale) {
 		return null
 	}
 	const words = wordsIn(note, locale)
-	if (words.text === '') {
+	const widgets = noteWidgetsOf(note)
+	if (words.text === '' && widgets.length === 0) {
 		return null
 	}
-	const route = String(note.route || '').trim()
+	const route = String(note.route || linkOf(note).route || '').trim()
 	const linked = words.label !== '' && IN_SITE.test(route)
 	// A button that opens a call to action of the page ("Vraag stellen")
 	// instead of a link, when the note names one and has no in-site route.
@@ -181,6 +261,10 @@ function noteIn(note, locale) {
 	}
 	if (action !== '') {
 		shaped.action = action
+	}
+	if (widgets.length > 0) {
+		shaped.widget = widgets[0]
+		shaped.widgets = widgets
 	}
 	// A note filled from the open record keeps what it needs to be filled:
 	// its figure, how its lines draw and the term it counts.
@@ -208,6 +292,13 @@ function noteIn(note, locale) {
 	// andere organisaties nu doen"); `plain`, the default, is left out.
 	if (note.tone === 'tint') {
 		shaped.tone = 'tint'
+	}
+	// Placeholders counted over the collection's rows on the page (board
+	// conduction/PtTickets "Deze maand": Gemeld, Opgelost).
+	const counts = countsOf(note.counts)
+	if (counts) {
+		shaped.counts = counts
+		shaped.collection = String(note.collection || '')
 	}
 	// Where the note stands among the side column's blocks: above them
 	// (`at: top`, board kvk/PtStatus "Termijn" over "Afspraak"); under them,
@@ -766,6 +857,256 @@ function withLineShape(out, display, lines) {
 		out.text = sentences.join('\n')
 	} else if (lines.length > 1) {
 		out.lines = lines
+	}
+	return out
+}
+
+/** A count's name: a placeholder word. */
+const COUNT_NAME = /^[A-Za-z][A-Za-z0-9_]{0,31}$/
+
+/** A record field name. */
+const FIELD_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,79}$/
+
+/** The periods a count may be limited to. */
+const PERIODS = ['month']
+
+/**
+ * A note's counts, well formed, or null: `{name: {where?: {field, in},
+ * since?: {field, period}, average?: {from, to}, mean?: {field}}}`. A count with a malformed part is left out.
+ *
+ * @param {object|null|undefined} counts The note's `counts`.
+ * @return {Record<string, object>|null} The counts, or null when none is left.
+ * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+ */
+export function countsOf(counts) {
+	if (!counts || typeof counts !== 'object' || Array.isArray(counts)) {
+		return null
+	}
+	const out = {}
+	for (const [name, spec] of Object.entries(counts).slice(0, 8)) {
+		if (!COUNT_NAME.test(name) || !spec || typeof spec !== 'object') {
+			continue
+		}
+		const one = {}
+		const where = spec.where
+		if (where !== undefined) {
+			if (
+				!where
+				|| !FIELD_NAME.test(String(where.field || ''))
+				|| !Array.isArray(where.in)
+				|| where.in.length === 0
+			) {
+				continue
+			}
+			one.where = { field: where.field, in: where.in.slice(0, 12).map(String) }
+		}
+		const since = spec.since
+		if (since !== undefined) {
+			if (
+				!since
+				|| !FIELD_NAME.test(String(since.field || ''))
+				|| !PERIODS.includes(since.period)
+			) {
+				continue
+			}
+			one.since = { field: since.field, period: since.period }
+		}
+		const average = spec.average
+		if (average !== undefined) {
+			if (
+				!average
+				|| !FIELD_NAME.test(String(average.from || ''))
+				|| !FIELD_NAME.test(String(average.to || ''))
+			) {
+				continue
+			}
+			one.average = { from: average.from, to: average.to }
+		}
+		const mean = spec.mean
+		if (mean !== undefined) {
+			if (!mean || !FIELD_NAME.test(String(mean.field || ''))) {
+				continue
+			}
+			one.mean = { field: mean.field }
+		}
+		out[name] = one
+	}
+	return Object.keys(out).length > 0 ? out : null
+}
+
+/**
+ * How many rows a count takes: those whose `where.field` is one of
+ * `where.in`, and whose `since.field` falls in the current calendar month
+ * (UTC) when the count names one.
+ *
+ * @param {Array<object>} rows The collection's rows.
+ * @param {{where?: {field: string, in: Array<string>}, since?: {field: string, period: string}}} count The count.
+ * @param {Date} today Today.
+ * @return {number} The count.
+ */
+export function countRows(rows, count, today) {
+	return rowsOf(rows, count, today).length
+}
+
+/**
+ * The rows a count takes (its `where` and `since`), as {@link countRows} counts them.
+ *
+ * @param {Array<object>} rows The collection's rows.
+ * @param {object} count The count.
+ * @param {Date} today Today.
+ * @return {Array<object>} The rows.
+ */
+function rowsOf(rows, count, today) {
+	const start = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1)
+	const end = Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 1)
+	return (Array.isArray(rows) ? rows : []).filter((row) => {
+		if (
+			count.where
+			&& !count.where.in.includes(String(row?.[count.where.field] ?? ''))
+		) {
+			return false
+		}
+		if (count.since) {
+			const at = Date.parse(String(row?.[count.since.field] ?? ''))
+			if (!Number.isFinite(at) || at < start || at >= end) {
+				return false
+			}
+		}
+		return true
+	})
+}
+
+/**
+ * The mean time from `average.from` to `average.to` over a count's rows, in
+ * minutes, rounded; null when no row holds both moments (board
+ * conduction/PtTickets "Reactietijd": opened to first answer).
+ *
+ * @param {Array<object>} rows The collection's rows.
+ * @param {{from: string, to: string}} average The two moments.
+ * @param {object} count The count (its `where` and `since` pick the rows).
+ * @param {Date} today Today.
+ * @return {number|null} The minutes, or null.
+ * @spec openspec/changes/aside-note-average-duration/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-mean-time-between-two-moments-of-its-rows
+ */
+export function averageMinutes(rows, average, count, today) {
+	const spans = rowsOf(rows, count, today)
+		.map(
+			(row) =>
+				Date.parse(String(row?.[average.to] ?? ''))
+				- Date.parse(String(row?.[average.from] ?? '')),
+		)
+		.filter((span) => Number.isFinite(span) && span >= 0)
+	if (spans.length === 0) {
+		return null
+	}
+	return Math.round(
+		spans.reduce((sum, span) => sum + span, 0) / spans.length / 60000,
+	)
+}
+
+/**
+ * Minutes as the board writes a reply time: "1u 40" (nl), "1h 40", "35 min"
+ * under an hour, "2d 3u" from a day; '–' when nothing was measured.
+ *
+ * @param {number|null} minutes The minutes.
+ * @param {string} [locale] The site language.
+ * @return {string} The text.
+ */
+export function formatDuration(minutes, locale = '') {
+	if (minutes === null || !Number.isFinite(minutes)) {
+		return '–'
+	}
+	const hour = String(locale).toLowerCase().startsWith('nl') ? 'u' : 'h'
+	const day = 'd'
+	if (minutes < 60) {
+		return `${minutes} min`
+	}
+	if (minutes < 24 * 60) {
+		return `${Math.floor(minutes / 60)}${hour} ${String(minutes % 60).padStart(2, '0')}`
+	}
+	const hours = Math.round(minutes / 60)
+	return `${Math.floor(hours / 24)}${day} ${hours % 24}${hour}`
+}
+
+/**
+ * The mean of a numeric field over a count's rows, written with one decimal
+ * in the page language ("4,8" in Dutch); '–' when no row holds a number
+ * (board conduction/PtTickets "Tevredenheid").
+ *
+ * @param {Array<object>} rows The collection's rows.
+ * @param {{field: string}} mean The field.
+ * @param {object} count The count (its `where` and `since` pick the rows).
+ * @param {Date} today Today.
+ * @param {string} [locale] The site language.
+ * @return {string} The text.
+ * @spec openspec/changes/aside-note-mean/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-mean-of-a-number-of-its-rows
+ */
+export function meanText(rows, mean, count, today, locale = '') {
+	const values = rowsOf(rows, count, today)
+		.map((row) => row?.[mean.field])
+		.filter((value) => typeof value === 'number' && Number.isFinite(value))
+	if (values.length === 0) {
+		return '–'
+	}
+	const average = values.reduce((sum, value) => sum + value, 0) / values.length
+	return average.toLocaleString(locale || 'nl', {
+		minimumFractionDigits: 1,
+		maximumFractionDigits: 1,
+	})
+}
+
+/**
+ * A note with its counts filled in from the collection's rows: `{name}` in
+ * its text becomes the number. While the rows are unknown (not loaded, or
+ * failed) the note is not drawn: it never shows a zero it cannot vouch for.
+ * A note without counts comes back as it is.
+ *
+ * @param {object} note The note from {@link asideNotesFor}.
+ * @param {Array<object>|null} rows The rows of the note's collection, or null when unknown.
+ * @param {Date} [today] Today.
+ * @param {string} [locale] The site language, for an `average` count's words.
+ * @return {object|null} The note to draw, or null.
+ * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+ */
+export function noteWithCounts(note, rows, today = new Date(), locale = '') {
+	if (!note?.counts) {
+		return note
+	}
+	if (!Array.isArray(rows)) {
+		return null
+	}
+	const values = {}
+	for (const [name, count] of Object.entries(note.counts)) {
+		if (count.mean) {
+			values[name] = meanText(rows, count.mean, count, today, locale)
+			continue
+		}
+		values[name] = count.average
+			? formatDuration(
+					averageMinutes(rows, count.average, count, today),
+					locale,
+				)
+			: String(countRows(rows, count, today))
+	}
+	const fill = (line) =>
+		String(line).replace(
+			/\{([A-Za-z][A-Za-z0-9_]*)\}/g,
+			(all, name) => values[name] ?? all,
+		)
+	const out = { ...note, text: fill(note.text || '') }
+	delete out.counts
+	if (Array.isArray(note.lines)) {
+		out.lines = note.lines.map(fill)
+	}
+	if (Array.isArray(note.rows)) {
+		out.rows = note.rows.map((row) =>
+			Object.fromEntries(
+				Object.entries(row).map(([key, value]) => [
+					key,
+					typeof value === 'string' ? fill(value) : value,
+				]),
+			),
+		)
 	}
 	return out
 }

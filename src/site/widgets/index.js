@@ -68,6 +68,7 @@ import { metaOf as lookupFormMeta } from './nlLookupForm/meta.js'
 import { metaOf as newsArticleMeta } from './nlNewsArticle/meta.js'
 import { metaOf as newsListMeta } from './nlNewsList/meta.js'
 import { metaOf as noteMeta } from './nlNote/meta.js'
+import { metaOf as ownAccountMeta } from './nlOwnAccount/meta.js'
 import { metaOf as ownAppsMeta } from './nlOwnApps/meta.js'
 import { metaOf as ownAvailabilityMeta } from './nlOwnAvailability/meta.js'
 import { metaOf as ownBackupsMeta } from './nlOwnBackups/meta.js'
@@ -75,6 +76,8 @@ import { metaOf as ownChangesMeta } from './nlOwnChanges/meta.js'
 import { metaOf as ownDomainMeta } from './nlOwnDomain/meta.js'
 import { metaOf as ownFactsMeta } from './nlOwnFacts/meta.js'
 import { metaOf as ownHealthMeta } from './nlOwnHealth/meta.js'
+import { metaOf as ownMaintenanceMeta } from './nlOwnMaintenance/meta.js'
+import { metaOf as ownNoticesMeta } from './nlOwnNotices/meta.js'
 import { metaOf as ownTeamMeta } from './nlOwnTeam/meta.js'
 import { metaOf as ownTilesMeta } from './nlOwnTiles/meta.js'
 import { metaOf as ownUsageMeta } from './nlOwnUsage/meta.js'
@@ -182,12 +185,15 @@ export const metas = {
 	nlOwnHealth: ownHealthMeta,
 	nlOwnAvailability: ownAvailabilityMeta,
 	nlOwnChanges: ownChangesMeta,
+	nlOwnMaintenance: ownMaintenanceMeta,
 	nlOwnApps: ownAppsMeta,
 	nlOwnBackups: ownBackupsMeta,
 	nlOwnUsage: ownUsageMeta,
 	nlOwnTiles: ownTilesMeta,
 	nlOwnTeam: ownTeamMeta,
 	nlOwnDomain: ownDomainMeta,
+	nlOwnNotices: ownNoticesMeta,
+	nlOwnAccount: ownAccountMeta,
 	nlSteps: stepsMeta,
 	nlFileList: fileListMeta,
 }

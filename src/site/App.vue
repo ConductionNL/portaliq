@@ -945,6 +945,9 @@ export default {
 				this.accountLabel || this.ownAreaLink?.label || '',
 
 			siteContactRoute: () => this.site?.contactRoute || '',
+			// The signed-in organisation, for a heading's eyebrow (nlHeading).
+			siteOrganisationName: () => String(this.session?.organisationName || ''),
+
 			siteHref: (route) => this.hrefForRoute(route),
 			// The DigiD way in a form's introduction offers to a visitor who is
 			// not signed in (board FormStart), worked out when asked so it
@@ -3980,6 +3983,31 @@ export default {
 	route, never to the admin SPA rendered by the same app.
 -->
 <style>
+/* A heading widget's eyebrow (nlHeading `eyebrow`): short text after a
+   hexagon in the portal's mark colour (board conduction/PtTeam). Here, not in
+   the widget: a widget only styles itself where NL Design System has no CSS. */
+.pq-heading__eyebrow {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+	margin-block: 0 0.5rem;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	color: var(--utrecht-document-color, CanvasText);
+}
+
+.pq-heading__eyebrow::before {
+	content: '';
+	flex: 0 0 auto;
+	inline-size: 0.625rem;
+	block-size: 0.75rem;
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	background-color: var(
+		--pq-heading-eyebrow-mark-color,
+		var(--utrecht-link-color, LinkText)
+	);
+}
+
 body.layout-base {
 	position: static;
 	width: 100%;

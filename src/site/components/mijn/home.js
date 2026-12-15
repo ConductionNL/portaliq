@@ -188,3 +188,17 @@ export function declaredOverviewOf(overview, contributions) {
 		})
 		.filter(Boolean)
 }
+
+/**
+ * Whether a resolved block of the declared overview is the portal's own task
+ * list: a `tasks` block without an app. The overview draws it from the open
+ * tasks it reads itself; as an app block it needs a collection, has none, and
+ * drew nothing (env-portal-data-r5).
+ *
+ * @param {{block?: object, contribution?: object|null}|null} item A block of `declaredOverviewOf`.
+ * @return {boolean} True for the portal's own task list.
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+ */
+export function ownTasksBlock(item) {
+	return item?.block?.type === 'tasks' && !item?.contribution
+}

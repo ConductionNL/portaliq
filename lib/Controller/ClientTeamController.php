@@ -112,7 +112,8 @@ class ClientTeamController extends Controller implements PortalProtected {
 			data: (new ClientTeamRules())->teamView(
 				team: $context['team'],
 				limit: $this->seatLimit(clientOrganisation: $organisation),
-				invited: $this->accounts->openClientInvitations(clientOrganisation: $organisation, organisation: $context['tenant'])
+				invited: $this->accounts->openClientInvitations(clientOrganisation: $organisation, organisation: $context['tenant']),
+				actorRef: (string)($context['actor']['subjectRef'] ?? '')
 			)
 		);
 	}//end list()

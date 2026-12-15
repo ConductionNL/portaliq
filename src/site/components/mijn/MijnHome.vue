@@ -30,6 +30,39 @@
 					:contributions="contributions?.contributions || []"
 					:api="api"
 					:locale="locale" />
+				<!-- The portal's own task list (no app): the open tasks this
+				     overview reads itself. As an app block it resolved to
+				     nothing, so the aside stayed empty (env-portal-data-r5). -->
+				<section
+					v-else-if="ownsTasks(item)"
+					class="pq-mijn-home__tasks pq-mijn-home__declared pq-mijn-home__declared--tasks"
+					:aria-labelledby="`pq-mijn-home-tasks-${i}`"
+					data-testid="mijn-home-declared-tasks">
+					<h2 :id="`pq-mijn-home-tasks-${i}`" class="utrecht-heading-3">
+						{{ item.block.label || tr('What you still have to do') }}
+					</h2>
+					<Skeleton
+						v-if="tasks === null && !tasksFailed"
+						:label="tr('Loading')"
+						:rows="2" />
+					<LoadError
+						v-else-if="tasksFailed"
+						:text="tr('Your tasks could not be loaded.')"
+						:retryLabel="tr('Try again')"
+						@retry="loadTasks" />
+					<EmptyState
+						v-else-if="tasks.length === 0"
+						:text="tr('You have nothing to do right now.')" />
+					<ul v-else class="pq-mijn-home__list">
+						<ActionRow
+							v-for="task in tasks"
+							:key="task.uuid"
+							:title="task.displayTitle || task.title || ''"
+							:route="tasksRoute"
+							:badges="badgesOf(task)"
+							@open="openTask(task)" />
+					</ul>
+				</section>
 				<section
 					v-else
 					class="pq-mijn-home__page pq-mijn-home__declared"
@@ -310,6 +343,7 @@ import {
 	homeGreets,
 	homeListsTasks,
 	homeSectionsOf,
+	ownTasksBlock,
 } from './home.js'
 import { deadlineBadge, mijnTranslator, siteHref } from './rows.js'
 
@@ -540,6 +574,17 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Whether a declared overview block is the portal's own task list.
+		 *
+		 * @param {{block: object, contribution: object|null}} item The block.
+		 * @return {boolean}
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+		 */
+		ownsTasks(item) {
+			return ownTasksBlock(item)
+		},
+
 		/**
 		 * One block of the declared overview as a page entry, so the
 		 * contribution page draws it as it draws a contributed block.

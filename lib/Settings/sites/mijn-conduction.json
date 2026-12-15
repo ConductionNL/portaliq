@@ -13,16 +13,97 @@
 		"theme": "conduction-new",
 		"logoAsset": "example-sites/conduction-emblem.svg",
 		"ownAreaBreadcrumb": false,
-		"pageHeads": {"inbox": {"eyebrow": "Berichten", "lede": "Gesprekken met je team bij Conduction. Tickets hebben hun eigen gesprek.", "translations": {"en": {"eyebrow": "Messages", "lede": "Conversations with your team at Conduction. Tickets have their own conversation."}}}, "pipelinq:contracts": {"eyebrow": "Documenten", "lede": "Je contract, de SLA, de verwerkersovereenkomst en elke factuur. Altijd de laatste versie.", "translations": {"en": {"eyebrow": "Documents", "lede": "Your contract, the SLA, the data processing agreement and every invoice. Always the latest version."}}}},
-		"headerTools": { "accountMenu": true, "notifications": "/mijn/inbox" },
+		"pageHeads": {
+			"inbox": {
+				"eyebrow": "Berichten · {organisationName}",
+				"lede": "Gesprekken met je team bij Conduction. Tickets hebben hun eigen gesprek.",
+				"translations": {
+					"en": {
+						"eyebrow": "Messages · {organisationName}",
+						"lede": "Conversations with your team at Conduction. Tickets have their own conversation."
+					}
+				}
+			},
+			"pipelinq:contracts": {
+				"eyebrow": "Documenten",
+				"lede": "Je contract, de SLA, de verwerkersovereenkomst en elke factuur. Altijd de laatste versie.",
+				"translations": {
+					"en": {
+						"eyebrow": "Documents",
+						"lede": "Your contract, the SLA, the data processing agreement and every invoice. Always the latest version."
+					}
+				}
+			},
+			"pipelinq:organisationRequests": {
+				"eyebrow": "Support · {organisationName}",
+				"lede": "Je vragen, storingen en wensen aan Conduction, met de reactietijd uit je SLA.",
+				"translations": {
+					"en": {
+						"eyebrow": "Support · {organisationName}",
+						"lede": "Your questions, incidents and requests to Conduction, with the response time from your SLA."
+					}
+				}
+			},
+			"stackiq:clientEnvironments": {
+				"eyebrow": "Omgeving · {organisationName}",
+				"lede": "Je Nextcloud met de apps van Conduction. Gehost in Nederland.",
+				"translations": {
+					"en": {
+						"eyebrow": "Environment · {organisationName}",
+						"lede": "Your Nextcloud with the apps of Conduction. Hosted in the Netherlands."
+					}
+				}
+			}
+		},
+		"inboxSplit": {
+			"tabs": [
+				"all",
+				"unread"
+			],
+			"tabNames": {
+				"all": "Alles",
+				"unread": "Ongelezen"
+			},
+			"tabNamesByLanguage": {
+				"en": {
+					"all": "All",
+					"unread": "Unread"
+				}
+			},
+			"itemSender": true,
+			"fromLine": true,
+			"bodyBubble": true,
+			"reply": true,
+			"endActions": false
+		},
+		"headerTools": {
+			"accountMenu": true,
+			"notifications": "/mijn/inbox"
+		},
 		"tokens": {
 			"--nldesign-color-page-background": "#eef2f8",
 			"--conduction-logo-header-block-size": "36px",
 			"--conduction-logo-header-inline-size": "31px",
-			"--nldesign-website-lockup-gap": "12px"
+			"--nldesign-website-lockup-gap": "12px",
+			"--pq-heading-eyebrow-mark-color": "#f36c21"
 		},
 		"texts": {
+			"en": {
+				"Adres": "Address",
+				"Pakket": "Package",
+				"Nextcloud-versie": "Nextcloud version",
+				"Gebruikers": "Users",
+				"Actief": "Active",
+				"Opgeschort": "Suspended",
+				"Wacht op uw reactie": "Waiting for your reply"
+			},
 			"nl": {
+				"Wacht op uw reactie": "Wacht op je reactie",
+				"Verzoeken van uw organisatie": "Verzoeken van je organisatie",
+				"Klachten van uw organisatie": "Klachten van je organisatie",
+				"Namens uw organisatie": "Namens je organisatie",
+				"Een verzoek indienen namens uw organisatie": "Een verzoek indienen namens je organisatie",
+				"Een klacht indienen namens uw organisatie": "Een klacht indienen namens je organisatie",
 				"You wrote": "Je schreef",
 				"Finish your application {name}": "Maak je aanvraag {name} af",
 				"You have nothing to do right now.": "Je hoeft nu niets te doen.",
@@ -368,7 +449,11 @@
 				"planninq:clientProjects",
 				"planninq:clientAppointments",
 				"pipelinq:organisationComplaints",
-				"pipelinq:contactmoments"
+				"pipelinq:contactmoments",
+				"stackiq:clientEnvironmentChecks",
+				"stackiq:clientEnvironmentAvailability",
+				"stackiq:clientEnvironmentBackups",
+				"stackiq:clientEnvironmentEvents"
 			]
 		},
 		"footer": {
@@ -448,6 +533,14 @@
 						"note": "uptime in de laatste 90 dagen",
 						"notes": {
 							"en": "uptime in the last 90 days"
+						},
+						"source": {
+							"app": "stackiq",
+							"collection": "clientEnvironmentAvailability",
+							"field": "uptimePercent",
+							"aggregate": "mean",
+							"decimals": 2,
+							"suffix": "%"
 						}
 					},
 					{
@@ -521,22 +614,45 @@
 						},
 						"source": {
 							"app": "stackiq",
-							"collection": "clientEnvironments",
-							"field": "nextUpdate"
+							"collection": "clientMaintenance",
+							"field": "startsAt",
+							"aggregate": "soonest",
+							"where": {
+								"field": "status",
+								"in": [
+									"planned"
+								]
+							}
 						}
 					}
 				]
 			},
 			{
-				"type": "collection",
+				"type": "detail",
 				"app": "stackiq",
 				"collection": "clientEnvironments",
 				"label": "Je omgeving",
 				"labels": {
 					"en": "Your environment"
 				},
-				"display": "list",
-				"place": "main"
+				"display": "pairs",
+				"place": "main",
+				"opensRow": {
+					"field": "status",
+					"in": [
+						"active",
+						"suspended"
+					]
+				},
+				"omit": [
+					"kind",
+					"hostingParty",
+					"hostingLocation",
+					"supportTier",
+					"certificateValidUntil",
+					"backupSchedule",
+					"clientSince"
+				]
 			},
 			{
 				"type": "collection",
@@ -556,6 +672,10 @@
 			},
 			{
 				"type": "inbox",
+				"label": "Berichten",
+				"labels": {
+					"en": "Messages"
+				},
 				"place": "aside"
 			}
 		],
@@ -566,6 +686,17 @@
 				"app": "pipelinq",
 				"page": "organisationRequests",
 				"hidden": true
+			},
+			{
+				"type": "messages",
+				"collection": "clientRequests",
+				"app": "pipelinq",
+				"page": "organisationRequests",
+				"askOpen": true,
+				"askLabel": "Je antwoord",
+				"askLabels": {
+					"en": "Your reply"
+				}
 			},
 			{
 				"type": "collection",
@@ -639,7 +770,139 @@
 				"label": "Nieuw ticket",
 				"labels": {
 					"en": "New ticket"
+				},
+				"form": {
+					"steps": [
+						{
+							"id": "what",
+							"title": "Wat wil je",
+							"titles": {
+								"en": "What you want"
+							},
+							"description": "Drie stappen. Je consultant neemt binnen twee werkdagen contact op met een plan en een datum.",
+							"descriptions": {
+								"en": "Three steps. Your consultant gets in touch within two working days with a plan and a date."
+							},
+							"fields": [
+								"category"
+							]
+						},
+						{
+							"id": "details",
+							"title": "Details",
+							"titles": {
+								"en": "Details"
+							},
+							"fields": [
+								"title",
+								"description"
+							]
+						},
+						{
+							"id": "confirm",
+							"title": "Bevestig",
+							"titles": {
+								"en": "Confirm"
+							},
+							"review": true
+						}
+					],
+					"fields": {
+						"category": {
+							"label": "Wat vraag je aan?",
+							"labels": {
+								"en": "What are you asking for?"
+							},
+							"widget": "choices",
+							"otherLabel": "Iets anders",
+							"otherLabels": {
+								"en": "Something else"
+							},
+							"options": [
+								{
+									"value": "Sales",
+									"label": "Een app erbij",
+									"labels": {
+										"en": "An extra app"
+									},
+									"text": "In je huidige omgeving, met jouw gegevens en huisstijl.",
+									"texts": {
+										"en": "In your current environment, with your data and house style."
+									}
+								},
+								{
+									"value": "Technisch",
+									"label": "Een extra omgeving",
+									"labels": {
+										"en": "An extra environment"
+									},
+									"text": "Test of acceptatie, los van productie.",
+									"texts": {
+										"en": "Test or acceptance, apart from production."
+									}
+								},
+								{
+									"value": "Accountbeheer",
+									"label": "Meer ruimte",
+									"labels": {
+										"en": "More room"
+									},
+									"text": "Gebruikers, opslag of een hogere SLA.",
+									"texts": {
+										"en": "Users, storage or a higher SLA."
+									}
+								}
+							]
+						},
+						"title": {
+							"label": "Onderwerp",
+							"labels": {
+								"en": "Subject"
+							},
+							"placeholder": "Waar gaat het over?",
+							"placeholders": {
+								"en": "What is it about?"
+							}
+						},
+						"description": {
+							"label": "Waarvoor ga je het gebruiken?",
+							"labels": {
+								"en": "What will you use it for?"
+							},
+							"help": "Dit helpt je consultant om de juiste stappen voor te stellen.",
+							"helps": {
+								"en": "This helps your consultant suggest the right steps."
+							}
+						}
+					}
 				}
+			},
+			{
+				"type": "detail",
+				"collection": "clientRequests",
+				"app": "pipelinq",
+				"page": "organisationRequests",
+				"label": "Details",
+				"labels": {
+					"en": "Details"
+				},
+				"fieldOrder": [
+					"reference",
+					"status",
+					"priority",
+					"category",
+					"occurredAt",
+					"handlerName",
+					"followerNames",
+					"relations"
+				],
+				"kindRoutes": {
+					"environment": "/mijn/stackiq/clientEnvironments",
+					"agreement": "/mijn/pipelinq/contracts"
+				},
+				"apartFields": [
+					"relations"
+				]
 			}
 		],
 		"blockNotes": [
@@ -655,6 +918,61 @@
 					"en": {
 						"title": "Your agreements",
 						"text": "First response | < 4 hours\nP1 resolved | < 8 hours\nP2 resolved | < 2 days\nAvailability | 99.9%"
+					}
+				}
+			},
+			{
+				"app": "pipelinq",
+				"collection": "clientRequests",
+				"type": "collection",
+				"place": "aside",
+				"display": "terms",
+				"title": "Deze maand",
+				"text": "Gemeld | {reported}\nOpgelost | {resolved}\nReactietijd | {replyTime}\nTevredenheid | {satisfaction}",
+				"counts": {
+					"reported": {
+						"since": {
+							"field": "occurredAt",
+							"period": "month"
+						}
+					},
+					"resolved": {
+						"where": {
+							"field": "status",
+							"in": [
+								"resolved",
+								"closed"
+							]
+						},
+						"since": {
+							"field": "occurredAt",
+							"period": "month"
+						}
+					},
+					"replyTime": {
+						"since": {
+							"field": "occurredAt",
+							"period": "month"
+						},
+						"average": {
+							"from": "occurredAt",
+							"to": "firstResponseAt"
+						}
+					},
+					"satisfaction": {
+						"since": {
+							"field": "occurredAt",
+							"period": "month"
+						},
+						"mean": {
+							"field": "satisfaction"
+						}
+					}
+				},
+				"translations": {
+					"en": {
+						"title": "This month",
+						"text": "Reported | {reported}\nResolved | {resolved}\nReply time | {replyTime}\nSatisfaction | {satisfaction}"
 					}
 				}
 			},
@@ -688,6 +1006,62 @@
 					"en": {
 						"title": "Missing a document?",
 						"text": "Ask for it with a ticket and we put it here."
+					}
+				}
+			},
+			{
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"place": "aside",
+				"title": "Toegangsgegevens",
+				"text": "Sleutels en wachtwoorden krijg je alleen hier, nooit per mail of chat.",
+				"link": {
+					"label": "Bekijk je toegangsgegevens",
+					"route": "/mijn/keepiq/credentialHandovers"
+				},
+				"translations": {
+					"en": {
+						"title": "Access details",
+						"text": "You only get keys and passwords here, never by mail or chat.",
+						"label": "View your access details"
+					}
+				}
+			},
+			{
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"place": "aside",
+				"title": "Back-ups",
+				"text": "Dagelijks, 30 dagen bewaard, versleuteld, tweede datacenter in Nederland. Herstel binnen 4 uur.",
+				"translations": {
+					"en": {
+						"title": "Back-ups",
+						"text": "Daily, kept for 30 days, encrypted, second data centre in the Netherlands. Restored within 4 hours."
+					}
+				}
+			}
+		],
+		"recordHeads": [
+			{
+				"collection": "clientRequests",
+				"app": "pipelinq",
+				"meta": "{reference}",
+				"intro": "Gemeld op {occurredAt}. Behandeld door {handlerName}.",
+				"buttons": [
+					{
+						"action": "resolveRequest",
+						"label": "Zet op opgelost",
+						"translations": {
+							"en": {
+								"label": "Mark as resolved"
+							}
+						},
+						"secondary": true
+					}
+				],
+				"translations": {
+					"en": {
+						"intro": "Reported on {occurredAt}. Handled by {handlerName}."
 					}
 				}
 			}
@@ -1241,7 +1615,8 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Team van je organisatie",
-							"level": 1
+							"level": 1,
+							"eyebrow": "Account en team · {organisationName}"
 						}
 					},
 					{
@@ -1257,14 +1632,36 @@
 						}
 					},
 					{
+						"id": "mc-team-account",
+						"widgetKey": "nlOwnAccount",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 3,
+						"props": {
+							"label": "Je account"
+						}
+					},
+					{
 						"id": "mc-team-03",
 						"widgetKey": "nlOwnTeam",
 						"gridX": 0,
-						"gridY": 2,
+						"gridY": 5,
 						"gridWidth": 8,
 						"gridHeight": 6,
 						"props": {
 							"label": "Team"
+						}
+					},
+					{
+						"id": "mc-team-notices",
+						"widgetKey": "nlOwnNotices",
+						"gridX": 0,
+						"gridY": 11,
+						"gridWidth": 4,
+						"gridHeight": 3,
+						"props": {
+							"label": "Meldingen"
 						}
 					}
 				]
@@ -1288,7 +1685,8 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Your organisation's team",
-							"level": 1
+							"level": 1,
+							"eyebrow": "Account and team · {organisationName}"
 						}
 					},
 					{
@@ -1304,14 +1702,36 @@
 						}
 					},
 					{
+						"id": "mc-team-en-account",
+						"widgetKey": "nlOwnAccount",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 3,
+						"props": {
+							"label": "Your account"
+						}
+					},
+					{
 						"id": "mc-team-en-03",
 						"widgetKey": "nlOwnTeam",
 						"gridX": 0,
-						"gridY": 2,
+						"gridY": 5,
 						"gridWidth": 8,
 						"gridHeight": 6,
 						"props": {
 							"label": "Team"
+						}
+					},
+					{
+						"id": "mc-team-en-notices",
+						"widgetKey": "nlOwnNotices",
+						"gridX": 0,
+						"gridY": 11,
+						"gridWidth": 4,
+						"gridHeight": 3,
+						"props": {
+							"label": "Notifications"
 						}
 					}
 				]

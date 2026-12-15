@@ -144,7 +144,7 @@
 							type="button"
 							role="menuitem"
 							data-testid="site-signout"
-							@click="signOutFromMenu">
+							@click="signOut">
 							{{ signOutLabel }}
 						</button>
 					</li>
@@ -328,9 +328,7 @@ export default {
 
 	methods: {
 		/**
-		 * Close the account menu and go to the account page. A method, not an
-		 * inline two-statement handler: prettier (semi: false) splits one over
-		 * lines without semicolons, which the Vue template compiler cannot parse.
+		 * Close the account menu and follow its account link.
 		 *
 		 * @return {void}
 		 *
@@ -342,13 +340,13 @@ export default {
 		},
 
 		/**
-		 * Close the account menu and sign out (see openAccountLink).
+		 * Close the account menu and sign out.
 		 *
 		 * @return {void}
 		 *
 		 * @spec openspec/specs/site-chrome/spec.md#requirement-the-header-must-carry-the-search-box-and-one-way-to-the-own-area
 		 */
-		signOutFromMenu() {
+		signOut() {
 			this.accountMenuOpen = false
 			this.$emit('signout')
 		},

@@ -4269,6 +4269,75 @@
                                     "description": "Where a side-column note stands among the blocks placed there: by default under them, or `top`, above them (board kvk/PtStatus \"Termijn\" over \"Afspraak\").",
                                     "example": "top"
                                 },
+                                "counts": {
+                                    "type": "object",
+                                    "title": "Counts",
+                                    "description": "Placeholders a side-column note counts over the rows of its collection on the page: each name maps to `{where?: {field, in}, since?: {field, period: month}}` and `{name}` in the text becomes the number. While the rows are unknown the note is not drawn (board conduction/PtTickets \"Deze maand\").",
+                                    "maxProperties": 8,
+                                    "additionalProperties": {
+                                        "type": "object",
+                                        "properties": {
+                                            "where": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "field": {
+                                                        "type": "string"
+                                                    },
+                                                    "in": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        },
+                                                        "maxItems": 12
+                                                    }
+                                                }
+                                            },
+                                            "since": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "field": {
+                                                        "type": "string"
+                                                    },
+                                                    "period": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "month"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "average": {
+                                                "type": "object",
+                                                "description": "Shows the mean time from the row's `from` moment to its `to` moment over the counted rows (\"1u 40\"), '–' when no row holds both.",
+                                                "properties": {
+                                                    "from": {
+                                                        "type": "string"
+                                                    },
+                                                    "to": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            },
+                                            "mean": {
+                                                "type": "object",
+                                                "description": "Shows the mean of the row's numeric `field` over the counted rows, one decimal (\"4,8\"), '–' when no row holds a number.",
+                                                "properties": {
+                                                    "field": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "example": {
+                                        "reported": {
+                                            "since": {
+                                                "field": "occurredAt",
+                                                "period": "month"
+                                            }
+                                        }
+                                    }
+                                },
                                 "figureNote": {
                                     "type": "string",
                                     "maxLength": 80,
@@ -4320,6 +4389,33 @@
                                     "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$",
                                     "description": "A note without a link route: its label draws as an outlined button that opens the call to action of the page with this action, as a record head button for that action does. Without such a head button on the page the note draws no button.",
                                     "example": "replyToMessage"
+                                },
+                                "widget": {
+                                    "type": "array",
+                                    "maxItems": 3,
+                                    "description": "In the side column (place aside): at most three live public site widgets the note draws in order under its title, above its text, such as the state of the visitor's own environment and then the next planned maintenance. `widgetKey` names the widget (nl...), `props` its fields as plain values. A key the public site does not know draws nothing. The reader also takes a single widget object written before this was a list.",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "widgetKey": {
+                                                "type": "string",
+                                                "pattern": "^nl[A-Z][A-Za-z0-9_]*$",
+                                                "maxLength": 80,
+                                                "example": "nlOwnHealth"
+                                            },
+                                            "props": {
+                                                "type": "object",
+                                                "example": {
+                                                    "app": "stackiq",
+                                                    "collection": "clientEnvironmentChecks",
+                                                    "summaryOnly": true
+                                                }
+                                            }
+                                        },
+                                        "required": [
+                                            "widgetKey"
+                                        ]
+                                    }
                                 }
                             },
                             "required": [
@@ -4526,7 +4622,7 @@
                         "title": "Declared overview",
                         "type": "array",
                         "maxItems": 16,
-                        "description": "The portal's own start page in the own area (`/mijn`), drawn instead of the overview composed from contributed home pages: an ordered list of blocks. `greeting`, `figures`, `tasks` and `inbox` are drawn by the portal itself; `collection` and `detail` name the `app` and `collection` they read and stand only when that app contributes. `label`/`labels` head a block, `display` and `place` (top, main, aside) lay it out, `limit` caps its rows. A `figures` block lists `figures`, each with a `label`, a calm `empty` value (per language in `empties`), a `note`, a `state` and an optional `source` (`app`, `collection`, and a `field` or a `where` of `field` and `in` values). Empty keeps the composed overview.",
+                        "description": "The portal's own start page in the own area (`/mijn`), drawn instead of the overview composed from contributed home pages: an ordered list of blocks. `greeting`, `figures`, `tasks` and `inbox` are drawn by the portal itself; `collection` and `detail` name the `app` and `collection` they read and stand only when that app contributes. `label`/`labels` head a block, `display` and `place` (top, main, aside) lay it out, `limit` caps its rows. A `figures` block lists `figures`, each with a `label`, a calm `empty` value (per language in `empties`), a `note`, an `emptyNote` shown instead of the note while the figure is empty (none when left out), a `state` and an optional `source` (`app`, `collection`, and a `field` or a `where` of `field` and `in` values). Beside a `field`, `aggregate` folds the rows that match `where`: `mean` averages a number field, shown with `decimals` and a `suffix` (\"99,96%\"), `soonest` shows the earliest date still to come as day and month (\"18 dec\"). Empty keeps the composed overview.",
                         "items": {
                             "type": "object",
                             "required": [
@@ -4541,6 +4637,15 @@
                                 "display": {"type": "string", "maxLength": 40},
                                 "place": {"type": "string", "enum": ["top", "main", "aside"]},
                                 "limit": {"type": "integer", "minimum": 1, "maximum": 50},
+                                "omit": {"type": "array", "maxItems": 20, "description": "A detail block: the fields its card leaves out.", "items": {"type": "string", "maxLength": 64}},
+                                "opensRow": {
+                                    "type": "object",
+                                    "description": "A detail block: the record it shows, the first whose field holds one of the in values.",
+                                    "properties": {
+                                        "field": {"type": "string", "maxLength": 64},
+                                        "in": {"type": "array", "maxItems": 20, "items": {"type": "string", "maxLength": 80}}
+                                    }
+                                },
                                 "figures": {
                                     "type": "array",
                                     "maxItems": 6,
@@ -4554,6 +4659,8 @@
                                             "empties": {"type": "object"},
                                             "note": {"type": "string", "maxLength": 200},
                                             "notes": {"type": "object"},
+                                            "emptyNote": {"type": "string", "maxLength": 200},
+                                            "emptyNotes": {"type": "object"},
                                             "state": {"type": "string", "maxLength": 80},
                                             "states": {"type": "object"},
                                             "source": {
@@ -4562,6 +4669,9 @@
                                                     "app": {"type": "string", "maxLength": 80},
                                                     "collection": {"type": "string", "maxLength": 80},
                                                     "field": {"type": "string", "maxLength": 80},
+                                                    "aggregate": {"type": "string", "enum": ["mean", "soonest"]},
+                                                    "decimals": {"type": "integer", "minimum": 0, "maximum": 3},
+                                                    "suffix": {"type": "string", "maxLength": 8},
                                                     "where": {
                                                         "type": "object",
                                                         "properties": {
@@ -4615,6 +4725,28 @@
                                     "maxLength": 80,
                                     "description": "The display the app gave the block, when two blocks of one type stand on one collection (the messages as a list and as recent changes). Empty: any display.",
                                     "example": "recent"
+                                },
+                                "form": {
+                                    "type": "object",
+                                    "description": "An action block's form in the portal's own steps and words (board conduction/PtRequest). `steps`: at most eight `{id, title, titles?, description?, descriptions?, fields}` or a review step `{id, title, review: true}`. `fields`: per field name `{label?, help?, placeholder?, otherLabel?, widget?: 'choices', options?: [{value, label, text?}]}`, each word per language under its plural key (`labels`, `helps`, `placeholders`, `otherLabels`, `titles`, `descriptions`, `texts`). The site applies it only to fields and option values the action itself declares, so a portal never adds a question or an answer the app does not check."
+                                },
+                                "askOpen": {
+                                    "type": "boolean",
+                                    "description": "A messages block's reply form stays open under the conversation, without a button before it (board conduction/PtTicket 'Je antwoord'). Only on a messages block whose app names an askAction."
+                                },
+                                "askLabel": {
+                                    "type": "string",
+                                    "maxLength": 120,
+                                    "description": "The heading of a messages block's ask form, in the portal's own words; per language in `askLabels`.",
+                                    "example": "Je antwoord"
+                                },
+                                "askLabels": {
+                                    "type": "object",
+                                    "description": "`askLabel` per language, keyed by language code.",
+                                    "additionalProperties": {
+                                        "type": "string",
+                                        "maxLength": 120
+                                    }
                                 },
                                 "behindButton": {
                                     "type": "boolean",
@@ -4928,6 +5060,30 @@
                                         "portalFacts",
                                         "assignedGroupPublicName",
                                         "portalFacts:Contact"
+                                    ]
+                                },
+                                "kindRoutes": {
+                                    "type": "object",
+                                    "maxProperties": 10,
+                                    "additionalProperties": {
+                                        "type": "string",
+                                        "pattern": "^/(?!/)[^\\\\]*$"
+                                    },
+                                    "description": "A detail block only: per kind of a link row (a field in format links), the in-site route its row opens, such as environment to /mijn/stackiq/clientEnvironments. A kind without a route draws as plain text. At most ten.",
+                                    "example": {
+                                        "environment": "/mijn/stackiq/clientEnvironments"
+                                    }
+                                },
+                                "apartFields": {
+                                    "type": "array",
+                                    "maxItems": 20,
+                                    "items": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,79}$"
+                                    },
+                                    "description": "A detail block only: fields drawn as a section of their own after the timeline instead of in the details card (board PtTicket 'Hoort bij').",
+                                    "example": [
+                                        "relations"
                                     ]
                                 },
                                 "joinFacts": {
