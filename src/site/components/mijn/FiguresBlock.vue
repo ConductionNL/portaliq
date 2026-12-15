@@ -45,6 +45,7 @@
 <script>
 import {
 	figureCollectionOf,
+	figureNoteOf,
 	figuresIn,
 	figureSources,
 	figureValueOf,
@@ -102,8 +103,9 @@ export default {
 					figure,
 					Array.isArray(rows) ? rows : null,
 					rows === 'failed',
+					this.locale,
 				)
-				return { ...figure, value, known }
+				return { ...figure, value, known, note: figureNoteOf(figure, known) }
 			})
 		},
 	},
