@@ -996,16 +996,82 @@
 				}
 			},
 			{
+				"app": "pipelinq",
+				"collection": "contracts",
+				"type": "collection",
+				"place": "aside",
+				"at": "top",
+				"title": "Mappen",
+				"text": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
+				"widget": [
+					{
+						"widgetKey": "nlLinkList",
+						"props": {
+							"display": "side",
+							"links": [
+								{
+									"label": "Contracten",
+									"labels": {
+										"en": "Contracts"
+									},
+									"href": "/mijn/pipelinq/contracts",
+									"current": true
+								},
+								{
+									"label": "Facturen",
+									"labels": {
+										"en": "Invoices"
+									},
+									"href": "/mijn/shillinq/salesInvoices"
+								}
+							]
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"title": "Folders",
+						"text": "Missing a document? Ask for it with a ticket and we put it here."
+					}
+				}
+			},
+			{
 				"app": "shillinq",
 				"collection": "salesInvoices",
 				"type": "collection",
 				"place": "aside",
-				"title": "Mis je een document?",
-				"text": "Vraag het via een ticket, we zetten het hier neer.",
+				"at": "top",
+				"title": "Mappen",
+				"text": "Mis je een document? Vraag het via een ticket, we zetten het hier neer.",
+				"widget": [
+					{
+						"widgetKey": "nlLinkList",
+						"props": {
+							"display": "side",
+							"links": [
+								{
+									"label": "Contracten",
+									"labels": {
+										"en": "Contracts"
+									},
+									"href": "/mijn/pipelinq/contracts"
+								},
+								{
+									"label": "Facturen",
+									"labels": {
+										"en": "Invoices"
+									},
+									"href": "/mijn/shillinq/salesInvoices",
+									"current": true
+								}
+							]
+						}
+					}
+				],
 				"translations": {
 					"en": {
-						"title": "Missing a document?",
-						"text": "Ask for it with a ticket and we put it here."
+						"title": "Folders",
+						"text": "Missing a document? Ask for it with a ticket and we put it here."
 					}
 				}
 			},

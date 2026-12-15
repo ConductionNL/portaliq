@@ -40,3 +40,19 @@ export function currentLinkIndex(links) {
 	}
 	return links.findIndex((link) => Boolean(link) && link.current === true)
 }
+
+/**
+ * A link's text in the page language: `labels.<lang>` when the author wrote
+ * one for it (a site in Dutch and English, board conduction/PtDocuments
+ * "Mappen"), else `label`, else the address.
+ *
+ * @param {object} link The authored link.
+ * @param {string} language The page language, `nl` or `en`.
+ * @return {string} The text.
+ */
+export function linkLabel(link, language) {
+	const labels =
+		link && link.labels && typeof link.labels === 'object' ? link.labels : {}
+	const own = typeof labels[language] === 'string' ? labels[language].trim() : ''
+	return own || String(link?.label || link?.href || '').trim()
+}

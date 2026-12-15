@@ -112,13 +112,29 @@ for (const site of ['mijn-conduction', 'mijn-commonground']) {
 	})
 }
 
-test('mijn-conduction asks for a missing document beside its invoices (board conduction/PtDocuments)', async () => {
+test('mijn-conduction shows its document folders beside contracts and invoices, and asks for a missing document (board conduction/PtDocuments)', async () => {
 	const { asideNotesFor } = await import('../src/site/components/mijn/blockNotes.js')
 	const notes = read('lib/Settings/sites/mijn-conduction.json').portal.blockNotes
-	const where = { app: 'shillinq', blocks: [{ type: 'collection', collection: 'salesInvoices' }] }
-	const [nl] = asideNotesFor(notes, where, 'nl')
-	assert.equal(nl.title, 'Mis je een document?')
-	assert.doesNotMatch(`${nl.title} ${nl.text}`, formal)
-	assert.equal(asideNotesFor(notes, where, 'en')[0].title, 'Missing a document?')
+	const pages = [
+		['shillinq', 'salesInvoices', '/mijn/shillinq/salesInvoices'],
+		['pipelinq', 'contracts', '/mijn/pipelinq/contracts'],
+	]
+	for (const [app, collection, route] of pages) {
+		const where = { app, blocks: [{ type: 'collection', collection }] }
+		const [nl] = asideNotesFor(notes, where, 'nl')
+		assert.equal(nl.title, 'Mappen')
+		assert.equal(nl.at, 'top')
+		assert.match(nl.text, /^Mis je een document\?/)
+		assert.doesNotMatch(`${nl.title} ${nl.text}`, formal)
+		assert.equal(nl.widget.widgetKey, 'nlLinkList')
+		assert.equal(nl.widget.props.display, 'side')
+		const links = nl.widget.props.links
+		assert.deepEqual(links.map((link) => link.href), ['/mijn/pipelinq/contracts', '/mijn/shillinq/salesInvoices'])
+		assert.deepEqual(links.filter((link) => link.current === true).map((link) => link.href), [route])
+		assert.deepEqual(links.map((link) => link.labels.en), ['Contracts', 'Invoices'])
+		const [en] = asideNotesFor(notes, where, 'en')
+		assert.equal(en.title, 'Folders')
+		assert.match(en.text, /^Missing a document\?/)
+	}
 	assert.deepEqual(asideNotesFor(notes, { app: 'pipelinq', blocks: [{ type: 'collection', collection: 'salesInvoices' }] }, 'nl'), [])
 })
