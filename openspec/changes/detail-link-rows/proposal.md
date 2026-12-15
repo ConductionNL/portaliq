@@ -22,7 +22,11 @@ lines, but not as rows that lead somewhere. pipelinq now projects
 - Both client portals put `relations` last in the ticket card's Details and
   route `environment` to the environment page and `agreement` to the contracts page.
 
+- A detail block's `apartFields` names link-rows fields drawn as a section of
+  their own after the timeline, headed by the field's label (board: "Hoort
+  bij" is its own card under the timeline). Both client portals name
+  `relations`.
+
 ## Not in this change
 
-The board draws "Hoort bij" as its own card under the timeline with a
-hexagon icon per row; this change draws it as the last fact of Details.
+The board's hexagon icon per row.

@@ -5,4 +5,5 @@
 - [x] 1.3 PHP: `CollectionFieldConfigNormaliser` keeps format `links`; `PortalBlockLayoutFacts` keeps a detail block's `kindRoutes`.
 - [x] 1.4 mijn-conduction and mijn-commonground: `relations` last in Details, `environment` routed to `/mijn/stackiq/clientEnvironments`, `agreement` to `/mijn/pipelinq/contracts`.
 - [x] 1.5 Tests: tests/link-rows.spec.mjs, ticket-details, PortalBlockLayoutTest, CollectionFieldConfigNormaliserTest.
-- [ ] 2.1 Its own card "Hoort bij" under the timeline with a hexagon icon per kind, as the board draws it.
+- [x] 2.1 Its own section "Hoort bij" after the timeline: a detail block's `apartFields` (client blockLayout, server PortalBlockLayoutFacts); both client portals name `relations`.
+- [ ] 2.2 A hexagon icon per kind, as the board draws it.

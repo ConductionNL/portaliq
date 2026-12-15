@@ -71,7 +71,7 @@ class PortalBlockLayoutFacts {
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
 	 *
-	 * @return array<string, mixed> The fieldOrder, joinFacts and kindRoutes.
+	 * @return array<string, mixed> The fieldOrder, joinFacts, kindRoutes and apartFields.
 	 *
 	 * @spec openspec/changes/detail-link-rows/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
 	 */
@@ -99,6 +99,12 @@ class PortalBlockLayoutFacts {
 		$routes = $this->kindRoutes(routes: ($entry['kindRoutes'] ?? null));
 		if ($routes !== []) {
 			$out['kindRoutes'] = $routes;
+		}
+
+		$apart = $this->order(order: ($entry['apartFields'] ?? null));
+		$apart = array_values(array_filter($apart, static fn (string $name): bool => str_contains($name, ':') === false));
+		if ($apart !== []) {
+			$out['apartFields'] = $apart;
 		}
 
 		return $out;

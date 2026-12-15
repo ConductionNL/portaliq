@@ -107,6 +107,7 @@ test('mijn-conduction routes the environment row to the environment page and the
 		agreement: '/mijn/pipelinq/contracts',
 	})
 	assert.equal(card.fieldOrder.at(-1), 'relations')
+	assert.deepEqual(card.apartFields, ['relations'])
 })
 
 test('the detail card draws the rows: a link where the kind has a route, else text', async () => {
@@ -143,4 +144,42 @@ test('the detail card draws the rows: a link where the kind has a route, else te
 	assert.match(html, /zuiddrecht\.conduction\.cloud/)
 	assert.match(html, /<strong[^>]*>SLA Plus 2026<\/strong>/)
 	assert.doesNotMatch(html, /\[object Object\]/)
+})
+
+test('a block may draw the rows as a section of their own, after the facts', async () => {
+	const { renderSfc } = await import('./support/render-sfc.mjs')
+	const html = await renderSfc('src/site/components/collections/DetailCard.vue', {
+		collection: {
+			id: 'clientRequests',
+			detail: { layout: 'card', fields: ['title', 'relations'] },
+			columns: [{ field: 'title', label: 'Onderwerp', render: 'text' }],
+			fieldConfigs: { relations: { label: 'Hoort bij', format: 'links' } },
+		},
+		row: {
+			id: 't1',
+			title: 'Woo-besluiten blijven op indexeren staan',
+			relations: [
+				{
+					kind: 'environment',
+					title: 'OpenCatalogi 2.4.0',
+					detail: 'zuiddrecht.conduction.cloud',
+				},
+			],
+		},
+		kindRoutes: { environment: '/mijn/stackiq/clientEnvironments' },
+		apartFields: ['relations'],
+		t: (text) => text,
+		locale: 'nl-NL',
+	})
+	assert.match(html, /data-testid="detail-card-apart"/)
+	assert.match(html, /<h3[^>]*>\s*Hoort bij\s*<\/h3>/)
+	assert.equal(
+		(html.match(/data-testid="detail-card-field"/g) || []).length,
+		1,
+		'only Onderwerp stays among the facts',
+	)
+	assert.ok(
+		html.indexOf('detail-card-apart') > html.indexOf('Woo-besluiten'),
+		'the section follows the facts',
+	)
 })

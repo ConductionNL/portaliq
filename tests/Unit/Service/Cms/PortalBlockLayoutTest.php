@@ -521,6 +521,7 @@ class PortalBlockLayoutTest extends TestCase {
 						'Bad kind'    => '/x',
 						'number'      => 7,
 					],
+					'apartFields' => ['relations', 'relations', 'not a field', 'facts:Label', 7],
 				],
 				['type' => 'detail', 'collection' => 'clientRequests', 'kindRoutes' => ['/x'], 'order' => 1],
 				['type' => 'steps', 'collection' => 'clientRequests', 'kindRoutes' => ['environment' => '/x'], 'order' => 2],
@@ -529,7 +530,12 @@ class PortalBlockLayoutTest extends TestCase {
 
 		$this->assertSame(
 			expected: [
-				['type' => 'detail', 'collection' => 'clientRequests', 'kindRoutes' => ['environment' => '/mijn/stackiq/clientEnvironments']],
+				[
+					'type'        => 'detail',
+					'collection'  => 'clientRequests',
+					'kindRoutes'  => ['environment' => '/mijn/stackiq/clientEnvironments'],
+					'apartFields' => ['relations'],
+				],
 				['type' => 'detail', 'collection' => 'clientRequests', 'order' => 1],
 				['type' => 'steps', 'collection' => 'clientRequests', 'order' => 2],
 			],

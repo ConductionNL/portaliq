@@ -80,28 +80,9 @@
 				v-for="field in linkFields"
 				:key="field.field"
 				#[`value-${field.field}`]>
-				<ul class="pq-detail__link-rows" data-testid="detail-card-link-rows">
-					<li
-						v-for="(item, i) in field.rows"
-						:key="i"
-						class="pq-detail__link-row">
-						<a
-							v-if="item.route"
-							class="utrecht-link pq-detail__link-row-title"
-							:href="hrefOf(item.route)"
-							@click.prevent="$emit('navigate', item.route)"
-							>{{ item.title }}</a
-						>
-						<strong v-else class="pq-detail__link-row-title">{{
-							item.title
-						}}</strong>
-						<span
-							v-if="item.detail"
-							class="pq-detail__link-row-detail"
-							>{{ item.detail }}</span
-						>
-					</li>
-				</ul>
+				<LinkRowsValue
+					:rows="field.rows"
+					@navigate="$emit('navigate', $event)" />
 			</template>
 		</DescriptionList>
 
@@ -303,6 +284,21 @@
 			:entries="timeline ? timeline.entries || [] : null"
 			:t="t"
 			:locale="locale" />
+
+		<!-- Link rows drawn apart, after the timeline (blockLayout
+		     `apartFields`, board conduction/PtTicket 'Hoort bij'). -->
+		<section
+			v-for="field in apartLinks"
+			:key="`apart-${field.field}`"
+			class="pq-detail__apart"
+			data-testid="detail-card-apart">
+			<h3 v-if="field.label" class="utrecht-heading-4">
+				{{ field.label }}
+			</h3>
+			<LinkRowsValue
+				:rows="field.rows"
+				@navigate="$emit('navigate', $event)" />
+		</section>
 	</div>
 </template>
 
@@ -310,6 +306,7 @@
 import { defineAsyncComponent } from 'vue'
 import DescriptionList from '../mijn/DescriptionList.vue'
 import ItemList from './ItemList.vue'
+import LinkRowsValue from './LinkRowsValue.vue'
 import MeterValue from './MeterValue.vue'
 import QrValue from './QrValue.vue'
 import SlotHost from './SlotHost.vue'
@@ -376,6 +373,7 @@ export default {
 	components: {
 		DescriptionList,
 		ItemList,
+		LinkRowsValue,
 		// On demand: only a collection that opted in with `exportPdf` loads it.
 		PdfDownloadButton: defineAsyncComponent(
 			() => import('./PdfDownloadButton.vue'),
@@ -430,6 +428,8 @@ export default {
 		joinFacts: { type: Array, default: () => [] },
 		/** Where a `links` field's rows lead, per kind (blockLayout `kindRoutes`). */
 		kindRoutes: { type: Object, default: () => ({}) },
+		/** Link-rows fields drawn as a section of their own after the timeline (blockLayout `apartFields`). */
+		apartFields: { type: Array, default: () => [] },
 	},
 
 	emits: ['edit', 'action', 'navigate'],
@@ -581,7 +581,7 @@ export default {
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
 		 */
 		facts() {
-			return this.fields.map((field) => ({
+			return this.factFields.map((field) => ({
 				key: field.field,
 				label: field.label,
 				value: field.text,
@@ -613,7 +613,22 @@ export default {
 		 * @spec openspec/changes/detail-link-rows/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
 		 */
 		linkFields() {
-			return this.fields.filter((field) => field.render === 'links')
+			return this.factFields.filter((field) => field.render === 'links')
+		},
+
+		/**
+		 * @return {Array<object>} The fields drawn among the facts: all but the link rows drawn apart.
+		 */
+		factFields() {
+			return this.fields.filter((field) => !this.isApart(field))
+		},
+
+		/**
+		 * @return {Array<object>} The link-rows fields drawn as a section of their own.
+		 * @spec openspec/changes/detail-link-rows/specs/portal-contribution-contract/spec.md#requirement-a-block-may-draw-link-rows-as-a-section-of-their-own
+		 */
+		apartLinks() {
+			return this.fields.filter((field) => this.isApart(field))
 		},
 
 		/**
@@ -699,6 +714,19 @@ export default {
 		 * @return {Array<object>}
 		 * @spec openspec/changes/detail-link-rows/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
 		 */
+		/**
+		 * Whether a field is a link-rows field drawn apart.
+		 *
+		 * @param {object} field The field.
+		 * @return {boolean}
+		 */
+		isApart(field) {
+			return (
+				field.render === 'links'
+				&& (this.apartFields || []).includes(field.field)
+			)
+		},
+
 		linkEntry(field, value) {
 			const rows = linkRowsOf(value, this.kindRoutes || {})
 			if (rows.length === 0) {
@@ -712,16 +740,6 @@ export default {
 					text: rows.map((item) => item.title).join(', '),
 				},
 			]
-		},
-
-		/**
-		 * The href of an in-site route.
-		 *
-		 * @param {string} route The route.
-		 * @return {string}
-		 */
-		hrefOf(route) {
-			return siteHref(route)
 		},
 
 		/**
@@ -854,32 +872,6 @@ export default {
 		--nldesign-website-record-link-text-decoration-line,
 		none
 	);
-}
-
-/* Board conduction/PtTicket 'Hoort bij': rows 12 apart, a title of 14 at
-   weight 600 over one line of 13 (detail-link-rows). */
-.pq-detail__link-rows {
-	display: flex;
-	flex-direction: column;
-	gap: var(--utrecht-space-block-sm, 0.75rem);
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-
-.pq-detail__link-row {
-	display: flex;
-	flex-direction: column;
-}
-
-.pq-detail__link-row-title {
-	font-size: 0.875rem;
-	font-weight: 600;
-}
-
-.pq-detail__link-row-detail {
-	font-size: 0.8125rem;
-	color: var(--utrecht-document-color-subtle, currentColor);
 }
 
 .pq-detail__fields {

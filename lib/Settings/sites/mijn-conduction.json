@@ -826,7 +826,10 @@
 				"kindRoutes": {
 					"environment": "/mijn/stackiq/clientEnvironments",
 					"agreement": "/mijn/pipelinq/contracts"
-				}
+				},
+				"apartFields": [
+					"relations"
+				]
 			}
 		],
 		"blockNotes": [

@@ -558,6 +558,7 @@
 							:fieldOrder="item.block.fieldOrder || []"
 							:joinFacts="item.block.joinFacts || []"
 							:kindRoutes="item.block.kindRoutes || {}"
+							:apartFields="item.block.apartFields || []"
 							:t="tr"
 							:locale="lang"
 							@navigate="$emit('navigate', $event)"

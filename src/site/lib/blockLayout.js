@@ -285,6 +285,10 @@ export function laidOut(block, entry, locale) {
 	if (Object.keys(kindRoutes).length > 0) {
 		changed.kindRoutes = kindRoutes
 	}
+	const apart = block.type === 'detail' ? omittedFields(entry.apartFields) : []
+	if (apart.length > 0) {
+		changed.apartFields = apart
+	}
 	return changed
 }
 
