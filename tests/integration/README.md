@@ -148,4 +148,4 @@ answers 204 and leaves one receipt, an event RSVP for the resident's own child a
 and shows as `myRsvp`, a second answer changes the one stored row, and a child that is not
 the resident's or an answer other than yes or no answers 404. Folder `80` deletes what the
 seeding made (event, news items, fixture) and checks the feed is empty again. Seeded
-threads and activities are still not created here.
+threads and activities are still not created here. The RSVP route allows 20 calls a minute per client; one run makes 6, so run the collection once a minute at most.
