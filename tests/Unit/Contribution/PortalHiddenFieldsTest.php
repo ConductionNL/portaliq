@@ -36,10 +36,10 @@ class PortalHiddenFieldsTest extends TestCase {
 	];
 
 	public function testAMalformedDeclarationHidesNothing(): void {
-		$this->assertSame(expected: [], actual: PortalHiddenFields::fromPortal(portal: null)->of(app: 'stackiq', collection: 'clientEnvironments'));
-		$this->assertSame(expected: [], actual: PortalHiddenFields::fromPortal(portal: ['hiddenFields' => 'hostingParty'])->of(app: 'stackiq', collection: 'clientEnvironments'));
-		$this->assertSame(expected: [], actual: PortalHiddenFields::fromPortal(portal: ['hiddenFields' => ['clientEnvironments' => ['hostingParty']]])->of(app: 'stackiq', collection: 'clientEnvironments'));
-		$this->assertSame(expected: ['hostingParty'], actual: PortalHiddenFields::fromPortal(portal: self::PORTAL)->of(app: 'stackiq', collection: 'clientEnvironments'));
+		$this->assertSame(expected: [], actual: PortalHiddenFields::fromPortal(portal: null)->fieldsFor(app: 'stackiq', collection: 'clientEnvironments'));
+		$this->assertSame(expected: [], actual: PortalHiddenFields::fromPortal(portal: ['hiddenFields' => 'hostingParty'])->fieldsFor(app: 'stackiq', collection: 'clientEnvironments'));
+		$this->assertSame(expected: [], actual: PortalHiddenFields::fromPortal(portal: ['hiddenFields' => ['clientEnvironments' => ['hostingParty']]])->fieldsFor(app: 'stackiq', collection: 'clientEnvironments'));
+		$this->assertSame(expected: ['hostingParty'], actual: PortalHiddenFields::fromPortal(portal: self::PORTAL)->fieldsFor(app: 'stackiq', collection: 'clientEnvironments'));
 	}//end testAMalformedDeclarationHidesNothing()
 
 	public function testTheFieldLeavesTheRowsOfThatCollectionOnly(): void {
