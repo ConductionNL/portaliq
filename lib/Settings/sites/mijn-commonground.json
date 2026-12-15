@@ -837,6 +837,18 @@
 					}
 				}
 			}
+		],
+		"recordHeads": [
+			{
+				"collection": "clientEnvironments",
+				"app": "stackiq",
+				"meta": "Nextcloud {nextcloudVersion} · {hostingLocation} · pakket {packageName} · testomgeving {testHost}",
+				"translations": {
+					"en": {
+						"meta": "Nextcloud {nextcloudVersion} · {hostingLocation} · {packageName} package · test environment {testHost}"
+					}
+				}
+			}
 		]
 	},
 	"forms": [],
