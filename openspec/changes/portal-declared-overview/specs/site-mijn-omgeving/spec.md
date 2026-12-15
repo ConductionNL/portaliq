@@ -27,13 +27,21 @@ as it is. A block whose app does not contribute to the portal MUST NOT show.
 The `figures` block MUST show each figure with its label and value. A figure's value MUST come from
 the collection it names: a count of its rows, a count of the rows that match a filter, or one field
 of its first row. A figure without a source, or whose source cannot be read, MUST show the portal's
-empty value for it and MUST NOT show an error or a zero.
+empty value for it and MUST NOT show an error or a zero. While a figure shows its empty value it MUST
+show its own `emptyNote` under it, or no note, never the note written for a value.
 
 #### Scenario: A figure without a source
 
 - **GIVEN** the figure "Uptime" names no collection and the empty value "Nog niet gemeten"
 - **WHEN** the overview renders
 - **THEN** the figure shows "Nog niet gemeten"
+
+#### Scenario: An empty figure does not repeat itself
+
+- **GIVEN** the figure "Facturen" has the empty value "Geen open facturen", the note "open facturen" and no `emptyNote`
+- **AND** its source cannot be read
+- **WHEN** the overview renders
+- **THEN** the figure shows "Geen open facturen" with no note under it
 
 #### Scenario: A figure counts open tickets
 

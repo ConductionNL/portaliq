@@ -73,7 +73,7 @@ class PortalOverviewTest extends TestCase {
 					'type'    => 'figures',
 					'display' => 'overEdge',
 					'figures' => [
-						['key' => 'uptime', 'label' => 'Uptime', 'empty' => 'Nog niet gemeten', 'empties' => ['en' => 'Not measured yet'], 'note' => 'deze maand'],
+						['key' => 'uptime', 'label' => 'Uptime', 'empty' => 'Nog niet gemeten', 'empties' => ['en' => 'Not measured yet'], 'note' => 'deze maand', 'emptyNote' => 'meting volgt', 'emptyNotes' => ['en' => 'measured soon']],
 						['label' => 'Open tickets', 'source' => ['app' => 'pipelinq', 'collection' => 'clientRequests', 'where' => ['field' => 'status', 'in' => ['new', 'open', '', ['x']]]]],
 						['label' => 'Volgende update', 'source' => ['app' => 'stackiq', 'collection' => 'clientEnvironments', 'field' => 'nextUpdate']],
 						['label' => 'No source app', 'source' => ['collection' => 'x']],
@@ -90,7 +90,7 @@ class PortalOverviewTest extends TestCase {
 					'type'    => 'figures',
 					'display' => 'overEdge',
 					'figures' => [
-						['key' => 'uptime', 'label' => 'Uptime', 'empty' => 'Nog niet gemeten', 'empties' => ['en' => 'Not measured yet'], 'note' => 'deze maand'],
+						['key' => 'uptime', 'label' => 'Uptime', 'empty' => 'Nog niet gemeten', 'empties' => ['en' => 'Not measured yet'], 'note' => 'deze maand', 'emptyNote' => 'meting volgt', 'emptyNotes' => ['en' => 'measured soon']],
 						['label' => 'Open tickets', 'source' => ['app' => 'pipelinq', 'collection' => 'clientRequests', 'where' => ['field' => 'status', 'in' => ['new', 'open']]]],
 						['label' => 'Volgende update', 'source' => ['app' => 'stackiq', 'collection' => 'clientEnvironments', 'field' => 'nextUpdate']],
 						['label' => 'No source app'],
