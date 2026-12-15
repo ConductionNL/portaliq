@@ -213,7 +213,7 @@ class ExampleSiteStore {
 	 *
 	 * @return bool True when OpenRegister saved it.
 	 *
-	 * @spec openspec/specs/example-site/spec.md#requirement-an-example-portal-may-name-a-logo-the-app-ships
+	 * @spec openspec/changes/example-site-reinstall-completes-portal/specs/example-site/spec.md#requirement-a-reinstall-completes-the-portal-the-site-installed
 	 */
 	public function update(string $schema, string $id, array $row): bool {
 		$objectService = $this->objectService();

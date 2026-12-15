@@ -155,7 +155,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	 *
 	 * @return array{declared: int, created: int, kept: int, arrived: int} The counts.
 	 *
-	 * @spec openspec/specs/example-site/spec.md#requirement-an-example-portal-may-name-a-logo-the-app-ships
+	 * @spec openspec/changes/example-site-reinstall-completes-portal/specs/example-site/spec.md#requirement-a-reinstall-completes-the-portal-the-site-installed
 	 */
 	private function installPortal(ExampleSiteInstallRun $run): array {
 		$counts = ['declared' => 1, 'created' => 0, 'kept' => 1, 'arrived' => 0];
@@ -184,7 +184,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/example-site/spec.md#requirement-an-example-portal-may-name-a-logo-the-app-ships
+	 * @spec openspec/changes/example-site-reinstall-completes-portal/specs/example-site/spec.md#requirement-a-reinstall-completes-the-portal-the-site-installed
 	 */
 	private function completePortal(ExampleSiteInstallRun $run, array $stored): void {
 		$id = $this->store->idOf(row: $stored);
