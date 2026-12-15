@@ -692,8 +692,7 @@ export function ibanGroups(value) {
  * @spec openspec/changes/meter-render/specs/portal-contribution-contract/spec.md#requirement-a-column-may-draw-its-value-as-a-meter
  */
 export function meterOf(value) {
-	const raw =
-		value !== null && typeof value === 'object' ? value.progress : value
+	const raw = value !== null && typeof value === 'object' ? value.progress : value
 	if (raw === null || raw === undefined || raw === '') {
 		return null
 	}

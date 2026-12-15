@@ -876,21 +876,34 @@ export function countsOf(counts) {
 		const one = {}
 		const where = spec.where
 		if (where !== undefined) {
-			if (!where || !FIELD_NAME.test(String(where.field || '')) || !Array.isArray(where.in) || where.in.length === 0) {
+			if (
+				!where
+				|| !FIELD_NAME.test(String(where.field || ''))
+				|| !Array.isArray(where.in)
+				|| where.in.length === 0
+			) {
 				continue
 			}
 			one.where = { field: where.field, in: where.in.slice(0, 12).map(String) }
 		}
 		const since = spec.since
 		if (since !== undefined) {
-			if (!since || !FIELD_NAME.test(String(since.field || '')) || !PERIODS.includes(since.period)) {
+			if (
+				!since
+				|| !FIELD_NAME.test(String(since.field || ''))
+				|| !PERIODS.includes(since.period)
+			) {
 				continue
 			}
 			one.since = { field: since.field, period: since.period }
 		}
 		const average = spec.average
 		if (average !== undefined) {
-			if (!average || !FIELD_NAME.test(String(average.from || '')) || !FIELD_NAME.test(String(average.to || ''))) {
+			if (
+				!average
+				|| !FIELD_NAME.test(String(average.from || ''))
+				|| !FIELD_NAME.test(String(average.to || ''))
+			) {
 				continue
 			}
 			one.average = { from: average.from, to: average.to }
@@ -933,7 +946,10 @@ function rowsOf(rows, count, today) {
 	const start = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1)
 	const end = Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 1)
 	return (Array.isArray(rows) ? rows : []).filter((row) => {
-		if (count.where && !count.where.in.includes(String(row?.[count.where.field] ?? ''))) {
+		if (
+			count.where
+			&& !count.where.in.includes(String(row?.[count.where.field] ?? ''))
+		) {
 			return false
 		}
 		if (count.since) {
@@ -960,12 +976,18 @@ function rowsOf(rows, count, today) {
  */
 export function averageMinutes(rows, average, count, today) {
 	const spans = rowsOf(rows, count, today)
-		.map((row) => Date.parse(String(row?.[average.to] ?? '')) - Date.parse(String(row?.[average.from] ?? '')))
+		.map(
+			(row) =>
+				Date.parse(String(row?.[average.to] ?? ''))
+				- Date.parse(String(row?.[average.from] ?? '')),
+		)
 		.filter((span) => Number.isFinite(span) && span >= 0)
 	if (spans.length === 0) {
 		return null
 	}
-	return Math.round(spans.reduce((sum, span) => sum + span, 0) / spans.length / 60000)
+	return Math.round(
+		spans.reduce((sum, span) => sum + span, 0) / spans.length / 60000,
+	)
 }
 
 /**
@@ -1013,7 +1035,10 @@ export function meanText(rows, mean, count, today, locale = '') {
 		return '–'
 	}
 	const average = values.reduce((sum, value) => sum + value, 0) / values.length
-	return average.toLocaleString(locale || 'nl', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+	return average.toLocaleString(locale || 'nl', {
+		minimumFractionDigits: 1,
+		maximumFractionDigits: 1,
+	})
 }
 
 /**
@@ -1043,10 +1068,17 @@ export function noteWithCounts(note, rows, today = new Date(), locale = '') {
 			continue
 		}
 		values[name] = count.average
-			? formatDuration(averageMinutes(rows, count.average, count, today), locale)
+			? formatDuration(
+					averageMinutes(rows, count.average, count, today),
+					locale,
+				)
 			: String(countRows(rows, count, today))
 	}
-	const fill = (line) => String(line).replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (all, name) => values[name] ?? all)
+	const fill = (line) =>
+		String(line).replace(
+			/\{([A-Za-z][A-Za-z0-9_]*)\}/g,
+			(all, name) => values[name] ?? all,
+		)
 	const out = { ...note, text: fill(note.text || '') }
 	delete out.counts
 	if (Array.isArray(note.lines)) {
@@ -1054,7 +1086,12 @@ export function noteWithCounts(note, rows, today = new Date(), locale = '') {
 	}
 	if (Array.isArray(note.rows)) {
 		out.rows = note.rows.map((row) =>
-			Object.fromEntries(Object.entries(row).map(([key, value]) => [key, typeof value === 'string' ? fill(value) : value])),
+			Object.fromEntries(
+				Object.entries(row).map(([key, value]) => [
+					key,
+					typeof value === 'string' ? fill(value) : value,
+				]),
+			),
 		)
 	}
 	return out

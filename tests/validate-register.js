@@ -102,7 +102,8 @@ function collectTypeLists(node, at, acc) {
 		node.forEach((n, i) => collectTypeLists(n, `${at}[${i}]`, acc))
 		return
 	}
-	if (Array.isArray(node.type)) acc.push(`${at}: type ${JSON.stringify(node.type)}`)
+	if (Array.isArray(node.type))
+		acc.push(`${at}: type ${JSON.stringify(node.type)}`)
 	for (const [k, v] of Object.entries(node)) collectTypeLists(v, `${at}/${k}`, acc)
 }
 
@@ -245,7 +246,10 @@ function validateRegister(file, errors, warnings) {
 		lintSchemaLifecycle(at, s, phpIndex, errors, warnings)
 		const typeLists = []
 		collectTypeLists(s.properties, '', typeLists)
-		for (const t of typeLists) errors.push(`${at}: one type per property, OpenRegister refuses the schema on import (${t})`)
+		for (const t of typeLists)
+			errors.push(
+				`${at}: one type per property, OpenRegister refuses the schema on import (${t})`,
+			)
 		void lifecycleStates // (helper retained for future deeper checks)
 	}
 }
