@@ -381,6 +381,7 @@ const FORMAT_RENDERS = Object.freeze({
 	eur: 'currency',
 	address: 'address',
 	iban: 'iban',
+	date: 'date',
 })
 
 /**
