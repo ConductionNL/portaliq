@@ -25,12 +25,22 @@
 				}
 			},
 			"pipelinq:contracts": {
-				"eyebrow": "Documenten",
+				"eyebrow": "Documenten · {organisationName}",
 				"lede": "Je contract, de SLA, de verwerkersovereenkomst en elke factuur. Altijd de laatste versie.",
 				"translations": {
 					"en": {
-						"eyebrow": "Documents",
+						"eyebrow": "Documents · {organisationName}",
 						"lede": "Your contract, the SLA, the data processing agreement and every invoice. Always the latest version."
+					}
+				}
+			},
+			"shillinq:salesInvoices": {
+				"eyebrow": "Facturen · {organisationName}",
+				"lede": "Betaaltermijn 30 dagen. Op factuur, geen automatische incasso.",
+				"translations": {
+					"en": {
+						"eyebrow": "Invoices · {organisationName}",
+						"lede": "Payment term 30 days. By invoice, no direct debit."
 					}
 				}
 			},

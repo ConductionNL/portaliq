@@ -58,7 +58,12 @@ const formal = /(^|[^\p{L}])(u|uw|U|Uw)(?=[^\p{L}]|$)/u
 for (const [site, keys] of [
 	[
 		'mijn-conduction',
-		['inbox', 'pipelinq:contracts', 'pipelinq:organisationRequests'],
+		[
+			'inbox',
+			'pipelinq:contracts',
+			'shillinq:salesInvoices',
+			'pipelinq:organisationRequests',
+		],
 	],
 	[
 		'mijn-commonground',
@@ -93,6 +98,14 @@ test('an own-area eyebrow names the signed-in organisation as the boards draw it
 		),
 	).portal.pageHeads
 	assert.equal(conduction.inbox.eyebrow, 'Berichten · {organisationName}')
+	assert.equal(
+		conduction['pipelinq:contracts'].eyebrow,
+		'Documenten · {organisationName}',
+	)
+	assert.equal(
+		conduction['shillinq:salesInvoices'].eyebrow,
+		'Facturen · {organisationName}',
+	)
 	assert.equal(
 		conduction['pipelinq:organisationRequests'].eyebrow,
 		'Support · {organisationName}',
