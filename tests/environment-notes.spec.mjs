@@ -1,0 +1,62 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+//
+// Boards conduction/PtEnvironment and commonground/PtEnvironment: the side
+// column of the environment page carries "Toegangsgegevens" (keys only here,
+// with a link to the handed-over credentials) and "Back-ups". Configuration
+// over the generic block notes; the portal never states figures it cannot read.
+//
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block
+
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { asideNotesFor } from '../src/site/components/mijn/blockNotes.js'
+
+function site(name) {
+	return JSON.parse(
+		readFileSync(
+			new URL(`../lib/Settings/sites/${name}.json`, import.meta.url),
+			'utf8',
+		),
+	).portal
+}
+
+const where = {
+	app: 'stackiq',
+	blocks: [{ type: 'detail', collection: 'clientEnvironments' }],
+}
+
+for (const name of ['mijn-conduction', 'mijn-commonground']) {
+	test(`${name} puts access details and back-ups beside the environment`, () => {
+		const own = site(name).blockNotes
+		for (const locale of ['nl', 'en']) {
+			const notes = asideNotesFor(own, where, locale)
+			assert.deepEqual(
+				notes.map((note) => note.title),
+				[
+					locale === 'nl' ? 'Toegangsgegevens' : 'Access details',
+					'Back-ups',
+				],
+			)
+			for (const note of notes) {
+				assert.doesNotMatch(note.text, /—/)
+				assert.doesNotMatch(note.text, /\b(u|uw)\b/i)
+			}
+		}
+		const creds = own.find(
+			(note) =>
+				note.collection === 'clientEnvironments'
+				&& note.title === 'Toegangsgegevens',
+		)
+		assert.equal(creds.link.route, '/mijn/keepiq/credentialHandovers')
+		assert.equal(creds.link.label, 'Bekijk je toegangsgegevens')
+		assert.equal(creds.translations.en.label, 'View your access details')
+	})
+}
+
+test('mijn-conduction heads the environment page with its organisation', () => {
+	const head = site('mijn-conduction').pageHeads['stackiq:clientEnvironments']
+	assert.equal(head.eyebrow, 'Omgeving · {organisationName}')
+	assert.equal(head.translations.en.eyebrow, 'Environment · {organisationName}')
+})
