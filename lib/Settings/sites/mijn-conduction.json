@@ -88,7 +88,22 @@
 			"--pq-heading-eyebrow-mark-color": "#f36c21"
 		},
 		"texts": {
+			"en": {
+				"Adres": "Address",
+				"Pakket": "Package",
+				"Nextcloud-versie": "Nextcloud version",
+				"Gebruikers": "Users",
+				"Actief": "Active",
+				"Opgeschort": "Suspended",
+				"Wacht op uw reactie": "Waiting for your reply"
+			},
 			"nl": {
+				"Wacht op uw reactie": "Wacht op je reactie",
+				"Verzoeken van uw organisatie": "Verzoeken van je organisatie",
+				"Klachten van uw organisatie": "Klachten van je organisatie",
+				"Namens uw organisatie": "Namens je organisatie",
+				"Een verzoek indienen namens uw organisatie": "Een verzoek indienen namens je organisatie",
+				"Een klacht indienen namens uw organisatie": "Een klacht indienen namens je organisatie",
 				"You wrote": "Je schreef",
 				"Finish your application {name}": "Maak je aanvraag {name} af",
 				"You have nothing to do right now.": "Je hoeft nu niets te doen.",
@@ -518,6 +533,14 @@
 						"note": "uptime in de laatste 90 dagen",
 						"notes": {
 							"en": "uptime in the last 90 days"
+						},
+						"source": {
+							"app": "stackiq",
+							"collection": "clientEnvironmentAvailability",
+							"field": "uptimePercent",
+							"aggregate": "mean",
+							"decimals": 2,
+							"suffix": "%"
 						}
 					},
 					{
@@ -591,22 +614,45 @@
 						},
 						"source": {
 							"app": "stackiq",
-							"collection": "clientEnvironments",
-							"field": "nextUpdate"
+							"collection": "clientMaintenance",
+							"field": "startsAt",
+							"aggregate": "soonest",
+							"where": {
+								"field": "status",
+								"in": [
+									"planned"
+								]
+							}
 						}
 					}
 				]
 			},
 			{
-				"type": "collection",
+				"type": "detail",
 				"app": "stackiq",
 				"collection": "clientEnvironments",
 				"label": "Je omgeving",
 				"labels": {
 					"en": "Your environment"
 				},
-				"display": "list",
-				"place": "main"
+				"display": "pairs",
+				"place": "main",
+				"opensRow": {
+					"field": "status",
+					"in": [
+						"active",
+						"suspended"
+					]
+				},
+				"omit": [
+					"kind",
+					"hostingParty",
+					"hostingLocation",
+					"supportTier",
+					"certificateValidUntil",
+					"backupSchedule",
+					"clientSince"
+				]
 			},
 			{
 				"type": "collection",
@@ -626,6 +672,10 @@
 			},
 			{
 				"type": "inbox",
+				"label": "Berichten",
+				"labels": {
+					"en": "Messages"
+				},
 				"place": "aside"
 			}
 		],
@@ -878,7 +928,7 @@
 				"place": "aside",
 				"display": "terms",
 				"title": "Deze maand",
-				"text": "Gemeld | {reported}\nOpgelost | {resolved}",
+				"text": "Gemeld | {reported}\nOpgelost | {resolved}\nReactietijd | {replyTime}\nTevredenheid | {satisfaction}",
 				"counts": {
 					"reported": {
 						"since": {
@@ -898,12 +948,31 @@
 							"field": "occurredAt",
 							"period": "month"
 						}
+					},
+					"replyTime": {
+						"since": {
+							"field": "occurredAt",
+							"period": "month"
+						},
+						"average": {
+							"from": "occurredAt",
+							"to": "firstResponseAt"
+						}
+					},
+					"satisfaction": {
+						"since": {
+							"field": "occurredAt",
+							"period": "month"
+						},
+						"mean": {
+							"field": "satisfaction"
+						}
 					}
 				},
 				"translations": {
 					"en": {
 						"title": "This month",
-						"text": "Reported | {reported}\nResolved | {resolved}"
+						"text": "Reported | {reported}\nResolved | {resolved}\nReply time | {replyTime}\nSatisfaction | {satisfaction}"
 					}
 				}
 			},

@@ -238,3 +238,13 @@ test('the overview marks only its own page, not the pages below it', () => {
 		/exact && current !== 'page' \? undefined : current/,
 	)
 })
+
+test('a counted bar item draws its count beside its name, on one row', () => {
+	const menu = readFileSync(join(ROOT, 'src', 'site', 'components', 'SiteMenu.vue'), 'utf8')
+	// Both the bar item and a dropdown child mark themselves when they carry a count.
+	assert.equal((menu.match(/'pq-menu__link--counted': (item|child)\.badge/g) || []).length, 2)
+	const rule = menu.match(/\.pq-menu__link--counted \{([^}]*)\}/)
+	assert.ok(rule, 'the counted link has its own rule')
+	assert.match(rule[1], /display: flex;/)
+	assert.match(rule[1], /align-items: center;/)
+})

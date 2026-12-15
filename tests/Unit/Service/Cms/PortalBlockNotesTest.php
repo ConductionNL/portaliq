@@ -359,7 +359,8 @@ class PortalBlockNotesTest extends TestCase {
 	/**
 	 * The client portals' ticket list carries its side column (boards
 	 * conduction/PtTickets and commonground/PtTickets): the agreements as
-	 * rows, then the outage card whose button opens the new-ticket form.
+	 * rows, on Mijn Conduction this month's figures as terms, then the outage
+	 * card whose button opens the new-ticket form.
 	 *
 	 * @return void
 	 */
@@ -397,7 +398,7 @@ class PortalBlockNotesTest extends TestCase {
 			$this->assertSame(expected: 'Report an outage', actual: $outages[0]['translations']['en']['label'], message: $site);
 			if ($site === 'mijn-conduction') {
 				$this->assertSame(expected: ['Deze maand', 'terms'], actual: [$notes[1]['title'], $notes[1]['display']], message: $site);
-				$this->assertSame(expected: ['reported', 'resolved'], actual: array_keys($notes[1]['counts']), message: $site);
+				$this->assertSame(expected: ['reported', 'resolved', 'replyTime', 'satisfaction'], actual: array_keys($notes[1]['counts']), message: $site);
 			}
 		}
 	}//end testTheClientPortalsPutTheirTicketSideColumnBesideTheList()
@@ -511,6 +512,13 @@ class PortalBlockNotesTest extends TestCase {
 						'bad name'  => [],
 						'emptyIn'   => ['where' => ['field' => 'status', 'in' => []]],
 						'badField'  => ['where' => ['field' => 'a b', 'in' => ['x']]],
+						'replyTime' => [
+							'since'   => ['field' => 'occurredAt', 'period' => 'month'],
+							'average' => ['from' => 'occurredAt', 'to' => 'firstResponseAt'],
+						],
+						'rating'    => ['mean' => ['field' => 'satisfaction']],
+						'halfAvg'   => ['average' => ['from' => 'occurredAt']],
+						'badAvg'    => ['average' => ['from' => 'a b', 'to' => 'firstResponseAt']],
 					],
 				],
 				[
@@ -528,6 +536,11 @@ class PortalBlockNotesTest extends TestCase {
 					'where' => ['field' => 'status', 'in' => ['resolved', 'closed']],
 					'since' => ['field' => 'occurredAt', 'period' => 'month'],
 				],
+				'replyTime' => [
+					'since'   => ['field' => 'occurredAt', 'period' => 'month'],
+					'average' => ['from' => 'occurredAt', 'to' => 'firstResponseAt'],
+				],
+				'rating'    => ['mean' => ['field' => 'satisfaction']],
 			],
 			actual: $notes[0]['counts']
 		);
