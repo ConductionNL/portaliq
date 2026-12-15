@@ -109,7 +109,10 @@ class PortalBlockNotes {
 
 		$collection = $this->text(value: ($note['collection'] ?? ''), length: self::LABEL_LENGTH);
 		$words      = $this->words(words: $note);
-		if (preg_match('/^[A-Za-z][A-Za-z0-9_-]*$/', $collection) !== 1 || isset($words['text']) === false) {
+		$widget     = $this->widget(widget: ($note['widget'] ?? null));
+		if (preg_match('/^[A-Za-z][A-Za-z0-9_-]*$/', $collection) !== 1
+			|| (isset($words['text']) === false && $widget === null)
+		) {
 			return null;
 		}
 
@@ -138,6 +141,9 @@ class PortalBlockNotes {
 		}
 
 		$one = array_merge($one, $this->placing(note: $note), $this->filling(note: $note));
+		if ($widget !== null) {
+			$one['widget'] = $widget;
+		}
 
 		$translations = $this->translations(translations: ($note['translations'] ?? null));
 		if ($translations !== []) {
@@ -146,6 +152,50 @@ class PortalBlockNotes {
 
 		return $one;
 	}//end note()
+
+	/**
+	 * The live widget a side-column note draws under its title (board
+	 * commonground/PtTickets "Storingen en onderhoud"): a public site
+	 * widget by its key (`nl...`) and its props, each a plain value under a
+	 * plain name. Null without a well-formed key.
+	 *
+	 * @param mixed $widget The note's `widget`.
+	 *
+	 * @return array{widgetKey: string, props: array<string, string|int|float|bool>}|null The widget.
+	 *
+	 * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+	 */
+	private function widget(mixed $widget): ?array {
+		if (is_array($widget) === false || array_is_list($widget) === true) {
+			return null;
+		}
+
+		$key = $this->text(value: ($widget['widgetKey'] ?? ''), length: self::LABEL_LENGTH);
+		if (preg_match('/^nl[A-Z][A-Za-z0-9_]*$/', $key) !== 1) {
+			return null;
+		}
+
+		$props = [];
+		$given = ($widget['props'] ?? []);
+		if (is_array($given) === true) {
+			foreach ($given as $name => $value) {
+				if (is_string($name) === false || preg_match('/^[A-Za-z][A-Za-z0-9_]{0,63}$/', $name) !== 1) {
+					continue;
+				}
+
+				if (is_string($value) === true) {
+					$props[$name] = $this->text(value: $value, length: self::LABEL_LENGTH);
+					continue;
+				}
+
+				if (is_bool($value) === true || is_int($value) === true || is_float($value) === true) {
+					$props[$name] = $value;
+				}
+			}
+		}
+
+		return ['widgetKey' => $key, 'props' => $props];
+	}//end widget()
 
 	/**
 	 * Where the note stands: the block's `type` when the note is for one

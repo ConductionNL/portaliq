@@ -492,3 +492,50 @@ test('the page opens a form behind a button from a note, and the block opens it'
 	const block = read('src/site/components/c/ActionBlock.vue')
 	assert.match(block, /v-if="!block\.behindButton \|\| open"[^>]*ref="form"/)
 })
+
+// A side-column note may draw a live widget under its title (board
+// commonground/PtTickets "Storingen en onderhoud": the environment's state).
+// @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+test('an aside note keeps a public widget, by key and props', async () => {
+	const { asideNotesFor, noteWidgetOf } = await import('../src/site/components/mijn/blockNotes.js')
+	const note = {
+		app: 'pipelinq',
+		collection: 'clientRequests',
+		type: 'collection',
+		place: 'aside',
+		title: 'Storingen en onderhoud',
+		widget: { widgetKey: 'nlOwnHealth', props: { app: 'stackiq', collection: 'clientEnvironmentChecks', summaryOnly: true } },
+	}
+	const where = { app: 'pipelinq', blocks: [{ type: 'collection', collection: 'clientRequests' }] }
+	const [shown] = asideNotesFor([note], where, 'nl')
+	assert.deepEqual(shown.widget, {
+		id: 'note-nlOwnHealth',
+		widgetKey: 'nlOwnHealth',
+		props: { app: 'stackiq', collection: 'clientEnvironmentChecks', summaryOnly: true },
+	})
+	assert.equal(shown.title, 'Storingen en onderhoud')
+	// Without a widget the same note has no text and is not drawn.
+	assert.deepEqual(asideNotesFor([{ ...note, widget: undefined }], where, 'nl'), [])
+	// An editor-only or unknown-shaped key draws nothing.
+	assert.equal(noteWidgetOf({ widget: { widgetKey: 'mijnCases' } }), null)
+	assert.equal(noteWidgetOf({ widget: { widgetKey: '' } }), null)
+	assert.equal(noteWidgetOf({ widget: ['nlOwnHealth'] }), null)
+	assert.deepEqual(noteWidgetOf({ widget: { widgetKey: 'nlOwnChanges', props: [1] } }).props, {})
+})
+
+test('mijn-commonground puts the environment state beside the tickets', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+	const note = site.portal.blockNotes.find((one) => one.title === 'Storingen en onderhoud')
+	assert.ok(note, 'the note is configured')
+	assert.equal(note.place, 'aside')
+	assert.equal(note.collection, 'clientRequests')
+	assert.equal(note.widget.widgetKey, 'nlOwnHealth')
+	assert.equal(note.widget.props.summaryOnly, true)
+	assert.equal(note.translations.en.title, 'Outages and maintenance')
+})
+
+test('the side column hands the note its widget', () => {
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	assert.match(page, /<GridFreeWidget\s+v-if="note\.widget"/)
+	assert.match(read('src/site/components/mijn/BlockNote.vue'), /<slot \/>/)
+})
