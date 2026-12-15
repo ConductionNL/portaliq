@@ -55,6 +55,27 @@
 				}
 			}
 		},
+		"inboxSplit": {
+			"tabs": [
+				"all",
+				"unread"
+			],
+			"tabNames": {
+				"all": "Alles",
+				"unread": "Ongelezen"
+			},
+			"tabNamesByLanguage": {
+				"en": {
+					"all": "All",
+					"unread": "Unread"
+				}
+			},
+			"itemSender": true,
+			"fromLine": true,
+			"bodyBubble": true,
+			"reply": true,
+			"endActions": false
+		},
 		"headerTools": {
 			"accountMenu": true,
 			"notifications": "/mijn/inbox"
