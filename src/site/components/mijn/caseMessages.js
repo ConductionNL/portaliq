@@ -96,7 +96,7 @@ export function askBlockOf(block, tr) {
  * @param {(text: string) => string} tr The translator.
  * @param {string|number|null|undefined} rowId The picked row's id.
  * @return {object|null} The cta, or null without an ask action or a picked row.
- * @spec openspec/changes/portal-ticket-conversation-on-the-list/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-on-a-list-page-follows-the-picked-row
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-on-a-list-page-follows-the-picked-row
  */
 export function askBlockForRow(block, tr, rowId) {
 	const ask = askBlockOf(block, tr)

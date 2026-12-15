@@ -55,6 +55,7 @@
 				     name, read out through its own label. -->
 				<a
 					class="ac-c-navigation__link-container pq-menu__link"
+					:class="{ 'pq-menu__link--counted': item.badge }"
 					:href="item.href || item.link"
 					:aria-current="currentOf(item.link, item.exact)"
 					:aria-expanded="
@@ -87,6 +88,7 @@
 						class="ac-c-navigation__li pq-menu__item">
 						<a
 							class="ac-c-navigation__link-container pq-menu__link pq-menu__link--child"
+							:class="{ 'pq-menu__link--counted': child.badge }"
 							:href="child.href || child.link"
 							:aria-current="
 								isCurrent(child.link) ? 'page' : undefined
@@ -279,6 +281,18 @@ export default {
 .pq-menu__link:focus-visible {
 	outline: 2px solid var(--pq-focus-color, #1a1a1a);
 	outline-offset: 2px;
+}
+
+/*
+ * A COUNT SITS BESIDE ITS NAME. The design system draws the link and its
+ * label as blocks, so a badge after the label wrapped under it and lifted
+ * the name out of line with the other items (Tickets 3, board
+ * conduction/PtHeader). A counted link is one row, centred; its padding
+ * stays the design system's.
+ */
+.pq-menu__link--counted {
+	display: flex;
+	align-items: center;
 }
 
 /* The unread count beside a menu item: the design system's own badge tokens,

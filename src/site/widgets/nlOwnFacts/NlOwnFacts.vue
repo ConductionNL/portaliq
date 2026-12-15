@@ -74,7 +74,7 @@ export default {
 	mixins: [ownRows],
 
 	props: {
-		/** The facts to show: `{field, label, link?}`, link being the label of a link that opens the value. */
+		/** The facts to show: `{field, label, labels?, link?, render?}`, link being the label of a link that opens the value, labels the label per language, render `currency` or `date`. */
 		fields: { type: Array, default: () => [] },
 	},
 
@@ -92,7 +92,8 @@ export default {
 		 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-environment-page-states-the-facts-of-the-environment-req-ces-002
 		 */
 		items() {
-			return factItems(this.record, authoredFacts(this.fields))
+			const locale = this.mijn?.locale || this.locale
+			return factItems(this.record, authoredFacts(this.fields, locale), locale)
 		},
 
 		/**

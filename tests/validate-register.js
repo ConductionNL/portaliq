@@ -13,6 +13,8 @@
 //     exist as a file under lib/ (scholiq's missing CoursePublishGuard)
 //   - lifecycle transition `to`/`from` states that aren't declared anywhere
 //   - duplicate slugs across schemas
+//   - a property whose type is a list such as ["object", "array"]
+//     (OpenRegister refuses the whole schema on import)
 //
 // Optional deep check: if OR_BASE_URL + OR_BASIC_AUTH env vars are set, POST
 // the register to OpenRegister's schema-validation endpoint. Skipped by default
@@ -92,6 +94,17 @@ function collectRequires(node, acc) {
 			collectRequires(v, acc)
 		}
 	}
+}
+
+function collectTypeLists(node, at, acc) {
+	if (node === null || typeof node !== 'object') return
+	if (Array.isArray(node)) {
+		node.forEach((n, i) => collectTypeLists(n, `${at}[${i}]`, acc))
+		return
+	}
+	if (Array.isArray(node.type))
+		acc.push(`${at}: type ${JSON.stringify(node.type)}`)
+	for (const [k, v] of Object.entries(node)) collectTypeLists(v, `${at}/${k}`, acc)
 }
 
 function lifecycleStates(lc) {
@@ -231,6 +244,12 @@ function validateRegister(file, errors, warnings) {
 		lintSchemaSlug(at, name, s, slugSeen, errors)
 		lintSchemaShape(at, s, errors, warnings)
 		lintSchemaLifecycle(at, s, phpIndex, errors, warnings)
+		const typeLists = []
+		collectTypeLists(s.properties, '', typeLists)
+		for (const t of typeLists)
+			errors.push(
+				`${at}: one type per property, OpenRegister refuses the schema on import (${t})`,
+			)
 		void lifecycleStates // (helper retained for future deeper checks)
 	}
 }
