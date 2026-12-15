@@ -176,6 +176,7 @@ test('a field config format writes a plate with its dashes and an amount in euro
 	assert.equal(formatCell('GZ482K', fields[0].render, { locale: 'nl', t }), 'GZ-482-K')
 	assert.equal(formatCell('not a plate', 'nl-licence-plate', { locale: 'nl', t }), 'not a plate')
 	assert.equal(formatRender({ format: 'eur' }), 'currency')
+	assert.equal(formatRender({ format: 'date' }), 'date', 'a moment the card has no column for reads as a date')
 	assert.equal(formatRender({}), '')
 	assert.equal(formatRender(null), '')
 	const derived = deriveColumns({ fieldConfigs: collection.fieldConfigs }, [{ kenteken: 'GZ482K' }])
