@@ -17,6 +17,7 @@
 //
 // @spec openspec/specs/site-portal-parity/spec.md#requirement-a-collection-table-must-follow-the-declared-columns-req-srp-015
 
+import { readsEnglish } from '../../../shared/readingLanguage.js'
 import { DAY_AND_MINUTE } from '../../lib/dayAndMinute.js'
 import { plateWithDashes } from '../../lib/licencePlate.js'
 import { addressLine } from '../../lib/postalAddress.js'
@@ -679,7 +680,63 @@ export function ibanGroups(value) {
 	return compact.match(/.{1,4}/g)?.join(' ') ?? ''
 }
 
+/**
+ * A `meter` value read as {progress, paused, state}: a number is the progress
+ * itself, an object carries `progress` (0-100) and may carry `paused` and
+ * `state` (board conduction/PtTicket 'Afspraak', PtTickets agreement bar).
+ * Anything else, or an object without a progress, is no meter.
+ *
+ * @param {unknown} value The value.
+ * @return {{progress: number, paused: boolean, state: string}|null}
+ * @spec openspec/changes/meter-render/specs/portal-contribution-contract/spec.md#requirement-a-column-may-draw-its-value-as-a-meter
+ */
+export function meterOf(value) {
+	const raw =
+		value !== null && typeof value === 'object' ? value.progress : value
+	if (raw === null || raw === undefined || raw === '') {
+		return null
+	}
+	const progress = Number(raw)
+	if (!Number.isFinite(progress)) {
+		return null
+	}
+	const paused = typeof value === 'object' && value.paused === true
+	const state =
+		typeof value === 'object' && typeof value.state === 'string'
+			? value.state
+			: ''
+	return {
+		progress: Math.max(0, Math.min(100, Math.round(progress))),
+		paused,
+		state,
+	}
+}
+
+/** The word a paused meter adds, by reading language. */
+const METER_PAUSED = { nl: 'gepauzeerd', en: 'paused' }
+
+/**
+ * A meter's text: "55%", or "55%, gepauzeerd" while the clock stands still.
+ *
+ * @param {unknown} value The value.
+ * @param {object} context How to write it.
+ * @param {string} context.locale The language.
+ * @return {string}
+ * @spec openspec/changes/meter-render/specs/portal-contribution-contract/spec.md#requirement-a-column-may-draw-its-value-as-a-meter
+ */
+export function meterText(value, { locale }) {
+	const meter = meterOf(value)
+	if (meter === null) {
+		return ''
+	}
+	const word = readsEnglish(String(locale || 'nl').toLowerCase())
+		? METER_PAUSED.en
+		: METER_PAUSED.nl
+	return meter.paused ? `${meter.progress}%, ${word}` : `${meter.progress}%`
+}
+
 const RENDERED = {
+	meter: (value, { locale }) => meterText(value, { locale }),
 	boolean: (value, { t }) => (value ? t('Yes') : t('No')),
 	date: (value, { locale }) => formatMoment(value, false, locale),
 	datetime: (value, { locale }) => formatMoment(value, true, locale),

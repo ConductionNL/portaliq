@@ -146,6 +146,11 @@
 							:class="`pq-collection-table__badge--${badge(row, column)}`">
 							{{ cellText(row, column) }}
 						</span>
+						<MeterValue
+							v-else-if="column.render === 'meter'"
+							:value="row[column.field]"
+							:locale="locale"
+							compact />
 						<QrValue
 							v-else-if="column.render === 'qr'"
 							:value="String(row[column.field] ?? '')"
@@ -213,6 +218,7 @@
 
 <script>
 import DataBadge from '../mijn/DataBadge.vue'
+import MeterValue from './MeterValue.vue'
 import QrValue from './QrValue.vue'
 import { unavailableReason } from '../../../shared/rowAction.js'
 import {
@@ -251,7 +257,7 @@ import { collectionSums } from './sums.js'
 export default {
 	name: 'CollectionTable',
 
-	components: { DataBadge, QrValue },
+	components: { DataBadge, MeterValue, QrValue },
 
 	props: {
 		/** The collection: `id`, `kind`, `columns`. */
