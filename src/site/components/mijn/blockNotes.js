@@ -145,7 +145,36 @@ export function asideNotesFor(notes, where, locale) {
 }
 
 /**
- * One note in the page language, or null without a text. A text of several
+ * The live widget a side-column note draws under its title (`widget`,
+ * board commonground/PtTickets "Storingen en onderhoud": the environment's
+ * state from stackiq), as a free placement `{id, widgetKey, props}`, or
+ * null. Only a public site widget: a key that names an editor-only `mijn`
+ * block, or no key, draws nothing; the props are the widget's own fields.
+ *
+ * @param {object} note The note.
+ * @return {{id: string, widgetKey: string, props: object}|null} The placement.
+ * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+ */
+export function noteWidgetOf(note) {
+	const widget = note?.widget
+	if (!widget || typeof widget !== 'object' || Array.isArray(widget)) {
+		return null
+	}
+	const key = typeof widget.widgetKey === 'string' ? widget.widgetKey.trim() : ''
+	if (!/^nl[A-Z]\w*$/.test(key)) {
+		return null
+	}
+	const props =
+		widget.props
+		&& typeof widget.props === 'object'
+		&& !Array.isArray(widget.props)
+			? widget.props
+			: {}
+	return { id: `note-${key}`, widgetKey: key, props }
+}
+
+/**
+ * One note in the page language, or null without a text or a widget. A text of several
  * lines also comes as `lines` (absent otherwise), one per non-empty line, so a note can read
  * as a short list ("Uw rechten").
  *
@@ -158,7 +187,8 @@ function noteIn(note, locale) {
 		return null
 	}
 	const words = wordsIn(note, locale)
-	if (words.text === '') {
+	const widget = noteWidgetOf(note)
+	if (words.text === '' && widget === null) {
 		return null
 	}
 	const route = String(note.route || '').trim()
@@ -181,6 +211,9 @@ function noteIn(note, locale) {
 	}
 	if (action !== '') {
 		shaped.action = action
+	}
+	if (widget !== null) {
+		shaped.widget = widget
 	}
 	// A note filled from the open record keeps what it needs to be filled:
 	// its figure, how its lines draw and the term it counts.

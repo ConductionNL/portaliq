@@ -4320,6 +4320,29 @@
                                     "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$",
                                     "description": "A note without a link route: its label draws as an outlined button that opens the call to action of the page with this action, as a record head button for that action does. Without such a head button on the page the note draws no button.",
                                     "example": "replyToMessage"
+                                },
+                                "widget": {
+                                    "type": "object",
+                                    "description": "In the side column (place aside): a live public site widget the note draws under its title, above its text, such as the state of the visitor's own environment. `widgetKey` names the widget (nl...), `props` its fields as plain values. A key the public site does not know draws nothing.",
+                                    "properties": {
+                                        "widgetKey": {
+                                            "type": "string",
+                                            "pattern": "^nl[A-Z][A-Za-z0-9_]*$",
+                                            "maxLength": 80,
+                                            "example": "nlOwnHealth"
+                                        },
+                                        "props": {
+                                            "type": "object",
+                                            "example": {
+                                                "app": "stackiq",
+                                                "collection": "clientEnvironmentChecks",
+                                                "summaryOnly": true
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "widgetKey"
+                                    ]
                                 }
                             },
                             "required": [

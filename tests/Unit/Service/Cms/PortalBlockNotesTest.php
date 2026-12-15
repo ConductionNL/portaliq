@@ -373,7 +373,13 @@ class PortalBlockNotesTest extends TestCase {
 				)
 			);
 
-			$this->assertCount(expectedCount: 2, haystack: $notes, message: $site);
+			// The commonground portal adds 'Storingen en onderhoud' with the live state.
+			$expected = 2;
+			if ($site === 'mijn-commonground') {
+				$expected = 3;
+			}
+
+			$this->assertCount(expectedCount: $expected, haystack: $notes, message: $site);
 			foreach ($notes as $note) {
 				$this->assertSame(
 					expected: ['pipelinq', 'clientRequests', 'collection', 'aside'],
@@ -390,4 +396,52 @@ class PortalBlockNotesTest extends TestCase {
 		}
 	}//end testTheClientPortalsPutTheirTicketSideColumnBesideTheList()
 
+
+	/**
+	 * A side-column note may draw a live widget (board commonground/PtTickets
+	 * "Storingen en onderhoud"): a public key and plain props are kept, a
+	 * note with only a widget stands, anything else in it is dropped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+	 */
+	public function testAnAsideNoteKeepsAPublicWidgetWithPlainProps(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'collection' => 'clientRequests',
+					'place'      => 'aside',
+					'title'      => 'Storingen en onderhoud',
+					'widget'     => [
+						'widgetKey' => 'nlOwnHealth',
+						'props'     => [
+							'app'         => 'stackiq',
+							'summaryOnly' => true,
+							'limit'       => 3,
+							'nested'      => ['dropped'],
+							'bad name'    => 'dropped',
+						],
+					],
+				],
+				['collection' => 'clientRequests', 'widget' => ['widgetKey' => 'mijnCases']],
+				['collection' => 'clientRequests', 'widget' => ['nlOwnHealth']],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				[
+					'collection' => 'clientRequests',
+					'title'      => 'Storingen en onderhoud',
+					'place'      => 'aside',
+					'widget'     => [
+						'widgetKey' => 'nlOwnHealth',
+						'props'     => ['app' => 'stackiq', 'summaryOnly' => true, 'limit' => 3],
+					],
+				],
+			],
+			actual: $notes
+		);
+	}//end testAnAsideNoteKeepsAPublicWidgetWithPlainProps()
 }//end class
