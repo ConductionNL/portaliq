@@ -14,6 +14,30 @@
 
 export default {
 	nl: {
+		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
+		'Planned: {what}.': 'Gepland: {what}.',
+		'No maintenance planned.': 'Geen onderhoud gepland.',
+		'{day} {time}': '{day} {time} uur',
+		'{hours}:{minutes}': '{hours}.{minutes}',
+		'update to {version}': 'update naar {version}',
+		'{count} minutes': '{count} minuten',
+		'1 minute': '1 minuut',
+		'without downtime': 'zonder onderbreking',
+		// board conduction/PtTeam: the notice switches
+		'A new message': 'Een nieuw bericht',
+		'By e-mail, as soon as it arrives': 'Per e-mail, zodra het binnenkomt',
+		'A change on your request': 'Een wijziging in je verzoek',
+		'By e-mail, when its status changes': 'Per e-mail, als de status verandert',
+		News: 'Nieuws',
+		'Releases and news, at most once a month':
+			'Releases en nieuws, hooguit eens per maand',
+		'Your choices are saved.': 'Je keuzes zijn bewaard.',
+		'Your choices could not be saved. Try again.':
+			'Je keuzes konden niet worden bewaard. Probeer het opnieuw.',
+		// board conduction/PtTeam: the own account card
+		'E-mail address': 'E-mailadres',
+		"Comes from your organisation's account.":
+			'Komt uit het account van je organisatie.',
 		// site-nlds-widget-palette T9: a Mijn omgeving widget, signed out
 		'Sign in to see this.': 'Log in om dit te zien.',
 		'Sign in': 'Inloggen',
@@ -86,6 +110,15 @@ export default {
 			'Alleen een beheerder ziet het team.',
 		'Make administrator': 'Maak beheerder',
 		'Make member': 'Maak lid',
+		// board conduction/PtTeam: the team table's heads and what each role may
+		Name: 'Naam',
+		May: 'Mag',
+		'Last active': 'Laatst actief',
+		Action: 'Actie',
+		'Everything, the team too': 'Alles, ook het team',
+		'Everything except the team': 'Alles behalve het team',
+		'Not signed in yet': 'Nog niet ingelogd',
+		"That's you": 'Dat ben jij',
 		'Withdraw access': 'Toegang intrekken',
 		'The change could not be saved.': 'De wijziging kon niet worden opgeslagen.',
 		// client-organisation-users task 3: invite a colleague (REQ-COU-003)
@@ -245,6 +278,30 @@ export default {
 		'{value} of {total} {label}': '{value} van {total} {label}',
 	},
 	en: {
+		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
+		'Planned: {what}.': 'Planned: {what}.',
+		'No maintenance planned.': 'No maintenance planned.',
+		'{day} {time}': '{day} {time}',
+		'{hours}:{minutes}': '{hours}:{minutes}',
+		'update to {version}': 'update to {version}',
+		'{count} minutes': '{count} minutes',
+		'1 minute': '1 minute',
+		'without downtime': 'without downtime',
+		// board conduction/PtTeam: the notice switches
+		'A new message': 'A new message',
+		'By e-mail, as soon as it arrives': 'By e-mail, as soon as it arrives',
+		'A change on your request': 'A change on your request',
+		'By e-mail, when its status changes': 'By e-mail, when its status changes',
+		News: 'News',
+		'Releases and news, at most once a month':
+			'Releases and news, at most once a month',
+		'Your choices are saved.': 'Your choices are saved.',
+		'Your choices could not be saved. Try again.':
+			'Your choices could not be saved. Try again.',
+		// board conduction/PtTeam: the own account card
+		'E-mail address': 'E-mail address',
+		"Comes from your organisation's account.":
+			"Comes from your organisation's account.",
 		'Sign in to see this.': 'Sign in to see this.',
 		'Sign in': 'Sign in',
 		'There is nothing to show here yet.': 'There is nothing to show here yet.',
@@ -316,6 +373,15 @@ export default {
 			'Only an administrator sees the team.',
 		'Make administrator': 'Make administrator',
 		'Make member': 'Make member',
+		// board conduction/PtTeam: the team table's heads and what each role may
+		Name: 'Name',
+		May: 'May',
+		'Last active': 'Last active',
+		Action: 'Action',
+		'Everything, the team too': 'Everything, the team too',
+		'Everything except the team': 'Everything except the team',
+		'Not signed in yet': 'Not signed in yet',
+		"That's you": "That's you",
 		'Withdraw access': 'Withdraw access',
 		'The change could not be saved.': 'The change could not be saved.',
 		// client-organisation-users task 3: invite a colleague (REQ-COU-003)
@@ -467,6 +533,30 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	fr: {
+		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
+		'Planned: {what}.': 'Prévu : {what}.',
+		'No maintenance planned.': 'Aucune maintenance prévue.',
+		'{day} {time}': '{day} à {time}',
+		'{hours}:{minutes}': '{hours} h {minutes}',
+		'update to {version}': 'mise à jour vers {version}',
+		'{count} minutes': '{count} minutes',
+		'1 minute': '1 minute',
+		'without downtime': 'sans interruption',
+		// board conduction/PtTeam: the notice switches
+		'A new message': 'Un nouveau message',
+		'By e-mail, as soon as it arrives': 'Par e-mail, dès son arrivée',
+		'A change on your request': 'Un changement de votre demande',
+		'By e-mail, when its status changes': 'Par e-mail, quand son statut change',
+		News: 'Actualités',
+		'Releases and news, at most once a month':
+			'Versions et actualités, au plus une fois par mois',
+		'Your choices are saved.': 'Vos choix sont enregistrés.',
+		'Your choices could not be saved. Try again.':
+			"Vos choix n'ont pas pu être enregistrés. Réessayez.",
+		// board conduction/PtTeam: the own account card
+		'E-mail address': 'Adresse e-mail',
+		"Comes from your organisation's account.":
+			'Vient du compte de votre organisation.',
 		'Sign in to see this.': 'Connectez-vous pour voir ceci.',
 		'Sign in': 'Se connecter',
 		'There is nothing to show here yet.': "Il n'y a encore rien à afficher ici.",
@@ -538,6 +628,15 @@ export default {
 			"Seul un administrateur voit l'équipe.",
 		'Make administrator': 'Nommer administrateur',
 		'Make member': 'Nommer membre',
+		// board conduction/PtTeam: the team table's heads and what each role may
+		Name: 'Nom',
+		May: 'Peut',
+		'Last active': 'Dernière activité',
+		Action: 'Action',
+		'Everything, the team too': "Tout, l'équipe aussi",
+		'Everything except the team': "Tout sauf l'équipe",
+		'Not signed in yet': 'Pas encore connecté',
+		"That's you": "C'est vous",
 		'Withdraw access': "Retirer l'accès",
 		'The change could not be saved.':
 			"La modification n'a pas pu être enregistrée.",
@@ -695,6 +794,31 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	de: {
+		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
+		'Planned: {what}.': 'Geplant: {what}.',
+		'No maintenance planned.': 'Keine Wartung geplant.',
+		'{day} {time}': '{day} um {time} Uhr',
+		'{hours}:{minutes}': '{hours}:{minutes}',
+		'update to {version}': 'Update auf {version}',
+		'{count} minutes': '{count} Minuten',
+		'1 minute': '1 Minute',
+		'without downtime': 'ohne Unterbrechung',
+		// board conduction/PtTeam: the notice switches
+		'A new message': 'Eine neue Nachricht',
+		'By e-mail, as soon as it arrives': 'Per E-Mail, sobald sie eintrifft',
+		'A change on your request': 'Eine Änderung an Ihrer Anfrage',
+		'By e-mail, when its status changes':
+			'Per E-Mail, wenn sich der Status ändert',
+		News: 'Neuigkeiten',
+		'Releases and news, at most once a month':
+			'Releases und Neuigkeiten, höchstens einmal im Monat',
+		'Your choices are saved.': 'Ihre Auswahl ist gespeichert.',
+		'Your choices could not be saved. Try again.':
+			'Ihre Auswahl konnte nicht gespeichert werden. Versuchen Sie es erneut.',
+		// board conduction/PtTeam: the own account card
+		'E-mail address': 'E-Mail-Adresse',
+		"Comes from your organisation's account.":
+			'Kommt aus dem Konto Ihrer Organisation.',
 		'Sign in to see this.': 'Melden Sie sich an, um dies zu sehen.',
 		'Sign in': 'Anmelden',
 		'There is nothing to show here yet.': 'Hier gibt es noch nichts anzuzeigen.',
@@ -767,6 +891,15 @@ export default {
 			'Nur ein Administrator sieht das Team.',
 		'Make administrator': 'Zum Administrator machen',
 		'Make member': 'Zum Mitglied machen',
+		// board conduction/PtTeam: the team table's heads and what each role may
+		Name: 'Name',
+		May: 'Darf',
+		'Last active': 'Zuletzt aktiv',
+		Action: 'Aktion',
+		'Everything, the team too': 'Alles, auch das Team',
+		'Everything except the team': 'Alles außer dem Team',
+		'Not signed in yet': 'Noch nicht angemeldet',
+		"That's you": 'Das bist du',
 		'Withdraw access': 'Zugang entziehen',
 		'The change could not be saved.':
 			'Die Änderung konnte nicht gespeichert werden.',

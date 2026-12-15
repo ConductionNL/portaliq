@@ -34,11 +34,15 @@ export const metaOf = {
 		{ name: 'heading', kind: 'string', label: 'Kop boven de lijst' },
 		{ name: 'intro', kind: 'text', label: 'Regel onder de kop' },
 		{ name: 'items', kind: 'json', label: 'Regels zonder link, voor de links' },
-		{ name: 'links', kind: 'json', label: 'Links (tekst, adres, uitleg)' },
+		{
+			name: 'links',
+			kind: 'json',
+			label: 'Links (tekst, adres, uitleg; current: true markeert deze pagina)',
+		},
 		{
 			name: 'display',
 			kind: 'string',
-			label: 'Weergave: plain, card, tinted, inverse, accent of grid (kaarten met zoeken)',
+			label: 'Weergave: plain, card, tinted, inverse, accent, grid (kaarten met zoeken) of side (zijmenu, de link met current: true is deze pagina)',
 		},
 		{
 			name: 'groups',

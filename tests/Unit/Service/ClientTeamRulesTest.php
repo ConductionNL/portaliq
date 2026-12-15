@@ -90,7 +90,7 @@ class ClientTeamRulesTest extends TestCase {
 
 	public function testTeamViewListsPeopleWithRoleAndSeatsInUse(): void {
 		$team = [
-			['subjectRef' => 'fatima', 'displayName' => 'Fatima', 'clientRole' => 'administrator', 'lastLoginAt' => '2026-12-14T08:00:00+00:00'],
+			['subjectRef' => 'fatima', 'displayName' => 'Fatima', 'email' => 'f.elidrissi@zuiddrecht.nl', 'clientRole' => 'administrator', 'lastLoginAt' => '2026-12-14T08:00:00+00:00'],
 			['subjectRef' => 'bram', 'displayName' => 'Bram'],
 		];
 		$view = $this->rules->teamView($team, 10);
@@ -99,6 +99,22 @@ class ClientTeamRulesTest extends TestCase {
 		$this->assertSame('administrator', $view['people'][0]['role']);
 		$this->assertSame('member', $view['people'][1]['role']);
 		$this->assertSame('', $view['people'][1]['lastActive']);
+		$this->assertSame('f.elidrissi@zuiddrecht.nl', $view['people'][0]['email']);
+		$this->assertSame('', $view['people'][1]['email']);
+		$this->assertFalse($view['people'][0]['self']);
+	}
+
+	public function testTeamViewMarksTheVisitorsOwnRow(): void {
+		$team = [
+			['subjectRef' => 'fatima', 'clientRole' => 'administrator'],
+			['subjectRef' => 'bram'],
+			['displayName' => 'No reference'],
+		];
+		$view = $this->rules->teamView($team, null, 0, 'fatima');
+		$this->assertTrue($view['people'][0]['self']);
+		$this->assertFalse($view['people'][1]['self']);
+		$this->assertFalse($view['people'][2]['self']);
+		$this->assertFalse($this->rules->teamView($team, null, 0, '')['people'][2]['self']);
 	}
 
 	public function testOpenInvitationsCountAgainstTheSeats(): void {

@@ -109,7 +109,10 @@ class PortalBlockNotes {
 
 		$collection = $this->text(value: ($note['collection'] ?? ''), length: self::LABEL_LENGTH);
 		$words      = $this->words(words: $note);
-		if (preg_match('/^[A-Za-z][A-Za-z0-9_-]*$/', $collection) !== 1 || isset($words['text']) === false) {
+		$widget     = (new PortalNoteWidget())->projectAll(widget: ($note['widget'] ?? null));
+		if (preg_match('/^[A-Za-z][A-Za-z0-9_-]*$/', $collection) !== 1
+			|| (isset($words['text']) === false && $widget === null)
+		) {
 			return null;
 		}
 
@@ -137,7 +140,13 @@ class PortalBlockNotes {
 			unset($one['label']);
 		}
 
-		$one = array_merge($one, $this->placing(note: $note), $this->filling(note: $note));
+		$one = array_merge(
+			$one,
+			$this->placing(note: $note),
+			$this->filling(note: $note),
+			array_filter(['widget' => $widget]),
+			$this->counting(note: $note)
+		);
 
 		$translations = $this->translations(translations: ($note['translations'] ?? null));
 		if ($translations !== []) {
@@ -261,6 +270,119 @@ class PortalBlockNotes {
 
 		return $out;
 	}//end filling()
+
+	/**
+	 * The placeholders the note counts over its collection's rows on the
+	 * page, well formed: `counts: {name: {where?: {field, in}, since?:
+	 * {field, period: month}, average?: {from, to}, mean?: {field}}}` (board
+	 * conduction/PtTickets "Deze maand"; `average` reads the mean time
+	 * between two moments of the rows, "Reactietijd"; `mean` the mean of a
+	 * number, "Tevredenheid").
+	 * A count with a malformed part is left out.
+	 *
+	 * @param array<string, mixed> $note The note as stored.
+	 *
+	 * @return array<string, mixed> `['counts' => ...]`, or nothing.
+	 *
+	 * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+	 */
+	private function counting(array $note): array {
+		$counts = ($note['counts'] ?? null);
+		if (is_array($counts) === false || array_is_list($counts) === true) {
+			return [];
+		}
+
+		$out = [];
+		foreach (array_slice($counts, 0, 8, true) as $name => $count) {
+			$one = $this->count(name: $name, count: $count);
+			if ($one !== null) {
+				$out[$name] = $one;
+			}
+		}
+
+		if ($out === []) {
+			return [];
+		}
+
+		return ['counts' => $out];
+	}//end counting()
+
+	/**
+	 * One count, or null when its name or a part is malformed.
+	 *
+	 * @param mixed $name  The placeholder name.
+	 * @param mixed $count The count as stored.
+	 *
+	 * @return array<string, mixed>|null The count.
+	 */
+	private function count(mixed $name, mixed $count): ?array {
+		if (is_string($name) === false || preg_match('/^[A-Za-z][A-Za-z0-9_]{0,31}$/', $name) !== 1 || is_array($count) === false) {
+			return null;
+		}
+
+		$one = [];
+		if (array_key_exists('where', $count) === true) {
+			$where = $count['where'];
+			if (is_array($where) === false
+				|| is_string(($where['field'] ?? null)) === false
+				|| $this->isField(name: $where['field']) === false
+				|| is_array(($where['in'] ?? null)) === false
+				|| $where['in'] === []
+			) {
+				return null;
+			}
+
+			$values       = array_map(
+				fn (mixed $value): string => match (is_scalar($value)) {
+					true => (string) $value,
+					false => '',
+				},
+				array_slice(array_values($where['in']), 0, 12)
+			);
+			$one['where'] = ['field' => $where['field'], 'in' => $values];
+		}
+
+		if (array_key_exists('since', $count) === true) {
+			$since = $count['since'];
+			if (is_array($since) === false
+				|| is_string(($since['field'] ?? null)) === false
+				|| $this->isField(name: $since['field']) === false
+				|| ($since['period'] ?? null) !== 'month'
+			) {
+				return null;
+			}
+
+			$one['since'] = ['field' => $since['field'], 'period' => 'month'];
+		}
+
+		if (array_key_exists('average', $count) === true) {
+			$average = $count['average'];
+			if (is_array($average) === false
+				|| is_string(($average['from'] ?? null)) === false
+				|| is_string(($average['to'] ?? null)) === false
+				|| $this->isField(name: $average['from']) === false
+				|| $this->isField(name: $average['to']) === false
+			) {
+				return null;
+			}
+
+			$one['average'] = ['from' => $average['from'], 'to' => $average['to']];
+		}
+
+		if (array_key_exists('mean', $count) === true) {
+			$mean = $count['mean'];
+			if (is_array($mean) === false
+				|| is_string(($mean['field'] ?? null)) === false
+				|| $this->isField(name: $mean['field']) === false
+			) {
+				return null;
+			}
+
+			$one['mean'] = ['field' => $mean['field']];
+		}
+
+		return $one;
+	}//end count()
 
 	/**
 	 * Whether a name is a field name a record may carry.

@@ -10,6 +10,15 @@
 const ROLE_LABELS = { administrator: 'Administrator', member: 'Member' }
 
 /**
+ * What each role may, for the board's "Mag" column (conduction/PtTeam): an
+ * administrator manages the team as well, a member everything else.
+ */
+const ROLE_MAY = {
+	administrator: 'Everything, the team too',
+	member: 'Everything except the team',
+}
+
+/**
  * @param {unknown} value A date-time string from the reader.
  * @param {string} locale The page language.
  * @return {string} The date in the page language, or '' when none.
@@ -49,19 +58,25 @@ export function initialsOf(name) {
  * @param {object|null} team The reader's answer, `{people, seats}`.
  * @param {(key: string, vars?: object) => string} tr The translator.
  * @param {string} locale The page language.
- * @return {Array<{key: string, name: string, initials: string, role: string, active: string}>} One line per person.
+ * @return {Array<{key: string, name: string, email: string, initials: string, role: string, may: string, active: string, self: boolean}>} One line per person; `self` marks the visitor's own row.
  */
 export function teamLines(team, tr, locale) {
 	const people = Array.isArray(team?.people) ? team.people : []
-	return people.map((person, index) => ({
-		key: String(person.subjectRef || index),
-		name: String(person.name || ''),
-		initials: initialsOf(person.name),
-		role: tr(ROLE_LABELS[person.role] || ROLE_LABELS.member),
-		roleKey: person.role === 'administrator' ? 'administrator' : 'member',
-		subjectRef: String(person.subjectRef || ''),
-		active: lastActive(person.lastActive, locale),
-	}))
+	return people.map((person, index) => {
+		const roleKey = person.role === 'administrator' ? 'administrator' : 'member'
+		return {
+			key: String(person.subjectRef || index),
+			name: String(person.name || ''),
+			email: String(person.email || ''),
+			initials: initialsOf(person.name),
+			role: tr(ROLE_LABELS[roleKey]),
+			may: tr(ROLE_MAY[roleKey]),
+			roleKey,
+			subjectRef: String(person.subjectRef || ''),
+			active: lastActive(person.lastActive, locale),
+			self: person.self === true,
+		}
+	})
 }
 
 /**

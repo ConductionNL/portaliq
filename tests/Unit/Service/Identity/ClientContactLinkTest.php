@@ -31,6 +31,7 @@ use OCA\Portaliq\Service\PortalObjectWriter;
 use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
 use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
@@ -155,6 +156,38 @@ class ClientContactLinkTest extends TestCase {
 			'another address'        => [[['id' => 'c1', 'email' => 'someone@zuiddrecht.nl', 'client' => 'a']]],
 		];
 	}//end noSingleClient()
+
+	/**
+	 * Each way the link fails closed names its step, so an empty client
+	 * overview on a demo can be traced to it (env-portal-data-r5).
+	 *
+	 * @dataProvider noLinkReasons
+	 *
+	 * @param array<int, array<string, mixed>> $rows    The contacts the read answers.
+	 * @param array<string, mixed>             $account The account.
+	 * @param string                           $reason  The step the log names.
+	 */
+	public function testALinkThatFailsNamesItsStep(array $rows, array $account, string $reason): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('info')->with($this->stringEndsWith($reason), $this->arrayHasKey('register'));
+		$link = new ClientContactLink(reader: $this->readerAnswering(rows: $rows), accounts: $this->createMock(PortalAccountServiceInterface::class), records: $this->noRecords(), logger: $logger);
+
+		$link->claimsFor(config: ClientLinkConfig::fromPortal(portal: self::PORTAL), account: $account);
+	}//end testALinkThatFailsNamesItsStep()
+
+	/**
+	 * @return array<string, array{0: array<int, array<string, mixed>>, 1: array<string, mixed>, 2: string}>
+	 */
+	public static function noLinkReasons(): array {
+		$one = [['id' => 'c1', 'email' => 'f.elidrissi@zuiddrecht.nl', 'client' => 'a']];
+		return [
+			'unverified'    => [$one, array_replace(self::ACCOUNT, ['verifiedEmail' => false]), 'the account address is not verified'],
+			'no address'    => [$one, array_replace(self::ACCOUNT, ['email' => '']), 'the account has no address'],
+			'no contact'    => [[], self::ACCOUNT, 'no contact carries the address'],
+			'two contacts'  => [array_merge($one, [['id' => 'c2', 'email' => 'f.elidrissi@zuiddrecht.nl', 'client' => 'b']]), self::ACCOUNT, 'more than one contact carries the address'],
+			'no client'     => [[['id' => 'c1', 'email' => 'f.elidrissi@zuiddrecht.nl']], self::ACCOUNT, 'the contact names no client'],
+		];
+	}//end noLinkReasons()
 
 	public function testAReadThatFailsLinksNothing(): void {
 		$reader = $this->createMock(ScopedCollectionReaderInterface::class);

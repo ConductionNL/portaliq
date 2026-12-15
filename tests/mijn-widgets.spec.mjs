@@ -889,7 +889,7 @@ test('the own team block lists the people with role, last activity and seats in 
 	const tr = (key, vars = {}) => Object.entries(vars).reduce((text, [name, value]) => text.split(`{${name}}`).join(String(value)), key)
 	const team = {
 		people: [
-			{ subjectRef: 'a1', name: 'Sanne de Wit', role: 'administrator', lastActive: '2026-12-10T09:30:00Z' },
+			{ subjectRef: 'a1', name: 'Sanne de Wit', email: 's.dewit@example.nl', role: 'administrator', lastActive: '2026-12-10T09:30:00Z' },
 			{ subjectRef: 'b2', name: 'Jaap Bakker', role: 'member', lastActive: '' },
 		],
 		seats: { inUse: 2, limit: 5 },
@@ -913,6 +913,15 @@ test('the own team block lists the people with role, last activity and seats in 
 
 	// Board conduction/PtTeam: each person's initials in the mark before the name.
 	assert.deepEqual(lines.map((line) => line.initials), ['SW', 'JB'])
+
+	// Board conduction/PtTeam: the address under the name and what each role may.
+	assert.deepEqual(lines.map((line) => line.email), ['s.dewit@example.nl', ''])
+	assert.deepEqual(lines.map((line) => line.may), ['Everything, the team too', 'Everything except the team'])
+
+	// Board conduction/PtTeam: the visitor's own row is marked, only when the reader says so.
+	assert.deepEqual(lines.map((line) => line.self), [false, false])
+	const own = teamLines({ people: [{ subjectRef: 'a1', name: 'Sanne', self: true }, { subjectRef: 'b2', self: 'yes' }] }, tr, 'en')
+	assert.deepEqual(own.map((line) => line.self), [true, false])
 })
 
 test('the own team block marks a person with their initials (board conduction/PtTeam)', async () => {

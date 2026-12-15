@@ -124,27 +124,35 @@ class ClientTeamRules {
 	}//end keepsAnAdministrator()
 
 	/**
-	 * The team as the team page shows it: name, role and last activity per
+	 * The team as the team page shows it: name, e-mail address, role and last activity per
 	 * person, and the seats in use against the seats available (null when
 	 * the contract's seat limit is not known). Open invitations count against
-	 * the seats, as they do at invite time.
+	 * the seats, as they do at invite time. The visitor's own row carries
+	 * `self` true, so the page marks it "Dat ben jij" (board conduction/PtTeam).
 	 *
-	 * @param list<array<string, mixed>> $team    The accounts of the organisation with access.
-	 * @param int|null                   $limit   The seats available, null when unknown.
-	 * @param int                        $invited The open invitations of the organisation.
+	 * @param list<array<string, mixed>> $team     The accounts of the organisation with access.
+	 * @param int|null                   $limit    The seats available, null when unknown.
+	 * @param int                        $invited  The open invitations of the organisation.
+	 * @param string                     $actorRef The subject reference of the visitor, '' when unknown.
 	 *
-	 * @return array{people: list<array<string, string>>, seats: array{inUse: int, invited: int, limit: int|null}}
+	 * @return array{
+	 *     people: list<array{subjectRef: string, name: string, email: string, role: string, lastActive: string, self: bool}>,
+	 *     seats: array{inUse: int, invited: int, limit: int|null}
+	 * }
 	 *
 	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-sees-the-portal-team-against-the-seats-req-cou-002
 	 */
-	public function teamView(array $team, ?int $limit, int $invited=0): array {
+	public function teamView(array $team, ?int $limit, int $invited=0, string $actorRef=''): array {
 		$people = [];
 		foreach ($team as $account) {
-			$people[] = [
-				'subjectRef' => (string)($account['subjectRef'] ?? ''),
+			$subjectRef = (string)($account['subjectRef'] ?? '');
+			$people[]   = [
+				'subjectRef' => $subjectRef,
 				'name'       => (string)($account['displayName'] ?? ''),
+				'email'      => (string)($account['email'] ?? ''),
 				'role'       => $this->roleOf(account: $account),
 				'lastActive' => (string)($account['lastLoginAt'] ?? ''),
+				'self'       => ($actorRef !== '' && $subjectRef === $actorRef),
 			];
 		}
 

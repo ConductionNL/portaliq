@@ -81,6 +81,13 @@ class ExampleSiteInstallerTest extends TestCase {
 	private ExampleSiteRemover $remover;
 
 	/**
+	 * The rows the fake store saved again, as `schema:id`.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $updates = [];
+
+	/**
 	 * The fake app config.
 	 *
 	 * @var array<string, string>
@@ -99,6 +106,7 @@ class ExampleSiteInstallerTest extends TestCase {
 		$this->refusedDeletes = [];
 		$this->ignoreFilters = false;
 		$this->config = [];
+		$this->updates = [];
 	}//end setUp()
 
 	/**
@@ -294,6 +302,49 @@ class ExampleSiteInstallerTest extends TestCase {
 		// The edited page is kept and not held against the declaration.
 		$this->assertTrue($report['ok']);
 	}//end testASecondRunChangesNothing()
+
+	/**
+	 * A reinstall brings a declared portal key the installed portal lacks,
+	 * such as a logo added to the declaration later, and keeps what an
+	 * administrator changed.
+	 *
+	 * @return void
+	 */
+	public function testAReinstallAddsAPortalKeyTheInstalledPortalLacks(): void {
+		$site = $this->zuiddrecht();
+		$installer = $this->installer();
+		$installer->install(site: $site);
+
+		$id = (string) array_key_first($this->rows['portal']);
+		$this->rows['portal'][$id]['title'] = 'Onze gemeente';
+		unset($this->rows['portal'][$id]['theme']);
+		$this->assertArrayHasKey('theme', $site['portal']);
+
+		$site['portal']['logo'] = '/custom_apps/portaliq/img/example-sites/logo.svg';
+		$report = $installer->install(site: $site);
+
+		$this->assertSame(['portal:' . $id], $this->updates);
+		$this->assertSame('/custom_apps/portaliq/img/example-sites/logo.svg', $this->rows['portal'][$id]['logo']);
+		$this->assertSame($site['portal']['theme'], $this->rows['portal'][$id]['theme']);
+		$this->assertSame('Onze gemeente', $this->rows['portal'][$id]['title']);
+		$this->assertSame(['declared' => 1, 'created' => 0, 'kept' => 1, 'arrived' => 1], $report['types']['portal']);
+	}//end testAReinstallAddsAPortalKeyTheInstalledPortalLacks()
+
+	/**
+	 * A portal that was there before the install gets no declared key,
+	 * even one it lacks.
+	 *
+	 * @return void
+	 */
+	public function testAPortalThatWasThereBeforeGetsNoDeclaredKey(): void {
+		$mine = ['id' => 'mine', 'slug' => 'zuiddrecht', 'title' => 'Onze gemeente', 'status' => 'published'];
+		$this->rows['portal']['mine'] = $mine;
+
+		$this->installer()->install(site: $this->zuiddrecht());
+
+		$this->assertSame([], $this->updates);
+		$this->assertSame($mine, $this->rows['portal']['mine']);
+	}//end testAPortalThatWasThereBeforeGetsNoDeclaredKey()
 
 	/**
 	 * A register that does not know a portal key: the write is answered, the
@@ -648,7 +699,7 @@ class ExampleSiteInstallerTest extends TestCase {
 	private function installer(bool $available = true, ?ExampleSitePortalBinding $binding = null): ExampleSiteInstaller {
 		$store = $this->getMockBuilder(ExampleSiteStore::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['available', 'find', 'create', 'delete'])
+			->onlyMethods(['available', 'find', 'create', 'update', 'delete'])
 			->getMock();
 		$store->method('available')->willReturn($available);
 		$store->method('find')->willReturnCallback(
@@ -687,6 +738,18 @@ class ExampleSiteInstallerTest extends TestCase {
 				$this->rows[$schema][$id] = (['id' => $id] + $data);
 
 				return $id;
+			}
+		);
+		$store->method('update')->willReturnCallback(
+			function (string $schema, string $id, array $row): bool {
+				if (isset($this->rows[$schema][$id]) === false) {
+					return false;
+				}
+
+				$this->updates[] = $schema . ':' . $id;
+				$this->rows[$schema][$id] = $row;
+
+				return true;
 			}
 		);
 		$store->method('delete')->willReturnCallback(
