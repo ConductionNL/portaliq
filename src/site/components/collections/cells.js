@@ -735,6 +735,73 @@ export function meterText(value, { locale }) {
 	return meter.paused ? `${meter.progress}%, ${word}` : `${meter.progress}%`
 }
 
+/** The words of an agreed term's kind, by reading language. */
+const TERM_KINDS = {
+	resolution: { nl: 'oplossing', en: 'resolution' },
+	firstResponse: { nl: 'eerste reactie', en: 'first response' },
+	acknowledgement: { nl: 'ontvangstbevestiging', en: 'acknowledgement' },
+}
+
+/** The units of an ISO 8601 duration, singular and plural, by reading language. */
+const TERM_UNITS = {
+	D: { nl: ['dag', 'dagen'], en: ['day', 'days'] },
+	H: { nl: ['uur', 'uur'], en: ['hour', 'hours'] },
+	M: { nl: ['minuut', 'minuten'], en: ['minute', 'minutes'] },
+}
+
+/**
+ * The words of a meter's agreed term (board conduction/PtTicket "Afspraak:
+ * oplossing binnen 2 dagen"): its `kind` and its ISO 8601 `duration` of one
+ * unit (P2D, PT4H, PT30M). A value without a known kind or a readable
+ * duration has no term words.
+ *
+ * @param {unknown} value The value.
+ * @param {object} context How to write it.
+ * @param {string} context.locale The language.
+ * @return {string} "oplossing binnen 2 dagen", or ''.
+ * @spec openspec/changes/meter-term-words/specs/portal-contribution-contract/spec.md#requirement-a-meter-may-name-its-agreed-term
+ */
+export function meterTerm(value, { locale }) {
+	if (meterOf(value) === null || typeof value !== 'object') {
+		return ''
+	}
+	const lang = readsEnglish(String(locale || 'nl').toLowerCase()) ? 'en' : 'nl'
+	const kind = TERM_KINDS[String(value.kind || '')]
+	const match = /^P(?:(\d+)D|T(\d+)([HM]))$/.exec(String(value.duration || ''))
+	if (!kind || !match) {
+		return ''
+	}
+	const count = Number(match[1] || match[2])
+	const unit = TERM_UNITS[match[1] ? 'D' : match[3]][lang]
+	const within = lang === 'en' ? 'within' : 'binnen'
+	return `${kind[lang]} ${within} ${count} ${count === 1 ? unit[0] : unit[1]}`
+}
+
+/** What a paused meter means, by reading language. */
+const METER_PAUSED_NOTE = {
+	nl: 'De klok staat stil zolang het op jou wacht.',
+	en: 'The clock stands still while it waits on you.',
+}
+
+/**
+ * The sentence under a paused meter on a card, or ''.
+ *
+ * @param {unknown} value The value.
+ * @param {object} context How to write it.
+ * @param {string} context.locale The language.
+ * @return {string}
+ * @spec openspec/changes/meter-term-words/specs/portal-contribution-contract/spec.md#requirement-a-meter-may-name-its-agreed-term
+ */
+export function meterPausedNote(value, { locale }) {
+	const meter = meterOf(value)
+	if (meter === null || !meter.paused) {
+		return ''
+	}
+	return readsEnglish(String(locale || 'nl').toLowerCase())
+		? METER_PAUSED_NOTE.en
+		: METER_PAUSED_NOTE.nl
+}
+
 const RENDERED = {
 	meter: (value, { locale }) => meterText(value, { locale }),
 	boolean: (value, { t }) => (value ? t('Yes') : t('No')),
