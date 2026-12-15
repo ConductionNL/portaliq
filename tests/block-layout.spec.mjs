@@ -632,11 +632,16 @@ test('a collection table takes tabs over one field, each with its count', async 
 	assert.equal(action.blocks[0].tabs, undefined, 'only a collection table takes tabs')
 })
 
-for (const site of ['mijn-conduction', 'mijn-commonground']) {
+// Board conduction/PtTickets draws four tabs, commonground/PtTickets three.
+const boardTabs = {
+	'mijn-conduction': ['Open', 'Wacht op jou', 'Opgelost', 'Alles'],
+	'mijn-commonground': ['Open', 'Wacht op jou', 'Gesloten'],
+}
+for (const [site, labels] of Object.entries(boardTabs)) {
 	test(`${site} draws the ticket list with the board's tabs`, () => {
 		const layout = JSON.parse(read(`lib/Settings/sites/${site}.json`)).portal.blockLayout
 		const page = withBlockLayout({ id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }] }, layout, 'pipelinq', 'nl')
-		assert.deepEqual(page.blocks[0].tabs.items.map((tab) => tab.label), ['Open', 'Wacht op jou', 'Opgelost', 'Alles'])
+		assert.deepEqual(page.blocks[0].tabs.items.map((tab) => tab.label), labels)
 		assert.equal(page.blocks[0].tabs.field, 'status')
 	})
 }

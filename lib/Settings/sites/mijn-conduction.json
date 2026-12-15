@@ -55,6 +55,27 @@
 				}
 			}
 		},
+		"inboxSplit": {
+			"tabs": [
+				"all",
+				"unread"
+			],
+			"tabNames": {
+				"all": "Alles",
+				"unread": "Ongelezen"
+			},
+			"tabNamesByLanguage": {
+				"en": {
+					"all": "All",
+					"unread": "Unread"
+				}
+			},
+			"itemSender": true,
+			"fromLine": true,
+			"bodyBubble": true,
+			"reply": true,
+			"endActions": false
+		},
 		"headerTools": {
 			"accountMenu": true,
 			"notifications": "/mijn/inbox"
@@ -816,11 +837,13 @@
 					"en": "Details"
 				},
 				"fieldOrder": [
+					"reference",
 					"status",
 					"priority",
 					"category",
 					"occurredAt",
-					"handlerName"
+					"handlerName",
+					"followerNames"
 				]
 			}
 		],
@@ -956,6 +979,31 @@
 					"en": {
 						"title": "Back-ups",
 						"text": "Daily, kept for 30 days, encrypted, second data centre in the Netherlands. Restored within 4 hours."
+					}
+				}
+			}
+		],
+		"recordHeads": [
+			{
+				"collection": "clientRequests",
+				"app": "pipelinq",
+				"meta": "{reference}",
+				"intro": "Gemeld op {occurredAt}. Behandeld door {handlerName}.",
+				"buttons": [
+					{
+						"action": "resolveRequest",
+						"label": "Zet op opgelost",
+						"translations": {
+							"en": {
+								"label": "Mark as resolved"
+							}
+						},
+						"secondary": true
+					}
+				],
+				"translations": {
+					"en": {
+						"intro": "Reported on {occurredAt}. Handled by {handlerName}."
 					}
 				}
 			}
@@ -1526,14 +1574,36 @@
 						}
 					},
 					{
+						"id": "mc-team-account",
+						"widgetKey": "nlOwnAccount",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 3,
+						"props": {
+							"label": "Je account"
+						}
+					},
+					{
 						"id": "mc-team-03",
 						"widgetKey": "nlOwnTeam",
 						"gridX": 0,
-						"gridY": 2,
+						"gridY": 5,
 						"gridWidth": 8,
 						"gridHeight": 6,
 						"props": {
 							"label": "Team"
+						}
+					},
+					{
+						"id": "mc-team-notices",
+						"widgetKey": "nlOwnNotices",
+						"gridX": 0,
+						"gridY": 11,
+						"gridWidth": 4,
+						"gridHeight": 3,
+						"props": {
+							"label": "Meldingen"
 						}
 					}
 				]
@@ -1574,14 +1644,36 @@
 						}
 					},
 					{
+						"id": "mc-team-en-account",
+						"widgetKey": "nlOwnAccount",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 3,
+						"props": {
+							"label": "Your account"
+						}
+					},
+					{
 						"id": "mc-team-en-03",
 						"widgetKey": "nlOwnTeam",
 						"gridX": 0,
-						"gridY": 2,
+						"gridY": 5,
 						"gridWidth": 8,
 						"gridHeight": 6,
 						"props": {
 							"label": "Team"
+						}
+					},
+					{
+						"id": "mc-team-en-notices",
+						"widgetKey": "nlOwnNotices",
+						"gridX": 0,
+						"gridY": 11,
+						"gridWidth": 4,
+						"gridHeight": 3,
+						"props": {
+							"label": "Notifications"
 						}
 					}
 				]
