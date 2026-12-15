@@ -265,9 +265,10 @@ class PortalBlockNotes {
 	/**
 	 * The placeholders the note counts over its collection's rows on the
 	 * page, well formed: `counts: {name: {where?: {field, in}, since?:
-	 * {field, period: month}, average?: {from, to}}}` (board
+	 * {field, period: month}, average?: {from, to}, mean?: {field}}}` (board
 	 * conduction/PtTickets "Deze maand"; `average` reads the mean time
-	 * between two moments of the rows, "Reactietijd").
+	 * between two moments of the rows, "Reactietijd"; `mean` the mean of a
+	 * number, "Tevredenheid").
 	 * A count with a malformed part is left out.
 	 *
 	 * @param array<string, mixed> $note The note as stored.
@@ -357,6 +358,18 @@ class PortalBlockNotes {
 			}
 
 			$one['average'] = ['from' => $average['from'], 'to' => $average['to']];
+		}
+
+		if (array_key_exists('mean', $count) === true) {
+			$mean = $count['mean'];
+			if (is_array($mean) === false
+				|| is_string(($mean['field'] ?? null)) === false
+				|| $this->isField(name: $mean['field']) === false
+			) {
+				return null;
+			}
+
+			$one['mean'] = ['field' => $mean['field']];
 		}
 
 		return $one;

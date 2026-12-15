@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { asideNotesFor, averageMinutes, countRows, countsOf, formatDuration, noteForRecord, noteWithCounts } from '../src/site/components/mijn/blockNotes.js'
+import { asideNotesFor, averageMinutes, countRows, countsOf, formatDuration, meanText, noteForRecord, noteWithCounts } from '../src/site/components/mijn/blockNotes.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
@@ -91,7 +91,8 @@ test('mijn-conduction shows "Deze maand" beside the tickets', () => {
 	const month = (Array.isArray(notes) ? notes : []).find((one) => one.title === 'Deze maand')
 	assert.ok(month, 'the note exists')
 	assert.equal(month.collection, 'clientRequests')
-	assert.deepEqual(Object.keys(month.counts), ['reported', 'resolved', 'replyTime'])
+	assert.deepEqual(Object.keys(month.counts), ['reported', 'resolved', 'replyTime', 'satisfaction'])
+	assert.deepEqual(month.counts.satisfaction.mean, { field: 'satisfaction' })
 	assert.deepEqual(month.counts.replyTime.average, { from: 'occurredAt', to: 'firstResponseAt' })
 })
 
@@ -134,4 +135,24 @@ test('a malformed average leaves its count out', () => {
 	assert.equal(countsOf({ x: { average: { from: 'occurredAt' } } }), null)
 	assert.equal(countsOf({ x: { average: { from: 'a b', to: 'c' } } }), null)
 	assert.deepEqual(countsOf({ replyTime: REPLY }), { replyTime: REPLY })
+})
+
+// @spec openspec/changes/aside-note-mean/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-mean-of-a-number-of-its-rows
+const RATED = [
+	{ occurredAt: '2026-12-02T09:00:00Z', satisfaction: 5 },
+	{ occurredAt: '2026-12-03T09:00:00Z', satisfaction: 4.6 },
+	{ occurredAt: '2026-12-04T09:00:00Z' },
+	{ occurredAt: '2026-11-20T09:00:00Z', satisfaction: 1 },
+	{ occurredAt: '2026-12-05T09:00:00Z', satisfaction: '5' },
+]
+const SATISFACTION = { since: { field: 'occurredAt', period: 'month' }, mean: { field: 'satisfaction' } }
+
+test('a mean count reads the mean of this month\'s numbers with one decimal, in the page language', () => {
+	assert.equal(meanText(RATED, SATISFACTION.mean, SATISFACTION, TODAY, 'nl'), '4,8')
+	assert.equal(meanText(RATED, SATISFACTION.mean, SATISFACTION, TODAY, 'en'), '4.8')
+	assert.equal(meanText([{ occurredAt: '2026-12-04T09:00:00Z' }], SATISFACTION.mean, SATISFACTION, TODAY, 'nl'), '–')
+	const note = { title: 'Deze maand', display: 'terms', text: 'Tevredenheid | {satisfaction}', counts: { satisfaction: SATISFACTION } }
+	assert.equal(noteWithCounts(note, RATED, TODAY, 'nl').text, 'Tevredenheid | 4,8')
+	assert.equal(countsOf({ x: { mean: { field: 'a b' } } }), null)
+	assert.deepEqual(countsOf({ satisfaction: SATISFACTION }), { satisfaction: SATISFACTION })
 })

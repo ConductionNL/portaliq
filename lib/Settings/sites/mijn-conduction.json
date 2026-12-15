@@ -847,7 +847,7 @@
 				"place": "aside",
 				"display": "terms",
 				"title": "Deze maand",
-				"text": "Gemeld | {reported}\nOpgelost | {resolved}\nReactietijd | {replyTime}",
+				"text": "Gemeld | {reported}\nOpgelost | {resolved}\nReactietijd | {replyTime}\nTevredenheid | {satisfaction}",
 				"counts": {
 					"reported": {
 						"since": {
@@ -877,12 +877,21 @@
 							"from": "occurredAt",
 							"to": "firstResponseAt"
 						}
+					},
+					"satisfaction": {
+						"since": {
+							"field": "occurredAt",
+							"period": "month"
+						},
+						"mean": {
+							"field": "satisfaction"
+						}
 					}
 				},
 				"translations": {
 					"en": {
 						"title": "This month",
-						"text": "Reported | {reported}\nResolved | {resolved}\nReply time | {replyTime}"
+						"text": "Reported | {reported}\nResolved | {resolved}\nReply time | {replyTime}\nSatisfaction | {satisfaction}"
 					}
 				}
 			},

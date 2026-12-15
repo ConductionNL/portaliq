@@ -788,7 +788,7 @@ const PERIODS = ['month']
 
 /**
  * A note's counts, well formed, or null: `{name: {where?: {field, in},
- * since?: {field, period}, average?: {from, to}}}`. A count with a malformed part is left out.
+ * since?: {field, period}, average?: {from, to}, mean?: {field}}}`. A count with a malformed part is left out.
  *
  * @param {object|null|undefined} counts The note's `counts`.
  * @return {Record<string, object>|null} The counts, or null when none is left.
@@ -824,6 +824,13 @@ export function countsOf(counts) {
 				continue
 			}
 			one.average = { from: average.from, to: average.to }
+		}
+		const mean = spec.mean
+		if (mean !== undefined) {
+			if (!mean || !FIELD_NAME.test(String(mean.field || ''))) {
+				continue
+			}
+			one.mean = { field: mean.field }
 		}
 		out[name] = one
 	}
@@ -916,6 +923,30 @@ export function formatDuration(minutes, locale = '') {
 }
 
 /**
+ * The mean of a numeric field over a count's rows, written with one decimal
+ * in the page language ("4,8" in Dutch); '–' when no row holds a number
+ * (board conduction/PtTickets "Tevredenheid").
+ *
+ * @param {Array<object>} rows The collection's rows.
+ * @param {{field: string}} mean The field.
+ * @param {object} count The count (its `where` and `since` pick the rows).
+ * @param {Date} today Today.
+ * @param {string} [locale] The site language.
+ * @return {string} The text.
+ * @spec openspec/changes/aside-note-mean/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-mean-of-a-number-of-its-rows
+ */
+export function meanText(rows, mean, count, today, locale = '') {
+	const values = rowsOf(rows, count, today)
+		.map((row) => row?.[mean.field])
+		.filter((value) => typeof value === 'number' && Number.isFinite(value))
+	if (values.length === 0) {
+		return '–'
+	}
+	const average = values.reduce((sum, value) => sum + value, 0) / values.length
+	return average.toLocaleString(locale || 'nl', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+}
+
+/**
  * A note with its counts filled in from the collection's rows: `{name}` in
  * its text becomes the number. While the rows are unknown (not loaded, or
  * failed) the note is not drawn: it never shows a zero it cannot vouch for.
@@ -937,6 +968,10 @@ export function noteWithCounts(note, rows, today = new Date(), locale = '') {
 	}
 	const values = {}
 	for (const [name, count] of Object.entries(note.counts)) {
+		if (count.mean) {
+			values[name] = meanText(rows, count.mean, count, today, locale)
+			continue
+		}
 		values[name] = count.average
 			? formatDuration(averageMinutes(rows, count.average, count, today), locale)
 			: String(countRows(rows, count, today))
