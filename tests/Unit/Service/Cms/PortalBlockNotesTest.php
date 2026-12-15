@@ -373,7 +373,13 @@ class PortalBlockNotesTest extends TestCase {
 				)
 			);
 
-			$this->assertCount(expectedCount: 2, haystack: $notes, message: $site);
+			// The commonground portal adds 'Storingen en onderhoud' with the live state.
+			$expected = 2;
+			if ($site === 'mijn-commonground') {
+				$expected = 3;
+			}
+
+			$this->assertCount(expectedCount: $expected, haystack: $notes, message: $site);
 			foreach ($notes as $note) {
 				$this->assertSame(
 					expected: ['pipelinq', 'clientRequests', 'collection', 'aside'],
