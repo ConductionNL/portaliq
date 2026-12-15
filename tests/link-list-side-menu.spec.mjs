@@ -1,0 +1,90 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: EUPL-1.2
+// Copyright (C) 2026 Conduction B.V.
+//
+// link-list-side-menu.spec.mjs: a link list may draw as a side menu, the
+// "Instellingen" card of boards conduction/PtTeam and PtEnvironment. The link
+// the author marks `current: true` is the page the menu sits on and carries
+// aria-current="page".
+//
+// Usage:
+//   node --test tests/link-list-side-menu.spec.mjs
+
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+import { metaOf } from '../src/site/widgets/nlLinkList/meta.js'
+import {
+	currentLinkIndex,
+	DISPLAYS,
+	linkListDisplay,
+} from '../src/site/widgets/nlLinkList/sideMenu.js'
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+const SFC = readFileSync(
+	join(ROOT, 'src/site/widgets/nlLinkList/NlLinkList.vue'),
+	'utf8',
+)
+
+test('side is a known display; an unknown one still draws plain', () => {
+	assert.ok(DISPLAYS.includes('side'))
+	assert.equal(linkListDisplay('side'), 'side')
+	for (const known of ['plain', 'card', 'tinted', 'inverse', 'accent', 'grid']) {
+		assert.equal(linkListDisplay(known), known)
+	}
+	assert.equal(linkListDisplay('sidebar'), 'plain')
+	assert.equal(linkListDisplay(undefined), 'plain')
+	assert.equal(linkListDisplay(''), 'plain')
+})
+
+test('the current link is the first one marked current: true, the boolean only', () => {
+	assert.equal(
+		currentLinkIndex([
+			{ label: 'Mijn account', href: '/account' },
+			{ label: 'Team', href: '/team', current: true },
+			{ label: 'Meldingen', href: '/meldingen', current: true },
+		]),
+		1,
+	)
+	assert.equal(currentLinkIndex([{ href: '/a', current: 'true' }]), -1)
+	assert.equal(currentLinkIndex([null, { href: '/a', current: 1 }]), -1)
+	assert.equal(currentLinkIndex([]), -1)
+	assert.equal(currentLinkIndex(undefined), -1)
+	assert.equal(currentLinkIndex({ current: true }), -1)
+})
+
+test('the widget reads the display through linkListDisplay', () => {
+	assert.match(SFC, /return linkListDisplay\(this\.display\)/)
+	assert.doesNotMatch(
+		SFC,
+		/\['plain', 'card', 'tinted', 'inverse', 'accent', 'grid'\]/,
+	)
+})
+
+test('the current link carries aria-current="page", the others none', () => {
+	assert.match(SFC, /:aria-current="link\.current \? 'page' : undefined"/)
+	assert.match(SFC, /current: isCurrent,/)
+	assert.match(SFC, /current: link\.current,/)
+})
+
+test('the side menu draws as the board does: card, full-width rows, bar on the current page', () => {
+	assert.match(SFC, /\.nl-link-list--side \{/)
+	assert.match(SFC, /min-block-size: 2\.5rem;/)
+	assert.match(
+		SFC,
+		/\.nl-link-list--side \.utrecht-link-list__link\[aria-current='page'\] \{[^}]*box-shadow: inset 3px 0 0 var\(--nldesign-color-primary/s,
+	)
+	assert.match(
+		SFC,
+		/\.nl-link-list--side \.utrecht-link-list__link\[aria-current='page'\] \{[^}]*font-weight: 700;/s,
+	)
+})
+
+test('the editor offers side and the current marker', () => {
+	const display = metaOf.fields.find((field) => field.name === 'display')
+	const links = metaOf.fields.find((field) => field.name === 'links')
+	assert.match(display.label, /side/)
+	assert.match(links.label, /current: true/)
+})
