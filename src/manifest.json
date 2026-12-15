@@ -3565,8 +3565,24 @@
             "type": "data",
             "title": "Portal details",
             "icon": "Web",
+            "_note": "The own area's layout lists (blocks, notes, overview, greeting, details cards, record heads) are lists of objects the site editor writes; in this field grid they drew as raw tables squeezed into one cell, a letter per line (design audit 15 Dec 2026, blocker). They stay out of Overzicht; the site editor is where they are read and changed. The other lists of objects (domains, themes, hidden case types, preview accounts, editors) have their own Instellingen section or side card, so no list of objects reaches this grid (tests/portal-overview-no-object-tables.spec.mjs).",
             "content": {
-              "columns": 2
+              "columns": 2,
+              "exclude": [
+                "blockLayout",
+                "blockNotes",
+                "overview",
+                "overviewAside",
+                "greetingActions",
+                "greetingCounts",
+                "detailsCards",
+                "recordHeads",
+                "domains",
+                "themes",
+                "hiddenCaseTypes",
+                "previewAccounts",
+                "editors"
+              ]
             }
           },
           {

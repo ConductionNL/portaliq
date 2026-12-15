@@ -170,5 +170,11 @@
 	"Team of your organisation": "Team of your organisation",
 	"The people of your organisation with access to the portal, their role, last activity and the seats in use.": "The people of your organisation with access to the portal, their role, last activity and the seats in use.",
 	"Domain and sign-in of your environment": "Domain and sign-in of your environment",
-	"The address, certificate end and sign-in settings of your own environment.": "The address, certificate end and sign-in settings of your own environment."
+	"The address, certificate end and sign-in settings of your own environment.": "The address, certificate end and sign-in settings of your own environment.",
+	"Your own account": "Your own account",
+	"The signed-in person: initials, name, the organisation they act for and the e-mail address of their account.": "The signed-in person: initials, name, the organisation they act for and the e-mail address of their account.",
+	"Your notices": "Your notices",
+	"Per kind of notice a switch: does the signed-in person get an e-mail for it.": "Per kind of notice a switch: does the signed-in person get an e-mail for it.",
+	"Next planned maintenance": "Next planned maintenance",
+	"The next planned maintenance of your own environment in one line: when, what changes and how long it is down.": "The next planned maintenance of your own environment in one line: when, what changes and how long it is down."
 }

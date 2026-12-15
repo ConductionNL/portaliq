@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { portalTextsFor, withOwnBlockWords, withPortalTexts } from '../src/site/lib/portalTexts.js'
+import { portalTextsFor, withOwnBlockWords, withOwnCollectionWords, withPortalTexts } from '../src/site/lib/portalTexts.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const site = (slug) => JSON.parse(readFileSync(join(ROOT, 'lib', 'Settings', 'sites', `${slug}.json`), 'utf8'))
@@ -135,4 +135,61 @@ test('a page with its own words for a text lets the portal\'s words win: the mes
 	// A portal without texts keeps the page's u.
 	const plain = conversationTranslator(withStrings(createTranslator('nl'), 'nl'), 'nl')
 	assert.equal(plain('Your message'), 'Uw bericht')
+})
+
+test('a je-portal words what an app wrote on its collections, a u-portal keeps it', () => {
+	const contribution = {
+		app: 'pipelinq',
+		collections: [
+			{
+				id: 'clientRequests',
+				label: 'Verzoeken van uw organisatie',
+				columns: [
+					{ field: 'title', label: 'Onderwerp' },
+					{
+						field: 'status',
+						label: 'Status',
+						valueLabels: {
+							awaiting_customer: 'Wacht op uw reactie',
+							new: 'Ontvangen',
+						},
+					},
+				],
+				fieldConfigs: {
+					status: {
+						valueLabels: { awaiting_customer: 'Wacht op uw reactie' },
+					},
+				},
+			},
+		],
+	}
+	for (const slug of ['mijn-conduction', 'mijn-commonground']) {
+		const worded = withOwnCollectionWords(
+			contribution,
+			site(slug).portal.texts,
+			'nl',
+		)
+		const [requests] = worded.collections
+		assert.equal(requests.label, 'Verzoeken van je organisatie', slug)
+		assert.equal(
+			requests.columns[1].valueLabels.awaiting_customer,
+			'Wacht op je reactie',
+			slug,
+		)
+		assert.equal(requests.columns[1].valueLabels.new, 'Ontvangen', slug)
+		assert.equal(requests.columns[0].label, 'Onderwerp', slug)
+		assert.equal(
+			requests.fieldConfigs.status.valueLabels.awaiting_customer,
+			'Wacht op je reactie',
+			slug,
+		)
+	}
+	// The app's own object is never changed, and a u-portal keeps its words.
+	assert.equal(contribution.collections[0].label, 'Verzoeken van uw organisatie')
+	assert.equal(
+		withOwnCollectionWords(contribution, site('zuiddrecht').portal.texts, 'nl')
+			.collections[0].label,
+		'Verzoeken van uw organisatie',
+	)
+	assert.equal(withOwnCollectionWords(contribution, null, 'nl'), contribution)
 })

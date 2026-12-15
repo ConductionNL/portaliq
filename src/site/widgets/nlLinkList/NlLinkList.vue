@@ -143,6 +143,7 @@
 					<a
 						class="utrecht-link utrecht-link-list__link"
 						:href="link.href"
+						:aria-current="link.current ? 'page' : undefined"
 						@click="open($event, link)"
 						>{{ link.label
 						}}<svg
@@ -181,6 +182,7 @@ import { pageLocale } from '../../pages/inbox/translate.js'
 import { listLines } from '../nlList/lines.js'
 import { linkFacts } from './facts.js'
 import { gridColumns, groupsInView, linkTopics, topicList } from './linkIndex.js'
+import { currentLinkIndex, linkListDisplay } from './sideMenu.js'
 import strings from './strings.js'
 
 import '@utrecht/link-list-css/dist/index.css'
@@ -205,7 +207,9 @@ export default {
 		/**
 		 * `plain`, `card` (a bordered card), `tinted` (a light ground of the
 		 * primary colour), `inverse` (a card on the primary colour, light text)
-		 * or `accent` (a thick line in the accent above).
+		 * `accent` (a thick line in the accent above), `grid` (an index of
+		 * cards) or `side` (a side menu in a card, boards conduction/PtTeam
+		 * and PtEnvironment; the link marked `current: true` is the page).
 		 */
 		display: { type: String, default: 'plain' },
 		/** A line under the heading, before the links. */
@@ -270,16 +274,12 @@ export default {
 		},
 
 		/**
-		 * @return {string} `plain`, `card`, `tinted`, `inverse` or `accent`.
+		 * @return {string} `plain`, `card`, `tinted`, `inverse`, `accent`, `grid` or `side`.
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-as-a-card-or-under-an-accent-line
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-as-a-card-on-the-primary-colour
 		 */
 		safeDisplay() {
-			return ['plain', 'card', 'tinted', 'inverse', 'accent', 'grid'].includes(
-				this.display,
-			)
-				? this.display
-				: 'plain'
+			return linkListDisplay(this.display)
 		},
 
 		/**
@@ -397,9 +397,13 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
 		 */
 		linksOf(links) {
-			return (Array.isArray(links) ? links : [])
-				.filter((link) => link && String(link.href || '').trim() !== '')
-				.map((link) => ({
+			const list = Array.isArray(links) ? links : []
+			const current = currentLinkIndex(list)
+			return list
+				.map((link, index) => ({ link, current: index === current }))
+				.filter(({ link }) => link && String(link.href || '').trim() !== '')
+				.map(({ link, current: isCurrent }) => ({
+					current: isCurrent,
 					authored: authoredLink(link.href),
 					label: String(link.label || link.href).trim(),
 					description: String(link.description || '').trim(),
@@ -408,6 +412,7 @@ export default {
 				}))
 				.filter((link) => link.authored !== null)
 				.map((link) => ({
+					current: link.current,
 					href: link.authored.href,
 					route: link.authored.route,
 					label: link.label,
@@ -553,6 +558,65 @@ export default {
 
 .nl-link-list__facts li::before {
 	content: none;
+}
+
+/* A side menu (boards conduction/PtTeam and PtEnvironment, "Instellingen"):
+   a card of full-width rows, the current page on a tinted ground with a bar
+   in the primary colour at its start. No list markers. */
+.nl-link-list--side {
+	padding: 0.5rem;
+	border: 1px solid
+		var(
+			--nldesign-website-card-border-color,
+			var(
+				--nldesign-color-border-dark,
+				var(--utrecht-color-grey-80, currentcolor)
+			)
+		);
+	border-radius: var(
+		--nldesign-website-border-radius-large,
+		var(--utrecht-border-radius-md, 0.625rem)
+	);
+	--utrecht-link-list-marker-color: transparent;
+}
+
+.nl-link-list--side .utrecht-link-list {
+	display: grid;
+	gap: 0.125rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.nl-link-list--side .utrecht-link-list__item {
+	margin: 0;
+	padding: 0;
+}
+
+.nl-link-list--side .utrecht-link-list__item::before {
+	content: none;
+}
+
+.nl-link-list--side .utrecht-link-list__link {
+	display: flex;
+	align-items: center;
+	min-block-size: 2.5rem;
+	padding: 0 0.75rem;
+	border-radius: 0.375rem;
+	font-weight: 500;
+	text-decoration: none;
+	color: var(--nldesign-color-text, inherit);
+}
+
+.nl-link-list--side .utrecht-link-list__link:hover {
+	background: var(--nldesign-color-primary-light, transparent);
+}
+
+.nl-link-list--side .utrecht-link-list__link[aria-current='page'] {
+	border-radius: 0 0.375rem 0.375rem 0;
+	background: var(--nldesign-color-primary-light, transparent);
+	box-shadow: inset 3px 0 0 var(--nldesign-color-primary, currentcolor);
+	font-weight: 700;
 }
 
 .nl-link-list--inverse .utrecht-link-list__description {
