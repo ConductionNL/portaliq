@@ -694,3 +694,37 @@ for (const [site, label] of [['mijn-conduction', 'Zoek in tickets'], ['mijn-comm
 		assert.equal(page.blocks[0].search.label, label)
 	})
 }
+
+test('a portal keeps a messages block reply form open, with its own label per language', () => {
+	const page = {
+		id: 'organisationRequests',
+		blocks: [{ type: 'messages', collection: 'clientRequests', askAction: 'replyToRequest', askLabel: 'Reageren' }],
+	}
+	const layout = [
+		{ type: 'messages', collection: 'clientRequests', askOpen: true, askLabel: 'Je antwoord', askLabels: { en: 'Your reply' } },
+	]
+	const nl = withBlockLayout(page, layout, 'pipelinq', 'nl').blocks[0]
+	assert.equal(nl.askOpen, true)
+	assert.equal(nl.askLabel, 'Je antwoord')
+	assert.equal(withBlockLayout(page, layout, 'pipelinq', 'en').blocks[0].askLabel, 'Your reply')
+	// Only a boolean true opens it; without an entry the app's own label stays.
+	const loose = withBlockLayout(page, [{ type: 'messages', collection: 'clientRequests', askOpen: 'yes' }], 'pipelinq', 'nl').blocks[0]
+	assert.equal(loose.askOpen, undefined)
+	assert.equal(loose.askLabel, 'Reageren')
+	// Another block type does not take the option.
+	const other = withBlockLayout(
+		{ id: 'x', blocks: [{ type: 'detail', collection: 'clientRequests' }] },
+		[{ type: 'detail', collection: 'clientRequests', askOpen: true }],
+		'pipelinq',
+		'nl',
+	).blocks[0]
+	assert.equal(other.askOpen, undefined)
+})
+
+test('mijn-conduction keeps the ticket reply form open under the conversation', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const entry = site.portal.blockLayout.find((e) => e.type === 'messages' && e.page === 'organisationRequests')
+	assert.ok(entry, 'a messages entry on organisationRequests')
+	assert.equal(entry.askOpen, true)
+	assert.equal(entry.askLabel, 'Je antwoord')
+})

@@ -4620,6 +4620,24 @@
                                     "type": "object",
                                     "description": "An action block's form in the portal's own steps and words (board conduction/PtRequest). `steps`: at most eight `{id, title, titles?, description?, descriptions?, fields}` or a review step `{id, title, review: true}`. `fields`: per field name `{label?, help?, placeholder?, otherLabel?, widget?: 'choices', options?: [{value, label, text?}]}`, each word per language under its plural key (`labels`, `helps`, `placeholders`, `otherLabels`, `titles`, `descriptions`, `texts`). The site applies it only to fields and option values the action itself declares, so a portal never adds a question or an answer the app does not check."
                                 },
+                                "askOpen": {
+                                    "type": "boolean",
+                                    "description": "A messages block's reply form stays open under the conversation, without a button before it (board conduction/PtTicket 'Je antwoord'). Only on a messages block whose app names an askAction."
+                                },
+                                "askLabel": {
+                                    "type": "string",
+                                    "maxLength": 120,
+                                    "description": "The heading of a messages block's ask form, in the portal's own words; per language in `askLabels`.",
+                                    "example": "Je antwoord"
+                                },
+                                "askLabels": {
+                                    "type": "object",
+                                    "description": "`askLabel` per language, keyed by language code.",
+                                    "additionalProperties": {
+                                        "type": "string",
+                                        "maxLength": 120
+                                    }
+                                },
                                 "behindButton": {
                                     "type": "boolean",
                                     "description": "An action block's form waits behind its button: the block shows its label as a primary button and opens the form when pressed (board conduction/PtTickets)."

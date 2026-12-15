@@ -607,6 +607,17 @@
 				"hidden": true
 			},
 			{
+				"type": "messages",
+				"collection": "clientRequests",
+				"app": "pipelinq",
+				"page": "organisationRequests",
+				"askOpen": true,
+				"askLabel": "Je antwoord",
+				"askLabels": {
+					"en": "Your reply"
+				}
+			},
+			{
 				"type": "collection",
 				"collection": "clientRequests",
 				"app": "pipelinq",

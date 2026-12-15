@@ -54,9 +54,11 @@
 		     (case-actions-on-the-case-page). -->
 		<!-- A head button of the record page may open it instead: then the
 		     block draws no button of its own, only the form once opened
-		     (a-record-head-may-carry-buttons). -->
+		     (a-record-head-may-carry-buttons). A block that is `open` draws
+		     its form from the start, without a button (board conduction/PtTicket:
+		     the reply form under the conversation). -->
 		<template v-else-if="isRecordForm || opensForm">
-			<div v-if="!block.headOpens" class="pq-action-button">
+			<div v-if="!block.headOpens && !alwaysOpen" class="pq-action-button">
 				<button
 					ref="opener"
 					type="button"
@@ -69,7 +71,7 @@
 				</button>
 			</div>
 			<div
-				v-if="open"
+				v-if="open || alwaysOpen"
 				:id="`pq-action-form-${resolved.id}`"
 				ref="form"
 				class="pq-action-block__form">
@@ -77,7 +79,7 @@
 					{{ formHeading }}
 				</h2>
 				<SchemaForm
-					:key="opening ? opening.n : 0"
+					:key="`${opening ? opening.n : 0}-${cleared}`"
 					:action="resolved"
 					:api="api"
 					:t="t"
@@ -85,8 +87,8 @@
 					:preset="formPreset"
 					:send="!isRecordForm && endpoint ? sendForward : null"
 					cancellable
-					@cancel="close"
-					@submitted="(object) => $emit('created', object, resolved)" />
+					@cancel="alwaysOpen ? clear() : close()"
+					@submitted="(object) => submittedOpen(object)" />
 			</div>
 		</template>
 		<ActionButton
@@ -163,10 +165,21 @@ export default {
 	emits: ['created', 'closed'],
 
 	data() {
-		return { open: false }
+		return { open: false, cleared: 0 }
 	},
 
 	computed: {
+		/**
+		 * Whether the call to action's form stands open from the start, with
+		 * no button before it (`open`, a messages block's `askOpen`).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/portal-ticket-reply-form-open/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-may-keep-its-reply-form-open-under-the-conversation
+		 */
+		alwaysOpen() {
+			return this.block.type === 'cta' && this.block.open === true
+		},
+
 		/**
 		 * Whether the form prints the action's label as its heading: not when
 		 * the page it stands on already carries that title as its h1. A start
@@ -353,6 +366,29 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Empties a form that stays open: a new, empty form in its place.
+		 *
+		 * @spec openspec/changes/portal-ticket-reply-form-open/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-may-keep-its-reply-form-open-under-the-conversation
+		 */
+		clear() {
+			this.cleared += 1
+		},
+
+		/**
+		 * After the form sent: tell the page, and empty a form that stays
+		 * open so the next reply starts blank.
+		 *
+		 * @param {object} object The object written.
+		 * @spec openspec/changes/portal-ticket-reply-form-open/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-may-keep-its-reply-form-open-under-the-conversation
+		 */
+		submittedOpen(object) {
+			this.$emit('created', object, this.resolved)
+			if (this.alwaysOpen) {
+				this.clear()
+			}
+		},
+
 		/**
 		 * Leave a form that has a page of its own: back to where the
 		 * resident came from, or to the site's home when the form was the
