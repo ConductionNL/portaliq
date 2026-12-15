@@ -233,6 +233,9 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// public-faq-and-product-finder: the FAQ's group spacing and the
 		// finder's chips, layout and result panel; layout and tokens only.
 		'nlFaqList',
+		// board conduction/PtTeam: the notice switches; Utrecht ships no
+		// switch CSS. Layout and tokens only.
+		'nlOwnNotices',
 		'nlProductFinder',
 		// home-and-theme-landing-pages: a card grid, a count grid and the
 		// subject page's picture; layout and tokens only.
