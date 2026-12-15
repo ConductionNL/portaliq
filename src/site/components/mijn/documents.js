@@ -245,7 +245,9 @@ export function eachRecordBlock(block, row) {
  */
 export function togetherRows(block, rows) {
 	const list = Array.isArray(rows) ? rows : []
-	return block?.rowWhen ? list.filter((row) => meetsRowWhen(block.rowWhen, row)) : list
+	return block?.rowWhen
+		? list.filter((row) => meetsRowWhen(block.rowWhen, row))
+		: list
 }
 
 /**

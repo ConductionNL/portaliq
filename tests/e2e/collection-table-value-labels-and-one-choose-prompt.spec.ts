@@ -62,8 +62,14 @@ async function seed(
 	schema: string,
 	data: Record<string, unknown>,
 ): Promise<void> {
-	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: ADMIN, data })
-	expect(res.ok(), `OpenRegister must store the ${schema}: ${await res.text()}`).toBeTruthy()
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+		headers: ADMIN,
+		data,
+	})
+	expect(
+		res.ok(),
+		`OpenRegister must store the ${schema}: ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	created.push(`${schema}/${(body.id ?? body['@self']?.id) as string}`)
 }
@@ -75,32 +81,41 @@ test.describe('a table page with a detail and a case block', () => {
 		}
 	})
 
-	test('the status cell reads its value label, and the page asks to choose once', async ({ page, request }) => {
+	test('the status cell reads its value label, and the page asks to choose once', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::an-absence-list-without-columns
 		// @e2e portal-contribution-contract::mijn-zaken-still-asks-once
 		await seed(request, 'portalPage', {
 			label: `Tabel ${STAMP}`,
 			audience: AUDIENCE,
 			status: 'active',
-			collections: [{
-				id: `afwezig-${STAMP}`,
-				kind: 'cases',
-				label: 'Afwezigheid',
-				register: 'portaliq',
-				schema: 'portalCase',
-				scopeField: 'subjectRef',
-				fields: ['reference', 'status'],
-				fieldConfigs: { status: { valueLabels: { approved: 'Goedgekeurd' } } },
-			}],
-			pages: [{
-				id: `afwezig-${STAMP}`,
-				label: PAGE_LABEL,
-				blocks: [
-					{ type: 'collection', collection: `afwezig-${STAMP}` },
-					{ type: 'detail', collection: `afwezig-${STAMP}` },
-					{ type: 'citizenCase', collection: `afwezig-${STAMP}` },
-				],
-			}],
+			collections: [
+				{
+					id: `afwezig-${STAMP}`,
+					kind: 'cases',
+					label: 'Afwezigheid',
+					register: 'portaliq',
+					schema: 'portalCase',
+					scopeField: 'subjectRef',
+					fields: ['reference', 'status'],
+					fieldConfigs: {
+						status: { valueLabels: { approved: 'Goedgekeurd' } },
+					},
+				},
+			],
+			pages: [
+				{
+					id: `afwezig-${STAMP}`,
+					label: PAGE_LABEL,
+					blocks: [
+						{ type: 'collection', collection: `afwezig-${STAMP}` },
+						{ type: 'detail', collection: `afwezig-${STAMP}` },
+						{ type: 'citizenCase', collection: `afwezig-${STAMP}` },
+					],
+				},
+			],
 		})
 		await seed(request, 'portalCase', {
 			subjectRef: SUBJECT,
@@ -112,7 +127,10 @@ test.describe('a table page with a detail and a case block', () => {
 		const token = await devLogin(request, SUBJECT, AUDIENCE, ORGANISATION)
 		await seedSiteSession(page, token)
 		await page.goto(siteAddress())
-		const link = page.getByTestId('site-resident-menu-link').filter({ hasText: PAGE_LABEL }).first()
+		const link = page
+			.getByTestId('site-resident-menu-link')
+			.filter({ hasText: PAGE_LABEL })
+			.first()
 		await expect(link).toBeVisible({ timeout: 30_000 })
 		await link.click()
 
@@ -125,7 +143,9 @@ test.describe('a table page with a detail and a case block', () => {
 		// No row chosen: the page asks once. The detail card says "Kies een
 		// item."; the case block, which would say "Kies een zaak.", stays quiet.
 		const main = page.locator('main')
-		await expect(main.getByText('Kies een item.', { exact: true })).toHaveCount(1)
+		await expect(main.getByText('Kies een item.', { exact: true })).toHaveCount(
+			1,
+		)
 		await expect(main.getByText(/^Kies een (item|zaak)\.$/)).toHaveCount(1)
 	})
 })

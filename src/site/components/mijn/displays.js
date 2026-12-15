@@ -59,10 +59,13 @@ export function localText(row, field, collection = null, locale = '') {
 		locale
 		&& typeof value === 'number'
 		&& Number.isFinite(value)
-		&& valueLabel(value, fieldConfigOf(collection, field).valueLabels) === undefined
+		&& valueLabel(value, fieldConfigOf(collection, field).valueLabels)
+			=== undefined
 	) {
 		try {
-			return new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value)
+			return new Intl.NumberFormat(locale, {
+				maximumFractionDigits: 2,
+			}).format(value)
 		} catch {
 			return String(value)
 		}
@@ -111,11 +114,17 @@ export function placeText(row, place, collection = null, locale = '', now = null
 		return listInWords(row[field], locale)
 	}
 	if (steps.length === 0) {
-		return now ? sentenceValue(row, field, collection, locale, now) : textOf(row, field, collection)
+		return now
+			? sentenceValue(row, field, collection, locale, now)
+			: textOf(row, field, collection)
 	}
 	let value = row?.[field]
 	for (const step of steps) {
-		if (value === null || typeof value !== 'object' || !Object.hasOwn(value, step)) {
+		if (
+			value === null
+			|| typeof value !== 'object'
+			|| !Object.hasOwn(value, step)
+		) {
 			return ''
 		}
 		value = value[step]
@@ -141,13 +150,19 @@ export function placeText(row, place, collection = null, locale = '', now = null
  */
 export function listInWords(values, locale = '') {
 	const texts = (Array.isArray(values) ? values : [])
-		.filter((value) => typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value)))
+		.filter(
+			(value) =>
+				typeof value === 'string'
+				|| (typeof value === 'number' && Number.isFinite(value)),
+		)
 		.map((value) => String(value).trim())
 		.filter(Boolean)
 	if (texts.length < 2) {
 		return texts[0] || ''
 	}
-	const and = { nl: 'en', en: 'and', fr: 'et', de: 'und' }[textLanguage(locale, MIJN_LANGUAGES)]
+	const and = { nl: 'en', en: 'and', fr: 'et', de: 'und' }[
+		textLanguage(locale, MIJN_LANGUAGES)
+	]
 	return `${texts.slice(0, -1).join(', ')} ${and} ${texts[texts.length - 1]}`
 }
 
@@ -164,7 +179,8 @@ export function listInWords(values, locale = '') {
 export function initialsOf(row, field) {
 	const value = field ? row?.[field] : undefined
 	const name = Array.isArray(value) ? value[0] : value
-	const words = typeof name === 'string' ? name.trim().split(/\s+/).filter(Boolean) : []
+	const words =
+		typeof name === 'string' ? name.trim().split(/\s+/).filter(Boolean) : []
 	if (words.length === 0) {
 		return ''
 	}
@@ -191,8 +207,11 @@ export function listItemsOf(row, field) {
 	}
 	return value
 		.map((entry) => {
-			const text = entry !== null && typeof entry === 'object' ? entry.text : entry
-			return typeof text === 'string' || typeof text === 'number' ? String(text).trim() : ''
+			const text =
+				entry !== null && typeof entry === 'object' ? entry.text : entry
+			return typeof text === 'string' || typeof text === 'number'
+				? String(text).trim()
+				: ''
 		})
 		.filter((text) => text !== '')
 		.slice(0, 20)
@@ -214,16 +233,13 @@ export function titled(row, block, collection = null, locale = '') {
 		typeof block?.titleTemplate === 'string' ? block.titleTemplate : ''
 	if (template !== '') {
 		let complete = true
-		const text = template.replace(
-			PLACE,
-			(match, name) => {
-				const value = placeText(row, name, collection, locale)
-				if (value === '') {
-					complete = false
-				}
-				return value
-			},
-		)
+		const text = template.replace(PLACE, (match, name) => {
+			const value = placeText(row, name, collection, locale)
+			if (value === '') {
+				complete = false
+			}
+			return value
+		})
 		if (complete) {
 			return text.trim()
 		}
@@ -292,7 +308,13 @@ export function statusText(row, block, collection = null, locale = '') {
  * @return {Array<object>} `{key, row, date, title, subtitle, quote, amount, status, tone, statusNote, statusNoteAt, statusNoteTemplate}`.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-say-when-its-status-was-set
  */
-export function dateRows(rows, block, collection = null, locale = '', now = new Date()) {
+export function dateRows(
+	rows,
+	block,
+	collection = null,
+	locale = '',
+	now = new Date(),
+) {
 	return (Array.isArray(rows) ? rows : []).map((row, index) => ({
 		key: keyOf(row, index),
 		row,
@@ -303,7 +325,10 @@ export function dateRows(rows, block, collection = null, locale = '', now = new 
 		// A declared `titleTemplate` ("{givenName} {familyName}") titles the
 		// row; else its title fields joined by a dot ("Sami · Rekenen"). With
 		// `titleDateField` the row's day leads ("Dinsdag 6 oktober").
-		title: [dayTitleOf(row, block, locale, now), titled(row, block, collection, locale)]
+		title: [
+			dayTitleOf(row, block, locale, now),
+			titled(row, block, collection, locale),
+		]
 			.filter(Boolean)
 			.join(', '),
 		// A declared sub-line sentence ("factuur {invoiceNumber} · {invoiceDate}
@@ -361,7 +386,8 @@ export function dayTitleOf(row, block, locale = '', now = new Date()) {
  */
 export function rowActionLabel(action, row, locale = '', now = new Date()) {
 	const fallback = String(action?.label || action?.id || '')
-	const template = typeof action?.rowLabel === 'string' ? action.rowLabel.trim() : ''
+	const template =
+		typeof action?.rowLabel === 'string' ? action.rowLabel.trim() : ''
 	if (template === '') {
 		return fallback
 	}
@@ -372,7 +398,9 @@ export function rowActionLabel(action, row, locale = '', now = new Date()) {
 			const raw = row?.[name]
 			const value = asDay
 				? fullDay(raw, locale, { now, lower: true })
-				: (raw === null || raw === undefined || typeof raw === 'object' ? '' : String(raw).trim())
+				: raw === null || raw === undefined || typeof raw === 'object'
+					? ''
+					: String(raw).trim()
 			if (value === '') {
 				complete = false
 			}
@@ -398,11 +426,22 @@ export function rowActionLabel(action, row, locale = '', now = new Date()) {
  * @return {string} The sub line, or ''.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-write-its-sub-line-as-a-sentence-with-fields
  */
-export function subtitleOf(row, block, collection = null, locale = '', now = new Date()) {
+export function subtitleOf(
+	row,
+	block,
+	collection = null,
+	locale = '',
+	now = new Date(),
+) {
 	const own = block?.subtitleTemplates
 	const status = String(row?.[block?.statusField] ?? '')
 	let template = block?.subtitleTemplate
-	if (own && typeof own === 'object' && status !== '' && Object.hasOwn(own, status)) {
+	if (
+		own
+		&& typeof own === 'object'
+		&& status !== ''
+		&& Object.hasOwn(own, status)
+	) {
 		template = own[status]
 	}
 	if (typeof template !== 'string' || template.trim() === '') {
@@ -450,10 +489,7 @@ function sentenceValue(row, field, collection, locale, now) {
 			if (day.getFullYear() !== now.getFullYear()) {
 				options.year = 'numeric'
 			}
-			return day.toLocaleDateString(
-				formatTag(locale, MIJN_LANGUAGES),
-				options,
-			)
+			return day.toLocaleDateString(formatTag(locale, MIJN_LANGUAGES), options)
 		}
 	}
 	return localText(row, field, collection, locale)
@@ -504,7 +540,9 @@ export function overlineOf(row, block, collection = null, context = {}) {
 	let day = ''
 	if (value) {
 		day = isToday(value, now)
-			? (typeof context.tr === 'function' ? context.tr('Today') : 'Today')
+			? typeof context.tr === 'function'
+				? context.tr('Today')
+				: 'Today'
 			: weekdayDay(value, context.locale, now)
 	}
 	return [day, joined(row, block?.overlineFields, ' · ', collection)]
@@ -718,7 +756,12 @@ export function segmentsOf(row, block) {
 export function switchOf(row, block) {
 	const values = block?.switchValues
 	const field = block?.statusField
-	if (!values || typeof field !== 'string' || typeof values.on !== 'string' || typeof values.off !== 'string') {
+	if (
+		!values
+		|| typeof field !== 'string'
+		|| typeof values.on !== 'string'
+		|| typeof values.off !== 'string'
+	) {
 		return ''
 	}
 	const value = row?.[field]

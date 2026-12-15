@@ -15,6 +15,8 @@
 //
 // @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 
+import { actionFormIn } from './actionForm.js'
+
 /** Where a block may stand. `main` is where every block stands by default. */
 export const PLACES = ['top', 'main', 'aside']
 
@@ -65,8 +67,7 @@ export function rowsIn(rows, locale) {
  * @return {string} The text, or ''.
  */
 function labelIn(entry, locale, one = 'label', many = 'labels') {
-	const all =
-		entry[many] && typeof entry[many] === 'object' ? entry[many] : {}
+	const all = entry[many] && typeof entry[many] === 'object' ? entry[many] : {}
 	const lang = String(locale || '')
 	const own = all[lang] || all[lang.split('-')[0]]
 	return String((typeof own === 'string' && own) || entry[one] || '').trim()
@@ -138,7 +139,10 @@ export function laidOut(block, entry, locale) {
 	}
 	// The count after an inbox or cases block's all-link (board
 	// rijkshuisstijl/PtOverview: 'Alle berichten (14)', 'Alle zaken (5)').
-	if ((block.type === 'inbox' || block.type === 'cases') && entry.allCount === true) {
+	if (
+		(block.type === 'inbox' || block.type === 'cases')
+		&& entry.allCount === true
+	) {
 		changed.allCount = true
 	}
 	// One line under each item, filled from its record by the block.
@@ -174,7 +178,10 @@ export function laidOut(block, entry, locale) {
 	// The rows a checklist draws ticked: those whose `doneWhen.field` holds
 	// one of `doneWhen.in` (tasks-checklist-display).
 	if (block.type === 'tasks' && validRowWhen(entry.doneWhen)) {
-		changed.doneWhen = { field: entry.doneWhen.field, in: [...entry.doneWhen.in] }
+		changed.doneWhen = {
+			field: entry.doneWhen.field,
+			in: [...entry.doneWhen.in],
+		}
 	}
 	// A steps block that draws only the steps reached so far (done or
 	// current), and a count line beside its heading with `{done}` and
@@ -182,7 +189,8 @@ export function laidOut(block, entry, locale) {
 	if (block.type === 'steps' && entry.reached === true) {
 		changed.reached = true
 	}
-	const count = block.type === 'steps' ? labelIn(entry, locale, 'count', 'counts') : ''
+	const count =
+		block.type === 'steps' ? labelIn(entry, locale, 'count', 'counts') : ''
 	if (count !== '') {
 		changed.count = count
 	}
@@ -196,6 +204,45 @@ export function laidOut(block, entry, locale) {
 	if (block.type === 'citizenCase' && entry.withdraw === false) {
 		changed.withdraw = false
 	}
+	// A collection table with tabs over one field, each with its count
+	// (board conduction/PtTickets: Open, Wacht op jou, Opgelost, Alles).
+	const tabs = block.type === 'collection' ? tabsIn(entry.tabs, locale) : null
+	if (tabs) {
+		changed.tabs = tabs
+	}
+	// A search field over a collection table (board conduction/PtTickets
+	// 'Zoek in tickets'): its placeholder in the page language.
+	const search =
+		block.type === 'collection' ? searchIn(entry.search, locale) : null
+	if (search) {
+		changed.search = search
+	}
+	// An action block whose form waits behind its button (board
+	// conduction/PtTickets: the ticket list first, the form behind
+	// 'Nieuw ticket'). Only a boolean true.
+	if (block.type === 'action' && entry.behindButton === true) {
+		changed.behindButton = true
+	}
+	// An action block's form in the portal's own steps and words (board
+	// conduction/PtRequest: 'Wat wil je', 'Details', 'Bevestig', the kind of
+	// request as choice cards). Only shapes what the action declares.
+	const form = block.type === 'action' ? actionFormIn(entry.form, locale) : null
+	if (form) {
+		changed.form = form
+	}
+	// A messages block whose reply form stays open under the conversation
+	// (board conduction/PtTicket 'Je antwoord' and 'Verstuur antwoord'), with
+	// its own label in the page language. Only a boolean true.
+	if (block.type === 'messages' && entry.askOpen === true) {
+		changed.askOpen = true
+	}
+	const askLabel =
+		block.type === 'messages'
+			? labelIn(entry, locale, 'askLabel', 'askLabels')
+			: ''
+	if (askLabel !== '') {
+		changed.askLabel = askLabel
+	}
 	// A detail block that opens on the first row meeting a condition until
 	// the resident picks one (zuidwaard/PtInvoices opens on the open invoice).
 	// A collection table drawn as a list reads its rows this way
@@ -204,7 +251,10 @@ export function laidOut(block, entry, locale) {
 		changed.rows = rowsIn(entry.rows, locale) || {}
 	}
 	if (block.type === 'detail' && validRowWhen(entry.opensRow)) {
-		changed.opensRow = { field: entry.opensRow.field, in: [...entry.opensRow.in] }
+		changed.opensRow = {
+			field: entry.opensRow.field,
+			in: [...entry.opensRow.in],
+		}
 	}
 	// One in-site link beside a detail block's heading (board kvk/PtStatus
 	// 'Al je gegevens'); a route out of the site is left out.
@@ -245,8 +295,15 @@ function isOrderName(name) {
 	const colon = name.indexOf(':')
 	const field = colon < 0 ? name : name.slice(0, colon)
 	const label = colon < 0 ? null : [...name.slice(colon + 1)]
-	return /^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(field)
-		&& (label === null || (label.length >= 1 && label.length <= 80 && label.every((c) => c.charCodeAt(0) > 0x1f && c.charCodeAt(0) !== 0x7f)))
+	return (
+		/^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(field)
+		&& (label === null
+			|| (label.length >= 1
+				&& label.length <= 80
+				&& label.every(
+					(c) => c.charCodeAt(0) > 0x1f && c.charCodeAt(0) !== 0x7f,
+				)))
+	)
 }
 
 /**
@@ -277,8 +334,13 @@ export function fieldOrderIn(order) {
  */
 function inLanguage(texts, fallback, locale) {
 	const lang = String(locale || '')
-	const own = texts && typeof texts === 'object' ? (texts[lang] || texts[lang.split('-')[0]]) : ''
-	return String(typeof own === 'string' && own.trim() !== '' ? own : fallback || '').trim()
+	const own =
+		texts && typeof texts === 'object'
+			? texts[lang] || texts[lang.split('-')[0]]
+			: ''
+	return String(
+		typeof own === 'string' && own.trim() !== '' ? own : fallback || '',
+	).trim()
 }
 
 /**
@@ -307,10 +369,22 @@ export function joinFactsIn(joins, locale) {
 		const name = String(join.label || '').trim()
 		const template = inLanguage(join.templates, join.template, locale)
 		const field = String(join.field || '')
-		if (!/^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(field) || name === '' || !template.includes('{1}') || facts.length < 2 || facts.length > 4) {
+		if (
+			!/^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(field)
+			|| name === ''
+			|| !template.includes('{1}')
+			|| facts.length < 2
+			|| facts.length > 4
+		) {
 			continue
 		}
-		out.push({ field, facts, name, label: inLanguage(join.labels, name, locale), template })
+		out.push({
+			field,
+			facts,
+			name,
+			label: inLanguage(join.labels, name, locale),
+			template,
+		})
 	}
 	return out.slice(0, 5)
 }
@@ -348,7 +422,9 @@ export function stepsCount(template, steps) {
 		return ''
 	}
 	const done = steps.filter((step) => step?.state === 'done').length
-	return text.replace(/\{done\}/g, String(done)).replace(/\{total\}/g, String(steps.length))
+	return text
+		.replace(/\{done\}/g, String(done))
+		.replace(/\{total\}/g, String(steps.length))
 }
 
 /**
@@ -363,7 +439,11 @@ export function omittedFields(omit) {
 		return []
 	}
 	return omit
-		.filter((name) => typeof name === 'string' && /^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(name))
+		.filter(
+			(name) =>
+				typeof name === 'string'
+				&& /^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(name),
+		)
 		.filter((name, i, all) => all.indexOf(name) === i)
 		.slice(0, 20)
 }
@@ -389,7 +469,9 @@ export function headingLinkIn(link, locale) {
 	}
 	const lang = String(locale || '')
 	const labels = link.labels && typeof link.labels === 'object' ? link.labels : {}
-	const label = String(labels[lang] || labels[lang.split('-')[0]] || link.label || '').trim()
+	const label = String(
+		labels[lang] || labels[lang.split('-')[0]] || link.label || '',
+	).trim()
 	return label === '' ? null : { label, route: link.route }
 }
 
@@ -497,7 +579,12 @@ export function withBlockLayout(page, layout, app, locale) {
 		return page
 	}
 	const blocks = page.blocks.map((block) => {
-		const entry = entryFor(layout, block, String(app || ''), String(page.id || ''))
+		const entry = entryFor(
+			layout,
+			block,
+			String(app || ''),
+			String(page.id || ''),
+		)
 		return entry ? laidOut(block, entry, locale) : block
 	})
 	return {
@@ -539,7 +626,157 @@ export function pageParts(items, asideNotes = false) {
 		items: list.filter((item) => placeOf(item) === place),
 	}))
 	return parts.filter(
-		(part) =>
-			part.items.length > 0 || (part.place === 'aside' && asideNotes),
+		(part) => part.items.length > 0 || (part.place === 'aside' && asideNotes),
 	)
+}
+
+/**
+ * The tabs a collection table draws over one of its fields, in the page
+ * language: `{field, items: [{id, label, in}]}`, where `in` lists the field's
+ * values of the tab, or is null for a tab that shows every row ("Alles").
+ * Null when the entry names no field or no valid tab; a tab without an id or
+ * a label is left out. At most six tabs.
+ *
+ * @param {unknown} raw The layout entry's `tabs`.
+ * @param {string} locale The page language.
+ * @return {{field: string, items: Array<{id: string, label: string, in: Array<string>|null}>}|null}
+ */
+export function tabsIn(raw, locale) {
+	if (
+		!raw
+		|| typeof raw !== 'object'
+		|| typeof raw.field !== 'string'
+		|| raw.field === ''
+	) {
+		return null
+	}
+	const seen = new Set()
+	const items = (Array.isArray(raw.items) ? raw.items : [])
+		.filter(
+			(item) =>
+				item
+				&& typeof item === 'object'
+				&& typeof item.id === 'string'
+				&& item.id !== '',
+		)
+		.map((item) => ({
+			id: item.id,
+			label: labelIn(item, locale),
+			in: Array.isArray(item.in) ? item.in.map(String) : null,
+		}))
+		.filter(
+			(item) => item.label !== '' && !seen.has(item.id) && seen.add(item.id),
+		)
+		.slice(0, 6)
+	return items.length === 0 ? null : { field: raw.field, items }
+}
+
+/**
+ * Whether a row belongs in a tab: every row for a tab without values,
+ * otherwise a row whose field holds one of them.
+ *
+ * @param {object} row The row.
+ * @param {string} field The tabs' field.
+ * @param {{in: Array<string>|null}} tab The tab.
+ * @return {boolean}
+ */
+function inTab(row, field, tab) {
+	return tab.in === null || tab.in.includes(String(row?.[field] ?? ''))
+}
+
+/**
+ * The tabs with the number of rows in each, for the counts beside their labels.
+ *
+ * @param {{field: string, items: Array<object>}} tabs The block's tabs.
+ * @param {Array<object>} rows The collection's rows.
+ * @return {Array<{id: string, label: string, in: Array<string>|null, count: number}>}
+ */
+export function tabCounts(tabs, rows) {
+	const all = Array.isArray(rows) ? rows : []
+	return tabs.items.map((tab) => ({
+		...tab,
+		count: all.filter((row) => inTab(row, tabs.field, tab)).length,
+	}))
+}
+
+/**
+ * The rows of the chosen tab; the first tab when none (or an unknown one) is
+ * chosen. Without tabs, all rows.
+ *
+ * @param {{field: string, items: Array<object>}|null|undefined} tabs The block's tabs.
+ * @param {Array<object>} rows The collection's rows.
+ * @param {string} [chosen] The id of the chosen tab.
+ * @return {Array<object>}
+ */
+export function rowsInTab(tabs, rows, chosen) {
+	const all = Array.isArray(rows) ? rows : []
+	if (!tabs || !Array.isArray(tabs.items) || tabs.items.length === 0) {
+		return all
+	}
+	const tab = tabs.items.find((item) => item.id === chosen) || tabs.items[0]
+	return all.filter((row) => inTab(row, tabs.field, tab))
+}
+
+/**
+ * The id of the tab a table shows: the chosen one when it exists, else the first.
+ *
+ * @param {{items: Array<object>}} tabs The block's tabs.
+ * @param {string} [chosen] The id of the chosen tab.
+ * @return {string}
+ */
+export function activeTab(tabs, chosen) {
+	return (tabs.items.find((item) => item.id === chosen) || tabs.items[0]).id
+}
+
+/**
+ * A collection table's search field from a layout entry's `search`
+ * (`{label, labels}`): `{label}` in the page language, or null when the
+ * entry asks for none or names no words.
+ *
+ * @param {object|undefined} raw The entry's `search`.
+ * @param {string} locale The page language.
+ * @return {{label: string}|null} The search field.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+ */
+export function searchIn(raw, locale) {
+	if (!raw || typeof raw !== 'object') {
+		return null
+	}
+	const label = labelIn(raw, locale)
+	return label === '' ? null : { label }
+}
+
+/**
+ * The rows whose own words hold every word of the query, ignoring case and
+ * accents: each of a row's text and number fields counts, so the search
+ * needs no field names. An empty query keeps every row.
+ *
+ * @param {Array<object>} rows The rows.
+ * @param {string} query What the resident typed.
+ * @return {Array<object>} The rows that match.
+ */
+export function rowsMatching(rows, query) {
+	const all = Array.isArray(rows) ? rows : []
+	const fold = (text) =>
+		String(text)
+			.normalize('NFD')
+			.replace(/[\u0300-\u036f]/g, '')
+			.toLowerCase()
+	const words = fold(query || '')
+		.split(/\s+/)
+		.filter((word) => word !== '')
+	if (words.length === 0) {
+		return all
+	}
+	return all.filter((row) => {
+		const text = fold(
+			Object.values(row && typeof row === 'object' ? row : {})
+				.filter(
+					(value) =>
+						typeof value === 'string' || typeof value === 'number',
+				)
+				.join(' '),
+		)
+		return words.every((word) => text.includes(word))
+	})
 }

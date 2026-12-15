@@ -61,7 +61,7 @@ const WOO_CREATE = {
 
 interface Drafts {
 	/** Every call on the drafts endpoint, as `METHOD body`. */
-	calls: Array<{ method: string, body: Record<string, unknown> | null }>
+	calls: Array<{ method: string; body: Record<string, unknown> | null }>
 }
 
 /**
@@ -81,19 +81,31 @@ async function openForm(
 	listed: Array<Record<string, unknown>> = [],
 	target = `/mijn/${APP}/${PAGE_ID}`,
 ): Promise<Drafts> {
-	const token = await devLogin(request, `subject-drafts-${Date.now()}`, AUDIENCE, ORGANISATION)
+	const token = await devLogin(
+		request,
+		`subject-drafts-${Date.now()}`,
+		AUDIENCE,
+		ORGANISATION,
+	)
 	await seedSiteSession(page, token)
 
 	// The instance's own contributions, with dossiq's Woo request added.
 	await page.route('**/portal/api/contributions', async (route: Route) => {
 		const real = await route.fetch()
-		const body = ((await real.json().catch(() => ({}))) ?? {}) as { contributions?: Array<{ app?: string }> }
-		const own = Array.isArray(body.contributions) ? body.contributions.filter((c) => c.app !== APP) : []
+		const body = ((await real.json().catch(() => ({}))) ?? {}) as {
+			contributions?: Array<{ app?: string }>
+		}
+		const own = Array.isArray(body.contributions)
+			? body.contributions.filter((c) => c.app !== APP)
+			: []
 		await route.fulfill({
 			json: {
 				...body,
 				// Mijn zaken is offered once an app lists cases.
-				cases: { ...((body as { cases?: object }).cases ?? {}), enabled: true },
+				cases: {
+					...((body as { cases?: object }).cases ?? {}),
+					enabled: true,
+				},
 				contributions: [
 					...own,
 					{
@@ -115,7 +127,10 @@ async function openForm(
 	const calls: Drafts['calls'] = []
 	await page.route('**/portal/api/drafts/**', async (route: Route) => {
 		const method = route.request().method()
-		const body = method === 'PUT' ? ((route.request().postDataJSON() ?? {}) as Record<string, unknown>) : null
+		const body =
+			method === 'PUT'
+				? ((route.request().postDataJSON() ?? {}) as Record<string, unknown>)
+				: null
 		calls.push({ method, body })
 		if (method === 'GET') {
 			await route.fulfill({ json: live ?? { found: false } })
@@ -123,16 +138,25 @@ async function openForm(
 		}
 		if (method === 'PUT') {
 			await route.fulfill({
-				json: { id: 'draft-1', step: '', expiresAt: '2026-12-31T00:00:00+00:00', answers: body?.answers ?? {} },
+				json: {
+					id: 'draft-1',
+					step: '',
+					expiresAt: '2026-12-31T00:00:00+00:00',
+					answers: body?.answers ?? {},
+				},
 			})
 			return
 		}
 		await route.fulfill({ status: 200, json: {} })
 	})
-	await page.route('**/portal/api/drafts', (route: Route) => route.fulfill({ json: { drafts: listed } }))
+	await page.route('**/portal/api/drafts', (route: Route) =>
+		route.fulfill({ json: { drafts: listed } }),
+	)
 	// Nothing is created on the instance.
 	await page.route('**/portal/api/collections/**', (route: Route) =>
-		route.request().method() === 'GET' ? route.fallback() : route.fulfill({ status: 201, json: { object: { id: 'o-1' } } }),
+		route.request().method() === 'GET'
+			? route.fallback()
+			: route.fulfill({ status: 201, json: { object: { id: 'o-1' } } }),
 	)
 
 	const start = new URLSearchParams({ portal: PORTAL, route: '/mijn' })
@@ -144,11 +168,16 @@ async function openForm(
 
 test.describe('site forms: the save and resume dialogs', () => {
 	// @e2e site-forms::save-and-stop
-	test('"Opslaan en stoppen" saves the draft and leaves the form as cancelling does', async ({ page, request }) => {
+	test('"Opslaan en stoppen" saves the draft and leaves the form as cancelling does', async ({
+		page,
+		request,
+	}) => {
 		const drafts = await openForm(page, request, null)
 		await expect(page.getByTestId('schema-form')).toBeVisible()
 		const form = page.getByTestId('schema-form')
-		await form.getByLabel('Waar gaat uw verzoek over?').fill('Bomenkap in het park')
+		await form
+			.getByLabel('Waar gaat uw verzoek over?')
+			.fill('Bomenkap in het park')
 
 		await form.getByTestId('schema-form-save-draft').click()
 		const dialog = page.getByTestId('form-save-draft-dialog')
@@ -158,22 +187,32 @@ test.describe('site forms: the save and resume dialogs', () => {
 
 		await dialog.getByTestId('form-save-draft-save').click()
 
-		await expect.poll(() => drafts.calls.filter((c) => c.method === 'PUT').length).toBe(1)
+		await expect
+			.poll(() => drafts.calls.filter((c) => c.method === 'PUT').length)
+			.toBe(1)
 		const saved = drafts.calls.find((c) => c.method === 'PUT')
-		expect((saved?.body?.answers as Record<string, unknown>)?.onderwerp).toBe('Bomenkap in het park')
+		expect((saved?.body?.answers as Record<string, unknown>)?.onderwerp).toBe(
+			'Bomenkap in het park',
+		)
 		// Left the way cancelling leaves: back to the page the resident came from.
 		await expect(page.getByTestId('schema-form')).toHaveCount(0)
 		await expect(page).toHaveURL(/route=%2Fmijn(&|$)/)
 	})
 
 	// @e2e site-forms::start-again
-	test('"Opnieuw beginnen" discards the live draft and leaves the fields empty', async ({ page, request }) => {
+	test('"Opnieuw beginnen" discards the live draft and leaves the fields empty', async ({
+		page,
+		request,
+	}) => {
 		const drafts = await openForm(page, request, {
 			id: 'draft-1',
 			step: 'vraag',
 			updatedAt: '2026-12-10T06:57:00+00:00',
 			expiresAt: '2027-01-09T06:57:00+00:00',
-			answers: { onderwerp: 'Bomenkap in het park', omschrijving: 'Alle adviezen' },
+			answers: {
+				onderwerp: 'Bomenkap in het park',
+				omschrijving: 'Alle adviezen',
+			},
 		})
 
 		const dialog = page.getByTestId('form-resume-draft-dialog')
@@ -185,13 +224,20 @@ test.describe('site forms: the save and resume dialogs', () => {
 		await dialog.getByTestId('form-resume-draft-restart').click()
 
 		await expect(dialog).toHaveCount(0)
-		await expect.poll(() => drafts.calls.filter((c) => c.method === 'DELETE').length).toBe(1)
+		await expect
+			.poll(() => drafts.calls.filter((c) => c.method === 'DELETE').length)
+			.toBe(1)
 		await expect(form.getByLabel('Waar gaat uw verzoek over?')).toHaveValue('')
-		await expect(form.getByLabel('Welke informatie wilt u hebben?')).toHaveValue('')
+		await expect(form.getByLabel('Welke informatie wilt u hebben?')).toHaveValue(
+			'',
+		)
 	})
 
 	// @e2e site-forms::a-saved-woo-verzoek
-	test('Mijn zaken shows the saved Woo-verzoek as an unfinished form that opens it', async ({ page, request }) => {
+	test('Mijn zaken shows the saved Woo-verzoek as an unfinished form that opens it', async ({
+		page,
+		request,
+	}) => {
 		await openForm(
 			page,
 			request,

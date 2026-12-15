@@ -73,7 +73,10 @@ const SUBJECTS = [
 		featured: true,
 		featuredOrder: 1,
 		publicationCount: 9,
-		image: { url: '/index.php/apps/opencatalogi/api/e2e-files/parkeren.png', alt: 'Een parkeerplaats' },
+		image: {
+			url: '/index.php/apps/opencatalogi/api/e2e-files/parkeren.png',
+			alt: 'Een parkeerplaats',
+		},
 	},
 	{
 		id: 'zd-th-afval',
@@ -114,15 +117,26 @@ test.use({
 async function stubCatalogue(page: Page): Promise<void> {
 	await page.route(FEDERATION, async (route: Route) => {
 		await route.fulfill({
-			json: { results: [], total: 232, facets: { wooCategory: { data: { buckets: CATEGORIES } } } },
+			json: {
+				results: [],
+				total: 232,
+				facets: { wooCategory: { data: { buckets: CATEGORIES } } },
+			},
 		})
 	})
 	await page.route(THEMES, async (route: Route) => {
 		await route.fulfill({ json: { results: SUBJECTS, total: SUBJECTS.length } })
 	})
-	await page.route('**/apps/opencatalogi/api/e2e-files/**', async (route: Route) => {
-		await route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL })
-	})
+	await page.route(
+		'**/apps/opencatalogi/api/e2e-files/**',
+		async (route: Route) => {
+			await route.fulfill({
+				status: 200,
+				contentType: 'image/png',
+				body: PIXEL,
+			})
+		},
+	)
 }
 
 /**
@@ -133,13 +147,22 @@ async function stubCatalogue(page: Page): Promise<void> {
  */
 async function openHome(page: Page): Promise<void> {
 	const answer = await page.request.get(SITE)
-	test.skip(!(await answer.text()).includes('Zuiddrecht'), 'The zuiddrecht example site is not installed.')
+	test.skip(
+		!(await answer.text()).includes('Zuiddrecht'),
+		'The zuiddrecht example site is not installed.',
+	)
 	// The counts and the featured subjects are declared `requiresApp:
 	// opencatalogi`: the installer leaves them out where the catalogue app is
 	// not enabled (the CI job installs it through e2e-additional-apps).
-	const apps = await page.request.get('/ocs/v2.php/cloud/apps?filter=enabled&format=json', { headers: ADMIN })
+	const apps = await page.request.get(
+		'/ocs/v2.php/cloud/apps?filter=enabled&format=json',
+		{ headers: ADMIN },
+	)
 	const enabled = ((await apps.json())?.ocs?.data?.apps ?? []) as string[]
-	test.skip(!enabled.includes('opencatalogi'), 'opencatalogi is not enabled, so the Home carries no catalogue blocks.')
+	test.skip(
+		!enabled.includes('opencatalogi'),
+		'opencatalogi is not enabled, so the Home carries no catalogue blocks.',
+	)
 	await stubCatalogue(page)
 	await page.goto(SITE)
 	await expect(page.getByTestId('site-header')).toBeVisible()
@@ -150,11 +173,13 @@ async function openHome(page: Page): Promise<void> {
  *
  * @param locator the element
  */
-async function box(locator: Locator): Promise<{ x: number, y: number, width: number, height: number }> {
+async function box(
+	locator: Locator,
+): Promise<{ x: number; y: number; width: number; height: number }> {
 	await expect(locator).toBeVisible()
 	const found = await locator.boundingBox()
 	expect(found, 'the element is laid out').not.toBeNull()
-	return found as { x: number, y: number, width: number, height: number }
+	return found as { x: number; y: number; width: number; height: number }
 }
 
 /**
@@ -165,17 +190,28 @@ async function box(locator: Locator): Promise<{ x: number, y: number, width: num
  */
 async function precedes(first: Locator, second: Locator): Promise<boolean> {
 	const handle = await second.elementHandle()
-	return first.evaluate((a, b) => Boolean(a.compareDocumentPosition(b as Node) & Node.DOCUMENT_POSITION_FOLLOWING), handle)
+	return first.evaluate(
+		(a, b) =>
+			Boolean(
+				a.compareDocumentPosition(b as Node)
+				& Node.DOCUMENT_POSITION_FOLLOWING,
+			),
+		handle,
+	)
 }
 
 /** The "Openbare informatie" counts card. */
 function countsCard(page: Page): Locator {
-	return page.getByTestId('nl-portal-counts').filter({ hasText: 'Openbare informatie' })
+	return page
+		.getByTestId('nl-portal-counts')
+		.filter({ hasText: 'Openbare informatie' })
 }
 
 /** The shared block "Contact en openingstijden" as the Home draws it. */
 function contactBlock(page: Page): Locator {
-	return page.locator('.nl-link-list, [data-testid="nl-link-list"]').filter({ has: page.getByRole('heading', { name: 'Contact en openingstijden' }) })
+	return page.locator('.nl-link-list, [data-testid="nl-link-list"]').filter({
+		has: page.getByRole('heading', { name: 'Contact en openingstijden' }),
+	})
 }
 
 /** The news list in the main column. */
@@ -183,7 +219,9 @@ function newsList(page: Page): Locator {
 	return page.locator('.nl-news-list').first()
 }
 
-test('"Openbare informatie" is one card in the aside: heading, intro, four tiles two to a row, the note and the link', async ({ page }) => {
+test('"Openbare informatie" is one card in the aside: heading, intro, four tiles two to a row, the note and the link', async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::openbare-informatie-on-the-zuiddrecht-home
 	await openHome(page)
 
@@ -191,15 +229,24 @@ test('"Openbare informatie" is one card in the aside: heading, intro, four tiles
 	await expect(card).toHaveClass(/nl-portal-counts--card/)
 	const heading = card.getByRole('heading', { name: 'Openbare informatie' })
 	const intro = card.locator('.nl-portal-counts__intro')
-	await expect(intro).toHaveText('Besluiten, rapporten en antwoorden op Woo-verzoeken.')
+	await expect(intro).toHaveText(
+		'Besluiten, rapporten en antwoorden op Woo-verzoeken.',
+	)
 
 	// limit: 4 caps the five answered categories at four, the largest first.
 	const tiles = card.getByTestId('nl-portal-count')
 	await expect(tiles).toHaveCount(4)
-	await expect(tiles.locator('.nl-portal-counts__number')).toHaveText(['120', '64', '31', '12'])
+	await expect(tiles.locator('.nl-portal-counts__number')).toHaveText([
+		'120',
+		'64',
+		'31',
+		'12',
+	])
 
 	// Two to a row: the first two side by side, the next two under them.
-	const [a, b, c, d] = await Promise.all([0, 1, 2, 3].map((i) => box(tiles.nth(i))))
+	const [a, b, c, d] = await Promise.all(
+		[0, 1, 2, 3].map((i) => box(tiles.nth(i))),
+	)
 	expect(Math.abs(a.y - b.y), 'the first two share a row').toBeLessThan(2)
 	expect(b.x).toBeGreaterThan(a.x + a.width - 1)
 	expect(Math.abs(c.y - d.y), 'the next two share a row').toBeLessThan(2)
@@ -207,7 +254,11 @@ test('"Openbare informatie" is one card in the aside: heading, intro, four tiles
 	expect(Math.round(c.x)).toBe(Math.round(a.x))
 	// Each tile is bordered (the tile is its link).
 	for (const tile of await tiles.all()) {
-		const border = await tile.getByRole('link').evaluate((element) => Number.parseFloat(getComputedStyle(element).borderTopWidth))
+		const border = await tile
+			.getByRole('link')
+			.evaluate((element) =>
+				Number.parseFloat(getComputedStyle(element).borderTopWidth),
+			)
 		expect(border).toBeGreaterThan(0)
 	}
 
@@ -221,7 +272,9 @@ test('"Openbare informatie" is one card in the aside: heading, intro, four tiles
 	expect(await precedes(intro, tiles.first())).toBe(true)
 	expect(await precedes(tiles.last(), note)).toBe(true)
 	expect(await precedes(note, more)).toBe(true)
-	const frame = await card.evaluate((element) => Number.parseFloat(getComputedStyle(element).borderTopWidth))
+	const frame = await card.evaluate((element) =>
+		Number.parseFloat(getComputedStyle(element).borderTopWidth),
+	)
 	expect(frame, 'one bordered card').toBeGreaterThan(0)
 
 	// In the aside: right of the news in the main column.
@@ -229,26 +282,46 @@ test('"Openbare informatie" is one card in the aside: heading, intro, four tiles
 	expect((await box(card)).x).toBeGreaterThan(news.x + news.width - 1)
 })
 
-test('the installed shared block "Contact en openingstijden" is placed by its id and stands under "Openbare informatie"', async ({ page }) => {
+test('the installed shared block "Contact en openingstijden" is placed by its id and stands under "Openbare informatie"', async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::contact-en-openingstijden-on-the-zuiddrecht-home
 	await openHome(page)
 
 	// The block the installer wrote: organisation zuiddrecht's, published.
-	const blocks = await page.request.get(`${OBJECTS}/sharedBlock?_limit=200`, { headers: ADMIN })
+	const blocks = await page.request.get(`${OBJECTS}/sharedBlock?_limit=200`, {
+		headers: ADMIN,
+	})
 	expect(blocks.ok(), `reading the shared blocks: ${blocks.status()}`).toBeTruthy()
-	const rows = ((await blocks.json()).results ?? []) as Array<Record<string, unknown>>
-	const block = rows.find((row) => row.title === 'Contact en openingstijden' && row.organisation === 'zuiddrecht')
-	expect(block, 'the installer wrote the block for organisation zuiddrecht').toBeTruthy()
+	const rows = ((await blocks.json()).results ?? []) as Array<
+		Record<string, unknown>
+	>
+	const block = rows.find(
+		(row) =>
+			row.title === 'Contact en openingstijden'
+			&& row.organisation === 'zuiddrecht',
+	)
+	expect(
+		block,
+		'the installer wrote the block for organisation zuiddrecht',
+	).toBeTruthy()
 	expect(block!.status).toBe('published')
-	const blockId = String(block!.id ?? (block!['@self'] as Record<string, unknown> | undefined)?.id)
+	const blockId = String(
+		block!.id ?? (block!['@self'] as Record<string, unknown> | undefined)?.id,
+	)
 
 	// The Home placement names that id, not the block's title.
-	const pages = await page.request.get(`${OBJECTS}/page?_limit=500`, { headers: ADMIN })
+	const pages = await page.request.get(`${OBJECTS}/page?_limit=500`, {
+		headers: ADMIN,
+	})
 	expect(pages.ok()).toBeTruthy()
-	const home = (((await pages.json()).results ?? []) as Array<Record<string, any>>)
-		.find((row) => row.route === '/' && row.portal === 'zuiddrecht')
+	const home = (
+		((await pages.json()).results ?? []) as Array<Record<string, any>>
+	).find((row) => row.route === '/' && row.portal === 'zuiddrecht')
 	expect(home, 'the Zuiddrecht Home page').toBeTruthy()
-	const placement = ((home!.body?.widgets ?? []) as Array<Record<string, any>>).find((widget) => widget.widgetKey === 'sharedBlock')
+	const placement = (
+		(home!.body?.widgets ?? []) as Array<Record<string, any>>
+	).find((widget) => widget.widgetKey === 'sharedBlock')
 	expect(placement, 'the Home places a shared block').toBeTruthy()
 	expect(placement!.props.block).toBe(blockId)
 	expect(placement!.props.blockKey).toBeUndefined()
@@ -256,42 +329,65 @@ test('the installed shared block "Contact en openingstijden" is placed by its id
 	// On screen: the block's card in the aside, right under the counts card.
 	const contact = contactBlock(page)
 	await expect(contact).toContainText('Stadskantoor, Lindelaan 1.')
-	await expect(contact.getByRole('link', { name: 'Alle manieren om contact op te nemen' })).toBeVisible()
+	await expect(
+		contact.getByRole('link', { name: 'Alle manieren om contact op te nemen' }),
+	).toBeVisible()
 	const counts = await box(countsCard(page))
 	const shared = await box(contact)
 	expect(shared.y).toBeGreaterThanOrEqual(counts.y + counts.height - 1)
 	expect(Math.abs(shared.x - counts.x), 'the same aside column').toBeLessThan(2)
 })
 
-test('"Uitgelichte onderwerpen" draws three rows: an image square, the linked title, the summary and the count', async ({ page }) => {
+test('"Uitgelichte onderwerpen" draws three rows: an image square, the linked title, the summary and the count', async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::uitgelichte-onderwerpen-on-the-zuiddrecht-home
 	await openHome(page)
 
-	const block = page.getByTestId('nl-featured-subjects').filter({ hasText: 'Uitgelichte onderwerpen' })
+	const block = page
+		.getByTestId('nl-featured-subjects')
+		.filter({ hasText: 'Uitgelichte onderwerpen' })
 	await expect(block).toHaveClass(/nl-featured-subjects--list/)
 	const heading = block.getByRole('heading', { name: 'Uitgelichte onderwerpen' })
 	await expect(heading).toHaveClass(/utrecht-heading-3/)
 
 	const rows = block.getByTestId('nl-featured-subject')
 	await expect(rows).toHaveCount(3)
-	await expect(rows.locator('.nl-featured-subjects__title')).toHaveText(['Parkeren', 'Afval', 'Wonen en leven'])
+	await expect(rows.locator('.nl-featured-subjects__title')).toHaveText([
+		'Parkeren',
+		'Afval',
+		'Wonen en leven',
+	])
 	await expect(block).not.toContainText('Sport')
 
 	const headingBox = await box(heading)
 	let above = headingBox.y + headingBox.height
-	for (const [index, subject] of [SUBJECTS[1], SUBJECTS[2], SUBJECTS[0]].entries()) {
+	for (const [index, subject] of [
+		SUBJECTS[1],
+		SUBJECTS[2],
+		SUBJECTS[0],
+	].entries()) {
 		const row = rows.nth(index)
 		const link = row.getByRole('link')
-		await expect(link).toHaveAttribute('href', new RegExp(`onderwerp(/|%2F)${subject.slug}`))
-		await expect(row.locator('.nl-featured-subjects__summary')).toHaveText(subject.summary)
-		await expect(row.locator('.nl-featured-subjects__count')).toContainText(String(subject.publicationCount))
+		await expect(link).toHaveAttribute(
+			'href',
+			new RegExp(`onderwerp(/|%2F)${subject.slug}`),
+		)
+		await expect(row.locator('.nl-featured-subjects__summary')).toHaveText(
+			subject.summary,
+		)
+		await expect(row.locator('.nl-featured-subjects__count')).toContainText(
+			String(subject.publicationCount),
+		)
 
 		// A small square: the subject's image, or an empty muted one.
 		const square = row.locator('.nl-featured-subjects__image')
 		const size = await box(square)
 		expect(Math.abs(size.width - size.height), 'a square').toBeLessThan(2)
 		expect(size.width).toBeLessThan(120)
-		await expect(square).toHaveClass(subject.image ? /^(?!.*--none)/ : /nl-featured-subjects__image--none/)
+		await expect(square).toHaveClass(
+			subject.image ? /^(?!.*--none)/ : /nl-featured-subjects__image--none/,
+		)
 
 		// One row under the other, under the heading.
 		const at = await box(row)
@@ -300,13 +396,24 @@ test('"Uitgelichte onderwerpen" draws three rows: an image square, the linked ti
 	}
 })
 
-test('"Uitgelichte onderwerpen" starts right under the news while the aside\'s three cards stand under each other', async ({ page }) => {
+test('"Uitgelichte onderwerpen" starts right under the news while the aside\'s three cards stand under each other', async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::uitgelichte-onderwerpen-under-nieuws-on-the-zuiddrecht-home
 	await openHome(page)
 
 	const news = await box(newsList(page))
-	const featured = await box(page.getByTestId('nl-featured-subjects').filter({ hasText: 'Uitgelichte onderwerpen' }))
-	const mijn = await box(page.locator('[data-testid="nl-sign-in"], .nl-sign-in').filter({ hasText: 'Mijn Zuiddrecht' }).first())
+	const featured = await box(
+		page
+			.getByTestId('nl-featured-subjects')
+			.filter({ hasText: 'Uitgelichte onderwerpen' }),
+	)
+	const mijn = await box(
+		page
+			.locator('[data-testid="nl-sign-in"], .nl-sign-in')
+			.filter({ hasText: 'Mijn Zuiddrecht' })
+			.first(),
+	)
 	const counts = await box(countsCard(page))
 	const contact = await box(contactBlock(page))
 

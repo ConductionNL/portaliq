@@ -685,5 +685,9 @@
 	"Pages…": "Pages…",
 	"Menu…": "Menu…",
 	"Open in the admin environment": "Open in the admin environment",
-	"Save draft": "Save draft"
+	"Save draft": "Save draft",
+	"Notifications": "Notifications",
+	"Notifications, {count} new": "Notifications, {count} new",
+	"Help": "Help",
+	"Menu of {name}": "Menu of {name}"
 }

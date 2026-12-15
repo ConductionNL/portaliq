@@ -85,9 +85,9 @@ test('a widget names only a block of its own app and page', () => {
 })
 
 test('the page draws from one source: blockLayout without a grid, the grid with one', () => {
-	assert.match(PAGE_SOURCE, /if \(this\.pageGrid\) \{\n\t+return resolveBlocks\(withPageGrid\(/)
+	assert.match(PAGE_SOURCE, /if\s*\(\s*this\.pageGrid,?\s*\)\s*\{\s*\n\t+return\s*resolveBlocks\(\s*withPageGrid\(\s*/)
 	assert.match(PAGE_SOURCE, /withBlockLayout\(worded, this\.portal\?\.blockLayout, app, this\.lang\)/)
-	assert.match(PAGE_SOURCE, /if \(this\.pageGrid\) \{\n\t+return inReadingOrder\(\[\.\.\.gridParts\(this\.visibleBlocks\)/)
+	assert.match(PAGE_SOURCE, /if\s*\(\s*this\.pageGrid,?\s*\)\s*\{\s*\n\t+return\s*inReadingOrder\(\s*\[\s*\.\.\.gridParts\(\s*this\.visibleBlocks,?\s*\)/)
 	assert.match(PAGE_SOURCE, /<PartsFrame :grid="Boolean\(pageGrid\)">/)
 })
 
@@ -120,10 +120,10 @@ test('a mijn widget without a block, and a block widget, are not free widgets', 
 })
 
 test('the page mounts a free widget through the public renderer and its props', () => {
-	assert.match(PAGE_SOURCE, /return inReadingOrder\(\[\.\.\.gridParts\(this\.visibleBlocks\), \.\.\.freeWidgetParts\(this\.pageGrid\)\]\)/)
+	assert.match(PAGE_SOURCE, /return\s*inReadingOrder\(\s*\[\s*\.\.\.gridParts\(\s*this\.visibleBlocks,?\s*\),\s*\.\.\.freeWidgetParts\(\s*this\.pageGrid,?\s*\),?\s*\],?\s*\)/)
 	assert.match(PAGE_SOURCE, /<GridFreeWidget\n\t+v-if="part\.widget"/)
 	assert.match(PAGE_SOURCE, /GridFreeWidget: defineAsyncComponent\(\(\) => import\('\.\/GridFreeWidget\.vue'\)\)/)
 	const free = readFileSync(join(ROOT, 'src/site/pages/collections/GridFreeWidget.vue'), 'utf8')
 	assert.match(free, /return publicWidgetFor\(this\.widget\.widgetKey\)/)
-	assert.match(free, /return publicWidgetProps\(this\.widget, \{ portal: this\.portal, signedIn: true \}\)/)
+	assert.match(free, /return\s*publicWidgetProps\(\s*this\.widget,\s*\{\s*portal:\s*this\.portal,\s*signedIn:\s*true\s*,?\s*\},?\s*\)/)
 })

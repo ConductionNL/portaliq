@@ -98,7 +98,7 @@ test('a je-portal words the headings an app writes on its pages, by the text the
 	assert.equal(withOwnBlockWords(null, texts, 'nl'), null)
 	assert.match(
 		readFileSync(join(ROOT, 'src', 'site', 'pages', 'collections', 'ContributionPage.vue'), 'utf8'),
-		/withOwnBlockWords\(this\.currentPage, this\.portal\?\.texts, this\.lang\)/,
+		/withOwnBlockWords\(\s*this\.currentPage,\s*this\.portal\?\.texts,\s*this\.lang,?\s*\)/,
 	)
 })
 

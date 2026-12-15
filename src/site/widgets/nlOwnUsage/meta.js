@@ -15,8 +15,16 @@ export const metaOf = {
 	group: 'mijn',
 	label: 'Storage and users of your environment',
 	nlds: 'Data Badge',
-	synonyms: ['opslag', 'gebruikers', 'licenties', 'storage', 'licences', 'omgeving'],
-	description: 'Storage and users in use in your own environment, against what your contract holds.',
+	synonyms: [
+		'opslag',
+		'gebruikers',
+		'licenties',
+		'storage',
+		'licences',
+		'omgeving',
+	],
+	description:
+		'Storage and users in use in your own environment, against what your contract holds.',
 	sampleContent: {
 		label: 'Opslag en gebruikers',
 		app: 'stackiq',
@@ -32,9 +40,21 @@ export const metaOf = {
 		{ name: 'app', kind: 'string', label: 'App' },
 		{ name: 'collection', kind: 'string', label: 'Collectie van de app' },
 		{ name: 'contractApp', kind: 'string', label: 'App van het contract' },
-		{ name: 'contractCollection', kind: 'string', label: 'Collectie van het contract' },
-		{ name: 'storageField', kind: 'string', label: 'Veld met de afgesproken opslag (bytes)' },
-		{ name: 'licencesField', kind: 'string', label: 'Veld met het aantal licenties' },
+		{
+			name: 'contractCollection',
+			kind: 'string',
+			label: 'Collectie van het contract',
+		},
+		{
+			name: 'storageField',
+			kind: 'string',
+			label: 'Veld met de afgesproken opslag (bytes)',
+		},
+		{
+			name: 'licencesField',
+			kind: 'string',
+			label: 'Veld met het aantal licenties',
+		},
 		{ name: 'extendHref', kind: 'string', label: 'Link om uit te breiden' },
 	],
 	defaultSize: { gridWidth: 6, gridHeight: 3 },

@@ -34,7 +34,9 @@
 					<strong
 						v-if="utilityLabelText"
 						class="pq-site__utility-label"
-						data-testid="site-header-utility-label">{{ utilityLabelText }}</strong>
+						data-testid="site-header-utility-label"
+						>{{ utilityLabelText }}</strong
+					>
 					{{ utilityText }}
 				</p>
 				<div v-if="designed && !emblem" class="pq-site__utility-tools">
@@ -65,6 +67,10 @@
 						:pillLabel="pillLabel"
 						:signedInLabel="signedInLabel"
 						:signOutLabel="signOutLabel"
+						:actions="headerTools.actions"
+						:accountMenu="headerTools.accountMenu"
+						:accountMenuLabel="accountMenuLabel"
+						:hrefFor="hrefFor"
 						:hasMenu="showNavigation && menus.length > 0"
 						:menuOpen="menuOpen"
 						:menuLabel="menuLabel"
@@ -95,18 +101,31 @@
 					:href="homeHref"
 					data-testid="site-header-emblem-home"
 					@click.prevent="$emit('navigate', homeRoute)">
-					<span class="pq-site__emblem-band pq-site__emblem-band--small" aria-hidden="true">
+					<span
+						class="pq-site__emblem-band pq-site__emblem-band--small"
+						aria-hidden="true">
 						<span class="con-logo-container header" />
 					</span>
 					<!-- With a subtitle the masthead name stands over it on two
 					     lines, "MijnOverheid" over "voorbeeld" (board rijkshuisstijl/PtHeader). -->
 					<span v-if="subtitleText" class="pq-site__emblem-stack">
-						<span class="pq-site__emblem-name" data-testid="site-title">{{ mastheadText }}</span>
-						<span class="pq-site__emblem-subtitle" data-testid="site-header-subtitle">{{
-							subtitleText
-						}}</span>
+						<span
+							class="pq-site__emblem-name"
+							data-testid="site-title"
+							>{{ mastheadText }}</span
+						>
+						<span
+							class="pq-site__emblem-subtitle"
+							data-testid="site-header-subtitle"
+							>{{ subtitleText }}</span
+						>
 					</span>
-					<span v-else class="pq-site__emblem-name" data-testid="site-title">{{ title || '…' }}</span>
+					<span
+						v-else
+						class="pq-site__emblem-name"
+						data-testid="site-title"
+						>{{ title || '…' }}</span
+					>
 				</a>
 			</div>
 			<div class="pq-site__emblem-middle">
@@ -118,7 +137,9 @@
 					data-testid="site-header-emblem-home"
 					@click.prevent="$emit('navigate', homeRoute)">
 					<span class="con-logo-container header" aria-hidden="true" />
-					<span class="sr-only" data-testid="site-title">{{ title || '…' }}</span>
+					<span class="sr-only" data-testid="site-title">{{
+						title || '…'
+					}}</span>
 				</a>
 			</div>
 			<div class="pq-site__emblem-end">
@@ -140,8 +161,12 @@
 				</p>
 				<template v-if="session">
 					<slot name="account" />
-					<span class="pq-site__emblem-person" data-testid="site-auth-subject">
-						<span class="pq-site__emblem-initials" aria-hidden="true">{{ initials }}</span>
+					<span
+						class="pq-site__emblem-person"
+						data-testid="site-auth-subject">
+						<span class="pq-site__emblem-initials" aria-hidden="true">{{
+							initials
+						}}</span>
 						<NoTranslate :value="personName" />
 					</span>
 					<button
@@ -175,18 +200,24 @@
 					<span
 						v-if="subtitleText || eyebrowText"
 						class="pq-site__title-stack"
-						:class="{ 'pq-site__title-stack--eyebrow': Boolean(eyebrowText) }">
+						:class="{
+							'pq-site__title-stack--eyebrow': Boolean(eyebrowText),
+						}">
 						<span
 							v-if="eyebrowText"
 							class="pq-site__eyebrow"
-							data-testid="site-header-eyebrow">{{ eyebrowText }}</span>
+							data-testid="site-header-eyebrow"
+							>{{ eyebrowText }}</span
+						>
 						<span class="logo-text" data-testid="site-title">
 							{{ title || '…' }}
 						</span>
 						<span
 							v-if="subtitleText"
 							class="pq-site__subtitle"
-							data-testid="site-header-subtitle">{{ subtitleText }}</span>
+							data-testid="site-header-subtitle"
+							>{{ subtitleText }}</span
+						>
 					</span>
 					<span
 						v-else
@@ -258,6 +289,10 @@
 						:pillLabel="pillLabel"
 						:signedInLabel="signedInLabel"
 						:signOutLabel="signOutLabel"
+						:actions="headerTools.actions"
+						:accountMenu="headerTools.accountMenu"
+						:accountMenuLabel="accountMenuLabel"
+						:hrefFor="hrefFor"
 						:hasMenu="showNavigation && menus.length > 0"
 						:menuOpen="menuOpen"
 						:menuLabel="menuLabel"
@@ -267,7 +302,10 @@
 						@toggleMenu="menuOpen = !menuOpen" />
 				</template>
 				<div
-					v-else-if="!designed && (session || signInRoutes.length || signinFailedMessage)"
+					v-else-if="
+						!designed
+						&& (session || signInRoutes.length || signinFailedMessage)
+					"
 					class="ac-navigation pq-site__auth"
 					data-testid="site-auth">
 					<template v-if="session">
@@ -460,6 +498,14 @@ export default {
 		registerLabel: { type: String, default: 'Registreren' },
 		/** The sign-out control's label. */
 		signOutLabel: { type: String, default: 'Uitloggen' },
+		/** `{accountMenu, actions}` from headerToolsOf(): the bell, help and account menu. */
+		headerTools: {
+			type: Object,
+			default: () => ({ accountMenu: false, actions: [] }),
+		},
+
+		/** The account menu button's accessible name; {name} is the person. */
+		accountMenuLabel: { type: String, default: 'Menu van {name}' },
 		/** The account navigation's accessible name. */
 		userMenuLabel: { type: String, default: 'Gebruikersmenu' },
 		/** The breadcrumb landmark's accessible name. */
@@ -590,7 +636,9 @@ export default {
 		 * @return {string} The route.
 		 */
 		homeRoute() {
-			return this.session && this.accountLink?.route ? this.accountLink.route : '/'
+			return this.session && this.accountLink?.route
+				? this.accountLink.route
+				: '/'
 		},
 
 		/**
@@ -615,7 +663,10 @@ export default {
 				.toLowerCase()
 				.split(/[-_]/)[0]
 			return this.languageEntries.filter(
-				(entry) => String(entry.locale || '').toLowerCase().split(/[-_]/)[0] !== current,
+				(entry) =>
+					String(entry.locale || '')
+						.toLowerCase()
+						.split(/[-_]/)[0] !== current,
 			)
 		},
 
@@ -625,7 +676,9 @@ export default {
 		 * @return {string}
 		 */
 		personName() {
-			return String(this.session?.displayName || this.session?.name || '').trim()
+			return String(
+				this.session?.displayName || this.session?.name || '',
+			).trim()
 		},
 
 		/**
@@ -685,7 +738,9 @@ export default {
 			}
 			return this.languageEntries.map((entry) => ({
 				...entry,
-				label: String(entry.locale || '').split(/[-_]/)[0].toUpperCase(),
+				label: String(entry.locale || '')
+					.split(/[-_]/)[0]
+					.toUpperCase(),
 				name: entry.label,
 			}))
 		},
@@ -738,7 +793,11 @@ export default {
 		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-hang-its-logo-on-a-band-in-the-primary-colour
 		 */
 		mastheadText() {
-			return inLanguage(this.mastheadName, this.languages?.current) || this.title || '…'
+			return (
+				inLanguage(this.mastheadName, this.languages?.current)
+				|| this.title
+				|| '…'
+			)
 		},
 
 		/**
@@ -762,7 +821,10 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-utility-bar-may-carry-the-tools-without-a-line
 		 */
 		utilityBar() {
-			return this.utilityText !== '' || (this.utilityTools && this.designed && !this.emblem)
+			return (
+				this.utilityText !== ''
+				|| (this.utilityTools && this.designed && !this.emblem)
+			)
 		},
 
 		/**
@@ -774,7 +836,10 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-header-may-carry-a-utility-bar-and-one-action-req-hub-001
 		 */
 		actionLink() {
-			const route = typeof this.action?.route === 'string' ? this.action.route.trim() : ''
+			const route =
+				typeof this.action?.route === 'string'
+					? this.action.route.trim()
+					: ''
 			const label = inLanguage(this.action?.label, this.languages?.current)
 			if (!route.startsWith('/') || route.startsWith('//') || label === '') {
 				return null
@@ -788,9 +853,13 @@ export default {
 <style scoped>
 /* The utility bar (header-utility-bar): a quiet band above the masthead. */
 .pq-site__utility {
-	background: var(--nldesign-color-background-subtle, var(--utrecht-color-grey-95, #f4f5f7));
+	background: var(
+		--nldesign-color-background-subtle,
+		var(--utrecht-color-grey-95, #f4f5f7)
+	);
 	font-size: 0.875rem;
 }
+
 .pq-site__utility-row {
 	display: flex;
 	flex-wrap: wrap;
@@ -799,15 +868,18 @@ export default {
 	gap: 4px 16px;
 	min-block-size: 36px;
 }
+
 .pq-site__utility-line {
 	margin: 0;
 }
+
 .pq-site__utility-tools {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 8px;
 }
+
 .pq-site__header-action {
 	white-space: nowrap;
 }
@@ -822,9 +894,12 @@ export default {
 	font-size: inherit;
 	font-weight: 700;
 }
-.pq-site__utility-tools :deep(.pq-site__header-languages .utrecht-alternate-lang-nav__link) {
+
+.pq-site__utility-tools
+	:deep(.pq-site__header-languages .utrecht-alternate-lang-nav__link) {
 	min-block-size: 36px;
 }
+
 .pq-site__utility-tools :deep(.pq-header-tools__menu) {
 	border: 0;
 	background: transparent;
@@ -923,7 +998,9 @@ export default {
 		flex-basis: 100%;
 		order: 3;
 	}
-	.pq-site__header--designed .pq-site__header-nav.pq-site__nav--open :deep(.ac-c-navigation__ul) {
+	.pq-site__header--designed
+		.pq-site__header-nav.pq-site__nav--open
+		:deep(.ac-c-navigation__ul) {
 		flex-direction: column;
 		align-items: stretch;
 	}

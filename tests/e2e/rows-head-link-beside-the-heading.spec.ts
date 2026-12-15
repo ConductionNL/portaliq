@@ -61,8 +61,14 @@ async function seed(
 	schema: string,
 	data: Record<string, unknown>,
 ): Promise<void> {
-	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: ADMIN, data })
-	expect(res.ok(), `OpenRegister must store the ${schema}: ${await res.text()}`).toBeTruthy()
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+		headers: ADMIN,
+		data,
+	})
+	expect(
+		res.ok(),
+		`OpenRegister must store the ${schema}: ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	created.push(`${schema}/${(body.id ?? body['@self']?.id) as string}`)
 }
@@ -87,16 +93,23 @@ function collection(id: string, caseType: string): Record<string, unknown> {
 	}
 }
 
-test.describe('a link beside a rows block\'s heading', () => {
+test.describe("a link beside a rows block's heading", () => {
 	test.afterAll(async ({ request }) => {
 		for (const ref of created.splice(0).reverse()) {
 			await request.delete(`${OR_OBJECTS}/${ref}`, { headers: ADMIN })
 		}
 	})
 
-	test('"Facturen" stands beside "Geld en subsidie" and opens the invoices', async ({ page, request }) => {
+	test('"Facturen" stands beside "Geld en subsidie" and opens the invoices', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::a-projects-money-links-to-the-invoices
-		const rows = (id: string, label: string, headLink: Record<string, unknown>) => ({
+		const rows = (
+			id: string,
+			label: string,
+			headLink: Record<string, unknown>,
+		) => ({
 			type: 'collection',
 			collection: `${id}-${STAMP}`,
 			label,
@@ -108,43 +121,80 @@ test.describe('a link beside a rows block\'s heading', () => {
 			label: `Project ${STAMP}`,
 			audience: AUDIENCE,
 			status: 'active',
-			collections: [collection('geld', 'geld'), collection('facturen', 'factuur')],
-			pages: [{
-				id: `project-${STAMP}`,
-				label: PAGES.project,
-				blocks: [
-					rows('geld', HEADINGS.money, { label: 'Facturen', page: `facturen-${STAMP}` }),
-					// No label: the heading stands alone.
-					rows('geld', HEADINGS.plain, { page: `facturen-${STAMP}` }),
-				],
-			}, {
-				id: `facturen-${STAMP}`,
-				label: PAGES.invoices,
-				blocks: [{ type: 'collection', collection: `facturen-${STAMP}`, label: 'Facturen' }],
-			}],
+			collections: [
+				collection('geld', 'geld'),
+				collection('facturen', 'factuur'),
+			],
+			pages: [
+				{
+					id: `project-${STAMP}`,
+					label: PAGES.project,
+					blocks: [
+						rows('geld', HEADINGS.money, {
+							label: 'Facturen',
+							page: `facturen-${STAMP}`,
+						}),
+						// No label: the heading stands alone.
+						rows('geld', HEADINGS.plain, { page: `facturen-${STAMP}` }),
+					],
+				},
+				{
+					id: `facturen-${STAMP}`,
+					label: PAGES.invoices,
+					blocks: [
+						{
+							type: 'collection',
+							collection: `facturen-${STAMP}`,
+							label: 'Facturen',
+						},
+					],
+				},
+			],
 		})
 		const base = { subjectRef: SUBJECT, organisation: ORGANISATION }
-		await seed(request, 'portalCase', { ...base, reference: `Subsidie warmtepomp ${STAMP}`, caseType: 'geld' })
-		await seed(request, 'portalCase', { ...base, reference: INVOICE, caseType: 'factuur' })
+		await seed(request, 'portalCase', {
+			...base,
+			reference: `Subsidie warmtepomp ${STAMP}`,
+			caseType: 'geld',
+		})
+		await seed(request, 'portalCase', {
+			...base,
+			reference: INVOICE,
+			caseType: 'factuur',
+		})
 
 		const token = await devLogin(request, SUBJECT, AUDIENCE, ORGANISATION)
 		await seedSiteSession(page, token)
 		await page.goto(siteAddress())
-		const link = page.getByTestId('site-resident-menu-link').filter({ hasText: PAGES.project }).first()
+		const link = page
+			.getByTestId('site-resident-menu-link')
+			.filter({ hasText: PAGES.project })
+			.first()
 		await expect(link).toBeVisible({ timeout: 30_000 })
 		await link.click()
 
 		// "Facturen" beside "Geld en subsidie"; the block without a label has no link.
-		const money = page.locator('.pq-date-rows__head').filter({ hasText: HEADINGS.money })
-		await expect(money.getByRole('heading', { name: HEADINGS.money })).toBeVisible({ timeout: 30_000 })
-		await expect(money.getByTestId('mijn-date-rows-head-link')).toHaveText('Facturen')
-		await expect(page.getByRole('heading', { name: HEADINGS.plain })).toBeVisible()
+		const money = page
+			.locator('.pq-date-rows__head')
+			.filter({ hasText: HEADINGS.money })
+		await expect(
+			money.getByRole('heading', { name: HEADINGS.money }),
+		).toBeVisible({ timeout: 30_000 })
+		await expect(money.getByTestId('mijn-date-rows-head-link')).toHaveText(
+			'Facturen',
+		)
+		await expect(
+			page.getByRole('heading', { name: HEADINGS.plain }),
+		).toBeVisible()
 		await expect(page.getByTestId('mijn-date-rows-head-link')).toHaveCount(1)
 
 		// A click opens the invoices page inside the site.
 		const before = page.url().split('?')[0]
 		await money.getByTestId('mijn-date-rows-head-link').click()
-		await expect(page.getByRole('heading', { level: 1 })).toHaveText(PAGES.invoices, { timeout: 30_000 })
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+			PAGES.invoices,
+			{ timeout: 30_000 },
+		)
 		await expect(page.getByTestId('contribution-page')).toContainText(INVOICE)
 		expect(page.url().split('?')[0]).toBe(before)
 	})

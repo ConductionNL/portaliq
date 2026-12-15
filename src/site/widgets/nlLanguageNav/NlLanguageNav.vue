@@ -100,8 +100,13 @@ export default {
 			if (!this.otherOnly) {
 				return this.listed
 			}
-			const base = (code) => String(code || '').toLowerCase().split(/[-_]/)[0]
-			return this.listed.filter((entry) => base(entry.locale) !== base(this.current))
+			const base = (code) =>
+				String(code || '')
+					.toLowerCase()
+					.split(/[-_]/)[0]
+			return this.listed.filter(
+				(entry) => base(entry.locale) !== base(this.current),
+			)
 		},
 	},
 }

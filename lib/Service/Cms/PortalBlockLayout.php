@@ -237,7 +237,11 @@ class PortalBlockLayout {
 		if ($type === 'tasks') {
 			// The unfinished forms too (`drafts`, kept only as true), and the
 			// rows a checklist ticks (`doneWhen`, tasks-checklist-display).
-			$drafts = (($entry['drafts'] ?? null) === true) ? ['drafts' => true] : [];
+			$drafts = [];
+			if (($entry['drafts'] ?? null) === true) {
+				$drafts = ['drafts' => true];
+			}
+
 			// A highlight card's button as the secondary one (rijkshuisstijl/PtOverview).
 			if (($entry['button'] ?? null) === 'secondary') {
 				$drafts['button'] = 'secondary';
@@ -277,13 +281,43 @@ class PortalBlockLayout {
 			);
 		}
 
-		// A collection table drawn as a list: how its rows read (board zuidwaard/PtInvoices).
+		// A collection table drawn as a list: how its rows read (board zuidwaard/PtInvoices),
+		// and the tabs over it; an action block's form behind its button.
+		return $this->ticketList(entry: $entry, type: $type);
+	}//end typed()
+
+	/**
+	 * A collection table's rows read as a list and its tabs with their counts, or an
+	 * action block whose form waits behind its button (board conduction/PtTickets:
+	 * the list first, with Open, Wacht op jou, Opgelost and Alles, the form behind
+	 * 'Nieuw ticket').
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 * @param string               $type  The block type.
+	 *
+	 * @return array<string, mixed> The rows, tabs, behindButton or form, each only when kept.
+	 */
+	private function ticketList(array $entry, string $type): array {
 		if ($type === 'collection') {
-			return (new PortalBlockLayoutRows())->forEntry(entry: $entry);
+			return array_merge(
+				(new PortalBlockLayoutRows())->forEntry(entry: $entry),
+				(new PortalBlockLayoutTabs())->forEntry(entry: $entry),
+				(new PortalBlockLayoutSearch())->forEntry(entry: $entry)
+			);
 		}
 
-		return [];
-	}//end typed()
+		if ($type !== 'action') {
+			return [];
+		}
+
+		// An action block's form in the portal's own steps and words (board conduction/PtRequest).
+		$form = (new PortalBlockLayoutForm())->forEntry(entry: $entry);
+		if (($entry['behindButton'] ?? null) === true) {
+			return array_merge(['behindButton' => true], $form);
+		}
+
+		return $form;
+	}//end ticketList()
 
 	/**
 	 * A detail block's `opensRow`: the field and the values of the row it

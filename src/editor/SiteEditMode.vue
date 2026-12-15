@@ -43,13 +43,22 @@
 				height="20"
 				aria-hidden="true"
 				focusable="false">
-				<path fill="currentColor" d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z" />
+				<path
+					fill="currentColor"
+					d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z" />
 			</svg>
 			<strong class="pq-site-editor__title" data-testid="site-edit-title">{{
-				t('portaliq', 'You are editing {page}', { page: state.page?.title || '' })
+				t('portaliq', 'You are editing {page}', {
+					page: state.page?.title || '',
+				})
 			}}</strong>
-			<span class="pq-site-editor__state" role="status" data-testid="site-edit-state">
-				<span class="pq-site-editor__dot" aria-hidden="true" />{{ draftState }}
+			<span
+				class="pq-site-editor__state"
+				role="status"
+				data-testid="site-edit-state">
+				<span class="pq-site-editor__dot" aria-hidden="true" />{{
+					draftState
+				}}
 			</span>
 			<span class="pq-site-editor__spacer" />
 			<NcButton
@@ -83,7 +92,11 @@
 			</NcButton>
 			<NcButton
 				data-testid="site-edit-discard"
-				:disabled="state.loading || state.saving || (!state.hasDraft && !state.dirty)"
+				:disabled="
+					state.loading
+					|| state.saving
+					|| (!state.hasDraft && !state.dirty)
+				"
 				@click="confirmingDiscard = true">
 				{{ t('portaliq', 'Discard') }}
 			</NcButton>
@@ -116,19 +129,27 @@
 			</NcButton>
 			<!-- The page as an offered account sees it (REQ-MPG-006, REQ-MPG-009). -->
 			<template v-if="mijn && previewAccounts.length > 0">
-				<label class="pq-site-editor__preview" data-testid="site-edit-preview">
+				<label
+					class="pq-site-editor__preview"
+					data-testid="site-edit-preview">
 					{{ t('portaliq', 'View as') }}
 					<select
 						:value="previewAccount"
 						:disabled="state.loading || previewing"
 						data-testid="site-edit-preview-account"
 						@change="choosePreview($event.target.value)">
-						<option value="">{{ t('portaliq', 'Sample content') }}</option>
+						<option value="">
+							{{ t('portaliq', 'Sample content') }}
+						</option>
 						<option
 							v-for="account in previewAccounts"
 							:key="account.id"
 							:value="account.id">
-							{{ account.role ? `${account.name}, ${account.role}` : account.name }}
+							{{
+								account.role
+									? `${account.name}, ${account.role}`
+									: account.name
+							}}
 						</option>
 					</select>
 				</label>
@@ -138,11 +159,18 @@
 					role="status"
 					data-testid="site-edit-viewed-as">
 					<strong>{{ viewedAs }}</strong>
-					{{ t('portaliq', 'Each widget shows the data of {name}.', { name: previewRead.account.name }) }}
+					{{
+						t('portaliq', 'Each widget shows the data of {name}.', {
+							name: previewRead.account.name,
+						})
+					}}
 				</span>
 			</template>
 		</p>
-		<NcNoteCard v-if="previewFailed" type="warning" data-testid="site-edit-preview-failed">
+		<NcNoteCard
+			v-if="previewFailed"
+			type="warning"
+			data-testid="site-edit-preview-failed">
 			{{ t('portaliq', 'This page cannot be previewed as this account.') }}
 		</NcNoteCard>
 
@@ -151,8 +179,16 @@
 			v-if="mijn && !state.loading && !state.page?.body"
 			type="info"
 			data-testid="site-edit-converted">
-			<p>{{ t('portaliq', 'This page was converted from blocks to the grid.') }}</p>
-			<p>{{ t('portaliq', 'Until you publish, visitors see the old layout.') }}</p>
+			<p>
+				{{
+					t('portaliq', 'This page was converted from blocks to the grid.')
+				}}
+			</p>
+			<p>
+				{{
+					t('portaliq', 'Until you publish, visitors see the old layout.')
+				}}
+			</p>
 		</NcNoteCard>
 
 		<NcNoteCard v-if="state.error" type="error" data-testid="site-edit-error">
@@ -217,7 +253,12 @@
 		<CnConfirmDialog
 			v-if="confirmingDiscard"
 			:dialogTitle="t('portaliq', 'Discard the draft?')"
-			:message="t('portaliq', 'Your changes and the saved draft are discarded. Visitors keep seeing the published page.')"
+			:message="
+				t(
+					'portaliq',
+					'Your changes and the saved draft are discarded. Visitors keep seeing the published page.',
+				)
+			"
 			:confirmLabel="t('portaliq', 'Discard')"
 			variant="error"
 			data-testid="site-edit-discard-confirm"
@@ -226,7 +267,12 @@
 		<CnConfirmDialog
 			v-if="confirmingRestore"
 			:dialogTitle="t('portaliq', 'Restore the standard layout?')"
-			:message="t('portaliq', 'The grid of this page is deleted, its draft too. Residents see the page as the blocks lay it out.')"
+			:message="
+				t(
+					'portaliq',
+					'The grid of this page is deleted, its draft too. Residents see the page as the blocks lay it out.',
+				)
+			"
 			:confirmLabel="t('portaliq', 'Restore the standard layout')"
 			variant="error"
 			data-testid="site-edit-restore-confirm"
@@ -236,7 +282,12 @@
 </template>
 
 <script>
-import { CnConfirmDialog, CnPageHistoryDialog, CnPageLeaveDialog, CnPublishPageDialog } from '@conduction/nextcloud-vue'
+import {
+	CnConfirmDialog,
+	CnPageHistoryDialog,
+	CnPageLeaveDialog,
+	CnPublishPageDialog,
+} from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { register, translate, translatePlural } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
@@ -357,26 +408,28 @@ export default {
 	data() {
 		const lang = String(document.documentElement.lang || 'nl').toLowerCase()
 		// A Mijn page's first grid, from its blocks and blockLayout (REQ-MPG-005).
-		const first = this.mijn ? mijnFirstGrid(this.mijn, this.blockLayout, lang) : null
+		const first = this.mijn
+			? mijnFirstGrid(this.mijn, this.blockLayout, lang)
+			: null
 		const saver = this.mijn
 			? createMijnGridSaver({
-				mijn: this.mijn,
-				portal: this.portal,
-				firstDraft: () => structuredClone(first.body),
-				get: (url, config) => axios.get(url, config),
-				post: (url, payload) => axios.post(url, payload),
-				put: (url, payload, config) => axios.put(url, payload, config),
-				del: (url, config) => axios.delete(url, config),
-				instanceUrl,
-			})
+					mijn: this.mijn,
+					portal: this.portal,
+					firstDraft: () => structuredClone(first.body),
+					get: (url, config) => axios.get(url, config),
+					post: (url, payload) => axios.post(url, payload),
+					put: (url, payload, config) => axios.put(url, payload, config),
+					del: (url, config) => axios.delete(url, config),
+					instanceUrl,
+				})
 			: createPageSaver({
-				get: (url) => axios.get(url),
-				put: (url, payload, config) => axios.put(url, payload, config),
-				url: (id) =>
-					instanceUrl(
-						`/apps/openregister/api/objects/portaliq/page/${encodeURIComponent(id)}`,
-					),
-			})
+					get: (url) => axios.get(url),
+					put: (url, payload, config) => axios.put(url, payload, config),
+					url: (id) =>
+						instanceUrl(
+							`/apps/openregister/api/objects/portaliq/page/${encodeURIComponent(id)}`,
+						),
+				})
 		return {
 			first,
 			saver,
@@ -423,7 +476,9 @@ export default {
 			),
 
 			leaving: false,
-			panel: ['pages', 'menu'].includes(this.initialPanel) ? this.initialPanel : '',
+			panel: ['pages', 'menu'].includes(this.initialPanel)
+				? this.initialPanel
+				: '',
 
 			/**
 			 * The portal's `traffic.excludedPaths`, or null until read and
@@ -461,7 +516,12 @@ export default {
 			if (count === 0) {
 				return translate('portaliq', 'Draft')
 			}
-			return translatePlural('portaliq', 'Draft · %n change', 'Draft · %n changes', count)
+			return translatePlural(
+				'portaliq',
+				'Draft · %n change',
+				'Draft · %n changes',
+				count,
+			)
 		},
 
 		/**
@@ -523,7 +583,9 @@ export default {
 		await this.editor.load()
 		this.converting = this.mijn ? this.saver.converting() : false
 		if (this.mijn) {
-			this.previewAccounts = await this.previewReader.accounts().catch(() => [])
+			this.previewAccounts = await this.previewReader
+				.accounts()
+				.catch(() => [])
 		}
 		this.excludedPaths = await loadExcludedPaths(
 			(url, config) => axios.get(url, config),
@@ -549,7 +611,11 @@ export default {
 				return
 			}
 			this.previewing = true
-			const read = await this.previewReader.read(id, this.mijn.app, this.mijn.page)
+			const read = await this.previewReader.read(
+				id,
+				this.mijn.app,
+				this.mijn.page,
+			)
 			this.previewing = false
 			if (this.previewAccount !== id) {
 				return
@@ -632,14 +698,20 @@ export default {
 				if (isConflict(error)) {
 					Object.assign(this.state, conflictFailure(translate, error))
 				} else {
-					this.state.error = translate('portaliq', 'The standard layout could not be restored.')
+					this.state.error = translate(
+						'portaliq',
+						'The standard layout could not be restored.',
+					)
 					this.state.conflict = null
 				}
 				return
 			}
 			await this.editor.load()
 			this.converting = this.saver.converting()
-			this.state.notice = translate('portaliq', 'The standard layout is back. Residents see the page as the blocks lay it out.')
+			this.state.notice = translate(
+				'portaliq',
+				'The standard layout is back. Residents see the page as the blocks lay it out.',
+			)
 			this.$emit('saved')
 		},
 
@@ -697,11 +769,21 @@ export default {
 		 * @spec openspec/specs/site-page-seo-history-and-media/spec.md
 		 */
 		loadHistory() {
-			return pageHistoryLoader({
-				get: (url) => axios.get(url),
-				// The public site carries no webroot for generateUrl.
-				url: (path, params) => instanceUrl('/apps/portaliq' + path.replace('{id}', encodeURIComponent(String(params?.id ?? '')))),
-			}, this.pageId)()
+			return pageHistoryLoader(
+				{
+					get: (url) => axios.get(url),
+					// The public site carries no webroot for generateUrl.
+					url: (path, params) =>
+						instanceUrl(
+							'/apps/portaliq'
+								+ path.replace(
+									'{id}',
+									encodeURIComponent(String(params?.id ?? '')),
+								),
+						),
+				},
+				this.pageId,
+			)()
 		},
 
 		async restore(version) {

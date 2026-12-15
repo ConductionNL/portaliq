@@ -4,9 +4,7 @@
   -->
 
 <template>
-	<section
-		class="pq-detail__all"
-		data-testid="publication-all-details">
+	<section class="pq-detail__all" data-testid="publication-all-details">
 		<h2 id="pq-detail-all-details" class="utrecht-heading-2">
 			{{ t('All details') }}
 		</h2>
@@ -40,12 +38,8 @@
 						{{ row.label }}
 					</th>
 					<td class="utrecht-table__cell">
-						<ul
-							v-if="row.items.length > 1"
-							class="pq-detail__list">
-							<li
-								v-for="(item, index) in row.items"
-								:key="index">
+						<ul v-if="row.items.length > 1" class="pq-detail__list">
+							<li v-for="(item, index) in row.items" :key="index">
 								<a
 									v-if="item.href"
 									class="utrecht-link"

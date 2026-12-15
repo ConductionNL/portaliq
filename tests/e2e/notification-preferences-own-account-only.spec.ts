@@ -48,7 +48,11 @@ async function adminApi(): Promise<APIRequestContext> {
 	const basic = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
 	return await request.newContext({
 		baseURL: BASE,
-		extraHTTPHeaders: { 'OCS-APIRequest': 'true', Authorization: `Basic ${basic}`, Accept: 'application/json' },
+		extraHTTPHeaders: {
+			'OCS-APIRequest': 'true',
+			Authorization: `Basic ${basic}`,
+			Accept: 'application/json',
+		},
 	})
 }
 
@@ -59,7 +63,10 @@ async function adminApi(): Promise<APIRequestContext> {
  * @param id the row id
  * @return the row
  */
-async function row(admin: APIRequestContext, id: string): Promise<Record<string, unknown>> {
+async function row(
+	admin: APIRequestContext,
+	id: string,
+): Promise<Record<string, unknown>> {
 	const res = await admin.get(`${ACCOUNTS}/${id}`)
 	expect(res.ok()).toBeTruthy()
 	return await res.json()
@@ -80,7 +87,10 @@ test.describe('portal-notifications-and-preferences: choices per kind and channe
 						status: 'active',
 					},
 				})
-				expect(made.ok(), `writing ${subjectRef}: ${made.status()} ${await made.text()}`).toBeTruthy()
+				expect(
+					made.ok(),
+					`writing ${subjectRef}: ${made.status()} ${await made.text()}`,
+				).toBeTruthy()
 				const body = await made.json()
 				ids.push(String(body.id ?? body['@self']?.id ?? ''))
 			}
@@ -100,15 +110,22 @@ test.describe('portal-notifications-and-preferences: choices per kind and channe
 		}
 	})
 
-	test('another account\'s choices are out of reach: only the bearer\'s own account changes', async () => {
+	test("another account's choices are out of reach: only the bearer's own account changes", async () => {
 		// @e2e openspec/specs/portal-notifications-and-preferences/spec.md#scenario-another-accounts-choices-are-out-of-reach
 		const admin = await adminApi()
 		const visitor = await request.newContext({ baseURL: BASE })
 		try {
 			const login = await visitor.post(`${PORTAL_API}/session/dev-login`, {
-				data: { subjectRef: OWN, audience: 'client', organisation: ORGANISATION },
+				data: {
+					subjectRef: OWN,
+					audience: 'client',
+					organisation: ORGANISATION,
+				},
 			})
-			expect(login.ok(), 'dev-login must be enabled (see tests/e2e/ci-seed.sh)').toBeTruthy()
+			expect(
+				login.ok(),
+				'dev-login must be enabled (see tests/e2e/ci-seed.sh)',
+			).toBeTruthy()
 			const { token } = await login.json()
 			const headers = { Authorization: `Bearer ${token}` }
 
@@ -126,20 +143,40 @@ test.describe('portal-notifications-and-preferences: choices per kind and channe
 					subjectRef: OTHER,
 					account: ids[1],
 					id: ids[1],
-					preferences: { 'case.updated': { email: false }, subjectRef: OTHER },
+					preferences: {
+						'case.updated': { email: false },
+						subjectRef: OTHER,
+					},
 				},
 			})
 			expect(saved.status(), await saved.text()).toBe(200)
-			expect((await saved.json()).preferences['case.updated'].email).toBe(false)
+			expect((await saved.json()).preferences['case.updated'].email).toBe(
+				false,
+			)
 
 			const own = await row(admin, ids[0])
 			const other = await row(admin, ids[1])
-			expect((own.notificationPreferences as Record<string, Record<string, boolean>>)['case.updated'].email, 'the bearer\'s own account changed').toBe(false)
-			const otherChoice = (other.notificationPreferences as Record<string, Record<string, boolean>> | null)?.['case.updated']?.email
+			expect(
+				(
+					own.notificationPreferences as Record<
+						string,
+						Record<string, boolean>
+					>
+				)['case.updated'].email,
+				"the bearer's own account changed",
+			).toBe(false)
+			const otherChoice = (
+				other.notificationPreferences as Record<
+					string,
+					Record<string, boolean>
+				> | null
+			)?.['case.updated']?.email
 			expect(otherChoice ?? true, 'the other account is untouched').toBe(true)
 
 			// The bearer's own read answers the change; message choices stay on.
-			const after = (await (await visitor.get(PREFERENCES, { headers })).json()).preferences
+			const after = (
+				await (await visitor.get(PREFERENCES, { headers })).json()
+			).preferences
 			expect(after['case.updated'].email).toBe(false)
 			expect(after['message.created'].email).toBe(true)
 		} finally {

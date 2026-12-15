@@ -1,0 +1,145 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: EUPL-1.2
+// Copyright (C) 2026 Conduction B.V.
+//
+// mijn-figures.spec.mjs: the figures block of a portal-declared overview
+// (portal-declared-overview): a figure counts a collection's rows, counts
+// the rows that match a filter or shows one field, and without a source or
+// on a failed read shows the portal's calm empty value, never an error or 0.
+//
+// Usage:
+//   node --test tests/mijn-figures.spec.mjs
+
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import {
+	DEFAULT_EMPTY,
+	figuresIn,
+	figureSources,
+	figureValueOf,
+	sourceOf,
+} from '../src/site/components/mijn/figures.js'
+
+const tickets = [
+	{ id: 'T-1', status: 'open' },
+	{ id: 'T-2', status: 'waiting' },
+	{ id: 'T-3', status: 'closed' },
+	{ id: 'T-4', status: 'open' },
+]
+
+test('a figure without a source shows the empty value', () => {
+	const [figure] = figuresIn([{ label: 'Uptime', empty: 'Nog niet gemeten' }], 'nl')
+	assert.deepEqual(figureValueOf(figure, null), { value: 'Nog niet gemeten', known: false })
+	assert.deepEqual(figureValueOf(figure, tickets), { value: 'Nog niet gemeten', known: false })
+})
+
+test('a figure counts the rows that match its filter', () => {
+	const [figure] = figuresIn([{
+		label: 'Open tickets',
+		source: { app: 'pipelinq', collection: 'clientRequests', where: { field: 'status', in: ['open', 'waiting'] } },
+	}], 'nl')
+	assert.deepEqual(figureValueOf(figure, tickets), { value: '3', known: true })
+})
+
+test('a figure without a filter counts every row, and zero rows is a real zero', () => {
+	const [figure] = figuresIn([{ label: 'Tickets', source: { collection: 'clientRequests' } }], 'nl')
+	assert.equal(figureValueOf(figure, tickets).value, '4')
+	assert.deepEqual(figureValueOf(figure, []), { value: '0', known: true })
+})
+
+test('a failed read or unknown rows show the empty value, not zero', () => {
+	const [figure] = figuresIn([{ label: 'Facturen', empty: 'Nog niet bekend', source: { collection: 'salesInvoices' } }], 'nl')
+	assert.equal(figureValueOf(figure, [], true).value, 'Nog niet bekend')
+	assert.equal(figureValueOf(figure, null).value, 'Nog niet bekend')
+})
+
+test('a field figure shows the first row\'s value, else the empty value', () => {
+	const [figure] = figuresIn([{ label: 'Versie', source: { collection: 'clientEnvironments', field: 'version' } }], 'nl')
+	assert.equal(figureValueOf(figure, [{ version: '31.0.4' }]).value, '31.0.4')
+	assert.equal(figureValueOf(figure, [{ version: '' }]).value, DEFAULT_EMPTY)
+	assert.equal(figureValueOf(figure, [{ version: 99.9 }]).value, '99.9')
+})
+
+test('labels, notes and empty values follow the page language', () => {
+	const [figure] = figuresIn([{
+		label: 'Beschikbaarheid', labels: { en: 'Availability' },
+		empty: 'Nog niet bekend', empties: { en: 'Not known yet' },
+		note: 'deze maand', notes: { en: 'this month' },
+	}], 'en-GB')
+	assert.equal(figure.label, 'Availability')
+	assert.equal(figure.empty, 'Not known yet')
+	assert.equal(figure.note, 'this month')
+})
+
+test('a figure without a label is left out, and keys are stable', () => {
+	const figures = figuresIn([{ label: '' }, { label: 'A' }, { key: 'b', label: 'B' }], 'nl')
+	assert.deepEqual(figures.map((f) => f.key), ['figure-1', 'b'])
+})
+
+test('a source needs a collection, and each collection is read once', () => {
+	assert.equal(sourceOf({ app: 'pipelinq' }), null)
+	assert.equal(sourceOf(['x']), null)
+	const figures = figuresIn([
+		{ label: 'A', source: { app: 'pipelinq', collection: 'clientRequests' } },
+		{ label: 'B', source: { app: 'pipelinq', collection: 'clientRequests', where: { field: 'status', in: ['open'] } } },
+		{ label: 'C', source: { app: 'shillinq', collection: 'salesInvoices' } },
+		{ label: 'D' },
+	], 'nl')
+	assert.deepEqual(figureSources(figures), [
+		{ app: 'pipelinq', collection: 'clientRequests' },
+		{ app: 'shillinq', collection: 'salesInvoices' },
+	])
+})
+
+test('a declared overview keeps its order and drops an app that does not contribute', async () => {
+	const { declaredOverviewOf } = await import('../src/site/components/mijn/home.js')
+	const contributions = [{ app: 'pipelinq' }, { app: 'stackiq' }]
+	const blocks = declaredOverviewOf([
+		{ type: 'greeting' },
+		{ type: 'figures', figures: [] },
+		{ type: 'collection', app: 'stackiq', collection: 'clientEnvironments' },
+		{ type: 'collection', app: 'shillinq', collection: 'salesInvoices' },
+		{ type: 'collection', app: 'pipelinq', collection: 'clientRequests' },
+		{ type: 'collection' },
+		null,
+	], contributions)
+	assert.deepEqual(blocks.map((b) => [b.block.type, b.contribution?.app ?? null]), [
+		['greeting', null],
+		['figures', null],
+		['collection', 'stackiq'],
+		['collection', 'pipelinq'],
+	])
+	assert.equal(declaredOverviewOf(null, contributions), null)
+	assert.equal(declaredOverviewOf([], contributions), null)
+})
+
+test('a figure reads the collection of the app it names, or nothing', async () => {
+	const { figureCollectionOf } = await import('../src/site/components/mijn/figures.js')
+	const requests = { id: 'clientRequests', endpoint: '/x' }
+	const contributions = [
+		{ app: 'pipelinq', collections: [requests] },
+		{ app: 'stackiq', collections: [{ id: 'clientEnvironments' }] },
+	]
+	assert.equal(figureCollectionOf({ app: 'pipelinq', collection: 'clientRequests' }, contributions), requests)
+	assert.equal(figureCollectionOf({ app: 'shillinq', collection: 'clientRequests' }, contributions), null)
+	assert.equal(figureCollectionOf({ app: 'stackiq', collection: 'clientRequests' }, contributions), null)
+	assert.equal(figureCollectionOf(null, contributions), null)
+	assert.equal(figureCollectionOf({ app: 'pipelinq', collection: 'clientRequests' }, null), null)
+})
+
+test('the overview\'s own tasks block is drawn by the overview, an app\'s by the app (env-portal-data-r5)', async () => {
+	const { declaredOverviewOf, ownTasksBlock } = await import('../src/site/components/mijn/home.js')
+	const { resolveBlocks } = await import('../src/site/pages/collections/pageBlocks.js')
+	const items = declaredOverviewOf(
+		[{ type: 'tasks', place: 'aside' }, { type: 'tasks', app: 'pipelinq', collection: 'myTasks' }],
+		[{ app: 'pipelinq', collections: [{ id: 'myTasks' }] }],
+	)
+	assert.equal(items.length, 2)
+	// The own block has no collection: as a contributed block it drew nothing.
+	assert.equal(resolveBlocks({ id: '__overview__', blocks: [items[0].block] }, null)[0].kind, 'none')
+	assert.equal(ownTasksBlock(items[0]), true)
+	assert.equal(ownTasksBlock(items[1]), false)
+	const { readFile: read } = await import('node:fs/promises')
+	const source = await read(new URL('../src/site/components/mijn/MijnHome.vue', import.meta.url), 'utf8')
+	assert.match(source, /v-else-if="ownsTasks\(item\)"/)
+})

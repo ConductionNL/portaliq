@@ -27,10 +27,19 @@
 					class="pq-apps__row"
 					data-testid="nl-own-apps-row">
 					<span class="pq-apps__name">{{ item.name }}</span>
-					<span v-if="item.installed" class="pq-apps__version">{{ tr('Installed {version}', { version: item.installed }) }}</span>
-					<span v-if="item.available" class="pq-apps__version">{{ tr('Available {version}', { version: item.available }) }}</span>
-					<DataBadge v-if="item.state" :text="item.state" :state="item.tone" />
-					<span v-if="item.usage" class="pq-apps__usage">{{ item.usage }}</span>
+					<span v-if="item.installed" class="pq-apps__version">{{
+						tr('Installed {version}', { version: item.installed })
+					}}</span>
+					<span v-if="item.available" class="pq-apps__version">{{
+						tr('Available {version}', { version: item.available })
+					}}</span>
+					<DataBadge
+						v-if="item.state"
+						:text="item.state"
+						:state="item.tone" />
+					<span v-if="item.usage" class="pq-apps__usage">{{
+						item.usage
+					}}</span>
 				</li>
 			</ul>
 		</template>
@@ -115,7 +124,8 @@ export default {
 	align-items: center;
 	gap: 0.25rem 0.75rem;
 	padding-block: 0.5rem;
-	border-block-end: 1px solid var(--nldesign-website-record-pairs-rule-color, color-mix(in srgb, CanvasText 6%, Canvas));
+	border-block-end: 1px solid
+		var(--nldesign-website-record-pairs-rule-color, currentcolor);
 }
 
 .pq-apps__name {

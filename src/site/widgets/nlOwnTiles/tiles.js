@@ -37,7 +37,12 @@ export function authoredTiles(tiles) {
 		if (label === '' || app === '' || collection === '') {
 			continue
 		}
-		const where = tile.where && typeof tile.where === 'object' && !Array.isArray(tile.where) ? tile.where : {}
+		const where =
+			tile.where
+			&& typeof tile.where === 'object'
+			&& !Array.isArray(tile.where)
+				? tile.where
+				: {}
 		out.push({
 			key: text(tile.key) || `${app}:${collection}:${index}`,
 			label,
@@ -108,14 +113,24 @@ export function tileItems(tiles, answers, tr, locale = 'nl') {
 			route: tile.link?.route || '',
 		}
 		if (!Array.isArray(rows)) {
-			return { ...base, number: '', state: '', note: tr('Not available right now.'), absent: true }
+			return {
+				...base,
+				number: '',
+				state: '',
+				note: tr('Not available right now.'),
+				absent: true,
+			}
 		}
 		const matching = rows.filter((row) => matches(row, tile.where))
 		const first = matching[0] || null
-		const state = tile.stateField !== '' ? text(first?.[tile.stateField]) : tile.state
+		const state =
+			tile.stateField !== '' ? text(first?.[tile.stateField]) : tile.state
 		return {
 			...base,
-			number: tile.value === 'count' ? formatNumber(matching.length, locale) : figure(first?.[tile.value], locale),
+			number:
+				tile.value === 'count'
+					? formatNumber(matching.length, locale)
+					: figure(first?.[tile.value], locale),
 			state,
 			note: tile.note,
 			absent: false,
@@ -134,7 +149,9 @@ function matches(row, where) {
 	if (!row || typeof row !== 'object') {
 		return false
 	}
-	return Object.entries(where).every(([field, value]) => String(row[field] ?? '') === String(value))
+	return Object.entries(where).every(
+		([field, value]) => String(row[field] ?? '') === String(value),
+	)
 }
 
 /**
@@ -161,7 +178,9 @@ function figure(value, locale) {
  */
 function formatNumber(value, locale) {
 	try {
-		return new Intl.NumberFormat(locale || 'nl', { maximumFractionDigits: 2 }).format(value)
+		return new Intl.NumberFormat(locale || 'nl', {
+			maximumFractionDigits: 2,
+		}).format(value)
 	} catch {
 		return String(value)
 	}
@@ -174,5 +193,7 @@ function formatNumber(value, locale) {
  * @return {string}
  */
 function text(value) {
-	return typeof value === 'string' || typeof value === 'number' ? String(value).trim() : ''
+	return typeof value === 'string' || typeof value === 'number'
+		? String(value).trim()
+		: ''
 }

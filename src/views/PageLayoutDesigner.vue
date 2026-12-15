@@ -490,9 +490,12 @@ export default {
 		 */
 		async loadAssistantOffer() {
 			try {
-				const { data } = await axios.get(generateUrl('/apps/portaliq/api/content/site'), {
-					params: this.page.portal ? { portal: this.page.portal } : {},
-				})
+				const { data } = await axios.get(
+					generateUrl('/apps/portaliq/api/content/site'),
+					{
+						params: this.page.portal ? { portal: this.page.portal } : {},
+					},
+				)
 				setAssistantAvailable(data?.assistantEnabled === true)
 				registerPortalWidgets()
 			} catch {
@@ -565,10 +568,14 @@ export default {
 		 * @spec openspec/specs/site-page-seo-history-and-media/spec.md
 		 */
 		loadHistory() {
-			return pageHistoryLoader({
-				get: (url) => axios.get(url),
-				url: (path, params) => generateUrl('/apps/portaliq' + path, params),
-			}, this.pageId)()
+			return pageHistoryLoader(
+				{
+					get: (url) => axios.get(url),
+					url: (path, params) =>
+						generateUrl('/apps/portaliq' + path, params),
+				},
+				this.pageId,
+			)()
 		},
 
 		async restoreVersion(version) {

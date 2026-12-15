@@ -90,7 +90,14 @@ export function fillTemplate(
 		.map((sentence) => sentence.trim())
 		.filter(Boolean)
 		.map((sentence) =>
-			filledSentence(sentence, { record, whenEmpty, fields, locale, marks, months }),
+			filledSentence(sentence, {
+				record,
+				whenEmpty,
+				fields,
+				locale,
+				marks,
+				months,
+			}),
 		)
 		.filter((sentence) => sentence !== null)
 }
@@ -103,7 +110,10 @@ export function fillTemplate(
  * @param {{record: object|null, whenEmpty: Record<string, string>, fields: Array<string>|null, locale: string, marks: Array<string>, months: Array<string>}} context The record, the words per empty field, the projected fields, the page language, the fields written as a mark and the dates written as month and year.
  * @return {string|null} The sentence to show, or null.
  */
-function filledSentence(sentence, { record, whenEmpty, fields, locale, marks, months }) {
+function filledSentence(
+	sentence,
+	{ record, whenEmpty, fields, locale, marks, months },
+) {
 	const names = [...sentence.matchAll(PLACEHOLDER)].map((match) => match[1])
 	if (Array.isArray(fields) && names.some((name) => !fields.includes(name))) {
 		return null

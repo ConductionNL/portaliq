@@ -20,7 +20,10 @@
 				{{ label }}
 			</h2>
 			<DescriptionList :items="items" itemTestid="nl-own-facts-item">
-				<template v-for="item in linkItems" :key="item.key" #[`value-${item.key}`]>
+				<template
+					v-for="item in linkItems"
+					:key="item.key"
+					#[`value-${item.key}`]>
 					<span>
 						{{ item.value }}
 						<a
@@ -28,7 +31,9 @@
 							:href="item.href"
 							target="_blank"
 							rel="noopener noreferrer"
-							data-testid="nl-own-facts-link">{{ item.linkLabel }}</a>
+							data-testid="nl-own-facts-link"
+							>{{ item.linkLabel }}</a
+						>
 					</span>
 				</template>
 			</DescriptionList>
@@ -111,4 +116,3 @@ export default {
 	},
 }
 </script>
-

@@ -300,6 +300,54 @@ class PortalShellTest extends TestCase {
 	}//end testTheInboxFromLineIsOnOnlyWhenThePortalSaysTrue()
 
 	/**
+	 * The header tools pass only a true account menu and routes (boards conduction/PtHeader, commonground/PtHeader).
+	 *
+	 * @return void
+	 */
+	public function testTheHeaderToolsPassOnlyRoutesAndATrueAccountMenu(): void {
+		$shell = new PortalShell();
+
+		$this->assertNull(actual: $shell->project(portal: [])['headerTools']);
+		$this->assertSame(
+			expected: ['accountMenu' => true, 'notifications' => '/mijn/inbox'],
+			actual: $shell->project(portal: ['headerTools' => ['accountMenu' => true, 'notifications' => '/mijn/inbox', 'help' => 'https://example.org']])['headerTools']
+		);
+		$this->assertSame(
+			expected: ['accountMenu' => false, 'help' => '/hulp'],
+			actual: $shell->project(portal: ['headerTools' => ['accountMenu' => 'yes', 'help' => '/hulp']])['headerTools']
+		);
+	}//end testTheHeaderToolsPassOnlyRoutesAndATrueAccountMenu()
+
+	/**
+	 * The page heads keep trimmed eyebrows and ledes per page key, and their translations.
+	 *
+	 * @return void
+	 */
+	public function testThePageHeadsKeepOnlyTrimmedWordsPerPage(): void {
+		$shell = new PortalShell();
+
+		$this->assertSame(expected: [], actual: $shell->project(portal: [])['pageHeads']);
+		$this->assertSame(
+			expected: [
+				'inbox' => [
+					'eyebrow'      => 'Berichten',
+					'lede'         => 'Gesprekken.',
+					'translations' => ['en' => ['lede' => 'Conversations.']],
+				],
+			],
+			actual: $shell->project(
+				portal: [
+					'pageHeads' => [
+						'inbox' => ['eyebrow' => ' Berichten ', 'lede' => 'Gesprekken.', 'extra' => 'x', 'translations' => ['en' => ['lede' => 'Conversations.'], 'de' => ['lede' => ' ']]],
+						'blank' => ['eyebrow' => ''],
+						0       => ['lede' => 'No key.'],
+					],
+				]
+			)['pageHeads']
+		);
+	}//end testThePageHeadsKeepOnlyTrimmedWordsPerPage()
+
+	/**
 	 * The own area keeps its trail unless the portal says false.
 	 *
 	 * @spec openspec/changes/own-area-without-trail/specs/site-navigation/spec.md#requirement-a-portal-may-show-its-own-area-without-a-breadcrumb

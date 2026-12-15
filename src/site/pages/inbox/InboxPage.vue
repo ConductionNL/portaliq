@@ -134,24 +134,33 @@
 				v-if="split && messages.length > 0"
 				class="pq-inbox-split"
 				data-testid="inbox-split">
-				<section class="pq-inbox-split__list" aria-labelledby="pq-inbox-split-list">
+				<section
+					class="pq-inbox-split__list"
+					aria-labelledby="pq-inbox-split-list">
 					<div
 						v-if="splitListTitle"
 						class="pq-inbox-split__list-head"
 						data-testid="inbox-list-head">
-						<h2 id="pq-inbox-split-list" class="pq-inbox-split__list-title">
+						<h2
+							id="pq-inbox-split-list"
+							class="pq-inbox-split__list-title">
 							{{ splitListTitle }}
 						</h2>
-						<span v-if="splitListUnread" class="pq-inbox-split__list-unread">{{
-							splitListUnread
-						}}</span>
+						<span
+							v-if="splitListUnread"
+							class="pq-inbox-split__list-unread"
+							>{{ splitListUnread }}</span
+						>
 					</div>
 					<h2 v-else id="pq-inbox-split-list" class="sr-only">
 						{{ tr('All messages') }}
 					</h2>
 					<div
 						class="pq-inbox-split__tabs"
-						:class="{ 'pq-inbox-split__tabs--pills': splitConfig.tabStyle === 'pills' }"
+						:class="{
+							'pq-inbox-split__tabs--pills':
+								splitConfig.tabStyle === 'pills',
+						}"
 						role="tablist"
 						:aria-label="tr('Filter messages')"
 						@keydown="onSplitTabKey">
@@ -170,7 +179,9 @@
 							{{ splitTabLabel(tab) }}
 							<span
 								v-if="splitConfig.tabCounts !== false"
-								class="pq-inbox-split__count">{{ tab.count }}</span>
+								class="pq-inbox-split__count"
+								>{{ tab.count }}</span
+							>
 						</button>
 					</div>
 					<div
@@ -183,19 +194,30 @@
 							{{ tr('No messages.') }}
 						</p>
 						<ul v-else class="pq-inbox-split__items">
-							<li v-for="(message, i) in shownMessages" :key="idOf(message, i)">
+							<li
+								v-for="(message, i) in shownMessages"
+								:key="idOf(message, i)">
 								<button
 									type="button"
 									class="pq-inbox-split__item"
-									:class="{ 'pq-inbox-split__item--unread': message.read !== true }"
-									:aria-current="chosen === message ? 'true' : 'false'"
+									:class="{
+										'pq-inbox-split__item--unread':
+											message.read !== true,
+									}"
+									:aria-current="
+										chosen === message ? 'true' : 'false'
+									"
 									data-testid="inbox-split-item"
 									@click="choose(message)">
-									<span class="pq-inbox-split__dot" aria-hidden="true" />
+									<span
+										class="pq-inbox-split__dot"
+										aria-hidden="true" />
 									<span class="pq-inbox-split__item-text">
 										<span class="pq-inbox-split__item-title">
 											{{ message.subject || ''
-											}}<span v-if="message.read !== true" class="sr-only">
+											}}<span
+												v-if="message.read !== true"
+												class="sr-only">
 												({{ tr('New') }})</span
 											>
 										</span>
@@ -204,9 +226,13 @@
 											<span
 												v-if="message.waitsForYou === true"
 												class="pq-inbox-split__badge"
-												data-testid="inbox-split-waits">{{ tr('Waiting for you') }}</span>
+												data-testid="inbox-split-waits"
+												>{{ tr('Waiting for you') }}</span
+											>
 											<svg
-												v-if="attachments(message).length > 0"
+												v-if="
+													attachments(message).length > 0
+												"
 												class="pq-inbox-split__clip"
 												viewBox="0 0 24 24"
 												role="img"
@@ -237,7 +263,10 @@
 					data-testid="inbox-split-open">
 					<div class="pq-inbox-split__head">
 						<p
-							v-if="!splitFromLine && (chosen.senderRole || chosen._source?.label)"
+							v-if="
+								!splitFromLine
+								&& (chosen.senderRole || chosen._source?.label)
+							"
 							class="utrecht-paragraph pq-inbox-split__from">
 							<span
 								v-if="splitConfig.senderMark"
@@ -269,11 +298,19 @@
 						<p
 							v-else-if="chosen.receivedAt"
 							class="utrecht-paragraph pq-inbox-split__received">
-							{{ tr('Received {moment}', { moment: moment(chosen.receivedAt) }) }}
+							{{
+								tr('Received {moment}', {
+									moment: moment(chosen.receivedAt),
+								})
+							}}
 						</p>
 					</div>
 					<div
-						v-if="!splitFromLine && (attachments(chosen).length > 0 || openRouteOf(chosen))"
+						v-if="
+							!splitFromLine
+							&& (attachments(chosen).length > 0
+								|| openRouteOf(chosen))
+						"
 						class="pq-inbox-split__actions">
 						<button
 							v-if="attachments(chosen).length > 0"
@@ -288,8 +325,10 @@
 								viewBox="0 0 24 24"
 								aria-hidden="true"
 								focusable="false">
-								<path :d="splitConfig.downloadIconPath" fill="currentColor" />
-							</svg>{{ tr('Download the attachment') }}
+								<path
+									:d="splitConfig.downloadIconPath"
+									fill="currentColor" /></svg
+							>{{ tr('Download the attachment') }}
 						</button>
 						<a
 							v-if="openRouteOf(chosen)"
@@ -300,7 +339,9 @@
 							{{ tr('Go to your case') }}
 						</a>
 					</div>
-					<dl v-if="!splitFromLine && aboutRows.length > 0" class="pq-inbox-split__meta">
+					<dl
+						v-if="!splitFromLine && aboutRows.length > 0"
+						class="pq-inbox-split__meta">
 						<template v-for="row in aboutRows" :key="row.key">
 							<dt>{{ row.label }}</dt>
 							<dd>{{ row.value }}</dd>
@@ -308,7 +349,10 @@
 					</dl>
 					<div
 						class="pq-inbox-split__body"
-						:class="{ 'pq-inbox-split__body--bubble': splitConfig.bodyBubble === true }">
+						:class="{
+							'pq-inbox-split__body--bubble':
+								splitConfig.bodyBubble === true,
+						}">
 						<p
 							v-for="(paragraph, p) in paragraphs(chosen)"
 							:key="p"
@@ -319,30 +363,43 @@
 					<div
 						v-if="attachments(chosen).length > 0"
 						class="pq-inbox-split__files">
-						<h3 class="pq-inbox-split__files-title">{{ tr('Attachment') }}</h3>
+						<h3 class="pq-inbox-split__files-title">
+							{{ tr('Attachment') }}
+						</h3>
 						<div
 							v-for="file in attachments(chosen)"
 							:key="file.id"
 							class="pq-inbox-split__file">
-							<span class="pq-inbox-split__file-mark" aria-hidden="true">
+							<span
+								class="pq-inbox-split__file-mark"
+								aria-hidden="true">
 								<svg
 									v-if="splitConfig.fileIconPath"
 									viewBox="0 0 24 24"
 									focusable="false"
 									data-testid="inbox-split-file-icon">
-									<path :d="splitConfig.fileIconPath" fill="currentColor" />
+									<path
+										:d="splitConfig.fileIconPath"
+										fill="currentColor" />
 								</svg>
 							</span>
 							<span class="pq-inbox-split__file-text">
-								<span class="pq-inbox-split__file-name">{{ file.name || file.id }}</span>
+								<span class="pq-inbox-split__file-name">{{
+									file.name || file.id
+								}}</span>
 								<span
 									v-if="chosen.fileNote"
 									class="pq-inbox-split__file-note"
-									data-testid="inbox-split-file-note">{{ chosen.fileNote }}</span>
+									data-testid="inbox-split-file-note"
+									>{{ chosen.fileNote }}</span
+								>
 							</span>
 							<span
 								class="pq-inbox-split__file-actions"
-								:class="{ 'pq-inbox-split__file-actions--compact': splitConfig.compactFileButtons === true }">
+								:class="{
+									'pq-inbox-split__file-actions--compact':
+										splitConfig.compactFileButtons === true,
+								}">
 								<button
 									v-if="splitConfig.openFiles === true"
 									type="button"
@@ -371,7 +428,9 @@
 					<p
 						v-if="splitDetailNote"
 						class="utrecht-paragraph pq-inbox-split__detail-note"
-						:class="{ 'pq-inbox-split__detail-note--icon': splitDetailNoteIcon }"
+						:class="{
+							'pq-inbox-split__detail-note--icon': splitDetailNoteIcon,
+						}"
 						data-testid="inbox-detail-note">
 						<svg
 							v-if="splitDetailNoteIcon"
@@ -400,7 +459,10 @@
 						v-if="splitConfig.endActions !== false"
 						class="pq-inbox-split__actions pq-inbox-split__actions--end">
 						<button
-							v-if="splitConfig.downloadAtEnd === true && attachments(chosen).length > 0"
+							v-if="
+								splitConfig.downloadAtEnd === true
+								&& attachments(chosen).length > 0
+							"
 							type="button"
 							class="utrecht-button utrecht-button--primary-action"
 							:disabled="downloadingId === attachments(chosen)[0].id"
@@ -412,11 +474,16 @@
 								viewBox="0 0 24 24"
 								aria-hidden="true"
 								focusable="false">
-								<path :d="splitConfig.downloadIconPath" fill="currentColor" />
-							</svg>{{ tr('Download the attachment') }}
+								<path
+									:d="splitConfig.downloadIconPath"
+									fill="currentColor" /></svg
+							>{{ tr('Download the attachment') }}
 						</button>
 						<button
-							v-if="splitConfig.markUnread === true && chosen.read === true"
+							v-if="
+								splitConfig.markUnread === true
+								&& chosen.read === true
+							"
 							type="button"
 							class="utrecht-button utrecht-button--secondary-action"
 							:disabled="busyId === idOf(chosen)"
@@ -428,10 +495,16 @@
 							v-else
 							type="button"
 							class="utrecht-button utrecht-button--secondary-action"
-							:disabled="chosen.read === true || busyId === idOf(chosen)"
+							:disabled="
+								chosen.read === true || busyId === idOf(chosen)
+							"
 							data-testid="inbox-split-read"
 							@click="markRead(chosen)">
-							{{ chosen.read === true ? tr('Read') : tr('Mark as read') }}
+							{{
+								chosen.read === true
+									? tr('Read')
+									: tr('Mark as read')
+							}}
 						</button>
 					</div>
 				</article>
@@ -853,7 +926,11 @@ export default {
 		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-inbox-may-be-filtered-by-tabs-and-marked-read-at-once
 		 */
 		tabsOn() {
-			return Boolean(this.entry?.tabs) || this.portal?.inboxTabs === true || this.split
+			return (
+				Boolean(this.entry?.tabs)
+				|| this.portal?.inboxTabs === true
+				|| this.split
+			)
 		},
 
 		/**
@@ -910,7 +987,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-10-inbox-split-record-filters/tasks.md#t2
 		 */
 		splitCounts() {
-			return { count: this.conversations.length, unread: unreadIn(this.conversations) }
+			return {
+				count: this.conversations.length,
+				unread: unreadIn(this.conversations),
+			}
 		},
 
 		/**
@@ -993,10 +1073,18 @@ export default {
 			}
 			const rows = []
 			if (message.about) {
-				rows.push({ key: 'about', label: this.tr('About'), value: message.about })
+				rows.push({
+					key: 'about',
+					label: this.tr('About'),
+					value: message.about,
+				})
 			}
 			if (message.senderRole) {
-				rows.push({ key: 'sender', label: this.tr('Sender'), value: message.senderRole })
+				rows.push({
+					key: 'sender',
+					label: this.tr('Sender'),
+					value: message.senderRole,
+				})
 			}
 			const files = attachmentsOf(message)
 			if (files.length > 0) {
@@ -1168,7 +1256,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-10-inbox-split-record-filters/tasks.md#t2
 		 */
 		aboutLine(message) {
-			const title = typeof message.aboutTitle === 'string' ? message.aboutTitle.trim() : ''
+			const title =
+				typeof message.aboutTitle === 'string'
+					? message.aboutTitle.trim()
+					: ''
 			return [aboutOf(message), title].filter((part) => part !== '').join(', ')
 		},
 
@@ -1184,7 +1275,9 @@ export default {
 		splitText(key) {
 			const config = this.splitConfig || {}
 			const own = config[`${key}s`]?.[this.lang]
-			return typeof own === 'string' && own !== '' ? own : String(config[key] || '')
+			return typeof own === 'string' && own !== ''
+				? own
+				: String(config[key] || '')
 		},
 
 		/**
@@ -1228,7 +1321,8 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
 		 */
 		itemMeta(message) {
-			const sender = this.splitConfig?.itemSender === true ? message.senderRole : ''
+			const sender =
+				this.splitConfig?.itemSender === true ? message.senderRole : ''
 			return [sender, message.about, this.listMoment(message.receivedAt)]
 				.filter((part) => typeof part === 'string' && part !== '')
 				.join(' · ')
@@ -1265,7 +1359,8 @@ export default {
 		async onFormSent(message) {
 			const action = this.formOf(message)?.action
 			this.notice =
-				typeof action?.successMessage === 'string' && action.successMessage !== ''
+				typeof action?.successMessage === 'string'
+				&& action.successMessage !== ''
 					? action.successMessage
 					: this.tr('Your answer has been sent.')
 			const messages = await this.api.fetchInbox()
@@ -1535,7 +1630,8 @@ export default {
 			if (!id || !collection) {
 				return
 			}
-			const tab = typeof window !== 'undefined' ? window.open('', '_blank') : null
+			const tab =
+				typeof window !== 'undefined' ? window.open('', '_blank') : null
 			this.downloadingId = file.id
 			this.downloadFailedFor = null
 			const result = await this.api.openFile(collection, id, file, tab)
@@ -2003,7 +2099,10 @@ export default {
 
 .pq-inbox-row__from {
 	margin-block: 0.25rem;
-	color: var(--utrecht-paragraph-small-color, var(--color-text-maxcontrast, currentcolor));
+	color: var(
+		--utrecht-paragraph-small-color,
+		var(--color-text-maxcontrast, currentcolor)
+	);
 	font-size: var(--utrecht-paragraph-small-font-size, 0.9375rem);
 }
 

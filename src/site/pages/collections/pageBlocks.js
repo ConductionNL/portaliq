@@ -135,8 +135,16 @@ export function withoutRecordWrites(items) {
 			if (item.kind === 'documents' && item.block?.upload === true) {
 				return { ...item, block: { ...item.block, upload: false } }
 			}
-			if (item.kind === 'detail' && (item.proposeAction || item.editAction || item.cardAction)) {
-				return { ...item, proposeAction: null, editAction: null, cardAction: null }
+			if (
+				item.kind === 'detail'
+				&& (item.proposeAction || item.editAction || item.cardAction)
+			) {
+				return {
+					...item,
+					proposeAction: null,
+					editAction: null,
+					cardAction: null,
+				}
 			}
 			return item
 		})
@@ -311,7 +319,11 @@ function tableOf(spot, found) {
  */
 export function cardActionOf(found) {
 	const card = found?.collection?.detailAction
-	if (!card || typeof card.action !== 'string' || typeof card.buttonTemplate !== 'string') {
+	if (
+		!card
+		|| typeof card.action !== 'string'
+		|| typeof card.buttonTemplate !== 'string'
+	) {
 		return null
 	}
 	const action = (found.rowActions || []).find(

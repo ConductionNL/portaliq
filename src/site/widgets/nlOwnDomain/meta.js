@@ -16,7 +16,8 @@ export const metaOf = {
 	label: 'Domain and sign-in of your environment',
 	nlds: 'Description List',
 	synonyms: ['domein', 'inloggen', 'certificaat', 'adres', 'domain', 'sign-in'],
-	description: 'The address, certificate end and sign-in settings of your own environment.',
+	description:
+		'The address, certificate end and sign-in settings of your own environment.',
 	sampleContent: {
 		label: 'Domein en inloggen',
 		app: 'stackiq',

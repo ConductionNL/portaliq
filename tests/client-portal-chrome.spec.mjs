@@ -1,0 +1,122 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+//
+// The client portals Mijn Conduction and Mijn commonground.nu address the
+// reader as "je" (Conduction voice). portaliq's own overview and inbox words use the
+// formal "u" that residents read, so both sites word them again in
+// `portal.texts.nl` (site-level copy overrides). Municipal portals keep "u".
+
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import mijnStrings from '../src/site/components/mijn/strings.js'
+import inboxStrings from '../src/site/pages/inbox/strings.js'
+
+const read = (path) => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'))
+const formal = /(^|[^\p{L}])(u|uw|U|Uw)(?=[^\p{L}]|$)/u
+
+for (const site of ['mijn-conduction', 'mijn-commonground']) {
+	test(`${site} words every formal overview and inbox default with "je"`, () => {
+		const texts = read(`lib/Settings/sites/${site}.json`).portal.texts?.nl ?? {}
+		// The inbox's school-only lines (AI translation notices) never show on these sites.
+		const shown = { ...mijnStrings.nl, ...inboxStrings.nl }
+		for (const [key, value] of Object.entries(shown)) {
+			if (!formal.test(value) || /school/i.test(key)) {
+				continue
+			}
+			assert.ok(key in texts, `${site} does not word "${key}" (default "${value}")`)
+			assert.doesNotMatch(texts[key], formal, `${site} still says "u" for "${key}"`)
+		}
+		for (const value of Object.values(texts)) {
+			assert.doesNotMatch(value, formal)
+		}
+	})
+}
+
+test('the municipal defaults keep the formal "u"', () => {
+	assert.equal(mijnStrings.nl['What you still have to do'], 'Wat u nog moet doen')
+})
+
+// Boards conduction/PtHeader and commonground/PtHeader draw no trail above the
+// signed-in pages, and the white commonground bar keeps its ink legible.
+test('the client portals draw their signed-in pages without a breadcrumb', () => {
+	for (const site of ['mijn-conduction', 'mijn-commonground']) {
+		assert.equal(read(`lib/Settings/sites/${site}.json`).portal.ownAreaBreadcrumb, false, site)
+	}
+})
+
+test('mijn-commonground draws its header white with its on-light logo', () => {
+	const portal = read('lib/Settings/sites/mijn-commonground.json').portal
+	assert.equal(portal.tokens['--nldesign-color-header-background'], '#ffffff')
+	assert.equal(portal.tokens['--nldesign-color-header-text'], '#262d30')
+	assert.equal(portal.logoAsset, 'example-sites/commonground-logo.svg')
+	assert.ok(readFileSync(new URL('../img/example-sites/commonground-logo.svg', import.meta.url), 'utf8').includes('<svg'))
+})
+
+// The page ground under the signed-in pages is the boards' own: cobalt-50 on
+// conduction/PtHome, #f5f7fa on commonground/PtStart (REQ-PTB-001 reads it).
+test('the client portals lay their pages on the boards\' ground', () => {
+	const ground = { 'mijn-conduction': '#eef2f8', 'mijn-commonground': '#f5f7fa' }
+	for (const [site, colour] of Object.entries(ground)) {
+		assert.equal(read(`lib/Settings/sites/${site}.json`).portal.tokens['--nldesign-color-page-background'], colour, site)
+	}
+})
+// Board conduction/PtTickets (and commonground/PtTickets): the ticket list is
+// the first thing on the page and the new-ticket form comes after it, worded
+// with "je". pipelinq contributes intro text, the form, then the list, in the
+// formal "u" every tenant shares, so these sites lay that page out themselves.
+const organisationRequests = {
+	id: 'organisationRequests',
+	blocks: [
+		{ type: 'richText', markdown: 'Dien een verzoek in namens uw organisatie of bekijk de status van haar lopende verzoeken.' },
+		{ type: 'action', action: 'createRequest' },
+		{ type: 'collection', collection: 'clientRequests' },
+	],
+}
+
+for (const site of ['mijn-conduction', 'mijn-commonground']) {
+	test(`${site} puts the ticket list first and the new-ticket form after it`, async () => {
+		const { withBlockLayout } = await import('../src/site/lib/blockLayout.js')
+		const layout = read(`lib/Settings/sites/${site}.json`).portal.blockLayout
+		const page = withBlockLayout(organisationRequests, layout, 'pipelinq', 'nl')
+		assert.deepEqual(page.blocks.map((block) => block.type), ['collection', 'action'])
+		assert.equal(page.blocks[0].label, 'Je tickets')
+		assert.equal(page.blocks[1].label, 'Nieuw ticket')
+		assert.equal(withBlockLayout(organisationRequests, layout, 'pipelinq', 'en').blocks[1].label, 'New ticket')
+		for (const block of page.blocks) {
+			assert.doesNotMatch(block.label, formal)
+		}
+	})
+}
+
+for (const site of ['mijn-conduction', 'mijn-commonground']) {
+	test(`${site} puts its agreements and outage card beside the ticket list`, async () => {
+		const { asideNotesFor } = await import('../src/site/components/mijn/blockNotes.js')
+		const notes = read(`lib/Settings/sites/${site}.json`).portal.blockNotes
+		const where = { app: 'pipelinq', blocks: [{ type: 'collection', collection: 'clientRequests' }, { type: 'action', collection: '' }] }
+		for (const locale of ['nl', 'en']) {
+			const aside = asideNotesFor(notes, where, locale)
+			assert.equal(aside.length, 2)
+			assert.equal(aside[0].display, 'rows')
+			assert.ok(aside[0].lines.length >= 2)
+			for (const line of aside[0].lines) {
+				assert.match(line, / \| /)
+			}
+		}
+		for (const note of asideNotesFor(notes, where, 'nl')) {
+			assert.doesNotMatch(`${note.title} ${note.text}`, formal)
+		}
+		assert.deepEqual(asideNotesFor(notes, { app: 'pipelinq', blocks: [{ type: 'collection', collection: 'other' }] }, 'nl'), [])
+	})
+}
+
+test('mijn-conduction asks for a missing document beside its invoices (board conduction/PtDocuments)', async () => {
+	const { asideNotesFor } = await import('../src/site/components/mijn/blockNotes.js')
+	const notes = read('lib/Settings/sites/mijn-conduction.json').portal.blockNotes
+	const where = { app: 'shillinq', blocks: [{ type: 'collection', collection: 'salesInvoices' }] }
+	const [nl] = asideNotesFor(notes, where, 'nl')
+	assert.equal(nl.title, 'Mis je een document?')
+	assert.doesNotMatch(`${nl.title} ${nl.text}`, formal)
+	assert.equal(asideNotesFor(notes, where, 'en')[0].title, 'Missing a document?')
+	assert.deepEqual(asideNotesFor(notes, { app: 'pipelinq', blocks: [{ type: 'collection', collection: 'salesInvoices' }] }, 'nl'), [])
+})

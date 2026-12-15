@@ -83,7 +83,9 @@
 						:passwordLabel="way.card.passwordLabel || passwordLabel"
 						:buttonLabel="way.label"
 						:lostPasswordUrl="way.lostPasswordUrl || ''"
-						:lostPasswordLabel="way.card.lostPasswordLabel || lostPasswordLabel"
+						:lostPasswordLabel="
+							way.card.lostPasswordLabel || lostPasswordLabel
+						"
 						:failedLabel="failedLabel" />
 					<!-- The e-mail link is a form on its card (sign-in-with-an-email-link). -->
 					<EmailLinkForm
@@ -105,7 +107,9 @@
 						data-testid="site-account-signin-route">
 						{{ way.label }}
 					</a>
-					<p v-if="way.lostPasswordUrl && !passwordForm(way)" class="pq-signin__hint">
+					<p
+						v-if="way.lostPasswordUrl && !passwordForm(way)"
+						class="pq-signin__hint">
 						<a
 							class="utrecht-link"
 							:href="way.lostPasswordUrl"
@@ -143,7 +147,9 @@
 			<section
 				v-if="unavailable"
 				class="pq-signin__card pq-signin__unavailable"
-				:aria-labelledby="unavailable.title ? 'pq-signin-unavailable' : undefined"
+				:aria-labelledby="
+					unavailable.title ? 'pq-signin-unavailable' : undefined
+				"
 				data-testid="site-signin-unavailable">
 				<h2
 					v-if="unavailable.title"
@@ -151,10 +157,14 @@
 					class="utrecht-heading-3 pq-signin__card-title">
 					{{ unavailable.title }}
 				</h2>
-				<p v-if="unavailable.text" class="utrecht-paragraph pq-signin__card-text">
+				<p
+					v-if="unavailable.text"
+					class="utrecht-paragraph pq-signin__card-text">
 					{{ unavailable.text }}
 				</p>
-				<div v-if="unavailableButtons.length" class="pq-signin__unavailable-buttons">
+				<div
+					v-if="unavailableButtons.length"
+					class="pq-signin__unavailable-buttons">
 					<button
 						v-for="button in unavailableButtons"
 						:key="button.label"
@@ -173,7 +183,9 @@
 						{{ button.label }}
 					</button>
 				</div>
-				<p v-if="unavailable.note" class="pq-signin__hint pq-signin__unavailable-note">
+				<p
+					v-if="unavailable.note"
+					class="pq-signin__hint pq-signin__unavailable-note">
 					{{ unavailable.note }}
 				</p>
 			</section>
@@ -222,7 +234,9 @@
 				<p v-if="block.text" class="utrecht-paragraph pq-signin__block-text">
 					{{ block.text }}
 				</p>
-				<div v-if="(block.buttons || []).length" class="pq-signin__block-buttons">
+				<div
+					v-if="(block.buttons || []).length"
+					class="pq-signin__block-buttons">
 					<a
 						v-for="button in block.buttons"
 						:key="button.label"
@@ -231,7 +245,10 @@
 						{{ button.label }}
 					</a>
 				</div>
-				<a v-if="block.link" class="utrecht-link pq-signin__block-link" :href="block.link.href">
+				<a
+					v-if="block.link"
+					class="utrecht-link pq-signin__block-link"
+					:href="block.link.href">
 					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
 						<path :d="CHEVRON" fill="currentColor" />
 					</svg>
@@ -256,14 +273,20 @@
 			:class="panel.tone ? 'pq-signin__panel--' + panel.tone : ''"
 			:aria-label="panel.title || undefined"
 			data-testid="site-signin-panel">
-			<p v-if="panel.eyebrow" class="pq-signin__panel-eyebrow" data-testid="site-signin-panel-eyebrow">
+			<p
+				v-if="panel.eyebrow"
+				class="pq-signin__panel-eyebrow"
+				data-testid="site-signin-panel-eyebrow">
 				<span class="pq-signin__panel-hex" aria-hidden="true" />
 				{{ panel.eyebrow }}
 			</p>
 			<h2 v-if="panel.title" class="utrecht-heading-3 pq-signin__panel-title">
 				{{ panel.title }}
 			</h2>
-			<p v-if="panel.text" class="pq-signin__panel-text" data-testid="site-signin-panel-text">
+			<p
+				v-if="panel.text"
+				class="pq-signin__panel-text"
+				data-testid="site-signin-panel-text">
 				{{ panel.text }}
 			</p>
 			<ul class="pq-signin__points">
@@ -286,13 +309,19 @@
 					</span>
 				</li>
 			</ul>
-			<ul v-if="badges.length" class="pq-signin__badges" data-testid="site-signin-panel-badges">
+			<ul
+				v-if="badges.length"
+				class="pq-signin__badges"
+				data-testid="site-signin-panel-badges">
 				<li v-for="badge in badges" :key="badge" class="pq-signin__badge">
 					<span class="pq-signin__panel-hex" aria-hidden="true" />
 					{{ badge }}
 				</li>
 			</ul>
-			<p v-if="panel.poweredBy" class="pq-signin__powered" data-testid="site-signin-panel-powered">
+			<p
+				v-if="panel.poweredBy"
+				class="pq-signin__powered"
+				data-testid="site-signin-panel-powered">
 				{{ panel.poweredBy }}
 			</p>
 		</aside>
@@ -385,7 +414,9 @@ export default {
 
 		/** @return {Array<object>} Its buttons. */
 		unavailableButtons() {
-			return Array.isArray(this.unavailable?.buttons) ? this.unavailable.buttons : []
+			return Array.isArray(this.unavailable?.buttons)
+				? this.unavailable.buttons
+				: []
 		},
 
 		/**
@@ -405,13 +436,19 @@ export default {
 		 * @return {boolean}
 		 */
 		split() {
-			return this.page.layout === 'split' && this.panel !== null && this.blocks.length === 0
+			return (
+				this.page.layout === 'split'
+				&& this.panel !== null
+				&& this.blocks.length === 0
+			)
 		},
 
 		/** @return {Array<string>} The marks at the panel's foot. */
 		badges() {
 			const badges = this.panel?.badges
-			return Array.isArray(badges) ? badges.filter((badge) => typeof badge === 'string' && badge !== '') : []
+			return Array.isArray(badges)
+				? badges.filter((badge) => typeof badge === 'string' && badge !== '')
+				: []
 		},
 	},
 
@@ -424,7 +461,11 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-account-way-in-may-ask-for-its-fields-in-the-page
 		 */
 		passwordForm(way) {
-			return way.mode === 'nextcloud' && way.card?.form === 'password' && Boolean(way.href)
+			return (
+				way.mode === 'nextcloud'
+				&& way.card?.form === 'password'
+				&& Boolean(way.href)
+			)
 		},
 
 		/**

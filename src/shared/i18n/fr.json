@@ -262,6 +262,13 @@
 	"Remove": "Retirer",
 	"Link": "Lien",
 	"Copy link": "Copier le lien",
+	"Shown once": "Affiché une seule fois",
+	"Copy {label}": "Copier {label}",
+	"Copy": "Copier",
+	"Copied": "Copié",
+	"Hide now": "Masquer maintenant",
+	"Hides in {time}": "Masqué dans {time}",
+	"Hidden. It is not shown again here.": "Masqué. Il n'est plus affiché ici.",
 	"Whole company": "Toute l'entreprise",
 	"Acting for branch": "Agit pour l'établissement",
 	"That branch could not be chosen.": "Cet établissement n'a pas pu être choisi.",
@@ -678,5 +685,9 @@
 	"Pages…": "Pages…",
 	"Menu…": "Menu…",
 	"Open in the admin environment": "Ouvrir dans l’environnement de gestion",
-	"Save draft": "Enregistrer le brouillon"
+	"Save draft": "Enregistrer le brouillon",
+	"Notifications": "Notifications",
+	"Notifications, {count} new": "Notifications, {count} nouvelles",
+	"Help": "Aide",
+	"Menu of {name}": "Menu de {name}"
 }

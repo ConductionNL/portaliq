@@ -64,8 +64,14 @@ async function seed(
 	schema: string,
 	data: Record<string, unknown>,
 ): Promise<void> {
-	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: ADMIN, data })
-	expect(res.ok(), `OpenRegister must store the ${schema}: ${await res.text()}`).toBeTruthy()
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+		headers: ADMIN,
+		data,
+	})
+	expect(
+		res.ok(),
+		`OpenRegister must store the ${schema}: ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	created.push(`${schema}/${(body.id ?? body['@self']?.id) as string}`)
 }
@@ -78,7 +84,11 @@ async function seed(
  * @param fields The projected fields.
  * @return The collection.
  */
-function collection(id: string, caseType: string, fields: string[]): Record<string, unknown> {
+function collection(
+	id: string,
+	caseType: string,
+	fields: string[],
+): Record<string, unknown> {
 	return {
 		id: `${id}-${STAMP}`,
 		kind: 'cases',
@@ -98,56 +108,102 @@ test.describe('one calendar over three sources', () => {
 		}
 	})
 
-	test('a school event, the holidays of a period and a booked conference, in date order', async ({ page, request }) => {
+	test('a school event, the holidays of a period and a booked conference, in date order', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::holidays-school-events-and-conference-times-share-one-calendar
 		const base = { subjectRef: SUBJECT, organisation: ORGANISATION }
-		await seed(request, 'portalCase', { ...base, reference: TRIP, caseType: 'activiteit', plannedDecisionDate: `${YEAR}-03-10` })
+		await seed(request, 'portalCase', {
+			...base,
+			reference: TRIP,
+			caseType: 'activiteit',
+			plannedDecisionDate: `${YEAR}-03-10`,
+		})
 		await seed(request, 'portalCase', {
 			...base,
 			reference: `Periode 2 ${STAMP}`,
 			caseType: 'periode',
-			portalWrites: [{ title: HOLIDAY, start: `${YEAR}-02-15`, end: `${YEAR}-02-19` }],
+			portalWrites: [
+				{ title: HOLIDAY, start: `${YEAR}-02-15`, end: `${YEAR}-02-19` },
+			],
 		})
-		await seed(request, 'portalCase', { ...base, reference: `Gesprek ${STAMP}`, caseType: 'gesprek', plannedDecisionDate: `${YEAR}-01-20`, status: 'booked' })
-		await seed(request, 'portalCase', { ...base, reference: `Afgezegd ${STAMP}`, caseType: 'gesprek', plannedDecisionDate: `${YEAR}-01-27`, status: 'declined' })
+		await seed(request, 'portalCase', {
+			...base,
+			reference: `Gesprek ${STAMP}`,
+			caseType: 'gesprek',
+			plannedDecisionDate: `${YEAR}-01-20`,
+			status: 'booked',
+		})
+		await seed(request, 'portalCase', {
+			...base,
+			reference: `Afgezegd ${STAMP}`,
+			caseType: 'gesprek',
+			plannedDecisionDate: `${YEAR}-01-27`,
+			status: 'declined',
+		})
 		await seed(request, 'portalPage', {
 			label: `School ${STAMP}`,
 			audience: AUDIENCE,
 			status: 'active',
 			collections: [
-				collection('activiteiten', 'activiteit', ['reference', 'plannedDecisionDate']),
+				collection('activiteiten', 'activiteit', [
+					'reference',
+					'plannedDecisionDate',
+				]),
 				collection('perioden', 'periode', ['reference', 'portalWrites']),
-				collection('gesprekken', 'gesprek', ['reference', 'plannedDecisionDate', 'status']),
+				collection('gesprekken', 'gesprek', [
+					'reference',
+					'plannedDecisionDate',
+					'status',
+				]),
 			],
-			pages: [{
-				id: `agenda-${STAMP}`,
-				label: PAGE_LABEL,
-				blocks: [{
-					type: 'calendar',
-					label: 'Kalender',
-					sources: [
-						{ collection: `activiteiten-${STAMP}`, startField: 'plannedDecisionDate', titleField: 'reference', kind: 'Schoolactiviteit' },
+			pages: [
+				{
+					id: `agenda-${STAMP}`,
+					label: PAGE_LABEL,
+					blocks: [
 						{
-							collection: `perioden-${STAMP}`,
-							kind: 'Vakantie',
-							expand: { field: 'portalWrites', startField: 'start', endField: 'end', titleField: 'title' },
-						},
-						{
-							collection: `gesprekken-${STAMP}`,
-							startField: 'plannedDecisionDate',
-							title: 'Oudergesprek',
-							kind: 'Gesprek',
-							only: { field: 'status', in: ['booked'] },
+							type: 'calendar',
+							label: 'Kalender',
+							sources: [
+								{
+									collection: `activiteiten-${STAMP}`,
+									startField: 'plannedDecisionDate',
+									titleField: 'reference',
+									kind: 'Schoolactiviteit',
+								},
+								{
+									collection: `perioden-${STAMP}`,
+									kind: 'Vakantie',
+									expand: {
+										field: 'portalWrites',
+										startField: 'start',
+										endField: 'end',
+										titleField: 'title',
+									},
+								},
+								{
+									collection: `gesprekken-${STAMP}`,
+									startField: 'plannedDecisionDate',
+									title: 'Oudergesprek',
+									kind: 'Gesprek',
+									only: { field: 'status', in: ['booked'] },
+								},
+							],
 						},
 					],
-				}],
-			}],
+				},
+			],
 		})
 
 		const token = await devLogin(request, SUBJECT, AUDIENCE, ORGANISATION)
 		await seedSiteSession(page, token)
 		await page.goto(siteAddress())
-		const link = page.getByTestId('site-resident-menu-link').filter({ hasText: PAGE_LABEL }).first()
+		const link = page
+			.getByTestId('site-resident-menu-link')
+			.filter({ hasText: PAGE_LABEL })
+			.first()
 		await expect(link).toBeVisible({ timeout: 30_000 })
 		await link.click()
 

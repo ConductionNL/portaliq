@@ -118,9 +118,7 @@ const WORDS = {
  * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t02
  */
 export function identityWords(locale) {
-	return readsEnglish(locale)
-		? WORDS.en
-		: WORDS.nl
+	return readsEnglish(locale) ? WORDS.en : WORDS.nl
 }
 
 /**

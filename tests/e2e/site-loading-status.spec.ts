@@ -39,7 +39,9 @@ test('a slow content answer is announced as Laden… until the page arrives', as
 	const status = page.getByTestId('site-loading')
 	await expect(status).toBeVisible({ timeout: 20_000 })
 	await expect(status).toHaveAttribute('role', 'status')
-	await expect(page.getByRole('status').filter({ hasText: 'Laden…' })).toHaveCount(1)
+	await expect(page.getByRole('status').filter({ hasText: 'Laden…' })).toHaveCount(
+		1,
+	)
 	await expect(status).not.toHaveText('Loading…')
 
 	release()

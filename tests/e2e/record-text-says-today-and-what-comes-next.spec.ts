@@ -71,8 +71,14 @@ async function seed(
 	schema: string,
 	data: Record<string, unknown>,
 ): Promise<string> {
-	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: ADMIN, data })
-	expect(res.ok(), `OpenRegister must store the ${schema}: ${await res.text()}`).toBeTruthy()
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+		headers: ADMIN,
+		data,
+	})
+	expect(
+		res.ok(),
+		`OpenRegister must store the ${schema}: ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	const id = (body.id ?? body['@self']?.id) as string
 	created.push(`${schema}/${id}`)
@@ -87,7 +93,11 @@ async function seed(
  * @param fields The projected fields.
  * @return The collection.
  */
-function collection(id: string, caseType: string, fields: string[]): Record<string, unknown> {
+function collection(
+	id: string,
+	caseType: string,
+	fields: string[],
+): Record<string, unknown> {
 	return {
 		id: `${id}-${STAMP}`,
 		kind: 'cases',
@@ -110,8 +120,16 @@ async function seedOnce(request: APIRequestContext): Promise<void> {
 		return
 	}
 	const base = { subjectRef: SUBJECT, organisation: ORGANISATION }
-	const vera = await seed(request, 'portalCase', { ...base, reference: 'Vera', caseType: 'kind' })
-	const sam = await seed(request, 'portalCase', { ...base, reference: 'Sam', caseType: 'kind' })
+	const vera = await seed(request, 'portalCase', {
+		...base,
+		reference: 'Vera',
+		caseType: 'kind',
+	})
+	const sam = await seed(request, 'portalCase', {
+		...base,
+		reference: 'Sam',
+		caseType: 'kind',
+	})
 	await seed(request, 'portalCase', {
 		...base,
 		reference: `Ziekmelding ${STAMP}`,
@@ -122,7 +140,13 @@ async function seedOnce(request: APIRequestContext): Promise<void> {
 		legalDecisionDate: DAY,
 	})
 	for (const child of [vera, sam]) {
-		await seed(request, 'portalCase', { ...base, reference: 'gym', caseType: 'les', againstCaseId: child, closedAt: `${DAY}T12:15:00Z` })
+		await seed(request, 'portalCase', {
+			...base,
+			reference: 'gym',
+			caseType: 'les',
+			againstCaseId: child,
+			closedAt: `${DAY}T12:15:00Z`,
+		})
 	}
 	const status = {
 		collection: `meldingen-${STAMP}`,
@@ -141,30 +165,56 @@ async function seedOnce(request: APIRequestContext): Promise<void> {
 		status: 'active',
 		collections: [
 			collection('kinderen', 'kind', ['reference', 'caseType']),
-			collection('meldingen', 'melding', ['reference', 'againstCaseId', 'status', 'plannedDecisionDate', 'legalDecisionDate']),
+			collection('meldingen', 'melding', [
+				'reference',
+				'againstCaseId',
+				'status',
+				'plannedDecisionDate',
+				'legalDecisionDate',
+			]),
 			collection('lessen', 'les', ['reference', 'againstCaseId', 'closedAt']),
 		],
-		pages: [{
-			id: `kinderen-${STAMP}`,
-			label: PAGE_LABEL,
-			record: { collection: `kinderen-${STAMP}`, titleFields: ['reference'] },
-			blocks: [
-				{ type: 'collection', collection: `kinderen-${STAMP}`, label: 'Kinderen' },
-				{
-					type: 'richText',
-					template: '{reference} {today}. Om {nextTime} uur heeft {reference} {nextTitle}.',
-					status,
-					next: { collection: `lessen-${STAMP}`, startField: 'closedAt', titleField: 'reference', recordField: 'againstCaseId' },
+		pages: [
+			{
+				id: `kinderen-${STAMP}`,
+				label: PAGE_LABEL,
+				record: {
+					collection: `kinderen-${STAMP}`,
+					titleFields: ['reference'],
 				},
-				{
-					// Half a declaration: the lessons do not project `termNote`.
-					type: 'richText',
-					template: `{reference} {today}. ${HALF} {reference} {nextTitle}.`,
-					status,
-					next: { collection: `lessen-${STAMP}`, startField: 'closedAt', titleField: 'termNote', recordField: 'againstCaseId' },
-				},
-			],
-		}],
+				blocks: [
+					{
+						type: 'collection',
+						collection: `kinderen-${STAMP}`,
+						label: 'Kinderen',
+					},
+					{
+						type: 'richText',
+						template:
+							'{reference} {today}. Om {nextTime} uur heeft {reference} {nextTitle}.',
+						status,
+						next: {
+							collection: `lessen-${STAMP}`,
+							startField: 'closedAt',
+							titleField: 'reference',
+							recordField: 'againstCaseId',
+						},
+					},
+					{
+						// Half a declaration: the lessons do not project `termNote`.
+						type: 'richText',
+						template: `{reference} {today}. ${HALF} {reference} {nextTitle}.`,
+						status,
+						next: {
+							collection: `lessen-${STAMP}`,
+							startField: 'closedAt',
+							titleField: 'termNote',
+							recordField: 'againstCaseId',
+						},
+					},
+				],
+			},
+		],
 	})
 }
 
@@ -176,17 +226,26 @@ async function seedOnce(request: APIRequestContext): Promise<void> {
  * @param child The child's name.
  * @return The record's text blocks.
  */
-async function openChild(page: Page, request: APIRequestContext, child: string): Promise<Locator> {
+async function openChild(
+	page: Page,
+	request: APIRequestContext,
+	child: string,
+): Promise<Locator> {
 	await seedOnce(request)
 	await page.clock.setFixedTime(NOW)
 	const token = await devLogin(request, SUBJECT, AUDIENCE, ORGANISATION)
 	await seedSiteSession(page, token)
 	await page.goto(siteAddress())
-	const link = page.getByTestId('site-resident-menu-link').filter({ hasText: PAGE_LABEL }).first()
+	const link = page
+		.getByTestId('site-resident-menu-link')
+		.filter({ hasText: PAGE_LABEL })
+		.first()
 	await expect(link).toBeVisible({ timeout: 30_000 })
 	await link.click()
 	await page.locator('main table').getByText(child, { exact: true }).click()
-	await expect(page.getByTestId('record-head')).toContainText(child, { timeout: 30_000 })
+	await expect(page.getByTestId('record-head')).toContainText(child, {
+		timeout: 30_000,
+	})
 	const texts = page.getByTestId('contribution-page-template')
 	await expect(texts).toHaveCount(2, { timeout: 30_000 })
 	return texts
@@ -199,7 +258,9 @@ async function openChild(page: Page, request: APIRequestContext, child: string):
  * @return The sentences.
  */
 async function sentencesOf(text: Locator): Promise<string[]> {
-	return (await text.locator('p').allInnerTexts()).map((line) => line.trim()).filter(Boolean)
+	return (await text.locator('p').allInnerTexts())
+		.map((line) => line.trim())
+		.filter(Boolean)
 }
 
 test.describe('a record page says where the child stands today', () => {
@@ -211,25 +272,38 @@ test.describe('a record page says where the child stands today', () => {
 		}
 	})
 
-	test('Vera is at school and has gym next; a half next leaves its sentence out', async ({ page, request }) => {
+	test('Vera is at school and has gym next; a half next leaves its sentence out', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::board-wilgenboomdetail
 		// @e2e portal-contribution-contract::half-a-declaration
 		const texts = await openChild(page, request, 'Vera')
-		await expect.poll(() => sentencesOf(texts.nth(0))).toEqual([
-			'Vera is vandaag op school.',
-			'Om 13:15 uur heeft Vera gym.',
-		])
-		await expect(texts.nth(0)).toHaveClass(/pq-contribution-page__template--success/)
+		await expect
+			.poll(() => sentencesOf(texts.nth(0)))
+			.toEqual(['Vera is vandaag op school.', 'Om 13:15 uur heeft Vera gym.'])
+		await expect(texts.nth(0)).toHaveClass(
+			/pq-contribution-page__template--success/,
+		)
 
 		// The second text's `next` names a field the lessons do not project: dropped.
-		await expect.poll(() => sentencesOf(texts.nth(1))).toEqual(['Vera is vandaag op school.'])
+		await expect
+			.poll(() => sentencesOf(texts.nth(1)))
+			.toEqual(['Vera is vandaag op school.'])
 		await expect(texts.nth(1)).not.toContainText(HALF)
 	})
 
-	test('Sam is reported sick: the first sentence reads the status, in its tone', async ({ page, request }) => {
+	test('Sam is reported sick: the first sentence reads the status, in its tone', async ({
+		page,
+		request,
+	}) => {
 		// @e2e portal-contribution-contract::reported-sick
 		const texts = await openChild(page, request, 'Sam')
-		await expect.poll(async () => (await sentencesOf(texts.nth(0)))[0]).toBe('Sam is ziek gemeld.')
-		await expect(texts.nth(0)).toHaveClass(/pq-contribution-page__template--warning/)
+		await expect
+			.poll(async () => (await sentencesOf(texts.nth(0)))[0])
+			.toBe('Sam is ziek gemeld.')
+		await expect(texts.nth(0)).toHaveClass(
+			/pq-contribution-page__template--warning/,
+		)
 	})
 })

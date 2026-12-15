@@ -29,7 +29,7 @@ const TWO = `e2e-twee-balken-${STAMP}`
 const SINGLE = `e2e-een-balk-${STAMP}`
 
 /** The ids of the rows this run created, by schema. */
-const created: Array<{ schema: string, id: string }> = []
+const created: Array<{ schema: string; id: string }> = []
 
 /**
  * An admin API context, Basic auth with the OCS header so Nextcloud skips
@@ -56,7 +56,11 @@ async function adminApi(): Promise<APIRequestContext> {
  * @param schema the schema slug
  * @param data the row
  */
-async function seed(api: APIRequestContext, schema: string, data: object): Promise<void> {
+async function seed(
+	api: APIRequestContext,
+	schema: string,
+	data: object,
+): Promise<void> {
 	const answer = await api.post(`${OBJECTS}/${schema}`, { data })
 	expect(answer.ok(), `seed ${schema}: ${await answer.text()}`).toBe(true)
 	const row = await answer.json()
@@ -71,7 +75,12 @@ async function seed(api: APIRequestContext, schema: string, data: object): Promi
  * @param position 0 for the header, higher for the footer
  * @param names the item names; each links to `/<name in lower case>`
  */
-function menu(portal: string, title: string, position: number, names: string[]): object {
+function menu(
+	portal: string,
+	title: string,
+	position: number,
+	names: string[],
+): object {
 	return {
 		portal,
 		title,
@@ -122,7 +131,11 @@ test.beforeAll(async () => {
 		status: 'published',
 		locales: ['nl'],
 		headerVariant: 'single',
-		authentication: { modes: ['public', 'digid'], register: '/registreren', registerLabel: 'Account maken' },
+		authentication: {
+			modes: ['public', 'digid'],
+			register: '/registreren',
+			registerLabel: 'Account maken',
+		},
 	})
 	await seed(api, 'menu', menu(SINGLE, 'Hoofdmenu', 0, ['Home', 'Afval']))
 	await seed(api, 'page', {
@@ -166,17 +179,29 @@ test('a single-bar header holds exactly one "Home" link', async ({ page }) => {
 	// @e2e portaliq-cms::a-single-bar-header-lists-each-link-once
 	await open(page, SINGLE)
 
-	await expect(page.getByTestId('site-header').getByRole('link', { name: 'Afval', exact: true })).toBeVisible()
-	await expect(page.getByRole('link', { name: 'Home', exact: true })).toHaveCount(1)
+	await expect(
+		page
+			.getByTestId('site-header')
+			.getByRole('link', { name: 'Afval', exact: true }),
+	).toBeVisible()
+	await expect(page.getByRole('link', { name: 'Home', exact: true })).toHaveCount(
+		1,
+	)
 	await expect(page.getByTestId('site-header-nav')).toHaveCount(1)
 
 	// The double header of the other portal is the counter-case: the same
 	// menu item stands in the navigation bar there too, once.
 	await open(page, TWO)
-	await expect(page.getByTestId('site-header').getByRole('link', { name: 'Home', exact: true })).toHaveCount(1)
+	await expect(
+		page
+			.getByTestId('site-header')
+			.getByRole('link', { name: 'Home', exact: true }),
+	).toHaveCount(1)
 })
 
-test('a portal without a register destination shows the sign-in control and no register control', async ({ page }) => {
+test('a portal without a register destination shows the sign-in control and no register control', async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::no-register-destination-no-register-control
 	await open(page, TWO)
 

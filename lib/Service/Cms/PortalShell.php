@@ -143,7 +143,10 @@ class PortalShell {
 			// Greet by the session's salutation and name the previous sign-in over it
 			// (board rijkshuisstijl/PtOverview: 'Laatst ingelogd op ...', 'Welkom, mevrouw Van Dam').
 			'greetingSalutation' => (($portal['greetingSalutation'] ?? false) === true),
-			'greetingDateLine' => ((($portal['greetingDateLine'] ?? '') === 'lastLogin') ? 'lastLogin' : 'today'),
+			'greetingDateLine' => match ($portal['greetingDateLine'] ?? '') {
+				'lastLogin' => 'lastLogin',
+				default     => 'today',
+			},
 			// The line's values in bold and the organisation button under it
 			// (greeting-intro-and-organisation-chooser, board kvk/PtHome).
 			'greetingLineStrong' => $this->placeholderNames(names: ($portal['greetingLineStrong'] ?? null)),
@@ -159,11 +162,17 @@ class PortalShell {
 			// The portal's own notes under a block an app contributes (an offer, a contract).
 			'blockNotes'     => $this->blockNotes->project(notes: ($portal['blockNotes'] ?? null)),
 			'blockLayout'    => $this->blockLayout->project(layout: ($portal['blockLayout'] ?? null)),
+			// The portal's own overview on /mijn: greeting band, figures and app blocks (portal-declared-overview).
+			'overview'       => (new PortalOverview())->project(overview: ($portal['overview'] ?? null)),
 			// The portal's own head over an open record: status badge, meta line, intro.
 			'recordHeads'    => (new PortalRecordHeads())->project(heads: ($portal['recordHeads'] ?? null)),
 			'breadcrumb'     => $this->breadcrumb(portal: $portal),
 			// The own area without a trail (boards kvk/PtHome and the other Mijn KVK pages).
 			'ownAreaBreadcrumb' => (($portal['ownAreaBreadcrumb'] ?? true) !== false),
+			// The portal's eyebrow and lede around an own-area page's title (boards conduction/PtDocuments, PtMessages).
+			'pageHeads'      => $this->pageHeads(heads: ($portal['pageHeads'] ?? null)),
+			// The bell, help button and account menu of a signed-in header (boards conduction/PtHeader).
+			'headerTools'    => $this->headerTools(tools: ($portal['headerTools'] ?? null)),
 			'residentMenu'   => $this->residentMenu->project(portal: $portal),
 			// How Mijn zaken draws its list (zuiddrecht-resident-pages-match-the-boards).
 			'myCases'        => $this->myCases(portal: $portal),
@@ -745,12 +754,12 @@ class PortalShell {
 			$out[$key] = $this->svgPath(value: ($split[$key] ?? ''));
 		}
 
-		// inbox-mark-unread: opt-in, off unless the portal says true.
+		// Inbox-mark-unread: opt-in, off unless the portal says true.
 		$out['readOnOpen'] = (($split['readOnOpen'] ?? false) === true);
 		$out['markUnread'] = (($split['markUnread'] ?? false) === true);
-		// inbox-open-file: an Open button beside Download, opt-in.
+		// Inbox-open-file: an Open button beside Download, opt-in.
 		$out['openFiles'] = (($split['openFiles'] ?? false) === true);
-		// inbox-message-details: the letter's download again at the end, and
+		// Inbox-message-details: the letter's download again at the end, and
 		// the attachment's buttons at the set's compact height; opt-in.
 		$out['downloadAtEnd']      = (($split['downloadAtEnd'] ?? false) === true);
 		$out['compactFileButtons'] = (($split['compactFileButtons'] ?? false) === true);
@@ -818,4 +827,80 @@ class PortalShell {
 
 		return trim((string)$value);
 	}//end text()
+
+	/**
+	 * The signed-in header's tools: whether the person chip opens a menu, and the routes of the
+	 * bell and help buttons. Only routes (starting with "/") pass; anything else is left out.
+	 *
+	 * @param mixed $tools The portal's `headerTools`.
+	 *
+	 * @return array<string, bool|string>|null The tools, or null when the portal declares none.
+	 */
+	private function headerTools(mixed $tools): ?array {
+		if (is_array($tools) === false) {
+			return null;
+		}
+
+		$out = ['accountMenu' => (($tools['accountMenu'] ?? false) === true)];
+		foreach (['notifications', 'help'] as $kind) {
+			$route = ($tools[$kind] ?? null);
+			if (is_string($route) === true && str_starts_with($route, '/') === true) {
+				$out[$kind] = $route;
+			}
+		}
+
+		return $out;
+	}//end headerTools()
+
+	/**
+	 * The portal's page heads: per page key an eyebrow and a lede, with their translations, as
+	 * trimmed text. Anything else is left out.
+	 *
+	 * @param mixed $heads The portal's `pageHeads`.
+	 *
+	 * @return array<string, array<string, mixed>> The heads, keyed by page.
+	 */
+	private function pageHeads(mixed $heads): array {
+		if (is_array($heads) === false) {
+			return [];
+		}
+
+		$words = function (mixed $head): array {
+			$out = [];
+			foreach (['eyebrow', 'lede'] as $key) {
+				$value = ($head[$key] ?? null);
+				if (is_string($value) === true && trim($value) !== '') {
+					$out[$key] = trim($value);
+				}
+			}
+
+			return $out;
+		};
+
+		$out = [];
+		foreach ($heads as $key => $head) {
+			if (is_string($key) === false || is_array($head) === false) {
+				continue;
+			}
+
+			$entry        = $words($head);
+			$translations = ($head['translations'] ?? []);
+			if (is_array($translations) === false) {
+				$translations = [];
+			}
+
+			foreach ($translations as $lang => $own) {
+				if (is_string($lang) === true && is_array($own) === true && $words($own) !== []) {
+					$entry['translations'][$lang] = $words($own);
+				}
+			}
+
+			if ($entry !== []) {
+				$out[$key] = $entry;
+			}
+		}
+
+		return $out;
+	}//end pageHeads()
+
 }//end class

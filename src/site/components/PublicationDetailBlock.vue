@@ -7,7 +7,9 @@
 	<section
 		class="pq-detail"
 		:data-testid="
-			part === 'details' ? 'publication-all-details-block' : 'publication-detail'
+			part === 'details'
+				? 'publication-all-details-block'
+				: 'publication-detail'
 		">
 		<!-- A placement of the "All details" card only (`part: details`):
 		     the card once the publication is read, nothing else. -->
@@ -69,9 +71,15 @@
 			v-else-if="signInNeeded"
 			class="pq-detail__sign-in"
 			data-testid="publication-sign-in">
-			<h1 class="utrecht-heading-1">{{ t('Log in to read this publication') }}</h1>
+			<h1 class="utrecht-heading-1">
+				{{ t('Log in to read this publication') }}
+			</h1>
 			<p class="utrecht-paragraph">
-				{{ t('This publication is for readers who log in with DigiD or eHerkenning.') }}
+				{{
+					t(
+						'This publication is for readers who log in with DigiD or eHerkenning.',
+					)
+				}}
 			</p>
 			<a
 				class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--primary-action"
@@ -812,10 +820,9 @@ export default {
 		 */
 		withdrawnWords() {
 			return {
-				withheldHeading:
-					readsEnglish(this.locale)
-						? 'Not made public'
-						: 'Niet openbaar gemaakt',
+				withheldHeading: readsEnglish(this.locale)
+					? 'Not made public'
+					: 'Niet openbaar gemaakt',
 			}
 		},
 
@@ -944,9 +951,13 @@ export default {
 					// A sign-in publication answers 404 anonymously; a resident
 					// with a session is read for through portaliq's own route.
 					const token = adoptSessionToken()
-					const trusted = response.status === 404
-						? await readForSignedInReader(this.subjectId, { apiBase: resolveApiBase(), token })
-						: null
+					const trusted =
+						response.status === 404
+							? await readForSignedInReader(this.subjectId, {
+									apiBase: resolveApiBase(),
+									token,
+								})
+							: null
 					if (trusted === null) {
 						this.signInNeeded = asksToSignIn(response.status, {
 							signIn: this.signIn,

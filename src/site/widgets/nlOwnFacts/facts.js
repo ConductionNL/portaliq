@@ -22,12 +22,18 @@ export function authoredFacts(fields) {
 		return []
 	}
 	return fields
-		.filter((entry) => entry && typeof entry.field === 'string' && entry.field.trim() !== '')
+		.filter(
+			(entry) =>
+				entry
+				&& typeof entry.field === 'string'
+				&& entry.field.trim() !== '',
+		)
 		.map((entry) => ({
 			field: entry.field.trim(),
-			label: typeof entry.label === 'string' && entry.label.trim() !== ''
-				? entry.label.trim()
-				: entry.field.trim(),
+			label:
+				typeof entry.label === 'string' && entry.label.trim() !== ''
+					? entry.label.trim()
+					: entry.field.trim(),
 			link: typeof entry.link === 'string' ? entry.link.trim() : '',
 		}))
 }
@@ -84,7 +90,10 @@ export function factText(value) {
 		return ''
 	}
 	if (Array.isArray(value)) {
-		return value.map(factText).filter((text) => text !== '').join(', ')
+		return value
+			.map(factText)
+			.filter((text) => text !== '')
+			.join(', ')
 	}
 	if (typeof value === 'object') {
 		return factText(value.name ?? value.title ?? value.label ?? '')

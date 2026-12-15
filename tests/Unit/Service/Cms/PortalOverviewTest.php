@@ -1,0 +1,151 @@
+<?php
+
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+
+declare(strict_types=1);
+
+namespace OCA\Portaliq\Tests\Unit\Service\Cms;
+
+use OCA\Portaliq\Service\Cms\PortalOverview;
+use OCA\Portaliq\Service\Cms\PortalShell;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * portal-declared-overview: a portal's own overview reaches the site well
+ * formed only (known block types, app blocks with app and collection,
+ * figures with a label and an optional source).
+ *
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+ */
+class PortalOverviewTest extends TestCase {
+
+	public function testTheShellServesNoOverviewByDefault(): void {
+		$shell = (new PortalShell())->project(portal: []);
+
+		$this->assertSame([], $shell['overview']);
+	}//end testTheShellServesNoOverviewByDefault()
+
+	public function testTheShellCarriesThePortalsOverview(): void {
+		$shell = (new PortalShell())->project(
+			portal: ['overview' => [['type' => 'greeting'], ['type' => 'collection', 'app' => 'pipelinq', 'collection' => 'clientRequests']]]
+		);
+
+		$this->assertSame(
+			[['type' => 'greeting'], ['type' => 'collection', 'app' => 'pipelinq', 'collection' => 'clientRequests']],
+			$shell['overview']
+		);
+	}//end testTheShellCarriesThePortalsOverview()
+
+	public function testBlocksKeepAKnownTypeTheirAppAndTheirOrder(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				['type' => 'greeting'],
+				['type' => 'collection', 'app' => 'pipelinq', 'collection' => 'clientRequests', 'label' => ' Open tickets ', 'labels' => ['en' => 'Open tickets', 'english' => 'x'], 'display' => 'table', 'place' => 'main', 'limit' => 500],
+				['type' => 'collection', 'app' => 'stackiq'],
+				['type' => 'collection'],
+				['type' => 'banner'],
+				['type' => 'detail', 'app' => 'stackiq', 'collection' => 'clientEnvironments', 'display' => 'fancy', 'place' => 'sky'],
+				['type' => 'inbox'],
+				['type' => 'collection', 'app' => 'pipe line', 'collection' => 'x'],
+				'x',
+			]
+		);
+
+		$this->assertSame(
+			[
+				['type' => 'greeting'],
+				['type' => 'collection', 'app' => 'pipelinq', 'collection' => 'clientRequests', 'label' => 'Open tickets', 'labels' => ['en' => 'Open tickets'], 'display' => 'table', 'place' => 'main', 'limit' => PortalOverview::MAX_LIMIT],
+				['type' => 'detail', 'app' => 'stackiq', 'collection' => 'clientEnvironments'],
+				['type' => 'inbox'],
+			],
+			$blocks
+		);
+	}//end testBlocksKeepAKnownTypeTheirAppAndTheirOrder()
+
+	/**
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
+	 */
+	public function testFiguresKeepTheirLabelEmptyValueAndSource(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				[
+					'type'    => 'figures',
+					'display' => 'overEdge',
+					'figures' => [
+						['key' => 'uptime', 'label' => 'Uptime', 'empty' => 'Nog niet gemeten', 'empties' => ['en' => 'Not measured yet'], 'note' => 'deze maand'],
+						['label' => 'Open tickets', 'source' => ['app' => 'pipelinq', 'collection' => 'clientRequests', 'where' => ['field' => 'status', 'in' => ['new', 'open', '', ['x']]]]],
+						['label' => 'Volgende update', 'source' => ['app' => 'stackiq', 'collection' => 'clientEnvironments', 'field' => 'nextUpdate']],
+						['label' => 'No source app', 'source' => ['collection' => 'x']],
+						['empty' => 'no label'],
+					],
+				],
+				['type' => 'figures', 'figures' => [['note' => 'no label']]],
+			]
+		);
+
+		$this->assertSame(
+			[
+				[
+					'type'    => 'figures',
+					'display' => 'overEdge',
+					'figures' => [
+						['key' => 'uptime', 'label' => 'Uptime', 'empty' => 'Nog niet gemeten', 'empties' => ['en' => 'Not measured yet'], 'note' => 'deze maand'],
+						['label' => 'Open tickets', 'source' => ['app' => 'pipelinq', 'collection' => 'clientRequests', 'where' => ['field' => 'status', 'in' => ['new', 'open']]]],
+						['label' => 'Volgende update', 'source' => ['app' => 'stackiq', 'collection' => 'clientEnvironments', 'field' => 'nextUpdate']],
+						['label' => 'No source app'],
+					],
+				],
+			],
+			$blocks
+		);
+	}//end testFiguresKeepTheirLabelEmptyValueAndSource()
+
+	public function testAtMostMaxBlocksAndFiguresReachTheSite(): void {
+		$figures = array_fill(0, 10, ['label' => 'x']);
+		$blocks  = (new PortalOverview())->project(overview: array_fill(0, 30, ['type' => 'figures', 'figures' => $figures]));
+
+		$this->assertCount(PortalOverview::MAX, $blocks);
+		$this->assertCount(\OCA\Portaliq\Service\Cms\PortalOverviewFigures::MAX_FIGURES, $blocks[0]['figures']);
+	}//end testAtMostMaxBlocksAndFiguresReachTheSite()
+
+	public function testAnOverviewThatIsNoListIsEmpty(): void {
+		$this->assertSame([], (new PortalOverview())->project(overview: ['type' => 'greeting']));
+		$this->assertSame([], (new PortalOverview())->project(overview: 'greeting'));
+	}//end testAnOverviewThatIsNoListIsEmpty()
+
+	/**
+	 * The client portals declare their boards' overviews (PtHome, PtStart): every block and
+	 * every figure reaches the site as written, so nothing in the site files is silently dropped.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-portal-may-declare-its-own-overview
+	 *
+	 * @return void
+	 */
+	public function testTheClientPortalsDeclareTheirBoardsOverview(): void {
+		$expected = [
+			'mijn-conduction'   => [
+				['greeting', 'figures', 'collection', 'collection', 'tasks', 'inbox'],
+				['Omgeving', 'Tickets', 'Facturen', 'Volgende update'],
+			],
+			'mijn-commonground' => [
+				['greeting', 'figures', 'collection', 'collection', 'inbox'],
+				['Beschikbaarheid', 'Gebruikers', 'Opslag', 'Apps', 'Tickets'],
+			],
+		];
+		foreach ($expected as $site => [$types, $labels]) {
+			$file   = dirname(path: __DIR__, levels: 4).'/lib/Settings/sites/'.$site.'.json';
+			$raw    = json_decode(json: (string) file_get_contents(filename: $file), associative: true)['portal']['overview'];
+			$blocks = (new PortalOverview())->project(overview: $raw);
+
+			$this->assertSame(expected: $raw, actual: $blocks, message: $site.': the projection keeps the overview whole');
+			$this->assertSame(expected: $types, actual: array_column(array: $blocks, column_key: 'type'), message: $site);
+			$figureLabels = array_column(array: $blocks[1]['figures'], column_key: 'label');
+			$this->assertSame(expected: $labels, actual: $figureLabels, message: $site);
+			foreach ($blocks[1]['figures'] as $figure) {
+				$message = $site.' '.$figure['label'].' has a calm empty value';
+				$this->assertNotSame(expected: '', actual: ($figure['empty'] ?? ''), message: $message);
+			}
+		}
+	}//end testTheClientPortalsDeclareTheirBoardsOverview()
+}//end class

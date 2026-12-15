@@ -40,7 +40,7 @@ const OTHER = `e2e-nieuws-ander-${STAMP}`
 const SCHOOL = `e2e-vaartveld-${STAMP}`
 
 /** The ids of the rows this run created, by schema. */
-const created: Array<{ schema: string, id: string }> = []
+const created: Array<{ schema: string; id: string }> = []
 
 /** The news items' ids, by title. */
 const ids: Record<string, string> = {}
@@ -71,7 +71,11 @@ async function adminApi(): Promise<APIRequestContext> {
  * @param data the row
  * @return the new row's id
  */
-async function seed(api: APIRequestContext, schema: string, data: object): Promise<string> {
+async function seed(
+	api: APIRequestContext,
+	schema: string,
+	data: object,
+): Promise<string> {
 	const answer = await api.post(`${OBJECTS}/${schema}`, { data })
 	expect(answer.ok(), `seed ${schema}: ${await answer.text()}`).toBe(true)
 	const row = await answer.json()
@@ -110,10 +114,26 @@ test.beforeAll(async () => {
 		locales: ['nl'],
 		authentication: { modes: ['public'] },
 	})
-	ids.oldest = await seed(api, 'newsItem', newsItem('Nieuwe speeltuin', '2026-09-14T09:00:00+02:00'))
-	ids.middle = await seed(api, 'newsItem', newsItem('Afvalkalender 2027', '2026-09-28T09:00:00+02:00'))
-	ids.newest = await seed(api, 'newsItem', newsItem('Fietspad krijgt licht', '2026-10-02T09:00:00+02:00'))
-	ids.draft = await seed(api, 'newsItem', newsItem('Nog geheim', '2026-10-03T09:00:00+02:00', 'draft'))
+	ids.oldest = await seed(
+		api,
+		'newsItem',
+		newsItem('Nieuwe speeltuin', '2026-09-14T09:00:00+02:00'),
+	)
+	ids.middle = await seed(
+		api,
+		'newsItem',
+		newsItem('Afvalkalender 2027', '2026-09-28T09:00:00+02:00'),
+	)
+	ids.newest = await seed(
+		api,
+		'newsItem',
+		newsItem('Fietspad krijgt licht', '2026-10-02T09:00:00+02:00'),
+	)
+	ids.draft = await seed(
+		api,
+		'newsItem',
+		newsItem('Nog geheim', '2026-10-03T09:00:00+02:00', 'draft'),
+	)
 	ids.child = await seed(api, 'newsItem', {
 		...newsItem('Over één leerling', '2026-10-04T09:00:00+02:00'),
 		target: { childRefs: [`e2e-kind-${STAMP}`] },
@@ -135,7 +155,20 @@ test.beforeAll(async () => {
 		locale: 'nl',
 		body: {
 			type: 'grid',
-			widgets: [{ id: 'artikel', widgetKey: 'nlNewsArticle', gridX: 0, gridY: 0, gridWidth: 8, gridHeight: 3, props: { backLabel: 'Terug naar het nieuws', areaLabel: 'Mijn Vaartveld' } }],
+			widgets: [
+				{
+					id: 'artikel',
+					widgetKey: 'nlNewsArticle',
+					gridX: 0,
+					gridY: 0,
+					gridWidth: 8,
+					gridHeight: 3,
+					props: {
+						backLabel: 'Terug naar het nieuws',
+						areaLabel: 'Mijn Vaartveld',
+					},
+				},
+			],
 		},
 	})
 	const evening = await seed(api, 'schoolEvent', {
@@ -178,15 +211,22 @@ test.beforeAll(async () => {
 		locale: 'nl',
 		body: {
 			type: 'grid',
-			widgets: [{
-				id: 'nieuws',
-				widgetKey: 'nlNewsList',
-				gridX: 0,
-				gridY: 0,
-				gridWidth: 8,
-				gridHeight: 2,
-				props: { heading: 'Nieuws', limit: 4, featured: true, articleRoute: '/nieuws' },
-			}],
+			widgets: [
+				{
+					id: 'nieuws',
+					widgetKey: 'nlNewsList',
+					gridX: 0,
+					gridY: 0,
+					gridWidth: 8,
+					gridHeight: 2,
+					props: {
+						heading: 'Nieuws',
+						limit: 4,
+						featured: true,
+						articleRoute: '/nieuws',
+					},
+				},
+			],
 		},
 	})
 	await seed(api, 'page', {
@@ -198,8 +238,29 @@ test.beforeAll(async () => {
 		body: {
 			type: 'grid',
 			widgets: [
-				{ id: 'artikel', widgetKey: 'nlNewsArticle', gridX: 0, gridY: 0, gridWidth: 8, gridHeight: 3, props: { backLabel: 'Terug naar het nieuws' } },
-				{ id: 'meer', widgetKey: 'nlNewsList', gridX: 8, gridY: 0, gridWidth: 4, gridHeight: 2, props: { heading: 'Meer nieuws', display: 'compact', limit: 6, articleRoute: '/nieuws' } },
+				{
+					id: 'artikel',
+					widgetKey: 'nlNewsArticle',
+					gridX: 0,
+					gridY: 0,
+					gridWidth: 8,
+					gridHeight: 3,
+					props: { backLabel: 'Terug naar het nieuws' },
+				},
+				{
+					id: 'meer',
+					widgetKey: 'nlNewsList',
+					gridX: 8,
+					gridY: 0,
+					gridWidth: 4,
+					gridHeight: 2,
+					props: {
+						heading: 'Meer nieuws',
+						display: 'compact',
+						limit: 6,
+						articleRoute: '/nieuws',
+					},
+				},
 			],
 		},
 	})
@@ -211,7 +272,17 @@ test.beforeAll(async () => {
 		locale: 'nl',
 		body: {
 			type: 'grid',
-			widgets: [{ id: 'artikel', widgetKey: 'nlNewsArticle', gridX: 0, gridY: 0, gridWidth: 8, gridHeight: 3, props: { backLabel: 'Terug naar het nieuws' } }],
+			widgets: [
+				{
+					id: 'artikel',
+					widgetKey: 'nlNewsArticle',
+					gridX: 0,
+					gridY: 0,
+					gridWidth: 8,
+					gridHeight: 3,
+					props: { backLabel: 'Terug naar het nieuws' },
+				},
+			],
 		},
 	})
 	await api.dispose()
@@ -243,7 +314,9 @@ async function open(page: Page, route = '/', portal = PORTAL): Promise<void> {
 	await expect(page.getByTestId('site-header')).toBeVisible()
 }
 
-test('the home page\'s news leads with the newest item and lists the other two as rows, each linking to /nieuws/<id>', async ({ page }) => {
+test("the home page's news leads with the newest item and lists the other two as rows, each linking to /nieuws/<id>", async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::the-home-pages-news
 	await open(page)
 
@@ -251,21 +324,39 @@ test('the home page\'s news leads with the newest item and lists the other two a
 	const lead = list.getByTestId('nl-news-lead')
 	await expect(lead).toBeVisible()
 	await expect(lead.getByRole('link')).toHaveText('Fietspad krijgt licht')
-	await expect(lead.getByRole('link')).toHaveAttribute('href', new RegExp(`(/|%2F)nieuws(/|%2F)${ids.newest}`))
+	await expect(lead.getByRole('link')).toHaveAttribute(
+		'href',
+		new RegExp(`(/|%2F)nieuws(/|%2F)${ids.newest}`),
+	)
 
 	const rows = list.getByTestId('nl-news-row')
 	await expect(rows).toHaveCount(2)
-	await expect(rows.getByRole('link')).toHaveText(['Afvalkalender 2027', 'Nieuwe speeltuin'])
-	await expect(rows.getByRole('link').first()).toHaveAttribute('href', new RegExp(`(/|%2F)nieuws(/|%2F)${ids.middle}`))
-	await expect(rows.getByRole('link').last()).toHaveAttribute('href', new RegExp(`(/|%2F)nieuws(/|%2F)${ids.oldest}`))
+	await expect(rows.getByRole('link')).toHaveText([
+		'Afvalkalender 2027',
+		'Nieuwe speeltuin',
+	])
+	await expect(rows.getByRole('link').first()).toHaveAttribute(
+		'href',
+		new RegExp(`(/|%2F)nieuws(/|%2F)${ids.middle}`),
+	)
+	await expect(rows.getByRole('link').last()).toHaveAttribute(
+		'href',
+		new RegExp(`(/|%2F)nieuws(/|%2F)${ids.oldest}`),
+	)
 	await expect(list).not.toContainText('Nog geheim')
 })
 
-test('beside the article of an item, the compact news list leaves that item out', async ({ page }) => {
+test('beside the article of an item, the compact news list leaves that item out', async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::related-news-beside-an-article
 	await open(page, `/nieuws/${ids.middle}`)
 
-	await expect(page.locator('.nl-news-article').getByRole('heading', { name: 'Afvalkalender 2027' })).toBeVisible()
+	await expect(
+		page
+			.locator('.nl-news-article')
+			.getByRole('heading', { name: 'Afvalkalender 2027' }),
+	).toBeVisible()
 	const beside = page.locator('.nl-news-list').filter({ hasText: 'Meer nieuws' })
 	await expect(beside.getByTestId('nl-news-row')).toHaveCount(2)
 	await expect(beside).toContainText('Fietspad krijgt licht')
@@ -273,7 +364,9 @@ test('beside the article of an item, the compact news list leaves that item out'
 	await expect(beside).not.toContainText('Afvalkalender 2027')
 })
 
-test('a draft item\'s address says it is not on the website and links back to the news', async ({ page }) => {
+test("a draft item's address says it is not on the website and links back to the news", async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::an-item-that-is-not-public
 	await open(page, `/nieuws/${ids.draft}`)
 
@@ -285,10 +378,14 @@ test('a draft item\'s address says it is not on the website and links back to th
 	await expect(back).toHaveAttribute('href', /nieuws/)
 })
 
-test('signed out, the article of the information evening asks to log in to Mijn Vaartveld first, with a sign-in button', async ({ page }) => {
+test('signed out, the article of the information evening asks to log in to Mijn Vaartveld first, with a sign-in button', async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::signed-out
 	await open(page, `/nieuws/${ids.evening}`, SCHOOL)
-	await expect(page.getByRole('heading', { level: 1, name: 'Kom naar de informatieavond' })).toBeVisible()
+	await expect(
+		page.getByRole('heading', { level: 1, name: 'Kom naar de informatieavond' }),
+	).toBeVisible()
 
 	const card = page.getByTestId('nl-news-article-event')
 	await expect(card).toBeVisible()
@@ -302,9 +399,15 @@ test('signed out, the article of the information evening asks to log in to Mijn 
 	await expect(button).toHaveAttribute('href', /route=(%2F|\/)mijn$/)
 })
 
-test('a whole-school item reaches the website with its title, intro, date and audience words, and nothing staff-only', async ({ page }) => {
+test('a whole-school item reaches the website with its title, intro, date and audience words, and nothing staff-only', async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::a-whole-school-item-on-the-website
-	const read = page.waitForResponse((answer) => answer.url().includes('/api/content/news') && answer.request().method() === 'GET')
+	const read = page.waitForResponse(
+		(answer) =>
+			answer.url().includes('/api/content/news')
+			&& answer.request().method() === 'GET',
+	)
 	await open(page)
 	const answer = await read
 	expect(answer.status()).toBe(200)
@@ -318,16 +421,27 @@ test('a whole-school item reaches the website with its title, intro, date and au
 	// What the browser was handed: no target, author or read receipts.
 	const text = await answer.text()
 	expect(text).toContain('Fietspad krijgt licht')
-	for (const word of ['target', 'authorRef', 'e2e-redactie', 'readReceipts', 'schoolRef', 'translations']) {
+	for (const word of [
+		'target',
+		'authorRef',
+		'e2e-redactie',
+		'readReceipts',
+		'schoolRef',
+		'translations',
+	]) {
 		expect(text, `the public read carries no ${word}`).not.toContain(word)
 	}
 })
 
-test('an item about one child stays off the website, and its own address reads as not found', async ({ page }) => {
+test('an item about one child stays off the website, and its own address reads as not found', async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::an-item-about-one-child-stays-off-the-website
 	await open(page)
 	const list = page.locator('.nl-news-list')
-	await expect(list.getByTestId('nl-news-lead').getByRole('link')).toHaveText('Fietspad krijgt licht')
+	await expect(list.getByTestId('nl-news-lead').getByRole('link')).toHaveText(
+		'Fietspad krijgt licht',
+	)
 	await expect(list).not.toContainText('Over één leerling')
 
 	await open(page, `/nieuws/${ids.child}`)
@@ -336,7 +450,7 @@ test('an item about one child stays off the website, and its own address reads a
 	await expect(article).not.toContainText('Over één leerling')
 })
 
-test('another portal\'s public item is not this portal\'s news', async ({ page }) => {
+test("another portal's public item is not this portal's news", async ({ page }) => {
 	// @e2e portaliq-cms::another-portals-item-is-not-this-portals-news
 	await open(page)
 	const list = page.locator('.nl-news-list')
@@ -344,29 +458,44 @@ test('another portal\'s public item is not this portal\'s news', async ({ page }
 	await expect(list).not.toContainText('Nieuws van elders')
 
 	await open(page, `/nieuws/${ids.other}`)
-	await expect(page.locator('.nl-news-article').getByTestId('nl-news-article-missing')).toBeVisible()
+	await expect(
+		page.locator('.nl-news-article').getByTestId('nl-news-article-missing'),
+	).toBeVisible()
 })
 
-test('a public item whose only photo is an address on another site shows no image', async ({ page }) => {
+test('a public item whose only photo is an address on another site shows no image', async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::a-photo-from-outside-the-library-is-not-shown
 	await open(page, `/nieuws/${ids.other}`, OTHER)
 	const article = page.locator('.nl-news-article')
-	await expect(article.getByRole('heading', { name: 'Nieuws van elders' })).toBeVisible()
+	await expect(
+		article.getByRole('heading', { name: 'Nieuws van elders' }),
+	).toBeVisible()
 	await expect(article.locator('img')).toHaveCount(0)
 	await expect(page.locator('img[src*="elders.example.org"]')).toHaveCount(0)
 })
 
 test.describe('a browser asking for English', () => {
-	test.use({ locale: 'en-US', extraHTTPHeaders: { 'Accept-Language': 'en-US,en;q=0.9' } })
+	test.use({
+		locale: 'en-US',
+		extraHTTPHeaders: { 'Accept-Language': 'en-US,en;q=0.9' },
+	})
 
-	test('on a Dutch portal the page is <html lang="nl"> and the news dates print in Dutch', async ({ page }) => {
+	test('on a Dutch portal the page is <html lang="nl"> and the news dates print in Dutch', async ({
+		page,
+	}) => {
 		// @e2e portaliq-cms::a-browser-asking-for-english-on-a-dutch-portal
 		await open(page)
 
 		await expect(page.locator('html')).toHaveAttribute('lang', 'nl')
 		const lead = page.getByTestId('nl-news-lead')
 		await expect(lead).toBeVisible()
-		await expect(lead.locator('.nl-news-list__meta')).toContainText(/oktober|okt/)
-		await expect(lead.locator('.nl-news-list__meta')).not.toContainText(/October|Oct/)
+		await expect(lead.locator('.nl-news-list__meta')).toContainText(
+			/oktober|okt/,
+		)
+		await expect(lead.locator('.nl-news-list__meta')).not.toContainText(
+			/October|Oct/,
+		)
 	})
 })

@@ -379,7 +379,7 @@ test('the Berichtenbox rows take the line "sender · day", a square while unread
 	const inbox = read('src/site/components/mijn/InboxBlock.vue')
 	assert.match(inbox, /v-else-if="plain && lined"/)
 	assert.match(inbox, /'pq-inbox-block__dot--unread': entry\.unread/)
-	assert.match(inbox, /<span v-if="entry\.unread" class="sr-only">/)
+	assert.match(inbox, /<span\s*v-if="\s*entry\.unread\s*"\s*class="\s*sr-only\s*"\s*>\s*/)
 })
 
 // board kvk/PtStatus lists the case's documents without an add button.
@@ -576,4 +576,155 @@ test('an inbox or cases block may count its all-link; only true, on those two ty
 	const ministry = withBlockLayout(page, site.portal.blockLayout, 'dossiq', 'nl')
 	assert.equal(of(ministry, 'inbox').allCount, true)
 	assert.equal(of(ministry, 'cases').allCount, true)
+})
+
+// board conduction/PtTickets: the ticket list first, the new-ticket form behind 'Nieuw ticket'.
+test('an action block may keep its form behind its button', () => {
+	const page = { id: 'organisationRequests', blocks: [{ type: 'action', action: 'createRequest' }] }
+	const behind = withBlockLayout(page, [{ type: 'action', page: 'organisationRequests', behindButton: true, label: 'Nieuw ticket' }], 'pipelinq', 'nl')
+	assert.equal(behind.blocks[0].behindButton, true)
+	assert.equal(behind.blocks[0].label, 'Nieuw ticket')
+	// Only `true` changes it, and only on an action block.
+	const kept = withBlockLayout(page, [{ type: 'action', page: 'organisationRequests', behindButton: 'yes' }], 'pipelinq', 'nl')
+	assert.equal(kept.blocks[0].behindButton, undefined)
+	const other = withBlockLayout({ id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }] }, [{ type: 'collection', collection: 'clientRequests', behindButton: true }], 'pipelinq', 'nl')
+	assert.equal(other.blocks[0].behindButton, undefined)
+	for (const site of ['mijn-conduction', 'mijn-commonground']) {
+		const layout = JSON.parse(read(`lib/Settings/sites/${site}.json`)).portal.blockLayout
+		assert.equal(withBlockLayout(page, layout, 'pipelinq', 'nl').blocks[0].behindButton, true, site)
+	}
+})
+
+// Board conduction/PtTickets: tabs over the ticket list (Open, Wacht op jou,
+// Opgelost, Alles), each with its count.
+test('a collection table takes tabs over one field, each with its count', async () => {
+	const { activeTab, rowsInTab, tabCounts, tabsIn } = await import('../src/site/lib/blockLayout.js')
+	const entry = {
+		type: 'collection',
+		collection: 'clientRequests',
+		tabs: {
+			field: 'status',
+			items: [
+				{ id: 'open', label: 'Open', in: ['new', 'open'] },
+				{ id: 'waiting', label: 'Wacht op jou', labels: { en: 'Waiting for you' }, in: ['awaiting_customer'] },
+				{ id: 'all', label: 'Alles' },
+				{ id: 'all', label: 'Twice' },
+				{ label: 'No id' },
+			],
+		},
+	}
+	const page = withBlockLayout({ id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }] }, [entry], 'pipelinq', 'en')
+	const tabs = page.blocks[0].tabs
+	assert.deepEqual(tabs.items.map((tab) => [tab.id, tab.label]), [['open', 'Open'], ['waiting', 'Waiting for you'], ['all', 'Alles']])
+
+	const rows = [{ status: 'open' }, { status: 'new' }, { status: 'awaiting_customer' }, { status: 'closed' }]
+	assert.deepEqual(tabCounts(tabs, rows).map((tab) => tab.count), [2, 1, 4])
+	assert.equal(rowsInTab(tabs, rows).length, 2, 'the first tab shows when none is chosen')
+	assert.deepEqual(rowsInTab(tabs, rows, 'waiting'), [{ status: 'awaiting_customer' }])
+	assert.equal(rowsInTab(tabs, rows, 'gone').length, 2, 'an unknown tab falls back to the first')
+	assert.equal(rowsInTab(undefined, rows).length, 4, 'a table without tabs shows every row')
+	assert.equal(activeTab(tabs, 'all'), 'all')
+	assert.equal(activeTab(tabs, 'gone'), 'open')
+
+	assert.equal(tabsIn({ items: [{ id: 'a', label: 'A' }] }, 'nl'), null, 'tabs name a field')
+	assert.equal(tabsIn({ field: 'status', items: [] }, 'nl'), null, 'tabs need a valid tab')
+	const action = withBlockLayout({ id: 'p', blocks: [{ type: 'action', action: 'x' }] }, [{ type: 'action', tabs: entry.tabs }], 'pipelinq', 'nl')
+	assert.equal(action.blocks[0].tabs, undefined, 'only a collection table takes tabs')
+})
+
+for (const site of ['mijn-conduction', 'mijn-commonground']) {
+	test(`${site} draws the ticket list with the board's tabs`, () => {
+		const layout = JSON.parse(read(`lib/Settings/sites/${site}.json`)).portal.blockLayout
+		const page = withBlockLayout({ id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }] }, layout, 'pipelinq', 'nl')
+		assert.deepEqual(page.blocks[0].tabs.items.map((tab) => tab.label), ['Open', 'Wacht op jou', 'Opgelost', 'Alles'])
+		assert.equal(page.blocks[0].tabs.field, 'status')
+	})
+}
+
+// A search field over a collection table (board conduction/PtTickets 'Zoek in tickets').
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+
+const { searchIn, rowsMatching } = await import('../src/site/lib/blockLayout.js')
+
+test('a search field takes its words in the page language, or is left out', () => {
+	assert.deepEqual(searchIn({ label: 'Zoek in tickets', labels: { en: 'Search tickets' } }, 'en'), { label: 'Search tickets' })
+	assert.deepEqual(searchIn({ label: 'Zoek in tickets' }, 'nl'), { label: 'Zoek in tickets' })
+	assert.equal(searchIn({ label: '' }, 'nl'), null)
+	assert.equal(searchIn(true, 'nl'), null)
+	const page = withBlockLayout(
+		{ id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }, { type: 'action', action: 'createRequest' }] },
+		[
+			{ type: 'collection', collection: 'clientRequests', search: { label: 'Zoek in tickets' } },
+			{ type: 'action', search: { label: 'Zoek' } },
+		],
+		'pipelinq',
+		'nl',
+	)
+	assert.deepEqual(page.blocks.find((block) => block.type === 'collection').search, { label: 'Zoek in tickets' })
+	assert.equal(page.blocks.find((block) => block.type === 'action').search, undefined)
+})
+
+test('a search keeps the rows that hold every word, ignoring case and accents', () => {
+	const rows = [
+		{ id: 'T-2026-0871', title: 'Woo-publicatie blijft hangen', status: 'awaiting_customer', count: 3 },
+		{ id: 'T-2026-0866', title: 'Koppeling met het zaaksysteem geeft 502', status: 'open', nested: { title: 'woo' } },
+		{ id: 'T-2026-0859', title: 'Extra opslag voor het documentenregister', status: 'new' },
+	]
+	assert.deepEqual(rowsMatching(rows, ''), rows)
+	assert.deepEqual(rowsMatching(rows, '  ').map((row) => row.id), rows.map((row) => row.id))
+	assert.deepEqual(rowsMatching(rows, 'woo').map((row) => row.id), ['T-2026-0871'])
+	assert.deepEqual(rowsMatching(rows, 'KOPPELING 502').map((row) => row.id), ['T-2026-0866'])
+	assert.deepEqual(rowsMatching(rows, '0859').map((row) => row.id), ['T-2026-0859'])
+	assert.deepEqual(rowsMatching(rows, 'koppeling opslag'), [])
+	assert.deepEqual(rowsMatching([{ title: 'Publicatie geëxporteerd' }], 'geexporteerd').length, 1)
+	assert.deepEqual(rowsMatching(null, 'x'), [])
+})
+
+test('the page draws the search field over its table and filters the rows it shows', () => {
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	assert.match(page, /v-if="item\.block\.search && groupsOf\(item\)\.length === 0"/)
+	assert.match(page, /rowsMatching\(\s*rowsInTab\(/)
+	assert.match(page, /@input="searchTable\(item, \$event\.target\.value\)"/)
+})
+
+for (const [site, label] of [['mijn-conduction', 'Zoek in tickets'], ['mijn-commonground', 'Zoek een ticket']]) {
+	test(`${site} searches its ticket list`, () => {
+		const layout = JSON.parse(read(`lib/Settings/sites/${site}.json`)).portal.blockLayout
+		const page = withBlockLayout({ id: 'organisationRequests', blocks: [{ type: 'collection', collection: 'clientRequests' }] }, layout, 'pipelinq', 'nl')
+		assert.equal(page.blocks[0].search.label, label)
+	})
+}
+
+test('a portal keeps a messages block reply form open, with its own label per language', () => {
+	const page = {
+		id: 'organisationRequests',
+		blocks: [{ type: 'messages', collection: 'clientRequests', askAction: 'replyToRequest', askLabel: 'Reageren' }],
+	}
+	const layout = [
+		{ type: 'messages', collection: 'clientRequests', askOpen: true, askLabel: 'Je antwoord', askLabels: { en: 'Your reply' } },
+	]
+	const nl = withBlockLayout(page, layout, 'pipelinq', 'nl').blocks[0]
+	assert.equal(nl.askOpen, true)
+	assert.equal(nl.askLabel, 'Je antwoord')
+	assert.equal(withBlockLayout(page, layout, 'pipelinq', 'en').blocks[0].askLabel, 'Your reply')
+	// Only a boolean true opens it; without an entry the app's own label stays.
+	const loose = withBlockLayout(page, [{ type: 'messages', collection: 'clientRequests', askOpen: 'yes' }], 'pipelinq', 'nl').blocks[0]
+	assert.equal(loose.askOpen, undefined)
+	assert.equal(loose.askLabel, 'Reageren')
+	// Another block type does not take the option.
+	const other = withBlockLayout(
+		{ id: 'x', blocks: [{ type: 'detail', collection: 'clientRequests' }] },
+		[{ type: 'detail', collection: 'clientRequests', askOpen: true }],
+		'pipelinq',
+		'nl',
+	).blocks[0]
+	assert.equal(other.askOpen, undefined)
+})
+
+test('mijn-conduction keeps the ticket reply form open under the conversation', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-conduction.json'))
+	const entry = site.portal.blockLayout.find((e) => e.type === 'messages' && e.page === 'organisationRequests')
+	assert.ok(entry, 'a messages entry on organisationRequests')
+	assert.equal(entry.askOpen, true)
+	assert.equal(entry.askLabel, 'Je antwoord')
 })

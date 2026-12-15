@@ -43,7 +43,12 @@ const ADMIN_PASS = process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'a
 const STAMP = Date.now()
 const PORTAL = `e2e-diensten-${STAMP}`
 /** The register seed's own contribution (lib/Settings/portaliq_register.json). */
-const SEEDED = { action: 'publicIntake', label: 'Melding indienen', page: 'meldingen', heading: 'Meld een probleem' }
+const SEEDED = {
+	action: 'publicIntake',
+	label: 'Melding indienen',
+	page: 'meldingen',
+	heading: 'Meld een probleem',
+}
 /** This run's own page-less entry. */
 const PAGELESS_LABEL = `Aanmelden voor de nieuwsbrief ${STAMP}`
 
@@ -81,7 +86,10 @@ async function seed(
 	data: Record<string, unknown>,
 ): Promise<void> {
 	const res = await api.post(`${OBJECTS}/${schema}`, { data })
-	expect(res.ok(), `creating a ${schema} failed: ${res.status()} ${await res.text()}`).toBe(true)
+	expect(
+		res.ok(),
+		`creating a ${schema} failed: ${res.status()} ${await res.text()}`,
+	).toBe(true)
 	const row = await res.json()
 	const id = row['@self']?.id ?? row.id
 	expect(id, `a created ${schema} must report an id`).toBeTruthy()
@@ -151,29 +159,42 @@ test.use({
 	serviceWorkers: 'block',
 })
 
-test('an entry whose page is declared links to it, and the page renders both its blocks', async ({ page }) => {
+test('an entry whose page is declared links to it, and the page renders both its blocks', async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::an-index-entry-opens-its-page
 	await page.goto(`${SITE}?portal=${PORTAL}`)
 	const block = page.getByTestId('site-contributions')
 	await expect(block).toBeVisible()
 
 	const entry = block.getByRole('link', { name: SEEDED.label })
-	await expect(entry).toHaveAttribute('href', new RegExp(`/diensten/portaliq/${SEEDED.page}`))
+	await expect(entry).toHaveAttribute(
+		'href',
+		new RegExp(`/diensten/portaliq/${SEEDED.page}`),
+	)
 	await entry.click()
 
 	const contributed = page.getByTestId('contribution-page')
 	await expect(contributed).toBeVisible()
-	await expect(contributed.getByRole('heading', { name: SEEDED.heading })).toBeVisible()
-	await expect(contributed.getByTestId(`action-form-${SEEDED.action}`)).toBeVisible()
+	await expect(
+		contributed.getByRole('heading', { name: SEEDED.heading }),
+	).toBeVisible()
+	await expect(
+		contributed.getByTestId(`action-form-${SEEDED.action}`),
+	).toBeVisible()
 })
 
-test('an entry whose contribution declares no page is text, not a link', async ({ page }) => {
+test('an entry whose contribution declares no page is text, not a link', async ({
+	page,
+}) => {
 	// @e2e portaliq-cms::an-entry-without-a-page-stays-text
 	await page.goto(`${SITE}?portal=${PORTAL}`)
 	const block = page.getByTestId('site-contributions')
 	await expect(block).toBeVisible()
 
-	const plain = block.getByTestId('contribution-entry').filter({ hasText: PAGELESS_LABEL })
+	const plain = block
+		.getByTestId('contribution-entry')
+		.filter({ hasText: PAGELESS_LABEL })
 	await expect(plain).toHaveCount(1)
 	await expect(plain.locator('a')).toHaveCount(0)
 

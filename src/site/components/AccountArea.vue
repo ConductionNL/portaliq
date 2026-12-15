@@ -164,6 +164,16 @@
 			</template>
 
 			<template v-else-if="entry">
+				<!-- The portal's eyebrow and lede around the title (pageHeads,
+				     boards conduction/PtDocuments, PtMessages). -->
+				<p
+					v-if="
+						!ownsHeading && !pageTitled && pageHead && pageHead.eyebrow
+					"
+					class="pq-account__eyebrow"
+					data-testid="site-account-eyebrow">
+					{{ pageHead.eyebrow }}
+				</p>
 				<h1
 					v-if="!ownsHeading && !pageTitled"
 					id="site-account-title"
@@ -171,6 +181,12 @@
 					data-testid="site-account-title">
 					{{ entry.label }}
 				</h1>
+				<p
+					v-if="!ownsHeading && !pageTitled && pageHead && pageHead.lede"
+					class="utrecht-paragraph pq-account__lede"
+					data-testid="site-account-lede">
+					{{ pageHead.lede }}
+				</p>
 				<PageHelp
 					v-if="sectionHelpText && !pageTitled"
 					:text="sectionHelpText" />
@@ -212,9 +228,11 @@ import {
 	routeForNav,
 } from '../../shared/portalNav.js'
 import { sectionOf } from '../lib/help.js'
+import { pageHeadFor } from '../lib/pageHead.js'
 import { menuCurrentRoute } from '../lib/residentMenu.js'
 import { authenticationIn } from '../lib/signInText.js'
 import { isFormPage, pageOwnsHeading, sitePageLoader } from '../pages/registry.js'
+import { eyebrowLine } from '../widgets/nlHeading/eyebrow.js'
 import { personOf } from './chrome/person.js'
 import { portalTextIn } from './mijn/greeting.js'
 
@@ -343,6 +361,26 @@ export default {
 		},
 
 		/**
+		 * The portal's eyebrow and lede for the page on screen (pageHeads), or null.
+		 *
+		 * @return {{eyebrow: string, lede: string}|null} The words.
+		 */
+		pageHead() {
+			const head = pageHeadFor(this.portal?.pageHeads, this.entry, this.locale)
+			// The eyebrow may name the signed-in organisation (board
+			// conduction/PtMessages 'Berichten · Gemeente Zuiddrecht').
+			return head && head.eyebrow
+				? {
+						...head,
+						eyebrow: eyebrowLine(
+							head.eyebrow,
+							this.session?.organisationName || '',
+						),
+					}
+				: head
+		},
+
+		/**
 		 * The help text of the part of Mijn omgeving on screen, or ''.
 		 *
 		 * @return {string} The text.
@@ -367,7 +405,11 @@ export default {
 		 */
 		menuCard() {
 			const menu = this.portal?.residentMenu
-			const label = portalTextIn(menu?.cardLabel, menu?.cardLabels, this.locale)
+			const label = portalTextIn(
+				menu?.cardLabel,
+				menu?.cardLabels,
+				this.locale,
+			)
 			const title = this.session?.organisationName
 			return label && title ? { label, title } : null
 		},
@@ -381,8 +423,8 @@ export default {
 		 */
 		signInPageText() {
 			return (
-				authenticationIn(this.portal?.authentication, this.locale)
-					.signInPage || {}
+				authenticationIn(this.portal?.authentication, this.locale).signInPage
+				|| {}
 			)
 		},
 

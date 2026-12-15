@@ -16,7 +16,10 @@
 		<component
 			:is="tag"
 			class="denhaag-action denhaag-action--single pq-action-row__control"
-			:class="{ 'pq-action-row--unread': unread, 'pq-action-row--link-title': linkTitle }"
+			:class="{
+				'pq-action-row--unread': unread,
+				'pq-action-row--link-title': linkTitle,
+			}"
 			:href="tag === 'a' ? href : undefined"
 			:type="tag === 'button' ? 'button' : undefined"
 			:aria-current="current ? 'true' : undefined"

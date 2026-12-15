@@ -42,7 +42,12 @@ export function collectionSums(collection, rows, context) {
 		return []
 	}
 	return sums
-		.filter((sum) => sum && typeof sum.field === 'string' && typeof sum.label === 'string')
+		.filter(
+			(sum) =>
+				sum
+				&& typeof sum.field === 'string'
+				&& typeof sum.label === 'string',
+		)
 		.map((sum) => {
 			const total = rows
 				.filter((row) => counts(row, sum.where))
@@ -51,6 +56,9 @@ export function collectionSums(collection, rows, context) {
 				.reduce((a, n) => a + n, 0)
 			// Cents, so 0.1 + 0.2 never reads € 0,30000000000000004.
 			const rounded = Math.round(total * 100) / 100
-			return { label: sum.label, text: formatCell(rounded, 'currency', context) }
+			return {
+				label: sum.label,
+				text: formatCell(rounded, 'currency', context),
+			}
 		})
 }

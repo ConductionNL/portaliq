@@ -11,6 +11,86 @@
 		"status": "published",
 		"kind": "site",
 		"theme": "commonground",
+		"ownAreaBreadcrumb": false,
+		"pageHeads": {
+			"shillinq:salesInvoices": {
+				"eyebrow": "Facturen en contract",
+				"lede": "Je factuur komt op de eerste werkdag van de maand als e-factuur (UBL) en pdf.",
+				"translations": {
+					"en": {
+						"eyebrow": "Invoices and contract",
+						"lede": "Your invoice arrives on the first working day of the month as an e-invoice (UBL) and a pdf."
+					}
+				}
+			},
+			"pipelinq:organisationRequests": {
+				"eyebrow": "Tickets",
+				"lede": "Op werkdagen antwoorden we binnen vier uur. Een storing meld je dag en nacht: die krijgt meteen iemand.",
+				"translations": {
+					"en": {
+						"eyebrow": "Tickets",
+						"lede": "On working days we answer within four hours. Report an outage day and night: someone picks it up at once."
+					}
+				}
+			}
+		},
+		"headerTools": {
+			"accountMenu": true,
+			"notifications": "/mijn/inbox"
+		},
+		"logoAsset": "example-sites/commonground-logo.svg",
+		"tokens": {
+			"--nldesign-color-header-background": "#ffffff",
+			"--nldesign-color-header-text": "#262d30",
+			"--nldesign-color-page-background": "#f5f7fa"
+		},
+		"texts": {
+			"nl": {
+				"You wrote": "Je schreef",
+				"Finish your application {name}": "Maak je aanvraag {name} af",
+				"You have nothing to do right now.": "Je hoeft nu niets te doen.",
+				"You have no messages yet.": "Je hebt nog geen berichten.",
+				"Nothing has changed on your records lately.": "Er is de laatste tijd niets veranderd aan je zaken.",
+				"Your messages could not be loaded.": "Je berichten konden niet worden geladen.",
+				"Your conversations could not be loaded.": "Je gesprekken konden niet worden geladen.",
+				"Your appointments could not be loaded.": "Je afspraken konden niet worden geladen.",
+				"Your cases could not be loaded.": "Je zaken konden niet worden geladen.",
+				"What you still have to do could not be loaded.": "Wat je nog moet doen kon niet worden geladen.",
+				"Where your case stands could not be loaded.": "Waar je zaak staat kon niet worden geladen.",
+				"You have no running cases.": "Je hebt geen lopende zaken.",
+				"You have no cases yet.": "Je hebt nog geen zaken.",
+				"What you still have to do": "Wat je nog moet doen",
+				"From you": "Van jou",
+				"Read the conditions and accept them before you download this document.": "Lees de voorwaarden en ga ermee akkoord voordat je dit document downloadt.",
+				"On whose behalf you act": "Namens wie je werkt",
+				"You are now acting for {party}.": "Je regelt nu zaken voor {party}.",
+				"You are now handling your own affairs.": "Je regelt nu je eigen zaken.",
+				"You now see the cases of everyone you act for.": "Je ziet nu de zaken van iedereen voor wie je zaken regelt.",
+				"Everyone you act for": "Iedereen voor wie je zaken regelt",
+				"Wat u nog moet doen": "Wat je nog moet doen",
+				"Your tasks could not be loaded.": "Je taken konden niet worden geladen.",
+				"{name} has been added to your case.": "{name} is toegevoegd aan je zaak.",
+				"Changes on your cases": "Wijzigingen in je zaken",
+				"Delete this message? You cannot undo this.": "Dit bericht verwijderen? Dit kun je niet ongedaan maken.",
+				"Delete {count} messages? You cannot undo this.": "{count} berichten verwijderen? Dit kun je niet ongedaan maken.",
+				"No open tasks.": "Je hebt geen open taken.",
+				"This newsletter has no items for you.": "Deze nieuwsbrief heeft geen berichten voor jou.",
+				"This task does not exist or is not yours.": "Deze taak bestaat niet of is niet van jou.",
+				"The form for this task is not available to you right now.": "Het formulier voor deze taak is nu niet voor jou beschikbaar.",
+				"You": "Jij",
+				"You can add at most 1 file.": "Je kunt maximaal 1 bestand toevoegen.",
+				"You can add at most {count} files.": "Je kunt maximaal {count} bestanden toevoegen.",
+				"Your choices are saved.": "Je keuzes zijn opgeslagen.",
+				"Your choices could not be saved. Try again.": "Je keuzes zijn niet opgeslagen. Probeer het opnieuw.",
+				"Your language choice could not be saved.": "Je taalkeuze kon niet worden opgeslagen.",
+				"Your task has been submitted. Thank you.": "Je taak is ingediend. Dank je wel.",
+				"Your answer has been sent.": "Je antwoord is verstuurd.",
+				"Go to your case": "Naar je zaak",
+				"This message does not exist or is not for you.": "Dit bericht bestaat niet of is niet voor jou.",
+				"U hoeft nu niets te doen.": "Je hoeft nu niets te doen.",
+				"U heeft nog geen berichten.": "Je hebt nog geen berichten."
+			}
+		},
 		"regions": {
 			"header": [
 				{
@@ -248,6 +328,19 @@
 					"en": "Access details"
 				}
 			},
+			"badges": {
+				"pipelinq:organisationRequests": {
+					"collection": "clientRequests",
+					"where": {
+						"status": [
+							"new",
+							"open",
+							"in_progress",
+							"awaiting_customer"
+						]
+					}
+				}
+			},
 			"leaveOut": [
 				"cases",
 				"tasks",
@@ -286,7 +379,11 @@
 				"planninq:clientProjects",
 				"planninq:clientAppointments",
 				"pipelinq:organisationComplaints",
-				"pipelinq:contactmoments"
+				"pipelinq:contactmoments",
+				"stackiq:clientEnvironmentChecks",
+				"stackiq:clientEnvironmentAvailability",
+				"stackiq:clientEnvironmentBackups",
+				"stackiq:clientEnvironmentEvents"
 			]
 		},
 		"footer": {
@@ -335,7 +432,358 @@
 					}
 				}
 			}
-		}
+		},
+		"overview": [
+			{
+				"type": "greeting"
+			},
+			{
+				"type": "figures",
+				"display": "overEdge",
+				"place": "top",
+				"figures": [
+					{
+						"key": "availability",
+						"label": "Beschikbaarheid",
+						"labels": {
+							"en": "Availability"
+						},
+						"empty": "Nog niet gemeten",
+						"empties": {
+							"en": "Not measured yet"
+						},
+						"note": "beschikbaar deze maand",
+						"notes": {
+							"en": "available this month"
+						}
+					},
+					{
+						"key": "users",
+						"label": "Gebruikers",
+						"labels": {
+							"en": "Users"
+						},
+						"empty": "Nog niet bekend",
+						"empties": {
+							"en": "Not known yet"
+						},
+						"note": "gebruikers actief",
+						"notes": {
+							"en": "active users"
+						}
+					},
+					{
+						"key": "storage",
+						"label": "Opslag",
+						"labels": {
+							"en": "Storage"
+						},
+						"empty": "Nog niet bekend",
+						"empties": {
+							"en": "Not known yet"
+						},
+						"note": "opslag in gebruik",
+						"notes": {
+							"en": "storage in use"
+						}
+					},
+					{
+						"key": "apps",
+						"label": "Apps",
+						"labels": {
+							"en": "Apps"
+						},
+						"empty": "Nog niet bekend",
+						"empties": {
+							"en": "Not known yet"
+						},
+						"note": "apps aan",
+						"notes": {
+							"en": "apps on"
+						}
+					},
+					{
+						"key": "tickets",
+						"label": "Tickets",
+						"labels": {
+							"en": "Tickets"
+						},
+						"empty": "Geen open tickets",
+						"empties": {
+							"en": "No open tickets"
+						},
+						"note": "open tickets",
+						"notes": {
+							"en": "open tickets"
+						},
+						"source": {
+							"app": "pipelinq",
+							"collection": "clientRequests",
+							"where": {
+								"field": "status",
+								"in": [
+									"new",
+									"open",
+									"in_progress",
+									"awaiting_customer"
+								]
+							}
+						}
+					}
+				]
+			},
+			{
+				"type": "collection",
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"label": "Gezondheid van je omgeving",
+				"labels": {
+					"en": "Health of your environment"
+				},
+				"display": "tiles",
+				"place": "main"
+			},
+			{
+				"type": "collection",
+				"app": "pipelinq",
+				"collection": "clientRequests",
+				"label": "Open tickets",
+				"labels": {
+					"en": "Open tickets"
+				},
+				"display": "table",
+				"place": "main",
+				"limit": 5
+			},
+			{
+				"type": "inbox",
+				"place": "aside"
+			}
+		],
+		"blockLayout": [
+			{
+				"type": "richText",
+				"collection": "",
+				"app": "pipelinq",
+				"page": "organisationRequests",
+				"hidden": true
+			},
+			{
+				"type": "collection",
+				"collection": "clientRequests",
+				"app": "pipelinq",
+				"page": "organisationRequests",
+				"order": 1,
+				"label": "Je tickets",
+				"labels": {
+					"en": "Your tickets"
+				},
+				"tabs": {
+					"field": "status",
+					"items": [
+						{
+							"id": "open",
+							"label": "Open",
+							"labels": {
+								"en": "Open"
+							},
+							"in": [
+								"new",
+								"open",
+								"in_progress"
+							]
+						},
+						{
+							"id": "waiting",
+							"label": "Wacht op jou",
+							"labels": {
+								"en": "Waiting for you"
+							},
+							"in": [
+								"awaiting_customer"
+							]
+						},
+						{
+							"id": "resolved",
+							"label": "Opgelost",
+							"labels": {
+								"en": "Resolved"
+							},
+							"in": [
+								"resolved",
+								"closed"
+							]
+						},
+						{
+							"id": "all",
+							"label": "Alles",
+							"labels": {
+								"en": "All"
+							}
+						}
+					]
+				},
+				"search": {
+					"label": "Zoek een ticket",
+					"labels": {
+						"en": "Find a ticket"
+					}
+				}
+			},
+			{
+				"type": "action",
+				"collection": "",
+				"app": "pipelinq",
+				"page": "organisationRequests",
+				"order": 2,
+				"behindButton": true,
+				"label": "Nieuw ticket",
+				"labels": {
+					"en": "New ticket"
+				},
+				"form": {
+					"steps": [
+						{
+							"id": "what",
+							"title": "Wat wil je",
+							"titles": {
+								"en": "What you want"
+							},
+							"description": "Drie stappen. We nemen binnen twee werkdagen contact op met een plan en een datum.",
+							"descriptions": {
+								"en": "Three steps. We get in touch within two working days with a plan and a date."
+							},
+							"fields": [
+								"category"
+							]
+						},
+						{
+							"id": "details",
+							"title": "Details",
+							"titles": {
+								"en": "Details"
+							},
+							"fields": [
+								"title",
+								"description"
+							]
+						},
+						{
+							"id": "confirm",
+							"title": "Bevestig",
+							"titles": {
+								"en": "Confirm"
+							},
+							"review": true
+						}
+					],
+					"fields": {
+						"category": {
+							"label": "Wat vraag je aan?",
+							"labels": {
+								"en": "What are you asking for?"
+							},
+							"widget": "choices",
+							"otherLabel": "Iets anders",
+							"otherLabels": {
+								"en": "Something else"
+							},
+							"options": [
+								{
+									"value": "Sales",
+									"label": "Een app erbij",
+									"labels": {
+										"en": "An extra app"
+									},
+									"text": "In je huidige omgeving, met jouw gegevens en huisstijl.",
+									"texts": {
+										"en": "In your current environment, with your data and house style."
+									}
+								},
+								{
+									"value": "Technisch",
+									"label": "Een extra omgeving",
+									"labels": {
+										"en": "An extra environment"
+									},
+									"text": "Test of acceptatie, los van productie.",
+									"texts": {
+										"en": "Test or acceptance, apart from production."
+									}
+								},
+								{
+									"value": "Accountbeheer",
+									"label": "Meer ruimte",
+									"labels": {
+										"en": "More room"
+									},
+									"text": "Gebruikers, opslag of een hogere SLA.",
+									"texts": {
+										"en": "Users, storage or a higher SLA."
+									}
+								}
+							]
+						},
+						"title": {
+							"label": "Onderwerp",
+							"labels": {
+								"en": "Subject"
+							},
+							"placeholder": "Waar gaat het over?",
+							"placeholders": {
+								"en": "What is it about?"
+							}
+						},
+						"description": {
+							"label": "Waarvoor ga je het gebruiken?",
+							"labels": {
+								"en": "What will you use it for?"
+							},
+							"help": "Dit helpt je consultant om de juiste stappen voor te stellen.",
+							"helps": {
+								"en": "This helps your consultant suggest the right steps."
+							}
+						}
+					}
+				}
+			}
+		],
+		"blockNotes": [
+			{
+				"app": "pipelinq",
+				"collection": "clientRequests",
+				"type": "collection",
+				"place": "aside",
+				"display": "rows",
+				"title": "Reactietijden",
+				"text": "Afspraak | 4 uur op werkdagen\nStoring | 15 minuten, dag en nacht",
+				"translations": {
+					"en": {
+						"title": "Response times",
+						"text": "Agreement | 4 hours on working days\nOutage | 15 minutes, day and night"
+					}
+				}
+			},
+			{
+				"app": "pipelinq",
+				"collection": "clientRequests",
+				"type": "collection",
+				"place": "aside",
+				"title": "Storing?",
+				"text": "Een storing meld je dag en nacht met een ticket. Die krijgt meteen iemand.",
+				"link": {
+					"label": "Storing melden"
+				},
+				"action": "createRequest",
+				"translations": {
+					"en": {
+						"title": "Outage?",
+						"text": "Report an outage day and night with a ticket. Someone picks it up right away.",
+						"label": "Report an outage"
+					}
+				}
+			}
+		]
 	},
 	"forms": [],
 	"menus": [
@@ -810,7 +1258,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Bestellen of uitbreiden",
+							"text": "Pas je omgeving aan",
 							"level": 1
 						}
 					},
@@ -822,7 +1270,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Meer opslag, meer licenties, een app erbij of een tweede omgeving? Vraag het hier aan. Je aanvraag wordt een ticket. Het platformteam stuurt je een voorstel en zet de wijziging pas door als je akkoord geeft.",
+							"text": "Meer licenties, meer opslag, een app of een tweede omgeving. Zet hier wat je wilt. Je aanvraag wordt een ticket en het platformteam stuurt je een voorstel. We zetten de wijziging pas door als je akkoord geeft.",
 							"lead": true
 						}
 					},
@@ -834,7 +1282,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Prijzen en bestellen met een klik volgen later in dit portaal. Zet in je aanvraag wat je wilt, vanaf wanneer en je inkoopnummer als je dat hebt."
+							"text": "Zet in je aanvraag wat je wilt, vanaf wanneer en je inkoopnummer als je dat hebt."
 						}
 					},
 					{
@@ -862,6 +1310,51 @@
 								"questions": "Naar je tickets"
 							}
 						}
+					},
+					{
+						"id": "cg-order-05",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 3,
+						"props": {
+							"tone": "card",
+							"heading": "Wat kun je aanvragen?",
+							"items": [
+								{
+									"text": "Meer licenties"
+								},
+								{
+									"text": "Meer opslag"
+								},
+								{
+									"text": "Een app of optie erbij"
+								},
+								{
+									"text": "Een tweede omgeving, met een eigen adres en eigen gebruikers"
+								}
+							]
+						}
+					},
+					{
+						"id": "cg-order-06",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 3,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "tint",
+							"heading": "Liever eerst een offerte?",
+							"text": "Voor je inkoopdossier maken we een offerte en een bijlage bij je overeenkomst. Zet in je aanvraag dat je een offerte wilt.",
+							"buttons": [
+								{
+									"label": "Naar je tickets",
+									"href": "/mijn/pipelinq/organisationRequests"
+								}
+							]
+						}
 					}
 				]
 			}
@@ -883,7 +1376,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Order or extend",
+							"text": "Change your environment",
 							"level": 1
 						}
 					},
@@ -895,7 +1388,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "More storage, more licences, an extra app or a second environment? Ask for it here. Your request becomes a ticket. The platform team sends you a proposal and only makes the change once you agree.",
+							"text": "More licences, more storage, an app or a second environment. Tell us what you want here. Your request becomes a ticket and the platform team sends you a proposal. We only make the change once you agree.",
 							"lead": true
 						}
 					},
@@ -907,7 +1400,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Prices and one-click ordering come later in this portal. Put in your request what you want, from when, and your purchase order number if you have one."
+							"text": "Say in your request what you want, from when, and your purchase order number if you have one."
 						}
 					},
 					{
@@ -934,6 +1427,51 @@
 								"sent": "Your request is a ticket now. You get a proposal in that ticket.",
 								"questions": "Go to your tickets"
 							}
+						}
+					},
+					{
+						"id": "cg-order-05",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 3,
+						"props": {
+							"tone": "card",
+							"heading": "What can you request?",
+							"items": [
+								{
+									"text": "More licences"
+								},
+								{
+									"text": "More storage"
+								},
+								{
+									"text": "An extra app or option"
+								},
+								{
+									"text": "A second environment, with its own address and its own users"
+								}
+							]
+						}
+					},
+					{
+						"id": "cg-order-06",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 3,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "tint",
+							"heading": "Rather have a quote first?",
+							"text": "For your purchasing file we make a quote and an annex to your agreement. Say in your request that you want a quote.",
+							"buttons": [
+								{
+									"label": "To your tickets",
+									"href": "/mijn/pipelinq/organisationRequests"
+								}
+							]
 						}
 					}
 				]

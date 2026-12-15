@@ -16,7 +16,8 @@ export const metaOf = {
 	label: 'Availability of your environment',
 	nlds: 'Data Badge',
 	synonyms: ['beschikbaarheid', 'uptime', 'storingen', 'omgeving', 'availability'],
-	description: 'The availability of your own environment over a period, one mark per day and each incident.',
+	description:
+		'The availability of your own environment over a period, one mark per day and each incident.',
 	sampleContent: {
 		label: 'Beschikbaarheid, laatste 30 dagen',
 		app: 'stackiq',

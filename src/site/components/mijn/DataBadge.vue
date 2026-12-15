@@ -129,8 +129,14 @@ export default {
    own, board rijkshuisstijl/PtOverview's green Afgerond; then the edge is the
    ground's. Without the tokens the outlined badge it was. */
 .pq-data-badge.nl-data-badge--neutral {
-	border-color: var(--nldesign-website-badge-neutral-background-color, currentcolor);
-	background-color: var(--nldesign-website-badge-neutral-background-color, transparent);
+	border-color: var(
+		--nldesign-website-badge-neutral-background-color,
+		currentcolor
+	);
+	background-color: var(
+		--nldesign-website-badge-neutral-background-color,
+		transparent
+	);
 	color: var(--nldesign-website-badge-neutral-color, inherit);
 }
 

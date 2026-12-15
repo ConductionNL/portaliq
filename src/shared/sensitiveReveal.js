@@ -25,7 +25,12 @@ export function revealedFields(body) {
 	const out = []
 	for (const [label, value] of pairs) {
 		const text = typeof value === 'number' ? String(value) : value
-		if (typeof label === 'string' && label.trim() !== '' && typeof text === 'string' && text !== '') {
+		if (
+			typeof label === 'string'
+			&& label.trim() !== ''
+			&& typeof text === 'string'
+			&& text !== ''
+		) {
 			out.push({ label: label.trim(), value: text })
 		}
 	}
@@ -48,7 +53,9 @@ function isPlainObject(value) {
  */
 export function revealSeconds(action) {
 	const seconds = Number(action?.hideAfterSeconds)
-	return Number.isInteger(seconds) && seconds >= 10 && seconds <= 600 ? seconds : 60
+	return Number.isInteger(seconds) && seconds >= 10 && seconds <= 600
+		? seconds
+		: 60
 }
 
 /**

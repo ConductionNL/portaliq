@@ -11,12 +11,22 @@
 	a screen-reader user navigates by.
 -->
 <template>
-	<component :is="tag" :class="headingClass" data-testid="nl-heading">
+	<div v-if="eyebrowText" class="pq-heading">
+		<p class="pq-heading__eyebrow" data-testid="nl-heading-eyebrow">
+			{{ eyebrowText }}
+		</p>
+		<component :is="tag" :class="headingClass" data-testid="nl-heading">
+			{{ text }}
+		</component>
+	</div>
+	<component :is="tag" v-else :class="headingClass" data-testid="nl-heading">
 		{{ text }}
 	</component>
 </template>
 
 <script>
+import { eyebrowLine } from './eyebrow.js'
+
 import '@utrecht/heading-1-css/dist/index.css'
 import '@utrecht/heading-2-css/dist/index.css'
 import '@utrecht/heading-3-css/dist/index.css'
@@ -27,14 +37,32 @@ import '@utrecht/heading-6-css/dist/index.css'
 export default {
 	name: 'NlHeading',
 
+	inject: {
+		siteOrganisationName: { default: () => () => '' },
+	},
+
 	props: {
 		/** The text the visitor reads. */
 		text: { type: String, default: '' },
 		/** The heading level, 1 to 6. */
 		level: { type: [Number, String], default: 2 },
+		/**
+		 * A short line above the heading (board conduction/PtTeam 'Account en
+		 * team · {organisationName}'); `{organisationName}` is the signed-in
+		 * organisation.
+		 */
+		eyebrow: { type: String, default: '' },
 	},
 
 	computed: {
+		/**
+		 * @return {string} The line above the heading, or ''.
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
+		 */
+		eyebrowText() {
+			return eyebrowLine(this.eyebrow, this.siteOrganisationName())
+		},
+
 		/**
 		 * @return {number} The level, clamped into 1 to 6.
 		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
