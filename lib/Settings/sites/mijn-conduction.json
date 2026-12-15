@@ -43,6 +43,16 @@
 						"lede": "Your questions, incidents and requests to Conduction, with the response time from your SLA."
 					}
 				}
+			},
+			"stackiq:clientEnvironments": {
+				"eyebrow": "Omgeving · {organisationName}",
+				"lede": "Je Nextcloud met de apps van Conduction. Gehost in Nederland.",
+				"translations": {
+					"en": {
+						"eyebrow": "Environment · {organisationName}",
+						"lede": "Your Nextcloud with the apps of Conduction. Hosted in the Netherlands."
+					}
+				}
 			}
 		},
 		"headerTools": {
@@ -795,6 +805,23 @@
 						}
 					}
 				}
+			},
+			{
+				"type": "detail",
+				"collection": "clientRequests",
+				"app": "pipelinq",
+				"page": "organisationRequests",
+				"label": "Details",
+				"labels": {
+					"en": "Details"
+				},
+				"fieldOrder": [
+					"status",
+					"priority",
+					"category",
+					"occurredAt",
+					"handlerName"
+				]
 			}
 		],
 		"blockNotes": [
@@ -843,6 +870,37 @@
 					"en": {
 						"title": "Missing a document?",
 						"text": "Ask for it with a ticket and we put it here."
+					}
+				}
+			},
+			{
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"place": "aside",
+				"title": "Toegangsgegevens",
+				"text": "Sleutels en wachtwoorden krijg je alleen hier, nooit per mail of chat.",
+				"link": {
+					"label": "Bekijk je toegangsgegevens",
+					"route": "/mijn/keepiq/credentialHandovers"
+				},
+				"translations": {
+					"en": {
+						"title": "Access details",
+						"text": "You only get keys and passwords here, never by mail or chat.",
+						"label": "View your access details"
+					}
+				}
+			},
+			{
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"place": "aside",
+				"title": "Back-ups",
+				"text": "Dagelijks, 30 dagen bewaard, versleuteld, tweede datacenter in Nederland. Herstel binnen 4 uur.",
+				"translations": {
+					"en": {
+						"title": "Back-ups",
+						"text": "Daily, kept for 30 days, encrypted, second data centre in the Netherlands. Restored within 4 hours."
 					}
 				}
 			}
