@@ -14,6 +14,9 @@
 
 export default {
 	nl: {
+		// board conduction/PtTeam: the own account card
+		'E-mail address': 'E-mailadres',
+		"Comes from your organisation's account.": 'Komt uit het account van je organisatie.',
 		// site-nlds-widget-palette T9: a Mijn omgeving widget, signed out
 		'Sign in to see this.': 'Log in om dit te zien.',
 		'Sign in': 'Inloggen',
@@ -254,6 +257,9 @@ export default {
 		'{value} of {total} {label}': '{value} van {total} {label}',
 	},
 	en: {
+		// board conduction/PtTeam: the own account card
+		'E-mail address': 'E-mail address',
+		"Comes from your organisation's account.": "Comes from your organisation's account.",
 		'Sign in to see this.': 'Sign in to see this.',
 		'Sign in': 'Sign in',
 		'There is nothing to show here yet.': 'There is nothing to show here yet.',
@@ -485,6 +491,9 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	fr: {
+		// board conduction/PtTeam: the own account card
+		'E-mail address': 'Adresse e-mail',
+		"Comes from your organisation's account.": "Vient du compte de votre organisation.",
 		'Sign in to see this.': 'Connectez-vous pour voir ceci.',
 		'Sign in': 'Se connecter',
 		'There is nothing to show here yet.': "Il n'y a encore rien à afficher ici.",
@@ -722,6 +731,9 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	de: {
+		// board conduction/PtTeam: the own account card
+		'E-mail address': 'E-Mail-Adresse',
+		"Comes from your organisation's account.": 'Kommt aus dem Konto Ihrer Organisation.',
 		'Sign in to see this.': 'Melden Sie sich an, um dies zu sehen.',
 		'Sign in': 'Anmelden',
 		'There is nothing to show here yet.': 'Hier gibt es noch nichts anzuzeigen.',
