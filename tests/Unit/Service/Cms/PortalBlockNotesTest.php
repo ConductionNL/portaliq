@@ -359,7 +359,8 @@ class PortalBlockNotesTest extends TestCase {
 	/**
 	 * The client portals' ticket list carries its side column (boards
 	 * conduction/PtTickets and commonground/PtTickets): the agreements as
-	 * rows, then the outage card whose button opens the new-ticket form.
+	 * rows, on Mijn Conduction this month's figures as terms, then the outage
+	 * card whose button opens the new-ticket form.
 	 *
 	 * @return void
 	 */
@@ -397,7 +398,7 @@ class PortalBlockNotesTest extends TestCase {
 			$this->assertSame(expected: 'Report an outage', actual: $outages[0]['translations']['en']['label'], message: $site);
 			if ($site === 'mijn-conduction') {
 				$this->assertSame(expected: ['Deze maand', 'terms'], actual: [$notes[1]['title'], $notes[1]['display']], message: $site);
-				$this->assertSame(expected: ['reported', 'resolved'], actual: array_keys($notes[1]['counts']), message: $site);
+				$this->assertSame(expected: ['reported', 'resolved', 'replyTime', 'satisfaction'], actual: array_keys($notes[1]['counts']), message: $site);
 			}
 		}
 	}//end testTheClientPortalsPutTheirTicketSideColumnBesideTheList()
@@ -450,6 +451,63 @@ class PortalBlockNotesTest extends TestCase {
 			actual: $notes
 		);
 	}//end testAnAsideNoteKeepsAPublicWidgetWithPlainProps()
+
+
+	/**
+	 * A widget prop may be a list of plain entries (board
+	 * commonground/PtInvoices "Je contract": the facts of nlOwnFacts with a
+	 * label per language and a render); deeper values and odd entries are
+	 * dropped, and at most twelve entries are kept.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+	 */
+	public function testAWidgetPropMayBeAListOfPlainEntries(): void {
+		$many  = array_fill(0, 20, ['field' => 'title']);
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'collection' => 'salesInvoices',
+					'place'      => 'aside',
+					'title'      => 'Je contract',
+					'widget'     => [
+						'widgetKey' => 'nlOwnFacts',
+						'props'     => [
+							'collection' => 'clientContracts',
+							'fields'     => [
+								[
+									'field'  => 'startDate',
+									'label'  => 'Sinds',
+									'labels' => ['en' => 'Since', 'bad key' => 'x', 'fr' => ['deep']],
+									'render' => 'date',
+									'deep'   => [['x']],
+								],
+								'not an entry',
+								['bad key' => 'x'],
+							],
+							'many'       => $many,
+						],
+					],
+				],
+			],
+		);
+
+		$props = $notes[0]['widget']['props'];
+		$this->assertSame(
+			expected: [
+				[
+					'field'  => 'startDate',
+					'label'  => 'Sinds',
+					'labels' => ['en' => 'Since'],
+					'render' => 'date',
+				],
+			],
+			actual: $props['fields']
+		);
+		$this->assertCount(expectedCount: 12, haystack: $props['many']);
+		$this->assertSame(expected: 'clientContracts', actual: $props['collection']);
+	}//end testAWidgetPropMayBeAListOfPlainEntries()
 
 
 	/**
@@ -511,6 +569,13 @@ class PortalBlockNotesTest extends TestCase {
 						'bad name'  => [],
 						'emptyIn'   => ['where' => ['field' => 'status', 'in' => []]],
 						'badField'  => ['where' => ['field' => 'a b', 'in' => ['x']]],
+						'replyTime' => [
+							'since'   => ['field' => 'occurredAt', 'period' => 'month'],
+							'average' => ['from' => 'occurredAt', 'to' => 'firstResponseAt'],
+						],
+						'rating'    => ['mean' => ['field' => 'satisfaction']],
+						'halfAvg'   => ['average' => ['from' => 'occurredAt']],
+						'badAvg'    => ['average' => ['from' => 'a b', 'to' => 'firstResponseAt']],
 					],
 				],
 				[
@@ -528,6 +593,11 @@ class PortalBlockNotesTest extends TestCase {
 					'where' => ['field' => 'status', 'in' => ['resolved', 'closed']],
 					'since' => ['field' => 'occurredAt', 'period' => 'month'],
 				],
+				'replyTime' => [
+					'since'   => ['field' => 'occurredAt', 'period' => 'month'],
+					'average' => ['from' => 'occurredAt', 'to' => 'firstResponseAt'],
+				],
+				'rating'    => ['mean' => ['field' => 'satisfaction']],
 			],
 			actual: $notes[0]['counts']
 		);

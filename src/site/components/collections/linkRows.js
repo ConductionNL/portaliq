@@ -42,10 +42,10 @@ export function isLinkRowsFieldOf(collection, field) {
  */
 function inSite(route) {
 	return (
-		typeof route === 'string' &&
-		route.startsWith('/') &&
-		!route.startsWith('//') &&
-		!route.includes('\\')
+		typeof route === 'string'
+		&& route.startsWith('/')
+		&& !route.startsWith('//')
+		&& !route.includes('\\')
 	)
 }
 

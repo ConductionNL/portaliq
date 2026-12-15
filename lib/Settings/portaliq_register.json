@@ -4305,6 +4305,27 @@
                                                         ]
                                                     }
                                                 }
+                                            },
+                                            "average": {
+                                                "type": "object",
+                                                "description": "Shows the mean time from the row's `from` moment to its `to` moment over the counted rows (\"1u 40\"), '–' when no row holds both.",
+                                                "properties": {
+                                                    "from": {
+                                                        "type": "string"
+                                                    },
+                                                    "to": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            },
+                                            "mean": {
+                                                "type": "object",
+                                                "description": "Shows the mean of the row's numeric `field` over the counted rows, one decimal (\"4,8\"), '–' when no row holds a number.",
+                                                "properties": {
+                                                    "field": {
+                                                        "type": "string"
+                                                    }
+                                                }
                                             }
                                         }
                                     },
@@ -4601,7 +4622,7 @@
                         "title": "Declared overview",
                         "type": "array",
                         "maxItems": 16,
-                        "description": "The portal's own start page in the own area (`/mijn`), drawn instead of the overview composed from contributed home pages: an ordered list of blocks. `greeting`, `figures`, `tasks` and `inbox` are drawn by the portal itself; `collection` and `detail` name the `app` and `collection` they read and stand only when that app contributes. `label`/`labels` head a block, `display` and `place` (top, main, aside) lay it out, `limit` caps its rows. A `figures` block lists `figures`, each with a `label`, a calm `empty` value (per language in `empties`), a `note`, a `state` and an optional `source` (`app`, `collection`, and a `field` or a `where` of `field` and `in` values). Empty keeps the composed overview.",
+                        "description": "The portal's own start page in the own area (`/mijn`), drawn instead of the overview composed from contributed home pages: an ordered list of blocks. `greeting`, `figures`, `tasks` and `inbox` are drawn by the portal itself; `collection` and `detail` name the `app` and `collection` they read and stand only when that app contributes. `label`/`labels` head a block, `display` and `place` (top, main, aside) lay it out, `limit` caps its rows. A `figures` block lists `figures`, each with a `label`, a calm `empty` value (per language in `empties`), a `note`, an `emptyNote` shown instead of the note while the figure is empty (none when left out), a `state` and an optional `source` (`app`, `collection`, and a `field` or a `where` of `field` and `in` values). Beside a `field`, `aggregate` folds the rows that match `where`: `mean` averages a number field, shown with `decimals` and a `suffix` (\"99,96%\"), `soonest` shows the earliest date still to come as day and month (\"18 dec\"). Empty keeps the composed overview.",
                         "items": {
                             "type": "object",
                             "required": [
@@ -4616,6 +4637,15 @@
                                 "display": {"type": "string", "maxLength": 40},
                                 "place": {"type": "string", "enum": ["top", "main", "aside"]},
                                 "limit": {"type": "integer", "minimum": 1, "maximum": 50},
+                                "omit": {"type": "array", "maxItems": 20, "description": "A detail block: the fields its card leaves out.", "items": {"type": "string", "maxLength": 64}},
+                                "opensRow": {
+                                    "type": "object",
+                                    "description": "A detail block: the record it shows, the first whose field holds one of the in values.",
+                                    "properties": {
+                                        "field": {"type": "string", "maxLength": 64},
+                                        "in": {"type": "array", "maxItems": 20, "items": {"type": "string", "maxLength": 80}}
+                                    }
+                                },
                                 "figures": {
                                     "type": "array",
                                     "maxItems": 6,
@@ -4629,6 +4659,8 @@
                                             "empties": {"type": "object"},
                                             "note": {"type": "string", "maxLength": 200},
                                             "notes": {"type": "object"},
+                                            "emptyNote": {"type": "string", "maxLength": 200},
+                                            "emptyNotes": {"type": "object"},
                                             "state": {"type": "string", "maxLength": 80},
                                             "states": {"type": "object"},
                                             "source": {
@@ -4637,6 +4669,9 @@
                                                     "app": {"type": "string", "maxLength": 80},
                                                     "collection": {"type": "string", "maxLength": 80},
                                                     "field": {"type": "string", "maxLength": 80},
+                                                    "aggregate": {"type": "string", "enum": ["mean", "soonest"]},
+                                                    "decimals": {"type": "integer", "minimum": 0, "maximum": 3},
+                                                    "suffix": {"type": "string", "maxLength": 8},
                                                     "where": {
                                                         "type": "object",
                                                         "properties": {

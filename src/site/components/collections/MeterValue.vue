@@ -24,7 +24,9 @@
 		<span
 			v-if="!compact && term"
 			class="pq-meter__term"
-			data-testid="meter-term">{{ term }}</span>
+			data-testid="meter-term"
+			>{{ term }}</span
+		>
 		<span
 			class="pq-meter__track"
 			role="meter"
@@ -40,7 +42,9 @@
 		<span
 			v-if="!compact && note"
 			class="pq-meter__note"
-			data-testid="meter-note">{{ note }}</span>
+			data-testid="meter-note"
+			>{{ note }}</span
+		>
 	</span>
 </template>
 
@@ -67,9 +71,7 @@ export default {
 
 		/** @return {string} The page language. */
 		lang() {
-			return (
-				this.locale || globalThis.document?.documentElement?.lang || 'nl'
-			)
+			return this.locale || globalThis.document?.documentElement?.lang || 'nl'
 		},
 
 		/** @return {string} The agreed term, or ''. */

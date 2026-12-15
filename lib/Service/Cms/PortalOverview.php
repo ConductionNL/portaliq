@@ -77,6 +77,20 @@ class PortalOverview {
 	public const MAX_LIMIT = 50;
 
 	/**
+	 * At most this many values in a detail block's `opensRow.in`.
+	 *
+	 * @var integer
+	 */
+	private const OPENS_ROW_VALUES = 20;
+
+	/**
+	 * At most this long, each `opensRow.in` value.
+	 *
+	 * @var integer
+	 */
+	private const OPENS_ROW_VALUE_LENGTH = 80;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param PortalOverviewFigures $figures The figures of a figures block, and the shared text rules.
@@ -198,7 +212,76 @@ class PortalOverview {
 			$out['limit'] = min($limit, self::MAX_LIMIT);
 		}
 
+		$opensRow = $this->opensRow(block: $block, type: $type);
+		if ($opensRow !== null) {
+			$out['opensRow'] = $opensRow;
+		}
+
+		$omit = $this->omit(block: $block, type: $type);
+		if ($omit !== []) {
+			$out['omit'] = $omit;
+		}
+
 		return $out;
 	}//end options()
+
+	/**
+	 * The row a `detail` block opens on: the first whose `field` holds one of
+	 * the `in` values (blockLayout's `opensRow`), so the overview shows one
+	 * record as a card ('Je omgeving', board conduction/PtOverview).
+	 *
+	 * @param array<string, mixed> $block The declared block.
+	 * @param string               $type  Its type.
+	 *
+	 * @return array{field: string, in: list<string>}|null The condition, or null.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-detail-block-on-the-overview-opens-on-one-record
+	 */
+	private function opensRow(array $block, string $type): ?array {
+		$when = ($block['opensRow'] ?? null);
+		if ($type !== 'detail' || is_array($when) === false || is_array(($when['in'] ?? null)) === false) {
+			return null;
+		}
+
+		$field  = $this->figures->identifier(value: ($when['field'] ?? ''));
+		$values = array_values(
+			array_filter(
+				$when['in'],
+				static fn (mixed $value): bool => is_string($value) === true && $value !== '' && mb_strlen($value) <= self::OPENS_ROW_VALUE_LENGTH
+			)
+		);
+		if ($field === '' || $values === []) {
+			return null;
+		}
+
+		return ['field' => $field, 'in' => array_slice($values, 0, self::OPENS_ROW_VALUES)];
+	}//end opensRow()
+
+	/**
+	 * The fields a `detail` block leaves off its card, so the overview shows
+	 * the few facts its board draws and the record page keeps the rest.
+	 *
+	 * @param array<string, mixed> $block The declared block.
+	 * @param string               $type  Its type.
+	 *
+	 * @return list<string> The field names, possibly none.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-detail-block-on-the-overview-opens-on-one-record
+	 */
+	private function omit(array $block, string $type): array {
+		$omit = ($block['omit'] ?? null);
+		if ($type !== 'detail' || is_array($omit) === false) {
+			return [];
+		}
+
+		$fields = array_values(
+			array_filter(
+				array_map(fn (mixed $field): string => $this->figures->identifier(value: $field), $omit),
+				static fn (string $field): bool => $field !== ''
+			)
+		);
+
+		return array_slice($fields, 0, self::OPENS_ROW_VALUES);
+	}//end omit()
 
 }//end class

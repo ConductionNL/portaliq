@@ -22,6 +22,18 @@ const ACTION = /^[A-Za-z][A-Za-z0-9_]{0,63}$/
 const VIEWER_VALUES = ['viewer', 'mandates', 'address']
 
 /**
+ * A note's link written as `link: {label, route}`, or an empty object.
+ *
+ * @param {object} note The note.
+ * @return {{label?: string, route?: string}} The link.
+ */
+function linkOf(note) {
+	return note.link && typeof note.link === 'object' && !Array.isArray(note.link)
+		? note.link
+		: {}
+}
+
+/**
  * The words of a note in the page language: `translations[locale]` (or its
  * language, `en` for `en-GB`) wins per word over the note's own.
  *
@@ -37,10 +49,12 @@ function wordsIn(note, locale) {
 	const lang = String(locale || '')
 	const own = all[lang] || all[lang.split('-')[0]] || {}
 	const pick = (key) => String(own[key] || note[key] || '').trim()
+	// A link may also be written as `link: {label, route}`, as the site files do.
+	const link = linkOf(note)
 	return {
 		title: pick('title'),
 		text: pick('text'),
-		label: pick('label'),
+		label: pick('label') || String(link.label || '').trim(),
 		figure: pick('figure'),
 		figureNote: pick('figureNote'),
 		emptyText: pick('emptyText'),
@@ -227,7 +241,7 @@ function noteIn(note, locale) {
 	if (words.text === '' && widgets.length === 0) {
 		return null
 	}
-	const route = String(note.route || '').trim()
+	const route = String(note.route || linkOf(note).route || '').trim()
 	const linked = words.label !== '' && IN_SITE.test(route)
 	// A button that opens a call to action of the page ("Vraag stellen")
 	// instead of a link, when the note names one and has no in-site route.
@@ -858,7 +872,7 @@ const PERIODS = ['month']
 
 /**
  * A note's counts, well formed, or null: `{name: {where?: {field, in},
- * since?: {field, period}}}`. A count with a malformed part is left out.
+ * since?: {field, period}, average?: {from, to}, mean?: {field}}}`. A count with a malformed part is left out.
  *
  * @param {object|null|undefined} counts The note's `counts`.
  * @return {Record<string, object>|null} The counts, or null when none is left.
@@ -876,17 +890,44 @@ export function countsOf(counts) {
 		const one = {}
 		const where = spec.where
 		if (where !== undefined) {
-			if (!where || !FIELD_NAME.test(String(where.field || '')) || !Array.isArray(where.in) || where.in.length === 0) {
+			if (
+				!where
+				|| !FIELD_NAME.test(String(where.field || ''))
+				|| !Array.isArray(where.in)
+				|| where.in.length === 0
+			) {
 				continue
 			}
 			one.where = { field: where.field, in: where.in.slice(0, 12).map(String) }
 		}
 		const since = spec.since
 		if (since !== undefined) {
-			if (!since || !FIELD_NAME.test(String(since.field || '')) || !PERIODS.includes(since.period)) {
+			if (
+				!since
+				|| !FIELD_NAME.test(String(since.field || ''))
+				|| !PERIODS.includes(since.period)
+			) {
 				continue
 			}
 			one.since = { field: since.field, period: since.period }
+		}
+		const average = spec.average
+		if (average !== undefined) {
+			if (
+				!average
+				|| !FIELD_NAME.test(String(average.from || ''))
+				|| !FIELD_NAME.test(String(average.to || ''))
+			) {
+				continue
+			}
+			one.average = { from: average.from, to: average.to }
+		}
+		const mean = spec.mean
+		if (mean !== undefined) {
+			if (!mean || !FIELD_NAME.test(String(mean.field || ''))) {
+				continue
+			}
+			one.mean = { field: mean.field }
 		}
 		out[name] = one
 	}
@@ -904,10 +945,25 @@ export function countsOf(counts) {
  * @return {number} The count.
  */
 export function countRows(rows, count, today) {
+	return rowsOf(rows, count, today).length
+}
+
+/**
+ * The rows a count takes (its `where` and `since`), as {@link countRows} counts them.
+ *
+ * @param {Array<object>} rows The collection's rows.
+ * @param {object} count The count.
+ * @param {Date} today Today.
+ * @return {Array<object>} The rows.
+ */
+function rowsOf(rows, count, today) {
 	const start = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1)
 	const end = Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 1)
 	return (Array.isArray(rows) ? rows : []).filter((row) => {
-		if (count.where && !count.where.in.includes(String(row?.[count.where.field] ?? ''))) {
+		if (
+			count.where
+			&& !count.where.in.includes(String(row?.[count.where.field] ?? ''))
+		) {
 			return false
 		}
 		if (count.since) {
@@ -917,7 +973,86 @@ export function countRows(rows, count, today) {
 			}
 		}
 		return true
-	}).length
+	})
+}
+
+/**
+ * The mean time from `average.from` to `average.to` over a count's rows, in
+ * minutes, rounded; null when no row holds both moments (board
+ * conduction/PtTickets "Reactietijd": opened to first answer).
+ *
+ * @param {Array<object>} rows The collection's rows.
+ * @param {{from: string, to: string}} average The two moments.
+ * @param {object} count The count (its `where` and `since` pick the rows).
+ * @param {Date} today Today.
+ * @return {number|null} The minutes, or null.
+ * @spec openspec/changes/aside-note-average-duration/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-mean-time-between-two-moments-of-its-rows
+ */
+export function averageMinutes(rows, average, count, today) {
+	const spans = rowsOf(rows, count, today)
+		.map(
+			(row) =>
+				Date.parse(String(row?.[average.to] ?? ''))
+				- Date.parse(String(row?.[average.from] ?? '')),
+		)
+		.filter((span) => Number.isFinite(span) && span >= 0)
+	if (spans.length === 0) {
+		return null
+	}
+	return Math.round(
+		spans.reduce((sum, span) => sum + span, 0) / spans.length / 60000,
+	)
+}
+
+/**
+ * Minutes as the board writes a reply time: "1u 40" (nl), "1h 40", "35 min"
+ * under an hour, "2d 3u" from a day; '–' when nothing was measured.
+ *
+ * @param {number|null} minutes The minutes.
+ * @param {string} [locale] The site language.
+ * @return {string} The text.
+ */
+export function formatDuration(minutes, locale = '') {
+	if (minutes === null || !Number.isFinite(minutes)) {
+		return '–'
+	}
+	const hour = String(locale).toLowerCase().startsWith('nl') ? 'u' : 'h'
+	const day = 'd'
+	if (minutes < 60) {
+		return `${minutes} min`
+	}
+	if (minutes < 24 * 60) {
+		return `${Math.floor(minutes / 60)}${hour} ${String(minutes % 60).padStart(2, '0')}`
+	}
+	const hours = Math.round(minutes / 60)
+	return `${Math.floor(hours / 24)}${day} ${hours % 24}${hour}`
+}
+
+/**
+ * The mean of a numeric field over a count's rows, written with one decimal
+ * in the page language ("4,8" in Dutch); '–' when no row holds a number
+ * (board conduction/PtTickets "Tevredenheid").
+ *
+ * @param {Array<object>} rows The collection's rows.
+ * @param {{field: string}} mean The field.
+ * @param {object} count The count (its `where` and `since` pick the rows).
+ * @param {Date} today Today.
+ * @param {string} [locale] The site language.
+ * @return {string} The text.
+ * @spec openspec/changes/aside-note-mean/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-mean-of-a-number-of-its-rows
+ */
+export function meanText(rows, mean, count, today, locale = '') {
+	const values = rowsOf(rows, count, today)
+		.map((row) => row?.[mean.field])
+		.filter((value) => typeof value === 'number' && Number.isFinite(value))
+	if (values.length === 0) {
+		return '–'
+	}
+	const average = values.reduce((sum, value) => sum + value, 0) / values.length
+	return average.toLocaleString(locale || 'nl', {
+		minimumFractionDigits: 1,
+		maximumFractionDigits: 1,
+	})
 }
 
 /**
@@ -929,10 +1064,11 @@ export function countRows(rows, count, today) {
  * @param {object} note The note from {@link asideNotesFor}.
  * @param {Array<object>|null} rows The rows of the note's collection, or null when unknown.
  * @param {Date} [today] Today.
+ * @param {string} [locale] The site language, for an `average` count's words.
  * @return {object|null} The note to draw, or null.
  * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
  */
-export function noteWithCounts(note, rows, today = new Date()) {
+export function noteWithCounts(note, rows, today = new Date(), locale = '') {
 	if (!note?.counts) {
 		return note
 	}
@@ -941,9 +1077,22 @@ export function noteWithCounts(note, rows, today = new Date()) {
 	}
 	const values = {}
 	for (const [name, count] of Object.entries(note.counts)) {
-		values[name] = String(countRows(rows, count, today))
+		if (count.mean) {
+			values[name] = meanText(rows, count.mean, count, today, locale)
+			continue
+		}
+		values[name] = count.average
+			? formatDuration(
+					averageMinutes(rows, count.average, count, today),
+					locale,
+				)
+			: String(countRows(rows, count, today))
 	}
-	const fill = (line) => String(line).replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (all, name) => values[name] ?? all)
+	const fill = (line) =>
+		String(line).replace(
+			/\{([A-Za-z][A-Za-z0-9_]*)\}/g,
+			(all, name) => values[name] ?? all,
+		)
 	const out = { ...note, text: fill(note.text || '') }
 	delete out.counts
 	if (Array.isArray(note.lines)) {
@@ -951,7 +1100,12 @@ export function noteWithCounts(note, rows, today = new Date()) {
 	}
 	if (Array.isArray(note.rows)) {
 		out.rows = note.rows.map((row) =>
-			Object.fromEntries(Object.entries(row).map(([key, value]) => [key, typeof value === 'string' ? fill(value) : value])),
+			Object.fromEntries(
+				Object.entries(row).map(([key, value]) => [
+					key,
+					typeof value === 'string' ? fill(value) : value,
+				]),
+			),
 		)
 	}
 	return out
