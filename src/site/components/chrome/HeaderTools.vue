@@ -331,13 +331,23 @@ export default {
 		 * Close the account menu and go to the account page. A method, not an
 		 * inline two-statement handler: prettier (semi: false) splits one over
 		 * lines without semicolons, which the Vue template compiler cannot parse.
+		 *
+		 * @return {void}
+		 *
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-the-header-must-carry-the-search-box-and-one-way-to-the-own-area
 		 */
 		openAccountLink() {
 			this.accountMenuOpen = false
 			this.$emit('navigate', this.accountLink.route)
 		},
 
-		/** Close the account menu and sign out (see openAccountLink). */
+		/**
+		 * Close the account menu and sign out (see openAccountLink).
+		 *
+		 * @return {void}
+		 *
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-the-header-must-carry-the-search-box-and-one-way-to-the-own-area
+		 */
 		signOutFromMenu() {
 			this.accountMenuOpen = false
 			this.$emit('signout')
