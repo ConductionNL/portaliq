@@ -1052,6 +1052,16 @@ export const SITE_COMPOSITIONS = [
 		why: "The address, certificate end and sign-in settings of the signed-in visitor's own environment as a description list (client-environment-status task 2, REQ-CES-010).",
 	},
 	{
+		key: 'nlOwnNotices',
+		composes: ['Switch'],
+		why: "The signed-in person's own notice choices as board conduction/PtTeam draws them ('Meldingen'): per kind a label, how it arrives and an e-mail switch that saves at once, over the account's own preferences (REQ-NAP-007).",
+	},
+	{
+		key: 'nlOwnAccount',
+		composes: ['Description List'],
+		why: "The signed-in person's own account as board conduction/PtTeam draws it: initials in a hexagon, the name, the organisation they act for and the account's e-mail address, read from the visitor's own details only (portal-profile REQ-IPP-001).",
+	},
+	{
 		key: 'nlQuickTasks',
 		composes: ['Link List', 'Card as Link'],
 		why: 'The tasks a portal is visited for, as one card of tiles ("Direct regelen").',

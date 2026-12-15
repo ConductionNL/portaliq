@@ -32,6 +32,16 @@
 						"lede": "On working days we answer within four hours. Report an outage day and night: someone picks it up at once."
 					}
 				}
+			},
+			"stackiq:clientEnvironments": {
+				"eyebrow": "Omgeving en apps",
+				"lede": "Zet apps aan of uit. Een wijziging staat binnen een minuut in de werkplek.",
+				"translations": {
+					"en": {
+						"eyebrow": "Environment and apps",
+						"lede": "Turn apps on or off. A change reaches the workplace within a minute."
+					}
+				}
 			}
 		},
 		"headerTools": {
@@ -604,22 +614,15 @@
 							]
 						},
 						{
-							"id": "resolved",
-							"label": "Opgelost",
+							"id": "closed",
+							"label": "Gesloten",
 							"labels": {
-								"en": "Resolved"
+								"en": "Closed"
 							},
 							"in": [
 								"resolved",
 								"closed"
 							]
-						},
-						{
-							"id": "all",
-							"label": "Alles",
-							"labels": {
-								"en": "All"
-							}
 						}
 					]
 				},
@@ -757,11 +760,13 @@
 					"en": "Details"
 				},
 				"fieldOrder": [
+					"reference",
 					"status",
 					"priority",
 					"category",
 					"occurredAt",
-					"handlerName"
+					"handlerName",
+					"followerNames"
 				]
 			}
 		],
@@ -832,6 +837,20 @@
 				}
 			},
 			{
+				"app": "pipelinq",
+				"collection": "clientRequests",
+				"type": "collection",
+				"place": "aside",
+				"title": "Zelf oplossen",
+				"text": "[Een bestand terugzetten uit de back-up](/terugzetten)\n[Een gebruiker weer toegang geven](/gebruikers-en-groepen)\n[Een app aan- of uitzetten](/mijn/stackiq/clientEnvironments)",
+				"translations": {
+					"en": {
+						"title": "Fix it yourself",
+						"text": "[Restore a file from the back-up](/terugzetten)\n[Give a user access again](/gebruikers-en-groepen)\n[Turn an app on or off](/mijn/stackiq/clientEnvironments)"
+					}
+				}
+			},
+			{
 				"app": "stackiq",
 				"collection": "clientEnvironments",
 				"place": "aside",
@@ -865,6 +884,31 @@
 						"title": "Back-ups",
 						"text": "Kept | 30 days, 12 weeks, 12 months\nLocation | second data centre, the Netherlands",
 						"label": "Restore a file or folder"
+					}
+				}
+			}
+		],
+		"recordHeads": [
+			{
+				"collection": "clientRequests",
+				"app": "pipelinq",
+				"meta": "{reference}",
+				"intro": "Gemeld op {occurredAt}. Behandeld door {handlerName}.",
+				"buttons": [
+					{
+						"action": "resolveRequest",
+						"label": "Zet op opgelost",
+						"translations": {
+							"en": {
+								"label": "Mark as resolved"
+							}
+						},
+						"secondary": true
+					}
+				],
+				"translations": {
+					"en": {
+						"intro": "Reported on {occurredAt}. Handled by {handlerName}."
 					}
 				}
 			}
