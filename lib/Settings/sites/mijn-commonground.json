@@ -766,7 +766,15 @@
 					"category",
 					"occurredAt",
 					"handlerName",
-					"followerNames"
+					"followerNames",
+					"relations"
+				],
+				"kindRoutes": {
+					"environment": "/mijn/stackiq/clientEnvironments",
+					"agreement": "/mijn/pipelinq/contracts"
+				},
+				"apartFields": [
+					"relations"
 				]
 			}
 		],
