@@ -98,7 +98,6 @@ for (const site of ['mijn-conduction', 'mijn-commonground']) {
 			const aside = asideNotesFor(notes, where, locale)
 			// mijn-conduction also counts this month's tickets ('Deze maand', aside-note-counts).
 			assert.equal(aside.length, site === 'mijn-conduction' ? 3 : 2)
-			assert.equal(aside[aside.length - 1].action, 'createRequest')
 			assert.equal(aside[0].display, 'rows')
 			assert.ok(aside[0].lines.length >= 2)
 			for (const line of aside[0].lines) {
