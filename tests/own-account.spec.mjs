@@ -9,9 +9,9 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import strings from '../src/site/components/mijn/strings.js'
 import { accountCard, initialsOf } from '../src/site/widgets/nlOwnAccount/account.js'
 import { metaOf } from '../src/site/widgets/nlOwnAccount/meta.js'
-import strings from '../src/site/components/mijn/strings.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 

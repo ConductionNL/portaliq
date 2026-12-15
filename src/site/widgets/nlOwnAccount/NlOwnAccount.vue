@@ -165,8 +165,8 @@ export default {
 	grid-template-columns: 96px 1fr;
 	gap: 24px;
 	padding: 24px;
-	background: var(--portaliq-card-background, #ffffff);
-	border: 1px solid var(--portaliq-card-border, #b6c2dd);
+	background: var(--utrecht-document-background-color, Canvas);
+	border: 1px solid var(--nldesign-color-border, currentcolor);
 	border-radius: 10px;
 }
 
@@ -177,8 +177,8 @@ export default {
 	width: 96px;
 	height: 111px;
 	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-	background: var(--utrecht-color-blue-500, #21468b);
-	color: #ffffff;
+	background: var(--nldesign-color-primary, CanvasText);
+	color: var(--nldesign-color-primary-text, Canvas);
 	font-size: 30px;
 	font-weight: 700;
 }
@@ -207,7 +207,7 @@ export default {
 .nl-own-account__subline,
 .nl-own-account__help {
 	font-size: 14px;
-	color: var(--portaliq-muted-text, #4d69a4);
+	color: var(--nldesign-color-text-muted, inherit);
 }
 
 .nl-own-account__help {
@@ -229,9 +229,9 @@ export default {
 	width: 100%;
 	height: 44px;
 	padding: 0 14px;
-	border: 1px solid var(--portaliq-field-border, #8095bd);
+	border: 1px solid var(--nldesign-color-border-dark, var(--utrecht-color-grey-80, currentcolor));
 	border-radius: 6px;
-	background: var(--portaliq-field-readonly-background, #eef2f8);
+	background: var(--nldesign-color-primary-light, transparent);
 	font: inherit;
 	font-weight: 400;
 }
