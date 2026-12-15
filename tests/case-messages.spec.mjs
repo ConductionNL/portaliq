@@ -20,6 +20,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createPortalApi } from '../src/shared/portalApi.js'
 import {
+	askBlockForRow,
 	askBlockOf,
 	newestMessagesFirst,
 	writerOf,
@@ -151,6 +152,22 @@ test('the ask button is a cta that carries the open case, worded per language', 
 	)
 	assert.equal(askBlockOf({ type: 'messages' }, nl), null)
 	assert.equal(askBlockOf(null, nl), null)
+})
+
+test('on a list page the ask button follows the picked row, and waits for one', () => {
+	const block = { askAction: 'replyToRequest', askLabel: 'Reageren' }
+	assert.deepEqual(askBlockForRow(block, nl, 'T-2026-0871'), {
+		type: 'cta',
+		action: 'replyToRequest',
+		withRecord: true,
+		label: 'Reageren',
+		record: 'T-2026-0871',
+	})
+	assert.equal(askBlockForRow(block, nl, 42).record, '42')
+	assert.equal(askBlockForRow(block, nl, ''), null, 'no row picked, no ask')
+	assert.equal(askBlockForRow(block, nl, null), null)
+	assert.equal(askBlockForRow(block, nl, undefined), null)
+	assert.equal(askBlockForRow({ type: 'messages' }, nl, 'x'), null)
 })
 
 test('messages run newest first, undated ones last, none dropped or changed', () => {
