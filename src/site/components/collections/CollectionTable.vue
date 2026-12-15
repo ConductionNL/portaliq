@@ -131,7 +131,8 @@
 						class="utrecht-table__cell"
 						:class="{
 							'pq-collection-table__cell--moment':
-								column.render === 'date' || column.render === 'datetime',
+								column.render === 'date'
+								|| column.render === 'datetime',
 						}">
 						<button
 							v-if="selectable && columnIndex === 0"
