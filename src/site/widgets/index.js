@@ -68,6 +68,7 @@ import { metaOf as lookupFormMeta } from './nlLookupForm/meta.js'
 import { metaOf as newsArticleMeta } from './nlNewsArticle/meta.js'
 import { metaOf as newsListMeta } from './nlNewsList/meta.js'
 import { metaOf as noteMeta } from './nlNote/meta.js'
+import { metaOf as ownAccountMeta } from './nlOwnAccount/meta.js'
 import { metaOf as ownAppsMeta } from './nlOwnApps/meta.js'
 import { metaOf as ownAvailabilityMeta } from './nlOwnAvailability/meta.js'
 import { metaOf as ownBackupsMeta } from './nlOwnBackups/meta.js'
@@ -188,6 +189,7 @@ export const metas = {
 	nlOwnTiles: ownTilesMeta,
 	nlOwnTeam: ownTeamMeta,
 	nlOwnDomain: ownDomainMeta,
+	nlOwnAccount: ownAccountMeta,
 	nlSteps: stepsMeta,
 	nlFileList: fileListMeta,
 }

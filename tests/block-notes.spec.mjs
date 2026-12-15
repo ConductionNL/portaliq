@@ -492,3 +492,25 @@ test('the page opens a form behind a button from a note, and the block opens it'
 	const block = read('src/site/components/c/ActionBlock.vue')
 	assert.match(block, /v-if="!block\.behindButton \|\| open"[^>]*ref="form"/)
 })
+
+test('Mijn commonground.nu tickets: "Zelf oplossen" is three links to pages the site has (board commonground/PtTickets)', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
+	const note = site.portal.blockNotes.find((n) => n.title === 'Zelf oplossen')
+	assert.ok(note, 'the note is configured')
+	assert.equal(note.app, 'pipelinq')
+	assert.equal(note.collection, 'clientRequests')
+	const pages = new Set(site.pages.map((page) => page.route))
+	const areas = new Set(Object.keys(site.portal.residentMenu.labels).map((key) => `/mijn/${key.replace(':', '/')}`))
+	for (const text of [note.text, note.translations.en.text]) {
+		const lines = text.split('\n')
+		assert.equal(lines.length, 3)
+		for (const line of lines) {
+			const parts = lineParts(line)
+			assert.equal(parts.length, 1, line)
+			assert.ok(parts[0].route, line)
+			assert.ok(pages.has(parts[0].route) || areas.has(parts[0].route), `${parts[0].route} is a page of the site`)
+		}
+	}
+	assert.equal(lineWords(note.text.split('\n')[0]), 'Een bestand terugzetten uit de back-up')
+	assert.equal(lineWords(note.translations.en.text.split('\n')[2]), 'Turn an app on or off')
+})
