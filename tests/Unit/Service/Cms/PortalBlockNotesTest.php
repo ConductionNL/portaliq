@@ -449,8 +449,8 @@ class PortalBlockNotesTest extends TestCase {
 	/**
 	 * A side-column note may draw several live widgets in order (board
 	 * commonground/PtTickets "Storingen en onderhoud": the environment's
-	 * state, then the next planned maintenance): at most three, ill-formed
-	 * entries dropped.
+	 * state, then the next planned maintenance): the first three entries,
+	 * ill-formed ones among them dropped (as noteWidgetsOf in the browser).
 	 *
 	 * @return void
 	 *
@@ -474,7 +474,6 @@ class PortalBlockNotesTest extends TestCase {
 			expected: [
 				['widgetKey' => 'nlOwnHealth', 'props' => ['summaryOnly' => true]],
 				['widgetKey' => 'nlOwnMaintenance', 'props' => ['app' => 'stackiq']],
-				['widgetKey' => 'nlOwnHealth', 'props' => ['summaryOnly' => true]],
 			],
 			actual: $notes[0]['widget']
 		);
