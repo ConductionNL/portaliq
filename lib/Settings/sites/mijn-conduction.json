@@ -88,6 +88,15 @@
 			"--pq-heading-eyebrow-mark-color": "#f36c21"
 		},
 		"texts": {
+			"en": {
+				"Adres": "Address",
+				"Pakket": "Package",
+				"Nextcloud-versie": "Nextcloud version",
+				"Gebruikers": "Users",
+				"Actief": "Active",
+				"Opgeschort": "Suspended",
+				"Wacht op uw reactie": "Waiting for your reply"
+			},
 			"nl": {
 				"Wacht op uw reactie": "Wacht op je reactie",
 				"Verzoeken van uw organisatie": "Verzoeken van je organisatie",
@@ -604,15 +613,31 @@
 				]
 			},
 			{
-				"type": "collection",
+				"type": "detail",
 				"app": "stackiq",
 				"collection": "clientEnvironments",
 				"label": "Je omgeving",
 				"labels": {
 					"en": "Your environment"
 				},
-				"display": "list",
-				"place": "main"
+				"display": "pairs",
+				"place": "main",
+				"opensRow": {
+					"field": "status",
+					"in": [
+						"active",
+						"suspended"
+					]
+				},
+				"omit": [
+					"kind",
+					"hostingParty",
+					"hostingLocation",
+					"supportTier",
+					"certificateValidUntil",
+					"backupSchedule",
+					"clientSince"
+				]
 			},
 			{
 				"type": "collection",
@@ -632,6 +657,10 @@
 			},
 			{
 				"type": "inbox",
+				"label": "Berichten",
+				"labels": {
+					"en": "Messages"
+				},
 				"place": "aside"
 			}
 		],

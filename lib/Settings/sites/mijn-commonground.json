@@ -55,6 +55,15 @@
 			"--nldesign-color-page-background": "#f5f7fa"
 		},
 		"texts": {
+			"en": {
+				"Adres": "Address",
+				"Pakket": "Package",
+				"Nextcloud-versie": "Nextcloud version",
+				"Gebruikers": "Users",
+				"Actief": "Active",
+				"Opgeschort": "Suspended",
+				"Wacht op uw reactie": "Waiting for your reply"
+			},
 			"nl": {
 				"Wacht op uw reactie": "Wacht op je reactie",
 				"Verzoeken van uw organisatie": "Verzoeken van je organisatie",
@@ -551,7 +560,7 @@
 			{
 				"type": "collection",
 				"app": "stackiq",
-				"collection": "clientEnvironments",
+				"collection": "clientEnvironmentChecks",
 				"label": "Gezondheid van je omgeving",
 				"labels": {
 					"en": "Health of your environment"
@@ -570,10 +579,6 @@
 				"display": "table",
 				"place": "main",
 				"limit": 5
-			},
-			{
-				"type": "inbox",
-				"place": "aside"
 			}
 		],
 		"blockLayout": [
