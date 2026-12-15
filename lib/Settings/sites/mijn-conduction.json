@@ -1539,6 +1539,17 @@
 						"props": {
 							"label": "Team"
 						}
+					},
+					{
+						"id": "mc-team-notices",
+						"widgetKey": "nlOwnNotices",
+						"gridX": 0,
+						"gridY": 11,
+						"gridWidth": 4,
+						"gridHeight": 3,
+						"props": {
+							"label": "Meldingen"
+						}
 					}
 				]
 			}
@@ -1597,6 +1608,17 @@
 						"gridHeight": 6,
 						"props": {
 							"label": "Team"
+						}
+					},
+					{
+						"id": "mc-team-en-notices",
+						"widgetKey": "nlOwnNotices",
+						"gridX": 0,
+						"gridY": 11,
+						"gridWidth": 4,
+						"gridHeight": 3,
+						"props": {
+							"label": "Notifications"
 						}
 					}
 				]
