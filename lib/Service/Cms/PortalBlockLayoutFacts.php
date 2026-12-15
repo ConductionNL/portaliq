@@ -71,7 +71,9 @@ class PortalBlockLayoutFacts {
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
 	 *
-	 * @return array<string, mixed> The fieldOrder and joinFacts.
+	 * @return array<string, mixed> The fieldOrder, joinFacts and kindRoutes.
+	 *
+	 * @spec openspec/changes/detail-link-rows/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
 	 */
 	public function forEntry(array $entry): array {
 		$out   = [];
