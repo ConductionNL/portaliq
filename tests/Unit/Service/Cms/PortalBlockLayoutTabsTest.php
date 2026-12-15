@@ -71,7 +71,12 @@ class PortalBlockLayoutTabsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheClientPortalsKeepTheirTicketLayout(): void {
-		foreach (['mijn-conduction', 'mijn-commonground'] as $site) {
+		// Board conduction/PtTickets draws four tabs, commonground/PtTickets three.
+		$boards = [
+			'mijn-conduction'   => ['Open', 'Wacht op jou', 'Opgelost', 'Alles'],
+			'mijn-commonground' => ['Open', 'Wacht op jou', 'Gesloten'],
+		];
+		foreach ($boards as $site => $labels) {
 			$file   = dirname(path: __DIR__, levels: 4).'/lib/Settings/sites/'.$site.'.json';
 			$layout = json_decode(json: (string) file_get_contents(filename: $file), associative: true)['portal']['blockLayout'];
 			$out    = (new PortalBlockLayout())->project(layout: $layout);
@@ -79,7 +84,7 @@ class PortalBlockLayoutTabsTest extends TestCase {
 			$tabs = array_values(array_filter($out, static fn (array $entry): bool => isset($entry['tabs']) === true));
 			$this->assertCount(expectedCount: 1, haystack: $tabs, message: $site);
 			$this->assertSame(
-				expected: ['Open', 'Wacht op jou', 'Opgelost', 'Alles'],
+				expected: $labels,
 				actual: array_column(array: $tabs[0]['tabs']['items'], column_key: 'label'),
 				message: $site
 			);
