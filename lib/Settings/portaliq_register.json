@@ -4370,31 +4370,31 @@
                                     "example": "replyToMessage"
                                 },
                                 "widget": {
-                                    "type": [
-                                        "object",
-                                        "array"
-                                    ],
+                                    "type": "array",
                                     "maxItems": 3,
-                                    "description": "In the side column (place aside): a live public site widget the note draws under its title, above its text, such as the state of the visitor's own environment; or a list of at most three such widgets, drawn in order (the state, then the next planned maintenance). `widgetKey` names the widget (nl...), `props` its fields as plain values. A key the public site does not know draws nothing.",
-                                    "properties": {
-                                        "widgetKey": {
-                                            "type": "string",
-                                            "pattern": "^nl[A-Z][A-Za-z0-9_]*$",
-                                            "maxLength": 80,
-                                            "example": "nlOwnHealth"
-                                        },
-                                        "props": {
-                                            "type": "object",
-                                            "example": {
-                                                "app": "stackiq",
-                                                "collection": "clientEnvironmentChecks",
-                                                "summaryOnly": true
+                                    "description": "In the side column (place aside): at most three live public site widgets the note draws in order under its title, above its text, such as the state of the visitor's own environment and then the next planned maintenance. `widgetKey` names the widget (nl...), `props` its fields as plain values. A key the public site does not know draws nothing. The reader also takes a single widget object written before this was a list.",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "widgetKey": {
+                                                "type": "string",
+                                                "pattern": "^nl[A-Z][A-Za-z0-9_]*$",
+                                                "maxLength": 80,
+                                                "example": "nlOwnHealth"
+                                            },
+                                            "props": {
+                                                "type": "object",
+                                                "example": {
+                                                    "app": "stackiq",
+                                                    "collection": "clientEnvironmentChecks",
+                                                    "summaryOnly": true
+                                                }
                                             }
-                                        }
-                                    },
-                                    "required": [
-                                        "widgetKey"
-                                    ]
+                                        },
+                                        "required": [
+                                            "widgetKey"
+                                        ]
+                                    }
                                 }
                             },
                             "required": [
@@ -5025,6 +5025,30 @@
                                         "portalFacts",
                                         "assignedGroupPublicName",
                                         "portalFacts:Contact"
+                                    ]
+                                },
+                                "kindRoutes": {
+                                    "type": "object",
+                                    "maxProperties": 10,
+                                    "additionalProperties": {
+                                        "type": "string",
+                                        "pattern": "^/(?!/)[^\\\\]*$"
+                                    },
+                                    "description": "A detail block only: per kind of a link row (a field in format links), the in-site route its row opens, such as environment to /mijn/stackiq/clientEnvironments. A kind without a route draws as plain text. At most ten.",
+                                    "example": {
+                                        "environment": "/mijn/stackiq/clientEnvironments"
+                                    }
+                                },
+                                "apartFields": {
+                                    "type": "array",
+                                    "maxItems": 20,
+                                    "items": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,79}$"
+                                    },
+                                    "description": "A detail block only: fields drawn as a section of their own after the timeline instead of in the details card (board PtTicket 'Hoort bij').",
+                                    "example": [
+                                        "relations"
                                     ]
                                 },
                                 "joinFacts": {
