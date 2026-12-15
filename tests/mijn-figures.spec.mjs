@@ -14,6 +14,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
 	DEFAULT_EMPTY,
+	figureNoteOf,
 	figuresIn,
 	figureSources,
 	figureValueOf,
@@ -142,4 +143,18 @@ test('the overview\'s own tasks block is drawn by the overview, an app\'s by the
 	const { readFile: read } = await import('node:fs/promises')
 	const source = await read(new URL('../src/site/components/mijn/MijnHome.vue', import.meta.url), 'utf8')
 	assert.match(source, /v-else-if="ownsTasks\(item\)"/)
+})
+
+test('an empty figure shows its own note or none, never the note of a value', () => {
+	const [invoices, uptime] = figuresIn(
+		[
+			{ key: 'invoices', label: 'Facturen', empty: 'Geen open facturen', note: 'open facturen' },
+			{ key: 'uptime', label: 'Omgeving', note: 'uptime', emptyNote: 'nog geen meting', emptyNotes: { en: 'no measurement yet' } },
+		],
+		'en',
+	)
+	assert.equal(figureNoteOf(invoices, true), 'open facturen')
+	assert.equal(figureNoteOf(invoices, false), '')
+	assert.equal(figureNoteOf(uptime, false), 'no measurement yet')
+	assert.equal(figureNoteOf(uptime, true), 'uptime')
 })

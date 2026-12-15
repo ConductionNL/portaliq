@@ -1053,7 +1053,7 @@ import {
 	inReadingOrder,
 	withPageGrid,
 } from '../../lib/pageGrid.js'
-import { withOwnBlockWords } from '../../lib/portalTexts.js'
+import { withOwnBlockWords, withOwnCollectionWords } from '../../lib/portalTexts.js'
 import {
 	filledHead,
 	headButtons,
@@ -1338,7 +1338,13 @@ export default {
 		},
 
 		currentContribution() {
-			return this.entry?.contribution || this.contribution || null
+			// The portal's own words for what the app wrote on its collections
+			// (a je-portal's "Wacht op je reactie").
+			return withOwnCollectionWords(
+				this.entry?.contribution || this.contribution || null,
+				this.portal?.texts,
+				this.lang,
+			)
 		},
 
 		/** The collections whose rows are tasks of a case (they declare `caseField`). */
