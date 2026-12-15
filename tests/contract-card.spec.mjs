@@ -1,0 +1,130 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+//
+// Board commonground/PtInvoices: beside the invoices sits "Je contract", the
+// facts of the organisation's own contract (package, amount per month, since,
+// runs until, contract number). Configuration over the generic block notes
+// and the own-facts widget; the widget learns to write an amount and a day
+// in the page language, and a label per language.
+//
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block
+
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { asideNotesFor } from '../src/site/components/mijn/blockNotes.js'
+import {
+	authoredFacts,
+	factItems,
+	renderedFact,
+} from '../src/site/widgets/nlOwnFacts/facts.js'
+
+const portal = JSON.parse(
+	readFileSync(
+		new URL('../lib/Settings/sites/mijn-commonground.json', import.meta.url),
+		'utf8',
+	),
+).portal
+
+const invoices = {
+	app: 'shillinq',
+	blocks: [{ type: 'collection', collection: 'salesInvoices' }],
+}
+
+const plain = (text) => text.replace(/\s/gu, ' ')
+
+const contract = {
+	id: 'c-1',
+	contractNumber: 'CG-2026-0133',
+	title: 'Gemeente',
+	valuePerInterval: 1340,
+	startDate: '2026-03-03',
+	endDate: '',
+}
+
+test('a fact writes an amount and a day in the page language', () => {
+	assert.equal(plain(renderedFact(1340, 'currency', 'nl')), '€ 1.340,00')
+	assert.equal(renderedFact('1340', 'currency', 'en'), '€1,340.00')
+	assert.equal(renderedFact('2026-03-03', 'date', 'nl'), '3 maart 2026')
+	assert.equal(renderedFact('2026-03-03', 'date', 'en'), '3 March 2026')
+	assert.equal(renderedFact('geen getal', 'currency', 'nl'), 'geen getal')
+	assert.equal(renderedFact('geen dag', 'date', 'nl'), 'geen dag')
+	assert.equal(renderedFact('', 'date', 'nl'), '', 'an empty value stays empty')
+	assert.equal(renderedFact(null, 'currency', 'nl'), '')
+})
+
+test('a fact takes the label of the page language and only a known render', () => {
+	const fields = [
+		{ field: 'a', label: 'Sinds', labels: { en: 'Since' }, render: 'date' },
+		{ field: 'b', label: 'Kop', render: 'javascript' },
+		{ field: 'c', labels: { en: '  ' } },
+	]
+	const nl = authoredFacts(fields, 'nl')
+	const en = authoredFacts(fields, 'en-GB')
+	assert.deepEqual(
+		nl.map((fact) => [fact.label, fact.render]),
+		[
+			['Sinds', 'date'],
+			['Kop', ''],
+			['c', ''],
+		],
+	)
+	assert.deepEqual(
+		en.map((fact) => fact.label),
+		['Since', 'Kop', 'c'],
+		'a language without its own label keeps label, else the field',
+	)
+})
+
+test('Mijn commonground.nu puts the contract beside the invoices (board commonground/PtInvoices)', () => {
+	for (const locale of ['nl', 'en']) {
+		const notes = asideNotesFor(portal.blockNotes, invoices, locale)
+		assert.deepEqual(
+			notes.map((note) => note.title),
+			[locale === 'nl' ? 'Je contract' : 'Your contract'],
+		)
+		const [note] = notes
+		assert.equal(
+			note.text,
+			locale === 'nl'
+				? 'Je pakket en wat het per maand kost.'
+				: 'Your package and what it costs per month.',
+		)
+		assert.equal(note.widget.widgetKey, 'nlOwnFacts')
+		assert.equal(note.widget.props.app, 'pipelinq')
+		assert.equal(note.widget.props.collection, 'clientContracts')
+		assert.equal(note.route, '/mijn/pipelinq/contracts')
+		assert.equal(
+			note.label,
+			locale === 'nl' ? 'Contract en afspraken' : 'Contract and agreements',
+			'a link written as {label, route} draws',
+		)
+	}
+
+	const own = portal.blockNotes.find((note) => note.collection === 'salesInvoices')
+	const nl = factItems(
+		contract,
+		authoredFacts(own.widget[0].props.fields, 'nl'),
+		'nl',
+	)
+	assert.deepEqual(
+		nl.map((item) => [item.label, plain(item.value)]),
+		[
+			['Pakket', 'Gemeente'],
+			['Per maand', '€ 1.340,00'],
+			['Sinds', '3 maart 2026'],
+			['Contractnummer', 'CG-2026-0133'],
+		],
+		'an empty end date is left out',
+	)
+	const en = factItems(
+		contract,
+		authoredFacts(own.widget[0].props.fields, 'en'),
+		'en',
+	)
+	assert.deepEqual(
+		en.map((item) => item.label),
+		['Package', 'Per month', 'Since', 'Contract number'],
+	)
+	assert.equal(own.translations.en.label, 'Contract and agreements')
+})

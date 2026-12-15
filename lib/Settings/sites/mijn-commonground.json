@@ -799,6 +799,74 @@
 		],
 		"blockNotes": [
 			{
+				"app": "shillinq",
+				"collection": "salesInvoices",
+				"type": "collection",
+				"place": "aside",
+				"title": "Je contract",
+				"text": "Je pakket en wat het per maand kost.",
+				"widget": [
+					{
+						"widgetKey": "nlOwnFacts",
+						"props": {
+							"app": "pipelinq",
+							"collection": "clientContracts",
+							"fields": [
+								{
+									"field": "title",
+									"label": "Pakket",
+									"labels": {
+										"en": "Package"
+									}
+								},
+								{
+									"field": "valuePerInterval",
+									"label": "Per maand",
+									"labels": {
+										"en": "Per month"
+									},
+									"render": "currency"
+								},
+								{
+									"field": "startDate",
+									"label": "Sinds",
+									"labels": {
+										"en": "Since"
+									},
+									"render": "date"
+								},
+								{
+									"field": "endDate",
+									"label": "Loopt tot",
+									"labels": {
+										"en": "Runs until"
+									},
+									"render": "date"
+								},
+								{
+									"field": "contractNumber",
+									"label": "Contractnummer",
+									"labels": {
+										"en": "Contract number"
+									}
+								}
+							]
+						}
+					}
+				],
+				"link": {
+					"label": "Contract en afspraken",
+					"route": "/mijn/pipelinq/contracts"
+				},
+				"translations": {
+					"en": {
+						"title": "Your contract",
+						"text": "Your package and what it costs per month.",
+						"label": "Contract and agreements"
+					}
+				}
+			},
+			{
 				"app": "pipelinq",
 				"collection": "clientRequests",
 				"type": "collection",
