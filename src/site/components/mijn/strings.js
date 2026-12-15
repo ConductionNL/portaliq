@@ -14,6 +14,15 @@
 
 export default {
 	nl: {
+		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
+		'Planned: {what}.': 'Gepland: {what}.',
+		'No maintenance planned.': 'Geen onderhoud gepland.',
+		'{day} {time}': '{day} {time} uur',
+		'{hours}:{minutes}': '{hours}.{minutes}',
+		'update to {version}': 'update naar {version}',
+		'{count} minutes': '{count} minuten',
+		'1 minute': '1 minuut',
+		'without downtime': 'zonder onderbreking',
 		// board conduction/PtTeam: the notice switches
 		'A new message': 'Een nieuw bericht',
 		'By e-mail, as soon as it arrives': 'Per e-mail, zodra het binnenkomt',
@@ -269,6 +278,15 @@ export default {
 		'{value} of {total} {label}': '{value} van {total} {label}',
 	},
 	en: {
+		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
+		'Planned: {what}.': 'Planned: {what}.',
+		'No maintenance planned.': 'No maintenance planned.',
+		'{day} {time}': '{day} {time}',
+		'{hours}:{minutes}': '{hours}:{minutes}',
+		'update to {version}': 'update to {version}',
+		'{count} minutes': '{count} minutes',
+		'1 minute': '1 minute',
+		'without downtime': 'without downtime',
 		// board conduction/PtTeam: the notice switches
 		'A new message': 'A new message',
 		'By e-mail, as soon as it arrives': 'By e-mail, as soon as it arrives',
@@ -515,6 +533,15 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	fr: {
+		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
+		'Planned: {what}.': 'Prévu : {what}.',
+		'No maintenance planned.': 'Aucune maintenance prévue.',
+		'{day} {time}': '{day} à {time}',
+		'{hours}:{minutes}': '{hours} h {minutes}',
+		'update to {version}': 'mise à jour vers {version}',
+		'{count} minutes': '{count} minutes',
+		'1 minute': '1 minute',
+		'without downtime': 'sans interruption',
 		// board conduction/PtTeam: the notice switches
 		'A new message': 'Un nouveau message',
 		'By e-mail, as soon as it arrives': 'Par e-mail, dès son arrivée',
@@ -767,6 +794,15 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	de: {
+		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
+		'Planned: {what}.': 'Geplant: {what}.',
+		'No maintenance planned.': 'Keine Wartung geplant.',
+		'{day} {time}': '{day} um {time} Uhr',
+		'{hours}:{minutes}': '{hours}:{minutes}',
+		'update to {version}': 'Update auf {version}',
+		'{count} minutes': '{count} Minuten',
+		'1 minute': '1 Minute',
+		'without downtime': 'ohne Unterbrechung',
 		// board conduction/PtTeam: the notice switches
 		'A new message': 'Eine neue Nachricht',
 		'By e-mail, as soon as it arrives': 'Per E-Mail, sobald sie eintrifft',

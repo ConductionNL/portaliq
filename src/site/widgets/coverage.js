@@ -1017,6 +1017,11 @@ export const SITE_COMPOSITIONS = [
 		why: "The latest changes to the signed-in visitor's own environment, newest first, an incident marked apart by a data badge whose text says so (client-environment-status task 2, REQ-CES-009).",
 	},
 	{
+		key: 'nlOwnMaintenance',
+		composes: ['Paragraph'],
+		why: "The next planned maintenance of the signed-in visitor's own environment in one line: when, what changes and how long it is down (board commonground/PtTickets 'Storingen en onderhoud').",
+	},
+	{
 		key: 'nlOwnApps',
 		composes: ['Data Badge'],
 		why: "The apps installed in the signed-in visitor's own environment with installed and newest version and a state in a data badge whose text says it (client-environment-status task 2, REQ-CES-005).",

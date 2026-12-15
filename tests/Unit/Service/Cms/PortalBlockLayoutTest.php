@@ -502,6 +502,49 @@ class PortalBlockLayoutTest extends TestCase {
 	}//end testADetailEntryMayOrderAndJoinItsFacts()
 
 	/**
+	 * A detail entry keeps where a link-rows field's kinds lead, in-site only.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/detail-link-rows/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
+	 */
+	public function testADetailEntryMayRouteItsLinkRowKinds(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				[
+					'type'       => 'detail',
+					'collection' => 'clientRequests',
+					'kindRoutes' => [
+						'environment' => '/mijn/stackiq/clientEnvironments',
+						'away'        => 'https://example.org',
+						'twice'       => '//example.org',
+						'backslash'   => '/\\example.org',
+						'Bad kind'    => '/x',
+						'number'      => 7,
+					],
+					'apartFields' => ['relations', 'relations', 'not a field', 'facts:Label', 7],
+				],
+				['type' => 'detail', 'collection' => 'clientRequests', 'kindRoutes' => ['/x'], 'order' => 1],
+				['type' => 'steps', 'collection' => 'clientRequests', 'kindRoutes' => ['environment' => '/x'], 'order' => 2],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				[
+					'type'        => 'detail',
+					'collection'  => 'clientRequests',
+					'kindRoutes'  => ['environment' => '/mijn/stackiq/clientEnvironments'],
+					'apartFields' => ['relations'],
+				],
+				['type' => 'detail', 'collection' => 'clientRequests', 'order' => 1],
+				['type' => 'steps', 'collection' => 'clientRequests', 'order' => 2],
+			],
+			actual: $layout,
+		);
+	}//end testADetailEntryMayRouteItsLinkRowKinds()
+
+	/**
 	 * A join keeps only its text facts, and per-language labels or templates
 	 * stored as anything but a map are left out rather than read.
 	 *

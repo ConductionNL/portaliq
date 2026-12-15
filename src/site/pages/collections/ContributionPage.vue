@@ -235,8 +235,9 @@
 						@navigate="$emit('navigate', $event)"
 						@action="openFromAction">
 						<GridFreeWidget
-							v-if="note.widget"
-							:widget="note.widget"
+							v-for="widget in note.widgets || []"
+							:key="widget.id"
+							:widget="widget"
 							:portal="String((portal && portal.slug) || '')" />
 					</BlockNote>
 				</template>
@@ -577,6 +578,8 @@
 							:omit="item.block.omit || []"
 							:fieldOrder="item.block.fieldOrder || []"
 							:joinFacts="item.block.joinFacts || []"
+							:kindRoutes="item.block.kindRoutes || {}"
+							:apartFields="item.block.apartFields || []"
 							:t="tr"
 							:locale="lang"
 							@navigate="$emit('navigate', $event)"
@@ -940,8 +943,9 @@
 						@navigate="$emit('navigate', $event)"
 						@action="openFromAction">
 						<GridFreeWidget
-							v-if="note.widget"
-							:widget="note.widget"
+							v-for="widget in note.widgets || []"
+							:key="widget.id"
+							:widget="widget"
 							:portal="String((portal && portal.slug) || '')" />
 					</BlockNote>
 				</template>

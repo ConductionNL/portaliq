@@ -365,7 +365,6 @@ class PortalBlockNotesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheClientPortalsPutTheirTicketSideColumnBesideTheList(): void {
-		$counts = ['mijn-conduction' => 3, 'mijn-commonground' => 4];
 		foreach (['mijn-conduction' => 'Je afspraken', 'mijn-commonground' => 'Reactietijden'] as $site => $agreements) {
 			$file  = json_decode((string) file_get_contents(__DIR__.'/../../../../lib/Settings/sites/'.$site.'.json'), true);
 			$notes = array_values(
@@ -375,7 +374,14 @@ class PortalBlockNotesTest extends TestCase {
 				)
 			);
 
-			$this->assertCount(expectedCount: $counts[$site], haystack: $notes, message: $site);
+			// Mijn-conduction adds 'Deze maand', counted over the tickets (aside-note-counts);
+			// mijn-commonground adds 'Storingen en onderhoud' with the live state and 'Zelf oplossen'.
+			$expected = 3;
+			if ($site === 'mijn-commonground') {
+				$expected = 4;
+			}
+
+			$this->assertCount(expectedCount: $expected, haystack: $notes, message: $site);
 			foreach ($notes as $note) {
 				$this->assertSame(
 					expected: ['pipelinq', 'clientRequests', 'collection', 'aside'],
@@ -396,6 +402,89 @@ class PortalBlockNotesTest extends TestCase {
 			}
 		}
 	}//end testTheClientPortalsPutTheirTicketSideColumnBesideTheList()
+
+
+	/**
+	 * A side-column note may draw a live widget (board commonground/PtTickets
+	 * "Storingen en onderhoud"): a public key and plain props are kept, a
+	 * note with only a widget stands, anything else in it is dropped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+	 */
+	public function testAnAsideNoteKeepsAPublicWidgetWithPlainProps(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'collection' => 'clientRequests',
+					'place'      => 'aside',
+					'title'      => 'Storingen en onderhoud',
+					'widget'     => [
+						'widgetKey' => 'nlOwnHealth',
+						'props'     => [
+							'app'         => 'stackiq',
+							'summaryOnly' => true,
+							'limit'       => 3,
+							'nested'      => ['dropped'],
+							'bad name'    => 'dropped',
+						],
+					],
+				],
+				['collection' => 'clientRequests', 'widget' => ['widgetKey' => 'mijnCases']],
+				['collection' => 'clientRequests', 'widget' => ['nlOwnHealth']],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				[
+					'collection' => 'clientRequests',
+					'title'      => 'Storingen en onderhoud',
+					'place'      => 'aside',
+					'widget'     => [
+						'widgetKey' => 'nlOwnHealth',
+						'props'     => ['app' => 'stackiq', 'summaryOnly' => true, 'limit' => 3],
+					],
+				],
+			],
+			actual: $notes
+		);
+	}//end testAnAsideNoteKeepsAPublicWidgetWithPlainProps()
+
+
+	/**
+	 * A side-column note may draw several live widgets in order (board
+	 * commonground/PtTickets "Storingen en onderhoud": the environment's
+	 * state, then the next planned maintenance): the first three entries,
+	 * ill-formed ones among them dropped (as noteWidgetsOf in the browser).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+	 */
+	public function testAnAsideNoteKeepsAListOfAtMostThreeWidgets(): void {
+		$health = ['widgetKey' => 'nlOwnHealth', 'props' => ['summaryOnly' => true]];
+		$next   = ['widgetKey' => 'nlOwnMaintenance', 'props' => ['app' => 'stackiq']];
+		$notes  = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'collection' => 'clientRequests',
+					'place'      => 'aside',
+					'title'      => 'Storingen en onderhoud',
+					'widget'     => [$health, ['widgetKey' => 'mijnCases'], $next, $health, $next],
+				],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				['widgetKey' => 'nlOwnHealth', 'props' => ['summaryOnly' => true]],
+				['widgetKey' => 'nlOwnMaintenance', 'props' => ['app' => 'stackiq']],
+			],
+			actual: $notes[0]['widget']
+		);
+	}//end testAnAsideNoteKeepsAListOfAtMostThreeWidgets()
 
 	/**
 	 * A side-column note keeps its well-formed counts; a malformed count is left out.
@@ -457,53 +546,4 @@ class PortalBlockNotesTest extends TestCase {
 		);
 		$this->assertArrayNotHasKey(key: 'counts', array: $notes[1]);
 	}//end testANoteKeepsItsWellFormedCounts()
-
-
-	/**
-	 * A side-column note may draw a live widget (board commonground/PtTickets
-	 * "Storingen en onderhoud"): a public key and plain props are kept, a
-	 * note with only a widget stands, anything else in it is dropped.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
-	 */
-	public function testAnAsideNoteKeepsAPublicWidgetWithPlainProps(): void {
-		$notes = (new PortalBlockNotes())->project(
-			notes: [
-				[
-					'collection' => 'clientRequests',
-					'place'      => 'aside',
-					'title'      => 'Storingen en onderhoud',
-					'widget'     => [
-						'widgetKey' => 'nlOwnHealth',
-						'props'     => [
-							'app'         => 'stackiq',
-							'summaryOnly' => true,
-							'limit'       => 3,
-							'nested'      => ['dropped'],
-							'bad name'    => 'dropped',
-						],
-					],
-				],
-				['collection' => 'clientRequests', 'widget' => ['widgetKey' => 'mijnCases']],
-				['collection' => 'clientRequests', 'widget' => ['nlOwnHealth']],
-			],
-		);
-
-		$this->assertSame(
-			expected: [
-				[
-					'collection' => 'clientRequests',
-					'title'      => 'Storingen en onderhoud',
-					'place'      => 'aside',
-					'widget'     => [
-						'widgetKey' => 'nlOwnHealth',
-						'props'     => ['app' => 'stackiq', 'summaryOnly' => true, 'limit' => 3],
-					],
-				],
-			],
-			actual: $notes
-		);
-	}//end testAnAsideNoteKeepsAPublicWidgetWithPlainProps()
 }//end class

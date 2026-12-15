@@ -156,7 +156,43 @@ export function asideNotesFor(notes, where, locale) {
  * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
  */
 export function noteWidgetOf(note) {
-	const widget = note?.widget
+	return placementOf(note?.widget)
+}
+
+/**
+ * Every live widget a side-column note draws under its title, in order:
+ * `widget` as one widget or as a list of at most three (board
+ * commonground/PtTickets "Storingen en onderhoud": the environment's state,
+ * then the next planned maintenance). Ill-formed entries are dropped.
+ *
+ * @param {object} note The note.
+ * @return {Array<{id: string, widgetKey: string, props: object}>} The placements.
+ * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+ */
+export function noteWidgetsOf(note) {
+	const given = note?.widget
+	const list = Array.isArray(given) ? given.slice(0, 3) : [given]
+	const seen = new Set()
+	return list
+		.map((one) => placementOf(one))
+		.filter((one) => one !== null)
+		.map((one) => {
+			let id = one.id
+			for (let n = 2; seen.has(id); n++) {
+				id = `${one.id}-${n}`
+			}
+			seen.add(id)
+			return { ...one, id }
+		})
+}
+
+/**
+ * One widget as a free placement, or null.
+ *
+ * @param {unknown} widget The widget.
+ * @return {{id: string, widgetKey: string, props: object}|null} The placement.
+ */
+function placementOf(widget) {
 	if (!widget || typeof widget !== 'object' || Array.isArray(widget)) {
 		return null
 	}
@@ -187,8 +223,8 @@ function noteIn(note, locale) {
 		return null
 	}
 	const words = wordsIn(note, locale)
-	const widget = noteWidgetOf(note)
-	if (words.text === '' && widget === null) {
+	const widgets = noteWidgetsOf(note)
+	if (words.text === '' && widgets.length === 0) {
 		return null
 	}
 	const route = String(note.route || '').trim()
@@ -212,8 +248,9 @@ function noteIn(note, locale) {
 	if (action !== '') {
 		shaped.action = action
 	}
-	if (widget !== null) {
-		shaped.widget = widget
+	if (widgets.length > 0) {
+		shaped.widget = widgets[0]
+		shaped.widgets = widgets
 	}
 	// A note filled from the open record keeps what it needs to be filled:
 	// its figure, how its lines draw and the term it counts.
