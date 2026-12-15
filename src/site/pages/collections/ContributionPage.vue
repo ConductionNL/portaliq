@@ -1018,6 +1018,7 @@ import {
 	blockNoteFor,
 	noteActionOpens,
 	noteForRecord,
+	noteWithCounts,
 	notesAsk,
 } from '../../components/mijn/blockNotes.js'
 import { askBlockForRow, askBlockOf } from '../../components/mijn/caseMessages.js'
@@ -1428,6 +1429,9 @@ export default {
 					},
 					this.lang,
 				)
+					// A note counting the rows of its collection on the page ("Deze maand").
+					.map((note) => noteWithCounts(note, this.countedRowsOf(note)))
+					.filter((note) => note !== null)
 					// A note filled from the open record: the term, who sees the case.
 					.map((note) =>
 						noteForRecord(note, this.activeRecord, {
@@ -2157,6 +2161,31 @@ export default {
 		 * @return {Array<object>}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-block-on-a-record-page-may-narrow-its-rows-to-the-open-record
 		 */
+		/**
+		 * The loaded rows of the collection a counting note names, or null
+		 * while they are unknown (no block of it on screen, loading, failed).
+		 *
+		 * @param {object} note The note.
+		 * @return {Array<object>|null}
+		 * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+		 */
+		countedRowsOf(note) {
+			if (!note?.counts) {
+				return null
+			}
+			const item = this.visibleBlocks.find(
+				(one) => (one.collection?.id || one.block?.collection || '') === note.collection,
+			)
+			if (!item || !item.collection) {
+				return null
+			}
+			const loaded = this.loadedOf(item.collection)
+			if (!loaded || loaded.loading || loaded.failed === true || !Array.isArray(loaded.objects)) {
+				return null
+			}
+			return this.rowsOf(item)
+		},
+
 		rowsOf(item) {
 			const rows = narrowToRecord(
 				this.loadedOf(item.collection).objects,

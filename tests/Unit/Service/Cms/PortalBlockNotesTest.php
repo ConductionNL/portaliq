@@ -373,10 +373,11 @@ class PortalBlockNotesTest extends TestCase {
 				)
 			);
 
-			// The commonground portal adds 'Storingen en onderhoud' with the live state.
-			$expected = 2;
+			// Mijn-conduction adds 'Deze maand', counted over the tickets (aside-note-counts);
+			// mijn-commonground adds 'Storingen en onderhoud' with the live state and 'Zelf oplossen'.
+			$expected = 3;
 			if ($site === 'mijn-commonground') {
-				$expected = 3;
+				$expected = 4;
 			}
 
 			$this->assertCount(expectedCount: $expected, haystack: $notes, message: $site);
@@ -391,8 +392,13 @@ class PortalBlockNotesTest extends TestCase {
 			}
 
 			$this->assertSame(expected: [$agreements, 'rows'], actual: [$notes[0]['title'], $notes[0]['display']], message: $site);
-			$this->assertSame(expected: 'createRequest', actual: $notes[1]['action'], message: $site);
-			$this->assertSame(expected: 'Report an outage', actual: $notes[1]['translations']['en']['label'], message: $site);
+			$outages = array_values(array_filter($notes, static fn (array $note): bool => ($note['action'] ?? '') === 'createRequest'));
+			$this->assertCount(expectedCount: 1, haystack: $outages, message: $site);
+			$this->assertSame(expected: 'Report an outage', actual: $outages[0]['translations']['en']['label'], message: $site);
+			if ($site === 'mijn-conduction') {
+				$this->assertSame(expected: ['Deze maand', 'terms'], actual: [$notes[1]['title'], $notes[1]['display']], message: $site);
+				$this->assertSame(expected: ['reported', 'resolved'], actual: array_keys($notes[1]['counts']), message: $site);
+			}
 		}
 	}//end testTheClientPortalsPutTheirTicketSideColumnBesideTheList()
 
@@ -444,4 +450,53 @@ class PortalBlockNotesTest extends TestCase {
 			actual: $notes
 		);
 	}//end testAnAsideNoteKeepsAPublicWidgetWithPlainProps()
+
+	/**
+	 * A side-column note keeps its well-formed counts; a malformed count is left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+	 */
+	public function testANoteKeepsItsWellFormedCounts(): void {
+		$notes = (new PortalBlockNotes())->project(
+			[
+				[
+					'collection' => 'clientRequests',
+					'place'      => 'aside',
+					'display'    => 'terms',
+					'title'      => 'Deze maand',
+					'text'       => "Gemeld | {reported}\nOpgelost | {resolved}",
+					'counts'     => [
+						'reported'  => ['since' => ['field' => 'occurredAt', 'period' => 'month']],
+						'resolved'  => [
+							'where' => ['field' => 'status', 'in' => ['resolved', 'closed']],
+							'since' => ['field' => 'occurredAt', 'period' => 'month'],
+						],
+						'yearly'    => ['since' => ['field' => 'occurredAt', 'period' => 'year']],
+						'bad name'  => [],
+						'emptyIn'   => ['where' => ['field' => 'status', 'in' => []]],
+						'badField'  => ['where' => ['field' => 'a b', 'in' => ['x']]],
+					],
+				],
+				[
+					'collection' => 'clientRequests',
+					'text'       => 'Geen telling',
+					'counts'     => ['only', 'a', 'list'],
+				],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				'reported' => ['since' => ['field' => 'occurredAt', 'period' => 'month']],
+				'resolved' => [
+					'where' => ['field' => 'status', 'in' => ['resolved', 'closed']],
+					'since' => ['field' => 'occurredAt', 'period' => 'month'],
+				],
+			],
+			actual: $notes[0]['counts']
+		);
+		$this->assertArrayNotHasKey(key: 'counts', array: $notes[1]);
+	}//end testANoteKeepsItsWellFormedCounts()
 }//end class
