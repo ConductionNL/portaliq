@@ -67,6 +67,13 @@
 					:column="field"
 					:locale="locale" />
 			</template>
+			<!-- A `meter` field draws its bar (meter-render). -->
+			<template
+				v-for="field in meterFields"
+				:key="field.field"
+				#[`value-${field.field}`]>
+				<MeterValue :value="detailRow[field.field]" :locale="locale" />
+			</template>
 		</DescriptionList>
 
 		<!-- A field of lines reads as a table with its totals under it
@@ -274,6 +281,7 @@
 import { defineAsyncComponent } from 'vue'
 import DescriptionList from '../mijn/DescriptionList.vue'
 import ItemList from './ItemList.vue'
+import MeterValue from './MeterValue.vue'
 import QrValue from './QrValue.vue'
 import SlotHost from './SlotHost.vue'
 import TimelineList from './TimelineList.vue'
@@ -343,6 +351,7 @@ export default {
 			() => import('./PdfDownloadButton.vue'),
 		),
 
+		MeterValue,
 		QrValue,
 		SlotHost,
 		TimelineList,
@@ -538,7 +547,7 @@ export default {
 				key: field.field,
 				label: field.label,
 				value: field.text,
-				slot: field.render === 'qr',
+				slot: field.render === 'qr' || field.render === 'meter',
 			}))
 		},
 
@@ -548,6 +557,14 @@ export default {
 		 */
 		qrFields() {
 			return this.fields.filter((field) => field.render === 'qr')
+		},
+
+		/**
+		 * @return {Array<object>} The fields that render as a meter.
+		 * @spec openspec/changes/meter-render/specs/portal-contribution-contract/spec.md#requirement-a-column-may-draw-its-value-as-a-meter
+		 */
+		meterFields() {
+			return this.fields.filter((field) => field.render === 'meter')
 		},
 
 		/**
