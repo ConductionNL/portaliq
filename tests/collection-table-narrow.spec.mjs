@@ -49,3 +49,22 @@ test('the rows stack below 30rem of their own box, not of the screen', () => {
 	assert.match(source, /@container pq-collection-table \(max-width: 30rem\)/)
 	assert.match(source, /content: attr\(data-label\)/)
 })
+
+test('a date column keeps its date on one line', async () => {
+	const html = await renderSfc(FILE, {
+		collection: {
+			id: 'tickets',
+			columns: [
+				{ field: 'title', label: 'Titel', render: 'text' },
+				{ field: 'created', label: 'Gemeld', render: 'date' },
+			],
+		},
+		objects: [{ id: 'a', title: 'Tijdelijke storing', created: '2026-12-15' }],
+		loading: false,
+		selectable: false,
+		t: (key) => key,
+		locale: 'nl-NL',
+	})
+	assert.match(html, /pq-collection-table__cell--moment/)
+	assert.match(source, /\.pq-collection-table__cell--moment\s*\{\s*white-space: nowrap/)
+})
