@@ -811,19 +811,28 @@
 				"type": "collection",
 				"place": "aside",
 				"title": "Storingen en onderhoud",
-				"text": "Gepland onderhoud en eerdere storingen zie je bij [je omgeving](/mijn/stackiq/clientEnvironments).",
-				"widget": {
-					"widgetKey": "nlOwnHealth",
-					"props": {
-						"app": "stackiq",
-						"collection": "clientEnvironmentChecks",
-						"summaryOnly": true
+				"text": "Eerdere storingen en al het onderhoud zie je bij [je omgeving](/mijn/stackiq/clientEnvironments).",
+				"widget": [
+					{
+						"widgetKey": "nlOwnHealth",
+						"props": {
+							"app": "stackiq",
+							"collection": "clientEnvironmentChecks",
+							"summaryOnly": true
+						}
+					},
+					{
+						"widgetKey": "nlOwnMaintenance",
+						"props": {
+							"app": "stackiq",
+							"collection": "clientMaintenance"
+						}
 					}
-				},
+				],
 				"translations": {
 					"en": {
 						"title": "Outages and maintenance",
-						"text": "Planned maintenance and earlier outages are on [your environment](/mijn/stackiq/clientEnvironments)."
+						"text": "Earlier outages and all maintenance are on [your environment](/mijn/stackiq/clientEnvironments)."
 					}
 				}
 			},

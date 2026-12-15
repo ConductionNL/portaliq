@@ -4370,8 +4370,12 @@
                                     "example": "replyToMessage"
                                 },
                                 "widget": {
-                                    "type": "object",
-                                    "description": "In the side column (place aside): a live public site widget the note draws under its title, above its text, such as the state of the visitor's own environment. `widgetKey` names the widget (nl...), `props` its fields as plain values. A key the public site does not know draws nothing.",
+                                    "type": [
+                                        "object",
+                                        "array"
+                                    ],
+                                    "maxItems": 3,
+                                    "description": "In the side column (place aside): a live public site widget the note draws under its title, above its text, such as the state of the visitor's own environment; or a list of at most three such widgets, drawn in order (the state, then the next planned maintenance). `widgetKey` names the widget (nl...), `props` its fields as plain values. A key the public site does not know draws nothing.",
                                     "properties": {
                                         "widgetKey": {
                                             "type": "string",

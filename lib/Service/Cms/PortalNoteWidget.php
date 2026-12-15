@@ -41,6 +41,43 @@ class PortalNoteWidget {
 	private const LENGTH = 80;
 
 	/**
+	 * The most widgets one note draws.
+	 */
+	private const MOST = 3;
+
+	/**
+	 * The note's widget as it is given: one widget, or a list of at most
+	 * three (board commonground/PtTickets "Storingen en onderhoud": the
+	 * environment's state, then the next planned maintenance). Ill-formed
+	 * entries are dropped; null when none is left.
+	 *
+	 * @param mixed $widget The note's `widget`.
+	 *
+	 * @return array<mixed>|null The widget or the list of widgets.
+	 *
+	 * @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+	 */
+	public function projectAll(mixed $widget): ?array {
+		if (is_array($widget) === false || array_is_list($widget) === false) {
+			return $this->project(widget: $widget);
+		}
+
+		$list = [];
+		foreach (array_slice($widget, 0, self::MOST) as $one) {
+			$projected = $this->project(widget: $one);
+			if ($projected !== null) {
+				$list[] = $projected;
+			}
+		}
+
+		if ($list === []) {
+			return null;
+		}
+
+		return $list;
+	}//end projectAll()
+
+	/**
 	 * The widget, well formed, or null without a public key (`nl` and a capital).
 	 *
 	 * @param mixed $widget The note's `widget`.
