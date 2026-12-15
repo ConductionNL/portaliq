@@ -279,6 +279,13 @@ function noteIn(note, locale) {
 	if (note.tone === 'tint') {
 		shaped.tone = 'tint'
 	}
+	// Placeholders counted over the collection's rows on the page (board
+	// conduction/PtTickets "Deze maand": Gemeld, Opgelost).
+	const counts = countsOf(note.counts)
+	if (counts) {
+		shaped.counts = counts
+		shaped.collection = String(note.collection || '')
+	}
 	// Where the note stands among the side column's blocks: above them
 	// (`at: top`, board kvk/PtStatus "Termijn" over "Afspraak"); under them,
 	// where every note stood, is the default and is left out.
@@ -836,6 +843,116 @@ function withLineShape(out, display, lines) {
 		out.text = sentences.join('\n')
 	} else if (lines.length > 1) {
 		out.lines = lines
+	}
+	return out
+}
+
+/** A count's name: a placeholder word. */
+const COUNT_NAME = /^[A-Za-z][A-Za-z0-9_]{0,31}$/
+
+/** A record field name. */
+const FIELD_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,79}$/
+
+/** The periods a count may be limited to. */
+const PERIODS = ['month']
+
+/**
+ * A note's counts, well formed, or null: `{name: {where?: {field, in},
+ * since?: {field, period}}}`. A count with a malformed part is left out.
+ *
+ * @param {object|null|undefined} counts The note's `counts`.
+ * @return {Record<string, object>|null} The counts, or null when none is left.
+ * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+ */
+export function countsOf(counts) {
+	if (!counts || typeof counts !== 'object' || Array.isArray(counts)) {
+		return null
+	}
+	const out = {}
+	for (const [name, spec] of Object.entries(counts).slice(0, 8)) {
+		if (!COUNT_NAME.test(name) || !spec || typeof spec !== 'object') {
+			continue
+		}
+		const one = {}
+		const where = spec.where
+		if (where !== undefined) {
+			if (!where || !FIELD_NAME.test(String(where.field || '')) || !Array.isArray(where.in) || where.in.length === 0) {
+				continue
+			}
+			one.where = { field: where.field, in: where.in.slice(0, 12).map(String) }
+		}
+		const since = spec.since
+		if (since !== undefined) {
+			if (!since || !FIELD_NAME.test(String(since.field || '')) || !PERIODS.includes(since.period)) {
+				continue
+			}
+			one.since = { field: since.field, period: since.period }
+		}
+		out[name] = one
+	}
+	return Object.keys(out).length > 0 ? out : null
+}
+
+/**
+ * How many rows a count takes: those whose `where.field` is one of
+ * `where.in`, and whose `since.field` falls in the current calendar month
+ * (UTC) when the count names one.
+ *
+ * @param {Array<object>} rows The collection's rows.
+ * @param {{where?: {field: string, in: Array<string>}, since?: {field: string, period: string}}} count The count.
+ * @param {Date} today Today.
+ * @return {number} The count.
+ */
+export function countRows(rows, count, today) {
+	const start = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1)
+	const end = Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 1)
+	return (Array.isArray(rows) ? rows : []).filter((row) => {
+		if (count.where && !count.where.in.includes(String(row?.[count.where.field] ?? ''))) {
+			return false
+		}
+		if (count.since) {
+			const at = Date.parse(String(row?.[count.since.field] ?? ''))
+			if (!Number.isFinite(at) || at < start || at >= end) {
+				return false
+			}
+		}
+		return true
+	}).length
+}
+
+/**
+ * A note with its counts filled in from the collection's rows: `{name}` in
+ * its text becomes the number. While the rows are unknown (not loaded, or
+ * failed) the note is not drawn: it never shows a zero it cannot vouch for.
+ * A note without counts comes back as it is.
+ *
+ * @param {object} note The note from {@link asideNotesFor}.
+ * @param {Array<object>|null} rows The rows of the note's collection, or null when unknown.
+ * @param {Date} [today] Today.
+ * @return {object|null} The note to draw, or null.
+ * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+ */
+export function noteWithCounts(note, rows, today = new Date()) {
+	if (!note?.counts) {
+		return note
+	}
+	if (!Array.isArray(rows)) {
+		return null
+	}
+	const values = {}
+	for (const [name, count] of Object.entries(note.counts)) {
+		values[name] = String(countRows(rows, count, today))
+	}
+	const fill = (line) => String(line).replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (all, name) => values[name] ?? all)
+	const out = { ...note, text: fill(note.text || '') }
+	delete out.counts
+	if (Array.isArray(note.lines)) {
+		out.lines = note.lines.map(fill)
+	}
+	if (Array.isArray(note.rows)) {
+		out.rows = note.rows.map((row) =>
+			Object.fromEntries(Object.entries(row).map(([key, value]) => [key, typeof value === 'string' ? fill(value) : value])),
+		)
 	}
 	return out
 }
