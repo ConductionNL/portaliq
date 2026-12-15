@@ -66,7 +66,7 @@ export function sourceOf(source) {
  *
  * @param {Array<object>|null} figures The block's `figures`.
  * @param {string} locale The page language.
- * @return {Array<object>} `{key, label, empty, note, state, source}`.
+ * @return {Array<object>} `{key, label, empty, note, emptyNote, state, source}`.
  */
 export function figuresIn(figures, locale) {
 	return (Array.isArray(figures) ? figures : [])
@@ -81,6 +81,7 @@ export function figuresIn(figures, locale) {
 				empty:
 					textIn(figure?.empty, figure?.empties, locale) || DEFAULT_EMPTY,
 				note: textIn(figure?.note, figure?.notes, locale),
+				emptyNote: textIn(figure?.emptyNote, figure?.emptyNotes, locale),
 				state: textIn(figure?.state, figure?.states, locale),
 				source: sourceOf(figure?.source),
 			}
@@ -161,4 +162,18 @@ export function figureCollectionOf(source, contributions) {
 		(one) => one?.id === source.collection,
 	)
 	return collection || null
+}
+
+/**
+ * The note under a figure: its `note` while the figure has a value; while it
+ * is empty its own `emptyNote`, or none. Under the empty value the note
+ * repeated it ("Geen open facturen / open facturen").
+ *
+ * @param {object} figure A figure from {@link figuresIn}.
+ * @param {boolean} known Whether the figure has a real value.
+ * @return {string} The note, possibly empty.
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
+ */
+export function figureNoteOf(figure, known) {
+	return (known ? figure?.note : figure?.emptyNote) || ''
 }

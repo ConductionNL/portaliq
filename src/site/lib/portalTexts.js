@@ -118,3 +118,101 @@ export function withOwnBlockWords(page, texts, locale) {
 		}),
 	}
 }
+
+/**
+ * Map the values of a `valueLabels` object through `word`.
+ *
+ * @param {object} labels The value labels, by stored value.
+ * @param {(value: string) => string} word The portal's words.
+ * @return {object} The labels with the portal's words.
+ */
+function wordedValueLabels(labels, word) {
+	const out = {}
+	for (const [value, text] of Object.entries(labels)) {
+		out[value] = word(text)
+	}
+	return out
+}
+
+/**
+ * One column or field config with the portal's words for its `label` and
+ * its `valueLabels`.
+ *
+ * @param {object} config The column or field config.
+ * @param {(value: string) => string} word The portal's words.
+ * @return {object} The config with the portal's words.
+ */
+function wordedFieldConfig(config, word) {
+	if (!config || typeof config !== 'object') {
+		return config
+	}
+	const changed = { ...config }
+	if (typeof config.label === 'string') {
+		changed.label = word(config.label)
+	}
+	if (config.valueLabels && typeof config.valueLabels === 'object') {
+		changed.valueLabels = wordedValueLabels(config.valueLabels, word)
+	}
+	return changed
+}
+
+/**
+ * A contribution with the portal's own words for what the app wrote on its
+ * collections: each collection's `label`, the `label` and `valueLabels` of
+ * its columns and of its `fieldConfigs`, whose text, exactly as the app sent
+ * it, is a key of the portal's `texts` for the page language. The app words
+ * its collections once for every portal ("Verzoeken van uw organisatie",
+ * "Wacht op uw reactie"), so a je-portal keys them by that text, the same
+ * way as a block's words (withOwnBlockWords). Without own words the
+ * contribution is returned as is.
+ *
+ * @param {object|null|undefined} contribution The contribution.
+ * @param {object|null|undefined} texts The portal's `texts`.
+ * @param {string} locale The page language.
+ * @return {object|null|undefined} The contribution with the portal's words.
+ * @spec openspec/specs/site-chrome/spec.md#requirement-a-portals-own-words-reach-what-an-app-writes-on-its-pages-req-ptx-002
+ */
+export function withOwnCollectionWords(contribution, texts, locale) {
+	const own = portalTextsFor(texts, locale)
+	if (
+		!contribution
+		|| !Array.isArray(contribution.collections)
+		|| Object.keys(own).length === 0
+	) {
+		return contribution
+	}
+	const word = (value) => {
+		const mine = typeof value === 'string' ? own[value] : undefined
+		return typeof mine === 'string' && mine !== '' ? mine : value
+	}
+	return {
+		...contribution,
+		collections: contribution.collections.map((collection) => {
+			if (!collection || typeof collection !== 'object') {
+				return collection
+			}
+			const changed = { ...collection }
+			if (typeof collection.label === 'string') {
+				changed.label = word(collection.label)
+			}
+			if (Array.isArray(collection.columns)) {
+				changed.columns = collection.columns.map((column) =>
+					wordedFieldConfig(column, word),
+				)
+			}
+			if (
+				collection.fieldConfigs
+				&& typeof collection.fieldConfigs === 'object'
+			) {
+				const configs = {}
+				for (const [field, config] of Object.entries(
+					collection.fieldConfigs,
+				)) {
+					configs[field] = wordedFieldConfig(config, word)
+				}
+				changed.fieldConfigs = configs
+			}
+			return changed
+		}),
+	}
+}

@@ -15,6 +15,8 @@ import {
 	detailFields,
 	formatCell,
 	meterOf,
+	meterPausedNote,
+	meterTerm,
 	meterText,
 } from '../src/site/components/collections/cells.js'
 
@@ -42,6 +44,22 @@ test('a meter reads its words in the reader language', () => {
 	assert.equal(formatCell(paused, 'meter', { locale: 'nl', t }), '55%, gepauzeerd')
 	// An empty summary (no agreement) leaves the card and the cell.
 	assert.equal(formatCell({}, 'meter', { locale: 'nl', t }), '')
+})
+
+test('a meter names its agreed term and what a pause means, in the reader language (board conduction/PtTicket)', () => {
+	const agreement = { kind: 'resolution', duration: 'P2D', progress: 55, paused: true }
+	assert.equal(meterTerm(agreement, { locale: 'nl' }), 'oplossing binnen 2 dagen')
+	assert.equal(meterTerm(agreement, { locale: 'en' }), 'resolution within 2 days')
+	assert.equal(meterTerm({ kind: 'firstResponse', duration: 'PT4H', progress: 10 }, { locale: 'nl' }), 'eerste reactie binnen 4 uur')
+	assert.equal(meterTerm({ kind: 'firstResponse', duration: 'PT1H', progress: 10 }, { locale: 'en' }), 'first response within 1 hour')
+	assert.equal(meterTerm({ kind: 'acknowledgement', duration: 'PT30M', progress: 10 }, { locale: 'nl' }), 'ontvangstbevestiging binnen 30 minuten')
+	// No kind, an unknown kind, a duration of two units or no meter: no words.
+	for (const none of [{ progress: 5 }, { kind: 'x', duration: 'P2D', progress: 5 }, { kind: 'resolution', duration: 'P1DT2H', progress: 5 }, 40, { kind: 'resolution', duration: 'P2D' }]) {
+		assert.equal(meterTerm(none, { locale: 'nl' }), '', JSON.stringify(none))
+	}
+	assert.equal(meterPausedNote(agreement, { locale: 'nl' }), 'De klok staat stil zolang het op jou wacht.')
+	assert.equal(meterPausedNote(agreement, { locale: 'en' }), 'The clock stands still while it waits on you.')
+	assert.equal(meterPausedNote({ progress: 55 }, { locale: 'nl' }), '')
 })
 
 test('a meter column draws on the detail card too', () => {

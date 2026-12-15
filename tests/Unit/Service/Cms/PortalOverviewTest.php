@@ -73,7 +73,7 @@ class PortalOverviewTest extends TestCase {
 					'type'    => 'figures',
 					'display' => 'overEdge',
 					'figures' => [
-						['key' => 'uptime', 'label' => 'Uptime', 'empty' => 'Nog niet gemeten', 'empties' => ['en' => 'Not measured yet'], 'note' => 'deze maand'],
+						['key' => 'uptime', 'label' => 'Uptime', 'empty' => 'Nog niet gemeten', 'empties' => ['en' => 'Not measured yet'], 'note' => 'deze maand', 'emptyNote' => 'meting volgt', 'emptyNotes' => ['en' => 'measured soon']],
 						['label' => 'Open tickets', 'source' => ['app' => 'pipelinq', 'collection' => 'clientRequests', 'where' => ['field' => 'status', 'in' => ['new', 'open', '', ['x']]]]],
 						['label' => 'Volgende update', 'source' => ['app' => 'stackiq', 'collection' => 'clientEnvironments', 'field' => 'nextUpdate']],
 						['label' => 'No source app', 'source' => ['collection' => 'x']],
@@ -90,7 +90,7 @@ class PortalOverviewTest extends TestCase {
 					'type'    => 'figures',
 					'display' => 'overEdge',
 					'figures' => [
-						['key' => 'uptime', 'label' => 'Uptime', 'empty' => 'Nog niet gemeten', 'empties' => ['en' => 'Not measured yet'], 'note' => 'deze maand'],
+						['key' => 'uptime', 'label' => 'Uptime', 'empty' => 'Nog niet gemeten', 'empties' => ['en' => 'Not measured yet'], 'note' => 'deze maand', 'emptyNote' => 'meting volgt', 'emptyNotes' => ['en' => 'measured soon']],
 						['label' => 'Open tickets', 'source' => ['app' => 'pipelinq', 'collection' => 'clientRequests', 'where' => ['field' => 'status', 'in' => ['new', 'open']]]],
 						['label' => 'Volgende update', 'source' => ['app' => 'stackiq', 'collection' => 'clientEnvironments', 'field' => 'nextUpdate']],
 						['label' => 'No source app'],
@@ -100,6 +100,35 @@ class PortalOverviewTest extends TestCase {
 			$blocks
 		);
 	}//end testFiguresKeepTheirLabelEmptyValueAndSource()
+
+	/**
+	 * A detail block keeps the row it opens on and the fields it omits; other blocks do not.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-detail-block-on-the-overview-opens-on-one-record
+	 *
+	 * @return void
+	 */
+	public function testADetailBlockKeepsTheRowItOpensOnAndTheFieldsItOmits(): void {
+		$environments = ['app' => 'stackiq', 'collection' => 'clientEnvironments'];
+		$opensRow     = ['field' => 'status', 'in' => ['active', '', 3]];
+		$blocks       = (new PortalOverview())->project(
+			overview: [
+				['type' => 'detail', ...$environments, 'display' => 'pairs', 'opensRow' => $opensRow, 'omit' => ['kind', 'not valid!', 'hostingParty']],
+				['type' => 'collection', ...$environments, 'opensRow' => $opensRow, 'omit' => ['kind']],
+				['type' => 'detail', ...$environments, 'opensRow' => ['field' => '', 'in' => ['active']]],
+			]
+		);
+
+		$kept = ['opensRow' => ['field' => 'status', 'in' => ['active']], 'omit' => ['kind', 'hostingParty']];
+		$this->assertSame(
+			expected: [
+				['type' => 'detail', ...$environments, 'display' => 'pairs', ...$kept],
+				['type' => 'collection', ...$environments],
+				['type' => 'detail', ...$environments],
+			],
+			actual: $blocks
+		);
+	}//end testADetailBlockKeepsTheRowItOpensOnAndTheFieldsItOmits()
 
 	public function testAtMostMaxBlocksAndFiguresReachTheSite(): void {
 		$figures = array_fill(0, 10, ['label' => 'x']);
@@ -125,11 +154,11 @@ class PortalOverviewTest extends TestCase {
 	public function testTheClientPortalsDeclareTheirBoardsOverview(): void {
 		$expected = [
 			'mijn-conduction'   => [
-				['greeting', 'figures', 'collection', 'collection', 'tasks', 'inbox'],
+				['greeting', 'figures', 'detail', 'collection', 'tasks', 'inbox'],
 				['Omgeving', 'Tickets', 'Facturen', 'Volgende update'],
 			],
 			'mijn-commonground' => [
-				['greeting', 'figures', 'collection', 'collection', 'inbox'],
+				['greeting', 'figures', 'collection', 'collection'],
 				['Beschikbaarheid', 'Gebruikers', 'Opslag', 'Apps', 'Tickets'],
 			],
 		];

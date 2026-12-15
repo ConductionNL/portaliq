@@ -182,6 +182,7 @@ class PlainHelpersTest extends TestCase {
 		$this->assertSame('Gezondheid van je omgeving', $labels->label('nlOwnHealth'));
 		$this->assertSame('Beschikbaarheid van je omgeving', $labels->label('nlOwnAvailability'));
 		$this->assertSame('Laatste wijzigingen in je omgeving', $labels->label('nlOwnChanges'));
+		$this->assertSame('Gepland onderhoud van je omgeving', $labels->label('nlOwnMaintenance'));
 		$this->assertSame('Apps in je omgeving', $labels->label('nlOwnApps'));
 		$this->assertSame('Back-ups van je omgeving', $labels->label('nlOwnBackups'));
 		$this->assertSame('Opslag en gebruikers van je omgeving', $labels->label('nlOwnUsage'));

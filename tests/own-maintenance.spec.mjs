@@ -1,0 +1,103 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+//
+// (20 December 2026 is a Sunday; the board draws "za" from an older calendar.)
+// The next planned maintenance in one line (board commonground/PtTickets
+// "Storingen en onderhoud": "Gepland: zo 20 dec 02.00 uur, update naar
+// 33.0.2, 10 minuten.").
+//
+// @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-next-planned-maintenance
+
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+
+const { nextWindow, plannedLine } = await import('../src/site/widgets/nlOwnMaintenance/maintenance.js')
+const { default: strings } = await import('../src/site/components/mijn/strings.js')
+
+/**
+ * A translator over the mijn strings, as mijnTranslator does without a site catalogue.
+ *
+ * @param {string} lang The language.
+ * @return {(key: string, vars?: object) => string} The translator.
+ */
+function trIn(lang) {
+	return (key, vars) => {
+		let text = strings[lang][key] ?? key
+		for (const [name, value] of Object.entries(vars || {})) {
+			text = text.split(`{${name}}`).join(String(value))
+		}
+		return text
+	}
+}
+
+// Local time, so the line reads the same in every time zone the test runs in.
+const at = (y, m, d, h, min) => new Date(y, m - 1, d, h, min).toISOString()
+const now = new Date(2026, 11, 15, 9, 0)
+
+const window = {
+	environment: 'env-1',
+	title: 'Maandelijkse update',
+	startsAt: at(2026, 12, 20, 2, 0),
+	endsAt: at(2026, 12, 20, 2, 10),
+	changes: [
+		{ target: 'opencatalogi', fromVersion: '2.3.0', toVersion: '2.4.0' },
+		{ target: 'nextcloud', fromVersion: '33.0.1', toVersion: '33.0.2' },
+	],
+	downtimeMinutes: 10,
+	status: 'planned',
+}
+
+test('the line reads as the board in Dutch and English', () => {
+	assert.equal(plannedLine(window, trIn('nl'), 'nl'), 'Gepland: zo 20 dec 02.00 uur, update naar 33.0.2, 10 minuten.')
+	assert.equal(plannedLine(window, trIn('en'), 'en'), 'Planned: Sun 20 Dec 02:00, update to 33.0.2, 10 minutes.')
+})
+
+test('without a Nextcloud update the title says what; downtime words', () => {
+	const own = { ...window, changes: [], downtimeMinutes: 0 }
+	assert.equal(plannedLine(own, trIn('nl'), 'nl'), 'Gepland: zo 20 dec 02.00 uur, maandelijkse update, zonder onderbreking.')
+	assert.equal(plannedLine({ ...own, downtimeMinutes: 1 }, trIn('nl'), 'nl'), 'Gepland: zo 20 dec 02.00 uur, maandelijkse update, 1 minuut.')
+	assert.equal(plannedLine({ ...own, downtimeMinutes: null }, trIn('nl'), 'nl'), 'Gepland: zo 20 dec 02.00 uur, maandelijkse update.')
+})
+
+test('no window says nothing is planned', () => {
+	assert.equal(plannedLine(null, trIn('nl'), 'nl'), 'Geen onderhoud gepland.')
+	assert.equal(plannedLine(null, trIn('en'), 'en'), 'No maintenance planned.')
+})
+
+test('the next window is the earliest planned one not yet over', () => {
+	const rows = [
+		{ ...window, startsAt: at(2026, 12, 27, 2, 0), endsAt: at(2026, 12, 27, 3, 0), title: 'later' },
+		{ ...window, title: 'next' },
+		{ ...window, startsAt: at(2026, 12, 10, 2, 0), endsAt: at(2026, 12, 10, 3, 0), title: 'over' },
+		{ ...window, startsAt: at(2026, 12, 16, 2, 0), status: 'cancelled', title: 'cancelled' },
+		{ ...window, startsAt: at(2026, 12, 15, 8, 0), endsAt: at(2026, 12, 15, 10, 0), status: 'completed', title: 'done' },
+		{ ...window, startsAt: 'no date', title: 'broken' },
+		null,
+	]
+	assert.equal(nextWindow(rows, '', now).title, 'next')
+	// Running now and still planned: it is the next one.
+	const running = { ...window, startsAt: at(2026, 12, 15, 8, 30), endsAt: at(2026, 12, 15, 9, 30), title: 'running' }
+	assert.equal(nextWindow([...rows, running], '', now).title, 'running')
+	// The route names an environment: only its windows.
+	assert.equal(nextWindow(rows, 'env-2', now), null)
+	assert.equal(nextWindow([{ ...window, environment: 'env-2', title: 'other' }, ...rows], 'env-2', now).title, 'other')
+	assert.equal(nextWindow(null, '', now), null)
+})
+
+test('every word the line uses is in all four languages, without em-dashes', () => {
+	const keys = ['Planned: {what}.', 'No maintenance planned.', '{day} {time}', '{hours}:{minutes}', 'update to {version}', '{count} minutes', '1 minute', 'without downtime']
+	for (const lang of ['nl', 'en', 'fr', 'de']) {
+		for (const key of keys) {
+			assert.ok(key in strings[lang], `${lang} lacks "${key}"`)
+			assert.ok(!strings[lang][key].includes('—'), `${lang} "${key}" has an em-dash`)
+		}
+	}
+})
+
+test('the widget is a public site widget with a loader and a label', () => {
+	const loaders = readFileSync(new URL('../src/site/widgets/loaders.js', import.meta.url), 'utf8')
+	assert.match(loaders, /nlOwnMaintenance: \(\) => import\('\.\/nlOwnMaintenance\/NlOwnMaintenance\.vue'\)/)
+	const labels = readFileSync(new URL('../src/lib/widgetLabels.js', import.meta.url), 'utf8')
+	assert.match(labels, /nlOwnMaintenance: 'Gepland onderhoud van je omgeving'/)
+})

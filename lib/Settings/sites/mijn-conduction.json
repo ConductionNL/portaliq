@@ -55,6 +55,27 @@
 				}
 			}
 		},
+		"inboxSplit": {
+			"tabs": [
+				"all",
+				"unread"
+			],
+			"tabNames": {
+				"all": "Alles",
+				"unread": "Ongelezen"
+			},
+			"tabNamesByLanguage": {
+				"en": {
+					"all": "All",
+					"unread": "Unread"
+				}
+			},
+			"itemSender": true,
+			"fromLine": true,
+			"bodyBubble": true,
+			"reply": true,
+			"endActions": false
+		},
 		"headerTools": {
 			"accountMenu": true,
 			"notifications": "/mijn/inbox"
@@ -67,7 +88,22 @@
 			"--pq-heading-eyebrow-mark-color": "#f36c21"
 		},
 		"texts": {
+			"en": {
+				"Adres": "Address",
+				"Pakket": "Package",
+				"Nextcloud-versie": "Nextcloud version",
+				"Gebruikers": "Users",
+				"Actief": "Active",
+				"Opgeschort": "Suspended",
+				"Wacht op uw reactie": "Waiting for your reply"
+			},
 			"nl": {
+				"Wacht op uw reactie": "Wacht op je reactie",
+				"Verzoeken van uw organisatie": "Verzoeken van je organisatie",
+				"Klachten van uw organisatie": "Klachten van je organisatie",
+				"Namens uw organisatie": "Namens je organisatie",
+				"Een verzoek indienen namens uw organisatie": "Een verzoek indienen namens je organisatie",
+				"Een klacht indienen namens uw organisatie": "Een klacht indienen namens je organisatie",
 				"You wrote": "Je schreef",
 				"Finish your application {name}": "Maak je aanvraag {name} af",
 				"You have nothing to do right now.": "Je hoeft nu niets te doen.",
@@ -577,15 +613,31 @@
 				]
 			},
 			{
-				"type": "collection",
+				"type": "detail",
 				"app": "stackiq",
 				"collection": "clientEnvironments",
 				"label": "Je omgeving",
 				"labels": {
 					"en": "Your environment"
 				},
-				"display": "list",
-				"place": "main"
+				"display": "pairs",
+				"place": "main",
+				"opensRow": {
+					"field": "status",
+					"in": [
+						"active",
+						"suspended"
+					]
+				},
+				"omit": [
+					"kind",
+					"hostingParty",
+					"hostingLocation",
+					"supportTier",
+					"certificateValidUntil",
+					"backupSchedule",
+					"clientSince"
+				]
 			},
 			{
 				"type": "collection",
@@ -605,6 +657,10 @@
 			},
 			{
 				"type": "inbox",
+				"label": "Berichten",
+				"labels": {
+					"en": "Messages"
+				},
 				"place": "aside"
 			}
 		],
@@ -816,11 +872,21 @@
 					"en": "Details"
 				},
 				"fieldOrder": [
+					"reference",
 					"status",
 					"priority",
 					"category",
 					"occurredAt",
-					"handlerName"
+					"handlerName",
+					"followerNames",
+					"relations"
+				],
+				"kindRoutes": {
+					"environment": "/mijn/stackiq/clientEnvironments",
+					"agreement": "/mijn/pipelinq/contracts"
+				},
+				"apartFields": [
+					"relations"
 				]
 			}
 		],
@@ -837,6 +903,61 @@
 					"en": {
 						"title": "Your agreements",
 						"text": "First response | < 4 hours\nP1 resolved | < 8 hours\nP2 resolved | < 2 days\nAvailability | 99.9%"
+					}
+				}
+			},
+			{
+				"app": "pipelinq",
+				"collection": "clientRequests",
+				"type": "collection",
+				"place": "aside",
+				"display": "terms",
+				"title": "Deze maand",
+				"text": "Gemeld | {reported}\nOpgelost | {resolved}\nReactietijd | {replyTime}\nTevredenheid | {satisfaction}",
+				"counts": {
+					"reported": {
+						"since": {
+							"field": "occurredAt",
+							"period": "month"
+						}
+					},
+					"resolved": {
+						"where": {
+							"field": "status",
+							"in": [
+								"resolved",
+								"closed"
+							]
+						},
+						"since": {
+							"field": "occurredAt",
+							"period": "month"
+						}
+					},
+					"replyTime": {
+						"since": {
+							"field": "occurredAt",
+							"period": "month"
+						},
+						"average": {
+							"from": "occurredAt",
+							"to": "firstResponseAt"
+						}
+					},
+					"satisfaction": {
+						"since": {
+							"field": "occurredAt",
+							"period": "month"
+						},
+						"mean": {
+							"field": "satisfaction"
+						}
+					}
+				},
+				"translations": {
+					"en": {
+						"title": "This month",
+						"text": "Reported | {reported}\nResolved | {resolved}\nReply time | {replyTime}\nSatisfaction | {satisfaction}"
 					}
 				}
 			},
@@ -901,6 +1022,31 @@
 					"en": {
 						"title": "Back-ups",
 						"text": "Daily, kept for 30 days, encrypted, second data centre in the Netherlands. Restored within 4 hours."
+					}
+				}
+			}
+		],
+		"recordHeads": [
+			{
+				"collection": "clientRequests",
+				"app": "pipelinq",
+				"meta": "{reference}",
+				"intro": "Gemeld op {occurredAt}. Behandeld door {handlerName}.",
+				"buttons": [
+					{
+						"action": "resolveRequest",
+						"label": "Zet op opgelost",
+						"translations": {
+							"en": {
+								"label": "Mark as resolved"
+							}
+						},
+						"secondary": true
+					}
+				],
+				"translations": {
+					"en": {
+						"intro": "Reported on {occurredAt}. Handled by {handlerName}."
 					}
 				}
 			}
@@ -1471,14 +1617,36 @@
 						}
 					},
 					{
+						"id": "mc-team-account",
+						"widgetKey": "nlOwnAccount",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 3,
+						"props": {
+							"label": "Je account"
+						}
+					},
+					{
 						"id": "mc-team-03",
 						"widgetKey": "nlOwnTeam",
 						"gridX": 0,
-						"gridY": 2,
+						"gridY": 5,
 						"gridWidth": 8,
 						"gridHeight": 6,
 						"props": {
 							"label": "Team"
+						}
+					},
+					{
+						"id": "mc-team-notices",
+						"widgetKey": "nlOwnNotices",
+						"gridX": 0,
+						"gridY": 11,
+						"gridWidth": 4,
+						"gridHeight": 3,
+						"props": {
+							"label": "Meldingen"
 						}
 					}
 				]
@@ -1519,14 +1687,36 @@
 						}
 					},
 					{
+						"id": "mc-team-en-account",
+						"widgetKey": "nlOwnAccount",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 3,
+						"props": {
+							"label": "Your account"
+						}
+					},
+					{
 						"id": "mc-team-en-03",
 						"widgetKey": "nlOwnTeam",
 						"gridX": 0,
-						"gridY": 2,
+						"gridY": 5,
 						"gridWidth": 8,
 						"gridHeight": 6,
 						"props": {
 							"label": "Team"
+						}
+					},
+					{
+						"id": "mc-team-en-notices",
+						"widgetKey": "nlOwnNotices",
+						"gridX": 0,
+						"gridY": 11,
+						"gridWidth": 4,
+						"gridHeight": 3,
+						"props": {
+							"label": "Notifications"
 						}
 					}
 				]

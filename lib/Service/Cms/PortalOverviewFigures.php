@@ -94,6 +94,7 @@ class PortalOverviewFigures {
 				...$label,
 				...$this->wording(entry: $figure, field: 'empty', plural: 'empties'),
 				...$this->wording(entry: $figure, field: 'note'),
+				...$this->wording(entry: $figure, field: 'emptyNote'),
 				...$this->wording(entry: $figure, field: 'state'),
 			];
 

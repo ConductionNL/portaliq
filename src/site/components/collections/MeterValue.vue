@@ -20,6 +20,11 @@
 			[`pq-meter--${tone}`]: tone !== '',
 		}"
 		data-testid="meter-value">
+		<!-- The agreed term, on a card only ("oplossing binnen 2 dagen"). -->
+		<span
+			v-if="!compact && term"
+			class="pq-meter__term"
+			data-testid="meter-term">{{ term }}</span>
 		<span
 			class="pq-meter__track"
 			role="meter"
@@ -32,11 +37,15 @@
 				:style="{ inlineSize: `${meter.progress}%` }" />
 		</span>
 		<span class="pq-meter__text" data-testid="meter-text">{{ text }}</span>
+		<span
+			v-if="!compact && note"
+			class="pq-meter__note"
+			data-testid="meter-note">{{ note }}</span>
 	</span>
 </template>
 
 <script>
-import { meterOf, meterText } from './cells.js'
+import { meterOf, meterPausedNote, meterTerm, meterText } from './cells.js'
 
 export default {
 	name: 'MeterValue',
@@ -54,6 +63,23 @@ export default {
 		/** @return {{progress: number, paused: boolean, state: string}|null} */
 		meter() {
 			return meterOf(this.value)
+		},
+
+		/** @return {string} The page language. */
+		lang() {
+			return (
+				this.locale || globalThis.document?.documentElement?.lang || 'nl'
+			)
+		},
+
+		/** @return {string} The agreed term, or ''. */
+		term() {
+			return meterTerm(this.value, { locale: this.lang })
+		},
+
+		/** @return {string} What a pause means, or ''. */
+		note() {
+			return meterPausedNote(this.value, { locale: this.lang })
 		},
 
 		/** @return {string} */
@@ -120,6 +146,16 @@ export default {
 
 .pq-meter--done .pq-meter__fill {
 	background: var(--nldesign-color-success, #2e7d32);
+}
+
+.pq-meter__term {
+	font-weight: 600;
+	color: var(--nldesign-color-text, inherit);
+}
+
+.pq-meter__note {
+	font-size: 0.8125rem;
+	color: var(--nldesign-color-text-muted, inherit);
 }
 
 .pq-meter__text {

@@ -32,6 +32,16 @@
 						"lede": "On working days we answer within four hours. Report an outage day and night: someone picks it up at once."
 					}
 				}
+			},
+			"stackiq:clientEnvironments": {
+				"eyebrow": "Omgeving en apps",
+				"lede": "Zet apps aan of uit. Een wijziging staat binnen een minuut in de werkplek.",
+				"translations": {
+					"en": {
+						"eyebrow": "Environment and apps",
+						"lede": "Turn apps on or off. A change reaches the workplace within a minute."
+					}
+				}
 			}
 		},
 		"headerTools": {
@@ -45,7 +55,22 @@
 			"--nldesign-color-page-background": "#f5f7fa"
 		},
 		"texts": {
+			"en": {
+				"Adres": "Address",
+				"Pakket": "Package",
+				"Nextcloud-versie": "Nextcloud version",
+				"Gebruikers": "Users",
+				"Actief": "Active",
+				"Opgeschort": "Suspended",
+				"Wacht op uw reactie": "Waiting for your reply"
+			},
 			"nl": {
+				"Wacht op uw reactie": "Wacht op je reactie",
+				"Verzoeken van uw organisatie": "Verzoeken van je organisatie",
+				"Klachten van uw organisatie": "Klachten van je organisatie",
+				"Namens uw organisatie": "Namens je organisatie",
+				"Een verzoek indienen namens uw organisatie": "Een verzoek indienen namens je organisatie",
+				"Een klacht indienen namens uw organisatie": "Een klacht indienen namens je organisatie",
 				"You wrote": "Je schreef",
 				"Finish your application {name}": "Maak je aanvraag {name} af",
 				"You have nothing to do right now.": "Je hoeft nu niets te doen.",
@@ -535,7 +560,7 @@
 			{
 				"type": "collection",
 				"app": "stackiq",
-				"collection": "clientEnvironments",
+				"collection": "clientEnvironmentChecks",
 				"label": "Gezondheid van je omgeving",
 				"labels": {
 					"en": "Health of your environment"
@@ -554,10 +579,6 @@
 				"display": "table",
 				"place": "main",
 				"limit": 5
-			},
-			{
-				"type": "inbox",
-				"place": "aside"
 			}
 		],
 		"blockLayout": [
@@ -604,22 +625,15 @@
 							]
 						},
 						{
-							"id": "resolved",
-							"label": "Opgelost",
+							"id": "closed",
+							"label": "Gesloten",
 							"labels": {
-								"en": "Resolved"
+								"en": "Closed"
 							},
 							"in": [
 								"resolved",
 								"closed"
 							]
-						},
-						{
-							"id": "all",
-							"label": "Alles",
-							"labels": {
-								"en": "All"
-							}
 						}
 					]
 				},
@@ -757,11 +771,21 @@
 					"en": "Details"
 				},
 				"fieldOrder": [
+					"reference",
 					"status",
 					"priority",
 					"category",
 					"occurredAt",
-					"handlerName"
+					"handlerName",
+					"followerNames",
+					"relations"
+				],
+				"kindRoutes": {
+					"environment": "/mijn/stackiq/clientEnvironments",
+					"agreement": "/mijn/pipelinq/contracts"
+				},
+				"apartFields": [
+					"relations"
 				]
 			}
 		],
@@ -801,6 +825,51 @@
 				}
 			},
 			{
+				"app": "pipelinq",
+				"collection": "clientRequests",
+				"type": "collection",
+				"place": "aside",
+				"title": "Storingen en onderhoud",
+				"text": "Eerdere storingen en al het onderhoud zie je bij [je omgeving](/mijn/stackiq/clientEnvironments).",
+				"widget": [
+					{
+						"widgetKey": "nlOwnHealth",
+						"props": {
+							"app": "stackiq",
+							"collection": "clientEnvironmentChecks",
+							"summaryOnly": true
+						}
+					},
+					{
+						"widgetKey": "nlOwnMaintenance",
+						"props": {
+							"app": "stackiq",
+							"collection": "clientMaintenance"
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"title": "Outages and maintenance",
+						"text": "Earlier outages and all maintenance are on [your environment](/mijn/stackiq/clientEnvironments)."
+					}
+				}
+			},
+			{
+				"app": "pipelinq",
+				"collection": "clientRequests",
+				"type": "collection",
+				"place": "aside",
+				"title": "Zelf oplossen",
+				"text": "[Een bestand terugzetten uit de back-up](/terugzetten)\n[Een gebruiker weer toegang geven](/gebruikers-en-groepen)\n[Een app aan- of uitzetten](/mijn/stackiq/clientEnvironments)",
+				"translations": {
+					"en": {
+						"title": "Fix it yourself",
+						"text": "[Restore a file from the back-up](/terugzetten)\n[Give a user access again](/gebruikers-en-groepen)\n[Turn an app on or off](/mijn/stackiq/clientEnvironments)"
+					}
+				}
+			},
+			{
 				"app": "stackiq",
 				"collection": "clientEnvironments",
 				"place": "aside",
@@ -834,6 +903,31 @@
 						"title": "Back-ups",
 						"text": "Kept | 30 days, 12 weeks, 12 months\nLocation | second data centre, the Netherlands",
 						"label": "Restore a file or folder"
+					}
+				}
+			}
+		],
+		"recordHeads": [
+			{
+				"collection": "clientRequests",
+				"app": "pipelinq",
+				"meta": "{reference}",
+				"intro": "Gemeld op {occurredAt}. Behandeld door {handlerName}.",
+				"buttons": [
+					{
+						"action": "resolveRequest",
+						"label": "Zet op opgelost",
+						"translations": {
+							"en": {
+								"label": "Mark as resolved"
+							}
+						},
+						"secondary": true
+					}
+				],
+				"translations": {
+					"en": {
+						"intro": "Reported on {occurredAt}. Handled by {handlerName}."
 					}
 				}
 			}
