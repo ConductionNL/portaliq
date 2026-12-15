@@ -3470,7 +3470,6 @@ page stays generic.
 - **WHEN** Wilma Brands opens Mijn gegevens
 - **THEN** that line stands under "Machtigingen en toestemmingen", as board zuidwaard/PtAccount, and reads "An authorisation you withdraw stops from that moment. What has already been applied for continues." in English
 
-
 #### Scenario: A line links inside its sentence
 - **GIVEN** a note line holds `[words](/route)` with an in-site route, or `[words](action:name)`
 - **WHEN** the note is drawn
@@ -3482,6 +3481,7 @@ page stays generic.
 - **WHEN** Esther van Dam opens MVZ-2026-1187
 - **THEN** "in gebreke stellen" opens the frequently asked questions, which answer "Wat kan ik doen als een besluit te laat is?", and "intrekken" opens the withdraw confirmation, though no "Aanvraag intrekken" button stands on the page
 - **AND** in English the same links read "notice of default" and "withdraw"
+
 ### Requirement: A portal may lay out the blocks an app contributes
 
 A portal MAY name `blockLayout`, at most twenty-four entries. An entry names its block by `type` and
@@ -4768,6 +4768,27 @@ For a contribution page with a published `portalPageGrid` (portal-mijn-page-grid
 - **GIVEN** a converted page whose `blockLayout` entry placed the documents `aside`
 - **WHEN** an editor restores the standard layout
 - **THEN** the documents stand in the side column again
+
+### Requirement: A column may draw its value as a meter
+
+A collection column MAY declare `render: meter`. Its value SHALL be read as a
+number from 0 to 100, or as an object with `progress` (0 to 100) and optional
+`paused` and `state`. The portal SHALL draw it as a bar with role `meter` and
+its words: the whole percentage, followed by the word for paused while
+`paused` is true. A value without a progress SHALL draw nothing. The same
+render SHALL apply on the detail card of a row.
+
+#### Scenario: A ticket waits on the customer
+
+- **GIVEN** a `clientRequests` column `agreement` with render `meter`
+- **WHEN** a row's agreement is `{progress: 55, paused: true}`
+- **THEN** the cell draws a bar filled to 55% and reads "55%, gepauzeerd" in Dutch
+
+#### Scenario: No agreement
+
+- **GIVEN** the same column
+- **WHEN** a row's agreement is `{}`
+- **THEN** the cell is empty and the detail card leaves the field out
 
 ## Non-Functional Requirements
 
