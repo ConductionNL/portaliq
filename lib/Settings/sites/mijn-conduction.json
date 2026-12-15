@@ -837,6 +837,7 @@
 					"en": "Details"
 				},
 				"fieldOrder": [
+					"reference",
 					"status",
 					"priority",
 					"category",
@@ -922,6 +923,31 @@
 					"en": {
 						"title": "Back-ups",
 						"text": "Daily, kept for 30 days, encrypted, second data centre in the Netherlands. Restored within 4 hours."
+					}
+				}
+			}
+		],
+		"recordHeads": [
+			{
+				"collection": "clientRequests",
+				"app": "pipelinq",
+				"meta": "{reference}",
+				"intro": "Gemeld op {occurredAt}. Behandeld door {handlerName}.",
+				"buttons": [
+					{
+						"action": "resolveRequest",
+						"label": "Zet op opgelost",
+						"translations": {
+							"en": {
+								"label": "Mark as resolved"
+							}
+						},
+						"secondary": true
+					}
+				],
+				"translations": {
+					"en": {
+						"intro": "Reported on {occurredAt}. Handled by {handlerName}."
 					}
 				}
 			}

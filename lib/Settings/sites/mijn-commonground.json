@@ -757,6 +757,7 @@
 					"en": "Details"
 				},
 				"fieldOrder": [
+					"reference",
 					"status",
 					"priority",
 					"category",
@@ -834,6 +835,31 @@
 						"title": "Back-ups",
 						"text": "Kept | 30 days, 12 weeks, 12 months\nLocation | second data centre, the Netherlands",
 						"label": "Restore a file or folder"
+					}
+				}
+			}
+		],
+		"recordHeads": [
+			{
+				"collection": "clientRequests",
+				"app": "pipelinq",
+				"meta": "{reference}",
+				"intro": "Gemeld op {occurredAt}. Behandeld door {handlerName}.",
+				"buttons": [
+					{
+						"action": "resolveRequest",
+						"label": "Zet op opgelost",
+						"translations": {
+							"en": {
+								"label": "Mark as resolved"
+							}
+						},
+						"secondary": true
+					}
+				],
+				"translations": {
+					"en": {
+						"intro": "Reported on {occurredAt}. Handled by {handlerName}."
 					}
 				}
 			}
