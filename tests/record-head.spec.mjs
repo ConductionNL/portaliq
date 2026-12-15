@@ -113,7 +113,7 @@ test('the ministry case head carries board PtCase\'s two buttons, and a head but
 	assert.match(page, /:opening="\s*item\.kind\s*===\s*'cta'(?:\s*\|\|\s*\(\s*item\.block\s*&&\s*item\.block\.behindButton,?\s*\))?\s*\?\s*openingFor\(\s*item,?\s*\)\s*:\s*null\s*"/)
 	assert.match(page, /headOpens: true/)
 	const block = read('src/site/components/c/ActionBlock.vue')
-	assert.match(block, /v-if="!block\.headOpens"/)
+	assert.match(block, /v-if="!block\.headOpens(?: && !alwaysOpen)?"/)
 	assert.match(block, /:preset="formPreset"/)
 	assert.match(block, /\$emit\('closed'\)/)
 })
