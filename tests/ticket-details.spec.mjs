@@ -42,6 +42,7 @@ for (const name of ['mijn-conduction', 'mijn-commonground']) {
 			const card = laid.blocks.find((block) => block.type === 'detail')
 			assert.equal(card.label, label)
 			assert.deepEqual(card.fieldOrder, [
+				'reference',
 				'status',
 				'priority',
 				'category',
