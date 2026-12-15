@@ -761,7 +761,8 @@
 					"priority",
 					"category",
 					"occurredAt",
-					"handlerName"
+					"handlerName",
+					"followerNames"
 				]
 			}
 		],
