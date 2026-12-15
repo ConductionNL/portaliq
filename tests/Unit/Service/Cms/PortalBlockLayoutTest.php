@@ -518,6 +518,7 @@ class PortalBlockLayoutTest extends TestCase {
 						'environment' => '/mijn/stackiq/clientEnvironments',
 						'away'        => 'https://example.org',
 						'twice'       => '//example.org',
+						'backslash'   => '/\\example.org',
 						'Bad kind'    => '/x',
 						'number'      => 7,
 					],

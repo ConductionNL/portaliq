@@ -112,7 +112,8 @@ class PortalBlockLayoutFacts {
 
 	/**
 	 * Where a link-rows field's rows lead, per kind: a kind word and an
-	 * in-site route (one leading slash, not two), at most ten.
+	 * in-site route (one leading slash, not two, no backslash: browsers read
+	 * '/\host' as '//host'), at most ten.
 	 *
 	 * @param mixed $routes The map as stored.
 	 *
@@ -132,7 +133,10 @@ class PortalBlockLayoutFacts {
 			}
 
 			$route = $this->text(value: $route);
-			if (str_starts_with($route, '/') === true && str_starts_with($route, '//') === false) {
+			if (str_starts_with($route, '/') === true
+				&& str_starts_with($route, '//') === false
+				&& str_contains($route, '\\') === false
+			) {
 				$kept[$kind] = $route;
 			}
 		}

@@ -34,14 +34,18 @@ export function isLinkRowsFieldOf(collection, field) {
 }
 
 /**
- * Whether a route is in this site: starts with one slash, not two.
+ * Whether a route is in this site: starts with one slash, not two, and holds
+ * no backslash (browsers read '/\host' as '//host').
  *
  * @param {unknown} route The route.
  * @return {boolean}
  */
 function inSite(route) {
 	return (
-		typeof route === 'string' && route.startsWith('/') && !route.startsWith('//')
+		typeof route === 'string' &&
+		route.startsWith('/') &&
+		!route.startsWith('//') &&
+		!route.includes('\\')
 	)
 }
 

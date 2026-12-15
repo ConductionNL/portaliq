@@ -77,6 +77,7 @@ test('a route out of the site is never kept', () => {
 			environment: '/omgeving',
 			away: 'https://example.org',
 			twice: '//example.org',
+			backslash: '/\\example.org',
 			'Bad kind': '/x',
 			number: 7,
 		}),
