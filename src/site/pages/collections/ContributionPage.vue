@@ -220,8 +220,9 @@
 						@navigate="$emit('navigate', $event)"
 						@action="openFromAction">
 						<GridFreeWidget
-							v-if="note.widget"
-							:widget="note.widget"
+							v-for="widget in note.widgets || []"
+							:key="widget.id"
+							:widget="widget"
 							:portal="String((portal && portal.slug) || '')" />
 					</BlockNote>
 				</template>
@@ -925,8 +926,9 @@
 						@navigate="$emit('navigate', $event)"
 						@action="openFromAction">
 						<GridFreeWidget
-							v-if="note.widget"
-							:widget="note.widget"
+							v-for="widget in note.widgets || []"
+							:key="widget.id"
+							:widget="widget"
 							:portal="String((portal && portal.slug) || '')" />
 					</BlockNote>
 				</template>

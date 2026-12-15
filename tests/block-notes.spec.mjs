@@ -529,13 +529,46 @@ test('mijn-commonground puts the environment state beside the tickets', () => {
 	assert.ok(note, 'the note is configured')
 	assert.equal(note.place, 'aside')
 	assert.equal(note.collection, 'clientRequests')
-	assert.equal(note.widget.widgetKey, 'nlOwnHealth')
-	assert.equal(note.widget.props.summaryOnly, true)
+	assert.equal(note.widget[0].widgetKey, 'nlOwnHealth')
+	assert.equal(note.widget[0].props.summaryOnly, true)
+	assert.equal(note.widget[1].widgetKey, 'nlOwnMaintenance')
+	assert.equal(note.widget[1].props.collection, 'clientMaintenance')
 	assert.equal(note.translations.en.title, 'Outages and maintenance')
 })
 
 test('the side column hands the note its widget', () => {
 	const page = read('src/site/pages/collections/ContributionPage.vue')
-	assert.match(page, /<GridFreeWidget\s+v-if="note\.widget"/)
+	assert.match(page, /<GridFreeWidget\s+v-for="widget in note\.widgets \|\| \[\]"/)
 	assert.match(read('src/site/components/mijn/BlockNote.vue'), /<slot \/>/)
+})
+
+// A side-column note may draw several live widgets in order (board
+// commonground/PtTickets "Storingen en onderhoud": the state, then the next
+// planned maintenance).
+// @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-several-live-widgets
+test('an aside note keeps a list of at most three widgets, in order', async () => {
+	const { asideNotesFor, noteWidgetsOf } = await import('../src/site/components/mijn/blockNotes.js')
+	const health = { widgetKey: 'nlOwnHealth', props: { summaryOnly: true } }
+	const next = { widgetKey: 'nlOwnMaintenance', props: { app: 'stackiq', collection: 'clientMaintenance' } }
+	const note = {
+		app: 'pipelinq',
+		collection: 'clientRequests',
+		type: 'collection',
+		place: 'aside',
+		title: 'Storingen en onderhoud',
+		widget: [health, { widgetKey: 'mijnCases' }, next],
+	}
+	const where = { app: 'pipelinq', blocks: [{ type: 'collection', collection: 'clientRequests' }] }
+	const [shown] = asideNotesFor([note], where, 'nl')
+	assert.deepEqual(shown.widgets.map((one) => one.widgetKey), ['nlOwnHealth', 'nlOwnMaintenance'])
+	assert.equal(shown.widget.widgetKey, 'nlOwnHealth')
+	// One widget still comes as a list of one.
+	assert.deepEqual(noteWidgetsOf({ widget: health }).map((one) => one.id), ['note-nlOwnHealth'])
+	// At most three; the same widget twice gets its own id.
+	assert.deepEqual(
+		noteWidgetsOf({ widget: [health, health, next, next] }).map((one) => one.id),
+		['note-nlOwnHealth', 'note-nlOwnHealth-2', 'note-nlOwnMaintenance'],
+	)
+	assert.deepEqual(noteWidgetsOf({ widget: [] }), [])
+	assert.deepEqual(noteWidgetsOf({}), [])
 })

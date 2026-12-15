@@ -109,7 +109,7 @@ class PortalBlockNotes {
 
 		$collection = $this->text(value: ($note['collection'] ?? ''), length: self::LABEL_LENGTH);
 		$words      = $this->words(words: $note);
-		$widget     = (new PortalNoteWidget())->project(widget: ($note['widget'] ?? null));
+		$widget     = (new PortalNoteWidget())->projectAll(widget: ($note['widget'] ?? null));
 		if (preg_match('/^[A-Za-z][A-Za-z0-9_-]*$/', $collection) !== 1
 			|| (isset($words['text']) === false && $widget === null)
 		) {

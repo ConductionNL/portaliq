@@ -14,6 +14,15 @@
 
 export default {
 	nl: {
+		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
+		'Planned: {what}.': 'Gepland: {what}.',
+		'No maintenance planned.': 'Geen onderhoud gepland.',
+		'{day} {time}': '{day} {time} uur',
+		'{hours}:{minutes}': '{hours}.{minutes}',
+		'update to {version}': 'update naar {version}',
+		'{count} minutes': '{count} minuten',
+		'1 minute': '1 minuut',
+		'without downtime': 'zonder onderbreking',
 		// site-nlds-widget-palette T9: a Mijn omgeving widget, signed out
 		'Sign in to see this.': 'Log in om dit te zien.',
 		'Sign in': 'Inloggen',
@@ -254,6 +263,15 @@ export default {
 		'{value} of {total} {label}': '{value} van {total} {label}',
 	},
 	en: {
+		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
+		'Planned: {what}.': 'Planned: {what}.',
+		'No maintenance planned.': 'No maintenance planned.',
+		'{day} {time}': '{day} {time}',
+		'{hours}:{minutes}': '{hours}:{minutes}',
+		'update to {version}': 'update to {version}',
+		'{count} minutes': '{count} minutes',
+		'1 minute': '1 minute',
+		'without downtime': 'without downtime',
 		'Sign in to see this.': 'Sign in to see this.',
 		'Sign in': 'Sign in',
 		'There is nothing to show here yet.': 'There is nothing to show here yet.',
@@ -485,6 +503,15 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	fr: {
+		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
+		'Planned: {what}.': 'Prévu : {what}.',
+		'No maintenance planned.': 'Aucune maintenance prévue.',
+		'{day} {time}': '{day} à {time}',
+		'{hours}:{minutes}': '{hours} h {minutes}',
+		'update to {version}': 'mise à jour vers {version}',
+		'{count} minutes': '{count} minutes',
+		'1 minute': '1 minute',
+		'without downtime': 'sans interruption',
 		'Sign in to see this.': 'Connectez-vous pour voir ceci.',
 		'Sign in': 'Se connecter',
 		'There is nothing to show here yet.': "Il n'y a encore rien à afficher ici.",
@@ -722,6 +749,15 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	de: {
+		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
+		'Planned: {what}.': 'Geplant: {what}.',
+		'No maintenance planned.': 'Keine Wartung geplant.',
+		'{day} {time}': '{day} um {time} Uhr',
+		'{hours}:{minutes}': '{hours}:{minutes}',
+		'update to {version}': 'Update auf {version}',
+		'{count} minutes': '{count} Minuten',
+		'1 minute': '1 Minute',
+		'without downtime': 'ohne Unterbrechung',
 		'Sign in to see this.': 'Melden Sie sich an, um dies zu sehen.',
 		'Sign in': 'Anmelden',
 		'There is nothing to show here yet.': 'Hier gibt es noch nichts anzuzeigen.',
