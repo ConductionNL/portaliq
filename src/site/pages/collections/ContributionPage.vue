@@ -153,6 +153,21 @@
 					{{ button.label }}
 				</button>
 			</div>
+			<!-- A head button that runs a row action on the open record (board
+			     conduction/PtTicket "Zet op opgelost") takes its step here. -->
+			<SlotHost
+				v-if="pending && pending.fromHead && headRecordCollection"
+				:key="pendingKey"
+				name="rowAction"
+				:dialog="pending.dialog"
+				:action="pending.action"
+				:collection="headRecordCollection"
+				:row="pending.row"
+				:api="api"
+				:t="tr"
+				:locale="lang"
+				@done="afterWrite(headRecordCollection)"
+				@close="headRowClosed" />
 			<!-- The record's name as an h2 only when the record is not the
 			     page's heading already: with no head buttons it read twice. -->
 			<h2
@@ -218,7 +233,13 @@
 						:level="sectionLevel"
 						:actions="openableActions"
 						@navigate="$emit('navigate', $event)"
-						@action="openFromAction" />
+						@action="openFromAction">
+						<GridFreeWidget
+							v-for="widget in note.widgets || []"
+							:key="widget.id"
+							:widget="widget"
+							:portal="String((portal && portal.slug) || '')" />
+					</BlockNote>
 				</template>
 				<template v-for="item in part.items" :key="item.index">
 					<RichTextBlock
@@ -920,7 +941,13 @@
 						:level="sectionLevel"
 						:actions="openableActions"
 						@navigate="$emit('navigate', $event)"
-						@action="openFromAction" />
+						@action="openFromAction">
+						<GridFreeWidget
+							v-for="widget in note.widgets || []"
+							:key="widget.id"
+							:widget="widget"
+							:portal="String((portal && portal.slug) || '')" />
+					</BlockNote>
 				</template>
 			</div>
 		</PartsFrame>
@@ -995,6 +1022,7 @@ import {
 	blockNoteFor,
 	noteActionOpens,
 	noteForRecord,
+	noteWithCounts,
 	notesAsk,
 } from '../../components/mijn/blockNotes.js'
 import { askBlockForRow, askBlockOf } from '../../components/mijn/caseMessages.js'
@@ -1044,7 +1072,7 @@ import {
 	readUnderMandate,
 } from './collectionLoader.js'
 import { hiddenWhenEmpty } from './hiddenWhenEmpty.js'
-import { resolveBlocks, withoutRecordWrites } from './pageBlocks.js'
+import { resolveBlocks, rowActionsOf, withoutRecordWrites } from './pageBlocks.js'
 import PartsFrame from './PartsFrame.js'
 import { showsRecordSwitcher } from './recordSwitcher.js'
 import { collectionsTranslator, pageLocale } from './translate.js'
@@ -1405,6 +1433,9 @@ export default {
 					},
 					this.lang,
 				)
+					// A note counting the rows of its collection on the page ("Deze maand").
+					.map((note) => noteWithCounts(note, this.countedRowsOf(note)))
+					.filter((note) => note !== null)
 					// A note filled from the open record: the term, who sees the case.
 					.map((note) =>
 						noteForRecord(note, this.activeRecord, {
@@ -1743,7 +1774,49 @@ export default {
 						item.kind === 'cta' && item.action && item.block?.action,
 				)
 				.map((item) => String(item.block.action))
-			return headButtons(head, this.lang, actions)
+			return headButtons(
+				head,
+				this.lang,
+				actions,
+				this.headRowActions.map((action) => String(action.id)),
+			)
+		},
+
+		/**
+		 * The collection of the open record, for a head button that runs one
+		 * of its row actions.
+		 *
+		 * @return {object|null}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		headRecordCollection() {
+			const id = this.recordPage?.collection || ''
+			return (
+				this.currentContribution?.collections?.find(
+					(c) => c && c.id === id,
+				) || null
+			)
+		},
+
+		/**
+		 * The row actions the open record offers to its head: updates and
+		 * endpoint actions whose `rowWhen` the record meets, none when the
+		 * record was read under a mandate.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		headRowActions() {
+			const record = this.activeRecord
+			const collection = this.headRecordCollection
+			if (!record || !collection || readUnderMandate(record)) {
+				return []
+			}
+			return rowActionsOf(this.currentContribution, collection).filter(
+				(action) =>
+					(action.type === 'update' || isEndpointRowAction(action))
+					&& offersRowAction(action, record),
+			)
 		},
 
 		backLabel() {
@@ -2092,6 +2165,31 @@ export default {
 		 * @return {Array<object>}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-block-on-a-record-page-may-narrow-its-rows-to-the-open-record
 		 */
+		/**
+		 * The loaded rows of the collection a counting note names, or null
+		 * while they are unknown (no block of it on screen, loading, failed).
+		 *
+		 * @param {object} note The note.
+		 * @return {Array<object>|null}
+		 * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+		 */
+		countedRowsOf(note) {
+			if (!note?.counts) {
+				return null
+			}
+			const item = this.visibleBlocks.find(
+				(one) => (one.collection?.id || one.block?.collection || '') === note.collection,
+			)
+			if (!item || !item.collection) {
+				return null
+			}
+			const loaded = this.loadedOf(item.collection)
+			if (!loaded || loaded.loading || loaded.failed === true || !Array.isArray(loaded.objects)) {
+				return null
+			}
+			return this.rowsOf(item)
+		},
+
 		rowsOf(item) {
 			const rows = narrowToRecord(
 				this.loadedOf(item.collection).objects,
@@ -2258,6 +2356,15 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
 		 */
 		openFromHead(button) {
+			if (button.row) {
+				const action = this.headRowActions.find(
+					(one) => String(one.id) === button.action,
+				)
+				if (action) {
+					this.runFromHead(button, action)
+				}
+				return
+			}
 			this.headPick = {
 				key: button.key,
 				action: button.action,
@@ -2265,6 +2372,57 @@ export default {
 				preset: button.preset,
 				n: (this.headPick?.n || 0) + 1,
 			}
+		},
+
+		/**
+		 * A head button's row action on the open record: an endpoint action or
+		 * an update that asks input opens its step under the head, a
+		 * transition without fields runs at once.
+		 *
+		 * @param {object} button The head button.
+		 * @param {object} action The resolved row action.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		async runFromHead(button, action) {
+			const row = this.activeRecord
+			if (
+				isEndpointRowAction(action)
+				|| (action.type === 'update' && asksInput(action))
+			) {
+				this.pending = {
+					collectionId: this.headRecordCollection?.id || '',
+					index: -1,
+					action,
+					row,
+					dialog: isEndpointRowAction(action) ? dialogFor(action) : 'form',
+					fromHead: button.key,
+				}
+				return
+			}
+			if (!this.loader) {
+				return
+			}
+			await this.loader.transition(action, row, this.headRecordCollection)
+		},
+
+		/**
+		 * A head button's step closed: focus goes back to its button.
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		headRowClosed() {
+			const key = this.pending?.fromHead
+			this.pending = null
+			if (!key) {
+				return
+			}
+			this.$nextTick(() => {
+				const ref = this.$refs[`headButton-${key}`]
+				const button = Array.isArray(ref) ? ref[0] : ref
+				button?.focus?.()
+			})
 		},
 
 		/**
@@ -3023,6 +3181,7 @@ export default {
 		pendingHere(item) {
 			return (
 				Boolean(this.pending)
+				&& !this.pending.fromHead
 				&& this.pending.collectionId === item.collection?.id
 				&& (this.pending.index === undefined
 					|| this.pending.index === item.index)

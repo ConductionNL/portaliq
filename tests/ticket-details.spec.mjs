@@ -3,8 +3,9 @@
 //
 // Board conduction/PtTicket 'Details': the ticket card under the heading
 // Details, its facts in the board's order (Status, Prioriteit, App, Gemeld,
-// Behandelaar). Configuration over the generic detail block in both client
-// portals; pipelinq projects priority and handlerName (pipelinq#5251, #5253).
+// Behandelaar, Volgers). Configuration over the generic detail block in both
+// client portals; pipelinq projects priority, handlerName (pipelinq#5251,
+// #5253) and followerNames (client-request-followers).
 //
 // @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-order-a-detail-blocks-facts-and-read-some-as-one
 
@@ -42,11 +43,13 @@ for (const name of ['mijn-conduction', 'mijn-commonground']) {
 			const card = laid.blocks.find((block) => block.type === 'detail')
 			assert.equal(card.label, label)
 			assert.deepEqual(card.fieldOrder, [
+				'reference',
 				'status',
 				'priority',
 				'category',
 				'occurredAt',
 				'handlerName',
+				'followerNames',
 				'relations',
 			])
 		}
