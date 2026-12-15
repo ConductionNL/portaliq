@@ -533,6 +533,14 @@
 						"note": "uptime in de laatste 90 dagen",
 						"notes": {
 							"en": "uptime in the last 90 days"
+						},
+						"source": {
+							"app": "stackiq",
+							"collection": "clientEnvironmentAvailability",
+							"field": "uptimePercent",
+							"aggregate": "mean",
+							"decimals": 2,
+							"suffix": "%"
 						}
 					},
 					{
@@ -606,8 +614,15 @@
 						},
 						"source": {
 							"app": "stackiq",
-							"collection": "clientEnvironments",
-							"field": "nextUpdate"
+							"collection": "clientMaintenance",
+							"field": "startsAt",
+							"aggregate": "soonest",
+							"where": {
+								"field": "status",
+								"in": [
+									"planned"
+								]
+							}
 						}
 					}
 				]

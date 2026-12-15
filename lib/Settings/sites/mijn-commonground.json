@@ -480,6 +480,14 @@
 						"note": "beschikbaar deze maand",
 						"notes": {
 							"en": "available this month"
+						},
+						"source": {
+							"app": "stackiq",
+							"collection": "clientEnvironmentAvailability",
+							"field": "uptimePercent",
+							"aggregate": "mean",
+							"decimals": 2,
+							"suffix": "%"
 						}
 					},
 					{
@@ -928,6 +936,16 @@
 				"translations": {
 					"en": {
 						"intro": "Reported on {occurredAt}. Handled by {handlerName}."
+					}
+				}
+			},
+			{
+				"collection": "clientEnvironments",
+				"app": "stackiq",
+				"meta": "Nextcloud {nextcloudVersion} · {hostingLocation} · pakket {packageName} · testomgeving {testHost}",
+				"translations": {
+					"en": {
+						"meta": "Nextcloud {nextcloudVersion} · {hostingLocation} · {packageName} package · test environment {testHost}"
 					}
 				}
 			}

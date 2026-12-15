@@ -102,6 +102,39 @@ class PortalOverviewTest extends TestCase {
 	}//end testFiguresKeepTheirLabelEmptyValueAndSource()
 
 	/**
+	 * A field figure keeps a known aggregate; decimals and suffix go with mean only.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
+	 *
+	 * @return void
+	 */
+	public function testAFieldFigureKeepsAKnownAggregate(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				[
+					'type'    => 'figures',
+					'figures' => [
+						['label' => 'Omgeving', 'source' => ['app' => 'stackiq', 'collection' => 'clientEnvironmentAvailability', 'field' => 'uptimePercent', 'aggregate' => 'mean', 'decimals' => 7, 'suffix' => '%']],
+						['label' => 'Volgende update', 'source' => ['app' => 'stackiq', 'collection' => 'clientMaintenance', 'field' => 'startsAt', 'aggregate' => 'soonest', 'decimals' => 2, 'suffix' => 'x', 'where' => ['field' => 'status', 'in' => ['planned']]]],
+						['label' => 'Unknown', 'source' => ['app' => 'stackiq', 'collection' => 'c', 'field' => 'f', 'aggregate' => 'sum']],
+						['label' => 'No field', 'source' => ['app' => 'stackiq', 'collection' => 'c', 'aggregate' => 'mean']],
+					],
+				],
+			]
+		);
+
+		$this->assertSame(
+			[
+				['label' => 'Omgeving', 'source' => ['app' => 'stackiq', 'collection' => 'clientEnvironmentAvailability', 'field' => 'uptimePercent', 'aggregate' => 'mean', 'decimals' => 3, 'suffix' => '%']],
+				['label' => 'Volgende update', 'source' => ['app' => 'stackiq', 'collection' => 'clientMaintenance', 'field' => 'startsAt', 'aggregate' => 'soonest', 'where' => ['field' => 'status', 'in' => ['planned']]]],
+				['label' => 'Unknown', 'source' => ['app' => 'stackiq', 'collection' => 'c', 'field' => 'f']],
+				['label' => 'No field', 'source' => ['app' => 'stackiq', 'collection' => 'c']],
+			],
+			$blocks[0]['figures']
+		);
+	}//end testAFieldFigureKeepsAKnownAggregate()
+
+	/**
 	 * A detail block keeps the row it opens on and the fields it omits; other blocks do not.
 	 *
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-detail-block-on-the-overview-opens-on-one-record

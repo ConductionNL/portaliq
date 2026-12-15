@@ -12,6 +12,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { asideNotesFor } from '../src/site/components/mijn/blockNotes.js'
+import { filledHead, recordHeadFor } from '../src/site/lib/recordHead.js'
 
 function site(name) {
 	return JSON.parse(
@@ -59,4 +60,30 @@ test('mijn-conduction heads the environment page with its organisation', () => {
 	const head = site('mijn-conduction').pageHeads['stackiq:clientEnvironments']
 	assert.equal(head.eyebrow, 'Omgeving · {organisationName}')
 	assert.equal(head.translations.en.eyebrow, 'Environment · {organisationName}')
+})
+
+test('Mijn commonground.nu heads the open environment with its data line (board commonground/PtEnvironment)', () => {
+	const heads = site('mijn-commonground').recordHeads
+	const head = recordHeadFor(heads, {
+		app: 'stackiq',
+		collection: 'clientEnvironments',
+	})
+	assert.ok(head)
+	const record = {
+		host: 'noorderwaard.commonground.nu',
+		nextcloudVersion: '33.0.1',
+		hostingLocation: 'Nederland',
+		packageName: 'Gemeente',
+		testHost: 'test.noorderwaard.commonground.nu',
+	}
+	assert.equal(
+		filledHead(head, record, 'nl').meta,
+		'Nextcloud 33.0.1 · Nederland · pakket Gemeente · testomgeving test.noorderwaard.commonground.nu',
+	)
+	assert.equal(
+		filledHead(head, { ...record, testHost: '' }, 'en').meta,
+		'Nextcloud 33.0.1 · Nederland · Gemeente package',
+		'a part whose field is empty is left out',
+	)
+	assert.doesNotMatch(JSON.stringify(head), /hostingParty|Centric/)
 })
