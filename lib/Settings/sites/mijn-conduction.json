@@ -1395,7 +1395,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Team van je organisatie",
+							"text": "Account en team",
 							"level": 1,
 							"eyebrow": "Account en team · {organisationName}"
 						}
@@ -1408,7 +1408,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Wie van je organisatie toegang heeft, welke rol die heeft en hoeveel plekken in gebruik zijn. Alleen een beheerder ziet en wijzigt dit.",
+							"text": "Wie uit jouw organisatie het portaal gebruikt en wat ze mogen. Alleen een beheerder nodigt uit en kent rollen toe.",
 							"lead": true
 						}
 					},
@@ -1443,7 +1443,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Your organisation's team",
+							"text": "Account and team",
 							"level": 1,
 							"eyebrow": "Account and team · {organisationName}"
 						}
@@ -1456,7 +1456,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
-							"text": "Who in your organisation has access, their role and how many seats are in use. Only an administrator sees and changes this.",
+							"text": "Who in your organisation uses the portal and what they may do. Only an administrator invites people and assigns roles.",
 							"lead": true
 						}
 					},
