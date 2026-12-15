@@ -138,5 +138,14 @@ returned), the resident gets 200 and the recorded shape (an empty list for a res
 outside every audience, the empty contact list), unknown ids answer 404 `not_found`
 (RSVP, sign-up, mark read, activity sign-up and withdraw, thread messages, post and
 read), and a thread with no recipient answers 403. The resident's signed-out bearer then
-opens no feed. Seeded events, news items and threads are not created here: they need a
-guardian-to-child link that dev-login does not give.
+opens no feed.
+
+Folder `40 seeded: a guardian audience` gives the resident the link dev-login does not:
+a `guardianAudienceFixture` row (school, group, child) created over the admin API. Then:
+a draft news item and event are not in the feed, a published item of the resident's school
+is (unread), one of another school is not and answers 404 on mark read, marking read twice
+answers 204 and leaves one receipt, an event RSVP for the resident's own child answers 204
+and shows as `myRsvp`, a second answer changes the one stored row, and a child that is not
+the resident's or an answer other than yes or no answers 404. Folder `80` deletes what the
+seeding made (event, news items, fixture) and checks the feed is empty again. Seeded
+threads and activities are still not created here.
