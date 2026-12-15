@@ -320,7 +320,13 @@ class PortalBlockNotes {
 				return null;
 			}
 
-			$values       = array_map(fn (mixed $value): string => (string) (is_scalar($value) === true ? $value : ''), array_slice(array_values($where['in']), 0, 12));
+			$values       = array_map(
+				fn (mixed $value): string => match (is_scalar($value)) {
+					true => (string) $value,
+					false => '',
+				},
+				array_slice(array_values($where['in']), 0, 12)
+			);
 			$one['where'] = ['field' => $where['field'], 'in' => $values];
 		}
 

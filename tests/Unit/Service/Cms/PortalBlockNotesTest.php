@@ -359,11 +359,13 @@ class PortalBlockNotesTest extends TestCase {
 	/**
 	 * The client portals' ticket list carries its side column (boards
 	 * conduction/PtTickets and commonground/PtTickets): the agreements as
-	 * rows, then the outage card whose button opens the new-ticket form.
+	 * rows, on Mijn Conduction this month's figures as terms, then the outage
+	 * card whose button opens the new-ticket form.
 	 *
 	 * @return void
 	 */
 	public function testTheClientPortalsPutTheirTicketSideColumnBesideTheList(): void {
+		$counts = ['mijn-conduction' => 3, 'mijn-commonground' => 2];
 		foreach (['mijn-conduction' => 'Je afspraken', 'mijn-commonground' => 'Reactietijden'] as $site => $agreements) {
 			$file  = json_decode((string) file_get_contents(__DIR__.'/../../../../lib/Settings/sites/'.$site.'.json'), true);
 			$notes = array_values(
@@ -373,7 +375,7 @@ class PortalBlockNotesTest extends TestCase {
 				)
 			);
 
-			$this->assertCount(expectedCount: 2, haystack: $notes, message: $site);
+			$this->assertCount(expectedCount: $counts[$site], haystack: $notes, message: $site);
 			foreach ($notes as $note) {
 				$this->assertSame(
 					expected: ['pipelinq', 'clientRequests', 'collection', 'aside'],
@@ -385,9 +387,63 @@ class PortalBlockNotesTest extends TestCase {
 			}
 
 			$this->assertSame(expected: [$agreements, 'rows'], actual: [$notes[0]['title'], $notes[0]['display']], message: $site);
-			$this->assertSame(expected: 'createRequest', actual: $notes[1]['action'], message: $site);
-			$this->assertSame(expected: 'Report an outage', actual: $notes[1]['translations']['en']['label'], message: $site);
+			$outage = $notes[(count($notes) - 1)];
+			$this->assertSame(expected: 'createRequest', actual: $outage['action'], message: $site);
+			$this->assertSame(expected: 'Report an outage', actual: $outage['translations']['en']['label'], message: $site);
+			if ($counts[$site] === 3) {
+				$this->assertSame(expected: ['Deze maand', 'terms'], actual: [$notes[1]['title'], $notes[1]['display']], message: $site);
+				$this->assertSame(expected: ['reported', 'resolved'], actual: array_keys($notes[1]['counts']), message: $site);
+			}
 		}
 	}//end testTheClientPortalsPutTheirTicketSideColumnBesideTheList()
+
+	/**
+	 * A side-column note keeps its well-formed counts; a malformed count is left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+	 */
+	public function testANoteKeepsItsWellFormedCounts(): void {
+		$notes = (new PortalBlockNotes())->project(
+			[
+				[
+					'collection' => 'clientRequests',
+					'place'      => 'aside',
+					'display'    => 'terms',
+					'title'      => 'Deze maand',
+					'text'       => "Gemeld | {reported}\nOpgelost | {resolved}",
+					'counts'     => [
+						'reported'  => ['since' => ['field' => 'occurredAt', 'period' => 'month']],
+						'resolved'  => [
+							'where' => ['field' => 'status', 'in' => ['resolved', 'closed']],
+							'since' => ['field' => 'occurredAt', 'period' => 'month'],
+						],
+						'yearly'    => ['since' => ['field' => 'occurredAt', 'period' => 'year']],
+						'bad name'  => [],
+						'emptyIn'   => ['where' => ['field' => 'status', 'in' => []]],
+						'badField'  => ['where' => ['field' => 'a b', 'in' => ['x']]],
+					],
+				],
+				[
+					'collection' => 'clientRequests',
+					'text'       => 'Geen telling',
+					'counts'     => ['only', 'a', 'list'],
+				],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				'reported' => ['since' => ['field' => 'occurredAt', 'period' => 'month']],
+				'resolved' => [
+					'where' => ['field' => 'status', 'in' => ['resolved', 'closed']],
+					'since' => ['field' => 'occurredAt', 'period' => 'month'],
+				],
+			],
+			actual: $notes[0]['counts']
+		);
+		$this->assertArrayNotHasKey(key: 'counts', array: $notes[1]);
+	}//end testANoteKeepsItsWellFormedCounts()
 
 }//end class
