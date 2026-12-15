@@ -126,3 +126,20 @@ test('a figure reads the collection of the app it names, or nothing', async () =
 	assert.equal(figureCollectionOf(null, contributions), null)
 	assert.equal(figureCollectionOf({ app: 'pipelinq', collection: 'clientRequests' }, null), null)
 })
+
+test('the overview\'s own tasks block is drawn by the overview, an app\'s by the app (env-portal-data-r5)', async () => {
+	const { declaredOverviewOf, ownTasksBlock } = await import('../src/site/components/mijn/home.js')
+	const { resolveBlocks } = await import('../src/site/pages/collections/pageBlocks.js')
+	const items = declaredOverviewOf(
+		[{ type: 'tasks', place: 'aside' }, { type: 'tasks', app: 'pipelinq', collection: 'myTasks' }],
+		[{ app: 'pipelinq', collections: [{ id: 'myTasks' }] }],
+	)
+	assert.equal(items.length, 2)
+	// The own block has no collection: as a contributed block it drew nothing.
+	assert.equal(resolveBlocks({ id: '__overview__', blocks: [items[0].block] }, null)[0].kind, 'none')
+	assert.equal(ownTasksBlock(items[0]), true)
+	assert.equal(ownTasksBlock(items[1]), false)
+	const { readFile: read } = await import('node:fs/promises')
+	const source = await read(new URL('../src/site/components/mijn/MijnHome.vue', import.meta.url), 'utf8')
+	assert.match(source, /v-else-if="ownsTasks\(item\)"/)
+})
