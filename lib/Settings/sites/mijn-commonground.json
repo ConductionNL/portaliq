@@ -795,6 +795,20 @@
 				}
 			},
 			{
+				"app": "pipelinq",
+				"collection": "clientRequests",
+				"type": "collection",
+				"place": "aside",
+				"title": "Zelf oplossen",
+				"text": "[Een bestand terugzetten uit de back-up](/terugzetten)\n[Een gebruiker weer toegang geven](/gebruikers-en-groepen)\n[Een app aan- of uitzetten](/mijn/stackiq/clientEnvironments)",
+				"translations": {
+					"en": {
+						"title": "Fix it yourself",
+						"text": "[Restore a file from the back-up](/terugzetten)\n[Give a user access again](/gebruikers-en-groepen)\n[Turn an app on or off](/mijn/stackiq/clientEnvironments)"
+					}
+				}
+			},
+			{
 				"app": "stackiq",
 				"collection": "clientEnvironments",
 				"place": "aside",
