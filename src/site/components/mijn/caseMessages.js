@@ -82,6 +82,8 @@ export function askBlockOf(block, tr) {
 		action: block.askAction,
 		withRecord: true,
 		label: block.askLabel || tr('Ask a question about this case'),
+		// The form stays open under the messages (blockLayout `askOpen`).
+		...(block.askOpen === true ? { open: true } : {}),
 	}
 }
 

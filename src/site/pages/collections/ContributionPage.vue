@@ -788,7 +788,7 @@
 			     above them (capability-rows-said-and-planned T07). -->
 					<template v-else-if="item.kind === 'messages'">
 						<SlotHost
-							v-if="item.action && askBlock(item)"
+							v-if="item.action && !askBelow(item) && askBlock(item)"
 							name="action"
 							:block="askBlock(item)"
 							:action="item.action"
@@ -809,6 +809,21 @@
 							:t="tr"
 							:locale="lang"
 							:reloadKey="messagesAsked[item.index] || 0" />
+						<!-- A reply form that stays open sits under the
+						     conversation, as board conduction/PtTicket draws it. -->
+						<SlotHost
+							v-if="item.action && askBelow(item) && askBlock(item)"
+							name="action"
+							:block="askBlock(item)"
+							:action="item.action"
+							:contribution="currentContribution"
+							:api="api"
+							:t="tr"
+							:locale="lang"
+							:portalHelp="(portal && portal.help) || null"
+							@created="
+								(object, written) => afterAsk(item, written)
+							" />
 					</template>
 
 					<InboxBlock
@@ -3075,6 +3090,18 @@ export default {
 				rowIdOf(this.detailRow(item)),
 			)
 			return ask ? this.withTitle(ask) : null
+		},
+
+		/**
+		 * Whether a messages block's ask stands under the messages: when
+		 * its form stays open (blockLayout `askOpen`), as a reply form.
+		 *
+		 * @param {object} item The messages item.
+		 * @return {boolean}
+		 * @spec openspec/changes/portal-ticket-reply-form-open/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-may-keep-its-reply-form-open-under-the-conversation
+		 */
+		askBelow(item) {
+			return item.block?.askOpen === true
 		},
 
 		/**

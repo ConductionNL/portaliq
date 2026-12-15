@@ -17,6 +17,7 @@
 // newest first with who wrote them, none dropped.
 
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { createPortalApi } from '../src/shared/portalApi.js'
 import {
@@ -227,4 +228,25 @@ test('a case without messages says so; a failed read says it failed', async () =
 	await block.load()
 	assert.equal(block.failed, true)
 	assert.equal(block.answer, null)
+})
+
+test('a messages block that keeps its ask open asks with an open cta', () => {
+	const nl = mijnTranslator(null, 'nl')
+	const block = { askAction: 'replyToRequest', askLabel: 'Je antwoord', askOpen: true }
+	assert.equal(askBlockOf(block, nl).open, true)
+	assert.equal(askBlockForRow(block, nl, 'r1').open, true)
+	assert.equal(askBlockForRow(block, nl, 'r1').record, 'r1')
+	assert.equal('open' in askBlockOf({ askAction: 'replyToRequest' }, nl), false)
+})
+
+test('the page puts an open reply form under the messages, a closed ask above them', () => {
+	const page = readFileSync(new URL('../src/site/pages/collections/ContributionPage.vue', import.meta.url), 'utf8')
+	const list = page.indexOf('<MessagesBlock')
+	const above = page.indexOf('item.action && !askBelow(item) && askBlock(item)')
+	const below = page.indexOf('item.action && askBelow(item) && askBlock(item)')
+	assert.ok(above > 0 && above < list, 'the closed ask stands above the messages')
+	assert.ok(below > list, 'the open reply form stands under the messages')
+	const action = readFileSync(new URL('../src/site/components/c/ActionBlock.vue', import.meta.url), 'utf8')
+	assert.match(action, /v-if="!block\.headOpens && !alwaysOpen"/)
+	assert.match(action, /v-if="open \|\| alwaysOpen"/)
 })

@@ -230,6 +230,19 @@ export function laidOut(block, entry, locale) {
 	if (form) {
 		changed.form = form
 	}
+	// A messages block whose reply form stays open under the conversation
+	// (board conduction/PtTicket 'Je antwoord' and 'Verstuur antwoord'), with
+	// its own label in the page language. Only a boolean true.
+	if (block.type === 'messages' && entry.askOpen === true) {
+		changed.askOpen = true
+	}
+	const askLabel =
+		block.type === 'messages'
+			? labelIn(entry, locale, 'askLabel', 'askLabels')
+			: ''
+	if (askLabel !== '') {
+		changed.askLabel = askLabel
+	}
 	// A detail block that opens on the first row meeting a condition until
 	// the resident picks one (zuidwaard/PtInvoices opens on the open invoice).
 	// A collection table drawn as a list reads its rows this way
