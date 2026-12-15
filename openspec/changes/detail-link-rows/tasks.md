@@ -6,4 +6,4 @@
 - [x] 1.4 mijn-conduction and mijn-commonground: `relations` last in Details, `environment` routed to `/mijn/stackiq/clientEnvironments`, `agreement` to `/mijn/pipelinq/contracts`.
 - [x] 1.5 Tests: tests/link-rows.spec.mjs, ticket-details, PortalBlockLayoutTest, CollectionFieldConfigNormaliserTest.
 - [x] 2.1 Its own section "Hoort bij" after the timeline: a detail block's `apartFields` (client blockLayout, server PortalBlockLayoutFacts); both client portals name `relations`.
-- [ ] 2.2 A hexagon icon per kind, as the board draws it.
+- [x] 2.2 A hexagon mark per row (LinkRowsValue): stacked pages for `environment` in the link colour, a document for `agreement`, a link for anything else, in the data badge's colours; hidden from screen readers.

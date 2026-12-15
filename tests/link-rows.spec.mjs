@@ -143,6 +143,12 @@ test('the detail card draws the rows: a link where the kind has a route, else te
 	)
 	assert.match(html, /zuiddrecht\.conduction\.cloud/)
 	assert.match(html, /<strong[^>]*>SLA Plus 2026<\/strong>/)
+	assert.equal(
+		(html.match(/class="pq-link-rows__mark" aria-hidden="true"/g) || []).length,
+		2,
+		'a hexagon mark per row, hidden from readers',
+	)
+	assert.match(html, /pq-link-rows__row--environment/)
 	assert.doesNotMatch(html, /\[object Object\]/)
 })
 

@@ -27,6 +27,5 @@ lines, but not as rows that lead somewhere. pipelinq now projects
   bij" is its own card under the timeline). Both client portals name
   `relations`.
 
-## Not in this change
-
-The board's hexagon icon per row.
+- Each row has the board's hexagon mark: stacked pages for an environment
+  (in the link colour), a document for an agreement, a link otherwise.
