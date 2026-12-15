@@ -86,7 +86,7 @@ test('a route out of the site is never kept', () => {
 	assert.deepEqual(kindRoutesIn(null), {})
 })
 
-test('mijn-conduction routes the ticket environment row to the environment page', () => {
+test('mijn-conduction routes the environment row to the environment page and the agreement row to the contracts', () => {
 	const site = JSON.parse(
 		readFileSync(
 			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
@@ -104,6 +104,7 @@ test('mijn-conduction routes the ticket environment row to the environment page'
 	const card = laid.blocks.find((block) => block.type === 'detail')
 	assert.deepEqual(card.kindRoutes, {
 		environment: '/mijn/stackiq/clientEnvironments',
+		agreement: '/mijn/pipelinq/contracts',
 	})
 	assert.equal(card.fieldOrder.at(-1), 'relations')
 })

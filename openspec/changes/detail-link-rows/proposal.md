@@ -20,7 +20,7 @@ lines, but not as rows that lead somewhere. pipelinq now projects
   most ten, client side and server side. A kind without a route reads as text.
   The app never chooses where a row leads, and never sends an id.
 - Both client portals put `relations` last in the ticket card's Details and
-  route `environment` to the environment page.
+  route `environment` to the environment page and `agreement` to the contracts page.
 
 ## Not in this change
 
