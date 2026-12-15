@@ -54,7 +54,10 @@ test('the widget is registered, signed-in only, and draws the board card', () =>
 		assert.ok(strings[lang]["Comes from your organisation's account."], lang)
 		assert.ok(strings[lang]['E-mail address'], lang)
 	}
-	assert.equal(strings.nl["Comes from your organisation's account."], 'Komt uit het account van je organisatie.')
+	assert.equal(
+		strings.nl["Comes from your organisation's account."],
+		'Komt uit het account van je organisatie.',
+	)
 })
 
 test('Mijn Conduction puts the account card above the team on /team in both languages', () => {

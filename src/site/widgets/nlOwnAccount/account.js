@@ -16,7 +16,10 @@
  * @return {string} The initials, in capitals.
  */
 export function initialsOf(name) {
-	const words = String(name || '').trim().split(/\s+/).filter(Boolean)
+	const words = String(name || '')
+		.trim()
+		.split(/\s+/)
+		.filter(Boolean)
 	if (words.length === 0) {
 		return ''
 	}
@@ -33,9 +36,7 @@ export function initialsOf(name) {
  * @return {{name: string, initials: string, subline: string, email: string}|null} The card.
  */
 export function accountCard(details, session) {
-	const name = String(
-		details?.displayName || session?.displayName || '',
-	).trim()
+	const name = String(details?.displayName || session?.displayName || '').trim()
 	if (name === '' || /^\d+$/.test(name)) {
 		return null
 	}

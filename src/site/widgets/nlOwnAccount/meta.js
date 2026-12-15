@@ -21,7 +21,9 @@ export const metaOf = {
 	sampleContent: {
 		label: 'Je account',
 	},
-	fields: [{ name: 'label', kind: 'string', label: 'Kop (alleen voor schermlezers)' }],
+	fields: [
+		{ name: 'label', kind: 'string', label: 'Kop (alleen voor schermlezers)' },
+	],
 	defaultSize: { gridWidth: 8, gridHeight: 3 },
 	scope: 'signedIn',
 }

@@ -18,16 +18,22 @@
 		:aria-label="label || null">
 		<SignInPrompt v-if="!signedIn" v-bind="promptProps" />
 		<div v-else-if="card" class="nl-own-account__card">
-			<span class="nl-own-account__hex" aria-hidden="true">{{ card.initials }}</span>
+			<span class="nl-own-account__hex" aria-hidden="true">{{
+				card.initials
+			}}</span>
 			<div class="nl-own-account__body">
 				<div class="nl-own-account__head">
-					<h2 class="nl-own-account__name" data-testid="nl-own-account-name">
+					<h2
+						class="nl-own-account__name"
+						data-testid="nl-own-account-name">
 						{{ card.name }}
 					</h2>
 					<span
 						v-if="card.subline"
 						class="nl-own-account__subline"
-						data-testid="nl-own-account-subline">{{ card.subline }}</span>
+						data-testid="nl-own-account-subline"
+						>{{ card.subline }}</span
+					>
 				</div>
 				<label v-if="card.email" class="nl-own-account__label">
 					{{ tr('E-mail address') }}
@@ -36,8 +42,10 @@
 						class="nl-own-account__field"
 						data-testid="nl-own-account-email"
 						:value="card.email"
-						readonly>
-					<span class="nl-own-account__help">{{ tr("Comes from your organisation's account.") }}</span>
+						readonly />
+					<span class="nl-own-account__help">{{
+						tr("Comes from your organisation's account.")
+					}}</span>
 				</label>
 			</div>
 		</div>
@@ -128,7 +136,10 @@ export default {
 		 * @spec openspec/specs/portal-profile/spec.md#requirement-you-see-your-own-account-req-ipp-001
 		 */
 		tr() {
-			return mijnTranslator(this.mijn?.t || null, this.mijn?.locale || this.locale)
+			return mijnTranslator(
+				this.mijn?.t || null,
+				this.mijn?.locale || this.locale,
+			)
 		},
 	},
 
@@ -229,7 +240,8 @@ export default {
 	width: 100%;
 	height: 44px;
 	padding: 0 14px;
-	border: 1px solid var(--nldesign-color-border-dark, var(--utrecht-color-grey-80, currentcolor));
+	border: 1px solid
+		var(--nldesign-color-border-dark, var(--utrecht-color-grey-80, currentcolor));
 	border-radius: 6px;
 	background: var(--nldesign-color-primary-light, transparent);
 	font: inherit;
