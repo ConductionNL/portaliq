@@ -28,6 +28,7 @@ namespace OCA\Portaliq\Service\ExampleSite;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Portaliq\Service\ObjectRowNormaliser;
 use OCA\Portaliq\Service\ObjectServiceLookup;
 use OCA\Portaliq\Service\PortalObjectWriter;
@@ -199,6 +200,45 @@ class ExampleSiteStore {
 
 		return $id;
 	}//end create()
+
+	/**
+	 * Save one existing row again, whole, under its id.
+	 *
+	 * The caller passes the full row (the stored one with its changes): the
+	 * store replaces the object, it does not merge.
+	 *
+	 * @param string               $schema The schema slug.
+	 * @param string               $id     The row's id.
+	 * @param array<string, mixed> $row    The row as it should be stored.
+	 *
+	 * @return bool True when OpenRegister saved it.
+	 *
+	 * @spec openspec/specs/example-site/spec.md#requirement-an-example-portal-may-name-a-logo-the-app-ships
+	 */
+	public function update(string $schema, string $id, array $row): bool {
+		$objectService = $this->objectService();
+		if ($objectService === null || $id === '') {
+			return false;
+		}
+
+		unset($row['@self']);
+		try {
+			$saved = $objectService->saveObject(
+				object: $row,
+				options: new ObjectSaveOptions(
+					target: new ObjectFindTarget(register: PortalRegisterContext::REGISTER, schema: $schema),
+					uuid: $id
+				),
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning('Portaliq: example site update failed', ['schema' => $schema, 'reason' => $e->getMessage()]);
+			return false;
+		}
+
+		return $saved !== null && $saved !== false;
+	}//end update()
 
 	/**
 	 * Delete one row by its id.
