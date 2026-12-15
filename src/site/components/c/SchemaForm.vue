@@ -838,9 +838,10 @@ export default {
 		 * @spec openspec/changes/action-draft-label/tasks.md#T2
 		 */
 		draftLabel() {
-			const own = typeof this.action.draftLabel === 'string'
-				? this.action.draftLabel.trim()
-				: ''
+			const own =
+				typeof this.action.draftLabel === 'string'
+					? this.action.draftLabel.trim()
+					: ''
 			return own || this.translate('Save and continue later')
 		},
 
