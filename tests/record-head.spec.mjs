@@ -103,6 +103,23 @@ test('head buttons: only for an action a call to action of the page runs, the fi
 	assert.deepEqual(headButtons(null, 'nl', ['replyToMessage']), [])
 })
 
+test('head buttons: a row action the open record offers runs on the record (board conduction/PtTicket "Zet op opgelost")', () => {
+	const head = {
+		collection: 'clientRequests',
+		buttons: [
+			{ action: 'resolveRequest', label: 'Zet op opgelost', translations: { en: { label: 'Mark as resolved' } }, secondary: true },
+			{ action: 'replyToRequest', label: 'Antwoorden' },
+		],
+	}
+	const both = headButtons(head, 'nl', ['replyToRequest'], ['resolveRequest'])
+	assert.deepEqual(both.map((b) => [b.label, b.row, b.primary]), [['Zet op opgelost', true, false], ['Antwoorden', false, true]])
+	assert.equal(headButtons(head, 'en', [], ['resolveRequest'])[0].label, 'Mark as resolved')
+	// A record that does not offer the action (already resolved) draws no button.
+	assert.deepEqual(headButtons(head, 'nl', [], []), [])
+	// Without the fourth argument the head reads as before.
+	assert.deepEqual(headButtons(head, 'nl', ['replyToRequest']).map((b) => b.row), [false])
+})
+
 test('the ministry case head carries board PtCase\'s two buttons, and a head button opens the call to action in place', () => {
 	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
 	const head = recordHeadFor(site.portal.recordHeads, { app: 'dossiq', collection: 'mijnZaken' })
