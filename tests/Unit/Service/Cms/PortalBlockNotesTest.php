@@ -359,13 +359,11 @@ class PortalBlockNotesTest extends TestCase {
 	/**
 	 * The client portals' ticket list carries its side column (boards
 	 * conduction/PtTickets and commonground/PtTickets): the agreements as
-	 * rows, on Mijn Conduction this month's figures as terms, then the outage
-	 * card whose button opens the new-ticket form.
+	 * rows, then the outage card whose button opens the new-ticket form.
 	 *
 	 * @return void
 	 */
 	public function testTheClientPortalsPutTheirTicketSideColumnBesideTheList(): void {
-		$counts = ['mijn-conduction' => 3, 'mijn-commonground' => 3];
 		foreach (['mijn-conduction' => 'Je afspraken', 'mijn-commonground' => 'Reactietijden'] as $site => $agreements) {
 			$file  = json_decode((string) file_get_contents(__DIR__.'/../../../../lib/Settings/sites/'.$site.'.json'), true);
 			$notes = array_values(
@@ -375,7 +373,14 @@ class PortalBlockNotesTest extends TestCase {
 				)
 			);
 
-			$this->assertCount(expectedCount: $counts[$site], haystack: $notes, message: $site);
+			// Mijn-conduction adds 'Deze maand', counted over the tickets (aside-note-counts);
+			// mijn-commonground adds 'Storingen en onderhoud' with the live state and 'Zelf oplossen'.
+			$expected = 3;
+			if ($site === 'mijn-commonground') {
+				$expected = 4;
+			}
+
+			$this->assertCount(expectedCount: $expected, haystack: $notes, message: $site);
 			foreach ($notes as $note) {
 				$this->assertSame(
 					expected: ['pipelinq', 'clientRequests', 'collection', 'aside'],
@@ -396,6 +401,55 @@ class PortalBlockNotesTest extends TestCase {
 			}
 		}
 	}//end testTheClientPortalsPutTheirTicketSideColumnBesideTheList()
+
+
+	/**
+	 * A side-column note may draw a live widget (board commonground/PtTickets
+	 * "Storingen en onderhoud"): a public key and plain props are kept, a
+	 * note with only a widget stands, anything else in it is dropped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+	 */
+	public function testAnAsideNoteKeepsAPublicWidgetWithPlainProps(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'collection' => 'clientRequests',
+					'place'      => 'aside',
+					'title'      => 'Storingen en onderhoud',
+					'widget'     => [
+						'widgetKey' => 'nlOwnHealth',
+						'props'     => [
+							'app'         => 'stackiq',
+							'summaryOnly' => true,
+							'limit'       => 3,
+							'nested'      => ['dropped'],
+							'bad name'    => 'dropped',
+						],
+					],
+				],
+				['collection' => 'clientRequests', 'widget' => ['widgetKey' => 'mijnCases']],
+				['collection' => 'clientRequests', 'widget' => ['nlOwnHealth']],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				[
+					'collection' => 'clientRequests',
+					'title'      => 'Storingen en onderhoud',
+					'place'      => 'aside',
+					'widget'     => [
+						'widgetKey' => 'nlOwnHealth',
+						'props'     => ['app' => 'stackiq', 'summaryOnly' => true, 'limit' => 3],
+					],
+				],
+			],
+			actual: $notes
+		);
+	}//end testAnAsideNoteKeepsAPublicWidgetWithPlainProps()
 
 	/**
 	 * A side-column note keeps its well-formed counts; a malformed count is left out.
@@ -445,5 +499,4 @@ class PortalBlockNotesTest extends TestCase {
 		);
 		$this->assertArrayNotHasKey(key: 'counts', array: $notes[1]);
 	}//end testANoteKeepsItsWellFormedCounts()
-
 }//end class
