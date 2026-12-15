@@ -50,6 +50,7 @@ for (const name of ['mijn-conduction', 'mijn-commonground']) {
 				'occurredAt',
 				'handlerName',
 				'followerNames',
+				'relations',
 			])
 		}
 	})

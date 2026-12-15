@@ -233,7 +233,13 @@
 						:level="sectionLevel"
 						:actions="openableActions"
 						@navigate="$emit('navigate', $event)"
-						@action="openFromAction" />
+						@action="openFromAction">
+						<GridFreeWidget
+							v-for="widget in note.widgets || []"
+							:key="widget.id"
+							:widget="widget"
+							:portal="String((portal && portal.slug) || '')" />
+					</BlockNote>
 				</template>
 				<template v-for="item in part.items" :key="item.index">
 					<RichTextBlock
@@ -572,6 +578,8 @@
 							:omit="item.block.omit || []"
 							:fieldOrder="item.block.fieldOrder || []"
 							:joinFacts="item.block.joinFacts || []"
+							:kindRoutes="item.block.kindRoutes || {}"
+							:apartFields="item.block.apartFields || []"
 							:t="tr"
 							:locale="lang"
 							@navigate="$emit('navigate', $event)"
@@ -933,7 +941,13 @@
 						:level="sectionLevel"
 						:actions="openableActions"
 						@navigate="$emit('navigate', $event)"
-						@action="openFromAction" />
+						@action="openFromAction">
+						<GridFreeWidget
+							v-for="widget in note.widgets || []"
+							:key="widget.id"
+							:widget="widget"
+							:portal="String((portal && portal.slug) || '')" />
+					</BlockNote>
 				</template>
 			</div>
 		</PartsFrame>

@@ -766,7 +766,15 @@
 					"category",
 					"occurredAt",
 					"handlerName",
-					"followerNames"
+					"followerNames",
+					"relations"
+				],
+				"kindRoutes": {
+					"environment": "/mijn/stackiq/clientEnvironments",
+					"agreement": "/mijn/pipelinq/contracts"
+				},
+				"apartFields": [
+					"relations"
 				]
 			}
 		],
@@ -802,6 +810,37 @@
 						"title": "Outage?",
 						"text": "Report an outage day and night with a ticket. Someone picks it up right away.",
 						"label": "Report an outage"
+					}
+				}
+			},
+			{
+				"app": "pipelinq",
+				"collection": "clientRequests",
+				"type": "collection",
+				"place": "aside",
+				"title": "Storingen en onderhoud",
+				"text": "Eerdere storingen en al het onderhoud zie je bij [je omgeving](/mijn/stackiq/clientEnvironments).",
+				"widget": [
+					{
+						"widgetKey": "nlOwnHealth",
+						"props": {
+							"app": "stackiq",
+							"collection": "clientEnvironmentChecks",
+							"summaryOnly": true
+						}
+					},
+					{
+						"widgetKey": "nlOwnMaintenance",
+						"props": {
+							"app": "stackiq",
+							"collection": "clientMaintenance"
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"title": "Outages and maintenance",
+						"text": "Earlier outages and all maintenance are on [your environment](/mijn/stackiq/clientEnvironments)."
 					}
 				}
 			},
