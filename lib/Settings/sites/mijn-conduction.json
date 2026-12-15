@@ -795,6 +795,23 @@
 						}
 					}
 				}
+			},
+			{
+				"type": "detail",
+				"collection": "clientRequests",
+				"app": "pipelinq",
+				"page": "organisationRequests",
+				"label": "Details",
+				"labels": {
+					"en": "Details"
+				},
+				"fieldOrder": [
+					"status",
+					"priority",
+					"category",
+					"occurredAt",
+					"handlerName"
+				]
 			}
 		],
 		"blockNotes": [
