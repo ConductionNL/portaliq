@@ -132,23 +132,30 @@ export function filledHead(head, record, locale) {
  * button whose action no call to action on the page runs is left out, so a
  * page that offers no write (a case read under a mandate) draws none.
  *
+ * A button may also name a row action the open record offers (`rowActions`,
+ * board conduction/PtTicket: "Zet op opgelost"): it runs that action on the
+ * record, as the record's own row button would, and is marked `row`.
+ *
  * @param {object|null} head The portal's head for the page.
  * @param {string} locale The page language.
  * @param {Array<string>} actions The actions the page's calls to action run.
- * @return {Array<{key: string, action: string, label: string, preset: object, primary: boolean}>} The buttons, the first one primary.
+ * @param {Array<string>} [rowActions] The row actions the open record offers.
+ * @return {Array<{key: string, action: string, label: string, preset: object, primary: boolean, row: boolean}>} The buttons, the first one primary.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
  */
-export function headButtons(head, locale, actions) {
+export function headButtons(head, locale, actions, rowActions = []) {
 	if (!head || !Array.isArray(head.buttons) || !Array.isArray(actions)) {
 		return []
 	}
 	const lang = String(locale || '')
+	const onRecord = Array.isArray(rowActions) ? rowActions : []
 	return head.buttons
 		.filter(
 			(button) =>
 				button
 				&& typeof button === 'object'
-				&& actions.includes(String(button.action || '')),
+				&& (actions.includes(String(button.action || ''))
+					|| onRecord.includes(String(button.action || ''))),
 		)
 		.map((button, i) => {
 			const all =
@@ -171,6 +178,10 @@ export function headButtons(head, locale, actions) {
 				primary: false,
 				// An outlined button even when it is the first (`secondary`).
 				secondary: button.secondary === true,
+				// Runs a row action on the open record, not a call to action.
+				row:
+					!actions.includes(String(button.action))
+					&& onRecord.includes(String(button.action)),
 			}
 		})
 		.filter((button) => button.label !== '')
