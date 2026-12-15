@@ -63,6 +63,7 @@ for (const [site, keys] of [
 			'pipelinq:contracts',
 			'shillinq:salesInvoices',
 			'pipelinq:organisationRequests',
+			'stackiq:clientEnvironments',
 		],
 	],
 	[
