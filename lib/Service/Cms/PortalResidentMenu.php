@@ -28,12 +28,19 @@ namespace OCA\Portaliq\Service\Cms;
 
 /**
  * Projects `residentMenu` on named keys: plain text, item names only, at
- * most 12 groups of 20 items, and at most 20 left-out items.
+ * most 12 groups of 20 items, and at most 60 left-out items.
  *
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-leave-items-out-of-the-resident-menu
  */
 class PortalResidentMenu {
+
+	/**
+	 * The most items a portal may leave out of the menu. A site that lays out
+	 * its own menu leaves out every app page its design has no place for, so
+	 * none is appended under its app's name (mijn-conduction: 42).
+	 */
+	public const MAX_LEFT_OUT = 60;
 
 	/**
 	 * The resident menu's card label, groups and left-out items, each only
@@ -207,8 +214,9 @@ class PortalResidentMenu {
 
 	/**
 	 * The items a portal leaves out of the menu: well-formed names, at most
-	 * 40, each once, never `overview` (resident-menu-leave-out). A portal on
-	 * an instance with many apps names more than 20 (Mijn Zuidwaard: 28).
+	 * 60, each once, never `overview` (resident-menu-leave-out). A portal on
+	 * an instance with many apps names more than 20 (Mijn Zuidwaard: 28; Mijn
+	 * Conduction 42, every app page its design has no place for).
 	 *
 	 * @param mixed $declared The declared list.
 	 *
@@ -223,7 +231,7 @@ class PortalResidentMenu {
 		}
 
 		$names = [];
-		foreach (array_slice($declared, 0, 40) as $item) {
+		foreach (array_slice($declared, 0, self::MAX_LEFT_OUT) as $item) {
 			if ($item !== 'overview' && $this->isName(item: $item) === true) {
 				$names[] = $item;
 			}
