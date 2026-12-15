@@ -757,6 +757,7 @@
 					"en": "Details"
 				},
 				"fieldOrder": [
+					"reference",
 					"status",
 					"priority",
 					"category",
