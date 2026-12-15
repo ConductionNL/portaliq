@@ -1022,8 +1022,8 @@ import {
 	blockNoteFor,
 	noteActionOpens,
 	noteForRecord,
-	noteWithCounts,
 	notesAsk,
+	noteWithCounts,
 } from '../../components/mijn/blockNotes.js'
 import { askBlockForRow, askBlockOf } from '../../components/mijn/caseMessages.js'
 import { eachRecordBlock, togetherRows } from '../../components/mijn/documents.js'
