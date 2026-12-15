@@ -4269,6 +4269,54 @@
                                     "description": "Where a side-column note stands among the blocks placed there: by default under them, or `top`, above them (board kvk/PtStatus \"Termijn\" over \"Afspraak\").",
                                     "example": "top"
                                 },
+                                "counts": {
+                                    "type": "object",
+                                    "title": "Counts",
+                                    "description": "Placeholders a side-column note counts over the rows of its collection on the page: each name maps to `{where?: {field, in}, since?: {field, period: month}}` and `{name}` in the text becomes the number. While the rows are unknown the note is not drawn (board conduction/PtTickets \"Deze maand\").",
+                                    "maxProperties": 8,
+                                    "additionalProperties": {
+                                        "type": "object",
+                                        "properties": {
+                                            "where": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "field": {
+                                                        "type": "string"
+                                                    },
+                                                    "in": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        },
+                                                        "maxItems": 12
+                                                    }
+                                                }
+                                            },
+                                            "since": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "field": {
+                                                        "type": "string"
+                                                    },
+                                                    "period": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "month"
+                                                        ]
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "example": {
+                                        "reported": {
+                                            "since": {
+                                                "field": "occurredAt",
+                                                "period": "month"
+                                            }
+                                        }
+                                    }
+                                },
                                 "figureNote": {
                                     "type": "string",
                                     "maxLength": 80,
@@ -4320,6 +4368,33 @@
                                     "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$",
                                     "description": "A note without a link route: its label draws as an outlined button that opens the call to action of the page with this action, as a record head button for that action does. Without such a head button on the page the note draws no button.",
                                     "example": "replyToMessage"
+                                },
+                                "widget": {
+                                    "type": "array",
+                                    "maxItems": 3,
+                                    "description": "In the side column (place aside): at most three live public site widgets the note draws in order under its title, above its text, such as the state of the visitor's own environment and then the next planned maintenance. `widgetKey` names the widget (nl...), `props` its fields as plain values. A key the public site does not know draws nothing. The reader also takes a single widget object written before this was a list.",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "widgetKey": {
+                                                "type": "string",
+                                                "pattern": "^nl[A-Z][A-Za-z0-9_]*$",
+                                                "maxLength": 80,
+                                                "example": "nlOwnHealth"
+                                            },
+                                            "props": {
+                                                "type": "object",
+                                                "example": {
+                                                    "app": "stackiq",
+                                                    "collection": "clientEnvironmentChecks",
+                                                    "summaryOnly": true
+                                                }
+                                            }
+                                        },
+                                        "required": [
+                                            "widgetKey"
+                                        ]
+                                    }
                                 }
                             },
                             "required": [
@@ -4950,6 +5025,30 @@
                                         "portalFacts",
                                         "assignedGroupPublicName",
                                         "portalFacts:Contact"
+                                    ]
+                                },
+                                "kindRoutes": {
+                                    "type": "object",
+                                    "maxProperties": 10,
+                                    "additionalProperties": {
+                                        "type": "string",
+                                        "pattern": "^/(?!/)[^\\\\]*$"
+                                    },
+                                    "description": "A detail block only: per kind of a link row (a field in format links), the in-site route its row opens, such as environment to /mijn/stackiq/clientEnvironments. A kind without a route draws as plain text. At most ten.",
+                                    "example": {
+                                        "environment": "/mijn/stackiq/clientEnvironments"
+                                    }
+                                },
+                                "apartFields": {
+                                    "type": "array",
+                                    "maxItems": 20,
+                                    "items": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,79}$"
+                                    },
+                                    "description": "A detail block only: fields drawn as a section of their own after the timeline instead of in the details card (board PtTicket 'Hoort bij').",
+                                    "example": [
+                                        "relations"
                                     ]
                                 },
                                 "joinFacts": {

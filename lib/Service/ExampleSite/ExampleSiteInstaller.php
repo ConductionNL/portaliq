@@ -144,13 +144,24 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	/**
 	 * Create the portal when the instance lacks it.
 	 *
+	 * A portal this site installed earlier gets the declared keys it does not
+	 * hold yet, such as a logo added to the declaration after the first
+	 * install: without that a reinstall never brought the new key to an
+	 * instance that already had the portal. A key it holds is never changed,
+	 * so what an administrator set stays; a portal that was there before the
+	 * install is not touched at all.
+	 *
 	 * @param ExampleSiteInstallRun $run The run.
 	 *
 	 * @return array{declared: int, created: int, kept: int, arrived: int} The counts.
+	 *
+	 * @spec openspec/changes/example-site-reinstall-completes-portal/specs/example-site/spec.md#requirement-a-reinstall-completes-the-portal-the-site-installed
 	 */
 	private function installPortal(ExampleSiteInstallRun $run): array {
 		$counts = ['declared' => 1, 'created' => 0, 'kept' => 1, 'arrived' => 0];
-		if ($this->rows->portal(slug: $run->slug) !== null) {
+		$stored = $this->rows->portal(slug: $run->slug);
+		if ($stored !== null) {
+			$this->completePortal(run: $run, stored: $stored);
 			return $counts;
 		}
 
@@ -164,6 +175,37 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 
 		return $counts;
 	}//end installPortal()
+
+	/**
+	 * Add the declared portal keys the stored portal lacks, when this site installed it.
+	 *
+	 * @param ExampleSiteInstallRun $run    The run.
+	 * @param array<string, mixed>  $stored The stored portal.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-site-reinstall-completes-portal/specs/example-site/spec.md#requirement-a-reinstall-completes-the-portal-the-site-installed
+	 */
+	private function completePortal(ExampleSiteInstallRun $run, array $stored): void {
+		$id = $this->store->idOf(row: $stored);
+		$recorded = (string) ($run->record['portal'] ?? '');
+		if ($id === '' || $recorded !== $id) {
+			return;
+		}
+
+		$missing = [];
+		foreach ($run->site['portal'] as $key => $value) {
+			if (array_key_exists($key, $stored) === false || $stored[$key] === null) {
+				$missing[$key] = $value;
+			}
+		}
+
+		if ($missing === []) {
+			return;
+		}
+
+		$this->store->update(schema: 'portal', id: $id, row: array_merge($stored, $missing));
+	}//end completePortal()
 
 	/**
 	 * Create the objects of one list that the instance lacks.

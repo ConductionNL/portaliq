@@ -96,7 +96,9 @@ for (const site of ['mijn-conduction', 'mijn-commonground']) {
 		const where = { app: 'pipelinq', blocks: [{ type: 'collection', collection: 'clientRequests' }, { type: 'action', collection: '' }] }
 		for (const locale of ['nl', 'en']) {
 			const aside = asideNotesFor(notes, where, locale)
-			assert.equal(aside.length, 2)
+			// mijn-conduction adds 'Deze maand' (aside-note-counts); mijn-commonground adds
+			// 'Storingen en onderhoud' with the live state and board commonground/PtTickets' 'Zelf oplossen' note.
+			assert.equal(aside.length, site === 'mijn-commonground' ? 4 : 3)
 			assert.equal(aside[0].display, 'rows')
 			assert.ok(aside[0].lines.length >= 2)
 			for (const line of aside[0].lines) {
