@@ -480,6 +480,14 @@
 						"note": "beschikbaar deze maand",
 						"notes": {
 							"en": "available this month"
+						},
+						"source": {
+							"app": "stackiq",
+							"collection": "clientEnvironmentAvailability",
+							"field": "uptimePercent",
+							"aggregate": "mean",
+							"decimals": 2,
+							"suffix": "%"
 						}
 					},
 					{
