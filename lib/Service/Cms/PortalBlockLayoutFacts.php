@@ -94,8 +94,43 @@ class PortalBlockLayoutFacts {
 			$out['joinFacts'] = array_slice($joins, 0, self::MAX_JOINS);
 		}
 
+		$routes = $this->kindRoutes(routes: ($entry['kindRoutes'] ?? null));
+		if ($routes !== []) {
+			$out['kindRoutes'] = $routes;
+		}
+
 		return $out;
 	}//end forEntry()
+
+	/**
+	 * Where a link-rows field's rows lead, per kind: a kind word and an
+	 * in-site route (one leading slash, not two), at most ten.
+	 *
+	 * @param mixed $routes The map as stored.
+	 *
+	 * @return array<string, string> The kept routes.
+	 *
+	 * @spec openspec/changes/detail-link-rows/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
+	 */
+	private function kindRoutes(mixed $routes): array {
+		if (is_array($routes) === false || array_is_list($routes) === true) {
+			return [];
+		}
+
+		$kept = [];
+		foreach ($routes as $kind => $route) {
+			if (is_string($kind) === false || preg_match('/^[a-z][A-Za-z0-9_-]{0,39}$/', $kind) !== 1) {
+				continue;
+			}
+
+			$route = $this->text(value: $route);
+			if (str_starts_with($route, '/') === true && str_starts_with($route, '//') === false) {
+				$kept[$kind] = $route;
+			}
+		}
+
+		return array_slice($kept, 0, 10, true);
+	}//end kindRoutes()
 
 	/**
 	 * The names of a fieldOrder: each a field or `<field>:<label>`, once, at

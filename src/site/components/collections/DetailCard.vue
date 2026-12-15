@@ -74,6 +74,35 @@
 				#[`value-${field.field}`]>
 				<MeterValue :value="detailRow[field.field]" :locale="locale" />
 			</template>
+			<!-- A `links` field draws its rows, each a title over one line
+			     (detail-link-rows, board conduction/PtTicket 'Hoort bij'). -->
+			<template
+				v-for="field in linkFields"
+				:key="field.field"
+				#[`value-${field.field}`]>
+				<ul class="pq-detail__link-rows" data-testid="detail-card-link-rows">
+					<li
+						v-for="(item, i) in field.rows"
+						:key="i"
+						class="pq-detail__link-row">
+						<a
+							v-if="item.route"
+							class="utrecht-link pq-detail__link-row-title"
+							:href="hrefOf(item.route)"
+							@click.prevent="$emit('navigate', item.route)"
+							>{{ item.title }}</a
+						>
+						<strong v-else class="pq-detail__link-row-title">{{
+							item.title
+						}}</strong>
+						<span
+							v-if="item.detail"
+							class="pq-detail__link-row-detail"
+							>{{ item.detail }}</span
+						>
+					</li>
+				</ul>
+			</template>
 		</DescriptionList>
 
 		<!-- A field of lines reads as a table with its totals under it
@@ -297,6 +326,7 @@ import {
 	orderedFields,
 } from './factList.js'
 import { isLineFieldOf, lineTable } from './lineTable.js'
+import { isLinkRowsFieldOf, linkRowsOf } from './linkRows.js'
 
 let uploadCounter = 0
 
@@ -398,6 +428,8 @@ export default {
 		fieldOrder: { type: Array, default: () => [] },
 		/** Facts read as one, `{field, facts, label, template}` (blockLayout `joinFacts`). */
 		joinFacts: { type: Array, default: () => [] },
+		/** Where a `links` field's rows lead, per kind (blockLayout `kindRoutes`). */
+		kindRoutes: { type: Object, default: () => ({}) },
 	},
 
 	emits: ['edit', 'action', 'navigate'],
@@ -511,21 +543,27 @@ export default {
 				// A field of facts reads as one fact each, in its place among
 				// the others (board rijkshuisstijl/PtCase 'Uw verzoek').
 				.flatMap((field) =>
-					isFactListFieldOf(this.collection, field.field)
-						? factEntries(field.field, row[field.field], context)
-						: [
-								{
-									...field,
-									text: templated(
-										formatCell(row[field.field], field.render, {
-											...context,
-											valueLabels: field.valueLabels,
-										}),
-										field.template,
-										row,
-									),
-								},
-							],
+					isLinkRowsFieldOf(this.collection, field.field)
+						? this.linkEntry(field, row[field.field])
+						: isFactListFieldOf(this.collection, field.field)
+							? factEntries(field.field, row[field.field], context)
+							: [
+									{
+										...field,
+										text: templated(
+											formatCell(
+												row[field.field],
+												field.render,
+												{
+													...context,
+													valueLabels: field.valueLabels,
+												},
+											),
+											field.template,
+											row,
+										),
+									},
+								],
 				)
 				.filter((field) => field.text !== '')
 			// Facts the block reads as one, and the block's order (board
@@ -547,7 +585,10 @@ export default {
 				key: field.field,
 				label: field.label,
 				value: field.text,
-				slot: field.render === 'qr' || field.render === 'meter',
+				slot:
+					field.render === 'qr'
+					|| field.render === 'meter'
+					|| field.render === 'links',
 			}))
 		},
 
@@ -565,6 +606,14 @@ export default {
 		 */
 		meterFields() {
 			return this.fields.filter((field) => field.render === 'meter')
+		},
+
+		/**
+		 * @return {Array<object>} The fields that render as link rows.
+		 * @spec openspec/changes/detail-link-rows/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
+		 */
+		linkFields() {
+			return this.fields.filter((field) => field.render === 'links')
 		},
 
 		/**
@@ -642,6 +691,39 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * A `links` field as one entry with its rows, or none without a row.
+		 *
+		 * @param {object} field The field.
+		 * @param {unknown} value The field's value.
+		 * @return {Array<object>}
+		 * @spec openspec/changes/detail-link-rows/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
+		 */
+		linkEntry(field, value) {
+			const rows = linkRowsOf(value, this.kindRoutes || {})
+			if (rows.length === 0) {
+				return []
+			}
+			return [
+				{
+					...field,
+					render: 'links',
+					rows,
+					text: rows.map((item) => item.title).join(', '),
+				},
+			]
+		},
+
+		/**
+		 * The href of an in-site route.
+		 *
+		 * @param {string} route The route.
+		 * @return {string}
+		 */
+		hrefOf(route) {
+			return siteHref(route)
+		},
+
 		/**
 		 * Open the card's edit form, as its own 'Change' does.
 		 *
@@ -772,6 +854,32 @@ export default {
 		--nldesign-website-record-link-text-decoration-line,
 		none
 	);
+}
+
+/* Board conduction/PtTicket 'Hoort bij': rows 12 apart, a title of 14 at
+   weight 600 over one line of 13 (detail-link-rows). */
+.pq-detail__link-rows {
+	display: flex;
+	flex-direction: column;
+	gap: var(--utrecht-space-block-sm, 0.75rem);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pq-detail__link-row {
+	display: flex;
+	flex-direction: column;
+}
+
+.pq-detail__link-row-title {
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+.pq-detail__link-row-detail {
+	font-size: 0.8125rem;
+	color: var(--utrecht-document-color-subtle, currentColor);
 }
 
 .pq-detail__fields {

@@ -15,6 +15,7 @@
 //
 // @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 
+import { kindRoutesIn } from '../components/collections/linkRows.js'
 import { actionFormIn } from './actionForm.js'
 
 /** Where a block may stand. `main` is where every block stands by default. */
@@ -277,6 +278,12 @@ export function laidOut(block, entry, locale) {
 	const joins = block.type === 'detail' ? joinFactsIn(entry.joinFacts, locale) : []
 	if (joins.length > 0) {
 		changed.joinFacts = joins
+	}
+	// Where a link-rows field's rows lead, per kind (detail-link-rows,
+	// board conduction/PtTicket 'Hoort bij'); a route out of the site is left out.
+	const kindRoutes = block.type === 'detail' ? kindRoutesIn(entry.kindRoutes) : {}
+	if (Object.keys(kindRoutes).length > 0) {
+		changed.kindRoutes = kindRoutes
 	}
 	return changed
 }

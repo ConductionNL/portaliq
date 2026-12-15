@@ -761,8 +761,12 @@
 					"priority",
 					"category",
 					"occurredAt",
-					"handlerName"
-				]
+					"handlerName",
+					"relations"
+				],
+				"kindRoutes": {
+					"environment": "/mijn/stackiq/clientEnvironments"
+				}
 			}
 		],
 		"blockNotes": [

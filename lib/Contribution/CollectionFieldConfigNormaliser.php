@@ -48,12 +48,14 @@ class CollectionFieldConfigNormaliser {
 	 * The display formats a field may ask for; `iban` writes an account
 	 * number in groups of four (board zuidwaard/PtAccount); `facts` reads a
 	 * list of `{label, labels?, value, render?}` as one fact each (board
-	 * rijkshuisstijl/PtCase 'Uw verzoek').
+	 * rijkshuisstijl/PtCase 'Uw verzoek'); `links` reads a list of
+	 * `{kind, title, detail?}` as link rows (board conduction/PtTicket 'Hoort bij').
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-a-detail-field-names-an-account-and-its-holder/tasks.md#task-1
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-hold-a-list-of-facts-each-read-as-a-fact-of-its-own
+	 * @spec openspec/changes/detail-link-rows/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
 	 */
-	private const FORMATS = ['nl-licence-plate', 'eur', 'lines', 'address', 'iban', 'facts'];
+	private const FORMATS = ['nl-licence-plate', 'eur', 'lines', 'address', 'iban', 'facts', 'links'];
 
 	/**
 	 * The render kinds a line column or a total may ask for.

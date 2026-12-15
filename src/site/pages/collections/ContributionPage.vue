@@ -557,6 +557,7 @@
 							:omit="item.block.omit || []"
 							:fieldOrder="item.block.fieldOrder || []"
 							:joinFacts="item.block.joinFacts || []"
+							:kindRoutes="item.block.kindRoutes || {}"
 							:t="tr"
 							:locale="lang"
 							@navigate="$emit('navigate', $event)"

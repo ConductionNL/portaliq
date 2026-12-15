@@ -1,0 +1,145 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+//
+// Board conduction/PtTicket 'Hoort bij': a detail field of `{kind, title,
+// detail}` reads as link rows; the site maps a kind to an in-site route.
+//
+// @spec openspec/changes/detail-link-rows/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
+
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import {
+	isLinkRowsFieldOf,
+	kindRoutesIn,
+	linkRowsOf,
+} from '../src/site/components/collections/linkRows.js'
+import { withBlockLayout } from '../src/site/lib/blockLayout.js'
+
+test('a field configured as links reads as link rows', () => {
+	const collection = {
+		fieldConfigs: { relations: { format: 'links' }, title: {} },
+	}
+	assert.equal(isLinkRowsFieldOf(collection, 'relations'), true)
+	assert.equal(isLinkRowsFieldOf(collection, 'title'), false)
+	assert.equal(isLinkRowsFieldOf({}, 'relations'), false)
+})
+
+test('a row takes its route from its kind, an unknown kind reads as text', () => {
+	const routes = kindRoutesIn({ environment: '/mijn/stackiq/clientEnvironments' })
+	assert.deepEqual(
+		linkRowsOf(
+			[
+				{
+					kind: 'environment',
+					title: ' OpenCatalogi 2.4.0 ',
+					detail: 'zuiddrecht.conduction.cloud',
+				},
+				{ kind: 'agreement', title: 'SLA Plus 2026' },
+			],
+			routes,
+		),
+		[
+			{
+				kind: 'environment',
+				title: 'OpenCatalogi 2.4.0',
+				detail: 'zuiddrecht.conduction.cloud',
+				route: '/mijn/stackiq/clientEnvironments',
+			},
+			{ kind: 'agreement', title: 'SLA Plus 2026', detail: '', route: null },
+		],
+	)
+})
+
+test('nothing raw reaches the page', () => {
+	assert.deepEqual(linkRowsOf('x'), [])
+	assert.deepEqual(linkRowsOf(null), [])
+	assert.deepEqual(
+		linkRowsOf([
+			null,
+			[],
+			'x',
+			{ kind: 'environment' },
+			{ title: 7 },
+			{ kind: 'Bad kind!', title: 'T' },
+		]),
+		[{ kind: '', title: 'T', detail: '', route: null }],
+	)
+	assert.equal(
+		linkRowsOf(Array.from({ length: 9 }, (_, i) => ({ title: `T${i}` }))).length,
+		5,
+	)
+})
+
+test('a route out of the site is never kept', () => {
+	assert.deepEqual(
+		kindRoutesIn({
+			environment: '/omgeving',
+			away: 'https://example.org',
+			twice: '//example.org',
+			'Bad kind': '/x',
+			number: 7,
+		}),
+		{ environment: '/omgeving' },
+	)
+	assert.deepEqual(kindRoutesIn(['/x']), {})
+	assert.deepEqual(kindRoutesIn(null), {})
+})
+
+test('mijn-conduction routes the ticket environment row to the environment page', () => {
+	const site = JSON.parse(
+		readFileSync(
+			new URL('../lib/Settings/sites/mijn-conduction.json', import.meta.url),
+			'utf8',
+		),
+	)
+	const page = {
+		id: 'organisationRequests',
+		blocks: [
+			{ type: 'collection', collection: 'clientRequests' },
+			{ type: 'detail', collection: 'clientRequests' },
+		],
+	}
+	const laid = withBlockLayout(page, site.portal.blockLayout, 'pipelinq', 'nl')
+	const card = laid.blocks.find((block) => block.type === 'detail')
+	assert.deepEqual(card.kindRoutes, {
+		environment: '/mijn/stackiq/clientEnvironments',
+	})
+	assert.equal(card.fieldOrder.at(-1), 'relations')
+})
+
+test('the detail card draws the rows: a link where the kind has a route, else text', async () => {
+	const { renderSfc } = await import('./support/render-sfc.mjs')
+	const html = await renderSfc('src/site/components/collections/DetailCard.vue', {
+		collection: {
+			id: 'clientRequests',
+			detail: { layout: 'card', fields: ['title', 'relations'] },
+			columns: [{ field: 'title', label: 'Onderwerp', render: 'text' }],
+			fieldConfigs: { relations: { label: 'Hoort bij', format: 'links' } },
+		},
+		row: {
+			id: 't1',
+			title: 'Woo-besluiten blijven op indexeren staan',
+			relations: [
+				{
+					kind: 'environment',
+					title: 'OpenCatalogi 2.4.0',
+					detail: 'zuiddrecht.conduction.cloud',
+				},
+				{ kind: 'agreement', title: 'SLA Plus 2026' },
+			],
+		},
+		kindRoutes: { environment: '/mijn/stackiq/clientEnvironments' },
+		t: (text) => text,
+		locale: 'nl-NL',
+	})
+	assert.match(html, /Hoort bij/)
+	assert.match(html, /data-testid="detail-card-link-rows"/)
+	assert.match(
+		html,
+		/<a[^>]*href="[^"]*\/mijn\/stackiq\/clientEnvironments"[^>]*>OpenCatalogi 2\.4\.0<\/a>/,
+	)
+	assert.match(html, /zuiddrecht\.conduction\.cloud/)
+	assert.match(html, /<strong[^>]*>SLA Plus 2026<\/strong>/)
+	assert.doesNotMatch(html, /\[object Object\]/)
+})

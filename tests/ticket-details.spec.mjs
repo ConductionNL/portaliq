@@ -47,6 +47,7 @@ for (const name of ['mijn-conduction', 'mijn-commonground']) {
 				'category',
 				'occurredAt',
 				'handlerName',
+				'relations',
 			])
 		}
 	})
