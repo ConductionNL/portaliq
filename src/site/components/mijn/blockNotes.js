@@ -788,7 +788,7 @@ const PERIODS = ['month']
 
 /**
  * A note's counts, well formed, or null: `{name: {where?: {field, in},
- * since?: {field, period}}}`. A count with a malformed part is left out.
+ * since?: {field, period}, average?: {from, to}}}`. A count with a malformed part is left out.
  *
  * @param {object|null|undefined} counts The note's `counts`.
  * @return {Record<string, object>|null} The counts, or null when none is left.
@@ -818,6 +818,13 @@ export function countsOf(counts) {
 			}
 			one.since = { field: since.field, period: since.period }
 		}
+		const average = spec.average
+		if (average !== undefined) {
+			if (!average || !FIELD_NAME.test(String(average.from || '')) || !FIELD_NAME.test(String(average.to || ''))) {
+				continue
+			}
+			one.average = { from: average.from, to: average.to }
+		}
 		out[name] = one
 	}
 	return Object.keys(out).length > 0 ? out : null
@@ -834,6 +841,18 @@ export function countsOf(counts) {
  * @return {number} The count.
  */
 export function countRows(rows, count, today) {
+	return rowsOf(rows, count, today).length
+}
+
+/**
+ * The rows a count takes (its `where` and `since`), as {@link countRows} counts them.
+ *
+ * @param {Array<object>} rows The collection's rows.
+ * @param {object} count The count.
+ * @param {Date} today Today.
+ * @return {Array<object>} The rows.
+ */
+function rowsOf(rows, count, today) {
 	const start = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1)
 	const end = Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 1)
 	return (Array.isArray(rows) ? rows : []).filter((row) => {
@@ -847,7 +866,53 @@ export function countRows(rows, count, today) {
 			}
 		}
 		return true
-	}).length
+	})
+}
+
+/**
+ * The mean time from `average.from` to `average.to` over a count's rows, in
+ * minutes, rounded; null when no row holds both moments (board
+ * conduction/PtTickets "Reactietijd": opened to first answer).
+ *
+ * @param {Array<object>} rows The collection's rows.
+ * @param {{from: string, to: string}} average The two moments.
+ * @param {object} count The count (its `where` and `since` pick the rows).
+ * @param {Date} today Today.
+ * @return {number|null} The minutes, or null.
+ * @spec openspec/changes/aside-note-average-duration/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-mean-time-between-two-moments-of-its-rows
+ */
+export function averageMinutes(rows, average, count, today) {
+	const spans = rowsOf(rows, count, today)
+		.map((row) => Date.parse(String(row?.[average.to] ?? '')) - Date.parse(String(row?.[average.from] ?? '')))
+		.filter((span) => Number.isFinite(span) && span >= 0)
+	if (spans.length === 0) {
+		return null
+	}
+	return Math.round(spans.reduce((sum, span) => sum + span, 0) / spans.length / 60000)
+}
+
+/**
+ * Minutes as the board writes a reply time: "1u 40" (nl), "1h 40", "35 min"
+ * under an hour, "2d 3u" from a day; '–' when nothing was measured.
+ *
+ * @param {number|null} minutes The minutes.
+ * @param {string} [locale] The site language.
+ * @return {string} The text.
+ */
+export function formatDuration(minutes, locale = '') {
+	if (minutes === null || !Number.isFinite(minutes)) {
+		return '–'
+	}
+	const hour = String(locale).toLowerCase().startsWith('nl') ? 'u' : 'h'
+	const day = 'd'
+	if (minutes < 60) {
+		return `${minutes} min`
+	}
+	if (minutes < 24 * 60) {
+		return `${Math.floor(minutes / 60)}${hour} ${String(minutes % 60).padStart(2, '0')}`
+	}
+	const hours = Math.round(minutes / 60)
+	return `${Math.floor(hours / 24)}${day} ${hours % 24}${hour}`
 }
 
 /**
@@ -859,10 +924,11 @@ export function countRows(rows, count, today) {
  * @param {object} note The note from {@link asideNotesFor}.
  * @param {Array<object>|null} rows The rows of the note's collection, or null when unknown.
  * @param {Date} [today] Today.
+ * @param {string} [locale] The site language, for an `average` count's words.
  * @return {object|null} The note to draw, or null.
  * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
  */
-export function noteWithCounts(note, rows, today = new Date()) {
+export function noteWithCounts(note, rows, today = new Date(), locale = '') {
 	if (!note?.counts) {
 		return note
 	}
@@ -871,7 +937,9 @@ export function noteWithCounts(note, rows, today = new Date()) {
 	}
 	const values = {}
 	for (const [name, count] of Object.entries(note.counts)) {
-		values[name] = String(countRows(rows, count, today))
+		values[name] = count.average
+			? formatDuration(averageMinutes(rows, count.average, count, today), locale)
+			: String(countRows(rows, count, today))
 	}
 	const fill = (line) => String(line).replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (all, name) => values[name] ?? all)
 	const out = { ...note, text: fill(note.text || '') }

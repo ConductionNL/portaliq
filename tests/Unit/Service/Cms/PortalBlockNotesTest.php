@@ -392,7 +392,7 @@ class PortalBlockNotesTest extends TestCase {
 			$this->assertSame(expected: 'Report an outage', actual: $outage['translations']['en']['label'], message: $site);
 			if ($counts[$site] === 3) {
 				$this->assertSame(expected: ['Deze maand', 'terms'], actual: [$notes[1]['title'], $notes[1]['display']], message: $site);
-				$this->assertSame(expected: ['reported', 'resolved'], actual: array_keys($notes[1]['counts']), message: $site);
+				$this->assertSame(expected: ['reported', 'resolved', 'replyTime'], actual: array_keys($notes[1]['counts']), message: $site);
 			}
 		}
 	}//end testTheClientPortalsPutTheirTicketSideColumnBesideTheList()
@@ -423,6 +423,12 @@ class PortalBlockNotesTest extends TestCase {
 						'bad name'  => [],
 						'emptyIn'   => ['where' => ['field' => 'status', 'in' => []]],
 						'badField'  => ['where' => ['field' => 'a b', 'in' => ['x']]],
+						'replyTime' => [
+							'since'   => ['field' => 'occurredAt', 'period' => 'month'],
+							'average' => ['from' => 'occurredAt', 'to' => 'firstResponseAt'],
+						],
+						'halfAvg'   => ['average' => ['from' => 'occurredAt']],
+						'badAvg'    => ['average' => ['from' => 'a b', 'to' => 'firstResponseAt']],
 					],
 				],
 				[
@@ -439,6 +445,10 @@ class PortalBlockNotesTest extends TestCase {
 				'resolved' => [
 					'where' => ['field' => 'status', 'in' => ['resolved', 'closed']],
 					'since' => ['field' => 'occurredAt', 'period' => 'month'],
+				],
+				'replyTime' => [
+					'since'   => ['field' => 'occurredAt', 'period' => 'month'],
+					'average' => ['from' => 'occurredAt', 'to' => 'firstResponseAt'],
 				],
 			],
 			actual: $notes[0]['counts']

@@ -1405,7 +1405,7 @@ export default {
 					this.lang,
 				)
 					// A note counting the rows of its collection on the page ("Deze maand").
-					.map((note) => noteWithCounts(note, this.countedRowsOf(note)))
+					.map((note) => noteWithCounts(note, this.countedRowsOf(note), new Date(), this.lang))
 					.filter((note) => note !== null)
 					// A note filled from the open record: the term, who sees the case.
 					.map((note) =>
