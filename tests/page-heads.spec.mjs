@@ -67,7 +67,11 @@ for (const [site, keys] of [
 	],
 	[
 		'mijn-commonground',
-		['shillinq:salesInvoices', 'pipelinq:organisationRequests'],
+		[
+			'shillinq:salesInvoices',
+			'pipelinq:organisationRequests',
+			'stackiq:clientEnvironments',
+		],
 	],
 ]) {
 	test(`${site} words its page heads with "je", in Dutch and English`, () => {
@@ -109,4 +113,10 @@ test('an own-area eyebrow names the signed-in organisation as the boards draw it
 		),
 	).portal.pageHeads
 	assert.equal(commonground['pipelinq:organisationRequests'].eyebrow, 'Tickets')
+	// Board commonground/PtEnvironment: the environment page's eyebrow.
+	assert.equal(commonground['stackiq:clientEnvironments'].eyebrow, 'Omgeving en apps')
+	assert.equal(
+		commonground['stackiq:clientEnvironments'].translations.en.eyebrow,
+		'Environment and apps',
+	)
 })
