@@ -604,22 +604,15 @@
 							]
 						},
 						{
-							"id": "resolved",
-							"label": "Opgelost",
+							"id": "closed",
+							"label": "Gesloten",
 							"labels": {
-								"en": "Resolved"
+								"en": "Closed"
 							},
 							"in": [
 								"resolved",
 								"closed"
 							]
-						},
-						{
-							"id": "all",
-							"label": "Alles",
-							"labels": {
-								"en": "All"
-							}
 						}
 					]
 				},
