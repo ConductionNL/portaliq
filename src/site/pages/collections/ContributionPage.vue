@@ -790,7 +790,7 @@
 						<SlotHost
 							v-if="item.action && askBlock(item)"
 							name="action"
-							:block="withTitle(askBlock(item))"
+							:block="askBlock(item)"
 							:action="item.action"
 							:contribution="currentContribution"
 							:api="api"
@@ -803,7 +803,7 @@
 						<MessagesBlock
 							:block="item.block"
 							:collection="item.collection"
-							:record="activeRecord"
+							:record="messagesRecord(item)"
 							:api="api"
 							:level="sectionLevel"
 							:t="tr"
@@ -980,7 +980,7 @@ import {
 	noteForRecord,
 	notesAsk,
 } from '../../components/mijn/blockNotes.js'
-import { askBlockOf } from '../../components/mijn/caseMessages.js'
+import { askBlockForRow, askBlockOf } from '../../components/mijn/caseMessages.js'
 import { eachRecordBlock, togetherRows } from '../../components/mijn/documents.js'
 import {
 	greetingCountsFor,
@@ -3064,7 +3064,29 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
 		 */
 		askBlock(item) {
-			return askBlockOf(item.block, this.tr)
+			if (this.recordPage) {
+				return this.withTitle(askBlockOf(item.block, this.tr))
+			}
+			// A list page asks about the row picked in its table (board
+			// conduction/PtTicket); no row picked, no ask.
+			const ask = askBlockForRow(
+				item.block,
+				this.tr,
+				rowIdOf(this.detailRow(item)),
+			)
+			return ask ? this.withTitle(ask) : null
+		},
+
+		/**
+		 * The record a messages block reads: the open record on a record
+		 * page, else the row picked in that collection's table.
+		 *
+		 * @param {object} item The messages item.
+		 * @return {object|null}
+		 * @spec openspec/changes/portal-ticket-conversation-on-the-list/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-on-a-list-page-follows-the-picked-row
+		 */
+		messagesRecord(item) {
+			return this.recordPage ? this.activeRecord : this.detailRow(item)
 		},
 
 		/**

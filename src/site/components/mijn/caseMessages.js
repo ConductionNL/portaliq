@@ -84,3 +84,20 @@ export function askBlockOf(block, tr) {
 		label: block.askLabel || tr('Ask a question about this case'),
 	}
 }
+
+/**
+ * The ask button of a messages block on a list page: it asks about the row
+ * picked in the table (board conduction/PtTicket, a ticket opened from the
+ * ticket list), so it exists only once a row is picked and carries that row.
+ *
+ * @param {object} block The messages block.
+ * @param {(text: string) => string} tr The translator.
+ * @param {string|number|null|undefined} rowId The picked row's id.
+ * @return {object|null} The cta, or null without an ask action or a picked row.
+ * @spec openspec/changes/portal-ticket-conversation-on-the-list/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-on-a-list-page-follows-the-picked-row
+ */
+export function askBlockForRow(block, tr, rowId) {
+	const ask = askBlockOf(block, tr)
+	const id = rowId === null || rowId === undefined ? '' : String(rowId)
+	return ask && id !== '' ? { ...ask, record: id } : null
+}
