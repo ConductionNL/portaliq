@@ -17,10 +17,10 @@
 //
 // @spec openspec/specs/site-portal-parity/spec.md#requirement-a-collection-table-must-follow-the-declared-columns-req-srp-015
 
+import { readsEnglish } from '../../../shared/readingLanguage.js'
 import { DAY_AND_MINUTE } from '../../lib/dayAndMinute.js'
 import { plateWithDashes } from '../../lib/licencePlate.js'
 import { addressLine } from '../../lib/postalAddress.js'
-import { readsEnglish } from '../../../shared/readingLanguage.js'
 
 /** Keys a row carries for the machine, never shown as a column. */
 const ENVELOPE = new Set(['@self', '_files', '_columns', 'id', 'uuid'])
