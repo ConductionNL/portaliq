@@ -32,6 +32,16 @@
 						"lede": "On working days we answer within four hours. Report an outage day and night: someone picks it up at once."
 					}
 				}
+			},
+			"stackiq:clientEnvironments": {
+				"eyebrow": "Omgeving en apps",
+				"lede": "Zet apps aan of uit. Een wijziging staat binnen een minuut in de werkplek.",
+				"translations": {
+					"en": {
+						"eyebrow": "Environment and apps",
+						"lede": "Turn apps on or off. A change reaches the workplace within a minute."
+					}
+				}
 			}
 		},
 		"headerTools": {
