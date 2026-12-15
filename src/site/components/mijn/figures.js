@@ -85,7 +85,9 @@ export function sourceOf(source) {
 function meanOf(source, rows, locale) {
 	const numbers = rows
 		.map((row) => row?.[source.field])
-		.filter((value) => value !== null && value !== '' && typeof value !== 'boolean')
+		.filter(
+			(value) => value !== null && value !== '' && typeof value !== 'boolean',
+		)
 		.map(Number)
 		.filter((value) => Number.isFinite(value))
 	if (numbers.length === 0) {
@@ -120,7 +122,10 @@ function soonestOf(source, rows, locale, now) {
 		.map((row) => row?.[source.field])
 		.filter((value) => typeof value === 'string' && value.trim() !== '')
 		.map((value) => new Date(value))
-		.filter((date) => Number.isFinite(date.getTime()) && date.getTime() >= now.getTime())
+		.filter(
+			(date) =>
+				Number.isFinite(date.getTime()) && date.getTime() >= now.getTime(),
+		)
 		.sort((a, b) => a.getTime() - b.getTime())
 	if (times.length === 0) {
 		return null
@@ -179,7 +184,13 @@ export function figuresIn(figures, locale) {
  * @param {Date} [now] The moment that counts as now, for `soonest`.
  * @return {{value: string, known: boolean}} The value and whether it is real.
  */
-export function figureValueOf(figure, rows, failed = false, locale = 'nl', now = new Date()) {
+export function figureValueOf(
+	figure,
+	rows,
+	failed = false,
+	locale = 'nl',
+	now = new Date(),
+) {
 	const empty = { value: figure?.empty || DEFAULT_EMPTY, known: false }
 	const source = figure?.source
 	if (!source || failed || !Array.isArray(rows)) {

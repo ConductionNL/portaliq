@@ -1440,7 +1440,14 @@ export default {
 					this.lang,
 				)
 					// A note counting the rows of its collection on the page ("Deze maand").
-					.map((note) => noteWithCounts(note, this.countedRowsOf(note), new Date(), this.lang))
+					.map((note) =>
+						noteWithCounts(
+							note,
+							this.countedRowsOf(note),
+							new Date(),
+							this.lang,
+						),
+					)
 					.filter((note) => note !== null)
 					// A note filled from the open record: the term, who sees the case.
 					.map((note) =>
@@ -1798,9 +1805,8 @@ export default {
 		headRecordCollection() {
 			const id = this.recordPage?.collection || ''
 			return (
-				this.currentContribution?.collections?.find(
-					(c) => c && c.id === id,
-				) || null
+				this.currentContribution?.collections?.find((c) => c && c.id === id)
+				|| null
 			)
 		},
 
@@ -2184,13 +2190,20 @@ export default {
 				return null
 			}
 			const item = this.visibleBlocks.find(
-				(one) => (one.collection?.id || one.block?.collection || '') === note.collection,
+				(one) =>
+					(one.collection?.id || one.block?.collection || '')
+					=== note.collection,
 			)
 			if (!item || !item.collection) {
 				return null
 			}
 			const loaded = this.loadedOf(item.collection)
-			if (!loaded || loaded.loading || loaded.failed === true || !Array.isArray(loaded.objects)) {
+			if (
+				!loaded
+				|| loaded.loading
+				|| loaded.failed === true
+				|| !Array.isArray(loaded.objects)
+			) {
 				return null
 			}
 			return this.rowsOf(item)
