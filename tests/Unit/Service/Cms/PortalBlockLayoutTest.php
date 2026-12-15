@@ -506,7 +506,7 @@ class PortalBlockLayoutTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/detail-link-rows/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
 	 */
 	public function testADetailEntryMayRouteItsLinkRowKinds(): void {
 		$layout = (new PortalBlockLayout())->project(

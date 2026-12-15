@@ -31,9 +31,13 @@ function textIn(text, texts, locale) {
 	return typeof text === 'string' ? text : ''
 }
 
+/** How a field figure folds its rows: average a number, or the next date. */
+const AGGREGATES = ['mean', 'soonest']
+
 /**
- * The source of a figure, or null: `{app, collection, field, where}`.
- * A source needs a collection; `where` is `{field, in: [...]}`.
+ * The source of a figure, or null: `{app, collection, field, aggregate,
+ * decimals, suffix, where}`. A source needs a collection; `where` is
+ * `{field, in: [...]}`; `aggregate` (mean, soonest) only goes with a field.
  *
  * @param {object|null} source The figure's `source`.
  * @return {object|null} The source.
@@ -52,11 +56,89 @@ export function sourceOf(source) {
 		&& Array.isArray(source.where.in)
 			? { field: source.where.field, in: source.where.in.map(String) }
 			: null
+	const field = typeof source.field === 'string' ? source.field : ''
+	const aggregate =
+		field !== '' && AGGREGATES.includes(source.aggregate) ? source.aggregate : ''
 	return {
 		app: typeof source.app === 'string' ? source.app : '',
 		collection,
-		field: typeof source.field === 'string' ? source.field : '',
+		field,
+		aggregate,
+		decimals:
+			Number.isInteger(source.decimals) && source.decimals >= 0
+				? Math.min(source.decimals, 3)
+				: null,
+		suffix: typeof source.suffix === 'string' ? source.suffix : '',
 		where,
+	}
+}
+
+/**
+ * The average of a number field over the rows, in the page language with
+ * the source's decimals and suffix ("99,96%"), or null without numbers.
+ *
+ * @param {object} source The figure's source.
+ * @param {Array<object>} rows The rows.
+ * @param {string} locale The page language.
+ * @return {string|null} The value.
+ */
+function meanOf(source, rows, locale) {
+	const numbers = rows
+		.map((row) => row?.[source.field])
+		.filter(
+			(value) => value !== null && value !== '' && typeof value !== 'boolean',
+		)
+		.map(Number)
+		.filter((value) => Number.isFinite(value))
+	if (numbers.length === 0) {
+		return null
+	}
+	const mean = numbers.reduce((sum, value) => sum + value, 0) / numbers.length
+	const decimals = source.decimals ?? 0
+	let text
+	try {
+		text = new Intl.NumberFormat(locale || 'nl', {
+			minimumFractionDigits: decimals,
+			maximumFractionDigits: decimals,
+		}).format(mean)
+	} catch {
+		text = mean.toFixed(decimals)
+	}
+	return text + (source.suffix || '')
+}
+
+/**
+ * The earliest date in a field that is still to come, as day and short
+ * month in the page language ("18 dec"), or null when none is.
+ *
+ * @param {object} source The figure's source.
+ * @param {Array<object>} rows The rows.
+ * @param {string} locale The page language.
+ * @param {Date} now The moment that counts as now.
+ * @return {string|null} The value.
+ */
+function soonestOf(source, rows, locale, now) {
+	const times = rows
+		.map((row) => row?.[source.field])
+		.filter((value) => typeof value === 'string' && value.trim() !== '')
+		.map((value) => new Date(value))
+		.filter(
+			(date) =>
+				Number.isFinite(date.getTime()) && date.getTime() >= now.getTime(),
+		)
+		.sort((a, b) => a.getTime() - b.getTime())
+	if (times.length === 0) {
+		return null
+	}
+	try {
+		return new Intl.DateTimeFormat(locale || 'nl', {
+			day: 'numeric',
+			month: 'short',
+		})
+			.format(times[0])
+			.replace(/\.$/, '')
+	} catch {
+		return times[0].toISOString().slice(0, 10)
 	}
 }
 
@@ -90,20 +172,41 @@ export function figuresIn(figures, locale) {
 }
 
 /**
- * The value a figure shows: a count of the rows (that match `where`), or
- * one field of the first row; the empty value without a source, while the
- * rows are unknown or when they could not be read.
+ * The value a figure shows: a count of the rows (that match `where`), one
+ * field of the first row, or a field folded over the matching rows (the
+ * `mean` of a number, the `soonest` date to come); the empty value without
+ * a source, while the rows are unknown or when they could not be read.
  *
  * @param {object} figure A figure from {@link figuresIn}.
  * @param {Array<object>|null} rows The source's rows, or null when unknown.
  * @param {boolean} [failed] Whether reading the rows failed.
+ * @param {string} [locale] The page language, for a folded value.
+ * @param {Date} [now] The moment that counts as now, for `soonest`.
  * @return {{value: string, known: boolean}} The value and whether it is real.
  */
-export function figureValueOf(figure, rows, failed = false) {
+export function figureValueOf(
+	figure,
+	rows,
+	failed = false,
+	locale = 'nl',
+	now = new Date(),
+) {
 	const empty = { value: figure?.empty || DEFAULT_EMPTY, known: false }
 	const source = figure?.source
 	if (!source || failed || !Array.isArray(rows)) {
 		return empty
+	}
+	const matching = source.where
+		? rows.filter((row) =>
+				source.where.in.includes(String(row?.[source.where.field] ?? '')),
+			)
+		: rows
+	if (source.field && source.aggregate) {
+		const value =
+			source.aggregate === 'mean'
+				? meanOf(source, matching, locale)
+				: soonestOf(source, matching, locale, now)
+		return value === null ? empty : { value, known: true }
 	}
 	if (source.field) {
 		const value = rows[0]?.[source.field]
@@ -114,11 +217,6 @@ export function figureValueOf(figure, rows, failed = false) {
 			? { value: value.trim(), known: true }
 			: empty
 	}
-	const matching = source.where
-		? rows.filter((row) =>
-				source.where.in.includes(String(row?.[source.where.field] ?? '')),
-			)
-		: rows
 	return { value: String(matching.length), known: true }
 }
 

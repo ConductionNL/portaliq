@@ -158,3 +158,41 @@ test('an empty figure shows its own note or none, never the note of a value', ()
 	assert.equal(figureNoteOf(uptime, false), 'no measurement yet')
 	assert.equal(figureNoteOf(uptime, true), 'uptime')
 })
+
+test('a mean figure averages a number field over the matching rows, in the page language', () => {
+	const [figure] = figuresIn([{
+		label: 'Omgeving',
+		source: { app: 'stackiq', collection: 'clientEnvironmentAvailability', field: 'uptimePercent', aggregate: 'mean', decimals: 2, suffix: '%' },
+	}], 'nl')
+	const days = [{ uptimePercent: 100 }, { uptimePercent: 99.9 }, { uptimePercent: '99.98' }, { uptimePercent: null }]
+	assert.deepEqual(figureValueOf(figure, days, false, 'nl'), { value: '99,96%', known: true })
+	assert.equal(figureValueOf(figure, days, false, 'en').value, '99.96%')
+	assert.equal(figureValueOf(figure, [{ uptimePercent: null }], false, 'nl').known, false)
+})
+
+test('a soonest figure shows the earliest date still to come, among the matching rows', () => {
+	const [figure] = figuresIn([{
+		label: 'Volgende update',
+		empty: 'Nog niet gepland',
+		source: { collection: 'clientMaintenance', field: 'startsAt', aggregate: 'soonest', where: { field: 'status', in: ['planned'] } },
+	}], 'nl')
+	const now = new Date('2026-12-15T12:00:00Z')
+	const windows = [
+		{ status: 'completed', startsAt: '2026-12-16T20:00:00Z' },
+		{ status: 'planned', startsAt: '2026-12-01T20:00:00Z' },
+		{ status: 'planned', startsAt: '2027-01-05T02:00:00Z' },
+		{ status: 'planned', startsAt: '2026-12-18T19:00:00Z' },
+	]
+	assert.deepEqual(figureValueOf(figure, windows, false, 'nl', now), { value: '18 dec', known: true })
+	assert.deepEqual(
+		figureValueOf(figure, [{ status: 'planned', startsAt: '2026-12-01T20:00:00Z' }], false, 'nl', now),
+		{ value: 'Nog niet gepland', known: false },
+	)
+})
+
+test('an aggregate only stands beside a field, and an unknown one is dropped', () => {
+	assert.equal(sourceOf({ collection: 'c', aggregate: 'mean' }).aggregate, '')
+	assert.equal(sourceOf({ collection: 'c', field: 'f', aggregate: 'sum' }).aggregate, '')
+	assert.equal(sourceOf({ collection: 'c', field: 'f', aggregate: 'soonest' }).aggregate, 'soonest')
+	assert.equal(sourceOf({ collection: 'c', field: 'f', aggregate: 'mean', decimals: 9 }).decimals, 3)
+})

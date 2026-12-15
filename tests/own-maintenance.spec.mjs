@@ -8,9 +8,9 @@
 //
 // @spec openspec/changes/aside-note-planned-maintenance/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-next-planned-maintenance
 
-import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
 
 const { nextWindow, plannedLine } = await import('../src/site/widgets/nlOwnMaintenance/maintenance.js')
 const { default: strings } = await import('../src/site/components/mijn/strings.js')

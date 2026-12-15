@@ -128,7 +128,12 @@
 						:key="column.field"
 						role="cell"
 						:data-label="columnIndex === 0 ? '' : column.label"
-						class="utrecht-table__cell">
+						class="utrecht-table__cell"
+						:class="{
+							'pq-collection-table__cell--moment':
+								column.render === 'date'
+								|| column.render === 'datetime',
+						}">
 						<button
 							v-if="selectable && columnIndex === 0"
 							type="button"
@@ -608,6 +613,12 @@ export default {
 
 .pq-collection-table__select {
 	text-align: start;
+}
+
+/* A date reads on one line; it wrapped at the hyphen ("15-12-" over "2026")
+   in a narrow column. */
+.pq-collection-table .utrecht-table__cell.pq-collection-table__cell--moment {
+	white-space: nowrap;
 }
 
 .pq-collection-table__actions {

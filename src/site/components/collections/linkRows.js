@@ -12,7 +12,7 @@
 //
 // Imports plain modules only, so tests/link-rows.spec.mjs runs it as node.
 //
-// @spec openspec/changes/detail-link-rows/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
 
 import { fieldConfigOf } from './cells.js'
 
@@ -42,10 +42,10 @@ export function isLinkRowsFieldOf(collection, field) {
  */
 function inSite(route) {
 	return (
-		typeof route === 'string' &&
-		route.startsWith('/') &&
-		!route.startsWith('//') &&
-		!route.includes('\\')
+		typeof route === 'string'
+		&& route.startsWith('/')
+		&& !route.startsWith('//')
+		&& !route.includes('\\')
 	)
 }
 
