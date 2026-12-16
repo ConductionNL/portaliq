@@ -148,7 +148,7 @@ class CmsPreviewController extends Controller {
 			return null;
 		}
 
-		return $this->accounts->find(portal: $portal, id: $account);
+		return $this->accounts->offeredFor(portal: $portal, id: $account);
 	}//end offered()
 
 	/**

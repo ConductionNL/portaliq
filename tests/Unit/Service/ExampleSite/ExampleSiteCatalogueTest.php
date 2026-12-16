@@ -26,7 +26,7 @@ class ExampleSiteCatalogueTest extends TestCase {
 	 * @return array<int, string>
 	 */
 	private function routes(?IAppManager $apps): array {
-		$site = (new ExampleSiteCatalogue(directory: null, apps: $apps))->find(id: 'zuiddrecht');
+		$site = (new ExampleSiteCatalogue(directory: null, apps: $apps))->byId(id: 'zuiddrecht');
 
 		return array_column($site['pages'], 'route');
 	}
@@ -39,7 +39,7 @@ class ExampleSiteCatalogueTest extends TestCase {
 	 * @return string
 	 */
 	private function linksOf(IAppManager $apps): string {
-		$site = (new ExampleSiteCatalogue(directory: null, apps: $apps))->find(id: 'zuiddrecht');
+		$site = (new ExampleSiteCatalogue(directory: null, apps: $apps))->byId(id: 'zuiddrecht');
 		$page = array_values(array_filter($site['pages'], static fn (array $p): bool => $p['route'] === '/bestuur/raadsleden'))[0];
 
 		return (string)json_encode($page, JSON_UNESCAPED_SLASHES);
@@ -50,7 +50,7 @@ class ExampleSiteCatalogueTest extends TestCase {
 		$apps->method('isInstalled')->willReturnCallback(static fn (string $id): bool => $id === 'decidiq');
 
 		$this->assertContains(self::ROUTE, $this->routes($apps));
-		$page = array_values(array_filter((new ExampleSiteCatalogue(directory: null, apps: $apps))->find(id: 'zuiddrecht')['pages'], static fn (array $p): bool => $p['route'] === self::ROUTE))[0];
+		$page = array_values(array_filter((new ExampleSiteCatalogue(directory: null, apps: $apps))->byId(id: 'zuiddrecht')['pages'], static fn (array $p): bool => $p['route'] === self::ROUTE))[0];
 		$this->assertArrayNotHasKey('requiresApp', $page, 'the key never reaches the store');
 		$this->assertSame('publicRecords', $page['body']['widgets'][1]['widgetKey']);
 		$this->assertSame('memberVotingRecords', $page['body']['widgets'][1]['props']['list']);
@@ -80,7 +80,7 @@ class ExampleSiteCatalogueTest extends TestCase {
 	 * @return array<string, mixed>|null
 	 */
 	private function pageAt(IAppManager $apps, string $route): ?array {
-		$site = (new ExampleSiteCatalogue(directory: null, apps: $apps))->find(id: 'zuiddrecht');
+		$site = (new ExampleSiteCatalogue(directory: null, apps: $apps))->byId(id: 'zuiddrecht');
 		foreach ($site['pages'] as $page) {
 			if ($page['route'] === $route) {
 				return $page;
@@ -140,7 +140,7 @@ class ExampleSiteCatalogueTest extends TestCase {
 		$this->assertSame([], self::recordLists($meetings));
 		$this->assertSame('nlParagraph', $meetings['body']['widgets'][0]['widgetKey']);
 		$this->assertNull($this->pageAt(apps: $apps, route: '/bestuur/besluiten'));
-		$site = (string)json_encode((new ExampleSiteCatalogue(directory: null, apps: $apps))->find(id: 'zuiddrecht'), JSON_UNESCAPED_SLASHES);
+		$site = (string)json_encode((new ExampleSiteCatalogue(directory: null, apps: $apps))->byId(id: 'zuiddrecht'), JSON_UNESCAPED_SLASHES);
 		$this->assertStringNotContainsString('/bestuur/besluiten', $site, 'no link to a page that is not installed');
 
 	}//end testWithoutDecidiqTheCouncilPagesKeepTheirText()

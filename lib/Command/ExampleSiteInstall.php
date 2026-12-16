@@ -95,7 +95,7 @@ class ExampleSiteInstall extends Command {
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$id   = trim((string)$input->getArgument('site'));
-		$site = $this->catalogue->find(id: $id);
+		$site = $this->catalogue->byId(id: $id);
 		if ($site === null) {
 			$output->writeln('<error>No example site "' . $id . '". Sites you can install: ' . implode(', ', $this->catalogue->ids()) . '</error>');
 

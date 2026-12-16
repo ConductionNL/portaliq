@@ -639,8 +639,8 @@ class ExampleSiteInstallerTest extends TestCase {
 	public function testTheCatalogue(): void {
 		$catalogue = new ExampleSiteCatalogue();
 		$this->assertContains('zuiddrecht', $catalogue->ids());
-		$this->assertNull($catalogue->find(id: '../portaliq_register'));
-		$this->assertNull($catalogue->find(id: 'nergens'));
+		$this->assertNull($catalogue->byId(id: '../portaliq_register'));
+		$this->assertNull($catalogue->byId(id: 'nergens'));
 
 		$folder = sys_get_temp_dir() . '/portaliq-sites-' . bin2hex(random_bytes(4));
 		mkdir($folder);
@@ -653,8 +653,8 @@ class ExampleSiteInstallerTest extends TestCase {
 
 		$own = new ExampleSiteCatalogue(directory: $folder);
 		$this->assertSame(['goed'], $own->ids());
-		$this->assertNull($own->find(id: 'zonder-titel'), 'a portal without a title is no site');
-		$this->assertSame(['menus' => [], 'pages' => [], 'news' => []], array_intersect_key($own->find(id: 'goed'), ['menus' => 1, 'pages' => 1, 'news' => 1]));
+		$this->assertNull($own->byId(id: 'zonder-titel'), 'a portal without a title is no site');
+		$this->assertSame(['menus' => [], 'pages' => [], 'news' => []], array_intersect_key($own->byId(id: 'goed'), ['menus' => 1, 'pages' => 1, 'news' => 1]));
 
 		array_map('unlink', (array)glob($folder . '/*.json'));
 		rmdir($folder);
@@ -666,7 +666,7 @@ class ExampleSiteInstallerTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function zuiddrecht(): array {
-		$site = (new ExampleSiteCatalogue())->find(id: 'zuiddrecht');
+		$site = (new ExampleSiteCatalogue())->byId(id: 'zuiddrecht');
 		$this->assertNotNull($site);
 
 		return $site;

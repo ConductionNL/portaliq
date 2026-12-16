@@ -37,7 +37,7 @@ use OCP\IRequest;
  * previewed as detail. It writes nothing else: no read mark, no action.
  *
  * Callers guard it with `mayEdit()` and pass only an account
- * PreviewAccounts::find() returned.
+ * PreviewAccounts::offeredFor() returned.
  *
  * @spec openspec/changes/archive/2026-12-10-mijn-pages-on-grid/tasks.md#task-7
  */
@@ -84,7 +84,7 @@ class PreviewPage {
 	 *
 	 * @param IRequest                                                                   $request The request.
 	 * @param array<string, mixed>                                                       $portal  The serving portal.
-	 * @param array{id: string, name: string, role: string, kind: string, account: string} $offered The account, from PreviewAccounts::find().
+	 * @param array{id: string, name: string, role: string, kind: string, account: string} $offered The account, from PreviewAccounts::offeredFor().
 	 * @param array{app: string, page: string, editor: string}                           $target  The app, the page and the editor's user id.
 	 *
 	 * @return array{page: array<string, mixed>, collections: array<string, array<string, mixed>>, rows: array<string, array<int, mixed>>}|null

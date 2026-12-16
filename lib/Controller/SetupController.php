@@ -368,7 +368,7 @@ class SetupController extends Controller {
 		}
 
 		foreach ($this->sites->ids() as $id) {
-			$site = $this->sites->find(id: $id);
+			$site = $this->sites->byId(id: $id);
 			if ($site === null) {
 				continue;
 			}
@@ -429,7 +429,7 @@ class SetupController extends Controller {
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	private function loadSite(string $id, string $picked): JSONResponse {
-		$site = $this->sites->find(id: $id);
+		$site = $this->sites->byId(id: $id);
 		if ($site === null) {
 			return new JSONResponse(data: ['success' => false, 'message' => 'No example site is called "' . $id . '".'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
