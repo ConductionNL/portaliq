@@ -154,6 +154,7 @@
 						<MeterValue
 							v-else-if="column.render === 'meter'"
 							:value="row[column.field]"
+							:label="column.label || ''"
 							:locale="locale"
 							compact />
 						<QrValue
