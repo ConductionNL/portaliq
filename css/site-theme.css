@@ -5186,6 +5186,16 @@ body:has(.pq-plain__header) .pq-site__skip {
 	align-items: center;
 }
 
+/* A counted item (Tickets 3) is one row: the badge beside the label, on the
+   baseline of the other items. The rule above sets `display: block`, which
+   beat the menu's own `pq-menu__link--counted` and dropped the badge under
+   the name (env sweep, 16 Dec 2026). */
+.pq-site .pq-site__header--designed .ac-c-navigation__link-container.pq-menu__link--counted {
+	display: flex;
+	flex-flow: row nowrap;
+	align-items: center;
+}
+
 .pq-site
 	.pq-site__header--designed
 	.ac-c-navigation__link-container[aria-current='true'],
