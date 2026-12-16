@@ -205,7 +205,6 @@ export default {
 	Upload,
 	ContentCopy,
 	ViewDashboardOutline,
-	// The portal widgets' grid icon (src/editor/portalWidgetEntries.js, the register).
 	ViewGridOutline,
 	Web,
 	WebBox,
