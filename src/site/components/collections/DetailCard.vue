@@ -605,7 +605,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The fields that render as a meter.
-		 * @spec openspec/changes/meter-render/specs/portal-contribution-contract/spec.md#requirement-a-column-may-draw-its-value-as-a-meter
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-column-may-draw-its-value-as-a-meter
 		 */
 		meterFields() {
 			return this.fields.filter((field) => field.render === 'meter')

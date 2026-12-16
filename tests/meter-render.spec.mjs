@@ -6,7 +6,7 @@
 // is a number (0-100) or {progress, paused, state}; it reads "55%" or
 // "55%, gepauzeerd", and a value that is no meter reads nothing.
 //
-// @spec openspec/changes/meter-render/specs/portal-contribution-contract/spec.md#requirement-a-column-may-draw-its-value-as-a-meter
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-column-may-draw-its-value-as-a-meter
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
