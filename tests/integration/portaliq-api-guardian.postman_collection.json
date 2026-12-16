@@ -4708,6 +4708,1920 @@
 							}
 						}
 					]
+				},
+				{
+					"name": "an activity: schaakclub open",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/portaliq/activityOffer",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"portaliq",
+								"activityOffer"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"Newman schaakclub open {{jr_run}}\", \"kind\": \"club\", \"target\": {\"schoolRef\": \"newman-guard-school\"}, \"termStart\": \"2027-02-01\", \"termEnd\": \"2027-06-30\", \"capacity\": 5, \"waitlistEnabled\": false, \"status\": \"open\", \"consentRequired\": true, \"consentStatement\": \"Ik geef toestemming voor deelname aan de schaakclub.\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"stored\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.test(\"remember the activity\", function () { pm.collectionVariables.set(\"gd_act\", pm.response.json().id); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an activity: concept",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/portaliq/activityOffer",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"portaliq",
+								"activityOffer"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"Newman concept {{jr_run}}\", \"kind\": \"club\", \"target\": {\"schoolRef\": \"newman-guard-school\"}, \"termStart\": \"2027-02-01\", \"termEnd\": \"2027-06-30\", \"capacity\": 5, \"waitlistEnabled\": false, \"status\": \"draft\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"stored\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.test(\"remember the activity\", function () { pm.collectionVariables.set(\"gd_act_draft\", pm.response.json().id); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an activity: gesloten",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/portaliq/activityOffer",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"portaliq",
+								"activityOffer"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"Newman gesloten {{jr_run}}\", \"kind\": \"club\", \"target\": {\"schoolRef\": \"newman-guard-school\"}, \"termStart\": \"2027-02-01\", \"termEnd\": \"2027-06-30\", \"capacity\": 5, \"waitlistEnabled\": false, \"status\": \"closed\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"stored\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.test(\"remember the activity\", function () { pm.collectionVariables.set(\"gd_act_closed\", pm.response.json().id); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an activity: vol zonder wachtlijst",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/portaliq/activityOffer",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"portaliq",
+								"activityOffer"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"Newman vol zonder wachtlijst {{jr_run}}\", \"kind\": \"club\", \"target\": {\"schoolRef\": \"newman-guard-school\"}, \"termStart\": \"2027-02-01\", \"termEnd\": \"2027-06-30\", \"capacity\": 1, \"waitlistEnabled\": false, \"status\": \"open\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"stored\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.test(\"remember the activity\", function () { pm.collectionVariables.set(\"gd_act_full\", pm.response.json().id); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an activity: vol met wachtlijst",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/portaliq/activityOffer",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"portaliq",
+								"activityOffer"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"Newman vol met wachtlijst {{jr_run}}\", \"kind\": \"club\", \"target\": {\"schoolRef\": \"newman-guard-school\"}, \"termStart\": \"2027-02-01\", \"termEnd\": \"2027-06-30\", \"capacity\": 1, \"waitlistEnabled\": true, \"status\": \"open\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"stored\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.test(\"remember the activity\", function () { pm.collectionVariables.set(\"gd_act_wait\", pm.response.json().id); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "another child holds the one place of the full offer",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/portaliq/activitySignup",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"portaliq",
+								"activitySignup"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"activityRef\": \"{{gd_act_full}}\", \"childRef\": \"newman-other-child\", \"guardianRef\": \"newman-guard-other-g-{{jr_run}}\", \"status\": \"confirmed\", \"signedUpAt\": \"2026-12-01T09:00:00+00:00\", \"confirmedAt\": \"2026-12-01T09:00:00+00:00\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"stored\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.test(\"remember the row\", function () { pm.collectionVariables.set(\"gd_sigx1\", pm.response.json().id); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "another child holds the one place of the waiting-list offer",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/portaliq/activitySignup",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"portaliq",
+								"activitySignup"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"activityRef\": \"{{gd_act_wait}}\", \"childRef\": \"newman-other-child\", \"guardianRef\": \"newman-guard-other-g-{{jr_run}}\", \"status\": \"confirmed\", \"signedUpAt\": \"2026-12-01T09:00:00+00:00\", \"confirmedAt\": \"2026-12-01T09:00:00+00:00\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"stored\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.test(\"remember the row\", function () { pm.collectionVariables.set(\"gd_sigx2\", pm.response.json().id); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an activity: andere school",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/portaliq/activityOffer",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"portaliq",
+								"activityOffer"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"Newman andere school {{jr_run}}\", \"kind\": \"club\", \"target\": {\"schoolRef\": \"newman-guard-other-school\"}, \"termStart\": \"2027-02-01\", \"termEnd\": \"2027-06-30\", \"capacity\": 5, \"waitlistEnabled\": false, \"status\": \"open\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"stored\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.test(\"remember the activity\", function () { pm.collectionVariables.set(\"gd_act_other\", pm.response.json().id); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the activity feed holds the open, closed, full and waiting-list offers of A's school",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jr_token_a}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/activities/feed",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"activities",
+								"feed"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the open offer is listed, with no sign-up yet\", function () {",
+									"    const a = pm.response.json().find(x => x.id === pm.collectionVariables.get(\"gd_act\"));",
+									"    pm.expect(a !== undefined).to.eql(true);",
+									"    pm.expect(a.title).to.include(\"schaakclub open\");",
+									"    pm.expect(a.mySignups || []).to.be.empty;",
+									"});",
+									"pm.test(\"the closed offer is still listed\", function () {",
+									"    const a = pm.response.json().find(x => x.id === pm.collectionVariables.get(\"gd_act_closed\"));",
+									"    pm.expect(a !== undefined).to.eql(true);",
+									"});",
+									"pm.test(\"the full offer is listed\", function () {",
+									"    const a = pm.response.json().find(x => x.id === pm.collectionVariables.get(\"gd_act_full\"));",
+									"    pm.expect(a !== undefined).to.eql(true);",
+									"});",
+									"pm.test(\"the waiting-list offer is listed\", function () {",
+									"    const a = pm.response.json().find(x => x.id === pm.collectionVariables.get(\"gd_act_wait\"));",
+									"    pm.expect(a !== undefined).to.eql(true);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the activity feed holds no draft and nothing of another school",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jr_token_a}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/activities/feed",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"activities",
+								"feed"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the draft offer is not listed\", function () {",
+									"    const a = pm.response.json().find(x => x.id === pm.collectionVariables.get(\"gd_act_draft\"));",
+									"    pm.expect(a !== undefined).to.eql(false);",
+									"});",
+									"pm.test(\"the other school's offer is not listed\", function () {",
+									"    const a = pm.response.json().find(x => x.id === pm.collectionVariables.get(\"gd_act_other\"));",
+									"    pm.expect(a !== undefined).to.eql(false);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "sign up without the consent statement -> 422 consent_required",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jr_token_a}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/activities/{{gd_act}}/signup",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"activities",
+								"{{gd_act}}",
+								"signup"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"childRef\": \"newman-guard-child\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () {",
+									"    pm.response.to.have.status(422);",
+									"});",
+									"pm.test(\"the error is consent_required\", function () {",
+									"    if (pm.response.code !== 422) { return; }",
+									"    pm.expect(pm.response.json().error).to.eql('consent_required');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "sign up with another statement -> 422 consent_required",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jr_token_a}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/activities/{{gd_act}}/signup",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"activities",
+								"{{gd_act}}",
+								"signup"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"childRef\": \"newman-guard-child\", \"acceptedStatement\": \"ja hoor\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () {",
+									"    pm.response.to.have.status(422);",
+									"});",
+									"pm.test(\"the error is consent_required\", function () {",
+									"    if (pm.response.code !== 422) { return; }",
+									"    pm.expect(pm.response.json().error).to.eql('consent_required');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "sign up a child that is not A's -> 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jr_token_a}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/activities/{{gd_act}}/signup",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"activities",
+								"{{gd_act}}",
+								"signup"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"childRef\": \"newman-not-my-child\", \"acceptedStatement\": \"Ik geef toestemming voor deelname aan de schaakclub.\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the error is not_found\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect(pm.response.json().error).to.eql('not_found');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "sign up for the other school's offer -> 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jr_token_a}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/activities/{{gd_act_other}}/signup",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"activities",
+								"{{gd_act_other}}",
+								"signup"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"childRef\": \"newman-guard-child\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the error is not_found\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect(pm.response.json().error).to.eql('not_found');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "sign up for a draft offer -> 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jr_token_a}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/activities/{{gd_act_draft}}/signup",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"activities",
+								"{{gd_act_draft}}",
+								"signup"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"childRef\": \"newman-guard-child\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the error is not_found\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect(pm.response.json().error).to.eql('not_found');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "sign up for a closed offer -> 422 signup_closed",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jr_token_a}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/activities/{{gd_act_closed}}/signup",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"activities",
+								"{{gd_act_closed}}",
+								"signup"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"childRef\": \"newman-guard-child\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () {",
+									"    pm.response.to.have.status(422);",
+									"});",
+									"pm.test(\"the error is signup_closed\", function () {",
+									"    if (pm.response.code !== 422) { return; }",
+									"    pm.expect(pm.response.json().error).to.eql('signup_closed');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "sign up for a full offer without a waiting list -> 422 activity_full",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jr_token_a}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/activities/{{gd_act_full}}/signup",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"activities",
+								"{{gd_act_full}}",
+								"signup"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"childRef\": \"newman-guard-child\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () {",
+									"    pm.response.to.have.status(422);",
+									"});",
+									"pm.test(\"the error is activity_full\", function () {",
+									"    if (pm.response.code !== 422) { return; }",
+									"    pm.expect(pm.response.json().error).to.eql('activity_full');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "sign up with the consent statement -> a confirmed place",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jr_token_a}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/activities/{{gd_act}}/signup",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"activities",
+								"{{gd_act}}",
+								"signup"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"childRef\": \"newman-guard-child\", \"note\": \"Newman\", \"acceptedStatement\": \"Ik geef toestemming voor deelname aan de schaakclub.\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"confirmed\", function () { pm.expect(pm.response.json().status).to.eql(\"confirmed\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "sign up the same child again -> 409 already_signed_up",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jr_token_a}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/activities/{{gd_act}}/signup",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"activities",
+								"{{gd_act}}",
+								"signup"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"childRef\": \"newman-guard-child\", \"acceptedStatement\": \"Ik geef toestemming voor deelname aan de schaakclub.\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"pm.test(\"the error is already_signed_up\", function () {",
+									"    if (pm.response.code !== 409) { return; }",
+									"    pm.expect(pm.response.json().error).to.eql('already_signed_up');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the feed shows the confirmed place with the consent",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jr_token_a}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/activities/feed",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"activities",
+								"feed"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the offer lists A's sign-up\", function () {",
+									"    const a = pm.response.json().find(x => x.id === pm.collectionVariables.get(\"gd_act\"));",
+									"    pm.expect(a !== undefined).to.eql(true);",
+									"    pm.expect(a.mySignups).to.have.lengthOf(1);",
+									"    pm.expect(a.mySignups[0].childRef).to.eql(\"newman-guard-child\");",
+									"    pm.expect(a.mySignups[0].status).to.eql(\"confirmed\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "sign up for a full offer with a waiting list -> waitlisted at position 1",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jr_token_a}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/activities/{{gd_act_wait}}/signup",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"activities",
+								"{{gd_act_wait}}",
+								"signup"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"childRef\": \"newman-guard-child\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"waitlisted, first in line\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status).to.eql(\"waitlisted\");",
+									"    pm.expect(b.position).to.eql(1);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the feed shows the waiting-list place",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jr_token_a}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/activities/feed",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"activities",
+								"feed"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the offer lists A's waiting-list entry\", function () {",
+									"    const a = pm.response.json().find(x => x.id === pm.collectionVariables.get(\"gd_act_wait\"));",
+									"    pm.expect(a !== undefined).to.eql(true);",
+									"    pm.expect(a.mySignups).to.have.lengthOf(1);",
+									"    pm.expect(a.mySignups[0].status).to.eql(\"waitlisted\");",
+									"    pm.expect(a.mySignups[0].position).to.eql(1);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "withdraw a child that is not A's -> 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jr_token_a}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/activities/{{gd_act}}/withdraw",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"activities",
+								"{{gd_act}}",
+								"withdraw"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"childRef\": \"newman-not-my-child\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the error is not_found\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect(pm.response.json().error).to.eql('not_found');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "withdraw from an offer with no sign-up -> 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jr_token_a}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/activities/{{gd_act_full}}/withdraw",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"activities",
+								"{{gd_act_full}}",
+								"withdraw"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"childRef\": \"newman-guard-child\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the error is not_found\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect(pm.response.json().error).to.eql('not_found');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "withdraw A's child -> 204",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jr_token_a}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/activities/{{gd_act}}/withdraw",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"activities",
+								"{{gd_act}}",
+								"withdraw"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"childRef\": \"newman-guard-child\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 204\", function () {",
+									"    pm.response.to.have.status(204);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "withdraw again -> 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jr_token_a}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/activities/{{gd_act}}/withdraw",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"activities",
+								"{{gd_act}}",
+								"withdraw"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"childRef\": \"newman-guard-child\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the error is not_found\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect(pm.response.json().error).to.eql('not_found');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the feed no longer lists a sign-up on the offer",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jr_token_a}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/activities/feed",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"activities",
+								"feed"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"no active sign-up left\", function () {",
+									"    const a = pm.response.json().find(x => x.id === pm.collectionVariables.get(\"gd_act\"));",
+									"    pm.expect(a !== undefined).to.eql(true);",
+									"    pm.expect(a.mySignups || []).to.be.empty;",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "A can sign the same child up again after withdrawing -> confirmed",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jr_token_a}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/activities/{{gd_act}}/signup",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"activities",
+								"{{gd_act}}",
+								"signup"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"childRef\": \"newman-guard-child\", \"acceptedStatement\": \"Ik geef toestemming voor deelname aan de schaakclub.\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"confirmed\", function () { pm.expect(pm.response.json().status).to.eql(\"confirmed\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the stored sign-ups: three rows of A, one withdrawn",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/portaliq/activitySignup?guardianRef=newman-jr-a-{{jr_run}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"portaliq",
+								"activitySignup?guardianRef=newman-jr-a-{{jr_run}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"withdrawn, confirmed and waitlisted rows\", function () {",
+									"    const r = pm.response.json().results;",
+									"    pm.expect(r).to.have.lengthOf(3);",
+									"    pm.expect(r.map(x => x.status).sort()).to.eql([\"confirmed\", \"waitlisted\", \"withdrawn\"]);",
+									"    pm.expect(r.find(x => x.status === \"confirmed\").consent.statement).to.eql(\"Ik geef toestemming voor deelname aan de schaakclub.\");",
+									"    pm.collectionVariables.set(\"gd_sig1\", r[0].id);",
+									"    pm.collectionVariables.set(\"gd_sig2\", r[1].id);",
+									"    pm.collectionVariables.set(\"gd_sig3\", r[2].id);",
+									"});"
+								]
+							}
+						}
+					]
 				}
 			]
 		},
@@ -4928,6 +6842,677 @@
 								"portaliq",
 								"messageThread",
 								"{{gd_thread_other}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"deleted\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "cleanup: delete sign-up row 1",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/portaliq/activitySignup/{{gd_sig1}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"portaliq",
+								"activitySignup",
+								"{{gd_sig1}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"deleted\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "cleanup: delete sign-up row 2",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/portaliq/activitySignup/{{gd_sig2}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"portaliq",
+								"activitySignup",
+								"{{gd_sig2}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"deleted\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "cleanup: delete sign-up row 3",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/portaliq/activitySignup/{{gd_sig3}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"portaliq",
+								"activitySignup",
+								"{{gd_sig3}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"deleted\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "cleanup: delete sign-up row x1",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/portaliq/activitySignup/{{gd_sigx1}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"portaliq",
+								"activitySignup",
+								"{{gd_sigx1}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"deleted\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "cleanup: delete sign-up row x2",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/portaliq/activitySignup/{{gd_sigx2}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"portaliq",
+								"activitySignup",
+								"{{gd_sigx2}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"deleted\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "cleanup: delete activity gd_act",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/portaliq/activityOffer/{{gd_act}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"portaliq",
+								"activityOffer",
+								"{{gd_act}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"deleted\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "cleanup: delete activity gd_act_draft",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/portaliq/activityOffer/{{gd_act_draft}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"portaliq",
+								"activityOffer",
+								"{{gd_act_draft}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"deleted\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "cleanup: delete activity gd_act_closed",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/portaliq/activityOffer/{{gd_act_closed}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"portaliq",
+								"activityOffer",
+								"{{gd_act_closed}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"deleted\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "cleanup: delete activity gd_act_full",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/portaliq/activityOffer/{{gd_act_full}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"portaliq",
+								"activityOffer",
+								"{{gd_act_full}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"deleted\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "cleanup: delete activity gd_act_wait",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/portaliq/activityOffer/{{gd_act_wait}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"portaliq",
+								"activityOffer",
+								"{{gd_act_wait}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"deleted\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "cleanup: delete activity gd_act_other",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/portaliq/activityOffer/{{gd_act_other}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"portaliq",
+								"activityOffer",
+								"{{gd_act_other}}"
 							]
 						},
 						"auth": {

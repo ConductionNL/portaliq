@@ -151,6 +151,14 @@ seeding made (event, news items, fixture) and checks the feed is empty again. Fo
 thread (and one staff message) over the admin API, plus a thread between two other people:
 A lists only its own thread, reads its messages, answers (204), marks the thread read and
 is in `readBy` of every message exactly once even after a second mark-read, and the other
-people's thread answers 404 on read, post and mark read. Seeded activities are still not
-created here. The RSVP route allows 20 calls a minute per client and message posts 20; one
-run makes 7 and 1, so run the collection once a minute at most.
+people's thread answers 404 on read, post and mark read. Folder `60`
+seeds six activity offers of A's school and elsewhere (open with a consent statement, draft,
+closed, full, full with a waiting list, another school's) and checks the feed (draft and
+other school's offers are absent), the refusals (consent missing or other text 422
+`consent_required`, a child that is not A's, another school's or a draft offer 404, closed
+422 `signup_closed`, full 422 `activity_full`, the same child again 409
+`already_signed_up`), the confirmed place with its stored consent copy, the waiting-list
+place at position 1, withdrawing (204, then 404), signing up again after a withdrawal, and
+the three stored sign-up rows. The RSVP, post and sign-up routes allow 20 calls a minute per
+client; one run makes at most 12 on any one route, so run the collection once a minute at
+most.
