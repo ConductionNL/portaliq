@@ -129,9 +129,10 @@ test('mijn-conduction shows its document folders beside contracts and invoices, 
 		assert.equal(nl.widget.widgetKey, 'nlLinkList')
 		assert.equal(nl.widget.props.display, 'side')
 		const links = nl.widget.props.links
-		assert.deepEqual(links.map((link) => link.href), ['/mijn/pipelinq/contracts', '/mijn/shillinq/salesInvoices'])
+		// client-documents-overview REQ-CDO-001: 'Alles' opens the documents page.
+		assert.deepEqual(links.map((link) => link.href), ['/documenten', '/mijn/pipelinq/contracts', '/mijn/shillinq/salesInvoices'])
 		assert.deepEqual(links.filter((link) => link.current === true).map((link) => link.href), [route])
-		assert.deepEqual(links.map((link) => link.labels.en), ['Contracts', 'Invoices'])
+		assert.deepEqual(links.map((link) => link.labels.en), ['All', 'Contracts', 'Invoices'])
 		const [en] = asideNotesFor(notes, where, 'en')
 		assert.equal(en.title, 'Folders')
 		assert.match(en.text, /^Missing a document\?/)
