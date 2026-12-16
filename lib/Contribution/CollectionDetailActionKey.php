@@ -79,11 +79,9 @@ class CollectionDetailActionKey {
 
 		$card = ['action' => $action];
 		foreach (['label', 'textTemplate'] as $key) {
-			$value = ($declared[$key] ?? '');
-			if (is_string($value) === true && trim($value) !== '' && mb_strlen($value) <= self::MAX_LABEL_LENGTH
-				&& str_contains($value, '{') === false
-			) {
-				$card[$key] = trim($value);
+			$value = $this->plainText(value: ($declared[$key] ?? ''));
+			if ($value !== null) {
+				$card[$key] = $value;
 			}
 		}
 
@@ -91,4 +89,24 @@ class CollectionDetailActionKey {
 		$collection[self::KEY]  = $card;
 		return $collection;
 	}//end normalise()
+
+	/**
+	 * A short plain text, trimmed, or null when the value is not one: empty,
+	 * too long, or carrying a placeholder.
+	 *
+	 * @param mixed $value The declared value.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-offer-a-row-action-as-a-card-under-a-records-card
+	 */
+	private function plainText(mixed $value): ?string {
+		if (is_string($value) === false || trim($value) === '' || mb_strlen($value) > self::MAX_LABEL_LENGTH
+			|| str_contains($value, '{') === true
+		) {
+			return null;
+		}
+
+		return trim($value);
+	}//end plainText()
 }//end class
