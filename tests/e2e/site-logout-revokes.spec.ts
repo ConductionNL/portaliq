@@ -38,7 +38,9 @@ test.describe('site-logout-revokes', () => {
 		const token = await devLogin(request, subjectRef, 'supplier', 'e2e-org')
 		const bearer = { Authorization: `Bearer ${token}` }
 
-		const before = await request.get(`${PORTAL_API}/session`, { headers: bearer })
+		const before = await request.get(`${PORTAL_API}/session`, {
+			headers: bearer,
+		})
 		expect(before.status()).toBe(200)
 
 		await seedSiteSession(page, token)
@@ -47,7 +49,11 @@ test.describe('site-logout-revokes', () => {
 
 		await page
 			.getByRole('button', { name: oneOf('Uitloggen', 'Sign out', 'Log out') })
-			.or(page.getByRole('link', { name: oneOf('Uitloggen', 'Sign out', 'Log out') }))
+			.or(
+				page.getByRole('link', {
+					name: oneOf('Uitloggen', 'Sign out', 'Log out'),
+				}),
+			)
 			.first()
 			.click()
 

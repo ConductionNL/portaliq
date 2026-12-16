@@ -45,14 +45,22 @@ const GROUPS = [
  * @param portal The example site's slug.
  * @return Nothing.
  */
-async function ensureSite(request: APIRequestContext, portal: string): Promise<void> {
-	const site = await request.get(`/apps/portaliq/api/content/site?portal=${portal}`)
+async function ensureSite(
+	request: APIRequestContext,
+	portal: string,
+): Promise<void> {
+	const site = await request.get(
+		`/apps/portaliq/api/content/site?portal=${portal}`,
+	)
 	if (site.ok() && (await site.json()).slug === portal) {
 		return
 	}
-	const res = await request.post(`/apps/portaliq/api/example-sites/${portal}/install`, {
-		headers: { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true' },
-	})
+	const res = await request.post(
+		`/apps/portaliq/api/example-sites/${portal}/install`,
+		{
+			headers: { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true' },
+		},
+	)
 	expect(res.ok(), `example site ${portal} must install`).toBeTruthy()
 }
 
@@ -75,10 +83,17 @@ async function open(
 ): Promise<void> {
 	await ensureSite(request, portal)
 	if (signedIn) {
-		const token = await devLogin(request, `subject-menu-${Date.now()}`, 'citizen', 'dev-org')
+		const token = await devLogin(
+			request,
+			`subject-menu-${Date.now()}`,
+			'citizen',
+			'dev-org',
+		)
 		await seedSiteSession(page, token)
 	}
-	await page.goto(`${SITE_PATH}?portal=${portal}&route=${encodeURIComponent(route)}`)
+	await page.goto(
+		`${SITE_PATH}?portal=${portal}&route=${encodeURIComponent(route)}`,
+	)
 }
 
 test.describe('where the resident menu stands', () => {
@@ -107,9 +122,13 @@ test.describe('a portal without inHeader', () => {
 		await open(page, request, 'mijn-zuidwaard', '/mijn', true)
 
 		await expect(page.getByTestId('site-resident-menu')).toBeVisible()
-		await expect(page.getByTestId('site-resident-menu-link').first()).toBeVisible()
 		await expect(
-			page.getByRole('banner').getByRole('link', { name: /^(Berichtenbox|Message box)$/ }),
+			page.getByTestId('site-resident-menu-link').first(),
+		).toBeVisible()
+		await expect(
+			page
+				.getByRole('banner')
+				.getByRole('link', { name: /^(Berichtenbox|Message box)$/ }),
 		).toHaveCount(0)
 	})
 })
