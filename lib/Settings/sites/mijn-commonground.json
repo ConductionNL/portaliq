@@ -325,6 +325,16 @@
 							"link": "/bestellen"
 						}
 					]
+				},
+				{
+					"title": "Je gegevens",
+					"titles": {
+						"en": "Your details"
+					},
+					"items": [
+						"details",
+						"account"
+					]
 				}
 			],
 			"labels": {

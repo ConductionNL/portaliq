@@ -72,7 +72,10 @@
 				v-for="field in meterFields"
 				:key="field.field"
 				#[`value-${field.field}`]>
-				<MeterValue :value="detailRow[field.field]" :locale="locale" />
+				<MeterValue
+					:value="detailRow[field.field]"
+					:label="field.label || ''"
+					:locale="locale" />
 			</template>
 			<!-- A `links` field draws its rows, each a title over one line
 			     (detail-link-rows, board conduction/PtTicket 'Hoort bij'). -->
