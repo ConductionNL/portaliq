@@ -6839,6 +6839,355 @@
 			]
 		},
 		{
+			"name": "16 seeded: mail template preview",
+			"item": [
+				{
+					"name": "the mail kinds list names the invitation and its variables",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/mail-templates",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"mail-templates"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"pm.test(\"answers JSON\", function () { pm.response.to.be.json; });",
+									"pm.test(\"the invitation kind offers portal and link\", function () {",
+									"    const k = pm.response.json().kinds.find(x => x.key === \"invitation\");",
+									"    pm.expect(k).to.be.an(\"object\");",
+									"    pm.expect(k.variables).to.eql([\"portal\", \"link\"]);",
+									"    pm.expect(k.label).to.be.a(\"string\").and.not.empty;",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "preview fills the portal and link variables -> 200",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/mail-templates/preview",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"mail-templates",
+								"preview"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"templateKey\": \"invitation\", \"subject\": \"Hi {portal}\", \"body\": \"Open {link} now\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"pm.test(\"answers JSON\", function () { pm.response.to.be.json; });",
+									"pm.test(\"the variables are replaced and nothing is unknown\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.ok).to.eql(true);",
+									"    pm.expect(b.unknownVariables).to.eql([]);",
+									"    pm.expect(b.subject).to.not.include(\"{portal}\").and.not.empty;",
+									"    pm.expect(b.body).to.match(/^Open https?:\\/\\/\\S+ now$/);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "preview reports a variable the kind does not offer",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/mail-templates/preview",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"mail-templates",
+								"preview"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"templateKey\": \"invitation\", \"subject\": \"S\", \"body\": \"Hello {nope} and {link}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"pm.test(\"answers JSON\", function () { pm.response.to.be.json; });",
+									"pm.test(\"ok is false and the variable is named\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.ok).to.eql(false);",
+									"    pm.expect(b.unknownVariables).to.eql([\"nope\"]);",
+									"    pm.expect(b.body).to.include(\"{nope}\");",
+									"    pm.expect(b.body).to.not.include(\"{link}\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "preview of an unknown mail kind -> 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/mail-templates/preview",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"mail-templates",
+								"preview"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"templateKey\": \"nonexistent\", \"subject\": \"S\", \"body\": \"x\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () { pm.response.to.have.status(400); });",
+									"pm.test(\"answers JSON\", function () { pm.response.to.be.json; });",
+									"pm.test(\"the refusal names the kind\", function () { pm.expect(pm.response.json().error).to.eql(\"unknown_template\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "preview, anonymous refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/mail-templates/preview",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"mail-templates",
+								"preview"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"templateKey\": \"invitation\", \"subject\": \"S\", \"body\": \"{link}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () { pm.response.to.have.status(401); });",
+									"pm.test(\"nothing is rendered\", function () { pm.expect(pm.response.text()).to.not.include(\"portaal\"); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
 			"name": "99 teardown",
 			"item": [
 				{
