@@ -107,6 +107,7 @@ import Tablet from 'vue-material-design-icons/Tablet.vue'
 import Ticket from 'vue-material-design-icons/Ticket.vue'
 import Upload from 'vue-material-design-icons/Upload.vue'
 import ViewDashboardOutline from 'vue-material-design-icons/ViewDashboardOutline.vue'
+import ViewGridOutline from 'vue-material-design-icons/ViewGridOutline.vue'
 import Web from 'vue-material-design-icons/Web.vue'
 import WebBox from 'vue-material-design-icons/WebBox.vue'
 
@@ -204,6 +205,8 @@ export default {
 	Upload,
 	ContentCopy,
 	ViewDashboardOutline,
+	// The portal widgets' grid icon (src/editor/portalWidgetEntries.js, the register).
+	ViewGridOutline,
 	Web,
 	WebBox,
 	// The Submissions row actions (submission-row-actions).
