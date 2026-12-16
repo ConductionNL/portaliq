@@ -169,6 +169,8 @@
 	"A row of tiles, each with a state, a number, a short note and a link, each number read from the app that owns it.": "Een rij tegels, elk met een status, een getal, een korte toelichting en een link; elk getal komt uit de app die het beheert.",
 	"Team of your organisation": "Team van je organisatie",
 	"The people of your organisation with access to the portal, their role, last activity and the seats in use.": "De mensen van je organisatie met toegang tot het portaal, hun rol, laatste activiteit en de gebruikte plekken.",
+	"Your records from several collections": "Je gegevens uit meerdere collecties",
+	"Your own rows of several collections in one table, newest first: title, folder, date and status.": "Je eigen rijen uit meerdere collecties in een tabel, nieuwste eerst: titel, map, datum en status.",
 	"Domain and sign-in of your environment": "Domein en inloggen van je omgeving",
 	"The address, certificate end and sign-in settings of your own environment.": "Het adres, de einddatum van het certificaat en de inloginstellingen van je eigen omgeving.",
 	"Your own account": "Je eigen account",
