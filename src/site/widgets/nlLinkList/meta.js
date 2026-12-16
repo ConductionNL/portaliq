@@ -37,7 +37,7 @@ export const metaOf = {
 		{
 			name: 'links',
 			kind: 'json',
-			label: 'Links (tekst, adres, uitleg; current: true markeert deze pagina)',
+			label: 'Links (tekst, adres, uitleg; labels: tekst per taal; current: true markeert deze pagina)',
 		},
 		{
 			name: 'display',

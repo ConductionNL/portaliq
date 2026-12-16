@@ -4,7 +4,7 @@
 // Board conduction/PtTicket 'Hoort bij': a detail field of `{kind, title,
 // detail}` reads as link rows; the site maps a kind to an in-site route.
 //
-// @spec openspec/changes/detail-link-rows/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

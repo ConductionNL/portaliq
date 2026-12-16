@@ -72,7 +72,10 @@
 				v-for="field in meterFields"
 				:key="field.field"
 				#[`value-${field.field}`]>
-				<MeterValue :value="detailRow[field.field]" :locale="locale" />
+				<MeterValue
+					:value="detailRow[field.field]"
+					:label="field.label || ''"
+					:locale="locale" />
 			</template>
 			<!-- A `links` field draws its rows, each a title over one line
 			     (detail-link-rows, board conduction/PtTicket 'Hoort bij'). -->
@@ -602,7 +605,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The fields that render as a meter.
-		 * @spec openspec/changes/meter-render/specs/portal-contribution-contract/spec.md#requirement-a-column-may-draw-its-value-as-a-meter
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-column-may-draw-its-value-as-a-meter
 		 */
 		meterFields() {
 			return this.fields.filter((field) => field.render === 'meter')
@@ -610,7 +613,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The fields that render as link rows.
-		 * @spec openspec/changes/detail-link-rows/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
 		 */
 		linkFields() {
 			return this.factFields.filter((field) => field.render === 'links')
@@ -625,7 +628,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The link-rows fields drawn as a section of their own.
-		 * @spec openspec/changes/detail-link-rows/specs/portal-contribution-contract/spec.md#requirement-a-block-may-draw-link-rows-as-a-section-of-their-own
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-block-may-draw-link-rows-as-a-section-of-their-own
 		 */
 		apartLinks() {
 			return this.fields.filter((field) => this.isApart(field))
@@ -712,7 +715,7 @@ export default {
 		 * @param {object} field The field.
 		 * @param {unknown} value The field's value.
 		 * @return {Array<object>}
-		 * @spec openspec/changes/detail-link-rows/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
 		 */
 		/**
 		 * Whether a field is a link-rows field drawn apart.
