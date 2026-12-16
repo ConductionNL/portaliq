@@ -11,8 +11,8 @@
 // do not declare is skipped rather than read.
 
 import { textLanguage } from '../../../shared/readingLanguage.js'
-import { authoredLink } from '../../components/mijn/links.js'
 import { MIJN_LANGUAGES } from '../../components/mijn/languages.js'
+import { authoredLink } from '../../components/mijn/links.js'
 import { renderedFact } from '../nlOwnFacts/facts.js'
 import { rowId } from '../ownData.js'
 
@@ -42,16 +42,17 @@ function fieldIn(value) {
 }
 
 /**
- * A text in the page language: `<key>s.<lang>` when the placement wrote it,
+ * A text in the page language: `<plural>.<lang>` when the placement wrote it,
  * else `<key>`.
  *
  * @param {object} entry The authored entry.
- * @param {string} key The key, e.g. `folder` (its translations sit in `folders`).
+ * @param {string} key The key, e.g. `folder`.
+ * @param {string} plural The key of its translations, e.g. `folders`.
  * @param {string} language The page language.
  * @return {string} The text.
  */
-function textInLanguage(entry, key, language) {
-	return textIn(entry?.[`${key}s`]?.[language]) || textIn(entry?.[key])
+function textInLanguage(entry, key, plural, language) {
+	return textIn(entry?.[plural]?.[language]) || textIn(entry?.[key])
 }
 
 /**
@@ -86,7 +87,7 @@ export function authoredSources(sources, locale = '') {
 					const text =
 						typeof label === 'string'
 							? label.trim()
-							: textInLanguage(label, 'label', language)
+							: textInLanguage(label, 'label', 'labels', language)
 					if (text !== '') {
 						statuses[value] = text
 					}
@@ -95,9 +96,9 @@ export function authoredSources(sources, locale = '') {
 			return {
 				app: textIn(entry.app),
 				collection: textIn(entry.collection),
-				folder: textInLanguage(entry, 'folder', language),
+				folder: textInLanguage(entry, 'folder', 'folders', language),
 				title: fieldIn(entry.title),
-				prefix: textInLanguage(entry, 'prefix', language),
+				prefix: textInLanguage(entry, 'prefix', 'prefixes', language),
 				meta: fieldIn(entry.meta),
 				date: fieldIn(entry.date),
 				status: fieldIn(entry.status),
@@ -187,5 +188,9 @@ export function recordRows(sources, store, locale = '', limit = MAX_ROWS) {
 			return right - left
 		})
 		.slice(0, max)
-		.map(({ time, ...row }) => row)
+		.map((row) => {
+			const shown = { ...row }
+			delete shown.time
+			return shown
+		})
 }

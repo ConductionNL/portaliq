@@ -3,10 +3,8 @@
 ### Requirement: The documents page lists every document the client has in one table (REQ-CDO-001)
 
 The documents page MUST list the signed-in client's own rows of every collection the site names in
-one table, newest first, each with its title, the folder it sits in, its date and, when the site
-names a word for it, its status. Each collection MUST be read through the visitor's own
-subject-scoped reads; a collection the visitor's contributions do not declare MUST be skipped. A
-signed-out visitor MUST see a sign-in prompt and nothing MUST be read. Board:
+one table, newest first, with title, folder, date and, when the site names a word for it, status.
+Each collection MUST be read through the visitor's own subject-scoped reads. Board:
 conduction/PtDocuments ('Alle documenten').
 
 #### Scenario: Contracts and invoices in one table

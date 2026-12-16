@@ -21,7 +21,9 @@
 			<p v-if="lede" class="utrecht-paragraph nl-own-record-list__lede">
 				{{ lede }}
 			</p>
-			<table v-if="rows.length > 0" class="utrecht-table nl-own-record-list__table">
+			<table
+				v-if="rows.length > 0"
+				class="utrecht-table nl-own-record-list__table">
 				<thead class="utrecht-table__header">
 					<tr class="utrecht-table__row">
 						<th scope="col" class="utrecht-table__header-cell">
@@ -44,14 +46,22 @@
 						:key="row.key"
 						class="utrecht-table__row"
 						data-testid="nl-own-record-list-row">
-						<th scope="row" class="utrecht-table__header-cell nl-own-record-list__name">
+						<th
+							scope="row"
+							class="utrecht-table__header-cell nl-own-record-list__name">
 							<a
 								v-if="row.href"
 								class="utrecht-link"
 								:href="row.href"
-								@click="open($event, row)">{{ row.title }}</a>
+								@click="open($event, row)"
+								>{{ row.title }}</a
+							>
 							<span v-else>{{ row.title }}</span>
-							<span v-if="row.meta" class="nl-own-record-list__meta">{{ row.meta }}</span>
+							<div
+								v-if="row.meta"
+								class="utrecht-paragraph nl-own-record-list__meta">
+								{{ row.meta }}
+							</div>
 						</th>
 						<td class="utrecht-table__cell">
 							{{ row.folder }}
@@ -153,7 +163,12 @@ export default {
 		 * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
 		 */
 		rows() {
-			return recordRows(this.ownSources, this.store, this.pageLocale, this.limit)
+			return recordRows(
+				this.ownSources,
+				this.store,
+				this.pageLocale,
+				this.limit,
+			)
 		},
 
 		/**
@@ -209,7 +224,11 @@ export default {
 			const store = {}
 			let failed = false
 			for (const source of this.ownSources) {
-				const collection = ownCollection(this.mijn, source.app, source.collection)
+				const collection = ownCollection(
+					this.mijn,
+					source.app,
+					source.collection,
+				)
 				if (!collection) {
 					continue
 				}
@@ -239,20 +258,3 @@ export default {
 	},
 }
 </script>
-
-<style scoped>
-.nl-own-record-list__table {
-	inline-size: 100%;
-}
-
-.nl-own-record-list__name {
-	font-weight: 600;
-}
-
-.nl-own-record-list__meta {
-	display: block;
-	font-weight: 400;
-	font-size: 0.875em;
-	color: var(--utrecht-paragraph-lead-color, inherit);
-}
-</style>
