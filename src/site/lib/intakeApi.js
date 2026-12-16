@@ -347,7 +347,7 @@ function emptyOrPreset(field) {
  * @return {Promise<{reference: string, confirmationText: string, errors: object, moments?: object, unavailable?: object}>} The outcome.
  * @throws {Error} With `status` and `code` (the `OF-xxxx` the failure was logged under) when it was not sent.
  *
- * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-case-is-created-asynchronously-and-the-citizen-gets-a-reference-at-once-req-pifo-005
+ * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-case-is-created-in-the-request-and-the-citizen-gets-its-reference-at-once-req-pifo-005
  * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-the-case-is-created-in-the-request-and-the-citizen-gets-its-reference-at-once-req-pifo-005
  * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
  */
@@ -510,7 +510,7 @@ function submittedOutcome(parsed) {
  * @param {string} reference The reference the visitor was given.
  * @return {Promise<object|null>} The status, or null.
  *
- * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-case-is-created-asynchronously-and-the-citizen-gets-a-reference-at-once-req-pifo-005
+ * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-case-is-created-in-the-request-and-the-citizen-gets-its-reference-at-once-req-pifo-005
  * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t05
  */
 export async function lookUpStatus(conn, reference) {
@@ -541,7 +541,7 @@ export async function lookUpStatus(conn, reference) {
  * @param {string|undefined} value An ISO 8601 moment.
  * @return {string} Such as "2 november 2026".
  *
- * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-woo-request-form-is-delivered-to-opencatalogis-intake
+ * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-woo-request-form-submits-into-the-dossiq-woo-case
  */
 function readableDate(value) {
 	const moment = new Date(String(value || ''))
@@ -613,8 +613,8 @@ const STATE_VIEWS = {
  * @param {object|null} status The status, or null when none was found.
  * @return {{tone: string, sentence: string}} The view.
  *
- * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-case-is-created-asynchronously-and-the-citizen-gets-a-reference-at-once-req-pifo-005
- * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-woo-request-form-is-delivered-to-opencatalogis-intake
+ * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-case-is-created-in-the-request-and-the-citizen-gets-its-reference-at-once-req-pifo-005
+ * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-woo-request-form-submits-into-the-dossiq-woo-case
  */
 export function statusView(status) {
 	if (!status) {
