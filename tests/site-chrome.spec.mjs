@@ -172,7 +172,7 @@ test('signed in, the designed header shows the person chip and a sign-out link, 
 	assert.equal(count(html, 'site-header-search'), 0)
 })
 
-test('the account pill is named "Ingelogd als ..., naar ...", and without a name shows a person icon and "Ingelogd"', async () => {
+test('the account pill is named after its visible name, then "Ingelogd als ..., naar ...", and without a name shows a person icon and "Ingelogd"', async () => {
 	const props = {
 		searchBox: { enabled: false },
 		accountLabel: 'Mijn Zuiddrecht',
@@ -184,9 +184,12 @@ test('the account pill is named "Ingelogd als ..., naar ...", and without a name
 		...props,
 		session: { displayName: 'Sanne de Vries' },
 	})
+	// The wording follows the visible name, so the accessible name starts with
+	// what is on screen (WCAG 2.5.3); no aria-label replaces it.
+	assert.doesNotMatch(named, /aria-label="Ingelogd als/)
 	assert.match(
 		named,
-		/aria-label="Ingelogd als Sanne de Vries, naar Mijn Zuiddrecht" data-testid="site-own-area"/,
+		/data-testid="site-own-area-hint">, Ingelogd als Sanne de Vries, naar Mijn Zuiddrecht</,
 	)
 	assert.match(named, /class="pq-header-tools__initials" aria-hidden="true">SV</)
 	const nameless = await renderSfc('src/site/components/chrome/HeaderTools.vue', {

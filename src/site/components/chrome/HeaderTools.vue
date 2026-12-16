@@ -92,11 +92,6 @@
 					aria-haspopup="menu"
 					:aria-expanded="String(accountMenuOpen)"
 					aria-controls="pq-account-menu"
-					:aria-label="
-						person
-							? accountMenuLabel.replace('{name}', person.name)
-							: null
-					"
 					data-testid="site-own-area"
 					@click="accountMenuOpen = !accountMenuOpen">
 					<span
@@ -118,6 +113,14 @@
 							>{{ person.subline }}</span
 						>
 					</span>
+					<!-- The menu wording follows the visible name, so the
+					accessible name starts with what is on screen (WCAG 2.5.3). -->
+					<span
+						v-if="person"
+						class="pq-header-tools__hint"
+						data-testid="site-own-area-hint"
+						>, {{ accountMenuLabel.replace('{name}', person.name) }}</span
+					>
 					<svg
 						class="pq-header-tools__chevron"
 						viewBox="0 0 24 24"
@@ -154,7 +157,6 @@
 				v-else-if="accountLink"
 				class="pq-header-tools__chip"
 				:href="accountLink.href"
-				:aria-label="pillLabel || null"
 				data-testid="site-own-area"
 				@click.prevent="$emit('navigate', accountLink.route)">
 				<span
@@ -190,6 +192,12 @@
 						{{ person.subline }}
 					</span>
 				</span>
+				<span
+					v-if="pillLabel"
+					class="pq-header-tools__hint"
+					data-testid="site-own-area-hint"
+					>, {{ pillLabel }}</span
+				>
 			</a>
 			<button
 				v-if="!accountMenu"
