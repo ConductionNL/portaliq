@@ -81,7 +81,9 @@ test('Mijn commonground.nu puts the contract beside the invoices (board commongr
 		const notes = asideNotesFor(portal.blockNotes, invoices, locale)
 		assert.deepEqual(
 			notes.map((note) => note.title),
-			[locale === 'nl' ? 'Je contract' : 'Your contract'],
+			locale === 'nl'
+				? ['Je contract', 'Factuuradres']
+				: ['Your contract', 'Billing address'],
 		)
 		const [note] = notes
 		assert.equal(
@@ -127,4 +129,49 @@ test('Mijn commonground.nu puts the contract beside the invoices (board commongr
 		['Package', 'Per month', 'Since', 'Contract number'],
 	)
 	assert.equal(own.translations.en.label, 'Contract and agreements')
+})
+
+test('Mijn commonground.nu puts the billing address beside the invoices (board commonground/PtInvoices)', () => {
+	for (const locale of ['nl', 'en']) {
+		const [, note] = asideNotesFor(portal.blockNotes, invoices, locale)
+		assert.equal(
+			note.title,
+			locale === 'nl' ? 'Factuuradres' : 'Billing address',
+		)
+		assert.equal(
+			note.text,
+			locale === 'nl'
+				? 'Hier sturen we je facturen heen.'
+				: 'This is where we send your invoices.',
+		)
+		assert.equal(note.widget.widgetKey, 'nlOwnFacts')
+		assert.equal(note.widget.props.app, 'pipelinq')
+		assert.equal(note.widget.props.collection, 'clientOrganisation')
+	}
+
+	const own = portal.blockNotes.filter(
+		(note) => note.collection === 'salesInvoices',
+	)[1]
+	const organisation = {
+		id: 'org-1',
+		name: 'Gemeente Noorderwaard',
+		address: 'Postbus 100, 9400 AA Noorderwaard',
+		email: 'crediteuren@noorderwaard.nl',
+	}
+	assert.deepEqual(
+		factItems(
+			organisation,
+			authoredFacts(own.widget[0].props.fields, 'nl'),
+			'nl',
+		).map((item) => [item.label, item.value]),
+		[
+			['Organisatie', 'Gemeente Noorderwaard'],
+			['Adres', 'Postbus 100, 9400 AA Noorderwaard'],
+			['E-mail', 'crediteuren@noorderwaard.nl'],
+		],
+	)
+	assert.deepEqual(
+		authoredFacts(own.widget[0].props.fields, 'en').map((fact) => fact.label),
+		['Organisation', 'Address', 'Email'],
+	)
 })

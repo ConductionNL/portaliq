@@ -877,6 +877,52 @@
 				}
 			},
 			{
+				"app": "shillinq",
+				"collection": "salesInvoices",
+				"type": "collection",
+				"place": "aside",
+				"title": "Factuuradres",
+				"text": "Hier sturen we je facturen heen.",
+				"widget": [
+					{
+						"widgetKey": "nlOwnFacts",
+						"props": {
+							"app": "pipelinq",
+							"collection": "clientOrganisation",
+							"fields": [
+								{
+									"field": "name",
+									"label": "Organisatie",
+									"labels": {
+										"en": "Organisation"
+									}
+								},
+								{
+									"field": "address",
+									"label": "Adres",
+									"labels": {
+										"en": "Address"
+									}
+								},
+								{
+									"field": "email",
+									"label": "E-mail",
+									"labels": {
+										"en": "Email"
+									}
+								}
+							]
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"title": "Billing address",
+						"text": "This is where we send your invoices."
+					}
+				}
+			},
+			{
 				"app": "pipelinq",
 				"collection": "clientRequests",
 				"type": "collection",
