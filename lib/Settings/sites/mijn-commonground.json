@@ -1613,7 +1613,8 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Pas je omgeving aan",
-							"level": 1
+							"level": 1,
+							"eyebrow": "Bestellen of uitbreiden"
 						}
 					},
 					{
@@ -1731,7 +1732,8 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Change your environment",
-							"level": 1
+							"level": 1,
+							"eyebrow": "Order or extend"
 						}
 					},
 					{
