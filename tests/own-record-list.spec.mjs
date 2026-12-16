@@ -177,3 +177,49 @@ test('mijn-conduction has a documents page in both languages over contracts and 
 	)
 	assert.ok(group.items.some((item) => item?.link === '/documenten'))
 })
+
+test('signed out the block shows a sign-in prompt; signed in it reads only the collections the visitor was handed', async () => {
+	const { loadSfc, renderSfc } = await import('./support/render-sfc.mjs')
+	const file = 'src/site/widgets/nlOwnRecordList/NlOwnRecordList.vue'
+	const html = await renderSfc(file, {
+		label: 'Alle documenten',
+		sources: SOURCES,
+		mijn: null,
+		signInRoutes: [{ mode: 'password', label: 'Inloggen', href: '/sign-in' }],
+	})
+	assert.match(html, /data-testid="mijn-sign-in-prompt"/)
+	assert.doesNotMatch(html, /<table/)
+
+	const read = []
+	const mijn = {
+		locale: 'nl',
+		api: {
+			async fetchCollection(collection) {
+				read.push(collection.id)
+				return STORE[`pipelinq:${collection.id}`] || null
+			},
+		},
+		contributions: [
+			{ app: 'pipelinq', collections: [{ id: 'clientContracts' }] },
+		],
+	}
+	const component = await loadSfc(file)
+	const self = { mijn, store: {}, loading: false, failed: false }
+	self.signedIn = component.computed.signedIn.call(self)
+	self.ownSources = authoredSources(SOURCES, 'nl')
+	await component.methods.load.call(self)
+	assert.deepEqual(
+		read,
+		['clientContracts'],
+		'shillinq is not in the contributions, so it is not read',
+	)
+	assert.equal(self.failed, false)
+	assert.equal(self.store['pipelinq:clientContracts'].length, 2)
+
+	const rendered = await renderSfc(file, {
+		label: 'Alle documenten',
+		sources: SOURCES,
+		mijn,
+	})
+	assert.match(rendered, /Alle documenten/)
+})
