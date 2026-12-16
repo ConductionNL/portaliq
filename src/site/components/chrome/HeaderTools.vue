@@ -119,7 +119,8 @@
 						v-if="person"
 						class="pq-header-tools__hint"
 						data-testid="site-own-area-hint"
-						>, {{ accountMenuLabel.replace('{name}', person.name) }}</span
+						>,
+						{{ accountMenuLabel.replace('{name}', person.name) }}</span
 					>
 					<svg
 						class="pq-header-tools__chevron"

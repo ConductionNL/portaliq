@@ -11,7 +11,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { renderSfc } from './support/render-sfc.mjs'
 import {
 	detailFields,
 	formatCell,
@@ -20,6 +19,7 @@ import {
 	meterTerm,
 	meterText,
 } from '../src/site/components/collections/cells.js'
+import { renderSfc } from './support/render-sfc.mjs'
 
 const t = (key) => key
 
