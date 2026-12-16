@@ -96,7 +96,7 @@ final class EndpointCollectionSource {
 			}
 
 			return (new LocalEndpoint())->isLocal(endpoint: ($action['endpoint'] ?? null)) === true
-				&& SensitiveActionKeys::isSensitive(action: $action) === false;
+				&& (($action['sensitive'] ?? null) === true) === false;
 		}
 
 		return false;
