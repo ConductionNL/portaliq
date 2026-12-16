@@ -780,6 +780,19 @@ body:has(.pq-site__header--designed) .pq-site__skip {
 html:has(.pq-site),
 body:has(.pq-site) {
 	background-color: var(--utrecht-document-background-color, Canvas);
+	color: var(--utrecht-document-color, CanvasText);
+}
+
+/*
+ * And the page's own ink, the same way (env sweep, 16 Dec 2026): the vendored
+ * sheet sets no text colour on the site, so text without a class of its own
+ * (a side note's sentence, a term's label) inherited the browser's black. In
+ * light that read as the set's ink by luck; on the set's dark variant it was
+ * black on the dark ground. The site reads the document colour, so a dark
+ * variant reaches every line.
+ */
+.pq-site {
+	color: var(--utrecht-document-color, CanvasText);
 }
 
 /* The vendored sheet names its own face on a bulleted list with !important,
@@ -4531,9 +4544,11 @@ body:has(.pq-plain__header) .pq-site__skip {
  * parts, 24px between the links). Every colour comes from the set.
  */
 .pq-site .ac-footer.pq-footer--bar {
+	/* The page's ground when the set names no page colour: a literal white
+	   stayed white under the set's dark variant (env sweep, 16 Dec 2026). */
 	background-color: var(
 		--utrecht-page-background-color,
-		var(--tilburg-color-white)
+		var(--utrecht-document-background-color, var(--tilburg-color-white))
 	);
 	background-image: none;
 	border-block-start: 1px solid
