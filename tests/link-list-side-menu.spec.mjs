@@ -19,6 +19,7 @@ import { metaOf } from '../src/site/widgets/nlLinkList/meta.js'
 import {
 	currentLinkIndex,
 	DISPLAYS,
+	linkLabel,
 	linkListDisplay,
 } from '../src/site/widgets/nlLinkList/sideMenu.js'
 
@@ -87,4 +88,25 @@ test('the editor offers side and the current marker', () => {
 	const links = metaOf.fields.find((field) => field.name === 'links')
 	assert.match(display.label, /side/)
 	assert.match(links.label, /current: true/)
+})
+
+test('a link reads its text in the page language, else its label, else its address', () => {
+	const link = {
+		label: 'Facturen',
+		labels: { en: 'Invoices' },
+		href: '/mijn/shillinq/salesInvoices',
+	}
+	assert.equal(linkLabel(link, 'en'), 'Invoices')
+	assert.equal(linkLabel(link, 'nl'), 'Facturen')
+	assert.equal(
+		linkLabel({ label: 'Facturen', labels: { en: '  ' } }, 'en'),
+		'Facturen',
+	)
+	assert.equal(
+		linkLabel({ label: 'Facturen', labels: 'Invoices' }, 'en'),
+		'Facturen',
+	)
+	assert.equal(linkLabel({ href: '/mijn' }, 'en'), '/mijn')
+	assert.equal(linkLabel(null, 'en'), '')
+	assert.match(SFC, /label: linkLabel\(link, pageLocale\(\)\)/)
 })

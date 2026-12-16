@@ -325,6 +325,16 @@
 							"link": "/bestellen"
 						}
 					]
+				},
+				{
+					"title": "Je gegevens",
+					"titles": {
+						"en": "Your details"
+					},
+					"items": [
+						"details",
+						"account"
+					]
 				}
 			],
 			"labels": {
@@ -863,6 +873,52 @@
 						"title": "Your contract",
 						"text": "Your package and what it costs per month.",
 						"label": "Contract and agreements"
+					}
+				}
+			},
+			{
+				"app": "shillinq",
+				"collection": "salesInvoices",
+				"type": "collection",
+				"place": "aside",
+				"title": "Factuuradres",
+				"text": "Hier sturen we je facturen heen.",
+				"widget": [
+					{
+						"widgetKey": "nlOwnFacts",
+						"props": {
+							"app": "pipelinq",
+							"collection": "clientOrganisation",
+							"fields": [
+								{
+									"field": "name",
+									"label": "Organisatie",
+									"labels": {
+										"en": "Organisation"
+									}
+								},
+								{
+									"field": "address",
+									"label": "Adres",
+									"labels": {
+										"en": "Address"
+									}
+								},
+								{
+									"field": "email",
+									"label": "E-mail",
+									"labels": {
+										"en": "Email"
+									}
+								}
+							]
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"title": "Billing address",
+						"text": "This is where we send your invoices."
 					}
 				}
 			},
@@ -1411,6 +1467,38 @@
 							"href": "/mijn/pipelinq/organisationRequests",
 							"kind": "primary"
 						}
+					},
+					{
+						"id": "cg-users-05",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "card",
+							"heading": "Een gebruiker komt uit Entra ID",
+							"text": "Naam, e-mail en afdeling wijzig je in Entra ID. De licentie, de rol in DAWO en de opslaglimiet regelt het platformteam voor je, met een ticket."
+						}
+					},
+					{
+						"id": "cg-users-06",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "card",
+							"heading": "Iemand uitnodigen zonder Entra-account",
+							"text": "Een gast van een andere organisatie krijgt een eigen inlog met een tweede stap, en alleen wat je deelt.",
+							"buttons": [
+								{
+									"label": "Gast uitnodigen",
+									"href": "/mijn/pipelinq/organisationRequests"
+								}
+							]
+						}
 					}
 				]
 			}
@@ -1471,6 +1559,38 @@
 							"href": "/mijn/pipelinq/organisationRequests",
 							"kind": "primary"
 						}
+					},
+					{
+						"id": "cg-users-05",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "card",
+							"heading": "A user comes from Entra ID",
+							"text": "You change name, e-mail and department in Entra ID. The platform team sets the licence, the role in DAWO and the storage limit for you, through a ticket."
+						}
+					},
+					{
+						"id": "cg-users-06",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "card",
+							"heading": "Invite someone without an Entra account",
+							"text": "A guest from another organisation gets their own sign-in with a second step, and only what you share.",
+							"buttons": [
+								{
+									"label": "Invite a guest",
+									"href": "/mijn/pipelinq/organisationRequests"
+								}
+							]
+						}
 					}
 				]
 			}
@@ -1493,7 +1613,8 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Pas je omgeving aan",
-							"level": 1
+							"level": 1,
+							"eyebrow": "Bestellen of uitbreiden"
 						}
 					},
 					{
@@ -1611,7 +1732,8 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Change your environment",
-							"level": 1
+							"level": 1,
+							"eyebrow": "Order or extend"
 						}
 					},
 					{

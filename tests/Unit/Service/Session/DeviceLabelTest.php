@@ -55,7 +55,7 @@ class DeviceLabelTest extends TestCase {
 	 */
 	#[DataProvider('agents')]
 	public function testAUserAgentReadsAsItsDevice(string $agent, array $expected): void {
-		$this->assertSame($expected, (new DeviceLabel())->of(userAgent: $agent));
+		$this->assertSame($expected, (new DeviceLabel())->forUserAgent(userAgent: $agent));
 
 	}//end testAUserAgentReadsAsItsDevice()
 }//end class

@@ -109,6 +109,8 @@ use OCA\Portaliq\Service\WriteRefusal;
  * @uses \OCA\Portaliq\Contribution\InboxFormActionNormaliser
  * @uses \OCA\Portaliq\Contribution\SessionPartyField
  * @uses \OCA\Portaliq\Service\Intake\DestinationAnswerFit
+ * @uses   \OCA\Portaliq\Contribution\EndpointCollectionSource
+ * @uses   \OCA\Portaliq\Contribution\SensitiveActionKeys
  */
 class ContributionControllerLandingDestinationTest extends TestCase {
 

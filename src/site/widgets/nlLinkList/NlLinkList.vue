@@ -182,7 +182,7 @@ import { pageLocale } from '../../pages/inbox/translate.js'
 import { listLines } from '../nlList/lines.js'
 import { linkFacts } from './facts.js'
 import { gridColumns, groupsInView, linkTopics, topicList } from './linkIndex.js'
-import { currentLinkIndex, linkListDisplay } from './sideMenu.js'
+import { currentLinkIndex, linkLabel, linkListDisplay } from './sideMenu.js'
 import strings from './strings.js'
 
 import '@utrecht/link-list-css/dist/index.css'
@@ -202,6 +202,7 @@ export default {
 		/**
 		 * The links: `{label, href, description, facts}`. `facts` are short
 		 * lines under the description, such as a service's cost and duration.
+		 * `labels` holds the text per page language (`{en: 'Invoices'}`).
 		 */
 		links: { type: Array, default: () => [] },
 		/**
@@ -405,7 +406,7 @@ export default {
 				.map(({ link, current: isCurrent }) => ({
 					current: isCurrent,
 					authored: authoredLink(link.href),
-					label: String(link.label || link.href).trim(),
+					label: linkLabel(link, pageLocale()),
 					description: String(link.description || '').trim(),
 					facts: linkFacts(link.facts),
 					topics: linkTopics(link.topics),

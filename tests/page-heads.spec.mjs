@@ -61,6 +61,7 @@ for (const [site, keys] of [
 		[
 			'inbox',
 			'pipelinq:contracts',
+			'shillinq:salesInvoices',
 			'pipelinq:organisationRequests',
 			'stackiq:clientEnvironments',
 		],
@@ -102,6 +103,14 @@ test('an own-area eyebrow names the signed-in organisation as the boards draw it
 		),
 	).portal.pageHeads
 	assert.equal(conduction.inbox.eyebrow, 'Berichten · {organisationName}')
+	assert.equal(
+		conduction['pipelinq:contracts'].eyebrow,
+		'Documenten · {organisationName}',
+	)
+	assert.equal(
+		conduction['shillinq:salesInvoices'].eyebrow,
+		'Facturen · {organisationName}',
+	)
 	assert.equal(
 		conduction['pipelinq:organisationRequests'].eyebrow,
 		'Support · {organisationName}',

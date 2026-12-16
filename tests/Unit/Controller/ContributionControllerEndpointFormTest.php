@@ -103,6 +103,8 @@ use OCA\Portaliq\Service\WriteRefusal;
  * @uses \OCA\Portaliq\Contribution\CreateFollowUpKeys
  * @uses \OCA\Portaliq\Contribution\InboxFormActionNormaliser
  * @uses \OCA\Portaliq\Contribution\SessionPartyField
+ * @uses   \OCA\Portaliq\Contribution\EndpointCollectionSource
+ * @uses   \OCA\Portaliq\Contribution\SensitiveActionKeys
  */
 class ContributionControllerEndpointFormTest extends TestCase {
 

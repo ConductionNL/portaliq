@@ -724,7 +724,7 @@ for (const { file, site } of sites) {
 		// Sentence case: a heading or label has one capital to start with,
 		// and after that only names carry one.
 		const names =
-			/Zuiddrecht|DigiD|eHerkenning|Woo|ID-kaart|Lindelaan|Havenpark|Nextcloud|TenderNed|WCAG|AA|A tot Z|Mijn|PDF|KVK|UBO|Berichtenbox|Voorbeeldzaken|Voorbeeldregelingen|Zuidwaard|ISDE|Basis|Zeker|Lindenmark|Lindenstad|Burgerplein|Burgerzaken|Binnenland|Europese|EU ID|Frankendesk|Nederlands|English|Français|Deutsch|Ministry of Civil Affairs|Interior|Republic|WCAG|Conduction|DAWO/g
+			/Zuiddrecht|DigiD|eHerkenning|Woo|ID-kaart|Lindelaan|Havenpark|Nextcloud|TenderNed|WCAG|AA|A tot Z|Mijn|PDF|KVK|UBO|Berichtenbox|Voorbeeldzaken|Voorbeeldregelingen|Zuidwaard|ISDE|Basis|Zeker|Lindenmark|Lindenstad|Burgerplein|Burgerzaken|Binnenland|Europese|EU ID|Frankendesk|Nederlands|English|Français|Deutsch|Ministry of Civil Affairs|Interior|Republic|WCAG|Conduction|DAWO|Entra ID|Entra/g
 		// German writes every noun with a capital, so its rows are left out.
 		const sentenceCase = (row) => row.locale !== 'de'
 		const titled = []

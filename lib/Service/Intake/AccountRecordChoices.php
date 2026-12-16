@@ -347,10 +347,13 @@ class AccountRecordChoices {
 		$text = trim((string)$value);
 		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $text) === 1) {
 			// Noon UTC, so no time zone moves the day; IL10N takes a timestamp.
-			$date = DateTimeImmutable::createFromFormat('!Y-m-d H:i', $text.' 12:00', new DateTimeZone('UTC'));
-			if ($date !== false) {
-				return (string)$this->l10n->l('date', $date->getTimestamp(), ['width' => 'long']);
+			try {
+				$date = new DateTimeImmutable($text.' 12:00:00', new DateTimeZone('UTC'));
+			} catch (Throwable) {
+				return $text;
 			}
+
+			return (string)$this->l10n->l('date', $date->getTimestamp(), ['width' => 'long']);
 		}
 
 		return $text;

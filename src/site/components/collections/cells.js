@@ -689,7 +689,7 @@ export function ibanGroups(value) {
  *
  * @param {unknown} value The value.
  * @return {{progress: number, paused: boolean, state: string}|null}
- * @spec openspec/changes/meter-render/specs/portal-contribution-contract/spec.md#requirement-a-column-may-draw-its-value-as-a-meter
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-column-may-draw-its-value-as-a-meter
  */
 export function meterOf(value) {
 	const raw = value !== null && typeof value === 'object' ? value.progress : value
@@ -722,7 +722,7 @@ const METER_PAUSED = { nl: 'gepauzeerd', en: 'paused' }
  * @param {object} context How to write it.
  * @param {string} context.locale The language.
  * @return {string}
- * @spec openspec/changes/meter-render/specs/portal-contribution-contract/spec.md#requirement-a-column-may-draw-its-value-as-a-meter
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-column-may-draw-its-value-as-a-meter
  */
 export function meterText(value, { locale }) {
 	const meter = meterOf(value)

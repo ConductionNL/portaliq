@@ -6,7 +6,7 @@
 // is a number (0-100) or {progress, paused, state}; it reads "55%" or
 // "55%, gepauzeerd", and a value that is no meter reads nothing.
 //
-// @spec openspec/changes/meter-render/specs/portal-contribution-contract/spec.md#requirement-a-column-may-draw-its-value-as-a-meter
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-column-may-draw-its-value-as-a-meter
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -19,6 +19,7 @@ import {
 	meterTerm,
 	meterText,
 } from '../src/site/components/collections/cells.js'
+import { renderSfc } from './support/render-sfc.mjs'
 
 const t = (key) => key
 
@@ -79,4 +80,17 @@ test('the table, the card and the PHP normaliser know the meter', () => {
 	assert.match(read('../src/site/components/collections/DetailCard.vue'), /meterFields/)
 	assert.match(read('../src/site/components/collections/MeterValue.vue'), /role="meter"/)
 	assert.match(read('../lib/Contribution/CollectionColumnsNormaliser.php'), /'meter'\]/)
+})
+
+// axe aria-meter-name (env sweep 16 Dec 2026): the bar is named after its
+// label, the agreed term and its words.
+test('the meter bar carries an accessible name', async () => {
+	const html = await renderSfc('src/site/components/collections/MeterValue.vue', {
+		value: { kind: 'resolution', duration: 'P2D', progress: 60, paused: true },
+		label: 'Afspraak',
+		locale: 'nl',
+	})
+	assert.match(html, /role="meter"[^>]*aria-label="Afspraak: oplossing binnen 2 dagen, 60%, gepauzeerd"/)
+	const bare = await renderSfc('src/site/components/collections/MeterValue.vue', { value: 40, locale: 'nl', compact: true })
+	assert.match(bare, /role="meter"[^>]*aria-label="40%"/)
 })

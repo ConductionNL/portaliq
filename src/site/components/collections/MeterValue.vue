@@ -32,6 +32,7 @@
 			role="meter"
 			aria-valuemin="0"
 			aria-valuemax="100"
+			:aria-label="name"
 			:aria-valuenow="meter.progress"
 			:aria-valuetext="text">
 			<span
@@ -61,6 +62,8 @@ export default {
 		locale: { type: String, default: '' },
 		/** A smaller bar, for a table cell. */
 		compact: { type: Boolean, default: false },
+		/** The field's label ("Afspraak"), the start of the bar's accessible name. */
+		label: { type: String, default: '' },
 	},
 
 	computed: {
@@ -82,6 +85,18 @@ export default {
 		/** @return {string} What a pause means, or ''. */
 		note() {
 			return meterPausedNote(this.value, { locale: this.lang })
+		},
+
+		/**
+		 * The bar's accessible name: the label, the agreed term and the words
+		 * ("Afspraak: oplossing binnen 2 dagen, 60%, gepauzeerd"), so a meter
+		 * is never nameless (axe aria-meter-name).
+		 *
+		 * @return {string}
+		 */
+		name() {
+			const head = [this.label, this.term].filter(Boolean).join(': ')
+			return [head, this.text].filter(Boolean).join(', ')
 		},
 
 		/** @return {string} */
