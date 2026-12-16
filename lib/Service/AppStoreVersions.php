@@ -144,6 +144,8 @@ class AppStoreVersions {
 	 * @param array<int, mixed> $apps The catalogue.
 	 *
 	 * @return array<string, string>
+	 *
+	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md
 	 */
 	public static function newestOf(array $apps): array {
 		$newest = [];
@@ -158,16 +160,8 @@ class AppStoreVersions {
 			}
 
 			foreach ((array)($app['releases'] ?? []) as $release) {
-				$version = null;
-				if (is_array($release) === true) {
-					$version = ($release['version'] ?? null);
-				}
-
-				if (is_string($version) === false || ($release['isNightly'] ?? false) === true || str_contains($version, '-') === true) {
-					continue;
-				}
-
-				if (isset($newest[$id]) === false || version_compare($version, $newest[$id], '>') === true) {
+				$version = self::stableVersion(release: $release);
+				if ($version !== null && (isset($newest[$id]) === false || version_compare($version, $newest[$id], '>') === true)) {
 					$newest[$id] = $version;
 				}
 			}
@@ -175,6 +169,29 @@ class AppStoreVersions {
 
 		return $newest;
 	}//end newestOf()
+
+	/**
+	 * A release's version when it is a stable one, null for a nightly, a
+	 * pre-release or a release without a version.
+	 *
+	 * @param mixed $release The catalogue release.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md
+	 */
+	private static function stableVersion(mixed $release): ?string {
+		if (is_array($release) === false) {
+			return null;
+		}
+
+		$version = ($release['version'] ?? null);
+		if (is_string($version) === false || ($release['isNightly'] ?? false) === true || str_contains($version, '-') === true) {
+			return null;
+		}
+
+		return $version;
+	}//end stableVersion()
 
 	/**
 	 * The platform the store files a Nextcloud version under: its major with
