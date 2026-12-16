@@ -93,6 +93,14 @@
 		{
 			"key": "event_schema",
 			"value": ""
+		},
+		{
+			"key": "portal_slug",
+			"value": ""
+		},
+		{
+			"key": "portal_id",
+			"value": ""
 		}
 	],
 	"item": [
@@ -5771,6 +5779,1058 @@
 									"pm.test(\"22:00-07:00\", function () {",
 									"    pm.expect(pm.response.json()).to.eql({start: '22:00', end: '07:00'});",
 									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "15 seeded: portal admin settings",
+			"item": [
+				{
+					"name": "create a published portal through OpenRegister -> 201",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/portaliq/portal",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"portaliq",
+								"portal"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"Newman portal\", \"slug\": \"{{portal_slug}}\", \"status\": \"published\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set(\"portal_slug\", \"newman-portal-\" + Date.now());"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () { pm.response.to.have.status(201); });",
+									"pm.test(\"answers JSON\", function () { pm.response.to.be.json; });",
+									"pm.test(\"the portal is stored published under its slug\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.slug).to.eql(pm.collectionVariables.get(\"portal_slug\"));",
+									"    pm.expect(b.status).to.eql(\"published\");",
+									"    pm.expect(b.id).to.be.a(\"string\").and.not.empty;",
+									"    pm.collectionVariables.set(\"portal_id\", b.id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "accessibility settings of the new portal",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/portals/{{portal_slug}}/accessibility",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"portals",
+								"{{portal_slug}}",
+								"accessibility"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"pm.test(\"answers JSON\", function () { pm.response.to.be.json; });",
+									"pm.test(\"nothing is registered yet and the standard pages are listed\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.registerUrl).to.eql(\"\");",
+									"    pm.expect(b.audit).to.eql([]);",
+									"    pm.expect(b.pages).to.include.members([\"/\", \"/zoeken\"]);",
+									"    pm.expect(b.statement.website).to.eql(\"Newman portal\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "set the register address and an extra page -> 200",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/portals/{{portal_slug}}/accessibility",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"portals",
+								"{{portal_slug}}",
+								"accessibility"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"registerUrl\": \"https://example.org/register\", \"pages\": [\"/\", \"/zoeken\"]}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"pm.test(\"answers JSON\", function () { pm.response.to.be.json; });",
+									"pm.test(\"the answer carries the saved address and the added page\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.registerUrl).to.eql(\"https://example.org/register\");",
+									"    pm.expect(b.addedPages).to.eql([\"/\", \"/zoeken\"]);",
+									"    pm.expect(b.statement.registerUrl).to.eql(\"https://example.org/register\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "read back the saved accessibility settings",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/portals/{{portal_slug}}/accessibility",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"portals",
+								"{{portal_slug}}",
+								"accessibility"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"pm.test(\"answers JSON\", function () { pm.response.to.be.json; });",
+									"pm.test(\"the address is stored\", function () {",
+									"    pm.expect(pm.response.json().registerUrl).to.eql(\"https://example.org/register\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a register address that is not a web address -> 422",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/portals/{{portal_slug}}/accessibility",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"portals",
+								"{{portal_slug}}",
+								"accessibility"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"registerUrl\": \"javascript:alert(1)\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () { pm.response.to.have.status(422); });",
+									"pm.test(\"answers JSON\", function () { pm.response.to.be.json; });",
+									"pm.test(\"the refusal names the address\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql(\"register_url_invalid\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the refused address left the stored one alone",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/portals/{{portal_slug}}/accessibility",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"portals",
+								"{{portal_slug}}",
+								"accessibility"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"pm.test(\"answers JSON\", function () { pm.response.to.be.json; });",
+									"pm.test(\"still the saved address\", function () {",
+									"    pm.expect(pm.response.json().registerUrl).to.eql(\"https://example.org/register\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "accessibility settings, anonymous refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/portals/{{portal_slug}}/accessibility",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"portals",
+								"{{portal_slug}}",
+								"accessibility"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () { pm.response.to.have.status(401); });",
+									"pm.test(\"no settings leak\", function () { pm.expect(pm.response.text()).to.not.include(\"example.org\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "case types of the new portal",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/portals/{{portal_slug}}/case-types",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"portals",
+								"{{portal_slug}}",
+								"case-types"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"pm.test(\"answers JSON\", function () { pm.response.to.be.json; });",
+									"pm.test(\"the list, the columns and the fields are there\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.caseTypes).to.be.an(\"array\");",
+									"    pm.expect(b.columns).to.be.an(\"object\");",
+									"    pm.expect(b.fields).to.be.an(\"array\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "save an empty hidden list -> 200",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/portals/{{portal_slug}}/case-types",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"portals",
+								"{{portal_slug}}",
+								"case-types"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"hidden\": []}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"pm.test(\"answers JSON\", function () { pm.response.to.be.json; });",
+									"pm.test(\"the list is answered\", function () { pm.expect(pm.response.json().caseTypes).to.be.an(\"array\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "theme choice of the new portal",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/portals/{{portal_slug}}/theme",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"portals",
+								"{{portal_slug}}",
+								"theme"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"pm.test(\"answers JSON\", function () { pm.response.to.be.json; });",
+									"pm.test(\"nothing chosen and no set resolves\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.current).to.eql(\"\");",
+									"    pm.expect(b.currentResolves).to.eql(false);",
+									"    pm.expect(b.sets).to.be.an(\"array\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an unknown theme -> 422",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/portals/{{portal_slug}}/theme",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"portals",
+								"{{portal_slug}}",
+								"theme"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"theme\": \"does-not-exist\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () { pm.response.to.have.status(422); });",
+									"pm.test(\"answers JSON\", function () { pm.response.to.be.json; });",
+									"pm.test(\"the refusal names the theme\", function () { pm.expect(pm.response.json().error).to.eql(\"unknown_theme\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "navigation of the new portal",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/portals/{{portal_slug}}/navigation",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"portals",
+								"{{portal_slug}}",
+								"navigation"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"pm.test(\"answers JSON\", function () { pm.response.to.be.json; });",
+									"pm.test(\"audiences list their pages\", function () {",
+									"    const a = pm.response.json().audiences;",
+									"    pm.expect(a).to.be.an(\"array\").and.not.empty;",
+									"    pm.expect(a[0].audience).to.be.a(\"string\");",
+									"    pm.expect(a[0].pages[0].page).to.be.a(\"string\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an empty navigation body -> 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/portals/{{portal_slug}}/navigation",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"portals",
+								"{{portal_slug}}",
+								"navigation"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () { pm.response.to.have.status(400); });",
+									"pm.test(\"answers JSON\", function () { pm.response.to.be.json; });",
+									"pm.test(\"the refusal names the body\", function () { pm.expect(pm.response.json().error).to.eql(\"invalid_navigation\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete the portal through OpenRegister -> 204",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/portaliq/portal/{{portal_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"portaliq",
+								"portal",
+								"{{portal_id}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 204\", function () { pm.response.to.have.status(204); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the deleted portal answers 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/portaliq/api/portals/{{portal_slug}}/accessibility",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"portaliq",
+								"api",
+								"portals",
+								"{{portal_slug}}",
+								"accessibility"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () { pm.response.to.have.status(404); });",
+									"pm.test(\"answers JSON\", function () { pm.response.to.be.json; });",
+									"pm.test(\"the refusal says portal_not_found\", function () { pm.expect(pm.response.json().error).to.eql(\"portal_not_found\"); });"
 								]
 							}
 						}
