@@ -102,6 +102,7 @@ class PlainWidgetLabels {
 		'nlOwnTiles'         => 'Overzichtstegels',
 		'nlOwnTeam'          => 'Team van je organisatie',
 		'nlOwnDomain'        => 'Domein en inloggen van je omgeving',
+		'nlOwnRecordList'    => 'Je documenten uit meerdere bronnen',
 		'nlOwnAccount'       => 'Je eigen account',
 		'nlOwnNotices'       => 'Je meldingen',
 		'nlParagraph'        => 'Alinea',

@@ -44,6 +44,10 @@ export default {
 		'There is nothing to show here yet.': 'Er is hier nog niets te zien.',
 		// client-environment-status task 2: a source that does not answer (REQ-CES-011)
 		'Not available right now.': 'Niet beschikbaar op dit moment.',
+		'Document': 'Document',
+		'Folder': 'Map',
+		'Date': 'Datum',
+		'Status': 'Status',
 		// client-environment-status task 4: the health block (REQ-CES-003)
 		'Everything works.': 'Alles werkt.',
 		'Not working: {services}.': 'Werkt niet: {services}.',
@@ -307,6 +311,10 @@ export default {
 		'There is nothing to show here yet.': 'There is nothing to show here yet.',
 		// client-environment-status task 2: a source that does not answer (REQ-CES-011)
 		'Not available right now.': 'Not available right now.',
+		'Document': 'Document',
+		'Folder': 'Folder',
+		'Date': 'Date',
+		'Status': 'Status',
 		// client-environment-status task 4: the health block (REQ-CES-003)
 		'Everything works.': 'Everything works.',
 		'Not working: {services}.': 'Not working: {services}.',
@@ -562,6 +570,10 @@ export default {
 		'There is nothing to show here yet.': "Il n'y a encore rien à afficher ici.",
 		// client-environment-status task 2: a source that does not answer (REQ-CES-011)
 		'Not available right now.': 'Pas disponible pour le moment.',
+		'Document': 'Document',
+		'Folder': 'Dossier',
+		'Date': 'Date',
+		'Status': 'Statut',
 		// client-environment-status task 4: the health block (REQ-CES-003)
 		'Everything works.': 'Tout fonctionne.',
 		'Not working: {services}.': 'Ne fonctionne pas : {services}.',
@@ -824,6 +836,10 @@ export default {
 		'There is nothing to show here yet.': 'Hier gibt es noch nichts anzuzeigen.',
 		// client-environment-status task 2: a source that does not answer (REQ-CES-011)
 		'Not available right now.': 'Im Moment nicht verfügbar.',
+		'Document': 'Dokument',
+		'Folder': 'Ordner',
+		'Date': 'Datum',
+		'Status': 'Status',
 		// client-environment-status task 4: the health block (REQ-CES-003)
 		'Everything works.': 'Alles funktioniert.',
 		'Not working: {services}.': 'Funktioniert nicht: {services}.',
