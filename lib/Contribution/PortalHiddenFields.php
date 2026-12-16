@@ -103,9 +103,9 @@ final class PortalHiddenFields {
 	 *
 	 * @return array<int, string>
 	 */
-	public function of(string $app, string $collection): array {
+	public function fieldsFor(string $app, string $collection): array {
 		return ($this->hidden[$app . ':' . $collection] ?? []);
-	}//end of()
+	}//end fieldsFor()
 
 	/**
 	 * The aggregate with each hidden field out of its collection's lists.
@@ -122,7 +122,7 @@ final class PortalHiddenFields {
 		foreach ((array)($aggregate['contributions'] ?? []) as $i => $contribution) {
 			$app = (string)($contribution['app'] ?? '');
 			foreach ((array)($contribution['collections'] ?? []) as $j => $collection) {
-				$fields = $this->of(app: $app, collection: (string)($collection['id'] ?? ''));
+				$fields = $this->fieldsFor(app: $app, collection: (string)($collection['id'] ?? ''));
 				if ($fields !== []) {
 					$aggregate['contributions'][$i]['collections'][$j] = self::collectionWithout(collection: $collection, fields: $fields);
 				}
@@ -142,7 +142,7 @@ final class PortalHiddenFields {
 	 * @return array<int, mixed>
 	 */
 	public function rows(string $app, array $collection, array $rows): array {
-		$fields = $this->of(app: $app, collection: (string)($collection['id'] ?? ''));
+		$fields = $this->fieldsFor(app: $app, collection: (string)($collection['id'] ?? ''));
 		if ($fields === []) {
 			return $rows;
 		}
