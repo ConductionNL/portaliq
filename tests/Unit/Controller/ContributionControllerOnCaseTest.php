@@ -117,6 +117,8 @@ use OCA\Portaliq\Service\WriteRefusal;
  * @uses \OCA\Portaliq\Contribution\CreateFollowUpKeys
  * @uses \OCA\Portaliq\Contribution\InboxFormActionNormaliser
  * @uses \OCA\Portaliq\Contribution\SessionPartyField
+ * @uses   \OCA\Portaliq\Contribution\EndpointCollectionSource
+ * @uses   \OCA\Portaliq\Contribution\SensitiveActionKeys
  */
 class ContributionControllerOnCaseTest extends TestCase {
 	private const SUBJECT = ['subjectRef' => 'guardian-1', 'audience' => 'citizen', 'organisation' => '', 'trust' => 'substantial', 'jti' => 'jti-1'];
