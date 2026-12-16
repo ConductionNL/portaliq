@@ -72,6 +72,9 @@ collection reruns on the same instance:
   leaves the stored one, anonymous 401), case types, theme (unknown theme 422) and
   navigation (empty body 400) are called on the real slug; the portal is deleted and
   its slug answers 404 afterwards.
+- `16 seeded: mail template preview`: the kinds list, a preview that fills `{portal}` and
+  `{link}`, a variable the kind does not offer reported with `ok` false, an unknown kind 400,
+  anonymous 401.
 
 The OpenRegister writes in these flows (create, update, publish, delete) take
 350-500 ms on a php -S stack; `tests/performance/budget.json` holds dated
