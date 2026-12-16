@@ -128,3 +128,37 @@ newman run tests/integration/portaliq-api-read.postman_collection.json \
 
 The variable names (`base_url`, `admin_user`, `admin_password`) match what the CI
 workflow passes.
+
+## portaliq-api-guardian
+
+The guardian-facing portal routes (news, events, activities and direct messages, all
+`PortalProtected`) called with a real resident session from dev-login, which the run
+switches on and puts back. Per route: a forged bearer is refused (401, nothing
+returned), the resident gets 200 and the recorded shape (an empty list for a resident
+outside every audience, the empty contact list), unknown ids answer 404 `not_found`
+(RSVP, sign-up, mark read, activity sign-up and withdraw, thread messages, post and
+read), and a thread with no recipient answers 403. The resident's signed-out bearer then
+opens no feed.
+
+Folder `40 seeded: a guardian audience` gives the resident the link dev-login does not:
+a `guardianAudienceFixture` row (school, group, child) created over the admin API. Then:
+a draft news item and event are not in the feed, a published item of the resident's school
+is (unread), one of another school is not and answers 404 on mark read, marking read twice
+answers 204 and leaves one receipt, an event RSVP for the resident's own child answers 204
+and shows as `myRsvp`, a second answer changes the one stored row, and a child that is not
+the resident's or an answer other than yes or no answers 404. Folder `80` deletes what the
+seeding made (event, news items, fixture) and checks the feed is empty again. Folder `50` seeds a direct
+thread (and one staff message) over the admin API, plus a thread between two other people:
+A lists only its own thread, reads its messages, answers (204), marks the thread read and
+is in `readBy` of every message exactly once even after a second mark-read, and the other
+people's thread answers 404 on read, post and mark read. Folder `60`
+seeds six activity offers of A's school and elsewhere (open with a consent statement, draft,
+closed, full, full with a waiting list, another school's) and checks the feed (draft and
+other school's offers are absent), the refusals (consent missing or other text 422
+`consent_required`, a child that is not A's, another school's or a draft offer 404, closed
+422 `signup_closed`, full 422 `activity_full`, the same child again 409
+`already_signed_up`), the confirmed place with its stored consent copy, the waiting-list
+place at position 1, withdrawing (204, then 404), signing up again after a withdrawal, and
+the three stored sign-up rows. The RSVP, post and sign-up routes allow 20 calls a minute per
+client; one run makes at most 12 on any one route, so run the collection once a minute at
+most.
