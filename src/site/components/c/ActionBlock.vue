@@ -174,7 +174,7 @@ export default {
 		 * no button before it (`open`, a messages block's `askOpen`).
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/portal-ticket-reply-form-open/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-may-keep-its-reply-form-open-under-the-conversation
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-may-keep-its-reply-form-open-under-the-conversation
 		 */
 		alwaysOpen() {
 			return this.block.type === 'cta' && this.block.open === true
@@ -369,7 +369,7 @@ export default {
 		/**
 		 * Empties a form that stays open: a new, empty form in its place.
 		 *
-		 * @spec openspec/changes/portal-ticket-reply-form-open/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-may-keep-its-reply-form-open-under-the-conversation
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-may-keep-its-reply-form-open-under-the-conversation
 		 */
 		clear() {
 			this.cleared += 1
@@ -380,7 +380,7 @@ export default {
 		 * open so the next reply starts blank.
 		 *
 		 * @param {object} object The object written.
-		 * @spec openspec/changes/portal-ticket-reply-form-open/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-may-keep-its-reply-form-open-under-the-conversation
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-messages-block-may-keep-its-reply-form-open-under-the-conversation
 		 */
 		submittedOpen(object) {
 			this.$emit('created', object, this.resolved)

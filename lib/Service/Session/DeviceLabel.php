@@ -70,7 +70,7 @@ final class DeviceLabel {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-sign-out-on-a-device/tasks.md#1
 	 */
-	public function of(string $userAgent): array {
+	public function forUserAgent(string $userAgent): array {
 		$userAgent = substr($userAgent, 0, 512);
 		$system    = $this->firstMatch(userAgent: $userAgent, names: self::SYSTEMS);
 		$browser   = $this->firstMatch(userAgent: $userAgent, names: self::BROWSERS);
@@ -80,7 +80,7 @@ final class DeviceLabel {
 			'system'  => $system,
 			'browser' => $browser,
 		];
-	}//end of()
+	}//end forUserAgent()
 
 	/**
 	 * Phone, tablet or computer; '' when the header says nothing.

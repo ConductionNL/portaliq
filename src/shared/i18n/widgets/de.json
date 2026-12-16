@@ -169,6 +169,14 @@
 	"A row of tiles, each with a state, a number, a short note and a link, each number read from the app that owns it.": "Eine Reihe von Kacheln, jede mit einem Status, einer Zahl, einem kurzen Hinweis und einem Link; jede Zahl stammt aus der App, die sie verwaltet.",
 	"Team of your organisation": "Team Ihrer Organisation",
 	"The people of your organisation with access to the portal, their role, last activity and the seats in use.": "Die Personen Ihrer Organisation mit Zugang zum Portal, ihre Rolle, letzte Aktivität und die belegten Plätze.",
+	"Your records from several collections": "Ihre Einträge aus mehreren Sammlungen",
+	"Your own rows of several collections in one table, newest first: title, folder, date and status.": "Ihre eigenen Zeilen aus mehreren Sammlungen in einer Tabelle, neueste zuerst: Titel, Ordner, Datum und Status.",
 	"Domain and sign-in of your environment": "Domain und Anmeldung Ihrer Umgebung",
-	"The address, certificate end and sign-in settings of your own environment.": "Die Adresse, das Ablaufdatum des Zertifikats und die Anmeldeeinstellungen Ihrer eigenen Umgebung."
+	"The address, certificate end and sign-in settings of your own environment.": "Die Adresse, das Ablaufdatum des Zertifikats und die Anmeldeeinstellungen Ihrer eigenen Umgebung.",
+	"Your own account": "Ihr eigenes Konto",
+	"The signed-in person: initials, name, the organisation they act for and the e-mail address of their account.": "Die angemeldete Person: Initialen, Name, die Organisation, für die sie handelt, und die E-Mail-Adresse ihres Kontos.",
+	"Your notices": "Ihre Benachrichtigungen",
+	"Per kind of notice a switch: does the signed-in person get an e-mail for it.": "Pro Art von Benachrichtigung ein Schalter: Bekommt die angemeldete Person dazu eine E-Mail.",
+	"Next planned maintenance": "Nächste geplante Wartung",
+	"The next planned maintenance of your own environment in one line: when, what changes and how long it is down.": "Die nächste geplante Wartung Ihrer eigenen Umgebung in einer Zeile: wann, was sich ändert und wie lange sie nicht erreichbar ist."
 }

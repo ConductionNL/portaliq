@@ -58,11 +58,21 @@ const formal = /(^|[^\p{L}])(u|uw|U|Uw)(?=[^\p{L}]|$)/u
 for (const [site, keys] of [
 	[
 		'mijn-conduction',
-		['inbox', 'pipelinq:contracts', 'pipelinq:organisationRequests'],
+		[
+			'inbox',
+			'pipelinq:contracts',
+			'shillinq:salesInvoices',
+			'pipelinq:organisationRequests',
+			'stackiq:clientEnvironments',
+		],
 	],
 	[
 		'mijn-commonground',
-		['shillinq:salesInvoices', 'pipelinq:organisationRequests'],
+		[
+			'shillinq:salesInvoices',
+			'pipelinq:organisationRequests',
+			'stackiq:clientEnvironments',
+		],
 	],
 ]) {
 	test(`${site} words its page heads with "je", in Dutch and English`, () => {
@@ -94,6 +104,14 @@ test('an own-area eyebrow names the signed-in organisation as the boards draw it
 	).portal.pageHeads
 	assert.equal(conduction.inbox.eyebrow, 'Berichten · {organisationName}')
 	assert.equal(
+		conduction['pipelinq:contracts'].eyebrow,
+		'Documenten · {organisationName}',
+	)
+	assert.equal(
+		conduction['shillinq:salesInvoices'].eyebrow,
+		'Facturen · {organisationName}',
+	)
+	assert.equal(
 		conduction['pipelinq:organisationRequests'].eyebrow,
 		'Support · {organisationName}',
 	)
@@ -104,4 +122,10 @@ test('an own-area eyebrow names the signed-in organisation as the boards draw it
 		),
 	).portal.pageHeads
 	assert.equal(commonground['pipelinq:organisationRequests'].eyebrow, 'Tickets')
+	// Board commonground/PtEnvironment: the environment page's eyebrow.
+	assert.equal(commonground['stackiq:clientEnvironments'].eyebrow, 'Omgeving en apps')
+	assert.equal(
+		commonground['stackiq:clientEnvironments'].translations.en.eyebrow,
+		'Environment and apps',
+	)
 })

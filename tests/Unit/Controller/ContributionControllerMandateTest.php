@@ -118,6 +118,8 @@ use OCA\Portaliq\Service\WriteRefusal;
  * @uses \OCA\Portaliq\Contribution\ChoiceSubmitLabelKey
  * @uses \OCA\Portaliq\Contribution\CreateFollowUpKeys
  * @uses \OCA\Portaliq\Contribution\InboxFormActionNormaliser
+ * @uses   \OCA\Portaliq\Contribution\EndpointCollectionSource
+ * @uses   \OCA\Portaliq\Contribution\SensitiveActionKeys
  */
 class ContributionControllerMandateTest extends TestCase {
 	private const SUBJECT = ['subjectRef' => 'intermediary', 'audience' => 'citizen', 'organisation' => '', 'trust' => 'substantial', 'jti' => 'jti-1'];

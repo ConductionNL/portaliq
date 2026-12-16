@@ -45,6 +45,7 @@
 <script>
 import {
 	figureCollectionOf,
+	figureNoteOf,
 	figuresIn,
 	figureSources,
 	figureValueOf,
@@ -102,8 +103,9 @@ export default {
 					figure,
 					Array.isArray(rows) ? rows : null,
 					rows === 'failed',
+					this.locale,
 				)
-				return { ...figure, value, known }
+				return { ...figure, value, known, note: figureNoteOf(figure, known) }
 			})
 		},
 	},
@@ -176,7 +178,10 @@ export default {
 }
 
 .pq-figures__label {
-	color: var(--utrecht-color-grey-40, #4b5563);
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, var(--utrecht-color-grey-40, #4b5563))
+	);
 	font-size: var(--utrecht-typography-scale-sm, 0.875rem);
 }
 
@@ -189,7 +194,10 @@ export default {
 }
 
 .pq-figures__figure--empty .pq-figures__value {
-	color: var(--utrecht-color-grey-40, #4b5563);
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, var(--utrecht-color-grey-40, #4b5563))
+	);
 	font-size: var(--utrecht-typography-scale-lg, 1.125rem);
 	font-weight: var(--utrecht-typography-weight-scale-normal, 400);
 }
@@ -197,7 +205,10 @@ export default {
 .pq-figures__state,
 .pq-figures__note {
 	margin: 0;
-	color: var(--utrecht-color-grey-40, #4b5563);
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, var(--utrecht-color-grey-40, #4b5563))
+	);
 	font-size: var(--utrecht-typography-scale-sm, 0.875rem);
 }
 

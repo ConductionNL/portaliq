@@ -67,6 +67,26 @@
 					:column="field"
 					:locale="locale" />
 			</template>
+			<!-- A `meter` field draws its bar (meter-render). -->
+			<template
+				v-for="field in meterFields"
+				:key="field.field"
+				#[`value-${field.field}`]>
+				<MeterValue
+					:value="detailRow[field.field]"
+					:label="field.label || ''"
+					:locale="locale" />
+			</template>
+			<!-- A `links` field draws its rows, each a title over one line
+			     (detail-link-rows, board conduction/PtTicket 'Hoort bij'). -->
+			<template
+				v-for="field in linkFields"
+				:key="field.field"
+				#[`value-${field.field}`]>
+				<LinkRowsValue
+					:rows="field.rows"
+					@navigate="$emit('navigate', $event)" />
+			</template>
 		</DescriptionList>
 
 		<!-- A field of lines reads as a table with its totals under it
@@ -267,6 +287,21 @@
 			:entries="timeline ? timeline.entries || [] : null"
 			:t="t"
 			:locale="locale" />
+
+		<!-- Link rows drawn apart, after the timeline (blockLayout
+		     `apartFields`, board conduction/PtTicket 'Hoort bij'). -->
+		<section
+			v-for="field in apartLinks"
+			:key="`apart-${field.field}`"
+			class="pq-detail__apart"
+			data-testid="detail-card-apart">
+			<h3 v-if="field.label" class="utrecht-heading-4">
+				{{ field.label }}
+			</h3>
+			<LinkRowsValue
+				:rows="field.rows"
+				@navigate="$emit('navigate', $event)" />
+		</section>
 	</div>
 </template>
 
@@ -274,6 +309,8 @@
 import { defineAsyncComponent } from 'vue'
 import DescriptionList from '../mijn/DescriptionList.vue'
 import ItemList from './ItemList.vue'
+import LinkRowsValue from './LinkRowsValue.vue'
+import MeterValue from './MeterValue.vue'
 import QrValue from './QrValue.vue'
 import SlotHost from './SlotHost.vue'
 import TimelineList from './TimelineList.vue'
@@ -289,6 +326,7 @@ import {
 	orderedFields,
 } from './factList.js'
 import { isLineFieldOf, lineTable } from './lineTable.js'
+import { isLinkRowsFieldOf, linkRowsOf } from './linkRows.js'
 
 let uploadCounter = 0
 
@@ -338,11 +376,13 @@ export default {
 	components: {
 		DescriptionList,
 		ItemList,
+		LinkRowsValue,
 		// On demand: only a collection that opted in with `exportPdf` loads it.
 		PdfDownloadButton: defineAsyncComponent(
 			() => import('./PdfDownloadButton.vue'),
 		),
 
+		MeterValue,
 		QrValue,
 		SlotHost,
 		TimelineList,
@@ -389,6 +429,10 @@ export default {
 		fieldOrder: { type: Array, default: () => [] },
 		/** Facts read as one, `{field, facts, label, template}` (blockLayout `joinFacts`). */
 		joinFacts: { type: Array, default: () => [] },
+		/** Where a `links` field's rows lead, per kind (blockLayout `kindRoutes`). */
+		kindRoutes: { type: Object, default: () => ({}) },
+		/** Link-rows fields drawn as a section of their own after the timeline (blockLayout `apartFields`). */
+		apartFields: { type: Array, default: () => [] },
 	},
 
 	emits: ['edit', 'action', 'navigate'],
@@ -502,21 +546,27 @@ export default {
 				// A field of facts reads as one fact each, in its place among
 				// the others (board rijkshuisstijl/PtCase 'Uw verzoek').
 				.flatMap((field) =>
-					isFactListFieldOf(this.collection, field.field)
-						? factEntries(field.field, row[field.field], context)
-						: [
-								{
-									...field,
-									text: templated(
-										formatCell(row[field.field], field.render, {
-											...context,
-											valueLabels: field.valueLabels,
-										}),
-										field.template,
-										row,
-									),
-								},
-							],
+					isLinkRowsFieldOf(this.collection, field.field)
+						? this.linkEntry(field, row[field.field])
+						: isFactListFieldOf(this.collection, field.field)
+							? factEntries(field.field, row[field.field], context)
+							: [
+									{
+										...field,
+										text: templated(
+											formatCell(
+												row[field.field],
+												field.render,
+												{
+													...context,
+													valueLabels: field.valueLabels,
+												},
+											),
+											field.template,
+											row,
+										),
+									},
+								],
 				)
 				.filter((field) => field.text !== '')
 			// Facts the block reads as one, and the block's order (board
@@ -534,11 +584,14 @@ export default {
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
 		 */
 		facts() {
-			return this.fields.map((field) => ({
+			return this.factFields.map((field) => ({
 				key: field.field,
 				label: field.label,
 				value: field.text,
-				slot: field.render === 'qr',
+				slot:
+					field.render === 'qr'
+					|| field.render === 'meter'
+					|| field.render === 'links',
 			}))
 		},
 
@@ -548,6 +601,37 @@ export default {
 		 */
 		qrFields() {
 			return this.fields.filter((field) => field.render === 'qr')
+		},
+
+		/**
+		 * @return {Array<object>} The fields that render as a meter.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-column-may-draw-its-value-as-a-meter
+		 */
+		meterFields() {
+			return this.fields.filter((field) => field.render === 'meter')
+		},
+
+		/**
+		 * @return {Array<object>} The fields that render as link rows.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
+		 */
+		linkFields() {
+			return this.factFields.filter((field) => field.render === 'links')
+		},
+
+		/**
+		 * @return {Array<object>} The fields drawn among the facts: all but the link rows drawn apart.
+		 */
+		factFields() {
+			return this.fields.filter((field) => !this.isApart(field))
+		},
+
+		/**
+		 * @return {Array<object>} The link-rows fields drawn as a section of their own.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-block-may-draw-link-rows-as-a-section-of-their-own
+		 */
+		apartLinks() {
+			return this.fields.filter((field) => this.isApart(field))
 		},
 
 		/**
@@ -625,6 +709,42 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * A `links` field as one entry with its rows, or none without a row.
+		 *
+		 * @param {object} field The field.
+		 * @param {unknown} value The field's value.
+		 * @return {Array<object>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-link-rows
+		 */
+		/**
+		 * Whether a field is a link-rows field drawn apart.
+		 *
+		 * @param {object} field The field.
+		 * @return {boolean}
+		 */
+		isApart(field) {
+			return (
+				field.render === 'links'
+				&& (this.apartFields || []).includes(field.field)
+			)
+		},
+
+		linkEntry(field, value) {
+			const rows = linkRowsOf(value, this.kindRoutes || {})
+			if (rows.length === 0) {
+				return []
+			}
+			return [
+				{
+					...field,
+					render: 'links',
+					rows,
+					text: rows.map((item) => item.title).join(', '),
+				},
+			]
+		},
+
 		/**
 		 * Open the card's edit form, as its own 'Change' does.
 		 *

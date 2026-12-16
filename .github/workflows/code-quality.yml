@@ -194,6 +194,12 @@ jobs:
       enable-eslint: true
       enable-phpunit: true
       enable-newman: true
+      # The Newman job installs the app with composer only, so js/ holds no
+      # built bundle and GET /api/traffic-client.js and /api/traffic-recorder.js
+      # answer 404 (TrafficController::script). The collection asserts the
+      # served script, so the seed builds the two traffic entries first. The
+      # runner's npm 10 ignores min-release-age, hence npm 11 via npx.
+      newman-seed-command: "cd apps/portaliq && npx --yes npm@11 ci --ignore-scripts --no-audit --no-fund && NODE_ENV=production npx webpack --config webpack.traffic.js"
       # Portaliq cannot be exercised without OpenRegister: its register,
       # schemas and every portal collection/action live there, and
       # `PortalContributionProvider` is config-driven off `portalPage` OBJECTS

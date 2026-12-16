@@ -32,6 +32,16 @@
 						"lede": "On working days we answer within four hours. Report an outage day and night: someone picks it up at once."
 					}
 				}
+			},
+			"stackiq:clientEnvironments": {
+				"eyebrow": "Omgeving en apps",
+				"lede": "Zet apps aan of uit. Een wijziging staat binnen een minuut in de werkplek.",
+				"translations": {
+					"en": {
+						"eyebrow": "Environment and apps",
+						"lede": "Turn apps on or off. A change reaches the workplace within a minute."
+					}
+				}
 			}
 		},
 		"headerTools": {
@@ -45,7 +55,22 @@
 			"--nldesign-color-page-background": "#f5f7fa"
 		},
 		"texts": {
+			"en": {
+				"Adres": "Address",
+				"Pakket": "Package",
+				"Nextcloud-versie": "Nextcloud version",
+				"Gebruikers": "Users",
+				"Actief": "Active",
+				"Opgeschort": "Suspended",
+				"Wacht op uw reactie": "Waiting for your reply"
+			},
 			"nl": {
+				"Wacht op uw reactie": "Wacht op je reactie",
+				"Verzoeken van uw organisatie": "Verzoeken van je organisatie",
+				"Klachten van uw organisatie": "Klachten van je organisatie",
+				"Namens uw organisatie": "Namens je organisatie",
+				"Een verzoek indienen namens uw organisatie": "Een verzoek indienen namens je organisatie",
+				"Een klacht indienen namens uw organisatie": "Een klacht indienen namens je organisatie",
 				"You wrote": "Je schreef",
 				"Finish your application {name}": "Maak je aanvraag {name} af",
 				"You have nothing to do right now.": "Je hoeft nu niets te doen.",
@@ -300,6 +325,16 @@
 							"link": "/bestellen"
 						}
 					]
+				},
+				{
+					"title": "Je gegevens",
+					"titles": {
+						"en": "Your details"
+					},
+					"items": [
+						"details",
+						"account"
+					]
 				}
 			],
 			"labels": {
@@ -455,6 +490,14 @@
 						"note": "beschikbaar deze maand",
 						"notes": {
 							"en": "available this month"
+						},
+						"source": {
+							"app": "stackiq",
+							"collection": "clientEnvironmentAvailability",
+							"field": "uptimePercent",
+							"aggregate": "mean",
+							"decimals": 2,
+							"suffix": "%"
 						}
 					},
 					{
@@ -535,7 +578,7 @@
 			{
 				"type": "collection",
 				"app": "stackiq",
-				"collection": "clientEnvironments",
+				"collection": "clientEnvironmentChecks",
 				"label": "Gezondheid van je omgeving",
 				"labels": {
 					"en": "Health of your environment"
@@ -554,10 +597,6 @@
 				"display": "table",
 				"place": "main",
 				"limit": 5
-			},
-			{
-				"type": "inbox",
-				"place": "aside"
 			}
 		],
 		"blockLayout": [
@@ -604,22 +643,15 @@
 							]
 						},
 						{
-							"id": "resolved",
-							"label": "Opgelost",
+							"id": "closed",
+							"label": "Gesloten",
 							"labels": {
-								"en": "Resolved"
+								"en": "Closed"
 							},
 							"in": [
 								"resolved",
 								"closed"
 							]
-						},
-						{
-							"id": "all",
-							"label": "Alles",
-							"labels": {
-								"en": "All"
-							}
 						}
 					]
 				},
@@ -746,9 +778,150 @@
 						}
 					}
 				}
+			},
+			{
+				"type": "detail",
+				"collection": "clientRequests",
+				"app": "pipelinq",
+				"page": "organisationRequests",
+				"label": "Details",
+				"labels": {
+					"en": "Details"
+				},
+				"fieldOrder": [
+					"reference",
+					"status",
+					"priority",
+					"category",
+					"occurredAt",
+					"handlerName",
+					"followerNames",
+					"relations"
+				],
+				"kindRoutes": {
+					"environment": "/mijn/stackiq/clientEnvironments",
+					"agreement": "/mijn/pipelinq/contracts"
+				},
+				"apartFields": [
+					"relations"
+				]
 			}
 		],
 		"blockNotes": [
+			{
+				"app": "shillinq",
+				"collection": "salesInvoices",
+				"type": "collection",
+				"place": "aside",
+				"title": "Je contract",
+				"text": "Je pakket en wat het per maand kost.",
+				"widget": [
+					{
+						"widgetKey": "nlOwnFacts",
+						"props": {
+							"app": "pipelinq",
+							"collection": "clientContracts",
+							"fields": [
+								{
+									"field": "title",
+									"label": "Pakket",
+									"labels": {
+										"en": "Package"
+									}
+								},
+								{
+									"field": "valuePerInterval",
+									"label": "Per maand",
+									"labels": {
+										"en": "Per month"
+									},
+									"render": "currency"
+								},
+								{
+									"field": "startDate",
+									"label": "Sinds",
+									"labels": {
+										"en": "Since"
+									},
+									"render": "date"
+								},
+								{
+									"field": "endDate",
+									"label": "Loopt tot",
+									"labels": {
+										"en": "Runs until"
+									},
+									"render": "date"
+								},
+								{
+									"field": "contractNumber",
+									"label": "Contractnummer",
+									"labels": {
+										"en": "Contract number"
+									}
+								}
+							]
+						}
+					}
+				],
+				"link": {
+					"label": "Contract en afspraken",
+					"route": "/mijn/pipelinq/contracts"
+				},
+				"translations": {
+					"en": {
+						"title": "Your contract",
+						"text": "Your package and what it costs per month.",
+						"label": "Contract and agreements"
+					}
+				}
+			},
+			{
+				"app": "shillinq",
+				"collection": "salesInvoices",
+				"type": "collection",
+				"place": "aside",
+				"title": "Factuuradres",
+				"text": "Hier sturen we je facturen heen.",
+				"widget": [
+					{
+						"widgetKey": "nlOwnFacts",
+						"props": {
+							"app": "pipelinq",
+							"collection": "clientOrganisation",
+							"fields": [
+								{
+									"field": "name",
+									"label": "Organisatie",
+									"labels": {
+										"en": "Organisation"
+									}
+								},
+								{
+									"field": "address",
+									"label": "Adres",
+									"labels": {
+										"en": "Address"
+									}
+								},
+								{
+									"field": "email",
+									"label": "E-mail",
+									"labels": {
+										"en": "Email"
+									}
+								}
+							]
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"title": "Billing address",
+						"text": "This is where we send your invoices."
+					}
+				}
+			},
 			{
 				"app": "pipelinq",
 				"collection": "clientRequests",
@@ -780,6 +953,123 @@
 						"title": "Outage?",
 						"text": "Report an outage day and night with a ticket. Someone picks it up right away.",
 						"label": "Report an outage"
+					}
+				}
+			},
+			{
+				"app": "pipelinq",
+				"collection": "clientRequests",
+				"type": "collection",
+				"place": "aside",
+				"title": "Storingen en onderhoud",
+				"text": "Eerdere storingen en al het onderhoud zie je bij [je omgeving](/mijn/stackiq/clientEnvironments).",
+				"widget": [
+					{
+						"widgetKey": "nlOwnHealth",
+						"props": {
+							"app": "stackiq",
+							"collection": "clientEnvironmentChecks",
+							"summaryOnly": true
+						}
+					},
+					{
+						"widgetKey": "nlOwnMaintenance",
+						"props": {
+							"app": "stackiq",
+							"collection": "clientMaintenance"
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"title": "Outages and maintenance",
+						"text": "Earlier outages and all maintenance are on [your environment](/mijn/stackiq/clientEnvironments)."
+					}
+				}
+			},
+			{
+				"app": "pipelinq",
+				"collection": "clientRequests",
+				"type": "collection",
+				"place": "aside",
+				"title": "Zelf oplossen",
+				"text": "[Een bestand terugzetten uit de back-up](/terugzetten)\n[Een gebruiker weer toegang geven](/gebruikers-en-groepen)\n[Een app aan- of uitzetten](/mijn/stackiq/clientEnvironments)",
+				"translations": {
+					"en": {
+						"title": "Fix it yourself",
+						"text": "[Restore a file from the back-up](/terugzetten)\n[Give a user access again](/gebruikers-en-groepen)\n[Turn an app on or off](/mijn/stackiq/clientEnvironments)"
+					}
+				}
+			},
+			{
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"place": "aside",
+				"title": "Toegangsgegevens",
+				"text": "Sleutels en wachtwoorden krijg je alleen hier, nooit per mail of chat.",
+				"link": {
+					"label": "Bekijk je toegangsgegevens",
+					"route": "/mijn/keepiq/credentialHandovers"
+				},
+				"translations": {
+					"en": {
+						"title": "Access details",
+						"text": "You only get keys and passwords here, never by mail or chat.",
+						"label": "View your access details"
+					}
+				}
+			},
+			{
+				"app": "stackiq",
+				"collection": "clientEnvironments",
+				"place": "aside",
+				"display": "rows",
+				"title": "Back-ups",
+				"text": "Bewaard | 30 dagen, 12 weken, 12 maanden\nLocatie | tweede datacenter, Nederland",
+				"link": {
+					"label": "Een bestand of map terugzetten",
+					"route": "/terugzetten"
+				},
+				"translations": {
+					"en": {
+						"title": "Back-ups",
+						"text": "Kept | 30 days, 12 weeks, 12 months\nLocation | second data centre, the Netherlands",
+						"label": "Restore a file or folder"
+					}
+				}
+			}
+		],
+		"recordHeads": [
+			{
+				"collection": "clientRequests",
+				"app": "pipelinq",
+				"meta": "{reference}",
+				"intro": "Gemeld op {occurredAt}. Behandeld door {handlerName}.",
+				"buttons": [
+					{
+						"action": "resolveRequest",
+						"label": "Zet op opgelost",
+						"translations": {
+							"en": {
+								"label": "Mark as resolved"
+							}
+						},
+						"secondary": true
+					}
+				],
+				"translations": {
+					"en": {
+						"intro": "Reported on {occurredAt}. Handled by {handlerName}."
+					}
+				}
+			},
+			{
+				"collection": "clientEnvironments",
+				"app": "stackiq",
+				"meta": "Nextcloud {nextcloudVersion} · {hostingLocation} · pakket {packageName} · testomgeving {testHost}",
+				"translations": {
+					"en": {
+						"meta": "Nextcloud {nextcloudVersion} · {hostingLocation} · {packageName} package · test environment {testHost}"
 					}
 				}
 			}
@@ -1177,6 +1467,38 @@
 							"href": "/mijn/pipelinq/organisationRequests",
 							"kind": "primary"
 						}
+					},
+					{
+						"id": "cg-users-05",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "card",
+							"heading": "Een gebruiker komt uit Entra ID",
+							"text": "Naam, e-mail en afdeling wijzig je in Entra ID. De licentie, de rol in DAWO en de opslaglimiet regelt het platformteam voor je, met een ticket."
+						}
+					},
+					{
+						"id": "cg-users-06",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "card",
+							"heading": "Iemand uitnodigen zonder Entra-account",
+							"text": "Een gast van een andere organisatie krijgt een eigen inlog met een tweede stap, en alleen wat je deelt.",
+							"buttons": [
+								{
+									"label": "Gast uitnodigen",
+									"href": "/mijn/pipelinq/organisationRequests"
+								}
+							]
+						}
 					}
 				]
 			}
@@ -1237,6 +1559,38 @@
 							"href": "/mijn/pipelinq/organisationRequests",
 							"kind": "primary"
 						}
+					},
+					{
+						"id": "cg-users-05",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "card",
+							"heading": "A user comes from Entra ID",
+							"text": "You change name, e-mail and department in Entra ID. The platform team sets the licence, the role in DAWO and the storage limit for you, through a ticket."
+						}
+					},
+					{
+						"id": "cg-users-06",
+						"widgetKey": "nlNote",
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"tone": "card",
+							"heading": "Invite someone without an Entra account",
+							"text": "A guest from another organisation gets their own sign-in with a second step, and only what you share.",
+							"buttons": [
+								{
+									"label": "Invite a guest",
+									"href": "/mijn/pipelinq/organisationRequests"
+								}
+							]
+						}
 					}
 				]
 			}
@@ -1259,7 +1613,8 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Pas je omgeving aan",
-							"level": 1
+							"level": 1,
+							"eyebrow": "Bestellen of uitbreiden"
 						}
 					},
 					{
@@ -1377,7 +1732,8 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Change your environment",
-							"level": 1
+							"level": 1,
+							"eyebrow": "Order or extend"
 						}
 					},
 					{

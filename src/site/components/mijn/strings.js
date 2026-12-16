@@ -14,12 +14,40 @@
 
 export default {
 	nl: {
+		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
+		'Planned: {what}.': 'Gepland: {what}.',
+		'No maintenance planned.': 'Geen onderhoud gepland.',
+		'{day} {time}': '{day} {time} uur',
+		'{hours}:{minutes}': '{hours}.{minutes}',
+		'update to {version}': 'update naar {version}',
+		'{count} minutes': '{count} minuten',
+		'1 minute': '1 minuut',
+		'without downtime': 'zonder onderbreking',
+		// board conduction/PtTeam: the notice switches
+		'A new message': 'Een nieuw bericht',
+		'By e-mail, as soon as it arrives': 'Per e-mail, zodra het binnenkomt',
+		'A change on your request': 'Een wijziging in je verzoek',
+		'By e-mail, when its status changes': 'Per e-mail, als de status verandert',
+		News: 'Nieuws',
+		'Releases and news, at most once a month':
+			'Releases en nieuws, hooguit eens per maand',
+		'Your choices are saved.': 'Je keuzes zijn bewaard.',
+		'Your choices could not be saved. Try again.':
+			'Je keuzes konden niet worden bewaard. Probeer het opnieuw.',
+		// board conduction/PtTeam: the own account card
+		'E-mail address': 'E-mailadres',
+		"Comes from your organisation's account.":
+			'Komt uit het account van je organisatie.',
 		// site-nlds-widget-palette T9: a Mijn omgeving widget, signed out
 		'Sign in to see this.': 'Log in om dit te zien.',
 		'Sign in': 'Inloggen',
 		'There is nothing to show here yet.': 'Er is hier nog niets te zien.',
 		// client-environment-status task 2: a source that does not answer (REQ-CES-011)
 		'Not available right now.': 'Niet beschikbaar op dit moment.',
+		'Document': 'Document',
+		'Folder': 'Map',
+		'Date': 'Datum',
+		'Status': 'Status',
 		// client-environment-status task 4: the health block (REQ-CES-003)
 		'Everything works.': 'Alles werkt.',
 		'Not working: {services}.': 'Werkt niet: {services}.',
@@ -254,11 +282,39 @@ export default {
 		'{value} of {total} {label}': '{value} van {total} {label}',
 	},
 	en: {
+		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
+		'Planned: {what}.': 'Planned: {what}.',
+		'No maintenance planned.': 'No maintenance planned.',
+		'{day} {time}': '{day} {time}',
+		'{hours}:{minutes}': '{hours}:{minutes}',
+		'update to {version}': 'update to {version}',
+		'{count} minutes': '{count} minutes',
+		'1 minute': '1 minute',
+		'without downtime': 'without downtime',
+		// board conduction/PtTeam: the notice switches
+		'A new message': 'A new message',
+		'By e-mail, as soon as it arrives': 'By e-mail, as soon as it arrives',
+		'A change on your request': 'A change on your request',
+		'By e-mail, when its status changes': 'By e-mail, when its status changes',
+		News: 'News',
+		'Releases and news, at most once a month':
+			'Releases and news, at most once a month',
+		'Your choices are saved.': 'Your choices are saved.',
+		'Your choices could not be saved. Try again.':
+			'Your choices could not be saved. Try again.',
+		// board conduction/PtTeam: the own account card
+		'E-mail address': 'E-mail address',
+		"Comes from your organisation's account.":
+			"Comes from your organisation's account.",
 		'Sign in to see this.': 'Sign in to see this.',
 		'Sign in': 'Sign in',
 		'There is nothing to show here yet.': 'There is nothing to show here yet.',
 		// client-environment-status task 2: a source that does not answer (REQ-CES-011)
 		'Not available right now.': 'Not available right now.',
+		'Document': 'Document',
+		'Folder': 'Folder',
+		'Date': 'Date',
+		'Status': 'Status',
 		// client-environment-status task 4: the health block (REQ-CES-003)
 		'Everything works.': 'Everything works.',
 		'Not working: {services}.': 'Not working: {services}.',
@@ -485,11 +541,39 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	fr: {
+		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
+		'Planned: {what}.': 'Prévu : {what}.',
+		'No maintenance planned.': 'Aucune maintenance prévue.',
+		'{day} {time}': '{day} à {time}',
+		'{hours}:{minutes}': '{hours} h {minutes}',
+		'update to {version}': 'mise à jour vers {version}',
+		'{count} minutes': '{count} minutes',
+		'1 minute': '1 minute',
+		'without downtime': 'sans interruption',
+		// board conduction/PtTeam: the notice switches
+		'A new message': 'Un nouveau message',
+		'By e-mail, as soon as it arrives': 'Par e-mail, dès son arrivée',
+		'A change on your request': 'Un changement de votre demande',
+		'By e-mail, when its status changes': 'Par e-mail, quand son statut change',
+		News: 'Actualités',
+		'Releases and news, at most once a month':
+			'Versions et actualités, au plus une fois par mois',
+		'Your choices are saved.': 'Vos choix sont enregistrés.',
+		'Your choices could not be saved. Try again.':
+			"Vos choix n'ont pas pu être enregistrés. Réessayez.",
+		// board conduction/PtTeam: the own account card
+		'E-mail address': 'Adresse e-mail',
+		"Comes from your organisation's account.":
+			'Vient du compte de votre organisation.',
 		'Sign in to see this.': 'Connectez-vous pour voir ceci.',
 		'Sign in': 'Se connecter',
 		'There is nothing to show here yet.': "Il n'y a encore rien à afficher ici.",
 		// client-environment-status task 2: a source that does not answer (REQ-CES-011)
 		'Not available right now.': 'Pas disponible pour le moment.',
+		'Document': 'Document',
+		'Folder': 'Dossier',
+		'Date': 'Date',
+		'Status': 'Statut',
 		// client-environment-status task 4: the health block (REQ-CES-003)
 		'Everything works.': 'Tout fonctionne.',
 		'Not working: {services}.': 'Ne fonctionne pas : {services}.',
@@ -722,11 +806,40 @@ export default {
 	},
 	// site-french-and-german: Mijn Lindenmark reads fr and de
 	de: {
+		// aside-note-planned-maintenance: nlOwnMaintenance (board commonground/PtTickets)
+		'Planned: {what}.': 'Geplant: {what}.',
+		'No maintenance planned.': 'Keine Wartung geplant.',
+		'{day} {time}': '{day} um {time} Uhr',
+		'{hours}:{minutes}': '{hours}:{minutes}',
+		'update to {version}': 'Update auf {version}',
+		'{count} minutes': '{count} Minuten',
+		'1 minute': '1 Minute',
+		'without downtime': 'ohne Unterbrechung',
+		// board conduction/PtTeam: the notice switches
+		'A new message': 'Eine neue Nachricht',
+		'By e-mail, as soon as it arrives': 'Per E-Mail, sobald sie eintrifft',
+		'A change on your request': 'Eine Änderung an Ihrer Anfrage',
+		'By e-mail, when its status changes':
+			'Per E-Mail, wenn sich der Status ändert',
+		News: 'Neuigkeiten',
+		'Releases and news, at most once a month':
+			'Releases und Neuigkeiten, höchstens einmal im Monat',
+		'Your choices are saved.': 'Ihre Auswahl ist gespeichert.',
+		'Your choices could not be saved. Try again.':
+			'Ihre Auswahl konnte nicht gespeichert werden. Versuchen Sie es erneut.',
+		// board conduction/PtTeam: the own account card
+		'E-mail address': 'E-Mail-Adresse',
+		"Comes from your organisation's account.":
+			'Kommt aus dem Konto Ihrer Organisation.',
 		'Sign in to see this.': 'Melden Sie sich an, um dies zu sehen.',
 		'Sign in': 'Anmelden',
 		'There is nothing to show here yet.': 'Hier gibt es noch nichts anzuzeigen.',
 		// client-environment-status task 2: a source that does not answer (REQ-CES-011)
 		'Not available right now.': 'Im Moment nicht verfügbar.',
+		'Document': 'Dokument',
+		'Folder': 'Ordner',
+		'Date': 'Datum',
+		'Status': 'Status',
 		// client-environment-status task 4: the health block (REQ-CES-003)
 		'Everything works.': 'Alles funktioniert.',
 		'Not working: {services}.': 'Funktioniert nicht: {services}.',

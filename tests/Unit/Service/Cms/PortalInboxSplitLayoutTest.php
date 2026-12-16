@@ -114,4 +114,28 @@ class PortalInboxSplitLayoutTest extends TestCase {
 		$this->assertTrue(condition: $split['recordTabs']);
 		$this->assertFalse(condition: $split['endActions']);
 	}//end testTheShellCarriesTheLayout()
+
+	/**
+	 * Mijn Conduction lays its messages out as board conduction/PtMessages draws them:
+	 * the list beside the open message, all and unread, sender in each row, the
+	 * message in a bubble with the answer form under it.
+	 *
+	 * @return void
+	 */
+	public function testMijnConductionDrawsTheBoardsSplitInbox(): void {
+		$file   = json_decode((string) file_get_contents(__DIR__.'/../../../../lib/Settings/sites/mijn-conduction.json'), true);
+		$layout = (new PortalInboxSplitLayout())->project(split: $file['portal']['inboxSplit']);
+
+		$this->assertSame(expected: ['all', 'unread'], actual: $layout['tabs']);
+		$this->assertSame(expected: ['all' => 'Alles', 'unread' => 'Ongelezen'], actual: $layout['tabNames']);
+		$this->assertSame(expected: ['en' => ['all' => 'All', 'unread' => 'Unread']], actual: $layout['tabNamesByLanguage']);
+		$this->assertSame(expected: '', actual: $layout['tabStyle']);
+		$this->assertTrue(condition: $layout['itemSender']);
+		$this->assertTrue(condition: $layout['fromLine']);
+		$this->assertTrue(condition: $layout['bodyBubble']);
+		$this->assertTrue(condition: $layout['reply']);
+		$this->assertTrue(condition: $layout['tabCounts']);
+		$this->assertFalse(condition: $layout['recordTabs']);
+		$this->assertFalse(condition: $layout['endActions']);
+	}//end testMijnConductionDrawsTheBoardsSplitInbox()
 }//end class

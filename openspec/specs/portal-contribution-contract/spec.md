@@ -3470,7 +3470,6 @@ page stays generic.
 - **WHEN** Wilma Brands opens Mijn gegevens
 - **THEN** that line stands under "Machtigingen en toestemmingen", as board zuidwaard/PtAccount, and reads "An authorisation you withdraw stops from that moment. What has already been applied for continues." in English
 
-
 #### Scenario: A line links inside its sentence
 - **GIVEN** a note line holds `[words](/route)` with an in-site route, or `[words](action:name)`
 - **WHEN** the note is drawn
@@ -3482,6 +3481,7 @@ page stays generic.
 - **WHEN** Esther van Dam opens MVZ-2026-1187
 - **THEN** "in gebreke stellen" opens the frequently asked questions, which answer "Wat kan ik doen als een besluit te laat is?", and "intrekken" opens the withdraw confirmation, though no "Aanvraag intrekken" button stands on the page
 - **AND** in English the same links read "notice of default" and "withdraw"
+
 ### Requirement: A portal may lay out the blocks an app contributes
 
 A portal MAY name `blockLayout`, at most twenty-four entries. An entry names its block by `type` and
@@ -4768,6 +4768,161 @@ For a contribution page with a published `portalPageGrid` (portal-mijn-page-grid
 - **GIVEN** a converted page whose `blockLayout` entry placed the documents `aside`
 - **WHEN** an editor restores the standard layout
 - **THEN** the documents stand in the side column again
+
+### Requirement: A column may draw its value as a meter
+
+A collection column MAY declare `render: meter`. Its value SHALL be read as a
+number from 0 to 100, or as an object with `progress` (0 to 100) and optional
+`paused` and `state`. The portal SHALL draw it as a bar with role `meter` and
+its words: the whole percentage, followed by the word for paused while
+`paused` is true. A value without a progress SHALL draw nothing. The same
+render SHALL apply on the detail card of a row.
+
+#### Scenario: A ticket waits on the customer
+
+- **GIVEN** a `clientRequests` column `agreement` with render `meter`
+- **WHEN** a row's agreement is `{progress: 55, paused: true}`
+- **THEN** the cell draws a bar filled to 55% and reads "55%, gepauzeerd" in Dutch
+
+#### Scenario: No agreement
+
+- **GIVEN** the same column
+- **WHEN** a row's agreement is `{}`
+- **THEN** the cell is empty and the detail card leaves the field out
+
+### Requirement: A field config may read a moment as a date
+
+A collection's `fieldConfigs.<field>.format` MAY be `date`. A field with that
+format and no column of its own SHALL read as a date on the detail card, and
+the contribution normaliser SHALL keep the format.
+
+#### Scenario: The first answer reads as a date
+
+- **GIVEN** `clientRequests` declares `fieldConfigs.firstResponseAt: {label: "Eerste antwoord", format: "date"}` and no column for it
+- **WHEN** a ticket with `firstResponseAt` `2026-12-02T11:30:00+00:00` opens
+- **THEN** its card reads "Eerste antwoord" over the date, not the ISO string
+
+### Requirement: A detail field may read as link rows
+
+A collection's field whose `fieldConfigs` format is `links` SHALL hold a list
+of `{kind, title, detail}` and the detail card SHALL draw it as rows of the
+title over the detail, at most five, leaving out a row without a title. A
+detail block's `kindRoutes` SHALL map a kind to an in-site route; a row whose
+kind has a route SHALL lead there, and any other row SHALL read as text. A
+route out of the site SHALL NOT be kept.
+
+#### Scenario: The ticket names its environment
+
+- **GIVEN** a ticket whose `relations` hold `{kind: environment, title: "OpenCatalogi 2.4.0", detail: "zuiddrecht.conduction.cloud"}`
+- **AND** the detail block routes `environment` to `/mijn/stackiq/clientEnvironments`
+- **WHEN** the client opens the ticket
+- **THEN** the card draws "OpenCatalogi 2.4.0" as a link to the environment page, with "zuiddrecht.conduction.cloud" under it
+
+#### Scenario: A route out of the site
+
+- **GIVEN** a detail block whose `kindRoutes` route `environment` to `https://example.org`
+- **WHEN** the layout is read
+- **THEN** that route is left out and the row reads as text
+
+### Requirement: A block may draw link rows as a section of their own
+
+A detail block's `apartFields` SHALL name link-rows fields that the card draws
+as a section of their own after the timeline, headed by the field's label,
+instead of among the facts.
+
+#### Scenario: Hoort bij under the timeline
+
+- **GIVEN** a ticket card whose block names `relations` in `apartFields`
+- **WHEN** the client opens the ticket
+- **THEN** "Hoort bij" is a section of its own after the facts and the timeline, and not a fact in Details
+
+### Requirement: A messages block on a list page follows the picked row
+
+On a page that is not a record page, a `messages` block MUST read the messages
+of the row picked in its collection's table, and its ask button MUST appear only
+once a row is picked and MUST carry that row's id as the record of the ask
+action. On a record page the block keeps reading the open record.
+
+#### Scenario: a client opens a ticket from the ticket list
+
+- **GIVEN** the client portal's ticket page lists the organisation's tickets with a detail block and a messages block with `askAction: replyToRequest`
+- **WHEN** the client picks ticket T-2026-0871 in the table
+- **THEN** the messages block shows that ticket's conversation
+- **AND** the reply form writes T-2026-0871 into the action's `recordField`
+
+#### Scenario: no ticket picked
+
+- **GIVEN** the same page
+- **WHEN** no row is picked
+- **THEN** no reply button is drawn
+
+### Requirement: A messages block may keep its reply form open under the conversation
+
+A portal's `blockLayout` entry for a `messages` block MAY set `askOpen: true`
+(only a boolean true counts) and MAY name the ask form's heading in `askLabel`,
+per language in `askLabels`. With `askOpen` the ask form MUST stand under the
+messages, open from the start, without a button before it, and cancelling or
+sending MUST leave an empty form in its place. Without `askOpen` the ask stays a
+button above the messages.
+
+#### Scenario: a client answers on a ticket
+
+- **GIVEN** mijn-conduction's ticket page with pipelinq's messages block (`askAction: replyToRequest`) and a blockLayout entry with `askOpen: true` and `askLabel: Je antwoord`
+- **WHEN** the client picks ticket T-2026-0871
+- **THEN** the conversation shows, with the form 'Je antwoord' open under it
+- **AND** sending the reply writes it on T-2026-0871 and leaves an empty form
+
+#### Scenario: a portal without the option
+
+- **GIVEN** a messages block whose layout entry has no `askOpen`
+- **THEN** the ask is a button above the messages, as before
+
+### Requirement: A side-column note may show the mean of a number of its rows
+
+A count in a side-column note's `counts` MAY carry `mean: {field}`. Its
+placeholder SHALL then read the mean of that field's numbers over the rows the
+count takes, with one decimal in the page language, and "–" when no row holds a
+number. A malformed `mean` SHALL leave the count out.
+
+#### Scenario: This month's satisfaction
+
+- **GIVEN** mijn-conduction's "Deze maand" note with `satisfaction: {since: {field: occurredAt, period: month}, mean: {field: satisfaction}}`
+- **AND** two tickets of this month rated 5 and 4.6 and one not rated
+- **WHEN** a contact opens the ticket list in Dutch
+- **THEN** the note reads "Tevredenheid" over "4,8"
+
+#### Scenario: Nothing rated yet
+
+- **GIVEN** the same note and no rated ticket this month
+- **WHEN** the ticket list opens
+- **THEN** the note reads "Tevredenheid" over "–"
+
+### Requirement: A side-column note may show the mean time between two moments of its rows
+
+A count in a side-column note's `counts` MAY carry `average: {from, to}`. Its
+placeholder SHALL then read the mean time from `from` to `to` over the rows the
+count takes, leaving out rows without both moments or with `to` before `from`.
+With no measured row it SHALL read "–". A malformed `average` SHALL leave the
+count out.
+
+#### Scenario: The reply time this month
+
+- **GIVEN** mijn-conduction's "Deze maand" note with `replyTime: {since: {field: occurredAt, period: month}, average: {from: occurredAt, to: firstResponseAt}}`
+- **AND** two tickets reported this month, answered after 60 and 140 minutes, and one not answered yet
+- **WHEN** a contact opens the ticket list in Dutch
+- **THEN** the note reads "Reactietijd" over "1u 40"
+
+#### Scenario: Nothing answered yet
+
+- **GIVEN** the same note and no ticket of this month with a first answer
+- **WHEN** the ticket list opens
+- **THEN** the note reads "Reactietijd" over "–", never "0"
+
+#### Scenario: A longer wait reads in days
+
+- **GIVEN** the same note and a mean of 50 hours
+- **WHEN** the ticket list opens in Dutch
+- **THEN** the note reads "2d 2u"
 
 ## Non-Functional Requirements
 

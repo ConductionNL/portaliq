@@ -780,6 +780,19 @@ body:has(.pq-site__header--designed) .pq-site__skip {
 html:has(.pq-site),
 body:has(.pq-site) {
 	background-color: var(--utrecht-document-background-color, Canvas);
+	color: var(--utrecht-document-color, CanvasText);
+}
+
+/*
+ * And the page's own ink, the same way (env sweep, 16 Dec 2026): the vendored
+ * sheet sets no text colour on the site, so text without a class of its own
+ * (a side note's sentence, a term's label) inherited the browser's black. In
+ * light that read as the set's ink by luck; on the set's dark variant it was
+ * black on the dark ground. The site reads the document colour, so a dark
+ * variant reaches every line.
+ */
+.pq-site {
+	color: var(--utrecht-document-color, CanvasText);
 }
 
 /* The vendored sheet names its own face on a bulleted list with !important,
@@ -932,6 +945,20 @@ body:has(.pq-site) {
 	border-radius: var(--nldesign-website-border-radius-large, 999px);
 	color: var(--nldesign-color-text, var(--tilburg-document-color));
 	text-decoration: none;
+}
+
+/* Words for assistive technology only: they follow the visible name, so the
+   chip's accessible name starts with what is on screen (WCAG 2.5.3). */
+.pq-header-tools__hint {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
 }
 
 .pq-header-tools__chip:hover {
@@ -4517,9 +4544,11 @@ body:has(.pq-plain__header) .pq-site__skip {
  * parts, 24px between the links). Every colour comes from the set.
  */
 .pq-site .ac-footer.pq-footer--bar {
+	/* The page's ground when the set names no page colour: a literal white
+	   stayed white under the set's dark variant (env sweep, 16 Dec 2026). */
 	background-color: var(
 		--utrecht-page-background-color,
-		var(--tilburg-color-white)
+		var(--utrecht-document-background-color, var(--tilburg-color-white))
 	);
 	background-image: none;
 	border-block-start: 1px solid
@@ -5169,6 +5198,18 @@ body:has(.pq-plain__header) .pq-site__skip {
 	display: var(--nldesign-website-nav-item-display, block);
 	box-sizing: border-box;
 	block-size: var(--nldesign-website-nav-item-height, auto);
+	align-items: center;
+}
+
+/* A counted item (Tickets 3) is one row: the badge beside the label, on the
+   baseline of the other items. The rule above sets `display: block`, which
+   beat the menu's own `pq-menu__link--counted` and dropped the badge under
+   the name (env sweep, 16 Dec 2026). */
+.pq-site
+	.pq-site__header--designed
+	.ac-c-navigation__link-container.pq-menu__link--counted {
+	display: flex;
+	flex-flow: row nowrap;
 	align-items: center;
 }
 
