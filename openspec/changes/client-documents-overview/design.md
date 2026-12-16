@@ -27,9 +27,17 @@ short proposal records each missing source.
 - **Rows link to their folder's page.** A row opens the collection page of its folder, where the
   existing row actions (open, pay, download) live; the overview adds no actions of its own.
 
+## Decisions taken later
+
+- **Q1 decided (coordinator, 16 Dec 2026).** The SLA and processing agreement are pipelinq contract
+  attachments, exposed to the portal as a collection scoped on the stamped `clientId`. Reports come
+  later from stackiq. Nothing else is exposed. Reason: it keeps data exposure scoped to the client's
+  own records and reuses an existing app as configuration. Until pipelinq exposes that collection,
+  the SLA, Privacy and Rapportages folders stay off the page.
+
 ## Open questions
 
-- **Q1. Which app holds the documents Conduction hands a client?** The SLA and the processing
+- **Q1 (decided above). Which app holds the documents Conduction hands a client?** The SLA and the processing
   agreement belong to the contract; reports come from stackiq (uptime, tickets, usage) and from
   people. Candidates: pipelinq contract attachments exposed as a scoped collection, or a document
   collection in an app that already shares files with clients (keepiq). Until decided, the SLA,
