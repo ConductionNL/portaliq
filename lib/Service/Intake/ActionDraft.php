@@ -456,10 +456,7 @@ class ActionDraft implements ActionDraftInterface {
 			return null;
 		}
 
-		if ($expiry === false) {
-			return null;
-		}
-
+		// PHP 8.4: modify() throws on a bad modifier instead of returning false.
 		return $expiry;
 	}//end expiresAt()
 

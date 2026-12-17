@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "11922d8b63f07f5f76cd26d241356bfb",
+    "content-hash": "04e69c8ce47d8536eeb18c1e0db1ffdd",
     "packages": [
         {
             "name": "maxmind-db/reader",
@@ -10872,11 +10872,11 @@
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
-        "php": "^8.3"
+        "php": "^8.4"
     },
     "platform-dev": {},
     "platform-overrides": {
-        "php": "8.3.16",
+        "php": "8.4.28",
         "ext-xsl": "1"
     },
     "plugin-api-version": "2.6.0"

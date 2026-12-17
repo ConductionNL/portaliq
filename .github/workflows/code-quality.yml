@@ -156,8 +156,8 @@ jobs:
     uses: ConductionNL/.github/.github/workflows/quality.yml@main
     with:
       app-name: portaliq
-      php-version: "8.3"
-      php-test-versions: '["8.3", "8.4"]'
+      php-version: "8.4"
+      php-test-versions: '["8.4"]'
       # stable31 is REMOVED, not "dropped for coverage". `additional-apps` below
       # installs openregister, which declares min-version="32" and therefore
       # cannot install on NC31 — `occ app:enable openregister` fails with only a
