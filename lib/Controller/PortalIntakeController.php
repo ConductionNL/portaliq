@@ -523,13 +523,30 @@ class PortalIntakeController extends Controller implements PortalProtected {
 			return $desk;
 		}
 
-		// The employee sends it; the resident's own session plays no part.
-		$subject = ($desk !== []) ? null : $subject;
-		// A desk employee sends it, so the resident's sign-in level does not apply.
-		$refusal = ($desk === []) ? $this->residentRefusal(form: ['site' => $site, 'binding' => $binding, 'render' => $render], subject: $subject) : $this->notSubmittable(render: $render);
+		$subject = $this->subjectAfterDesk(subject: $subject, desk: $desk);
+		$refusal = $this->residentRefusal(form: compact('site', 'binding', 'render', 'desk'), subject: $subject);
 
 		return ($refusal ?? [$render, $subject, $desk + (new SessionPartyField())->serverValue(subject: $subject)]);
 	}//end admitted()
+
+	/**
+	 * The session subject, or none when a desk employee sends the form: the
+	 * resident's own session plays no part then.
+	 *
+	 * @param array<string, mixed>|null $subject The session subject.
+	 * @param array<string, mixed>      $desk    The desk employee's server values.
+	 *
+	 * @return array<string, mixed>|null The subject.
+	 *
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 */
+	private function subjectAfterDesk(?array $subject, array $desk): ?array {
+		if ($desk !== []) {
+			return null;
+		}
+
+		return $subject;
+	}//end subjectAfterDesk()
 
 	/**
 	 * The refusal for a form the page no longer offers, or null while it is offered.
@@ -553,7 +570,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	/**
 	 * The refusal for a form that cannot be submitted here or by this session, or null.
 	 *
-	 * @param array<string, array<string, mixed>> $form    The `site`, the form `binding` and the `render`ed form.
+	 * @param array<string, array<string, mixed>> $form    The `site`, the form `binding`, the `render`ed form and the `desk` values.
 	 * @param array<string, mixed>|null           $subject The resident's session subject.
 	 *
 	 * @return JSONResponse|null The refusal, or null.
@@ -561,7 +578,13 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @spec openspec/specs/portal-intake-form/spec.md
 	 */
 	private function residentRefusal(array $form, ?array $subject): ?JSONResponse {
-		return ($this->notSubmittable(render: $form['render']) ?? $this->signInRefusal(site: $form['site'], binding: $form['binding'], render: $form['render'], subject: $subject));
+		$refusal = $this->notSubmittable(render: $form['render']);
+		// A desk employee sends it, so the resident's sign-in level does not apply.
+		if ($refusal !== null || $form['desk'] !== []) {
+			return $refusal;
+		}
+
+		return $this->signInRefusal(site: $form['site'], binding: $form['binding'], render: $form['render'], subject: $subject);
 	}//end residentRefusal()
 
 	/**
