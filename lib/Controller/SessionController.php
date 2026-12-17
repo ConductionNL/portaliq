@@ -70,7 +70,11 @@ use OCA\Portaliq\Kernel\Contracts\RequestedPortalInterface;
 use OCA\Portaliq\Kernel\Contracts\SiteReturnAddressInterface;
 use OCA\Portaliq\Service\Identity\SessionAccountFacts;
 use OCA\Portaliq\Service\Identity\ClientContactLink;
+use OCA\Portaliq\Service\Identity\BrokerLogout;
 use OCA\Portaliq\Service\Identity\NextcloudSecondStep;
+use OCA\Portaliq\Service\Identity\NextcloudSignIn;
+use OCA\Portaliq\Service\Identity\OidcLoginRules;
+use OCA\Portaliq\Service\Identity\SignInReturn;
 
 /**
  * Public auth-edge endpoints for the portal SPA.
@@ -110,111 +114,6 @@ class SessionController extends Controller {
 	private const SILENT_LOGIN_ERRORS = ['login_required', 'interaction_required', 'consent_required', 'account_selection_required'];
 
 	/**
-	 * Where an OIDC callback lands when no `returnTo` was stored: the site's
-	 * OWN route, resolved through the URL generator so it carries the app's
-	 * web-root (`/apps/portaliq/site`). A bare literal resolved to the
-	 * Nextcloud ROOT, which 404s, so every OIDC login landed on "Page not
-	 * found". It named the React portal (`portalPage.index`) until the site
-	 * replaced it (site-reaches-portal-parity REQ-SRP-049).
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-server-must-link-to-the-site-directly-req-srp-049
-	 */
-	private function portalReturnTo(): string {
-		return $this->urlGenerator->linkToRoute(AppIdentity::APP_ID . '.portalPage.site');
-	}//end portalReturnTo()
-
-	/**
-	 * Where a login returns: the serving portal's own address when the login
-	 * was started from a portal that exists, so its title and branding
-	 * survive the sign-in; else the plain portal address. Only a resolved
-	 * portal's slug is echoed, never raw input (portal-signin-on-its-own-address).
-	 *
-	 * @param array<string, mixed>|null $site The resolved serving portal, or null.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/changes/archive/2026-10-07-portal-signin-on-its-own-address/tasks.md#T3
-	 */
-	private function returnToPortal(?array $site): string {
-		$slug = (string)($site['slug'] ?? '');
-		if ($slug === '') {
-			return $this->portalReturnTo();
-		}
-
-		return $this->portalReturnTo() . '?portal=' . rawurlencode($slug);
-	}//end returnToPortal()
-
-	/**
-	 * The site page a login returns to, or '' when `$returnTo` is not a page
-	 * on the site route.
-	 *
-	 * @param string $returnTo The address the site sent.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
-	 */
-	private function siteReturn(string $returnTo): string {
-		return $this->siteReturnAddress->accept(
-			candidate: $returnTo,
-			sitePath: $this->urlGenerator->linkToRoute(AppIdentity::APP_ID . '.portalPage.site')
-		);
-	}//end siteReturn()
-
-	/**
-	 * Where a login returns: the site page it started on, else the portal.
-	 *
-	 * @param string                    $siteReturn The accepted site page, or ''.
-	 * @param array<string, mixed>|null $site       The serving portal, or null.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
-	 */
-	private function returnAddress(string $siteReturn, ?array $site): string {
-		if ($siteReturn !== '') {
-			return $siteReturn;
-		}
-
-		return $this->returnToPortal(site: $site);
-	}//end returnAddress()
-
-	/**
-	 * The redirect to integriq's broker start, carrying the resolved portal
-	 * and the site page to return to when there are any.
-	 *
-	 * @param string                    $org        The organisation slug.
-	 * @param string                    $provider   The provider.
-	 * @param string                    $siteReturn The accepted site page, or ''.
-	 * @param array<string, mixed>|null $site       The resolved serving portal, or null.
-	 *
-	 * @return RedirectResponse
-	 *
-	 * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-the-organisation-chooses-the-login-route-per-provider-req-bel-001
-	 * @spec openspec/specs/portal-broker-envelope-login/spec.md
-	 */
-	private function toBroker(string $org, string $provider, string $siteReturn, ?array $site): RedirectResponse {
-		$params = ['org' => $org, 'provider' => $provider];
-		// Only a resolved portal's slug rides along, never raw input; the
-		// broker start resolves it again before echoing it.
-		$slug = (string)($site['slug'] ?? '');
-		if ($slug !== '') {
-			$params['portal'] = $slug;
-		}
-
-		if ($siteReturn !== '') {
-			$params['returnTo'] = $siteReturn;
-		}
-
-		return new RedirectResponse(
-			$this->urlGenerator->linkToRoute(AppIdentity::APP_ID . '.brokerSession.start', $params),
-			Http::STATUS_FOUND
-		);
-	}//end toBroker()
-
-	/**
 	 * The portal a login was started from, or null for none or an unknown one.
 	 *
 	 * @param string $portal The portal slug, or ''.
@@ -230,22 +129,6 @@ class SessionController extends Controller {
 
 		return $this->portalFor(slug: $portal);
 	}//end siteFor()
-
-	/**
-	 * A resolved portal's organisation slug, or ''.
-	 *
-	 * @param array<string, mixed>|null $site The resolved portal, or null.
-	 *
-	 * @return string
-	 */
-	private function organisationOf(?array $site): string {
-		$organisation = ($site['organisation'] ?? null);
-		if (is_string($organisation) === false) {
-			return '';
-		}
-
-		return trim($organisation);
-	}//end organisationOf()
 
 	/**
 	 * Constructor.
@@ -488,7 +371,7 @@ class SessionController extends Controller {
 		// `?org=` is empty, and the login returns to it.
 		$site = $this->siteFor(portal: $portal);
 		if ($org === '') {
-			$org = $this->organisationOf(site: $site);
+			$org = $this->rules()->organisationOf(site: $site);
 		}
 
 		// A provider the organisation routes to integriq's broker goes there
@@ -496,34 +379,18 @@ class SessionController extends Controller {
 		// site's included, reaches the route the organisation chose.
 		// A login started on the public site returns to the page it came
 		// from, when that page is on the site route; anything else is dropped.
-		$siteReturn = $this->siteReturn(returnTo: $returnTo);
+		$siteReturn = $this->signInReturn()->site(returnTo: $returnTo);
 
 		if ($this->loginConfig?->loginRouteFor(orgSlug: $org, provider: $provider) === 'broker') {
-			return $this->toBroker(org: $org, provider: $provider, siteReturn: $siteReturn, site: $site);
+			return $this->signInReturn()->toBroker(org: $org, provider: $provider, siteReturn: $siteReturn, site: $site);
 		}
 
 		$run = new OidcStartRun(org: $org, provider: $provider);
 		$run->site       = $site;
 		$run->siteReturn = $siteReturn;
-		$run->prompt     = $this->brokerPrompt(silent: $silent);
+		$run->prompt     = $this->rules()->brokerPrompt(silent: $silent);
 		return $this->startOidcLogin(run: $run);
 	}//end oidcStart()
-
-	/**
-	 * The broker prompt a start asks for: a silent start asks for no prompt
-	 * (signin-session-idle-warning-and-sso D5).
-	 *
-	 * @param string $silent `1` for a silent start.
-	 *
-	 * @return string
-	 */
-	private function brokerPrompt(string $silent): string {
-		if ($silent === '1') {
-			return 'none';
-		}
-
-		return '';
-	}//end brokerPrompt()
 
 	/**
 	 * Start the OIDC login once the organisation's policy allows the
@@ -547,7 +414,7 @@ class SessionController extends Controller {
 		}
 
 		$provider = $this->discoveredProvider(org: $run->org, provider: $run->provider);
-		if ($provider === null || $this->portalAcceptsProvider(site: $run->site, config: $provider['config']) === false) {
+		if ($provider === null || $this->rules()->portalAccepts(site: $run->site, config: $provider['config']) === false) {
 			return $this->oidcGenericError();
 		}
 
@@ -603,7 +470,7 @@ class SessionController extends Controller {
 			codeVerifier: $run->pkce['verifier'],
 			org: $run->org,
 			provider: $run->provider,
-			returnTo: $this->returnAddress(siteReturn: $run->siteReturn, site: $run->site),
+			returnTo: $this->signInReturn()->address(siteReturn: $run->siteReturn, site: $run->site),
 			silent: ($run->prompt === 'none'),
 			// The session the callback mints is bound to this portal
 			// (portal-scoping-and-auth Task 4); only a resolved portal's slug.
@@ -622,7 +489,7 @@ class SessionController extends Controller {
 		return $this->oidc->buildAuthorizationUrl(
 			authorizeEndpoint: $run->endpoints['authorization_endpoint'],
 			clientId: (string)$run->config['clientId'],
-			redirectUri: $this->oidcRedirectUri(),
+			redirectUri: $this->signInReturn()->oidcRedirectUri(),
 			scopes: (array)$run->config['scopes'],
 			state: $run->state,
 			nonce: $run->nonce,
@@ -677,7 +544,7 @@ class SessionController extends Controller {
 			return $this->oidcGenericError();
 		}
 
-		return $this->tokenRedirect(target: $this->pendingReturnTo(pending: $run->pending), token: $issued['token']);
+		return $this->tokenRedirect(target: $this->signInReturn()->pending(pending: $run->pending), token: $issued['token']);
 	}//end oidcCallback()
 
 	/**
@@ -699,24 +566,12 @@ class SessionController extends Controller {
 		$pending = $this->stateStore->consume(state: $state);
 		// A row written for the integriq broker route cannot complete an OIDC
 		// login (signin-integriq-broker-login, design D3).
-		if ($this->isOidcLoginState(pending: $pending) === false) {
+		if ($this->rules()->isLoginState(pending: $pending) === false) {
 			return null;
 		}
 
 		return $this->withOidcProvider(run: new OidcLoginRun(pending: $pending, code: $code));
 	}//end oidcLoginRun()
-
-	/**
-	 * Whether a consumed state row can complete an OIDC login: it exists, was
-	 * written for the OIDC route and carries a PKCE verifier.
-	 *
-	 * @param array<string, mixed>|null $pending The consumed state row.
-	 *
-	 * @return bool
-	 */
-	private function isOidcLoginState(?array $pending): bool {
-		return $pending !== null && $pending['route'] === 'oidc' && $pending['codeVerifier'] !== '';
-	}//end isOidcLoginState()
 
 	/**
 	 * The run with the organisation's provider configuration and discovered
@@ -728,7 +583,9 @@ class SessionController extends Controller {
 	 */
 	private function withOidcProvider(OidcLoginRun $run): ?OidcLoginRun {
 		$provider = $this->discoveredProvider(org: $run->pending['org'], provider: $run->pending['provider']);
-		if ($provider === null || $this->startPortalAcceptsProvider(pending: $run->pending, config: $provider['config']) === false) {
+		if ($provider === null
+			|| $this->rules()->startPortalAccepts(request: $this->request, pending: $run->pending, config: $provider['config']) === false
+		) {
 			return null;
 		}
 
@@ -736,53 +593,6 @@ class SessionController extends Controller {
 		$run->endpoints = $provider['endpoints'];
 		return $run;
 	}//end withOidcProvider()
-
-	/**
-	 * Whether the serving portal accepts the organisation's resolved OIDC
-	 * provider: a portal that names its provider accepts only a provider
-	 * that matches it (portal-scoping-and-auth Task 4). No portal: the
-	 * organisation's provider, as before.
-	 *
-	 * @param array<string, mixed>|null $site   The serving portal, or null.
-	 * @param array<string, mixed>      $config The resolved provider settings.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-each-portal-must-declare-its-authentication-failing-closed
-	 */
-	private function portalAcceptsProvider(?array $site, array $config): bool {
-		if ($site === null) {
-			return true;
-		}
-
-		return PortalAuthConfig::fromPortal(portal: $site)->acceptsOidcProvider(config: $config);
-	}//end portalAcceptsProvider()
-
-	/**
-	 * Whether the portal the login started on still accepts the provider the
-	 * callback completes with. The portal is looked up by the slug the state
-	 * row kept; a portal that no longer resolves accepts nothing.
-	 *
-	 * @param array<string, mixed> $pending The consumed state row.
-	 * @param array<string, mixed> $config  The resolved provider settings.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-each-portal-must-declare-its-authentication-failing-closed
-	 */
-	private function startPortalAcceptsProvider(array $pending, array $config): bool {
-		$slug = (string)($pending['portal'] ?? '');
-		if ($slug === '') {
-			return true;
-		}
-
-		$site = $this->portals->resolve(request: $this->request, portalSlug: $slug);
-		if ($site === null) {
-			return false;
-		}
-
-		return PortalAuthConfig::fromPortal(portal: $site)->acceptsOidcProvider(config: $config);
-	}//end startPortalAcceptsProvider()
 
 	/**
 	 * The portal session the callback mints: the verified claims, mapped onto
@@ -851,7 +661,7 @@ class SessionController extends Controller {
 			codeVerifier: $run->pending['codeVerifier'],
 			clientId: (string)$run->config['clientId'],
 			clientSecret: (string)$run->config['clientSecret'],
-			redirectUri: $this->oidcRedirectUri()
+			redirectUri: $this->signInReturn()->oidcRedirectUri()
 		);
 		return (string)($tokenResponse['id_token'] ?? '');
 	}//end exchangedIdToken()
@@ -870,7 +680,7 @@ class SessionController extends Controller {
 			organisation: $run->pending['org'],
 			audience: $run->mapped['audience'],
 			subjectRefOverride: $run->mapped['subjectRef'],
-			verifiedEmail: $this->verifiedEmailOf(claims: $run->claims)
+			verifiedEmail: $this->rules()->verifiedEmail(claims: $run->claims)
 		);
 	}//end oidcLoginAccount()
 
@@ -920,23 +730,6 @@ class SessionController extends Controller {
 	}//end tokenRedirect()
 
 	/**
-	 * Where a consumed login returns: the address stored with its state, else
-	 * the plain portal address.
-	 *
-	 * @param array<string, mixed> $pending The consumed OIDC state row.
-	 *
-	 * @return string
-	 */
-	private function pendingReturnTo(array $pending): string {
-		$returnTo = $this->portalReturnTo();
-		if ($pending['returnTo'] !== '') {
-			$returnTo = $pending['returnTo'];
-		}
-
-		return $returnTo;
-	}//end pendingReturnTo()
-
-	/**
 	 * The answer to a broker that returned an error instead of a code. A silent
 	 * attempt answered with "the resident must interact" lands on the portal's
 	 * login screen with no message and no token; every other error, and any
@@ -956,39 +749,8 @@ class SessionController extends Controller {
 			return $this->oidcGenericError();
 		}
 
-		return new RedirectResponse($this->urlGenerator->getAbsoluteURL($this->pendingReturnTo(pending: $pending)), Http::STATUS_FOUND);
+		return new RedirectResponse($this->urlGenerator->getAbsoluteURL($this->signInReturn()->pending(pending: $pending)), Http::STATUS_FOUND);
 	}//end brokerErrorAnswer()
-
-	/**
-	 * The address the broker itself says it verified, or ''.
-	 *
-	 * REQ-PIS-002 of portal-identity-space: an account provisioned before
-	 * a login is matched on its identity reference first, and only then on
-	 * an address the broker says it verified. An unverified address is not
-	 * passed on at all, so it can never claim a waiting account.
-	 *
-	 * @param array<string, mixed> $claims The verified ID token claims.
-	 *
-	 * @return string
-	 */
-	private function verifiedEmailOf(array $claims): string {
-		$emailIsVerified = (($claims['email_verified'] ?? false) === true || ($claims['email_verified'] ?? '') === 'true');
-		if ($emailIsVerified === true && is_string(($claims['email'] ?? null)) === true) {
-			return (string)$claims['email'];
-		}
-
-		return '';
-	}//end verifiedEmailOf()
-
-	/**
-	 * The redirect_uri this RP presents to every broker — MUST be identical
-	 * at `start` and at `callback` (most brokers reject a mismatch).
-	 *
-	 * @return string
-	 */
-	private function oidcRedirectUri(): string {
-		return $this->urlGenerator->linkToRouteAbsolute(AppIdentity::APP_ID . '.session.oidcCallback');
-	}//end oidcRedirectUri()
 
 	/**
 	 * The ONE generic OIDC failure response — reused by every failure branch
@@ -1038,184 +800,26 @@ class SessionController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function nextcloud(string $portal = '', string $returnTo = ''): Response {
-		$uid = $this->currentNextcloudUid();
+		$signIn = $this->nextcloudSignIn();
+		$uid = $signIn->uid();
 		if ($uid === '') {
-			return $this->toNextcloudLogin();
+			return $signIn->loginRedirect(requestUri: $this->request->getRequestUri());
 		}
 
-		$site = $this->nextcloudPortal(portal: $portal);
+		$site = $signIn->portalOffering(site: $this->portalFor(slug: $portal));
 		if ($site instanceof JSONResponse) {
 			return $site;
 		}
 
-		$issued = $this->nextcloudSession(site: $site, uid: $uid);
+		$issued = $signIn->session(site: $site, uid: $uid);
 		if ($issued instanceof JSONResponse) {
 			return $issued;
 		}
 
 		// Same hand-off as the OIDC callback: the bearer travels in the URL
 		// FRAGMENT, which is never sent to a server and never reaches a log.
-		return $this->tokenRedirect(target: $this->nextcloudReturnTo(site: $site, returnTo: $returnTo), token: $issued['token']);
+		return $this->tokenRedirect(target: $signIn->returnTo(site: $site, returnTo: $returnTo), token: $issued['token']);
 	}//end nextcloud()
-
-	/**
-	 * Not signed in to Nextcloud yet: hand the visitor to the platform's own
-	 * login form and come back here. The password is Nextcloud's business,
-	 * never ours.
-	 *
-	 * @return RedirectResponse
-	 */
-	private function toNextcloudLogin(): RedirectResponse {
-		return new RedirectResponse(
-			$this->urlGenerator->linkToRoute(
-				'core.login.showLoginForm',
-				['redirect_url' => $this->request->getRequestUri()]
-			),
-			Http::STATUS_FOUND
-		);
-	}//end toNextcloudLogin()
-
-	/**
-	 * The named portal when it offers the `nextcloud` mode, else the 404.
-	 *
-	 * @param string $portal The portal's slug.
-	 *
-	 * @return array<string, mixed>|JSONResponse
-	 */
-	private function nextcloudPortal(string $portal): array|JSONResponse {
-		$site = $this->portalFor(slug: $portal);
-		if ($site === null) {
-			return new JSONResponse(['error' => 'portal_not_found'], Http::STATUS_NOT_FOUND);
-		}
-
-		if (PortalAuthConfig::fromPortal(portal: $site)->offers(mode: 'nextcloud') === false) {
-			// Refused with the same shape as an unknown portal: which modes a
-			// portal offers is not something an anonymous prober should be able
-			// to enumerate one 403 at a time.
-			return new JSONResponse(['error' => 'mode_not_offered'], Http::STATUS_NOT_FOUND);
-		}
-
-		return $site;
-	}//end nextcloudPortal()
-
-	/**
-	 * The portal session for a Nextcloud user with an active account on the
-	 * portal: 403 without one, 503 when no session can be minted.
-	 *
-	 * @param array<string, mixed> $site The portal offering the mode.
-	 * @param string               $uid  The signed-in Nextcloud user.
-	 *
-	 * @return array<string, mixed>|JSONResponse
-	 */
-	private function nextcloudSession(array $site, string $uid): array|JSONResponse {
-		$account = $this->accountOf(site: $site, uid: $uid);
-		if ($account === null || ($account['status'] ?? 'active') !== 'active') {
-			return new JSONResponse(['error' => 'no_portal_account'], Http::STATUS_FORBIDDEN);
-		}
-
-		// A client's account reads its client claims from its contact person
-		// before the session is minted (client-organisation-users).
-		$account = ($this->clientLink?->refresh(portal: $site, account: $account) ?? $account);
-		$trust   = ($this->secondStep?->trustFor(portal: $site, user: $this->userSession->getUser()) ?? NextcloudSecondStep::LOW);
-
-		$issued = $this->issueNextcloudSession(uid: $uid, account: $account, portal: (string)($site['slug'] ?? ''), trust: $trust);
-		if ($issued === null) {
-			return new JSONResponse(['error' => 'not_configured'], Http::STATUS_SERVICE_UNAVAILABLE);
-		}
-
-		// The Nextcloud way in is a sign-in too: stamp it, so the next one can name it.
-		$this->accounts->stampLogin(account: $account);
-
-		return $issued;
-	}//end nextcloudSession()
-
-	/**
-	 * Mint the low-trust portal session for a Nextcloud user's account.
-	 *
-	 * @param string               $uid     The signed-in Nextcloud user.
-	 * @param array<string, mixed> $account The user's active portal account.
-	 * @param string               $portal  The portal the user signs in on; the session is bound to it.
-	 * @param string               $trust   `low`, or `substantial` after a second step the portal accepts.
-	 *
-	 * @return array<string, mixed>|null
-	 *
-	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-session-must-be-scoped-to-the-portal-that-minted-it
-	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md
-	 */
-	private function issueNextcloudSession(string $uid, array $account, string $portal = '', string $trust = NextcloudSecondStep::LOW): ?array {
-		$audience = (string)($account['audience'] ?? 'client');
-		return $this->session->issueSession(
-			subjectRef: $uid,
-			audience: $audience,
-			organisation: (string)($account['organisation'] ?? 'dev-org'),
-			// A username and password on this instance is an eIDAS-'low'
-			// assurance, the same as dev-login and deliberately BELOW DigiD:
-			// a portal gating on trust must not be fooled by the fact that
-			// this login felt more effortful. Only a passed second step on a
-			// portal that accepts it raises it (NextcloudSecondStep).
-			trust: $trust,
-			roles: [$audience . ':read'],
-			// The way in, so a media group can ask OpenRegister as this
-			// account (documents-grouped-per-record task 3).
-			provider: 'nextcloud',
-			portal: $portal
-		);
-	}//end issueNextcloudSession()
-
-	/**
-	 * Where a Nextcloud sign-in returns: the given address, else the portal's
-	 * own site page.
-	 *
-	 * @param array<string, mixed> $site     The portal signed in to.
-	 * @param string               $returnTo The requested return address, or ''.
-	 *
-	 * @return string
-	 */
-	private function nextcloudReturnTo(array $site, string $returnTo): string {
-		$target = $returnTo;
-		if ($target === '') {
-			$target = '/apps/portaliq/site?portal=' . rawurlencode((string)($site['slug'] ?? ''));
-		}
-
-		return $target;
-	}//end nextcloudReturnTo()
-
-	/**
-	 * The user's portal account; for a resident without one, written first.
-	 *
-	 * @param array<string, mixed> $site The resolved portal.
-	 * @param string               $uid  The signed-in Nextcloud user id.
-	 *
-	 * @return array<string, mixed>|null
-	 *
-	 * @spec openspec/specs/portal-nextcloud-account-login/spec.md#requirement-only-an-existing-active-portal-account-gets-a-session-req-ncl-003
-	 */
-	private function accountOf(array $site, string $uid): ?array {
-		$account = $this->accounts->findBySubjectRef(subjectRef: $uid);
-		$user = $this->userSession->getUser();
-		if ($account === null && $user !== null && $this->residents?->admitResident(portal: $site, user: $user) === true) {
-			return $this->accounts->findBySubjectRef(subjectRef: $uid);
-		}
-
-		return $account;
-	}//end accountOf()
-
-	/**
-	 * The signed-in Nextcloud user id, or '' when there is none.
-	 *
-	 * @return string The uid.
-	 *
-	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-must-offer-only-the-sign-in-routes-it-declares
-	 */
-	private function currentNextcloudUid(): string {
-		$user = $this->userSession->getUser();
-
-		if ($user === null) {
-			return '';
-		}
-
-		return $user->getUID();
-	}//end currentNextcloudUid()
 
 	/**
 	 * Resolve the portal being signed in to, by slug or by host. The site's
@@ -1260,89 +864,14 @@ class SessionController extends Controller {
 
 		$this->session->revoke((string)($subject['jti'] ?? ''));
 
-		$logoutUrl = $this->brokerLogoutUrl(subject: $subject);
+		$broker    = new BrokerLogout(orgConfig: $this->orgConfig, oidc: $this->oidc, urlGenerator: $this->urlGenerator);
+		$logoutUrl = $broker->url(subject: $subject, returnTo: $this->signInReturn()->portal());
 		if ($logoutUrl === '') {
 			return new JSONResponse(['ok' => true]);
 		}
 
 		return new JSONResponse(['ok' => true, 'logoutUrl' => $logoutUrl]);
 	}//end logout()
-
-	/**
-	 * The broker's sign-out address for a session minted through it, with
-	 * `client_id` and `post_logout_redirect_uri` (OpenID Connect RP-Initiated
-	 * Logout 1.0), or '' when the session has no provider, the provider has
-	 * no config, or the broker announces no `end_session_endpoint`. Portaliq
-	 * keeps no ID token, so it sends no `id_token_hint`.
-	 *
-	 * @param array<string, mixed> $subject The resolved session.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/changes/archive/2026-09-30-signin-session-idle-warning-and-sso/tasks.md#T10
-	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#8
-	 */
-	private function brokerLogoutUrl(array $subject): string {
-		$config = $this->brokerConfig(subject: $subject);
-		if ($config === null) {
-			return '';
-		}
-
-		$discovered = $this->oidc->discover(issuer: (string)$config['issuer'], discoveryUrl: (string)($config['discoveryUrl'] ?? ''));
-		$endSession = (string)($discovered['end_session_endpoint'] ?? '');
-		if ($endSession === '') {
-			return '';
-		}
-
-		$separator = '?';
-		if (str_contains($endSession, '?') === true) {
-			$separator = '&';
-		}
-
-		return $endSession . $separator . $this->logoutQuery(config: $config);
-	}//end brokerLogoutUrl()
-
-	/**
-	 * The OIDC config of the broker the session was minted through, or null.
-	 *
-	 * @param array<string, mixed> $subject The resolved session.
-	 *
-	 * @return array<string, mixed>|null
-	 *
-	 * @spec openspec/changes/archive/2026-09-30-signin-session-idle-warning-and-sso/tasks.md#T10
-	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#8
-	 */
-	private function brokerConfig(array $subject): array|null {
-		$provider = (string)($subject['provider'] ?? '');
-		// An e-mail link session has no broker to sign out of (REQ-IWI-011).
-		if ($provider === '' || $provider === EmailLinkSettingInterface::MODE) {
-			return null;
-		}
-
-		return $this->orgConfig->resolveOidcConfig(orgSlug: (string)($subject['organisation'] ?? ''), provider: $provider);
-	}//end brokerConfig()
-
-	/**
-	 * The sign-out query: `client_id` and `post_logout_redirect_uri`.
-	 *
-	 * @param array<string, mixed> $config The broker's OIDC config.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/changes/archive/2026-09-30-signin-session-idle-warning-and-sso/tasks.md#T10
-	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#8
-	 */
-	private function logoutQuery(array $config): string {
-		return http_build_query(
-			[
-				'client_id' => (string)$config['clientId'],
-				'post_logout_redirect_uri' => $this->urlGenerator->getAbsoluteURL($this->portalReturnTo()),
-			],
-			'',
-			'&',
-			PHP_QUERY_RFC3986
-		);
-	}//end logoutQuery()
 
 	/**
 	 * Rotate the caller's bearer within the absolute session lifetime cap
@@ -1388,4 +917,39 @@ class SessionController extends Controller {
 	private function isDevLoginEnabled(): bool {
 		return $this->config->getAppValue(AppIdentity::APP_ID, 'dev_login_enabled', 'no') === 'yes';
 	}//end isDevLoginEnabled()
+
+	/**
+	 * The Nextcloud sign-in steps, over this controller's own services.
+	 *
+	 * @return NextcloudSignIn
+	 */
+	private function nextcloudSignIn(): NextcloudSignIn {
+		return new NextcloudSignIn(
+			session: $this->session,
+			accounts: $this->accounts,
+			userSession: $this->userSession,
+			urlGenerator: $this->urlGenerator,
+			residents: $this->residents,
+			clientLink: $this->clientLink,
+			secondStep: $this->secondStep
+		);
+	}//end nextcloudSignIn()
+
+	/**
+	 * The sign-in return addresses, over this controller's own services.
+	 *
+	 * @return SignInReturn
+	 */
+	private function signInReturn(): SignInReturn {
+		return new SignInReturn(urlGenerator: $this->urlGenerator, siteReturnAddress: $this->siteReturnAddress);
+	}//end signInReturn()
+
+	/**
+	 * The OIDC sign-in decisions, over this controller's portal resolver.
+	 *
+	 * @return OidcLoginRules
+	 */
+	private function rules(): OidcLoginRules {
+		return new OidcLoginRules(portals: $this->portals);
+	}//end rules()
 }//end class
