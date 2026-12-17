@@ -80,7 +80,7 @@ test('the page draws the note under a collection block or a detail card', () => 
 	const page = read('src/site/pages/collections/ContributionPage.vue')
 	assert.match(page, /<BlockNote\s+v-if="\s*\(\s*item.kind\s*===\s*'table'\s*\|\|\s*item.kind\s*===\s*'detail',?\s*\)\s*&&\s*blockNoteOf\(\s*item,?\s*\)\s*"/)
 	assert.match(page, /this\.portal\?\.blockNotes/)
-	const shell = read('lib/Service/Cms/PortalShell.php')
+	const shell = read('lib/Service/Cms/PortalOverviewShell.php')
 	assert.match(shell, /'blockNotes'\s+=> \$this->blockNotes->project/)
 })
 
