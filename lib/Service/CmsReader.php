@@ -31,8 +31,6 @@ use OCA\Portaliq\Kernel\Contracts\CmsReaderInterface;
 use OCA\Portaliq\Service\Articles\PageArticle;
 use OCA\Portaliq\Service\Cms\ContentLocale;
 use OCA\Portaliq\Service\Cms\MediaReferences;
-use OCA\Portaliq\Service\Cms\PortalHelp;
-use OCA\Portaliq\Service\Cms\PortalShell;
 use OCP\ICacheFactory;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -94,7 +92,7 @@ class CmsReader implements CmsReaderInterface {
 	 * @param PortalRegisterContext $context      Points the shared ObjectService at this app's schemas.
 	 * @param MediaReferences       $media        Resolves a page's media:<id> references.
 	 * @param PortalRegionResolver  $regions      Groups a page's widgets by region.
-	 * @param PortalShell           $shell        Projects the portal's header, footer and regions.
+	 * @param CmsRowShapes          $shapes       The menu, layout, help text and shell shapers.
 	 * @param PageArticle|null      $articles     Resolves the article a markdown page names.
 	 * @param ContentLocale         $locales      Chooses the rows in the visitor's language.
 	 *
@@ -107,7 +105,7 @@ class CmsReader implements CmsReaderInterface {
 		PortalRegisterContext $context,
 		private readonly MediaReferences $media,
 		private readonly PortalRegionResolver $regions=new PortalRegionResolver(),
-		private readonly PortalShell $shell=new PortalShell(),
+		private readonly CmsRowShapes $shapes=new CmsRowShapes(),
 		private readonly ?PageArticle $articles=null,
 		private readonly ContentLocale $locales=new ContentLocale(),
 	) {
@@ -146,7 +144,7 @@ class CmsReader implements CmsReaderInterface {
 		);
 		usort($rows, static fn ($a, $b) => (int)($a['position'] ?? 0) <=> (int)($b['position'] ?? 0));
 
-		$menus = array_map(fn (array $row) => (new CmsMenuShape())->shape(row: $row), $rows);
+		$menus = array_map(fn (array $row) => $this->shapes->menu(row: $row), $rows);
 		$this->cache->store($key, json_encode($menus));
 
 		return $menus;
@@ -185,7 +183,7 @@ class CmsReader implements CmsReaderInterface {
 				'title'   => (string)($row['title'] ?? ''),
 				'route'   => (string)($row['route'] ?? ''),
 				'summary' => (string)($row['summary'] ?? ''),
-				'helpText' => (new PortalHelp())->pageText(value: ($row['helpText'] ?? null)),
+				'helpText' => $this->shapes->helpText(value: ($row['helpText'] ?? null)),
 				'locale'  => (string)($row['locale'] ?? ''),
 				'bodyType' => (string)($row['body']['type'] ?? ''),
 			];
@@ -462,7 +460,7 @@ class CmsReader implements CmsReaderInterface {
 	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
 	 */
 	public function shell(array $portal): array {
-		return $this->shell->project(portal: $portal);
+		return $this->shapes->shell(portal: $portal);
 	}//end shell()
 
 	/**
@@ -480,7 +478,7 @@ class CmsReader implements CmsReaderInterface {
 			'title'   => (string)($row['title'] ?? ''),
 			'route'   => (string)($row['route'] ?? ''),
 			'summary' => (string)($row['summary'] ?? ''),
-			'helpText' => (new PortalHelp())->pageText(value: ($row['helpText'] ?? null)),
+			'helpText' => $this->shapes->helpText(value: ($row['helpText'] ?? null)),
 			'locale'  => (string)($row['locale'] ?? ''),
 			'seo'     => $this->shapeSeo(row: $row),
 			'hero'    => $this->media->hero(portal: $portal, value: ($row['heroImage'] ?? null)),
@@ -553,7 +551,7 @@ class CmsReader implements CmsReaderInterface {
 		// is reported, not dropped silently. An empty map stays an object.
 		$grouped = $this->regions->group(widgets: $widgets);
 
-		$layout = (new CmsPageLayout())->keys(body: $body);
+		$layout = $this->shapes->layoutKeys(body: $body);
 
 		return ['widgets' => $widgets] + $layout + [
 			'regions'        => $this->regions->forJson(regions: $grouped['regions']),

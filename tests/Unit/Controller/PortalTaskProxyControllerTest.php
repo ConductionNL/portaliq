@@ -15,6 +15,7 @@ use OCA\Portaliq\Contribution\PortalContributionRegistry;
 use OCA\Portaliq\Controller\ContributionController;
 use OCA\Portaliq\Service\CitizenWriteRecorder;
 use OCA\Portaliq\Controller\PortalTaskProxyController;
+use OCA\Portaliq\Controller\TaskCompletionLedger;
 use OCA\Portaliq\Service\AuditTrailService;
 use OCA\Portaliq\Service\NotificationDispatchService;
 use OCA\Portaliq\Service\PortalActionForwarder;
@@ -769,9 +770,11 @@ class PortalTaskProxyControllerTest extends TestCase {
 			$request,
 			$session,
 			$gateway,
-			($auditor ?? $this->createMock(AuditTrailService::class)),
-			($receiptService ?? $this->receiptMock()),
-			($recorder ?? $this->recorder()),
+			new TaskCompletionLedger(
+				($auditor ?? $this->createMock(AuditTrailService::class)),
+				($receiptService ?? $this->receiptMock()),
+				($recorder ?? $this->recorder())
+			),
 			$this->l10n()
 		);
 	}//end controllerWithRequest()

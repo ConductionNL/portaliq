@@ -9,6 +9,7 @@ use OCA\Portaliq\Kernel\Contracts\BearerSessionResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalIdentityMailerInterface;
 use OCA\Portaliq\Kernel\Contracts\WaitingAccountInvitationInterface;
 use OCA\Portaliq\Service\AuditTrailService;
+use OCA\Portaliq\Service\ClientTeamInviteMail;
 use OCA\Portaliq\Service\ClientTeamRules;
 use OCA\Portaliq\Service\ClientTeamService;
 use OCA\Portaliq\Service\Identity\PortalAccountLookup;
@@ -57,9 +58,7 @@ class ClientTeamControllerTest extends TestCase {
 			$this->accounts,
 			$this->roster,
 			new ClientTeamService(new ClientTeamRules(), $this->accounts, $this->roster, $this->audit, $this->createMock(PortalSessionRevoker::class)),
-			$this->invitations,
-			$this->mailer,
-			$this->config
+			new ClientTeamInviteMail($this->invitations, $this->mailer, $this->config)
 		);
 	}
 
