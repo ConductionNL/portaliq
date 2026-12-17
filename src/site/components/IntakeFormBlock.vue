@@ -2300,6 +2300,8 @@ export default {
 		 * Check the answers, the desk choice and the statements before sending.
 		 *
 		 * @return {boolean} True when something is wrong and nothing may be sent.
+		 *
+		 * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-case-is-created-in-the-request-and-the-citizen-gets-its-reference-at-once-req-pifo-005
 		 */
 		blockedBeforeSend() {
 			const wrong = this.checkFields(
@@ -2328,6 +2330,8 @@ export default {
 		 *
 		 * @param {object} outcome The answer of the intake endpoint.
 		 * @return {void}
+		 *
+		 * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-case-is-created-in-the-request-and-the-citizen-gets-its-reference-at-once-req-pifo-005
 		 */
 		takeOutcome(outcome) {
 			if (outcome.unavailable) {
@@ -2350,6 +2354,8 @@ export default {
 		 *
 		 * @param {object} errors The errors by field name, `_form` for the form.
 		 * @return {void}
+		 *
+		 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
 		 */
 		showRefusal(errors) {
 			const { _form: formLevel, ...fieldErrors } = errors
@@ -2370,6 +2376,8 @@ export default {
 		 *
 		 * @param {object} outcome The answer of the intake endpoint.
 		 * @return {void}
+		 *
+		 * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-case-is-created-in-the-request-and-the-citizen-gets-its-reference-at-once-req-pifo-005
 		 */
 		showDone(outcome) {
 			this.reference = outcome.reference
