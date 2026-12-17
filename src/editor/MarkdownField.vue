@@ -77,6 +77,7 @@
 		<textarea
 			:id="id"
 			ref="textarea"
+			:aria-labelledby="`${id}-label`"
 			class="markdown-field__input"
 			rows="8"
 			data-testid="designer-field-markdown"
