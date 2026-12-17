@@ -54,24 +54,11 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	private const SCHEMA = 'portalFormBinding';
 
 	/**
-	 * The register the published form leaf lives in, unless the binding names
-	 * another one.
+	 * Finds the published form a binding resolves to.
+	 *
+	 * @var PortalFormLookup
 	 */
-	private const DEFAULT_FORM_REGISTER = 'buildiq';
-
-	/**
-	 * The schema the published form leaf lives in, unless the binding names
-	 * another one.
-	 */
-	private const DEFAULT_FORM_SCHEMA = 'registrationForm';
-
-	/**
-	 * The property of a published form that names the case type it serves:
-	 * buildiq's `registrationForm` calls it `typeValue` (beside `typeProperty`).
-	 * Asking for `caseType`, a property that schema does not declare, found no
-	 * form at all (found live, 25 Nov 2026).
-	 */
-	private const FORM_TYPE_FIELD = 'typeValue';
+	private ?PortalFormLookup $forms = null;
 
 	/**
 	 * Reads the fields of a published form.
@@ -79,13 +66,6 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	 * @var PortalFormFields
 	 */
 	private readonly PortalFormFields $fields;
-
-	/**
-	 * Reads and prices a product's variants from the portal's catalogue.
-	 *
-	 * @var ProductVariants|null
-	 */
-	private ?ProductVariants $variants = null;
 
 	/**
 	 * Constructor.
@@ -114,8 +94,8 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	) {
 		// A productVariant field reads its product's variants from the
 		// portal's catalogue through the same reader (REQ-DIF-006).
-		$this->variants = new ProductVariants(reader: $reader);
-		$this->fields   = new PortalFormFields(lists: $lists, variants: $this->variants);
+		$this->forms    = new PortalFormLookup(reader: $reader);
+		$this->fields   = new PortalFormFields(lists: $lists, variants: $this->forms->variants());
 	}//end __construct()
 
 	/**
@@ -588,13 +568,7 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	 * @spec openspec/specs/portal-intake-form/spec.md
 	 */
 	public function publishedForm(array $binding): ?array {
-		$typeId = (string)($binding['typeId'] ?? '');
-		$audience = (string)($binding['audience'] ?? '');
-		if ($typeId === '' || $audience === '') {
-			return null;
-		}
-
-		return $this->matchingForm(binding: $binding, typeId: $typeId, audience: $audience);
+		return $this->forms?->publishedForm(binding: $binding);
 	}//end publishedForm()
 
 	/**
@@ -609,90 +583,8 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	public function getVariantFee(array $binding, array $object): array {
-		if ($this->variants === null) {
-			return ['applies' => false, 'fee' => null];
-		}
-
-		return $this->variants->feeFor(form: $this->publishedForm(binding: $binding), binding: $binding, object: $object);
+		return ($this->forms?->variantFee(binding: $binding, object: $object) ?? ['applies' => false, 'fee' => null]);
 	}//end getVariantFee()
-
-	/**
-	 * The published form of a case type and audience that answers the binding.
-	 *
-	 * @param array<string, mixed> $binding  The binding being resolved.
-	 * @param string               $typeId   The case type the binding names.
-	 * @param string               $audience The audience the binding names.
-	 *
-	 * @return array<string, mixed>|null
-	 *
-	 * @spec openspec/specs/portal-intake-form/spec.md
-	 */
-	private function matchingForm(array $binding, string $typeId, string $audience): array|null {
-		$rows = $this->formRows(binding: $binding, typeId: $typeId, audience: $audience);
-
-		foreach ($rows as $row) {
-			if (is_array($row) === true && $this->formAnswersTheBinding(row: $row, binding: $binding, typeId: $typeId, audience: $audience) === true) {
-				return $row;
-			}
-		}
-
-		return null;
-	}//end matchingForm()
-
-	/**
-	 * The form rows of a case type and audience, from the binding's form store.
-	 *
-	 * @param array<string, mixed> $binding  The binding being resolved.
-	 * @param string               $typeId   The case type the binding names.
-	 * @param string               $audience The audience the binding names.
-	 *
-	 * @return array<int, mixed>
-	 *
-	 * @spec openspec/specs/portal-intake-form/spec.md
-	 */
-	private function formRows(array $binding, string $typeId, string $audience): array {
-		return $this->reader->readCollection(
-			register: (string)($binding['formRegister'] ?? self::DEFAULT_FORM_REGISTER),
-			schema: (string)($binding['formSchema'] ?? self::DEFAULT_FORM_SCHEMA),
-			scopeField: self::FORM_TYPE_FIELD,
-			subjectRef: $typeId,
-			organisation: '',
-			limit: 20,
-			filter: ['audience' => $audience]
-		);
-	}//end formRows()
-
-	/**
-	 * Whether one form row is the published form this binding asked for.
-	 *
-	 * The reader's filter narrows; this re-checks the answer, because
-	 * rendering the WRONG audience's form would hand a citizen a supplier's
-	 * questions.
-	 *
-	 * @param array<string, mixed> $row One row the reader returned.
-	 * @param array<string, mixed> $binding The binding being resolved.
-	 * @param string $typeId The case type the binding names.
-	 * @param string $audience The audience the binding names.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/portal-intake-form/spec.md
-	 */
-	private function formAnswersTheBinding(array $row, array $binding, string $typeId, string $audience): bool {
-		// Buildiq's typeValue, or caseType on a row written before it.
-		$formType = (string)($row[self::FORM_TYPE_FIELD] ?? $row['caseType'] ?? '');
-		if ($formType !== $typeId || ($row['audience'] ?? '') !== $audience) {
-			return false;
-		}
-
-		if ((string)($row['status'] ?? 'published') !== 'published') {
-			return false;
-		}
-
-		$name = (string)($binding['formName'] ?? '');
-
-		return ($name === '' || (string)($row['name'] ?? '') === $name);
-	}//end formAnswersTheBinding()
 
 	/**
 	 * The host a URL names, for the card the visitor reads before leaving.
