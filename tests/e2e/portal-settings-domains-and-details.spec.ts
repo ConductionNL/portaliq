@@ -31,7 +31,7 @@ async function openPortalSettings(page: Page): Promise<void> {
 	await expect(firstRow).toBeVisible({ timeout: 60_000 })
 	await firstRow.click()
 	await expect(page).toHaveURL(/\/portals\/[^/]+/)
-	await page.waitForLoadState('networkidle')
+	await page.waitForLoadState('domcontentloaded')
 	await openDetailTab(page, /Settings|Instellingen/)
 	await expect(page.getByRole('heading', { name: 'Domains' })).toBeVisible({
 		timeout: 60_000,
