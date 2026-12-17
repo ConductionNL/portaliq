@@ -302,6 +302,39 @@ function noteIn(note, locale) {
 	if (words.text === '' && widgets.length === 0) {
 		return null
 	}
+	const shaped = noteBase(note, words)
+	if (widgets.length > 0) {
+		shaped.widget = widgets[0]
+		shaped.widgets = widgets
+	}
+	addRecordFields(shaped, note, words)
+	addDisplayFields(shaped, note)
+	addEmptyAndEmphasis(shaped, note, words)
+	const lines = lineList(words.text)
+	return lines.length > 1 ? { ...shaped, lines } : shaped
+}
+
+/**
+ * The non-empty, trimmed lines of a note text.
+ *
+ * @param {string} text The note text.
+ * @return {Array<string>} The lines.
+ */
+function lineList(text) {
+	return text
+		.split('\n')
+		.map((line) => line.trim())
+		.filter((line) => line !== '')
+}
+
+/**
+ * The title, text, button label and route of a note, with its action when it has no in-site route.
+ *
+ * @param {object} note The note.
+ * @param {object} words The note in the page language.
+ * @return {object} The base shape.
+ */
+function noteBase(note, words) {
 	const route = String(note.route || linkOf(note).route || '').trim()
 	const linked = words.label !== '' && IN_SITE.test(route)
 	// A button that opens a call to action of the page ("Vraag stellen")
@@ -310,10 +343,6 @@ function noteIn(note, locale) {
 		!linked && words.label !== '' && ACTION.test(String(note.action || ''))
 			? String(note.action)
 			: ''
-	const lines = words.text
-		.split('\n')
-		.map((line) => line.trim())
-		.filter((line) => line !== '')
 	const shaped = {
 		title: words.title,
 		text: words.text,
@@ -323,12 +352,18 @@ function noteIn(note, locale) {
 	if (action !== '') {
 		shaped.action = action
 	}
-	if (widgets.length > 0) {
-		shaped.widget = widgets[0]
-		shaped.widgets = widgets
-	}
-	addRecordFields(shaped, note, words)
-	addDisplayFields(shaped, note)
+	return shaped
+}
+
+/**
+ * Adds the empty-person sentence and the bold placeholders to a shaped note.
+ *
+ * @param {object} shaped The note being shaped.
+ * @param {object} note The note.
+ * @param {object} words The note in the page language.
+ * @return {void}
+ */
+function addEmptyAndEmphasis(shaped, note, words) {
 	// The sentence for a person a placeholder has nothing for ("no
 	// mandates"), and the placeholders whose values read in bold.
 	if (words.emptyText !== '') {
@@ -340,7 +375,6 @@ function noteIn(note, locale) {
 	if (emphasis.length > 0) {
 		shaped.emphasis = emphasis
 	}
-	return lines.length > 1 ? { ...shaped, lines } : shaped
 }
 
 /**
@@ -698,6 +732,17 @@ export function noteForRecord(
 		...record,
 		...termValues(record, note.term, today, locale),
 	}
+	return recordNote(note, { values, locale, record, today })
+}
+
+/**
+ * A note filled from the open record, or null when nothing is left to show.
+ *
+ * @param {object} note The note in the page language.
+ * @param {{values: object, locale: string, record: object, today: Date}} fill What the lines are filled from.
+ * @return {object|null} The note to draw.
+ */
+function recordNote(note, { values, locale, record, today }) {
 	const lines = String(note.text || '')
 		.split('\n')
 		.map((line) =>
