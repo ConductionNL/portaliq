@@ -92,6 +92,7 @@ use OCA\Portaliq\Service\WriteRefusal;
  * @spec openspec/specs/supplier-portal/spec.md#automatic-ontvangstbevestiging-on-a-successful-create-action
  * @spec openspec/specs/supplier-portal/spec.md#proof-of-receipt-log-satisfying-the-wmebv-burden-of-proof
  * @uses   \OCA\Portaliq\Contribution\PortalHiddenFields
+ * @uses   \OCA\Portaliq\Controller\TaskAnswerRequest
  */
 class PortalTaskProxyControllerTest extends TestCase {
 	private const SUBJECT = ['subjectRef' => 's1', 'audience' => 'client', 'organisation' => 'org-1', 'trust' => 'substantial', 'jti' => 'jti-1'];
