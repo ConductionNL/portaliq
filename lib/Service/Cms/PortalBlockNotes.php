@@ -66,6 +66,7 @@ class PortalBlockNotes {
 	 */
 	private const TEXT_LENGTH = 400;
 
+
 	/**
 	 * The notes, well formed: `[{collection, app?, title?, text, link?, translations?}]`.
 	 *
@@ -122,23 +123,7 @@ class PortalBlockNotes {
 			$one['app'] = $app;
 		}
 
-		$one   = array_merge($one, $words);
-		$link  = $this->link(words: $note);
-		$route = $this->text(value: ($link['route'] ?? ''), length: self::TEXT_LENGTH);
-		if (isset($one['label']) === true && preg_match('#^/(?!/)[^\s]*$#', $route) === 1) {
-			$one['route'] = $route;
-		}
-
-		// Without a route, a label may name the button that opens a call to
-		// action of the page (`action`, board kvk/PtStatus "Vraag stellen").
-		$action = $this->text(value: ($note['action'] ?? ''), length: self::LABEL_LENGTH);
-		if (isset($one['route']) === false && isset($one['label']) === true && preg_match('/^[A-Za-z][A-Za-z0-9_]{0,63}$/', $action) === 1) {
-			$one['action'] = $action;
-		}
-
-		if (isset($one['route']) === false && isset($one['action']) === false) {
-			unset($one['label']);
-		}
+		$one = $this->pointing(note: $note, one: array_merge($one, $words));
 
 		$one = array_merge(
 			$one,
@@ -155,6 +140,39 @@ class PortalBlockNotes {
 
 		return $one;
 	}//end note()
+
+	/**
+	 * Where a note's label points: a `route` on the portal, else the
+	 * `action` that opens a call to action of the page; a label that points
+	 * nowhere is dropped.
+	 *
+	 * @param array<string, mixed> $note The note as stored.
+	 * @param array<string, mixed> $one  The note so far, with its words.
+	 *
+	 * @return array<string, mixed> The note with its route or action.
+	 */
+	private function pointing(array $note, array $one): array {
+		if (isset($one['label']) === false) {
+			return $one;
+		}
+
+		$route = $this->text(value: ($this->link(words: $note)['route'] ?? ''), length: self::TEXT_LENGTH);
+		if (preg_match('#^/(?!/)[^\s]*$#', $route) === 1) {
+			$one['route'] = $route;
+			return $one;
+		}
+
+		// Without a route, a label may name the button that opens a call to
+		// action of the page (`action`, board kvk/PtStatus "Vraag stellen").
+		$action = $this->text(value: ($note['action'] ?? ''), length: self::LABEL_LENGTH);
+		if (preg_match('/^[A-Za-z][A-Za-z0-9_]{0,63}$/', $action) === 1) {
+			$one['action'] = $action;
+			return $one;
+		}
+
+		unset($one['label']);
+		return $one;
+	}//end pointing()
 
 	/**
 	 * Where the note stands: the block's `type` when the note is for one
@@ -320,69 +338,118 @@ class PortalBlockNotes {
 			return null;
 		}
 
+		$readers = [
+			'where'   => $this->countWhere(...),
+			'since'   => $this->countSince(...),
+			'average' => $this->countAverage(...),
+			'mean'    => $this->countMean(...),
+		];
+
 		$one = [];
-		if (array_key_exists('where', $count) === true) {
-			$where = $count['where'];
-			if (is_array($where) === false
-				|| is_string(($where['field'] ?? null)) === false
-				|| $this->isField(name: $where['field']) === false
-				|| is_array(($where['in'] ?? null)) === false
-				|| $where['in'] === []
-			) {
+		foreach ($readers as $part => $reader) {
+			if (array_key_exists($part, $count) === false) {
+				continue;
+			}
+
+			$read = $reader($count[$part]);
+			if ($read === null) {
 				return null;
 			}
 
-			$values       = array_map(
-				fn (mixed $value): string => match (is_scalar($value)) {
-					true => (string) $value,
-					false => '',
-				},
-				array_slice(array_values($where['in']), 0, 12)
-			);
-			$one['where'] = ['field' => $where['field'], 'in' => $values];
-		}
-
-		if (array_key_exists('since', $count) === true) {
-			$since = $count['since'];
-			if (is_array($since) === false
-				|| is_string(($since['field'] ?? null)) === false
-				|| $this->isField(name: $since['field']) === false
-				|| ($since['period'] ?? null) !== 'month'
-			) {
-				return null;
-			}
-
-			$one['since'] = ['field' => $since['field'], 'period' => 'month'];
-		}
-
-		if (array_key_exists('average', $count) === true) {
-			$average = $count['average'];
-			if (is_array($average) === false
-				|| is_string(($average['from'] ?? null)) === false
-				|| is_string(($average['to'] ?? null)) === false
-				|| $this->isField(name: $average['from']) === false
-				|| $this->isField(name: $average['to']) === false
-			) {
-				return null;
-			}
-
-			$one['average'] = ['from' => $average['from'], 'to' => $average['to']];
-		}
-
-		if (array_key_exists('mean', $count) === true) {
-			$mean = $count['mean'];
-			if (is_array($mean) === false
-				|| is_string(($mean['field'] ?? null)) === false
-				|| $this->isField(name: $mean['field']) === false
-			) {
-				return null;
-			}
-
-			$one['mean'] = ['field' => $mean['field']];
+			$one[$part] = $read;
 		}
 
 		return $one;
 	}//end count()
+
+	/**
+	 * A count's `where` part: `{field, in}`, or null when malformed.
+	 *
+	 * @param mixed $part The part as stored.
+	 *
+	 * @return array<string, mixed>|null The part.
+	 */
+	private function countWhere(mixed $part): ?array {
+		if (is_array($part) === false
+			|| $this->isFieldValue(value: ($part['field'] ?? null)) === false
+			|| is_array(($part['in'] ?? null)) === false
+			|| $part['in'] === []
+		) {
+			return null;
+		}
+
+		$values = array_map(
+			fn (mixed $value): string => match (is_scalar($value)) {
+				true => (string) $value,
+				false => '',
+			},
+			array_slice(array_values($part['in']), 0, 12)
+		);
+
+		return ['field' => $part['field'], 'in' => $values];
+	}//end countWhere()
+
+	/**
+	 * A count's `since` part: `{field, period: month}`, or null when malformed.
+	 *
+	 * @param mixed $part The part as stored.
+	 *
+	 * @return array<string, mixed>|null The part.
+	 */
+	private function countSince(mixed $part): ?array {
+		if (is_array($part) === false
+			|| $this->isFieldValue(value: ($part['field'] ?? null)) === false
+			|| ($part['period'] ?? null) !== 'month'
+		) {
+			return null;
+		}
+
+		return ['field' => $part['field'], 'period' => 'month'];
+	}//end countSince()
+
+	/**
+	 * A count's `average` part: `{from, to}`, or null when malformed.
+	 *
+	 * @param mixed $part The part as stored.
+	 *
+	 * @return array<string, mixed>|null The part.
+	 */
+	private function countAverage(mixed $part): ?array {
+		if (is_array($part) === false
+			|| $this->isFieldValue(value: ($part['from'] ?? null)) === false
+			|| $this->isFieldValue(value: ($part['to'] ?? null)) === false
+		) {
+			return null;
+		}
+
+		return ['from' => $part['from'], 'to' => $part['to']];
+	}//end countAverage()
+
+	/**
+	 * A count's `mean` part: `{field}`, or null when malformed.
+	 *
+	 * @param mixed $part The part as stored.
+	 *
+	 * @return array<string, mixed>|null The part.
+	 */
+	private function countMean(mixed $part): ?array {
+		if (is_array($part) === false || $this->isFieldValue(value: ($part['field'] ?? null)) === false) {
+			return null;
+		}
+
+		return ['field' => $part['field']];
+	}//end countMean()
+
+	/**
+	 * Whether a value is a string that is a field name a record may carry.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool True for a field name.
+	 */
+	private function isFieldValue(mixed $value): bool {
+		return is_string($value) === true && $this->isField(name: $value) === true;
+	}//end isFieldValue()
 
 	/**
 	 * Whether a name is a field name a record may carry.
