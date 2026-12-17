@@ -12,6 +12,7 @@ use OCA\Portaliq\Service\AuditTrailService;
 use OCA\Portaliq\Service\ClientTeamRules;
 use OCA\Portaliq\Service\ClientTeamService;
 use OCA\Portaliq\Service\Identity\PortalAccountLookup;
+use OCA\Portaliq\Service\ClientTeamAccounts;
 use OCA\Portaliq\Service\PortalAccountService;
 use OCA\Portaliq\Service\PortalSessionRevoker;
 use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
@@ -28,6 +29,8 @@ class ClientTeamControllerTest extends TestCase {
 
 	private PortalAccountService&MockObject $accounts;
 
+	private ClientTeamAccounts&MockObject $roster;
+
 	private AuditTrailService&MockObject $audit;
 
 	private WaitingAccountInvitationInterface&MockObject $invitations;
@@ -41,6 +44,7 @@ class ClientTeamControllerTest extends TestCase {
 	protected function setUp(): void {
 		$this->session  = $this->createMock(BearerSessionResolverInterface::class);
 		$this->accounts = $this->createMock(PortalAccountService::class);
+		$this->roster   = $this->createMock(ClientTeamAccounts::class);
 		$this->audit    = $this->createMock(AuditTrailService::class);
 		$this->invitations = $this->createMock(WaitingAccountInvitationInterface::class);
 		$this->mailer      = $this->createMock(PortalIdentityMailerInterface::class);
@@ -51,7 +55,8 @@ class ClientTeamControllerTest extends TestCase {
 			$request,
 			$this->session,
 			$this->accounts,
-			new ClientTeamService(new ClientTeamRules(), $this->accounts, $this->audit, $this->createMock(PortalSessionRevoker::class)),
+			$this->roster,
+			new ClientTeamService(new ClientTeamRules(), $this->accounts, $this->roster, $this->audit, $this->createMock(PortalSessionRevoker::class)),
 			$this->invitations,
 			$this->mailer,
 			$this->config
@@ -65,19 +70,19 @@ class ClientTeamControllerTest extends TestCase {
 	private function signedInAs(array $actor, array $team): void {
 		$this->session->method('resolveFromBearer')->willReturn(['subjectRef' => $actor['subjectRef'], 'organisation' => 'conduction']);
 		$this->accounts->method('findBySubjectRef')->willReturn($actor);
-		$this->accounts->expects($this->once())->method('clientTeam')->with('zuiddrecht', 'conduction')->willReturn($team);
+		$this->roster->expects($this->once())->method('team')->with('zuiddrecht', 'conduction')->willReturn($team);
 	}
 
 	public function testNoBearerIsUnauthorised(): void {
 		$this->session->method('resolveFromBearer')->willReturn(null);
-		$this->accounts->expects($this->never())->method('setClientRole');
+		$this->roster->expects($this->never())->method('setRole');
 		$this->assertSame(401, $this->controller->changeRole('m1', 'administrator')->getStatus());
 	}
 
 	public function testAnAdministratorPromotesAMember(): void {
 		$admin = $this->account('a1', 'administrator');
 		$this->signedInAs($admin, [$admin, $this->account('m1', 'member')]);
-		$this->accounts->expects($this->once())->method('setClientRole')->willReturn(true);
+		$this->roster->expects($this->once())->method('setRole')->willReturn(true);
 		$this->audit->expects($this->once())->method('record');
 		$response = $this->controller->changeRole('m1', 'administrator');
 		$this->assertSame(200, $response->getStatus());
@@ -87,7 +92,7 @@ class ClientTeamControllerTest extends TestCase {
 	public function testAMemberIsRefused(): void {
 		$member = $this->account('m1', 'member');
 		$this->signedInAs($member, [$this->account('a1', 'administrator'), $member]);
-		$this->accounts->expects($this->never())->method('setClientRole');
+		$this->roster->expects($this->never())->method('setRole');
 		$this->assertSame(403, $this->controller->changeRole('a1', 'member')->getStatus());
 	}
 
@@ -120,7 +125,7 @@ class ClientTeamControllerTest extends TestCase {
 	public function testTheTeamReaderReportsTheSeatLimitAndOpenInvitations(): void {
 		$admin = $this->account('a1', 'administrator');
 		$this->signedInAs($admin, [$admin, $this->account('m1', 'member')]);
-		$this->accounts->method('openClientInvitations')->willReturn(1);
+		$this->roster->method('openInvitations')->willReturn(1);
 		$this->config->method('getValueInt')->willReturnCallback(static fn (string $app, string $key, int $default): int => $key === 'clientSeatLimit.zuiddrecht' ? 5 : $default);
 		$response = $this->controller->list();
 		$this->assertSame(200, $response->getStatus());
@@ -155,9 +160,9 @@ class ClientTeamControllerTest extends TestCase {
 	public function testAnAdministratorInvitesAColleagueAndTheSecretIsMailed(): void {
 		$admin = $this->account('a1', 'administrator');
 		$this->signedInAs($admin, [$admin]);
-		$this->accounts->method('openClientInvitations')->willReturn(0);
+		$this->roster->method('openInvitations')->willReturn(0);
 		$this->config->method('getValueInt')->willReturn(3);
-		$this->accounts->expects($this->once())->method('provisionClientColleague')->willReturn('n1');
+		$this->roster->expects($this->once())->method('invite')->willReturn('n1');
 		$this->invitations->expects($this->once())->method('issue')->willReturn(['token' => 't', 'email' => 'x@example.org', 'organisation' => 'conduction', 'expiresAt' => 'later']);
 		$this->mailer->expects($this->once())->method('send')->willReturn(true);
 		$response = $this->controller->invite('x@example.org', 'member');
@@ -168,25 +173,25 @@ class ClientTeamControllerTest extends TestCase {
 	public function testWithoutASeatLimitNobodyIsInvited(): void {
 		$admin = $this->account('a1', 'administrator');
 		$this->signedInAs($admin, [$admin]);
-		$this->accounts->method('openClientInvitations')->willReturn(0);
+		$this->roster->method('openInvitations')->willReturn(0);
 		$this->config->method('getValueInt')->willReturnCallback(static fn (string $app, string $key, int $default): int => $default === -1 ? -1 : 0);
-		$this->accounts->expects($this->never())->method('provisionClientColleague');
+		$this->roster->expects($this->never())->method('invite');
 		$this->assertSame(409, $this->controller->invite('x@example.org', 'member')->getStatus());
 	}
 
 	public function testAnInvalidAddressIsRefusedBeforeAnything(): void {
 		$admin = $this->account('a1', 'administrator');
 		$this->signedInAs($admin, [$admin]);
-		$this->accounts->expects($this->never())->method('provisionClientColleague');
+		$this->roster->expects($this->never())->method('invite');
 		$this->assertSame(400, $this->controller->invite('not-an-address', 'member')->getStatus());
 	}
 
 	public function testAMailThatDoesNotLeaveIsAServiceError(): void {
 		$admin = $this->account('a1', 'administrator');
 		$this->signedInAs($admin, [$admin]);
-		$this->accounts->method('openClientInvitations')->willReturn(0);
+		$this->roster->method('openInvitations')->willReturn(0);
 		$this->config->method('getValueInt')->willReturn(3);
-		$this->accounts->method('provisionClientColleague')->willReturn('n1');
+		$this->roster->method('invite')->willReturn('n1');
 		$this->invitations->method('issue')->willReturn(['token' => 't', 'email' => 'x@example.org', 'organisation' => 'conduction', 'expiresAt' => 'later']);
 		$this->mailer->method('send')->willReturn(false);
 		$this->assertSame(503, $this->controller->invite('x@example.org', 'member')->getStatus());

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service;
 
 use OCA\Portaliq\Service\AuditTrailService;
+use OCA\Portaliq\Service\ClientTeamAccounts;
 use OCA\Portaliq\Service\ClientTeamRules;
 use OCA\Portaliq\Service\ClientTeamService;
 use OCA\Portaliq\Service\PortalAccountService;
@@ -18,6 +19,8 @@ use PHPUnit\Framework\TestCase;
 class ClientTeamServiceTest extends TestCase {
 	private PortalAccountService&MockObject $accounts;
 
+	private ClientTeamAccounts&MockObject $roster;
+
 	private AuditTrailService&MockObject $audit;
 
 	private PortalSessionRevoker&MockObject $sessions;
@@ -26,9 +29,10 @@ class ClientTeamServiceTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->accounts = $this->createMock(PortalAccountService::class);
+		$this->roster   = $this->createMock(ClientTeamAccounts::class);
 		$this->audit    = $this->createMock(AuditTrailService::class);
 		$this->sessions = $this->createMock(PortalSessionRevoker::class);
-		$this->service  = new ClientTeamService(new ClientTeamRules(), $this->accounts, $this->audit, $this->sessions);
+		$this->service  = new ClientTeamService(new ClientTeamRules(), $this->accounts, $this->roster, $this->audit, $this->sessions);
 	}
 
 	private function admin(string $ref = 'a1'): array {
@@ -40,7 +44,7 @@ class ClientTeamServiceTest extends TestCase {
 	}
 
 	public function testAMemberMayNotChangeRoles(): void {
-		$this->accounts->expects($this->never())->method('setClientRole');
+		$this->roster->expects($this->never())->method('setRole');
 		$result = $this->service->changeRole($this->member(), 'zuiddrecht', [$this->admin(), $this->member()], 'a1', 'member');
 		$this->assertSame(ClientTeamService::FORBIDDEN, $result);
 	}
@@ -51,20 +55,20 @@ class ClientTeamServiceTest extends TestCase {
 	}
 
 	public function testTheLastAdministratorCannotBeDemoted(): void {
-		$this->accounts->expects($this->never())->method('setClientRole');
+		$this->roster->expects($this->never())->method('setRole');
 		$result = $this->service->changeRole($this->admin(), 'zuiddrecht', [$this->admin(), $this->member()], 'a1', 'member');
 		$this->assertSame(ClientTeamService::LAST_ADMINISTRATOR, $result);
 	}
 
 	public function testPromotionWritesAndAudits(): void {
-		$this->accounts->expects($this->once())->method('setClientRole')->willReturn(true);
+		$this->roster->expects($this->once())->method('setRole')->willReturn(true);
 		$this->audit->expects($this->once())->method('record');
 		$result = $this->service->changeRole($this->admin(), 'zuiddrecht', [$this->admin(), $this->member()], 'm1', 'administrator');
 		$this->assertSame(ClientTeamService::CHANGED, $result);
 	}
 
 	public function testAFailedWriteIsNotAudited(): void {
-		$this->accounts->method('setClientRole')->willReturn(false);
+		$this->roster->method('setRole')->willReturn(false);
 		$this->audit->expects($this->never())->method('record');
 		$result = $this->service->changeRole($this->admin(), 'zuiddrecht', [$this->admin(), $this->member()], 'm1', 'administrator');
 		$this->assertSame(ClientTeamService::FAILED, $result);
@@ -119,26 +123,26 @@ class ClientTeamServiceTest extends TestCase {
 	}
 
 	public function testAnInvitationProvisionsAWaitingAccountAndAudits(): void {
-		$this->accounts->expects($this->once())->method('provisionClientColleague')->willReturn('n1');
+		$this->roster->expects($this->once())->method('invite')->willReturn('n1');
 		$this->audit->expects($this->once())->method('record');
 		$r = $this->service->invite($this->admin(), 'zuiddrecht', 'conduction', 'x@example.org', 'member', 1, 3);
 		$this->assertSame(['result' => ClientTeamService::INVITED, 'subjectRef' => 'n1'], $r);
 	}
 
 	public function testNoSeatLeftProvisionsNothing(): void {
-		$this->accounts->expects($this->never())->method('provisionClientColleague');
+		$this->roster->expects($this->never())->method('invite');
 		$r = $this->service->invite($this->admin(), 'zuiddrecht', 'conduction', 'x@example.org', 'member', 3, 3);
 		$this->assertSame(ClientTeamService::NO_SEAT, $r['result']);
 	}
 
 	public function testAMemberMayNotProvisionAnInvitation(): void {
-		$this->accounts->expects($this->never())->method('provisionClientColleague');
+		$this->roster->expects($this->never())->method('invite');
 		$r = $this->service->invite($this->member(), 'zuiddrecht', 'conduction', 'x@example.org', 'member', 1, 3);
 		$this->assertSame(ClientTeamService::FORBIDDEN, $r['result']);
 	}
 
 	public function testAFailedProvisionIsNotAudited(): void {
-		$this->accounts->method('provisionClientColleague')->willReturn(null);
+		$this->roster->method('invite')->willReturn(null);
 		$this->audit->expects($this->never())->method('record');
 		$r = $this->service->invite($this->admin(), 'zuiddrecht', 'conduction', 'x@example.org', 'member', 1, 3);
 		$this->assertSame(ClientTeamService::FAILED, $r['result']);
