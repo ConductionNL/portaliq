@@ -59,6 +59,8 @@ class GatedSchemaSlugs {
 	 * @param object $entity The row.
 	 *
 	 * @return string|null
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/specs/portal-tenancy/spec.md#requirement-each-organisation-looks-after-its-own-portal-on-a-shared-installation-req-opo-005
 	 */
 	public function slugOf(object $entity): ?string {
 		if ($this->slugs === null) {

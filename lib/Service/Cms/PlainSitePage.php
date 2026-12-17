@@ -57,6 +57,8 @@ class PlainSitePage {
 	 * @param array<string, mixed> $asked What `SiteShell::plainRequest()` read from the request.
 	 *
 	 * @return array<string, mixed> The view: status, title, summary, blocks and menu.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.4
 	 */
 	public function view(array $asked): array {
 		if ($this->renderer === null) {

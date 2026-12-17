@@ -55,6 +55,8 @@ class ClientTeamInviteMail {
 	 * @param string $subjectRef The waiting account's subject reference.
 	 *
 	 * @return bool Whether the mail was sent.
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-invites-a-colleague-req-cou-003
 	 */
 	public function send(string $subjectRef): bool {
 		$issued = $this->invitations->issue(subjectRef: $subjectRef, appId: 'portaliq');
@@ -78,6 +80,8 @@ class ClientTeamInviteMail {
 	 * @param string $clientOrganisation The client organisation.
 	 *
 	 * @return int
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-invites-a-colleague-req-cou-003
 	 */
 	public function seatLimit(string $clientOrganisation): int {
 		$own = $this->config->getValueInt(AppIdentity::APP_ID, 'clientSeatLimit.' . $clientOrganisation, -1);

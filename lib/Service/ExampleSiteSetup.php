@@ -66,6 +66,8 @@ class ExampleSiteSetup {
 	 * @param string $idPrefix Put before each site id, so a site and a set may share a name.
 	 *
 	 * @return array<int, array<string, mixed>> The choices.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function choices(string $idPrefix): array {
 		$choices = [];
@@ -93,6 +95,8 @@ class ExampleSiteSetup {
 	 * @param string $id The site id.
 	 *
 	 * @return array{status: string, ok: bool} The outcome and whether everything arrived.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function install(string $id): array {
 		$site = $this->catalogue->byId(id: $id);
