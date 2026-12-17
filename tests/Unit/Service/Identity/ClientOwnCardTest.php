@@ -37,7 +37,7 @@ class ClientOwnCardTest extends TestCase {
 		$account = ['displayName' => 'Fatima El-Amrani', 'email' => 'fatima@example.org'];
 		$contact = ['role' => 'Functioneel beheerder', 'phone' => '+31 6 1234 5678 '];
 
-		$card = ClientOwnCard::view(account: $account, source: ['contact' => $contact, 'fields' => ClientOwnCard::contactFields(portal: [])]);
+		$card = (new ClientOwnCard())->view(account: $account, source: ['contact' => $contact, 'fields' => (new ClientOwnCard())->contactFields(portal: [])]);
 
 		self::assertSame(
 			[
@@ -56,9 +56,9 @@ class ClientOwnCardTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoContactLeavesJobAndPhoneEmpty(): void {
-		$fields = ClientOwnCard::contactFields(portal: []);
+		$fields = (new ClientOwnCard())->contactFields(portal: []);
 
-		$none = ClientOwnCard::view(account: ['displayName' => 'Sem', 'email' => ['x']], source: ['contact' => null, 'fields' => $fields]);
+		$none = (new ClientOwnCard())->view(account: ['displayName' => 'Sem', 'email' => ['x']], source: ['contact' => null, 'fields' => $fields]);
 
 		self::assertSame(['Sem', '', '', ''], array_column($none['fields'], 'value'));
 	}//end testNoContactLeavesJobAndPhoneEmpty()
@@ -69,14 +69,14 @@ class ClientOwnCardTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePortalNamesTheContactFields(): void {
-		self::assertSame(['job' => 'role', 'outagePhone' => 'phone'], ClientOwnCard::contactFields(portal: ['clientLink' => 'x']));
+		self::assertSame(['job' => 'role', 'outagePhone' => 'phone'], (new ClientOwnCard())->contactFields(portal: ['clientLink' => 'x']));
 		self::assertSame(
 			['job' => 'function', 'outagePhone' => 'phone'],
-			ClientOwnCard::contactFields(portal: ['clientLink' => ['jobField' => 'function', 'phoneField' => 'bad field!']])
+			(new ClientOwnCard())->contactFields(portal: ['clientLink' => ['jobField' => 'function', 'phoneField' => 'bad field!']])
 		);
 		self::assertSame(
 			['job' => 'role', 'outagePhone' => 'mobile'],
-			ClientOwnCard::contactFields(portal: ['clientLink' => ['jobField' => 7, 'phoneField' => 'mobile']])
+			(new ClientOwnCard())->contactFields(portal: ['clientLink' => ['jobField' => 7, 'phoneField' => 'mobile']])
 		);
 	}//end testThePortalNamesTheContactFields()
 
@@ -88,8 +88,8 @@ class ClientOwnCardTest extends TestCase {
 	public function testContactIdComesFromTheClientClaims(): void {
 		$account = ['claims' => ['pipelinq' => ['contactId' => ' c-1 '], 'other' => ['contactId' => 'c-2']]];
 
-		self::assertSame('c-1', ClientOwnCard::contactIdOf(account: $account, app: 'pipelinq'));
-		self::assertSame('', ClientOwnCard::contactIdOf(account: $account, app: 'stackiq'));
-		self::assertSame('', ClientOwnCard::contactIdOf(account: ['claims' => ['pipelinq' => ['contactId' => 5]]], app: 'pipelinq'));
+		self::assertSame('c-1', (new ClientOwnCard())->contactIdOf(account: $account, app: 'pipelinq'));
+		self::assertSame('', (new ClientOwnCard())->contactIdOf(account: $account, app: 'stackiq'));
+		self::assertSame('', (new ClientOwnCard())->contactIdOf(account: ['claims' => ['pipelinq' => ['contactId' => 5]]], app: 'pipelinq'));
 	}//end testContactIdComesFromTheClientClaims()
 }//end class

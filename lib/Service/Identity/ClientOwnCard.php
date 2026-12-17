@@ -63,15 +63,15 @@ final class ClientOwnCard {
 	 *
 	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-each-person-keeps-their-own-details-and-second-step-req-cou-005
 	 */
-	public static function contactFields(array $portal): array {
+	public function contactFields(array $portal): array {
 		$link = ($portal['clientLink'] ?? []);
 		if (is_array($link) === false) {
 			$link = [];
 		}
 
 		return [
-			'job'         => self::fieldName(value: ($link['jobField'] ?? null), fallback: 'role'),
-			'outagePhone' => self::fieldName(value: ($link['phoneField'] ?? null), fallback: 'phone'),
+			'job'         => $this->fieldName(value: ($link['jobField'] ?? null), fallback: 'role'),
+			'outagePhone' => $this->fieldName(value: ($link['phoneField'] ?? null), fallback: 'phone'),
 		];
 	}//end contactFields()
 
@@ -86,7 +86,7 @@ final class ClientOwnCard {
 	 *
 	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-each-person-keeps-their-own-details-and-second-step-req-cou-005
 	 */
-	public static function view(array $account, array $source): array {
+	public function view(array $account, array $source): array {
 		$contact = ($source['contact'] ?? null);
 		if (is_array($contact) === false) {
 			$contact = [];
@@ -94,10 +94,10 @@ final class ClientOwnCard {
 
 		return [
 			'fields' => [
-				self::field(key: 'name', value: ($account['displayName'] ?? '')),
-				self::field(key: 'email', value: ($account['email'] ?? '')),
-				self::field(key: 'job', value: ($contact[$source['fields']['job']] ?? '')),
-				self::field(key: 'outagePhone', value: ($contact[$source['fields']['outagePhone']] ?? '')),
+				$this->field(key: 'name', value: ($account['displayName'] ?? '')),
+				$this->field(key: 'email', value: ($account['email'] ?? '')),
+				$this->field(key: 'job', value: ($contact[$source['fields']['job']] ?? '')),
+				$this->field(key: 'outagePhone', value: ($contact[$source['fields']['outagePhone']] ?? '')),
 			],
 		];
 	}//end view()
@@ -112,7 +112,7 @@ final class ClientOwnCard {
 	 *
 	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-each-person-keeps-their-own-details-and-second-step-req-cou-005
 	 */
-	public static function contactIdOf(array $account, string $app): string {
+	public function contactIdOf(array $account, string $app): string {
 		$claims = ($account['claims'][$app] ?? null);
 		if (is_array($claims) === false) {
 			return '';
@@ -134,7 +134,7 @@ final class ClientOwnCard {
 	 *
 	 * @return array{key: string, value: string, source: string, readOnly: true}
 	 */
-	private static function field(string $key, mixed $value): array {
+	private function field(string $key, mixed $value): array {
 		$source = self::SOURCE_CONTACT;
 		if ($key === 'name' || $key === 'email') {
 			$source = self::SOURCE_ORGANISATION;
@@ -155,7 +155,7 @@ final class ClientOwnCard {
 	 *
 	 * @return string
 	 */
-	private static function fieldName(mixed $value, string $fallback): string {
+	private function fieldName(mixed $value, string $fallback): string {
 		if (is_string($value) === false || preg_match(self::NAME, $value) !== 1) {
 			return $fallback;
 		}
