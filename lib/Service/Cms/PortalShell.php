@@ -137,10 +137,7 @@ class PortalShell {
 			// Greet by the session's salutation and name the previous sign-in over it
 			// (board rijkshuisstijl/PtOverview: 'Laatst ingelogd op ...', 'Welkom, mevrouw Van Dam').
 			'greetingSalutation' => (($portal['greetingSalutation'] ?? false) === true),
-			'greetingDateLine' => match ($portal['greetingDateLine'] ?? '') {
-				'lastLogin' => 'lastLogin',
-				default     => 'today',
-			},
+			'greetingDateLine' => self::greetingDateLine(portal: $portal),
 			// The line's values in bold and the organisation button under it
 			// (greeting-intro-and-organisation-chooser, board kvk/PtHome).
 			'greetingLineStrong' => $this->placeholderNames(names: ($portal['greetingLineStrong'] ?? null)),
@@ -180,6 +177,22 @@ class PortalShell {
 			'texts'          => $this->texts->project(texts: ($portal['texts'] ?? null)),
 		];
 	}//end project()
+
+	/**
+	 * Which line the greeting's date shows: the previous sign-in, or today.
+	 *
+	 * @param array<string, mixed> $portal The portal record.
+	 *
+	 * @return string `lastLogin` or `today`.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
+	 */
+	private static function greetingDateLine(array $portal): string {
+		return match ($portal['greetingDateLine'] ?? '') {
+			'lastLogin' => 'lastLogin',
+			default     => 'today',
+		};
+	}//end greetingDateLine()
 
 	/**
 	 * How Mijn zaken draws its list: `{display: rows}` or `{display: folders}`

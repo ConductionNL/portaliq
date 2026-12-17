@@ -57,6 +57,8 @@ final class PortalAdminListenerRegistrar {
 	 * @spec exclude Structural composition root, no functional requirement.
 	 */
 	public function register(IRegistrationContext $context): void {
+		$bind = new ListenerBinding(context: $context);
+
 		// A portal's administrators write only that portal's content, and its
 		// `adminGroups` enter the content rules (operate-portals-per-organisation REQ-OPO-005).
 		$portalAdminEvents = [
@@ -68,24 +70,9 @@ final class PortalAdminListenerRegistrar {
 			ObjectUpdatedEvent::class,
 			ObjectDeletedEvent::class,
 		];
-		self::registerOnEvents(context: $context, events: $portalAdminEvents, listener: PortalAdminListener::class);
+		$bind->listen(events: $portalAdminEvents, listener: PortalAdminListener::class);
 
 		// A submission's proof fields never change after the write (submission-row-actions).
 		$context->registerEventListener(ObjectUpdatingEvent::class, SubmissionWriteGuardListener::class);
 	}//end register()
-
-	/**
-	 * Register one listener on several events, in the order given.
-	 *
-	 * @param IRegistrationContext $context  The registration context.
-	 * @param array<int,string>    $events   The event classes.
-	 * @param string               $listener The listener class.
-	 *
-	 * @return void
-	 */
-	private static function registerOnEvents(IRegistrationContext $context, array $events, string $listener): void {
-		foreach ($events as $event) {
-			$context->registerEventListener($event, $listener);
-		}
-	}//end registerOnEvents()
 }//end class
