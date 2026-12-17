@@ -36,9 +36,6 @@ use OCA\Portaliq\Kernel\Contracts\PortalAdminWriteGateInterface;
 use OCA\Portaliq\Service\Tenancy\PortalAdminGroups;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Before a write: the PortalAdminWriteGate's refusal stops it, with its
@@ -53,13 +50,6 @@ use Throwable;
 class PortalAdminListener implements IEventListener {
 
 	/**
-	 * Schema id to slug for the schemas the write gate checks, once per request.
-	 *
-	 * @var array<string, string>|null
-	 */
-	private ?array $slugs = null;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface            $container Resolves OpenRegister's schema mapper.
@@ -68,10 +58,9 @@ class PortalAdminListener implements IEventListener {
 	 * @param LoggerInterface               $logger    Notes a schema lookup that failed.
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
+		private readonly GatedSchemaSlugs $slugs,
 		private readonly PortalAdminWriteGateInterface $gate,
 		private readonly PortalAdminGrantsInterface $grants,
-		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -115,7 +104,7 @@ class PortalAdminListener implements IEventListener {
 	 * @return void
 	 */
 	private function guard(ObjectCreatingEvent|ObjectUpdatingEvent|ObjectDeletingEvent $event, object $entity, ?object $before): void {
-		$schema = $this->slugOf(entity: $entity);
+		$schema = $this->slugs->slugOf(entity: $entity);
 		if ($schema === null) {
 			return;
 		}
@@ -142,7 +131,7 @@ class PortalAdminListener implements IEventListener {
 	 * @return void
 	 */
 	private function grant(object $entity, ?object $before, bool $deleted): void {
-		if ($this->slugOf(entity: $entity) !== 'portal') {
+		if ($this->slugs->slugOf(entity: $entity) !== 'portal') {
 			return;
 		}
 
@@ -160,40 +149,4 @@ class PortalAdminListener implements IEventListener {
 
 		$this->grants->apply(slug: $slug, groups: (new PortalAdminGroups())->adminGroupsOf(portal: $row), previousSlug: $previous);
 	}//end grant()
-
-	/**
-	 * The slug of the row's schema when the write gate checks it, else null.
-	 *
-	 * @param object $entity The row.
-	 *
-	 * @return string|null
-	 */
-	private function slugOf(object $entity): ?string {
-		if ($this->slugs === null) {
-			try {
-				$mapper = $this->container->get('OCA\\OpenRegister\\Db\\SchemaMapper');
-				// Another app's object is none of the gated portaliq schemas;
-				// the map is then built by a later write that needs it.
-				if ((new SchemaIdMemo())->isForeign(mapper: $mapper, schemaId: (string)$entity->getSchema()) === true) {
-					return null;
-				}
-
-				$slugs = [];
-				foreach (array_keys(PortalAdminGrantsInterface::GATED) as $slug) {
-					$id = (new SchemaIdMemo())->idOf(mapper: $mapper, slug: $slug);
-					if ($id !== null) {
-						$slugs[$id] = $slug;
-					}
-				}
-
-				$this->slugs = $slugs;
-			} catch (Throwable $e) {
-				// Not cached, so the next write asks again.
-				$this->logger->warning('Portaliq: the portal admin listener could not read the schemas', ['reason' => $e->getMessage()]);
-				return null;
-			}
-		}//end if
-
-		return ($this->slugs[(string)$entity->getSchema()] ?? null);
-	}//end slugOf()
 }//end class
