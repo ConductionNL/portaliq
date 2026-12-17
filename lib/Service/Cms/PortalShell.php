@@ -72,7 +72,6 @@ class PortalShell {
 	 * @param PortalOrganisationCard $organisationCard The company card on the overview.
 	 * @param PortalBlockNotes      $blockNotes      The portal's notes under contributed blocks.
 	 * @param PortalBlockLayout     $blockLayout     The portal's layout of contributed blocks.
-	 * @param PortalDetailsCards    $detailsCards    The portal's own cards at the end of My details.
 	 */
 	public function __construct(
 		private readonly PortalRegionResolver $regions=new PortalRegionResolver(),
@@ -85,7 +84,6 @@ class PortalShell {
 		private readonly PortalOrganisationCard $organisationCard=new PortalOrganisationCard(),
 		private readonly PortalBlockNotes $blockNotes=new PortalBlockNotes(),
 		private readonly PortalBlockLayout $blockLayout=new PortalBlockLayout(),
-		private readonly PortalDetailsCards $detailsCards=new PortalDetailsCards(),
 	) {
 	}//end __construct()
 
@@ -130,7 +128,7 @@ class PortalShell {
 			'detailsIntro'   => mb_substr($this->text(value: ($portal['detailsIntro'] ?? '')), 0, 300),
 			'detailsIntros'  => $this->greetingLines(lines: ($portal['detailsIntros'] ?? null)),
 			// The portal's own cards at the end of My details, such as privacy (board zuidwaard/PtAccount).
-			'detailsCards'   => $this->detailsCards->project(cards: ($portal['detailsCards'] ?? null)),
+			'detailsCards'   => (new PortalDetailsCards())->project(cards: ($portal['detailsCards'] ?? null)),
 			// My details drawn from the account's linked record (board kvk/PtCompany); null keeps the page as it is.
 			'detailsRecord'  => self::plainTree(value: ($portal['detailsRecord'] ?? null), depth: 0),
 			// The notice kinds My details sums up in one line (board zuidwaard/PtAccount: Berichten en meldingen).
