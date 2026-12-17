@@ -126,6 +126,7 @@ export default {
 		yearly() {
 			return hasYearly(this.catalogue)
 		},
+
 		/**
 		 * @return {Array<object>} The packages on offer.
 		 * @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-a-visitor-compares-the-packages-and-works-out-a-price-req-cpo-001
