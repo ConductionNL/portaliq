@@ -102,7 +102,7 @@ test('the site places the notices above the page content, signed in and signed o
 })
 
 test('the end-after-start guard is registered on every notice create and update', () => {
-	// The Listener component registers its listeners (CmsListenerRegistrar), not Application.
+	// The CMS listener registrar registers these listeners, not Application.
 	const app = readFileSync(
 		join(ROOT, 'lib', 'Listener', 'CmsListenerRegistrar.php'),
 		'utf8',
