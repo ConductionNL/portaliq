@@ -168,6 +168,11 @@ export default {
 		},
 	},
 
+	/**
+	 * Read the own details and the operator's fields once.
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-each-person-keeps-their-own-details-and-second-step-req-cou-005
+	 */
 	mounted() {
 		this.load()
 		this.loadOwnCard()

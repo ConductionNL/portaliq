@@ -92,16 +92,25 @@ class ClientOwnCardController extends Controller implements PortalProtected {
 			return new JSONResponse(data: ['error' => 'not_found'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
+		return new JSONResponse(data: $this->cardOf(account: $account));
+	}//end show()
+
+	/**
+	 * The card of the account, with its contact read through the portal's client link.
+	 *
+	 * @param array<string, mixed> $account The signed-in account.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function cardOf(array $account): array {
 		$portal = ($this->portals->resolve(request: $this->request) ?? []);
 		$card   = new ClientOwnCard();
 
-		return new JSONResponse(
-			data: $card->view(
-				account: $account,
-				source: ['contact' => $this->contactOf(portal: $portal, account: $account), 'fields' => $card->contactFields(portal: $portal)]
-			)
+		return $card->view(
+			account: $account,
+			source: ['contact' => $this->contactOf(portal: $portal, account: $account), 'fields' => $card->contactFields(portal: $portal)]
 		);
-	}//end show()
+	}//end cardOf()
 
 	/**
 	 * The contact person the account's client claims name, or null.
