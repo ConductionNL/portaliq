@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Controller;
 
+use OCA\Portaliq\Service\SiteShell;
 use OCA\Portaliq\Controller\PortalPageController;
 use OCA\Portaliq\Service\Cms\AccessibilityFraming;
 use OCA\Portaliq\Service\PortalRuntimeConfigResolver;
@@ -688,12 +689,8 @@ class PortalPageControllerTest extends TestCase {
 
 		return new PortalPageController(
 			$request,
-			$runtimeConfigResolver,
+			new SiteShell($request, $portalResolver, $themeResolver, $urlGenerator, new SiteHead($reader), ($notices ?? $this->createMock(PortalNoticeReader::class)), $runtimeConfigResolver),
 			$urlGenerator,
-			$portalResolver,
-			$themeResolver,
-			new SiteHead($reader),
-			($notices ?? $this->createMock(PortalNoticeReader::class)),
 			($this->framing ?? $this->noFraming())
 		);
 	}//end controller()

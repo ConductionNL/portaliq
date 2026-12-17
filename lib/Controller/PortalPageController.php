@@ -49,17 +49,9 @@ namespace OCA\Portaliq\Controller;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\AccessibilityFramingInterface;
 use OCA\Portaliq\Kernel\Contracts\PlainPageRendererInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalNoticeReaderInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalRuntimeConfigResolverInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalThemeResolverInterface;
-use OCA\Portaliq\Kernel\Contracts\SiteHeadInterface;
 use OCA\Portaliq\Service\SiteShell;
 use OCA\Portaliq\Service\Cms\PlainAddress;
-use OCA\Portaliq\Service\Cms\SiteIcon;
 use OCA\Portaliq\Service\Publication\WithdrawnPublication;
-use OCA\Portaliq\Service\Theme\PortalHouseStyle;
-use OCA\Portaliq\Kernel\Contracts\SiteOrganisationInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -104,54 +96,23 @@ class PortalPageController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest $request The request
-	 * @param PortalRuntimeConfigResolverInterface $configResolver Resolves the serving
-	 *                                                    portal and the runtime
-	 *                                                    config built from it.
-	 * @param IURLGenerator $urlGenerator Builds the content API base handed to
-	 *                                    the site renderer.
-	 * @param PortalResolverInterface $portalResolver Resolves the serving portal, so the
-	 *                                       shell knows whose theme to load.
-	 * @param PortalThemeResolverInterface $themeResolver Maps that portal's theme
-	 *                                           reference to a real themiq
-	 *                                           token stylesheet.
-	 * @param SiteHeadInterface $siteHead The head of the page a site request asks for.
-	 * @param PortalNoticeReaderInterface $notices The notices running on the signed-in surface now.
-	 * @param AccessibilityFramingInterface $framing Whether the accessibility measurement may frame this request.
-	 * @param SiteIcon|null $siteIcon The portal's own tab icon.
+	 * @param IRequest                        $request   The request
+	 * @param SiteShell                       $shell     The site shell: portal, theme, head, notices, icon and house style.
+	 * @param IURLGenerator                   $urlGenerator Builds the content API base handed to the site renderer.
+	 * @param AccessibilityFramingInterface   $framing   Whether the accessibility measurement may frame this request.
 	 * @param PlainPageRendererInterface|null $plainPage The plain version of a page (site-honest-without-javascript).
-	 * @param SiteOrganisationInterface|null $siteOrganisation Names the portal's organisation in the head.
-	 * @param WithdrawnPublication|null $withdrawn Whether a path is a withdrawn publication's page; absent, none is.
-	 * @param PortalHouseStyle|null     $houseStyle Puts the instance's house style on a portal that follows it.
+	 * @param WithdrawnPublication|null       $withdrawn Whether a path is a withdrawn publication's page; absent, none is.
 	 */
 	public function __construct(
 		IRequest $request,
-		PortalRuntimeConfigResolverInterface $configResolver,
+		SiteShell $shell,
 		private readonly IURLGenerator $urlGenerator,
-		PortalResolverInterface $portalResolver,
-		PortalThemeResolverInterface $themeResolver,
-		SiteHeadInterface $siteHead,
-		PortalNoticeReaderInterface $notices,
 		private readonly AccessibilityFramingInterface $framing,
-		?SiteIcon $siteIcon=null,
 		private readonly ?PlainPageRendererInterface $plainPage=null,
-		?SiteOrganisationInterface $siteOrganisation=null,
 		private readonly ?WithdrawnPublication $withdrawn=null,
-		?PortalHouseStyle $houseStyle=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->shell = new SiteShell(
-			request: $request,
-			portalResolver: $portalResolver,
-			themeResolver: $themeResolver,
-			urlGenerator: $urlGenerator,
-			siteHead: $siteHead,
-			notices: $notices,
-			configResolver: $configResolver,
-			siteIcon: $siteIcon,
-			siteOrganisation: $siteOrganisation,
-			houseStyle: $houseStyle
-		);
+		$this->shell = $shell;
 	}//end __construct()
 
 	/**

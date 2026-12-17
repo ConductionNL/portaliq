@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Controller;
 
+use OCA\Portaliq\Service\SiteShell;
 use OCA\Portaliq\Controller\PortalPageController;
 use OCA\Portaliq\Service\Cms\AccessibilityFraming;
 use OCA\Portaliq\Service\Cms\PlainCategoryNames;
@@ -305,14 +306,17 @@ class PortalPageControllerPlainTest extends TestCase {
 
 		return new PortalPageController(
 			$request,
-			$this->createMock(PortalRuntimeConfigResolver::class),
+			new SiteShell(
+				$request,
+				$portals,
+				$this->createMock(PortalThemeResolver::class),
+				$urls,
+				new SiteHead($reader),
+				$this->createMock(PortalNoticeReader::class),
+				$this->createMock(PortalRuntimeConfigResolver::class)
+			),
 			$urls,
-			$portals,
-			$this->createMock(PortalThemeResolver::class),
-			new SiteHead($reader),
-			$this->createMock(PortalNoticeReader::class),
 			$framing,
-			null,
 			$plain
 		);
 	}//end controller()
