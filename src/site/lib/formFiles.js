@@ -123,7 +123,10 @@ function fileProblem(field, { chosen, text }) {
 export function fileErrors(fields, files, text = FILE_TEXT) {
 	const errors = {}
 	for (const field of (Array.isArray(fields) ? fields : []).filter(isFileField)) {
-		const problem = fileProblem(field, { chosen: (files || {})[field.id] || [], text })
+		const problem = fileProblem(field, {
+			chosen: (files || {})[field.id] || [],
+			text,
+		})
 		if (problem) {
 			errors[field.id] = problem
 		}

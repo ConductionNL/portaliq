@@ -160,12 +160,16 @@ export function ctaLabel(label, title) {
 export function recordLabel(block, open) {
 	const label = ctaLabel(block?.label, open.title)
 	const names = [...label.matchAll(PLACEHOLDER)].map((match) => match[1])
-	const empty = names.some((name) => words(open.record?.[name], { locale: 'nl' }) === '')
+	const empty = names.some(
+		(name) => words(open.record?.[name], { locale: 'nl' }) === '',
+	)
 	if (empty && block?.labelWhenEmpty) {
 		return block.labelWhenEmpty
 	}
 	return label
-		.replace(PLACEHOLDER, (_, name) => words(open.record?.[name], { locale: 'nl' }))
+		.replace(PLACEHOLDER, (_, name) =>
+			words(open.record?.[name], { locale: 'nl' }),
+		)
 		.replace(/\s+/g, ' ')
 		.trim()
 }

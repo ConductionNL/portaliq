@@ -213,7 +213,11 @@ export function filledFrom(template, record, locale = 'nl', now = new Date()) {
 		/\{([A-Za-z0-9_.@]+)(?:\|(date|moment|lower|initials|age|language|masked|postcode))?\}/g,
 		(whole, path, format) => {
 			asked++
-			const value = asText(valueAt(record, path), { format: format || '', locale, now })
+			const value = asText(valueAt(record, path), {
+				format: format || '',
+				locale,
+				now,
+			})
 			if (value !== '') {
 				given++
 			}
