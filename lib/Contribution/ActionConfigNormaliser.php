@@ -216,7 +216,7 @@ class ActionConfigNormaliser {
 		// surface rather than opening it.
 		$action = ($this->citizenWrite ?? new CitizenWriteConfigNormaliser())->normaliseAction(action: $action);
 		// A value shown once, never anonymous (keepiq portal-handover).
-		return (new SensitiveActionKeys())->apply(action: $action);
+		return (new ActionKeyRules())->sensitive(action: $action);
 	}//end shapeOffer()
 
 	/**
@@ -252,7 +252,7 @@ class ActionConfigNormaliser {
 		}
 
 		// The button's words once a time is chosen (the-chosen-time-names-the-button).
-		return (new ChoiceSubmitLabelKey())->apply(action: $action);
+		return (new ActionKeyRules())->choiceSubmitLabel(action: $action);
 	}//end normaliseTextKeys()
 
 	/**

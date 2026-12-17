@@ -60,7 +60,7 @@ class ContributionReadsResetListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testItIsRegisteredFirst(): void {
-		$source = (string)file_get_contents(__DIR__ . '/../../../lib/Listener/ListenerRegistrar.php');
+		$source = (string)file_get_contents(__DIR__ . '/../../../lib/Listener/ListenerRegistrar.php') . (string)file_get_contents(__DIR__ . '/../../../lib/Listener/CmsListenerRegistrar.php');
 		$reset  = strpos($source, '$context->registerEventListener($event, ContributionReadsResetListener::class)');
 		$first  = strpos($source, '$context->registerEventListener(');
 

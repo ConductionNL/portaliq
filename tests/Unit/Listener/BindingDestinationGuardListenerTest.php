@@ -80,7 +80,7 @@ class BindingDestinationGuardListenerTest extends TestCase {
 	}//end testAnUpdatingEventToAPublishedBindingWithoutFindingsGoesAhead()
 
 	public function testTheGuardIsRegisteredOnTheCreatingAndUpdatingEvents(): void {
-		$source = (string)file_get_contents(__DIR__ . '/../../../lib/Listener/ListenerRegistrar.php');
+		$source = (string)file_get_contents(__DIR__ . '/../../../lib/Listener/ListenerRegistrar.php') . (string)file_get_contents(__DIR__ . '/../../../lib/Listener/CmsListenerRegistrar.php');
 
 		$this->assertMatchesRegularExpression(
 			'/events: \[ObjectCreatingEvent::class, ObjectUpdatingEvent::class\],\s+listener: BindingDestinationGuardListener::class/',
