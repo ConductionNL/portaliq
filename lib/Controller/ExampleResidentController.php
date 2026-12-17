@@ -51,7 +51,7 @@ use OCP\IURLGenerator;
  * @spec openspec/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) -- the count includes the route attributes
- *   (NoAdminRequired, NoCSRFRequired, ...) a controller declares.
+ *   (the auth and CSRF markers) a controller declares.
  */
 class ExampleResidentController extends Controller {
 
@@ -119,8 +119,9 @@ class ExampleResidentController extends Controller {
 			return new JSONResponse(['error' => 'not_configured'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
+		$landing = $this->landingUrl(portal: $portal, returnTo: $returnTo);
 		return new RedirectResponse(
-			$this->urlGenerator->getAbsoluteURL($this->landing(portal: $portal, returnTo: $returnTo)) . '#token=' . rawurlencode(string: $issued['token']),
+			$landing . '#token=' . rawurlencode(string: $issued['token']),
 			Http::STATUS_FOUND
 		);
 	}//end signIn()
@@ -186,7 +187,19 @@ class ExampleResidentController extends Controller {
 		}
 
 		return '/apps/portaliq/site?portal=' . rawurlencode(string: $portal);
-	}//end signIn()
+	}//end landing()
+
+	/**
+	 * The absolute URL of the landing path.
+	 *
+	 * @param string $portal   The portal slug.
+	 * @param string $returnTo The asked return path, '' for none.
+	 *
+	 * @return string
+	 */
+	private function landingUrl(string $portal, string $returnTo): string {
+		return $this->urlGenerator->getAbsoluteURL($this->landing(portal: $portal, returnTo: $returnTo));
+	}//end landingUrl()
 
 	/**
 	 * The Nextcloud account id the one-click demo sign-in may mint for, or
