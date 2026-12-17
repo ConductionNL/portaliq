@@ -170,7 +170,7 @@ class PortalShell {
 			// The own area without a trail (boards kvk/PtHome and the other Mijn KVK pages).
 			'ownAreaBreadcrumb' => (($portal['ownAreaBreadcrumb'] ?? true) !== false),
 			// The portal's eyebrow and lede around an own-area page's title (boards conduction/PtDocuments, PtMessages).
-			'pageHeads'      => $this->pageHeads(heads: ($portal['pageHeads'] ?? null)),
+			'pageHeads'      => (new PortalPageHeads())->project(heads: ($portal['pageHeads'] ?? null)),
 			// The bell, help button and account menu of a signed-in header (boards conduction/PtHeader).
 			'headerTools'    => $this->headerTools(tools: ($portal['headerTools'] ?? null)),
 			'residentMenu'   => $this->residentMenu->project(portal: $portal),
@@ -851,56 +851,5 @@ class PortalShell {
 
 		return $out;
 	}//end headerTools()
-
-	/**
-	 * The portal's page heads: per page key an eyebrow and a lede, with their translations, as
-	 * trimmed text. Anything else is left out.
-	 *
-	 * @param mixed $heads The portal's `pageHeads`.
-	 *
-	 * @return array<string, array<string, mixed>> The heads, keyed by page.
-	 */
-	private function pageHeads(mixed $heads): array {
-		if (is_array($heads) === false) {
-			return [];
-		}
-
-		$words = function (mixed $head): array {
-			$out = [];
-			foreach (['eyebrow', 'lede'] as $key) {
-				$value = ($head[$key] ?? null);
-				if (is_string($value) === true && trim($value) !== '') {
-					$out[$key] = trim($value);
-				}
-			}
-
-			return $out;
-		};
-
-		$out = [];
-		foreach ($heads as $key => $head) {
-			if (is_string($key) === false || is_array($head) === false) {
-				continue;
-			}
-
-			$entry        = $words($head);
-			$translations = ($head['translations'] ?? []);
-			if (is_array($translations) === false) {
-				$translations = [];
-			}
-
-			foreach ($translations as $lang => $own) {
-				if (is_string($lang) === true && is_array($own) === true && $words($own) !== []) {
-					$entry['translations'][$lang] = $words($own);
-				}
-			}
-
-			if ($entry !== []) {
-				$out[$key] = $entry;
-			}
-		}
-
-		return $out;
-	}//end pageHeads()
 
 }//end class
