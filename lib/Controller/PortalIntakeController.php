@@ -526,7 +526,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 		// The employee sends it; the resident's own session plays no part.
 		$subject = ($desk !== []) ? null : $subject;
 		// A desk employee sends it, so the resident's sign-in level does not apply.
-		$refusal = ($desk === []) ? $this->residentRefusal(site: $site, binding: $binding, render: $render, subject: $subject) : $this->notSubmittable(render: $render);
+		$refusal = ($desk === []) ? $this->residentRefusal(form: ['site' => $site, 'binding' => $binding, 'render' => $render], subject: $subject) : $this->notSubmittable(render: $render);
 
 		return ($refusal ?? [$render, $subject, $desk + (new SessionPartyField())->serverValue(subject: $subject)]);
 	}//end admitted()
@@ -553,17 +553,15 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	/**
 	 * The refusal for a form that cannot be submitted here or by this session, or null.
 	 *
-	 * @param array<string, mixed>      $site    The portal.
-	 * @param array<string, mixed>      $binding The form binding.
-	 * @param array<string, mixed>      $render  The rendered form.
-	 * @param array<string, mixed>|null $subject The resident's session subject.
+	 * @param array<string, array<string, mixed>> $form    The `site`, the form `binding` and the `render`ed form.
+	 * @param array<string, mixed>|null           $subject The resident's session subject.
 	 *
 	 * @return JSONResponse|null The refusal, or null.
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md
 	 */
-	private function residentRefusal(array $site, array $binding, array $render, ?array $subject): ?JSONResponse {
-		return ($this->notSubmittable(render: $render) ?? $this->signInRefusal(site: $site, binding: $binding, render: $render, subject: $subject));
+	private function residentRefusal(array $form, ?array $subject): ?JSONResponse {
+		return ($this->notSubmittable(render: $form['render']) ?? $this->signInRefusal(site: $form['site'], binding: $form['binding'], render: $form['render'], subject: $subject));
 	}//end residentRefusal()
 
 	/**
