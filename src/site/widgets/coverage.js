@@ -1128,6 +1128,11 @@ export const SITE_COMPOSITIONS = [
 		why: 'One kind of an app\'s public index as a table ("Toetsrooster 4 havo").',
 	},
 	{
+		key: 'nlPlanCalculator',
+		composes: ['Form Field', 'Data Badge'],
+		why: 'The packages page calculator: package, users and options in, lines, monthly sum and price per user out, every price read from the package catalogue (client-plan-order task 1, REQ-CPO-001).',
+	},
+	{
 		key: 'nlPublicDetail',
 		composes: ['Description List', 'Heading', 'Button', 'Radio Button'],
 		why: 'The page of one course or programme of an app: facts, sections, dates with places and an enrol card.',

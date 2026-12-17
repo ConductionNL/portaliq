@@ -1,0 +1,120 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+//
+// THE PACKAGE CALCULATOR'S RULES (client-plan-order task 1, REQ-CPO-001).
+//
+// The catalogue rows come from the owning app's public index; each row's
+// cells say `kind` (plan or option), `id`, `label` and `cents` (a whole
+// number: per user per month for a plan, per month for an option). The sum
+// mirrors lib/Service/PlanQuote.php; nothing is guessed: an unknown package or
+// option gives no quote. Imports nothing, so tests run it in node.
+//
+// @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-a-visitor-compares-the-packages-and-works-out-a-price-req-cpo-001
+
+/**
+ * The catalogue the rows describe; rows without an id or a whole price are skipped.
+ *
+ * @param {Array<object>|null} items The public index items.
+ * @return {{plans: Record<string, object>, options: Record<string, object>}} The catalogue.
+ * @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-a-visitor-compares-the-packages-and-works-out-a-price-req-cpo-001
+ */
+export function catalogueOf(items) {
+	const catalogue = { plans: {}, options: {} }
+	for (const item of Array.isArray(items) ? items : []) {
+		const cells = item?.cells || {}
+		const id = String(cells.id ?? '').trim()
+		const cents = Number(cells.cents)
+		const kind = cells.kind === 'option' ? 'options' : cells.kind === 'plan' ? 'plans' : ''
+		if (id === '' || kind === '' || !Number.isInteger(cents) || cents < 0) {
+			continue
+		}
+		catalogue[kind][id] = { id, label: String(cells.label ?? id), cents }
+	}
+	return catalogue
+}
+
+/**
+ * Whether the catalogue can price anything at all.
+ *
+ * @param {{plans: object}} catalogue The catalogue.
+ * @return {boolean} True when at least one package has a price.
+ * @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-a-visitor-compares-the-packages-and-works-out-a-price-req-cpo-001
+ */
+export function hasPrices(catalogue) {
+	return Object.keys(catalogue?.plans || {}).length > 0
+}
+
+/**
+ * The quote of a choice: its lines, the monthly sum and the price per user,
+ * or null when the choice cannot be priced.
+ *
+ * @param {{plans: object, options: object}} catalogue The catalogue.
+ * @param {{plan: string, users: number, options: Array<string>}} choice The choice.
+ * @return {{lines: Array<{id: string, label: string, cents: number}>, monthlyCents: number, perUserCents: number}|null} The quote.
+ * @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-a-visitor-compares-the-packages-and-works-out-a-price-req-cpo-001
+ */
+export function quoteOf(catalogue, choice) {
+	const users = Math.trunc(Number(choice?.users))
+	const plan = catalogue?.plans?.[String(choice?.plan ?? '')]
+	if (!plan || !(users >= 1)) {
+		return null
+	}
+	const lines = [{ id: plan.id, label: plan.label, cents: plan.cents * users }]
+	for (const id of Array.isArray(choice.options) ? choice.options : []) {
+		const option = catalogue.options?.[String(id)]
+		if (!option) {
+			return null
+		}
+		lines.push({ id: option.id, label: option.label, cents: option.cents })
+	}
+	const monthlyCents = lines.reduce((sum, line) => sum + line.cents, 0)
+	return { lines, monthlyCents, perUserCents: Math.round(monthlyCents / users) }
+}
+
+/**
+ * An amount in whole cents as euros in the page language.
+ *
+ * @param {number} cents The amount.
+ * @param {string} locale The page language.
+ * @return {string} For example "€ 1.340,00".
+ * @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-a-visitor-compares-the-packages-and-works-out-a-price-req-cpo-001
+ */
+export function euros(cents, locale = 'nl') {
+	return new Intl.NumberFormat(locale === 'en' ? 'en-NL' : locale, {
+		style: 'currency',
+		currency: 'EUR',
+	}).format(cents / 100)
+}
+
+const WORDS = {
+	nl: {
+		plan: 'Pakket',
+		users: 'Aantal gebruikers',
+		options: 'Opties',
+		sum: 'Totaal per maand, zonder btw',
+		perUser: 'Per gebruiker',
+		absent: 'De prijzen zijn nu niet te tonen.',
+		unpriced: 'Voor deze keuze is geen prijs bekend.',
+	},
+	en: {
+		plan: 'Package',
+		users: 'Number of users',
+		options: 'Options',
+		sum: 'Total per month, without VAT',
+		perUser: 'Per user',
+		absent: 'Prices cannot be shown right now.',
+		unpriced: 'No price is known for this choice.',
+	},
+}
+
+/**
+ * A word of the calculator in the page language; English when the language has none.
+ *
+ * @param {string} locale The page language.
+ * @param {string} key The word.
+ * @return {string} The word.
+ * @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-a-visitor-compares-the-packages-and-works-out-a-price-req-cpo-001
+ */
+export function word(locale, key) {
+	return (WORDS[locale] || WORDS.en)[key] || WORDS.en[key] || key
+}

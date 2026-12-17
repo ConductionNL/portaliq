@@ -63,6 +63,7 @@ export const loaders = {
 	nlLookupAnswer: () => import('./nlLookupAnswer/NlLookupAnswer.vue'),
 	nlCatalogue: () => import('./nlCatalogue/NlCatalogue.vue'),
 	nlPublicTable: () => import('./nlPublicTable/NlPublicTable.vue'),
+	nlPlanCalculator: () => import('./nlPlanCalculator/NlPlanCalculator.vue'),
 	nlPublicDetail: () => import('./nlPublicDetail/NlPublicDetail.vue'),
 	nlFaqList: () => import('./nlFaqList/NlFaqList.vue'),
 	nlProductFinder: () => import('./nlProductFinder/NlProductFinder.vue'),

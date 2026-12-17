@@ -349,6 +349,7 @@ const HOST_PROPS = {
 	nlCatalogue: withPortal,
 	nlEventList: withPortal,
 	nlPublicTable: withPortal,
+	nlPlanCalculator: withPortal,
 	// a-visitor-follows-a-job-by-reference-and-postcode: the answer asks THIS portal.
 	nlLookupAnswer: withPortal,
 

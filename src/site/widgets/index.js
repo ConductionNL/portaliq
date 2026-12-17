@@ -87,6 +87,7 @@ import { metaOf as portalCountsMeta } from './nlPortalCounts/meta.js'
 import { metaOf as productFinderMeta } from './nlProductFinder/meta.js'
 import { metaOf as progressBarMeta } from './nlProgressBar/meta.js'
 import { metaOf as progressCircleMeta } from './nlProgressCircle/meta.js'
+import { metaOf as planCalculatorMeta } from './nlPlanCalculator/meta.js'
 import { metaOf as publicDetailMeta } from './nlPublicDetail/meta.js'
 import { metaOf as publicTableMeta } from './nlPublicTable/meta.js'
 import { metaOf as quickTasksMeta } from './nlQuickTasks/meta.js'
@@ -168,6 +169,7 @@ export const metas = {
 	nlEventList: eventListMeta,
 	nlCatalogue: catalogueMeta,
 	nlPublicTable: publicTableMeta,
+	nlPlanCalculator: planCalculatorMeta,
 	nlPublicDetail: publicDetailMeta,
 	nlFaqList: faqListMeta,
 	nlProductFinder: productFinderMeta,
