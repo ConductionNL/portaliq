@@ -36,6 +36,13 @@ use OCA\Portaliq\Service\Notifications\NotificationChannels;
  */
 final class NotificationDispatchRun {
 	/**
+	 * The subject's choices and the push.
+	 *
+	 * @var NotificationChannelsInterface
+	 */
+	public readonly NotificationChannelsInterface $channels;
+
+	/**
 	 * The subject's own account, once found.
 	 *
 	 * @var array<string, mixed>
@@ -99,7 +106,7 @@ final class NotificationDispatchRun {
 	 * @param string                $organisation The tenant (may be empty).
 	 * @param string                $ruleKey      The matched rule key.
 	 * @param string                $appId        The contributing app.
-	 * @param NotificationChannelsInterface  $channels     The subject's choices and the push.
+	 * @param NotificationChannelsInterface|null $channels The subject's choices and the push; the default when null.
 	 */
 	public function __construct(
 		public readonly array $argument,
@@ -107,30 +114,10 @@ final class NotificationDispatchRun {
 		public readonly string $organisation,
 		public readonly string $ruleKey,
 		public readonly string $appId,
-		public readonly NotificationChannelsInterface $channels,
+		?NotificationChannelsInterface $channels=null,
 	) {
+		$this->channels = ($channels ?? new NotificationChannels());
 	}//end __construct()
-
-	/**
-	 * The run of a job argument, with the default channels when none are given.
-	 *
-	 * @param array<string, mixed>           $argument The job argument.
-	 * @param NotificationChannelsInterface|null $channels The subject's choices and the push.
-	 *
-	 * @return self
-	 *
-	 * @spec openspec/specs/supplier-portal/spec.md#every-dispatch-attempt-is-logged
-	 */
-	public static function fromArgument(array $argument, ?NotificationChannelsInterface $channels): self {
-		return new self(
-			argument: $argument,
-			subjectRef: (string)($argument['subjectRef'] ?? ''),
-			organisation: (string)($argument['organisation'] ?? ''),
-			ruleKey: (string)($argument['ruleKey'] ?? ''),
-			appId: (string)($argument['appId'] ?? ''),
-			channels: ($channels ?? new NotificationChannels())
-		);
-	}//end fromArgument()
 
 	/**
 	 * Whether the argument names the subject and the rule key.

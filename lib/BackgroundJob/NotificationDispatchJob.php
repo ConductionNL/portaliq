@@ -250,7 +250,14 @@ class NotificationDispatchJob extends QueuedJob {
 			return null;
 		}
 
-		$run = NotificationDispatchRun::fromArgument(argument: $argument, channels: $this->channels);
+		$run = new NotificationDispatchRun(
+			argument: $argument,
+			subjectRef: (string)($argument['subjectRef'] ?? ''),
+			organisation: (string)($argument['organisation'] ?? ''),
+			ruleKey: (string)($argument['ruleKey'] ?? ''),
+			appId: (string)($argument['appId'] ?? ''),
+			channels: $this->channels
+		);
 		if ($run->isComplete() === false) {
 			$this->logger->warning('Portaliq: NotificationDispatchJob missing required argument keys');
 			return null;
