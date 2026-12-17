@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\BackgroundJob;
 
 use OCA\Portaliq\Kernel\Contracts\NotificationChannelsInterface;
+use OCA\Portaliq\Service\Notifications\NotificationChannels;
 
 /**
  * The values every step of one dispatch shares.
@@ -109,6 +110,71 @@ final class NotificationDispatchRun {
 		public readonly NotificationChannelsInterface $channels,
 	) {
 	}//end __construct()
+
+	/**
+	 * The run of a job argument, with the default channels when none are given.
+	 *
+	 * @param array<string, mixed>           $argument The job argument.
+	 * @param NotificationChannelsInterface|null $channels The subject's choices and the push.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/specs/supplier-portal/spec.md#every-dispatch-attempt-is-logged
+	 */
+	public static function fromArgument(array $argument, ?NotificationChannelsInterface $channels): self {
+		return new self(
+			argument: $argument,
+			subjectRef: (string)($argument['subjectRef'] ?? ''),
+			organisation: (string)($argument['organisation'] ?? ''),
+			ruleKey: (string)($argument['ruleKey'] ?? ''),
+			appId: (string)($argument['appId'] ?? ''),
+			channels: ($channels ?? new NotificationChannels())
+		);
+	}//end fromArgument()
+
+	/**
+	 * Whether the argument names the subject and the rule key.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/supplier-portal/spec.md#every-dispatch-attempt-is-logged
+	 */
+	public function isComplete(): bool {
+		return $this->subjectRef !== '' && $this->ruleKey !== '';
+	}//end isComplete()
+
+	/**
+	 * The outcome of a push attempt: logged, never counted toward the fallback.
+	 *
+	 * @param string $status The status the push reported.
+	 *
+	 * @return NotificationOutcome
+	 *
+	 * @spec openspec/specs/supplier-portal/spec.md#every-dispatch-attempt-is-logged
+	 */
+	public function pushOutcome(string $status): NotificationOutcome {
+		return new NotificationOutcome(status: $status, attempts: 0, channel: NotificationChannelsInterface::CHANNEL_PUSH);
+	}//end pushOutcome()
+
+	/**
+	 * The `portalNotification` row of one attempt.
+	 *
+	 * @param NotificationOutcome $outcome How the attempt ended.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/supplier-portal/spec.md#every-dispatch-attempt-is-logged
+	 */
+	public function attemptRow(NotificationOutcome $outcome): array {
+		return [
+			'ruleKey' => $this->ruleKey,
+			'appId' => $this->appId,
+			'channel' => $outcome->channel,
+			'status' => $outcome->status,
+			'attempts' => $outcome->attempts,
+			'lastAttemptAt' => gmdate('c'),
+		];
+	}//end attemptRow()
 
 	/**
 	 * The outcome of an e-mail attempt: sent resets the streak, failed
