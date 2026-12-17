@@ -1,0 +1,90 @@
+<?php
+
+/**
+ * The invitation mail and the seat limit behind a client team invitation.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @category Service
+ * @package  OCA\Portaliq\Service
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-invites-a-colleague-req-cou-003
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Portaliq\Service;
+
+use OCA\Portaliq\Kernel\AppIdentity;
+use OCA\Portaliq\Kernel\Contracts\PortalIdentityMailerInterface;
+use OCA\Portaliq\Kernel\Contracts\WaitingAccountInvitationInterface;
+use OCP\IAppConfig;
+
+/**
+ * Issues the waiting account's invitation and mails it, and reads the seats
+ * a client organisation may fill.
+ *
+ * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-invites-a-colleague-req-cou-003
+ */
+class ClientTeamInviteMail {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param WaitingAccountInvitationInterface $invitations Issues the invitation of a waiting account.
+	 * @param PortalIdentityMailerInterface     $mailer      Sends the invitation mail.
+	 * @param IAppConfig                        $config      Holds the seat limit settings.
+	 */
+	public function __construct(
+		private readonly WaitingAccountInvitationInterface $invitations,
+		private readonly PortalIdentityMailerInterface $mailer,
+		private readonly IAppConfig $config,
+	) {
+	}//end __construct()
+
+	/**
+	 * Issue the invitation of a waiting account and mail it.
+	 *
+	 * @param string $subjectRef The waiting account's subject reference.
+	 *
+	 * @return bool Whether the mail was sent.
+	 */
+	public function send(string $subjectRef): bool {
+		$issued = $this->invitations->issue(subjectRef: $subjectRef, appId: 'portaliq');
+		if ($issued === null) {
+			return false;
+		}
+
+		return $this->mailer->send(
+			template: PortalIdentityMailerInterface::TEMPLATE_ACCOUNT_INVITATION,
+			email: $issued['email'],
+			secret: $issued['token'],
+			organisation: $issued['organisation']
+		);
+	}//end send()
+
+	/**
+	 * The seats the client's subscription allows: the app setting `clientSeatLimit` (per
+	 * client organisation as `clientSeatLimit.<organisation>` first), until the
+	 * subscription itself is the source. 0 means none: nobody can be invited.
+	 *
+	 * @param string $clientOrganisation The client organisation.
+	 *
+	 * @return int
+	 */
+	public function seatLimit(string $clientOrganisation): int {
+		$own = $this->config->getValueInt(AppIdentity::APP_ID, 'clientSeatLimit.' . $clientOrganisation, -1);
+		if ($own >= 0) {
+			return $own;
+		}
+
+		return $this->config->getValueInt(AppIdentity::APP_ID, 'clientSeatLimit', 0);
+	}//end seatLimit()
+}//end class
