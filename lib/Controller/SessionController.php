@@ -796,6 +796,11 @@ class SessionController extends Controller {
 	 *
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-must-offer-only-the-sign-in-routes-it-declares
 	 * @spec openspec/specs/portal-nextcloud-account-login/spec.md#requirement-only-an-existing-active-portal-account-gets-a-session-req-ncl-003
+	 *
+	 * @no-admin-idor-exempt the route takes no caller-supplied object id: the
+	 *   portal slug names a public portal, and the account is looked up by the
+	 *   signed-in user's own uid (NextcloudSignIn::session), so a caller can only
+	 *   ever mint a session for their own portal account.
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
