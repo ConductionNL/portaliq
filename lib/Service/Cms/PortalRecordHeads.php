@@ -99,7 +99,11 @@ class PortalRecordHeads {
 			return null;
 		}
 
-		$one     = array_merge($this->naming(head: $head, collection: $collection), $this->words(words: $head), (new PortalRecordHeadLinks())->project(head: $head));
+		$one     = array_merge(
+			$this->naming(head: $head, collection: $collection),
+			$this->words(words: $head),
+			(new PortalRecordHeadLinks())->project(head: $head)
+		);
 		$buttons = (new PortalRecordHeadButtons())->project(buttons: ($head['buttons'] ?? null));
 		if ($buttons !== []) {
 			$one['buttons'] = $buttons;
