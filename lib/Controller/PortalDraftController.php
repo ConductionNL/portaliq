@@ -114,7 +114,7 @@ class PortalDraftController extends Controller {
 					return new JSONResponse(['found' => false], Http::STATUS_NOT_FOUND);
 				}
 
-				$draft = $this->actions->find(action: $match['action'], subjectRef: (string)$subject['subjectRef']);
+				$draft = $this->actions->existing(action: $match['action'], subjectRef: (string)$subject['subjectRef']);
 
 				return $this->shownDraft(match: $match, draft: $draft);
 			}
@@ -201,7 +201,7 @@ class PortalDraftController extends Controller {
 	 */
 	private function storeDraft(DraftSave $save): array {
 		$action   = $save->match['action'];
-		$existing = $this->actions->find(action: $action, subjectRef: $save->subjectRef);
+		$existing = $this->actions->existing(action: $action, subjectRef: $save->subjectRef);
 
 		return $this->drafts->saveDraft(
 			destination: $this->actions->destinationOf(action: $action),
@@ -279,7 +279,7 @@ class PortalDraftController extends Controller {
 	 * @return bool Whether a draft was removed.
 	 */
 	private function discardLive(array $match, string $subjectRef): bool {
-		$draft = $this->actions->find(action: $match['action'], subjectRef: $subjectRef);
+		$draft = $this->actions->existing(action: $match['action'], subjectRef: $subjectRef);
 		if ($draft === null) {
 			return false;
 		}

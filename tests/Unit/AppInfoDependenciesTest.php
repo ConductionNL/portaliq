@@ -269,14 +269,14 @@ class AppInfoDependenciesTest extends TestCase {
 	}//end testEveryTestedVersionIsInsideTheDeclaredRange()
 
 	/**
-	 * The PHP floor stays at 8.3, which is what the NC 32 baseline is for.
+	 * The PHP floor is 8.4 (raised fleet-wide on 16 Dec 2026).
 	 *
 	 * @return void
 	 */
 	public function testPhpFloorIsDeclared(): void {
 		$nodes = $this->infoXml()->xpath('/info/dependencies/php');
 		$this->assertNotEmpty($nodes, 'appinfo/info.xml declares no <php> dependency');
-		$this->assertSame('8.3', (string)$nodes[0]['min-version'], 'PHP floor must stay 8.3');
+		$this->assertSame('8.4', (string)$nodes[0]['min-version'], 'PHP floor must stay 8.4');
 
 	}//end testPhpFloorIsDeclared()
 

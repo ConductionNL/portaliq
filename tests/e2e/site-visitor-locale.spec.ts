@@ -31,7 +31,9 @@ test.describe('site-visitor-locale', () => {
 	test.describe('a Dutch-speaking visitor', () => {
 		test.use({ locale: 'nl-NL' })
 
-		test('sees the site words in Dutch, none of them empty', async ({ page }) => {
+		test('sees the site words in Dutch, none of them empty', async ({
+			page,
+		}) => {
 			await page.goto(siteAddress())
 			const body = page.locator('body')
 			await expect(body).toContainText('Direct naar de inhoud')
@@ -39,7 +41,9 @@ test.describe('site-visitor-locale', () => {
 			await expect(body).toContainText('Toegankelijkheid')
 			await expect(body).not.toContainText('Skip to the content')
 			await expect(body).not.toContainText('Accessibility')
-			await expect(page.getByRole('link', { name: 'Direct naar de inhoud' })).toBeAttached()
+			await expect(
+				page.getByRole('link', { name: 'Direct naar de inhoud' }),
+			).toBeAttached()
 		})
 	})
 
@@ -48,7 +52,9 @@ test.describe('site-visitor-locale', () => {
 	test.describe('an English-speaking visitor', () => {
 		test.use({ locale: 'en-GB' })
 
-		test('sees the same words in English, none of them empty', async ({ page }) => {
+		test('sees the same words in English, none of them empty', async ({
+			page,
+		}) => {
 			await page.goto(siteAddress())
 			const body = page.locator('body')
 			await expect(body).toContainText('Skip to the content')
@@ -56,7 +62,9 @@ test.describe('site-visitor-locale', () => {
 			await expect(body).toContainText('Accessibility')
 			await expect(body).not.toContainText('Direct naar de inhoud')
 			await expect(body).not.toContainText('Toegankelijkheid')
-			await expect(page.getByRole('link', { name: 'Skip to the content' })).toBeAttached()
+			await expect(
+				page.getByRole('link', { name: 'Skip to the content' }),
+			).toBeAttached()
 		})
 	})
 })
