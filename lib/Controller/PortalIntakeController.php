@@ -529,7 +529,12 @@ class PortalIntakeController extends Controller implements PortalProtected {
 			$subject = null;
 		}
 
-		$refusal = $this->submitRefusal(site: $site, binding: $binding, render: $render, subject: $subject, desk: ($desk !== []));
+		// A desk employee sends it, so the resident's sign-in level does not apply.
+		$refusal = $this->notSubmittable(render: $render);
+		if ($refusal === null && $desk === []) {
+			$refusal = $this->signInRefusal(site: $site, binding: $binding, render: $render, subject: $subject);
+		}
+
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -1018,29 +1023,21 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	}//end pay()
 
 	/**
-	 * Why this form accepts no submission from this visitor, or null.
+	 * The refusal for a form the portal accepts no submission for at all, or null.
 	 *
-	 * @param array<string, mixed> $site The portal.
-	 * @param array<string, mixed> $binding The binding.
 	 * @param array<string, mixed> $render What the binding renders to.
-	 * @param array<string, mixed>|null $subject The subject, or null.
-	 * @param bool $desk Whether a desk employee sends it, for whom the resident's sign-in level does not apply.
 	 *
 	 * @return JSONResponse|null
 	 */
-	private function submitRefusal(array $site, array $binding, array $render, ?array $subject, bool $desk = false): ?JSONResponse {
+	private function notSubmittable(array $render): ?JSONResponse {
 		if (($render['resolvesToNoForm'] ?? false) === true || ($render['kind'] ?? '') === PortalFormBindingResolverInterface::KIND_EXTERNAL) {
 			// An external intake is filled in at its own host; the portal has
 			// nothing to accept here.
 			return new JSONResponse(['error' => 'form_not_submittable'], Http::STATUS_FORBIDDEN);
 		}
 
-		if ($desk === true) {
-			return null;
-		}
-
-		return $this->signInRefusal(site: $site, binding: $binding, render: $render, subject: $subject);
-	}//end submitRefusal()
+		return null;
+	}//end notSubmittable()
 
 	/**
 	 * The refusal for a visitor whose session does not meet the form's
