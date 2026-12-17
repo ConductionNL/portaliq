@@ -133,17 +133,7 @@ class SchoolBlockKeys {
 			$out['textFields'] = $text;
 		}
 
-		$formats = [];
-		foreach ((array)($block['subtitleFormats'] ?? []) as $field => $format) {
-			if (in_array($field, $subtitleFields, true) === true
-				&& is_string($format) === true
-				&& str_contains($format, '{value}') === true
-				&& mb_strlen($format) <= self::MAX_TEXT
-			) {
-				$formats[$field] = $format;
-			}
-		}
-
+		$formats = $this->subtitleFormats(declared: ($block['subtitleFormats'] ?? []), subtitleFields: $subtitleFields);
 		if ($formats !== []) {
 			$out['subtitleFormats'] = $formats;
 		}
@@ -160,6 +150,30 @@ class SchoolBlockKeys {
 
 		return $out;
 	}//end datedRowKeys()
+
+	/**
+	 * The subtitle formats of the block's subtitle fields: text with a
+	 * `{value}` placeholder, at most {@see self::MAX_TEXT} characters.
+	 *
+	 * @param mixed             $declared       The block's `subtitleFormats`.
+	 * @param array<int, mixed> $subtitleFields The kept subtitle fields.
+	 *
+	 * @return array<string, string> The formats by field.
+	 */
+	private function subtitleFormats(mixed $declared, array $subtitleFields): array {
+		$formats = [];
+		foreach ((array) $declared as $field => $format) {
+			if (in_array($field, $subtitleFields, true) === true
+				&& is_string($format) === true
+				&& str_contains($format, '{value}') === true
+				&& mb_strlen($format) <= self::MAX_TEXT
+			) {
+				$formats[$field] = $format;
+			}
+		}
+
+		return $formats;
+	}//end subtitleFormats()
 
 	/**
 	 * A dated rows block's `undatedWhen`: a projected `field` and the values

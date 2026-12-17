@@ -136,10 +136,9 @@ class DisplayKeys {
 		$label = trim((string) ($link['label'] ?? ''));
 		$page  = ($link['page'] ?? null);
 		$app   = ($link['app'] ?? null);
-		$id    = '/^[A-Za-z][A-Za-z0-9_-]{0,63}$/';
 		if ($label === '' || mb_strlen($label) > self::MAX_TEXT
-			|| is_string($page) === false || preg_match($id, $page) !== 1
-			|| ($app !== null && (is_string($app) === false || preg_match($id, $app) !== 1))
+			|| $this->isLinkId(value: $page) === false
+			|| ($app !== null && $this->isLinkId(value: $app) === false)
 		) {
 			return [];
 		}
@@ -151,6 +150,17 @@ class DisplayKeys {
 
 		return ['headLink' => $out];
 	}//end headLink()
+
+	/**
+	 * Whether a value names a page or an app a head link may point at.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool True for a well-formed id.
+	 */
+	private function isLinkId(mixed $value): bool {
+		return is_string($value) === true && preg_match('/^[A-Za-z][A-Za-z0-9_-]{0,63}$/', $value) === 1;
+	}//end isLinkId()
 
 
 	/**
