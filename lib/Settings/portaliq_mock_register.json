@@ -4067,6 +4067,206 @@
         "agentAuthoredBy": "hermiq:marketing-editor",
         "createdAt": "2026-09-01T10:12:00+00:00",
         "updatedAt": "2026-09-02T08:47:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "portaliq",
+          "schema": "portalPageGrid",
+          "slug": "portalpagegrid-zuiddrecht-dossiq-mijn-zaken"
+        },
+        "portal": "zuiddrecht",
+        "app": "dossiq",
+        "page": "mijn-zaken",
+        "body": {
+          "type": "grid",
+          "widgets": [
+            {
+              "id": "w1",
+              "widgetKey": "mijnGreeting",
+              "gridX": 0,
+              "gridY": 0,
+              "gridWidth": 12,
+              "gridHeight": 1,
+              "props": {
+                "block": {
+                  "app": "dossiq",
+                  "page": "mijn-zaken",
+                  "type": "greeting"
+                }
+              }
+            },
+            {
+              "id": "w2",
+              "widgetKey": "mijnCases",
+              "gridX": 0,
+              "gridY": 1,
+              "gridWidth": 8,
+              "gridHeight": 4,
+              "props": {
+                "block": {
+                  "app": "dossiq",
+                  "page": "mijn-zaken",
+                  "type": "cases"
+                }
+              }
+            },
+            {
+              "id": "w3",
+              "widgetKey": "mijnSteps",
+              "gridX": 8,
+              "gridY": 1,
+              "gridWidth": 4,
+              "gridHeight": 4,
+              "props": {
+                "block": {
+                  "app": "dossiq",
+                  "page": "mijn-zaken",
+                  "type": "steps"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "@self": {
+          "register": "portaliq",
+          "schema": "portalPageGrid",
+          "slug": "portalpagegrid-hoofdportaal-pipelinq-mijn-offertes"
+        },
+        "portal": "hoofdportaal",
+        "app": "pipelinq",
+        "page": "mijn-offertes",
+        "body": {
+          "type": "grid",
+          "widgets": [
+            {
+              "id": "w1",
+              "widgetKey": "mijnKpi",
+              "gridX": 0,
+              "gridY": 0,
+              "gridWidth": 12,
+              "gridHeight": 2,
+              "props": {
+                "block": {
+                  "app": "pipelinq",
+                  "page": "mijn-offertes",
+                  "type": "kpi"
+                }
+              }
+            },
+            {
+              "id": "w2",
+              "widgetKey": "mijnTimeline",
+              "gridX": 0,
+              "gridY": 2,
+              "gridWidth": 12,
+              "gridHeight": 4,
+              "props": {
+                "block": {
+                  "app": "pipelinq",
+                  "page": "mijn-offertes",
+                  "type": "timeline"
+                }
+              }
+            }
+          ]
+        },
+        "draftBody": {
+          "type": "grid",
+          "widgets": [
+            {
+              "id": "w1",
+              "widgetKey": "mijnKpi",
+              "gridX": 0,
+              "gridY": 0,
+              "gridWidth": 12,
+              "gridHeight": 2,
+              "props": {
+                "block": {
+                  "app": "pipelinq",
+                  "page": "mijn-offertes",
+                  "type": "kpi"
+                }
+              }
+            },
+            {
+              "id": "w2",
+              "widgetKey": "mijnTimeline",
+              "gridX": 0,
+              "gridY": 2,
+              "gridWidth": 12,
+              "gridHeight": 4,
+              "props": {
+                "block": {
+                  "app": "pipelinq",
+                  "page": "mijn-offertes",
+                  "type": "timeline"
+                }
+              }
+            },
+            {
+              "id": "w3",
+              "widgetKey": "mijnDocuments",
+              "gridX": 0,
+              "gridY": 6,
+              "gridWidth": 12,
+              "gridHeight": 3,
+              "props": {
+                "block": {
+                  "app": "pipelinq",
+                  "page": "mijn-offertes",
+                  "type": "documents"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "@self": {
+          "register": "portaliq",
+          "schema": "portalPageGrid",
+          "slug": "portalpagegrid-wilgenboom-portaliq-mijn-berichten"
+        },
+        "portal": "wilgenboom",
+        "app": "portaliq",
+        "page": "mijn-berichten",
+        "body": {
+          "type": "grid",
+          "widgets": [
+            {
+              "id": "w1",
+              "widgetKey": "mijnInbox",
+              "gridX": 0,
+              "gridY": 0,
+              "gridWidth": 6,
+              "gridHeight": 5,
+              "props": {
+                "block": {
+                  "app": "portaliq",
+                  "page": "mijn-berichten",
+                  "type": "inbox"
+                }
+              }
+            },
+            {
+              "id": "w2",
+              "widgetKey": "mijnTasks",
+              "gridX": 6,
+              "gridY": 0,
+              "gridWidth": 6,
+              "gridHeight": 5,
+              "props": {
+                "block": {
+                  "app": "portaliq",
+                  "page": "mijn-berichten",
+                  "type": "tasks"
+                }
+              }
+            }
+          ]
+        }
       }
     ]
   }
