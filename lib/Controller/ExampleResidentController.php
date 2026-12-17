@@ -107,9 +107,7 @@ class ExampleResidentController extends Controller {
 		$userId  = $this->residentUser(id: $id, portal: $portal, resident: $resident);
 		$account = $this->activeAccount(userId: $userId);
 		if ($account === null) {
-			$response = new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
-			$response->throttle(['reason' => 'example_resident_login_closed']);
-			return $response;
+			return $this->closedAnswer();
 		}
 
 		// A resident is found only on the named portal, so the session is bound to it
@@ -125,6 +123,18 @@ class ExampleResidentController extends Controller {
 			Http::STATUS_FOUND
 		);
 	}//end signIn()
+
+	/**
+	 * The throttled 404 every refusal gets, so the route is no oracle for which residents exist.
+	 *
+	 * @return JSONResponse
+	 */
+	private function closedAnswer(): JSONResponse {
+		$response = new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
+		$response->throttle(['reason' => 'example_resident_login_closed']);
+
+		return $response;
+	}//end closedAnswer()
 
 	/**
 	 * The resident's portal account when it is active, else null (also for
