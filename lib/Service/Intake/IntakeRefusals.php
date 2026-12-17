@@ -158,7 +158,7 @@ class IntakeRefusals {
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md
 	 */
-	public static function staff(): JSONResponse {
+	public function staff(): JSONResponse {
 		return new JSONResponse(['error' => 'staff_mode_refused'], Http::STATUS_FORBIDDEN);
 	}//end staff()
 
@@ -171,7 +171,7 @@ class IntakeRefusals {
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md
 	 */
-	public static function cosignerMissing(?array $waiting): JSONResponse {
+	public function cosignerMissing(?array $waiting): JSONResponse {
 		if (isset($waiting['errors']) === true) {
 			return new JSONResponse(['errors' => $waiting['errors']], Http::STATUS_BAD_REQUEST);
 		}

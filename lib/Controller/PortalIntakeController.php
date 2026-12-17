@@ -30,7 +30,6 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Controller;
 
-use DateTimeImmutable;
 use OCA\Portaliq\Auth\PortalProtected;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\DestinationIntakeInterface;
@@ -56,16 +55,17 @@ use OCA\Portaliq\Kernel\Contracts\PortalFormCalculatorInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalFormDecisionInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalFormFetchInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalFormValidatorInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalIntakeConfirmationInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalIntakePaymentsInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSubmissionChecksInterface;
 use OCA\Portaliq\Service\Intake\AccountRecordChoices;
 use OCA\Portaliq\Service\Intake\IntakeApplicant;
+use OCA\Portaliq\Service\Intake\IntakeDelivery;
+use OCA\Portaliq\Service\Intake\IntakeDesk;
+use OCA\Portaliq\Service\Intake\IntakeFormCompanions;
 use OCA\Portaliq\Service\Intake\IntakeRefusals;
 use OCA\Portaliq\Service\Intake\CaseCosign;
-use OCA\Portaliq\Service\Intake\DestinationLookup;
 use OCA\Portaliq\Service\Intake\PortalIntakeConfirmation;
 use OCA\Portaliq\Service\Intake\PortalIntakePayments;
 use OCA\Portaliq\Service\Intake\PortalSubmissionChecks;
@@ -77,7 +77,6 @@ use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCA\Portaliq\Kernel\DestinationRefusal;
 use OCA\Portaliq\Kernel\Contracts\DestinationMappingInterface;
 
 /**
@@ -106,19 +105,13 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 */
 	private readonly PortalIntakePaymentsInterface $payments;
 
-	/**
-	 * Mails the resident the confirmation of a submission.
-	 *
-	 * @var PortalIntakeConfirmationInterface
-	 */
-	private readonly PortalIntakeConfirmationInterface $confirmation;
 
 	/**
-	 * Names the case a signed-in resident's submission became, or null without a registry.
+	 * Delivers a prepared submission and answers the resident.
 	 *
-	 * @var SubmittedCaseLink|null
+	 * @var IntakeDelivery
 	 */
-	private readonly ?SubmittedCaseLink $caseLinks;
+	private readonly IntakeDelivery $delivery;
 
 	/**
 	 * The intake routes' refusal responses.
@@ -133,6 +126,20 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @var IntakeApplicant
 	 */
 	private readonly IntakeApplicant $applicant;
+
+	/**
+	 * A desk employee's on-behalf filling.
+	 *
+	 * @var IntakeDesk
+	 */
+	private readonly IntakeDesk $desk;
+
+	/**
+	 * The visitor-dependent parts of a rendered form.
+	 *
+	 * @var IntakeFormCompanions
+	 */
+	private readonly IntakeFormCompanions $companions;
 
 	/**
 	 * Constructor.
@@ -175,9 +182,9 @@ class PortalIntakeController extends Controller implements PortalProtected {
 		PortalFormValidatorInterface $validator,
 		private readonly PortalChallengeServiceInterface $challenge,
 		private readonly PortalCatalogueReaderInterface $catalogue,
-		private readonly DestinationMappingInterface $destinationMapping,
+		DestinationMappingInterface $destinationMapping,
 		private readonly ?PortalAddressLookupInterface $addresses = null,
-		private readonly ?PortalFamilyMembersInterface $family = null,
+		?PortalFamilyMembersInterface $family = null,
 		?FormStatementsInterface $statements = null,
 		?FormConfirmationMailerInterface $confirmationMail = null,
 		?PortalFormCalculatorInterface $calculator = null,
@@ -187,12 +194,12 @@ class PortalIntakeController extends Controller implements PortalProtected {
 		?PortalActionForwarderInterface $forwarder = null,
 		?PortalDeepLinkBuilderInterface $deepLinks = null,
 		?PortalEmailVerificationInterface $emailVerification = null,
-		private readonly ?DestinationIntakeInterface $intake = null,
+		?DestinationIntakeInterface $intake = null,
 		private readonly ?DestinationLookupInterface $lookup = null,
 		private readonly ?PortalFormAvailabilityInterface $availability = null,
-		private readonly ?OnBehalfFillingInterface $onBehalf = null,
+		?OnBehalfFillingInterface $onBehalf = null,
 		?PortalFormFetchInterface $fetches = null,
-		private readonly ?CaseCosign $caseCosign = null,
+		?CaseCosign $caseCosign = null,
 		?AccountRecordChoices $accountRecords = null,
 		?PortalAccountServiceInterface $accounts = null,
 	) {
@@ -206,39 +213,38 @@ class PortalIntakeController extends Controller implements PortalProtected {
 			emailVerification: $emailVerification,
 			fetches: $fetches
 		);
+		$formFees = $fees;
+		if ($fees !== null) {
+			$formFees = new PublishedFormFee(fees: $fees, forms: $bindings);
+		}
+
 		$this->payments     = new PortalIntakePayments(
 			lookup: $lookup,
 			// The pay route charges the published form's own fee when it
 			// serves one, as the form page showed (intake-pay-on-submit T09).
-			fees: $this->feesWithForm(fees: $fees, forms: $bindings),
+			fees: $formFees,
 			registry: $registry,
 			forwarder: $forwarder,
 			deepLinks: $deepLinks
 		);
-		$this->confirmation = new PortalIntakeConfirmation(confirmationMail: $confirmationMail);
-		$this->caseLinks    = SubmittedCaseLink::over(registry: $registry);
 		$this->refusals     = new IntakeRefusals(bindings: $bindings, prefill: $prefill, availability: $availability);
+		$this->delivery     = new IntakeDelivery(
+			refusals: $this->refusals,
+			destinationMapping: $destinationMapping,
+			confirmation: new PortalIntakeConfirmation(confirmationMail: $confirmationMail),
+			caseLinks: SubmittedCaseLink::over(registry: $registry),
+			caseCosign: $caseCosign,
+			intake: $intake
+		);
 		$this->applicant    = new IntakeApplicant(accountRecords: $accountRecords, accounts: $accounts, family: $family);
+		$this->desk         = new IntakeDesk(refusals: $this->refusals, onBehalf: $onBehalf);
+		$this->companions   = new IntakeFormCompanions(
+			prefill: $prefill,
+			checks: $this->checks,
+			challenge: $challenge,
+			applicant: $this->applicant
+		);
 	}//end __construct()
-
-	/**
-	 * The fee reader the pay route uses: one that looks up the binding's
-	 * published form, or null when the portal reads no fees.
-	 *
-	 * @param PortalFeeInterface|null            $fees  The fee reader.
-	 * @param PortalFormBindingResolverInterface $forms Finds the published form of a binding.
-	 *
-	 * @return PortalFeeInterface|null
-	 *
-	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
-	 */
-	private function feesWithForm(?PortalFeeInterface $fees, PortalFormBindingResolverInterface $forms): ?PortalFeeInterface {
-		if ($fees === null) {
-			return null;
-		}
-
-		return new PublishedFormFee(fees: $fees, forms: $forms);
-	}//end feesWithForm()
 
 	/**
 	 * The entry point: the published catalogue, by topic.
@@ -361,7 +367,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	private function renderForm(array $site, array $binding): JSONResponse {
 		$subject = $this->subject();
 		$render  = $this->applicant->withAccountRecords(render: $this->bindings->render(binding: $binding), subject: $subject);
-		$employee = $this->deskEmployee(site: $site, binding: $binding, subject: $subject);
+		$employee = $this->desk->employee(site: $site, binding: $binding, subject: $subject);
 		if ($employee instanceof JSONResponse) {
 			return $employee;
 		}
@@ -375,55 +381,8 @@ class PortalIntakeController extends Controller implements PortalProtected {
 			return $refusal;
 		}
 
-		return new JSONResponse($this->withCompanions(render: $render, site: $site, subject: $subject, binding: $binding, employee: $employee));
+		return new JSONResponse($this->companions->add(render: $render, site: $site, subject: $subject, binding: $binding, employee: $employee));
 	}//end renderForm()
-
-	/**
-	 * The render payload with the prefill, the statements, the browser steps and the challenge added.
-	 *
-	 * @param array<string, mixed>      $render  The rendered form.
-	 * @param array<string, mixed>      $site    The portal.
-	 * @param array<string, mixed>|null $subject The signed-in subject, if any.
-	 * @param array<string, mixed>      $binding  The form binding.
-	 * @param array<string, mixed>|null $employee The desk employee filling the form in, if any.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/portal-intake-form/spec.md
-	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
-	 */
-	private function withCompanions(array $render, array $site, array|null $subject, array $binding, array|null $employee): array {
-		// An employee's own account never prefills the applicant: the
-		// applicant's details come from the lookup on the BSN or KvK number.
-		$render['prefill'] = [];
-		$render['staff'] = $employee;
-		if ($employee === null) {
-			$render['prefill'] = $this->prefill->forSubject(
-				subject: $subject,
-				fields: (array)($render['fields'] ?? []),
-				binding: $binding
-			);
-		}
-		// The Yivi attributes the form asks for, listed before the Yivi app
-		// opens (resident-identity-in-forms REQ-RIF-004).
-		$render['yiviAttributes'] = $this->prefill->yiviRequest(binding: $binding);
-
-		$render['statements'] = $this->checks->askedStatements(render: $render, site: $site);
-		// The applicant's own name, for a statement such as "Ik dien het verzoek in als {name}";
-		// never an employee's, who fills the form in for someone else.
-		$render['applicantName'] = '';
-		if ($employee === null) {
-			$render['applicantName'] = $this->applicant->name(subject: $subject);
-		}
-
-		$render['steps']      = $this->checks->stepsForTheBrowser(steps: (array)($render['steps'] ?? []));
-
-		if (($render['settings']['challenge'] ?? false) === true) {
-			$render['challenge'] = $this->challenge->issue(site: $site, surface: 'form');
-		}
-
-		return $render;
-	}//end withCompanions()
 
 	/**
 	 * Submit a form.
@@ -472,7 +431,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 
 		[$render, $subject, $desk] = $admitted;
 		$proof = ['nonce' => $nonce, 'solution' => $solution, 'expiresAt' => $expiresAt, 'signature' => $signature];
-		if ($this->challengeFailed(site: $site, render: $render, answers: $answers, proof: $proof) === true) {
+		if ($this->companions->challengeFailed(site: $site, render: $render, answers: $answers, proof: $proof) === true) {
 			return new JSONResponse(['error' => 'challenge_failed'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -489,7 +448,15 @@ class PortalIntakeController extends Controller implements PortalProtected {
 			return $prepared;
 		}
 
-		return $this->deliver(binding: $binding, render: $render, prepared: $prepared, subject: $subject, site: $site, extra: $desk);
+		return $this->delivery->deliver(
+			binding: $binding,
+			render: $render,
+			prepared: $prepared,
+			subject: $subject,
+			site: $site,
+			extra: $desk,
+			request: ['origin' => (string)$this->request->getHeader('Origin'), 'idempotencyKey' => (string)$this->request->getHeader('Idempotency-Key')]
+		);
 	}//end submit()
 
 	/**
@@ -514,35 +481,16 @@ class PortalIntakeController extends Controller implements PortalProtected {
 
 		$subject = $this->subject();
 		$render = $this->applicant->withAccountRecords(render: $this->bindings->render(binding: $binding), subject: $subject);
-		$desk = $this->deskSubmission(site: $site, binding: $binding, subject: $subject, onBehalf: $onBehalf);
+		$desk = $this->desk->submission(site: $site, binding: $binding, subject: $subject, onBehalf: $onBehalf);
 		if ($desk instanceof JSONResponse) {
 			return $desk;
 		}
 
-		$subject = $this->subjectAfterDesk(subject: $subject, desk: $desk);
+		$subject = $this->desk->subjectAfter(subject: $subject, desk: $desk);
 		$refusal = $this->refusals->resident(form: compact('site', 'binding', 'render', 'desk'), subject: $subject);
 
 		return ($refusal ?? [$render, $subject, $desk + (new SessionPartyField())->serverValue(subject: $subject)]);
 	}//end admitted()
-
-	/**
-	 * The session subject, or none when a desk employee sends the form: the
-	 * resident's own session plays no part then.
-	 *
-	 * @param array<string, mixed>|null $subject The session subject.
-	 * @param array<string, mixed>      $desk    The desk employee's server values.
-	 *
-	 * @return array<string, mixed>|null The subject.
-	 *
-	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
-	 */
-	private function subjectAfterDesk(?array $subject, array $desk): ?array {
-		if ($desk !== []) {
-			return null;
-		}
-
-		return $subject;
-	}//end subjectAfterDesk()
 
 	/**
 	 * Look up the applicant a desk employee fills the form in for, and
@@ -572,248 +520,23 @@ class PortalIntakeController extends Controller implements PortalProtected {
 			return new JSONResponse(['error' => 'form_not_found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$employee = $this->deskEmployee(site: $site, binding: $binding, subject: $this->subject());
+		$employee = $this->desk->employee(site: $site, binding: $binding, subject: $this->subject());
 		if ($employee === null || $employee instanceof JSONResponse) {
-			return ($employee ?? IntakeRefusals::staff());
+			return ($employee ?? $this->refusals->staff());
 		}
 
-		$applicant = $this->onBehalf?->applicant(raw: ['kind' => $kind, 'value' => $value]);
-		if ($applicant === null || $this->onBehalf === null) {
+		$found = $this->desk->lookUp(
+			site: $site,
+			employee: $employee,
+			render: $this->bindings->render(binding: $binding),
+			raw: ['kind' => $kind, 'value' => $value]
+		);
+		if ($found === null) {
 			return new JSONResponse(['error' => 'invalid_applicant'], Http::STATUS_BAD_REQUEST);
 		}
 
-		$render = $this->bindings->render(binding: $binding);
-		$found  = $this->onBehalf->lookUp(site: $site, employee: $employee, applicant: $applicant, fields: (array)($render['fields'] ?? []));
-
-		return new JSONResponse(['applicant' => $applicant, 'filledBy' => $employee] + $found);
+		return new JSONResponse($found);
 	}//end onBehalf()
-
-	/**
-	 * The desk employee behind a desk session, checked again now: null for
-	 * any other session or none, 403 for a desk session whose user may no
-	 * longer fill this form in (out of the desk group, or the form no longer
-	 * allows staff).
-	 *
-	 * @param array<string, mixed> $site The portal.
-	 * @param array<string, mixed> $binding The binding.
-	 * @param array<string, mixed>|null $subject The subject, or null.
-	 *
-	 * @return array{uid: string, displayName: string}|JSONResponse|null
-	 *
-	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
-	 */
-	private function deskEmployee(array $site, array $binding, ?array $subject): array|JSONResponse|null {
-		if ($subject === null || ($subject['provider'] ?? '') !== OnBehalfFillingInterface::PROVIDER) {
-			return null;
-		}
-
-		$employee = $this->onBehalf?->employee(site: $site, binding: $binding, uid: (string)($subject['subjectRef'] ?? ''));
-		if ($employee === null) {
-			return IntakeRefusals::staff();
-		}
-
-		return $employee;
-	}//end deskEmployee()
-
-	/**
-	 * What a desk employee's submission records: `filledBy` and `applicant`;
-	 * [] for a resident's own submission; 403 when a resident sends an
-	 * applicant or the employee may not fill this form in; 400 for an
-	 * applicant that is not one.
-	 *
-	 * @param array<string, mixed> $site The portal.
-	 * @param array<string, mixed> $binding The binding.
-	 * @param array<string, mixed>|null $subject The subject, or null.
-	 * @param array<string, mixed> $onBehalf The request's applicant.
-	 *
-	 * @return array<string, mixed>|JSONResponse
-	 */
-	private function deskSubmission(array $site, array $binding, ?array $subject, array $onBehalf): array|JSONResponse {
-		$employee = $this->deskEmployee(site: $site, binding: $binding, subject: $subject);
-		if ($employee instanceof JSONResponse) {
-			return $employee;
-		}
-
-		if ($employee === null) {
-			// Only an employee names an applicant; anybody else who does is refused, not ignored.
-			if ($onBehalf !== []) {
-				return IntakeRefusals::staff();
-			}
-
-			return [];
-		}
-
-		$applicant = $this->onBehalf?->applicant(raw: $onBehalf);
-		if ($applicant === null || $this->onBehalf === null) {
-			return new JSONResponse(['error' => 'invalid_applicant'], Http::STATUS_BAD_REQUEST);
-		}
-
-		return $this->onBehalf->serverValues(employee: $employee, applicant: $applicant);
-	}//end deskSubmission()
-
-	/**
-	 * Whether the form asks for a challenge and the one sent does not hold.
-	 * A form without a challenge never fails it.
-	 *
-	 * @param array<string, mixed> $site The portal.
-	 * @param array<string, mixed> $render The rendered form.
-	 * @param array<string, mixed> $answers What the citizen answered.
-	 * @param array{nonce: string, solution: string, expiresAt: int, signature: string} $proof The nonce, the
-	 *        solution to it, the expiry issued with it and this instance's signature over it.
-	 *
-	 * @return bool True when the submission must be refused.
-	 *
-	 * @spec openspec/specs/portal-intake-form/spec.md
-	 */
-	private function challengeFailed(array $site, array $render, array $answers, array $proof): bool {
-		if (($render['settings']['challenge'] ?? false) !== true) {
-			return false;
-		}
-
-		return $this->challenge->accepts(
-			site: $site,
-			surface: 'form',
-			submission: $answers,
-			nonce: $proof['nonce'],
-			solution: $proof['solution'],
-			expiresAt: $proof['expiresAt'],
-			signature: $proof['signature']
-		) === false;
-	}//end challengeFailed()
-
-	/**
-	 * Hand the prepared answers to the destination intake, with what the
-	 * server knows about the submission, and answer the citizen: the
-	 * destination's refusal, or the reference and confirmation moments after
-	 * the confirmation mail went out.
-	 *
-	 * @param array<string, mixed> $binding The form binding.
-	 * @param array<string, mixed> $render The rendered form.
-	 * @param array<string, mixed> $prepared The checked answers and their server-side companions.
-	 * @param array<string, mixed>|null $subject The signed-in subject, if any.
-	 * @param array<string, mixed> $site The portal.
-	 * @param array<string, mixed> $extra More server values: `filledBy` and `applicant` for a desk employee's submission.
-	 *
-	 * @return JSONResponse The acknowledgement or the refusal.
-	 *
-	 * @spec openspec/specs/portal-intake-form/spec.md
-	 */
-	private function deliver(array $binding, array $render, array $prepared, ?array $subject, array $site, array $extra = []): JSONResponse {
-		$waiting = $this->caseCosign?->prepare(binding: $binding, render: $render, answers: $prepared['answers'], now: new DateTimeImmutable());
-		if (($binding['cosign']['required'] ?? false) === true && ($waiting === null || isset($waiting['errors']) === true)) {
-			return IntakeRefusals::cosignerMissing(waiting: $waiting);
-		}
-
-		$submitted = $this->intake?->submit(
-			binding: $binding,
-			render: $render,
-			answers: $prepared['answers'],
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			server: $this->serverFacts(site: $site, prepared: $prepared) + $extra + (array)($waiting['server'] ?? []),
-			idempotencyKey: (string)$this->request->getHeader('Idempotency-Key')
-		);
-		if ($submitted === null || $submitted['ok'] === false) {
-			$refusal = (new DestinationRefusal())->forSubmission(submitted: $submitted);
-			return new JSONResponse($refusal['body'], $refusal['status']);
-		}
-
-		$answer   = (array)($submitted['answer'] ?? []);
-		$caseLink = $this->caseLinks?->forSubmission(subject: $subject, binding: $binding, answer: $answer);
-
-		return $this->acknowledged(
-			submitted: $submitted,
-			site: $site,
-			render: $render,
-			prepared: $prepared,
-			waiting: $waiting,
-			caseLink: $caseLink
-		);
-	}//end deliver()
-
-	/**
-	 * What the server knows about the submission, for the destination intake.
-	 *
-	 * @param array<string, mixed> $site     The portal.
-	 * @param array<string, mixed> $prepared The checked answers and their server-side companions.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/portal-intake-form/spec.md
-	 */
-	private function serverFacts(array $site, array $prepared): array {
-		return [
-			'portal' => (string)($site['slug'] ?? ''),
-			'origin' => (string)$this->request->getHeader('Origin'),
-			'statements' => $prepared['statements'],
-			'decisions' => $prepared['decisions'],
-			'verifiedEmails' => $prepared['verified'],
-			'fieldMeta' => $this->destinationMapping->fieldMeta(computed: $prepared['computed']),
-		];
-	}//end serverFacts()
-
-	/**
-	 * Send the confirmation mail and answer the citizen with the reference and the confirmation moments.
-	 *
-	 * @param array<string, mixed> $submitted The intake's accepted answer.
-	 * @param array<string, mixed> $site      The portal.
-	 * @param array<string, mixed> $render    The rendered form.
-	 * @param array<string, mixed> $prepared  The checked answers and their server-side companions.
-	 * @param array<string, mixed>|null $waiting The co-signer the case waits on (CaseCosign::prepare()), or null.
-	 * @param array<string, string>|null $caseLink The case the submission became, in the resident's own collections, or null.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/specs/portal-intake-form/spec.md
-	 * @spec openspec/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-opens-the-case-the-submission-became-req-fci-004
-	 */
-	private function acknowledged(
-		array $submitted,
-		array $site,
-		array $render,
-		array $prepared,
-		?array $waiting=null,
-		?array $caseLink=null
-	): JSONResponse {
-		$invited = $this->caseCosign?->invited(site: $site, render: $render, prepared: $waiting, submitted: $submitted, answers: $prepared['answers']);
-		[$prepared['answers'], $more] = ($invited ?? [$prepared['answers'], []]);
-		$answer    = $submitted['answer'];
-		$reference = (string)($answer['reference'] ?? '');
-		$moments   = (array)($answer['confirmation'] ?? []);
-		$mailedTo  = $this->confirmation->send(site: $site, render: $render, answers: $prepared['answers'], reference: $reference, moments: $moments);
-
-		return new JSONResponse(
-			array_merge(
-				$moments,
-				$this->acknowledgement(answer: $answer, reference: $reference, render: $render, mailedTo: $mailedTo),
-				$more,
-				['caseLink' => $caseLink]
-			)
-		);
-	}//end acknowledged()
-
-	/**
-	 * The acknowledgement fields next to the confirmation moments.
-	 *
-	 * @param array<string, mixed> $answer    The intake's answer.
-	 * @param string               $reference The case reference.
-	 * @param array<string, mixed> $render    The rendered form.
-	 * @param string               $mailedTo  The address the mail went to, or empty.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/portal-intake-form/spec.md
-	 */
-	private function acknowledgement(array $answer, string $reference, array $render, string $mailedTo): array {
-		return [
-			'reference' => $reference,
-			'id' => (string)($answer['id'] ?? ''),
-			'receivedAt' => (string)($answer['receivedAt'] ?? ''),
-			'state' => DestinationLookup::STATE_REGISTERED,
-			'confirmationText' => (string)($render['settings']['confirmationText'] ?? ''),
-			'confirmation' => ($render['settings']['confirmation'] ?? null),
-			'mailedTo' => $mailedTo,
-		];
-	}//end acknowledgement()
 
 	/**
 	 * Decide one step at the step change: ask the rule engine on the server and
@@ -876,20 +599,12 @@ class PortalIntakeController extends Controller implements PortalProtected {
 			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$members = $this->applicant->familyMembers(
+		$answer = $this->applicant->familyAnswer(
 			subjectRef: (string)($subject['subjectRef'] ?? ''),
 			sameAddressOnly: $this->sameAddressOnly()
 		);
-		if ($members === null) {
+		if ($answer === null) {
 			return new JSONResponse(['error' => 'family_unavailable'], Http::STATUS_NOT_FOUND);
-		}
-
-		// The resident's own street and number for the board's line "Ze staan
-		// op <adres> ingeschreven" (FormFamilyMembers); only when the list
-		// is the people at that address.
-		$answer = ['members' => $members];
-		if ($this->sameAddressOnly() === true && $this->family !== null) {
-			$answer['address'] = $this->family->homeOf(subjectRef: (string)($subject['subjectRef'] ?? ''));
 		}
 
 		return new JSONResponse($answer);

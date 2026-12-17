@@ -114,4 +114,33 @@ class IntakeApplicant {
 
 		return $this->family->allForSubject(subjectRef: $subjectRef);
 	}//end familyMembers()
+
+	/**
+	 * The family answer of a subject: its members and, for the same-address
+	 * list, the home address the board names; null when the portal reads no
+	 * family.
+	 *
+	 * @param string $subjectRef      The subject.
+	 * @param bool   $sameAddressOnly Keep only members living at the subject's address.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/portal-intake-form/spec.md
+	 */
+	public function familyAnswer(string $subjectRef, bool $sameAddressOnly): ?array {
+		$members = $this->familyMembers(subjectRef: $subjectRef, sameAddressOnly: $sameAddressOnly);
+		if ($members === null || $this->family === null) {
+			return null;
+		}
+
+		// The resident's own street and number for the board's line "Ze staan
+		// op <adres> ingeschreven" (FormFamilyMembers); only when the list
+		// is the people at that address.
+		$answer = ['members' => $members];
+		if ($sameAddressOnly === true) {
+			$answer['address'] = $this->family->homeOf(subjectRef: $subjectRef);
+		}
+
+		return $answer;
+	}//end familyAnswer()
 }//end class
