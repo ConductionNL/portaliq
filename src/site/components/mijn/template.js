@@ -27,14 +27,12 @@ function intlLocale(locale) {
  * language ("5,2" in Dutch), a mark with one decimal ("6,0"), else its text.
  *
  * @param {unknown} value The field's value.
- * @param {string} locale The page language.
- * @param {boolean} [mark] Whether the field is written as a mark.
- * @param {boolean} [month] Whether a date is written as its month and year ("juni 2024").
+ * @param {{locale: string, mark?: boolean, month?: boolean}} how How it is written: the page language, as a mark with one decimal, or a date as its month and year ("juni 2024").
  * @return {string} The words, or '' for no value.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-may-write-a-field-as-a-mark
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-may-write-a-date-as-its-month-and-year
  */
-function words(value, locale, mark = false, month = false) {
+function words(value, { locale, mark = false, month = false }) {
 	if (
 		value === undefined
 		|| value === null
@@ -120,14 +118,14 @@ function filledSentence(
 	}
 	const asMark = (name) => Array.isArray(marks) && marks.includes(name)
 	const asMonth = (name) => Array.isArray(months) && months.includes(name)
-	const empty = names.find((name) => words(record?.[name], locale) === '')
+	const empty = names.find((name) => words(record?.[name], { locale }) === '')
 	if (empty !== undefined) {
 		return typeof whenEmpty?.[empty] === 'string' && whenEmpty[empty] !== ''
 			? whenEmpty[empty]
 			: null
 	}
 	return sentence.replace(PLACEHOLDER, (_, name) =>
-		words(record?.[name], locale, asMark(name), asMonth(name)),
+		words(record?.[name], { locale, mark: asMark(name), month: asMonth(name) }),
 	)
 }
 
@@ -162,12 +160,12 @@ export function ctaLabel(label, title) {
 export function recordLabel(block, open) {
 	const label = ctaLabel(block?.label, open.title)
 	const names = [...label.matchAll(PLACEHOLDER)].map((match) => match[1])
-	const empty = names.some((name) => words(open.record?.[name], 'nl') === '')
+	const empty = names.some((name) => words(open.record?.[name], { locale: 'nl' }) === '')
 	if (empty && block?.labelWhenEmpty) {
 		return block.labelWhenEmpty
 	}
 	return label
-		.replace(PLACEHOLDER, (_, name) => words(open.record?.[name], 'nl'))
+		.replace(PLACEHOLDER, (_, name) => words(open.record?.[name], { locale: 'nl' }))
 		.replace(/\s+/g, ' ')
 		.trim()
 }

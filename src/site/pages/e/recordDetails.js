@@ -100,15 +100,16 @@ export function momentInWords(value, locale, now = new Date()) {
  * `|postcode` a Dutch postcode with its space ("1017 KH").
  *
  * @param {*} value The value.
- * @param {string} format '', 'date', 'moment', 'lower', 'initials', 'age', 'language', 'masked' or 'postcode'.
- * @param {string} locale The reader's locale.
- * @param {Date} now Now.
+ * @param {object} how How to write it.
+ * @param {string} how.format '', 'date', 'moment', 'lower', 'initials', 'age', 'language', 'masked' or 'postcode'.
+ * @param {string} how.locale The reader's locale.
+ * @param {Date} how.now Now.
  * @return {string}
  */
-function asText(value, format, locale, now) {
+function asText(value, { format, locale, now }) {
 	if (Array.isArray(value)) {
 		return value
-			.map((item) => asText(item, format, locale, now))
+			.map((item) => asText(item, { format, locale, now }))
 			.filter((item) => item !== '')
 			.join('\n')
 	}
@@ -212,7 +213,7 @@ export function filledFrom(template, record, locale = 'nl', now = new Date()) {
 		/\{([A-Za-z0-9_.@]+)(?:\|(date|moment|lower|initials|age|language|masked|postcode))?\}/g,
 		(whole, path, format) => {
 			asked++
-			const value = asText(valueAt(record, path), format || '', locale, now)
+			const value = asText(valueAt(record, path), { format: format || '', locale, now })
 			if (value !== '') {
 				given++
 			}
