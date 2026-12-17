@@ -258,8 +258,9 @@ class PortalTaskProxyController extends Controller implements PortalProtected {
 	 * @return JSONResponse
 	 */
 	private function relayCompletion(TaskCompletionRun $run): JSONResponse {
-		$run->answers = $this->answers();
-		$run->files   = $this->uploads();
+		$sent         = new TaskAnswerRequest(request: $this->request);
+		$run->answers = $sent->answers();
+		$run->files   = $sent->uploads();
 
 		$answer = $this->gateway->completeTask(
 			subject: $run->subject,
@@ -464,7 +465,6 @@ class PortalTaskProxyController extends Controller implements PortalProtected {
 		);
 	}//end completionCopy()
 
-
 	/**
 	 * Translate the gateway's answer for the resident (design D-3).
 	 *
@@ -497,88 +497,4 @@ class PortalTaskProxyController extends Controller implements PortalProtected {
 		return new JSONResponse($answer['body'], $answer['status']);
 	}//end relay()
 
-	/**
-	 * The submitted answers: a JSON object string (multipart) or an array.
-	 * Anything else reads as no answers.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function answers(): array {
-		$raw = $this->request->getParam('answers');
-		if (is_array($raw) === true) {
-			return $raw;
-		}
-
-		if (is_string($raw) === true && $raw !== '') {
-			$decoded = json_decode($raw, true);
-			if (is_array($decoded) === true) {
-				return $decoded;
-			}
-		}
-
-		return [];
-	}//end answers()
-
-	/**
-	 * The uploaded files, normalised to a list of {name, type, tmp_name, size}
-	 * entries whichever way PHP shaped `$_FILES` (`file` single, `files[]`
-	 * multiple).
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function uploads(): array {
-		$uploads = [];
-
-		$single = $this->request->getUploadedFile('file');
-		if (is_array($single) === true && isset($single['tmp_name']) === true && is_string($single['tmp_name']) === true) {
-			$uploads[] = $single;
-		}
-
-		return array_merge($uploads, $this->manyUploads(many: $this->request->getUploadedFile('files')));
-	}//end uploads()
-
-	/**
-	 * The uploads of the `files` field: PHP's multi-upload shape, parallel
-	 * arrays per field, one upload per entry; a single upload as it came.
-	 *
-	 * @param mixed $many The uploaded `files` field.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function manyUploads(mixed $many): array {
-		if (is_array($many) === false || isset($many['tmp_name']) === false) {
-			return [];
-		}
-
-		if (is_array($many['tmp_name']) === false) {
-			return $this->singleUpload(upload: $many);
-		}
-
-		$uploads = [];
-		foreach (array_keys($many['tmp_name']) as $key) {
-			$uploads[] = [
-				'name' => ($many['name'][$key] ?? 'upload'),
-				'type' => ($many['type'][$key] ?? 'application/octet-stream'),
-				'tmp_name' => ($many['tmp_name'][$key] ?? ''),
-				'size' => ($many['size'][$key] ?? 0),
-			];
-		}
-
-		return $uploads;
-	}//end manyUploads()
-
-	/**
-	 * A single upload of the `files` field, when it names its temp file.
-	 *
-	 * @param array<string, mixed> $upload The uploaded field.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function singleUpload(array $upload): array {
-		if (is_string($upload['tmp_name']) === true) {
-			return [$upload];
-		}
-
-		return [];
-	}//end singleUpload()
 }//end class
