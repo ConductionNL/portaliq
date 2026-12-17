@@ -77,6 +77,15 @@ class PortalBlockLayout {
 	private const MAX_OPENS_ROW_VALUES = 20;
 
 	/**
+	 * The block types whose one button a layout may switch off, by the key
+	 * that switches it off.
+	 */
+	private const BUTTONS_OFF = [
+		'documents'   => 'upload',
+		'citizenCase' => 'withdraw',
+	];
+
+	/**
 	 * The entries in a fixed shape, in the portal's order.
 	 *
 	 * @param mixed $layout The portal's `blockLayout`.
@@ -200,6 +209,20 @@ class PortalBlockLayout {
 			$out['order'] = $order;
 		}
 
+		return array_merge($out, $this->shown(entry: $entry, type: $type), $this->typed(entry: $entry, type: $type));
+	}//end drawing()
+
+	/**
+	 * What the block leaves out or adds: hidden, without its heading, or with
+	 * a count after an inbox or cases block's all-link.
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 * @param string               $type  The block type.
+	 *
+	 * @return array<string, bool> The hidden, heading and allCount, each only when set.
+	 */
+	private function shown(array $entry, string $type): array {
+		$out = [];
 		if (($entry['hidden'] ?? false) === true) {
 			$out['hidden'] = true;
 		}
@@ -211,12 +234,12 @@ class PortalBlockLayout {
 
 		// The count after an inbox or cases block's all-link (board
 		// rijkshuisstijl/PtOverview: 'Alle berichten (14)', 'Alle zaken (5)').
-		if (($type === 'inbox' || $type === 'cases') && ($entry['allCount'] ?? null) === true) {
+		if (in_array($type, ['inbox', 'cases'], true) === true && ($entry['allCount'] ?? null) === true) {
 			$out['allCount'] = true;
 		}
 
-		return array_merge($out, $this->typed(entry: $entry, type: $type));
-	}//end drawing()
+		return $out;
+	}//end shown()
 
 	/**
 	 * What only one block type takes: a cases block's open-only filter, kept
@@ -235,35 +258,15 @@ class PortalBlockLayout {
 		}
 
 		if ($type === 'tasks') {
-			// The unfinished forms too (`drafts`, kept only as true), and the
-			// rows a checklist ticks (`doneWhen`, tasks-checklist-display).
-			$drafts = [];
-			if (($entry['drafts'] ?? null) === true) {
-				$drafts = ['drafts' => true];
-			}
-
-			// A highlight card's button as the secondary one (rijkshuisstijl/PtOverview).
-			if (($entry['button'] ?? null) === 'secondary') {
-				$drafts['button'] = 'secondary';
-			}
-
-			$done   = $this->opensRow(when: ($entry['doneWhen'] ?? null));
-			if ($done !== []) {
-				$drafts['doneWhen'] = $done['opensRow'];
-			}
-
-			return $drafts;
+			return $this->tasksTyped(entry: $entry);
 		}
 
-		// A documents block without its add button (board kvk/PtStatus).
-		if ($type === 'documents' && ($entry['upload'] ?? null) === false) {
-			return ['upload' => false];
-		}
-
-		// A case block without its withdraw button (board rijkshuisstijl/PtCase
+		// A documents block without its add button (board kvk/PtStatus), a
+		// case block without its withdraw button (board rijkshuisstijl/PtCase
 		// words the right to withdraw inside Uw rechten).
-		if ($type === 'citizenCase' && ($entry['withdraw'] ?? null) === false) {
-			return ['withdraw' => false];
+		$button = (self::BUTTONS_OFF[$type] ?? null);
+		if ($button !== null && ($entry[$button] ?? null) === false) {
+			return [$button => false];
 		}
 
 		// A steps block that draws only the steps reached so far, with a count
@@ -285,6 +288,34 @@ class PortalBlockLayout {
 		// and the tabs over it; an action block's form behind its button.
 		return $this->ticketList(entry: $entry, type: $type);
 	}//end typed()
+
+	/**
+	 * What a tasks block takes: the unfinished forms too (`drafts`, kept only
+	 * as true), a highlight card's button as the secondary one and the rows a
+	 * checklist ticks (`doneWhen`, tasks-checklist-display).
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 *
+	 * @return array<string, mixed> The drafts, button and doneWhen, each only when kept.
+	 */
+	private function tasksTyped(array $entry): array {
+		$out = [];
+		if (($entry['drafts'] ?? null) === true) {
+			$out['drafts'] = true;
+		}
+
+		// A highlight card's button as the secondary one (rijkshuisstijl/PtOverview).
+		if (($entry['button'] ?? null) === 'secondary') {
+			$out['button'] = 'secondary';
+		}
+
+		$done = $this->opensRow(when: ($entry['doneWhen'] ?? null));
+		if ($done !== []) {
+			$out['doneWhen'] = $done['opensRow'];
+		}
+
+		return $out;
+	}//end tasksTyped()
 
 	/**
 	 * A collection table's rows read as a list and its tabs with their counts, or an
