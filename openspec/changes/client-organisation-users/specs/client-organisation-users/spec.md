@@ -65,16 +65,17 @@ NOT be able to remove their own role or access.
 
 ### Requirement: Each person keeps their own details and second step (REQ-COU-005)
 
-A signed-in person MUST see their own name, job, e-mail and phone for outages, and MUST be told which
-of these come from their organisation's account and cannot be changed here. They MUST be able to
-change the phone for outages and manage their second step. Board: conduction/PtTeam (own card,
-"Bewaar", "Beheer je tweede factor", "Telefoon voor storingen").
+A signed-in person MUST see their own name, job, e-mail and phone for outages, read-only, with where
+each comes from: name and e-mail from their organisation's account, job and outage phone from the
+operator's contact person for the client (Q4). They MUST be able to manage their second step. Board:
+conduction/PtTeam (own card, "Beheer je tweede factor", "Telefoon voor storingen").
 
 #### Scenario: A field from the organisation's account is read-only
 @e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - GIVEN Fatima's name and e-mail come from the account of her organisation
 - WHEN she opens her own card
-- THEN name and e-mail are shown read-only with that reason, and the outage phone can be saved
+- THEN name and e-mail are shown read-only with that reason, and job and the outage phone are shown
+  read-only as kept by her contact at the operator
 
 ### Requirement: The team page shows how the organisation signs in (REQ-COU-006)
 

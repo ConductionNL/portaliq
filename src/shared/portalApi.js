@@ -851,6 +851,27 @@ export function createPortalApi(config, store = {}) {
 		},
 
 		/**
+		 * The signed-in person's own read-only card: name and e-mail from the
+		 * organisation's account, job and the phone for outages from the
+		 * operator's contact person (client-organisation-users REQ-COU-005).
+		 *
+		 * @return {Promise<object|null>} `{fields}`, or null when it cannot be read.
+		 */
+		async fetchOwnCard() {
+			const res = await fetch(`${base}/team/me`, {
+				headers: {
+					Accept: 'application/json',
+					...portalHeader,
+					...authHeaders(),
+				},
+			})
+			if (!res.ok) {
+				return null
+			}
+			return res.json().catch(() => null)
+		},
+
+		/**
 		 * The client's own team with roles and seats; only the client
 		 * administrator may read it (client-organisation-users REQ-COU-002).
 		 *

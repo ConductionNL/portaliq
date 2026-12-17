@@ -10,7 +10,11 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import strings from '../src/site/components/mijn/strings.js'
-import { accountCard, initialsOf } from '../src/site/widgets/nlOwnAccount/account.js'
+import {
+	accountCard,
+	contactFields,
+	initialsOf,
+} from '../src/site/widgets/nlOwnAccount/account.js'
 import { metaOf } from '../src/site/widgets/nlOwnAccount/meta.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
@@ -70,5 +74,40 @@ test('Mijn Conduction puts the account card above the team on /team in both lang
 		const team = widgets.find((w) => w.widgetKey === 'nlOwnTeam')
 		assert.ok(account, page.locale)
 		assert.ok(account.gridY < team.gridY, page.locale)
+	}
+})
+
+test('the card adds the job and outage phone the operator keeps, read-only (REQ-COU-005)', () => {
+	const ownCard = {
+		fields: [
+			{ key: 'name', value: 'Fatima', source: 'organisation', readOnly: true },
+			{
+				key: 'email',
+				value: 'f@example.org',
+				source: 'organisation',
+				readOnly: true,
+			},
+			{ key: 'job', value: ' Beheerder ', source: 'contact', readOnly: true },
+			{ key: 'outagePhone', value: '', source: 'contact', readOnly: true },
+		],
+	}
+	assert.deepEqual(contactFields(ownCard), [{ key: 'job', value: 'Beheerder' }])
+	assert.deepEqual(contactFields(null), [])
+	assert.deepEqual(contactFields({ fields: 'x' }), [])
+	const vue = read('src/site/widgets/nlOwnAccount/NlOwnAccount.vue')
+	assert.match(vue, /fetchOwnCard/)
+	assert.match(
+		read('src/shared/portalApi.js'),
+		/async fetchOwnCard\(\)[\s\S]*?\/team\/me/,
+	)
+	for (const lang of ['nl', 'en', 'fr', 'de']) {
+		assert.ok(strings[lang].Job, lang)
+		assert.ok(strings[lang]['Phone for outages'], lang)
+		assert.ok(
+			strings[lang][
+				'Kept by your contact at the operator. Ask them to change it.'
+			],
+			lang,
+		)
 	}
 })
