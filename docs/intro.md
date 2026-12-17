@@ -1,43 +1,57 @@
 ---
 sidebar_position: 1
-description: Scaffold for new Conduction-style Nextcloud apps. Manifest-first Vue 2, OpenRegister-backed data, Dashboard widget, AI tools, full quality gate.
+description: Portaliq is the external portal on Nextcloud for your clients, residents and suppliers. They sign in once and see and act on their own records from every app, read through OpenRegister.
 ---
 
-# Nextcloud App Template
+# Portaliq
 
-A starting point for building Nextcloud apps following ConductionNL
-conventions — a manifest-first Vue 2 frontend rendered by CnAppRoot, an
-OpenRegister data layer, a Dashboard widget, an admin settings panel, an
-AI Chat Companion tool provider, and the full PHP + frontend quality
-pipeline.
+Portaliq is the external portal on Nextcloud. Your clients, residents and
+suppliers sign in once. Then they see their own cases, messages and details
+from every app you run, and act on them. Your staff keep working inside
+Nextcloud.
 
-## What is this?
+## What portaliq does
 
-This is the **template every new Conduction app is scaffolded from**. It
-ships:
+- **One portal for every app.** Apps do not build their own portal. Each app
+  registers its portal contribution, and portaliq shows it. The data comes
+  through OpenRegister, so the portal only shows what the signed-in person may
+  see.
+- **Signing in.** People sign in with DigiD, eHerkenning or eIDAS through
+  integriq, or with an account you issue. See
+  [signing in through integriq](operations/signing-in-through-integriq.md) and
+  [accounts, invitations and registration](operations/staff-accounts-and-registration.md).
+- **Their own affairs.** A signed-in person sees [their cases](operations/my-cases.md),
+  [replies to messages](operations/reply-to-a-message.md),
+  [checks their registered details](operations/my-registered-details.md) and
+  [signs documents](operations/signing-a-document.md).
+- **Public pages and forms.** You build the public site in the page editor:
+  subject pages, a publication page, forms with conditional questions, file
+  fields and payments.
+- **Your own look.** Each portal gets its own house style, pages and domain.
+  One Nextcloud can run [portals for several organisations](operations/portals-per-organisation.md).
 
-- **A manifest-driven UI** — pages, navigation, and dependencies are
-  declared in `src/manifest.json`; the shell (CnAppRoot) reads the
-  manifest at boot and renders index / detail / dashboard / settings
-  pages without per-page Vue files.
-- **Admin settings** — a settings panel wired through
-  `NcAppSettingsDialog`, backed by an OpenRegister settings register.
-- **Read-only MCP tools** — the portal inbox (`portalMessage`) declares
-  `search` and `get` in the `x-openregister-mcp` dialect, so OpenRegister
-  derives two read-only tools for the AI Chat Companion. Portaliq ships no
-  hand-written tool provider.
-- **OpenRegister integration** — `manifest.dependencies` lists
-  `openregister`, so the dependency-check phase ensures it is installed
-  before the UI mounts. Remove the entry if your app does not need it.
-- **The quality pipeline** — PHPCS, PHPMD, Psalm, PHPStan, ESLint,
-  Stylelint, plus manifest/register/JSON-strict validators.
-- **This documentation site** — Docusaurus on `@conduction/docusaurus-preset`,
-  the journeydoc tutorial scaffold, and a Playwright `docs-capture`
-  project for screenshots (ADR-030).
+Portaliq has two faces. The public site is a separate renderer built on the NL
+Design System, served at `/site`. The admin side runs inside Nextcloud, where
+you manage portals, pages and contributions.
 
-## Getting started
+## Where to start
 
-Clone the template, rename `portaliq` to your slug, and build:
+- **Using a portal?** The [user guide](/docs/category/user-guide) shows how a
+  resident arranges their affairs and how staff answer them.
+- **Setting up a portal?** The [admin guide](/docs/category/admin-guide) covers
+  the settings. Then follow
+  [build a portal page in the editor](tutorials/admin/02-build-a-page-in-the-editor.md)
+  and [build a Woo portal with OpenCatalogi](tutorials/admin/03-build-a-woo-portal.md).
+- **Running portaliq?** The operations pages explain each feature for the
+  people who configure and support it, starting with
+  [which apps contribute to the portal](operations/contributing-apps.md).
+- **Trying it out?** [Run a local demo](Installation/demo-environment.md) or
+  install one of the example sites.
+
+## Install
+
+Portaliq needs [OpenRegister](https://github.com/ConductionNL/openregister).
+Install that first, then build portaliq from source:
 
 ```bash
 cd /var/www/html/custom_apps
@@ -47,15 +61,5 @@ npm install && npm run build
 php occ app:enable portaliq
 ```
 
-> OpenRegister must be installed first unless you remove the dependency
-> from `src/manifest.json`, `appinfo/info.xml`, and `openspec/app-config.json`.
-
-- New here? Start with the **[User guide](/docs/category/user-guide)** — open
-  the app for the first time.
-- Setting things up? See the **[Admin guide](/docs/category/admin-guide)** —
-  manage the app's settings.
-- Building a portal? Follow **[Build a portal page in the editor](tutorials/admin/02-build-a-page-in-the-editor.md)**,
-  then **[Build a Woo portal with OpenCatalogi](tutorials/admin/03-build-a-woo-portal.md)**.
-
-Free and open source under the EUPL-1.2 license. For support, contact
-support@conduction.nl.
+Portaliq is free and open source under the EUPL-1.2 licence. For support,
+contact support@conduction.nl.

@@ -1,20 +1,13 @@
 // @ts-check
 
 /**
- * Nextcloud App Template documentation site.
+ * Portaliq documentation site.
  *
  * Built on @conduction/docusaurus-preset for brand defaults (tokens,
  * theme swizzles for Navbar / Footer, i18n scaffolding, KvK / BTW
  * copyright). Site-specific overrides — locale (en only), sidebar
  * path, mermaid theme, custom prism themes, navbar items — are passed
  * through createConfig() opts.
- *
- * This is the *default* docs site every new Conduction app inherits
- * from the template (ADR-030 / journeydoc). When you scaffold a new
- * app, the renaming pass swaps `portaliq` / `Nextcloud App
- * Template` for your slug / title throughout this file — review the
- * title, tagline, url, projectName, editUrl, and the navbar GitHub
- * link, then commit.
  */
 
 const { createConfig, baseFooterLinks } = require('@conduction/docusaurus-preset');
@@ -26,8 +19,8 @@ const { createConfig, baseFooterLinks } = require('@conduction/docusaurus-preset
 const BRAND_THEME = require.resolve('@conduction/docusaurus-preset/theme');
 
 const config = createConfig({
-  title: 'Nextcloud App Template',
-  tagline: 'A template for creating new Nextcloud apps — manifest-first Vue 2 frontend, OpenRegister data layer, and the full Conduction quality pipeline',
+  title: 'Portaliq',
+  tagline: 'One external portal for clients and suppliers on Nextcloud, with their data from OpenRegister',
   url: 'https://portaliq.conduction.nl',
   baseUrl: '/',
 
@@ -66,7 +59,7 @@ const config = createConfig({
              plus the standard node_modules bucket. */
           exclude: ['**/node_modules/**', 'src/**'],
           sidebarPath: require.resolve('./sidebars.js'),
-          editUrl: 'https://github.com/ConductionNL/portaliq/blob/development/docs/',
+          editUrl: 'https://github.com/ConductionNL/portaliq/blob/main/docs/',
         },
         blog: false,
         theme: {
