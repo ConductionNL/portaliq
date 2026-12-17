@@ -174,10 +174,9 @@ class SiteShell implements SiteShellInterface {
 			// this app's own mark.
 			'portalIcon'      => $this->sitePortalIcon(),
 			// The portal's own logo, which the header draws over its set's
-			// (example-site-binds-its-organisation-and-logo); '' leaves the set's.
-			'portalLogoUrl'   => $this->sitePortalLogo(),
-			// Its light logo for the dark footer band (mijn-kvk-footer); '' leaves the set's.
-			'portalLightLogoUrl' => $this->sitePortalLogo(light: true),
+			// (example-site-binds-its-organisation-and-logo), and its light logo
+			// for the dark footer band (mijn-kvk-footer); '' leaves the set's.
+			...$this->sitePortalLogos(),
 			// Who made the pages, with the organisation's kind (REQ-PIA-003).
 			'creator'         => $this->siteCreator(),
 		];
@@ -472,32 +471,31 @@ class SiteShell implements SiteShellInterface {
 	}//end sitePortalIcon()
 
 	/**
-	 * The serving portal's own logo, or '' when it sets none that resolves.
+	 * The serving portal's own logo and its light logo; each '' when it sets none that resolves.
 	 *
-	 * @param bool $light True for its light logo on the dark footer band.
-	 *
-	 * @return string
+	 * @return array{portalLogoUrl: string, portalLightLogoUrl: string}
 	 *
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-site-header-draws-the-portals-own-logo
 	 */
-	private function sitePortalLogo(bool $light=false): string {
+	private function sitePortalLogos(): array {
+		$logos = ['portalLogoUrl' => '', 'portalLightLogoUrl' => ''];
 		if ($this->siteIcon === null) {
-			return '';
+			return $logos;
 		}
 
 		try {
 			$portal = $this->portalResolver->resolve(request: $this->request, portalSlug: $this->requestedPortalSlug());
 			// A portal wearing the house style shows that set's icon and logo.
 			$portal = ($this->houseStyle?->applyTo(portal: $portal) ?? $portal);
-			if ($light === true) {
-				return $this->siteIcon->lightLogoForPortal(portal: $portal);
-			}
-
-			return $this->siteIcon->logoForPortal(portal: $portal);
+			// Each is kept as soon as it resolves, so a failing light logo leaves the logo.
+			$logos['portalLogoUrl']      = $this->siteIcon->logoForPortal(portal: $portal);
+			$logos['portalLightLogoUrl'] = $this->siteIcon->lightLogoForPortal(portal: $portal);
 		} catch (\Throwable) {
-			return '';
+			// What resolved stays; the rest leaves the set's.
 		}
-	}//end sitePortalLogo()
+
+		return $logos;
+	}//end sitePortalLogos()
 
 	/**
 	 * The head's `DCTERMS.creator`: the portal's organisation and its type, or ''.
