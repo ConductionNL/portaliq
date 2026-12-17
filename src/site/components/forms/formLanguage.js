@@ -222,7 +222,12 @@ function settingsIn(render, words) {
 			cardIn(card, words.aside[index]),
 		)
 	}
-	if (words.stepButtons && typeof words.stepButtons === 'object' && own && own.stepButtons) {
+	if (
+		words.stepButtons
+		&& typeof words.stepButtons === 'object'
+		&& own
+		&& own.stepButtons
+	) {
 		settings.stepButtons = Object.fromEntries(
 			Object.entries(own.stepButtons).map(([id, buttons]) => [
 				id,
