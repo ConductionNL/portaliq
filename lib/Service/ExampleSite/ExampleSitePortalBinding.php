@@ -102,25 +102,40 @@ class ExampleSitePortalBinding {
 			}
 		}
 
-		if (is_string($asset) === true && trim($asset) !== '' && trim((string) ($portal['logo'] ?? '')) === '') {
-			$address = $this->imageAddress(path: trim($asset));
-			if ($address !== '') {
-				$portal['logo'] = $address;
-			}
-		}
+		$portal = $this->withAssetLogo(portal: $portal, asset: $asset, key: 'logo');
 
 		// The light logo for a dark footer band (mijn-kvk-footer), the same way.
-		if (is_string($lightAsset) === true && trim($lightAsset) !== '' && trim((string) ($portal['logoInverse'] ?? '')) === '') {
-			$address = $this->imageAddress(path: trim($lightAsset));
-			if ($address !== '') {
-				$portal['logoInverse'] = $address;
-			}
-		}
+		$portal = $this->withAssetLogo(portal: $portal, asset: $lightAsset, key: 'logoInverse');
 
 		$site['portal'] = $portal;
 
 		return $site;
 	}//end bound()
+
+	/**
+	 * The portal with `$key` set to the shipped image's address, when the
+	 * asset names one and the portal declares no value of its own.
+	 *
+	 * @param array<string, mixed> $portal The portal declaration.
+	 * @param mixed                $asset  The declared asset path.
+	 * @param string               $key    The logo key to fill.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/example-site/spec.md#requirement-an-example-portal-may-name-a-logo-the-app-ships
+	 */
+	private function withAssetLogo(array $portal, mixed $asset, string $key): array {
+		if (is_string($asset) === false || trim($asset) === '' || trim((string) ($portal[$key] ?? '')) !== '') {
+			return $portal;
+		}
+
+		$address = $this->imageAddress(path: trim($asset));
+		if ($address !== '') {
+			$portal[$key] = $address;
+		}
+
+		return $portal;
+	}//end withAssetLogo()
 
 	/**
 	 * The slug of the instance's default organisation, or '' when it has none.

@@ -58,7 +58,7 @@ class CmsPreviewControllerTest extends TestCase {
 	public function testAPageEditorPreviewsAsAnOfferedAccount(): void {
 		$offered  = ['id' => 'account:acc-fenna', 'name' => 'Fenna Roelofs', 'role' => 'eigenaar', 'kind' => 'listed', 'account' => 'acc-fenna'];
 		$accounts = $this->createMock(PreviewAccounts::class);
-		$accounts->method('find')->with(['slug' => 'open-tilburg'], 'account:acc-fenna')->willReturn($offered);
+		$accounts->method('offeredFor')->with(['slug' => 'open-tilburg'], 'account:acc-fenna')->willReturn($offered);
 		$preview = $this->createMock(PreviewPage::class);
 		$preview->expects($this->once())->method('read')->with(
 			$this->anything(),
@@ -83,7 +83,7 @@ class CmsPreviewControllerTest extends TestCase {
 	 */
 	public function testAnAccountNotOfferedIsRefusedLikeAnUnknownOne(): void {
 		$accounts = $this->createMock(PreviewAccounts::class);
-		$accounts->method('find')->willReturn(null);
+		$accounts->method('offeredFor')->willReturn(null);
 		$preview = $this->createMock(PreviewPage::class);
 		$preview->expects($this->never())->method('read');
 
@@ -103,7 +103,7 @@ class CmsPreviewControllerTest extends TestCase {
 	 */
 	public function testANonEditorCannotPreview(): void {
 		$accounts = $this->createMock(PreviewAccounts::class);
-		$accounts->expects($this->never())->method('find');
+		$accounts->expects($this->never())->method('offeredFor');
 		$preview = $this->createMock(PreviewPage::class);
 		$preview->expects($this->never())->method('read');
 
@@ -146,7 +146,7 @@ class CmsPreviewControllerTest extends TestCase {
 	public function testOnAnUnknownPortalNothingIsOfferedAndNothingPreviewed(): void {
 		$accounts = $this->createMock(PreviewAccounts::class);
 		$accounts->expects($this->never())->method('offered');
-		$accounts->expects($this->never())->method('find');
+		$accounts->expects($this->never())->method('offeredFor');
 		$preview = $this->createMock(PreviewPage::class);
 		$preview->expects($this->never())->method('read');
 		$controller = $this->controller(true, $accounts, $preview, null);
@@ -160,7 +160,7 @@ class CmsPreviewControllerTest extends TestCase {
 
 	public function testAPageTheAccountDoesNotGetIsNotFound(): void {
 		$accounts = $this->createMock(PreviewAccounts::class);
-		$accounts->method('find')->willReturn(['id' => 'account:acc-fenna', 'name' => 'Fenna Roelofs', 'role' => 'eigenaar', 'kind' => 'listed', 'account' => 'acc-fenna']);
+		$accounts->method('offeredFor')->willReturn(['id' => 'account:acc-fenna', 'name' => 'Fenna Roelofs', 'role' => 'eigenaar', 'kind' => 'listed', 'account' => 'acc-fenna']);
 		$preview = $this->createMock(PreviewPage::class);
 		$preview->expects($this->once())->method('read')->willReturn(null);
 

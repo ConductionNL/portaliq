@@ -169,7 +169,7 @@ export function gridParts(items) {
  *
  * @param {{widgets: Array<object>}|null} grid The published grid.
  * @return {Array<{place: string, key: string, style: object, cell: object, widget: object, items: Array}>} The parts.
- * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-be-editable-in-place-on-the-grid-req-mpg-006
+ * @spec openspec/specs/portal-mijn-page-grid/spec.md#requirement-a-mijn-page-must-be-editable-in-place-previewed-as-a-chosen-account-or-with-sample-content-req-mpg-006
  */
 export function freeWidgetParts(grid) {
 	const widgets = Array.isArray(grid?.widgets) ? grid.widgets : []

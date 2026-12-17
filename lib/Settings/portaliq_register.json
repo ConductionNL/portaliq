@@ -1343,9 +1343,9 @@
                         "type": "object",
                         "description": "The device the session was signed in on, read from the User-Agent when it was minted: kind (phone, tablet, computer), system and browser. Lets the resident tell her sessions apart and sign one out (sign-out-on-a-device).",
                         "properties": {
-                            "kind": {"type": "string"},
-                            "system": {"type": "string"},
-                            "browser": {"type": "string"}
+                            "kind": {"type": "string", "title": "Kind", "description": "Kind for the device of the portal session."},
+                            "system": {"type": "string", "title": "System", "description": "System for the device of the portal session."},
+                            "browser": {"type": "string", "title": "Browser", "description": "Browser for the device of the portal session."}
                         },
                         "example": {"kind": "phone", "system": "Android", "browser": "Chrome"}
                     },
@@ -1578,8 +1578,8 @@
                         "items": {
                             "type": "object",
                             "properties": {
-                                "label": {"type": "string", "maxLength": 80},
-                                "value": {"type": "string", "maxLength": 300}
+                                "label": {"type": "string", "maxLength": 80, "title": "Label", "description": "Label for the details of the portal message."},
+                                "value": {"type": "string", "maxLength": 300, "title": "Value", "description": "Value for the details of the portal message."}
                             },
                             "required": ["label", "value"]
                         },
@@ -3070,7 +3070,7 @@
                                         "title": "Links",
                                         "type": "array",
                                         "description": "Words of the text that link, such as 'privacyverklaring': the first occurrence of `text` links to `href` (site-relative or http(s)). `{name}` in the text is the signed-in applicant's name.",
-                                        "items": {"type": "object", "properties": {"text": {"type": "string"}, "href": {"type": "string"}}}
+                                        "items": {"type": "object", "properties": {"text": {"type": "string", "title": "Link text", "description": "Link text for the items of the portal."}, "href": {"type": "string", "title": "Link address", "description": "Link address for the items of the portal."}}, "title": "Items", "description": "Items for the portal."}
                                     },
                                     "translations": {
                                         "title": "Translations",
@@ -3099,7 +3099,7 @@
                                         "title": "Links",
                                         "type": "array",
                                         "description": "Words of the text that link, such as 'privacyverklaring': the first occurrence of `text` links to `href` (site-relative or http(s)). `{name}` in the text is the signed-in applicant's name.",
-                                        "items": {"type": "object", "properties": {"text": {"type": "string"}, "href": {"type": "string"}}}
+                                        "items": {"type": "object", "properties": {"text": {"type": "string", "title": "Link text", "description": "Link text for the items of the portal."}, "href": {"type": "string", "title": "Link address", "description": "Link address for the items of the portal."}}, "title": "Items", "description": "Items for the portal."}
                                     },
                                     "translations": {
                                         "title": "Translations",
@@ -3745,37 +3745,37 @@
                         "type": "object",
                         "description": "When set, the inbox shows its messages as a list in a column with tabs (all, new, with attachment, each with its count) and the chosen message open beside it (board kvk/PtMessages). intro is the line under the heading, with {count} and {unread}; listNote the line under the list; detailNote a note in the open message; senderMark a short mark before the sender's name. Each has a per-language map (intros, listNotes, detailNotes). Empty keeps the inbox one list of cards.",
                         "properties": {
-                            "intro": {"type": "string", "maxLength": 300},
-                            "intros": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 300}},
-                            "listNote": {"type": "string", "maxLength": 300},
-                            "listNotes": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 300}},
-                            "detailNote": {"type": "string", "maxLength": 300},
-                            "detailNotes": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 300}},
-                            "senderMark": {"type": "string", "maxLength": 8},
-                            "detailNoteIconPath": {"type": "string", "maxLength": 2000, "pattern": "^[MmLlHhVvCcSsQqTtAaZz0-9 ,.eE-]*$", "description": "An SVG path on a 24 px grid drawn before detailNote in the primary colour (board kvk/PtMessages: a shield). Empty draws the note without a mark."},
-                            "readOnOpen": {"type": "boolean", "description": "True: the message the split inbox opens by itself counts as read, as one the resident chooses does. Empty or false leaves it unread until chosen."},
-                            "markUnread": {"type": "boolean", "description": "True: a read open message offers Markeer als ongelezen, which sets it unread again (refused for an inbox that keeps its own read date). Empty or false shows the disabled Gelezen button."},
-                            "openFiles": {"type": "boolean", "description": "True: an attachment of the open message offers Openen, which shows the file in a new tab, beside Downloaden. Empty or false offers Downloaden only."},
-                            "fileIconPath": {"type": "string", "maxLength": 2000, "pattern": "^[MmLlHhVvCcSsQqTtAaZz0-9 ,.eE-]*$", "description": "An SVG path on a 24 px grid drawn in the square before an attachment's name (board kvk/PtMessages: a page). Empty leaves the square plain."},
-                            "downloadIconPath": {"type": "string", "maxLength": 2000, "pattern": "^[MmLlHhVvCcSsQqTtAaZz0-9 ,.eE-]*$", "description": "An SVG path on a 24 px grid drawn before the label of the open message's download button. Empty draws the label alone."},
-                            "settingsIconPath": {"type": "string", "maxLength": 2000, "pattern": "^[MmLlHhVvCcSsQqTtAaZz0-9 ,.eE-]*$", "description": "An SVG path on a 24 px grid drawn before the notice settings toggle above the split inbox. Empty draws the label alone."},
-                            "downloadAtEnd": {"type": "boolean", "description": "True: the open message's download button stands again at its end, before Markeer als ongelezen. Empty or false shows it at the top only."},
-                            "compactFileButtons": {"type": "boolean", "description": "True: Openen and Downloaden on an attachment take the set's compact button height (--pq-inbox-split-file-button-height, 40px when unset). Empty or false keeps the set's button height."},
-                            "listTitle": {"type": "string", "maxLength": 80, "description": "The list's own heading, with {count} and {unread} (board frankendesk/PtMessages: Postvak ({count})). Empty keeps the heading for screen readers only."},
-                            "listTitles": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}},
-                            "listUnread": {"type": "string", "maxLength": 80, "description": "The muted text beside the list's heading, with {count} and {unread} ({unread} ongelezen)."},
-                            "listUnreads": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}},
-                            "tabs": {"type": "array", "items": {"type": "string", "enum": ["all", "unread", "files"]}, "maxItems": 3, "description": "Which fixed tabs the list shows, in this order. Empty shows all three."},
-                            "tabNames": {"type": "object", "properties": {"all": {"type": "string", "maxLength": 80}, "unread": {"type": "string", "maxLength": 80}, "files": {"type": "string", "maxLength": 80}}, "additionalProperties": false, "description": "The portal's own name for a fixed tab (Alles, Ongelezen). Empty keeps Alle, Nieuw, Met bijlage."},
-                            "tabNamesByLanguage": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}}, "description": "tabNames per language tag."},
-                            "recordTabs": {"type": "boolean", "description": "True: after the fixed tabs, one per record that has an unread message (its case number), showing that record's messages."},
-                            "tabCounts": {"type": "boolean", "description": "False: the tabs carry no count. Empty or true shows it."},
-                            "tabStyle": {"type": "string", "enum": ["", "pills"], "description": "pills: the tabs are round filters that wrap, the chosen one filled. Empty keeps the underlined tabs."},
-                            "itemSender": {"type": "boolean", "description": "True: a listed message's line starts with its sender (Team Bevolkingsregister · LM-2026-00871 · vandaag 10:12)."},
-                            "fromLine": {"type": "boolean", "description": "True: the open message is headed by one line, Van <sender> · <moment> · hoort bij <the record, linked>, instead of the sender, received line, top buttons and facts."},
-                            "bodyBubble": {"type": "boolean", "description": "True: the open message's text stands in a tinted bubble."},
-                            "reply": {"type": "boolean", "description": "True: a message its app lets the resident answer carries the answer form in the open message (Uw antwoord, Document toevoegen, Verstuur antwoord)."},
-                            "endActions": {"type": "boolean", "description": "False: no read buttons at the end of the open message. Empty or true shows them."}
+                            "intro": {"type": "string", "maxLength": 300, "title": "Introduction", "description": "Introduction for the inbox split of the portal."},
+                            "intros": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 300}, "title": "Introductions", "description": "Introductions for the portal."},
+                            "listNote": {"type": "string", "maxLength": 300, "title": "List note", "description": "List note for the inbox split of the portal."},
+                            "listNotes": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 300}, "title": "List notes", "description": "List notes for the portal."},
+                            "detailNote": {"type": "string", "maxLength": 300, "title": "Detail note", "description": "Detail note for the inbox split of the portal."},
+                            "detailNotes": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 300}, "title": "Detail notes", "description": "Detail notes for the portal."},
+                            "senderMark": {"type": "string", "maxLength": 8, "title": "Sender mark", "description": "Sender mark for the inbox split of the portal."},
+                            "detailNoteIconPath": {"type": "string", "maxLength": 2000, "pattern": "^[MmLlHhVvCcSsQqTtAaZz0-9 ,.eE-]*$", "description": "An SVG path on a 24 px grid drawn before detailNote in the primary colour (board kvk/PtMessages: a shield). Empty draws the note without a mark.", "title": "Detail note icon path"},
+                            "readOnOpen": {"type": "boolean", "description": "True: the message the split inbox opens by itself counts as read, as one the resident chooses does. Empty or false leaves it unread until chosen.", "title": "Read on open"},
+                            "markUnread": {"type": "boolean", "description": "True: a read open message offers Markeer als ongelezen, which sets it unread again (refused for an inbox that keeps its own read date). Empty or false shows the disabled Gelezen button.", "title": "Mark unread"},
+                            "openFiles": {"type": "boolean", "description": "True: an attachment of the open message offers Openen, which shows the file in a new tab, beside Downloaden. Empty or false offers Downloaden only.", "title": "Open files"},
+                            "fileIconPath": {"type": "string", "maxLength": 2000, "pattern": "^[MmLlHhVvCcSsQqTtAaZz0-9 ,.eE-]*$", "description": "An SVG path on a 24 px grid drawn in the square before an attachment's name (board kvk/PtMessages: a page). Empty leaves the square plain.", "title": "File icon path"},
+                            "downloadIconPath": {"type": "string", "maxLength": 2000, "pattern": "^[MmLlHhVvCcSsQqTtAaZz0-9 ,.eE-]*$", "description": "An SVG path on a 24 px grid drawn before the label of the open message's download button. Empty draws the label alone.", "title": "Download icon path"},
+                            "settingsIconPath": {"type": "string", "maxLength": 2000, "pattern": "^[MmLlHhVvCcSsQqTtAaZz0-9 ,.eE-]*$", "description": "An SVG path on a 24 px grid drawn before the notice settings toggle above the split inbox. Empty draws the label alone.", "title": "Settings icon path"},
+                            "downloadAtEnd": {"type": "boolean", "description": "True: the open message's download button stands again at its end, before Markeer als ongelezen. Empty or false shows it at the top only.", "title": "Download at end"},
+                            "compactFileButtons": {"type": "boolean", "description": "True: Openen and Downloaden on an attachment take the set's compact button height (--pq-inbox-split-file-button-height, 40px when unset). Empty or false keeps the set's button height.", "title": "Compact file buttons"},
+                            "listTitle": {"type": "string", "maxLength": 80, "description": "The list's own heading, with {count} and {unread} (board frankendesk/PtMessages: Postvak ({count})). Empty keeps the heading for screen readers only.", "title": "List title"},
+                            "listTitles": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}, "title": "List titles", "description": "List titles for the portal."},
+                            "listUnread": {"type": "string", "maxLength": 80, "description": "The muted text beside the list's heading, with {count} and {unread} ({unread} ongelezen).", "title": "List unread"},
+                            "listUnreads": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}, "title": "List unreads", "description": "List unreads for the portal."},
+                            "tabs": {"type": "array", "items": {"type": "string", "enum": ["all", "unread", "files"]}, "maxItems": 3, "description": "Which fixed tabs the list shows, in this order. Empty shows all three.", "title": "Tabs"},
+                            "tabNames": {"type": "object", "properties": {"all": {"type": "string", "maxLength": 80, "title": "All", "description": "All for the tab names of the portal."}, "unread": {"type": "string", "maxLength": 80, "title": "Unread", "description": "Unread for the tab names of the portal."}, "files": {"type": "string", "maxLength": 80, "title": "Files", "description": "Files for the tab names of the portal."}}, "additionalProperties": false, "description": "The portal's own name for a fixed tab (Alles, Ongelezen). Empty keeps Alle, Nieuw, Met bijlage.", "title": "Tab names"},
+                            "tabNamesByLanguage": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}}, "description": "tabNames per language tag.", "title": "Tab names by language"},
+                            "recordTabs": {"type": "boolean", "description": "True: after the fixed tabs, one per record that has an unread message (its case number), showing that record's messages.", "title": "Record tabs"},
+                            "tabCounts": {"type": "boolean", "description": "False: the tabs carry no count. Empty or true shows it.", "title": "Tab counts"},
+                            "tabStyle": {"type": "string", "enum": ["", "pills"], "description": "pills: the tabs are round filters that wrap, the chosen one filled. Empty keeps the underlined tabs.", "title": "Tab style"},
+                            "itemSender": {"type": "boolean", "description": "True: a listed message's line starts with its sender (Team Bevolkingsregister · LM-2026-00871 · vandaag 10:12).", "title": "Item sender"},
+                            "fromLine": {"type": "boolean", "description": "True: the open message is headed by one line, Van <sender> · <moment> · hoort bij <the record, linked>, instead of the sender, received line, top buttons and facts.", "title": "From line"},
+                            "bodyBubble": {"type": "boolean", "description": "True: the open message's text stands in a tinted bubble.", "title": "Body bubble"},
+                            "reply": {"type": "boolean", "description": "True: a message its app lets the resident answer carries the answer form in the open message (Uw antwoord, Document toevoegen, Verstuur antwoord).", "title": "Reply"},
+                            "endActions": {"type": "boolean", "description": "False: no read buttons at the end of the open message. Empty or true shows them.", "title": "End actions"}
                         },
                         "example": {"intro": "Je hebt {count} berichten, {unread} zijn nieuw.", "senderMark": "KVK"}
                     },
@@ -3849,9 +3849,9 @@
                         "type": "object",
                         "description": "What a designed header draws beside the signed-in person: accountMenu (the person chip opens a menu with the own area and signing out, instead of a separate sign-out link), notifications (route of the bell, which shows the inbox's unread count) and help (route of the help button).",
                         "properties": {
-                            "accountMenu": { "type": "boolean", "default": false },
-                            "notifications": { "type": "string" },
-                            "help": { "type": "string" }
+                            "accountMenu": { "type": "boolean", "default": false , "title": "Account menu", "description": "Account menu for the header tools of the portal."},
+                            "notifications": { "type": "string" , "title": "Notifications", "description": "Notifications for the header tools of the portal."},
+                            "help": { "type": "string" , "title": "Help text", "description": "Help text for the header tools of the portal."}
                         }
                     },
                     "pageHeads": {
@@ -3917,9 +3917,9 @@
                         "type": "object",
                         "description": "A button under the line of the greeting that names the organisation the account acts for and opens a page of the site. The label takes the same placeholders as the line; a label with a value missing is not shown. `labels` gives it in another language of the site, by language code. Empty shows none.",
                         "properties": {
-                            "label": {"type": "string", "maxLength": 80},
-                            "route": {"type": "string", "pattern": "^/(?!/)\\S*$"},
-                            "labels": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}}
+                            "label": {"type": "string", "maxLength": 80, "title": "Label", "description": "Label for the greeting organisation of the portal."},
+                            "route": {"type": "string", "pattern": "^/(?!/)\\S*$", "title": "Route", "description": "Route for the greeting organisation of the portal."},
+                            "labels": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}, "title": "Labels", "description": "Labels for the portal."}
                         },
                         "example": {"label": "Organisatie: {organisationName}, eigenaar", "route": "/mijn/organisatie"}
                     },
@@ -3931,10 +3931,10 @@
                         "items": {
                             "type": "object",
                             "properties": {
-                                "count": {"type": "string", "enum": ["closedToday", "yourTurn", "unread"]},
-                                "one": {"type": "string", "maxLength": 120},
-                                "other": {"type": "string", "maxLength": 120},
-                                "labels": {"type": "object", "additionalProperties": {"type": "object", "properties": {"one": {"type": "string", "maxLength": 120}, "other": {"type": "string", "maxLength": 120}}}}
+                                "count": {"type": "string", "enum": ["closedToday", "yourTurn", "unread"], "title": "Count", "description": "Count for the greeting counts of the portal."},
+                                "one": {"type": "string", "maxLength": 120, "title": "One", "description": "One for the greeting counts of the portal."},
+                                "other": {"type": "string", "maxLength": 120, "title": "Other", "description": "Other for the greeting counts of the portal."},
+                                "labels": {"type": "object", "additionalProperties": {"type": "object", "properties": {"one": {"type": "string", "maxLength": 120}, "other": {"type": "string", "maxLength": 120}}}, "title": "Labels", "description": "Labels for the portal."}
                             }
                         },
                         "example": [{"count": "yourTurn", "one": "één zaak wacht op jou", "other": "{count} zaken wachten op jou"}]
@@ -3998,33 +3998,43 @@
                             "type": "object",
                             "properties": {
                                 "title": {
+                                    "title": "Title",
+                                    "description": "Title for the details cards of the portal.",
                                     "type": "string",
                                     "maxLength": 80,
                                     "example": "Je gegevens en privacy"
                                 },
                                 "rows": {
+                                    "title": "Rows",
+                                    "description": "Rows for the details cards of the portal.",
                                     "type": "array",
                                     "maxItems": 6,
                                     "items": {
                                         "type": "object",
                                         "properties": {
                                             "title": {
+                                                "title": "Title",
+                                                "description": "Title for the rows of the portal.",
                                                 "type": "string",
                                                 "maxLength": 80,
                                                 "example": "Wie wat ziet"
                                             },
                                             "meta": {
+                                                "title": "Meta line",
+                                                "description": "Meta line for the rows of the portal.",
                                                 "type": "string",
                                                 "maxLength": 200,
                                                 "example": "je adviseur, de planner en de monteur van je klus zien je klus"
                                             },
                                             "route": {
+                                                "title": "Route",
                                                 "type": "string",
                                                 "maxLength": 200,
                                                 "description": "A path in the site, starting with one slash. Empty: the row opens nothing.",
                                                 "example": "/privacy"
                                             },
                                             "action": {
+                                                "title": "Action",
                                                 "type": "string",
                                                 "enum": ["exportAll"],
                                                 "description": "exportAll: the row asks for everything the portal shows the resident as one zip, mailed as a one-time link (download-everything-we-hold); My details then also offers Alles downloaden beside its heading. Any other value is left out."
@@ -4033,19 +4043,26 @@
                                     }
                                 },
                                 "text": {
+                                    "title": "Link text",
+                                    "description": "Link text for the details cards of the portal.",
                                     "type": "string",
                                     "maxLength": 400,
                                     "example": "Wat we bewaren en hoelang staat in de {link}."
                                 },
                                 "link": {
+                                    "title": "Link",
+                                    "description": "Link for the details cards of the portal.",
                                     "type": "object",
                                     "properties": {
                                         "label": {
+                                            "title": "Label",
+                                            "description": "Label for the link of the portal.",
                                             "type": "string",
                                             "maxLength": 80,
                                             "example": "privacyverklaring"
                                         },
                                         "route": {
+                                            "title": "Route",
                                             "type": "string",
                                             "maxLength": 200,
                                             "description": "A path in the site, starting with one slash.",
@@ -4054,6 +4071,8 @@
                                     }
                                 },
                                 "translations": {
+                                    "title": "Translations",
+                                    "description": "Translations for the details cards of the portal.",
                                     "type": "object",
                                     "additionalProperties": {
                                         "type": "object"
@@ -4113,16 +4132,21 @@
                             "type": "object",
                             "properties": {
                                 "label": {
+                                    "title": "Label",
+                                    "description": "Label for the greeting actions of the portal.",
                                     "type": "string",
                                     "maxLength": 80,
                                     "example": "Iets aanvragen of melden"
                                 },
                                 "route": {
+                                    "title": "Route",
                                     "type": "string",
                                     "description": "A path in the site, starting with one slash.",
                                     "example": "/woo-verzoek-indienen"
                                 },
                                 "labels": {
+                                    "title": "Labels",
+                                    "description": "Labels for the greeting actions of the portal.",
                                     "type": "object",
                                     "additionalProperties": {
                                         "type": "string"
@@ -4147,40 +4171,54 @@
                             "type": "object",
                             "properties": {
                                 "collection": {
+                                    "title": "Collection",
+                                    "description": "Collection for the block notes of the portal.",
                                     "type": "string",
                                     "maxLength": 80,
                                     "example": "clientInstallations"
                                 },
                                 "app": {
+                                    "title": "App",
+                                    "description": "App for the block notes of the portal.",
                                     "type": "string",
                                     "maxLength": 80,
                                     "example": "planninq"
                                 },
                                 "type": {
+                                    "title": "Type",
                                     "type": "string",
                                     "maxLength": 80,
                                     "description": "The type of the block the note is for, when its collection has several blocks on a page (steps, detail, documents). Empty: any block of the collection.",
                                     "example": "steps"
                                 },
                                 "title": {
+                                    "title": "Title",
+                                    "description": "Title for the block notes of the portal.",
                                     "type": "string",
                                     "maxLength": 80,
                                     "example": "Onderhoudscontract"
                                 },
                                 "text": {
+                                    "title": "Link text",
+                                    "description": "Link text for the block notes of the portal.",
                                     "type": "string",
                                     "maxLength": 400,
                                     "example": "Na de oplevering kun je kiezen voor een onderhoudscontract."
                                 },
                                 "link": {
+                                    "title": "Link",
+                                    "description": "Link for the block notes of the portal.",
                                     "type": "object",
                                     "properties": {
                                         "label": {
+                                            "title": "Label",
+                                            "description": "Label for the link of the portal.",
                                             "type": "string",
                                             "maxLength": 80,
                                             "example": "Vergelijk de contracten"
                                         },
                                         "route": {
+                                            "title": "Route",
                                             "type": "string",
                                             "description": "A path in the site, starting with one slash.",
                                             "example": "/onderhoudscontract"
@@ -4188,6 +4226,8 @@
                                     }
                                 },
                                 "translations": {
+                                    "title": "Translations",
+                                    "description": "Translations for the block notes of the portal.",
                                     "type": "object",
                                     "additionalProperties": {
                                         "type": "object"
@@ -4201,12 +4241,14 @@
                                     }
                                 },
                                 "emptyText": {
+                                    "title": "Empty text",
                                     "type": "string",
                                     "maxLength": 400,
                                     "description": "The sentence a note reads when every line of its text is left out because its placeholder has nothing for this person, such as no mandate for `{mandates}`. Empty: the note is not drawn then. Translated in `translations` like the text.",
                                     "example": "Bepaal wie uw zaken mag inzien of namens u mag regelen."
                                 },
                                 "emphasis": {
+                                    "title": "Emphasis",
                                     "type": "array",
                                     "maxItems": 2,
                                     "description": "The placeholders whose values read in bold in a one-sentence note without a record: `viewer` (the signed-in person) or `mandates` (whom they act for, board rijkshuisstijl/PtOverview's Machtigingen).",
@@ -4222,6 +4264,7 @@
                                     ]
                                 },
                                 "place": {
+                                    "title": "Place",
                                     "type": "string",
                                     "enum": [
                                         "below",
@@ -4232,17 +4275,20 @@
                                     "example": "aside"
                                 },
                                 "fromRecord": {
+                                    "title": "From record",
                                     "type": "boolean",
                                     "description": "A side-column note on a record page filled from the open record: every `{field}` in its text, figure and figure note is the record's value (a date in words), `{viewer}` the signed-in person's name. A line whose value is empty is left out; a note with nothing left shows nothing.",
                                     "example": true
                                 },
                                 "figure": {
+                                    "title": "Figure",
                                     "type": "string",
                                     "maxLength": 80,
                                     "description": "A short figure drawn large above the text of a note filled from the record, such as the day of the term.",
                                     "example": "Dag {termDay} van {termDays}"
                                 },
                                 "figureDisplay": {
+                                    "title": "Figure display",
                                     "type": "string",
                                     "enum": [
                                         "large",
@@ -4252,6 +4298,7 @@
                                     "example": "bar"
                                 },
                                 "tone": {
+                                    "title": "Tone",
                                     "type": "string",
                                     "enum": [
                                         "plain",
@@ -4261,6 +4308,7 @@
                                     "example": "tint"
                                 },
                                 "at": {
+                                    "title": "At",
                                     "type": "string",
                                     "enum": [
                                         "",
@@ -4339,16 +4387,20 @@
                                     }
                                 },
                                 "figureNote": {
+                                    "title": "Figure note",
                                     "type": "string",
                                     "maxLength": 80,
                                     "description": "A short line beside the figure.",
                                     "example": "uiterlijk {termUntil}"
                                 },
                                 "term": {
+                                    "title": "Term",
                                     "type": "object",
                                     "description": "The term a note filled from the record counts: from the first filled field of `from` to the field `until`, both dates. It gives `{termDay}` (day 1 is the day the term starts, never past the last day), `{termDays}` and `{termUntil}`, the last day in words.",
                                     "properties": {
                                         "from": {
+                                            "title": "From",
+                                            "description": "From for the term of the portal.",
                                             "type": "array",
                                             "maxItems": 4,
                                             "items": {
@@ -4361,11 +4413,14 @@
                                             ]
                                         },
                                         "until": {
+                                            "title": "Until",
+                                            "description": "Until for the term of the portal.",
                                             "type": "string",
                                             "maxLength": 80,
                                             "example": "deadline"
                                         },
                                         "endedField": {
+                                            "title": "Ended field",
                                             "type": "string",
                                             "maxLength": 80,
                                             "description": "A field that is filled (or true) once the record has ended; the term then counts nothing.",
@@ -4374,6 +4429,7 @@
                                     }
                                 },
                                 "display": {
+                                    "title": "Display",
                                     "type": "string",
                                     "enum": [
                                         "text",
@@ -4385,12 +4441,14 @@
                                     "example": "rows"
                                 },
                                 "action": {
+                                    "title": "Action",
                                     "type": "string",
                                     "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$",
                                     "description": "A note without a link route: its label draws as an outlined button that opens the call to action of the page with this action, as a record head button for that action does. Without such a head button on the page the note draws no button.",
                                     "example": "replyToMessage"
                                 },
                                 "widget": {
+                                    "title": "Widget",
                                     "type": "array",
                                     "maxItems": 3,
                                     "description": "In the side column (place aside): at most three live public site widgets the note draws in order under its title, above its text, such as the state of the visitor's own environment and then the next planned maintenance. `widgetKey` names the widget (nl...), `props` its fields as plain values. A key the public site does not know draws nothing. The reader also takes a single widget object written before this was a list.",
@@ -4398,12 +4456,16 @@
                                         "type": "object",
                                         "properties": {
                                             "widgetKey": {
+                                                "title": "Widget key",
+                                                "description": "Widget key for the widget of the portal.",
                                                 "type": "string",
                                                 "pattern": "^nl[A-Z][A-Za-z0-9_]*$",
                                                 "maxLength": 80,
                                                 "example": "nlOwnHealth"
                                             },
                                             "props": {
+                                                "title": "Props",
+                                                "description": "Props for the widget of the portal.",
                                                 "type": "object",
                                                 "example": {
                                                     "app": "stackiq",
@@ -4436,31 +4498,42 @@
                             ],
                             "properties": {
                                 "collection": {
+                                    "title": "Collection",
+                                    "description": "Collection for the record heads of the portal.",
                                     "type": "string",
                                     "maxLength": 80,
                                     "example": "mijnZaken"
                                 },
                                 "app": {
+                                    "title": "App",
+                                    "description": "App for the record heads of the portal.",
                                     "type": "string",
                                     "maxLength": 80,
                                     "example": "dossiq"
                                 },
                                 "badgeField": {
+                                    "title": "Badge field",
+                                    "description": "Badge field for the record heads of the portal.",
                                     "type": "string",
                                     "maxLength": 80,
                                     "example": "statusPublicLabel"
                                 },
                                 "meta": {
+                                    "title": "Meta line",
+                                    "description": "Meta line for the record heads of the portal.",
                                     "type": "string",
                                     "maxLength": 200,
                                     "example": "Ministerie van Voorbeeldzaken · zaaknummer {identifier}"
                                 },
                                 "intro": {
+                                    "title": "Introduction",
+                                    "description": "Introduction for the record heads of the portal.",
                                     "type": "string",
                                     "maxLength": 400,
                                     "example": "Ingediend op {startDate}. U krijgt uiterlijk {deadline} een besluit."
                                 },
                                 "trail": {
+                                    "title": "Trail",
                                     "type": "array",
                                     "maxItems": 4,
                                     "description": "The links of the trail over the open record, the record's own crumb (trailCurrent) after them (board kvk/PtStatus: Mijn KVK, Mijn zaken). In-site routes only.",
@@ -4472,16 +4545,22 @@
                                         ],
                                         "properties": {
                                             "label": {
+                                                "title": "Label",
+                                                "description": "Label for the trail of the portal.",
                                                 "type": "string",
                                                 "maxLength": 80
                                             },
                                             "labels": {
+                                                "title": "Labels",
+                                                "description": "Labels for the trail of the portal.",
                                                 "type": "object",
                                                 "additionalProperties": {
                                                     "type": "string"
                                                 }
                                             },
                                             "route": {
+                                                "title": "Route",
+                                                "description": "Route for the trail of the portal.",
                                                 "type": "string",
                                                 "maxLength": 200,
                                                 "example": "/mijn/cases"
@@ -4490,17 +4569,20 @@
                                     }
                                 },
                                 "trailCurrent": {
+                                    "title": "Trail current",
                                     "type": "string",
                                     "maxLength": 200,
                                     "description": "The trail's last crumb, filled from the record. Empty: the record's name.",
                                     "example": "{identifier}"
                                 },
                                 "back": {
+                                    "title": "Back",
                                     "type": "boolean",
                                     "default": true,
                                     "description": "Whether the open record carries the page's own way back to the list (Terug naar ...). false leaves it out where the trail is the way back (board rijkshuisstijl/PtCase draws none); `foot` replaces it as well."
                                 },
                                 "foot": {
+                                    "title": "Foot",
                                     "type": "array",
                                     "maxItems": 4,
                                     "description": "Links under the open record's blocks, outlined (board kvk/PtStatus: Terug naar het overzicht). In-site routes only.",
@@ -4512,16 +4594,22 @@
                                         ],
                                         "properties": {
                                             "label": {
+                                                "title": "Label",
+                                                "description": "Label for the foot of the portal.",
                                                 "type": "string",
                                                 "maxLength": 80
                                             },
                                             "labels": {
+                                                "title": "Labels",
+                                                "description": "Labels for the foot of the portal.",
                                                 "type": "object",
                                                 "additionalProperties": {
                                                     "type": "string"
                                                 }
                                             },
                                             "route": {
+                                                "title": "Route",
+                                                "description": "Route for the foot of the portal.",
                                                 "type": "string",
                                                 "maxLength": 200,
                                                 "example": "/mijn/cases"
@@ -4530,6 +4618,7 @@
                                     }
                                 },
                                 "buttons": {
+                                    "title": "Buttons",
                                     "type": "array",
                                     "maxItems": 3,
                                     "description": "Buttons in the head, the first one primary. Each names the `action` of a call to action (`cta`) on the page; pressing it opens that call to action's form in its place, under the button's `label`, with its `preset` fields filled in and not asked. The call to action then draws no button of its own. A button whose action no call to action of the page runs is not drawn. `translations` gives `label` and `preset` per language code.",
@@ -4541,16 +4630,22 @@
                                         ],
                                         "properties": {
                                             "action": {
+                                                "title": "Action",
+                                                "description": "Action for the buttons of the portal.",
                                                 "type": "string",
                                                 "maxLength": 80,
                                                 "example": "replyToMessage"
                                             },
                                             "label": {
+                                                "title": "Label",
+                                                "description": "Label for the buttons of the portal.",
                                                 "type": "string",
                                                 "maxLength": 80,
                                                 "example": "Vraag stellen"
                                             },
                                             "preset": {
+                                                "title": "Preset",
+                                                "description": "Preset for the buttons of the portal.",
                                                 "type": "object",
                                                 "maxProperties": 5,
                                                 "additionalProperties": {
@@ -4562,6 +4657,8 @@
                                                 }
                                             },
                                             "translations": {
+                                                "title": "Translations",
+                                                "description": "Translations for the buttons of the portal.",
                                                 "type": "object",
                                                 "additionalProperties": {
                                                     "type": "object"
@@ -4573,6 +4670,7 @@
                                                 }
                                             },
                                             "secondary": {
+                                                "title": "Secondary",
                                                 "type": "boolean",
                                                 "description": "Draw the button outlined even when it is the first of the head; the first button that does not say so is the primary one.",
                                                 "example": true
@@ -4581,6 +4679,8 @@
                                     }
                                 },
                                 "translations": {
+                                    "title": "Translations",
+                                    "description": "Translations for the record heads of the portal.",
                                     "type": "object",
                                     "additionalProperties": {
                                         "type": "object"
@@ -4608,10 +4708,14 @@
                             ],
                             "properties": {
                                 "account": {
+                                    "title": "Account",
+                                    "description": "Account for the preview accounts of the portal.",
                                     "type": "string",
                                     "maxLength": 64
                                 },
                                 "role": {
+                                    "title": "Role",
+                                    "description": "Role for the preview accounts of the portal.",
                                     "type": "string",
                                     "maxLength": 80
                                 }
@@ -4629,54 +4733,61 @@
                                 "type"
                             ],
                             "properties": {
-                                "type": {"type": "string", "enum": ["greeting", "figures", "tasks", "inbox", "collection", "detail"]},
-                                "app": {"type": "string", "maxLength": 80},
-                                "collection": {"type": "string", "maxLength": 80},
-                                "label": {"type": "string", "maxLength": 120},
-                                "labels": {"type": "object"},
-                                "display": {"type": "string", "maxLength": 40},
-                                "place": {"type": "string", "enum": ["top", "main", "aside"]},
-                                "limit": {"type": "integer", "minimum": 1, "maximum": 50},
-                                "omit": {"type": "array", "maxItems": 20, "description": "A detail block: the fields its card leaves out.", "items": {"type": "string", "maxLength": 64}},
+                                "type": {"type": "string", "enum": ["greeting", "figures", "tasks", "inbox", "collection", "detail"], "title": "Type", "description": "Type for the overview of the portal."},
+                                "app": {"type": "string", "maxLength": 80, "title": "App", "description": "App for the overview of the portal."},
+                                "collection": {"type": "string", "maxLength": 80, "title": "Collection", "description": "Collection for the overview of the portal."},
+                                "label": {"type": "string", "maxLength": 120, "title": "Label", "description": "Label for the overview of the portal."},
+                                "labels": {"type": "object", "title": "Labels", "description": "Labels for the overview of the portal."},
+                                "display": {"type": "string", "maxLength": 40, "title": "Display", "description": "Display for the overview of the portal."},
+                                "place": {"type": "string", "enum": ["top", "main", "aside"], "title": "Place", "description": "Place for the overview of the portal."},
+                                "limit": {"type": "integer", "minimum": 1, "maximum": 50, "title": "Limit", "description": "Limit for the overview of the portal."},
+                                "omit": {"type": "array", "maxItems": 20, "description": "A detail block: the fields its card leaves out.", "items": {"type": "string", "maxLength": 64}, "title": "Omitted fields"},
                                 "opensRow": {
+                                    "title": "Opens row",
                                     "type": "object",
                                     "description": "A detail block: the record it shows, the first whose field holds one of the in values.",
                                     "properties": {
-                                        "field": {"type": "string", "maxLength": 64},
-                                        "in": {"type": "array", "maxItems": 20, "items": {"type": "string", "maxLength": 80}}
+                                        "field": {"type": "string", "maxLength": 64, "title": "Field", "description": "Field for the opens row of the portal."},
+                                        "in": {"type": "array", "maxItems": 20, "items": {"type": "string", "maxLength": 80}, "title": "Context", "description": "Context for the portal."}
                                     }
                                 },
                                 "figures": {
+                                    "title": "Figures",
+                                    "description": "Figures for the overview of the portal.",
                                     "type": "array",
                                     "maxItems": 6,
                                     "items": {
                                         "type": "object",
                                         "properties": {
-                                            "key": {"type": "string", "maxLength": 80},
-                                            "label": {"type": "string", "maxLength": 120},
-                                            "labels": {"type": "object"},
-                                            "empty": {"type": "string", "maxLength": 120},
-                                            "empties": {"type": "object"},
-                                            "note": {"type": "string", "maxLength": 200},
-                                            "notes": {"type": "object"},
-                                            "emptyNote": {"type": "string", "maxLength": 200},
-                                            "emptyNotes": {"type": "object"},
-                                            "state": {"type": "string", "maxLength": 80},
-                                            "states": {"type": "object"},
+                                            "key": {"type": "string", "maxLength": 80, "title": "Key", "description": "Key for the figures of the portal."},
+                                            "label": {"type": "string", "maxLength": 120, "title": "Label", "description": "Label for the figures of the portal."},
+                                            "labels": {"type": "object", "title": "Labels", "description": "Labels for the figures of the portal."},
+                                            "empty": {"type": "string", "maxLength": 120, "title": "Empty", "description": "Empty for the figures of the portal."},
+                                            "empties": {"type": "object", "title": "Empties", "description": "Empties for the figures of the portal."},
+                                            "note": {"type": "string", "maxLength": 200, "title": "Note", "description": "Note for the figures of the portal."},
+                                            "notes": {"type": "object", "title": "Notes", "description": "Notes for the figures of the portal."},
+                                            "emptyNote": {"type": "string", "maxLength": 200, "title": "Empty note", "description": "Empty note for the figures of the portal."},
+                                            "emptyNotes": {"type": "object", "title": "Empty notes", "description": "Empty notes for the figures of the portal."},
+                                            "state": {"type": "string", "maxLength": 80, "title": "State", "description": "State for the figures of the portal."},
+                                            "states": {"type": "object", "title": "States", "description": "States for the figures of the portal."},
                                             "source": {
+                                                "title": "Source",
+                                                "description": "Source for the figures of the portal.",
                                                 "type": "object",
                                                 "properties": {
-                                                    "app": {"type": "string", "maxLength": 80},
-                                                    "collection": {"type": "string", "maxLength": 80},
-                                                    "field": {"type": "string", "maxLength": 80},
-                                                    "aggregate": {"type": "string", "enum": ["mean", "soonest"]},
-                                                    "decimals": {"type": "integer", "minimum": 0, "maximum": 3},
-                                                    "suffix": {"type": "string", "maxLength": 8},
+                                                    "app": {"type": "string", "maxLength": 80, "title": "App", "description": "App for the source of the portal."},
+                                                    "collection": {"type": "string", "maxLength": 80, "title": "Collection", "description": "Collection for the source of the portal."},
+                                                    "field": {"type": "string", "maxLength": 80, "title": "Field", "description": "Field for the source of the portal."},
+                                                    "aggregate": {"type": "string", "enum": ["mean", "soonest"], "title": "Aggregate", "description": "Aggregate for the source of the portal."},
+                                                    "decimals": {"type": "integer", "minimum": 0, "maximum": 3, "title": "Decimals", "description": "Decimals for the source of the portal."},
+                                                    "suffix": {"type": "string", "maxLength": 8, "title": "Suffix", "description": "Suffix for the source of the portal."},
                                                     "where": {
+                                                        "title": "Condition",
+                                                        "description": "Condition for the source of the portal.",
                                                         "type": "object",
                                                         "properties": {
-                                                            "field": {"type": "string", "maxLength": 80},
-                                                            "in": {"type": "array", "items": {"type": "string"}}
+                                                            "field": {"type": "string", "maxLength": 80, "title": "Field", "description": "Field for the condition of the portal."},
+                                                            "in": {"type": "array", "items": {"type": "string"}, "title": "Context", "description": "Context for the portal."}
                                                         }
                                                     }
                                                 }
@@ -4700,47 +4811,59 @@
                             ],
                             "properties": {
                                 "type": {
+                                    "title": "Type",
+                                    "description": "Type for the block layout of the portal.",
                                     "type": "string",
                                     "maxLength": 80,
                                     "example": "steps"
                                 },
                                 "collection": {
+                                    "title": "Collection",
+                                    "description": "Collection for the block layout of the portal.",
                                     "type": "string",
                                     "maxLength": 80,
                                     "example": "mijnZaken"
                                 },
                                 "app": {
+                                    "title": "App",
+                                    "description": "App for the block layout of the portal.",
                                     "type": "string",
                                     "maxLength": 80,
                                     "example": "dossiq"
                                 },
                                 "page": {
+                                    "title": "Page",
                                     "type": "string",
                                     "maxLength": 80,
                                     "description": "The id of the page the block stands on, when the same block type stands on several pages (a tasks list on the overview and on the case page). Empty: every page.",
                                     "example": "mijnZaken"
                                 },
                                 "blockDisplay": {
+                                    "title": "Block display",
                                     "type": "string",
                                     "maxLength": 80,
                                     "description": "The display the app gave the block, when two blocks of one type stand on one collection (the messages as a list and as recent changes). Empty: any display.",
                                     "example": "recent"
                                 },
                                 "form": {
+                                    "title": "Form",
                                     "type": "object",
                                     "description": "An action block's form in the portal's own steps and words (board conduction/PtRequest). `steps`: at most eight `{id, title, titles?, description?, descriptions?, fields}` or a review step `{id, title, review: true}`. `fields`: per field name `{label?, help?, placeholder?, otherLabel?, widget?: 'choices', options?: [{value, label, text?}]}`, each word per language under its plural key (`labels`, `helps`, `placeholders`, `otherLabels`, `titles`, `descriptions`, `texts`). The site applies it only to fields and option values the action itself declares, so a portal never adds a question or an answer the app does not check."
                                 },
                                 "askOpen": {
+                                    "title": "Ask open",
                                     "type": "boolean",
                                     "description": "A messages block's reply form stays open under the conversation, without a button before it (board conduction/PtTicket 'Je antwoord'). Only on a messages block whose app names an askAction."
                                 },
                                 "askLabel": {
+                                    "title": "Ask label",
                                     "type": "string",
                                     "maxLength": 120,
                                     "description": "The heading of a messages block's ask form, in the portal's own words; per language in `askLabels`.",
                                     "example": "Je antwoord"
                                 },
                                 "askLabels": {
+                                    "title": "Ask labels",
                                     "type": "object",
                                     "description": "`askLabel` per language, keyed by language code.",
                                     "additionalProperties": {
@@ -4749,32 +4872,37 @@
                                     }
                                 },
                                 "behindButton": {
+                                    "title": "Behind button",
                                     "type": "boolean",
                                     "description": "An action block's form waits behind its button: the block shows its label as a primary button and opens the form when pressed (board conduction/PtTickets)."
                                 },
                                 "search": {
+                                    "title": "Search",
                                     "type": "object",
                                     "description": "A search field over a collection table (board conduction/PtTickets 'Zoek in tickets'): `label` is its placeholder, per language in `labels`. It filters the table's rows on their own words; the tabs keep counting every row.",
                                     "properties": {
-                                        "label": {"type": "string", "maxLength": 80},
-                                        "labels": {"type": "object"}
+                                        "label": {"type": "string", "maxLength": 80, "title": "Label", "description": "Label for the search of the portal."},
+                                        "labels": {"type": "object", "title": "Labels", "description": "Labels for the search of the portal."}
                                     }
                                 },
                                 "tabs": {
+                                    "title": "Tabs",
                                     "type": "object",
                                     "description": "Tabs over a collection table, each with its count (board conduction/PtTickets): `field` names the rows' field, `items` up to six tabs, each an `id`, a `label` (per language in `labels`) and the field values it holds (`in`); a tab without `in` shows every row. The first tab shows until the resident picks another.",
                                     "properties": {
-                                        "field": {"type": "string", "maxLength": 80},
+                                        "field": {"type": "string", "maxLength": 80, "title": "Field", "description": "Field for the tabs of the portal."},
                                         "items": {
+                                            "title": "Items",
+                                            "description": "Items for the tabs of the portal.",
                                             "type": "array",
                                             "maxItems": 6,
                                             "items": {
                                                 "type": "object",
                                                 "properties": {
-                                                    "id": {"type": "string", "maxLength": 80},
-                                                    "label": {"type": "string", "maxLength": 80},
-                                                    "labels": {"type": "object"},
-                                                    "in": {"type": "array", "maxItems": 20, "items": {"type": "string"}}
+                                                    "id": {"type": "string", "maxLength": 80, "title": "Id", "description": "Id for the items of the portal."},
+                                                    "label": {"type": "string", "maxLength": 80, "title": "Label", "description": "Label for the items of the portal."},
+                                                    "labels": {"type": "object", "title": "Labels", "description": "Labels for the items of the portal."},
+                                                    "in": {"type": "array", "maxItems": 20, "items": {"type": "string"}, "title": "Context", "description": "Context for the portal."}
                                                 }
                                             }
                                         }
@@ -4786,14 +4914,20 @@
                                     "description": "On a `collection` block with `display: list`: each row reads a title (`titleTemplate`, `{field}` places; else the first column), a line under it (`subtitleTemplate`, or `subtitleTemplates` per stored status), and on the right the amount of `amountField` over a pill with the status of `statusField` in the collection's words, its tone per status in `statusTones` (neutral, success, warning, error). `translations` gives the sentences per language code. Board zuidwaard/PtInvoices: Al je facturen in the side column. A row opens its record; its actions stay on the record's card.",
                                     "properties": {
                                         "titleTemplate": {
+                                            "title": "Title template",
+                                            "description": "Title template for the rows of the portal.",
                                             "type": "string",
                                             "maxLength": 200
                                         },
                                         "subtitleTemplate": {
+                                            "title": "Subtitle template",
+                                            "description": "Subtitle template for the rows of the portal.",
                                             "type": "string",
                                             "maxLength": 200
                                         },
                                         "subtitleTemplates": {
+                                            "title": "Subtitle templates",
+                                            "description": "Subtitle templates for the rows of the portal.",
                                             "type": "object",
                                             "maxProperties": 20,
                                             "additionalProperties": {
@@ -4802,14 +4936,20 @@
                                             }
                                         },
                                         "amountField": {
+                                            "title": "Amount field",
+                                            "description": "Amount field for the rows of the portal.",
                                             "type": "string",
                                             "maxLength": 80
                                         },
                                         "statusField": {
+                                            "title": "Status field",
+                                            "description": "Status field for the rows of the portal.",
                                             "type": "string",
                                             "maxLength": 80
                                         },
                                         "statusTones": {
+                                            "title": "Status tones",
+                                            "description": "Status tones for the rows of the portal.",
                                             "type": "object",
                                             "maxProperties": 20,
                                             "additionalProperties": {
@@ -4823,6 +4963,8 @@
                                             }
                                         },
                                         "translations": {
+                                            "title": "Translations",
+                                            "description": "Translations for the rows of the portal.",
                                             "type": "object",
                                             "additionalProperties": {
                                                 "type": "object",
@@ -4858,6 +5000,7 @@
                                     }
                                 },
                                 "opensRow": {
+                                    "title": "Opens row",
                                     "type": "object",
                                     "description": "On a `detail` block: the row it shows before the resident picks one in the list, the first whose `field` holds one of `in` (the open invoice, board zuidwaard/PtInvoices). Left out: the detail waits for a pick.",
                                     "required": [
@@ -4866,10 +5009,14 @@
                                     ],
                                     "properties": {
                                         "field": {
+                                            "title": "Field",
+                                            "description": "Field for the opens row of the portal.",
                                             "type": "string",
                                             "maxLength": 80
                                         },
                                         "in": {
+                                            "title": "Context",
+                                            "description": "Context for the opens row of the portal.",
                                             "type": "array",
                                             "minItems": 1,
                                             "maxItems": 20
@@ -4884,11 +5031,14 @@
                                     }
                                 },
                                 "blockTogether": {
+                                    "title": "Block together",
                                     "type": "boolean",
                                     "description": "Whether the block gathers the papers of several rows in one card (a documents block the app marks `together`), when two documents blocks stand on one collection (the shown invoice's papers and the proofs of payment of the paid ones). Left out: either.",
                                     "example": true
                                 },
                                 "display": {
+                                    "title": "Display",
+                                    "description": "Display for the block layout of the portal.",
                                     "type": "string",
                                     "enum": [
                                         "list",
@@ -4903,6 +5053,7 @@
                                     "example": "bars"
                                 },
                                 "link": {
+                                    "title": "Link",
                                     "type": "object",
                                     "description": "On a detail block: one in-site link beside its heading (board kvk/PtStatus 'Al je gegevens'). A route out of the site is left out.",
                                     "required": [
@@ -4911,10 +5062,14 @@
                                     ],
                                     "properties": {
                                         "label": {
+                                            "title": "Label",
+                                            "description": "Label for the link of the portal.",
                                             "type": "string",
                                             "maxLength": 80
                                         },
                                         "labels": {
+                                            "title": "Labels",
+                                            "description": "Labels for the link of the portal.",
                                             "type": "object",
                                             "additionalProperties": {
                                                 "type": "string",
@@ -4922,6 +5077,8 @@
                                             }
                                         },
                                         "route": {
+                                            "title": "Route",
+                                            "description": "Route for the link of the portal.",
                                             "type": "string",
                                             "maxLength": 80,
                                             "pattern": "^/(?!/)"
@@ -4929,11 +5086,15 @@
                                     }
                                 },
                                 "label": {
+                                    "title": "Label",
+                                    "description": "Label for the block layout of the portal.",
                                     "type": "string",
                                     "maxLength": 80,
                                     "example": "Stappen"
                                 },
                                 "labels": {
+                                    "title": "Labels",
+                                    "description": "Labels for the block layout of the portal.",
                                     "type": "object",
                                     "additionalProperties": {
                                         "type": "string",
@@ -4944,12 +5105,14 @@
                                     }
                                 },
                                 "line": {
+                                    "title": "Line",
                                     "type": "string",
                                     "maxLength": 80,
                                     "description": "One line under each item's title, filled from the item's record; a part between ' · ' whose field is empty is left out whole.",
                                     "example": "{identifier} · ingediend {startDate}"
                                 },
                                 "lines": {
+                                    "title": "Lines",
                                     "type": "object",
                                     "description": "The item line in another language of the site, by language code.",
                                     "additionalProperties": {
@@ -4961,6 +5124,8 @@
                                     }
                                 },
                                 "place": {
+                                    "title": "Place",
+                                    "description": "Place for the block layout of the portal.",
                                     "type": "string",
                                     "enum": [
                                         "top",
@@ -4970,6 +5135,7 @@
                                     "example": "top"
                                 },
                                 "order": {
+                                    "title": "Order",
                                     "type": "integer",
                                     "minimum": 0,
                                     "maximum": 99,
@@ -4977,58 +5143,69 @@
                                     "example": 1
                                 },
                                 "hidden": {
+                                    "title": "Hidden",
                                     "type": "boolean",
                                     "description": "Leave the block out of the page.",
                                     "example": false
                                 },
                                 "heading": {
+                                    "title": "Heading",
                                     "type": "boolean",
                                     "description": "False draws the block without its heading, where the portal places it under another one (board rijkshuisstijl/PtOverview draws the to-do card under the greeting). A tasks block without a heading shows only while it has rows. Empty: as the app wrote the block.",
                                     "example": false
                                 },
                                 "open": {
+                                    "title": "Open",
                                     "type": "boolean",
                                     "description": "A cases block only: true lists open cases only, false lists the closed cases too, after the open ones, each with how it ended. Empty: as the app wrote the block.",
                                     "example": false
                                 },
                                 "allCount": {
+                                    "title": "All count",
                                     "type": "boolean",
                                     "description": "An inbox or cases block only: true writes how many there are after the link to all of them (board rijkshuisstijl/PtOverview: 'Alle berichten (14)', 'Alle zaken (5)'): every message of the block's inbox, every case of its collection. Empty: the link alone, as before.",
                                     "example": true
                                 },
                                 "button": {
+                                    "title": "Button",
                                     "type": "string",
                                     "enum": ["secondary"],
                                     "description": "A tasks block only: secondary draws the button on a highlight card as the secondary one (board rijkshuisstijl/PtOverview: 'Document toevoegen' white with an edge). Empty: the primary button, as before.",
                                     "example": "secondary"
                                 },
                                 "drafts": {
+                                    "title": "Drafts",
                                     "type": "boolean",
                                     "description": "A tasks block only: true also lists the resident's unfinished forms as rows (\"Maak uw aanvraag ... af\", the day it was saved and how many of its parts hold an answer), after the block's own rows. Empty: the block lists its own rows only.",
                                     "example": true
                                 },
                                 "upload": {
+                                    "title": "Upload",
                                     "type": "boolean",
                                     "description": "A documents block only: false leaves out its add button, so the block lists the documents only. Empty: as the app wrote the block.",
                                     "example": false
                                 },
                                 "withdraw": {
+                                    "title": "Withdraw",
                                     "type": "boolean",
                                     "description": "A citizenCase block only: false leaves out its withdraw button, where the portal words the right to withdraw elsewhere (board rijkshuisstijl/PtCase links it inside Uw rechten). The resident's questions and fields stay. Empty: as the app wrote the block.",
                                     "example": false
                                 },
                                 "reached": {
+                                    "title": "Reached",
                                     "type": "boolean",
                                     "description": "A steps block only: true draws only the steps the case reached (done or current); a status it never reached is left out. Empty: every step, as before.",
                                     "example": true
                                 },
                                 "count": {
+                                    "title": "Count",
                                     "type": "string",
                                     "maxLength": 80,
                                     "description": "A steps block only: a count line beside its heading, with {done} (the steps done) and {total} (the steps drawn). Empty: no count line.",
                                     "example": "{done} van {total} stappen klaar"
                                 },
                                 "counts": {
+                                    "title": "Counts",
                                     "type": "object",
                                     "description": "The count line per language code.",
                                     "additionalProperties": {
@@ -5037,6 +5214,7 @@
                                     }
                                 },
                                 "omit": {
+                                    "title": "Omitted fields",
                                     "type": "array",
                                     "maxItems": 20,
                                     "items": {
@@ -5049,6 +5227,7 @@
                                     ]
                                 },
                                 "fieldOrder": {
+                                    "title": "Field order",
                                     "type": "array",
                                     "maxItems": 20,
                                     "items": {
@@ -5063,6 +5242,7 @@
                                     ]
                                 },
                                 "kindRoutes": {
+                                    "title": "Kind routes",
                                     "type": "object",
                                     "maxProperties": 10,
                                     "additionalProperties": {
@@ -5075,6 +5255,7 @@
                                     }
                                 },
                                 "apartFields": {
+                                    "title": "Apart fields",
                                     "type": "array",
                                     "maxItems": 20,
                                     "items": {
@@ -5087,18 +5268,19 @@
                                     ]
                                 },
                                 "joinFacts": {
+                                    "title": "Join facts",
                                     "type": "array",
                                     "maxItems": 5,
                                     "items": {
                                         "type": "object",
                                         "required": ["field", "facts", "label", "template"],
                                         "properties": {
-                                            "field": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,79}$", "description": "The field of facts."},
-                                            "facts": {"type": "array", "minItems": 2, "maxItems": 4, "items": {"type": "string", "maxLength": 120}, "description": "The facts read as one, by the label they are stored under, in the template's order."},
-                                            "label": {"type": "string", "maxLength": 120, "description": "The joined fact's label."},
-                                            "labels": {"type": "object", "description": "The label per language ('en')."},
-                                            "template": {"type": "string", "maxLength": 120, "description": "The joined fact's text: {1}, {2} ... the facts' texts."},
-                                            "templates": {"type": "object", "description": "The template per language ('en')."}
+                                            "field": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,79}$", "description": "The field of facts.", "title": "Field"},
+                                            "facts": {"type": "array", "minItems": 2, "maxItems": 4, "items": {"type": "string", "maxLength": 120}, "description": "The facts read as one, by the label they are stored under, in the template's order.", "title": "Facts"},
+                                            "label": {"type": "string", "maxLength": 120, "description": "The joined fact's label.", "title": "Label"},
+                                            "labels": {"type": "object", "description": "The label per language ('en').", "title": "Labels"},
+                                            "template": {"type": "string", "maxLength": 120, "description": "The joined fact's text: {1}, {2} ... the facts' texts.", "title": "Template"},
+                                            "templates": {"type": "object", "description": "The template per language ('en').", "title": "Templates"}
                                         }
                                     },
                                     "description": "A detail block only: facts of a field of facts it reads as one, in the place of the first (board rijkshuisstijl/PtCase 'Periode 1 januari 2025 tot 1 november 2026'). A join one of whose facts is missing joins nothing. Empty: every fact on its own, as before.",
@@ -5107,13 +5289,18 @@
                                     ]
                                 },
                                 "doneWhen": {
+                                    "title": "Done when",
                                     "type": "object",
                                     "description": "A tasks block drawn as a checklist only: the rows whose field holds one of the values are ticked and struck through. Empty: every row open.",
                                     "properties": {
                                         "field": {
+                                            "title": "Field",
+                                            "description": "Field for the done when of the portal.",
                                             "type": "string"
                                         },
                                         "in": {
+                                            "title": "Context",
+                                            "description": "Context for the done when of the portal.",
                                             "type": "array",
                                             "maxItems": 20
                                         }
@@ -5147,11 +5334,15 @@
                         "description": "A card on the overview of the own area that shows what the signed-in company's account says: each row a label and the name of a claim of the account, such as organisationName or kvkNumber. A row whose claim has no value is not shown; a card without any value is not shown. `titles`, a row's `labels` and `notes` give the text in another language of the site, by language code. Empty shows no card.",
                         "properties": {
                             "title": {
+                                "title": "Title",
+                                "description": "Title for the organisation card of the portal.",
                                 "type": "string",
                                 "maxLength": 80,
                                 "example": "Je organisatie"
                             },
                             "titles": {
+                                "title": "Titles",
+                                "description": "Titles for the organisation card of the portal.",
                                 "type": "object",
                                 "additionalProperties": {
                                     "type": "string"
@@ -5161,6 +5352,7 @@
                                 }
                             },
                             "placement": {
+                                "title": "Placement",
                                 "type": "string",
                                 "description": "Where the card stands on the overview. `aside` puts it in the side column beside the facts check (overview-facts-check-and-aside); empty keeps it under the overview.",
                                 "enum": [
@@ -5170,11 +5362,15 @@
                                 "example": "aside"
                             },
                             "intro": {
+                                "title": "Introduction",
+                                "description": "Introduction for the organisation card of the portal.",
                                 "type": "string",
                                 "maxLength": 300,
                                 "example": "Wat in het Handelsregister staat, geldt."
                             },
                             "intros": {
+                                "title": "Introductions",
+                                "description": "Introductions for the organisation card of the portal.",
                                 "type": "object",
                                 "additionalProperties": {
                                     "type": "string"
@@ -5184,15 +5380,20 @@
                                 }
                             },
                             "link": {
+                                "title": "Link",
                                 "type": "object",
                                 "description": "A link to a page of the site: a label and a route that starts with a slash.",
                                 "properties": {
                                     "label": {
+                                        "title": "Label",
+                                        "description": "Label for the link of the portal.",
                                         "type": "string",
                                         "maxLength": 80,
                                         "example": "Wijzigen"
                                     },
                                     "labels": {
+                                        "title": "Labels",
+                                        "description": "Labels for the link of the portal.",
                                         "type": "object",
                                         "additionalProperties": {
                                             "type": "string"
@@ -5202,6 +5403,8 @@
                                         }
                                     },
                                     "route": {
+                                        "title": "Route",
+                                        "description": "Route for the link of the portal.",
                                         "type": "string",
                                         "maxLength": 200,
                                         "pattern": "^/",
@@ -5214,23 +5417,30 @@
                                 ]
                             },
                             "rows": {
+                                "title": "Rows",
+                                "description": "Rows for the organisation card of the portal.",
                                 "type": "array",
                                 "maxItems": 12,
                                 "items": {
                                     "type": "object",
                                     "properties": {
                                         "label": {
+                                            "title": "Label",
+                                            "description": "Label for the rows of the portal.",
                                             "type": "string",
                                             "maxLength": 80,
                                             "example": "KVK-nummer"
                                         },
                                         "fact": {
+                                            "title": "Fact",
                                             "type": "string",
                                             "description": "The name of the account claim this row shows.",
                                             "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$",
                                             "example": "kvkNumber"
                                         },
                                         "labels": {
+                                            "title": "Labels",
+                                            "description": "Labels for the rows of the portal.",
                                             "type": "object",
                                             "additionalProperties": {
                                                 "type": "string"
@@ -5240,15 +5450,20 @@
                                             }
                                         },
                                         "change": {
+                                            "title": "Change",
                                             "type": "object",
                                             "description": "A link to a page of the site: a label and a route that starts with a slash.",
                                             "properties": {
                                                 "label": {
+                                                    "title": "Label",
+                                                    "description": "Label for the change of the portal.",
                                                     "type": "string",
                                                     "maxLength": 80,
                                                     "example": "Wijzigen"
                                                 },
                                                 "labels": {
+                                                    "title": "Labels",
+                                                    "description": "Labels for the change of the portal.",
                                                     "type": "object",
                                                     "additionalProperties": {
                                                         "type": "string"
@@ -5258,6 +5473,8 @@
                                                     }
                                                 },
                                                 "route": {
+                                                    "title": "Route",
+                                                    "description": "Route for the change of the portal.",
                                                     "type": "string",
                                                     "maxLength": 200,
                                                     "pattern": "^/",
@@ -5277,11 +5494,15 @@
                                 }
                             },
                             "note": {
+                                "title": "Note",
+                                "description": "Note for the organisation card of the portal.",
                                 "type": "string",
                                 "maxLength": 300,
                                 "example": "Gegevens uit het Handelsregister."
                             },
                             "notes": {
+                                "title": "Notes",
+                                "description": "Notes for the organisation card of the portal.",
                                 "type": "object",
                                 "additionalProperties": {
                                     "type": "string"
@@ -5298,11 +5519,15 @@
                         "description": "A card on the overview of the own area that lists account claims for the company to check, each row with an optional `change` link to the page where it is changed, under a heading, an `intro` and a `link` to all details (overview-facts-check-and-aside, board kvk/PtHome). Rows fill from the session as in organisationCard; a row without a value is not shown. Empty shows no card.",
                         "properties": {
                             "title": {
+                                "title": "Title",
+                                "description": "Title for the facts check of the portal.",
                                 "type": "string",
                                 "maxLength": 80,
                                 "example": "Je organisatie"
                             },
                             "titles": {
+                                "title": "Titles",
+                                "description": "Titles for the facts check of the portal.",
                                 "type": "object",
                                 "additionalProperties": {
                                     "type": "string"
@@ -5312,11 +5537,15 @@
                                 }
                             },
                             "intro": {
+                                "title": "Introduction",
+                                "description": "Introduction for the facts check of the portal.",
                                 "type": "string",
                                 "maxLength": 300,
                                 "example": "Wat in het Handelsregister staat, geldt."
                             },
                             "intros": {
+                                "title": "Introductions",
+                                "description": "Introductions for the facts check of the portal.",
                                 "type": "object",
                                 "additionalProperties": {
                                     "type": "string"
@@ -5326,15 +5555,20 @@
                                 }
                             },
                             "link": {
+                                "title": "Link",
                                 "type": "object",
                                 "description": "A link to a page of the site: a label and a route that starts with a slash.",
                                 "properties": {
                                     "label": {
+                                        "title": "Label",
+                                        "description": "Label for the link of the portal.",
                                         "type": "string",
                                         "maxLength": 80,
                                         "example": "Wijzigen"
                                     },
                                     "labels": {
+                                        "title": "Labels",
+                                        "description": "Labels for the link of the portal.",
                                         "type": "object",
                                         "additionalProperties": {
                                             "type": "string"
@@ -5344,6 +5578,8 @@
                                         }
                                     },
                                     "route": {
+                                        "title": "Route",
+                                        "description": "Route for the link of the portal.",
                                         "type": "string",
                                         "maxLength": 200,
                                         "pattern": "^/",
@@ -5356,23 +5592,30 @@
                                 ]
                             },
                             "rows": {
+                                "title": "Rows",
+                                "description": "Rows for the facts check of the portal.",
                                 "type": "array",
                                 "maxItems": 12,
                                 "items": {
                                     "type": "object",
                                     "properties": {
                                         "label": {
+                                            "title": "Label",
+                                            "description": "Label for the rows of the portal.",
                                             "type": "string",
                                             "maxLength": 80,
                                             "example": "KVK-nummer"
                                         },
                                         "fact": {
+                                            "title": "Fact",
                                             "type": "string",
                                             "description": "The name of the account claim this row shows.",
                                             "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$",
                                             "example": "kvkNumber"
                                         },
                                         "labels": {
+                                            "title": "Labels",
+                                            "description": "Labels for the rows of the portal.",
                                             "type": "object",
                                             "additionalProperties": {
                                                 "type": "string"
@@ -5382,15 +5625,20 @@
                                             }
                                         },
                                         "change": {
+                                            "title": "Change",
                                             "type": "object",
                                             "description": "A link to a page of the site: a label and a route that starts with a slash.",
                                             "properties": {
                                                 "label": {
+                                                    "title": "Label",
+                                                    "description": "Label for the change of the portal.",
                                                     "type": "string",
                                                     "maxLength": 80,
                                                     "example": "Wijzigen"
                                                 },
                                                 "labels": {
+                                                    "title": "Labels",
+                                                    "description": "Labels for the change of the portal.",
                                                     "type": "object",
                                                     "additionalProperties": {
                                                         "type": "string"
@@ -5400,6 +5648,8 @@
                                                     }
                                                 },
                                                 "route": {
+                                                    "title": "Route",
+                                                    "description": "Route for the change of the portal.",
                                                     "type": "string",
                                                     "maxLength": 200,
                                                     "pattern": "^/",
@@ -5419,11 +5669,15 @@
                                 }
                             },
                             "note": {
+                                "title": "Note",
+                                "description": "Note for the facts check of the portal.",
                                 "type": "string",
                                 "maxLength": 300,
                                 "example": "Gegevens uit het Handelsregister."
                             },
                             "notes": {
+                                "title": "Notes",
+                                "description": "Notes for the facts check of the portal.",
                                 "type": "object",
                                 "additionalProperties": {
                                     "type": "string"
@@ -5443,27 +5697,37 @@
                             "type": "object",
                             "properties": {
                                 "title": {
+                                    "title": "Title",
+                                    "description": "Title for the overview aside of the portal.",
                                     "type": "string",
                                     "maxLength": 80,
                                     "example": "Hulp nodig?"
                                 },
                                 "titles": {
+                                    "title": "Titles",
+                                    "description": "Titles for the overview aside of the portal.",
                                     "type": "object",
                                     "additionalProperties": {
                                         "type": "string"
                                     }
                                 },
                                 "text": {
+                                    "title": "Link text",
+                                    "description": "Link text for the overview aside of the portal.",
                                     "type": "string",
                                     "maxLength": 400
                                 },
                                 "texts": {
+                                    "title": "Texts",
+                                    "description": "Texts for the overview aside of the portal.",
                                     "type": "object",
                                     "additionalProperties": {
                                         "type": "string"
                                     }
                                 },
                                 "tone": {
+                                    "title": "Tone",
+                                    "description": "Tone for the overview aside of the portal.",
                                     "type": "string",
                                     "enum": [
                                         "",
@@ -5471,20 +5735,26 @@
                                     ]
                                 },
                                 "icon": {
+                                    "title": "Icon",
                                     "type": "string",
                                     "description": "An icon before the title, by its Material Design Icons name (ShieldCheck); a name the site does not know draws none (aside-note-icon).",
                                     "pattern": "^[A-Z][A-Za-z0-9]{1,48}$"
                                 },
                                 "link": {
+                                    "title": "Link",
                                     "type": "object",
                                     "description": "A link to a page of the site: a label and a route that starts with a slash.",
                                     "properties": {
                                         "label": {
+                                            "title": "Label",
+                                            "description": "Label for the link of the portal.",
                                             "type": "string",
                                             "maxLength": 80,
                                             "example": "Wijzigen"
                                         },
                                         "labels": {
+                                            "title": "Labels",
+                                            "description": "Labels for the link of the portal.",
                                             "type": "object",
                                             "additionalProperties": {
                                                 "type": "string"
@@ -5494,6 +5764,8 @@
                                             }
                                         },
                                         "route": {
+                                            "title": "Route",
+                                            "description": "Route for the link of the portal.",
                                             "type": "string",
                                             "maxLength": 200,
                                             "pattern": "^/",
@@ -5733,13 +6005,13 @@
                         "type": "object",
                         "description": "Where the operator keeps the contact persons of its clients. At a `nextcloud` sign-in the account is linked to the one contact whose address is the account's verified e-mail, and `contactId`, `clientId`, `clientOrganisation` and `organisationName` are written in the claim namespace `app`. No single match removes them (client-organisation-users; keepiq REQ-COS-007).",
                         "properties": {
-                            "app": {"type": "string", "description": "The claim namespace, the app that owns the contacts."},
-                            "register": {"type": "string", "description": "The register of contacts and clients."},
-                            "contactSchema": {"type": "string", "description": "The schema of a contact person."},
-                            "emailField": {"type": "string", "description": "The contact field holding the e-mail address."},
-                            "clientField": {"type": "string", "description": "The contact field holding the client's id."},
-                            "clientSchema": {"type": "string", "description": "The schema of a client, read for its name. Optional."},
-                            "nameField": {"type": "string", "description": "The client field holding its name. Default name."}
+                            "app": {"type": "string", "description": "The claim namespace, the app that owns the contacts.", "title": "App"},
+                            "register": {"type": "string", "description": "The register of contacts and clients.", "title": "Register"},
+                            "contactSchema": {"type": "string", "description": "The schema of a contact person.", "title": "Contact schema"},
+                            "emailField": {"type": "string", "description": "The contact field holding the e-mail address.", "title": "Email field"},
+                            "clientField": {"type": "string", "description": "The contact field holding the client's id.", "title": "Client field"},
+                            "clientSchema": {"type": "string", "description": "The schema of a client, read for its name. Optional.", "title": "Client schema"},
+                            "nameField": {"type": "string", "description": "The client field holding its name. Default name.", "title": "Name field"}
                         },
                         "example": {
                             "app": "pipelinq",
@@ -6041,16 +6313,18 @@
                                         "type": "object",
                                         "description": "A card with ways in the page shows but this instance does not offer, such as DigiD on a demo: a title, a text, a note and buttons that do nothing.",
                                         "properties": {
-                                            "title": {"type": "string"},
-                                            "text": {"type": "string"},
-                                            "note": {"type": "string"},
+                                            "title": {"type": "string", "title": "Title", "description": "Title for the unavailable of the portal."},
+                                            "text": {"type": "string", "title": "Link text", "description": "Link text for the unavailable of the portal."},
+                                            "note": {"type": "string", "title": "Note", "description": "Note for the unavailable of the portal."},
                                             "buttons": {
+                                                "title": "Buttons",
+                                                "description": "Buttons for the unavailable of the portal.",
                                                 "type": "array",
                                                 "items": {
                                                     "type": "object",
                                                     "properties": {
-                                                        "label": {"type": "string"},
-                                                        "icon": {"type": "string"}
+                                                        "label": {"type": "string", "title": "Label", "description": "Label for the buttons of the portal."},
+                                                        "icon": {"type": "string", "title": "Icon", "description": "Icon for the buttons of the portal."}
                                                     }
                                                 }
                                             }
@@ -6063,11 +6337,11 @@
                                         "items": {
                                             "type": "object",
                                             "properties": {
-                                                "tone": {"type": "string"},
-                                                "title": {"type": "string"},
-                                                "text": {"type": "string"},
-                                                "buttons": {"type": "array", "items": {"type": "object", "properties": {"label": {"type": "string"}, "href": {"type": "string"}}}},
-                                                "link": {"type": "object", "properties": {"label": {"type": "string"}, "href": {"type": "string"}}}
+                                                "tone": {"type": "string", "title": "Tone", "description": "Tone for the blocks of the portal."},
+                                                "title": {"type": "string", "title": "Title", "description": "Title for the blocks of the portal."},
+                                                "text": {"type": "string", "title": "Link text", "description": "Link text for the blocks of the portal."},
+                                                "buttons": {"type": "array", "items": {"type": "object", "properties": {"label": {"type": "string", "title": "Label", "description": "Label for the buttons of the portal."}, "href": {"type": "string", "title": "Link address", "description": "Link address for the buttons of the portal."}}}, "title": "Buttons", "description": "Buttons for the portal."},
+                                                "link": {"type": "object", "properties": {"label": {"type": "string", "title": "Label", "description": "Label for the link of the portal."}, "href": {"type": "string", "title": "Link address", "description": "Link address for the link of the portal."}}, "title": "Link", "description": "Link for the portal."}
                                             }
                                         }
                                     },
@@ -6098,24 +6372,25 @@
                                         "type": "object",
                                         "description": "The page the portal shows after Send me a sign-in link, in place of the one sentence under the form: a heading, an intro, the steps, help when no mail comes, a card with the address the link went to and a button to send it again after a minute, tiles and a line for staff. It shows the same page for a known and an unknown address. Empty keeps the sentence.",
                                         "properties": {
-                                            "title": {"type": "string", "description": "The heading, such as Kijk in je mail."},
-                                            "intro": {"type": "string", "description": "One or two sentences under the heading."},
-                                            "steps": {"type": "array", "description": "The numbered steps, each a title and a text.", "items": {"type": "object", "properties": {"title": {"type": "string"}, "text": {"type": "string"}}}},
-                                            "help": {"type": "object", "description": "What to do when no mail comes.", "properties": {"title": {"type": "string"}, "text": {"type": "string"}}},
+                                            "title": {"type": "string", "description": "The heading, such as Kijk in je mail.", "title": "Title"},
+                                            "intro": {"type": "string", "description": "One or two sentences under the heading.", "title": "Introduction"},
+                                            "steps": {"type": "array", "description": "The numbered steps, each a title and a text.", "items": {"type": "object", "properties": {"title": {"type": "string", "title": "Title", "description": "Title for the steps of the portal."}, "text": {"type": "string", "title": "Link text", "description": "Link text for the steps of the portal."}}}, "title": "Steps"},
+                                            "help": {"type": "object", "description": "What to do when no mail comes.", "properties": {"title": {"type": "string", "title": "Title", "description": "Title for the help of the portal."}, "text": {"type": "string", "title": "Link text", "description": "Link text for the help of the portal."}}, "title": "Help"},
                                             "card": {
+                                                "title": "Card",
                                                 "type": "object",
                                                 "description": "The card beside the steps. sentLine may name {time}, the time the link was asked for; resendWait names {time}, the wait left.",
                                                 "properties": {
-                                                    "title": {"type": "string"},
-                                                    "sentLine": {"type": "string"},
-                                                    "resend": {"type": "string"},
-                                                    "resendWait": {"type": "string"},
-                                                    "otherAddress": {"type": "string"},
-                                                    "note": {"type": "string"}
+                                                    "title": {"type": "string", "title": "Title", "description": "Title for the card of the portal."},
+                                                    "sentLine": {"type": "string", "title": "Sent line", "description": "Sent line for the card of the portal."},
+                                                    "resend": {"type": "string", "title": "Resend", "description": "Resend for the card of the portal."},
+                                                    "resendWait": {"type": "string", "title": "Resend wait", "description": "Resend wait for the card of the portal."},
+                                                    "otherAddress": {"type": "string", "title": "Other address", "description": "Other address for the card of the portal."},
+                                                    "note": {"type": "string", "title": "Note", "description": "Note for the card of the portal."}
                                                 }
                                             },
-                                            "tiles": {"type": "array", "description": "Tiles under the steps, each a title, a text and one link.", "items": {"type": "object", "properties": {"title": {"type": "string"}, "text": {"type": "string"}, "link": {"type": "object", "properties": {"label": {"type": "string"}, "href": {"type": "string"}}}}}},
-                                            "staffLink": {"type": "object", "description": "A line for staff with a link to where they work.", "properties": {"text": {"type": "string"}, "label": {"type": "string"}, "href": {"type": "string"}}}
+                                            "tiles": {"type": "array", "description": "Tiles under the steps, each a title, a text and one link.", "items": {"type": "object", "properties": {"title": {"type": "string", "title": "Title", "description": "Title for the tiles of the portal."}, "text": {"type": "string", "title": "Link text", "description": "Link text for the tiles of the portal."}, "link": {"type": "object", "properties": {"label": {"type": "string", "title": "Label", "description": "Label for the link of the portal."}, "href": {"type": "string", "title": "Link address", "description": "Link address for the link of the portal."}}, "title": "Link", "description": "Link for the tiles of the portal."}}}, "title": "Tiles"},
+                                            "staffLink": {"type": "object", "description": "A line for staff with a link to where they work.", "properties": {"text": {"type": "string", "title": "Link text", "description": "Link text for the staff link of the portal."}, "label": {"type": "string", "title": "Label", "description": "Label for the staff link of the portal."}, "href": {"type": "string", "title": "Link address", "description": "Link address for the staff link of the portal."}}, "title": "Staff link"}
                                         }
                                     },
                                     "layout": {"title": "Layout", "type": "string", "description": "split draws the side panel beside the sign-in cards on a wide screen, as the client portals' boards do. Empty keeps the cards alone."},
@@ -7781,10 +8056,12 @@
                                     "type": "object",
                                     "properties": {
                                         "label": {
+                                            "description": "Label for the trail of the page.",
                                             "title": "Words",
                                             "type": "string"
                                         },
                                         "route": {
+                                            "description": "Route for the trail of the page.",
                                             "title": "Route",
                                             "type": "string",
                                             "pattern": "^/(?!/)"
@@ -7818,16 +8095,19 @@
                                     "type": "object",
                                     "properties": {
                                         "from": {
+                                            "description": "From for the bands of the page.",
                                             "title": "First row",
                                             "type": "integer",
                                             "minimum": 0
                                         },
                                         "to": {
+                                            "description": "To for the bands of the page.",
                                             "title": "Row after the last",
                                             "type": "integer",
                                             "minimum": 1
                                         },
                                         "tone": {
+                                            "description": "Tone for the bands of the page.",
                                             "title": "Tone",
                                             "type": "string",
                                             "enum": [
@@ -7998,10 +8278,12 @@
                                     "type": "object",
                                     "properties": {
                                         "label": {
+                                            "description": "Label for the trail of the page.",
                                             "title": "Words",
                                             "type": "string"
                                         },
                                         "route": {
+                                            "description": "Route for the trail of the page.",
                                             "title": "Route",
                                             "type": "string",
                                             "pattern": "^/(?!/)"
@@ -8027,16 +8309,19 @@
                                     "type": "object",
                                     "properties": {
                                         "from": {
+                                            "description": "From for the bands of the page.",
                                             "title": "First row",
                                             "type": "integer",
                                             "minimum": 0
                                         },
                                         "to": {
+                                            "description": "To for the bands of the page.",
                                             "title": "Row after the last",
                                             "type": "integer",
                                             "minimum": 1
                                         },
                                         "tone": {
+                                            "description": "Tone for the bands of the page.",
                                             "title": "Tone",
                                             "type": "string",
                                             "enum": [
@@ -11544,7 +11829,7 @@
                                     "title": "Links",
                                     "type": "array",
                                     "description": "Words of the text or lines that link: the first occurrence of `text` links to `href` (site-relative or http(s)).",
-                                    "items": {"type": "object", "properties": {"text": {"type": "string"}, "href": {"type": "string"}}}
+                                    "items": {"type": "object", "properties": {"text": {"type": "string", "title": "Link text", "description": "Link text for the items of the portal form binding."}, "href": {"type": "string", "title": "Link address", "description": "Link address for the items of the portal form binding."}}, "title": "Items", "description": "Items for the portal form binding."}
                                 }
                             }
                         },

@@ -509,7 +509,7 @@ export default {
 		 * (REQ-PGW-006).
 		 *
 		 * @return {string} The state.
-		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-portal-edit-bar-must-be-launchpads-edit-bar-without-its-dashboard-controls-req-pgw-006
+		 * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-portal-edit-bar-must-be-launchpads-edit-bar-without-its-dashboard-controls-req-pgw-006
 		 */
 		draftState() {
 			const count = this.state.changes || 0
@@ -669,13 +669,13 @@ export default {
 		 *
 		 * @param {string} key The action's key.
 		 * @return {void}
-		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
+		 * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
 		 */
 		/**
 		 * Discard the draft once confirmed; the published page stays (REQ-PGW-006).
 		 *
 		 * @return {Promise<void>} Resolves when discarded or refused.
-		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-portal-edit-bar-must-be-launchpads-edit-bar-without-its-dashboard-controls-req-pgw-006
+		 * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-portal-edit-bar-must-be-launchpads-edit-bar-without-its-dashboard-controls-req-pgw-006
 		 */
 		async discard() {
 			this.confirmingDiscard = false
