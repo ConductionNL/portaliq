@@ -8,8 +8,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { metas } from '../src/site/widgets/index.js'
-import { catalogueOf, euros, hasPrices, quoteOf, word } from '../src/site/widgets/nlPlanCalculator/calculator.js'
 import { loaders } from '../src/site/widgets/loaders.js'
+import { catalogueOf, euros, hasPrices, quoteOf, word } from '../src/site/widgets/nlPlanCalculator/calculator.js'
 
 const rows = [
 	{ cells: { kind: 'plan', id: 'gemeente', label: 'Gemeente', cents: '300' } },
