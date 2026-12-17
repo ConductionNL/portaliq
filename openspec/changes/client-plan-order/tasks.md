@@ -1,7 +1,7 @@
 # Tasks: client plan order
 
-- [ ] 0. Decide design.md Q1 (package catalogue owner) and Q3 (a prospect's request). Nothing that shows a price starts before Q1.
-- [ ] 1. Calculator block reading the catalogue, monthly or yearly, with honest absence (REQ-CPO-001).
+- [x] 0. Decide design.md Q1 (package catalogue owner) and Q3 (a prospect's request). Nothing that shows a price starts before Q1. Decided 17 Dec 2026, see design.md.
+- [ ] 1. Calculator block reading the catalogue, monthly or yearly, with honest absence (REQ-CPO-001). Started: `PlanQuote` (lines, monthly sum, price per user, no quote for an unknown package or option) is built and unit tested; the block, the yearly term (Q5) and the catalogue contribution are open.
 - [ ] 2. Three-step environment request as a portal form with a summary aside and drafts (REQ-CPO-002). Interim on feat/client-portal-pages: mijn-commonground /bestellen and mijn-conduction /aanvragen write the request as a pipelinq ticket through `createRequest` (category Sales, no price), with the question block's new `wording`, `preset` and `initial` props. There is no platform order API.
 - [ ] 3. Order page on the current shillinq subscription, writing a shillinq sales order and a ticket (REQ-CPO-003), after Q4.
 - [ ] 4. Approval limit per organisation as configuration, waiting orders, approval by a second administrator (REQ-CPO-004). Started: `OrderApprovalRule` (decide over cents, approvers, mayApprove; no limit set places alone) is built and unit tested; configuration, waiting-order storage and the page are open.

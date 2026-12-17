@@ -42,3 +42,9 @@
   portal account for its own organisation, with the purchase number and the approvals.
 - **Q5. Yearly billing.** commonground/Plans offers 10% off for a yearly payment. Is that a price in
   the catalogue or a term on the subscription?
+
+## Decisions taken (17 Dec 2026)
+
+- **Q1 decided: the catalogue is read through the contribution collection `plans`, owned by shillinq (products and price lists).** Prices stay out of site configuration. Until shillinq contributes `plans`, the calculator shows no price (REQ-CPO-001, "The catalogue does not answer"). Boards keep their example prices.
+- **Q3 decided: a prospect's request lands as a pipelinq request of category Sales, as the interim pages already write it.** No lead is created and no account is made from the form. The administrator account of step 3 is a request answer, not a portal or platform account: the operator makes it when the ticket is carried out.
+- **Q5 left open on purpose:** the calculator sums monthly prices only. A yearly discount waits until the catalogue says whether it is a price or a term.
