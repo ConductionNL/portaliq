@@ -443,11 +443,10 @@ function comparableRoute(route) {
  * the same route (`?route=<route>`). Anything else is a different place.
  *
  * @param {string} url The address in the text.
- * @param {{app: string, collection: string, id: string}} link The row's record link.
- * @param {string} openRoute The route "Open" navigates to.
+ * @param {{link: {app: string, collection: string, id: string}, openRoute: string}} open The row's record link and the route "Open" navigates to.
  * @return {boolean}
  */
-function leadsWhereOpenLeads(url, link, openRoute) {
+function leadsWhereOpenLeads(url, { link, openRoute }) {
 	let parsed
 	try {
 		parsed = new URL(url)
@@ -571,7 +570,7 @@ export function bodyWithoutOpenLink(body, link, openRoute) {
 	if (typeof body !== 'string' || body === '' || !link?.id || !openRoute) {
 		return typeof body === 'string' ? body : ''
 	}
-	const isOpenTarget = (url) => leadsWhereOpenLeads(url, link, openRoute)
+	const isOpenTarget = (url) => leadsWhereOpenLeads(url, { link, openRoute })
 	const lines = []
 	for (const line of body.split('\n')) {
 		const shown = lineWithoutOpenLinks(line, isOpenTarget)

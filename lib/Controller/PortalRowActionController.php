@@ -50,11 +50,6 @@ use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCA\Portaliq\Kernel\Contracts\AttachedActionResolverInterface;
-use OCA\Portaliq\Kernel\Contracts\RequiredFieldsGuardInterface;
-use OCA\Portaliq\Kernel\Contracts\RowActionFilesInterface;
-use OCA\Portaliq\Kernel\Contracts\RowActionResolverInterface;
-use OCA\Portaliq\Kernel\Contracts\RowIdentifierInterface;
 
 /**
  * Serves the row-scoped endpoint action forward.
@@ -77,11 +72,7 @@ class PortalRowActionController extends Controller implements PortalProtected {
 	 * @param PortalObjectReaderInterface $reader The scoped single-object read.
 	 * @param PortalActionForwarderInterface $forwarder The signed server-to-server forward.
 	 * @param AuditTrailServiceInterface $auditor Records the forward.
-	 * @param AttachedActionResolverInterface $attachedActions The AttachedActionResolver helper.
-	 * @param RequiredFieldsGuardInterface $requiredFieldsGuard The RequiredFieldsGuard helper.
-	 * @param RowActionFilesInterface $rowActionFiles The RowActionFiles helper.
-	 * @param RowActionResolverInterface $rowActionResolver The RowActionResolver helper.
-	 * @param RowIdentifierInterface $rowIdentifier The RowIdentifier helper.
+	 * @param RowActionKit $kit The action, row, file and required-field helpers.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -90,11 +81,7 @@ class PortalRowActionController extends Controller implements PortalProtected {
 		private readonly PortalObjectReaderInterface $reader,
 		private readonly PortalActionForwarderInterface $forwarder,
 		private readonly AuditTrailServiceInterface $auditor,
-		private readonly AttachedActionResolverInterface $attachedActions,
-		private readonly RequiredFieldsGuardInterface $requiredFieldsGuard,
-		private readonly RowActionFilesInterface $rowActionFiles,
-		private readonly RowActionResolverInterface $rowActionResolver,
-		private readonly RowIdentifierInterface $rowIdentifier,
+		private readonly RowActionKit $kit,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -160,7 +147,7 @@ class PortalRowActionController extends Controller implements PortalProtected {
 			return $refusal;
 		}
 
-		$run->rowId = $this->rowIdentifier->idFor(row: $run->row, fallback: $run->requestedId);
+		$run->rowId = $this->kit->rowIdentifier->idFor(row: $run->row, fallback: $run->requestedId);
 		$body       = $this->forwardBody(run: $run);
 		if ($body === null) {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
@@ -184,7 +171,7 @@ class PortalRowActionController extends Controller implements PortalProtected {
 	 * @return JSONResponse The relayed answer, or 422 / 502.
 	 */
 	private function relayWithFiles(RowForwardRun $run, array $body): JSONResponse {
-		$files = $this->rowActionFiles->collect(action: $run->authorised['action'], request: $this->request);
+		$files = $this->kit->rowActionFiles->collect(action: $run->authorised['action'], request: $this->request);
 		if ($files['error'] !== null) {
 			return new JSONResponse(['error' => $files['error']], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
@@ -206,7 +193,7 @@ class PortalRowActionController extends Controller implements PortalProtected {
 	private function relay(RowForwardRun $run, array $body): JSONResponse {
 		// The action's required fields (REQ-SMF-024): refused before the audit
 		// and the forward.
-		$missing = $this->requiredFieldsGuard->refusal(action: $run->authorised['action'], body: $body['body']);
+		$missing = $this->kit->requiredFieldsGuard->refusal(action: $run->authorised['action'], body: $body['body']);
 		if ($missing !== null) {
 			return $missing;
 		}
@@ -264,7 +251,7 @@ class PortalRowActionController extends Controller implements PortalProtected {
 	 * @return JSONResponse|null The 409, or null when the row offers the action.
 	 */
 	private function notOffered(RowForwardRun $run): ?JSONResponse {
-		if ($this->rowActionResolver->rowMatches(action: $run->authorised['action'], row: $run->row) === false) {
+		if ($this->kit->rowActionResolver->rowMatches(action: $run->authorised['action'], row: $run->row) === false) {
 			return new JSONResponse(['error' => 'not_offered'], Http::STATUS_CONFLICT);
 		}
 
@@ -419,7 +406,7 @@ class PortalRowActionController extends Controller implements PortalProtected {
 	private function attachedMatch(array $contributions, array $subject, array $target, string $actionApp, string $actionId): ?array {
 		$collection = $target['collection'];
 		$collectionApp = $target['app'];
-		$action = $this->attachedActions->attachedAction(
+		$action = $this->kit->attachedActions->attachedAction(
 			contributions: $contributions,
 			collectionApp: $collectionApp,
 			collection: $collection,
@@ -447,7 +434,7 @@ class PortalRowActionController extends Controller implements PortalProtected {
 			return null;
 		}
 
-		$resolver = $this->rowActionResolver;
+		$resolver = $this->kit->rowActionResolver;
 		foreach (($contribution['actions'] ?? []) as $action) {
 			if (is_array($action) === true && ($action['id'] ?? '') === $actionId && $resolver->isEndpointRowAction(action: $action) === true) {
 				return $action;

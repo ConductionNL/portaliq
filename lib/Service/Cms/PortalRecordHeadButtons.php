@@ -105,18 +105,7 @@ class PortalRecordHeadButtons {
 		}
 
 		$one          = array_merge(['action' => $action], $words);
-		$translations = [];
-		foreach ($this->map(value: ($button['translations'] ?? null)) as $locale => $own) {
-			if (is_string($locale) === false || preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) !== 1 || is_array($own) === false) {
-				continue;
-			}
-
-			$ownWords = $this->buttonWords(words: $own);
-			if ($ownWords !== []) {
-				$translations[$locale] = $ownWords;
-			}
-		}
-
+		$translations = $this->buttonTranslations(translations: ($button['translations'] ?? null));
 		if ($translations !== []) {
 			$one['translations'] = $translations;
 		}
@@ -128,6 +117,29 @@ class PortalRecordHeadButtons {
 
 		return $one;
 	}//end button()
+
+	/**
+	 * A button's words per language, each language only when it has words.
+	 *
+	 * @param mixed $translations The button's `translations`.
+	 *
+	 * @return array<string, array<string, string>> The words by language.
+	 */
+	private function buttonTranslations(mixed $translations): array {
+		$out = [];
+		foreach ($this->map(value: $translations) as $locale => $own) {
+			if (is_string($locale) === false || preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) !== 1 || is_array($own) === false) {
+				continue;
+			}
+
+			$ownWords = $this->buttonWords(words: $own);
+			if ($ownWords !== []) {
+				$out[$locale] = $ownWords;
+			}
+		}
+
+		return $out;
+	}//end buttonTranslations()
 
 	/**
 	 * The words of a button or of one of its languages: `{label?, preset?}`,

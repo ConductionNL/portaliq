@@ -15,6 +15,7 @@ use OCA\Portaliq\Service\Search\AnonymousPublicationSearch;
 use OCA\Portaliq\Service\Search\SpellingSuggester;
 use OCA\Portaliq\Service\Search\SuggestionWordList;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
@@ -35,6 +36,9 @@ class SearchSuggestControllerTest extends TestCase {
 	 * @var list<string|null>
 	 */
 	private array $asked = [];
+
+	/** The term the request answers for `q`. */
+	private string $term = '';
 
 	/**
 	 * A controller over a real suggester, a word list and a search double.
@@ -61,14 +65,39 @@ class SearchSuggestControllerTest extends TestCase {
 		);
 
 		return new SearchSuggestController(
-			$this->createMock(IRequest::class),
+			$this->requestWithTerm(),
 			$portals,
 			new SpellingSuggester($words, $search)
 		);
 	}
 
+	/**
+	 * Ask the controller for a term: the term travels as the `q` query parameter.
+	 *
+	 * @param SearchSuggestController $controller The controller under test.
+	 * @param string                  $term       The term searched for.
+	 * @param string                  $portal     The portal slug.
+	 *
+	 * @return JSONResponse
+	 */
+	private function suggestFor(SearchSuggestController $controller, string $term, string $portal=''): JSONResponse {
+		$this->term = $term;
+		return $controller->suggest(portal: $portal);
+	}
+
+	/**
+	 * A request that answers the `q` parameter with the current term.
+	 *
+	 * @return IRequest
+	 */
+	private function requestWithTerm(): IRequest {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnCallback(fn (): string => $this->term);
+		return $request;
+	}
+
 	public function testTheRouteAnswersSuggestionAndCount(): void {
-		$response = $this->controller(site: ['slug' => 'zuiddrecht'])->suggest(portal: 'zuiddrecht', q: 'hondenbelasing');
+		$response = $this->suggestFor(controller: $this->controller(site: ['slug' => 'zuiddrecht']), term: 'hondenbelasing', portal: 'zuiddrecht');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(['suggestion' => 'hondenbelasting', 'results' => 3], $response->getData());
@@ -76,20 +105,20 @@ class SearchSuggestControllerTest extends TestCase {
 	}
 
 	public function testACorrectionThatFindsNothingAnswersNull(): void {
-		$response = $this->controller(site: ['slug' => 'zuiddrecht'], totals: [])->suggest(portal: 'zuiddrecht', q: 'hondenbelasing');
+		$response = $this->suggestFor(controller: $this->controller(site: ['slug' => 'zuiddrecht'], totals: []), term: 'hondenbelasing', portal: 'zuiddrecht');
 
 		$this->assertSame(['suggestion' => null, 'results' => 0], $response->getData());
 	}
 
 	public function testAnUnknownPortalIsNotFound(): void {
-		$response = $this->controller(site: null)->suggest(portal: 'nergens', q: 'hondenbelasing');
+		$response = $this->suggestFor(controller: $this->controller(site: null), term: 'hondenbelasing', portal: 'nergens');
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 		$this->assertSame(['suggestion' => null, 'results' => 0], $response->getData());
 	}
 
 	public function testAnEmptyPortalLetsTheHostDecide(): void {
-		$this->controller(site: ['slug' => 'zuiddrecht'])->suggest(q: 'hondenbelasing');
+		$this->suggestFor(controller: $this->controller(site: ['slug' => 'zuiddrecht']), term: 'hondenbelasing');
 
 		$this->assertSame([null], $this->asked);
 	}
@@ -97,8 +126,8 @@ class SearchSuggestControllerTest extends TestCase {
 	public function testAnEmptyOrOverlongTermAnswersNull(): void {
 		$controller = $this->controller(site: ['slug' => 'zuiddrecht']);
 
-		$this->assertSame(['suggestion' => null, 'results' => 0], $controller->suggest(portal: 'zuiddrecht', q: '  ')->getData());
-		$this->assertSame(['suggestion' => null, 'results' => 0], $controller->suggest(portal: 'zuiddrecht', q: str_repeat('a', 201))->getData());
+		$this->assertSame(['suggestion' => null, 'results' => 0], $this->suggestFor(controller: $controller, term: '  ', portal: 'zuiddrecht')->getData());
+		$this->assertSame(['suggestion' => null, 'results' => 0], $this->suggestFor(controller: $controller, term: str_repeat('a', 201), portal: 'zuiddrecht')->getData());
 	}
 
 	public function testAFailingSuggesterAnswersNullRatherThanFailing(): void {
@@ -110,11 +139,11 @@ class SearchSuggestControllerTest extends TestCase {
 		$search->method('search')->willThrowException(new \RuntimeException('index down'));
 
 		$controller = new SearchSuggestController(
-			$this->createMock(IRequest::class),
+			$this->requestWithTerm(),
 			$portals,
 			new SpellingSuggester($words, $search)
 		);
-		$response = $controller->suggest(portal: 'zuiddrecht', q: 'hondenbelasing');
+		$response = $this->suggestFor(controller: $controller, term: 'hondenbelasing', portal: 'zuiddrecht');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(['suggestion' => null, 'results' => 0], $response->getData());

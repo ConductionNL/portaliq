@@ -602,6 +602,16 @@ class PortaliqToolProvider implements IMcpToolProvider {
 	 * @return list<array<string, mixed>> Descriptors.
 	 */
 	private static function catalogue(): array {
+		return array_merge(self::directTools(), self::approvedTools());
+	}//end catalogue()
+
+	/**
+	 * The tools that act without a separate approval: read traffic, change
+	 * content and regions, and apply a theme.
+	 *
+	 * @return list<array<string, mixed>> The tool descriptors.
+	 */
+	private static function directTools(): array {
 		$text = ['type' => 'string'];
 		return [
 			[
@@ -676,6 +686,18 @@ class PortaliqToolProvider implements IMcpToolProvider {
 				'idempotentHint' => true,
 				'codePath' => 'PortalThemeController::update',
 			],
+		];
+	}//end directTools()
+
+	/**
+	 * The tools that act only after a person approves: publish a page, send a
+	 * portal message and revoke an organisation's sessions.
+	 *
+	 * @return list<array<string, mixed>> The tool descriptors.
+	 */
+	private static function approvedTools(): array {
+		$text = ['type' => 'string'];
+		return [
 			[
 				'id' => 'portaliq.publishPortalPage',
 				'name' => 'Publish portal page',
@@ -716,5 +738,5 @@ class PortaliqToolProvider implements IMcpToolProvider {
 				'codePath' => 'SessionAdminController::revokeOrganisation',
 			],
 		];
-	}//end catalogue()
+	}//end approvedTools()
 }//end class

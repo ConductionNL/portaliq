@@ -52,7 +52,9 @@
 		"tokens": {
 			"--nldesign-color-header-background": "#ffffff",
 			"--nldesign-color-header-text": "#262d30",
-			"--nldesign-color-page-background": "#f5f7fa"
+			"--nldesign-color-page-background": "#f5f7fa",
+			"--nldesign-website-header-band": "light",
+			"--nldesign-website-header-link-color": "#006b99"
 		},
 		"texts": {
 			"en": {

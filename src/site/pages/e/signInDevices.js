@@ -61,12 +61,10 @@ export function deviceTitle(device, t) {
  * A moment as "today 07:58" or "28 November 20:12" in the reader's language.
  *
  * @param {string} value An ISO date-time.
- * @param {string} locale The reader's locale.
- * @param {(key: string, vars?: object) => string} t The translator.
- * @param {Date} today Today.
+ * @param {{locale: string, t: (key: string, vars?: object) => string, today: Date}} reader The reader's locale, the translator and today.
  * @return {string} The moment, or '' when it does not parse.
  */
-function moment(value, locale, t, today) {
+function moment(value, { locale, t, today }) {
 	const time = Date.parse(value || '')
 	if (Number.isNaN(time)) {
 		return ''
@@ -100,7 +98,7 @@ function moment(value, locale, t, today) {
  * @spec openspec/changes/archive/2026-12-05-sign-out-on-a-device/specs/portal-ways-in/spec.md#requirement-a-resident-sees-where-they-are-signed-in-and-signs-a-device-out-req-iwi-015
  */
 export function deviceMeta(row, t, locale, today = new Date()) {
-	const when = moment(row?.lastActive, locale, t, today)
+	const when = moment(row?.lastActive, { locale, t, today })
 	const date = dayInYear(row?.signedIn, locale, today)
 	if (when && date && row?.way === EMAIL_LINK) {
 		return t('Last active {when} · signed in with the link of {date}', {

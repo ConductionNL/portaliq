@@ -122,30 +122,14 @@ class PortalBlockNotes {
 			$one['app'] = $app;
 		}
 
-		$one   = array_merge($one, $words);
-		$link  = $this->link(words: $note);
-		$route = $this->text(value: ($link['route'] ?? ''), length: self::TEXT_LENGTH);
-		if (isset($one['label']) === true && preg_match('#^/(?!/)[^\s]*$#', $route) === 1) {
-			$one['route'] = $route;
-		}
-
-		// Without a route, a label may name the button that opens a call to
-		// action of the page (`action`, board kvk/PtStatus "Vraag stellen").
-		$action = $this->text(value: ($note['action'] ?? ''), length: self::LABEL_LENGTH);
-		if (isset($one['route']) === false && isset($one['label']) === true && preg_match('/^[A-Za-z][A-Za-z0-9_]{0,63}$/', $action) === 1) {
-			$one['action'] = $action;
-		}
-
-		if (isset($one['route']) === false && isset($one['action']) === false) {
-			unset($one['label']);
-		}
-
-		$one = array_merge(
+		$one     = $this->pointing(note: $note, one: array_merge($one, $words));
+		$figures = new BlockNoteFigures();
+		$one     = array_merge(
 			$one,
 			$this->placing(note: $note),
-			$this->filling(note: $note),
+			$figures->filling(note: $note),
 			array_filter(['widget' => $widget]),
-			$this->counting(note: $note)
+			$figures->counting(note: $note)
 		);
 
 		$translations = $this->translations(translations: ($note['translations'] ?? null));
@@ -155,6 +139,39 @@ class PortalBlockNotes {
 
 		return $one;
 	}//end note()
+
+	/**
+	 * Where a note's label points: a `route` on the portal, else the
+	 * `action` that opens a call to action of the page; a label that points
+	 * nowhere is dropped.
+	 *
+	 * @param array<string, mixed> $note The note as stored.
+	 * @param array<string, mixed> $one  The note so far, with its words.
+	 *
+	 * @return array<string, mixed> The note with its route or action.
+	 */
+	private function pointing(array $note, array $one): array {
+		if (isset($one['label']) === false) {
+			return $one;
+		}
+
+		$route = $this->text(value: ($this->link(words: $note)['route'] ?? ''), length: self::TEXT_LENGTH);
+		if (preg_match('#^/(?!/)[^\s]*$#', $route) === 1) {
+			$one['route'] = $route;
+			return $one;
+		}
+
+		// Without a route, a label may name the button that opens a call to
+		// action of the page (`action`, board kvk/PtStatus "Vraag stellen").
+		$action = $this->text(value: ($note['action'] ?? ''), length: self::LABEL_LENGTH);
+		if (preg_match('/^[A-Za-z][A-Za-z0-9_]{0,63}$/', $action) === 1) {
+			$one['action'] = $action;
+			return $one;
+		}
+
+		unset($one['label']);
+		return $one;
+	}//end pointing()
 
 	/**
 	 * Where the note stands: the block's `type` when the note is for one
@@ -223,177 +240,7 @@ class PortalBlockNotes {
 		return $out;
 	}//end placing()
 
-	/**
-	 * How a side-column note is filled from the open record: `fromRecord`
-	 * and the `term` it counts (`from`, one field or a list
-	 * tried in order, `until`, and `endedField`, filled once the record has
-	 * ended). Each only when well formed, and none
-	 * unless the note is filled from the record.
-	 *
-	 * @param array<string, mixed> $note The note as stored.
-	 *
-	 * @return array<string, mixed> The settings that are set.
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-note-in-the-side-column-may-be-filled-from-the-open-record
-	 */
-	private function filling(array $note): array {
-		if (($note['fromRecord'] ?? null) !== true) {
-			return [];
-		}
 
-		$out = ['fromRecord' => true];
-
-		// The figure as a line with a bar of the term (board kvk/PtStatus Termijn).
-		if (($note['figureDisplay'] ?? null) === 'bar') {
-			$out['figureDisplay'] = 'bar';
-		}
-
-		$term = ($note['term'] ?? null);
-		if (is_array($term) === false) {
-			return $out;
-		}
-
-		$from  = array_values(
-			array_filter(
-				(array) ($term['from'] ?? []),
-				fn (mixed $field): bool => is_string($field) === true && $this->isField(name: $field) === true
-			)
-		);
-		$until = ($term['until'] ?? null);
-		if ($from !== [] && is_string($until) === true && $this->isField(name: $until) === true) {
-			$out['term'] = ['from' => array_slice($from, 0, 4), 'until' => $until];
-			$ended       = ($term['endedField'] ?? null);
-			if (is_string($ended) === true && $this->isField(name: $ended) === true) {
-				$out['term']['endedField'] = $ended;
-			}
-		}
-
-		return $out;
-	}//end filling()
-
-	/**
-	 * The placeholders the note counts over its collection's rows on the
-	 * page, well formed: `counts: {name: {where?: {field, in}, since?:
-	 * {field, period: month}, average?: {from, to}, mean?: {field}}}` (board
-	 * conduction/PtTickets "Deze maand"; `average` reads the mean time
-	 * between two moments of the rows, "Reactietijd"; `mean` the mean of a
-	 * number, "Tevredenheid").
-	 * A count with a malformed part is left out.
-	 *
-	 * @param array<string, mixed> $note The note as stored.
-	 *
-	 * @return array<string, mixed> `['counts' => ...]`, or nothing.
-	 *
-	 * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
-	 */
-	private function counting(array $note): array {
-		$counts = ($note['counts'] ?? null);
-		if (is_array($counts) === false || array_is_list($counts) === true) {
-			return [];
-		}
-
-		$out = [];
-		foreach (array_slice($counts, 0, 8, true) as $name => $count) {
-			$one = $this->count(name: $name, count: $count);
-			if ($one !== null) {
-				$out[$name] = $one;
-			}
-		}
-
-		if ($out === []) {
-			return [];
-		}
-
-		return ['counts' => $out];
-	}//end counting()
-
-	/**
-	 * One count, or null when its name or a part is malformed.
-	 *
-	 * @param mixed $name  The placeholder name.
-	 * @param mixed $count The count as stored.
-	 *
-	 * @return array<string, mixed>|null The count.
-	 */
-	private function count(mixed $name, mixed $count): ?array {
-		if (is_string($name) === false || preg_match('/^[A-Za-z][A-Za-z0-9_]{0,31}$/', $name) !== 1 || is_array($count) === false) {
-			return null;
-		}
-
-		$one = [];
-		if (array_key_exists('where', $count) === true) {
-			$where = $count['where'];
-			if (is_array($where) === false
-				|| is_string(($where['field'] ?? null)) === false
-				|| $this->isField(name: $where['field']) === false
-				|| is_array(($where['in'] ?? null)) === false
-				|| $where['in'] === []
-			) {
-				return null;
-			}
-
-			$values       = array_map(
-				fn (mixed $value): string => match (is_scalar($value)) {
-					true => (string) $value,
-					false => '',
-				},
-				array_slice(array_values($where['in']), 0, 12)
-			);
-			$one['where'] = ['field' => $where['field'], 'in' => $values];
-		}
-
-		if (array_key_exists('since', $count) === true) {
-			$since = $count['since'];
-			if (is_array($since) === false
-				|| is_string(($since['field'] ?? null)) === false
-				|| $this->isField(name: $since['field']) === false
-				|| ($since['period'] ?? null) !== 'month'
-			) {
-				return null;
-			}
-
-			$one['since'] = ['field' => $since['field'], 'period' => 'month'];
-		}
-
-		if (array_key_exists('average', $count) === true) {
-			$average = $count['average'];
-			if (is_array($average) === false
-				|| is_string(($average['from'] ?? null)) === false
-				|| is_string(($average['to'] ?? null)) === false
-				|| $this->isField(name: $average['from']) === false
-				|| $this->isField(name: $average['to']) === false
-			) {
-				return null;
-			}
-
-			$one['average'] = ['from' => $average['from'], 'to' => $average['to']];
-		}
-
-		if (array_key_exists('mean', $count) === true) {
-			$mean = $count['mean'];
-			if (is_array($mean) === false
-				|| is_string(($mean['field'] ?? null)) === false
-				|| $this->isField(name: $mean['field']) === false
-			) {
-				return null;
-			}
-
-			$one['mean'] = ['field' => $mean['field']];
-		}
-
-		return $one;
-	}//end count()
-
-	/**
-	 * Whether a name is a field name a record may carry.
-	 *
-	 * @param string $name The name.
-	 *
-	 * @return bool True for a field name.
-	 */
-	private function isField(string $name): bool {
-		return preg_match('/^[A-Za-z_][A-Za-z0-9_]{0,79}$/', $name) === 1;
-	}//end isField()
 
 	/**
 	 * The words of a note or of one of its languages: `{title?, text?, label?}`.

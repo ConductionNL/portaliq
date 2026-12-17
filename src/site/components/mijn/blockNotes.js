@@ -616,11 +616,10 @@ export function noteForRecord(
 		return null
 	}
 	if (note.fromRecord !== true) {
-		return noteForViewer(
-			note,
-			viewerValues(viewer, mandates, locale, address, bsn),
+		return noteForViewer(note, {
+			values: viewerValues(viewer, mandates, locale, address, bsn),
 			locale,
-		)
+		})
 	}
 	if (!record) {
 		return null
@@ -676,7 +675,7 @@ export function noteForRecord(
 			out.progress = progress
 		}
 	}
-	const shaped = withLineShape(out, note.display, lines)
+	const shaped = withLineShape(out, { display: note.display, lines })
 	// A person note whose person the record does not name draws nothing.
 	return note.display === 'person' && !shaped.person ? null : shaped
 }
@@ -749,13 +748,14 @@ export function notesAsk(notes, name) {
  * `parts` of a one-sentence text.
  *
  * @param {object} note The note in the page language.
- * @param {{viewer: string, mandates: string, address: string, bsn: string}} values The person's name, whom they act for, their address and their masked BSN.
- * @param {string} locale The page language.
+ * @param {object} filling What fills the placeholders.
+ * @param {{viewer: string, mandates: string, address: string, bsn: string}} filling.values The person's name, whom they act for, their address and their masked BSN.
+ * @param {string} filling.locale The page language.
  * @return {object|null} The note to draw.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-name-whom-the-person-acts-for
  */
-function noteForViewer(note, values, locale) {
+function noteForViewer(note, { values, locale }) {
 	const text = String(note.text || '')
 	const fills = /\{(viewer|mandates|address|bsn)\}/.test(text)
 	if (!DISPLAYS.includes(note.display) && !fills) {
@@ -779,10 +779,10 @@ function noteForViewer(note, values, locale) {
 	}
 	const lines = kept.map((line) => filledLine(line, values, locale))
 	out.text = lines.join('\n')
-	const shaped = withLineShape(out, note.display, lines)
+	const shaped = withLineShape(out, { display: note.display, lines })
 	const emphasis = Array.isArray(note.emphasis) ? note.emphasis : []
 	if (emphasis.length > 0 && !shaped.rows && !shaped.terms && !shaped.lines) {
-		shaped.parts = partsOf(kept[0], values, emphasis)
+		shaped.parts = partsOf(kept[0], { values, emphasis })
 	}
 	return shaped
 }
@@ -793,11 +793,10 @@ function noteForViewer(note, values, locale) {
  * {text: 'J. van Dam', strong: true}, {text: '.'}]`.
  *
  * @param {string} line The line with its placeholders.
- * @param {Record<string, string>} values The values by name.
- * @param {Array<string>} emphasis The placeholders whose values are bold.
+ * @param {{values: Record<string, string>, emphasis: Array<string>}} fill The values by name and the placeholders whose values are bold.
  * @return {Array<{text: string, strong?: boolean}>}
  */
-function partsOf(line, values, emphasis) {
+function partsOf(line, { values, emphasis }) {
 	const parts = []
 	let at = 0
 	for (const match of line.matchAll(PLACEHOLDER)) {
@@ -827,11 +826,10 @@ function partsOf(line, values, emphasis) {
  * lines read as a list.
  *
  * @param {object} out The note so far.
- * @param {string} display The note's display.
- * @param {Array<string>} lines The filled lines.
+ * @param {{display: string, lines: Array<string>}} shape The note's display and its filled lines.
  * @return {object} The note.
  */
-function withLineShape(out, display, lines) {
+function withLineShape(out, { display, lines }) {
 	const split = (line) => {
 		const [head, ...rest] = line.split(' | ')
 		return { head: head.trim(), sub: rest.join(' | ').trim() }

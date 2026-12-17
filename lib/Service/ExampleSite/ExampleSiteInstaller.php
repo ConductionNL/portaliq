@@ -271,77 +271,63 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	 */
 	private function withInstalledForms(string $schema, ExampleSiteInstallRun $run): void {
 		if ($schema === 'form') {
-			$run->site['pages'] = $this->withFormIds(pages: $run->site['pages'], forms: $this->rows->keyed(schema: 'form', slug: $run->slug));
+			$run->site['pages'] = $this->withPlacedIds(
+				pages: $run->site['pages'],
+				widgetKey: 'form',
+				keyProp: 'formKey',
+				idProp: 'formId',
+				installed: $this->rows->keyed(schema: 'form', slug: $run->slug)
+			);
 		}
 
 		if ($schema === 'sharedBlock') {
-			$run->site['pages'] = $this->withBlockIds(pages: $run->site['pages'], blocks: $this->rows->keyed(schema: 'sharedBlock', slug: $run->slug));
+			$run->site['pages'] = $this->withPlacedIds(
+				pages: $run->site['pages'],
+				widgetKey: 'sharedBlock',
+				keyProp: 'blockKey',
+				idProp: 'block',
+				installed: $this->rows->keyed(schema: 'sharedBlock', slug: $run->slug)
+			);
 		}
 	}//end withInstalledForms()
 
 	/**
-	 * The pages with each `sharedBlock` placement's `blockKey` (the block's
-	 * title) written as the installed block's id, which is what the content
-	 * API expands. A key that names no block leaves the placement without
-	 * one: it then draws nothing, and the install proof names the loss.
+	 * The pages with each placement of a widget's key written as the
+	 * installed object's id: a `sharedBlock`'s `blockKey` (the block's title)
+	 * as `block`, which the content API expands, and a `form` block's
+	 * `formKey` as `formId`. A key that names no installed object leaves the
+	 * placement without an id: a block then draws nothing and a form cannot
+	 * send, and the install proof names the loss.
 	 *
-	 * @param array<int, array<string, mixed>>   $pages  The declared pages.
-	 * @param array<string, array<string, mixed>> $blocks The organisation's blocks, by title.
+	 * @param array<int, array<string, mixed>>    $pages     The declared pages.
+	 * @param string                              $widgetKey The widget whose placements are filled in.
+	 * @param string                              $keyProp   The prop that names the object.
+	 * @param string                              $idProp    The prop that gets the installed id.
+	 * @param array<string, array<string, mixed>> $installed The installed objects, by key.
 	 *
 	 * @return array<int, array<string, mixed>> The pages to install.
 	 *
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-an-example-site-may-ship-a-shared-block-and-place-it-by-its-title
-	 */
-	private function withBlockIds(array $pages, array $blocks): array {
-		foreach ($pages as $p => $page) {
-			foreach ((array)($page['body']['widgets'] ?? []) as $w => $widget) {
-				$key = $widget['props']['blockKey'] ?? null;
-				if (($widget['widgetKey'] ?? '') !== 'sharedBlock' || is_string($key) === false) {
-					continue;
-				}
-
-				unset($pages[$p]['body']['widgets'][$w]['props']['blockKey']);
-				$block = ($blocks[$key] ?? null);
-				if (is_array($block) === true) {
-					$pages[$p]['body']['widgets'][$w]['props']['block'] = $this->store->idOf(row: $block);
-				}
-			}
-		}
-
-		return $pages;
-	}//end withBlockIds()
-
-	/**
-	 * The pages with each `form` block's `formKey` written as the installed form's `formId`.
-	 *
-	 * A key that names no installed form leaves the block without a form id: it
-	 * then shows its fields but cannot send them, which the install proof reports.
-	 *
-	 * @param array<int, array<string, mixed>>   $pages The declared pages.
-	 * @param array<string, array<string, mixed>> $forms The installed forms, by external reference.
-	 *
-	 * @return array<int, array<string, mixed>> The pages to install.
-	 *
 	 * @spec openspec/specs/example-site/spec.md#requirement-an-example-site-can-ship-a-form-with-the-page-that-shows-it
 	 */
-	private function withFormIds(array $pages, array $forms): array {
+	private function withPlacedIds(array $pages, string $widgetKey, string $keyProp, string $idProp, array $installed): array {
 		foreach ($pages as $p => $page) {
 			foreach ((array)($page['body']['widgets'] ?? []) as $w => $widget) {
-				$key = $widget['props']['formKey'] ?? null;
-				if (($widget['widgetKey'] ?? '') !== 'form' || is_string($key) === false) {
+				$key = $widget['props'][$keyProp] ?? null;
+				if (($widget['widgetKey'] ?? '') !== $widgetKey || is_string($key) === false) {
 					continue;
 				}
 
-				unset($pages[$p]['body']['widgets'][$w]['props']['formKey']);
-				$form = ($forms[$key] ?? null);
-				if (is_array($form) === true) {
-					$pages[$p]['body']['widgets'][$w]['props']['formId'] = $this->store->idOf(row: $form);
+				unset($pages[$p]['body']['widgets'][$w]['props'][$keyProp]);
+				$object = ($installed[$key] ?? null);
+				if (is_array($object) === true) {
+					$pages[$p]['body']['widgets'][$w]['props'][$idProp] = $this->store->idOf(row: $object);
 				}
 			}
 		}
 
 		return $pages;
-	}//end withFormIds()
+	}//end withPlacedIds()
 
 	/**
 	 * Read the instance back and fill in what arrived, what is missing and

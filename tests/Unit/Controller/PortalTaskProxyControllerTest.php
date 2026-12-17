@@ -15,6 +15,7 @@ use OCA\Portaliq\Contribution\PortalContributionRegistry;
 use OCA\Portaliq\Controller\ContributionController;
 use OCA\Portaliq\Service\CitizenWriteRecorder;
 use OCA\Portaliq\Controller\PortalTaskProxyController;
+use OCA\Portaliq\Controller\TaskCompletionLedger;
 use OCA\Portaliq\Service\AuditTrailService;
 use OCA\Portaliq\Service\NotificationDispatchService;
 use OCA\Portaliq\Service\PortalActionForwarder;
@@ -92,6 +93,7 @@ use OCA\Portaliq\Service\WriteRefusal;
  * @spec openspec/specs/supplier-portal/spec.md#automatic-ontvangstbevestiging-on-a-successful-create-action
  * @spec openspec/specs/supplier-portal/spec.md#proof-of-receipt-log-satisfying-the-wmebv-burden-of-proof
  * @uses   \OCA\Portaliq\Contribution\PortalHiddenFields
+ * @uses   \OCA\Portaliq\Controller\TaskAnswerRequest
  */
 class PortalTaskProxyControllerTest extends TestCase {
 	private const SUBJECT = ['subjectRef' => 's1', 'audience' => 'client', 'organisation' => 'org-1', 'trust' => 'substantial', 'jti' => 'jti-1'];
@@ -768,9 +770,11 @@ class PortalTaskProxyControllerTest extends TestCase {
 			$request,
 			$session,
 			$gateway,
-			($auditor ?? $this->createMock(AuditTrailService::class)),
-			($receiptService ?? $this->receiptMock()),
-			($recorder ?? $this->recorder()),
+			new TaskCompletionLedger(
+				($auditor ?? $this->createMock(AuditTrailService::class)),
+				($receiptService ?? $this->receiptMock()),
+				($recorder ?? $this->recorder())
+			),
 			$this->l10n()
 		);
 	}//end controllerWithRequest()

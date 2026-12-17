@@ -38,6 +38,10 @@ export default {
 		'E-mail address': 'E-mailadres',
 		"Comes from your organisation's account.":
 			'Komt uit het account van je organisatie.',
+		Job: 'Functie',
+		'Phone for outages': 'Telefoon voor storingen',
+		'Kept by your contact at the operator. Ask them to change it.':
+			'Bijgehouden door je contactpersoon bij de beheerder. Vraag hem of haar om een wijziging.',
 		// site-nlds-widget-palette T9: a Mijn omgeving widget, signed out
 		'Sign in to see this.': 'Log in om dit te zien.',
 		'Sign in': 'Inloggen',
@@ -306,6 +310,10 @@ export default {
 		'E-mail address': 'E-mail address',
 		"Comes from your organisation's account.":
 			"Comes from your organisation's account.",
+		Job: 'Job',
+		'Phone for outages': 'Phone for outages',
+		'Kept by your contact at the operator. Ask them to change it.':
+			'Kept by your contact at the operator. Ask them to change it.',
 		'Sign in to see this.': 'Sign in to see this.',
 		'Sign in': 'Sign in',
 		'There is nothing to show here yet.': 'There is nothing to show here yet.',
@@ -565,6 +573,10 @@ export default {
 		'E-mail address': 'Adresse e-mail',
 		"Comes from your organisation's account.":
 			'Vient du compte de votre organisation.',
+		Job: 'Fonction',
+		'Phone for outages': 'Téléphone pour les pannes',
+		'Kept by your contact at the operator. Ask them to change it.':
+			"Tenu à jour par votre contact chez l'opérateur. Demandez-lui de le modifier.",
 		'Sign in to see this.': 'Connectez-vous pour voir ceci.',
 		'Sign in': 'Se connecter',
 		'There is nothing to show here yet.': "Il n'y a encore rien à afficher ici.",
@@ -831,6 +843,10 @@ export default {
 		'E-mail address': 'E-Mail-Adresse',
 		"Comes from your organisation's account.":
 			'Kommt aus dem Konto Ihrer Organisation.',
+		Job: 'Funktion',
+		'Phone for outages': 'Telefon für Störungen',
+		'Kept by your contact at the operator. Ask them to change it.':
+			'Gepflegt von Ihrer Kontaktperson beim Betreiber. Bitten Sie sie um eine Änderung.',
 		'Sign in to see this.': 'Melden Sie sich an, um dies zu sehen.',
 		'Sign in': 'Anmelden',
 		'There is nothing to show here yet.': 'Hier gibt es noch nichts anzuzeigen.',

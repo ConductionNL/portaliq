@@ -141,11 +141,10 @@ function localMoment(value) {
  * with two times or across two days (board FormNotAvailable 1).
  *
  * @param {object} unavailable The situation.
- * @param {object} words The words.
- * @param {string} locale The locale.
+ * @param {{words: object, locale: string}} reading The words and the locale.
  * @return {string} The sentence, or '' when the window cannot be read.
  */
-function maintenanceLine(unavailable, words, locale) {
+function maintenanceLine(unavailable, { words, locale }) {
 	const from = localMoment(unavailable.from)
 	const until = localMoment(unavailable.until)
 	if (!from || !until) {
@@ -310,7 +309,7 @@ function maintenanceView(unavailable, words, lang) {
 	return viewOf('maintenance', {
 		title: words.maintenanceTitle,
 		lines: [
-			maintenanceLine(unavailable, words, lang),
+			maintenanceLine(unavailable, { words, locale: lang }),
 			String(unavailable.text || '').trim(),
 		],
 		note: maintenanceNote(unavailable, words),
