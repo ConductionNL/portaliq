@@ -43,7 +43,6 @@ use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\CitizenCaseDocumentsInterface;
 use OCA\Portaliq\Kernel\Contracts\CitizenDocumentUploadInterface;
 use OCA\Portaliq\Kernel\Contracts\CitizenWritableSetResolverInterface;
-use OCA\Portaliq\Kernel\Contracts\CitizenWriteConfigNormaliserInterface;
 use OCA\Portaliq\Kernel\Contracts\CitizenWriteRecorderInterface;
 use OCA\Portaliq\Kernel\Contracts\CitizenWriteThrottleInterface;
 use OCA\Portaliq\Kernel\Contracts\MandatedCaseReaderInterface;
@@ -87,21 +86,18 @@ use Psr\Log\LoggerInterface;
 class CitizenCaseController extends Controller implements PortalProtected {
 
 	/**
-	 * The field names a citizen write declaration may configure, with the
-	 * name used when it does not.
-	 *
-	 * @var array<string, string>
-	 */
-	private const WRITE_CONFIG_DEFAULTS = [
-		'statusField' => 'status',
-		'recordField' => 'portalWrites',
-	];
-	/**
 	 * The lazily built action lookup, see writeActions().
 	 *
 	 * @var CitizenWriteActionFinder|null
 	 */
 	private ?CitizenWriteActionFinder $writeActions = null;
+
+	/**
+	 * Builds the data and events of a write.
+	 *
+	 * @var CaseWriteData
+	 */
+	private readonly CaseWriteData $data;
 
 
 	/**
@@ -149,6 +145,7 @@ class CitizenCaseController extends Controller implements PortalProtected {
 		private readonly CasePageReaders $pages = new CasePageReaders(),
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->data = new CaseWriteData(recorder: $recorder);
 	}//end __construct()
 
 	/**
@@ -479,7 +476,7 @@ class CitizenCaseController extends Controller implements PortalProtected {
 
 		$write->act        = PortalClientWriteEvent::ACT_DOCUMENT;
 		$write->occurredAt = $this->recorder->now();
-		$this->announceWrite(write: $write, fields: [(string)($attached['name'] ?? '')]);
+		$this->data->announceWrite(write: $write, fields: [(string)($attached['name'] ?? '')]);
 
 		return new JSONResponse(['document' => $attached]);
 	}//end attachDocument()
@@ -578,7 +575,7 @@ class CitizenCaseController extends Controller implements PortalProtected {
 	 */
 	private function applyWithdrawal(CaseWriteRun $write, array $withdrawal): JSONResponse {
 		$change = $this->startWithdrawal(write: $write, withdrawal: $withdrawal);
-		$data   = $this->withdrawalData(write: $write, withdrawal: $change);
+		$data   = $this->data->withdrawalData(write: $write, withdrawal: $change);
 		try {
 			$updated = $this->updateCase(write: $write, data: $data);
 		} catch (\Throwable $e) {
@@ -589,7 +586,7 @@ class CitizenCaseController extends Controller implements PortalProtected {
 			return $this->caseNotYours();
 		}
 
-		$this->announceWithdrawal(write: $write, withdrawal: $change);
+		$this->data->announceWithdrawal(write: $write, withdrawal: $change);
 
 		return $this->withdrawnAnswer(write: $write, updated: $updated);
 	}//end applyWithdrawal()
@@ -613,49 +610,6 @@ class CitizenCaseController extends Controller implements PortalProtected {
 	}//end startWithdrawal()
 
 	/**
-	 * What a withdrawal writes: the declared status, the moment and the
-	 * reason, then the record of the change beside the answers.
-	 *
-	 * @param CaseWriteRun   $write      The withdrawal being written.
-	 * @param CaseWithdrawal $withdrawal Its status and reason.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function withdrawalData(CaseWriteRun $write, CaseWithdrawal $withdrawal): array {
-		$statusField = $this->writeConfigField(write: $write, key: 'statusField');
-		// The status is the case app's, whatever the body says: the request's
-		// own `status` is never read here, so there is nothing to tamper with.
-		$data = [
-			$statusField => $withdrawal->status,
-			'withdrawnAt' => $write->occurredAt,
-			'withdrawalReason' => $withdrawal->reason,
-		];
-		$data[$this->writeConfigField(write: $write, key: 'recordField')] = $this->writeRecord(
-			write: $write,
-			changes: $this->withdrawalChanges(write: $write, withdrawal: $withdrawal)
-		);
-
-		return $data;
-	}//end withdrawalData()
-
-	/**
-	 * What a withdrawal changes: the status, from the case's own to the
-	 * declared one, and the reason.
-	 *
-	 * @param CaseWriteRun   $write      The withdrawal being written.
-	 * @param CaseWithdrawal $withdrawal Its status and reason.
-	 *
-	 * @return array<string, array{from: mixed, to: mixed}>
-	 */
-	private function withdrawalChanges(CaseWriteRun $write, CaseWithdrawal $withdrawal): array {
-		$statusField = $this->writeConfigField(write: $write, key: 'statusField');
-		return [
-			$statusField => ['from' => ($write->context['case'][$statusField] ?? null), 'to' => $withdrawal->status],
-			'reason' => ['from' => null, 'to' => $withdrawal->reason],
-		];
-	}//end withdrawalChanges()
-
-	/**
 	 * The refusal for a withdrawal the store did not save, logged.
 	 *
 	 * @param \Throwable $error Why it was not saved.
@@ -670,27 +624,6 @@ class CitizenCaseController extends Controller implements PortalProtected {
 			status: Http::STATUS_INTERNAL_SERVER_ERROR
 		);
 	}//end withdrawalNotSaved()
-
-	/**
-	 * Raise the withdrawal's own event.
-	 *
-	 * @param CaseWriteRun   $write      The withdrawal written.
-	 * @param CaseWithdrawal $withdrawal Its status and reason.
-	 *
-	 * @return void
-	 */
-	private function announceWithdrawal(CaseWriteRun $write, CaseWithdrawal $withdrawal): void {
-		$this->recorder->announceWithdrawal(
-			register: $write->register,
-			schema: $write->schema,
-			caseId: $write->id,
-			status: $withdrawal->status,
-			reason: $withdrawal->reason,
-			subject: $write->context['subject'],
-			action: $write->context['action'],
-			occurredAt: $write->occurredAt
-		);
-	}//end announceWithdrawal()
 
 	/**
 	 * The case as the resident reads it: the fields the collection declares,
@@ -734,42 +667,6 @@ class CitizenCaseController extends Controller implements PortalProtected {
 	}//end withdrawnAnswer()
 
 	/**
-	 * A field name the citizen write declaration configures, or its default.
-	 *
-	 * @param CaseWriteRun $write The write.
-	 * @param string       $key   `statusField` or `recordField`.
-	 *
-	 * @return string
-	 */
-	private function writeConfigField(CaseWriteRun $write, string $key): string {
-		$config = (array)($write->context['action'][CitizenWriteConfigNormaliserInterface::KEY] ?? []);
-		return (string)($config[$key] ?? self::WRITE_CONFIG_DEFAULTS[$key]);
-	}//end writeConfigField()
-
-	/**
-	 * The case's write history with the record of this write appended,
-	 * naming the citizen and both answers.
-	 *
-	 * @param CaseWriteRun                                      $write   The write.
-	 * @param array<string, array{from: mixed, to: mixed}> $changes What changed.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function writeRecord(CaseWriteRun $write, array $changes): array {
-		$recordField = $this->writeConfigField(write: $write, key: 'recordField');
-		return $this->recorder->append(
-			existing: ($write->context['case'][$recordField] ?? null),
-			record: $this->recorder->buildRecord(
-				act: $write->act,
-				subject: $write->context['subject'],
-				action: $write->context['action'],
-				changes: $changes,
-				occurredAt: $write->occurredAt
-			)
-		);
-	}//end writeRecord()
-
-	/**
 	 * Save the write on the case under the action's scope. Null when the
 	 * scoped write finds no case. Nothing is thrown here: the writer fails
 	 * closed and turns an OpenRegister Exception into null.
@@ -804,27 +701,6 @@ class CitizenCaseController extends Controller implements PortalProtected {
 			status: Http::STATUS_FORBIDDEN
 		);
 	}//end caseNotYours()
-
-	/**
-	 * Raise the citizen write event naming the fields or file written.
-	 *
-	 * @param CaseWriteRun      $write  The write.
-	 * @param array<int, string> $fields The fields or file written.
-	 *
-	 * @return void
-	 */
-	private function announceWrite(CaseWriteRun $write, array $fields): void {
-		$this->recorder->announce(
-			register: $write->register,
-			schema: $write->schema,
-			caseId: $write->id,
-			act: $write->act,
-			fields: $fields,
-			subject: $write->context['subject'],
-			action: $write->context['action'],
-			occurredAt: $write->occurredAt
-		);
-	}//end announceWrite()
 
 	/**
 	 * Resolve the subject, the citizen write action, the case and its writable
@@ -1064,7 +940,7 @@ class CitizenCaseController extends Controller implements PortalProtected {
 	private function applyAmendment(CaseWriteRun $write, array $submitted): JSONResponse {
 		$write->act        = PortalClientWriteEvent::ACT_AMENDMENT;
 		$write->occurredAt = $this->recorder->now();
-		$data = $this->amendmentData(write: $write, submitted: $submitted);
+		$data = $this->data->amendmentData(write: $write, submitted: $submitted);
 		try {
 			$updated = $this->updateCase(write: $write, data: $data);
 		} catch (\Throwable $e) {
@@ -1075,31 +951,10 @@ class CitizenCaseController extends Controller implements PortalProtected {
 			return $this->caseNotYours();
 		}
 
-		$this->announceWrite(write: $write, fields: array_map(strval(...), array_keys($submitted)));
+		$this->data->announceWrite(write: $write, fields: array_map(strval(...), array_keys($submitted)));
 
 		return new JSONResponse(['case' => $this->projected(context: $write->context, case: $updated)]);
 	}//end applyAmendment()
-
-	/**
-	 * What an amendment writes: the accepted fields, then the record carrying
-	 * both answers of each.
-	 *
-	 * @param CaseWriteRun         $write     The amendment being written.
-	 * @param array<string, mixed> $submitted The accepted fields.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function amendmentData(CaseWriteRun $write, array $submitted): array {
-		$changes = [];
-		foreach ($submitted as $field => $value) {
-			$changes[$field] = ['from' => ($write->context['case'][$field] ?? null), 'to' => $value];
-		}
-
-		$data = $submitted;
-		$data[$this->writeConfigField(write: $write, key: 'recordField')] = $this->writeRecord(write: $write, changes: $changes);
-
-		return $data;
-	}//end amendmentData()
 
 	/**
 	 * The refusal for an amendment the store did not save, logged.

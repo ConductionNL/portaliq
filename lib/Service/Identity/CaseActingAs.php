@@ -32,6 +32,8 @@ use OCA\Portaliq\Kernel\Contracts\PortalPartyTreeResolverInterface;
 
 /**
  * Stamps the acting entity and mandate onto a resolved subject.
+ *
+ * @spec openspec/specs/portal-visibility-and-the-party-tree/spec.md#requirement-acting-for-an-entity-below-the-mandate-is-recorded-req-ptv-006
  */
 class CaseActingAs {
 
