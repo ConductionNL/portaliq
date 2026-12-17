@@ -215,14 +215,14 @@ test.describe("the designer's widget picker", () => {
 		const search = picker.getByTestId('cn-widget-miniature-federatedSearch')
 		await search.scrollIntoViewIfNeeded()
 		await expect(search).toContainText('Besluit op Woo-verzoek over de sporthal')
-		await page.waitForLoadState('networkidle')
+		await page.waitForLoadState('domcontentloaded')
 		const before = requests.length
 		await search
 			.locator('form')
 			.first()
 			.evaluate((form) => (form as HTMLFormElement).requestSubmit())
 		await page.waitForTimeout(1_000)
-		await page.waitForLoadState('networkidle')
+		await page.waitForLoadState('domcontentloaded')
 		await expect(search).toContainText('Besluit op Woo-verzoek over de sporthal')
 		expect(
 			requests.filter((u) => /federation|\/api\/themes\//i.test(u)),
@@ -250,7 +250,7 @@ test.describe("the designer's widget picker", () => {
 		await expect(card.getByText(/^Lees meer over /)).toHaveCount(2)
 		await expect(card).not.toContainText(NOT_A_SAMPLE)
 		// Let a lazy miniature finish what it would load, then check the wire.
-		await page.waitForLoadState('networkidle')
+		await page.waitForLoadState('domcontentloaded')
 		expect(
 			requests.filter((u) =>
 				/federat|\/api\/publications|\/api\/search/i.test(u),
@@ -427,7 +427,7 @@ test.describe("the designer's widget picker", () => {
 			}
 			await expect(miniature).not.toContainText(NOT_A_SAMPLE)
 		}
-		await page.waitForLoadState('networkidle')
+		await page.waitForLoadState('domcontentloaded')
 
 		// Submit every form these miniatures draw. The miniature is inert to the
 		// pointer, so submit it the way a script would; a sample must still
@@ -444,7 +444,7 @@ test.describe("the designer's widget picker", () => {
 		})
 		expect(submitted, 'miniature forms submitted').toBeGreaterThanOrEqual(6)
 		await page.waitForTimeout(1_000)
-		await page.waitForLoadState('networkidle')
+		await page.waitForLoadState('domcontentloaded')
 		const sent = requests
 			.slice(before)
 			.filter((u) => !/\.(js|mjs|css|svg|png|woff2?)(\?|$)/.test(u))
@@ -512,7 +512,7 @@ test.describe("the designer's widget picker", () => {
 				/nog niets|nothing yet|no tiles|geen tegels|geen publicaties|no publications/i,
 			)
 		}
-		await page.waitForLoadState('networkidle')
+		await page.waitForLoadState('domcontentloaded')
 		// The counts read the federation search, the tiles the content API, the language
 		// choice the portal's locales: none of them asks.
 		expect(

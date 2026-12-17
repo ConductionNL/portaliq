@@ -44,7 +44,7 @@ class SetupControllerExampleDataTest extends TestCase {
 		$this->sets->method('isKnown')->willReturnCallback(static fn (string $set): bool => $set === 'zuiddrecht');
 		$this->sites = $this->createMock(ExampleSiteCatalogueInterface::class);
 		$this->sites->method('ids')->willReturn(['zuiddrecht']);
-		$this->sites->method('find')->willReturnCallback(
+		$this->sites->method('byId')->willReturnCallback(
 			static fn (string $id): ?array => ($id === 'zuiddrecht' ? ['id' => 'zuiddrecht', 'name' => 'Mijn Zuiddrecht', 'description' => 'A portal.'] : null)
 		);
 		$this->siteInstaller = $this->createMock(ExampleSiteInstallerInterface::class);

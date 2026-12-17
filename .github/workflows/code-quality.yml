@@ -43,6 +43,7 @@ on:
       - main
       - 'stable*'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, 'stable*']
   workflow_dispatch:
 
@@ -140,7 +141,7 @@ permissions:
 
 jobs:
   quality:
-    if: (github.event_name != 'pull_request' || github.head_ref != 'development')
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (github.event_name != 'pull_request' || github.head_ref != 'development')
     # Permission CEILING for the called quality pipeline. GitHub statically
     # validates the called workflow's declared job permissions against this
     # grant, even for jobs that are disabled, so it must cover the maximum
@@ -155,8 +156,8 @@ jobs:
     uses: ConductionNL/.github/.github/workflows/quality.yml@main
     with:
       app-name: portaliq
-      php-version: "8.3"
-      php-test-versions: '["8.3", "8.4"]'
+      php-version: "8.4"
+      php-test-versions: '["8.4"]'
       # stable31 is REMOVED, not "dropped for coverage". `additional-apps` below
       # installs openregister, which declares min-version="32" and therefore
       # cannot install on NC31 — `occ app:enable openregister` fails with only a

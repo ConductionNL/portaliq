@@ -51,7 +51,7 @@ interface ExampleSiteCatalogueInterface {
 	 *
 	 * @spec openspec/changes/example-site-zuiddrecht/specs/example-site/spec.md#requirement-an-administrator-must-be-able-to-install-an-example-site-with-one-command
 	 */
-	public function find(string $id): ?array;
+	public function byId(string $id): ?array;
 
 	/**
 	 * The ids of the sites that can be installed, in alphabetical order.

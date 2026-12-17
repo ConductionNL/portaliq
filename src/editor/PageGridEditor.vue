@@ -258,7 +258,7 @@ import { widgetWords } from './widgetNames.js'
 // Every public portal widget in the shared registry, with its form (REQ-PGW-001).
 import './registerPortalWidgets.js'
 // Every contribution block type as a `mijn<Type>` widget (mijn-pages-on-grid REQ-MPG-001).
-import './registerMijnWidgets.js'
+import './mijnWidgetRegistration.js'
 
 export default {
 	name: 'PageGridEditor',

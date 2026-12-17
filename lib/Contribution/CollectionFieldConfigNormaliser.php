@@ -234,28 +234,44 @@ class CollectionFieldConfigNormaliser {
 				continue;
 			}
 
-			$field = ($item['field'] ?? null);
-			if (is_string($field) === false || preg_match('/^[A-Za-z0-9_.@-]{1,100}$/', $field) !== 1) {
-				continue;
+			$line = $this->lineEntry(item: $item, withEmphasis: $withEmphasis);
+			if ($line !== null) {
+				$entries[] = $line;
 			}
-
-			$line  = ['field' => $field];
-			$label = ($item['label'] ?? null);
-			if (is_string($label) === true && mb_strlen($label) <= self::MAX_LABEL_LENGTH) {
-				$line['label'] = $label;
-			}
-
-			if (in_array(($item['render'] ?? null), self::LINE_RENDERS, true) === true) {
-				$line['render'] = $item['render'];
-			}
-
-			if ($withEmphasis === true && ($item['emphasis'] ?? null) === true) {
-				$line['emphasis'] = true;
-			}
-
-			$entries[] = $line;
 		}
 
 		return $entries;
 	}//end lineEntries()
+
+	/**
+	 * One entry of a line field's `columns` or `totals`, or null when its
+	 * field is not a plain name.
+	 *
+	 * @param array<mixed> $item         The declared entry.
+	 * @param bool         $withEmphasis Whether the entry may carry `emphasis`.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function lineEntry(array $item, bool $withEmphasis): ?array {
+		$field = ($item['field'] ?? null);
+		if (is_string($field) === false || preg_match('/^[A-Za-z0-9_.@-]{1,100}$/', $field) !== 1) {
+			return null;
+		}
+
+		$line  = ['field' => $field];
+		$label = ($item['label'] ?? null);
+		if (is_string($label) === true && mb_strlen($label) <= self::MAX_LABEL_LENGTH) {
+			$line['label'] = $label;
+		}
+
+		if (in_array(($item['render'] ?? null), self::LINE_RENDERS, true) === true) {
+			$line['render'] = $item['render'];
+		}
+
+		if ($withEmphasis === true && ($item['emphasis'] ?? null) === true) {
+			$line['emphasis'] = true;
+		}
+
+		return $line;
+	}//end lineEntry()
 }//end class

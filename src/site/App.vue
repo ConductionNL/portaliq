@@ -1585,7 +1585,7 @@ export default {
 		 * buildiq square in its utility row.
 		 *
 		 * @return {boolean} True when a `brandHeader` block is in the header.
-		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
+		 * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
 		 */
 		headerHasBrandHeader() {
 			return (this.regions?.header || []).some(
@@ -3642,7 +3642,7 @@ export default {
 		 *
 		 * @param {string} key The action's key.
 		 * @return {Promise<void>} Resolves when the action ran.
-		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
+		 * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-buildiq-squares-menu-must-follow-the-edit-state-req-pgw-004
 		 */
 		async onBuildiqAction(key) {
 			if (this.editMode) {
@@ -3667,7 +3667,7 @@ export default {
 		 * (REQ-PGW-005). Only called once the editing context said yes.
 		 *
 		 * @return {Promise<void>} Resolves when edit mode is open, or at once.
-		 * @spec openspec/specs/portal-page-designer/spec.md#requirement-a-site-address-must-open-edit-mode-with-cn_edit1-req-pgw-005
+		 * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-a-site-address-must-open-edit-mode-with-cn_edit1-req-pgw-005
 		 */
 		async openEditModeFromAddress() {
 			if (
