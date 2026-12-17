@@ -126,6 +126,36 @@ export function entryFor(layout, block, app, page) {
  */
 export function laidOut(block, entry, locale) {
 	const changed = { ...block }
+	applyCommon(changed, block, entry, locale)
+	const byType = {
+		inbox: applyCountLink,
+		cases: applyCases,
+		tasks: applyTasks,
+		steps: applySteps,
+		documents: applyDocuments,
+		citizenCase: applyCitizenCase,
+		collection: applyCollection,
+		action: applyAction,
+		messages: applyMessages,
+		detail: applyDetail,
+	}
+	if (byType[block.type]) {
+		byType[block.type](changed, block, entry, locale)
+	}
+	return changed
+}
+
+/**
+ * The keys every block type takes from its entry: display, label, heading,
+ * line, place, hidden and order.
+ *
+ * @param {object} changed The block being laid out, changed in place.
+ * @param {object} block The page block.
+ * @param {object} entry The layout entry.
+ * @param {string} locale The page language.
+ * @return {void}
+ */
+function applyCommon(changed, block, entry, locale) {
 	if ((DISPLAYS[block.type] || []).includes(entry.display)) {
 		changed.display = entry.display
 	}
@@ -137,14 +167,6 @@ export function laidOut(block, entry, locale) {
 	// to-do card under the greeting with none): only a boolean false.
 	if (entry.heading === false) {
 		changed.label = ''
-	}
-	// The count after an inbox or cases block's all-link (board
-	// rijkshuisstijl/PtOverview: 'Alle berichten (14)', 'Alle zaken (5)').
-	if (
-		(block.type === 'inbox' || block.type === 'cases')
-		&& entry.allCount === true
-	) {
-		changed.allCount = true
 	}
 	// One line under each item, filled from its record by the block.
 	const line = labelIn(entry, locale, 'line', 'lines')
@@ -160,136 +182,213 @@ export function laidOut(block, entry, locale) {
 	if (Number.isFinite(entry.order)) {
 		changed.order = entry.order
 	}
-	// A cases block's open-only filter: `false` lists the closed cases too,
-	// after the open ones (rijkshuisstijl/PtOverview lists the granted parking
-	// permit under Lopende zaken as Afgerond).
-	if (block.type === 'cases' && typeof entry.open === 'boolean') {
+}
+
+/**
+ * The count after an inbox or cases block's all-link (board
+ * rijkshuisstijl/PtOverview: 'Alle berichten (14)', 'Alle zaken (5)').
+ *
+ * @param {object} changed The block being laid out, changed in place.
+ * @param {object} block The page block.
+ * @param {object} entry The layout entry.
+ * @return {void}
+ */
+function applyCountLink(changed, block, entry) {
+	if (entry.allCount === true) {
+		changed.allCount = true
+	}
+}
+
+/**
+ * A cases block: the count after its all-link and its open-only filter
+ * (`false` lists the closed cases too, after the open ones).
+ *
+ * @param {object} changed The block being laid out, changed in place.
+ * @param {object} block The page block.
+ * @param {object} entry The layout entry.
+ * @return {void}
+ */
+function applyCases(changed, block, entry) {
+	applyCountLink(changed, block, entry)
+	if (typeof entry.open === 'boolean') {
 		changed.open = entry.open
 	}
-	// A tasks block that also lists the resident's unfinished forms
-	// (frankendesk/PtOverview: the draft Uittreksel under Vraagt uw actie).
-	if (block.type === 'tasks' && entry.drafts === true) {
+}
+
+/**
+ * A tasks block: it may list the resident's unfinished forms, draw its
+ * highlight button as the secondary one, and tick the rows a checklist
+ * reads as done (`doneWhen`, tasks-checklist-display).
+ *
+ * @param {object} changed The block being laid out, changed in place.
+ * @param {object} block The page block.
+ * @param {object} entry The layout entry.
+ * @return {void}
+ */
+function applyTasks(changed, block, entry) {
+	if (entry.drafts === true) {
 		changed.drafts = true
 	}
-	// A highlight card whose button is the secondary one (board
-	// rijkshuisstijl/PtOverview: 'Document toevoegen' white with a blue edge).
-	if (block.type === 'tasks' && entry.button === 'secondary') {
+	if (entry.button === 'secondary') {
 		changed.button = 'secondary'
 	}
-	// The rows a checklist draws ticked: those whose `doneWhen.field` holds
-	// one of `doneWhen.in` (tasks-checklist-display).
-	if (block.type === 'tasks' && validRowWhen(entry.doneWhen)) {
+	if (validRowWhen(entry.doneWhen)) {
 		changed.doneWhen = {
 			field: entry.doneWhen.field,
 			in: [...entry.doneWhen.in],
 		}
 	}
-	// A steps block that draws only the steps reached so far (done or
-	// current), and a count line beside its heading with `{done}` and
-	// `{total}` (board kvk/PtStatus '5 van 5 stappen klaar').
-	if (block.type === 'steps' && entry.reached === true) {
+}
+
+/**
+ * A steps block that draws only the steps reached so far, and a count line
+ * beside its heading with `{done}` and `{total}`.
+ *
+ * @param {object} changed The block being laid out, changed in place.
+ * @param {object} block The page block.
+ * @param {object} entry The layout entry.
+ * @param {string} locale The page language.
+ * @return {void}
+ */
+function applySteps(changed, block, entry, locale) {
+	if (entry.reached === true) {
 		changed.reached = true
 	}
-	const count =
-		block.type === 'steps' ? labelIn(entry, locale, 'count', 'counts') : ''
+	const count = labelIn(entry, locale, 'count', 'counts')
 	if (count !== '') {
 		changed.count = count
 	}
-	// A documents block without its add button (board kvk/PtStatus lists the
-	// documents only).
-	if (block.type === 'documents' && entry.upload === false) {
+}
+
+/**
+ * A documents block without its add button.
+ *
+ * @param {object} changed The block being laid out, changed in place.
+ * @param {object} block The page block.
+ * @param {object} entry The layout entry.
+ * @return {void}
+ */
+function applyDocuments(changed, block, entry) {
+	if (entry.upload === false) {
 		changed.upload = false
 	}
-	// A case block without its withdraw button (board rijkshuisstijl/PtCase
-	// words the right to withdraw inside Uw rechten).
-	if (block.type === 'citizenCase' && entry.withdraw === false) {
+}
+
+/**
+ * A case block without its withdraw button.
+ *
+ * @param {object} changed The block being laid out, changed in place.
+ * @param {object} block The page block.
+ * @param {object} entry The layout entry.
+ * @return {void}
+ */
+function applyCitizenCase(changed, block, entry) {
+	if (entry.withdraw === false) {
 		changed.withdraw = false
 	}
-	// A collection table with tabs over one field, each with its count
-	// (board conduction/PtTickets: Open, Wacht op jou, Opgelost, Alles).
-	const tabs = block.type === 'collection' ? tabsIn(entry.tabs, locale) : null
+}
+
+/**
+ * A collection table: tabs over one field, a search field, and, drawn as a
+ * list, how its rows read.
+ *
+ * @param {object} changed The block being laid out, changed in place.
+ * @param {object} block The page block.
+ * @param {object} entry The layout entry.
+ * @param {string} locale The page language.
+ * @return {void}
+ */
+function applyCollection(changed, block, entry, locale) {
+	const tabs = tabsIn(entry.tabs, locale)
 	if (tabs) {
 		changed.tabs = tabs
 	}
-	// A search field over a collection table (board conduction/PtTickets
-	// 'Zoek in tickets'): its placeholder in the page language.
-	const search =
-		block.type === 'collection' ? searchIn(entry.search, locale) : null
+	const search = searchIn(entry.search, locale)
 	if (search) {
 		changed.search = search
 	}
-	// An action block whose form waits behind its button (board
-	// conduction/PtTickets: the ticket list first, the form behind
-	// 'Nieuw ticket'). Only a boolean true.
-	if (block.type === 'action' && entry.behindButton === true) {
+	if (changed.display === 'list') {
+		changed.rows = rowsIn(entry.rows, locale) || {}
+	}
+}
+
+/**
+ * An action block: its form waits behind its button, and may read in the
+ * portal's own steps and words.
+ *
+ * @param {object} changed The block being laid out, changed in place.
+ * @param {object} block The page block.
+ * @param {object} entry The layout entry.
+ * @param {string} locale The page language.
+ * @return {void}
+ */
+function applyAction(changed, block, entry, locale) {
+	if (entry.behindButton === true) {
 		changed.behindButton = true
 	}
-	// An action block's form in the portal's own steps and words (board
-	// conduction/PtRequest: 'Wat wil je', 'Details', 'Bevestig', the kind of
-	// request as choice cards). Only shapes what the action declares.
-	const form = block.type === 'action' ? actionFormIn(entry.form, locale) : null
+	const form = actionFormIn(entry.form, locale)
 	if (form) {
 		changed.form = form
 	}
-	// A messages block whose reply form stays open under the conversation
-	// (board conduction/PtTicket 'Je antwoord' and 'Verstuur antwoord'), with
-	// its own label in the page language. Only a boolean true.
-	if (block.type === 'messages' && entry.askOpen === true) {
+}
+
+/**
+ * A messages block whose reply form stays open under the conversation, with
+ * its own label in the page language.
+ *
+ * @param {object} changed The block being laid out, changed in place.
+ * @param {object} block The page block.
+ * @param {object} entry The layout entry.
+ * @param {string} locale The page language.
+ * @return {void}
+ */
+function applyMessages(changed, block, entry, locale) {
+	if (entry.askOpen === true) {
 		changed.askOpen = true
 	}
-	const askLabel =
-		block.type === 'messages'
-			? labelIn(entry, locale, 'askLabel', 'askLabels')
-			: ''
+	const askLabel = labelIn(entry, locale, 'askLabel', 'askLabels')
 	if (askLabel !== '') {
 		changed.askLabel = askLabel
 	}
-	// A detail block that opens on the first row meeting a condition until
-	// the resident picks one (zuidwaard/PtInvoices opens on the open invoice).
-	// A collection table drawn as a list reads its rows this way
-	// (zuidwaard/PtInvoices: Al je facturen in the side column).
-	if (block.type === 'collection' && changed.display === 'list') {
-		changed.rows = rowsIn(entry.rows, locale) || {}
-	}
-	if (block.type === 'detail' && validRowWhen(entry.opensRow)) {
+}
+
+/**
+ * A detail block: the row it opens on, one heading link, the fields it
+ * leaves out or sets apart, the order and joins of its facts, and where its
+ * link rows lead.
+ *
+ * @param {object} changed The block being laid out, changed in place.
+ * @param {object} block The page block.
+ * @param {object} entry The layout entry.
+ * @param {string} locale The page language.
+ * @return {void}
+ */
+function applyDetail(changed, block, entry, locale) {
+	if (validRowWhen(entry.opensRow)) {
 		changed.opensRow = {
 			field: entry.opensRow.field,
 			in: [...entry.opensRow.in],
 		}
 	}
-	// One in-site link beside a detail block's heading (board kvk/PtStatus
-	// 'Al je gegevens'); a route out of the site is left out.
-	const link = block.type === 'detail' ? headingLinkIn(entry.link, locale) : null
+	const link = headingLinkIn(entry.link, locale)
 	if (link) {
 		changed.link = link
 	}
-	// The fields a detail block leaves out (`omit`), such as the team a side
-	// note already shows (board kvk/PtStatus 'Behandeld door').
-	const omit = block.type === 'detail' ? omittedFields(entry.omit) : []
-	if (omit.length > 0) {
-		changed.omit = omit
+	const lists = {
+		omit: omittedFields(entry.omit),
+		fieldOrder: fieldOrderIn(entry.fieldOrder),
+		joinFacts: joinFactsIn(entry.joinFacts, locale),
+		apartFields: omittedFields(entry.apartFields),
 	}
-	// The order a detail block draws its facts in and the facts it reads as
-	// one (board rijkshuisstijl/PtCase: Periode on one line, Contact last).
-	const order = block.type === 'detail' ? fieldOrderIn(entry.fieldOrder) : []
-	if (order.length > 0) {
-		changed.fieldOrder = order
+	for (const key of Object.keys(lists)) {
+		if (lists[key].length > 0) {
+			changed[key] = lists[key]
+		}
 	}
-	const joins = block.type === 'detail' ? joinFactsIn(entry.joinFacts, locale) : []
-	if (joins.length > 0) {
-		changed.joinFacts = joins
-	}
-	// Where a link-rows field's rows lead, per kind (detail-link-rows,
-	// board conduction/PtTicket 'Hoort bij'); a route out of the site is left out.
-	const kindRoutes = block.type === 'detail' ? kindRoutesIn(entry.kindRoutes) : {}
+	const kindRoutes = kindRoutesIn(entry.kindRoutes)
 	if (Object.keys(kindRoutes).length > 0) {
 		changed.kindRoutes = kindRoutes
 	}
-	const apart = block.type === 'detail' ? omittedFields(entry.apartFields) : []
-	if (apart.length > 0) {
-		changed.apartFields = apart
-	}
-	return changed
 }
 
 /**
