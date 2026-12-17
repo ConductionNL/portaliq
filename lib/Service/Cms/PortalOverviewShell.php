@@ -33,22 +33,6 @@ namespace OCA\Portaliq\Service\Cms;
  */
 class PortalOverviewShell {
 	/**
-	 * Constructor.
-	 *
-	 * @param PortalGreetingActions  $greetingActions  The buttons beside the overview's greeting.
-	 * @param PortalOrganisationCard $organisationCard The company card on the overview.
-	 * @param PortalBlockNotes       $blockNotes       The portal's notes under contributed blocks.
-	 * @param PortalBlockLayout      $blockLayout      The portal's layout of contributed blocks.
-	 */
-	public function __construct(
-		private readonly PortalGreetingActions $greetingActions=new PortalGreetingActions(),
-		private readonly PortalOrganisationCard $organisationCard=new PortalOrganisationCard(),
-		private readonly PortalBlockNotes $blockNotes=new PortalBlockNotes(),
-		private readonly PortalBlockLayout $blockLayout=new PortalBlockLayout(),
-	) {
-	}//end __construct()
-
-	/**
 	 * The overview fields of the shell, keyed as PortalShell serves them.
 	 *
 	 * @param array<string, mixed> $portal The portal record.
@@ -58,19 +42,33 @@ class PortalOverviewShell {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
 	 */
 	public function project(array $portal): array {
-		return [
-			'detailsCards'   => (new PortalDetailsCards())->project(cards: ($portal['detailsCards'] ?? null)),
-			'greetingActions' => $this->greetingActions->project(actions: ($portal['greetingActions'] ?? null)),
-			'greetingOrganisation' => ($this->greetingActions->project(actions: [($portal['greetingOrganisation'] ?? null)])[0] ?? null),
-			'greetingCounts' => (new PortalGreetingCounts())->project(counts: ($portal['greetingCounts'] ?? null)),
-			'organisationCard' => $this->organisationCard->project(card: ($portal['organisationCard'] ?? null)),
-			'factsCheck'     => $this->organisationCard->project(card: ($portal['factsCheck'] ?? null)),
+		return $this->greetingFields(portal: $portal) + [
+			'organisationCard' => (new PortalOrganisationCard())->project(card: ($portal['organisationCard'] ?? null)),
+			'factsCheck'     => (new PortalOrganisationCard())->project(card: ($portal['factsCheck'] ?? null)),
 			'overviewAside'  => (new PortalOverviewAside())->project(blocks: ($portal['overviewAside'] ?? null)),
-			'blockNotes'     => $this->blockNotes->project(notes: ($portal['blockNotes'] ?? null)),
-			'blockLayout'    => $this->blockLayout->project(layout: ($portal['blockLayout'] ?? null)),
+			'blockNotes'     => (new PortalBlockNotes())->project(notes: ($portal['blockNotes'] ?? null)),
+			'blockLayout'    => (new PortalBlockLayout())->project(layout: ($portal['blockLayout'] ?? null)),
 			'overview'       => (new PortalOverview())->project(overview: ($portal['overview'] ?? null)),
 			'recordHeads'    => (new PortalRecordHeads())->project(heads: ($portal['recordHeads'] ?? null)),
 			'pageHeads'      => (new PortalPageHeads())->project(heads: ($portal['pageHeads'] ?? null)),
 		];
 	}//end project()
+
+	/**
+	 * The greeting's buttons, organisation button and counts, and the cards of My details.
+	 *
+	 * @param array<string, mixed> $portal The portal record.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
+	 */
+	private function greetingFields(array $portal): array {
+		return [
+			'detailsCards'   => (new PortalDetailsCards())->project(cards: ($portal['detailsCards'] ?? null)),
+			'greetingActions' => (new PortalGreetingActions())->project(actions: ($portal['greetingActions'] ?? null)),
+			'greetingOrganisation' => ((new PortalGreetingActions())->project(actions: [($portal['greetingOrganisation'] ?? null)])[0] ?? null),
+			'greetingCounts' => (new PortalGreetingCounts())->project(counts: ($portal['greetingCounts'] ?? null)),
+		];
+	}//end greetingFields()
 }//end class

@@ -52,47 +52,44 @@ final class CmsWriteGuardListenerRegistrar {
 	 * @spec exclude Structural composition root, no functional requirement.
 	 */
 	public function register(IRegistrationContext $context): void {
-		// A portal's logo, favicon and hero image: its own media only, and a
-		// favicon that is a PNG, SVG or ICO (portal-identity-from-the-admin).
-		self::registerOnEvents(
-			context: $context,
-			events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class],
-			listener: PortalImagesGuardListener::class,
-		);
-
-		// A portal's organisation type: a concept of the TOOI scheme, its label
-		// stored beside it (portal-identity-from-the-admin REQ-PIA-003).
-		self::registerOnEvents(
-			context: $context,
-			events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class],
-			listener: PortalOrganisationTypeListener::class,
-		);
-
-		// A glossary term relates only to terms of its own portal (portal-cms-content-model).
-		self::registerOnEvents(
-			context: $context,
-			events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class],
-			listener: GlossaryRelationGuardListener::class,
-		);
-
-		// A published form binding fits its destination (submit-creates-the-case-directly REQ-PIFO-007).
-		self::registerOnEvents(
-			context: $context,
-			events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class],
-			listener: BindingDestinationGuardListener::class,
-		);
-
+		$bind = new ListenerBinding(context: $context);
+		$this->registerIdentityGuards(bind: $bind);
 		$this->registerPageGuards(context: $context);
 
 		// A notice ends after it starts (operate-maintenance-notice REQ-OMN-003).
-		self::registerOnEvents(
-			context: $context,
+		$bind->listen(
 			events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class],
 			listener: NoticeWriteGuardListener::class,
 		);
 
 		$this->registerPublicationReportGuard(context: $context);
 	}//end register()
+
+	/**
+	 * The guards on a portal's identity and on what a form binds to: its
+	 * images, its organisation type, glossary relations and form bindings.
+	 *
+	 * @param ListenerBinding $bind Registers on the context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Structural composition root, no functional requirement.
+	 */
+	private function registerIdentityGuards(ListenerBinding $bind): void {
+		// A portal's logo, favicon and hero image: its own media only, and a
+		// favicon that is a PNG, SVG or ICO (portal-identity-from-the-admin).
+		$bind->listen(events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class], listener: PortalImagesGuardListener::class);
+
+		// A portal's organisation type: a concept of the TOOI scheme, its label
+		// stored beside it (portal-identity-from-the-admin REQ-PIA-003).
+		$bind->listen(events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class], listener: PortalOrganisationTypeListener::class);
+
+		// A glossary term relates only to terms of its own portal (portal-cms-content-model).
+		$bind->listen(events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class], listener: GlossaryRelationGuardListener::class);
+
+		// A published form binding fits its destination (submit-creates-the-case-directly REQ-PIFO-007).
+		$bind->listen(events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class], listener: BindingDestinationGuardListener::class);
+	}//end registerIdentityGuards()
 
 	/**
 	 * A page takes no route its portal already has in that language, and names
@@ -128,19 +125,4 @@ final class CmsWriteGuardListenerRegistrar {
 			$context->registerEventListener($event, PortalReportOwnerGuardListener::class);
 		}
 	}//end registerPublicationReportGuard()
-
-	/**
-	 * Register one listener on several events, in the order given.
-	 *
-	 * @param IRegistrationContext $context  The registration context.
-	 * @param array<int,string>    $events   The event classes.
-	 * @param string               $listener The listener class.
-	 *
-	 * @return void
-	 */
-	private static function registerOnEvents(IRegistrationContext $context, array $events, string $listener): void {
-		foreach ($events as $event) {
-			$context->registerEventListener($event, $listener);
-		}
-	}//end registerOnEvents()
 }//end class

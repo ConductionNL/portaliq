@@ -57,35 +57,20 @@ final class CmsMediaListenerRegistrar {
 	 * @spec exclude Structural composition root, no functional requirement.
 	 */
 	public function register(IRegistrationContext $context): void {
+		$bind = new ListenerBinding(context: $context);
+
 		// The pages that name an article answer where it is used (marketing-articles-from-pipelinq).
 		$context->registerEventListener(ArticleUsagesRequestedEvent::class, ArticlePageUsagesListener::class);
 
-		self::registerOnEvents(
-			context: $context,
+		$bind->listen(
 			events: [ObjectCreatedEvent::class, ObjectUpdatedEvent::class, ObjectDeletedEvent::class],
 			listener: CmsCacheInvalidationListener::class,
 		);
 
 		// A move out of the register takes the row away like a delete.
-		self::registerOnEvents(
-			context: $context,
+		$bind->listen(
 			events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class, ObjectDeletingEvent::class, ObjectLeavingEvent::class],
 			listener: MediaWriteGuardListener::class,
 		);
 	}//end register()
-
-	/**
-	 * Register one listener on several events, in the order given.
-	 *
-	 * @param IRegistrationContext $context  The registration context.
-	 * @param array<int,string>    $events   The event classes.
-	 * @param string               $listener The listener class.
-	 *
-	 * @return void
-	 */
-	private static function registerOnEvents(IRegistrationContext $context, array $events, string $listener): void {
-		foreach ($events as $event) {
-			$context->registerEventListener($event, $listener);
-		}
-	}//end registerOnEvents()
 }//end class

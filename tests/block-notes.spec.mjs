@@ -81,7 +81,7 @@ test('the page draws the note under a collection block or a detail card', () => 
 	assert.match(page, /<BlockNote\s+v-if="\s*\(\s*item.kind\s*===\s*'table'\s*\|\|\s*item.kind\s*===\s*'detail',?\s*\)\s*&&\s*blockNoteOf\(\s*item,?\s*\)\s*"/)
 	assert.match(page, /this\.portal\?\.blockNotes/)
 	const shell = read('lib/Service/Cms/PortalOverviewShell.php')
-	assert.match(shell, /'blockNotes'\s+=> \$this->blockNotes->project/)
+	assert.match(shell, /'blockNotes'\s+=> \(new PortalBlockNotes\(\)\)->project/)
 })
 
 // A side-column note filled from the open record: the term card and who sees
