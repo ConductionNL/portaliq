@@ -219,20 +219,7 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/specs/portal-message-detail/spec.md#requirement-a-message-may-name-the-record-it-is-about-by-a-field
 	 */
 	public function withRecordLink(array $row, array $collection, string $app): array {
-		$field  = ($collection['recordField'] ?? null);
-		$target = ($collection['recordCollection'] ?? null);
-		if (is_string($field) === false || is_string($target) === false || $app === '' || is_array($row['recordLink'] ?? null) === true) {
-			return $row;
-		}
-
-		$id = ($row[$field] ?? null);
-		if (is_scalar($id) === false || trim((string)$id) === '') {
-			return $row;
-		}
-
-		$row['recordLink'] = ['app' => $app, 'collection' => $target, 'id' => trim((string)$id)];
-
-		return $row;
+		return (new InboxRecordLink())->link(row: $row, collection: $collection, app: $app);
 	}//end withRecordLink()
 
 	/**

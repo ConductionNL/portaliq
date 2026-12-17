@@ -68,6 +68,7 @@ use OCP\IUserSession;
 use OCA\Portaliq\Kernel\Contracts\ContactAddressValuesInterface;
 use OCA\Portaliq\Kernel\Contracts\RequestedPortalInterface;
 use OCA\Portaliq\Kernel\Contracts\SiteReturnAddressInterface;
+use OCA\Portaliq\Service\Identity\SessionAccountFacts;
 use OCA\Portaliq\Service\Identity\ClientContactLink;
 use OCA\Portaliq\Service\Identity\NextcloudSecondStep;
 
@@ -323,6 +324,7 @@ class SessionController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	public function index(): JSONResponse {
+		$facts         = new SessionAccountFacts();
 		$authorization = $this->request->getHeader('Authorization');
 
 		// ABSENCE IS NOT A FAILURE. Every anonymous visitor to a public portal
@@ -353,7 +355,7 @@ class SessionController extends Controller {
 				'authenticated' => true,
 				'subjectRef' => $subject['subjectRef'],
 				// Change site-header-names-the-person: the header greets the person by name, never by reference.
-				'displayName' => $this->displayNameOf(account: $account, subjectRef: (string)$subject['subjectRef']),
+				'displayName' => $facts->displayName(account: $account, subjectRef: (string)$subject['subjectRef']),
 				'audience' => $subject['audience'],
 				'organisation' => $subject['organisation'],
 				'trust' => $subject['trust'],
@@ -363,194 +365,16 @@ class SessionController extends Controller {
 				// Change identity-profile-page T06: ask for an e-mail address when none is in use.
 				'contactPrompt' => $this->contactAddressValues->needsContactPrompt(account: $account),
 				// Change the-account-names-the-audience-and-the-company: the company the person acts for.
-				'organisationName' => $this->organisationNameOf(account: $account),
+				'organisationName' => $facts->organisationName(account: $account),
 				// Change greeting-line-names-the-account: what the company's claims say, for a line the portal words.
-				'organisationFacts' => $this->organisationFactsOf(account: $account),
+				'organisationFacts' => $facts->organisationFacts(account: $account),
 				// Board rijkshuisstijl/PtOverview: 'Laatst ingelogd op ...' and 'Welkom, mevrouw Van Dam'.
-				'previousLoginAt' => $this->previousLoginOf(account: $account),
-				'salutation' => $this->salutationOf(value: ($account['salutation'] ?? null)),
-				'salutations' => $this->salutationsOf(account: $account),
+				'previousLoginAt' => $facts->previousLogin(account: $account),
+				'salutation' => $facts->salutation(value: ($account['salutation'] ?? null)),
+				'salutations' => $facts->salutations(account: $account),
 			] + $this->session->sessionTimes(subject: $subject)
 		);
 	}//end index()
-
-	/**
-	 * The name the site greets a signed-in person by, or '' when none is known.
-	 *
-	 * The account's display name, which provisioning or the broker set. A
-	 * value equal to the subject reference or the identity number, or made of
-	 * digits only (a BSN, a KvK number), is not a name and is never served:
-	 * the header must not show an internal reference.
-	 *
-	 * @param array<string, mixed>|null $account    The person's portal account, or null.
-	 * @param string                    $subjectRef The session's subject reference.
-	 *
-	 * @return string The name, or ''.
-	 *
-	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-header-must-name-the-signed-in-person-never-their-reference
-	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-header-must-never-name-a-person-by-a-number
-	 */
-	private function displayNameOf(?array $account, string $subjectRef): string {
-		$name = trim((string)($account['displayName'] ?? ''));
-		$identity = trim((string)($account['identityRef'] ?? ''));
-		if ($name === '' || $name === $subjectRef || $name === $identity || ctype_digit($name) === true) {
-			return '';
-		}
-
-		return $name;
-	}//end displayNameOf()
-
-	/**
-	 * When the person signed in before this sign-in, or '' when unknown.
-	 *
-	 * @param array<string, mixed>|null $account The person's portal account, or null.
-	 *
-	 * @return string The ISO 8601 time, or ''.
-	 *
-	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-login-keeps-the-time-of-the-sign-in-before-it
-	 */
-	private function previousLoginOf(?array $account): string {
-		$value = trim((string)($account['previousLoginAt'] ?? ''));
-		if ($value === '' || strtotime($value) === false) {
-			return '';
-		}
-
-		return $value;
-	}//end previousLoginOf()
-
-	/**
-	 * A salutation as served: trimmed, at most 100 characters, '' for a value
-	 * that is no text or only digits (a number is never a way to address someone).
-	 *
-	 * @param mixed $value The account's salutation.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-session-serves-the-persons-salutation
-	 */
-	private function salutationOf(mixed $value): string {
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		$text = mb_substr(trim($value), 0, 100);
-
-		if (ctype_digit($text) === true) {
-			return '';
-		}
-
-		return $text;
-	}//end salutationOf()
-
-	/**
-	 * The salutation per language (`en` => 'Ms Van Dam'), empty ones left out.
-	 *
-	 * @param array<string, mixed>|null $account The person's portal account, or null.
-	 *
-	 * @return array<string, string>
-	 *
-	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-session-serves-the-persons-salutation
-	 */
-	private function salutationsOf(?array $account): array {
-		$values = ($account['salutations'] ?? null);
-		if (is_array($values) === false) {
-			return [];
-		}
-
-		$served = [];
-		foreach ($values as $language => $value) {
-			$text = $this->salutationOf(value: $value);
-			if (is_string($language) === true && preg_match('/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/', $language) === 1 && $text !== '') {
-				$served[$language] = $text;
-			}
-		}
-
-		return $served;
-	}//end salutationsOf()
-
-	/**
-	 * The company the signed-in person acts for, or '' when none is known.
-	 *
-	 * An app that invites a person for a company writes the company's display
-	 * name as an `organisationName` claim on the account, in its own claim
-	 * namespace (`claims.<appId>.organisationName`), next to the claim its
-	 * collections scope by. The first non-empty one is served, trimmed and at
-	 * most 200 characters. The portal's own organisation slug is a tenant,
-	 * not this company, and is never used here.
-	 *
-	 * @param array<string, mixed>|null $account The person's portal account, or null.
-	 *
-	 * @return string The company's name, or ''.
-	 *
-	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-session-names-the-company-the-person-acts-for
-	 */
-	private function organisationNameOf(?array $account): string {
-		$name = (string)($this->organisationClaimsOf(account: $account)['organisationName'] ?? '');
-
-		return mb_substr(trim($name), 0, 200);
-	}//end organisationNameOf()
-
-	/**
-	 * The claims of the app that names the company the person acts for: the
-	 * first claim namespace with a non-empty `organisationName`, or [].
-	 *
-	 * @param array<string, mixed>|null $account The person's portal account, or null.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-session-names-the-company-the-person-acts-for
-	 */
-	private function organisationClaimsOf(?array $account): array {
-		$claims = ($account['claims'] ?? null);
-		if (is_array($claims) === false) {
-			return [];
-		}
-
-		foreach ($claims as $appClaims) {
-			if (is_array($appClaims) === true
-				&& is_string($appClaims['organisationName'] ?? null) === true
-				&& trim($appClaims['organisationName']) !== ''
-			) {
-				return $appClaims;
-			}
-		}
-
-		return [];
-	}//end organisationClaimsOf()
-
-	/**
-	 * What the company's claims say, by claim name: every text or number
-	 * claim of the namespace that names the company, trimmed and at most 200
-	 * characters, an empty one left out. A portal words a line from them
-	 * (`greetingLine`, "ingelogd voor {organisationName}, KVK-nummer
-	 * {kvkNumber}"). They are the signed-in person's own account claims;
-	 * nothing of another account is served.
-	 *
-	 * @param array<string, mixed>|null $account The person's portal account, or null.
-	 *
-	 * @return array<string, string>
-	 *
-	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-session-serves-the-companys-claims-req-pis-gl-001
-	 */
-	private function organisationFactsOf(?array $account): array {
-		$facts = [];
-		foreach ($this->organisationClaimsOf(account: $account) as $name => $value) {
-			if (is_string($name) === false || preg_match('/^[A-Za-z][A-Za-z0-9_]{0,63}$/', $name) !== 1) {
-				continue;
-			}
-
-			if (is_string($value) === false && is_int($value) === false) {
-				continue;
-			}
-
-			$text = trim((string)$value);
-			if ($text !== '') {
-				$facts[$name] = mb_substr($text, 0, 200);
-			}
-		}
-
-		return $facts;
-	}//end organisationFactsOf()
 
 	/**
 	 * Mint a dev session (no real IdP). Gated — 404 unless dev-login is enabled.

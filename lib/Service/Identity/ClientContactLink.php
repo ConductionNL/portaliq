@@ -77,7 +77,7 @@ class ClientContactLink {
 	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md
 	 */
 	public function refresh(array $portal, array $account): array {
-		$config = ClientLinkConfig::fromPortal(portal: $portal);
+		$config = (new ClientLinkConfigReader())->read(portal: $portal);
 		if ($config === null) {
 			return $account;
 		}

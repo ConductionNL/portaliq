@@ -133,43 +133,57 @@ final class ListenerRegistrar {
 		// The pages that name an article answer where it is used (marketing-articles-from-pipelinq).
 		$context->registerEventListener(ArticleUsagesRequestedEvent::class, ArticlePageUsagesListener::class);
 
-		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class, ObjectDeletedEvent::class] as $event) {
-			$context->registerEventListener($event, CmsCacheInvalidationListener::class);
-		}
+		self::registerOnEvents(
+			context: $context,
+			events: [ObjectCreatedEvent::class, ObjectUpdatedEvent::class, ObjectDeletedEvent::class],
+			listener: CmsCacheInvalidationListener::class,
+		);
 
 		// A move out of the register takes the row away like a delete.
-		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class, ObjectDeletingEvent::class, ObjectLeavingEvent::class] as $event) {
-			$context->registerEventListener($event, MediaWriteGuardListener::class);
-		}
+		self::registerOnEvents(
+			context: $context,
+			events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class, ObjectDeletingEvent::class, ObjectLeavingEvent::class],
+			listener: MediaWriteGuardListener::class,
+		);
 
 		// A portal's logo, favicon and hero image: its own media only, and a
 		// favicon that is a PNG, SVG or ICO (portal-identity-from-the-admin).
-		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
-			$context->registerEventListener($event, PortalImagesGuardListener::class);
-		}
+		self::registerOnEvents(
+			context: $context,
+			events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class],
+			listener: PortalImagesGuardListener::class,
+		);
 
 		// A portal's organisation type: a concept of the TOOI scheme, its label
 		// stored beside it (portal-identity-from-the-admin REQ-PIA-003).
-		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
-			$context->registerEventListener($event, PortalOrganisationTypeListener::class);
-		}
+		self::registerOnEvents(
+			context: $context,
+			events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class],
+			listener: PortalOrganisationTypeListener::class,
+		);
 
 		// A glossary term relates only to terms of its own portal (portal-cms-content-model).
-		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
-			$context->registerEventListener($event, GlossaryRelationGuardListener::class);
-		}
+		self::registerOnEvents(
+			context: $context,
+			events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class],
+			listener: GlossaryRelationGuardListener::class,
+		);
 
 		// A published form binding fits its destination (submit-creates-the-case-directly REQ-PIFO-007).
-		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
-			$context->registerEventListener($event, BindingDestinationGuardListener::class);
-		}
+		self::registerOnEvents(
+			context: $context,
+			events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class],
+			listener: BindingDestinationGuardListener::class,
+		);
 
 		$this->registerPageGuards(context: $context);
 
 		// A notice ends after it starts (operate-maintenance-notice REQ-OMN-003).
-		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
-			$context->registerEventListener($event, NoticeWriteGuardListener::class);
-		}
+		self::registerOnEvents(
+			context: $context,
+			events: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class],
+			listener: NoticeWriteGuardListener::class,
+		);
 
 		$this->registerPublicationReportGuard(context: $context);
 
@@ -184,13 +198,26 @@ final class ListenerRegistrar {
 			ObjectUpdatedEvent::class,
 			ObjectDeletedEvent::class,
 		];
-		foreach ($portalAdminEvents as $event) {
-			$context->registerEventListener($event, PortalAdminListener::class);
-		}
+		self::registerOnEvents(context: $context, events: $portalAdminEvents, listener: PortalAdminListener::class);
 
 		// A submission's proof fields never change after the write (submission-row-actions).
 		$context->registerEventListener(ObjectUpdatingEvent::class, SubmissionWriteGuardListener::class);
 	}//end registerCmsListeners()
+
+	/**
+	 * Registers one listener for each of the given events.
+	 *
+	 * @param IRegistrationContext $context  The registration context.
+	 * @param array<int, string>   $events   The event class names.
+	 * @param string               $listener The listener class name.
+	 *
+	 * @return void
+	 */
+	private static function registerOnEvents(IRegistrationContext $context, array $events, string $listener): void {
+		foreach ($events as $event) {
+			$context->registerEventListener($event, $listener);
+		}
+	}//end registerOnEvents()
 
 	/**
 	 * A saved form binding names the journey buildiq authored for its form

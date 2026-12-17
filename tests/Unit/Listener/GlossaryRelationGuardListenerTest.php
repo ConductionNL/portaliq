@@ -32,7 +32,7 @@ class GlossaryRelationGuardListenerTest extends TestCase {
 		$source = (string)file_get_contents(__DIR__ . '/../../../lib/Listener/ListenerRegistrar.php');
 
 		$this->assertMatchesRegularExpression(
-			'/ObjectCreatingEvent::class, ObjectUpdatingEvent::class\] as \$event\) \{\s+\$context->registerEventListener\(\$event, GlossaryRelationGuardListener::class\)/',
+			'/events: \[ObjectCreatingEvent::class, ObjectUpdatingEvent::class\],\s+listener: GlossaryRelationGuardListener::class/',
 			$source
 		);
 	}//end testTheGuardIsRegisteredOnTheCreatingAndUpdatingEvents()

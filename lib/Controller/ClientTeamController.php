@@ -33,6 +33,7 @@ use OCA\Portaliq\Kernel\Contracts\BearerSessionResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalIdentityMailerInterface;
 use OCA\Portaliq\Kernel\Contracts\WaitingAccountInvitationInterface;
 use OCA\Portaliq\Service\ClientTeamRules;
+use OCA\Portaliq\Service\ClientTeamAccounts;
 use OCA\Portaliq\Service\ClientTeamService;
 use OCA\Portaliq\Service\PortalAccountService;
 use OCP\AppFramework\Controller;
@@ -68,7 +69,8 @@ class ClientTeamController extends Controller implements PortalProtected {
 	 *
 	 * @param IRequest                       $request  The request.
 	 * @param BearerSessionResolverInterface $session  Resolves the bearer to a subject.
-	 * @param PortalAccountService           $accounts Reads the acting account and the team.
+	 * @param PortalAccountService           $accounts Reads the acting account.
+	 * @param ClientTeamAccounts             $roster   Reads the team and the open invitations.
 	 * @param ClientTeamService              $team     Decides and writes the role change.
 	 * @param WaitingAccountInvitationInterface $invitations Issues the secret of an invited colleague.
 	 * @param PortalIdentityMailerInterface  $mailer   Mails the secret.
@@ -78,6 +80,7 @@ class ClientTeamController extends Controller implements PortalProtected {
 		IRequest $request,
 		private readonly BearerSessionResolverInterface $session,
 		private readonly PortalAccountService $accounts,
+		private readonly ClientTeamAccounts $roster,
 		private readonly ClientTeamService $team,
 		private readonly WaitingAccountInvitationInterface $invitations,
 		private readonly PortalIdentityMailerInterface $mailer,
@@ -112,7 +115,7 @@ class ClientTeamController extends Controller implements PortalProtected {
 			data: (new ClientTeamRules())->teamView(
 				team: $context['team'],
 				limit: $this->seatLimit(clientOrganisation: $organisation),
-				invited: $this->accounts->openClientInvitations(clientOrganisation: $organisation, organisation: $context['tenant']),
+				invited: $this->roster->openInvitations(clientOrganisation: $organisation, organisation: $context['tenant']),
 				actorRef: (string)($context['actor']['subjectRef'] ?? '')
 			)
 		);
@@ -208,7 +211,7 @@ class ClientTeamController extends Controller implements PortalProtected {
 			tenant: $tenant,
 			email: $email,
 			role: $role,
-			seatsInUse: (count($context['team']) + $this->accounts->openClientInvitations(clientOrganisation: $organisation, organisation: $tenant)),
+			seatsInUse: (count($context['team']) + $this->roster->openInvitations(clientOrganisation: $organisation, organisation: $tenant)),
 			seatLimit: $this->seatLimit(clientOrganisation: $organisation)
 		);
 		if ($invited['result'] !== ClientTeamService::INVITED) {
@@ -274,7 +277,7 @@ class ClientTeamController extends Controller implements PortalProtected {
 			'actor' => $actor,
 			'clientOrganisation' => $clientOrganisation,
 			'tenant' => $tenant,
-			'team' => $this->accounts->clientTeam(clientOrganisation: $clientOrganisation, organisation: $tenant),
+			'team' => $this->roster->team(clientOrganisation: $clientOrganisation, organisation: $tenant),
 		];
 	}//end context()
 

@@ -107,7 +107,7 @@ test('the end-after-start guard is registered on every notice create and update'
 		join(ROOT, 'lib', 'Listener', 'ListenerRegistrar.php'),
 		'utf8',
 	)
-	assert.match(app, /foreach \(\[ObjectCreatingEvent::class, ObjectUpdatingEvent::class\] as \$event\) \{\n\t\t\t\$context->registerEventListener\(\$event, NoticeWriteGuardListener::class\);/)
+	assert.match(app, /events: \[ObjectCreatingEvent::class, ObjectUpdatingEvent::class\],\n\t\t\tlistener: NoticeWriteGuardListener::class,/)
 })
 
 test('signed in, the site adds the signed-in notices the shell carries, each once', () => {
