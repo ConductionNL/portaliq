@@ -66,7 +66,7 @@ class ExampleSiteCatalogue implements ExampleSiteCatalogueInterface {
 		$ids = [];
 		foreach ((array)glob($this->folder() . '/*.json') as $file) {
 			$id = basename((string)$file, '.json');
-			if ($this->find(id: $id) !== null) {
+			if ($this->byId(id: $id) !== null) {
 				$ids[] = $id;
 			}
 		}
@@ -90,7 +90,7 @@ class ExampleSiteCatalogue implements ExampleSiteCatalogueInterface {
 	 *
 	 * @spec openspec/changes/example-site-zuiddrecht/specs/example-site/spec.md#requirement-an-administrator-must-be-able-to-install-an-example-site-with-one-command
 	 */
-	public function find(string $id): ?array {
+	public function byId(string $id): ?array {
 		$site = $this->decoded(id: $id);
 		if ($site === null || $this->namesAPortal(site: $site) === false) {
 			return null;
@@ -107,7 +107,7 @@ class ExampleSiteCatalogue implements ExampleSiteCatalogueInterface {
 		$site['forms'] = $this->pagesWithTheirApps(value: $site['forms']);
 
 		return $site;
-	}//end find()
+	}//end byId()
 
 	/**
 	 * Keep an object that needs an app only when that app is installed, and

@@ -139,7 +139,10 @@ test.beforeAll(async () => {
 		description: 'De gemeente voor iedereen.',
 		contact: {
 			title: 'Contact',
-			lines: [{ text: 'Dorpsstraat 1' }, { text: '14 0000', href: 'tel:140000' }],
+			lines: [
+				{ text: 'Dorpsstraat 1' },
+				{ text: '14 0000', href: 'tel:140000' },
+			],
 		},
 	})
 	await seedPortal(api, PLAIN, { description: 'De gemeente voor iedereen.' })
@@ -199,7 +202,9 @@ async function columnLefts(
 	})
 }
 
-test('a footer with a contact column reads brand, contact, menus', async ({ page }) => {
+test('a footer with a contact column reads brand, contact, menus', async ({
+	page,
+}) => {
 	const { brand, contact, menu } = await columnLefts(page, DESIGNED)
 	expect(contact).not.toBeNull()
 	expect(brand).toBeLessThan(contact as number)

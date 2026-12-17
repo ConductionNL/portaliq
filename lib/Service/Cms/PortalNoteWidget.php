@@ -169,27 +169,7 @@ class PortalNoteWidget {
 				continue;
 			}
 
-			$one = [];
-			foreach ($entry as $name => $value) {
-				if (is_string($name) === false || preg_match(self::NAME, $name) !== 1) {
-					continue;
-				}
-
-				if (is_array($value) === true) {
-					$words = $this->words(given: $value);
-					if ($words !== []) {
-						$one[$name] = $words;
-					}
-
-					continue;
-				}
-
-				$plain = $this->plain(value: $value);
-				if ($plain !== null) {
-					$one[$name] = $plain;
-				}
-			}//end foreach
-
+			$one = $this->entry(entry: $entry);
 			if ($one !== []) {
 				$entries[] = $one;
 			}
@@ -197,6 +177,40 @@ class PortalNoteWidget {
 
 		return $entries;
 	}//end entries()
+
+	/**
+	 * One entry's plain values under plain names, a map value as its strings.
+	 *
+	 * @param array<mixed> $entry The entry.
+	 *
+	 * @return array<string, mixed> The kept values.
+	 *
+	 * @spec openspec/changes/aside-note-widget/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-draw-a-live-widget
+	 */
+	private function entry(array $entry): array {
+		$one = [];
+		foreach ($entry as $name => $value) {
+			if (is_string($name) === false || preg_match(self::NAME, $name) !== 1) {
+				continue;
+			}
+
+			if (is_array($value) === true) {
+				$words = $this->words(given: $value);
+				if ($words !== []) {
+					$one[$name] = $words;
+				}
+
+				continue;
+			}
+
+			$plain = $this->plain(value: $value);
+			if ($plain !== null) {
+				$one[$name] = $plain;
+			}
+		}//end foreach
+
+		return $one;
+	}//end entry()
 
 	/**
 	 * Strings under plain names, such as a label per language.

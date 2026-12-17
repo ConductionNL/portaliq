@@ -72,18 +72,34 @@ class TemplateNextKeys {
 		}
 
 		// Narrowed to the open record, or to its groups; one of the two is needed.
+		$narrowing = $this->narrowing(next: $next);
+		if ($narrowing === []) {
+			return [];
+		}
+
+		return ['next' => array_merge($out, $narrowing)];
+	}//end keys()
+
+	/**
+	 * The keys that narrow `next` to the open record or to its groups, [] when
+	 * neither is a field name.
+	 *
+	 * @param array<string, mixed> $next The declared `next`.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-on-a-record-page-may-say-where-the-record-stands-today-and-what-comes-next
+	 */
+	private function narrowing(array $next): array {
+		$out = [];
 		foreach (['recordField', 'recordGroupsField'] as $key) {
 			if ($this->isField(field: ($next[$key] ?? null), projected: null) === true) {
 				$out[$key] = $next[$key];
 			}
 		}
 
-		if (isset($out['recordField']) === false && isset($out['recordGroupsField']) === false) {
-			return [];
-		}
-
-		return ['next' => $out];
-	}//end keys()
+		return $out;
+	}//end narrowing()
 
 	/**
 	 * Whether a value names a field the collection projects.

@@ -183,7 +183,7 @@ class ActionDraftTest extends TestCase {
 		$drafts            = $this->drafts();
 		$this->fake->found = ['id' => 'd-1', 'status' => 'draft', 'data' => ['title' => 'Half', 'subjectRef' => 'sub-1'], 'updatedAt' => '2026-10-01T10:00:00+00:00'];
 
-		$draft = $drafts->find(action: self::ACTION, subjectRef: 'sub-1', now: new DateTimeImmutable('2026-10-05T10:00:00+00:00'));
+		$draft = $drafts->existing(action: self::ACTION, subjectRef: 'sub-1', now: new DateTimeImmutable('2026-10-05T10:00:00+00:00'));
 
 		$this->assertSame('d-1', $draft['id']);
 		$this->assertSame('2026-10-11T10:00:00+00:00', $draft['expiresAt']);
@@ -196,18 +196,18 @@ class ActionDraftTest extends TestCase {
 	public function testADraftPastItsRetentionOrWithoutAMomentIsDiscardedAndReadsAsNone(): void {
 		$drafts            = $this->drafts();
 		$this->fake->found = ['id' => 'd-old', 'data' => [], 'updatedAt' => '2026-09-01T10:00:00+00:00'];
-		$this->assertNull($drafts->find(action: self::ACTION, subjectRef: 'sub-1', now: new DateTimeImmutable('2026-10-05T10:00:00+00:00')));
+		$this->assertNull($drafts->existing(action: self::ACTION, subjectRef: 'sub-1', now: new DateTimeImmutable('2026-10-05T10:00:00+00:00')));
 
 		$this->fake->found = ['id' => 'd-blank', 'data' => [], 'updatedAt' => ''];
-		$this->assertNull($drafts->find(action: self::ACTION, subjectRef: 'sub-1'));
+		$this->assertNull($drafts->existing(action: self::ACTION, subjectRef: 'sub-1'));
 
 		$this->fake->found = ['id' => 'd-bad', 'data' => [], 'updatedAt' => 'not a date'];
-		$this->assertNull($drafts->find(action: self::ACTION, subjectRef: 'sub-1'));
+		$this->assertNull($drafts->existing(action: self::ACTION, subjectRef: 'sub-1'));
 
 		$this->assertSame(['d-old', 'd-blank', 'd-bad'], $this->discard->asked);
 
 		$this->fake->found = null;
-		$this->assertNull($drafts->find(action: self::ACTION, subjectRef: 'sub-1'));
+		$this->assertNull($drafts->existing(action: self::ACTION, subjectRef: 'sub-1'));
 	}//end testADraftPastItsRetentionOrWithoutAMomentIsDiscardedAndReadsAsNone()
 
 	public function testRetentionIsTheActionsWithinOneToNinetyElseThirty(): void {

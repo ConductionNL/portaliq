@@ -118,7 +118,7 @@ class ActionDraft implements ActionDraftInterface {
 	/**
 	 * The subject's live drafts, one per action that declares a draft and can
 	 * keep one: its app, action, label, last save and expiry. A draft past its
-	 * retention is discarded on the way, as find() does (REQ-FSR-003).
+	 * retention is discarded on the way, as existing() does (REQ-FSR-003).
 	 *
 	 * @param array<string, mixed> $subject The resolved portal subject.
 	 *
@@ -159,7 +159,7 @@ class ActionDraft implements ActionDraftInterface {
 				continue;
 			}
 
-			$draft = $this->find(action: $action, subjectRef: $subjectRef);
+			$draft = $this->existing(action: $action, subjectRef: $subjectRef);
 			if ($draft === null) {
 				continue;
 			}
@@ -377,7 +377,7 @@ class ActionDraft implements ActionDraftInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
 	 */
-	public function find(array $action, string $subjectRef, ?DateTimeImmutable $now = null): ?array {
+	public function existing(array $action, string $subjectRef, ?DateTimeImmutable $now = null): ?array {
 		$destination = $this->destinationOf(action: $action);
 		$draft       = $this->drafts->findDraft(destination: $destination, subjectRef: $subjectRef, match: $this->matchOf(action: $action));
 		if ($draft === null) {
@@ -393,7 +393,7 @@ class ActionDraft implements ActionDraftInterface {
 
 		$draft['expiresAt'] = $expiresAt->format(DATE_ATOM);
 		return $draft;
-	}//end find()
+	}//end existing()
 
 	/**
 	 * The answers of a draft as the form shows them: only the action's own fields.
