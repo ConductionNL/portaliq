@@ -51,6 +51,7 @@ class CaseWriteContext {
 	 * @param PortalBranchScopeInterface          $branches    The branch a session is limited to.
 	 * @param CitizenWriteActionFinder            $actions     Finds the write action declared for a schema.
 	 * @param IL10N                               $l10n        The sentences a refusal is given with.
+	 * @param CaseRefusals                        $refusals    Builds the refusal responses.
 	 */
 	public function __construct(
 		private readonly PortalObjectReaderInterface $reader,
@@ -58,6 +59,7 @@ class CaseWriteContext {
 		private readonly PortalBranchScopeInterface $branches,
 		private readonly CitizenWriteActionFinder $actions,
 		private readonly IL10N $l10n,
+		private readonly CaseRefusals $refusals,
 	) {
 	}//end __construct()
 
@@ -83,7 +85,7 @@ class CaseWriteContext {
 		// Change signin-eherkenning-branch D2: a branch session changes only its
 		// branch's cases, and answers the same as for a case not its own.
 		if ($case === null || $this->branches->admits(subject: $subject, collection: $action, row: $case) === false) {
-			return CaseRefusals::refuse(
+			return $this->refusals->refuse(
 				message: $this->l10n->t('This case is not yours.'),
 				slug: 'case-not-yours',
 				status: Http::STATUS_FORBIDDEN
@@ -162,7 +164,7 @@ class CaseWriteContext {
 		$match = $this->actions->forSubject(subject: $subject, register: $register, schema: $schema);
 		$trustOk = $match !== null && (new SessionTrust())->trustSatisfies(($subject['trust'] ?? ''), ($match['action']['minTrust'] ?? null)) === true;
 		if ($trustOk === false) {
-			return CaseRefusals::refuse(
+			return $this->refusals->refuse(
 				message: $this->l10n->t('This case cannot be changed from the portal.'),
 				slug: 'portal-writes-not-declared',
 				status: Http::STATUS_FORBIDDEN

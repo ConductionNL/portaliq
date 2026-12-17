@@ -61,7 +61,7 @@ class CaseRefusals {
 	 *
 	 * @spec openspec/specs/portal-visibility-and-the-party-tree/spec.md
 	 */
-	public static function refuse(string $message, string $slug, int $status): JSONResponse {
+	public function refuse(string $message, string $slug, int $status): JSONResponse {
 		return new JSONResponse(['message' => $message, 'error' => $slug], $status);
 	}//end refuse()
 
@@ -79,7 +79,7 @@ class CaseRefusals {
 			return null;
 		}
 
-		return self::refuse(
+		return $this->refuse(
 			message: (string)($set['window']['reason'] ?? ''),
 			slug: 'amendment-window-closed',
 			status: Http::STATUS_CONFLICT
@@ -100,7 +100,7 @@ class CaseRefusals {
 			return null;
 		}
 
-		return self::refuse(
+		return $this->refuse(
 			message: (string)($set['documents']['reason'] ?? ''),
 			slug: 'documents-closed',
 			status: Http::STATUS_CONFLICT
@@ -123,7 +123,7 @@ class CaseRefusals {
 			$reason = $this->l10n->t('This answer cannot be changed from the portal.');
 		}
 
-		return self::refuse(message: $reason, slug: 'field-not-writable', status: Http::STATUS_UNPROCESSABLE_ENTITY);
+		return $this->refuse(message: $reason, slug: 'field-not-writable', status: Http::STATUS_UNPROCESSABLE_ENTITY);
 	}//end fieldNotWritable()
 
 	/**
@@ -137,7 +137,7 @@ class CaseRefusals {
 	 */
 	public function amendmentNotSaved(\Throwable $error): JSONResponse {
 		$this->logger->error('Citizen amendment failed: ' . $error->getMessage(), ['exception' => $error]);
-		return self::refuse(
+		return $this->refuse(
 			message: $this->l10n->t('The change could not be saved. Please try again.'),
 			slug: 'amendment-not-saved',
 			status: Http::STATUS_INTERNAL_SERVER_ERROR
@@ -155,7 +155,7 @@ class CaseRefusals {
 	 */
 	public function withdrawalNotSaved(\Throwable $error): JSONResponse {
 		$this->logger->error('Citizen withdrawal failed: ' . $error->getMessage(), ['exception' => $error]);
-		return self::refuse(
+		return $this->refuse(
 			message: $this->l10n->t('The request could not be withdrawn. Please try again.'),
 			slug: 'withdrawal-not-saved',
 			status: Http::STATUS_INTERNAL_SERVER_ERROR
@@ -170,7 +170,7 @@ class CaseRefusals {
 	 * @spec openspec/specs/portal-visibility-and-the-party-tree/spec.md
 	 */
 	public function caseNotYours(): JSONResponse {
-		return self::refuse(
+		return $this->refuse(
 			message: $this->l10n->t('This case is not yours.'),
 			slug: 'case-not-yours',
 			status: Http::STATUS_FORBIDDEN

@@ -159,7 +159,8 @@ class CitizenCaseController extends Controller implements PortalProtected {
 			writableSet: $writableSet,
 			branches: $branches,
 			actions: new CitizenWriteActionFinder(registry: $registry),
-			l10n: $l10n
+			l10n: $l10n,
+			refusals: $this->refusals
 		);
 	}//end __construct()
 
@@ -303,7 +304,7 @@ class CitizenCaseController extends Controller implements PortalProtected {
 			return $submitted;
 		}
 
-		return CaseRefusals::refuse(
+		return $this->refusals->refuse(
 			message: $this->l10n->t('There is nothing to change.'),
 			slug: 'nothing-to-change',
 			status: Http::STATUS_BAD_REQUEST
@@ -357,7 +358,7 @@ class CitizenCaseController extends Controller implements PortalProtected {
 			return $upload;
 		}
 
-		return CaseRefusals::refuse(
+		return $this->refusals->refuse(
 			message: $this->l10n->t('There is no file to add.'),
 			slug: 'no-file',
 			status: Http::STATUS_BAD_REQUEST
@@ -375,7 +376,7 @@ class CitizenCaseController extends Controller implements PortalProtected {
 	private function attachDocument(CaseWriteRun $write, array $upload): JSONResponse {
 		$attached = $this->attachedUpload(write: $write, upload: $upload);
 		if ($attached === null) {
-			return CaseRefusals::refuse(
+			return $this->refusals->refuse(
 				message: $this->l10n->t('The document could not be added. Please try again.'),
 				slug: 'document-not-added',
 				status: Http::STATUS_BAD_GATEWAY
@@ -464,7 +465,7 @@ class CitizenCaseController extends Controller implements PortalProtected {
 			return $withdrawal;
 		}
 
-		return CaseRefusals::refuse(
+		return $this->refusals->refuse(
 			message: (string)($withdrawal['reason'] ?? ''),
 			slug: 'withdrawal-not-open',
 			status: Http::STATUS_CONFLICT
@@ -630,7 +631,7 @@ class CitizenCaseController extends Controller implements PortalProtected {
 			return null;
 		}
 
-		return CaseRefusals::refuse(
+		return $this->refusals->refuse(
 			message: $this->l10n->t('You have made a lot of changes in a short time. Please try again later.'),
 			slug: 'too-many-writes',
 			status: Http::STATUS_TOO_MANY_REQUESTS
