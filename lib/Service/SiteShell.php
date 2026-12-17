@@ -349,7 +349,7 @@ class SiteShell implements SiteShellInterface {
 	/**
 	 * The document language for the standalone shell, never empty.
 	 *
-	 * `resolveLocale()` answers '' when the request carries no usable
+	 * `RequestLocale::accepted()` answers '' when the request carries no usable
 	 * `Accept-Language`, which is the ordinary case for a bot, a curl, or a
 	 * browser with the header stripped. Passing that through would emit
 	 * `<html lang="">` — a WCAG 3.1.1 failure that no screenshot shows and no
@@ -362,39 +362,19 @@ class SiteShell implements SiteShellInterface {
 	private function siteLocale(): string {
 		// A language the visitor chose with the site's switch wins over the
 		// browser's, as it does for the content the site loads.
-		$chosen = $this->chosenLocale();
+		$locales = new RequestLocale(request: $this->request);
+		$chosen  = $locales->chosen();
 		if ($chosen !== '') {
 			return $this->portalResolver->chosenLocaleFor(portal: $this->servingPortal(), locale: $chosen);
 		}
 
-		$locale = $this->resolveLocale();
+		$locale = $locales->accepted();
 		if ($locale === '') {
 			$locale = 'nl';
 		}
 
 		return $this->portalResolver->localeFor(portal: $this->servingPortal(), locale: $locale);
 	}//end siteLocale()
-
-	/**
-	 * The language the visitor chose with the site's switch (`?lang=`), or ''.
-	 *
-	 * @return string A well-formed language tag, or ''.
-	 *
-	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
-	 */
-	private function chosenLocale(): string {
-		$value = $this->request->getParam('lang');
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		$value = strtolower(trim($value));
-		if (preg_match('/^[a-z]{2,3}(-[a-z0-9]{2,8})*$/', $value) !== 1) {
-			return '';
-		}
-
-		return $value;
-	}//end chosenLocale()
 
 	/**
 	 * The portal this request is served as, for its declared locales; null
@@ -622,27 +602,4 @@ class SiteShell implements SiteShellInterface {
 		return (string)($portal['title'] ?? '');
 	}//end siteTitle()
 
-	/**
-	 * Resolve the visitor's locale from the `Accept-Language` header
-	 * (portal-spa-i18n-locale-support) — the visitor is unauthenticated at
-	 * this point, so there is no session/tenant locale to prefer yet. Only
-	 * the first (highest-priority) language tag is read; normalisation to a
-	 * supported locale (falling back to `nl`) happens in
-	 * `PortalOrganisationConfigService`.
-	 *
-	 * @return string The raw first `Accept-Language` tag, or `''` when absent.
-	 *
-	 * @spec openspec/specs/supplier-portal/spec.md#requirement-the-public-site-must-render-its-own-words-through-a-locale-aware-translation-layer
-	 */
-	private function resolveLocale(): string {
-		$header = $this->request->getHeader('Accept-Language');
-		if ($header === '') {
-			return '';
-		}
-
-		$first = explode(',', $header)[0];
-		$first = explode(';', $first)[0];
-
-		return trim($first);
-	}//end resolveLocale()
 }//end class
