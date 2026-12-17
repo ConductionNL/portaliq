@@ -605,6 +605,7 @@
 							'utrecht-checkbox--invalid': !!errors[field.name],
 						}"
 						type="checkbox"
+						:aria-labelledby="`${elementId(field)}-label`"
 						:aria-invalid="errors[field.name] ? 'true' : undefined"
 						:aria-describedby="describedBy"
 						:data-testid="`intake-field-${field.name}`" />

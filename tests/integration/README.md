@@ -67,6 +67,18 @@ collection reruns on the same instance:
 - `14 seeded: staff quiet hours per user`: default 22:00-07:00, own window stored and
   read back, other user keeps the default, an impossible time 400 leaves the window,
   anonymous 401, default restored.
+- `15 seeded: portal admin settings`: a published portal is created through OpenRegister,
+  then its accessibility settings (read, save, read back, a non-web register address 422
+  leaves the stored one, anonymous 401), case types, theme (unknown theme 422) and
+  navigation (empty body 400) are called on the real slug; the portal is deleted and
+  its slug answers 404 afterwards.
+- `16 seeded: mail template preview`: the kinds list, a preview that fills `{portal}` and
+  `{link}`, a variable the kind does not offer reported with `ok` false, an unknown kind 400,
+  anonymous 401.
+- `17 seeded: availability, domains, traffic and publish check`: on a created portal the twelve
+  empty availability months, both CSV exports, domains (none; no portal 404), the publish check
+  blocking on a missing root page, the zero traffic summary (no portal 400) and case type columns
+  of an unknown type; anonymous 401; the portal is deleted.
 
 The OpenRegister writes in these flows (create, update, publish, delete) take
 350-500 ms on a php -S stack; `tests/performance/budget.json` holds dated
