@@ -882,54 +882,67 @@ export function countsOf(counts) {
 	}
 	const out = {}
 	for (const [name, spec] of Object.entries(counts).slice(0, 8)) {
-		if (!COUNT_NAME.test(name) || !spec || typeof spec !== 'object') {
-			continue
+		const one = COUNT_NAME.test(name) ? countOf(spec) : null
+		if (one !== null) {
+			out[name] = one
 		}
-		const one = {}
-		const where = spec.where
-		if (where !== undefined) {
-			if (
-				!where
-				|| !FIELD_NAME.test(String(where.field || ''))
-				|| !Array.isArray(where.in)
-				|| where.in.length === 0
-			) {
-				continue
-			}
-			one.where = { field: where.field, in: where.in.slice(0, 12).map(String) }
-		}
-		const since = spec.since
-		if (since !== undefined) {
-			if (
-				!since
-				|| !FIELD_NAME.test(String(since.field || ''))
-				|| !PERIODS.includes(since.period)
-			) {
-				continue
-			}
-			one.since = { field: since.field, period: since.period }
-		}
-		const average = spec.average
-		if (average !== undefined) {
-			if (
-				!average
-				|| !FIELD_NAME.test(String(average.from || ''))
-				|| !FIELD_NAME.test(String(average.to || ''))
-			) {
-				continue
-			}
-			one.average = { from: average.from, to: average.to }
-		}
-		const mean = spec.mean
-		if (mean !== undefined) {
-			if (!mean || !FIELD_NAME.test(String(mean.field || ''))) {
-				continue
-			}
-			one.mean = { field: mean.field }
-		}
-		out[name] = one
 	}
 	return Object.keys(out).length > 0 ? out : null
+}
+
+/**
+ * Whether a value names a record field.
+ *
+ * @param {string|number|null|undefined} value The value to test.
+ * @return {boolean} True for a field name.
+ */
+const isField = (value) => FIELD_NAME.test(String(value || ''))
+
+/**
+ * Each part a count may carry: null when it is malformed, else its kept form.
+ */
+const COUNT_PARTS = {
+	where: (where) =>
+		where
+		&& isField(where.field)
+		&& Array.isArray(where.in)
+		&& where.in.length > 0
+			? { field: where.field, in: where.in.slice(0, 12).map(String) }
+			: null,
+	since: (since) =>
+		since && isField(since.field) && PERIODS.includes(since.period)
+			? { field: since.field, period: since.period }
+			: null,
+	average: (average) =>
+		average && isField(average.from) && isField(average.to)
+			? { from: average.from, to: average.to }
+			: null,
+	mean: (mean) => (mean && isField(mean.field) ? { field: mean.field } : null),
+}
+
+/**
+ * One count, well formed, or null when it or any of its parts is malformed.
+ *
+ * @param {object|null|undefined} spec The count's specification.
+ * @return {object|null} The count's kept parts, or null.
+ * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+ */
+function countOf(spec) {
+	if (!spec || typeof spec !== 'object') {
+		return null
+	}
+	const one = {}
+	for (const [part, parse] of Object.entries(COUNT_PARTS)) {
+		if (spec[part] === undefined) {
+			continue
+		}
+		const kept = parse(spec[part])
+		if (kept === null) {
+			return null
+		}
+		one[part] = kept
+	}
+	return one
 }
 
 /**
