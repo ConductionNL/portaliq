@@ -78,11 +78,10 @@ export function sourceOf(source) {
  * the source's decimals and suffix ("99,96%"), or null without numbers.
  *
  * @param {object} source The figure's source.
- * @param {Array<object>} rows The rows.
- * @param {string} locale The page language.
+ * @param {{rows: Array<object>, locale: string}} reading The rows and the page language.
  * @return {string|null} The value.
  */
-function meanOf(source, rows, locale) {
+function meanOf(source, { rows, locale }) {
 	const numbers = rows
 		.map((row) => row?.[source.field])
 		.filter(
@@ -112,12 +111,10 @@ function meanOf(source, rows, locale) {
  * month in the page language ("18 dec"), or null when none is.
  *
  * @param {object} source The figure's source.
- * @param {Array<object>} rows The rows.
- * @param {string} locale The page language.
- * @param {Date} now The moment that counts as now.
+ * @param {{rows: Array<object>, locale: string, now: Date}} reading The rows, the page language and the moment that counts as now.
  * @return {string|null} The value.
  */
-function soonestOf(source, rows, locale, now) {
+function soonestOf(source, { rows, locale, now }) {
 	const times = rows
 		.map((row) => row?.[source.field])
 		.filter((value) => typeof value === 'string' && value.trim() !== '')
@@ -204,8 +201,8 @@ export function figureValueOf(
 	if (source.field && source.aggregate) {
 		const value =
 			source.aggregate === 'mean'
-				? meanOf(source, matching, locale)
-				: soonestOf(source, matching, locale, now)
+				? meanOf(source, { rows: matching, locale })
+				: soonestOf(source, { rows: matching, locale, now })
 		return value === null ? empty : { value, known: true }
 	}
 	if (source.field) {
