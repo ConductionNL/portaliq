@@ -120,6 +120,8 @@ use OCA\Portaliq\Service\WriteRefusal;
  * @uses   \OCA\Portaliq\Contribution\EndpointCollectionSource
  * @uses   \OCA\Portaliq\Contribution\SensitiveActionKeys
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Contribution\ActionKeyRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Contribution\CollectionActionResolvers::class)]
 class ContributionControllerOnCaseTest extends TestCase {
 	private const SUBJECT = ['subjectRef' => 'guardian-1', 'audience' => 'citizen', 'organisation' => '', 'trust' => 'substantial', 'jti' => 'jti-1'];
 

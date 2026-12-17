@@ -95,6 +95,7 @@ use OCA\Portaliq\Service\WriteRefusal;
  * @uses   \OCA\Portaliq\Contribution\PortalHiddenFields
  * @uses   \OCA\Portaliq\Controller\TaskAnswerRequest
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Controller\TaskCompletionLedger::class)]
 class PortalTaskProxyControllerTest extends TestCase {
 	private const SUBJECT = ['subjectRef' => 's1', 'audience' => 'client', 'organisation' => 'org-1', 'trust' => 'substantial', 'jti' => 'jti-1'];
 
