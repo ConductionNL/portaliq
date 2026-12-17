@@ -84,11 +84,11 @@ class PortalCosignControllerTest extends TestCase {
 	 */
 	public function testALinkWithoutACaseIsUnknown(): void {
 		$this->flow->expects($this->never())->method('onCase');
-		$controller = $this->controller(site: self::SITE, subject: self::HENK);
+		$controller = $this->controller(site: self::SITE, subject: self::HENK, confirmed: true);
 
 		$answers = [
 			$controller->open(code: '7RQ-K2M'),
-			$controller->sign(code: '7RQ-K2M', confirmed: true),
+			$controller->sign(code: '7RQ-K2M'),
 			$controller->refuse(code: '7RQ-K2M'),
 		];
 
@@ -147,9 +147,10 @@ class PortalCosignControllerTest extends TestCase {
 	 *
 	 * @return PortalCosignController
 	 */
-	private function controller(?array $site, ?array $subject): PortalCosignController {
+	private function controller(?array $site, ?array $subject, bool $confirmed = false): PortalCosignController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturn('Bearer token');
+		$request->method('getParam')->willReturn($confirmed);
 		$portals = $this->createMock(PortalResolverInterface::class);
 		$portals->method('resolve')->willReturn($site);
 		$session = $this->createMock(PortalSessionServiceInterface::class);
@@ -179,10 +180,10 @@ class PortalCosignControllerTest extends TestCase {
 				return ['ok' => true, 'reason' => '', 'reference' => ''];
 			}
 		);
-		$controller = $this->controller(site: self::SITE, subject: self::HENK);
+		$controller = $this->controller(site: self::SITE, subject: self::HENK, confirmed: true);
 
 		$opened  = $controller->open(code: $claim['code'], case: 'case-1', kind: 'cosign');
-		$signed  = $controller->sign(code: $claim['code'], confirmed: true, case: 'case-1', kind: 'cosign');
+		$signed  = $controller->sign(code: $claim['code'], case: 'case-1', kind: 'cosign');
 		$refused = $controller->refuse(code: $claim['code'], case: 'case-1', kind: 'cosign');
 
 		$this->assertSame(['submission' => ['reference' => 'ZAAK-1', 'answers' => ['Request' => 'Woo-verzoek']]], $opened->getData());
@@ -199,8 +200,8 @@ class PortalCosignControllerTest extends TestCase {
 		$this->flow->method('onCase')->willReturn(['ok' => false, 'reason' => 'same-subject', 'reference' => '', 'submission' => []]);
 
 		$signIn  = $this->controller(site: self::SITE, subject: null)->open(code: '7RQ-K3M', case: 'case-1', kind: 'cosign');
-		$confirm = $this->controller(site: self::SITE, subject: self::HENK)->sign(code: '7RQ-K3M', confirmed: false, case: 'case-1', kind: 'cosign');
-		$own     = $this->controller(site: self::SITE, subject: self::HENK)->sign(code: '7RQ-K3M', confirmed: true, case: 'case-1', kind: 'cosign');
+		$confirm = $this->controller(site: self::SITE, subject: self::HENK)->sign(code: '7RQ-K3M', case: 'case-1', kind: 'cosign');
+		$own     = $this->controller(site: self::SITE, subject: self::HENK, confirmed: true)->sign(code: '7RQ-K3M', case: 'case-1', kind: 'cosign');
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $signIn->getStatus());
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $confirm->getStatus());
