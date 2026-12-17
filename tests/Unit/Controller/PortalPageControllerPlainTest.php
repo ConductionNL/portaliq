@@ -35,6 +35,7 @@ use OCA\Portaliq\Service\Cms\PlainCategoryNames;
 use OCA\Portaliq\Service\Cms\PlainDates;
 use OCA\Portaliq\Service\Cms\PlainMarkdown;
 use OCA\Portaliq\Service\Cms\PlainPageRenderer;
+use OCA\Portaliq\Service\Cms\PlainSitePage;
 use OCA\Portaliq\Service\Cms\PlainPublicationDetail;
 use OCA\Portaliq\Service\Cms\PlainPublicationReader;
 use OCA\Portaliq\Service\Cms\PlainPublicationSearch;
@@ -317,7 +318,7 @@ class PortalPageControllerPlainTest extends TestCase {
 			),
 			$urls,
 			$framing,
-			$plain
+			new PlainSitePage($urls, $plain)
 		);
 	}//end controller()
 }//end class

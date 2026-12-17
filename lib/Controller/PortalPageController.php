@@ -48,9 +48,8 @@ namespace OCA\Portaliq\Controller;
 
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\AccessibilityFramingInterface;
-use OCA\Portaliq\Kernel\Contracts\PlainPageRendererInterface;
 use OCA\Portaliq\Service\SiteShell;
-use OCA\Portaliq\Service\Cms\PlainAddress;
+use OCA\Portaliq\Service\Cms\PlainSitePage;
 use OCA\Portaliq\Service\Publication\WithdrawnPublication;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -100,7 +99,7 @@ class PortalPageController extends Controller {
 	 * @param SiteShell                       $shell     The site shell: portal, theme, head, notices, icon and house style.
 	 * @param IURLGenerator                   $urlGenerator Builds the content API base handed to the site renderer.
 	 * @param AccessibilityFramingInterface   $framing   Whether the accessibility measurement may frame this request.
-	 * @param PlainPageRendererInterface|null $plainPage The plain version of a page (site-honest-without-javascript).
+	 * @param PlainSitePage|null             $plainPage The plain version of a page (site-honest-without-javascript).
 	 * @param WithdrawnPublication|null       $withdrawn Whether a path is a withdrawn publication's page; absent, none is.
 	 */
 	public function __construct(
@@ -108,7 +107,7 @@ class PortalPageController extends Controller {
 		SiteShell $shell,
 		private readonly IURLGenerator $urlGenerator,
 		private readonly AccessibilityFramingInterface $framing,
-		private readonly ?PlainPageRendererInterface $plainPage=null,
+		private readonly ?PlainSitePage $plainPage=null,
 		private readonly ?WithdrawnPublication $withdrawn=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -306,23 +305,15 @@ class PortalPageController extends Controller {
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function plain(): TemplateResponse {
 		$asked = $this->shell->plainRequest();
-		$address = new PlainAddress(
-			siteBase: $this->urlGenerator->linkToRoute('portaliq.portalPage.site'),
-			portalSlug: $asked['slug']
-		);
 		// Without the renderer (never so through the container) the page
 		// answers as a route that does not exist, never with content.
-		$view = ['status' => self::STATUS_NOT_FOUND, 'title' => '', 'summary' => '', 'blocks' => [], 'menu' => []];
-		if ($this->plainPage !== null) {
-			$view = $this->plainPage->render(
-				portal: $asked['portal'],
-				route: $asked['route'],
-				locale: $asked['locale'],
-				asked: $asked,
-				address: $address
-			);
-		}
-
+		$view = $this->plainPage?->view(asked: $asked) ?? [
+			'status' => self::STATUS_NOT_FOUND,
+			'title' => '',
+			'summary' => '',
+			'blocks' => [],
+			'menu' => [],
+		];
 		$params = $this->shell->templateParams(path: '');
 		$params['plain'] = $view;
 		$response = new TemplateResponse(AppIdentity::APP_ID, 'site-plain', $params, TemplateResponse::RENDER_AS_BLANK);
