@@ -1,0 +1,145 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+//
+// THE ORDER SUMMARY'S RULES (client-plan-order task 3, REQ-CPO-003).
+//
+// The order page starts from the current subscription's monthly sum and the
+// sum after the change (the calculator's quote). The summary shows the sum
+// now and after, the extra, the part of the extra on the first invoice
+// (prorated by the days left in the start month, start day included), the
+// start, the purchase number and the organisation. It mirrors
+// lib/Service/PlanOrder.php, so the page and the ticket the server writes
+// agree to the cent. Nothing is guessed: a sum that is not whole cents or a
+// start that is not a real day gives no summary. Imports nothing but the
+// calculator's money format, so tests run it in node.
+//
+// @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-an-administrator-orders-more-or-extends-from-the-portal-req-cpo-003
+
+import { euros } from './calculator.js'
+
+/**
+ * The day a `YYYY-MM-DD` string names, or null when it is no real day.
+ *
+ * @param {string} value The day.
+ * @return {{year: number, month: number, day: number}|null} The parts.
+ * @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-an-administrator-orders-more-or-extends-from-the-portal-req-cpo-003
+ */
+export function dayOf(value) {
+	const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value ?? ''))
+	if (!match) {
+		return null
+	}
+	const [year, month, day] = match.slice(1).map(Number)
+	if (month < 1 || month > 12 || day < 1 || day > daysIn(year, month)) {
+		return null
+	}
+	return { year, month, day }
+}
+
+/**
+ * The number of days in a month.
+ *
+ * @param {number} year The year.
+ * @param {number} month The month, 1 to 12.
+ * @return {number} 28 to 31.
+ * @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-an-administrator-orders-more-or-extends-from-the-portal-req-cpo-003
+ */
+export function daysIn(year, month) {
+	return new Date(Date.UTC(year, month, 0)).getUTCDate()
+}
+
+/**
+ * The extra monthly sum for the days left in the start month, start day included.
+ * PHP rounds half away from zero; so does this, for a negative extra too.
+ *
+ * @param {number} extra The extra monthly sum in cents.
+ * @param {{year: number, month: number, day: number}} start The start day.
+ * @return {number} Whole cents.
+ * @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-an-administrator-orders-more-or-extends-from-the-portal-req-cpo-003
+ */
+export function prorated(extra, start) {
+	const days = daysIn(start.year, start.month)
+	const share = (extra * (days - start.day + 1)) / days
+	return Math.sign(share) * Math.round(Math.abs(share))
+}
+
+/**
+ * The summary of a change, or null when the sums or the start are not usable.
+ *
+ * @param {{monthlyCents: number}} current The current subscription.
+ * @param {{monthlyCents: number, start: string, purchaseNumber?: string, organisation?: string}} change The change.
+ * @return {object|null} beforeCents, afterCents, extraCents, firstInvoice {month, cents}, start, purchaseNumber, organisation.
+ * @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-an-administrator-orders-more-or-extends-from-the-portal-req-cpo-003
+ */
+export function orderSummary(current, change) {
+	const before = current?.monthlyCents
+	const after = change?.monthlyCents
+	const start = dayOf(change?.start)
+	if (!Number.isInteger(before) || !Number.isInteger(after) || start === null) {
+		return null
+	}
+	const extra = after - before
+	const month = `${start.year}-${String(start.month).padStart(2, '0')}`
+	return {
+		beforeCents: before,
+		afterCents: after,
+		extraCents: extra,
+		firstInvoice: { month, cents: prorated(extra, start) },
+		start: change.start,
+		purchaseNumber: String(change.purchaseNumber ?? '').trim(),
+		organisation: String(change.organisation ?? ''),
+	}
+}
+
+const WORDS = {
+	nl: {
+		now: 'Nu per maand',
+		after: 'Daarna per maand',
+		extra: 'Erbij per maand',
+		start: 'Gaat in op',
+		firstInvoice: 'Op de factuur van {month}',
+		purchaseNumber: 'Inkoopnummer',
+		organisation: 'Organisatie',
+		none: 'Geen',
+	},
+	en: {
+		now: 'Now per month',
+		after: 'After per month',
+		extra: 'Extra per month',
+		start: 'Starts on',
+		firstInvoice: 'On the {month} invoice',
+		purchaseNumber: 'Purchase number',
+		organisation: 'Organisation',
+		none: 'None',
+	},
+}
+
+/**
+ * The summary as label and value rows for the order page's aside, sums without VAT.
+ *
+ * @param {object} summary The summary of orderSummary().
+ * @param {string} locale nl or en.
+ * @return {Array<{label: string, value: string}>} The rows.
+ * @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-an-administrator-orders-more-or-extends-from-the-portal-req-cpo-003
+ */
+export function summaryRows(summary, locale = 'nl') {
+	const words = WORDS[locale] || WORDS.en
+	const [year, month] = summary.firstInvoice.month.split('-').map(Number)
+	const monthName = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
+		month: 'long',
+		year: 'numeric',
+		timeZone: 'UTC',
+	}).format(new Date(Date.UTC(year, month - 1, 1)))
+	return [
+		{ label: words.organisation, value: summary.organisation },
+		{ label: words.now, value: euros(summary.beforeCents, locale) },
+		{ label: words.after, value: euros(summary.afterCents, locale) },
+		{ label: words.extra, value: euros(summary.extraCents, locale) },
+		{ label: words.start, value: summary.start },
+		{
+			label: words.firstInvoice.replace('{month}', monthName),
+			value: euros(summary.firstInvoice.cents, locale),
+		},
+		{ label: words.purchaseNumber, value: summary.purchaseNumber || words.none },
+	]
+}
