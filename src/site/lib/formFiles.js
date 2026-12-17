@@ -86,11 +86,10 @@ function filled(message, values) {
  * The problem of one file field's files, or ''.
  *
  * @param {object} field The file field.
- * @param {Array<File>} chosen The files picked for it.
- * @param {object} text The messages.
+ * @param {{chosen: Array<File>, text: object}} picked The files picked for it and the messages.
  * @return {string} The message.
  */
-function fileProblem(field, chosen, text) {
+function fileProblem(field, { chosen, text }) {
 	const label = field.label || field.id
 	if (chosen.length === 0) {
 		return field.required ? filled(text.required, { field: label }) : ''
@@ -124,7 +123,10 @@ function fileProblem(field, chosen, text) {
 export function fileErrors(fields, files, text = FILE_TEXT) {
 	const errors = {}
 	for (const field of (Array.isArray(fields) ? fields : []).filter(isFileField)) {
-		const problem = fileProblem(field, (files || {})[field.id] || [], text)
+		const problem = fileProblem(field, {
+			chosen: (files || {})[field.id] || [],
+			text,
+		})
 		if (problem) {
 			errors[field.id] = problem
 		}

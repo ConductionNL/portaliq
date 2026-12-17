@@ -8,6 +8,7 @@ use OCA\Portaliq\Contribution\AttachedActionResolver;
 use OCA\Portaliq\Contribution\PortalContributionRegistry;
 use OCA\Portaliq\Contribution\RequiredFieldsNormaliser;
 use OCA\Portaliq\Controller\PortalRowActionController;
+use OCA\Portaliq\Controller\RowActionKit;
 use OCA\Portaliq\Service\AuditTrailService;
 use OCA\Portaliq\Service\PortalActionForwarder;
 use OCA\Portaliq\Service\PortalObjectReader;
@@ -148,11 +149,7 @@ class PortalRowActionControllerTest extends TestCase {
 			($reader ?? $this->createMock(PortalObjectReader::class)),
 			($forwarder ?? $this->forwarderThatMustNotForward()),
 			($auditor ?? $this->createMock(AuditTrailService::class)),
-			new AttachedActionResolver(),
-			new RequiredFieldsGuard(),
-			new RowActionFiles(),
-			new RowActionResolver(),
-			new RowIdentifier());
+			new RowActionKit(new AttachedActionResolver(), new RequiredFieldsGuard(), new RowActionFiles(), new RowActionResolver(), new RowIdentifier()));
 	}//end controller()
 
 	/**
@@ -691,7 +688,7 @@ class PortalRowActionControllerTest extends TestCase {
 		$session = $this->createMock(PortalSessionService::class);
 		$session->method('resolveFromBearer')->willReturn(self::SUBJECT);
 
-		return new PortalRowActionController($request, $registry, $session, $reader, $forwarder, $this->createMock(AuditTrailService::class), new AttachedActionResolver(), new RequiredFieldsGuard(), new RowActionFiles(), new RowActionResolver(), new RowIdentifier());
+		return new PortalRowActionController($request, $registry, $session, $reader, $forwarder, $this->createMock(AuditTrailService::class), new RowActionKit(new AttachedActionResolver(), new RequiredFieldsGuard(), new RowActionFiles(), new RowActionResolver(), new RowIdentifier()));
 	}//end dossierController()
 
 	/**
@@ -813,7 +810,7 @@ class PortalRowActionControllerTest extends TestCase {
 		$session = $this->createMock(PortalSessionService::class);
 		$session->method('resolveFromBearer')->willReturn(self::SUBJECT);
 
-		return new PortalRowActionController($request, $registry, $session, $reader, $forwarder, $this->createMock(AuditTrailService::class), new AttachedActionResolver(), new RequiredFieldsGuard(), new RowActionFiles(), new RowActionResolver(), new RowIdentifier());
+		return new PortalRowActionController($request, $registry, $session, $reader, $forwarder, $this->createMock(AuditTrailService::class), new RowActionKit(new AttachedActionResolver(), new RequiredFieldsGuard(), new RowActionFiles(), new RowActionResolver(), new RowIdentifier()));
 	}//end questionController()
 
 	/**

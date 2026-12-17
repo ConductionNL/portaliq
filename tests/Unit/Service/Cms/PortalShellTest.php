@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service\Cms;
 
+use OCA\Portaliq\Service\Cms\PortalFooter;
 use OCA\Portaliq\Service\Cms\PortalShell;
 use PHPUnit\Framework\TestCase;
 
@@ -144,7 +145,7 @@ class PortalShellTest extends TestCase {
 	}//end testTheProjectionServesTheItemsLeftOut()
 
 	public function testTheFooterServesItsButtonAndContactColumnOnNamedKeys(): void {
-		$footer = (new PortalShell())->footer(portal: ['footer' => [
+		$footer = (new PortalFooter())->project(portal: ['footer' => [
 			'cta'     => ['label' => 'Contact en schooltijden', 'href' => '/contact', 'style' => 'x'],
 			'contact' => [
 				'title' => 'Contact',
@@ -169,7 +170,7 @@ class PortalShellTest extends TestCase {
 	}//end testTheFooterServesItsButtonAndContactColumnOnNamedKeys()
 
 	public function testAFooterButtonThatLeadsNowhereIsDropped(): void {
-		$footer = (new PortalShell())->footer(portal: ['footer' => ['cta' => ['label' => 'Klik', 'href' => 'javascript:x'], 'contact' => ['title' => 'Contact', 'lines' => []]]]);
+		$footer = (new PortalFooter())->project(portal: ['footer' => ['cta' => ['label' => 'Klik', 'href' => 'javascript:x'], 'contact' => ['title' => 'Contact', 'lines' => []]]]);
 
 		$this->assertNull($footer['cta']);
 		$this->assertNull($footer['contact']);
@@ -495,7 +496,7 @@ class PortalShellTest extends TestCase {
 	}//end testTheRegisterDestinationIsServedOnlyWhenDeclared()
 
 	public function testAFooterLinkWithoutADestinationOrLabelIsDropped(): void {
-		$footer = (new PortalShell())->footer(portal: ['footer' => [
+		$footer = (new PortalFooter())->project(portal: ['footer' => [
 			'description' => ' Eén loket voor de gemeente ',
 			'socials'     => [
 				['label' => 'Mastodon', 'href' => 'https://social.example/@gemeente', 'icon' => 'mastodon', 'style' => 'x'],
@@ -526,7 +527,7 @@ class PortalShellTest extends TestCase {
 	public function testAPortalWithoutAFooterServesTheEmptyShape(): void {
 		$this->assertSame(
 			['description' => '', 'colophon' => '', 'socials' => [], 'legalLinks' => [], 'badges' => [], 'cta' => null, 'contact' => null],
-			(new PortalShell())->footer(portal: ['footer' => 'broken'])
+			(new PortalFooter())->project(portal: ['footer' => 'broken'])
 		);
 	}//end testAPortalWithoutAFooterServesTheEmptyShape()
 
@@ -536,16 +537,16 @@ class PortalShellTest extends TestCase {
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-stand-its-footer-on-a-light-ground-with-only-its-menu-columns
 	 */
 	public function testAFooterServesItsLightGroundAndAHiddenBrandColumn(): void {
-		$footer = (new PortalShell())->footer(portal: ['footer' => ['ground' => 'light', 'brandColumn' => false, 'translations' => ['en' => ['colophon' => 'Example.']]]]);
+		$footer = (new PortalFooter())->project(portal: ['footer' => ['ground' => 'light', 'brandColumn' => false, 'translations' => ['en' => ['colophon' => 'Example.']]]]);
 		$this->assertSame(expected: 'light', actual: $footer['ground']);
 		$this->assertFalse(condition: $footer['brandColumn']);
 		$this->assertArrayNotHasKey(key: 'ground', array: $footer['translations']['en']);
 
-		$plain = (new PortalShell())->footer(portal: ['footer' => ['ground' => 'brand', 'brandColumn' => true]]);
+		$plain = (new PortalFooter())->project(portal: ['footer' => ['ground' => 'brand', 'brandColumn' => true]]);
 		$this->assertArrayNotHasKey(key: 'ground', array: $plain);
 		$this->assertArrayNotHasKey(key: 'brandColumn', array: $plain);
 
-		$odd = (new PortalShell())->footer(portal: ['footer' => ['ground' => 'purple', 'brandColumn' => 'no']]);
+		$odd = (new PortalFooter())->project(portal: ['footer' => ['ground' => 'purple', 'brandColumn' => 'no']]);
 		$this->assertArrayNotHasKey(key: 'ground', array: $odd);
 		$this->assertArrayNotHasKey(key: 'brandColumn', array: $odd);
 	}//end testAFooterServesItsLightGroundAndAHiddenBrandColumn()
@@ -556,14 +557,14 @@ class PortalShellTest extends TestCase {
 	 * @spec openspec/changes/conduction-portal-footer-bar/specs/site-chrome/spec.md#requirement-a-portal-may-draw-its-footer-as-one-light-row
 	 */
 	public function testAFooterServesItsBarLayout(): void {
-		$footer = (new PortalShell())->footer(portal: ['footer' => ['layout' => 'bar', 'translations' => ['en' => ['colophon' => 'Example.']]]]);
+		$footer = (new PortalFooter())->project(portal: ['footer' => ['layout' => 'bar', 'translations' => ['en' => ['colophon' => 'Example.']]]]);
 		$this->assertSame(expected: 'bar', actual: $footer['layout']);
 		$this->assertArrayNotHasKey(key: 'layout', array: $footer['translations']['en']);
 
-		$columns = (new PortalShell())->footer(portal: ['footer' => ['layout' => 'columns']]);
+		$columns = (new PortalFooter())->project(portal: ['footer' => ['layout' => 'columns']]);
 		$this->assertArrayNotHasKey(key: 'layout', array: $columns);
 
-		$odd = (new PortalShell())->footer(portal: ['footer' => ['layout' => 'stack']]);
+		$odd = (new PortalFooter())->project(portal: ['footer' => ['layout' => 'stack']]);
 		$this->assertArrayNotHasKey(key: 'layout', array: $odd);
 	}//end testAFooterServesItsBarLayout()
 
@@ -588,7 +589,7 @@ class PortalShellTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFooterTranslationIsWrittenOverTheSitesOwn(): void {
-		$footer = (new PortalShell())->footer(
+		$footer = (new PortalFooter())->project(
 			portal: [
 				'footer' => [
 					'description'  => 'Heeft u een vraag?',
@@ -613,7 +614,7 @@ class PortalShellTest extends TestCase {
 		$this->assertNull(actual: $footer['translations']['en']['cta']);
 		$this->assertSame(expected: ['label' => 'Contact', 'href' => '/contact'], actual: $footer['cta']);
 		$this->assertSame(expected: 'An example municipality.', actual: $footer['translations']['en-GB']['colophon']);
-		$this->assertArrayNotHasKey(key: 'translations', array: (new PortalShell())->footer(portal: ['footer' => ['translations' => []]]));
+		$this->assertArrayNotHasKey(key: 'translations', array: (new PortalFooter())->project(portal: ['footer' => ['translations' => []]]));
 	}//end testAFooterTranslationIsWrittenOverTheSitesOwn()
 
 
@@ -623,7 +624,7 @@ class PortalShellTest extends TestCase {
 	 * @return void
 	 */
 	public function testATranslatedFooterButtonKeepsTheSitesAddress(): void {
-		$footer = (new PortalShell())->footer(
+		$footer = (new PortalFooter())->project(
 			portal: ['footer' => ['cta' => ['label' => 'Contact', 'href' => '/contact'], 'translations' => ['en' => ['cta' => ['label' => 'Contact us']]]]]
 		);
 
@@ -646,7 +647,7 @@ class PortalShellTest extends TestCase {
 			$shell->headerSearch(portal: ['headerSearch' => 'yes'])
 		);
 
-		$footer = $shell->footer(portal: ['footer' => [
+		$footer = (new PortalFooter())->project(portal: ['footer' => [
 			'socials' => 'not a list',
 			'contact' => ['title' => 'Contact', 'lines' => ['a bare string', ['text' => 'Wilgenlaan 12']]],
 		]]);

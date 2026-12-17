@@ -1,24 +1,14 @@
 /**
- * Nextcloud App Template landing page.
+ * Portaliq landing page.
  *
  * Composes the brand <DetailHero> + <WidgetShelf> from
  * @conduction/docusaurus-preset/components, mirroring the OpenRegister
  * landing page at openregister.conduction.nl (docs/src/pages/index.js).
  *
- * This is the *default* landing page every new Conduction app inherits
- * from the template. When you scaffold a new app, the renaming pass
- * swaps `portaliq` / `Nextcloud App Template` for your slug /
- * title — then replace the placeholder glyph, tagline, and the three
- * mock widget panels below with your app's real surface (use
- * <AppMock app="…" /> from the preset once your app has a registered
- * mock variant).
- *
  * Written as .js (not .mdx) because the docs site has the docs plugin
  * pointed at `path: './'`, and an MDX file in src/pages/ trips the
- * MDX-ESM parser even with the docs plugin's `src/**` exclude — likely
- * a quirk of how mdx-loader's micromark stack reuses parser state
- * across files in this Docusaurus 3 + this preset combination.
- * Authoring the page in JSX keeps the same component composition.
+ * MDX-ESM parser even with the docs plugin's `src/**` exclude. Authoring
+ * the page in JSX keeps the same component composition.
  */
 
 import React from 'react';
@@ -28,33 +18,27 @@ import {
   WidgetShelf,
 } from '@conduction/docusaurus-preset/components';
 
-/* Placeholder glyph — a generic stroke "stacked layers" mark. Swap
-   for your app's Material Design Icons glyph (the same path used in
-   `img/app.svg`) when you scaffold a new app. */
-const APP_TEMPLATE_ICON = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M12 3 3 8l9 5 9-5-9-5z" />
-    <path d="M3 16l9 5 9-5" />
-    <path d="M3 12l9 5 9-5" />
+/* The app icon, the same Material Design Icons path as img/app.svg. */
+const PORTALIQ_ICON = (
+  <svg viewBox="0 0 24 24" fill="currentColor">
+    <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
   </svg>
 );
 
 const TAGLINE = (
   <>
-    A starting point for building Nextcloud apps the Conduction way:
-    a manifest-first Vue 2 frontend rendered by CnAppRoot, an
-    OpenRegister data layer, a Dashboard widget, an admin settings
-    panel, an AI Chat Companion tool provider, and the full quality
-    pipeline — clone it, rename it, ship it.
+    The external portal on Nextcloud. Your clients, residents and suppliers
+    sign in once, then see and act on their own cases, messages and details
+    from every app you run. The data comes through OpenRegister; your staff
+    keep working inside Nextcloud.
   </>
 );
 
-/* --- Generic mock widget panels --------------------------------------
-   Token-only abstractions of the surfaces a fresh app starts with.
-   Replace these with your app's real widget mocks (or <AppMock>) once
-   the UI exists. */
+/* --- Mock widget panels ----------------------------------------------
+   Token-only abstractions of three portal surfaces: a person's cases,
+   a public page as data, and the per-portal settings. */
 
-function DashboardPanel() {
+function CasesPanel() {
   const rows = [
     { tone: 'var(--c-cobalt-300)', w: '70%' },
     { tone: 'var(--c-lavender-300)', w: '55%' },
@@ -97,8 +81,8 @@ function DashboardPanel() {
   );
 }
 
-function ManifestPanel() {
-  const lines = ['{', '  "pages": [ … ],', '  "menu": [ … ],', '  "dependencies": [ … ]', '}'];
+function PagePanel() {
+  const lines = ['{', '  "route": "/",', '  "blocks": [ … ],', '  "forms": [ … ]', '}'];
   return (
     <div
       style={{
@@ -168,18 +152,18 @@ function SettingsPanel() {
 
 const WIDGETS = [
   {
-    title: 'Dashboard widget pattern',
-    desc: 'Add a Nextcloud Dashboard widget with three files plus two registration points — a PHP IWidget class, a webpack entry, and a NcDashboardWidget renderer. The README documents the full pattern.',
-    panel: <DashboardPanel />,
+    title: 'Their own affairs, from every app',
+    desc: 'A signed-in person sees their cases, messages and registered details from every app that contributes to the portal, and replies, uploads, pays or signs from there.',
+    panel: <CasesPanel />,
   },
   {
-    title: 'Manifest-first, no per-page Vue',
-    desc: 'Pages, navigation, and dependencies live in src/manifest.json. CnAppRoot reads the manifest at boot and renders index / detail / dashboard / settings pages — you only write a Vue file for type: "custom".',
-    panel: <ManifestPanel />,
+    title: 'Public pages you build yourself',
+    desc: 'Subject pages, a publication page and forms with conditional questions, file fields and payments, built in the page editor and shown on the NL Design System site.',
+    panel: <PagePanel />,
   },
   {
-    title: 'Admin settings + AI companion',
-    desc: 'An admin settings panel wired through NcAppSettingsDialog, an OpenRegister-backed settings register, and an ExampleToolProvider that exposes the app over MCP to the in-app AI Chat Companion.',
+    title: 'A portal per organisation',
+    desc: 'Each portal has its own house style, pages, domain and sign-in: DigiD, eHerkenning or eIDAS through integriq, or accounts you issue. One Nextcloud can run several.',
     panel: <SettingsPanel />,
   },
 ];
@@ -187,31 +171,31 @@ const WIDGETS = [
 export default function Home() {
   return (
     <Layout
-      title="Nextcloud App Template, the Conduction scaffold for new apps"
-      description="Conduction-style scaffold for Nextcloud apps. Manifest-first Vue 2, OpenRegister data layer, Dashboard widget, AI tools, and full quality pipeline."
+      title="Portaliq, the external portal on Nextcloud"
+      description="Portaliq gives your clients, residents and suppliers one portal on Nextcloud to see and act on their own records from every app, read through OpenRegister."
     >
       <main className="marketing-page">
         <DetailHero
           background="cobalt"
-          status={{ label: 'Template', color: 'var(--c-orange-knvb)' }}
-          version="v0.1"
+          status={{ label: 'Beta', color: 'var(--c-orange-knvb)' }}
+          version="v0.3"
           locales="NL · EN"
-          title="Nextcloud App Template"
+          title="Portaliq"
           tagline={TAGLINE}
           primaryCta={{
-            label: 'View on GitHub',
-            href: 'https://github.com/ConductionNL/portaliq',
+            label: 'Read the docs',
+            href: '/docs/intro',
             tone: 'orange',
           }}
-          secondaryCta={{ label: 'Read the docs', href: '/docs/intro' }}
+          secondaryCta={{ label: 'View on GitHub', href: 'https://github.com/ConductionNL/portaliq' }}
           iconColor="var(--c-orange-knvb)"
-          icon={APP_TEMPLATE_ICON}
+          icon={PORTALIQ_ICON}
         />
 
         <WidgetShelf
-          eyebrow="What you start with"
-          title="Born docs-ready, born OpenRegister-wired."
-          lede="Clone the template and you already have a Dashboard widget, a manifest-driven UI, an admin settings panel, an MCP tool provider, and this very documentation site — rename, rewire, ship."
+          eyebrow="What a portal gives you"
+          title="One front door for clients and suppliers."
+          lede="Start with the user guide to see a portal through a resident's eyes, the admin guide to set one up, or the operations pages for each feature."
           widgets={WIDGETS}
         />
       </main>

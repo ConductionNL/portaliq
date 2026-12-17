@@ -48,18 +48,9 @@ namespace OCA\Portaliq\Controller;
 
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\AccessibilityFramingInterface;
-use OCA\Portaliq\Kernel\Contracts\PlainPageRendererInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalNoticeReaderInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalRuntimeConfigResolverInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalThemeResolverInterface;
-use OCA\Portaliq\Kernel\Contracts\SiteHeadInterface;
 use OCA\Portaliq\Service\SiteShell;
-use OCA\Portaliq\Service\Cms\PlainAddress;
-use OCA\Portaliq\Service\Cms\SiteIcon;
+use OCA\Portaliq\Service\Cms\PlainSitePage;
 use OCA\Portaliq\Service\Publication\WithdrawnPublication;
-use OCA\Portaliq\Service\Theme\PortalHouseStyle;
-use OCA\Portaliq\Kernel\Contracts\SiteOrganisationInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -104,54 +95,23 @@ class PortalPageController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest $request The request
-	 * @param PortalRuntimeConfigResolverInterface $configResolver Resolves the serving
-	 *                                                    portal and the runtime
-	 *                                                    config built from it.
-	 * @param IURLGenerator $urlGenerator Builds the content API base handed to
-	 *                                    the site renderer.
-	 * @param PortalResolverInterface $portalResolver Resolves the serving portal, so the
-	 *                                       shell knows whose theme to load.
-	 * @param PortalThemeResolverInterface $themeResolver Maps that portal's theme
-	 *                                           reference to a real themiq
-	 *                                           token stylesheet.
-	 * @param SiteHeadInterface $siteHead The head of the page a site request asks for.
-	 * @param PortalNoticeReaderInterface $notices The notices running on the signed-in surface now.
-	 * @param AccessibilityFramingInterface $framing Whether the accessibility measurement may frame this request.
-	 * @param SiteIcon|null $siteIcon The portal's own tab icon.
-	 * @param PlainPageRendererInterface|null $plainPage The plain version of a page (site-honest-without-javascript).
-	 * @param SiteOrganisationInterface|null $siteOrganisation Names the portal's organisation in the head.
-	 * @param WithdrawnPublication|null $withdrawn Whether a path is a withdrawn publication's page; absent, none is.
-	 * @param PortalHouseStyle|null     $houseStyle Puts the instance's house style on a portal that follows it.
+	 * @param IRequest                        $request   The request
+	 * @param SiteShell                       $shell     The site shell: portal, theme, head, notices, icon and house style.
+	 * @param IURLGenerator                   $urlGenerator Builds the content API base handed to the site renderer.
+	 * @param AccessibilityFramingInterface   $framing   Whether the accessibility measurement may frame this request.
+	 * @param PlainSitePage|null             $plainPage The plain version of a page (site-honest-without-javascript).
+	 * @param WithdrawnPublication|null       $withdrawn Whether a path is a withdrawn publication's page; absent, none is.
 	 */
 	public function __construct(
 		IRequest $request,
-		PortalRuntimeConfigResolverInterface $configResolver,
+		SiteShell $shell,
 		private readonly IURLGenerator $urlGenerator,
-		PortalResolverInterface $portalResolver,
-		PortalThemeResolverInterface $themeResolver,
-		SiteHeadInterface $siteHead,
-		PortalNoticeReaderInterface $notices,
 		private readonly AccessibilityFramingInterface $framing,
-		?SiteIcon $siteIcon=null,
-		private readonly ?PlainPageRendererInterface $plainPage=null,
-		?SiteOrganisationInterface $siteOrganisation=null,
+		private readonly ?PlainSitePage $plainPage=null,
 		private readonly ?WithdrawnPublication $withdrawn=null,
-		?PortalHouseStyle $houseStyle=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->shell = new SiteShell(
-			request: $request,
-			portalResolver: $portalResolver,
-			themeResolver: $themeResolver,
-			urlGenerator: $urlGenerator,
-			siteHead: $siteHead,
-			notices: $notices,
-			configResolver: $configResolver,
-			siteIcon: $siteIcon,
-			siteOrganisation: $siteOrganisation,
-			houseStyle: $houseStyle
-		);
+		$this->shell = $shell;
 	}//end __construct()
 
 	/**
@@ -345,23 +305,15 @@ class PortalPageController extends Controller {
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function plain(): TemplateResponse {
 		$asked = $this->shell->plainRequest();
-		$address = new PlainAddress(
-			siteBase: $this->urlGenerator->linkToRoute('portaliq.portalPage.site'),
-			portalSlug: $asked['slug']
-		);
 		// Without the renderer (never so through the container) the page
 		// answers as a route that does not exist, never with content.
-		$view = ['status' => self::STATUS_NOT_FOUND, 'title' => '', 'summary' => '', 'blocks' => [], 'menu' => []];
-		if ($this->plainPage !== null) {
-			$view = $this->plainPage->render(
-				portal: $asked['portal'],
-				route: $asked['route'],
-				locale: $asked['locale'],
-				asked: $asked,
-				address: $address
-			);
-		}
-
+		$view = $this->plainPage?->view(asked: $asked) ?? [
+			'status' => self::STATUS_NOT_FOUND,
+			'title' => '',
+			'summary' => '',
+			'blocks' => [],
+			'menu' => [],
+		];
 		$params = $this->shell->templateParams(path: '');
 		$params['plain'] = $view;
 		$response = new TemplateResponse(AppIdentity::APP_ID, 'site-plain', $params, TemplateResponse::RENDER_AS_BLANK);

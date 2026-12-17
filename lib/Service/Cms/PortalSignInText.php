@@ -36,10 +36,12 @@ class PortalSignInText {
 	 *
 	 * @param PortalSignInOverlay $overlay  Writes a language's text over the site's own.
 	 * @param PortalLinkSentText  $linkSent The page after a sign-in link is asked for.
+	 * @param SignInWords         $words    Keeps the authored texts, links and buttons in shape.
 	 */
 	public function __construct(
 		private readonly PortalSignInOverlay $overlay=new PortalSignInOverlay(),
 		private readonly PortalLinkSentText $linkSent=new PortalLinkSentText(),
+		private readonly SignInWords $words=new SignInWords(),
 	) {
 	}//end __construct()
 
@@ -151,7 +153,7 @@ class PortalSignInText {
 			}
 
 			// `form: password` draws the account's fields in the page (portal-sign-in-in-page).
-			$texts = $this->texts(
+			$texts = $this->words->texts(
 				source: $card,
 				keys: ['title', 'text', 'button', 'hint', 'icon', 'form', 'userLabel', 'userPlaceholder', 'passwordLabel', 'lostPasswordLabel']
 			);
@@ -179,7 +181,7 @@ class PortalSignInText {
 			return [];
 		}
 
-		$kept = $this->texts(source: $page, keys: ['title', 'intro']);
+		$kept = $this->words->texts(source: $page, keys: ['title', 'intro']);
 		$kept = $this->withNotice(kept: $kept, page: $page);
 		$kept = $this->withStaffLink(kept: $kept, page: $page);
 
@@ -212,7 +214,7 @@ class PortalSignInText {
 			$kept['breadcrumb'] = false;
 		}
 
-		if ($this->text(value: ($page['ground'] ?? '')) === 'primary-light') {
+		if ($this->words->text(value: ($page['ground'] ?? '')) === 'primary-light') {
 			$kept['ground'] = 'primary-light';
 		}
 
@@ -233,8 +235,8 @@ class PortalSignInText {
 	 */
 	private function withUnavailable(array $kept, array $page): array {
 		$source  = $page['unavailable'] ?? null;
-		$card    = $this->texts(source: $source, keys: ['title', 'text', 'note']);
-		$buttons = $this->buttons(source: $this->part(source: $source, key: 'buttons'), keys: ['label', 'icon']);
+		$card    = $this->words->texts(source: $source, keys: ['title', 'text', 'note']);
+		$buttons = $this->words->buttons(source: $this->words->part(source: $source, key: 'buttons'), keys: ['label', 'icon']);
 		if ($buttons !== []) {
 			$card['buttons'] = $buttons;
 		}
@@ -260,14 +262,14 @@ class PortalSignInText {
 	private function withBlocks(array $kept, array $page): array {
 		$blocks = [];
 		foreach ((array)($page['blocks'] ?? []) as $source) {
-			$block   = $this->texts(source: $source, keys: ['tone', 'title', 'text']);
-			$buttons = $this->buttons(source: $this->part(source: $source, key: 'buttons'), keys: ['label', 'href']);
+			$block   = $this->words->texts(source: $source, keys: ['tone', 'title', 'text']);
+			$buttons = $this->words->buttons(source: $this->words->part(source: $source, key: 'buttons'), keys: ['label', 'href']);
 			if ($buttons !== []) {
 				$block['buttons'] = $buttons;
 			}
 
-			$link = $this->texts(source: $this->part(source: $source, key: 'link'), keys: ['label', 'href']);
-			if (($link['label'] ?? '') !== '' && $this->followable(href: ($link['href'] ?? '')) === true) {
+			$link = $this->words->texts(source: $this->words->part(source: $source, key: 'link'), keys: ['label', 'href']);
+			if (($link['label'] ?? '') !== '' && $this->words->followable(href: ($link['href'] ?? '')) === true) {
 				$block['link'] = $link;
 			}
 
@@ -284,30 +286,6 @@ class PortalSignInText {
 	}//end withBlocks()
 
 	/**
-	 * Buttons with a label; an `href` is kept only when it can be followed.
-	 *
-	 * @param mixed        $source The authored list.
-	 * @param list<string> $keys   The keys to keep.
-	 *
-	 * @return list<array<string, string>> The buttons that have a label.
-	 */
-	private function buttons(mixed $source, array $keys): array {
-		$kept = [];
-		foreach ((array)($source ?? []) as $button) {
-			$texts = $this->texts(source: $button, keys: $keys);
-			if (isset($texts['href']) === true && $this->followable(href: $texts['href']) === false) {
-				unset($texts['href']);
-			}
-
-			if (($texts['label'] ?? '') !== '') {
-				$kept[] = $texts;
-			}
-		}
-
-		return $kept;
-	}//end buttons()
-
-	/**
 	 * The parts with the notice under the cards, when it has a text.
 	 *
 	 * @param array<string, mixed>    $kept The parts so far.
@@ -316,7 +294,7 @@ class PortalSignInText {
 	 * @return array<string, mixed>
 	 */
 	private function withNotice(array $kept, array $page): array {
-		$notice = $this->texts(source: ($page['notice'] ?? null), keys: ['title', 'text']);
+		$notice = $this->words->texts(source: ($page['notice'] ?? null), keys: ['title', 'text']);
 		if (($notice['text'] ?? '') !== '') {
 			$kept['notice'] = $notice;
 		}
@@ -333,8 +311,8 @@ class PortalSignInText {
 	 * @return array<string, mixed>
 	 */
 	private function withStaffLink(array $kept, array $page): array {
-		$staff = $this->texts(source: ($page['staffLink'] ?? null), keys: ['text', 'label', 'href']);
-		if (($staff['label'] ?? '') !== '' && $this->followable(href: ($staff['href'] ?? '')) === true) {
+		$staff = $this->words->texts(source: ($page['staffLink'] ?? null), keys: ['text', 'label', 'href']);
+		if (($staff['label'] ?? '') !== '' && $this->words->followable(href: ($staff['href'] ?? '')) === true) {
 			$kept['staffLink'] = $staff;
 		}
 
@@ -375,13 +353,13 @@ class PortalSignInText {
 
 		$items = [];
 		foreach ((array)($panel['items'] ?? []) as $item) {
-			$texts = $this->texts(source: $item, keys: ['title', 'text', 'icon']);
+			$texts = $this->words->texts(source: $item, keys: ['title', 'text', 'icon']);
 			if (($texts['title'] ?? '') !== '') {
 				$items[] = $texts;
 			}
 		}
 
-		$title = $this->text(value: ($panel['title'] ?? ''));
+		$title = $this->words->text(value: ($panel['title'] ?? ''));
 		if ($title === '' && $items === []) {
 			return null;
 		}
@@ -389,76 +367,4 @@ class PortalSignInText {
 		return ['title' => $title, 'items' => $items];
 	}//end panel()
 
-	/**
-	 * The named keys of an authored block that hold text, trimmed.
-	 *
-	 * @param mixed        $source The block; anything but an array says nothing.
-	 * @param list<string> $keys   The keys to keep.
-	 *
-	 * @return array<string, string> The keys that say something.
-	 *
-	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-sign-in-page-must-offer-each-way-in-as-a-card-for-its-role
-	 */
-	private function texts(mixed $source, array $keys): array {
-		$kept = [];
-		if (is_array($source) === false) {
-			return [];
-		}
-
-		foreach ($keys as $key) {
-			$value = $this->text(value: ($source[$key] ?? ''));
-			if ($value !== '') {
-				$kept[$key] = $value;
-			}
-		}
-
-		return $kept;
-	}//end texts()
-
-	/**
-	 * Whether a visitor can follow this destination: an in-site route or a
-	 * web, mail or phone address.
-	 *
-	 * @param string $href The destination.
-	 *
-	 * @return bool True when it may be rendered as a link.
-	 *
-	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-sign-in-page-must-offer-each-way-in-as-a-card-for-its-role
-	 */
-	private function followable(string $href): bool {
-		return preg_match('#^(/(?!/)|https?://|mailto:|tel:)#i', $href) === 1;
-	}//end followable()
-
-	/**
-	 * A scalar as trimmed text; anything else as empty.
-	 *
-	 * @param mixed $value The authored value.
-	 *
-	 * @return string The text.
-	 *
-	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-sign-in-page-must-offer-each-way-in-as-a-card-for-its-role
-	 */
-	private function text(mixed $value): string {
-		if (is_scalar($value) === false) {
-			return '';
-		}
-
-		return trim((string)$value);
-	}//end text()
-
-	/**
-	 * One part of a sign-in text source, null when the source is not a map.
-	 *
-	 * @param mixed  $source The source.
-	 * @param string $key    The part.
-	 *
-	 * @return mixed The part, or null.
-	 */
-	private function part(mixed $source, string $key): mixed {
-		if (is_array($source) === false) {
-			return null;
-		}
-
-		return ($source[$key] ?? null);
-	}//end part()
 }//end class

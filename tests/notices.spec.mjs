@@ -102,12 +102,12 @@ test('the site places the notices above the page content, signed in and signed o
 })
 
 test('the end-after-start guard is registered on every notice create and update', () => {
-	// The Listener component registers its listeners (ListenerRegistrar), not Application.
+	// The CMS listener registrar registers these listeners, not Application.
 	const app = readFileSync(
-		join(ROOT, 'lib', 'Listener', 'ListenerRegistrar.php'),
+		join(ROOT, 'lib', 'Listener', 'CmsListenerRegistrar.php'),
 		'utf8',
 	)
-	assert.match(app, /foreach \(\[ObjectCreatingEvent::class, ObjectUpdatingEvent::class\] as \$event\) \{\n\t\t\t\$context->registerEventListener\(\$event, NoticeWriteGuardListener::class\);/)
+	assert.match(app, /events: \[ObjectCreatingEvent::class, ObjectUpdatingEvent::class\],\n\t\t\tlistener: NoticeWriteGuardListener::class,/)
 })
 
 test('signed in, the site adds the signed-in notices the shell carries, each once', () => {

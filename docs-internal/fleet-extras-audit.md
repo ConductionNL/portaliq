@@ -5,7 +5,7 @@ template — what they're for, how common they are, and what to do with each.
 
 Last audited: 2026-05-23. To refresh: run the audit script in
 `scripts/audit-fleet-root-files.sh` (or the inline Python in the
-`docs/canonical-files.md` history) against `apps-extra/`.
+`docs-internal/canonical-files.md` history) against `apps-extra/`.
 
 ## Methodology
 
@@ -209,7 +209,7 @@ done
 3. **Template scaffold additions**: separate PR adding `CHANGELOG.md` template,
    `.license-overrides.json` stub, `openapi.json` stub, `tsconfig.json`
    template, `jest.config.js` template to this repo. Documents shape in
-   `docs/canonical-files.md` Tier B.
+   `docs-internal/canonical-files.md` Tier B.
 
 4. **Per-app one-offs**: file an issue per cleanup candidate listed above,
    pick them up opportunistically when the app gets touched for other reasons.
