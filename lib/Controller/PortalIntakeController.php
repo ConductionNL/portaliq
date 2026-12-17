@@ -511,10 +511,9 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	private function admitted(array $site, array $binding, array $onBehalf = []): array|JSONResponse {
-		$unavailable = $this->availability?->unavailable(binding: $binding);
-		if ($unavailable !== null) {
-			// The server refuses what the page no longer offers (REQ-FGV-001).
-			return new JSONResponse(['error' => 'form_unavailable', 'unavailable' => $unavailable], Http::STATUS_CONFLICT);
+		$closed = $this->unavailableRefusal(binding: $binding);
+		if ($closed !== null) {
+			return $closed;
 		}
 
 		$subject = $this->subject();
@@ -524,23 +523,48 @@ class PortalIntakeController extends Controller implements PortalProtected {
 			return $desk;
 		}
 
-		if ($desk !== []) {
-			// The employee sends it; the resident's own session plays no part.
-			$subject = null;
-		}
-
+		// The employee sends it; the resident's own session plays no part.
+		$subject = ($desk !== []) ? null : $subject;
 		// A desk employee sends it, so the resident's sign-in level does not apply.
-		$refusal = $this->notSubmittable(render: $render);
-		if ($refusal === null && $desk === []) {
-			$refusal = $this->signInRefusal(site: $site, binding: $binding, render: $render, subject: $subject);
-		}
+		$refusal = ($desk === []) ? $this->residentRefusal(site: $site, binding: $binding, render: $render, subject: $subject) : $this->notSubmittable(render: $render);
 
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		return [$render, $subject, $desk + (new SessionPartyField())->serverValue(subject: $subject)];
+		return ($refusal ?? [$render, $subject, $desk + (new SessionPartyField())->serverValue(subject: $subject)]);
 	}//end admitted()
+
+	/**
+	 * The refusal for a form the page no longer offers, or null while it is offered.
+	 *
+	 * @param array<string, mixed> $binding The form binding.
+	 *
+	 * @return JSONResponse|null The 409, or null.
+	 *
+	 * @spec openspec/specs/portal-intake-form/spec.md
+	 */
+	private function unavailableRefusal(array $binding): ?JSONResponse {
+		$unavailable = $this->availability?->unavailable(binding: $binding);
+		if ($unavailable === null) {
+			return null;
+		}
+
+		// The server refuses what the page no longer offers (REQ-FGV-001).
+		return new JSONResponse(['error' => 'form_unavailable', 'unavailable' => $unavailable], Http::STATUS_CONFLICT);
+	}//end unavailableRefusal()
+
+	/**
+	 * The refusal for a form that cannot be submitted here or by this session, or null.
+	 *
+	 * @param array<string, mixed>      $site    The portal.
+	 * @param array<string, mixed>      $binding The form binding.
+	 * @param array<string, mixed>      $render  The rendered form.
+	 * @param array<string, mixed>|null $subject The resident's session subject.
+	 *
+	 * @return JSONResponse|null The refusal, or null.
+	 *
+	 * @spec openspec/specs/portal-intake-form/spec.md
+	 */
+	private function residentRefusal(array $site, array $binding, array $render, ?array $subject): ?JSONResponse {
+		return ($this->notSubmittable(render: $render) ?? $this->signInRefusal(site: $site, binding: $binding, render: $render, subject: $subject));
+	}//end residentRefusal()
 
 	/**
 	 * Look up the applicant a desk employee fills the form in for, and
