@@ -192,37 +192,41 @@ export function inLanguage(render, lang) {
 	out.steps = (Array.isArray(render.steps) ? render.steps : []).map((step) =>
 		stepIn(step, steps[step && step.id]),
 	)
+	out.settings = settingsIn(render, words)
+	return out
+}
+
+/**
+ * The form's settings in a language: the confirmation text, intro, the cards
+ * beside the form, each step's button words and the confirmation.
+ *
+ * @param {object} render The form's render data.
+ * @param {object} words The translation for the language.
+ * @return {object} The settings, translated.
+ */
+function settingsIn(render, words) {
 	const settings = withText(render.settings || {}, words, ['confirmationText'])
-	if (
-		words.intro
-		&& typeof words.intro === 'object'
-		&& render.settings
-		&& render.settings.intro
-	) {
-		settings.intro = { ...render.settings.intro, ...words.intro }
+	const own = render.settings
+	if (words.intro && typeof words.intro === 'object' && own && own.intro) {
+		settings.intro = { ...own.intro, ...words.intro }
 	}
 	// The cards beside the form and each step's button words (board rijkshuisstijl/PtForm).
 	if (
 		Array.isArray(words.aside)
 		&& words.aside.length > 0
-		&& render.settings
-		&& Array.isArray(render.settings.aside)
+		&& own
+		&& Array.isArray(own.aside)
 	) {
 		// A translation carries words only: each card keeps its own numbering and tone.
-		settings.aside = render.settings.aside.map((card, index) =>
+		settings.aside = own.aside.map((card, index) =>
 			cardIn(card, words.aside[index]),
 		)
 	}
-	if (
-		words.stepButtons
-		&& typeof words.stepButtons === 'object'
-		&& render.settings
-		&& render.settings.stepButtons
-	) {
+	if (words.stepButtons && typeof words.stepButtons === 'object' && own && own.stepButtons) {
 		settings.stepButtons = Object.fromEntries(
-			Object.entries(render.settings.stepButtons).map(([id, own]) => [
+			Object.entries(own.stepButtons).map(([id, buttons]) => [
 				id,
-				mergedButtons(own, words.stepButtons[id]),
+				mergedButtons(buttons, words.stepButtons[id]),
 			]),
 		)
 	}
@@ -232,6 +236,5 @@ export function inLanguage(render, lang) {
 			words.confirmation,
 		)
 	}
-	out.settings = settings
-	return out
+	return settings
 }
