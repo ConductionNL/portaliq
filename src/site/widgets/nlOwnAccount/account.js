@@ -47,3 +47,23 @@ export function accountCard(details, session) {
 		email: String(details?.email || '').trim(),
 	}
 }
+
+/**
+ * The read-only fields the operator keeps for the person: job and the phone
+ * for outages, from what GET /team/me answered (client-organisation-users
+ * REQ-COU-005). Empty values and fields from elsewhere are left out.
+ *
+ * @param {object|null} ownCard What GET /team/me answered.
+ * @return {Array<{key: string, value: string}>} The fields, in card order.
+ * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-each-person-keeps-their-own-details-and-second-step-req-cou-005
+ */
+export function contactFields(ownCard) {
+	const fields = Array.isArray(ownCard?.fields) ? ownCard.fields : []
+	return fields
+		.filter((field) => field?.source === 'contact')
+		.map((field) => ({
+			key: String(field.key || ''),
+			value: String(field.value || '').trim(),
+		}))
+		.filter((field) => field.key !== '' && field.value !== '')
+}

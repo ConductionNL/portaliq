@@ -47,6 +47,23 @@
 						tr("Comes from your organisation's account.")
 					}}</span>
 				</label>
+				<label
+					v-for="field in contact"
+					:key="field.key"
+					class="nl-own-account__label">
+					{{ field.key === 'job' ? tr('Job') : tr('Phone for outages') }}
+					<input
+						:type="field.key === 'outagePhone' ? 'tel' : 'text'"
+						class="nl-own-account__field"
+						:data-testid="`nl-own-account-${field.key}`"
+						:value="field.value"
+						readonly />
+					<span class="nl-own-account__help">{{
+						tr(
+							'Kept by your contact at the operator. Ask them to change it.',
+						)
+					}}</span>
+				</label>
 			</div>
 		</div>
 		<p
@@ -62,7 +79,7 @@
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import { mijnTranslator } from '../../components/mijn/rows.js'
 import { ownShell } from '../ownData.js'
-import { accountCard } from './account.js'
+import { accountCard, contactFields } from './account.js'
 
 import '@utrecht/paragraph-css/dist/index.css'
 
@@ -94,7 +111,7 @@ export default {
 	emits: ['navigate'],
 
 	data() {
-		return { details: null, failed: false }
+		return { details: null, ownCard: null, failed: false }
 	},
 
 	computed: {
@@ -132,6 +149,14 @@ export default {
 		},
 
 		/**
+		 * @return {Array<{key: string, value: string}>} Job and outage phone from the operator's contact.
+		 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-each-person-keeps-their-own-details-and-second-step-req-cou-005
+		 */
+		contact() {
+			return contactFields(this.ownCard)
+		},
+
+		/**
 		 * @return {Function} The translator.
 		 * @spec openspec/specs/portal-profile/spec.md#requirement-you-see-your-own-account-req-ipp-001
 		 */
@@ -143,8 +168,14 @@ export default {
 		},
 	},
 
+	/**
+	 * Read the own details and the operator's fields once.
+	 *
+	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-each-person-keeps-their-own-details-and-second-step-req-cou-005
+	 */
 	mounted() {
 		this.load()
+		this.loadOwnCard()
 	},
 
 	methods: {
@@ -164,6 +195,24 @@ export default {
 				this.failed = !this.details
 			} catch {
 				this.failed = true
+			}
+		},
+
+		/**
+		 * Read the job and outage phone the operator keeps; a failure only leaves them out.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-each-person-keeps-their-own-details-and-second-step-req-cou-005
+		 */
+		async loadOwnCard() {
+			const shell = ownShell(this.mijn)
+			if (!shell || typeof shell.api.fetchOwnCard !== 'function') {
+				return
+			}
+			try {
+				this.ownCard = await shell.api.fetchOwnCard()
+			} catch {
+				this.ownCard = null
 			}
 		},
 	},
