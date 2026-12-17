@@ -47,6 +47,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Portaliq\Service\Identity\CaseActingAs;
 use OCA\Portaliq\Service\Identity\MandateParties;
 use OCA\Portaliq\Contribution\TimelineProviderMethod;
 
@@ -70,6 +71,7 @@ use OCA\Portaliq\Contribution\TimelineProviderMethod;
  * @uses   \OCA\Portaliq\Service\CitizenWriteThrottle
  * @uses   \OCA\Portaliq\Service\PortalSessionService
  * @uses   \OCA\Portaliq\Contribution\TimelineProviderMethod
+ * @uses   \OCA\Portaliq\Service\Identity\CaseActingAs
  * @uses   \OCA\Portaliq\Service\Identity\MandateParties
  * @uses   \OCA\Portaliq\Service\Branch\BranchNumber
  * @uses   \OCA\Portaliq\Kernel\Support\PortalBranchScope
@@ -1074,12 +1076,10 @@ class CitizenCaseControllerTest extends TestCase {
 			new CitizenWriteRecorder($this->createMock(AuditTrailService::class), $dispatcher),
 			$this->throttle(open: $throttleOpen),
 			new CitizenDocumentUpload(),
-			$this->mandateService(mandate: $actingMandate),
-			$this->treeResolver(entities: $reached),
+			new CaseActingAs($this->mandateService(mandate: $actingMandate), $this->treeResolver(entities: $reached), new MandateParties()),
 			$l10n,
 			$this->createMock(LoggerInterface::class),
 			$this->documents(fileReader: $fileReader, published: $published),
-			new MandateParties(),
 			$mandatedCases,
 			new PortalBranchScope(),
 			new CasePageReaders(resultLinks: $resultLinks, questions: $questions, caseActions: $caseActions, pageLayout: $pageLayout)

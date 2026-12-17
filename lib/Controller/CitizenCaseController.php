@@ -51,13 +51,12 @@ use OCA\Portaliq\Kernel\Contracts\PortalBranchScopeInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalContributionRegistryInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalFileReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalFileWriterInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalMandateServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalObjectReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalObjectWriterInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalPartyTreeResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
 use OCA\Portaliq\Kernel\Support\PortalBranchScope;
 use OCA\Portaliq\Service\CasePageReaders;
+use OCA\Portaliq\Service\Identity\CaseActingAs;
 use OCA\Portaliq\Service\CaseResultLink;
 use OCA\Portaliq\Service\CitizenCaseProjection;
 use OCA\Portaliq\Kernel\Support\SessionTrust;
@@ -71,7 +70,6 @@ use OCP\AppFramework\Http\Response;
 use OCP\IL10N;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
-use OCA\Portaliq\Kernel\Contracts\MandatePartiesInterface;
 
 /**
  * Serves and accepts the writes a citizen may make on their own case.
@@ -120,12 +118,10 @@ class CitizenCaseController extends Controller implements PortalProtected {
 	 * @param CitizenWriteRecorderInterface $recorder Records and announces the write.
 	 * @param CitizenWriteThrottleInterface $throttle Counts writes per identity and per case.
 	 * @param CitizenDocumentUploadInterface $upload Reads and names the citizen's document.
-	 * @param PortalMandateServiceInterface $mandates The mandates the identity holds.
-	 * @param PortalPartyTreeResolverInterface $tree How far a mandate reaches.
+	 * @param CaseActingAs $acting Works out the mandate and entity a write acts under.
 	 * @param IL10N $l10n The sentences a refusal is given with.
 	 * @param LoggerInterface $logger Records the cause of a translated failure.
 	 * @param CitizenCaseDocumentsInterface $documents Lists and opens the documents on the case.
-	 * @param MandatePartiesInterface $mandateParties The MandateParties helper.
 	 * @param MandatedCaseReaderInterface|null $mandatedCases Reads a case listed under a
 	 *                                               mandate (cases-my-cases-page).
 	 *                                               Absent opens only own cases.
@@ -144,12 +140,10 @@ class CitizenCaseController extends Controller implements PortalProtected {
 		private readonly CitizenWriteRecorderInterface $recorder,
 		private readonly CitizenWriteThrottleInterface $throttle,
 		private readonly CitizenDocumentUploadInterface $upload,
-		private readonly PortalMandateServiceInterface $mandates,
-		private readonly PortalPartyTreeResolverInterface $tree,
+		private readonly CaseActingAs $acting,
 		private readonly IL10N $l10n,
 		private readonly LoggerInterface $logger,
 		private readonly CitizenCaseDocumentsInterface $documents,
-		private readonly MandatePartiesInterface $mandateParties,
 		private readonly ?MandatedCaseReaderInterface $mandatedCases = null,
 		private readonly PortalBranchScopeInterface $branches = new PortalBranchScope(),
 		private readonly CasePageReaders $pages = new CasePageReaders(),
@@ -852,7 +846,11 @@ class CitizenCaseController extends Controller implements PortalProtected {
 		// mandate rather than for themselves. Resolved here, from the mandate
 		// record and the party tree, so the request can name an entity but
 		// never grant itself one (REQ-PTV-006).
-		$subject = $this->actingAs(subject: $subject);
+		$subject = $this->acting->actingAs(
+			subject: $subject,
+			actingFor: (string)$this->request->getParam('actingFor', ''),
+			mandateId: (string)$this->request->getParam('mandate', '')
+		);
 
 		$match = $this->writableMatch(subject: $subject, register: $register, schema: $schema);
 		if ($match instanceof JSONResponse) {
@@ -1132,135 +1130,6 @@ class CitizenCaseController extends Controller implements PortalProtected {
 	private function refuse(string $message, string $slug, int $status): JSONResponse {
 		return new JSONResponse(['message' => $message, 'error' => $slug], $status);
 	}//end refuse()
-
-	/**
-	 * Stamp the entity and mandate this write is made under onto the subject.
-	 *
-	 * A request may NAME an entity; it can never grant itself one. The named
-	 * mandate must be one the identity holds, and the named entity must be one
-	 * that mandate reaches at this moment. Anything else leaves the subject
-	 * exactly as it was, so the write is recorded as their own. The entity may
-	 * be named in the mandate's typed form (`kvk:00001001`) or bare; it is
-	 * matched and recorded bare, as the party tree and the case apps name it.
-	 * A write that names a held mandate and no entity acts for the party the
-	 * mandate is held on behalf of, as the site's case page reads it: the
-	 * page sends `mandate=` only, so its writes named nobody (found live,
-	 * 29 Nov 2026).
-	 *
-	 * @param array<string, mixed> $subject The resolved subject.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/portal-visibility-and-the-party-tree/spec.md
-	 * @spec openspec/specs/portal-visibility-and-the-party-tree/spec.md#requirement-acting-for-an-entity-below-the-mandate-is-recorded-req-ptv-006
-	 */
-	private function actingAs(array $subject): array {
-		$entity = $this->mandateParties->untyped(value: (string)$this->request->getParam('actingFor', ''));
-		if ($entity === '') {
-			$entity = $this->mandateParty(subject: $subject);
-		}
-
-		if ($entity === '') {
-			return $subject;
-		}
-
-		$described = $this->mandateReaching(subject: $subject, entity: $entity);
-		if ($described === null) {
-			return $subject;
-		}
-
-		$subject['actingForEntity'] = $entity;
-		$subject['actingUnderMandate'] = $described['id'];
-		// The name the mandate holder and the represented person know it by,
-		// so the case app can say "namens" in words (write-record-names-the-mandate).
-		$subject['actingForLabel'] = (string)($described['label'] ?? '');
-
-		return $subject;
-	}//end actingAs()
-
-	/**
-	 * The bare party the named held mandate is held on behalf of, or ''.
-	 *
-	 * @param array<string, mixed> $subject The resolved subject.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/portal-visibility-and-the-party-tree/spec.md#requirement-acting-for-an-entity-below-the-mandate-is-recorded-req-ptv-006
-	 */
-	private function mandateParty(array $subject): string {
-		if ((string)$this->request->getParam('mandate', '') === '') {
-			return '';
-		}
-
-		$active = $this->heldMandate(subject: $subject);
-		if ($active === null) {
-			return '';
-		}
-
-		return $this->mandateParties->untyped(value: (string)($this->mandates->describe(mandate: $active)['onBehalfOf'] ?? ''));
-	}//end mandateParty()
-
-	/**
-	 * The described mandate the request names when the identity holds it and
-	 * it reaches the named entity at this moment, else null.
-	 *
-	 * @param array<string, mixed> $subject The resolved subject.
-	 * @param string               $entity  The entity the request names.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function mandateReaching(array $subject, string $entity): ?array {
-		$active = $this->heldMandate(subject: $subject);
-		if ($active === null) {
-			return null;
-		}
-
-		$described = $this->mandates->describe(mandate: $active);
-		$scope     = $this->mandateScope(mandate: $active, described: $described);
-		if ($scope['refused'] === true || in_array($entity, $scope['entities'], true) === false) {
-			return null;
-		}
-
-		return $described;
-	}//end mandateReaching()
-
-	/**
-	 * The active mandate the request names among those the identity holds,
-	 * or null.
-	 *
-	 * @param array<string, mixed> $subject The resolved subject.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function heldMandate(array $subject): ?array {
-		$held = $this->mandates->mandatesFor(
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			organisation: (string)($subject['organisation'] ?? ''),
-			holders: $this->mandateParties->holdersOf(subject: $subject)
-		);
-		return $this->mandates->activeMandate(mandates: $held, mandateId: (string)$this->request->getParam('mandate', ''));
-	}//end heldMandate()
-
-	/**
-	 * The entities a mandate reaches: from the party it is held on behalf of,
-	 * else its organisation, down the tree when its reach says so.
-	 *
-	 * @param array<string, mixed> $mandate   The active mandate.
-	 * @param array<string, mixed> $described The mandate, described.
-	 *
-	 * @return array{entities: array<int, string>, refused: bool}
-	 */
-	private function mandateScope(array $mandate, array $described): array {
-		$party = $described['onBehalfOf'];
-		if ($party === '') {
-			$party = $described['organisation'];
-		}
-
-		return $this->tree->entitiesFor(
-			root: $party,
-			reachesDown: ($this->mandates->reachOf(mandate: $mandate) === PortalMandateServiceInterface::REACH_TREE)
-		);
-	}//end mandateScope()
 	/**
 	 * Which contributed action admits a citizen write here.
 	 *
