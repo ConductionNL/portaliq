@@ -5,6 +5,6 @@
   'Alle documenten' table over pipelinq `clientContracts` and shillinq `salesInvoices`; 'Alles' added
   to the 'Mappen' card on the contracts and invoices pages; 'Alle documenten' in the Documenten menu
   group (REQ-CDO-001, REQ-CDO-002).
-- [ ] 3. Decide design.md Q1: the source of SLA, processing agreement and report documents.
-- [ ] 4. Once Q1 is decided: the SLA, Privacy and Rapportages folders as sources of the same table.
+- [x] 3. Decide design.md Q1 (pipelinq contract attachments, scoped on clientId; 16 Dec 2026): the source of SLA, processing agreement and report documents.
+- [ ] 4. Once pipelinq exposes the contract attachments collection: the SLA, Privacy and Rapportages folders as sources of the same table.
 - [ ] 5. Render check in the conduction demo: Documenten as fatima, nl and en.
