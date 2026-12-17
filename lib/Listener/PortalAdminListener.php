@@ -52,10 +52,9 @@ class PortalAdminListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface            $container Resolves OpenRegister's schema mapper.
+	 * @param GatedSchemaSlugs              $slugs     Names the gated schema of a row.
 	 * @param PortalAdminWriteGateInterface $gate      Refuses a write outside the user's portal.
 	 * @param PortalAdminGrantsInterface    $grants    Writes a portal's groups into the rules.
-	 * @param LoggerInterface               $logger    Notes a schema lookup that failed.
 	 */
 	public function __construct(
 		private readonly GatedSchemaSlugs $slugs,

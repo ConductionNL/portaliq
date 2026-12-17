@@ -69,7 +69,6 @@ class PortalTaskProxyController extends Controller implements PortalProtected {
 	 * @param BearerSessionResolverInterface $session Resolves the bearer subject (fail-closed).
 	 * @param PortalTaskGatewayInterface $gateway The assertion-signed seam client.
 	 * @param TaskCompletionLedger $ledger Audits, acknowledges and announces a confirmed completion.
-	 *                                       as a portal write.
 	 * @param IL10N $l10n The sentence a second answer is refused with.
 	 */
 	public function __construct(
