@@ -33,6 +33,7 @@ namespace OCA\Portaliq\Service;
 use DateTimeImmutable;
 use OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface;
 use OCA\Portaliq\Service\Identity\PortalAccountLookup;
+use OCA\Portaliq\Service\Identity\PortalAccountProvisioner;
 use OCA\Portaliq\Service\Identity\WaitingAccountJoin;
 use OCP\Security\ISecureRandom;
 
@@ -65,6 +66,13 @@ class PortalAccountService implements PortalAccountServiceInterface {
 	 * @var PortalAccountLookup|null
 	 */
 	private ?PortalAccountLookup $lookup = null;
+
+	/**
+	 * The lazily built provisioning half, see provisioner().
+	 *
+	 * @var PortalAccountProvisioner|null
+	 */
+	private ?PortalAccountProvisioner $provisioner = null;
 
 	/**
 	 * Constructor.
@@ -139,7 +147,7 @@ class PortalAccountService implements PortalAccountServiceInterface {
 			return $this->returningAccount(run: $run, existing: $existing);
 		}
 
-		return $this->newAccount(run: $run, subjectRef: ($subjectRefOverride ?? $this->mintSubjectRef()));
+		return $this->newAccount(run: $run, subjectRef: ($subjectRefOverride ?? $this->provisioner()->mintSubjectRef()));
 	}//end findOrCreate()
 
 	/**
@@ -174,7 +182,7 @@ class PortalAccountService implements PortalAccountServiceInterface {
 			return null;
 		}
 
-		$created = $this->createAccountRow(organisation: $run->organisation, data: $this->newAccountRow(run: $run, subjectRef: $subjectRef));
+		$created = $this->provisioner()->createAccountRow(organisation: $run->organisation, data: $this->newAccountRow(run: $run, subjectRef: $subjectRef));
 		if ($created === null) {
 			return null;
 		}
@@ -201,25 +209,6 @@ class PortalAccountService implements PortalAccountServiceInterface {
 			'lastLoginAt' => (new DateTimeImmutable())->format(DATE_ATOM),
 		];
 	}//end newAccountRow()
-
-	/**
-	 * Write a new account row in the tenant.
-	 *
-	 * @param string               $organisation The tenant slug.
-	 * @param array<string, mixed> $data         The row.
-	 *
-	 * @return array<string, mixed>|null The written row, or null when the write failed.
-	 */
-	private function createAccountRow(string $organisation, array $data): ?array {
-		return $this->writer->createObject(
-			register: self::REGISTER,
-			schema: self::SCHEMA,
-			scopeField: '',
-			subjectRef: '',
-			organisation: $organisation,
-			data: $data
-		);
-	}//end createAccountRow()
 
 	/**
 	 * The account a `subjectRef` belongs to, or null.
@@ -287,79 +276,8 @@ class PortalAccountService implements PortalAccountServiceInterface {
 		$run->verifiedEmail = $verifiedEmail;
 		$run->provisionedBy = $provisionedBy;
 		$run->displayName   = $displayName;
-		return $this->provisionAccount(run: $run);
+		return $this->provisioner()->provision(run: $run);
 	}//end provision()
-
-	/**
-	 * Provision the account the run describes: refused without an audience
-	 * and tenant, or with neither an identity nor an address; the account
-	 * already provisioned for it when there is one; else a new pending one.
-	 *
-	 * @param AccountProvisionRun $run The provisioning.
-	 *
-	 * @return array{subjectRef: string, isNew: bool, status: string}|null
-	 */
-	private function provisionAccount(AccountProvisionRun $run): ?array {
-		if ($run->isProvisionable() === false) {
-			return null;
-		}
-
-		$existing = $this->accountAlreadyProvisioned(run: $run);
-		if ($existing !== null) {
-			return [
-				'subjectRef' => (string)($existing['subjectRef'] ?? ''),
-				'isNew' => false,
-				'status' => (string)($existing['status'] ?? self::STATUS_ACTIVE),
-			];
-		}
-
-		return $this->newPendingAccount(run: $run, subjectRef: $this->mintSubjectRef());
-	}//end provisionAccount()
-
-	/**
-	 * Create the pending account under a freshly minted subjectRef; null when
-	 * none was minted or the write fails.
-	 *
-	 * @param AccountProvisionRun $run        The provisioning.
-	 * @param string              $subjectRef The minted subjectRef.
-	 *
-	 * @return array{subjectRef: string, isNew: bool, status: string}|null
-	 */
-	private function newPendingAccount(AccountProvisionRun $run, string $subjectRef): ?array {
-		if ($subjectRef === '') {
-			return null;
-		}
-
-		$created = $this->createAccountRow(organisation: $run->organisation, data: $this->pendingAccountRow(run: $run, subjectRef: $subjectRef));
-		if ($created === null) {
-			return null;
-		}
-
-		return ['subjectRef' => $subjectRef, 'isNew' => true, 'status' => self::STATUS_PENDING];
-	}//end newPendingAccount()
-
-	/**
-	 * The row of a provisioned account: its identity when it has one, then
-	 * pending, with who asked and when.
-	 *
-	 * @param AccountProvisionRun $run        The provisioning.
-	 * @param string              $subjectRef The minted subjectRef.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function pendingAccountRow(AccountProvisionRun $run, string $subjectRef): array {
-		return $run->identityFields() + [
-			'audience' => $run->audience,
-			'subjectRef' => $subjectRef,
-			'organisation' => $run->organisation,
-			'displayName' => $run->displayName,
-			'email' => $run->email,
-			'verifiedEmail' => $run->verifiedEmail,
-			'status' => self::STATUS_PENDING,
-			'provisionedBy' => $run->provisionedBy,
-			'provisionedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
-		];
-	}//end pendingAccountRow()
 
 	/**
 	 * Write an app's claim on an account, server-side (REQ-PIS-003).
@@ -621,36 +539,6 @@ class PortalAccountService implements PortalAccountServiceInterface {
 	}//end update()
 
 	/**
-	 * Mint a fresh, cryptographically random subjectRef for a brand-new account.
-	 *
-	 * @return string
-	 */
-	private function mintSubjectRef(): string {
-		return $this->random->generate(32, (ISecureRandom::CHAR_LOWER . ISecureRandom::CHAR_DIGITS));
-	}//end mintSubjectRef()
-
-	/**
-	 * The account this provision call would duplicate, or null.
-	 *
-	 * An identity reference is matched on that reference. A call with no
-	 * identity reference falls back to a pending, email-only account, which
-	 * is the only kind an address alone may claim.
-	 *
-	 * @param AccountProvisionRun $run The provisioning.
-	 *
-	 * @return array<string, mixed>|null
-	 *
-	 * @spec openspec/specs/portal-identity-space/spec.md
-	 */
-	private function accountAlreadyProvisioned(AccountProvisionRun $run): ?array {
-		if ($run->hasIdentity() === true) {
-			return $this->lookup()->byIdentity(identityType: $run->identityType, identityRef: $run->identityRef, organisation: $run->organisation);
-		}
-
-		return $this->lookup()->pendingByVerifiedEmail(email: $run->email, organisation: $run->organisation);
-	}//end accountAlreadyProvisioned()
-
-	/**
 	 * The account a sign-in matches, or null for a new one.
 	 *
 	 * First on the identity reference. A person who signed in before an app
@@ -704,4 +592,17 @@ class PortalAccountService implements PortalAccountServiceInterface {
 
 		return $this->lookup;
 	}//end lookup()
+
+	/**
+	 * The provisioner over this service's lookup, writer and random source.
+	 *
+	 * @return PortalAccountProvisioner
+	 */
+	private function provisioner(): PortalAccountProvisioner {
+		if ($this->provisioner === null) {
+			$this->provisioner = new PortalAccountProvisioner(lookup: $this->lookup(), writer: $this->writer, random: $this->random);
+		}
+
+		return $this->provisioner;
+	}//end provisioner()
 }//end class
