@@ -6,7 +6,8 @@
 <!--
 	The package calculator (client-plan-order task 1, REQ-CPO-001): the visitor
 	picks a package, a number of users and options and sees the lines, the
-	monthly sum without VAT and the price per user. Every price comes from the
+	sum without VAT and the price per user, per month or, when the catalogue has
+	yearly prices, per year. Every price comes from the
 	catalogue the source names; when it cannot be read the widget says prices
 	cannot be shown and draws no price.
 -->
@@ -35,6 +36,17 @@
 					min="1"
 					data-testid="nl-plan-calculator-users" />
 			</label>
+			<fieldset v-if="yearly" class="pq-plan-calculator__field" data-testid="nl-plan-calculator-term">
+				<legend>{{ w('term') }}</legend>
+				<label>
+					<input v-model="term" type="radio" value="month" />
+					{{ w('termMonth') }}
+				</label>
+				<label>
+					<input v-model="term" type="radio" value="year" />
+					{{ w('termYear') }}
+				</label>
+			</fieldset>
 			<fieldset v-if="options.length > 0" class="pq-plan-calculator__field">
 				<legend>{{ w('options') }}</legend>
 				<label v-for="o in options" :key="o.id">
@@ -46,7 +58,7 @@
 				v-if="quote === null"
 				class="utrecht-paragraph"
 				data-testid="nl-plan-calculator-unpriced">
-				{{ w('unpriced') }}
+				{{ term === 'year' ? w('noYearly') : w('unpriced') }}
 			</p>
 			<template v-else>
 				<ul class="pq-plan-calculator__lines">
@@ -55,7 +67,7 @@
 					</li>
 				</ul>
 				<p class="utrecht-paragraph" data-testid="nl-plan-calculator-sum">
-					{{ w('sum') }}: {{ money(quote.monthlyCents) }}
+					{{ term === 'year' ? w('sumYear') : w('sum') }}: {{ money(quote.totalCents) }}
 				</p>
 				<p class="utrecht-paragraph" data-testid="nl-plan-calculator-per-user">
 					{{ w('perUser') }}: {{ money(quote.perUserCents) }}
@@ -68,7 +80,7 @@
 <script>
 import { fetchCatalogue } from '../../lib/publicCatalogue.js'
 import { sourceQuery } from '../nlCatalogue/catalogue.js'
-import { catalogueOf, euros, hasPrices, quoteOf, word } from './calculator.js'
+import { catalogueOf, euros, hasPrices, hasYearly, quoteOf, word } from './calculator.js'
 
 import '@utrecht/paragraph-css/dist/index.css'
 
@@ -94,6 +106,7 @@ export default {
 			plan: '',
 			users: 1,
 			picked: [],
+			term: 'month',
 		}
 	},
 
@@ -106,6 +119,13 @@ export default {
 			return hasPrices(this.catalogue)
 		},
 
+		/**
+		 * @return {boolean} Whether the catalogue has yearly prices, so the yearly term is offered.
+		 * @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-a-visitor-compares-the-packages-and-works-out-a-price-req-cpo-001
+		 */
+		yearly() {
+			return hasYearly(this.catalogue)
+		},
 		/**
 		 * @return {Array<object>} The packages on offer.
 		 * @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-a-visitor-compares-the-packages-and-works-out-a-price-req-cpo-001
@@ -131,6 +151,7 @@ export default {
 				plan: this.plan,
 				users: this.users,
 				options: this.picked,
+				term: this.yearly ? this.term : 'month',
 			})
 		},
 	},

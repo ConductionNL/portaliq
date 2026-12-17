@@ -72,4 +72,28 @@ class PlanQuoteTest extends TestCase {
 			$rule->quote(catalogue: $cat, choice: ['plan' => 'gemeente', 'users' => 5, 'options' => ['ghost']])
 		);
 	}//end testNoQuoteWhenThePriceIsUnknown()
+
+	/**
+	 * The yearly term sums the yearly prices, and a line without one gives no quote (Q5).
+	 *
+	 * @return void
+	 */
+	public function testYearlyTerm(): void {
+		$rule = new PlanQuote();
+		$cat  = [
+			'plans'   => ['gemeente' => ['perUserCents' => 300, 'perUserYearlyCents' => 3240]],
+			'options' => ['storage' => ['monthlyCents' => 8000, 'yearlyCents' => 86400], 'support' => ['monthlyCents' => 5000]],
+		];
+
+		$year = $rule->quote(catalogue: $cat, choice: ['plan' => 'gemeente', 'users' => 10, 'options' => ['storage'], 'term' => 'year']);
+		$this->assertSame('year', $year['term']);
+		$this->assertSame(118800, $year['yearlyCents']);
+		$this->assertSame(118800, $year['totalCents']);
+		$this->assertArrayNotHasKey('monthlyCents', $year);
+		$this->assertNull($rule->quote(catalogue: $cat, choice: ['plan' => 'gemeente', 'users' => 10, 'options' => ['support'], 'term' => 'year']));
+
+		$month = $rule->quote(catalogue: $cat, choice: ['plan' => 'gemeente', 'users' => 10, 'options' => ['support']]);
+		$this->assertSame('month', $month['term']);
+		$this->assertSame(8000, $month['monthlyCents']);
+	}//end testYearlyTerm()
 }//end class

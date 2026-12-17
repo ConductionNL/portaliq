@@ -5,7 +5,9 @@
 //
 // The catalogue rows come from the owning app's public index; each row's
 // cells say `kind` (plan or option), `id`, `label` and `cents` (a whole
-// number: per user per month for a plan, per month for an option). The sum
+// number: per user per month for a plan, per month for an option), and may
+// say `yearlyCents`, the price per year from the price list (Q5, decided
+// 17 Dec 2026: a price per term, the discount is data). The sum
 // mirrors lib/Service/PlanQuote.php; nothing is guessed: an unknown package or
 // option gives no quote. Imports nothing, so tests run it in node.
 //
@@ -24,11 +26,15 @@ export function catalogueOf(items) {
 		const cells = item?.cells || {}
 		const id = String(cells.id ?? '').trim()
 		const cents = Number(cells.cents)
+		const yearly = cells.yearlyCents === undefined || cells.yearlyCents === null || cells.yearlyCents === '' ? NaN : Number(cells.yearlyCents)
 		const kind = cells.kind === 'option' ? 'options' : cells.kind === 'plan' ? 'plans' : ''
 		if (id === '' || kind === '' || !Number.isInteger(cents) || cents < 0) {
 			continue
 		}
 		catalogue[kind][id] = { id, label: String(cells.label ?? id), cents }
+		if (Number.isInteger(yearly) && yearly >= 0) {
+			catalogue[kind][id].yearlyCents = yearly
+		}
 	}
 	return catalogue
 }
@@ -45,30 +51,60 @@ export function hasPrices(catalogue) {
 }
 
 /**
- * The quote of a choice: its lines, the monthly sum and the price per user,
- * or null when the choice cannot be priced.
+ * Whether the catalogue has a yearly price for at least one package, so the
+ * calculator offers the yearly term.
+ *
+ * @param {{plans: object}} catalogue The catalogue.
+ * @return {boolean} True when a package has a yearly price.
+ * @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-a-visitor-compares-the-packages-and-works-out-a-price-req-cpo-001
+ */
+export function hasYearly(catalogue) {
+	return Object.values(catalogue?.plans || {}).some((plan) => Number.isInteger(plan.yearlyCents))
+}
+
+/**
+ * The price of one catalogue row for a term, or null when the row has none.
+ *
+ * @param {object} row The catalogue row.
+ * @param {string} term `month` or `year`.
+ * @return {number|null} The price in whole cents.
+ */
+function priceFor(row, term) {
+	const cents = term === 'year' ? row.yearlyCents : row.cents
+	return Number.isInteger(cents) ? cents : null
+}
+
+/**
+ * The quote of a choice: its lines, the sum for the term and the price per
+ * user, or null when the choice cannot be priced. The yearly term prices
+ * only what has a yearly price; a line without one gives no quote.
  *
  * @param {{plans: object, options: object}} catalogue The catalogue.
- * @param {{plan: string, users: number, options: Array<string>}} choice The choice.
- * @return {{lines: Array<{id: string, label: string, cents: number}>, monthlyCents: number, perUserCents: number}|null} The quote.
+ * @param {{plan: string, users: number, options: Array<string>, term?: string}} choice The choice; term `month` (default) or `year`.
+ * @return {{lines: Array<{id: string, label: string, cents: number}>, term: string, totalCents: number, monthlyCents?: number, yearlyCents?: number, perUserCents: number}|null} The quote.
  * @spec openspec/changes/client-plan-order/specs/client-plan-order/spec.md#requirement-a-visitor-compares-the-packages-and-works-out-a-price-req-cpo-001
  */
 export function quoteOf(catalogue, choice) {
 	const users = Math.trunc(Number(choice?.users))
+	const term = choice?.term === 'year' ? 'year' : 'month'
 	const plan = catalogue?.plans?.[String(choice?.plan ?? '')]
-	if (!plan || !(users >= 1)) {
+	const planCents = plan ? priceFor(plan, term) : null
+	if (planCents === null || !(users >= 1)) {
 		return null
 	}
-	const lines = [{ id: plan.id, label: plan.label, cents: plan.cents * users }]
+	const lines = [{ id: plan.id, label: plan.label, cents: planCents * users }]
 	for (const id of Array.isArray(choice.options) ? choice.options : []) {
 		const option = catalogue.options?.[String(id)]
-		if (!option) {
+		const cents = option ? priceFor(option, term) : null
+		if (cents === null) {
 			return null
 		}
-		lines.push({ id: option.id, label: option.label, cents: option.cents })
+		lines.push({ id: option.id, label: option.label, cents })
 	}
-	const monthlyCents = lines.reduce((sum, line) => sum + line.cents, 0)
-	return { lines, monthlyCents, perUserCents: Math.round(monthlyCents / users) }
+	const totalCents = lines.reduce((sum, line) => sum + line.cents, 0)
+	const quote = { lines, term, totalCents, perUserCents: Math.round(totalCents / users) }
+	quote[term === 'year' ? 'yearlyCents' : 'monthlyCents'] = totalCents
+	return quote
 }
 
 /**
@@ -92,6 +128,11 @@ const WORDS = {
 		users: 'Aantal gebruikers',
 		options: 'Opties',
 		sum: 'Totaal per maand, zonder btw',
+		sumYear: 'Totaal per jaar, zonder btw',
+		term: 'Betalen',
+		termMonth: 'Per maand',
+		termYear: 'Per jaar',
+		noYearly: 'Voor deze keuze is geen jaarprijs bekend.',
 		perUser: 'Per gebruiker',
 		absent: 'De prijzen zijn nu niet te tonen.',
 		unpriced: 'Voor deze keuze is geen prijs bekend.',
@@ -101,6 +142,11 @@ const WORDS = {
 		users: 'Number of users',
 		options: 'Options',
 		sum: 'Total per month, without VAT',
+		sumYear: 'Total per year, without VAT',
+		term: 'Pay',
+		termMonth: 'Per month',
+		termYear: 'Per year',
+		noYearly: 'No yearly price is known for this choice.',
 		perUser: 'Per user',
 		absent: 'Prices cannot be shown right now.',
 		unpriced: 'No price is known for this choice.',

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { metas } from '../src/site/widgets/index.js'
 import { loaders } from '../src/site/widgets/loaders.js'
-import { catalogueOf, euros, hasPrices, quoteOf, word } from '../src/site/widgets/nlPlanCalculator/calculator.js'
+import { catalogueOf, euros, hasPrices, hasYearly, quoteOf, word } from '../src/site/widgets/nlPlanCalculator/calculator.js'
 
 const rows = [
 	{ cells: { kind: 'plan', id: 'gemeente', label: 'Gemeente', cents: '300' } },
@@ -42,4 +42,28 @@ test('a catalogue that does not answer prices nothing and says so (REQ-CPO-001)'
 	assert.equal(word('en', 'absent'), 'Prices cannot be shown right now.')
 	assert.ok(metas.nlPlanCalculator, 'the editor lists it')
 	assert.equal(typeof loaders.nlPlanCalculator, 'function')
+})
+
+test('the yearly term prices what the price list has per year, and says so when it has not (REQ-CPO-001, Q5)', () => {
+	const catalogue = catalogueOf([
+		{ cells: { kind: 'plan', id: 'gemeente', label: 'Gemeente', cents: '300', yearlyCents: '3240' } },
+		{ cells: { kind: 'option', id: 'storage', label: 'Extra opslag', cents: '8000', yearlyCents: '86400' } },
+		{ cells: { kind: 'option', id: 'support', label: 'Support', cents: '5000' } },
+		{ cells: { kind: 'plan', id: 'basis', label: 'Basis', cents: '200', yearlyCents: 'n/a' } },
+	])
+	assert.equal(hasYearly(catalogue), true)
+	assert.equal(catalogue.plans.basis.yearlyCents, undefined, 'a yearly price that is not a whole number is left out')
+	const year = quoteOf(catalogue, { plan: 'gemeente', users: 10, options: ['storage'], term: 'year' })
+	assert.equal(year.term, 'year')
+	assert.equal(year.yearlyCents, 32400 + 86400)
+	assert.equal(year.totalCents, year.yearlyCents)
+	assert.equal(year.monthlyCents, undefined)
+	assert.equal(quoteOf(catalogue, { plan: 'gemeente', users: 10, options: ['support'], term: 'year' }), null, 'an option without a yearly price gives no yearly quote')
+	assert.equal(quoteOf(catalogue, { plan: 'basis', users: 1, options: [], term: 'year' }), null)
+	const month = quoteOf(catalogue, { plan: 'gemeente', users: 10, options: ['support'] })
+	assert.equal(month.term, 'month')
+	assert.equal(month.monthlyCents, 3000 + 5000)
+	assert.equal(hasYearly(catalogueOf(rows)), false)
+	assert.equal(word('nl', 'noYearly'), 'Voor deze keuze is geen jaarprijs bekend.')
+	assert.equal(word('en', 'sumYear'), 'Total per year, without VAT')
 })
