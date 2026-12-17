@@ -192,7 +192,7 @@ async function stubStaff(
 	return { calls, bodies }
 }
 
-test.describe('staff conversations page', () => {
+test.describe('staff conversations page (RecordConversationsView)', () => {
 	test.beforeEach(async ({ page }) => {
 		await page.addInitScript((version) => {
 			window.localStorage.setItem(
