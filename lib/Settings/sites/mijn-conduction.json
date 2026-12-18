@@ -646,6 +646,10 @@
 						"notes": {
 							"en": "of your environment"
 						},
+						"state": "Gepland",
+						"states": {
+							"en": "Planned"
+						},
 						"source": {
 							"app": "stackiq",
 							"collection": "clientMaintenance",

@@ -31,7 +31,13 @@
 				<dd class="pq-figures__value" aria-live="polite">
 					{{ figure.value }}
 				</dd>
-				<dd v-if="figure.state" class="pq-figures__state">
+				<!-- The state chip beside the label (board conduction/PtHome),
+				     only over a real value: a state under "Nog niet gemeten"
+				     would vouch for a figure that is not there. -->
+				<dd
+					v-if="figure.state"
+					class="pq-figures__state"
+					data-testid="mijn-figure-state">
 					{{ figure.state }}
 				</dd>
 				<dd v-if="figure.note" class="pq-figures__note">
@@ -48,6 +54,7 @@ import {
 	figureNoteOf,
 	figuresIn,
 	figureSources,
+	figureStateOf,
 	figureValueOf,
 } from './figures.js'
 
@@ -105,7 +112,13 @@ export default {
 					rows === 'failed',
 					this.locale,
 				)
-				return { ...figure, value, known, note: figureNoteOf(figure, known) }
+				return {
+					...figure,
+					value,
+					known,
+					note: figureNoteOf(figure, known),
+					state: figureStateOf(figure, known),
+				}
 			})
 		},
 	},
@@ -165,9 +178,10 @@ export default {
 }
 
 .pq-figures__figure {
-	display: flex;
-	flex-direction: column;
-	gap: var(--utrecht-space-row-2xs, 0.25rem);
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-content: start;
+	gap: var(--utrecht-space-row-2xs, 0.25rem) var(--utrecht-space-column-sm, 0.5rem);
 	padding: var(--utrecht-space-block-md, 1rem)
 		var(--utrecht-space-inline-md, 1.25rem);
 	background: var(--utrecht-document-background-color, #fff);
@@ -202,7 +216,44 @@ export default {
 	font-weight: var(--utrecht-typography-weight-scale-normal, 400);
 }
 
-.pq-figures__state,
+/* Label and state chip share the first row; value and note run across. */
+.pq-figures__label {
+	grid-column: 1;
+	grid-row: 1;
+}
+
+.pq-figures__value,
+.pq-figures__note {
+	grid-column: 1 / -1;
+}
+
+.pq-figures__state {
+	display: inline-flex;
+	grid-column: 2;
+	grid-row: 1;
+	align-items: center;
+	align-self: start;
+	gap: 6px;
+	margin: 0;
+	padding: 2px 10px 2px 8px;
+	border-radius: 999px;
+	background: var(--nldesign-color-background-subtle, #eef2f8);
+	color: var(--nldesign-color-text, var(--utrecht-document-color, #152d5c));
+	font-size: var(--utrecht-typography-scale-xs, 0.75rem);
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+/* The house mark before the state: a small pointy-top hexagon. */
+.pq-figures__state::before {
+	content: '';
+	flex: none;
+	inline-size: 8px;
+	block-size: 9px;
+	background: var(--nldesign-color-primary, currentcolor);
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
 .pq-figures__note {
 	margin: 0;
 	color: var(

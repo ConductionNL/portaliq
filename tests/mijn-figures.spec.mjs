@@ -17,6 +17,7 @@ import {
 	figureNoteOf,
 	figuresIn,
 	figureSources,
+	figureStateOf,
 	figureValueOf,
 	sourceOf,
 } from '../src/site/components/mijn/figures.js'
@@ -195,4 +196,20 @@ test('an aggregate only stands beside a field, and an unknown one is dropped', (
 	assert.equal(sourceOf({ collection: 'c', field: 'f', aggregate: 'sum' }).aggregate, '')
 	assert.equal(sourceOf({ collection: 'c', field: 'f', aggregate: 'soonest' }).aggregate, 'soonest')
 	assert.equal(sourceOf({ collection: 'c', field: 'f', aggregate: 'mean', decimals: 9 }).decimals, 3)
+})
+
+test('a state chip stands only beside a real value, in the page language', () => {
+	const declared = [{
+		label: 'Volgende update',
+		empty: 'Nog niet gepland',
+		state: 'Gepland',
+		states: { en: 'Planned' },
+		source: { collection: 'clientMaintenance', field: 'startsAt', aggregate: 'soonest' },
+	}]
+	const [nl] = figuresIn(declared, 'nl')
+	const [en] = figuresIn(declared, 'en')
+	assert.equal(figureStateOf(nl, true), 'Gepland')
+	assert.equal(figureStateOf(en, true), 'Planned')
+	assert.equal(figureStateOf(nl, false), '')
+	assert.equal(figureStateOf(figuresIn([{ label: 'Tickets' }], 'nl')[0], true), '')
 })

@@ -423,3 +423,17 @@ export function figureCollectionOf(source, contributions) {
 export function figureNoteOf(figure, known) {
 	return (known ? figure?.note : figure?.emptyNote) || ''
 }
+
+/**
+ * The state chip beside a figure's label ("Gepland"): its `state` while the
+ * figure has a real value, none while it is empty. A state over "Nog niet
+ * gepland" would vouch for something that is not there.
+ *
+ * @param {object} figure A figure from {@link figuresIn}.
+ * @param {boolean} known Whether the figure has a real value.
+ * @return {string} The state, possibly empty.
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
+ */
+export function figureStateOf(figure, known) {
+	return (known && figure?.state) || ''
+}
