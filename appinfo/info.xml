@@ -54,7 +54,7 @@
         requirement "Portaliq MUST declare its dependency on themiq").
 
         min-version is 32 because 32 is the OLDEST NEXTCLOUD THIS REPO TESTS.
-        `nextcloud-test-refs` in .github/workflows/code-quality.yml is
+        `nextcloud-test-refs` in .github/workflow-sync.yml is
         ["stable32", "stable33"]; there is no stable31 leg and no stable28 leg.
         Declaring 28 advertised NC 28-31 support in the App Store that not one
         job in this repository exercises, which is the same "advertised a range

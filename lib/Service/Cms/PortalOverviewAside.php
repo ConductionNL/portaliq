@@ -68,51 +68,64 @@ class PortalOverviewAside {
 
 		$out = [];
 		foreach ($blocks as $block) {
-			if (is_array($block) === false) {
+			$one = $this->block(block: $block);
+			if ($one === null) {
 				continue;
-			}
-
-			$title = $this->text(value: ($block['title'] ?? ''), length: self::LABEL_LENGTH);
-			$text  = $this->text(value: ($block['text'] ?? ''), length: self::TEXT_LENGTH);
-			if ($title === '' || $text === '') {
-				continue;
-			}
-
-			$one    = ['title' => $title, 'text' => $text];
-			$titles = $this->perLanguage(values: ($block['titles'] ?? null), length: self::LABEL_LENGTH);
-			if ($titles !== []) {
-				$one['titles'] = $titles;
-			}
-
-			$texts = $this->perLanguage(values: ($block['texts'] ?? null), length: self::TEXT_LENGTH);
-			if ($texts !== []) {
-				$one['texts'] = $texts;
-			}
-
-			if (($block['tone'] ?? '') === 'tint') {
-				$one['tone'] = 'tint';
-			}
-
-			// An optional icon before the title, by its Material Design Icons
-			// name ("ShieldCheck"); the site draws only names it knows.
-			$icon = $block['icon'] ?? '';
-			if (is_string($icon) === true && preg_match('/^[A-Z][A-Za-z0-9]{1,48}$/', $icon) === 1) {
-				$one['icon'] = $icon;
-			}
-
-			$link = $this->link(link: ($block['link'] ?? null));
-			if ($link !== []) {
-				$one['link'] = $link;
 			}
 
 			$out[] = $one;
 			if (count($out) === self::MAX_BLOCKS) {
 				break;
 			}
-		}//end foreach
+		}
 
 		return $out;
 	}//end project()
+
+	/**
+	 * One block, or null when it has no title or no text.
+	 *
+	 * @param mixed $block The block as stored.
+	 *
+	 * @return array<string, mixed>|null The block.
+	 */
+	private function block(mixed $block): ?array {
+		if (is_array($block) === false) {
+			return null;
+		}
+
+		$title = $this->text(value: ($block['title'] ?? ''), length: self::LABEL_LENGTH);
+		$text  = $this->text(value: ($block['text'] ?? ''), length: self::TEXT_LENGTH);
+		if ($title === '' || $text === '') {
+			return null;
+		}
+
+		// An optional icon before the title, by its Material Design Icons
+		// name ("ShieldCheck"); the site draws only names it knows.
+		$icon = $block['icon'] ?? '';
+		if (is_string($icon) === false || preg_match('/^[A-Z][A-Za-z0-9]{1,48}$/', $icon) !== 1) {
+			$icon = '';
+		}
+
+		$tone = '';
+		if (($block['tone'] ?? '') === 'tint') {
+			$tone = 'tint';
+		}
+
+		// Only the parts that are set, in the order the site has always read.
+		return array_filter(
+			[
+				'title'  => $title,
+				'text'   => $text,
+				'titles' => $this->perLanguage(values: ($block['titles'] ?? null), length: self::LABEL_LENGTH),
+				'texts'  => $this->perLanguage(values: ($block['texts'] ?? null), length: self::TEXT_LENGTH),
+				'tone'   => $tone,
+				'icon'   => $icon,
+				'link'   => $this->link(link: ($block['link'] ?? null)),
+			],
+			fn (mixed $part): bool => $part !== '' && $part !== []
+		);
+	}//end block()
 
 	/**
 	 * A link to a page of the site: `{label, labels?, route}`, or [].

@@ -77,43 +77,26 @@ class PortalOrganisationCard {
 			return [];
 		}
 
-		$out    = ['title' => $title];
-		$titles = $this->perLanguage(values: ($card['titles'] ?? null), length: self::LABEL_LENGTH);
-		if ($titles !== []) {
-			$out['titles'] = $titles;
-		}
-
+		$placement = '';
 		if (($card['placement'] ?? '') === 'aside') {
-			$out['placement'] = 'aside';
+			$placement = 'aside';
 		}
 
-		$intro = $this->text(value: ($card['intro'] ?? ''), length: self::NOTE_LENGTH);
-		if ($intro !== '') {
-			$out['intro'] = $intro;
-		}
-
-		$intros = $this->perLanguage(values: ($card['intros'] ?? null), length: self::NOTE_LENGTH);
-		if ($intros !== []) {
-			$out['intros'] = $intros;
-		}
-
-		$link = $this->link(link: ($card['link'] ?? null));
-		if ($link !== []) {
-			$out['link'] = $link;
-		}
-
-		$out['rows'] = $rows;
-		$note        = $this->text(value: ($card['note'] ?? ''), length: self::NOTE_LENGTH);
-		if ($note !== '') {
-			$out['note'] = $note;
-		}
-
-		$notes = $this->perLanguage(values: ($card['notes'] ?? null), length: self::NOTE_LENGTH);
-		if ($notes !== []) {
-			$out['notes'] = $notes;
-		}
-
-		return $out;
+		// Only the parts that are set, in the order the site has always read.
+		return array_filter(
+			[
+				'title'     => $title,
+				'titles'    => $this->perLanguage(values: ($card['titles'] ?? null), length: self::LABEL_LENGTH),
+				'placement' => $placement,
+				'intro'     => $this->text(value: ($card['intro'] ?? ''), length: self::NOTE_LENGTH),
+				'intros'    => $this->perLanguage(values: ($card['intros'] ?? null), length: self::NOTE_LENGTH),
+				'link'      => $this->link(link: ($card['link'] ?? null)),
+				'rows'      => $rows,
+				'note'      => $this->text(value: ($card['note'] ?? ''), length: self::NOTE_LENGTH),
+				'notes'     => $this->perLanguage(values: ($card['notes'] ?? null), length: self::NOTE_LENGTH),
+			],
+			fn (mixed $part): bool => $part !== '' && $part !== []
+		);
 	}//end project()
 
 	/**

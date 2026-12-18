@@ -72,8 +72,9 @@ class SearchSuggestController extends Controller {
 	 * Answers `{suggestion: string|null, results: int}`. An unknown portal is
 	 * a 404 with the same shape and no suggestion.
 	 *
+	 * The term the visitor searched for is the `q` request parameter.
+	 *
 	 * @param string $portal The portal slug; the host decides when empty.
-	 * @param string $q      The term the visitor searched for.
 	 *
 	 * @return JSONResponse The suggestion and how many results it finds.
 	 *
@@ -82,7 +83,7 @@ class SearchSuggestController extends Controller {
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 30, period: 60)]
-	public function suggest(string $portal='', string $q=''): JSONResponse {
+	public function suggest(string $portal=''): JSONResponse {
 		$none = ['suggestion' => null, 'results' => 0];
 
 		$slug = null;
@@ -95,7 +96,7 @@ class SearchSuggestController extends Controller {
 			return new JSONResponse($none, Http::STATUS_NOT_FOUND);
 		}
 
-		$term = trim($q);
+		$term = trim((string) $this->request->getParam(key: 'q', default: ''));
 		if ($term === '' || mb_strlen($term) > self::MAX_TERM_LENGTH) {
 			return new JSONResponse($none);
 		}

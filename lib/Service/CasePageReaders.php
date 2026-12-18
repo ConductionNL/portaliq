@@ -28,6 +28,8 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service;
 
+use OCA\Portaliq\Kernel\Contracts\PortalContributionRegistryInterface;
+
 /**
  * Holds the case page's optional readers.
  *
@@ -50,4 +52,52 @@ class CasePageReaders {
 		public readonly ?CasePageLayout $pageLayout = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The create actions placed on the case page, or none when the portal reads none.
+	 *
+	 * @param PortalContributionRegistryInterface $registry The contribution registry.
+	 * @param array<string, mixed>                $context  The resolved case context.
+	 * @param string                              $register The case's register.
+	 * @param string                              $schema   The case's schema.
+	 *
+	 * @return array<int|string, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-competitor-parity-2026-09/tasks.md (17.3)
+	 */
+	public function actionsFor(PortalContributionRegistryInterface $registry, array $context, string $register, string $schema): array {
+		if ($this->caseActions === null) {
+			return [];
+		}
+
+		return $this->caseActions->forCase(
+			contributions: (array)($registry->aggregateFor($context['subject'])['contributions'] ?? []),
+			register: $register,
+			schema: $schema,
+			case: $context['case']
+		);
+	}//end actionsFor()
+
+	/**
+	 * The open questions of the case's app on this case, or none.
+	 *
+	 * @param PortalContributionRegistryInterface $registry The contribution registry.
+	 * @param array<string, mixed>                $context  The resolved case context.
+	 *
+	 * @return array<int|string, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-competitor-parity-2026-09/tasks.md (17.3)
+	 */
+	public function questionsFor(PortalContributionRegistryInterface $registry, array $context): array {
+		if ($this->questions === null) {
+			return [];
+		}
+
+		return $this->questions->forCase(
+			subject: $context['subject'],
+			contributions: (array)($registry->aggregateFor($context['subject'])['contributions'] ?? []),
+			app: (string)$context['app'],
+			case: $context['case']
+		);
+	}//end questionsFor()
 }//end class

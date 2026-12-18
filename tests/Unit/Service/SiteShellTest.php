@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(PortalHouseStyle::class)]
 #[UsesClass(PortalTokenCss::class)]
 #[UsesClass(RequestedPortal::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Service\RequestLocale::class)]
 class SiteShellTest extends TestCase {
 	/**
 	 * Build the shell over doubles.

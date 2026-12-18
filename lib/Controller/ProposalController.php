@@ -37,6 +37,7 @@ use OCA\Portaliq\Kernel\Contracts\PortalObjectReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\BearerSessionResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\ProposalServiceInterface;
 use OCA\Portaliq\Service\Proposals\DeclaredProposableProperties;
+use OCA\Portaliq\Service\Proposals\ProposalViews;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -116,7 +117,11 @@ class ProposalController extends Controller {
 		}
 
 		$edit = ['changes' => $changes, 'note' => $note, 'row' => $row, 'proposedBy' => (string)($subject['subjectRef'] ?? '')];
-		return $this->answer(result: $this->proposed(proposal: $proposal, edit: $edit));
+		return $this->respond(
+			result: $this->proposed(proposal: $proposal, edit: $edit),
+			statuses: ['property_not_proposable' => Http::STATUS_UNPROCESSABLE_ENTITY],
+			fallback: Http::STATUS_BAD_REQUEST
+		);
 	}//end proposeFromPortal()
 
 	/**
@@ -164,7 +169,9 @@ class ProposalController extends Controller {
 			return new JSONResponse(['error' => 'not_proposable'], Http::STATUS_FORBIDDEN);
 		}
 
-		return $this->answer(
+		return $this->respond(
+			statuses: ['property_not_proposable' => Http::STATUS_UNPROCESSABLE_ENTITY],
+			fallback: Http::STATUS_BAD_REQUEST,
 			result: $this->proposals->propose(
 				subject: ['register' => $register, 'schema' => $schema, 'id' => $id],
 				changes: $changes,
@@ -221,10 +228,7 @@ class ProposalController extends Controller {
 			$row = $this->subjectRowOf(proposal: $subject);
 		}
 
-		$proposable = [];
-		foreach ($properties as $property) {
-			$proposable[] = ['property' => $property, 'value' => ($row[$property] ?? null)];
-		}
+		$proposable = (new ProposalViews())->proposableRows(properties: $properties, row: $row);
 
 		return new JSONResponse(
 			[
@@ -256,16 +260,12 @@ class ProposalController extends Controller {
 		// Scoped on the session's own uid, then narrowed to this record and to
 		// the staff channel: a portal proposer's reference is never a uid,
 		// and only a colleague's proposal is theirs to see here.
-		$own = [];
-		foreach ($this->proposals->mine(proposedBy: $user->getUID()) as $proposal) {
-			if (($proposal['channel'] ?? '') === 'staff'
-				&& ($proposal['subjectRegister'] ?? '') === $register
-				&& ($proposal['subjectSchema'] ?? '') === $schema
-				&& ($proposal['subjectId'] ?? '') === $id
-			) {
-				$own[] = $proposal;
-			}
-		}
+		$own = (new ProposalViews())->staffOnRecord(
+			proposals: $this->proposals->mine(proposedBy: $user->getUID()),
+			register: $register,
+			schema: $schema,
+			id: $id
+		);
 
 		return new JSONResponse(['proposals' => $own]);
 	}//end mineOnRecord()
@@ -297,12 +297,11 @@ class ProposalController extends Controller {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		$result = $this->proposals->withdraw(proposal: $proposal, proposedBy: $user->getUID());
-		if (isset($result['error']) === true) {
-			return new JSONResponse($result, Http::STATUS_FORBIDDEN);
-		}
-
-		return new JSONResponse($result);
+		return $this->respond(
+			result: $this->proposals->withdraw(proposal: $proposal, proposedBy: $user->getUID()),
+			statuses: [],
+			fallback: Http::STATUS_FORBIDDEN
+		);
 	}//end withdrawAsColleague()
 
 	/**
@@ -387,11 +386,15 @@ class ProposalController extends Controller {
 			return $decision;
 		}
 
-		return $this->acceptAnswer(result: $this->proposals->accept(
-			proposal: $decision['proposal'],
-			subjectRow: $decision['subjectRow'],
-			reviewer: $decision['reviewer']
-		));
+		return $this->respond(
+			statuses: ['drifted' => Http::STATUS_CONFLICT],
+			fallback: Http::STATUS_BAD_REQUEST,
+			result: $this->proposals->accept(
+				proposal: $decision['proposal'],
+				subjectRow: $decision['subjectRow'],
+				reviewer: $decision['reviewer']
+			)
+		);
 	}//end accept()
 
 	/**
@@ -414,33 +417,15 @@ class ProposalController extends Controller {
 			return $decision;
 		}
 
-		return $this->acceptAnswer(result: $this->proposals->acceptConfirmingDrift(
-			proposal: $decision['proposal'],
-			reviewer: $decision['reviewer']
-		));
+		return $this->respond(
+			statuses: ['drifted' => Http::STATUS_CONFLICT],
+			fallback: Http::STATUS_BAD_REQUEST,
+			result: $this->proposals->acceptConfirmingDrift(
+				proposal: $decision['proposal'],
+				reviewer: $decision['reviewer']
+			)
+		);
 	}//end acceptConfirmingDrift()
-
-	/**
-	 * One accept result as a response, so both routes answer alike.
-	 *
-	 * @param array<string, mixed> $result What the service decided.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/specs/change-proposal-queue/spec.md
-	 */
-	private function acceptAnswer(array $result): JSONResponse {
-		if (isset($result['error']) === false) {
-			return new JSONResponse($result);
-		}
-
-		$status = Http::STATUS_BAD_REQUEST;
-		if ($result['error'] === 'drifted') {
-			$status = Http::STATUS_CONFLICT;
-		}
-
-		return new JSONResponse($result, $status);
-	}//end acceptAnswer()
 
 	/**
 	 * Reject a proposal, with a reason.
@@ -459,12 +444,11 @@ class ProposalController extends Controller {
 			return $decision;
 		}
 
-		$result = $this->proposals->reject(proposal: $decision['proposal'], reviewer: $decision['reviewer'], reason: $reason);
-		if (isset($result['error']) === true) {
-			return new JSONResponse($result, Http::STATUS_BAD_REQUEST);
-		}
-
-		return new JSONResponse($result);
+		return $this->respond(
+			result: $this->proposals->reject(proposal: $decision['proposal'], reviewer: $decision['reviewer'], reason: $reason),
+			statuses: [],
+			fallback: Http::STATUS_BAD_REQUEST
+		);
 	}//end reject()
 
 	/**
@@ -490,12 +474,11 @@ class ProposalController extends Controller {
 			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$result = $this->proposals->withdraw(proposal: $proposal, proposedBy: (string)($subject['subjectRef'] ?? ''));
-		if (isset($result['error']) === true) {
-			return new JSONResponse($result, Http::STATUS_FORBIDDEN);
-		}
-
-		return new JSONResponse($result);
+		return $this->respond(
+			result: $this->proposals->withdraw(proposal: $proposal, proposedBy: (string)($subject['subjectRef'] ?? '')),
+			statuses: [],
+			fallback: Http::STATUS_FORBIDDEN
+		);
 	}//end withdraw()
 
 	/**
@@ -694,22 +677,20 @@ class ProposalController extends Controller {
 	}//end declared()
 
 	/**
-	 * Turn a service answer into a response.
+	 * Turn a service answer into a response: the answer itself, or its
+	 * refusal under the status its error code maps to.
 	 *
-	 * @param array<string, mixed> $result What the service answered.
+	 * @param array<string, mixed> $result   What the service answered.
+	 * @param array<string, int>   $statuses The status per error code.
+	 * @param int                  $fallback The status for any other error.
 	 *
 	 * @return JSONResponse
 	 */
-	private function answer(array $result): JSONResponse {
+	private function respond(array $result, array $statuses, int $fallback): JSONResponse {
 		if (isset($result['error']) === false) {
 			return new JSONResponse($result);
 		}
 
-		$status = Http::STATUS_BAD_REQUEST;
-		if ($result['error'] === 'property_not_proposable') {
-			$status = Http::STATUS_UNPROCESSABLE_ENTITY;
-		}
-
-		return new JSONResponse($result, $status);
-	}//end answer()
+		return new JSONResponse($result, (new ProposalViews())->statusOf(result: $result, statuses: $statuses, fallback: $fallback));
+	}//end respond()
 }//end class

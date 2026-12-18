@@ -18,6 +18,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Portaliq\Kernel\Contracts\PortalAdminGrantsInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalAdminWriteGateInterface;
+use OCA\Portaliq\Listener\GatedSchemaSlugs;
 use OCA\Portaliq\Listener\PortalAdminListener;
 use OCA\Portaliq\Service\Tenancy\PortalAdminGroups;
 use OCP\EventDispatcher\Event;
@@ -192,7 +193,7 @@ class PortalAdminListenerTest extends TestCase {
 		$gate = $this->createMock(PortalAdminWriteGateInterface::class);
 		$gate->expects($this->never())->method('refusal');
 
-		$listener = new PortalAdminListener($container, $gate, $this->createMock(PortalAdminGrantsInterface::class), $logger);
+		$listener = new PortalAdminListener(new GatedSchemaSlugs($container, $logger), $gate, $this->createMock(PortalAdminGrantsInterface::class));
 		$event    = new ObjectCreatingEvent($this->entity(schema: 11, data: []));
 		$listener->handle($event);
 		$listener->handle(new ObjectCreatingEvent($this->entity(schema: 11, data: [])));
@@ -210,7 +211,7 @@ class PortalAdminListenerTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->never())->method('get');
 
-		$listener = new PortalAdminListener($container, $this->createMock(PortalAdminWriteGateInterface::class), $this->createMock(PortalAdminGrantsInterface::class), $this->createMock(LoggerInterface::class));
+		$listener = new PortalAdminListener(new GatedSchemaSlugs($container, $this->createMock(LoggerInterface::class)), $this->createMock(PortalAdminWriteGateInterface::class), $this->createMock(PortalAdminGrantsInterface::class));
 		$listener->handle(new Event());
 		$this->addToAssertionCount(1);
 	}//end testAnotherEventIsIgnored()
@@ -260,10 +261,9 @@ class PortalAdminListenerTest extends TestCase {
 		$container->expects($this->once())->method('get')->with('OCA\\OpenRegister\\Db\\SchemaMapper')->willReturn($schemas);
 
 		return new PortalAdminListener(
-			$container,
+			new GatedSchemaSlugs($container, $this->createMock(LoggerInterface::class)),
 			($gate ?? $this->createMock(PortalAdminWriteGateInterface::class)),
-			($grants ?? $this->createMock(PortalAdminGrantsInterface::class)),
-			$this->createMock(LoggerInterface::class)
+			($grants ?? $this->createMock(PortalAdminGrantsInterface::class))
 		);
 	}//end listener()
 }//end class

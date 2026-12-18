@@ -21,6 +21,7 @@ use OCA\Portaliq\Kernel\Contracts\ExampleSiteInstallerInterface;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use OCA\Portaliq\Service\ExampleSiteSetup;
 use Psr\Log\NullLogger;
 
 class SetupControllerExampleDataTest extends TestCase {
@@ -69,8 +70,7 @@ class SetupControllerExampleDataTest extends TestCase {
 			logger: new NullLogger(),
 			demoDataService: $this->demo,
 			exampleSets: $this->sets,
-			sites: $this->sites,
-			siteInstaller: $this->siteInstaller,
+			sites: new ExampleSiteSetup($this->sites, $this->siteInstaller),
 		);
 	}
 

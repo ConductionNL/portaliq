@@ -25,6 +25,7 @@
 			class="utrecht-checkbox utrecht-checkbox--html-input"
 			:checked="modelValue === 'true'"
 			:disabled="config.disabled === true"
+			:aria-labelledby="`${id}-label`"
 			:aria-required="ariaRequired"
 			:aria-invalid="error !== '' ? 'true' : undefined"
 			:aria-describedby="describedBy"
