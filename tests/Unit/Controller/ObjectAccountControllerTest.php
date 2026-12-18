@@ -15,6 +15,7 @@ namespace OCA\Portaliq\Tests\Unit\Controller;
 
 use OCA\Portaliq\Controller\ObjectAccountController;
 use OCA\Portaliq\Kernel\Contracts\ActionAuthServiceInterface;
+use OCA\Portaliq\Service\Identity\ObjectAccountInvitations;
 use OCA\Portaliq\Service\Identity\ObjectAccountService;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IL10N;
@@ -34,6 +35,9 @@ class ObjectAccountControllerTest extends TestCase {
 	/** @var ActionAuthServiceInterface&MockObject */
 	private ActionAuthServiceInterface $actionAuth;
 
+	/** @var ObjectAccountInvitations&MockObject */
+	private ObjectAccountInvitations $invitations;
+
 	/**
 	 * Build the controller for a signed-in clerk, or none.
 	 *
@@ -47,7 +51,7 @@ class ObjectAccountControllerTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf(str_replace(['%1$s', '%2$s', '%3$s'], '%s', $text), $params));
 
-		return new ObjectAccountController($this->createMock(IRequest::class), $this->service, $this->actionAuth, $session, $l10n);
+		return new ObjectAccountController($this->createMock(IRequest::class), $this->service, $this->actionAuth, $session, $l10n, $this->invitations);
 	}//end controller()
 
 	/**
@@ -59,6 +63,7 @@ class ObjectAccountControllerTest extends TestCase {
 		parent::setUp();
 		$this->service = $this->createMock(ObjectAccountService::class);
 		$this->actionAuth = $this->createMock(ActionAuthServiceInterface::class);
+		$this->invitations = $this->createMock(ObjectAccountInvitations::class);
 	}//end setUp()
 
 	/**
@@ -182,4 +187,51 @@ class ObjectAccountControllerTest extends TestCase {
 
 		$this->assertSame('Another portal account already uses this e-mail address.', $response->getData()['message']);
 	}//end testAConflictNamesTheOtherAccount()
+
+	/**
+	 * With an address, the availability answer carries the account's state.
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 *
+	 * @return void
+	 */
+	public function testAvailabilityWithAnAddressCarriesTheState(): void {
+		$portal = ['slug' => 'mijn-conduction', 'organisation' => 'conduction'];
+		$this->service->method('availablePortal')->willReturn('mijn-conduction');
+		$this->service->method('publishedPortal')->with('mijn-conduction')->willReturn($portal);
+		$this->actionAuth->method('can')->willReturn(true);
+		$this->invitations->expects($this->once())->method('state')->with($portal, 'j.bos@example.org')->willReturn('invited');
+
+		$this->assertSame(
+			['available' => true, 'portal' => 'mijn-conduction', 'state' => 'invited'],
+			$this->controller()->availability(portal: 'mijn-conduction', email: 'j.bos@example.org')->getData()
+		);
+	}//end testAvailabilityWithAnAddressCarriesTheState()
+
+	/**
+	 * Re-send: sent, a refusal with its status, and the right is required.
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 *
+	 * @return void
+	 */
+	public function testResendAnswersSentOrItsRefusal(): void {
+		$this->service->method('availablePortal')->willReturn('mijn-conduction');
+		$this->service->method('publishedPortal')->willReturn(['slug' => 'mijn-conduction', 'organisation' => 'conduction']);
+		$this->actionAuth->method('can')->willReturnOnConsecutiveCalls(true, true, true, false);
+		$this->invitations->method('resend')->willReturnOnConsecutiveCalls('sent', 'already_active', 'throttled');
+
+		$sent = $this->controller()->resend(portal: 'mijn-conduction', email: 'J.Bos@example.org');
+		$this->assertSame(200, $sent->getStatus());
+		$this->assertSame('invited', $sent->getData()['state']);
+		$this->assertSame('A new invitation went to j.bos@example.org.', $sent->getData()['message']);
+
+		$active = $this->controller()->resend(portal: 'mijn-conduction', email: 'j.bos@example.org');
+		$this->assertSame(400, $active->getStatus());
+		$this->assertSame('already_active', $active->getData()['error']);
+
+		$this->assertSame(429, $this->controller()->resend(portal: 'mijn-conduction', email: 'j.bos@example.org')->getStatus());
+		$this->assertSame(403, $this->controller()->resend(portal: 'mijn-conduction', email: 'j.bos@example.org')->getStatus());
+		$this->assertSame(401, $this->controller(signedIn: false)->resend()->getStatus());
+	}//end testResendAnswersSentOrItsRefusal()
 }//end class

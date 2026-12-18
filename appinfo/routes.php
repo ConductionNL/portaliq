@@ -119,6 +119,7 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'portalAccountAdmin#provision', 'url' => '/api/accounts/provision', 'verb' => 'POST'],
         ['name' => 'objectAccount#availability', 'url' => '/api/accounts/for-object', 'verb' => 'GET'],
         ['name' => 'objectAccount#create', 'url' => '/api/accounts/for-object', 'verb' => 'POST'],
+        ['name' => 'objectAccount#resend', 'url' => '/api/accounts/for-object/resend', 'verb' => 'POST'],
         ['name' => 'portalAccountAdmin#void', 'url' => '/api/accounts/void', 'verb' => 'POST'],
         ['name' => 'portalAccountAdmin#approve', 'url' => '/api/accounts/{subjectRef}/approve', 'verb' => 'POST'],
         ['name' => 'portalAccountAdmin#refuse', 'url' => '/api/accounts/{subjectRef}/refuse', 'verb' => 'POST'],

@@ -285,8 +285,10 @@ class ObjectAccountService {
 	 * @param string $slug The portal's slug.
 	 *
 	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
 	 */
-	private function publishedPortal(string $slug): ?array {
+	public function publishedPortal(string $slug): ?array {
 		foreach ($this->portals->allPublishedPortals() as $portal) {
 			if (is_array($portal) === true && ($portal['slug'] ?? null) === $slug) {
 				return $portal;

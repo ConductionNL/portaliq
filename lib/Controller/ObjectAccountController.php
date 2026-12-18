@@ -29,6 +29,7 @@ namespace OCA\Portaliq\Controller;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\ActionAuthServiceInterface;
 use OCA\Portaliq\Kernel\StaffAction;
+use OCA\Portaliq\Service\Identity\ObjectAccountInvitations;
 use OCA\Portaliq\Service\Identity\ObjectAccountService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -60,6 +61,9 @@ class ObjectAccountController extends Controller {
 		'portal_mismatch'  => Http::STATUS_CONFLICT,
 		'mode_not_offered' => Http::STATUS_CONFLICT,
 		'mail_not_sent'    => Http::STATUS_SERVICE_UNAVAILABLE,
+		'unknown_account'  => Http::STATUS_NOT_FOUND,
+		'already_active'   => Http::STATUS_BAD_REQUEST,
+		'throttled'        => Http::STATUS_TOO_MANY_REQUESTS,
 	];
 
 	/**
@@ -70,6 +74,7 @@ class ObjectAccountController extends Controller {
 	 * @param ActionAuthServiceInterface $actionAuth  Decides whether this clerk may.
 	 * @param IUserSession               $userSession The staff user making the request.
 	 * @param IL10N                      $l           Words the clerk's sentence.
+	 * @param ObjectAccountInvitations   $invitations The account's state and its re-send.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -77,6 +82,7 @@ class ObjectAccountController extends Controller {
 		private readonly ActionAuthServiceInterface $actionAuth,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l,
+		private readonly ObjectAccountInvitations $invitations,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -86,13 +92,15 @@ class ObjectAccountController extends Controller {
 	 * clerk holds the right. The clerk's button reads this to show itself.
 	 *
 	 * @param string $portal The portal the client uses, or '' for the one the deployment named.
+	 * @param string $email  A contact's address: the answer then carries that account's `state`.
 	 *
-	 * @return JSONResponse `{available, portal}`.
+	 * @return JSONResponse `{available, portal}`, plus `state` (`none`, `invited`, `active`) for an address.
 	 *
 	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-clerks-button-shows-only-where-a-portal-is-named-req-pis-obj-002
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
 	 */
 	#[NoAdminRequired]
-	public function availability(string $portal=''): JSONResponse {
+	public function availability(string $portal='', string $email=''): JSONResponse {
 		$user = $this->userSession->getUser();
 		$portal = $this->service->availablePortal(slug: $portal);
 		$available = $user !== null && $portal !== '' && $this->actionAuth->can(user: $user, action: StaffAction::PROVISION);
@@ -101,8 +109,56 @@ class ObjectAccountController extends Controller {
 			$portal = '';
 		}
 
-		return new JSONResponse(['available' => $available, 'portal' => $portal]);
+		$answer = ['available' => $available, 'portal' => $portal];
+		$published = $this->service->publishedPortal(slug: $portal);
+		if ($available === true && $email !== '' && $published !== null) {
+			$answer['state'] = $this->invitations->state(portal: $published, email: $email);
+		}
+
+		return new JSONResponse($answer);
 	}//end availability()
+
+	/**
+	 * Send the set-password link again to an account that never signed in.
+	 *
+	 * @param string $portal The portal the account is on.
+	 * @param string $email  The account's address.
+	 *
+	 * @return JSONResponse `{state: invited, message}`, or a refusal.
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 */
+	#[NoAdminRequired]
+	public function resend(string $portal='', string $email=''): JSONResponse {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return new JSONResponse(['error' => 'not_authenticated'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		if ($this->actionAuth->can(user: $user, action: StaffAction::PROVISION) === false) {
+			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		}
+
+		$published = $this->service->publishedPortal(slug: $this->service->availablePortal(slug: $portal));
+		$answer = 'unknown_portal';
+		if ($published !== null) {
+			$answer = $this->invitations->resend(portal: $published, email: $email);
+		}
+
+		if ($answer !== 'sent') {
+			return new JSONResponse(
+				['error' => $answer, 'message' => $this->refusalText(refusal: $answer)],
+				(self::REFUSAL_STATUS[$answer] ?? Http::STATUS_BAD_REQUEST)
+			);
+		}
+
+		return new JSONResponse(
+			[
+				'state'   => 'invited',
+				'message' => $this->l->t('A new invitation went to %1$s.', [strtolower(trim($email))]),
+			]
+		);
+	}//end resend()
 
 	/**
 	 * Create, or find, the account for a register object.
@@ -202,6 +258,9 @@ class ObjectAccountController extends Controller {
 			'unknown_portal', 'portal_mismatch', 'mode_not_offered' => $this->l->t('The portal does not offer sign-in with an account.'),
 			'conflict', 'not_active' => $this->l->t('Another portal account already uses this e-mail address.'),
 			'mail_not_sent' => $this->l->t('The account exists, but the invitation e-mail was not sent. Try sending it again later.'),
+			'unknown_account' => $this->l->t('There is no account for this address on this portal yet.'),
+			'already_active' => $this->l->t('This person already signed in. They can reset their own password from the sign-in page.'),
+			'throttled' => $this->l->t('The invitation was sent several times already. Try again in an hour.'),
 			default => $this->l->t('The account could not be created.'),
 		};
 	}//end refusalText()

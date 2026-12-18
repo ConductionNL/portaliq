@@ -546,7 +546,7 @@
             "get": {
                 "operationId": "object-account-availability",
                 "summary": "Whether the signed-in clerk can create accounts for register objects",
-                "description": "Answers available true with the portal's slug only while the app setting object_account_portal names a published portal and the caller holds portal.provision. Needs a signed-in Nextcloud user.",
+                "description": "Answers available true with the portal's slug only while the app setting object_account_portal names a published portal and the caller holds portal.provision. Needs a signed-in Nextcloud user. With email, the answer also carries that account's state on the portal: none, invited or active.",
                 "tags": [
                     "portal-account-admin"
                 ],
@@ -567,12 +567,32 @@
                     "401": {
                         "$ref": "#/components/responses/Problem401"
                     }
-                }
+                },
+                "parameters": [
+                    {
+                        "name": "portal",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "The client's portal, or '' for the configured one."
+                    },
+                    {
+                        "name": "email",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A contact's address; adds the account's state."
+                    }
+                ]
             },
             "post": {
                 "operationId": "object-account-create",
                 "summary": "Create, or find, the portal account for a register object",
-                "description": "Finds or creates the Nextcloud user whose id is the e-mail address, provisions an active nextcloud-mode portal account for it and writes claims naming the object. The initial password is answered once, only for a user this call created. Needs a signed-in Nextcloud user with portal.provision.",
+                "description": "Finds or creates the Nextcloud user whose id is the e-mail address, provisions an active nextcloud-mode portal account for it and writes claims naming the object. No password is answered: a user who never signed in is mailed Nextcloud's own set-password link, and the answer carries state invited or active; 503 mail_not_sent when that mail does not leave. Needs a signed-in Nextcloud user with portal.provision.",
                 "tags": [
                     "portal-account-admin"
                 ],
@@ -8996,6 +9016,69 @@
                     },
                     "502": {
                         "$ref": "#/components/responses/Problem502"
+                    }
+                }
+            }
+        },
+        "/accounts/for-object/resend": {
+            "post": {
+                "operationId": "object-account-resend",
+                "summary": "Send the set-password link again to an object account that never signed in",
+                "description": "Mails a fresh Nextcloud set-password link; the earlier link stops working. Throttled per address (3 an hour). Refuses an account that already signed in with already_active. Needs a signed-in Nextcloud user with portal.provision.",
+                "tags": [
+                    "portal-account-admin"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "portal": {
+                                        "type": "string",
+                                        "description": "The portal's slug, or '' for the configured one."
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "description": "The account's address."
+                                    }
+                                },
+                                "required": [
+                                    "email"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
                     }
                 }
             }
