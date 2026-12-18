@@ -220,6 +220,31 @@ export async function fetchSurvey(anchor, fetchImpl, root = '/index.php') {
 }
 
 /**
+ * The outcome the survey endpoint's answer stands for.
+ *
+ * @param {{status: number, ok: boolean}} response The endpoint's answer.
+ * @return {Promise<object>} The outcome, shaped as `submitSurvey()` returns it.
+ */
+async function outcomeOf(response) {
+	if (response.status === 201 || response.ok) {
+		return { status: 'sent' }
+	}
+	if (response.status === 404) {
+		return { status: 'notFound' }
+	}
+	if (response.status === 410) {
+		return { status: 'gone', reason: goneReason(await errorOf(response)) }
+	}
+	if (response.status === 400) {
+		return {
+			status: 'incomplete',
+			question: namedQuestion(await errorOf(response)),
+		}
+	}
+	return { status: 'error' }
+}
+
+/**
  * Send the answers as an anonymous visitor.
  *
  * @param {string} anchor The link's anchor.
@@ -246,22 +271,7 @@ export async function submitSurvey(anchor, answers, fetchImpl, root = '/index.ph
 				body: JSON.stringify({ answers }),
 			},
 		)
-		if (response.status === 201 || response.ok) {
-			return { status: 'sent' }
-		}
-		if (response.status === 404) {
-			return { status: 'notFound' }
-		}
-		if (response.status === 410) {
-			return { status: 'gone', reason: goneReason(await errorOf(response)) }
-		}
-		if (response.status === 400) {
-			return {
-				status: 'incomplete',
-				question: namedQuestion(await errorOf(response)),
-			}
-		}
-		return { status: 'error' }
+		return await outcomeOf(response)
 	} catch {
 		return { status: 'error' }
 	}
