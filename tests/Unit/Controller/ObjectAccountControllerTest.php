@@ -15,7 +15,6 @@ namespace OCA\Portaliq\Tests\Unit\Controller;
 
 use OCA\Portaliq\Controller\ObjectAccountController;
 use OCA\Portaliq\Kernel\Contracts\ActionAuthServiceInterface;
-use OCA\Portaliq\Service\Identity\ObjectAccountInvitations;
 use OCA\Portaliq\Service\Identity\ObjectAccountService;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IL10N;
@@ -35,9 +34,6 @@ class ObjectAccountControllerTest extends TestCase {
 	/** @var ActionAuthServiceInterface&MockObject */
 	private ActionAuthServiceInterface $actionAuth;
 
-	/** @var ObjectAccountInvitations&MockObject */
-	private ObjectAccountInvitations $invitations;
-
 	/**
 	 * Build the controller for a signed-in clerk, or none.
 	 *
@@ -51,7 +47,7 @@ class ObjectAccountControllerTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf(str_replace(['%1$s', '%2$s', '%3$s'], '%s', $text), $params));
 
-		return new ObjectAccountController($this->createMock(IRequest::class), $this->service, $this->actionAuth, $session, $l10n, $this->invitations);
+		return new ObjectAccountController($this->createMock(IRequest::class), $this->service, $this->actionAuth, $session, $l10n);
 	}//end controller()
 
 	/**
@@ -63,7 +59,6 @@ class ObjectAccountControllerTest extends TestCase {
 		parent::setUp();
 		$this->service = $this->createMock(ObjectAccountService::class);
 		$this->actionAuth = $this->createMock(ActionAuthServiceInterface::class);
-		$this->invitations = $this->createMock(ObjectAccountInvitations::class);
 	}//end setUp()
 
 	/**
@@ -196,11 +191,9 @@ class ObjectAccountControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAvailabilityWithAnAddressCarriesTheState(): void {
-		$portal = ['slug' => 'mijn-conduction', 'organisation' => 'conduction'];
 		$this->service->method('availablePortal')->willReturn('mijn-conduction');
-		$this->service->method('publishedPortal')->with('mijn-conduction')->willReturn($portal);
 		$this->actionAuth->method('can')->willReturn(true);
-		$this->invitations->expects($this->once())->method('state')->with($portal, 'j.bos@example.org')->willReturn('invited');
+		$this->service->expects($this->once())->method('state')->with('mijn-conduction', 'j.bos@example.org')->willReturn('invited');
 
 		$this->assertSame(
 			['available' => true, 'portal' => 'mijn-conduction', 'state' => 'invited'],
@@ -209,7 +202,7 @@ class ObjectAccountControllerTest extends TestCase {
 	}//end testAvailabilityWithAnAddressCarriesTheState()
 
 	/**
-	 * Re-send: sent, a refusal with its status, and the right is required.
+	 * Re-send: sent, each refusal with its status and sentence, and the right is required.
 	 *
 	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
 	 *
@@ -217,9 +210,8 @@ class ObjectAccountControllerTest extends TestCase {
 	 */
 	public function testResendAnswersSentOrItsRefusal(): void {
 		$this->service->method('availablePortal')->willReturn('mijn-conduction');
-		$this->service->method('publishedPortal')->willReturn(['slug' => 'mijn-conduction', 'organisation' => 'conduction']);
 		$this->actionAuth->method('can')->willReturnOnConsecutiveCalls(true, true, true, false);
-		$this->invitations->method('resend')->willReturnOnConsecutiveCalls('sent', 'already_active', 'throttled');
+		$this->service->method('resend')->willReturnOnConsecutiveCalls('sent', 'already_active', 'unknown_account');
 
 		$sent = $this->controller()->resend(portal: 'mijn-conduction', email: 'J.Bos@example.org');
 		$this->assertSame(200, $sent->getStatus());
@@ -230,8 +222,24 @@ class ObjectAccountControllerTest extends TestCase {
 		$this->assertSame(400, $active->getStatus());
 		$this->assertSame('already_active', $active->getData()['error']);
 
-		$this->assertSame(429, $this->controller()->resend(portal: 'mijn-conduction', email: 'j.bos@example.org')->getStatus());
+		$unknown = $this->controller()->resend(portal: 'mijn-conduction', email: 'j.bos@example.org');
+		$this->assertSame(404, $unknown->getStatus());
+		$this->assertSame('There is no account for this address on this portal yet.', $unknown->getData()['message']);
+
 		$this->assertSame(403, $this->controller()->resend(portal: 'mijn-conduction', email: 'j.bos@example.org')->getStatus());
-		$this->assertSame(401, $this->controller(signedIn: false)->resend()->getStatus());
+		$this->assertSame(403, $this->controller(signedIn: false)->resend()->getStatus());
 	}//end testResendAnswersSentOrItsRefusal()
+
+	/**
+	 * Nextcloud's rate limiter holds the re-send to ten an hour per clerk.
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 *
+	 * @return void
+	 */
+	public function testResendIsRateLimited(): void {
+		$attributes = (new \ReflectionMethod(ObjectAccountController::class, 'resend'))->getAttributes(\OCP\AppFramework\Http\Attribute\UserRateLimit::class);
+		$this->assertCount(1, $attributes);
+		$this->assertSame(['limit' => 10, 'period' => 3600], $attributes[0]->getArguments());
+	}//end testResendIsRateLimited()
 }//end class

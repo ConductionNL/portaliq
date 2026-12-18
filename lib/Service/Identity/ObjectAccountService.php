@@ -34,6 +34,7 @@ use OCA\Portaliq\Service\PortalObjectReader;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Service\PublishedPortals;
 use OCP\IAppConfig;
+use OCP\IUser;
 
 /**
  * Creates, or finds, the account a register object's person signs in with.
@@ -66,7 +67,7 @@ class ObjectAccountService {
 	 * @param PortalAccountServiceInterface        $accounts    Writes the account's claims.
 	 * @param PublishedPortals                     $portals     The published portals.
 	 * @param IAppConfig                           $appConfig   The portal the deployment names.
-	 * @param AccountInvitation                    $invitation  Mails the set-password link.
+	 * @param ObjectAccountInvitations             $invitations Mails the set-password link and reads the account's state.
 	 * @param ObjectAccountFields                  $fields      Reads the name and claims off the object.
 	 */
 	public function __construct(
@@ -76,7 +77,7 @@ class ObjectAccountService {
 		private readonly PortalAccountServiceInterface $accounts,
 		private readonly PublishedPortals $portals,
 		private readonly IAppConfig $appConfig,
-		private readonly AccountInvitation $invitation,
+		private readonly ObjectAccountInvitations $invitations,
 		private readonly ObjectAccountFields $fields = new ObjectAccountFields(),
 	) {
 	}//end __construct()
@@ -157,35 +158,92 @@ class ObjectAccountService {
 			displayName: $displayName
 		);
 		if (is_string($answer) === true) {
-			// A refusal leaves nothing behind: not a user nobody can use.
-			if ($user['isNew'] === true) {
-				$user['user']->delete();
-			}
-
-			return $answer;
+			return $this->undo(refusal: $answer, user: $user);
 		}
 
 		$this->writeClaims(subjectRef: $answer['subjectRef'], claims: $this->fields->claims(ask: $ask, object: $object, name: $name));
-
-		$state = 'active';
-		if ($this->invitation->isPending(user: $user['user']) === true) {
-			// The account stays; staff can send the link again (REQ-PIS-OBJ-006).
-			if ($this->invitation->send(user: $user['user'], portal: $portal) === false) {
-				return 'mail_not_sent';
-			}
-
-			$state = 'invited';
+		$state = $this->invitations->invite(user: $user['user'], portal: $portal);
+		if ($state === 'mail_not_sent') {
+			return $state;
 		}
 
-		return [
-			'subjectRef'       => $answer['subjectRef'],
-			'loginName'        => $email,
-			'organisationName' => $name,
-			'isNew'            => $answer['isNew'],
-			'status'           => $answer['status'],
-			'state'            => $state,
-		];
+		return ['loginName' => $email, 'organisationName' => $name, 'state' => $state] + $answer;
 	}//end provisionFor()
+
+	/**
+	 * A refusal leaves nothing behind: not a user nobody can use.
+	 *
+	 * @param string                           $refusal The provisioner's refusal.
+	 * @param array{user: IUser, isNew: bool} $user    The user, and whether this call created it.
+	 *
+	 * @return string The refusal.
+	 */
+	private function undo(string $refusal, array $user): string {
+		if ($user['isNew'] === true) {
+			$user['user']->delete();
+		}
+
+		return $refusal;
+	}//end undo()
+
+	/**
+	 * The state of the account for an address on a portal: `none` without an
+	 * active account there, `invited` while its user never signed in,
+	 * `active` after.
+	 *
+	 * @param string $portal The portal's slug.
+	 * @param string $email  The address (the user id).
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 */
+	public function state(string $portal, string $email): string {
+		$holder = $this->holderOn(portal: $portal, email: $email);
+		if ($holder === null) {
+			return 'none';
+		}
+
+		return $this->invitations->stateOf(portal: $holder['portal'], user: $holder['user']);
+	}//end state()
+
+	/**
+	 * Mail a fresh set-password link to an invited account.
+	 *
+	 * @param string $portal The portal's slug.
+	 * @param string $email  The account's address.
+	 *
+	 * @return string `sent`, or `unknown_account`, `already_active`, `mail_not_sent`.
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 */
+	public function resend(string $portal, string $email): string {
+		$holder = $this->holderOn(portal: $portal, email: $email);
+		if ($holder === null) {
+			return 'unknown_account';
+		}
+
+		return $this->invitations->resendTo(portal: $holder['portal'], user: $holder['user']);
+	}//end resend()
+
+	/**
+	 * The published portal and the Nextcloud user of an address, or null when
+	 * either is missing.
+	 *
+	 * @param string $portal The portal's slug.
+	 * @param string $email  The address (the user id).
+	 *
+	 * @return array{portal: array<string, mixed>, user: IUser}|null
+	 */
+	private function holderOn(string $portal, string $email): ?array {
+		$published = $this->publishedPortal(slug: $portal);
+		$user = $this->users->find(uid: strtolower(trim($email)));
+		if ($published === null || $user === null) {
+			return null;
+		}
+
+		return ['portal' => $published, 'user' => $user];
+	}//end holderOn()
 
 	/**
 	 * A value, or the default when it is empty.

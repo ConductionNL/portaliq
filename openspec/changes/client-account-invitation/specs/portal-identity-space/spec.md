@@ -81,7 +81,7 @@ never see a password or the link.
 The availability answer for an object and address SHALL carry `state`: `none` without an account
 on that portal, `invited` while its user never signed in, `active` after. `POST
 /api/accounts/for-object/resend` SHALL mail a new link for an `invited` account, behind
-`portal.provision` and throttled per address, and SHALL refuse an `active` one with
+`portal.provision` and held by Nextcloud's own rate limiter to ten an hour per clerk, and SHALL refuse an `active` one with
 `already_active`.
 
 #### Scenario: Send the invitation again

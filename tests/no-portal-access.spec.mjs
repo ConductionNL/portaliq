@@ -14,7 +14,11 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { takeSigninFailed, takeSigninNoAccess } from '../src/site/lib/authApi.js'
+import {
+	takeSigninFailed,
+	takeSigninNoAccess,
+	takeSigninNotices,
+} from '../src/site/lib/authApi.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const KEY = 'Your account has no access to this portal yet. Ask your contact at {organisation} for access.'
@@ -38,9 +42,22 @@ test('the no-access fragment is read once and stripped, and is not a failed sign
 	}
 })
 
+test('the notices come back as the site data keys, each read once', () => {
+	const saved = globalThis.window
+	globalThis.window = {
+		location: { hash: '#signin=no-access', pathname: '/apps/portaliq/site', search: '' },
+		history: { replaceState() {} },
+	}
+	try {
+		assert.deepEqual(takeSigninNotices(), { signinFailed: false, signinNoAccess: true })
+	} finally {
+		globalThis.window = saved
+	}
+})
+
 test('the site shows the no-access sentence in the sign-in header, naming the portal', () => {
 	const app = readFileSync(join(ROOT, 'src', 'site', 'App.vue'), 'utf8')
-	assert.match(app, /signinNoAccess: takeSigninNoAccess\(\)/)
+	assert.match(app, /\.\.\.takeSigninNotices\(\)/)
 	assert.match(app, /:signinFailedMessage="signinMessage"/)
 	assert.match(app, /return this\.signinFailed\s*\?\s*this\.signinFailedMessage\s*:\s*this\.signinNoAccessMessage/)
 	assert.ok(app.includes(`'${KEY}'`))

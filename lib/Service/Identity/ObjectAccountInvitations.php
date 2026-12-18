@@ -3,10 +3,11 @@
 /**
  * Portaliq Object Account Invitations
  *
- * The state of the account a clerk made for a register object's person, and
- * the clerk's "send the invitation again" (client-account-invitation
- * REQ-PIS-OBJ-006): `none` without an account on the portal, `invited` while
- * its user never signed in, `active` after.
+ * The invitation side of an account a clerk made for a register object's
+ * person (client-account-invitation REQ-PIS-OBJ-005, REQ-PIS-OBJ-006): its
+ * state on a portal (`none` without an active account in the portal's
+ * tenant, `invited` while its user never signed in, `active` after), the
+ * set-password mail for a new holder, and sending that mail again.
  *
  * @category Service
  * @package  OCA\Portaliq\Service\Identity
@@ -28,39 +29,28 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service\Identity;
 
 use OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface;
-use OCP\IUserManager;
-use OCP\Security\RateLimiting\ILimiter;
-use OCP\Security\RateLimiting\IRateLimitExceededException;
+use OCP\IUser;
 
 /**
- * Reads the state of an object account and sends its invitation again.
+ * The state and the invitation mail of an object account.
  *
  * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
  */
 class ObjectAccountInvitations {
 	/**
-	 * Re-sends per address per period.
+	 * Why a re-send is refused, by the account's state.
 	 */
-	private const RESEND_LIMIT = 3;
-
-	/**
-	 * The re-send period, in seconds.
-	 */
-	private const RESEND_PERIOD = 3600;
+	private const RESEND_REFUSALS = ['none' => 'unknown_account', 'active' => 'already_active'];
 
 	/**
 	 * Constructor.
 	 *
 	 * @param PortalAccountServiceInterface $accounts   Finds the portal account.
-	 * @param IUserManager                  $users      Finds the Nextcloud user.
 	 * @param AccountInvitation             $invitation Mails the set-password link.
-	 * @param ILimiter                      $limiter    Nextcloud's rate limiter.
 	 */
 	public function __construct(
 		private readonly PortalAccountServiceInterface $accounts,
-		private readonly IUserManager $users,
 		private readonly AccountInvitation $invitation,
-		private readonly ILimiter $limiter,
 	) {
 	}//end __construct()
 
@@ -68,21 +58,15 @@ class ObjectAccountInvitations {
 	 * The account's state on this portal.
 	 *
 	 * @param array<string, mixed> $portal The published portal.
-	 * @param string               $email  The person's address (the user id).
+	 * @param IUser                $user   The address's Nextcloud user.
 	 *
 	 * @return string `none`, `invited` or `active`.
 	 *
 	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
 	 */
-	public function state(array $portal, string $email): string {
-		$uid = strtolower(trim($email));
-		if ($uid === '') {
-			return 'none';
-		}
-
-		$user = $this->users->get($uid);
-		$account = $this->accounts->findBySubjectRef($uid);
-		if ($user === null || $account === null
+	public function stateOf(array $portal, IUser $user): string {
+		$account = $this->accounts->findBySubjectRef($user->getUID());
+		if ($account === null
 			|| (string)($account['organisation'] ?? '') !== (string)($portal['organisation'] ?? '')
 			|| (string)($account['status'] ?? 'active') !== 'active'
 		) {
@@ -94,42 +78,52 @@ class ObjectAccountInvitations {
 		}
 
 		return 'active';
-	}//end state()
+	}//end stateOf()
 
 	/**
-	 * Mail a fresh set-password link to an invited account. Nextcloud keeps
-	 * one such token per user, so the earlier link stops working.
+	 * Mail the set-password link to a new holder who never signed in. A mail
+	 * that does not leave keeps the account, so staff can send it again.
+	 *
+	 * @param IUser                $user   The account holder.
+	 * @param array<string, mixed> $portal The portal.
+	 *
+	 * @return string `invited`, `active` (signed in before) or `mail_not_sent`.
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
+	 */
+	public function invite(IUser $user, array $portal): string {
+		if ($this->invitation->isPending(user: $user) === false) {
+			return 'active';
+		}
+
+		if ($this->invitation->send(user: $user, portal: $portal) === false) {
+			return 'mail_not_sent';
+		}
+
+		return 'invited';
+	}//end invite()
+
+	/**
+	 * Mail a fresh link to an invited account. Nextcloud keeps one such token
+	 * per user, so the earlier link stops working.
 	 *
 	 * @param array<string, mixed> $portal The published portal.
-	 * @param string               $email  The person's address.
+	 * @param IUser                $user   The account holder.
 	 *
-	 * @return string `sent`, or a refusal: `unknown_account`, `already_active`,
-	 *                `throttled`, `mail_not_sent`.
+	 * @return string `sent`, or `unknown_account`, `already_active`, `mail_not_sent`.
 	 *
 	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
 	 */
-	public function resend(array $portal, string $email): string {
-		$state = $this->state(portal: $portal, email: $email);
-		if ($state === 'none') {
-			return 'unknown_account';
+	public function resendTo(array $portal, IUser $user): string {
+		$state = $this->stateOf(portal: $portal, user: $user);
+		if ($state !== 'invited') {
+			return self::RESEND_REFUSALS[$state];
 		}
 
-		if ($state === 'active') {
-			return 'already_active';
-		}
-
-		$uid = strtolower(trim($email));
-		try {
-			$this->limiter->registerAnonRequest('portaliq-account-resend', self::RESEND_LIMIT, self::RESEND_PERIOD, 'address:'.hash('sha256', $uid));
-		} catch (IRateLimitExceededException) {
-			return 'throttled';
-		}
-
-		$user = $this->users->get($uid);
-		if ($user === null || $this->invitation->send(user: $user, portal: $portal) === false) {
+		if ($this->invitation->send(user: $user, portal: $portal) === false) {
 			return 'mail_not_sent';
 		}
 
 		return 'sent';
-	}//end resend()
+	}//end resendTo()
 }//end class

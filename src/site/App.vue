@@ -685,8 +685,7 @@ import {
 	refreshSession,
 	signInRoutes,
 	storeSessionToken,
-	takeSigninFailed,
-	takeSigninNoAccess,
+	takeSigninNotices,
 } from './lib/authApi.js'
 import { withoutStyling } from './lib/blockProps.js'
 import { asksForEditMode, withoutEditParameter } from './lib/buildiqSquareActions.js'
@@ -970,10 +969,9 @@ export default {
 			// Bumped when a French or German bundle arrives, so `t` reads it
 			// (site-french-and-german REQ-SFG-002).
 			bundleLoads: 0,
-			// A failed sign-in the edge sent back (REQ-BEL-006), read once.
-			signinFailed: takeSigninFailed(),
-			// The Nextcloud way in found no account on this portal (REQ-PIS-OBJ-007).
-			signinNoAccess: takeSigninNoAccess(),
+			// A failed sign-in (REQ-BEL-006), or no account on this portal
+			// (REQ-PIS-OBJ-007), that the edge sent back; each read once.
+			...takeSigninNotices(),
 			// A bearer in the fragment means the resident just signed in;
 			// read before the session fetch strips it. A fresh sign-in on the
 			// home page opens the signed-in area, as `/portal` does.
