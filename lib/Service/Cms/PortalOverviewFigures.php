@@ -128,7 +128,11 @@ class PortalOverviewFigures {
 	 */
 	private function keyed(array $figure): array {
 		$key = $this->identifier(value: ($figure['key'] ?? ''));
-		return ($key !== '') ? ['key' => $key] : [];
+		if ($key === '') {
+			return [];
+		}
+
+		return ['key' => $key];
 	}//end keyed()
 
 	/**
