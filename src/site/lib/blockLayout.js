@@ -126,7 +126,8 @@ export function entryFor(layout, block, app, page) {
  */
 export function laidOut(block, entry, locale) {
 	const changed = { ...block }
-	applyCommon(changed, block, entry, locale)
+	const part = { changed, block, entry, locale }
+	applyCommon(part)
 	const byType = {
 		inbox: applyCountLink,
 		cases: applyCases,
@@ -140,7 +141,7 @@ export function laidOut(block, entry, locale) {
 		detail: applyDetail,
 	}
 	if (byType[block.type]) {
-		byType[block.type](changed, block, entry, locale)
+		byType[block.type](part)
 	}
 	return changed
 }
@@ -149,13 +150,10 @@ export function laidOut(block, entry, locale) {
  * The keys every block type takes from its entry: display, label, heading,
  * line, place, hidden and order.
  *
- * @param {object} changed The block being laid out, changed in place.
- * @param {object} block The page block.
- * @param {object} entry The layout entry.
- * @param {string} locale The page language.
+ * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
  * @return {void}
  */
-function applyCommon(changed, block, entry, locale) {
+function applyCommon({ changed, block, entry, locale }) {
 	if ((DISPLAYS[block.type] || []).includes(entry.display)) {
 		changed.display = entry.display
 	}
@@ -188,12 +186,10 @@ function applyCommon(changed, block, entry, locale) {
  * The count after an inbox or cases block's all-link (board
  * rijkshuisstijl/PtOverview: 'Alle berichten (14)', 'Alle zaken (5)').
  *
- * @param {object} changed The block being laid out, changed in place.
- * @param {object} block The page block.
- * @param {object} entry The layout entry.
+ * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
  * @return {void}
  */
-function applyCountLink(changed, block, entry) {
+function applyCountLink({ changed, entry }) {
 	if (entry.allCount === true) {
 		changed.allCount = true
 	}
@@ -203,13 +199,11 @@ function applyCountLink(changed, block, entry) {
  * A cases block: the count after its all-link and its open-only filter
  * (`false` lists the closed cases too, after the open ones).
  *
- * @param {object} changed The block being laid out, changed in place.
- * @param {object} block The page block.
- * @param {object} entry The layout entry.
+ * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
  * @return {void}
  */
-function applyCases(changed, block, entry) {
-	applyCountLink(changed, block, entry)
+function applyCases({ changed, entry }) {
+	applyCountLink({ changed, entry })
 	if (typeof entry.open === 'boolean') {
 		changed.open = entry.open
 	}
@@ -220,12 +214,10 @@ function applyCases(changed, block, entry) {
  * highlight button as the secondary one, and tick the rows a checklist
  * reads as done (`doneWhen`, tasks-checklist-display).
  *
- * @param {object} changed The block being laid out, changed in place.
- * @param {object} block The page block.
- * @param {object} entry The layout entry.
+ * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
  * @return {void}
  */
-function applyTasks(changed, block, entry) {
+function applyTasks({ changed, entry }) {
 	if (entry.drafts === true) {
 		changed.drafts = true
 	}
@@ -244,13 +236,10 @@ function applyTasks(changed, block, entry) {
  * A steps block that draws only the steps reached so far, and a count line
  * beside its heading with `{done}` and `{total}`.
  *
- * @param {object} changed The block being laid out, changed in place.
- * @param {object} block The page block.
- * @param {object} entry The layout entry.
- * @param {string} locale The page language.
+ * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
  * @return {void}
  */
-function applySteps(changed, block, entry, locale) {
+function applySteps({ changed, entry, locale }) {
 	if (entry.reached === true) {
 		changed.reached = true
 	}
@@ -263,12 +252,10 @@ function applySteps(changed, block, entry, locale) {
 /**
  * A documents block without its add button.
  *
- * @param {object} changed The block being laid out, changed in place.
- * @param {object} block The page block.
- * @param {object} entry The layout entry.
+ * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
  * @return {void}
  */
-function applyDocuments(changed, block, entry) {
+function applyDocuments({ changed, entry }) {
 	if (entry.upload === false) {
 		changed.upload = false
 	}
@@ -277,12 +264,10 @@ function applyDocuments(changed, block, entry) {
 /**
  * A case block without its withdraw button.
  *
- * @param {object} changed The block being laid out, changed in place.
- * @param {object} block The page block.
- * @param {object} entry The layout entry.
+ * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
  * @return {void}
  */
-function applyCitizenCase(changed, block, entry) {
+function applyCitizenCase({ changed, entry }) {
 	if (entry.withdraw === false) {
 		changed.withdraw = false
 	}
@@ -292,13 +277,10 @@ function applyCitizenCase(changed, block, entry) {
  * A collection table: tabs over one field, a search field, and, drawn as a
  * list, how its rows read.
  *
- * @param {object} changed The block being laid out, changed in place.
- * @param {object} block The page block.
- * @param {object} entry The layout entry.
- * @param {string} locale The page language.
+ * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
  * @return {void}
  */
-function applyCollection(changed, block, entry, locale) {
+function applyCollection({ changed, entry, locale }) {
 	const tabs = tabsIn(entry.tabs, locale)
 	if (tabs) {
 		changed.tabs = tabs
@@ -316,13 +298,10 @@ function applyCollection(changed, block, entry, locale) {
  * An action block: its form waits behind its button, and may read in the
  * portal's own steps and words.
  *
- * @param {object} changed The block being laid out, changed in place.
- * @param {object} block The page block.
- * @param {object} entry The layout entry.
- * @param {string} locale The page language.
+ * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
  * @return {void}
  */
-function applyAction(changed, block, entry, locale) {
+function applyAction({ changed, entry, locale }) {
 	if (entry.behindButton === true) {
 		changed.behindButton = true
 	}
@@ -336,13 +315,10 @@ function applyAction(changed, block, entry, locale) {
  * A messages block whose reply form stays open under the conversation, with
  * its own label in the page language.
  *
- * @param {object} changed The block being laid out, changed in place.
- * @param {object} block The page block.
- * @param {object} entry The layout entry.
- * @param {string} locale The page language.
+ * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
  * @return {void}
  */
-function applyMessages(changed, block, entry, locale) {
+function applyMessages({ changed, entry, locale }) {
 	if (entry.askOpen === true) {
 		changed.askOpen = true
 	}
@@ -357,13 +333,10 @@ function applyMessages(changed, block, entry, locale) {
  * leaves out or sets apart, the order and joins of its facts, and where its
  * link rows lead.
  *
- * @param {object} changed The block being laid out, changed in place.
- * @param {object} block The page block.
- * @param {object} entry The layout entry.
- * @param {string} locale The page language.
+ * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
  * @return {void}
  */
-function applyDetail(changed, block, entry, locale) {
+function applyDetail({ changed, entry, locale }) {
 	if (validRowWhen(entry.opensRow)) {
 		changed.opensRow = {
 			field: entry.opensRow.field,

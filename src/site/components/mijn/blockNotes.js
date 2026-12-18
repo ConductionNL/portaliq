@@ -228,11 +228,12 @@ function placementOf(widget) {
  * lines draw and the term it counts.
  *
  * @param {object} shaped The note being shaped (changed in place).
- * @param {object} note The note.
- * @param {object} words The note's words in the page language.
+ * @param {object} from What it is shaped from.
+ * @param {object} from.note The note.
+ * @param {object} from.words The note's words in the page language.
  * @return {void}
  */
-function addRecordFields(shaped, note, words) {
+function addRecordFields(shaped, { note, words }) {
 	if (note.fromRecord !== true) {
 		return
 	}
@@ -307,9 +308,9 @@ function noteIn(note, locale) {
 		shaped.widget = widgets[0]
 		shaped.widgets = widgets
 	}
-	addRecordFields(shaped, note, words)
+	addRecordFields(shaped, { note, words })
 	addDisplayFields(shaped, note)
-	addEmptyAndEmphasis(shaped, note, words)
+	addEmptyAndEmphasis(shaped, { note, words })
 	const lines = lineList(words.text)
 	return lines.length > 1 ? { ...shaped, lines } : shaped
 }
@@ -359,11 +360,12 @@ function noteBase(note, words) {
  * Adds the empty-person sentence and the bold placeholders to a shaped note.
  *
  * @param {object} shaped The note being shaped.
- * @param {object} note The note.
- * @param {object} words The note in the page language.
+ * @param {object} from What it is shaped from.
+ * @param {object} from.note The note.
+ * @param {object} from.words The note in the page language.
  * @return {void}
  */
-function addEmptyAndEmphasis(shaped, note, words) {
+function addEmptyAndEmphasis(shaped, { note, words }) {
 	// The sentence for a person a placeholder has nothing for ("no
 	// mandates"), and the placeholders whose values read in bold.
 	if (words.emptyText !== '') {
@@ -646,8 +648,8 @@ export function initialsOf(name) {
  * and the bar of a running term.
  *
  * @param {object} out The note being built (changed in place).
- * @param {object} note The note.
  * @param {object} fill What the note is filled from.
+ * @param {object} fill.note The note.
  * @param {string|null} fill.figure The filled figure line.
  * @param {object} fill.values The placeholder values.
  * @param {string} fill.locale The page language.
@@ -655,7 +657,7 @@ export function initialsOf(name) {
  * @param {Date} fill.today Today.
  * @return {void}
  */
-function addRecordNoteFields(out, note, { figure, values, locale, record, today }) {
+function addRecordNoteFields(out, { note, figure, values, locale, record, today }) {
 	if (note.action) {
 		out.action = note.action
 	}
@@ -761,7 +763,7 @@ function recordNote(note, { values, locale, record, today }) {
 		label: note.label || '',
 		route: note.route || '',
 	}
-	addRecordNoteFields(out, note, { figure, values, locale, record, today })
+	addRecordNoteFields(out, { note, figure, values, locale, record, today })
 	const shaped = withLineShape(out, { display: note.display, lines })
 	// A person note whose person the record does not name draws nothing.
 	return note.display === 'person' && !shaped.person ? null : shaped
