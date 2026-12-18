@@ -189,20 +189,35 @@ export function optedOut(nav) {
  * @return {boolean} True when the event is allowed.
  */
 export function allowedEvent(traffic, name, consent) {
-	if (!traffic || traffic.enabled !== true) {
+	if (!traffic || traffic.enabled !== true || !isListed(traffic, name)) {
 		return false
 	}
+	return (
+		!(traffic.consentRequired === true && consent !== true)
+		|| preConsentAllows(traffic, name)
+	)
+}
+
+/**
+ * @param {object} traffic The resolved `traffic` block.
+ * @param {string} name The event name.
+ * @return {boolean} Whether the portal lists the event and it is a known one.
+ */
+function isListed(traffic, name) {
 	const events = Array.isArray(traffic.events) ? traffic.events : []
-	if (events.indexOf(name) === -1 || KNOWN_EVENTS.indexOf(name) === -1) {
-		return false
-	}
-	if (traffic.consentRequired === true && consent !== true) {
-		const pre = Array.isArray(traffic.preConsentEvents)
-			? traffic.preConsentEvents
-			: []
-		return pre.indexOf(name) !== -1
-	}
-	return true
+	return events.indexOf(name) !== -1 && KNOWN_EVENTS.indexOf(name) !== -1
+}
+
+/**
+ * @param {object} traffic The resolved `traffic` block.
+ * @param {string} name The event name.
+ * @return {boolean} Whether the event may be recorded before consent.
+ */
+function preConsentAllows(traffic, name) {
+	const pre = Array.isArray(traffic.preConsentEvents)
+		? traffic.preConsentEvents
+		: []
+	return pre.indexOf(name) !== -1
 }
 
 /**
@@ -747,6 +762,27 @@ function weightOf(variant) {
 }
 
 /**
+ * @param {object|null} traffic The resolved `traffic` block.
+ * @return {boolean} Whether it is on and session recording is on for a site this app serves.
+ */
+function isRecordable(traffic) {
+	return Boolean(
+		traffic
+		&& traffic.enabled === true
+		&& traffic.sensitive
+		&& recordsSessions(traffic),
+	)
+}
+
+/**
+ * @param {object} traffic The resolved `traffic` block, with `sensitive`.
+ * @return {boolean} Whether session recording is on for a site this app serves.
+ */
+function recordsSessions(traffic) {
+	return traffic.sensitive.sessionRecording === true && traffic.kind !== 'external'
+}
+
+/**
  * Whether the session recorder may run at all: the switch on, a site
  * this app serves (an external site's DOM is not ours to record), and
  * consent where the portal requires it (portal-traffic-experiments).
@@ -756,10 +792,7 @@ function weightOf(variant) {
  * @return {boolean} True when recording may start.
  */
 export function mayRecord(traffic, consent) {
-	if (!traffic || traffic.enabled !== true || !traffic.sensitive) {
-		return false
-	}
-	if (traffic.sensitive.sessionRecording !== true || traffic.kind === 'external') {
+	if (!isRecordable(traffic)) {
 		return false
 	}
 	return traffic.consentRequired !== true || consent === true
