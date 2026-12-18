@@ -123,6 +123,8 @@ export function createPortalProvisioning({ post, generateUrl, translate }) {
 		/**
 		 * Provision a portal for the dialog's fields.
 		 *
+		 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t07
+		 *
 		 * @param {object} fields The dialog's fields.
 		 * @return {Promise<{ok: boolean, message: string, dns?: {name: string, value: string}}>}
 		 */
