@@ -145,9 +145,7 @@ class PortalOverview {
 			return null;
 		}
 
-		$type = $one['type'];
-		$one  = [...$one, ...$this->figures->wording(entry: $block, field: 'label'), ...$this->options(block: $block, type: $type)];
-		$one  = [...$one, ...$this->collectionKeys(block: $block, type: $type)];
+		$one = [...$one, ...$this->keysOf(block: $block, type: $one['type'])];
 		if ($one['type'] !== 'figures') {
 			return $one;
 		}
@@ -228,6 +226,23 @@ class PortalOverview {
 
 		return $out;
 	}//end options()
+
+	/**
+	 * Everything a block carries besides its head: its label in each
+	 * language, its options and, for a collection block, its rows and condition.
+	 *
+	 * @param array<mixed> $block The declared block.
+	 * @param string       $type  Its type.
+	 *
+	 * @return array<string, mixed> The keys.
+	 */
+	private function keysOf(array $block, string $type): array {
+		return [
+			...$this->figures->wording(entry: $block, field: 'label'),
+			...$this->options(block: $block, type: $type),
+			...$this->collectionKeys(block: $block, type: $type),
+		];
+	}//end keysOf()
 
 	/**
 	 * What only a `collection` block carries besides its options: how its
