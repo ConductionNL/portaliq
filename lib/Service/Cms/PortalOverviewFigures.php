@@ -99,20 +99,10 @@ class PortalOverviewFigures {
 				continue;
 			}
 
-			$one = [];
-			$key = $this->identifier(value: ($figure['key'] ?? ''));
-			if ($key !== '') {
-				$one['key'] = $key;
-			}
-
 			$one = [
-				...$one,
+				...$this->keyed(figure: $figure),
 				...$label,
-				...$this->wording(entry: $figure, field: 'empty', plural: 'empties'),
-				...$this->wording(entry: $figure, field: 'note'),
-				...$this->wording(entry: $figure, field: 'emptyNote'),
-				...$this->wording(entry: $figure, field: 'noteFrom'),
-				...$this->wording(entry: $figure, field: 'state'),
+				...$this->wordings(figure: $figure),
 			];
 
 			$source = $this->source(source: ($figure['source'] ?? null));
@@ -128,6 +118,35 @@ class PortalOverviewFigures {
 
 		return $out;
 	}//end project()
+
+	/**
+	 * A figure's `key`, when it has a valid one.
+	 *
+	 * @param array<string, mixed> $figure The figure.
+	 *
+	 * @return array<string, string> `['key' => ...]`, or an empty array.
+	 */
+	private function keyed(array $figure): array {
+		$key = $this->identifier(value: ($figure['key'] ?? ''));
+		return ($key !== '') ? ['key' => $key] : [];
+	}//end keyed()
+
+	/**
+	 * A figure's wordings besides its label, per language.
+	 *
+	 * @param array<string, mixed> $figure The figure.
+	 *
+	 * @return array<string, string> The wordings.
+	 */
+	private function wordings(array $figure): array {
+		return [
+			...$this->wording(entry: $figure, field: 'empty', plural: 'empties'),
+			...$this->wording(entry: $figure, field: 'note'),
+			...$this->wording(entry: $figure, field: 'emptyNote'),
+			...$this->wording(entry: $figure, field: 'noteFrom'),
+			...$this->wording(entry: $figure, field: 'state'),
+		];
+	}//end wordings()
 
 	/**
 	 * A figure's source, `{app, collection, field?, aggregate?, decimals?,
