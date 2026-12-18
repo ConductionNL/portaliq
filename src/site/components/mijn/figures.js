@@ -129,7 +129,12 @@ export function bytesText(bytes, locale) {
  * @return {unknown} The value to show.
  */
 function formattedValue(source, value, locale) {
-	if (source.format !== 'bytes' || typeof value === 'boolean' || value === null || value === '') {
+	if (
+		source.format !== 'bytes'
+		|| typeof value === 'boolean'
+		|| value === null
+		|| value === ''
+	) {
 		return value
 	}
 	const number = Number(value)
