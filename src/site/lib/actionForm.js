@@ -194,8 +194,31 @@ export function withActionForm(action, form) {
 		(field) => typeof field === 'string',
 	)
 	const out = { ...action }
+	const steps = stepsOf(form, declared)
+	if (steps.some((step) => step.review !== true)) {
+		out.steps = steps
+	}
+	const configs = { ...(action.fieldConfigs || {}) }
+	const providers = { ...(action.optionsProviders || {}) }
+	for (const [field, words] of Object.entries(form.fields || {})) {
+		if (declared.includes(field)) {
+			wordField(action, field, words, configs, providers)
+		}
+	}
+	out.fieldConfigs = configs
+	out.optionsProviders = providers
+	return out
+}
 
-	const steps = (form.steps || [])
+/**
+ * The form's steps cut down to the fields the action declares; review steps stay.
+ *
+ * @param {{steps?: Array<object>}} form The block's form.
+ * @param {Array<string>} declared The fields the action declares.
+ * @return {Array<object>} The steps.
+ */
+function stepsOf(form, declared) {
+	return (form.steps || [])
 		.map((step) =>
 			step.review === true
 				? step
@@ -205,45 +228,63 @@ export function withActionForm(action, form) {
 					},
 		)
 		.filter((step) => step.review === true || step.fields.length > 0)
-	if (steps.some((step) => step.review !== true)) {
-		out.steps = steps
-	}
+}
 
-	const configs = { ...(action.fieldConfigs || {}) }
-	const providers = { ...(action.optionsProviders || {}) }
-	for (const [field, words] of Object.entries(form.fields || {})) {
-		if (!declared.includes(field)) {
-			continue
+/**
+ * Put the form's words for one field into the action's field config and options.
+ *
+ * @param {object} action The contribution's action.
+ * @param {string} field The field.
+ * @param {object} words The form's words for the field.
+ * @param {object} configs The field configs, changed in place.
+ * @param {object} providers The options providers, changed in place.
+ * @return {void}
+ */
+function wordField(action, field, words, configs, providers) {
+	const config = { ...(configs[field] || {}) }
+	for (const key of ['label', 'help', 'placeholder', 'otherLabel', 'widget']) {
+		if (words[key]) {
+			config[key] = words[key]
 		}
-		const config = { ...(configs[field] || {}) }
-		for (const key of ['label', 'help', 'placeholder', 'otherLabel', 'widget']) {
-			if (words[key]) {
-				config[key] = words[key]
-			}
-		}
-		const known = offered(action, field)
-		if (known && Array.isArray(words.options)) {
-			const values = known.map((option) => String(option && option.value))
-			const shaped = words.options.filter((option) =>
-				values.includes(option.value),
-			)
-			if (shaped.length > 0) {
-				const rest = known.filter(
-					(option) =>
-						!shaped.some(
-							(s) => s.value === String(option && option.value),
-						),
-				)
-				providers[field] = {
-					...providers[field],
-					options: [...shaped.map((s) => ({ ...s })), ...rest],
-				}
-				config.choiceOptions = shaped.map((s) => s.value)
-			}
-		}
-		configs[field] = config
 	}
-	out.fieldConfigs = configs
-	out.optionsProviders = providers
-	return out
+	const known = offered(action, field)
+	if (known && Array.isArray(words.options)) {
+		const shaped = shapedOptions(known, words.options)
+		if (shaped.length > 0) {
+			providers[field] = {
+				...providers[field],
+				options: [
+					...shaped.map((s) => ({ ...s })),
+					...restOf(known, shaped),
+				],
+			}
+			config.choiceOptions = shaped.map((s) => s.value)
+		}
+	}
+	configs[field] = config
+}
+
+/**
+ * The form's options that the action offers.
+ *
+ * @param {Array<object>} known The options the action offers.
+ * @param {Array<object>} options The form's options.
+ * @return {Array<object>} The options to show, in the form's order.
+ */
+function shapedOptions(known, options) {
+	const values = known.map((option) => String(option && option.value))
+	return options.filter((option) => values.includes(option.value))
+}
+
+/**
+ * The offered options the form did not name.
+ *
+ * @param {Array<object>} known The options the action offers.
+ * @param {Array<object>} shaped The options the form named.
+ * @return {Array<object>} The rest.
+ */
+function restOf(known, shaped) {
+	return known.filter(
+		(option) => !shaped.some((s) => s.value === String(option && option.value)),
+	)
 }

@@ -54,6 +54,64 @@ function valueAtPath(row, path) {
 }
 
 /**
+ * The text of a task row: its text fields, joined.
+ *
+ * @param {object} block The block (`textFields?`).
+ * @param {object} row The task's row.
+ * @return {string} The text.
+ */
+function taskText(block, row) {
+	return (Array.isArray(block?.textFields) ? block.textFields : [])
+		.map((field) => textOfValue(valueAtPath(row, field)))
+		.filter(Boolean)
+		.join(' ')
+}
+
+/**
+ * The subtitle parts of a task row, each in its own format.
+ *
+ * @param {object} block The block (`subtitleFields?`, `subtitleFormats?`).
+ * @param {object} row The task's row.
+ * @return {Array<string>} The parts that have a value.
+ */
+function subtitleParts(block, row) {
+	const formats = block?.subtitleFormats || {}
+	return (Array.isArray(block?.subtitleFields) ? block.subtitleFields : [])
+		.map((field) => {
+			const value = textOfValue(row[field])
+			if (!value) {
+				return ''
+			}
+			return typeof formats[field] === 'string'
+				? formats[field].replace('{value}', value)
+				: value
+		})
+		.filter(Boolean)
+}
+
+/**
+ * The badge a task row carries when its date is soon or later.
+ *
+ * @param {object} block The block (`soonDays?`, `badgeSoon?`, `badgeLater?`).
+ * @param {Date|null} date The task's due date, or null when it has none.
+ * @param {Date} today Today.
+ * @return {{label: string, tone: string}|null} The badge, or null.
+ */
+function taskBadge(block, date, today) {
+	const soonDays = Number.isInteger(block?.soonDays) ? block.soonDays : SOON_DAYS
+	const daysLeft = date
+		? Math.ceil((date.getTime() - today.getTime()) / 86400000)
+		: Number.POSITIVE_INFINITY
+	if (block?.badgeSoon && daysLeft <= soonDays) {
+		return { label: block.badgeSoon, tone: 'warning' }
+	}
+	if (block?.badgeLater && daysLeft > soonDays) {
+		return { label: block.badgeLater, tone: 'info' }
+	}
+	return null
+}
+
+/**
  * The parts of one dated task row.
  *
  * @param {object} entry The task row (`title`, `due`, `row`).
@@ -74,23 +132,8 @@ export function datedTaskParts(entry, block, today, tr, locale) {
 				.replace(/\.$/, '')
 		: tr('No date')
 
-	const text = (Array.isArray(block?.textFields) ? block.textFields : [])
-		.map((field) => textOfValue(valueAtPath(row, field)))
-		.filter(Boolean)
-		.join(' ')
-
-	const formats = block?.subtitleFormats || {}
-	const parts = (Array.isArray(block?.subtitleFields) ? block.subtitleFields : [])
-		.map((field) => {
-			const value = textOfValue(row[field])
-			if (!value) {
-				return ''
-			}
-			return typeof formats[field] === 'string'
-				? formats[field].replace('{value}', value)
-				: value
-		})
-		.filter(Boolean)
+	const text = taskText(block, row)
+	const parts = subtitleParts(block, row)
 	if (block?.dueInLine === true && dated) {
 		const day = dayInWords(entry.due, today, locale)
 		if (day) {
@@ -98,16 +141,7 @@ export function datedTaskParts(entry, block, today, tr, locale) {
 		}
 	}
 
-	let badge = null
-	const soonDays = Number.isInteger(block?.soonDays) ? block.soonDays : SOON_DAYS
-	const daysLeft = dated
-		? Math.ceil((date.getTime() - today.getTime()) / 86400000)
-		: Number.POSITIVE_INFINITY
-	if (block?.badgeSoon && daysLeft <= soonDays) {
-		badge = { label: block.badgeSoon, tone: 'warning' }
-	} else if (block?.badgeLater && daysLeft > soonDays) {
-		badge = { label: block.badgeLater, tone: 'info' }
-	}
+	const badge = taskBadge(block, dated ? date : null, today)
 
 	return {
 		day: dated ? String(date.getDate()) : '–',

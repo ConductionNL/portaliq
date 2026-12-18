@@ -28,38 +28,49 @@ export function authoredTiles(tiles) {
 	}
 	const out = []
 	for (const [index, tile] of tiles.entries()) {
-		if (!tile || typeof tile !== 'object') {
+		const authored = authoredTile(tile, index)
+		if (!authored) {
 			continue
 		}
-		const label = text(tile.label)
-		const app = text(tile.app)
-		const collection = text(tile.collection)
-		if (label === '' || app === '' || collection === '') {
-			continue
-		}
-		const where =
-			tile.where
-			&& typeof tile.where === 'object'
-			&& !Array.isArray(tile.where)
-				? tile.where
-				: {}
-		out.push({
-			key: text(tile.key) || `${app}:${collection}:${index}`,
-			label,
-			app,
-			collection,
-			value: text(tile.value) || 'count',
-			where,
-			stateField: text(tile.stateField),
-			state: text(tile.state),
-			note: text(tile.note),
-			link: authoredLink(tile.href),
-		})
+		out.push(authored)
 		if (out.length === MAX_TILES) {
 			break
 		}
 	}
 	return out
+}
+
+/**
+ * One tile as authored, or null when it lacks a label, an app or a collection.
+ *
+ * @param {unknown} tile The authored tile.
+ * @param {number} index Its position, for a key when it has none.
+ * @return {object|null} The cleaned tile.
+ */
+function authoredTile(tile, index) {
+	if (!tile || typeof tile !== 'object') {
+		return null
+	}
+	const label = text(tile.label)
+	const app = text(tile.app)
+	const collection = text(tile.collection)
+	if (label === '' || app === '' || collection === '') {
+		return null
+	}
+	const narrowed =
+		tile.where && typeof tile.where === 'object' && !Array.isArray(tile.where)
+	return {
+		key: text(tile.key) || `${app}:${collection}:${index}`,
+		label,
+		app,
+		collection,
+		value: text(tile.value) || 'count',
+		where: narrowed ? tile.where : {},
+		stateField: text(tile.stateField),
+		state: text(tile.state),
+		note: text(tile.note),
+		link: authoredLink(tile.href),
+	}
 }
 
 /**

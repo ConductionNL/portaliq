@@ -92,6 +92,28 @@ export function momentInWords(value, locale, now = new Date()) {
 }
 
 /**
+ * How each named format writes a trimmed text.
+ *
+ * @type {Object<string, function(string, string, Date): string>}
+ */
+const TEXT_FORMATS = {
+	date: (text, locale) => calendarDate(text.slice(0, 10), locale),
+	moment: (text, locale, now) => momentInWords(text, locale, now),
+	lower: (text, locale) => text.toLocaleLowerCase(locale || 'nl'),
+	initials: (text) =>
+		text
+			.split(/\s+/)
+			.filter((part) => /^\p{Lu}/u.test(part))
+			.map((part) => part[0])
+			.join('')
+			.slice(0, 2),
+	age: (text, locale, now) => ageFrom(text, now),
+	language: (text, locale) => languageName(text, locale),
+	postcode: (text) => text.replace(/^(\d{4})\s*([A-Za-z]{2})$/, '$1 $2'),
+	masked: (text) => text.replace(/^\*+/, '•••• '),
+}
+
+/**
  * One value as text: a list joins its items on new lines, a date
  * (`|date`) reads "1 december 2026", a moment (`|moment`) "vandaag, 09.14 uur",
  * `|lower` in lower case, `|initials` the first letters of the capitalised words,
@@ -122,36 +144,9 @@ function asText(value, { format, locale, now }) {
 		return ''
 	}
 	const text = String(value).trim()
-	if (format === 'date') {
-		return calendarDate(text.slice(0, 10), locale)
-	}
-	if (format === 'moment') {
-		return momentInWords(text, locale, now)
-	}
-	if (format === 'lower') {
-		return text.toLocaleLowerCase(locale || 'nl')
-	}
-	if (format === 'initials') {
-		return text
-			.split(/\s+/)
-			.filter((part) => /^\p{Lu}/u.test(part))
-			.map((part) => part[0])
-			.join('')
-			.slice(0, 2)
-	}
-	if (format === 'age') {
-		return ageFrom(text, now)
-	}
-	if (format === 'language') {
-		return languageName(text, locale)
-	}
-	if (format === 'postcode') {
-		return text.replace(/^(\d{4})\s*([A-Za-z]{2})$/, '$1 $2')
-	}
-	if (format === 'masked') {
-		return text.replace(/^\*+/, '•••• ')
-	}
-	return text
+	return Object.hasOwn(TEXT_FORMATS, format)
+		? TEXT_FORMATS[format](text, locale, now)
+		: text
 }
 
 /**
@@ -354,39 +349,8 @@ export function sectionOf(section, record, locale, now) {
 	}
 	const fill = (source, key) =>
 		filledFrom(textIn(source, key, locale), record, locale, now)
-	// A row may carry a muted line at its end (`meta`: where the value comes
-	// from, board frankendesk/PtMyData) and a link (`link`: "wijzig").
-	const rows = (Array.isArray(section.rows) ? section.rows : [])
-		.map((row) => {
-			const out = {
-				label: textIn(row, 'label', locale),
-				value: fill(row, 'value'),
-			}
-			const meta = fill(row, 'meta')
-			const link = linkOf(row.link, locale)
-			return {
-				...out,
-				...(meta !== '' ? { meta } : {}),
-				...(link ? { link } : {}),
-			}
-		})
-		.filter((row) => row.label !== '' && row.value !== '')
-	const notes = (Array.isArray(section.notes) ? section.notes : [])
-		.map((note) => ({
-			title: fill(note, 'title'),
-			text: fill(note, 'text'),
-			link: linkOf(note.link, locale),
-		}))
-		.filter((note) => note.title !== '' || note.text !== '')
-	const notice =
-		section.notice && typeof section.notice === 'object'
-			? {
-					title: fill(section.notice, 'title'),
-					text: fill(section.notice, 'text'),
-					badge: fill(section.notice, 'badge'),
-					link: linkOf(section.notice.link, locale),
-				}
-			: null
+	const rows = rowsOf(section, locale, fill)
+	const notes = notesOf(section, locale, fill)
 	const out = {
 		title: fill(section, 'title'),
 		tone: section.tone === 'tint' ? 'tint' : '',
@@ -402,7 +366,7 @@ export function sectionOf(section, record, locale, now) {
 		items: section.list ? itemsOf(section.list, record, locale, now) : [],
 		people: section.people ? itemsOf(section.people, record, locale, now) : [],
 		notes,
-		notice: notice && notice.title !== '' ? notice : null,
+		notice: noticeOf(section.notice, locale, fill),
 		// `notes` holds the note cards, so the line's translations sit in `noteTranslations`.
 		note: filledFrom(
 			textIn(
@@ -416,12 +380,86 @@ export function sectionOf(section, record, locale, now) {
 		),
 		link: linkOf(section.link, locale),
 	}
-	const empty =
-		rows.length + out.items.length + out.people.length + notes.length === 0
+	return out.title === '' || isEmptySection(out) ? null : out
+}
+
+/**
+ * Whether a section has nothing to show besides its title.
+ *
+ * @param {object} out The section.
+ * @return {boolean}
+ */
+function isEmptySection(out) {
+	return (
+		out.rows.length + out.items.length + out.people.length + out.notes.length
+			=== 0
 		&& out.text === ''
 		&& out.note === ''
 		&& out.notice === null
-	return out.title === '' || empty ? null : out
+	)
+}
+
+/**
+ * The rows of a section. A row may carry a muted line at its end (`meta`:
+ * where the value comes from) and a link (`link`: "wijzig").
+ *
+ * @param {object} section The config section.
+ * @param {string} locale The reader's locale.
+ * @param {function(object, string): string} fill Reads a filled text.
+ * @return {Array<object>} The rows that have a label and a value.
+ */
+function rowsOf(section, locale, fill) {
+	return (Array.isArray(section.rows) ? section.rows : [])
+		.map((row) => {
+			const meta = fill(row, 'meta')
+			const link = linkOf(row.link, locale)
+			return {
+				label: textIn(row, 'label', locale),
+				value: fill(row, 'value'),
+				...(meta !== '' ? { meta } : {}),
+				...(link ? { link } : {}),
+			}
+		})
+		.filter((row) => row.label !== '' && row.value !== '')
+}
+
+/**
+ * The note cards of a section.
+ *
+ * @param {object} section The config section.
+ * @param {string} locale The reader's locale.
+ * @param {function(object, string): string} fill Reads a filled text.
+ * @return {Array<object>} The notes that have a title or a text.
+ */
+function notesOf(section, locale, fill) {
+	return (Array.isArray(section.notes) ? section.notes : [])
+		.map((note) => ({
+			title: fill(note, 'title'),
+			text: fill(note, 'text'),
+			link: linkOf(note.link, locale),
+		}))
+		.filter((note) => note.title !== '' || note.text !== '')
+}
+
+/**
+ * The notice of a section, or null without a title.
+ *
+ * @param {*} notice The config notice.
+ * @param {string} locale The reader's locale.
+ * @param {function(object, string): string} fill Reads a filled text.
+ * @return {object|null} The notice.
+ */
+function noticeOf(notice, locale, fill) {
+	if (!notice || typeof notice !== 'object') {
+		return null
+	}
+	const shaped = {
+		title: fill(notice, 'title'),
+		text: fill(notice, 'text'),
+		badge: fill(notice, 'badge'),
+		link: linkOf(notice.link, locale),
+	}
+	return shaped.title !== '' ? shaped : null
 }
 
 /**

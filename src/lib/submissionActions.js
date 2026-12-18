@@ -161,6 +161,24 @@ export function createSubmissionHandlers({
 	translate,
 	reload,
 }) {
+	const listQuery = '?' + new URLSearchParams({ _limit: '500' }).toString()
+	const rowsAt = async (path) =>
+		rowsOf((await get(generateUrl(path) + listQuery))?.data)
+	const linkedRoomOf = async (links) =>
+		rowsOf((await get(links))?.data)
+			.map(roomAddress)
+			.find((address) => address !== '')
+	const formOptionsFor = async (id, organisation) => {
+		if (id === '' || organisation === '') {
+			return []
+		}
+		const portals = portalsOfOrganisation(
+			await rowsAt(PORTALS_PATH),
+			organisation,
+		)
+		return formOptions(portals, await rowsAt(FORM_BINDINGS_PATH))
+	}
+
 	return {
 		/**
 		 * `Gesprek in Talk`: open the submission's linked room, or start one
@@ -180,9 +198,7 @@ export function createSubmissionHandlers({
 				SUBMISSION_PATH + encodeURIComponent(id) + '/talk',
 			)
 			try {
-				const linked = rowsOf((await get(links))?.data)
-					.map(roomAddress)
-					.find((address) => address !== '')
+				const linked = await linkedRoomOf(links)
 				if (linked) {
 					open(linked)
 					return true
@@ -193,10 +209,7 @@ export function createSubmissionHandlers({
 					type: GROUP_ROOM,
 				})
 				const created =
-					roomAddress(data?.link ?? data)
-					|| rowsOf((await get(links))?.data)
-						.map(roomAddress)
-						.find((address) => address !== '')
+					roomAddress(data?.link ?? data) || (await linkedRoomOf(links))
 				if (!created) {
 					notifyError(translate('The conversation could not be started.'))
 					return false
@@ -220,36 +233,9 @@ export function createSubmissionHandlers({
 		async linkSubmissionForm({ item }) {
 			const id = idOf(item)
 			const organisation = String(item?.organisation ?? '').trim()
-			let options = []
+			let options
 			try {
-				if (id !== '' && organisation !== '') {
-					const portals = portalsOfOrganisation(
-						rowsOf(
-							(
-								await get(
-									generateUrl(PORTALS_PATH)
-										+ '?'
-										+ new URLSearchParams({
-											_limit: '500',
-										}).toString(),
-								)
-							)?.data,
-						),
-						organisation,
-					)
-					const bindings = rowsOf(
-						(
-							await get(
-								generateUrl(FORM_BINDINGS_PATH)
-									+ '?'
-									+ new URLSearchParams({
-										_limit: '500',
-									}).toString(),
-							)
-						)?.data,
-					)
-					options = formOptions(portals, bindings)
-				}
+				options = await formOptionsFor(id, organisation)
 			} catch {
 				notifyError(translate('The request forms could not be loaded.'))
 				return false

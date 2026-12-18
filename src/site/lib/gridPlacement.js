@@ -224,66 +224,96 @@ export function isHalvesRow(widgets) {
 export function liftHalvesRows(runs) {
 	const out = []
 	for (const run of runs || []) {
-		if (run.band) {
-			out.push(run)
-			continue
-		}
-		const cells = run.widgets.map((widget) => ({ widget, cell: cellOf(widget) }))
-		const cuts = [
-			...new Set(
-				cells.flatMap(({ cell }) => [
-					cell.gridY,
-					cell.gridY + cell.gridHeight,
-				]),
-			),
-		]
-			.sort((a, b) => a - b)
-			// A cut is free when no widget starts above it and ends below it.
-			.filter(
-				(y) =>
-					!cells.some(
-						({ cell }) =>
-							cell.gridY < y && cell.gridY + cell.gridHeight > y,
-					),
-			)
-		const segments = []
-		for (let index = 0; index < cuts.length - 1; index++) {
-			const widgets = cells
-				.filter(
-					({ cell }) =>
-						cell.gridY >= cuts[index] && cell.gridY < cuts[index + 1],
-				)
-				.map(({ widget }) => widget)
-			if (widgets.length > 0) {
-				segments.push({ widgets, halves: isHalvesRow(widgets) })
-			}
-		}
+		const segments = run.band ? [] : segmentsOf(run)
 		if (!segments.some((segment) => segment.halves)) {
 			out.push(run)
 			continue
 		}
-		const merged = []
-		for (const segment of segments) {
-			const last = merged[merged.length - 1]
-			if (last && !last.halves && !segment.halves) {
-				last.widgets.push(...segment.widgets)
-			} else {
-				merged.push({
-					widgets: [...segment.widgets],
-					halves: segment.halves,
-				})
-			}
-		}
-		for (const segment of merged) {
-			out.push({
-				band: false,
-				widgets: segment.widgets,
-				rowOffset: Math.min(...segment.widgets.map((w) => cellOf(w).gridY)),
-				...(run.tone ? { tone: run.tone } : {}),
-			})
+		for (const segment of mergedSegments(segments)) {
+			out.push(liftedRun(segment, run))
 		}
 	}
 	return out
+}
+
+/**
+ * One slice of a run as a run of its own, keeping the run's tone.
+ *
+ * @param {{widgets: Array<object>}} segment The slice.
+ * @param {{tone?: string}} run The run it came from.
+ * @return {object} The new run.
+ */
+function liftedRun(segment, run) {
+	return {
+		band: false,
+		widgets: segment.widgets,
+		rowOffset: Math.min(...segment.widgets.map((w) => cellOf(w).gridY)),
+		...(run.tone ? { tone: run.tone } : {}),
+	}
+}
+
+/**
+ * The y positions of a run where no widget crosses from above to below.
+ *
+ * @param {Array<{widget: object, cell: object}>} cells The run's widgets with their cells.
+ * @return {Array<number>} The free cuts, ascending.
+ */
+function freeCuts(cells) {
+	return [
+		...new Set(
+			cells.flatMap(({ cell }) => [cell.gridY, cell.gridY + cell.gridHeight]),
+		),
+	]
+		.sort((a, b) => a - b)
+		.filter(
+			(y) =>
+				!cells.some(
+					({ cell }) => cell.gridY < y && cell.gridY + cell.gridHeight > y,
+				),
+		)
+}
+
+/**
+ * The slices of a run between its free cuts, each marked when it is a row of halves.
+ *
+ * @param {{widgets: Array<object>}} run The run.
+ * @return {Array<{widgets: Array<object>, halves: boolean}>} The slices.
+ */
+function segmentsOf(run) {
+	const cells = run.widgets.map((widget) => ({ widget, cell: cellOf(widget) }))
+	const cuts = freeCuts(cells)
+	const segments = []
+	for (let index = 0; index < cuts.length - 1; index++) {
+		const widgets = cells
+			.filter(
+				({ cell }) =>
+					cell.gridY >= cuts[index] && cell.gridY < cuts[index + 1],
+			)
+			.map(({ widget }) => widget)
+		if (widgets.length > 0) {
+			segments.push({ widgets, halves: isHalvesRow(widgets) })
+		}
+	}
+	return segments
+}
+
+/**
+ * The slices with neighbouring slices that are not halves joined.
+ *
+ * @param {Array<{widgets: Array<object>, halves: boolean}>} segments The slices.
+ * @return {Array<{widgets: Array<object>, halves: boolean}>} The joined slices.
+ */
+function mergedSegments(segments) {
+	const merged = []
+	for (const segment of segments) {
+		const last = merged[merged.length - 1]
+		if (last && !last.halves && !segment.halves) {
+			last.widgets.push(...segment.widgets)
+		} else {
+			merged.push({ widgets: [...segment.widgets], halves: segment.halves })
+		}
+	}
+	return merged
 }
 
 /**

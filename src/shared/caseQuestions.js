@@ -107,6 +107,25 @@ export function questionOutcome(result) {
 }
 
 /**
+ * The typed values of the fields a question's action declares, trimmed.
+ *
+ * @param {object} question The question.
+ * @param {object} values The typed values, by field name.
+ * @return {Record<string, string>} The answers, by field name.
+ */
+function answersOf(question, values) {
+	const answers = {}
+	for (const field of Array.isArray(question.action.fields)
+		? question.action.fields
+		: []) {
+		if (typeof values?.[field] === 'string') {
+			answers[field] = values[field].trim()
+		}
+	}
+	return answers
+}
+
+/**
  * Send the answer to one question through the row forward. Only the action's
  * own fields travel; the server stamps the row id and the subject.
  *
@@ -120,33 +139,15 @@ export async function answerQuestion(api, question, values, files = []) {
 	if (!api || typeof api.forwardRowAction !== 'function') {
 		return QUESTION_FAILED
 	}
-	const answers = {}
-	for (const field of Array.isArray(question.action.fields)
-		? question.action.fields
-		: []) {
-		if (typeof values?.[field] === 'string') {
-			answers[field] = values[field].trim()
-		}
-	}
+	const answers = answersOf(question, values)
 	const field = question.action.files?.field
 	const upload =
 		typeof field === 'string' && field !== '' && files.length > 0
 			? { field, files }
 			: null
+	const args = [question.collection, question.id, question.action.id, answers]
 	const result = upload
-		? await api.forwardRowAction(
-				question.collection,
-				question.id,
-				question.action.id,
-				answers,
-				'',
-				upload,
-			)
-		: await api.forwardRowAction(
-				question.collection,
-				question.id,
-				question.action.id,
-				answers,
-			)
+		? await api.forwardRowAction(...args, '', upload)
+		: await api.forwardRowAction(...args)
 	return questionOutcome(result)
 }

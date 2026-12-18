@@ -170,6 +170,26 @@ function widgetOf(item, app, page) {
 export function firstGrid(page, layout, app, locale = '') {
 	const pageId = String(page?.id || '')
 	const { shown, hidden } = sortedBlocks(page, layout, app, locale)
+	const { widgets, origins } = gridOf(placedWidgets(shown, app, pageId))
+	return {
+		body: { type: 'grid', widgets },
+		origins,
+		hidden: hidden
+			.map((item) => widgetOf(item, app, pageId))
+			.filter(Boolean)
+			.map(({ widgetKey, props }) => ({ widgetKey, props })),
+	}
+}
+
+/**
+ * The shown blocks as widgets that know their old place and its position.
+ *
+ * @param {Array<object>} shown The shown blocks, in order.
+ * @param {string} app The contributing app.
+ * @param {string} pageId The page id.
+ * @return {Array<object>} The widgets with `place` and `index`.
+ */
+function placedWidgets(shown, app, pageId) {
 	const counts = { top: 0, main: 0, aside: 0 }
 	const placed = []
 	for (const item of shown) {
@@ -184,7 +204,17 @@ export function firstGrid(page, layout, app, locale = '') {
 			index: item.place === 'top' ? 0 : counts[item.place],
 		})
 	}
+	return placed
+}
 
+/**
+ * Lay the placed widgets out: the top ones across, the main ones beneath
+ * (the last beside the aside), the aside ones in the aside column.
+ *
+ * @param {Array<object>} placed The widgets with `place` and `index`.
+ * @return {{widgets: Array<object>, origins: Record<string, {place: string, index: number}>}} The grid.
+ */
+function gridOf(placed) {
 	const hasAside = placed.some((widget) => widget.place === 'aside')
 	const mains = placed.filter((widget) => widget.place === 'main')
 	const lastMain = mains[mains.length - 1]
@@ -223,15 +253,7 @@ export function firstGrid(page, layout, app, locale = '') {
 		put(widget, GRID_COLUMNS - ASIDE_COLUMNS, asideY, ASIDE_COLUMNS)
 		asideY += widget.gridHeight
 	}
-
-	return {
-		body: { type: 'grid', widgets },
-		origins,
-		hidden: hidden
-			.map((item) => widgetOf(item, app, pageId))
-			.filter(Boolean)
-			.map(({ widgetKey, props }) => ({ widgetKey, props })),
-	}
+	return { widgets, origins }
 }
 
 /**

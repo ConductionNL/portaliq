@@ -46,31 +46,55 @@ export function sourceOf(source) {
 	if (!source || typeof source !== 'object' || Array.isArray(source)) {
 		return null
 	}
-	const collection = typeof source.collection === 'string' ? source.collection : ''
+	const collection = textOf(source.collection)
 	if (collection === '') {
 		return null
 	}
-	const where =
-		source.where
-		&& typeof source.where.field === 'string'
-		&& Array.isArray(source.where.in)
-			? { field: source.where.field, in: source.where.in.map(String) }
-			: null
-	const field = typeof source.field === 'string' ? source.field : ''
-	const aggregate =
-		field !== '' && AGGREGATES.includes(source.aggregate) ? source.aggregate : ''
+	const field = textOf(source.field)
 	return {
-		app: typeof source.app === 'string' ? source.app : '',
+		app: textOf(source.app),
 		collection,
 		field,
-		aggregate,
-		decimals:
-			Number.isInteger(source.decimals) && source.decimals >= 0
-				? Math.min(source.decimals, 3)
-				: null,
-		suffix: typeof source.suffix === 'string' ? source.suffix : '',
-		where,
+		aggregate:
+			field !== '' && AGGREGATES.includes(source.aggregate)
+				? source.aggregate
+				: '',
+		decimals: decimalsOf(source.decimals),
+		suffix: textOf(source.suffix),
+		where: whereOf(source.where),
 	}
+}
+
+/**
+ * A string as it is, or '' for anything else.
+ *
+ * @param {*} value The value.
+ * @return {string} The text.
+ */
+function textOf(value) {
+	return typeof value === 'string' ? value : ''
+}
+
+/**
+ * The decimals of a figure: a whole number from 0 to 3, else null.
+ *
+ * @param {*} value The value.
+ * @return {number|null} The decimals.
+ */
+function decimalsOf(value) {
+	return Number.isInteger(value) && value >= 0 ? Math.min(value, 3) : null
+}
+
+/**
+ * The `where` of a source (`{field, in: [...]}`), or null.
+ *
+ * @param {*} where The value.
+ * @return {{field: string, in: Array<string>}|null} The filter.
+ */
+function whereOf(where) {
+	return where && typeof where.field === 'string' && Array.isArray(where.in)
+		? { field: where.field, in: where.in.map(String) }
+		: null
 }
 
 /**
@@ -169,6 +193,40 @@ export function figuresIn(figures, locale) {
 }
 
 /**
+ * The rows a figure's `where` lets through, or all of them without one.
+ *
+ * @param {object} source The figure's source.
+ * @param {Array<object>} rows The source's rows.
+ * @return {Array<object>} The matching rows.
+ */
+function matchingRows(source, rows) {
+	if (!source.where) {
+		return rows
+	}
+	return rows.filter((row) =>
+		source.where.in.includes(String(row?.[source.where.field] ?? '')),
+	)
+}
+
+/**
+ * One field of the first row as a figure's value, or the empty value.
+ *
+ * @param {string} field The field to read.
+ * @param {object|undefined} row The first row.
+ * @param {{value: string, known: boolean}} empty The empty value.
+ * @return {{value: string, known: boolean}} The value and whether it is real.
+ */
+function firstFieldValue(field, row, empty) {
+	const value = row?.[field]
+	if (typeof value === 'number' && Number.isFinite(value)) {
+		return { value: String(value), known: true }
+	}
+	return typeof value === 'string' && value.trim() !== ''
+		? { value: value.trim(), known: true }
+		: empty
+}
+
+/**
  * The value a figure shows: a count of the rows (that match `where`), one
  * field of the first row, or a field folded over the matching rows (the
  * `mean` of a number, the `soonest` date to come); the empty value without
@@ -193,11 +251,7 @@ export function figureValueOf(
 	if (!source || failed || !Array.isArray(rows)) {
 		return empty
 	}
-	const matching = source.where
-		? rows.filter((row) =>
-				source.where.in.includes(String(row?.[source.where.field] ?? '')),
-			)
-		: rows
+	const matching = matchingRows(source, rows)
 	if (source.field && source.aggregate) {
 		const value =
 			source.aggregate === 'mean'
@@ -206,13 +260,7 @@ export function figureValueOf(
 		return value === null ? empty : { value, known: true }
 	}
 	if (source.field) {
-		const value = rows[0]?.[source.field]
-		if (typeof value === 'number' && Number.isFinite(value)) {
-			return { value: String(value), known: true }
-		}
-		return typeof value === 'string' && value.trim() !== ''
-			? { value: value.trim(), known: true }
-			: empty
+		return firstFieldValue(source.field, rows[0], empty)
 	}
 	return { value: String(matching.length), known: true }
 }

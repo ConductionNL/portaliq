@@ -62,6 +62,21 @@ export function createRevealHandlers({
 	reload,
 }) {
 	/**
+	 * Post one decision and give back the answer's body.
+	 *
+	 * @param {string} id The request's id.
+	 * @param {boolean} allow Whether it is allowed.
+	 * @param {string} reason The trimmed reason.
+	 * @return {Promise<object>} The answer's body, empty when it has none.
+	 */
+	async function postDecision(id, allow, reason) {
+		return (
+			(await post(generateUrl(DECIDE_PATH, { id }), { allow, reason }))?.data
+			|| {}
+		)
+	}
+
+	/**
 	 * Ask the reason and post one decision.
 	 *
 	 * @param {object} item The request row.
@@ -79,13 +94,7 @@ export function createRevealHandlers({
 		}
 		let answer
 		try {
-			answer =
-				(
-					await post(generateUrl(DECIDE_PATH, { id }), {
-						allow,
-						reason: reason.trim(),
-					})
-				)?.data || {}
+			answer = await postDecision(id, allow, reason.trim())
 		} catch (error) {
 			notifyError(translate(decisionFailure(error)))
 			return false

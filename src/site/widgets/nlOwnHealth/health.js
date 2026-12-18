@@ -91,35 +91,82 @@ export function environmentChecks(rows, routeParam) {
 	if (!Array.isArray(rows) || rows.length === 0) {
 		return []
 	}
-	const wanted =
-		String(routeParam || '') !== ''
-			? String(routeParam)
-			: String(rows.find((row) => row && row.environment)?.environment ?? '')
+	const newest = newestPerService(rows, wantedEnvironment(rows, routeParam))
+	return [...newest.values()].sort(
+		(a, b) =>
+			serviceRank(a.service) - serviceRank(b.service)
+			|| a.service.localeCompare(b.service),
+	)
+}
+
+/**
+ * The environment the checks are about: the route's, else the first row's.
+ *
+ * @param {Array<object>} rows The check rows.
+ * @param {string} routeParam The environment id the route carries, or ''.
+ * @return {string} The environment id, or ''.
+ */
+function wantedEnvironment(rows, routeParam) {
+	if (String(routeParam || '') !== '') {
+		return String(routeParam)
+	}
+	return String(rows.find((row) => row && row.environment)?.environment ?? '')
+}
+
+/**
+ * The newest check of each service within the wanted environment.
+ *
+ * @param {Array<object>} rows The check rows.
+ * @param {string} wanted The environment id, or '' for every environment.
+ * @return {Map<string, object>} The newest row by service.
+ */
+function newestPerService(rows, wanted) {
 	const newest = new Map()
 	for (const row of rows) {
-		if (!row || typeof row.service !== 'string' || row.service === '') {
-			continue
-		}
-		if (wanted !== '' && String(row.environment ?? '') !== wanted) {
+		if (!belongsTo(row, wanted)) {
 			continue
 		}
 		const held = newest.get(row.service)
-		const time = toTime(row.checkedAt)?.getTime() ?? -Infinity
-		const heldTime = held
-			? (toTime(held.checkedAt)?.getTime() ?? -Infinity)
-			: null
-		if (!held || time > heldTime) {
+		if (!held || checkedTime(row) > checkedTime(held)) {
 			newest.set(row.service, row)
 		}
 	}
-	const rank = (service) => {
-		const at = SERVICES.indexOf(service)
-		return at === -1 ? SERVICES.length : at
+	return newest
+}
+
+/**
+ * Whether a row is a check of a service within the wanted environment.
+ *
+ * @param {object} row The check row.
+ * @param {string} wanted The environment id, or ''.
+ * @return {boolean} Whether it counts.
+ */
+function belongsTo(row, wanted) {
+	if (!row || typeof row.service !== 'string' || row.service === '') {
+		return false
 	}
-	return [...newest.values()].sort(
-		(a, b) =>
-			rank(a.service) - rank(b.service) || a.service.localeCompare(b.service),
-	)
+	return wanted === '' || String(row.environment ?? '') === wanted
+}
+
+/**
+ * When a check was made, as a number; the oldest possible when unknown.
+ *
+ * @param {object} row The check row.
+ * @return {number} The time.
+ */
+function checkedTime(row) {
+	return toTime(row.checkedAt)?.getTime() ?? -Infinity
+}
+
+/**
+ * The place of a service on the board; unknown services come last.
+ *
+ * @param {string} service The service name.
+ * @return {number} The rank.
+ */
+function serviceRank(service) {
+	const at = SERVICES.indexOf(service)
+	return at === -1 ? SERVICES.length : at
 }
 
 /**

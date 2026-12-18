@@ -102,16 +102,7 @@ export function withPageGrid(page, grid, app, locale) {
 	const blocks = Array.isArray(page?.blocks) ? page.blocks : []
 	const used = new Set()
 	const placed = []
-	const widgets = [...grid.widgets]
-		.filter(
-			(widget) => widget && typeof widget === 'object' && widget.props?.block,
-		)
-		.sort(
-			(a, b) =>
-				(Number(a.gridY) || 0) - (Number(b.gridY) || 0)
-				|| (Number(a.gridX) || 0) - (Number(b.gridX) || 0),
-		)
-	for (const widget of widgets) {
+	for (const widget of gridWidgets(grid)) {
 		const index = blocks.findIndex(
 			(block, i) =>
 				!used.has(i)
@@ -126,19 +117,47 @@ export function withPageGrid(page, grid, app, locale) {
 			continue
 		}
 		used.add(index)
-		const cell = {
-			id: String(widget.id || `cell-${index}`),
-			gridX: widget.gridX,
-			gridY: widget.gridY,
-			gridWidth: widget.gridWidth,
-			gridHeight: widget.gridHeight,
-		}
 		placed.push({
 			...laidOut(blocks[index], presentationEntry(widget.props), locale),
-			cell,
+			cell: cellOf(widget, index),
 		})
 	}
 	return { ...page, blocks: placed }
+}
+
+/**
+ * The widgets of a grid that name a block, top to bottom and left to right.
+ *
+ * @param {{widgets: Array<object>}} grid The published grid.
+ * @return {Array<object>} The widgets.
+ */
+function gridWidgets(grid) {
+	return [...grid.widgets]
+		.filter(
+			(widget) => widget && typeof widget === 'object' && widget.props?.block,
+		)
+		.sort(
+			(a, b) =>
+				(Number(a.gridY) || 0) - (Number(b.gridY) || 0)
+				|| (Number(a.gridX) || 0) - (Number(b.gridX) || 0),
+		)
+}
+
+/**
+ * The cell a widget stands in.
+ *
+ * @param {object} widget The grid widget.
+ * @param {number} index The index of its block, for an id when it has none.
+ * @return {{id: string, gridX: number, gridY: number, gridWidth: number, gridHeight: number}} The cell.
+ */
+function cellOf(widget, index) {
+	return {
+		id: String(widget.id || `cell-${index}`),
+		gridX: widget.gridX,
+		gridY: widget.gridY,
+		gridWidth: widget.gridWidth,
+		gridHeight: widget.gridHeight,
+	}
 }
 
 /**
