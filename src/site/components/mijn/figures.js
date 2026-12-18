@@ -488,15 +488,19 @@ function readFigure(source, { rows, empty, locale, now }) {
 		return value === null ? empty : { value, known: true }
 	}
 	if (source.field) {
-		return firstFieldValue(
-			formattedValue(source, {
-				value: countedValue(rows[0]?.[source.field]),
-				locale,
-			}),
-			empty,
-		)
+		return firstRowFigure(source, { rows, empty, locale })
 	}
 	return { value: String(matching.length), known: true }
+}
+
+/**
+ * @param {object} source The figure's source, with a field.
+ * @param {{rows: Array<object>, empty: {value: string, known: boolean}, locale: string}} context The source's rows, the empty value and the page language.
+ * @return {{value: string, known: boolean}} The first row's field, formatted.
+ */
+function firstRowFigure(source, { rows, empty, locale }) {
+	const value = countedValue(rows[0]?.[source.field])
+	return firstFieldValue(formattedValue(source, { value, locale }), empty)
 }
 
 /**
