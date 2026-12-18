@@ -15,6 +15,39 @@ import { fillTemplate } from '../components/mijn/template.js'
 const NAMES_A_FIELD = /\{[A-Za-z_][A-Za-z0-9_]*\}/
 
 /**
+ * The words an entry carries for the page language, or its base language.
+ *
+ * @param {object} entry The head or button.
+ * @param {string} locale The page language.
+ * @return {object} The words, or {}.
+ */
+function translatedIn(entry, locale) {
+	return langValue(entry.translations, locale) || {}
+}
+
+/**
+ * The value a map holds for the page language, else for its base language.
+ *
+ * @param {object|undefined} map The values per language.
+ * @param {string} locale The page language.
+ * @return {unknown} The value, or undefined.
+ */
+function langValue(map, locale) {
+	const lang = String(locale || '')
+	return isObject(map) ? map[lang] || map[lang.split('-')[0]] : undefined
+}
+
+/**
+ * A value as a string: '' when it is empty.
+ *
+ * @param {unknown} value The value.
+ * @return {string} The string.
+ */
+function textOf(value) {
+	return String(value || '')
+}
+
+/**
  * The words of a head in the page language: `translations[locale]` (or its
  * language) wins per word over the head's own.
  *
@@ -23,12 +56,7 @@ const NAMES_A_FIELD = /\{[A-Za-z_][A-Za-z0-9_]*\}/
  * @return {{meta: string, intro: string}} The words.
  */
 function wordsIn(head, locale) {
-	const all =
-		head.translations && typeof head.translations === 'object'
-			? head.translations
-			: {}
-	const lang = String(locale || '')
-	const own = all[lang] || all[lang.split('-')[0]] || {}
+	const own = translatedIn(head, locale)
 	const pick = (key) => String(own[key] || head[key] || '').trim()
 	return {
 		meta: pick('meta'),
@@ -47,20 +75,64 @@ function wordsIn(head, locale) {
  * @return {object|null} The entry.
  */
 export function recordHeadFor(heads, where) {
-	const collection = String(where?.collection || '')
+	const collection = textOf(where?.collection)
 	if (!Array.isArray(heads) || collection === '') {
 		return null
 	}
-	const app = String(where?.app || '')
-	return (
-		heads.find(
-			(head) =>
-				head
-				&& typeof head === 'object'
-				&& head.collection === collection
-				&& (!head.app || head.app === app),
-		) || null
+	return findHead(heads, collection, textOf(where?.app))
+}
+
+/**
+ * The first head of the collection that names no app, or the given one.
+ *
+ * @param {Array<object>} heads The portal's `recordHeads`.
+ * @param {string} collection The record's collection.
+ * @param {string} app The contributing app.
+ * @return {object|null} The head.
+ */
+function findHead(heads, collection, app) {
+	const head = heads.find(
+		(one) => isObject(one) && one.collection === collection && forApp(one, app),
 	)
+	return head || null
+}
+
+/**
+ * Whether a value is a non-null object.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean}
+ */
+function isObject(value) {
+	return Boolean(value) && typeof value === 'object'
+}
+
+/**
+ * Whether an entry names no app, or the given one.
+ *
+ * @param {{app?: string}} head The entry.
+ * @param {string} app The contributing app.
+ * @return {boolean}
+ */
+function forApp(head, app) {
+	return !head.app || head.app === app
+}
+
+/**
+ * One part of a line, filled from the record when it names a field.
+ *
+ * @param {string} part The part.
+ * @param {object} record The record.
+ * @param {string} locale The page language.
+ * @return {string|undefined} The filled part.
+ */
+function filledPart(part, record, locale) {
+	if (!NAMES_A_FIELD.test(part)) {
+		return part
+	}
+	return fillTemplate(`${part}.`, record, { locale }).map((filled) =>
+		filled.replace(/\.$/, ''),
+	)[0]
 }
 
 /**
@@ -76,22 +148,30 @@ export function recordHeadFor(heads, where) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
  */
 export function filledLine(line, record, locale) {
-	if (!record || typeof record !== 'object') {
+	if (!isObject(record)) {
 		return ''
 	}
 	return String(line || '')
 		.split(' · ')
 		.map((part) => part.trim())
 		.filter(Boolean)
-		.map((part) =>
-			NAMES_A_FIELD.test(part)
-				? fillTemplate(`${part}.`, record, { locale }).map((filled) =>
-						filled.replace(/\.$/, ''),
-					)[0]
-				: part,
-		)
+		.map((part) => filledPart(part, record, locale))
 		.filter((part) => typeof part === 'string' && part !== '')
 		.join(' · ')
+}
+
+/**
+ * The trimmed value of the head's `badgeField` in the record, when it is a string or number.
+ *
+ * @param {object} head The head.
+ * @param {object} record The record.
+ * @return {string} The badge, or ''.
+ */
+function badgeOf(head, record) {
+	const value = head.badgeField ? record[String(head.badgeField)] : ''
+	return typeof value === 'string' || typeof value === 'number'
+		? String(value).trim()
+		: ''
 }
 
 /**
@@ -107,21 +187,81 @@ export function filledLine(line, record, locale) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-the-head-of-an-open-record
  */
 export function filledHead(head, record, locale) {
-	if (!head || !record || typeof record !== 'object') {
+	if (!head || !isObject(record)) {
 		return null
 	}
 	const words = wordsIn(head, locale)
-	const badgeValue = head.badgeField ? record[String(head.badgeField)] : ''
-	const badge =
-		typeof badgeValue === 'string' || typeof badgeValue === 'number'
-			? String(badgeValue).trim()
-			: ''
+	const badge = badgeOf(head, record)
 	const meta = filledLine(words.meta, record, locale)
 	const intro = fillTemplate(words.intro, record, { locale })
-	if (badge === '' && meta === '' && intro.length === 0) {
-		return null
+	return hasWords(badge, meta, intro) ? { badge, meta, intro } : null
+}
+
+/**
+ * Whether a head has a badge, a meta line or an intro to draw.
+ *
+ * @param {string} badge The badge.
+ * @param {string} meta The meta line.
+ * @param {Array<string>} intro The intro sentences.
+ * @return {boolean}
+ */
+function hasWords(badge, meta, intro) {
+	return badge !== '' || meta !== '' || intro.length > 0
+}
+
+/**
+ * Whether a button is an object whose action the page or the open record runs.
+ *
+ * @param {unknown} button The button.
+ * @param {Array<string>} actions The actions the page's calls to action run.
+ * @param {Array<string>} onRecord The row actions the open record offers.
+ * @return {boolean}
+ */
+function isOffered(button, actions, onRecord) {
+	const action = textOf(button?.action)
+	return (
+		isObject(button) && (actions.includes(action) || onRecord.includes(action))
+	)
+}
+
+/**
+ * One head button in the page language, not yet marked primary.
+ *
+ * @param {object} button The button.
+ * @param {number} i Its position.
+ * @param {string} locale The page language.
+ * @param {Array<string>} actions The actions the page's calls to action run.
+ * @param {Array<string>} onRecord The row actions the open record offers.
+ * @return {object} The button.
+ */
+function buttonIn(button, i, locale, actions, onRecord) {
+	const own = translatedIn(button, locale)
+	const action = String(button.action)
+	return {
+		key: `${button.action}:${i}`,
+		action,
+		label: String(own.label || button.label || '').trim(),
+		preset: { ...presetOf(own, button) },
+		primary: false,
+		// An outlined button even when it is the first (`secondary`).
+		secondary: button.secondary === true,
+		// Runs a row action on the open record, not a call to action.
+		row: !actions.includes(action) && onRecord.includes(action),
 	}
-	return { badge, meta, intro }
+}
+
+/**
+ * The preset fields of a button: the language's own, else the button's.
+ *
+ * @param {object} own The button's words in the page language.
+ * @param {object} button The button.
+ * @return {object} The preset, or {}.
+ */
+function presetOf(own, button) {
+	if (isObject(own.preset)) {
+		return own.preset
+	}
+	return isObject(button.preset) ? button.preset : {}
 }
 
 /**
@@ -144,52 +284,45 @@ export function filledHead(head, record, locale) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
  */
 export function headButtons(head, locale, actions, rowActions = []) {
-	if (!head || !Array.isArray(head.buttons) || !Array.isArray(actions)) {
+	if (!Array.isArray(head?.buttons) || !Array.isArray(actions)) {
 		return []
 	}
-	const lang = String(locale || '')
 	const onRecord = Array.isArray(rowActions) ? rowActions : []
 	return head.buttons
-		.filter(
-			(button) =>
-				button
-				&& typeof button === 'object'
-				&& (actions.includes(String(button.action || ''))
-					|| onRecord.includes(String(button.action || ''))),
-		)
-		.map((button, i) => {
-			const all =
-				button.translations && typeof button.translations === 'object'
-					? button.translations
-					: {}
-			const own = all[lang] || all[lang.split('-')[0]] || {}
-			const label = String(own.label || button.label || '').trim()
-			const preset =
-				own.preset && typeof own.preset === 'object'
-					? own.preset
-					: button.preset && typeof button.preset === 'object'
-						? button.preset
-						: {}
-			return {
-				key: `${button.action}:${i}`,
-				action: String(button.action),
-				label,
-				preset: { ...preset },
-				primary: false,
-				// An outlined button even when it is the first (`secondary`).
-				secondary: button.secondary === true,
-				// Runs a row action on the open record, not a call to action.
-				row:
-					!actions.includes(String(button.action))
-					&& onRecord.includes(String(button.action)),
-			}
-		})
+		.filter((button) => isOffered(button, actions, onRecord))
+		.map((button, i) => buttonIn(button, i, locale, actions, onRecord))
 		.filter((button) => button.label !== '')
 		.map((button, i, all) => ({
 			...button,
 			primary:
 				!button.secondary && all.findIndex((one) => !one.secondary) === i,
 		}))
+}
+
+/**
+ * Whether a link is an object with an in-site route ('/...', not '//...').
+ *
+ * @param {unknown} link The link.
+ * @return {boolean}
+ */
+function isInSiteLink(link) {
+	return (
+		isObject(link)
+		&& typeof link.route === 'string'
+		&& link.route.startsWith('/')
+		&& !link.route.startsWith('//')
+	)
+}
+
+/**
+ * A link's label in the page language, else its own.
+ *
+ * @param {object} link The link.
+ * @param {string} locale The page language.
+ * @return {string} The label.
+ */
+function linkLabel(link, locale) {
+	return String(langValue(link.labels, locale) || link.label || '').trim()
 }
 
 /**
@@ -204,24 +337,9 @@ export function headButtons(head, locale, actions, rowActions = []) {
  */
 export function headLinks(head, key, locale) {
 	const links = head && Array.isArray(head[key]) ? head[key] : []
-	const lang = String(locale || '')
 	return links
-		.filter(
-			(link) =>
-				link
-				&& typeof link === 'object'
-				&& typeof link.route === 'string'
-				&& link.route.startsWith('/')
-				&& !link.route.startsWith('//'),
-		)
-		.map((link) => {
-			const labels =
-				link.labels && typeof link.labels === 'object' ? link.labels : {}
-			const label = String(
-				labels[lang] || labels[lang.split('-')[0]] || link.label || '',
-			).trim()
-			return { label, route: link.route }
-		})
+		.filter(isInSiteLink)
+		.map((link) => ({ label: linkLabel(link, locale), route: link.route }))
 		.filter((link) => link.label !== '')
 }
 
