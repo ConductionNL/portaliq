@@ -232,15 +232,21 @@ function refusedView(response, body) {
  * @return {{state: string, render: object}} The view.
  */
 function answeredView(body) {
-	const noForm = body?.resolvesToNoForm === true
-	if (body?.kind === 'external' && !noForm) {
-		return { state: 'external', render: body }
-	}
-	if (noForm) {
+	return { state: answeredState(body), render: body || {} }
+}
+
+/**
+ * The state of an answered form request.
+ *
+ * @param {object|null} body The answer's body.
+ * @return {string} `external`, `unavailable`, `noForm` or `form`.
+ */
+function answeredState(body) {
+	if (body?.resolvesToNoForm === true) {
 		// Closed, replaced, in maintenance or full (REQ-FGV-001).
-		return { state: body?.unavailable ? 'unavailable' : 'noForm', render: body }
+		return body.unavailable ? 'unavailable' : 'noForm'
 	}
-	return { state: 'form', render: body || {} }
+	return body?.kind === 'external' ? 'external' : 'form'
 }
 
 /**
@@ -359,23 +365,55 @@ export async function submitIntake(conn, submission) {
 	})
 	const parsed = await response.json().catch(() => ({}))
 
+	return declinedOutcome(response, parsed) || acceptedOutcome(response, parsed)
+}
+
+/**
+ * The outcome of a submit the portal declined as an answer, or null.
+ *
+ * @param {Response} response The answer.
+ * @param {object|null} parsed The answer's body.
+ * @return {object|null} The outcome, or null when the portal did not decline it.
+ */
+function declinedOutcome(response, parsed) {
 	// 400: the portal's own checks. 422: the destination refused an answer
 	// (decision 179); nothing was stored and the answers stay in the form.
 	if (response.status === 400 || response.status === 422) {
 		return { reference: '', confirmationText: '', errors: parsed?.errors || {} }
 	}
 
+	return response.status === 409 ? unavailableOutcome(parsed) : null
+}
+
+/**
+ * The outcome of a submit the form closed on, or null.
+ *
+ * @param {object|null} parsed The answer's body.
+ * @return {object|null} The outcome, or null when the form is still open.
+ */
+function unavailableOutcome(parsed) {
 	// 409: the form closed, filled up or went into maintenance after it was
 	// opened (REQ-FGV-001); nothing was stored and the answers stay.
-	if (response.status === 409 && parsed?.unavailable) {
-		return {
-			reference: '',
-			confirmationText: '',
-			errors: {},
-			unavailable: parsed.unavailable,
-		}
+	if (!parsed?.unavailable) {
+		return null
 	}
+	return {
+		reference: '',
+		confirmationText: '',
+		errors: {},
+		unavailable: parsed.unavailable,
+	}
+}
 
+/**
+ * The outcome of a submit the portal accepted, or the failure thrown.
+ *
+ * @param {Response} response The answer.
+ * @param {object|null} parsed The answer's body.
+ * @return {object} The outcome.
+ * @throws {Error} When it was not sent.
+ */
+function acceptedOutcome(response, parsed) {
 	if (!response.ok || !parsed?.reference) {
 		throw intakeError(
 			'intake submit',
@@ -383,7 +421,6 @@ export async function submitIntake(conn, submission) {
 			typeof parsed?.code === 'string' ? parsed.code : '',
 		)
 	}
-
 	return submittedOutcome(parsed)
 }
 
@@ -395,31 +432,53 @@ export async function submitIntake(conn, submission) {
  * @param {string} [portal] The portal slug, or ''.
  * @return {object} The body.
  */
-function submissionBody(
-	{
-		route,
-		answers,
-		statements = [],
-		verifiedEmails = {},
-		onBehalf = null,
-		proof = null,
-	},
-	portal,
-) {
+function submissionBody(submission, portal) {
+	const { route, answers, statements = [] } = submission
 	const body = { route, answers: answers || {} }
 	// The solved challenge the form was issued with, checked by the submit route.
-	if (isSolvedProof(proof)) {
-		Object.assign(body, proof)
+	if (isSolvedProof(submission.proof)) {
+		Object.assign(body, submission.proof)
 	}
-	if (verifiedEmails && Object.keys(verifiedEmails).length > 0) {
-		body.verifiedEmails = verifiedEmails
-	}
+	withVerifiedEmails(body, submission.verifiedEmails)
 	// The applicant a desk employee fills the form in for (resident-identity-in-forms T06).
-	const applicant = applicantOf(onBehalf)
+	withApplicant(body, submission.onBehalf)
+	withPortal(body, portal)
+	return withStatements(body, statements)
+}
+
+/**
+ * The body with the applicant a desk employee names, when there is one.
+ *
+ * @param {object} body The body.
+ * @param {{kind: string, value: string}|null|undefined} onBehalf What the employee entered.
+ */
+function withApplicant(body, onBehalf) {
+	const applicant = applicantOf(onBehalf ?? null)
 	if (applicant !== null) {
 		body.onBehalf = applicant
 	}
-	withPortal(body, portal)
+}
+
+/**
+ * The body with the verified e-mail addresses, when there are any.
+ *
+ * @param {object} body The body.
+ * @param {Record<string, string>|undefined} verifiedEmails The proof of each address.
+ */
+function withVerifiedEmails(body, verifiedEmails) {
+	if (verifiedEmails && Object.keys(verifiedEmails).length > 0) {
+		body.verifiedEmails = verifiedEmails
+	}
+}
+
+/**
+ * The body with the ticked statements, when there are any.
+ *
+ * @param {object} body The body.
+ * @param {string[]} statements The keys of the statements ticked.
+ * @return {object} The same body.
+ */
+function withStatements(body, statements) {
 	if (Array.isArray(statements) && statements.length > 0) {
 		body.statements = statements
 	}
@@ -488,14 +547,24 @@ function submittedOutcome(parsed) {
 		caseLink: caseLinkOf(parsed.caseLink),
 		// A request that waits for its co-signer (resident-identity-in-forms REQ-RIF-003).
 		waiting: cosignWaiting(parsed),
-		moments: {
-			receivedAt: String(parsed.receivedAt || ''),
-			termStartsAt: String(parsed.termStartsAt || ''),
-			deadline: String(parsed.deadline || ''),
-			// Stamped on the case at create; the confirmation explains a later start from it.
-			receivedOutsideWorkingHours: parsed.receivedOutsideWorkingHours === true,
-		},
+		moments: momentsOf(parsed),
 		errors: {},
+	}
+}
+
+/**
+ * The moments an accepted submission reports.
+ *
+ * @param {object} parsed The answer's body.
+ * @return {{receivedAt: string, termStartsAt: string, deadline: string, receivedOutsideWorkingHours: boolean}} The moments.
+ */
+function momentsOf(parsed) {
+	return {
+		receivedAt: String(parsed.receivedAt || ''),
+		termStartsAt: String(parsed.termStartsAt || ''),
+		deadline: String(parsed.deadline || ''),
+		// Stamped on the case at create; the confirmation explains a later start from it.
+		receivedOutsideWorkingHours: parsed.receivedOutsideWorkingHours === true,
 	}
 }
 
@@ -803,6 +872,16 @@ export async function fetchStep(conn, { route, step, fetch, answers }) {
 		throw intakeError('intake fetch', response)
 	}
 
+	return fetchedStep(parsed)
+}
+
+/**
+ * What a step fetch filled in.
+ *
+ * @param {object} parsed The fetch answer.
+ * @return {{values: object, check: string}} The values and the check line.
+ */
+function fetchedStep(parsed) {
 	return {
 		values:
 			parsed.values && typeof parsed.values === 'object' ? parsed.values : {},
@@ -825,6 +904,21 @@ function decisionOf(parsed) {
 }
 
 /**
+ * What the pay route is asked: the reference, and the page to return to when given.
+ *
+ * @param {string} reference The submission's reference.
+ * @param {string} returnRoute The site route of the page the form is on, or ''.
+ * @return {{reference: string, returnRoute?: string}} The ask.
+ */
+function payAsk(reference, returnRoute) {
+	const asked = { reference }
+	if (typeof returnRoute === 'string' && returnRoute !== '') {
+		asked.returnRoute = returnRoute
+	}
+	return asked
+}
+
+/**
  * Ask the portal for the checkout of a submitted request's fee. The amount is
  * the case type's: no amount is sent, only the reference and the site page the
  * resident pays from, so the payment brings them back to that page.
@@ -837,24 +931,31 @@ function decisionOf(parsed) {
  * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t02
  */
 export async function payIntake(conn, reference, returnRoute = '') {
-	const asked = { reference }
-	if (typeof returnRoute === 'string' && returnRoute !== '') {
-		asked.returnRoute = returnRoute
-	}
+	const asked = payAsk(reference, returnRoute)
 	try {
 		const response = await postIntake(conn, {
 			path: '/intake/pay',
 			body: withPortal(asked, conn.portal),
 		})
-		const body = await response.json().catch(() => ({}))
-		const url = typeof body?.checkoutUrl === 'string' ? body.checkoutUrl : ''
-		return {
-			ok: response.ok && url !== '',
-			checkoutUrl: url,
-			status: response.status,
-		}
+		return checkoutOf(response, await response.json().catch(() => ({})))
 	} catch {
 		return { ok: false, checkoutUrl: '', status: 0 }
+	}
+}
+
+/**
+ * The checkout an answer to the pay route names.
+ *
+ * @param {Response} response The answer.
+ * @param {object|null} body The answer's body.
+ * @return {{ok: boolean, checkoutUrl: string, status: number}} The checkout.
+ */
+function checkoutOf(response, body) {
+	const url = typeof body?.checkoutUrl === 'string' ? body.checkoutUrl : ''
+	return {
+		ok: response.ok && url !== '',
+		checkoutUrl: url,
+		status: response.status,
 	}
 }
 
@@ -971,6 +1072,47 @@ function carriesProof(response, parsed) {
 }
 
 /**
+ * The outcome of an applicant look-up.
+ *
+ * @param {Response} response The answer.
+ * @param {object|null} parsed The answer's body.
+ * @return {{ok: boolean, error: string, applicant: object|null, available: boolean, prefill: object, reason: string}} The outcome.
+ */
+function applicantOutcome(response, parsed) {
+	const ok = response.ok === true
+	return {
+		ok,
+		error: ok ? '' : String(parsed?.error || 'failed'),
+		applicant: ok ? parsed?.applicant || null : null,
+		...applicantExtras(parsed),
+	}
+}
+
+/**
+ * What an applicant look-up answers besides the applicant.
+ *
+ * @param {object|null} parsed The answer's body.
+ * @return {{available: boolean, prefill: object, reason: string}} The extras.
+ */
+function applicantExtras(parsed) {
+	return {
+		available: parsed?.available === true,
+		prefill: objectOrEmpty(parsed?.prefill),
+		reason: String(parsed?.reason || ''),
+	}
+}
+
+/**
+ * A value when it is an object, else an empty one.
+ *
+ * @param {unknown} value The value.
+ * @return {object} The object.
+ */
+function objectOrEmpty(value) {
+	return value && typeof value === 'object' ? value : {}
+}
+
+/**
  * Look up the applicant a desk employee fills the form in for: the BRP for a
  * BSN, the KvK for a KvK number, nothing for a name. The server writes the
  * audit line.
@@ -987,18 +1129,7 @@ export async function lookUpApplicant(conn, { route, kind, value }) {
 			path: '/intake/on-behalf',
 			body: withPortal({ route, kind, value }, conn.portal),
 		})
-		const parsed = await response.json().catch(() => ({}))
-		return {
-			ok: response.ok === true,
-			error: response.ok ? '' : String(parsed?.error || 'failed'),
-			applicant: response.ok ? parsed?.applicant || null : null,
-			available: parsed?.available === true,
-			prefill:
-				parsed?.prefill && typeof parsed.prefill === 'object'
-					? parsed.prefill
-					: {},
-			reason: String(parsed?.reason || ''),
-		}
+		return applicantOutcome(response, await response.json().catch(() => ({})))
 	} catch {
 		return {
 			ok: false,
@@ -1037,7 +1168,7 @@ export function deskSignInUrl(base, { portal, route, returnTo }) {
  * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-bound-form-can-be-filled-in-on-a-site-page-req-icq-004
  */
 export async function challengeProof(challenge, subtle = globalThis.crypto?.subtle) {
-	if (!challenge || !challenge.nonce) {
+	if (!challenge?.nonce) {
 		return null
 	}
 
@@ -1048,6 +1179,18 @@ export async function challengeProof(challenge, subtle = globalThis.crypto?.subt
 			Number(challenge.difficulty) || 0,
 			subtle,
 		),
+		...signedPart(challenge),
+	}
+}
+
+/**
+ * The expiry and signature of an issued challenge, as sent back.
+ *
+ * @param {{expiresAt: number, signature: string}} challenge The issued challenge.
+ * @return {{expiresAt: number, signature: string}} The two.
+ */
+function signedPart(challenge) {
+	return {
 		expiresAt: Number(challenge.expiresAt) || 0,
 		signature: String(challenge.signature || ''),
 	}

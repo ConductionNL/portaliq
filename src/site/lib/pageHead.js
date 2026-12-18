@@ -18,20 +18,52 @@
  * @return {{eyebrow: string, lede: string}|null} The words, or null when the portal gives none.
  */
 export function pageHeadFor(heads, entry, locale) {
-	if (!heads || typeof heads !== 'object' || !entry) {
+	const head = headOf(heads, entry)
+	if (!head) {
 		return null
 	}
-	const head = heads[entry.special || ''] || heads[entry.key || '']
-	if (!head || typeof head !== 'object') {
-		return null
-	}
-	const all =
-		head.translations && typeof head.translations === 'object'
-			? head.translations
-			: {}
-	const lang = String(locale || '')
-	const own = all[lang] || all[lang.split('-')[0]] || {}
+	const own = ownWords(head, locale)
 	const pick = (key) => String(own[key] || head[key] || '').trim()
 	const words = { eyebrow: pick('eyebrow'), lede: pick('lede') }
 	return words.eyebrow || words.lede ? words : null
+}
+
+/**
+ * The head the portal gives an entry: its special section, else its `app:page` key.
+ *
+ * @param {object|null} heads The portal's `pageHeads`.
+ * @param {{key?: string, special?: string}|null} entry The page's navigation entry.
+ * @return {object|null} The head, or null.
+ */
+function headOf(heads, entry) {
+	if (!isObject(heads) || !entry) {
+		return null
+	}
+	const head = [entry.special, entry.key]
+		.map((name) => heads[name || ''])
+		.find(Boolean)
+	return isObject(head) ? head : null
+}
+
+/**
+ * Whether a value is a non-null object.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean}
+ */
+function isObject(value) {
+	return Boolean(value) && typeof value === 'object'
+}
+
+/**
+ * The head's words in the page language, or its base language, else none.
+ *
+ * @param {object} head The head.
+ * @param {string} locale The page language.
+ * @return {object} The words.
+ */
+function ownWords(head, locale) {
+	const all = isObject(head.translations) ? head.translations : {}
+	const lang = String(locale || '')
+	return all[lang] || all[lang.split('-')[0]] || {}
 }

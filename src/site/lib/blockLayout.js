@@ -45,15 +45,46 @@ export const DISPLAYS = {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-collection-table-as-a-list
  */
 export function rowsIn(rows, locale) {
-	if (!rows || typeof rows !== 'object' || Array.isArray(rows)) {
+	if (!isPlainObject(rows)) {
 		return null
 	}
 	const { translations, ...base } = rows
-	const lang = String(locale || '')
 	const all = translations && typeof translations === 'object' ? translations : {}
-	const own = all[lang] || all[lang.split('-')[0]]
+	const own = ownIn(all, locale)
 	const merged = { ...base, ...(own && typeof own === 'object' ? own : {}) }
 	return Object.keys(merged).length > 0 ? merged : null
+}
+
+/**
+ * Whether a value is a non-null, non-array object.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for a plain object.
+ */
+function isPlainObject(value) {
+	return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+}
+
+/**
+ * The value a map holds for the page language, else for its base language.
+ *
+ * @param {object|undefined} map The values per language.
+ * @param {string} locale The page language.
+ * @return {unknown} The value, or undefined.
+ */
+function ownIn(map, locale) {
+	const lang = String(locale || '')
+	return map?.[lang] || map?.[lang.split('-')[0]]
+}
+
+/**
+ * A value when it is a string, else ''.
+ *
+ * @param {unknown} value The value.
+ * @return {string} The string, or ''.
+ */
+function textOf(value) {
+	return typeof value === 'string' ? value : ''
 }
 
 /**
@@ -68,10 +99,7 @@ export function rowsIn(rows, locale) {
  * @return {string} The text, or ''.
  */
 function labelIn(entry, locale, one = 'label', many = 'labels') {
-	const all = entry[many] && typeof entry[many] === 'object' ? entry[many] : {}
-	const lang = String(locale || '')
-	const own = all[lang] || all[lang.split('-')[0]]
-	return String((typeof own === 'string' && own) || entry[one] || '').trim()
+	return String(textOf(ownIn(entry[many], locale)) || entry[one] || '').trim()
 }
 
 /**
@@ -96,21 +124,66 @@ export function entryFor(layout, block, app, page) {
 	if (!Array.isArray(layout) || !block || typeof block !== 'object') {
 		return null
 	}
-	const collection = String(block.collection || '')
+	return layout.find((entry) => entryMatches(entry, block, app, page)) || null
+}
+
+/**
+ * Whether the entry's `type` and `collection` are the block's.
+ *
+ * @param {object} entry The layout entry.
+ * @param {object} block The page block.
+ * @return {boolean} True when both match.
+ */
+function sameBlock(entry, block) {
 	return (
-		layout.find(
-			(entry) =>
-				entry
-				&& typeof entry === 'object'
-				&& entry.type === block.type
-				&& String(entry.collection || '') === collection
-				&& (!entry.app || entry.app === app)
-				&& (!entry.page || entry.page === page)
-				&& (!entry.blockDisplay
-					|| entry.blockDisplay === String(block.display || ''))
-				&& (typeof entry.blockTogether !== 'boolean'
-					|| entry.blockTogether === (block.together === true)),
-		) || null
+		entry.type === block.type
+		&& String(entry.collection || '') === String(block.collection || '')
+	)
+}
+
+/**
+ * Whether the entry's optional `app` and `page` allow this app and page.
+ *
+ * @param {object} entry The layout entry.
+ * @param {string} app The contributing app.
+ * @param {string} page The page id.
+ * @return {boolean} True when neither names another one.
+ */
+function sameScope(entry, app, page) {
+	return (!entry.app || entry.app === app) && (!entry.page || entry.page === page)
+}
+
+/**
+ * Whether the entry's optional `blockDisplay` and `blockTogether` allow the block.
+ *
+ * @param {object} entry The layout entry.
+ * @param {object} block The page block.
+ * @return {boolean} True when neither names another one.
+ */
+function sameDisplay(entry, block) {
+	return (
+		(!entry.blockDisplay || entry.blockDisplay === String(block.display || ''))
+		&& (typeof entry.blockTogether !== 'boolean'
+			|| entry.blockTogether === (block.together === true))
+	)
+}
+
+/**
+ * Whether one layout entry lays out the block.
+ *
+ * @param {*} entry The layout entry.
+ * @param {object} block The page block.
+ * @param {string} app The contributing app.
+ * @param {string} page The page id.
+ * @return {boolean} True when it does.
+ */
+function entryMatches(entry, block, app, page) {
+	return (
+		Boolean(entry)
+		&& typeof entry === 'object'
+		&& sameBlock(entry, block)
+		&& sameScope(entry, app, page)
+		&& sameDisplay(entry, block)
 	)
 }
 
@@ -412,15 +485,23 @@ function isOrderName(name) {
 	}
 	const colon = name.indexOf(':')
 	const field = colon < 0 ? name : name.slice(0, colon)
-	const label = colon < 0 ? null : [...name.slice(colon + 1)]
 	return (
 		/^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(field)
-		&& (label === null
-			|| (label.length >= 1
-				&& label.length <= 80
-				&& label.every(
-					(c) => c.charCodeAt(0) > 0x1f && c.charCodeAt(0) !== 0x7f,
-				)))
+		&& (colon < 0 || isFactLabel([...name.slice(colon + 1)]))
+	)
+}
+
+/**
+ * Whether the characters of a fact label are 1-80 and none a control character.
+ *
+ * @param {Array<string>} label The characters.
+ * @return {boolean}
+ */
+function isFactLabel(label) {
+	return (
+		label.length >= 1
+		&& label.length <= 80
+		&& label.every((c) => c.charCodeAt(0) > 0x1f && c.charCodeAt(0) !== 0x7f)
 	)
 }
 
@@ -451,14 +532,38 @@ export function fieldOrderIn(order) {
  * @return {string}
  */
 function inLanguage(texts, fallback, locale) {
-	const lang = String(locale || '')
-	const own =
-		texts && typeof texts === 'object'
-			? texts[lang] || texts[lang.split('-')[0]]
-			: ''
-	return String(
-		typeof own === 'string' && own.trim() !== '' ? own : fallback || '',
-	).trim()
+	const own = ownIn(texts, locale)
+	const usable = typeof own === 'string' && own.trim() !== ''
+	return String(usable ? own : fallback || '').trim()
+}
+
+/**
+ * Whether a join has a field name, a label, a `{1}` template and two to four facts.
+ *
+ * @param {{field: string, name: string, template: string, facts: Array<string>}} join The parts.
+ * @return {boolean}
+ */
+function validJoin({ field, name, template, facts }) {
+	return (
+		/^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(field)
+		&& name !== ''
+		&& template.includes('{1}')
+		&& facts.length >= 2
+		&& facts.length <= 4
+	)
+}
+
+/**
+ * The trimmed, non-empty fact names of a join, each once.
+ *
+ * @param {Array<unknown>} facts The join's `facts`.
+ * @return {Array<string>}
+ */
+function uniqueFacts(facts) {
+	return facts
+		.filter((fact) => typeof fact === 'string' && fact.trim() !== '')
+		.map((fact) => fact.trim())
+		.filter((fact, i, all) => all.indexOf(fact) === i)
 }
 
 /**
@@ -469,23 +574,14 @@ function inLanguage(texts, fallback, locale) {
  * @return {object|null} `{field, facts, name, label, template}`, or null.
  */
 function joinOf(join, locale) {
-	if (!join || typeof join !== 'object' || !Array.isArray(join.facts)) {
+	if (!Array.isArray(join?.facts)) {
 		return null
 	}
-	const facts = join.facts
-		.filter((fact) => typeof fact === 'string' && fact.trim() !== '')
-		.map((fact) => fact.trim())
-		.filter((fact, i, all) => all.indexOf(fact) === i)
+	const facts = uniqueFacts(join.facts)
 	const name = String(join.label || '').trim()
 	const template = inLanguage(join.templates, join.template, locale)
 	const field = String(join.field || '')
-	if (
-		!/^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(field)
-		|| name === ''
-		|| !template.includes('{1}')
-		|| facts.length < 2
-		|| facts.length > 4
-	) {
+	if (!validJoin({ field, name, template, facts })) {
 		return null
 	}
 	return {
@@ -577,6 +673,22 @@ export function omittedFields(omit) {
 }
 
 /**
+ * Whether a link is an object with an in-site route ('/...', not '//...').
+ *
+ * @param {unknown} link The link.
+ * @return {boolean}
+ */
+function inSiteLink(link) {
+	return (
+		Boolean(link)
+		&& typeof link === 'object'
+		&& typeof link.route === 'string'
+		&& link.route.startsWith('/')
+		&& !link.route.startsWith('//')
+	)
+}
+
+/**
  * A layout entry's heading link in the page language: `{label, route}` when
  * it has a label and an in-site route ('/...', not '//...'), else null.
  *
@@ -586,20 +698,10 @@ export function omittedFields(omit) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-detail-block-as-pairs-with-a-heading-link
  */
 export function headingLinkIn(link, locale) {
-	if (
-		!link
-		|| typeof link !== 'object'
-		|| typeof link.route !== 'string'
-		|| !link.route.startsWith('/')
-		|| link.route.startsWith('//')
-	) {
+	if (!inSiteLink(link)) {
 		return null
 	}
-	const lang = String(locale || '')
-	const labels = link.labels && typeof link.labels === 'object' ? link.labels : {}
-	const label = String(
-		labels[lang] || labels[lang.split('-')[0]] || link.label || '',
-	).trim()
+	const label = String(ownIn(link.labels, locale) || link.label || '').trim()
 	return label === '' ? null : { label, route: link.route }
 }
 
@@ -611,8 +713,7 @@ export function headingLinkIn(link, locale) {
  */
 function validRowWhen(when) {
 	return (
-		!!when
-		&& typeof when === 'object'
+		isPlainObject(when)
 		&& typeof when.field === 'string'
 		&& when.field !== ''
 		&& Array.isArray(when.in)
@@ -770,22 +871,13 @@ export function pageParts(items, asideNotes = false) {
  * @return {{field: string, items: Array<{id: string, label: string, in: Array<string>|null}>}|null}
  */
 export function tabsIn(raw, locale) {
-	if (
-		!raw
-		|| typeof raw !== 'object'
-		|| typeof raw.field !== 'string'
-		|| raw.field === ''
-	) {
+	if (!raw || typeof raw !== 'object' || !nonEmptyString(raw.field)) {
 		return null
 	}
 	const seen = new Set()
 	const items = (Array.isArray(raw.items) ? raw.items : [])
 		.filter(
-			(item) =>
-				item
-				&& typeof item === 'object'
-				&& typeof item.id === 'string'
-				&& item.id !== '',
+			(item) => item && typeof item === 'object' && nonEmptyString(item.id),
 		)
 		.map((item) => ({
 			id: item.id,
@@ -797,6 +889,16 @@ export function tabsIn(raw, locale) {
 		)
 		.slice(0, 6)
 	return items.length === 0 ? null : { field: raw.field, items }
+}
+
+/**
+ * Whether a value is a string that is not empty.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean}
+ */
+function nonEmptyString(value) {
+	return typeof value === 'string' && value !== ''
 }
 
 /**
@@ -838,7 +940,7 @@ export function tabCounts(tabs, rows) {
  */
 export function rowsInTab(tabs, rows, chosen) {
 	const all = Array.isArray(rows) ? rows : []
-	if (!tabs || !Array.isArray(tabs.items) || tabs.items.length === 0) {
+	if (!(Array.isArray(tabs?.items) && tabs.items.length > 0)) {
 		return all
 	}
 	const tab = tabs.items.find((item) => item.id === chosen) || tabs.items[0]
