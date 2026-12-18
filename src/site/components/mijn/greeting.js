@@ -448,22 +448,52 @@ export function greetingOrganisationFor(organisation, session, locale) {
  * @return {string} The sentence, or ''.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-add-a-counted-sentence-to-the-greeting-line
  */
-export function greetingCountsFor(
-	clauses,
-	{
-		rows = [],
-		collection = null,
-		yourTurn = [],
-		today = new Date(),
-		unread = 0,
-	} = {},
-	locale = 'nl',
-) {
+export function greetingCountsFor(clauses, cases, locale) {
 	if (!Array.isArray(clauses) || clauses.length === 0) {
 		return ''
 	}
+	const counters = greetingCounters(cases)
+	const lang = String(locale || 'nl')
+	const base = lang.split('-')[0]
+	const parts = clauses
+		.map((clause) => clauseText(clause, counters, lang, base))
+		.filter((text) => text !== '')
+	return sentenceOf(parts, base || 'nl')
+}
+
+/**
+ * The clauses as one capitalised, closed sentence.
+ *
+ * @param {Array<string>} parts The clauses.
+ * @param {string} locale The language.
+ * @return {string} The sentence.
+ */
+function sentenceOf(parts, locale) {
+	if (parts.length === 0) {
+		return ''
+	}
+	const joined = listOf(parts, locale)
+	const sentence = joined.charAt(0).toLocaleUpperCase(locale) + joined.slice(1)
+	return /[.!?]$/.test(sentence) ? sentence : `${sentence}.`
+}
+
+/**
+ * The counters a greeting clause may name, each returning its number.
+ *
+ * @param {object} cases What is counted (see `greetingCountsFor`).
+ * @return {Object<string, function(): number>} The counters by `count` name.
+ */
+function greetingCounters(cases) {
+	const { rows, collection, yourTurn, today, unread } = {
+		rows: [],
+		collection: null,
+		yourTurn: [],
+		today: new Date(),
+		unread: 0,
+		...cases,
+	}
 	const all = (Array.isArray(rows) ? rows : []).filter(Boolean)
-	const counters = {
+	return {
 		closedToday: () =>
 			all.filter(
 				(row) =>
@@ -478,33 +508,43 @@ export function greetingCountsFor(
 			).length,
 		unread: () => Math.max(0, Math.floor(Number(unread) || 0)),
 	}
-	const lang = String(locale || '')
-	const base = lang.split('-')[0]
-	const parts = clauses
-		.map((clause) => {
-			const counter = counters[clause?.count]
-			const count = counter ? counter() : 0
-			if (count === 0) {
-				return ''
-			}
-			const labels =
-				clause?.labels && typeof clause.labels === 'object'
-					? clause.labels
-					: {}
-			const wording = labels[lang] || labels[base] || clause
-			const text = String(
-				(count === 1 ? wording?.one : wording?.other) || wording?.one || '',
-			).trim()
-			return text.replace(/\{count\}/g, String(count))
-		})
-		.filter((text) => text !== '')
-	if (parts.length === 0) {
+}
+
+/**
+ * One clause of the counted sentence, or '' when its count is zero.
+ *
+ * @param {object} clause The clause (`count`, `labels`).
+ * @param {Object<string, function(): number>} counters The counters.
+ * @param {string} lang The page language.
+ * @param {string} base The language without its region.
+ * @return {string} The clause text.
+ */
+function clauseText(clause, counters, lang, base) {
+	const named = clause || {}
+	const counter = counters[named.count]
+	const count = counter ? counter() : 0
+	if (count === 0) {
 		return ''
 	}
-	const joined = listOf(parts, base || 'nl')
-	const sentence =
-		joined.charAt(0).toLocaleUpperCase(base || 'nl') + joined.slice(1)
-	return /[.!?]$/.test(sentence) ? sentence : `${sentence}.`
+	const wording = wordingOf(named, lang, base)
+	const form = count === 1 ? wording.one : wording.other
+	return String(form || wording.one || '')
+		.trim()
+		.replace(/\{count\}/g, String(count))
+}
+
+/**
+ * The wording of a clause in the page language, else its region-less
+ * language, else the clause itself.
+ *
+ * @param {object} clause The clause (`labels`).
+ * @param {string} lang The page language.
+ * @param {string} base The language without its region.
+ * @return {object} The wording (`one`, `other`).
+ */
+function wordingOf(clause, lang, base) {
+	const labels = clause.labels && typeof clause.labels === 'object' ? clause.labels : {}
+	return labels[lang] || labels[base] || clause
 }
 
 /**
