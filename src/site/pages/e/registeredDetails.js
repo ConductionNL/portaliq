@@ -123,50 +123,96 @@ export function detailsCardsIn(cards, locale) {
 			(card) =>
 				card && typeof card === 'object' && String(card.title || '') !== '',
 		)
-		.map((card) => {
-			const all =
-				card.translations && typeof card.translations === 'object'
-					? card.translations
-					: {}
-			const own = all[lang] || all[base] || {}
-			const rows = (Array.isArray(card.rows) ? card.rows : []).map(
-				(row, index) => {
-					const words = (Array.isArray(own.rows) && own.rows[index]) || {}
-					return {
-						title: String(words.title || row.title || ''),
-						meta: String(words.meta || row.meta || ''),
-						route: String(row.route || ''),
-						action: row.action === 'exportAll' ? 'exportAll' : '',
-					}
-				},
-			)
-			const raw = String(own.text || card.text || '')
-			const link =
-				card.link && card.link.route
-					? {
-							label: String(own.label || card.link.label || ''),
-							route: String(card.link.route),
-						}
-					: null
-			// A line that names a link the card does not have reads without it.
-			const text = link
-				? raw
-				: raw
-						.replace('{link}', '')
-						.replace(/\s+([.,;:!?])/g, '$1')
-						.trim()
-			const at = link ? text.indexOf('{link}') : -1
-			return {
-				title: String(own.title || card.title),
-				rows,
-				before:
-					at >= 0
-						? text.slice(0, at)
-						: link
-							? text + (text ? ' ' : '')
-							: text,
-				link,
-				after: at >= 0 ? text.slice(at + '{link}'.length) : '',
-			}
-		})
+		.map((card) => detailsCardIn(card, lang, base))
+}
+
+/**
+ * One card's words: the card's own translation for the language, else the
+ * portal's wording.
+ *
+ * @param {object} card The card.
+ * @param {string} lang The page language.
+ * @param {string} base The language without its region.
+ * @return {object} The translation, or none.
+ */
+function ownWords(card, lang, base) {
+	const all =
+		card.translations && typeof card.translations === 'object'
+			? card.translations
+			: {}
+	return all[lang] || all[base] || {}
+}
+
+/**
+ * A card's rows, each worded by the translation at its position.
+ *
+ * @param {object} card The card.
+ * @param {object} own The card's translation.
+ * @return {Array<object>} The rows.
+ */
+function cardRows(card, own) {
+	return (Array.isArray(card.rows) ? card.rows : []).map((row, index) => {
+		const words = (Array.isArray(own.rows) && own.rows[index]) || {}
+		return {
+			title: String(words.title || row.title || ''),
+			meta: String(words.meta || row.meta || ''),
+			route: String(row.route || ''),
+			action: row.action === 'exportAll' ? 'exportAll' : '',
+		}
+	})
+}
+
+/**
+ * A card's closing line split around `{link}`, so the link sits inline;
+ * a line that names a link the card does not have reads without it.
+ *
+ * @param {string} raw The closing line.
+ * @param {object|null} link The card's link, or none.
+ * @return {{before: string, after: string}} The text either side of the link.
+ */
+function lineAround(raw, link) {
+	const text = link
+		? raw
+		: raw
+				.replace('{link}', '')
+				.replace(/\s+([.,;:!?])/g, '$1')
+				.trim()
+	const at = link ? text.indexOf('{link}') : -1
+	if (at >= 0) {
+		return {
+			before: text.slice(0, at),
+			after: text.slice(at + '{link}'.length),
+		}
+	}
+	return { before: link ? text + (text ? ' ' : '') : text, after: '' }
+}
+
+/**
+ * One card in the page language.
+ *
+ * @param {object} card The card.
+ * @param {string} lang The page language.
+ * @param {string} base The language without its region.
+ * @return {object} The card.
+ */
+function detailsCardIn(card, lang, base) {
+	const own = ownWords(card, lang, base)
+	const link =
+		card.link && card.link.route
+			? {
+					label: String(own.label || card.link.label || ''),
+					route: String(card.link.route),
+				}
+			: null
+	const { before, after } = lineAround(
+		String(own.text || card.text || ''),
+		link,
+	)
+	return {
+		title: String(own.title || card.title),
+		rows: cardRows(card, own),
+		before,
+		link,
+		after,
+	}
 }
