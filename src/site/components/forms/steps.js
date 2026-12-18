@@ -128,16 +128,23 @@ function noteItems(items) {
  * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
  */
 function stepNote(note) {
-	if (!note || typeof note !== 'object') {
-		return {}
-	}
+	return note && typeof note === 'object' ? wordsOfNote(note) : {}
+}
+
+/**
+ * The `{note}` of a declared note object, or `{}` without words.
+ *
+ * @param {object} note The step's declared note.
+ * @return {object} `{note}` or `{}`.
+ */
+function wordsOfNote(note) {
 	const title = trimmedText(note.title)
 	const text = trimmedText(note.text)
 	const items = noteItems(note.items)
 	if (title === '' && text === '' && items.length === 0) {
 		return {}
 	}
-	return { note: { title, text, ...(items.length > 0 ? { items } : {}) } }
+	return { note: { title, text, ...(items.length > 0 && { items }) } }
 }
 
 /**

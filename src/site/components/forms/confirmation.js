@@ -121,12 +121,20 @@ export function missingStatements(asked, accepted) {
  * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t06
  */
 export function introView(intro) {
-	if (!intro || typeof intro !== 'object' || intro.enabled === false) {
+	if (!isEnabledIntro(intro)) {
 		return null
 	}
 	const blocks = introBlocks(intro.blocks)
 	const lead = String(intro.lead || '')
 	return lead === '' && blocks.length === 0 ? null : { lead, blocks }
+}
+
+/**
+ * @param {object|null} intro The binding's `intro`.
+ * @return {boolean} True for an intro that is not switched off.
+ */
+function isEnabledIntro(intro) {
+	return Boolean(intro) && typeof intro === 'object' && intro.enabled !== false
 }
 
 /**

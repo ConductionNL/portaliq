@@ -308,7 +308,6 @@ ICONS.closed = ICONS.replaced
  */
 function viewOf(situation, parts) {
 	const actions = parts.actions || []
-	const link = actions.find((action) => action.kind === 'primary') || null
 	return {
 		situation,
 		icon: ICONS[situation] || ICONS.closed,
@@ -317,8 +316,17 @@ function viewOf(situation, parts) {
 		note: parts.note || '',
 		actions,
 		// The successor, kept for callers that read only the one link.
-		link: link ? { href: link.href, label: link.label } : null,
+		link: primaryLink(actions),
 	}
+}
+
+/**
+ * @param {Array<{kind: string, href: string, label: string}>} actions The actions.
+ * @return {{href: string, label: string}|null} The primary action as a link, or null.
+ */
+function primaryLink(actions) {
+	const link = actions.find((action) => action.kind === 'primary')
+	return link ? { href: link.href, label: link.label } : null
 }
 
 /**
@@ -448,6 +456,13 @@ export function unavailableView(unavailable, locale = 'nl', site = {}) {
 		return null
 	}
 	const lang = textLanguage(locale)
-	const build = VIEWS[String(unavailable.situation || '')] || closedView
-	return build(unavailable, WORDS[lang], lang, site)
+	return viewBuilder(unavailable)(unavailable, WORDS[lang], lang, site)
+}
+
+/**
+ * @param {object} unavailable The server's `unavailable`.
+ * @return {Function} The builder for its situation, the closed view for an unknown one.
+ */
+function viewBuilder(unavailable) {
+	return VIEWS[String(unavailable.situation || '')] || closedView
 }
