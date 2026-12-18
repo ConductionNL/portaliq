@@ -19,17 +19,28 @@ export const OPEN_STORAGE_KEY = 'portaliq.openRecord'
 const PREFIX = '#open='
 
 /**
+ * The three parts of an open fragment, or null.
+ *
+ * @param {string} hash The location hash.
+ * @return {string[]|null}
+ */
+function fragmentParts(hash) {
+	if (typeof hash !== 'string' || !hash.startsWith(PREFIX)) {
+		return null
+	}
+	const parts = hash.slice(PREFIX.length).split('/')
+	return parts.length === 3 && !parts.includes('') ? parts : null
+}
+
+/**
  * The record a fragment names, or null.
  *
  * @param {string} hash The location hash.
  * @return {{app: string, collection: string, id: string}|null}
  */
 export function parseOpenFragment(hash) {
-	if (typeof hash !== 'string' || !hash.startsWith(PREFIX)) {
-		return null
-	}
-	const parts = hash.slice(PREFIX.length).split('/')
-	if (parts.length !== 3 || parts.some((p) => p === '')) {
+	const parts = fragmentParts(hash)
+	if (!parts) {
 		return null
 	}
 	try {
@@ -74,6 +85,19 @@ export function consumeOpenTarget(location, history, storage) {
 }
 
 /**
+ * @param {*} value A parsed target.
+ * @return {boolean} Whether it names an app, collection and id.
+ */
+function isOpenTarget(value) {
+	return Boolean(
+		value
+		&& typeof value.app === 'string'
+		&& typeof value.collection === 'string'
+		&& typeof value.id === 'string',
+	)
+}
+
+/**
  * The target kept before the sign-in, or null.
  *
  * @param {{getItem: (key: string) => string|null}|null} storage sessionStorage.
@@ -82,12 +106,7 @@ export function consumeOpenTarget(location, history, storage) {
 function keptOpenTarget(storage) {
 	try {
 		const kept = JSON.parse(storage?.getItem(OPEN_STORAGE_KEY) || 'null')
-		if (
-			kept
-			&& typeof kept.app === 'string'
-			&& typeof kept.collection === 'string'
-			&& typeof kept.id === 'string'
-		) {
+		if (isOpenTarget(kept)) {
 			return kept
 		}
 	} catch {
@@ -203,13 +222,22 @@ export function recordPageForRow(nav, current, page, target) {
 	if (!target?.app || !target?.collection) {
 		return null
 	}
-	if (showsRowItself(page || current?.page || {}, target.collection)) {
+	if (showsRowItself(shownPage(page, current), target.collection)) {
 		return null
 	}
-	return (
-		(nav || []).find((entry) => isOtherRecordPage(entry, current, target))
-		|| null
+	const found = (nav || []).find((entry) =>
+		isOtherRecordPage(entry, current, target),
 	)
+	return found || null
+}
+
+/**
+ * @param {object|null} page The page the list is on.
+ * @param {object|null} current The nav entry of that page.
+ * @return {object} The page, or an empty one.
+ */
+function shownPage(page, current) {
+	return page || current?.page || {}
 }
 
 /**
@@ -265,19 +293,54 @@ function showsRowItself(page, collection) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-link-to-another-page-beside-its-heading
  */
 export function headLinkEntry(nav, block, app) {
+	const link = headLinkOf(block, app)
+	const entry = link && findNavEntry(nav, link.owner, link.page)
+	return entry ? { label: link.label, entry } : null
+}
+
+/**
+ * The words, owning app and page id of a block's head link, or null when it
+ * has no words.
+ *
+ * @param {object} block The block.
+ * @param {string} app The app that contributes the block.
+ * @return {{label: string, owner: string, page: string}|null}
+ */
+function headLinkOf(block, app) {
 	const link = block?.headLink
 	if (!link || typeof link !== 'object') {
 		return null
 	}
 	const label = String(link.label || '').trim()
-	const page = String(link.page || '')
-	const owner = String(link.app || app || '')
-	if (label === '' || page === '' || owner === '') {
-		return null
+	return label === '' ? null : { label, ...headLinkTarget(link, app) }
+}
+
+/**
+ * @param {object} link The head link.
+ * @param {string} app The app that contributes the block.
+ * @return {{owner: string, page: string}} The app and page id it names.
+ */
+function headLinkTarget(link, app) {
+	return {
+		owner: String(link.app || app || ''),
+		page: String(link.page || ''),
 	}
-	const entry = (nav || []).find(
+}
+
+/**
+ * The nav entry of a page of an app.
+ *
+ * @param {Array<object>} nav The navigation entries.
+ * @param {string} owner The contributing app.
+ * @param {string} page The page id.
+ * @return {object|undefined} The entry.
+ */
+function findNavEntry(nav, owner, page) {
+	if (owner === '' || page === '') {
+		return undefined
+	}
+	return (nav || []).find(
 		(candidate) =>
 			candidate.contribution?.app === owner && candidate.page?.id === page,
 	)
-	return entry ? { label, entry } : null
 }

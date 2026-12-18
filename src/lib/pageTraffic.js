@@ -21,14 +21,24 @@ export function pageRoute(page) {
 	if (raw === undefined || raw === null) {
 		return ''
 	}
-	let route = String(raw).trim()
-	if (route.charAt(0) !== '/') {
-		route = '/' + route
-	}
-	if (route.length > 1) {
-		route = route.replace(/\/+$/, '')
-	}
-	return route === '' ? '/' : route
+	return withoutTrailingSlashes(withLeadingSlash(String(raw).trim()))
+}
+
+/**
+ * @param {string} route A route.
+ * @return {string} The route with a leading slash.
+ */
+function withLeadingSlash(route) {
+	return route.charAt(0) === '/' ? route : '/' + route
+}
+
+/**
+ * @param {string} route A route.
+ * @return {string} The route without trailing slashes; '/' stays '/'.
+ */
+function withoutTrailingSlashes(route) {
+	const trimmed = route.length > 1 ? route.replace(/\/+$/, '') : route
+	return trimmed === '' ? '/' : trimmed
 }
 
 /**

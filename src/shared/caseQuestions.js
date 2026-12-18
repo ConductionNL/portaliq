@@ -25,15 +25,20 @@ export const QUESTION_FAILED = 'failed'
  */
 export function caseQuestions(data) {
 	const questions = data && Array.isArray(data.questions) ? data.questions : []
-	return questions.filter(
-		(question) =>
-			question
-			&& typeof question.id === 'string'
-			&& question.id !== ''
-			&& question.collection
-			&& typeof question.collection.register === 'string'
-			&& question.action
-			&& typeof question.action.id === 'string',
+	return questions.filter(isUsableQuestion)
+}
+
+/**
+ * @param {object|null} question A question of the case read.
+ * @return {boolean} Whether it names an id, a collection and an answer action.
+ */
+function isUsableQuestion(question) {
+	return Boolean(
+		question
+		&& typeof question.id === 'string'
+		&& question.id !== ''
+		&& typeof question.collection?.register === 'string'
+		&& typeof question.action?.id === 'string',
 	)
 }
 
@@ -60,17 +65,32 @@ export function questionFields(action, t) {
 			configs[name] && typeof configs[name] === 'object' ? configs[name] : {}
 		return {
 			name,
-			label:
-				typeof config.label === 'string' && config.label.trim() !== ''
-					? config.label
-					: t('Your reply'),
-			maxLength:
-				Number.isInteger(config.maxLength) && config.maxLength > 0
-					? config.maxLength
-					: null,
+			label: fieldLabel(config, t),
+			maxLength: fieldLimit(config),
 			required: required.includes(name),
 		}
 	})
+}
+
+/**
+ * @param {object} config The field's config.
+ * @param {(key: string) => string} t The translator.
+ * @return {string} The configured label, else the default.
+ */
+function fieldLabel(config, t) {
+	return typeof config.label === 'string' && config.label.trim() !== ''
+		? config.label
+		: t('Your reply')
+}
+
+/**
+ * @param {object} config The field's config.
+ * @return {number|null} The configured limit, null for none.
+ */
+function fieldLimit(config) {
+	return Number.isInteger(config.maxLength) && config.maxLength > 0
+		? config.maxLength
+		: null
 }
 
 /**
@@ -100,7 +120,7 @@ export function questionOutcome(result) {
 	if (result && result.ok === true) {
 		return QUESTION_SENT
 	}
-	if (result && (result.status === 404 || result.status === 409)) {
+	if ([404, 409].includes(result?.status)) {
 		return QUESTION_CLOSED
 	}
 	return QUESTION_FAILED
@@ -126,6 +146,17 @@ function answersOf(question, values) {
 }
 
 /**
+ * @param {*} field The action's file field.
+ * @param {Array<File>} files The files the resident chose.
+ * @return {{field: string, files: Array<File>}|null} The upload, when there is a field and a file.
+ */
+function uploadOf(field, files) {
+	return typeof field === 'string' && field !== '' && files.length > 0
+		? { field, files }
+		: null
+}
+
+/**
  * Send the answer to one question through the row forward. Only the action's
  * own fields travel; the server stamps the row id and the subject.
  *
@@ -140,11 +171,7 @@ export async function answerQuestion(api, question, values, files = []) {
 		return QUESTION_FAILED
 	}
 	const answers = answersOf(question, values)
-	const field = question.action.files?.field
-	const upload =
-		typeof field === 'string' && field !== '' && files.length > 0
-			? { field, files }
-			: null
+	const upload = uploadOf(question.action.files?.field, files)
 	const args = [question.collection, question.id, question.action.id, answers]
 	const result = upload
 		? await api.forwardRowAction(...args, '', upload)

@@ -40,7 +40,7 @@ export const AUDIENCE_CHILDREN = 'children'
  */
 export function failureKey(error) {
 	const status = error?.response?.status ?? 0
-	if (status === 401 || status === 403) {
+	if ([401, 403].includes(status)) {
 		return 'You may not write news. Ask an administrator for this right.'
 	}
 	if (status === 404) {
