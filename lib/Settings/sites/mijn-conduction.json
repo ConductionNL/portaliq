@@ -11,6 +11,7 @@
 		"status": "published",
 		"kind": "site",
 		"theme": "conduction-new",
+		"headerVariant": "single",
 		"logoAsset": "example-sites/conduction-emblem.svg",
 		"ownAreaBreadcrumb": false,
 		"pageHeads": {
