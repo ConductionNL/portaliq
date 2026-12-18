@@ -279,17 +279,24 @@ function matchingRows(source, rows) {
 }
 
 /**
- * One field of the first row as a figure's value, or the empty value. A
- * list field reads as how many entries it holds ("12" apps).
+ * A field's value as a figure reads it: a list as how many entries it
+ * holds ("12" apps), anything else as it is.
+ *
+ * @param {unknown} value The field's value.
+ * @return {unknown} The length of a list, else the value.
+ */
+function countedValue(value) {
+	return Array.isArray(value) ? value.length : value
+}
+
+/**
+ * One field of the first row as a figure's value, or the empty value.
  *
  * @param {unknown} value The field's value in the first row.
  * @param {{value: string, known: boolean}} empty The empty value.
  * @return {{value: string, known: boolean}} The value and whether it is real.
  */
 function firstFieldValue(value, empty) {
-	if (Array.isArray(value)) {
-		return { value: String(value.length), known: true }
-	}
 	if (typeof value === 'number' && Number.isFinite(value)) {
 		return { value: String(value), known: true }
 	}
@@ -367,7 +374,7 @@ function readFigure(source, { rows, empty, locale, now }) {
 		return value === null ? empty : { value, known: true }
 	}
 	if (source.field) {
-		return firstFieldValue(rows[0]?.[source.field], empty)
+		return firstFieldValue(countedValue(rows[0]?.[source.field]), empty)
 	}
 	return { value: String(matching.length), known: true }
 }
