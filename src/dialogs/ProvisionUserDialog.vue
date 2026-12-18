@@ -81,7 +81,7 @@
 				data-testid="provision-user-confirm"
 				@click="confirm">
 				<template #icon>
-					<AccountCheckOutline :size="20" />
+					<AccountKeyOutline :size="20" />
 				</template>
 				{{ t('portaliq', 'Give access') }}
 			</NcButton>
@@ -98,7 +98,7 @@ import {
 	NcSelect,
 	NcTextField,
 } from '@nextcloud/vue'
-import AccountCheckOutline from 'vue-material-design-icons/AccountCheckOutline.vue'
+import AccountKeyOutline from 'vue-material-design-icons/AccountKeyOutline.vue'
 import { optionFor, optionValue } from '../lib/provisionUserOptions.js'
 import { closeOrRefuse } from './submitDialog.js'
 
@@ -106,7 +106,7 @@ export default {
 	name: 'ProvisionUserDialog',
 
 	components: {
-		AccountCheckOutline,
+		AccountKeyOutline,
 		CnDialog,
 		NcButton,
 		NcCheckboxRadioSwitch,
@@ -142,6 +142,10 @@ export default {
 
 	emits: ['close'],
 
+	/**
+	 * @return {object} The dialog's state.
+	 * @spec openspec/changes/client-portal-provisioned-accounts/specs/portal-nextcloud-account-login/spec.md
+	 */
 	data() {
 		return {
 			fields: { uid: '', portal: '', email: '', verifiedEmail: false },
@@ -177,6 +181,12 @@ export default {
 		},
 	},
 
+	/**
+	 * Load the portals; preselect the only one.
+	 *
+	 * @return {Promise<void>}
+	 * @spec openspec/changes/client-portal-provisioned-accounts/specs/portal-nextcloud-account-login/spec.md
+	 */
 	async mounted() {
 		this.portalOptions = await this.loadPortals().catch(() => [])
 		if (this.portalOptions.length === 1) {
@@ -192,6 +202,7 @@ export default {
 		 *
 		 * @param {string} query The typed text.
 		 * @return {Promise<void>}
+		 * @spec openspec/changes/client-portal-provisioned-accounts/specs/portal-nextcloud-account-login/spec.md
 		 */
 		async search(query) {
 			if (String(query || '').trim().length < 2) {

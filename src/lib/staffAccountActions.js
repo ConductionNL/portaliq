@@ -132,6 +132,57 @@ function provisionBody(fields) {
 }
 
 /**
+ * What the provision-user route is sent for the dialog's fields.
+ *
+ * @param {object|null} fields The dialog's fields.
+ * @return {object} The body.
+ * @spec openspec/changes/client-portal-provisioned-accounts/specs/portal-nextcloud-account-login/spec.md
+ */
+function provisionUserBody(fields) {
+	return {
+		portal: text(fields?.portal),
+		uid: text(fields?.uid),
+		email: text(fields?.email),
+		verifiedEmail: fields?.verifiedEmail === true,
+		audience: text(fields?.audience) || 'client',
+	}
+}
+
+/**
+ * What the ask still lacks: the portal and user, and an address for the tick.
+ *
+ * @param {object} body The provision-user body.
+ * @return {string} The English source sentence, or ''.
+ * @spec openspec/changes/client-portal-provisioned-accounts/specs/portal-nextcloud-account-login/spec.md
+ */
+function missingForProvisionUser(body) {
+	if (body.portal === '' || body.uid === '') {
+		return PROVISION_USER_REFUSALS.refused
+	}
+	return body.verifiedEmail && body.email === ''
+		? PROVISION_USER_REFUSALS.verified_needs_email
+		: ''
+}
+
+/**
+ * What the admin is told after the route answered.
+ *
+ * @param {object} body The sent body.
+ * @param {object} data The route's answer.
+ * @param {(text: string, vars?: object) => string} translate Translator.
+ * @return {{ok: boolean, message: string}}
+ * @spec openspec/changes/client-portal-provisioned-accounts/specs/portal-nextcloud-account-login/spec.md
+ */
+function provisionedOutcome(body, data, translate) {
+	const vars = { uid: body.uid, portal: body.portal }
+	const key =
+		data.isNew === false
+			? '{uid} already has an active account on {portal}. Nothing was changed.'
+			: '{uid} can now sign in to {portal} with their Nextcloud account.'
+	return { ok: true, message: translate(key, vars) }
+}
+
+/**
  * What the invitation route is sent for the dialog's fields: trimmed, the
  * audience a client unless the dialog says otherwise.
  *
@@ -264,24 +315,10 @@ export function createStaffAccountActions({
 		 * @spec openspec/changes/client-portal-provisioned-accounts/specs/portal-nextcloud-account-login/spec.md
 		 */
 		async provisionUser(fields) {
-			const body = {
-				portal: text(fields?.portal),
-				uid: text(fields?.uid),
-				email: text(fields?.email),
-				verifiedEmail: fields?.verifiedEmail === true,
-				audience: text(fields?.audience) || 'client',
-			}
-			if (body.portal === '' || body.uid === '') {
-				return {
-					ok: false,
-					message: translate(PROVISION_USER_REFUSALS.refused),
-				}
-			}
-			if (body.verifiedEmail && body.email === '') {
-				return {
-					ok: false,
-					message: translate(PROVISION_USER_REFUSALS.verified_needs_email),
-				}
+			const body = provisionUserBody(fields)
+			const missing = missingForProvisionUser(body)
+			if (missing !== '') {
+				return { ok: false, message: translate(missing) }
 			}
 			const sent = await send(
 				'/apps/portaliq/api/accounts/provision-user',
@@ -289,25 +326,7 @@ export function createStaffAccountActions({
 				body,
 				PROVISION_USER_REFUSALS,
 			)
-			if (sent.ok === false) {
-				return sent
-			}
-			if (sent.data.isNew === false) {
-				return {
-					ok: true,
-					message: translate(
-						'{uid} already has an active account on {portal}. Nothing was changed.',
-						{ uid: body.uid, portal: body.portal },
-					),
-				}
-			}
-			return {
-				ok: true,
-				message: translate(
-					'{uid} can now sign in to {portal} with their Nextcloud account.',
-					{ uid: body.uid, portal: body.portal },
-				),
-			}
+			return sent.ok ? provisionedOutcome(body, sent.data, translate) : sent
 		},
 
 		/**

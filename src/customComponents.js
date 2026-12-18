@@ -182,26 +182,24 @@ const staffAccountHandlers = createStaffAccountHandlers({
 				portalOptionsOf(
 					(
 						await axios.get(
-							generateUrl('/apps/openregister/api/objects/portaliq/portal')
-								+ '?_limit=200',
+							generateUrl(
+								'/apps/openregister/api/objects/portaliq/portal',
+							) + '?_limit=200',
 						)
 					)?.data?.results,
 				),
 			searchUsers: async (query) =>
 				userOptionsOf(
 					(
-						await axios.get(
-							generateOcsUrl('core/autocomplete/get'),
-							{
-								params: {
-									search: query,
-									itemType: ' ',
-									itemId: ' ',
-									'shareTypes[]': 0,
-									limit: 20,
-								},
+						await axios.get(generateOcsUrl('core/autocomplete/get'), {
+							params: {
+								search: query,
+								itemType: ' ',
+								itemId: ' ',
+								'shareTypes[]': 0,
+								limit: 20,
 							},
-						)
+						})
 					)?.data,
 				),
 		}),

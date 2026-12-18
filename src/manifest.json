@@ -1748,7 +1748,7 @@
           {
             "id": "provision-nextcloud-user",
             "label": "Give a Nextcloud user access",
-            "icon": "AccountCheckOutline",
+            "icon": "AccountKeyOutline",
             "handler": "provisionNextcloudUser"
           }
         ],

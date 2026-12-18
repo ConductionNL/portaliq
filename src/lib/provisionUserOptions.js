@@ -15,6 +15,7 @@
  * @param {string} value The stored id.
  * @param {Array<{id: string, label: string}>} options The listed options.
  * @return {{id: string, label: string}|null}
+ * @spec openspec/changes/client-portal-provisioned-accounts/specs/portal-nextcloud-account-login/spec.md
  */
 export function optionFor(value, options) {
 	if (!value) {
@@ -33,15 +34,14 @@ export function optionFor(value, options) {
  *
  * @param {object|string|null} option The chosen option.
  * @return {string}
+ * @spec openspec/changes/client-portal-provisioned-accounts/specs/portal-nextcloud-account-login/spec.md
  */
 export function optionValue(option) {
-	if (option === null || option === undefined) {
-		return ''
-	}
-	if (typeof option === 'string') {
-		return option.trim()
-	}
-	return String(option.id ?? option.label ?? '').trim()
+	const value =
+		typeof option === 'object' && option !== null
+			? (option.id ?? option.label)
+			: option
+	return String(value ?? '').trim()
 }
 
 /**
@@ -49,6 +49,7 @@ export function optionValue(option) {
  *
  * @param {Array<object>} rows The portal objects.
  * @return {Array<{id: string, label: string}>}
+ * @spec openspec/changes/client-portal-provisioned-accounts/specs/portal-nextcloud-account-login/spec.md
  */
 export function portalOptionsOf(rows) {
 	return (rows || [])
@@ -69,6 +70,7 @@ export function portalOptionsOf(rows) {
  *
  * @param {object} answer The OCS answer of /core/autocomplete/get.
  * @return {Array<{id: string, label: string}>}
+ * @spec openspec/changes/client-portal-provisioned-accounts/specs/portal-nextcloud-account-login/spec.md
  */
 export function userOptionsOf(answer) {
 	const rows = answer?.ocs?.data || []

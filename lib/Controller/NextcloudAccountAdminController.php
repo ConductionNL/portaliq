@@ -90,6 +90,37 @@ class NextcloudAccountAdminController extends Controller {
 		bool $verifiedEmail = false,
 		string $audience = 'client',
 	): JSONResponse {
+		$refusal = $this->clerkRefusal();
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		// As on the command: the address is vouched for only when the admin
+		// names it, never the user's own Nextcloud address.
+		if ($verifiedEmail === true && trim($email) === '') {
+			return new JSONResponse(['error' => 'verified_needs_email'], Http::STATUS_BAD_REQUEST);
+		}
+
+		$answer = $this->provisionFor(
+			ask: ['portal' => trim($portal), 'uid' => trim($uid), 'email' => trim($email), 'audience' => trim($audience)],
+			verifiedEmail: $verifiedEmail
+		);
+		if (is_string($answer) === true) {
+			return new JSONResponse(['error' => $answer], self::refusalStatus(refusal: $answer));
+		}
+
+		return new JSONResponse($answer);
+	}//end provision()
+
+	/**
+	 * Why this request may not provision, or null when the signed-in user
+	 * holds `portal.provision`.
+	 *
+	 * @return JSONResponse|null 401 without a session, 403 without the action.
+	 *
+	 * @spec openspec/changes/client-portal-provisioned-accounts/specs/portal-nextcloud-account-login/spec.md
+	 */
+	private function clerkRefusal(): ?JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(['error' => 'not_authenticated'], Http::STATUS_UNAUTHORIZED);
@@ -101,36 +132,34 @@ class NextcloudAccountAdminController extends Controller {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		$email = trim($email);
-		$uid   = trim($uid);
-		// As on the command: the address is vouched for only when the admin
-		// names it, never the user's own Nextcloud address.
-		if ($verifiedEmail === true && $email === '') {
-			return new JSONResponse(['error' => 'verified_needs_email'], Http::STATUS_BAD_REQUEST);
-		}
+		return null;
+	}//end clerkRefusal()
 
-		$audience = trim($audience);
-		if ($audience === '') {
-			$audience = 'client';
-		}
-
-		$answer = $this->provisioner->provision(
+	/**
+	 * Ask the provisioner, as the command does.
+	 *
+	 * @param array{portal: string, uid: string, email: string, audience: string} $ask           The trimmed fields.
+	 * @param bool                                                                 $verifiedEmail Whether the admin vouched for the address.
+	 *
+	 * @return array{subjectRef: string, status: string, isNew: bool}|string The account, or a refusal word.
+	 *
+	 * @spec openspec/changes/client-portal-provisioned-accounts/specs/portal-nextcloud-account-login/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) -- a field of the row, carried as is.
+	 */
+	private function provisionFor(array $ask, bool $verifiedEmail): array|string {
+		return $this->provisioner->provision(
 			appId: AppIdentity::APP_ID,
-			uid: $uid,
-			portal: trim($portal),
-			audience: $audience,
+			uid: $ask['uid'],
+			portal: $ask['portal'],
+			// An empty audience is the command's default, `client`.
+			audience: (['' => 'client'][$ask['audience']] ?? $ask['audience']),
 			organisation: '',
-			email: $email,
-			displayName: (string)($this->users->get($uid)?->getDisplayName() ?? ''),
+			email: $ask['email'],
+			displayName: (string)($this->users->get($ask['uid'])?->getDisplayName() ?? ''),
 			verifiedEmail: $verifiedEmail
 		);
-
-		if (is_string($answer) === true) {
-			return new JSONResponse(['error' => $answer], self::refusalStatus(refusal: $answer));
-		}
-
-		return new JSONResponse($answer);
-	}//end provision()
+	}//end provisionFor()
 
 	/**
 	 * The HTTP status of a provisioner refusal.
@@ -139,6 +168,8 @@ class NextcloudAccountAdminController extends Controller {
 	 *
 	 * @return int 404 for what does not exist, 409 for a conflict, 503 when
 	 *             OpenRegister is away, 400 otherwise.
+	 *
+	 * @spec openspec/changes/client-portal-provisioned-accounts/specs/portal-nextcloud-account-login/spec.md
 	 */
 	private static function refusalStatus(string $refusal): int {
 		return match ($refusal) {
