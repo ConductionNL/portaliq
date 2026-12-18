@@ -2338,6 +2338,7 @@ export default {
 		 * the session is not known yet.
 		 *
 		 * @return {object|null} The sign-in way, or null.
+		 * @spec openspec/specs/portal-form-statements/spec.md#requirement-a-form-can-open-with-an-introduction-page-req-fci-001
 		 */
 		formSignInWayNow() {
 			if (!this.sessionKnown || this.session) {
