@@ -383,7 +383,7 @@ test('the document language follows the portal', () => {
 	assert.match(controller, /private readonly SiteShell \$shell;/)
 	// SiteShell hands the serving portal to SiteShellRequest, which holds the locale to it.
 	const shell = read('lib/Service/SiteShell.php')
-	assert.match(shell, /'locale'\s+=> \$this->site->locale\(portal: \$this->servingPortal\(\)\)/)
+	assert.match(shell, /'locale'\s+=> \$this->site(?:\(\))?->locale\(portal: \$this->servingPortal\(\)\)/)
 	const request = read('lib/Service/SiteShellRequest.php')
 	assert.match(
 		request,
