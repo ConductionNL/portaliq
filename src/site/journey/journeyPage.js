@@ -91,16 +91,58 @@ export function portalJourneyTransport(readToken) {
  * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
  */
 export async function loadJourney(request, fetchImpl = fetch) {
-	const { authBase, journeyId, token } = request
+	const { journeyId, token } = request
 	if (!JOURNEY_ID.test(String(journeyId || ''))) {
-		return { state: 'missing', journey: null }
+		return answerOf('missing')
 	}
 	if (!token) {
-		return { state: 'signIn', journey: null }
+		return answerOf('signIn')
 	}
-	let response
+	const response = await fetchJourney(request, fetchImpl)
+	const failed = failureOf(response)
+	if (failed) {
+		return failed
+	}
+	const body = await response.json().catch(() => null)
+	return readyAnswer(body, journeyId)
+}
+
+/**
+ * The answer for a body: ready when it holds a journey with steps.
+ *
+ * @param {object|null} body The response body.
+ * @param {string} journeyId The journey id.
+ * @return {{state: string, journey: (object|null)}} The answer.
+ */
+function readyAnswer(body, journeyId) {
+	const journey = body && typeof body.journey === 'object' ? body.journey : null
+	const steps = journey ? journey.steps : null
+	if (!Array.isArray(steps) || steps.length === 0) {
+		return answerOf('failed')
+	}
+	return { state: 'ready', journey: { ...journey, id: journeyId } }
+}
+
+/**
+ * An answer without a journey.
+ *
+ * @param {string} state `signIn`, `missing` or `failed`.
+ * @return {{state: string, journey: null}} The answer.
+ */
+function answerOf(state) {
+	return { state, journey: null }
+}
+
+/**
+ * Ask the proxy for the journey; null when the request could not be made.
+ *
+ * @param {{authBase: string, journeyId: string, token: string}} request What to read.
+ * @param {typeof fetch} fetchImpl The fetch to use.
+ * @return {Promise<Response|null>} The response.
+ */
+async function fetchJourney({ authBase, journeyId, token }, fetchImpl) {
 	try {
-		response = await fetchImpl(
+		return await fetchImpl(
 			`${String(authBase || '').replace(/\/$/, '')}/journeys/${encodeURIComponent(journeyId)}`,
 			{
 				headers: {
@@ -110,21 +152,25 @@ export async function loadJourney(request, fetchImpl = fetch) {
 			},
 		)
 	} catch {
-		return { state: 'failed', journey: null }
+		return null
+	}
+}
+
+/**
+ * The answer a response that is not a journey stands for, or null for a 2xx.
+ *
+ * @param {Response|null} response The response.
+ * @return {{state: string, journey: null}|null} The answer.
+ */
+function failureOf(response) {
+	if (!response) {
+		return answerOf('failed')
 	}
 	if (response.status === 401) {
-		return { state: 'signIn', journey: null }
+		return answerOf('signIn')
 	}
 	if (response.status === 403 || response.status === 404) {
-		return { state: 'missing', journey: null }
+		return answerOf('missing')
 	}
-	if (!response.ok) {
-		return { state: 'failed', journey: null }
-	}
-	const body = await response.json().catch(() => null)
-	const journey = body && typeof body.journey === 'object' ? body.journey : null
-	if (!journey || !Array.isArray(journey.steps) || journey.steps.length === 0) {
-		return { state: 'failed', journey: null }
-	}
-	return { state: 'ready', journey: { ...journey, id: journeyId } }
+	return response.ok ? null : answerOf('failed')
 }
