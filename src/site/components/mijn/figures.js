@@ -106,28 +106,48 @@ function whereOf(where) {
  * @return {string|null} The value.
  */
 function meanOf(source, { rows, locale }) {
-	const numbers = rows
-		.map((row) => row?.[source.field])
+	const numbers = numbersIn(rows, source.field)
+	if (numbers.length === 0) {
+		return null
+	}
+	const mean = numbers.reduce((sum, value) => sum + value, 0) / numbers.length
+	return meanText(mean, source.decimals ?? 0, locale) + (source.suffix || '')
+}
+
+/**
+ * The finite numbers of one field over the rows.
+ *
+ * @param {Array<object>} rows The rows.
+ * @param {string} field The field.
+ * @return {Array<number>} The numbers.
+ */
+function numbersIn(rows, field) {
+	return rows
+		.map((row) => row?.[field])
 		.filter(
 			(value) => value !== null && value !== '' && typeof value !== 'boolean',
 		)
 		.map(Number)
 		.filter((value) => Number.isFinite(value))
-	if (numbers.length === 0) {
-		return null
-	}
-	const mean = numbers.reduce((sum, value) => sum + value, 0) / numbers.length
-	const decimals = source.decimals ?? 0
-	let text
+}
+
+/**
+ * A mean as text in the page language, plain when Intl refuses the locale.
+ *
+ * @param {number} mean The mean.
+ * @param {number} decimals The decimals to show.
+ * @param {string} locale The page language.
+ * @return {string} The text.
+ */
+function meanText(mean, decimals, locale) {
 	try {
-		text = new Intl.NumberFormat(locale || 'nl', {
+		return new Intl.NumberFormat(locale || 'nl', {
 			minimumFractionDigits: decimals,
 			maximumFractionDigits: decimals,
 		}).format(mean)
 	} catch {
-		text = mean.toFixed(decimals)
+		return mean.toFixed(decimals)
 	}
-	return text + (source.suffix || '')
 }
 
 /**

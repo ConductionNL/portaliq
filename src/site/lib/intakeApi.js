@@ -730,16 +730,25 @@ export async function fetchFamilyAnswer(conn, sameAddressOnly) {
 		if (!response.ok) {
 			return null
 		}
-		const body = await response.json()
-		if (!Array.isArray(body?.members)) {
-			return null
-		}
-		return {
-			members: body.members,
-			address: typeof body.address === 'string' ? body.address.trim() : '',
-		}
+		return familyOf(await response.json())
 	} catch {
 		return null
+	}
+}
+
+/**
+ * The family answer in a response body.
+ *
+ * @param {object|null} body The parsed response.
+ * @return {{members: Array<object>, address: string}|null} The answer, or null without members.
+ */
+function familyOf(body) {
+	if (!Array.isArray(body?.members)) {
+		return null
+	}
+	return {
+		members: body.members,
+		address: typeof body.address === 'string' ? body.address.trim() : '',
 	}
 }
 

@@ -231,6 +231,22 @@ function stepsOf(form, declared) {
 }
 
 /**
+ * Copy the words the editor wrote over a field's config.
+ *
+ * @param {object} config The field's config, changed in place.
+ * @param {object} words The editor's words for the field.
+ * @return {object} The same config.
+ */
+function withWords(config, words) {
+	for (const key of ['label', 'help', 'placeholder', 'otherLabel', 'widget']) {
+		if (words[key]) {
+			config[key] = words[key]
+		}
+	}
+	return config
+}
+
+/**
  * Put the form's words for one field into the action's field config and options.
  *
  * @param {object} action The contribution's action.
@@ -241,12 +257,7 @@ function stepsOf(form, declared) {
  * @return {void}
  */
 function wordField(action, field, words, configs, providers) {
-	const config = { ...(configs[field] || {}) }
-	for (const key of ['label', 'help', 'placeholder', 'otherLabel', 'widget']) {
-		if (words[key]) {
-			config[key] = words[key]
-		}
-	}
+	const config = withWords({ ...(configs[field] || {}) }, words)
 	const known = offered(action, field)
 	if (known && Array.isArray(words.options)) {
 		const shaped = shapedOptions(known, words.options)
