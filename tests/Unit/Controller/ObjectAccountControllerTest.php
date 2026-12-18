@@ -62,21 +62,39 @@ class ObjectAccountControllerTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * A new account answers the login and the password in the clerk's sentence.
+	 * A new account says the holder gets the set-password mail; no password.
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
 	 *
 	 * @return void
 	 */
-	public function testANewAccountAnswersTheInitialPassword(): void {
+	public function testANewAccountSaysTheInvitationLeft(): void {
 		$this->service->expects($this->once())->method('provision')->willReturn(
-			['subjectRef' => 'fenna@example.org', 'loginName' => 'fenna@example.org', 'initialPassword' => 'secret-1', 'organisationName' => 'Bakkerij De Gouden Korst', 'isNew' => true, 'status' => 'active']
+			['subjectRef' => 'fenna@example.org', 'loginName' => 'fenna@example.org', 'organisationName' => 'Bakkerij De Gouden Korst', 'isNew' => true, 'status' => 'active', 'state' => 'invited']
 		);
 
 		$response = $this->controller()->create(register: 'dossiq', schema: 'kvkCompany', objectId: 'o-1', email: 'fenna@example.org');
 
 		$this->assertSame(200, $response->getStatus());
-		$this->assertStringContainsString('secret-1', $response->getData()['message']);
-		$this->assertStringContainsString('Bakkerij De Gouden Korst', $response->getData()['message']);
-	}//end testANewAccountAnswersTheInitialPassword()
+		$this->assertArrayNotHasKey('initialPassword', $response->getData());
+		$this->assertSame('Bakkerij De Gouden Korst gets an e-mail at fenna@example.org to set a password and sign in to the portal.', $response->getData()['message']);
+	}//end testANewAccountSaysTheInvitationLeft()
+
+	/**
+	 * A mail that did not leave answers 503 mail_not_sent.
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
+	 *
+	 * @return void
+	 */
+	public function testAMailNotSentAnswers503(): void {
+		$this->service->method('provision')->willReturn('mail_not_sent');
+
+		$response = $this->controller()->create(email: 'fenna@example.org');
+
+		$this->assertSame(503, $response->getStatus());
+		$this->assertSame('mail_not_sent', $response->getData()['error']);
+	}//end testAMailNotSentAnswers503()
 
 	/**
 	 * A clerk without the right reaches nothing.
@@ -144,7 +162,7 @@ class ObjectAccountControllerTest extends TestCase {
 	 */
 	public function testAnExistingAccountNamesNoPassword(): void {
 		$this->service->method('provision')->willReturn(
-			['subjectRef' => 'fenna@example.org', 'loginName' => 'fenna@example.org', 'initialPassword' => '', 'organisationName' => 'Bakkerij', 'isNew' => false, 'status' => 'active']
+			['subjectRef' => 'fenna@example.org', 'loginName' => 'fenna@example.org', 'organisationName' => 'Bakkerij', 'isNew' => false, 'status' => 'active', 'state' => 'active']
 		);
 
 		$message = $this->controller()->create(email: 'fenna@example.org')->getData()['message'];

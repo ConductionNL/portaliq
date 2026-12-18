@@ -59,6 +59,7 @@ class ObjectAccountController extends Controller {
 		'not_active'       => Http::STATUS_CONFLICT,
 		'portal_mismatch'  => Http::STATUS_CONFLICT,
 		'mode_not_offered' => Http::STATUS_CONFLICT,
+		'mail_not_sent'    => Http::STATUS_SERVICE_UNAVAILABLE,
 	];
 
 	/**
@@ -180,14 +181,11 @@ class ObjectAccountController extends Controller {
 	private function doneText(array $answer): string {
 		$name = (string)$answer['organisationName'];
 		$login = (string)$answer['loginName'];
-		if ($answer['initialPassword'] === '') {
-			return $this->l->t('%1$s can now sign in to the portal as %2$s, with the password of that account.', [$name, $login]);
+		if (($answer['state'] ?? '') === 'invited') {
+			return $this->l->t('%1$s gets an e-mail at %2$s to set a password and sign in to the portal.', [$name, $login]);
 		}
 
-		return $this->l->t(
-			'Account created for %1$s. Login name: %2$s. Initial password: %3$s. Pass this on once; it is not shown again.',
-			[$name, $login, (string)$answer['initialPassword']]
-		);
+		return $this->l->t('%1$s can now sign in to the portal as %2$s, with the password of that account.', [$name, $login]);
 	}//end doneText()
 
 	/**
@@ -203,6 +201,7 @@ class ObjectAccountController extends Controller {
 			'unknown_object' => $this->l->t('This record cannot be found, or you may not see it.'),
 			'unknown_portal', 'portal_mismatch', 'mode_not_offered' => $this->l->t('The portal does not offer sign-in with an account.'),
 			'conflict', 'not_active' => $this->l->t('Another portal account already uses this e-mail address.'),
+			'mail_not_sent' => $this->l->t('The account exists, but the invitation e-mail was not sent. Try sending it again later.'),
 			default => $this->l->t('The account could not be created.'),
 		};
 	}//end refusalText()

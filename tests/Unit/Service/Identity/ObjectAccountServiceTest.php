@@ -15,6 +15,7 @@ namespace OCA\Portaliq\Tests\Unit\Service\Identity;
 
 use OCA\Portaliq\Kernel\Contracts\NextcloudAccountProvisionerInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface;
+use OCA\Portaliq\Service\Identity\AccountInvitation;
 use OCA\Portaliq\Service\Identity\ObjectAccountService;
 use OCA\Portaliq\Service\PortalObjectReader;
 use OCA\Portaliq\Service\PublishedPortals;
@@ -67,6 +68,9 @@ class ObjectAccountServiceTest extends TestCase {
 	/** @var PortalAccountServiceInterface&MockObject */
 	private PortalAccountServiceInterface $accounts;
 
+	/** @var AccountInvitation&MockObject */
+	private AccountInvitation $invitation;
+
 	/**
 	 * The claims written, by name.
 	 *
@@ -103,7 +107,7 @@ class ObjectAccountServiceTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn($setting);
 
-		return new ObjectAccountService($this->reader, $this->users, $random, $this->provisioner, $this->accounts, $portals, $appConfig, events: $events);
+		return new ObjectAccountService($this->reader, $this->users, $random, $this->provisioner, $this->accounts, $portals, $appConfig, $this->invitation, events: $events);
 	}//end service()
 
 	/**
@@ -118,6 +122,7 @@ class ObjectAccountServiceTest extends TestCase {
 		$this->users = $this->createMock(IUserManager::class);
 		$this->provisioner = $this->createMock(NextcloudAccountProvisionerInterface::class);
 		$this->accounts = $this->createMock(PortalAccountServiceInterface::class);
+		$this->invitation = $this->createMock(AccountInvitation::class);
 	}//end setUp()
 
 	/**
@@ -139,12 +144,16 @@ class ObjectAccountServiceTest extends TestCase {
 		$this->provisioner->expects($this->once())->method('provision')
 			->with('portaliq', 'fenna@example.org', 'mijn-kvk', 'supplier', 'kvk', 'fenna@example.org', 'Fenna Roelofs')
 			->willReturn(['subjectRef' => 'fenna@example.org', 'status' => 'active', 'isNew' => true]);
+		$this->invitation->method('isPending')->with($user)->willReturn(true);
+		$this->invitation->expects($this->once())->method('send')
+			->with($user, ['slug' => 'mijn-kvk', 'organisation' => 'kvk'])->willReturn(true);
 
 		$answer = $this->service()->provision(ask: self::ASK);
 
 		$this->assertIsArray($answer);
 		$this->assertSame('fenna@example.org', $answer['loginName']);
-		$this->assertSame('initial-secret-1', $answer['initialPassword']);
+		$this->assertSame('invited', $answer['state']);
+		$this->assertArrayNotHasKey('initialPassword', $answer);
 		$this->assertSame('Bakkerij De Gouden Korst', $answer['organisationName']);
 		$this->assertSame(
 			[
@@ -213,11 +222,55 @@ class ObjectAccountServiceTest extends TestCase {
 		$this->users->expects($this->never())->method('createUser');
 		$this->provisioner->method('provision')->willReturn(['subjectRef' => 'fenna@example.org', 'status' => 'active', 'isNew' => false]);
 
+		$this->invitation->expects($this->never())->method('send');
+
 		$answer = $this->service()->provision(ask: self::ASK);
 
 		$this->assertIsArray($answer);
-		$this->assertSame('', $answer['initialPassword']);
+		$this->assertSame('active', $answer['state']);
+		$this->assertArrayNotHasKey('initialPassword', $answer);
 	}//end testAnExistingUserGetsNoPassword()
+
+	/**
+	 * An existing user who never signed in gets the set-password mail too.
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
+	 *
+	 * @return void
+	 */
+	public function testAnExistingUserWhoNeverSignedInIsInvited(): void {
+		$this->reader->method('readObjectAsUser')->willReturn(self::OBJECT);
+		$user = $this->createMock(IUser::class);
+		$this->users->method('get')->willReturn($user);
+		$this->provisioner->method('provision')->willReturn(['subjectRef' => 'fenna@example.org', 'status' => 'active', 'isNew' => false]);
+		$this->invitation->method('isPending')->willReturn(true);
+		$this->invitation->expects($this->once())->method('send')->willReturn(true);
+
+		$answer = $this->service()->provision(ask: self::ASK);
+
+		$this->assertIsArray($answer);
+		$this->assertSame('invited', $answer['state']);
+	}//end testAnExistingUserWhoNeverSignedInIsInvited()
+
+	/**
+	 * The mail does not leave: mail_not_sent, and the account stays for a re-send.
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-new-account-holder-sets-their-own-password-from-a-mailed-link-req-pis-obj-005
+	 *
+	 * @return void
+	 */
+	public function testAMailThatDoesNotLeaveAnswersMailNotSent(): void {
+		$this->reader->method('readObjectAsUser')->willReturn(self::OBJECT);
+		$this->users->method('get')->willReturn(null);
+		$user = $this->createMock(IUser::class);
+		$user->expects($this->never())->method('delete');
+		$this->users->method('createUser')->willReturn($user);
+		$this->provisioner->method('provision')->willReturn(['subjectRef' => 'fenna@example.org', 'status' => 'active', 'isNew' => true]);
+		$this->invitation->method('isPending')->willReturn(true);
+		$this->invitation->method('send')->willReturn(false);
+
+		$this->assertSame('mail_not_sent', $this->service()->provision(ask: self::ASK));
+	}//end testAMailThatDoesNotLeaveAnswersMailNotSent()
 
 	/**
 	 * An object the clerk cannot read: nothing is written.
@@ -355,7 +408,7 @@ class ObjectAccountServiceTest extends TestCase {
 		$answer = $this->service(events: $events)->provision(ask: self::ASK);
 
 		$this->assertIsArray($answer);
-		$this->assertSame('/&],#+#)*$', $answer['initialPassword']);
+		$this->assertArrayNotHasKey('initialPassword', $answer);
 	}//end testARefusedRandomPasswordIsReplacedByThePolicysPassword()
 
 	/**
@@ -378,7 +431,7 @@ class ObjectAccountServiceTest extends TestCase {
 		$answer = $this->service(events: $events)->provision(ask: self::ASK);
 
 		$this->assertIsArray($answer);
-		$this->assertSame('initial-secret-1', $answer['initialPassword']);
+		$this->assertArrayNotHasKey('initialPassword', $answer);
 	}//end testAnAcceptedRandomPasswordAsksNoPolicy()
 
 	/**
