@@ -139,7 +139,9 @@ function tabToken() {
  */
 function pagePortal() {
 	try {
-		const value = new URLSearchParams(String(window.location?.search || '')).get('portal')
+		const value = new URLSearchParams(String(window.location?.search || '')).get(
+			'portal',
+		)
 		return typeof value === 'string' ? value.trim() : ''
 	} catch {
 		return ''
