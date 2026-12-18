@@ -115,6 +115,22 @@ export function entryFor(layout, block, app, page) {
 }
 
 /**
+ * The keys each block type takes from its entry on top of the common ones.
+ */
+const APPLIERS = {
+	inbox: applyCountLink,
+	cases: applyCases,
+	tasks: applyTasks,
+	steps: applySteps,
+	documents: applyDocuments,
+	citizenCase: applyCitizenCase,
+	collection: applyCollection,
+	action: applyAction,
+	messages: applyMessages,
+	detail: applyDetail,
+}
+
+/**
  * One block with the portal's entry applied: a known `display` for that
  * block type, a non-empty `label`, a known `place`, and `hidden` or a
  * numeric `order` kept for the page to act on.
@@ -128,20 +144,8 @@ export function laidOut(block, entry, locale) {
 	const changed = { ...block }
 	const part = { changed, block, entry, locale }
 	applyCommon(part)
-	const byType = {
-		inbox: applyCountLink,
-		cases: applyCases,
-		tasks: applyTasks,
-		steps: applySteps,
-		documents: applyDocuments,
-		citizenCase: applyCitizenCase,
-		collection: applyCollection,
-		action: applyAction,
-		messages: applyMessages,
-		detail: applyDetail,
-	}
-	if (byType[block.type]) {
-		byType[block.type](part)
+	if (Object.hasOwn(APPLIERS, block.type)) {
+		APPLIERS[block.type](part)
 	}
 	return changed
 }
@@ -336,7 +340,18 @@ function applyMessages({ changed, entry, locale }) {
  * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
  * @return {void}
  */
-function applyDetail({ changed, entry, locale }) {
+function applyDetail(part) {
+	applyDetailHead(part)
+	applyDetailLists(part)
+}
+
+/**
+ * The row a detail block opens on and its one heading link.
+ *
+ * @param {object} part The block being laid out (`changed`, in place), the layout entry and the page language.
+ * @return {void}
+ */
+function applyDetailHead({ changed, entry, locale }) {
 	if (validRowWhen(entry.opensRow)) {
 		changed.opensRow = {
 			field: entry.opensRow.field,
@@ -347,6 +362,16 @@ function applyDetail({ changed, entry, locale }) {
 	if (link) {
 		changed.link = link
 	}
+}
+
+/**
+ * The fields a detail block leaves out or sets apart, the order and joins of
+ * its facts, and where its link rows lead; each only when it names any.
+ *
+ * @param {object} part The block being laid out (`changed`, in place), the layout entry and the page language.
+ * @return {void}
+ */
+function applyDetailLists({ changed, entry, locale }) {
 	const lists = {
 		omit: omittedFields(entry.omit),
 		fieldOrder: fieldOrderIn(entry.fieldOrder),

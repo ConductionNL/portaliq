@@ -197,6 +197,25 @@ export function inLanguage(render, lang) {
 }
 
 /**
+ * Each translated part of the settings, answering its fields or null when the
+ * translation does not carry it: the intro, the cards beside the form and each
+ * step's button words (board rijkshuisstijl/PtForm), and the confirmation.
+ */
+const SETTINGS_IN = [introIn, asideIn, stepButtonsIn, confirmationOf]
+
+/**
+ * The intro in a language, over the form's own.
+ *
+ * @param {{own: object, words: object}} part The form's own settings and the translation.
+ * @return {{intro: object}|null} The field.
+ */
+function introIn({ own, words }) {
+	return words.intro && typeof words.intro === 'object' && own.intro
+		? { intro: { ...own.intro, ...words.intro } }
+		: null
+}
+
+/**
  * The form's settings in a language: the confirmation text, intro, the cards
  * beside the form, each step's button words and the confirmation.
  *
@@ -206,40 +225,61 @@ export function inLanguage(render, lang) {
  */
 function settingsIn(render, words) {
 	const settings = withText(render.settings || {}, words, ['confirmationText'])
-	const own = render.settings
-	if (words.intro && typeof words.intro === 'object' && own && own.intro) {
-		settings.intro = { ...own.intro, ...words.intro }
+	const part = { settings, own: render.settings || {}, words }
+	for (const rule of SETTINGS_IN) {
+		Object.assign(settings, rule(part))
 	}
-	// The cards beside the form and each step's button words (board rijkshuisstijl/PtForm).
-	if (
-		Array.isArray(words.aside)
-		&& words.aside.length > 0
-		&& own
-		&& Array.isArray(own.aside)
-	) {
-		// A translation carries words only: each card keeps its own numbering and tone.
-		settings.aside = own.aside.map((card, index) =>
-			cardIn(card, words.aside[index]),
-		)
+	return settings
+}
+
+/**
+ * The cards beside the form in a language. A translation carries words only:
+ * each card keeps its own numbering and tone.
+ *
+ * @param {{own: object, words: object}} part The form's own settings and the translation.
+ * @return {{aside: Array<object>}|null} The field.
+ */
+function asideIn({ own, words }) {
+	if (!Array.isArray(words.aside) || words.aside.length === 0) {
+		return null
 	}
+	return Array.isArray(own.aside)
+		? { aside: own.aside.map((card, index) => cardIn(card, words.aside[index])) }
+		: null
+}
+
+/**
+ * Each step's button words in a language.
+ *
+ * @param {{own: object, words: object}} part The form's own settings and the translation.
+ * @return {{stepButtons: object}|null} The field.
+ */
+function stepButtonsIn({ own, words }) {
 	if (
-		words.stepButtons
-		&& typeof words.stepButtons === 'object'
-		&& own
-		&& own.stepButtons
+		!words.stepButtons
+		|| typeof words.stepButtons !== 'object'
+		|| !own.stepButtons
 	) {
-		settings.stepButtons = Object.fromEntries(
+		return null
+	}
+	return {
+		stepButtons: Object.fromEntries(
 			Object.entries(own.stepButtons).map(([id, buttons]) => [
 				id,
 				mergedButtons(buttons, words.stepButtons[id]),
 			]),
-		)
+		),
 	}
-	if (words.confirmation && typeof words.confirmation === 'object') {
-		settings.confirmation = confirmationIn(
-			settings.confirmation,
-			words.confirmation,
-		)
-	}
-	return settings
+}
+
+/**
+ * The confirmation in a language.
+ *
+ * @param {{settings: object, words: object}} part The settings so far and the translation.
+ * @return {{confirmation: object}|null} The field.
+ */
+function confirmationOf({ settings, words }) {
+	return words.confirmation && typeof words.confirmation === 'object'
+		? { confirmation: confirmationIn(settings.confirmation, words.confirmation) }
+		: null
 }

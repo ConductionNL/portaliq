@@ -331,22 +331,27 @@ class NotificationDispatchJob extends QueuedJob {
 
 		$outcome = $run->emailOutcome(sent: $sent, previousStreak: $previousStreak);
 		$this->recordAttempt(run: $run, row: $run->attemptRow(outcome: $outcome));
-		$this->keepFallbackFlag(run: $run, sent: $outcome->isSent(), attempts: $outcome->attempts);
+		$failureStreak = null;
+		if ($outcome->isSent() === false) {
+			$failureStreak = $outcome->attempts;
+		}
+
+		$this->keepFallbackFlag(run: $run, failureStreak: $failureStreak);
 	}//end emailAndRecord()
 
 	/**
 	 * Flag the account after the threshold of consecutive failures, and
 	 * clear the flag after a send that went through.
 	 *
-	 * @param NotificationDispatchRun $run      The dispatch.
-	 * @param bool                    $sent     Whether the e-mail went through.
-	 * @param int                     $attempts The failure streak after the attempt.
+	 * @param NotificationDispatchRun $run           The dispatch.
+	 * @param int|null                $failureStreak The failure streak after the attempt, null when the e-mail went through.
 	 *
 	 * @return void
 	 */
-	private function keepFallbackFlag(NotificationDispatchRun $run, bool $sent, int $attempts): void {
+	private function keepFallbackFlag(NotificationDispatchRun $run, int|null $failureStreak): void {
 		$threshold = $this->failureThreshold();
-		if ($sent === false && $attempts >= $threshold) {
+		$sent      = $failureStreak === null;
+		if ($sent === false && $failureStreak >= $threshold) {
 			$this->flagNeedsAlternativeContact(run: $run, flag: true);
 		} elseif ($sent === true && ($run->account['needsAlternativeContact'] ?? false) === true) {
 			// A working notification just went through — the fallback signal
