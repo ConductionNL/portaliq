@@ -34,7 +34,7 @@
 
 <script>
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
-import { mijnTranslator } from '../../components/mijn/rows.js'
+import { mijnTranslator } from '../../components/mijn/translator.js'
 import ownRows from '../ownRowsMixin.js'
 import { nextWindow, plannedLine } from './maintenance.js'
 

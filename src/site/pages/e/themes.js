@@ -42,7 +42,7 @@ const DONE_TASK_STATES = ['completed', 'cancelled', 'terminated', 'closed']
 export function gather(slug, contributions) {
 	const out = { tasks: [], products: [], cases: [], actions: [] }
 	for (const contribution of Array.isArray(contributions) ? contributions : []) {
-		gatherFrom(out, slug, contribution)
+		gatherFrom(out, { slug, contribution })
 	}
 	return out
 }
@@ -51,10 +51,10 @@ export function gather(slug, contributions) {
  * Adds one contribution's collections and actions of a theme to the gathered.
  *
  * @param {object} out The gathered buckets.
- * @param {string} slug The theme.
- * @param {object} contribution One contribution.
+ * @param {{slug: string, contribution: object}} source The theme and one contribution.
  */
-function gatherFrom(out, slug, contribution) {
+function gatherFrom(out, source) {
+	const { slug, contribution } = source
 	const app = String(contribution?.app || '')
 	for (const collection of themed(contribution?.collections, slug)) {
 		out[bucketOf(collection)].push({ app, collection })
@@ -155,7 +155,7 @@ function metaParts(row, collection) {
 	const days = [collection?.validFromField, collection?.validUntilField]
 	return (collection?.metaFields || [])
 		.filter((field) => !days.includes(field))
-		.map((field) => metaPart(row, collection, field))
+		.map((field) => metaPart(row, { collection, field }))
 		.filter(Boolean)
 }
 
@@ -175,11 +175,11 @@ function hasValueTemplate(config) {
  * One meta field of a product row, after its label, or '' without a value.
  *
  * @param {object} row The product row.
- * @param {object} collection The products collection.
- * @param {string} field The meta field.
+ * @param {{collection: object, field: string}} meta The products collection and the meta field.
  * @return {string} The part.
  */
-function metaPart(row, collection, field) {
+function metaPart(row, meta) {
+	const { collection, field } = meta
 	const value = String(row?.[field] ?? '').trim()
 	if (value === '') {
 		return ''
@@ -521,7 +521,7 @@ export function themesToList(themes) {
  */
 export function themeCaseViews(rows, collection, reading) {
 	return runningCaseRows(rows, collection).map((row) =>
-		themeCaseView(row, collection, reading),
+		themeCaseView(row, { collection, reading }),
 	)
 }
 
@@ -529,11 +529,11 @@ export function themeCaseViews(rows, collection, reading) {
  * The line under a case's title: its number, where it stands, whose turn it is.
  *
  * @param {object} card The case card.
- * @param {boolean} waits Whether the case waits on the resident.
- * @param {(key: string, vars?: object) => string} tr The translator.
+ * @param {{waits: boolean, tr: (key: string, vars?: object) => string}} turn Whether the case waits on the resident, and the translator.
  * @return {string} The line.
  */
-function caseLine(card, waits, tr) {
+function caseLine(card, turn) {
+	const { waits, tr } = turn
 	return [
 		card.number ? `${card.numberLabel} ${card.number}` : '',
 		card.position ? tr('step {current} of {total}', card.position) : '',
@@ -560,11 +560,11 @@ function turnShown(card, waits) {
  * One running case as the board draws it.
  *
  * @param {object} row The case row.
- * @param {object} collection The `cases` collection.
- * @param {object} reading The reading, see `themeCaseViews`.
+ * @param {{collection: object, reading: object}} context The `cases` collection and the reading, see `themeCaseViews`.
  * @return {object} The case view.
  */
-function themeCaseView(row, collection, reading) {
+function themeCaseView(row, context) {
+	const { collection, reading } = context
 	const id = rowId(row)
 	const card = caseCard(row, collection, {
 		...reading,
@@ -576,7 +576,7 @@ function themeCaseView(row, collection, reading) {
 		title: card.title,
 		number: card.number || '',
 		...turnShown(card, waits),
-		line: caseLine(card, waits, reading.tr),
+		line: caseLine(card, { waits, tr: reading.tr }),
 		dueDay: card.dueDay,
 	}
 }
@@ -704,7 +704,9 @@ export function taskView(row, collection, locale = 'nl') {
 		sub: subtitleFieldsOf(collection)
 			.map((field) => [field, row?.[field]])
 			.filter(([, value]) => isSubtitleValue(value))
-			.map(([field, value]) => subtitlePart(field, value, collection, locale))
+			.map(([field, value]) =>
+				subtitlePart(value, { field, collection, locale }),
+			)
 			.join(', '),
 		due: fields.due ? firstDefined(row?.[fields.due]) : '',
 	}
@@ -737,13 +739,12 @@ function isSubtitleValue(value) {
 /**
  * One subtitle value, inside its field's template when it has one.
  *
- * @param {string} field The field.
  * @param {unknown} value The value.
- * @param {object} collection The collection.
- * @param {string} locale The page language.
+ * @param {{field: string, collection: object, locale: string}} subtitle The field, the collection and the page language.
  * @return {string} The part.
  */
-function subtitlePart(field, value, collection, locale) {
+function subtitlePart(value, subtitle) {
+	const { field, collection, locale } = subtitle
 	const config = collection?.fieldConfigs?.[field]
 	const shown = shownValue(value, config, locale)
 	// A template writes the value inside its own words: dossiq's case

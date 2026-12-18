@@ -92,19 +92,36 @@ export function portalJourneyTransport(readToken) {
  */
 export async function loadJourney(request, fetchImpl = fetch) {
 	const { journeyId, token } = request
-	if (!JOURNEY_ID.test(String(journeyId || ''))) {
-		return answerOf('missing')
-	}
-	if (!token) {
-		return answerOf('signIn')
+	const early = answerBeforeFetch(journeyId, token)
+	if (early) {
+		return early
 	}
 	const response = await fetchJourney(request, fetchImpl)
 	const failed = failureOf(response)
 	if (failed) {
 		return failed
 	}
-	const body = await response.json().catch(() => null)
-	return readyAnswer(body, journeyId)
+	return readyAnswer(await bodyOf(response), journeyId)
+}
+
+/**
+ * @param {string} journeyId The journey id asked for.
+ * @param {(string|null)} token The session token.
+ * @return {object|null} The answer that needs no fetch, or null.
+ */
+function answerBeforeFetch(journeyId, token) {
+	if (!JOURNEY_ID.test(String(journeyId || ''))) {
+		return answerOf('missing')
+	}
+	return token ? null : answerOf('signIn')
+}
+
+/**
+ * @param {Response} response The answer.
+ * @return {Promise<object|null>} Its JSON body, or null.
+ */
+function bodyOf(response) {
+	return response.json().catch(() => null)
 }
 
 /**

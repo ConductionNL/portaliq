@@ -20,7 +20,7 @@ import {
 	sizeInWords,
 } from '../src/site/components/mijn/documents.js'
 import { blocks } from '../src/site/components/mijn/index.js'
-import { mijnTranslator } from '../src/site/components/mijn/rows.js'
+import { mijnTranslator } from '../src/site/components/mijn/translator.js'
 import { resolveBlocks } from '../src/site/pages/collections/pageBlocks.js'
 import { instance, inState } from './support/page-instance.mjs'
 import { loadSfc, renderComponent } from './support/render-sfc.mjs'

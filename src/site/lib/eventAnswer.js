@@ -50,15 +50,23 @@ export async function fetchOwnEvent({ base, token, id, fetch }) {
 		if (!response.ok) {
 			return null
 		}
-		const feed = await response.json()
-		return (
-			(Array.isArray(feed) ? feed : []).find(
-				(event) => event && String(event.id ?? '') === String(id),
-			) || null
-		)
+		return eventOf(await response.json(), id)
 	} catch {
 		return null
 	}
+}
+
+/**
+ * @param {*} feed The feed's answer.
+ * @param {string} id The event id.
+ * @return {object|null} The event with that id, or null.
+ */
+function eventOf(feed, id) {
+	const events = Array.isArray(feed) ? feed : []
+	return (
+		events.find((event) => event && String(event.id ?? '') === String(id))
+		|| null
+	)
 }
 
 /**

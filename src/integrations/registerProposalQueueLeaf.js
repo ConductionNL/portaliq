@@ -157,19 +157,59 @@ export const proposalQueueLeafDescriptor = {
  * @return {void}
  */
 export function registerProposalQueueLeaf(globalRef) {
-	const target = globalRef || (typeof window !== 'undefined' ? window : null)
+	const target = globalRef || pageWindow()
 	if (target === null) {
 		return
 	}
 
-	target.OCA = target.OCA || {}
-	target.OCA.OpenRegister = target.OCA.OpenRegister || {}
-	target.OCA.OpenRegister.integrations = target.OCA.OpenRegister.integrations || {
+	const oca = ensured(target, { key: 'OCA', make: plainHolder })
+	const openRegister = ensured(oca, { key: 'OpenRegister', make: plainHolder })
+	ensured(openRegister, { key: 'integrations', make: queueStub }).register(
+		proposalQueueLeafDescriptor,
+	)
+}
+
+/**
+ * The page's window, or null outside a browser.
+ *
+ * @return {object|null} The window.
+ */
+function pageWindow() {
+	return typeof window !== 'undefined' ? window : null
+}
+
+/**
+ * An empty holder.
+ *
+ * @return {object} The holder.
+ */
+function plainHolder() {
+	return {}
+}
+
+/**
+ * Keep a property of a holder, making it when it is not there.
+ *
+ * @param {object} holder The object to keep it on.
+ * @param {{key: string, make: () => object}} slot The property and what makes its value when it is missing.
+ * @return {object} The property's value.
+ */
+function ensured(holder, slot) {
+	holder[slot.key] = holder[slot.key] || slot.make()
+	return holder[slot.key]
+}
+
+/**
+ * The load-order-safe stub that queues registrations until OpenRegister
+ * installs the registry.
+ *
+ * @return {{_queue: Array<object>, register: (entry: object) => void}} The stub.
+ */
+function queueStub() {
+	return {
 		_queue: [],
 		register(entry) {
 			this._queue.push(entry)
 		},
 	}
-
-	target.OCA.OpenRegister.integrations.register(proposalQueueLeafDescriptor)
 }

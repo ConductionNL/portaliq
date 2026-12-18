@@ -407,16 +407,9 @@ function dutchLabel(key, vars = {}) {
  * @spec openspec/changes/archive/2026-11-29-demo-sign-in-beside-the-account/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
  */
 export function signInRoutes(site, ways) {
-	const {
-		authBase,
-		t = dutchLabel,
-		exampleResident = '',
-		demoResidents = [],
-		emailLink = false,
-	} = ways
-	const modes = Array.isArray(site?.authentication?.modes)
-		? site.authentication.modes
-		: []
+	const { authBase, t, exampleResident, demoResidents, emailLink } =
+		withWayDefaults(ways)
+	const modes = modesOf(site)
 	const labels = modeLabels(t, emailLink)
 	const ctx = { site, authBase, t, exampleResident, ...returnQuery(site) }
 	const routes = modes
@@ -426,11 +419,54 @@ export function signInRoutes(site, ways) {
 	// The one-click demo cards (demo-sign-in-beside-the-account): one per
 	// example resident, only where the shell offers them and the portal
 	// signs residents in with their account, as the route requires.
-	const demo = typeof exampleResident === 'string' && exampleResident !== ''
-	if (!demo || !modes.includes('nextcloud')) {
+	if (!offersDemo(exampleResident, modes)) {
 		return routes
 	}
 	return routes.concat(demoRoutes(demoResidents, ctx))
+}
+
+/**
+ * The ways with their defaults.
+ *
+ * @param {object} ways The ways `signInRoutes` takes.
+ * @return {object} The auth base, translator, example set, residents and e-mail link flag.
+ */
+function withWayDefaults(ways) {
+	const {
+		authBase,
+		t = dutchLabel,
+		exampleResident = '',
+		demoResidents = [],
+		emailLink = false,
+	} = ways
+	return { authBase, t, exampleResident, demoResidents, emailLink }
+}
+
+/**
+ * The modes a portal signs in with.
+ *
+ * @param {object|null} site The portal record.
+ * @return {Array<string>} The modes.
+ */
+function modesOf(site) {
+	const modes = site?.authentication?.modes
+	return Array.isArray(modes) ? modes : []
+}
+
+/**
+ * Whether the one-click demo cards show: an example set, and a portal that
+ * signs residents in with their account.
+ *
+ * @param {unknown} exampleResident The example set.
+ * @param {Array<string>} modes The portal's modes.
+ * @return {boolean}
+ */
+function offersDemo(exampleResident, modes) {
+	return (
+		typeof exampleResident === 'string'
+		&& exampleResident !== ''
+		&& modes.includes('nextcloud')
+	)
 }
 
 /**
@@ -492,19 +528,26 @@ function modeLabels(t, emailLink) {
  * @return {{slug: string, scope: string, returnTo: string, query: string}} The parts, and both joined.
  */
 function returnQuery(site) {
-	const slug = site && site.slug ? String(site.slug) : ''
+	const slug = String(site?.slug || '')
 	const scope = slug ? `portal=${encodeURIComponent(slug)}` : ''
-	// Come back to the page the visitor was actually on, not the portal root.
-	const returnTo =
-		typeof window !== 'undefined' && window.location
-			? `returnTo=${encodeURIComponent(window.location.pathname + window.location.search)}`
-			: ''
+	const returnTo = currentPageReturn()
 	return {
 		slug,
 		scope,
 		returnTo,
 		query: [scope, returnTo].filter(Boolean).join('&'),
 	}
+}
+
+/**
+ * Come back to the page the visitor was actually on, not the portal root.
+ *
+ * @return {string} The `returnTo` query part, or ''.
+ */
+function currentPageReturn() {
+	return typeof window !== 'undefined' && window.location
+		? `returnTo=${encodeURIComponent(window.location.pathname + window.location.search)}`
+		: ''
 }
 
 /**
@@ -614,7 +657,26 @@ function demoRoutes(demoResidents, ctx) {
 function demoRoute(resident, { authBase, t, exampleResident, scope, returnTo }) {
 	const name = String(resident.name || '')
 	const card = resident.card || {}
-	const demoQuery = [
+	const demoQuery = demoQueryOf(resident, { exampleResident, scope, returnTo })
+	return {
+		key: `example-resident:${resident.key}`,
+		mode: 'example-resident',
+		label: demoLabel({ card, name }, t),
+		card: demoCard({ card, name }, t),
+		demo: true,
+		href: `${authBase}/session/example-resident?${demoQuery}`,
+	}
+}
+
+/**
+ * The query of one example resident's session link.
+ *
+ * @param {{key: string}} resident The resident.
+ * @param {{exampleResident: string, scope: string, returnTo: string}} parts The set and the query parts.
+ * @return {string} The query.
+ */
+function demoQueryOf(resident, { exampleResident, scope, returnTo }) {
+	return [
 		`id=${encodeURIComponent(exampleResident)}`,
 		resident.key ? `resident=${encodeURIComponent(resident.key)}` : '',
 		scope,
@@ -622,19 +684,36 @@ function demoRoute(resident, { authBase, t, exampleResident, scope, returnTo }) 
 	]
 		.filter(Boolean)
 		.join('&')
+}
+
+/**
+ * The button label of an example resident's card.
+ *
+ * @param {{card: {button?: string}, name: string}} resident The resident's card and name.
+ * @param {(key: string, vars?: object) => string} t The translator.
+ * @return {string} The label.
+ */
+function demoLabel(resident, t) {
+	const name = resident.name
+	return (
+		resident.card.button
+		|| (name
+			? t('Log in as {name}', { name })
+			: t('Log in as the example resident'))
+	)
+}
+
+/**
+ * The title and text of an example resident's card.
+ *
+ * @param {{card: {title?: string, text?: string}, name: string}} resident The resident's card and name.
+ * @param {(key: string, vars?: object) => string} t The translator.
+ * @return {object} The card.
+ */
+function demoCard(resident, t) {
+	const card = resident.card
 	return {
-		key: `example-resident:${resident.key}`,
-		mode: 'example-resident',
-		label:
-			card.button
-			|| (name
-				? t('Log in as {name}', { name })
-				: t('Log in as the example resident')),
-		card: {
-			title: card.title || name || t('Example resident'),
-			...(card.text ? { text: card.text } : {}),
-		},
-		demo: true,
-		href: `${authBase}/session/example-resident?${demoQuery}`,
+		title: card.title || resident.name || t('Example resident'),
+		...(card.text ? { text: card.text } : {}),
 	}
 }

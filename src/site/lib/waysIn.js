@@ -42,6 +42,29 @@ export function leadingZeroBits(bytes) {
 }
 
 /**
+ * The fields of a registration, with their defaults.
+ *
+ * @param {object} request The registration (`email`, `displayName`, `challenge`, `solution`, `contactInvitation`).
+ * @return {object} The fields, in the order the server reads them.
+ */
+function registrationFields(request) {
+	const {
+		email,
+		displayName = '',
+		challenge = {},
+		solution = '',
+		contactInvitation = '',
+	} = request
+	return {
+		email,
+		displayName,
+		contactInvitation,
+		...challengeProof(challenge),
+		solution,
+	}
+}
+
+/**
  * Solve the portal's challenge: the first counter whose
  * `sha256(nonce + ':' + counter)` carries `difficulty` leading zero bits, the
  * check PortalChallengeService::solves() makes on the server.
@@ -61,7 +84,16 @@ export async function solveChallenge(
 	if (!subtle || !nonce) {
 		return ''
 	}
+	return searchCounter({ nonce, difficulty, subtle })
+}
 
+/**
+ * The first counter that solves the challenge, within reach.
+ *
+ * @param {{nonce: string, difficulty: number, subtle: SubtleCrypto}} challenge The challenge and the digest.
+ * @return {Promise<string>} The solution, or '' when none was found in reach.
+ */
+async function searchCounter({ nonce, difficulty, subtle }) {
 	const encoder = new TextEncoder()
 	const limit = 2 ** Math.min(30, Math.max(1, difficulty) + 8)
 	for (let counter = 0; counter < limit; counter++) {
@@ -188,14 +220,24 @@ function shown(value) {
 }
 
 /**
+ * The call that POSTs a JSON body and reads the answer as `{ok, status, error, data}`.
+ *
+ * @param {Function} fetchImpl `fetch`.
+ * @return {function(string, object): Promise<object>} Takes the route and the body.
+ */
+function poster(fetchImpl) {
+	return (url, body) => postJson(fetchImpl, { url, body })
+}
+
+/**
  * POST a JSON body and read the answer as `{ok, status, error, data}`.
  *
- * @param {string} url The route.
- * @param {object} body The body.
  * @param {Function} fetchImpl `fetch`.
+ * @param {{url: string, body: object}} request The route and the body.
  * @return {Promise<object>}
  */
-async function post(url, body, fetchImpl) {
+async function postJson(fetchImpl, request) {
+	const { url, body } = request
 	try {
 		const response = await fetchImpl(url, {
 			method: 'POST',
@@ -259,6 +301,7 @@ export function waysInApi(
 	portal,
 	fetchImpl = (...args) => fetch(...args),
 ) {
+	const post = poster(fetchImpl)
 	return {
 		async challenge(surface) {
 			const query = new URLSearchParams({ surface, portal: portal || '' })
@@ -274,56 +317,33 @@ export function waysInApi(
 				return null
 			}
 		},
-		registerAccount({
-			email,
-			displayName = '',
-			challenge = {},
-			solution = '',
-			honeypot = null,
-			contactInvitation = '',
-		}) {
-			const body = {
-				portal: portal || '',
-				email,
-				displayName,
-				contactInvitation,
-				...challengeProof(challenge),
-				solution,
-			}
-			fillHoneypot(body, honeypot)
-			return post(`${authBase}/identity/register`, body, fetchImpl)
+		registerAccount(request) {
+			const body = { portal: portal || '', ...registrationFields(request) }
+			fillHoneypot(body, request.honeypot ?? null)
+			return post(`${authBase}/identity/register`, body)
 		},
 		async contactInvitationEmail(token) {
-			const answer = await post(
-				`${authBase}/identity/contact-invitation`,
-				{ portal: portal || '', token },
-				fetchImpl,
-			)
+			const answer = await post(`${authBase}/identity/contact-invitation`, {
+				portal: portal || '',
+				token,
+			})
 			return answer.ok ? String(answer.data.email || '') : ''
 		},
 		activateAccount(token) {
-			return post(`${authBase}/identity/activate`, { token }, fetchImpl)
+			return post(`${authBase}/identity/activate`, { token })
 		},
 		requestReferenceLink({ register, schema, caseType, caseReference, email }) {
-			return post(
-				`${authBase}/identity/reference-link`,
-				{
-					portal: portal || '',
-					register,
-					schema,
-					caseType,
-					caseReference,
-					email,
-				},
-				fetchImpl,
-			)
+			return post(`${authBase}/identity/reference-link`, {
+				portal: portal || '',
+				register,
+				schema,
+				caseType,
+				caseReference,
+				email,
+			})
 		},
 		redeemReferenceLink(token) {
-			return post(
-				`${authBase}/identity/reference-link/redeem`,
-				{ token },
-				fetchImpl,
-			)
+			return post(`${authBase}/identity/reference-link/redeem`, { token })
 		},
 		async referenceCase(bearer) {
 			try {
@@ -342,32 +362,23 @@ export function waysInApi(
 			}
 		},
 		requestEmailLink(email) {
-			return post(
-				`${authBase}/identity/email-link`,
-				{ portal: portal || '', email },
-				fetchImpl,
-			)
+			return post(`${authBase}/identity/email-link`, {
+				portal: portal || '',
+				email,
+			})
 		},
 		describeEmailLink(token) {
-			return post(
-				`${authBase}/identity/email-link/describe`,
-				{ token },
-				fetchImpl,
-			)
+			return post(`${authBase}/identity/email-link/describe`, { token })
 		},
 		redeemEmailLink({ token, nonce, email = '' }) {
-			return post(
-				`${authBase}/identity/email-link/redeem`,
-				{ token, nonce, email },
-				fetchImpl,
-			)
+			return post(`${authBase}/identity/email-link/redeem`, {
+				token,
+				nonce,
+				email,
+			})
 		},
 		acceptInvitation(token) {
-			return post(
-				`${authBase}/identity/invitation/accept`,
-				{ token },
-				fetchImpl,
-			)
+			return post(`${authBase}/identity/invitation/accept`, { token })
 		},
 	}
 }

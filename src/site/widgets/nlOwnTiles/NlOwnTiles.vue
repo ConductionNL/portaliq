@@ -62,7 +62,7 @@ import DataBadge from '../../components/mijn/DataBadge.vue'
 import SignInPrompt from '../../components/mijn/SignInPrompt.vue'
 import { dateLocale } from '../../components/mijn/dates.js'
 import { staysInSite } from '../../components/mijn/links.js'
-import { mijnTranslator } from '../../components/mijn/rows.js'
+import { mijnTranslator } from '../../components/mijn/translator.js'
 import { ownCollection, ownRows, ownShell } from '../ownData.js'
 import { authoredTiles, tileItems, tileSources } from './tiles.js'
 

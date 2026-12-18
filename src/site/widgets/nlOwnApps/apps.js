@@ -63,21 +63,20 @@ function isEnabledApp(line) {
  * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-each-app-with-its-version-and-what-is-next-req-ces-005
  */
 export function appItems(apps, tr, dayText) {
-	return apps.map((line, index) => appRow(line, index, tr, dayText))
+	return apps.map((line, index) => appRow(line, { index, tr, dayText }))
 }
 
 /**
  * One installed app as a row of the block.
  *
  * @param {object} line The installed app.
- * @param {number} index Its position, for a key when it has no id.
- * @param {(key: string, vars?: object) => string} tr The translator.
- * @param {(value: string) => string} dayText Formats a day.
+ * @param {{index: number, tr: Function, dayText: Function}} fmt Its position (a key when it has no id), the translator and the day formatter.
  * @return {object} The row.
  */
-function appRow(line, index, tr, dayText) {
+function appRow(line, fmt) {
+	const { index, tr } = fmt
 	const id = String(line.appId ?? '')
-	const { state, tone } = appState(line, tr, dayText)
+	const { state, tone } = appState(line, fmt)
 	return {
 		key: id || `app-${index}`,
 		name: trimmed(line.name) || id,
@@ -120,11 +119,11 @@ function availableText(line, tr) {
  * "Planned" with the day when one is known.
  *
  * @param {object} line The installed app.
- * @param {(key: string, vars?: object) => string} tr The translator.
- * @param {(value: string) => string} dayText Formats a day.
+ * @param {{tr: Function, dayText: Function}} fmt The translator and the day formatter.
  * @return {string} The text.
  */
-function plannedText(line, tr, dayText) {
+function plannedText(line, fmt) {
+	const { tr, dayText } = fmt
 	const day = trimmedAsIs(line.plannedFor)
 	return day !== '' ? tr('Planned {date}', { date: dayText(day) }) : tr('Planned')
 }
@@ -143,13 +142,13 @@ function trimmedAsIs(value) {
  * The state of an app as words and a tone.
  *
  * @param {object} line The installed app.
- * @param {(key: string, vars?: object) => string} tr The translator.
- * @param {(value: string) => string} dayText Formats a day.
+ * @param {{tr: Function, dayText: Function}} fmt The translator and the day formatter.
  * @return {{state: string, tone: string}} The state.
  */
-function appState(line, tr, dayText) {
+function appState(line, fmt) {
+	const { tr } = fmt
 	if (line.state === 'planned') {
-		return { state: plannedText(line, tr, dayText), tone: 'info' }
+		return { state: plannedText(line, fmt), tone: 'info' }
 	}
 	if (line.state === 'trial') {
 		return { state: tr('Trial'), tone: 'info' }

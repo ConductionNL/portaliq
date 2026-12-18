@@ -87,21 +87,29 @@ export function blockNoteFor(notes, where, locale) {
 	if (!canMatch(notes, collection)) {
 		return null
 	}
-	const note = notes.find((candidate) => isBlockNote(candidate, collection, where))
+	const note = notes.find((candidate) => isBlockNote(candidate, where))
 	return noteIn(note, locale)
 }
 
 /**
+ * @param {object|undefined} where The block's collection, app and type.
+ * @param {string} key The entry to read.
+ * @return {string} The entry as text, '' when there is none.
+ */
+function textOfWhere(where, key) {
+	return String(where?.[key] || '')
+}
+
+/**
  * @param {unknown} candidate A note.
- * @param {string} collection The block's collection id.
- * @param {{app?: string, type?: string}} where The block's app and type.
+ * @param {{collection?: string, app?: string, type?: string}} where The block's collection, app and type.
  * @return {boolean} Whether it is a note placed under that block.
  */
-function isBlockNote(candidate, collection, where) {
+function isBlockNote(candidate, where) {
 	return (
 		isNoteObject(candidate)
 		&& isBlockPlace(candidate)
-		&& namesBlock(candidate, collection, where)
+		&& namesBlock(candidate, where)
 	)
 }
 
@@ -141,15 +149,14 @@ function namesApp(candidate, app) {
 
 /**
  * @param {object} candidate A note.
- * @param {string} collection The block's collection id.
- * @param {{app?: string, type?: string}} where The block's app and type.
+ * @param {{collection?: string, app?: string, type?: string}} where The block's collection, app and type.
  * @return {boolean} Whether the note names this collection and, when it says, this type and app.
  */
-function namesBlock(candidate, collection, where) {
+function namesBlock(candidate, where) {
 	return (
-		candidate.collection === collection
+		candidate.collection === textOfWhere(where, 'collection')
 		&& (!candidate.type || candidate.type === where?.type)
-		&& namesApp(candidate, String(where?.app || ''))
+		&& namesApp(candidate, textOfWhere(where, 'app'))
 	)
 }
 
@@ -170,34 +177,31 @@ export function actionNoteFor(notes, where, locale) {
 	if (!canMatch(notes, collection)) {
 		return ''
 	}
-	const note = notes.find((candidate) =>
-		isActionNote(candidate, collection, String(where?.app || '')),
-	)
+	const note = notes.find((candidate) => isActionNote(candidate, where))
 	return note ? wordsIn(note, locale).text : ''
 }
 
 /**
  * @param {unknown} candidate A note.
- * @param {string} collection The block's collection id.
- * @param {string} app The block's app.
+ * @param {{collection?: string, app?: string}} where The block's collection and app.
  * @return {boolean} Whether it is the closing line of that collection's action card.
  */
-function isActionNote(candidate, collection, app) {
+function isActionNote(candidate, where) {
 	return (
 		isNoteObject(candidate)
 		&& candidate.place === 'action'
-		&& candidate.collection === collection
-		&& namesApp(candidate, app)
+		&& candidate.collection === textOfWhere(where, 'collection')
+		&& namesApp(candidate, textOfWhere(where, 'app'))
 	)
 }
 
 /**
  * @param {unknown} candidate A note.
- * @param {Array<{type: string, collection: string}>} blocks The blocks on the page.
- * @param {string} app The contributing app.
+ * @param {{blocks: Array<{type: string, collection: string}>, app: string}} page The blocks on the page and the contributing app.
  * @return {boolean} Whether it is an aside note for a block on the page.
  */
-function isAsideNote(candidate, blocks, app) {
+function isAsideNote(candidate, page) {
+	const { blocks, app } = page
 	return (
 		isNoteObject(candidate)
 		&& candidate.place === 'aside'
@@ -237,7 +241,7 @@ export function asideNotesFor(notes, where, locale) {
 	const app = String(where?.app || '')
 	const blocks = Array.isArray(where?.blocks) ? where.blocks : []
 	return notes
-		.filter((candidate) => isAsideNote(candidate, blocks, app))
+		.filter((candidate) => isAsideNote(candidate, { blocks, app }))
 		.map((note) => noteIn(note, locale))
 		.filter((note) => note !== null)
 }
@@ -738,18 +742,18 @@ function termStart(record, term) {
 
 /**
  * @param {object|null} record The open record.
- * @param {object} term The fields the term runs between.
- * @param {Date} today Today.
+ * @param {{term: object, today: Date}} when The fields the term runs between and today.
  * @return {{from: number, until: number, now: number}|null} The days the term starts, ends and today falls on; null when there is no running term.
  */
-function termRange(record, term, today) {
+function termRange(record, when) {
+	const { term, today } = when
 	if (!isRunningTerm(record, term)) {
 		return null
 	}
 	const from = termStart(record, term)
 	const until = dayOf(record[String(term.until || '')])
 	const now = dayOf(today)
-	return isRange(from, until, now) ? { from, until, now } : null
+	return isRange({ from, until, now }) ? { from, until, now } : null
 }
 
 /**
@@ -767,12 +771,11 @@ function isRunningTerm(record, term) {
 }
 
 /**
- * @param {number|undefined} from The day the term starts.
- * @param {number|null} until The day it ends.
- * @param {number|null} now The day today falls on.
+ * @param {{from: number|undefined, until: number|null, now: number|null}} days The day the term starts, the day it ends and the day today falls on.
  * @return {boolean} Whether all three are days and the term does not end before it starts.
  */
-function isRange(from, until, now) {
+function isRange(days) {
+	const { from, until, now } = days
 	return from !== undefined && until !== null && now !== null && until >= from
 }
 
@@ -792,7 +795,7 @@ function isRange(from, until, now) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-note-in-the-side-column-may-be-filled-from-the-open-record
  */
 export function termValues(record, term, today, locale) {
-	const range = termRange(record, term, today)
+	const range = termRange(record, { term, today })
 	if (range === null) {
 		return {}
 	}
@@ -837,11 +840,11 @@ export function termProgress(record, term, today) {
  * one of them is empty, so the line is left out.
  *
  * @param {string} line The line.
- * @param {Record<string, unknown>} values The values by name.
- * @param {string} locale The page language, for a date in words.
+ * @param {{values: Record<string, unknown>, locale: string}} fill The values by name and the page language, for a date in words.
  * @return {string|null} The filled line.
  */
-function filledLine(line, values, locale) {
+function filledLine(line, fill) {
+	const { values, locale } = fill
 	let empty = false
 	const filled = String(line || '').replace(PLACEHOLDER, (_, name) => {
 		const text = placeholderText(values[name], locale)
@@ -895,20 +898,19 @@ function textOrDay(text, locale) {
  * when the name is. A line without ` | ` fills as any line.
  *
  * @param {string} line The line.
- * @param {Record<string, unknown>} values The values by name.
- * @param {string} locale The page language.
+ * @param {{values: Record<string, unknown>, locale: string}} fill The values by name and the page language.
  * @return {string|null} The filled line.
  */
-function filledPersonLine(line, values, locale) {
+function filledPersonLine(line, fill) {
 	if (!line.includes(' | ')) {
-		return filledLine(line, values, locale)
+		return filledLine(line, fill)
 	}
 	const [head, ...rest] = line.split(' | ')
-	const name = filledLine(head.trim(), values, locale)
+	const name = filledLine(head.trim(), fill)
 	if (name === null || name === '') {
 		return null
 	}
-	const sub = filledLine(rest.join(' | ').trim(), values, locale)
+	const sub = filledLine(rest.join(' | ').trim(), fill)
 	return sub ? `${name} | ${sub}` : `${name} | `
 }
 
@@ -1011,7 +1013,7 @@ function actionField({ note }) {
  */
 function figureNoteField({ note, values, locale }) {
 	const figureNote = note.figureNote
-		? filledLine(note.figureNote, values, locale)
+		? filledLine(note.figureNote, { values, locale })
 		: null
 	return figureNote ? { figureNote } : null
 }
@@ -1039,24 +1041,20 @@ function figureBarFields({ note, record, today }) {
  */
 function recordContext(context) {
 	const given = context === undefined ? {} : context
-	return {
-		locale: contextOr(given, 'locale', 'nl'),
-		viewer: contextOr(given, 'viewer', ''),
-		mandates: contextOr(given, 'mandates', []),
-		address: contextOr(given, 'address', ''),
-		bsn: contextOr(given, 'bsn', ''),
-		today: contextOr(given, 'today', new Date()),
+	const defaults = {
+		locale: 'nl',
+		viewer: '',
+		mandates: [],
+		address: '',
+		bsn: '',
+		today: new Date(),
 	}
-}
-
-/**
- * @param {object} given The context given.
- * @param {string} key The entry.
- * @param {unknown} fallback The value when the entry is undefined.
- * @return {unknown} The entry, or the fallback when it is undefined.
- */
-function contextOr(given, key, fallback) {
-	return given[key] === undefined ? fallback : given[key]
+	return Object.fromEntries(
+		Object.entries(defaults).map(([key, fallback]) => [
+			key,
+			given[key] === undefined ? fallback : given[key],
+		]),
+	)
 }
 
 /**
@@ -1107,7 +1105,7 @@ export function noteForRecord(note, record, context) {
 function recordNote(note, fill) {
 	const { values, locale } = fill
 	const lines = filledLines(note, fill)
-	const figure = note.figure ? filledLine(note.figure, values, locale) : null
+	const figure = note.figure ? filledLine(note.figure, { values, locale }) : null
 	if (lines.length === 0 && !figure) {
 		return null
 	}
@@ -1140,10 +1138,10 @@ function recordNoteBase(note, lines) {
  * @return {Array<string>} The lines.
  */
 function filledLines(note, { values, locale }) {
-	const fill = note.display === 'person' ? filledPersonLine : filledLine
+	const fillLine = note.display === 'person' ? filledPersonLine : filledLine
 	return String(note.text || '')
 		.split('\n')
-		.map((line) => fill(line.trim(), values, locale))
+		.map((line) => fillLine(line.trim(), { values, locale }))
 		.filter((line) => line !== null && line !== '')
 }
 
@@ -1250,12 +1248,14 @@ function noteForViewer(note, { values, locale }) {
 	const kept = text
 		.split('\n')
 		.map((line) => line.trim())
-		.filter((line) => line !== '' && filledLine(line, values, locale) !== null)
+		.filter(
+			(line) => line !== '' && filledLine(line, { values, locale }) !== null,
+		)
 	const out = bareNote(note)
 	if (kept.length === 0) {
 		return emptyNote(out, note)
 	}
-	const lines = kept.map((line) => filledLine(line, values, locale))
+	const lines = kept.map((line) => filledLine(line, { values, locale }))
 	out.text = lines.join('\n')
 	const shaped = withLineShape(out, { display: note.display, lines })
 	return emphasised(shaped, { first: kept[0], values, note })
@@ -1318,11 +1318,11 @@ function isPlainText(note) {
 
 /**
  * @param {string} name The placeholder's name.
- * @param {Record<string, string>} values The values by name.
- * @param {Array<string>} emphasis The placeholders whose values are bold.
+ * @param {{values: Record<string, string>, emphasis: Array<string>}} fill The values by name and the placeholders whose values are bold.
  * @return {{text: string, strong?: boolean}} The value as a part.
  */
-function valuePart(name, values, emphasis) {
+function valuePart(name, fill) {
+	const { values, emphasis } = fill
 	const value = String(values[name] ?? '')
 	return emphasis.includes(name) ? { text: value, strong: true } : { text: value }
 }
@@ -1343,7 +1343,7 @@ function partsOf(line, { values, emphasis }) {
 		if (match.index > at) {
 			parts.push({ text: line.slice(at, match.index) })
 		}
-		parts.push(valuePart(match[1], values, emphasis))
+		parts.push(valuePart(match[1], { values, emphasis }))
 		at = match.index + match[0].length
 	}
 	if (at < line.length) {
@@ -1523,22 +1523,24 @@ function countOf(spec) {
  * @return {number} The count.
  */
 export function countRows(rows, count, today) {
-	return rowsOf(rows, count, today).length
+	return rowsOf(rows, { count, today }).length
 }
 
 /**
  * The rows a count takes (its `where` and `since`), as {@link countRows} counts them.
  *
  * @param {Array<object>} rows The collection's rows.
- * @param {object} count The count.
- * @param {Date} today Today.
+ * @param {{count: object, today: Date}} counted The count and today.
  * @return {Array<object>} The rows.
  */
-function rowsOf(rows, count, today) {
+function rowsOf(rows, counted) {
+	const { count, today } = counted
 	const start = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1)
 	const end = Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 1)
 	return (Array.isArray(rows) ? rows : []).filter(
-		(row) => inWhere(row, count.where) && inSince(row, count.since, start, end),
+		(row) =>
+			inWhere(row, count.where)
+			&& inSince(row, { since: count.since, start, end }),
 	)
 }
 
@@ -1553,12 +1555,11 @@ function inWhere(row, where) {
 
 /**
  * @param {object} row A row.
- * @param {{field: string}|undefined} since The count's `since`.
- * @param {number} start The start of the month, in ms.
- * @param {number} end The start of the next month, in ms.
+ * @param {{since: {field: string}|undefined, start: number, end: number}} month The count's `since`, the start of the month and the start of the next month, in ms.
  * @return {boolean} Whether the row falls in the month, or there is no filter.
  */
-function inSince(row, since, start, end) {
+function inSince(row, month) {
+	const { since, start, end } = month
 	if (!since) {
 		return true
 	}
@@ -1579,7 +1580,7 @@ function inSince(row, since, start, end) {
  * @spec openspec/changes/aside-note-average-duration/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-mean-time-between-two-moments-of-its-rows
  */
 export function averageMinutes(rows, average, count, today) {
-	const spans = rowsOf(rows, count, today)
+	const spans = rowsOf(rows, { count, today })
 		.map(
 			(row) =>
 				Date.parse(String(row?.[average.to] ?? ''))
@@ -1654,7 +1655,7 @@ function daysText(minutes, hour) {
  * @spec openspec/changes/aside-note-mean/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-show-the-mean-of-a-number-of-its-rows
  */
 export function meanText(rows, mean, count, today, locale = '') {
-	const values = rowsOf(rows, count, today)
+	const values = rowsOf(rows, { count, today })
 		.map((row) => row?.[mean.field])
 		.filter((value) => typeof value === 'number' && Number.isFinite(value))
 	if (values.length === 0) {

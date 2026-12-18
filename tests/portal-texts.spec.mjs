@@ -56,7 +56,7 @@ test('without texts the site translator is handed back as it is', () => {
 })
 
 test('the own area\'s strings follow the portal\'s words too, and a je-portal writes no u', async () => {
-	const { mijnTranslator } = await import('../src/site/components/mijn/rows.js')
+	const { mijnTranslator } = await import('../src/site/components/mijn/translator.js')
 	const texts = site('mijn-zuidwaard').portal.texts
 	const t = mijnTranslator(withPortalTexts(createTranslator('nl'), texts, 'nl'), 'nl')
 	assert.equal(t('What you still have to do'), 'Wat je nog moet doen')
@@ -114,7 +114,7 @@ test('a je-portal words every u-string of the own area', async () => {
 			assert.ok(typeof texts[key] === 'string' && texts[key] !== '', `${slug} has no je wording for: ${key}`)
 		}
 	}
-	const { mijnTranslator } = await import('../src/site/components/mijn/rows.js')
+	const { mijnTranslator } = await import('../src/site/components/mijn/translator.js')
 	const t = mijnTranslator(withPortalTexts(createTranslator('nl'), site('mijn-zuidwaard').portal.texts, 'nl'), 'nl')
 	assert.equal(t('You have nothing to do right now.'), 'Je hoeft nu niets te doen.')
 	assert.equal(t('You have no messages yet.'), 'Je hebt nog geen berichten.')

@@ -292,7 +292,7 @@
 <script>
 import DataBadge from './DataBadge.vue'
 import { caseSegments } from './cases.js'
-import { siteHref } from './rows.js'
+import { siteHref } from './siteHref.js'
 
 /** The displays besides the Den Haag folder card. */
 const DISPLAYS = ['', 'compact', 'folder', 'row', 'tile']

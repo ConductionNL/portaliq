@@ -193,13 +193,9 @@ import {
 } from '../../pages/inbox/inbox.js'
 import { messageRoute, senderOf } from '../../pages/inbox/message.js'
 import { dayInWords } from './cases.js'
-import {
-	inboxCount,
-	inboxRows,
-	mijnTranslator,
-	receivedInWords,
-	siteHref,
-} from './rows.js'
+import { inboxCount, inboxRows, receivedInWords } from './rows.js'
+import { siteHref } from './siteHref.js'
+import { mijnTranslator } from './translator.js'
 
 import '@utrecht/button-css/dist/index.css'
 

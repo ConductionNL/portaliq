@@ -517,7 +517,8 @@ import {
 	sessionStore,
 } from '../../pages/inbox/inbox.js'
 import { fileLine } from '../mijn/documents.js'
-import { mijnTranslator, siteHref } from '../mijn/rows.js'
+import { siteHref } from '../mijn/siteHref.js'
+import { mijnTranslator } from '../mijn/translator.js'
 import { caseActionsView, onCaseTarget } from './caseActions.js'
 
 export default {

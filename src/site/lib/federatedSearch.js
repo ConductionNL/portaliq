@@ -76,7 +76,7 @@ export function buildRequestUrl(state, ranking = RANKING) {
 	url.searchParams.set('_limit', String(state.pageSize))
 	url.searchParams.set('_page', String(state.page))
 
-	setSearchTerm(url.searchParams, state, ranking)
+	setSearchTerm(url.searchParams, { state, ranking })
 	setFacetsAndFilters(url.searchParams, state)
 	setPeriod(url.searchParams, state)
 	setOrder(url.searchParams, state)
@@ -88,11 +88,11 @@ export function buildRequestUrl(state, ranking = RANKING) {
  * The free-text term and the options that travel with it.
  *
  * @param {URLSearchParams} params The request's parameters.
- * @param {object} state The search state.
- * @param {object} ranking The ranking declaration.
+ * @param {{state: object, ranking: object}} search The search state and the ranking declaration.
  * @return {void}
  */
-function setSearchTerm(params, state, ranking) {
+function setSearchTerm(params, search) {
+	const { state, ranking } = search
 	// An empty term is OMITTED rather than sent as `_search=`. The two are not
 	// the same request: one asks for everything, the other asks the backend to
 	// match the empty string, and which of those a given backend does is not
@@ -141,10 +141,10 @@ function setFacetsAndFilters(params, state) {
 	}
 
 	const selected = state.facets || { [fields[0]]: state.selectedFacets || [] }
-	appendSelected(params, fields, selected)
+	appendSelected(params, { fields, selected })
 
 	for (const [field, values] of Object.entries(locked)) {
-		appendAll(params, field, values)
+		appendAll(params, { field, values })
 	}
 }
 
@@ -152,13 +152,12 @@ function setFacetsAndFilters(params, state) {
  * Append the ticked values of each facet field.
  *
  * @param {URLSearchParams} params The request's parameters.
- * @param {Array<string>} fields The facet fields.
- * @param {object} selected The ticked values per field.
+ * @param {{fields: Array<string>, selected: object}} facets The facet fields and the ticked values per field.
  * @return {void}
  */
-function appendSelected(params, fields, selected) {
-	for (const field of fields) {
-		appendAll(params, field, selected[field] || [])
+function appendSelected(params, facets) {
+	for (const field of facets.fields) {
+		appendAll(params, { field, values: facets.selected[field] || [] })
 	}
 }
 
@@ -166,13 +165,12 @@ function appendSelected(params, fields, selected) {
  * Append every value under one field.
  *
  * @param {URLSearchParams} params The request's parameters.
- * @param {string} field The field.
- * @param {Array<string>} values The values.
+ * @param {{field: string, values: Array<string>}} entry The field and its values.
  * @return {void}
  */
-function appendAll(params, field, values) {
-	for (const value of values) {
-		params.append(field, value)
+function appendAll(params, entry) {
+	for (const value of entry.values) {
+		params.append(entry.field, value)
 	}
 }
 

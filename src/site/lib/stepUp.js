@@ -27,6 +27,19 @@ const PROVIDER_NAMES = Object.freeze({
 })
 
 /**
+ * Split a text at the first mark: what lies before it, and the mark with
+ * what follows it ('' when there is none).
+ *
+ * @param {string} text The text.
+ * @param {string} mark The mark.
+ * @return {[string, string]} The two parts.
+ */
+function splitAt(text, mark) {
+	const at = text.indexOf(mark)
+	return at === -1 ? [text, ''] : [text.slice(0, at), text.slice(at)]
+}
+
+/**
  * Set the `returnTo` of a sign-in link to the page on screen. The routes are
  * built once, when the site loads, so their `returnTo` is the page the
  * visitor arrived on, not the page they asked a higher login from.
@@ -41,12 +54,10 @@ export function withReturnTo(href, back) {
 	if (link === '' || typeof back !== 'string' || !back.startsWith('/')) {
 		return link
 	}
-	const hashAt = link.indexOf('#')
-	const hash = hashAt === -1 ? '' : link.slice(hashAt)
-	const bare = hashAt === -1 ? link : link.slice(0, hashAt)
-	const queryAt = bare.indexOf('?')
-	const path = queryAt === -1 ? bare : bare.slice(0, queryAt)
-	const params = (queryAt === -1 ? '' : bare.slice(queryAt + 1))
+	const [bare, hash] = splitAt(link, '#')
+	const [path, rawQuery] = splitAt(bare, '?')
+	const params = rawQuery
+		.slice(1)
 		.split('&')
 		.filter((part) => part !== '' && !part.startsWith('returnTo='))
 	params.push(`returnTo=${encodeURIComponent(back)}`)

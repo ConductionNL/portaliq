@@ -22,24 +22,22 @@ const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/
  * Whether a number lies between two limits, both included.
  *
  * @param {number} n The number.
- * @param {number} low The lowest allowed.
- * @param {number} high The highest allowed.
+ * @param {[number, number]} limits The lowest and the highest allowed.
  * @return {boolean} True when it does.
  */
-function isInRange(n, low, high) {
-	return n >= low && n <= high
+function isInRange(n, limits) {
+	return n >= limits[0] && n <= limits[1]
 }
 
 /**
  * Whether three numbers make a real calendar date.
  *
- * @param {number} day The day.
- * @param {number} month The month, 1 to 12.
- * @param {number} year The year, four digits.
+ * @param {{day: number, month: number, year: number}} parts The day, the month (1 to 12) and the year (four digits).
  * @return {boolean} True for a date that exists.
  */
-function realDate(day, month, year) {
-	if (!isInRange(year, 1000, 9999) || !isInRange(month, 1, 12) || day < 1) {
+function realDate(parts) {
+	const { day, month, year } = parts
+	if (!isInRange(year, [1000, 9999]) || !isInRange(month, [1, 12]) || day < 1) {
 		return false
 	}
 	const date = new Date(Date.UTC(year, month - 1, day))
@@ -79,7 +77,7 @@ export function dateValue(day, month, year) {
 	const [d, m, y] = parts
 	if ([d, m, y].every((part) => /^\d+$/.test(part)) && y.length === 4) {
 		const [dn, mn, yn] = [Number(d), Number(m), Number(y)]
-		if (realDate(dn, mn, yn)) {
+		if (realDate({ day: dn, month: mn, year: yn })) {
 			return `${y}-${String(mn).padStart(2, '0')}-${String(dn).padStart(2, '0')}`
 		}
 	}
@@ -165,7 +163,14 @@ export function dateProblem(value) {
 		return false
 	}
 	const iso = ISO_DATE.exec(text)
-	return !(iso && realDate(Number(iso[3]), Number(iso[2]), Number(iso[1])))
+	if (!iso) {
+		return true
+	}
+	return !realDate({
+		day: Number(iso[3]),
+		month: Number(iso[2]),
+		year: Number(iso[1]),
+	})
 }
 
 /**
@@ -883,8 +888,7 @@ export function showsChoiceCards(field) {
  */
 export function choiceCardOptions(field) {
 	const options = field && Array.isArray(field.options) ? field.options : []
-	const lines = (field && field.optionDescriptions) || {}
-	return options.map((option) => choiceCard(field, option, lines))
+	return options.map((option) => choiceCard(field, option))
 }
 
 /**
@@ -892,10 +896,10 @@ export function choiceCardOptions(field) {
  *
  * @param {object} field One declared form field.
  * @param {unknown} option A plain value or an object `{value, label, description}`.
- * @param {Record<string, string>} lines The field's `optionDescriptions`.
  * @return {{value: string, label: string, description: string}} The card.
  */
-function choiceCard(field, option, lines) {
+function choiceCard(field, option) {
+	const lines = (field && field.optionDescriptions) || {}
 	if (option !== null && typeof option === 'object') {
 		return objectCard(option, lines)
 	}

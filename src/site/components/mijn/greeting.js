@@ -281,11 +281,11 @@ function factsOf(session) {
  * The rows of the company card that have a key, a label and a value.
  *
  * @param {Array<object>} rows The card's rows.
- * @param {object} facts The session's facts.
- * @param {(map: object, fallback: string) => string} inLanguage Picks a text in the page language.
+ * @param {{facts: object, inLanguage: (map: object, fallback: string) => string}} context The session's facts and the picker of a text in the page language.
  * @return {Array<{key: string, label: string, value: string}>} The rows to show.
  */
-function cardRows(rows, facts, inLanguage) {
+function cardRows(rows, context) {
+	const { facts, inLanguage } = context
 	return rows
 		.map((row) => {
 			const fact = String(row?.fact || '')
@@ -360,7 +360,7 @@ export function organisationCardFor(card, session, locale) {
 	const lang = String(locale || '')
 	const inLanguage = languagePicker(lang)
 	const facts = factsOf(session)
-	const rows = cardRows(card.rows, facts, inLanguage)
+	const rows = cardRows(card.rows, { facts, inLanguage })
 	const title = inLanguage(card.titles, card.title)
 	if (title === '' || rows.length === 0) {
 		return null
@@ -461,11 +461,11 @@ export function overviewAsideFor(blocks, locale) {
 
 /**
  * @param {object} texts The text per language.
- * @param {string} lang The page language.
- * @param {string} base The language without its region.
+ * @param {{lang: string, base: string}} names The page language and the language without its region.
  * @return {string} The text for the language, else for its region-less language.
  */
-function textFor(texts, lang, base) {
+function textFor(texts, names) {
+	const { lang, base } = names
 	return texts[lang] || texts[base]
 }
 
@@ -477,7 +477,7 @@ function languagePicker(lang) {
 	const base = lang.split('-')[0]
 	return (map, fallback) => {
 		const texts = map && typeof map === 'object' ? map : {}
-		return String(textFor(texts, lang, base) || fallback || '').trim()
+		return String(textFor(texts, { lang, base }) || fallback || '').trim()
 	}
 }
 
@@ -536,20 +536,19 @@ export function greetingLinePartsFor(line, session, names) {
 			parts.push({ text: rest, strong: false })
 			break
 		}
-		parts.push(...partsBefore(rest, at, hit))
+		parts.push(...partsBefore(rest.slice(0, at), hit))
 		rest = rest.slice(at + hit.length)
 	}
 	return parts
 }
 
 /**
- * @param {string} rest The line still to cut.
- * @param {number} at Where the first value starts.
+ * @param {string} plain The plain text before the first value.
  * @param {string} hit The value.
  * @return {Array<{text: string, strong: boolean}>} The plain text before the value, if any, and the value in bold.
  */
-function partsBefore(rest, at, hit) {
-	const before = at > 0 ? [{ text: rest.slice(0, at), strong: false }] : []
+function partsBefore(plain, hit) {
+	const before = plain !== '' ? [{ text: plain, strong: false }] : []
 	return [...before, { text: hit, strong: true }]
 }
 
@@ -608,7 +607,7 @@ export function greetingCountsFor(clauses, cases, locale) {
 	const lang = String(locale || 'nl')
 	const base = lang.split('-')[0]
 	const parts = clauses
-		.map((clause) => clauseText(clause, counters, lang, base))
+		.map((clause) => clauseText(clause, { counters, lang, base }))
 		.filter((text) => text !== '')
 	return sentenceOf(parts, base || 'nl')
 }
@@ -656,7 +655,7 @@ function greetingCounters(cases) {
 			all.filter(
 				(row) =>
 					!isClosedCase(row, collection)
-					&& waitsOn(row, collection, yourTurn),
+					&& waitsOn(row, { collection, yourTurn }),
 			).length,
 		unread: () => Math.max(0, Math.floor(Number(unread) || 0)),
 	}
@@ -666,19 +665,18 @@ function greetingCounters(cases) {
  * One clause of the counted sentence, or '' when its count is zero.
  *
  * @param {object} clause The clause (`count`, `labels`).
- * @param {Object<string, function(): number>} counters The counters.
- * @param {string} lang The page language.
- * @param {string} base The language without its region.
+ * @param {{counters: Object<string, function(): number>, lang: string, base: string}} context The counters, the page language and the language without its region.
  * @return {string} The clause text.
  */
-function clauseText(clause, counters, lang, base) {
+function clauseText(clause, context) {
+	const { counters, lang, base } = context
 	const named = clause || {}
 	const counter = counters[named.count]
 	const count = counter ? counter() : 0
 	if (count === 0) {
 		return ''
 	}
-	return countedWording(wordingOf(named, lang, base), count)
+	return countedWording(wordingOf(named, { lang, base }), count)
 }
 
 /**
@@ -698,11 +696,11 @@ function countedWording(wording, count) {
  * language, else the clause itself.
  *
  * @param {object} clause The clause (`labels`).
- * @param {string} lang The page language.
- * @param {string} base The language without its region.
+ * @param {{lang: string, base: string}} names The page language and the language without its region.
  * @return {object} The wording (`one`, `other`).
  */
-function wordingOf(clause, lang, base) {
+function wordingOf(clause, names) {
+	const { lang, base } = names
 	const labels =
 		clause.labels && typeof clause.labels === 'object' ? clause.labels : {}
 	return labels[lang] || labels[base] || clause
@@ -730,11 +728,11 @@ function listOf(parts, locale) {
  * Whether a case waits on the person: its turn value is one of `yourTurn`.
  *
  * @param {object} row The case row.
- * @param {object|null} collection The collection (`turnField`).
- * @param {Array<string>} yourTurn The turn values.
+ * @param {{collection: object|null, yourTurn: Array<string>}} turn The collection (`turnField`) and the turn values.
  * @return {boolean}
  */
-function waitsOn(row, collection, yourTurn) {
+function waitsOn(row, turn) {
+	const { collection, yourTurn } = turn
 	const value = collection?.turnField ? row?.[collection.turnField] : undefined
 	return (
 		Array.isArray(yourTurn)

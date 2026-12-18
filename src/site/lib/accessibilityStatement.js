@@ -42,18 +42,40 @@ export function isStatementRoute(route) {
  */
 export function withStatementLink(links, label, columns = []) {
 	const list = Array.isArray(links) ? links : []
-	const hrefs = [
+	const present = linkedHrefs(list, columns).some(isStatementHref)
+	return present ? list : [...list, { label, href: STATEMENT_ROUTE }]
+}
+
+/**
+ * @param {unknown} value A value.
+ * @return {Array} The value when it is an array, else an empty array.
+ */
+function asArray(value) {
+	return Array.isArray(value) ? value : []
+}
+
+/**
+ * @param {Array<{href?: string}>} list The legal links.
+ * @param {Array<{items?: Array<{link?: string}>}>} columns The footer's link columns.
+ * @return {Array<string|undefined>} Every address the footer links to.
+ */
+function linkedHrefs(list, columns) {
+	return [
 		...list.map((item) => item?.href),
-		...(Array.isArray(columns) ? columns : []).flatMap((menu) =>
-			(Array.isArray(menu?.items) ? menu.items : []).map((item) => item?.link),
+		...asArray(columns).flatMap((menu) =>
+			asArray(menu?.items).map((item) => item?.link),
 		),
 	]
-	const present = hrefs.some((href) =>
-		String(href || '')
-			.replace(/\/+$/, '')
-			.endsWith(STATEMENT_ROUTE),
-	)
-	return present ? list : [...list, { label, href: STATEMENT_ROUTE }]
+}
+
+/**
+ * @param {unknown} href A link address.
+ * @return {boolean} True when it ends at the statement's route.
+ */
+function isStatementHref(href) {
+	return String(href || '')
+		.replace(/\/+$/, '')
+		.endsWith(STATEMENT_ROUTE)
 }
 
 /**

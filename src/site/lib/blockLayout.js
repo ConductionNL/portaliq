@@ -93,13 +93,14 @@ function textOf(value) {
  * line with `line` and `lines`.
  *
  * @param {object} entry The layout entry.
- * @param {string} locale The page language.
- * @param {string} one The key of the text (`label`).
- * @param {string} many The key of the text per language (`labels`).
+ * @param {{locale: string, one?: string}} ask The page language and the key of the text (`label`; the key per language adds an s).
  * @return {string} The text, or ''.
  */
-function labelIn(entry, locale, one = 'label', many = 'labels') {
-	return String(textOf(ownIn(entry[many], locale)) || entry[one] || '').trim()
+function labelIn(entry, ask) {
+	const one = ask.one || 'label'
+	return String(
+		textOf(ownIn(entry[`${one}s`], ask.locale)) || entry[one] || '',
+	).trim()
 }
 
 /**
@@ -124,7 +125,7 @@ export function entryFor(layout, block, app, page) {
 	if (!Array.isArray(layout) || !block || typeof block !== 'object') {
 		return null
 	}
-	return layout.find((entry) => entryMatches(entry, block, app, page)) || null
+	return layout.find((entry) => entryMatches(entry, { block, app, page })) || null
 }
 
 /**
@@ -145,12 +146,14 @@ function sameBlock(entry, block) {
  * Whether the entry's optional `app` and `page` allow this app and page.
  *
  * @param {object} entry The layout entry.
- * @param {string} app The contributing app.
- * @param {string} page The page id.
+ * @param {{app: string, page: string}} scope The contributing app and the page id.
  * @return {boolean} True when neither names another one.
  */
-function sameScope(entry, app, page) {
-	return (!entry.app || entry.app === app) && (!entry.page || entry.page === page)
+function sameScope(entry, scope) {
+	return (
+		(!entry.app || entry.app === scope.app)
+		&& (!entry.page || entry.page === scope.page)
+	)
 }
 
 /**
@@ -172,17 +175,16 @@ function sameDisplay(entry, block) {
  * Whether one layout entry lays out the block.
  *
  * @param {*} entry The layout entry.
- * @param {object} block The page block.
- * @param {string} app The contributing app.
- * @param {string} page The page id.
+ * @param {{block: object, app: string, page: string}} where The page block, the contributing app and the page id.
  * @return {boolean} True when it does.
  */
-function entryMatches(entry, block, app, page) {
+function entryMatches(entry, where) {
+	const { block, app, page } = where
 	return (
 		Boolean(entry)
 		&& typeof entry === 'object'
 		&& sameBlock(entry, block)
-		&& sameScope(entry, app, page)
+		&& sameScope(entry, { app, page })
 		&& sameDisplay(entry, block)
 	)
 }
@@ -228,13 +230,17 @@ export function laidOut(block, entry, locale) {
  * line, place, hidden and order.
  *
  * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
+ * @param part.changed
+ * @param part.block
+ * @param part.entry
+ * @param part.locale
  * @return {void}
  */
 function applyCommon({ changed, block, entry, locale }) {
 	if ((DISPLAYS[block.type] || []).includes(entry.display)) {
 		changed.display = entry.display
 	}
-	const label = labelIn(entry, locale)
+	const label = labelIn(entry, { locale })
 	if (label !== '') {
 		changed.label = label
 	}
@@ -244,7 +250,7 @@ function applyCommon({ changed, block, entry, locale }) {
 		changed.label = ''
 	}
 	// One line under each item, filled from its record by the block.
-	const line = labelIn(entry, locale, 'line', 'lines')
+	const line = labelIn(entry, { locale, one: 'line' })
 	if (line !== '') {
 		changed.line = line
 	}
@@ -264,6 +270,8 @@ function applyCommon({ changed, block, entry, locale }) {
  * rijkshuisstijl/PtOverview: 'Alle berichten (14)', 'Alle zaken (5)').
  *
  * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
+ * @param part.changed
+ * @param part.entry
  * @return {void}
  */
 function applyCountLink({ changed, entry }) {
@@ -277,6 +285,8 @@ function applyCountLink({ changed, entry }) {
  * (`false` lists the closed cases too, after the open ones).
  *
  * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
+ * @param part.changed
+ * @param part.entry
  * @return {void}
  */
 function applyCases({ changed, entry }) {
@@ -292,6 +302,8 @@ function applyCases({ changed, entry }) {
  * reads as done (`doneWhen`, tasks-checklist-display).
  *
  * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
+ * @param part.changed
+ * @param part.entry
  * @return {void}
  */
 function applyTasks({ changed, entry }) {
@@ -314,13 +326,16 @@ function applyTasks({ changed, entry }) {
  * beside its heading with `{done}` and `{total}`.
  *
  * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
+ * @param part.changed
+ * @param part.entry
+ * @param part.locale
  * @return {void}
  */
 function applySteps({ changed, entry, locale }) {
 	if (entry.reached === true) {
 		changed.reached = true
 	}
-	const count = labelIn(entry, locale, 'count', 'counts')
+	const count = labelIn(entry, { locale, one: 'count' })
 	if (count !== '') {
 		changed.count = count
 	}
@@ -330,6 +345,8 @@ function applySteps({ changed, entry, locale }) {
  * A documents block without its add button.
  *
  * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
+ * @param part.changed
+ * @param part.entry
  * @return {void}
  */
 function applyDocuments({ changed, entry }) {
@@ -342,6 +359,8 @@ function applyDocuments({ changed, entry }) {
  * A case block without its withdraw button.
  *
  * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
+ * @param part.changed
+ * @param part.entry
  * @return {void}
  */
 function applyCitizenCase({ changed, entry }) {
@@ -355,6 +374,9 @@ function applyCitizenCase({ changed, entry }) {
  * list, how its rows read.
  *
  * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
+ * @param part.changed
+ * @param part.entry
+ * @param part.locale
  * @return {void}
  */
 function applyCollection({ changed, entry, locale }) {
@@ -376,6 +398,9 @@ function applyCollection({ changed, entry, locale }) {
  * portal's own steps and words.
  *
  * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
+ * @param part.changed
+ * @param part.entry
+ * @param part.locale
  * @return {void}
  */
 function applyAction({ changed, entry, locale }) {
@@ -393,13 +418,16 @@ function applyAction({ changed, entry, locale }) {
  * its own label in the page language.
  *
  * @param {object} part The block being laid out (`changed`, in place), the page block, the layout entry and the page language.
+ * @param part.changed
+ * @param part.entry
+ * @param part.locale
  * @return {void}
  */
 function applyMessages({ changed, entry, locale }) {
 	if (entry.askOpen === true) {
 		changed.askOpen = true
 	}
-	const askLabel = labelIn(entry, locale, 'askLabel', 'askLabels')
+	const askLabel = labelIn(entry, { locale, one: 'askLabel' })
 	if (askLabel !== '') {
 		changed.askLabel = askLabel
 	}
@@ -423,6 +451,9 @@ function applyDetail(part) {
  * The row a detail block opens on and its one heading link.
  *
  * @param {object} part The block being laid out (`changed`, in place), the layout entry and the page language.
+ * @param part.changed
+ * @param part.entry
+ * @param part.locale
  * @return {void}
  */
 function applyDetailHead({ changed, entry, locale }) {
@@ -443,6 +474,9 @@ function applyDetailHead({ changed, entry, locale }) {
  * of its facts; each only when the entry names any.
  *
  * @param {object} part The block being laid out (`changed`, in place), the layout entry and the page language.
+ * @param part.changed
+ * @param part.entry
+ * @param part.locale
  * @return {void}
  */
 function applyDetailLists({ changed, entry, locale }) {
@@ -463,6 +497,8 @@ function applyDetailLists({ changed, entry, locale }) {
  * Where a detail block's link rows lead, only when the entry names any.
  *
  * @param {object} part The block being laid out (`changed`, in place) and the layout entry.
+ * @param part.changed
+ * @param part.entry
  * @return {void}
  */
 function applyDetailRoutes({ changed, entry }) {
@@ -527,14 +563,13 @@ export function fieldOrderIn(order) {
  * The text per language: `texts[<language>]`, else `texts[<lang>]`, else the fallback.
  *
  * @param {object|undefined} texts The texts per language.
- * @param {string} fallback The text without one.
- * @param {string} locale The page language.
+ * @param {{fallback: string, locale: string}} wanted The text without one and the page language.
  * @return {string}
  */
-function inLanguage(texts, fallback, locale) {
-	const own = ownIn(texts, locale)
+function inLanguage(texts, wanted) {
+	const own = ownIn(texts, wanted.locale)
 	const usable = typeof own === 'string' && own.trim() !== ''
-	return String(usable ? own : fallback || '').trim()
+	return String(usable ? own : wanted.fallback || '').trim()
 }
 
 /**
@@ -579,7 +614,7 @@ function joinOf(join, locale) {
 	}
 	const facts = uniqueFacts(join.facts)
 	const name = String(join.label || '').trim()
-	const template = inLanguage(join.templates, join.template, locale)
+	const template = inLanguage(join.templates, { fallback: join.template, locale })
 	const field = String(join.field || '')
 	if (!validJoin({ field, name, template, facts })) {
 		return null
@@ -588,7 +623,7 @@ function joinOf(join, locale) {
 		field,
 		facts,
 		name,
-		label: inLanguage(join.labels, name, locale),
+		label: inLanguage(join.labels, { fallback: name, locale }),
 		template,
 	}
 }
@@ -881,7 +916,7 @@ export function tabsIn(raw, locale) {
 		)
 		.map((item) => ({
 			id: item.id,
-			label: labelIn(item, locale),
+			label: labelIn(item, { locale }),
 			in: Array.isArray(item.in) ? item.in.map(String) : null,
 		}))
 		.filter(
@@ -906,12 +941,14 @@ function nonEmptyString(value) {
  * otherwise a row whose field holds one of them.
  *
  * @param {object} row The row.
- * @param {string} field The tabs' field.
- * @param {{in: Array<string>|null}} tab The tab.
+ * @param {{field: string, tab: {in: Array<string>|null}}} tabbed The tabs' field and the tab.
  * @return {boolean}
  */
-function inTab(row, field, tab) {
-	return tab.in === null || tab.in.includes(String(row?.[field] ?? ''))
+function inTab(row, tabbed) {
+	return (
+		tabbed.tab.in === null
+		|| tabbed.tab.in.includes(String(row?.[tabbed.field] ?? ''))
+	)
 }
 
 /**
@@ -925,7 +962,7 @@ export function tabCounts(tabs, rows) {
 	const all = Array.isArray(rows) ? rows : []
 	return tabs.items.map((tab) => ({
 		...tab,
-		count: all.filter((row) => inTab(row, tabs.field, tab)).length,
+		count: all.filter((row) => inTab(row, { field: tabs.field, tab })).length,
 	}))
 }
 
@@ -944,7 +981,7 @@ export function rowsInTab(tabs, rows, chosen) {
 		return all
 	}
 	const tab = tabs.items.find((item) => item.id === chosen) || tabs.items[0]
-	return all.filter((row) => inTab(row, tabs.field, tab))
+	return all.filter((row) => inTab(row, { field: tabs.field, tab }))
 }
 
 /**
@@ -972,7 +1009,7 @@ export function searchIn(raw, locale) {
 	if (!raw || typeof raw !== 'object') {
 		return null
 	}
-	const label = labelIn(raw, locale)
+	const label = labelIn(raw, { locale })
 	return label === '' ? null : { label }
 }
 

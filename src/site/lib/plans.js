@@ -384,18 +384,21 @@ export function nameList(names, words) {
 export function metaParts(plan, viewer, words, dateOf) {
 	const people = Array.isArray(plan?.participants) ? plan.participants : []
 	const history = plan?.history || {}
+	const dateAt = (key) => dateOf(history[key] || '')
 	const nameOf = (person) =>
 		person.ref === viewer ? words.youObject : person.displayName
 	return [
 		madePart(
-			plan?.role === 'owner' ? words.youObject : maker(people, nameOf),
-			dateOf(history.createdAt || ''),
+			{
+				name:
+					plan?.role === 'owner' ? words.youObject : maker(people, nameOf),
+				date: dateAt('createdAt'),
+			},
 			words,
 		),
-		sharedPart(people, nameOf, words),
+		sharedPart({ people, nameOf }, words),
 		changedPart(
-			dateOf(history.changedAt || ''),
-			String(history.changedBy || ''),
+			{ date: dateAt('changedAt'), by: String(history.changedBy || '') },
 			words,
 		),
 	].filter((part) => part !== '')
@@ -418,14 +421,14 @@ function maker(people, nameOf) {
 /**
  * "Gemaakt door u op 1 september 2026", or without the date.
  *
- * @param {string} name The maker, '' for none.
- * @param {string} date The day it was made, in words, or ''.
+ * @param {{name: string, date: string}} made The maker ('' for none) and the day it was made, in words, or ''.
  * @param {Record<string, string>} words The words.
  * @return {string} The part, or ''.
  *
  * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
  */
-function madePart(name, date, words) {
+function madePart(made, words) {
+	const { name, date } = made
 	if (name === '') {
 		return ''
 	}
@@ -435,16 +438,15 @@ function madePart(name, date, words) {
 /**
  * "Gedeeld met Mark Jansen": everyone in the plan but its maker.
  *
- * @param {Array<object>} people The participants.
- * @param {(person: object) => string} nameOf A participant's name as the viewer reads it.
+ * @param {{people: Array<object>, nameOf: (person: object) => string}} shared The participants and a participant's name as the viewer reads it.
  * @param {Record<string, string>} words The words.
  * @return {string} The part, or ''.
  *
  * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
  */
-function sharedPart(people, nameOf, words) {
+function sharedPart(shared, words) {
 	const names = nameList(
-		people.filter((person) => !person.isOwner).map(nameOf),
+		shared.people.filter((person) => !person.isOwner).map(shared.nameOf),
 		words,
 	)
 	return names === '' ? '' : fill(words.sharedWith, { names })
@@ -453,14 +455,14 @@ function sharedPart(people, nameOf, words) {
 /**
  * "Laatst gewijzigd 6 oktober 2026 door Mark Jansen", or without the name.
  *
- * @param {string} date The day of the last change, in words, or ''.
- * @param {string} by Who made it, or ''.
+ * @param {{date: string, by: string}} change The day of the last change, in words, or '', and who made it, or ''.
  * @param {Record<string, string>} words The words.
  * @return {string} The part, or ''.
  *
  * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
  */
-function changedPart(date, by, words) {
+function changedPart(change, words) {
+	const { date, by } = change
 	if (date === '') {
 		return ''
 	}
@@ -565,24 +567,50 @@ export function runningSummary(plans, words) {
  * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
  */
 export function templateHint(template, words) {
-	const count = Number(template?.actionCount) || 0
-	const days = Number(template?.durationDays) || 0
-	const parts = []
-	if (count > 0) {
-		parts.push(
-			count === 1
-				? words.templateActionsOne
-				: fill(words.templateActions, { count }),
-		)
+	return [
+		...actionsPart(countOf(template?.actionCount), words),
+		...lengthPart(countOf(template?.durationDays), words),
+	].join(' ')
+}
+
+/**
+ * @param {unknown} value A number or anything.
+ * @return {number} The number, 0 when it is not one.
+ */
+function countOf(value) {
+	return Number(value) || 0
+}
+
+/**
+ * @param {number} count How many actions the template sets up.
+ * @param {Record<string, string>} words The words.
+ * @return {Array<string>} The phrase, or nothing without actions.
+ */
+function actionsPart(count, words) {
+	if (count <= 0) {
+		return []
 	}
-	if (days > 0) {
-		parts.push(
-			days % 7 === 0
-				? fill(words.templateWeeks, { weeks: days / 7 })
-				: fill(words.templateDays, { days }),
-		)
+	return [
+		count === 1
+			? words.templateActionsOne
+			: fill(words.templateActions, { count }),
+	]
+}
+
+/**
+ * @param {number} days The template's length in days.
+ * @param {Record<string, string>} words The words.
+ * @return {Array<string>} The phrase in weeks or days, or nothing without a length.
+ */
+function lengthPart(days, words) {
+	if (days <= 0) {
+		return []
 	}
-	return parts.join(' ')
+	return [
+		days % 7 === 0
+			? fill(words.templateWeeks, { weeks: days / 7 })
+			: fill(words.templateDays, { days }),
+	]
 }
 
 /**
