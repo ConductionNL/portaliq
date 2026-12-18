@@ -51,9 +51,20 @@ export function fillBody(body, values) {
  */
 export function confirmationView(confirmation, fallbackText, values, defaultTitle) {
 	const own = confirmation && typeof confirmation === 'object' ? confirmation : {}
-	const title = String(own.title || '').trim() || defaultTitle
-	const body = fillBody(String(own.body || '').trim() || fallbackText, values)
+	const title = trimmedOr(own.title, defaultTitle)
+	const body = fillBody(trimmedOr(own.body, fallbackText), values)
 	return { title, body, next: nextSteps(own.next) }
+}
+
+/**
+ * A value as trimmed text, or a fallback when that is empty.
+ *
+ * @param {unknown} value The value.
+ * @param {string} fallback The text to use when it is empty.
+ * @return {string} The text.
+ */
+function trimmedOr(value, fallback) {
+	return String(value || '').trim() || fallback
 }
 
 /**
@@ -113,17 +124,48 @@ export function introView(intro) {
 	if (!intro || typeof intro !== 'object' || intro.enabled === false) {
 		return null
 	}
-	const blocks = (Array.isArray(intro.blocks) ? intro.blocks : [])
-		.map((block) => ({
-			title: String(block?.title || ''),
-			text: String(block?.text || ''),
-			items: (Array.isArray(block?.items) ? block.items : [])
-				.map(String)
-				.filter(Boolean),
-		}))
-		.filter((block) => block.title || block.text || block.items.length > 0)
+	const blocks = introBlocks(intro.blocks)
 	const lead = String(intro.lead || '')
 	return lead === '' && blocks.length === 0 ? null : { lead, blocks }
+}
+
+/**
+ * The blocks of the introduction page that say something.
+ *
+ * @param {unknown} declared The binding's `intro.blocks`.
+ * @return {Array<{title: string, text: string, items: string[]}>} The blocks.
+ */
+function introBlocks(declared) {
+	return (Array.isArray(declared) ? declared : [])
+		.map((block) => introBlock(block))
+		.filter((block) => block.title || block.text || block.items.length > 0)
+}
+
+/**
+ * One block of the introduction page, as text.
+ *
+ * @param {object|null} block The declared block.
+ * @return {{title: string, text: string, items: string[]}} The block.
+ */
+function introBlock(block) {
+	return {
+		title: String(block?.title || ''),
+		text: String(block?.text || ''),
+		items: (Array.isArray(block?.items) ? block.items : [])
+			.map(String)
+			.filter(Boolean),
+	}
+}
+
+/**
+ * A date text for the Date constructor: a bare date is a calendar day, not
+ * midnight UTC, so it is read as noon and no time zone moves it.
+ *
+ * @param {string} text The ISO 8601 date or date-time.
+ * @return {string} The text to parse.
+ */
+function calendarText(text) {
+	return /^\d{4}-\d{2}-\d{2}$/.test(text) ? `${text}T12:00:00` : text
 }
 
 /**
@@ -136,10 +178,7 @@ export function introView(intro) {
  */
 export function readableDay(value, locale = 'nl-NL') {
 	const text = String(value || '').trim()
-	// A bare date is a calendar day, not midnight UTC: read it as noon so no time zone moves it.
-	const moment = new Date(
-		/^\d{4}-\d{2}-\d{2}$/.test(text) ? `${text}T12:00:00` : text,
-	)
+	const moment = new Date(calendarText(text))
 	if (text === '' || Number.isNaN(moment.getTime())) {
 		return ''
 	}
