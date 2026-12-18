@@ -33,7 +33,7 @@
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
-import { generateUrl } from '@nextcloud/router'
+import { generateOcsUrl, generateUrl } from '@nextcloud/router'
 import FormEmbedDialog from './dialogs/FormEmbedDialog.vue'
 import InviteDialog from './dialogs/InviteDialog.vue'
 import IssueAccountDialog from './dialogs/IssueAccountDialog.vue'
@@ -41,6 +41,7 @@ import LinkFormDialog from './dialogs/LinkFormDialog.vue'
 import MailTemplateDialog from './dialogs/MailTemplateDialog.vue'
 import NewPortalDialog from './dialogs/NewPortalDialog.vue'
 import NewsItemDialog from './dialogs/NewsItemDialog.vue'
+import ProvisionUserDialog from './dialogs/ProvisionUserDialog.vue'
 import RefuseAccessRequestDialog from './dialogs/RefuseAccessRequestDialog.vue'
 import RevealDecisionDialog from './dialogs/RevealDecisionDialog.vue'
 import RevealedContactDialog from './dialogs/RevealedContactDialog.vue'
@@ -69,6 +70,7 @@ import {
 	createPortalProvisioning,
 	createPortalProvisioningHandlers,
 } from './lib/portalProvisioning.js'
+import { portalOptionsOf, userOptionsOf } from './lib/provisionUserOptions.js'
 import { createPublicationReportHandlers } from './lib/publicationReportActions.js'
 import { createRevealHandlers } from './lib/revealActions.js'
 import { createSessionHandlers } from './lib/sessionActions.js'
@@ -171,6 +173,36 @@ const staffAccountHandlers = createStaffAccountHandlers({
 	}),
 	openIssue: (submit) => spawnLookDialog(IssueAccountDialog, { submit }),
 	openInvite: (submit) => spawnLookDialog(InviteDialog, { submit }),
+	// The twin of `occ portaliq:account:provision`: the portals come from
+	// OpenRegister's portal list, the users from Nextcloud's own autocomplete.
+	openProvisionUser: (submit) =>
+		spawnLookDialog(ProvisionUserDialog, {
+			submit,
+			loadPortals: async () =>
+				portalOptionsOf(
+					(
+						await axios.get(
+							generateUrl(
+								'/apps/openregister/api/objects/portaliq/portal',
+							) + '?_limit=200',
+						)
+					)?.data?.results,
+				),
+			searchUsers: async (query) =>
+				userOptionsOf(
+					(
+						await axios.get(generateOcsUrl('core/autocomplete/get'), {
+							params: {
+								search: query,
+								itemType: ' ',
+								itemId: ' ',
+								'shareTypes[]': 0,
+								limit: 20,
+							},
+						})
+					)?.data,
+				),
+		}),
 	confirmWithdrawInvitation: (row) =>
 		showConfirmation({
 			name: t('portaliq', 'Withdraw this invitation?'),

@@ -20,3 +20,20 @@ The command SHALL store the address verified only with `--verified-email`, and S
 - **GIVEN** Nextcloud user `fatima.elidrissi`
 - **WHEN** the operator runs the command with `--verified-email` and no `--email`
 - **THEN** it exits 1, says the flag needs an address, and writes nothing
+
+### Requirement: An admin provisions the same account from the Accounts page (REQ-NCL-011)
+
+Portaliq SHALL offer the provisioning of REQ-NCL-009 as the route `POST /api/accounts/provision-user`, behind the staff action `portal.provision` and through the same provisioner as the command, so an admin needs no shell on the server. The Accounts page SHALL offer it as the header action "Give a Nextcloud user access". Each refusal SHALL keep the provisioner's word, and REQ-NCL-010 holds for it.
+
+#### Scenario: An admin gives an existing user access from the Accounts page
+@e2e exclude covered by PHPUnit tests/Unit/Controller/NextcloudAccountAdminControllerTest.php and node tests/provision-user.spec.mjs; the browser walk is on the laptop's list
+- **GIVEN** the published portal `mijn-conduction` offers the `nextcloud` mode and Nextcloud user `fatima.elidrissi` has no portal account
+- **WHEN** an admin with `portal.provision` picks her and the portal in "Give a Nextcloud user access" and gives access
+- **THEN** an active `client` account exists with `subjectRef` `fatima.elidrissi`, the same as the command makes
+- **AND** a clerk without `portal.provision` is refused with 403 and nothing is written
+
+#### Scenario: A refusal reads as its own sentence
+@e2e exclude covered by node tests/provision-user.spec.mjs
+- **GIVEN** a portal that does not offer the `nextcloud` mode
+- **WHEN** the admin gives a user access on it
+- **THEN** the route answers `mode_not_offered` and the dialog says the portal does not offer sign-in with a Nextcloud account
