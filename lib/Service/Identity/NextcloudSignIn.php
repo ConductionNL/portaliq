@@ -158,6 +158,25 @@ class NextcloudSignIn {
 	}//end session()
 
 	/**
+	 * A browser whose Nextcloud user has no account on the portal goes to the
+	 * portal's own page, whose sign-in header says it has no access yet
+	 * (client-account-invitation REQ-PIS-OBJ-007). The fragment carries no
+	 * name or reason the page would echo; the page words the sentence itself.
+	 *
+	 * @param array<string, mixed> $site The portal signed in to.
+	 *
+	 * @return RedirectResponse
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+	 */
+	public function noAccessPage(array $site): RedirectResponse {
+		return new RedirectResponse(
+			$this->urlGenerator->getAbsoluteURL($this->returnTo(site: $site, returnTo: '')).'#signin=no-access',
+			Http::STATUS_FOUND
+		);
+	}//end noAccessPage()
+
+	/**
 	 * Where a Nextcloud sign-in returns: the given address, else the portal's
 	 * own site page.
 	 *

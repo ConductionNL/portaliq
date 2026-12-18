@@ -216,6 +216,31 @@ export function takeSigninFailed() {
 }
 
 /**
+ * Whether the Nextcloud way in sent the browser back because the user has no
+ * account on this portal yet, read from the `#signin=no-access` fragment and
+ * removed from the URL, like `#signin=failed`.
+ *
+ * @return {boolean}
+ * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+ */
+export function takeSigninNoAccess() {
+	if (typeof window === 'undefined') {
+		return false
+	}
+
+	if (String(window.location.hash || '') !== '#signin=no-access') {
+		return false
+	}
+
+	window.history.replaceState(
+		null,
+		'',
+		window.location.pathname + window.location.search,
+	)
+	return true
+}
+
+/**
  * Keep a bearer for this tab: the one a dev login or a refresh minted. An
  * empty value forgets the stored one.
  *

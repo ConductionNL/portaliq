@@ -74,7 +74,7 @@
 				:accountLink="ownAreaLink"
 				:signInRoutes="signInRoutes"
 				:registerRoute="registerRoute"
-				:signinFailedMessage="signinFailed ? signinFailedMessage : ''"
+				:signinFailedMessage="signinFailed ? signinFailedMessage : signinNoAccessMessage"
 				:registerLabel="t('Register')"
 				:signOutLabel="t('Sign out')"
 				:headerTools="headerTools"
@@ -686,6 +686,7 @@ import {
 	signInRoutes,
 	storeSessionToken,
 	takeSigninFailed,
+	takeSigninNoAccess,
 } from './lib/authApi.js'
 import { withoutStyling } from './lib/blockProps.js'
 import { asksForEditMode, withoutEditParameter } from './lib/buildiqSquareActions.js'
@@ -971,6 +972,8 @@ export default {
 			bundleLoads: 0,
 			// A failed sign-in the edge sent back (REQ-BEL-006), read once.
 			signinFailed: takeSigninFailed(),
+			// The Nextcloud way in found no account on this portal (REQ-PIS-OBJ-007).
+			signinNoAccess: takeSigninNoAccess(),
 			// A bearer in the fragment means the resident just signed in;
 			// read before the session fetch strips it. A fresh sign-in on the
 			// home page opens the signed-in area, as `/portal` does.
@@ -2060,6 +2063,21 @@ export default {
 		signinFailedMessage() {
 			return this.t(
 				'Signing in did not work. Try again or choose another way in.',
+			)
+		},
+
+		/**
+		 * @return {string} The no-access sentence after the Nextcloud way in, or ''.
+		 *
+		 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+		 */
+		signinNoAccessMessage() {
+			if (!this.signinNoAccess) {
+				return ''
+			}
+			return this.t(
+				'Your account has no access to this portal yet. Ask your contact at {organisation} for access.',
+				{ organisation: String(this.site?.title || '') },
 			)
 		},
 

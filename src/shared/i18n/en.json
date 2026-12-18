@@ -4,6 +4,7 @@
 	"Log in to view your information.": "Log in to view your information.",
 	"Log in with {provider}": "Log in with {provider}",
 	"Signing in did not work. Try again or choose another way in.": "Signing in did not work. Try again or choose another way in.",
+	"Your account has no access to this portal yet. Ask your contact at {organisation} for access.": "Your account has no access to this portal yet. Ask your contact at {organisation} for access.",
 	"No login method is configured for this organisation yet.": "No login method is configured for this organisation yet.",
 	"Dev-login (test)": "Dev-login (test)",
 	"Dev-login is disabled on this environment.": "Dev-login is disabled on this environment.",

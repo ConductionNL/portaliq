@@ -796,6 +796,7 @@ class SessionController extends Controller {
 	 *
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-must-offer-only-the-sign-in-routes-it-declares
 	 * @spec openspec/specs/portal-nextcloud-account-login/spec.md#requirement-only-an-existing-active-portal-account-gets-a-session-req-ncl-003
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
 	 *
 	 * @no-admin-idor-exempt the route takes no caller-supplied object id: the
 	 *   portal slug names a public portal, and the account is looked up by the
@@ -818,6 +819,14 @@ class SessionController extends Controller {
 
 		$issued = $signIn->session(site: $site, uid: $uid);
 		if ($issued instanceof JSONResponse) {
+			// A browser gets the portal's page with the no-access sentence; a
+			// caller that asks for JSON keeps the answer (REQ-PIS-OBJ-007).
+			if (($issued->getData()['error'] ?? '') === 'no_portal_account'
+				&& str_contains((string)$this->request->getHeader('Accept'), 'application/json') === false
+			) {
+				return $signIn->noAccessPage(site: $site);
+			}
+
 			return $issued;
 		}
 
