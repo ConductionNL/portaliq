@@ -148,6 +148,17 @@ function line({ key, title, used, contracted, text }, tr) {
 }
 
 /**
+ * One contracted figure, null when there is none.
+ *
+ * @param {object|null} contracted The contracted figures.
+ * @param {string} key The figure's key.
+ * @return {number|null} The figure, or null.
+ */
+function contractedOf(contracted, key) {
+	return contracted ? (contracted[key] ?? null) : null
+}
+
+/**
  * The block's lines: storage and users, each in use against the contract.
  *
  * @param {object|null} environment The environment row.
@@ -167,7 +178,7 @@ export function usageLines(environment, contracted, tr, locale = 'nl') {
 				key: 'storage',
 				title: tr('Storage'),
 				used: amount(environment.storageUsedBytes),
-				contracted: contracted?.storage ?? null,
+				contracted: contractedOf(contracted, 'storage'),
 				text: (value) => bigSize(value, locale) || '0 GB',
 			},
 			tr,
@@ -177,7 +188,7 @@ export function usageLines(environment, contracted, tr, locale = 'nl') {
 				key: 'users',
 				title: tr('Users'),
 				used: amount(environment.usersTotal),
-				contracted: contracted?.licences ?? null,
+				contracted: contractedOf(contracted, 'licences'),
 				text: (value) => countText(value, locale),
 			},
 			tr,

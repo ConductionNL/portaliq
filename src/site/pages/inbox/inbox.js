@@ -1082,6 +1082,19 @@ export function earlierInConversation(messages, message) {
 }
 
 /**
+ * The configured tab keys that exist, the defaults when none do.
+ *
+ * @param {object|null} config The portal's `inboxSplit`, or null.
+ * @param {object} counts The count of each known tab.
+ * @return {Array<string>} The tab keys.
+ */
+function wantedTabKeys(config, counts) {
+	const tabs = Array.isArray(config?.tabs) ? config.tabs : []
+	const wanted = tabs.filter((key) => Object.hasOwn(counts, key))
+	return wanted.length > 0 ? wanted : ['all', 'unread', 'files']
+}
+
+/**
  * The tabs of the inbox drawn as a list beside the open message (board
  * kvk/PtMessages): all, new and with an attachment, each with its count. A
  * portal may name which of those it shows (`tabs`) and add one per record
@@ -1100,12 +1113,11 @@ export function splitTabs(messages, config = null) {
 		unread: list.filter((m) => m?.read !== true).length,
 		files: messagesOnTab(list, 'files').length,
 	}
-	const wanted = Array.isArray(config?.tabs)
-		? config.tabs.filter((key) => Object.hasOwn(counts, key))
-		: []
-	const tabs = (wanted.length > 0 ? wanted : ['all', 'unread', 'files']).map(
-		(key) => ({ key, kind: key, count: counts[key] }),
-	)
+	const tabs = wantedTabKeys(config, counts).map((key) => ({
+		key,
+		kind: key,
+		count: counts[key],
+	}))
 	if (config?.recordTabs === true) {
 		for (const value of unreadRecords(list)) {
 			const key = `about:${value}`
