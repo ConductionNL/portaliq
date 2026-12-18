@@ -371,9 +371,21 @@ export function organisationCardFor(card, session, locale) {
 		title,
 		rows,
 		// The note may name a fact: "Ingeschreven op {registeredOn|date}" (board kvk/PtHome).
-		note: filledFrom(inLanguage(card.notes, card.note), facts, lang || 'nl'),
+		note: filledFrom(
+			inLanguage(card.notes, card.note),
+			facts,
+			noteLanguage(lang),
+		),
 		...cardExtras(card, inLanguage),
 	}
+}
+
+/**
+ * @param {string} lang The page language.
+ * @return {string} The language, Dutch when unset.
+ */
+function noteLanguage(lang) {
+	return lang || 'nl'
 }
 
 /**
