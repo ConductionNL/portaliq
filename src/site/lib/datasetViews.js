@@ -109,7 +109,7 @@ export function cellText(value, locale = 'nl') {
 	if ([null, undefined].includes(value)) {
 		return ''
 	}
-	if (typeof value === 'number' && Number.isFinite(value)) {
+	if (Number.isFinite(value)) {
 		return numberText(value, locale)
 	}
 	return typeof value === 'object' ? JSON.stringify(value) : String(value)
