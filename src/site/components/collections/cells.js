@@ -312,6 +312,26 @@ export function detailFields(collection, row) {
 }
 
 /**
+ * Whether a template is a string with a `{value}` place.
+ *
+ * @param {unknown} template The template.
+ * @return {boolean} True when it has one.
+ */
+function hasValuePlace(template) {
+	return typeof template === 'string' && template.includes('{value}')
+}
+
+/**
+ * Whether a value is missing: null, undefined or ''.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True when it is.
+ */
+function isMissing(value) {
+	return value === null || value === undefined || value === ''
+}
+
+/**
  * A detail field's text inside the words of its `fieldConfigs` template
  * ("{value} dagen" reads "14 dagen"); the text as it is without a template,
  * and '' stays '' so an empty field still leaves the card.
@@ -325,23 +345,11 @@ export function detailFields(collection, row) {
  * @spec openspec/changes/archive/2026-12-05-a-detail-field-names-an-account-and-its-holder/tasks.md#task-2
  */
 export function templated(text, template, row = null) {
-	if (
-		text === ''
-		|| typeof template !== 'string'
-		|| !template.includes('{value}')
-	) {
+	if (text === '' || !hasValuePlace(template)) {
 		return text
 	}
-	const parts = template.split('{value}')
-	const filled = []
-	for (const part of parts) {
-		const words = placesFilled(part, row)
-		if (words === null) {
-			return text
-		}
-		filled.push(words)
-	}
-	return filled.join(text)
+	const filled = template.split('{value}').map((part) => placesFilled(part, row))
+	return filled.includes(null) ? text : filled.join(text)
 }
 
 /** A `{field}` place in a template, other than `{value}`. */
@@ -498,18 +506,26 @@ function formatMoment(value, withTime, locale) {
  * @return {string}
  */
 export function readable(value, { locale, t }, depth = 0) {
-	if (value === null || value === undefined || value === '') {
+	if (isMissing(value)) {
 		return ''
 	}
 	if (typeof value !== 'object') {
 		return scalarText(value, { locale, t })
 	}
-	if (depth > 2) {
-		return ''
-	}
+	return depth > 2 ? '' : nestedText(value, { locale, t, depth })
+}
+
+/**
+ * A list or object written for a person.
+ *
+ * @param {object} value The list or object.
+ * @param {{locale: string, t: (key: string) => string, depth: number}} context The language, the translator and the depth.
+ * @return {string} The text.
+ */
+function nestedText(value, context) {
 	return Array.isArray(value)
-		? listText(value, { locale, t, depth })
-		: objectText(value, { locale, t, depth })
+		? listText(value, context)
+		: objectText(value, context)
 }
 
 /**
@@ -693,22 +709,31 @@ export function ibanGroups(value) {
  */
 export function meterOf(value) {
 	const raw = value !== null && typeof value === 'object' ? value.progress : value
-	if (raw === null || raw === undefined || raw === '') {
-		return null
-	}
-	const progress = Number(raw)
+	const progress = isMissing(raw) ? NaN : Number(raw)
 	if (!Number.isFinite(progress)) {
 		return null
 	}
-	const paused = typeof value === 'object' && value.paused === true
-	const state =
-		typeof value === 'object' && typeof value.state === 'string'
-			? value.state
-			: ''
+	const flags = meterFlags(value)
 	return {
 		progress: Math.max(0, Math.min(100, Math.round(progress))),
-		paused,
-		state,
+		paused: flags.paused,
+		state: flags.state,
+	}
+}
+
+/**
+ * The `paused` and `state` an object meter value carries.
+ *
+ * @param {unknown} value The value.
+ * @return {{paused: boolean, state: string}} The flags; a bare number carries none.
+ */
+function meterFlags(value) {
+	if (typeof value !== 'object') {
+		return { paused: false, state: '' }
+	}
+	return {
+		paused: value.paused === true,
+		state: typeof value.state === 'string' ? value.state : '',
 	}
 }
 
@@ -762,19 +787,57 @@ const TERM_UNITS = {
  * @spec openspec/changes/meter-term-words/specs/portal-contribution-contract/spec.md#requirement-a-meter-may-name-its-agreed-term
  */
 export function meterTerm(value, { locale }) {
-	if (meterOf(value) === null || typeof value !== 'object') {
+	if (!isObjectMeter(value)) {
 		return ''
 	}
-	const lang = readsEnglish(String(locale || 'nl').toLowerCase()) ? 'en' : 'nl'
+	const lang = termLanguage(locale)
 	const kind = TERM_KINDS[String(value.kind || '')]
-	const match = /^P(?:(\d+)D|T(\d+)([HM]))$/.exec(String(value.duration || ''))
-	if (!kind || !match) {
-		return ''
-	}
+	const match = durationMatch(value.duration)
+	return kind && match ? `${kind[lang]} ${termDuration(match, lang)}` : ''
+}
+
+/**
+ * Whether a value is a meter given as an object.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for an object that reads as a meter.
+ */
+function isObjectMeter(value) {
+	return meterOf(value) !== null && typeof value === 'object'
+}
+
+/**
+ * The language a term is written in.
+ *
+ * @param {string} locale The language.
+ * @return {'nl'|'en'} English for an English reader, else Dutch.
+ */
+function termLanguage(locale) {
+	return readsEnglish(String(locale || 'nl').toLowerCase()) ? 'en' : 'nl'
+}
+
+/**
+ * The match of an ISO 8601 duration of one unit (P2D, PT4H, PT30M).
+ *
+ * @param {unknown} duration The duration.
+ * @return {Array<string>|null} The match, or null.
+ */
+function durationMatch(duration) {
+	return /^P(?:(\d+)D|T(\d+)([HM]))$/.exec(String(duration || ''))
+}
+
+/**
+ * The "within 2 days" words of a matched ISO 8601 duration.
+ *
+ * @param {Array<string>} match The match of the duration pattern.
+ * @param {'nl'|'en'} lang The reading language.
+ * @return {string} The words.
+ */
+function termDuration(match, lang) {
 	const count = Number(match[1] || match[2])
 	const unit = TERM_UNITS[match[1] ? 'D' : match[3]][lang]
 	const within = lang === 'en' ? 'within' : 'binnen'
-	return `${kind[lang]} ${within} ${count} ${count === 1 ? unit[0] : unit[1]}`
+	return `${within} ${count} ${count === 1 ? unit[0] : unit[1]}`
 }
 
 /** What a paused meter means, by reading language. */
@@ -835,7 +898,7 @@ const RENDERED = {
  * @return {string}
  */
 export function formatCell(value, render, { locale, t, valueLabels }) {
-	if (value === null || value === undefined || value === '') {
+	if (isMissing(value)) {
 		return ''
 	}
 	const label = labelled(value, valueLabels, { locale, t })

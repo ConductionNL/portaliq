@@ -134,15 +134,8 @@ export function linkRowsOf(value, routes = {}) {
 	if (!Array.isArray(value)) {
 		return []
 	}
-	const rows = []
-	for (const item of value) {
-		if (rows.length >= MAX_ROWS) {
-			break
-		}
-		const row = isPlainObject(item) ? linkRowOf(item, routes) : null
-		if (row) {
-			rows.push(row)
-		}
-	}
-	return rows
+	return value
+		.map((item) => (isPlainObject(item) ? linkRowOf(item, routes) : null))
+		.filter(Boolean)
+		.slice(0, MAX_ROWS)
 }

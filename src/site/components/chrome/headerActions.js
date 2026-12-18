@@ -71,7 +71,7 @@ function unreadCount(ctx) {
  */
 export function headerToolsOf(config, ctx) {
 	const tools = { accountMenu: false, actions: [] }
-	if (!config || typeof config !== 'object') {
+	if (!isObject(config)) {
 		return tools
 	}
 	const t = ctx?.t || fillSlots
@@ -83,6 +83,16 @@ export function headerToolsOf(config, ctx) {
 		tools.actions.push(helpAction(config.help, t))
 	}
 	return tools
+}
+
+/**
+ * Whether a value is an object.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for a non-null object.
+ */
+function isObject(value) {
+	return Boolean(value) && typeof value === 'object'
 }
 
 /**
