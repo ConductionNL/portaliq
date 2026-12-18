@@ -284,9 +284,10 @@ export function plansOfChip(plans, chip) {
  */
 export function chipCount(counts, chip) {
 	const c = counts || {}
-	const running = Number(c.running || 0)
-	const action = Number(c.action || 0)
-	const done = Number(c.done || 0)
+	const number = (key) => Number(c[key] || 0)
+	const running = number('running')
+	const action = number('action')
+	const done = number('done')
 	return (
 		{ all: running + action + done, running: running + action, action, done }[
 			chip
