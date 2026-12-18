@@ -392,20 +392,27 @@ class PortalOverview {
 			return [];
 		}
 
-		$fields = array_values(
-			array_unique(
-				array_filter(
-					array_map(fn (mixed $field): string => $this->figures->identifier(value: $field), $names),
-					static fn (string $field): bool => $field !== ''
-				)
-			)
-		);
-
+		$fields = $this->identifiers(values: $names);
 		if ($fields === []) {
 			return [];
 		}
 
-		return [$key => array_slice($fields, 0, self::OPENS_ROW_VALUES)];
+		return [$key => $fields];
 	}//end fieldList()
+
+	/**
+	 * The field names in a list: identifiers only, each once, at most
+	 * {@see self::OPENS_ROW_VALUES}.
+	 *
+	 * @param array<mixed> $values The declared names.
+	 *
+	 * @return list<string> The names, possibly none.
+	 */
+	private function identifiers(array $values): array {
+		$names = array_map(fn (mixed $field): string => $this->figures->identifier(value: $field), $values);
+		$names = array_unique(array_filter($names, static fn (string $field): bool => $field !== ''));
+
+		return array_slice(array_values($names), 0, self::OPENS_ROW_VALUES);
+	}//end identifiers()
 
 }//end class
