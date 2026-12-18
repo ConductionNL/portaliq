@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-page-composition-with-resolvable-same-contribution-blocks
+ * @spec openspec/specs/portal-contribution-contract/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\Portaliq\Contribution;
 /**
  * Runs the collection resolvers in the order their references need.
  *
- * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-page-composition-with-resolvable-same-contribution-blocks
+ * @spec openspec/specs/portal-contribution-contract/spec.md
  */
 class CollectionActionResolvers {
 
@@ -43,7 +43,7 @@ class CollectionActionResolvers {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-page-composition-with-resolvable-same-contribution-blocks
+	 * @spec openspec/specs/portal-contribution-contract/spec.md
 	 */
 	public function resolve(array $collections, array $actions, string $app): array {
 		// A timed task names five endpoint actions of THIS contribution

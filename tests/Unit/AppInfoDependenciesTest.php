@@ -130,7 +130,7 @@ class AppInfoDependenciesTest extends TestCase {
 
 	/**
 	 * The Nextcloud major versions the quality workflow actually tests, read
-	 * from `nextcloud-test-refs` in .github/workflows/code-quality.yml.
+	 * from `nextcloud-test-refs` in .github/workflows/ci.yml.
 	 *
 	 * Returns the integers behind `stableNN`. An empty result is treated as a
 	 * failure by the callers rather than as "no constraint" — a matrix this
@@ -144,8 +144,8 @@ class AppInfoDependenciesTest extends TestCase {
 	 * @return int[]
 	 */
 	private function testedNextcloudMajors(): array {
-		$path = $this->repoRoot() . '/.github/workflows/code-quality.yml';
-		$this->assertFileExists($path, 'code-quality.yml is missing');
+		$path = $this->repoRoot() . '/.github/workflows/ci.yml';
+		$this->assertFileExists($path, 'ci.yml is missing');
 
 		$lines = file($path, (FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
 		$majors = [];
@@ -200,7 +200,7 @@ class AppInfoDependenciesTest extends TestCase {
 
 		$this->assertNotEmpty(
 			$majors,
-			'Could not read any stableNN from nextcloud-test-refs in code-quality.yml. '
+			'Could not read any stableNN from nextcloud-test-refs in ci.yml. '
 			. 'Every other assertion in this file depends on this list, so an unreadable '
 			. 'matrix is a failure, not an exemption.'
 		);
