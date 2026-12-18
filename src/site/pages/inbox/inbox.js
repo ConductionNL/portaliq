@@ -87,6 +87,19 @@ export function formatMessageMoment(value, locale) {
 }
 
 /**
+ * The time of day of a moment: 14.05 in Dutch, 14:05 elsewhere.
+ *
+ * @param {Date} date The moment.
+ * @param {string} tag The language tag.
+ * @return {string} The time.
+ */
+function clockTime(date, tag) {
+	const hours = String(date.getHours()).padStart(2, '0')
+	const minutes = String(date.getMinutes()).padStart(2, '0')
+	return tag.startsWith('nl') ? `${hours}.${minutes}` : `${hours}:${minutes}`
+}
+
+/**
  * A message's moment as a short list of messages writes it (board
  * kvk/PtMessages): the time for today and yesterday ("vandaag 09.40 uur"),
  * the day and month for earlier this year ("26 november"), with the year
@@ -112,12 +125,10 @@ export function formatListMoment(value, locale, words, now = new Date()) {
 		new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
 	const days = Math.round((dayOf(now) - dayOf(date)) / 86400000)
 	if (days === 0 || days === 1) {
-		const hours = String(date.getHours()).padStart(2, '0')
-		const minutes = String(date.getMinutes()).padStart(2, '0')
-		const time = tag.startsWith('nl')
-			? `${hours}.${minutes}`
-			: `${hours}:${minutes}`
-		return (days === 0 ? words.today : words.yesterday).replace('{time}', time)
+		return (days === 0 ? words.today : words.yesterday).replace(
+			'{time}',
+			clockTime(date, tag),
+		)
 	}
 	return date.toLocaleDateString(tag, {
 		day: 'numeric',
@@ -231,6 +242,18 @@ export function recordRoute(nav, link) {
 }
 
 /**
+ * The navigation section a record's list sits under, `cases` by default.
+ *
+ * @param {object} record The record page's record.
+ * @return {string} The section.
+ */
+function sectionOf(record) {
+	return typeof record.under === 'string' && record.under !== ''
+		? record.under
+		: 'cases'
+}
+
+/**
  * The site route of the page that lists a collection's records, or null.
  * When the collection's page is its record page with no list block on it,
  * that page needs a record and opens empty without one, so the list is the section the record
@@ -255,11 +278,9 @@ export function listRoute(nav, link) {
 	if (lists || !record || record.collection !== link?.collection) {
 		return routeForNav(entry)
 	}
-	const section =
-		typeof record.under === 'string' && record.under !== ''
-			? record.under
-			: 'cases'
-	const listed = (nav || []).find((candidate) => candidate.special === section)
+	const listed = (nav || []).find(
+		(candidate) => candidate.special === sectionOf(record),
+	)
 	return listed ? routeForNav(listed) : null
 }
 
@@ -551,6 +572,18 @@ function textBeforeAddress(cut, index) {
 }
 
 /**
+ * Whether a body has anything to strip: text, a record id and an open route.
+ *
+ * @param {unknown} body The message body.
+ * @param {object|null} link The record link.
+ * @param {string|null} openRoute The route the link opens.
+ * @return {boolean} True when open links can be stripped.
+ */
+function canStripOpenLinks(body, link, openRoute) {
+	return typeof body === 'string' && body !== '' && Boolean(link?.id && openRoute)
+}
+
+/**
  * A message body without the web addresses that lead where the row's
  * "Open" button leads.
  *
@@ -567,7 +600,7 @@ function textBeforeAddress(cut, index) {
  * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-inbox-does-not-repeat-the-open-link-in-the-text-req-nap-012
  */
 export function bodyWithoutOpenLink(body, link, openRoute) {
-	if (typeof body !== 'string' || body === '' || !link?.id || !openRoute) {
+	if (!canStripOpenLinks(body, link, openRoute)) {
 		return typeof body === 'string' ? body : ''
 	}
 	const isOpenTarget = (url) => leadsWhereOpenLeads(url, { link, openRoute })
@@ -973,6 +1006,18 @@ export function formActionOf(message, aggregate) {
 }
 
 /**
+ * Whether a field stays visible: asked for, required by the action or its config.
+ *
+ * @param {string} field The field.
+ * @param {object} config The field's config.
+ * @param {{only: Array<string>, required: Set<string>}} wanted The fields asked for and the required ones.
+ * @return {boolean} True when the field stays.
+ */
+function staysVisible(field, config, { only, required }) {
+	return only.includes(field) || required.has(field) || config.required === true
+}
+
+/**
  * The action with every field outside `formFields` hidden, unless it is
  * required: the message asks only what it needs (board vaartveld/Berichten
  * draws the times and the button, not the optional note).
@@ -992,11 +1037,7 @@ function withOnlyFields(action, only) {
 	const configs = { ...(action.fieldConfigs || {}) }
 	for (const field of action.fields || []) {
 		const config = configs[field] || {}
-		if (
-			!only.includes(field)
-			&& !required.has(field)
-			&& config.required !== true
-		) {
+		if (!staysVisible(field, config, { only, required })) {
 			configs[field] = { ...config, visible: false }
 		}
 	}
