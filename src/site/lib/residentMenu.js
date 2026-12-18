@@ -197,7 +197,17 @@ export function badgeRows(entry, recordRows) {
 	if (!Array.isArray(rows)) {
 		return null
 	}
-	const where = entry.page.badge.where
+	return rowsWhere(rows, entry.page.badge.where)
+}
+
+/**
+ * The rows whose fields hold one of the listed values.
+ *
+ * @param {Array<object>} rows The rows.
+ * @param {object|undefined} where The wanted values by field.
+ * @return {Array<object>} The matching rows, all when there is no filter.
+ */
+function rowsWhere(rows, where) {
 	if (!where || typeof where !== 'object') {
 		return rows
 	}
@@ -266,27 +276,8 @@ const NAMES = new WeakMap()
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-leave-items-out-of-the-resident-menu
  */
 export function residentMenuGroups(nav, menu) {
-	const {
-		t,
-		unread,
-		hrefFor,
-		recordRows = {},
-		layout = null,
-		leaveOut = null,
-		openTasks = 0,
-		locale = '',
-	} = menu
-	const ctx = {
-		entries: Array.isArray(nav) ? nav : [],
-		t,
-		unread,
-		hrefFor,
-		recordRows,
-		openTasks,
-		area: menu.area,
-		themeCases: menu.themeCases || {},
-		named: namesIn(layout),
-	}
+	const { t, hrefFor, layout = null, leaveOut = null, locale = '' } = menu
+	const ctx = menuContext(nav, menu)
 	// Left-out items go first: a name is only made distinct ("Mijn afspraken
 	// (Mijn project)") against an item that is still in the menu.
 	const groups = withoutLeftOut(
@@ -300,6 +291,28 @@ export function residentMenuGroups(nav, menu) {
 		hrefFor,
 		locale,
 	})
+}
+
+/**
+ * What every default group reads: the entries, the words and the known rows.
+ *
+ * @param {Array<object>} nav The navigation entries.
+ * @param {object} menu The menu settings.
+ * @return {object} The context.
+ */
+function menuContext(nav, menu) {
+	const { recordRows = {}, openTasks = 0, layout = null } = menu
+	return {
+		entries: Array.isArray(nav) ? nav : [],
+		t: menu.t,
+		unread: menu.unread,
+		hrefFor: menu.hrefFor,
+		recordRows,
+		openTasks,
+		area: menu.area,
+		themeCases: menu.themeCases || {},
+		named: namesIn(layout),
+	}
 }
 
 /**

@@ -42,6 +42,41 @@ export function textOf(row, field, collection) {
 }
 
 /**
+ * Whether a value is a number the page language should write: finite, with
+ * no value label of its own.
+ *
+ * @param {unknown} value The value.
+ * @param {{locale: string, field: string, collection: object|null}} where The language, field and collection.
+ * @return {boolean} True for a number to format.
+ */
+function isPlainNumber(value, { locale, field, collection }) {
+	return (
+		Boolean(locale)
+		&& typeof value === 'number'
+		&& Number.isFinite(value)
+		&& valueLabel(value, fieldConfigOf(collection, field).valueLabels)
+			=== undefined
+	)
+}
+
+/**
+ * A number in the page language, plain when Intl refuses the locale.
+ *
+ * @param {number} value The number.
+ * @param {string} locale The page language.
+ * @return {string} The text.
+ */
+function numberInLanguage(value, locale) {
+	try {
+		return new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(
+			value,
+		)
+	} catch {
+		return String(value)
+	}
+}
+
+/**
  * A field's text, with a number written the way the page's language writes
  * it ("6,9" in Dutch, "6.9" in English). Without a locale, or for anything
  * but a finite number, it is `textOf`.
@@ -55,20 +90,8 @@ export function textOf(row, field, collection) {
  */
 export function localText(row, field, collection = null, locale = '') {
 	const value = field ? row?.[field] : undefined
-	if (
-		locale
-		&& typeof value === 'number'
-		&& Number.isFinite(value)
-		&& valueLabel(value, fieldConfigOf(collection, field).valueLabels)
-			=== undefined
-	) {
-		try {
-			return new Intl.NumberFormat(locale, {
-				maximumFractionDigits: 2,
-			}).format(value)
-		} catch {
-			return String(value)
-		}
+	if (isPlainNumber(value, { locale, field, collection })) {
+		return numberInLanguage(value, locale)
 	}
 	return textOf(row, field, collection)
 }
@@ -272,6 +295,20 @@ export function toneOf(row, block) {
 }
 
 /**
+ * The block's own words for a status value, or undefined.
+ *
+ * @param {unknown} value The status value.
+ * @param {object|undefined} labels The block's `statusLabels`.
+ * @return {string|undefined} The label.
+ */
+function ownStatusLabel(value, labels) {
+	if (!labels || typeof labels !== 'object') {
+		return undefined
+	}
+	return value === undefined || value === null ? undefined : labels[String(value)]
+}
+
+/**
  * A row's status in words: the block's own word for the stored value
  * (`statusLabels`, for a status the collection has no words for, such as a
  * looked-up one: "Ingeleverd" for `submitted`), else the field's text.
@@ -284,12 +321,7 @@ export function toneOf(row, block) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-rows-block-may-name-the-words-of-its-status
  */
 export function statusText(row, block, collection = null, locale = '') {
-	const value = row?.[block?.statusField]
-	const labels = block?.statusLabels
-	const own =
-		labels && typeof labels === 'object' && value !== undefined && value !== null
-			? labels[String(value)]
-			: undefined
+	const own = ownStatusLabel(row?.[block?.statusField], block?.statusLabels)
 	if (typeof own === 'string' && own.trim() !== '') {
 		return own.trim()
 	}
@@ -411,6 +443,21 @@ export function rowActionLabel(action, row, locale = '', now = new Date()) {
 }
 
 /**
+ * The sub line template for a row: the one for its status, else the block's.
+ *
+ * @param {object} row The row.
+ * @param {object} block The block.
+ * @return {string|undefined} The template.
+ */
+function subtitleTemplateOf(row, block) {
+	const own = block?.subtitleTemplates
+	const status = String(row?.[block?.statusField] ?? '')
+	const hasOwn =
+		own && typeof own === 'object' && status !== '' && Object.hasOwn(own, status)
+	return hasOwn ? own[status] : block?.subtitleTemplate
+}
+
+/**
  * A dated row's sub line from its block's sentence: the `subtitleTemplates`
  * entry for the row's stored status, else `subtitleTemplate`. The sentence's
  * parts between " · " are filled from the row; a part naming a field the row
@@ -433,17 +480,7 @@ export function subtitleOf(
 	locale = '',
 	now = new Date(),
 ) {
-	const own = block?.subtitleTemplates
-	const status = String(row?.[block?.statusField] ?? '')
-	let template = block?.subtitleTemplate
-	if (
-		own
-		&& typeof own === 'object'
-		&& status !== ''
-		&& Object.hasOwn(own, status)
-	) {
-		template = own[status]
-	}
+	const template = subtitleTemplateOf(row, block)
 	if (typeof template !== 'string' || template.trim() === '') {
 		return ''
 	}
