@@ -258,22 +258,33 @@ async function post(url, body, fetchImpl) {
  */
 function reportBody(filing, proof) {
 	const { challenge, solution } = proof
-	const sent = { ...filing.report }
-	if (challenge.honeypotField) {
-		sent[challenge.honeypotField] = filing.trap === undefined ? '' : filing.trap
-	}
 	const signed = signedFields(challenge)
 	return {
 		caseType: filing.caseType,
 		register: filing.register,
 		schema: filing.schema,
-		report: sent,
+		report: sentReport(filing, challenge),
 		contact: filing.contact,
 		nonce: signed.nonce,
 		solution,
 		expiresAt: signed.expiresAt,
 		signature: signed.signature,
 	}
+}
+
+/**
+ * The report as sent: a copy, with the honeypot field filled by the trap.
+ *
+ * @param {object} filing The filing.
+ * @param {object} challenge The challenge the server issued.
+ * @return {object} The report to send.
+ */
+function sentReport(filing, challenge) {
+	const sent = { ...filing.report }
+	if (challenge.honeypotField) {
+		sent[challenge.honeypotField] = filing.trap === undefined ? '' : filing.trap
+	}
+	return sent
 }
 
 /**

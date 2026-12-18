@@ -217,14 +217,25 @@ function fieldIn(raw, locale) {
 		...fieldWords(raw, locale),
 		...(WIDGETS.includes(raw.widget) ? { widget: raw.widget } : {}),
 	}
-	const options = listOf(raw.options)
-		.slice(0, MAX_OPTIONS)
-		.map((option) => optionIn(option, locale))
-		.filter(Boolean)
+	const options = optionsIn(raw.options, locale)
 	if (options.length > 0) {
 		out.options = options
 	}
 	return Object.keys(out).length === 0 ? null : out
+}
+
+/**
+ * The options a field declares, in the page language, capped.
+ *
+ * @param {unknown} list The declared options.
+ * @param {string} locale The page language.
+ * @return {Array<object>} The readable options.
+ */
+function optionsIn(list, locale) {
+	return listOf(list)
+		.slice(0, MAX_OPTIONS)
+		.map((option) => optionIn(option, locale))
+		.filter(Boolean)
 }
 
 /**
@@ -388,17 +399,26 @@ function wordField(source, target) {
 	if (known && Array.isArray(words.options)) {
 		const shaped = shapedOptions(known, words.options)
 		if (shaped.length > 0) {
-			providers[field] = {
-				...providers[field],
-				options: [
-					...shaped.map((s) => ({ ...s })),
-					...restOf(known, shaped),
-				],
-			}
+			providers[field] = offeredProvider(providers[field], { known, shaped })
 			config.choiceOptions = shaped.map((s) => s.value)
 		}
 	}
 	configs[field] = config
+}
+
+/**
+ * A provider with the form's shaped options first, then the rest the action offers.
+ *
+ * @param {object|undefined} provider The provider so far.
+ * @param {{known: Array<object>, shaped: Array<object>}} options What the action offers and the form's shaped options.
+ * @return {object} The provider.
+ */
+function offeredProvider(provider, options) {
+	const { known, shaped } = options
+	return {
+		...provider,
+		options: [...shaped.map((s) => ({ ...s })), ...restOf(known, shaped)],
+	}
 }
 
 /**

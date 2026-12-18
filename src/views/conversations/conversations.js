@@ -380,19 +380,28 @@ export function whenLabel(iso, tr, clock = {}) {
 	}
 	const ago = daysAgo(date, clock)
 	if (ago === 0) {
-		return tr('today {time}', {
-			time: format(date, {
-				hour: '2-digit',
-				minute: '2-digit',
-				hourCycle: 'h23',
-				clock,
-			}),
-		})
+		return tr('today {time}', { time: timeOf(date, clock) })
 	}
 	if (ago === 1) {
 		return tr('yesterday')
 	}
 	return format(date, { day: 'numeric', month: 'short', clock })
+}
+
+/**
+ * The hours and minutes of a moment, on the 24-hour clock.
+ *
+ * @param {Date} date The moment.
+ * @param {{locale?: string, timeZone?: string}} clock The clock.
+ * @return {string} "08:10".
+ */
+function timeOf(date, clock) {
+	return format(date, {
+		hour: '2-digit',
+		minute: '2-digit',
+		hourCycle: 'h23',
+		clock,
+	})
 }
 
 /**
@@ -409,12 +418,7 @@ export function momentLabel(iso, tr, clock = {}) {
 	if (!date) {
 		return ''
 	}
-	const time = format(date, {
-		hour: '2-digit',
-		minute: '2-digit',
-		hourCycle: 'h23',
-		clock,
-	})
+	const time = timeOf(date, clock)
 	if (daysAgo(date, clock) === 0) {
 		return tr('today, {time}', { time })
 	}
@@ -578,24 +582,31 @@ export function threadByline(thread, messages, tr, clock = {}) {
 export function threadItems(messages, me, residentName, tr, clock = {}) {
 	const items = []
 	const seen = { day: '', marked: false }
+	const page = { me, residentName, tr, clock }
 	for (const message of oldestFirst(messages)) {
-		const { date, key, mine } = messageFacts(message, { me, clock })
-		const unread = isUnread(message, { mine, me })
-		const facts = { unread, key, date, index: items.length, tr, clock }
-		items.push(...dividerFor(seen, facts))
-		seen.marked = seen.marked || unread
-		seen.day = key || seen.day
-		items.push(
-			messageItem(message, {
-				mine,
-				residentName,
-				tr,
-				clock,
-				index: items.length,
-			}),
-		)
+		items.push(...itemsFor(message, { page, seen, index: items.length }))
 	}
 	return items
+}
+
+/**
+ * The thread items one message adds: its divider, if any, then the message.
+ *
+ * @param {object} message The message.
+ * @param {{page: object, seen: {day: string, marked: boolean}, index: number}} at The reader and clock, where the thread stands and the next item's place.
+ * @return {Array<object>} The items.
+ */
+function itemsFor(message, at) {
+	const { page, seen, index } = at
+	const { date, key, mine } = messageFacts(message, page)
+	const unread = isUnread(message, { mine, me: page.me })
+	const divider = dividerFor(seen, { ...page, unread, key, date, index })
+	seen.marked = seen.marked || unread
+	seen.day = key || seen.day
+	return [
+		...divider,
+		messageItem(message, { ...page, mine, index: index + divider.length }),
+	]
 }
 
 /**

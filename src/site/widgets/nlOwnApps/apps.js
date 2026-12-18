@@ -146,17 +146,27 @@ function trimmedAsIs(value) {
  * @return {{state: string, tone: string}} The state.
  */
 function appState(line, fmt) {
-	const { tr } = fmt
 	if (line.state === 'planned') {
 		return { state: plannedText(line, fmt), tone: 'info' }
 	}
 	if (line.state === 'trial') {
-		return { state: tr('Trial'), tone: 'info' }
+		return { state: fmt.tr('Trial'), tone: 'info' }
 	}
-	if (line.availableVersionState === 'update') {
+	return versionState(line.availableVersionState, fmt.tr)
+}
+
+/**
+ * The state of an app that follows from its available version.
+ *
+ * @param {string} version The available version state.
+ * @param {(text: string) => string} tr The translator.
+ * @return {{state: string, tone: string}} The state and its tone.
+ */
+function versionState(version, tr) {
+	if (version === 'update') {
 		return { state: tr('Update ready'), tone: 'warning' }
 	}
-	if (line.availableVersionState === 'current') {
+	if (version === 'current') {
 		return { state: tr('Up to date'), tone: 'success' }
 	}
 	return { state: '', tone: 'neutral' }

@@ -182,11 +182,7 @@ function wordedFieldConfig(config, word) {
  */
 export function withOwnCollectionWords(contribution, texts, locale) {
 	const own = portalTextsFor(texts, locale)
-	if (
-		!contribution
-		|| !Array.isArray(contribution.collections)
-		|| Object.keys(own).length === 0
-	) {
+	if (!hasCollectionsAndWords(contribution, own)) {
 		return contribution
 	}
 	const word = (value) => {
@@ -199,6 +195,21 @@ export function withOwnCollectionWords(contribution, texts, locale) {
 			wordedCollection(collection, word),
 		),
 	}
+}
+
+/**
+ * Whether a contribution has collections and the portal has words of its own.
+ *
+ * @param {object|null} contribution The contribution.
+ * @param {object} own The portal's own words.
+ * @return {boolean} True when there is something to word.
+ */
+function hasCollectionsAndWords(contribution, own) {
+	return (
+		Boolean(contribution)
+		&& Array.isArray(contribution.collections)
+		&& Object.keys(own).length > 0
+	)
 }
 
 /**
@@ -216,13 +227,24 @@ function wordedCollection(collection, word) {
 	if (typeof collection.label === 'string') {
 		changed.label = word(collection.label)
 	}
-	if (Array.isArray(collection.columns)) {
-		changed.columns = collection.columns.map((column) =>
+	return wordedMembers(changed, word)
+}
+
+/**
+ * A collection copy with the portal's words for its columns and field configs.
+ *
+ * @param {object} changed The collection copy.
+ * @param {(value: string) => string} word The portal's words.
+ * @return {object} The same copy, worded.
+ */
+function wordedMembers(changed, word) {
+	if (Array.isArray(changed.columns)) {
+		changed.columns = changed.columns.map((column) =>
 			wordedFieldConfig(column, word),
 		)
 	}
-	if (isObject(collection.fieldConfigs)) {
-		changed.fieldConfigs = wordedConfigs(collection.fieldConfigs, word)
+	if (isObject(changed.fieldConfigs)) {
+		changed.fieldConfigs = wordedConfigs(changed.fieldConfigs, word)
 	}
 	return changed
 }

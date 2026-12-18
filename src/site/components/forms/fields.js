@@ -121,16 +121,30 @@ export function typedDate(text) {
  * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
  */
 export function dateParts(value) {
-	const text = String(value ?? '').trim()
+	const text = trimmedText(value)
 	const iso = ISO_DATE.exec(text.slice(0, 10))
-	if (iso) {
-		return {
-			day: String(Number(iso[3])),
-			month: String(Number(iso[2])),
-			year: iso[1],
-		}
-	}
-	return typedParts(text)
+	return iso ? isoParts(iso) : typedParts(text)
+}
+
+/**
+ * The parts of a matched ISO date, without leading zeros.
+ *
+ * @param {string[]} iso The `ISO_DATE` match: whole, year, month, day.
+ * @return {{day: string, month: string, year: string}} The parts.
+ */
+function isoParts(iso) {
+	const [, year, month, day] = iso
+	return { day: String(Number(day)), month: String(Number(month)), year }
+}
+
+/**
+ * A value as trimmed text; nothing becomes the empty text.
+ *
+ * @param {unknown} value The value.
+ * @return {string} The trimmed text.
+ */
+function trimmedText(value) {
+	return value === null || value === undefined ? '' : String(value).trim()
 }
 
 /**

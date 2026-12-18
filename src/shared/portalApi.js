@@ -930,8 +930,7 @@ export function createPortalApi(config, store = {}) {
 	 * @param {object} options The form's submission key.
 	 * @return {Promise<{ok: boolean, status: number, body: object}>} The relayed answer.
 	 */
-	async function relay(post, options) {
-		const { url, form, json } = post
+	async function relay({ url, form, json }, options) {
 		try {
 			const res = await fetch(url, {
 				method: 'POST',
@@ -1780,15 +1779,9 @@ export function createPortalApi(config, store = {}) {
 		async claimInvitation(secret) {
 			const result = await answer(
 				{ method: 'POST', path: '/identity/invitation/redeem' },
-				{
-					secret,
-				},
+				{ secret },
 			)
-			if (
-				result.ok
-				&& typeof result.data?.token === 'string'
-				&& result.data.token !== ''
-			) {
+			if (result.ok && isStorableToken(result.data?.token)) {
 				writeToken(result.data.token)
 			}
 			return result
@@ -2668,4 +2661,14 @@ export function createPortalApi(config, store = {}) {
 			return `${base}/session/oidc/start?org=${encodeURIComponent(org)}&provider=${encodeURIComponent(provider)}`
 		},
 	}
+}
+
+/**
+ * Whether a redeemed invitation handed back a token worth keeping.
+ *
+ * @param {unknown} token The token from the response.
+ * @return {boolean} True for a non-empty string.
+ */
+function isStorableToken(token) {
+	return typeof token === 'string' && token !== ''
 }

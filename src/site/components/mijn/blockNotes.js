@@ -1245,12 +1245,7 @@ function noteForViewer(note, { values, locale }) {
 	if (!DISPLAYS.includes(note.display) && !fills) {
 		return note
 	}
-	const kept = text
-		.split('\n')
-		.map((line) => line.trim())
-		.filter(
-			(line) => line !== '' && filledLine(line, { values, locale }) !== null,
-		)
+	const kept = keptLines(text, { values, locale })
 	const out = bareNote(note)
 	if (kept.length === 0) {
 		return emptyNote(out, note)
@@ -1259,6 +1254,20 @@ function noteForViewer(note, { values, locale }) {
 	out.text = lines.join('\n')
 	const shaped = withLineShape(out, { display: note.display, lines })
 	return emphasised(shaped, { first: kept[0], values, note })
+}
+
+/**
+ * The trimmed lines of a note text that the viewer fill leaves something of.
+ *
+ * @param {string} text The note text.
+ * @param {{values: object, locale: string}} filling The viewer values and the page language.
+ * @return {string[]} The lines, in order.
+ */
+function keptLines(text, filling) {
+	return text
+		.split('\n')
+		.map((line) => line.trim())
+		.filter((line) => line !== '' && filledLine(line, filling) !== null)
 }
 
 /**

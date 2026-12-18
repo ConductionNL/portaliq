@@ -368,11 +368,22 @@ export async function fetchSubject(slug, options) {
 	if (!SLUG.test(String(slug || ''))) {
 		return { state: 'notFound', subject: null }
 	}
-	const answer = await readAnswer(readerOf(fetchImpl), {
-		address: () => `${endpoint}/${encodeURIComponent(slug)}`,
-		stateOf: subjectState,
-		take: subjectFrom,
-	})
+	return subjectResult(
+		await readAnswer(readerOf(fetchImpl), {
+			address: () => `${endpoint}/${encodeURIComponent(slug)}`,
+			stateOf: subjectState,
+			take: subjectFrom,
+		}),
+	)
+}
+
+/**
+ * The subject of an answer that read well; the state alone otherwise.
+ *
+ * @param {{state: string, value?: object}} answer The read answer.
+ * @return {{state: string, subject: object|null}} The result.
+ */
+function subjectResult(answer) {
 	return answer.state === 'ok'
 		? subjectAnswer(answer.value)
 		: { state: answer.state, subject: null }
