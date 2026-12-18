@@ -204,10 +204,7 @@ function detailsCardIn(card, lang, base) {
 					route: String(card.link.route),
 				}
 			: null
-	const { before, after } = lineAround(
-		String(own.text || card.text || ''),
-		link,
-	)
+	const { before, after } = lineAround(String(own.text || card.text || ''), link)
 	return {
 		title: String(own.title || card.title),
 		rows: cardRows(card, own),
