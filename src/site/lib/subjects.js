@@ -431,9 +431,9 @@ function facetEntries(field) {
 	const type = [`_facets[${field}][type]`]
 	return field === 'publicationDate'
 		? [
-			[...type, 'date_histogram'],
-			[`_facets[${field}][interval]`, 'year'],
-		]
+				[...type, 'date_histogram'],
+				[`_facets[${field}][interval]`, 'year'],
+			]
 		: [[...type, 'terms']]
 }
 

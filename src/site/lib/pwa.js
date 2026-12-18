@@ -56,7 +56,9 @@ function pageNavigator() {
  */
 function canRegister(address, container) {
 	return (
-		address !== null && Boolean(container) && typeof container.register === 'function'
+		address !== null
+		&& Boolean(container)
+		&& typeof container.register === 'function'
 	)
 }
 

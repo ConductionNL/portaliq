@@ -368,7 +368,8 @@ export function menuLabelFor(menus, route) {
  */
 function menuItemLabel(items, wanted) {
 	for (const item of items || []) {
-		const label = ownLabel(item, wanted) || menuItemLabel(childrenOf(item), wanted)
+		const label =
+			ownLabel(item, wanted) || menuItemLabel(childrenOf(item), wanted)
 		if (label !== '') {
 			return label
 		}

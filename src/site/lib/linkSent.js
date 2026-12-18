@@ -34,10 +34,12 @@ export function linkSentPage(auth, locale) {
  * @return {boolean} True for an object with a title and a card title.
  */
 function isLinkSentPage(sent) {
-	return Boolean(sent)
+	return (
+		Boolean(sent)
 		&& typeof sent === 'object'
 		&& Boolean(sent.title)
 		&& Boolean(sent.card?.title)
+	)
 }
 
 /**

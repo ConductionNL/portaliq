@@ -118,7 +118,9 @@ function labelOf(field) {
  * @return {number} Its largest file size in megabytes.
  */
 function maxSizeOf(field) {
-	return Number(field.maxSizeMb) > 0 ? Number(field.maxSizeMb) : DEFAULT_MAX_SIZE_MB
+	return Number(field.maxSizeMb) > 0
+		? Number(field.maxSizeMb)
+		: DEFAULT_MAX_SIZE_MB
 }
 
 /**
