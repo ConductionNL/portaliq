@@ -46,19 +46,44 @@ use OCP\IRequest;
  */
 class ProvenTimelineObject {
 	/**
+	 * The subject's contributions.
+	 *
+	 * @var PortalContributionRegistryInterface
+	 */
+	private readonly PortalContributionRegistryInterface $registry;
+
+	/**
+	 * Resolves the subject from the bearer.
+	 *
+	 * @var PortalSessionServiceInterface
+	 */
+	private readonly PortalSessionServiceInterface $session;
+
+	/**
+	 * The scoped single-object read.
+	 *
+	 * @var PortalObjectReaderInterface
+	 */
+	private readonly PortalObjectReaderInterface $reader;
+
+	/**
+	 * Reads a case the person sees under a mandate.
+	 *
+	 * @var MandatedCaseReaderInterface|null
+	 */
+	private readonly ?MandatedCaseReaderInterface $mandatedCases;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param PortalContributionRegistryInterface $registry The subject's contributions.
-	 * @param PortalSessionServiceInterface $session Resolves the subject from the bearer.
-	 * @param PortalObjectReaderInterface $reader The scoped single-object read.
-	 * @param MandatedCaseReaderInterface|null $mandatedCases Reads a case the person sees under a mandate.
+	 * @param TimelineProofCollections $collections The subject's session and contributions.
+	 * @param TimelineProofReads       $reads       The scoped object reads.
 	 */
-	public function __construct(
-		private readonly PortalContributionRegistryInterface $registry,
-		private readonly PortalSessionServiceInterface $session,
-		private readonly PortalObjectReaderInterface $reader,
-		private readonly ?MandatedCaseReaderInterface $mandatedCases = null,
-	) {
+	public function __construct(TimelineProofCollections $collections, TimelineProofReads $reads) {
+		$this->registry      = $collections->registry;
+		$this->session       = $collections->session;
+		$this->reader        = $reads->reader;
+		$this->mandatedCases = $reads->mandatedCases;
 	}//end __construct()
 
 	/**

@@ -59,28 +59,97 @@ class SiteShellRequest {
 	 *
 	 * @var SiteAddressing
 	 */
-	private readonly SiteAddressing $addressing;
+	private SiteAddressing $addressing;
 
 	/**
-	 * Constructor.
+	 * Resolves the serving portal.
 	 *
-	 * @param IRequest                       $request          The request.
-	 * @param PortalResolverInterface        $portalResolver   Resolves the serving portal.
-	 * @param PortalThemeResolverInterface   $themeResolver    Maps the portal's theme to a token stylesheet.
-	 * @param IURLGenerator                  $urlGenerator     Builds the content API base and the logo address.
+	 * @var PortalResolverInterface
+	 */
+	private PortalResolverInterface $portalResolver;
+
+	/**
+	 * Maps the portal's theme to a token stylesheet.
+	 *
+	 * @var PortalThemeResolverInterface
+	 */
+	private PortalThemeResolverInterface $themeResolver;
+
+	/**
+	 * Builds the content API base and the logo address.
+	 *
+	 * @var IURLGenerator
+	 */
+	private IURLGenerator $urlGenerator;
+
+	/**
+	 * Names the portal's organisation in the head's creator.
+	 *
+	 * @var SiteOrganisationInterface|null
+	 */
+	private ?SiteOrganisationInterface $siteOrganisation = null;
+
+	/**
+	 * Puts the instance's house style on a portal that follows it.
+	 *
+	 * @var PortalHouseStyle|null
+	 */
+	private ?PortalHouseStyle $houseStyle = null;
+
+	/**
+	 * Constructor. Wire it with withPortals(), withUrls() and withDressing() before use.
+	 *
+	 * @param IRequest $request The request.
+	 */
+	public function __construct(private readonly IRequest $request) {
+	}//end __construct()
+
+	/**
+	 * Set the resolvers the request is read through.
+	 *
+	 * @param PortalResolverInterface      $portalResolver Resolves the serving portal.
+	 * @param PortalThemeResolverInterface $themeResolver  Maps the portal's theme to a token stylesheet.
+	 *
+	 * @return static
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-portal-white-label-runtime-config/tasks.md#3.2
+	 */
+	public function withPortals(PortalResolverInterface $portalResolver, PortalThemeResolverInterface $themeResolver): static {
+		$this->portalResolver = $portalResolver;
+		$this->themeResolver  = $themeResolver;
+		return $this;
+	}//end withPortals()
+
+	/**
+	 * Set the URL generator and the addressing built on it.
+	 *
+	 * @param IURLGenerator $urlGenerator Builds the content API base and the logo address.
+	 *
+	 * @return static
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-portal-white-label-runtime-config/tasks.md#3.2
+	 */
+	public function withUrls(IURLGenerator $urlGenerator): static {
+		$this->urlGenerator = $urlGenerator;
+		$this->addressing   = new SiteAddressing(portalResolver: $this->portalResolver, urlGenerator: $urlGenerator);
+		return $this;
+	}//end withUrls()
+
+	/**
+	 * Set the optional organisation and house style of the portal.
+	 *
 	 * @param SiteOrganisationInterface|null $siteOrganisation Names the portal's organisation in the head's creator.
 	 * @param PortalHouseStyle|null          $houseStyle       Puts the instance's house style on a portal that follows it.
+	 *
+	 * @return static
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-portal-white-label-runtime-config/tasks.md#3.2
 	 */
-	public function __construct(
-		private readonly IRequest $request,
-		private readonly PortalResolverInterface $portalResolver,
-		private readonly PortalThemeResolverInterface $themeResolver,
-		private readonly IURLGenerator $urlGenerator,
-		private readonly ?SiteOrganisationInterface $siteOrganisation=null,
-		private readonly ?PortalHouseStyle $houseStyle=null,
-	) {
-		$this->addressing = new SiteAddressing(portalResolver: $portalResolver, urlGenerator: $urlGenerator);
-	}//end __construct()
+	public function withDressing(?SiteOrganisationInterface $siteOrganisation, ?PortalHouseStyle $houseStyle): static {
+		$this->siteOrganisation = $siteOrganisation;
+		$this->houseStyle       = $houseStyle;
+		return $this;
+	}//end withDressing()
 
 	/**
 	 * The portal this request names, read once: `?portal=`, else the one

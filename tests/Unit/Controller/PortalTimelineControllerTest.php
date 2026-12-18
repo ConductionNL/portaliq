@@ -364,7 +364,7 @@ class PortalTimelineControllerTest extends TestCase {
 
 		$this->doubles = ['reader' => $reader, 'timelines' => $timelines];
 
-		return new PortalTimelineController($request, new ProvenTimelineObject($registry, $session, $reader, $mandatedCases), $timelines, new StepsProviderMethod());
+		return new PortalTimelineController($request, new ProvenTimelineObject(new \OCA\Portaliq\Controller\TimelineProofCollections($registry, $session), new \OCA\Portaliq\Controller\TimelineProofReads($reader, $mandatedCases)), $timelines, new StepsProviderMethod());
 
 	}//end controller()
 

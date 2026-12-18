@@ -85,14 +85,10 @@ class SiteShell implements SiteShellInterface {
 	 */
 	private function site(): SiteShellRequest {
 		if ($this->siteRequest === null) {
-			$this->siteRequest = new SiteShellRequest(
-				request: $this->request,
-				portalResolver: $this->portalResolver,
-				themeResolver: $this->themeResolver,
-				urlGenerator: $this->urlGenerator,
-				siteOrganisation: $this->siteOrganisation,
-				houseStyle: $this->houseStyle
-			);
+			$this->siteRequest = (new SiteShellRequest(request: $this->request))
+				->withPortals(portalResolver: $this->portalResolver, themeResolver: $this->themeResolver)
+				->withUrls(urlGenerator: $this->urlGenerator)
+				->withDressing(siteOrganisation: $this->siteOrganisation, houseStyle: $this->houseStyle);
 		}
 
 		return $this->siteRequest;
