@@ -31,7 +31,7 @@ export function crumbLabel({
 	choice,
 	fromPage,
 }) {
-	const own = ownTitle(isLast, choice, pageTitle)
+	const own = ownTitle({ isLast, choice, pageTitle })
 	if (own !== '') {
 		return own
 	}
@@ -41,13 +41,11 @@ export function crumbLabel({
 }
 
 /**
- * @param {boolean} isLast Whether this is the page on screen.
- * @param {string} choice The portal's `breadcrumb`.
- * @param {string} pageTitle The page's own title.
+ * @param {{isLast: boolean, choice: string, pageTitle: string}} crumb Whether this is the page on screen, the portal's `breadcrumb` and the page's own title.
  * @return {string} The title the last crumb takes, or ''.
  */
-function ownTitle(isLast, choice, pageTitle) {
-	return isLast && choice === 'page' ? trimmed(pageTitle) : ''
+function ownTitle(crumb) {
+	return crumb.isLast && crumb.choice === 'page' ? trimmed(crumb.pageTitle) : ''
 }
 
 /**

@@ -79,20 +79,22 @@ export function recordHeadFor(heads, where) {
 	if (!Array.isArray(heads) || collection === '') {
 		return null
 	}
-	return findHead(heads, collection, textOf(where?.app))
+	return findHead(heads, { collection, app: textOf(where?.app) })
 }
 
 /**
  * The first head of the collection that names no app, or the given one.
  *
  * @param {Array<object>} heads The portal's `recordHeads`.
- * @param {string} collection The record's collection.
- * @param {string} app The contributing app.
+ * @param {{collection: string, app: string}} where The record's collection and the contributing app.
  * @return {object|null} The head.
  */
-function findHead(heads, collection, app) {
+function findHead(heads, where) {
 	const head = heads.find(
-		(one) => isObject(one) && one.collection === collection && forApp(one, app),
+		(one) =>
+			isObject(one)
+			&& one.collection === where.collection
+			&& forApp(one, where.app),
 	)
 	return head || null
 }
@@ -122,11 +124,11 @@ function forApp(head, app) {
  * One part of a line, filled from the record when it names a field.
  *
  * @param {string} part The part.
- * @param {object} record The record.
- * @param {string} locale The page language.
+ * @param {{record: object, locale: string}} source The record and the page language.
  * @return {string|undefined} The filled part.
  */
-function filledPart(part, record, locale) {
+function filledPart(part, source) {
+	const { record, locale } = source
 	if (!NAMES_A_FIELD.test(part)) {
 		return part
 	}
@@ -155,7 +157,7 @@ export function filledLine(line, record, locale) {
 		.split(' · ')
 		.map((part) => part.trim())
 		.filter(Boolean)
-		.map((part) => filledPart(part, record, locale))
+		.map((part) => filledPart(part, { record, locale }))
 		.filter((part) => typeof part === 'string' && part !== '')
 		.join(' · ')
 }
@@ -194,33 +196,32 @@ export function filledHead(head, record, locale) {
 	const badge = badgeOf(head, record)
 	const meta = filledLine(words.meta, record, locale)
 	const intro = fillTemplate(words.intro, record, { locale })
-	return hasWords(badge, meta, intro) ? { badge, meta, intro } : null
+	const drawn = { badge, meta, intro }
+	return hasWords(drawn) ? drawn : null
 }
 
 /**
  * Whether a head has a badge, a meta line or an intro to draw.
  *
- * @param {string} badge The badge.
- * @param {string} meta The meta line.
- * @param {Array<string>} intro The intro sentences.
+ * @param {{badge: string, meta: string, intro: Array<string>}} drawn The badge, the meta line and the intro sentences.
  * @return {boolean}
  */
-function hasWords(badge, meta, intro) {
-	return badge !== '' || meta !== '' || intro.length > 0
+function hasWords(drawn) {
+	return drawn.badge !== '' || drawn.meta !== '' || drawn.intro.length > 0
 }
 
 /**
  * Whether a button is an object whose action the page or the open record runs.
  *
  * @param {unknown} button The button.
- * @param {Array<string>} actions The actions the page's calls to action run.
- * @param {Array<string>} onRecord The row actions the open record offers.
+ * @param {{actions: Array<string>, onRecord: Array<string>}} offered The actions the page's calls to action run and the row actions the open record offers.
  * @return {boolean}
  */
-function isOffered(button, actions, onRecord) {
+function isOffered(button, offered) {
 	const action = textOf(button?.action)
 	return (
-		isObject(button) && (actions.includes(action) || onRecord.includes(action))
+		isObject(button)
+		&& (offered.actions.includes(action) || offered.onRecord.includes(action))
 	)
 }
 
@@ -228,13 +229,11 @@ function isOffered(button, actions, onRecord) {
  * One head button in the page language, not yet marked primary.
  *
  * @param {object} button The button.
- * @param {number} i Its position.
- * @param {string} locale The page language.
- * @param {Array<string>} actions The actions the page's calls to action run.
- * @param {Array<string>} onRecord The row actions the open record offers.
+ * @param {{i: number, locale: string, actions: Array<string>, onRecord: Array<string>}} where Its position, the page language, the actions the page's calls to action run and the row actions the open record offers.
  * @return {object} The button.
  */
-function buttonIn(button, i, locale, actions, onRecord) {
+function buttonIn(button, where) {
+	const { i, locale, actions, onRecord } = where
 	const own = translatedIn(button, locale)
 	const action = String(button.action)
 	return {
@@ -289,8 +288,8 @@ export function headButtons(head, locale, actions, rowActions = []) {
 	}
 	const onRecord = Array.isArray(rowActions) ? rowActions : []
 	return head.buttons
-		.filter((button) => isOffered(button, actions, onRecord))
-		.map((button, i) => buttonIn(button, i, locale, actions, onRecord))
+		.filter((button) => isOffered(button, { actions, onRecord }))
+		.map((button, i) => buttonIn(button, { i, locale, actions, onRecord }))
 		.filter((button) => button.label !== '')
 		.map((button, i, all) => ({
 			...button,

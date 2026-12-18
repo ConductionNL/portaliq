@@ -661,8 +661,8 @@ function demoRoute(resident, { authBase, t, exampleResident, scope, returnTo }) 
 	return {
 		key: `example-resident:${resident.key}`,
 		mode: 'example-resident',
-		label: demoLabel(card, name, t),
-		card: demoCard(card, name, t),
+		label: demoLabel({ card, name }, t),
+		card: demoCard({ card, name }, t),
 		demo: true,
 		href: `${authBase}/session/example-resident?${demoQuery}`,
 	}
@@ -689,14 +689,14 @@ function demoQueryOf(resident, { exampleResident, scope, returnTo }) {
 /**
  * The button label of an example resident's card.
  *
- * @param {{button?: string}} card The resident's card.
- * @param {string} name The resident's name.
+ * @param {{card: {button?: string}, name: string}} resident The resident's card and name.
  * @param {(key: string, vars?: object) => string} t The translator.
  * @return {string} The label.
  */
-function demoLabel(card, name, t) {
+function demoLabel(resident, t) {
+	const name = resident.name
 	return (
-		card.button
+		resident.card.button
 		|| (name
 			? t('Log in as {name}', { name })
 			: t('Log in as the example resident'))
@@ -706,14 +706,14 @@ function demoLabel(card, name, t) {
 /**
  * The title and text of an example resident's card.
  *
- * @param {{title?: string, text?: string}} card The resident's card.
- * @param {string} name The resident's name.
+ * @param {{card: {title?: string, text?: string}, name: string}} resident The resident's card and name.
  * @param {(key: string, vars?: object) => string} t The translator.
  * @return {object} The card.
  */
-function demoCard(card, name, t) {
+function demoCard(resident, t) {
+	const card = resident.card
 	return {
-		title: card.title || name || t('Example resident'),
+		title: card.title || resident.name || t('Example resident'),
 		...(card.text ? { text: card.text } : {}),
 	}
 }

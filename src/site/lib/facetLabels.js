@@ -67,7 +67,7 @@ export function labelBuckets(buckets, field, locale, names = {}) {
 	if (!hasValueList(field) && Object.keys(known).length === 0) {
 		return buckets
 	}
-	return buckets.map(labeller(known, field, locale))
+	return buckets.map(labeller(known, { field, locale }))
 }
 
 /**
@@ -80,28 +80,26 @@ function recordOr(value) {
 
 /**
  * @param {Record<string, string>} known Names the host knows for the field's values.
- * @param {string} field The facet field.
- * @param {string} locale The site's language.
+ * @param {{field: string, locale: string}} facet The facet field and the site's language.
  * @return {function(object): object} Gives a bucket its name.
  */
-function labeller(known, field, locale) {
+function labeller(known, facet) {
 	return (bucket) => ({
 		...bucket,
 		label: Object.hasOwn(known, String(bucket.value))
 			? String(known[bucket.value])
-			: listedLabel(bucket, field, locale),
+			: listedLabel(bucket, facet),
 	})
 }
 
 /**
  * @param {{value: string, label: string}} bucket One bucket.
- * @param {string} field The facet field.
- * @param {string} locale The site's language.
+ * @param {{field: string, locale: string}} facet The facet field and the site's language.
  * @return {string} The configured name of the bucket's code, else the API's label.
  */
-function listedLabel(bucket, field, locale) {
-	return hasValueList(field)
-		? valueLabel(field, bucket.value, locale)
+function listedLabel(bucket, facet) {
+	return hasValueList(facet.field)
+		? valueLabel(facet.field, bucket.value, facet.locale)
 		: bucket.label
 }
 

@@ -162,8 +162,9 @@ export function registerProposalQueueLeaf(globalRef) {
 		return
 	}
 
-	const openRegister = ensured(ensured(target, 'OCA', plainHolder), 'OpenRegister', plainHolder)
-	ensured(openRegister, 'integrations', queueStub).register(
+	const oca = ensured(target, { key: 'OCA', make: plainHolder })
+	const openRegister = ensured(oca, { key: 'OpenRegister', make: plainHolder })
+	ensured(openRegister, { key: 'integrations', make: queueStub }).register(
 		proposalQueueLeafDescriptor,
 	)
 }
@@ -190,13 +191,12 @@ function plainHolder() {
  * Keep a property of a holder, making it when it is not there.
  *
  * @param {object} holder The object to keep it on.
- * @param {string} key The property.
- * @param {() => object} make Makes the value when it is missing.
+ * @param {{key: string, make: () => object}} slot The property and what makes its value when it is missing.
  * @return {object} The property's value.
  */
-function ensured(holder, key, make) {
-	holder[key] = holder[key] || make()
-	return holder[key]
+function ensured(holder, slot) {
+	holder[slot.key] = holder[slot.key] || slot.make()
+	return holder[slot.key]
 }
 
 /**

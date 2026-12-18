@@ -25,17 +25,27 @@ const WIDGETS = ['choices']
 const ID = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/
 
 /**
+ * The fields an action declares, by name.
+ *
+ * @param {object} action The contribution's action.
+ * @return {Array<string>} The names.
+ */
+function declaredFields(action) {
+	return listOf(action.fields).filter((field) => typeof field === 'string')
+}
+
+/**
  * The words of `one` in the page language from `many`, else `one` itself.
  *
  * @param {object} raw The object.
- * @param {string} locale The page language.
- * @param {string} one The plain key.
- * @param {string} many The per-language key.
+ * @param {{locale: string, one: string}} ask The page language and the plain key; the per-language key is the plain key and an s.
  * @return {string} The words, trimmed; '' when there are none.
  */
-function wordsIn(raw, locale, one, many) {
+function wordsIn(raw, ask) {
+	const one = ask.one
+	const many = `${one}s`
 	const all = isObj(raw[many]) ? raw[many] : {}
-	const own = langWords(all, locale)
+	const own = langWords(all, ask.locale)
 	const words = filled(own) ? own : raw[one]
 	return typeof words === 'string' ? words.trim() : ''
 }
@@ -132,11 +142,11 @@ function stepHead(raw, locale) {
 	if (!hasId(raw)) {
 		return null
 	}
-	const title = wordsIn(raw, locale, 'title', 'titles')
+	const title = wordsIn(raw, { locale, one: 'title' })
 	if (title === '') {
 		return null
 	}
-	const description = wordsIn(raw, locale, 'description', 'descriptions')
+	const description = wordsIn(raw, { locale, one: 'description' })
 	return description === ''
 		? { id: raw.id, title }
 		: { id: raw.id, title, description }
@@ -153,11 +163,14 @@ function optionIn(raw, locale) {
 	if (!isObj(raw) || typeof raw.value !== 'string') {
 		return null
 	}
-	const label = wordsIn(raw, locale, 'label', 'labels')
+	const label = wordsIn(raw, { locale, one: 'label' })
 	if (raw.value === '' || label === '') {
 		return null
 	}
-	return withText({ value: raw.value, label }, wordsIn(raw, locale, 'text', 'texts'))
+	return withText(
+		{ value: raw.value, label },
+		wordsIn(raw, { locale, one: 'text' }),
+	)
 }
 
 /**
@@ -180,13 +193,8 @@ function withText(option, description) {
  */
 function fieldWords(raw, locale) {
 	const out = {}
-	for (const [one, many] of [
-		['label', 'labels'],
-		['help', 'helps'],
-		['placeholder', 'placeholders'],
-		['otherLabel', 'otherLabels'],
-	]) {
-		const words = wordsIn(raw, locale, one, many)
+	for (const one of ['label', 'help', 'placeholder', 'otherLabel']) {
+		const words = wordsIn(raw, { locale, one })
 		if (words !== '') {
 			out[one] = words
 		}
@@ -301,13 +309,13 @@ export function withActionForm(action, form) {
 	if (!isObj(action) || !form) {
 		return action
 	}
-	const declared = listOf(action.fields).filter((field) => typeof field === 'string')
+	const declared = declaredFields(action)
 	const out = { ...action }
 	const steps = stepsOf(form, declared)
 	if (steps.some((step) => step.review !== true)) {
 		out.steps = steps
 	}
-	return Object.assign(out, wordedFields(action, form, declared))
+	return Object.assign(out, wordedFields(action, form))
 }
 
 /**
@@ -315,15 +323,15 @@ export function withActionForm(action, form) {
  *
  * @param {object} action The contribution's action.
  * @param {{fields?: Record<string, object>}} form The block's form.
- * @param {Array<string>} declared The fields the action declares.
  * @return {{fieldConfigs: object, optionsProviders: object}} The copies.
  */
-function wordedFields(action, form, declared) {
+function wordedFields(action, form) {
+	const declared = declaredFields(action)
 	const configs = { ...(action.fieldConfigs || {}) }
 	const providers = { ...(action.optionsProviders || {}) }
 	for (const [field, words] of Object.entries(form.fields || {})) {
 		if (declared.includes(field)) {
-			wordField(action, field, words, configs, providers)
+			wordField({ action, field, words }, { configs, providers })
 		}
 	}
 	return { fieldConfigs: configs, optionsProviders: providers }
@@ -368,14 +376,13 @@ function withWords(config, words) {
 /**
  * Put the form's words for one field into the action's field config and options.
  *
- * @param {object} action The contribution's action.
- * @param {string} field The field.
- * @param {object} words The form's words for the field.
- * @param {object} configs The field configs, changed in place.
- * @param {object} providers The options providers, changed in place.
+ * @param {{action: object, field: string, words: object}} source The contribution's action, the field and the form's words for it.
+ * @param {{configs: object, providers: object}} target The field configs and options providers, changed in place.
  * @return {void}
  */
-function wordField(action, field, words, configs, providers) {
+function wordField(source, target) {
+	const { action, field, words } = source
+	const { configs, providers } = target
 	const config = withWords({ ...(configs[field] || {}) }, words)
 	const known = offered(action, field)
 	if (known && Array.isArray(words.options)) {

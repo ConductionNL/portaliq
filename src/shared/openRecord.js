@@ -226,7 +226,7 @@ export function recordPageForRow(nav, current, page, target) {
 		return null
 	}
 	const found = (nav || []).find((entry) =>
-		isOtherRecordPage(entry, current, target),
+		isOtherRecordPage(entry, { current, target }),
 	)
 	return found || null
 }
@@ -245,11 +245,11 @@ function shownPage(page, current) {
  * target collection's record page.
  *
  * @param {object} entry The nav entry.
- * @param {object|null} current The nav entry of the page the list is on.
- * @param {{app: string, collection: string}} target The row's app and collection.
+ * @param {{current: object|null, target: {app: string, collection: string}}} where The nav entry of the page the list is on, and the row's app and collection.
  * @return {boolean}
  */
-function isOtherRecordPage(entry, current, target) {
+function isOtherRecordPage(entry, where) {
+	const { current, target } = where
 	if (entry === current || (current?.key && entry.key === current.key)) {
 		return false
 	}
@@ -294,7 +294,7 @@ function showsRowItself(page, collection) {
  */
 export function headLinkEntry(nav, block, app) {
 	const link = headLinkOf(block, app)
-	const entry = link && findNavEntry(nav, link.owner, link.page)
+	const entry = link && findNavEntry(nav, link)
 	return entry ? { label: link.label, entry } : null
 }
 
@@ -331,11 +331,11 @@ function headLinkTarget(link, app) {
  * The nav entry of a page of an app.
  *
  * @param {Array<object>} nav The navigation entries.
- * @param {string} owner The contributing app.
- * @param {string} page The page id.
+ * @param {{owner: string, page: string}} link The contributing app and the page id.
  * @return {object|undefined} The entry.
  */
-function findNavEntry(nav, owner, page) {
+function findNavEntry(nav, link) {
+	const { owner, page } = link
 	if (owner === '' || page === '') {
 		return undefined
 	}

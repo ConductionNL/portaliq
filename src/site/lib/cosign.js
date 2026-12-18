@@ -342,12 +342,11 @@ function jsonOrEmpty(response) {
  * The query that opens a request: the code, the case and the portal.
  *
  * @param {{portal?: string}} conn The connection.
- * @param {string} code The normalised code.
- * @param {{case?: string, kind?: string}} [where] The case and kind.
+ * @param {{code: string, where?: {case?: string, kind?: string}}} ask The normalised code, and the case and kind.
  * @return {URLSearchParams} The query.
  */
-function cosignQuery(conn, code, where) {
-	const query = new URLSearchParams({ code, ...caseValues(where) })
+function cosignQuery(conn, ask) {
+	const query = new URLSearchParams({ code: ask.code, ...caseValues(ask.where) })
 	if (conn.portal) {
 		query.set('portal', conn.portal)
 	}
@@ -387,7 +386,7 @@ export async function openCosign(conn, code, where = {}) {
 	if (!conn.token) {
 		return { status: 'signIn', submission: null }
 	}
-	const query = cosignQuery(conn, code, where)
+	const query = cosignQuery(conn, { code, where })
 	try {
 		const { call, headers } = caller(conn, false)
 		const response = await call(cosignUrl(conn, `/cosign?${query.toString()}`), {
@@ -416,7 +415,10 @@ export async function answerCosign(conn, answer) {
 	try {
 		const { call, headers } = caller(conn, true)
 		const response = await call(
-			cosignUrl(conn, `/cosign/${answer.action === 'sign' ? 'sign' : 'refuse'}`),
+			cosignUrl(
+				conn,
+				`/cosign/${answer.action === 'sign' ? 'sign' : 'refuse'}`,
+			),
 			{
 				method: 'POST',
 				headers,

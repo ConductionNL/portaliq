@@ -407,7 +407,10 @@ function themeGroup(ctx) {
 		items: ctx.entries
 			.filter((entry) => entry.theme)
 			.map((entry) =>
-				named(withRunningCases(itemFor(entry, ctx), entry, ctx), entry.key),
+				named(
+					withRunningCases(itemFor(entry, ctx), { entry, ctx }),
+					entry.key,
+				),
 			),
 	}
 }
@@ -417,12 +420,12 @@ function themeGroup(ctx) {
  * theme beside it, once those cases are known (life-domain-theme-pages T10).
  *
  * @param {object} item The item (changed in place).
- * @param {object} entry The theme's navigation entry.
- * @param {MenuContext} ctx What the items are built from.
+ * @param {{entry: object, ctx: MenuContext}} source The theme's navigation entry and what the items are built from.
  * @return {object} The item.
  * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t10
  */
-function withRunningCases(item, entry, ctx) {
+function withRunningCases(item, source) {
+	const { entry, ctx } = source
 	const count = ctx.themeCases?.[entry.theme?.slug] || 0
 	if (count > 0) {
 		item.badge = String(count)
@@ -1375,11 +1378,8 @@ function groupTotalBadge(items) {
 	if (counted.length === 0) {
 		return {}
 	}
-	const total = String(
-		counted.reduce((sum, item) => sum + Number(item.badge), 0),
-	)
-	const label =
-		counted.length === 1 ? counted[0].badgeLabel || total : total
+	const total = String(counted.reduce((sum, item) => sum + Number(item.badge), 0))
+	const label = counted.length === 1 ? counted[0].badgeLabel || total : total
 	return { badge: total, badgeLabel: label }
 }
 
@@ -1417,8 +1417,7 @@ function barEntry(group) {
 function holdsSibling(entry, items) {
 	return items.some(
 		(other) =>
-			other !== entry
-			&& String(other.link || '').startsWith(`${entry.link}/`),
+			other !== entry && String(other.link || '').startsWith(`${entry.link}/`),
 	)
 }
 
@@ -1439,20 +1438,18 @@ export function withPortalBadges(contributions, badges) {
 	if (!badges || typeof badges !== 'object' || !Array.isArray(contributions)) {
 		return contributions
 	}
-	return contributions.map((contribution) =>
-		withPageBadges(contribution, badges),
-	)
+	return contributions.map((contribution) => withPageBadges(contribution, badges))
 }
 
 /**
  * The count the portal declares for a page, or null.
  *
  * @param {object} badges The portal's counts, by item name.
- * @param {string} app The contribution's app.
- * @param {object} page The page.
+ * @param {{app: string, page: object}} where The contribution's app and the page.
  * @return {object|null} The count.
  */
-function declaredBadge(badges, app, page) {
+function declaredBadge(badges, where) {
+	const { app, page } = where
 	const key = `${app}:${page?.id}`
 	return page && Object.hasOwn(badges, key) ? badges[key] : null
 }
@@ -1498,7 +1495,7 @@ function withPageBadges(contribution, badges) {
 		return contribution
 	}
 	const pages = contribution.pages.map((page) =>
-		pageWithBadge(page, declaredBadge(badges, contribution.app, page)),
+		pageWithBadge(page, declaredBadge(badges, { app: contribution.app, page })),
 	)
 	const changed = pages.some((page, at) => page !== contribution.pages[at])
 	return changed ? { ...contribution, pages } : contribution

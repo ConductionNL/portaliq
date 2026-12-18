@@ -85,7 +85,9 @@ function offeredBy(contribution, appId) {
 	if (!contribution || contribution.app !== appId) {
 		return []
 	}
-	return (contribution.actions || []).filter(isIdentified).map((action) => action.id)
+	return (contribution.actions || [])
+		.filter(isIdentified)
+		.map((action) => action.id)
 }
 
 /**
@@ -287,13 +289,15 @@ export async function fetchAnswer(url, init, fetchImpl = fetch) {
 /**
  * The headers of one resident action; a multipart body sets its own type.
  *
- * @param {string} token   The bearer.
- * @param {object} options The action's options.
+ * @param {{token: string, options: object}} action The bearer and the action's options.
  * @param {object|null} form The multipart body, if any.
  * @return {object} The headers.
  */
-function actionHeaders(token, options, form) {
-	const headers = { ...headersFor(token), ...submissionHeaders(options) }
+function actionHeaders(action, form) {
+	const headers = {
+		...headersFor(action.token),
+		...submissionHeaders(action.options),
+	}
 	if (form) {
 		delete headers['Content-Type']
 	}
@@ -316,7 +320,7 @@ function actionInit(request) {
 	const form = rowActionFormData(body, options.upload || null)
 	return {
 		method: 'POST',
-		headers: actionHeaders(token, options, form),
+		headers: actionHeaders({ token, options }, form),
 		body: form || JSON.stringify(body || {}),
 	}
 }

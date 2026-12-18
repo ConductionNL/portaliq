@@ -179,14 +179,13 @@ function contentInit(options) {
  * read answered from the cache with the page as it was before.
  *
  * @param {string} path  Endpoint path, e.g. '/menus'.
- * @param {object} query Query parameters.
- * @param {{fresh?: boolean}} [options] `fresh` to go past the browser cache.
+ * @param {{query: object, options?: {fresh?: boolean}}} request The query parameters, and `options.fresh` to go past the browser cache.
  * @return {Promise<object>} The parsed body.
  * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-site-must-show-what-an-editor-published-not-a-cached-copy-req-ssp-001
  */
-async function get(path, query = {}, options = {}) {
-	const url = contentUrl(path, query)
-	const init = contentInit(options)
+async function read(path, request) {
+	const url = contentUrl(path, request.query)
+	const init = contentInit(request.options || {})
 	const response = await fetch(url.toString(), init)
 
 	if (!response.ok) {
@@ -197,6 +196,15 @@ async function get(path, query = {}, options = {}) {
 
 	return response.json()
 }
+
+/**
+ * A plain content read: the endpoint and its query parameters.
+ *
+ * @param {string} path Endpoint path, e.g. '/menus'.
+ * @param {object} [query] Query parameters.
+ * @return {Promise<object>} The parsed body.
+ */
+const get = (path, query = {}) => read(path, { query })
 
 // THE LANGUAGE GOES ALONG ON EVERY CONTENT READ. `locale` is the visitor's
 // choice from the language switch (src/site/lib/languageNav.js). The content
@@ -219,7 +227,10 @@ export const fetchSite = (portal, locale) => get('/site', { portal, locale })
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-each-portal-publishes-a-statement-in-the-national-model-req-sas-002
  */
 export function fetchAccessibilityStatement(portal, locale) {
-	return get('/accessibility', { portal, locale }, { fresh: true })
+	return read('/accessibility', {
+		query: { portal, locale },
+		options: { fresh: true },
+	})
 }
 
 /**
@@ -264,7 +275,10 @@ export async function fetchGlossary(portal, locale) {
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-language-switch-offers-the-portals-locales-and-the-choice-reaches-the-content
  */
 export function fetchPage(route, portal, options = {}) {
-	return get('/page', { route, portal, locale: options.locale }, options)
+	return read('/page', {
+		query: { route, portal, locale: options.locale },
+		options,
+	})
 }
 
 /**

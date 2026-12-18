@@ -139,25 +139,23 @@ const PLACE = /\{([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+){0,3})\}/g
 export function placeText(row, place, collection = null, locale = '', now = null) {
 	const [field, ...steps] = String(place).split('.')
 	if (steps.length === 0) {
-		return fieldText(row, field, collection, locale, now)
+		return fieldText(row, { field, collection, locale, now })
 	}
-	return endText(pathEnd(row?.[field], steps), locale, now)
+	return endText(pathEnd(row?.[field], steps), { locale, now })
 }
 
 /**
  * @param {object} row The row.
- * @param {string} field A plain field.
- * @param {object|null} collection The collection, for its value labels.
- * @param {string} locale The page language.
- * @param {Date|null} now Today.
+ * @param {{field: string, collection: object|null, locale: string, now: Date|null}} place The plain field, the collection (for its value labels), the page language and today.
  * @return {string} A list in words, a day in words with `now`, else the field's text.
  */
-function fieldText(row, field, collection, locale, now) {
+function fieldText(row, place) {
+	const { field, collection, locale, now } = place
 	if (Array.isArray(row?.[field])) {
 		return listInWords(row[field], locale)
 	}
 	return now
-		? sentenceValue(row, field, collection, locale, now)
+		? sentenceValue(row, { field, collection, locale, now })
 		: textOf(row, field, collection)
 }
 
@@ -183,18 +181,24 @@ function pathEnd(start, steps) {
 
 /**
  * @param {unknown} value The value a path ends on.
- * @param {string} locale The page language.
- * @param {Date|null} now Today.
+ * @param {{locale: string, now: Date|null}} reading The page language and today.
  * @return {string} The number or string as text, '' for anything else.
  */
-function endText(value, locale, now) {
+function endText(value, reading) {
+	const { locale, now } = reading
 	if (typeof value === 'number' && Number.isFinite(value)) {
 		return numberText(value, locale)
 	}
 	if (typeof value !== 'string') {
 		return ''
 	}
-	return now ? sentenceValue({ value }, 'value', null, locale, now) : value.trim()
+	if (!now) {
+		return value.trim()
+	}
+	return sentenceValue(
+		{ value },
+		{ field: 'value', collection: null, locale, now },
+	)
 }
 
 /**
@@ -314,7 +318,7 @@ export function listItemsOf(row, field) {
 export function titled(row, block, collection = null, locale = '') {
 	const template = titleTemplateOf(block)
 	const filled =
-		template === '' ? null : fillTitle(template, row, collection, locale)
+		template === '' ? null : fillTitle(template, { row, collection, locale })
 	if (filled !== null) {
 		return filled
 	}
@@ -331,12 +335,11 @@ function titleTemplateOf(block) {
 
 /**
  * @param {string} template The title template.
- * @param {object} row The row.
- * @param {object|null} collection The collection.
- * @param {string} locale The page language.
+ * @param {{row: object, collection: object|null, locale: string}} reading The row, the collection and the page language.
  * @return {string|null} The title, null when a name in the template has no value.
  */
-function fillTitle(template, row, collection, locale) {
+function fillTitle(template, reading) {
+	const { row, collection, locale } = reading
 	let complete = true
 	const text = template.replace(PLACE, (match, name) => {
 		const value = placeText(row, name, collection, locale)
@@ -483,12 +486,11 @@ export function dayTitleOf(row, block, locale = '', now = new Date()) {
 
 /**
  * @param {unknown} raw The row's value.
- * @param {string|undefined} asDay The `:day` marker, when the value reads as a day.
- * @param {string} locale The page language.
- * @param {Date} now Today.
+ * @param {{asDay: string|undefined, locale: string, now: Date}} reading The `:day` marker (when the value reads as a day), the page language and today.
  * @return {string} The value in words, '' when it has none.
  */
-function rowLabelValue(raw, asDay, locale, now) {
+function rowLabelValue(raw, reading) {
+	const { asDay, locale, now } = reading
 	if (asDay) {
 		return fullDay(raw, locale, { now, lower: true })
 	}
@@ -516,7 +518,7 @@ export function rowActionLabel(action, row, locale = '', now = new Date()) {
 	if (template === '') {
 		return fallback
 	}
-	return fillRowLabel(template, row, locale, now) ?? fallback
+	return fillRowLabel(template, { row, locale, now }) ?? fallback
 }
 
 /**
@@ -537,17 +539,16 @@ function rowLabelTemplate(action) {
 
 /**
  * @param {string} template The row label.
- * @param {object} row The row.
- * @param {string} locale The page language.
- * @param {Date} now Today.
+ * @param {{row: object, locale: string, now: Date}} reading The row, the page language and today.
  * @return {string|null} The label filled from the row, null when a place is empty.
  */
-function fillRowLabel(template, row, locale, now) {
+function fillRowLabel(template, reading) {
+	const { row, locale, now } = reading
 	let complete = true
 	const text = template.replace(
 		/\{([A-Za-z_][A-Za-z0-9_]*)(:day)?\}/g,
 		(match, name, asDay) => {
-			const value = rowLabelValue(row?.[name], asDay, locale, now)
+			const value = rowLabelValue(row?.[name], { asDay, locale, now })
 			if (value === '') {
 				complete = false
 			}
@@ -613,7 +614,7 @@ export function subtitleOf(
 	}
 	return template
 		.split(' · ')
-		.map((part) => filledPart(part, row, collection, locale, now))
+		.map((part) => filledPart(part, { row, collection, locale, now }))
 		.filter(Boolean)
 		.join(' · ')
 }
@@ -628,16 +629,14 @@ function hasSentence(template) {
 
 /**
  * @param {string} part One part of the sentence.
- * @param {object} row The row.
- * @param {object|null} collection The collection.
- * @param {string} locale The page language.
- * @param {Date} now Today.
+ * @param {{row: object, collection: object|null, locale: string, now: Date}} reading The row, the collection, the page language and today.
  * @return {string} The part filled from the row, '' when a name in it has no value.
  */
-function filledPart(part, row, collection, locale, now) {
+function filledPart(part, reading) {
+	const { row, collection, locale, now } = reading
 	let complete = true
 	const text = part.replace(PLACE, (match, name) => {
-		const value = sentenceValue(row, name, collection, locale, now)
+		const value = sentenceValue(row, { field: name, collection, locale, now })
 		if (value === '') {
 			complete = false
 		}
@@ -651,13 +650,11 @@ function filledPart(part, row, collection, locale, now) {
  * day in words, anything else as `localText`.
  *
  * @param {object} row The row.
- * @param {string} field The field.
- * @param {object} [collection] The collection, for its value labels.
- * @param {string} [locale] The page language.
- * @param {Date} now Today.
+ * @param {{field: string, collection?: object|null, locale?: string, now: Date}} place The field, the collection (for its value labels), the page language and today.
  * @return {string} The text.
  */
-function sentenceValue(row, field, collection, locale, now) {
+function sentenceValue(row, place) {
+	const { field, collection, locale, now } = place
 	if (field.includes('.')) {
 		return placeText(row, field, collection, locale, now)
 	}
@@ -723,11 +720,11 @@ function overlineValue(row, block) {
 
 /**
  * @param {string} value The row's date.
- * @param {{tr?: (key: string) => string, locale?: string}} context The translator and the page language.
- * @param {Date} now Today.
+ * @param {{tr?: (key: string) => string, locale?: string, now: Date}} context The translator, the page language and today.
  * @return {string} "Today" on today, else the day in words.
  */
-function overlineDay(value, context, now) {
+function overlineDay(value, context) {
+	const { now } = context
 	if (!value) {
 		return ''
 	}
@@ -753,7 +750,7 @@ function overlineDay(value, context, now) {
  */
 export function overlineOf(row, block, collection = null, context = {}) {
 	const now = context.now || new Date()
-	const day = overlineDay(overlineValue(row, block), context, now)
+	const day = overlineDay(overlineValue(row, block), { ...context, now })
 	return [day, joined(row, block?.overlineFields, ' · ', collection)]
 		.filter(Boolean)
 		.join(' · ')

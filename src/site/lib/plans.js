@@ -389,12 +389,18 @@ export function metaParts(plan, viewer, words, dateOf) {
 		person.ref === viewer ? words.youObject : person.displayName
 	return [
 		madePart(
-			plan?.role === 'owner' ? words.youObject : maker(people, nameOf),
-			dateAt('createdAt'),
+			{
+				name:
+					plan?.role === 'owner' ? words.youObject : maker(people, nameOf),
+				date: dateAt('createdAt'),
+			},
 			words,
 		),
-		sharedPart(people, nameOf, words),
-		changedPart(dateAt('changedAt'), String(history.changedBy || ''), words),
+		sharedPart({ people, nameOf }, words),
+		changedPart(
+			{ date: dateAt('changedAt'), by: String(history.changedBy || '') },
+			words,
+		),
 	].filter((part) => part !== '')
 }
 
@@ -415,14 +421,14 @@ function maker(people, nameOf) {
 /**
  * "Gemaakt door u op 1 september 2026", or without the date.
  *
- * @param {string} name The maker, '' for none.
- * @param {string} date The day it was made, in words, or ''.
+ * @param {{name: string, date: string}} made The maker ('' for none) and the day it was made, in words, or ''.
  * @param {Record<string, string>} words The words.
  * @return {string} The part, or ''.
  *
  * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
  */
-function madePart(name, date, words) {
+function madePart(made, words) {
+	const { name, date } = made
 	if (name === '') {
 		return ''
 	}
@@ -432,16 +438,15 @@ function madePart(name, date, words) {
 /**
  * "Gedeeld met Mark Jansen": everyone in the plan but its maker.
  *
- * @param {Array<object>} people The participants.
- * @param {(person: object) => string} nameOf A participant's name as the viewer reads it.
+ * @param {{people: Array<object>, nameOf: (person: object) => string}} shared The participants and a participant's name as the viewer reads it.
  * @param {Record<string, string>} words The words.
  * @return {string} The part, or ''.
  *
  * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
  */
-function sharedPart(people, nameOf, words) {
+function sharedPart(shared, words) {
 	const names = nameList(
-		people.filter((person) => !person.isOwner).map(nameOf),
+		shared.people.filter((person) => !person.isOwner).map(shared.nameOf),
 		words,
 	)
 	return names === '' ? '' : fill(words.sharedWith, { names })
@@ -450,14 +455,14 @@ function sharedPart(people, nameOf, words) {
 /**
  * "Laatst gewijzigd 6 oktober 2026 door Mark Jansen", or without the name.
  *
- * @param {string} date The day of the last change, in words, or ''.
- * @param {string} by Who made it, or ''.
+ * @param {{date: string, by: string}} change The day of the last change, in words, or '', and who made it, or ''.
  * @param {Record<string, string>} words The words.
  * @return {string} The part, or ''.
  *
  * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
  */
-function changedPart(date, by, words) {
+function changedPart(change, words) {
+	const { date, by } = change
 	if (date === '') {
 		return ''
 	}

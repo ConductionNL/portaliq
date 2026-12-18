@@ -374,7 +374,7 @@ export function formBody(action, values, options = {}) {
 	for (const field of formFields(action)) {
 		const value = files.includes(field)
 			? undefined
-			: sentField(action, field, { values, options })
+			: sentField(field, { action, values, options })
 		if (value !== undefined) {
 			body[field] = value
 		}
@@ -386,16 +386,14 @@ export function formBody(action, values, options = {}) {
 /**
  * One field's value as the body carries it, or undefined when it is left out.
  *
- * @param {object} action The action.
  * @param {string} field The field.
- * @param {{values: Record<string, string>|null, options: Record<string, Array>}} ask The typed values and resolved options.
+ * @param {{action: object, values: Record<string, string>|null, options: Record<string, Array>}} ask The action, the typed values and the resolved options.
  * @return {string|number|boolean|Array<string>|undefined} The value.
  */
-function sentField(action, field, { values, options }) {
+function sentField(field, { action, values, options }) {
 	const input = fieldInput(action, field, options[field])
 	return sentAnswer(
-		valueTypeOf(action, field),
-		input,
+		{ type: valueTypeOf(action, field), input },
 		sentValue(input, (values || {})[field]),
 	)
 }
@@ -405,14 +403,14 @@ function sentField(action, field, { values, options }) {
  * as typed, a list as a list of one, any other type typed; an unanswered
  * date, choice, list, number or yes/no is left out.
  *
- * @param {string} type The value type.
- * @param {string} input The input kind.
+ * @param {{type: string, input: string}} kind The value type and the input kind.
  * @param {string} text The answer as typed.
  * @return {string|number|boolean|Array<string>|undefined} The value.
  *
  * @spec openspec/changes/archive/2026-11-29-array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
  */
-function sentAnswer(type, input, text) {
+function sentAnswer(kind, text) {
+	const { type, input } = kind
 	if (text.trim() === '' && isLeftOutWhenEmpty(type, input)) {
 		return undefined
 	}
@@ -501,27 +499,25 @@ function fieldError(field, { action, values, files, translate, fileNames }) {
 	const required = config.required === true
 	if (fileNames.includes(field)) {
 		return fileError(
-			{ required, own, label },
+			{ required, own, label, translate },
 			(files[field] || []).length,
-			translate,
 		)
 	}
 	const value = values[field]
 	if (isBlank(value)) {
 		return requiredError({ required, own, label }, translate)
 	}
-	return answerError(action, field, value, translate, label)
+	return answerError(value, { action, field, translate, label })
 }
 
 /**
  * The error of a file field: a required one with no file picked.
  *
- * @param {{required: boolean, own: string, label: string}} field Whether it is required, the app's own words and its label.
+ * @param {{required: boolean, own: string, label: string, translate: (key: string, vars?: object) => string}} field Whether it is required, the app's own words, its label and the translator.
  * @param {number} picked How many files are picked.
- * @param {(key: string, vars?: object) => string} translate The translator.
  * @return {string|null} The message, or null.
  */
-function fileError({ required, own, label }, picked, translate) {
+function fileError({ required, own, label, translate }, picked) {
 	if (!required || picked > 0) {
 		return null
 	}
@@ -568,14 +564,12 @@ function isBlank(value) {
 /**
  * The error of an answer that was given: not a real date, or not its type.
  *
- * @param {object} action The action.
- * @param {string} field The field.
  * @param {unknown} value The answer.
- * @param {(key: string, vars?: object) => string} translate The translator.
- * @param {string} label The field's label.
+ * @param {{action: object, field: string, translate: (key: string, vars?: object) => string, label: string}} of The action, the field, the translator and the field's label.
  * @return {string|null} The message, or null.
  */
-function answerError(action, field, value, translate, label) {
+function answerError(value, of) {
+	const { action, field, translate, label } = of
 	if (fieldInput(action, field) === 'date' && dateProblem(value)) {
 		return translate('{field}: enter a real date, for example 1 3 2026.', {
 			field: label,

@@ -122,21 +122,21 @@ export function dateLimit(value) {
 	if (!match) {
 		return ''
 	}
-	const [year, month, day] = match.slice(1).map(Number)
-	return isRealDate(year, month, day) ? text : ''
+	return isRealDate(match.slice(1).map(Number)) ? text : ''
 }
 
 /**
- * @param {number} year The year.
- * @param {number} month The month, 1 to 12.
- * @param {number} day The day of the month.
+ * @param {Array<number>} parts The year, the month (1 to 12) and the day of the month.
  * @return {boolean} True when the date exists on the calendar.
  */
-function isRealDate(year, month, day) {
+function isRealDate(parts) {
+	const [year, month, day] = parts
 	const date = new Date(Date.UTC(year, month - 1, day))
-	return date.getUTCFullYear() === year
+	return (
+		date.getUTCFullYear() === year
 		&& date.getUTCMonth() === month - 1
 		&& date.getUTCDate() === day
+	)
 }
 
 /**

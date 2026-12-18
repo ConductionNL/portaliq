@@ -647,12 +647,15 @@ function textBeforeAddress(cut, index) {
  * Whether a body has anything to strip: text, a record id and an open route.
  *
  * @param {unknown} body The message body.
- * @param {object|null} link The record link.
- * @param {string|null} openRoute The route the link opens.
+ * @param {{link: object|null, openRoute: string|null}} open The record link and the route it opens.
  * @return {boolean} True when open links can be stripped.
  */
-function canStripOpenLinks(body, link, openRoute) {
-	return typeof body === 'string' && body !== '' && Boolean(link?.id && openRoute)
+function canStripOpenLinks(body, open) {
+	return (
+		typeof body === 'string'
+		&& body !== ''
+		&& Boolean(open.link?.id && open.openRoute)
+	)
 }
 
 /**
@@ -672,10 +675,11 @@ function canStripOpenLinks(body, link, openRoute) {
  * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-inbox-does-not-repeat-the-open-link-in-the-text-req-nap-012
  */
 export function bodyWithoutOpenLink(body, link, openRoute) {
-	if (!canStripOpenLinks(body, link, openRoute)) {
+	const open = { link, openRoute }
+	if (!canStripOpenLinks(body, open)) {
 		return typeof body === 'string' ? body : ''
 	}
-	const isOpenTarget = (url) => leadsWhereOpenLeads(url, { link, openRoute })
+	const isOpenTarget = (url) => leadsWhereOpenLeads(url, open)
 	const lines = []
 	for (const line of body.split('\n')) {
 		const shown = lineWithoutOpenLinks(line, isOpenTarget)
@@ -1102,13 +1106,12 @@ export function formActionOf(message, aggregate) {
 /**
  * Whether a field stays visible: asked for, required by the action or its config.
  *
- * @param {string} field The field.
  * @param {object} config The field's config.
- * @param {{only: Array<string>, required: Set<string>}} wanted The fields asked for and the required ones.
+ * @param {boolean} listed Whether the field is asked for or required by the action.
  * @return {boolean} True when the field stays.
  */
-function staysVisible(field, config, { only, required }) {
-	return only.includes(field) || required.has(field) || config.required === true
+function staysVisible(config, listed) {
+	return listed || config.required === true
 }
 
 /**
@@ -1130,12 +1133,21 @@ function withOnlyFields(action, only) {
 	)
 	const configs = { ...(action.fieldConfigs || {}) }
 	for (const field of action.fields || []) {
-		configs[field] = configWithVisibility(field, configs[field], {
-			only,
-			required,
-		})
+		const listed = isListed(field, { only, required })
+		configs[field] = configWithVisibility(configs[field], listed)
 	}
 	return { ...action, fieldConfigs: configs }
+}
+
+/**
+ * Whether a field is asked for or required by the action.
+ *
+ * @param {string} field The field.
+ * @param {{only: Array<string>, required: Set<string>}} wanted The fields asked for and the required ones.
+ * @return {boolean} True when the field is listed.
+ */
+function isListed(field, wanted) {
+	return wanted.only.includes(field) || wanted.required.has(field)
 }
 
 /**
@@ -1151,16 +1163,13 @@ function hasItems(list) {
 /**
  * A field's config, hidden when it does not stay visible.
  *
- * @param {string} field The field.
  * @param {object|undefined} given The field's config, if any.
- * @param {{only: Array<string>, required: Set<string>}} wanted The fields asked for and the required ones.
+ * @param {boolean} listed Whether the field is asked for or required by the action.
  * @return {object} The config.
  */
-function configWithVisibility(field, given, wanted) {
+function configWithVisibility(given, listed) {
 	const config = given || {}
-	return staysVisible(field, config, wanted)
-		? config
-		: { ...config, visible: false }
+	return staysVisible(config, listed) ? config : { ...config, visible: false }
 }
 
 /**
@@ -1197,11 +1206,11 @@ function receivedMs(message) {
  * Whether a message becomes its conversation's newest one.
  *
  * @param {object} message The message.
- * @param {string} key Its conversation key.
- * @param {object|undefined} held The message held for the key so far.
+ * @param {{key: string, held: object|undefined}} slot Its conversation key and the message held for the key so far.
  * @return {boolean} True when it stands for its conversation.
  */
-function replacesHeld(message, key, held) {
+function replacesHeld(message, slot) {
+	const { key, held } = slot
 	return key === '' || held === undefined || receivedMs(message) > receivedMs(held)
 }
 
@@ -1231,7 +1240,7 @@ export function conversationsOf(messages) {
 	const newest = new Map()
 	for (const message of list) {
 		const key = conversationKeyOf(message)
-		if (replacesHeld(message, key, newest.get(key))) {
+		if (replacesHeld(message, { key, held: newest.get(key) })) {
 			newest.set(slotFor(key), message)
 		}
 	}

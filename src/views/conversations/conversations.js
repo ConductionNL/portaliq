@@ -192,7 +192,7 @@ export function recordChoices(threads, tr) {
 	for (const thread of newestFirst(threads)) {
 		const key = String(thread?.recordRef || '')
 		if (key) {
-			records.set(key, recordEntry(records.get(key), thread, key))
+			records.set(key, recordEntry(records.get(key), { thread, key }))
 		}
 	}
 	return [
@@ -208,11 +208,11 @@ export function recordChoices(threads, tr) {
  * A record's label and thread count, one thread further.
  *
  * @param {{label: string, count: number}|undefined} known What is known so far.
- * @param {object} thread The thread.
- * @param {string} key The record's key.
+ * @param {{thread: object, key: string}} next The thread and the record's key.
  * @return {{label: string, count: number}}
  */
-function recordEntry(known, thread, key) {
+function recordEntry(known, next) {
+	const { thread, key } = next
 	return {
 		label: known?.label || String(thread?.recordLabel || '').trim() || key,
 		count: (known?.count || 0) + 1,
@@ -333,11 +333,11 @@ function dateOf(iso) {
  * locales put after a short month.
  *
  * @param {Date} date The moment.
- * @param {object} parts The Intl options.
- * @param {{locale?: string, timeZone?: string}} clock The locale and time zone.
+ * @param {object} options The Intl options, and the `clock` (locale and time zone) to format in.
  * @return {string}
  */
-function format(date, parts, clock) {
+function format(date, options) {
+	const { clock, ...parts } = options
 	return new Intl.DateTimeFormat(clock?.locale || 'en', {
 		...parts,
 		timeZone: clock?.timeZone,
@@ -381,17 +381,18 @@ export function whenLabel(iso, tr, clock = {}) {
 	const ago = daysAgo(date, clock)
 	if (ago === 0) {
 		return tr('today {time}', {
-			time: format(
-				date,
-				{ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' },
+			time: format(date, {
+				hour: '2-digit',
+				minute: '2-digit',
+				hourCycle: 'h23',
 				clock,
-			),
+			}),
 		})
 	}
 	if (ago === 1) {
 		return tr('yesterday')
 	}
-	return format(date, { day: 'numeric', month: 'short' }, clock)
+	return format(date, { day: 'numeric', month: 'short', clock })
 }
 
 /**
@@ -408,15 +409,16 @@ export function momentLabel(iso, tr, clock = {}) {
 	if (!date) {
 		return ''
 	}
-	const time = format(
-		date,
-		{ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' },
+	const time = format(date, {
+		hour: '2-digit',
+		minute: '2-digit',
+		hourCycle: 'h23',
 		clock,
-	)
+	})
 	if (daysAgo(date, clock) === 0) {
 		return tr('today, {time}', { time })
 	}
-	return `${format(date, { day: 'numeric', month: 'short' }, clock)}, ${time}`
+	return `${format(date, { day: 'numeric', month: 'short', clock })}, ${time}`
 }
 
 /**
@@ -429,7 +431,7 @@ export function momentLabel(iso, tr, clock = {}) {
 function dateLabel(iso, clock) {
 	const date = dateOf(iso)
 	return date
-		? format(date, { day: 'numeric', month: 'short', year: 'numeric' }, clock)
+		? format(date, { day: 'numeric', month: 'short', year: 'numeric', clock })
 		: ''
 }
 
@@ -577,13 +579,21 @@ export function threadItems(messages, me, residentName, tr, clock = {}) {
 	const items = []
 	const seen = { day: '', marked: false }
 	for (const message of oldestFirst(messages)) {
-		const { date, key, mine } = messageFacts(message, me, clock)
-		const unread = isUnread(message, mine, me)
-		const facts = { unread, key, date }
-		items.push(...dividerFor(seen, facts, items.length, tr, clock))
+		const { date, key, mine } = messageFacts(message, { me, clock })
+		const unread = isUnread(message, { mine, me })
+		const facts = { unread, key, date, index: items.length, tr, clock }
+		items.push(...dividerFor(seen, facts))
 		seen.marked = seen.marked || unread
 		seen.day = key || seen.day
-		items.push(messageItem(message, mine, residentName, tr, clock, items.length))
+		items.push(
+			messageItem(message, {
+				mine,
+				residentName,
+				tr,
+				clock,
+				index: items.length,
+			}),
+		)
 	}
 	return items
 }
@@ -593,33 +603,28 @@ export function threadItems(messages, me, residentName, tr, clock = {}) {
  * day when it changes (never after the "new" one).
  *
  * @param {{day: string, marked: boolean}} seen Where the thread stands.
- * @param {{unread: boolean, key: string, date: Date|null}} facts The message.
- * @param {number} index The place the divider would take.
- * @param {(key: string) => string} tr The translator.
- * @param {object} clock The clock.
+ * @param {{unread: boolean, key: string, date: Date|null, index: number, tr: (key: string) => string, clock: object}} facts The message, the place the divider would take, the translator and the clock.
  * @return {object[]} The divider, if any.
  */
-function dividerFor(seen, facts, index, tr, clock) {
+function dividerFor(seen, facts) {
 	if (seen.marked) {
 		return []
 	}
 	if (facts.unread) {
-		return [newItem(index, tr)]
+		return [newItem(facts.index, facts.tr)]
 	}
-	return facts.key && facts.key !== seen.day
-		? [dayItem(facts.date, facts.key, clock)]
-		: []
+	return facts.key && facts.key !== seen.day ? [dayItem(facts, facts.clock)] : []
 }
 
 /**
  * The date, day key and side of a message.
  *
  * @param {object} message The message.
- * @param {string} me The staff member's own subjectRef.
- * @param {object} clock The clock.
+ * @param {{me: string, clock: object}} reader The staff member's own subjectRef and the clock.
  * @return {{date: Date|null, key: string, mine: boolean}}
  */
-function messageFacts(message, me, clock) {
+function messageFacts(message, reader) {
+	const { me, clock } = reader
 	const date = dateOf(message?.sentAt)
 	return {
 		date,
@@ -647,31 +652,32 @@ function newItem(index, tr) {
  * Whether a message is one the staff member has not read.
  *
  * @param {object} message The message.
- * @param {boolean} mine Whether the staff member wrote it.
- * @param {string} me The staff member's own subjectRef.
+ * @param {{mine: boolean, me: string}} reader Whether the staff member wrote it and the staff member's own subjectRef.
  * @return {boolean}
  */
-function isUnread(message, mine, me) {
+function isUnread(message, reader) {
+	const { mine, me } = reader
 	return !mine && !(Array.isArray(message?.readBy) && message.readBy.includes(me))
 }
 
 /**
  * The day divider before a message.
  *
- * @param {Date} date The message's date.
- * @param {string} key The day key.
+ * @param {{date: Date, key: string}} facts The message's date and the day key.
  * @param {object} clock The clock.
  * @return {object}
  */
-function dayItem(date, key, clock) {
+function dayItem(facts, clock) {
+	const { date, key } = facts
 	return {
 		type: 'day',
 		key: `day-${key}`,
-		label: format(
-			date,
-			{ weekday: 'long', day: 'numeric', month: 'long' },
+		label: format(date, {
+			weekday: 'long',
+			day: 'numeric',
+			month: 'long',
 			clock,
-		),
+		}),
 	}
 }
 
@@ -692,13 +698,11 @@ function messageKey(message, index) {
  * The line telling when the resident read a staff member's message.
  *
  * @param {object} message The message.
- * @param {boolean} mine Whether the staff member wrote it.
- * @param {string} residentName The resident's name.
- * @param {(key: string, vars?: object) => string} tr The translator.
- * @param {object} clock The clock.
+ * @param {{mine: boolean, residentName: string, tr: (key: string, vars?: object) => string, clock: object}} side Whether the staff member wrote it, the resident's name, the translator and the clock.
  * @return {string}
  */
-function readLine(message, mine, residentName, tr, clock) {
+function readLine(message, side) {
+	const { mine, residentName, tr, clock } = side
 	const readAt = mine ? String(message?.readAt || '') : ''
 	return readAt && residentName
 		? tr('Read by {name} on {moment}', {
@@ -711,12 +715,11 @@ function readLine(message, mine, residentName, tr, clock) {
 /**
  * Who wrote a message, as shown.
  *
- * @param {boolean} mine Whether the staff member wrote it.
- * @param {string} residentName The resident's name.
- * @param {(key: string) => string} tr The translator.
+ * @param {{mine: boolean, residentName: string, tr: (key: string) => string}} side Whether the staff member wrote it, the resident's name and the translator.
  * @return {string}
  */
-function senderName(mine, residentName, tr) {
+function senderName(side) {
+	const { mine, residentName, tr } = side
 	return mine ? tr('You') : String(residentName || '').trim() || tr('Resident')
 }
 
@@ -724,16 +727,13 @@ function senderName(mine, residentName, tr) {
  * One message of the opened thread.
  *
  * @param {object} message The message.
- * @param {boolean} mine Whether the staff member wrote it.
- * @param {string} residentName The resident's name.
- * @param {(key: string, vars?: object) => string} tr The translator.
- * @param {object} clock The clock.
- * @param {number} index Its place, for a key when the message has no id.
+ * @param {{mine: boolean, residentName: string, tr: (key: string, vars?: object) => string, clock: object, index: number}} side Whether the staff member wrote it, the resident's name, the translator, the clock and its place (for a key when the message has no id).
  * @return {object}
  */
-function messageItem(message, mine, residentName, tr, clock, index) {
+function messageItem(message, side) {
+	const { mine, tr, clock, index } = side
 	const moment = momentLabel(message?.sentAt, tr, clock)
-	const who = senderName(mine, residentName, tr)
+	const who = senderName(side)
 	return {
 		type: 'message',
 		key: messageKey(message, index),
@@ -741,7 +741,7 @@ function messageItem(message, mine, residentName, tr, clock, index) {
 		text: String(message?.body || ''),
 		initials: mine ? '' : initialsOf(who),
 		meta: [who, moment].filter(Boolean).join(' · '),
-		read: readLine(message, mine, residentName, tr, clock),
+		read: readLine(message, side),
 	}
 }
 

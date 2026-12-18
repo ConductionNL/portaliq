@@ -24,11 +24,11 @@ function textsObject(texts) {
  * A text in the page language: `texts[locale]` (or its language), else `text`.
  *
  * @param {string} text The text.
- * @param {object|null} texts The text per language.
- * @param {string} locale The page language.
+ * @param {{texts: object|null, locale: string}} per The text per language and the page language.
  * @return {string} The text, or ''.
  */
-function textIn(text, texts, locale) {
+function textIn(text, per) {
+	const { texts, locale } = per
 	const lang = String(locale || '')
 	const all = textsObject(texts)
 	const own = all[lang] ?? all[lang.split('-')[0]]
@@ -139,7 +139,10 @@ function meanOf(source, { rows, locale }) {
 		return null
 	}
 	const mean = numbers.reduce((sum, value) => sum + value, 0) / numbers.length
-	return meanText(mean, source.decimals ?? 0, locale) + (source.suffix || '')
+	return (
+		meanText(mean, { decimals: source.decimals ?? 0, locale })
+		+ (source.suffix || '')
+	)
 }
 
 /**
@@ -163,11 +166,11 @@ function numbersIn(rows, field) {
  * A mean as text in the page language, plain when Intl refuses the locale.
  *
  * @param {number} mean The mean.
- * @param {number} decimals The decimals to show.
- * @param {string} locale The page language.
+ * @param {{decimals: number, locale: string}} shown The decimals to show and the page language.
  * @return {string} The text.
  */
-function meanText(mean, decimals, locale) {
+function meanText(mean, shown) {
+	const { decimals, locale } = shown
 	try {
 		return new Intl.NumberFormat(locale || 'nl', {
 			minimumFractionDigits: decimals,
@@ -222,7 +225,7 @@ function soonestOf(source, { rows, locale, now }) {
 export function figuresIn(figures, locale) {
 	return (Array.isArray(figures) ? figures : [])
 		.map((figure, i) => {
-			const label = textIn(figure?.label, figure?.labels, locale)
+			const label = textIn(figure?.label, { texts: figure?.labels, locale })
 			return {
 				key:
 					typeof figure?.key === 'string' && figure.key !== ''
@@ -230,10 +233,14 @@ export function figuresIn(figures, locale) {
 						: `figure-${i}`,
 				label,
 				empty:
-					textIn(figure?.empty, figure?.empties, locale) || DEFAULT_EMPTY,
-				note: textIn(figure?.note, figure?.notes, locale),
-				emptyNote: textIn(figure?.emptyNote, figure?.emptyNotes, locale),
-				state: textIn(figure?.state, figure?.states, locale),
+					textIn(figure?.empty, { texts: figure?.empties, locale })
+					|| DEFAULT_EMPTY,
+				note: textIn(figure?.note, { texts: figure?.notes, locale }),
+				emptyNote: textIn(figure?.emptyNote, {
+					texts: figure?.emptyNotes,
+					locale,
+				}),
+				state: textIn(figure?.state, { texts: figure?.states, locale }),
 				source: sourceOf(figure?.source),
 			}
 		})
@@ -259,13 +266,11 @@ function matchingRows(source, rows) {
 /**
  * One field of the first row as a figure's value, or the empty value.
  *
- * @param {string} field The field to read.
- * @param {object|undefined} row The first row.
+ * @param {unknown} value The field's value in the first row.
  * @param {{value: string, known: boolean}} empty The empty value.
  * @return {{value: string, known: boolean}} The value and whether it is real.
  */
-function firstFieldValue(field, row, empty) {
-	const value = row?.[field]
+function firstFieldValue(value, empty) {
 	if (typeof value === 'number' && Number.isFinite(value)) {
 		return { value: String(value), known: true }
 	}
@@ -284,11 +289,11 @@ function emptyOf(figure) {
 
 /**
  * @param {object|undefined} source The figure's source.
- * @param {boolean} failed Whether reading the rows failed.
- * @param {Array<object>|null} rows The source's rows.
+ * @param {{failed: boolean, rows: Array<object>|null}} read Whether reading failed and the source's rows.
  * @return {boolean} Whether there is a source and its rows are known.
  */
-function isReadable(source, failed, rows) {
+function isReadable(source, read) {
+	const { failed, rows } = read
 	return Boolean(source) && !failed && Array.isArray(rows)
 }
 
@@ -325,27 +330,25 @@ export function figureValueOf(
 ) {
 	const empty = emptyOf(figure)
 	const source = figure?.source
-	if (!isReadable(source, failed, rows)) {
+	if (!isReadable(source, { failed, rows })) {
 		return empty
 	}
-	return readFigure(source, rows, empty, { locale, now })
+	return readFigure(source, { rows, empty, locale, now })
 }
 
 /**
  * @param {object} source The figure's source.
- * @param {Array<object>} rows The source's rows.
- * @param {{value: string, known: boolean}} empty The empty value.
- * @param {{locale: string, now: Date}} context The page language and now.
+ * @param {{rows: Array<object>, empty: {value: string, known: boolean}, locale: string, now: Date}} context The source's rows, the empty value, the page language and now.
  * @return {{value: string, known: boolean}} The value and whether it is real.
  */
-function readFigure(source, rows, empty, { locale, now }) {
+function readFigure(source, { rows, empty, locale, now }) {
 	const matching = matchingRows(source, rows)
 	if (source.field && source.aggregate) {
 		const value = foldedValue(source, { rows: matching, locale, now })
 		return value === null ? empty : { value, known: true }
 	}
 	if (source.field) {
-		return firstFieldValue(source.field, rows[0], empty)
+		return firstFieldValue(rows[0]?.[source.field], empty)
 	}
 	return { value: String(matching.length), known: true }
 }
