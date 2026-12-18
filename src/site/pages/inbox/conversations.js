@@ -130,13 +130,25 @@ export function shortName(label) {
 function recordNames(threads, contacts) {
 	const seen = new Map()
 	for (const item of [...(contacts || []), ...(threads || [])]) {
-		const key = String(item?.recordRef || '')
-		const name = shortName(item?.recordLabel)
+		const { key, name } = recordOf(item)
 		if (isNewRecord(key, name, seen)) {
 			seen.set(key, name)
 		}
 	}
 	return seen
+}
+
+/**
+ * The record reference and short name of a thread or contact.
+ *
+ * @param {object|null} item The thread or contact.
+ * @return {{key: string, name: string}} The reference and name.
+ */
+function recordOf(item) {
+	return {
+		key: String(item?.recordRef || ''),
+		name: shortName(item?.recordLabel),
+	}
 }
 
 /**
