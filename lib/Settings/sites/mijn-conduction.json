@@ -703,6 +703,12 @@
 				"display": "table",
 				"place": "main",
 				"limit": 5,
+				"columns": [
+					"title",
+					"status",
+					"agreement",
+					"handlerName"
+				],
 				"where": {
 					"field": "status",
 					"in": [

@@ -708,6 +708,28 @@ export function omittedFields(omit) {
 }
 
 /**
+ * The collection a table block draws: its own columns, or the pick and order
+ * the block names in `columns` (board conduction/PtHome, "Open tickets").
+ * A name the collection has no column for is skipped; when none is left the
+ * collection is drawn as declared.
+ *
+ * @param {object|null} collection The collection, with its `columns`.
+ * @param {unknown} columns The block's `columns`.
+ * @return {object|null} The collection, or a copy with the picked columns.
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-pick-its-columns
+ */
+export function columnsPicked(collection, columns) {
+	const names = omittedFields(columns)
+	if (!collection || names.length === 0 || !Array.isArray(collection.columns)) {
+		return collection
+	}
+	const picked = names
+		.map((name) => collection.columns.find((column) => column?.field === name))
+		.filter(Boolean)
+	return picked.length > 0 ? { ...collection, columns: picked } : collection
+}
+
+/**
  * Whether a link is an object with an in-site route ('/...', not '//...').
  *
  * @param {unknown} link The link.

@@ -84,6 +84,14 @@ class PortalOverview {
 	private const OPENS_ROW_VALUES = 20;
 
 	/**
+	 * The key under which a block type lists field names: what a detail card
+	 * leaves out, and the columns a collection table draws.
+	 *
+	 * @var array<string, string>
+	 */
+	private const FIELD_LISTS = ['detail' => 'omit', 'collection' => 'columns'];
+
+	/**
 	 * At most this long, each `opensRow.in` value.
 	 *
 	 * @var integer
@@ -219,12 +227,7 @@ class PortalOverview {
 			$out['opensRow'] = $opensRow;
 		}
 
-		$omit = $this->omit(block: $block, type: $type);
-		if ($omit !== []) {
-			$out['omit'] = $omit;
-		}
-
-		return $out;
+		return [...$out, ...$this->fieldList(block: $block, type: $type)];
 	}//end options()
 
 	/**
@@ -367,30 +370,49 @@ class PortalOverview {
 	}//end conditionValues()
 
 	/**
-	 * The fields a `detail` block leaves off its card, so the overview shows
-	 * the few facts its board draws and the record page keeps the rest.
+	 * The field names a block lists under its type's key
+	 * ({@see self::FIELD_LISTS}): a `detail` block's `omit` (the fields its card
+	 * leaves off, so the overview shows the few facts its board draws) and a
+	 * `collection` block's `columns` (the collection's columns it draws, in
+	 * that order, so "Open tickets" shows the board's four while the tickets
+	 * page keeps them all, board conduction/PtHome).
 	 *
 	 * @param array<string, mixed> $block The declared block.
 	 * @param string               $type  Its type.
 	 *
-	 * @return list<string> The field names, possibly none.
+	 * @return array<string, list<string>> `[key => names]`, each name once, or empty.
 	 *
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-detail-block-on-the-overview-opens-on-one-record
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-pick-its-columns
 	 */
-	private function omit(array $block, string $type): array {
-		$omit = ($block['omit'] ?? null);
-		if ($type !== 'detail' || is_array($omit) === false) {
+	private function fieldList(array $block, string $type): array {
+		$key   = (self::FIELD_LISTS[$type] ?? '');
+		$names = ($block[$key] ?? null);
+		if ($key === '' || is_array($names) === false) {
 			return [];
 		}
 
-		$fields = array_values(
-			array_filter(
-				array_map(fn (mixed $field): string => $this->figures->identifier(value: $field), $omit),
-				static fn (string $field): bool => $field !== ''
-			)
-		);
+		$fields = $this->identifiers(values: $names);
+		if ($fields === []) {
+			return [];
+		}
 
-		return array_slice($fields, 0, self::OPENS_ROW_VALUES);
-	}//end omit()
+		return [$key => $fields];
+	}//end fieldList()
+
+	/**
+	 * The field names in a list: identifiers only, each once, at most
+	 * {@see self::OPENS_ROW_VALUES}.
+	 *
+	 * @param array<mixed> $values The declared names.
+	 *
+	 * @return list<string> The names, possibly none.
+	 */
+	private function identifiers(array $values): array {
+		$names = array_map(fn (mixed $field): string => $this->figures->identifier(value: $field), $values);
+		$names = array_unique(array_filter($names, static fn (string $field): bool => $field !== ''));
+
+		return array_slice(array_values($names), 0, self::OPENS_ROW_VALUES);
+	}//end identifiers()
 
 }//end class
