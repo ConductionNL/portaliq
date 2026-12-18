@@ -199,11 +199,49 @@ export const SIGNIN_FAILED_MESSAGE =
  * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-a-failed-login-returns-to-the-login-screen-without-a-reason-req-bel-006
  */
 export function takeSigninFailed() {
+	return takeFragment('#signin=failed')
+}
+
+/**
+ * Whether the Nextcloud way in sent the browser back because the user has no
+ * account on this portal yet, read from the `#signin=no-access` fragment and
+ * removed from the URL, like `#signin=failed`.
+ *
+ * @return {boolean}
+ * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+ */
+export function takeSigninNoAccess() {
+	return takeFragment('#signin=no-access')
+}
+
+/**
+ * Both sign-in notices the edge can send back, each read once (REQ-BEL-006,
+ * REQ-PIS-OBJ-007), as the site's data keys.
+ *
+ * @return {{signinFailed: boolean, signinNoAccess: boolean}}
+ * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+ */
+export function takeSigninNotices() {
+	return {
+		signinFailed: takeSigninFailed(),
+		signinNoAccess: takeSigninNoAccess(),
+	}
+}
+
+/**
+ * Whether the URL's fragment is exactly this one; it is then removed from
+ * the address bar, like `#token=`, so a reload does not show it again.
+ *
+ * @param {string} fragment The fragment, with its `#`.
+ * @return {boolean}
+ * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-a-failed-login-returns-to-the-login-screen-without-a-reason-req-bel-006
+ */
+function takeFragment(fragment) {
 	if (typeof window === 'undefined') {
 		return false
 	}
 
-	if (String(window.location.hash || '') !== '#signin=failed') {
+	if (String(window.location.hash || '') !== fragment) {
 		return false
 	}
 

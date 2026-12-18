@@ -74,7 +74,7 @@
 				:accountLink="ownAreaLink"
 				:signInRoutes="signInRoutes"
 				:registerRoute="registerRoute"
-				:signinFailedMessage="signinFailed ? signinFailedMessage : ''"
+				:signinFailedMessage="signinMessage"
 				:registerLabel="t('Register')"
 				:signOutLabel="t('Sign out')"
 				:headerTools="headerTools"
@@ -685,7 +685,7 @@ import {
 	refreshSession,
 	signInRoutes,
 	storeSessionToken,
-	takeSigninFailed,
+	takeSigninNotices,
 } from './lib/authApi.js'
 import { withoutStyling } from './lib/blockProps.js'
 import { asksForEditMode, withoutEditParameter } from './lib/buildiqSquareActions.js'
@@ -969,8 +969,9 @@ export default {
 			// Bumped when a French or German bundle arrives, so `t` reads it
 			// (site-french-and-german REQ-SFG-002).
 			bundleLoads: 0,
-			// A failed sign-in the edge sent back (REQ-BEL-006), read once.
-			signinFailed: takeSigninFailed(),
+			// A failed sign-in (REQ-BEL-006), or no account on this portal
+			// (REQ-PIS-OBJ-007), that the edge sent back; each read once.
+			...takeSigninNotices(),
 			// A bearer in the fragment means the resident just signed in;
 			// read before the session fetch strips it. A fresh sign-in on the
 			// home page opens the signed-in area, as `/portal` does.
@@ -2060,6 +2061,32 @@ export default {
 		signinFailedMessage() {
 			return this.t(
 				'Signing in did not work. Try again or choose another way in.',
+			)
+		},
+
+		/**
+		 * @return {string} The sentence the sign-in header shows: a failed sign-in, else no access, else ''.
+		 *
+		 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+		 */
+		signinMessage() {
+			return this.signinFailed
+				? this.signinFailedMessage
+				: this.signinNoAccessMessage
+		},
+
+		/**
+		 * @return {string} The no-access sentence after the Nextcloud way in, or ''.
+		 *
+		 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+		 */
+		signinNoAccessMessage() {
+			if (!this.signinNoAccess) {
+				return ''
+			}
+			return this.t(
+				'Your account has no access to this portal yet. Ask your contact at {organisation} for access.',
+				{ organisation: String(this.site?.title || '') },
 			)
 		},
 
