@@ -64,12 +64,43 @@ export function measureDocument(doc) {
 	}
 
 	return Math.max(
-		body.scrollHeight || 0,
-		body.offsetHeight || 0,
-		html.clientHeight || 0,
-		html.scrollHeight || 0,
-		html.offsetHeight || 0,
+		...[
+			body.scrollHeight,
+			body.offsetHeight,
+			html.clientHeight,
+			html.scrollHeight,
+			html.offsetHeight,
+		].map((size) => size || 0),
 	)
+}
+
+/**
+ * @return {Window|null} The global window, null where there is none.
+ */
+function currentWindow() {
+	return typeof window === 'undefined' ? null : window
+}
+
+/**
+ * A function that reports the document's height, once per new height.
+ *
+ * @param {Window} win The window.
+ * @param {Function|null} onReport Called with each reported height.
+ * @return {Function} The reporter.
+ */
+function reporter(win, onReport) {
+	let last = null
+	return () => {
+		const height = heightToReport(measureDocument(win.document))
+		if (height === last) {
+			// A host listener that is handed the same number forty times a
+			// second is a host listener somebody will remove.
+			return
+		}
+
+		last = height
+		announce(win, height, onReport)
+	}
 }
 
 /**
@@ -85,43 +116,20 @@ export function measureDocument(doc) {
  * @return {Function} Stops reporting.
  */
 export function startHeightReporting({
-	win = typeof window === 'undefined' ? null : window,
+	win = currentWindow(),
 	onReport = null,
 } = {}) {
 	if (win === null || win.parent === win) {
 		return () => {}
 	}
 
-	let last = null
-
-	const report = () => {
-		const height = heightToReport(measureDocument(win.document))
-		if (height === last) {
-			// A host listener that is handed the same number forty times a
-			// second is a host listener somebody will remove.
-			return
-		}
-
-		last = height
-		// '*' as the target origin: the frame does not know which of its
-		// allowed origins framed it, and the payload carries nothing private.
-		// The LISTENER is where the origin is checked, and that check is the
-		// one that matters.
-		win.parent.postMessage({ type: EMBED_HEIGHT_MESSAGE, height }, '*')
-		if (onReport !== null) {
-			onReport(height)
-		}
-	}
+	const report = reporter(win, onReport)
 
 	report()
 	win.addEventListener('load', report)
 	win.addEventListener('resize', report)
 
-	let observer = null
-	if (typeof win.ResizeObserver === 'function' && win.document?.body) {
-		observer = new win.ResizeObserver(report)
-		observer.observe(win.document.body)
-	}
+	const observer = observeBody(win, report)
 
 	return () => {
 		win.removeEventListener('load', report)
@@ -130,4 +138,39 @@ export function startHeightReporting({
 			observer.disconnect()
 		}
 	}
+}
+
+/**
+ * Post the height to the framing page and tell the test seam.
+ *
+ * @param {Window} win The window.
+ * @param {number} height The height to report.
+ * @param {Function|null} onReport Called with the height, when given.
+ * @return {void}
+ */
+function announce(win, height, onReport) {
+	// '*' as the target origin: the frame does not know which of its
+	// allowed origins framed it, and the payload carries nothing private.
+	// The LISTENER is where the origin is checked, and that check is the
+	// one that matters.
+	win.parent.postMessage({ type: EMBED_HEIGHT_MESSAGE, height }, '*')
+	if (onReport !== null) {
+		onReport(height)
+	}
+}
+
+/**
+ * Report again whenever the body is resized, where the window can observe it.
+ *
+ * @param {Window} win The window.
+ * @param {Function} report Reports the height.
+ * @return {object|null} The observer, or null when there is none.
+ */
+function observeBody(win, report) {
+	if (typeof win.ResizeObserver !== 'function' || !win.document?.body) {
+		return null
+	}
+	const observer = new win.ResizeObserver(report)
+	observer.observe(win.document.body)
+	return observer
 }
