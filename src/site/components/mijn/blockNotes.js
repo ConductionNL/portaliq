@@ -1096,26 +1096,69 @@ function noteForViewer(note, { values, locale }) {
 		.split('\n')
 		.map((line) => line.trim())
 		.filter((line) => line !== '' && filledLine(line, values, locale) !== null)
-	const out = { ...note }
-	delete out.lines
-	delete out.emptyText
-	delete out.emphasis
+	const out = bareNote(note)
 	if (kept.length === 0) {
-		const fallback = String(note.emptyText || '').trim()
-		if (fallback === '') {
-			return null
-		}
-		out.text = fallback
-		return out
+		return emptyNote(out, note)
 	}
 	const lines = kept.map((line) => filledLine(line, values, locale))
 	out.text = lines.join('\n')
 	const shaped = withLineShape(out, { display: note.display, lines })
+	return emphasised(shaped, { first: kept[0], values, note })
+}
+
+/**
+ * A copy of a note without the keys the viewer fill replaces.
+ *
+ * @param {object} note The note.
+ * @return {object} The copy.
+ */
+function bareNote(note) {
+	const out = { ...note }
+	delete out.lines
+	delete out.emptyText
+	delete out.emphasis
+	return out
+}
+
+/**
+ * The note that stands in when no line has a value: its empty text, or null.
+ *
+ * @param {object} out The bare copy.
+ * @param {object} note The original note.
+ * @return {object|null} The note, or null without an empty text.
+ */
+function emptyNote(out, note) {
+	const fallback = String(note.emptyText || '').trim()
+	if (fallback === '') {
+		return null
+	}
+	out.text = fallback
+	return out
+}
+
+/**
+ * Give a one-line note its bold parts when it names emphasised placeholders.
+ *
+ * @param {object} shaped The shaped note.
+ * @param {{first: string, values: Record<string, string>, note: object}} from The first line, the values and the original note.
+ * @return {object} The same note.
+ */
+function emphasised(shaped, { first, values, note }) {
 	const emphasis = Array.isArray(note.emphasis) ? note.emphasis : []
-	if (emphasis.length > 0 && !shaped.rows && !shaped.terms && !shaped.lines) {
-		shaped.parts = partsOf(kept[0], { values, emphasis })
+	if (emphasis.length > 0 && isPlainText(shaped)) {
+		shaped.parts = partsOf(first, { values, emphasis })
 	}
 	return shaped
+}
+
+/**
+ * Whether a note is plain text: no rows, terms or lines.
+ *
+ * @param {object} note The note.
+ * @return {boolean} True for plain text.
+ */
+function isPlainText(note) {
+	return !note.rows && !note.terms && !note.lines
 }
 
 /**
@@ -1390,6 +1433,81 @@ export function meanText(rows, mean, count, today, locale = '') {
 }
 
 /**
+ * One count of a note, as the text that replaces its placeholder.
+ *
+ * @param {object} count The count definition.
+ * @param {Array<object>} rows The collection's rows.
+ * @param {Date} today Today.
+ * @param {string} locale The site language.
+ * @return {string} The text.
+ */
+function countValue(count, rows, today, locale) {
+	if (count.mean) {
+		return meanText(rows, count.mean, count, today, locale)
+	}
+	if (count.average) {
+		return formatDuration(
+			averageMinutes(rows, count.average, count, today),
+			locale,
+		)
+	}
+	return String(countRows(rows, count, today))
+}
+
+/**
+ * Every count of a note by placeholder name.
+ *
+ * @param {object} counts The note's counts.
+ * @param {Array<object>} rows The collection's rows.
+ * @param {Date} today Today.
+ * @param {string} locale The site language.
+ * @return {Record<string, string>} The texts by name.
+ */
+function countValues(counts, rows, today, locale) {
+	return Object.fromEntries(
+		Object.entries(counts).map(([name, count]) => [
+			name,
+			countValue(count, rows, today, locale),
+		]),
+	)
+}
+
+/**
+ * A note with every placeholder of its text, lines and rows filled.
+ *
+ * @param {object} note The note.
+ * @param {(line: string) => string} fill Fills the placeholders of one string.
+ * @return {object} The filled copy, without its counts.
+ */
+function filledNote(note, fill) {
+	const out = { ...note, text: fill(note.text || '') }
+	delete out.counts
+	if (Array.isArray(note.lines)) {
+		out.lines = note.lines.map(fill)
+	}
+	if (Array.isArray(note.rows)) {
+		out.rows = note.rows.map((row) => filledRow(row, fill))
+	}
+	return out
+}
+
+/**
+ * One row with the placeholders of its string values filled.
+ *
+ * @param {object} row The row.
+ * @param {(line: string) => string} fill Fills one string.
+ * @return {object} The filled row.
+ */
+function filledRow(row, fill) {
+	return Object.fromEntries(
+		Object.entries(row).map(([key, value]) => [
+			key,
+			typeof value === 'string' ? fill(value) : value,
+		]),
+	)
+}
+
+/**
  * A note with its counts filled in from the collection's rows: `{name}` in
  * its text becomes the number. While the rows are unknown (not loaded, or
  * failed) the note is not drawn: it never shows a zero it cannot vouch for.
@@ -1409,38 +1527,11 @@ export function noteWithCounts(note, rows, today = new Date(), locale = '') {
 	if (!Array.isArray(rows)) {
 		return null
 	}
-	const values = {}
-	for (const [name, count] of Object.entries(note.counts)) {
-		if (count.mean) {
-			values[name] = meanText(rows, count.mean, count, today, locale)
-			continue
-		}
-		values[name] = count.average
-			? formatDuration(
-					averageMinutes(rows, count.average, count, today),
-					locale,
-				)
-			: String(countRows(rows, count, today))
-	}
+	const values = countValues(note.counts, rows, today, locale)
 	const fill = (line) =>
 		String(line).replace(
 			/\{([A-Za-z][A-Za-z0-9_]*)\}/g,
 			(all, name) => values[name] ?? all,
 		)
-	const out = { ...note, text: fill(note.text || '') }
-	delete out.counts
-	if (Array.isArray(note.lines)) {
-		out.lines = note.lines.map(fill)
-	}
-	if (Array.isArray(note.rows)) {
-		out.rows = note.rows.map((row) =>
-			Object.fromEntries(
-				Object.entries(row).map(([key, value]) => [
-					key,
-					typeof value === 'string' ? fill(value) : value,
-				]),
-			),
-		)
-	}
-	return out
+	return filledNote(note, fill)
 }
