@@ -56,6 +56,7 @@ export const MAX_RANGE_DAYS = 366
  * @param {string} from YYYY-MM-DD.
  * @param {string} to   YYYY-MM-DD.
  * @return {Array<string>} Dates as YYYY-MM-DD.
+ * @spec openspec/specs/portal-traffic-reporting/spec.md#requirement-the-traffic-page-shows-what-the-public-did-not-find-req-pzr-002
  */
 export function daysBetween(from, to) {
 	const start = parseDay(from)
