@@ -47,14 +47,40 @@ const KINDS = {
  */
 export function deviceTitle(device, t) {
 	const kind = KINDS[device?.kind]
-	const detail =
-		device?.kind === 'phone'
-			? device?.system || device?.browser
-			: device?.browser || device?.system
-	if (!kind) {
-		return detail ? `${t('Unknown device')}, ${detail}` : t('Unknown device')
+	const name = t(kind || 'Unknown device')
+	const detail = deviceDetail(device)
+	return detail ? `${name}, ${detail}` : name
+}
+
+/**
+ * What a device calls itself besides its kind: the system for a phone, the
+ * browser for anything else.
+ *
+ * @param {object|null} device `{kind, system, browser}`.
+ * @return {string|undefined} The detail.
+ */
+function deviceDetail(device) {
+	return device?.kind === 'phone'
+		? device?.system || device?.browser
+		: device?.browser || device?.system
+}
+
+/**
+ * The time of day, in the ISO clock where the browser refuses the locale.
+ *
+ * @param {Date} date The moment.
+ * @param {string} locale The reader's locale.
+ * @return {string} The clock.
+ */
+function clockOf(date, locale) {
+	try {
+		return new Intl.DateTimeFormat(locale || 'nl', {
+			hour: '2-digit',
+			minute: '2-digit',
+		}).format(date)
+	} catch {
+		return date.toISOString().slice(11, 16)
 	}
-	return detail ? `${t(kind)}, ${detail}` : t(kind)
 }
 
 /**
@@ -70,20 +96,22 @@ function moment(value, { locale, t, today }) {
 		return ''
 	}
 	const date = new Date(time)
-	let clock
-	try {
-		clock = new Intl.DateTimeFormat(locale || 'nl', {
-			hour: '2-digit',
-			minute: '2-digit',
-		}).format(date)
-	} catch {
-		clock = date.toISOString().slice(11, 16)
-	}
+	const clock = clockOf(date, locale)
 	const day =
 		date.toDateString() === today.toDateString()
 			? t('today')
 			: dayInYear(value, locale, today)
 	return `${day} ${clock}`
+}
+
+/**
+ * Whether a device signed in with an e-mail link.
+ *
+ * @param {object|null} row The devices list row.
+ * @return {boolean} True when it did.
+ */
+function isEmailLink(row) {
+	return row?.way === EMAIL_LINK
 }
 
 /**
@@ -100,14 +128,13 @@ function moment(value, { locale, t, today }) {
 export function deviceMeta(row, t, locale, today = new Date()) {
 	const when = moment(row?.lastActive, { locale, t, today })
 	const date = dayInYear(row?.signedIn, locale, today)
-	if (when && date && row?.way === EMAIL_LINK) {
-		return t('Last active {when} · signed in with the link of {date}', {
-			when,
-			date,
-		})
+	if (!when) {
+		return ''
 	}
-	if (when && date) {
-		return t('Last active {when} · signed in on {date}', { when, date })
+	if (!date) {
+		return t('Last active {when}', { when })
 	}
-	return when ? t('Last active {when}', { when }) : ''
+	return isEmailLink(row)
+		? t('Last active {when} · signed in with the link of {date}', { when, date })
+		: t('Last active {when} · signed in on {date}', { when, date })
 }

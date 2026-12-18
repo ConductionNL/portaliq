@@ -44,6 +44,16 @@ export function mergedAnswer(answers) {
 	if (!first || first.ok === false) {
 		return first
 	}
+	return { ...first, cases: uniqueCases(answers) }
+}
+
+/**
+ * The cases of the answers that did not fail, each case once.
+ *
+ * @param {Array<object|null>} answers The answers.
+ * @return {Array<object>} The case rows.
+ */
+function uniqueCases(answers) {
 	const seen = new Set()
 	const cases = []
 	for (const row of answeredCases(answers)) {
@@ -53,7 +63,7 @@ export function mergedAnswer(answers) {
 			cases.push(row)
 		}
 	}
-	return { ...first, cases }
+	return cases
 }
 
 /**
