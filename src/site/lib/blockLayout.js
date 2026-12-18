@@ -343,6 +343,7 @@ function applyMessages({ changed, entry, locale }) {
 function applyDetail(part) {
 	applyDetailHead(part)
 	applyDetailLists(part)
+	applyDetailRoutes(part)
 }
 
 /**
@@ -365,8 +366,8 @@ function applyDetailHead({ changed, entry, locale }) {
 }
 
 /**
- * The fields a detail block leaves out or sets apart, the order and joins of
- * its facts, and where its link rows lead; each only when it names any.
+ * The fields a detail block leaves out or sets apart and the order and joins
+ * of its facts; each only when the entry names any.
  *
  * @param {object} part The block being laid out (`changed`, in place), the layout entry and the page language.
  * @return {void}
@@ -383,6 +384,15 @@ function applyDetailLists({ changed, entry, locale }) {
 			changed[key] = lists[key]
 		}
 	}
+}
+
+/**
+ * Where a detail block's link rows lead, only when the entry names any.
+ *
+ * @param {object} part The block being laid out (`changed`, in place) and the layout entry.
+ * @return {void}
+ */
+function applyDetailRoutes({ changed, entry }) {
 	const kindRoutes = kindRoutesIn(entry.kindRoutes)
 	if (Object.keys(kindRoutes).length > 0) {
 		changed.kindRoutes = kindRoutes

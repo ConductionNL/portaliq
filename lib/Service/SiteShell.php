@@ -46,9 +46,9 @@ class SiteShell implements SiteShellInterface {
 	/**
 	 * What the shell reads off the request.
 	 *
-	 * @var SiteShellRequest
+	 * @var SiteShellRequest|null
 	 */
-	private readonly SiteShellRequest $site;
+	private ?SiteShellRequest $siteRequest = null;
 
 	/**
 	 * Constructor.
@@ -76,15 +76,27 @@ class SiteShell implements SiteShellInterface {
 		private readonly ?SiteOrganisationInterface $siteOrganisation=null,
 		private readonly ?PortalHouseStyle $houseStyle=null,
 	) {
-		$this->site = new SiteShellRequest(
-			request: $request,
-			portalResolver: $portalResolver,
-			themeResolver: $themeResolver,
-			urlGenerator: $urlGenerator,
-			siteOrganisation: $siteOrganisation,
-			houseStyle: $houseStyle
-		);
 	}//end __construct()
+
+	/**
+	 * What the shell reads off the request, built once.
+	 *
+	 * @return SiteShellRequest
+	 */
+	private function site(): SiteShellRequest {
+		if ($this->siteRequest === null) {
+			$this->siteRequest = new SiteShellRequest(
+				request: $this->request,
+				portalResolver: $this->portalResolver,
+				themeResolver: $this->themeResolver,
+				urlGenerator: $this->urlGenerator,
+				siteOrganisation: $this->siteOrganisation,
+				houseStyle: $this->houseStyle
+			);
+		}
+
+		return $this->siteRequest;
+	}//end site()
 
 	/**
 	 * The template parameters of the site shell.
@@ -97,7 +109,7 @@ class SiteShell implements SiteShellInterface {
 	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
 	 */
 	public function templateParams(string $path = ''): array {
-		$theme = $this->site->theme();
+		$theme = $this->site()->theme();
 
 		return [
 			// The ONLY things resolved server-side: which site, when the caller
@@ -120,7 +132,7 @@ class SiteShell implements SiteShellInterface {
 				// the site route, and the page its bare address opens
 				// (site-at-the-root-of-a-portal-host). Read from the verified
 				// domain the host matches, so an unknown host gets neither.
-				'addressing' => $this->site->addressingOfRequest(),
+				'addressing' => $this->site()->addressingOfRequest(),
 			],
 			// THEME TOKENS ARE THE ONE THING THAT CANNOT WAIT FOR THE API.
 			// Everything else this renderer shows is fetched after boot,
@@ -154,7 +166,7 @@ class SiteShell implements SiteShellInterface {
 			// Never the empty string: this value becomes `<html lang="">`,
 			// which is a WCAG failure and is exactly the shape a request
 			// carrying no Accept-Language would otherwise produce.
-			'locale'          => $this->site->locale(portal: $this->servingPortal()),
+			'locale'          => $this->site()->locale(portal: $this->servingPortal()),
 			'head'            => $this->siteHead(path: $path),
 			// The plain version of this page, for the notice a browser
 			// without JavaScript shows (site-honest-without-javascript).
@@ -243,8 +255,8 @@ class SiteShell implements SiteShellInterface {
 
 		return [
 			'portal' => $portal,
-			'route'  => $this->site->route(),
-			'locale' => $this->site->locale(portal: $this->servingPortal()),
+			'route'  => $this->site()->route(),
+			'locale' => $this->site()->locale(portal: $this->servingPortal()),
 			'slug'   => $slug,
 			'query'  => $this->stringParam(name: '_search'),
 			'page'   => $page,
@@ -297,7 +309,7 @@ class SiteShell implements SiteShellInterface {
 	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-old-portal-links-must-land-on-the-site-req-srp-048
 	 */
 	public function requestedPortalSlug(): string {
-		return $this->site->slug();
+		return $this->site()->slug();
 	}//end requestedPortalSlug()
 
 	/**
@@ -342,13 +354,13 @@ class SiteShell implements SiteShellInterface {
 			$portal = null;
 		}
 
-		$route = $this->site->route(path: $path);
+		$route = $this->site()->route(path: $path);
 
 		return $this->siteHead->for(
 			portal: $portal,
 			route: $route,
-			locale: $this->site->locale(portal: $this->servingPortal()),
-			canonical: $this->site->canonical(route: $route)
+			locale: $this->site()->locale(portal: $this->servingPortal()),
+			canonical: $this->site()->canonical(route: $route)
 		);
 	}//end siteHead()
 
@@ -415,7 +427,7 @@ class SiteShell implements SiteShellInterface {
 				return '';
 			}
 
-			return $this->site->creator(portal: $portal);
+			return $this->site()->creator(portal: $portal);
 		} catch (\Throwable) {
 			return '';
 		}
@@ -438,7 +450,7 @@ class SiteShell implements SiteShellInterface {
 			portalSlug: $this->requestedPortalSlug(),
 			orgValue: ''
 		);
-		$config = $this->configResolver->runtimeConfigFor(portal: $portal, orgValue: '', locale: $this->site->locale(portal: $this->servingPortal()));
+		$config = $this->configResolver->runtimeConfigFor(portal: $portal, orgValue: '', locale: $this->site()->locale(portal: $this->servingPortal()));
 
 		return [
 			'devLogin'             => (($config['devLogin'] ?? false) === true),

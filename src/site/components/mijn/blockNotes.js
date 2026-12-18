@@ -412,7 +412,7 @@ function lineList(text) {
 function noteBase(note, words) {
 	const route = noteRouteOf(note)
 	const linked = words.label !== '' && IN_SITE.test(route)
-	const action = noteActionOf(note, words, linked)
+	const action = noteActionOf(note, { label: words.label, linked })
 	const shaped = baseShape(words, {
 		route: linked ? route : '',
 		shown: linked || action !== '',
@@ -438,12 +438,11 @@ function noteRouteOf(note) {
  * link, when the note names one and has no in-site route; '' otherwise.
  *
  * @param {object} note The note.
- * @param {object} words The note in the page language.
- * @param {boolean} linked Whether the note links to an in-site route.
+ * @param {{label: string, linked: boolean}} button The button label in the page language and whether the note links to an in-site route.
  * @return {string} The action, or ''.
  */
-function noteActionOf(note, words, linked) {
-	if (linked || words.label === '') {
+function noteActionOf(note, { label, linked }) {
+	if (linked || label === '') {
 		return ''
 	}
 	const action = String(note.action || '')
@@ -932,30 +931,40 @@ export function noteForRecord(
  */
 function recordNote(note, fill) {
 	const { values, locale } = fill
-	const lines = filledLines(note, values, locale)
+	const lines = filledLines(note, fill)
 	const figure = note.figure ? filledLine(note.figure, values, locale) : null
 	if (lines.length === 0 && !figure) {
 		return null
 	}
-	const out = {
+	const out = recordNoteBase(note, lines)
+	addRecordNoteFields(out, { ...fill, note, figure })
+	return drawable(note, withLineShape(out, { display: note.display, lines }))
+}
+
+/**
+ * The title, text, button label and route of a record-filled note.
+ *
+ * @param {object} note The note in the page language.
+ * @param {Array<string>} lines The filled lines.
+ * @return {{title: string, text: string, label: string, route: string}} The base shape.
+ */
+function recordNoteBase(note, lines) {
+	return {
 		title: note.title || '',
 		text: lines.join('\n'),
 		label: note.label || '',
 		route: note.route || '',
 	}
-	addRecordNoteFields(out, { ...fill, note, figure })
-	return drawable(note, withLineShape(out, { display: note.display, lines }))
 }
 
 /**
  * The lines of a record-filled note, each filled, without the empty ones.
  *
  * @param {object} note The note in the page language.
- * @param {object} values The placeholder values.
- * @param {string} locale The page language.
+ * @param {{values: object, locale: string}} fill The placeholder values and the page language.
  * @return {Array<string>} The lines.
  */
-function filledLines(note, values, locale) {
+function filledLines(note, { values, locale }) {
 	const fill = note.display === 'person' ? filledPersonLine : filledLine
 	return String(note.text || '')
 		.split('\n')

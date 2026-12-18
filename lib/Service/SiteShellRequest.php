@@ -100,19 +100,33 @@ class SiteShellRequest {
 		}
 
 		$slug = (string)(new RequestedPortal())->slug(request: $this->request);
-		$org = trim((string)$this->request->getParam('org', ''));
-		if ($slug === '' && $org !== '') {
-			try {
-				$portal = $this->portalResolver->resolveByOrganisation(organisation: $org);
-				$slug = (string)($portal['slug'] ?? '');
-			} catch (\Throwable) {
-				$slug = '';
-			}
+		if ($slug === '') {
+			$slug = $this->organisationSlug();
 		}
 
 		$this->requestedSlug = $slug;
 		return $slug;
 	}//end slug()
+
+	/**
+	 * The slug of the one published portal of the organisation `?org=` names,
+	 * or '' without `?org=` or when no portal resolves for it.
+	 *
+	 * @return string The slug, or ''.
+	 */
+	private function organisationSlug(): string {
+		$org = trim((string)$this->request->getParam('org', ''));
+		if ($org === '') {
+			return '';
+		}
+
+		try {
+			$portal = $this->portalResolver->resolveByOrganisation(organisation: $org);
+			return (string)($portal['slug'] ?? '');
+		} catch (\Throwable) {
+			return '';
+		}
+	}//end organisationSlug()
 
 	/**
 	 * The document language for the standalone shell, never empty.
