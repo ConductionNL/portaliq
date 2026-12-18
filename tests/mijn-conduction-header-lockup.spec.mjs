@@ -12,6 +12,7 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { headerVariantOf } from '../src/site/lib/shellData.js'
 
 const path = (relative) => new URL(`../${relative}`, import.meta.url)
 const read = (relative) => readFileSync(path(relative), 'utf8')
@@ -80,5 +81,17 @@ test('no other portal takes the Conduction emblem or its sizes', async () => {
 			/conduction-emblem|--conduction-logo-header-(block|inline)-size/,
 			file,
 		)
+	}
+})
+
+// Board conduction/PtHeader draws the tabs in the header row, beside the
+// logo, not in a second bar under it: the `single` header shape.
+test('mijn-conduction puts its tabs on the masthead row', () => {
+	assert.equal(site.portal.headerVariant, 'single')
+	assert.equal(headerVariantOf(site.portal), 'single')
+	assert.equal(site.portal.residentMenu.inHeader, true)
+	const titles = site.portal.residentMenu.groups.map((group) => group.title)
+	for (const tab of ['Overzicht', 'Tickets', 'Documenten', 'Berichten']) {
+		assert.ok(titles.includes(tab), `${tab} is a tab`)
 	}
 })
