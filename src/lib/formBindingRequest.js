@@ -13,6 +13,7 @@
  *
  * @param {object} row The binding row.
  * @return {object} The binding.
+ * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-portal-page-binds-to-a-published-form-not-to-a-field-list-req-pifo-001
  */
 export function bindingOf(row) {
 	const binding = {}

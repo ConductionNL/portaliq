@@ -162,17 +162,6 @@ export function registerProposalQueueLeaf(globalRef) {
 		return
 	}
 
-	ensureIntegrations(target).register(proposalQueueLeafDescriptor)
-}
-
-/**
- * The integration registry on the global, with a queue stub installed when
- * OpenRegister has not installed the registry yet.
- *
- * @param {object} target The global to attach to.
- * @return {{register: Function}} The registry.
- */
-function ensureIntegrations(target) {
 	target.OCA = target.OCA || {}
 	target.OCA.OpenRegister = target.OCA.OpenRegister || {}
 	target.OCA.OpenRegister.integrations = target.OCA.OpenRegister.integrations || {
@@ -181,5 +170,6 @@ function ensureIntegrations(target) {
 			this._queue.push(entry)
 		},
 	}
-	return target.OCA.OpenRegister.integrations
+
+	target.OCA.OpenRegister.integrations.register(proposalQueueLeafDescriptor)
 }
