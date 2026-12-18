@@ -103,7 +103,10 @@ export default {
 		 */
 		shown() {
 			return this.figures.map((figure) =>
-				figureShownOf(figure, this.rows, this.locale),
+				figureShownOf(figure, {
+					rowsBySource: this.rows,
+					locale: this.locale,
+				}),
 			)
 		},
 	},

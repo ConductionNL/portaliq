@@ -223,10 +223,10 @@ test('a shown figure carries its value, note and state from its source rows', ()
 		state: 'Open',
 		source: { app: 'shillinq', collection: 'salesInvoices' },
 	}], 'nl')
-	const shown = figureShownOf(figure, { 'shillinq:salesInvoices': [{}, {}] }, 'nl')
+	const shown = figureShownOf(figure, { rowsBySource: { 'shillinq:salesInvoices': [{}, {}] }, locale: 'nl' })
 	assert.equal(shown.value, '2')
 	assert.equal(shown.note, 'open facturen')
 	assert.equal(shown.state, 'Open')
-	const failed = figureShownOf(figure, { 'shillinq:salesInvoices': 'failed' }, 'nl')
+	const failed = figureShownOf(figure, { rowsBySource: { 'shillinq:salesInvoices': 'failed' }, locale: 'nl' })
 	assert.deepEqual([failed.value, failed.note, failed.state], ['Geen open facturen', '', ''])
 })
