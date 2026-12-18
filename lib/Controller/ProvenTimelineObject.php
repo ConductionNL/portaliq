@@ -62,88 +62,61 @@ class ProvenTimelineObject {
 	}//end __construct()
 
 	/**
-	 * Prove the object is the subject's, in a collection that declares `$key`.
+	 * Prove the object is the subject's, in a collection that declares the target's `key`.
 	 *
 	 * The subject's session, the collection being one of the subject's own,
 	 * its minTrust, the declaration and the scoped read of the object, in that
 	 * order; a foreign or absent id is one 404 and the provider is never asked.
 	 *
-	 * @param IRequest $request  The request, for its bearer and its `mandate` and `collection`.
-	 * @param string $register The register of the collection.
-	 * @param string $schema   The schema of the collection.
-	 * @param string $id       The object id.
-	 * @param string $key      `timeline`, `steps`, `messages`, `appointments` or `itemList`.
+	 * @param IRequest                                                         $request The request, for its bearer, `mandate` and `collection`.
+	 * @param array{register: string, schema: string, id: string, key: string} $target  The register, schema, object id and
+	 *                                                                                  declaration key (`timeline`, `steps`,
+	 *                                                                                  `messages`, `appointments`, `itemList`).
 	 *
 	 * @return JSONResponse|array{app: string, declared: array<string, mixed>} The refusal, or the proven match.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-must-be-able-to-declare-an-item-list-read-from-its-app-req-myd-001
 	 * @spec openspec/changes/archive/2026-11-29-mandated-case-opens-on-its-record-page/specs/portal-my-cases/spec.md#requirement-a-case-read-under-a-mandate-opens-on-its-record-page
 	 */
-	public function prove(IRequest $request, string $register, string $schema, string $id, string $key): JSONResponse|array {
+	public function prove(IRequest $request, array $target): JSONResponse|array {
 		$subject = $this->session->resolveFromBearer($request->getHeader('Authorization'));
 		if ($subject === null) {
 			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$proven = $this->provenDeclaration(request: $request, subject: $subject, register: $register, schema: $schema, key: $key);
+		$ask    = ['subject' => $subject] + $target;
+		$proven = $this->provenDeclaration(request: $request, ask: $ask);
 		if ($proven instanceof JSONResponse) {
 			return $proven;
 		}
 
-		$match      = $proven['match'];
-		$declared   = $proven['declared'];
-		$collection = $match['collection'];
-
-		$owned = $this->reader->readObject(
-			register: $register,
-			schema: $schema,
-			scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			id: $id,
-			organisation: (string)($subject['organisation'] ?? ''),
-			scopeClaim: (string)($collection['scopeClaim'] ?? ''),
-			contributingApp: $match['app'],
-			via: ($collection['via'] ?? null),
-			audience: (string)($subject['audience'] ?? ''),
-			fields: ($collection['fields'] ?? null)
-		);
-		// A case the person sees under the mandate they name is read by the
-		// same reader that lists it on "My cases" (cases-my-cases-page
-		// REQ-CMC-004), so this never opens a case the list would not show.
-		if ($owned === null) {
-			$owned = $this->mandatedCase(request: $request, subject: $subject, register: $register, schema: $schema, id: $id);
-		}
-
 		// Not the subject's OR does not exist: one 404, no oracle, and the
 		// provider is never asked about it.
-		if ($owned === null) {
+		if ($this->ownedObject(request: $request, ask: $ask + ['match' => $proven['match']]) === null) {
 			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
 		}
 
-		return ['app' => $match['app'], 'declared' => $declared];
+		return ['app' => $proven['match']['app'], 'declared' => $proven['declared']];
 	}//end prove()
 
 	/**
-	 * The subject's trusted collection and its `$key` declaration, or the
+	 * The subject's trusted collection and its `key` declaration, or the
 	 * 403 or 404 refusal.
 	 *
-	 * @param IRequest             $request  The request.
-	 * @param array<string, mixed> $subject  The resolved subject.
-	 * @param string               $register The register of the collection.
-	 * @param string               $schema   The schema of the collection.
-	 * @param string               $key      `timeline`, `steps`, `messages` or `itemList`.
+	 * @param IRequest             $request The request.
+	 * @param array<string, mixed> $ask     The resolved subject, the register, schema and declaration key.
 	 *
 	 * @return JSONResponse|array{match: array{collection: array<string, mixed>, app: string}, declared: array<string, mixed>}
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-must-be-able-to-declare-an-item-list-read-from-its-app-req-myd-001
 	 */
-	private function provenDeclaration(IRequest $request, array $subject, string $register, string $schema, string $key): JSONResponse|array {
-		$match = $this->trustedCollection(request: $request, subject: $subject, register: $register, schema: $schema);
+	private function provenDeclaration(IRequest $request, array $ask): JSONResponse|array {
+		$match = $this->trustedCollection(request: $request, ask: $ask);
 		if ($match === null) {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		$declared = $this->declaredProvider(collection: $match['collection'], key: $key);
+		$declared = $this->declaredProvider(collection: $match['collection'], key: (string)$ask['key']);
 		if ($declared === null) {
 			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
 		}
@@ -155,18 +128,17 @@ class ProvenTimelineObject {
 	 * The subject's own collection for a register and schema, or null when
 	 * there is none or the subject's trust is below its minTrust.
 	 *
-	 * @param IRequest             $request  The request.
-	 * @param array<string, mixed> $subject  The resolved subject.
-	 * @param string               $register The requested register.
-	 * @param string               $schema   The requested schema.
+	 * @param IRequest             $request The request.
+	 * @param array<string, mixed> $ask     The resolved subject, the requested register and schema.
 	 *
 	 * @return array{collection: array<string, mixed>, app: string}|null
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-must-be-able-to-declare-an-item-list-read-from-its-app-req-myd-001
 	 */
-	private function trustedCollection(IRequest $request, array $subject, string $register, string $schema): array|null {
-		$match = $this->authorisedCollection(request: $request, subject: $subject, register: $register, schema: $schema);
-		if ($match === null || (new SessionTrust())->trustSatisfies(($subject['trust'] ?? ''), ($match['collection']['minTrust'] ?? null)) === false) {
+	private function trustedCollection(IRequest $request, array $ask): array|null {
+		$match = $this->authorisedCollection(request: $request, ask: $ask);
+		$trust = ($ask['subject']['trust'] ?? '');
+		if ($match === null || (new SessionTrust())->trustSatisfies($trust, ($match['collection']['minTrust'] ?? null)) === false) {
 			return null;
 		}
 
@@ -174,7 +146,7 @@ class ProvenTimelineObject {
 	}//end trustedCollection()
 
 	/**
-	 * The collection's `$key` declaration, or null when it names no provider.
+	 * The collection's `key` declaration, or null when it names no provider.
 	 *
 	 * @param array<string, mixed> $collection The collection.
 	 * @param string               $key        `timeline`, `steps`, `messages` or `itemList`.
@@ -193,25 +165,82 @@ class ProvenTimelineObject {
 	}//end declaredProvider()
 
 	/**
-	 * The case the subject sees under the mandate the request names, if any.
+	 * The object, read in the subject's scope; else a case the person sees
+	 * under the mandate they name, read by the same reader that lists it on
+	 * "My cases" (cases-my-cases-page REQ-CMC-004), so this never opens a case
+	 * the list would not show.
 	 *
-	 * @param IRequest             $request  The request.
-	 * @param array<string, mixed> $subject  The resolved subject.
-	 * @param string               $register The requested register.
-	 * @param string               $schema   The requested schema.
-	 * @param string               $id       The object id.
+	 * @param IRequest             $request The request.
+	 * @param array<string, mixed> $ask     The resolved subject, the matched collection, the register, schema and id.
 	 *
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-mandated-case-opens-on-its-record-page/specs/portal-my-cases/spec.md#requirement-a-case-read-under-a-mandate-opens-on-its-record-page
 	 */
-	private function mandatedCase(IRequest $request, array $subject, string $register, string $schema, string $id): array|null {
+	private function ownedObject(IRequest $request, array $ask): array|null {
+		$owned = $this->reader->readObject(...$this->readArguments(ask: $ask));
+		if ($owned === null) {
+			$owned = $this->mandatedCase(request: $request, ask: $ask);
+		}
+
+		return $owned;
+	}//end ownedObject()
+
+	/**
+	 * The named arguments of the scoped single-object read.
+	 *
+	 * @param array<string, mixed> $ask The resolved subject, the matched collection, the register, schema and id.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function readArguments(array $ask): array {
+		$collection = $ask['match']['collection'];
+		$subject    = $ask['subject'];
+
+		return [
+			'register'        => (string)$ask['register'],
+			'schema'          => (string)$ask['schema'],
+			'id'              => (string)$ask['id'],
+			'contributingApp' => $ask['match']['app'],
+			'scopeField'      => (string)($collection['scopeField'] ?? 'subjectRef'),
+			'scopeClaim'      => (string)($collection['scopeClaim'] ?? ''),
+			'via'             => ($collection['via'] ?? null),
+			'fields'          => ($collection['fields'] ?? null),
+		] + $this->subjectArguments(subject: $subject);
+	}//end readArguments()
+
+	/**
+	 * The subject's part of the scoped read: its reference, organisation and audience.
+	 *
+	 * @param array<string, mixed> $subject The resolved subject.
+	 *
+	 * @return array{subjectRef: string, organisation: string, audience: string}
+	 */
+	private function subjectArguments(array $subject): array {
+		return [
+			'subjectRef'   => (string)($subject['subjectRef'] ?? ''),
+			'organisation' => (string)($subject['organisation'] ?? ''),
+			'audience'     => (string)($subject['audience'] ?? ''),
+		];
+	}//end subjectArguments()
+
+	/**
+	 * The case the subject sees under the mandate the request names, if any.
+	 *
+	 * @param IRequest             $request The request.
+	 * @param array<string, mixed> $ask     The resolved subject, the requested register, schema and id.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-mandated-case-opens-on-its-record-page/specs/portal-my-cases/spec.md#requirement-a-case-read-under-a-mandate-opens-on-its-record-page
+	 */
+	private function mandatedCase(IRequest $request, array $ask): array|null {
 		return $this->mandatedCases?->read(
-			subject: $subject,
+			subject: $ask['subject'],
 			mandateId: (string)$request->getParam('mandate', ''),
-			register: $register,
-			schema: $schema,
-			id: $id
+			register: (string)$ask['register'],
+			schema: (string)$ask['schema'],
+			id: (string)$ask['id']
 		);
 	}//end mandatedCase()
 
@@ -221,17 +250,19 @@ class ProvenTimelineObject {
 	 * The same match `contribution#object` makes, honouring `?collection=`
 	 * when two collections share a register and schema.
 	 *
-	 * @param IRequest             $request  The request.
-	 * @param array<string, mixed> $subject The resolved subject.
-	 * @param string $register The requested register.
-	 * @param string $schema The requested schema.
+	 * @param IRequest             $request The request.
+	 * @param array<string, mixed> $ask     The resolved subject, the requested register and schema.
 	 *
 	 * @return array{collection: array<string, mixed>, app: string}|null
 	 */
-	private function authorisedCollection(IRequest $request, array $subject, string $register, string $schema): ?array {
+	private function authorisedCollection(IRequest $request, array $ask): ?array {
 		return (new SubjectCollectionFinder(registry: $this->registry))->find(
-			subject: $subject,
-			requested: ['register' => $register, 'schema' => $schema, 'collection' => (string)$request->getParam('collection', '')]
+			subject: $ask['subject'],
+			requested: [
+				'register'   => (string)$ask['register'],
+				'schema'     => (string)$ask['schema'],
+				'collection' => (string)$request->getParam('collection', ''),
+			]
 		);
 	}//end authorisedCollection()
 }//end class
