@@ -26,6 +26,64 @@ export function formRoute(draft, contributions = null) {
 }
 
 /**
+ * The contributions as a list, whichever shape they arrive in.
+ *
+ * @param {object|Array<object>|null} contributions The aggregate (or its list).
+ * @return {Array<object>} The list.
+ */
+function contributionList(contributions) {
+	if (Array.isArray(contributions)) {
+		return contributions
+	}
+	return (contributions && contributions.contributions) || []
+}
+
+/**
+ * Whether a block opens the action.
+ *
+ * @param {object|null} block A page block.
+ * @param {string} action The draft's action.
+ * @return {boolean} True when it is an action or cta block for it.
+ */
+function opensAction(block, action) {
+	return (
+		Boolean(block)
+		&& ['action', 'cta'].includes(block.type)
+		&& block.action === action
+	)
+}
+
+/**
+ * Whether a page has an id and a block opening the action.
+ *
+ * @param {object|null} page A candidate page.
+ * @param {string} action The draft's action.
+ * @return {boolean} True when it carries the action.
+ */
+function carriesAction(page, action) {
+	if (!page || typeof page.id !== 'string' || page.id === '') {
+		return false
+	}
+	const blocks = Array.isArray(page.blocks) ? page.blocks : []
+	return blocks.some((block) => opensAction(block, action))
+}
+
+/**
+ * The page of one contribution that opens the draft's action.
+ *
+ * @param {object|null} contribution One contribution.
+ * @param {{app: string, action: string}} draft A live draft.
+ * @return {object|undefined} The page, if any.
+ */
+function pageOf(contribution, draft) {
+	if (!contribution || contribution.app !== draft.app) {
+		return undefined
+	}
+	const pages = Array.isArray(contribution.pages) ? contribution.pages : []
+	return pages.find((candidate) => carriesAction(candidate, draft.action))
+}
+
+/**
  * The first page of the draft's app whose blocks open the draft's action.
  *
  * @param {{app: string, action: string}} draft A live draft.
@@ -33,26 +91,8 @@ export function formRoute(draft, contributions = null) {
  * @return {object|null} The page.
  */
 function pageCarrying(draft, contributions) {
-	const list = Array.isArray(contributions)
-		? contributions
-		: (contributions && contributions.contributions) || []
-	for (const contribution of list) {
-		if (!contribution || contribution.app !== draft.app) {
-			continue
-		}
-		const pages = Array.isArray(contribution.pages) ? contribution.pages : []
-		const page = pages.find(
-			(candidate) =>
-				candidate
-				&& typeof candidate.id === 'string'
-				&& candidate.id !== ''
-				&& (Array.isArray(candidate.blocks) ? candidate.blocks : []).some(
-					(block) =>
-						block
-						&& ['action', 'cta'].includes(block.type)
-						&& block.action === draft.action,
-				),
-		)
+	for (const contribution of contributionList(contributions)) {
+		const page = pageOf(contribution, draft)
 		if (page) {
 			return page
 		}
