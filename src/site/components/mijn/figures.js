@@ -13,6 +13,14 @@
 export const DEFAULT_EMPTY = '–'
 
 /**
+ * @param {unknown} texts The authored text per language.
+ * @return {object} The texts when they are an object that is not an array, else {}.
+ */
+function textsObject(texts) {
+	return texts && typeof texts === 'object' && !Array.isArray(texts) ? texts : {}
+}
+
+/**
  * A text in the page language: `texts[locale]` (or its language), else `text`.
  *
  * @param {string} text The text.
@@ -22,13 +30,25 @@ export const DEFAULT_EMPTY = '–'
  */
 function textIn(text, texts, locale) {
 	const lang = String(locale || '')
-	const all =
-		texts && typeof texts === 'object' && !Array.isArray(texts) ? texts : {}
+	const all = textsObject(texts)
 	const own = all[lang] ?? all[lang.split('-')[0]]
-	if (typeof own === 'string' && own !== '') {
-		return own
-	}
-	return typeof text === 'string' ? text : ''
+	return isText(own) ? own : stringOr(text)
+}
+
+/**
+ * @param {unknown} value A value.
+ * @return {boolean} Whether it is a non-empty string.
+ */
+function isText(value) {
+	return typeof value === 'string' && value !== ''
+}
+
+/**
+ * @param {unknown} value A value.
+ * @return {string} It when it is a string, else ''.
+ */
+function stringOr(value) {
+	return typeof value === 'string' ? value : ''
 }
 
 /** How a field figure folds its rows: average a number, or the next date. */
@@ -55,14 +75,22 @@ export function sourceOf(source) {
 		app: textOf(source.app),
 		collection,
 		field,
-		aggregate:
-			field !== '' && AGGREGATES.includes(source.aggregate)
-				? source.aggregate
-				: '',
+		aggregate: aggregateOf(source, field),
 		decimals: decimalsOf(source.decimals),
 		suffix: textOf(source.suffix),
 		where: whereOf(source.where),
 	}
+}
+
+/**
+ * @param {object} source The figure's `source`.
+ * @param {string} field The source's field.
+ * @return {string} The aggregate when the source has a field and it is known, else ''.
+ */
+function aggregateOf(source, field) {
+	return field !== '' && AGGREGATES.includes(source.aggregate)
+		? source.aggregate
+		: ''
 }
 
 /**
@@ -247,6 +275,35 @@ function firstFieldValue(field, row, empty) {
 }
 
 /**
+ * @param {object} figure A figure.
+ * @return {{value: string, known: boolean}} Its empty value.
+ */
+function emptyOf(figure) {
+	return { value: figure?.empty || DEFAULT_EMPTY, known: false }
+}
+
+/**
+ * @param {object|undefined} source The figure's source.
+ * @param {boolean} failed Whether reading the rows failed.
+ * @param {Array<object>|null} rows The source's rows.
+ * @return {boolean} Whether there is a source and its rows are known.
+ */
+function isReadable(source, failed, rows) {
+	return Boolean(source) && !failed && Array.isArray(rows)
+}
+
+/**
+ * @param {object} source The figure's source.
+ * @param {{rows: Array<object>, locale: string, now: Date}} context The matching rows, the page language and now.
+ * @return {string|null} The mean or the soonest date, null when there is none.
+ */
+function foldedValue(source, { rows, locale, now }) {
+	return source.aggregate === 'mean'
+		? meanOf(source, { rows, locale })
+		: soonestOf(source, { rows, locale, now })
+}
+
+/**
  * The value a figure shows: a count of the rows (that match `where`), one
  * field of the first row, or a field folded over the matching rows (the
  * `mean` of a number, the `soonest` date to come); the empty value without
@@ -266,17 +323,25 @@ export function figureValueOf(
 	locale = 'nl',
 	now = new Date(),
 ) {
-	const empty = { value: figure?.empty || DEFAULT_EMPTY, known: false }
+	const empty = emptyOf(figure)
 	const source = figure?.source
-	if (!source || failed || !Array.isArray(rows)) {
+	if (!isReadable(source, failed, rows)) {
 		return empty
 	}
+	return readFigure(source, rows, empty, { locale, now })
+}
+
+/**
+ * @param {object} source The figure's source.
+ * @param {Array<object>} rows The source's rows.
+ * @param {{value: string, known: boolean}} empty The empty value.
+ * @param {{locale: string, now: Date}} context The page language and now.
+ * @return {{value: string, known: boolean}} The value and whether it is real.
+ */
+function readFigure(source, rows, empty, { locale, now }) {
 	const matching = matchingRows(source, rows)
 	if (source.field && source.aggregate) {
-		const value =
-			source.aggregate === 'mean'
-				? meanOf(source, { rows: matching, locale })
-				: soonestOf(source, { rows: matching, locale, now })
+		const value = foldedValue(source, { rows: matching, locale, now })
 		return value === null ? empty : { value, known: true }
 	}
 	if (source.field) {
