@@ -16,6 +16,8 @@ namespace OCA\Portaliq\Tests\Unit\Service\Identity;
 use OCA\Portaliq\Kernel\Contracts\NextcloudAccountProvisionerInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface;
 use OCA\Portaliq\Service\Identity\AccountInvitation;
+use OCA\Portaliq\Service\Identity\FirstPassword;
+use OCA\Portaliq\Service\Identity\ObjectAccountInvitations;
 use OCA\Portaliq\Service\Identity\ObjectAccountService;
 use OCA\Portaliq\Service\Identity\ObjectAccountUser;
 use OCA\Portaliq\Service\PortalObjectReader;
@@ -108,7 +110,7 @@ class ObjectAccountServiceTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn($setting);
 
-		return new ObjectAccountService($this->reader, new ObjectAccountUser($this->users, $random, $events), $this->provisioner, $this->accounts, $portals, $appConfig, $this->invitation);
+		return new ObjectAccountService($this->reader, new ObjectAccountUser($this->users, new FirstPassword($random, $events)), $this->provisioner, $this->accounts, $portals, $appConfig, new ObjectAccountInvitations($this->accounts, $this->invitation));
 	}//end service()
 
 	/**
@@ -555,4 +557,88 @@ class ObjectAccountServiceTest extends TestCase {
 		$this->assertArrayNotHasKey('organisationName', $this->claims);
 		$this->assertSame('90012345', $this->claims['kvkNumber']);
 	}//end testAnEmptyClaimIsNotWritten()
+
+	/**
+	 * An invited account on the portal's tenant whose user never signed in.
+	 *
+	 * @param bool   $pending      Whether the user never signed in.
+	 * @param string $organisation The account's tenant.
+	 *
+	 * @return IUser
+	 */
+	private function heldAccount(bool $pending, string $organisation = 'kvk'): IUser {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('fenna@example.org');
+		$this->users->method('get')->willReturn($user);
+		$this->accounts->method('findBySubjectRef')->with('fenna@example.org')
+			->willReturn(['subjectRef' => 'fenna@example.org', 'organisation' => $organisation, 'status' => 'active']);
+		$this->invitation->method('isPending')->willReturn($pending);
+		return $user;
+	}//end heldAccount()
+
+	/**
+	 * The state follows the account in the portal's tenant and the first sign-in.
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 *
+	 * @return void
+	 */
+	public function testTheStateFollowsTheAccountAndTheFirstSignIn(): void {
+		$this->heldAccount(pending: true);
+		$this->assertSame('invited', $this->service()->state(portal: 'mijn-kvk', email: ' Fenna@Example.org '));
+		$this->assertSame('none', $this->service()->state(portal: 'elsewhere', email: 'fenna@example.org'));
+		$this->assertSame('none', $this->service()->state(portal: 'mijn-kvk', email: ''));
+	}//end testTheStateFollowsTheAccountAndTheFirstSignIn()
+
+	/**
+	 * A signed-in account is active; another tenant's account is none.
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 *
+	 * @return void
+	 */
+	public function testASignedInAccountIsActiveAndAnotherTenantsIsNone(): void {
+		$this->heldAccount(pending: false);
+		$this->assertSame('active', $this->service()->state(portal: 'mijn-kvk', email: 'fenna@example.org'));
+
+		$this->setUp();
+		$this->heldAccount(pending: true, organisation: 'other');
+		$this->assertSame('none', $this->service()->state(portal: 'mijn-kvk', email: 'fenna@example.org'));
+	}//end testASignedInAccountIsActiveAndAnotherTenantsIsNone()
+
+	/**
+	 * Re-send mails an invited account, refuses an active one and an unknown one.
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 *
+	 * @return void
+	 */
+	public function testResendMailsOnlyAnInvitedAccount(): void {
+		$user = $this->heldAccount(pending: true);
+		$this->invitation->expects($this->once())->method('send')
+			->with($user, ['slug' => 'mijn-kvk', 'organisation' => 'kvk'])->willReturn(true);
+		$this->assertSame('sent', $this->service()->resend(portal: 'mijn-kvk', email: 'fenna@example.org'));
+
+		$this->setUp();
+		$this->heldAccount(pending: false);
+		$this->invitation->expects($this->never())->method('send');
+		$this->assertSame('already_active', $this->service()->resend(portal: 'mijn-kvk', email: 'fenna@example.org'));
+
+		$this->setUp();
+		$this->users->method('get')->willReturn(null);
+		$this->assertSame('unknown_account', $this->service()->resend(portal: 'mijn-kvk', email: 'fenna@example.org'));
+	}//end testResendMailsOnlyAnInvitedAccount()
+
+	/**
+	 * A re-send whose mail does not leave answers mail_not_sent.
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
+	 *
+	 * @return void
+	 */
+	public function testAResendThatDoesNotLeaveIsMailNotSent(): void {
+		$this->heldAccount(pending: true);
+		$this->invitation->method('send')->willReturn(false);
+		$this->assertSame('mail_not_sent', $this->service()->resend(portal: 'mijn-kvk', email: 'fenna@example.org'));
+	}//end testAResendThatDoesNotLeaveIsMailNotSent()
 }//end class

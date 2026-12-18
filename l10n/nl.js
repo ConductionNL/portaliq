@@ -4593,7 +4593,6 @@ OC.L10N.register(
         "An account was made for you at %1$s. Set your own password with the link, then sign in to the portal with your e-mail address.": "Er is een account voor je gemaakt bij %1$s. Stel met de link zelf je wachtwoord in en log daarna in op het portaal met je e-mailadres.",
         "There is no account for this address on this portal yet.": "Er is nog geen account voor dit adres op dit portaal.",
         "This person already signed in. They can reset their own password from the sign-in page.": "Deze persoon is al eens ingelogd en kan zelf een nieuw wachtwoord aanvragen op de inlogpagina.",
-        "The invitation was sent several times already. Try again in an hour.": "De uitnodiging is al een paar keer verstuurd. Probeer het over een uur opnieuw.",
         "A new invitation went to %1$s.": "Er is een nieuwe uitnodiging naar %1$s gestuurd.",
         "Give a Nextcloud user access": "Een Nextcloud-gebruiker toegang geven",
         "Nextcloud user": "Nextcloud-gebruiker",

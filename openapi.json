@@ -9100,7 +9100,7 @@
             "post": {
                 "operationId": "object-account-resend",
                 "summary": "Send the set-password link again to an object account that never signed in",
-                "description": "Mails a fresh Nextcloud set-password link; the earlier link stops working. Throttled per address (3 an hour). Refuses an account that already signed in with already_active. Needs a signed-in Nextcloud user with portal.provision.",
+                "description": "Mails a fresh Nextcloud set-password link; the earlier link stops working. Nextcloud's rate limiter holds a clerk to ten an hour. Refuses an account that already signed in with already_active. Needs a signed-in Nextcloud user with portal.provision.",
                 "tags": [
                     "portal-account-admin"
                 ],

@@ -4,9 +4,8 @@
  * Portaliq Object Account User
  *
  * Finds the Nextcloud user an object account signs in as, or creates it with
- * a random password nobody is told (client-account-invitation): the holder
- * sets their own from the mailed link. When the instance's password policy
- * refuses the random password, the policy's own is used.
+ * a password nobody is told (client-account-invitation): the holder sets
+ * their own from the mailed link. FirstPassword makes that password.
  *
  * @category Service
  * @package  OCA\Portaliq\Service\Identity
@@ -27,11 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Identity;
 
-use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUser;
 use OCP\IUserManager;
-use OCP\Security\Events\GenerateSecurePasswordEvent;
-use OCP\Security\ISecureRandom;
 use Throwable;
 
 /**
@@ -41,29 +37,21 @@ use Throwable;
  */
 class ObjectAccountUser {
 	/**
-	 * The length of the first password, which nobody is told.
-	 */
-	private const PASSWORD_LENGTH = 16;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param IUserManager          $users  Finds or creates the user.
-	 * @param ISecureRandom         $random Makes the unshared first password.
-	 * @param IEventDispatcher|null $events Asks the password policy for a password.
+	 * @param IUserManager  $users     Finds or creates the user.
+	 * @param FirstPassword $passwords The unshared first password.
 	 */
 	public function __construct(
 		private readonly IUserManager $users,
-		private readonly ISecureRandom $random,
-		private readonly ?IEventDispatcher $events = null,
+		private readonly FirstPassword $passwords,
 	) {
 	}//end __construct()
 
 	/**
-	 * Find the Nextcloud user, or create it with a random password nobody is told:
-	 * the holder sets their own from the mailed link.
-	 *
-	 * An existing user keeps its password, name and address.
+	 * Find the Nextcloud user, or create it with a password nobody is told:
+	 * the holder sets their own from the mailed link. An existing user keeps
+	 * its password, name and address.
 	 *
 	 * @param string $uid         The user id (the lower-cased address).
 	 * @param string $displayName The name for a new user.
@@ -79,24 +67,8 @@ class ObjectAccountUser {
 			return ['user' => $existing, 'isNew' => false];
 		}
 
-		$password = $this->random->generate(self::PASSWORD_LENGTH, ISecureRandom::CHAR_HUMAN_READABLE);
-		try {
-			$user = $this->users->createUser($uid, $password);
-		} catch (Throwable $exception) {
-			// The password_policy app refuses it (for example: no special character); use its own.
-			$password = $this->policyPassword();
-			if ($password === null) {
-				return null;
-			}
-
-			try {
-				$user = $this->users->createUser($uid, $password);
-			} catch (Throwable $again) {
-				return null;
-			}
-		}
-
-		if (($user instanceof IUser) === false) {
+		$user = ($this->create(uid: $uid, password: $this->passwords->random()) ?? $this->createWithPolicy(uid: $uid));
+		if ($user === null) {
 			return null;
 		}
 
@@ -110,24 +82,58 @@ class ObjectAccountUser {
 	}//end findOrCreate()
 
 	/**
-	 * A password the instance's password policy accepts, or null when no policy answers.
+	 * The user with this id, or null.
 	 *
-	 * The password_policy app answers GenerateSecurePasswordEvent with a password that meets its rules.
+	 * @param string $uid The user id.
 	 *
-	 * @return string|null
+	 * @return IUser|null
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-staff-see-the-accounts-state-and-send-the-link-again-req-pis-obj-006
 	 */
-	private function policyPassword(): ?string {
-		if ($this->events === null) {
+	public function find(string $uid): ?IUser {
+		if ($uid === '') {
 			return null;
 		}
 
-		$event = new GenerateSecurePasswordEvent();
-		$this->events->dispatchTyped($event);
-		$password = $event->getPassword();
-		if (is_string($password) === false || $password === '') {
+		return $this->users->get($uid);
+	}//end find()
+
+	/**
+	 * Create the user with the password policy's own password, for when the
+	 * policy refused the random one (for example: no special character).
+	 *
+	 * @param string $uid The user id.
+	 *
+	 * @return IUser|null
+	 */
+	private function createWithPolicy(string $uid): ?IUser {
+		$password = $this->passwords->policy();
+		if ($password === null) {
 			return null;
 		}
 
-		return $password;
-	}//end policyPassword()
+		return $this->create(uid: $uid, password: $password);
+	}//end createWithPolicy()
+
+	/**
+	 * Create the user, or null when Nextcloud refuses.
+	 *
+	 * @param string $uid      The user id.
+	 * @param string $password The first password.
+	 *
+	 * @return IUser|null
+	 */
+	private function create(string $uid, string $password): ?IUser {
+		try {
+			$user = $this->users->createUser($uid, $password);
+		} catch (Throwable) {
+			return null;
+		}
+
+		if (($user instanceof IUser) === false) {
+			return null;
+		}
+
+		return $user;
+	}//end create()
 }//end class

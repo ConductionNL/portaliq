@@ -264,7 +264,8 @@ class PortalIdentityMailer implements PortalIdentityMailerInterface {
 
 		$portal = ($portal ?? $this->site->portal(organisation: $organisation));
 		$name   = $this->site->name(portal: $portal, organisation: $organisation);
-		$link   = $this->secretLink(keys: $keys, secret: $secret, portalSlug: trim((string)($portal['slug'] ?? '')), organisation: $organisation);
+		$link   = $this->linkFor(keys: $keys, portalSlug: trim((string)($portal['slug'] ?? '')), organisation: $organisation);
+		$link   = ($this->wholeLink(keys: $keys, secret: $secret) ?? $link.'#'.$keys['fragment'].'='.rawurlencode($secret));
 
 		$run    = new IdentityMailRun(template: $template, keys: $keys, email: $email, portal: $portal, name: $name, link: $link, details: $details);
 
@@ -272,26 +273,22 @@ class PortalIdentityMailer implements PortalIdentityMailerInterface {
 	}//end send()
 
 	/**
-	 * The link the mail's button opens: the secret itself for a template whose
-	 * secret is a whole link (Nextcloud's set-password link), else the
+	 * The secret itself when the template's secret is a whole link
+	 * (Nextcloud's set-password link), else null: the button then opens the
 	 * portal's address with the secret in its fragment.
 	 *
-	 * @param array<string, mixed> $keys         The template's keys.
-	 * @param string               $secret       The secret, or the whole link.
-	 * @param string               $portalSlug   The portal's slug, or ''.
-	 * @param string               $organisation The tenant slug.
+	 * @param array<string, mixed> $keys   The template's keys.
+	 * @param string               $secret The secret, or the whole link.
 	 *
-	 * @return string
+	 * @return string|null
 	 */
-	private function secretLink(array $keys, string $secret, string $portalSlug, string $organisation): string {
+	private function wholeLink(array $keys, string $secret): ?string {
 		if (($keys['absolute'] ?? false) === true) {
 			return $secret;
 		}
 
-		$link = $this->linkFor(keys: $keys, portalSlug: $portalSlug, organisation: $organisation);
-
-		return $link.'#'.$keys['fragment'].'='.rawurlencode($secret);
-	}//end secretLink()
+		return null;
+	}//end wholeLink()
 
 	/**
 	 * Write and send one identity mail, and log how it went.

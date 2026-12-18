@@ -819,15 +819,7 @@ class SessionController extends Controller {
 
 		$issued = $signIn->session(site: $site, uid: $uid);
 		if ($issued instanceof JSONResponse) {
-			// A browser gets the portal's page with the no-access sentence; a
-			// caller that asks for JSON keeps the answer (REQ-PIS-OBJ-007).
-			if (($issued->getData()['error'] ?? '') === 'no_portal_account'
-				&& str_contains((string)$this->request->getHeader('Accept'), 'application/json') === false
-			) {
-				return $signIn->noAccessPage(site: $site);
-			}
-
-			return $issued;
+			return $signIn->refusal(refusal: $issued, site: $signIn->forBrowser(accept: $this->request->getHeader('Accept'), site: $site));
 		}
 
 		// Same hand-off as the OIDC callback: the bearer travels in the URL
