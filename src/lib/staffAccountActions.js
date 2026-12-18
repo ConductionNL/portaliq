@@ -143,6 +143,16 @@ function missingForIssue(body) {
 }
 
 /**
+ * @param {object} error The refused call's error.
+ * @param {Record<string, string>} refusals The sentences of the refusals the caller knows, by code.
+ * @return {string} The caller's own sentence for the refusal, else the general one.
+ */
+function refusalKey(error, refusals) {
+	const own = refusals[String(error?.response?.data?.error || '')]
+	return own || failureKey(error)
+}
+
+/**
  * The calls behind the dialogs and row actions.
  *
  * @param {object} deps Collaborators.
@@ -172,8 +182,7 @@ export function createStaffAccountActions({
 			const response = await post(generateUrl(path, params), body)
 			return { ok: true, data: response?.data || {} }
 		} catch (error) {
-			const own = refusals[String(error?.response?.data?.error || '')]
-			return { ok: false, message: translate(own || failureKey(error)) }
+			return { ok: false, message: translate(refusalKey(error, refusals)) }
 		}
 	}
 

@@ -58,24 +58,50 @@ export function domainTerms(portal, t, locale) {
 		value: d.hostname,
 		strong: i === 0,
 	}))
+	out.push(...certificateTerms(domains, t, locale))
+	out.push(...languageTerms(portal, t, locale))
+	return out
+}
+
+/**
+ * @param {Array<object>} domains The portal's domains.
+ * @param {(key: string, vars?: object) => string} t The translate function.
+ * @param {string} locale BCP 47 tag of the reader.
+ * @return {Array<object>} The certificate term of the verified domain, none without one.
+ */
+function certificateTerms(domains, t, locale) {
 	const first = domains.find((d) => d.verified === true) || domains[0]
 	const end = first ? certificateEnd(first, (d) => shortDate(d, locale)) : null
-	if (end) {
-		out.push({
-			label: t('Certificate'),
-			value: t('valid until {date}', { date: end }),
-			strong: false,
-		})
-	}
+	return end
+		? [
+				{
+					label: t('Certificate'),
+					value: t('valid until {date}', { date: end }),
+					strong: false,
+				},
+			]
+		: []
+}
+
+/**
+ * @param {object} portal The portal.
+ * @param {(key: string, vars?: object) => string} t The translate function.
+ * @param {string} locale BCP 47 tag of the reader.
+ * @return {Array<object>} The languages term, none without a language.
+ */
+function languageTerms(portal, t, locale) {
 	const locales = Array.isArray(portal.locales) ? portal.locales : []
-	if (locales.length > 0) {
-		out.push({
-			label: t('Language'),
-			value: locales.map((code) => languageName(code, locale)).join(', '),
-			strong: false,
-		})
-	}
-	return out
+	return locales.length > 0
+		? [
+				{
+					label: t('Language'),
+					value: locales
+						.map((code) => languageName(code, locale))
+						.join(', '),
+					strong: false,
+				},
+			]
+		: []
 }
 
 /**
