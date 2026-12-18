@@ -51,6 +51,7 @@ use RuntimeException;
 #[UsesClass(\OCA\Portaliq\Contribution\StartTileCollector::class)]
 #[UsesClass(\OCA\Portaliq\Contribution\EndpointCollectionSource::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Contribution\InboxFormActionNormaliser::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Contribution\CollectionActionResolvers::class)]
 class PortalContributionRegistryFailuresTest extends TestCase {
 
 	/**

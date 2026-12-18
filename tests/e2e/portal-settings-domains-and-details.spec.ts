@@ -122,7 +122,7 @@ test.describe('portal-settings-domains-and-details', () => {
 		await expect(page.getByText('Fill this in.')).toBeVisible()
 		expect(writes).toEqual([])
 		await page.reload()
-		await page.waitForLoadState('networkidle')
+		await page.waitForLoadState('domcontentloaded')
 		await openDetailTab(page, /Settings|Instellingen/)
 		await expect(page.getByLabel('Name', { exact: true }).first()).toHaveValue(
 			kept,

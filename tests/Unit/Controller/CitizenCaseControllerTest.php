@@ -95,6 +95,10 @@ use OCA\Portaliq\Contribution\TimelineProviderMethod;
  *
  * @spec openspec/changes/what-the-citizen-may-write-on-their-own-case/specs/citizen-writes-on-their-own-case/spec.md
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Controller\CaseWriteData::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Service\CasePageAnswer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Service\Identity\CaseRefusals::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Service\Identity\CaseWriteContext::class)]
 class CitizenCaseControllerTest extends TestCase {
 	private const SUBJECT = [
 		'subjectRef' => 'bsn-hash-1',
