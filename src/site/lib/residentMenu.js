@@ -1350,15 +1350,14 @@ function labelsFor(entry, labels) {
 
 /**
  * @param {object|null} names An entry's names per language.
- * @param {string} lang The language.
- * @param {string} base The language without its region.
+ * @param {string[]} langs The language, then the language without its region.
  * @return {string} The name in that language, or ''.
  */
-function nameIn(names, lang, base) {
+function nameIn(names, langs) {
 	if (!names || typeof names !== 'object') {
 		return ''
 	}
-	return String(names[lang] || names[base] || '').trim()
+	return String(names[langs[0]] || names[langs[1]] || '').trim()
 }
 
 /**
@@ -1391,7 +1390,7 @@ export function withPortalNames(nav, labels, locale = '') {
 	const lang = String(locale || '')
 	const base = lang.split('-')[0]
 	return nav.map((entry) => {
-		const name = nameIn(labelsFor(entry, labels), lang, base)
+		const name = nameIn(labelsFor(entry, labels), [lang, base])
 		return name === '' ? entry : { ...entry, label: name, appLabel: entry.label }
 	})
 }
