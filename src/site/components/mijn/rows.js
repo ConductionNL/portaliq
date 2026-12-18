@@ -479,6 +479,14 @@ export function receivedInWords(value, today, tr, locale = 'nl') {
 }
 
 /**
+ * @param {Date|undefined} today Today, when given.
+ * @return {Date} Today, the current moment when absent.
+ */
+function todayOr(today) {
+	return today || new Date()
+}
+
+/**
  * @param {string} value An ISO date-time.
  * @param {Date} today Today.
  * @return {{at: Date, day: Date, now: Date}|null} The moment, its day and today's, null when the value is no date.
@@ -486,7 +494,7 @@ export function receivedInWords(value, today, tr, locale = 'nl') {
 function momentsOf(value, today) {
 	const at = value ? new Date(value) : null
 	const day = localDay(value)
-	const now = localDay(today || new Date())
+	const now = localDay(todayOr(today))
 	return at && day && now ? { at, day, now } : null
 }
 
