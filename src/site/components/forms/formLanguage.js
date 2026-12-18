@@ -192,46 +192,94 @@ export function inLanguage(render, lang) {
 	out.steps = (Array.isArray(render.steps) ? render.steps : []).map((step) =>
 		stepIn(step, steps[step && step.id]),
 	)
-	const settings = withText(render.settings || {}, words, ['confirmationText'])
-	if (
-		words.intro
-		&& typeof words.intro === 'object'
-		&& render.settings
-		&& render.settings.intro
-	) {
-		settings.intro = { ...render.settings.intro, ...words.intro }
-	}
-	// The cards beside the form and each step's button words (board rijkshuisstijl/PtForm).
-	if (
-		Array.isArray(words.aside)
-		&& words.aside.length > 0
-		&& render.settings
-		&& Array.isArray(render.settings.aside)
-	) {
-		// A translation carries words only: each card keeps its own numbering and tone.
-		settings.aside = render.settings.aside.map((card, index) =>
-			cardIn(card, words.aside[index]),
-		)
-	}
-	if (
-		words.stepButtons
-		&& typeof words.stepButtons === 'object'
-		&& render.settings
-		&& render.settings.stepButtons
-	) {
-		settings.stepButtons = Object.fromEntries(
-			Object.entries(render.settings.stepButtons).map(([id, own]) => [
-				id,
-				mergedButtons(own, words.stepButtons[id]),
-			]),
-		)
-	}
-	if (words.confirmation && typeof words.confirmation === 'object') {
-		settings.confirmation = confirmationIn(
-			settings.confirmation,
-			words.confirmation,
-		)
-	}
-	out.settings = settings
+	out.settings = settingsIn(render, words)
 	return out
+}
+
+/**
+ * Each translated part of the settings, answering its fields or null when the
+ * translation does not carry it: the intro, the cards beside the form and each
+ * step's button words (board rijkshuisstijl/PtForm), and the confirmation.
+ */
+const SETTINGS_IN = [introIn, asideIn, stepButtonsIn, confirmationOf]
+
+/**
+ * The intro in a language, over the form's own.
+ *
+ * @param {{own: object, words: object}} part The form's own settings and the translation.
+ * @return {{intro: object}|null} The field.
+ */
+function introIn({ own, words }) {
+	return words.intro && typeof words.intro === 'object' && own.intro
+		? { intro: { ...own.intro, ...words.intro } }
+		: null
+}
+
+/**
+ * The form's settings in a language: the confirmation text, intro, the cards
+ * beside the form, each step's button words and the confirmation.
+ *
+ * @param {object} render The form's render data.
+ * @param {object} words The translation for the language.
+ * @return {object} The settings, translated.
+ */
+function settingsIn(render, words) {
+	const settings = withText(render.settings || {}, words, ['confirmationText'])
+	const part = { settings, own: render.settings || {}, words }
+	for (const rule of SETTINGS_IN) {
+		Object.assign(settings, rule(part))
+	}
+	return settings
+}
+
+/**
+ * The cards beside the form in a language. A translation carries words only:
+ * each card keeps its own numbering and tone.
+ *
+ * @param {{own: object, words: object}} part The form's own settings and the translation.
+ * @return {{aside: Array<object>}|null} The field.
+ */
+function asideIn({ own, words }) {
+	if (!Array.isArray(words.aside) || words.aside.length === 0) {
+		return null
+	}
+	return Array.isArray(own.aside)
+		? { aside: own.aside.map((card, index) => cardIn(card, words.aside[index])) }
+		: null
+}
+
+/**
+ * Each step's button words in a language.
+ *
+ * @param {{own: object, words: object}} part The form's own settings and the translation.
+ * @return {{stepButtons: object}|null} The field.
+ */
+function stepButtonsIn({ own, words }) {
+	if (
+		!words.stepButtons
+		|| typeof words.stepButtons !== 'object'
+		|| !own.stepButtons
+	) {
+		return null
+	}
+	return {
+		stepButtons: Object.fromEntries(
+			Object.entries(own.stepButtons).map(([id, buttons]) => [
+				id,
+				mergedButtons(buttons, words.stepButtons[id]),
+			]),
+		),
+	}
+}
+
+/**
+ * The confirmation in a language.
+ *
+ * @param {{settings: object, words: object}} part The settings so far and the translation.
+ * @return {{confirmation: object}|null} The field.
+ */
+function confirmationOf({ settings, words }) {
+	return words.confirmation && typeof words.confirmation === 'object'
+		? { confirmation: confirmationIn(settings.confirmation, words.confirmation) }
+		: null
 }

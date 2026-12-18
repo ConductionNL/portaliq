@@ -224,6 +224,142 @@ function placementOf(widget) {
 }
 
 /**
+ * What a note filled from the open record keeps, each rule answering its fields or null.
+ */
+const RECORD_FIELDS = [figureWords, figureNoteWords, termField, barDisplay]
+
+/**
+ * The figure in the page language, or null without one.
+ *
+ * @param {{words: object}} from The note's words.
+ * @return {{figure: string}|null} The field.
+ */
+function figureWords({ words }) {
+	return words.figure !== '' ? { figure: words.figure } : null
+}
+
+/**
+ * Add what a note filled from the open record keeps to be filled: its figure, how its
+ * lines draw and the term it counts.
+ *
+ * @param {object} shaped The note being shaped (changed in place).
+ * @param {object} from What it is shaped from.
+ * @param {object} from.note The note.
+ * @param {object} from.words The note's words in the page language.
+ * @return {void}
+ */
+function addRecordFields(shaped, from) {
+	if (from.note.fromRecord !== true) {
+		return
+	}
+	shaped.fromRecord = true
+	Object.assign(shaped, picked(RECORD_FIELDS, from))
+}
+
+/**
+ * The figure's note in the page language, or null without one.
+ *
+ * @param {{words: object}} from The note's words.
+ * @return {{figureNote: string}|null} The field.
+ */
+function figureNoteWords({ words }) {
+	return words.figureNote !== '' ? { figureNote: words.figureNote } : null
+}
+
+/**
+ * The term the note counts, or null without one.
+ *
+ * @param {{note: object}} from The note.
+ * @return {{term: object}|null} The field.
+ */
+function termField({ note }) {
+	return note.term && typeof note.term === 'object' ? { term: note.term } : null
+}
+
+/**
+ * The figure as a line with a bar of the term (board kvk/PtStatus Termijn).
+ *
+ * @param {{note: object}} from The note.
+ * @return {{figureDisplay: string}|null} The field.
+ */
+function barDisplay({ note }) {
+	return note.figureDisplay === 'bar' ? { figureDisplay: 'bar' } : null
+}
+
+/**
+ * The fields each rule picks from its source, in the rules' order.
+ *
+ * @param {Array<function(object): (object|null)>} rules Each answers an object of fields, or null.
+ * @param {object} source What the rules read.
+ * @return {object} The fields.
+ */
+function picked(rules, source) {
+	return Object.assign({}, ...rules.map((rule) => rule(source)))
+}
+
+/**
+ * How a note draws and where it stands, each rule answering its fields or null.
+ */
+const DISPLAY_FIELDS = [displayField, toneField, countFields, atField]
+
+/**
+ * How the lines draw (`rows`, `terms`, `person`).
+ *
+ * @param {object} note The note.
+ * @return {{display: string}|null} The field.
+ */
+function displayField(note) {
+	return DISPLAYS.includes(note.display) ? { display: note.display } : null
+}
+
+/**
+ * Add how a note draws and where it stands, which holds with or without a record.
+ *
+ * @param {object} shaped The note being shaped (changed in place).
+ * @param {object} note The note.
+ * @return {void}
+ */
+function addDisplayFields(shaped, note) {
+	Object.assign(shaped, picked(DISPLAY_FIELDS, note))
+}
+
+/**
+ * A note on the set's tint among record cards (board kvk/PtStatus "Wat andere
+ * organisaties nu doen"); `plain`, the default, is left out.
+ *
+ * @param {object} note The note.
+ * @return {{tone: string}|null} The field.
+ */
+function toneField(note) {
+	return note.tone === 'tint' ? { tone: 'tint' } : null
+}
+
+/**
+ * Where the note stands among the side column's blocks: above them (`at: top`,
+ * board kvk/PtStatus "Termijn" over "Afspraak"); under them, where every note
+ * stood, is the default and is left out.
+ *
+ * @param {object} note The note.
+ * @return {{at: string}|null} The field.
+ */
+function atField(note) {
+	return note.at === 'top' ? { at: 'top' } : null
+}
+
+/**
+ * Placeholders counted over the collection's rows on the page (board
+ * conduction/PtTickets "Deze maand": Gemeld, Opgelost): the counts a note
+ * keeps and the collection they count, or null without counts.
+ *
+ * @param {object} note The note.
+ * @return {{counts: Array<object>, collection: string}|null} The fields.
+ */
+function countFields(note) {
+	const counts = countsOf(note.counts)
+	return counts ? { counts, collection: String(note.collection || '') } : null
+}
+
+/**
  * One note in the page language, or null without a text or a widget. A text of several
  * lines also comes as `lines` (absent otherwise), one per non-empty line, so a note can read
  * as a short list ("Uw rechten").
@@ -241,71 +377,104 @@ function noteIn(note, locale) {
 	if (words.text === '' && widgets.length === 0) {
 		return null
 	}
-	const route = String(note.route || linkOf(note).route || '').trim()
-	const linked = words.label !== '' && IN_SITE.test(route)
-	// A button that opens a call to action of the page ("Vraag stellen")
-	// instead of a link, when the note names one and has no in-site route.
-	const action =
-		!linked && words.label !== '' && ACTION.test(String(note.action || ''))
-			? String(note.action)
-			: ''
-	const lines = words.text
-		.split('\n')
-		.map((line) => line.trim())
-		.filter((line) => line !== '')
-	const shaped = {
-		title: words.title,
-		text: words.text,
-		label: linked || action !== '' ? words.label : '',
-		route: linked ? route : '',
-	}
-	if (action !== '') {
-		shaped.action = action
-	}
+	const shaped = noteBase(note, words)
 	if (widgets.length > 0) {
 		shaped.widget = widgets[0]
 		shaped.widgets = widgets
 	}
-	// A note filled from the open record keeps what it needs to be filled:
-	// its figure, how its lines draw and the term it counts.
-	if (note.fromRecord === true) {
-		shaped.fromRecord = true
-		if (words.figure !== '') {
-			shaped.figure = words.figure
-		}
-		if (words.figureNote !== '') {
-			shaped.figureNote = words.figureNote
-		}
-		if (note.term && typeof note.term === 'object') {
-			shaped.term = note.term
-		}
-		// The figure as a line with a bar of the term (board kvk/PtStatus Termijn).
-		if (note.figureDisplay === 'bar') {
-			shaped.figureDisplay = 'bar'
-		}
+	addRecordFields(shaped, { note, words })
+	addDisplayFields(shaped, note)
+	addEmptyAndEmphasis(shaped, { note, words })
+	const lines = lineList(words.text)
+	return lines.length > 1 ? { ...shaped, lines } : shaped
+}
+
+/**
+ * The non-empty, trimmed lines of a note text.
+ *
+ * @param {string} text The note text.
+ * @return {Array<string>} The lines.
+ */
+function lineList(text) {
+	return text
+		.split('\n')
+		.map((line) => line.trim())
+		.filter((line) => line !== '')
+}
+
+/**
+ * The title, text, button label and route of a note, with its action when it has no in-site route.
+ *
+ * @param {object} note The note.
+ * @param {object} words The note in the page language.
+ * @return {object} The base shape.
+ */
+function noteBase(note, words) {
+	const route = noteRouteOf(note)
+	const linked = words.label !== '' && IN_SITE.test(route)
+	const action = noteActionOf(note, { label: words.label, linked })
+	const shaped = baseShape(words, {
+		route: linked ? route : '',
+		shown: linked || action !== '',
+	})
+	if (action !== '') {
+		shaped.action = action
 	}
-	// How the lines draw (`rows`, `terms`, `person`) holds with or without a record.
-	if (DISPLAYS.includes(note.display)) {
-		shaped.display = note.display
+	return shaped
+}
+
+/**
+ * The route a note's button leads to, from the note or its link; '' without one.
+ *
+ * @param {object} note The note.
+ * @return {string} The route.
+ */
+function noteRouteOf(note) {
+	return String(note.route || linkOf(note).route || '').trim()
+}
+
+/**
+ * A button that opens a call to action of the page ("Vraag stellen") instead of a
+ * link, when the note names one and has no in-site route; '' otherwise.
+ *
+ * @param {object} note The note.
+ * @param {{label: string, linked: boolean}} button The button label in the page language and whether the note links to an in-site route.
+ * @return {string} The action, or ''.
+ */
+function noteActionOf(note, { label, linked }) {
+	if (linked || label === '') {
+		return ''
 	}
-	// A note on the set's tint among record cards (board kvk/PtStatus "Wat
-	// andere organisaties nu doen"); `plain`, the default, is left out.
-	if (note.tone === 'tint') {
-		shaped.tone = 'tint'
+	const action = String(note.action || '')
+	return ACTION.test(action) ? action : ''
+}
+
+/**
+ * The title, text, button label and route of a note.
+ *
+ * @param {object} words The note in the page language.
+ * @param {{route: string, shown: boolean}} button The route and whether the button shows.
+ * @return {{title: string, text: string, label: string, route: string}} The base shape.
+ */
+function baseShape(words, { route, shown }) {
+	return {
+		title: words.title,
+		text: words.text,
+		label: shown ? words.label : '',
+		route,
 	}
-	// Placeholders counted over the collection's rows on the page (board
-	// conduction/PtTickets "Deze maand": Gemeld, Opgelost).
-	const counts = countsOf(note.counts)
-	if (counts) {
-		shaped.counts = counts
-		shaped.collection = String(note.collection || '')
-	}
-	// Where the note stands among the side column's blocks: above them
-	// (`at: top`, board kvk/PtStatus "Termijn" over "Afspraak"); under them,
-	// where every note stood, is the default and is left out.
-	if (note.at === 'top') {
-		shaped.at = 'top'
-	}
+}
+
+/**
+ * Adds the empty-person sentence and the bold placeholders to a shaped note.
+ *
+ * @param {object} shaped The note being shaped.
+ * @param {object} from What it is shaped from.
+ * @param {object} from.note The note.
+ * @param {object} from.words The note in the page language.
+ * @return {void}
+ */
+function addEmptyAndEmphasis(shaped, { note, words }) {
 	// The sentence for a person a placeholder has nothing for ("no
 	// mandates"), and the placeholders whose values read in bold.
 	if (words.emptyText !== '') {
@@ -317,7 +486,6 @@ function noteIn(note, locale) {
 	if (emphasis.length > 0) {
 		shaped.emphasis = emphasis
 	}
-	return lines.length > 1 ? { ...shaped, lines } : shaped
 }
 
 /**
@@ -517,28 +685,49 @@ export function termProgress(record, term, today) {
 function filledLine(line, values, locale) {
 	let empty = false
 	const filled = String(line || '').replace(PLACEHOLDER, (_, name) => {
-		const value = values[name]
-		if (
-			value === undefined
-			|| value === null
-			|| typeof value === 'object'
-			|| String(value).trim() === ''
-		) {
-			empty = true
-			return ''
-		}
-		const text = String(value).trim()
-		if (/^\d{4}-\d{2}-\d{2}(T|$)/.test(text) && dayOf(text) !== null) {
-			return new Date(dayOf(text)).toLocaleDateString(intlLocale(locale), {
-				day: 'numeric',
-				month: 'long',
-				year: 'numeric',
-				timeZone: 'UTC',
-			})
-		}
-		return text
+		const text = placeholderText(values[name], locale)
+		empty = empty || text === null
+		return text ?? ''
 	})
 	return empty ? null : filled.trim()
+}
+
+/**
+ * One placeholder's value as text, a date in words, or null when it is empty.
+ *
+ * @param {unknown} value The value.
+ * @param {string} locale The page language, for a date in words.
+ * @return {string|null} The text.
+ */
+function placeholderText(value, locale) {
+	if (
+		value === undefined
+		|| value === null
+		|| typeof value === 'object'
+		|| String(value).trim() === ''
+	) {
+		return null
+	}
+	return textOrDay(String(value).trim(), locale)
+}
+
+/**
+ * A text, or the date it holds in words.
+ *
+ * @param {string} text The text.
+ * @param {string} locale The page language.
+ * @return {string} The text or the date in words.
+ */
+function textOrDay(text, locale) {
+	if (!/^\d{4}-\d{2}-\d{2}(T|$)/.test(text) || dayOf(text) === null) {
+		return text
+	}
+	return new Date(dayOf(text)).toLocaleDateString(intlLocale(locale), {
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric',
+		timeZone: 'UTC',
+	})
 }
 
 /**
@@ -582,6 +771,107 @@ export function initialsOf(name) {
 	const first = words[0].match(/\p{L}/u)[0]
 	const last = words.length > 1 ? words[words.length - 1].match(/\p{L}/u)[0] : ''
 	return (first + last).toUpperCase()
+}
+
+/**
+ * The button action, tint and place of a record-filled note, each rule answering its fields or null.
+ */
+const RECORD_NOTE_FIELDS = [actionField, recordToneField, recordAtField]
+
+/**
+ * The figure of a record-filled note, its note and its bar.
+ */
+const FIGURE_FIELDS = [figureField, figureNoteField, figureBarFields]
+
+/**
+ * The filled figure line.
+ *
+ * @param {{figure: string}} fill The figure.
+ * @return {{figure: string}} The field.
+ */
+function figureField({ figure }) {
+	return { figure }
+}
+
+/**
+ * Add the optional parts of a record-filled note: its button action, tint, place, figure
+ * and the bar of a running term.
+ *
+ * @param {object} out The note being built (changed in place).
+ * @param {object} fill What the note is filled from.
+ * @param {object} fill.note The note.
+ * @param {string|null} fill.figure The filled figure line.
+ * @param {object} fill.values The placeholder values.
+ * @param {string} fill.locale The page language.
+ * @param {object} fill.record The open record.
+ * @param {Date} fill.today Today.
+ * @return {void}
+ */
+function addRecordNoteFields(out, fill) {
+	Object.assign(out, picked(RECORD_NOTE_FIELDS, fill))
+	if (fill.figure) {
+		Object.assign(out, picked(FIGURE_FIELDS, fill))
+	}
+}
+
+/**
+ * The tint of a record-filled note, or null without one.
+ *
+ * @param {{note: object}} fill The note.
+ * @return {{tone: string}|null} The field.
+ */
+function recordToneField(fill) {
+	return toneField(fill.note)
+}
+
+/**
+ * Where a record-filled note stands among the side column's cards (`at: top`).
+ *
+ * @param {{note: object}} fill The note.
+ * @return {{at: string}|null} The field.
+ */
+function recordAtField(fill) {
+	return atField(fill.note)
+}
+
+/**
+ * The button action of a record-filled note, or null without one.
+ *
+ * @param {{note: object}} fill The note.
+ * @return {{action: string}|null} The field.
+ */
+function actionField({ note }) {
+	return note.action ? { action: note.action } : null
+}
+
+/**
+ * The figure's note filled from the record, or null when it has none or it fills empty.
+ *
+ * @param {{note: object, values: object, locale: string}} fill What the note is filled from.
+ * @return {{figureNote: string}|null} The field.
+ */
+function figureNoteField({ note, values, locale }) {
+	const figureNote = note.figureNote
+		? filledLine(note.figureNote, values, locale)
+		: null
+	return figureNote ? { figureNote } : null
+}
+
+/**
+ * A figure drawn as a line with a bar: how far the term has run, 0 to 1, only
+ * when the note counts a running term.
+ *
+ * @param {{note: object, record: object, today: Date}} fill What the note is filled from.
+ * @return {{figureDisplay: string, progress?: number}|null} The fields.
+ */
+function figureBarFields({ note, record, today }) {
+	if (note.figureDisplay !== 'bar') {
+		return null
+	}
+	const progress = termProgress(record, note.term, today)
+	return progress === null
+		? { figureDisplay: 'bar' }
+		: { figureDisplay: 'bar', progress }
 }
 
 /**
@@ -629,54 +919,67 @@ export function noteForRecord(
 		...record,
 		...termValues(record, note.term, today, locale),
 	}
-	const lines = String(note.text || '')
-		.split('\n')
-		.map((line) =>
-			note.display === 'person'
-				? filledPersonLine(line.trim(), values, locale)
-				: filledLine(line.trim(), values, locale),
-		)
-		.filter((line) => line !== null && line !== '')
+	return recordNote(note, { values, locale, record, today })
+}
+
+/**
+ * A note filled from the open record, or null when nothing is left to show.
+ *
+ * @param {object} note The note in the page language.
+ * @param {{values: object, locale: string, record: object, today: Date}} fill What the lines are filled from.
+ * @return {object|null} The note to draw.
+ */
+function recordNote(note, fill) {
+	const { values, locale } = fill
+	const lines = filledLines(note, fill)
 	const figure = note.figure ? filledLine(note.figure, values, locale) : null
 	if (lines.length === 0 && !figure) {
 		return null
 	}
-	const out = {
+	const out = recordNoteBase(note, lines)
+	addRecordNoteFields(out, { ...fill, note, figure })
+	return drawable(note, withLineShape(out, { display: note.display, lines }))
+}
+
+/**
+ * The title, text, button label and route of a record-filled note.
+ *
+ * @param {object} note The note in the page language.
+ * @param {Array<string>} lines The filled lines.
+ * @return {{title: string, text: string, label: string, route: string}} The base shape.
+ */
+function recordNoteBase(note, lines) {
+	return {
 		title: note.title || '',
 		text: lines.join('\n'),
 		label: note.label || '',
 		route: note.route || '',
 	}
-	if (note.action) {
-		out.action = note.action
-	}
-	if (note.tone === 'tint') {
-		out.tone = 'tint'
-	}
-	// Where the note stands among the side column's cards (`at: top`).
-	if (note.at === 'top') {
-		out.at = 'top'
-	}
-	if (figure) {
-		out.figure = figure
-		const figureNote = note.figureNote
-			? filledLine(note.figureNote, values, locale)
-			: null
-		if (figureNote) {
-			out.figureNote = figureNote
-		}
-	}
-	// A figure drawn as a line with a bar: how far the term has run, 0 to 1,
-	// only when the note counts a running term.
-	if (figure && note.figureDisplay === 'bar') {
-		out.figureDisplay = 'bar'
-		const progress = termProgress(record, note.term, today)
-		if (progress !== null) {
-			out.progress = progress
-		}
-	}
-	const shaped = withLineShape(out, { display: note.display, lines })
-	// A person note whose person the record does not name draws nothing.
+}
+
+/**
+ * The lines of a record-filled note, each filled, without the empty ones.
+ *
+ * @param {object} note The note in the page language.
+ * @param {{values: object, locale: string}} fill The placeholder values and the page language.
+ * @return {Array<string>} The lines.
+ */
+function filledLines(note, { values, locale }) {
+	const fill = note.display === 'person' ? filledPersonLine : filledLine
+	return String(note.text || '')
+		.split('\n')
+		.map((line) => fill(line.trim(), values, locale))
+		.filter((line) => line !== null && line !== '')
+}
+
+/**
+ * The shaped note, or null for a person note whose person the record does not name.
+ *
+ * @param {object} note The note in the page language.
+ * @param {object} shaped The shaped note.
+ * @return {object|null} The note to draw.
+ */
+function drawable(note, shaped) {
 	return note.display === 'person' && !shaped.person ? null : shaped
 }
 
@@ -882,54 +1185,59 @@ export function countsOf(counts) {
 	}
 	const out = {}
 	for (const [name, spec] of Object.entries(counts).slice(0, 8)) {
-		if (!COUNT_NAME.test(name) || !spec || typeof spec !== 'object') {
-			continue
+		const one = COUNT_NAME.test(name) ? countOf(spec) : null
+		if (one !== null) {
+			out[name] = one
 		}
-		const one = {}
-		const where = spec.where
-		if (where !== undefined) {
-			if (
-				!where
-				|| !FIELD_NAME.test(String(where.field || ''))
-				|| !Array.isArray(where.in)
-				|| where.in.length === 0
-			) {
-				continue
-			}
-			one.where = { field: where.field, in: where.in.slice(0, 12).map(String) }
-		}
-		const since = spec.since
-		if (since !== undefined) {
-			if (
-				!since
-				|| !FIELD_NAME.test(String(since.field || ''))
-				|| !PERIODS.includes(since.period)
-			) {
-				continue
-			}
-			one.since = { field: since.field, period: since.period }
-		}
-		const average = spec.average
-		if (average !== undefined) {
-			if (
-				!average
-				|| !FIELD_NAME.test(String(average.from || ''))
-				|| !FIELD_NAME.test(String(average.to || ''))
-			) {
-				continue
-			}
-			one.average = { from: average.from, to: average.to }
-		}
-		const mean = spec.mean
-		if (mean !== undefined) {
-			if (!mean || !FIELD_NAME.test(String(mean.field || ''))) {
-				continue
-			}
-			one.mean = { field: mean.field }
-		}
-		out[name] = one
 	}
 	return Object.keys(out).length > 0 ? out : null
+}
+
+/**
+ * Whether a value names a record field.
+ *
+ * @param {string|number|null|undefined} value The value to test.
+ * @return {boolean} True for a field name.
+ */
+const isField = (value) => FIELD_NAME.test(String(value || ''))
+
+/**
+ * Each part a count may carry: null when it is malformed, else its kept form.
+ */
+const COUNT_PARTS = {
+	where: (where) =>
+		where
+		&& isField(where.field)
+		&& Array.isArray(where.in)
+		&& where.in.length > 0
+			? { field: where.field, in: where.in.slice(0, 12).map(String) }
+			: null,
+	since: (since) =>
+		since && isField(since.field) && PERIODS.includes(since.period)
+			? { field: since.field, period: since.period }
+			: null,
+	average: (average) =>
+		average && isField(average.from) && isField(average.to)
+			? { from: average.from, to: average.to }
+			: null,
+	mean: (mean) => (mean && isField(mean.field) ? { field: mean.field } : null),
+}
+
+/**
+ * One count, well formed, or null when it or any of its parts is malformed.
+ *
+ * @param {object|null|undefined} spec The count's specification.
+ * @return {object|null} The count's kept parts, or null.
+ * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
+ */
+function countOf(spec) {
+	if (!spec || typeof spec !== 'object') {
+		return null
+	}
+	const kept = Object.entries(COUNT_PARTS)
+		.filter(([part]) => spec[part] !== undefined)
+		.map(([part, parse]) => [part, parse(spec[part])])
+	return kept.some(([, value]) => value === null) ? null : Object.fromEntries(kept)
 }
 
 /**

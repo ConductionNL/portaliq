@@ -381,15 +381,18 @@ test('the document language follows the portal', () => {
 	// The site shell (injected into the page controller) holds the locale to the portal.
 	const controller = read('lib/Controller/PortalPageController.php')
 	assert.match(controller, /private readonly SiteShell \$shell;/)
+	// SiteShell hands the serving portal to SiteShellRequest, which holds the locale to it.
 	const shell = read('lib/Service/SiteShell.php')
+	assert.match(shell, /'locale'\s+=> \$this->site(?:\(\))?->locale\(portal: \$this->servingPortal\(\)\)/)
+	const request = read('lib/Service/SiteShellRequest.php')
 	assert.match(
-		shell,
-		/portalResolver->localeFor\(portal: \$this->servingPortal\(\), locale: \$locale\)/,
+		request,
+		/portalResolver->localeFor\(portal: \$portal, locale: \$locale\)/,
 	)
 	// A language chosen with the switch (`?lang=`) is held to the portal too.
 	assert.match(
-		shell,
-		/portalResolver->chosenLocaleFor\(portal: \$this->servingPortal\(\), locale: \$chosen\)/,
+		request,
+		/portalResolver->chosenLocaleFor\(portal: \$portal, locale: \$chosen\)/,
 	)
 	const resolver = read('lib/Service/PortalResolver.php')
 	assert.match(
