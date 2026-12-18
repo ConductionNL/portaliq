@@ -51,45 +51,102 @@ export function installedApps(rows, routeParam, field) {
  * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-each-app-with-its-version-and-what-is-next-req-ces-005
  */
 export function appItems(apps, tr, dayText) {
-	return apps.map((line, index) => {
-		const id = String(line.appId ?? '')
-		const own = typeof line.name === 'string' ? line.name.trim() : ''
-		const found =
-			line.availableVersionState === 'current'
-			|| line.availableVersionState === 'update'
-		let available = ''
-		if (line.availableVersionState === 'unreadable') {
-			available = tr('Cannot be read right now.')
-		} else if (found && line.availableVersion) {
-			available = String(line.availableVersion)
-		}
-		let state = ''
-		let tone = 'neutral'
-		if (line.state === 'planned') {
-			const day = typeof line.plannedFor === 'string' ? line.plannedFor : ''
-			state =
-				day !== ''
-					? tr('Planned {date}', { date: dayText(day) })
-					: tr('Planned')
-			tone = 'info'
-		} else if (line.state === 'trial') {
-			state = tr('Trial')
-			tone = 'info'
-		} else if (line.availableVersionState === 'update') {
-			state = tr('Update ready')
-			tone = 'warning'
-		} else if (line.availableVersionState === 'current') {
-			state = tr('Up to date')
-			tone = 'success'
-		}
-		return {
-			key: id !== '' ? id : `app-${index}`,
-			name: own !== '' ? own : id,
-			installed: line.installedVersion ? String(line.installedVersion) : '',
-			available,
-			state,
-			tone,
-			usage: typeof line.usage === 'string' ? line.usage.trim() : '',
-		}
-	})
+	return apps.map((line, index) => appRow(line, index, tr, dayText))
+}
+
+/**
+ * One installed app as a row of the block.
+ *
+ * @param {object} line The installed app.
+ * @param {number} index Its position, for a key when it has no id.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @param {(value: string) => string} dayText Formats a day.
+ * @return {object} The row.
+ */
+function appRow(line, index, tr, dayText) {
+	const id = String(line.appId ?? '')
+	const { state, tone } = appState(line, tr, dayText)
+	return {
+		key: id || `app-${index}`,
+		name: trimmed(line.name) || id,
+		installed: String(line.installedVersion || ''),
+		available: availableText(line, tr),
+		state,
+		tone,
+		usage: trimmed(line.usage),
+	}
+}
+
+/**
+ * A text without its surrounding blanks, or '' for anything else.
+ *
+ * @param {*} value The value.
+ * @return {string} The text.
+ */
+function trimmed(value) {
+	return typeof value === 'string' ? value.trim() : ''
+}
+
+/**
+ * What is available for an app, as words or a version.
+ *
+ * @param {object} line The installed app.
+ * @param {(key: string) => string} tr The translator.
+ * @return {string} The text, or ''.
+ */
+function availableText(line, tr) {
+	const found =
+		line.availableVersionState === 'current'
+		|| line.availableVersionState === 'update'
+	if (line.availableVersionState === 'unreadable') {
+		return tr('Cannot be read right now.')
+	}
+	return found && line.availableVersion ? String(line.availableVersion) : ''
+}
+
+/**
+ * "Planned" with the day when one is known.
+ *
+ * @param {object} line The installed app.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @param {(value: string) => string} dayText Formats a day.
+ * @return {string} The text.
+ */
+function plannedText(line, tr, dayText) {
+	const day = trimmedAsIs(line.plannedFor)
+	return day !== '' ? tr('Planned {date}', { date: dayText(day) }) : tr('Planned')
+}
+
+/**
+ * A text as it is, or '' for anything else.
+ *
+ * @param {*} value The value.
+ * @return {string} The text.
+ */
+function trimmedAsIs(value) {
+	return typeof value === 'string' ? value : ''
+}
+
+/**
+ * The state of an app as words and a tone.
+ *
+ * @param {object} line The installed app.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @param {(value: string) => string} dayText Formats a day.
+ * @return {{state: string, tone: string}} The state.
+ */
+function appState(line, tr, dayText) {
+	if (line.state === 'planned') {
+		return { state: plannedText(line, tr, dayText), tone: 'info' }
+	}
+	if (line.state === 'trial') {
+		return { state: tr('Trial'), tone: 'info' }
+	}
+	if (line.availableVersionState === 'update') {
+		return { state: tr('Update ready'), tone: 'warning' }
+	}
+	if (line.availableVersionState === 'current') {
+		return { state: tr('Up to date'), tone: 'success' }
+	}
+	return { state: '', tone: 'neutral' }
 }
