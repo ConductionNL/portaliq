@@ -54,7 +54,7 @@ function timed(value, date) {
  */
 export function appointmentLine(appointment, locale = 'nl') {
 	const date = momentOf(appointment?.start)
-	const place = String(appointment?.location || '').trim()
+	const place = placeOf(appointment)
 	if (!date) {
 		return place
 	}
@@ -64,13 +64,29 @@ export function appointmentLine(appointment, locale = 'nl') {
 		day: 'numeric',
 		month: 'long',
 	}).format(date)
-	let when = day
-	if (timed(appointment?.start, date)) {
-		const hh = String(date.getHours()).padStart(2, '0')
-		const mm = String(date.getMinutes()).padStart(2, '0')
-		when = language === 'nl' ? `${day}, ${hh}.${mm} uur` : `${day}, ${hh}:${mm}`
-	}
+	const when = timed(appointment?.start, date)
+		? `${day}, ${hourText(date, language)}`
+		: day
 	return place === '' ? when : `${when} · ${place}`
+}
+
+/**
+ * @param {object} appointment The appointment.
+ * @return {string} Its place, '' when unwritten.
+ */
+function placeOf(appointment) {
+	return String(appointment?.location || '').trim()
+}
+
+/**
+ * @param {Date} date The moment.
+ * @param {string} language The page language.
+ * @return {string} The hour, "11.00 uur" in Dutch, "11:00" otherwise.
+ */
+function hourText(date, language) {
+	const hh = String(date.getHours()).padStart(2, '0')
+	const mm = String(date.getMinutes()).padStart(2, '0')
+	return language === 'nl' ? `${hh}.${mm} uur` : `${hh}:${mm}`
 }
 
 /**
