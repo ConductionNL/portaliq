@@ -43,9 +43,17 @@ export function accountCard(details, session) {
 	return {
 		name,
 		initials: initialsOf(name),
-		subline: String(session?.organisationName || '').trim(),
-		email: String(details?.email || '').trim(),
+		subline: textOf(session?.organisationName),
+		email: textOf(details?.email),
 	}
+}
+
+/**
+ * @param {unknown} value A value.
+ * @return {string} It as trimmed text, '' when empty.
+ */
+function textOf(value) {
+	return String(value || '').trim()
 }
 
 /**

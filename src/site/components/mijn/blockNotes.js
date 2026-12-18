@@ -34,6 +34,19 @@ function linkOf(note) {
 }
 
 /**
+ * @param {object} note The note.
+ * @param {string} lang The page language.
+ * @return {object} The note's own words for the language, else for its region-less language, else {}.
+ */
+function ownWords(note, lang) {
+	const all =
+		note.translations && typeof note.translations === 'object'
+			? note.translations
+			: {}
+	return all[lang] || all[lang.split('-')[0]] || {}
+}
+
+/**
  * The words of a note in the page language: `translations[locale]` (or its
  * language, `en` for `en-GB`) wins per word over the note's own.
  *
@@ -42,12 +55,7 @@ function linkOf(note) {
  * @return {{title: string, text: string, label: string}} The words.
  */
 function wordsIn(note, locale) {
-	const all =
-		note.translations && typeof note.translations === 'object'
-			? note.translations
-			: {}
-	const lang = String(locale || '')
-	const own = all[lang] || all[lang.split('-')[0]] || {}
+	const own = ownWords(note, String(locale || ''))
 	const pick = (key) => String(own[key] || note[key] || '').trim()
 	// A link may also be written as `link: {label, route}`, as the site files do.
 	const link = linkOf(note)
@@ -76,21 +84,73 @@ function wordsIn(note, locale) {
  */
 export function blockNoteFor(notes, where, locale) {
 	const collection = String(where?.collection || '')
-	if (!Array.isArray(notes) || collection === '') {
+	if (!canMatch(notes, collection)) {
 		return null
 	}
-	const app = String(where?.app || '')
-	const note = notes.find(
-		(candidate) =>
-			candidate
-			&& typeof candidate === 'object'
-			&& candidate.place !== 'aside'
-			&& candidate.place !== 'action'
-			&& candidate.collection === collection
-			&& (!candidate.type || candidate.type === where?.type)
-			&& (!candidate.app || candidate.app === app),
-	)
+	const note = notes.find((candidate) => isBlockNote(candidate, collection, where))
 	return noteIn(note, locale)
+}
+
+/**
+ * @param {unknown} candidate A note.
+ * @param {string} collection The block's collection id.
+ * @param {{app?: string, type?: string}} where The block's app and type.
+ * @return {boolean} Whether it is a note placed under that block.
+ */
+function isBlockNote(candidate, collection, where) {
+	return (
+		isNoteObject(candidate)
+		&& isBlockPlace(candidate)
+		&& namesBlock(candidate, collection, where)
+	)
+}
+
+/**
+ * @param {unknown} notes The portal's `blockNotes`.
+ * @param {string} collection The block's collection id.
+ * @return {boolean} Whether there is a list of notes and a collection to match.
+ */
+function canMatch(notes, collection) {
+	return Array.isArray(notes) && collection !== ''
+}
+
+/**
+ * @param {unknown} candidate A note.
+ * @return {boolean} Whether it is an object.
+ */
+function isNoteObject(candidate) {
+	return Boolean(candidate) && typeof candidate === 'object'
+}
+
+/**
+ * @param {object} candidate A note.
+ * @return {boolean} Whether it is placed under a block, not aside or as an action.
+ */
+function isBlockPlace(candidate) {
+	return candidate.place !== 'aside' && candidate.place !== 'action'
+}
+
+/**
+ * @param {object} candidate A note.
+ * @param {string} app The block's app.
+ * @return {boolean} Whether the note names no app, or this one.
+ */
+function namesApp(candidate, app) {
+	return !candidate.app || candidate.app === app
+}
+
+/**
+ * @param {object} candidate A note.
+ * @param {string} collection The block's collection id.
+ * @param {{app?: string, type?: string}} where The block's app and type.
+ * @return {boolean} Whether the note names this collection and, when it says, this type and app.
+ */
+function namesBlock(candidate, collection, where) {
+	return (
+		candidate.collection === collection
+		&& (!candidate.type || candidate.type === where?.type)
+		&& namesApp(candidate, String(where?.app || ''))
+	)
 }
 
 /**
@@ -107,19 +167,56 @@ export function blockNoteFor(notes, where, locale) {
  */
 export function actionNoteFor(notes, where, locale) {
 	const collection = String(where?.collection || '')
-	if (!Array.isArray(notes) || collection === '') {
+	if (!canMatch(notes, collection)) {
 		return ''
 	}
-	const app = String(where?.app || '')
-	const note = notes.find(
-		(candidate) =>
-			candidate
-			&& typeof candidate === 'object'
-			&& candidate.place === 'action'
-			&& candidate.collection === collection
-			&& (!candidate.app || candidate.app === app),
+	const note = notes.find((candidate) =>
+		isActionNote(candidate, collection, String(where?.app || '')),
 	)
 	return note ? wordsIn(note, locale).text : ''
+}
+
+/**
+ * @param {unknown} candidate A note.
+ * @param {string} collection The block's collection id.
+ * @param {string} app The block's app.
+ * @return {boolean} Whether it is the closing line of that collection's action card.
+ */
+function isActionNote(candidate, collection, app) {
+	return (
+		isNoteObject(candidate)
+		&& candidate.place === 'action'
+		&& candidate.collection === collection
+		&& namesApp(candidate, app)
+	)
+}
+
+/**
+ * @param {unknown} candidate A note.
+ * @param {Array<{type: string, collection: string}>} blocks The blocks on the page.
+ * @param {string} app The contributing app.
+ * @return {boolean} Whether it is an aside note for a block on the page.
+ */
+function isAsideNote(candidate, blocks, app) {
+	return (
+		isNoteObject(candidate)
+		&& candidate.place === 'aside'
+		&& isOnPage(candidate, blocks)
+		&& namesApp(candidate, app)
+	)
+}
+
+/**
+ * @param {object} candidate An aside note.
+ * @param {Array<{type: string, collection: string}>} blocks The blocks on the page.
+ * @return {boolean} Whether a block on the page is the one the note names.
+ */
+function isOnPage(candidate, blocks) {
+	return blocks.some(
+		(block) =>
+			block?.collection === candidate.collection
+			&& (!candidate.type || block?.type === candidate.type),
+	)
 }
 
 /**
@@ -139,21 +236,8 @@ export function asideNotesFor(notes, where, locale) {
 	}
 	const app = String(where?.app || '')
 	const blocks = Array.isArray(where?.blocks) ? where.blocks : []
-	const onPage = (candidate) =>
-		blocks.some(
-			(block) =>
-				block?.collection === candidate.collection
-				&& (!candidate.type || block?.type === candidate.type),
-		)
 	return notes
-		.filter(
-			(candidate) =>
-				candidate
-				&& typeof candidate === 'object'
-				&& candidate.place === 'aside'
-				&& onPage(candidate)
-				&& (!candidate.app || candidate.app === app),
-		)
+		.filter((candidate) => isAsideNote(candidate, blocks, app))
 		.map((note) => noteIn(note, locale))
 		.filter((note) => note !== null)
 }
@@ -207,20 +291,22 @@ export function noteWidgetsOf(note) {
  * @return {{id: string, widgetKey: string, props: object}|null} The placement.
  */
 function placementOf(widget) {
-	if (!widget || typeof widget !== 'object' || Array.isArray(widget)) {
+	if (!isNoteObject(widget) || Array.isArray(widget)) {
 		return null
 	}
 	const key = typeof widget.widgetKey === 'string' ? widget.widgetKey.trim() : ''
-	if (!/^nl[A-Z]\w*$/.test(key)) {
-		return null
-	}
-	const props =
-		widget.props
-		&& typeof widget.props === 'object'
-		&& !Array.isArray(widget.props)
-			? widget.props
-			: {}
-	return { id: `note-${key}`, widgetKey: key, props }
+	return /^nl[A-Z]\w*$/.test(key)
+		? { id: `note-${key}`, widgetKey: key, props: propsOf(widget) }
+		: null
+}
+
+/**
+ * @param {object} widget The widget.
+ * @return {object} Its props when they are an object that is not an array, else {}.
+ */
+function propsOf(widget) {
+	const { props } = widget
+	return props && typeof props === 'object' && !Array.isArray(props) ? props : {}
 }
 
 /**
@@ -378,15 +464,24 @@ function noteIn(note, locale) {
 		return null
 	}
 	const shaped = noteBase(note, words)
-	if (widgets.length > 0) {
-		shaped.widget = widgets[0]
-		shaped.widgets = widgets
-	}
+	addWidgets(shaped, widgets)
 	addRecordFields(shaped, { note, words })
 	addDisplayFields(shaped, note)
 	addEmptyAndEmphasis(shaped, { note, words })
 	const lines = lineList(words.text)
 	return lines.length > 1 ? { ...shaped, lines } : shaped
+}
+
+/**
+ * @param {object} shaped The note being shaped (changed in place).
+ * @param {Array<object>} widgets The note's live widgets.
+ * @return {void}
+ */
+function addWidgets(shaped, widgets) {
+	if (widgets.length > 0) {
+		shaped.widget = widgets[0]
+		shaped.widgets = widgets
+	}
 }
 
 /**
@@ -505,13 +600,19 @@ export function noteActionOpens(action, page) {
 	if (name === '') {
 		return ''
 	}
-	if (Array.isArray(page?.head) && page.head.includes(name)) {
+	if (listHas(page?.head, name)) {
 		return 'head'
 	}
-	if (Array.isArray(page?.forms) && page.forms.includes(name)) {
-		return 'form'
-	}
-	return ''
+	return listHas(page?.forms, name) ? 'form' : ''
+}
+
+/**
+ * @param {unknown} list A list of names.
+ * @param {string} name A name.
+ * @return {boolean} Whether it is a list and holds the name.
+ */
+function listHas(list, name) {
+	return Array.isArray(list) && list.includes(name)
 }
 
 /** A link inside a note's line: `[words](/route)` or `[words](action:name)`. */
@@ -526,13 +627,10 @@ const INLINE_LINK = /\[([^\]\n]+)\]\(([^)\s]+)\)/g
  */
 function linkPart(words, target) {
 	const action = target.startsWith('action:') ? target.slice('action:'.length) : ''
-	if (action !== '' && ACTION.test(action)) {
-		return { text: words, action }
+	if (action !== '') {
+		return ACTION.test(action) ? { text: words, action } : { text: words }
 	}
-	if (action === '' && IN_SITE.test(target)) {
-		return { text: words, route: target }
-	}
-	return { text: words }
+	return IN_SITE.test(target) ? { text: words, route: target } : { text: words }
 }
 
 /**
@@ -639,6 +737,46 @@ function termStart(record, term) {
 }
 
 /**
+ * @param {object|null} record The open record.
+ * @param {object} term The fields the term runs between.
+ * @param {Date} today Today.
+ * @return {{from: number, until: number, now: number}|null} The days the term starts, ends and today falls on; null when there is no running term.
+ */
+function termRange(record, term, today) {
+	if (!isRunningTerm(record, term)) {
+		return null
+	}
+	const from = termStart(record, term)
+	const until = dayOf(record[String(term.until || '')])
+	const now = dayOf(today)
+	return isRange(from, until, now) ? { from, until, now } : null
+}
+
+/**
+ * @param {object|null} record The open record.
+ * @param {object} term The fields the term runs between.
+ * @return {boolean} Whether there is a record and a term, and the record has not ended.
+ */
+function isRunningTerm(record, term) {
+	return (
+		Boolean(record)
+		&& Boolean(term)
+		&& typeof term === 'object'
+		&& !termEnded(record, term)
+	)
+}
+
+/**
+ * @param {number|undefined} from The day the term starts.
+ * @param {number|null} until The day it ends.
+ * @param {number|null} now The day today falls on.
+ * @return {boolean} Whether all three are days and the term does not end before it starts.
+ */
+function isRange(from, until, now) {
+	return from !== undefined && until !== null && now !== null && until >= from
+}
+
+/**
  * A record's term in days, counted from its first filled `from` field to
  * its `until` field: `{termDay, termDays, termUntil}`, where `termDays` is the
  * number of days from the start to `until` (six weeks read 42), day 1 is the
@@ -654,18 +792,11 @@ function termStart(record, term) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-note-in-the-side-column-may-be-filled-from-the-open-record
  */
 export function termValues(record, term, today, locale) {
-	if (!record || !term || typeof term !== 'object') {
+	const range = termRange(record, term, today)
+	if (range === null) {
 		return {}
 	}
-	if (termEnded(record, term)) {
-		return {}
-	}
-	const from = termStart(record, term)
-	const until = dayOf(record[String(term.until || '')])
-	const now = dayOf(today)
-	if (from === undefined || until === null || now === null || until < from) {
-		return {}
-	}
+	const { from, until, now } = range
 	// A term of six weeks reads 42 days: the days from its start to its last day.
 	const days = Math.max(1, Math.round((until - from) / DAY))
 	const day = Math.min(days, Math.max(1, Math.round((now - from) / DAY) + 1))
@@ -903,6 +1034,32 @@ function figureBarFields({ note, record, today }) {
 }
 
 /**
+ * @param {object} [context] The context given to `noteForRecord`.
+ * @return {{locale: string, viewer: string, mandates: Array<string>, address: string, bsn: string, today: Date}} The context with its defaults.
+ */
+function recordContext(context) {
+	const given = context === undefined ? {} : context
+	return {
+		locale: contextOr(given, 'locale', 'nl'),
+		viewer: contextOr(given, 'viewer', ''),
+		mandates: contextOr(given, 'mandates', []),
+		address: contextOr(given, 'address', ''),
+		bsn: contextOr(given, 'bsn', ''),
+		today: contextOr(given, 'today', new Date()),
+	}
+}
+
+/**
+ * @param {object} given The context given.
+ * @param {string} key The entry.
+ * @param {unknown} fallback The value when the entry is undefined.
+ * @return {unknown} The entry, or the fallback when it is undefined.
+ */
+function contextOr(given, key, fallback) {
+	return given[key] === undefined ? fallback : given[key]
+}
+
+/**
  * A side-column note filled from the open record (`fromRecord`): each line,
  * its figure and the figure's note with `{field}` replaced by the record's
  * value, `{viewer}` by the signed-in person's name and, when the note counts
@@ -918,18 +1075,8 @@ function figureBarFields({ note, record, today }) {
  * @return {object|null} The note to draw.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-note-in-the-side-column-may-be-filled-from-the-open-record
  */
-export function noteForRecord(
-	note,
-	record,
-	{
-		locale = 'nl',
-		viewer = '',
-		mandates = [],
-		address = '',
-		bsn = '',
-		today = new Date(),
-	} = {},
-) {
+export function noteForRecord(note, record, context) {
+	const { locale, viewer, mandates, address, bsn, today } = recordContext(context)
 	if (!note) {
 		return null
 	}
@@ -1022,27 +1169,35 @@ function drawable(note, shaped) {
  * @param {string} viewer The signed-in person's name.
  * @param {Array<string>} mandates The labels of the mandates held.
  * @param {string} locale The page language.
- * @param {string} [address] The registered address on one line.
- * @param {string} [bsn] The masked BSN.
+ * @param {string} [address] The registered address on one line, '' when unset.
+ * @param {string} [bsn] The masked BSN, '' when unset.
  * @return {{viewer: string, mandates: string, address: string, bsn: string}}
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-name-whom-the-person-acts-for
  */
-export function viewerValues(viewer, mandates, locale, address = '', bsn = '') {
-	const labels = (Array.isArray(mandates) ? mandates : [])
-		.map((label) => String(label || '').trim())
-		.filter((label, i, all) => label !== '' && all.indexOf(label) === i)
-	let list = labels.join(', ')
-	if (labels.length > 1 && typeof Intl.ListFormat === 'function') {
-		list = new Intl.ListFormat(intlLocale(locale), {
-			type: 'conjunction',
-		}).format(labels)
-	}
+export function viewerValues(viewer, mandates, locale, address, bsn) {
 	return {
 		viewer: String(viewer || '').trim(),
-		mandates: list,
+		mandates: mandateList(mandates, locale),
 		address: String(address || '').trim(),
 		bsn: String(bsn || '').trim(),
 	}
+}
+
+/**
+ * @param {Array<string>} mandates The labels of the mandates held.
+ * @param {string} locale The page language.
+ * @return {string} The distinct labels as one list in the page language.
+ */
+function mandateList(mandates, locale) {
+	const labels = (Array.isArray(mandates) ? mandates : [])
+		.map((label) => String(label || '').trim())
+		.filter((label, i, all) => label !== '' && all.indexOf(label) === i)
+	if (labels.length > 1 && typeof Intl.ListFormat === 'function') {
+		return new Intl.ListFormat(intlLocale(locale), {
+			type: 'conjunction',
+		}).format(labels)
+	}
+	return labels.join(', ')
 }
 
 /**
@@ -1162,6 +1317,17 @@ function isPlainText(note) {
 }
 
 /**
+ * @param {string} name The placeholder's name.
+ * @param {Record<string, string>} values The values by name.
+ * @param {Array<string>} emphasis The placeholders whose values are bold.
+ * @return {{text: string, strong?: boolean}} The value as a part.
+ */
+function valuePart(name, values, emphasis) {
+	const value = String(values[name] ?? '')
+	return emphasis.includes(name) ? { text: value, strong: true } : { text: value }
+}
+
+/**
  * A line as parts of text, the values of the emphasised placeholders bold:
  * "U handelt ook namens {mandates}." reads `[{text: 'U handelt ook namens '},
  * {text: 'J. van Dam', strong: true}, {text: '.'}]`.
@@ -1177,12 +1343,7 @@ function partsOf(line, { values, emphasis }) {
 		if (match.index > at) {
 			parts.push({ text: line.slice(at, match.index) })
 		}
-		const value = String(values[match[1]] ?? '')
-		parts.push(
-			emphasis.includes(match[1])
-				? { text: value, strong: true }
-				: { text: value },
-		)
+		parts.push(valuePart(match[1], values, emphasis))
 		at = match.index + match[0].length
 	}
 	if (at < line.length) {
@@ -1204,33 +1365,56 @@ function partsOf(line, { values, emphasis }) {
  * @return {object} The note.
  */
 function withLineShape(out, { display, lines }) {
-	const split = (line) => {
-		const [head, ...rest] = line.split(' | ')
-		return { head: head.trim(), sub: rest.join(' | ').trim() }
-	}
 	if (display === 'rows') {
-		out.rows = lines.map(split)
+		out.rows = lines.map(splitLine)
 	} else if (display === 'person') {
-		// The first line with ` | ` is the person: a tile with their
-		// initials, the name and the line under it; the other lines are
-		// the note's sentence.
-		const line = lines.find((one) => one.includes(' | '))
-		if (line) {
-			const { head, sub } = split(line)
-			out.person = { name: head, sub, initials: initialsOf(head) }
-		}
-		out.text = lines.filter((one) => one !== line).join(' ')
+		addPerson(out, lines)
 	} else if (display === 'terms') {
-		out.terms = lines
-			.filter((line) => line.includes(' | '))
-			.map(split)
-			.map(({ head, sub }) => ({ term: head, value: sub }))
-		const sentences = lines.filter((line) => !line.includes(' | '))
-		out.text = sentences.join('\n')
+		addTerms(out, lines)
 	} else if (lines.length > 1) {
 		out.lines = lines
 	}
 	return out
+}
+
+/**
+ * @param {string} line A line, possibly with ` | `.
+ * @return {{head: string, sub: string}} The words before ` | ` and the words after it.
+ */
+function splitLine(line) {
+	const [head, ...rest] = line.split(' | ')
+	return { head: head.trim(), sub: rest.join(' | ').trim() }
+}
+
+/**
+ * The first line with ` | ` is the person: a tile with their initials, the
+ * name and the line under it; the other lines are the note's sentence.
+ *
+ * @param {object} out The note so far (changed in place).
+ * @param {Array<string>} lines The filled lines.
+ * @return {void}
+ */
+function addPerson(out, lines) {
+	const line = lines.find((one) => one.includes(' | '))
+	if (line) {
+		const { head, sub } = splitLine(line)
+		out.person = { name: head, sub, initials: initialsOf(head) }
+	}
+	out.text = lines.filter((one) => one !== line).join(' ')
+}
+
+/**
+ * @param {object} out The note so far (changed in place).
+ * @param {Array<string>} lines The filled lines.
+ * @return {void}
+ */
+function addTerms(out, lines) {
+	out.terms = lines
+		.filter((line) => line.includes(' | '))
+		.map(splitLine)
+		.map(({ head, sub }) => ({ term: head, value: sub }))
+	const sentences = lines.filter((line) => !line.includes(' | '))
+	out.text = sentences.join('\n')
 }
 
 /** A count's name: a placeholder word. */
@@ -1251,17 +1435,34 @@ const PERIODS = ['month']
  * @spec openspec/changes/aside-note-counts/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-count-the-rows-of-its-collection
  */
 export function countsOf(counts) {
-	if (!counts || typeof counts !== 'object' || Array.isArray(counts)) {
+	if (!isObjectMap(counts)) {
 		return null
 	}
 	const out = {}
 	for (const [name, spec] of Object.entries(counts).slice(0, 8)) {
-		const one = COUNT_NAME.test(name) ? countOf(spec) : null
+		const one = namedCount(name, spec)
 		if (one !== null) {
 			out[name] = one
 		}
 	}
 	return Object.keys(out).length > 0 ? out : null
+}
+
+/**
+ * @param {unknown} value A value.
+ * @return {boolean} Whether it is an object that is not an array.
+ */
+function isObjectMap(value) {
+	return isNoteObject(value) && !Array.isArray(value)
+}
+
+/**
+ * @param {string} name The count's name.
+ * @param {unknown} spec The count as authored.
+ * @return {object|null} The count, null when its name or a part is malformed.
+ */
+function namedCount(name, spec) {
+	return COUNT_NAME.test(name) ? countOf(spec) : null
 }
 
 /**
@@ -1336,21 +1537,33 @@ export function countRows(rows, count, today) {
 function rowsOf(rows, count, today) {
 	const start = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1)
 	const end = Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 1)
-	return (Array.isArray(rows) ? rows : []).filter((row) => {
-		if (
-			count.where
-			&& !count.where.in.includes(String(row?.[count.where.field] ?? ''))
-		) {
-			return false
-		}
-		if (count.since) {
-			const at = Date.parse(String(row?.[count.since.field] ?? ''))
-			if (!Number.isFinite(at) || at < start || at >= end) {
-				return false
-			}
-		}
+	return (Array.isArray(rows) ? rows : []).filter(
+		(row) => inWhere(row, count.where) && inSince(row, count.since, start, end),
+	)
+}
+
+/**
+ * @param {object} row A row.
+ * @param {{field: string, in: Array<string>}|undefined} where The count's `where`.
+ * @return {boolean} Whether the row passes the filter, or there is none.
+ */
+function inWhere(row, where) {
+	return !where || where.in.includes(String(row?.[where.field] ?? ''))
+}
+
+/**
+ * @param {object} row A row.
+ * @param {{field: string}|undefined} since The count's `since`.
+ * @param {number} start The start of the month, in ms.
+ * @param {number} end The start of the next month, in ms.
+ * @return {boolean} Whether the row falls in the month, or there is no filter.
+ */
+function inSince(row, since, start, end) {
+	if (!since) {
 		return true
-	})
+	}
+	const at = Date.parse(String(row?.[since.field] ?? ''))
+	return Number.isFinite(at) && at >= start && at < end
 }
 
 /**
@@ -1389,20 +1602,42 @@ export function averageMinutes(rows, average, count, today) {
  * @param {string} [locale] The site language.
  * @return {string} The text.
  */
-export function formatDuration(minutes, locale = '') {
+export function formatDuration(minutes, locale) {
 	if (minutes === null || !Number.isFinite(minutes)) {
 		return '–'
 	}
-	const hour = String(locale).toLowerCase().startsWith('nl') ? 'u' : 'h'
-	const day = 'd'
+	const hour = hourUnit(locale)
 	if (minutes < 60) {
 		return `${minutes} min`
 	}
-	if (minutes < 24 * 60) {
-		return `${Math.floor(minutes / 60)}${hour} ${String(minutes % 60).padStart(2, '0')}`
-	}
+	return minutes < 24 * 60 ? hoursText(minutes, hour) : daysText(minutes, hour)
+}
+
+/**
+ * @param {string} [locale] The site language.
+ * @return {string} `u` for Dutch, `h` otherwise.
+ */
+function hourUnit(locale) {
+	return String(locale).toLowerCase().startsWith('nl') ? 'u' : 'h'
+}
+
+/**
+ * @param {number} minutes Minutes, an hour or more and under a day.
+ * @param {string} hour The hour's unit.
+ * @return {string} "1u 40".
+ */
+function hoursText(minutes, hour) {
+	return `${Math.floor(minutes / 60)}${hour} ${String(minutes % 60).padStart(2, '0')}`
+}
+
+/**
+ * @param {number} minutes Minutes, a day or more.
+ * @param {string} hour The hour's unit.
+ * @return {string} "2d 3u".
+ */
+function daysText(minutes, hour) {
 	const hours = Math.round(minutes / 60)
-	return `${Math.floor(hours / 24)}${day} ${hours % 24}${hour}`
+	return `${Math.floor(hours / 24)}d ${hours % 24}${hour}`
 }
 
 /**

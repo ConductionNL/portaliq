@@ -44,11 +44,24 @@ export function authoredLink(value) {
  * @return {boolean} True when the caller should navigate in place.
  */
 export function staysInSite(event, link) {
+	return Boolean(link && link.route && isPlainLeftClick(event))
+}
+
+/**
+ * @param {MouseEvent} event The click.
+ * @return {boolean} Whether it is a left click without a modifier key.
+ */
+function isPlainLeftClick(event) {
+	return !hasModifier(event) && (event?.button ?? 0) === 0
+}
+
+/**
+ * @param {MouseEvent} event The click.
+ * @return {boolean} Whether a modifier key is held.
+ */
+function hasModifier(event) {
 	return Boolean(
-		link
-		&& link.route
-		&& !(event?.ctrlKey || event?.metaKey || event?.shiftKey || event?.altKey)
-		&& (event?.button ?? 0) === 0,
+		event?.ctrlKey || event?.metaKey || event?.shiftKey || event?.altKey,
 	)
 }
 

@@ -62,21 +62,38 @@ export function initialsOf(name) {
  */
 export function teamLines(team, tr, locale) {
 	const people = Array.isArray(team?.people) ? team.people : []
-	return people.map((person, index) => {
-		const roleKey = person.role === 'administrator' ? 'administrator' : 'member'
-		return {
-			key: String(person.subjectRef || index),
-			name: String(person.name || ''),
-			email: String(person.email || ''),
-			initials: initialsOf(person.name),
-			role: tr(ROLE_LABELS[roleKey]),
-			may: tr(ROLE_MAY[roleKey]),
-			roleKey,
-			subjectRef: String(person.subjectRef || ''),
-			active: lastActive(person.lastActive, locale),
-			self: person.self === true,
-		}
-	})
+	return people.map((person, index) => teamLine(person, index, tr, locale))
+}
+
+/**
+ * @param {unknown} value A value.
+ * @return {string} It as text, '' when empty.
+ */
+function textOf(value) {
+	return String(value || '')
+}
+
+/**
+ * @param {object} person One person of the answer.
+ * @param {number} index Their place in the list.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @param {string} locale The page language.
+ * @return {object} The person's line.
+ */
+function teamLine(person, index, tr, locale) {
+	const roleKey = person.role === 'administrator' ? 'administrator' : 'member'
+	return {
+		key: String(person.subjectRef || index),
+		name: textOf(person.name),
+		email: textOf(person.email),
+		initials: initialsOf(person.name),
+		role: tr(ROLE_LABELS[roleKey]),
+		may: tr(ROLE_MAY[roleKey]),
+		roleKey,
+		subjectRef: textOf(person.subjectRef),
+		active: lastActive(person.lastActive, locale),
+		self: person.self === true,
+	}
 }
 
 /**

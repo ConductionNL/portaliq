@@ -170,23 +170,46 @@ export function declaredOverviewOf(overview, contributions) {
 			.filter((contribution) => typeof contribution?.app === 'string')
 			.map((contribution) => [contribution.app, contribution]),
 	)
-	return overview
-		.map((block, i) => {
-			if (!block || typeof block.type !== 'string') {
-				return null
-			}
-			const app = typeof block.app === 'string' ? block.app : ''
-			if (app === '') {
-				return OVERVIEW_OWN_BLOCKS.includes(block.type)
-					? { key: `__overview__:${i}`, block, contribution: null }
-					: null
-			}
-			const contribution = byApp.get(app)
-			return contribution
-				? { key: `__overview__:${i}:${app}`, block, contribution }
-				: null
-		})
-		.filter(Boolean)
+	return overview.map((block, i) => overviewItem(block, i, byApp)).filter(Boolean)
+}
+
+/**
+ * @param {object} block A block without an app.
+ * @param {number} i Its place.
+ * @return {{key: string, block: object, contribution: null}|null} The item, null unless it is a block the portal draws itself.
+ */
+function ownOverviewItem(block, i) {
+	return OVERVIEW_OWN_BLOCKS.includes(block.type)
+		? { key: `__overview__:${i}`, block, contribution: null }
+		: null
+}
+
+/**
+ * @param {object} block One block of the declared overview.
+ * @param {number} i Its place.
+ * @param {Map<string, object>} byApp The contributions by app.
+ * @return {{key: string, block: object, contribution: object|null}|null} The item, null when the block cannot be drawn.
+ */
+function overviewItem(block, i, byApp) {
+	if (!block || typeof block.type !== 'string') {
+		return null
+	}
+	const app = typeof block.app === 'string' ? block.app : ''
+	return app === ''
+		? ownOverviewItem(block, i)
+		: appOverviewItem(block, i, byApp.get(app))
+}
+
+/**
+ * @param {object} block A block that names an app.
+ * @param {number} i Its place.
+ * @param {object|undefined} contribution The app's contribution.
+ * @return {{key: string, block: object, contribution: object}|null} The item, null without a contribution.
+ */
+function appOverviewItem(block, i, contribution) {
+	return contribution
+		? { key: `__overview__:${i}:${block.app}`, block, contribution }
+		: null
 }
 
 /**

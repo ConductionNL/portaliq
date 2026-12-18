@@ -71,32 +71,13 @@ function textIn(value) {
  */
 export function renderedFact(value, render, locale = '') {
 	const tag = formatTag(locale, MIJN_LANGUAGES)
-	if (render === 'currency') {
-		const amount =
-			typeof value === 'number'
-				? value
-				: typeof value === 'string' && value.trim() !== ''
-					? Number(value)
-					: Number.NaN
-		if (Number.isFinite(amount)) {
-			return new Intl.NumberFormat(tag, {
-				style: 'currency',
-				currency: 'EUR',
-			}).format(amount)
-		}
-	}
-	if (render === 'date' && typeof value === 'string' && value.trim() !== '') {
-		const day = new Date(value)
-		if (!Number.isNaN(day.getTime())) {
-			return day.toLocaleDateString(tag, {
-				day: 'numeric',
-				month: 'long',
-				year: 'numeric',
-				timeZone: 'UTC',
-			})
-		}
-	}
-	return factText(value)
+	const text =
+		render === 'currency'
+			? currencyText(value, tag)
+			: render === 'date'
+				? dateText(value, tag)
+				: ''
+	return text !== '' ? text : factText(value)
 }
 
 /**
@@ -139,6 +120,65 @@ export function linkHref(value) {
 }
 
 /**
+ * @param {unknown} value The value.
+ * @param {string} tag The language tag.
+ * @return {string} The value as euros, '' when it is not a number.
+ */
+function currencyText(value, tag) {
+	const amount = numberOfValue(value)
+	if (!Number.isFinite(amount)) {
+		return ''
+	}
+	return new Intl.NumberFormat(tag, {
+		style: 'currency',
+		currency: 'EUR',
+	}).format(amount)
+}
+
+/**
+ * @param {unknown} value The value.
+ * @param {string} tag The language tag.
+ * @return {string} The value as a long date, '' when it is not a date.
+ */
+function dateText(value, tag) {
+	const day = dayOfValue(value)
+	if (day === null) {
+		return ''
+	}
+	return day.toLocaleDateString(tag, {
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric',
+		timeZone: 'UTC',
+	})
+}
+
+/**
+ * @param {unknown} value The value.
+ * @return {number} The number it holds, NaN when it holds none.
+ */
+function numberOfValue(value) {
+	if (typeof value === 'number') {
+		return value
+	}
+	return typeof value === 'string' && value.trim() !== ''
+		? Number(value)
+		: Number.NaN
+}
+
+/**
+ * @param {unknown} value The value.
+ * @return {Date|null} The day it names, null when it names none.
+ */
+function dayOfValue(value) {
+	if (typeof value !== 'string' || value.trim() === '') {
+		return null
+	}
+	const day = new Date(value)
+	return Number.isNaN(day.getTime()) ? null : day
+}
+
+/**
  * Draw a value as text: lists joined, objects by their name or title,
  * nothing for an empty value.
  *
@@ -157,9 +197,17 @@ export function factText(value) {
 			.join(', ')
 	}
 	if (typeof value === 'object') {
-		return factText(value.name ?? value.title ?? value.label ?? '')
+		return factText(nameOfObject(value))
 	}
 	return String(value).trim()
+}
+
+/**
+ * @param {object} value An object value.
+ * @return {unknown} Its name, title or label, '' when it has none.
+ */
+function nameOfObject(value) {
+	return value.name ?? value.title ?? value.label ?? ''
 }
 
 /**
@@ -177,23 +225,31 @@ export function factItems(row, facts, locale = '') {
 	if (!row || typeof row !== 'object') {
 		return []
 	}
-	const items = []
-	for (const fact of facts) {
-		const value = fact.render
-			? renderedFact(row[fact.field], fact.render, locale)
-			: factText(row[fact.field])
-		if (value === '') {
-			continue
-		}
-		const href = fact.link !== '' ? linkHref(row[fact.field]) : ''
-		items.push({
-			key: fact.field,
-			label: fact.label,
-			value,
-			href,
-			linkLabel: href !== '' ? fact.link : '',
-			slot: href !== '',
-		})
+	return facts
+		.map((fact) => factItem(row, fact, locale))
+		.filter((item) => item !== null)
+}
+
+/**
+ * @param {object} row The row.
+ * @param {{field: string, label: string, link: string, render?: string}} fact The fact.
+ * @param {string} locale The page language.
+ * @return {object|null} The item, null when the fact's value is empty.
+ */
+function factItem(row, fact, locale) {
+	const value = fact.render
+		? renderedFact(row[fact.field], fact.render, locale)
+		: factText(row[fact.field])
+	if (value === '') {
+		return null
 	}
-	return items
+	const href = fact.link !== '' ? linkHref(row[fact.field]) : ''
+	return {
+		key: fact.field,
+		label: fact.label,
+		value,
+		href,
+		linkLabel: href !== '' ? fact.link : '',
+		slot: href !== '',
+	}
 }

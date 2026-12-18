@@ -105,6 +105,27 @@ export function windowWhat(window, tr) {
 }
 
 /**
+ * @param {object} window The window.
+ * @return {number|null} The downtime in minutes, null when unknown.
+ */
+function downtimeOf(window) {
+	const raw = window?.downtimeMinutes
+	if (isBlank(raw)) {
+		return null
+	}
+	const minutes = Number(raw)
+	return Number.isFinite(minutes) && minutes >= 0 ? minutes : null
+}
+
+/**
+ * @param {unknown} value A value.
+ * @return {boolean} Whether it is null, undefined or ''.
+ */
+function isBlank(value) {
+	return value === null || value === undefined || value === ''
+}
+
+/**
  * How long the environment is down: "10 minuten", "1 minuut", or
  * "zonder onderbreking" at 0; '' when unknown.
  *
@@ -113,12 +134,8 @@ export function windowWhat(window, tr) {
  * @return {string} The words.
  */
 export function windowDowntime(window, tr) {
-	const raw = window?.downtimeMinutes
-	if (raw === null || raw === undefined || raw === '') {
-		return ''
-	}
-	const minutes = Number(raw)
-	if (!Number.isFinite(minutes) || minutes < 0) {
+	const minutes = downtimeOf(window)
+	if (minutes === null) {
 		return ''
 	}
 	if (minutes === 0) {

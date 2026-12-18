@@ -26,18 +26,30 @@ export function installedApps(rows, routeParam, field) {
 	if (!Array.isArray(rows)) {
 		return []
 	}
+	const row = environmentRow(rows, routeParam)
+	const apps = row ? row[field || 'apps'] : null
+	return Array.isArray(apps) ? apps.filter(isEnabledApp) : []
+}
+
+/**
+ * @param {Array<object>} rows The visitor's environment rows.
+ * @param {string} routeParam The environment id the route carries, or ''.
+ * @return {object|undefined} The row the route names, else the first row.
+ */
+function environmentRow(rows, routeParam) {
 	const usable = rows.filter((row) => row && typeof row === 'object')
 	const wanted = String(routeParam || '')
-	const row =
-		wanted !== ''
-			? usable.find((candidate) => String(candidate.id ?? '') === wanted)
-			: usable[0]
-	const apps = row ? row[field || 'apps'] : null
-	return Array.isArray(apps)
-		? apps.filter(
-				(line) => line && typeof line === 'object' && line.enabled !== false,
-			)
-		: []
+	return wanted !== ''
+		? usable.find((candidate) => String(candidate.id ?? '') === wanted)
+		: usable[0]
+}
+
+/**
+ * @param {unknown} line One app line.
+ * @return {boolean} Whether it is an object that is not switched off.
+ */
+function isEnabledApp(line) {
+	return Boolean(line) && typeof line === 'object' && line.enabled !== false
 }
 
 /**
