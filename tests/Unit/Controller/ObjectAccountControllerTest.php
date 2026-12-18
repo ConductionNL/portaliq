@@ -114,13 +114,27 @@ class ObjectAccountControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAvailabilityNeedsAPortalAndTheRight(): void {
-		$this->service->method('configuredPortal')->willReturnOnConsecutiveCalls('', 'mijn-kvk', 'mijn-kvk');
+		$this->service->method('availablePortal')->willReturnOnConsecutiveCalls('', 'mijn-kvk', 'mijn-kvk');
 		$this->actionAuth->method('can')->willReturnOnConsecutiveCalls(true, false);
 
 		$this->assertSame(['available' => false, 'portal' => ''], $this->controller()->availability()->getData());
 		$this->assertSame(['available' => true, 'portal' => 'mijn-kvk'], $this->controller()->availability()->getData());
 		$this->assertSame(['available' => false, 'portal' => ''], $this->controller()->availability()->getData());
 	}//end testAvailabilityNeedsAPortalAndTheRight()
+
+	/**
+	 * The client's portal is passed on to the service, not the setting.
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-clerks-button-shows-only-where-a-portal-is-named-req-pis-obj-002
+	 *
+	 * @return void
+	 */
+	public function testAvailabilityAsksForTheClientsPortal(): void {
+		$this->service->expects($this->once())->method('availablePortal')->with('mijn-commonground')->willReturn('mijn-commonground');
+		$this->actionAuth->method('can')->willReturn(true);
+
+		$this->assertSame(['available' => true, 'portal' => 'mijn-commonground'], $this->controller()->availability(portal: 'mijn-commonground')->getData());
+	}//end testAvailabilityAsksForTheClientsPortal()
 
 
 	/**

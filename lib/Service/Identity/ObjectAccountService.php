@@ -222,6 +222,30 @@ class ObjectAccountService {
 	}//end configuredPortal()
 
 	/**
+	 * The portal an ask names when it is published, else the one the
+	 * deployment named (client-account-invitation REQ-PIS-OBJ-002): a client
+	 * names its own portal, and an ask without one keeps the old default.
+	 *
+	 * @param string $slug The portal the ask names, or ''.
+	 *
+	 * @return string The slug, or '' when it is not published.
+	 *
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-clerks-button-shows-only-where-a-portal-is-named-req-pis-obj-002
+	 */
+	public function availablePortal(string $slug=''): string {
+		$slug = trim($slug);
+		if ($slug === '') {
+			return $this->configuredPortal();
+		}
+
+		if ($this->publishedPortal(slug: $slug) === null) {
+			return '';
+		}
+
+		return $slug;
+	}//end availablePortal()
+
+	/**
 	 * Why the ask is refused before anything is read, or null when it holds.
 	 *
 	 * @param array<string, mixed> $ask The ask.

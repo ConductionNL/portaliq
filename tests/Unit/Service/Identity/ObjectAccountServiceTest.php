@@ -279,6 +279,18 @@ class ObjectAccountServiceTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	public function testTheAskedPortalWinsAndMustBePublished(): void {
+		$this->assertSame('mijn-kvk', $this->service()->availablePortal(slug: ' mijn-kvk '));
+		$this->assertSame('', $this->service(setting: 'mijn-kvk')->availablePortal(slug: 'gone'));
+		$this->assertSame('mijn-kvk', $this->service(setting: 'mijn-kvk')->availablePortal());
+		$this->assertSame('', $this->service()->availablePortal());
+	}//end testTheAskedPortalWinsAndMustBePublished()
+
+	/**
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-clerks-button-shows-only-where-a-portal-is-named-req-pis-obj-002
+	 *
+	 * @return void
+	 */
 	public function testTheConfiguredPortalMustBePublished(): void {
 		$this->assertSame('', $this->service()->configuredPortal());
 		$this->assertSame('', $this->service(setting: 'gone')->configuredPortal());

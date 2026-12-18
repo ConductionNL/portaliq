@@ -84,14 +84,16 @@ class ObjectAccountController extends Controller {
 	 * Whether the clerk can create accounts here: a portal is named and the
 	 * clerk holds the right. The clerk's button reads this to show itself.
 	 *
+	 * @param string $portal The portal the client uses, or '' for the one the deployment named.
+	 *
 	 * @return JSONResponse `{available, portal}`.
 	 *
-	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-clerks-button-shows-only-where-a-portal-is-named-req-pis-obj-002
+	 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-the-clerks-button-shows-only-where-a-portal-is-named-req-pis-obj-002
 	 */
 	#[NoAdminRequired]
-	public function availability(): JSONResponse {
+	public function availability(string $portal=''): JSONResponse {
 		$user = $this->userSession->getUser();
-		$portal = $this->service->configuredPortal();
+		$portal = $this->service->availablePortal(slug: $portal);
 		$available = $user !== null && $portal !== '' && $this->actionAuth->can(user: $user, action: StaffAction::PROVISION);
 
 		if ($available === false) {
