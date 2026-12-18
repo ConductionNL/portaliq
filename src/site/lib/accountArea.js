@@ -147,24 +147,32 @@ export function accountCrumbs(entry, t, hrefFor, here = {}) {
 		crumbs.push({ route, label: t('My cases'), href: hrefFor(route) })
 	}
 	if (entry) {
-		const route = routeForNav(entry)
-		const record = recordItemFor(route, here)
-		crumbs.push(
-			record
-				? {
-						route: record.link,
-						label: record.name,
-						href: hrefFor(record.link),
-					}
-				: { route, label: entry.crumb || entry.label, href: hrefFor(route) },
-		)
-		if (entry.special === 'inbox' && opensOneMessage(route, here)) {
-			crumbs.push({
-				route: here.route,
-				label: t('Message'),
-				href: hrefFor(here.route),
-			})
-		}
+		crumbs.push(...entryCrumbs(entry, { t, hrefFor, here }))
+	}
+	return crumbs
+}
+
+/**
+ * The crumbs of the entry itself: its page or record, and an open message.
+ *
+ * @param {object} entry The navigation entry.
+ * @param {{t: Function, hrefFor: Function, here: object}} area The words, the href maker and the current place.
+ * @return {Array<object>} The crumbs.
+ */
+function entryCrumbs(entry, { t, hrefFor, here }) {
+	const route = routeForNav(entry)
+	const record = recordItemFor(route, here)
+	const crumbs = [
+		record
+			? { route: record.link, label: record.name, href: hrefFor(record.link) }
+			: { route, label: entry.crumb || entry.label, href: hrefFor(route) },
+	]
+	if (entry.special === 'inbox' && opensOneMessage(route, here)) {
+		crumbs.push({
+			route: here.route,
+			label: t('Message'),
+			href: hrefFor(here.route),
+		})
 	}
 	return crumbs
 }

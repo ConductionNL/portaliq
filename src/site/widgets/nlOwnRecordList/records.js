@@ -70,43 +70,66 @@ export function authoredSources(sources, locale = '') {
 		return []
 	}
 	const language = textLanguage(locale, MIJN_LANGUAGES)
-	return sources
-		.filter(
-			(entry) =>
-				entry
-				&& typeof entry === 'object'
-				&& textIn(entry.app) !== ''
-				&& textIn(entry.collection) !== ''
-				&& fieldIn(entry.title) !== '',
-		)
-		.map((entry) => {
-			const link = authoredLink(entry.href)
-			const statuses = {}
-			if (entry.statuses && typeof entry.statuses === 'object') {
-				for (const [value, label] of Object.entries(entry.statuses)) {
-					const text =
-						typeof label === 'string'
-							? label.trim()
-							: textInLanguage(label, 'label', 'labels', language)
-					if (text !== '') {
-						statuses[value] = text
-					}
-				}
-			}
-			return {
-				app: textIn(entry.app),
-				collection: textIn(entry.collection),
-				folder: textInLanguage(entry, 'folder', 'folders', language),
-				title: fieldIn(entry.title),
-				prefix: textInLanguage(entry, 'prefix', 'prefixes', language),
-				meta: fieldIn(entry.meta),
-				date: fieldIn(entry.date),
-				status: fieldIn(entry.status),
-				statuses,
-				href: link ? link.href : '',
-				route: link ? link.route : '',
-			}
-		})
+	return sources.filter(isReadableSource).map((entry) => {
+		const link = authoredLink(entry.href)
+		return {
+			app: textIn(entry.app),
+			collection: textIn(entry.collection),
+			folder: textInLanguage(entry, 'folder', 'folders', language),
+			title: fieldIn(entry.title),
+			prefix: textInLanguage(entry, 'prefix', 'prefixes', language),
+			meta: fieldIn(entry.meta),
+			date: fieldIn(entry.date),
+			status: fieldIn(entry.status),
+			statuses: statusLabels(entry.statuses, language),
+			href: link ? link.href : '',
+			route: link ? link.route : '',
+		}
+	})
+}
+
+/**
+ * @param {unknown} entry One authored source.
+ * @return {boolean} Whether it names an app, a collection and a title field.
+ */
+function isReadableSource(entry) {
+	return (
+		Boolean(entry)
+		&& typeof entry === 'object'
+		&& textIn(entry.app) !== ''
+		&& textIn(entry.collection) !== ''
+		&& fieldIn(entry.title) !== ''
+	)
+}
+
+/**
+ * @param {unknown} statuses The authored `statuses`, value to label.
+ * @param {string} language The page language.
+ * @return {Object<string, string>} The labels that have words, in the page language.
+ */
+function statusLabels(statuses, language) {
+	const labels = {}
+	if (!statuses || typeof statuses !== 'object') {
+		return labels
+	}
+	for (const [value, label] of Object.entries(statuses)) {
+		const text = statusText(label, language)
+		if (text !== '') {
+			labels[value] = text
+		}
+	}
+	return labels
+}
+
+/**
+ * @param {unknown} label One authored status label.
+ * @param {string} language The page language.
+ * @return {string} The words, '' when it has none.
+ */
+function statusText(label, language) {
+	return typeof label === 'string'
+		? label.trim()
+		: textInLanguage(label, 'label', 'labels', language)
 }
 
 /**
@@ -149,48 +172,120 @@ function lineOf(value) {
  * @spec openspec/changes/client-documents-overview/specs/client-documents-overview/spec.md#requirement-the-documents-page-lists-every-document-the-client-has-in-one-table-req-cdo-001
  */
 export function recordRows(sources, store, locale = '', limit = MAX_ROWS) {
-	const rows = []
-	for (const source of Array.isArray(sources) ? sources : []) {
-		const key = `${source.app}:${source.collection}`
-		const objects = Array.isArray(store?.[key]) ? store[key] : []
-		objects.forEach((row, index) => {
-			if (!row || typeof row !== 'object') {
-				return
-			}
-			const name = lineOf(row[source.title])
-			if (name === '') {
-				return
-			}
-			const statusValue = source.status ? lineOf(row[source.status]) : ''
-			const dateValue = source.date ? row[source.date] : ''
-			rows.push({
-				key: `${key}:${rowId(row) || index}`,
-				title: source.prefix ? `${source.prefix} ${name}` : name,
-				meta: source.meta ? lineOf(row[source.meta]) : '',
-				folder: source.folder,
-				date:
-					typeof dateValue === 'string' && dateValue.trim() !== ''
-						? renderedFact(dateValue, 'date', locale)
-						: '',
-				time: timeOf(dateValue),
-				status: source.statuses[statusValue] || '',
-				href: source.href,
-				route: source.route,
-			})
-		})
-	}
-	const count = Math.trunc(Number(limit))
-	const max = count > 0 ? Math.min(count, MAX_ROWS) : MAX_ROWS
+	const rows = (Array.isArray(sources) ? sources : []).flatMap((source) =>
+		sourceEntries(source, store, locale),
+	)
 	return rows
-		.sort((a, b) => {
-			const left = Number.isNaN(a.time) ? -Infinity : a.time
-			const right = Number.isNaN(b.time) ? -Infinity : b.time
-			return right - left
-		})
-		.slice(0, max)
+		.sort((a, b) => timeRank(b) - timeRank(a))
+		.slice(0, rowLimit(limit))
 		.map((row) => {
 			const shown = { ...row }
 			delete shown.time
 			return shown
 		})
+}
+
+/**
+ * @param {unknown} limit The wanted number of rows.
+ * @return {number} How many rows to keep, at most MAX_ROWS.
+ */
+function rowLimit(limit) {
+	const count = Math.trunc(Number(limit))
+	return count > 0 ? Math.min(count, MAX_ROWS) : MAX_ROWS
+}
+
+/**
+ * @param {object} source One source.
+ * @param {object} store The rows per source, keyed `<app>:<collection>`.
+ * @param {string} locale The page language.
+ * @return {Array<object>} The source's entries, each with its time.
+ */
+function sourceEntries(source, store, locale) {
+	const key = `${source.app}:${source.collection}`
+	const objects = Array.isArray(store?.[key]) ? store[key] : []
+	return objects
+		.map((row, index) => recordEntry(source, key, row, index, locale))
+		.filter((entry) => entry !== null)
+}
+
+/**
+ * @param {{time: number}} row A row.
+ * @return {number} Its time, the oldest possible when it has none.
+ */
+function timeRank(row) {
+	return Number.isNaN(row.time) ? -Infinity : row.time
+}
+
+/**
+ * @param {object} source The source the row came from.
+ * @param {string} key The source's key, `<app>:<collection>`.
+ * @param {unknown} row The stored row.
+ * @param {number} index Its place in the source.
+ * @param {string} locale The page language.
+ * @return {object|null} The table row with its time, null when it has no title.
+ */
+function recordEntry(source, key, row, index, locale) {
+	const name = row && typeof row === 'object' ? lineOf(row[source.title]) : ''
+	if (name === '') {
+		return null
+	}
+	const dateValue = dateValueOf(source, row)
+	return {
+		key: `${key}:${rowId(row) || index}`,
+		title: titleOf(source, name),
+		meta: metaOf(source, row),
+		folder: source.folder,
+		date: dateText(dateValue, locale),
+		time: timeOf(dateValue),
+		status: source.statuses[statusOf(source, row)] || '',
+		href: source.href,
+		route: source.route,
+	}
+}
+
+/**
+ * @param {unknown} dateValue The date field's value.
+ * @param {string} locale The page language.
+ * @return {string} The date in words, '' when there is none.
+ */
+function dateText(dateValue, locale) {
+	return typeof dateValue === 'string' && dateValue.trim() !== ''
+		? renderedFact(dateValue, 'date', locale)
+		: ''
+}
+
+/**
+ * @param {object} source The source.
+ * @param {string} name The row's title text.
+ * @return {string} The title with the source's prefix in front.
+ */
+function titleOf(source, name) {
+	return source.prefix ? `${source.prefix} ${name}` : name
+}
+
+/**
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @return {unknown} The row's date field, '' when the source has none.
+ */
+function dateValueOf(source, row) {
+	return source.date ? row[source.date] : ''
+}
+
+/**
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @return {string} The row's meta line, '' when the source has no meta field.
+ */
+function metaOf(source, row) {
+	return source.meta ? lineOf(row[source.meta]) : ''
+}
+
+/**
+ * @param {object} source The source.
+ * @param {object} row The stored row.
+ * @return {string} The row's status value, '' when the source has no status field.
+ */
+function statusOf(source, row) {
+	return source.status ? lineOf(row[source.status]) : ''
 }

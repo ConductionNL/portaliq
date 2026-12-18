@@ -151,22 +151,46 @@ function maintenanceLine(unavailable, { words, locale }) {
 		return ''
 	}
 	const form = formNameOf(unavailable)
-	if (from.day === until.day) {
-		const window = fill(words.window, {
-			day: longDay(from.day, locale),
-			from: from.time,
-			until: until.time,
-		})
-		return fill(form ? words.workingOnNamed : words.workingOn, { form, window })
+	const sameDay = from.day === until.day
+	const window = fill(
+		sameDay ? words.window : words.windowSpan,
+		windowParts(from, until, sameDay, locale),
+	)
+	return fill(sentenceOf(words, sameDay, Boolean(form)), { form, window })
+}
+
+/**
+ * The words of the working-on sentence that fit the window.
+ *
+ * @param {object} words The words.
+ * @param {boolean} sameDay Whether the window sits on one day.
+ * @param {boolean} named Whether the form has a name.
+ * @return {string} The sentence template.
+ */
+function sentenceOf(words, sameDay, named) {
+	if (sameDay) {
+		return named ? words.workingOnNamed : words.workingOn
 	}
-	const window = fill(words.windowSpan, {
+	return named ? words.workingOnSpanNamed : words.workingOnSpan
+}
+
+/**
+ * The values of the window text: one day with two times, or two days.
+ *
+ * @param {{day: string, time: string}} from The start.
+ * @param {{day: string, time: string}} until The end.
+ * @param {boolean} sameDay Whether both sit on one day.
+ * @param {string} locale The page language.
+ * @return {object} The values to fill in.
+ */
+function windowParts(from, until, sameDay, locale) {
+	if (sameDay) {
+		return { day: longDay(from.day, locale), from: from.time, until: until.time }
+	}
+	return {
 		from: `${longDay(from.day, locale)} ${from.time}`,
 		until: `${longDay(until.day, locale)} ${until.time}`,
-	})
-	return fill(form ? words.workingOnSpanNamed : words.workingOnSpan, {
-		form,
-		window,
-	})
+	}
 }
 
 /**
@@ -284,7 +308,6 @@ ICONS.closed = ICONS.replaced
  */
 function viewOf(situation, parts) {
 	const actions = parts.actions || []
-	const link = actions.find((action) => action.kind === 'primary') || null
 	return {
 		situation,
 		icon: ICONS[situation] || ICONS.closed,
@@ -293,8 +316,17 @@ function viewOf(situation, parts) {
 		note: parts.note || '',
 		actions,
 		// The successor, kept for callers that read only the one link.
-		link: link ? { href: link.href, label: link.label } : null,
+		link: primaryLink(actions),
 	}
+}
+
+/**
+ * @param {Array<{kind: string, href: string, label: string}>} actions The actions.
+ * @return {{href: string, label: string}|null} The primary action as a link, or null.
+ */
+function primaryLink(actions) {
+	const link = actions.find((action) => action.kind === 'primary')
+	return link ? { href: link.href, label: link.label } : null
 }
 
 /**
@@ -424,6 +456,13 @@ export function unavailableView(unavailable, locale = 'nl', site = {}) {
 		return null
 	}
 	const lang = textLanguage(locale)
-	const build = VIEWS[String(unavailable.situation || '')] || closedView
-	return build(unavailable, WORDS[lang], lang, site)
+	return viewBuilder(unavailable)(unavailable, WORDS[lang], lang, site)
+}
+
+/**
+ * @param {object} unavailable The server's `unavailable`.
+ * @return {Function} The builder for its situation, the closed view for an unknown one.
+ */
+function viewBuilder(unavailable) {
+	return VIEWS[String(unavailable.situation || '')] || closedView
 }

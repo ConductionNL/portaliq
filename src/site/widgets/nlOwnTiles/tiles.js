@@ -41,6 +41,24 @@ export function authoredTiles(tiles) {
 }
 
 /**
+ * @param {object} tile The authored tile.
+ * @return {string} What the tile shows, `count` when unwritten.
+ */
+function valueOf(tile) {
+	return text(tile.value) || 'count'
+}
+
+/**
+ * @param {object} tile The authored tile.
+ * @return {object} Its `where` when it is an object, else {}.
+ */
+function whereOf(tile) {
+	const narrowed =
+		tile.where && typeof tile.where === 'object' && !Array.isArray(tile.where)
+	return narrowed ? tile.where : {}
+}
+
+/**
  * One tile as authored, or null when it lacks a label, an app or a collection.
  *
  * @param {unknown} tile The authored tile.
@@ -54,18 +72,16 @@ function authoredTile(tile, index) {
 	const label = text(tile.label)
 	const app = text(tile.app)
 	const collection = text(tile.collection)
-	if (label === '' || app === '' || collection === '') {
+	if ([label, app, collection].includes('')) {
 		return null
 	}
-	const narrowed =
-		tile.where && typeof tile.where === 'object' && !Array.isArray(tile.where)
 	return {
 		key: text(tile.key) || `${app}:${collection}:${index}`,
 		label,
 		app,
 		collection,
-		value: text(tile.value) || 'count',
-		where: narrowed ? tile.where : {},
+		value: valueOf(tile),
+		where: whereOf(tile),
 		stateField: text(tile.stateField),
 		state: text(tile.state),
 		note: text(tile.note),
@@ -123,30 +139,40 @@ export function tileItems(tiles, answers, tr, locale = 'nl') {
 			href: tile.link?.href || '',
 			route: tile.link?.route || '',
 		}
-		if (!Array.isArray(rows)) {
-			return {
-				...base,
-				number: '',
-				state: '',
-				note: tr('Not available right now.'),
-				absent: true,
-			}
-		}
-		const matching = rows.filter((row) => matches(row, tile.where))
-		const first = matching[0] || null
-		const state =
-			tile.stateField !== '' ? text(first?.[tile.stateField]) : tile.state
-		return {
-			...base,
-			number:
-				tile.value === 'count'
-					? formatNumber(matching.length, locale)
-					: figure(first?.[tile.value], locale),
-			state,
-			note: tile.note,
-			absent: false,
-		}
+		return Array.isArray(rows)
+			? answeredTile(base, tile, rows, locale)
+			: {
+					...base,
+					number: '',
+					state: '',
+					note: tr('Not available right now.'),
+					absent: true,
+				}
 	})
+}
+
+/**
+ * @param {object} base The tile's key, label and link.
+ * @param {object} tile The tile.
+ * @param {Array<object>} rows The rows its source answered.
+ * @param {string} locale The page's BCP 47 tag.
+ * @return {object} What the tile draws.
+ */
+function answeredTile(base, tile, rows, locale) {
+	const matching = rows.filter((row) => matches(row, tile.where))
+	const first = matching[0] || null
+	const state =
+		tile.stateField !== '' ? text(first?.[tile.stateField]) : tile.state
+	return {
+		...base,
+		number:
+			tile.value === 'count'
+				? formatNumber(matching.length, locale)
+				: figure(first?.[tile.value], locale),
+		state,
+		note: tile.note,
+		absent: false,
+	}
 }
 
 /**

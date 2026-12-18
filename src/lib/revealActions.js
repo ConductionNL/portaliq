@@ -37,6 +37,14 @@ export function decisionFailure(error) {
 }
 
 /**
+ * @param {*} reason What the custodian typed.
+ * @return {string} The reason trimmed, '' when it is no text or empty.
+ */
+function reasonText(reason) {
+	return typeof reason === 'string' ? reason.trim() : ''
+}
+
+/**
  * The reveal request row handlers.
  *
  * @param {object} deps Collaborators.
@@ -88,17 +96,29 @@ export function createRevealHandlers({
 		if (id === '') {
 			return false
 		}
-		const reason = await askReason(allow)
-		if (typeof reason !== 'string' || reason.trim() === '') {
+		const reason = reasonText(await askReason(allow))
+		if (reason === '') {
 			return false
 		}
 		let answer
 		try {
-			answer = await postDecision(id, allow, reason.trim())
+			answer = await postDecision(id, allow, reason)
 		} catch (error) {
 			notifyError(translate(decisionFailure(error)))
 			return false
 		}
+		await recorded(answer, allow)
+		return true
+	}
+
+	/**
+	 * Show the contact an allowed reveal answered with, tell the desk and reload.
+	 *
+	 * @param {object} answer The answer's body.
+	 * @param {boolean} allow Whether it was allowed.
+	 * @return {Promise<void>}
+	 */
+	async function recorded(answer, allow) {
 		if (allow && answer.contact) {
 			await showContact(answer.contact)
 		}
@@ -110,7 +130,6 @@ export function createRevealHandlers({
 			),
 		)
 		reload()
-		return true
 	}
 
 	return {

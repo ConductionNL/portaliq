@@ -51,11 +51,17 @@ export function attachedActionsOf(collection, row) {
 			? collection.attachedActions
 			: []
 	return listed.filter(
-		(entry) =>
-			entry
-			&& typeof entry.app === 'string'
-			&& typeof entry.id === 'string'
-			&& (!row || appliesTo(entry, row)),
+		(entry) => isWellFormed(entry) && (!row || appliesTo(entry, row)),
+	)
+}
+
+/**
+ * @param {object|null} entry An attached action.
+ * @return {boolean} Whether it carries a string `app` and `id`.
+ */
+function isWellFormed(entry) {
+	return Boolean(
+		entry && typeof entry.app === 'string' && typeof entry.id === 'string',
 	)
 }
 
@@ -71,18 +77,23 @@ export function attachedActionsOf(collection, row) {
  */
 export function attachedBody(action, values) {
 	const body = {}
-	for (const field of Array.isArray(action.fields) ? action.fields : []) {
-		if (typeof field !== 'string') {
-			continue
-		}
-		const value = (values || {})[field]
-		body[field] = Array.isArray(value)
-			? value
-					.map((item) => String(item ?? '').trim())
-					.filter((item) => item !== '')
-			: String(value ?? '').trim()
+	const fields = Array.isArray(action.fields) ? action.fields : []
+	for (const field of fields.filter((name) => typeof name === 'string')) {
+		body[field] = trimmed((values || {})[field])
 	}
 	return body
+}
+
+/**
+ * @param {*} value What the resident typed.
+ * @return {string|string[]} The text trimmed; a list of choices keeps its non-empty items trimmed.
+ */
+function trimmed(value) {
+	return Array.isArray(value)
+		? value
+				.map((item) => String(item ?? '').trim())
+				.filter((item) => item !== '')
+		: String(value ?? '').trim()
 }
 
 /**
@@ -116,7 +127,7 @@ export async function runAttachedAction(
 	{ collection, row, action, values, options = {} },
 ) {
 	const rowId = row && (row.id || row['@self']?.id)
-	if (!rowId || !api) {
+	if (![api, rowId].every(Boolean)) {
 		return {
 			ok: false,
 			body: {},
@@ -132,6 +143,14 @@ export async function runAttachedAction(
 		null,
 		options,
 	)
+	return attachedOutcome(result)
+}
+
+/**
+ * @param {object} result The forward's answer.
+ * @return {{ok: boolean, status: number, body: object, messageKey: string}} The outcome.
+ */
+function attachedOutcome(result) {
 	return {
 		ok: result.ok === true,
 		// The status travels with the answer, so a form tells a refused

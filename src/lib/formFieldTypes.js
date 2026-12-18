@@ -416,6 +416,45 @@ function freeId(fields, type) {
 }
 
 /**
+ * A fresh field of a declared type.
+ *
+ * @param {Array<object>} list The form's fields.
+ * @param {string} type The field type.
+ * @param {{label: string, settings: Array<object>}} declared The declared type.
+ * @return {object} The new field.
+ */
+function newField(list, type, declared) {
+	const field = { id: freeId(list, type), type, label: declared.label }
+	if (type === GROUP_TYPE) {
+		field.fields = []
+	} else {
+		field.required = false
+	}
+	if (declared.settings.some((setting) => setting.kind === 'options')) {
+		field.options = []
+	}
+	return field
+}
+
+/**
+ * The group a new field goes into, null for a group or an unknown name.
+ *
+ * @param {Array<object>} list The form's fields.
+ * @param {string} type The new field's type.
+ * @param {string} into The id of the wanted group.
+ * @return {object|null} The group.
+ */
+function groupNamed(list, type, into) {
+	if (type === GROUP_TYPE) {
+		return null
+	}
+	return (
+		list.find((candidate) => isFieldGroup(candidate) && candidate.id === into)
+		|| null
+	)
+}
+
+/**
  * The list with a new field of TYPE at the end.
  *
  * The label starts as the type's own Dutch name, so the form shows a labelled
@@ -438,25 +477,8 @@ export function addField(fields, type, into = '') {
 	if (!declared) {
 		return list
 	}
-	const field = {
-		id: freeId(list, type),
-		type,
-		label: declared.label,
-	}
-	if (type === GROUP_TYPE) {
-		field.fields = []
-	} else {
-		field.required = false
-	}
-	if (declared.settings.some((setting) => setting.kind === 'options')) {
-		field.options = []
-	}
-	const group =
-		type === GROUP_TYPE
-			? null
-			: list.find(
-					(candidate) => isFieldGroup(candidate) && candidate.id === into,
-				)
+	const field = newField(list, type, declared)
+	const group = groupNamed(list, type, into)
 	if (group) {
 		return withSiblings(list, group, [...groupFields(group), field])
 	}
@@ -475,16 +497,68 @@ function settingValue(kind, value) {
 		return value === true
 	}
 	if (kind === 'number') {
-		const number = Number(value)
-		return value === '' || value === null || !Number.isFinite(number)
-			? undefined
-			: number
+		return numberSetting(value)
 	}
 	if (kind === 'options') {
-		const lines = Array.isArray(value) ? value : String(value ?? '').split('\n')
-		return lines.map((line) => String(line).trim()).filter((line) => line !== '')
+		return optionLines(value)
 	}
 	return String(value ?? '')
+}
+
+/**
+ * @param {*} value The typed value.
+ * @return {number|undefined} The number, undefined when empty or not finite.
+ */
+function numberSetting(value) {
+	const number = Number(value)
+	return [undefined, null, ''].includes(value) || !Number.isFinite(number)
+		? undefined
+		: number
+}
+
+/**
+ * @param {*} value A list, or text with one option per line.
+ * @return {string[]} The options, trimmed, without empty lines.
+ */
+function optionLines(value) {
+	const lines = Array.isArray(value) ? value : String(value ?? '').split('\n')
+	return lines.map((line) => String(line).trim()).filter((line) => line !== '')
+}
+
+/**
+ * A field renamed; null when the new id is empty or taken.
+ *
+ * @param {object} field The field.
+ * @param {Array<object>} list The form's fields.
+ * @param {*} stored The new id.
+ * @return {object|null} The renamed field.
+ */
+function fieldWithId(field, list, stored) {
+	// Unique over the whole form: a field in a group submits under its
+	// own name, next to the fields outside it.
+	const wanted = String(stored).trim()
+	const taken = wanted !== field.id && allIds(list).includes(wanted)
+	return wanted === '' || taken ? null : { ...field, id: wanted }
+}
+
+/**
+ * A field with one setting changed; null when the new id is taken or empty.
+ *
+ * @param {object} field The field.
+ * @param {{list: Array<object>, name: string, stored: unknown}} change The form's fields, the setting and its value.
+ * @return {object|null} The changed copy.
+ */
+function fieldWithSetting(field, { list, name, stored }) {
+	const next = { ...field }
+	if (name === 'id') {
+		return fieldWithId(field, list, stored)
+	}
+	if (stored === undefined) {
+		delete next[name]
+	} else {
+		next[name] = stored
+	}
+	return next
 }
 
 /**
@@ -516,23 +590,13 @@ export function updateField(fields, id, name, value) {
 	if (!setting) {
 		return list
 	}
-	const stored = settingValue(setting.kind, value)
-	let next = { ...field }
-	if (name === 'id') {
-		// Unique over the whole form: a field in a group submits under its
-		// own name, next to the fields outside it.
-		const wanted = String(stored).trim()
-		if (
-			wanted === ''
-			|| (wanted !== field.id && allIds(list).includes(wanted))
-		) {
-			return list
-		}
-		next = { ...field, id: wanted }
-	} else if (stored === undefined) {
-		delete next[name]
-	} else {
-		next[name] = stored
+	const next = fieldWithSetting(field, {
+		list,
+		name,
+		stored: settingValue(setting.kind, value),
+	})
+	if (next === null) {
+		return list
 	}
 	const changed = siblings.map((other) => (other === field ? next : other))
 	return withSiblings(list, group, changed)

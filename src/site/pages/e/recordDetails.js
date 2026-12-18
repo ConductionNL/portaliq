@@ -13,21 +13,75 @@
 import { calendarDate } from './format.js'
 
 /**
+ * Whether a value is an object (arrays included).
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for a non-null object.
+ */
+function isObject(value) {
+	return Boolean(value) && typeof value === 'object'
+}
+
+/**
+ * A value when it is a string, else ''.
+ *
+ * @param {unknown} value The value.
+ * @return {string} The string.
+ */
+function stringOrEmpty(value) {
+	return typeof value === 'string' ? value : ''
+}
+
+/**
+ * A config list, or an empty one when it is none.
+ *
+ * @param {unknown} value The value.
+ * @return {Array} The list.
+ */
+function listOf(value) {
+	return Array.isArray(value) ? value : []
+}
+
+/**
+ * The parts of a dotted path.
+ *
+ * @param {string} path The path.
+ * @return {string[]} The parts.
+ */
+function pathParts(path) {
+	return String(path || '').split('.')
+}
+
+/**
  * The value at a dotted path (`address.place`, `activities.0.code`), or undefined.
  *
  * @param {object} record The record.
  * @param {string} path The path.
- * @return {*}
+ * @return {unknown}
  */
 export function valueAt(record, path) {
 	let here = record
-	for (const part of String(path || '').split('.')) {
-		if (part === '' || here === null || typeof here !== 'object') {
+	for (const part of pathParts(path)) {
+		if (part === '' || !isObject(here)) {
 			return undefined
 		}
 		here = here[part]
 	}
 	return here
+}
+
+/**
+ * The trimmed text a translations map holds for a language, or ''.
+ *
+ * @param {unknown} map The translations map.
+ * @param {string} lang The language.
+ * @return {string} The text.
+ */
+function translationIn(map, lang) {
+	if (!isObject(map) || Array.isArray(map)) {
+		return ''
+	}
+	return stringOrEmpty(map[lang]).trim()
 }
 
 /**
@@ -39,19 +93,12 @@ export function valueAt(record, path) {
  * @return {string}
  */
 export function textIn(source, key, locale) {
-	const map = source?.[key + 's']
 	const lang = String(locale || '').split('-')[0]
-	if (
-		map
-		&& typeof map === 'object'
-		&& !Array.isArray(map)
-		&& typeof map[lang] === 'string'
-		&& map[lang].trim() !== ''
-	) {
-		return map[lang].trim()
+	const translated = translationIn(source?.[key + 's'], lang)
+	if (translated !== '') {
+		return translated
 	}
-	const own = source?.[key]
-	return typeof own === 'string' ? own.trim() : ''
+	return stringOrEmpty(source?.[key]).trim()
 }
 
 /**
@@ -70,25 +117,66 @@ export function momentInWords(value, locale, now = new Date()) {
 	}
 	// Dutch words for a Dutch reader only; any other language reads English
 	// words and its own date (reading-language: never Dutch by default).
-	const lang = String(locale || 'nl').split('-')[0]
+	const lang = languageOf(locale)
 	const dutch = lang === 'nl'
-	const pad = (n) => String(n).padStart(2, '0')
-	const time = dutch
-		? `${pad(when.getHours())}.${pad(when.getMinutes())} uur`
-		: `${pad(when.getHours())}:${pad(when.getMinutes())}`
+	const time = timeOfDay(when, dutch)
 	if (when.toDateString() === now.toDateString()) {
-		return `${dutch ? 'vandaag' : 'today'}, ${time}`
+		return `${todayWord(dutch)}, ${time}`
 	}
-	let day
+	return `${dayOf(when, lang, value)}, ${time}`
+}
+
+/**
+ * The language of a locale, Dutch when none is given.
+ *
+ * @param {string} locale The reader's locale.
+ * @return {string} The language.
+ */
+function languageOf(locale) {
+	return String(locale || 'nl').split('-')[0]
+}
+
+/**
+ * The word for today.
+ *
+ * @param {boolean} dutch Whether the reader is Dutch.
+ * @return {string} The word.
+ */
+function todayWord(dutch) {
+	return dutch ? 'vandaag' : 'today'
+}
+
+/**
+ * The time of day: "09.14 uur" for a Dutch reader, "09:14" otherwise.
+ *
+ * @param {Date} when The moment.
+ * @param {boolean} dutch Whether the reader is Dutch.
+ * @return {string} The time.
+ */
+function timeOfDay(when, dutch) {
+	const pad = (n) => String(n).padStart(2, '0')
+	const hours = pad(when.getHours())
+	const minutes = pad(when.getMinutes())
+	return dutch ? `${hours}.${minutes} uur` : `${hours}:${minutes}`
+}
+
+/**
+ * The day of a moment in the reader's language, else the ISO date.
+ *
+ * @param {Date} when The moment.
+ * @param {string} lang The language.
+ * @param {string} value The ISO 8601 moment.
+ * @return {string} The day.
+ */
+function dayOf(when, lang, value) {
 	try {
-		day = new Intl.DateTimeFormat(lang, {
+		return new Intl.DateTimeFormat(lang, {
 			day: 'numeric',
 			month: 'long',
 		}).format(when)
 	} catch {
-		day = value.slice(0, 10)
+		return value.slice(0, 10)
 	}
-	return `${day}, ${time}`
 }
 
 /**
@@ -121,7 +209,7 @@ const TEXT_FORMATS = {
  * `|masked` a masked number with dots (`****3731` reads "•••• 3731") and
  * `|postcode` a Dutch postcode with its space ("1017 KH").
  *
- * @param {*} value The value.
+ * @param {unknown} value The value.
  * @param {object} how How to write it.
  * @param {string} how.format '', 'date', 'moment', 'lower', 'initials', 'age', 'language', 'masked' or 'postcode'.
  * @param {string} how.locale The reader's locale.
@@ -135,18 +223,28 @@ function asText(value, { format, locale, now }) {
 			.filter((item) => item !== '')
 			.join('\n')
 	}
-	if (
-		value === null
-		|| value === undefined
-		|| typeof value === 'object'
-		|| value === false
-	) {
+	if (isUnwritable(value)) {
 		return ''
 	}
 	const text = String(value).trim()
 	return Object.hasOwn(TEXT_FORMATS, format)
 		? TEXT_FORMATS[format](text, locale, now)
 		: text
+}
+
+/**
+ * Whether a value has no text form (empty, an object, or false).
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True when it reads as ''.
+ */
+function isUnwritable(value) {
+	return (
+		value === null
+		|| value === undefined
+		|| typeof value === 'object'
+		|| value === false
+	)
 }
 
 /**
@@ -165,6 +263,17 @@ function ageFrom(year, now) {
 }
 
 /**
+ * A name with its first letter in capitals.
+ *
+ * @param {string} name The name.
+ * @param {string} locale The reader's locale.
+ * @return {string} The name.
+ */
+function capitalised(name, locale) {
+	return name.charAt(0).toLocaleUpperCase(locale || 'nl') + name.slice(1)
+}
+
+/**
  * A language code as the reader's language names it (`nl` reads "Nederlands"
  * for a Dutch reader, "Dutch" for an English one), else the code.
  *
@@ -180,12 +289,21 @@ function languageName(code, locale) {
 		const name = new Intl.DisplayNames([locale || 'nl'], {
 			type: 'language',
 		}).of(code)
-		return name
-			? name.charAt(0).toLocaleUpperCase(locale || 'nl') + name.slice(1)
-			: code
+		return name ? capitalised(name, locale) : code
 	} catch {
 		return code
 	}
+}
+
+/**
+ * Whether placeholders were asked and none was given.
+ *
+ * @param {number} asked How many placeholders.
+ * @param {number} given How many were filled.
+ * @return {boolean} True when every one was empty.
+ */
+function allEmpty(asked, given) {
+	return asked > 0 && given === 0
 }
 
 /**
@@ -209,7 +327,7 @@ export function filledFrom(template, record, locale = 'nl', now = new Date()) {
 		(whole, path, format) => {
 			asked++
 			const value = asText(valueAt(record, path), {
-				format: format || '',
+				format,
 				locale,
 				now,
 			})
@@ -219,7 +337,7 @@ export function filledFrom(template, record, locale = 'nl', now = new Date()) {
 			return value
 		},
 	)
-	if (asked > 0 && given === 0) {
+	if (allEmpty(asked, given)) {
 		return ''
 	}
 	return out.replace(/[ \t]{2,}/g, ' ').trim()
@@ -233,21 +351,33 @@ export function filledFrom(template, record, locale = 'nl', now = new Date()) {
  * @return {{label: string, route: string, href: string, icon: string}|null}
  */
 function linkOf(link, locale) {
-	if (!link || typeof link !== 'object') {
+	if (!isObject(link)) {
 		return null
 	}
 	const label = textIn(link, 'label', locale)
-	const route = typeof link.route === 'string' ? link.route : ''
-	const href = typeof link.href === 'string' ? link.href : ''
+	const route = stringOrEmpty(link.route)
+	const href = stringOrEmpty(link.href)
 	if (label === '' || (route === '' && href === '')) {
 		return null
 	}
-	return {
-		label,
-		route,
-		href,
-		icon: typeof link.icon === 'string' ? link.icon : '',
+	return { label, route, href, icon: stringOrEmpty(link.icon) }
+}
+
+/**
+ * The download-everything button, or null without a label.
+ *
+ * @param {object} action The config action.
+ * @param {string} tone The button's tone.
+ * @param {string} locale The reader's locale.
+ * @return {object|null} The button.
+ */
+function exportAction(action, tone, locale) {
+	const label = textIn(action, 'label', locale)
+	if (label === '') {
+		return null
 	}
+	const icon = stringOrEmpty(action.icon)
+	return { label, route: '', href: '', icon, tone, do: 'exportAll' }
 }
 
 /**
@@ -261,24 +391,14 @@ function linkOf(link, locale) {
  * @return {object|null}
  */
 function actionOf(action, locale) {
-	if (!action || typeof action !== 'object') {
+	if (!isObject(action)) {
 		return null
 	}
 	const tone = ['secondary', 'danger'].includes(action.tone)
 		? action.tone
 		: 'primary'
 	if (action.do === 'exportAll') {
-		const label = textIn(action, 'label', locale)
-		return label === ''
-			? null
-			: {
-					label,
-					route: '',
-					href: '',
-					icon: typeof action.icon === 'string' ? action.icon : '',
-					tone,
-					do: 'exportAll',
-				}
+		return exportAction(action, tone, locale)
 	}
 	const link = linkOf(action, locale)
 	return link ? { ...link, tone, do: '' } : null
@@ -301,37 +421,51 @@ function itemsOf(list, record, locale, now) {
 	}
 	// `where` keeps the items whose paths hold the given values
 	// ({"relation": "child"}: the children of a family).
-	const where =
-		list.where && typeof list.where === 'object'
-			? Object.entries(list.where)
-			: []
+	const where = isObject(list.where) ? Object.entries(list.where) : []
 	return items
 		.filter(
 			(item) =>
-				item
-				&& typeof item === 'object'
+				isObject(item)
 				&& where.every(([path, value]) => valueAt(item, path) === value),
 		)
-		.map((item) => {
-			const fill = (key) =>
-				filledFrom(textIn(list, key, locale), item, locale, now)
-			const tone =
-				list.tone || (list.badgeTone ? valueAt(item, list.badgeTone) : '')
-			return {
-				code: fill('code'),
-				mark: fill('mark'),
-				title: fill('title'),
-				text: fill('text'),
-				badge: fill('badge'),
-				tone:
-					typeof tone === 'string'
-						? tone
-						: tone === true
-							? 'info'
-							: 'done',
-			}
-		})
+		.map((item) => itemOf(list, item, locale, now))
 		.filter((item) => item.title !== '' || item.code !== '')
+}
+
+/**
+ * The tone of a list item's badge.
+ *
+ * @param {object} list The config list.
+ * @param {object} item The item.
+ * @return {string} The tone.
+ */
+function toneOf(list, item) {
+	const tone = list.tone || (list.badgeTone ? valueAt(item, list.badgeTone) : '')
+	if (typeof tone === 'string') {
+		return tone
+	}
+	return tone === true ? 'info' : 'done'
+}
+
+/**
+ * One list item read through the config's templates.
+ *
+ * @param {object} list The config list.
+ * @param {object} item The record's item.
+ * @param {string} locale The reader's locale.
+ * @param {Date} now Now.
+ * @return {object} The item.
+ */
+function itemOf(list, item, locale, now) {
+	const fill = (key) => filledFrom(textIn(list, key, locale), item, locale, now)
+	return {
+		code: fill('code'),
+		mark: fill('mark'),
+		title: fill('title'),
+		text: fill('text'),
+		badge: fill('badge'),
+		tone: toneOf(list, item),
+	}
 }
 
 /**
@@ -344,7 +478,7 @@ function itemsOf(list, record, locale, now) {
  * @return {object|null} Null when it has nothing to show.
  */
 export function sectionOf(section, record, locale, now) {
-	if (!section || typeof section !== 'object') {
+	if (!isObject(section)) {
 		return null
 	}
 	const fill = (source, key) =>
@@ -362,9 +496,9 @@ export function sectionOf(section, record, locale, now) {
 		// Whether the rows end in a source line or a link: then every row
 		// gets that third column.
 		rowEnds: rows.some((row) => Boolean(row.meta || row.link)),
-		labelWidth: Number.isInteger(section.labelWidth) ? section.labelWidth : 0,
-		items: section.list ? itemsOf(section.list, record, locale, now) : [],
-		people: section.people ? itemsOf(section.people, record, locale, now) : [],
+		labelWidth: labelWidthOf(section),
+		items: itemsIn(section.list, record, locale, now),
+		people: itemsIn(section.people, record, locale, now),
 		notes,
 		notice: noticeOf(section.notice, locale, fill),
 		// `notes` holds the note cards, so the line's translations sit in `noteTranslations`.
@@ -381,6 +515,29 @@ export function sectionOf(section, record, locale, now) {
 		link: linkOf(section.link, locale),
 	}
 	return out.title === '' || isEmptySection(out) ? null : out
+}
+
+/**
+ * The items of an optional config list.
+ *
+ * @param {object|undefined} list The config list.
+ * @param {object} record The record.
+ * @param {string} locale The reader's locale.
+ * @param {Date} now Now.
+ * @return {Array<object>} The items.
+ */
+function itemsIn(list, record, locale, now) {
+	return list ? itemsOf(list, record, locale, now) : []
+}
+
+/**
+ * The width of a section's label column, 0 when unset.
+ *
+ * @param {object} section The config section.
+ * @return {number} The width.
+ */
+function labelWidthOf(section) {
+	return Number.isInteger(section.labelWidth) ? section.labelWidth : 0
 }
 
 /**
@@ -409,7 +566,7 @@ function isEmptySection(out) {
  * @return {Array<object>} The rows that have a label and a value.
  */
 function rowsOf(section, locale, fill) {
-	return (Array.isArray(section.rows) ? section.rows : [])
+	return listOf(section.rows)
 		.map((row) => {
 			const meta = fill(row, 'meta')
 			const link = linkOf(row.link, locale)
@@ -432,7 +589,7 @@ function rowsOf(section, locale, fill) {
  * @return {Array<object>} The notes that have a title or a text.
  */
 function notesOf(section, locale, fill) {
-	return (Array.isArray(section.notes) ? section.notes : [])
+	return listOf(section.notes)
 		.map((note) => ({
 			title: fill(note, 'title'),
 			text: fill(note, 'text'),
@@ -444,13 +601,13 @@ function notesOf(section, locale, fill) {
 /**
  * The notice of a section, or null without a title.
  *
- * @param {*} notice The config notice.
+ * @param {unknown} notice The config notice.
  * @param {string} locale The reader's locale.
  * @param {function(object, string): string} fill Reads a filled text.
  * @return {object|null} The notice.
  */
 function noticeOf(notice, locale, fill) {
-	if (!notice || typeof notice !== 'object') {
+	if (!isObject(notice)) {
 		return null
 	}
 	const shaped = {
@@ -460,6 +617,31 @@ function noticeOf(notice, locale, fill) {
 		link: linkOf(notice.link, locale),
 	}
 	return shaped.title !== '' ? shaped : null
+}
+
+/**
+ * The sections of a column of the page.
+ *
+ * @param {unknown} list The config sections.
+ * @param {object} record The record.
+ * @param {string} locale The reader's locale.
+ * @param {Date} now Now.
+ * @return {Array<object>} The sections with something to show.
+ */
+function sectionsOf(list, record, locale, now) {
+	return listOf(list)
+		.map((section) => sectionOf(section, record, locale, now))
+		.filter(Boolean)
+}
+
+/**
+ * The column layout of the page.
+ *
+ * @param {object} config The portal's `detailsRecord`.
+ * @return {string} 'even' or ''.
+ */
+function columnsOf(config) {
+	return config.columns === 'even' ? 'even' : ''
 }
 
 /**
@@ -473,28 +655,20 @@ function noticeOf(notice, locale, fill) {
  * @return {object|null} Null when the portal sets no `detailsRecord`.
  */
 export function recordPage(config, record, locale = 'nl', now = new Date()) {
-	if (
-		!config
-		|| typeof config !== 'object'
-		|| !record
-		|| typeof record !== 'object'
-	) {
+	if (!isObject(config) || !isObject(record)) {
 		return null
 	}
-	const sections = (list) =>
-		(Array.isArray(list) ? list : [])
-			.map((section) => sectionOf(section, record, locale, now))
-			.filter(Boolean)
+	const sections = (list) => sectionsOf(list, record, locale, now)
 	return {
 		meta: filledFrom(textIn(config, 'meta', locale), record, locale, now),
 		title: filledFrom(textIn(config, 'title', locale), record, locale, now),
 		intro: filledFrom(textIn(config, 'intro', locale), record, locale, now),
-		actions: (Array.isArray(config.actions) ? config.actions : [])
+		actions: listOf(config.actions)
 			.map((action) => actionOf(action, locale))
 			.filter(Boolean),
 		main: sections(config.main),
 		aside: sections(config.aside),
-		columns: config.columns === 'even' ? 'even' : '',
+		columns: columnsOf(config),
 		signIns: config.signIns === true,
 	}
 }

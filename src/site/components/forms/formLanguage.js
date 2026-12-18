@@ -7,6 +7,24 @@
 // the node specs run it as a plain script.
 
 /**
+ * Whether a value is an object.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for a non-null object.
+ */
+function isObject(value) {
+	return Boolean(value) && typeof value === 'object'
+}
+
+/**
+ * @param {unknown} value The value.
+ * @return {object|null} The value when it is an object, else null.
+ */
+function objectOrNull(value) {
+	return isObject(value) ? value : null
+}
+
+/**
  * The translation for a page language: its own entry, else that of its
  * primary subtag (`en` for `en-GB`), else null.
  *
@@ -15,15 +33,11 @@
  * @return {object|null} The words for that language, or null.
  */
 function entryFor(translations, lang) {
-	if (!translations || typeof translations !== 'object') {
-		return null
-	}
 	const code = String(lang || '').toLowerCase()
-	if (code === '') {
+	if (!isObject(translations) || code === '') {
 		return null
 	}
-	const own = translations[code] || translations[code.split('-')[0]]
-	return own && typeof own === 'object' ? own : null
+	return objectOrNull(translations[code] || translations[code.split('-')[0]])
 }
 
 /**
@@ -91,17 +105,29 @@ function fieldIn(field, words) {
  * @return {object} The step.
  */
 function stepIn(step, words) {
-	if (!words || typeof words !== 'object') {
+	if (!isObject(words)) {
 		return step
 	}
 	const out = withText(step, words, ['title', 'description'])
-	if (words.note && typeof words.note === 'object') {
-		out.note = withText(step.note || {}, words.note, ['title', 'text'])
-		if (Array.isArray(words.note.items)) {
-			out.note.items = words.note.items.filter(
-				(item) => typeof item === 'string' && item !== '',
-			)
-		}
+	if (isObject(words.note)) {
+		out.note = noteIn(step.note, words.note)
+	}
+	return out
+}
+
+/**
+ * A step's note in the language: its title and text, and its items.
+ *
+ * @param {object|undefined} note The step's own note.
+ * @param {object} words The note's translated words.
+ * @return {object} The note.
+ */
+function noteIn(note, words) {
+	const out = withText(note || {}, words, ['title', 'text'])
+	if (Array.isArray(words.items)) {
+		out.items = words.items.filter(
+			(item) => typeof item === 'string' && item !== '',
+		)
 	}
 	return out
 }
@@ -133,7 +159,7 @@ function confirmationIn(confirmation, words) {
  * @return {object} The card.
  */
 function cardIn(card, words) {
-	if (!card || typeof card !== 'object' || !words || typeof words !== 'object') {
+	if (!isObject(card) || !isObject(words)) {
 		return card
 	}
 	const out = withText(card, words, ['title', 'text'])
@@ -153,16 +179,11 @@ function cardIn(card, words) {
  * @return {object} The button words.
  */
 function mergedButtons(own, words) {
-	if (!own || typeof own !== 'object' || !words || typeof words !== 'object') {
+	if (!isObject(own) || !isObject(words)) {
 		return own
 	}
 	const out = withText(own, words, ['next'])
-	if (
-		own.back
-		&& typeof own.back === 'object'
-		&& words.back
-		&& typeof words.back === 'object'
-	) {
+	if (isObject(own.back) && isObject(words.back)) {
 		out.back = withText(own.back, words.back, ['label', 'href'])
 	}
 	return out
@@ -183,17 +204,32 @@ export function inLanguage(render, lang) {
 	if (!render || !words) {
 		return render
 	}
-	const fields = words.fields || {}
-	const steps = words.steps || {}
 	const out = withText(render, words, ['formName'])
-	out.fields = (Array.isArray(render.fields) ? render.fields : []).map((field) =>
-		fieldIn(field, fields[field && field.name]),
+	out.fields = listOf(render.fields).map((field) =>
+		fieldIn(field, wordsFor(words.fields, field?.name)),
 	)
-	out.steps = (Array.isArray(render.steps) ? render.steps : []).map((step) =>
-		stepIn(step, steps[step && step.id]),
+	out.steps = listOf(render.steps).map((step) =>
+		stepIn(step, wordsFor(words.steps, step?.id)),
 	)
 	out.settings = settingsIn(render, words)
 	return out
+}
+
+/**
+ * @param {Record<string, object>|undefined} map The translated words by key.
+ * @param {string|undefined} key A field name or step id.
+ * @return {object|undefined} The words for the key.
+ */
+function wordsFor(map, key) {
+	return (map || {})[key]
+}
+
+/**
+ * @param {unknown} value The value.
+ * @return {Array} The value when it is a list, else an empty one.
+ */
+function listOf(value) {
+	return Array.isArray(value) ? value : []
 }
 
 /**

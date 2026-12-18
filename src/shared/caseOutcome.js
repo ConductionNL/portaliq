@@ -32,6 +32,14 @@ export function outcomeText(value) {
 }
 
 /**
+ * @param {object|null|undefined} declaration The server's `outcome`.
+ * @return {boolean} Whether it names the field that holds the label.
+ */
+function hasLabelField(declaration) {
+	return Boolean(declaration && typeof declaration.labelField === 'string')
+}
+
+/**
  * The outcome to show, or null.
  *
  * @param {object|undefined} caseRow The case as the screen received it.
@@ -40,21 +48,23 @@ export function outcomeText(value) {
  * @return {{label: string, description: string}|null} The label with its explanation ('' when none), or null.
  */
 export function caseOutcome(caseRow, declaration, ended) {
-	if (
-		ended !== true
-		|| !caseRow
-		|| !declaration
-		|| typeof declaration.labelField !== 'string'
-	) {
+	if (ended !== true || !caseRow || !hasLabelField(declaration)) {
 		return null
 	}
 	const label = outcomeText(caseRow[declaration.labelField])
 	if (label === '') {
 		return null
 	}
-	const description =
-		typeof declaration.descriptionField === 'string'
-			? outcomeText(caseRow[declaration.descriptionField])
-			: ''
-	return { label, description }
+	return { label, description: describedBy(caseRow, declaration) }
+}
+
+/**
+ * @param {object} caseRow The case.
+ * @param {object} declaration The server's `outcome`.
+ * @return {string} The explanation the declared field holds, '' for none.
+ */
+function describedBy(caseRow, declaration) {
+	return typeof declaration.descriptionField === 'string'
+		? outcomeText(caseRow[declaration.descriptionField])
+		: ''
 }

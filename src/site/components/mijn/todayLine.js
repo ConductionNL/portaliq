@@ -51,16 +51,42 @@ function sameDay(a, b) {
 export function nextToday(rows, next, now) {
 	let found = null
 	for (const row of Array.isArray(rows) ? rows : []) {
-		const start = momentOf(row?.[next.startField])
-		const title = String(row?.[next.titleField] ?? '').trim()
-		if (!start || title === '' || start < now || !sameDay(start, now)) {
-			continue
-		}
-		if (!found || start < found.start) {
-			found = { start, title }
+		const candidate = laterToday(row, next, now)
+		if (isEarlier(candidate, found)) {
+			found = candidate
 		}
 	}
 	return found
+}
+
+/**
+ * @param {{start: Date}|null} candidate An item.
+ * @param {{start: Date}|null} found The earliest item so far.
+ * @return {boolean} Whether the candidate exists and starts before the one found.
+ */
+function isEarlier(candidate, found) {
+	return Boolean(candidate) && (!found || candidate.start < found.start)
+}
+
+/**
+ * @param {object} row One row.
+ * @param {{startField: string, titleField: string}} next The block's `next`.
+ * @param {Date} now The site's clock.
+ * @return {{start: Date, title: string}|null} The row as an item, null unless it starts later today and has a title.
+ */
+function laterToday(row, next, now) {
+	const start = momentOf(row?.[next.startField])
+	const title = String(row?.[next.titleField] ?? '').trim()
+	return title !== '' && startsLaterToday(start, now) ? { start, title } : null
+}
+
+/**
+ * @param {Date|null} start A row's start.
+ * @param {Date} now The site's clock.
+ * @return {boolean} Whether it is a moment not before now, on the same day.
+ */
+function startsLaterToday(start, now) {
+	return Boolean(start) && start >= now && sameDay(start, now)
 }
 
 /**
@@ -80,22 +106,42 @@ export function nextToday(rows, next, now) {
 export function todayValues(record, block, loaded, now, locale) {
 	const out = {}
 	if (record && block?.status) {
-		const chip = cardStatus(record, block.status, loaded.statusRows, now)
-		if (chip && chip.text) {
-			out.today = chip.text
-			out.todayTone = chip.tone
-		}
+		Object.assign(out, statusValues(record, block, loaded, now))
 	}
 	if (record && block?.next) {
-		const item = nextToday(loaded.nextRows, block.next, now)
-		if (item) {
-			out.nextTime = new Intl.DateTimeFormat(formatTag(locale), {
-				hour: '2-digit',
-				minute: '2-digit',
-				hourCycle: 'h23',
-			}).format(item.start)
-			out.nextTitle = item.title
-		}
+		Object.assign(out, nextValues(loaded.nextRows, block.next, now, locale))
 	}
 	return out
+}
+
+/**
+ * @param {object} record The open record.
+ * @param {object} block The text block.
+ * @param {object} loaded The loaded rows.
+ * @param {Date} now The site's clock.
+ * @return {{today?: string, todayTone?: string}} The values, none without a status text.
+ */
+function statusValues(record, block, loaded, now) {
+	const chip = cardStatus(record, block.status, loaded.statusRows, now)
+	return chip && chip.text ? { today: chip.text, todayTone: chip.tone } : {}
+}
+
+/**
+ * @param {Array<object>} rows The next collection's rows.
+ * @param {{startField: string, titleField: string}} next The block's `next`.
+ * @param {Date} now The site's clock.
+ * @param {string} locale The page language.
+ * @return {{nextTime?: string, nextTitle?: string}} The values, none when nothing comes next today.
+ */
+function nextValues(rows, next, now, locale) {
+	const item = nextToday(rows, next, now)
+	if (!item) {
+		return {}
+	}
+	const nextTime = new Intl.DateTimeFormat(formatTag(locale), {
+		hour: '2-digit',
+		minute: '2-digit',
+		hourCycle: 'h23',
+	}).format(item.start)
+	return { nextTime, nextTitle: item.title }
 }

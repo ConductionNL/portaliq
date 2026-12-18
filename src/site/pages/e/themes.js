@@ -24,6 +24,9 @@ export const PRODUCT_LIMIT = 3
 /** Where a tagged collection goes on the theme page, by its kind; any other kind lists as tasks. */
 const BUCKETS = { products: 'products', cases: 'cases' }
 
+/** The states of a portal task that leave nothing to do. */
+const DONE_TASK_STATES = ['completed', 'cancelled', 'terminated', 'closed']
+
 /**
  * What a theme gathers: the tasks, products, cases and actions of every
  * contribution that tagged themselves with its slug. The server already
@@ -39,20 +42,47 @@ const BUCKETS = { products: 'products', cases: 'cases' }
 export function gather(slug, contributions) {
 	const out = { tasks: [], products: [], cases: [], actions: [] }
 	for (const contribution of Array.isArray(contributions) ? contributions : []) {
-		const app = String(contribution?.app || '')
-		for (const collection of contribution?.collections || []) {
-			if (collection?.theme !== slug) {
-				continue
-			}
-			out[BUCKETS[collection.kind] || 'tasks'].push({ app, collection })
-		}
-		for (const action of contribution?.actions || []) {
-			if (action?.theme === slug) {
-				out.actions.push({ app, action })
-			}
-		}
+		gatherFrom(out, slug, contribution)
 	}
 	return out
+}
+
+/**
+ * Adds one contribution's collections and actions of a theme to the gathered.
+ *
+ * @param {object} out The gathered buckets.
+ * @param {string} slug The theme.
+ * @param {object} contribution One contribution.
+ */
+function gatherFrom(out, slug, contribution) {
+	const app = String(contribution?.app || '')
+	for (const collection of themed(contribution?.collections, slug)) {
+		out[bucketOf(collection)].push({ app, collection })
+	}
+	for (const action of themed(contribution?.actions, slug)) {
+		out.actions.push({ app, action })
+	}
+}
+
+/**
+ * The entries of a list that belong to a theme.
+ *
+ * @param {Array<object>|undefined} list Collections or actions.
+ * @param {string} slug The theme.
+ * @return {Array<object>} The entries tagged with the theme.
+ */
+function themed(list, slug) {
+	return (list || []).filter((entry) => entry?.theme === slug)
+}
+
+/**
+ * The bucket a collection is gathered into.
+ *
+ * @param {object} collection The collection.
+ * @return {string} 'products', 'cases' or 'tasks'.
+ */
+function bucketOf(collection) {
+	return BUCKETS[collection.kind] || 'tasks'
 }
 
 /**
@@ -125,24 +155,54 @@ function metaParts(row, collection) {
 	const days = [collection?.validFromField, collection?.validUntilField]
 	return (collection?.metaFields || [])
 		.filter((field) => !days.includes(field))
-		.map((field) => {
-			const value = String(row?.[field] ?? '').trim()
-			if (value === '') {
-				return ''
-			}
-			const config = collection.fieldConfigs?.[field] || {}
-			const shown = shownValue(value, config)
-			// A template writes the value inside its own words ("Nog {value}
-			// bezoekersuren over", board ThemeOverview) in place of the label.
-			if (
-				typeof config.template === 'string'
-				&& config.template.includes('{value}')
-			) {
-				return config.template.replace('{value}', shown).trim()
-			}
-			return `${metaLabel(collection, field)} ${shown}`.trim()
-		})
+		.map((field) => metaPart(row, collection, field))
 		.filter(Boolean)
+}
+
+/**
+ * Whether a field config holds a template with a `{value}` slot.
+ *
+ * @param {object} config The field's `fieldConfigs` entry.
+ * @return {boolean} True when it has one.
+ */
+function hasValueTemplate(config) {
+	return (
+		typeof config?.template === 'string' && config.template.includes('{value}')
+	)
+}
+
+/**
+ * One meta field of a product row, after its label, or '' without a value.
+ *
+ * @param {object} row The product row.
+ * @param {object} collection The products collection.
+ * @param {string} field The meta field.
+ * @return {string} The part.
+ */
+function metaPart(row, collection, field) {
+	const value = String(row?.[field] ?? '').trim()
+	if (value === '') {
+		return ''
+	}
+	const config = collection.fieldConfigs?.[field] || {}
+	const shown = shownValue(value, config)
+	// A template writes the value inside its own words ("Nog {value}
+	// bezoekersuren over", board ThemeOverview) in place of the label.
+	if (hasValueTemplate(config)) {
+		return config.template.replace('{value}', shown).trim()
+	}
+	return `${metaLabel(collection, field)} ${shown}`.trim()
+}
+
+/**
+ * Whether a value is an amount in euros.
+ *
+ * @param {object} config The field's `fieldConfigs` entry.
+ * @param {string} text The value as text.
+ * @return {boolean} True for a finite number in an `eur` field.
+ */
+function isAmount(config, text) {
+	return config?.format === 'eur' && text !== '' && Number.isFinite(Number(text))
 }
 
 /**
@@ -159,7 +219,7 @@ export function shownValue(value, config, locale = 'nl') {
 	if (config?.format === 'nl-licence-plate') {
 		return plateWithDashes(text)
 	}
-	if (config?.format === 'eur' && text !== '' && Number.isFinite(Number(text))) {
+	if (isAmount(config, text)) {
 		return new Intl.NumberFormat(formatTag(locale), {
 			style: 'currency',
 			currency: 'EUR',
@@ -201,12 +261,34 @@ export function productView(row, reading) {
  * @return {{id: string, title: string}} The product's id and title.
  */
 function productIdentity(row, collection) {
-	return {
-		id: String(row?.id ?? row?.uuid ?? ''),
-		title: String(
-			row?.[collection?.titleField] ?? row?.title ?? row?.name ?? '',
-		),
-	}
+	const source = row ?? {}
+	const title = firstDefined(
+		source[collection?.titleField],
+		source.title,
+		source.name,
+	)
+	return { id: rowId(row), title }
+}
+
+/**
+ * The first of some values that is neither null nor undefined, as text.
+ *
+ * @param {...unknown} values The values.
+ * @return {string} The text, '' when none is set.
+ */
+function firstDefined(...values) {
+	const found = values.find((value) => value !== undefined && value !== null)
+	return String(found ?? '')
+}
+
+/**
+ * The id of a row: its `id`, else its `uuid`.
+ *
+ * @param {object} row The row.
+ * @return {string} The id, '' when none.
+ */
+function rowId(row) {
+	return firstDefined(row?.id, row?.uuid)
 }
 
 /**
@@ -296,6 +378,18 @@ export function countLine(count, collection, t) {
 }
 
 /**
+ * How each `when` operator compares a row's value (as text) with the wanted one.
+ *
+ * @type {Object<string, function(string, unknown): boolean>}
+ */
+const WHEN_OPS = {
+	eq: (value, wanted) => value === String(wanted),
+	neq: (value, wanted) => value !== String(wanted),
+	in: (value, wanted) =>
+		Array.isArray(wanted) && wanted.map(String).includes(value),
+}
+
+/**
  * Whether an action's `when` holds for one row.
  *
  * @param {{field: string, op: string, value: *}|undefined} when The condition.
@@ -308,20 +402,9 @@ export function whenHolds(when, row) {
 	if (!when || typeof when !== 'object') {
 		return true
 	}
-	const value = row?.[when.field]
-	if (when.op === 'eq') {
-		return String(value) === String(when.value)
-	}
-	if (when.op === 'neq') {
-		return String(value) !== String(when.value)
-	}
-	if (when.op === 'in') {
-		return (
-			Array.isArray(when.value)
-			&& when.value.map(String).includes(String(value))
-		)
-	}
-	return false
+	const value = String(row?.[when.field])
+	const test = WHEN_OPS[when.op]
+	return test ? test(value, when.value) : false
 }
 
 /**
@@ -437,31 +520,65 @@ export function themesToList(themes) {
  * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
  */
 export function themeCaseViews(rows, collection, reading) {
-	return runningCaseRows(rows, collection).map((row) => {
-		const id = String(row.id ?? row.uuid ?? '')
-		const card = caseCard(row, collection, {
-			...reading,
-			steps: reading?.steps?.[id] || null,
-		})
-		const waits = Boolean(card.yourTurn && card.turn)
-		return {
-			id,
-			title: card.title,
-			number: card.number || '',
-			status: waits ? card.turn : card.status,
-			tone: waits ? 'warning' : 'info',
-			line: [
-				card.number ? `${card.numberLabel} ${card.number}` : '',
-				card.position
-					? reading.tr('step {current} of {total}', card.position)
-					: '',
-				waits ? '' : card.turn,
-			]
-				.filter((part) => typeof part === 'string' && part !== '')
-				.join(' · '),
-			dueDay: card.dueDay,
-		}
+	return runningCaseRows(rows, collection).map((row) =>
+		themeCaseView(row, collection, reading),
+	)
+}
+
+/**
+ * The line under a case's title: its number, where it stands, whose turn it is.
+ *
+ * @param {object} card The case card.
+ * @param {boolean} waits Whether the case waits on the resident.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @return {string} The line.
+ */
+function caseLine(card, waits, tr) {
+	return [
+		card.number ? `${card.numberLabel} ${card.number}` : '',
+		card.position ? tr('step {current} of {total}', card.position) : '',
+		waits ? '' : card.turn,
+	]
+		.filter((part) => typeof part === 'string' && part !== '')
+		.join(' · ')
+}
+
+/**
+ * The status and tone a case is drawn with.
+ *
+ * @param {object} card The case card.
+ * @param {boolean} waits Whether the case waits on the resident.
+ * @return {{status: string, tone: string}} The status and its tone.
+ */
+function turnShown(card, waits) {
+	return waits
+		? { status: card.turn, tone: 'warning' }
+		: { status: card.status, tone: 'info' }
+}
+
+/**
+ * One running case as the board draws it.
+ *
+ * @param {object} row The case row.
+ * @param {object} collection The `cases` collection.
+ * @param {object} reading The reading, see `themeCaseViews`.
+ * @return {object} The case view.
+ */
+function themeCaseView(row, collection, reading) {
+	const id = rowId(row)
+	const card = caseCard(row, collection, {
+		...reading,
+		steps: reading?.steps?.[id] || null,
 	})
+	const waits = Boolean(card.yourTurn && card.turn)
+	return {
+		id,
+		title: card.title,
+		number: card.number || '',
+		...turnShown(card, waits),
+		line: caseLine(card, waits, reading.tr),
+		dueDay: card.dueDay,
+	}
 }
 
 /**
@@ -582,36 +699,58 @@ export function taskFields(collection) {
  */
 export function taskView(row, collection, locale = 'nl') {
 	const fields = taskFields(collection)
-	const text = (value) =>
-		value === null || value === undefined ? '' : String(value)
-	const subtitles = Array.isArray(collection?.subtitleFields)
-		? collection.subtitleFields
-		: []
 	return {
-		title: text(row?.[fields.title] ?? row?.title ?? row?.name),
-		sub: subtitles
+		title: firstDefined(row?.[fields.title], row?.title, row?.name),
+		sub: subtitleFieldsOf(collection)
 			.map((field) => [field, row?.[field]])
-			.filter(
-				([, value]) =>
-					(typeof value === 'string' && value.trim() !== '')
-					|| typeof value === 'number',
-			)
-			.map(([field, value]) => {
-				const shown = shownValue(
-					value,
-					collection?.fieldConfigs?.[field],
-					locale,
-				)
-				// A template writes the value inside its own words: dossiq's case
-				// number reads "zaak 2026-0061" (board ThemeOverview).
-				const template = collection?.fieldConfigs?.[field]?.template
-				return typeof template === 'string' && template.includes('{value}')
-					? template.replace('{value}', shown).trim()
-					: shown
-			})
+			.filter(([, value]) => isSubtitleValue(value))
+			.map(([field, value]) => subtitlePart(field, value, collection, locale))
 			.join(', '),
-		due: fields.due ? text(row?.[fields.due]) : '',
+		due: fields.due ? firstDefined(row?.[fields.due]) : '',
 	}
+}
+
+/**
+ * The subtitle fields a collection configures.
+ *
+ * @param {object} collection The collection.
+ * @return {Array<string>} The fields.
+ */
+function subtitleFieldsOf(collection) {
+	const fields = collection?.subtitleFields
+	return Array.isArray(fields) ? fields : []
+}
+
+/**
+ * Whether a subtitle field's value holds text or a number.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True when it can be written.
+ */
+function isSubtitleValue(value) {
+	return (
+		(typeof value === 'string' && value.trim() !== '')
+		|| typeof value === 'number'
+	)
+}
+
+/**
+ * One subtitle value, inside its field's template when it has one.
+ *
+ * @param {string} field The field.
+ * @param {unknown} value The value.
+ * @param {object} collection The collection.
+ * @param {string} locale The page language.
+ * @return {string} The part.
+ */
+function subtitlePart(field, value, collection, locale) {
+	const config = collection?.fieldConfigs?.[field]
+	const shown = shownValue(value, config, locale)
+	// A template writes the value inside its own words: dossiq's case
+	// number reads "zaak 2026-0061" (board ThemeOverview).
+	return hasValueTemplate(config)
+		? config.template.replace('{value}', shown).trim()
+		: shown
 }
 
 /**
@@ -713,27 +852,78 @@ export function themeYourTurn(entry, contributions) {
 		(candidate) => candidate?.app === entry.app,
 	)
 	const collections = contribution?.collections || []
-	const sameData = (name) => {
-		const target = collections.find((candidate) => candidate?.id === name)
-		return (
-			Boolean(target)
-			&& target.register === entry.collection.register
-			&& target.schema === entry.collection.schema
+	const sameData = (name) =>
+		readsSameData(
+			collections.find((candidate) => candidate?.id === name),
+			entry.collection,
 		)
-	}
-	const turns = new Set()
-	for (const page of contribution?.pages || []) {
-		for (const block of page?.blocks || []) {
-			if (
-				block?.type === 'cases'
-				&& Array.isArray(block.yourTurn)
-				&& sameData(block.collection)
-			) {
-				block.yourTurn.forEach((value) => turns.add(String(value)))
-			}
-		}
-	}
-	return [...turns]
+	const pages = contribution?.pages || []
+	return [...new Set(pages.flatMap((page) => turnValuesIn(page, sameData)))]
+}
+
+/**
+ * The turn values the `cases` blocks of a page declare over the same data.
+ *
+ * @param {object} page The page.
+ * @param {function(string): boolean} sameData Whether a collection reads the same data.
+ * @return {Array<string>} The turn values.
+ */
+function turnValuesIn(page, sameData) {
+	return (page?.blocks || [])
+		.filter((block) => isTurnBlock(block, sameData))
+		.flatMap((block) => block.yourTurn.map(String))
+}
+
+/**
+ * Whether a collection reads the same register and schema as another.
+ *
+ * @param {object|undefined} target The collection to test.
+ * @param {object} collection The theme collection.
+ * @return {boolean} True when both read the same data.
+ */
+function readsSameData(target, collection) {
+	return (
+		Boolean(target)
+		&& target.register === collection.register
+		&& target.schema === collection.schema
+	)
+}
+
+/**
+ * Whether a block is a `cases` block with turn values over the same data.
+ *
+ * @param {object} block The block.
+ * @param {function(string): boolean} sameData Whether a collection reads the same data.
+ * @return {boolean} True when its `yourTurn` applies.
+ */
+function isTurnBlock(block, sameData) {
+	return (
+		block?.type === 'cases'
+		&& Array.isArray(block.yourTurn)
+		&& sameData(block.collection)
+	)
+}
+
+/**
+ * Whether a task belongs to a listed case and is not done.
+ *
+ * @param {object} task The task.
+ * @param {Map<string, string>} titles The listed cases' lines by id.
+ * @return {boolean} True for an open task of a listed case.
+ */
+function isOpenTaskOf(task, titles) {
+	const object = firstDefined(task?.objectUuid, task?.object)
+	return Boolean(task?.uuid) && titles.has(object) && !isDoneTask(task)
+}
+
+/**
+ * Whether a portal task is in a state that leaves nothing to do.
+ *
+ * @param {object} task The task.
+ * @return {boolean} True for a finished task.
+ */
+function isDoneTask(task) {
+	return DONE_TASK_STATES.includes(String(task.state || '').toLowerCase())
 }
 
 /**
@@ -774,9 +964,6 @@ export function recordRoute(entry, id, contributions) {
 		: ''
 }
 
-/** The states of a portal task that leave nothing to do. */
-const DONE_TASK_STATES = ['completed', 'cancelled', 'terminated', 'closed']
-
 /**
  * The resident's open portal tasks on the theme's running cases, as task
  * rows: a portal task (such as "Stuur een kopie van uw ID-bewijs") belongs to
@@ -809,14 +996,7 @@ export function themePortalTasks(tasks, cases, tr = null) {
 			.map((item) => [String(item.id), line(item)]),
 	)
 	return (Array.isArray(tasks) ? tasks : [])
-		.filter((task) => {
-			const object = String(task?.objectUuid ?? task?.object ?? '')
-			return (
-				task?.uuid
-				&& titles.has(object)
-				&& !DONE_TASK_STATES.includes(String(task.state || '').toLowerCase())
-			)
-		})
+		.filter((task) => isOpenTaskOf(task, titles))
 		.map((task) => ({
 			key: `portal-task:${task.uuid}`,
 			uuid: String(task.uuid),

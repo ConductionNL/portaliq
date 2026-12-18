@@ -142,10 +142,18 @@ function newestPerService(rows, wanted) {
  * @return {boolean} Whether it counts.
  */
 function belongsTo(row, wanted) {
-	if (!row || typeof row.service !== 'string' || row.service === '') {
+	if (!isServiceRow(row)) {
 		return false
 	}
 	return wanted === '' || String(row.environment ?? '') === wanted
+}
+
+/**
+ * @param {object} row The check row.
+ * @return {boolean} Whether it names a service.
+ */
+function isServiceRow(row) {
+	return Boolean(row) && typeof row.service === 'string' && row.service !== ''
 }
 
 /**
@@ -219,27 +227,44 @@ export function checkTime(value, locale, now) {
  * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-the-health-of-each-service-and-when-it-was-last-checked-req-ces-003
  */
 export function healthItems(checks, tr, locale, now) {
-	return checks.map((row) => {
-		const state = checkState(row, now)
-		const own = typeof row.text === 'string' ? row.text.trim() : ''
-		let text = tr(STATE_TEXTS[state])
-		if (isStale(row, now)) {
-			text = tr('Not available right now.')
-		} else if (own !== '') {
-			text = own
-		}
-		return {
-			key: row.service,
-			name: SERVICE_NAMES[row.service]
-				? tr(SERVICE_NAMES[row.service])
-				: row.service,
-			state,
-			tone: TONES[state],
-			text,
-			time: checkTime(row.checkedAt, locale, now),
-			datetime: toTime(row.checkedAt)?.toISOString() ?? '',
-		}
-	})
+	return checks.map((row) => healthItem(row, tr, locale, now))
+}
+
+/**
+ * @param {object} row One check.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @param {string} locale A BCP 47 tag.
+ * @param {Date} now The moment of reading.
+ * @return {object} The service's row.
+ */
+function healthItem(row, tr, locale, now) {
+	const state = checkState(row, now)
+	return {
+		key: row.service,
+		name: SERVICE_NAMES[row.service]
+			? tr(SERVICE_NAMES[row.service])
+			: row.service,
+		state,
+		tone: TONES[state],
+		text: stateText(row, state, tr, now),
+		time: checkTime(row.checkedAt, locale, now),
+		datetime: toTime(row.checkedAt)?.toISOString() ?? '',
+	}
+}
+
+/**
+ * @param {object} row One check.
+ * @param {string} state Its state.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @param {Date} now The moment of reading.
+ * @return {string} The words: stale, else its own text, else the state's.
+ */
+function stateText(row, state, tr, now) {
+	if (isStale(row, now)) {
+		return tr('Not available right now.')
+	}
+	const own = typeof row.text === 'string' ? row.text.trim() : ''
+	return own !== '' ? own : tr(STATE_TEXTS[state])
 }
 
 /**
@@ -296,10 +321,16 @@ export function healthSummary(items, tr) {
 export function lastCheck(checks) {
 	let newest = null
 	for (const row of checks) {
-		const time = toTime(row.checkedAt)
-		if (time !== null && (newest === null || time > newest)) {
-			newest = time
-		}
+		newest = laterOf(newest, toTime(row.checkedAt))
 	}
 	return newest === null ? '' : newest.toISOString()
+}
+
+/**
+ * @param {Date|null} newest The latest so far.
+ * @param {Date|null} time A candidate.
+ * @return {Date|null} The later of the two.
+ */
+function laterOf(newest, time) {
+	return time !== null && (newest === null || time > newest) ? time : newest
 }

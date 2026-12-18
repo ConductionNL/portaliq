@@ -117,10 +117,7 @@ export function transitionsForStatus(status) {
  */
 export function groupUsages(rows) {
 	const groups = new Map()
-	for (const row of Array.isArray(rows) ? rows : []) {
-		if (!row || typeof row !== 'object' || !row.id) {
-			continue
-		}
+	for (const row of (Array.isArray(rows) ? rows : []).filter(isUsage)) {
 		const app = String(row.app || '')
 		if (!groups.has(app)) {
 			groups.set(app, [])
@@ -128,8 +125,26 @@ export function groupUsages(rows) {
 		groups.get(app).push(row)
 	}
 	return [...groups.entries()]
-		.sort(([a], [b]) =>
-			a === 'portaliq' ? -1 : b === 'portaliq' ? 1 : a.localeCompare(b),
-		)
+		.sort(([a], [b]) => byApp(a, b))
 		.map(([app, items]) => ({ app, items }))
+}
+
+/**
+ * @param {*} row A usage payload.
+ * @return {boolean} Whether it is an object with an id.
+ */
+function isUsage(row) {
+	return Boolean(row && typeof row === 'object' && row.id)
+}
+
+/**
+ * @param {string} a An app.
+ * @param {string} b Another app.
+ * @return {number} Portaliq first, the rest by name.
+ */
+function byApp(a, b) {
+	if (a === 'portaliq' || b === 'portaliq') {
+		return a === 'portaliq' ? -1 : 1
+	}
+	return a.localeCompare(b)
 }

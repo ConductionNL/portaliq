@@ -19,6 +19,18 @@ import { formatProblem } from './formats.js'
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/
 
 /**
+ * Whether a number lies between two limits, both included.
+ *
+ * @param {number} n The number.
+ * @param {number} low The lowest allowed.
+ * @param {number} high The highest allowed.
+ * @return {boolean} True when it does.
+ */
+function isInRange(n, low, high) {
+	return n >= low && n <= high
+}
+
+/**
  * Whether three numbers make a real calendar date.
  *
  * @param {number} day The day.
@@ -27,10 +39,21 @@ const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/
  * @return {boolean} True for a date that exists.
  */
 function realDate(day, month, year) {
-	if (year < 1000 || year > 9999 || month < 1 || month > 12 || day < 1) {
+	if (!isInRange(year, 1000, 9999) || !isInRange(month, 1, 12) || day < 1) {
 		return false
 	}
 	const date = new Date(Date.UTC(year, month - 1, day))
+	return isSameDay(date, { day, month, year })
+}
+
+/**
+ * Whether a UTC date is the day, month and year given (no roll-over).
+ *
+ * @param {Date} date The date.
+ * @param {{day: number, month: number, year: number}} wanted The day, the month (1 to 12) and the year.
+ * @return {boolean} True when it is.
+ */
+function isSameDay(date, { day, month, year }) {
 	return (
 		date.getUTCFullYear() === year
 		&& date.getUTCMonth() === month - 1
@@ -411,13 +434,24 @@ export function summaryHeadingOf(failed, text) {
 export function plainFieldErrors(fields, values, text = DUTCH) {
 	const errors = {}
 	for (const field of Array.isArray(fields) ? fields : []) {
-		const value = String((values || {})[field.name] ?? '').trim()
+		const value = trimmedValue(values, field.name)
 		const problem = plainFieldProblem(field, { value, text })
 		if (problem) {
 			errors[field.name] = problem
 		}
 	}
 	return errors
+}
+
+/**
+ * The typed value of a field, trimmed; '' when it has none.
+ *
+ * @param {Record<string, string>|null} values The values per field name.
+ * @param {string} name The field name.
+ * @return {string} The value.
+ */
+function trimmedValue(values, name) {
+	return String((values || {})[name] ?? '').trim()
 }
 
 /**
@@ -555,6 +589,55 @@ function dayWords(ask) {
 }
 
 /**
+ * @param {unknown} options The field's options.
+ * @return {{timed: Array<{option: object, at: Date}>, loose: Array<object>}} The options with a readable start, and those without.
+ */
+function splitTimed(options) {
+	const timed = []
+	const loose = []
+	for (const option of Array.isArray(options) ? options : []) {
+		const at = startOf(option)
+		if (at) {
+			timed.push({ option, at })
+		} else if (option) {
+			loose.push(option)
+		}
+	}
+	return { timed, loose }
+}
+
+/**
+ * @param {object|null} option An option.
+ * @return {Date|null} Its start, or null when it has no readable `startsAt`.
+ */
+function startOf(option) {
+	if (typeof option?.startsAt !== 'string') {
+		return null
+	}
+	const at = new Date(option.startsAt)
+	return Number.isNaN(at.getTime()) ? null : at
+}
+
+/**
+ * Timed options in start order, grouped under the day they fall on.
+ *
+ * @param {Array<{option: object, at: Date}>} timed The options with their start.
+ * @param {string} lang The site's language.
+ * @return {Array<{key: string, label: string, times: Array<object>}>} The days.
+ */
+function groupByDay(timed, lang) {
+	const days = []
+	for (const { option, at } of [...timed].sort((a, b) => a.at - b.at)) {
+		const key = localIso(at)
+		if (days.length === 0 || days[days.length - 1].key !== key) {
+			days.push({ key, label: fullDate(at, lang), times: [] })
+		}
+		days[days.length - 1].times.push(timeOf(option, clockTime(at, lang)))
+	}
+	return days
+}
+
+/**
  * A field's timed options grouped under the day they fall on, days and times
  * in start order (`widget: timeChoices`). Each day reads as its weekday, day
  * and month ("Dinsdag 13 oktober"), each time as its hour and minute in the
@@ -568,26 +651,8 @@ function dayWords(ask) {
  */
 export function timeDays(options, locale) {
 	const lang = locale || 'nl'
-	const timed = []
-	const loose = []
-	for (const option of Array.isArray(options) ? options : []) {
-		const at =
-			typeof option?.startsAt === 'string' ? new Date(option.startsAt) : null
-		if (at && !Number.isNaN(at.getTime())) {
-			timed.push({ option, at })
-		} else if (option) {
-			loose.push(option)
-		}
-	}
-	timed.sort((a, b) => a.at - b.at)
-	const days = []
-	for (const { option, at } of timed) {
-		const key = localIso(at)
-		if (days.length === 0 || days[days.length - 1].key !== key) {
-			days.push({ key, label: fullDate(at, lang), times: [] })
-		}
-		days[days.length - 1].times.push(timeOf(option, clockTime(at, lang)))
-	}
+	const { timed, loose } = splitTimed(options)
+	const days = groupByDay(timed, lang)
 	if (loose.length > 0) {
 		days.push({
 			key: '',
@@ -699,6 +764,17 @@ export function choiceSplit(options, choiceOptions) {
 }
 
 /**
+ * The highest count a stepper allows.
+ *
+ * @param {number} max The declared highest count.
+ * @param {number} low The lowest count.
+ * @return {number} The declared one when it is usable, else 99 at least.
+ */
+function highestCount(max, low) {
+	return Number.isInteger(max) && max >= low ? max : Math.max(low, 99)
+}
+
+/**
  * The value a count stepper sends: a whole number between `min` and `max`.
  * An empty or unreadable value becomes `min`.
  *
@@ -711,12 +787,24 @@ export function choiceSplit(options, choiceOptions) {
  */
 export function countValue(value, min, max) {
 	const low = Number.isInteger(min) ? min : 1
-	const high = Number.isInteger(max) && max >= low ? max : Math.max(low, 99)
+	const high = highestCount(max, low)
 	const n = Number.parseInt(String(value ?? '').trim(), 10)
 	if (Number.isNaN(n)) {
 		return String(low)
 	}
 	return String(Math.min(high, Math.max(low, n)))
+}
+
+/**
+ * The unit in the form that fits a count.
+ *
+ * @param {{one?: string, other?: string}|null} unit The unit in its two forms.
+ * @param {number} n The count.
+ * @return {string|undefined} The word.
+ */
+function unitWord(unit, n) {
+	const forms = unit && typeof unit === 'object' ? unit : {}
+	return n === 1 ? forms.one : forms.other
 }
 
 /**
@@ -732,15 +820,22 @@ export function countValue(value, min, max) {
  */
 export function countLine(value, unit, priceLabel) {
 	const n = Number.parseInt(String(value ?? ''), 10)
-	const forms = unit && typeof unit === 'object' ? unit : {}
-	const word = n === 1 ? forms.one : forms.other
-	if (Number.isNaN(n) || typeof word !== 'string' || word === '') {
+	const word = unitWord(unit, n)
+	if (Number.isNaN(n) || !isFilledText(word)) {
 		return ''
 	}
 	const line = `${n} ${word}`
-	return typeof priceLabel === 'string' && priceLabel !== ''
-		? `${line} × ${priceLabel}`
-		: line
+	return isFilledText(priceLabel) ? `${line} × ${priceLabel}` : line
+}
+
+/**
+ * Whether a value is a string with something in it.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for a non-empty string.
+ */
+function isFilledText(value) {
+	return typeof value === 'string' && value !== ''
 }
 
 /**
@@ -789,23 +884,44 @@ export function showsChoiceCards(field) {
 export function choiceCardOptions(field) {
 	const options = field && Array.isArray(field.options) ? field.options : []
 	const lines = (field && field.optionDescriptions) || {}
-	return options.map((option) => {
-		if (option !== null && typeof option === 'object') {
-			const value = String(option.value ?? '')
-			return {
-				...option,
-				value,
-				label: String(option.label ?? value),
-				description: String(option.description ?? lines[value] ?? ''),
-			}
-		}
-		const value = String(option)
-		return {
-			value,
-			label: optionLabel(field, value),
-			description: typeof lines[value] === 'string' ? lines[value] : '',
-		}
-	})
+	return options.map((option) => choiceCard(field, option, lines))
+}
+
+/**
+ * One option of a choice field as a card.
+ *
+ * @param {object} field One declared form field.
+ * @param {unknown} option A plain value or an object `{value, label, description}`.
+ * @param {Record<string, string>} lines The field's `optionDescriptions`.
+ * @return {{value: string, label: string, description: string}} The card.
+ */
+function choiceCard(field, option, lines) {
+	if (option !== null && typeof option === 'object') {
+		return objectCard(option, lines)
+	}
+	const value = String(option)
+	return {
+		value,
+		label: optionLabel(field, value),
+		description: typeof lines[value] === 'string' ? lines[value] : '',
+	}
+}
+
+/**
+ * An option given as an object `{value, label, description}` as a card.
+ *
+ * @param {object} option The option.
+ * @param {Record<string, string>} lines The field's `optionDescriptions`.
+ * @return {object} The card.
+ */
+function objectCard(option, lines) {
+	const value = String(option.value ?? '')
+	return {
+		...option,
+		value,
+		label: String(option.label ?? value),
+		description: String(option.description ?? lines[value] ?? ''),
+	}
 }
 
 /**

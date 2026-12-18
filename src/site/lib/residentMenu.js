@@ -197,7 +197,17 @@ export function badgeRows(entry, recordRows) {
 	if (!Array.isArray(rows)) {
 		return null
 	}
-	const where = entry.page.badge.where
+	return rowsWhere(rows, entry.page.badge.where)
+}
+
+/**
+ * The rows whose fields hold one of the listed values.
+ *
+ * @param {Array<object>} rows The rows.
+ * @param {object|undefined} where The wanted values by field.
+ * @return {Array<object>} The matching rows, all when there is no filter.
+ */
+function rowsWhere(rows, where) {
 	if (!where || typeof where !== 'object') {
 		return rows
 	}
@@ -266,27 +276,8 @@ const NAMES = new WeakMap()
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-leave-items-out-of-the-resident-menu
  */
 export function residentMenuGroups(nav, menu) {
-	const {
-		t,
-		unread,
-		hrefFor,
-		recordRows = {},
-		layout = null,
-		leaveOut = null,
-		openTasks = 0,
-		locale = '',
-	} = menu
-	const ctx = {
-		entries: Array.isArray(nav) ? nav : [],
-		t,
-		unread,
-		hrefFor,
-		recordRows,
-		openTasks,
-		area: menu.area,
-		themeCases: menu.themeCases || {},
-		named: namesIn(layout),
-	}
+	const { t, hrefFor, layout = null, leaveOut = null, locale = '' } = menu
+	const ctx = menuContext(nav, menu)
 	// Left-out items go first: a name is only made distinct ("Mijn afspraken
 	// (Mijn project)") against an item that is still in the menu.
 	const groups = withoutLeftOut(
@@ -300,6 +291,28 @@ export function residentMenuGroups(nav, menu) {
 		hrefFor,
 		locale,
 	})
+}
+
+/**
+ * What every default group reads: the entries, the words and the known rows.
+ *
+ * @param {Array<object>} nav The navigation entries.
+ * @param {object} menu The menu settings.
+ * @return {object} The context.
+ */
+function menuContext(nav, menu) {
+	const { recordRows = {}, openTasks = 0, layout = null } = menu
+	return {
+		entries: Array.isArray(nav) ? nav : [],
+		t: menu.t,
+		unread: menu.unread,
+		hrefFor: menu.hrefFor,
+		recordRows,
+		openTasks,
+		area: menu.area,
+		themeCases: menu.themeCases || {},
+		named: namesIn(layout),
+	}
 }
 
 /**
@@ -419,6 +432,30 @@ function withRunningCases(item, entry, ctx) {
 }
 
 /**
+ * Whether a page names the menu group it belongs to.
+ *
+ * @param {object} entry The navigation entry.
+ * @return {boolean} True with a non-empty group name.
+ */
+function hasDeclaredGroup(entry) {
+	return typeof entry.page?.group === 'string' && entry.page.group.trim() !== ''
+}
+
+/**
+ * The key a portal's layout and leave-out use for an entry: `app:page`, or
+ * `app:collection` for a step-up entry (locked, no page).
+ *
+ * @param {object} entry The navigation entry.
+ * @return {string} The key.
+ */
+function itemKeyOf(entry) {
+	const app = ownerOf(entry).app
+	return entry.page
+		? `${app}:${entry.page.id || ''}`
+		: `${app}:${entry.stepUp?.collection || ''}`
+}
+
+/**
  * The groups of the contributed pages: a page in its declared or its app's
  * group, a `perRecord` page once per known row. A page with `menu: false`
  * is left out, unless the portal's own groups name it.
@@ -440,9 +477,7 @@ function contributedGroups(ctx) {
 			// With a declared group the rows are items of that group, each
 			// with its subtitle ("Mijn kinderen": Vera, Sami); without one
 			// each row heads a group of its own, as before.
-			const grouped =
-				typeof entry.page?.group === 'string'
-				&& entry.page.group.trim() !== ''
+			const grouped = hasDeclaredGroup(entry)
 			addPerRecordItems(
 				{ groups: grouped ? appGroups : recordGroups, entry, rows, grouped },
 				ctx,
@@ -454,9 +489,7 @@ function contributedGroups(ctx) {
 				{ ...itemFor(entry, ctx), source: appNameOf(entry) },
 				// A step-up entry (locked) has no page: it goes by `app:collection`,
 				// so a portal's layout and leaveOut reach it too.
-				entry.page
-					? `${ownerOf(entry).app}:${entry.page.id || ''}`
-					: `${ownerOf(entry).app}:${entry.stepUp?.collection || ''}`,
+				itemKeyOf(entry),
 			),
 		)
 	}

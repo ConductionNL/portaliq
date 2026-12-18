@@ -17,7 +17,7 @@
 export function bindingOf(row) {
 	const binding = {}
 	for (const [key, value] of Object.entries(row || {})) {
-		if (!key.startsWith('@') && key !== 'id' && key !== 'uuid') {
+		if (!key.startsWith('@') && !['id', 'uuid'].includes(key)) {
 			binding[key] = value
 		}
 	}

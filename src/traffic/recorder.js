@@ -213,6 +213,16 @@ function newState() {
 }
 
 /**
+ * @param {Document} doc The document.
+ * @return {boolean} Whether the page marks itself unrecordable (the e-mail link page).
+ */
+function isUnrecordable(doc) {
+	return Boolean(
+		doc.querySelector && doc.querySelector('[data-traffic-no-recording]'),
+	)
+}
+
+/**
  * A text node as its length.
  *
  * @param {Node} node The text node.
@@ -362,7 +372,7 @@ export function start(win) {
 		}
 		// A page that marks itself unrecordable (the e-mail link page) ends
 		// the recording before anything of it is queued.
-		if (doc.querySelector && doc.querySelector('[data-traffic-no-recording]')) {
+		if (isUnrecordable(doc)) {
 			stop()
 			return
 		}

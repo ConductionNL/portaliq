@@ -41,7 +41,19 @@ export function ownShell(mijn) {
 export function ownContribution(mijn, app) {
 	const shell = ownShell(mijn)
 	const wanted = String(app || '').trim()
-	if (!shell || wanted === '' || !Array.isArray(shell.contributions)) {
+	if (!shell || wanted === '') {
+		return null
+	}
+	return contributionOf(shell, wanted)
+}
+
+/**
+ * @param {object} shell The shell's data.
+ * @param {string} wanted The app.
+ * @return {object|null} The app's contribution, or null.
+ */
+function contributionOf(shell, wanted) {
+	if (!Array.isArray(shell.contributions)) {
 		return null
 	}
 	return shell.contributions.find((entry) => entry?.app === wanted) || null
@@ -62,11 +74,16 @@ export function ownCollection(mijn, app, id) {
 	if (!contribution || wanted === '') {
 		return null
 	}
-	return (
-		(contribution.collections || []).find(
-			(collection) => collection && collection.id === wanted,
-		) || null
-	)
+	return findById(contribution.collections, wanted)
+}
+
+/**
+ * @param {Array<object>|undefined} list Entries that carry an `id`.
+ * @param {string} id The id wanted.
+ * @return {object|null} The entry, or null.
+ */
+function findById(list, id) {
+	return (list || []).find((entry) => entry?.id === id) || null
 }
 
 /**
@@ -86,10 +103,25 @@ export function ownBlock(mijn, app, page, type) {
 	if (!contribution || wanted === '') {
 		return null
 	}
-	const found = (contribution.pages || []).find((entry) => entry?.id === wanted)
-	return (
-		(found?.blocks || []).find((block) => block && block.type === type) || null
-	)
+	return blockOfType(findById(contribution.pages, wanted), type)
+}
+
+/**
+ * @param {object|undefined} page A page of the contribution.
+ * @param {string} type The block type.
+ * @return {object|null} The page's first block of that type, or null.
+ */
+function blockOfType(page, type) {
+	return (page?.blocks || []).find((block) => block?.type === type) || null
+}
+
+/**
+ * @param {object} shell The shell's data.
+ * @param {string} method The api method.
+ * @return {boolean} Whether the shell's api offers it.
+ */
+function canFetch(shell, method) {
+	return typeof shell.api[method] === 'function'
 }
 
 /**
@@ -104,15 +136,32 @@ export function ownBlock(mijn, app, page, type) {
  */
 export async function ownRows(mijn, collection) {
 	const shell = ownShell(mijn)
-	if (!shell || !collection || typeof shell.api.fetchCollection !== 'function') {
+	if (!shell || !collection || !canFetch(shell, 'fetchCollection')) {
 		return null
 	}
+	return fetchedRows(shell, collection)
+}
+
+/**
+ * @param {object} shell The shell's data.
+ * @param {object} collection A collection `ownCollection` found.
+ * @return {Promise<Array<object>|null>} The rows, null when the read failed.
+ */
+async function fetchedRows(shell, collection) {
 	try {
 		const rows = await shell.api.fetchCollection(collection, { orNull: true })
 		return Array.isArray(rows) ? rows : null
 	} catch {
 		return null
 	}
+}
+
+/**
+ * @param {Array<string>|undefined} ids The collection ids.
+ * @return {Array<string>} The ids, each once.
+ */
+function uniqueIds(ids) {
+	return [...new Set(ids || [])]
 }
 
 /**
@@ -129,14 +178,14 @@ export async function ownRows(mijn, collection) {
 export async function ownStore(mijn, app, ids) {
 	const store = {}
 	let failed = false
-	for (const id of [...new Set(ids || [])]) {
+	for (const id of uniqueIds(ids)) {
 		const collection = ownCollection(mijn, app, id)
 		if (!collection) {
 			continue
 		}
 		const rows = await ownRows(mijn, collection)
 		failed = failed || rows === null
-		store[id] = { objects: rows || [] }
+		store[id] = { objects: rows ?? [] }
 	}
 	return { store, failed }
 }
@@ -171,6 +220,20 @@ export function ownRecord(rows, id) {
 }
 
 /**
+ * @param {object} route One of the shell's sign-in routes.
+ * @return {boolean} Whether it has an address and words.
+ */
+function isWay(route) {
+	return (
+		Boolean(route)
+		&& typeof route.href === 'string'
+		&& route.href !== ''
+		&& typeof route.label === 'string'
+		&& route.label.trim() !== ''
+	)
+}
+
+/**
  * The ways in a signed-out prompt offers: the portal's own, as the shell
  * derived them, never an address a placement typed.
  *
@@ -179,20 +242,32 @@ export function ownRecord(rows, id) {
  * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
  */
 export function signInWays(routes) {
-	return (Array.isArray(routes) ? routes : [])
-		.filter(
-			(route) =>
-				route
-				&& typeof route.href === 'string'
-				&& route.href !== ''
-				&& typeof route.label === 'string'
-				&& route.label.trim() !== '',
-		)
-		.map((route) => ({
-			id: String(route.key || route.mode || route.label),
-			label: route.label.trim(),
-			href: route.href,
-		}))
+	return (Array.isArray(routes) ? routes : []).filter(isWay).map((route) => ({
+		id: String(route.key || route.mode || route.label),
+		label: route.label.trim(),
+		href: route.href,
+	}))
+}
+
+/**
+ * @param {object} item One authored figure.
+ * @param {number} index Its place in the list.
+ * @return {{field: string, label: string, value: (number|string)}|null} The card, null without a label or a value.
+ */
+function figureCard(item, index) {
+	const label = String(item?.label ?? '').trim()
+	if (label === '' || !isFigureValue(item?.value)) {
+		return null
+	}
+	return { field: `figure${index}`, label, value: item.value }
+}
+
+/**
+ * @param {unknown} value An authored figure's value.
+ * @return {boolean} Whether it is a number or a string.
+ */
+function isFigureValue(value) {
+	return typeof value === 'number' || typeof value === 'string'
 }
 
 /**
@@ -207,23 +282,25 @@ export function authoredFigures(items) {
 	const cards = []
 	const row = {}
 	;(Array.isArray(items) ? items : []).forEach((item, index) => {
-		const label = String(item?.label ?? '').trim()
-		const value = item?.value
-		if (
-			label === ''
-			|| (typeof value !== 'number' && typeof value !== 'string')
-		) {
-			return
+		const figure = figureCard(item, index)
+		if (figure !== null) {
+			cards.push({ field: figure.field, label: figure.label })
+			row[figure.field] = figure.value
 		}
-		const field = `figure${index}`
-		cards.push({ field, label })
-		row[field] = value
 	})
 	return { cards, row: cards.length > 0 ? row : null }
 }
 
 /** The states a step may be in; anything else is still to come. */
 const STEP_STATES = ['done', 'current', 'upcoming']
+
+/**
+ * @param {object} step One authored step.
+ * @return {string} Its state, `upcoming` when unwritten or unknown.
+ */
+function stepState(step) {
+	return STEP_STATES.includes(step?.state) ? step.state : 'upcoming'
+}
 
 /**
  * Authored steps as `ProcessSteps` draws them: a label each, a state of
@@ -237,7 +314,7 @@ export function authoredSteps(steps) {
 	return (Array.isArray(steps) ? steps : [])
 		.map((step) => ({
 			label: String(step?.label ?? '').trim(),
-			state: STEP_STATES.includes(step?.state) ? step.state : 'upcoming',
+			state: stepState(step),
 			description: String(step?.text ?? step?.description ?? '').trim(),
 			date: typeof step?.date === 'string' ? step.date : '',
 		}))
@@ -297,14 +374,20 @@ export function recordRouteOf(route, id) {
  */
 export async function portalTaskRows(mijn) {
 	const shell = ownShell(mijn)
-	if (!shell || typeof shell.api.fetchTasks !== 'function') {
+	if (!shell || !canFetch(shell, 'fetchTasks')) {
 		return null
 	}
-	let page
 	try {
-		page = await shell.api.fetchTasks()
+		return taskResults(await shell.api.fetchTasks())
 	} catch {
 		return null
 	}
+}
+
+/**
+ * @param {object|undefined} page The page of tasks the api answered.
+ * @return {Array<object>|null} The tasks, null when the read failed.
+ */
+function taskResults(page) {
 	return Array.isArray(page?.results) && page.failed !== true ? page.results : null
 }

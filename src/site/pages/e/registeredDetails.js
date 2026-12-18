@@ -72,7 +72,7 @@ export function addressLine(details) {
  * @spec openspec/specs/registered-details/spec.md#requirement-a-resident-sees-their-own-brp-record-req-ird-001
  */
 export function maskedBsn(details) {
-	if (!details || details.available !== true || details.kind !== 'person') {
+	if (details?.available !== true || details.kind !== 'person') {
 		return ''
 	}
 	const masked = String(details.person?.bsnMasked || '')
@@ -119,11 +119,20 @@ export function detailsCardsIn(cards, locale) {
 	const lang = String(locale || '')
 	const base = lang.split('-')[0]
 	return cards
-		.filter(
-			(card) =>
-				card && typeof card === 'object' && String(card.title || '') !== '',
-		)
+		.filter((card) => isTitledCard(card))
 		.map((card) => detailsCardIn(card, lang, base))
+}
+
+/**
+ * Whether a card is an object with a title.
+ *
+ * @param {unknown} card The card.
+ * @return {boolean} True when it has one.
+ */
+function isTitledCard(card) {
+	return (
+		Boolean(card) && typeof card === 'object' && String(card.title || '') !== ''
+	)
 }
 
 /**
@@ -151,15 +160,36 @@ function ownWords(card, lang, base) {
  * @return {Array<object>} The rows.
  */
 function cardRows(card, own) {
-	return (Array.isArray(card.rows) ? card.rows : []).map((row, index) => {
-		const words = (Array.isArray(own.rows) && own.rows[index]) || {}
-		return {
-			title: String(words.title || row.title || ''),
-			meta: String(words.meta || row.meta || ''),
-			route: String(row.route || ''),
-			action: row.action === 'exportAll' ? 'exportAll' : '',
-		}
-	})
+	return (Array.isArray(card.rows) ? card.rows : []).map((row, index) =>
+		cardRow(row, (Array.isArray(own.rows) && own.rows[index]) || {}),
+	)
+}
+
+/**
+ * One row of a card, worded by its translation.
+ *
+ * @param {object} row The row.
+ * @param {object} words The translation at the row's position.
+ * @return {object} The row.
+ */
+function cardRow(row, words) {
+	return {
+		title: wordsOr(words.title, row.title),
+		meta: wordsOr(words.meta, row.meta),
+		route: String(row.route || ''),
+		action: row.action === 'exportAll' ? 'exportAll' : '',
+	}
+}
+
+/**
+ * A translated text, else the portal's own, as a string.
+ *
+ * @param {unknown} translated The translation.
+ * @param {unknown} own The portal's own wording.
+ * @return {string} The text, '' when neither is given.
+ */
+function wordsOr(translated, own) {
+	return String(translated || own || '')
 }
 
 /**
@@ -171,20 +201,38 @@ function cardRows(card, own) {
  * @return {{before: string, after: string}} The text either side of the link.
  */
 function lineAround(raw, link) {
-	const text = link
-		? raw
-		: raw
-				.replace('{link}', '')
-				.replace(/\s+([.,;:!?])/g, '$1')
-				.trim()
-	const at = link ? text.indexOf('{link}') : -1
+	if (!link) {
+		const text = raw
+			.replace('{link}', '')
+			.replace(/\s+([.,;:!?])/g, '$1')
+			.trim()
+		return { before: text, after: '' }
+	}
+	const at = raw.indexOf('{link}')
 	if (at >= 0) {
 		return {
-			before: text.slice(0, at),
-			after: text.slice(at + '{link}'.length),
+			before: raw.slice(0, at),
+			after: raw.slice(at + '{link}'.length),
 		}
 	}
-	return { before: link ? text + (text ? ' ' : '') : text, after: '' }
+	return { before: raw + (raw ? ' ' : ''), after: '' }
+}
+
+/**
+ * A card's link in the page language, or null when it has no route.
+ *
+ * @param {object} card The card.
+ * @param {object} own The card's translation.
+ * @return {{label: string, route: string}|null} The link.
+ */
+function cardLink(card, own) {
+	if (!card.link?.route) {
+		return null
+	}
+	return {
+		label: String(own.label || card.link.label || ''),
+		route: String(card.link.route),
+	}
 }
 
 /**
@@ -197,13 +245,7 @@ function lineAround(raw, link) {
  */
 function detailsCardIn(card, lang, base) {
 	const own = ownWords(card, lang, base)
-	const link =
-		card.link && card.link.route
-			? {
-					label: String(own.label || card.link.label || ''),
-					route: String(card.link.route),
-				}
-			: null
+	const link = cardLink(card, own)
 	const { before, after } = lineAround(String(own.text || card.text || ''), link)
 	return {
 		title: String(own.title || card.title),

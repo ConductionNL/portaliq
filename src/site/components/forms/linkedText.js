@@ -84,12 +84,23 @@ export function linkedParts(text, links, name = '') {
 			splitOnce(part, link.text, { href: link.href }),
 		)
 	}
-	if (name) {
-		parts = parts.flatMap((part) =>
-			splitAll(part, '{name}', { text: String(name).trim(), strong: true }),
-		)
+	return withName(parts, name).filter((part) => part.text !== '')
+}
+
+/**
+ * The parts with each `{name}` made strong, when there is a name.
+ *
+ * @param {Array<object>} parts The parts.
+ * @param {string} name The applicant's name.
+ * @return {Array<object>} The parts.
+ */
+function withName(parts, name) {
+	if (!name) {
+		return parts
 	}
-	return parts.filter((part) => part.text !== '')
+	return parts.flatMap((part) =>
+		splitAll(part, '{name}', { text: String(name).trim(), strong: true }),
+	)
 }
 
 /**

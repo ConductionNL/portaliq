@@ -92,16 +92,13 @@ function optionIn(raw, locale) {
 }
 
 /**
- * One field's words and widget in the page language.
+ * The words of a raw field in the page language: its label, help and so on.
  *
- * @param {unknown} raw The stored field.
+ * @param {object} raw The raw field.
  * @param {string} locale The page language.
- * @return {object|null} `{label?, help?, placeholder?, otherLabel?, widget?, options?}`, or null when empty.
+ * @return {object} The words that exist, by name.
  */
-function fieldIn(raw, locale) {
-	if (!raw || typeof raw !== 'object') {
-		return null
-	}
+function fieldWords(raw, locale) {
 	const out = {}
 	for (const [one, many] of [
 		['label', 'labels'],
@@ -114,6 +111,21 @@ function fieldIn(raw, locale) {
 			out[one] = words
 		}
 	}
+	return out
+}
+
+/**
+ * One field's words and widget in the page language.
+ *
+ * @param {unknown} raw The stored field.
+ * @param {string} locale The page language.
+ * @return {object|null} `{label?, help?, placeholder?, otherLabel?, widget?, options?}`, or null when empty.
+ */
+function fieldIn(raw, locale) {
+	if (!raw || typeof raw !== 'object') {
+		return null
+	}
+	const out = fieldWords(raw, locale)
 	if (WIDGETS.includes(raw.widget)) {
 		out.widget = raw.widget
 	}
@@ -231,6 +243,22 @@ function stepsOf(form, declared) {
 }
 
 /**
+ * Copy the words the editor wrote over a field's config.
+ *
+ * @param {object} config The field's config, changed in place.
+ * @param {object} words The editor's words for the field.
+ * @return {object} The same config.
+ */
+function withWords(config, words) {
+	for (const key of ['label', 'help', 'placeholder', 'otherLabel', 'widget']) {
+		if (words[key]) {
+			config[key] = words[key]
+		}
+	}
+	return config
+}
+
+/**
  * Put the form's words for one field into the action's field config and options.
  *
  * @param {object} action The contribution's action.
@@ -241,12 +269,7 @@ function stepsOf(form, declared) {
  * @return {void}
  */
 function wordField(action, field, words, configs, providers) {
-	const config = { ...(configs[field] || {}) }
-	for (const key of ['label', 'help', 'placeholder', 'otherLabel', 'widget']) {
-		if (words[key]) {
-			config[key] = words[key]
-		}
-	}
+	const config = withWords({ ...(configs[field] || {}) }, words)
 	const known = offered(action, field)
 	if (known && Array.isArray(words.options)) {
 		const shaped = shapedOptions(known, words.options)
