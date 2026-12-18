@@ -193,6 +193,40 @@ export function figuresIn(figures, locale) {
 }
 
 /**
+ * The rows a figure's `where` lets through, or all of them without one.
+ *
+ * @param {object} source The figure's source.
+ * @param {Array<object>} rows The source's rows.
+ * @return {Array<object>} The matching rows.
+ */
+function matchingRows(source, rows) {
+	if (!source.where) {
+		return rows
+	}
+	return rows.filter((row) =>
+		source.where.in.includes(String(row?.[source.where.field] ?? '')),
+	)
+}
+
+/**
+ * One field of the first row as a figure's value, or the empty value.
+ *
+ * @param {string} field The field to read.
+ * @param {object|undefined} row The first row.
+ * @param {{value: string, known: boolean}} empty The empty value.
+ * @return {{value: string, known: boolean}} The value and whether it is real.
+ */
+function firstFieldValue(field, row, empty) {
+	const value = row?.[field]
+	if (typeof value === 'number' && Number.isFinite(value)) {
+		return { value: String(value), known: true }
+	}
+	return typeof value === 'string' && value.trim() !== ''
+		? { value: value.trim(), known: true }
+		: empty
+}
+
+/**
  * The value a figure shows: a count of the rows (that match `where`), one
  * field of the first row, or a field folded over the matching rows (the
  * `mean` of a number, the `soonest` date to come); the empty value without
@@ -217,11 +251,7 @@ export function figureValueOf(
 	if (!source || failed || !Array.isArray(rows)) {
 		return empty
 	}
-	const matching = source.where
-		? rows.filter((row) =>
-				source.where.in.includes(String(row?.[source.where.field] ?? '')),
-			)
-		: rows
+	const matching = matchingRows(source, rows)
 	if (source.field && source.aggregate) {
 		const value =
 			source.aggregate === 'mean'
@@ -230,13 +260,7 @@ export function figureValueOf(
 		return value === null ? empty : { value, known: true }
 	}
 	if (source.field) {
-		const value = rows[0]?.[source.field]
-		if (typeof value === 'number' && Number.isFinite(value)) {
-			return { value: String(value), known: true }
-		}
-		return typeof value === 'string' && value.trim() !== ''
-			? { value: value.trim(), known: true }
-			: empty
+		return firstFieldValue(source.field, rows[0], empty)
 	}
 	return { value: String(matching.length), known: true }
 }
