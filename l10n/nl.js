@@ -4586,7 +4586,25 @@ OC.L10N.register(
         "Unread for the tab names of the portal.": "Ongelezen voor de tabnamen van het portaal.",
         "Until for the term of the portal.": "Tot voor de termijn van het portaal.",
         "Value for the details of the portal message.": "Waarde voor de details van het portaalbericht.",
-        "Widget key for the widget of the portal.": "Widgetsleutel voor de widget van het portaal."
+        "Widget key for the widget of the portal.": "Widgetsleutel voor de widget van het portaal.",
+        "Give a Nextcloud user access": "Een Nextcloud-gebruiker toegang geven",
+        "Nextcloud user": "Nextcloud-gebruiker",
+        "Search by name, or type the user id.": "Zoek op naam, of typ de gebruikers-id.",
+        "The portal must offer sign-in with a Nextcloud account.": "Het portaal moet inloggen met een Nextcloud-account aanbieden.",
+        "E-mail address (optional)": "E-mailadres (optioneel)",
+        "Give access": "Toegang geven",
+        "Give the portal and the user.": "Kies het portaal en de gebruiker.",
+        "There is no Nextcloud user with this id.": "Er is geen Nextcloud-gebruiker met deze id.",
+        "There is no published portal with this name.": "Er is geen gepubliceerd portaal met deze naam.",
+        "This portal belongs to no organisation, so it has no accounts.": "Dit portaal hoort bij geen organisatie, dus het heeft geen accounts.",
+        "This portal belongs to another organisation.": "Dit portaal hoort bij een andere organisatie.",
+        "This portal does not offer sign-in with a Nextcloud account. Turn it on in the portal settings first.": "Dit portaal biedt geen inloggen met een Nextcloud-account. Zet dat eerst aan in de portaalinstellingen.",
+        "Another account already holds this user or this address. Nothing was changed.": "Een ander account heeft deze gebruiker of dit adres al. Er is niets gewijzigd.",
+        "This user has an account that is not active. A clerk closed it, so nothing was changed.": "Deze gebruiker heeft een account dat niet actief is. Een medewerker heeft het gesloten, dus er is niets gewijzigd.",
+        "OpenRegister is not available, so nothing was saved.": "OpenRegister is niet beschikbaar, dus er is niets opgeslagen.",
+        "Give the address you checked.": "Vul het adres in dat je hebt gecontroleerd.",
+        "{uid} already has an active account on {portal}. Nothing was changed.": "{uid} heeft al een actief account op {portal}. Er is niets gewijzigd.",
+        "{uid} can now sign in to {portal} with their Nextcloud account.": "{uid} kan nu inloggen op {portal} met het eigen Nextcloud-account."
     },
     "nplurals=2; plural=(n != 1);"
 )
