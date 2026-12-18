@@ -192,10 +192,16 @@ export function allowedEvent(traffic, name, consent) {
 	if (!traffic || traffic.enabled !== true || !isListed(traffic, name)) {
 		return false
 	}
-	return (
-		!(traffic.consentRequired === true && consent !== true)
-		|| preConsentAllows(traffic, name)
-	)
+	return !lacksConsent(traffic, consent) || preConsentAllows(traffic, name)
+}
+
+/**
+ * @param {object} traffic The resolved `traffic` block.
+ * @param {boolean} consent The visitor's consent state.
+ * @return {boolean} Whether consent is required and not given.
+ */
+function lacksConsent(traffic, consent) {
+	return traffic.consentRequired === true && consent !== true
 }
 
 /**
