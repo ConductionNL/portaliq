@@ -127,6 +127,7 @@ export function createPortalProvisioning({ post, generateUrl, translate }) {
 		 *
 		 * @param {object} fields The dialog's fields.
 		 * @return {Promise<{ok: boolean, message: string, dns?: {name: string, value: string}}>}
+		 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t07
 		 */
 		async provision(fields) {
 			const body = provisionBody(fields)
