@@ -515,6 +515,11 @@
 						"note": "gebruikers actief",
 						"notes": {
 							"en": "active users"
+						},
+						"source": {
+							"app": "stackiq",
+							"collection": "clientEnvironments",
+							"field": "usersActive30d"
 						}
 					},
 					{
@@ -545,6 +550,11 @@
 						"note": "apps aan",
 						"notes": {
 							"en": "apps on"
+						},
+						"source": {
+							"app": "stackiq",
+							"collection": "clientEnvironments",
+							"field": "apps"
 						}
 					},
 					{

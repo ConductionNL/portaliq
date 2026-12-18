@@ -32,4 +32,7 @@
       showed the health block as a raw table).
 - [x] 5.5 A `collection` block may keep only the rows it names (`where: {field, in}`); both client
       portals' "Open tickets" keep the open statuses (the render of 18 Dec listed a resolved one).
+- [x] 5.6 mijn-commonground's Gebruikers and Apps figures read the environment (`usersActive30d`,
+      the length of `apps`); a list field of a figure's first row reads as its length (the render of
+      18 Dec showed "Nog niet bekend").
 - [ ] 5.3 Render both in the conduction demo and compare with the boards.

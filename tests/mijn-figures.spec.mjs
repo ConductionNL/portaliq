@@ -196,3 +196,10 @@ test('an aggregate only stands beside a field, and an unknown one is dropped', (
 	assert.equal(sourceOf({ collection: 'c', field: 'f', aggregate: 'soonest' }).aggregate, 'soonest')
 	assert.equal(sourceOf({ collection: 'c', field: 'f', aggregate: 'mean', decimals: 9 }).decimals, 3)
 })
+
+test('a list field of the first row reads as how many entries it holds', () => {
+	const [figure] = figuresIn([{ label: 'Apps', empty: 'Nog niet bekend', source: { app: 'stackiq', collection: 'clientEnvironments', field: 'apps' } }], 'nl')
+	assert.deepEqual(figureValueOf(figure, [{ apps: [{ appId: 'files' }, { appId: 'mail' }, { appId: 'calendar' }] }]), { value: '3', known: true })
+	assert.deepEqual(figureValueOf(figure, [{ apps: [] }]), { value: '0', known: true })
+	assert.deepEqual(figureValueOf(figure, [{}]), { value: 'Nog niet bekend', known: false })
+})

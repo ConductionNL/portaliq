@@ -50,6 +50,13 @@ show its own `emptyNote` under it, or no note, never the note written for a valu
 - **WHEN** the overview renders
 - **THEN** the figure shows 3
 
+#### Scenario: A figure counts the apps of the environment
+
+- **GIVEN** the figure "Apps" reads the field `apps` of the first row of `clientEnvironments`
+- **AND** the organisation's environment lists twelve apps
+- **WHEN** the overview renders
+- **THEN** the figure shows 12
+
 ### Requirement: A detail block on the overview opens on one record
 
 A `detail` block on the declared overview MUST show one record of its collection as a card: the first

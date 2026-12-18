@@ -279,13 +279,17 @@ function matchingRows(source, rows) {
 }
 
 /**
- * One field of the first row as a figure's value, or the empty value.
+ * One field of the first row as a figure's value, or the empty value. A
+ * list field reads as how many entries it holds ("12" apps).
  *
  * @param {unknown} value The field's value in the first row.
  * @param {{value: string, known: boolean}} empty The empty value.
  * @return {{value: string, known: boolean}} The value and whether it is real.
  */
 function firstFieldValue(value, empty) {
+	if (Array.isArray(value)) {
+		return { value: String(value.length), known: true }
+	}
 	if (typeof value === 'number' && Number.isFinite(value)) {
 		return { value: String(value), known: true }
 	}
@@ -325,7 +329,7 @@ function foldedValue(source, { rows, locale, now }) {
 
 /**
  * The value a figure shows: a count of the rows (that match `where`), one
- * field of the first row, or a field folded over the matching rows (the
+ * field of the first row (a list field as its length), or a field folded over the matching rows (the
  * `mean` of a number, the `soonest` date to come); the empty value without
  * a source, while the rows are unknown or when they could not be read.
  *
