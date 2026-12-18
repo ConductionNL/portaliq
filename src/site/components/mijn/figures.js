@@ -437,3 +437,33 @@ export function figureNoteOf(figure, known) {
 export function figureStateOf(figure, known) {
 	return (known && figure?.state) || ''
 }
+
+/**
+ * A figure as the block shows it: its value read from the rows of its
+ * source, with the note and the state that go with that value.
+ *
+ * @param {object} figure A figure from {@link figuresIn}.
+ * @param {object} rowsBySource Rows per `app:collection`; null while unknown, 'failed' on a failed read.
+ * @param {string} locale The page language.
+ * @return {object} The figure with `value`, `known`, `note` and `state`.
+ * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
+ */
+export function figureShownOf(figure, rowsBySource, locale) {
+	const key = figure.source
+		? `${figure.source.app}:${figure.source.collection}`
+		: ''
+	const rows = (rowsBySource || {})[key]
+	const { value, known } = figureValueOf(
+		figure,
+		Array.isArray(rows) ? rows : null,
+		rows === 'failed',
+		locale,
+	)
+	return {
+		...figure,
+		value,
+		known,
+		note: figureNoteOf(figure, known),
+		state: figureStateOf(figure, known),
+	}
+}

@@ -51,11 +51,9 @@
 <script>
 import {
 	figureCollectionOf,
-	figureNoteOf,
+	figureShownOf,
 	figuresIn,
 	figureSources,
-	figureStateOf,
-	figureValueOf,
 } from './figures.js'
 
 /**
@@ -99,27 +97,14 @@ export default {
 			)
 		},
 
-		/** @return {Array<object>} The figures with their values. */
+		/**
+		 * @return {Array<object>} The figures with their values, notes and states.
+		 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
+		 */
 		shown() {
-			return this.figures.map((figure) => {
-				const key = figure.source
-					? `${figure.source.app}:${figure.source.collection}`
-					: ''
-				const rows = this.rows[key]
-				const { value, known } = figureValueOf(
-					figure,
-					Array.isArray(rows) ? rows : null,
-					rows === 'failed',
-					this.locale,
-				)
-				return {
-					...figure,
-					value,
-					known,
-					note: figureNoteOf(figure, known),
-					state: figureStateOf(figure, known),
-				}
-			})
+			return this.figures.map((figure) =>
+				figureShownOf(figure, this.rows, this.locale),
+			)
 		},
 	},
 
