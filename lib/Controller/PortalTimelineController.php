@@ -55,6 +55,16 @@ use OCA\Portaliq\Kernel\Contracts\StepsProviderMethodInterface;
  */
 class PortalTimelineController extends Controller implements PortalProtected {
 	/**
+	 * The declaration key of a collection's case message thread.
+	 */
+	private const THREAD = CaseMessagesProviderMethod::KEY;
+
+	/**
+	 * The declaration key of a collection's appointments.
+	 */
+	private const DATES = 'appointments';
+
+	/**
 	 * The app this controller belongs to.
 	 *
 	 * @var string
@@ -95,7 +105,7 @@ class PortalTimelineController extends Controller implements PortalProtected {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	public function show(string $register, string $schema, string $id): JSONResponse {
-		$proven = $this->proof->prove(request: $this->request, register: $register, schema: $schema, id: $id, key: 'timeline');
+		$proven = $this->proof->prove(request: $this->request, target: ['register' => $register, 'schema' => $schema, 'id' => $id, 'key' => 'timeline']);
 		if ($proven instanceof JSONResponse) {
 			return $proven;
 		}
@@ -126,7 +136,7 @@ class PortalTimelineController extends Controller implements PortalProtected {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	public function steps(string $register, string $schema, string $id): JSONResponse {
-		$proven = $this->proof->prove(request: $this->request, register: $register, schema: $schema, id: $id, key: 'steps');
+		$proven = $this->proof->prove(request: $this->request, target: ['register' => $register, 'schema' => $schema, 'id' => $id, 'key' => 'steps']);
 		if ($proven instanceof JSONResponse) {
 			return $proven;
 		}
@@ -163,7 +173,7 @@ class PortalTimelineController extends Controller implements PortalProtected {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	public function appointments(string $register, string $schema, string $id): JSONResponse {
-		$proven = $this->proof->prove(request: $this->request, register: $register, schema: $schema, id: $id, key: 'appointments');
+		$proven = $this->proof->prove(request: $this->request, target: ['register' => $register, 'schema' => $schema, 'id' => $id, 'key' => self::DATES]);
 		if ($proven instanceof JSONResponse) {
 			return $proven;
 		}
@@ -201,7 +211,7 @@ class PortalTimelineController extends Controller implements PortalProtected {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	public function messages(string $register, string $schema, string $id): JSONResponse {
-		$proven = $this->proof->prove(request: $this->request, register: $register, schema: $schema, id: $id, key: CaseMessagesProviderMethod::KEY);
+		$proven = $this->proof->prove(request: $this->request, target: ['register' => $register, 'schema' => $schema, 'id' => $id, 'key' => self::THREAD]);
 		if ($proven instanceof JSONResponse) {
 			return $proven;
 		}
@@ -237,7 +247,7 @@ class PortalTimelineController extends Controller implements PortalProtected {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	public function items(string $register, string $schema, string $id): JSONResponse {
-		$proven = $this->proof->prove(request: $this->request, register: $register, schema: $schema, id: $id, key: 'itemList');
+		$proven = $this->proof->prove(request: $this->request, target: ['register' => $register, 'schema' => $schema, 'id' => $id, 'key' => 'itemList']);
 		if ($proven instanceof JSONResponse) {
 			return $proven;
 		}
