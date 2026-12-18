@@ -4604,7 +4604,13 @@ OC.L10N.register(
         "OpenRegister is not available, so nothing was saved.": "OpenRegister is niet beschikbaar, dus er is niets opgeslagen.",
         "Give the address you checked.": "Vul het adres in dat je hebt gecontroleerd.",
         "{uid} already has an active account on {portal}. Nothing was changed.": "{uid} heeft al een actief account op {portal}. Er is niets gewijzigd.",
-        "{uid} can now sign in to {portal} with their Nextcloud account.": "{uid} kan nu inloggen op {portal} met het eigen Nextcloud-account."
+        "{uid} can now sign in to {portal} with their Nextcloud account.": "{uid} kan nu inloggen op {portal} met het eigen Nextcloud-account.",
+        "A collection block: only the rows whose field holds one of the in values, before the limit (Open tickets lists only open ones).": "Een collectieblok: alleen de rijen waarvan het veld een van de waarden in in heeft, voor de limiet (Open tickets toont alleen open tickets).",
+        "Field the condition reads.": "Het veld dat de voorwaarde leest.",
+        "How the rows of a list or tiles block read": "Hoe de rijen van een lijst- of tegelblok lezen",
+        "Keeps rows": "Houdt rijen",
+        "On a `collection` block with `display: list` or `display: tiles`: the same keys as a blockLayout entry's `rows` (titleTemplate, subtitleTemplate, subtitleTemplates, amountField, statusField, statusTones, translations). With tiles each row is a tile with a mark in its status tone, the title and the line under it. Board commonground/PtStart: Gezondheid van je omgeving.": "Op een `collection`-blok met `display: list` of `display: tiles`: dezelfde sleutels als `rows` in blockLayout (titleTemplate, subtitleTemplate, subtitleTemplates, amountField, statusField, statusTones, translations). Bij tegels is elke rij een tegel met een stip in de toon van de status, de titel en de regel eronder. Bord commonground/PtStart: Gezondheid van je omgeving.",
+        "Values a kept row holds.": "Waarden die een getoonde rij heeft."
     },
     "nplurals=2; plural=(n != 1);"
 )
