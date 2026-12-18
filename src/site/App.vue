@@ -74,7 +74,7 @@
 				:accountLink="ownAreaLink"
 				:signInRoutes="signInRoutes"
 				:registerRoute="registerRoute"
-				:signinFailedMessage="signinFailed ? signinFailedMessage : signinNoAccessMessage"
+				:signinFailedMessage="signinMessage"
 				:registerLabel="t('Register')"
 				:signOutLabel="t('Sign out')"
 				:headerTools="headerTools"
@@ -2064,6 +2064,17 @@ export default {
 			return this.t(
 				'Signing in did not work. Try again or choose another way in.',
 			)
+		},
+
+		/**
+		 * @return {string} The sentence the sign-in header shows: a failed sign-in, else no access, else ''.
+		 *
+		 * @spec openspec/changes/client-account-invitation/specs/portal-identity-space/spec.md#requirement-a-nextcloud-user-without-portal-access-gets-a-page-not-json-req-pis-obj-007
+		 */
+		signinMessage() {
+			return this.signinFailed
+				? this.signinFailedMessage
+				: this.signinNoAccessMessage
 		},
 
 		/**

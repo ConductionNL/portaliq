@@ -41,7 +41,8 @@ test('the no-access fragment is read once and stripped, and is not a failed sign
 test('the site shows the no-access sentence in the sign-in header, naming the portal', () => {
 	const app = readFileSync(join(ROOT, 'src', 'site', 'App.vue'), 'utf8')
 	assert.match(app, /signinNoAccess: takeSigninNoAccess\(\)/)
-	assert.match(app, /:signinFailedMessage="signinFailed \? signinFailedMessage : signinNoAccessMessage"/)
+	assert.match(app, /:signinFailedMessage="signinMessage"/)
+	assert.match(app, /return this\.signinFailed\s*\?\s*this\.signinFailedMessage\s*:\s*this\.signinNoAccessMessage/)
 	assert.ok(app.includes(`'${KEY}'`))
 	assert.match(app, /organisation: String\(this\.site\?\.title \|\| ''\)/)
 })

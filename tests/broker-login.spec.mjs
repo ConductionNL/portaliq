@@ -85,7 +85,7 @@ test('site: the login screen starts each button at the edge for its portal and s
 	assert.match(app, /signinFailed: takeSigninFailed\(\)/)
 	assert.match(
 		app,
-		/:signinFailedMessage="signinFailed \? signinFailedMessage : signinNoAccessMessage"/,
+		/:signinFailedMessage="signinMessage"/,
 	)
 	assert.match(
 		app,
