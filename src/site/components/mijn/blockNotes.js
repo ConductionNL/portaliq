@@ -518,6 +518,24 @@ export function noteActionOpens(action, page) {
 const INLINE_LINK = /\[([^\]\n]+)\]\(([^)\s]+)\)/g
 
 /**
+ * One link of a line as a part: an action, an in-site route, or plain words.
+ *
+ * @param {string} words The link's words.
+ * @param {string} target The link's target.
+ * @return {{text: string, action?: string, route?: string}} The part.
+ */
+function linkPart(words, target) {
+	const action = target.startsWith('action:') ? target.slice('action:'.length) : ''
+	if (action !== '' && ACTION.test(action)) {
+		return { text: words, action }
+	}
+	if (action === '' && IN_SITE.test(target)) {
+		return { text: words, route: target }
+	}
+	return { text: words }
+}
+
+/**
  * A note's line as parts, its inline links resolved ("U kunt uw verzoek op elk
  * moment [intrekken](action:withdraw)."): `{text}` for words, `{text, route}`
  * for an in-site link and `{text, action}` for a call to action of the page.
@@ -538,18 +556,7 @@ export function lineParts(line) {
 		if (match.index > at) {
 			parts.push({ text: text.slice(at, match.index) })
 		}
-		const words = match[1]
-		const target = match[2]
-		const action = target.startsWith('action:')
-			? target.slice('action:'.length)
-			: ''
-		if (action !== '' && ACTION.test(action)) {
-			parts.push({ text: words, action })
-		} else if (action === '' && IN_SITE.test(target)) {
-			parts.push({ text: words, route: target })
-		} else {
-			parts.push({ text: words })
-		}
+		parts.push(linkPart(match[1], match[2]))
 		at = match.index + match[0].length
 	}
 	if (!matched) {
@@ -604,6 +611,34 @@ function dayOf(value) {
 }
 
 /**
+ * Whether a record has ended: its `endedField` is filled.
+ *
+ * @param {object} record The open record.
+ * @param {{endedField?: string}} term The term.
+ * @return {boolean} True for a record that has no running term.
+ */
+function termEnded(record, term) {
+	const ended = term.endedField ? record[String(term.endedField)] : undefined
+	return (
+		ended === true
+		|| (typeof ended === 'string' && ended.trim() !== '' && ended !== 'false')
+	)
+}
+
+/**
+ * The day a record's term starts: its first filled `from` field.
+ *
+ * @param {object} record The open record.
+ * @param {{from?: string|Array<string>}} term The term.
+ * @return {number|undefined} The day, or undefined when no field is filled.
+ */
+function termStart(record, term) {
+	return (Array.isArray(term.from) ? term.from : [term.from])
+		.map((field) => dayOf(record[String(field || '')]))
+		.find((day) => day !== null)
+}
+
+/**
  * A record's term in days, counted from its first filled `from` field to
  * its `until` field: `{termDay, termDays, termUntil}`, where `termDays` is the
  * number of days from the start to `until` (six weeks read 42), day 1 is the
@@ -622,17 +657,10 @@ export function termValues(record, term, today, locale) {
 	if (!record || !term || typeof term !== 'object') {
 		return {}
 	}
-	// A record that has ended (its `endedField` is filled) has no running term.
-	const ended = term.endedField ? record[String(term.endedField)] : undefined
-	if (
-		ended === true
-		|| (typeof ended === 'string' && ended.trim() !== '' && ended !== 'false')
-	) {
+	if (termEnded(record, term)) {
 		return {}
 	}
-	const from = (Array.isArray(term.from) ? term.from : [term.from])
-		.map((field) => dayOf(record[String(field || '')]))
-		.find((day) => day !== null)
+	const from = termStart(record, term)
 	const until = dayOf(record[String(term.until || '')])
 	const now = dayOf(today)
 	if (from === undefined || until === null || now === null || until < from) {
