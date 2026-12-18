@@ -44,16 +44,28 @@ export function languageLabel(tag, locale) {
 	if (!tag) {
 		return ''
 	}
-	try {
-		const names = new Intl.DisplayNames([locale || 'en'], { type: 'language' })
-		const name = names.of(tag)
-		if (name && name.toLowerCase() !== tag.toLowerCase()) {
-			return name
-		}
-	} catch {
-		// No Intl.DisplayNames, or a tag it refuses: fall back to the tag.
+	const name = displayName(tag, locale)
+	if (name && name.toLowerCase() !== tag.toLowerCase()) {
+		return name
 	}
 	return String(tag).toUpperCase()
+}
+
+/**
+ * The name the browser has for a language, or '' when it has none.
+ *
+ * @param {string} tag A language tag.
+ * @param {string} locale The page language.
+ * @return {string} The name.
+ */
+function displayName(tag, locale) {
+	try {
+		const names = new Intl.DisplayNames([locale || 'en'], { type: 'language' })
+		return names.of(tag) || ''
+	} catch {
+		// No Intl.DisplayNames, or a tag it refuses: fall back to the tag.
+		return ''
+	}
 }
 
 /**

@@ -45,6 +45,23 @@ export function pageLocale(locale) {
 }
 
 /**
+ * Whether the shell answered with a real translation of a key.
+ *
+ * @param {unknown} shell The shell's answer.
+ * @param {string} key The key.
+ * @param {object} [vars] The values for the key's slots.
+ * @return {boolean} True when it is a text other than the key itself.
+ */
+function isTranslation(shell, key, vars) {
+	return (
+		typeof shell === 'string'
+		&& shell !== ''
+		&& shell !== key
+		&& shell !== interpolate(key, vars)
+	)
+}
+
+/**
  * A translator over the shell's `t`, falling back to this folder's strings.
  *
  * @param {((key: string, vars?: object) => string)|null} t The shell's translator, or null.
@@ -74,15 +91,7 @@ export function withBundles(bundles, t, locale) {
 			return own
 		}
 		const shell = t(key, vars)
-		if (
-			typeof shell !== 'string'
-			|| shell === ''
-			|| shell === key
-			|| shell === interpolate(key, vars)
-		) {
-			return own
-		}
-		return shell
+		return isTranslation(shell, key, vars) ? shell : own
 	}
 	// Pass on the portal's own words (src/site/lib/portalTexts.js).
 	if (typeof t === 'function' && t.portalWords) {
