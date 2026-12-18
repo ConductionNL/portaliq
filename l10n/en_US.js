@@ -753,7 +753,10 @@ OC.L10N.register(
         "Viewed as {name}": "Viewed as {name}",
         "Viewed as {name}, {role}": "Viewed as {name}, {role}",
         "Each widget shows the data of {name}.": "Each widget shows the data of {name}.",
-        "This page cannot be previewed as this account.": "This page cannot be previewed as this account."
+        "This page cannot be previewed as this account.": "This page cannot be previewed as this account.",
+        "Your account for the portal of %1$s": "Your account for the portal of %1$s",
+        "Set your password": "Set your password",
+        "An account was made for you at %1$s. Set your own password with the link, then sign in to the portal with your e-mail address.": "An account was made for you at %1$s. Set your own password with the link, then sign in to the portal with your e-mail address."
     },
     "nplurals=2; plural=(n != 1);"
 )

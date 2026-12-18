@@ -106,6 +106,13 @@ class PortalIdentityMailer implements PortalIdentityMailerInterface {
 			'intro' => 'Open the link and sign in. After that you see what %1$s shares with you.',
 			'button' => 'Open the portal',
 		],
+		self::TEMPLATE_PASSWORD_SETUP => [
+			'absolute' => true,
+			'subject' => 'Your account for the portal of %1$s',
+			'heading' => 'Set your password',
+			'intro' => 'An account was made for you at %1$s. Set your own password with the link, then sign in to the portal with your e-mail address.',
+			'button' => 'Set your password',
+		],
 		self::TEMPLATE_CONTACT_INVITATION => [
 			'fragment' => 'contact-invitation',
 			'site' => true,
@@ -257,13 +264,34 @@ class PortalIdentityMailer implements PortalIdentityMailerInterface {
 
 		$portal = ($portal ?? $this->site->portal(organisation: $organisation));
 		$name   = $this->site->name(portal: $portal, organisation: $organisation);
-		$link   = $this->linkFor(keys: $keys, portalSlug: trim((string)($portal['slug'] ?? '')), organisation: $organisation);
-		$link  .= '#' . $keys['fragment'] . '=' . rawurlencode($secret);
+		$link   = $this->secretLink(keys: $keys, secret: $secret, portalSlug: trim((string)($portal['slug'] ?? '')), organisation: $organisation);
 
 		$run    = new IdentityMailRun(template: $template, keys: $keys, email: $email, portal: $portal, name: $name, link: $link, details: $details);
 
 		return $this->deliver(run: $run);
 	}//end send()
+
+	/**
+	 * The link the mail's button opens: the secret itself for a template whose
+	 * secret is a whole link (Nextcloud's set-password link), else the
+	 * portal's address with the secret in its fragment.
+	 *
+	 * @param array<string, mixed> $keys         The template's keys.
+	 * @param string               $secret       The secret, or the whole link.
+	 * @param string               $portalSlug   The portal's slug, or ''.
+	 * @param string               $organisation The tenant slug.
+	 *
+	 * @return string
+	 */
+	private function secretLink(array $keys, string $secret, string $portalSlug, string $organisation): string {
+		if (($keys['absolute'] ?? false) === true) {
+			return $secret;
+		}
+
+		$link = $this->linkFor(keys: $keys, portalSlug: $portalSlug, organisation: $organisation);
+
+		return $link.'#'.$keys['fragment'].'='.rawurlencode($secret);
+	}//end secretLink()
 
 	/**
 	 * Write and send one identity mail, and log how it went.
