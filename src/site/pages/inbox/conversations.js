@@ -86,12 +86,23 @@ export function conversationTranslator(fallback, lang) {
 		if (!Object.hasOwn(own, key) || portalWords(fallback, key)) {
 			return typeof fallback === 'function' ? fallback(key, vars) : key
 		}
-		let text = own[key]
-		for (const [name, value] of Object.entries(vars || {})) {
-			text = text.split(`{${name}}`).join(String(value))
-		}
-		return text
+		return filledIn(own[key], vars)
 	}
+}
+
+/**
+ * A text with its `{name}` slots filled.
+ *
+ * @param {string} template The text.
+ * @param {object|null} vars The values by slot name.
+ * @return {string} The text.
+ */
+function filledIn(template, vars) {
+	let text = template
+	for (const [name, value] of Object.entries(vars || {})) {
+		text = text.split(`{${name}}`).join(String(value))
+	}
+	return text
 }
 
 /**
@@ -109,6 +120,26 @@ export function shortName(label) {
 }
 
 /**
+ * The short name of each record that has a conversation or a contact, by
+ * record reference, contacts first.
+ *
+ * @param {Array<object>} threads The threads.
+ * @param {Array<object>} contacts The contacts.
+ * @return {Map<string, string>} The names.
+ */
+function recordNames(threads, contacts) {
+	const seen = new Map()
+	for (const item of [...(contacts || []), ...(threads || [])]) {
+		const key = String(item?.recordRef || '')
+		const name = shortName(item?.recordLabel)
+		if (isNewRecord(key, name, seen)) {
+			seen.set(key, name)
+		}
+	}
+	return seen
+}
+
+/**
  * The tabs: "All messages", then one per record that has a conversation or
  * a contact, in the order they first appear (contacts first, so a child
  * without a message yet still has a tab). One record or none: no tabs.
@@ -120,14 +151,7 @@ export function shortName(label) {
  * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
  */
 export function recordTabs(threads, contacts, tr) {
-	const seen = new Map()
-	for (const item of [...(contacts || []), ...(threads || [])]) {
-		const key = String(item?.recordRef || '')
-		const name = shortName(item?.recordLabel)
-		if (key && name && !seen.has(key)) {
-			seen.set(key, name)
-		}
-	}
+	const seen = recordNames(threads, contacts)
 	if (seen.size < 2) {
 		return []
 	}
@@ -139,6 +163,18 @@ export function recordTabs(threads, contacts, tr) {
 			name,
 		})),
 	]
+}
+
+/**
+ * Whether a record with a key and a name is not a tab yet.
+ *
+ * @param {string} key The record reference.
+ * @param {string} name The record's short name.
+ * @param {Map<string, string>} seen The tabs so far.
+ * @return {boolean} True when it gets a tab.
+ */
+function isNewRecord(key, name, seen) {
+	return Boolean(key && name && !seen.has(key))
 }
 
 /**
@@ -175,16 +211,27 @@ function threadMoment(thread) {
  * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
  */
 export function threadCard(thread, tr) {
-	const who = String(thread?.staffName || '').trim()
+	const who = String(thread?.staffName || '').trim() || tr('School')
 	const name = shortName(thread?.recordLabel)
 	return {
-		title: String(thread?.title || '').trim() || untitledThread(thread, tr),
-		who: who || tr('School'),
-		initials: initialsOf(who || tr('School')),
+		title: titleOf(thread, tr),
+		who,
+		initials: initialsOf(who),
 		about: name ? tr('about {name}', { name }) : '',
 		when: threadMoment(thread),
 		...lastMessage(thread?.summary),
 	}
+}
+
+/**
+ * The title of a conversation: its own, else a stand-in.
+ *
+ * @param {object|null} thread The thread.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @return {string} The title.
+ */
+function titleOf(thread, tr) {
+	return String(thread?.title || '').trim() || untitledThread(thread, tr)
 }
 
 /**
@@ -271,6 +318,16 @@ export function contactOptions(contacts, tr, onlyRecord = '') {
 }
 
 /**
+ * Whether a contacts read answered with a contacts list.
+ *
+ * @param {object|undefined} res The read's response.
+ * @return {boolean} True when it holds one.
+ */
+function hasContacts(res) {
+	return Boolean(res?.ok) && Array.isArray(res.data?.contacts)
+}
+
+/**
  * The resident's contacts, or none when the read fails (the page then shows
  * no form, never a broken one).
  *
@@ -284,7 +341,7 @@ export async function fetchContacts(api) {
 		return none
 	}
 	const res = await api.messaging('GET', '/contacts')
-	if (!res?.ok || !Array.isArray(res.data?.contacts)) {
+	if (!hasContacts(res)) {
 		return none
 	}
 	return {
@@ -401,6 +458,28 @@ export function takeMessageTo(storage) {
 }
 
 /**
+ * The value of the only option, '' when there are several.
+ *
+ * @param {Array<{value: string}>} options The options.
+ * @return {string} The value.
+ */
+function onlyValue(options) {
+	return options.length === 1 ? options[0].value : ''
+}
+
+/**
+ * The value of a staff member's first option, '' without a staff member or option.
+ *
+ * @param {Array<{value: string, staffRef?: string}>} options The options.
+ * @param {string|undefined} staffRef The staff member.
+ * @return {string} The value.
+ */
+function staffContact(options, staffRef) {
+	const found = staffRef ? options.find((o) => o.staffRef === staffRef) : null
+	return found?.value || ''
+}
+
+/**
  * The "to" choice for a kept target: the record and staff member it names,
  * else the record's only contact; when the record offers no contact at all
  * (a subject's final grade is no record anyone writes about), that staff
@@ -421,10 +500,7 @@ export function chosenContact(options, target) {
 	)
 	const ofRecord = options.filter((o) => o.recordRef === target.recordRef)
 	if (exact || ofRecord.length > 0) {
-		return exact?.value || (ofRecord.length === 1 ? ofRecord[0].value : '')
+		return exact?.value || onlyValue(ofRecord)
 	}
-	const ofStaff = target.staffRef
-		? options.find((o) => o.staffRef === target.staffRef)
-		: null
-	return ofStaff?.value || ''
+	return staffContact(options, target.staffRef)
 }
