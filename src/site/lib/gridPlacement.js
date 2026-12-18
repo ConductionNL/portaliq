@@ -35,33 +35,56 @@ export function runsFor(widgets, isBand, rowBands = []) {
 	for (const widget of widgets || []) {
 		if (isBand(widget.widgetKey, widget) === true) {
 			out.push({ band: true, widget })
-			continue
-		}
-
-		// A widget on rows the page paints as a band (`bands`) starts a run
-		// of its own tone, so the band can reach the viewport edge.
-		const tone = toneOfRow(rowBands, widget.gridY)
-		const last = out[out.length - 1]
-		if (last && last.band === false && (last.tone || '') === tone) {
-			last.widgets.push(widget)
 		} else {
-			out.push(
-				tone === ''
-					? { band: false, widgets: [widget], rowOffset: 0 }
-					: { band: false, widgets: [widget], rowOffset: 0, tone },
-			)
+			// A widget on rows the page paints as a band (`bands`) starts a run
+			// of its own tone, so the band can reach the viewport edge.
+			addToRuns(out, widget, toneOfRow(rowBands, widget.gridY))
 		}
 	}
 
-	for (const run of out) {
-		if (run.band === false) {
-			run.rowOffset = Math.min(
-				...run.widgets.map((w) => Math.max(0, Number(w.gridY) || 0)),
-			)
-		}
-	}
+	out.filter((run) => run.band === false).forEach((run) => {
+		run.rowOffset = firstRowOf(run.widgets)
+	})
 
 	return out
+}
+
+/**
+ * The first authored row of a run's widgets.
+ *
+ * @param {Array<object>} widgets The run's placements.
+ * @return {number} The lowest `gridY`, at least 0.
+ */
+function firstRowOf(widgets) {
+	return Math.min(...widgets.map((w) => Math.max(0, Number(w.gridY) || 0)))
+}
+
+/**
+ * Whether a run is a run of widgets (no band) of the given tone.
+ *
+ * @param {object|undefined} run The run.
+ * @param {string} tone The tone.
+ * @return {boolean}
+ */
+function continuesRun(run, tone) {
+	return Boolean(run) && run.band === false && (run.tone || '') === tone
+}
+
+/**
+ * Put a widget in the last run when that is a run of its tone, else in a new one.
+ *
+ * @param {Array<object>} out The runs so far.
+ * @param {object} widget The placement.
+ * @param {string} tone The tone of the rows the widget stands on.
+ */
+function addToRuns(out, widget, tone) {
+	const last = out[out.length - 1]
+	if (continuesRun(last, tone)) {
+		last.widgets.push(widget)
+		return
+	}
+	const run = { band: false, widgets: [widget], rowOffset: 0 }
+	out.push(tone === '' ? run : { ...run, tone })
 }
 
 /**
@@ -125,14 +148,23 @@ export function ownBand(key, widget) {
 export function asideOf(body) {
 	const aside = body && typeof body === 'object' ? body.aside : null
 	const width = Number(aside?.width)
-	if (!Number.isFinite(width) || width < 160 || width > 640) {
+	if (!inRange(width, 160, 640)) {
 		return null
 	}
 	const gap = Number(aside.gap)
-	return {
-		width,
-		gap: Number.isFinite(gap) && gap >= 0 && gap <= 160 ? gap : 48,
-	}
+	return { width, gap: inRange(gap, 0, 160) ? gap : 48 }
+}
+
+/**
+ * Whether a number is finite and between a minimum and a maximum.
+ *
+ * @param {number} value The number.
+ * @param {number} min The least it may be.
+ * @param {number} max The most it may be.
+ * @return {boolean}
+ */
+function inRange(value, min, max) {
+	return Number.isFinite(value) && value >= min && value <= max
 }
 
 /**
@@ -147,11 +179,11 @@ export function asideOf(body) {
  */
 export function columnGapOf(body) {
 	const raw = body && typeof body === 'object' ? body.columnGap : undefined
-	if (raw === undefined || raw === null || raw === '') {
+	if ([undefined, null, ''].includes(raw)) {
 		return null
 	}
 	const gap = Number(raw)
-	return Number.isFinite(gap) && gap >= 0 && gap <= 160 ? gap : null
+	return inRange(gap, 0, 160) ? gap : null
 }
 
 /**
@@ -172,7 +204,6 @@ export function isAsideRun(widgets) {
 			.filter((cell) => cell.gridX === 0 && cell.gridWidth < 12)
 			.map((cell) => cell.gridWidth),
 	)
-	const main = mainWidth > 0
 	// The aside is narrower than the main column: two equal halves are a row
 	// of two, not a main column beside an aside.
 	const side = cells.some(
@@ -181,13 +212,21 @@ export function isAsideRun(widgets) {
 			&& cell.gridX + cell.gridWidth === 12
 			&& cell.gridWidth < mainWidth,
 	)
-	const rest = cells.every(
-		(cell) =>
-			cell.gridWidth >= 12
-			|| cell.gridX === 0
-			|| cell.gridX + cell.gridWidth === 12,
+	return mainWidth > 0 && side && cells.every(isFullOrEdge)
+}
+
+/**
+ * Whether a cell is full width or touches the left or right edge.
+ *
+ * @param {{gridX: number, gridWidth: number}} cell The cell.
+ * @return {boolean}
+ */
+function isFullOrEdge(cell) {
+	return (
+		cell.gridWidth >= 12
+		|| cell.gridX === 0
+		|| cell.gridX + cell.gridWidth === 12
 	)
-	return main && side && rest
 }
 
 /**
@@ -222,18 +261,13 @@ export function isHalvesRow(widgets) {
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-melding-may-be-an-amber-notice-and-two-meldingen-may-stand-as-halves
  */
 export function liftHalvesRows(runs) {
-	const out = []
-	for (const run of runs || []) {
+	return (runs || []).flatMap((run) => {
 		const segments = run.band ? [] : segmentsOf(run)
 		if (!segments.some((segment) => segment.halves)) {
-			out.push(run)
-			continue
+			return [run]
 		}
-		for (const segment of mergedSegments(segments)) {
-			out.push(liftedRun(segment, run))
-		}
-	}
-	return out
+		return mergedSegments(segments).map((segment) => liftedRun(segment, run))
+	})
 }
 
 /**
@@ -352,7 +386,35 @@ export function asideCellStyle(widget, rowOffset = 0) {
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-beside-an-aside-each-column-stacks-on-its-own
  */
 export function asideStacks(widgets) {
-	const ordered = (widgets || [])
+	const ordered = orderedCells(widgets)
+	const stack = { pieces: [], main: null, aside: null, row: 0 }
+	for (const { widget, cell } of ordered) {
+		if (cell.gridWidth >= 12) {
+			closeStack(stack)
+			stack.row += 1
+			stack.pieces.push({
+				gridColumn: '1 / -1',
+				gridRow: `${stack.row} / span 1`,
+				widgets: [widget],
+			})
+		} else {
+			const side = cell.gridX === 0 ? 'main' : 'aside'
+			stack[side] = [...(stack[side] || []), widget]
+		}
+	}
+	closeStack(stack)
+
+	return stack.pieces
+}
+
+/**
+ * The placements with their cells, top to bottom, left to right, then as authored.
+ *
+ * @param {Array|undefined} widgets The run's placements.
+ * @return {Array<{widget: object, cell: object, index: number}>}
+ */
+function orderedCells(widgets) {
+	return (widgets || [])
 		.map((widget, index) => ({ widget, cell: cellOf(widget), index }))
 		.sort(
 			(a, b) =>
@@ -360,49 +422,32 @@ export function asideStacks(widgets) {
 				|| a.cell.gridX - b.cell.gridX
 				|| a.index - b.index,
 		)
-	const pieces = []
-	let main = null
-	let aside = null
-	let row = 0
-	const close = () => {
-		if (main === null && aside === null) {
-			return
-		}
-		row += 1
-		for (const [column, list] of [
-			['1', main],
-			['2', aside],
-		]) {
-			if (list !== null) {
-				pieces.push({
-					gridColumn: column,
-					gridRow: `${row} / span 1`,
-					widgets: list,
-				})
-			}
-		}
-		main = null
-		aside = null
-	}
+}
 
-	for (const { widget, cell } of ordered) {
-		if (cell.gridWidth >= 12) {
-			close()
-			row += 1
-			pieces.push({
-				gridColumn: '1 / -1',
-				gridRow: `${row} / span 1`,
-				widgets: [widget],
+/**
+ * Close the open row of the main and aside columns into pieces.
+ *
+ * @param {{pieces: Array<object>, main: Array|null, aside: Array|null, row: number}} stack The state, changed in place.
+ */
+function closeStack(stack) {
+	if (stack.main === null && stack.aside === null) {
+		return
+	}
+	stack.row += 1
+	for (const [column, list] of [
+		['1', stack.main],
+		['2', stack.aside],
+	]) {
+		if (list !== null) {
+			stack.pieces.push({
+				gridColumn: column,
+				gridRow: `${stack.row} / span 1`,
+				widgets: list,
 			})
-		} else if (cell.gridX === 0) {
-			main = [...(main || []), widget]
-		} else {
-			aside = [...(aside || []), widget]
 		}
 	}
-	close()
-
-	return pieces
+	stack.main = null
+	stack.aside = null
 }
 
 /**
@@ -426,24 +471,30 @@ export const ROW_BAND_TONES = ['primary-light']
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-paint-rows-on-a-band-of-the-theme-req-rob-001
  */
 export function rowBandsOf(body) {
-	const bands =
-		body && typeof body === 'object' && Array.isArray(body.bands)
-			? body.bands
-			: []
+	const bands = Array.isArray(body?.bands) ? body.bands : []
 	return bands
 		.map((band) => ({
 			from: Number(band?.from),
 			to: Number(band?.to),
 			tone: typeof band?.tone === 'string' ? band.tone : '',
 		}))
-		.filter(
-			(band) =>
-				Number.isInteger(band.from)
-				&& Number.isInteger(band.to)
-				&& band.from >= 0
-				&& band.to > band.from
-				&& ROW_BAND_TONES.includes(band.tone),
-		)
+		.filter(isValidBand)
+}
+
+/**
+ * Whether a band has whole rows that make a range and a known tone.
+ *
+ * @param {{from: number, to: number, tone: string}} band The band.
+ * @return {boolean}
+ */
+function isValidBand(band) {
+	return (
+		Number.isInteger(band.from)
+		&& Number.isInteger(band.to)
+		&& band.from >= 0
+		&& band.to > band.from
+		&& ROW_BAND_TONES.includes(band.tone)
+	)
 }
 
 /**
