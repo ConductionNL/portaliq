@@ -139,3 +139,21 @@ test('mijn-conduction shows its document folders beside contracts and invoices, 
 	}
 	assert.deepEqual(asideNotesFor(notes, { app: 'pipelinq', blocks: [{ type: 'collection', collection: 'salesInvoices' }] }, 'nl'), [])
 })
+
+// Board conduction/PtHome: the greeting carries "Vraag een app aan" as the
+// main action and "Nieuw ticket" beside it, each with its English label.
+test('mijn-conduction places the board PtHome buttons beside the greeting', async () => {
+	const { greetingActionsFor } = await import('../src/site/components/mijn/greeting.js')
+	const actions = read('lib/Settings/sites/mijn-conduction.json').portal.greetingActions
+	assert.deepEqual(
+		greetingActionsFor(actions, 'nl').map((action) => [action.label, action.route]),
+		[
+			['Vraag een app aan', '/aanvragen'],
+			['Nieuw ticket', '/mijn/pipelinq/organisationRequests'],
+		],
+	)
+	assert.deepEqual(
+		greetingActionsFor(actions, 'en').map((action) => action.label),
+		['Ask for an app', 'New ticket'],
+	)
+})

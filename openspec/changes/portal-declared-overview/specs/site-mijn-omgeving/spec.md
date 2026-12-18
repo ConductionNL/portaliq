@@ -29,7 +29,9 @@ the collection it names: a count of its rows, a count of the rows that match a f
 of its first row, a byte count written as kB, MB, GB or TB when the source says `format: bytes`.
 A figure without a source, or whose source cannot be read, MUST show the portal's
 empty value for it and MUST NOT show an error or a zero. While a figure shows its empty value it MUST
-show its own `emptyNote` under it, or no note, never the note written for a value.
+show its own `emptyNote` under it, or no note, never the note written for a value. A figure MAY name a
+`state` (board conduction/PtHome: "Gepland"); it MUST be shown beside the label only while the
+figure shows a real value, never beside its empty value.
 
 #### Scenario: A figure without a source
 
@@ -43,6 +45,13 @@ show its own `emptyNote` under it, or no note, never the note written for a valu
 - **AND** its source cannot be read
 - **WHEN** the overview renders
 - **THEN** the figure shows "Geen open facturen" with no note under it
+
+#### Scenario: A state only over a real value
+
+- **GIVEN** the figure "Volgende update" with the state "Gepland" and the empty value "Nog niet gepland"
+- **WHEN** no maintenance is planned
+- **THEN** the figure shows "Nog niet gepland" without a state
+- **AND** once a maintenance window is planned, it shows its date with "Gepland" beside the label
 
 #### Scenario: A figure counts open tickets
 
