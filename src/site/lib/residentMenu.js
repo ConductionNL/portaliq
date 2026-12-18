@@ -1390,20 +1390,30 @@ function groupTotalBadge(items) {
  * @return {object} The entry.
  */
 function barEntry(group) {
-	const [first] = group.items
-	const entry = {
-		key: group.key,
-		name: group.title || first.name,
-		link: first.link,
-		href: first.href,
-	}
+	const entry = entryOf(group)
 	if (group.items.length === 1) {
-		return { ...entry, ...badgeFields(first) }
+		return { ...entry, ...badgeFields(group.items[0]) }
 	}
 	return {
 		...entry,
 		items: group.items.map(barSubItem),
 		...groupTotalBadge(group.items),
+	}
+}
+
+/**
+ * The plain entry of a group: its key, name and address from its first item.
+ *
+ * @param {object} group The group.
+ * @return {{key: string, name: string, link: string, href: string}} The entry.
+ */
+function entryOf(group) {
+	const [first] = group.items
+	return {
+		key: group.key,
+		name: group.title || first.name,
+		link: first.link,
+		href: first.href,
 	}
 }
 

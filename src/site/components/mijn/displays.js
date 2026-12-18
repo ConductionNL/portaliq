@@ -185,13 +185,21 @@ function pathEnd(start, steps) {
  * @return {string} The number or string as text, '' for anything else.
  */
 function endText(value, reading) {
-	const { locale, now } = reading
 	if (typeof value === 'number' && Number.isFinite(value)) {
-		return numberText(value, locale)
+		return numberText(value, reading.locale)
 	}
-	if (typeof value !== 'string') {
-		return ''
-	}
+	return typeof value === 'string' ? stringEnd(value, reading) : ''
+}
+
+/**
+ * A text end value: trimmed, or read as a sentence value once `now` is known.
+ *
+ * @param {string} value The text.
+ * @param {{locale: string, now: Date|null}} reading The page language and the moment.
+ * @return {string} The text.
+ */
+function stringEnd(value, reading) {
+	const { locale, now } = reading
 	if (!now) {
 		return value.trim()
 	}

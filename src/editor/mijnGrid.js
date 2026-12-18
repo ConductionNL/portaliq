@@ -257,31 +257,44 @@ function gridOf(placed) {
  */
 function layOut(placed, put) {
 	const onPlace = (place) => placed.filter((one) => one.place === place)
-	let y = stack(onPlace('top'), {
+	const y = stack(onPlace('top'), {
 		put,
 		gridX: 0,
 		gridY: 0,
 		gridWidth: GRID_COLUMNS,
 	})
-	let asideY = y
 	const hasAside = onPlace('aside').length > 0
-	const mains = onPlace('main')
-	for (const widget of mains) {
-		const besideAside = hasAside && widget === mains[mains.length - 1]
-		asideY = besideAside ? y : asideY
-		put(widget, {
-			gridX: 0,
-			gridY: y,
-			gridWidth: besideAside ? GRID_COLUMNS - ASIDE_COLUMNS : GRID_COLUMNS,
-		})
-		y += widget.gridHeight
-	}
+	const asideY = placeMains(onPlace('main'), { put, y, hasAside })
 	stack(onPlace('aside'), {
 		put,
 		gridX: GRID_COLUMNS - ASIDE_COLUMNS,
 		gridY: asideY,
 		gridWidth: ASIDE_COLUMNS,
 	})
+}
+
+/**
+ * Put the main widgets one beneath the other; the last one sits beside the
+ * aside column when there is one.
+ *
+ * @param {Array<object>} mains The main widgets.
+ * @param {{put: Function, y: number, hasAside: boolean}} at The adder of a widget, the first row and whether an aside follows.
+ * @return {number} The row the aside column starts on.
+ */
+function placeMains(mains, at) {
+	let y = at.y
+	let asideY = y
+	for (const widget of mains) {
+		const beside = at.hasAside && widget === mains[mains.length - 1]
+		asideY = beside ? y : asideY
+		at.put(widget, {
+			gridX: 0,
+			gridY: y,
+			gridWidth: beside ? GRID_COLUMNS - ASIDE_COLUMNS : GRID_COLUMNS,
+		})
+		y += widget.gridHeight
+	}
+	return asideY
 }
 
 /**

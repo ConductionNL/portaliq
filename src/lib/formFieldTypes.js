@@ -468,19 +468,15 @@ function groupNamed(list, into) {
  */
 export function addField(fields, type, into = '') {
 	const list = fieldList(fields)
-	const declared = fieldType(type)
-	if (!declared) {
+	if (!fieldType(type)) {
 		return list
 	}
 	const field = newField(list, type)
 	const group = type === GROUP_TYPE ? null : groupNamed(list, into)
-	if (group) {
-		return withSiblings(list, {
-			group,
-			siblings: [...groupFields(group), field],
-		})
+	if (!group) {
+		return [...list, field]
 	}
-	return [...list, field]
+	return withSiblings(list, { group, siblings: [...groupFields(group), field] })
 }
 
 /**

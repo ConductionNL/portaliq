@@ -152,14 +152,27 @@ function maintenanceLine(unavailable, { words, locale }) {
 	}
 	const form = formNameOf(unavailable)
 	const sameDay = from.day === until.day
-	const window = fill(
-		sameDay ? words.window : words.windowSpan,
-		windowParts({ from, until }, { sameDay, locale }),
-	)
+	const window = windowText({ from, until }, { words, locale })
 	return fill(sentenceOf(words, { sameDay, named: Boolean(form) }), {
 		form,
 		window,
 	})
+}
+
+/**
+ * The window the form is out of reach, on one day or across days.
+ *
+ * @param {{from: object, until: object}} span The two moments.
+ * @param {{words: object, locale: string}} page The words and the page language.
+ * @return {string} The window in words.
+ */
+function windowText(span, page) {
+	const { words, locale } = page
+	const sameDay = span.from.day === span.until.day
+	return fill(
+		sameDay ? words.window : words.windowSpan,
+		windowParts(span, { sameDay, locale }),
+	)
 }
 
 /**
@@ -362,21 +375,12 @@ function maintenanceView(unavailable, page) {
 function replacedView(unavailable, page) {
 	const { words, site } = page
 	const href = inSiteRoute(unavailable.replacedBy)
-	if (!href) {
-		return viewOf('replaced', {
-			title: words.replacedTitle,
-			lines: [words.contact],
-			actions: contactAction(site, words),
-		})
-	}
-	return viewOf('replaced', {
-		title: words.replacedTitle,
-		lines: [words.replacedLine],
-		actions: [
-			{ href, label: words.replacedLink, kind: 'primary' },
-			...contactAction(site, words),
-		],
-	})
+	const contact = contactAction(site, words)
+	const lines = [href ? words.replacedLine : words.contact]
+	const actions = href
+		? [{ href, label: words.replacedLink, kind: 'primary' }, ...contact]
+		: contact
+	return viewOf('replaced', { title: words.replacedTitle, lines, actions })
 }
 
 /**

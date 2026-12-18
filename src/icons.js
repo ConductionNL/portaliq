@@ -16,6 +16,7 @@ import Account from 'vue-material-design-icons/Account.vue'
 import AccountBoxOutline from 'vue-material-design-icons/AccountBoxOutline.vue'
 import AccountGroupOutline from 'vue-material-design-icons/AccountGroupOutline.vue'
 import AccountKey from 'vue-material-design-icons/AccountKey.vue'
+import AccountKeyOutline from 'vue-material-design-icons/AccountKeyOutline.vue'
 import AccountLock from 'vue-material-design-icons/AccountLock.vue'
 import AccountMultiple from 'vue-material-design-icons/AccountMultiple.vue'
 import AccountMultipleOutline from 'vue-material-design-icons/AccountMultipleOutline.vue'
@@ -115,6 +116,7 @@ export default {
 	Account,
 	AccountBoxOutline,
 	AccountKey,
+	AccountKeyOutline,
 	AccountLock,
 	AccountMultiple,
 	AccountPlus,

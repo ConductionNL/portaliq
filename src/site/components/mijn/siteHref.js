@@ -18,18 +18,28 @@ export function siteHref(route) {
 		return ''
 	}
 	try {
-		const url = new URL(window.location.href)
-		// As App.vue's hrefForRoute: the portal the page is served as stays
-		// on the address, or a new tab opens another portal.
-		const portal = url.searchParams.get('portal')
-		url.search = ''
-		url.hash = ''
-		if (portal) {
-			url.searchParams.set('portal', portal)
-		}
-		url.searchParams.set('route', route)
-		return url.toString()
+		return addressOf(route)
 	} catch {
 		return route
 	}
+}
+
+/**
+ * The current page's address pointing at a route.
+ *
+ * @param {string} route The in-site route.
+ * @return {string} The address.
+ */
+function addressOf(route) {
+	const url = new URL(window.location.href)
+	// As App.vue's hrefForRoute: the portal the page is served as stays
+	// on the address, or a new tab opens another portal.
+	const portal = url.searchParams.get('portal')
+	url.search = ''
+	url.hash = ''
+	if (portal) {
+		url.searchParams.set('portal', portal)
+	}
+	url.searchParams.set('route', route)
+	return url.toString()
 }

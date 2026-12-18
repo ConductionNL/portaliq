@@ -48,13 +48,8 @@ export function leadingZeroBits(bytes) {
  * @return {object} The fields, in the order the server reads them.
  */
 function registrationFields(request) {
-	const {
-		email,
-		displayName = '',
-		challenge = {},
-		solution = '',
-		contactInvitation = '',
-	} = request
+	const { email, displayName = '', solution = '' } = request
+	const { challenge = {}, contactInvitation = '' } = request
 	return {
 		email,
 		displayName,
@@ -229,6 +224,42 @@ function poster(fetchImpl) {
 	return (url, body) => postJson(fetchImpl, { url, body })
 }
 
+/** The browser's fetch, looked up when called so a spec can replace it. */
+const browserFetch = (...args) => fetch(...args)
+
+/** The headers of a request that asks for JSON. */
+const ACCEPT_JSON = { Accept: 'application/json' }
+
+/** The headers of a request that sends and asks for JSON. */
+const JSON_HEADERS = { ...ACCEPT_JSON, 'Content-Type': 'application/json' }
+
+/**
+ * The query of a challenge request.
+ *
+ * @param {string} surface The surface the challenge is for.
+ * @param {string|null} portal The portal, if any.
+ * @return {string} The query string.
+ */
+function challengeQuery(surface, portal) {
+	return new URLSearchParams({ surface, portal: portal || '' }).toString()
+}
+
+/**
+ * Read the portal's challenge; null when it cannot be read.
+ *
+ * @param {Function} fetchImpl The fetch to use.
+ * @param {string} url The challenge address.
+ * @return {Promise<object|null>} The challenge, or null.
+ */
+async function readChallenge(fetchImpl, url) {
+	try {
+		const response = await fetchImpl(url, { headers: ACCEPT_JSON })
+		return response.ok ? await response.json() : null
+	} catch {
+		return null
+	}
+}
+
 /**
  * POST a JSON body and read the answer as `{ok, status, error, data}`.
  *
@@ -241,21 +272,28 @@ async function postJson(fetchImpl, request) {
 	try {
 		const response = await fetchImpl(url, {
 			method: 'POST',
-			headers: {
-				Accept: 'application/json',
-				'Content-Type': 'application/json',
-			},
+			headers: JSON_HEADERS,
 			body: JSON.stringify(body),
 		})
-		const data = await response.json().catch(() => ({}))
-		return {
-			ok: response.ok,
-			status: response.status,
-			error: (data && data.error) || '',
-			data: data || {},
-		}
+		return await answerOf(response)
 	} catch {
 		return { ok: false, status: 0, error: '', data: {} }
+	}
+}
+
+/**
+ * The answer of a posted request: its status and its JSON body, if any.
+ *
+ * @param {Response} response The response.
+ * @return {Promise<{ok: boolean, status: number, error: string, data: object}>} The answer.
+ */
+async function answerOf(response) {
+	const data = await response.json().catch(() => ({}))
+	return {
+		ok: response.ok,
+		status: response.status,
+		error: (data && data.error) || '',
+		data: data || {},
 	}
 }
 
@@ -296,26 +334,13 @@ function fillHoneypot(body, honeypot) {
  *
  * @spec openspec/changes/archive/2026-10-02-identity-ways-in-screens/tasks.md#T02
  */
-export function waysInApi(
-	authBase,
-	portal,
-	fetchImpl = (...args) => fetch(...args),
-) {
+export function waysInApi(authBase, portal, fetchImpl = browserFetch) {
 	const post = poster(fetchImpl)
 	return {
 		async challenge(surface) {
-			const query = new URLSearchParams({ surface, portal: portal || '' })
-			try {
-				const response = await fetchImpl(
-					`${authBase}/identity/challenge?${query.toString()}`,
-					{
-						headers: { Accept: 'application/json' },
-					},
-				)
-				return response.ok ? await response.json() : null
-			} catch {
-				return null
-			}
+			const query = challengeQuery(surface, portal)
+			const url = `${authBase}/identity/challenge?${query}`
+			return readChallenge(fetchImpl, url)
 		},
 		registerAccount(request) {
 			const body = { portal: portal || '', ...registrationFields(request) }

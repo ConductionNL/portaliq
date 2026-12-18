@@ -224,27 +224,42 @@ function soonestOf(source, { rows, locale, now }) {
  */
 export function figuresIn(figures, locale) {
 	return (Array.isArray(figures) ? figures : [])
-		.map((figure, i) => {
-			const label = textIn(figure?.label, { texts: figure?.labels, locale })
-			return {
-				key:
-					typeof figure?.key === 'string' && figure.key !== ''
-						? figure.key
-						: `figure-${i}`,
-				label,
-				empty:
-					textIn(figure?.empty, { texts: figure?.empties, locale })
-					|| DEFAULT_EMPTY,
-				note: textIn(figure?.note, { texts: figure?.notes, locale }),
-				emptyNote: textIn(figure?.emptyNote, {
-					texts: figure?.emptyNotes,
-					locale,
-				}),
-				state: textIn(figure?.state, { texts: figure?.states, locale }),
-				source: sourceOf(figure?.source),
-			}
-		})
+		.map((figure, i) => figureIn(figure, { i, locale }))
 		.filter((figure) => figure.label !== '')
+}
+
+/**
+ * One figure in the page language.
+ *
+ * @param {object} figure The figure as declared.
+ * @param {{i: number, locale: string}} at Its place in the block and the page language.
+ * @return {object} `{key, label, empty, note, emptyNote, state, source}`.
+ */
+function figureIn(figure, at) {
+	const { i, locale } = at
+	const text = (key, plural) =>
+		textIn(figure?.[key], { texts: figure?.[plural], locale })
+	return {
+		key: figureKey(figure, i),
+		label: text('label', 'labels'),
+		empty: text('empty', 'empties') || DEFAULT_EMPTY,
+		note: text('note', 'notes'),
+		emptyNote: text('emptyNote', 'emptyNotes'),
+		state: text('state', 'states'),
+		source: sourceOf(figure?.source),
+	}
+}
+
+/**
+ * The key of a figure: its own, or its place in the block.
+ *
+ * @param {object} figure The figure as declared.
+ * @param {number} i Its place in the block.
+ * @return {string} The key.
+ */
+function figureKey(figure, i) {
+	const key = figure?.key
+	return typeof key === 'string' && key !== '' ? key : `figure-${i}`
 }
 
 /**

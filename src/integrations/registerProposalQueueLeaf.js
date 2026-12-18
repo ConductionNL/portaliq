@@ -164,9 +164,11 @@ export function registerProposalQueueLeaf(globalRef) {
 
 	const oca = ensured(target, { key: 'OCA', make: plainHolder })
 	const openRegister = ensured(oca, { key: 'OpenRegister', make: plainHolder })
-	ensured(openRegister, { key: 'integrations', make: queueStub }).register(
-		proposalQueueLeafDescriptor,
-	)
+	const integrations = ensured(openRegister, {
+		key: 'integrations',
+		make: queueStub,
+	})
+	integrations.register(proposalQueueLeafDescriptor)
 }
 
 /**

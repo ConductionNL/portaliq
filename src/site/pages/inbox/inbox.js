@@ -680,6 +680,20 @@ export function bodyWithoutOpenLink(body, link, openRoute) {
 		return typeof body === 'string' ? body : ''
 	}
 	const isOpenTarget = (url) => leadsWhereOpenLeads(url, open)
+	return keptBodyLines(body, isOpenTarget)
+		.join('\n')
+		.replace(/\n{3,}/g, '\n\n')
+		.trim()
+}
+
+/**
+ * The lines of a body that stay once the open link is taken out.
+ *
+ * @param {string} body The body.
+ * @param {(url: string) => boolean} isOpenTarget Whether an address is the open link's.
+ * @return {string[]} The kept lines.
+ */
+function keptBodyLines(body, isOpenTarget) {
 	const lines = []
 	for (const line of body.split('\n')) {
 		const shown = lineWithoutOpenLinks(line, isOpenTarget)
@@ -689,9 +703,6 @@ export function bodyWithoutOpenLink(body, link, openRoute) {
 		}
 	}
 	return lines
-		.join('\n')
-		.replace(/\n{3,}/g, '\n\n')
-		.trim()
 }
 
 /**

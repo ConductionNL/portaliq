@@ -566,10 +566,7 @@ function turnShown(card, waits) {
 function themeCaseView(row, context) {
 	const { collection, reading } = context
 	const id = rowId(row)
-	const card = caseCard(row, collection, {
-		...reading,
-		steps: reading?.steps?.[id] || null,
-	})
+	const card = caseCard(row, collection, withSteps(reading, id))
 	const waits = Boolean(card.yourTurn && card.turn)
 	return {
 		id,
@@ -579,6 +576,17 @@ function themeCaseView(row, context) {
 		line: caseLine(card, { waits, tr: reading.tr }),
 		dueDay: card.dueDay,
 	}
+}
+
+/**
+ * The reading with the steps of one case in view.
+ *
+ * @param {object} reading The reading.
+ * @param {string} id The case id.
+ * @return {object} The reading, with `steps` for that case or null.
+ */
+function withSteps(reading, id) {
+	return { ...reading, steps: reading?.steps?.[id] || null }
 }
 
 /**

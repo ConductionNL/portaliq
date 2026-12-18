@@ -422,13 +422,20 @@ function itemsOf(list, reading) {
 	// ({"relation": "child"}: the children of a family).
 	const where = isObject(list.where) ? Object.entries(list.where) : []
 	return items
-		.filter(
-			(item) =>
-				isObject(item)
-				&& where.every(([path, value]) => valueAt(item, path) === value),
-		)
+		.filter((item) => isObject(item) && holdsAll(item, where))
 		.map((item) => itemOf(list, { item, locale, now }))
 		.filter((item) => item.title !== '' || item.code !== '')
+}
+
+/**
+ * Whether an item holds every given value at its path.
+ *
+ * @param {object} item The item.
+ * @param {Array<[string, unknown]>} where The `[path, value]` pairs.
+ * @return {boolean} True when all hold.
+ */
+function holdsAll(item, where) {
+	return where.every(([path, value]) => valueAt(item, path) === value)
 }
 
 /**
@@ -500,20 +507,24 @@ export function sectionOf(section, record, locale, now) {
 		people: itemsIn(section.people, reading),
 		notes,
 		notice: noticeOf(section.notice, { locale, fill }),
-		// `notes` holds the note cards, so the line's translations sit in `noteTranslations`.
-		note: filledFrom(
-			textIn(
-				{ note: section.note, notes: section.noteTranslations },
-				'note',
-				locale,
-			),
-			record,
-			locale,
-			now,
-		),
+		note: noteLine(section, reading),
 		link: linkOf(section.link, locale),
 	}
 	return out.title === '' || isEmptySection(out) ? null : out
+}
+
+/**
+ * The section's single note line, from its own translations.
+ *
+ * @param {object} section The section.
+ * @param {{record: object, locale: string, now: Date|null}} reading The record and the page.
+ * @return {string} The line.
+ */
+function noteLine(section, reading) {
+	const { record, locale, now } = reading
+	// `notes` holds the note cards, so the line's translations sit in `noteTranslations`.
+	const source = { note: section.note, notes: section.noteTranslations }
+	return filledFrom(textIn(source, 'note', locale), record, locale, now)
 }
 
 /**

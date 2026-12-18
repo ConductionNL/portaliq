@@ -585,10 +585,7 @@ function momentInWords(value, { today, tr, locale }) {
 	if (!day) {
 		return ''
 	}
-	const time = new Date(value).toLocaleTimeString(
-		formatTag(pageLanguage(locale), CARRIED),
-		{ hour: 'numeric', minute: '2-digit' },
-	)
+	const time = momentClock(value, locale)
 	const now = localDay(today || new Date())
 	return day.getTime() === now.getTime()
 		? tr('today {time}', { time })
@@ -596,4 +593,18 @@ function momentInWords(value, { today, tr, locale }) {
 				date: dayInWords(day, { today: now, locale }),
 				time,
 			})
+}
+
+/**
+ * The hour and minutes of a moment in the page language.
+ *
+ * @param {string|number|Date} value The moment.
+ * @param {string} locale The page language.
+ * @return {string} The clock time.
+ */
+function momentClock(value, locale) {
+	return new Date(value).toLocaleTimeString(
+		formatTag(pageLanguage(locale), CARRIED),
+		{ hour: 'numeric', minute: '2-digit' },
+	)
 }
