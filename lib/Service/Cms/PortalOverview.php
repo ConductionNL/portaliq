@@ -84,6 +84,14 @@ class PortalOverview {
 	private const OPENS_ROW_VALUES = 20;
 
 	/**
+	 * The key under which a block type lists field names: what a detail card
+	 * leaves out, and the columns a collection table draws.
+	 *
+	 * @var array<string, string>
+	 */
+	private const FIELD_LISTS = ['detail' => 'omit', 'collection' => 'columns'];
+
+	/**
 	 * At most this long, each `opensRow.in` value.
 	 *
 	 * @var integer
@@ -219,17 +227,7 @@ class PortalOverview {
 			$out['opensRow'] = $opensRow;
 		}
 
-		$omit = $this->fieldNames(block: $block, type: $type, key: 'omit', forType: 'detail');
-		if ($omit !== []) {
-			$out['omit'] = $omit;
-		}
-
-		$columns = $this->fieldNames(block: $block, type: $type, key: 'columns', forType: 'collection');
-		if ($columns !== []) {
-			$out['columns'] = $columns;
-		}
-
-		return $out;
+		return [...$out, ...$this->fieldList(block: $block, type: $type)];
 	}//end options()
 
 	/**
@@ -372,26 +370,25 @@ class PortalOverview {
 	}//end conditionValues()
 
 	/**
-	 * The field names a block lists under `key`, only on the block type that
-	 * takes them: a `detail` block's `omit` (the fields its card leaves off, so
-	 * the overview shows the few facts its board draws) and a `collection`
-	 * block's `columns` (the collection's columns it draws, in that order, so
-	 * "Open tickets" shows the board's four while the tickets page keeps them
-	 * all, board conduction/PtHome).
+	 * The field names a block lists under its type's key
+	 * ({@see self::FIELD_LISTS}): a `detail` block's `omit` (the fields its card
+	 * leaves off, so the overview shows the few facts its board draws) and a
+	 * `collection` block's `columns` (the collection's columns it draws, in
+	 * that order, so "Open tickets" shows the board's four while the tickets
+	 * page keeps them all, board conduction/PtHome).
 	 *
-	 * @param array<string, mixed> $block   The declared block.
-	 * @param string               $type    Its type.
-	 * @param string               $key     `omit` or `columns`.
-	 * @param string               $forType The block type that takes the key.
+	 * @param array<string, mixed> $block The declared block.
+	 * @param string               $type  Its type.
 	 *
-	 * @return list<string> The field names, once each, possibly none.
+	 * @return array<string, list<string>> `[key => names]`, each name once, or empty.
 	 *
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-detail-block-on-the-overview-opens-on-one-record
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-collection-block-on-the-overview-may-pick-its-columns
 	 */
-	private function fieldNames(array $block, string $type, string $key, string $forType): array {
+	private function fieldList(array $block, string $type): array {
+		$key   = (self::FIELD_LISTS[$type] ?? '');
 		$names = ($block[$key] ?? null);
-		if ($type !== $forType || is_array($names) === false) {
+		if ($key === '' || is_array($names) === false) {
 			return [];
 		}
 
@@ -404,7 +401,11 @@ class PortalOverview {
 			)
 		);
 
-		return array_slice($fields, 0, self::OPENS_ROW_VALUES);
-	}//end fieldNames()
+		if ($fields === []) {
+			return [];
+		}
+
+		return [$key => array_slice($fields, 0, self::OPENS_ROW_VALUES)];
+	}//end fieldList()
 
 }//end class
