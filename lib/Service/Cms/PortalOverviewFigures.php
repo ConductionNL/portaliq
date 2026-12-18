@@ -64,6 +64,11 @@ class PortalOverviewFigures {
 	private const AGGREGATES = ['mean', 'soonest'];
 
 	/**
+	 * How a field figure writes its value: `bytes` as kB, MB, GB or TB.
+	 */
+	private const FORMATS = ['bytes'];
+
+	/**
 	 * The most decimals a `mean` figure shows.
 	 */
 	private const MAX_DECIMALS = 3;
@@ -130,8 +135,9 @@ class PortalOverviewFigures {
 
 	/**
 	 * A figure's source, `{app, collection, field?, aggregate?, decimals?,
-	 * suffix?, where?}`, or null without app or collection. `aggregate`
-	 * (mean, soonest) only stands beside a field.
+	 * suffix?, format?, where?}`, or null without app or collection.
+	 * `aggregate` (mean, soonest) and `format` (bytes) only stand beside a
+	 * field.
 	 *
 	 * @param mixed $source The figure's `source`.
 	 *
@@ -153,6 +159,10 @@ class PortalOverviewFigures {
 		if ($field !== '') {
 			$out['field'] = $field;
 			$out = [...$out, ...$this->aggregate(source: $source)];
+			$format = $this->identifier(value: ($source['format'] ?? ''));
+			if (in_array($format, self::FORMATS, true) === true) {
+				$out['format'] = $format;
+			}
 		}
 
 		$where = ($source['where'] ?? null);

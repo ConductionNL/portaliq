@@ -35,4 +35,6 @@
 - [x] 5.6 mijn-commonground's Gebruikers and Apps figures read the environment (`usersActive30d`,
       the length of `apps`); a list field of a figure's first row reads as its length (the render of
       18 Dec showed "Nog niet bekend").
+- [x] 5.7 mijn-commonground's Opslag figure reads `storageUsedBytes`; a field figure with
+      `format: bytes` writes its number as kB, MB, GB or TB ("1,84 TB").
 - [ ] 5.3 Render both in the conduction demo and compare with the boards.

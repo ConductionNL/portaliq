@@ -135,6 +135,37 @@ class PortalOverviewTest extends TestCase {
 	}//end testAFieldFigureKeepsAKnownAggregate()
 
 	/**
+	 * A field figure keeps a known format; a format without a field or an unknown one is dropped.
+	 *
+	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-figures-block-shows-key-figures-and-a-calm-empty-value
+	 *
+	 * @return void
+	 */
+	public function testAFieldFigureKeepsAKnownFormat(): void {
+		$blocks = (new PortalOverview())->project(
+			overview: [
+				[
+					'type'    => 'figures',
+					'figures' => [
+						['label' => 'Opslag', 'source' => ['app' => 'stackiq', 'collection' => 'clientEnvironments', 'field' => 'storageUsedBytes', 'format' => 'bytes']],
+						['label' => 'Unknown', 'source' => ['app' => 'stackiq', 'collection' => 'c', 'field' => 'f', 'format' => 'euro']],
+						['label' => 'No field', 'source' => ['app' => 'stackiq', 'collection' => 'c', 'format' => 'bytes']],
+					],
+				],
+			]
+		);
+
+		$this->assertSame(
+			[
+				['label' => 'Opslag', 'source' => ['app' => 'stackiq', 'collection' => 'clientEnvironments', 'field' => 'storageUsedBytes', 'format' => 'bytes']],
+				['label' => 'Unknown', 'source' => ['app' => 'stackiq', 'collection' => 'c', 'field' => 'f']],
+				['label' => 'No field', 'source' => ['app' => 'stackiq', 'collection' => 'c']],
+			],
+			$blocks[0]['figures']
+		);
+	}//end testAFieldFigureKeepsAKnownFormat()
+
+	/**
 	 * A detail block keeps the row it opens on and the fields it omits; other blocks do not.
 	 *
 	 * @spec openspec/changes/portal-declared-overview/specs/site-mijn-omgeving/spec.md#requirement-a-detail-block-on-the-overview-opens-on-one-record

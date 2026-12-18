@@ -535,6 +535,12 @@
 						"note": "opslag in gebruik",
 						"notes": {
 							"en": "storage in use"
+						},
+						"source": {
+							"app": "stackiq",
+							"collection": "clientEnvironments",
+							"field": "storageUsedBytes",
+							"format": "bytes"
 						}
 					},
 					{

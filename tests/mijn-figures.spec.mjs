@@ -203,3 +203,20 @@ test('a list field of the first row reads as how many entries it holds', () => {
 	assert.deepEqual(figureValueOf(figure, [{ apps: [] }]), { value: '0', known: true })
 	assert.deepEqual(figureValueOf(figure, [{}]), { value: 'Nog niet bekend', known: false })
 })
+
+test('a field with format bytes reads as kB, MB, GB or TB in the page language', () => {
+	const [figure] = figuresIn([{ label: 'Opslag', empty: 'Nog niet bekend', source: { app: 'stackiq', collection: 'clientEnvironments', field: 'storageUsedBytes', format: 'bytes' } }], 'nl')
+	assert.equal(figure.source.format, 'bytes')
+	assert.deepEqual(figureValueOf(figure, [{ storageUsedBytes: 1840000000000 }], false, 'nl'), { value: '1,84 TB', known: true })
+	assert.deepEqual(figureValueOf(figure, [{ storageUsedBytes: 612000000000 }], false, 'en'), { value: '612 GB', known: true })
+	assert.deepEqual(figureValueOf(figure, [{ storageUsedBytes: 512 }], false, 'nl'), { value: '512 B', known: true })
+	assert.deepEqual(figureValueOf(figure, [{ storageUsedBytes: 0 }], false, 'nl'), { value: '0 B', known: true })
+	assert.deepEqual(figureValueOf(figure, [{ storageUsedBytes: null }], false, 'nl'), { value: 'Nog niet bekend', known: false })
+	assert.deepEqual(figureValueOf(figure, [{}], false, 'nl'), { value: 'Nog niet bekend', known: false })
+})
+
+test('a format only stands beside a field, and an unknown one is dropped', () => {
+	assert.equal(sourceOf({ collection: 'c', format: 'bytes' }).format, '')
+	assert.equal(sourceOf({ collection: 'c', field: 'f', format: 'euro' }).format, '')
+	assert.equal(sourceOf({ collection: 'c', field: 'f', format: 'bytes' }).format, 'bytes')
+})

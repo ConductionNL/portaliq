@@ -54,10 +54,17 @@ function stringOr(value) {
 /** How a field figure folds its rows: average a number, or the next date. */
 const AGGREGATES = ['mean', 'soonest']
 
+/** How a field figure writes its number: `bytes` as kB, MB, GB or TB. */
+const FORMATS = ['bytes']
+
+/** The units of a byte count, each a thousand times the one before. */
+const BYTE_UNITS = ['B', 'kB', 'MB', 'GB', 'TB', 'PB']
+
 /**
  * The source of a figure, or null: `{app, collection, field, aggregate,
- * decimals, suffix, where}`. A source needs a collection; `where` is
- * `{field, in: [...]}`; `aggregate` (mean, soonest) only goes with a field.
+ * decimals, suffix, format, where}`. A source needs a collection; `where` is
+ * `{field, in: [...]}`; `aggregate` (mean, soonest) and `format` (bytes)
+ * only go with a field.
  *
  * @param {object|null} source The figure's `source`.
  * @return {object|null} The source.
@@ -78,8 +85,55 @@ export function sourceOf(source) {
 		aggregate: aggregateOf(source, field),
 		decimals: decimalsOf(source.decimals),
 		suffix: textOf(source.suffix),
+		format: field !== '' && FORMATS.includes(source.format) ? source.format : '',
 		where: whereOf(source.where),
 	}
+}
+
+/**
+ * A byte count in the page language with the largest unit that keeps it at
+ * one or more, in steps of a thousand ("1,84 TB", "612 GB"), with at most
+ * two decimals and none for bytes.
+ *
+ * @param {number} bytes The byte count.
+ * @param {string} locale The page language.
+ * @return {string} The text.
+ */
+export function bytesText(bytes, locale) {
+	let value = Math.abs(bytes)
+	let unit = 0
+	while (value >= 1000 && unit < BYTE_UNITS.length - 1) {
+		value /= 1000
+		unit++
+	}
+	const signed = bytes < 0 ? -value : value
+	const decimals = unit === 0 ? 0 : 2
+	let text
+	try {
+		text = new Intl.NumberFormat(locale || 'nl', {
+			maximumFractionDigits: decimals,
+		}).format(signed)
+	} catch {
+		text = String(Number(signed.toFixed(decimals)))
+	}
+	return `${text} ${BYTE_UNITS[unit]}`
+}
+
+/**
+ * A first-row field value written the way its source asks: a number as bytes
+ * for `format: bytes`, anything else as it is.
+ *
+ * @param {object} source The figure's source.
+ * @param {unknown} value The field's value.
+ * @param {string} locale The page language.
+ * @return {unknown} The value to show.
+ */
+function formattedValue(source, value, locale) {
+	if (source.format !== 'bytes' || typeof value === 'boolean' || value === null || value === '') {
+		return value
+	}
+	const number = Number(value)
+	return Number.isFinite(number) ? bytesText(number, locale) : value
 }
 
 /**
@@ -336,7 +390,8 @@ function foldedValue(source, { rows, locale, now }) {
 
 /**
  * The value a figure shows: a count of the rows (that match `where`), one
- * field of the first row (a list field as its length), or a field folded over the matching rows (the
+ * field of the first row (a list field as its length, a number as bytes for
+ * `format: bytes`), or a field folded over the matching rows (the
  * `mean` of a number, the `soonest` date to come); the empty value without
  * a source, while the rows are unknown or when they could not be read.
  *
@@ -374,7 +429,10 @@ function readFigure(source, { rows, empty, locale, now }) {
 		return value === null ? empty : { value, known: true }
 	}
 	if (source.field) {
-		return firstFieldValue(countedValue(rows[0]?.[source.field]), empty)
+		return firstFieldValue(
+			formattedValue(source, countedValue(rows[0]?.[source.field]), locale),
+			empty,
+		)
 	}
 	return { value: String(matching.length), known: true }
 }
