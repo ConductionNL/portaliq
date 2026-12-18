@@ -529,6 +529,22 @@
 				}
 			}
 		},
+		"greetingActions": [
+			{
+				"label": "Vraag een app aan",
+				"route": "/aanvragen",
+				"labels": {
+					"en": "Ask for an app"
+				}
+			},
+			{
+				"label": "Nieuw ticket",
+				"route": "/mijn/pipelinq/organisationRequests",
+				"labels": {
+					"en": "New ticket"
+				}
+			}
+		],
 		"overview": [
 			{
 				"type": "greeting"
