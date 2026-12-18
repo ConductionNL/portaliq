@@ -42,6 +42,29 @@ export function leadingZeroBits(bytes) {
 }
 
 /**
+ * The fields of a registration, with their defaults.
+ *
+ * @param {object} request The registration (`email`, `displayName`, `challenge`, `solution`, `contactInvitation`).
+ * @return {object} The fields, in the order the server reads them.
+ */
+function registrationFields(request) {
+	const {
+		email,
+		displayName = '',
+		challenge = {},
+		solution = '',
+		contactInvitation = '',
+	} = request
+	return {
+		email,
+		displayName,
+		contactInvitation,
+		...challengeProof(challenge),
+		solution,
+	}
+}
+
+/**
  * Solve the portal's challenge: the first counter whose
  * `sha256(nonce + ':' + counter)` carries `difficulty` leading zero bits, the
  * check PortalChallengeService::solves() makes on the server.
@@ -61,7 +84,16 @@ export async function solveChallenge(
 	if (!subtle || !nonce) {
 		return ''
 	}
+	return searchCounter({ nonce, difficulty, subtle })
+}
 
+/**
+ * The first counter that solves the challenge, within reach.
+ *
+ * @param {{nonce: string, difficulty: number, subtle: SubtleCrypto}} challenge The challenge and the digest.
+ * @return {Promise<string>} The solution, or '' when none was found in reach.
+ */
+async function searchCounter({ nonce, difficulty, subtle }) {
 	const encoder = new TextEncoder()
 	const limit = 2 ** Math.min(30, Math.max(1, difficulty) + 8)
 	for (let counter = 0; counter < limit; counter++) {
@@ -274,23 +306,9 @@ export function waysInApi(
 				return null
 			}
 		},
-		registerAccount({
-			email,
-			displayName = '',
-			challenge = {},
-			solution = '',
-			honeypot = null,
-			contactInvitation = '',
-		}) {
-			const body = {
-				portal: portal || '',
-				email,
-				displayName,
-				contactInvitation,
-				...challengeProof(challenge),
-				solution,
-			}
-			fillHoneypot(body, honeypot)
+		registerAccount(request) {
+			const body = { portal: portal || '', ...registrationFields(request) }
+			fillHoneypot(body, request.honeypot ?? null)
 			return post(`${authBase}/identity/register`, body, fetchImpl)
 		},
 		async contactInvitationEmail(token) {

@@ -54,43 +54,73 @@ export function questionKey(question) {
  * @spec openspec/specs/site-survey-answer/spec.md#requirement-the-page-must-show-only-the-survey-and-its-questions-req-ssa-002
  */
 export function surveyFormView(body) {
-	const source = body && typeof body === 'object' ? body : {}
-	const survey =
-		source.survey && typeof source.survey === 'object' ? source.survey : {}
+	const source = objectOf(body)
+	const survey = objectOf(source.survey)
 	const questions = Array.isArray(source.questions) ? source.questions : []
 	return {
 		survey: {
-			title: typeof survey.title === 'string' ? survey.title : '',
-			introduction:
-				typeof survey.introduction === 'string' ? survey.introduction : '',
+			title: stringOf(survey.title),
+			introduction: stringOf(survey.introduction),
 			anonymous: survey.anonymity === 'anonymous',
 		},
 		questions: questions
-			.filter((question) => question && typeof question === 'object')
-			.map((question) => {
-				const kind = KINDS.includes(question.kind) ? question.kind : 'text'
-				const named = Array.isArray(question.options)
-					? question.options
-							.filter(
-								(option) =>
-									typeof option === 'string'
-									|| typeof option === 'number',
-							)
-							.map(String)
-					: []
-				return {
-					key: questionKey(question),
-					text: typeof question.text === 'string' ? question.text : '',
-					kind,
-					options:
-						kind === 'scale' && named.length === 0
-							? SCALE_POINTS
-							: named,
-					required: question.required === true,
-				}
-			})
+			.filter(isObject)
+			.map(questionView)
 			.filter((question) => question.key !== ''),
 	}
+}
+
+/**
+ * @param {*} value Any value.
+ * @return {boolean} Whether it is a non-null object.
+ */
+function isObject(value) {
+	return Boolean(value) && typeof value === 'object'
+}
+
+/**
+ * @param {*} value Any value.
+ * @return {object} The value when it is an object, else {}.
+ */
+function objectOf(value) {
+	return isObject(value) ? value : {}
+}
+
+/**
+ * @param {*} value Any value.
+ * @return {string} The value when it is a string, else ''.
+ */
+function stringOf(value) {
+	return typeof value === 'string' ? value : ''
+}
+
+/**
+ * @param {object} question One question of the form.
+ * @return {{key: string, text: string, kind: string, options: string[], required: boolean}} What the page shows of it.
+ */
+function questionView(question) {
+	const kind = KINDS.includes(question.kind) ? question.kind : 'text'
+	const named = namedOptions(question.options)
+	return {
+		key: questionKey(question),
+		text: stringOf(question.text),
+		kind,
+		options: kind === 'scale' && named.length === 0 ? SCALE_POINTS : named,
+		required: question.required === true,
+	}
+}
+
+/**
+ * @param {*} options The question's options.
+ * @return {string[]} The string and number options, as strings.
+ */
+function namedOptions(options) {
+	if (!Array.isArray(options)) {
+		return []
+	}
+	return options
+		.filter((option) => ['string', 'number'].includes(typeof option))
+		.map(String)
 }
 
 /**
@@ -204,19 +234,27 @@ export async function fetchSurvey(anchor, fetchImpl, root = '/index.php') {
 			root + SURVEY_ENDPOINT + encodeURIComponent(anchor),
 			{ headers: { Accept: 'application/json' }, credentials: 'omit' },
 		)
-		if (response.status === 404) {
-			return { status: 'notFound' }
-		}
-		if (response.status === 410) {
-			return { status: 'gone', reason: goneReason(await errorOf(response)) }
-		}
-		if (!response.ok) {
-			return { status: 'error' }
-		}
-		return { status: 'ok', form: surveyFormView(await response.json()) }
+		return await surveyOutcome(response)
 	} catch {
 		return { status: 'error' }
 	}
+}
+
+/**
+ * @param {{status: number, ok: boolean, json: function(): Promise<object>}} response The survey endpoint's answer.
+ * @return {Promise<object>} The outcome, shaped as `fetchSurvey()` returns it.
+ */
+async function surveyOutcome(response) {
+	if (response.status === 404) {
+		return { status: 'notFound' }
+	}
+	if (response.status === 410) {
+		return { status: 'gone', reason: goneReason(await errorOf(response)) }
+	}
+	if (!response.ok) {
+		return { status: 'error' }
+	}
+	return { status: 'ok', form: surveyFormView(await response.json()) }
 }
 
 /**
@@ -232,6 +270,14 @@ async function outcomeOf(response) {
 	if (response.status === 404) {
 		return { status: 'notFound' }
 	}
+	return failureOutcome(response)
+}
+
+/**
+ * @param {{status: number}} response The endpoint's refusal.
+ * @return {Promise<object>} The outcome for a gone, incomplete or other refusal.
+ */
+async function failureOutcome(response) {
 	if (response.status === 410) {
 		return { status: 'gone', reason: goneReason(await errorOf(response)) }
 	}

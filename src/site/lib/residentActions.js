@@ -56,17 +56,36 @@ export function withSignedIn(props, signedIn) {
 export function offeredActions(manifest, appId) {
 	const ids = new Set()
 	for (const contribution of (manifest && manifest.contributions) || []) {
-		if (!contribution || contribution.app !== appId) {
-			continue
-		}
-		for (const action of contribution.actions || []) {
-			if (action && typeof action.id === 'string') {
-				ids.add(action.id)
-			}
+		for (const id of offeredBy(contribution, appId)) {
+			ids.add(id)
 		}
 	}
 
 	return ids
+}
+
+/**
+ * Whether an action carries an id.
+ *
+ * @param {object|null} action The action.
+ * @return {boolean}
+ */
+function isIdentified(action) {
+	return Boolean(action) && typeof action.id === 'string'
+}
+
+/**
+ * The action ids one contribution offers, when it is the app's.
+ *
+ * @param {object|null} contribution The contribution.
+ * @param {string}      appId        The contributing app.
+ * @return {Array<string>} The ids.
+ */
+function offeredBy(contribution, appId) {
+	if (!contribution || contribution.app !== appId) {
+		return []
+	}
+	return (contribution.actions || []).filter(isIdentified).map((action) => action.id)
 }
 
 /**
@@ -266,6 +285,22 @@ export async function fetchAnswer(url, init, fetchImpl = fetch) {
 }
 
 /**
+ * The headers of one resident action; a multipart body sets its own type.
+ *
+ * @param {string} token   The bearer.
+ * @param {object} options The action's options.
+ * @param {object|null} form The multipart body, if any.
+ * @return {object} The headers.
+ */
+function actionHeaders(token, options, form) {
+	const headers = { ...headersFor(token), ...submissionHeaders(options) }
+	if (form) {
+		delete headers['Content-Type']
+	}
+	return headers
+}
+
+/**
  * The POST of one resident action: the bearer, the form's submission key and
  * the body as JSON, or as a multipart form when it carries files.
  *
@@ -279,13 +314,9 @@ function actionInit(request) {
 	// Files an endpoint form carries go multipart beside its fields
 	// (an-endpoint-form-may-carry-files); the browser sets the boundary.
 	const form = rowActionFormData(body, options.upload || null)
-	const headers = { ...headersFor(token), ...submissionHeaders(options) }
-	if (form) {
-		delete headers['Content-Type']
-	}
 	return {
 		method: 'POST',
-		headers,
+		headers: actionHeaders(token, options, form),
 		body: form || JSON.stringify(body || {}),
 	}
 }

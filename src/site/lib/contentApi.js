@@ -126,6 +126,46 @@ export function resolveApiBase() {
 }
 
 /**
+ * The address of a content API read; an empty query value is left off.
+ *
+ * @param {string} path  Endpoint path, e.g. '/menus'.
+ * @param {object} query Query parameters.
+ * @return {URL} The address.
+ */
+function contentUrl(path, query) {
+	const url = new URL(resolveApiBase() + path, window.location.origin)
+	for (const [key, value] of Object.entries(query)) {
+		if (value !== undefined && value !== null && value !== '') {
+			url.searchParams.set(key, value)
+		}
+	}
+	return url
+}
+
+/**
+ * The fetch options of a content API read.
+ *
+ * @param {{fresh?: boolean}} options `fresh` to go past the browser cache.
+ * @return {object} The options.
+ */
+function contentInit(options) {
+	// A portal that declares a sign-in mode answers its content only to a
+	// session (ContentController), so the resident's bearer goes along when
+	// this tab holds one. A public portal ignores it.
+	const headers = { Accept: 'application/json' }
+	const token = adoptSessionToken()
+	if (token) {
+		headers.Authorization = `Bearer ${token}`
+	}
+
+	const init = { headers }
+	if (options.fresh === true) {
+		init.cache = 'reload'
+	}
+	return init
+}
+
+/**
  * Fetch JSON from the content API.
  *
  * A non-2xx is an ERROR, not an empty result. Returning `{}` on a 404 would
@@ -145,26 +185,8 @@ export function resolveApiBase() {
  * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-site-must-show-what-an-editor-published-not-a-cached-copy-req-ssp-001
  */
 async function get(path, query = {}, options = {}) {
-	const url = new URL(resolveApiBase() + path, window.location.origin)
-	for (const [key, value] of Object.entries(query)) {
-		if (value !== undefined && value !== null && value !== '') {
-			url.searchParams.set(key, value)
-		}
-	}
-
-	// A portal that declares a sign-in mode answers its content only to a
-	// session (ContentController), so the resident's bearer goes along when
-	// this tab holds one. A public portal ignores it.
-	const headers = { Accept: 'application/json' }
-	const token = adoptSessionToken()
-	if (token) {
-		headers.Authorization = `Bearer ${token}`
-	}
-
-	const init = { headers }
-	if (options.fresh === true) {
-		init.cache = 'reload'
-	}
+	const url = contentUrl(path, query)
+	const init = contentInit(options)
 	const response = await fetch(url.toString(), init)
 
 	if (!response.ok) {

@@ -87,6 +87,26 @@ export function pillLabel(session, words) {
 }
 
 /**
+ * Whether an account route stays as it is: not an account route, no
+ * navigation yet, the bare `/mijn` (it opens the resident's home and no
+ * longer redirects, site-mijn-omgeving-components REQ-SMO-007, design D4), or
+ * a page the navigation offers.
+ *
+ * @param {Array<object>} nav The navigation.
+ * @param {string} route The route on screen.
+ * @return {boolean}
+ */
+function staysOnRoute(nav, route) {
+	return (
+		!isAccountRoute(route)
+		|| !Array.isArray(nav)
+		|| nav.length === 0
+		|| route === ACCOUNT_ROUTE
+		|| Boolean(navEntryForRoute(nav, route))
+	)
+}
+
+/**
  * Where an account route should go instead, or '' to stay: a page the
  * navigation does not offer opens the default entry, once the navigation has
  * loaded. The bare `/mijn` stays: it is the home.
@@ -97,15 +117,7 @@ export function pillLabel(session, words) {
  * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
  */
 export function accountRedirect(nav, route) {
-	if (!isAccountRoute(route) || !Array.isArray(nav) || nav.length === 0) {
-		return ''
-	}
-	// `/mijn` itself opens the resident's home, it no longer redirects
-	// (site-mijn-omgeving-components REQ-SMO-007, design D4).
-	if (route === ACCOUNT_ROUTE) {
-		return ''
-	}
-	if (navEntryForRoute(nav, route)) {
+	if (staysOnRoute(nav, route)) {
 		return ''
 	}
 	const key = defaultNavKey(nav)
@@ -195,6 +207,30 @@ function opensOneMessage(inboxRoute, here) {
 }
 
 /**
+ * A value that should be a list, or none.
+ *
+ * @param {unknown} value The value.
+ * @return {Array} The list.
+ */
+function listOf(value) {
+	return Array.isArray(value) ? value : []
+}
+
+/**
+ * Whether a route lies exactly one level under a page's own route.
+ *
+ * @param {string} route The route on screen.
+ * @param {string} pageRoute The page's own route.
+ * @return {boolean}
+ */
+function isOneLevelUnder(route, pageRoute) {
+	return (
+		route.startsWith(`${pageRoute}/`)
+		&& !route.slice(pageRoute.length + 1).includes('/')
+	)
+}
+
+/**
  * The resident menu's item for the record on screen: one that links to the
  * route itself, one level under the page's own route, with a name.
  *
@@ -204,15 +240,21 @@ function opensOneMessage(inboxRoute, here) {
  */
 function recordItemFor(pageRoute, here) {
 	const route = String(here?.route || '')
-	if (
-		!route.startsWith(`${pageRoute}/`)
-		|| route.slice(pageRoute.length + 1).includes('/')
-	) {
+	if (!isOneLevelUnder(route, pageRoute)) {
 		return null
 	}
-	const items = (Array.isArray(here?.groups) ? here.groups : []).flatMap(
-		(group) => (Array.isArray(group?.items) ? group.items : []),
-	)
+	const items = listOf(here?.groups).flatMap((group) => listOf(group?.items))
+	return namedItemAt(items, route)
+}
+
+/**
+ * The item that links to a route and has a name.
+ *
+ * @param {Array<object>} items The menu's items.
+ * @param {string} route The route on screen.
+ * @return {{link: string, name: string}|null} The item, or null.
+ */
+function namedItemAt(items, route) {
 	const item = items.find(
 		(candidate) =>
 			candidate?.link === route && String(candidate?.name || '').trim() !== '',

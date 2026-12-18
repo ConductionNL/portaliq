@@ -135,6 +135,14 @@ function wordedValueLabels(labels, word) {
 }
 
 /**
+ * @param {unknown} value A value.
+ * @return {boolean} True for a non-null object (an array too).
+ */
+function isObject(value) {
+	return Boolean(value) && typeof value === 'object'
+}
+
+/**
  * One column or field config with the portal's words for its `label` and
  * its `valueLabels`.
  *
@@ -143,14 +151,14 @@ function wordedValueLabels(labels, word) {
  * @return {object} The config with the portal's words.
  */
 function wordedFieldConfig(config, word) {
-	if (!config || typeof config !== 'object') {
+	if (!isObject(config)) {
 		return config
 	}
 	const changed = { ...config }
 	if (typeof config.label === 'string') {
 		changed.label = word(config.label)
 	}
-	if (config.valueLabels && typeof config.valueLabels === 'object') {
+	if (isObject(config.valueLabels)) {
 		changed.valueLabels = wordedValueLabels(config.valueLabels, word)
 	}
 	return changed
@@ -187,32 +195,47 @@ export function withOwnCollectionWords(contribution, texts, locale) {
 	}
 	return {
 		...contribution,
-		collections: contribution.collections.map((collection) => {
-			if (!collection || typeof collection !== 'object') {
-				return collection
-			}
-			const changed = { ...collection }
-			if (typeof collection.label === 'string') {
-				changed.label = word(collection.label)
-			}
-			if (Array.isArray(collection.columns)) {
-				changed.columns = collection.columns.map((column) =>
-					wordedFieldConfig(column, word),
-				)
-			}
-			if (
-				collection.fieldConfigs
-				&& typeof collection.fieldConfigs === 'object'
-			) {
-				const configs = {}
-				for (const [field, config] of Object.entries(
-					collection.fieldConfigs,
-				)) {
-					configs[field] = wordedFieldConfig(config, word)
-				}
-				changed.fieldConfigs = configs
-			}
-			return changed
-		}),
+		collections: contribution.collections.map((collection) =>
+			wordedCollection(collection, word),
+		),
 	}
+}
+
+/**
+ * One collection with the portal's words for its label, columns and field configs.
+ *
+ * @param {object} collection The collection.
+ * @param {(value: string) => string} word The portal's words.
+ * @return {object} The collection with the portal's words.
+ */
+function wordedCollection(collection, word) {
+	if (!isObject(collection)) {
+		return collection
+	}
+	const changed = { ...collection }
+	if (typeof collection.label === 'string') {
+		changed.label = word(collection.label)
+	}
+	if (Array.isArray(collection.columns)) {
+		changed.columns = collection.columns.map((column) =>
+			wordedFieldConfig(column, word),
+		)
+	}
+	if (isObject(collection.fieldConfigs)) {
+		changed.fieldConfigs = wordedConfigs(collection.fieldConfigs, word)
+	}
+	return changed
+}
+
+/**
+ * @param {object} fieldConfigs The configs by field.
+ * @param {(value: string) => string} word The portal's words.
+ * @return {object} The configs with the portal's words.
+ */
+function wordedConfigs(fieldConfigs, word) {
+	const configs = {}
+	for (const [field, config] of Object.entries(fieldConfigs)) {
+		configs[field] = wordedFieldConfig(config, word)
+	}
+	return configs
 }

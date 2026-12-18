@@ -303,7 +303,7 @@ export function residentMenuGroups(nav, menu) {
 function menuContext(nav, menu) {
 	const { recordRows = {}, openTasks = 0, layout = null } = menu
 	return {
-		entries: Array.isArray(nav) ? nav : [],
+		entries: listOf(nav),
 		t: menu.t,
 		unread: menu.unread,
 		hrefFor: menu.hrefFor,
@@ -469,7 +469,7 @@ function contributedGroups(ctx) {
 	const appGroups = []
 	const recordGroups = []
 	for (const entry of ctx.entries) {
-		if (entry.special || hiddenFromMenu(entry, ctx)) {
+		if (skipsMenu(entry, ctx)) {
 			continue
 		}
 		const rows = perRecordRows(entry, ctx.recordRows)
@@ -497,6 +497,17 @@ function contributedGroups(ctx) {
 }
 
 /**
+ * Whether a navigation entry never reaches the menu.
+ *
+ * @param {object} entry A navigation entry.
+ * @param {object} ctx The menu context.
+ * @return {boolean}
+ */
+function skipsMenu(entry, ctx) {
+	return Boolean(entry.special) || hiddenFromMenu(entry, ctx)
+}
+
+/**
  * Every item name a portal's own groups list (`residentMenu.groups`).
  *
  * @param {Array<{items?: Array<string>}>|null} layout The portal's groups, or none.
@@ -505,8 +516,8 @@ function contributedGroups(ctx) {
  */
 function namesIn(layout) {
 	const names = new Set()
-	for (const group of Array.isArray(layout) ? layout : []) {
-		for (const name of Array.isArray(group?.items) ? group.items : []) {
+	for (const group of listOf(layout)) {
+		for (const name of listOf(group?.items)) {
 			if (typeof name === 'string') {
 				names.add(name)
 			}
@@ -622,9 +633,6 @@ export function menuCurrentRoute(route, { groups, nav = [], contributions = null
 	if (isMarkedItself(route, links)) {
 		return route || ''
 	}
-	if (route === ACCOUNT_ROUTE) {
-		return homeLinkIn(links, nav) || route
-	}
 	return markedAbove(route, { links, nav, contributions })
 }
 
@@ -680,6 +688,9 @@ function isMarkedItself(route, links) {
  * @return {string} The route to mark.
  */
 function markedAbove(route, menu) {
+	if (route === ACCOUNT_ROUTE) {
+		return homeLinkIn(menu.links, menu.nav) || route
+	}
 	const under = menu.links
 		.filter((link) => link !== ACCOUNT_ROUTE && route.startsWith(`${link}/`))
 		.sort((a, b) => b.length - a.length)[0]
@@ -846,10 +857,29 @@ export function laidOut(groups, { layout, t, hrefFor, locale = '' }) {
 export function groupTitleIn(group, locale) {
 	const titles =
 		group?.titles && typeof group.titles === 'object' ? group.titles : {}
+	return titleIn(titles, locale) || trimmed(group?.title)
+}
+
+/**
+ * A value as trimmed text; none is ''.
+ *
+ * @param {unknown} value The value.
+ * @return {string} The text.
+ */
+function trimmed(value) {
+	return String(value ?? '').trim()
+}
+
+/**
+ * The title in a language, else in its base language, else ''.
+ *
+ * @param {object} titles The titles per language.
+ * @param {string} [locale] The page language.
+ * @return {string} The title.
+ */
+function titleIn(titles, locale) {
 	const lang = String(locale || '')
-	const base = lang.split('-')[0]
-	const own = String(titles[lang] || titles[base] || '').trim()
-	return own !== '' ? own : String(group?.title ?? '').trim()
+	return trimmed(titles[lang] || titles[lang.split('-')[0]])
 }
 
 /**
@@ -930,18 +960,12 @@ function declaredItems(group, found) {
  * @spec openspec/changes/archive/2026-12-06-resident-menu-link-items/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-place-a-plain-link
  */
 export function linkItem(declared, { hrefFor, locale = '' }) {
-	if (!declared || typeof declared !== 'object') {
-		return null
-	}
-	const route = String(declared.link ?? '').trim()
-	if (!route.startsWith('/') || route.startsWith('//')) {
-		return null
-	}
+	const route = linkRouteOf(declared)
 	const name = groupTitleIn(
-		{ title: declared.name, titles: declared.names },
+		{ title: declared?.name, titles: declared?.names },
 		locale,
 	)
-	if (name === '') {
+	if (route === '' || name === '') {
 		return null
 	}
 	return {
@@ -950,6 +974,20 @@ export function linkItem(declared, { hrefFor, locale = '' }) {
 		link: route,
 		href: hrefFor(route),
 	}
+}
+
+/**
+ * The site-local route a declared link item leads to, or ''.
+ *
+ * @param {object} declared The declared item.
+ * @return {string} The route.
+ */
+function linkRouteOf(declared) {
+	if (!declared || typeof declared !== 'object') {
+		return ''
+	}
+	const route = trimmed(declared.link)
+	return route.startsWith('/') && !route.startsWith('//') ? route : ''
 }
 
 /**
@@ -991,24 +1029,72 @@ function withRestOf(out, { groups, placed }) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-place-itself-in-the-menu-per-record-or-as-home-req-smo-020
  */
 export async function loadPerRecordRows(contributions, api) {
-	const wanted = new Map()
-	for (const contribution of Array.isArray(contributions) ? contributions : []) {
-		for (const page of contribution?.pages || []) {
-			// The rows of a `perRecord` collection, and of a `badge` one to count.
-			for (const id of [page?.perRecord, page?.badge?.collection]) {
-				const collection = (contribution.collections || []).find(
-					(candidate) => candidate && id && candidate.id === id,
-				)
-				if (collection) {
-					wanted.set(`${contribution.app}:${collection.id}`, collection)
-				}
-			}
-		}
-	}
+	const wanted = wantedCollections(contributions)
 	// The cases collections tagged with a theme, to count the theme's running cases.
 	for (const { key, collection } of themeCaseCollections(contributions)) {
 		wanted.set(key, collection)
 	}
+	return fetchRows(wanted, api)
+}
+
+/**
+ * The collection of a contribution an id names.
+ *
+ * @param {object} contribution The contribution.
+ * @param {string|undefined} id The collection id.
+ * @return {object|undefined} The collection.
+ */
+function collectionOfId(contribution, id) {
+	return (contribution.collections || []).find(
+		(candidate) => candidate && id && candidate.id === id,
+	)
+}
+
+/**
+ * The `<app>:<collection>` entries one page lists per row or counts.
+ *
+ * @param {object} contribution The contribution.
+ * @param {object} page The page.
+ * @return {Array<[string, object]>} The key and collection pairs.
+ */
+function pageWanted(contribution, page) {
+	const found = []
+	// The rows of a `perRecord` collection, and of a `badge` one to count.
+	for (const id of [page?.perRecord, page?.badge?.collection]) {
+		const collection = collectionOfId(contribution, id)
+		if (collection) {
+			found.push([`${contribution.app}:${collection.id}`, collection])
+		}
+	}
+	return found
+}
+
+/**
+ * The collections the contributed pages list per row or count.
+ *
+ * @param {Array<object>|null} contributions The aggregate's `contributions`.
+ * @return {Map<string, object>} The collections by `<app>:<collection>`.
+ */
+function wantedCollections(contributions) {
+	const wanted = new Map()
+	for (const contribution of listOf(contributions)) {
+		for (const page of contribution?.pages || []) {
+			for (const [key, collection] of pageWanted(contribution, page)) {
+				wanted.set(key, collection)
+			}
+		}
+	}
+	return wanted
+}
+
+/**
+ * Read the rows of the wanted collections; one that fails is left out.
+ *
+ * @param {Map<string, object>} wanted The collections.
+ * @param {object} api The portal api (`fetchCollection`).
+ * @return {Promise<Record<string, Array<object>>>} The rows.
+ */
+async function fetchRows(wanted, api) {
 	const rows = {}
 	if (typeof api?.fetchCollection !== 'function') {
 		return rows
@@ -1237,63 +1323,103 @@ export function pageGroupOf(entry) {
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
  */
 export function residentBarMenu(groups, title) {
-	const items = (Array.isArray(groups) ? groups : [])
+	const items = listOf(groups)
 		.filter((group) => Array.isArray(group.items) && group.items.length > 0)
-		.map((group) => {
-			const [first] = group.items
-			const entry = {
-				key: group.key,
-				name: group.title || first.name,
-				link: first.link,
-				href: first.href,
-			}
-			if (group.items.length === 1) {
-				if (first.badge) {
-					entry.badge = first.badge
-					entry.badgeLabel = first.badgeLabel
-				}
-				return entry
-			}
-			entry.items = group.items.map((item) => ({
-				key: item.key,
-				name: item.name,
-				link: item.link,
-				href: item.href,
-				...(item.badge
-					? { badge: item.badge, badgeLabel: item.badgeLabel }
-					: {}),
-			}))
-			// The group's title carries the sum of its items' counts (board
-			// conduction/PtHeader: Tickets 3), each item keeps its own.
-			const counted = group.items.filter((item) => Number(item.badge) > 0)
-			if (counted.length > 0) {
-				const total = counted.reduce(
-					(sum, item) => sum + Number(item.badge),
-					0,
-				)
-				entry.badge = String(total)
-				entry.badgeLabel =
-					counted.length === 1
-						? counted[0].badgeLabel || String(total)
-						: String(total)
-			}
-			return entry
-		})
+		.map(barEntry)
 	// An entry whose address holds a sibling's ("/mijn" above "/mijn/inbox")
 	// is that sibling's neighbour in the bar, not its section: it marks only
 	// its own page.
 	for (const entry of items) {
-		if (
-			items.some(
-				(other) =>
-					other !== entry
-					&& String(other.link || '').startsWith(`${entry.link}/`),
-			)
-		) {
+		if (holdsSibling(entry, items)) {
 			entry.exact = true
 		}
 	}
 	return items.length > 0 ? { title, items } : null
+}
+
+/**
+ * The count of an item as bar fields, or none.
+ *
+ * @param {{badge?: string, badgeLabel?: string}} item The item.
+ * @return {object} The fields.
+ */
+function badgeFields(item) {
+	return item.badge ? { badge: item.badge, badgeLabel: item.badgeLabel } : {}
+}
+
+/**
+ * One item of a group as a dropdown item of the bar.
+ *
+ * @param {object} item The item.
+ * @return {object} The dropdown item.
+ */
+function barSubItem(item) {
+	return {
+		key: item.key,
+		name: item.name,
+		link: item.link,
+		href: item.href,
+		...badgeFields(item),
+	}
+}
+
+/**
+ * The group's title carries the sum of its items' counts (board
+ * conduction/PtHeader: Tickets 3), each item keeps its own.
+ *
+ * @param {Array<object>} items The group's items.
+ * @return {object} The fields of the sum, or none.
+ */
+function groupTotalBadge(items) {
+	const counted = items.filter((item) => Number(item.badge) > 0)
+	if (counted.length === 0) {
+		return {}
+	}
+	const total = String(
+		counted.reduce((sum, item) => sum + Number(item.badge), 0),
+	)
+	const label =
+		counted.length === 1 ? counted[0].badgeLabel || total : total
+	return { badge: total, badgeLabel: label }
+}
+
+/**
+ * One group as an entry of the bar.
+ *
+ * @param {{key: string, title: string, items: Array<object>}} group The group.
+ * @return {object} The entry.
+ */
+function barEntry(group) {
+	const [first] = group.items
+	const entry = {
+		key: group.key,
+		name: group.title || first.name,
+		link: first.link,
+		href: first.href,
+	}
+	if (group.items.length === 1) {
+		return { ...entry, ...badgeFields(first) }
+	}
+	return {
+		...entry,
+		items: group.items.map(barSubItem),
+		...groupTotalBadge(group.items),
+	}
+}
+
+/**
+ * Whether another entry's address lies under this entry's address.
+ *
+ * @param {object} entry The entry.
+ * @param {Array<object>} items All entries.
+ * @return {boolean}
+ */
+function holdsSibling(entry, items) {
+	return items.some(
+		(other) =>
+			other !== entry
+			&& String(other.link || '').startsWith(`${entry.link}/`),
+	)
 }
 
 /**
@@ -1313,30 +1439,69 @@ export function withPortalBadges(contributions, badges) {
 	if (!badges || typeof badges !== 'object' || !Array.isArray(contributions)) {
 		return contributions
 	}
-	return contributions.map((contribution) => {
-		if (!contribution || !Array.isArray(contribution.pages)) {
-			return contribution
-		}
-		let changed = false
-		const pages = contribution.pages.map((page) => {
-			const badge =
-				page && Object.hasOwn(badges, `${contribution.app}:${page.id}`)
-					? badges[`${contribution.app}:${page.id}`]
-					: null
-			if (
-				!badge
-				|| typeof badge !== 'object'
-				|| typeof badge.collection !== 'string'
-				|| badge.collection === ''
-				|| page.badge
-			) {
-				return page
-			}
-			changed = true
-			return { ...page, badge: { ...badge } }
-		})
-		return changed ? { ...contribution, pages } : contribution
-	})
+	return contributions.map((contribution) =>
+		withPageBadges(contribution, badges),
+	)
+}
+
+/**
+ * The count the portal declares for a page, or null.
+ *
+ * @param {object} badges The portal's counts, by item name.
+ * @param {string} app The contribution's app.
+ * @param {object} page The page.
+ * @return {object|null} The count.
+ */
+function declaredBadge(badges, app, page) {
+	const key = `${app}:${page?.id}`
+	return page && Object.hasOwn(badges, key) ? badges[key] : null
+}
+
+/**
+ * Whether a declared count names a collection.
+ *
+ * @param {unknown} badge The declared count.
+ * @return {boolean}
+ */
+function namesCollection(badge) {
+	return (
+		Boolean(badge)
+		&& typeof badge === 'object'
+		&& typeof badge.collection === 'string'
+		&& badge.collection !== ''
+	)
+}
+
+/**
+ * A page with the declared count, unless it has its own.
+ *
+ * @param {object} page The page.
+ * @param {object|null} badge The declared count.
+ * @return {object} The page, or a copy with the count.
+ */
+function pageWithBadge(page, badge) {
+	if (!namesCollection(badge) || page.badge) {
+		return page
+	}
+	return { ...page, badge: { ...badge } }
+}
+
+/**
+ * A contribution with the portal's counts on its pages; itself when none.
+ *
+ * @param {object} contribution The contribution.
+ * @param {object} badges The portal's counts, by item name.
+ * @return {object} The contribution.
+ */
+function withPageBadges(contribution, badges) {
+	if (!contribution || !Array.isArray(contribution.pages)) {
+		return contribution
+	}
+	const pages = contribution.pages.map((page) =>
+		pageWithBadge(page, declaredBadge(badges, contribution.app, page)),
+	)
+	const changed = pages.some((page, at) => page !== contribution.pages[at])
+	return changed ? { ...contribution, pages } : contribution
 }
 
 /**

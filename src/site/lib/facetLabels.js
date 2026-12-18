@@ -63,18 +63,46 @@ export function labelBuckets(buckets, field, locale, names = {}) {
 	if (field === 'resultType') {
 		return kindBuckets(buckets, locale)
 	}
-	const known = names && typeof names === 'object' ? names : {}
+	const known = recordOr(names)
 	if (!hasValueList(field) && Object.keys(known).length === 0) {
 		return buckets
 	}
-	return buckets.map((bucket) => ({
+	return buckets.map(labeller(known, field, locale))
+}
+
+/**
+ * @param {unknown} value A value.
+ * @return {object} The value when it is a non-null object, else an empty object.
+ */
+function recordOr(value) {
+	return value && typeof value === 'object' ? value : {}
+}
+
+/**
+ * @param {Record<string, string>} known Names the host knows for the field's values.
+ * @param {string} field The facet field.
+ * @param {string} locale The site's language.
+ * @return {function(object): object} Gives a bucket its name.
+ */
+function labeller(known, field, locale) {
+	return (bucket) => ({
 		...bucket,
 		label: Object.hasOwn(known, String(bucket.value))
 			? String(known[bucket.value])
-			: hasValueList(field)
-				? valueLabel(field, bucket.value, locale)
-				: bucket.label,
-	}))
+			: listedLabel(bucket, field, locale),
+	})
+}
+
+/**
+ * @param {{value: string, label: string}} bucket One bucket.
+ * @param {string} field The facet field.
+ * @param {string} locale The site's language.
+ * @return {string} The configured name of the bucket's code, else the API's label.
+ */
+function listedLabel(bucket, field, locale) {
+	return hasValueList(field)
+		? valueLabel(field, bucket.value, locale)
+		: bucket.label
 }
 
 /**
