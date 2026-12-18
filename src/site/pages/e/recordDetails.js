@@ -92,6 +92,28 @@ export function momentInWords(value, locale, now = new Date()) {
 }
 
 /**
+ * How each named format writes a trimmed text.
+ *
+ * @type {Object<string, function(string, string, Date): string>}
+ */
+const TEXT_FORMATS = {
+	date: (text, locale) => calendarDate(text.slice(0, 10), locale),
+	moment: (text, locale, now) => momentInWords(text, locale, now),
+	lower: (text, locale) => text.toLocaleLowerCase(locale || 'nl'),
+	initials: (text) =>
+		text
+			.split(/\s+/)
+			.filter((part) => /^\p{Lu}/u.test(part))
+			.map((part) => part[0])
+			.join('')
+			.slice(0, 2),
+	age: (text, locale, now) => ageFrom(text, now),
+	language: (text, locale) => languageName(text, locale),
+	postcode: (text) => text.replace(/^(\d{4})\s*([A-Za-z]{2})$/, '$1 $2'),
+	masked: (text) => text.replace(/^\*+/, '•••• '),
+}
+
+/**
  * One value as text: a list joins its items on new lines, a date
  * (`|date`) reads "1 december 2026", a moment (`|moment`) "vandaag, 09.14 uur",
  * `|lower` in lower case, `|initials` the first letters of the capitalised words,
@@ -125,28 +147,6 @@ function asText(value, { format, locale, now }) {
 	return Object.hasOwn(TEXT_FORMATS, format)
 		? TEXT_FORMATS[format](text, locale, now)
 		: text
-}
-
-/**
- * How each named format writes a trimmed text.
- *
- * @type {Object<string, function(string, string, Date): string>}
- */
-const TEXT_FORMATS = {
-	date: (text, locale) => calendarDate(text.slice(0, 10), locale),
-	moment: (text, locale, now) => momentInWords(text, locale, now),
-	lower: (text, locale) => text.toLocaleLowerCase(locale || 'nl'),
-	initials: (text) =>
-		text
-			.split(/\s+/)
-			.filter((part) => /^\p{Lu}/u.test(part))
-			.map((part) => part[0])
-			.join('')
-			.slice(0, 2),
-	age: (text, locale, now) => ageFrom(text, now),
-	language: (text, locale) => languageName(text, locale),
-	postcode: (text) => text.replace(/^(\d{4})\s*([A-Za-z]{2})$/, '$1 $2'),
-	masked: (text) => text.replace(/^\*+/, '•••• '),
 }
 
 /**
@@ -391,7 +391,8 @@ export function sectionOf(section, record, locale, now) {
  */
 function isEmptySection(out) {
 	return (
-		out.rows.length + out.items.length + out.people.length + out.notes.length === 0
+		out.rows.length + out.items.length + out.people.length + out.notes.length
+			=== 0
 		&& out.text === ''
 		&& out.note === ''
 		&& out.notice === null
