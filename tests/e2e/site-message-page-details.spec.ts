@@ -20,7 +20,14 @@
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { devLogin, oneOf, seedSiteSession, siteAddress } from './portal-nav.ts'
+import {
+	accountLink,
+	devLogin,
+	menuBadgeCount,
+	oneOf,
+	seedSiteSession,
+	siteAddress,
+} from './portal-nav.ts'
 
 const OR_OBJECTS_BASE = '/apps/openregister/api/objects'
 const ADMIN = Buffer.from(process.env.PORTALIQ_E2E_ADMIN || 'admin:admin').toString(
@@ -71,6 +78,8 @@ interface Options {
 	filesDownload?: boolean
 	/** Whether the message links to the case it is about. */
 	withRecord?: boolean
+	/** How many other unread messages the resident has. */
+	moreUnread?: number
 	/** Extra fields on the message (the formal fields, for one). */
 	message?: Record<string, unknown>
 }
@@ -89,7 +98,12 @@ async function signIn(
 	page: Page,
 	options: Options = {},
 ): Promise<{ inbox: string; message: string }> {
-	const { filesDownload = false, withRecord = true, message: extra = {} } = options
+	const {
+		filesDownload = false,
+		message: extra = {},
+		moreUnread = 0,
+		withRecord = true,
+	} = options
 	const stamp = Date.now() + Math.floor(Math.random() * 1000)
 	const audience = `${AUDIENCE_BASE}-msgdetail-${stamp}`
 	const inbox = `berichten-${stamp}`
@@ -155,6 +169,14 @@ async function signIn(
 			: {}),
 		...extra,
 	})
+	for (let i = 0; i < moreUnread; i++) {
+		await seed(request, 'portalMessage', {
+			...mine,
+			subject: `Een ander ongelezen bericht ${i + 1}`,
+			read: false,
+			receivedAt: `2026-10-0${i + 1}T08:00:00`,
+		})
+	}
 	const token = await devLogin(request, subjectRef, audience, ORGANISATION)
 	await seedSiteSession(page, token)
 	return { inbox, message }
@@ -325,5 +347,25 @@ test.describe('portal-message-detail: what the page draws', () => {
 		await expect(page.getByTestId('message-action')).toHaveCount(0)
 		await expect(page.locator('#pq-message-reply')).toHaveCount(0)
 		await expect(page.locator('form')).toHaveCount(0)
+	})
+
+	test('opening one of three unread messages marks it read and drops the menu count to two', async ({
+		page,
+		request,
+	}) => {
+		const { inbox, message } = await signIn(request, page, { moreUnread: 2 })
+
+		await page.goto(siteAddress('/mijn'))
+		await page.waitForLoadState('domcontentloaded')
+		await expect(menuBadgeCount(accountLink(page, 'inbox'))).toHaveText('3')
+
+		await page.goto(siteAddress(`/mijn/inbox/${inbox}/${message}`))
+		await page.waitForLoadState('domcontentloaded')
+
+		// @e2e portal-message-detail::the-first-open
+		await expect(page.getByTestId('message-read-badge')).toContainText(
+			oneOf('Gelezen', 'Read'),
+		)
+		await expect(menuBadgeCount(accountLink(page, 'inbox'))).toHaveText('2')
 	})
 })
