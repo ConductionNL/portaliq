@@ -952,13 +952,7 @@ export default {
 			// The DigiD way in a form's introduction offers to a visitor who is
 			// not signed in (board FormStart), worked out when asked so it
 			// returns to the page the form is on.
-			siteFormSignInWay: () =>
-				this.sessionKnown && !this.session
-					? formSignInWay(this.site, {
-							authBase: authBaseFrom(resolveApiBase()),
-							t: this.t,
-						})
-					: null,
+			siteFormSignInWay: () => this.formSignInWayNow(),
 		}
 	},
 
@@ -2338,6 +2332,23 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The DigiD way in a form's introduction offers to a visitor who is not
+		 * signed in (board FormStart), or null once the visitor is signed in or
+		 * the session is not known yet.
+		 *
+		 * @return {object|null} The sign-in way, or null.
+		 */
+		formSignInWayNow() {
+			if (!this.sessionKnown || this.session) {
+				return null
+			}
+			return formSignInWay(this.site, {
+				authBase: authBaseFrom(resolveApiBase()),
+				t: this.t,
+			})
+		},
+
 		/**
 		 * Keep the first install offer instead of letting the browser show its
 		 * own bar, and so mount the banner; the banner keeps any later one.
