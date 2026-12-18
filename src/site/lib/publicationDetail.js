@@ -43,7 +43,7 @@ const PERIOD_LINES = {
  * @return {boolean} True for null, '', an empty list or an empty object.
  */
 function isEmpty(value) {
-	if (value === null || value === undefined || value === '') {
+	if ([null, undefined, ''].includes(value)) {
 		return true
 	}
 
@@ -399,16 +399,9 @@ export function commentPeriodLine(publication, t) {
  * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-list-and-offer-every-document-for-download-req-wsd-005
  */
 export function humanSize(bytes) {
-	if (bytes === null || bytes === undefined || bytes === '') {
-		return ''
-	}
+	const size = [null, undefined, ''].includes(bytes) ? NaN : Number(bytes)
 
-	const size = Number(bytes)
-	if (Number.isFinite(size) === false || size < 0) {
-		return ''
-	}
-
-	return sizeWords(size)
+	return Number.isFinite(size) && size >= 0 ? sizeWords(size) : ''
 }
 
 /**
@@ -435,14 +428,19 @@ function sizeWords(size) {
  */
 function fileType(file) {
 	const extension = String(file.extension || '').trim()
-	if (extension !== '') {
-		return extension.toUpperCase()
-	}
 
+	return (extension !== '' ? extension : nameExtension(file)).toUpperCase()
+}
+
+/**
+ * @param {object} file A file object.
+ * @return {string} The extension its title or name ends in, or ''.
+ */
+function nameExtension(file) {
 	const match = String(file.title || file.name || '').match(
 		/\.([A-Za-z0-9]{1,8})$/,
 	)
-	return match ? match[1].toUpperCase() : ''
+	return match ? match[1] : ''
 }
 
 /**
@@ -637,6 +635,14 @@ function relatedName(value, names) {
 }
 
 /**
+ * @param {unknown} value Anything.
+ * @return {boolean} True for an object that is not an array.
+ */
+function isPlainRecord(value) {
+	return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+}
+
+/**
  * The rows of the "All details" table below the worded part: every stored
  * property except the object's own metadata (`@self`, `id`), in stored
  * order, labelled with the schema property's title in the reader's language.
@@ -652,11 +658,7 @@ function relatedName(value, names) {
  * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-end-with-an-all-details-table-of-every-stored-property
  */
 export function allDetailRows(publication, { t, names = {} } = {}) {
-	if (
-		!publication
-		|| typeof publication !== 'object'
-		|| Array.isArray(publication)
-	) {
+	if (isPlainRecord(publication) === false) {
 		return []
 	}
 

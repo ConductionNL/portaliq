@@ -130,11 +130,19 @@ function collectionWithSchema(contribution, schema) {
  * @yields {object} Each of its contributions.
  */
 function* contributionsOf(manifest, appId) {
-	for (const contribution of (manifest && manifest.contributions) || []) {
+	for (const contribution of contributionList(manifest)) {
 		if (contribution && contribution.app === appId) {
 			yield contribution
 		}
 	}
+}
+
+/**
+ * @param {object} manifest The portal manifest.
+ * @return {Array} Its contributions, or an empty list.
+ */
+function contributionList(manifest) {
+	return (manifest && manifest.contributions) || []
 }
 
 /**

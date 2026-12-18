@@ -108,6 +108,14 @@ export async function loadJourney(request, fetchImpl = fetch) {
 }
 
 /**
+ * @param {object|null} body The answer's body.
+ * @return {object|null} Its journey, or null.
+ */
+function journeyIn(body) {
+	return body && typeof body.journey === 'object' ? body.journey : null
+}
+
+/**
  * The answer for a body: ready when it holds a journey with steps.
  *
  * @param {object|null} body The response body.
@@ -115,7 +123,7 @@ export async function loadJourney(request, fetchImpl = fetch) {
  * @return {{state: string, journey: (object|null)}} The answer.
  */
 function readyAnswer(body, journeyId) {
-	const journey = body && typeof body.journey === 'object' ? body.journey : null
+	const journey = journeyIn(body)
 	const steps = journey ? journey.steps : null
 	if (!Array.isArray(steps) || steps.length === 0) {
 		return answerOf('failed')
@@ -156,6 +164,9 @@ async function fetchJourney({ authBase, journeyId, token }, fetchImpl) {
 	}
 }
 
+/** The states a refused status stands for. */
+const FAILURE_STATES = { 401: 'signIn', 403: 'missing', 404: 'missing' }
+
 /**
  * The answer a response that is not a journey stands for, or null for a 2xx.
  *
@@ -166,11 +177,9 @@ function failureOf(response) {
 	if (!response) {
 		return answerOf('failed')
 	}
-	if (response.status === 401) {
-		return answerOf('signIn')
-	}
-	if (response.status === 403 || response.status === 404) {
-		return answerOf('missing')
+	const state = FAILURE_STATES[response.status]
+	if (state) {
+		return answerOf(state)
 	}
 	return response.ok ? null : answerOf('failed')
 }

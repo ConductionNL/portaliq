@@ -1185,16 +1185,11 @@ function recordName(row, fields) {
  * @return {{app: string, label: string}} The app's id and display name, possibly empty.
  */
 function ownerOf(entry) {
-	if (entry.contribution) {
-		return {
-			app: entry.contribution.app || '',
-			label: entry.contribution.label || '',
-		}
-	}
-	return {
-		app: entry.stepUp?.app || '',
-		label: entry.stepUp?.appLabel || '',
-	}
+	const source = entry.contribution
+		? entry.contribution
+		: { app: entry.stepUp?.app, label: entry.stepUp?.appLabel }
+
+	return { app: source.app || '', label: source.label || '' }
 }
 
 /**
@@ -1345,6 +1340,36 @@ export function withPortalBadges(contributions, badges) {
 }
 
 /**
+ * @param {object} entry A navigation entry.
+ * @param {object} labels The portal's names per entry key.
+ * @return {object|null} The names of that entry, or null.
+ */
+function labelsFor(entry, labels) {
+	return entry && Object.hasOwn(labels, entry.key) ? labels[entry.key] : null
+}
+
+/**
+ * @param {object|null} names An entry's names per language.
+ * @param {string[]} langs The language, then the language without its region.
+ * @return {string} The name in that language, or ''.
+ */
+function nameIn(names, langs) {
+	if (!names || typeof names !== 'object') {
+		return ''
+	}
+	return String(names[langs[0]] || names[langs[1]] || '').trim()
+}
+
+/**
+ * @param {Array} nav The navigation.
+ * @param {object} labels The portal's names per entry key.
+ * @return {boolean} True when there is a navigation and names to put on it.
+ */
+function canName(nav, labels) {
+	return Boolean(labels) && typeof labels === 'object' && Array.isArray(nav)
+}
+
+/**
  * The navigation with a portal's own names for contributed pages
  * (`residentMenu.labels`): an entry the portal names in the page language,
  * or in that language's base (`en` for `en-GB`), reads that name in the
@@ -1359,18 +1384,13 @@ export function withPortalBadges(contributions, badges) {
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-name-a-contributed-page-its-own-way
  */
 export function withPortalNames(nav, labels, locale = '') {
-	if (!labels || typeof labels !== 'object' || !Array.isArray(nav)) {
+	if (!canName(nav, labels)) {
 		return nav
 	}
 	const lang = String(locale || '')
 	const base = lang.split('-')[0]
 	return nav.map((entry) => {
-		const names =
-			entry && Object.hasOwn(labels, entry.key) ? labels[entry.key] : null
-		if (!names || typeof names !== 'object') {
-			return entry
-		}
-		const name = String(names[lang] || names[base] || '').trim()
+		const name = nameIn(labelsFor(entry, labels), [lang, base])
 		return name === '' ? entry : { ...entry, label: name, appLabel: entry.label }
 	})
 }
