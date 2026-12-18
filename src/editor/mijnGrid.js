@@ -58,19 +58,33 @@ const APPLIED_PRESENTATION = [
  * @return {object} `{app, page, type, collection, blockDisplay?, blockTogether?}`.
  */
 export function blockReference(block, app, page) {
-	const ref = {
+	const ref = { ...referenceWords(block, app, page), ...displayOf(block) }
+	return block?.together === true ? { ...ref, blockTogether: true } : ref
+}
+
+/**
+ * @param {object|undefined} block The block.
+ * @param {string} app The contributing app.
+ * @param {string} page The page.
+ * @return {{app: string, page: string, type: string, collection: string}} The block's words.
+ */
+function referenceWords(block, app, page) {
+	return {
 		app: String(app || ''),
 		page: String(page || ''),
 		type: String(block?.type || ''),
 		collection: String(block?.collection || ''),
 	}
-	if (typeof block?.display === 'string' && block.display !== '') {
-		ref.blockDisplay = block.display
-	}
-	if (block?.together === true) {
-		ref.blockTogether = true
-	}
-	return ref
+}
+
+/**
+ * @param {object|undefined} block The block.
+ * @return {{blockDisplay?: string}} The block's display, when it names one.
+ */
+function displayOf(block) {
+	return typeof block?.display === 'string' && block.display !== ''
+		? { blockDisplay: block.display }
+		: {}
 }
 
 /**
@@ -86,7 +100,7 @@ export function presentationOf(applied, entry) {
 		return props
 	}
 	for (const key of RAW_PRESENTATION) {
-		if (entry[key] !== undefined && entry[key] !== null && entry[key] !== '') {
+		if (![undefined, null, ''].includes(entry[key])) {
 			props[key] = structuredClone(entry[key])
 		}
 	}
@@ -215,12 +229,8 @@ function placedWidgets(shown, app, pageId) {
  * @return {{widgets: Array<object>, origins: Record<string, {place: string, index: number}>}} The grid.
  */
 function gridOf(placed) {
-	const hasAside = placed.some((widget) => widget.place === 'aside')
-	const mains = placed.filter((widget) => widget.place === 'main')
-	const lastMain = mains[mains.length - 1]
 	const widgets = []
 	const origins = {}
-	let y = 0
 
 	const put = (widget, gridX, gridY, gridWidth) => {
 		const id = `${widget.widgetKey}-${widgets.length + 1}`
@@ -236,24 +246,55 @@ function gridOf(placed) {
 		origins[id] = { place: widget.place, index: widget.index }
 	}
 
-	for (const widget of placed.filter((one) => one.place === 'top')) {
-		put(widget, 0, y, GRID_COLUMNS)
-		y += widget.gridHeight
-	}
+	layOut(placed, put)
+	return { widgets, origins }
+}
+
+/**
+ * Put each placed widget on the grid: top across, main beneath, aside beside.
+ *
+ * @param {Array<object>} placed The widgets with `place` and `index`.
+ * @param {(widget: object, gridX: number, gridY: number, gridWidth: number) => void} put Adds a widget.
+ * @return {void}
+ */
+function layOut(placed, put) {
+	const onPlace = (place) => placed.filter((one) => one.place === place)
+	let y = stack(onPlace('top'), put, {
+		gridX: 0,
+		gridY: 0,
+		gridWidth: GRID_COLUMNS,
+	})
 	let asideY = y
+	const hasAside = onPlace('aside').length > 0
+	const mains = onPlace('main')
 	for (const widget of mains) {
-		const besideAside = hasAside && widget === lastMain
-		if (besideAside) {
-			asideY = y
-		}
+		const besideAside = hasAside && widget === mains[mains.length - 1]
+		asideY = besideAside ? y : asideY
 		put(widget, 0, y, besideAside ? GRID_COLUMNS - ASIDE_COLUMNS : GRID_COLUMNS)
 		y += widget.gridHeight
 	}
-	for (const widget of placed.filter((one) => one.place === 'aside')) {
-		put(widget, GRID_COLUMNS - ASIDE_COLUMNS, asideY, ASIDE_COLUMNS)
-		asideY += widget.gridHeight
+	stack(onPlace('aside'), put, {
+		gridX: GRID_COLUMNS - ASIDE_COLUMNS,
+		gridY: asideY,
+		gridWidth: ASIDE_COLUMNS,
+	})
+}
+
+/**
+ * Put widgets one beneath the other.
+ *
+ * @param {Array<object>} widgets The widgets.
+ * @param {Function} put Adds a widget.
+ * @param {{gridX: number, gridY: number, gridWidth: number}} at The first cell and the width.
+ * @return {number} The row beneath the last widget.
+ */
+function stack(widgets, put, { gridX, gridY, gridWidth }) {
+	let y = gridY
+	for (const widget of widgets) {
+		put(widget, gridX, y, gridWidth)
+		y += widget.gridHeight
 	}
-	return { widgets, origins }
+	return y
 }
 
 /**
