@@ -354,7 +354,7 @@ test('the accounts index offers "Issue an account" instead of the generic add', 
 	assert.equal(config.showAdd, false)
 	assert.deepEqual(
 		(config.headerActions || []).map((a) => a.handler),
-		['issueAccount', 'inviteSomeone'],
+		['issueAccount', 'inviteSomeone', 'provisionNextcloudUser'],
 	)
 })
 
