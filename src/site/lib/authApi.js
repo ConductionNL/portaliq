@@ -112,13 +112,72 @@ function keepTabToken(token) {
 }
 
 /**
- * The bearer this tab keeps, or ''.
+ * The bearer this tab keeps, or ''. A bearer minted for another portal is not
+ * adopted: two portals served from one host (`?portal=<slug>`) share this tab's
+ * store, and the data calls name no portal, so the server cannot tell the page's
+ * portal from the bearer's. The bearer stays stored for its own portal.
  *
  * @return {string} The bearer.
+ * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-session-must-be-scoped-to-the-portal-that-minted-it
  */
 function tabToken() {
+	let token
 	try {
-		return window.sessionStorage.getItem(TOKEN_KEY) || ''
+		token = window.sessionStorage.getItem(TOKEN_KEY) || ''
+	} catch {
+		return ''
+	}
+	return belongsHere(token) ? token : ''
+}
+
+/**
+ * Whether a bearer may be used on this page: always, unless both the page and
+ * the bearer name a portal and they differ.
+ *
+ * @param {string} token The bearer.
+ * @return {boolean} True when the bearer is not another portal's.
+ * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-session-must-be-scoped-to-the-portal-that-minted-it
+ */
+function belongsHere(token) {
+	const page = pagePortal()
+	const bound = tokenPortal(token)
+	return page === '' || bound === '' || bound === page
+}
+
+/**
+ * The portal the page names in its query (`?portal=<slug>`), or ''.
+ *
+ * @return {string} The slug.
+ * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-session-must-be-scoped-to-the-portal-that-minted-it
+ */
+function pagePortal() {
+	try {
+		const value = new URLSearchParams(String(window.location?.search || '')).get(
+			'portal',
+		)
+		return typeof value === 'string' ? value.trim() : ''
+	} catch {
+		return ''
+	}
+}
+
+/**
+ * The portal a bearer is bound to (its `portal` claim), or '' when it names none
+ * or cannot be read. Only read to choose a bearer; the server checks it.
+ *
+ * @param {string} token The bearer.
+ * @return {string} The slug.
+ * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-session-must-be-scoped-to-the-portal-that-minted-it
+ */
+function tokenPortal(token) {
+	const part = String(token).split('.')[1]
+	if (!part) {
+		return ''
+	}
+	try {
+		const json = atob(part.replace(/-/g, '+').replace(/_/g, '/'))
+		const claims = JSON.parse(json)
+		return typeof claims?.portal === 'string' ? claims.portal : ''
 	} catch {
 		return ''
 	}
