@@ -72,27 +72,52 @@ export function isIncident(row) {
  * @spec openspec/changes/client-environment-status/specs/client-environment-status/spec.md#requirement-the-client-sees-the-recent-changes-to-the-environment-req-ces-009
  */
 export function changeItems(events, tr, dayText) {
-	return events.map((row, index) => {
-		const incident = isIncident(row)
-		const own = typeof row.label === 'string' ? row.label.trim() : ''
-		const minutes = Number(row.durationMinutes)
-		const day =
-			typeof row.occurredAt === 'string' ? row.occurredAt.slice(0, 10) : ''
-		return {
-			key: String(row.id ?? `${row.occurredAt ?? ''}-${index}`),
-			label: own !== '' ? own : tr(incident ? 'Incident' : 'Change'),
-			date: day !== '' ? dayText(row.occurredAt) : '',
-			datetime: day,
-			incident,
-			duration:
-				incident
-				&& row.durationMinutes !== null
-				&& row.durationMinutes !== undefined
-				&& Number.isFinite(minutes)
-					? tr('{minutes} min.', {
-							minutes: Math.max(0, Math.trunc(minutes)),
-						})
-					: '',
-		}
-	})
+	return events.map((row, index) => changeItem(row, index, tr, dayText))
+}
+
+/**
+ * @param {object} row One event.
+ * @param {number} index Its place in the list.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @param {(value: string) => string} dayText Formats a day.
+ * @return {object} The row.
+ */
+function changeItem(row, index, tr, dayText) {
+	const incident = isIncident(row)
+	const day = typeof row.occurredAt === 'string' ? row.occurredAt.slice(0, 10) : ''
+	return {
+		key: String(row.id ?? `${row.occurredAt ?? ''}-${index}`),
+		label: labelOf(row, incident, tr),
+		date: day !== '' ? dayText(row.occurredAt) : '',
+		datetime: day,
+		incident,
+		duration: incident ? durationText(row, tr) : '',
+	}
+}
+
+/**
+ * @param {object} row One event.
+ * @param {boolean} incident Whether it is an incident.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @return {string} The event's own label, else "Incident" or "Change".
+ */
+function labelOf(row, incident, tr) {
+	const own = typeof row.label === 'string' ? row.label.trim() : ''
+	return own !== '' ? own : tr(incident ? 'Incident' : 'Change')
+}
+
+/**
+ * @param {object} row One event.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @return {string} The incident's duration in minutes, '' when unknown.
+ */
+function durationText(row, tr) {
+	const minutes = Number(row.durationMinutes)
+	const known =
+		row.durationMinutes !== null
+		&& row.durationMinutes !== undefined
+		&& Number.isFinite(minutes)
+	return known
+		? tr('{minutes} min.', { minutes: Math.max(0, Math.trunc(minutes)) })
+		: ''
 }
