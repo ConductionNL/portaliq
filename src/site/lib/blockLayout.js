@@ -462,6 +462,42 @@ function inLanguage(texts, fallback, locale) {
 }
 
 /**
+ * One `joinFacts` entry in the page language, or null when it does not hold.
+ *
+ * @param {unknown} join The entry.
+ * @param {string} locale The page language.
+ * @return {object|null} `{field, facts, name, label, template}`, or null.
+ */
+function joinOf(join, locale) {
+	if (!join || typeof join !== 'object' || !Array.isArray(join.facts)) {
+		return null
+	}
+	const facts = join.facts
+		.filter((fact) => typeof fact === 'string' && fact.trim() !== '')
+		.map((fact) => fact.trim())
+		.filter((fact, i, all) => all.indexOf(fact) === i)
+	const name = String(join.label || '').trim()
+	const template = inLanguage(join.templates, join.template, locale)
+	const field = String(join.field || '')
+	if (
+		!/^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(field)
+		|| name === ''
+		|| !template.includes('{1}')
+		|| facts.length < 2
+		|| facts.length > 4
+	) {
+		return null
+	}
+	return {
+		field,
+		facts,
+		name,
+		label: inLanguage(join.labels, name, locale),
+		template,
+	}
+}
+
+/**
  * The facts a detail block reads as one, in the page language: each
  * `{field, facts, name, label, template}`, two to four facts of a field of
  * facts by stored label, a template holding `{1}`; at most 5.
@@ -475,36 +511,10 @@ export function joinFactsIn(joins, locale) {
 	if (!Array.isArray(joins)) {
 		return []
 	}
-	const out = []
-	for (const join of joins) {
-		if (!join || typeof join !== 'object' || !Array.isArray(join.facts)) {
-			continue
-		}
-		const facts = join.facts
-			.filter((fact) => typeof fact === 'string' && fact.trim() !== '')
-			.map((fact) => fact.trim())
-			.filter((fact, i, all) => all.indexOf(fact) === i)
-		const name = String(join.label || '').trim()
-		const template = inLanguage(join.templates, join.template, locale)
-		const field = String(join.field || '')
-		if (
-			!/^[A-Za-z_][A-Za-z0-9_]{0,79}$/.test(field)
-			|| name === ''
-			|| !template.includes('{1}')
-			|| facts.length < 2
-			|| facts.length > 4
-		) {
-			continue
-		}
-		out.push({
-			field,
-			facts,
-			name,
-			label: inLanguage(join.labels, name, locale),
-			template,
-		})
-	}
-	return out.slice(0, 5)
+	return joins
+		.map((join) => joinOf(join, locale))
+		.filter((join) => join !== null)
+		.slice(0, 5)
 }
 
 /**
